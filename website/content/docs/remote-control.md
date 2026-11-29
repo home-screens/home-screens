@@ -80,6 +80,7 @@ The gear in the top corner opens a sheet with:
 
 - the Pi's name, uptime, memory and storage
 - **Family**, the same family list as Settings > Family in the editor
+- **Grown-up code**, to set or change the four numbers the wall asks for before tickets are spent (see [what kids can and cannot do](/docs/chores#what-kids-can-and-cannot-do)). While no code is set, the rewards list shows a reminder, with **Don't show this again**
 - **Your icons**, the pictures your family added as icons, to add, rename or remove
 - **Back up everything** (with an **Include your icons** switch and a **Pictures in the backup** row that cycles between leaving them out, only the ones on screen, and your whole library) and **Restore a backup**
 - a light, dark or system theme for the remote, separate from the editor's

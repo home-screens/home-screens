@@ -34,8 +34,8 @@ Do not use this skill when:
 Find the last release tag and the current commit. Both are needed: the tag is "what was true when we last published" and HEAD is "what is true now."
 
 ```bash
-# Latest stable release (skip RC/beta/alpha)
-git tag --sort=-v:refname | grep -v -e '-rc' -e '-beta' -e '-alpha' | head -1
+# Latest stable release (skip RC/beta/alpha/dev builds)
+git tag --sort=-v:refname | grep -E '^v[0-9]+\.[0-9]+\.[0-9]+$' | head -1
 
 # Current package.json version (the "claim" the docs should match)
 node -p "require('./package.json').version"

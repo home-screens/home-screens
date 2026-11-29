@@ -74,6 +74,7 @@ Good to know:
 
 - A drawing is a note like any other. It shows in every view, on every screen, and comes down on its own when its time is up. Each view draws it in its own style: chalk on the Chalkboard, marker on the Whiteboard, dark ink on a Sticky paper. The one-line views (Strip, Ticker, Compact) have no room for a picture and say "Drawing".
 - On a card a drawing takes the room of a two-line note. Tap it to see it large. A typed note opens the same way: a card shows two or three lines of a long one, and a tap on it shows every word.
+- When a card has more notes than it has room for, tap **and 3 more** (the number is however many are left) to see every note in one list, scrolled with a finger. Tap a note there to see it large; **Close** goes back to the list.
 - **Close** with something on the page asks before throwing it away. If nobody touches the page for two minutes it closes by itself and keeps the drawing for ten minutes: the button then reads **Finish your drawing**.
 - On the phone and in the editor a drawing shows as a small picture. You can change who it is from, how long it stays, pin it, mark it important, take it down and post it again. The picture itself cannot be changed, and the phone cannot draw.
 - The board keeps at most 12 drawings up at once. One more takes down the oldest drawing that is not pinned, and the wall says so. It goes to **Gone** on the phone, where you can post it again for a week. Undo on the new drawing puts the old one back.
@@ -138,7 +139,7 @@ Most views use every setting below. The editor hides the ones a view does not us
 
 - **Heading** and **Show title**: the name at the top of the board. Leave it empty to show "Notes". On Headline it is the newspaper's name. Strip, Ticker, Count, Latest, Letterboard, Fridge, Notebook and Neon have no heading.
 - **Which notes**: **Every note**, **Pinned only** or **Important only**. Handy for a second board that only shows what really matters. Timeline and By person always show every note.
-- **Notes to show**: how many notes fit before the rest become "and 3 more", from 1 to 20. Five unless you change it. Used by Board, Cards, Sticky, Bubbles, Compact, Timeline, Focus, Pinned and new, Chalkboard, Whiteboard, Fridge, Notebook, Receipt and Headline. Spotlight, Strip, Ticker, Letterboard and Neon go through every note in turn.
+- **Notes to show**: how many notes fit before the rest become "and 3 more", from 1 to 20. Five unless you change it. On a touchscreen that line is a button that opens every note. Used by Board, Cards, Sticky, Bubbles, Compact, Timeline, Focus, Pinned and new, Chalkboard, Whiteboard, Fridge, Notebook, Receipt and Headline. Spotlight, Strip, Ticker, Letterboard and Neon go through every note in turn.
 - **Show who** and **Show how long ago**: the writer's initial and name, and the age of each note ("25m ago", "2h ago", then the day of the week, then the date once it is a week old). Both on unless you turn them off. Count and By person do not have these switches, because they are about who wrote what.
 - **Seconds per note**: how long Spotlight, Strip, Letterboard and Neon stay on each note before moving on, from 5 to 60. Ten unless you change it.
 - **Scroll speed (seconds per note)**: how slowly Ticker crawls, from 3 to 30. A higher number is slower.

@@ -63,6 +63,8 @@ With more than one display, the Settings sidebar splits in two:
 
 Size and orientation are always per display, since every display has its own physical screen. Sleep and alerts are overridden as a whole group each, not one field at a time, so a display that wants its own bedtime sets all of its sleep settings on its own page. A Defaults page shows a banner naming any displays that override its fields, with a link to each.
 
+Each display's page also has a **Touch on this display** box. It works like the **Touch** box on the Screen page, but turns taps, swipes and on-screen buttons on or off for that display's screens only, which is handy when one display is a touchscreen and another is not.
+
 ## Profiles per display
 
 Each display has its own [profiles](/docs/profiles). Switching a profile from the family remote or a home-automation script changes that one display; the others keep theirs.
