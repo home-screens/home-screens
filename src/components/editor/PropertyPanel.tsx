@@ -38,12 +38,15 @@ import type { BuiltinModuleType, ModuleInstance, Screen } from '@/types/config';
 import { usePluginStore } from '@/stores/plugin-store';
 import { getModuleDefinition, resolveModuleDescription, resolveModuleLabel, styleReachesModule, ownedStyleFields } from '@/lib/module-registry';
 import { buildModuleDeleteConfirm } from '@/lib/delete-confirmations';
+import { layoutLockOf, type LayoutLock } from '@/lib/layout-lock';
+import Notice from '@/components/ui/Notice';
+import StatusPill from '@/components/ui/StatusPill';
 import { moduleDocsUrl } from '@/lib/module-docs';
 import { useFormattingLocale, useTranslate, type TranslateFn } from '@/i18n';
 import PluginConfigRenderer from './PluginConfigRenderer';
 import ModuleErrorBoundary from '@/components/ModuleErrorBoundary';
 import PluginSettingsSections from './PluginSettingsSections';
-import { MousePointerClick, ChevronLeft, HelpCircle, Monitor, PanelRight, PanelRightClose, Sliders } from 'lucide-react';
+import { MousePointerClick, ChevronLeft, HelpCircle, Lock, Monitor, PanelRight, PanelRightClose, Sliders } from 'lucide-react';
 import AccordionSection from './AccordionSection';
 import { PANEL_SECTION_CONDITIONS } from './panel-section-reveal';
 import FontFamilyPicker from '@/components/ui/FontFamilyPicker';
@@ -115,13 +118,14 @@ export { INPUT_CLASS, NESTED_INPUT_CLASS };
  * it made 1300. An empty box changes nothing; leaving it puts the module's
  * value back.
  */
-function GeometryField({ label, value, onCommit }: { label: string; value: number; onCommit: (next: number) => void }) {
+function GeometryField({ label, value, onCommit, locked = false }: { label: string; value: number; onCommit: (next: number) => void; locked?: boolean }) {
   const [draft, setDraft] = useState<string | null>(null);
   return (
     <label className="flex flex-col gap-0.5">
-      <span className="text-xs text-hs-text-muted">{label}</span>
+      <span className={`text-xs ${locked ? 'text-hs-text-faint' : 'text-hs-text-muted'}`}>{label}</span>
       <input
         type="number"
+        disabled={locked}
         value={draft ?? value}
         onFocus={(e) => setDraft(e.target.value)}
         onChange={(e) => {
@@ -131,16 +135,45 @@ function GeometryField({ label, value, onCommit }: { label: string; value: numbe
           if (text.trim() !== '' && Number.isFinite(next)) onCommit(next);
         }}
         onBlur={() => setDraft(null)}
-        className={INPUT_CLASS}
+        className={`${INPUT_CLASS} disabled:border-dashed disabled:bg-transparent disabled:text-hs-text-faint`}
       />
     </label>
   );
 }
 
-function PositionSection({ mod, screenId, t }: { mod: ModuleInstance; screenId: string; t: TranslateFn }) {
-  const { moveModule, resizeModule } = useEditorStore();
+function PositionSection({ mod, screenId, lock, t }: { mod: ModuleInstance; screenId: string; lock: LayoutLock | null; t: TranslateFn }) {
+  const { moveModule, resizeModule, updateModule, updateScreen } = useEditorStore();
+  const locked = lock !== null;
   return (
     <>
+      {/* The screen's lock holds everything on it, so the module's own switch
+          would do nothing: say which lock it is and offer that one. */}
+      {lock === 'screen' ? (
+        <Notice
+          tone="info"
+          size="sm"
+          icon={Lock}
+          title={t('canvas.lock.screenNoticeTitle')}
+          testId="position-layout-locked"
+          className="mb-2.5"
+          action={(
+            <Button size="sm" onClick={() => updateScreen(screenId, { layoutLocked: undefined })}>
+              {t('canvas.lock.unlockLayout')}
+            </Button>
+          )}
+        >
+          {t('canvas.lock.screenNoticeBody')}
+        </Notice>
+      ) : (
+        <div className="mb-2.5" data-testid="module-lock-toggle">
+          <Toggle
+            label={t('canvas.lock.lockModule')}
+            checked={!!mod.locked}
+            onChange={(on) => updateModule(screenId, mod.id, { locked: on ? true : undefined })}
+            description={t(mod.locked ? 'canvas.lock.moduleHintOn' : 'canvas.lock.moduleHintOff')}
+          />
+        </div>
+      )}
       <PropertyGroup title={t('propertyPanel.sections.position')} accent={1}>
         <div className="grid grid-cols-2 gap-2">
           {(['x', 'y'] as const).map((key) => (
@@ -148,6 +181,7 @@ function PositionSection({ mod, screenId, t }: { mod: ModuleInstance; screenId: 
               key={key}
               label={t(`propertyPanel.fields.${key}`)}
               value={mod.position[key]}
+              locked={locked}
               onCommit={(next) => moveModule(screenId, mod.id, { ...mod.position, [key]: next })}
             />
           ))}
@@ -160,6 +194,7 @@ function PositionSection({ mod, screenId, t }: { mod: ModuleInstance; screenId: 
               key={key}
               label={t(`propertyPanel.fields.${key}`)}
               value={mod.size[key]}
+              locked={locked}
               onCommit={(next) => resizeModule(screenId, mod.id, { ...mod.size, [key]: next })}
             />
           ))}
@@ -681,6 +716,7 @@ export default function PropertyPanel({
   const showStyleControls = styleReachesModule(moduleDef);
   const { atFront, atBack } = stackExtremes(currentScreen.modules, selectedModule.id);
   const moduleLabel = resolveModuleLabel(selectedModule.type, t);
+  const moduleLock = layoutLockOf(currentScreen, selectedModule);
   // The full-screen planner's one-line description names its week; its
   // Recipe book view is a different thing and says so.
   const moduleDescription = selectedModule.type === 'fullscreen-meal-planner' && selectedModule.config.view === 'recipes'
@@ -727,6 +763,13 @@ export default function PropertyPanel({
           )}
           {/* Why this module is or isn't on the wall right now, in the one
               place with room for the reason. */}
+          {moduleLock && (
+            <div className="mb-2" data-testid="panel-lock-chip">
+              <StatusPill tone="neutral" icon={Lock}>
+                {t(moduleLock === 'screen' ? 'canvas.lock.layoutLocked' : 'canvas.lock.locked')}
+              </StatusPill>
+            </div>
+          )}
           <div className="mb-3 empty:mb-0">
             <ModuleStatusChips
               mod={selectedModule}
@@ -743,7 +786,7 @@ export default function PropertyPanel({
 
         {!moduleDef?.fillsCanvas && (
           <AccordionSection title={t('propertyPanel.sections.positionAndSize')} defaultOpen={false}>
-            <PositionSection mod={selectedModule} screenId={selectedScreenId} t={t} />
+            <PositionSection mod={selectedModule} screenId={selectedScreenId} lock={moduleLock} t={t} />
           </AccordionSection>
         )}
         {showStyleControls && (
@@ -1168,11 +1211,12 @@ export default function PropertyPanel({
             >
               {t('propertyPanel.actions.sendToBack')}
             </Button>
-            <Button onClick={() => duplicateModule(selectedScreenId, selectedModule.id)}>
+            <Button disabled={moduleLock === 'screen'} onClick={() => duplicateModule(selectedScreenId, selectedModule.id)}>
               {t('propertyPanel.actions.duplicate')}
             </Button>
             <Button
               variant="danger"
+              disabled={moduleLock !== null}
               onClick={async () => {
                 if (await useConfirmStore.getState().confirm(
                   buildModuleDeleteConfirm(moduleLabel, t, tCore),
@@ -1184,6 +1228,9 @@ export default function PropertyPanel({
               {t('propertyPanel.actions.delete')}
             </Button>
           </div>
+          {moduleLock && (
+            <FieldHint className="text-right" data-testid="unlock-to-delete">{t('canvas.lock.unlockToDelete')}</FieldHint>
+          )}
         </div>
 
       </div>

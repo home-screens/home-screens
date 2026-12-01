@@ -2,6 +2,10 @@
 
 import { getModuleDefinition } from '@/lib/module-registry';
 import { useRef, useCallback } from 'react';
+import { Lock } from 'lucide-react';
+import StatusPill from '@/components/ui/StatusPill';
+import { useTranslate } from '@/i18n';
+import type { LayoutLock } from '@/lib/layout-lock';
 import { GRID_SIZE, snapToGrid } from '@/lib/constants';
 import { useEditorStore } from '@/stores/editor-store';
 import ModuleStatusChips from './ModuleStatusChips';
@@ -21,6 +25,7 @@ import type { ScheduleClock } from '@/lib/schedule';
  */
 export default function SelectionOverlay({
   mod,
+  lock,
   scale,
   displayWidth,
   displayHeight,
@@ -31,6 +36,8 @@ export default function SelectionOverlay({
   statusSource,
 }: {
   mod: ModuleInstance;
+  /** What holds the module in place, or null. A locked module has no resize handle. */
+  lock: LayoutLock | null;
   scale: number;
   displayWidth: number;
   displayHeight: number;
@@ -45,6 +52,7 @@ export default function SelectionOverlay({
    *  else — which the canvas must not read as a background click. */
   onResizeEnd: () => void;
 }) {
+  const t = useTranslate('editor');
   // The store clamps every resize to the canvas, but a config can still
   // arrive with a module past the edge (an older save, a hand-edited file,
   // a display whose dimensions shrank). The canvas clips at its border, so
@@ -127,7 +135,7 @@ export default function SelectionOverlay({
       }}
     >
       {/* A full-screen module is the size of the screen; there is nothing to drag. */}
-      {!getModuleDefinition(mod.type)?.fillsCanvas && (
+      {!lock && !getModuleDefinition(mod.type)?.fillsCanvas && (
         <div
           onMouseDown={handleResizeStart}
           className="absolute bottom-0 right-0 w-3 h-3 bg-hs-accent cursor-se-resize rounded-tl pointer-events-auto"
@@ -136,7 +144,14 @@ export default function SelectionOverlay({
       {/* Why this module is or isn't on the wall, in words rather than a 10px
           glyph. Only the selected module carries it, so a busy screen doesn't
           turn into a wall of labels. */}
-      <div className="absolute bottom-1 left-1 max-w-[calc(100%-1rem)]">
+      <div className="absolute bottom-1 left-1 flex max-w-[calc(100%-1rem)] gap-1 [&>[data-testid=module-status-chips]]:min-w-0">
+        {lock && (
+          <span className="inline-flex shrink-0 rounded-full bg-hs-panel" data-testid="selection-lock-chip">
+            <StatusPill tone="neutral" size="sm" icon={Lock}>
+              {t(lock === 'screen' ? 'canvas.lock.layoutLocked' : 'canvas.lock.locked')}
+            </StatusPill>
+          </span>
+        )}
         <ModuleStatusChips
           mod={mod}
           now={now}

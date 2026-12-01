@@ -13,9 +13,28 @@ import { scaleModulesToFit, reorderModuleZ, appendOnTop, stackOrder, modulesOver
 import { newCardsStartTouchOff, withTouchOff } from '@/lib/touch-all';
 import { findFreePosition } from '@/lib/free-position';
 import { COALESCE_KEYS } from '@/stores/editor-save';
+import { layoutLockOf } from '@/lib/layout-lock';
+import { useLayoutLockNoticeStore } from '@/stores/layout-lock-notice-store';
 import type { EditorGet, ModuleActions, MutateConfig } from './types';
 
 /** Module CRUD, geometry, and bulk rescaling on the active display's screens. */
+/**
+ * True when a lock refuses the change, having said so. Asked with a module
+ * for a move, a resize or a delete, and with the screen alone for a new
+ * module: a locked screen takes none, since one could not be placed after.
+ * Checked here, in the actions, so no way of trying gets past it.
+ */
+function refusedByLock(get: EditorGet, screenId: string, moduleId?: string): boolean {
+  const { config, selectedDisplayId } = get();
+  if (!config) return false;
+  const screen = getActiveScreens(config, selectedDisplayId).find((s) => s.id === screenId);
+  const mod = moduleId ? screen?.modules.find((m) => m.id === moduleId) : undefined;
+  const lock = layoutLockOf(screen, mod);
+  if (!lock) return false;
+  useLayoutLockNoticeStore.getState().raise({ lock, screenId, ...(lock === 'module' ? { moduleId } : {}) });
+  return true;
+}
+
 /**
  * For a full-screen module: make it fill the canvas (a no-op when it does)
  * and say the move or resize is dealt with. False for every other module.
@@ -48,6 +67,7 @@ export function createModuleSlice(
     addModule: (screenId, type, position) => {
       const def = getModuleDefinition(type);
       if (!def) return;
+      if (refusedByLock(get, screenId)) return;
       const state = get();
       const cfg = state.config;
       const dims = cfg
@@ -85,6 +105,7 @@ export function createModuleSlice(
     },
 
     removeModule: (screenId, moduleId) => {
+      if (refusedByLock(get, screenId, moduleId)) return;
       const { selectedModuleId, selectedDisplayId } = get();
       mutateConfig((config) => ({
         config: updateScreenModulesInConfig(config, selectedDisplayId, screenId, (modules) =>
@@ -95,6 +116,7 @@ export function createModuleSlice(
     },
 
     duplicateModule: (screenId, moduleId) => {
+      if (refusedByLock(get, screenId)) return;
       const state = get();
       const cfg = state.config;
       if (!cfg) return;
@@ -109,6 +131,9 @@ export function createModuleSlice(
         // A module shown on every screen is drawn once for the whole
         // display; its copy starts as an ordinary module of this screen.
         showOnEveryScreen: undefined,
+        // And as one that can be moved: the copy lands on top of a locked
+        // original and has to be dragged somewhere.
+        locked: undefined,
         // One grid step down-right so the copy is visibly its own module;
         // fillsCanvas modules stay pinned at the origin.
         position: fillsCanvas
@@ -158,6 +183,8 @@ export function createModuleSlice(
     // canvas, which changes nothing for one that already does and is the way
     // back for one an older version let out of place.
     moveModule: (screenId, moduleId, position, opts) => {
+      if (refusedByLock(get, screenId, moduleId)) return;
+      if (refusedByLock(get, screenId, moduleId)) return;
       const { selectedDisplayId } = get();
       if (fillCanvasInstead(get, mutateConfig, screenId, moduleId)) return;
       mutateConfig((config) => {
@@ -193,6 +220,8 @@ export function createModuleSlice(
     },
 
     resizeModule: (screenId, moduleId, size) => {
+      if (refusedByLock(get, screenId, moduleId)) return;
+      if (refusedByLock(get, screenId, moduleId)) return;
       const { selectedDisplayId } = get();
       if (fillCanvasInstead(get, mutateConfig, screenId, moduleId)) return;
       mutateConfig((config) => {

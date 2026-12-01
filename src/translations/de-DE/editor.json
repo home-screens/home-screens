@@ -134,6 +134,25 @@
       "hide": "Auf dem Display ausblenden",
       "show": "Auf dem Display anzeigen"
     },
+    "lock": {
+      "lockModule": "Modul sperren",
+      "unlockModule": "Entsperren",
+      "moduleHintOff": "So wird es nicht aus Versehen verschoben, in der Größe geändert oder gelöscht.",
+      "moduleHintOn": "Es lässt sich erst wieder verschieben, in der Größe ändern oder löschen, wenn du es entsperrst.",
+      "locked": "Gesperrt",
+      "lockedTitle": "Gesperrt. Das Modul lässt sich erst wieder verschieben, in der Größe ändern oder löschen, wenn du es entsperrst.",
+      "lockLayout": "Layout sperren",
+      "unlockLayout": "Layout entsperren",
+      "layoutLocked": "Layout gesperrt",
+      "lockLayoutTitle": "Layout dieses Bildschirms sperren",
+      "unlockLayoutTitle": "Layout dieses Bildschirms entsperren",
+      "screenNoticeTitle": "Das Layout dieses Bildschirms ist gesperrt",
+      "screenNoticeBody": "Nichts darauf lässt sich verschieben, in der Größe ändern oder löschen, bis du das Layout entsperrst.",
+      "moduleToast": "Dieses Modul ist gesperrt.",
+      "screenToast": "Das Layout dieses Bildschirms ist gesperrt.",
+      "unlockToDelete": "Zum Löschen erst entsperren.",
+      "dismissToast": "Schließen"
+    },
     "emptyDisplay": {
       "title": "Das Display {name} hat noch keine Bildschirme",
       "body": "Ein Bildschirm ist eine Seite im Wechsel. Fang mit einem leeren an oder übernimm, was schon auf einem anderen Display ist.",

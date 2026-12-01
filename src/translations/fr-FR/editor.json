@@ -134,6 +134,25 @@
       "hide": "Masquer sur le mur",
       "show": "Afficher sur le mur"
     },
+    "lock": {
+      "lockModule": "Verrouiller le module",
+      "unlockModule": "Déverrouiller",
+      "moduleHintOff": "Évite de le déplacer, de le redimensionner ou de le supprimer par mégarde.",
+      "moduleHintOn": "Il ne peut plus être déplacé, redimensionné ni supprimé tant que vous ne le déverrouillez pas.",
+      "locked": "Verrouillé",
+      "lockedTitle": "Module verrouillé. Il ne peut plus être déplacé, redimensionné ni supprimé tant que vous ne le déverrouillez pas.",
+      "lockLayout": "Verrouiller la mise en page",
+      "unlockLayout": "Déverrouiller la mise en page",
+      "layoutLocked": "Mise en page verrouillée",
+      "lockLayoutTitle": "Verrouiller la mise en page de cet écran",
+      "unlockLayoutTitle": "Déverrouiller la mise en page de cet écran",
+      "screenNoticeTitle": "La mise en page de cet écran est verrouillée",
+      "screenNoticeBody": "Rien de ce qui s'y trouve ne peut être déplacé, redimensionné ni supprimé tant que vous ne déverrouillez pas la mise en page.",
+      "moduleToast": "Ce module est verrouillé.",
+      "screenToast": "La mise en page de cet écran est verrouillée.",
+      "unlockToDelete": "Déverrouillez pour supprimer.",
+      "dismissToast": "Fermer"
+    },
     "emptyDisplay": {
       "title": "L'affichage {name} n'a encore aucun écran",
       "body": "Un écran, c'est une page de la rotation. Commencez par un écran vide, ou copiez ce qui existe déjà sur un autre affichage.",

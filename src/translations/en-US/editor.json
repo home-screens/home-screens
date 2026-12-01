@@ -134,6 +134,25 @@
       "hide": "Hide on display",
       "show": "Show on display"
     },
+    "lock": {
+      "lockModule": "Lock in place",
+      "unlockModule": "Unlock",
+      "moduleHintOff": "Stops it being moved, resized or deleted by accident.",
+      "moduleHintOn": "It can't be moved, resized or deleted until you unlock it.",
+      "locked": "Locked",
+      "lockedTitle": "Locked in place. It can't be moved, resized or deleted until you unlock it.",
+      "lockLayout": "Lock layout",
+      "unlockLayout": "Unlock layout",
+      "layoutLocked": "Layout locked",
+      "lockLayoutTitle": "Lock this screen's layout",
+      "unlockLayoutTitle": "Unlock this screen's layout",
+      "screenNoticeTitle": "This screen's layout is locked",
+      "screenNoticeBody": "Nothing on it can be moved, resized or deleted until you unlock the layout.",
+      "moduleToast": "This module is locked.",
+      "screenToast": "This screen's layout is locked.",
+      "unlockToDelete": "Unlock to delete.",
+      "dismissToast": "Dismiss"
+    },
     "emptyDisplay": {
       "title": "The {name} display has no screens yet",
       "body": "A screen is one page of the rotation. Start with a blank one, or copy what is already on another display.",

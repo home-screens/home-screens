@@ -33,7 +33,7 @@ As soon as you add a second display, a **Display Switcher** pill appears in the 
 
 ## Canvas Controls
 
-The editor canvas includes a floating toolbar with controls for zoom, undo/redo, and snap-to-grid.
+The editor canvas includes a floating toolbar with controls for zoom, undo/redo, snap-to-grid, and [locking the screen's layout](#locking-modules-and-screens).
 
 ### Zoom & Pan
 
@@ -85,9 +85,20 @@ Categories in the palette are collapsible. Click a category header to expand or 
 - **Keyboard**: with a module selected, the arrow keys nudge it one pixel (hold `Shift` for one grid step), `Cmd+D` / `Ctrl+D` duplicates it, and `Escape` deselects it. The shortcuts stay quiet while you are typing in a field or a dialog is open
 - Position and size can also be set precisely using the X, Y, W, H fields in the Property Panel
 
-When modules overlap, a plain click keeps whatever is selected. **Alt-click** (Option-click on a Mac) the same spot to cycle through the modules stacked under it, so a covered module is always reachable, or right-click a module and choose **Select the module behind**. That right-click menu also has **Bring to front**, **Send to back**, **Duplicate**, **Hide on display** (the same switch as the Visibility section), and **Delete module**. The Bring to front and Send to back buttons near the bottom of the Property Panel do the same, each disabled once the module is already at that end of the stack. Dropping a dragged module raises it above anything it lands on; typed X/Y values and arrow nudges keep the layering you chose.
+When modules overlap, a plain click keeps whatever is selected. **Alt-click** (Option-click on a Mac) the same spot to cycle through the modules stacked under it, so a covered module is always reachable, or right-click a module and choose **Select the module behind**. That right-click menu also has **Bring to front**, **Send to back**, **Duplicate**, **Hide on display** (the same switch as the Visibility section), **Lock in place**, and **Delete module**. The Bring to front and Send to back buttons near the bottom of the Property Panel do the same, each disabled once the module is already at that end of the stack. Dropping a dragged module raises it above anything it lands on; typed X/Y values and arrow nudges keep the layering you chose.
 
 While you drag, the module's edges and center snap to its neighbours and alignment guides appear, so lining modules up needs no arithmetic.
+
+### Locking Modules and Screens
+
+Once a layout is the way you want it, a lock keeps it from being nudged, resized or deleted by accident.
+
+- **One module**: right-click it and choose **Lock in place**, or switch **Lock in place** on at the top of **Position & size** in the Property Panel. A small padlock appears in the module's corner. To let it go again, right-click it and choose **Unlock**, or switch it off in the panel
+- **A whole screen**: click the padlock in the floating toolbar, or right-click the screen's tab and choose **Lock layout**. The toolbar button lights up and reads **Layout locked**, and the tab carries a padlock. Nothing on that screen can be moved, resized or deleted, and no module can be added to it, until you click the padlock again or choose **Unlock layout** on the tab's menu. Other screens are not affected
+
+A locked module can still be selected, and every setting in the Property Panel still works: its options, style, schedule and conditions, **Hide on display**, **Bring to front** and **Send to back**. Dragging it, the arrow keys, the X, Y, W, H fields and Delete do nothing, and a short message with an **Unlock** button says why. Duplicating a locked module gives a copy you can move.
+
+Locks are saved with your layout, so they are still there after you close the editor or restart Home Screens. They only affect the editor: the display keeps showing and refreshing everything as usual.
 
 ## Configuring Modules
 

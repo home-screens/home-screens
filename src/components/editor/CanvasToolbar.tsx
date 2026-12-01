@@ -1,6 +1,6 @@
 'use client';
 
-import { Undo2, Redo2, ZoomIn, ZoomOut, Maximize, Grid3x3 } from 'lucide-react';
+import { Undo2, Redo2, ZoomIn, ZoomOut, Maximize, Grid3x3, Lock, LockOpen } from 'lucide-react';
 import type { TranslateFn } from '@/i18n';
 import { MIN_ZOOM, MAX_ZOOM } from '@/hooks/useCanvasZoom';
 
@@ -9,10 +9,13 @@ interface CanvasToolbarProps {
   canUndo: boolean;
   canRedo: boolean;
   snapEnabled: boolean;
+  /** The screen on the canvas has its layout locked. */
+  layoutLocked: boolean;
   userZoom: number;
   onUndo: () => void;
   onRedo: () => void;
   onToggleSnap: () => void;
+  onToggleLayoutLock: () => void;
   onZoomIn: () => void;
   onZoomOut: () => void;
   onResetZoom: () => void;
@@ -23,10 +26,12 @@ export default function CanvasToolbar({
   canUndo,
   canRedo,
   snapEnabled,
+  layoutLocked,
   userZoom,
   onUndo,
   onRedo,
   onToggleSnap,
+  onToggleLayoutLock,
   onZoomIn,
   onZoomOut,
   onResetZoom,
@@ -66,6 +71,23 @@ export default function CanvasToolbar({
         aria-pressed={snapEnabled}
       >
         <Grid3x3 className="h-3.5 w-3.5" />
+      </button>
+      {/* Lit and spelled out while on: it is the screen's own sign that
+          nothing on it will move, beside the padlock on its tab. */}
+      <button
+        onClick={onToggleLayoutLock}
+        data-testid="layout-lock-toggle"
+        className={`flex items-center gap-1.5 rounded transition-colors ${
+          layoutLocked
+            ? 'bg-hs-accent-soft py-1 pl-1.5 pr-2 text-hs-accent-hover hover:bg-hs-card'
+            : 'p-1.5 text-hs-text-muted hover:bg-hs-card hover:text-hs-text-body'
+        }`}
+        title={layoutLocked ? t('canvas.lock.unlockLayoutTitle') : t('canvas.lock.lockLayoutTitle')}
+        aria-label={t('canvas.lock.lockLayoutTitle')}
+        aria-pressed={layoutLocked}
+      >
+        {layoutLocked ? <Lock className="h-3.5 w-3.5" /> : <LockOpen className="h-3.5 w-3.5" />}
+        {layoutLocked && <span className="whitespace-nowrap text-xs font-medium">{t('canvas.lock.layoutLocked')}</span>}
       </button>
 
       <div className="mx-0.5 h-4 w-px bg-hs-card" />

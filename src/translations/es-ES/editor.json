@@ -134,6 +134,25 @@
       "hide": "Ocultar en el display",
       "show": "Mostrar en el display"
     },
+    "lock": {
+      "lockModule": "Bloquear en su sitio",
+      "unlockModule": "Desbloquear",
+      "moduleHintOff": "Evita que se mueva, cambie de tamaño o se elimine sin querer.",
+      "moduleHintOn": "No se puede mover, cambiar de tamaño ni eliminar hasta que lo desbloquees.",
+      "locked": "Bloqueado",
+      "lockedTitle": "Bloqueado en su sitio. No se puede mover, cambiar de tamaño ni eliminar hasta que lo desbloquees.",
+      "lockLayout": "Bloquear diseño",
+      "unlockLayout": "Desbloquear diseño",
+      "layoutLocked": "Diseño bloqueado",
+      "lockLayoutTitle": "Bloquear el diseño de esta pantalla",
+      "unlockLayoutTitle": "Desbloquear el diseño de esta pantalla",
+      "screenNoticeTitle": "El diseño de esta pantalla está bloqueado",
+      "screenNoticeBody": "Nada de lo que hay en ella se puede mover, cambiar de tamaño ni eliminar hasta que desbloquees el diseño.",
+      "moduleToast": "Este módulo está bloqueado.",
+      "screenToast": "El diseño de esta pantalla está bloqueado.",
+      "unlockToDelete": "Desbloquéalo para eliminarlo.",
+      "dismissToast": "Cerrar"
+    },
     "emptyDisplay": {
       "title": "El display {name} aún no tiene pantallas",
       "body": "Una pantalla es una página de la rotación. Empieza con una en blanco, o copia lo que ya tienes en otro display.",

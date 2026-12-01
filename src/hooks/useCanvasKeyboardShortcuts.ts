@@ -9,6 +9,8 @@ import { isDialogOpen, isMenuOpen, isTypingTarget } from '@/lib/editor-keyboard'
 import { resolveModuleLabel } from '@/lib/module-registry';
 import { buildModuleDeleteConfirm } from '@/lib/delete-confirmations';
 import { useTranslate } from '@/i18n';
+import { layoutLockOf } from '@/lib/layout-lock';
+import { useLayoutLockNoticeStore } from '@/stores/layout-lock-notice-store';
 
 const ARROW_DELTAS: Record<string, readonly [number, number]> = {
   ArrowLeft: [-1, 0],
@@ -60,12 +62,21 @@ export function useCanvasKeyboardShortcuts() {
         e.preventDefault();
         // The keyboard path is the one with no other hint about which module
         // is about to go, so the dialog has to name it.
-        const doomed = store.config
-          ? getActiveScreens(store.config, store.selectedDisplayId)
-            .find((s) => s.id === selectedScreenId)
-            ?.modules.find((m) => m.id === selectedModuleId)
+        const doomedScreen = store.config
+          ? getActiveScreens(store.config, store.selectedDisplayId).find((s) => s.id === selectedScreenId)
           : undefined;
+        const doomed = doomedScreen?.modules.find((m) => m.id === selectedModuleId);
         if (!doomed) return;
+        // A locked module is not asked about: the answer could only be no.
+        const lock = layoutLockOf(doomedScreen, doomed);
+        if (lock) {
+          useLayoutLockNoticeStore.getState().raise({
+            lock,
+            screenId: selectedScreenId,
+            ...(lock === 'module' ? { moduleId: selectedModuleId } : {}),
+          });
+          return;
+        }
         void useConfirmStore.getState()
           .confirm(buildModuleDeleteConfirm(resolveModuleLabel(doomed.type, t), t, tCore))
           .then((ok) => {

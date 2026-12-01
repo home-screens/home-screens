@@ -3774,4 +3774,96 @@ describe('editor store', () => {
       expect(useEditorStore.getState().configRevision).toBe('rev-z');
     });
   });
+
+  describe('layout locks', () => {
+    const clock = (overrides: Record<string, unknown> = {}) => ({
+      id: 'clock',
+      type: 'clock' as const,
+      position: { x: 100, y: 100 },
+      size: { w: 400, h: 200 },
+      zIndex: 1,
+      config: {},
+      style: { ...DEFAULT_MODULE_STYLE },
+      ...overrides,
+    });
+    const load = (mod: ReturnType<typeof clock>, layoutLocked?: boolean) => {
+      useEditorStore.setState({
+        config: makeConfig({
+          screens: [{ id: 'screen-1', name: 'Screen 1', backgroundImage: '', modules: [mod], ...(layoutLocked ? { layoutLocked } : {}) }],
+        }),
+        isDirty: false,
+      });
+    };
+    const only = () => useEditorStore.getState().config!.screens[0].modules;
+    const notice = async () => (await import('@/stores/layout-lock-notice-store')).useLayoutLockNoticeStore.getState().notice;
+
+    it('a locked module is not moved, resized or deleted, and the refusal says which lock', async () => {
+      load(clock({ locked: true }));
+      const store = useEditorStore.getState();
+      store.moveModule('screen-1', 'clock', { x: 300, y: 300 });
+      store.resizeModule('screen-1', 'clock', { w: 600, h: 600 });
+      store.removeModule('screen-1', 'clock');
+
+      expect(only()).toHaveLength(1);
+      expect(only()[0].position).toEqual({ x: 100, y: 100 });
+      expect(only()[0].size).toEqual({ w: 400, h: 200 });
+      expect(useEditorStore.getState().isDirty).toBe(false);
+      expect(await notice()).toMatchObject({ lock: 'module', screenId: 'screen-1', moduleId: 'clock' });
+    });
+
+    it('a locked module still takes settings, layering and unlocking, then moves again', () => {
+      load(clock({ locked: true }));
+      const store = useEditorStore.getState();
+      store.updateModule('screen-1', 'clock', { config: { view: 'digital' } });
+      expect(only()[0].config).toEqual({ view: 'digital' });
+
+      store.updateModule('screen-1', 'clock', { locked: undefined });
+      store.moveModule('screen-1', 'clock', { x: 300, y: 300 });
+      expect(only()[0].position).toEqual({ x: 300, y: 300 });
+    });
+
+    it('the copy of a locked module starts unlocked', () => {
+      load(clock({ locked: true }));
+      useEditorStore.getState().duplicateModule('screen-1', 'clock');
+      expect(only()).toHaveLength(2);
+      expect(only()[1].locked).toBeUndefined();
+      expect(only()[0].locked).toBe(true);
+    });
+
+    it('a locked screen holds every module and takes no new one or copy', async () => {
+      load(clock(), true);
+      const store = useEditorStore.getState();
+      store.moveModule('screen-1', 'clock', { x: 300, y: 300 });
+      store.resizeModule('screen-1', 'clock', { w: 600, h: 600 });
+      store.removeModule('screen-1', 'clock');
+      store.addModule('screen-1', 'date');
+      store.duplicateModule('screen-1', 'clock');
+
+      expect(only()).toHaveLength(1);
+      expect(only()[0].position).toEqual({ x: 100, y: 100 });
+      expect(only()[0].size).toEqual({ w: 400, h: 200 });
+      const raised = await notice();
+      expect(raised).toMatchObject({ lock: 'screen', screenId: 'screen-1' });
+      expect(raised?.moduleId).toBeUndefined();
+    });
+
+    it('unlocking the screen frees its modules, and undo puts the lock back', () => {
+      load(clock(), true);
+      const store = useEditorStore.getState();
+      store.updateScreen('screen-1', { layoutLocked: undefined });
+      store.moveModule('screen-1', 'clock', { x: 300, y: 300 });
+      expect(only()[0].position).toEqual({ x: 300, y: 300 });
+
+      useEditorStore.getState().undo();
+      useEditorStore.getState().undo();
+      expect(useEditorStore.getState().config!.screens[0].layoutLocked).toBe(true);
+      expect(only()[0].position).toEqual({ x: 100, y: 100 });
+    });
+
+    it('a change of display size still rescales locked modules', () => {
+      load(clock({ locked: true }), true);
+      useEditorStore.getState().scaleAllModules(null, 1080, 1920, 540, 960);
+      expect(only()[0].size).toEqual({ w: 200, h: 100 });
+    });
+  });
 });

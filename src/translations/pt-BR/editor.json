@@ -134,6 +134,25 @@
       "hide": "Ocultar no display",
       "show": "Mostrar no display"
     },
+    "lock": {
+      "lockModule": "Bloquear no lugar",
+      "unlockModule": "Desbloquear",
+      "moduleHintOff": "Evita que ele seja movido, redimensionado ou excluído sem querer.",
+      "moduleHintOn": "Não dá para mover, redimensionar nem excluir até você desbloquear.",
+      "locked": "Bloqueado",
+      "lockedTitle": "Bloqueado no lugar. Não dá para mover, redimensionar nem excluir até você desbloquear.",
+      "lockLayout": "Bloquear layout",
+      "unlockLayout": "Desbloquear layout",
+      "layoutLocked": "Layout bloqueado",
+      "lockLayoutTitle": "Bloquear o layout desta tela",
+      "unlockLayoutTitle": "Desbloquear o layout desta tela",
+      "screenNoticeTitle": "O layout desta tela está bloqueado",
+      "screenNoticeBody": "Nada nela pode ser movido, redimensionado nem excluído até você desbloquear o layout.",
+      "moduleToast": "Este módulo está bloqueado.",
+      "screenToast": "O layout desta tela está bloqueado.",
+      "unlockToDelete": "Desbloqueie para excluir.",
+      "dismissToast": "Fechar"
+    },
     "emptyDisplay": {
       "title": "O display {name} ainda não tem telas",
       "body": "Uma tela é uma página da rotação. Comece com uma tela em branco ou copie o que já existe em outro display.",

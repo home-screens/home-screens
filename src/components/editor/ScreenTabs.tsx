@@ -338,6 +338,21 @@ export default function ScreenTabs() {
               ? t('screenTabs.contextMenu.enable')
               : t('screenTabs.contextMenu.disable')}
           </button>
+          <button
+            data-testid="screen-menu-lock"
+            className="w-full px-3 py-1.5 text-left text-sm text-hs-text-body hover:bg-hs-card"
+            onClick={() => {
+              const screen = screens.find((s) => s.id === contextMenu.screenId);
+              if (screen) {
+                updateScreen(contextMenu.screenId, { layoutLocked: screen.layoutLocked ? undefined : true });
+              }
+              setContextMenu(null);
+            }}
+          >
+            {screens.find((s) => s.id === contextMenu.screenId)?.layoutLocked
+              ? t('canvas.lock.unlockLayout')
+              : t('canvas.lock.lockLayout')}
+          </button>
           {screens.length > 1 && (
             <>
               <div className="my-1 border-t border-hs-border-strong/60" />

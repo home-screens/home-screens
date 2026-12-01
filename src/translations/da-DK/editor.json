@@ -134,6 +134,25 @@
       "hide": "Skjul på displayet",
       "show": "Vis på displayet"
     },
+    "lock": {
+      "lockModule": "Lås på plads",
+      "unlockModule": "Lås op",
+      "moduleHintOff": "Forhindrer, at det bliver flyttet, ændret i størrelse eller slettet ved et uheld.",
+      "moduleHintOn": "Det kan ikke flyttes, ændres i størrelse eller slettes, før du låser det op.",
+      "locked": "Låst",
+      "lockedTitle": "Låst på plads. Det kan ikke flyttes, ændres i størrelse eller slettes, før du låser det op.",
+      "lockLayout": "Lås layout",
+      "unlockLayout": "Lås layout op",
+      "layoutLocked": "Layout låst",
+      "lockLayoutTitle": "Lås denne skærms layout",
+      "unlockLayoutTitle": "Lås denne skærms layout op",
+      "screenNoticeTitle": "Denne skærms layout er låst",
+      "screenNoticeBody": "Intet på den kan flyttes, ændres i størrelse eller slettes, før du låser layoutet op.",
+      "moduleToast": "Dette modul er låst.",
+      "screenToast": "Denne skærms layout er låst.",
+      "unlockToDelete": "Lås op for at slette.",
+      "dismissToast": "Luk"
+    },
     "emptyDisplay": {
       "title": "Displayet {name} har endnu ingen skærme",
       "body": "En skærm er én side i rotationen. Start med en tom, eller kopiér det, der allerede er på et andet display.",

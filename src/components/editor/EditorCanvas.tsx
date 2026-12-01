@@ -18,6 +18,8 @@ import {
   PAGINATION_COMPACT_W_PX,
 } from '@/lib/constants';
 import { resolveDragPosition, type AlignmentGuide } from '@/lib/alignment-guides';
+import { layoutLockOf } from '@/lib/layout-lock';
+import LayoutLockedToast from './LayoutLockedToast';
 import { getLocation } from '@/lib/location';
 import { useEditorSharedState } from '@/hooks/useEditorSharedState';
 import { screenReadsLiveValues } from '@/lib/module-status';
@@ -619,6 +621,8 @@ export default function EditorCanvas({ onScaleChange, canvasRef }: { onScaleChan
                 <DraggableModule
                   key={mod.id}
                   mod={mod}
+                  screenId={currentScreen.id}
+                  lock={layoutLockOf(currentScreen, mod)}
                   scale={effectiveScale}
                   onSelect={(e, movedSinceDown) => handleModuleClick(mod.id, e, movedSinceDown)}
                   onContextMenu={(e) => handleModuleContextMenu(mod.id, e)}
@@ -669,6 +673,7 @@ export default function EditorCanvas({ onScaleChange, canvasRef }: { onScaleChan
                 return sel ? (
                   <SelectionOverlay
                     mod={sel}
+                    lock={layoutLockOf(currentScreen, sel)}
                     scale={effectiveScale}
                     displayWidth={displayWidth}
                     displayHeight={displayHeight}
@@ -715,19 +720,25 @@ export default function EditorCanvas({ onScaleChange, canvasRef }: { onScaleChan
           menu={moduleMenu}
           screenId={selectedScreenId}
           modules={currentScreen.modules}
+          layoutLocked={!!currentScreen.layoutLocked}
           onClose={() => setModuleMenu(null)}
         />
       )}
+      <LayoutLockedToast />
 
       <CanvasToolbar
         t={t}
         canUndo={canUndo}
         canRedo={canRedo}
         snapEnabled={snapEnabled}
+        layoutLocked={!!currentScreen.layoutLocked}
         userZoom={userZoom}
         onUndo={() => useEditorStore.getState().undo()}
         onRedo={() => useEditorStore.getState().redo()}
         onToggleSnap={() => useEditorStore.getState().toggleSnap()}
+        onToggleLayoutLock={() => useEditorStore.getState().updateScreen(currentScreen.id, {
+          layoutLocked: currentScreen.layoutLocked ? undefined : true,
+        })}
         onZoomIn={zoomIn}
         onZoomOut={zoomOut}
         onResetZoom={resetZoom}

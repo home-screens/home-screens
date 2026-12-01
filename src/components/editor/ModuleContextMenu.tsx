@@ -34,11 +34,14 @@ export default function ModuleContextMenu({
   menu,
   screenId,
   modules,
+  layoutLocked,
   onClose,
 }: {
   menu: ModuleMenuState;
   screenId: string;
   modules: ModuleInstance[];
+  /** The whole screen is locked: the module's own lock would change nothing, so it is not offered. */
+  layoutLocked: boolean;
   onClose: () => void;
 }) {
   const t = useTranslate('editor');
@@ -62,6 +65,7 @@ export default function ModuleContextMenu({
     .reverse();
   const behind = hits[hits.findIndex((m) => m.id === mod.id) + 1] ?? null;
   const hidden = mod.enabled === false;
+  const held = layoutLocked || !!mod.locked;
 
   const run = (fn: () => void) => { fn(); onClose(); };
 
@@ -83,16 +87,26 @@ export default function ModuleContextMenu({
         {t('canvas.moduleMenu.selectBehind')}
       </button>
       <div className="my-1 border-t border-hs-border-strong/60" />
-      <button role="menuitem" className={ITEM} onClick={() => run(() => duplicateModule(screenId, mod.id))}>
+      <button role="menuitem" className={ITEM} disabled={layoutLocked} onClick={() => run(() => duplicateModule(screenId, mod.id))}>
         {t('propertyPanel.actions.duplicate')}
       </button>
       <button role="menuitem" className={ITEM} onClick={() => run(() => updateModule(screenId, mod.id, { enabled: hidden ? undefined : false }))}>
         {hidden ? t('canvas.moduleMenu.show') : t('canvas.moduleMenu.hide')}
       </button>
+      <button
+        role="menuitem"
+        data-testid="module-menu-lock"
+        className={ITEM}
+        disabled={layoutLocked}
+        onClick={() => run(() => updateModule(screenId, mod.id, { locked: mod.locked ? undefined : true }))}
+      >
+        {mod.locked && !layoutLocked ? t('canvas.lock.unlockModule') : t('canvas.lock.lockModule')}
+      </button>
       <div className="my-1 border-t border-hs-border-strong/60" />
       <button
         role="menuitem"
-        className="w-full px-3 py-1.5 text-left text-sm text-hs-danger hover:bg-hs-card"
+        className="w-full px-3 py-1.5 text-left text-sm text-hs-danger hover:bg-hs-card disabled:text-hs-text-faint disabled:cursor-default disabled:hover:bg-transparent"
+        disabled={held}
         onClick={async () => {
           onClose();
           if (await useConfirmStore.getState().confirm({

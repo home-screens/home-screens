@@ -1,6 +1,7 @@
 'use client';
 
 import { memo, useMemo, useRef } from 'react';
+import { Lock } from 'lucide-react';
 import { useDraggable } from '@dnd-kit/core';
 import { usePluginStore } from '@/stores/plugin-store';
 import { getModuleDefinition, resolveModuleLabel } from '@/lib/module-registry';
@@ -19,6 +20,8 @@ import type { SharedStateEntry } from '@/lib/shared-state-types';
 import type { SharedStateSource } from '@/hooks/useEditorSharedState';
 import type { ModuleInstance } from '@/types/config';
 import { buildModuleShadow, resolveModuleStyle } from '@/lib/module-style';
+import type { LayoutLock } from '@/lib/layout-lock';
+import { useLayoutLockNoticeStore } from '@/stores/layout-lock-notice-store';
 
 // Memoized: this renders the real module component (animations, canvases,
 // videos), and the canvas re-renders on every shared-state poll and clock
@@ -62,6 +65,8 @@ export const ModulePreview = memo(function ModulePreview({ mod, source }: { mod:
 
 export default function DraggableModule({
   mod,
+  screenId,
+  lock,
   scale,
   onSelect,
   onContextMenu,
@@ -71,6 +76,9 @@ export default function DraggableModule({
   source,
 }: {
   mod: ModuleInstance;
+  screenId: string;
+  /** What holds the module in place (its own lock or its screen's), or null. */
+  lock: LayoutLock | null;
   scale: number;
   /** `movedSinceDown` is true when the click is the tail of a drag, so the
    *  canvas selects the dragged module instead of cycling the overlap stack. */
@@ -93,6 +101,8 @@ export default function DraggableModule({
   const { attributes, listeners, setNodeRef, isDragging } = useDraggable({
     id: `module-${mod.id}`,
     data: { source: 'canvas', moduleId: mod.id },
+    // A locked module is still clicked to select it; it just never drags.
+    disabled: lock !== null,
   });
 
   const pointerDownPos = useRef<{ x: number; y: number } | null>(null);
@@ -125,10 +135,27 @@ export default function DraggableModule({
     <div
       ref={setNodeRef}
       {...attributes}
+      // dnd-kit marks a module that cannot drag as disabled, but a locked one
+      // is still selected, opened and edited like any other.
+      aria-disabled={false}
       data-module-id={mod.id}
       data-module-type={mod.type}
       onPointerDownCapture={(e) => {
         pointerDownPos.current = { x: e.clientX, y: e.clientY };
+        // A drag on a locked module moves nothing, so say why once the
+        // pointer comes up somewhere else. Read on the window: the release
+        // usually lands outside the module, where no click reaches it.
+        if (lock === null || e.button !== 0) return;
+        const down = { x: e.clientX, y: e.clientY };
+        const onUp = (up: PointerEvent) => {
+          window.removeEventListener('pointercancel', onCancel);
+          if (Math.hypot(up.clientX - down.x, up.clientY - down.y) > 4) {
+            useLayoutLockNoticeStore.getState().raise({ lock, screenId, ...(lock === 'module' ? { moduleId: mod.id } : {}) });
+          }
+        };
+        const onCancel = () => window.removeEventListener('pointerup', onUp);
+        window.addEventListener('pointerup', onUp, { once: true });
+        window.addEventListener('pointercancel', onCancel, { once: true });
       }}
       onClick={(e) => {
         e.stopPropagation();
@@ -142,7 +169,7 @@ export default function DraggableModule({
         e.stopPropagation();
         onContextMenu(e);
       }}
-      className={`absolute ${isDragging ? 'opacity-60' : ''}`}
+      className={`absolute ${isDragging ? 'opacity-60' : ''} ${lock ? 'select-none' : ''}`}
       style={{
         left: mod.position.x * scale,
         top: mod.position.y * scale,
@@ -158,7 +185,7 @@ export default function DraggableModule({
       {/* Live preview: render module at native size, scale down with CSS */}
       <div
         {...listeners}
-        className={`w-full h-full overflow-hidden transition-shadow cursor-grab ${
+        className={`w-full h-full overflow-hidden transition-shadow ${lock ? 'cursor-default' : 'cursor-grab'} ${
           !isModuleEnabled(mod) ? 'opacity-40 grayscale' : mod.backgroundProvider ? 'opacity-40' : ''
         }`}
         style={{
@@ -187,8 +214,20 @@ export default function DraggableModule({
       >
         {labelText}
       </div>
+      {/* The module's own lock, in the corner slot. A locked screen says so
+          once, on its tab and under the canvas, not on every module. */}
+      {mod.locked && (
+        <div
+          data-testid="module-lock-badge"
+          className="absolute top-0 right-0 p-0.5 rounded-bl bg-black/50 text-white"
+          style={{ borderTopRightRadius: mod.style.borderRadius * scale }}
+          title={t('canvas.lock.lockedTitle')}
+        >
+          <Lock style={{ width: iconSize, height: iconSize }} />
+        </div>
+      )}
       {/* Status badges (disabled / schedule / condition / background provider) */}
-      {statuses.map((status, i) => (
+      {statuses.map((status, slot) => { const i = slot + (mod.locked ? 1 : 0); return (
         <div
           key={status.key}
           {...(status.key === 'condition'
@@ -204,7 +243,7 @@ export default function DraggableModule({
         >
           <status.icon style={{ width: iconSize, height: iconSize }} />
         </div>
-      ))}
+      ); })}
     </div>
   );
 }

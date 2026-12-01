@@ -134,6 +134,25 @@
       "hide": "Verbergen op display",
       "show": "Tonen op display"
     },
+    "lock": {
+      "lockModule": "Op zijn plek vergrendelen",
+      "unlockModule": "Ontgrendelen",
+      "moduleHintOff": "Zo wordt de module niet per ongeluk verplaatst, van grootte veranderd of verwijderd.",
+      "moduleHintOn": "De module kan niet worden verplaatst, van grootte veranderd of verwijderd tot je hem ontgrendelt.",
+      "locked": "Vergrendeld",
+      "lockedTitle": "Op zijn plek vergrendeld. De module kan niet worden verplaatst, van grootte veranderd of verwijderd tot je hem ontgrendelt.",
+      "lockLayout": "Lay-out vergrendelen",
+      "unlockLayout": "Lay-out ontgrendelen",
+      "layoutLocked": "Lay-out vergrendeld",
+      "lockLayoutTitle": "Lay-out van dit scherm vergrendelen",
+      "unlockLayoutTitle": "Lay-out van dit scherm ontgrendelen",
+      "screenNoticeTitle": "De lay-out van dit scherm is vergrendeld",
+      "screenNoticeBody": "Niets op dit scherm kan worden verplaatst, van grootte veranderd of verwijderd tot je de lay-out ontgrendelt.",
+      "moduleToast": "Deze module is vergrendeld.",
+      "screenToast": "De lay-out van dit scherm is vergrendeld.",
+      "unlockToDelete": "Ontgrendel om te verwijderen.",
+      "dismissToast": "Sluiten"
+    },
     "emptyDisplay": {
       "title": "Het display {name} heeft nog geen schermen",
       "body": "Een scherm is één pagina in de rotatie. Begin met een leeg scherm, of kopieer wat er al op een ander display staat.",

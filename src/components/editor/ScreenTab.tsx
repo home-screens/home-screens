@@ -3,7 +3,7 @@
 import { useRef, useEffect } from 'react';
 import { useSortable } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
-import { Clock, Eye, MoreHorizontal, X } from 'lucide-react';
+import { Clock, Eye, Lock, MoreHorizontal, X } from 'lucide-react';
 import { useTranslate, type TranslateFn } from '@/i18n';
 import type { Screen } from '@/types/config';
 import { showsOnlyWhenOpened } from '@/lib/on-demand-screen';
@@ -118,6 +118,7 @@ export default function ScreenTab({
         if (screen.schedule) parts.push(t('screenTabs.scheduledTooltip'));
         if (isConditional) parts.push(t('screenTabs.conditionalTooltip'));
         if (isDisabled) parts.push(t('screenTabs.disabledTooltip'));
+        if (screen.layoutLocked) parts.push(t('canvas.lock.layoutLocked'));
         return parts.join(' · ');
       })()}
       className={`group flex shrink-0 items-center gap-1 rounded-t-md py-1 pl-3 pr-1.5 text-sm cursor-pointer transition-colors ${
@@ -151,6 +152,13 @@ export default function ScreenTab({
       ) : (
         <>
           <span className="max-w-32 truncate">{screen.name}</span>
+          {screen.layoutLocked && (
+            <Lock
+              className="ml-0.5 h-3 w-3 text-hs-text-muted"
+              aria-hidden="true"
+              data-testid="screen-tab-locked"
+            />
+          )}
           {opensOnly ? (
             <StatusPill
               tone={stranded ? 'warning' : 'info'}

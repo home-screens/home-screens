@@ -8813,6 +8813,15 @@
           "defaultText": "true"
         },
         {
+          "name": "layoutLocked",
+          "optional": true,
+          "type": {
+            "kind": "boolean",
+            "text": "boolean"
+          },
+          "description": "Keep every module on the screen where it is in the editor: none can be moved, resized or deleted, and none added, until unlocked"
+        },
+        {
           "name": "backgroundImage",
           "optional": false,
           "type": {
@@ -9481,6 +9490,15 @@
             "text": "ModuleStyle"
           },
           "description": "Card styling (see ModuleStyle)"
+        },
+        {
+          "name": "locked",
+          "optional": true,
+          "type": {
+            "kind": "boolean",
+            "text": "boolean"
+          },
+          "description": "Keep the module where it is in the editor: it cannot be moved, resized or deleted until unlocked"
         },
         {
           "name": "schedule",

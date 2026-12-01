@@ -321,6 +321,13 @@ export interface ModuleInstance {
   config: Record<string, unknown>;
   /** Card styling (see ModuleStyle) */
   style: ModuleStyle;
+  /**
+   * Keep the module where it is in the editor: it cannot be moved, resized or deleted until unlocked
+   *
+   * An editor rule only (`src/lib/layout-lock.ts`); the display never reads
+   * it. Omitted = not locked.
+   */
+  locked?: boolean;
   /** Only show the module during these days and times (see ModuleSchedule) */
   schedule?: ModuleSchedule;
   /**
@@ -664,6 +671,13 @@ export interface Screen {
    * @default true
    */
   enabled?: boolean;
+  /**
+   * Keep every module on the screen where it is in the editor: none can be moved, resized or deleted, and none added, until unlocked
+   *
+   * An editor rule only (`src/lib/layout-lock.ts`); the display never reads
+   * it. Omitted = not locked.
+   */
+  layoutLocked?: boolean;
   /** Background image path; empty for none */
   backgroundImage: string;
   /** Rotating background images (see BackgroundRotation) */
