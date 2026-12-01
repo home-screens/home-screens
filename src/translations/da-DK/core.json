@@ -125,7 +125,10 @@
       "needsVersion": "Det link mangler et versionsnummer. Skriv, hvilken version der skal installeres.",
       "notAPlugin": "Det link er ikke et Home Screens-plugin. Tjek, at det peger på pluginnets .tar.gz-fil.",
       "tooBig": "Den fil er for stor til at være et plugin. Plugins må højst fylde {max} MB.",
-      "alreadyInstalled": "Det plugin er allerede installeret fra pluginbutikken. Opdatér det på fanen Opdateringer i stedet."
+      "alreadyInstalled": "Det plugin er allerede installeret fra pluginbutikken. Opdatér det på fanen Opdateringer i stedet.",
+      "notAPluginFile": "Den fil er ikke et Home Screens-plugin. Vælg pluginnets .tgz- eller .tar.gz-fil.",
+      "differentPlugin": "Den fil indeholder et andet plugin: {found}. Brug Installér fra fil på fanen Gennemse for at tilføje det.",
+      "fileChanged": "Den fil er blevet ændret, efter at den blev tjekket. Vælg den igen."
     },
     "icloud": {
       "signInRefused": "Kunne ikke logge ind på iCloud. Tjek Apple-id'et, og sørg for, at adgangskoden er en app-adgangskode, der er oprettet på account.apple.com; din almindelige Apple-adgangskode virker ikke her."

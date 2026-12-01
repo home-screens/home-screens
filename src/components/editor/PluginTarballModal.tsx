@@ -19,6 +19,8 @@ interface PluginTarballModalProps {
   onClose: () => void;
   /** Called after a successful install or update so the parent can refresh. */
   onDone: () => void;
+  /** Update from a file on this computer instead; offered only on an update. */
+  onUseFile?: () => void;
 }
 
 type Step = 'entry' | 'working' | 'done' | 'error';
@@ -38,7 +40,7 @@ interface Result {
  * installed; a new install warns about plugins from outside the store and
  * ends on the plugin's summary.
  */
-export default function PluginTarballModal({ plugin, onClose, onDone }: PluginTarballModalProps) {
+export default function PluginTarballModal({ plugin, onClose, onDone, onUseFile }: PluginTarballModalProps) {
   const t = useTranslate('editor');
   const tCore = useTranslate('core');
   const updating = plugin !== undefined;
@@ -147,6 +149,11 @@ export default function PluginTarballModal({ plugin, onClose, onDone }: PluginTa
                   className={`font-mono ${MODAL_INPUT_CLASS}`}
                   autoFocus
                 />
+                {updating && onUseFile && (
+                  <button type="button" onClick={onUseFile} className="mt-2 text-xs text-hs-accent-hover hover:underline">
+                    {t('externalUpdateModal.useFileInstead')}
+                  </button>
+                )}
               </div>
 
               {hasVersionPlaceholder && (

@@ -12728,6 +12728,15 @@
       ]
     },
     {
+      "path": "/api/plugins/install-file",
+      "methods": [
+        {
+          "method": "POST",
+          "access": "session"
+        }
+      ]
+    },
+    {
       "path": "/api/plugins/installed",
       "methods": [
         {

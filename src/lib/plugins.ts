@@ -9,6 +9,7 @@ import { deletePluginTokens, deletePendingAuth } from '@/lib/plugin-auth';
 import { fetchWithTimeout } from '@/lib/api-utils';
 import { sanitizePluginId, pluginsDir, pluginDir, getPluginManifest } from '@/lib/plugin-utils';
 import { PLUGIN_ID_PATTERN } from '@/lib/plugin-id';
+import { MAX_PLUGIN_TARBALL_BYTES } from '@/lib/plugin-limits';
 import { createJsonStore } from '@/lib/json-store';
 import { SHARED_STATE_KEY_RE, MAX_SHARED_STATE_KEY_LENGTH } from '@/lib/shared-state-types';
 import { pluginStatePrefix } from '@/lib/plugin-state-keys';
@@ -22,12 +23,7 @@ const execFileAsync = promisify(execFile);
 
 const REGISTRY_CACHE_TTL_MS = 5 * 60 * 1000; // 5 minutes
 
-/**
- * The most a plugin download may be. A real bundle is well under a megabyte;
- * this is only so a wrong link (a disk image, a video) is dropped while it
- * is still arriving instead of being held whole in the hub's memory.
- */
-export const MAX_PLUGIN_TARBALL_BYTES = 50 * 1024 * 1024;
+export { MAX_PLUGIN_TARBALL_BYTES };
 
 // --- Installed plugins ---
 
@@ -143,8 +139,7 @@ async function validateExtractedPlugin(tmpDir: string): Promise<PluginManifest> 
     manifest = JSON.parse(raw);
   } catch {
     throw new Error(
-      'Plugin manifest.json is missing after extraction — the tarball may be flat '
-      + '(expected a root directory wrapping manifest.json and dist/)',
+      'manifest.json is missing. The file must hold one folder with manifest.json and dist/bundle.js inside it.',
     );
   }
   const manifestError = validateManifest(manifest);
@@ -155,7 +150,7 @@ async function validateExtractedPlugin(tmpDir: string): Promise<PluginManifest> 
     await fs.access(bundlePath);
   } catch {
     throw new Error(
-      'Plugin bundle is missing at dist/bundle.js — the tarball must contain a dist/ directory with bundle.js',
+      'dist/bundle.js is missing. The file must hold one folder with manifest.json and dist/bundle.js inside it.',
     );
   }
   // Enforce the manifest's own minAppVersion here so every tarball install
@@ -282,14 +277,76 @@ function assertNoMarketplaceCollision(installed: InstalledPluginsFile, pluginId:
   }
 }
 
-export async function installExternalPlugin(
+/** Where an install from outside the marketplace got its archive. */
+type ExternalSource = { kind: 'url'; url: string } | { kind: 'file' };
+
+/** An update was handed an archive that holds some other plugin. */
+export class DifferentPluginError extends Error {
+  constructor(public readonly foundId: string, public readonly foundName: string, expectedId: string) {
+    super(`That file holds ${foundName} (${foundId}), not ${expectedId}.`);
+    this.name = 'DifferentPluginError';
+  }
+}
+
+/**
+ * Open a plugin archive and check it, installing nothing: the same extract
+ * and manifest checks an install runs, so what a person is shown before they
+ * press Install is what the install would accept. Also says what is installed
+ * under that id now, if anything.
+ */
+export async function inspectPluginTarball(
+  buffer: Buffer,
+): Promise<{ manifest: PluginManifest; installed: InstalledPlugin | undefined }> {
+  const tmpSuffix = crypto.randomBytes(8).toString('hex');
+  const tmpTarPath = path.join(pluginsDir(), `.tmp-look-${tmpSuffix}.tar.gz`);
+  const tmpDir = path.join(pluginsDir(), `.tmp-look-${tmpSuffix}`);
+  try {
+    await fs.mkdir(pluginsDir(), { recursive: true });
+    await fs.writeFile(tmpTarPath, buffer);
+    await extractPluginTarball(tmpTarPath, tmpDir);
+    const manifest = await validateExtractedPlugin(tmpDir);
+    const installed = (await getInstalledPlugins()).plugins.find((p) => p.id === manifest.id);
+    return { manifest, installed };
+  } finally {
+    await fs.rm(tmpDir, { recursive: true, force: true });
+    await fs.unlink(tmpTarPath).catch(() => {});
+  }
+}
+
+/** Install a plugin from an archive downloaded from a link a person typed. */
+export function installExternalPlugin(
   tarballUrl: string,
   downloadBuffer: Buffer,
 ): Promise<{ pluginId: string; version: string }> {
-  if (installingExternal.has(tarballUrl)) {
-    throw new Error(`An install from ${tarballUrl} is already in progress`);
+  return installExternal({ kind: 'url', url: tarballUrl }, downloadBuffer);
+}
+
+/**
+ * Install a plugin from an archive a person uploaded. `expectId` is set when
+ * the upload is an update to one plugin: an archive holding any other plugin
+ * is refused, so an update never installs something else by accident.
+ */
+export function installPluginFromFile(
+  fileBuffer: Buffer,
+  options: { expectId?: string } = {},
+): Promise<{ pluginId: string; version: string }> {
+  return installExternal({ kind: 'file' }, fileBuffer, options.expectId);
+}
+
+async function installExternal(
+  source: ExternalSource,
+  downloadBuffer: Buffer,
+  expectId?: string,
+): Promise<{ pluginId: string; version: string }> {
+  // Two installs of one link at once are refused. Uploads have no link to
+  // key on; the per-id lock below is what keeps two of those apart.
+  const tarballUrl = source.kind === 'url' ? source.url : null;
+  if (tarballUrl !== null) {
+    if (installingExternal.has(tarballUrl)) {
+      throw new Error(`An install from ${tarballUrl} is already in progress`);
+    }
+    installingExternal.add(tarballUrl);
   }
-  installingExternal.add(tarballUrl);
 
   const tmpSuffix = crypto.randomBytes(8).toString('hex');
   const tmpTarPath = path.join(pluginsDir(), `.tmp-ext-${tmpSuffix}.tar.gz`);
@@ -301,6 +358,10 @@ export async function installExternalPlugin(
 
     await extractPluginTarball(tmpTarPath, tmpDir);
     const manifest = await validateExtractedPlugin(tmpDir);
+
+    if (expectId !== undefined && manifest.id !== expectId) {
+      throw new DifferentPluginError(manifest.id, manifest.name, expectId);
+    }
 
     // Fast-fail collision guard before extraction completes its side-effects
     // (the fresh recheck below is what actually protects against overwrites).
@@ -321,6 +382,11 @@ export async function installExternalPlugin(
       await promotePluginDir(tmpDir, manifest.id);
 
       await updateInstalled((current) => {
+        const plugins = [...current.plugins];
+        const idx = plugins.findIndex((p) => p.id === manifest.id);
+        // An upload over a plugin that came from a link keeps the saved
+        // link, so its next update can still come from there.
+        const externalUrl = tarballUrl ?? (idx >= 0 ? plugins[idx].externalUrl : undefined);
         const entry: InstalledPlugin = {
           id: manifest.id,
           version: manifest.version,
@@ -328,10 +394,8 @@ export async function installExternalPlugin(
           enabled: true,
           moduleType: manifest.moduleType,
           source: 'external',
-          externalUrl: tarballUrl,
+          ...(externalUrl !== undefined ? { externalUrl } : {}),
         };
-        const plugins = [...current.plugins];
-        const idx = plugins.findIndex((p) => p.id === manifest.id);
         if (idx >= 0) {
           if (plugins[idx].version !== manifest.version) {
             entry.previousVersion = plugins[idx].version;
@@ -356,7 +420,7 @@ export async function installExternalPlugin(
     throw err;
   } finally {
     await fs.unlink(tmpTarPath).catch(() => {});
-    installingExternal.delete(tarballUrl);
+    if (tarballUrl !== null) installingExternal.delete(tarballUrl);
   }
 }
 

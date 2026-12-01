@@ -583,6 +583,104 @@ test('the external update modal swaps an external plugin to a newer bundle versi
 });
 
 // ---------------------------------------------------------------------------
+// Install from file: an archive on this computer, no hosting
+// ---------------------------------------------------------------------------
+
+test('installing from a file shows the plugin before anything is installed, then installs it', async ({ page, request, sandboxDir }) => {
+  const buffer = buildTarball(FIXTURE_PLUGIN_ID, { ...MANIFEST, permissions: ['network'] }, BUNDLE);
+  await putConfig(request, baseConfig());
+  await page.goto('/editor');
+  await expect(page.getByTestId('editor-canvas')).toBeVisible();
+  await stubRegistry(page);
+
+  const dialog = await openPanel(page);
+  await dialog.getByRole('button', { name: /Install from file/ }).click();
+  const modal = page.getByRole('dialog', { name: 'Install plugin from a file' });
+  await expect(modal).toBeVisible();
+
+  // A file that is not a plugin archive is turned away without leaving the step.
+  await modal.getByTestId('plugin-file-input').setInputFiles({ name: 'holiday-photos.zip', mimeType: 'application/zip', buffer: Buffer.from('PK') });
+  await expect(modal.getByRole('alert')).toContainText('holiday-photos.zip is not a .tgz or .tar.gz plugin file.');
+
+  // A gzip file that holds no plugin gets the hub's reason, and nothing is installed.
+  await modal.getByTestId('plugin-file-input').setInputFiles({
+    name: 'broken.tgz',
+    mimeType: 'application/gzip',
+    buffer: buildTarball(FIXTURE_PLUGIN_ID, { id: FIXTURE_PLUGIN_ID }, BUNDLE),
+  });
+  await expect(modal.getByRole('alert')).toContainText("That file isn't a Home Screens plugin");
+
+  await modal.getByTestId('plugin-file-input').setInputFiles({ name: 'plugin-1.0.0.tgz', mimeType: 'application/gzip', buffer });
+
+  // The review step: the summary is on screen and the hub has installed nothing.
+  await expect(modal.getByText('plugin-1.0.0.tgz')).toBeVisible();
+  await expect(modal.getByText('Network access')).toBeVisible();
+  await expect(modal.getByText('Installing from outside the marketplace')).toBeVisible();
+  const listed = (await (await request.get('/api/plugins/installed')).json()) as { plugins: Array<{ id: string }> };
+  expect(listed.plugins.find((p) => p.id === FIXTURE_PLUGIN_ID)).toBeUndefined();
+  await expect(fs.access(path.join(sandboxDir, 'data', 'plugins', FIXTURE_PLUGIN_ID))).rejects.toThrow();
+
+  await modal.getByRole('button', { name: 'Install', exact: true }).click();
+  await expect(modal.getByRole('status')).toContainText('v1.0.0 is installed');
+  await modal.getByRole('button', { name: 'Done', exact: true }).click();
+  await expect(modal).toBeHidden();
+
+  await selectInstalledTab(dialog);
+  await expect(dialog.getByText('External')).toBeVisible();
+  // No saved link, so its update button asks for a newer file.
+  await expect(dialog.getByRole('button', { name: `Upload a newer file for ${FIXTURE_PLUGIN_ID}` })).toBeVisible();
+
+  const entry = (await readInstalled(sandboxDir)).plugins.find((p) => p.id === FIXTURE_PLUGIN_ID);
+  expect(entry).toMatchObject({ version: '1.0.0', source: 'external' });
+  expect(entry).not.toHaveProperty('externalUrl');
+  await expect(fs.access(path.join(sandboxDir, 'data', 'plugins', FIXTURE_PLUGIN_ID, 'manifest.json'))).resolves.toBeUndefined();
+});
+
+test('a newer file from the Installed tab updates the plugin, and a different plugin is refused', async ({ page, request, sandboxDir }) => {
+  const upload = (buffer: Buffer, query = '') =>
+    request.post(`/api/plugins/install-file${query}`, { headers: { 'Content-Type': 'application/gzip' }, data: buffer });
+  expect((await upload(buildTarball(FIXTURE_PLUGIN_ID, MANIFEST, BUNDLE))).ok()).toBe(true);
+
+  await putConfig(request, baseConfig());
+  await page.goto('/editor');
+  await expect(page.getByTestId('editor-canvas')).toBeVisible();
+  await stubRegistry(page);
+
+  const dialog = await openPanel(page);
+  await dialog.getByRole('button', { name: 'Installed' }).click();
+  await dialog.getByRole('button', { name: `Upload a newer file for ${FIXTURE_PLUGIN_ID}` }).click();
+
+  const modal = page.getByRole('dialog', { name: `Update ${FIXTURE_PLUGIN_ID}` });
+  await expect(modal.getByText('Current version:')).toBeVisible();
+
+  // A file holding some other plugin never becomes this plugin's update.
+  const otherId = 'some-other-plugin';
+  await modal.getByTestId('plugin-file-input').setInputFiles({
+    name: 'other.tgz',
+    mimeType: 'application/gzip',
+    buffer: buildTarball(otherId, { ...MANIFEST, id: otherId, name: 'Some Other Plugin', moduleType: otherId }, BUNDLE),
+  });
+  await expect(modal.getByRole('alert')).toContainText('That file is a different plugin: Some Other Plugin.');
+  expect((await readInstalled(sandboxDir)).plugins.map((p) => p.id)).toEqual([FIXTURE_PLUGIN_ID]);
+
+  await modal.getByTestId('plugin-file-input').setInputFiles({
+    name: 'plugin-2.0.0.tgz',
+    mimeType: 'application/gzip',
+    buffer: buildTarball(FIXTURE_PLUGIN_ID, { ...MANIFEST, version: '2.0.0' }, BUNDLE),
+  });
+  await expect(modal.getByTestId('plugin-file-versions')).toContainText('v1.0.0 to v2.0.0');
+  expect((await readInstalled(sandboxDir)).plugins[0]).toMatchObject({ version: '1.0.0' });
+
+  await modal.getByRole('button', { name: 'Update', exact: true }).click();
+  await expect
+    .poll(async () => (await readInstalled(sandboxDir)).plugins.find((p) => p.id === FIXTURE_PLUGIN_ID)?.version)
+    .toBe('2.0.0');
+  // (The version it replaced is recorded too, but the editor clears that as
+  // soon as it has migrated saved settings, so the unit test is what holds it.)
+  expect((await readInstalled(sandboxDir)).plugins[0]).toMatchObject({ source: 'external' });
+});
+
+// ---------------------------------------------------------------------------
 // Beta channel — opt-in visibility, beta-only updates, and graduation
 // ---------------------------------------------------------------------------
 

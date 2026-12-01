@@ -125,7 +125,10 @@
       "needsVersion": "Esse link precisa de um número de versão. Digite qual versão instalar.",
       "notAPlugin": "Esse link não é um plugin do Home Screens. Confira se ele aponta para o arquivo .tar.gz do plugin.",
       "tooBig": "Esse arquivo é grande demais para ser um plugin. Plugins podem ter até {max} MB.",
-      "alreadyInstalled": "Esse plugin já está instalado pelo marketplace de plugins. Atualize na aba Atualizações."
+      "alreadyInstalled": "Esse plugin já está instalado pelo marketplace de plugins. Atualize na aba Atualizações.",
+      "notAPluginFile": "Esse arquivo não é um plugin do Home Screens. Escolha o arquivo .tgz ou .tar.gz do plugin.",
+      "differentPlugin": "Esse arquivo é de outro plugin: {found}. Para adicionar esse plugin, use Instalar de arquivo na aba Explorar.",
+      "fileChanged": "Esse arquivo mudou depois de ser conferido. Escolha o arquivo de novo."
     },
     "icloud": {
       "signInRefused": "Não foi possível entrar no iCloud. Confira o ID Apple e verifique se a senha é uma senha de app criada em account.apple.com; sua senha normal da Apple não funciona aqui."

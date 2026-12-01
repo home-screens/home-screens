@@ -2,7 +2,7 @@
 
 import { useConfirmStore } from '@/stores/confirm-store';
 import { useState, useEffect, useCallback } from 'react';
-import { Trash2, ToggleLeft, ToggleRight, AlertTriangle, CheckCircle, Code2, ExternalLink, FileText, PackageSearch, Download, Settings2 } from 'lucide-react';
+import { Trash2, ToggleLeft, ToggleRight, AlertTriangle, CheckCircle, Code2, ExternalLink, FileText, PackageSearch, Download, Settings2, Upload } from 'lucide-react';
 import ModalFrame, { ModalBody, ModalFooter, ModalHeader, ModalPanel } from '@/components/ui/ModalFrame';
 import Notice from '@/components/ui/Notice';
 import IconButton from '@/components/ui/IconButton';
@@ -13,6 +13,7 @@ import StatusPill from '@/components/ui/StatusPill';
 import PluginSettingsSection from '@/components/editor/PluginSettingsSection';
 import PluginSecretsSection from '@/components/editor/PluginSecretsSection';
 import PluginTarballModal from '@/components/editor/PluginTarballModal';
+import PluginFileModal from '@/components/editor/PluginFileModal';
 import { editorFetch } from '@/lib/editor-fetch';
 import { latestVersion, hasUpdate, resolveChannel, isBetaHiddenEntry, isBetaOnlyForNonOptedUser } from '@/lib/plugin-versions';
 import { compareSemver } from '@/lib/semver';
@@ -64,6 +65,8 @@ export default function PluginStorePanel({ onClose }: PluginStorePanelProps) {
   const [confirmPlugin, setConfirmPlugin] = useState<RegistryPlugin | null>(null);
   const [installFromUrlOpen, setInstallFromUrlOpen] = useState(false);
   const [updatingExternal, setUpdatingExternal] = useState<InstalledPlugin | null>(null);
+  const [installFromFileOpen, setInstallFromFileOpen] = useState(false);
+  const [updatingFromFile, setUpdatingFromFile] = useState<InstalledPlugin | null>(null);
   const [releaseNotesPlugin, setReleaseNotesPlugin] = useState<RegistryPlugin | null>(null);
   const [showBeta, setShowBeta] = useState(() => localStorage.getItem(SHOW_BETA_KEY) === 'true');
   const pluginErrors = usePluginStore((s) => s.errors);
@@ -295,6 +298,7 @@ export default function PluginStorePanel({ onClose }: PluginStorePanelProps) {
               onSearchChange={setSearch}
               onInstall={handleInstallRequest}
               onInstallFromUrl={() => setInstallFromUrlOpen(true)}
+              onInstallFromFile={() => setInstallFromFileOpen(true)}
               onShowReleaseNotes={setReleaseNotesPlugin}
               actionInProgress={actionInProgress}
               showBeta={showBeta}
@@ -308,7 +312,9 @@ export default function PluginStorePanel({ onClose }: PluginStorePanelProps) {
               onUninstall={handleUninstall}
               onToggle={handleToggle}
               actionInProgress={actionInProgress}
-              onUpdateExternal={(plugin) => setUpdatingExternal(plugin)}
+              // A plugin with a saved link updates from the link; one that
+              // came from a file has only a newer file to offer.
+              onUpdateExternal={(plugin) => (plugin.externalUrl ? setUpdatingExternal(plugin) : setUpdatingFromFile(plugin))}
               onShowReleaseNotes={setReleaseNotesPlugin}
             />
           ) : tab === 'updates' ? (
@@ -354,6 +360,25 @@ export default function PluginStorePanel({ onClose }: PluginStorePanelProps) {
         <PluginTarballModal
           plugin={updatingExternal}
           onClose={() => setUpdatingExternal(null)}
+          onUseFile={() => {
+            setUpdatingFromFile(updatingExternal);
+            setUpdatingExternal(null);
+          }}
+          onDone={() => {
+            fetchData();
+            usePluginStore.getState().loadPlugins('editor');
+          }}
+        />
+      )}
+
+      {/* Install from file, and update from a newer file */}
+      {(installFromFileOpen || updatingFromFile) && (
+        <PluginFileModal
+          plugin={updatingFromFile ?? undefined}
+          onClose={() => {
+            setInstallFromFileOpen(false);
+            setUpdatingFromFile(null);
+          }}
           onDone={() => {
             fetchData();
             usePluginStore.getState().loadPlugins('editor');
@@ -384,6 +409,7 @@ function BrowseTab({
   onSearchChange,
   onInstall,
   onInstallFromUrl,
+  onInstallFromFile,
   onShowReleaseNotes,
   actionInProgress,
   showBeta,
@@ -395,6 +421,7 @@ function BrowseTab({
   onSearchChange: (s: string) => void;
   onInstall: (plugin: RegistryPlugin) => void;
   onInstallFromUrl: () => void;
+  onInstallFromFile: () => void;
   onShowReleaseNotes: (plugin: RegistryPlugin) => void;
   actionInProgress: string | null;
   showBeta: boolean;
@@ -413,6 +440,9 @@ function BrowseTab({
         />
         <Button variant="secondary" size="sm" onClick={onInstallFromUrl}>
           {t('settings.pluginStorePanel.browse.installFromUrlButton')}
+        </Button>
+        <Button variant="secondary" size="sm" onClick={onInstallFromFile}>
+          {t('settings.pluginStorePanel.browse.installFromFileButton')}
         </Button>
       </div>
       <label className="flex items-center gap-2 text-xs text-hs-text-muted cursor-pointer select-none">
@@ -633,10 +663,14 @@ function InstalledTab({
                 onClick={() => onUpdateExternal(plugin)}
                 disabled={actionInProgress === plugin.id}
                 className="p-1 text-hs-text-muted hover:text-hs-accent-hover"
-                title={t('settings.pluginStorePanel.installed.checkUpdateTitle')}
-                aria-label={t('settings.pluginStorePanel.installed.checkUpdateAriaLabel', { id: plugin.id })}
+                title={t(plugin.externalUrl
+                  ? 'settings.pluginStorePanel.installed.checkUpdateTitle'
+                  : 'settings.pluginStorePanel.installed.uploadNewerTitle')}
+                aria-label={t(plugin.externalUrl
+                  ? 'settings.pluginStorePanel.installed.checkUpdateAriaLabel'
+                  : 'settings.pluginStorePanel.installed.uploadNewerAriaLabel', { id: plugin.id })}
               >
-                <Download className="w-4 h-4" />
+                {plugin.externalUrl ? <Download className="w-4 h-4" /> : <Upload className="w-4 h-4" />}
               </button>
             )}
             <button

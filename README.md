@@ -27,7 +27,7 @@ An open-source smart display system built with Next.js. Runs on a Raspberry Pi i
 - **Multi-screen rotation**: cycle through screens with 7 transition effects, or none
 - **Multi-display hub-and-spoke**: one hub Pi can drive several physical displays, each with its own screens, dimensions, rotation, and active profile; spoke Pis are adopted from the editor and can be targeted individually from `/remote`
 - **9 weather providers**: OpenWeatherMap, WeatherAPI, Pirate Weather, NOAA (free, US), Open-Meteo (free, global), Yr.no (free, global), SMHI (free, Nordic), Met Office (free key, UK), Environment Canada (free, Canada)
-- **Plugin system**: add new modules from the **Plugins** panel in the editor, or from a link with **Install from URL**; browse them in the [plugin directory](https://homescreens.dev/plugins) or build your own from the [template](https://github.com/home-screens/home-screens-plugin-template)
+- **Plugin system**: add new modules from the **Plugins** panel in the editor, from a link with **Install from URL**, or from a file on your computer with **Install from file**; browse them in the [plugin directory](https://homescreens.dev/plugins) or build your own from the [template](https://github.com/home-screens/home-screens-plugin-template)
 - **Profile system**: named screen groups with schedule-based auto-activation
 - **Remote display control**: wake, sleep, brightness, navigation, and alerts via HTTP
 - **Visual timers & routines**: start a quick timer or a saved routine (get dressed, brush teeth, shoes on) from your phone or the wall and it takes over the display with one of 4 kid-friendly countdown views, step-by-step, with an optional chime and a celebration at the end

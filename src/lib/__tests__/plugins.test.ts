@@ -10,6 +10,9 @@ import { __resetPackageVersionCacheForTests } from '@/lib/version';
 import {
   validateManifest,
   installExternalPlugin,
+  installPluginFromFile,
+  inspectPluginTarball,
+  DifferentPluginError,
   installPlugin,
   registerDevPlugin,
   setPluginSettings,
@@ -443,6 +446,86 @@ describe('installExternalPlugin', () => {
     await expect(
       installExternalPlugin('https://example.com/p.tar.gz', buf),
     ).rejects.toThrow();
+  });
+
+  describe('from an uploaded file', () => {
+    const readInstalled = async () => (await getInstalledPlugins()).plugins;
+    const leftovers = async () =>
+      (await fs.readdir(path.join(tmpCwd, 'data', 'plugins'))).filter((n) => n.startsWith('.tmp-'));
+
+    it('installs with no saved link', async () => {
+      const buf = await makePluginTarball(baseManifest);
+      const result = await installPluginFromFile(buf);
+      expect(result).toEqual({ pluginId: 'ext-test', version: '1.0.0' });
+      const [entry] = await readInstalled();
+      expect(entry).toMatchObject({ id: 'ext-test', version: '1.0.0', source: 'external', enabled: true });
+      expect(entry).not.toHaveProperty('externalUrl');
+    });
+
+    it('a newer file replaces the plugin and records the version it replaced', async () => {
+      await installPluginFromFile(await makePluginTarball(baseManifest));
+      await installPluginFromFile(await makePluginTarball({ ...baseManifest, version: '1.1.0' }), { expectId: 'ext-test' });
+      const plugins = await readInstalled();
+      expect(plugins).toHaveLength(1);
+      expect(plugins[0]).toMatchObject({ version: '1.1.0', previousVersion: '1.0.0' });
+    });
+
+    it('the same version can be uploaded again', async () => {
+      const buf = await makePluginTarball(baseManifest);
+      await installPluginFromFile(buf);
+      await installPluginFromFile(buf, { expectId: 'ext-test' });
+      const [entry] = await readInstalled();
+      expect(entry.version).toBe('1.0.0');
+      expect(entry).not.toHaveProperty('previousVersion');
+    });
+
+    it('a file over a plugin that came from a link keeps the link', async () => {
+      await installExternalPlugin('https://example.com/v{version}/p.tar.gz', await makePluginTarball(baseManifest));
+      await installPluginFromFile(await makePluginTarball({ ...baseManifest, version: '1.1.0' }));
+      const [entry] = await readInstalled();
+      expect(entry).toMatchObject({ version: '1.1.0', externalUrl: 'https://example.com/v{version}/p.tar.gz' });
+    });
+
+    it('an update refuses a file that holds a different plugin, and changes nothing', async () => {
+      await installPluginFromFile(await makePluginTarball(baseManifest));
+      const other = await makePluginTarball({ ...baseManifest, id: 'other-plugin', name: 'Other', moduleType: 'other-plugin' });
+      await expect(installPluginFromFile(other, { expectId: 'ext-test' })).rejects.toBeInstanceOf(DifferentPluginError);
+      const plugins = await readInstalled();
+      expect(plugins.map((p) => p.id)).toEqual(['ext-test']);
+      expect(await leftovers()).toEqual([]);
+    });
+
+    it('refuses a file whose id belongs to a marketplace plugin', async () => {
+      await fs.writeFile(path.join(tmpCwd, 'data', 'plugins', 'installed.json'), JSON.stringify({
+        schemaVersion: 1,
+        plugins: [{ id: 'ext-test', version: '0.9.0', installedAt: '2026-01-01T00:00:00Z', enabled: true, moduleType: 'ext-test' }],
+      }));
+      await expect(installPluginFromFile(await makePluginTarball(baseManifest))).rejects.toThrow(/already installed/i);
+    });
+
+    it('looking inside a file installs nothing and leaves nothing behind', async () => {
+      const buf = await makePluginTarball({ ...baseManifest, permissions: ['network'] });
+      const { manifest, installed } = await inspectPluginTarball(buf);
+      expect(manifest).toMatchObject({ id: 'ext-test', version: '1.0.0', permissions: ['network'] });
+      expect(installed).toBeUndefined();
+      expect(await readInstalled()).toEqual([]);
+      expect(await leftovers()).toEqual([]);
+      await expect(fs.access(path.join(tmpCwd, 'data', 'plugins', 'ext-test'))).rejects.toThrow();
+    });
+
+    it('looking inside says what is installed under that id now', async () => {
+      await installPluginFromFile(await makePluginTarball(baseManifest));
+      const { installed } = await inspectPluginTarball(await makePluginTarball({ ...baseManifest, version: '2.0.0' }));
+      expect(installed).toMatchObject({ version: '1.0.0', source: 'external' });
+      expect((await readInstalled())[0].version).toBe('1.0.0');
+    });
+
+    it('looking inside refuses what an install would refuse', async () => {
+      await expect(inspectPluginTarball(Buffer.from('not a tarball'))).rejects.toThrow();
+      const bad = await makePluginTarball({ ...baseManifest, id: '../evil' });
+      await expect(inspectPluginTarball(bad)).rejects.toThrow(/manifest is invalid/i);
+      expect(await leftovers()).toEqual([]);
+    });
   });
 });
 

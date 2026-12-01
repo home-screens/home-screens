@@ -125,7 +125,10 @@
       "needsVersion": "Dieser Link braucht eine Versionsnummer. Gib ein, welche Version installiert werden soll.",
       "notAPlugin": "Dieser Link führt nicht zu einem Home-Screens-Plugin. Prüf, ob er auf die .tar.gz-Datei des Plugins zeigt.",
       "tooBig": "Diese Datei ist zu groß für ein Plugin. Plugins dürfen höchstens {max} MB groß sein.",
-      "alreadyInstalled": "Dieses Plugin ist schon aus dem Plugin-Marketplace installiert. Aktualisiere es stattdessen im Tab „Updates“."
+      "alreadyInstalled": "Dieses Plugin ist schon aus dem Plugin-Marketplace installiert. Aktualisiere es stattdessen im Tab „Updates“.",
+      "notAPluginFile": "Diese Datei ist kein Home-Screens-Plugin. Wähle die .tgz- oder .tar.gz-Datei des Plugins aus.",
+      "differentPlugin": "Diese Datei enthält ein anderes Plugin: {found}. Um es hinzuzufügen, nutze „Aus Datei installieren“ im Tab „Entdecken“.",
+      "fileChanged": "Diese Datei wurde nach dem Prüfen geändert. Wähle sie noch einmal aus."
     },
     "icloud": {
       "signInRefused": "Die Anmeldung bei iCloud hat nicht geklappt. Prüf die Apple-ID und ob das Passwort ein App-Passwort von account.apple.com ist. Dein normales Apple-Passwort funktioniert hier nicht."

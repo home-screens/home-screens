@@ -228,6 +228,17 @@ Some plugins offer a beta channel, pre-release builds you can try before they be
 
 If you want off a beta, the **Updates** tab shows a **Go back to stable** row for any plugin whose installed beta is newer than the latest stable release. It appears whether or not *Show beta plugins* is on, and switching back keeps your saved API keys and connected accounts, so you don't have to uninstall and reinstall.
 
+### From a file
+
+If the tarball is already on your computer, click **Install from file…** in the plugin browser's Browse tab and choose it (or drop it on the window). Nothing needs to be hosted anywhere.
+
+- The hub opens the file first and shows the plugin's name, version, permissions, required keys and SHA-256. Nothing is installed until you press **Install**.
+- It accepts a `.tgz` or `.tar.gz` of at most 50 MB and runs the same extract and validate checks as every other install. A file that fails them is refused with the reason (a missing `manifest.json`, a missing `dist/bundle.js`, an invalid manifest).
+- The plugin shows an **External** pill in the Installed tab. Its **Upload a newer file** button takes the next build; settings, saved keys and connected accounts are kept.
+- An update can be the same version again, which is the quick way to test a rebuilt bundle on a real kiosk without bumping the version. A file that holds a different plugin is refused.
+- A plugin installed from a URL can be updated from a file too (**Use a file instead** in its update window); the stored URL is kept.
+- Like URL installs, a file cannot overwrite a plugin ID already installed from the marketplace.
+
 ### From a URL
 
 You can also install a plugin directly from any HTTPS tarball URL, useful for private plugins, pre-release builds, or forks that are not in the public registry. Click **Install from URL…** in the plugin browser's Browse tab and paste the tarball URL.
@@ -247,6 +258,7 @@ You can also install a plugin directly from any HTTPS tarball URL, useful for pr
 | `/api/plugins/installed` | GET | List installed plugins with a content hash for change detection |
 | `/api/plugins/install` | POST | Install a plugin from the registry (`{ pluginId, version }`) |
 | `/api/plugins/install-external` | POST | Install a plugin from any HTTPS tarball URL (`{ tarballUrl, version? }`), the URL may include a `{version}` placeholder |
+| `/api/plugins/install-file` | POST | Install a plugin from an uploaded tarball (the request body is the `.tgz` itself). `?check=1` only describes the plugin and installs nothing; `?expect=<pluginId>` refuses any other plugin; `?sha256=<hex>` refuses a file other than the one checked |
 | `/api/plugins/install` | DELETE | Uninstall a plugin (`{ pluginId }`) and remove its modules from every screen |
 | `/api/plugins/install` | PATCH | Enable/disable a plugin or clear migration state (`{ pluginId, enabled?, clearPrevVersion? }`) |
 | `/api/plugins/manifest/<id>` | GET | Read a plugin's manifest |
@@ -593,7 +605,7 @@ A dev plugin overrides the installed version of the same plugin **in the editor 
 
 Any other `/display` tab in the same browser loads the installed copy, even though `localStorage` is shared across the origin: the display path deliberately ignores dev plugins, so that a plugin with a dev override registered in this browser doesn't vanish from the kiosk entirely.
 
-So test dev builds in the editor and its Preview. To see a build on a real kiosk, install it for real; **Install from URL…** accepts a pre-release tarball.
+So test dev builds in the editor and its Preview. To see a build on a real kiosk, install it for real; **Install from file…** takes the tarball straight from your computer, and **Install from URL…** accepts a pre-release tarball.
 {% /callout %}
 
 ---

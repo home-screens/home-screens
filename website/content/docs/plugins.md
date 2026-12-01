@@ -20,7 +20,7 @@ Browse every plugin, with pictures and version notes, at [homescreens.dev/plugin
 
 {% screenshot name="editor-plugins" caption="The Plugins panel. Browse, Installed and Updates." /%}
 
-**Show beta plugins** reveals early versions that are still being tested. **Install from URL** takes a plugin someone shares with you as a link.
+**Show beta plugins** reveals early versions that are still being tested. **Install from URL** takes a plugin someone shares with you as a link, and **Install from file** takes one you have as a `.tgz` or `.tar.gz` file on your computer. Either way you see what the plugin is and what it can do; with a file, that comes before anything is installed.
 
 ## Where a plugin's settings live
 

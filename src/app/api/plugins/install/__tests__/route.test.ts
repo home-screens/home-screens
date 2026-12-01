@@ -324,7 +324,7 @@ describe('POST /api/plugins/install — signature + tarball guards (real install
     mockFetch.mockResolvedValue(new Response(new Uint8Array(buffer), { status: 200 }));
     const res = await POST(makeRequest('POST', { pluginId: 'test-plugin', version: '1.0.0' }));
     expect(res.status).toBe(500);
-    expect((await res.json()).detail).toMatch(/bundle is missing at dist\/bundle\.js/i);
+    expect((await res.json()).detail).toMatch(/dist\/bundle\.js is missing/i);
     // Guard fired before promotion — nothing landed in the plugin dir.
     await expect(
       fs.access(path.join(tmpDir, 'data', 'plugins', 'test-plugin')),
