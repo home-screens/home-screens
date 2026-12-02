@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from 'next';
 import '@/app/globals.css';
+import ColorMixFallback from '@/components/display/ColorMixFallback';
 import PluginGlobals from '@/components/PluginGlobals';
 import { readConfig } from '@/lib/config';
 import { I18nProvider, resolveShippedLocale } from '@/i18n';
@@ -51,6 +52,7 @@ export default async function DisplayLayout({ children }: { children: React.Reac
           sees the active locale, not the default, and before {children}
           so its layout effect installs the SDK before plugins load. */}
       <PluginGlobals />
+      <ColorMixFallback />
       {children}
     </I18nProvider>
   );

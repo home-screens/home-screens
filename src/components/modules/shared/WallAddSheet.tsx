@@ -14,6 +14,7 @@ import { WallNotice } from './WallNotice';
 import { WallTypingSheet } from './WallTypingSheet';
 import { wallPressProps } from './wallPress';
 
+import { mixSafe } from '@/lib/color-mix-safe';
 /** What one Add did, for its chip. */
 export interface WallAddResult {
   /**
@@ -216,7 +217,7 @@ function AddChip({ chip, P, onUndo }: { chip: Chip; P: (n: number) => number; on
       style={{
         display: 'inline-flex', alignItems: 'center', gap: P(10), flexShrink: 0, height: P(72), whiteSpace: 'nowrap',
         padding: chip.undo ? `0 ${P(9)}px 0 ${P(20)}px` : `0 ${P(26)}px 0 ${P(20)}px`, borderRadius: P(36),
-        background: 'color-mix(in srgb, var(--wt-text) 6%, var(--wt-surface))', border: '1px solid color-mix(in srgb, var(--wt-text) 12%, var(--wt-surface))',
+        background: mixSafe('color-mix(in srgb, var(--wt-text) 6%, var(--wt-surface))'), border: mixSafe('1px solid color-mix(in srgb, var(--wt-text) 12%, var(--wt-surface))'),
         fontSize: P(27), fontWeight: 600, color: 'var(--wt-text)',
       }}
     >

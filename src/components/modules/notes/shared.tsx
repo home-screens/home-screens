@@ -11,6 +11,7 @@ import { WallButton } from '../shared/WallButton';
 import { NoteDrawingArt } from '@/components/notes/NoteDrawingArt';
 import type { NoteSurface } from '@/lib/note-drawing';
 
+import { mixSafe } from '@/lib/color-mix-safe';
 /**
  * Pieces every Notes view shares: who wrote a note, how old it reads, the
  * pin and warning glyphs, the header, and the "and N more" line. The rules
@@ -25,11 +26,11 @@ export const DANGER = '#f87171';
  * Danger text: the red mixed with the card's ink, so it reads as a light red
  * on a dark card (close to the mockup's #fca5a5) and a deep red on a light one.
  */
-export const DANGER_INK = `color-mix(in srgb, ${DANGER} 72%, ${INK})`;
+export const DANGER_INK = mixSafe(`color-mix(in srgb, ${DANGER} 72%, ${INK})`);
 
 /** The danger red at an alpha, for the tinted block behind an important note. */
 export function dangerTint(alpha: number): string {
-  return `color-mix(in srgb, ${DANGER} ${Math.round(alpha * 100)}%, transparent)`;
+  return mixSafe(`color-mix(in srgb, ${DANGER} ${Math.round(alpha * 100)}%, transparent)`);
 }
 
 /** Everything a view needs to draw a note besides the note itself. */

@@ -177,6 +177,44 @@ describe('spinners', () => {
   });
 });
 
+/**
+ * A `color-mix()` written into wall code without `mixSafe` around it. An
+ * inline style holding a bare mix is dropped whole by a browser older than
+ * Chromium 111 (a smart TV before 2025), and the fill, ring or tint it
+ * painted is simply not there. A Tailwind class is fine: the stylesheet
+ * carries its own fallback.
+ */
+export function bareColorMixHits(file: string, source: string): GuardHit[] {
+  const lines = source.split('\n');
+  return codeMatches(file, source, /color-mix\(/g)
+    .filter(({ line }) => !/mixSafe\(/.test(lines[line - 1]) && !/color-mix\(in_/.test(lines[line - 1]))
+    .map(({ line }) => ({ file, line, text: lines[line - 1].trim().slice(0, 100) }));
+}
+
+describe('colours an old browser can still paint', () => {
+  const ALLOWED: GuardAllowance[] = [
+    { file: 'src/components/display/ColorMixFallback.tsx', reason: 'asks the browser whether it has color-mix' },
+  ];
+  const WALL_FILES = sourceFiles(['src/components/modules', 'src/components/display']);
+  const hits = WALL_FILES.flatMap((file) => bareColorMixHits(file, readSource(file)));
+
+  it('finds a bare mix and passes a wrapped one, a class and a comment', () => {
+    expect(bareColorMixHits('a.tsx', "const a = { background: 'color-mix(in srgb, red 5%, blue)' };")).toHaveLength(1);
+    expect(bareColorMixHits('a.tsx', "const a = { background: mixSafe('color-mix(in srgb, red 5%, blue)') };")).toEqual([]);
+    expect(bareColorMixHits('a.tsx', "const a = 'shadow-[0_0_8px_color-mix(in_srgb,red_40%,transparent)]';")).toEqual([]);
+    expect(bareColorMixHits('a.tsx', '// color-mix( in a comment\nconst a = 1;')).toEqual([]);
+  });
+
+  it('every color-mix in a wall style goes through mixSafe', () => {
+    const { offenders } = applyAllowances(hits, ALLOWED);
+    expect(offenders, `Wrap the value in mixSafe() from @/lib/color-mix-safe (or use ink() / withAlpha()), so a smart TV's older browser still gets the colour:\n${describeHits(offenders)}`).toEqual([]);
+  });
+
+  it('lists only exceptions that still apply', () => {
+    expect(applyAllowances(hits, ALLOWED).stale).toEqual([]);
+  });
+});
+
 describe('icons', () => {
   const ALLOWED: GuardAllowance[] = [
     { file: 'src/components/editor/settings/screen/CanvasCard.tsx', reason: 'the × between the width and height boxes is a multiplication sign' },

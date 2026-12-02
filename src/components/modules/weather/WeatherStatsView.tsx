@@ -13,6 +13,7 @@ import { ModuleTitleRow } from '../shared/ModuleTitleRow';
 import { WeatherEmptyState } from './WeatherEmptyState';
 import type { WeatherViewProps } from './types';
 
+import { mixSafe } from '@/lib/color-mix-safe';
 /**
  * The Panorama stat rail as a module view: wind, humidity, UV, pressure,
  * sunrise and sunset. Each cell drops out when the provider has no figure.
@@ -133,7 +134,7 @@ function StatCell({ cell, mode, first }: { cell: Cell; mode: Mode; first: boolea
   );
   if (mode === 'list') {
     return (
-      <div data-testid={`weather-stat-${cell.key}`} className="flex items-center justify-between gap-[1em] py-[0.35em]" style={{ borderTop: first ? 0 : '1px solid color-mix(in srgb, currentColor 10%, transparent)' }}>
+      <div data-testid={`weather-stat-${cell.key}`} className="flex items-center justify-between gap-[1em] py-[0.35em]" style={{ borderTop: first ? 0 : mixSafe('1px solid color-mix(in srgb, currentColor 10%, transparent)') }}>
         {label}{value}
       </div>
     );

@@ -26,6 +26,7 @@ import { DrawPage } from './DrawPage';
 import { hasKeptContent, type KeptNote } from './keptNote';
 import { MemberGlyph } from '../shared/MemberBadge';
 
+import { mixSafe } from '@/lib/color-mix-safe';
 /** The sheet's own colours: the charcoal every card's sheet on the wall uses. */
 const SHEET_THEME = getThemeTokens('charcoal');
 const SERIF = "var(--font-dm-serif), 'DM Serif Display', Georgia, serif";
@@ -353,7 +354,7 @@ export function NoteDrawSheet({ surface, accent, members, door, startWith, onPos
         position: 'relative', width: pageWidth, height: pageHeight, flexShrink: 0, borderRadius: Q(28), background: look.background,
         boxShadow: asking
           ? `0 0 0 ${Q(2)}px var(--wt-border)`
-          : `0 0 0 ${Q(2)}px var(--wt-accent), 0 0 0 ${Q(8)}px color-mix(in srgb, var(--wt-accent) 22%, transparent)`,
+          : mixSafe(`0 0 0 ${Q(2)}px var(--wt-accent), 0 0 0 ${Q(8)}px color-mix(in srgb, var(--wt-accent) 22%, transparent)`),
       }}
     >
       <DrawPage
@@ -372,7 +373,7 @@ export function NoteDrawSheet({ surface, accent, members, door, startWith, onPos
         <div
           style={{
             position: 'absolute', inset: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: Q(20),
-            fontSize: Q(36), color: `color-mix(in srgb, ${look.ink} 45%, transparent)`, pointerEvents: 'none',
+            fontSize: Q(36), color: mixSafe(`color-mix(in srgb, ${look.ink} 45%, transparent)`), pointerEvents: 'none',
           }}
         >
           <Pencil size={Q(64)} strokeWidth={1.6} aria-hidden="true" />
@@ -412,7 +413,7 @@ export function NoteDrawSheet({ surface, accent, members, door, startWith, onPos
         style={{
           width: Q(60), height: Q(60), borderRadius: '50%', display: 'block', background: pageInkColor(surface, key),
           // A dark first pen (paper, the whiteboard) would vanish on the charcoal sheet without an edge.
-          boxShadow: `0 0 0 ${Q(2)}px color-mix(in srgb, var(--wt-text) 22%, transparent)`,
+          boxShadow: mixSafe(`0 0 0 ${Q(2)}px color-mix(in srgb, var(--wt-text) 22%, transparent)`),
         }}
       />
     </SheetButton>
@@ -427,7 +428,7 @@ export function NoteDrawSheet({ surface, accent, members, door, startWith, onPos
       style={{
         width: Q(84), height: Q(84), borderRadius: Q(22), flexShrink: 0, padding: 0, cursor: 'pointer', display: 'flex', alignItems: 'center',
         justifyContent: 'center',
-        background: pen === size ? 'color-mix(in srgb, var(--wt-accent) 22%, var(--wt-bg))' : 'var(--wt-bg)',
+        background: pen === size ? mixSafe('color-mix(in srgb, var(--wt-accent) 22%, var(--wt-bg))') : 'var(--wt-bg)',
         border: `${Q(2)}px solid ${pen === size ? 'var(--wt-accent)' : 'var(--wt-border)'}`,
       }}
     >
@@ -466,7 +467,7 @@ export function NoteDrawSheet({ surface, accent, members, door, startWith, onPos
       data-testid="note-draw-ask"
       style={{
         borderRadius: Q(26), padding: `${Q(22)}px ${Q(28)}px`, display: 'flex', flexDirection: 'column', justifyContent: 'space-between', gap: Q(18),
-        background: 'color-mix(in srgb, #f87171 9%, var(--wt-surface))', border: `${Q(2)}px solid color-mix(in srgb, #f87171 30%, transparent)`,
+        background: mixSafe('color-mix(in srgb, #f87171 9%, var(--wt-surface))'), border: mixSafe(`${Q(2)}px solid color-mix(in srgb, #f87171 30%, transparent)`),
       }}
     >
       <div style={{ fontSize: Q(34), fontWeight: 700 }}>{askTitle}</div>
@@ -478,7 +479,7 @@ export function NoteDrawSheet({ surface, accent, members, door, startWith, onPos
           data-testid="note-draw-throw"
           // Only what the question names goes. The other side waits on the card's button, as it does after a post.
           onPress={() => closeKeeping({ page: askingAboutWords, words: !askingAboutWords })}
-          style={{ ...pill(Q), ...askButton, background: 'transparent', color: '#f87171', borderColor: 'color-mix(in srgb, #f87171 45%, transparent)' }}
+          style={{ ...pill(Q), ...askButton, background: 'transparent', color: '#f87171', borderColor: mixSafe('color-mix(in srgb, #f87171 45%, transparent)') }}
         >
           <Trash2 size={Q(28)} strokeWidth={2.2} aria-hidden="true" />
           {t(askingAboutWords ? 'notes.write.askThrow' : 'notes.draw.askThrow')}
@@ -582,7 +583,7 @@ export function NoteDrawSheet({ surface, accent, members, door, startWith, onPos
     const tile = (on: boolean): CSSProperties => ({
       display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: Q(8), height: Q(124), padding: `0 ${Q(12)}px`,
       borderRadius: Q(24), minWidth: 0, font: 'inherit', fontSize: Q(27), fontWeight: 600, color: 'var(--wt-text)', cursor: 'pointer', textAlign: 'center',
-      background: on ? 'color-mix(in srgb, var(--wt-accent) 20%, var(--wt-bg))' : 'var(--wt-bg)',
+      background: on ? mixSafe('color-mix(in srgb, var(--wt-accent) 20%, var(--wt-bg))') : 'var(--wt-bg)',
       border: `${Q(2)}px solid ${on ? 'var(--wt-accent)' : 'var(--wt-border)'}`,
     });
     const who = (

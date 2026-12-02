@@ -3,6 +3,7 @@
 import type { ReactNode } from 'react';
 import { CircleAlert, Info, TriangleAlert } from 'lucide-react';
 
+import { mixSafe } from '@/lib/color-mix-safe';
 export type WallNoticeTone = 'warning' | 'error' | 'info';
 
 /** Each tone's own colour, mixed toward the theme so it reads on a light sheet and a dark one alike. */
@@ -33,7 +34,7 @@ export function WallNotice({
   const hue = tone === 'info' ? null : TONE_COLOR[tone];
   const ink = text ?? 'var(--wt-text)';
   // Quiet information is the sheet's secondary ink.
-  const quiet = text ? `color-mix(in srgb, ${text} 75%, transparent)` : 'var(--wt-text-2)';
+  const quiet = text ? mixSafe(`color-mix(in srgb, ${text} 75%, transparent)`) : 'var(--wt-text-2)';
   const Icon = tone === 'warning' ? TriangleAlert : tone === 'error' ? CircleAlert : Info;
   return (
     <div
@@ -43,9 +44,9 @@ export function WallNotice({
       style={{
         display: 'flex', alignItems: 'flex-start', gap: P(18), padding: `${P(18)}px ${P(24)}px`, borderRadius: P(18),
         fontSize: P(26), lineHeight: 1.4, textAlign: 'left',
-        background: `color-mix(in srgb, ${hue ?? ink} ${hue ? 16 : 6}%, ${surface})`,
-        color: hue ? `color-mix(in srgb, ${hue} 55%, ${ink})` : quiet,
-        border: `1px solid color-mix(in srgb, ${hue ?? ink} ${hue ? 30 : 10}%, transparent)`,
+        background: mixSafe(`color-mix(in srgb, ${hue ?? ink} ${hue ? 16 : 6}%, ${surface})`),
+        color: hue ? mixSafe(`color-mix(in srgb, ${hue} 55%, ${ink})`) : quiet,
+        border: mixSafe(`1px solid color-mix(in srgb, ${hue ?? ink} ${hue ? 30 : 10}%, transparent)`),
       }}
     >
       <span style={{ flexShrink: 0, display: 'flex', marginTop: P(2) }}>

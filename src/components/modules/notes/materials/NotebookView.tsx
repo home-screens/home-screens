@@ -8,6 +8,7 @@ import { MaterialDrawDoor } from '../NoteDrawDoor';
 import { useFitCount } from '../../shared/useFitCount';
 import { ageOf, authorOf, fitKeyOf, type NotesContext, MaterialMore, NoteDrawingBody } from '../shared';
 
+import { mixSafe } from '@/lib/color-mix-safe';
 const PAPER = '#fbf8ee';
 const RULE = 'rgba(110, 150, 210, 0.45)';
 const MARGIN_LINE = 'rgba(220, 60, 60, 0.55)';
@@ -57,7 +58,7 @@ function weekdayOf(ctx: NotesContext): string {
  * way to black, so the light ones (green, cyan) still read on cream.
  */
 function initialInk(color: string | null): string {
-  return color ? `color-mix(in srgb, ${color} 75%, black)` : PENCIL_GREY;
+  return color ? mixSafe(`color-mix(in srgb, ${color} 75%, black)`) : PENCIL_GREY;
 }
 
 /**

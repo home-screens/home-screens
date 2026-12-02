@@ -11,6 +11,7 @@ import { MealCourseLines } from '../shared/MealCourseLines';
 import { MealMetaPills } from '../shared/MealMetaPills';
 import { useMealMinutes } from '../shared/useMealMinutes';
 
+import { mixSafe } from '@/lib/color-mix-safe';
 /**
  * Today's meals, sized for a wall. The hero (the meal that matters right now)
  * takes the larger share of the column and the other slots become full-width
@@ -77,8 +78,8 @@ export default function TodayView({
         background: 'var(--fmp-surface)',
         borderRadius: P(36),
         padding: P(40),
-        boxShadow: `0 0 ${P(60)}px color-mix(in srgb, var(--fmp-accent) 14%, transparent)`,
-        border: `2px solid color-mix(in srgb, var(--fmp-accent) 28%, transparent)`,
+        boxShadow: mixSafe(`0 0 ${P(60)}px color-mix(in srgb, var(--fmp-accent) 14%, transparent)`),
+        border: mixSafe(`2px solid color-mix(in srgb, var(--fmp-accent) 28%, transparent)`),
         display: 'flex', flexDirection: 'column' as const, alignItems: 'center', justifyContent: 'center',
         gap: heroAlone ? P(30) : P(22), textAlign: 'center' as const,
       }}>
@@ -86,7 +87,7 @@ export default function TodayView({
         <span style={{
           fontSize: P(26), fontWeight: 700, textTransform: 'uppercase' as const,
           letterSpacing: '0.12em', color: 'var(--fmp-accent)',
-          background: `color-mix(in srgb, var(--fmp-accent) 12%, transparent)`,
+          background: mixSafe(`color-mix(in srgb, var(--fmp-accent) 12%, transparent)`),
           padding: `${P(10)}px ${P(24)}px`, borderRadius: P(12),
           display: 'inline-flex', alignItems: 'center', gap: P(10),
         }}>

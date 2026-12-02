@@ -2,6 +2,7 @@ import type { CSSProperties } from 'react';
 import { ink } from '@/lib/constants';
 import { onAccentFor } from '@/lib/fullscreen-themes';
 
+import { mixSafe } from '@/lib/color-mix-safe';
 /** What a module hands its `WallScroller`: the button and the bar in the module's own look. */
 export interface WallScrollLook {
   backStyle: CSSProperties;
@@ -21,7 +22,7 @@ export function smallWallScrollLook(accent: string): WallScrollLook {
       background: accent,
       color: onAccentFor(accent),
       fontSize: '0.8em',
-      boxShadow: `0 0.3em 1em color-mix(in srgb, ${accent} 40%, transparent)`,
+      boxShadow: mixSafe(`0 0.3em 1em color-mix(in srgb, ${accent} 40%, transparent)`),
     },
     thumbColor: ink(0.3),
     thumbWidth: 5,
@@ -52,10 +53,10 @@ export function themedWallScrollLook({ accent, onAccent, text, top, fontSize, th
       gap: '0.45em',
       background: accent,
       color: onAccent,
-      boxShadow: `0 0.3em 0.9em color-mix(in srgb, ${accent} 35%, transparent)`,
+      boxShadow: mixSafe(`0 0.3em 0.9em color-mix(in srgb, ${accent} 35%, transparent)`),
       ...(fontFamily ? { fontFamily } : {}),
     },
-    thumbColor: `color-mix(in srgb, ${text} 28%, transparent)`,
+    thumbColor: mixSafe(`color-mix(in srgb, ${text} 28%, transparent)`),
     thumbWidth: Math.max(4, Math.round(thumbWidth)),
   };
 }

@@ -2,6 +2,7 @@ import type { LegendAvatar, LegendRow } from '@/lib/calendar-legend';
 import { MemberBadge } from './MemberBadge';
 import { WallButton } from './WallButton';
 
+import { mixSafe } from '@/lib/color-mix-safe';
 /**
  * Color key for the calendar modules, in any mode: one dot + name per
  * calendar, one avatar + name per family member, or one stack of avatars +
@@ -126,7 +127,7 @@ export function CalendarLegend({ rows, style, label, failingIds, hiddenIds, onOp
         // card the key is small print.
         fontSize: 'max(1em, 14px)',
         borderRadius: 999,
-        border: '1px solid color-mix(in srgb, currentColor 35%, transparent)',
+        border: mixSafe('1px solid color-mix(in srgb, currentColor 35%, transparent)'),
         fontWeight: 600,
         whiteSpace: 'nowrap',
       }}>

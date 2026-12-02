@@ -19,6 +19,7 @@ import { WeatherEmptyState } from './WeatherEmptyState';
 import type { WeatherConfig } from '@/types/config';
 import type { WeatherViewProps } from './types';
 
+import { mixSafe } from '@/lib/color-mix-safe';
 /**
  * The full-screen Week view as a module view: every day with its icon,
  * description, details line and a range bar on the week's shared scale,
@@ -154,7 +155,7 @@ function DayColumn({ config, units, scale, tWeather, name, day, today, last }: D
     // description capped below), so seven that do not fit run past the end
     // of the row, where the fit loop measures them and shrinks the type. A
     // column that shrank instead would clip its details line in the middle.
-    <div data-weather-day={day.date} className="flex-1 min-w-fit flex flex-col items-center gap-[0.12em] px-[0.2em] [&>*]:shrink-0" style={{ borderRight: last ? 0 : '1px solid color-mix(in srgb, currentColor 10%, transparent)' }}>
+    <div data-weather-day={day.date} className="flex-1 min-w-fit flex flex-col items-center gap-[0.12em] px-[0.2em] [&>*]:shrink-0" style={{ borderRight: last ? 0 : mixSafe('1px solid color-mix(in srgb, currentColor 10%, transparent)') }}>
       <span className={today ? 'font-semibold' : ''} style={{ fontSize: '0.8em', opacity: today ? 1 : TEXT_OPACITY.secondary }}>{name(day)}</span>
       <Icon size="1.9em" strokeWidth={1.5} aria-label={getLocalizedConditionLabel(day.icon, tWeather)} role="img" />
       {/* Two lines at a fixed height, so "Widespread Frost Then Sunny" wraps
@@ -182,7 +183,7 @@ function DayBand({ config, units, scale, tWeather, name, shortDate, day, today, 
         // that needs more than the box is wider than it, which the fit loop
         // measures, rather than a bar squeezed to nothing.
         gridTemplateColumns: '3.6em 2em auto 2em minmax(4.5em,1fr) 2.2em',
-        borderTop: first ? 0 : '1px solid color-mix(in srgb, currentColor 10%, transparent)',
+        borderTop: first ? 0 : mixSafe('1px solid color-mix(in srgb, currentColor 10%, transparent)'),
       }}
     >
       <div className={today ? 'font-semibold' : ''} style={{ fontSize: '0.85em', lineHeight: 1.15, opacity: today ? 1 : TEXT_OPACITY.secondary }}>
@@ -209,7 +210,7 @@ function DayRow({ config, units, scale, tWeather, name, day, today, last }: DayP
     <div
       data-weather-day={day.date}
       className="grow shrink-0 basis-auto flex items-center gap-[0.55em]"
-      style={{ minHeight: '1.9em', borderBottom: last ? 0 : '1px solid color-mix(in srgb, currentColor 10%, transparent)' }}
+      style={{ minHeight: '1.9em', borderBottom: last ? 0 : mixSafe('1px solid color-mix(in srgb, currentColor 10%, transparent)') }}
     >
       <span className={`shrink-0 truncate ${today ? 'font-semibold' : ''}`} style={{ width: '3.2em', fontSize: '0.9em', opacity: today ? 1 : TEXT_OPACITY.secondary }}>{name(day)}</span>
       <span className="shrink-0 grid place-items-center" style={{ width: '1.6em', fontSize: '1.1em' }}>

@@ -7,6 +7,7 @@ import { MaterialDrawDoor } from '../NoteDrawDoor';
 import { useFittedNotes } from '../useFittedNotes';
 import { ageOf, authorOf, type NoteAuthor, MaterialMore, NoteDrawingBody } from '../shared';
 
+import { mixSafe } from '@/lib/color-mix-safe';
 /** The board: a glare from the top left over a white that greys a touch to the bottom right. */
 const BOARD = [
   'linear-gradient(115deg, rgba(255, 255, 255, 0.95) 0%, rgba(255, 255, 255, 0.4) 35%, rgba(255, 255, 255, 0) 60%)',
@@ -34,12 +35,12 @@ const MORE_EM = 0.78 * 1.4 + 0.3;
  * colour stays for the magnet.
  */
 function markerInk(author: NoteAuthor): string {
-  return author.color ? `color-mix(in srgb, ${author.color} 65%, black)` : PLAIN_INK;
+  return author.color ? mixSafe(`color-mix(in srgb, ${author.color} 65%, black)`) : PLAIN_INK;
 }
 
 /** A glossy round magnet: a highlight up and left, the colour, then its shade. */
 function magnetFill(color: string): string {
-  return `radial-gradient(circle at 35% 35%, color-mix(in srgb, ${color} 40%, white), ${color} 55%, color-mix(in srgb, ${color} 55%, black))`;
+  return mixSafe(`radial-gradient(circle at 35% 35%, color-mix(in srgb, ${color} 40%, white), ${color} 55%, color-mix(in srgb, ${color} 55%, black))`);
 }
 
 /**

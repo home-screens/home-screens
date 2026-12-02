@@ -16,6 +16,7 @@ import { EventMarker } from './EventMarker';
 import { WallOverlay, WallSheetPanel } from './WallOverlay';
 import { wallPressProps } from './wallPress';
 
+import { mixSafe } from '@/lib/color-mix-safe';
 /**
  * A length drawn at `px` on a portrait 1080-wide wall and scaled with the
  * screen from there: the unit (`--ds-u`, set on the overlay) is 1vw on a
@@ -76,9 +77,9 @@ export function DaySheetOverlay({ date, events, notes = [], owners, variant, the
   // surface on a light theme. A dark theme's second surface is darker than its
   // panel and the rows sank into it, so there they lift toward the text colour.
   const rowBackground = theme.isDark
-    ? `color-mix(in srgb, ${theme.text} 5%, ${theme.surface})`
-    : `color-mix(in srgb, ${theme.surfaceAlt} 50%, ${theme.surface})`;
-  const rowBorder = theme.isDark ? `color-mix(in srgb, ${theme.text} 10%, ${theme.surface})` : theme.borderSubtle;
+    ? mixSafe(`color-mix(in srgb, ${theme.text} 5%, ${theme.surface})`)
+    : mixSafe(`color-mix(in srgb, ${theme.surfaceAlt} 50%, ${theme.surface})`);
+  const rowBorder = theme.isDark ? mixSafe(`color-mix(in srgb, ${theme.text} 10%, ${theme.surface})`) : theme.borderSubtle;
   const muted = theme.textMuted;
 
   const row = ({ event, allDay, start, end, startsEarlier, endsLater }: DaySheetRow<CalendarEvent>) => {

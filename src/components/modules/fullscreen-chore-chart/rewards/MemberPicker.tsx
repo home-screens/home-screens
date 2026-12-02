@@ -9,6 +9,7 @@ import { WallButton } from '@/components/modules/shared/WallButton';
 import { MemberGlyph } from '../../shared/MemberBadge';
 
 
+import { mixSafe } from '@/lib/color-mix-safe';
 interface MemberPickerProps {
   members: FamilyMember[];
   balances: Record<string, number>;
@@ -62,7 +63,7 @@ export default function MemberPicker({ members, balances, selectedId, onSelect, 
               borderRadius: 999,
               border: `${border}px solid ${isSelected ? 'var(--fcc-accent)' : 'var(--fcc-border)'}`,
               background: isSelected
-                ? 'color-mix(in srgb, var(--fcc-accent) 12%, var(--fcc-surface))'
+                ? mixSafe('color-mix(in srgb, var(--fcc-accent) 12%, var(--fcc-surface))')
                 : 'var(--fcc-surface)',
               boxShadow: 'var(--fcc-card-shadow)',
               cursor: 'pointer',

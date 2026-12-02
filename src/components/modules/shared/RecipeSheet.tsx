@@ -18,6 +18,7 @@ import { WallScroller } from './WallScroller';
 import { withAlpha } from '@/lib/hex-color';
 import { FamilyMealStars, useShowsFamilyStars } from './MealRatingWall';
 
+import { mixSafe } from '@/lib/color-mix-safe';
 /**
  * A tap on a step keeps the screen where it is this long. Someone cooking
  * taps Next a few minutes apart, and the usual tap hold (seconds) would
@@ -564,7 +565,7 @@ export function RecipeSheet(props: RecipeSheetProps) {
         <span style={{
           width: P(64), height: P(64), borderRadius: '50%', flexShrink: 0, display: 'flex', alignItems: 'center', justifyContent: 'center',
           fontSize: P(30), fontWeight: 700,
-          background: current ? 'var(--fmp-accent)' : 'color-mix(in srgb, var(--fmp-accent) 14%, transparent)',
+          background: current ? 'var(--fmp-accent)' : mixSafe('color-mix(in srgb, var(--fmp-accent) 14%, transparent)'),
           color: current ? 'var(--fmp-on-accent, #fff)' : 'var(--fmp-accent)',
         }}>
           {number}
@@ -582,8 +583,8 @@ export function RecipeSheet(props: RecipeSheetProps) {
     const style: CSSProperties = {
       display: 'flex', gap: P(26), alignItems: 'flex-start', flexShrink: 0,
       padding: `${P(16)}px ${P(24)}px`, margin: `0 -${P(26)}px`, borderRadius: P(26),
-      border: `2px solid ${current ? 'color-mix(in srgb, var(--fmp-accent) 40%, transparent)' : 'transparent'}`,
-      background: current ? 'color-mix(in srgb, var(--fmp-accent) 9%, var(--fmp-surface))' : 'transparent',
+      border: `2px solid ${current ? mixSafe('color-mix(in srgb, var(--fmp-accent) 40%, transparent)') : 'transparent'}`,
+      background: current ? mixSafe('color-mix(in srgb, var(--fmp-accent) 9%, var(--fmp-surface))') : 'transparent',
       opacity: state === 'done' ? 0.42 : 1,
     };
     if (!interactive || m) return <div key={i} data-testid={tid('recipe-step', m)} style={style}>{body}</div>;

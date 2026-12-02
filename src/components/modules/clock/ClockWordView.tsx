@@ -9,13 +9,14 @@ import { useClockDateLine } from './use-date-info';
 import type { ClockViewProps } from './types';
 import { EDITORIAL_SERIF_STACK } from '@/lib/font-registry';
 
+import { mixSafe } from '@/lib/color-mix-safe';
 /**
  * The words in the card's own ink, warmed a little. With the default white
  * text this is the cream the view has always been (255, 248, 240 at 92%);
  * with dark text on a light card it is that dark, where a fixed cream was
  * unreadable.
  */
-const WARM_INK = `color-mix(in srgb, color-mix(in srgb, ${INK} 94%, rgb(255 138 5)) 92%, transparent)`;
+const WARM_INK = mixSafe(`color-mix(in srgb, color-mix(in srgb, ${INK} 94%, rgb(255 138 5)) 92%, transparent)`);
 
 export default function ClockWordView({ config, now, time, scaledFontSize, fitToBox, containerRef }: ClockViewProps) {
   const t = useTranslate('modules');

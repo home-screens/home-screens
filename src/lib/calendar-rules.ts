@@ -13,6 +13,7 @@ import { applyTitleFilter, eventKindGlyph, isEventUpcoming } from './calendar-ut
 import { parseHexToRgb } from './hex-color';
 import { dropDuplicateHolidays } from './holiday-duplicates';
 
+import { mixSafe } from './color-mix-safe';
 /**
  * Calendar rules engines: "event looks" and "day looks" (roadmap items
  * 23-25). Pure functions over config + events so both calendar modules and
@@ -226,7 +227,7 @@ export function autoDayTint(dayEvents: CalendarEvent[], alpha: number): string |
     const rgb = parseHexToRgb(c);
     return rgb
       ? `rgba(${rgb[0]},${rgb[1]},${rgb[2]},${alpha})`
-      : `color-mix(in srgb, ${c} ${Math.round(alpha * 100)}%, transparent)`;
+      : mixSafe(`color-mix(in srgb, ${c} ${Math.round(alpha * 100)}%, transparent)`);
   });
   if (washes.length === 1) return washes[0];
   return `linear-gradient(180deg, ${washes.join(', ')})`;

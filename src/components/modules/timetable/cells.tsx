@@ -40,6 +40,7 @@ import { formatClockTime } from '@/lib/clock-time';
 import { useLocale, useTranslate } from '@/i18n';
 import { hyphenateSubjectName } from '@/lib/timetable-subjects';
 
+import { mixSafe } from '@/lib/color-mix-safe';
 /** Style object that may also carry the subject colour custom property. */
 type CellStyle = CSSProperties & Record<`--${string}`, string | number>;
 
@@ -104,7 +105,7 @@ export function SubjectIcon({ name, em }: { name: string; em: number }) {
     <Icon
       size={`${em}em`}
       aria-hidden="true"
-      style={{ color: 'color-mix(in srgb, var(--c) 55%, currentcolor)', flexShrink: 0 }}
+      style={{ color: mixSafe('color-mix(in srgb, var(--c) 55%, currentcolor)'), flexShrink: 0 }}
     />
   );
 }
@@ -348,8 +349,8 @@ export function LessonCell({
     ...(cell.rich ? RICH_BOX : null),
     '--c': cell.subject.color,
     borderRadius: 8,
-    background: `color-mix(in srgb, var(--c) ${quiet ? TINT.quiet : TINT.focus}%, ${tokens.background})`,
-    boxShadow: `inset 0 0 0 1px color-mix(in srgb, var(--c) ${quiet ? EDGE.quiet : EDGE.focus}%, transparent)`,
+    background: mixSafe(`color-mix(in srgb, var(--c) ${quiet ? TINT.quiet : TINT.focus}%, ${tokens.background})`),
+    boxShadow: mixSafe(`inset 0 0 0 1px color-mix(in srgb, var(--c) ${quiet ? EDGE.quiet : EDGE.focus}%, transparent)`),
   };
 
   const badge = cell.course ? <CourseBadge course={cell.course} tokens={tokens} /> : null;
@@ -655,8 +656,8 @@ export function FoldedCell({
           '--c': entry.subject.color,
           flex: '1 1 0',
           borderRadius: 8,
-          background: `color-mix(in srgb, var(--c) ${quiet ? TINT.quiet : TINT.focus}%, ${tokens.background})`,
-          boxShadow: `inset 0 0 0 1px color-mix(in srgb, var(--c) ${quiet ? EDGE.quiet : EDGE.focus}%, transparent)`,
+          background: mixSafe(`color-mix(in srgb, var(--c) ${quiet ? TINT.quiet : TINT.focus}%, ${tokens.background})`),
+          boxShadow: mixSafe(`inset 0 0 0 1px color-mix(in srgb, var(--c) ${quiet ? EDGE.quiet : EDGE.focus}%, transparent)`),
         };
         return (
           <div key={entry.periods.join('-')} data-periods={entry.periods.join(',')} style={style}>

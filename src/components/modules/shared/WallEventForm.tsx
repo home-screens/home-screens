@@ -57,6 +57,7 @@ import { WallAskInSheet } from './WallAskInSheet';
 import { useWallOverlayScale } from './useWallOverlayScale';
 import { useDisplayId } from '@/hooks/useDisplayId';
 
+import { mixSafe } from '@/lib/color-mix-safe';
 const SERIF = "var(--font-dm-serif), 'DM Serif Display', Georgia, serif";
 /**
  * Every hour of the day, six across: four rows, one per quarter of the day
@@ -313,14 +314,14 @@ export function WallEventForm({ mode, date, event, entry, theme, accent, timeFor
   const cell = (on: boolean, off = false): CSSProperties => ({
     minHeight: Math.max(44, P(74)), borderRadius: P(16), display: 'flex', alignItems: 'center', justifyContent: 'center',
     font: 'inherit', fontSize: P(28), fontWeight: 600, fontVariantNumeric: 'tabular-nums', cursor: off ? 'default' : 'pointer',
-    background: on ? 'var(--wt-accent)' : 'color-mix(in srgb, var(--wt-text) 4%, var(--wt-surface))',
+    background: on ? 'var(--wt-accent)' : mixSafe('color-mix(in srgb, var(--wt-text) 4%, var(--wt-surface))'),
     color: on ? 'var(--wt-on-accent)' : 'var(--wt-text)', border: on ? `${P(2)}px solid transparent` : `${P(2)}px solid var(--wt-border)`,
     opacity: off ? 0.3 : 1,
   });
   const bigButton = (primary: boolean): CSSProperties => ({
     flex: primary ? 1 : '0 0 auto', padding: primary ? 0 : `0 ${P(40)}px`, minHeight: Math.max(44, P(88)), borderRadius: P(18),
     font: 'inherit', fontSize: P(28), fontWeight: primary ? 700 : 600, cursor: 'pointer',
-    background: primary ? 'var(--wt-accent)' : 'color-mix(in srgb, var(--wt-text) 6%, var(--wt-surface))',
+    background: primary ? 'var(--wt-accent)' : mixSafe('color-mix(in srgb, var(--wt-text) 6%, var(--wt-surface))'),
     color: primary ? 'var(--wt-on-accent)' : 'var(--wt-text)', border: primary ? 0 : `1px solid var(--wt-border)`, opacity: primary && (problem || busy) ? 0.5 : 1,
   });
 
@@ -487,14 +488,14 @@ export function WallEventForm({ mode, date, event, entry, theme, accent, timeFor
         </button>
         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: P(14), marginTop: P(26) }}>
           <button type="button" role="switch" aria-checked={allDay} disabled={shapeLocked} {...wallPressProps} data-testid="wall-event-all-day" onClick={() => setAllDay((v) => !v)}
-            style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', minHeight: Math.max(44, P(100)), padding: `${P(14)}px ${P(26)}px`, borderRadius: P(20), background: 'color-mix(in srgb, var(--wt-text) 4%, var(--wt-surface))', border: `1px solid var(--wt-border)`, font: 'inherit', fontSize: P(30), fontWeight: 600, color: 'var(--wt-text)', cursor: shapeLocked ? 'default' : 'pointer', opacity: shapeLocked ? 0.5 : 1 }}>
+            style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', minHeight: Math.max(44, P(100)), padding: `${P(14)}px ${P(26)}px`, borderRadius: P(20), background: mixSafe('color-mix(in srgb, var(--wt-text) 4%, var(--wt-surface))'), border: `1px solid var(--wt-border)`, font: 'inherit', fontSize: P(30), fontWeight: 600, color: 'var(--wt-text)', cursor: shapeLocked ? 'default' : 'pointer', opacity: shapeLocked ? 0.5 : 1 }}>
             {t('calendar.allDay')}
             <span aria-hidden="true" style={{ width: P(112), height: P(64), borderRadius: P(32), position: 'relative', background: allDay ? 'var(--wt-accent)' : 'var(--wt-border)', flexShrink: 0 }}>
               <span style={{ position: 'absolute', top: P(6), left: allDay ? P(54) : P(6), width: P(52), height: P(52), borderRadius: '50%', background: '#fff', boxShadow: '0 2px 6px rgba(0,0,0,0.25)' }} />
             </span>
           </button>
           <button type="button" {...wallPressProps} data-testid="wall-event-repeats" disabled={!repeatEditable} onClick={() => setStep('repeat')}
-            style={{ position: 'relative', display: 'flex', flexDirection: 'column', alignItems: 'flex-start', justifyContent: 'center', minHeight: Math.max(44, P(100)), padding: `${P(14)}px ${P(64)}px ${P(14)}px ${P(26)}px`, borderRadius: P(20), background: 'color-mix(in srgb, var(--wt-text) 4%, var(--wt-surface))', border: `1px solid var(--wt-border)`, font: 'inherit', color: 'var(--wt-text)', cursor: repeatEditable ? 'pointer' : 'default', textAlign: 'left' }}>
+            style={{ position: 'relative', display: 'flex', flexDirection: 'column', alignItems: 'flex-start', justifyContent: 'center', minHeight: Math.max(44, P(100)), padding: `${P(14)}px ${P(64)}px ${P(14)}px ${P(26)}px`, borderRadius: P(20), background: mixSafe('color-mix(in srgb, var(--wt-text) 4%, var(--wt-surface))'), border: `1px solid var(--wt-border)`, font: 'inherit', color: 'var(--wt-text)', cursor: repeatEditable ? 'pointer' : 'default', textAlign: 'left' }}>
             <small style={{ fontSize: P(19), letterSpacing: '0.1em', textTransform: 'uppercase', color: 'var(--wt-text-3)', fontWeight: 600, display: 'flex', alignItems: 'center', gap: P(8) }}>
               <Repeat size={P(20)} aria-hidden="true" />{t('calendar.eventForm.repeats')}
             </small>
@@ -590,7 +591,7 @@ export function WallEventForm({ mode, date, event, entry, theme, accent, timeFor
           )}
           </>
         ) : (
-          <div style={{ display: 'flex', alignItems: 'center', gap: P(16), padding: `${P(22)}px ${P(26)}px`, borderRadius: P(20), background: 'color-mix(in srgb, var(--wt-text) 4%, var(--wt-surface))', border: '1px solid var(--wt-border)', fontSize: P(30), fontWeight: 600 }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: P(16), padding: `${P(22)}px ${P(26)}px`, borderRadius: P(20), background: mixSafe('color-mix(in srgb, var(--wt-text) 4%, var(--wt-surface))'), border: '1px solid var(--wt-border)', fontSize: P(30), fontWeight: 600 }}>
             <span aria-hidden="true" style={{ width: P(22), height: P(22), borderRadius: '50%', background: event?.calendarColor ?? calendar?.color }} />
             {event?.sourceName ?? calendar?.name}
             <small style={{ marginLeft: 'auto', fontSize: P(22), color: 'var(--wt-text-3)', fontWeight: 500 }}>{t('calendar.eventForm.staysOn')}</small>

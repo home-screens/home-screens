@@ -28,6 +28,7 @@ import type { PersonEntry } from './useTimetablePeople';
 import { memberInitials } from '@/lib/family-avatar';
 import { MemberBadge } from '../shared/MemberBadge';
 
+import { mixSafe } from '@/lib/color-mix-safe';
 export interface DayTokens {
   /** The card's background: what a subject colour is tinted into. */
   background: string;
@@ -458,8 +459,8 @@ function Block({
         style={{
           ...base,
           '--c': block.subject.color,
-          background: `color-mix(in srgb, var(--c) ${TINT}%, ${tokens.background})`,
-          boxShadow: `inset 0 0 0 1px color-mix(in srgb, var(--c) ${EDGE}%, transparent)`,
+          background: mixSafe(`color-mix(in srgb, var(--c) ${TINT}%, ${tokens.background})`),
+          boxShadow: mixSafe(`inset 0 0 0 1px color-mix(in srgb, var(--c) ${EDGE}%, transparent)`),
         } as CellStyle}
       >
         <LessonBody block={block} tokens={tokens} icons={entry.timetable.icons === true && tokens.shed === 0} usualCourse={usualCourse} availablePx={availablePx} />
@@ -516,8 +517,8 @@ function Block({
         paddingTop: orientation === 'rows' ? undefined : '0.4em',
         color: ink(0.86),
         background:
-          'repeating-linear-gradient(135deg, color-mix(in srgb, var(--m) 16%, transparent) 0 10px, color-mix(in srgb, var(--m) 9%, transparent) 10px 20px)',
-        boxShadow: 'inset 0 0 0 1.5px color-mix(in srgb, var(--m) 38%, transparent)',
+          mixSafe('repeating-linear-gradient(135deg, color-mix(in srgb, var(--m) 16%, transparent) 0 10px, color-mix(in srgb, var(--m) 9%, transparent) 10px 20px)'),
+        boxShadow: mixSafe('inset 0 0 0 1.5px color-mix(in srgb, var(--m) 38%, transparent)'),
       } as CellStyle}
     >
       <b style={{ display: 'flex', alignItems: 'center', gap: '0.3em', fontSize: atLeast(16, 0.62, tokens.base), fontWeight: 700, ...NOWRAP }}>

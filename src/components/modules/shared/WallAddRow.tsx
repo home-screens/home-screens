@@ -4,6 +4,7 @@ import { Plus } from 'lucide-react';
 import { DIVIDER, ink } from '@/lib/constants';
 import { wallRowPress } from './wallPress';
 
+import { mixSafe } from '@/lib/color-mix-safe';
 /**
  * The Add row at the foot of a list card on a touch wall ("Add to
  * Shopping"): the whole row is the target, at least as tall as an item row,
@@ -46,9 +47,9 @@ export function WallAddRow({ label, accent, onPress, size = 'regular', testId = 
         style={{
           width: '1.3em',
           height: '1.3em',
-          background: `color-mix(in srgb, ${accent} 30%, transparent)`,
+          background: mixSafe(`color-mix(in srgb, ${accent} 30%, transparent)`),
           // The accent lifted toward the card's ink, so the + reads on a dark card and a light one.
-          color: `color-mix(in srgb, ${accent} 55%, ${ink(1)})`,
+          color: mixSafe(`color-mix(in srgb, ${accent} 55%, ${ink(1)})`),
         }}
       >
         <Plus style={{ width: '0.85em', height: '0.85em' }} strokeWidth={3} />

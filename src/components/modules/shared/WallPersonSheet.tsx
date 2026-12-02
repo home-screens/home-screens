@@ -13,6 +13,7 @@ import { daySheetLen as len } from './DaySheetOverlay';
 import { WallOverlay, WallSheetPanel } from './WallOverlay';
 import { wallPressProps } from './wallPress';
 
+import { mixSafe } from '@/lib/color-mix-safe';
 /** Most faces drawn on a group's tile; its count says the rest. */
 const GROUP_FACES = 3;
 
@@ -73,10 +74,10 @@ export function WallPersonSheet({ choices, current, counts, theme, accentColor, 
 }) {
   const t = useTranslate('modules');
   const tileBackground = theme.isDark
-    ? `color-mix(in srgb, ${theme.text} 5%, ${theme.surface})`
-    : `color-mix(in srgb, ${theme.surfaceAlt} 50%, ${theme.surface})`;
-  const tileBorder = theme.isDark ? `color-mix(in srgb, ${theme.text} 10%, ${theme.surface})` : theme.borderSubtle;
-  const onTile = `color-mix(in srgb, ${accentColor} ${theme.isDark ? 22 : 9}%, ${theme.surface})`;
+    ? mixSafe(`color-mix(in srgb, ${theme.text} 5%, ${theme.surface})`)
+    : mixSafe(`color-mix(in srgb, ${theme.surfaceAlt} 50%, ${theme.surface})`);
+  const tileBorder = theme.isDark ? mixSafe(`color-mix(in srgb, ${theme.text} 10%, ${theme.surface})`) : theme.borderSubtle;
+  const onTile = mixSafe(`color-mix(in srgb, ${accentColor} ${theme.isDark ? 22 : 9}%, ${theme.surface})`);
   const face = len(62, 32);
 
   const tile = (key: string, testId: string, on: boolean, art: ReactNode, name: string, sub: string, pick: WallPersonPick | null, wide = false) => (

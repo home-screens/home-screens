@@ -34,6 +34,7 @@ import {
   Plane, Tent, Fish, Drama, Puzzle, Sticker, Volleyball,
 } from 'lucide-react';
 
+import { mixSafe } from '@/lib/color-mix-safe';
 // ── Icon registry ─────────────────────────────────────────────────
 
 interface IconDef {
@@ -251,7 +252,7 @@ export default function ChoreIcon({ value, size = 24, color, className, bare, fa
           width: size,
           height: size,
           borderRadius: size * 0.25,
-          backgroundColor: `color-mix(in srgb, ${badgeColor} 12%, transparent)`,
+          backgroundColor: mixSafe(`color-mix(in srgb, ${badgeColor} 12%, transparent)`),
           color: badgeColor,
         }}
       >

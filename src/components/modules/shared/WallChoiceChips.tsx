@@ -3,6 +3,7 @@
 import { useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { wallPressProps } from './wallPress';
 
+import { mixSafe } from '@/lib/color-mix-safe';
 export interface WallChoice<T extends string> {
   value: T;
   label: ReactNode;
@@ -50,7 +51,7 @@ export function WallChoiceChips<T extends string>({ P, label, options, value, on
               display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: P(14),
               minHeight: Math.max(44, P(76)), padding: `0 ${P(spread ? 10 : 30)}px`, flex: spread ? '1 1 auto' : undefined,
               borderRadius: P(38), whiteSpace: 'nowrap', font: 'inherit', fontSize: P(28), fontWeight: 600, cursor: 'pointer',
-              background: tinted ? `color-mix(in srgb, ${option.color} 16%, var(--wt-surface))` : on ? 'var(--wt-accent)' : 'color-mix(in srgb, var(--wt-text) 4%, var(--wt-surface))',
+              background: tinted ? mixSafe(`color-mix(in srgb, ${option.color} 16%, var(--wt-surface))`) : on ? 'var(--wt-accent)' : mixSafe('color-mix(in srgb, var(--wt-text) 4%, var(--wt-surface))'),
               color: on && !tinted ? 'var(--wt-on-accent)' : 'var(--wt-text)',
               border: tinted ? `${P(3)}px solid ${option.color}` : on ? `${P(2)}px solid transparent` : `${P(2)}px ${option.other ? 'dashed' : 'solid'} var(--wt-border)`,
             }}
@@ -118,7 +119,7 @@ export function WallRadioRows<T extends string>({ P, label, options, value, onCh
             style={{
               display: 'flex', alignItems: 'center', gap: P(22), minHeight: Math.max(44, P(88)), padding: `0 ${P(28)}px`,
               borderRadius: P(20), font: 'inherit', fontSize: P(30), fontWeight: 600, textAlign: 'left', cursor: 'pointer', color: 'var(--wt-text)',
-              background: on ? 'color-mix(in srgb, var(--wt-accent) 9%, var(--wt-surface))' : 'color-mix(in srgb, var(--wt-text) 4%, var(--wt-surface))',
+              background: on ? mixSafe('color-mix(in srgb, var(--wt-accent) 9%, var(--wt-surface))') : mixSafe('color-mix(in srgb, var(--wt-text) 4%, var(--wt-surface))'),
               border: `${P(2)}px solid ${on ? 'var(--wt-accent)' : 'var(--wt-border)'}`,
             }}
           >

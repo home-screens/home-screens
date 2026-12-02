@@ -18,6 +18,7 @@ import { wallPressProps } from './wallPress';
 import { MemberBadge, MemberGlyph } from './MemberBadge';
 import { settingsPlaceText } from '@/lib/settings-route';
 
+import { mixSafe } from '@/lib/color-mix-safe';
 const HEADER_FONT = "var(--font-dm-serif), 'DM Serif Display', Georgia, serif";
 /** A rating dialog nobody touches closes itself, like every sheet over the wall. */
 const RATING_CLOSE_MS = 120_000;
@@ -232,7 +233,7 @@ function WallRatingDialog({ title, subtitle, meals, note, named = false, onClose
                   display: 'flex', flexDirection: 'column', alignItems: 'center', gap: P(12), minWidth: 0,
                   padding: `${P(20)}px ${P(10)}px`, borderRadius: P(28), font: 'inherit', color: 'var(--fmp-text)', cursor: 'pointer',
                   border: `${Math.max(2, P(3))}px solid ${on ? 'var(--fmp-accent)' : 'transparent'}`,
-                  background: on ? 'color-mix(in srgb, var(--fmp-accent) 12%, var(--fmp-surface))' : 'var(--fmp-surface)',
+                  background: on ? mixSafe('color-mix(in srgb, var(--fmp-accent) 12%, var(--fmp-surface))') : 'var(--fmp-surface)',
                 }}
               >
                 <MemberBadge aria-hidden="true" initials={memberInitials(member.name)} color={member.color} size={P(88)} fontSize={P(40)} style={{ overflow: 'hidden' }}>

@@ -112,6 +112,9 @@ export function RewardHistoryView({
               <div
                 key={redemption.id}
                 {...{ [CHORE_ROW_ATTR]: '' }}
+                // Read by the rule in globals.css that gives a browser
+                // without subgrid (before Chromium 117) fixed columns instead.
+                data-reward-row={config.showPoints !== false ? 'cost' : 'plain'}
                 className="col-span-full grid grid-cols-subgrid items-center border-b last:border-b-0"
                 style={{
                   // All in em, and a fixed line height, so a row is exactly the

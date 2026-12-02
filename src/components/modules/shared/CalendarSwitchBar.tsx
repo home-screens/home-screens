@@ -9,6 +9,7 @@ import type { WallPeopleChoices, WallPersonPick } from '@/lib/calendar-wall-swit
 import { FaceStack, PersonFace } from './WallPersonSheet';
 import { wallPressProps } from './wallPress';
 
+import { mixSafe } from '@/lib/color-mix-safe';
 export interface SwitchBarView<V extends string> {
   value: V;
   label: string;
@@ -58,7 +59,7 @@ function palette(look: 'fullscreen' | 'card') {
       buttonText: 'var(--cal-text-primary)',
       muted: 'var(--cal-text-tertiary)',
       ring: 'var(--cal-surface)',
-      clear: 'color-mix(in srgb, var(--cal-text-primary) 9%, transparent)',
+      clear: mixSafe('color-mix(in srgb, var(--cal-text-primary) 9%, transparent)'),
     }
     : {
       track: ink(0.07),
@@ -169,7 +170,7 @@ export function CalendarSwitchBar<V extends string>({ look, bu = 10.8, views, cu
             alignItems: 'center',
             height: s.person,
             borderRadius: 999,
-            background: tint ? `color-mix(in srgb, ${tint} 18%, transparent)` : c.buttonBg,
+            background: tint ? mixSafe(`color-mix(in srgb, ${tint} 18%, transparent)`) : c.buttonBg,
             border: `1px solid ${tint ?? c.buttonBorder}`,
             flexShrink: 0,
             // Stays at the right, on the views' line or its own.

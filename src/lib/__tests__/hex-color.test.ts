@@ -9,6 +9,7 @@ import {
   isFullHexColor,
 } from '@/lib/hex-color';
 
+import { mixSafe } from '../color-mix-safe';
 describe('parseHexToRgb', () => {
   it('reads 3-, 6- and 8-digit hex', () => {
     expect(parseHexToRgb('#f00')).toEqual([255, 0, 0]);
@@ -140,9 +141,9 @@ describe('withAlpha', () => {
   });
 
   it('falls back to color-mix for colours it cannot parse, so the alpha still applies', () => {
-    expect(withAlpha('red', 0.5)).toBe('color-mix(in srgb, red 50%, transparent)');
-    expect(withAlpha('hsl(50 90% 60%)', 0.85)).toBe('color-mix(in srgb, hsl(50 90% 60%) 85%, transparent)');
-    expect(withAlpha('var(--accent)', 0.125)).toBe('color-mix(in srgb, var(--accent) 12.5%, transparent)');
+    expect(withAlpha('red', 0.5)).toBe(mixSafe('color-mix(in srgb, red 50%, transparent)'));
+    expect(withAlpha('hsl(50 90% 60%)', 0.85)).toBe(mixSafe('color-mix(in srgb, hsl(50 90% 60%) 85%, transparent)'));
+    expect(withAlpha('var(--accent)', 0.125)).toBe(mixSafe('color-mix(in srgb, var(--accent) 12.5%, transparent)'));
   });
 
   it('clamps the alpha and keeps the number short', () => {

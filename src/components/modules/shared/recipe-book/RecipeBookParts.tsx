@@ -14,6 +14,7 @@ import { useMealMinutes } from '../useMealMinutes';
 import { useWallSheet } from '../useWallSheet';
 import { FamilyMealStars } from '@/components/modules/shared/MealRatingWall';
 
+import { mixSafe } from '@/lib/color-mix-safe';
 /** The chooser of every chip closes itself after this long with no touch, like the event detail. */
 export const CHIP_SHEET_AUTO_CLOSE_MS = 45_000;
 
@@ -84,7 +85,7 @@ export function RecipeTile({ meal, P, onOpen, nameSize = 31, metaSize = 25, hear
         {badge && (
           <span data-testid="recipe-book-tile-badge" style={{
             position: 'absolute', left: P(14), top: P(14), padding: `${P(4)}px ${P(14)}px`, borderRadius: 999, fontSize: P(20), fontWeight: 700, whiteSpace: 'nowrap',
-            background: 'color-mix(in srgb, var(--fmp-accent) 22%, var(--fmp-surface))', color: 'color-mix(in srgb, var(--fmp-accent) 60%, var(--fmp-text))',
+            background: mixSafe('color-mix(in srgb, var(--fmp-accent) 22%, var(--fmp-surface))'), color: mixSafe('color-mix(in srgb, var(--fmp-accent) 60%, var(--fmp-text))'),
           }}>
             {badge}
           </span>
@@ -251,8 +252,8 @@ function Chip({ label, icon, on, size, P, onClick, testId, minHeight = 0 }: {
       style={{
         display: 'inline-flex', alignItems: 'center', gap: P(size * 0.38), height: Math.max(P(size * 2.3), minHeight), padding: `0 ${P(size * 0.85)}px`,
         borderRadius: 999, boxSizing: 'border-box', whiteSpace: 'nowrap', flexShrink: 0,
-        border: `${P(2)}px solid ${on ? 'color-mix(in srgb, var(--fmp-accent) 55%, transparent)' : 'var(--fmp-border)'}`,
-        background: on ? 'color-mix(in srgb, var(--fmp-accent) 14%, var(--fmp-surface))' : 'var(--fmp-surface)',
+        border: `${P(2)}px solid ${on ? mixSafe('color-mix(in srgb, var(--fmp-accent) 55%, transparent)') : 'var(--fmp-border)'}`,
+        background: on ? mixSafe('color-mix(in srgb, var(--fmp-accent) 14%, var(--fmp-surface))') : 'var(--fmp-surface)',
         color, font: 'inherit', fontSize: P(size), fontWeight: 600, cursor: onClick ? 'pointer' : 'default',
       }}
     >

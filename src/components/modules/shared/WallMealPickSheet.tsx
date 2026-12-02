@@ -23,6 +23,7 @@ import {
   useTapGuard, WallMenuStatusLine,
 } from './wallMenu';
 
+import { mixSafe } from '@/lib/color-mix-safe';
 /**
  * How long the book stays once a main dish is on with nobody touching it:
  * long enough to add a side or ask the table, short enough that a wall
@@ -72,7 +73,7 @@ export function MealPlanPlus({ size, color, style }: {
     <span aria-hidden="true" data-testid="meal-plan-plus" style={{
       width: size, height: size, borderRadius: '50%', flexShrink: 0, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', boxSizing: 'border-box',
       background: 'var(--fmp-surface, rgba(128,128,128,0.14))', border: '1px solid var(--fmp-border, rgba(128,128,128,0.35))',
-      color: color ?? 'color-mix(in srgb, var(--fmp-accent, currentColor) 75%, var(--fmp-text, currentColor))',
+      color: color ?? mixSafe('color-mix(in srgb, var(--fmp-accent, currentColor) 75%, var(--fmp-text, currentColor))'),
       ...style,
     }}>
       <Plus size={size * 0.52} strokeWidth={2.6} />

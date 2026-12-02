@@ -15,6 +15,7 @@ import {
 import type { CalendarEvent, CalendarEventRule, CalendarDayRule } from '@/types/config';
 import { makeEvent } from './helpers/calendar-fixtures';
 
+import { mixSafe } from '../color-mix-safe';
 const now = new Date('2026-08-20T15:00:00');
 const today = new Date('2026-08-20T00:00:00');
 const ctx = { now, today };
@@ -258,7 +259,7 @@ describe('autoDayTint', () => {
   it('dedupes colors and falls back to color-mix for non-hex values', () => {
     const events = [ev(), ev({ id: 'e2' }), ev({ id: 'e3', calendarColor: 'tomato' })];
     expect(autoDayTint(events, 0.1)).toBe(
-      'linear-gradient(180deg, rgba(236,72,153,0.1), color-mix(in srgb, tomato 10%, transparent))',
+      mixSafe('linear-gradient(180deg, rgba(236,72,153,0.1), color-mix(in srgb, tomato 10%, transparent))'),
     );
   });
 });

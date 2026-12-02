@@ -17,6 +17,7 @@ import { useFingerTap } from './useFingerTap';
 import { WallButton, type WallButtonProps } from './WallButton';
 import { wallPressProps } from './wallPress';
 
+import { mixSafe } from '@/lib/color-mix-safe';
 /** A keyboard nobody has pressed for this long closes, so the screen can move on. */
 export const WALL_KEYBOARD_IDLE_MS = 60_000;
 
@@ -196,7 +197,7 @@ export function WallKeyboard({
       aria-label={t('wallKeyboard.shiftKey')}
       aria-pressed={shift}
       onPress={press(() => onShift?.())}
-      style={fnStyle(1.5, shift ? { background: 'color-mix(in srgb, var(--wt-accent) 22%, var(--wt-surface))', color: 'var(--wt-accent)' } : undefined)}
+      style={fnStyle(1.5, shift ? { background: mixSafe('color-mix(in srgb, var(--wt-accent) 22%, var(--wt-surface))'), color: 'var(--wt-accent)' } : undefined)}
     >
       <svg viewBox="0 0 24 24" width={P(40)} height={P(40)} fill={shift ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth={2} strokeLinejoin="round" aria-hidden="true">
         <path d="M9 18v-6H5l7-7 7 7h-4v6H9z" />
@@ -217,7 +218,7 @@ export function WallKeyboard({
       data-kind={kind}
       data-page={text ? page : undefined}
       style={{
-        background: 'color-mix(in srgb, var(--wt-text) 5%, var(--wt-bg))', borderTop: '1px solid var(--wt-border)',
+        background: mixSafe('color-mix(in srgb, var(--wt-text) 5%, var(--wt-bg))'), borderTop: '1px solid var(--wt-border)',
         boxShadow: '0 -18px 40px rgba(0,0,0,0.08)', padding: `${P(22)}px ${P(22)}px ${P(28)}px`,
       }}
     >
@@ -257,7 +258,7 @@ export function WallKeyboard({
               background: 'var(--wt-accent)', color: 'var(--wt-on-accent)', fontWeight: 700,
               // A long word ("Hinzufügen") steps down a size and keeps a margin, rather than touching the key's edges.
               fontSize: P(actionWords.length > 8 ? 27 : 32), padding: `0 ${P(12)}px`, whiteSpace: 'nowrap',
-              boxShadow: `0 ${P(3)}px 0 color-mix(in srgb, var(--wt-accent) 70%, #000)`,
+              boxShadow: mixSafe(`0 ${P(3)}px 0 color-mix(in srgb, var(--wt-accent) 70%, #000)`),
               opacity: actionDisabled ? 0.38 : 1,
             })}
           >

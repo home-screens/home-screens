@@ -14,6 +14,7 @@ import AssigneeDot from './AssigneeDot';
 import type { ToggleParams } from './helpers';
 import { memberInitials, memberInk } from '@/lib/family-avatar';
 
+import { mixSafe } from '@/lib/color-mix-safe';
 /** Portrait shows up to two rows of three; landscape one row of four, so the band never crowds the chores that count. */
 const MAX_TILES_PORTRAIT = 6;
 const MAX_TILES_LANDSCAPE = 4;
@@ -89,7 +90,7 @@ function BonusTile({ item, memberMap, initialsMap, s, cols, allowTouch, today, l
         display: 'flex', flexDirection: 'column', gap: 10 * s, padding: `${16 * s}px ${18 * s}px`, minWidth: 0,
         borderRadius: 20 * s, cursor: tappable ? 'pointer' : 'default',
         background: done ? 'transparent' : 'var(--fcc-surface)',
-        boxShadow: grab?.status === 'grabbed' && holder ? `inset 0 0 0 ${2 * s}px color-mix(in srgb, ${holder.color} 70%, transparent)` : undefined,
+        boxShadow: grab?.status === 'grabbed' && holder ? mixSafe(`inset 0 0 0 ${2 * s}px color-mix(in srgb, ${holder.color} 70%, transparent)`) : undefined,
         // On a sheet the subtle border matches the surface on the solid dark
         // themes; the stronger one shows on every theme.
         border: inSheet ? '1px solid var(--fcc-border)' : done ? '1px solid var(--fcc-border-sub)' : 'none',
@@ -205,8 +206,8 @@ export default function BonusBand({
       data-testid="fcc-bonus-band"
       style={{
         flexShrink: 0, padding: `${16 * s}px ${16 * s}px ${18 * s}px`, borderRadius: 26 * s,
-        border: `${2 * s}px dashed color-mix(in srgb, var(--fcc-bonus) 55%, transparent)`,
-        background: 'color-mix(in srgb, var(--fcc-bonus) 6%, transparent)',
+        border: mixSafe(`${2 * s}px dashed color-mix(in srgb, var(--fcc-bonus) 55%, transparent)`),
+        background: mixSafe('color-mix(in srgb, var(--fcc-bonus) 6%, transparent)'),
       }}
     >
       <div style={{ display: 'flex', alignItems: 'baseline', gap: 14 * s, padding: `0 ${4 * s}px ${12 * s}px`, minWidth: 0 }}>

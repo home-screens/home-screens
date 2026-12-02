@@ -3,6 +3,7 @@
 import { useLayoutEffect, useRef, type ReactNode, type RefObject } from 'react';
 import { useTranslate } from '@/i18n';
 
+import { mixSafe } from '@/lib/color-mix-safe';
 type Px = (n: number) => number;
 
 /**
@@ -95,7 +96,7 @@ export function WallTextField({
         ...(height === 'fill' ? { flex: 1, minHeight: 0, overflow: 'hidden' } : fixed ? { height: P(height), overflow: 'hidden' } : { minHeight: P(minHeight) }),
         padding: `${P(14)}px ${P(28)}px`, borderRadius: P(22), background: 'var(--wt-bg)',
         border: typing ? `${P(3)}px solid var(--wt-accent)` : `${P(2)}px solid var(--wt-border)`,
-        boxShadow: typing ? `0 0 0 ${P(8)}px color-mix(in srgb, var(--wt-accent) 16%, transparent)` : undefined,
+        boxShadow: typing ? mixSafe(`0 0 0 ${P(8)}px color-mix(in srgb, var(--wt-accent) 16%, transparent)`) : undefined,
         fontSize: P(sizes ? sizes[0] : fontSize), fontWeight: 600, lineHeight: 1.2, color: 'var(--wt-text)',
       }}
     >

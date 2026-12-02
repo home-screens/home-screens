@@ -16,6 +16,7 @@ import { UNDO_WINDOW_MS } from '@/lib/undo-window';
 import type { Px } from './recipe-book/RecipeBookParts';
 import { wallPressProps } from './wallPress';
 
+import { mixSafe } from '@/lib/color-mix-safe';
 /**
  * The pieces the wall's two ways of planning a meal share (the day sheet a
  * recipe opens and the recipe book an empty meal opens): sending one change,
@@ -198,9 +199,9 @@ export function WallMenuStatusLine({ status, canUndo, onUndo, busy, P, after, st
       style={{
         display: 'flex', alignItems: 'center', gap: P(18), padding: `${P(16)}px ${P(18)}px ${P(16)}px ${P(24)}px`, borderRadius: P(20),
         fontSize: P(26), lineHeight: 1.35, textAlign: 'left',
-        background: `color-mix(in srgb, ${hue} ${status.tone === 'ok' ? 13 : 16}%, var(--fmp-surface))`,
-        border: `1px solid color-mix(in srgb, ${hue} 30%, transparent)`,
-        color: `color-mix(in srgb, ${hue} 45%, var(--fmp-text))`,
+        background: mixSafe(`color-mix(in srgb, ${hue} ${status.tone === 'ok' ? 13 : 16}%, var(--fmp-surface))`),
+        border: mixSafe(`1px solid color-mix(in srgb, ${hue} 30%, transparent)`),
+        color: mixSafe(`color-mix(in srgb, ${hue} 45%, var(--fmp-text))`),
         ...style,
       }}
     >

@@ -7,6 +7,7 @@ import { getThemeTokens } from '@/lib/fullscreen-themes';
 import { openedScreenTheme } from '@/lib/on-demand-screen';
 import { wallPressProps } from '@/components/modules/shared/wallPress';
 
+import { mixSafe } from '@/lib/color-mix-safe';
 interface OpenedScreenBackChipProps {
   /** The opened screen in front of the viewer, for its theme. */
   screen: Screen | null;
@@ -75,7 +76,7 @@ export default function OpenedScreenBackChip({ screen, returnName, settings, onB
         paddingRight: CHIP_INSET,
         background: tokens.bg,
         backgroundImage: tokens.bgImage,
-        borderTop: inert ? `3px dashed color-mix(in srgb, ${tokens.text} 35%, transparent)` : undefined,
+        borderTop: inert ? mixSafe(`3px dashed color-mix(in srgb, ${tokens.text} 35%, transparent)`) : undefined,
       }}
     >
       {!inert && (

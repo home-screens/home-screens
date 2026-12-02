@@ -2,6 +2,7 @@ import type { CSSProperties } from 'react';
 import { NoteGlyph } from '@/components/notes/NoteGlyph';
 import { INK } from '@/lib/constants';
 
+import { mixSafe } from '@/lib/color-mix-safe';
 /**
  * A calendar day note on the wall: the family's own words for that day, in a
  * soft yellow wash with a yellow edge, above the day's events. Yellow is the
@@ -28,22 +29,22 @@ const DEEP_YELLOW = '#ca8a04';
 export function dayNoteColors(isDark: boolean): Record<string, string> {
   return isDark
     ? {
-        '--cal-note-bg': `color-mix(in srgb, ${DAY_NOTE_YELLOW} 13%, transparent)`,
+        '--cal-note-bg': mixSafe(`color-mix(in srgb, ${DAY_NOTE_YELLOW} 13%, transparent)`),
         '--cal-note-edge': DAY_NOTE_YELLOW,
-        '--cal-note-text': `color-mix(in srgb, ${DAY_NOTE_YELLOW} 50%, var(--cal-text-primary))`,
+        '--cal-note-text': mixSafe(`color-mix(in srgb, ${DAY_NOTE_YELLOW} 50%, var(--cal-text-primary))`),
       }
     : {
-        '--cal-note-bg': `color-mix(in srgb, ${DAY_NOTE_YELLOW} 22%, transparent)`,
-        '--cal-note-edge': `color-mix(in srgb, ${DEEP_YELLOW} 85%, var(--cal-text-primary))`,
-        '--cal-note-text': `color-mix(in srgb, ${DEEP_YELLOW} 55%, var(--cal-text-primary))`,
+        '--cal-note-bg': mixSafe(`color-mix(in srgb, ${DAY_NOTE_YELLOW} 22%, transparent)`),
+        '--cal-note-edge': mixSafe(`color-mix(in srgb, ${DEEP_YELLOW} 85%, var(--cal-text-primary))`),
+        '--cal-note-text': mixSafe(`color-mix(in srgb, ${DEEP_YELLOW} 55%, var(--cal-text-primary))`),
       };
 }
 
 const TONES = {
   module: {
-    background: `color-mix(in srgb, ${DAY_NOTE_YELLOW} 15%, transparent)`,
-    edge: `color-mix(in srgb, ${DAY_NOTE_YELLOW} 85%, ${INK})`,
-    color: `color-mix(in srgb, ${DAY_NOTE_YELLOW} 45%, ${INK})`,
+    background: mixSafe(`color-mix(in srgb, ${DAY_NOTE_YELLOW} 15%, transparent)`),
+    edge: mixSafe(`color-mix(in srgb, ${DAY_NOTE_YELLOW} 85%, ${INK})`),
+    color: mixSafe(`color-mix(in srgb, ${DAY_NOTE_YELLOW} 45%, ${INK})`),
   },
   fullscreen: {
     background: 'var(--cal-note-bg)',

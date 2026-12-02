@@ -9,6 +9,7 @@ import { BookIcon, type Px } from './recipe-book/RecipeBookParts';
 import { recipeCardActionStyle } from './recipe-card-actions';
 import { wallPressProps } from './wallPress';
 
+import { mixSafe } from '@/lib/color-mix-safe';
 /** The heart's red, the same on the light and the dark full-screen themes. */
 const HEART_RED = '#e0453a';
 
@@ -46,8 +47,8 @@ export function WallRecipeHeart({ meal, P, place, interactive = true }: {
     ...(!tile ? recipeCardActionStyle(P, 1) : {}),
     color: isFavorite ? HEART_RED : 'var(--fmp-text-2)',
     background: tile
-      ? 'color-mix(in srgb, var(--fmp-surface) 94%, transparent)'
-      : isFavorite ? `color-mix(in srgb, ${HEART_RED} 16%, var(--fmp-border-sub))` : 'var(--fmp-border-sub)',
+      ? mixSafe('color-mix(in srgb, var(--fmp-surface) 94%, transparent)')
+      : isFavorite ? mixSafe(`color-mix(in srgb, ${HEART_RED} 16%, var(--fmp-border-sub))`) : 'var(--fmp-border-sub)',
     ...(tile ? { boxShadow: '0 4px 14px rgba(0,0,0,0.18)' } : {}),
   };
   // Offset the top-heavy heart shape for optical centering in the round button.

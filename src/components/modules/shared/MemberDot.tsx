@@ -4,6 +4,7 @@ import type { ComponentPropsWithoutRef, CSSProperties, ReactNode } from 'react';
 import { Check } from 'lucide-react';
 import { NO_VALUE } from '@/lib/constants';
 
+import { mixSafe } from '@/lib/color-mix-safe';
 interface MemberDotProps extends Omit<ComponentPropsWithoutRef<'div'>, 'color' | 'style'> {
   /** Diameter in px. The ring, the check and the initial are all fractions of it. */
   size: number;
@@ -63,7 +64,7 @@ export default function MemberDot({
           ? { background: color }
           : {
               border: `${ring}px solid ${color}`,
-              background: `color-mix(in srgb, ${color} 16%, transparent)`,
+              background: mixSafe(`color-mix(in srgb, ${color} 16%, transparent)`),
               color,
               fontSize: size * (initial.length > 1 ? 0.34 : 0.42),
               fontWeight: 700,

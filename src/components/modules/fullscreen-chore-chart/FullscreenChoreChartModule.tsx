@@ -61,6 +61,7 @@ import {
   splitInOrder,
 } from './helpers';
 
+import { mixSafe } from '@/lib/color-mix-safe';
 interface FullscreenChoreChartModuleProps {
   config: FullscreenChoreChartConfig;
   style: ModuleStyle;
@@ -869,7 +870,7 @@ export default function FullscreenChoreChartModule({
         '--fcc-accent': resolveFullscreenAccent(config.accentColor, theme, DEFAULT_ACCENT_COLOR),
         // Bonus chores draw in the accent; on a light theme it is darkened so
         // amber on white still reads from across the room.
-        '--fcc-bonus': theme.isDark ? 'var(--fcc-accent)' : 'color-mix(in srgb, var(--fcc-accent) 62%, #000)',
+        '--fcc-bonus': theme.isDark ? 'var(--fcc-accent)' : mixSafe('color-mix(in srgb, var(--fcc-accent) 62%, #000)'),
         colorScheme: theme.isDark ? 'dark' : 'light',
       } as React.CSSProperties}
     >

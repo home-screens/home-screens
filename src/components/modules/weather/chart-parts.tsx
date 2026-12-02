@@ -10,6 +10,7 @@ import type { ForecastDay } from '@/lib/weather';
 import type { WeekRange } from '../fullscreen-weather/weather-view-utils';
 import { DAILY_RAIN_SHOWN_PCT, MIN_BAR_PCT, RAIN_COLOR } from '../fullscreen-weather/weather-view-utils';
 
+import { mixSafe } from '@/lib/color-mix-safe';
 /**
  * The pieces the regular weather module's chart views share: the full-screen
  * module's range bars, now ring and rain legend, drawn in em so they follow
@@ -79,7 +80,7 @@ export function RangeBar({ day, range, today, units, vertical = false }: {
     <div
       className="relative rounded-full"
       style={{
-        background: 'color-mix(in srgb, currentColor 12%, transparent)',
+        background: mixSafe('color-mix(in srgb, currentColor 12%, transparent)'),
         ...(vertical ? { width: '0.45em', flex: 1, minHeight: '3em' } : { height: '0.4em', flex: 1 }),
       }}
     >

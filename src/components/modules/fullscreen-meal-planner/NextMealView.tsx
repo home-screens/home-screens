@@ -12,6 +12,7 @@ import { MealCourseLines } from '../shared/MealCourseLines';
 import { MealMetaPills } from '../shared/MealMetaPills';
 import { EMPTY_STATE_PX } from './meal-planner-utils';
 
+import { mixSafe } from '@/lib/color-mix-safe';
 /**
  * The one-glance answer to "when's lunch?" from across the room: a badge,
  * the slot and time, a very large emoji and the dish name. Sizes are
@@ -62,7 +63,7 @@ export default function NextMealView({
   const time = resolvePlannedMealTime(planned, slot, settings.defaultSlotTimes);
 
   const contextStyles: Record<string, { color: string; bg: string; label: string; icon: string }> = {
-    now:       { color: 'var(--fmp-accent)', bg: `color-mix(in srgb, var(--fmp-accent) 12%, transparent)`, label: t('fullscreen-meal-planner.nextMealLabels.now'), icon: 'M13 10V3L4 14h7v7l9-11h-7z' },
+    now:       { color: 'var(--fmp-accent)', bg: mixSafe(`color-mix(in srgb, var(--fmp-accent) 12%, transparent)`), label: t('fullscreen-meal-planner.nextMealLabels.now'), icon: 'M13 10V3L4 14h7v7l9-11h-7z' },
     upcoming:  { color: '#6366f1', bg: 'rgba(99, 102, 241, 0.12)', label: t('fullscreen-meal-planner.nextMealLabels.comingUp'), icon: 'M12 2a10 10 0 100 20 10 10 0 000-20zm0 18a8 8 0 110-16 8 8 0 010 16zm1-13h-2v6l5.25 3.15.75-1.23-4-2.42V7z' },
     tomorrow:  { color: '#10b981', bg: 'rgba(16, 185, 129, 0.12)', label: t('fullscreen-meal-planner.nextMealLabels.tomorrow'), icon: 'M12 2a10 10 0 100 20 10 10 0 000-20zm0 18a8 8 0 110-16 8 8 0 010 16zm1-13h-2v6l5.25 3.15.75-1.23-4-2.42V7z' },
   };

@@ -276,6 +276,30 @@ body {
   background-color: color-mix(in srgb, var(--module-ink, currentcolor) 6%, transparent);
 }
 
+/* A square sized by its width and `aspect-ratio`. A browser without
+   aspect-ratio (before Chromium 88, a 2022 smart TV) would give it no
+   height at all, so there it takes the same length as a height. */
+@supports not (aspect-ratio: 1 / 1) {
+  .hs-square {
+    height: var(--square-side);
+  }
+}
+
+/* The reward history list lines its rows up with subgrid. A browser without
+   it (a smart TV before 2025) would stack each row's cells on four lines, so
+   there the rows get fixed widths for the two short columns instead. */
+@supports not (grid-template-columns: subgrid) {
+  [data-reward-row] {
+    column-gap: 0.7em;
+  }
+  [data-reward-row="cost"] {
+    grid-template-columns: minmax(0, 1.5fr) minmax(0, 2fr) 5.6em 3.8em;
+  }
+  [data-reward-row="plain"] {
+    grid-template-columns: minmax(0, 1.5fr) minmax(0, 2fr) 3.8em;
+  }
+}
+
 /* A Notes material's "and N more" line is a line of its own handwriting;
    its tap target reaches past the letters so a finger need not land on them. */
 .notes-more-tap {

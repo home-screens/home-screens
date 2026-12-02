@@ -15,6 +15,7 @@ import { wallPressProps } from './wallPress';
 import { WallAskInSheet } from './WallAskInSheet';
 import type { WallRemoveResult } from './useWallCalendarAdding';
 
+import { mixSafe } from '@/lib/color-mix-safe';
 // A kiosk nobody is standing at must not show an event detail forever.
 export const EVENT_DETAIL_AUTO_DISMISS_MS = 45_000;
 
@@ -269,7 +270,7 @@ export function EventDetailOverlay({ event, variant, theme, accentColor, timeFor
                 minHeight: 'max(44px, clamp(56px, 8.2vmin, 88px))', borderRadius: 18, fontFamily: 'inherit', cursor: 'pointer',
                 fontSize: 'clamp(16px, 2.8vmin, 30px)', fontWeight: 600,
                 background: b.danger ? 'transparent' : theme.surfaceAlt,
-                border: b.danger ? `2px solid color-mix(in srgb, ${theme.isDark ? '#f87171' : '#b91c1c'} 40%, transparent)` : `1px solid ${theme.border}`,
+                border: b.danger ? mixSafe(`2px solid color-mix(in srgb, ${theme.isDark ? '#f87171' : '#b91c1c'} 40%, transparent)`) : `1px solid ${theme.border}`,
                 color: b.danger ? (theme.isDark ? '#f87171' : '#b91c1c') : theme.text,
               }}
             >

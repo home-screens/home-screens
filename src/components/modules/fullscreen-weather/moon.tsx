@@ -24,9 +24,12 @@ export function MoonImage({ phase, size, glow = false, style }: {
   const shadow = moonShadowPath(phase, S);
   const blurId = `${uid}-blur`;
   return (
-    <div style={{
+    <div className="hs-square" style={{
       // Width plus an aspect ratio, not a height: a max-height from the
       // caller then transfers through the ratio and the disc stays round.
+      // `--square-side` is the height for a browser without aspect-ratio
+      // (before Chromium 88), read by `.hs-square` in globals.css.
+      ['--square-side' as string]: typeof size === 'number' ? `${size}px` : size,
       position: 'relative', width: size, aspectRatio: '1 / 1', flex: 'none', borderRadius: '50%',
       backgroundImage: 'url(/sky/moon.png)', backgroundSize: 'cover',
       // A faint cool halo, for the sky only; the card sits on its own surface.

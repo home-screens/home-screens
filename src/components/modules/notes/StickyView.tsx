@@ -5,6 +5,7 @@ import { tiltFor } from '@/lib/notes-rules';
 import { useFittedNotes } from './useFittedNotes';
 import { MoreLine, PinGlyph, WarnGlyph, ageOf, authorOf, type NotesContext, NoteDrawingBody } from './shared';
 
+import { mixSafe } from '@/lib/color-mix-safe';
 /** Paper for a note with no author: the Sticky Note module's yellow. */
 const PLAIN_PAPER = '#fef08a';
 /**
@@ -46,7 +47,7 @@ export function StickyView({ ctx, shown, hidden, width }: { ctx: NotesContext; s
         {drawn.map((note) => {
           const author = authorOf(note, ctx.members, ctx.t);
           const age = ageOf(note, ctx);
-          const paper = `color-mix(in srgb, ${author.color ?? PLAIN_PAPER} 55%, #fff)`;
+          const paper = mixSafe(`color-mix(in srgb, ${author.color ?? PLAIN_PAPER} 55%, #fff)`);
           return (
             <div
               key={note.id}

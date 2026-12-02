@@ -4,6 +4,7 @@ import { Pencil } from 'lucide-react';
 import { DIVIDER, ink } from '@/lib/constants';
 import { wallRowPress } from '../shared/wallPress';
 
+import { mixSafe } from '@/lib/color-mix-safe';
 /**
  * "Draw a note": the row at the foot of a Notes card on a touch wall, the
  * same piece as a list card's Add row with a pencil in place of the plus.
@@ -27,9 +28,9 @@ export function NoteDrawDoor({ label, accent, onPress }: { label: string; accent
         aria-hidden="true"
         className="inline-flex items-center justify-center rounded-full shrink-0"
         style={{
-          width: '1.3em', height: '1.3em', background: `color-mix(in srgb, ${accent} 30%, transparent)`,
+          width: '1.3em', height: '1.3em', background: mixSafe(`color-mix(in srgb, ${accent} 30%, transparent)`),
           // The accent lifted toward the card's ink, so the pencil reads on a dark card and a light one.
-          color: `color-mix(in srgb, ${accent} 55%, ${ink(1)})`,
+          color: mixSafe(`color-mix(in srgb, ${accent} 55%, ${ink(1)})`),
         }}
       >
         <Pencil style={{ width: '0.7em', height: '0.7em' }} strokeWidth={2.6} />

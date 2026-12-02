@@ -20,6 +20,7 @@ import { useWallMenuWords } from '../shared/wallMenu';
 import { wallPressProps } from '../shared/wallPress';
 import { NO_VALUE } from '@/lib/constants';
 
+import { mixSafe } from '@/lib/color-mix-safe';
 interface WeekViewProps extends MealPlannerViewProps {
   /** The seven days drawn: this week, or the week the look-ahead arrows stepped to. `plan` is theirs. */
   weekDates: string[];
@@ -92,7 +93,7 @@ export default function WeekView({
       role={limitWords ? 'status' : undefined}
       style={{
         fontSize: P(20), fontWeight: 700, lineHeight: 1.2, color: 'var(--fmp-accent)',
-        background: 'color-mix(in srgb, var(--fmp-accent) 12%, transparent)',
+        background: mixSafe('color-mix(in srgb, var(--fmp-accent) 12%, transparent)'),
         padding: `${P(4)}px ${P(12)}px`, borderRadius: P(6),
         textTransform: limitWords ? undefined : 'uppercase', letterSpacing: limitWords ? undefined : '0.08em', whiteSpace: 'nowrap', flexShrink: 0,
       }}
@@ -132,8 +133,8 @@ export default function WeekView({
               flex: '1 0 auto',
               display: 'flex', flexDirection: landscape ? 'row' : 'column', gap: landscape ? P(14) : P(8),
               opacity: dayPast && !isToday ? `var(--fmp-past-op)` : 1,
-              background: isToday ? `color-mix(in srgb, var(--fmp-accent) 6%, transparent)` : 'transparent',
-              border: isToday ? `1px solid color-mix(in srgb, var(--fmp-accent) 20%, transparent)` : '1px solid transparent',
+              background: isToday ? mixSafe(`color-mix(in srgb, var(--fmp-accent) 6%, transparent)`) : 'transparent',
+              border: isToday ? mixSafe(`1px solid color-mix(in srgb, var(--fmp-accent) 20%, transparent)`) : '1px solid transparent',
               borderRadius: P(16),
               padding: `${P(8)}px ${P(10)}px`,
             } as React.CSSProperties}
@@ -159,7 +160,7 @@ export default function WeekView({
               {isToday && (
                 <span style={{
                   fontSize: P(18), fontWeight: 700, color: 'var(--fmp-accent)',
-                  background: `color-mix(in srgb, var(--fmp-accent) 12%, transparent)`,
+                  background: mixSafe(`color-mix(in srgb, var(--fmp-accent) 12%, transparent)`),
                   padding: `${P(3)}px ${P(10)}px`, borderRadius: P(6),
                   textTransform: 'uppercase' as const, letterSpacing: '0.08em',
                   marginLeft: landscape ? 0 : 'auto', marginTop: landscape ? P(4) : 0,

@@ -7,6 +7,7 @@ import { useStepper } from '../useStepper';
 import { ageOf, authorOf, NoteDrawingBody } from '../shared';
 import type { MaterialViewProps } from './types';
 
+import { mixSafe } from '@/lib/color-mix-safe';
 /** The tube for a note from nobody: plain white. */
 const WHITE_TUBE = '#ffffff';
 const SIGN_PINK = '#ff7ac6';
@@ -28,7 +29,7 @@ function noteGlow(color: string): string {
 
 /** The small signs (the name, the heading, a mark): the colour as the core, three layers round it. */
 function signGlow(core: string, outer: string): string {
-  return `0 0 0.19em ${core}, 0 0 0.6em ${outer}, 0 0 1.35em ${outer}, 0 0 2.3em color-mix(in srgb, ${outer} 60%, transparent)`;
+  return mixSafe(`0 0 0.19em ${core}, 0 0 0.6em ${outer}, 0 0 1.35em ${outer}, 0 0 2.3em color-mix(in srgb, ${outer} 60%, transparent)`);
 }
 
 /**

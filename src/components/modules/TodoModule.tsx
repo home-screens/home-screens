@@ -34,6 +34,7 @@ import { WallAddSheet, type WallAddResult } from './shared/WallAddSheet';
 import { addToTodoListFromWall } from './shared/wallListAdd';
 import { ModuleTitleRow, TITLE_ROW_RIGHT_EM } from './shared/ModuleTitleRow';
 
+import { mixSafe } from '@/lib/color-mix-safe';
 /** Members change about never; one poll a minute keeps initials current. */
 const MEMBERS_TTL_MS = FETCH_KEY_REGISTRY['family']?.ttlMs ?? 60_000;
 /** Initials shown per item before the "+N" bubble (the five-plus-members rule). */
@@ -196,8 +197,8 @@ function DueChip({ label, tone, accentColor }: { label: string; tone: DueTone; a
         padding: '0.32em 0.72em',
         // Neutral chips are the card's ink; tinted ones mix the tint with it
         // so they stay legible on a light card too.
-        color: tint ? `color-mix(in srgb, ${tint} 70%, ${ink(1)})` : ink(0.7),
-        backgroundColor: tint ? `color-mix(in srgb, ${tint} 22%, transparent)` : ink(0.1),
+        color: tint ? mixSafe(`color-mix(in srgb, ${tint} 70%, ${ink(1)})`) : ink(0.7),
+        backgroundColor: tint ? mixSafe(`color-mix(in srgb, ${tint} 22%, transparent)`) : ink(0.1),
       }}
     >
       {label}
@@ -310,7 +311,7 @@ function freshGlow(fresh: Fresh | null, itemId: string, accentColor: string): Re
   const on = fresh?.id === itemId;
   const tint = fresh?.tone === 'already' ? ALREADY_AMBER : accentColor;
   return {
-    backgroundImage: on ? `linear-gradient(90deg, color-mix(in srgb, ${tint} 32%, transparent), transparent 85%)` : undefined,
+    backgroundImage: on ? mixSafe(`linear-gradient(90deg, color-mix(in srgb, ${tint} 32%, transparent), transparent 85%)`) : undefined,
     transition: 'background-image 600ms ease',
   };
 }

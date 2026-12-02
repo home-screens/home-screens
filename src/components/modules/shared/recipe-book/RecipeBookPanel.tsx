@@ -17,6 +17,7 @@ import { FMP_WALL_VARS } from '../MealRecipeContext';
 import type { WallRecipeBook } from './useWallRecipeBook';
 import { BookMessage, RecipeBookChips, RecipeSearchField, RecipeTile, RecipeTileSkeletons, SECTION_LABEL, useChipLabel, type Px } from './RecipeBookParts';
 
+import { mixSafe } from '@/lib/color-mix-safe';
 const RecipeCard = lazy(() => import('../RecipeCard').then((m) => ({ default: m.RecipeCard })));
 
 interface RecipeBookPanelProps {
@@ -318,7 +319,7 @@ export function RecipeBookPanel({ book, P, landscape, interactive, headerFont, m
   else headingText = t(`meal-planner.recipeBook.heading.${heading.key}`, heading.values);
   const backStyle: CSSProperties = {
     background: 'var(--fmp-accent)', color: 'var(--fmp-on-accent, #fff)', fontSize: P(28), padding: `${P(16)}px ${P(34)}px`,
-    boxShadow: '0 8px 24px color-mix(in srgb, var(--fmp-accent) 35%, transparent)',
+    boxShadow: mixSafe('0 8px 24px color-mix(in srgb, var(--fmp-accent) 35%, transparent)'),
   };
 
   return (
@@ -346,7 +347,7 @@ export function RecipeBookPanel({ book, P, landscape, interactive, headerFont, m
         homeKey={`${words.trim()}|${recipeBookChipId(book.active)}|${book.refreshed}`}
         backLabel={t('wallScroll.backToTop')}
         backStyle={backStyle}
-        thumbColor="color-mix(in srgb, var(--fmp-text) 28%, transparent)"
+        thumbColor={mixSafe("color-mix(in srgb, var(--fmp-text) 28%, transparent)")}
         thumbWidth={P(8)}
         onNearEnd={book.hasMore ? book.loadMore : undefined}
         style={{ padding: `0 ${side}px ${P(40)}px` }}

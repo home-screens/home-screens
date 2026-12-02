@@ -11,6 +11,7 @@ import { daySheetLen as len } from './DaySheetOverlay';
 import { WallButton } from './WallButton';
 import { WallOverlay, WallSheetPanel } from './WallOverlay';
 
+import { mixSafe } from '@/lib/color-mix-safe';
 export type CalendarKeyRow = Extract<LegendRow, { kind: 'source' }>;
 
 /** Public holidays come from the hub, not from a calendar the household set up: they can be hidden, not recoloured. */
@@ -88,9 +89,9 @@ export function WallCalendarsSheet({ rows, hidden, counts, swatches, theme, acce
   }, [measure, listed.length]);
 
   const rowBackground = theme.isDark
-    ? `color-mix(in srgb, ${theme.text} 5%, ${theme.surface})`
-    : `color-mix(in srgb, ${theme.surfaceAlt} 50%, ${theme.surface})`;
-  const rowBorder = theme.isDark ? `color-mix(in srgb, ${theme.text} 10%, ${theme.surface})` : theme.borderSubtle;
+    ? mixSafe(`color-mix(in srgb, ${theme.text} 5%, ${theme.surface})`)
+    : mixSafe(`color-mix(in srgb, ${theme.surfaceAlt} 50%, ${theme.surface})`);
+  const rowBorder = theme.isDark ? mixSafe(`color-mix(in srgb, ${theme.text} 10%, ${theme.surface})`) : theme.borderSubtle;
   const circle = len(62, 34);
   const fade = (edge: 'top' | 'bottom', shown: boolean): CSSProperties => ({
     position: 'absolute', left: 0, right: 0, [edge]: 0, height: len(56, 28), pointerEvents: 'none',

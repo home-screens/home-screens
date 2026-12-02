@@ -11,6 +11,7 @@ import { useTranslate } from '@/i18n';
 import type { TranslateFn } from '@/i18n';
 import { dayPartFor, type DayPart } from '@/lib/day-part';
 
+import { mixSafe } from '@/lib/color-mix-safe';
 interface GreetingModuleProps {
   config: GreetingConfig;
   style: ModuleStyle;
@@ -21,7 +22,7 @@ const TIME_ACCENTS: Record<DayPart, string> = {
   morning: '#fbbf24',
   // Near the card's own ink (#f9fafb on white text), not a fixed near-white:
   // an afternoon greeting on a light card has to stay readable.
-  afternoon: `color-mix(in srgb, ${INK} 96%, rgb(105 130 155))`,
+  afternoon: mixSafe(`color-mix(in srgb, ${INK} 96%, rgb(105 130 155))`),
   evening: '#f97316',
   night: '#93c5fd',
 };

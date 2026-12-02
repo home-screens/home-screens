@@ -15,6 +15,7 @@ import { wallPressProps, wallRowPress } from './wallPress';
 import { PANEL_SECTION_OPEN_BUTTON, revealPanelSection } from '@/components/editor/panel-section-reveal';
 import { cardIsDark } from '@/lib/module-style';
 
+import { mixSafe } from '@/lib/color-mix-safe';
 /** The gap between the module's content and the pill. */
 const BUTTON_GAP_PX = 8;
 /** Below this box width the pill shows its icon alone; above it the name, cut with an ellipsis. */
@@ -238,7 +239,7 @@ export function OpenScreenCard({ screenId, name, unavailable, markSize, inset, r
         width: markSize,
         height: markSize,
         borderRadius: '50%',
-        border: `${Math.max(2, Math.round(markSize / 22))}px solid color-mix(in srgb, ${ink} 32%, transparent)`,
+        border: mixSafe(`${Math.max(2, Math.round(markSize / 22))}px solid color-mix(in srgb, ${ink} 32%, transparent)`),
         color: ink,
         display: 'flex',
         alignItems: 'center',

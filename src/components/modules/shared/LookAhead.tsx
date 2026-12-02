@@ -7,6 +7,7 @@ import { lookAheadHeading, lookAheadHomeKey, lookAheadLimit } from '@/lib/look-a
 import type { LookAhead } from './useLookAhead';
 import { wallPressProps } from './wallPress';
 
+import { mixSafe } from '@/lib/color-mix-safe';
 /**
  * How the arrows are drawn: `ink` on a small module, in the module's own
  * text colour over whatever is behind it; `theme` on the full-screen
@@ -18,13 +19,13 @@ export type LookAheadTone = 'ink' | 'theme' | 'meal';
 const TONES: Record<LookAheadTone, { bg: string; border: string; color: string }> = {
   ink: { bg: ink(0.1), border: ink(0.3), color: ink(0.9) },
   theme: {
-    bg: 'color-mix(in srgb, var(--cal-text-primary) 5%, transparent)',
-    border: 'color-mix(in srgb, var(--cal-text-primary) 14%, transparent)',
+    bg: mixSafe('color-mix(in srgb, var(--cal-text-primary) 5%, transparent)'),
+    border: mixSafe('color-mix(in srgb, var(--cal-text-primary) 14%, transparent)'),
     color: 'var(--cal-text-primary)',
   },
   meal: {
-    bg: 'color-mix(in srgb, var(--fmp-text) 5%, transparent)',
-    border: 'color-mix(in srgb, var(--fmp-text) 14%, transparent)',
+    bg: mixSafe('color-mix(in srgb, var(--fmp-text) 5%, transparent)'),
+    border: mixSafe('color-mix(in srgb, var(--fmp-text) 14%, transparent)'),
     color: 'var(--fmp-text)',
   },
 };
@@ -107,7 +108,7 @@ export function LookAheadHomeButton({ look, accent, onAccent = '#fff', size = LO
         height: size, padding: '0 1em 0 0.85em', borderRadius: 999, flexShrink: 0, border: 0,
         display: 'inline-flex', alignItems: 'center', gap: '0.4em',
         background: accent, color: onAccent, font: 'inherit', fontWeight: 700, whiteSpace: 'nowrap', cursor: 'pointer',
-        boxShadow: `0 0.25em 0.9em color-mix(in srgb, ${accent} 40%, transparent)`, touchAction: 'manipulation',
+        boxShadow: mixSafe(`0 0.25em 0.9em color-mix(in srgb, ${accent} 40%, transparent)`), touchAction: 'manipulation',
       }}
     >
       <BackIcon />

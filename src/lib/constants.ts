@@ -1,3 +1,4 @@
+import { mixSafe } from '@/lib/color-mix-safe';
 import { withAlpha } from '@/lib/hex-color';
 
 // Default display dimensions (portrait 1080p)
@@ -170,7 +171,9 @@ export function ink(alpha: number): string {
   // Lower-case keyword so the value survives a round trip through the DOM's
   // style parser unchanged (jsdom lower-cases it), which is what the unit
   // tests read back.
-  return `color-mix(in srgb, ${INK} ${Math.round(alpha * 100)}%, transparent)`;
+  // Through `mixSafe` so a browser without `color-mix()` can be handed the
+  // colour; a current browser paints the mix exactly as before.
+  return mixSafe(`color-mix(in srgb, ${INK} ${Math.round(alpha * 100)}%, transparent)`);
 }
 
 /**
@@ -182,7 +185,7 @@ export function ink(alpha: number): string {
  * white text and still follows the card's ink on a light card.
  */
 export function inkLikeTailwind(alpha: number): string {
-  return `color-mix(in oklab, ${INK} ${Math.round(alpha * 100)}%, transparent)`;
+  return mixSafe(`color-mix(in oklab, ${INK} ${Math.round(alpha * 100)}%, transparent)`);
 }
 
 // Divider/separator color tiers for consistent structural elements across modules.

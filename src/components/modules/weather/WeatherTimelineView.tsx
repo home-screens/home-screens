@@ -19,6 +19,7 @@ import { getLocalizedConditionLabel } from './condition-label';
 import { WeatherEmptyState } from './WeatherEmptyState';
 import type { WeatherViewProps } from './types';
 
+import { mixSafe } from '@/lib/color-mix-safe';
 /**
  * The full-screen Hour by hour view as a module view.
  *
@@ -113,7 +114,7 @@ interface ChartProps {
   gradId: string;
 }
 
-const DIVIDER = '1px solid color-mix(in srgb, currentColor 12%, transparent)';
+const DIVIDER = mixSafe('1px solid color-mix(in srgb, currentColor 12%, transparent)');
 
 function Meteogram({ entries, units, boxWidth, fontSize, iconSet, tWeather, gradient, gradId }: ChartProps & { boxWidth: number; fontSize: number }) {
   const N = entries.length;
@@ -170,7 +171,7 @@ function Meteogram({ entries, units, boxWidth, fontSize, iconSet, tWeather, grad
               className="flex-1 min-w-0 flex flex-col gap-[0.3em] relative"
               style={{
                 borderLeft: e.midnight ? DIVIDER : '1px solid transparent',
-                background: e.night ? 'color-mix(in srgb, currentColor 5%, transparent)' : undefined,
+                background: e.night ? mixSafe('color-mix(in srgb, currentColor 5%, transparent)') : undefined,
                 borderRadius: e.night ? nightBandRadius(entries, e.i, '0.4em', 'row') : undefined,
               }}
             >
@@ -275,7 +276,7 @@ function Rows({ entries, units, axis, iconSet, tWeather, gradient, gradId, narro
                 </div>
               </span>
               <span className="flex items-center gap-[0.3em]" style={{ ...col.rain, visibility: e.rain >= HOURLY_RAIN_SHOWN_PCT ? 'visible' : 'hidden' }}>
-                <span className="flex-1 relative overflow-hidden rounded-full" style={{ height: '0.35em', background: 'color-mix(in srgb, currentColor 12%, transparent)' }}>
+                <span className="flex-1 relative overflow-hidden rounded-full" style={{ height: '0.35em', background: mixSafe('color-mix(in srgb, currentColor 12%, transparent)') }}>
                   <span className="absolute left-0 top-0 bottom-0 rounded-full" style={{ width: `${e.rain}%`, background: RAIN_COLOR }} />
                 </span>
                 {/* Wide enough for two digits and the sign: a fixed 2em column

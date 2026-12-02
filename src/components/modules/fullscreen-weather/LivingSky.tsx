@@ -145,11 +145,24 @@ function Keyframes() {
       @keyframes fsw-sky-slide { from { transform: translate3d(0,0,0); } to { transform: translate3d(-${CLOUD_TILE_W}px,0,0); } }
       @keyframes fsw-sky-slide-back { from { transform: translate3d(-${CLOUD_TILE_W}px,0,0); } to { transform: translate3d(0,0,0); } }
       @keyframes fsw-sky-fade-in { from { opacity: 0; } to { opacity: 1; } }
+      /* A browser without container units (before Chromium 105) sizes the
+         moon from the screen instead, which the sky fills on a full-screen
+         weather screen. */
+      @supports not (width: 1cqw) {
+        .fsw-sky { --fsw-moon-size: min(11vw, 8vh); --fsw-moon-left: 70vw; --fsw-moon-top: 1.5vh; }
+        .fsw-sky-moon-hero { --fsw-moon-size: min(15vw, 17vh); --fsw-moon-left: 67vw; --fsw-moon-top: 12vh; }
+        @media (orientation: landscape) {
+          .fsw-sky { --fsw-moon-size: min(10vh, 7vw); --fsw-moon-left: 80vw; --fsw-moon-top: 2vh; }
+          .fsw-sky-moon-hero { --fsw-moon-size: min(13vh, 9vw); --fsw-moon-left: 78vw; --fsw-moon-top: 9vh; }
+        }
+      }
+      @supports (width: 1cqw) {
       .fsw-sky { --fsw-moon-size: min(11cqw, 8cqh); --fsw-moon-left: 70cqw; --fsw-moon-top: 1.5cqh; }
       .fsw-sky-moon-hero { --fsw-moon-size: min(15cqw, 17cqh); --fsw-moon-left: 67cqw; --fsw-moon-top: 12cqh; }
       @container (orientation: landscape) {
         .fsw-sky { --fsw-moon-size: min(10cqh, 7cqw); --fsw-moon-left: 80cqw; --fsw-moon-top: 2cqh; }
         .fsw-sky-moon-hero { --fsw-moon-size: min(13cqh, 9cqw); --fsw-moon-left: 78cqw; --fsw-moon-top: 9cqh; }
+      }
       }
       ${FALL_HEIGHTS.map((h) => `@keyframes fsw-sky-fall-${h} { from { transform: translate3d(0,-${h}px,0); } to { transform: translate3d(0,0,0); } }`).join('\n      ')}
       ${SWAY_AMPS.map((a) => `@keyframes fsw-sky-sway-${a} { from { transform: translate3d(-${a}px,0,0); } to { transform: translate3d(${a}px,0,0); } }`).join('\n      ')}

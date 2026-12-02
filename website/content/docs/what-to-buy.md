@@ -26,6 +26,7 @@ Total: **about $90** plus the screen.
 
 - **A repurposed monitor** on a kitchen wall is the classic setup. Turn it portrait for the default layout, or leave it landscape and pick the landscape version of any template.
 - **A small TV** works the same way. Turn off its sleep timer so it stays on.
+- **A Pi plugged into the TV beats the TV's own web browser.** The browser built into an LG or Samsung TV from 2022 on can show the wall, but it will not open by itself when the TV turns on, and an older TV's browser can't show it at all. See [the wall looks wrong in a TV's own browser](/docs/troubleshooting#the-wall-looks-wrong-in-a-tvs-own-browser).
 - **A touchscreen** is a bonus, not a requirement. With one, kids can check off chores and tap through screens on the wall itself. Without one, they do the same from a phone.
 - **Brightness matters more than resolution.** Text on the wall is read from across the room, so a bright 1080p panel beats a dim 4K one.
 

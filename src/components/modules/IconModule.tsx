@@ -1,6 +1,6 @@
 'use client';
 
-import type { CSSProperties } from 'react';
+import { useEffect, useRef, useState, type CSSProperties, type RefObject } from 'react';
 import { useTranslate } from '@/i18n';
 import type { IconConfig, ModuleStyle } from '@/types/config';
 import ModuleWrapper from './ModuleWrapper';
@@ -8,6 +8,24 @@ import { ModuleEmptyState } from './ModuleStates';
 import { buildIconClass } from '@/lib/font-awesome-icons';
 import { faIconValue, parseIconValue } from '@/lib/icon-value';
 import Glyph from '@/components/ui/Glyph';
+
+/**
+ * The box's smaller side in pixels, for a browser without container units
+ * (before Chromium 105, which a 2022 or 2023 smart TV runs). Null everywhere
+ * else, where `cqmin` does the sizing with no measuring at all.
+ */
+function useBoxMinWithoutContainerUnits(ref: RefObject<HTMLDivElement | null>): number | null {
+  const [min, setMin] = useState<number | null>(null);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || CSS.supports('width', '1cqmin')) return;
+    // Reports once on observe, then on every change of size.
+    const observer = new ResizeObserver(() => setMin(Math.min(el.clientWidth, el.clientHeight)));
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [ref]);
+  return min;
+}
 
 interface IconModuleProps {
   config: IconConfig;
@@ -36,6 +54,8 @@ const FLIP_CLASS: Record<IconConfig['flip'], string> = {
 
 export default function IconModule({ config, style }: IconModuleProps) {
   const t = useTranslate('modules');
+  const boxRef = useRef<HTMLDivElement>(null);
+  const boxMin = useBoxMinWithoutContainerUnits(boxRef);
   // `icon` holds an emoji or one of the family's own pictures, when one was
   // picked; a Font Awesome icon stays in `iconName` and `style`.
   const picked = parseIconValue(config.icon);
@@ -80,7 +100,7 @@ export default function IconModule({ config, style }: IconModuleProps) {
   // Font Awesome animation classes read these CSS custom properties; setting
   // --fa-animation-duration on the icon scales every supported animation.
   const iconStyle: CSSProperties & Record<`--${string}`, string | number> = {
-    fontSize: `${scale * 100}cqmin`,
+    fontSize: boxMin === null ? `${scale * 100}cqmin` : `${scale * boxMin}px`,
     color: config.color || 'currentColor',
     lineHeight: 1,
     '--fa-animation-duration': `${animationDuration}s`,
@@ -88,7 +108,7 @@ export default function IconModule({ config, style }: IconModuleProps) {
 
   return (
     <ModuleWrapper style={style}>
-      <div style={wrapperStyle}>
+      <div ref={boxRef} style={wrapperStyle}>
         {own ? (
           // An emoji or a picture takes the same square the glyph would, and
           // turns, flips and moves with the same classes.

@@ -17,6 +17,7 @@ Every answer here starts with what to check in the editor or on the phone, then 
 - [I cannot find the Pi on my network](#i-cannot-find-my-pi-on-the-network)
 - [The display is blank or shows a faint address](#display-is-blank)
 - [The display says This wall needs to be let in](#the-display-says-this-wall-needs-to-be-let-in)
+- [The wall looks wrong in a TV's own browser](#the-wall-looks-wrong-in-a-tvs-own-browser)
 - [A module says Needs setup or Location not set](#a-module-says-needs-setup)
 - [Modules are not updating, or a card says Not updating since](#modules-not-updating)
 - [Weather is not loading](#weather-not-loading)
@@ -114,6 +115,21 @@ This happens after a display's browser data is wiped (a re-flashed SD card, a br
 - **The page says "This browser keeps forgetting it's a wall".** Same cause: turn on cookies for the hub's address and load the page again.
 
 More on who is let in automatically: [Which displays are let in](/docs/networking#which-displays-are-let-in).
+
+## The wall looks wrong in a TV's own browser
+
+A smart TV's built-in web browser is frozen at the version the TV shipped with, and there is no way to update it. Home Screens is built to work in the browser of LG and Samsung TVs from 2022 on. What you see depends on how old the TV is:
+
+| TV (LG or Samsung) | What the TV's own browser shows |
+|---|---|
+| 2022 or newer | The wall as it should look. On a TV from before 2025 a screen change is a plain cut with no animation. |
+| 2021 or older | A wall that looks broken, or a few boxes that say "Loading" and never fill in. |
+
+If a TV from 2022 or later shows the wall wrong, update Home Screens first: the support for TV browsers arrived after version 1.16. Other brands use their own browsers, so the year is only a guide for them.
+
+For an older TV, nothing is wrong with your hub. Plug a small computer into one of the TV's HDMI sockets and let that show the wall. A [Raspberry Pi](/docs/what-to-buy) is the one Home Screens is made for, and a second Pi set up as a [display only](/docs/multi-display) is enough when you already have a hub.
+
+Two more things to know about a TV's own browser, even a new one: it does not open by itself when the TV turns on, and the TV's screen saver or sleep timer can cover the wall. A Pi on HDMI has neither problem.
 
 ## A module says Needs setup
 

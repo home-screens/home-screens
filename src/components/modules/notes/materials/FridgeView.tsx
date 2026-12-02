@@ -8,6 +8,7 @@ import { ageOf, authorOf, type NoteAuthor, MaterialMore, NoteDrawingBody } from 
 import type { MaterialViewProps } from './types';
 import { MaterialDrawDoor } from '../NoteDrawDoor';
 
+import { mixSafe } from '@/lib/color-mix-safe';
 const PAPER = '#fffdf7';
 const PAPER_IMPORTANT = '#ffe9e9';
 const INK_IMPORTANT = '#991b1b';
@@ -47,7 +48,7 @@ function Magnet({ color, place, author }: {
         left: place === 'center' ? '50%' : place === 'left' ? '1.23em' : undefined,
         right: place === 'right' ? '1.23em' : undefined,
         transform: place === 'center' ? 'translateX(-50%)' : undefined,
-        background: `radial-gradient(circle at 35% 35%, color-mix(in srgb, ${color} 45%, #fff), ${color} 55%, color-mix(in srgb, ${color} 55%, #000))`,
+        background: mixSafe(`radial-gradient(circle at 35% 35%, color-mix(in srgb, ${color} 45%, #fff), ${color} 55%, color-mix(in srgb, ${color} 55%, #000))`),
         boxShadow: '0 0.13em 0.18em rgba(0, 0, 0, 0.45), inset 0 -0.13em 0.18em rgba(0, 0, 0, 0.3), inset 0 0.13em 0.18em rgba(255, 255, 255, 0.6)',
       }}
     />

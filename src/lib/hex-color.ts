@@ -1,3 +1,5 @@
+import { mixSafe } from './color-mix-safe';
+
 /**
  * Shared hex → RGB parsing. Calendar colors arrive from several producers
  * (Google Calendar, iCal config swatches, Apple CalDAV) in 3-, 6-, or
@@ -52,7 +54,7 @@ export function parseCssColorToRgb(color: string | undefined): [number, number, 
 export function withAlpha(color: string, alpha: number): string {
   const rgb = parseCssColorToRgb(color);
   const clamped = Math.min(1, Math.max(0, alpha));
-  if (!rgb) return `color-mix(in srgb, ${color} ${Number((clamped * 100).toFixed(1))}%, transparent)`;
+  if (!rgb) return mixSafe(`color-mix(in srgb, ${color} ${Number((clamped * 100).toFixed(1))}%, transparent)`);
   const own = parseCssColorAlpha(color) ?? 1;
   return `rgba(${rgb[0]}, ${rgb[1]}, ${rgb[2]}, ${Number((own * clamped).toFixed(3))})`;
 }

@@ -25,6 +25,7 @@ import {
   useTapGuard, WALL_MENU_IDLE_MS, WallMenuStatusLine,
 } from './wallMenu';
 
+import { mixSafe } from '@/lib/color-mix-safe';
 const HEADER_FONT = "var(--font-dm-serif), 'DM Serif Display', Georgia, serif";
 
 /** Whether this module's wall may put `meal` on the menu: planning on, and the recipe lives where the plan does. */
@@ -229,13 +230,13 @@ function MenuSheet({ ctx, meal, startSlot, heading: headingKey, onClose }: { ctx
           borderRadius: P(22), font: 'inherit', color: 'var(--fmp-text)', textAlign: 'left', cursor: past ? 'default' : 'pointer', overflow: 'hidden',
           opacity: past ? 0.38 : busy && pending !== date ? 0.5 : 1,
           outline: pending === date ? `${Math.max(2, P(4))}px solid var(--fmp-accent)` : undefined,
-          background: mine ? 'color-mix(in srgb, var(--fmp-accent) 18%, var(--fmp-surface))' : free ? 'transparent' : 'var(--fmp-surface)',
-          border: `${Math.max(1, P(2))}px ${free && !mine ? 'dashed' : 'solid'} ${mine ? 'var(--fmp-accent)' : today ? 'color-mix(in srgb, var(--fmp-accent) 45%, var(--fmp-border))' : free ? 'var(--fmp-border)' : 'var(--fmp-border-sub)'}`,
+          background: mine ? mixSafe('color-mix(in srgb, var(--fmp-accent) 18%, var(--fmp-surface))') : free ? 'transparent' : 'var(--fmp-surface)',
+          border: `${Math.max(1, P(2))}px ${free && !mine ? 'dashed' : 'solid'} ${mine ? 'var(--fmp-accent)' : today ? mixSafe('color-mix(in srgb, var(--fmp-accent) 45%, var(--fmp-border))') : free ? 'var(--fmp-border)' : 'var(--fmp-border-sub)'}`,
           boxShadow: free || past ? 'none' : 'var(--fmp-card-shadow, none)',
         }}
       >
         <span style={{ width: P(86), flexShrink: 0, textAlign: 'center', lineHeight: 1.05 }}>
-          <span style={{ display: 'block', fontSize: P(20), fontWeight: 700, letterSpacing: '0.1em', textTransform: 'uppercase', color: today ? 'color-mix(in srgb, var(--fmp-accent) 75%, var(--fmp-text))' : 'var(--fmp-text-2)' }}>
+          <span style={{ display: 'block', fontSize: P(20), fontWeight: 700, letterSpacing: '0.1em', textTransform: 'uppercase', color: today ? mixSafe('color-mix(in srgb, var(--fmp-accent) 75%, var(--fmp-text))') : 'var(--fmp-text-2)' }}>
             {/* "Today" where the word fits the column; "Aujourd'hui" does not, and the accent says it instead. */}
             {today && todayWord.length <= 6 ? todayWord : d.toLocaleDateString(locale, { weekday: 'short' })}
           </span>
@@ -257,8 +258,8 @@ function MenuSheet({ ctx, meal, startSlot, heading: headingKey, onClose }: { ctx
         {!past && (mine || free) && (
           <span aria-hidden="true" style={{
             width: P(50), height: P(50), borderRadius: '50%', flexShrink: 0, display: 'flex', alignItems: 'center', justifyContent: 'center',
-            background: mine ? 'var(--fmp-accent)' : 'color-mix(in srgb, var(--fmp-accent) 20%, var(--fmp-surface))',
-            color: mine ? 'var(--fmp-on-accent, #fff)' : 'color-mix(in srgb, var(--fmp-accent) 70%, var(--fmp-text))',
+            background: mine ? 'var(--fmp-accent)' : mixSafe('color-mix(in srgb, var(--fmp-accent) 20%, var(--fmp-surface))'),
+            color: mine ? 'var(--fmp-on-accent, #fff)' : mixSafe('color-mix(in srgb, var(--fmp-accent) 70%, var(--fmp-text))'),
           }}>
             {mine ? <Check size={P(28)} strokeWidth={3} /> : <Plus size={P(28)} strokeWidth={2.6} />}
           </span>

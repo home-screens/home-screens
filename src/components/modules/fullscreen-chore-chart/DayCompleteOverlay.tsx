@@ -12,6 +12,7 @@ import { useFormattingLocale, useTranslate, formatList } from '@/i18n';
 import { memberInitials, memberInk } from '@/lib/family-avatar';
 import { useWallSheet } from '@/components/modules/shared/useWallSheet';
 
+import { mixSafe } from '@/lib/color-mix-safe';
 export interface DayCompleteEvent {
   /** Stable for the card's life: a kid joining the card changes its names, not its key. */
   id: number;
@@ -90,7 +91,7 @@ export default function DayCompleteOverlay({ event, kind, k, tc, sound, onDone }
       style={{
         width: size, height: size, borderRadius: '50%', background: member.color, flexShrink: 0,
         display: 'flex', alignItems: 'center', justifyContent: 'center', color: memberInk(member.color),
-        boxShadow: `0 0 0 ${ring}px color-mix(in srgb, ${member.color} 22%, transparent)`,
+        boxShadow: mixSafe(`0 0 0 ${ring}px color-mix(in srgb, ${member.color} 22%, transparent)`),
         fontSize: size * 0.45, fontWeight: 800, marginLeft: offset,
       }}
     >
@@ -154,7 +155,7 @@ export default function DayCompleteOverlay({ event, kind, k, tc, sound, onDone }
       {...shared}
       style={{
         position: 'absolute', inset: 0, zIndex: 40, overflow: 'hidden', cursor: 'pointer', color: '#fff',
-        background: `radial-gradient(120% 90% at 50% 30%, color-mix(in srgb, ${lead.color} 28%, #0a0a0a) 0%, color-mix(in srgb, ${lead.color} 16%, #0a0a0a) 55%, #070707 100%)`,
+        background: mixSafe(`radial-gradient(120% 90% at 50% 30%, color-mix(in srgb, ${lead.color} 28%, #0a0a0a) 0%, color-mix(in srgb, ${lead.color} 16%, #0a0a0a) 55%, #070707 100%)`),
         // Centred on the panel, so a portrait wall does not leave its bottom third empty.
         display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center',
       }}
@@ -164,10 +165,10 @@ export default function DayCompleteOverlay({ event, kind, k, tc, sound, onDone }
         className="hs-pop-in"
         style={{
           width: 400 * k, height: 400 * k, borderRadius: '50%', flexShrink: 0,
-          backgroundColor: `color-mix(in srgb, ${lead.color} 14%, transparent)`, border: `${8 * k}px solid ${lead.color}`,
+          backgroundColor: mixSafe(`color-mix(in srgb, ${lead.color} 14%, transparent)`), border: `${8 * k}px solid ${lead.color}`,
           display: 'flex', alignItems: 'center', justifyContent: 'center',
           fontSize: 200 * k, fontWeight: 800, color: lead.color,
-          boxShadow: `0 0 ${120 * k}px color-mix(in srgb, ${lead.color} 35%, transparent)`,
+          boxShadow: mixSafe(`0 0 ${120 * k}px color-mix(in srgb, ${lead.color} 35%, transparent)`),
         }}
       >
         <Check size="1em" strokeWidth={3.5} aria-hidden="true" />

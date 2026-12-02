@@ -6,6 +6,7 @@ import { wallPressProps } from './wallPress';
 import { useSettling } from '@/hooks/useSheetTapGuard';
 import { STEP_SETTLE_MS } from '@/lib/sheet-tap-guard';
 
+import { mixSafe } from '@/lib/color-mix-safe';
 export interface WallAskChoice {
   id: string;
   label: string;
@@ -61,7 +62,7 @@ export function WallAskInSheet({ title, body, notice, choices, cancelLabel, onPi
       border: `2px solid ${theme.border}`, background: theme.surfaceAlt, color: theme.text,
     };
     if (tone === 'primary') return { ...base, background: accentColor, borderColor: 'transparent', color: onAccent ?? onAccentFor(accentColor) };
-    if (tone === 'danger') return { ...base, background: 'transparent', color: danger, borderColor: `color-mix(in srgb, ${danger} 40%, transparent)` };
+    if (tone === 'danger') return { ...base, background: 'transparent', color: danger, borderColor: mixSafe(`color-mix(in srgb, ${danger} 40%, transparent)`) };
     if (tone === 'dangerFill') return { ...base, background: danger, borderColor: 'transparent', color: '#fff' };
     return base;
   };
@@ -75,8 +76,8 @@ export function WallAskInSheet({ title, body, notice, choices, cancelLabel, onPi
         marginTop: 'clamp(20px, 3.2vmin, 34px)',
         borderRadius: 22,
         padding: 'clamp(16px, 2.6vmin, 28px) clamp(16px, 2.8vmin, 30px)',
-        background: removes ? `color-mix(in srgb, ${danger} 8%, ${theme.surface})` : `color-mix(in srgb, ${theme.text} 4%, ${theme.surface})`,
-        border: `2px solid ${removes ? `color-mix(in srgb, ${danger} 28%, transparent)` : theme.borderSubtle}`,
+        background: removes ? mixSafe(`color-mix(in srgb, ${danger} 8%, ${theme.surface})`) : mixSafe(`color-mix(in srgb, ${theme.text} 4%, ${theme.surface})`),
+        border: `2px solid ${removes ? mixSafe(`color-mix(in srgb, ${danger} 28%, transparent)`) : theme.borderSubtle}`,
       }}
     >
       <div style={{ fontSize: 'clamp(19px, 3.2vmin, 34px)', fontWeight: 700, color: theme.text, marginBottom: body ? 8 : 0 }}>{title}</div>
@@ -88,9 +89,9 @@ export function WallAskInSheet({ title, body, notice, choices, cancelLabel, onPi
           style={{
             marginTop: 'clamp(10px, 1.5vmin, 16px)', padding: 'clamp(10px, 1.7vmin, 18px) clamp(14px, 2.4vmin, 26px)', borderRadius: 16,
             fontSize: 'clamp(15px, 2.4vmin, 26px)', fontWeight: 600, lineHeight: 1.4,
-            background: `color-mix(in srgb, ${danger} 14%, ${theme.surface})`,
-            border: `1px solid color-mix(in srgb, ${danger} 32%, transparent)`,
-            color: `color-mix(in srgb, ${danger} 60%, ${theme.text})`,
+            background: mixSafe(`color-mix(in srgb, ${danger} 14%, ${theme.surface})`),
+            border: mixSafe(`1px solid color-mix(in srgb, ${danger} 32%, transparent)`),
+            color: mixSafe(`color-mix(in srgb, ${danger} 60%, ${theme.text})`),
           }}
         >
           {notice}

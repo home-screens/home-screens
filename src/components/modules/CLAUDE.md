@@ -20,3 +20,11 @@ Adding a built-in module touches these places; the `meta` E2E project (`npx play
 ## Wall building blocks
 
 In `src/components/modules/shared/`: `WallButton` for every tap target, `useWallSheet` / `WallOverlay` for a sheet, `FullscreenStateShell` / `fullscreenStateStyle` for a full-screen module's loading, setup and empty states, `ModuleTitleRow`, `MemberBadge`, `WallNotice`, `HoldConfirmButton` for an action a passing tap must not set off, `WallTextField` / `useWallTyping` for typing on the wall's keyboard, `WallChoiceChips` for one-of-many choices in a sheet, `WallPersonSheet` for "Whose calendar?", `useTouchReveal` for controls a tap brings up and idle time takes away, `useFitCount` / `MoreLine` for a list cut to its card with "and N more".
+
+## Older wall browsers
+
+The wall is built to run in Chromium 85 and up, because people open `/display` in a smart TV's own browser (2022 LG and Samsung TVs are Chromium 87 and 85) and it can never be updated. Three things hold that floor, and only for the wall:
+
+- `browserslist` in `package.json` sets the script target, and `@csstools/postcss-cascade-layers` in `postcss.config.mjs` rewrites Tailwind's `@layer` into plain rules.
+- A `color-mix()` in an inline style goes through `mixSafe` (`src/lib/color-mix-safe.ts`), or through `ink()` / `withAlpha()`, which use it. `ColorMixFallback` on the wall hands an old browser the mixed colour; a current browser paints the mix as written. A guard in `shared-ui-guards.test.ts` fails on a bare one.
+- Anything newer than Chromium 85 in a wall style (`subgrid`, container queries and `cq*` units, `aspect-ratio`) needs a fallback beside it.

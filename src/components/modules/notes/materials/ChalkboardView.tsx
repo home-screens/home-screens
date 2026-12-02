@@ -6,6 +6,7 @@ import { MaterialDrawDoor } from '../NoteDrawDoor';
 import { useFittedNotes } from '../useFittedNotes';
 import { ageOf, authorOf, MaterialMore, NoteDrawingBody } from '../shared';
 
+import { mixSafe } from '@/lib/color-mix-safe';
 /** The slate: two soft smudges of old chalk, a fine dust grain, and the green-black board. */
 const SLATE = [
   'radial-gradient(205% 96% at 20% 10%, rgba(255, 255, 255, 0.06), transparent 60%)',
@@ -84,7 +85,7 @@ export function ChalkboardView({ ctx, all, shown, hidden, title, showTitle, padd
             // The name line is chalk in the author's colour, lightened: the
             // star and the age too. The important note is yellow throughout.
             const whoColor = ctx.showAuthor && author.color && !note.important
-              ? `color-mix(in srgb, ${author.color} 45%, white)`
+              ? mixSafe(`color-mix(in srgb, ${author.color} 45%, white)`)
               : undefined;
             return (
               <li

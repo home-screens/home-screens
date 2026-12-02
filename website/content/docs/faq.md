@@ -58,6 +58,10 @@ Yes. Home Screens runs on any machine with **Node.js 22+**. You can run it on a 
 
 There is also a community Docker image for a home server, with any browser on your network as the display. Updating, restarting, Wi-Fi and network settings, turning the screen off, screen rotation and hardware stats don't work inside Docker. The setup steps and the full list of limits are in the [README](https://github.com/home-screens/home-screens#running-in-docker-community-limited).
 
+### Can I open the wall in my smart TV's own browser?
+
+On an LG or Samsung TV from 2022 or later, yes. A TV's built-in browser can't be updated, so an older TV can't show the wall. The TV's browser also won't open by itself when the TV turns on. Plugging a Raspberry Pi into the TV's HDMI socket works on any TV and starts by itself. See [the wall looks wrong in a TV's own browser](/docs/troubleshooting#the-wall-looks-wrong-in-a-tvs-own-browser).
+
 ### What display orientation is supported?
 
 The default is **portrait at 1080x1920**, which works well for wall-mounted displays. You pick portrait, landscape, inverted, or counter-clockwise portrait during installation, and can change it any time under **Settings > Screen**; the picture turns straight away, with no reboot.
