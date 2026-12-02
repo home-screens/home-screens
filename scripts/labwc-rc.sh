@@ -21,7 +21,10 @@
 # turns the picture with the output but leaves touch input where it was. So
 # the matrix is written from here instead, read out of kiosk.conf:
 #
-#   DISPLAY_TRANSFORM   touch follows the rotation (the table below)
+#   DISPLAY_TRANSFORM   touch follows the rotation (the table below). The
+#                       rotation is the one on the screen, which
+#                       kiosk-outputs.sh works out: on a screen that is tall
+#                       by nature it differs from the saved one.
 #   TOUCH_MATRIX        six numbers that replace the table, for a panel that
 #                       reports an axis backwards or is mounted differently
 #                       from its touch layer; "1 0 0 0 1 0" leaves touch alone
@@ -69,8 +72,20 @@ SIX_NUMBERS="^(${NUM} ){5}${NUM}\$"
 if [[ "${TOUCH_MATRIX}" =~ ${SIX_NUMBERS} ]]; then
   MATRIX="${TOUCH_MATRIX}"
 else
+  # kiosk-outputs.sh holds the one rule for the rotation a screen gets. An
+  # answer that is not a rotation (no script beside this one) leaves the
+  # saved one.
+  ROTATION="${DISPLAY_TRANSFORM}"
+  if [ -x "${APP_DIR}/scripts/kiosk-outputs.sh" ]; then
+    case "$("${APP_DIR}/scripts/kiosk-outputs.sh" transform 2>/dev/null)" in
+      normal) ROTATION="" ;;
+      90)     ROTATION="90" ;;
+      180)    ROTATION="180" ;;
+      270)    ROTATION="270" ;;
+    esac
+  fi
   # libinput's own matrices for a screen turned clockwise by this much.
-  case "${DISPLAY_TRANSFORM}" in
+  case "${ROTATION}" in
     90)  MATRIX="0 -1 1 1 0 0" ;;
     180) MATRIX="-1 0 1 0 -1 1" ;;
     270) MATRIX="0 1 0 -1 0 1" ;;

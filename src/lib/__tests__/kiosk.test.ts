@@ -61,6 +61,15 @@ describe('syncKioskConf', () => {
     expect(content).toContain('DISPLAY_MODE="1920x1080"');
   });
 
+  it('says which way the wall hangs, from the shape of the layout', async () => {
+    await syncKioskConf(makeConfig({ displayWidth: 1200, displayHeight: 1920 }));
+    expect(vi.mocked(durableWriteFile).mock.calls[0][1]).toContain('DISPLAY_ORIENTATION="portrait"');
+
+    vi.mocked(durableWriteFile).mockClear();
+    await syncKioskConf(makeConfig({ displayWidth: 1920, displayHeight: 1200 }));
+    expect(vi.mocked(durableWriteFile).mock.calls[0][1]).toContain('DISPLAY_ORIENTATION="landscape"');
+  });
+
   it('writes display mode with dimensions already in landscape order', async () => {
     await syncKioskConf(makeConfig({ displayWidth: 1920, displayHeight: 1080 }));
 
@@ -124,7 +133,7 @@ describe('syncKioskConf', () => {
 
   it('skips write when content is unchanged', async () => {
     const config = makeConfig({ displayWidth: 1080, displayHeight: 1920 });
-    vi.mocked(fs.readFile).mockResolvedValue('DISPLAY_MODE="1920x1080"\n');
+    vi.mocked(fs.readFile).mockResolvedValue('DISPLAY_MODE="1920x1080"\nDISPLAY_ORIENTATION="portrait"\n');
 
     await syncKioskConf(config);
 

@@ -39,7 +39,7 @@ const CASES: Array<{ name: string; config: Record<string, unknown>; want: string
   {
     name: 'no displays list: the globals',
     config: { settings: { ...globals, displayTransform: '90' } },
-    want: 'DISPLAY_MODE="1920x1080"\nDISPLAY_TRANSFORM="90"\nPI_VARIANT="lite"\n',
+    want: 'DISPLAY_MODE="1920x1080"\nDISPLAY_ORIENTATION="landscape"\nDISPLAY_TRANSFORM="90"\nPI_VARIANT="lite"\n',
   },
   {
     name: 'main display rotated while the globals say normal',
@@ -47,7 +47,7 @@ const CASES: Array<{ name: string; config: Record<string, unknown>; want: string
       settings: globals,
       displays: [{ id: 'main', name: 'Main', displayWidth: 1080, displayHeight: 1920, displayTransform: '270' }],
     },
-    want: 'DISPLAY_MODE="1920x1080"\nDISPLAY_TRANSFORM="270"\nPI_VARIANT="lite"\n',
+    want: 'DISPLAY_MODE="1920x1080"\nDISPLAY_ORIENTATION="portrait"\nDISPLAY_TRANSFORM="270"\nPI_VARIANT="lite"\n',
   },
   {
     name: 'main display set back to normal while the globals are rotated',
@@ -55,12 +55,12 @@ const CASES: Array<{ name: string; config: Record<string, unknown>; want: string
       settings: { ...globals, displayTransform: '90' },
       displays: [{ id: 'main', name: 'Main', displayTransform: 'normal' }],
     },
-    want: 'DISPLAY_MODE="1920x1080"\nPI_VARIANT="lite"\n',
+    want: 'DISPLAY_MODE="1920x1080"\nDISPLAY_ORIENTATION="landscape"\nPI_VARIANT="lite"\n',
   },
   {
     name: 'a variant that is not a plain word is left out: kiosk.conf is sourced by bash',
     config: { settings: { ...globals, piVariant: 'lite"; rm -rf /' } },
-    want: 'DISPLAY_MODE="1920x1080"\n',
+    want: 'DISPLAY_MODE="1920x1080"\nDISPLAY_ORIENTATION="landscape"\n',
   },
   {
     name: 'main is used even when another display is listed first',
@@ -71,7 +71,7 @@ const CASES: Array<{ name: string; config: Record<string, unknown>; want: string
         { id: 'main', name: 'Main', displayTransform: '90' },
       ],
     },
-    want: 'DISPLAY_MODE="1920x1080"\nDISPLAY_TRANSFORM="90"\nPI_VARIANT="lite"\n',
+    want: 'DISPLAY_MODE="1920x1080"\nDISPLAY_ORIENTATION="landscape"\nDISPLAY_TRANSFORM="90"\nPI_VARIANT="lite"\n',
   },
   {
     name: 'no main: the first display, which is what /display renders',
@@ -79,22 +79,22 @@ const CASES: Array<{ name: string; config: Record<string, unknown>; want: string
       settings: globals,
       displays: [{ id: 'kitchen', name: 'Kitchen', displayWidth: 480, displayHeight: 800, displayTransform: '90' }],
     },
-    want: 'DISPLAY_MODE="800x480"\nDISPLAY_TRANSFORM="90"\nPI_VARIANT="lite"\n',
+    want: 'DISPLAY_MODE="800x480"\nDISPLAY_ORIENTATION="portrait"\nDISPLAY_TRANSFORM="90"\nPI_VARIANT="lite"\n',
   },
   {
     name: 'a display that sets nothing inherits the globals',
     config: { settings: { ...globals, displayTransform: '270' }, displays: [{ id: 'main', name: 'Main' }] },
-    want: 'DISPLAY_MODE="1920x1080"\nDISPLAY_TRANSFORM="270"\nPI_VARIANT="lite"\n',
+    want: 'DISPLAY_MODE="1920x1080"\nDISPLAY_ORIENTATION="landscape"\nDISPLAY_TRANSFORM="270"\nPI_VARIANT="lite"\n',
   },
   {
     name: 'rotation set in the display\'s settings overrides',
     config: { settings: globals, displays: [{ id: 'main', name: 'Main', settings: { displayTransform: '180' } }] },
-    want: 'DISPLAY_MODE="1920x1080"\nDISPLAY_TRANSFORM="180"\nPI_VARIANT="lite"\n',
+    want: 'DISPLAY_MODE="1920x1080"\nDISPLAY_ORIENTATION="landscape"\nDISPLAY_TRANSFORM="180"\nPI_VARIANT="lite"\n',
   },
   {
     name: 'size set in the display\'s settings overrides',
     config: { settings: globals, displays: [{ id: 'main', name: 'Main', settings: { displayWidth: 1280, displayHeight: 720 } }] },
-    want: 'DISPLAY_MODE="1280x720"\nPI_VARIANT="lite"\n',
+    want: 'DISPLAY_MODE="1280x720"\nDISPLAY_ORIENTATION="landscape"\nPI_VARIANT="lite"\n',
   },
   {
     name: 'size on the display wins over size in its settings overrides',
@@ -102,17 +102,17 @@ const CASES: Array<{ name: string; config: Record<string, unknown>; want: string
       settings: globals,
       displays: [{ id: 'main', name: 'Main', displayWidth: 800, displayHeight: 480, settings: { displayWidth: 1280, displayHeight: 720 } }],
     },
-    want: 'DISPLAY_MODE="800x480"\nPI_VARIANT="lite"\n',
+    want: 'DISPLAY_MODE="800x480"\nDISPLAY_ORIENTATION="landscape"\nPI_VARIANT="lite"\n',
   },
   {
     name: 'a rotation that is shell code on the display is never written',
     config: { settings: globals, displays: [{ id: 'main', name: 'Main', displayTransform: '$(touch pwned)' }] },
-    want: 'DISPLAY_MODE="1920x1080"\nPI_VARIANT="lite"\n',
+    want: 'DISPLAY_MODE="1920x1080"\nDISPLAY_ORIENTATION="landscape"\nPI_VARIANT="lite"\n',
   },
   {
     name: 'a rotation that is shell code in the globals is never written',
     config: { settings: { ...globals, displayTransform: '90"; touch pwned; "' } },
-    want: 'DISPLAY_MODE="1920x1080"\nPI_VARIANT="lite"\n',
+    want: 'DISPLAY_MODE="1920x1080"\nDISPLAY_ORIENTATION="landscape"\nPI_VARIANT="lite"\n',
   },
   {
     name: 'a size that is shell code is never written',
@@ -122,22 +122,22 @@ const CASES: Array<{ name: string; config: Record<string, unknown>; want: string
   {
     name: 'a touch matrix on the main display',
     config: { settings: globals, displays: [{ id: 'main', name: 'Main', displayTransform: '270', touchMatrix: [0, -1, 1, 1, 0, 0] }] },
-    want: 'DISPLAY_MODE="1920x1080"\nDISPLAY_TRANSFORM="270"\nTOUCH_MATRIX="0 -1 1 1 0 0"\nPI_VARIANT="lite"\n',
+    want: 'DISPLAY_MODE="1920x1080"\nDISPLAY_ORIENTATION="landscape"\nDISPLAY_TRANSFORM="270"\nTOUCH_MATRIX="0 -1 1 1 0 0"\nPI_VARIANT="lite"\n',
   },
   {
     name: 'a touch matrix in the globals, with fractions and a negative zero',
     config: { settings: { ...globals, touchMatrix: [1.04, -0, -0.02, 0, 1.0300001, -0.015] } },
-    want: 'DISPLAY_MODE="1920x1080"\nTOUCH_MATRIX="1.04 0 -0.02 0 1.03 -0.015"\nPI_VARIANT="lite"\n',
+    want: 'DISPLAY_MODE="1920x1080"\nDISPLAY_ORIENTATION="landscape"\nTOUCH_MATRIX="1.04 0 -0.02 0 1.03 -0.015"\nPI_VARIANT="lite"\n',
   },
   {
     name: 'a main display that follows the rotation ignores a matrix left in the globals',
     config: { settings: { ...globals, touchMatrix: [-1, 0, 1, 0, 1, 0] }, displays: [{ id: 'main', name: 'Main' }] },
-    want: 'DISPLAY_MODE="1920x1080"\nPI_VARIANT="lite"\n',
+    want: 'DISPLAY_MODE="1920x1080"\nDISPLAY_ORIENTATION="landscape"\nPI_VARIANT="lite"\n',
   },
   {
     name: 'an empty displays list still reads the touch matrix from the globals',
     config: { settings: { ...globals, touchMatrix: [-1, 0, 1, 0, 1, 0] }, displays: [] },
-    want: 'DISPLAY_MODE="1920x1080"\nTOUCH_MATRIX="-1 0 1 0 1 0"\nPI_VARIANT="lite"\n',
+    want: 'DISPLAY_MODE="1920x1080"\nDISPLAY_ORIENTATION="landscape"\nTOUCH_MATRIX="-1 0 1 0 1 0"\nPI_VARIANT="lite"\n',
   },
   {
     name: 'the main display\'s touch matrix wins over the globals',
@@ -145,22 +145,32 @@ const CASES: Array<{ name: string; config: Record<string, unknown>; want: string
       settings: { ...globals, touchMatrix: [-1, 0, 1, 0, 1, 0] },
       displays: [{ id: 'main', name: 'Main', touchMatrix: [1, 0, 0, 0, 1, 0] }],
     },
-    want: 'DISPLAY_MODE="1920x1080"\nTOUCH_MATRIX="1 0 0 0 1 0"\nPI_VARIANT="lite"\n',
+    want: 'DISPLAY_MODE="1920x1080"\nDISPLAY_ORIENTATION="landscape"\nTOUCH_MATRIX="1 0 0 0 1 0"\nPI_VARIANT="lite"\n',
   },
   {
     name: 'a touch matrix that is shell code is never written',
     config: { settings: { ...globals, touchMatrix: ['$(touch pwned)', 0, 0, 0, 1, 0] } },
-    want: 'DISPLAY_MODE="1920x1080"\nPI_VARIANT="lite"\n',
+    want: 'DISPLAY_MODE="1920x1080"\nDISPLAY_ORIENTATION="landscape"\nPI_VARIANT="lite"\n',
   },
   {
     name: 'a touch matrix of the wrong length is never written',
     config: { settings: { ...globals, touchMatrix: [1, 0, 0, 0, 1] } },
-    want: 'DISPLAY_MODE="1920x1080"\nPI_VARIANT="lite"\n',
+    want: 'DISPLAY_MODE="1920x1080"\nDISPLAY_ORIENTATION="landscape"\nPI_VARIANT="lite"\n',
+  },
+  {
+    name: 'a tall layout with no rotation, as on a screen that is tall by nature',
+    config: { settings: { ...globals, displayWidth: 1200, displayHeight: 1920 } },
+    want: 'DISPLAY_MODE="1920x1200"\nDISPLAY_ORIENTATION="portrait"\nPI_VARIANT="lite"\n',
+  },
+  {
+    name: 'a square layout hangs neither way',
+    config: { settings: { ...globals, displayWidth: 1080, displayHeight: 1080 } },
+    want: 'DISPLAY_MODE="1080x1080"\nPI_VARIANT="lite"\n',
   },
   {
     name: 'an empty displays list: the globals',
     config: { settings: { ...globals, displayTransform: '90' }, displays: [] },
-    want: 'DISPLAY_MODE="1920x1080"\nDISPLAY_TRANSFORM="90"\nPI_VARIANT="lite"\n',
+    want: 'DISPLAY_MODE="1920x1080"\nDISPLAY_ORIENTATION="landscape"\nDISPLAY_TRANSFORM="90"\nPI_VARIANT="lite"\n',
   },
 ];
 

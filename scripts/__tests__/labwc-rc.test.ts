@@ -117,6 +117,39 @@ describe('labwc rc.xml', () => {
     });
   }
 
+  // The rotation on the screen is kiosk-outputs.sh's to work out. The real
+  // script, answering from the shape it remembered for the screen.
+  describe('on a screen that is tall by nature', () => {
+    function tall(conf: string) {
+      const made = sandbox(conf);
+      const home = path.resolve(made.rc, '..', '..', '..');
+      const app = path.join(home, '..', 'app');
+      cpSync(path.join(process.cwd(), 'scripts', 'kiosk-outputs.sh'), path.join(app, 'scripts', 'kiosk-outputs.sh'));
+      chmodSync(path.join(app, 'scripts', 'kiosk-outputs.sh'), 0o755);
+      mkdirSync(path.join(home, '.config', 'home-screens'), { recursive: true });
+      writeFileSync(path.join(home, '.config', 'home-screens', 'panel-shape'), 'portrait\n');
+      return made;
+    }
+
+    it.each([
+      ['a portrait wall saved as 90 is not turned at all', 'DISPLAY_TRANSFORM="90"\nDISPLAY_ORIENTATION="portrait"\n', '1 0 0 0 1 0'],
+      ['a portrait wall the other way up is a half turn', 'DISPLAY_TRANSFORM="270"\nDISPLAY_ORIENTATION="portrait"\n', '-1 0 1 0 -1 1'],
+      ['a landscape wall saved with no rotation is turned 270', 'DISPLAY_ORIENTATION="landscape"\n', '0 1 0 -1 0 1'],
+      ['a landscape wall the other way up is turned 90', 'DISPLAY_TRANSFORM="180"\nDISPLAY_ORIENTATION="landscape"\n', '0 -1 1 1 0 0'],
+      ['no orientation saved leaves the saved rotation', 'DISPLAY_TRANSFORM="90"\n', '0 -1 1 1 0 0'],
+    ])('%s', (_name, conf, matrix) => {
+      const { rc, run } = tall(conf);
+      expect(run('--create')).toBe('changed\n');
+      expect(readFileSync(rc, 'utf-8')).toBe(withMatrix(matrix));
+    });
+
+    it('six numbers typed in Settings still win', () => {
+      const { rc, run } = tall('DISPLAY_TRANSFORM="90"\nDISPLAY_ORIENTATION="portrait"\nTOUCH_MATRIX="-1 0 1 0 1 0"\n');
+      run('--create');
+      expect(readFileSync(rc, 'utf-8')).toBe(withMatrix('-1 0 1 0 1 0'));
+    });
+  });
+
   it('replaces a file it wrote before, and reports nothing the second time', () => {
     const { rc, run } = sandbox('DISPLAY_TRANSFORM="270"\n', plain);
     expect(run()).toBe('changed\n');

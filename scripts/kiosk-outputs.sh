@@ -37,18 +37,48 @@
 #                            that reconnected with "applied" and leaves it
 #                            off, while the same request from wlr-randr lights
 #                            it (seen on the v1.13.0 image, 2026-10-10).
+#   kiosk-outputs.sh transform
+#                            Prints the rotation the screen gets (normal, 90,
+#                            180 or 270) and changes nothing. labwc-rc.sh asks,
+#                            so touch turns by what is on the screen and the
+#                            rule below is written once. Works with no kiosk
+#                            session, from the shape the screen had last time.
+#
+# A screen that is tall by nature. Settings and the installer speak of a wide
+# monitor: Portrait means a quarter turn, and the resolution is saved longer
+# side first. Some panels, most of them touchscreens on the ribbon connector,
+# are built tall: they list 1200x1920 and show a tall picture with no rotation
+# at all. On one of those:
+#   - the saved resolution is matched either way round, so 1920x1200 finds the
+#     panel's 1200x1920;
+#   - the rotation is worked out from the way the wall should hang
+#     (DISPLAY_ORIENTATION, the shape of the layout) against the panel's own
+#     shape: a tall wall needs no quarter turn and a wide one does. A rotation
+#     that already gives that shape is used as it is, which keeps every setup
+#     that looked right before this rule existed. One that gives the other
+#     shape is turned back a quarter (90 becomes none, 270 becomes 180, none
+#     becomes 270, 180 becomes 90).
+# A wide monitor always takes the saved rotation as it is, and so does any
+# screen while kiosk.conf has no DISPLAY_ORIENTATION (a display-only Pi set up
+# before the line existed).
+#
+# A resolution the screen does not list is never forced on it. wlr-randr can
+# send any size as a custom mode, and a small panel answers one it was not
+# built for with a doubled, torn picture or none, on every start. The screen
+# keeps its own resolution instead and the layout is scaled to it.
 #
 # Where kanshi cannot do the job (not installed yet, not running, a config
 # someone else wrote, more screens than a profile covers) this falls back to
-# what the launchers always did: wlr-randr sets the rotation and resolution
-# once, and a reconnect loses them again.
+# what the launchers always did: wlr-randr sets the rotation and a resolution
+# the screen lists once, and a reconnect loses them again.
 #
 # Exit status: 0 when the settings were handed over, 2 for a bad action, and
 # 3 when there is no kiosk session to hand them to. Nothing is wrong in that
 # last case and nothing was changed; rotate-display.sh uses it to say the
 # rotation waits for the next restart instead of claiming it is on the screen.
 #
-# Reads DISPLAY_TRANSFORM and DISPLAY_MODE from data/kiosk.conf.
+# Reads DISPLAY_TRANSFORM, DISPLAY_MODE and DISPLAY_ORIENTATION from
+# data/kiosk.conf.
 #
 # kanshi behaviour this leans on (read from its source, 1.3.1 to 1.7, and
 # checked on a Pi):
@@ -83,9 +113,9 @@ set -u
 
 ACTION="${1:-}"
 case "${ACTION}" in
-  start|apply|light) ;;
+  start|apply|light|transform) ;;
   *)
-    echo "usage: $0 start|apply|light" >&2
+    echo "usage: $0 start|apply|light|transform" >&2
     exit 2
     ;;
 esac
@@ -96,6 +126,10 @@ KANSHI_DIR="${XDG_CONFIG_HOME:-${HOME}/.config}/kanshi"
 KANSHI_CONF="${KANSHI_DIR}/config"
 KANSHI_BACKUP="${KANSHI_CONF}.before-home-screens"
 MARKER="Written by Home Screens"
+# The shape the screen has by nature, portrait or landscape, as last seen.
+# Read when no screen can be asked: a save while the monitor is disconnected,
+# or labwc-rc.sh run with no kiosk session.
+PANEL_SHAPE_FILE="${XDG_CONFIG_HOME:-${HOME}/.config}/home-screens/panel-shape"
 START_WAIT="${HS_OUTPUTS_START_WAIT:-1}"
 USER_ID="$(id -u)"
 
@@ -124,14 +158,9 @@ defer_until_wake() {
   log "$1"
   : > "${DEFERRED_FILE}" 2>/dev/null || true
 }
-if [ ! -e "${XDG_RUNTIME_DIR}/${WAYLAND_DISPLAY}" ]; then
-  # No compositor: a laptop or a Docker box running the app, a hub with no
-  # screen attached, the image build chroot. Nothing to set.
-  exit 3
-fi
-
 DISPLAY_TRANSFORM=""
 DISPLAY_MODE=""
+DISPLAY_ORIENTATION=""
 # shellcheck disable=SC1090
 [ -f "${KIOSK_CONF}" ] && source "${KIOSK_CONF}"
 
@@ -143,8 +172,20 @@ case "${DISPLAY_TRANSFORM}" in
 esac
 MODE=""
 [[ "${DISPLAY_MODE}" =~ ^[0-9]+x[0-9]+$ ]] && MODE="${DISPLAY_MODE}"
+case "${DISPLAY_ORIENTATION}" in
+  portrait|landscape) WANTED_SHAPE="${DISPLAY_ORIENTATION}" ;;
+  *) WANTED_SHAPE="" ;;
+esac
 
-LISTING="$(wlr-randr 2>/dev/null || true)"
+# No compositor: a laptop or a Docker box running the app, a hub with no
+# screen attached, the image build chroot. Nothing to ask and nothing to set.
+HAVE_SESSION=false
+[ -e "${XDG_RUNTIME_DIR}/${WAYLAND_DISPLAY}" ] && HAVE_SESSION=true
+
+LISTING=""
+if ${HAVE_SESSION}; then
+  LISTING="$(wlr-randr 2>/dev/null || true)"
+fi
 
 # The output to drive: the first enabled one. wlr-randr lists disabled
 # connectors too ("Enabled: no"), so taking the first line put the rotation on
@@ -156,6 +197,68 @@ OUTPUT=$(printf '%s\n' "${LISTING}" | awk '/^[^[:space:]]/{n=$1;if(f=="")f=n}/^[
 
 # Screens connected right now, enabled or not: kanshi counts both.
 HEADS=$(printf '%s\n' "${LISTING}" | grep -c '^[^[:space:]]' || true)
+
+# The shape the chosen output has by nature: that of the mode it prefers, or
+# of the first it lists when it marks none. A mode forced on it earlier is
+# listed without the comma ("1920x1200 px (current)") and is not counted.
+# Prints nothing when the output lists no modes.
+listed_panel_shape() {
+  printf '%s\n' "${LISTING}" | awk -v out="${OUTPUT}" '
+    /^[^[:space:]]/ { cur = $1; next }
+    cur == out && $2 == "px," && $1 ~ /^[0-9]+x[0-9]+$/ {
+      if (first == "") first = $1
+      if (pref == "" && /preferred/) pref = $1
+    }
+    END {
+      m = (pref != "") ? pref : first
+      if (m == "") exit
+      split(m, d, "x")
+      print ((d[2] + 0 > d[1] + 0) ? "portrait" : "landscape")
+    }'
+}
+
+LISTED_SHAPE="$(listed_panel_shape)"
+SAVED_SHAPE=""
+case "$(cat "${PANEL_SHAPE_FILE}" 2>/dev/null)" in
+  portrait) SAVED_SHAPE="portrait" ;;
+  landscape) SAVED_SHAPE="landscape" ;;
+esac
+PANEL_SHAPE="${LISTED_SHAPE:-${SAVED_SHAPE}}"
+
+# The rotation for a screen that is tall by nature (see the top of this
+# file). A rotation that already gives the wanted shape is not listed here and
+# stays as it is.
+if [ "${PANEL_SHAPE}" = "portrait" ]; then
+  case "${WANTED_SHAPE}:${TRANSFORM}" in
+    portrait:90)      TRANSFORM="normal" ;;
+    portrait:270)     TRANSFORM="180" ;;
+    landscape:normal) TRANSFORM="270" ;;
+    landscape:180)    TRANSFORM="90" ;;
+  esac
+fi
+
+if [ "${ACTION}" = "transform" ]; then
+  echo "${TRANSFORM}"
+  exit 0
+fi
+
+if ! ${HAVE_SESSION}; then
+  exit 3
+fi
+
+# Remember the screen's shape, and when it is news let touch catch up: the
+# first start on a tall panel, or a different screen plugged in. labwc-rc.sh
+# asks this script for the rotation and reloads labwc when its file changes.
+# A display-only Pi has no labwc-rc.sh and keeps its own touch setup.
+if [ -n "${LISTED_SHAPE}" ] && [ "${LISTED_SHAPE}" != "${SAVED_SHAPE}" ]; then
+  if mkdir -p "$(dirname "${PANEL_SHAPE_FILE}")" 2>/dev/null \
+    && echo "${LISTED_SHAPE}" > "${PANEL_SHAPE_FILE}" 2>/dev/null; then
+    log "${OUTPUT} is ${LISTED_SHAPE} by nature"
+    if [ -x "${APP_DIR}/scripts/labwc-rc.sh" ]; then
+      "${APP_DIR}/scripts/labwc-rc.sh" > /dev/null 2>&1 || true
+    fi
+  fi
+fi
 
 # Whether the chosen output lists this mode (width x height, any refresh).
 mode_listed() {
@@ -178,29 +281,31 @@ mode_kept() {
     && grep -qE "^  output .* mode $1\$" "${KANSHI_CONF}" 2>/dev/null
 }
 
-# The mode goes in the profile when the monitor lists it. With no screen
-# connected there is no list to check: a monitor that drops off the HDMI line
-# in standby is gone whenever the wall sleeps, and a save or a boot at that
-# moment used to write the profile without the resolution, so the monitor
-# came back at its own preferred size on every reconnect from then on. The
-# mode already in the profile was checked while the monitor was there, so it
-# stays. The next run with a screen connected checks it again.
-KANSHI_MODE=""
+# The resolution to set: the saved one as the screen lists it, either way
+# round (kiosk.conf saves the longer side first; a screen that is tall by
+# nature lists the same size as 1200x1920). Empty when the screen lists
+# neither, and then it keeps its own resolution.
+#
+# With no screen connected there is no list to check: a monitor that drops off
+# the HDMI line in standby is gone whenever the wall sleeps, and a save or a
+# boot at that moment used to write the profile without the resolution, so the
+# monitor came back at its own preferred size on every reconnect from then on.
+# The mode already in the profile was checked while the monitor was there, so
+# it stays. The next run with a screen connected checks it again.
+SCREEN_MODE=""
 if [ -n "${MODE}" ]; then
+  MODE_TURNED="${MODE#*x}x${MODE%x*}"
   if mode_listed "${MODE}"; then
-    KANSHI_MODE=" mode ${MODE}"
+    SCREEN_MODE="${MODE}"
+  elif mode_listed "${MODE_TURNED}"; then
+    SCREEN_MODE="${MODE_TURNED}"
   elif [ "${HEADS}" -eq 0 ] && mode_kept "${MODE}"; then
-    KANSHI_MODE=" mode ${MODE}"
+    SCREEN_MODE="${MODE}"
+  elif [ "${HEADS}" -eq 0 ] && mode_kept "${MODE_TURNED}"; then
+    SCREEN_MODE="${MODE_TURNED}"
   fi
 fi
-
-# What the launchers did before kanshi: set the resolution once, trying the
-# monitor's own mode list first and a custom mode after.
-set_mode_once() {
-  wlr-randr --output "${OUTPUT}" --mode "${MODE}" 2>/dev/null \
-    || wlr-randr --output "${OUTPUT}" --custom-mode "${MODE}" 2>/dev/null \
-    || log "wlr-randr could not set ${MODE} on ${OUTPUT}"
-}
+KANSHI_MODE="${SCREEN_MODE:+ mode ${SCREEN_MODE}}"
 
 # Rotation and resolution once, as separate calls so a mode the monitor
 # refuses cannot stop the rotation. --on because with autoEnableOutputs off
@@ -214,8 +319,9 @@ apply_once() {
   rm -f "${DEFERRED_FILE}" 2>/dev/null || true
   wlr-randr --output "${OUTPUT}" --on --transform "${TRANSFORM}" 2>/dev/null \
     || log "wlr-randr could not set rotation ${TRANSFORM} on ${OUTPUT}"
-  if [ -n "${MODE}" ]; then
-    set_mode_once
+  if [ -n "${SCREEN_MODE}" ]; then
+    wlr-randr --output "${OUTPUT}" --mode "${SCREEN_MODE}" 2>/dev/null \
+      || log "wlr-randr could not set ${SCREEN_MODE} on ${OUTPUT}"
   fi
 }
 
@@ -288,7 +394,7 @@ kanshi_running() {
   [ -n "$(pgrep -u "${USER_ID}" -x kanshi 2>/dev/null)" ]
 }
 
-SETTINGS="rotation ${TRANSFORM}${KANSHI_MODE:+, ${MODE}}"
+SETTINGS="rotation ${TRANSFORM}${SCREEN_MODE:+, ${SCREEN_MODE}}"
 
 start_kanshi() {
   # systemd-cat puts kanshi's own messages in the journal, under
@@ -368,9 +474,8 @@ if [ "${HEADS}" -gt 2 ]; then
   # No profile matches three screens (see the top of this file), so kanshi
   # leaves them alone.
   apply_once
-elif [ -n "${MODE}" ] && [ -z "${KANSHI_MODE}" ]; then
-  # The monitor does not list the configured resolution, so kanshi was not
-  # given it. Try it once as a custom mode, as before; a reconnect loses it.
-  set_mode_once
+fi
+if [ -n "${MODE}" ] && [ -z "${SCREEN_MODE}" ] && [ "${HEADS}" -gt 0 ]; then
+  log "${OUTPUT} does not list ${MODE}; leaving it at its own resolution"
 fi
 exit 0

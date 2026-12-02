@@ -196,8 +196,11 @@ EOF
 # Asks which way up the screen hangs and at what resolution, and sets
 # WLR_TRANSFORM ("90", "270", "180", or empty for no rotation) and
 # DISPLAY_MODE (a resolution such as 1920x1080, or empty to leave the screen
-# at its own choice). With --non-interactive nothing is asked: portrait, and
-# the resolution the screen prefers when the kernel reports one.
+# at its own choice), and DISPLAY_ORIENTATION ("portrait" or "landscape", the
+# way the wall hangs). The rotation assumes a wide monitor; on a screen that
+# is tall by nature kiosk-outputs.sh works the real one out from the
+# orientation. With --non-interactive nothing is asked: portrait, and the
+# resolution the screen prefers when the kernel reports one.
 # HS_DRM_DIR is a test seam, never set on a device.
 prompt_display_config() {
   local orient_choice display_res native_res
@@ -207,6 +210,7 @@ prompt_display_config() {
 
   if [ "${NON_INTERACTIVE}" = "true" ]; then
     WLR_TRANSFORM="90"
+    DISPLAY_ORIENTATION="portrait"
     if [ -n "${native_res}" ]; then
       DISPLAY_MODE="${native_res}"
       info "Auto-detected display resolution: ${DISPLAY_MODE}"
@@ -225,10 +229,10 @@ prompt_display_config() {
   echo ""
   read -rp "  Display orientation [1]: " orient_choice
   case "${orient_choice:-1}" in
-    2) WLR_TRANSFORM="270" ;;
-    3) WLR_TRANSFORM=""    ;;
-    4) WLR_TRANSFORM="180" ;;
-    *) WLR_TRANSFORM="90"  ;;
+    2) WLR_TRANSFORM="270"; DISPLAY_ORIENTATION="portrait"  ;;
+    3) WLR_TRANSFORM="";    DISPLAY_ORIENTATION="landscape" ;;
+    4) WLR_TRANSFORM="180"; DISPLAY_ORIENTATION="landscape" ;;
+    *) WLR_TRANSFORM="90";  DISPLAY_ORIENTATION="portrait"  ;;
   esac
 
   echo ""
@@ -405,6 +409,7 @@ if [ "${DISPLAY_ONLY}" = "true" ]; then
   echo "DISPLAY_ID=\"${DISPLAY_NODE_ID}\"" >> "${KIOSK_CONF}"
   [ -n "${DISPLAY_MODE}" ] && echo "DISPLAY_MODE=\"${DISPLAY_MODE}\"" >> "${KIOSK_CONF}"
   [ -n "${WLR_TRANSFORM}" ] && echo "DISPLAY_TRANSFORM=\"${WLR_TRANSFORM}\"" >> "${KIOSK_CONF}"
+  echo "DISPLAY_ORIENTATION=\"${DISPLAY_ORIENTATION}\"" >> "${KIOSK_CONF}"
   echo "PI_VARIANT=\"${PI_VARIANT}\"" >> "${KIOSK_CONF}"
 
   # 6+7. Spoke shell layer + self-updater.
@@ -617,6 +622,7 @@ KIOSK_CONF="${APP_DIR}/data/kiosk.conf"
 : > "${KIOSK_CONF}"
 [ -n "${DISPLAY_MODE}" ] && echo "DISPLAY_MODE=\"${DISPLAY_MODE}\"" >> "${KIOSK_CONF}"
 [ -n "${WLR_TRANSFORM}" ] && echo "DISPLAY_TRANSFORM=\"${WLR_TRANSFORM}\"" >> "${KIOSK_CONF}"
+echo "DISPLAY_ORIENTATION=\"${DISPLAY_ORIENTATION}\"" >> "${KIOSK_CONF}"
 echo "PI_VARIANT=\"${PI_VARIANT}\"" >> "${KIOSK_CONF}"
 if [ -n "${WLR_TRANSFORM}" ]; then
   info "Display will be rotated ${WLR_TRANSFORM}° on boot."
@@ -648,12 +654,15 @@ s.displayTransform = transform || 'normal';
 if (mode) {
   const [a, b] = mode.split('x').map(Number);
   if (a && b) {
+    // The layout takes the shape of the orientation that was chosen, whichever
+    // way round the screen lists its size: one that is tall by nature reports
+    // 1200x1920, and a landscape wall on it is still 1920 wide.
     if (transform === '90' || transform === '270') {
       s.displayWidth = Math.min(a, b);
       s.displayHeight = Math.max(a, b);
     } else {
-      s.displayWidth = a;
-      s.displayHeight = b;
+      s.displayWidth = Math.max(a, b);
+      s.displayHeight = Math.min(a, b);
     }
   }
 } else {

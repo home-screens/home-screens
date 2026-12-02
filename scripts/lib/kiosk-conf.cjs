@@ -47,6 +47,9 @@ function buildKioskConf(c) {
   const mh = Math.min(w, h);
   const lines = [];
   if (mw && mh) lines.push('DISPLAY_MODE="' + mw + 'x' + mh + '"');
+  // Which way the wall hangs, from the shape of the layout: kiosk-outputs.sh
+  // works out the rotation for a screen that is tall by nature from this.
+  if (mw && mh && w !== h) lines.push('DISPLAY_ORIENTATION="' + (h > w ? 'portrait' : 'landscape') + '"');
   if (t !== 'normal') lines.push('DISPLAY_TRANSFORM="' + t + '"');
   // Six numbers that replace the touch matrix labwc-rc.sh picks from the
   // rotation. With a displays list the hub display owns it outright: unset

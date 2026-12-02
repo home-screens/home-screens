@@ -46,7 +46,7 @@ function drm(modes: string[] | null): string {
   return dir;
 }
 
-interface Asked { transform: string; mode: string; output: string }
+interface Asked { transform: string; mode: string; orientation: string; output: string }
 
 function ask({ answers = '', nonInteractive = false, modes = null as string[] | null } = {}): Asked {
   const vars = path.join(root, 'vars');
@@ -57,15 +57,15 @@ function ask({ answers = '', nonInteractive = false, modes = null as string[] | 
     promptFunction(),
     'prompt_display_config',
     // Into a file, apart from what the person sees.
-    `printf '%s\\n%s\\n' "\${WLR_TRANSFORM}" "\${DISPLAY_MODE}" > "${vars}"`,
+    `printf '%s\\n%s\\n%s\\n' "\${WLR_TRANSFORM}" "\${DISPLAY_MODE}" "\${DISPLAY_ORIENTATION}" > "${vars}"`,
   ].join('\n');
   const output = execFileSync('bash', ['-c', `${script}\n`], {
     encoding: 'utf-8',
     input: answers,
     env: { ...process.env, HS_DRM_DIR: drm(modes) },
   });
-  const [transform, mode] = readFileSync(vars, 'utf-8').split('\n');
-  return { transform, mode, output: output.replace(/\u001b\[[0-9;]*m/g, '') };
+  const [transform, mode, orientation] = readFileSync(vars, 'utf-8').split('\n');
+  return { transform, mode, orientation, output: output.replace(/\u001b\[[0-9;]*m/g, '') };
 }
 
 describe('prompt_display_config', () => {
@@ -87,6 +87,16 @@ describe('prompt_display_config', () => {
       ['landscape', '90', 'a word means portrait'],
     ])('orientation answer %j sets WLR_TRANSFORM to %j (%s)', (answer, transform) => {
       expect(ask({ answers: `${answer}\n\n` }).transform).toBe(transform);
+    });
+
+    it.each([
+      ['', 'portrait'],
+      ['1', 'portrait'],
+      ['2', 'portrait'],
+      ['3', 'landscape'],
+      ['4', 'landscape'],
+    ])('orientation answer %j says the wall hangs %s', (answer, orientation) => {
+      expect(ask({ answers: `${answer}\n\n` }).orientation).toBe(orientation);
     });
 
     it('uses the resolution that was typed, whatever the screen prefers', () => {

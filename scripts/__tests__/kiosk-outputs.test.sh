@@ -242,17 +242,20 @@ expect_wlr '--output HDMI-A-1 --mode 1920x1080'
 run apply "${NO_KANSHI_BIN}:/usr/bin:/bin"
 expect_wlr '--output HDMI-A-1 --on --transform 90'
 
-echo "Test 6: a resolution the monitor does not list stays out of the profile and is tried once"
+echo "Test 6: a resolution the monitor does not list is never sent to it"
 reset_state
 printf 'DISPLAY_MODE="1234x567"\nDISPLAY_TRANSFORM="90"\n' > "${APP_DIR}/data/kiosk.conf"
-touch "${REFUSE_MODES}"
 run start
 expect_config_line '  output * transform 90'
 expect_config_line '  output HDMI-A-1 transform 90'
 if grep -v '^#' "${KANSHI_CONF}" | grep -q 'mode'; then fail "an unlisted mode reached the profile"; fi
-expect_wlr '--output HDMI-A-1 --mode 1234x567'
-expect_wlr '--output HDMI-A-1 --custom-mode 1234x567'
-if grep -q -- '--transform' "${WLR_LOG}"; then fail "kanshi owns the rotation; wlr-randr must not set it too"; fi
+expect_no_wlr
+grep -q 'does not list 1234x567' "${LOGGER_LOG}" || fail "expected a note that the resolution was left alone"
+# The same on every path that sets the screen once.
+: > "${WLR_LOG}"
+run start "${NO_KANSHI_BIN}:/usr/bin:/bin"
+expect_wlr '--output HDMI-A-1 --on --transform 90'
+if grep -q -- 'mode' "${WLR_LOG}"; then fail "an unlisted mode was sent to the screen"; fi
 
 echo "Test 7: two screens, the first switched off: the lit one is named in the two-screen profile"
 reset_state
@@ -371,7 +374,7 @@ run apply
 expect_config_line '  output * transform 90'
 if grep -v '^#' "${KANSHI_CONF}" | grep -q 'mode'; then fail "a mode the monitor no longer lists stayed in the profile"; fi
 
-echo "Test 18: anything but start or apply is refused"
+echo "Test 18: anything but a known action is refused"
 reset_state
 set +e
 env -i HOME="${HOME_DIR}" PATH="${BIN}:/usr/bin:/bin" XDG_RUNTIME_DIR="${RUN_DIR}" \
@@ -441,5 +444,85 @@ echo on > "${RUN_DIR}/home-screens-panel"
 run start "${NO_KANSHI_BIN}:/usr/bin:/bin"
 expect_wlr '--output HDMI-A-1 --on --transform 90'
 [ ! -e "${RUN_DIR}/home-screens-outputs-deferred" ] || fail "expected the deferred marker cleared by the start"
+
+# A panel that is tall by nature, as wlr-randr lists one: its own size marked
+# preferred, and a size forced on it earlier listed without the comma.
+tall_panel() {
+  echo 'DSI-2 "(null) (null) (DSI-2)"'
+  echo "  Enabled: yes"
+  echo "  Modes:"
+  echo "    1200x1920 px, 60.018002 Hz (preferred)"
+  echo "    1200x1980 px, 59.987999 Hz"
+  echo "    1920x1200 px (current)"
+  echo "  Position: 0,0"
+  echo "  Transform: normal"
+}
+PANEL_SHAPE_FILE="${HOME_DIR}/.config/home-screens/panel-shape"
+
+# tall_case <orientation> <saved rotation> <rotation on the screen>
+tall_case() {
+  reset_state
+  tall_panel > "${LISTING}"
+  {
+    echo 'DISPLAY_MODE="1920x1200"'
+    [ "$2" = "normal" ] || echo "DISPLAY_TRANSFORM=\"$2\""
+    [ -z "$1" ] || echo "DISPLAY_ORIENTATION=\"$1\""
+  } > "${APP_DIR}/data/kiosk.conf"
+  run start
+  expect_config_line "  output * transform $3 mode 1200x1920"
+  expect_config_line "  output DSI-2 transform $3 mode 1200x1920"
+  [ "$(run transform)" = "$3" ] || fail "expected transform to print $3 for $1 saved as $2"
+}
+
+echo "Test 23: a screen that is tall by nature gets its own resolution and the rotation its wall needs"
+# What the editor saves: Portrait is 90 or 270, Landscape is none or 180.
+tall_case portrait 90 normal
+tall_case portrait 270 180
+tall_case landscape normal 270
+tall_case landscape 180 90
+# A rotation that already gives the wanted shape is left as it is.
+tall_case portrait normal normal
+tall_case portrait 180 180
+tall_case landscape 90 90
+tall_case landscape 270 270
+# No orientation in kiosk.conf: the saved rotation, as before.
+tall_case "" 90 90
+tall_case "" normal normal
+expect_no_wlr
+[ "$(cat "${PANEL_SHAPE_FILE}")" = "portrait" ] || fail "expected the screen's shape to be remembered"
+
+echo "Test 24: a wide monitor takes the saved rotation whatever the orientation says"
+reset_state
+printf 'DISPLAY_MODE="1920x1080"\nDISPLAY_ORIENTATION="portrait"\n' > "${APP_DIR}/data/kiosk.conf"
+run start
+expect_config_line '  output * transform normal mode 1920x1080'
+[ "$(run transform)" = "normal" ] || fail "expected a wide monitor to keep its saved rotation"
+[ "$(cat "${PANEL_SHAPE_FILE}")" = "landscape" ] || fail "expected the screen's shape to be remembered"
+
+echo "Test 25: with the tall screen disconnected, or no kiosk session, the remembered shape decides"
+reset_state
+tall_panel > "${LISTING}"
+printf 'DISPLAY_MODE="1920x1200"\nDISPLAY_TRANSFORM="90"\nDISPLAY_ORIENTATION="portrait"\n' > "${APP_DIR}/data/kiosk.conf"
+echo 4242 > "${PGREP_ANSWER}"
+run start
+: > "${LISTING}"
+printf 'DISPLAY_MODE="1920x1200"\nDISPLAY_ORIENTATION="landscape"\n' > "${APP_DIR}/data/kiosk.conf"
+run apply
+expect_config_line '  output * transform 270 mode 1200x1920'
+rm -f "${RUN_DIR}/wayland-0"
+[ "$(run transform)" = "270" ] || fail "expected transform to answer from the remembered shape with no session"
+: > "${RUN_DIR}/wayland-0"
+
+echo "Test 26: learning the screen's shape lets touch catch up, once"
+reset_state
+tall_panel > "${LISTING}"
+printf '#!/usr/bin/env bash\necho ran >> "%s"\n' "${WORK}/labwc-rc.log" > "${APP_DIR}/scripts/labwc-rc.sh"
+chmod +x "${APP_DIR}/scripts/labwc-rc.sh"
+: > "${WORK}/labwc-rc.log"
+run start
+run apply
+run light
+rm -f "${APP_DIR}/scripts/labwc-rc.sh"
+[ "$(wc -l < "${WORK}/labwc-rc.log")" -eq 1 ] || fail "expected labwc-rc.sh run once, when the shape was news"
 
 echo "All kiosk-outputs tests passed."

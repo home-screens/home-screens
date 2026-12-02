@@ -84,6 +84,13 @@ export function buildKioskConf(config: ScreenConfiguration): string {
 
   const lines: string[] = [];
   if (mw && mh) lines.push(`DISPLAY_MODE="${mw}x${mh}"`);
+  // Which way the wall hangs, from the shape of the layout. DISPLAY_MODE has
+  // the longer side first either way, and the rotation alone cannot say: a
+  // screen that is tall by nature shows a tall wall with no rotation at all.
+  // scripts/kiosk-outputs.sh works the real rotation out from this.
+  if (mw && mh && panel.width !== panel.height) {
+    lines.push(`DISPLAY_ORIENTATION="${panel.height > panel.width ? 'portrait' : 'landscape'}"`);
+  }
   if (panel.transform !== 'normal') {
     lines.push(`DISPLAY_TRANSFORM="${panel.transform}"`);
   }
