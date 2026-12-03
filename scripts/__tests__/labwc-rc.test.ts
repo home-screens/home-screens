@@ -78,8 +78,14 @@ function sandbox(kioskConf: string | null, existingRc?: string, tools: Tools = {
     execFileSync('bash', [path.join(app, 'scripts', 'labwc-rc.sh'), ...args], {
       encoding: 'utf8',
       // PATH is pinned so a labwc or kanshi on the machine running the tests
-      // cannot decide what the file says.
-      env: { ...process.env, HOME: home, PATH: `${bin}:/usr/bin:/bin` },
+      // cannot decide what the file says, and XDG_CONFIG_HOME so the screen
+      // shape is read from this home (GitHub's runners set it to their own).
+      env: {
+        ...process.env,
+        HOME: home,
+        XDG_CONFIG_HOME: path.join(home, '.config'),
+        PATH: `${bin}:/usr/bin:/bin`,
+      },
     });
   return { rc, run };
 }
