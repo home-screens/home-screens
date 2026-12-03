@@ -17,6 +17,7 @@
     "test:shell": "bash scripts/__tests__/reporter.test.sh && bash scripts/__tests__/kiosk-update.test.sh && bash scripts/__tests__/kiosk-update-privileged.test.sh && bash scripts/__tests__/kiosk-power-agent.test.sh && bash scripts/__tests__/kiosk-outputs.test.sh && bash scripts/__tests__/nightly-version.test.sh && bash scripts/__tests__/health-check.test.sh",
     "test:e2e": "playwright test",
     "test:e2e:ui": "playwright test --ui",
+    "test:e2e:old-browser": "bash scripts/old-browser-e2e.sh",
     "docs:shots": "tsx website/scripts/capture-docs-shots.mts",
     "docs:schema": "tsx scripts/generate/extract-docs-schema.ts",
     "backgrounds:build": "tsx scripts/generate/build-starter-backgrounds.ts",

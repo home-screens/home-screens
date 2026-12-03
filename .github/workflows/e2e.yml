@@ -60,6 +60,37 @@ jobs:
           path: blob-report/
           retention-days: 7
 
+  # The wall in a smart TV's own browser: every module view and the floor
+  # probes in a real Chromium 85 (a 2022 Samsung TV, the oldest the wall is
+  # built for). The script fetches that build from Chromium's snapshot archive.
+  # It does not fail the workflow yet: an 85 build on a current runner is new
+  # ground, so a red run here is first a question about the runner. Drop
+  # `continue-on-error` once it has been green for a while.
+  old-browser:
+    name: E2E (Chromium 85)
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: '.node-version'
+          cache: npm
+
+      # Node 22 bundles npm 10; raise it to the engines floor in package.json.
+      - run: |
+          npm install -g "npm@$(node -p 'require("./package.json").engines.npm' | tr -d '>=^~ ')"
+
+      - run: npm ci
+
+      # For the system libraries a Chromium needs; the old build uses the same ones.
+      - run: npx playwright install --with-deps chromium
+
+      - run: npm run build
+
+      - run: npm run test:e2e:old-browser -- --reporter=list
+
   e2e-report:
     name: E2E report
     if: '!cancelled()'
