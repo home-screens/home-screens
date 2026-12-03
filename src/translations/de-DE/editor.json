@@ -849,7 +849,7 @@
         "browseButton": "Vorlagen durchsuchen"
       },
       "fullBackup": {
-        "description": "Eine Datei mit allem: Bildschirme, Einstellungen, Aufgaben und der Verlauf der Familie. Damit ziehst du auf ein neues Gerät um.",
+        "description": "Eine Datei mit allem: Bildschirme, Einstellungen, Aufgaben, der Verlauf der Familie und deine Plugins. Damit ziehst du auf ein neues Gerät um.",
         "working": "Arbeitet…",
         "backupButton": "Sicherung speichern",
         "restoreButton": "Aus einer Datei wiederherstellen",
@@ -861,7 +861,9 @@
         "needsEditorPassword": "Braucht zuerst ein Passwort, damit die Datei nicht von jedem gelesen werden kann, der sie findet.",
         "savedTo": "{filename} in deine Downloads gespeichert.",
         "picturesLabel": "Bilder in der Sicherung",
-        "picturesSearchWords": "Fotos Videos Sammlung Diashow Hintergrund ZIP"
+        "picturesSearchWords": "Fotos Videos Sammlung Diashow Hintergrund ZIP",
+        "notIncluded": "Andere Programme, die neben Home Screens laufen, passen nicht in eine Sicherung, zum Beispiel ein Dienst, mit dem eines deiner Plugins spricht. Sichere sie getrennt.",
+        "pluginsSize": "Deine Plugins machen jede Sicherung etwa {size} größer."
       },
       "backupReminder": {
         "heading": "Backup-Erinnerung",
@@ -928,8 +930,20 @@
         "damagedKeys": "Die Schlüssel in dieser Datei sind beschädigt und nicht lesbar. Alles andere kannst du trotzdem wiederherstellen.",
         "reloadFailed": "Dein Backup wurde wiederhergestellt, aber der Editor konnte nicht neu laden. Lade die Seite neu, um es zu sehen.",
         "finished": "Wiederherstellung abgeschlossen. Alles aus dieser Sicherung ist wieder da.",
+        "finishedPluginsAwaiting": {
+          "one": "Wiederherstellung abgeschlossen. {count} Plugin muss noch neu installiert werden.",
+          "other": "Wiederherstellung abgeschlossen. {count} Plugins müssen noch neu installiert werden."
+        },
         "savedPasswordWrong": "Das gespeicherte Backup-Passwort öffnet dieses Backup nicht. Gib das Passwort ein, mit dem es erstellt wurde.",
-        "restoreAnyway": "Trotzdem wiederherstellen"
+        "restoreAnyway": "Trotzdem wiederherstellen",
+        "pluginsAwaiting": {
+          "one": "{count} Plugin muss neu installiert werden: {names}. Öffne im Editor Plugins, um es zurückzuholen.",
+          "other": "{count} Plugins müssen neu installiert werden: {names}. Öffne im Editor Plugins, um sie zurückzuholen."
+        },
+        "pluginsAwaitingUnnamed": {
+          "one": "{count} Plugin muss neu installiert werden. Öffne im Editor Plugins, um es zurückzuholen.",
+          "other": "{count} Plugins müssen neu installiert werden. Öffne im Editor Plugins, um sie zurückzuholen."
+        }
       },
       "description": "Alles sichern, wiederherstellen oder mit einer Vorlage neu anfangen.",
       "restoreConfirm": {
@@ -984,7 +998,8 @@
           "sent": "{when}, an deinen Netzwerkordner geschickt",
           "failed": "{when} fehlgeschlagen. {reason}",
           "noPictures": "{when}, ohne deine Bilder. Sie brauchen {needed}, auf diesem Hub sind aber nur {free} frei.",
-          "noKeys": "{when}, ohne deine Schlüssel."
+          "noKeys": "{when}, ohne deine Schlüssel.",
+          "noPlugins": "{when}, ohne diese Plugins, die zu groß waren: {names}."
         },
         "errors": {
           "no-room": "Auf diesem Hub ist nicht genug Platz.",
@@ -2640,6 +2655,12 @@
           "message": "Es verschwindet von jedem Bildschirm, der es zeigt. Auch die gespeicherten Einstellungen und die Anmeldung werden gelöscht.",
           "confirmLabel": "Deinstallieren"
         }
+      },
+      "awaiting": {
+        "heading": "Plugins zum erneuten Installieren",
+        "help": "Deine Sicherung hat diese Plugins verwendet, konnte sie aber nicht zurückbringen. Ihre Karten bleiben leer, bis du sie installierst.",
+        "notNeeded": "Nicht nötig",
+        "installFromLink": "Über den Link installieren"
       },
       "updates": {
         "allUpToDate": "Alle Plugins sind auf dem neuesten Stand",

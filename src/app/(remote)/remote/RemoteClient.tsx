@@ -416,6 +416,7 @@ export default function RemoteClient({ initialData }: { initialData: RemoteIniti
               <BackupReminderBanner
                 kind={backup.kind}
                 daysSinceBackup={backup.daysSinceBackup}
+                pluginsLeftOut={backup.pluginsLeftOut}
                 busy={backup.busy}
                 onBackup={backup.handleBackup}
                 onDismiss={backup.handleDismiss}
@@ -488,6 +489,7 @@ export default function RemoteClient({ initialData }: { initialData: RemoteIniti
                 backupBusy={backup.busy}
                 backupIconsLeftOut={backup.iconsLeftOut}
                 backupPicturesLeftOut={backup.picturesLeftOut}
+                backupPluginsLeftOut={backup.pluginsLeftOut}
                 onPowerAction={handlePowerAction}
               />
             </>

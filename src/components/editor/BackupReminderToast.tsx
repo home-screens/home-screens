@@ -21,7 +21,7 @@ export default function BackupReminderToast() {
   const reminderSettings = useEditorStore((s) => s.config?.settings?.backupReminder);
   const autoBackupEnabled = useEditorStore((s) => s.config?.settings?.autoBackup?.enabled === true);
   const timezone = useEditorHouseholdTimezone();
-  const { kind, daysSinceBackup, busy, handleBackup, handleDismiss } = useBackupReminder({
+  const { kind, daysSinceBackup, pluginsLeftOut, busy, handleBackup, handleDismiss } = useBackupReminder({
     ...resolveBackupReminder(reminderSettings),
     fetchFn: editorFetch,
     pollIntervalMs: 3_600_000,
@@ -45,6 +45,8 @@ export default function BackupReminderToast() {
     ? tCore('customIcons.backup.leftOut')
     : kind === 'picturesLeftOut'
     ? tCore('pictureBackup.leftOut')
+    : kind === 'pluginsLeftOut'
+    ? tCore('pluginBackup.leftOut', { names: pluginsLeftOut.join(', ') })
     : t('backupReminder.message', { count: daysSinceBackup ?? 0 }));
 
   return (

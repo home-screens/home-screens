@@ -1666,7 +1666,8 @@
   },
   "common": {
     "locationNotSet": "Locatie niet ingesteld",
-    "pluginNotAvailable": "Plugin niet beschikbaar: {name}",
+    "pluginNeeded": "Deze kaart heeft zijn plugin weer nodig. Open de editor om die terug te zetten.",
+    "pluginNeededNamed": "Deze kaart heeft zijn plugin weer nodig: {name}. Open de editor om die terug te zetten.",
     "moduleFailed": "Dit onderdeel kon niet worden getoond.",
     "setLocationLink": "Locatie instellen",
     "setLocationInEditor": "Stel in de editor je locatie in",

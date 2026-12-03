@@ -1,7 +1,7 @@
 'use client';
 
 import { useConfirmStore } from '@/stores/confirm-store';
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useRef } from 'react';
 import { Trash2, ToggleLeft, ToggleRight, AlertTriangle, CheckCircle, Code2, ExternalLink, FileText, PackageSearch, Download, Settings2, Upload } from 'lucide-react';
 import ModalFrame, { ModalBody, ModalFooter, ModalHeader, ModalPanel } from '@/components/ui/ModalFrame';
 import Notice from '@/components/ui/Notice';
@@ -15,13 +15,13 @@ import PluginSecretsSection from '@/components/editor/PluginSecretsSection';
 import PluginTarballModal from '@/components/editor/PluginTarballModal';
 import PluginFileModal from '@/components/editor/PluginFileModal';
 import { editorFetch } from '@/lib/editor-fetch';
-import { latestVersion, hasUpdate, resolveChannel, isBetaHiddenEntry, isBetaOnlyForNonOptedUser } from '@/lib/plugin-versions';
+import { latestVersion, hasUpdate, resolveChannel, isBetaHiddenEntry, isBetaOnlyForNonOptedUser, isVersionCompatible } from '@/lib/plugin-versions';
 import { compareSemver } from '@/lib/semver';
 import { usePluginStore } from '@/stores/plugin-store';
 import { useEditorStore } from '@/stores/editor-store';
 import { removePluginModules } from '@/lib/plugin-modules';
 import Button from '@/components/ui/Button';
-import type { RegistryPlugin, RegistryPluginVersion, InstalledPlugin, PluginRegistry, PluginPermission, PluginSecretDeclaration } from '@/types/plugins';
+import type { AwaitingPlugin, RegistryPlugin, RegistryPluginVersion, InstalledPlugin, PluginRegistry, PluginPermission, PluginSecretDeclaration } from '@/types/plugins';
 import type { DevPlugin } from '@/lib/plugin-loader';
 import { useTranslate, type TranslateFn } from '@/i18n';
 import { logger } from '@/lib/logger';
@@ -58,6 +58,9 @@ export default function PluginStorePanel({ onClose }: PluginStorePanelProps) {
   const [tab, setTab] = useState<Tab>('browse');
   const [registry, setRegistry] = useState<RegistryPlugin[]>([]);
   const [installed, setInstalled] = useState<InstalledPlugin[]>([]);
+  /** Plugins a restored backup expected that are not on this hub yet. */
+  const [awaiting, setAwaiting] = useState<AwaitingPlugin[]>([]);
+  const openedOnAwaiting = useRef(false);
   const [loading, setLoading] = useState(true);
   const [actionInProgress, setActionInProgress] = useState<string | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
@@ -95,6 +98,13 @@ export default function PluginStorePanel({ onClose }: PluginStorePanelProps) {
       if (instRes?.ok) {
         const data = await instRes.json();
         setInstalled(data.plugins ?? []);
+        const waiting: AwaitingPlugin[] = Array.isArray(data.awaiting) ? data.awaiting : [];
+        setAwaiting(waiting);
+        // Someone who just restored a backup opened this window to put the
+        // plugins back: start them where the list is. Once, so a later
+        // refresh never moves them off the tab they chose.
+        if (waiting.length > 0 && !openedOnAwaiting.current) setTab('installed');
+        openedOnAwaiting.current = true;
       }
     } catch (err) {
       log.debug('Failed to fetch plugin data:', err);
@@ -112,11 +122,12 @@ export default function PluginStorePanel({ onClose }: PluginStorePanelProps) {
     method: string,
     body: Record<string, unknown>,
     onDone?: (data: Record<string, unknown>) => void,
+    url = '/api/plugins/install',
   ) => {
     setActionInProgress(pluginId);
     setActionError(null);
     try {
-      const res = await editorFetch('/api/plugins/install', {
+      const res = await editorFetch(url, {
         method,
         // An install downloads the plugin under the hub's own time limits.
         timeoutMs: null,
@@ -178,6 +189,25 @@ export default function PluginStorePanel({ onClose }: PluginStorePanelProps) {
 
   const handleToggle = (pluginId: string, enabled: boolean) =>
     runAction(pluginId, 'PATCH', { pluginId, enabled });
+
+  /**
+   * Put back a plugin a restore is waiting for, the way it was first
+   * installed: from the plugin list (the backup's own version when it is
+   * still offered, else the newest), from its saved link, or from a file.
+   */
+  const handleInstallAwaiting = (row: AwaitingPlugin) => {
+    const how = awaitingInstallRoute(row, registry);
+    if (how.kind === 'registry') {
+      return runAction(awaitingKey(row), 'POST', { pluginId: how.plugin.id, version: how.version });
+    }
+    if (how.kind === 'link') {
+      return runAction(awaitingKey(row), 'POST', { tarballUrl: how.url, version: row.version }, undefined, '/api/plugins/install-external');
+    }
+    setInstallFromFileOpen(true);
+  };
+
+  const handleForgetAwaiting = (row: AwaitingPlugin) =>
+    runAction(awaitingKey(row), 'PATCH', { forgetAwaiting: row.moduleType });
 
   const filteredRegistry = registry.filter((p) => {
     if (isBetaHiddenEntry(p, showBeta) || isBetaOnlyForNonOptedUser(p, APP_VERSION, showBeta)) {
@@ -307,6 +337,9 @@ export default function PluginStorePanel({ onClose }: PluginStorePanelProps) {
           ) : tab === 'installed' ? (
             <InstalledTab
               installed={installed}
+              awaiting={awaiting}
+              onInstallAwaiting={handleInstallAwaiting}
+              onForgetAwaiting={handleForgetAwaiting}
               registry={registry}
               errors={pluginErrors}
               onUninstall={handleUninstall}
@@ -548,8 +581,91 @@ function BrowseTab({
 // Installed Tab
 // ---------------------------------------------------------------------------
 
+/** The id an action on a waiting row is tracked under while it runs. */
+function awaitingKey(row: AwaitingPlugin): string {
+  return `awaiting:${row.moduleType}`;
+}
+
+type AwaitingInstallRoute =
+  | { kind: 'registry'; plugin: RegistryPlugin; version: string }
+  | { kind: 'link'; url: string }
+  | { kind: 'file' };
+
+/**
+ * How a waiting plugin can come back. A backup from before plugins were
+ * listed knows only the card's type, which for most plugins is also the
+ * plugin's id, so that is tried against the plugin list too.
+ */
+function awaitingInstallRoute(row: AwaitingPlugin, registry: RegistryPlugin[]): AwaitingInstallRoute {
+  if (row.source !== 'external') {
+    const plugin = registry.find((r) => r.id === (row.id ?? row.moduleType));
+    if (plugin) {
+      const exact = row.version
+        ? plugin.versions.find((v) => v.version === row.version && isVersionCompatible(v, APP_VERSION))
+        : undefined;
+      const pick = exact
+        ?? latestVersion(plugin, APP_VERSION, { includeBeta: row.channel === 'beta' })
+        ?? latestVersion(plugin, APP_VERSION, { includeBeta: true });
+      if (pick) return { kind: 'registry', plugin, version: pick.version };
+    }
+  }
+  if (row.externalUrl) return { kind: 'link', url: row.externalUrl };
+  return { kind: 'file' };
+}
+
+function AwaitingPlugins({
+  awaiting,
+  registry,
+  onInstall,
+  onForget,
+  actionInProgress,
+}: {
+  awaiting: AwaitingPlugin[];
+  registry: RegistryPlugin[];
+  onInstall: (row: AwaitingPlugin) => void;
+  onForget: (row: AwaitingPlugin) => void;
+  actionInProgress: string | null;
+}) {
+  const t = useTranslate('editor');
+  const K = 'settings.pluginStorePanel.awaiting';
+  return (
+    <div className="rounded-lg border border-hs-warning/30 bg-hs-warning/10 p-3 space-y-2" data-testid="plugins-awaiting">
+      <div>
+        <p className="text-sm font-medium text-hs-text-primary">{t(`${K}.heading`)}</p>
+        <FieldHint>{t(`${K}.help`)}</FieldHint>
+      </div>
+      {awaiting.map((row) => {
+        const how = awaitingInstallRoute(row, registry);
+        const name = row.name ?? (how.kind === 'registry' ? how.plugin.name : row.id ?? row.moduleType);
+        const busy = actionInProgress === awaitingKey(row);
+        return (
+          <div key={row.moduleType} className="flex items-center gap-3" data-testid="plugins-awaiting-row">
+            <div className="flex-1 min-w-0">
+              <span className="text-sm text-hs-text-primary">{name}</span>
+              {row.version && <span className="ml-2 text-xs text-hs-text-muted">v{row.version}</span>}
+            </div>
+            <Button variant="ghost" size="sm" onClick={() => onForget(row)} disabled={actionInProgress !== null}>
+              {t(`${K}.notNeeded`)}
+            </Button>
+            <Button variant="primary" size="sm" onClick={() => onInstall(row)} disabled={actionInProgress !== null}>
+              {busy
+                ? t('settings.pluginStorePanel.browse.installingButton')
+                : how.kind === 'registry' ? t('settings.pluginStorePanel.browse.installButton')
+                : how.kind === 'link' ? t(`${K}.installFromLink`)
+                : t('settings.pluginStorePanel.browse.installFromFileButton')}
+            </Button>
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
 function InstalledTab({
   installed,
+  awaiting,
+  onInstallAwaiting,
+  onForgetAwaiting,
   registry,
   errors,
   onUninstall,
@@ -559,6 +675,9 @@ function InstalledTab({
   onShowReleaseNotes,
 }: {
   installed: InstalledPlugin[];
+  awaiting: AwaitingPlugin[];
+  onInstallAwaiting: (row: AwaitingPlugin) => void;
+  onForgetAwaiting: (row: AwaitingPlugin) => void;
   registry: RegistryPlugin[];
   errors: Map<string, { message: string }>;
   onUninstall: (id: string) => void;
@@ -570,12 +689,21 @@ function InstalledTab({
   const t = useTranslate('editor');
   const loadedPlugins = usePluginStore((s) => s.plugins);
   const [settingsOpenFor, setSettingsOpenFor] = useState<string | null>(null);
-  if (installed.length === 0) {
+  if (installed.length === 0 && awaiting.length === 0) {
     return <p className="text-sm text-hs-text-faint text-center py-8">{t('settings.pluginStorePanel.installed.empty')}</p>;
   }
 
   return (
     <div className="space-y-2">
+      {awaiting.length > 0 && (
+        <AwaitingPlugins
+          awaiting={awaiting}
+          registry={registry}
+          onInstall={onInstallAwaiting}
+          onForget={onForgetAwaiting}
+          actionInProgress={actionInProgress}
+        />
+      )}
       {installed.map((plugin) => {
         const error = errors.get(plugin.id);
         // Plugin-level settings and secret declarations need the loaded

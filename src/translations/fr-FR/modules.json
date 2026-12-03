@@ -1674,7 +1674,8 @@
   },
   "common": {
     "locationNotSet": "Lieu non défini",
-    "pluginNotAvailable": "Plug-in non disponible : {name}",
+    "pluginNeeded": "Cette carte a de nouveau besoin de son plugin. Ouvrez l'éditeur pour le remettre.",
+    "pluginNeededNamed": "Cette carte a de nouveau besoin de son plugin : {name}. Ouvrez l'éditeur pour le remettre.",
     "moduleFailed": "Cet élément n’a pas pu être affiché.",
     "setLocationLink": "Indique ton lieu",
     "setLocationInEditor": "Définis ton lieu dans l'éditeur",

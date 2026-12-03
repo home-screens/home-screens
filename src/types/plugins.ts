@@ -252,9 +252,31 @@ export interface InstalledPlugin {
   settings?: Record<string, unknown>;
 }
 
+/**
+ * A plugin a restored backup expected that this hub does not hold: the
+ * backup listed it without its files, its files could not be used, or (a
+ * backup from before plugins were listed) a screen has one of its cards.
+ * Kept in `installed.json` so the wall can name the plugin on the card and
+ * the plugin manager can offer it again; installing the plugin clears the
+ * row and hands it the settings saved here.
+ */
+export interface AwaitingPlugin {
+  /** Raw type from the manifest (without "plugin:"). The one field always known. */
+  moduleType: string;
+  id?: string;
+  name?: string;
+  version?: string;
+  source?: 'marketplace' | 'external';
+  channel?: 'beta';
+  externalUrl?: string;
+  settings?: Record<string, unknown>;
+}
+
 export interface InstalledPluginsFile {
   schemaVersion: number;
   plugins: InstalledPlugin[];
+  /** Plugins the last restore could not put back. Absent when there are none. */
+  awaiting?: AwaitingPlugin[];
 }
 
 /** Runtime state of a loaded plugin in the Zustand store */

@@ -587,6 +587,6 @@ data/custom-icons/               # The family's own icons
 data/backup-state.json           # Backup reminder tracking
 ```
 
-Two of these are easy to miss and painful to lose. Chore history lives in `data/chore-completions.json`, **not** in `chores.json`, and reward balances are calculated from it, so skipping it wipes everyone's earned rewards. And `data/plugins/` holds the installed plugins themselves; without it, every plugin module on your screens comes back empty after a restore.
+Two of these are easy to miss and painful to lose. Chore history lives in `data/chore-completions.json`, **not** in `chores.json`, and reward balances are calculated from it, so skipping it wipes everyone's earned rewards. And `data/plugins/` holds the installed plugins themselves; a copy of the files without it brings every plugin module on your screens back empty. (A backup from **Settings > Backups & data** carries the plugins for you.)
 
 The editor also supports full household backups under **Settings > Backups & data**.

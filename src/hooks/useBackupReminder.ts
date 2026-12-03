@@ -52,6 +52,8 @@ export function useBackupReminder({
   /** The last download went without the library pictures the remembered
    *  choice asked for (the zip could not be made), so it is a JSON file. */
   const [picturesLeftOut, setPicturesLeftOut] = useState(false);
+  /** Names of the plugins the last download listed without their files (they did not fit). */
+  const [pluginsLeftOut, setPluginsLeftOut] = useState<string[]>([]);
   const seedingRef = useRef(false);
 
   // Fetch backup state on mount, then optionally poll
@@ -113,7 +115,7 @@ export function useBackupReminder({
     if (!enabled) return false;
     // A backup that could not carry the icons is not the backup the reminder
     // asked for: stay up and say so, so the family can try again.
-    if (iconsLeftOut || picturesLeftOut) return true;
+    if (iconsLeftOut || picturesLeftOut || pluginsLeftOut.length > 0) return true;
     if (dismissed) return false;
     const intervalMs = intervalDays * 86_400_000;
     const now = Date.now();
@@ -130,14 +132,14 @@ export function useBackupReminder({
     if (lastDismissed && now - lastDismissed <= intervalMs) return false;
 
     return true;
-  }, [enabled, intervalDays, backupState, dismissed, iconsLeftOut, picturesLeftOut, autoFailed, lastCopyAway]);
+  }, [enabled, intervalDays, backupState, dismissed, iconsLeftOut, picturesLeftOut, pluginsLeftOut, autoFailed, lastCopyAway]);
 
   /**
    * Automatic backups are on but none of their copies has left the hub in
    * time: the reminder says to send one somewhere else rather than to
    * download one.
    */
-  const autoLocalOnly = shouldShow && !autoFailed && !iconsLeftOut && !picturesLeftOut && !!auto;
+  const autoLocalOnly = shouldShow && !autoFailed && !iconsLeftOut && !picturesLeftOut && pluginsLeftOut.length === 0 && !!auto;
 
   const daysSinceBackup = useMemo(() => {
     if (!lastCopyAway) return null;
@@ -162,6 +164,7 @@ export function useBackupReminder({
       setBackupState((prev) => prev ? { ...prev, lastBackupDate: new Date().toISOString(), lastDismissedDate: null } : prev);
       setIconsLeftOut(leftOut);
       setPicturesLeftOut(saved.picturesLeftOut);
+      setPluginsLeftOut(saved.pluginsLeftOut);
       setDismissed(true);
       return true;
     } catch {
@@ -176,6 +179,7 @@ export function useBackupReminder({
     setDismissedAt(new Date().toISOString());
     setIconsLeftOut(false);
     setPicturesLeftOut(false);
+    setPluginsLeftOut([]);
     fetchFn('/api/backup/reminder', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -184,7 +188,7 @@ export function useBackupReminder({
   }, [fetchFn]);
 
   /** Which message is up; each surface gives it its own words and buttons. */
-  const kind = backupReminderKind({ shouldShow, autoFailed, iconsLeftOut, picturesLeftOut, autoOn: !!auto });
+  const kind = backupReminderKind({ shouldShow, autoFailed, iconsLeftOut, picturesLeftOut, pluginsLeftOut: pluginsLeftOut.length > 0, autoOn: !!auto });
 
-  return { shouldShow, kind, daysSinceBackup, busy, iconsLeftOut, picturesLeftOut, autoFailed, autoLocalOnly, handleBackup, handleDismiss };
+  return { shouldShow, kind, daysSinceBackup, busy, iconsLeftOut, picturesLeftOut, pluginsLeftOut, autoFailed, autoLocalOnly, handleBackup, handleDismiss };
 }

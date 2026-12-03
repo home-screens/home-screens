@@ -145,7 +145,7 @@ describe('PinnedModuleLayer', () => {
     const mod = makeModule({ type: 'plugin:late' as ModuleInstance['type'] });
     const { queryAllByTestId, getByText } = render(layer([makeTestScreen('a', [mod])]));
     expect(queryAllByTestId('probe')).toHaveLength(0);
-    expect(getByText(/not available/i)).toBeTruthy();
+    expect(getByText(/needs its plugin/i)).toBeTruthy();
     lateLoaded = true;
     // Registration is what the layer must wake on, nothing else re-renders it.
     act(() => {

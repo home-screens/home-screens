@@ -20,6 +20,7 @@ import { walkLibrary } from './library-files';
 import { composeBackupArchive } from './backup-archive';
 import { pictureBackupSet, RESTORE_FREE_SPACE_MARGIN } from './backup-pictures';
 import { buildBackupBundle } from './backup-compose';
+import { pluginsLeftOut } from './plugin-backup';
 import { readAutoBackupSecrets, type StorageDestination } from './auto-backup-secrets';
 import {
   readAutoBackupState,
@@ -121,6 +122,7 @@ interface WrittenCopy {
   keysLeftOut: KeysLeftOutReason | null;
   picturesLeftOut: AutoBackupState['picturesLeftOut'];
   pictureCount: number;
+  pluginsLeftOut: string[];
 }
 
 /** Everything up to the copy being in place and the old ones removed. Throws on a failed run. */
@@ -188,7 +190,7 @@ async function saveCopy(now: Date, includeKeys: boolean, pictureChoice: 'off' | 
   for (const copy of copiesToRemove(await listAutoBackups(), keep)) {
     if (copy.name !== name) await removeAutoBackup(copy.name);
   }
-  return { name, keysLeftOut, picturesLeftOut, pictureCount: pictures.length };
+  return { name, keysLeftOut, picturesLeftOut, pictureCount: pictures.length, pluginsLeftOut: pluginsLeftOut(bundle) };
 }
 
 /**
@@ -288,6 +290,7 @@ async function runLocked(reason: RunReason, now: Date): Promise<RunOutcome> {
     failedTries: null,
     keysLeftOut: written.keysLeftOut,
     picturesLeftOut: written.picturesLeftOut,
+    pluginsLeftOut: written.pluginsLeftOut.length > 0 ? written.pluginsLeftOut : null,
     offsite: offsite ? offsiteIfCurrent(current, offsite) : current.offsite,
   }));
   return { ran: true, ok: true, state };

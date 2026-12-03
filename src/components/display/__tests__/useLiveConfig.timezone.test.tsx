@@ -27,7 +27,7 @@ let hubHeader: string | null = null;
 let pollsAnswer = true;
 
 vi.mock('@/stores/plugin-store', () => ({
-  usePluginStore: { getState: () => ({ loadPlugins: vi.fn(), setPluginSettingsMap: vi.fn(), pluginSettings: new Map() }) },
+  usePluginStore: { getState: () => ({ loadPlugins: vi.fn(), setPluginSettingsMap: vi.fn(), setAwaitingPlugins: vi.fn(), pluginSettings: new Map() }) },
 }));
 
 vi.mock('@/lib/display-fetch', () => ({

@@ -599,6 +599,13 @@
     "phoneAll": "Al je foto's en video's",
     "phoneOff": "Niet meegenomen"
   },
+  "pluginBackup": {
+    "phoneRestoreAwaiting": {
+      "one": "{count} plugin moet opnieuw worden geïnstalleerd. Doe dat op de computer: open de editor en dan Plugins.",
+      "other": "{count} plugins moeten opnieuw worden geïnstalleerd. Doe dat op de computer: open de editor en dan Plugins."
+    },
+    "leftOut": "Opgeslagen, maar deze plugins waren te groot: {names}. Na het terugzetten moeten ze opnieuw worden geïnstalleerd."
+  },
   "noTimezone": {
     "title": "Nog geen tijdzone.",
     "body": "Je schermen gebruiken de klok van Home Screens ({zone}), dus tijden kunnen afwijken.",

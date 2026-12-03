@@ -11702,6 +11702,15 @@
       ]
     },
     {
+      "path": "/api/backup/plugins",
+      "methods": [
+        {
+          "method": "GET",
+          "access": "session"
+        }
+      ]
+    },
+    {
       "path": "/api/backup/reminder",
       "methods": [
         {

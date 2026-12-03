@@ -43,6 +43,9 @@ import { MAX_IMPORT_IMAGE_BYTES, MAX_VIDEO_BYTES, mediaKindOf } from '@/lib/medi
 import { removeThumbnails } from '@/lib/thumbnails';
 import { bumpLibraryRevision } from '@/lib/library-revision';
 import { enqueueCommand } from '@/lib/display-commands';
+import { parsePluginBackup, pluginArchiveBytes } from '@/lib/backup-plugins';
+import { applyPluginRestore, discardStagedPlugins, stagePluginRestore, type PluginRestoreEntry, type PluginRestoreReport, type StagedPluginRestore } from '@/lib/plugins';
+import { usedPluginModuleTypes } from '@/lib/plugin-modules';
 import { logger } from '@/lib/logger';
 
 const log = logger('backup');
@@ -99,6 +102,12 @@ interface RestoreBundle extends BackupContent {
    * they are exported from.
    */
   customIcons?: unknown;
+  /**
+   * Optional: the installed plugins and their files. Not a content section:
+   * the files are checked the way an install checks them and placed after
+   * the commit, like the pictures.
+   */
+  plugins?: unknown;
   screens?: unknown;
   settings?: unknown;
 }
@@ -259,6 +268,33 @@ async function countMissingPictures(): Promise<number> {
   }
 }
 
+/**
+ * After the commit: the staged plugins take their folders, and whatever the
+ * restored screens still need is written down. Never fails a restore that
+ * has already landed; a plugin that could not be placed is simply still
+ * needed.
+ */
+async function settlePlugins(staged: StagedPluginRestore[], entries: PluginRestoreEntry[]): Promise<PluginRestoreReport> {
+  try {
+    const used = usedPluginModuleTypes(await readConfig());
+    const report = await applyPluginRestore(staged, entries, used);
+    if (report.restored.length > 0) audit({ action: 'plugin_backup_restore', plugins: report.restored.length });
+    return report;
+  } catch (err) {
+    log.warn('Restored the backup but could not put its plugins back', err);
+    await discardStagedPlugins(staged);
+    return { restored: [], awaiting: [] };
+  }
+}
+
+/** The plugin half of the answer: how many came back, and which are still needed (never their settings). */
+function pluginReportBody(report: PluginRestoreReport) {
+  return {
+    restored: report.restored.length,
+    awaiting: report.awaiting.map((row) => ({ moduleType: row.moduleType, ...(row.name ? { name: row.name } : {}) })),
+  };
+}
+
 // Everything up to the plan runs outside the data lock: the body can be
 // 25 MB over a phone's Wi-Fi, and every display poll queues behind the lock
 // while it is held. Validation and decryption read only the body, so no
@@ -403,6 +439,24 @@ async function restore(
       staged = result;
     }
 
+    // The plugins' files are extracted and checked before anything is
+    // committed too. One that cannot be used here is not a failed restore:
+    // it is listed afterwards as a plugin to install again.
+    const pluginEntries = body.plugins === undefined ? [] : parsePluginBackup(body.plugins);
+    if (typeof pluginEntries === 'string') {
+      if (staged) await discardPictures(staged.temps);
+      return NextResponse.json({ error: pluginEntries }, { status: 400 });
+    }
+    const stagedPlugins: StagedPluginRestore[] = [];
+    const restoreEntries: PluginRestoreEntry[] = [];
+    for (const { archive: _archive, ...entry } of pluginEntries) restoreEntries.push(entry);
+    for (const entry of pluginEntries) {
+      const bytes = pluginArchiveBytes(entry);
+      const { archive: _archive, ...plain } = entry;
+      const ready = bytes ? await stagePluginRestore(plain, bytes) : null;
+      if (ready) stagedPlugins.push(ready);
+    }
+
     const clientIp = getClientIP(request);
     let credentialResult: CredentialApplyResult | null;
     let bringsFirstPassword = false;
@@ -425,9 +479,11 @@ async function restore(
       });
     } catch (err) {
       if (staged) await discardPictures(staged.temps);
+      await discardStagedPlugins(stagedPlugins);
       throw err;
     }
     if (staged) await placePictures(staged);
+    const pluginReport = await settlePlugins(stagedPlugins, restoreEntries);
     if (credentialResult) audit({ action: 'credential_backup_restore', sections: credentialResult.applied.length, skipped: credentialResult.skipped });
     // A rebuilt hub getting its password back lets its displays back in by
     // themselves for 30 days, as the update did; the walls file is the hub's
@@ -458,6 +514,7 @@ async function restore(
       // page lists them.
       missingPictures: await countMissingPictures(),
       ...(staged ? { pictures: staged.report } : {}),
+      plugins: pluginReportBody(pluginReport),
       // Present only when the bundle carried credentials. The editor needs
       // `applied` to know whether the session it is holding just died (auth),
       // and `skipped` to tell the user what the lockout guard held back.
@@ -473,7 +530,8 @@ async function restore(
       const planned = await planFamilyRestore({ config: body as unknown as ScreenConfiguration });
       await commitDataTransaction({ kind: 'backup-restore', changes: planned.changes, evidence: planned.evidence, rollbackOnError: true });
     });
-    return NextResponse.json({ restored: { config: true }, missingPictures: await countMissingPictures() });
+    const pluginReport = await settlePlugins([], []);
+    return NextResponse.json({ restored: { config: true }, missingPictures: await countMissingPictures(), plugins: pluginReportBody(pluginReport) });
   }
 
   return notABackup();

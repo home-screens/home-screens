@@ -512,7 +512,11 @@ The remote control's Settings sheet has no password prompt. Restoring a key-carr
 {% callout type="warning" %}
 **Keep a key-carrying backup private.** Without the password option, anyone who opens the file can use your accounts. With it, the keys are sealed and only your password opens them.
 
-Plugin bundles themselves are still not in the backup, so a restored Pi comes up with its plugins missing (their saved logins return once you reinstall them). For a genuinely complete copy, take the whole `data/` directory instead. Copying `data/config.json` on its own is narrower still: it captures none of your chores, completions, meals, or rewards.
+Every backup carries your installed plugins: the exact version of each one, where it came from, whether it is switched on, and its settings. That includes plugins you installed from a link or a file, so a dead download link does not cost you the plugin. Restoring onto a new Pi puts them back, and their saved logins come back too when the backup includes your keys. There is no switch for this and no size limit of its own: when your plugins are large, the backup page says how much they add. A plugin is left out only if it would make the file too big to restore (100 MB), and the backup tells you which one when it is saved. A restore never uninstalls a plugin that is already on the hub.
+
+If a plugin could not be put back (a backup made before plugins were included, or a plugin that needs a newer Home Screens than the one you restored onto), the restore tells you which, its cards say they need their plugin again, and **Plugins** in the editor lists it under **Plugins to install again** with an **Install** button.
+
+A backup cannot hold other programs you run next to Home Screens, such as a server one of your plugins talks to. Save those separately. Copying `data/config.json` on its own captures none of your chores, completions, meals, or rewards.
 {% /callout %}
 
 ## Example

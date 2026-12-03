@@ -44,6 +44,8 @@ interface SettingsSheetProps {
   backupIconsLeftOut?: boolean;
   /** The last backup went without the library pictures (the zip could not be made). */
   backupPicturesLeftOut?: boolean;
+  /** Names of the plugins the last backup listed without their files (they did not fit). */
+  backupPluginsLeftOut?: string[];
   /**
    * The user confirmed a restart or reboot of the hub and it was sent. The
    * parent closes this sheet and shows the reconnecting state — the silence
@@ -115,7 +117,7 @@ function PowerRow({
   );
 }
 
-export default function SettingsSheet({ open, onClose, onBackup, backupBusy, backupIconsLeftOut = false, backupPicturesLeftOut = false, onPowerAction }: SettingsSheetProps) {
+export default function SettingsSheet({ open, onClose, onBackup, backupBusy, backupIconsLeftOut = false, backupPicturesLeftOut = false, backupPluginsLeftOut = [], onPowerAction }: SettingsSheetProps) {
   const t = useTranslate('remote');
   const tCore = useTranslate('core');
   const [familyOpen, setFamilyOpen] = useState(false);
@@ -127,6 +129,8 @@ export default function SettingsSheet({ open, onClose, onBackup, backupBusy, bac
   const [missingIcons, setMissingIcons] = useState(0);
   /** Screens pointing at library pictures this hub does not hold after the restore. */
   const [missingPictures, setMissingPictures] = useState(0);
+  /** Plugins the restored screens need that the backup could not put back. */
+  const [awaitingPlugins, setAwaitingPlugins] = useState(0);
   // Which library pictures the backup carries, remembered like the icons switch.
   const [pictureChoice, setPictureChoiceState] = useState<PictureBackupChoice>('used');
   const [pictureSummary, setPictureSummary] = useState<PictureBackupSummary | null>(null);
@@ -306,9 +310,10 @@ export default function SettingsSheet({ open, onClose, onBackup, backupBusy, bac
         timeoutMs: null,
       });
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      const result = (await res.json().catch(() => ({}))) as { missingIcons?: number; missingPictures?: number };
+      const result = (await res.json().catch(() => ({}))) as { missingIcons?: number; missingPictures?: number; plugins?: { awaiting?: unknown[] } };
       setMissingIcons(result.missingIcons ?? 0);
       setMissingPictures(result.missingPictures ?? 0);
+      setAwaitingPlugins(result.plugins?.awaiting?.length ?? 0);
       void refreshCustomIcons();
       setRestoreState(credentialsSkippedRef.current ? 'done-without-keys' : 'done');
       restoreDataRef.current = null;
@@ -493,6 +498,9 @@ export default function SettingsSheet({ open, onClose, onBackup, backupBusy, bac
               {!backupBusy && backupDone && !backupIconsLeftOut && backupPicturesLeftOut && (
                 <div role="status" className="text-xs text-hs-warning-ink mt-0.5">{tCore('pictureBackup.leftOut')}</div>
               )}
+              {!backupBusy && backupDone && !backupIconsLeftOut && !backupPicturesLeftOut && backupPluginsLeftOut.length > 0 && (
+                <div role="status" className="text-xs text-hs-warning-ink mt-0.5">{tCore('pluginBackup.leftOut', { names: backupPluginsLeftOut.join(', ') })}</div>
+              )}
             </div>
             {!backupBusy && !backupDone && (
               <ChevronRight className="w-4 h-4 text-hs-text-faint shrink-0" strokeWidth={2} aria-hidden="true" />
@@ -550,6 +558,11 @@ export default function SettingsSheet({ open, onClose, onBackup, backupBusy, bac
           {missingPictures > 0 && (restoreState === 'done' || restoreState === 'done-without-keys') && (
             <p role="status" className="text-sm text-hs-warning-ink border border-hs-warning/40 bg-hs-warning/10 rounded-xl px-3.5 py-3 mt-1">
               {tCore('pictureBackup.phoneRestoreMissing', { place: settingsPlaceText(tCore, 'media') })}
+            </p>
+          )}
+          {awaitingPlugins > 0 && (restoreState === 'done' || restoreState === 'done-without-keys') && (
+            <p role="status" className="text-sm text-hs-warning-ink border border-hs-warning/40 bg-hs-warning/10 rounded-xl px-3.5 py-3 mt-1">
+              {tCore('pluginBackup.phoneRestoreAwaiting', { count: awaitingPlugins })}
             </p>
           )}
         </div>

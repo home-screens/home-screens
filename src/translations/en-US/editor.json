@@ -849,7 +849,7 @@
         "browseButton": "Browse templates"
       },
       "fullBackup": {
-        "description": "One file with everything: screens, settings, chores and the family's history. Use it to move to a new device.",
+        "description": "One file with everything: screens, settings, chores, the family's history and your plugins. Use it to move to a new device.",
         "working": "Working…",
         "backupButton": "Save a backup",
         "restoreButton": "Restore from a file",
@@ -861,7 +861,9 @@
         "savedTo": "Saved {filename} to your downloads.",
         "includeIconsLabel": "Include your icons",
         "picturesLabel": "Pictures in the backup",
-        "picturesSearchWords": "photos videos library slideshow background zip"
+        "picturesSearchWords": "photos videos library slideshow background zip",
+        "notIncluded": "A backup can't hold other programs you run next to Home Screens, such as a service one of your plugins talks to. Save those separately.",
+        "pluginsSize": "Your plugins add about {size} to every backup."
       },
       "backupReminder": {
         "heading": "Backup reminder",
@@ -928,8 +930,20 @@
         "damagedKeys": "The keys in this file are damaged and cannot be read. You can still restore everything else.",
         "reloadFailed": "Your backup was restored, but the editor could not reload. Refresh the page to see it.",
         "finished": "Restore finished. Everything from that backup is back.",
+        "finishedPluginsAwaiting": {
+          "one": "Restore finished. {count} plugin still needs installing again.",
+          "other": "Restore finished. {count} plugins still need installing again."
+        },
         "savedPasswordWrong": "The saved backup password does not open this backup. Type the password it was made with.",
-        "restoreAnyway": "Restore anyway"
+        "restoreAnyway": "Restore anyway",
+        "pluginsAwaiting": {
+          "one": "{count} plugin needs installing again: {names}. Open Plugins in the editor to put it back.",
+          "other": "{count} plugins need installing again: {names}. Open Plugins in the editor to put them back."
+        },
+        "pluginsAwaitingUnnamed": {
+          "one": "{count} plugin needs installing again. Open Plugins in the editor to put it back.",
+          "other": "{count} plugins need installing again. Open Plugins in the editor to put them back."
+        }
       },
       "description": "Save a copy of everything, put it back, or start from a template.",
       "restoreConfirm": {
@@ -984,7 +998,8 @@
           "sent": "{when}, sent to your storage folder",
           "failed": "did not work {when}. {reason}",
           "noPictures": "{when}, without your pictures. They need {needed} and this hub has {free} free.",
-          "noKeys": "{when}, without your keys."
+          "noKeys": "{when}, without your keys.",
+          "noPlugins": "{when}, without these plugins, which were too big to fit: {names}."
         },
         "errors": {
           "no-room": "There is not enough room on this hub.",
@@ -2640,6 +2655,12 @@
           "message": "It comes off every screen that shows it. Its saved settings and sign-in are deleted too.",
           "confirmLabel": "Uninstall"
         }
+      },
+      "awaiting": {
+        "heading": "Plugins to install again",
+        "help": "Your backup used these plugins but could not bring them back. Their cards stay empty until you install them.",
+        "notNeeded": "Not needed",
+        "installFromLink": "Install from its link"
       },
       "updates": {
         "allUpToDate": "All plugins are up to date",

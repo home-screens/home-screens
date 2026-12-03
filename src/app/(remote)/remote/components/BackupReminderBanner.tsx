@@ -9,6 +9,8 @@ interface BackupReminderBannerProps {
   /** Which message is up (`backupReminderKind`), or null for none. */
   kind: BackupReminderKind | null;
   daysSinceBackup: number | null;
+  /** Names of the plugins the last download went without, for the `pluginsLeftOut` message. */
+  pluginsLeftOut?: string[];
   busy: boolean;
   onBackup: () => void;
   onDismiss: () => void;
@@ -17,6 +19,7 @@ interface BackupReminderBannerProps {
 export default function BackupReminderBanner({
   kind,
   daysSinceBackup,
+  pluginsLeftOut,
   busy,
   onBackup,
   onDismiss,
@@ -43,6 +46,8 @@ export default function BackupReminderBanner({
     ? tCore('customIcons.backup.leftOut')
     : kind === 'picturesLeftOut'
     ? tCore('pictureBackup.leftOut')
+    : kind === 'pluginsLeftOut'
+    ? tCore('pluginBackup.leftOut', { names: (pluginsLeftOut ?? []).join(', ') })
     // `overdue`, and `autoLocalOnly` too: with automatic backups on but no
     // copy off the hub, the editor points at the storage folder to set up.
     // The phone cannot do that, but its Back up button downloads a copy,

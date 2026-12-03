@@ -599,6 +599,13 @@
     "phoneAll": "Toutes tes photos et vidéos",
     "phoneOff": "Non incluses"
   },
+  "pluginBackup": {
+    "phoneRestoreAwaiting": {
+      "one": "{count} plugin doit être réinstallé. Fais-le sur l'ordinateur : ouvre l'éditeur, puis Plugins.",
+      "other": "{count} plugins doivent être réinstallés. Fais-le sur l'ordinateur : ouvre l'éditeur, puis Plugins."
+    },
+    "leftOut": "Enregistrée, mais ces plugins étaient trop volumineux : {names}. Après une restauration, il faudra les réinstaller."
+  },
   "noTimezone": {
     "title": "Pas encore de fuseau horaire.",
     "body": "Vos écrans suivent l'horloge de Home Screens ({zone}), les heures peuvent donc être fausses.",

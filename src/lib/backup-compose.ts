@@ -1,13 +1,17 @@
 /**
  * The backup bundle, built on the hub. `GET /api/backup` answers it as is
  * (the editor and the phone then add the icons and keys they chose); an
- * automatic backup asks for the icons and the locked keys as well. A new
- * store joins both by its one `BACKUP_SECTIONS` row.
+ * automatic backup asks for the icons and the locked keys as well. The
+ * installed plugins ride in every one. A new store joins both by its one
+ * `BACKUP_SECTIONS` row.
  */
 import { settleTodoMigration } from './todo-data';
 import { withFamilyData } from './family-api';
 import { BACKUP_SECTIONS } from './backup-sections';
-import { readCustomIconBackup } from './custom-icon-data';
+import { readCustomIconBackup, readCustomIcons } from './custom-icon-data';
+import { libraryBytes } from './custom-icons';
+import { PLUGIN_BACKUP_MARGIN_BYTES, archiveTextBytes, collectPluginBackup } from './backup-plugins';
+import { MAX_RESTORE_BYTES } from './backup-limits';
 import { collectCredentials } from './backup-credentials';
 import { encryptCredentials } from './backup-crypto';
 import type { EncryptedCredentialEnvelope } from './backup-credentials-types';
@@ -18,6 +22,8 @@ export interface BackupBundle {
   _createdAt: string;
   config?: unknown;
   customIcons?: unknown;
+  /** The installed plugins and their files (`backup-plugins.ts`). */
+  plugins?: unknown;
   credentials?: EncryptedCredentialEnvelope;
   [section: string]: unknown;
 }
@@ -60,5 +66,14 @@ export async function buildBackupBundle(options: BuildBundleOptions = {}): Promi
   if (options.credentialsPassphrase) {
     bundle.credentials = await encryptCredentials(await collectCredentials(), options.credentialsPassphrase);
   }
+  // Always, and last, so they get the room the rest leaves: a backup that
+  // brings the screens back without the plugins their cards need is not the
+  // backup anyone meant to make. A restore refuses a bundle past
+  // `MAX_RESTORE_BYTES`, so that is the one ceiling; where the caller adds
+  // the icons itself afterwards, their room is set aside here.
+  const iconReserve = options.customIcons ? 0 : archiveTextBytes(libraryBytes(await readCustomIcons().catch(() => [])));
+  const budgetBytes = MAX_RESTORE_BYTES - Buffer.byteLength(JSON.stringify(bundle, null, 2)) - iconReserve - PLUGIN_BACKUP_MARGIN_BYTES;
+  const plugins = await collectPluginBackup({ budgetBytes }).catch(() => null);
+  if (plugins) bundle.plugins = plugins;
   return bundle;
 }

@@ -3,7 +3,7 @@ import path from 'path';
 import crypto from 'crypto';
 import { execFile } from 'child_process';
 import { promisify } from 'util';
-import type { InstalledPluginsFile, InstalledPlugin, PluginManifest, RegistryPlugin, PluginRegistry } from '@/types/plugins';
+import type { AwaitingPlugin, InstalledPluginsFile, InstalledPlugin, PluginManifest, RegistryPlugin, PluginRegistry } from '@/types/plugins';
 import { deleteAllPluginSecrets } from '@/lib/plugin-secrets';
 import { deletePluginTokens, deletePendingAuth } from '@/lib/plugin-auth';
 import { fetchWithTimeout } from '@/lib/api-utils';
@@ -14,6 +14,7 @@ import { createJsonStore } from '@/lib/json-store';
 import { SHARED_STATE_KEY_RE, MAX_SHARED_STATE_KEY_LENGTH } from '@/lib/shared-state-types';
 import { pluginStatePrefix } from '@/lib/plugin-state-keys';
 import { isVersionCompatible, resolveChannel } from '@/lib/plugin-versions';
+import { compareSemver } from '@/lib/semver';
 import { getPackageVersion } from '@/lib/version';
 import { updateConfigAtomic, configRevision as configRevisionOf } from '@/lib/config';
 import { contentRevision } from '@/lib/content-revision';
@@ -255,11 +256,28 @@ export async function installPlugin(
       } else {
         plugins.push(entry);
       }
-      return { ...installed, plugins };
+      return settleAwaiting({ ...installed, plugins }, entry);
     });
   } finally {
     installing.delete(registryEntry.id);
   }
+}
+
+/**
+ * A plugin a restore was waiting for has just been installed: its row comes
+ * off the waiting list, and the settings the backup saved for it become the
+ * plugin's own unless it already has some.
+ */
+function settleAwaiting(file: InstalledPluginsFile, entry: InstalledPlugin): InstalledPluginsFile {
+  const awaiting = file.awaiting ?? [];
+  const waited = awaiting.find((row) => row.id === entry.id) ?? awaiting.find((row) => row.moduleType === entry.moduleType);
+  if (!waited) return file;
+  const rest = awaiting.filter((row) => row !== waited);
+  const plugins = waited.settings && !entry.settings
+    ? file.plugins.map((p) => (p === entry ? { ...p, settings: waited.settings } : p))
+    : file.plugins;
+  const { awaiting: _dropped, ...withoutAwaiting } = file;
+  return { ...withoutAwaiting, plugins, ...(rest.length > 0 ? { awaiting: rest } : {}) };
 }
 
 /**
@@ -408,7 +426,7 @@ async function installExternal(
         } else {
           plugins.push(entry);
         }
-        return { ...current, plugins };
+        return settleAwaiting({ ...current, plugins }, entry);
       });
 
       return { pluginId: manifest.id, version: manifest.version };
@@ -424,6 +442,195 @@ async function installExternal(
   }
 }
 
+// --- Plugins in a backup ---
+
+/**
+ * One installed plugin's folder as a gzipped archive, the same shape an
+ * install takes (one top folder holding manifest.json and dist/bundle.js),
+ * so a restore can hand it to the checks every install runs. Null for a
+ * folder that is not a whole plugin (a dev registration has no bundle) or
+ * one that packs to more than `maxBytes`.
+ */
+export async function packPluginFolder(pluginId: string, maxBytes: number): Promise<Buffer | null> {
+  const dir = pluginDir(pluginId);
+  try {
+    await fs.access(path.join(dir, 'manifest.json'));
+    await fs.access(path.join(dir, 'dist', 'bundle.js'));
+  } catch {
+    return null;
+  }
+  try {
+    const { stdout } = await execFileAsync('tar', ['-czf', '-', '-C', pluginsDir(), path.basename(dir)], {
+      encoding: 'buffer',
+      maxBuffer: maxBytes,
+      // Keeps macOS tar from adding `._name` companion files.
+      env: { ...process.env, COPYFILE_DISABLE: '1' },
+    });
+    return stdout;
+  } catch {
+    return null;
+  }
+}
+
+/** What a backup says about one plugin, as far as putting it back needs. */
+export interface PluginRestoreEntry {
+  id: string;
+  name: string;
+  version: string;
+  moduleType: string;
+  enabled: boolean;
+  source?: 'external';
+  channel?: 'beta';
+  externalUrl?: string;
+  settings?: Record<string, unknown>;
+}
+
+/** A backup's plugin, extracted and checked, waiting for the restore to commit. */
+export interface StagedPluginRestore {
+  entry: PluginRestoreEntry;
+  manifest: PluginManifest;
+  tmpDir: string;
+}
+
+/**
+ * Extract and check one plugin archive from a backup, installing nothing.
+ * The checks are the ones every install runs. Null when the archive cannot
+ * be used on this hub (damaged, another plugin's files, needs a newer Home
+ * Screens): the restore goes on and the plugin is listed as still needed.
+ */
+export async function stagePluginRestore(entry: PluginRestoreEntry, archive: Buffer): Promise<StagedPluginRestore | null> {
+  const tmpSuffix = crypto.randomBytes(8).toString('hex');
+  const tmpTarPath = path.join(pluginsDir(), `.tmp-restore-${tmpSuffix}.tar.gz`);
+  const tmpDir = path.join(pluginsDir(), `.tmp-restore-${tmpSuffix}`);
+  try {
+    await fs.mkdir(pluginsDir(), { recursive: true });
+    await fs.writeFile(tmpTarPath, archive);
+    await extractPluginTarball(tmpTarPath, tmpDir);
+    const manifest = await validateExtractedPlugin(tmpDir);
+    if (manifest.id !== entry.id) throw new Error(`holds ${manifest.id}`);
+    return { entry, manifest, tmpDir };
+  } catch {
+    await fs.rm(tmpDir, { recursive: true, force: true });
+    return null;
+  } finally {
+    await fs.unlink(tmpTarPath).catch(() => {});
+  }
+}
+
+export async function discardStagedPlugins(staged: readonly StagedPluginRestore[]): Promise<void> {
+  await Promise.all(staged.map((s) => fs.rm(s.tmpDir, { recursive: true, force: true }).catch(() => {})));
+}
+
+export interface PluginRestoreReport {
+  /** Names of the plugins whose files the backup put back. */
+  restored: string[];
+  /** Plugins the restored setup expects that this hub still does not hold. */
+  awaiting: AwaitingPlugin[];
+}
+
+/**
+ * Finish the plugin half of a restore, once the data is committed.
+ *
+ * A staged plugin takes its folder and the record the backup had for it: a
+ * restore means the backup's contents, so its version replaces whatever was
+ * installed and no update step is owed (the restored screens were saved with
+ * that version). A listed plugin without usable files keeps the copy this
+ * hub has, with the backup's settings and on/off state; when the hub's copy
+ * is newer, it is marked as an update from the backup's version so the
+ * restored cards are brought up to it. Everything else the backup listed,
+ * and every plugin card on the restored screens with no plugin behind it,
+ * goes on the waiting list. Plugins the backup never mentioned are left
+ * alone: nothing is ever uninstalled by a restore.
+ */
+export async function applyPluginRestore(
+  staged: readonly StagedPluginRestore[],
+  entries: readonly PluginRestoreEntry[],
+  usedModuleTypes: readonly string[],
+): Promise<PluginRestoreReport> {
+  const placed = new Map<string, StagedPluginRestore>();
+  for (const item of staged) {
+    if (installing.has(item.entry.id)) {
+      await fs.rm(item.tmpDir, { recursive: true, force: true }).catch(() => {});
+      continue;
+    }
+    installing.add(item.entry.id);
+    try {
+      await promotePluginDir(item.tmpDir, item.entry.id);
+      placed.set(item.entry.id, item);
+    } catch {
+      await fs.rm(item.tmpDir, { recursive: true, force: true }).catch(() => {});
+    } finally {
+      installing.delete(item.entry.id);
+    }
+  }
+
+  let awaiting: AwaitingPlugin[] = [];
+  await updateInstalled((current) => {
+    const plugins = [...current.plugins];
+    awaiting = [];
+    for (const entry of entries) {
+      const idx = plugins.findIndex((p) => p.id === entry.id);
+      const item = placed.get(entry.id);
+      const carried = {
+        ...(entry.channel ? { channel: entry.channel } : {}),
+        ...(entry.settings ? { settings: entry.settings } : {}),
+      };
+      if (item) {
+        const record: InstalledPlugin = {
+          id: entry.id,
+          version: item.manifest.version,
+          installedAt: new Date().toISOString(),
+          enabled: entry.enabled,
+          moduleType: item.manifest.moduleType,
+          ...(entry.source ? { source: entry.source } : {}),
+          ...(entry.externalUrl ? { externalUrl: entry.externalUrl } : {}),
+          ...carried,
+        };
+        if (idx >= 0) plugins[idx] = record;
+        else plugins.push(record);
+      } else if (idx >= 0) {
+        const { settings: _settings, previousVersion, ...kept } = plugins[idx];
+        const newerHere = compareSemver(kept.version, entry.version) > 0;
+        plugins[idx] = {
+          ...kept,
+          enabled: entry.enabled,
+          ...(entry.settings ? { settings: entry.settings } : {}),
+          ...(newerHere ? { previousVersion: entry.version } : previousVersion ? { previousVersion } : {}),
+        };
+      } else {
+        awaiting.push({
+          moduleType: entry.moduleType,
+          id: entry.id,
+          name: entry.name,
+          version: entry.version,
+          source: entry.source ?? 'marketplace',
+          ...(entry.externalUrl ? { externalUrl: entry.externalUrl } : {}),
+          ...carried,
+        });
+      }
+    }
+    const known = new Set([...plugins.map((p) => p.moduleType), ...awaiting.map((row) => row.moduleType)]);
+    for (const moduleType of usedModuleTypes) {
+      if (known.has(moduleType)) continue;
+      known.add(moduleType);
+      awaiting.push({ moduleType });
+    }
+    const { awaiting: _previous, ...rest } = current;
+    return { ...rest, plugins, ...(awaiting.length > 0 ? { awaiting } : {}) };
+  });
+  return { restored: [...placed.values()].map((item) => item.manifest.name), awaiting };
+}
+
+/** Take one row off the waiting list: the family does not want that plugin back. */
+export async function forgetAwaitingPlugin(moduleType: string): Promise<void> {
+  await updateInstalled((current) => {
+    const rest = (current.awaiting ?? []).filter((row) => row.moduleType !== moduleType);
+    if (rest.length === (current.awaiting ?? []).length) return current;
+    const { awaiting: _dropped, ...file } = current;
+    return { ...file, ...(rest.length > 0 ? { awaiting: rest } : {}) };
+  });
+}
+
 export interface UninstallResult {
   /** The plugin's raw module type, when the hub knew it. */
   moduleType: string | null;
@@ -436,7 +643,7 @@ export interface UninstallResult {
 export async function uninstallPlugin(pluginId: string): Promise<UninstallResult> {
   // Its modules come off every screen first, so a config write that fails
   // leaves the plugin installed and the screens as they were, never a wall of
-  // "Plugin not available" boxes.
+  // empty "needs its plugin" boxes.
   const moduleType = (await getInstalledPlugins()).plugins.find((p) => p.id === pluginId)?.moduleType
     ?? (await getPluginManifest(pluginId))?.moduleType
     ?? null;

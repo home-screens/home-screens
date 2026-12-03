@@ -28,7 +28,7 @@ import { useLayoutLockNoticeStore } from '@/stores/layout-lock-notice-store';
 // tick — none of which may reset module-internal state.
 export const ModulePreview = memo(function ModulePreview({ mod, source }: { mod: ModuleInstance; source: ModuleDataSource }) {
   // `modules`, not `editor`: the crash fallback is the same string the display
-  // shows, and it belongs beside `common.pluginNotAvailable`.
+  // shows, and it belongs beside `common.pluginNeeded`.
   const tModules = useTranslate('modules');
   // Plugin components resolve through the reactive store, not the static
   // getModuleComponent lookup: the memo pins this render, so a plugin reload

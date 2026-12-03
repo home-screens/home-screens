@@ -849,7 +849,7 @@
         "browseButton": "Sjablonen bekijken"
       },
       "fullBackup": {
-        "description": "Eén bestand met alles: schermen, instellingen, klusjes en de geschiedenis van het gezin. Handig om over te stappen op een nieuw apparaat.",
+        "description": "Eén bestand met alles: schermen, instellingen, klusjes, de geschiedenis van het gezin en je plugins. Handig om over te stappen op een nieuw apparaat.",
         "working": "Bezig…",
         "backupButton": "Back-up opslaan",
         "restoreButton": "Terugzetten uit een bestand",
@@ -861,7 +861,9 @@
         "savedTo": "{filename} opgeslagen in je downloads.",
         "includeIconsLabel": "Eigen pictogrammen meenemen",
         "picturesLabel": "Afbeeldingen in de back-up",
-        "picturesSearchWords": "foto's video's bibliotheek diashow achtergrond zip"
+        "picturesSearchWords": "foto's video's bibliotheek diashow achtergrond zip",
+        "notIncluded": "Andere programma's die je naast Home Screens gebruikt passen niet in een back-up, zoals een dienst waarmee een van je plugins praat. Bewaar die apart.",
+        "pluginsSize": "Je plugins maken elke back-up ongeveer {size} groter."
       },
       "backupReminder": {
         "heading": "Back-upherinnering",
@@ -928,8 +930,20 @@
         "damagedKeys": "De sleutels in dit bestand zijn beschadigd en onleesbaar. Al het andere kun je nog wel terugzetten.",
         "reloadFailed": "Je back-up is teruggezet, maar de editor kon niet herladen. Ververs de pagina om het te zien.",
         "finished": "Terugzetten voltooid. Alles uit die back-up is weer terug.",
+        "finishedPluginsAwaiting": {
+          "one": "Terugzetten voltooid. {count} plugin moet nog opnieuw worden geïnstalleerd.",
+          "other": "Terugzetten voltooid. {count} plugins moeten nog opnieuw worden geïnstalleerd."
+        },
         "savedPasswordWrong": "Het opgeslagen back-upwachtwoord opent deze back-up niet. Typ het wachtwoord waarmee deze back-up is gemaakt.",
-        "restoreAnyway": "Toch terugzetten"
+        "restoreAnyway": "Toch terugzetten",
+        "pluginsAwaiting": {
+          "one": "{count} plugin moet opnieuw worden geïnstalleerd: {names}. Open Plugins in de editor om die terug te zetten.",
+          "other": "{count} plugins moeten opnieuw worden geïnstalleerd: {names}. Open Plugins in de editor om ze terug te zetten."
+        },
+        "pluginsAwaitingUnnamed": {
+          "one": "{count} plugin moet opnieuw worden geïnstalleerd. Open Plugins in de editor om die terug te zetten.",
+          "other": "{count} plugins moeten opnieuw worden geïnstalleerd. Open Plugins in de editor om ze terug te zetten."
+        }
       },
       "description": "Bewaar een kopie van alles, zet die terug of begin met een sjabloon.",
       "restoreConfirm": {
@@ -984,7 +998,8 @@
           "sent": "{when}, verstuurd naar je opslagmap",
           "failed": "{when} niet gelukt. {reason}",
           "noPictures": "{when}, zonder je afbeeldingen. Die hebben {needed} nodig en deze hub heeft nog {free} vrij.",
-          "noKeys": "{when}, zonder je sleutels."
+          "noKeys": "{when}, zonder je sleutels.",
+          "noPlugins": "{when}, zonder deze plugins, die te groot waren: {names}."
         },
         "errors": {
           "no-room": "Er is niet genoeg ruimte op deze hub.",
@@ -2640,6 +2655,12 @@
           "message": "Het verdwijnt van elk scherm waarop het staat. De opgeslagen instellingen en de aanmelding worden ook verwijderd.",
           "confirmLabel": "Verwijderen"
         }
+      },
+      "awaiting": {
+        "heading": "Plugins om opnieuw te installeren",
+        "help": "Je back-up gebruikte deze plugins, maar kon ze niet terugzetten. Hun kaarten blijven leeg tot je ze installeert.",
+        "notNeeded": "Niet nodig",
+        "installFromLink": "Installeren via de link"
       },
       "updates": {
         "allUpToDate": "Alle plugins zijn bijgewerkt",

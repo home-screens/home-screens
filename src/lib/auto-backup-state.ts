@@ -53,6 +53,8 @@ export interface AutoBackupState {
   keysLeftOut: KeysLeftOutReason | null;
   /** The pictures did not fit: what they needed and what the hub had free. */
   picturesLeftOut: { neededBytes: number; freeBytes: number } | null;
+  /** Names of the plugins the copy lists without their files, because they did not fit. Null when all are in. */
+  pluginsLeftOut: string[] | null;
   offsite: {
     lastAttemptAt: string | null;
     lastOkAt: string | null;
@@ -83,6 +85,7 @@ export const EMPTY_AUTO_BACKUP_STATE: AutoBackupState = {
   failedTries: null,
   keysLeftOut: null,
   picturesLeftOut: null,
+  pluginsLeftOut: null,
   offsite: { lastAttemptAt: null, lastOkAt: null, lastError: null, pendingFile: null, remoteFiles: [], revision: 0 },
   lastPulledAt: null,
   schedule: null,

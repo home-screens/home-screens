@@ -23,6 +23,7 @@ export interface AutoBackupStatus {
   lastError: AutoBackupErrorCode | null;
   keysLeftOut: KeysLeftOutReason | null;
   picturesLeftOut: { neededBytes: number; freeBytes: number } | null;
+  pluginsLeftOut: string[] | null;
   offsite: {
     lastAttemptAt: string | null;
     lastOkAt: string | null;

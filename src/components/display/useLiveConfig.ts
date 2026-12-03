@@ -3,6 +3,7 @@
 import { useState, useEffect, useRef } from 'react';
 import type { Screen, GlobalSettings, ScreenConfiguration, Profile, DisplayRule } from '@/types/config';
 import type { InstalledPlugin } from '@/types/plugins';
+import { awaitingPluginNames } from '@/lib/plugin-awaiting';
 import type { PluginSurface } from '@/lib/plugin-loader';
 import { displayCache } from '@/lib/display-cache';
 import { displayFetch } from '@/lib/display-fetch';
@@ -245,6 +246,10 @@ export function useLiveConfig(
         if (pluginRes.ok && mounted) {
           const pluginData = await pluginRes.json();
           const newHash = pluginData.pluginHash ?? '';
+          // A restore can leave plugins to install again without changing
+          // the set that is installed, so the names the empty cards show
+          // are refreshed on every read, not only on a reload.
+          usePluginStore.getState().setAwaitingPlugins(awaitingPluginNames(pluginData.awaiting));
           const enabled: InstalledPlugin[] =
             (pluginData.plugins ?? []).filter((p: InstalledPlugin) => p.enabled);
           const newFps: SettingsFingerprints = new Map(

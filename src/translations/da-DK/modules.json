@@ -1666,7 +1666,8 @@
   },
   "common": {
     "locationNotSet": "Placering ikke angivet",
-    "pluginNotAvailable": "Plugin ikke tilgængeligt: {name}",
+    "pluginNeeded": "Dette kort mangler sit plugin. Åbn editoren for at få det tilbage.",
+    "pluginNeededNamed": "Dette kort mangler sit plugin: {name}. Åbn editoren for at få det tilbage.",
     "moduleFailed": "Dette element kunne ikke vises.",
     "setLocationLink": "Angiv din placering",
     "setLocationInEditor": "Angiv din placering i editoren",

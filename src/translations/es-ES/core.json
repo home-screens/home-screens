@@ -599,6 +599,13 @@
     "phoneAll": "Todas tus fotos y vídeos",
     "phoneOff": "Sin incluir"
   },
+  "pluginBackup": {
+    "phoneRestoreAwaiting": {
+      "one": "Hay que volver a instalar {count} plugin. Hazlo en el ordenador: abre el editor y luego Plugins.",
+      "other": "Hay que volver a instalar {count} plugins. Hazlo en el ordenador: abre el editor y luego Plugins."
+    },
+    "leftOut": "Guardada, pero estos plugins eran demasiado grandes para caber: {names}. Después de restaurar habrá que volver a instalarlos."
+  },
   "noTimezone": {
     "title": "Aún no hay zona horaria.",
     "body": "Tus pantallas usan el reloj de Home Screens ({zone}), así que las horas pueden estar mal.",

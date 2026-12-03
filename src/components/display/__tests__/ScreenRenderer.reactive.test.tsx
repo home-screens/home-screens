@@ -77,25 +77,25 @@ describe('ScreenRenderer shared-state reactivity', () => {
     render(renderScreen(screenA));
 
     // Key unpublished → whenUnknown default hides the module
-    expect(dom.queryByText(/test-widget/)).toBeNull();
+    expect(dom.queryByText(/needs its plugin/)).toBeNull();
 
     // Publish the matching value — no clock tick, the store push re-renders
     act(() => sharedStateStore.publish(KEY, 'alert'));
-    expect(dom.getByText(/test-widget/)).toBeTruthy();
+    expect(dom.getByText(/needs its plugin/)).toBeTruthy();
 
     // Publish a non-matching value — module hides again
     act(() => sharedStateStore.publish(KEY, 'closed'));
-    expect(dom.queryByText(/test-widget/)).toBeNull();
+    expect(dom.queryByText(/needs its plugin/)).toBeNull();
   });
 
   it('keeps condition state correct across screen rotation (last-value replay)', () => {
     const { rerender } = render(renderScreen(screenA));
     act(() => sharedStateStore.publish(KEY, 'alert'));
-    expect(dom.getByText(/test-widget/)).toBeTruthy();
+    expect(dom.getByText(/needs its plugin/)).toBeTruthy();
 
     // Rotate away — the gated module unmounts with its screen
     rerender(renderScreen(screenB));
-    expect(dom.queryByText(/test-widget/)).toBeNull();
+    expect(dom.queryByText(/needs its plugin/)).toBeNull();
 
     // State can change while the module's screen is off-screen
     act(() => sharedStateStore.publish(KEY, 'closed'));
@@ -103,16 +103,16 @@ describe('ScreenRenderer shared-state reactivity', () => {
     // Rotate back — the filter must reflect the CURRENT value, not the one
     // from when the screen was last mounted
     rerender(renderScreen(screenA));
-    expect(dom.queryByText(/test-widget/)).toBeNull();
+    expect(dom.queryByText(/needs its plugin/)).toBeNull();
 
     act(() => sharedStateStore.publish(KEY, 'alert'));
-    expect(dom.getByText(/test-widget/)).toBeTruthy();
+    expect(dom.getByText(/needs its plugin/)).toBeTruthy();
   });
 
   it('excludes a backgroundProvider instance from on-screen rendering even when conditions pass', () => {
     const provider = makeModule({ id: 'bg-provider', backgroundProvider: true });
     render(renderScreen(makeTestScreen('screen-c', [provider])));
-    expect(dom.queryByText(/test-widget/)).toBeNull();
+    expect(dom.queryByText(/needs its plugin/)).toBeNull();
   });
 
   it('keeps a conditioned module mounted through the tombstone grace window after a producer teardown', () => {
@@ -123,24 +123,24 @@ describe('ScreenRenderer shared-state reactivity', () => {
     try {
       render(renderScreen(screenA));
       act(() => sharedStateStore.publish(KEY, 'alert'));
-      expect(dom.getByText(/test-widget/)).toBeTruthy();
+      expect(dom.getByText(/needs its plugin/)).toBeTruthy();
 
       // Producer teardown — key is tombstoned, module must stay visible
       act(() => sharedStateStore.clearKeysByPrefix('plugin:test-widget:'));
-      expect(dom.getByText(/test-widget/)).toBeTruthy();
+      expect(dom.getByText(/needs its plugin/)).toBeTruthy();
 
       // Restarted producer republishes within the window — no blink, and
       // the key is live again afterwards
       act(() => sharedStateStore.publish(KEY, 'alert'));
       act(() => vi.advanceTimersByTime(60_000));
-      expect(dom.getByText(/test-widget/)).toBeTruthy();
+      expect(dom.getByText(/needs its plugin/)).toBeTruthy();
 
       // A teardown with NO republish deletes the key after the TTL and the
       // module finally hides (whenUnknown default)
       act(() => sharedStateStore.clearKeysByPrefix('plugin:test-widget:'));
-      expect(dom.getByText(/test-widget/)).toBeTruthy();
+      expect(dom.getByText(/needs its plugin/)).toBeTruthy();
       act(() => vi.advanceTimersByTime(15_000));
-      expect(dom.queryByText(/test-widget/)).toBeNull();
+      expect(dom.queryByText(/needs its plugin/)).toBeNull();
     } finally {
       vi.useRealTimers();
     }

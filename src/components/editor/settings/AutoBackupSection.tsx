@@ -376,6 +376,8 @@ function RunLines({ status, when }: { status: AutoBackupStatus; when: When }) {
       };
     } else if (status.keysLeftOut) {
       last = { text: t(`${K}.last.noKeys`, { when: at }), warning: true };
+    } else if (status.pluginsLeftOut?.length) {
+      last = { text: t(`${K}.last.noPlugins`, { when: at, names: status.pluginsLeftOut.join(', ') }), warning: true };
     } else if (status.offsite.lastOkAt && status.offsite.lastOkAt >= status.lastOkAt) {
       last = { text: t(`${K}.last.sent`, { when: at }), warning: false };
     } else {

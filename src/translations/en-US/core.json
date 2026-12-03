@@ -599,6 +599,13 @@
     "phoneAll": "All your photos and videos",
     "phoneOff": "Left out"
   },
+  "pluginBackup": {
+    "phoneRestoreAwaiting": {
+      "one": "{count} plugin needs installing again. Do that on the computer: open the editor, then Plugins.",
+      "other": "{count} plugins need installing again. Do that on the computer: open the editor, then Plugins."
+    },
+    "leftOut": "Saved, but these plugins were too big to fit: {names}. After a restore they will need installing again."
+  },
   "noTimezone": {
     "title": "No time zone yet.",
     "body": "Your screens use the clock on Home Screens ({zone}), so times can be off.",

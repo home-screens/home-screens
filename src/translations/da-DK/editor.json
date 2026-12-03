@@ -849,7 +849,7 @@
         "browseButton": "Gennemse skabeloner"
       },
       "fullBackup": {
-        "description": "Én fil med det hele: skærme, indstillinger, pligter og familiens historik. Brug den, når du skifter til en ny enhed.",
+        "description": "Én fil med det hele: skærme, indstillinger, pligter, familiens historik og dine plugins. Brug den, når du skifter til en ny enhed.",
         "working": "Arbejder…",
         "backupButton": "Gem en sikkerhedskopi",
         "restoreButton": "Gendan fra en fil",
@@ -861,7 +861,9 @@
         "needsEditorPassword": "Kræver først en adgangskode, så filen ikke kan læses af enhver, der finder den.",
         "savedTo": "{filename} er gemt i dine downloads.",
         "picturesLabel": "Billeder i sikkerhedskopien",
-        "picturesSearchWords": "fotos videoer bibliotek diasshow baggrund zip"
+        "picturesSearchWords": "fotos videoer bibliotek diasshow baggrund zip",
+        "notIncluded": "En sikkerhedskopi kan ikke rumme andre programmer, du kører ved siden af Home Screens, for eksempel en tjeneste, som et af dine plugins taler med. Gem dem for sig.",
+        "pluginsSize": "Dine plugins fylder omkring {size} i hver sikkerhedskopi."
       },
       "backupReminder": {
         "heading": "Påmindelse om sikkerhedskopi",
@@ -928,8 +930,20 @@
         "damagedKeys": "Nøglerne i filen er beskadigede og kan ikke læses. Du kan stadig gendanne alt det andet.",
         "reloadFailed": "Din sikkerhedskopi blev gendannet, men editoren kunne ikke genindlæse. Genindlæs siden for at se det.",
         "finished": "Gendannelse færdig. Alt fra den sikkerhedskopi er tilbage.",
+        "finishedPluginsAwaiting": {
+          "one": "Gendannelse færdig. {count} plugin mangler stadig at blive installeret igen.",
+          "other": "Gendannelse færdig. {count} plugins mangler stadig at blive installeret igen."
+        },
         "savedPasswordWrong": "Den gemte adgangskode kan ikke åbne denne sikkerhedskopi. Indtast den adgangskode, den blev lavet med.",
-        "restoreAnyway": "Gendan alligevel"
+        "restoreAnyway": "Gendan alligevel",
+        "pluginsAwaiting": {
+          "one": "{count} plugin skal installeres igen: {names}. Åbn Plugins i editoren for at få det tilbage.",
+          "other": "{count} plugins skal installeres igen: {names}. Åbn Plugins i editoren for at få dem tilbage."
+        },
+        "pluginsAwaitingUnnamed": {
+          "one": "{count} plugin skal installeres igen. Åbn Plugins i editoren for at få det tilbage.",
+          "other": "{count} plugins skal installeres igen. Åbn Plugins i editoren for at få dem tilbage."
+        }
       },
       "description": "Gem en kopi af det hele, læg den tilbage, eller start fra en skabelon.",
       "restoreConfirm": {
@@ -984,7 +998,8 @@
           "sent": "{when}, sendt til din netværksmappe",
           "failed": "mislykkedes {when}. {reason}",
           "noPictures": "{when}, uden dine billeder. De fylder {needed}, men der er kun {free} ledig plads på hubben.",
-          "noKeys": "{when}, uden dine nøgler."
+          "noKeys": "{when}, uden dine nøgler.",
+          "noPlugins": "{when}, uden disse plugins, som var for store: {names}."
         },
         "errors": {
           "no-room": "Der er ikke plads nok på hubben.",
@@ -2640,6 +2655,12 @@
           "message": "Den forsvinder fra alle skærme, der viser den. Dens gemte indstillinger og login slettes også.",
           "confirmLabel": "Afinstallér"
         }
+      },
+      "awaiting": {
+        "heading": "Plugins, der skal installeres igen",
+        "help": "Din sikkerhedskopi brugte disse plugins, men kunne ikke få dem med tilbage. Deres kort er tomme, indtil du installerer dem.",
+        "notNeeded": "Ikke nødvendigt",
+        "installFromLink": "Installér fra linket"
       },
       "updates": {
         "allUpToDate": "Alle plugins er opdaterede",

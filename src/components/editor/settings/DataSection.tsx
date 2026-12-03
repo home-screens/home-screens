@@ -37,6 +37,8 @@ import {
 } from '@/lib/picture-backup';
 import { settingsHref, settingsPlaceText } from '@/lib/settings-route';
 import { refreshCustomIcons } from '@/hooks/useCustomIcons';
+import { usePluginStore } from '@/stores/plugin-store';
+import { PLUGIN_BACKUP_NOTE_BYTES, fetchPluginBackupSummary } from '@/lib/plugin-backup';
 import { householdTimeFormat } from '@/lib/clock-time';
 import { describeConfigBackup, LAST_STABLE_BACKUP } from '@/lib/config-backup-label';
 import { CHECKBOX_CLASS, SETTINGS_INPUT_SM_CLASS } from '@/components/ui/input-classes';
@@ -70,6 +72,8 @@ interface RestoreResponse {
   missingIcons?: number;
   /** Screens, day rules and slideshows pointing at library files this hub does not hold. */
   missingPictures?: number;
+  /** Plugins the backup put back, and the ones the restored screens still need. */
+  plugins?: { restored?: number; awaiting?: { moduleType: string; name?: string }[] };
 }
 
 // kind drives styling/role explicitly — don't sniff English prefixes from message.
@@ -154,6 +158,8 @@ export default function DataSection({ onSettingsImported }: DataSectionProps) {
   // Said under the buttons once a restore has landed: a page that looks the
   // same as before leaves the person wondering whether anything happened.
   const [restoreFinished, setRestoreFinished] = useState(false);
+  /** How many plugins the last restore could not put back; the finished line must not say everything is. */
+  const [restoreAwaiting, setRestoreAwaiting] = useState(0);
 
   // Credential opt-in. Deliberately NOT persisted to config: it resets on
   // every mount, so an accidental tick never becomes the standing default for
@@ -179,6 +185,12 @@ export default function DataSection({ onSettingsImported }: DataSectionProps) {
   useEffect(() => {
     setPictureChoiceState(getPictureBackupChoice());
     void fetchPictureBackupSummary(editorFetch).then(setPictureSummary);
+  }, []);
+  // The plugins ride in every backup with no switch. Only a set big enough
+  // to notice in the file's size gets a line.
+  const [pluginSummary, setPluginSummary] = useState<{ count: number; bytes: number } | null>(null);
+  useEffect(() => {
+    void fetchPluginBackupSummary(editorFetch).then(setPluginSummary);
   }, []);
   const choosePictures = useCallback((choice: PictureBackupChoice) => {
     setPictureChoiceState(choice);
@@ -332,6 +344,11 @@ export default function DataSection({ onSettingsImported }: DataSectionProps) {
       // The zip could not be made, so the JSON file was saved: a backup
       // without the pictures beats none, but the family should know.
       if (saved.picturesLeftOut) useConfirmStore.getState().alert(tCore('pictureBackup.leftOut'));
+      // A plugin too big to fit in a file a restore would accept is listed
+      // without its files; say which, now, while it can still be dealt with.
+      else if (saved.pluginsLeftOut.length > 0) {
+        useConfirmStore.getState().alert(tCore('pluginBackup.leftOut', { names: saved.pluginsLeftOut.join(', ') }));
+      }
     } catch {
       useConfirmStore.getState().alert(t('settings.dataPage.alerts.exportBackupFailed'));
     } finally {
@@ -379,6 +396,17 @@ export default function DataSection({ onSettingsImported }: DataSectionProps) {
     const notices: string[] = [];
     if (result.missingIcons) notices.push(tCore('customIcons.backup.missing'));
     if (result.missingPictures) notices.push(tCore('pictureBackup.restoreMissing'));
+    const awaiting = result.plugins?.awaiting ?? [];
+    if (awaiting.length > 0) {
+      const names = awaiting.map((row) => row.name).filter((name): name is string => !!name);
+      // Named only when every one is known: "2 plugins: Home Assistant" would read as a miscount.
+      notices.push(names.length === awaiting.length
+        ? t('settings.dataPage.restore.pluginsAwaiting', { count: awaiting.length, names: names.join(', ') })
+        : t('settings.dataPage.restore.pluginsAwaitingUnnamed', { count: awaiting.length }));
+    }
+    setRestoreAwaiting(awaiting.length);
+    // The plugins that did come back are on the hub now; the editor loads them.
+    void usePluginStore.getState().loadPlugins('editor');
     if (credentials?.skipped.includes('auth.ipRestrictAccess')) {
       notices.push(t('settings.dataPage.restore.ipRulesNotRestored', { place: settingsPlaceText(tCore, 'security') }));
     }
@@ -766,6 +794,15 @@ export default function DataSection({ onSettingsImported }: DataSectionProps) {
               )}
             </div>
 
+            {pluginSummary && pluginSummary.bytes > PLUGIN_BACKUP_NOTE_BYTES && (
+              <FieldHint className="mb-1" data-testid="backup-plugins-size">
+                {t('settings.dataPage.fullBackup.pluginsSize', { size: formatIconBytes(pluginSummary.bytes, formattingLocale) })}
+              </FieldHint>
+            )}
+            <FieldHint className="mb-3">
+              {t('settings.dataPage.fullBackup.notIncluded')}
+            </FieldHint>
+
             <div className="flex items-center gap-3">
               <Button
                 variant="primary"
@@ -793,7 +830,9 @@ export default function DataSection({ onSettingsImported }: DataSectionProps) {
             {restoreFinished && (
               <p className="mt-2 flex items-center gap-1.5 text-xs text-hs-success" aria-live="polite" data-testid="restore-finished">
                 <Check className="h-3.5 w-3.5 shrink-0" aria-hidden />
-                {t('settings.dataPage.restore.finished')}
+                {restoreAwaiting > 0
+                  ? t('settings.dataPage.restore.finishedPluginsAwaiting', { count: restoreAwaiting })
+                  : t('settings.dataPage.restore.finished')}
               </p>
             )}
           </SettingsPanelPart>

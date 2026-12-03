@@ -599,6 +599,13 @@
     "phoneAll": "Alle dine billeder og videoer",
     "phoneOff": "Ikke med"
   },
+  "pluginBackup": {
+    "phoneRestoreAwaiting": {
+      "one": "{count} plugin skal installeres igen. Gør det på computeren: åbn editoren og derefter Plugins.",
+      "other": "{count} plugins skal installeres igen. Gør det på computeren: åbn editoren og derefter Plugins."
+    },
+    "leftOut": "Gemt, men disse plugins var for store til at komme med: {names}. Efter en gendannelse skal de installeres igen."
+  },
   "noTimezone": {
     "title": "Ingen tidszone endnu.",
     "body": "Dine skærme bruger uret i Home Screens ({zone}), så tiderne kan være forkerte.",

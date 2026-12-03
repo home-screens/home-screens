@@ -849,7 +849,7 @@
         "browseButton": "Explorar plantillas"
       },
       "fullBackup": {
-        "description": "Un archivo con todo: pantallas, ajustes, tareas y el historial de la familia. Úsalo para pasar a un dispositivo nuevo.",
+        "description": "Un archivo con todo: pantallas, ajustes, tareas, el historial de la familia y tus plugins. Úsalo para pasar a un dispositivo nuevo.",
         "working": "Trabajando…",
         "backupButton": "Guardar una copia de seguridad",
         "restoreButton": "Restaurar desde un archivo",
@@ -861,7 +861,9 @@
         "savedTo": "Se ha guardado {filename} en tus descargas.",
         "includeIconsLabel": "Incluir tus iconos",
         "picturesLabel": "Imágenes en la copia",
-        "picturesSearchWords": "fotos vídeos biblioteca presentación fondo zip"
+        "picturesSearchWords": "fotos vídeos biblioteca presentación fondo zip",
+        "notIncluded": "Una copia no puede guardar otros programas que uses junto a Home Screens, como un servicio con el que habla uno de tus plugins. Guárdalos aparte.",
+        "pluginsSize": "Tus plugins añaden unos {size} a cada copia."
       },
       "backupReminder": {
         "heading": "Recordatorio de copia",
@@ -928,8 +930,20 @@
         "damagedKeys": "Las claves de este archivo están dañadas y no se pueden leer. Aun así puedes restaurar todo lo demás.",
         "reloadFailed": "Tu copia se restauró, pero el editor no pudo recargarse. Actualiza la página para verlo.",
         "finished": "Restauración terminada. Todo lo que había en esa copia está de vuelta.",
+        "finishedPluginsAwaiting": {
+          "one": "Restauración terminada. Todavía hay que volver a instalar {count} plugin.",
+          "other": "Restauración terminada. Todavía hay que volver a instalar {count} plugins."
+        },
         "savedPasswordWrong": "La contraseña guardada no abre esta copia. Escribe la contraseña con la que se hizo.",
-        "restoreAnyway": "Restaurar de todos modos"
+        "restoreAnyway": "Restaurar de todos modos",
+        "pluginsAwaiting": {
+          "one": "Hay que volver a instalar {count} plugin: {names}. Abre Plugins en el editor para recuperarlo.",
+          "other": "Hay que volver a instalar {count} plugins: {names}. Abre Plugins en el editor para recuperarlos."
+        },
+        "pluginsAwaitingUnnamed": {
+          "one": "Hay que volver a instalar {count} plugin. Abre Plugins en el editor para recuperarlo.",
+          "other": "Hay que volver a instalar {count} plugins. Abre Plugins en el editor para recuperarlos."
+        }
       },
       "description": "Guarda una copia de todo, restáurala o empieza desde una plantilla.",
       "restoreConfirm": {
@@ -984,7 +998,8 @@
           "sent": "{when}. Se envió a tu carpeta en red.",
           "failed": "{when}. No se pudo hacer. {reason}",
           "noPictures": "{when}. Se hizo sin tus imágenes: ocupan {needed} y en este hub solo quedan {free} libres.",
-          "noKeys": "{when}. Se hizo sin tus claves."
+          "noKeys": "{when}. Se hizo sin tus claves.",
+          "noPlugins": "{when}, sin estos plugins, que eran demasiado grandes: {names}."
         },
         "errors": {
           "no-room": "No hay suficiente espacio en este hub.",
@@ -2640,6 +2655,12 @@
           "message": "Se quita de todas las pantallas que lo muestran. También se borran sus ajustes guardados y su inicio de sesión.",
           "confirmLabel": "Desinstalar"
         }
+      },
+      "awaiting": {
+        "heading": "Plugins que hay que volver a instalar",
+        "help": "Tu copia usaba estos plugins, pero no pudo traerlos de vuelta. Sus tarjetas se quedan vacías hasta que los instales.",
+        "notNeeded": "No hace falta",
+        "installFromLink": "Instalar desde su enlace"
       },
       "updates": {
         "allUpToDate": "Todos los plugins están al día",

@@ -601,6 +601,13 @@
     "phoneAll": "Todas as suas fotos e vídeos",
     "phoneOff": "Deixadas de fora"
   },
+  "pluginBackup": {
+    "phoneRestoreAwaiting": {
+      "one": "{count} plugin precisa ser instalado de novo. Faça isso no computador: abra o editor e depois Plugins.",
+      "other": "{count} plugins precisam ser instalados de novo. Faça isso no computador: abra o editor e depois Plugins."
+    },
+    "leftOut": "Salvo, mas estes plugins eram grandes demais para caber: {names}. Depois de restaurar, será preciso instalá-los de novo."
+  },
   "noTimezone": {
     "title": "Ainda sem fuso horário.",
     "body": "Suas telas usam o relógio do Home Screens ({zone}), então os horários podem estar errados.",

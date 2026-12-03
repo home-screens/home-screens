@@ -849,7 +849,7 @@
         "browseButton": "Explorar modelos"
       },
       "fullBackup": {
-        "description": "Um arquivo com tudo: telas, ajustes, tarefas e o histórico da família. Use para mudar para outro aparelho.",
+        "description": "Um arquivo com tudo: telas, ajustes, tarefas, o histórico da família e seus plugins. Use para mudar para outro aparelho.",
         "working": "Processando…",
         "backupButton": "Salvar um backup",
         "restoreButton": "Restaurar de um arquivo",
@@ -861,7 +861,9 @@
         "savedTo": "{filename} salvo nos seus downloads.",
         "includeIconsLabel": "Incluir seus ícones",
         "picturesLabel": "Fotos no backup",
-        "picturesSearchWords": "fotos vídeos biblioteca slideshow fundo zip"
+        "picturesSearchWords": "fotos vídeos biblioteca slideshow fundo zip",
+        "notIncluded": "Um backup não guarda outros programas que você usa junto com o Home Screens, como um serviço com o qual um dos seus plugins conversa. Guarde esses à parte.",
+        "pluginsSize": "Seus plugins acrescentam cerca de {size} a cada backup."
       },
       "backupReminder": {
         "heading": "Lembrete de backup",
@@ -928,8 +930,20 @@
         "damagedKeys": "As chaves deste arquivo estão danificadas e não podem ser lidas. Você ainda pode restaurar todo o resto.",
         "reloadFailed": "Seu backup foi restaurado, mas o editor não conseguiu recarregar. Atualize a página para ver.",
         "finished": "Restauração concluída. Tudo o que estava nesse backup está de volta.",
+        "finishedPluginsAwaiting": {
+          "one": "Restauração concluída. {count} plugin ainda precisa ser instalado de novo.",
+          "other": "Restauração concluída. {count} plugins ainda precisam ser instalados de novo."
+        },
         "savedPasswordWrong": "A senha de backup salva não abre este backup. Digite a senha usada para criá-lo.",
-        "restoreAnyway": "Restaurar mesmo assim"
+        "restoreAnyway": "Restaurar mesmo assim",
+        "pluginsAwaiting": {
+          "one": "{count} plugin precisa ser instalado de novo: {names}. Abra Plugins no editor para trazê-lo de volta.",
+          "other": "{count} plugins precisam ser instalados de novo: {names}. Abra Plugins no editor para trazê-los de volta."
+        },
+        "pluginsAwaitingUnnamed": {
+          "one": "{count} plugin precisa ser instalado de novo. Abra Plugins no editor para trazê-lo de volta.",
+          "other": "{count} plugins precisam ser instalados de novo. Abra Plugins no editor para trazê-los de volta."
+        }
       },
       "description": "Salve uma cópia de tudo, restaure ou comece a partir de um modelo.",
       "restoreConfirm": {
@@ -984,7 +998,8 @@
           "sent": "{when}, enviado para sua pasta na rede",
           "failed": "não funcionou {when}. {reason}",
           "noPictures": "{when}, sem suas fotos. Elas precisam de {needed} e este hub tem {free} livres.",
-          "noKeys": "{when}, sem suas chaves."
+          "noKeys": "{when}, sem suas chaves.",
+          "noPlugins": "{when}, sem estes plugins, que eram grandes demais: {names}."
         },
         "errors": {
           "no-room": "Não há espaço suficiente neste hub.",
@@ -2640,6 +2655,12 @@
           "message": "Ele sai de todas as telas em que aparece. As configurações salvas e o login também são apagados.",
           "confirmLabel": "Desinstalar"
         }
+      },
+      "awaiting": {
+        "heading": "Plugins para instalar de novo",
+        "help": "Seu backup usava estes plugins, mas não conseguiu trazê-los de volta. Os cartões deles ficam vazios até você instalá-los.",
+        "notNeeded": "Não precisa",
+        "installFromLink": "Instalar pelo link"
       },
       "updates": {
         "allUpToDate": "Todos os plugins estão atualizados",

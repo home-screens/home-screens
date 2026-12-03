@@ -34,6 +34,7 @@ export async function readAutoBackupStatus(now: Date = new Date()): Promise<Auto
     lastError: state.lastError?.code ?? null,
     keysLeftOut: state.keysLeftOut,
     picturesLeftOut: state.picturesLeftOut,
+    pluginsLeftOut: state.pluginsLeftOut,
     offsite: {
       lastAttemptAt: state.offsite.lastAttemptAt,
       lastOkAt: state.offsite.lastOkAt,

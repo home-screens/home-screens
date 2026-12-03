@@ -37,6 +37,13 @@ interface PluginState {
    * plugins. Read by `__HS_SDK__.getPluginSettings` and PluginServiceLayer.
    */
   pluginSettings: Map<string, Record<string, unknown>>;
+  /**
+   * Plugins a restored backup expected that the hub does not hold, keyed by
+   * module type ("plugin:weather-radar"), with the plugin's name when the
+   * backup knew it ('' otherwise). The empty card on a screen reads its name
+   * here. From the same `/api/plugins/installed` payload as the settings.
+   */
+  awaitingPlugins: Map<string, string>;
 
   /**
    * Fetch installed plugins → load bundles → register in module registry.
@@ -58,6 +65,8 @@ interface PluginState {
   ) => void;
   /** Replace the plugin-settings map (loadAllPlugins pass or settings-only update) */
   setPluginSettingsMap: (settings: Map<string, Record<string, unknown>>) => void;
+  /** Replace the waiting list, keeping the old map when nothing changed. */
+  setAwaitingPlugins: (awaiting: Map<string, string>) => void;
   /** Remove a plugin from reactive state and module registry */
   unregisterPlugin: (moduleType: string) => void;
   /**
@@ -82,6 +91,7 @@ export const usePluginStore = create<PluginState>((set, get) => ({
   plugins: new Map(),
   errors: new Map(),
   pluginSettings: new Map(),
+  awaitingPlugins: new Map(),
 
   loadPlugins: async (surface) => {
     // If already loading, mark a reload pending and return the existing
@@ -126,6 +136,12 @@ export const usePluginStore = create<PluginState>((set, get) => ({
 
   setPluginSettingsMap: (settings) => {
     set({ pluginSettings: settings });
+  },
+
+  setAwaitingPlugins: (awaiting) => {
+    const current = get().awaitingPlugins;
+    const same = current.size === awaiting.size && [...awaiting].every(([type, name]) => current.get(type) === name);
+    if (!same) set({ awaitingPlugins: awaiting });
   },
 
   unregisterPlugin: (moduleType) => {

@@ -391,7 +391,7 @@ describe('DELETE /api/plugins/install', () => {
 
   it('takes the plugin\'s modules off every screen of every display', async () => {
     // The confirm says "It comes off every screen that shows it"; the
-    // modules used to stay as a "Plugin not available" box.
+    // modules used to stay behind as an empty plugin box.
     const mod = (id: string, type: string) => ({
       id, type, position: { x: 0, y: 0 }, size: { w: 200, h: 200 }, zIndex: 1, config: {}, style: {},
     });

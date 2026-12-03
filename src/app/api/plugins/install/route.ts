@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import type { NextRequest } from 'next/server';
-import { installPlugin, uninstallPlugin, setPluginEnabled, clearPreviousVersion, fetchRegistry, MAX_PLUGIN_TARBALL_BYTES } from '@/lib/plugins';
+import { installPlugin, uninstallPlugin, setPluginEnabled, clearPreviousVersion, fetchRegistry, forgetAwaitingPlugin, MAX_PLUGIN_TARBALL_BYTES } from '@/lib/plugins';
 import { fetchWithTimeout, withAuth, parseJsonBody } from '@/lib/api-utils';
 import { isVersionCompatible } from '@/lib/plugin-versions';
 import { getPackageVersion } from '@/lib/version';
@@ -100,15 +100,25 @@ export const DELETE = withAuth(async (request: NextRequest) => {
   });
 }, 'Failed to uninstall plugin');
 
-/** Update a plugin: enable/disable or clear previousVersion after migration */
+/**
+ * Update a plugin: enable/disable or clear previousVersion after migration.
+ * `forgetAwaiting` instead takes one plugin off the list a restore left of
+ * plugins to install again, named by its module type (the one thing every
+ * row has).
+ */
 export const PATCH = withAuth(async (request: NextRequest) => {
   const body = await parseJsonBody<{
     pluginId?: string;
     enabled?: boolean;
     clearPrevVersion?: boolean;
+    forgetAwaiting?: string;
   }>(request);
   if (body instanceof NextResponse) return body;
-  const { pluginId, enabled, clearPrevVersion } = body;
+  const { pluginId, enabled, clearPrevVersion, forgetAwaiting } = body;
+  if (typeof forgetAwaiting === 'string' && forgetAwaiting) {
+    await forgetAwaitingPlugin(forgetAwaiting);
+    return NextResponse.json({ ok: true });
+  }
   if (!pluginId) {
     return NextResponse.json({ error: 'pluginId is required' }, { status: 400 });
   }

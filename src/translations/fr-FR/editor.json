@@ -849,7 +849,7 @@
         "browseButton": "Parcourir les modèles"
       },
       "fullBackup": {
-        "description": "Un seul fichier avec tout : écrans, réglages, tâches et l'historique de la famille. Utilisez-le pour passer à un nouvel appareil.",
+        "description": "Un seul fichier avec tout : écrans, réglages, tâches, l'historique de la famille et vos plugins. Utilisez-le pour passer à un nouvel appareil.",
         "working": "En cours…",
         "backupButton": "Enregistrer une sauvegarde",
         "restoreButton": "Restaurer depuis un fichier",
@@ -861,7 +861,9 @@
         "savedTo": "{filename} enregistré dans vos téléchargements.",
         "includeIconsLabel": "Inclure vos icônes",
         "picturesLabel": "Photos et vidéos dans la sauvegarde",
-        "picturesSearchWords": "photos vidéos photothèque diaporama fond d'écran zip"
+        "picturesSearchWords": "photos vidéos photothèque diaporama fond d'écran zip",
+        "notIncluded": "Une sauvegarde ne peut pas contenir les autres programmes que vous utilisez à côté de Home Screens, comme un service avec lequel un de vos plugins communique. Sauvegardez-les à part.",
+        "pluginsSize": "Vos plugins ajoutent environ {size} à chaque sauvegarde."
       },
       "backupReminder": {
         "heading": "Rappel de sauvegarde",
@@ -928,8 +930,20 @@
         "damagedKeys": "Les clés de ce fichier sont endommagées et illisibles. Vous pouvez tout de même restaurer le reste.",
         "reloadFailed": "Votre sauvegarde a été restaurée, mais l'éditeur n'a pas pu se recharger. Actualisez la page pour la voir.",
         "finished": "Restauration terminée. Tout ce que contenait cette sauvegarde est de retour.",
+        "finishedPluginsAwaiting": {
+          "one": "Restauration terminée. {count} plugin doit encore être réinstallé.",
+          "other": "Restauration terminée. {count} plugins doivent encore être réinstallés."
+        },
         "savedPasswordWrong": "Le mot de passe de sauvegarde enregistré n'ouvre pas cette sauvegarde. Saisissez celui avec lequel elle a été créée.",
-        "restoreAnyway": "Restaurer quand même"
+        "restoreAnyway": "Restaurer quand même",
+        "pluginsAwaiting": {
+          "one": "{count} plugin doit être réinstallé : {names}. Ouvrez Plugins dans l'éditeur pour le remettre.",
+          "other": "{count} plugins doivent être réinstallés : {names}. Ouvrez Plugins dans l'éditeur pour les remettre."
+        },
+        "pluginsAwaitingUnnamed": {
+          "one": "{count} plugin doit être réinstallé. Ouvrez Plugins dans l'éditeur pour le remettre.",
+          "other": "{count} plugins doivent être réinstallés. Ouvrez Plugins dans l'éditeur pour les remettre."
+        }
       },
       "description": "Sauvegardez tout, restaurez une sauvegarde ou repartez d'un modèle.",
       "restoreConfirm": {
@@ -984,7 +998,8 @@
           "sent": "{when}, envoyée dans votre dossier de stockage",
           "failed": "{when}, sans succès. {reason}",
           "noPictures": "{when}, sans vos photos. Il leur faut {needed}, mais il ne reste que {free} sur ce hub.",
-          "noKeys": "{when}, sans vos clés."
+          "noKeys": "{when}, sans vos clés.",
+          "noPlugins": "{when}, sans ces plugins, trop volumineux : {names}."
         },
         "errors": {
           "no-room": "Il n'y a pas assez de place sur ce hub.",
@@ -2640,6 +2655,12 @@
           "message": "Il disparaît de tous les écrans qui l'affichent. Ses réglages enregistrés et sa connexion sont supprimés aussi.",
           "confirmLabel": "Désinstaller"
         }
+      },
+      "awaiting": {
+        "heading": "Plugins à réinstaller",
+        "help": "Votre sauvegarde utilisait ces plugins, mais n'a pas pu les ramener. Leurs cartes restent vides tant que vous ne les installez pas.",
+        "notNeeded": "Pas besoin",
+        "installFromLink": "Installer depuis son lien"
       },
       "updates": {
         "allUpToDate": "Tous les plugins sont à jour",

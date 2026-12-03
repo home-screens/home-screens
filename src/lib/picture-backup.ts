@@ -18,6 +18,7 @@ import type { EditorFetchInit } from './editor-fetch';
 import { refusalFromBody } from './refusal';
 import type { PictureBackupChoice, PictureBackupSummary } from './backup-pictures-types';
 import { announceBackupSaved } from './backup-reminder';
+import { pluginsLeftOut } from './plugin-backup';
 
 export type { PictureBackupChoice, PictureBackupSummary } from './backup-pictures-types';
 
@@ -62,6 +63,8 @@ export interface SavedBackup {
   filename: string;
   /** The choice asked for pictures and the zip could not be made, so the JSON file was saved instead. */
   picturesLeftOut: boolean;
+  /** Plugins the bundle lists without their files (see `pluginsLeftOut`). */
+  pluginsLeftOut: string[];
 }
 
 /**
@@ -77,14 +80,14 @@ export async function saveBackupFile(
 ): Promise<SavedBackup> {
   const saved = await writeBackupFile(bundle, fetchFn, options);
   announceBackupSaved();
-  return saved;
+  return { ...saved, pluginsLeftOut: pluginsLeftOut(bundle) };
 }
 
 async function writeBackupFile(
   bundle: object,
   fetchFn: FetchFn,
   options: { timezone?: string; withKeys?: boolean; pictures?: PictureBackupChoice },
-): Promise<SavedBackup> {
+): Promise<Omit<SavedBackup, 'pluginsLeftOut'>> {
   const choice = options.pictures ?? getPictureBackupChoice();
   if (choice !== 'off') {
     try {
