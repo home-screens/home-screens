@@ -7,6 +7,7 @@ import type { NewsDisplayItem } from '@/lib/news/types';
 import type { NewsTapAction } from '@/types/config';
 import { clampLines } from '@/components/modules/shared/clampLines';
 import { useWallSheet } from '@/components/modules/shared/useWallSheet';
+import { aspectBox } from '@/lib/aspect-box';
 
 /** The overlay closes itself after this long so a wall display never sits on a QR code. */
 export const OVERLAY_AUTO_CLOSE_MS = 30_000;
@@ -47,7 +48,7 @@ export function StoryOverlay({
       {mode === 'qr' ? (
         <div className="flex flex-col items-center gap-3 max-w-full">
           {link ? (
-            <div className="rounded-xl bg-white p-3" style={{ width: 'min(60%, 42vh)', aspectRatio: '1 / 1', minWidth: '7em' }}>
+            <div className="rounded-xl bg-white p-3" style={{ width: 'min(60%, 42vh)', ...aspectBox(1, 1), minWidth: '7em' }}>
               <QRCodeSVG value={link} fgColor="#111" bgColor="#fff" style={{ width: '100%', height: '100%' }} />
             </div>
           ) : (

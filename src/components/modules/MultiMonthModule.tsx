@@ -23,6 +23,7 @@ import { useWallCalendarAdding } from './shared/useWallCalendarAdding';
 import { useEventTapDetail } from './shared/useEventTapDetail';
 import { openDayCellProps, openDayProps, useDaySheet, type OpenDaySheet } from './shared/useDaySheet';
 import { wallRowPress } from './shared/wallPress';
+import { aspectBox } from '@/lib/aspect-box';
 
 /**
  * Starting point for the fit, as a fraction of card height. Deliberately above
@@ -341,7 +342,7 @@ function MonthGrid({
                         // The digits' own line height and never less than one em, so a
                         // tight row overflows as a whole (which the fit sees and shrinks
                         // for) rather than inside the number.
-                        ? { height: `min(1.75em, calc(100% - max(${MARK_ROW_MIN_PX}px, ${(MARK_ROW_EM / 0.65).toFixed(3)}em)))`, minHeight: '1em', lineHeight: 1, aspectRatio: '1 / 1', flexShrink: 0 }
+                        ? { height: `min(1.75em, calc(100% - max(${MARK_ROW_MIN_PX}px, ${(MARK_ROW_EM / 0.65).toFixed(3)}em)))`, minHeight: '1em', lineHeight: 1, ...aspectBox(1, 1, 'height'), flexShrink: 0 }
                         : {
                             width: '1.75em',
                             // Clamped to the row: the circle is decoration around a

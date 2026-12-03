@@ -71,7 +71,7 @@ export function WallOverlay({
       {...(freshPressesOnly ? fresh : {})}
       style={{
         position: 'fixed',
-        inset: 0,
+        top: 0, right: 0, bottom: 0, left: 0,
         zIndex: DISPLAY_LAYERS.moduleOverlay,
         // A plain scrim, no backdrop blur: a full-screen blur over content that
         // repaints (the today pulse) re-blurs the whole surface every frame.

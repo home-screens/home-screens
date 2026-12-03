@@ -215,6 +215,57 @@ describe('colours an old browser can still paint', () => {
   });
 });
 
+/**
+ * More things a 2022 smart TV's browser (Chromium 85) drops from an inline
+ * style: `inset`, which leaves a full-size layer with no size, the
+ * two-sided `paddingBlock` / `marginInline` family, and `aspect-ratio`,
+ * which leaves a box with no height. A Tailwind class is
+ * fine: the build writes the plain sides beside each `inset`.
+ */
+export function inlineInsetHits(file: string, source: string): GuardHit[] {
+  const lines = source.split('\n');
+  return codeMatches(file, source, /\binset:|\b(?:padding|margin)(?:Block|Inline):/g)
+    .filter(({ line }) => !/\binset: number;/.test(lines[line - 1]))
+    .map(({ line }) => ({ file, line, text: lines[line - 1].trim().slice(0, 100) }));
+}
+
+export function bareAspectRatioHits(file: string, source: string): GuardHit[] {
+  const lines = source.split('\n');
+  return codeMatches(file, source, /\baspectRatio:|aspect-ratio:/g)
+    .map(({ line }) => ({ file, line, text: lines[line - 1].trim().slice(0, 100) }));
+}
+
+describe('shapes an old browser can still lay out', () => {
+  const ALLOWED_RATIO: GuardAllowance[] = [
+    { file: 'src/components/modules/fullscreen-weather/moon.tsx', reason: 'a max-height has to pass through the ratio; .hs-square in globals.css is its fallback' },
+  ];
+  const WALL_FILES = sourceFiles(['src/components/modules', 'src/components/display']);
+  const insetHits = WALL_FILES.flatMap((file) => inlineInsetHits(file, readSource(file)));
+  const ratioHits = WALL_FILES.flatMap((file) => bareAspectRatioHits(file, readSource(file)));
+
+  it('finds an inline inset and a bare ratio, and passes a type, a shadow and the helper', () => {
+    expect(inlineInsetHits('a.tsx', "const a = { position: 'absolute', inset: 0 };")).toHaveLength(1);
+    expect(inlineInsetHits('a.tsx', 'const a = { paddingInline: 4 };')).toHaveLength(1);
+    expect(inlineInsetHits('a.tsx', 'interface A {\n  inset: number;\n}')).toEqual([]);
+    expect(inlineInsetHits('a.tsx', "const a = { boxShadow: 'inset 0 0 2px red', top: 0 };")).toEqual([]);
+    expect(bareAspectRatioHits('a.tsx', "const a = { width: '100%', aspectRatio: '4 / 3' };")).toHaveLength(1);
+    expect(bareAspectRatioHits('a.tsx', "const a = { width: '100%', ...aspectBox(4, 3) };")).toEqual([]);
+  });
+
+  it('no wall style uses inset or a two-sided padding or margin', () => {
+    expect(insetHits, `Write the plain sides (top, right, bottom, left; paddingLeft and paddingRight) instead, which a 2022 smart TV's browser knows:\n${describeHits(insetHits)}`).toEqual([]);
+  });
+
+  it('every aspect ratio in a wall style goes through aspectBox', () => {
+    const { offenders } = applyAllowances(ratioHits, ALLOWED_RATIO);
+    expect(offenders, `Spread aspectBox(w, h) from @/lib/aspect-box instead, so a 2022 smart TV's browser still gets the shape:\n${describeHits(offenders)}`).toEqual([]);
+  });
+
+  it('lists only exceptions that still apply', () => {
+    expect(applyAllowances(ratioHits, ALLOWED_RATIO).stale).toEqual([]);
+  });
+});
+
 describe('icons', () => {
   const ALLOWED: GuardAllowance[] = [
     { file: 'src/components/editor/settings/screen/CanvasCard.tsx', reason: 'the × between the width and height boxes is a multiplication sign' },

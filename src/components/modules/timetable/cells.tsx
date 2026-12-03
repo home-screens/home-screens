@@ -509,7 +509,7 @@ export function FreeCell({ cell, tokens }: { cell: FreeCardCell; tokens: CardTok
         aria-hidden="true"
         style={{
           position: 'absolute',
-          inset: 0,
+          top: 0, right: 0, bottom: 0, left: 0,
           opacity: 0.07,
           backgroundImage: 'repeating-linear-gradient(135deg, transparent 0 6px, currentcolor 6px 12px)',
         }}

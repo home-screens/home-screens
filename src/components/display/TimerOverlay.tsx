@@ -167,7 +167,7 @@ export default function TimerOverlay({ displayId, viewport }: TimerOverlayProps)
       data-testid="timer-overlay"
       style={{
         position: 'absolute',
-        inset: 0,
+        top: 0, right: 0, bottom: 0, left: 0,
         zIndex: DISPLAY_LAYERS.timer,
         overflow: 'hidden',
         // Opt out of the screen-rotation view transition (rotation keeps

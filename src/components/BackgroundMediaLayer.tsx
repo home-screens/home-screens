@@ -15,7 +15,7 @@ export default function BackgroundMediaLayer({ src, shade, effects, authenticate
 }) {
   const filter = buildBackgroundEffectsFilter(effects);
   return (
-    <div data-testid="background-media-layer" style={{ position: 'absolute', inset: 0, zIndex: -1, isolation: 'isolate', pointerEvents: 'none' }}>
+    <div data-testid="background-media-layer" style={{ position: 'absolute', top: 0, right: 0, bottom: 0, left: 0, zIndex: -1, isolation: 'isolate', pointerEvents: 'none' }}>
       <CrossfadeBackground src={src} authenticate={authenticate} filter={filter} drift={drift} />
       {evening !== undefined && <EveningLightOverlay on={evening} />}
       <BackgroundShadeOverlay shade={shade} />
@@ -32,9 +32,9 @@ function EveningLightOverlay({ on }: { on: boolean }) {
   const ease = 'opacity 90s ease-in-out';
   return (
     // Above both picture layers (z-index 0 to 2 while one fades over the other), so the light falls on whichever is showing.
-    <div data-testid="evening-light" data-on={on} style={{ position: 'absolute', inset: 0, zIndex: 3, pointerEvents: 'none' }}>
-      <div style={{ position: 'absolute', inset: 0, background: 'rgb(255,150,60)', mixBlendMode: 'multiply', opacity: on ? 0.26 : 0, transition: ease }} />
-      <div style={{ position: 'absolute', inset: 0, background: '#000', opacity: on ? 0.28 : 0, transition: ease }} />
+    <div data-testid="evening-light" data-on={on} style={{ position: 'absolute', top: 0, right: 0, bottom: 0, left: 0, zIndex: 3, pointerEvents: 'none' }}>
+      <div style={{ position: 'absolute', top: 0, right: 0, bottom: 0, left: 0, background: 'rgb(255,150,60)', mixBlendMode: 'multiply', opacity: on ? 0.26 : 0, transition: ease }} />
+      <div style={{ position: 'absolute', top: 0, right: 0, bottom: 0, left: 0, background: '#000', opacity: on ? 0.28 : 0, transition: ease }} />
     </div>
   );
 }

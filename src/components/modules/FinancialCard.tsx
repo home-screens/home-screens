@@ -74,7 +74,7 @@ export default function FinancialCard({
   // centered parent would just absorb the margins. Classic keeps its fixed
   // em widths untouched.
   const areaStyle = shaded
-    ? { alignSelf: 'stretch' as const, marginInline: `${-0.25 * scale}em` }
+    ? { alignSelf: 'stretch' as const, marginLeft: `${-0.25 * scale}em`, marginRight: `${-0.25 * scale}em` }
     : undefined;
 
   // Labels: shaded charts get a caption overlaid in an empty corner (each

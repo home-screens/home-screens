@@ -15,6 +15,7 @@ import { useWallSheet } from '../useWallSheet';
 import { FamilyMealStars } from '@/components/modules/shared/MealRatingWall';
 
 import { mixSafe } from '@/lib/color-mix-safe';
+import { aspectBox } from '@/lib/aspect-box';
 /** The chooser of every chip closes itself after this long with no touch, like the event detail. */
 export const CHIP_SHEET_AUTO_CLOSE_MS = 45_000;
 
@@ -69,10 +70,10 @@ export function RecipeTile({ meal, P, onOpen, nameSize = 31, metaSize = 25, hear
 }) {
   const minutes = useMealMinutes()(meal);
   const picture = meal.photoUrl
-    ? <MealPicture meal={meal} photoSize="100%" size="min" style={{ width: '100%', height: 'auto', aspectRatio: '4 / 3', borderRadius: P(24) }} />
+    ? <MealPicture meal={meal} photoSize="100%" size="min" style={{ width: '100%', height: 'auto', ...aspectBox(4, 3), borderRadius: P(24) }} />
     : (
       <span style={{
-        display: 'flex', width: '100%', aspectRatio: '4 / 3', borderRadius: P(24), alignItems: 'center', justifyContent: 'center',
+        display: 'flex', width: '100%', ...aspectBox(4, 3), borderRadius: P(24), alignItems: 'center', justifyContent: 'center',
         background: 'var(--fmp-surface)', border: '1px solid var(--fmp-border-sub)', boxSizing: 'border-box',
       }}>
         <MealPicture meal={meal} photoSize="100%" emojiStyle={{ fontSize: P(110), lineHeight: 1, opacity: isMealieMeal(meal) && !meal.emoji ? 0.35 : 1 }} />
@@ -128,7 +129,7 @@ export function RecipeTileSkeletons({ count, P }: { count: number; P: Px }) {
     <>
       {Array.from({ length: count }, (_, i) => (
         <div key={i} aria-hidden="true" style={{ display: 'flex', flexDirection: 'column', gap: P(14) }}>
-          <span style={{ width: '100%', aspectRatio: '4 / 3', borderRadius: P(24), background: 'var(--fmp-border-sub)' }} />
+          <span style={{ width: '100%', ...aspectBox(4, 3), borderRadius: P(24), background: 'var(--fmp-border-sub)' }} />
           <span style={{ width: '70%', height: P(28), borderRadius: P(8), background: 'var(--fmp-border-sub)' }} />
         </div>
       ))}
@@ -389,7 +390,7 @@ function ChipSheet({ chips, activeId, P, size, onChoose, onClose }: {
       data-testid="recipe-book-chip-sheet"
       onClick={settled(onClose)}
       onPointerDown={touched}
-      style={{ position: 'absolute', inset: 0, zIndex: 20, background: 'rgba(0,0,0,0.45)', display: 'flex', alignItems: 'flex-end' }}
+      style={{ position: 'absolute', top: 0, right: 0, bottom: 0, left: 0, zIndex: 20, background: 'rgba(0,0,0,0.45)', display: 'flex', alignItems: 'flex-end' }}
     >
       <div
         onClick={(e) => e.stopPropagation()}

@@ -12,6 +12,7 @@ import { WallButton } from './WallButton';
 import { WallOverlay, WallSheetPanel } from './WallOverlay';
 
 import { mixSafe } from '@/lib/color-mix-safe';
+import { aspectBox } from '@/lib/aspect-box';
 export type CalendarKeyRow = Extract<LegendRow, { kind: 'source' }>;
 
 /** Public holidays come from the hub, not from a calendar the household set up: they can be hidden, not recoloured. */
@@ -210,7 +211,7 @@ export function WallCalendarsSheet({ rows, hidden, counts, swatches, theme, acce
                         {t('calendar.calendarsSheet.show')}
                         <span aria-hidden="true" style={{ width: len(96, 52), height: len(56, 30), borderRadius: 999, position: 'relative', background: isHidden ? theme.border : accentColor, flexShrink: 0 }}>
                           <span style={{
-                            position: 'absolute', top: '11%', left: isHidden ? '6%' : '48%', height: '78%', aspectRatio: '1', borderRadius: '50%',
+                            position: 'absolute', top: '11%', left: isHidden ? '6%' : '48%', height: '78%', ...aspectBox(1, 1, 'height'), borderRadius: '50%',
                             background: '#fff', boxShadow: '0 1px 3px rgba(0,0,0,0.3)',
                           }} />
                         </span>
@@ -227,7 +228,7 @@ export function WallCalendarsSheet({ rows, hidden, counts, swatches, theme, acce
                               aria-pressed={current}
                               onClick={() => onColor(row, color)}
                               style={{
-                                width: '100%', maxWidth: 84, aspectRatio: '1', justifySelf: 'center', borderRadius: '50%', padding: 0, border: 0, cursor: 'pointer',
+                                width: '100%', maxWidth: 84, ...aspectBox(1, 1), justifySelf: 'center', borderRadius: '50%', padding: 0, border: 0, cursor: 'pointer',
                                 background: color,
                                 // The ring sits outside the circle, so it never shrinks the colour being judged.
                                 boxShadow: current ? `0 0 0 4px ${theme.surface}, 0 0 0 8px ${theme.text}` : undefined,

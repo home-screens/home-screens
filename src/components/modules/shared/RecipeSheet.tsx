@@ -856,7 +856,7 @@ export function RecipeSheet(props: RecipeSheetProps) {
   };
 
   const shownSteps = pages[shownPage] ?? [];
-  const layoutBox: CSSProperties = { position: 'absolute', inset: 0, display: 'flex', flexDirection: 'column', padding, boxSizing: 'border-box' };
+  const layoutBox: CSSProperties = { position: 'absolute', top: 0, right: 0, bottom: 0, left: 0, display: 'flex', flexDirection: 'column', padding, boxSizing: 'border-box' };
 
   return (
     <div
@@ -876,7 +876,7 @@ export function RecipeSheet(props: RecipeSheetProps) {
       {paged && (
         // The measuring copies: every step under page one's header and
         // ingredients, and an empty list under a later page's slim header.
-        <div aria-hidden="true" inert style={{ position: 'absolute', inset: 0, visibility: 'hidden', pointerEvents: 'none', overflow: 'hidden' }}>
+        <div aria-hidden="true" inert style={{ position: 'absolute', top: 0, right: 0, bottom: 0, left: 0, visibility: 'hidden', pointerEvents: 'none', overflow: 'hidden' }}>
           <div style={layoutBox}>
             {layout === 'landscape' ? landscapeLayout('all', 'all') : portrait('all', 'first', 'all')}
           </div>

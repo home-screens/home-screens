@@ -48,7 +48,7 @@ export default function SleepOverlay({
     <div
       style={{
         position: 'fixed',
-        inset: 0,
+        top: 0, right: 0, bottom: 0, left: 0,
         zIndex: DISPLAY_LAYERS.sleep,
         pointerEvents: 'none',
         viewTransitionName: 'sleep-overlay',
@@ -57,7 +57,7 @@ export default function SleepOverlay({
       <div
         style={{
           position: 'absolute',
-          inset: 0,
+          top: 0, right: 0, bottom: 0, left: 0,
           backgroundColor: '#000',
           opacity: dimOpacity,
           transition: 'opacity 1s ease-in-out',
@@ -65,7 +65,7 @@ export default function SleepOverlay({
       />
 
       {showScreensaver && (
-        <div style={{ position: 'absolute', inset: 0, zIndex: 1 }}>
+        <div style={{ position: 'absolute', top: 0, right: 0, bottom: 0, left: 0, zIndex: 1 }}>
           <Screensaver mode={screensaverMode} timezone={timezone} timeFormat={timeFormat} />
         </div>
       )}

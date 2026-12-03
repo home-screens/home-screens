@@ -266,7 +266,7 @@ function Sheet({ s, title, subtitle, points, onClose, children, testId, wide = f
     <div
       onClick={settled(onClose)}
       onPointerDown={touched}
-      style={{ position: 'absolute', inset: 0, zIndex: 40, display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'rgba(10, 8, 7, 0.74)' }}
+      style={{ position: 'absolute', top: 0, right: 0, bottom: 0, left: 0, zIndex: 40, display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'rgba(10, 8, 7, 0.74)' }}
     >
       <div
         role="dialog"

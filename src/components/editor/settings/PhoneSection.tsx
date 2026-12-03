@@ -230,7 +230,7 @@ function PrintableCodes({ origin, includeChores }: { origin: string; includeChor
           .hs-print-only {
             display: block;
             position: absolute;
-            inset: 0;
+            top: 0; right: 0; bottom: 0; left: 0;
             padding: 32px;
             background: #fff;
             color: #000;

@@ -31,7 +31,7 @@ export default function AmbientView(p: WeatherViewProps) {
       flex: 'none', width: artBox, height: artBox, display: 'grid', placeItems: 'center',
       marginBottom: landscape ? 0 : u * 1.4, position: 'relative',
     }}>
-      <div style={{ position: 'absolute', inset: -u * 2, borderRadius: '50%', filter: `blur(${s * 4.8}px)`, opacity: .55, background: p.accent }} />
+      <div style={{ position: 'absolute', top: -u * 2, right: -u * 2, bottom: -u * 2, left: -u * 2, borderRadius: '50%', filter: `blur(${s * 4.8}px)`, opacity: .55, background: p.accent }} />
       <Icon style={{ width: artIcon, height: artIcon, position: 'relative', color: p.accent }} strokeWidth={.7} />
     </div>
   );

@@ -143,7 +143,7 @@ function Frame({
       {...(freshPressesOnly ? fresh : {})}
       style={{
         position: 'fixed',
-        inset: 0,
+        top: 0, right: 0, bottom: 0, left: 0,
         zIndex: REMOTE_LAYERS[layer],
         display: 'flex',
         flexDirection: 'column',
@@ -159,7 +159,7 @@ function Frame({
           onClick={closeOnBackdrop && onClose ? settled(onClose) : undefined}
           style={{
             position: 'absolute',
-            inset: 0,
+            top: 0, right: 0, bottom: 0, left: 0,
             background: 'rgba(0,0,0,0.6)',
             ...(slides ? { opacity: up ? 1 : 0, transition: 'opacity 0.3s' } : {}),
           }}

@@ -94,7 +94,7 @@ export function NeonView({ ctx, all, stepSeconds, title, showTitle, padding, wid
         aria-hidden="true"
         className="absolute pointer-events-none"
         style={{
-          inset: tubeInset,
+          top: tubeInset, right: tubeInset, bottom: tubeInset, left: tubeInset,
           borderRadius: Math.round(18 * unit),
           border: `${tubeWidth}px solid ${tube}`,
           opacity: 0.55,

@@ -219,7 +219,7 @@ function Hero({ p, wide, stacked }: { p: WeatherViewProps; wide?: boolean; stack
       flex: 'none', width: landscape ? s * 18 : s * 26, height: landscape ? s * 18 : s * 26,
       display: 'grid', placeItems: 'center', position: 'relative',
     }}>
-      <div style={{ position: 'absolute', inset: 0, borderRadius: '50%', filter: `blur(${s * 3.2}px)`, opacity: .5, background: p.accent }} />
+      <div style={{ position: 'absolute', top: 0, right: 0, bottom: 0, left: 0, borderRadius: '50%', filter: `blur(${s * 3.2}px)`, opacity: .5, background: p.accent }} />
       <Icon style={{ width: landscape ? s * 13 : s * 18, height: landscape ? s * 13 : s * 18, position: 'relative' }} strokeWidth={.85} />
     </div>
   );
@@ -452,7 +452,7 @@ function TempRibbon({ p, strip = false }: { p: WeatherViewProps; strip?: boolean
       {/* The chart floors at half its authored height so the fit loop can
           see a column too short to hold a chart at all. */}
       <div ref={chartRef} style={strip ? { flex: '1 1 0%', minHeight: authoredH / 2, position: 'relative' } : { flex: 'none', height: renderedH, position: 'relative' }}>
-      <svg viewBox={`0 0 ${W} ${VH}`} preserveAspectRatio="none" style={{ position: 'absolute', inset: 0, display: 'block', width: '100%', height: '100%' }}>
+      <svg viewBox={`0 0 ${W} ${VH}`} preserveAspectRatio="none" style={{ position: 'absolute', top: 0, right: 0, bottom: 0, left: 0, display: 'block', width: '100%', height: '100%' }}>
         <defs>
           <linearGradient id={tempGradId} x1="0" x2="1">{stops}</linearGradient>
           <linearGradient id={areaGradId} x1="0" y1="0" x2="0" y2="1">

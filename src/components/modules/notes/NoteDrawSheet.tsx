@@ -27,6 +27,7 @@ import { hasKeptContent, type KeptNote } from './keptNote';
 import { MemberGlyph } from '../shared/MemberBadge';
 
 import { mixSafe } from '@/lib/color-mix-safe';
+import { aspectBox } from '@/lib/aspect-box';
 /** The sheet's own colours: the charcoal every card's sheet on the wall uses. */
 const SHEET_THEME = getThemeTokens('charcoal');
 const SERIF = "var(--font-dm-serif), 'DM Serif Display', Georgia, serif";
@@ -372,7 +373,7 @@ export function NoteDrawSheet({ surface, accent, members, door, startWith, onPos
       {!has && cleared.length === 0 && (
         <div
           style={{
-            position: 'absolute', inset: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: Q(20),
+            position: 'absolute', top: 0, right: 0, bottom: 0, left: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: Q(20),
             fontSize: Q(36), color: mixSafe(`color-mix(in srgb, ${look.ink} 45%, transparent)`), pointerEvents: 'none',
           }}
         >
@@ -640,7 +641,7 @@ export function NoteDrawSheet({ surface, accent, members, door, startWith, onPos
     );
     const previewBox: CSSProperties = {
       // Small enough on a portrait wall that a two-line problem under eight faces still leaves both rows whole.
-      width: Q(landscape ? 560 : 320), aspectRatio: '4 / 3', flexShrink: 0, borderRadius: Q(22), background: look.background, color: look.ink,
+      width: Q(landscape ? 560 : 320), ...aspectBox(4, 3), flexShrink: 0, borderRadius: Q(22), background: look.background, color: look.ink,
       boxShadow: `0 0 0 ${Q(2)}px var(--wt-border)`,
     };
     const preview = writing ? <WordsPreview text={words} Q={Q} style={previewBox} /> : (

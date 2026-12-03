@@ -37,7 +37,7 @@ export default function TimerCelebration({
       data-testid="timer-view"
       data-timer-view="celebration"
       style={{
-        position: 'absolute', inset: 0, overflow: 'hidden', color: '#fff',
+        position: 'absolute', top: 0, right: 0, bottom: 0, left: 0, overflow: 'hidden', color: '#fff',
         background: 'radial-gradient(120% 90% at 50% 30%, #0f2018 0%, #0a1410 55%, #070d0a 100%)',
         display: 'flex', flexDirection: 'column', alignItems: 'center',
       }}

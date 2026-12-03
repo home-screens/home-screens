@@ -26,7 +26,7 @@ export default function RingTimerView({
       data-timer-view="ring"
       style={{
         position: 'absolute',
-        inset: 0,
+        top: 0, right: 0, bottom: 0, left: 0,
         background: 'radial-gradient(120% 90% at 50% 30%, #101a26 0%, #0a0f16 55%, #070a0f 100%)',
         color: '#fff',
         display: 'flex',
@@ -57,14 +57,14 @@ export default function RingTimerView({
       <div data-testid="timer-dial" style={{ position: 'relative', width: 720 * s, height: 720 * s, marginTop: 110 * s, flexShrink: 0 }}>
         <div
           style={{
-            position: 'absolute', inset: 0, borderRadius: '50%',
+            position: 'absolute', top: 0, right: 0, bottom: 0, left: 0, borderRadius: '50%',
             background: 'rgba(255,255,255,0.07)',
             WebkitMask: mask, mask,
           }}
         />
         <div
           style={{
-            position: 'absolute', inset: 0, borderRadius: '50%',
+            position: 'absolute', top: 0, right: 0, bottom: 0, left: 0, borderRadius: '50%',
             background: `conic-gradient(from 0deg, ${ringColors.from}, ${ringColors.to} ${deg}deg, transparent ${deg}deg)`,
             WebkitMask: mask, mask,
             filter: `drop-shadow(0 0 ${40 * s}px ${ringColors.glow})`,
@@ -72,7 +72,7 @@ export default function RingTimerView({
           }}
         />
         {fraction > 0.01 && (
-          <div style={{ position: 'absolute', inset: 0, transform: `rotate(${deg}deg)` }}>
+          <div style={{ position: 'absolute', top: 0, right: 0, bottom: 0, left: 0, transform: `rotate(${deg}deg)` }}>
             <div
               style={{
                 position: 'absolute', top: 22 * s, left: '50%', transform: 'translateX(-50%)',
@@ -85,7 +85,7 @@ export default function RingTimerView({
         )}
         <div
           style={{
-            position: 'absolute', inset: 0, display: 'flex', flexDirection: 'column',
+            position: 'absolute', top: 0, right: 0, bottom: 0, left: 0, display: 'flex', flexDirection: 'column',
             alignItems: 'center', justifyContent: 'center', textAlign: 'center', padding: 90 * s,
           }}
         >

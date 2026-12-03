@@ -64,7 +64,7 @@ export function FamilyMealStars({ meal, size = 24, compact = false, style }: {
         {STARS.map((star) => (
           <span key={star} style={{ position: 'relative', display: 'inline-flex', width: '1em', height: '1em' }}>
             <Star size="1em" fill="currentColor" strokeWidth={0} style={{ color: 'var(--fmp-border, #80808050)' }} />
-            <span style={{ position: 'absolute', inset: 0, width: `${Math.max(0, Math.min(1, summary.average - (star - 1))) * 100}%`, overflow: 'hidden' }}>
+            <span style={{ position: 'absolute', top: 0, right: 0, bottom: 0, left: 0, width: `${Math.max(0, Math.min(1, summary.average - (star - 1))) * 100}%`, overflow: 'hidden' }}>
               <Star size="1em" fill="currentColor" strokeWidth={0} style={{ display: 'block', maxWidth: 'none' }} />
             </span>
           </span>

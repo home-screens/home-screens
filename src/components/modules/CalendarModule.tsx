@@ -356,7 +356,7 @@ export default function CalendarModule({ config: savedConfig, style, events, tim
             aria-hidden="true"
             data-testid="calendar-stale-edge"
             className="absolute pointer-events-none"
-            style={{ inset: -style.padding, borderRadius: style.borderRadius, boxShadow: 'inset 0 0 0 2px rgba(245,185,66,0.55)' }}
+            style={{ top: -style.padding, right: -style.padding, bottom: -style.padding, left: -style.padding, borderRadius: style.borderRadius, boxShadow: 'inset 0 0 0 2px rgba(245,185,66,0.55)' }}
           />
         )}
         {status.kind === 'badge' && <NotUpdatingBadge text={status.text} loud={status.loud} />}

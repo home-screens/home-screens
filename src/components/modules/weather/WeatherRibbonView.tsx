@@ -183,7 +183,7 @@ function Ribbon({ hrs, width: W, height: H, fontSize: fs, units, timezone, timeF
   });
 
   return (
-    <svg viewBox={`0 0 ${W} ${H}`} width="100%" height="100%" style={{ position: 'absolute', inset: 0, display: 'block', overflow: 'visible' }} aria-hidden="true">
+    <svg viewBox={`0 0 ${W} ${H}`} width="100%" height="100%" style={{ position: 'absolute', top: 0, right: 0, bottom: 0, left: 0, display: 'block', overflow: 'visible' }} aria-hidden="true">
       <defs>
         <linearGradient id={tempGradId} x1="0" x2="1">
           {hrs.map((h, i) => (

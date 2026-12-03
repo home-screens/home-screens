@@ -149,7 +149,7 @@ export function Compass({ speed, fromDeg, unit, size, s, letters = COMPASS_LETTE
   return (
     <div data-testid="fsw-compass" style={{ position: 'relative', width: size, height: size, margin: '0 auto', flex: 'none' }}>
       <svg viewBox={`0 0 ${S} ${S}`} style={{ width: '100%', height: '100%', display: 'block' }}>{ticks}{cardinals}{arrow}</svg>
-      <div style={{ position: 'absolute', inset: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', lineHeight: 1 }}>
+      <div style={{ position: 'absolute', top: 0, right: 0, bottom: 0, left: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', lineHeight: 1 }}>
         <b style={{ fontSize: size * .22, fontWeight: 500 }}>{Math.round(speed)}</b>
         <span style={{ fontSize: Math.max(s * 1.6, size * .1), opacity: .75, marginTop: 2 }}>{unit}</span>
       </div>
@@ -182,7 +182,7 @@ export function SunArc({ sunriseFrac, sunsetFrac, nowFrac, height }: { sunriseFr
   const at: React.CSSProperties = { position: 'absolute', left: `${(cx / W) * 100}%`, top: `${(cy / H) * 100}%`, transform: 'translate(-50%,-50%)', borderRadius: '50%' };
   return (
     <div data-testid="fsw-sun-arc" style={{ position: 'relative', height, flex: 'none' }}>
-      <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" style={{ position: 'absolute', inset: 0, width: '100%', height: '100%' }}>
+      <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" style={{ position: 'absolute', top: 0, right: 0, bottom: 0, left: 0, width: '100%', height: '100%' }}>
         <defs>
           <clipPath id={`${uid}-day`}><rect x={0} y={0} width={W} height={hy} /></clipPath>
           <clipPath id={`${uid}-night`}><rect x={0} y={hy} width={W} height={H - hy} /></clipPath>

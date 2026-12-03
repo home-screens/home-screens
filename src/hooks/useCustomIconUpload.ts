@@ -36,7 +36,7 @@ function shieldTaps(ms: number): void {
   if (typeof document === 'undefined') return;
   const shield = document.createElement('div');
   shield.setAttribute('aria-hidden', 'true');
-  shield.style.cssText = 'position:fixed;inset:0;z-index:2147483647;background:transparent;touch-action:none';
+  shield.style.cssText = 'position:fixed;top:0;right:0;bottom:0;left:0;z-index:2147483647;background:transparent;touch-action:none';
   document.body.appendChild(shield);
   setTimeout(() => shield.remove(), ms);
 }

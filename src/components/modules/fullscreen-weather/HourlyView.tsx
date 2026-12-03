@@ -222,7 +222,7 @@ export default function HourlyView(p: WeatherViewProps) {
           <div style={{ flex: 1, position: 'relative', display: 'flex', minWidth: 0 }}>
             {/* A ghost column with the same bands as the hour columns,
                 spanning the whole list, whose curve band holds the spline. */}
-            <div aria-hidden style={{ position: 'absolute', inset: 0, display: 'flex', flexDirection: 'column', gap, pointerEvents: 'none' }}>
+            <div aria-hidden style={{ position: 'absolute', top: 0, right: 0, bottom: 0, left: 0, display: 'flex', flexDirection: 'column', gap, pointerEvents: 'none' }}>
               {bands.map((b) => (
                 <div key={b.key} style={band(b)}>
                   {b.key === 'curve' && (
@@ -403,7 +403,7 @@ export function HourlyRows({ p, narrow = false }: { p: WeatherViewProps; narrow?
                 a replaced element: `top/bottom` alone would leave it at its
                 intrinsic 150px, so a wrapper carries the placement and the
                 SVG fills it. */}
-            <div aria-hidden style={{ position: 'absolute', inset: 0, display: 'flex', gap, pointerEvents: 'none' }}>
+            <div aria-hidden style={{ position: 'absolute', top: 0, right: 0, bottom: 0, left: 0, display: 'flex', gap, pointerEvents: 'none' }}>
               {cols.map((c) => (
                 <div key={c.key} style={cell(c, { position: 'relative' })}>
                   {c.key === 'track' && (
@@ -457,5 +457,5 @@ function Dot({ p, temp, size, style }: { p: WeatherViewProps; temp: number; size
 /** Night hours: a faint wash of the text colour. An overlay child rather
  *  than a background so it needs no alpha arithmetic on the theme token. */
 function NightShade({ radius }: { radius: string }) {
-  return <div aria-hidden style={{ position: 'absolute', inset: 0, borderRadius: radius, background: 'var(--fsw-text)', opacity: .045, pointerEvents: 'none' }} />;
+  return <div aria-hidden style={{ position: 'absolute', top: 0, right: 0, bottom: 0, left: 0, borderRadius: radius, background: 'var(--fsw-text)', opacity: .045, pointerEvents: 'none' }} />;
 }

@@ -379,7 +379,7 @@ export function DayTallBands({ p }: { p: WeatherViewProps }) {
               minHeight: bandMin, padding: `${u * 1.2}px ${u * .6}px`, position: 'relative', borderRadius: u * 1.6,
               borderBottom: i === days.length - 1 || today ? '1px solid transparent' : '1px solid var(--fsw-border-sub)',
             }}>
-              {today && <div aria-hidden style={{ position: 'absolute', inset: 0, borderRadius: u * 1.6, background: p.accent, opacity: .07, pointerEvents: 'none' }} />}
+              {today && <div aria-hidden style={{ position: 'absolute', top: 0, right: 0, bottom: 0, left: 0, borderRadius: u * 1.6, background: p.accent, opacity: .07, pointerEvents: 'none' }} />}
               <div style={{ display: 'flex', alignItems: 'center', gap: u * 1.2, position: 'relative' }}>
                 <div style={{ minWidth: 0 }}>
                   <div style={{ fontSize: s * 2.7, fontWeight: today ? 700 : 500, letterSpacing: '-.01em', color: today ? 'var(--fsw-text)' : 'var(--fsw-text-2)' }}>

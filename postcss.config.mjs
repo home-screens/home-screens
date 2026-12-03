@@ -3,13 +3,16 @@ import path from "node:path";
 // By full path: the build runs this config from its own output folder, so a
 // relative plugin path is not found. A build always starts in the project root.
 const TV_EMPTY_FALLBACKS = path.join(process.cwd(), "postcss", "tv-empty-fallbacks.cjs");
-
+const TV_PLAIN_SIDES = path.join(process.cwd(), "postcss", "tv-plain-sides.cjs");
 const config = {
   plugins: {
     "@tailwindcss/postcss": {},
     // Gives browsers before Chromium 111 a form of Tailwind's optional
     // filter, backdrop and digit parts that they accept.
     [TV_EMPTY_FALLBACKS]: {},
+    // Writes plain sides before each `inset`, `padding-block` and the like,
+    // which Chromium 85 (a 2022 Samsung TV) does not know.
+    [TV_PLAIN_SIDES]: {},
     // Tailwind v4 puts everything in `@layer`, which a browser before
     // Chromium 99 ignores whole, so a smart TV from 2022 or 2023 draws the
     // wall unstyled. This rewrites the layers into plain rules with the same

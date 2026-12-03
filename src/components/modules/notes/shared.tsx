@@ -12,6 +12,7 @@ import { NoteDrawingArt } from '@/components/notes/NoteDrawingArt';
 import type { NoteSurface } from '@/lib/note-drawing';
 
 import { mixSafe } from '@/lib/color-mix-safe';
+import { aspectBox } from '@/lib/aspect-box';
 /**
  * Pieces every Notes view shares: who wrote a note, how old it reads, the
  * pin and warning glyphs, the header, and the "and N more" line. The rules
@@ -116,9 +117,9 @@ export function NoteDrawingBody({ note, ctx, surface = 'card', height = DRAWING_
   const sized = /(em|px)$/.test(height);
   const box: CSSProperties = {
     display: 'block',
-    ...(fill ? { width: '100%', aspectRatio: '4 / 3' }
+    ...(fill ? { width: '100%', ...aspectBox(4, 3) }
       : sized ? { height, width: `calc(${height} * 4 / 3)`, maxWidth: '100%', flexShrink: 0 }
-        : { height, aspectRatio: '4 / 3', maxWidth: '100%' }),
+        : { height, ...aspectBox(4, 3, 'height'), maxWidth: '100%' }),
     ...style,
   };
   const art = <NoteDrawingArt drawing={note.drawing} surface={surface} label={ctx.t('notes.drawingFrom', { name: who })} />;

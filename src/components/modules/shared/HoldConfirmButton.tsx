@@ -71,8 +71,8 @@ export function HoldConfirmButton({
 
   const hintStyle: CSSProperties = {
     fontSize: hintFontSize,
-    paddingInline: hintFontSize * 0.7,
-    paddingBlock: hintFontSize * 0.18,
+    paddingLeft: hintFontSize * 0.7, paddingRight: hintFontSize * 0.7,
+    paddingTop: hintFontSize * 0.18, paddingBottom: hintFontSize * 0.18,
     ...(hintPlacement === 'above' ? { bottom: `calc(100% + ${hintGap ?? hintFontSize * 0.6}px)` } : { top: 4 }),
   };
 

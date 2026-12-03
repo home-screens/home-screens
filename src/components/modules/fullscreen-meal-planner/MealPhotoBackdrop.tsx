@@ -8,12 +8,12 @@
  */
 export default function MealPhotoBackdrop({ url }: { url: string }) {
   return (
-    <div aria-hidden data-testid="fmp-photo-backdrop" style={{ position: 'absolute', inset: 0, pointerEvents: 'none' }}>
-      <div style={{ position: 'absolute', inset: 0, backgroundImage: `url("${url}")`, backgroundSize: 'cover', backgroundPosition: 'center' }} />
+    <div aria-hidden data-testid="fmp-photo-backdrop" style={{ position: 'absolute', top: 0, right: 0, bottom: 0, left: 0, pointerEvents: 'none' }}>
+      <div style={{ position: 'absolute', top: 0, right: 0, bottom: 0, left: 0, backgroundImage: `url("${url}")`, backgroundSize: 'cover', backgroundPosition: 'center' }} />
       <div
         style={{
           position: 'absolute',
-          inset: 0,
+          top: 0, right: 0, bottom: 0, left: 0,
           background: 'linear-gradient(180deg, rgba(0,0,0,0.50) 0%, rgba(0,0,0,0.62) 28%, rgba(0,0,0,0.70) 50%, rgba(0,0,0,0.66) 74%, rgba(0,0,0,0.58) 100%)',
         }}
       />

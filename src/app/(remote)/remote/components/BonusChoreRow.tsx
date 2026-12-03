@@ -190,7 +190,7 @@ export default function BonusChoreRow({
       }}
     >
       {holding && (
-        <div style={{ position: 'absolute', inset: 0, background: 'var(--hs-bg-card)', transformOrigin: 'bottom', transform: `scaleY(${hold.progress})`, opacity: 0.85 }} />
+        <div style={{ position: 'absolute', top: 0, right: 0, bottom: 0, left: 0, background: 'var(--hs-bg-card)', transformOrigin: 'bottom', transform: `scaleY(${hold.progress})`, opacity: 0.85 }} />
       )}
       {mineDone && <Check size={16} color={memberInk(checkedColor)} strokeWidth={2.5} style={{ position: 'relative' }} />}
     </div>

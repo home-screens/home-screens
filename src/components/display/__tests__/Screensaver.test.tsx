@@ -37,7 +37,7 @@ describe('Screensaver clock', () => {
   });
 
   function clockBox(container: HTMLElement): HTMLElement {
-    const el = container.querySelector<HTMLElement>('div[style*="left"]');
+    const el = container.querySelector<HTMLElement>('div[style*="translate"]');
     if (!el) throw new Error('no clock');
     return el;
   }

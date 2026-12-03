@@ -23,8 +23,8 @@ In `src/components/modules/shared/`: `WallButton` for every tap target, `useWall
 
 ## Older wall browsers
 
-The wall is built to run in Chromium 85 and up, because people open `/display` in a smart TV's own browser (2022 LG and Samsung TVs are Chromium 87 and 85) and it can never be updated. Three things hold that floor, and only for the wall:
+The wall is built to run in Chromium 85 and up, because people open `/display` in a smart TV's own browser (2022 LG and Samsung TVs are Chromium 87 and 85) and it can never be updated. These hold that floor, and only for the wall:
 
-- `browserslist` in `package.json` sets the script target, and `@csstools/postcss-cascade-layers` in `postcss.config.mjs` rewrites Tailwind's `@layer` into plain rules.
-- A `color-mix()` in an inline style goes through `mixSafe` (`src/lib/color-mix-safe.ts`), or through `ink()` / `withAlpha()`, which use it. `ColorMixFallback` on the wall hands an old browser the mixed colour; a current browser paints the mix as written. A guard in `shared-ui-guards.test.ts` fails on a bare one.
-- Anything newer than Chromium 85 in a wall style (`subgrid`, container queries and `cq*` units, `aspect-ratio`) needs a fallback beside it.
+- `browserslist` in `package.json` sets the script target, and three steps in `postcss.config.mjs` fix the stylesheet: `@csstools/postcss-cascade-layers` rewrites Tailwind's `@layer` into plain rules, `postcss/tv-empty-fallbacks.cjs` covers Tailwind's `var(--tw-x,)` parts, and `postcss/tv-plain-sides.cjs` writes plain sides beside `inset`, `padding-block` and the like. So a Tailwind class is safe.
+- An inline style is not rewritten by any of that, so it must be written the old way. A `color-mix()` goes through `mixSafe` (`src/lib/color-mix-safe.ts`), or through `ink()` / `withAlpha()`, which use it; a ratio is `...aspectBox(4, 3)` (`src/lib/aspect-box.ts`), not `aspectRatio`; `inset`, `paddingInline`, `paddingBlock`, `marginInline` and `marginBlock` are written as their plain sides. `ColorMixFallback` and `AspectRatioFallback` on the wall hand an old browser the colour and the shape; a current browser never runs them. Guards in `shared-ui-guards.test.ts` fail on a bare one.
+- Anything else newer than Chromium 85 in a wall style (`subgrid`, container queries and `cq*` units) needs a fallback beside it, and a function newer than Chromium 85 needs a line in `src/lib/old-browser-polyfills.ts`.

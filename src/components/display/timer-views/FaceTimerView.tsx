@@ -22,7 +22,7 @@ export default function FaceTimerView({
       data-timer-view="face"
       style={{
         position: 'absolute',
-        inset: 0,
+        top: 0, right: 0, bottom: 0, left: 0,
         background: 'linear-gradient(180deg, #f7f4ee 0%, #efe9df 100%)',
         color: '#262b33',
         display: 'flex',
@@ -45,20 +45,20 @@ export default function FaceTimerView({
       <div data-testid="timer-dial" style={{ position: 'relative', width: 780 * s, height: 780 * s, marginTop: 130 * s, flexShrink: 0 }}>
         <div
           style={{
-            position: 'absolute', inset: 0, borderRadius: '50%', backgroundColor: '#fff',
+            position: 'absolute', top: 0, right: 0, bottom: 0, left: 0, borderRadius: '50%', backgroundColor: '#fff',
             boxShadow: `0 ${30 * s}px ${80 * s}px rgba(38,43,51,0.16), inset 0 0 0 ${3 * s}px rgba(38,43,51,0.06)`,
           }}
         />
         <div
           style={{
-            position: 'absolute', inset: 56 * s, borderRadius: '50%',
+            position: 'absolute', top: 56 * s, right: 56 * s, bottom: 56 * s, left: 56 * s, borderRadius: '50%',
             background: `conic-gradient(from 0deg, transparent 0deg, transparent ${gapDeg}deg, ${wedgeColor} ${gapDeg}deg, ${wedgeColor} 360deg)`,
             animation: nudge ? 'hs-timer-pulse 1.6s ease-in-out infinite' : undefined,
           }}
         />
         <div
           style={{
-            position: 'absolute', inset: 14 * s, borderRadius: '50%',
+            position: 'absolute', top: 14 * s, right: 14 * s, bottom: 14 * s, left: 14 * s, borderRadius: '50%',
             background: `repeating-conic-gradient(from -1.2deg, rgba(38,43,51,0.5) 0deg 2.4deg, transparent 2.4deg 30deg)`,
             WebkitMask: 'radial-gradient(closest-side, transparent 88%, #000 88.5%)',
             mask: 'radial-gradient(closest-side, transparent 88%, #000 88.5%)',

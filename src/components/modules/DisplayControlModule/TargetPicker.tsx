@@ -80,7 +80,7 @@ export function TargetPicker({ value, onChange, options, selfId, onOpenChange, m
         aria-haspopup="menu"
         aria-expanded={open}
         {...wallPress('flex h-full min-w-0 items-center border border-hs-border-strong bg-hs-card font-medium text-hs-text-primary')}
-        style={{ gap: m.gap * 0.5, borderRadius: m.radius * 0.7, paddingInline: m.pad * 0.6, fontSize: m.picker * 1.05 }}
+        style={{ gap: m.gap * 0.5, borderRadius: m.radius * 0.7, paddingLeft: m.pad * 0.6, paddingRight: m.pad * 0.6, fontSize: m.picker * 1.05 }}
       >
         <span className="truncate">{selectedLabel}</span>
         <svg aria-hidden="true" className="shrink-0 text-hs-text-faint" style={{ height: m.picker * 0.9, width: m.picker * 0.9 }} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">

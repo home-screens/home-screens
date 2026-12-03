@@ -116,8 +116,8 @@ export default function DayCompleteOverlay({ event, kind, k, tc, sound, onDone }
 
   if (kind === 'simple') {
     return (
-      <div {...shared} style={{ position: 'absolute', inset: 0, zIndex: 40, overflow: 'hidden', cursor: 'pointer' }}>
-        <div style={{ position: 'absolute', inset: 0, background: 'rgba(10, 8, 7, 0.62)' }} />
+      <div {...shared} style={{ position: 'absolute', top: 0, right: 0, bottom: 0, left: 0, zIndex: 40, overflow: 'hidden', cursor: 'pointer' }}>
+        <div style={{ position: 'absolute', top: 0, right: 0, bottom: 0, left: 0, background: 'rgba(10, 8, 7, 0.62)' }} />
         {confetti(CONFETTI, 1)}
         <div
           className="hs-pop-in"
@@ -154,7 +154,7 @@ export default function DayCompleteOverlay({ event, kind, k, tc, sound, onDone }
     <div
       {...shared}
       style={{
-        position: 'absolute', inset: 0, zIndex: 40, overflow: 'hidden', cursor: 'pointer', color: '#fff',
+        position: 'absolute', top: 0, right: 0, bottom: 0, left: 0, zIndex: 40, overflow: 'hidden', cursor: 'pointer', color: '#fff',
         background: mixSafe(`radial-gradient(120% 90% at 50% 30%, color-mix(in srgb, ${lead.color} 28%, #0a0a0a) 0%, color-mix(in srgb, ${lead.color} 16%, #0a0a0a) 55%, #070707 100%)`),
         // Centred on the panel, so a portrait wall does not leave its bottom third empty.
         display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center',

@@ -36,7 +36,7 @@ export function MoonImage({ phase, size, glow = false, style }: {
       boxShadow: glow ? '0 0 36px 6px rgba(190,205,255,.14), inset 0 0 18px 2px rgba(0,0,0,.22)' : 'inset 0 0 14px 2px rgba(0,0,0,.22)',
       ...style,
     }}>
-      <svg viewBox={`0 0 ${S} ${S}`} style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', borderRadius: '50%', overflow: 'hidden' }}>
+      <svg viewBox={`0 0 ${S} ${S}`} style={{ position: 'absolute', top: 0, right: 0, bottom: 0, left: 0, width: '100%', height: '100%', borderRadius: '50%', overflow: 'hidden' }}>
         <defs>
           <filter id={blurId} x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="1.4" /></filter>
         </defs>

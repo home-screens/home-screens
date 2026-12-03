@@ -187,8 +187,8 @@ export function DockLayout(props: DockLayoutProps) {
                 aria-hidden="true"
                 className="shrink-0 self-center bg-white/20"
                 style={m.vertical
-                  ? { height: 1, width: m.tile * 0.7, marginBlock: m.gap * 0.5 }
-                  : { width: 1, height: m.tile * 0.7, marginInline: m.gap * 0.5 }}
+                  ? { height: 1, width: m.tile * 0.7, marginTop: m.gap * 0.5, marginBottom: m.gap * 0.5 }
+                  : { width: 1, height: m.tile * 0.7, marginLeft: m.gap * 0.5, marginRight: m.gap * 0.5 }}
               />
             )}
             {extras && (

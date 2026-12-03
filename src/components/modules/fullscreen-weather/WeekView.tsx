@@ -198,5 +198,5 @@ function DayColumn({ p, day: d, index: i, last, range, marks }: DayProps) {
  *  than a background colour so it needs no alpha arithmetic on the accent. */
 function Tint({ p }: { p: WeatherViewProps }) {
   const { u } = p.scale;
-  return <div aria-hidden style={{ position: 'absolute', inset: 0, borderRadius: u * 1.6, background: p.accent, opacity: .07, pointerEvents: 'none' }} />;
+  return <div aria-hidden style={{ position: 'absolute', top: 0, right: 0, bottom: 0, left: 0, borderRadius: u * 1.6, background: p.accent, opacity: .07, pointerEvents: 'none' }} />;
 }

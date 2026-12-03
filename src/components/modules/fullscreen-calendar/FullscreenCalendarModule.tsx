@@ -878,7 +878,7 @@ ${heldPulseKeyframes('fsc-today-pulse', { rest: 0, peak: 1, periodMs: 4000 })}
 .fsc-today-pulse::after {
   content: '';
   position: absolute;
-  inset: 0;
+  top: 0; right: 0; bottom: 0; left: 0;
   border-radius: inherit;
   box-shadow: 0 0 8px 2px var(--cal-accent);
   pointer-events: none;

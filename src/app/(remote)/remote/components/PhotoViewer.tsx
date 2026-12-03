@@ -209,7 +209,7 @@ export default function PhotoViewer({
       onPointerCancel={() => { swipeRef.current = null; }}
       style={{
         position: 'fixed',
-        inset: 0,
+        top: 0, right: 0, bottom: 0, left: 0,
         zIndex: REMOTE_LAYERS.form,
         background: '#000',
         color: '#f5f5f5',

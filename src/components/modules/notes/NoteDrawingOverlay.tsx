@@ -19,6 +19,7 @@ import { WallOverlay } from '../shared/WallOverlay';
 import { wallTypingVars } from '../shared/wallTypingVars';
 import { AuthorBubble } from './AuthorBubble';
 import type { NoteAuthor } from './shared';
+import { aspectBox } from '@/lib/aspect-box';
 
 export const SHEET_THEME = getThemeTokens('charcoal');
 
@@ -92,7 +93,7 @@ export function NoteDrawingOverlay({ note, author, age, surface, accent, onClose
         {note.drawing ? (
           <div
             style={{
-              width: pageWidth, aspectRatio: '4 / 3', borderRadius: P(28), padding: P(10), boxSizing: 'border-box',
+              width: pageWidth, ...aspectBox(4, 3), borderRadius: P(28), padding: P(10), boxSizing: 'border-box',
               background: look.background, color: look.ink, boxShadow: `0 0 0 ${P(2)}px var(--wt-border)`,
             }}
           >

@@ -20,7 +20,7 @@ export function BarLayout(props: LayoutProps) {
     <div
       ref={boxRef}
       className="h-full w-full flex items-stretch"
-      style={{ paddingInline: m.pad, paddingBlock: m.pad * 0.75, gap: m.gap }}
+      style={{ paddingLeft: m.pad, paddingRight: m.pad, paddingTop: m.pad * 0.75, paddingBottom: m.pad * 0.75, gap: m.gap }}
       data-layout="bar"
     >
       {showPicker && <div className="flex items-center">{picker}</div>}

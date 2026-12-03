@@ -209,7 +209,7 @@ export function ListView({ config, settings, timeFormat, plan, savedMeals, weekD
                           <span
                             key={tag}
                             className="rounded-full py-px"
-                            style={{ backgroundColor: DIVIDER.default, opacity: TEXT_OPACITY.secondary, paddingInline: '0.5em' }}
+                            style={{ backgroundColor: DIVIDER.default, opacity: TEXT_OPACITY.secondary, paddingLeft: '0.5em', paddingRight: '0.5em' }}
                           >
                             {mealTagLabel(meal, tag, tCore)}
                           </span>

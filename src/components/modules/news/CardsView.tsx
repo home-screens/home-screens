@@ -14,6 +14,7 @@ import { StoryButton } from './StoryButton';
 import { Thumbnail } from './Thumbnail';
 import { UnavailableFooter } from './UnavailableFooter';
 import type { NewsViewProps } from './news-view-types';
+import { aspectBox } from '@/lib/aspect-box';
 
 /** Text block under each picture, in em of the module font. */
 const CARD_TEXT_EM = 4.4;
@@ -82,7 +83,7 @@ export default function CardsView({ items, config, t, locale, timezone, now, new
             return (
               <StoryButton key={newsItemKey(item)} item={item} onTap={onTap} className="flex flex-col gap-1 min-w-0 w-full">
                 {config.showImages && (
-                  <Thumbnail item={item} accentColor={config.accentColor} className="w-full" style={{ aspectRatio: '16 / 9' }} />
+                  <Thumbnail item={item} accentColor={config.accentColor} className="w-full" style={aspectBox(16, 9)} />
                 )}
                 <span className="font-semibold leading-snug" style={{ fontSize: '0.85em', ...clampLines(config.singleLineTitles ? 1 : 2) }}>
                   {item.title}

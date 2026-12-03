@@ -154,7 +154,7 @@ describe('FinancialCard sparkline modes', () => {
     // percentage width would stay content-box wide and the centered parent
     // would swallow the margins (a layout no-op).
     expect(row.style.alignSelf).toBe('stretch');
-    expect(row.style.marginInline).toBe('-0.25em');
+    expect(row.style.marginLeft).toBe('-0.25em');
     expect(row.className).not.toContain('w-full');
   });
 
@@ -165,7 +165,7 @@ describe('FinancialCard sparkline modes', () => {
     );
     const area = container.querySelector('.financial-sparkline-area') as HTMLElement;
     expect(area.style.alignSelf).toBe('stretch');
-    expect(area.style.marginInline).toBe('-0.25em');
+    expect(area.style.marginLeft).toBe('-0.25em');
     expect(area.className).not.toContain('w-full');
   });
 

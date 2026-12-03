@@ -7,6 +7,7 @@ import { TEXT_OPACITY } from '@/lib/constants';
 import { clockAlignmentStyle } from './alignment';
 import type { ClockViewProps } from './types';
 import { withAlpha } from '@/lib/hex-color';
+import { aspectBox } from '@/lib/aspect-box';
 
 /**
  * Progress clock — SVG ring showing how far through the day we are,
@@ -50,8 +51,8 @@ export default function ClockProgressView({ config, format24h, time, scaledFontS
       <div
         className="relative"
         style={fitToBox
-          ? { width: '70%', maxWidth: 280, aspectRatio: '1' }
-          : { width: scaledFontSize * 17.5, aspectRatio: '1', flexShrink: 0 }}
+          ? { width: '70%', maxWidth: 280, ...aspectBox(1, 1) }
+          : { width: scaledFontSize * 17.5, ...aspectBox(1, 1), flexShrink: 0 }}
       >
         {/* SVG Ring */}
         <svg

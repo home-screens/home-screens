@@ -64,7 +64,7 @@ export default function LivingSky({ scene, moonPhase, moonPlace = 'header' }: { 
   const size = box.width > 0 ? box : null;
 
   return (
-    <div ref={root} data-testid="fsw-sky" className={`fsw-sky fsw-sky-moon-${moonPlace}`} data-scene={current.scene.key} aria-hidden style={{ position: 'absolute', inset: 0, zIndex: 0, overflow: 'hidden', containerType: 'size' }}>
+    <div ref={root} data-testid="fsw-sky" className={`fsw-sky fsw-sky-moon-${moonPlace}`} data-scene={current.scene.key} aria-hidden style={{ position: 'absolute', top: 0, right: 0, bottom: 0, left: 0, zIndex: 0, overflow: 'hidden', containerType: 'size' }}>
       <Keyframes />
       {stacks.map((s, i) => (
         <Stack key={s.id} id={s.id} scene={s.scene} moonPhase={moonPhase} fadeIn={i > 0} onSettled={settled} size={size} />
@@ -99,7 +99,7 @@ function Stack({ id, scene, moonPhase, fadeIn, onSettled, size }: {
 
   return (
     <div style={{
-      position: 'absolute', inset: 0, background: SKY_BASES[scene.base],
+      position: 'absolute', top: 0, right: 0, bottom: 0, left: 0, background: SKY_BASES[scene.base],
       animation: fadeIn ? `fsw-sky-fade-in ${FADE_MS}ms ease both` : undefined,
     }}>
       {scene.stars && <Stars />}
@@ -190,10 +190,10 @@ const STAR_LAYERS = [
 function Stars() {
   return (
     <>
-      <div style={{ position: 'absolute', inset: 0, background: 'radial-gradient(60% 30% at 80% 20%, rgba(129,140,248,.22), transparent 70%)' }} />
+      <div style={{ position: 'absolute', top: 0, right: 0, bottom: 0, left: 0, background: 'radial-gradient(60% 30% at 80% 20%, rgba(129,140,248,.22), transparent 70%)' }} />
       {STAR_LAYERS.map((l, i) => (
         <div key={i} style={{
-          position: 'absolute', inset: 0, backgroundImage: 'url(/sky/stars.png)', backgroundRepeat: 'repeat',
+          position: 'absolute', top: 0, right: 0, bottom: 0, left: 0, backgroundImage: 'url(/sky/stars.png)', backgroundRepeat: 'repeat',
           backgroundSize: l.size, backgroundPosition: l.position, opacity: l.opacity,
         }} />
       ))}
@@ -267,7 +267,7 @@ function Mist({ night, sheet, width }: { night: boolean; sheet: string | null; w
   return (
     <>
       {MIST_LAYERS.map((l, i) => (
-        <div key={i} style={{ position: 'absolute', inset: 0, transform: l.mirror ? 'scale(-1, 1)' : undefined }}>
+        <div key={i} style={{ position: 'absolute', top: 0, right: 0, bottom: 0, left: 0, transform: l.mirror ? 'scale(-1, 1)' : undefined }}>
           <div style={{
             position: 'absolute', left: 0, top: 0, height: '100%', width: tileSpan(width, CLOUD_TILE_W),
             backgroundImage: sheet ? `url(${sheet})` : undefined, backgroundRepeat: 'repeat-x',
@@ -278,7 +278,7 @@ function Mist({ night, sheet, width }: { night: boolean; sheet: string | null; w
         </div>
       ))}
       <div style={{
-        position: 'absolute', inset: 0,
+        position: 'absolute', top: 0, right: 0, bottom: 0, left: 0,
         background: night
           ? 'linear-gradient(180deg, rgba(60,66,82,0) 0%, rgba(60,66,82,.3) 55%, rgba(70,76,92,.62) 100%)'
           : 'linear-gradient(180deg, rgba(160,168,182,0) 0%, rgba(160,168,182,.3) 55%, rgba(178,186,200,.62) 100%)',
@@ -329,7 +329,7 @@ function Snow({ height }: { height?: number }) {
   return (
     <>
       {SNOW_LAYERS.map((l) => (
-        <div key={l.file} style={{ position: 'absolute', inset: -l.amp, animation: `fsw-sky-sway-${l.amp} ${l.sway}s ease-in-out infinite alternate` }}>
+        <div key={l.file} style={{ position: 'absolute', top: -l.amp, right: -l.amp, bottom: -l.amp, left: -l.amp, animation: `fsw-sky-sway-${l.amp} ${l.sway}s ease-in-out infinite alternate` }}>
           <div style={{
             position: 'absolute', left: 0, top: 0, width: '100%', height: tileSpan(height, l.h),
             backgroundImage: `url(/sky/${l.file}.png)`, backgroundRepeat: 'repeat', backgroundSize: `${l.w}px ${l.h}px`, backgroundPosition: `${l.x}px 0`,

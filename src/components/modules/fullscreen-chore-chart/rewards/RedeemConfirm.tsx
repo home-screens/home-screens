@@ -67,7 +67,7 @@ export default function RedeemConfirm({ reward, memberName, balance, goal = null
       onPointerDown={touched}
       style={{
         position: 'absolute',
-        inset: 0,
+        top: 0, right: 0, bottom: 0, left: 0,
         background: 'rgba(0,0,0,0.55)',
         display: 'flex',
         alignItems: 'center',

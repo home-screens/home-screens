@@ -130,7 +130,7 @@ function PhotoGrid({ items, selecting, selected, usedAlone, onOpen, onToggle }: 
               <span
                 aria-hidden="true"
                 // The fixed amber, not the page ink: the ring sits on the photo, not on the theme's background.
-                style={{ position: 'absolute', inset: 0, borderRadius: 8, boxShadow: `inset 0 0 0 3px ${REMOTE_ACCENT}`, pointerEvents: 'none' }}
+                style={{ position: 'absolute', top: 0, right: 0, bottom: 0, left: 0, borderRadius: 8, boxShadow: `inset 0 0 0 3px ${REMOTE_ACCENT}`, pointerEvents: 'none' }}
               />
             )}
           </button>

@@ -292,7 +292,7 @@ function Track({ blocks, gaps, fromHour, nowX, x, fontSize, scale, height, fmtLe
                 display: 'flex', alignItems: 'center', justifyContent: 'center',
                 fontSize: fontSize * 0.85, fontWeight: 700, color: 'var(--cal-text-primary)', whiteSpace: 'nowrap', overflow: 'hidden',
                 background: 'var(--cal-surface)', borderRadius: scale.bu * 0.6, margin: `${inset}px 0`,
-                paddingInline: fontSize * 0.5, width: 'fit-content', marginInline: 'auto', alignSelf: 'center',
+                paddingLeft: fontSize * 0.5, paddingRight: fontSize * 0.5, width: 'fit-content', marginLeft: 'auto', marginRight: 'auto', alignSelf: 'center',
               }}>
                 {fmtLen(ahead)}
               </span>

@@ -173,7 +173,7 @@ export default function ChoreRow({
           aria-hidden="true"
           style={{
             position: 'absolute',
-            inset: 0,
+            top: 0, right: 0, bottom: 0, left: 0,
             background: 'var(--hs-bg-card)',
             transformOrigin: 'bottom',
             transform: `scaleY(${hold.progress})`,
@@ -214,7 +214,7 @@ export default function ChoreRow({
           <span
             role="status"
             style={{
-              position: 'absolute', inset: 0, display: 'flex', alignItems: 'center',
+              position: 'absolute', top: 0, right: 0, bottom: 0, left: 0, display: 'flex', alignItems: 'center',
               fontSize: 13, color: checkedColor, fontWeight: 600, lineHeight: 1.25,
             }}
           >

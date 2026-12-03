@@ -64,7 +64,7 @@ export default function MobileColorPicker({
             aria-label={t('mobileColorPicker.customColorTitle')}
             value={value}
             onChange={(e) => onChange(e.target.value)}
-            style={{ opacity: 0, width: '100%', height: '100%', inset: 0, position: 'absolute', cursor: 'pointer' }}
+            style={{ opacity: 0, width: '100%', height: '100%', top: 0, right: 0, bottom: 0, left: 0, position: 'absolute', cursor: 'pointer' }}
           />
         </label>
       </div>

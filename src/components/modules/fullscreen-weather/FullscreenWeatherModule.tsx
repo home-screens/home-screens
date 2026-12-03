@@ -241,7 +241,7 @@ export default function FullscreenWeatherModule({
     <div
       data-testid="fsw-sky"
       data-scene="still"
-      style={{ position: 'absolute', inset: 0, zIndex: 0, background: skyBackground(skyCondition, theme.isDark) }}
+      style={{ position: 'absolute', top: 0, right: 0, bottom: 0, left: 0, zIndex: 0, background: skyBackground(skyCondition, theme.isDark) }}
     />
   ) : null;
 

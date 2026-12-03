@@ -63,11 +63,11 @@ export default function PathTimerView({
       data-testid="timer-view"
       data-timer-view="path"
       style={{
-        position: 'absolute', inset: 0, color: '#fff', overflow: 'hidden',
+        position: 'absolute', top: 0, right: 0, bottom: 0, left: 0, color: '#fff', overflow: 'hidden',
         background: 'radial-gradient(140% 100% at 80% 0%, #2b1f5e 0%, #1a1440 45%, #100c2a 100%)',
       }}
     >
-      <div style={{ position: 'absolute', inset: 0, backgroundImage: starBackground }} />
+      <div style={{ position: 'absolute', top: 0, right: 0, bottom: 0, left: 0, backgroundImage: starBackground }} />
 
       <div style={{ position: 'relative', height: '100%', display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
         <div style={{ paddingTop: 110 * s, textAlign: 'center' }}>
@@ -118,10 +118,10 @@ export default function PathTimerView({
               alignItems: 'center', justifyContent: 'center', textAlign: 'center',
             }}
           >
-            <div style={{ position: 'absolute', inset: 0, borderRadius: '50%', background: 'rgba(255,255,255,0.12)', WebkitMask: ringMask, mask: ringMask }} />
+            <div style={{ position: 'absolute', top: 0, right: 0, bottom: 0, left: 0, borderRadius: '50%', background: 'rgba(255,255,255,0.12)', WebkitMask: ringMask, mask: ringMask }} />
             <div
               style={{
-                position: 'absolute', inset: 0, borderRadius: '50%',
+                position: 'absolute', top: 0, right: 0, bottom: 0, left: 0, borderRadius: '50%',
                 background: nudge
                   ? `conic-gradient(from 0deg, #fbbf24, #f59e0b ${deg}deg, transparent ${deg}deg)`
                   : `conic-gradient(from 0deg, #fbbf24, #f472b6 ${deg}deg, transparent ${deg}deg)`,

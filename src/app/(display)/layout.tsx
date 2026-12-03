@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from 'next';
 import '@/app/globals.css';
+import AspectRatioFallback from '@/components/display/AspectRatioFallback';
 import ColorMixFallback from '@/components/display/ColorMixFallback';
 import PluginGlobals from '@/components/PluginGlobals';
 import { readConfig } from '@/lib/config';
@@ -53,6 +54,7 @@ export default async function DisplayLayout({ children }: { children: React.Reac
           so its layout effect installs the SDK before plugins load. */}
       <PluginGlobals />
       <ColorMixFallback />
+      <AspectRatioFallback />
       {children}
     </I18nProvider>
   );

@@ -134,7 +134,7 @@ function FlipCard({
       {/* ── Inner shadow overlay ── */}
       <div
         style={{
-          position: 'absolute', inset: 0, borderRadius: 6,
+          position: 'absolute', top: 0, right: 0, bottom: 0, left: 0, borderRadius: 6,
           boxShadow: 'inset 0 1px 3px rgba(0,0,0,0.4), inset 0 -1px 3px rgba(0,0,0,0.2)',
           pointerEvents: 'none',
           zIndex: 5,

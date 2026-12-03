@@ -109,7 +109,7 @@ export default function FormOverlay({
       style={{
         outline: 'none',
         position: 'fixed',
-        inset: 0,
+        top: 0, right: 0, bottom: 0, left: 0,
         zIndex: REMOTE_LAYERS[layer],
         backgroundColor: 'var(--hs-bg-body)',
         display: 'flex',

@@ -107,7 +107,7 @@ export default function Screensaver({ mode, timezone, timeFormat }: ScreensaverP
     <div
       style={{
         position: 'absolute',
-        inset: 0,
+        top: 0, right: 0, bottom: 0, left: 0,
         zIndex: DISPLAY_LAYERS.screensaver,
         pointerEvents: 'none',
       }}
