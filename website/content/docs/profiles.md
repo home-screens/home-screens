@@ -274,6 +274,24 @@ The display shows pagination dots at the bottom when there are multiple screens 
 
 ---
 
+### Keys on a keyboard or remote
+
+A display without a touchscreen can be worked from a small keyboard, a programmable button pad or a remote that sends ordinary keys. Plug it into the Pi (or pair it) and these keys work straight away, with nothing to set up:
+
+| Key | What it does |
+|---|---|
+| **Right arrow** or **Page Down** | Next screen |
+| **Left arrow** or **Page Up** | Previous screen |
+| **Up arrow**, **+** or the brightness-up key | A step brighter |
+| **Down arrow**, **-** or the brightness-down key | A step dimmer (it stops one step above black) |
+| **S** | Sleep |
+| **Escape** or the browser's Back key | Back from a screen that was opened |
+| Any key | Wakes a sleeping or dimmed display |
+
+The key that wakes the display only wakes it; press again to do something. Holding an arrow down changes the screen once, and holding a brightness key keeps stepping. While a screen that was opened is up, the left and right keys go back, as a sideways flick does. Keys do nothing while a recipe card or another sheet is open on the wall, and a key typed into a box on the wall goes to the box.
+
+A button pad that can be programmed (most three-button pads can) only needs each button set to one of the keys above. A remote may send keys of its own that are not in the table: its volume buttons, for example, do nothing here. The keys are fixed and cannot be changed in the editor.
+
 ## Sleep schedule
 
 The sleep system controls when the display dims or turns off entirely. It is configured in **Settings > Screen > Sleep & dimming**. The form groups the controls into four sections: what happens when nobody's using the display, what happens every day at set times, how the dimmed state looks, and what happens while it is turned off. A 24-hour preview bar shows the resulting day at a glance.

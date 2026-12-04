@@ -38,6 +38,8 @@ import { useScreenRotationTimer } from './useScreenRotationTimer';
 import { usePauseRotation } from './usePauseRotation';
 import { useScreenTransition } from './useScreenTransition';
 import { useSwipeNavigation } from './useSwipeNavigation';
+import { useKeyNavigation } from './useKeyNavigation';
+import { steppedWallBrightness } from '@/lib/wall-keys';
 import { interactionIsHeld, releaseRotationHold, useInteractionHeld, useRotationHeld } from '@/lib/interaction-hold';
 import { useTapRotationHold } from './useTapRotationHold';
 import { resolveScreenDuration } from '@/lib/resolve-screen-duration';
@@ -514,7 +516,7 @@ export default function ScreenRotator({ screens: initialScreens, settings: initi
 
   // Status reports name the takeover screen when one is pinned, so the
   // editor's "currently showing" readout stays truthful during a rule firing.
-  const { displayState, dimOpacity, brightnessOverride, wake, forceSleep } = useDisplayControl({
+  const { displayState, dimOpacity, brightnessOverride, wake, forceSleep, setBrightness } = useDisplayControl({
     // A preview window ignores the sleep schedule: it exists to show a
     // screen, and a black rectangle at 10 PM reads as "it's broken".
     sleep: preview ? undefined : settings.sleep,
@@ -819,6 +821,36 @@ export default function ScreenRotator({ screens: initialScreens, settings: initi
       setWallTouchGate(null);
     };
   }, []);
+
+  // Keys for a wall with a small keyboard or a remote in place of a
+  // touchscreen. The same gates as a touch: the key that wakes the wall only
+  // wakes it, and nothing moves while a recipe card or a sheet is up. Each
+  // action does what its flick, dot or Display Control button does.
+  useKeyNavigation({
+    enabled: !preview,
+    mayAct: () => contentIsLiveRef.current && Date.now() >= wakeGuardUntilRef.current && !interactionIsHeld(),
+    onAction: (action) => {
+      switch (action) {
+        case 'next-screen':
+        case 'prev-screen':
+          if (opened) { returnFromOpened(); return; }
+          if (action === 'next-screen') nextScreen(); else prevScreen();
+          resetRotation();
+          clearPause();
+          return;
+        case 'brightness-up':
+        case 'brightness-down':
+          setBrightness(steppedWallBrightness(brightnessOverride ?? 100, action));
+          return;
+        case 'sleep':
+          forceSleep();
+          return;
+        case 'back':
+          if (opened) returnFromOpened();
+          return;
+      }
+    },
+  });
 
   // Rotation timer: schedules a single setTimeout per screen using the
   // screen's resolved duration. Sticky screens (0) skip scheduling entirely.

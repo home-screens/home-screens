@@ -181,5 +181,7 @@ export function useDisplayControl({
   // or wakes the display identically to the remote button (both hold off a
   // scheduled sleep window: rules via RULE_WAKE_HOLD_MS, plain wakes via the
   // configured wakeHoldMinutes).
-  return { displayState, dimOpacity, brightnessOverride, wake, forceSleep };
+  // `setBrightness` is for the wall's own keys (useKeyNavigation), the same
+  // setter the remote's brightness command reaches.
+  return { displayState, dimOpacity, brightnessOverride, wake, forceSleep, setBrightness: setRemoteBrightness };
 }
