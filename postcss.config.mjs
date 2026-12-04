@@ -6,7 +6,11 @@ const TV_EMPTY_FALLBACKS = path.join(process.cwd(), "postcss", "tv-empty-fallbac
 const TV_PLAIN_SIDES = path.join(process.cwd(), "postcss", "tv-plain-sides.cjs");
 const config = {
   plugins: {
-    "@tailwindcss/postcss": {},
+    // Outside a build, `optimize` makes Tailwind flatten nested rules the way
+    // a build already does: the cascade-layers step below drops a nested
+    // `@supports` whole, which turned every tinted colour
+    // (`bg-hs-warning/10`) solid under `next dev`. A build keeps its default.
+    "@tailwindcss/postcss": process.env.NODE_ENV === "production" ? {} : { optimize: { minify: false } },
     // Gives browsers before Chromium 111 a form of Tailwind's optional
     // filter, backdrop and digit parts that they accept.
     [TV_EMPTY_FALLBACKS]: {},

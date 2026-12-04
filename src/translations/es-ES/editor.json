@@ -2810,6 +2810,8 @@
       "viewport": "Área visible",
       "browser": "Navegador",
       "notChromium": "Otro navegador",
+      "oldBrowserNote": "El navegador de esta pantalla es antiguo, así que algunas cosas pueden verse mal. El navegador propio de un televisor no se puede actualizar.",
+      "oldBrowserWhatToDo": "Qué hacer",
       "lastSeen": "Visto por última vez",
       "timeAgo": "hace {age}",
       "noDisplayPrefix": "Ningún display conectado. Abre",

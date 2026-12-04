@@ -64,3 +64,25 @@ describe('Stats Display card state pill', () => {
     expect(screen.getByText('Offline').getAttribute('data-status-pill')).toBe('neutral');
   });
 });
+
+describe('Stats Display card old browser note', () => {
+  function withBrowser(chromiumVersion: string | null): DisplayStatus {
+    return {
+      ...status('active'),
+      browserStats: { viewportWidth: 1920, viewportHeight: 1080, devicePixelRatio: 1, chromiumVersion },
+    } as unknown as DisplayStatus;
+  }
+
+  it('says so, with a way out, when the wall runs an older Chromium than it is built for', () => {
+    renderCard(withBrowser('79.0.3945.79'));
+    const note = screen.getByTestId('display-old-browser');
+    expect(note.textContent).toContain("This screen's browser is old");
+    const link = screen.getByRole('link', { name: 'What to do' });
+    expect(link.getAttribute('href')).toContain('/docs/troubleshooting#the-wall-looks-wrong-in-a-tvs-own-browser');
+  });
+
+  it.each([['85.0.4183.0'], ['153.0.0.0'], [null]])('stays quiet for %s', (version) => {
+    renderCard(withBrowser(version));
+    expect(screen.queryByTestId('display-old-browser')).toBeNull();
+  });
+});

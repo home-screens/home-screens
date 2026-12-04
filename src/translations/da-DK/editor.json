@@ -2810,6 +2810,8 @@
       "viewport": "Visningsområde",
       "browser": "Browser",
       "notChromium": "En anden browser",
+      "oldBrowserNote": "Browseren på denne skærm er gammel, så noget kan se forkert ud. Et tv's egen browser kan ikke opdateres.",
+      "oldBrowserWhatToDo": "Det kan du gøre",
       "lastSeen": "Sidst set",
       "timeAgo": "for {age} siden",
       "noDisplayPrefix": "Intet display er forbundet. Åbn",

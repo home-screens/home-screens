@@ -2810,6 +2810,8 @@
       "viewport": "Weergavevenster",
       "browser": "Browser",
       "notChromium": "Andere browser",
+      "oldBrowserNote": "De browser van dit scherm is oud, dus sommige dingen zien er misschien verkeerd uit. De eigen browser van een tv kan niet worden bijgewerkt.",
+      "oldBrowserWhatToDo": "Wat je kunt doen",
       "lastSeen": "Laatst gezien",
       "timeAgo": "{age} geleden",
       "noDisplayPrefix": "Geen scherm verbonden. Open",

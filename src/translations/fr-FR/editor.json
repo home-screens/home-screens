@@ -2810,6 +2810,8 @@
       "viewport": "Zone d’affichage",
       "browser": "Navigateur",
       "notChromium": "Autre navigateur",
+      "oldBrowserNote": "Le navigateur de cet écran est ancien, donc certaines choses peuvent mal s'afficher. Le navigateur d'un téléviseur ne peut pas être mis à jour.",
+      "oldBrowserWhatToDo": "Que faire",
       "lastSeen": "Vu pour la dernière fois",
       "timeAgo": "il y a {age}",
       "noDisplayPrefix": "Aucun affichage connecté. Ouvrez",

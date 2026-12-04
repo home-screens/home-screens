@@ -126,6 +126,8 @@ case "$cmd" in
         [ ! -f "$root/$f" ] || cp "$root/$f" "$sb/$f"
       done
       ln -s "$root/node_modules" "$sb/node_modules"
+      # postcss.config.mjs loads its own plugins from postcss/ by full path.
+      [ ! -d "$root/postcss" ] || ln -s "$root/postcss" "$sb/postcss"
     fi
     link_public "$root" "$sb"
 

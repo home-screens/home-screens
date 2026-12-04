@@ -2810,6 +2810,8 @@
       "viewport": "Viewport",
       "browser": "Browser",
       "notChromium": "Another browser",
+      "oldBrowserNote": "This screen's browser is old, so some things may look wrong. A TV's own browser can't be updated.",
+      "oldBrowserWhatToDo": "What to do",
       "lastSeen": "Last seen",
       "timeAgo": "{age} ago",
       "noDisplayPrefix": "No display connected. Open",

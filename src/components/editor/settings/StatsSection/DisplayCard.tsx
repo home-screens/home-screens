@@ -8,6 +8,10 @@ import type { DisplayStatus } from '@/lib/display-commands';
 import { SectionIcon } from './shared/SectionIcon';
 import StatusPill from '@/components/ui/StatusPill';
 import type { StatusTone } from '@/components/ui/StatusDot';
+import Notice from '@/components/ui/Notice';
+import { isWallBrowserTooOld } from '@/lib/wall-browser-floor';
+
+const OLD_BROWSER_DOCS = 'https://homescreens.dev/docs/troubleshooting#the-wall-looks-wrong-in-a-tvs-own-browser';
 
 /** How the pill reads for what a display last said it was doing. */
 const DISPLAY_STATE: Record<DisplayStatus['displayState'], { tone: StatusTone; key: string }> = {
@@ -102,6 +106,15 @@ export function DisplayCard({
               <div className="text-hs-text-secondary font-mono truncate">
                 {displayStatus.browserStats.chromiumVersion ? `Chromium ${displayStatus.browserStats.chromiumVersion}` : t('settings.statsSection.notChromium')}
               </div>
+
+              {isWallBrowserTooOld(displayStatus.browserStats.chromiumVersion) && (
+                <Notice tone="warning" size="sm" className="col-span-2" testId="display-old-browser">
+                  {t('settings.statsSection.oldBrowserNote')}{' '}
+                  <a href={OLD_BROWSER_DOCS} target="_blank" rel="noopener noreferrer" className="underline">
+                    {t('settings.statsSection.oldBrowserWhatToDo')}
+                  </a>
+                </Notice>
+              )}
             </>
           )}
 
