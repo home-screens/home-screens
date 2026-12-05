@@ -244,7 +244,9 @@ node -e "
         displayWidth: 0, displayHeight: 0,
         latitude: 0, longitude: 0,
         weather: { provider: 'open-meteo', latitude: 0, longitude: 0, units: 'imperial' },
-        calendar: { googleCalendarId: '', googleCalendarIds: [], daysAhead: 7 }
+        calendar: { googleCalendarId: '', googleCalendarIds: [], daysAhead: 7 },
+        autoBackup: { enabled: true },
+        backupReminder: { enabled: true, intervalDays: 7 }
       },
       screens: [{ id: 'default', name: 'Screen 1', backgroundImage: '', modules: [] }]
     };

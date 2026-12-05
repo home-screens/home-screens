@@ -874,7 +874,8 @@
     "deleteTitle": "Slet “{name}”?",
     "removeTitle": "Fjern “{name}”?",
     "clearTitle": "Ryd “{name}”?",
-    "cantUndo": "Det kan ikke fortrydes."
+    "cantUndo": "Det kan ikke fortrydes.",
+    "backupFirst": "Der gemmes først en sikkerhedskopi på hubben. Fortryder du, kan du gendanne den under {place} på en computer."
   },
   "lists": {
     "removeDoneTitle": {

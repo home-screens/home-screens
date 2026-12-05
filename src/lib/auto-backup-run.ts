@@ -296,6 +296,43 @@ async function runLocked(reason: RunReason, now: Date): Promise<RunOutcome> {
   return { ran: true, ok: true, state };
 }
 
+/**
+ * A copy this recent already holds what is about to go, so a second removal
+ * a moment later does not write another: clearing out three old lists must
+ * not push three days of backups out of "Keep the last".
+ */
+export const REMOVAL_COPY_WINDOW_MS = 10 * 60_000;
+
+/**
+ * Save one copy on the hub before a person, a group or a list is removed,
+ * whether or not automatic backups are switched on, so "Removed the wrong
+ * one" has a way back. Settings and family data only: no pictures, and
+ * nothing is sent to the storage folder, so the removal does not wait on a
+ * slow upload. The schedule's own record is left alone.
+ *
+ * Never throws and never stops the removal: with no room for a copy, the
+ * person still asked for the thing to go.
+ */
+export async function saveCopyBeforeRemoval(what: 'person' | 'group' | 'list', now: Date = new Date()): Promise<void> {
+  if (lock.running || isUpgradeRunning()) return;
+  lock.running = true;
+  try {
+    const newest = (await listAutoBackups())[0];
+    if (newest && Math.abs(now.getTime() - Date.parse(newest.savedAt)) < REMOVAL_COPY_WINDOW_MS) return;
+    const config = await readConfig();
+    const settings = resolveAutoBackupSettings(config.settings?.autoBackup);
+    const written = await saveCopy(now, settings.includeKeys, 'off', settings.keep, config.settings?.timezone);
+    audit({ action: 'auto_backup', result: 'ok', reason: 'before-removal', file: written.name });
+    log.info(`Saved ${written.name} before a ${what} was removed`);
+  } catch (err) {
+    const code = errorCode(err);
+    log.warn(`Could not save a copy before a ${what} was removed (${code}):`, errorDetail(err));
+    audit({ action: 'auto_backup', result: 'failed', reason: 'before-removal', code });
+  } finally {
+    lock.running = false;
+  }
+}
+
 /** A failed upload waits this long before the scheduler sends it again. */
 export const OFFSITE_RETRY_MINUTES = 60;
 

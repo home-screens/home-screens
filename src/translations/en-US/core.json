@@ -874,7 +874,8 @@
     "deleteTitle": "Delete “{name}”?",
     "removeTitle": "Remove “{name}”?",
     "clearTitle": "Clear “{name}”?",
-    "cantUndo": "This can't be undone."
+    "cantUndo": "This can't be undone.",
+    "backupFirst": "A backup is saved on the hub first. If you change your mind, restore it under {place} on a computer."
   },
   "lists": {
     "removeDoneTitle": {

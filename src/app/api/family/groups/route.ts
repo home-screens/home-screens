@@ -1,12 +1,19 @@
 import { NextResponse } from 'next/server';
 import type { NextRequest } from 'next/server';
 import { withAuth, parseJsonBody } from '@/lib/api-utils';
-import { replaceFamilyGroups } from '@/lib/family-data';
+import { readFamilyData, replaceFamilyGroups } from '@/lib/family-data';
+import { saveCopyBeforeRemoval } from '@/lib/auto-backup-run';
 
 export const dynamic = 'force-dynamic';
 
 export const PUT = withAuth(async (request: NextRequest) => {
   const body = await parseJsonBody<Parameters<typeof replaceFamilyGroups>[0]>(request);
   if (body instanceof NextResponse) return body;
+  // A group that goes comes off the chores that named it, so the hub keeps a copy first.
+  if (Array.isArray(body?.groups)) {
+    const kept = new Set(body.groups.map((group) => group?.id));
+    const { groups = [] } = await readFamilyData();
+    if (groups.some((group) => !kept.has(group.id))) await saveCopyBeforeRemoval('group');
+  }
   return NextResponse.json(await replaceFamilyGroups(body));
 }, 'Your groups could not be saved. Try again in a moment.');

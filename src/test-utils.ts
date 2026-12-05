@@ -46,6 +46,8 @@ export function makeTestSettings(overrides: Partial<GlobalSettings> = {}): Globa
     longitude: 0,
     weather: { provider: 'open-meteo', units: 'imperial' },
     calendar: { googleCalendarIds: [], icalSources: [], daysAhead: 7 },
+    autoBackup: { enabled: true },
+    backupReminder: { enabled: true, intervalDays: 7 },
     ...overrides,
   };
 }

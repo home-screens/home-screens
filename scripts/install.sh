@@ -644,7 +644,9 @@ try { c = JSON.parse(fs.readFileSync(configFile, 'utf-8')); } catch {
       displayWidth: 1080, displayHeight: 1920, displayTransform: '90',
       latitude: 0, longitude: 0,
       weather: { provider: 'open-meteo', units: 'imperial' },
-      calendar: { googleCalendarIds: [], daysAhead: 7 }
+      calendar: { googleCalendarIds: [], daysAhead: 7 },
+      autoBackup: { enabled: true },
+      backupReminder: { enabled: true, intervalDays: 7 }
     },
     screens: [{ id: 'default', name: 'Screen 1', backgroundImage: '', modules: [] }]
   };

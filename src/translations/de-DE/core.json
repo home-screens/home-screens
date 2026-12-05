@@ -874,7 +874,8 @@
     "deleteTitle": "„{name}“ löschen?",
     "removeTitle": "„{name}“ entfernen?",
     "clearTitle": "„{name}“ leeren?",
-    "cantUndo": "Das lässt sich nicht rückgängig machen."
+    "cantUndo": "Das lässt sich nicht rückgängig machen.",
+    "backupFirst": "Vorher wird ein Backup auf dem Hub gespeichert. Wenn du es dir anders überlegst, stelle es unter {place} an einem Computer wieder her."
   },
   "lists": {
     "removeDoneTitle": {

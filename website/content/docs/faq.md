@@ -92,11 +92,11 @@ Go to **Settings > Backups & data** and, under **Save or restore a file**, click
 
 Your API keys and connected accounts are left out unless you ask for them. Tick **Include my keys and connected accounts** to add them, and **Protect them with a password** to lock them inside the file. You will need an editor password set first (Settings > Security). See [Backing up your keys](/docs/configuration#backing-up-your-keys) for what that covers and what happens if you forget the password.
 
-**Backup reminder** on the same page nags you when you have not backed up in a while; pick how many days under **Remind after**.
+**Backup reminder** on the same page nags you when you have not backed up in a while; pick how many days under **Remind after**. A new install starts with it on, set to a week. A hub set up before version 1.17 keeps it the way you left it.
 
 ### Can Home Screens back up by itself?
 
-Yes. Under **Settings > Backups & data > Automatic backups**, switch on **Back up by itself** and pick how often and at what time. The hub keeps the newest few backups (**Keep the last**) and lists them with **Download**, **Restore** and **Delete**.
+Yes, and a new install already does: every day at 3:00 AM, keeping the last seven. A hub set up before version 1.17 keeps it off until you switch it on. Under **Settings > Backups & data > Automatic backups**, switch on **Back up by itself** and pick how often and at what time. The hub keeps the newest few backups (**Keep the last**) and lists them with **Download**, **Restore** and **Delete**.
 
 A backup that stays on the hub is lost if the hub's memory card fails, so send each one somewhere else too: a **Storage folder**, which is a network share on a NAS, Windows PC or Mac (SMB) or a folder on Nextcloud or other WebDAV storage, or a **Private download link** that a home server or NAS fetches on its own schedule. Until a copy has left the hub, the backup reminder keeps reminding you. NFS and SFTP are not built in: NFS needs the hub to mount the share with administrator rights, so point a NAS task at the download link instead. [All the details](/docs/configuration#automatic-backups).
 

@@ -874,7 +874,8 @@
     "deleteTitle": "¿Eliminar «{name}»?",
     "removeTitle": "¿Quitar «{name}»?",
     "clearTitle": "¿Vaciar «{name}»?",
-    "cantUndo": "No se puede deshacer."
+    "cantUndo": "No se puede deshacer.",
+    "backupFirst": "Antes se guarda una copia en el hub. Si cambias de idea, restáurala en {place} desde un ordenador."
   },
   "lists": {
     "removeDoneTitle": {

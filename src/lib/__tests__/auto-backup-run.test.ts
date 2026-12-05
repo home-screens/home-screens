@@ -46,7 +46,7 @@ vi.mock('@/lib/backup-archive', async (importActual) => {
   };
 });
 
-import { JSON_FREE_SPACE_MARGIN, isAutoBackupRunning, retryPendingUpload, runAutoBackup } from '../auto-backup-run';
+import { JSON_FREE_SPACE_MARGIN, REMOVAL_COPY_WINDOW_MS, isAutoBackupRunning, retryPendingUpload, runAutoBackup, saveCopyBeforeRemoval } from '../auto-backup-run';
 import { RESTORE_FREE_SPACE_MARGIN } from '../backup-pictures';
 import { readAutoBackupState, startOffsiteRecord, updateAutoBackupState, EMPTY_AUTO_BACKUP_STATE } from '../auto-backup-state';
 import { autoBackupSecretsStore, updateAutoBackupSecrets } from '../auto-backup-secrets';
@@ -359,5 +359,56 @@ describe('sending a copy to the storage folder', () => {
     expect(mocks.uploadFile).not.toHaveBeenCalled();
     expect((await readAutoBackupState()).offsite.lastOkAt).toBeNull();
     expect((await readConfig()).settings.autoBackup?.enabled).toBe(true);
+  });
+});
+
+describe('saveCopyBeforeRemoval', () => {
+  /** Make every copy on the hub look `ms` old. */
+  async function age(ms: number): Promise<void> {
+    const then = new Date(Date.now() - ms);
+    for (const name of await folderNames()) await fs.utimes(path.join(autoBackupRoot(), name), then, then);
+  }
+
+  it('saves a copy with automatic backups off, and leaves the schedule record alone', async () => {
+    await configure({ enabled: false, pictures: 'all' });
+    await saveCopyBeforeRemoval('person');
+    const names = await folderNames();
+    expect(names).toHaveLength(1);
+    expect(names[0]).toMatch(/\.json$/);
+    expect((await readCopy(names[0]))._type).toBe('home-screens-backup');
+    expect(await readAutoBackupState()).toMatchObject({ lastOkAt: null, lastAttemptAt: null, lastFile: null });
+    expect(mocks.uploadFile).not.toHaveBeenCalled();
+    expect(isAutoBackupRunning()).toBe(false);
+  });
+
+  it('lets a second removal a moment later share the first copy', async () => {
+    await saveCopyBeforeRemoval('list');
+    await saveCopyBeforeRemoval('list');
+    expect(await folderNames()).toHaveLength(1);
+  });
+
+  it('saves another once the last copy is older than the window, inside "Keep the last"', async () => {
+    await configure({ keep: 1 });
+    await saveCopyBeforeRemoval('group', new Date('2026-11-16T09:00:00Z'));
+    const [first] = await folderNames();
+    await age(REMOVAL_COPY_WINDOW_MS + 60_000);
+    await saveCopyBeforeRemoval('group');
+    const names = await folderNames();
+    expect(names).toHaveLength(1);
+    expect(names[0]).not.toBe(first);
+  });
+
+  it('never throws when there is no room, so the removal still happens', async () => {
+    mocks.freeBytes.mockResolvedValue(1024);
+    await expect(saveCopyBeforeRemoval('person')).resolves.toBeUndefined();
+    expect(await folderNames()).toEqual([]);
+    expect((await readAutoBackupState()).lastError).toBeNull();
+    expect(isAutoBackupRunning()).toBe(false);
+  });
+
+  it('stands aside during an update', async () => {
+    mocks.isUpgradeRunning.mockReturnValue(true);
+    await saveCopyBeforeRemoval('person');
+    expect(await folderNames()).toEqual([]);
   });
 });

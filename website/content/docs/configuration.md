@@ -407,7 +407,7 @@ A clean config exits with status `0` and a "Config is valid" summary. Any errors
 
 ### Automatic backups
 
-Switch on **Back up by itself** under **Settings > Backups & data > Automatic backups** and Home Screens saves a backup on its own. Nothing to remember, and no browser needs to be open.
+Switch on **Back up by itself** under **Settings > Backups & data > Automatic backups** and Home Screens saves a backup on its own. Nothing to remember, and no browser needs to be open. A new install starts with it on (every day at 3:00 AM, keeping the last seven, without pictures or keys) and with the backup reminder on. A hub set up before version 1.17 keeps both the way they were.
 
 - **How often**: every day, every week or every month, counted from the last backup that worked. A weekly backup lands on whichever day the first one was made.
 - **Time**: pick a time when nobody is using the screens (3:00 AM to start with). A hub that was switched off at that time backs up as soon as it is on again.
@@ -416,6 +416,8 @@ Switch on **Back up by itself** under **Settings > Backups & data > Automatic ba
 - **Include my keys and connected accounts**: your keys, always locked with a backup password, because these backups can leave your home. It needs an editor password (Settings > Security) and a backup password, which you choose once and Home Screens keeps on the hub. Until both are set, backups are saved without your keys and the page says so. Write the backup password down somewhere safe: you need it to put the keys back on another hub.
 
 **Back up now** saves one straight away. Under **Backups on this hub** each backup has **Download**, **Restore** and **Delete**. Restore works like **Restore from a file**, and the backup stays in the list afterwards. A backup with keys offers **Use the saved backup password**, so you do not have to type it.
+
+Home Screens also saves one backup, without pictures, just before you remove a person or a group from the family or delete a list, whether or not automatic backups are on. It shows under **Backups on this hub** like any other and counts toward **Keep the last**. Several removals within ten minutes share one backup. Restoring it puts everything back to that moment, so anything changed since then is lost.
 
 If a backup does not work, the page says why and when it tries again: an hour later, up to three times a day. The editor shows a notice, and the family remote shows one too, saying to open Settings on a computer.
 

@@ -67,7 +67,7 @@ type AuditEvent =
   | { action: 'credential_backup_export'; encrypted: boolean; sections: number }
   | { action: 'credential_backup_denied'; ip: string }
   | { action: 'credential_backup_restore'; sections: number; skipped: string[] }
-  | { action: 'auto_backup'; result: 'ok' | 'failed'; reason: 'schedule' | 'manual'; file?: string; keys?: boolean; pictures?: number; code?: string }
+  | { action: 'auto_backup'; result: 'ok' | 'failed'; reason: 'schedule' | 'manual' | 'before-removal'; file?: string; keys?: boolean; pictures?: number; code?: string }
   | { action: 'auto_backup_offsite'; result: 'ok' | 'failed'; code?: string }
   | { action: 'auto_backup_pulled'; ip: string; file: string }
   | { action: 'auto_backup_pull_denied'; ip: string }

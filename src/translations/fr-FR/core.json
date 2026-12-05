@@ -874,7 +874,8 @@
     "deleteTitle": "Supprimer « {name} » ?",
     "removeTitle": "Retirer « {name} » ?",
     "clearTitle": "Vider « {name} » ?",
-    "cantUndo": "Impossible de revenir en arrière."
+    "cantUndo": "Impossible de revenir en arrière.",
+    "backupFirst": "Une sauvegarde est d'abord enregistrée sur le hub. Si vous changez d'avis, restaurez-la dans {place} sur un ordinateur."
   },
   "lists": {
     "removeDoneTitle": {

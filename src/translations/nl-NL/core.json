@@ -874,7 +874,8 @@
     "deleteTitle": "“{name}” verwijderen?",
     "removeTitle": "“{name}” weghalen?",
     "clearTitle": "“{name}” leegmaken?",
-    "cantUndo": "Dit kan niet ongedaan worden gemaakt."
+    "cantUndo": "Dit kan niet ongedaan worden gemaakt.",
+    "backupFirst": "Er wordt eerst een back-up op de hub opgeslagen. Bedenk je je, zet die dan terug onder {place} op een computer."
   },
   "lists": {
     "removeDoneTitle": {

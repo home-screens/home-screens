@@ -1103,9 +1103,9 @@ export interface AlertSettings {
 
 export interface BackupReminderSettings {
   /**
-   * Remind you when a backup is overdue
+   * Remind you when a backup is overdue. A new install starts with it on; a saved config without it reads as off
    *
-   * @default true
+   * @default false
    */
   enabled: boolean;
   /**
@@ -1144,7 +1144,8 @@ export type AutoBackupFrequency = 'day' | 'week' | 'month';
 
 export interface AutoBackupSettings {
   /**
-   * Save a backup on the hub by itself on a schedule, keeping the newest ones
+   * Save a backup on the hub by itself on a schedule, keeping the newest ones. A new install starts with it on; a
+   * saved config without it reads as off
    *
    * @default false
    */

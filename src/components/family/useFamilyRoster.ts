@@ -10,6 +10,7 @@ import { editorFetch } from '@/lib/editor-fetch';
 import { readJson, refusalText } from '@/lib/hub-request';
 import { uuid } from '@/lib/uuid';
 import { useTranslate } from '@/i18n';
+import { settingsPlaceText } from '@/lib/settings-route';
 import { MEMBER_COLORS, type FamilyGroup, type FamilyMember } from '@/types/family';
 import { groupDraftProblem } from '@/lib/family-groups';
 import { groupChoreCount, groupsAfterSave, memberChoreCounts, membersAfterMove, membersAfterSave, memberToSave } from '@/lib/family-roster';
@@ -153,6 +154,9 @@ export function useFamilyRoster({ onChanged, onEditingChange, chores, timetables
     void save({ members, groups, revision }, membersAfterMove(members, index, direction));
   }
 
+  // The hub saves a copy before either removal (`saveCopyBeforeRemoval`), and the question says so.
+  const backupFirst = t('confirm.backupFirst', { place: settingsPlaceText(t, 'data') });
+
   /** The question for removing a person, saying what goes with them, and the remove a yes runs. */
   function memberRemoval(member: FamilyMember): Removal | null {
     const baseline = snapshot();
@@ -162,6 +166,7 @@ export function useFamilyRoster({ onChanged, onEditingChange, chores, timetables
       !!choreCount && t('family.removeChoreCount', { name: member.name, count: choreCount }),
       hasTimetable?.has(member.id) && t('family.removeTimetable', { name: member.name }),
       t('family.removeDescription', { name: member.name }),
+      backupFirst,
     ].filter(Boolean).join(' ');
     return {
       title: t('family.removeTitle', { name: member.name }),
@@ -179,6 +184,7 @@ export function useFamilyRoster({ onChanged, onEditingChange, chores, timetables
     const body = [
       choreCount > 0 && t('family.groups.removeChoreCount', { name: group.name, count: choreCount }),
       t('family.groups.removeDescription', { name: group.name }),
+      backupFirst,
     ].filter(Boolean).join(' ');
     return {
       title: t('family.groups.removeTitle', { name: group.name }),

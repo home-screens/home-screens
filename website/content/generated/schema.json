@@ -7761,6 +7761,13 @@
               "googleCalendarIds": [],
               "icalSources": [],
               "daysAhead": 7
+            },
+            "autoBackup": {
+              "enabled": true
+            },
+            "backupReminder": {
+              "enabled": true,
+              "intervalDays": 7
             }
           }
         },
@@ -8174,7 +8181,11 @@
             "kind": "object",
             "text": "BackupReminderSettings"
           },
-          "description": "Backup reminder (see BackupReminderSettings)"
+          "description": "Backup reminder (see BackupReminderSettings)",
+          "default": {
+            "enabled": true,
+            "intervalDays": 7
+          }
         },
         {
           "name": "updateNotification",
@@ -8201,7 +8212,10 @@
             "kind": "object",
             "text": "AutoBackupSettings"
           },
-          "description": "Save backups on the hub by itself on a schedule (see AutoBackupSettings). Hub only"
+          "description": "Save backups on the hub by itself on a schedule (see AutoBackupSettings). Hub only",
+          "default": {
+            "enabled": true
+          }
         },
         {
           "name": "locale",
@@ -8417,8 +8431,8 @@
             "kind": "boolean",
             "text": "boolean"
           },
-          "description": "Remind you when a backup is overdue",
-          "defaultText": "true"
+          "description": "Remind you when a backup is overdue. A new install starts with it on; a saved config without it reads as off",
+          "defaultText": "false"
         },
         {
           "name": "intervalDays",

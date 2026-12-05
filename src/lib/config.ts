@@ -42,6 +42,12 @@ export const DEFAULT_CONFIG: ScreenConfiguration = {
       icalSources: [],
       daysAhead: 7,
     },
+    // A new hub keeps a week of daily copies and says when none has left the
+    // card for a while. Only a fresh install starts this way: a saved config
+    // without these keeps both off, as it always read. The install script and
+    // the Pi image seed the same two settings.
+    autoBackup: { enabled: true },
+    backupReminder: { enabled: true, intervalDays: 7 },
   },
   screens: [
     {

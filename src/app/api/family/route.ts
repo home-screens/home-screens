@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import type { NextRequest } from 'next/server';
 import { withAuth, withDisplayAuth, parseJsonBody } from '@/lib/api-utils';
 import { readFamilyData, familyResponse, replaceFamilyMembers } from '@/lib/family-data';
+import { saveCopyBeforeRemoval } from '@/lib/auto-backup-run';
 
 export const dynamic = 'force-dynamic';
 
@@ -13,5 +14,7 @@ export const GET = withDisplayAuth(async () => {
 export const PUT = withAuth(async (request: NextRequest) => {
   const body = await parseJsonBody<Parameters<typeof replaceFamilyMembers>[0]>(request);
   if (body instanceof NextResponse) return body;
+  // Removing someone clears their chores, tickets and history for good, so the hub keeps a copy first.
+  if (Array.isArray(body?.removedIds) && body.removedIds.length > 0) await saveCopyBeforeRemoval('person');
   return NextResponse.json(await replaceFamilyMembers(body));
 }, 'Your family could not be saved. Try again in a moment.');

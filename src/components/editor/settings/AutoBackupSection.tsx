@@ -285,7 +285,8 @@ export default function AutoBackupSection({ pictureSummary, restoreBusy, onResto
 
       {settings.enabled && status && <Offsite status={status} backup={backup} when={when} />}
 
-      {settings.enabled && status && (
+      {/* A hub with automatic backups off still holds the copies saved before a person, group or list was removed. */}
+      {status && (settings.enabled || status.copies.length > 0) && (
         <CopiesList
           status={status}
           when={when}

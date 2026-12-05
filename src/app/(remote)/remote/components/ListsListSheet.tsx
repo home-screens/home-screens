@@ -13,6 +13,7 @@ import PrimaryButton from './PrimaryButton';
 import { shareOrCopyText } from './share-text';
 import type { ListPatch, TodoListAction } from '../hooks/useTodoLists';
 import { buildDeleteConfirm, sheetQuestion } from '@/lib/delete-confirmations';
+import { settingsPlaceText } from '@/lib/settings-route';
 
 interface ListsListSheetProps {
   list: TodoList;
@@ -166,7 +167,7 @@ export default function ListsListSheet({ list, onSave, onAction, onDelete, onClo
 
       {confirmDelete && (
         <ConfirmSheet
-          {...sheetQuestion(buildDeleteConfirm({ verb: 'delete', name: list.name, consequence: t('lists.listSheet.confirmDelete.description') }, tCore))}
+          {...sheetQuestion(buildDeleteConfirm({ verb: 'delete', name: list.name, consequence: `${t('lists.listSheet.confirmDelete.description')} ${tCore('confirm.backupFirst', { place: settingsPlaceText(tCore, 'data') })}` }, tCore))}
           onConfirm={() => {
             setConfirmDelete(false);
             // Close first: the list is removed from the tab optimistically,

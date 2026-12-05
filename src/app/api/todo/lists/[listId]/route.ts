@@ -3,6 +3,8 @@ import type { NextRequest } from 'next/server';
 import { withAuth, parseJsonBody } from '@/lib/api-utils';
 import { updateList, deleteList, type UpdateListInput } from '@/lib/todo-actions';
 import { todoWrite, asObject } from '@/lib/todo-api';
+import { readTodoData } from '@/lib/todo-data';
+import { saveCopyBeforeRemoval } from '@/lib/auto-backup-run';
 
 export const dynamic = 'force-dynamic';
 
@@ -26,5 +28,7 @@ export const PATCH = withAuth(async (request: NextRequest, ctx: RouteContext) =>
 /** DELETE /api/todo/lists/[listId]: remove the list and everything on it. */
 export const DELETE = withAuth(async (_request: NextRequest, ctx: RouteContext) => {
   const { listId } = await ctx.params;
+  // Everything on the list goes with it, so the hub keeps a copy first.
+  if ((await readTodoData()).lists.some((list) => list.id === listId)) await saveCopyBeforeRemoval('list');
   return todoWrite((data) => deleteList(data, listId));
 }, 'Failed to delete the list');

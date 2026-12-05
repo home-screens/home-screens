@@ -876,7 +876,8 @@
     "deleteTitle": "Excluir “{name}”?",
     "removeTitle": "Remover “{name}”?",
     "clearTitle": "Limpar “{name}”?",
-    "cantUndo": "Não dá para desfazer."
+    "cantUndo": "Não dá para desfazer.",
+    "backupFirst": "Antes, um backup é salvo no hub. Se mudar de ideia, restaure-o em {place} em um computador."
   },
   "lists": {
     "removeDoneTitle": {
