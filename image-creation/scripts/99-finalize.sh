@@ -151,9 +151,10 @@ if [ ! -s /etc/machine-id ]; then
     systemd-machine-id-setup
 fi
 
-# WiFi from wifi.txt is handled by home-screens-wifi.service, which runs on
-# every boot while the file exists, so a corrected file after a failed first
-# attempt still works. It is deliberately not part of this once-only script.
+# WiFi from wifi.txt, or typed into Raspberry Pi Imager, is handled by
+# home-screens-wifi.service, which runs on every boot, so a corrected file
+# after a failed first attempt still works. It is deliberately not part of
+# this once-only script.
 
 # Expand filesystem to fill SD card (immediate, no reboot needed)
 ROOT_PART=$(findmnt -n -o SOURCE / 2>/dev/null || echo "")
@@ -226,30 +227,38 @@ chmod +x /opt/home-screens/bin/firstboot.sh
 systemctl enable home-screens-firstboot.service
 
 # ============================================================================
-# WiFi provisioning from wifi.txt: its own unit, runs on every boot while the
-# file exists. Kept out of firstboot.sh so a corrected wifi.txt after a failed
-# first attempt is picked up without reflashing.
+# WiFi provisioning from wifi.txt or from Raspberry Pi Imager's settings: its
+# own unit, runs on every boot. Kept out of firstboot.sh so a corrected
+# wifi.txt after a failed first attempt is picked up without reflashing.
 # ============================================================================
-log_info "Setting up WiFi provisioning from wifi.txt"
+log_info "Setting up WiFi provisioning from wifi.txt and Imager's settings"
 cat > /opt/home-screens/bin/wifi-provision.sh << 'WPEOF'
 #!/bin/bash
-# Home Screens WiFi setup from /boot/firmware/wifi.txt.
+# Home Screens WiFi setup from /boot/firmware/wifi.txt, or from the WiFi
+# typed into Raspberry Pi Imager (/boot/firmware/network-config).
 #
-# Runs on every boot while the file exists (the unit's ConditionPathExists),
-# not only the first, so a corrected file after a failed attempt is used
-# without reflashing. The file is removed only once NetworkManager has a
-# saved, valid profile; from then on NetworkManager owns the retries. A file
-# that cannot be turned into a profile stays on the card, with the reason in
-# the journal (journalctl -t home-screens-wifi).
+# Runs on every boot, not only the first, and leaves at once when neither
+# file names a network, so a corrected file after a failed attempt is used
+# without reflashing. The network is taken off the card only once
+# NetworkManager has a saved, valid profile; from then on NetworkManager owns
+# the retries. A file that cannot be turned into a profile stays on the card,
+# with the reason in the journal (journalctl -t home-screens-wifi).
+#
+# Imager writes its WiFi as cloud-init network config, which this image
+# switches off (cloud-init would delete networks added in the editor on every
+# boot), so it is read here instead. wifi.txt wins when both are present.
 #
 # The profile is written by `nmcli --offline`, which escapes the SSID and
 # password for the keyfile format. Pi OS's imager_custom writes them raw,
 # which drops leading spaces and mangles backslashes, so it is not used.
 set -u
 
-WIFI_FILE="/boot/firmware/wifi.txt"
+# The HS_WIFI_* overrides exist for the tests; the unit sets none of them.
+BOOT_DIR="${HS_WIFI_BOOT_DIR:-/boot/firmware}"
+WIFI_FILE="${BOOT_DIR}/wifi.txt"
+IMAGER_FILE="${BOOT_DIR}/network-config"
 CONN_NAME="preconfigured"
-CONN_DIR="/etc/NetworkManager/system-connections"
+CONN_DIR="${HS_WIFI_CONN_DIR:-/etc/NetworkManager/system-connections}"
 CONN_FILE="${CONN_DIR}/${CONN_NAME}.nmconnection"
 
 log() {
@@ -257,8 +266,117 @@ log() {
     logger -t home-screens-wifi "$1" 2>/dev/null || true
 }
 
-[ -f "${WIFI_FILE}" ] || exit 0
-log "Found wifi.txt"
+# Turn the WiFi in Imager's network-config into wifi.txt lines on stdout.
+# Imager writes one of two fixed layouts (1.x: `wifis:` at the top; 2.x: under
+# `network:`), always one network, with the name and password as YAML
+# double-quoted strings. Only that is read, so no YAML library is needed.
+# Each value is wrapped in one pair of double quotes, which the reader below
+# takes off again, so a name with its own quotes or spaces arrives unchanged.
+imager_wifi() {
+    python3 - "${IMAGER_FILE}" << 'PYEOF'
+import re, sys
+
+def scalar(raw):
+    raw = raw.strip()
+    if raw.startswith('"'):
+        end, out, i = len(raw), [], 1
+        simple = {'\\': '\\', '"': '"', 'n': '\n', 'r': '\r', 't': '\t', 'b': '\b',
+                  'f': '\f', '0': '\0', '/': '/', ' ': ' ', 'e': '\x1b', 'a': '\a', 'v': '\v'}
+        while i < end:
+            c = raw[i]
+            if c == '"':
+                return ''.join(out), raw[i + 1:]
+            if c == '\\' and i + 1 < end:
+                n = raw[i + 1]
+                width = {'x': 2, 'u': 4, 'U': 8}.get(n)
+                if width:
+                    out.append(chr(int(raw[i + 2:i + 2 + width], 16)))
+                    i += 2 + width
+                    continue
+                out.append(simple.get(n, n))
+                i += 2
+                continue
+            out.append(c)
+            i += 1
+        raise ValueError('unterminated string')
+    if raw.startswith("'"):
+        m = re.match(r"'((?:[^']|'')*)'(.*)$", raw)
+        if not m:
+            raise ValueError('unterminated string')
+        return m.group(1).replace("''", "'"), m.group(2)
+    return None, raw
+
+def indent(line):
+    return len(line) - len(line.lstrip(' '))
+
+lines = [l.rstrip('\r\n') for l in open(sys.argv[1], encoding='utf-8', errors='surrogateescape')]
+lines = [l for l in lines if l.strip() and not l.lstrip().startswith('#')]
+start = next((i for i, l in enumerate(lines) if re.match(r'\s*wifis:\s*$', l)), None)
+if start is None:
+    sys.exit(3)
+block = []
+for l in lines[start + 1:]:
+    if indent(l) <= indent(lines[start]):
+        break
+    block.append(l)
+
+ssid = password = None
+country, hidden = '', False
+ap = next((i for i, l in enumerate(block) if re.match(r'\s*access-points:\s*$', l)), None)
+if ap is None or ap + 1 >= len(block) or indent(block[ap + 1]) <= indent(block[ap]):
+    sys.exit(3)
+key = block[ap + 1]
+ssid, rest = scalar(key)
+if ssid is None:
+    plain = key.strip()
+    if not plain.endswith(':'):
+        sys.exit(3)
+    ssid = plain[:-1]
+elif rest.strip() != ':':
+    sys.exit(3)
+for l in block[ap + 2:]:
+    if indent(l) <= indent(key):
+        break
+    name, _, value = l.strip().partition(':')
+    if name == 'password':
+        quoted, _ = scalar(value)
+        password = quoted if quoted is not None else value.strip()
+    elif name == 'hidden':
+        hidden = value.strip().lower() in ('true', 'yes', 'on')
+for l in block:
+    name, _, value = l.strip().partition(':')
+    if name == 'regulatory-domain':
+        quoted, _ = scalar(value)
+        country = quoted if quoted is not None else value.strip()
+
+values = {'SSID': ssid, 'PASSWORD': password or '', 'COUNTRY': country, 'HIDDEN': 'true' if hidden else ''}
+if not ssid or any('\n' in v or '\r' in v or '\0' in v for v in values.values()):
+    sys.exit(4)
+out = ''.join('%s="%s"\n' % (k, v) for k, v in values.items() if v)
+sys.stdout.buffer.write(out.encode('utf-8', errors='surrogateescape'))
+PYEOF
+}
+
+# Where the network comes from decides the words in the journal and what is
+# taken off the card once the profile is saved.
+SOURCE_NAME="" INPUT=""
+if [ -f "${WIFI_FILE}" ]; then
+    SOURCE_NAME="wifi.txt"
+    INPUT="${WIFI_FILE}"
+    log "Found wifi.txt"
+elif grep -qsE '^[[:space:]]*wifis:' "${IMAGER_FILE}"; then
+    SOURCE_NAME="the WiFi from Raspberry Pi Imager"
+    INPUT="$(mktemp "${HS_WIFI_RUN_DIR:-/run}/home-screens-wifi.XXXXXX")" || exit 0
+    trap 'rm -f "${INPUT}"' EXIT
+    chmod 600 "${INPUT}"
+    log "Found WiFi from Raspberry Pi Imager"
+    if ! imager_wifi > "${INPUT}" 2>/dev/null; then
+        log "Could not read the WiFi Raspberry Pi Imager wrote, leaving it in place. Use wifi.txt instead"
+        exit 0
+    fi
+else
+    exit 0
+fi
 
 WIFI_SSID="" WIFI_PASS="" WIFI_COUNTRY="" WIFI_HIDDEN=""
 # `|| [ -n "$line" ]` keeps a last line that has no trailing newline; a bare
@@ -282,11 +400,17 @@ while IFS= read -r line || [ -n "$line" ]; do
         COUNTRY)  WIFI_COUNTRY="$(echo "$value" | tr -d '[:space:]')" ;;
         HIDDEN)   WIFI_HIDDEN="$(echo "$value" | tr -d '[:space:]')" ;;
     esac
-done < "${WIFI_FILE}"
+done < "${INPUT}"
 
 if [ -z "${WIFI_SSID}" ]; then
-    log "wifi.txt has no SSID line, leaving the file in place"
+    log "${SOURCE_NAME} has no network name, leaving it in place"
     exit 0
+fi
+
+# Imager 1.x keeps the country out of network-config and puts it on the
+# kernel command line instead.
+if [ -z "${WIFI_COUNTRY}" ] && [ "${INPUT}" != "${WIFI_FILE}" ]; then
+    WIFI_COUNTRY="$(sed -n 's/.*cfg80211\.ieee80211_regdom=\([A-Za-z][A-Za-z]\).*/\1/p' "${BOOT_DIR}/cmdline.txt" 2>/dev/null | head -1)"
 fi
 
 # A WPA passphrase is 8 to 63 bytes, or exactly 64 hex digits. nmcli
@@ -298,7 +422,7 @@ if [ -n "${WIFI_PASS}" ]; then
     pass_bytes=$(printf '%s' "${WIFI_PASS}" | wc -c | tr -d ' ')
     if ! { [ "${pass_bytes}" -ge 8 ] && [ "${pass_bytes}" -le 63 ]; } \
        && ! printf '%s' "${WIFI_PASS}" | grep -qE '^[0-9A-Fa-f]{64}$'; then
-        log "PASSWORD is ${pass_bytes} bytes long; a WiFi password is 8 to 63 bytes (accented letters count as 2). Leaving wifi.txt in place"
+        log "The password is ${pass_bytes} bytes long; a WiFi password is 8 to 63 bytes (accented letters count as 2). Leaving ${SOURCE_NAME} in place"
         exit 0
     fi
 fi
@@ -337,19 +461,19 @@ fi
 
 # NetworkManager ignores dotfiles in this directory, so the profile is built
 # under a hidden temp name and renamed into place in one step.
-# Every step of the save is checked: wifi.txt is only removed once the
-# profile is verifiably in place, so a full disk or a read-only filesystem
-# leaves the file on the card for the next boot instead of losing it.
+# Every step of the save is checked: the network is only taken off the card
+# once the profile is verifiably in place, so a full disk or a read-only
+# filesystem leaves it there for the next boot instead of losing it.
 save_failed() {
     rm -f "${tmp:-}"
-    log "Could not save the network profile ($1), leaving wifi.txt in place"
+    log "Could not save the network profile ($1), leaving ${SOURCE_NAME} in place"
     exit 0
 }
 mkdir -p "${CONN_DIR}" || save_failed "cannot create ${CONN_DIR}"
 tmp="$(mktemp "${CONN_DIR}/.${CONN_NAME}.XXXXXX")" || save_failed "cannot write in ${CONN_DIR}"
 if ! err="$(nmcli --offline "${args[@]}" 2>&1 >"${tmp}")"; then
     rm -f "${tmp}"
-    log "NetworkManager rejected the settings, leaving wifi.txt in place: ${err}"
+    log "NetworkManager rejected the settings, leaving ${SOURCE_NAME} in place: ${err}"
     exit 0
 fi
 [ -s "${tmp}" ] || save_failed "nmcli wrote an empty profile"
@@ -360,9 +484,21 @@ mv -f "${tmp}" "${CONN_FILE}" || save_failed "rename failed"
 nmcli connection reload 2>/dev/null || true
 
 # The profile is saved with the password inside it, root-only, so the
-# plaintext copy on the FAT32 boot partition can go.
-rm -f "${WIFI_FILE}"
-log "Saved network '${WIFI_SSID}' and removed wifi.txt; NetworkManager keeps trying to connect from here"
+# plaintext copy on the FAT32 boot partition can go. Imager's file goes back
+# to the cable-only one the image ships, which also stops a later boot from
+# putting this network back over one chosen in the editor.
+if [ "${INPUT}" = "${WIFI_FILE}" ]; then
+    rm -f "${WIFI_FILE}"
+    log "Saved network '${WIFI_SSID}' and removed wifi.txt; NetworkManager keeps trying to connect from here"
+else
+    if printf 'network:\n  version: 2\n  ethernets:\n    eth0:\n      dhcp4: true\n      dhcp6: true\n      optional: true\n' > "${IMAGER_FILE}.new" \
+       && mv -f "${IMAGER_FILE}.new" "${IMAGER_FILE}"; then
+        log "Saved network '${WIFI_SSID}' and took it out of network-config; NetworkManager keeps trying to connect from here"
+    else
+        rm -f "${IMAGER_FILE}.new"
+        log "Saved network '${WIFI_SSID}', but could not take it out of network-config"
+    fi
+fi
 
 if nmcli connection up "${CONN_NAME}" >/dev/null 2>&1; then
     log "Connected"
@@ -375,8 +511,7 @@ chmod +x /opt/home-screens/bin/wifi-provision.sh
 
 cat > /etc/systemd/system/home-screens-wifi.service << EOF
 [Unit]
-Description=Home Screens WiFi setup from wifi.txt
-ConditionPathExists=/boot/firmware/wifi.txt
+Description=Home Screens WiFi setup from wifi.txt or Raspberry Pi Imager
 RequiresMountsFor=/boot/firmware
 After=NetworkManager.service
 Wants=NetworkManager.service
@@ -536,11 +671,11 @@ WIFI_SCRIPT="/opt/home-screens/bin/wifi-provision.sh"
 if [ -x "${WIFI_SCRIPT}" ] && bash -n "${WIFI_SCRIPT}" 2>/dev/null; then
     log_info "wifi-provision.sh present and parses"
 else
-    log_warn "Warning: ${WIFI_SCRIPT} missing, not executable, or does not parse; wifi.txt would be ignored"
+    log_warn "Warning: ${WIFI_SCRIPT} missing, not executable, or does not parse; wifi.txt and WiFi from Raspberry Pi Imager would be ignored"
     VERIFY_OK=false
 fi
 if [ ! -e /etc/systemd/system/multi-user.target.wants/home-screens-wifi.service ]; then
-    log_warn "Warning: home-screens-wifi.service not enabled; wifi.txt would be ignored"
+    log_warn "Warning: home-screens-wifi.service not enabled; wifi.txt and WiFi from Raspberry Pi Imager would be ignored"
     VERIFY_OK=false
 fi
 if command -v systemd-analyze >/dev/null 2>&1; then

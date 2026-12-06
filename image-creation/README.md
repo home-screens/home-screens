@@ -66,8 +66,8 @@ image as the `pi-image` artifact for 30 days and prints an acceptance checklist 
 the job summary.
 
 1. Download the artifact from the release run, flash it, and run the checklist on a
-   real Pi with a screen: first and second boot, WiFi from the editor and from
-   `wifi.txt`, a settings save across reboot, SSH and `sudo -k -n true`, an update
+   real Pi with a screen: first and second boot, WiFi from the editor, from
+   `wifi.txt` and typed into Raspberry Pi Imager, a settings save across reboot, SSH and `sudo -k -n true`, an update
    to the previous release and back, and a power pull during an update.
 2. Run the **Promote Pi image** workflow with that run's id and the release tag, and
    tick the checklist box. It downloads the exact artifact you tested, checks the
