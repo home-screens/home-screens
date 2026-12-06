@@ -190,6 +190,8 @@
     "eyebrow": "Home Screens",
     "headline": "Nothing on this screen yet",
     "body": "On a phone or computer on your home Wi-Fi, open",
+    "offNetworkHeadline": "Not on your home network yet",
+    "offNetworkBody": "Plug in a network cable, or put a wifi.txt file with your Wi-Fi name and password on the memory card. More help:",
     "hideHint": "Want a blank screen instead? Turn off the setup message in {place}."
   },
   "openedScreen": {

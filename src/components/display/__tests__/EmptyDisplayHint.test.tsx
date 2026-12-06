@@ -35,6 +35,17 @@ describe('EmptyDisplayHint', () => {
     expect(container.querySelector('button')).toBeNull();
   });
 
+  it('says the hub is not on the network, with no localhost address and no QR code', async () => {
+    vi.stubGlobal('fetch', vi.fn(async () => ({ ok: true, json: async () => ({ origin: null }) }) as Response));
+    const { container } = renderHint(false);
+    await waitFor(() => expect(dom.getByText('Not on your home network yet')).toBeTruthy());
+    expect(dom.getByText(/Plug in a network cable/)).toBeTruthy();
+    expect(dom.getByTestId('empty-display-help').textContent).toBe('homescreens.dev/docs/troubleshooting');
+    expect(dom.queryByTestId('empty-display-origin')).toBeNull();
+    expect(container.textContent).not.toContain('localhost');
+    expect(container.querySelector('svg')).toBeNull();
+  });
+
   it('leaves out the hide line on a true first boot', () => {
     renderHint(false);
     expect(dom.queryByText(/Want a blank screen instead/)).toBeNull();

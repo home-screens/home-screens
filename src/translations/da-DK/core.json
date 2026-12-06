@@ -190,6 +190,8 @@
     "eyebrow": "Home Screens",
     "headline": "Der er ikke noget på denne skærm endnu",
     "body": "Åbn denne adresse på en telefon eller computer på jeres Wi-Fi derhjemme",
+    "offNetworkHeadline": "Ikke på jeres netværk derhjemme endnu",
+    "offNetworkBody": "Sæt et netværkskabel i, eller læg en wifi.txt-fil med jeres Wi-Fi-navn og adgangskode på hukommelseskortet. Mere hjælp:",
     "hideHint": "Vil du hellere have en tom skærm? Slå opsætningsbeskeden fra under {place}."
   },
   "openedScreen": {

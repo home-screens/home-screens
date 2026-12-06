@@ -2,9 +2,12 @@
 
 import { QRCodeSVG } from 'qrcode.react';
 import { useTranslate } from '@/i18n';
-import { useOrigin } from '@/hooks/useOrigin';
+import { useOriginStatus } from '@/hooks/useOrigin';
 import { UI_MONO_STACK, UI_SANS_STACK } from '@/lib/font-registry';
 import { settingsPlaceText } from '@/lib/settings-route';
+
+/** Where the first-boot Wi-Fi help is, short enough to type from across a room. */
+const HELP_ADDRESS = 'homescreens.dev/docs/troubleshooting';
 
 interface EmptyDisplayHintProps {
   /**
@@ -50,7 +53,12 @@ export default function EmptyDisplayHint({ deliberatelyEmpty = false }: EmptyDis
   // of the display route, where the origin is not knowable. Rendering the pill
   // only once the origin is in hand costs a frame and avoids a hydration
   // mismatch.
-  const origin = useOrigin();
+  const { origin, offNetwork } = useOriginStatus();
+  // A hub with no cable and no Wi-Fi has only `localhost` to offer, which no
+  // phone can open. The wall says what is wrong and what to do instead, and
+  // prints where the help is in place of the address. No QR code: there is
+  // nothing on this screen a phone could reach.
+  const shown = offNetwork ? HELP_ADDRESS : origin;
 
   return (
     <div
@@ -84,17 +92,17 @@ export default function EmptyDisplayHint({ deliberatelyEmpty = false }: EmptyDis
       </div>
 
       <div style={{ fontSize: 'clamp(26px, 5.9vmin, 78px)', fontWeight: 200, letterSpacing: '-0.01em', opacity: 0.55 }}>
-        {t('emptyDisplay.headline')}
+        {t(offNetwork ? 'emptyDisplay.offNetworkHeadline' : 'emptyDisplay.headline')}
       </div>
 
       <div style={{ fontSize: 'clamp(14px, 2.8vmin, 32px)', fontWeight: 300, lineHeight: 1.4, opacity: 0.4, maxWidth: '24em' }}>
-        {t('emptyDisplay.body')}
+        {t(offNetwork ? 'emptyDisplay.offNetworkBody' : 'emptyDisplay.body')}
       </div>
 
-      {origin && (
+      {shown && (
         <>
           <div
-            data-testid="empty-display-origin"
+            data-testid={offNetwork ? 'empty-display-help' : 'empty-display-origin'}
             style={{
               fontFamily: UI_MONO_STACK,
               fontSize: 'clamp(12px, 2.5vmin, 32px)',
@@ -105,15 +113,15 @@ export default function EmptyDisplayHint({ deliberatelyEmpty = false }: EmptyDis
               wordBreak: 'break-all',
             }}
           >
-            {origin}
+            {shown}
           </div>
-          <QRCodeSVG
+          {!offNetwork && <QRCodeSVG
             value={origin}
             marginSize={2}
             bgColor="rgba(255,255,255,0.5)"
             fgColor="rgba(0,0,0,0.9)"
             style={{ width: 'clamp(96px, 21vmin, 230px)', height: 'auto', borderRadius: 8 }}
-          />
+          />}
         </>
       )}
 

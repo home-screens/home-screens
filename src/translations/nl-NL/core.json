@@ -190,6 +190,8 @@
     "eyebrow": "Home Screens",
     "headline": "Nog niets op dit scherm",
     "body": "Open op een telefoon of computer in je thuisnetwerk",
+    "offNetworkHeadline": "Nog niet op je thuisnetwerk",
+    "offNetworkBody": "Sluit een netwerkkabel aan, of zet een bestand wifi.txt met je wifi-naam en wachtwoord op de geheugenkaart. Meer hulp:",
     "hideHint": "Liever een leeg scherm? Zet het installatiebericht uit bij {place}."
   },
   "openedScreen": {

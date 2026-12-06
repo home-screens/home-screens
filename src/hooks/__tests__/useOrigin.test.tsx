@@ -2,7 +2,7 @@
 
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { renderHook, waitFor } from '@testing-library/react';
-import { useOrigin, __resetOriginForTests } from '../useOrigin';
+import { useOrigin, useOriginStatus, OFF_NETWORK_RECHECK_MS, __resetOriginForTests } from '../useOrigin';
 import { isLoopbackHost } from '@/lib/loopback-host';
 
 // jsdom's default location is http://localhost:3000/, the kiosk-on-the-hub case.
@@ -47,5 +47,30 @@ describe('useOrigin', () => {
     vi.stubGlobal('fetch', vi.fn(async () => { throw new Error('offline'); }));
     const { result } = renderHook(() => useOrigin());
     await waitFor(() => expect(result.current).toBe('http://localhost:3000'));
+  });
+
+  it('says a hub with no LAN address is off the network, and asks again until it has one', async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    try {
+      let body: { origin: string | null } = { origin: null };
+      const fetchMock = vi.fn(async () => ({ ok: true, json: async () => body }) as Response);
+      vi.stubGlobal('fetch', fetchMock);
+      const { result } = renderHook(() => useOriginStatus());
+      await waitFor(() => expect(result.current).toEqual({ origin: 'http://localhost:3000', offNetwork: true }));
+      body = { origin: 'http://192.168.1.20:3000' };
+      await vi.advanceTimersByTimeAsync(OFF_NETWORK_RECHECK_MS);
+      await waitFor(() => expect(result.current).toEqual({ origin: 'http://192.168.1.20:3000', offNetwork: false }));
+      const calls = fetchMock.mock.calls.length;
+      await vi.advanceTimersByTimeAsync(OFF_NETWORK_RECHECK_MS * 3);
+      expect(fetchMock.mock.calls.length).toBe(calls);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('does not call a failed lookup "off the network"', async () => {
+    mockAddress({}, false);
+    const { result } = renderHook(() => useOriginStatus());
+    await waitFor(() => expect(result.current).toEqual({ origin: 'http://localhost:3000', offNetwork: false }));
   });
 });

@@ -200,6 +200,10 @@ describe('upgrade.sh setup-system', () => {
     expect(profile).toContain(`exec dbus-run-session -- labwc --session ${app}/scripts/kiosk-launcher.sh`);
   });
 
+  it('installs the forgotten-password command the sign-in page names', () => {
+    expect(sudoCalls).toContain(`sudo install -m 0755 ${app}/scripts/reset-password.sh /usr/local/bin/home-screens-reset-password`);
+  });
+
   it('installs the reporter files from the tree', () => {
     expect(sudoCalls).toContain(`sudo install -m 0755 ${app}/scripts/reporter.sh /usr/local/bin/home-screens-reporter.sh`);
   });

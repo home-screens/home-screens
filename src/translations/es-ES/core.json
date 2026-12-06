@@ -190,6 +190,8 @@
     "eyebrow": "Home Screens",
     "headline": "Aún no hay nada en esta pantalla",
     "body": "En un móvil u ordenador conectado a la Wi-Fi de casa, abre",
+    "offNetworkHeadline": "Aún no está en la red de casa",
+    "offNetworkBody": "Conecta un cable de red, o pon en la tarjeta de memoria un archivo wifi.txt con el nombre y la contraseña de tu Wi-Fi. Más ayuda:",
     "hideHint": "¿Prefieres una pantalla en blanco? Desactiva el mensaje de configuración en {place}."
   },
   "openedScreen": {

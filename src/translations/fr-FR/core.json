@@ -190,6 +190,8 @@
     "eyebrow": "Home Screens",
     "headline": "Rien sur cet écran pour l'instant",
     "body": "Sur un téléphone ou un ordinateur connecté à ton Wi-Fi, ouvre",
+    "offNetworkHeadline": "Pas encore sur ton réseau",
+    "offNetworkBody": "Branche un câble réseau, ou place sur la carte mémoire un fichier wifi.txt avec le nom et le mot de passe de ton Wi-Fi. Plus d'aide :",
     "hideHint": "Tu préfères un écran vide ? Désactive le message de configuration dans {place}."
   },
   "openedScreen": {

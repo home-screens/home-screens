@@ -190,6 +190,8 @@
     "eyebrow": "Home Screens",
     "headline": "Ainda não há nada nesta tela",
     "body": "No celular ou computador conectado ao seu Wi-Fi, abra",
+    "offNetworkHeadline": "Ainda fora da sua rede de casa",
+    "offNetworkBody": "Conecte um cabo de rede ou coloque no cartão de memória um arquivo wifi.txt com o nome e a senha do seu Wi-Fi. Mais ajuda:",
     "hideHint": "Prefere uma tela em branco? Desligue a mensagem de configuração em {place}."
   },
   "openedScreen": {

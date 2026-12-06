@@ -190,6 +190,8 @@
     "eyebrow": "Home Screens",
     "headline": "Auf diesem Bildschirm ist noch nichts",
     "body": "Öffne auf einem Handy oder Computer in deinem WLAN",
+    "offNetworkHeadline": "Noch nicht in deinem Heimnetz",
+    "offNetworkBody": "Stecke ein Netzwerkkabel ein oder lege eine Datei wifi.txt mit deinem WLAN-Namen und Passwort auf die Speicherkarte. Mehr Hilfe:",
     "hideHint": "Lieber ein leerer Bildschirm? Schalte unter {place} den Einrichtungshinweis aus."
   },
   "openedScreen": {

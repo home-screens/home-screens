@@ -197,6 +197,18 @@ hs_step_reporter() {
   fi
 }
 
+# The command the sign-in page names under "Forgot the password?". Installed
+# here, not only by install.sh, so a hub made from the Pi image has it and an
+# older install gets it with its next update. Not named in `changed`: nothing
+# has to restart for it.
+hs_step_reset_password() {
+  local src="${APP_DIR}/scripts/reset-password.sh" bin="/usr/local/bin/home-screens-reset-password"
+  [ -f "${src}" ] || return 0
+  if [ ! -f "${bin}" ] || ! sudo cmp -s "${src}" "${bin}"; then
+    sudo install -m 0755 "${src}" "${bin}"
+  fi
+}
+
 # Boot to console (required for the labwc kiosk).
 hs_step_boot_target() {
   local current
@@ -585,6 +597,7 @@ hs_setup_system() {
   hs_step_emoji_font
   hs_step_service
   hs_step_reporter
+  hs_step_reset_password
   hs_step_boot_target
   hs_step_display_managers
   hs_step_legacy_kiosk
