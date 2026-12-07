@@ -632,6 +632,41 @@ test('countdown: toggling Repeat yearly on an event persists', async ({ page, re
   expect(events[0].recurring).toBe('yearly');
 });
 
+test('countdown: Fill the whole screen turns off and on per event', async ({ page, request }) => {
+  await selectModule(page, request, buildModuleInstance('countdown', {
+    events: [{ id: 'e1', name: 'E2E TRIP', date: '2099-06-01', backgroundImage: '/starter-day-art/birthday.svg' }],
+  }));
+
+  // No stored switch is today's behaviour: the picture fills the screen.
+  const sw = page.getByRole('switch', { name: 'Fill the whole screen' });
+  await expect(sw).toHaveAttribute('aria-checked', 'true');
+  const savedEvents = () => moduleConfig(request, 'countdown').then((c) => c.events as Array<Record<string, unknown>>);
+  await autosaved(page, async () => { await sw.click(); });
+  expect((await savedEvents())[0].backgroundFullscreen).toBe(false);
+  // Once the picture can sit behind the countdown, its sliders appear.
+  await expect(page.getByText('Picture dimming')).toBeVisible();
+
+  await autosaved(page, async () => { await sw.click(); });
+  expect((await savedEvents())[0].backgroundFullscreen).toBe(true);
+});
+
+test('countdown: a first picture on a yearly event starts behind the countdown', async ({ page, request }) => {
+  await selectModule(page, request, buildModuleInstance('countdown', {
+    events: [{ id: 'e1', name: 'E2E BIRTHDAY', date: '2020-04-18', recurring: 'yearly' }],
+  }));
+
+  const picker = page.locator('[data-day-art-picker]');
+  await picker.getByTestId('day-art-choose').click();
+  const library = page.getByRole('dialog', { name: 'Pictures & videos' });
+  await library.getByTestId('starter-picture-birthday').click();
+  await autosaved(page, async () => { await library.getByTestId('picker-confirm').click(); });
+
+  const saved = ((await moduleConfig(request, 'countdown')).events as Array<Record<string, unknown>>)[0];
+  expect(saved.backgroundImage).toBe('/starter-day-art/birthday.svg');
+  expect(saved.backgroundFullscreen).toBe(false);
+  await expect(page.getByRole('switch', { name: 'Fill the whole screen' })).toHaveAttribute('aria-checked', 'false');
+});
+
 test('year-progress: toggling Show Percentage persists', async ({ page, request }) => {
   await selectModule(page, request, buildModuleInstance('year-progress'));
 

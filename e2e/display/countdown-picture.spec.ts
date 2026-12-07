@@ -1,0 +1,51 @@
+import { test, expect } from '../fixtures';
+import type { Page } from '@playwright/test';
+import { putConfig } from '../helpers/api';
+import { baseConfig, makeScreen } from '../helpers/config-fixtures';
+import { buildModuleInstance } from '../helpers/module-fixtures';
+
+/**
+ * Where a countdown event's picture lands on the wall: behind the whole page
+ * (what every picture did before the placement switch), or behind the
+ * countdown's own card. The page's own picture tells the two apart.
+ */
+
+const WALL = '/starter-backgrounds/ocean.svg';
+const ART = '/starter-day-art/birthday.svg';
+
+/** An ISO instant `hours` from now; the countdown reads a Zoned instant as is. */
+const inHours = (hours: number) => new Date(Date.now() + hours * 3_600_000).toISOString();
+
+const screenWith = (event: Record<string, unknown>) => baseConfig({
+  screens: [
+    makeScreen('s', 'S', [buildModuleInstance('countdown', { view: 'next', events: [{ id: 'e1', name: 'TRIP', ...event }] })], { backgroundImage: WALL }),
+  ],
+});
+
+/** The picture behind the whole page. */
+const pagePicture = (page: Page) => page.getByTestId('background-media-layer').locator('img');
+const cardArt = (page: Page) => page.locator('[data-module-card] [data-day-art]');
+
+test("inside its window the next event's picture fills the screen", async ({ page, request }) => {
+  await putConfig(request, screenWith({ date: inHours(72), backgroundImage: ART, backgroundFullscreenFromDays: 14 }));
+  await page.goto('/display');
+  await expect(page.getByText('TRIP')).toBeVisible();
+  await expect(pagePicture(page)).toHaveAttribute('src', /starter-day-art\/birthday\.svg/);
+  await expect(cardArt(page)).toHaveCount(0);
+});
+
+test('outside its window the picture stays behind the countdown and the screen keeps its own picture', async ({ page, request }) => {
+  await putConfig(request, screenWith({ date: inHours(40 * 24), backgroundImage: ART, backgroundFullscreenFromDays: 14 }));
+  await page.goto('/display');
+  await expect(page.getByText('TRIP')).toBeVisible();
+  await expect(cardArt(page)).toHaveCount(1);
+  await expect(pagePicture(page)).toHaveAttribute('src', WALL);
+});
+
+test('with the switch off the picture never fills the screen, even right before the event', async ({ page, request }) => {
+  await putConfig(request, screenWith({ date: inHours(3), backgroundImage: ART, backgroundFullscreen: false }));
+  await page.goto('/display');
+  await expect(page.getByText('TRIP')).toBeVisible();
+  await expect(cardArt(page)).toHaveCount(1);
+  await expect(pagePicture(page)).toHaveAttribute('src', WALL);
+});
