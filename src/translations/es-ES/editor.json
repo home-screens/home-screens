@@ -4482,7 +4482,6 @@
       "scalePercent": "Escala ({percent}%)",
       "events": "Eventos",
       "holidaysButton": "Festivos…",
-      "backgroundImageHelp": "La imagen de fondo del próximo evento se usará como fondo de la página.",
       "pictureFullscreen": "Llenar toda la pantalla",
       "pictureFullscreenHelp": "Encendido: la imagen queda detrás de cada módulo de esta pantalla. Apagado: se queda solo detrás de esta cuenta atrás.",
       "pictureFullscreenHelpYearly": "Apagado en los eventos anuales, para que una imagen que se repite no llene la pantalla todo el año.",
@@ -4494,8 +4493,6 @@
       "namePlaceholder": "Nombre",
       "repeatYearly": "Repetir cada año",
       "holidayRecurringInfo": "Anual · {date}",
-      "clear": "Borrar",
-      "setBackground": "Definir fondo…",
       "removeEvent": "Quitar esta cuenta atrás"
     },
     "dad-joke": {

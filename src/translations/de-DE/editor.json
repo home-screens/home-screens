@@ -4482,7 +4482,6 @@
       "scalePercent": "Skalierung ({percent} %)",
       "events": "Ereignisse",
       "holidaysButton": "Feiertage…",
-      "backgroundImageHelp": "Das Hintergrundbild des nächsten Ereignisses wird als Seitenhintergrund verwendet.",
       "pictureFullscreen": "Den ganzen Bildschirm füllen",
       "pictureFullscreenHelp": "Ein: Das Bild liegt hinter jedem Modul auf diesem Bildschirm. Aus: Es bleibt nur hinter diesem Countdown.",
       "pictureFullscreenHelpYearly": "Aus bei jährlichen Ereignissen, damit ein Bild, das sich wiederholt, nicht das ganze Jahr den Bildschirm füllt.",
@@ -4494,8 +4493,6 @@
       "namePlaceholder": "Name",
       "repeatYearly": "Jährlich wiederholen",
       "holidayRecurringInfo": "Jährlich wiederkehrend · {date}",
-      "clear": "Löschen",
-      "setBackground": "Hintergrund festlegen…",
       "removeEvent": "Diesen Countdown entfernen"
     },
     "dad-joke": {

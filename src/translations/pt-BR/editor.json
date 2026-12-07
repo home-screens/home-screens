@@ -4482,7 +4482,6 @@
       "scalePercent": "Escala ({percent}%)",
       "events": "Eventos",
       "holidaysButton": "Feriados…",
-      "backgroundImageHelp": "A imagem de fundo do próximo evento será usada como plano de fundo da página.",
       "pictureFullscreen": "Preencher a tela inteira",
       "pictureFullscreenHelp": "Ligado: a imagem fica atrás de cada módulo desta tela. Desligado: ela fica só atrás desta contagem regressiva.",
       "pictureFullscreenHelpYearly": "Desligado em eventos anuais, para que uma imagem que se repete não preencha a tela o ano todo.",
@@ -4494,8 +4493,6 @@
       "namePlaceholder": "Nome",
       "repeatYearly": "Repetir anualmente",
       "holidayRecurringInfo": "Anual · {date}",
-      "clear": "Limpar",
-      "setBackground": "Definir plano de fundo…",
       "removeEvent": "Remover esta contagem regressiva"
     },
     "dad-joke": {

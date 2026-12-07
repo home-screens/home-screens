@@ -4482,7 +4482,6 @@
       "scalePercent": "Schaal ({percent}%)",
       "events": "Evenementen",
       "holidaysButton": "Feestdagen…",
-      "backgroundImageHelp": "De achtergrondafbeelding van het eerstvolgende evenement wordt als pagina-achtergrond gebruikt.",
       "pictureFullscreen": "Het hele scherm vullen",
       "pictureFullscreenHelp": "Aan: de afbeelding staat achter elke module op dit scherm. Uit: hij blijft alleen achter deze aftelling.",
       "pictureFullscreenHelpYearly": "Uit voor jaarlijkse evenementen, zodat een afbeelding die terugkomt niet het hele jaar het scherm vult.",
@@ -4494,8 +4493,6 @@
       "namePlaceholder": "Naam",
       "repeatYearly": "Jaarlijks herhalen",
       "holidayRecurringInfo": "Jaarlijks terugkerend · {date}",
-      "clear": "Wissen",
-      "setBackground": "Achtergrond instellen…",
       "removeEvent": "Deze aftelling weghalen"
     },
     "dad-joke": {

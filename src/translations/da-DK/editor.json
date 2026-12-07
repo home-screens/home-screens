@@ -4482,7 +4482,6 @@
       "scalePercent": "Størrelse ({percent}%)",
       "events": "Begivenheder",
       "holidaysButton": "Helligdage…",
-      "backgroundImageHelp": "Baggrundsbilledet fra den nærmeste kommende begivenhed bruges som sidens baggrund.",
       "pictureFullscreen": "Udfyld hele skærmen",
       "pictureFullscreenHelp": "Til: Billedet ligger bag hvert modul på denne skærm. Fra: Det bliver kun bag denne nedtælling.",
       "pictureFullscreenHelpYearly": "Fra ved årlige begivenheder, så et billede, der gentages, ikke fylder skærmen hele året.",
@@ -4494,8 +4493,6 @@
       "namePlaceholder": "Navn",
       "repeatYearly": "Gentag hvert år",
       "holidayRecurringInfo": "Gentages hvert år · {date}",
-      "clear": "Ryd",
-      "setBackground": "Vælg baggrund…",
       "removeEvent": "Fjern denne nedtælling"
     },
     "dad-joke": {

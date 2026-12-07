@@ -4482,7 +4482,6 @@
       "scalePercent": "Scale ({percent}%)",
       "events": "Events",
       "holidaysButton": "Holidays…",
-      "backgroundImageHelp": "The nearest upcoming event's background image will be used as the page background.",
       "pictureFullscreen": "Fill the whole screen",
       "pictureFullscreenHelp": "On, the picture goes behind every module on this screen. Off, it stays behind this countdown only.",
       "pictureFullscreenHelpYearly": "Off for yearly events, so a repeating picture doesn't fill the screen all year.",
@@ -4494,8 +4493,6 @@
       "namePlaceholder": "Name",
       "repeatYearly": "Repeat yearly",
       "holidayRecurringInfo": "Recurring yearly · {date}",
-      "clear": "Clear",
-      "setBackground": "Set background…",
       "removeEvent": "Remove this countdown"
     },
     "dad-joke": {
