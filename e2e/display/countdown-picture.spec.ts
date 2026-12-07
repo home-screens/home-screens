@@ -22,15 +22,20 @@ const screenWith = (event: Record<string, unknown>) => baseConfig({
   ],
 });
 
-/** The picture behind the whole page. */
+/** The picture behind the whole page. While one picture fades into the next, the layer holds two. */
 const pagePicture = (page: Page) => page.getByTestId('background-media-layer').locator('img');
+/** The layers behind the page that show one picture. */
+const pagePictureLayers = (page: Page, src: string) => page.getByTestId('background-media-layer').locator(`img[src="${src}"]`);
 const cardArt = (page: Page) => page.locator('[data-module-card] [data-day-art]');
 
 test("inside its window the next event's picture fills the screen", async ({ page, request }) => {
   await putConfig(request, screenWith({ date: inHours(72), backgroundImage: ART, backgroundFullscreenFromDays: 14 }));
   await page.goto('/display');
   await expect(page.getByText('TRIP')).toBeVisible();
-  await expect(pagePicture(page)).toHaveAttribute('src', /starter-day-art\/birthday\.svg/);
+  // The wall's own picture stays under the new one for the half-second crossfade, then leaves.
+  await expect(pagePictureLayers(page, ART)).toHaveCount(1);
+  await expect(pagePicture(page)).toHaveCount(1);
+  await expect(pagePicture(page)).toHaveAttribute('src', ART);
   await expect(cardArt(page)).toHaveCount(0);
 });
 
