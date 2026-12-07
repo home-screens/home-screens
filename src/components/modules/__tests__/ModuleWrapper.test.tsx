@@ -113,3 +113,38 @@ describe('ModuleWrapper title strip', () => {
     expect(wrapper.childElementCount).toBe(1);
   });
 });
+
+describe('ModuleWrapper underlay', () => {
+  const style = { ...DEFAULT_MODULE_STYLE };
+
+  it('renders the underlay first on a positioned, isolated card', () => {
+    const { container } = render(
+      <ModuleWrapper style={style} underlay={<div data-testid="underlay" />}>
+        <div data-testid="content">body</div>
+      </ModuleWrapper>,
+    );
+    const wrapper = container.firstElementChild as HTMLElement;
+    expect(wrapper.className).toContain('relative');
+    expect(wrapper.className).toContain('isolate');
+    expect(wrapper.firstElementChild?.getAttribute('data-testid')).toBe('underlay');
+    expect(wrapper.lastElementChild?.getAttribute('data-testid')).toBe('content');
+  });
+
+  it('spans a titled card: the underlay comes before the title strip', () => {
+    const { container } = render(
+      <ModuleWrapper style={{ ...style, title: 'Weather' }} underlay={<div data-testid="underlay" />}>
+        <div data-testid="content">body</div>
+      </ModuleWrapper>,
+    );
+    const wrapper = container.firstElementChild as HTMLElement;
+    expect(wrapper.firstElementChild?.getAttribute('data-testid')).toBe('underlay');
+    expect(wrapper.children[1]?.hasAttribute('data-module-title')).toBe(true);
+  });
+
+  it('adds no positioning classes without an underlay', () => {
+    const { container } = renderWrapper();
+    const className = (container.firstElementChild as HTMLElement).className;
+    expect(className).not.toContain('relative');
+    expect(className).not.toContain('isolate');
+  });
+});

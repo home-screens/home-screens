@@ -12,9 +12,15 @@ interface ModuleWrapperProps {
   children: ReactNode;
   /** The card itself, for a module that measures its own size the way the editor states it (border and title included). */
   cardRef?: (el: HTMLDivElement | null) => void;
+  /**
+   * Painted edge to edge under everything, including a title strip. The card
+   * becomes its positioned anchor and stacking context, so a layer that sits
+   * at a negative z-index stays between the card's own tint and its content.
+   */
+  underlay?: ReactNode;
 }
 
-export default function ModuleWrapper({ style, children, cardRef }: ModuleWrapperProps) {
+export default function ModuleWrapper({ style, children, cardRef, underlay }: ModuleWrapperProps) {
   const bw = style.borderWidth ?? 0;
   const bc = style.borderColor ?? 'rgba(255, 255, 255, 0.15)';
   const hasBlur = style.backdropBlur > 0;
@@ -73,9 +79,10 @@ export default function ModuleWrapper({ style, children, cardRef }: ModuleWrappe
     <div
       ref={cardRef}
       data-module-card
-      className={`w-full h-full overflow-hidden${title ? ' flex flex-col' : weightClass}`}
+      className={`w-full h-full overflow-hidden${underlay ? ' relative isolate' : ''}${title ? ' flex flex-col' : weightClass}`}
       style={wrapperStyle}
     >
+      {underlay}
       {title && (
         <div
           data-module-title
