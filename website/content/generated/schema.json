@@ -2646,7 +2646,7 @@
             "kind": "array",
             "text": "CountdownEvent[]"
           },
-          "description": "List of events, each with `id`, `name`, `date`, optional `recurring` (`\"yearly\"`), optional `source` (`\"custom\"` or `\"holiday\"`), and optional `backgroundImage`",
+          "description": "List of events, each with an id, name and date, an optional yearly repeat, and an optional picture that can fill the screen or sit behind the countdown.",
           "default": []
         },
         {
