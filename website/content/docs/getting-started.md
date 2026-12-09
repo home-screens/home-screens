@@ -39,10 +39,10 @@ Images are published for major and minor releases (v1.0.0, v1.1.0, and so on). P
 3. Click **Choose Device** and pick your Raspberry Pi model.
 4. Click **Choose OS**, scroll to the bottom, and pick **Use custom**. Select the `.img.xz` file you downloaded.
 5. Click **Choose Storage** and pick your microSD card.
-6. Click **Next**. When Imager asks whether to apply OS customisation, click **No**. The image is already set up.
+6. Click **Next**. Imager skips its **Customisation** step for this image and goes straight to writing the card. That is expected: the image is already set up.
 
-{% callout type="warning" title="Do not click Edit Settings in Imager" %}
-Imager's customisation screen does not work with this image, and if you open it you will be stuck. **No** is the right answer. Ethernet works with no setup at all; for Wi-Fi, use the `wifi.txt` file described next.
+{% callout type="note" title="Imager does not ask for your Wi-Fi" %}
+With other Raspberry Pi systems, Imager lets you type in your Wi-Fi name and password. It does not offer that for this image. Ethernet works with no setup at all; for Wi-Fi, use the `wifi.txt` file described next. If you have an older Imager that asks whether to apply OS customisation, click **No**.
 {% /callout %}
 
 ### Wi-Fi setup
