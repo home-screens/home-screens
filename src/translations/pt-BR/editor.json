@@ -615,6 +615,8 @@
         "detectedCoords": "Encontrado: {lat}, {lon}.",
         "detectFailed": "Não foi possível descobrir onde você está. Digite sua cidade.",
         "zoneSet": "Fuso horário ajustado para o {zone} para combinar.",
+        "unitsSetMetric": "Temperaturas em °C. Você pode mudar isso em {place}.",
+        "unitsSetImperial": "Temperaturas em °F. Você pode mudar isso em {place}.",
         "notFound": "Nenhum lugar com esse nome foi encontrado. Tente uma cidade próxima."
       },
       "queryLabel": "Sua cidade ou CEP",

@@ -615,6 +615,8 @@
         "detectedCoords": "{lat}, {lon} gefunden.",
         "detectFailed": "Dein Standort ließ sich nicht ermitteln. Gib stattdessen deinen Ort ein.",
         "zoneSet": "Die Zeitzone steht jetzt passend dazu auf {zone}.",
+        "unitsSetMetric": "Temperaturen in °C. Ändern kannst du das unter {place}.",
+        "unitsSetImperial": "Temperaturen in °F. Ändern kannst du das unter {place}.",
         "notFound": "Kein Ort mit diesem Namen gefunden. Versuch es mit einem Ort in der Nähe."
       },
       "queryLabel": "Dein Ort oder deine Postleitzahl",

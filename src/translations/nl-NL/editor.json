@@ -615,6 +615,8 @@
         "detectedCoords": "{lat}, {lon} gevonden.",
         "detectFailed": "Kon niet bepalen waar je bent. Typ in plaats daarvan je woonplaats.",
         "zoneSet": "Tijdzone op {zone} gezet, zodat die klopt.",
+        "unitsSetMetric": "Temperaturen in °C. Je kunt dit wijzigen onder {place}.",
+        "unitsSetImperial": "Temperaturen in °F. Je kunt dit wijzigen onder {place}.",
         "notFound": "Geen plaats met die naam gevonden. Probeer een plaats in de buurt."
       },
       "queryLabel": "Je plaats of postcode",

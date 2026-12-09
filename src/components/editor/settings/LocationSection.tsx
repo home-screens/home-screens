@@ -11,6 +11,8 @@ import { useEditorStore } from '@/stores/editor-store';
 import { useHouseholdTimeFormat } from '@/hooks/useHouseholdTimeFormat';
 import { logger } from '@/lib/logger';
 import { hasValidLocation } from '@/lib/location';
+import { unitsForCountry, type WeatherUnits } from '@/lib/weather-units';
+import { settingsPlaceText } from '@/lib/settings-route';
 import { formatDuration, type UnitValue } from '@/lib/duration-format';
 import { formatTimeInTZ, isKnownTimezone, isPlaceTimezone, sameTimezone, timezoneLabel } from '@/lib/timezone';
 import { suggestHouseholdZone, zoneGapMinutes, type ZoneSuggestion } from '@/lib/zone-suggestion';
@@ -32,6 +34,9 @@ interface LocationSettings {
 interface Props {
   values: LocationSettings;
   onChange: (updates: Partial<LocationSettings>) => void;
+  /** The weather units saved now, so a first town can bring its country's with it. */
+  units?: string;
+  onUnitsChange?: (units: WeatherUnits) => void;
 }
 
 // kind drives styling/role explicitly — don't sniff English prefixes from message.
@@ -44,6 +49,8 @@ interface LocationStatus {
    * what it set. Absent when the lookup left the zone alone.
    */
   filledZone?: ZoneSuggestion | null;
+  /** The units a first town changed, so the page can say so. Absent when it left them alone. */
+  filledUnits?: WeatherUnits | null;
 }
 
 /**
@@ -87,7 +94,7 @@ function gapWords(minutes: number, uiLocale: string): string {
   return formatDuration(units, 'words', uiLocale);
 }
 
-export default function LocationSection({ values, onChange }: Props) {
+export default function LocationSection({ values, onChange, units, onUnitsChange }: Props) {
   const { lat, lon, locationName, timezone } = values;
   const locale = useFormattingLocale();
   const uiLocale = useLocale();
@@ -198,6 +205,21 @@ export default function LocationSection({ values, onChange }: Props) {
   }
 
   /**
+   * A home's first town brings its country's units with it: a new install
+   * starts on °F and mph, which is wrong nearly everywhere outside the US.
+   * A home that already had a town keeps whatever it chose. `hadPlace` is
+   * what was saved before this lookup began. Returns the units it changed,
+   * or null when it left them alone.
+   */
+  function fillUnitsForFirstTown(hadPlace: boolean, countryCode: unknown): WeatherUnits | null {
+    if (hadPlace || !onUnitsChange) return null;
+    const next = unitsForCountry(countryCode);
+    if (!next || next === units) return null;
+    onUnitsChange(next);
+    return next;
+  }
+
+  /**
    * The device's own clock zone, when it disagrees with the one the screens
    * render in. Null covers every case with nothing to offer: the server time
    * hasn't arrived, no zone has been chosen yet (the unset notice asks for one
@@ -255,6 +277,7 @@ export default function LocationSection({ values, onChange }: Props) {
   async function lookupLocation() {
     if (!locationQuery.trim()) return;
     setLocationStatus({ message: t('settings.locationPage.status.lookingUp'), kind: 'progress' });
+    const hadPlace = hasPlace;
     // The saved place keeps its name until a new one is found: a lookup that
     // fails changes nothing, so it must not leave the town without a name.
     try {
@@ -269,6 +292,7 @@ export default function LocationSection({ values, onChange }: Props) {
           message: t('settings.locationPage.status.found', { name: data.displayName }),
           kind: 'success',
           filledZone: filled,
+          filledUnits: fillUnitsForFirstTown(hadPlace, data.countryCode),
         });
       } else {
         const err = await res.json();
@@ -288,6 +312,7 @@ export default function LocationSection({ values, onChange }: Props) {
   }
 
   async function detectViaIP() {
+    const hadPlace = hasPlace;
     const res = await editorFetch('/api/geocode?detect=ip');
     if (!res.ok) throw new Error('IP geolocation failed');
     const data = await res.json();
@@ -299,10 +324,12 @@ export default function LocationSection({ values, onChange }: Props) {
       message: t('settings.locationPage.status.detectedViaIp', { name: data.displayName }),
       kind: 'success',
       filledZone: filled,
+      filledUnits: fillUnitsForFirstTown(hadPlace, data.countryCode),
     });
   }
 
   function detectLocation() {
+    const hadPlace = hasPlace;
     setLocationStatus({ message: t('settings.locationPage.status.detecting'), kind: 'progress' });
 
     // Browser geolocation requires HTTPS — fall back to IP geolocation on non-secure origins
@@ -325,12 +352,14 @@ export default function LocationSection({ values, onChange }: Props) {
         // it stays unset and the notice offers this browser's.
         let name: string | null = null;
         let lookedUpZone: unknown = null;
+        let lookedUpCountry: unknown = null;
         try {
           const res = await editorFetch(`/api/geocode?q=${newLat},${newLon}`);
           if (res.ok) {
             const data = await res.json();
             name = data.displayName;
             lookedUpZone = data.timezone;
+            lookedUpCountry = data.countryCode;
           }
         } catch {
           // Coordinates alone are still worth keeping.
@@ -345,6 +374,7 @@ export default function LocationSection({ values, onChange }: Props) {
             : t('settings.locationPage.status.detectedCoords', { lat: newLat, lon: newLon }),
           kind: 'success',
           filledZone: filled,
+          filledUnits: fillUnitsForFirstTown(hadPlace, lookedUpCountry),
         });
       },
       () => {
@@ -439,6 +469,17 @@ export default function LocationSection({ values, onChange }: Props) {
                 {' '}
                 {withZone(t('settings.locationPage.status.zoneSet'), zoneWords(locationStatus.filledZone.timezone))}
               </>
+            )}
+            {locationStatus?.filledUnits && (
+              <span data-testid="location-units-set">
+                {' '}
+                {t(
+                  locationStatus.filledUnits === 'metric'
+                    ? 'settings.locationPage.status.unitsSetMetric'
+                    : 'settings.locationPage.status.unitsSetImperial',
+                  { place: settingsPlaceText(tCore, 'weather') },
+                )}
+              </span>
             )}
           </p>
           {lat.trim() !== '' && lon.trim() !== '' && hasValidLocation(Number(lat), Number(lon)) && (

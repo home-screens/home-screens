@@ -137,6 +137,8 @@ export default function DefaultsPageContent({
           <LocationSection
             values={state.location}
             onChange={(updates) => updateGroup('location', updates)}
+            units={state.weather.units}
+            onUnitsChange={(units) => updateGroup('weather', { units })}
           />
         </div>
       </>

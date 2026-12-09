@@ -615,6 +615,8 @@
         "detectedCoords": "Fandt {lat}, {lon}.",
         "detectFailed": "Kunne ikke finde ud af, hvor du er. Skriv din by i stedet.",
         "zoneSet": "Tidszonen er sat til {zone}, så den passer.",
+        "unitsSetMetric": "Temperaturer vises i °C. Du kan ændre det under {place}.",
+        "unitsSetImperial": "Temperaturer vises i °F. Du kan ændre det under {place}.",
         "notFound": "Der blev ikke fundet noget sted med det navn. Prøv en by i nærheden."
       },
       "queryLabel": "Din by eller dit postnummer",

@@ -615,6 +615,8 @@
         "detectedCoords": "Lieu trouvé : {lat}, {lon}.",
         "detectFailed": "Impossible de savoir où vous êtes. Saisissez plutôt le nom de votre ville.",
         "zoneSet": "Fuseau horaire réglé sur {zone} pour correspondre.",
+        "unitsSetMetric": "Températures en °C. Vous pouvez changer cela dans {place}.",
+        "unitsSetImperial": "Températures en °F. Vous pouvez changer cela dans {place}.",
         "notFound": "Aucun lieu trouvé sous ce nom. Essayez avec une ville proche."
       },
       "queryLabel": "Votre ville ou code postal",

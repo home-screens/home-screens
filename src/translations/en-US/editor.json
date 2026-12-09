@@ -615,6 +615,8 @@
         "detectedCoords": "Found {lat}, {lon}.",
         "detectFailed": "Couldn't work out where you are. Type your town instead.",
         "zoneSet": "Time zone set to {zone} to match.",
+        "unitsSetMetric": "Temperatures in °C. Change it under {place}.",
+        "unitsSetImperial": "Temperatures in °F. Change it under {place}.",
         "notFound": "No place by that name was found. Try a nearby town."
       },
       "queryLabel": "Your town or zip code",

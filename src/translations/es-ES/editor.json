@@ -615,6 +615,8 @@
         "detectedCoords": "Encontrado: {lat}, {lon}.",
         "detectFailed": "No se pudo saber dónde estás. Escribe tu localidad.",
         "zoneSet": "Zona horaria ajustada a {zone} para que coincida.",
+        "unitsSetMetric": "Temperaturas en °C. Puedes cambiarlo en {place}.",
+        "unitsSetImperial": "Temperaturas en °F. Puedes cambiarlo en {place}.",
         "notFound": "No se encontró ningún lugar con ese nombre. Prueba con un pueblo cercano."
       },
       "queryLabel": "Tu ciudad o código postal",
