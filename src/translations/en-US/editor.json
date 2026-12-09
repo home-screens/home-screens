@@ -93,7 +93,8 @@
         "loadTheirs": "Load their changes",
         "keepMine": "Keep mine"
       },
-      "savedToDisplay": "Saved to {name}"
+      "savedToDisplay": "Saved to {name}",
+      "savedOnWall": "Saved. On the wall in a few seconds."
     },
     "loadError": {
       "title": "Home Screens couldn't open your saved setup",
@@ -300,6 +301,12 @@
     "rotationOrphaned": "Nothing opens this screen, so it never shows. Give a module on another screen an Open button to it, or set it to take its turn.",
     "switchedOff": "This screen is switched off, so nothing shows it.",
     "switchOn": "Switch on",
+    "wallStatus": {
+      "on": "On the wall now",
+      "notNow": "Not on the wall right now.",
+      "otherProfile": "The profile showing now leaves it out.",
+      "conditional": "On the wall now while its conditions match."
+    },
     "openedOnlyWhen": "Its open buttons only show {when}.",
     "openedOnlyConditions": "Its open buttons only show while the conditions below match.",
     "openerNameCount": "{name} ({count})",

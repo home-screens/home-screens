@@ -93,7 +93,8 @@
         "loadTheirs": "Änderungen laden",
         "keepMine": "Meine behalten"
       },
-      "savedToDisplay": "Für das Display „{name}“ gespeichert"
+      "savedToDisplay": "Für das Display „{name}“ gespeichert",
+      "savedOnWall": "Gespeichert. In ein paar Sekunden an der Wand."
     },
     "loadError": {
       "title": "Home Screens konnte deine gespeicherte Einrichtung nicht öffnen",
@@ -300,6 +301,12 @@
     "rotationOrphaned": "Nichts öffnet diesen Bildschirm, also erscheint er nie. Gib einem Modul auf einem anderen Bildschirm einen Öffnen-Knopf dafür, oder lass ihn mit den anderen an die Reihe kommen.",
     "switchedOff": "Dieser Bildschirm ist ausgeschaltet, also zeigt ihn nichts.",
     "switchOn": "Einschalten",
+    "wallStatus": {
+      "on": "Jetzt an der Wand",
+      "notNow": "Gerade nicht an der Wand.",
+      "otherProfile": "Das Profil, das gerade läuft, lässt ihn aus.",
+      "conditional": "Jetzt an der Wand, solange die Bedingungen passen."
+    },
     "openedOnlyWhen": "Seine Öffnen-Knöpfe erscheinen nur {when}.",
     "openedOnlyConditions": "Seine Öffnen-Knöpfe erscheinen nur, solange die Bedingungen unten passen.",
     "openerNameCount": "{name} ({count})",

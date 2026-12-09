@@ -93,7 +93,8 @@
         "loadTheirs": "Carregar as alterações",
         "keepMine": "Manter as minhas"
       },
-      "savedToDisplay": "Salvo em {name}"
+      "savedToDisplay": "Salvo em {name}",
+      "savedOnWall": "Salvo. No painel em alguns segundos."
     },
     "loadError": {
       "title": "O Home Screens não conseguiu abrir a sua configuração salva",
@@ -300,6 +301,12 @@
     "rotationOrphaned": "Nada abre esta tela, então ela nunca aparece. Dê a um módulo de outra tela um botão de abrir para ela, ou faça-a revezar com as outras.",
     "switchedOff": "Esta tela está desligada, então nada a mostra.",
     "switchOn": "Ligar",
+    "wallStatus": {
+      "on": "No painel agora",
+      "notNow": "Não está no painel agora.",
+      "otherProfile": "O perfil que está aparecendo agora não inclui esta tela.",
+      "conditional": "No painel agora enquanto as condições forem atendidas."
+    },
     "openedOnlyWhen": "Os botões de abrir só aparecem {when}.",
     "openedOnlyConditions": "Os botões de abrir só aparecem enquanto as condições abaixo baterem.",
     "openerNameCount": "{name} ({count})",

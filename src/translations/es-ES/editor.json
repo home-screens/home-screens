@@ -93,7 +93,8 @@
         "loadTheirs": "Cargar sus cambios",
         "keepMine": "Conservar los míos"
       },
-      "savedToDisplay": "Guardado en {name}"
+      "savedToDisplay": "Guardado en {name}",
+      "savedOnWall": "Guardado. En el monitor en unos segundos."
     },
     "loadError": {
       "title": "Home Screens no pudo abrir tu configuración guardada",
@@ -300,6 +301,12 @@
     "rotationOrphaned": "Nada abre esta pantalla, así que nunca aparece. Da a un módulo de otra pantalla un botón de abrir hacia ella, o haz que se turne con las demás.",
     "switchedOff": "Esta pantalla está apagada, así que nada la muestra.",
     "switchOn": "Encender",
+    "wallStatus": {
+      "on": "Ahora en el monitor",
+      "notNow": "Ahora mismo no está en el monitor.",
+      "otherProfile": "El perfil que se muestra ahora no la incluye.",
+      "conditional": "Ahora en el monitor mientras se cumplan sus condiciones."
+    },
     "openedOnlyWhen": "Sus botones de abrir solo aparecen {when}.",
     "openedOnlyConditions": "Sus botones de abrir solo aparecen mientras se cumplan las condiciones de abajo.",
     "openerNameCount": "{name} ({count})",

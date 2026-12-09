@@ -110,7 +110,19 @@ export default function SaveStatus() {
             </span>
           </>
         ) : (
-          <span className="whitespace-nowrap text-xs text-hs-success">{t('common.saved')}</span>
+          // One wall: say the change is on its way there, so nobody learns
+          // from the family that a half-made card is already showing.
+          <>
+            <span className="hidden whitespace-nowrap text-xs text-hs-success 2xl:inline">
+              {t('page.toolbar.savedOnWall')}
+            </span>
+            <span
+              className="whitespace-nowrap text-xs text-hs-success 2xl:hidden"
+              title={t('page.toolbar.savedOnWall')}
+            >
+              {t('common.saved')}
+            </span>
+          </>
         )}
       </>
     );

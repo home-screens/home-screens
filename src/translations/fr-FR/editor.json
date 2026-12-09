@@ -93,7 +93,8 @@
         "loadTheirs": "Charger leurs modifications",
         "keepMine": "Garder les miennes"
       },
-      "savedToDisplay": "Enregistré sur {name}"
+      "savedToDisplay": "Enregistré sur {name}",
+      "savedOnWall": "Enregistré. Sur le mur dans quelques secondes."
     },
     "loadError": {
       "title": "Home Screens n'a pas pu ouvrir votre configuration enregistrée",
@@ -300,6 +301,12 @@
     "rotationOrphaned": "Rien n’ouvre cet écran, il n’apparaît donc jamais. Donnez à un module d’un autre écran un bouton d’ouverture vers lui, ou faites-le passer à son tour.",
     "switchedOff": "Cet écran est éteint, rien ne l’affiche donc.",
     "switchOn": "Allumer",
+    "wallStatus": {
+      "on": "Sur le mur en ce moment",
+      "notNow": "Pas sur le mur pour l’instant.",
+      "otherProfile": "Le profil affiché en ce moment ne le contient pas.",
+      "conditional": "Sur le mur en ce moment tant que ses conditions sont remplies."
+    },
     "openedOnlyWhen": "Ses boutons d’ouverture n’apparaissent que {when}.",
     "openedOnlyConditions": "Ses boutons d’ouverture n’apparaissent que tant que les conditions ci-dessous correspondent.",
     "openerNameCount": "{name} ({count})",

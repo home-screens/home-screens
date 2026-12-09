@@ -93,7 +93,8 @@
         "loadTheirs": "Indlæs deres ændringer",
         "keepMine": "Behold mine"
       },
-      "savedToDisplay": "Gemt til {name}"
+      "savedToDisplay": "Gemt til {name}",
+      "savedOnWall": "Gemt. På væggen om et par sekunder."
     },
     "loadError": {
       "title": "Home Screens kunne ikke åbne din gemte opsætning",
@@ -300,6 +301,12 @@
     "rotationOrphaned": "Intet åbner denne skærm, så den vises aldrig. Giv et modul på en anden skærm en åbn-knap til den, eller lad den få sin tur med de andre.",
     "switchedOff": "Denne skærm er slukket, så intet viser den.",
     "switchOn": "Tænd",
+    "wallStatus": {
+      "on": "På væggen nu",
+      "notNow": "Ikke på væggen lige nu.",
+      "otherProfile": "Profilen, der vises nu, har den ikke med.",
+      "conditional": "På væggen nu, mens betingelserne passer."
+    },
     "openedOnlyWhen": "Dens åbn-knapper vises kun {when}.",
     "openedOnlyConditions": "Dens åbn-knapper vises kun, mens betingelserne herunder passer.",
     "openerNameCount": "{name} ({count})",

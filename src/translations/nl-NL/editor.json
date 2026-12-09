@@ -93,7 +93,8 @@
         "loadTheirs": "Hun wijzigingen laden",
         "keepMine": "De mijne houden"
       },
-      "savedToDisplay": "Opgeslagen op {name}"
+      "savedToDisplay": "Opgeslagen op {name}",
+      "savedOnWall": "Opgeslagen. Over een paar seconden op de muur."
     },
     "loadError": {
       "title": "Home Screens kon je opgeslagen instellingen niet openen",
@@ -300,6 +301,12 @@
     "rotationOrphaned": "Niets opent dit scherm, dus het verschijnt nooit. Geef een module op een ander scherm een open-knop ernaartoe, of laat het aan de beurt komen met de andere.",
     "switchedOff": "Dit scherm staat uit, dus niets toont het.",
     "switchOn": "Aanzetten",
+    "wallStatus": {
+      "on": "Nu op de muur",
+      "notNow": "Nu niet op de muur.",
+      "otherProfile": "Het profiel dat nu te zien is, slaat dit scherm over.",
+      "conditional": "Nu op de muur zolang de voorwaarden kloppen."
+    },
     "openedOnlyWhen": "De open-knoppen verschijnen alleen {when}.",
     "openedOnlyConditions": "De open-knoppen verschijnen alleen zolang de voorwaarden hieronder kloppen.",
     "openerNameCount": "{name} ({count})",

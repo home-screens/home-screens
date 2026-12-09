@@ -8,6 +8,11 @@ import { useFormattingLocale, useTranslate } from '@/i18n';
 import { SHORT_SCREEN_DURATION_MS } from '@/lib/constants';
 import { DEFAULT_GO_BACK_AFTER_MS, openerNames, showsOnlyWhenOpened } from '@/lib/on-demand-screen';
 import { describeSchedule } from '@/lib/schedule-summary';
+import { resolveProfileScreens } from '@/lib/schedule';
+import { screenWallStatus } from '@/lib/screen-wall-status';
+import { getActiveProfileId, getDisplayProfiles } from '@/lib/display-filter';
+import { useWallClock } from '@/hooks/useTZClock';
+import { useEditorHouseholdTimezone } from './useEditorHouseholdClock';
 import { resolveModuleLabel } from '@/lib/module-registry';
 import { GoBackAfterField } from './GoBackAfterField';
 import { PANEL_SECTION_SCREEN_SETTINGS } from './panel-section-reveal';
@@ -22,6 +27,7 @@ import FieldHint from '@/components/ui/FieldHint';
 import Button from '@/components/ui/Button';
 import Notice from '@/components/ui/Notice';
 import StatusPill from '@/components/ui/StatusPill';
+import StatusDot from '@/components/ui/StatusDot';
 
 /**
  * Shown in the right property panel when a screen is selected but no module
@@ -48,6 +54,19 @@ export default function ScreenSettingsSection() {
     if (!config || !selectedScreenId) return null;
     return getActiveScreens(config, selectedDisplayId).find((s) => s.id === selectedScreenId) ?? null;
   }, [config, selectedDisplayId, selectedScreenId]);
+
+  // Whether this screen is on the wall this minute, by the wall's own clock
+  // and the profile it is showing, so a weekend-only screen opened on a
+  // Wednesday says so instead of leaving the family to find out.
+  const now = useWallClock(useEditorHouseholdTimezone());
+  const wallStatus = useMemo(() => {
+    if (!config || !screen) return null;
+    const display = selectedDisplayId ? config.displays?.find((d) => d.id === selectedDisplayId) : undefined;
+    const profiles = display ? getDisplayProfiles(display, config.profiles) : config.profiles;
+    const taking = getActiveScreens(config, selectedDisplayId).filter((s) => s.enabled !== false && !showsOnlyWhenOpened(s));
+    const rotating = resolveProfileScreens(taking, profiles, getActiveProfileId(config, selectedDisplayId), now);
+    return screenWallStatus(screen, new Set(rotating.map((s) => s.id)), now);
+  }, [config, screen, selectedDisplayId, now]);
 
   if (!config || !screen) return null;
 
@@ -110,6 +129,22 @@ export default function ScreenSettingsSection() {
               : t('screenSettings.moduleCountPlural', { count: moduleCount })}
           </span>
         </div>
+
+        {wallStatus === 'on' && (
+          <p className="flex items-center gap-1.5 text-xs text-hs-success" data-testid="screen-wall-status" data-status="on">
+            <StatusDot tone="success" />
+            {t('screenSettings.wallStatus.on')}
+          </p>
+        )}
+        {(wallStatus === 'outOfHours' || wallStatus === 'otherProfile' || wallStatus === 'conditional') && (
+          <FieldHint data-testid="screen-wall-status" data-status={wallStatus}>
+            {wallStatus === 'outOfHours'
+              ? `${t('screenSettings.wallStatus.notNow')} ${describeSchedule(screen.schedule, t, formattingLocale, config.settings.timeFormat).sentence}`
+              : wallStatus === 'otherProfile'
+                ? `${t('screenSettings.wallStatus.notNow')} ${t('screenSettings.wallStatus.otherProfile')}`
+                : t('screenSettings.wallStatus.conditional')}
+          </FieldHint>
+        )}
 
         {screen.enabled === false && (
           // A switched-off screen's own settings say so first, with the way
