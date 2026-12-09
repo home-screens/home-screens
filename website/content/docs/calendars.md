@@ -8,7 +8,7 @@ nextjs:
       canonical: /docs/calendars
 ---
 
-Three ways to get events onto the wall. Pasting a calendar link is the quickest and works with almost every calendar service. Signing in with Google or iCloud takes a few minutes longer and gives you a picker with every calendar on the account. {% .lead %}
+Three ways to get events onto the wall. Signing in with Google or iCloud gives you a list of every calendar on the account, and new events show up right away. Pasting a calendar link works with almost every other calendar service, such as a school or a sports team. {% .lead %}
 
 ## Which one should I use? {% #which-option %}
 
@@ -21,7 +21,7 @@ Three ways to get events onto the wall. Pasting a calendar link is the quickest 
 | How fresh | Google caches its links for a few hours; others vary | Near real time | Near real time |
 | Shared family calendars | Yes, when the owner shares the link | Yes | Yes |
 
-**Rule of thumb:** start with a calendar link. Sign in with Google if you want Google's colours, the picker, or events that show up right away. For Apple calendars the iCloud sign-in is nicer than public links, because nothing has to be made public.
+**Rule of thumb:** sign in with Google or iCloud. Use a link for calendars you don't own, like school or sports. A Google link also works, but Google only refreshes it every few hours, so a new event can take a while to show.
 
 {% screenshot name="settings-calendar" caption="Settings > Calendar. Feeds show when they last brought in events, so a link that quietly stops working is visible here." /%}
 

@@ -83,6 +83,8 @@ Put the card in the Pi and plug in the power. You will see:
 
 That last screen means the Pi is done. Nothing is wrong; you have not designed a screen yet. Total time is 2 to 3 minutes. If it is still black after 5 minutes, see [the screen is still black](/docs/troubleshooting#i-flashed-the-sd-card-but-the-screen-is-still-black-after-5-minutes).
 
+**Screen lying on its side?** The picture starts standing up, for a screen hung tall. If yours is wide, open **Settings > Screen** in the editor and choose **Landscape** before you pick a template.
+
 ### Finding your Pi on the network
 
 The address is on the wall. On the pre-built image it is:

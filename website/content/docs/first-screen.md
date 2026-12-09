@@ -46,9 +46,11 @@ Go back to the editor with **Editor** in the top left. The weather module fills 
 
 ## 4. Add a calendar
 
-Open **Settings > Calendar**. Under **iCal / ICS feeds**, click **Add feed** and paste a calendar link. Google Calendar, Apple, Outlook and most others hand out one of these links from their sharing settings; the [Calendars](/docs/calendars) page shows where to find it for each, and covers signing in with Google or iCloud instead.
+Open **Settings > Calendar**. For a Google calendar, click **Sign in with Google**: you get a short code to type in on your phone or laptop, then a list of your calendars to tick. For an Apple calendar, click **Add iCloud account**. The [Calendars](/docs/calendars) page walks through both.
 
-Give the feed a name and a colour. The calendar module on your screen shows the next few days of events as soon as the feed loads.
+For a calendar you don't own, like a school or sports team, click **Add feed** under **iCal / ICS feeds** and paste its calendar link, then give it a name and a colour.
+
+The calendar module on your screen shows the next few days of events as soon as your calendars load.
 
 ## 5. Add a chore chart
 
