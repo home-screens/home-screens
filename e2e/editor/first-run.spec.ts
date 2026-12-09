@@ -243,7 +243,7 @@ test.describe('settings landing', () => {
   test('lands on Screen once a location is set, and an explicit page always wins', async ({ page, request }) => {
     await putConfig(request, baseConfig({ settings: MATRIX_LOCATION }));
     await page.goto('/editor/settings');
-    await expect(page.getByRole('heading', { name: 'Screen defaults' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Screen', exact: true })).toBeVisible();
 
     await putConfig(request, EMPTY_INSTALL());
     await page.goto('/editor/settings?section=defaults&page=system');

@@ -2836,19 +2836,20 @@
         "one": "{count} display nesta casa",
         "other": "{count} displays nesta casa"
       },
-      "emptyDescriptionPrefix": "Controle mais de um display com este Pi (uma tela touch na cozinha, um monitor no quarto, uma TV na sala), cada um com layout, resolução e rotação próprios. Este Pi se torna o hub (o que roda o Home Screens e serve todos os displays); displays secundários podem ser Pi Zeros baratos rodando ",
-      "emptyDescriptionSuffix": ".",
+      "emptyLead": "Tem outra tela em outro cômodo? Adicione aqui e dê a ela as próprias telas. Seu painel mantém tudo o que tem agora.",
       "populatedDescriptionPrefix": "Clique em um display para editar suas próprias configurações. Todo o resto usa os ",
       "populatedDescriptionSuffix": " compartilhados.",
       "defaultsLink": "Padrões",
       "refreshHeartbeatsTitle": "Atualizar o status dos displays",
       "addDisplay": "Adicionar display",
-      "emptyTitle": "Por enquanto, este hub tem só um display",
+      "emptyTitle": "Por enquanto, sua casa tem só um display",
       "emptyParagraphPart1": "O que você tem agora conta como um display, mas ainda não aparece aqui. Nada muda sozinho até você adicionar um display. Quando você adicionar o primeiro, o que este Pi mostra atualmente vira o ",
       "emptyParagraphPart2": " e continua funcionando exatamente como hoje.",
       "emptyBullet1Prefix": "Clique em ",
       "emptyBullet1Suffix": " acima para adicionar um novo display. Defina o nome, a resolução e a rotação e depois monte o layout dele no editor.",
-      "emptyBullet2": "Ou prepare outro Pi com {command}. Quando ele iniciar, aparecerá abaixo como um {label}, e basta um clique para adicioná-lo.",
+      "otherPiSummary": "Como preparar o outro Raspberry Pi",
+      "otherPiHub": "O Pi que você tem agora se torna o hub: ele roda o Home Screens e serve todos os displays. O outro Pi só precisa mostrar uma página, então um pequeno e barato já basta.",
+      "emptyBullet2": "Prepare o outro Pi com {command}. Quando ele iniciar, aparecerá abaixo como um {label}, e basta um clique para adicioná-lo.",
       "unadoptedLabel": "display aguardando ser adicionado",
       "unadoptedWaiting": {
         "one": "{count} display aguardando ser adicionado",
@@ -2924,6 +2925,7 @@
     },
     "automationPage": {
       "description": "Perfis, regras e valores ao vivo para cada display.",
+      "descriptionOneWall": "Perfis, regras e valores ao vivo para o seu painel.",
       "displayPicker": {
         "label": "Editando automação para",
         "optionLabel": "{name} ({id})",

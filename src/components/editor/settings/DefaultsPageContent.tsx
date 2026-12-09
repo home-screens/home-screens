@@ -65,7 +65,7 @@ interface DefaultsPageContentProps {
  */
 const PAGE_HEADERS: Record<
   DefaultPageId,
-  { descriptionKey: string; savesAutomatically?: boolean } | null
+  { descriptionKey: string; oneWallDescriptionKey?: string; savesAutomatically?: boolean } | null
 > = {
   screen: null,
   location: { descriptionKey: 'settings.locationAndLanguagePage.description', savesAutomatically: true },
@@ -77,7 +77,12 @@ const PAGE_HEADERS: Record<
   integrations: { descriptionKey: 'settings.integrationsPage.description' },
   media: { descriptionKey: 'settings.mediaPage.description' },
   icons: { descriptionKey: 'settings.iconsPage.description' },
-  automation: { descriptionKey: 'settings.automationPage.description', savesAutomatically: true },
+  automation: {
+    descriptionKey: 'settings.automationPage.description',
+    // "For each display" reads as if there were several.
+    oneWallDescriptionKey: 'settings.automationPage.descriptionOneWall',
+    savesAutomatically: true,
+  },
   security: { descriptionKey: 'settings.securityPage.description' },
   network: { descriptionKey: 'settings.networkPage.description' },
   system: { descriptionKey: 'settings.systemPage.description' },
@@ -227,7 +232,7 @@ export default function DefaultsPageContent({
       {chrome ? (
         <DefaultsPageShell
           {...header}
-          description={t(chrome.descriptionKey)}
+          description={t((config?.displays?.length ?? 0) > 0 ? chrome.descriptionKey : chrome.oneWallDescriptionKey ?? chrome.descriptionKey)}
           savesAutomatically={chrome.savesAutomatically}
         >
           {PAGE_CONTENT[page]}

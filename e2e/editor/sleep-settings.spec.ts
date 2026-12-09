@@ -29,7 +29,7 @@ async function displaySettings(
 test('Defaults › Sleep: editing schedule, dim level, and screensaver persists to the shared config', async ({ page, request }) => {
   await putConfig(request, baseConfig()); // no sleep block → form hydrates with defaults (sleep disabled)
   await page.goto('/editor/settings?section=defaults&page=screen&panel=sleep');
-  await expect(page.getByRole('heading', { name: 'Screen defaults' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Screen', exact: true })).toBeVisible();
 
   // Sleep must be enabled before the dim / schedule / screensaver fields mount.
   await page.locator('label', { hasText: 'Dim or switch off on a schedule' }).getByRole('switch').click();

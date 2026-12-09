@@ -24,13 +24,13 @@ function sentence(template: string, label: string): string {
     .join('');
 }
 
-describe('the "flash another Pi" bullet', () => {
+describe('the "set up the other Pi" sentence', () => {
   it('reads as one sentence with the label dropped in once', () => {
     const label = en.settings.displaysIndex.unadoptedLabel;
     const filled = sentence(BULLET, label);
 
     expect(filled).toBe(
-      'Or flash another Pi with install.sh --display-only. Once it boots it will appear below as a display waiting to be added, and one click adds it.',
+      'Set up the other Pi with install.sh --display-only. Once it boots it will appear below as a display waiting to be added, and one click adds it.',
     );
     expect(filled.split(label)).toHaveLength(2);
     expect(filled).not.toMatch(/\ban display\b/);

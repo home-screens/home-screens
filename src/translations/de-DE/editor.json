@@ -2836,19 +2836,20 @@
         "one": "{count} Display in diesem Zuhause",
         "other": "{count} Displays in diesem Zuhause"
       },
-      "emptyDescriptionPrefix": "Steuere mehrere Displays von diesem Pi aus (ein Küchen-Touchscreen, ein Schlafzimmer-Monitor, ein Wohnzimmer-TV), jedes mit eigenem Layout, eigener Auflösung und Drehung. Dieser Pi wird zum Hub (der Pi, auf dem Home Screens läuft und der alle Displays bedient); weitere Displays können günstige Pi Zeros mit ",
-      "emptyDescriptionSuffix": " sein.",
+      "emptyLead": "Noch ein Bildschirm in einem anderen Zimmer? Füge ihn hier hinzu und gib ihm eigene Bildschirme. Deine Wand behält alles, was sie jetzt hat.",
       "populatedDescriptionPrefix": "Klick auf ein Display, um seine eigenen Einstellungen zu bearbeiten. Alles andere verwendet die gemeinsamen ",
       "populatedDescriptionSuffix": ".",
       "defaultsLink": "Standardwerte",
       "refreshHeartbeatsTitle": "Heartbeats aktualisieren",
       "addDisplay": "Display hinzufügen",
-      "emptyTitle": "Dieser Hub hat bisher ein Display",
+      "emptyTitle": "Dein Zuhause hat bisher ein Display",
       "emptyParagraphPart1": "Was du bisher eingerichtet hast, zählt als ein Display, steht hier aber noch nicht in der Liste. Bis du selbst ein Display hinzufügst, ändert sich nichts. Sobald du dein erstes hinzufügst, wird das, was dieser Pi gerade zeigt, zu einem Display namens ",
       "emptyParagraphPart2": " und läuft genauso weiter wie heute.",
       "emptyBullet1Prefix": "Klick oben auf ",
       "emptyBullet1Suffix": ", um ein neues Display hinzuzufügen. Gib ihm einen Namen, eine Auflösung und eine Drehung, und gestalte sein Layout im Editor.",
-      "emptyBullet2": "Oder flashe einen weiteren Pi mit {command}. Sobald er bootet, erscheint er unten als {label}, und ein Klick fügt ihn hinzu.",
+      "otherPiSummary": "Den anderen Raspberry Pi einrichten",
+      "otherPiHub": "Der Pi, den du jetzt hast, wird zum Hub: Auf ihm läuft Home Screens, und er bedient alle Displays. Der andere Pi muss nur eine Seite anzeigen, ein kleiner, günstiger reicht also.",
+      "emptyBullet2": "Richte den anderen Pi mit {command} ein. Sobald er bootet, erscheint er unten als {label}, und ein Klick fügt ihn hinzu.",
       "unadoptedLabel": "Display, das auf das Hinzufügen wartet",
       "unadoptedWaiting": {
         "one": "{count} Display wartet auf das Hinzufügen",
@@ -2924,6 +2925,7 @@
     },
     "automationPage": {
       "description": "Profile, Regeln und Live-Werte je Display.",
+      "descriptionOneWall": "Profile, Regeln und Live-Werte für deine Wand.",
       "displayPicker": {
         "label": "Automatisierung bearbeiten für",
         "optionLabel": "{name} ({id})",

@@ -2836,19 +2836,20 @@
         "one": "{count} display in dit huis",
         "other": "{count} displays in dit huis"
       },
-      "emptyDescriptionPrefix": "Stuur meer dan één display aan vanaf deze Pi (een aanraakscherm in de keuken, een monitor in de slaapkamer, een tv in de woonkamer), elk met een eigen lay-out, resolutie en rotatie. Deze Pi wordt de hub (de Pi waarop Home Screens draait en die alle displays bedient); extra displays kunnen goedkope Pi Zeros zijn die ",
-      "emptyDescriptionSuffix": " draaien.",
+      "emptyLead": "Nog een scherm in een andere kamer? Voeg het hier toe en geef het eigen schermen. Je muur houdt alles wat hij nu heeft.",
       "populatedDescriptionPrefix": "Klik op een display om zijn eigen instellingen te bewerken. Al het andere gebruikt de gedeelde ",
       "populatedDescriptionSuffix": ".",
       "defaultsLink": "Standaardwaarden",
       "refreshHeartbeatsTitle": "Heartbeats vernieuwen",
       "addDisplay": "Display toevoegen",
-      "emptyTitle": "Deze hub heeft nog maar één display",
+      "emptyTitle": "Je huis heeft nog maar één display",
       "emptyParagraphPart1": "Wat je nu hebt, telt als één display, maar het staat hier nog niet in de lijst. Er verandert niets tot je zelf een display toevoegt. Zodra je het eerste display toevoegt, wordt wat deze Pi vandaag laat zien een display met de naam ",
       "emptyParagraphPart2": " en blijft alles precies werken zoals nu.",
       "emptyBullet1Prefix": "Klik hierboven op ",
       "emptyBullet1Suffix": " om een nieuw display toe te voegen. Geef het een naam, resolutie en rotatie, en ontwerp dan zijn eigen lay-out in de editor.",
-      "emptyBullet2": "Of flash een andere Pi met {command}. Zodra hij start, verschijnt hij hieronder als een {label}, en met één klik voeg je hem toe.",
+      "otherPiSummary": "De andere Raspberry Pi instellen",
+      "otherPiHub": "De Pi die je nu hebt wordt de hub: daarop draait Home Screens en hij bedient alle displays. De andere Pi hoeft alleen een pagina te tonen, dus een kleine, goedkope is genoeg.",
+      "emptyBullet2": "Stel de andere Pi in met {command}. Zodra hij start, verschijnt hij hieronder als een {label}, en met één klik voeg je hem toe.",
       "unadoptedLabel": "display dat wacht om toegevoegd te worden",
       "unadoptedWaiting": {
         "one": "{count} display wacht om toegevoegd te worden",
@@ -2924,6 +2925,7 @@
     },
     "automationPage": {
       "description": "Profielen, regels en live waarden per display.",
+      "descriptionOneWall": "Profielen, regels en live waarden voor je muur.",
       "displayPicker": {
         "label": "Automatisering bewerken voor",
         "optionLabel": "{name} ({id})",

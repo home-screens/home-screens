@@ -2836,19 +2836,20 @@
         "one": "{count} display i dette hjem",
         "other": "{count} displays i dette hjem"
       },
-      "emptyDescriptionPrefix": "Kør mere end ét display fra denne Pi (en touchskærm i køkkenet, en skærm i soveværelset, et tv i stuen), hvert med sit eget layout, sin egen opløsning og retning. Denne Pi bliver hub (den, der kører Home Screens og betjener alle displays); ekstra displays kan være billige Pi Zero'er, der kører ",
-      "emptyDescriptionSuffix": ".",
+      "emptyLead": "Har du en skærm mere i et andet rum? Tilføj den her, og giv den sine egne skærmbilleder. Din væg beholder alt, hvad den har nu.",
       "populatedDescriptionPrefix": "Klik på et display for at redigere dets egne indstillinger. Alt andet bruger de fælles ",
       "populatedDescriptionSuffix": ".",
       "defaultsLink": "Standarder",
       "refreshHeartbeatsTitle": "Opdatér livstegn",
       "addDisplay": "Tilføj display",
-      "emptyTitle": "Denne hub har indtil videre ét display",
+      "emptyTitle": "Dit hjem har indtil videre ét display",
       "emptyParagraphPart1": "Det, du har nu, tæller som ét display, men det står ikke på listen her endnu. Intet ændrer sig, før du selv tilføjer et display. Når du tilføjer dit første, bliver det, denne Pi viser i dag, til et display, der hedder ",
       "emptyParagraphPart2": ", og det kører præcis som i dag.",
       "emptyBullet1Prefix": "Klik på ",
       "emptyBullet1Suffix": " ovenfor for at tilføje et nyt display. Giv det et navn, en opløsning og en retning, og design så dets eget layout i editoren.",
-      "emptyBullet2": "Eller flash en anden Pi med {command}. Når den starter op, dukker den op herunder som et {label}, og ét klik tilføjer den.",
+      "otherPiSummary": "Sådan sætter du den anden Raspberry Pi op",
+      "otherPiHub": "Den Pi, du har nu, bliver hub: den kører Home Screens og betjener alle displays. Den anden Pi skal kun vise en side, så en lille, billig én er nok.",
+      "emptyBullet2": "Sæt den anden Pi op med {command}. Når den starter op, dukker den op herunder som et {label}, og ét klik tilføjer den.",
       "unadoptedLabel": "display, der venter på at blive tilføjet",
       "unadoptedWaiting": {
         "one": "{count} display venter på at blive tilføjet",
@@ -2924,6 +2925,7 @@
     },
     "automationPage": {
       "description": "Profiler, regler og live-værdier for hvert display.",
+      "descriptionOneWall": "Profiler, regler og live-værdier for din væg.",
       "displayPicker": {
         "label": "Redigerer automatisering for",
         "optionLabel": "{name} ({id})",

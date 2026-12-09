@@ -2836,19 +2836,20 @@
         "one": "{count} display in this home",
         "other": "{count} displays in this home"
       },
-      "emptyDescriptionPrefix": "Drive more than one display from this Pi (a kitchen touchscreen, a bedroom monitor, a living-room TV), each with its own layout, resolution, and rotation. This Pi becomes the hub (the one that runs Home Screens and serves every display); secondary displays can be cheap Pi Zeros running ",
-      "emptyDescriptionSuffix": ".",
+      "emptyLead": "Have another screen in a different room? Add it here and give it its own screens. Your wall keeps everything it has now.",
       "populatedDescriptionPrefix": "Click a display to edit its own settings. Everything else uses the shared ",
       "populatedDescriptionSuffix": ".",
       "defaultsLink": "Defaults",
       "refreshHeartbeatsTitle": "Refresh heartbeats",
       "addDisplay": "Add display",
-      "emptyTitle": "This hub has one display so far",
+      "emptyTitle": "Your home has one display so far",
       "emptyParagraphPart1": "What you have now counts as one display, but it isn't listed here yet. Nothing changes until you add a display yourself. When you add your first one, what this Pi shows today becomes a display called ",
       "emptyParagraphPart2": " and keeps running exactly as it does today.",
       "emptyBullet1Prefix": "Click ",
       "emptyBullet1Suffix": " above to add a new display. Give it a name, resolution, and rotation, then design its own layout in the editor.",
-      "emptyBullet2": "Or flash another Pi with {command}. Once it boots it will appear below as a {label}, and one click adds it.",
+      "otherPiSummary": "Setting up the other Raspberry Pi",
+      "otherPiHub": "The Pi you have now becomes the hub: it runs Home Screens and serves every display. The other Pi only has to show a page, so a small, cheap one is enough.",
+      "emptyBullet2": "Set up the other Pi with {command}. Once it boots it will appear below as a {label}, and one click adds it.",
       "unadoptedLabel": "display waiting to be added",
       "unadoptedWaiting": {
         "one": "{count} display waiting to be added",
@@ -2924,6 +2925,7 @@
     },
     "automationPage": {
       "description": "Profiles, rules, and live values for each display.",
+      "descriptionOneWall": "Profiles, rules and live values for your wall.",
       "displayPicker": {
         "label": "Editing automation for",
         "optionLabel": "{name} ({id})",

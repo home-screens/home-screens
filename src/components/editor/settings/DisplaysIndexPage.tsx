@@ -512,11 +512,7 @@ export default function DisplaysIndexPage() {
           </h1>
           {isEmpty ? (
             <p className="text-sm text-hs-text-faint mt-1 leading-relaxed">
-              {t('settings.displaysIndex.emptyDescriptionPrefix')}
-              <code className="text-[12px] px-1 py-0.5 rounded bg-hs-card text-hs-text-secondary">
-                install.sh --display-only
-              </code>
-              {t('settings.displaysIndex.emptyDescriptionSuffix')}
+              {t('settings.displaysIndex.emptyLead')}
             </p>
           ) : (
             <p className="text-sm text-hs-text-faint mt-1">
@@ -603,7 +599,7 @@ export default function DisplaysIndexPage() {
               <span className="text-hs-text-body font-medium">{t('settings.displaysIndex.mainDisplayName')}</span>
               {t('settings.displaysIndex.emptyParagraphPart2')}
             </p>
-            <ul className="text-[13px] text-hs-text-muted space-y-1.5 mb-1">
+            <ul className="text-[13px] text-hs-text-muted space-y-1.5 mb-3">
               <li className="flex gap-2">
                 <span className="text-hs-text-faint shrink-0">→</span>
                 <span>
@@ -612,9 +608,17 @@ export default function DisplaysIndexPage() {
                   {t('settings.displaysIndex.emptyBullet1Suffix')}
                 </span>
               </li>
-              <li className="flex gap-2">
-                <span className="text-hs-text-faint shrink-0">→</span>
-                <span>
+            </ul>
+            {/* What the second Pi needs is for the day there is one: closed
+                until asked for, so a one-wall home is not handed an install
+                command and the word "hub" on its first visit. */}
+            <details className="text-[13px] text-hs-text-muted" data-testid="other-pi-setup">
+              <summary className="cursor-pointer text-hs-text-faint hover:text-hs-text-muted">
+                {t('settings.displaysIndex.otherPiSummary')}
+              </summary>
+              <div className="mt-2 space-y-1.5 leading-relaxed">
+                <p>{t('settings.displaysIndex.otherPiHub')}</p>
+                <p>
                   {splitPlaceholders(t('settings.displaysIndex.emptyBullet2'), ['command', 'label']).map((part, i) => {
                     if ('text' in part) return <span key={i}>{part.text}</span>;
                     if (part.name === 'command') {
@@ -630,9 +634,9 @@ export default function DisplaysIndexPage() {
                       </span>
                     );
                   })}
-                </span>
-              </li>
-            </ul>
+                </p>
+              </div>
+            </details>
           </div>
         )
       )}

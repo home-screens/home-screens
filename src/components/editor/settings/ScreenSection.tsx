@@ -161,26 +161,26 @@ export default function ScreenSection({
     <DefaultsPageShell
       {...header}
       savesAutomatically
-      description={
+      // A home with one wall has no display to override anything, so the
+      // paragraphs about defaults and overrides are for multi-display homes.
+      description={isMultiDisplay && (
         <>
           <p className="text-sm text-hs-text-faint mt-1">
             {t('settings.defaultDisplayPage.descriptionPart1')}
             <em>{t('settings.defaultDisplayPage.descriptionEmphasisNot')}</em>
             {t('settings.defaultDisplayPage.descriptionPart2')}
           </p>
-          {isMultiDisplay && (
-            <FieldHint className="mt-2">
-              {t('settings.defaultDisplayPage.multiDisplayNotePart1')}
-              <strong className="text-hs-text-secondary">
-                {t('settings.defaultDisplayPage.multiDisplayNotePerDisplay')}
-              </strong>
-              {t('settings.defaultDisplayPage.multiDisplayNotePart2')}
-              <em>{t('settings.defaultDisplayPage.multiDisplayNotePerDisplaySection')}</em>
-              {t('settings.defaultDisplayPage.multiDisplayNotePart3')}
-            </FieldHint>
-          )}
+          <FieldHint className="mt-2">
+            {t('settings.defaultDisplayPage.multiDisplayNotePart1')}
+            <strong className="text-hs-text-secondary">
+              {t('settings.defaultDisplayPage.multiDisplayNotePerDisplay')}
+            </strong>
+            {t('settings.defaultDisplayPage.multiDisplayNotePart2')}
+            <em>{t('settings.defaultDisplayPage.multiDisplayNotePerDisplaySection')}</em>
+            {t('settings.defaultDisplayPage.multiDisplayNotePart3')}
+          </FieldHint>
         </>
-      }
+      )}
       overrides={overrides}
     >
 

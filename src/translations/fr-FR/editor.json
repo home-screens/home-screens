@@ -2836,19 +2836,20 @@
         "one": "{count} affichage dans ce foyer",
         "other": "{count} affichages dans ce foyer"
       },
-      "emptyDescriptionPrefix": "Pilotez plus d’un affichage depuis ce Pi (un écran tactile de cuisine, un moniteur de chambre, un téléviseur de salon), chacun avec sa propre disposition, résolution et rotation. Ce Pi devient le hub (celui qui fait tourner Home Screens et alimente tous les affichages) ; les affichages secondaires peuvent être de petits Pi Zero exécutant ",
-      "emptyDescriptionSuffix": ".",
+      "emptyLead": "Vous avez un autre écran dans une autre pièce ? Ajoutez-le ici et donnez-lui ses propres écrans. Votre mur garde tout ce qu’il a aujourd’hui.",
       "populatedDescriptionPrefix": "Cliquez sur un affichage pour modifier ses propres paramètres. Tout le reste utilise les ",
       "populatedDescriptionSuffix": " partagés.",
       "defaultsLink": "Valeurs par défaut",
       "refreshHeartbeatsTitle": "Actualiser les battements",
       "addDisplay": "Ajouter un affichage",
-      "emptyTitle": "Pour l’instant, ce hub n’a qu’un seul affichage",
+      "emptyTitle": "Pour l’instant, votre maison n’a qu’un seul affichage",
       "emptyParagraphPart1": "Votre installation actuelle compte déjà comme un affichage, même si elle n’apparaît pas encore ici. Rien ne change tant que vous n’ajoutez pas vous-même un affichage. Dès que vous ajoutez le premier, ce que montre ce Pi en ce moment devient un affichage appelé ",
       "emptyParagraphPart2": " et continue de fonctionner exactement comme aujourd’hui.",
       "emptyBullet1Prefix": "Cliquez sur ",
       "emptyBullet1Suffix": " ci-dessus pour ajouter un nouvel affichage. Donnez-lui un nom, une résolution et une rotation, puis concevez sa propre disposition dans l’éditeur.",
-      "emptyBullet2": "Ou flashez un autre Pi avec {command}. Une fois démarré, il apparaîtra ci-dessous comme un {label}, et un clic l’ajoute.",
+      "otherPiSummary": "Installer l’autre Raspberry Pi",
+      "otherPiHub": "Le Pi que vous avez déjà devient le hub : il fait tourner Home Screens et alimente tous les affichages. L’autre Pi n’a qu’une page à afficher, un petit modèle bon marché suffit donc.",
+      "emptyBullet2": "Installez l’autre Pi avec {command}. Une fois démarré, il apparaîtra ci-dessous comme un {label}, et un clic l’ajoute.",
       "unadoptedLabel": "affichage en attente d’ajout",
       "unadoptedWaiting": {
         "one": "{count} affichage en attente d’ajout",
@@ -2924,6 +2925,7 @@
     },
     "automationPage": {
       "description": "Profils, règles et valeurs en direct pour chaque affichage.",
+      "descriptionOneWall": "Profils, règles et valeurs en direct pour votre mur.",
       "displayPicker": {
         "label": "Modifier l'automatisation pour",
         "optionLabel": "{name} ({id})",

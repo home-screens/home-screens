@@ -2836,19 +2836,20 @@
         "one": "{count} display en este hogar",
         "other": "{count} displays en este hogar"
       },
-      "emptyDescriptionPrefix": "Controla más de un display desde esta Pi (una pantalla táctil de cocina, un monitor de dormitorio, una TV de salón), cada uno con su propia disposición, resolución y rotación. Esta Pi se convierte en el hub (la que ejecuta Home Screens y sirve todos los displays); los displays secundarios pueden ser Pi Zero económicas que ejecuten ",
-      "emptyDescriptionSuffix": ".",
+      "emptyLead": "¿Tienes otra pantalla en otra habitación? Añádela aquí y dale sus propias pantallas. Tu monitor conserva todo lo que tiene ahora.",
       "populatedDescriptionPrefix": "Haz clic en un display para editar sus ajustes. Todo lo demás usa los ",
       "populatedDescriptionSuffix": " compartidos.",
       "defaultsLink": "Valores predeterminados",
       "refreshHeartbeatsTitle": "Actualizar latidos",
       "addDisplay": "Añadir display",
-      "emptyTitle": "De momento, este hub tiene un solo display",
+      "emptyTitle": "De momento, tu casa tiene un solo display",
       "emptyParagraphPart1": "Lo que tienes ahora cuenta como un display, pero aún no aparece aquí. No cambia nada hasta que añadas tú un display. Cuando añadas el primero, lo que muestra esta Pi pasa a ser un display llamado ",
       "emptyParagraphPart2": " y sigue funcionando exactamente igual que hoy.",
       "emptyBullet1Prefix": "Haz clic en ",
       "emptyBullet1Suffix": " arriba para añadir un nuevo display. Dale nombre, resolución y rotación, y luego diseña su disposición en el editor.",
-      "emptyBullet2": "O graba otra Pi con {command}. Cuando arranque, aparecerá abajo como un {label}, y se añade con un clic.",
+      "otherPiSummary": "Cómo preparar la otra Raspberry Pi",
+      "otherPiHub": "La Pi que tienes ahora se convierte en el hub: ejecuta Home Screens y sirve todos los displays. La otra Pi solo tiene que mostrar una página, así que basta con una pequeña y económica.",
+      "emptyBullet2": "Prepara la otra Pi con {command}. Cuando arranque, aparecerá abajo como un {label}, y se añade con un clic.",
       "unadoptedLabel": "display esperando a ser añadido",
       "unadoptedWaiting": {
         "one": "{count} display esperando a ser añadido",
@@ -2924,6 +2925,7 @@
     },
     "automationPage": {
       "description": "Perfiles, reglas y valores en vivo para cada display.",
+      "descriptionOneWall": "Perfiles, reglas y valores en vivo para tu monitor.",
       "displayPicker": {
         "label": "Editando automatización para",
         "optionLabel": "{name} ({id})",
