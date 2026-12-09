@@ -37,11 +37,13 @@ interface SortableScreenRowProps {
   screenId: string;
   screenName: string;
   screenEnabled?: boolean;
+  /** The screen's own schedule in words ("Sat and Sun, all day"), when it has one. */
+  screenSchedule?: string;
   onRemove: () => void;
   t: TranslateFn;
 }
 
-function SortableScreenRow({ screenId, screenName, screenEnabled, onRemove, t }: SortableScreenRowProps) {
+function SortableScreenRow({ screenId, screenName, screenEnabled, screenSchedule, onRemove, t }: SortableScreenRowProps) {
   const {
     attributes,
     listeners,
@@ -77,6 +79,11 @@ function SortableScreenRow({ screenId, screenName, screenEnabled, onRemove, t }:
         {screenEnabled === false && (
           <span className="ml-1 text-[10px] text-hs-warning-ink/70">
             {t('settings.profilesPage.card.disabledLabel')}
+          </span>
+        )}
+        {screenSchedule && (
+          <span className="ml-1.5 text-[11px] text-hs-text-faint" data-testid="profile-screen-schedule">
+            {screenSchedule}
           </span>
         )}
       </span>
@@ -172,6 +179,10 @@ export default function SortableProfileCard({
 
   // Screens not in this profile (available to add)
   const includedSet = new Set(profile.screenIds);
+  // A screen that already keeps its own days or hours says so beside its
+  // name, so nobody builds a weekend profile around a weekend-only screen.
+  const screenScheduleWords = (schedule: ModuleSchedule | undefined) =>
+    schedule ? describeSchedule(schedule, t, formattingLocale, config.settings?.timeFormat).short : undefined;
   const availableScreens = screens.filter((s) => !includedSet.has(s.id));
 
   // Screen count plus, when the profile runs on a schedule, that schedule in
@@ -376,6 +387,7 @@ export default function SortableProfileCard({
                         screenId={screen.id}
                         screenName={screen.name}
                         screenEnabled={screen.enabled}
+                        screenSchedule={screenScheduleWords(screen.schedule)}
                         onRemove={() => removeScreen(screen.id)}
                         t={t}
                       />
@@ -406,6 +418,11 @@ export default function SortableProfileCard({
                       {screen.enabled === false && (
                         <span className="ml-1 text-[10px] text-hs-warning-ink/70">
                           {t('settings.profilesPage.card.disabledLabel')}
+                        </span>
+                      )}
+                      {screen.schedule && (
+                        <span className="ml-1.5 text-[11px] text-hs-text-faint" data-testid="profile-screen-schedule">
+                          {screenScheduleWords(screen.schedule)}
                         </span>
                       )}
                     </span>

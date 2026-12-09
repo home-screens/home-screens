@@ -110,7 +110,7 @@ Individual screens can be filtered out of the rotation pool based on their own s
 1. Select a screen tab in the editor (the horizontal tab strip at the top of the canvas)
 2. Open the **Screen settings** panel (the right-hand property panel when no module is selected)
 3. Scroll down to **Only show at certain times**, below **Rotation**, and turn it on
-4. Under **How it repeats**, pick **Same hours on each day I pick** and click the days you want in **Your week**, or pick **One stretch across several days** (for example Monday 08:00 until Thursday 20:00) and click the day it starts on. Then set **From** and **Until**; for a stretch, also pick the day it ends in the box under **Until**. Leave both times empty to show all day.
+4. Under **How it repeats**, pick **Same hours on each day I pick** and click the days you want in **Your week** (the **Every day**, **Mon to Fri** and **Sat and Sun** buttons above it pick those in one click), or pick **One stretch across several days** (for example Monday 08:00 until Thursday 20:00) and click the day it starts on. Then set **From** and **Until**; for a stretch, also pick the day it ends in the box under **Until**. Leave both times empty to show all day.
 5. Optionally turn on **Hide during these hours instead** to hide the screen during those times rather than show it
 
 When a schedule is defined, the screen tab shows a small clock icon badge (parallel to the rotation-duration badge).

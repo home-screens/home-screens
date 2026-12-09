@@ -481,5 +481,5 @@ See [Backups & data](#backups-and-data) in Global Settings for export/import opt
 ## Next steps
 
 - [Modules](/docs/modules): what every module shows and needs
-- [Profiles and schedules](/docs/profiles): different screens at different times of day
+- [Screen schedules](/docs/profiles#screen-level-scheduling): a screen only on some days or hours. [Profiles](/docs/profiles) swap whole sets of screens
 - [Photos and backgrounds](/docs/backgrounds): your own photos on the wall

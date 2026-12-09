@@ -333,6 +333,7 @@
     "shapeRepeat": "Mismas horas los días que elija",
     "shapeSpan": "Un tramo de varios días",
     "weekPreviewTitle": "Tu semana",
+    "dayPresetsLabel": "Días",
     "timeWindowTitle": "Ventana horaria",
     "fromLabel": "Desde",
     "untilLabel": "Hasta",
@@ -2255,7 +2256,8 @@
     },
     "profilesPage": {
       "heading": "Perfiles",
-      "description": "Los perfiles controlan qué pantallas se muestran en el display y en qué orden. Crea distintos diseños para mañana, tarde, fines de semana, etc. Cuando ningún perfil está activo, todas las pantallas rotan en el orden de pestañas predeterminado.",
+      "description": "Los perfiles cambian conjuntos enteros de pantallas. Para mostrar una sola pantalla solo algunos días u horas, haz clic en un hueco vacío de esa pantalla en el editor y usa Programación. Cuando ningún perfil está activo, todas las pantallas rotan en el orden de las pestañas.",
+      "openEditor": "Abrir el editor",
       "displayPicker": {
         "label": "Editando perfiles para",
         "optionLabel": "{name} ({id})",

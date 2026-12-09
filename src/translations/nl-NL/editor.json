@@ -333,6 +333,7 @@
     "shapeRepeat": "Dezelfde tijden op gekozen dagen",
     "shapeSpan": "Eén periode, meerdere dagen",
     "weekPreviewTitle": "Jouw week",
+    "dayPresetsLabel": "Dagen",
     "timeWindowTitle": "Tijdvenster",
     "fromLabel": "Van",
     "untilLabel": "Tot",
@@ -2255,7 +2256,8 @@
     },
     "profilesPage": {
       "heading": "Profielen",
-      "description": "Profielen bepalen welke schermen op het display worden getoond en in welke volgorde. Maak verschillende lay-outs voor 's ochtends, 's avonds, weekends, enzovoort. Als geen profiel actief is, draaien alle schermen in de standaard tabvolgorde.",
+      "description": "Profielen wisselen hele sets schermen. Wil je één scherm alleen op bepaalde dagen of uren tonen? Klik dan in de editor op een lege plek op dat scherm en gebruik Schema. Als geen profiel actief is, draaien alle schermen in de volgorde van de tabs.",
+      "openEditor": "Editor openen",
       "displayPicker": {
         "label": "Profielen bewerken voor",
         "optionLabel": "{name} ({id})",

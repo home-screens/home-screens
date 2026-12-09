@@ -21,6 +21,7 @@ import { logger } from '@/lib/logger';
 import { SETTINGS_INPUT_CLASS } from '@/components/ui/input-classes';
 import { SettingsSectionHeading } from '@/components/editor/settings/shared/SettingsPanel';
 import FieldHint from '@/components/ui/FieldHint';
+import Link from 'next/link';
 
 const log = logger('profiles');
 
@@ -137,7 +138,10 @@ export default function ProfilesSection({ embedded = false }: ProfilesSectionPro
         </SettingsSectionHeading>
       )}
       <FieldHint className="mb-4">
-        {t('settings.profilesPage.description')}
+        {t('settings.profilesPage.description')}{' '}
+        <Link href="/editor" className="text-hs-accent hover:underline" data-testid="profiles-open-editor">
+          {t('settings.profilesPage.openEditor')}
+        </Link>
       </FieldHint>
 
       {isMultiDisplay && !embedded && (

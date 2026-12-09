@@ -333,6 +333,7 @@
     "shapeRepeat": "Mêmes heures, les jours choisis",
     "shapeSpan": "Une période sur plusieurs jours",
     "weekPreviewTitle": "Votre semaine",
+    "dayPresetsLabel": "Jours",
     "timeWindowTitle": "Plage horaire",
     "fromLabel": "De",
     "untilLabel": "Jusqu'à",
@@ -2255,7 +2256,8 @@
     },
     "profilesPage": {
       "heading": "Profils",
-      "description": "Les profils déterminent quels écrans sont affichés et dans quel ordre. Créez différentes mises en page pour le matin, le soir, le week-end, etc. Quand aucun profil n'est actif, tous les écrans tournent dans l'ordre par défaut des onglets.",
+      "description": "Les profils échangent des ensembles entiers d’écrans. Pour n’afficher qu’un écran certains jours ou à certaines heures, cliquez sur un endroit vide de cet écran dans l’éditeur et utilisez Planification. Quand aucun profil n'est actif, tous les écrans tournent dans l'ordre des onglets.",
+      "openEditor": "Ouvrir l’éditeur",
       "displayPicker": {
         "label": "Modifier les profils pour",
         "optionLabel": "{name} ({id})",

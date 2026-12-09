@@ -333,6 +333,7 @@
     "shapeRepeat": "Mesmo horário nos dias escolhidos",
     "shapeSpan": "Um período de vários dias",
     "weekPreviewTitle": "Sua semana",
+    "dayPresetsLabel": "Dias",
     "timeWindowTitle": "Janela de tempo",
     "fromLabel": "De",
     "untilLabel": "Até",
@@ -2255,7 +2256,8 @@
     },
     "profilesPage": {
       "heading": "Perfis",
-      "description": "Perfis controlam quais telas são mostradas no display e em que ordem. Crie layouts diferentes para manhã, noite, fins de semana etc. Quando nenhum perfil está ativo, todas as telas giram na ordem padrão.",
+      "description": "Perfis trocam conjuntos inteiros de telas. Para mostrar uma tela só em alguns dias ou horários, clique em um espaço vazio dessa tela no editor e use Agenda. Quando nenhum perfil está ativo, todas as telas giram na ordem das abas.",
+      "openEditor": "Abrir o editor",
       "displayPicker": {
         "label": "Editando perfis para",
         "optionLabel": "{name} ({id})",

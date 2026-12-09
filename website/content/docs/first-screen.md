@@ -74,4 +74,4 @@ A clock, the weather, your calendar and a chore chart on the wall, and the famil
 
 - [Editor](/docs/editor) to move things around, add screens, change backgrounds and styles
 - [Modules](/docs/modules) for everything else you can put on a screen
-- [Profiles and schedules](/docs/profiles) to show different screens at different times of day
+- [Screen schedules](/docs/profiles#screen-level-scheduling) to show a screen only on some days or hours, and [Profiles](/docs/profiles) to swap whole sets of screens

@@ -333,6 +333,7 @@
     "shapeRepeat": "Samme tidsrum på de valgte dage",
     "shapeSpan": "Én periode over flere dage",
     "weekPreviewTitle": "Din uge",
+    "dayPresetsLabel": "Dage",
     "timeWindowTitle": "Tidsrum",
     "fromLabel": "Fra",
     "untilLabel": "Til",
@@ -2255,7 +2256,8 @@
     },
     "profilesPage": {
       "heading": "Profiler",
-      "description": "Profiler styrer, hvilke skærme der vises, og i hvilken rækkefølge. Lav forskellige opsætninger til morgen, aften, weekend osv. Når ingen profil er aktiv, roterer alle skærme i fanernes rækkefølge.",
+      "description": "Profiler skifter hele sæt af skærme. Vil du kun vise én skærm på bestemte dage eller tidspunkter, så klik på et tomt sted på skærmen i editoren og brug Tidsplan. Når ingen profil er aktiv, roterer alle skærme i fanernes rækkefølge.",
+      "openEditor": "Åbn editoren",
       "displayPicker": {
         "label": "Redigerer profiler for",
         "optionLabel": "{name} ({id})",

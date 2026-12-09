@@ -333,6 +333,7 @@
     "shapeRepeat": "Same hours on each day I pick",
     "shapeSpan": "One stretch across several days",
     "weekPreviewTitle": "Your week",
+    "dayPresetsLabel": "Days",
     "timeWindowTitle": "Time window",
     "fromLabel": "From",
     "untilLabel": "Until",
@@ -2255,7 +2256,8 @@
     },
     "profilesPage": {
       "heading": "Profiles",
-      "description": "Profiles control which screens are shown on the display and in what order. Create different layouts for morning, evening, weekends, etc. When no profile is active, all screens rotate in the default tab order.",
+      "description": "Profiles swap whole sets of screens. To show one screen only on some days or hours, click an empty spot on that screen in the editor and use Schedule. When no profile is active, all screens rotate in tab order.",
+      "openEditor": "Open the editor",
       "displayPicker": {
         "label": "Editing profiles for",
         "optionLabel": "{name} ({id})",

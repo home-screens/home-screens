@@ -333,6 +333,7 @@
     "shapeRepeat": "Gleiche Zeiten an gewählten Tagen",
     "shapeSpan": "Ein Zeitraum über mehrere Tage",
     "weekPreviewTitle": "Deine Woche",
+    "dayPresetsLabel": "Tage",
     "timeWindowTitle": "Zeitfenster",
     "fromLabel": "Von",
     "untilLabel": "Bis",
@@ -2255,7 +2256,8 @@
     },
     "profilesPage": {
       "heading": "Profile",
-      "description": "Profile steuern, welche Bildschirme auf dem Display und in welcher Reihenfolge angezeigt werden. Erstelle verschiedene Layouts für Morgen, Abend, Wochenenden usw. Wenn kein Profil aktiv ist, rotieren alle Bildschirme in der Standard-Tab-Reihenfolge.",
+      "description": "Profile tauschen ganze Sätze von Bildschirmen aus. Soll ein einzelner Bildschirm nur an bestimmten Tagen oder zu bestimmten Zeiten erscheinen, klicke im Editor auf eine leere Stelle dieses Bildschirms und nutze Zeitplan. Wenn kein Profil aktiv ist, rotieren alle Bildschirme in der Tab-Reihenfolge.",
+      "openEditor": "Editor öffnen",
       "displayPicker": {
         "label": "Profile bearbeiten für",
         "optionLabel": "{name} ({id})",

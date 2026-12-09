@@ -10,6 +10,7 @@ import { useEditorStore } from '@/stores/editor-store';
 import { useFormattingLocale, useTranslate } from '@/i18n';
 import { getLocalizedDayNames } from '@/lib/meal-constants';
 import { useScheduleWindow } from '@/hooks/useScheduleWindow';
+import { DAY_PRESETS, matchingDayPreset } from '@/lib/schedule-day-presets';
 import type { ModuleSchedule } from '@/types/config';
 
 /**
@@ -85,6 +86,33 @@ export default function ScheduleWindowFields({
       <option value="repeat">{t('scheduleEditor.shapeRepeat')}</option>
       <option value="span">{t('scheduleEditor.shapeSpan')}</option>
     </select>
+  );
+
+  /* One click for the three sets of days nearly every schedule uses; picking
+     weekends day by day on the strip takes five. A stretch across several
+     days starts on one day, so it has no set of days to pick. */
+  const activePreset = matchingDayPreset(window.daysOfWeek);
+  const dayPresets = shape === 'repeat' && (
+    <div className="mb-2 flex flex-wrap gap-1.5" role="group" aria-label={t('scheduleEditor.dayPresetsLabel')} data-testid="schedule-day-presets">
+      {DAY_PRESETS.map((preset) => {
+        const on = activePreset === preset.id;
+        return (
+          <button
+            key={preset.id}
+            type="button"
+            aria-pressed={on}
+            onClick={() => onPatch({ daysOfWeek: preset.days ? [...preset.days] : undefined })}
+            className={`rounded-full border px-2.5 py-0.5 text-xs transition-colors first-letter:uppercase ${
+              on
+                ? 'border-hs-accent bg-hs-accent/15 text-hs-text-primary'
+                : 'border-hs-border-strong text-hs-text-muted hover:bg-hs-hover hover:text-hs-text-secondary'
+            }`}
+          >
+            {t(`scheduleEditor.summary.${preset.id}`)}
+          </button>
+        );
+      })}
+    </div>
   );
 
   /* The strip shows the same facts a summary sentence and a row of day chips
@@ -166,6 +194,7 @@ export default function ScheduleWindowFields({
           {shapeSelect}
         </PropertyGroup>
         <PropertyGroup title={t('scheduleEditor.weekPreviewTitle')} accent={2}>
+          {dayPresets}
           {strip}
         </PropertyGroup>
         <PropertyGroup title={t('scheduleEditor.timeWindowTitle')} accent={3}>
@@ -182,6 +211,7 @@ export default function ScheduleWindowFields({
         <span className="text-xs text-hs-text-muted">{t('scheduleEditor.repeatTitle')}</span>
         {shapeSelect}
       </label>
+      {dayPresets}
       {strip}
       {times}
       {hints}
