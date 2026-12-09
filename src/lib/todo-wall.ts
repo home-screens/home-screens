@@ -1,5 +1,5 @@
 import type { FullscreenMealPlannerConfig, MealPlannerConfig, MealSettings, ModuleInstance, ScreenConfiguration, TodoConfig } from '@/types/config';
-import { someConfigModule, type ModuleSite } from './config-modules';
+import { forEachConfigModule, someConfigModule, type ModuleSite } from './config-modules';
 
 /**
  * What the wall may put on a list. A Pi kiosk holds the display token, and so
@@ -80,4 +80,46 @@ export function wallMayAddToList(config: ScreenConfiguration, listId: string, me
 export function wallMayAddToMealie(config: ScreenConfiguration, meals: GroceryAddSettings): boolean {
   if (meals.planSource !== 'mealie') return false;
   return someConfigModule(config, (mod, site) => onSomeWall(mod, site) && isAddingGroceryCard(mod));
+}
+
+/** Which to-do lists some wall shows: every one of them, or the ones named. */
+export interface ListsOnTheWall {
+  /** A Board card is on a wall, and it shows every list. */
+  all: boolean;
+  /** The lists a card on some wall shows by name. */
+  ids: string[];
+}
+
+/** Either meal planner in the grocery view, which lists the other things to buy under the week's food. */
+function isGroceryCard(mod: ModuleInstance): boolean {
+  if (mod.type !== 'meal-planner' && mod.type !== 'fullscreen-meal-planner') return false;
+  return (mod.config as Partial<MealPlannerConfig>).view === 'grocery';
+}
+
+/**
+ * The to-do lists a wall shows, so the phone can say whether a list is one of
+ * them: the list a to-do card is set to, every list when a Board card is on a
+ * wall, and the list picked for the other things to buy while a grocery card
+ * is. A card that is switched off, or that no wall draws, counts for nothing.
+ */
+export function listsOnTheWall(config: ScreenConfiguration, meals: GroceryAddSettings): ListsOnTheWall {
+  const ids = new Set<string>();
+  let all = false;
+  const groceryList = groceryAddListId(meals);
+  forEachConfigModule(config, (mod, site) => {
+    if (!onSomeWall(mod, site)) return;
+    if (mod.type === 'todo') {
+      const card = mod.config as Partial<TodoConfig>;
+      if (card.view === 'board') all = true;
+      else if (card.listId) ids.add(card.listId);
+    } else if (groceryList && isGroceryCard(mod)) {
+      ids.add(groceryList);
+    }
+  });
+  return { all, ids: [...ids] };
+}
+
+/** Whether this list is one a wall shows. */
+export function isListOnTheWall(onWall: ListsOnTheWall, listId: string): boolean {
+  return onWall.all || onWall.ids.includes(listId);
 }

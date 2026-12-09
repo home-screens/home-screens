@@ -1,5 +1,6 @@
 'use client';
 
+import type { ListsOnTheWall } from '@/lib/todo-wall';
 import { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import { editorFetch } from '@/lib/editor-fetch';
 import type { DisplayStatus } from '@/lib/display-commands';
@@ -61,6 +62,8 @@ interface RemoteInitialData {
   choreData: ChoreSnapshot;
   /** A To-Do module exists on some screen, so the Lists tab has somewhere to show. */
   hasLists: boolean;
+  /** The lists some wall shows, as they stood when the page loaded. */
+  listsOnWall: ListsOnTheWall;
   /** A Notes module exists on some screen, so a note posted here shows up on a wall. */
   hasNotes: boolean;
   /** A calendar on some screen shows day notes, so the Notes tab's Calendar page reaches a wall. */
@@ -513,7 +516,7 @@ export default function RemoteClient({ initialData }: { initialData: RemoteIniti
             <>
               <div className="px-4 pb-8 pt-4">
                 {hasLists
-                  ? <ListsTab selectedListId={selectedListId} onSelectList={setSelectedListId} />
+                  ? <ListsTab selectedListId={selectedListId} onSelectList={setSelectedListId} listsOnWall={initialData.listsOnWall} />
                   : <TabNotSetUp kind="lists" />}
               </div>
               <div className="h-20" />

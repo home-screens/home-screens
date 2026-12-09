@@ -12,9 +12,10 @@ import {
   type DragEndEvent,
 } from '@dnd-kit/core';
 import { SortableContext, arrayMove, sortableKeyboardCoordinates, verticalListSortingStrategy } from '@dnd-kit/sortable';
-import { Check, ChevronDown, ChevronUp, ListTodo, Plus } from 'lucide-react';
+import { Check, ChevronDown, ChevronUp, ListTodo, Monitor, Plus, Smartphone } from 'lucide-react';
 import { useFormattingLocale, useTranslate } from '@/i18n';
 import { TODO_LIMITS, type TodoList } from '@/types/todos';
+import { isListOnTheWall, type ListsOnTheWall } from '@/lib/todo-wall';
 import { MEMBER_COLORS } from '@/components/modules/chore-chart/types';
 import { readRememberedJson, rememberJson } from '@/lib/device-memory';
 import { getLocalizedDayNames } from '@/lib/meal-constants';
@@ -52,6 +53,8 @@ interface ListsTabProps {
   /** Held by RemoteClient so the choice survives a detour through another tab. */
   selectedListId: string | null;
   onSelectList: (id: string | null) => void;
+  /** The lists some wall shows. Left out, every list is taken to be on the wall. */
+  listsOnWall?: ListsOnTheWall;
 }
 
 /**
@@ -60,7 +63,7 @@ interface ListsTabProps {
  * gear opens the list sheet, and the add bar pinned above the tab bar is
  * the fast path for typing a run of items.
  */
-export default function ListsTab({ selectedListId, onSelectList }: ListsTabProps) {
+export default function ListsTab({ selectedListId, onSelectList, listsOnWall }: ListsTabProps) {
   const t = useTranslate('remote');
   const tCore = useTranslate('core');
   const locale = useFormattingLocale();
@@ -93,6 +96,8 @@ export default function ListsTab({ selectedListId, onSelectList }: ListsTabProps
   const doneItems = useMemo(() => selectedList?.items.filter((it) => it.completed) ?? [], [selectedList]);
   const total = openItems.length + doneItems.length;
   const allDone = total > 0 && openItems.length === 0;
+  // Whether some wall shows this list, as the config stood when the page loaded.
+  const onWall = !selectedList || !listsOnWall || isListOnTheWall(listsOnWall, selectedList.id);
   const doneCollapsed = selectedList ? collapsed[selectedList.id] === true : false;
 
   const toggleDoneGroup = useCallback(() => {
@@ -239,8 +244,23 @@ export default function ListsTab({ selectedListId, onSelectList }: ListsTabProps
                   }}
                 />
               </div>
+              <div
+                data-testid="list-on-wall"
+                style={{ display: 'flex', alignItems: 'center', gap: 6, margin: '-6px 0 14px', fontSize: 13, color: 'var(--hs-text-muted)' }}
+              >
+                {onWall
+                  ? <Monitor size={14} style={{ color: 'var(--hs-success)', flex: 'none' }} aria-hidden="true" />
+                  : <Smartphone size={14} style={{ flex: 'none' }} aria-hidden="true" />}
+                {onWall ? t('lists.onWall') : t('lists.onlyOnPhones')}
+              </div>
 
-              {total === 0 && <EmptyState icon={ListTodo} title={t('lists.empty.title')} body={t('lists.empty.body')} />}
+              {total === 0 && (
+                <EmptyState
+                  icon={ListTodo}
+                  title={t('lists.empty.title')}
+                  body={onWall ? t('lists.empty.body') : t('lists.empty.bodyNotOnWall')}
+                />
+              )}
 
               {allDone && (
                 <div data-testid="todo-all-done" style={{ textAlign: 'center', padding: '22px 0 8px' }}>

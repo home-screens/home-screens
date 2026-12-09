@@ -5,6 +5,8 @@ import { resolveChoreModuleConfig } from '@/lib/chore-module-config';
 import { slideshowFolders } from '@/lib/media-usage';
 import { isSinglePhotoMode } from '@/lib/fullscreen-photo-mode';
 import RemoteClient from './RemoteClient';
+import { listsOnTheWall } from '@/lib/todo-wall';
+import { readMealData } from '@/lib/meal-data';
 import { parseUpdateChannel } from '@/lib/semver';
 import { resolveBackupReminder } from '@/lib/backup-reminder';
 
@@ -66,6 +68,8 @@ export default async function RemotePage() {
     s.modules.some((m) => MEAL_MODULE_TYPES.includes(m.type)),
   );
   const hasLists = allScreens.some((s) => s.modules.some((m) => m.type === 'todo'));
+  // Which lists a wall shows, so the Lists tab can say when one is only on phones.
+  const listsOnWall = hasLists ? listsOnTheWall(config, (await readMealData()).settings) : { all: false, ids: [] };
   const hasNotes = allScreens.some((s) => s.modules.some((m) => m.type === 'notes'));
   // A calendar that shows day notes, so a note written on the Notes tab's
   // Calendar page shows up on a wall.
@@ -111,7 +115,7 @@ export default async function RemotePage() {
 
   return (
     <RemoteClient
-      initialData={{ screens, displayScreens, profiles, activeProfile, choreConfig, choreData, hasLists, hasNotes, hasDayNoteCalendar, hasMeals, hasPhotos, photoDirectory, slideshowScreens, backupReminder, alertDefaultMs, displays, displayProfiles, updateNotification, updateChannel }}
+      initialData={{ screens, displayScreens, profiles, activeProfile, choreConfig, choreData, hasLists, listsOnWall, hasNotes, hasDayNoteCalendar, hasMeals, hasPhotos, photoDirectory, slideshowScreens, backupReminder, alertDefaultMs, displays, displayProfiles, updateNotification, updateChannel }}
     />
   );
 }

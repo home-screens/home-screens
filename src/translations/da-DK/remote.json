@@ -1091,6 +1091,8 @@
     "title": "Lister",
     "chipsLabel": "Dine lister",
     "settingsButton": "Listeindstillinger",
+    "onWall": "På væggen",
+    "onlyOnPhones": "Kun på telefoner",
     "summary": {
       "progress": "{done} af {total} gjort",
       "empty": "Intet endnu"
@@ -1111,7 +1113,8 @@
     },
     "empty": {
       "title": "Der er ikke noget på listen endnu",
-      "body": "Skriv det første herunder. Alt, du tilføjer, dukker op på væggen få sekunder efter."
+      "body": "Skriv det første herunder. Alt, du tilføjer, dukker op på væggen få sekunder efter.",
+      "bodyNotOnWall": "Denne liste er ikke på væggen endnu. Vil du vise den der, så vælg den til huskelisten på en computer."
     },
     "allDone": {
       "title": "Alt er gjort",

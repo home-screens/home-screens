@@ -1091,6 +1091,8 @@
     "title": "Lijsten",
     "chipsLabel": "Je lijsten",
     "settingsButton": "Lijstinstellingen",
+    "onWall": "Op de muur",
+    "onlyOnPhones": "Alleen op telefoons",
     "summary": {
       "progress": "{done} van {total} gedaan",
       "empty": "Nog niets"
@@ -1111,7 +1113,8 @@
     },
     "empty": {
       "title": "Nog niets op deze lijst",
-      "body": "Typ hieronder het eerste. Alles wat je toevoegt staat een paar seconden later op de muur."
+      "body": "Typ hieronder het eerste. Alles wat je toevoegt staat een paar seconden later op de muur.",
+      "bodyNotOnWall": "Deze lijst staat nog niet op de muur. Wil je hem daar zien? Kies hem dan op een computer voor de takenlijst."
     },
     "allDone": {
       "title": "Alles gedaan",

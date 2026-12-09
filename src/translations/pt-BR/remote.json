@@ -1092,6 +1092,8 @@
     "title": "Listas",
     "chipsLabel": "Suas listas",
     "settingsButton": "Configurações da lista",
+    "onWall": "No painel",
+    "onlyOnPhones": "Só nos celulares",
     "summary": {
       "progress": "{done} de {total} feitos",
       "empty": "Nada ainda"
@@ -1112,7 +1114,8 @@
     },
     "empty": {
       "title": "Nada nesta lista ainda",
-      "body": "Digite a primeira coisa abaixo. Cada item que você adiciona aparece no painel alguns segundos depois."
+      "body": "Digite a primeira coisa abaixo. Cada item que você adiciona aparece no painel alguns segundos depois.",
+      "bodyNotOnWall": "Esta lista ainda não está no painel. Para mostrá-la lá, use um computador e escolha-a para a lista de tarefas."
     },
     "allDone": {
       "title": "Tudo feito",

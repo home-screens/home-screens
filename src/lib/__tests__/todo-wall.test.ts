@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { addItemIfNew, itemTextKey, orderWithItemAt, sameItemText } from '../todo-actions';
-import { groceryAddListId, groceryCardAdds, todoCardAdds, wallMayAddToList, wallMayAddToMealie } from '../todo-wall';
+import { groceryAddListId, groceryCardAdds, isListOnTheWall, listsOnTheWall, todoCardAdds, wallMayAddToList, wallMayAddToMealie } from '../todo-wall';
 import type { ScreenConfiguration } from '@/types/config';
 import type { TodoData } from '@/types/todos';
 
@@ -238,5 +238,42 @@ describe('the words a list keeps', () => {
   it('keeps one line with single spaces, whoever typed them', () => {
     const data: TodoData = { migratedFromConfig: true, lists: [{ id: 'l', name: 'Shopping', slug: 'shopping', repeat: 'never', createdAt: '', updatedAt: '', items: [] }] };
     expect(addItemIfNew(data, 'l', { text: '  Paper  Towels\n' }).item.text).toBe('Paper Towels');
+  });
+});
+
+describe('listsOnTheWall', () => {
+  it('names the list each to-do card is set to, in any view, with or without taps', () => {
+    const onWall = listsOnTheWall(configWith(
+      { type: 'todo', config: { view: 'list', listId: 'jobs' } },
+      { type: 'todo', config: { view: 'progress', listId: 'packing' } },
+      { type: 'todo', config: { view: 'compact' } },
+    ), {});
+    expect(onWall).toEqual({ all: false, ids: ['jobs', 'packing'] });
+    expect(isListOnTheWall(onWall, 'jobs')).toBe(true);
+    expect(isListOnTheWall(onWall, 'camping')).toBe(false);
+  });
+
+  it('counts every list once a Board card is on a wall', () => {
+    const onWall = listsOnTheWall(configWith({ type: 'todo', config: { view: 'board' } }), {});
+    expect(onWall.all).toBe(true);
+    expect(isListOnTheWall(onWall, 'camping')).toBe(true);
+  });
+
+  it('counts the list for other things to buy while a grocery card is on a wall', () => {
+    const grocery = { type: 'meal-planner', config: { view: 'grocery' } };
+    expect(listsOnTheWall(configWith(grocery), { groceryExtrasListId: 'shop' }).ids).toEqual(['shop']);
+    expect(listsOnTheWall(configWith({ type: 'fullscreen-meal-planner', config: { view: 'grocery' } }), { groceryExtrasListId: 'shop' }).ids).toEqual(['shop']);
+    // Not in another view, not with none picked, and not while the plan lives in Mealie.
+    expect(listsOnTheWall(configWith({ type: 'meal-planner', config: { view: 'week' } }), { groceryExtrasListId: 'shop' }).ids).toEqual([]);
+    expect(listsOnTheWall(configWith(grocery), {}).ids).toEqual([]);
+    expect(listsOnTheWall(configWith(grocery), { groceryExtrasListId: 'shop', planSource: 'mealie' }).ids).toEqual([]);
+  });
+
+  it('leaves out a card that is switched off', () => {
+    const onWall = listsOnTheWall(configWith(
+      { type: 'todo', enabled: false, config: { view: 'list', listId: 'jobs' } },
+      { type: 'todo', enabled: false, config: { view: 'board' } },
+    ), {});
+    expect(onWall).toEqual({ all: false, ids: [] });
   });
 });

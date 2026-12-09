@@ -1091,6 +1091,8 @@
     "title": "Listes",
     "chipsLabel": "Tes listes",
     "settingsButton": "Réglages de la liste",
+    "onWall": "Sur le mur",
+    "onlyOnPhones": "Seulement sur les téléphones",
     "summary": {
       "progress": "{done} sur {total} faits",
       "empty": "Rien pour le moment"
@@ -1111,7 +1113,8 @@
     },
     "empty": {
       "title": "Rien sur cette liste pour le moment",
-      "body": "Tape la première chose ci-dessous. Chaque ajout apparaît sur le mur quelques secondes plus tard."
+      "body": "Tape la première chose ci-dessous. Chaque ajout apparaît sur le mur quelques secondes plus tard.",
+      "bodyNotOnWall": "Cette liste n'est pas encore sur le mur. Pour l'y afficher, choisis-la pour la liste de tâches depuis un ordinateur."
     },
     "allDone": {
       "title": "Tout est fait",

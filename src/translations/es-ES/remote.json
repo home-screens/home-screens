@@ -1091,6 +1091,8 @@
     "title": "Listas",
     "chipsLabel": "Tus listas",
     "settingsButton": "Ajustes de la lista",
+    "onWall": "En el monitor",
+    "onlyOnPhones": "Solo en los móviles",
     "summary": {
       "progress": "{done} de {total} hechos",
       "empty": "Nada todavía"
@@ -1111,7 +1113,8 @@
     },
     "empty": {
       "title": "Todavía no hay nada en esta lista",
-      "body": "Escribe lo primero abajo. Cada cosa que añadas aparece en el monitor unos segundos después."
+      "body": "Escribe lo primero abajo. Cada cosa que añadas aparece en el monitor unos segundos después.",
+      "bodyNotOnWall": "Esta lista aún no está en el monitor. Para mostrarla allí, elígela para la lista de tareas desde un ordenador."
     },
     "allDone": {
       "title": "Todo hecho",

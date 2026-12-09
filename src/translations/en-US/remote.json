@@ -1091,6 +1091,8 @@
     "title": "Lists",
     "chipsLabel": "Your lists",
     "settingsButton": "List settings",
+    "onWall": "On the wall",
+    "onlyOnPhones": "Only on phones",
     "summary": {
       "progress": "{done} of {total} done",
       "empty": "Nothing yet"
@@ -1111,7 +1113,8 @@
     },
     "empty": {
       "title": "Nothing on this list yet",
-      "body": "Type the first thing below. Each one you add shows up on the wall a few seconds later."
+      "body": "Type the first thing below. Each one you add shows up on the wall a few seconds later.",
+      "bodyNotOnWall": "This list isn't on the wall yet. To show it there, pick it for a to-do card from a computer."
     },
     "allDone": {
       "title": "All done",

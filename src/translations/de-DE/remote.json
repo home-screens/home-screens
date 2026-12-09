@@ -1091,6 +1091,8 @@
     "title": "Listen",
     "chipsLabel": "Deine Listen",
     "settingsButton": "Listeneinstellungen",
+    "onWall": "An der Wand",
+    "onlyOnPhones": "Nur auf Handys",
     "summary": {
       "progress": "{done} von {total} erledigt",
       "empty": "Noch nichts"
@@ -1111,7 +1113,8 @@
     },
     "empty": {
       "title": "Noch nichts auf dieser Liste",
-      "body": "Tippe unten das Erste ein. Alles, was du hinzufügst, erscheint ein paar Sekunden später an der Wand."
+      "body": "Tippe unten das Erste ein. Alles, was du hinzufügst, erscheint ein paar Sekunden später an der Wand.",
+      "bodyNotOnWall": "Diese Liste ist noch nicht an der Wand. Wähle sie am Computer für die Aufgabenliste aus, damit sie dort zu sehen ist."
     },
     "allDone": {
       "title": "Alles erledigt",
