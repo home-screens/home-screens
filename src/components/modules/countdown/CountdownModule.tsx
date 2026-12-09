@@ -8,7 +8,8 @@ import { useRealClock } from '@/hooks/useTZClock';
 import { useTranslate } from '@/i18n';
 import ModuleWrapper from '../ModuleWrapper';
 import { ModuleEmptyState } from '../ModuleStates';
-import { countdownTickMs, processEvents } from './countdown-utils';
+import { DayArtLayer } from '@/components/modules/shared/DayArtLayer';
+import { countdownPicturePlacement, countdownTickMs, processEvents } from './countdown-utils';
 import CountdownAllView from './CountdownAllView';
 import CountdownNextView from './CountdownNextView';
 import type { CountdownViewProps } from './types';
@@ -47,7 +48,11 @@ export default function CountdownModule({ config, style, timezone }: CountdownMo
   // Register this module's background with the page context.
   // Split into two effects: mount/unmount handles Map key lifetime,
   // update handles value changes in place (preserving insertion order).
-  const activeBackground = events[0]?.backgroundImage || null;
+  // Only the next event's picture shows. It fills the page, sits behind the
+  // card, or is not registered at all, as the placement rule decides.
+  const next = events[0];
+  const placement = countdownPicturePlacement(next);
+  const activeBackground = placement === 'screen' && next.backgroundImage ? next.backgroundImage : null;
   useEffect(() => {
     register(moduleId, null);
     return () => unregister(moduleId);
@@ -63,10 +68,16 @@ export default function CountdownModule({ config, style, timezone }: CountdownMo
     return <ModuleEmptyState style={style} type="countdown" message={t('countdown.noEvents')} />;
   }
 
+  // Behind the countdown means behind the event the picture belongs to: the
+  // whole card when it shows that one event, that event's own rows when the
+  // card lists them all.
+  const art = placement === 'card' ? next : undefined;
+  const listsAll = ViewComponent === CountdownAllView;
+
   return (
-    <ModuleWrapper style={style}>
+    <ModuleWrapper style={style} underlay={art && !listsAll ? <DayArtLayer decor={art} /> : undefined}>
       <div ref={containerRef} className="flex flex-col h-full overflow-hidden" style={{ fontSize: `${scaledFontSize}px` }}>
-        <ViewComponent events={events} config={config} scale={scale} basePx={basePx} textPx={scaledFontSize} />
+        <ViewComponent events={events} config={config} scale={scale} basePx={basePx} textPx={scaledFontSize} art={listsAll ? art : undefined} />
       </div>
     </ModuleWrapper>
   );

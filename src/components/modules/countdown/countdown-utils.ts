@@ -181,3 +181,21 @@ export function countdownEventsThatFit(rowBottoms: readonly number[], room: numb
   while (fit < rowBottoms.length && rowBottoms[fit] <= room) fit += 1;
   return Math.max(1, Math.min(fit, shown - 1));
 }
+
+export type CountdownPicturePlacement = 'none' | 'card' | 'screen';
+
+/**
+ * Where an event's picture goes now. Only the next event's is consulted.
+ *
+ * The window is measured with the Days card's own figure (`time.days`, from
+ * the absolute distance), so the picture takes over the moment that card
+ * first reads N, and an event that is today or has passed stays inside its
+ * window for N days before going back behind the countdown.
+ */
+export function countdownPicturePlacement(event: ProcessedEvent | undefined): CountdownPicturePlacement {
+  if (!event?.backgroundImage) return 'none';
+  if (event.backgroundFullscreen === false) return 'card';
+  const days = event.backgroundFullscreenFromDays;
+  if (typeof days !== 'number' || !Number.isFinite(days) || days <= 0) return 'screen';
+  return event.time.days <= days ? 'screen' : 'card';
+}

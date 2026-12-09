@@ -4,6 +4,7 @@ import { useLayoutEffect, useState } from 'react';
 import { TEXT_OPACITY } from '@/lib/constants';
 import { useTranslate } from '@/i18n';
 import { useFitFontSize } from '@/hooks/useFitFontSize';
+import { DayArtLayer } from '@/components/modules/shared/DayArtLayer';
 import CountdownTimer from './CountdownTimer';
 import { countdownEventsThatFit } from './countdown-utils';
 import type { CountdownViewProps } from './types';
@@ -17,7 +18,7 @@ const MIN_TIMER_PX = 20;
  * half. Past the smallest readable size it keeps the events that fit whole
  * and says how many more there are.
  */
-export default function CountdownAllView({ events, config, scale, basePx, textPx }: CountdownViewProps) {
+export default function CountdownAllView({ events, config, scale, basePx, textPx, art }: CountdownViewProps) {
   const t = useTranslate('modules');
   // Everything that changes how tall the list draws starts the fit again with
   // every event: the list, format and precision, the countdown's scale, and
@@ -61,27 +62,43 @@ export default function CountdownAllView({ events, config, scale, basePx, textPx
   return (
     <div ref={boxRef} className="flex-1 min-h-0 overflow-hidden">
       <div ref={contentRef} className="flex flex-col" style={{ gap: `${1.2 * scale * fit}em` }}>
-        {events.slice(0, shown).map((event) => (
-          <div key={event.id} data-countdown-event="" className="flex flex-col items-center" style={{ gap: `${0.3 * scale * fit}em` }}>
-            <p
-              className="font-medium truncate w-full text-center"
-              style={{ fontSize: `${namePx}px`, opacity: TEXT_OPACITY.secondary }}
+        {events.slice(0, shown).map((event, index) => {
+          // The picture is the next event's, so it sits behind that event's
+          // rows and no one else's. The row is its positioned anchor and
+          // stacking context, as a calendar cell is, with a little room
+          // around the timer so the picture reads as a panel.
+          const withArt = index === 0 && !!art;
+          return (
+            <div
+              key={event.id}
+              data-countdown-event=""
+              className={`flex flex-col items-center${withArt ? ' relative isolate overflow-hidden' : ''}`}
+              style={{
+                gap: `${0.3 * scale * fit}em`,
+                ...(withArt ? { padding: `${0.5 * scale * fit}em 0`, borderRadius: `${0.5 * scale * fit}em` } : {}),
+              }}
             >
-              {event.name}
-              {event.time.past && !event.stayingForToday && <span className="ml-1 font-normal">{t('countdown.agoSuffix')}</span>}
-            </p>
-            {event.stayingForToday ? (
+              {withArt && <DayArtLayer decor={art} />}
               <p
-                className="font-semibold text-center"
-                style={{ fontSize: `${fontSize}px`, opacity: TEXT_OPACITY.heading }}
+                className="font-medium truncate w-full text-center"
+                style={{ fontSize: `${namePx}px`, opacity: TEXT_OPACITY.secondary }}
               >
-                {t('countdown.todayBang')}
+                {event.name}
+                {event.time.past && !event.stayingForToday && <span className="ml-1 font-normal">{t('countdown.agoSuffix')}</span>}
               </p>
-            ) : (
-              <CountdownTimer time={event.time} config={config} fontSizePx={fontSize} />
-            )}
-          </div>
-        ))}
+              {event.stayingForToday ? (
+                <p
+                  className="font-semibold text-center"
+                  style={{ fontSize: `${fontSize}px`, opacity: TEXT_OPACITY.heading }}
+                >
+                  {t('countdown.todayBang')}
+                </p>
+              ) : (
+                <CountdownTimer time={event.time} config={config} fontSizePx={fontSize} />
+              )}
+            </div>
+          );
+        })}
         {shown < events.length && (
           <p className="text-center" style={{ fontSize: `${namePx}px`, opacity: TEXT_OPACITY.tertiary }}>
             {t('countdown.moreCount', { count: events.length - shown })}

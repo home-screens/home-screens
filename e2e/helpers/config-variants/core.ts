@@ -220,6 +220,33 @@ export const CORE_VARIANTS: ConfigVariant[] = [
     config: { view: 'all', events: [{ id: 'e2', name: 'BIRTHDAY EVENT', date: '2020-03-15', recurring: 'yearly' }] },
     expect: async (mod) => { await has('BIRTHDAY EVENT')(mod); await expect(mod).not.toContainText('(ago)'); },
   },
+  {
+    // Switch off: the picture sits behind the countdown card, under its
+    // content, and never reaches the page background.
+    type: 'countdown', name: 'picture-behind-countdown', kind: 'network-free',
+    config: { view: 'next', events: [{ id: 'p1', name: 'PICTURE EVENT', date: localIso(30, 9), backgroundImage: '/starter-day-art/birthday.svg', backgroundFullscreen: false }] },
+    expect: async (mod) => {
+      await expect(mod.locator('[data-day-art]')).toHaveCount(1);
+      await expect(mod.locator('[data-day-art]')).toHaveCSS('z-index', '-1');
+    },
+  },
+  {
+    // Switch on with a window: far from the event the picture stays behind
+    // the card until the Days card first reads the window.
+    type: 'countdown', name: 'picture-fullscreen-window', kind: 'network-free',
+    config: { view: 'next', events: [{ id: 'p1', name: 'PICTURE EVENT', date: localIso(30, 9), backgroundImage: '/starter-day-art/birthday.svg', backgroundFullscreenFromDays: 14 }] },
+    expect: async (mod) => { await expect(mod.locator('[data-day-art]')).toHaveCount(1); },
+  },
+  {
+    // Size and position ride the painter exactly as on a calendar day.
+    type: 'countdown', name: 'picture-size-position', kind: 'network-free',
+    config: { view: 'next', events: [{ id: 'p1', name: 'PICTURE EVENT', date: localIso(30, 9), backgroundImage: '/starter-day-art/birthday.svg', backgroundFullscreen: false, backgroundScale: 40, backgroundPositionX: 0, backgroundPositionY: 100 }] },
+    expect: async (mod) => {
+      const img = mod.locator('[data-day-art-image]');
+      await expect(img).toHaveAttribute('data-day-art-scaled', '');
+      await expect(img).toHaveCSS('background-position', '0% 100%');
+    },
+  },
 
   // -- date --
   {

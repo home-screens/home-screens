@@ -632,6 +632,45 @@ test('countdown: toggling Repeat yearly on an event persists', async ({ page, re
   expect(events[0].recurring).toBe('yearly');
 });
 
+test('countdown: Fill the whole screen turns off and on per event', async ({ page, request }) => {
+  await selectModule(page, request, buildModuleInstance('countdown', {
+    events: [{ id: 'e1', name: 'E2E TRIP', date: '2099-06-01', backgroundImage: '/starter-day-art/birthday.svg' }],
+  }));
+
+  // No stored switch is today's behaviour: the picture fills the screen.
+  const sw = page.getByRole('switch', { name: 'Fill the whole screen' });
+  await expect(sw).toHaveAttribute('aria-checked', 'true');
+  const savedEvents = () => moduleConfig(request, 'countdown').then((c) => c.events as Array<Record<string, unknown>>);
+  await autosaved(page, async () => { await sw.click(); });
+  expect((await savedEvents())[0].backgroundFullscreen).toBe(false);
+  // Once the picture can sit behind the countdown, its sliders appear.
+  await expect(page.getByText('Picture dimming')).toBeVisible();
+
+  await autosaved(page, async () => { await sw.click(); });
+  expect((await savedEvents())[0].backgroundFullscreen).toBe(true);
+});
+
+test('countdown: a first picture on a yearly event starts behind the countdown', async ({ page, request }) => {
+  await selectModule(page, request, buildModuleInstance('countdown', {
+    events: [{ id: 'e1', name: 'E2E BIRTHDAY', date: '2020-04-18', recurring: 'yearly' }],
+  }));
+
+  const picker = page.locator('[data-day-art-picker]');
+  await picker.getByTestId('day-art-choose').click();
+  const library = page.getByRole('dialog', { name: 'Pictures & videos' });
+  // A countdown's picture is as likely a family photo as a drawing, so the
+  // window opens on the library and the drawings are one tab away.
+  await expect(library.getByTestId('picker-tab-library')).toHaveAttribute('aria-selected', 'true');
+  await library.getByTestId('picker-tab-builtin').click();
+  await library.getByTestId('starter-picture-birthday').click();
+  await autosaved(page, async () => { await library.getByTestId('picker-confirm').click(); });
+
+  const saved = ((await moduleConfig(request, 'countdown')).events as Array<Record<string, unknown>>)[0];
+  expect(saved.backgroundImage).toBe('/starter-day-art/birthday.svg');
+  expect(saved.backgroundFullscreen).toBe(false);
+  await expect(page.getByRole('switch', { name: 'Fill the whole screen' })).toHaveAttribute('aria-checked', 'false');
+});
+
 test('year-progress: toggling Show Percentage persists', async ({ page, request }) => {
   await selectModule(page, request, buildModuleInstance('year-progress'));
 
@@ -3195,4 +3234,41 @@ test('rain-map: the "only when rain is likely" shortcut adds the condition and o
   // A second visit is a shortcut to the section, not a second condition.
   await card.getByRole('button', { name: 'Change this in Conditions' }).click();
   await expect(conditions.getByRole('combobox', { name: 'What to check' })).toHaveCount(1);
+});
+
+test('countdown: the days box can be emptied and retyped', async ({ page, request }) => {
+  await selectModule(page, request, buildModuleInstance('countdown', {
+    events: [{ id: 'e1', name: 'E2E TRIP', date: '2099-06-01', backgroundImage: '/starter-day-art/birthday.svg', backgroundFullscreenFromDays: 14 }],
+  }));
+
+  const box = page.getByLabel('Days before');
+  await expect(box).toHaveValue('14');
+  await box.click();
+  await page.keyboard.press('End');
+  await page.keyboard.press('Backspace');
+  await page.keyboard.press('Backspace');
+  await expect(box).toHaveValue('');
+  await page.keyboard.type('7');
+  await expect(box).toHaveValue('7');
+  // The number is stored once the box is left, so the 1 on the way is never the window.
+  await autosaved(page, async () => { await page.keyboard.press('Tab'); });
+  await expect(box).toHaveValue('7');
+  const saved = ((await moduleConfig(request, 'countdown')).events as Array<Record<string, unknown>>)[0];
+  expect(saved.backgroundFullscreenFromDays).toBe(7);
+});
+
+test('countdown: Repeat yearly on and off leaves a picture where someone put it', async ({ page, request }) => {
+  await selectModule(page, request, buildModuleInstance('countdown', {
+    events: [{ id: 'e1', name: 'E2E TRIP', date: '2099-06-01', backgroundImage: '/starter-day-art/birthday.svg', backgroundFullscreen: false }],
+  }));
+
+  const fill = page.getByRole('switch', { name: 'Fill the whole screen' });
+  const yearly = page.getByRole('switch', { name: 'Repeat yearly' });
+  await expect(fill).toHaveAttribute('aria-checked', 'false');
+  await autosaved(page, async () => { await yearly.click(); });
+  await autosaved(page, async () => { await yearly.click(); });
+  await expect(fill).toHaveAttribute('aria-checked', 'false');
+  const saved = ((await moduleConfig(request, 'countdown')).events as Array<Record<string, unknown>>)[0];
+  expect(saved.backgroundFullscreen).toBe(false);
+  expect(saved.recurring).toBeUndefined();
 });

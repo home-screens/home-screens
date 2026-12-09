@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, afterEach } from 'vitest';
-import { countdownEventsThatFit, getTimeRemaining, pad, resolveEventDate, processEvents, selectCountdownUnits } from '../countdown-utils';
+import { countdownEventsThatFit, countdownPicturePlacement, getTimeRemaining, pad, resolveEventDate, processEvents, selectCountdownUnits } from '../countdown-utils';
 import type { TimeRemaining } from '../types';
 import type { CountdownEvent } from '@/types/config';
 
@@ -348,5 +348,49 @@ describe('countdownEventsThatFit', () => {
   it('never hides the last event', () => {
     expect(countdownEventsThatFit(bottoms, 50, 4)).toBe(1);
     expect(countdownEventsThatFit([100], 50, 1)).toBe(1);
+  });
+});
+
+describe('countdownPicturePlacement', () => {
+  const NOW = new Date('2026-06-10T12:00:00Z');
+  const at = (days: number, hours = 0) => new Date(NOW.getTime() + (days * 24 + hours) * 3_600_000).toISOString();
+  const next = (event: Partial<CountdownEvent>, showPast = false) =>
+    processEvents([{ id: 'e1', name: 'Trip', date: at(30), ...event }], showPast, 'UTC', false, NOW)[0];
+  const ART = '/starter-day-art/birthday.svg';
+
+  it('returns none without a picture, and for no event at all', () => {
+    expect(countdownPicturePlacement(next({}))).toBe('none');
+    expect(countdownPicturePlacement(next({ backgroundImage: '' }))).toBe('none');
+    expect(countdownPicturePlacement(undefined)).toBe('none');
+  });
+
+  it("keeps today's behaviour for an event with no new fields: the picture fills the screen", () => {
+    expect(countdownPicturePlacement(next({ backgroundImage: ART }))).toBe('screen');
+  });
+
+  it('stays behind the countdown when the switch is off, even inside the window', () => {
+    expect(countdownPicturePlacement(next({ backgroundImage: ART, backgroundFullscreen: false }))).toBe('card');
+    expect(countdownPicturePlacement(next({ backgroundImage: ART, backgroundFullscreen: false, backgroundFullscreenFromDays: 14, date: at(3) }))).toBe('card');
+  });
+
+  it('takes over the moment the Days card first reads the window', () => {
+    const far = next({ backgroundImage: ART, backgroundFullscreenFromDays: 14, date: at(15) });
+    const reading14 = next({ backgroundImage: ART, backgroundFullscreenFromDays: 14, date: at(14, 23) });
+    expect(far.time.days).toBe(15);
+    expect(reading14.time.days).toBe(14);
+    expect(countdownPicturePlacement(far)).toBe('card');
+    expect(countdownPicturePlacement(reading14)).toBe('screen');
+  });
+
+  it('keeps a passed event inside its window, then hands over', () => {
+    const ago = (days: number) => next({ backgroundImage: ART, backgroundFullscreenFromDays: 14, date: at(-days) }, true);
+    expect(countdownPicturePlacement(ago(3))).toBe('screen');
+    expect(countdownPicturePlacement(ago(20))).toBe('card');
+  });
+
+  it('ignores a window that is not a positive number', () => {
+    for (const bad of [0, -3, Number.NaN]) {
+      expect(countdownPicturePlacement(next({ backgroundImage: ART, backgroundFullscreenFromDays: bad, date: at(60) }))).toBe('screen');
+    }
   });
 });

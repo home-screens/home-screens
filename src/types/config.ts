@@ -2798,12 +2798,24 @@ export interface CountdownEvent {
   recurring?: 'yearly';
   source?: 'custom' | 'holiday';
   backgroundImage?: string;
+  /** On (the default), the picture fills the whole screen behind every module. Off, it stays behind this countdown only. */
+  backgroundFullscreen?: boolean;
+  /** When set, the picture fills the screen only starting this many full days before the event. Until then it stays behind the countdown. */
+  backgroundFullscreenFromDays?: number;
+  /** 0 to 0.9, how far the picture fades behind the countdown; default 0.4. Same as a calendar day's picture. */
+  backgroundDim?: number;
+  /** 10 to 100, picture size behind the countdown; 100 (the default) fills the box, smaller values span that percent of the box's longer side. */
+  backgroundScale?: number;
+  /** 0 to 100, where the picture sits left to right when it is smaller than the box; 50 is centered. */
+  backgroundPositionX?: number;
+  /** 0 to 100, where the picture sits top to bottom when it is smaller than the box; 50 is centered. */
+  backgroundPositionY?: number;
 }
 
 export interface CountdownConfig {
   /**
-   * List of events, each with `id`, `name`, `date`, optional `recurring` (`"yearly"`), optional
-   * `source` (`"custom"` or `"holiday"`), and optional `backgroundImage`
+   * List of events, each with an id, name and date, an optional yearly repeat, and an optional
+   * picture that can fill the screen or sit behind the countdown.
    */
   events: CountdownEvent[];
   /** Continue showing events after they pass */

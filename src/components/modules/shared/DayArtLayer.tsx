@@ -4,6 +4,12 @@ import type { CSSProperties } from 'react';
 import { useAuthImage } from '@/components/display/useAuthImage';
 import type { DayDecor } from '@/lib/calendar-rules';
 
+/** The picture fields this layer reads. A calendar day's decor and a countdown event both carry them. */
+export type DayArtFields = Pick<
+  DayDecor,
+  'backgroundImage' | 'backgroundDim' | 'backgroundScale' | 'backgroundPositionX' | 'backgroundPositionY'
+>;
+
 /**
  * Day-rule art painted as its own layer inside the cell: the cell
  * background renders exactly as a decor-free cell, this layer sits above
@@ -33,8 +39,11 @@ import type { DayDecor } from '@/lib/calendar-rules';
  * wall, so the URL goes through `useAuthImage` like every other API-served
  * image on the display (a blob URL once fetched with the display token;
  * built-in /starter-day-art paths pass straight through).
+ *
+ * The countdown module's card paints one too. Whatever hosts this layer must
+ * be its positioned anchor and stacking context, as the calendar cell is.
  */
-export function DayArtLayer({ decor }: { decor: DayDecor }) {
+export function DayArtLayer({ decor }: { decor: DayArtFields }) {
   const src = useAuthImage(decor.backgroundImage);
   if (!src) return null;
   const scale = decor.backgroundScale ?? 100;

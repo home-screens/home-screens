@@ -16,12 +16,49 @@ import { formatDuration } from '@/lib/duration-format';
 import { isoDateInTZ, localISODateTime } from '@/lib/timezone';
 import HolidayPickerModal from '@/components/editor/HolidayPickerModal';
 import { useEditorHouseholdNow } from '@/components/editor/useEditorHouseholdClock';
-import PicturePicker from '@/components/editor/picture-picker/PicturePicker';
+import DayArtPicker from '@/components/editor/DayArtPicker';
 import HomeTimeHint from '@/components/editor/HomeTimeHint';
-import { tileThumbnailUrl } from '@/lib/media-paths';
+import {
+  DEFAULT_PICTURE_DAYS_BEFORE,
+  carryHolidayPicture,
+  daysBeforeFromInput,
+  fillsAllYear,
+  pictureChosen,
+  pictureRemoved,
+  pictureWindowDays,
+  slidersMatter,
+  withYearly,
+} from '@/components/editor/countdown-picture-rules';
 import FieldHint from '@/components/ui/FieldHint';
 import IconButton from '@/components/ui/IconButton';
+import LabeledInput from '@/components/ui/LabeledInput';
+import Slider from '@/components/ui/Slider';
 import StatusPill from '@/components/ui/StatusPill';
+
+/**
+ * The days box. It keeps what is being typed to itself and stores the number
+ * once the box is left, so going from 14 to 7 never stores the 1 in between.
+ * A box left empty or at 0 shows the stored value again.
+ */
+function DaysBeforeInput({ label, days, onDays }: { label: string; days: number; onDays: (days: number) => void }) {
+  const [typed, setTyped] = useState<string | null>(null);
+  return (
+    <LabeledInput
+      label={label}
+      type="number"
+      min={1}
+      max={365}
+      value={typed ?? days}
+      onChange={setTyped}
+      onBlur={() => {
+        const next = typed === null ? undefined : daysBeforeFromInput(typed);
+        if (next !== undefined && next !== days) onDays(next);
+        setTyped(null);
+      }}
+      className={NESTED_INPUT_CLASS}
+    />
+  );
+}
 
 export function CountdownConfigSection({ mod, screenId }: { mod: ModuleInstance; screenId: string }) {
   const t = useTranslate('editor');
@@ -81,24 +118,14 @@ export function CountdownConfigSection({ mod, screenId }: { mod: ModuleInstance;
   );
 
   const [showHolidayPicker, setShowHolidayPicker] = useState(false);
-  const [imageBrowserEventId, setImageBrowserEventId] = useState<string | null>(null);
 
   const handleHolidayConfirm = (holidayEvents: CountdownEvent[], country: string) => {
     // Replace all holiday events with the new selection, preserving custom events
-    // and carrying over backgroundImage for holidays that remain
+    // and the picture settings of holidays that remain
     const nonHolidays = events.filter((e) => e.source !== 'holiday');
-    const bgByName = new Map(
-      events.filter((e) => e.source === 'holiday').map((e) => [e.name, e.backgroundImage])
-    );
-    const merged = holidayEvents.map((h) => ({ ...h, backgroundImage: bgByName.get(h.name) }));
+    const previous = new Map(events.filter((e) => e.source === 'holiday').map((e) => [e.name, e]));
+    const merged = holidayEvents.map((h) => carryHolidayPicture(h, previous.get(h.name)));
     set({ events: [...nonHolidays, ...merged], holidayCountry: country });
-  };
-
-  const handleImageSelect = (serveUrl: string) => {
-    if (imageBrowserEventId) {
-      updateEvent(imageBrowserEventId, { backgroundImage: serveUrl });
-    }
-    setImageBrowserEventId(null);
   };
 
   return (
@@ -176,10 +203,6 @@ export function CountdownConfigSection({ mod, screenId }: { mod: ModuleInstance;
         </div>
       </div>
 
-      <FieldHint className="-mt-1">
-        {t('configSections.countdown.backgroundImageHelp')}
-      </FieldHint>
-
       {/* Event list */}
       {events.map((ev) => {
         const isHoliday = ev.source === 'holiday';
@@ -212,13 +235,9 @@ export function CountdownConfigSection({ mod, screenId }: { mod: ModuleInstance;
                   label={t('configSections.countdown.repeatYearly')}
                   checked={ev.recurring === 'yearly'}
                   onChange={(checked) => {
-                    if (checked) {
-                      updateEvent(ev.id, { recurring: 'yearly' });
-                    } else {
-                      // Remove recurring key entirely instead of setting to undefined
-                      const { recurring: _, ...rest } = ev;
-                      set({ events: events.map((item) => (item.id === ev.id ? rest : item)) });
-                    }
+                    // The whole event is replaced, so the recurring key is removed
+                    // entirely rather than set to undefined.
+                    set({ events: events.map((item) => (item.id === ev.id ? withYearly(item, checked) : item)) });
                   }}
                 />
               </>
@@ -228,29 +247,87 @@ export function CountdownConfigSection({ mod, screenId }: { mod: ModuleInstance;
                 {t('configSections.countdown.holidayRecurringInfo', { date: ev.date.slice(0, 10) })}
               </FieldHint>
             )}
-            {/* Background image picker */}
-            <div className="flex items-center gap-1">
-              {ev.backgroundImage ? (
+            {/* Picture: where it goes, then how it sits behind the countdown */}
+            <div className="flex flex-col gap-2 border-t border-hs-border pt-2">
+              <DayArtPicker
+                opensOn="library"
+                value={ev.backgroundImage}
+                onChange={(url) => updateEvent(ev.id, url ? pictureChosen(ev, url) : pictureRemoved())}
+              />
+              {ev.backgroundImage && (
                 <>
-                  <img
-                    src={tileThumbnailUrl(ev.backgroundImage)}
-                    alt=""
-                    className="w-8 h-8 rounded object-cover"
+                  <Toggle
+                    label={t('configSections.countdown.pictureFullscreen')}
+                    checked={ev.backgroundFullscreen !== false}
+                    description={t('configSections.countdown.pictureFullscreenHelp')}
+                    onChange={(on) => updateEvent(ev.id, { backgroundFullscreen: on })}
                   />
-                  <button
-                    onClick={() => updateEvent(ev.id, { backgroundImage: undefined })}
-                    className="text-hs-text-faint hover:text-hs-text-secondary text-[10px]"
-                  >
-                    {t('configSections.countdown.clear')}
-                  </button>
+                  {fillsAllYear(ev) && (
+                    <FieldHint tone="warning" data-testid="countdown-picture-all-year">
+                      {t('configSections.countdown.pictureFillsAllYear')}
+                    </FieldHint>
+                  )}
+                  {ev.backgroundFullscreen !== false && (
+                    <>
+                      <Toggle
+                        label={t('configSections.countdown.pictureOnlyNear')}
+                        checked={pictureWindowDays(ev) !== undefined}
+                        description={t('configSections.countdown.pictureOnlyNearHelp')}
+                        onChange={(on) => updateEvent(ev.id, { backgroundFullscreenFromDays: on ? DEFAULT_PICTURE_DAYS_BEFORE : undefined })}
+                      />
+                      {pictureWindowDays(ev) !== undefined && (
+                        <DaysBeforeInput
+                          label={t('configSections.countdown.pictureDaysBefore')}
+                          days={pictureWindowDays(ev) ?? DEFAULT_PICTURE_DAYS_BEFORE}
+                          onDays={(days) => updateEvent(ev.id, { backgroundFullscreenFromDays: days })}
+                        />
+                      )}
+                    </>
+                  )}
+                  {slidersMatter(ev) && (
+                    <>
+                      {ev.backgroundFullscreen !== false && (
+                        <FieldHint>{t('configSections.countdown.pictureSlidersHelp')}</FieldHint>
+                      )}
+                      <Slider
+                        label={t('configSections.countdown.pictureDimming')}
+                        value={Math.round((ev.backgroundDim ?? 0.4) * 100)}
+                        min={0}
+                        max={90}
+                        step={5}
+                        displayValue={`${Math.round((ev.backgroundDim ?? 0.4) * 100)}%`}
+                        onChange={(v) => updateEvent(ev.id, { backgroundDim: v === 40 ? undefined : v / 100 })}
+                      />
+                      <Slider
+                        label={t('configSections.calendarRules.artScale')}
+                        value={ev.backgroundScale ?? 100}
+                        min={10}
+                        max={100}
+                        step={2}
+                        displayValue={`${ev.backgroundScale ?? 100}%`}
+                        onChange={(v) => updateEvent(ev.id, { backgroundScale: v === 100 ? undefined : v })}
+                      />
+                      <Slider
+                        label={t('configSections.calendarRules.artPositionX')}
+                        value={ev.backgroundPositionX ?? 50}
+                        min={0}
+                        max={100}
+                        step={2}
+                        displayValue={`${ev.backgroundPositionX ?? 50}%`}
+                        onChange={(v) => updateEvent(ev.id, { backgroundPositionX: v === 50 ? undefined : v })}
+                      />
+                      <Slider
+                        label={t('configSections.calendarRules.artPositionY')}
+                        value={ev.backgroundPositionY ?? 50}
+                        min={0}
+                        max={100}
+                        step={2}
+                        displayValue={`${ev.backgroundPositionY ?? 50}%`}
+                        onChange={(v) => updateEvent(ev.id, { backgroundPositionY: v === 50 ? undefined : v })}
+                      />
+                    </>
+                  )}
                 </>
-              ) : (
-                <button
-                  onClick={() => setImageBrowserEventId(ev.id)}
-                  className="text-hs-accent hover:text-hs-accent-hover text-[10px]"
-                >
-                  {t('configSections.countdown.setBackground')}
-                </button>
               )}
             </div>
           </div>
@@ -264,16 +341,6 @@ export function CountdownConfigSection({ mod, screenId }: { mod: ModuleInstance;
           existingEvents={events}
           onConfirm={handleHolidayConfirm}
           onClose={() => setShowHolidayPicker(false)}
-        />
-      )}
-
-      {/* Image Browser Modal */}
-      {imageBrowserEventId && (
-        <PicturePicker
-          mode="pick-image"
-          currentValue={events.find((e) => e.id === imageBrowserEventId)?.backgroundImage}
-          onSelectImage={handleImageSelect}
-          onClose={() => setImageBrowserEventId(null)}
         />
       )}
     </div>

@@ -32,6 +32,8 @@ interface PicturePickerProps {
   initialDirectory?: string;
   /** The pictures that ship with Home Screens for this spot, as the first tab. */
   builtIn?: BuiltInSet;
+  /** Where an empty spot opens when there is a built-in tab: on it (the default) or on the library. */
+  opensOn?: 'built-in' | 'library';
   /** The picture the spot holds now: the picker opens on the tab holding it. */
   currentValue?: string;
   /** The shape of the wall the picture goes on, for built-in tiles and Unsplash searches. */
@@ -67,6 +69,7 @@ export default function PicturePicker({
   mode,
   initialDirectory = '',
   builtIn,
+  opensOn = 'built-in',
   currentValue,
   orientation,
   localHint,
@@ -87,7 +90,7 @@ export default function PicturePicker({
   const showTabs = mode === 'pick-image';
   const tabs: TabId[] = showTabs ? [...(builtIn ? ['builtin' as const] : []), ...offeredFor('pick')] : ['library'];
   const [tab, setTab] = useState<TabId>(() => {
-    if (builtIn && (!currentValue || isBuiltInPicture(builtIn, currentValue))) return 'builtin';
+    if (builtIn && (isBuiltInPicture(builtIn, currentValue) || (!currentValue && opensOn === 'built-in'))) return 'builtin';
     return 'library';
   });
 
