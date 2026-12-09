@@ -54,3 +54,28 @@ test('with the switch off the picture never fills the screen, even right before 
   await expect(cardArt(page)).toHaveCount(1);
   await expect(pagePicture(page)).toHaveAttribute('src', WALL);
 });
+
+test('listing every event, the picture sits behind the next event only', async ({ page, request }) => {
+  await putConfig(request, baseConfig({
+    screens: [
+      makeScreen('s', 'S', [buildModuleInstance('countdown', {
+        view: 'all',
+        events: [
+          { id: 'e1', name: 'TRIP', date: inHours(72), backgroundImage: ART, backgroundFullscreen: false },
+          { id: 'e2', name: 'LATER', date: inHours(40 * 24) },
+        ],
+      })], { backgroundImage: WALL }),
+    ],
+  }));
+  await page.goto('/display');
+  await expect(page.getByText('LATER')).toBeVisible();
+  await expect(cardArt(page)).toHaveCount(1);
+  await expect(pagePicture(page)).toHaveAttribute('src', WALL);
+  // The picture covers the next event's rows and stops above the second event.
+  const art = (await cardArt(page).boundingBox())!;
+  const first = (await page.locator('[data-countdown-event]').nth(0).boundingBox())!;
+  const second = (await page.locator('[data-countdown-event]').nth(1).boundingBox())!;
+  expect(Math.abs(art.y - first.y)).toBeLessThan(1);
+  expect(Math.abs(art.height - first.height)).toBeLessThan(1);
+  expect(art.y + art.height).toBeLessThanOrEqual(second.y);
+});

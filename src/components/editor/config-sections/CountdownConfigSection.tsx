@@ -22,6 +22,7 @@ import {
   DEFAULT_PICTURE_DAYS_BEFORE,
   carryHolidayPicture,
   daysBeforeFromInput,
+  fillsAllYear,
   pictureChosen,
   pictureRemoved,
   pictureWindowDays,
@@ -33,6 +34,31 @@ import IconButton from '@/components/ui/IconButton';
 import LabeledInput from '@/components/ui/LabeledInput';
 import Slider from '@/components/ui/Slider';
 import StatusPill from '@/components/ui/StatusPill';
+
+/**
+ * The days box. It keeps what is being typed to itself and stores the number
+ * once the box is left, so going from 14 to 7 never stores the 1 in between.
+ * A box left empty or at 0 shows the stored value again.
+ */
+function DaysBeforeInput({ label, days, onDays }: { label: string; days: number; onDays: (days: number) => void }) {
+  const [typed, setTyped] = useState<string | null>(null);
+  return (
+    <LabeledInput
+      label={label}
+      type="number"
+      min={1}
+      max={365}
+      value={typed ?? days}
+      onChange={setTyped}
+      onBlur={() => {
+        const next = typed === null ? undefined : daysBeforeFromInput(typed);
+        if (next !== undefined && next !== days) onDays(next);
+        setTyped(null);
+      }}
+      className={NESTED_INPUT_CLASS}
+    />
+  );
+}
 
 export function CountdownConfigSection({ mod, screenId }: { mod: ModuleInstance; screenId: string }) {
   const t = useTranslate('editor');
@@ -210,8 +236,7 @@ export function CountdownConfigSection({ mod, screenId }: { mod: ModuleInstance;
                   checked={ev.recurring === 'yearly'}
                   onChange={(checked) => {
                     // The whole event is replaced, so the recurring key is removed
-                    // entirely rather than set to undefined, and a picture follows
-                    // the default of the event's new kind.
+                    // entirely rather than set to undefined.
                     set({ events: events.map((item) => (item.id === ev.id ? withYearly(item, checked) : item)) });
                   }}
                 />
@@ -225,6 +250,7 @@ export function CountdownConfigSection({ mod, screenId }: { mod: ModuleInstance;
             {/* Picture: where it goes, then how it sits behind the countdown */}
             <div className="flex flex-col gap-2 border-t border-hs-border pt-2">
               <DayArtPicker
+                opensOn="library"
                 value={ev.backgroundImage}
                 onChange={(url) => updateEvent(ev.id, url ? pictureChosen(ev, url) : pictureRemoved())}
               />
@@ -233,9 +259,14 @@ export function CountdownConfigSection({ mod, screenId }: { mod: ModuleInstance;
                   <Toggle
                     label={t('configSections.countdown.pictureFullscreen')}
                     checked={ev.backgroundFullscreen !== false}
-                    description={t(ev.recurring === 'yearly' ? 'configSections.countdown.pictureFullscreenHelpYearly' : 'configSections.countdown.pictureFullscreenHelp')}
+                    description={t('configSections.countdown.pictureFullscreenHelp')}
                     onChange={(on) => updateEvent(ev.id, { backgroundFullscreen: on })}
                   />
+                  {fillsAllYear(ev) && (
+                    <FieldHint tone="warning" data-testid="countdown-picture-all-year">
+                      {t('configSections.countdown.pictureFillsAllYear')}
+                    </FieldHint>
+                  )}
                   {ev.backgroundFullscreen !== false && (
                     <>
                       <Toggle
@@ -245,25 +276,19 @@ export function CountdownConfigSection({ mod, screenId }: { mod: ModuleInstance;
                         onChange={(on) => updateEvent(ev.id, { backgroundFullscreenFromDays: on ? DEFAULT_PICTURE_DAYS_BEFORE : undefined })}
                       />
                       {pictureWindowDays(ev) !== undefined && (
-                        <LabeledInput
+                        <DaysBeforeInput
                           label={t('configSections.countdown.pictureDaysBefore')}
-                          type="number"
-                          min={1}
-                          max={365}
-                          value={pictureWindowDays(ev) ?? DEFAULT_PICTURE_DAYS_BEFORE}
-                          // An emptied box or a 0 is left as it was: the wall has no
-                          // window below one day, and the panel must not claim one.
-                          onChange={(v) => {
-                            const days = daysBeforeFromInput(v);
-                            if (days !== undefined) updateEvent(ev.id, { backgroundFullscreenFromDays: days });
-                          }}
-                          className={NESTED_INPUT_CLASS}
+                          days={pictureWindowDays(ev) ?? DEFAULT_PICTURE_DAYS_BEFORE}
+                          onDays={(days) => updateEvent(ev.id, { backgroundFullscreenFromDays: days })}
                         />
                       )}
                     </>
                   )}
                   {slidersMatter(ev) && (
                     <>
+                      {ev.backgroundFullscreen !== false && (
+                        <FieldHint>{t('configSections.countdown.pictureSlidersHelp')}</FieldHint>
+                      )}
                       <Slider
                         label={t('configSections.countdown.pictureDimming')}
                         value={Math.round((ev.backgroundDim ?? 0.4) * 100)}

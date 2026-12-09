@@ -79,14 +79,26 @@ describe('CountdownConfigSection picture controls', () => {
     expect(screen.queryByRole('switch', { name: 'Fill the whole screen' })).toBeNull();
   });
 
-  it('a picture with no new fields shows the switch on, the yearly help for a yearly event, and no sliders', () => {
+  it('a picture with no new fields shows the switch on, what the switch does, and no sliders; a yearly one is also warned about', () => {
     renderSection({ events: [ev({ backgroundImage: ART })] });
     expect(switchFor('Fill the whole screen').getAttribute('aria-checked')).toBe('true');
     expect(screen.getByText(/On, the picture goes behind every module/)).toBeTruthy();
     expect(screen.queryByText('Picture dimming')).toBeNull();
+    expect(screen.queryByTestId('countdown-picture-all-year')).toBeNull();
     cleanup();
+    // A yearly picture from before the switch existed: the switch is on, so
+    // the help still says what On and Off do, and a second line says why
+    // that is a lot for a yearly event.
     renderSection({ events: [ev({ backgroundImage: ART, recurring: 'yearly' })] });
-    expect(screen.getByText(/Off for yearly events/)).toBeTruthy();
+    expect(switchFor('Fill the whole screen').getAttribute('aria-checked')).toBe('true');
+    expect(screen.getByText(/On, the picture goes behind every module/)).toBeTruthy();
+    expect(screen.getByTestId('countdown-picture-all-year').textContent).toMatch(/repeats every year/);
+    cleanup();
+    for (const settled of [{ backgroundFullscreen: false }, { backgroundFullscreenFromDays: 14 }]) {
+      renderSection({ events: [ev({ backgroundImage: ART, recurring: 'yearly', ...settled })] });
+      expect(screen.queryByTestId('countdown-picture-all-year')).toBeNull();
+      cleanup();
+    }
   });
 
   it('turning the switch off stores false and shows the four sliders', () => {
@@ -118,18 +130,56 @@ describe('CountdownConfigSection picture controls', () => {
     expect(screen.queryByText('Picture dimming')).toBeNull();
   });
 
-  it('the days box stores whole days from 1 to 365 only', () => {
+  it('the days box stores whole days from 1 to 365 only, once it is left', () => {
     renderSection({ events: [ev({ backgroundImage: ART, backgroundFullscreenFromDays: 14 })] });
     const box = screen.getByLabelText('Days before') as HTMLInputElement;
     // An emptied box or a 0 must not be stored: the wall would ignore that
     // window while the panel still said it was on.
     fireEvent.change(box, { target: { value: '' } });
+    fireEvent.blur(box);
     fireEvent.change(box, { target: { value: '0' } });
+    fireEvent.blur(box);
     expect(moduleState.set).not.toHaveBeenCalled();
+    expect(box.value).toBe('14');
     fireEvent.change(box, { target: { value: '30' } });
+    fireEvent.blur(box);
     expect(lastEvent()).toMatchObject({ backgroundFullscreenFromDays: 30 });
     fireEvent.change(box, { target: { value: '400' } });
+    fireEvent.blur(box);
     expect(lastEvent()).toMatchObject({ backgroundFullscreenFromDays: 365 });
+  });
+
+  it('the days box follows the typing and stores nothing on the way to a new number', () => {
+    renderSection({ events: [ev({ backgroundImage: ART, backgroundFullscreenFromDays: 14 })] });
+    const box = screen.getByLabelText('Days before') as HTMLInputElement;
+    // Backspace, backspace, 7: the box must follow the typing, not snap back,
+    // and the 1 in between must not become the window.
+    fireEvent.change(box, { target: { value: '1' } });
+    fireEvent.change(box, { target: { value: '' } });
+    expect(box.value).toBe('');
+    fireEvent.change(box, { target: { value: '7' } });
+    expect(box.value).toBe('7');
+    expect(moduleState.set).not.toHaveBeenCalled();
+    fireEvent.blur(box);
+    expect(lastEvent()).toMatchObject({ backgroundFullscreenFromDays: 7 });
+  });
+
+  it('the days box emptied and left keeps the stored window', () => {
+    renderSection({ events: [ev({ backgroundImage: ART, backgroundFullscreenFromDays: 14 })] });
+    const box = screen.getByLabelText('Days before') as HTMLInputElement;
+    fireEvent.change(box, { target: { value: '1' } });
+    fireEvent.change(box, { target: { value: '' } });
+    fireEvent.blur(box);
+    expect(moduleState.set).not.toHaveBeenCalled();
+    expect(box.value).toBe('14');
+  });
+
+  it('the sliders say when they apply, but only while the picture can also fill the screen', () => {
+    renderSection({ events: [ev({ backgroundImage: ART, backgroundFullscreenFromDays: 14 })] });
+    expect(screen.getByText(/These only apply while the picture is behind the countdown/)).toBeTruthy();
+    cleanup();
+    renderSection({ events: [ev({ backgroundImage: ART, backgroundFullscreen: false })] });
+    expect(screen.queryByText(/These only apply while the picture is behind the countdown/)).toBeNull();
   });
 
   it('choosing a first picture on a yearly event writes the switch off; on a one-off event it writes no switch', () => {
@@ -145,15 +195,16 @@ describe('CountdownConfigSection picture controls', () => {
     expect(lastEvent().backgroundFullscreen).toBeUndefined();
   });
 
-  it('Repeat yearly applies the yearly default for a picture that fills the screen, and lifts it again', () => {
+  it('Repeat yearly leaves the picture where it is, on and off', () => {
     renderSection({ events: [ev({ backgroundImage: ART })] });
     fireEvent.click(switchFor('Repeat yearly'));
-    expect(lastEvent()).toMatchObject({ recurring: 'yearly', backgroundFullscreen: false });
+    expect(lastEvent().recurring).toBe('yearly');
+    expect(lastEvent().backgroundFullscreen).toBeUndefined();
     cleanup();
     renderSection({ events: [ev({ backgroundImage: ART, recurring: 'yearly', backgroundFullscreen: false })] });
     fireEvent.click(switchFor('Repeat yearly'));
     expect(lastEvent().recurring).toBeUndefined();
-    expect(lastEvent().backgroundFullscreen).toBeUndefined();
+    expect(lastEvent().backgroundFullscreen).toBe(false);
   });
 
   it('Remove clears the picture and its placement', () => {

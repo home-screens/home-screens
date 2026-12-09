@@ -68,10 +68,16 @@ export default function CountdownModule({ config, style, timezone }: CountdownMo
     return <ModuleEmptyState style={style} type="countdown" message={t('countdown.noEvents')} />;
   }
 
+  // Behind the countdown means behind the event the picture belongs to: the
+  // whole card when it shows that one event, that event's own rows when the
+  // card lists them all.
+  const art = placement === 'card' ? next : undefined;
+  const listsAll = ViewComponent === CountdownAllView;
+
   return (
-    <ModuleWrapper style={style} underlay={placement === 'card' ? <DayArtLayer decor={next} /> : undefined}>
+    <ModuleWrapper style={style} underlay={art && !listsAll ? <DayArtLayer decor={art} /> : undefined}>
       <div ref={containerRef} className="flex flex-col h-full overflow-hidden" style={{ fontSize: `${scaledFontSize}px` }}>
-        <ViewComponent events={events} config={config} scale={scale} basePx={basePx} textPx={scaledFontSize} />
+        <ViewComponent events={events} config={config} scale={scale} basePx={basePx} textPx={scaledFontSize} art={listsAll ? art : undefined} />
       </div>
     </ModuleWrapper>
   );

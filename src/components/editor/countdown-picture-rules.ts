@@ -29,23 +29,22 @@ export function pictureRemoved(): Partial<CountdownEvent> {
 }
 
 /**
- * The event after Repeat yearly is turned on or off. A picture still sitting
- * at one kind of default (an absent switch for a one-off event, a stored
- * false for a yearly one) moves to the other kind's default. A choice someone
- * made, a stored true, stays.
+ * The event after Repeat yearly is turned on or off. The picture stays where
+ * it is either way: a stored false cannot say whether it was the yearly
+ * default or a choice someone made, so nothing here guesses. The panel warns
+ * about a yearly picture that fills the screen instead (`fillsAllYear`).
  */
 export function withYearly(event: CountdownEvent, yearly: boolean): CountdownEvent {
   const { recurring: _, ...rest } = event;
-  if (!yearly) {
-    return rest.backgroundImage && rest.backgroundFullscreen === false
-      ? { ...rest, backgroundFullscreen: undefined }
-      : rest;
-  }
-  return {
-    ...rest,
-    recurring: 'yearly',
-    ...(rest.backgroundImage && rest.backgroundFullscreen === undefined ? { backgroundFullscreen: false } : {}),
-  };
+  return yearly ? { ...rest, recurring: 'yearly' } : rest;
+}
+
+/** Whether a yearly event's picture would hold the whole screen with no window to end it. */
+export function fillsAllYear(event: CountdownEvent): boolean {
+  return event.recurring === 'yearly'
+    && !!event.backgroundImage
+    && event.backgroundFullscreen !== false
+    && pictureWindowDays(event) === undefined;
 }
 
 /** A re-picked holiday keeps the picture settings of the holiday of the same name. */

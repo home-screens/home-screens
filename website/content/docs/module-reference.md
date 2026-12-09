@@ -174,7 +174,7 @@ Configure sources in **Settings > Calendar**: see [Calendar setup](/docs/calenda
 {% /module %}
 
 {% module type="countdown" %}
-Counts down to one or more future events with visual progress rings. Each event can have a picture, chosen in the [Pictures & videos window](/docs/backgrounds#choosing-a-picture) from your library, Immich, Unsplash or NASA. By default the next event's picture fills the whole screen behind every module. Turn **Fill the whole screen** off to keep it behind the countdown only, with the same dimming, size and position controls as a calendar day's picture. A new picture on a yearly event or holiday starts with this off, so a repeating picture doesn't take over the screen all year. Switch on **Only near the event** to let the picture fill the screen only in the last few days before the event. Until then it stays behind the countdown.
+Counts down to one or more future events with visual progress rings. Each event can have a picture, chosen in the [Pictures & videos window](/docs/backgrounds#choosing-a-picture) from your library, Immich, Unsplash or NASA. By default the next event's picture fills the whole screen behind every module. Turn **Fill the whole screen** off to keep it behind the countdown only, with the same dimming, size and position controls as a calendar day's picture. When the countdown lists every event, the picture sits behind the next event and not the others. A new picture on a yearly event or holiday starts with this off, so a repeating picture doesn't take over the screen all year. Switch on **Only near the event** to let the picture fill the screen only in the last few days before the event. Until then it stays behind the countdown.
 {% /module %}
 
 {% module type="quick-timer" %}

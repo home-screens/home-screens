@@ -114,6 +114,39 @@ describe('CountdownModule picture placement', () => {
     expect(container.querySelector('[data-day-art]')).toBeNull();
   });
 
+  it('listing every event, the picture sits behind the next event and no other, not behind the whole card', async () => {
+    const { container, getByTestId } = renderModule([
+      { id: 'e2', name: 'Later', date: at(9) },
+      { id: 'e1', name: 'Birthday', date: at(3), backgroundImage: ART, backgroundFullscreen: false },
+      { id: 'e3', name: 'Last', date: at(30), backgroundImage: ART, backgroundFullscreen: false },
+    ], { view: 'all' });
+    await act(async () => {});
+    expect(getByTestId('page-bg').textContent).toBe('none');
+    const layers = [...container.querySelectorAll('[data-day-art]')];
+    expect(layers).toHaveLength(1);
+    const row = layers[0].parentElement as HTMLElement;
+    expect(row.hasAttribute('data-countdown-event')).toBe(true);
+    expect(row.textContent).toContain('Birthday');
+    // The row is the layer's positioned anchor and stacking context.
+    expect(row.className).toContain('relative');
+    expect(row.className).toContain('isolate');
+    // The card itself is left as a card with no underlay.
+    expect((container.querySelector('[data-module-card]') as HTMLElement).className).not.toContain('isolate');
+    const rows = [...container.querySelectorAll('[data-countdown-event]')];
+    expect(rows).toHaveLength(3);
+    expect(rows[1].className).not.toContain('isolate');
+  });
+
+  it('listing every event, a picture that fills the screen paints nothing in the list', async () => {
+    const { container, getByTestId } = renderModule([
+      { id: 'e1', name: 'Birthday', date: at(3), backgroundImage: ART },
+      { id: 'e2', name: 'Later', date: at(9) },
+    ], { view: 'all' });
+    await act(async () => {});
+    expect(getByTestId('page-bg').textContent).toBe(ART);
+    expect(container.querySelector('[data-day-art]')).toBeNull();
+  });
+
   it('a picture the wall cannot fetch paints nothing in the card', async () => {
     displayFetch.mockResolvedValue({ ok: false });
     const { container } = renderModule([

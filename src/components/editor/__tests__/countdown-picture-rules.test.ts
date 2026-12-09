@@ -3,6 +3,7 @@ import type { CountdownEvent } from '@/types/config';
 import {
   DEFAULT_PICTURE_DAYS_BEFORE,
   carryHolidayPicture,
+  fillsAllYear,
   pictureChosen,
   pictureRemoved,
   pictureWindowDays,
@@ -36,26 +37,28 @@ describe('countdown picture rules', () => {
     });
   });
 
-  it('turning Repeat yearly on moves a picture that still fills the screen behind the countdown', () => {
-    expect(withYearly({ ...base, backgroundImage: ART }, true)).toEqual({
-      ...base,
-      backgroundImage: ART,
-      recurring: 'yearly',
-      backgroundFullscreen: false,
-    });
-    // An explicit choice stays.
-    expect(withYearly({ ...base, backgroundImage: ART, backgroundFullscreen: true }, true).backgroundFullscreen).toBe(true);
-    expect(withYearly({ ...base, backgroundImage: ART, backgroundFullscreen: false }, true).backgroundFullscreen).toBe(false);
-    expect(withYearly(base, true)).toEqual({ ...base, recurring: 'yearly' });
+  it('Repeat yearly never moves a picture, in either direction', () => {
+    for (const backgroundFullscreen of [undefined, true, false]) {
+      const event: CountdownEvent = { ...base, backgroundImage: ART, ...(backgroundFullscreen === undefined ? {} : { backgroundFullscreen }) };
+      const on = withYearly(event, true);
+      expect(on).toEqual({ ...event, recurring: 'yearly' });
+      // On and off again is the event it started as.
+      expect(withYearly(on, false)).toEqual(event);
+    }
+    expect(withYearly({ ...base, recurring: 'yearly' }, false)).toEqual(base);
+    expect('recurring' in withYearly({ ...base, recurring: 'yearly' }, false)).toBe(false);
   });
 
-  it('turning Repeat yearly off returns a picture to the screen only when it sat at the yearly default', () => {
-    const off = withYearly({ ...base, backgroundImage: ART, recurring: 'yearly', backgroundFullscreen: false }, false);
-    expect(off.recurring).toBeUndefined();
-    expect(off.backgroundFullscreen).toBeUndefined();
-    const kept = withYearly({ ...base, backgroundImage: ART, recurring: 'yearly', backgroundFullscreen: true }, false);
-    expect(kept.backgroundFullscreen).toBe(true);
-    expect(withYearly({ ...base, recurring: 'yearly' }, false)).toEqual(base);
+  it('a yearly picture fills the screen all year only with the switch on and no window', () => {
+    const yearly: CountdownEvent = { ...base, recurring: 'yearly', backgroundImage: ART };
+    expect(fillsAllYear(yearly)).toBe(true);
+    expect(fillsAllYear({ ...yearly, backgroundFullscreen: true })).toBe(true);
+    expect(fillsAllYear({ ...yearly, backgroundFullscreen: false })).toBe(false);
+    expect(fillsAllYear({ ...yearly, backgroundFullscreenFromDays: 14 })).toBe(false);
+    // A stored 0 is no window on the wall.
+    expect(fillsAllYear({ ...yearly, backgroundFullscreenFromDays: 0 })).toBe(true);
+    expect(fillsAllYear({ ...base, backgroundImage: ART })).toBe(false);
+    expect(fillsAllYear({ ...base, recurring: 'yearly' })).toBe(false);
   });
 
   it('a re-picked holiday keeps the picture settings of the holiday of the same name', () => {

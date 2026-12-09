@@ -9,12 +9,15 @@ import { useTranslate } from '@/i18n';
 import PicturePicker from './picture-picker/PicturePicker';
 
 /**
- * A day-look rule's picture: what it is now, with Choose a picture and
- * Remove. Choosing opens the Pictures & videos window on the day art that ships with
- * Home Screens, or on the library's `calendar-art` folder when the rule holds
+ * A picture that can sit behind a small box: a day-look rule's, or a
+ * countdown event's. Shows what it is now, with Choose a picture and Remove.
+ * Choosing opens the Pictures & videos window on the day art that ships with
+ * Home Screens, or on the library's `calendar-art` folder when the spot holds
  * one of the household's own pictures; any tab works, so a picture from
- * Immich, Unsplash or NASA can be day art too. Stores a URL in
- * `CalendarDayRule.backgroundImage`.
+ * Immich, Unsplash or NASA can be day art too. `opensOn="library"` is for a
+ * spot whose picture is as likely a family photo as a drawing (a countdown
+ * event's can fill the whole screen): the window then opens on the whole
+ * library, with the drawings one tab away. Hands back a URL.
  */
 
 const KEY = 'configSections.calendarRules';
@@ -26,9 +29,10 @@ function tileImage(url: string): string {
   return file ? serveUrlFor(file, { width: TILE_THUMBNAIL_WIDTH }) : url;
 }
 
-export default function DayArtPicker({ value, onChange }: {
+export default function DayArtPicker({ value, onChange, opensOn = 'built-in' }: {
   value: string | undefined;
   onChange: (url: string | undefined) => void;
+  opensOn?: 'built-in' | 'library';
 }) {
   const t = useTranslate('editor');
   const [picking, setPicking] = useState(false);
@@ -59,8 +63,9 @@ export default function DayArtPicker({ value, onChange }: {
         <PicturePicker
           mode="pick-image"
           builtIn="day-art"
+          opensOn={opensOn}
           currentValue={value}
-          initialDirectory={starter || !value ? CALENDAR_ART_DIR : undefined}
+          initialDirectory={opensOn === 'built-in' && (starter || !value) ? CALENDAR_ART_DIR : undefined}
           localHint={t(`${KEY}.artUploadHint`)}
           onSelectImage={(url) => onChange(url)}
           onClose={() => setPicking(false)}
