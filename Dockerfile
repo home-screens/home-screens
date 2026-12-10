@@ -10,7 +10,7 @@
 # files on both platforms. Dependabot moves the digest when the image is
 # rebuilt with fixes (.github/dependabot.yml). Keep the two lines the same.
 
-FROM node:22-bookworm-slim@sha256:bb1bfa8eeb0ecbb463fc52f1b689d147b73f53cc57ab6cf0d22eb27504e27070 AS build
+FROM node:25-bookworm-slim@sha256:81db02c4b671288a03915da9534dbd54f96d0e7c24d80ccc54f5b36b2e684370 AS build
 
 ENV NEXT_TELEMETRY_DISABLED=1
 # next.config.mjs emits the standalone runtime only when asked, so that a
@@ -56,7 +56,7 @@ RUN rm -rf .next/standalone/public .next/standalone/scripts \
     && mkdir -p .next/standalone/data \
     && test -f .next/standalone/server.js
 
-FROM node:22-bookworm-slim@sha256:bb1bfa8eeb0ecbb463fc52f1b689d147b73f53cc57ab6cf0d22eb27504e27070 AS runtime
+FROM node:25-bookworm-slim@sha256:81db02c4b671288a03915da9534dbd54f96d0e7c24d80ccc54f5b36b2e684370 AS runtime
 
 ENV NODE_ENV=production \
     HOSTNAME=0.0.0.0 \
