@@ -153,7 +153,8 @@
     },
     "storage": {
       "cannotWrite": "Home Screens ne peut rien enregistrer pour l'instant, car il n'a pas le droit d'écrire dans son dossier de données.",
-      "full": "Home Screens ne peut rien enregistrer pour l'instant, car son espace de stockage est plein. Libérez un peu de place et il recommencera à enregistrer."
+      "full": "Home Screens ne peut rien enregistrer pour l'instant, car son espace de stockage est plein. Libérez un peu de place et il recommencera à enregistrer.",
+      "newerData": "Ces réglages ont été enregistrés par une version plus récente de Home Screens, cette version ne peut donc pas les modifier."
     }
   },
   "today": "Aujourd'hui",
@@ -919,6 +920,9 @@
   },
   "storageProblem": {
     "dockerFix": "Faites en sorte que les dossiers data et backgrounds appartiennent à l'utilisateur 1000, ou indiquez user: dans votre fichier compose, puis relancez le conteneur.",
-    "deviceFix": "Redémarrez l'appareil. Si cela se reproduit, la carte mémoire est peut-être usée."
+    "deviceFix": "Redémarrez l'appareil. Si cela se reproduit, la carte mémoire est peut-être usée.",
+    "newerDataDockerFix": "Récupérez l'image plus récente (docker compose pull, puis docker compose up -d), ou remettez la copie de votre dossier de données d'avant.",
+    "newerDataDeviceFix": "Mettez Home Screens à jour depuis {place}.",
+    "notKept": "Rien de ce que vous configurez ici ne sera conservé. Ce conteneur a été démarré sans dossier de données, tout sera donc perdu quand le conteneur sera remplacé. Ajoutez les dossiers data et backgrounds du fichier compose d'exemple."
   }
 }

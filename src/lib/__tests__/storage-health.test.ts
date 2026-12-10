@@ -10,7 +10,7 @@ vi.mock('../data-transaction', async (importOriginal) => ({
   getDataRoot: () => root,
 }));
 
-import { checkStorage, classifyWriteError, getStorageStatus, resetStorageHealthForTests, storageRefusal } from '../storage-health';
+import { checkStorage, classifyWriteError, getStorageStatus, isThrowawayMount, resetStorageHealthForTests, storageRefusal } from '../storage-health';
 
 const fsError = (code: string, file: string) => Object.assign(new Error(`${code}: ${file}`), { code, path: file });
 
@@ -78,5 +78,26 @@ describe('a failed save, as a route answers it', () => {
       expect(body.code).toBe('storage.cannotWrite');
       expect(JSON.stringify(body)).not.toContain(root);
     }
+  });
+});
+
+describe('isThrowawayMount', () => {
+  // Lines as a real container prints them, shortened after the mount point.
+  const made = '651 645 253:4 /var/lib/containers/storage/volumes/536c727593ec9af3f2e51af8aaad287d83f717f65bde3996b4d57fb249a9c766/_data /app/data rw,nosuid - xfs /dev/vda4 rw';
+  const named = '725 719 253:4 /var/lib/docker/volumes/home-screens_data/_data /app/data rw,nosuid - ext4 /dev/sda1 rw';
+  const bound = '797 793 0:44 /home/sam/home-screens/data /app/data rw,relatime - virtiofs abc rw';
+  const other = '659 645 253:4 /var/lib/docker/volumes/19ac65f02a484d5607f00cbe1ccefa7231caa0d1238f9e903f8c600183839346/_data /app/public/backgrounds rw - xfs /dev/vda4 rw';
+
+  it('knows a volume Docker made up by its 64 random characters', () => {
+    expect(isThrowawayMount(`${other}\n${made}`, '/app/data')).toBe(true);
+  });
+
+  it('trusts a named volume and a folder from the computer', () => {
+    expect(isThrowawayMount(`${other}\n${named}`, '/app/data')).toBe(false);
+    expect(isThrowawayMount(`${other}\n${bound}`, '/app/data')).toBe(false);
+  });
+
+  it('counts no mount at all as throwaway: the files live inside the container', () => {
+    expect(isThrowawayMount(other, '/app/data')).toBe(true);
   });
 });

@@ -153,7 +153,8 @@
     },
     "storage": {
       "cannotWrite": "Home Screens no puede guardar nada ahora mismo porque no se le deja escribir en su carpeta de datos.",
-      "full": "Home Screens no puede guardar nada ahora mismo porque su almacenamiento está lleno. Libera algo de espacio y volverá a guardar."
+      "full": "Home Screens no puede guardar nada ahora mismo porque su almacenamiento está lleno. Libera algo de espacio y volverá a guardar.",
+      "newerData": "Estos ajustes los guardó una versión más nueva de Home Screens, así que esta versión no puede cambiarlos."
     }
   },
   "today": "Hoy",
@@ -919,6 +920,9 @@
   },
   "storageProblem": {
     "dockerFix": "Haz que las carpetas data y backgrounds pertenezcan al usuario 1000, o indica user: en tu archivo compose, y luego inicia el contenedor otra vez.",
-    "deviceFix": "Reinicia el dispositivo. Si sigue pasando, puede que la tarjeta de memoria se esté gastando."
+    "deviceFix": "Reinicia el dispositivo. Si sigue pasando, puede que la tarjeta de memoria se esté gastando.",
+    "newerDataDockerFix": "Consigue la imagen más nueva (docker compose pull y luego docker compose up -d) o vuelve a poner la copia de tu carpeta de datos de antes.",
+    "newerDataDeviceFix": "Actualiza Home Screens desde {place}.",
+    "notKept": "Nada de lo que configures aquí se conservará. Este contenedor se inició sin carpeta de datos, así que todo se pierde cuando se sustituye el contenedor. Añade las carpetas data y backgrounds del archivo compose de ejemplo."
   }
 }

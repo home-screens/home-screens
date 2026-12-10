@@ -39,6 +39,8 @@ Everything you make is in two folders next to the compose file. Keep both.
 | `data` | Screens, family, chores, meals, lists, passwords and keys |
 | `backgrounds` | Your pictures and videos |
 
+If you start the container without these folders, Home Screens still runs, and the editor and the phone warn you that nothing will be kept.
+
 Home Screens runs inside the container as user 1000. If the folders belong to someone else, nothing can be saved, and the editor and the phone tell you so. Either make the folders belong to user 1000, or set `user:` in the compose file to their owner (on Unraid that is usually `99:100`).
 
 ## Put it on a screen
@@ -73,7 +75,7 @@ docker compose pull
 docker compose up -d
 ```
 
-Your settings bring themselves up to date the first time the new version starts. Don't go back to an older version without putting the copy back: an older version can't always read what a newer one saved.
+Your settings bring themselves up to date the first time the new version starts. Don't go back to an older version without putting the copy back: an older version can't always read what a newer one saved. If you do, Home Screens says so, keeps showing your screens and refuses to change your settings until you get the newer version again or put the copy back.
 
 ## Addresses
 

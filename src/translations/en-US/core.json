@@ -153,7 +153,8 @@
     },
     "storage": {
       "cannotWrite": "Home Screens can't save anything right now because it isn't allowed to write to its data folder.",
-      "full": "Home Screens can't save anything right now because its storage is full. Free up some space and it will start saving again."
+      "full": "Home Screens can't save anything right now because its storage is full. Free up some space and it will start saving again.",
+      "newerData": "These settings were saved by a newer version of Home Screens, so this version can't change them."
     }
   },
   "today": "Today",
@@ -919,6 +920,9 @@
   },
   "storageProblem": {
     "dockerFix": "Make the data and backgrounds folders belong to user 1000, or set user: in your compose file, then start the container again.",
-    "deviceFix": "Restart the device. If it keeps happening, the memory card may be wearing out."
+    "deviceFix": "Restart the device. If it keeps happening, the memory card may be wearing out.",
+    "newerDataDockerFix": "Get the newer image (docker compose pull, then docker compose up -d), or put back the copy of your data folder from before.",
+    "newerDataDeviceFix": "Update Home Screens from {place}.",
+    "notKept": "Nothing you set up here will be kept. This container was started without a data folder, so everything is lost when the container is replaced. Add the data and backgrounds folders from the example compose file."
   }
 }

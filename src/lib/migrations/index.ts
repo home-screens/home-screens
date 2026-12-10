@@ -182,6 +182,16 @@ export function getLatestSchemaVersion(): number {
 }
 
 /**
+ * Whether settings were saved by a newer Home Screens than this one: an
+ * older Docker image, or an older copy of the code, started over a data
+ * folder a newer version already brought up to date. Nothing here can read
+ * that format properly, and nothing may write over it.
+ */
+export function savedByNewerVersion(config: { version?: unknown } | null | undefined): boolean {
+  return typeof config?.version === 'number' && config.version > getLatestSchemaVersion();
+}
+
+/**
  * Releases a device must have installed before it may install this one.
  *
  * Empty while the list above still starts at v1. The day the early

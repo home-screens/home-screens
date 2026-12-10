@@ -36,7 +36,7 @@ A few endpoints are open at every level on purpose, and each one says so where i
 {"ok":true,"version":"1.15.0","build":"Xb2kQ7pL0sR4","schema":23,"uptime":864,"install":"device","storage":"ok"}
 ```
 
-`uptime` is seconds since the hub started, `schema` is the newest settings format this release can read, `install` is `docker` when the hub runs from the Docker image and `device` otherwise, and `storage` is `ok` unless the hub cannot save (`cannot-write` when its data folder refuses, `full` when there is no room left). Home Screens uses this route itself: an update is only kept once the new version answers here, and a display-only Pi checks it before showing the connecting screen. It is also the first thing to try when a display is blank, see [Troubleshooting](/docs/troubleshooting#is-the-hub-running).
+`uptime` is seconds since the hub started, `schema` is the newest settings format this release can read, `install` is `docker` when the hub runs from the Docker image and `device` otherwise, and `storage` is `ok` unless something is wrong with where the hub keeps its data: `cannot-write` when its data folder refuses, `full` when there is no room left, `newer-data` when the settings were saved by a newer version than this one (it shows them but will not change them), and `not-kept` when a Docker container was started without a data folder. Home Screens uses this route itself: an update is only kept once the new version answers here, and a display-only Pi checks it before showing the connecting screen. It is also the first thing to try when a display is blank, see [Troubleshooting](/docs/troubleshooting#is-the-hub-running).
 
 ### Using the display key
 

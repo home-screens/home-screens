@@ -153,7 +153,8 @@
     },
     "storage": {
       "cannotWrite": "Home Screens kan nu niets opslaan, omdat het niet in zijn gegevensmap mag schrijven.",
-      "full": "Home Screens kan nu niets opslaan, omdat de opslag vol is. Maak wat ruimte vrij, dan slaat het weer op."
+      "full": "Home Screens kan nu niets opslaan, omdat de opslag vol is. Maak wat ruimte vrij, dan slaat het weer op.",
+      "newerData": "Deze instellingen zijn opgeslagen door een nieuwere versie van Home Screens, dus deze versie kan ze niet wijzigen."
     }
   },
   "today": "Vandaag",
@@ -919,6 +920,9 @@
   },
   "storageProblem": {
     "dockerFix": "Zorg dat de mappen data en backgrounds van gebruiker 1000 zijn, of zet user: in je compose-bestand, en start daarna de container weer.",
-    "deviceFix": "Start het apparaat opnieuw. Als het blijft gebeuren, is de geheugenkaart misschien versleten."
+    "deviceFix": "Start het apparaat opnieuw. Als het blijft gebeuren, is de geheugenkaart misschien versleten.",
+    "newerDataDockerFix": "Haal de nieuwere image op (docker compose pull, daarna docker compose up -d) of zet de kopie van je gegevensmap van eerder terug.",
+    "newerDataDeviceFix": "Werk Home Screens bij via {place}.",
+    "notKept": "Niets van wat je hier instelt blijft bewaard. Deze container is gestart zonder gegevensmap, dus alles gaat verloren wanneer de container wordt vervangen. Voeg de mappen data en backgrounds uit het voorbeeld-composebestand toe."
   }
 }

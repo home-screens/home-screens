@@ -153,7 +153,8 @@
     },
     "storage": {
       "cannotWrite": "O Home Screens não consegue salvar nada agora porque não pode gravar na pasta de dados dele.",
-      "full": "O Home Screens não consegue salvar nada agora porque o armazenamento está cheio. Libere um pouco de espaço e ele volta a salvar."
+      "full": "O Home Screens não consegue salvar nada agora porque o armazenamento está cheio. Libere um pouco de espaço e ele volta a salvar.",
+      "newerData": "Estas configurações foram salvas por uma versão mais nova do Home Screens, então esta versão não pode alterá-las."
     }
   },
   "today": "Hoje",
@@ -921,6 +922,9 @@
   },
   "storageProblem": {
     "dockerFix": "Faça as pastas data e backgrounds pertencerem ao usuário 1000, ou defina user: no seu arquivo compose, e depois inicie o contêiner de novo.",
-    "deviceFix": "Reinicie o dispositivo. Se continuar acontecendo, o cartão de memória pode estar se desgastando."
+    "deviceFix": "Reinicie o dispositivo. Se continuar acontecendo, o cartão de memória pode estar se desgastando.",
+    "newerDataDockerFix": "Baixe a imagem mais nova (docker compose pull e depois docker compose up -d) ou coloque de volta a cópia anterior da sua pasta de dados.",
+    "newerDataDeviceFix": "Atualize o Home Screens em {place}.",
+    "notKept": "Nada do que você configurar aqui será mantido. Este contêiner foi iniciado sem pasta de dados, então tudo se perde quando o contêiner for substituído. Adicione as pastas data e backgrounds do arquivo compose de exemplo."
   }
 }

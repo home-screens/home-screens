@@ -5,7 +5,7 @@ import { useTranslate } from '@/i18n';
 import { useEditorStore } from '@/stores/editor-store';
 import Button from '@/components/ui/Button';
 import DataSection from '@/components/editor/settings/DataSection';
-import { storageProblemText, useStorageProblem } from '@/hooks/useStorageProblem';
+import { cannotSave, storageProblemText, useStorageProblem } from '@/hooks/useStorageProblem';
 
 /**
  * What the editor and Settings show when the saved setup cannot be loaded at
@@ -19,7 +19,9 @@ export default function ConfigLoadError() {
   const tCore = useTranslate('core');
   // A hub that cannot write its folder fails to open the setup too, and a
   // backup would not help: say what is really wrong, with no restore tools.
-  const storage = useStorageProblem();
+  // Only a hub that cannot write explains a page that would not load.
+  const found = useStorageProblem();
+  const storage = cannotSave(found) ? found : null;
   const detail = useEditorStore((s) => s.loadError?.detail ?? null);
   const loadConfig = useEditorStore((s) => s.loadConfig);
   const [retrying, setRetrying] = useState(false);

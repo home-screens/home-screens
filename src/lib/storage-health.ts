@@ -20,16 +20,28 @@ import { BACKGROUNDS_DIR } from './constants';
 import { getDataRoot } from './data-transaction';
 import { RefusalError } from './refusal';
 import { logger } from './logger';
+import { getInstallType } from './host-capabilities';
+import { savedByNewerVersion } from './migrations';
 
 const log = logger('storage');
 
 /** `cannot-write`: the folder refuses (owner, read-only card). `full`: no room left. */
 export type StorageProblem = 'cannot-write' | 'full';
-export type StorageStatus = 'ok' | StorageProblem;
+/**
+ * Things that are wrong with where the data lives while writing still works.
+ * `newer-data`: the settings were saved by a newer Home Screens than this one
+ * (an older Docker image started over the same folder). `not-kept`: the
+ * Docker container was started without a data folder of its own, so
+ * everything lives in a volume Docker made up and nobody will find again.
+ */
+export type StorageNotice = 'newer-data' | 'not-kept';
+export type StorageStatus = 'ok' | StorageProblem | StorageNotice;
 
 const RECHECK_MS = 30_000;
 
 interface StorageState {
+  /** Set once at boot; a container's folders do not change while it runs. */
+  notKept?: boolean;
   problem: StorageProblem | null;
   checkedAt: number;
   checking: Promise<void> | null;
@@ -93,10 +105,54 @@ export function checkStorage(): Promise<void> {
   return state.checking;
 }
 
+/**
+ * Whether a folder inside a container is one Docker made up, going by the
+ * kernel's list of what is mounted where (`/proc/self/mountinfo`).
+ *
+ * A folder given in the compose file is mounted from a named place. With
+ * nothing given, the image's `VOLUME` line makes Docker create a volume named
+ * by 64 random characters, which a new container never picks up again. No
+ * mount at all means the files sit inside the container itself and go with it.
+ */
+export function isThrowawayMount(mountinfo: string, folder: string): boolean {
+  for (const line of mountinfo.split('\n')) {
+    const [, , , root, mountPoint] = line.split(' ');
+    if (mountPoint !== folder) continue;
+    return /\/volumes\/[0-9a-f]{64}(\/_data)?$/.test(root ?? '');
+  }
+  return true;
+}
+
+/** Look once, at boot in the Docker image, at whether the data folder will be kept. */
+export async function checkDataIsKept(): Promise<void> {
+  if (getInstallType() !== 'docker') return;
+  try {
+    const mountinfo = await fs.readFile('/proc/self/mountinfo', 'utf8');
+    state.notKept = isThrowawayMount(mountinfo, path.join(getDataRoot(), 'data'));
+    if (state.notKept) {
+      log.warn('No data folder was given to this container. Everything set up now is lost when the container is replaced. See compose.example.yaml.');
+    }
+  } catch {
+    // No such list to read: say nothing rather than guess.
+  }
+}
+
+/** Whether the saved settings come from a newer Home Screens than this one. */
+async function dataIsNewer(): Promise<boolean> {
+  try {
+    const { readConfig } = await import('./config');
+    return savedByNewerVersion(await readConfig());
+  } catch {
+    return false;
+  }
+}
+
 /** The current answer. Tests again only while a problem stands, and not more often than `RECHECK_MS`. */
 export async function getStorageStatus(): Promise<StorageStatus> {
   if (state.problem && Date.now() - state.checkedAt >= RECHECK_MS) await checkStorage();
-  return state.problem ?? 'ok';
+  if (state.problem) return state.problem;
+  if (await dataIsNewer()) return 'newer-data';
+  return state.notKept ? 'not-kept' : 'ok';
 }
 
 const REFUSALS: Record<StorageProblem, { code: string; message: string }> = {
@@ -121,6 +177,7 @@ export function storageRefusal(error: unknown): RefusalError | null {
 /** Test seam. */
 export function resetStorageHealthForTests(): void {
   state.problem = null;
+  state.notKept = false;
   state.checkedAt = 0;
   state.checking = null;
 }

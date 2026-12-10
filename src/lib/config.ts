@@ -5,7 +5,8 @@ import { CONFIG_FILE_PATH } from './constants';
 import { createJsonStore } from './json-store';
 import { withDataTransaction, onDataTransactionCommit, readTransactionFile, durableWriteFile, getDataRoot } from './data-transaction';
 import { planConfigMigrationBackup } from './config-migration-backup';
-import { migrateUp, getLatestSchemaVersion } from './migrations';
+import { migrateUp, getLatestSchemaVersion, savedByNewerVersion } from './migrations';
+import { RefusalError } from './refusal';
 import { repairConfigShape } from './config-repair';
 import { bumpCalendarRevision } from './calendar-revision';
 import { googleAppPreference } from './google-app-choice';
@@ -119,7 +120,18 @@ export function configRevision(config: ScreenConfiguration): string {
   return createHash('sha1').update(JSON.stringify(config)).digest('hex').slice(0, 16);
 }
 
+/**
+ * The refusal for any change to settings a newer Home Screens saved. This
+ * version would write back fields it only half understands under the newer
+ * version's number, and the newer version would then trust them as its own.
+ */
+function refuseNewerData(config: ScreenConfiguration): void {
+  if (!savedByNewerVersion(config)) return;
+  throw new RefusalError(409, 'storage.newerData', 'These settings were saved by a newer version of Home Screens, so this version cannot change them.');
+}
+
 export async function writeConfig(config: ScreenConfiguration): Promise<void> {
+  refuseNewerData(config);
   await configStore.write(config);
   // Drop the read cache so /api/displays and the adopted-display check see
   // this save on their very next poll, and a read already in flight cannot
@@ -157,6 +169,7 @@ export function updateConfigAtomic(
     .updateAtomic(async (current) => {
       // Migrate-on-read inside the queue so the mutator always sees the
       // current schema. This mirrors what readConfig() does outside the queue.
+      refuseNewerData(current);
       const wasMigrated = (current.version ?? 0) < target;
       const migrated = wasMigrated ? migrateUp(current, target).config : current;
       const result = await mutator(migrated);

@@ -3,19 +3,27 @@
 import { useState } from 'react';
 import { usePolledFetch } from '@/hooks/usePolledFetch';
 import type { TranslateFn } from '@/i18n/types';
+import { settingsPlaceText } from '@/lib/settings-route';
 import type { InstallType } from '@/lib/host-capabilities';
-import type { StorageProblem } from '@/lib/storage-health';
+import type { StorageNotice, StorageProblem } from '@/lib/storage-health';
 
 /** How often an open editor or phone asks whether the hub can still save. */
 const POLL_MS = 60_000;
 
 export interface StorageProblemState {
-  problem: StorageProblem;
+  problem: StorageProblem | StorageNotice;
   install: InstallType;
 }
 
+const KNOWN: readonly string[] = ['cannot-write', 'full', 'newer-data', 'not-kept'] satisfies StorageProblemState['problem'][];
+
+/** Nothing at all can be saved, as opposed to a warning about where the data lives. */
+export function cannotSave(found: StorageProblemState | null): found is StorageProblemState {
+  return found?.problem === 'cannot-write' || found?.problem === 'full';
+}
+
 /**
- * Whether the hub says it cannot save, from `/api/health`. Null while it can,
+ * What the hub says is wrong with its storage, from `/api/health`. Null while it can,
  * and while the hub has not answered: a hub out of reach has its own notice.
  */
 export function useStorageProblem(): StorageProblemState | null {
@@ -27,8 +35,8 @@ export function useStorageProblem(): StorageProblemState | null {
         if (!res.ok) return;
         const body = await res.json() as { storage?: string; install?: string };
         if (!isMounted()) return;
-        setFound(body.storage === 'cannot-write' || body.storage === 'full'
-          ? { problem: body.storage, install: body.install === 'docker' ? 'docker' : 'device' }
+        setFound(typeof body.storage === 'string' && KNOWN.includes(body.storage)
+          ? { problem: body.storage as StorageProblemState['problem'], install: body.install === 'docker' ? 'docker' : 'device' }
           : null);
       } catch {
         // Keep the last answer.
@@ -46,6 +54,11 @@ export function useStorageProblem(): StorageProblemState | null {
  */
 export function storageProblemText({ problem, install }: StorageProblemState, tCore: TranslateFn): string {
   if (problem === 'full') return tCore('refusals.storage.full');
+  if (problem === 'not-kept') return tCore('storageProblem.notKept');
+  if (problem === 'newer-data') {
+    const fix = install === 'docker' ? tCore('storageProblem.newerDataDockerFix') : tCore('storageProblem.newerDataDeviceFix', { place: settingsPlaceText(tCore, 'system') });
+    return `${tCore('refusals.storage.newerData')} ${fix}`;
+  }
   const fix = install === 'docker' ? tCore('storageProblem.dockerFix') : tCore('storageProblem.deviceFix');
   return `${tCore('refusals.storage.cannotWrite')} ${fix}`;
 }

@@ -153,7 +153,8 @@
     },
     "storage": {
       "cannotWrite": "Home Screens kann gerade nichts speichern, weil es nicht in seinen Datenordner schreiben darf.",
-      "full": "Home Screens kann gerade nichts speichern, weil der Speicher voll ist. Schaffe etwas Platz, dann speichert es wieder."
+      "full": "Home Screens kann gerade nichts speichern, weil der Speicher voll ist. Schaffe etwas Platz, dann speichert es wieder.",
+      "newerData": "Diese Einstellungen wurden von einer neueren Version von Home Screens gespeichert, deshalb kann diese Version sie nicht ändern."
     }
   },
   "today": "Heute",
@@ -919,6 +920,9 @@
   },
   "storageProblem": {
     "dockerFix": "Sorge dafür, dass die Ordner data und backgrounds dem Benutzer 1000 gehören, oder setze user: in deiner Compose-Datei. Starte dann den Container wieder.",
-    "deviceFix": "Starte das Gerät neu. Wenn es immer wieder passiert, ist die Speicherkarte vielleicht abgenutzt."
+    "deviceFix": "Starte das Gerät neu. Wenn es immer wieder passiert, ist die Speicherkarte vielleicht abgenutzt.",
+    "newerDataDockerFix": "Hol dir das neuere Image (docker compose pull, dann docker compose up -d) oder spiele die frühere Kopie deines Datenordners zurück.",
+    "newerDataDeviceFix": "Aktualisiere Home Screens unter {place}.",
+    "notKept": "Nichts, was du hier einrichtest, bleibt erhalten. Dieser Container wurde ohne Datenordner gestartet, deshalb geht alles verloren, wenn der Container ersetzt wird. Füge die Ordner data und backgrounds aus der Beispiel-Compose-Datei hinzu."
   }
 }

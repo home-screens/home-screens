@@ -153,7 +153,8 @@
     },
     "storage": {
       "cannotWrite": "Home Screens kan ikke gemme noget lige nu, fordi det ikke må skrive i sin datamappe.",
-      "full": "Home Screens kan ikke gemme noget lige nu, fordi lageret er fyldt. Ryd lidt plads, så gemmer det igen."
+      "full": "Home Screens kan ikke gemme noget lige nu, fordi lageret er fyldt. Ryd lidt plads, så gemmer det igen.",
+      "newerData": "Disse indstillinger er gemt af en nyere version af Home Screens, så denne version kan ikke ændre dem."
     }
   },
   "today": "I dag",
@@ -919,6 +920,9 @@
   },
   "storageProblem": {
     "dockerFix": "Sørg for, at mapperne data og backgrounds tilhører bruger 1000, eller angiv user: i din compose-fil, og start så containeren igen.",
-    "deviceFix": "Genstart enheden. Hvis det bliver ved, er hukommelseskortet måske ved at være slidt."
+    "deviceFix": "Genstart enheden. Hvis det bliver ved, er hukommelseskortet måske ved at være slidt.",
+    "newerDataDockerFix": "Hent det nyere image (docker compose pull og derefter docker compose up -d), eller læg den tidligere kopi af din datamappe tilbage.",
+    "newerDataDeviceFix": "Opdater Home Screens under {place}.",
+    "notKept": "Intet af det, du sætter op her, bliver gemt. Denne container blev startet uden en datamappe, så alt går tabt, når containeren bliver udskiftet. Tilføj mapperne data og backgrounds fra eksempel-compose-filen."
   }
 }

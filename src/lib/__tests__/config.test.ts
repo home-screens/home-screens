@@ -860,3 +860,31 @@ describe('updateConfigAtomic — the Google app choice', () => {
     expect(calendarRevision()).not.toBe(flipped);
   });
 });
+
+describe('settings saved by a newer version', () => {
+  const newer = () => ({
+    version: getLatestSchemaVersion() + 1,
+    settings: { rotationIntervalMs: 5000, weather: {}, calendar: {} },
+    screens: [{ id: 'from-the-future', name: 'Screen', backgroundImage: '', modules: [] }],
+  });
+
+  async function saveNewer(): Promise<string> {
+    const file = path.join(tmpDir, 'data', 'config.json');
+    await fs.mkdir(path.dirname(file), { recursive: true });
+    await fs.writeFile(file, JSON.stringify(newer()));
+    return file;
+  }
+
+  it('are still read, so the walls keep showing', async () => {
+    await saveNewer();
+    expect((await readConfig()).screens[0].id).toBe('from-the-future');
+  });
+
+  it('are never written over', async () => {
+    const file = await saveNewer();
+    const before = await fs.readFile(file, 'utf8');
+    await expect(writeConfig(newer() as unknown as ScreenConfiguration)).rejects.toMatchObject({ status: 409, code: 'storage.newerData' });
+    await expect(updateConfigAtomic((c) => ({ ...c, screens: [] }))).rejects.toMatchObject({ status: 409, code: 'storage.newerData' });
+    expect(await fs.readFile(file, 'utf8')).toBe(before);
+  });
+});

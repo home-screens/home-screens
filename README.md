@@ -124,7 +124,7 @@ Then open `http://<your-server>:3000/editor`.
 - Opening the editor on the Docker computer itself (`localhost`): set `HS_PUBLIC_URL` in your compose file to the address other devices use, so phone links and codes point somewhere a phone can open.
 - Limits by network address (Settings > Security) only work when Docker passes on each visitor's real address. Docker Desktop, rootless Docker and Podman usually don't, and the Security page says so when that is the case.
 
-**Updating:** copy your `data` and `backgrounds` folders somewhere safe, then run `docker compose pull` and `docker compose up -d`. Your settings upgrade themselves on first start. Don't go back to an older version without restoring the copy you made: older versions can't always read settings saved by newer ones.
+**Updating:** copy your `data` and `backgrounds` folders somewhere safe, then run `docker compose pull` and `docker compose up -d`. Your settings upgrade themselves on first start. Don't go back to an older version without restoring the copy you made: older versions can't always read settings saved by newer ones. An older version started over newer settings says so and won't change them.
 
 More detail, including using a small Raspberry Pi as the display for a Docker hub, is in the [Docker guide](https://homescreens.dev/docs/docker).
 
