@@ -2516,7 +2516,12 @@
         "trustedNetworksWarning": {
           "strong": "Controleer \"Jouw IP\" hierboven.",
           "part1": " Home Screens bepaalt waar een verzoek vandaan komt aan de hand van de netwerkverbinding zelf, niet aan de hand van wat de beller meestuurt, dus een telefoon kan zich niet op deze lijst praten. Wat het echte apparaat wel verbergt, is iets dat het verkeer onderweg doorgeeft, zoals een router die een poort doorstuurt of een proxy: elk verzoek komt dan met dat ene adres binnen en deze lijst past op iedereen of op niemand. Staat bij \"Jouw IP\" op je telefoon hetzelfde als hier, dan is dat wat er gebeurt."
-        }
+        },
+        "callersLookAlike": {
+          "title": "Elk apparaat lijkt hetzelfde adres te hebben",
+          "message": "Docker geeft elke bezoeker door als {address}, waardoor Home Screens apparaten niet uit elkaar kan houden. Een lijst hier zou iedereen binnenlaten of iedereen buitensluiten. Om deze grenzen te gebruiken, laat je de container op het eigen netwerk van de computer draaien of zet je er een proxy voor en noem je die in HS_TRUSTED_PROXIES."
+        },
+        "dockerCheck": "Controleer of dit echt het adres van je apparaat is. Sommige Docker-opstellingen geven elke bezoeker door als hetzelfde adres, en dan kunnen deze grenzen apparaten niet uit elkaar houden."
       },
       "modal": {
         "setTitle": "Wachtwoord instellen",
@@ -2562,7 +2567,8 @@
         "descriptionNoPassword": "De displaysleutel, voor Home Assistant, snelkoppelingen en bladwijzers."
       },
       "grownUpPointerPrefix": "Wil je dat de muur om een code vraagt voordat kinderen tickets uitgeven? Dat stel je in bij ",
-      "grownUpPointerSuffix": " op de pagina Gezin."
+      "grownUpPointerSuffix": " op de pagina Gezin.",
+      "forgotPasswordHintDocker": "Wachtwoord vergeten? Verwijder op de computer waarop Docker draait het bestand {file} uit je gegevensmap."
     },
     "shared": {
       "secretField": {

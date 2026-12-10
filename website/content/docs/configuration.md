@@ -96,6 +96,7 @@ A few behaviors are set in the Home Screens service's environment rather than in
 | `HS_TRUSTED_PROXIES` | Comma-separated proxy addresses whose forwarded client address is believed; see [Restrict access by IP](/docs/networking#restrict-access-by-ip) |
 | `HS_ALLOWED_ORIGINS` | Other sites allowed to send changes to the API; see [Requests from other websites](/docs/networking#requests-from-other-websites) |
 | `HS_NO_HUB_SCREEN=1` | Nothing counts as the hub's own screen, so no browser is let in as a wall just because it loads `/display` from the hub itself (a loopback address with no forwarding header). The Docker image sets it. Set it on a hub with no screen of its own, or one behind a proxy on the same machine that cannot send `X-Forwarded-For`; see [Which displays are let in](/docs/networking#which-displays-are-let-in) |
+| `HS_PUBLIC_URL` | The address other devices reach Home Screens at, for example `http://192.168.1.20:3000`. Used for the phone links and codes shown when the editor or a wall is opened on the hub itself (`localhost`). A Raspberry Pi hub works this out by itself. A hub in Docker cannot, so set it there if you use the editor on the Docker computer itself |
 | `HOME_SCREENS_DIR` | Where an install that is not under `/opt/home-screens/current` lives, so updates and the data folder are found |
 
 ## Schema

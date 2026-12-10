@@ -5,7 +5,7 @@ import { useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import { useTranslate } from '@/i18n';
 import HomeScreensLogo from '@/components/brand/HomeScreensLogo';
-import { RESET_COMMAND, AUTH_FILE } from '@/lib/password-reset';
+import { RESET_COMMAND, AUTH_FILE, AUTH_FILE_IN_DATA_FOLDER } from '@/lib/password-reset';
 import { settingsPlaceText } from '@/lib/settings-route';
 
 /**
@@ -73,6 +73,15 @@ function LoginForm() {
   // IMPORTANT: check ipRestricted BEFORE the authenticated redirect — otherwise
   // an authenticated user whose IP just got restricted would infinite-loop
   // between /editor and /login.
+  // The reset advice differs in Docker, where the reset command is not installed.
+  const [inDocker, setInDocker] = useState(false);
+  useEffect(() => {
+    fetch('/api/health')
+      .then((res) => (res.ok ? res.json() : null))
+      .then((body: { install?: string } | null) => setInDocker(body?.install === 'docker'))
+      .catch(() => {});
+  }, []);
+
   useEffect(() => {
     async function checkStatus() {
       try {
@@ -214,13 +223,22 @@ function LoginForm() {
               <p className="text-sm font-medium text-hs-text-body">
                 {t('login.forgotPassword.title')}
               </p>
-              <p className="text-xs text-hs-text-muted">{t('login.forgotPassword.body')}</p>
-              <code className="block text-xs text-hs-text-body bg-hs-input rounded px-2 py-1.5 break-all">
-                {RESET_COMMAND}
-              </code>
-              <p className="text-xs text-hs-text-faint">
-                {t('login.forgotPassword.fallback', { file: AUTH_FILE })}
-              </p>
+              {inDocker ? (
+                // The image has no reset command; removing the file is the way.
+                <p className="text-xs text-hs-text-muted" data-testid="forgot-password-docker">
+                  {t('login.forgotPassword.dockerBody', { file: AUTH_FILE_IN_DATA_FOLDER })}
+                </p>
+              ) : (
+                <>
+                  <p className="text-xs text-hs-text-muted">{t('login.forgotPassword.body')}</p>
+                  <code className="block text-xs text-hs-text-body bg-hs-input rounded px-2 py-1.5 break-all">
+                    {RESET_COMMAND}
+                  </code>
+                  <p className="text-xs text-hs-text-faint">
+                    {t('login.forgotPassword.fallback', { file: AUTH_FILE })}
+                  </p>
+                </>
+              )}
               <p className="text-xs text-hs-text-faint">{t('login.forgotPassword.after', { place: settingsPlaceText(t, 'security') })}</p>
             </div>
           </details>

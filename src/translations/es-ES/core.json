@@ -270,7 +270,8 @@
       "title": "Restablecer la contraseña",
       "body": "Quien configuró Home Screens puede borrar la contraseña. En el ordenador donde funciona Home Screens (con un teclado conectado) o desde otro ordenador con un terminal, ejecuta:",
       "fallback": "Si ese comando no existe, borrar el archivo {file} de la carpeta de Home Screens hace lo mismo.",
-      "after": "Después Home Screens se abre sin contraseña y puedes poner una nueva en {place}."
+      "after": "Después Home Screens se abre sin contraseña y puedes poner una nueva en {place}.",
+      "dockerBody": "Quien instaló Home Screens puede borrar la contraseña. En el ordenador donde funciona Docker, borra el archivo {file} de tu carpeta de datos."
     }
   },
   "errors": {

@@ -2516,7 +2516,12 @@
         "trustedNetworksWarning": {
           "strong": "Comprueba «Tu IP» arriba.",
           "part1": " Home Screens averigua de dónde viene una petición por la propia conexión de red, no por lo que envíe quien llama, así que un teléfono no puede colarse en esta lista. Lo que sí tapa el aparato real es algo que retransmita el tráfico por el camino, como un router que redirige un puerto o un proxy: entonces todas las peticiones llegan con esa única dirección y esta lista vale para todos o para nadie. Si «Tu IP» es la misma en tu teléfono que aquí, eso es lo que está pasando."
-        }
+        },
+        "callersLookAlike": {
+          "title": "Todos los dispositivos parecen tener la misma dirección",
+          "message": "Docker hace pasar a cada visitante por {address}, así que Home Screens no puede distinguir un dispositivo de otro. Una lista aquí dejaría entrar a todos o a nadie. Para usar estos límites, haz funcionar el contenedor en la red del propio ordenador o pon un proxy delante e indícalo en HS_TRUSTED_PROXIES."
+        },
+        "dockerCheck": "Comprueba que esta es de verdad la dirección de tu dispositivo. Algunas instalaciones de Docker hacen pasar a todos los visitantes por la misma dirección, y entonces estos límites no pueden distinguir un dispositivo de otro."
       },
       "modal": {
         "setTitle": "Poner una contraseña",
@@ -2562,7 +2567,8 @@
         "descriptionNoPassword": "La clave del display, para Home Assistant, atajos y marcadores."
       },
       "grownUpPointerPrefix": "¿Quieres que el monitor pida un código antes de que los peques gasten tickets? Mira el apartado ",
-      "grownUpPointerSuffix": " en la página Familia."
+      "grownUpPointerSuffix": " en la página Familia.",
+      "forgotPasswordHintDocker": "¿Olvidaste la contraseña? En el ordenador donde funciona Docker, borra el archivo {file} de tu carpeta de datos."
     },
     "shared": {
       "secretField": {

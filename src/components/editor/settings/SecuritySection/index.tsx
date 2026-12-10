@@ -12,7 +12,8 @@ import SessionRevocation from './SessionRevocation';
 import DisplayTokenPanel from './DisplayTokenPanel';
 import IpAllowlistPanel from './IpAllowlistPanel';
 import { logger } from '@/lib/logger';
-import { RESET_COMMAND, AUTH_FILE } from '@/lib/password-reset';
+import { RESET_COMMAND, AUTH_FILE, AUTH_FILE_IN_DATA_FOLDER } from '@/lib/password-reset';
+import { useEditorStore } from '@/stores/editor-store';
 import Link from 'next/link';
 import { settingsPath } from '@/lib/settings-route';
 import FieldHint from '@/components/ui/FieldHint';
@@ -30,6 +31,7 @@ const log = logger('security');
  */
 export default function SecuritySection() {
   const t = useTranslate('editor');
+  const inDocker = useEditorStore((s) => s.hostCapabilities.install === 'docker');
 
   const [status, setStatus] = useState<AuthStatus | null>(null);
   const [loading, setLoading] = useState(true);
@@ -208,10 +210,9 @@ export default function SecuritySection() {
         {/* Same advice /login carries, worded the same way: this page is the
             one you cannot reach once you are locked out. */}
         <FieldHint>
-          {t('settings.securityPage.forgotPasswordHint', {
-            command: RESET_COMMAND,
-            file: AUTH_FILE,
-          })}
+          {inDocker
+            ? t('settings.securityPage.forgotPasswordHintDocker', { file: AUTH_FILE_IN_DATA_FOLDER })
+            : t('settings.securityPage.forgotPasswordHint', { command: RESET_COMMAND, file: AUTH_FILE })}
         </FieldHint>
       </div>
 

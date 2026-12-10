@@ -15,6 +15,10 @@ services:
       - ./backgrounds:/app/public/backgrounds
     environment:
       TZ: America/Chicago
+      # The address other devices use to reach Home Screens. Set it when you
+      # open the editor on this computer itself (localhost), so the phone
+      # links and codes it shows point somewhere a phone can open:
+      # HS_PUBLIC_URL: http://192.168.1.20:3000
       # When a reverse proxy sits in front, set its IP so logins and the IP
       # allowlist see real visitors instead of the proxy:
       # HS_TRUSTED_PROXIES: 192.168.1.10

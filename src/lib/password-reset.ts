@@ -13,3 +13,6 @@ export const RESET_COMMAND = 'home-screens-reset-password';
 
 /** The file that holds the password, for installs without the command. */
 export const AUTH_FILE = 'data/auth.json';
+
+/** The same file as a Docker household sees it: inside the data folder they mounted. */
+export const AUTH_FILE_IN_DATA_FOLDER = 'auth.json';

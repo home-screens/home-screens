@@ -36,6 +36,8 @@ import { SETTINGS_INPUT_CLASS } from '@/components/ui/input-classes';
 import FieldHint from '@/components/ui/FieldHint';
 import { formatClientAddress } from '@/lib/client-address';
 import Notice from '@/components/ui/Notice';
+import { useOrigin } from '@/hooks/useOrigin';
+import { isLoopbackHost } from '@/lib/loopback-host';
 import StatusPill from '@/components/ui/StatusPill';
 
 // Lives in `src/lib/client-address.ts`; re-exported for the callers and tests that import it from here.
@@ -417,6 +419,11 @@ function DisplayForm({ initial, prefilledId, prefilledViewport, onCancel, onSubm
  */
 export default function DisplaysIndexPage() {
   const t = useTranslate('editor');
+  // The other Pi has to reach this hub at an address that works from the
+  // network, with the port it is really on: the one the editor was opened at,
+  // unless that is this computer's own name for itself.
+  const origin = useOrigin();
+  const hubAddress = origin && !isLoopbackHost(new URL(origin).hostname) ? origin : 'http://<this-pi>:3000';
   const locale = useLocale();
   const tCore = useTranslate('core');
   const router = useRouter();
@@ -624,7 +631,7 @@ export default function DisplaysIndexPage() {
                     if (part.name === 'command') {
                       return (
                         <code key={i} className="text-[12px] px-1 py-0.5 rounded bg-hs-card text-hs-text-secondary">
-                          install.sh --display-only --backend http://&lt;this-pi&gt;:3000
+                          {`install.sh --display-only --backend ${hubAddress}`}
                         </code>
                       );
                     }

@@ -78,6 +78,7 @@ describe('GET /api/auth/ip-allowlist', () => {
       bypassAuth: true,
       restrictAccess: false,
       callerIp: '192.168.1.42',
+      callersLookAlike: false,
       hubScreenLeftOut: false,
       hubScreenAddress: '127.0.0.1',
     });

@@ -2516,7 +2516,12 @@
         "trustedNetworksWarning": {
           "strong": "Tjek \"Din IP\" ovenfor.",
           "part1": " Home Screens finder ud af, hvor en forespørgsel kommer fra, ud fra selve netværksforbindelsen og ikke ud fra det, afsenderen sender med, så en telefon kan ikke snakke sig ind på denne liste. Det, der skjuler den rigtige enhed, er noget, der sender trafikken videre undervejs, for eksempel en router med portvideresendelse eller en proxy: så ankommer hver forespørgsel med den ene adresse, og listen passer på alle eller på ingen. Står der det samme under \"Din IP\" på din telefon som her, er det dét, der sker."
-        }
+        },
+        "callersLookAlike": {
+          "title": "Alle enheder ligner den samme adresse",
+          "message": "Docker sender alle besøgende videre som {address}, så Home Screens ikke kan kende den ene enhed fra den anden. En liste her ville lukke alle ind eller holde alle ude. Vil du bruge disse grænser, så kør containeren på computerens eget netværk, eller sæt en proxy foran og angiv den i HS_TRUSTED_PROXIES."
+        },
+        "dockerCheck": "Tjek, at det virkelig er din enheds adresse. Nogle Docker-opsætninger sender alle besøgende videre som den samme adresse, og så kan disse grænser ikke kende den ene enhed fra den anden."
       },
       "modal": {
         "setTitle": "Vælg en adgangskode",
@@ -2562,7 +2567,8 @@
         "descriptionNoPassword": "Displaynøglen, til Home Assistant, genveje og bogmærker."
       },
       "grownUpPointerPrefix": "Skal væggen spørge, før børnene bruger billetter? Det finder du under ",
-      "grownUpPointerSuffix": " på siden Familie."
+      "grownUpPointerSuffix": " på siden Familie.",
+      "forgotPasswordHintDocker": "Glemt adgangskoden? Slet filen {file} fra din datamappe på den computer, der kører Docker."
     },
     "shared": {
       "secretField": {

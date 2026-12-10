@@ -2516,7 +2516,12 @@
         "trustedNetworksWarning": {
           "strong": "Vérifiez « Votre IP » ci-dessus.",
           "part1": " Home Screens détermine l'origine d'une requête à partir de la connexion réseau elle-même, pas de ce que l'appelant envoie : un téléphone ne peut donc pas s'inviter dans cette liste. En revanche, tout ce qui relaie le trafic en chemin, un routeur qui redirige un port ou un proxy, masque l'appareil réel : chaque requête arrive alors avec cette seule adresse, et cette liste correspond à tout le monde ou à personne. Si « Votre IP » affiche la même chose sur votre téléphone qu'ici, c'est ce qui se passe."
-        }
+        },
+        "callersLookAlike": {
+          "title": "Tous les appareils semblent avoir la même adresse",
+          "message": "Docker fait passer chaque visiteur pour {address}, si bien que Home Screens ne peut pas distinguer un appareil d'un autre. Une liste ici laisserait entrer tout le monde ou personne. Pour utiliser ces limites, faites tourner le conteneur sur le réseau de l'ordinateur lui-même, ou placez un proxy devant et indiquez-le dans HS_TRUSTED_PROXIES."
+        },
+        "dockerCheck": "Vérifiez que c'est bien l'adresse de votre appareil. Certaines installations Docker font passer tous les visiteurs pour la même adresse, et ces limites ne peuvent alors plus distinguer un appareil d'un autre."
       },
       "modal": {
         "setTitle": "Définir un mot de passe",
@@ -2562,7 +2567,8 @@
         "descriptionNoPassword": "La clé d'affichage, pour Home Assistant, les raccourcis et les favoris."
       },
       "grownUpPointerPrefix": "Vous voulez que le mur demande un code avant que les enfants dépensent des tickets ? C'est la section « ",
-      "grownUpPointerSuffix": " » de la page Famille."
+      "grownUpPointerSuffix": " » de la page Famille.",
+      "forgotPasswordHintDocker": "Mot de passe oublié ? Sur l'ordinateur qui fait tourner Docker, supprimez le fichier {file} de votre dossier de données."
     },
     "shared": {
       "secretField": {

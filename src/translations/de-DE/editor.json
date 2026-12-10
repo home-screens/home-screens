@@ -2516,7 +2516,12 @@
         "trustedNetworksWarning": {
           "strong": "Prüfe oben „Deine IP“.",
           "part1": " Home Screens ermittelt die Herkunft einer Anfrage über die Netzwerkverbindung selbst, nicht über das, was der Aufrufer mitschickt. Ein Telefon kann sich also nicht auf diese Liste reden. Etwas, das den Verkehr auf dem Weg weiterreicht, etwa ein Router mit Portweiterleitung oder ein Proxy, verdeckt allerdings das echte Gerät: Dann kommt jede Anfrage mit dieser einen Adresse an, und diese Liste passt auf alle oder auf niemanden. Steht bei „Deine IP“ auf deinem Telefon dasselbe wie hier, ist genau das der Fall."
-        }
+        },
+        "callersLookAlike": {
+          "title": "Jedes Gerät sieht aus wie dieselbe Adresse",
+          "message": "Docker reicht jeden Besucher als {address} weiter, deshalb kann Home Screens die Geräte nicht auseinanderhalten. Eine Liste hier würde alle hereinlassen oder alle aussperren. Um diese Grenzen zu nutzen, lass den Container im eigenen Netzwerk des Computers laufen oder setze einen Proxy davor und trage ihn in HS_TRUSTED_PROXIES ein."
+        },
+        "dockerCheck": "Prüfe, ob das wirklich die Adresse deines Geräts ist. Manche Docker-Einrichtungen reichen jeden Besucher unter derselben Adresse weiter, und dann können diese Grenzen die Geräte nicht auseinanderhalten."
       },
       "modal": {
         "setTitle": "Passwort festlegen",
@@ -2562,7 +2567,8 @@
         "descriptionNoPassword": "Der Display-Schlüssel für Home Assistant, Kurzbefehle und Lesezeichen."
       },
       "grownUpPointerPrefix": "Soll das Display fragen, bevor Kinder Tickets ausgeben? Dafür gibt es den ",
-      "grownUpPointerSuffix": " auf der Seite Familie."
+      "grownUpPointerSuffix": " auf der Seite Familie.",
+      "forgotPasswordHintDocker": "Passwort vergessen? Lösche auf dem Computer, auf dem Docker läuft, die Datei {file} aus deinem Datenordner."
     },
     "shared": {
       "secretField": {

@@ -80,7 +80,9 @@ function resolveOrigin(): Promise<OriginStatus> {
         if (body?.origin) return { origin: body.origin, offNetwork: false };
         // Only a hub that answered "none" is off the network; a lookup that
         // failed says nothing either way.
-        return { origin: own, offNetwork: body !== null && body.origin === null };
+        // A hub in a container that was never told its address is not off
+        // the network either; it just cannot say.
+        return { origin: own, offNetwork: body !== null && body.origin === null && body.unknown !== true };
       })
       .catch(() => ({ origin: own, offNetwork: false }))
       .then((result) => {

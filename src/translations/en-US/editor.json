@@ -2516,7 +2516,12 @@
         "trustedNetworksWarning": {
           "strong": "Check \"Your IP\" above.",
           "part1": " Home Screens works out where a request came from using the network connection itself, not anything the caller sends, so a phone cannot talk its way onto this list. Something that relays traffic on the way in, like a router forwarding a port or a proxy, does hide the real device: every request then arrives with that one address, and this list matches everyone or no one. If \"Your IP\" reads the same on your phone as it does here, that is what is happening."
-        }
+        },
+        "callersLookAlike": {
+          "title": "Every device looks like the same address",
+          "message": "Docker is passing every visitor on as {address}, so Home Screens cannot tell one device from another. A list here would let everyone in or keep everyone out. To use these limits, run the container on the host's own network or put a proxy in front and name it in HS_TRUSTED_PROXIES."
+        },
+        "dockerCheck": "Check that this really is your device's address. Some Docker setups pass every visitor on as the same address, and then these limits cannot tell one device from another."
       },
       "modal": {
         "setTitle": "Set a password",
@@ -2562,7 +2567,8 @@
         "descriptionNoPassword": "The display key, for Home Assistant, shortcuts and bookmark links."
       },
       "grownUpPointerPrefix": "Want the wall to ask before kids spend tickets? That is the ",
-      "grownUpPointerSuffix": " on the Family page."
+      "grownUpPointerSuffix": " on the Family page.",
+      "forgotPasswordHintDocker": "Forgot the password? On the computer running Docker, delete the file {file} from your data folder."
     },
     "shared": {
       "secretField": {

@@ -37,3 +37,37 @@ export function pickLanIpv4(interfaces: Interfaces = os.networkInterfaces()): st
   candidates.sort((a, b) => rank(a.name) - rank(b.name) || a.name.localeCompare(b.name));
   return candidates[0]?.address ?? null;
 }
+
+/**
+ * The address the household says other devices reach this hub at
+ * (`HS_PUBLIC_URL`), as an origin, or null when it is unset or not a web
+ * address. The one way a hub in a container can know: from inside, its only
+ * address is the container's own, which nothing on the home network can open.
+ */
+export function publicOrigin(env: Record<string, string | undefined> = process.env): string | null {
+  const raw = env.HS_PUBLIC_URL?.trim();
+  if (!raw) return null;
+  try {
+    const url = new URL(raw);
+    return url.protocol === 'http:' || url.protocol === 'https:' ? url.origin : null;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * The address every visitor appears to come from when a container's port
+ * forwarding hides the real one: the container's default gateway, read from
+ * the kernel's route table. Null anywhere that table is missing or has no
+ * default route.
+ */
+export function parseDefaultGateway(routeTable: string): string | null {
+  for (const line of routeTable.split('\n').slice(1)) {
+    const [, destination, gateway] = line.trim().split(/\s+/);
+    if (destination !== '00000000' || !gateway || !/^[0-9A-Fa-f]{8}$/.test(gateway) || gateway === '00000000') continue;
+    // Little-endian hex: "0100A8C0" is 192.168.0.1.
+    const bytes = gateway.match(/../g)!.map((pair) => parseInt(pair, 16)).reverse();
+    return bytes.join('.');
+  }
+  return null;
+}

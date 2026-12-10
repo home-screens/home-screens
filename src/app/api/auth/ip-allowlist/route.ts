@@ -1,3 +1,4 @@
+import { callerIsContainerGateway } from '@/lib/hidden-callers';
 import { NextRequest, NextResponse } from 'next/server';
 import { withAuth, getClientIP, parseJsonBody } from '@/lib/api-utils';
 import { getIpAllowlistConfig, isAuthEnabled, setIpAllowlistConfig } from '@/lib/auth';
@@ -32,6 +33,9 @@ export const GET = withAuth(async (request: NextRequest) => {
     bypassAuth: config.bypassAuth,
     restrictAccess: config.restrictAccess,
     callerIp,
+    // In Docker every visitor can arrive from the same address; the page
+    // warns before a list is built on it.
+    callersLookAlike: await callerIsContainerGateway(callerIp),
     // A list saved before the save asked about it can already be blanking
     // the hub's own screen; the Security page says so.
     hubScreenLeftOut: leavesOutHubScreen(config, await hubHasScreen()),

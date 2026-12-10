@@ -120,6 +120,9 @@ Then open `http://<your-server>:3000/editor`.
 - The time zone of the hub's own clock comes from `TZ` in your compose file.
 - Screen rotation and touch alignment are set on the device showing the display.
 - Hardware stats are not available.
+- Forgot the password: delete `auth.json` from your `data` folder.
+- Opening the editor on the Docker computer itself (`localhost`): set `HS_PUBLIC_URL` in your compose file to the address other devices use, so phone links and codes point somewhere a phone can open.
+- Limits by network address (Settings > Security) only work when Docker passes on each visitor's real address. Docker Desktop, rootless Docker and Podman usually don't, and the Security page says so when that is the case.
 
 **Updating:** copy your `data` and `backgrounds` folders somewhere safe, then run `docker compose pull` and `docker compose up -d`. Your settings upgrade themselves on first start. Don't go back to an older version without restoring the copy you made: older versions can't always read settings saved by newer ones.
 

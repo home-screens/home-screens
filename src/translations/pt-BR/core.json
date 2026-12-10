@@ -270,7 +270,8 @@
       "title": "Redefinir a senha",
       "body": "Quem configurou o Home Screens pode apagar a senha. No computador em que o Home Screens roda (ligue um teclado) ou de outro computador pelo terminal, rode:",
       "fallback": "Se esse comando não existir, apagar o arquivo {file} na pasta do Home Screens faz a mesma coisa.",
-      "after": "Depois o Home Screens abre sem senha, e você pode definir uma nova em {place}."
+      "after": "Depois o Home Screens abre sem senha, e você pode definir uma nova em {place}.",
+      "dockerBody": "Quem configurou o Home Screens pode limpar a senha. No computador que roda o Docker, apague o arquivo {file} da sua pasta de dados."
     }
   },
   "errors": {

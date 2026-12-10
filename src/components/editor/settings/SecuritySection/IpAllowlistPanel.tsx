@@ -1,5 +1,6 @@
 'use client';
 
+import { useEditorStore } from '@/stores/editor-store';
 import { useState, useEffect } from 'react';
 import { editorFetch } from '@/lib/editor-fetch';
 import Button from '@/components/ui/Button';
@@ -34,6 +35,7 @@ interface IpAllowlistPanelProps {
 /** IP allowlist editor: bypass/restrict toggles, entry list, lockout-confirm save. */
 export default function IpAllowlistPanel({ initial }: IpAllowlistPanelProps) {
   const t = useTranslate('editor');
+  const inDocker = useEditorStore((st) => st.hostCapabilities.install === 'docker');
   const tCore = useTranslate('core');
 
   const [ipAllowlist, setIpAllowlist] = useState<string[]>([]);
@@ -242,6 +244,25 @@ export default function IpAllowlistPanel({ initial }: IpAllowlistPanelProps) {
             {t('settings.securityPage.ipAllowlist.callerIpLabel')}
             <code className="text-hs-text-secondary font-mono">{ipCallerIp}</code>
           </FieldHint>
+        )}
+        {/* Some Docker setups pass every visitor on as one address, and not
+            always one the hub can recognise from inside (Podman and Docker
+            Desktop forward through an address of their own). So in Docker the
+            page always asks the reader to check, and warns outright when the
+            address is plainly the container's own gateway. */}
+        {inDocker && ipCallerIp && !initial?.callersLookAlike && (
+          <FieldHint data-testid="docker-address-check">
+            {t('settings.securityPage.ipAllowlist.dockerCheck')}
+          </FieldHint>
+        )}
+        {initial?.callersLookAlike && (
+          <Notice
+            tone="warning"
+            testId="callers-look-alike"
+            title={t('settings.securityPage.ipAllowlist.callersLookAlike.title')}
+          >
+            {t('settings.securityPage.ipAllowlist.callersLookAlike.message', { address: ipCallerIp })}
+          </Notice>
         )}
 
         {/* Lockout warning dialog */}
