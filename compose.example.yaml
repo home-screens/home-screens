@@ -1,8 +1,12 @@
-# Example for running the community Docker image. Copy to compose.yaml and adjust.
+# Example for running the Home Screens Docker image. Copy to compose.yaml and adjust.
 # See "Running in Docker" in README.md for what does and doesn't work.
 services:
   home-screens:
-    build: .
+    # The published image. `latest` follows normal releases; name a version
+    # (ghcr.io/home-screens/home-screens:1.18.0) to stay on it until you choose.
+    image: ghcr.io/home-screens/home-screens:latest
+    # To build from this folder instead, remove `image:` and uncomment:
+    # build: .
     ports:
       - "3000:3000"
     volumes:

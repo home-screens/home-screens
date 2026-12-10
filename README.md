@@ -104,8 +104,10 @@ The Docker image runs the Home Screens server so any browser on your network can
 
 ```bash
 cp compose.example.yaml compose.yaml   # adjust the time zone, folders and user
-docker compose up -d --build
+docker compose up -d
 ```
+
+The image is published for each release as `ghcr.io/home-screens/home-screens`, for amd64 and arm64. `latest` follows normal releases, `rc` and `beta` follow early versions, and each release also has its own number (`1.18.0`) if you would rather choose when to move.
 
 Then open `http://<your-server>:3000/editor`.
 
@@ -119,7 +121,7 @@ Then open `http://<your-server>:3000/editor`.
 - Screen rotation and touch alignment are set on the device showing the display.
 - Hardware stats are not available.
 
-**Updating:** stop the container, copy your `data` and `backgrounds` folders somewhere safe, rebuild or pull the image, and start it again. Your settings upgrade themselves on first start. Don't go back to an older version without restoring the copy you made: older versions can't always read settings saved by newer ones.
+**Updating:** copy your `data` and `backgrounds` folders somewhere safe, then run `docker compose pull` and `docker compose up -d`. Your settings upgrade themselves on first start. Don't go back to an older version without restoring the copy you made: older versions can't always read settings saved by newer ones.
 
 **Tips**
 - Keep both folders on volumes: `data` holds everything you set up, `backgrounds` holds your pictures and videos.

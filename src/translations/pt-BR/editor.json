@@ -2265,7 +2265,7 @@
       "description": "Mantenha o Home Screens atualizado e volte atrás se uma atualização causar problemas.",
       "updateElsewhere": {
         "title": "A versão {version} está pronta",
-        "line": "Esta cópia do Home Screens roda no Docker, então ela é atualizada pelo computador que roda o Docker: recrie a imagem e inicie o contêiner de novo. Suas configurações continuam as mesmas.",
+        "line": "Esta cópia do Home Screens roda no Docker, então ela é atualizada pelo computador que roda o Docker: baixe a nova imagem e inicie o contêiner de novo. Suas configurações continuam as mesmas.",
         "howLink": "Como atualizar no Docker",
         "whatsNew": "Novidades"
       }

@@ -2265,7 +2265,7 @@
       "description": "Mantén Home Screens al día y vuelve atrás si una actualización da problemas.",
       "updateElsewhere": {
         "title": "La versión {version} está lista",
-        "line": "Esta copia de Home Screens funciona en Docker, así que se actualiza desde el ordenador donde funciona Docker: vuelve a crear la imagen e inicia el contenedor otra vez. Tus ajustes se conservan.",
+        "line": "Esta copia de Home Screens funciona en Docker, así que se actualiza desde el ordenador donde funciona Docker: descarga la nueva imagen e inicia el contenedor otra vez. Tus ajustes se conservan.",
         "howLink": "Cómo actualizar en Docker",
         "whatsNew": "Novedades"
       }

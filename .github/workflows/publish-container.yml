@@ -1,0 +1,193 @@
+name: Publish container image
+
+# Builds the Docker image for amd64 and arm64 and publishes it to GitHub's
+# container registry as ghcr.io/<owner>/home-screens.
+#
+# The Release workflow calls this once a release is published. Run by hand it
+# is a rehearsal: it builds both platforms from any tag or branch and pushes
+# nothing unless `push` is ticked, so the build can be proven before a
+# release depends on it.
+#
+# Tags pushed for a release vX.Y.Z:
+#   X.Y.Z    always
+#   latest   a normal release only
+#   rc       a release candidate (X.Y.Z-rc.N), moving
+#   beta     a beta (X.Y.Z-beta.N), moving
+# Nightly builds are not published as images.
+
+on:
+  workflow_call:
+    inputs:
+      version:
+        description: 'Release tag the image is built from and named after, e.g. v1.18.0'
+        required: true
+        type: string
+      push:
+        description: 'Publish the image (off builds it and throws it away)'
+        required: false
+        default: true
+        type: boolean
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Tag or branch to build, e.g. v1.18.0 or main'
+        required: true
+        type: string
+      push:
+        description: 'Publish the image. Only for a release tag; leave off to rehearse the build'
+        required: false
+        default: false
+        type: boolean
+
+permissions:
+  contents: read
+  packages: write
+
+env:
+  IMAGE: ghcr.io/${{ github.repository }}
+
+jobs:
+  build:
+    name: Build (${{ matrix.arch }})
+    strategy:
+      fail-fast: true
+      matrix:
+        include:
+          # Each platform builds on its own kind of runner. Emulating one on
+          # the other turns the Next.js build into the better part of an hour.
+          - arch: amd64
+            runner: ubuntu-24.04
+          - arch: arm64
+            runner: ubuntu-24.04-arm
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.version }}
+
+      # The checkout above may be a tag other than the one this run started
+      # from, so the commit is read from it and not from the run.
+      - name: Read the commit
+        id: commit
+        run: echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+
+      - uses: docker/setup-buildx-action@v3
+
+      - name: Sign in to the registry
+        if: ${{ inputs.push }}
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ github.token }}
+
+      # Pushed by digest with no tag: the tags are put on the two platforms
+      # together in the next job, so nobody can pull a tag that has only one.
+      - name: Build
+        id: build
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          platforms: linux/${{ matrix.arch }}
+          labels: |
+            org.opencontainers.image.title=Home Screens
+            org.opencontainers.image.description=Smart display hub for the home: the server, editor and phone remote
+            org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}
+            org.opencontainers.image.version=${{ inputs.version }}
+            org.opencontainers.image.revision=${{ steps.commit.outputs.sha }}
+            org.opencontainers.image.licenses=MIT
+          cache-from: type=gha,scope=container-${{ matrix.arch }}
+          cache-to: type=gha,scope=container-${{ matrix.arch }},mode=max
+          outputs: ${{ inputs.push && format('type=image,name={0},push-by-digest=true,name-canonical=true,push=true', env.IMAGE) || 'type=cacheonly' }}
+
+      - name: Record the digest
+        if: ${{ inputs.push }}
+        env:
+          DIGEST: ${{ steps.build.outputs.digest }}
+        run: |
+          mkdir -p "${RUNNER_TEMP}/digests"
+          touch "${RUNNER_TEMP}/digests/${DIGEST#sha256:}"
+
+      - name: Hand the digest to the publish job
+        if: ${{ inputs.push }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: container-digest-${{ matrix.arch }}
+          path: ${{ runner.temp }}/digests/*
+          retention-days: 1
+          if-no-files-found: error
+
+  publish:
+    name: Publish tags
+    needs: build
+    if: ${{ inputs.push }}
+    runs-on: ubuntu-24.04
+    steps:
+      # Only a release tag may be published: a branch has no version to name
+      # the image after, and `latest` must never point at one.
+      - name: Work out the tags
+        id: tags
+        env:
+          VERSION: ${{ inputs.version }}
+        run: |
+          if ! [[ "${VERSION}" =~ ^v[0-9]+\.[0-9]+\.[0-9]+(-(rc|beta)\.[0-9]+)?$ ]]; then
+            echo "::error::'${VERSION}' is not a release tag (vX.Y.Z, vX.Y.Z-rc.N or vX.Y.Z-beta.N), so nothing is published"
+            exit 1
+          fi
+          NUMBER="${VERSION#v}"
+          TAGS="${NUMBER}"
+          case "${NUMBER}" in
+            *-rc.*) TAGS="${TAGS} rc" ;;
+            *-beta.*) TAGS="${TAGS} beta" ;;
+            *) TAGS="${TAGS} latest" ;;
+          esac
+          echo "tags=${TAGS}" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/download-artifact@v4
+        with:
+          path: ${{ runner.temp }}/digests
+          pattern: container-digest-*
+          merge-multiple: true
+
+      - uses: docker/setup-buildx-action@v3
+
+      - name: Sign in to the registry
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ github.token }}
+
+      - name: Publish both platforms under each tag
+        working-directory: ${{ runner.temp }}/digests
+        env:
+          TAGS: ${{ steps.tags.outputs.tags }}
+          SOURCE: ${{ github.server_url }}/${{ github.repository }}
+          VERSION: ${{ inputs.version }}
+        run: |
+          digests=(*)
+          if [ "${#digests[@]}" -ne 2 ]; then
+            echo "::error::Expected two platform images, found ${#digests[@]}"
+            exit 1
+          fi
+          args=()
+          for tag in ${TAGS}; do args+=(--tag "${IMAGE}:${tag}"); done
+          for digest in "${digests[@]}"; do args+=("${IMAGE}@sha256:${digest}"); done
+          docker buildx imagetools create \
+            --annotation "index:org.opencontainers.image.source=${SOURCE}" \
+            --annotation "index:org.opencontainers.image.version=${VERSION}" \
+            --annotation "index:org.opencontainers.image.licenses=MIT" \
+            "${args[@]}"
+
+      - name: Check what was published
+        env:
+          TAGS: ${{ steps.tags.outputs.tags }}
+        run: |
+          first="${TAGS%% *}"
+          docker buildx imagetools inspect "${IMAGE}:${first}"
+          {
+            echo "## Container image published"
+            echo
+            for tag in ${TAGS}; do echo "- \`${IMAGE}:${tag}\`"; done
+          } >> "$GITHUB_STEP_SUMMARY"

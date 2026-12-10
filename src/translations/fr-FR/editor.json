@@ -2265,7 +2265,7 @@
       "description": "Gardez Home Screens à jour, et revenez en arrière si une mise à jour pose problème.",
       "updateElsewhere": {
         "title": "La version {version} est prête",
-        "line": "Cette copie de Home Screens tourne dans Docker, elle se met donc à jour depuis l'ordinateur qui fait tourner Docker : reconstruisez l'image et relancez le conteneur. Vos réglages sont conservés.",
+        "line": "Cette copie de Home Screens tourne dans Docker, elle se met donc à jour depuis l'ordinateur qui fait tourner Docker : récupérez la nouvelle image et relancez le conteneur. Vos réglages sont conservés.",
         "howLink": "Comment mettre à jour dans Docker",
         "whatsNew": "Nouveautés"
       }

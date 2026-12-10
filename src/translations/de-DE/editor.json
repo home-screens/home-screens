@@ -2265,7 +2265,7 @@
       "description": "Home Screens aktuell halten und zurückgehen, wenn ein Update Ärger macht.",
       "updateElsewhere": {
         "title": "Version {version} ist bereit",
-        "line": "Diese Kopie von Home Screens läuft in Docker und wird deshalb auf dem Computer aktualisiert, auf dem Docker läuft: Erstelle das Image neu und starte den Container wieder. Deine Einstellungen bleiben erhalten.",
+        "line": "Diese Kopie von Home Screens läuft in Docker und wird deshalb auf dem Computer aktualisiert, auf dem Docker läuft: Hole das neue Image und starte den Container wieder. Deine Einstellungen bleiben erhalten.",
         "howLink": "So aktualisierst du in Docker",
         "whatsNew": "Was ist neu"
       }

@@ -2265,7 +2265,7 @@
       "description": "Keep Home Screens up to date, and go back if an update causes trouble.",
       "updateElsewhere": {
         "title": "Version {version} is ready",
-        "line": "This copy of Home Screens runs in Docker, so it is updated from the computer running Docker: rebuild the image and start the container again. Your settings come along.",
+        "line": "This copy of Home Screens runs in Docker, so it is updated from the computer running Docker: get the new image and start the container again. Your settings come along.",
         "howLink": "How to update in Docker",
         "whatsNew": "What's new"
       }

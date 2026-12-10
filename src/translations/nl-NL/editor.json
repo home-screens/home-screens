@@ -2265,7 +2265,7 @@
       "description": "Houd Home Screens up-to-date en ga terug als een update problemen geeft.",
       "updateElsewhere": {
         "title": "Versie {version} staat klaar",
-        "line": "Deze kopie van Home Screens draait in Docker en wordt daarom bijgewerkt op de computer waarop Docker draait: bouw de image opnieuw en start de container weer. Je instellingen blijven bewaard.",
+        "line": "Deze kopie van Home Screens draait in Docker en wordt daarom bijgewerkt op de computer waarop Docker draait: haal de nieuwe image op en start de container weer. Je instellingen blijven bewaard.",
         "howLink": "Zo werk je bij in Docker",
         "whatsNew": "Wat is er nieuw"
       }
