@@ -3,12 +3,14 @@
 # Community Docker image for running the Home Screens server off a Raspberry Pi.
 # The server, editor, /remote and browser displays work. Pi features do not:
 # in-app updates, restart and reboot, WiFi and hostname, screen power and
-# rotation, hardware stats. Update by rebuilding or pulling the image.
+# rotation, Pi hardware readings. Update by pulling the image.
 # See "Running in Docker" in README.md.
 
-ARG NODE_VERSION=22
+# The base image is named by its digest so every build starts from the same
+# files on both platforms. Dependabot moves the digest when the image is
+# rebuilt with fixes (.github/dependabot.yml). Keep the two lines the same.
 
-FROM node:${NODE_VERSION}-bookworm-slim AS build
+FROM node:22-bookworm-slim@sha256:bb1bfa8eeb0ecbb463fc52f1b689d147b73f53cc57ab6cf0d22eb27504e27070 AS build
 
 ENV NEXT_TELEMETRY_DISABLED=1
 # next.config.mjs emits the standalone runtime only when asked, so that a
@@ -54,7 +56,7 @@ RUN rm -rf .next/standalone/public .next/standalone/scripts \
     && mkdir -p .next/standalone/data \
     && test -f .next/standalone/server.js
 
-FROM node:${NODE_VERSION}-bookworm-slim AS runtime
+FROM node:22-bookworm-slim@sha256:bb1bfa8eeb0ecbb463fc52f1b689d147b73f53cc57ab6cf0d22eb27504e27070 AS runtime
 
 ENV NODE_ENV=production \
     HOSTNAME=0.0.0.0 \

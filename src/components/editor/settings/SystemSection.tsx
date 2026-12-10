@@ -26,7 +26,7 @@ interface Props {
 }
 
 /** Where the steps for updating a Docker install are written down. */
-const DOCKER_UPDATE_HELP_URL = 'https://github.com/home-screens/home-screens#running-in-docker-community-limited';
+const DOCKER_UPDATE_HELP_URL = 'https://github.com/home-screens/home-screens#running-in-docker';
 
 /** How many past versions the rollback list offers before "show all". */
 const VISIBLE_ROLLBACK_TAGS = 3;

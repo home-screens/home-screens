@@ -98,9 +98,9 @@ The script installs Node.js 22, Chromium, system dependencies, creates the syste
 sudo reboot
 ```
 
-### Running in Docker (community, limited)
+### Running in Docker
 
-The Docker image runs the Home Screens server so any browser on your network can be a display. It is for people who don't use a Raspberry Pi as their hub.
+The Docker image runs the Home Screens server on a home server, NAS or spare computer, so any browser on your network, or a small display-only Raspberry Pi, can be a display. It is for people who don't use a Raspberry Pi as their hub. The image is published with every release; the Raspberry Pi install is still the one tested on real hardware each time.
 
 ```bash
 cp compose.example.yaml compose.yaml   # adjust the time zone, folders and user
@@ -119,12 +119,14 @@ Then open `http://<your-server>:3000/editor`.
 - Wi-Fi, device name and network settings belong to the computer running Docker.
 - The time zone of the hub's own clock comes from `TZ` in your compose file.
 - Screen rotation and touch alignment are set on the device showing the display.
-- Hardware stats are not available.
+- The Status page shows the load of the computer running Docker and leaves out what only a Pi reports (model, temperature, throttling). The report you can download there includes the last lines Home Screens printed.
 - Forgot the password: delete `auth.json` from your `data` folder.
 - Opening the editor on the Docker computer itself (`localhost`): set `HS_PUBLIC_URL` in your compose file to the address other devices use, so phone links and codes point somewhere a phone can open.
 - Limits by network address (Settings > Security) only work when Docker passes on each visitor's real address. Docker Desktop, rootless Docker and Podman usually don't, and the Security page says so when that is the case.
 
 **Updating:** copy your `data` and `backgrounds` folders somewhere safe, then run `docker compose pull` and `docker compose up -d`. Your settings upgrade themselves on first start. Don't go back to an older version without restoring the copy you made: older versions can't always read settings saved by newer ones.
+
+More detail, including using a small Raspberry Pi as the display for a Docker hub, is in the [Docker guide](https://homescreens.dev/docs/docker).
 
 **Tips**
 - Keep both folders on volumes: `data` holds everything you set up, `backgrounds` holds your pictures and videos.

@@ -6,6 +6,13 @@
  */
 export async function register(): Promise<void> {
   if (process.env.NEXT_RUNTIME === 'nodejs') {
+    // A container has no system journal, so the app keeps its own recent
+    // output for the downloaded report. First, to catch the boot too.
+    const { getInstallType } = await import('./lib/host-capabilities');
+    if (getInstallType() === 'docker') {
+      const { startServerLogTail } = await import('./lib/server-log-tail');
+      startServerLogTail();
+    }
     const { pinDataRoot } = await import('./lib/data-transaction');
     pinDataRoot();
     const { installClientIpStamping } = await import('./lib/server-ip-patch');

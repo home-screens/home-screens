@@ -28,6 +28,10 @@ export function HardwareCard({
   const hubStats = hubHardware;
   const hwStats = reporterStats ?? hubStats;
   const hwSource: 'reporter' | 'hub' | null = reporterStats ? 'reporter' : hubStats ? 'hub' : null;
+  // A hub in Docker reads the numbers of whatever computer Docker is on. The
+  // rows only a Raspberry Pi can fill would read "Unavailable" for ever, so
+  // they go, and the card says whose numbers these are.
+  const dockerHub = useEditorStore((s) => s.hostCapabilities.install === 'docker') && hwSource === 'hub';
 
   // On the household's clock and in its date style, like every other time the
   // editor shows, not the laptop's zone and browser language.
@@ -55,17 +59,23 @@ export function HardwareCard({
         title={t('settings.statsSection.hardwareTitle')}
         trailing={hwSource ? (
           <span className="text-[10px] text-hs-text-faint uppercase tracking-wider">
-            {hwSource === 'reporter' ? t('settings.statsSection.sourceReporter') : t('settings.statsSection.sourceHub')}
+            {hwSource === 'reporter'
+              ? t('settings.statsSection.sourceReporter')
+              : dockerHub ? t('settings.statsSection.sourceDockerComputer') : t('settings.statsSection.sourceHub')}
           </span>
         ) : null}
       />
       {hwStats ? (
         <div className="rounded-lg bg-hs-hover border border-hs-border-strong p-3.5">
           <div className="grid grid-cols-[minmax(0,1fr)_auto] gap-x-6 gap-y-1.5 text-xs items-center">
-            <div className="text-hs-text-faint">{t('settings.statsSection.piModel')}</div>
-            <div className="text-hs-text-secondary text-right truncate">
-              {hwStats.piModel ?? t('settings.statsSection.unavailable')}
-            </div>
+            {!dockerHub && (
+              <>
+                <div className="text-hs-text-faint">{t('settings.statsSection.piModel')}</div>
+                <div className="text-hs-text-secondary text-right truncate">
+                  {hwStats.piModel ?? t('settings.statsSection.unavailable')}
+                </div>
+              </>
+            )}
 
             <div className="text-hs-text-faint">CPU</div>
             <div className="text-hs-text-secondary text-right truncate">
@@ -77,44 +87,52 @@ export function HardwareCard({
               {hwStats.load1.toFixed(2)} / {hwStats.load5.toFixed(2)} / {hwStats.load15.toFixed(2)}
             </div>
 
-            <div className="text-hs-text-faint">{t('settings.statsSection.throttling')}</div>
-            <div className="text-right">
-              {hwStats.throttled ? (
-                hwStats.throttled.active ? (
-                  <StatusPill tone="danger" dot>
-                    {t('settings.statsSection.throttleActive', { raw: hwStats.throttled.raw })}
-                  </StatusPill>
-                ) : hwStats.throttled.previouslyThrottled ? (
-                  <StatusPill tone="warning" dot>
-                    {t('settings.statsSection.previouslyThrottled')}
-                  </StatusPill>
-                ) : (
-                  <StatusPill tone="success" dot>
-                    {t('settings.statsSection.throttleOk')}
-                  </StatusPill>
-                )
-              ) : (
-                <span className="text-hs-text-faint">{t('settings.statsSection.unavailable')}</span>
-              )}
-            </div>
+            {(!dockerHub || hwStats.throttled) && (
+              <>
+                <div className="text-hs-text-faint">{t('settings.statsSection.throttling')}</div>
+                <div className="text-right">
+                  {hwStats.throttled ? (
+                    hwStats.throttled.active ? (
+                      <StatusPill tone="danger" dot>
+                        {t('settings.statsSection.throttleActive', { raw: hwStats.throttled.raw })}
+                      </StatusPill>
+                    ) : hwStats.throttled.previouslyThrottled ? (
+                      <StatusPill tone="warning" dot>
+                        {t('settings.statsSection.previouslyThrottled')}
+                      </StatusPill>
+                    ) : (
+                      <StatusPill tone="success" dot>
+                        {t('settings.statsSection.throttleOk')}
+                      </StatusPill>
+                    )
+                  ) : (
+                    <span className="text-hs-text-faint">{t('settings.statsSection.unavailable')}</span>
+                  )}
+                </div>
+              </>
+            )}
 
-            <div className="text-hs-text-faint">{t('settings.statsSection.temperature')}</div>
-            <div className="text-right">
-              {hwStats.cpuTempC !== null ? (
-                <span className={`inline-flex items-baseline gap-1 text-sm font-semibold px-2.5 py-1 rounded-md border tabular-nums ${
-                  tempColor === 'danger'
-                    ? 'text-hs-danger bg-hs-danger/12 border-hs-danger/25'
-                    : tempColor === 'warning'
-                      ? 'text-hs-warning-ink bg-hs-warning/12 border-hs-warning/25'
-                      : 'text-hs-success bg-hs-success/12 border-hs-success/25'
-                }`}>
-                  <span>{hwStats.cpuTempC.toFixed(1)}</span>
-                  <span className="text-[11px] font-normal">°C</span>
-                </span>
-              ) : (
-                <span className="text-hs-text-faint">{t('settings.statsSection.unavailable')}</span>
-              )}
-            </div>
+            {(!dockerHub || hwStats.cpuTempC !== null) && (
+              <>
+                <div className="text-hs-text-faint">{t('settings.statsSection.temperature')}</div>
+                <div className="text-right">
+                  {hwStats.cpuTempC !== null ? (
+                    <span className={`inline-flex items-baseline gap-1 text-sm font-semibold px-2.5 py-1 rounded-md border tabular-nums ${
+                      tempColor === 'danger'
+                        ? 'text-hs-danger bg-hs-danger/12 border-hs-danger/25'
+                        : tempColor === 'warning'
+                          ? 'text-hs-warning-ink bg-hs-warning/12 border-hs-warning/25'
+                          : 'text-hs-success bg-hs-success/12 border-hs-success/25'
+                    }`}>
+                      <span>{hwStats.cpuTempC.toFixed(1)}</span>
+                      <span className="text-[11px] font-normal">°C</span>
+                    </span>
+                  ) : (
+                    <span className="text-hs-text-faint">{t('settings.statsSection.unavailable')}</span>
+                  )}
+                </div>
+              </>
+            )}
 
             {programs && (
               <>

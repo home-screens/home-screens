@@ -2761,6 +2761,7 @@
       "hardwareTitle": "CPU og temperatur",
       "sourceReporter": "Rapportør",
       "sourceHub": "Hub (lokal)",
+      "sourceDockerComputer": "Docker-computeren",
       "piModel": "Pi-model",
       "unavailable": "Ikke tilgængelig",
       "unknown": "Ukendt",

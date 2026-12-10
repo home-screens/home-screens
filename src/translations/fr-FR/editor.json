@@ -2761,6 +2761,7 @@
       "hardwareTitle": "CPU & température",
       "sourceReporter": "Reporter",
       "sourceHub": "Hub (local)",
+      "sourceDockerComputer": "L'ordinateur Docker",
       "piModel": "Modèle de Pi",
       "unavailable": "Indisponible",
       "unknown": "Inconnu",

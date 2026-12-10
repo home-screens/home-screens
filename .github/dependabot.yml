@@ -1,0 +1,8 @@
+version: 2
+updates:
+  # Only the Docker base image, which the Dockerfile names by digest. Without
+  # this the image would never pick up fixes to Node or Debian.
+  - package-ecosystem: docker
+    directory: /
+    schedule:
+      interval: weekly

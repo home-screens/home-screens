@@ -45,6 +45,7 @@ export const navigation = [
     title: 'More displays',
     links: [
       { title: 'Multi-display', href: '/docs/multi-display' },
+      { title: 'Running in Docker', href: '/docs/docker' },
     ],
   },
   {

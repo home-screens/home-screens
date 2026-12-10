@@ -56,7 +56,7 @@ That's it. See [What to buy](/docs/what-to-buy) for the shopping list and [Insta
 
 Yes. Home Screens runs on any machine with **Node.js 22+**. You can run it on a laptop, desktop, NUC, or any Linux/macOS/Windows server. The Raspberry Pi is just the most common deployment target for a dedicated wall display.
 
-There is also a community Docker image for a home server, with any browser on your network as the display. Home Screens knows when it runs in Docker: updates, Wi-Fi and network settings, screen rotation and restarting the computer are done on the computer running Docker, and the editor says so in place of those controls. Hardware stats are not available. The setup steps and the full list of limits are in the [README](https://github.com/home-screens/home-screens#running-in-docker-community-limited).
+There is also a [Docker image](/docs/docker) for a home server, with any browser on your network, or a small display-only Raspberry Pi, as the display. Home Screens knows when it runs in Docker: updates, Wi-Fi and network settings, screen rotation and restarting the computer are done on the computer running Docker, and the editor says so in place of those controls. The setup steps and the full list of differences are in [Running in Docker](/docs/docker).
 
 ### Can I open the wall in my smart TV's own browser?
 

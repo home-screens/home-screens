@@ -20,6 +20,8 @@ import { NextResponse } from 'next/server';
 import { spawn } from 'child_process';
 import os from 'os';
 import { withAuth } from '@/lib/api-utils';
+import { getInstallType } from '@/lib/host-capabilities';
+import { serverLogTail } from '@/lib/server-log-tail';
 import { toWebStream } from '@/lib/web-stream';
 import { readConfig } from '@/lib/config';
 import { MAIN_DISPLAY_ID } from '@/lib/display-filter';
@@ -63,6 +65,16 @@ const JOURNAL_MAX_BYTES = 1_000_000;
  * place of the log so the bundle is still useful on non-systemd hosts.
  */
 function runJournalctl(): Promise<string> {
+  // Docker keeps the app's log, not a journal; the app's own tail of it is
+  // the same lines `docker logs` shows.
+  if (getInstallType() === 'docker') {
+    const tail = serverLogTail();
+    return Promise.resolve(
+      'Home Screens runs in Docker here. These are the lines it printed since it last started ' +
+        '(the newest 500). The full log: run "docker compose logs" on the computer running Docker.\n\n' +
+        (tail || '(nothing printed yet)'),
+    );
+  }
   return new Promise((resolve) => {
     let proc;
     try {
