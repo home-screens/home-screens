@@ -40,7 +40,7 @@
     "core-js": "^3.51.0",
     "date-fns": "^4.1.0",
     "entities": "^8.0.0",
-    "fast-xml-parser": "^5.11.1",
+    "fast-xml-parser": "^5.12.1",
     "framer-motion": "^12.35.1",
     "image-size": "^2.0.4",
     "lucide-react": "^1.14.0",

@@ -1,8 +1,13 @@
 version: 2
 updates:
   # Only the Docker base image, which the Dockerfile names by digest. Without
-  # this the image would never pick up fixes to Node or Debian.
+  # this the image would never pick up fixes to Node or Debian. The Node major
+  # follows .node-version, which the Pi install and CI use too, so only the
+  # digest moves here.
   - package-ecosystem: docker
     directory: /
     schedule:
       interval: weekly
+    ignore:
+      - dependency-name: node
+        update-types: ["version-update:semver-major"]
