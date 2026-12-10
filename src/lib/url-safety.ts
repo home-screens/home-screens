@@ -71,12 +71,13 @@ export function isAllowedDomain(url: string, allowedDomains: string[], allowLan:
 // ── IPv6 range checks ────────────────────────────────────────────────────
 
 /**
- * The IPv4 address an IPv6 literal carries, in the mapped form (::ffff:) or
- * the old compatible one (::), however it was written. `new URL()` rewrites
- * `[::ffff:127.0.0.1]` to `[::ffff:7f00:1]`, so a check that only knew the
- * dotted form never saw the address inside a URL. The literal is put through
- * the same parser first, so every spelling (dotted, hex, zeros written out)
- * arrives here as one.
+ * The IPv4 address an IPv6 literal carries, however it was written: the
+ * mapped form (::ffff:), the old compatible one (::) and the NAT64 prefix
+ * (64:ff9b::/96), which a network's translator turns back into a connection
+ * to the IPv4 address inside. `new URL()` rewrites `[::ffff:127.0.0.1]` to
+ * `[::ffff:7f00:1]`, so a check that only knew the dotted form never saw the
+ * address inside a URL. The literal is put through the same parser first, so
+ * every spelling (dotted, hex, zeros written out) arrives here as one.
  */
 function embeddedIPv4(v: string): string | null {
   let canonical: string;
@@ -85,10 +86,18 @@ function embeddedIPv4(v: string): string | null {
   } catch {
     return null;
   }
-  const m = canonical.match(/^::(?:ffff:)?([0-9a-f]{1,4}):([0-9a-f]{1,4})$/);
-  if (!m) return null;
-  const high = parseInt(m[1], 16);
-  const low = parseInt(m[2], 16);
+  const [head, tail] = canonical.split('::');
+  const front = head ? head.split(':') : [];
+  const back = tail ? tail.split(':') : [];
+  const fill = tail === undefined ? [] : new Array(8 - front.length - back.length).fill('0');
+  const groups = [...front, ...fill, ...back].map((g) => parseInt(g, 16));
+  if (groups.length !== 8) return null;
+
+  const [a, b, c, d, e, f, high, low] = groups;
+  const zeros = c === 0 && d === 0 && e === 0;
+  const mappedOrCompatible = a === 0 && b === 0 && zeros && (f === 0xffff || f === 0);
+  const nat64 = a === 0x64 && b === 0xff9b && zeros && f === 0;
+  if (!mappedOrCompatible && !nat64) return null;
   return [high >> 8, high & 255, low >> 8, low & 255].join('.');
 }
 //
@@ -146,6 +155,7 @@ export function isBlockedHost(hostname: string): boolean {
     if (parts[0] === 192 && parts[1] === 168) return true;            // 192.168.0.0/16
     if (parts[0] === 127) return true;                                 // 127.0.0.0/8
     if (parts[0] === 169 && parts[1] === 254) return true;            // 169.254.0.0/16 link-local
+    if (parts[0] === 100 && parts[1] >= 64 && parts[1] <= 127) return true; // 100.64.0.0/10 carrier and VPN shared range
   }
   return false;
 }

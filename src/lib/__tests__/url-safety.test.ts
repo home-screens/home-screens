@@ -77,6 +77,14 @@ describe('isBlockedHost', () => {
     expect(isBlockedHost('169.254.0.1')).toBe(true);     // link-local gateway
   });
 
+  it('blocks 100.64.0.0/10, the range carriers and VPNs share, and nothing beside it', () => {
+    expect(isBlockedHost('100.64.0.1')).toBe(true);
+    expect(isBlockedHost('100.100.100.100')).toBe(true);
+    expect(isBlockedHost('100.127.255.255')).toBe(true);
+    expect(isBlockedHost('100.63.255.255')).toBe(false);
+    expect(isBlockedHost('100.128.0.1')).toBe(false);
+  });
+
   it('allows public IPs', () => {
     expect(isBlockedHost('8.8.8.8')).toBe(false);
     expect(isBlockedHost('1.1.1.1')).toBe(false);
@@ -105,6 +113,24 @@ describe('an IPv4 address written inside an IPv6 one', () => {
 
   it('allows a public IPv4 address carried the same way', () => {
     for (const host of spellings('808:808', '8.8.8.8')) expect(isBlockedHost(host), host).toBe(false);
+  });
+
+  it('judges a NAT64 address (64:ff9b::/96) by the IPv4 address it is translated to', () => {
+    for (const host of ['[64:ff9b::7f00:1]', '[64:ff9b::127.0.0.1]', '[64:ff9b:0:0:0:0:c0a8:101]', '64:ff9b::a00:1', '64:ff9b::a9fe:a9fe', '[64:ff9b::6440:1]']) {
+      expect(isBlockedHost(host), host).toBe(true);
+    }
+    // A household on an IPv6-only connection reaches every public site this way.
+    for (const host of ['[64:ff9b::808:808]', '64:ff9b::8.8.8.8', '[64:ff9b::101:0]']) {
+      expect(isBlockedHost(host), host).toBe(false);
+    }
+    // Only the /96: other addresses that merely start the same are not NAT64.
+    expect(isBlockedHost('[64:ff9b:1::7f00:1]')).toBe(false);
+  });
+
+  it('keeps the metadata address refused through NAT64 on the home-network path', async () => {
+    expect(await isSafeLocalOrExternalUrl('http://[64:ff9b::a9fe:a9fe]/')).toBe(false);
+    vi.spyOn(dns, 'lookup').mockResolvedValue([{ address: '100.100.1.5', family: 4 }] as never);
+    expect(await isSafeLocalOrExternalUrl('http://100.100.1.5:8123/')).toBe(true);
   });
 
   it('refuses such a URL before any lookup, in the strict check', async () => {
@@ -351,7 +377,7 @@ describe('checkedLookup (the check a connection makes for itself)', () => {
     ]);
   });
 
-  it.each(['127.0.0.1', '10.0.0.5', '192.168.1.1', '169.254.169.254', '::1', 'fd00::1', '::ffff:7f00:1'])(
+  it.each(['127.0.0.1', '10.0.0.5', '192.168.1.1', '169.254.169.254', '::1', 'fd00::1', '::ffff:7f00:1', '100.64.0.9', '64:ff9b::c0a8:101'])(
     'refuses %s under the public rule',
     async (address) => {
       answers(address);

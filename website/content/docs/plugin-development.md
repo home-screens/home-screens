@@ -994,7 +994,7 @@ A plugin with an empty or missing `allowedDomains` array cannot make any proxy r
 
 ### LAN access (`localNetwork`)
 
-By default, the plugin proxy hardens itself against SSRF by rejecting any URL whose hostname resolves to a private (RFC1918), loopback, link-local, or mDNS address. This protects routers, internal admin pages, and the host machine itself from a malicious or buggy plugin.
+By default, the plugin proxy hardens itself against SSRF by rejecting any URL whose hostname resolves to a private (RFC1918), loopback, link-local, or mDNS address, or to the shared range carriers and VPNs such as Tailscale use (`100.64.0.0/10`). An IPv4 address carried inside an IPv6 one (`::ffff:` or the NAT64 prefix `64:ff9b::/96`) is judged as that IPv4 address. This protects routers, internal admin pages, and the host machine itself from a malicious or buggy plugin.
 
 Plugins that legitimately need to talk to a LAN device (a Hue bridge, Home Assistant, a Plex server, a smart printer, etc.) must declare the `"localNetwork"` permission. With it, the proxy applies a relaxed check.
 
@@ -1002,6 +1002,7 @@ Plugins that legitimately need to talk to a LAN device (a Hue bridge, Home Assis
 
 - RFC1918 private ranges (`10/8`, `172.16/12`, `192.168/16`) and `.local` mDNS names
 - Link-local / APIPA (`169.254/16`), IPv6 unique-local (`fc00::/7`) and IPv6 link-local (`fe80::/10`)
+- The carrier and VPN shared range (`100.64.0.0/10`), where a device reached over Tailscale lives
 - Loopback (`127.0.0.0/8`, `::1`), which single-box installs need when Home Assistant and Home Screens run on the same machine
 
 **Still blocked regardless of the permission:**
