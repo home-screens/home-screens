@@ -748,7 +748,8 @@
         "description": "Behebt die meisten Aussetzer. Nichts Eingerichtetes geht verloren.",
         "confirmTitle": "Home Screens neu starten?",
         "confirmBody": "Das Display wird kurz schwarz, und diese Fernbedienung verbindet sich in etwa 20 Sekunden wieder.",
-        "confirmButton": "Neu starten"
+        "confirmButton": "Neu starten",
+        "dockerDescription": "Dauert ein paar Sekunden. Docker startet es wieder."
       },
       "reboot": {
         "label": "Alles neu starten",

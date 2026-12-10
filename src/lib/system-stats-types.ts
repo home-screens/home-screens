@@ -1,3 +1,4 @@
+import type { HostCapabilities } from './host-capabilities';
 /**
  * Wire-format types for `/api/system/stats`. Shared between the server route
  * and its consumers (editor StatsSection, /remote SettingsSheet) so a field
@@ -22,6 +23,8 @@ export interface DiskInfo {
 }
 
 export interface SystemStats {
+  /** What this install can do to the computer it runs on. */
+  capabilities: HostCapabilities;
   disk: DiskInfo;
   os: {
     hostname: string;

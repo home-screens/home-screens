@@ -748,7 +748,8 @@
         "description": "Resolve a maioria das falhas. Nada do que você configurou se perde.",
         "confirmTitle": "Reiniciar o Home Screens?",
         "confirmBody": "O painel fica em branco por um instante e este controle reconecta em cerca de 20 segundos.",
-        "confirmButton": "Reiniciar"
+        "confirmButton": "Reiniciar",
+        "dockerDescription": "Leva alguns segundos. O Docker o inicia de novo."
       },
       "reboot": {
         "label": "Reiniciar tudo",

@@ -3,6 +3,9 @@
     "hubUnreachable": "Couldn't reach Home Screens, so that wasn't saved. Check the connection and try again.",
     "saveFailed": "That didn't save. Try again.",
     "failed": "Something went wrong. Try again.",
+    "host": {
+      "unavailable": "This copy of Home Screens runs in Docker, so that is done on the computer running Docker instead."
+    },
     "lists": {
       "nameRequired": "Give the list a name.",
       "nameTooLong": "List names can be up to {max} characters.",
@@ -147,6 +150,10 @@
       "notABackup": "That file isn't a Home Screens backup.",
       "noRoom": "There isn't enough room on Home Screens for this backup.",
       "noRoomForPictures": "There isn't enough room on Home Screens for the pictures in this backup."
+    },
+    "storage": {
+      "cannotWrite": "Home Screens can't save anything right now because it isn't allowed to write to its data folder.",
+      "full": "Home Screens can't save anything right now because its storage is full. Free up some space and it will start saving again."
     }
   },
   "today": "Today",
@@ -908,5 +915,9 @@
   },
   "hubReach": {
     "lostSince": "Can't reach Home Screens since {time}"
+  },
+  "storageProblem": {
+    "dockerFix": "Make the data and backgrounds folders belong to user 1000, or set user: in your compose file, then start the container again.",
+    "deviceFix": "Restart the device. If it keeps happening, the memory card may be wearing out."
   }
 }

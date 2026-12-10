@@ -30,6 +30,8 @@ import { getAllModuleDefinitions } from '@/lib/module-registry';
 
 /** Correctly identical in every locale: brand names, tokens, units, pure interpolation. */
 const SHARED_UNTRANSLATABLE: ReadonlySet<string> = new Set([
+  // Docker is a product name.
+  'editor|settings.systemPage.version.dockerBadge',
   // Standings column headings that stay the US abbreviations everywhere:
   // win percentage, games back and last ten are only drawn for US leagues.
   'modules|standings.columns.pct',

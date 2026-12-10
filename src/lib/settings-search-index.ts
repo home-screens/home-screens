@@ -45,6 +45,11 @@ export interface SettingsFieldVisibilityContext {
   dotDefaultsInUse: boolean;
   /** The shared default rotates (interval above 0), so the interval slider is on the page at all. */
   rotationOn: boolean;
+  /** What this install can do to its own computer (`HostCapabilities`); a Docker hub leaves these controls out. */
+  selfUpdate: boolean;
+  restartDevice: boolean;
+  systemSettings: boolean;
+  hubScreen: boolean;
 }
 
 /**
@@ -140,12 +145,16 @@ const hasTransition = (ctx: SettingsFieldVisibilityContext) => ctx.transitionEff
 const hasDots = (ctx: SettingsFieldVisibilityContext) => ctx.dotDefaultsInUse;
 const rotationOn = (ctx: SettingsFieldVisibilityContext) => ctx.rotationOn;
 const advancedOnly = (ctx: SettingsFieldVisibilityContext) => ctx.advancedMode;
+const selfUpdate = (ctx: SettingsFieldVisibilityContext) => ctx.selfUpdate;
+const restartDevice = (ctx: SettingsFieldVisibilityContext) => ctx.restartDevice;
+const systemSettings = (ctx: SettingsFieldVisibilityContext) => ctx.systemSettings;
+const ownScreenOnHub = (ctx: SettingsFieldVisibilityContext) => !ctx.isMultiDisplay && ctx.hubScreen;
 
 export const SETTINGS_FIELD_INDEX: SettingsFieldEntry[] = [
   { pageId: 'screen', fieldId: 'display.canvasOrientation', labelKey: 'common.orientation', panel: 'appearance', visibleWhen: singleDisplayOnly },
   { pageId: 'screen', fieldId: 'display.canvasResolution', labelKey: 'common.resolution', panel: 'appearance', visibleWhen: singleDisplayOnly },
-  { pageId: 'screen', fieldId: 'display.canvasFlip', labelKey: 'settings.defaultDisplayPage.canvas.flipLabel', panel: 'appearance', visibleWhen: singleDisplayOnly, keywordKeys: ['settings.defaultDisplayPage.canvas.flipHelp'] },
-  { pageId: 'screen', fieldId: 'display.touchAlignment', labelKey: 'settings.touchAlignment.label', panel: 'appearance', visibleWhen: singleDisplayOnly, keywordKeys: ['settings.touchAlignment.help'] },
+  { pageId: 'screen', fieldId: 'display.canvasFlip', labelKey: 'settings.defaultDisplayPage.canvas.flipLabel', panel: 'appearance', visibleWhen: ownScreenOnHub, keywordKeys: ['settings.defaultDisplayPage.canvas.flipHelp'] },
+  { pageId: 'screen', fieldId: 'display.touchAlignment', labelKey: 'settings.touchAlignment.label', panel: 'appearance', visibleWhen: ownScreenOnHub, keywordKeys: ['settings.touchAlignment.help'] },
   { pageId: 'screen', fieldId: 'display.touchAll', labelKey: 'settings.touchAll.title', panel: 'appearance', keywordKeys: ['settings.touchAll.help', 'settings.touchAll.allOn', 'settings.touchAll.allOff'] },
   { pageId: 'screen', fieldId: 'display.rotateAutomatically', labelKey: 'settings.defaultDisplayPage.fields.rotateLabel', panel: 'appearance', keywordKeys: ['settings.defaultDisplayPage.fields.rotateToggle', 'settings.defaultDisplayPage.fields.rotateHelp'] },
   { pageId: 'screen', fieldId: 'display.rotationInterval', labelKey: 'settings.defaultDisplayPage.fields.rotationIntervalLabel', panel: 'appearance', visibleWhen: rotationOn, keywordKeys: ['settings.defaultDisplayPage.fields.rotationIntervalHelp'] },
@@ -237,8 +246,8 @@ export const SETTINGS_FIELD_INDEX: SettingsFieldEntry[] = [
   { pageId: 'integrations', fieldId: 'integrations.todoist', labelKey: 'settings.integrationsPage.todoist.name' },
   { pageId: 'integrations', fieldId: 'integrations.tomtom', labelKey: 'settings.integrationsPage.tomtom.name' },
 
-  { pageId: 'network', fieldId: 'network.hiddenNetworkConnect', labelKey: 'settings.networkPage.hiddenNetwork.connectButton' },
-  { pageId: 'network', fieldId: 'network.hostname', labelKey: 'settings.networkPage.hostname.heading' },
+  { pageId: 'network', fieldId: 'network.hiddenNetworkConnect', labelKey: 'settings.networkPage.hiddenNetwork.connectButton', visibleWhen: systemSettings },
+  { pageId: 'network', fieldId: 'network.hostname', labelKey: 'settings.networkPage.hostname.heading', visibleWhen: systemSettings },
 
   { pageId: 'data', fieldId: 'data.shareLayoutExport', labelKey: 'settings.dataPage.shareLayout.exportButton' },
   { pageId: 'data', fieldId: 'data.shareLayoutImport', labelKey: 'settings.dataPage.shareLayout.importButton' },
@@ -275,14 +284,14 @@ export const SETTINGS_FIELD_INDEX: SettingsFieldEntry[] = [
   { pageId: 'system', fieldId: 'system.advancedMode', labelKey: 'settings.systemPage.advanced.toggleLabel' },
   { pageId: 'system', fieldId: 'system.version', labelKey: 'settings.systemPage.version.heading' },
   { pageId: 'system', fieldId: 'system.checkForUpdates', labelKey: 'settings.systemPage.version.checkButton' },
-  { pageId: 'system', fieldId: 'system.updateChannel', labelKey: 'settings.systemPage.channel.heading' },
-  { pageId: 'system', fieldId: 'system.autoUpdate', labelKey: 'settings.systemPage.autoUpdate.toggleLabel', visibleWhen: advancedOnly, keywordKeys: ['settings.systemPage.autoUpdate.heading'] },
+  { pageId: 'system', fieldId: 'system.updateChannel', labelKey: 'settings.systemPage.channel.heading', visibleWhen: selfUpdate },
+  { pageId: 'system', fieldId: 'system.autoUpdate', labelKey: 'settings.systemPage.autoUpdate.toggleLabel', visibleWhen: (ctx) => advancedOnly(ctx) && selfUpdate(ctx), keywordKeys: ['settings.systemPage.autoUpdate.heading'] },
   { pageId: 'system', fieldId: 'system.updateNotification', labelKey: 'settings.systemPage.updateNotification.enableLabel' },
   { pageId: 'system', fieldId: 'system.changelog', labelKey: 'settings.systemPage.changelog.heading' },
-  { pageId: 'system', fieldId: 'system.rollback', labelKey: 'settings.systemPage.history.heading' },
+  { pageId: 'system', fieldId: 'system.rollback', labelKey: 'settings.systemPage.history.heading', visibleWhen: selfUpdate },
   
   { pageId: 'system', fieldId: 'system.restartService', labelKey: 'settings.systemPage.actions.restartService' },
-  { pageId: 'system', fieldId: 'system.rebootSystem', labelKey: 'settings.systemPage.actions.rebootSystem' },
+  { pageId: 'system', fieldId: 'system.rebootSystem', labelKey: 'settings.systemPage.actions.rebootSystem', visibleWhen: restartDevice },
 
   { pageId: 'security', fieldId: 'security.changePassword', labelKey: 'settings.securityPage.actions.changePassword' },
   { pageId: 'security', fieldId: 'security.ipAllowlistBypassAuth', labelKey: 'settings.securityPage.ipAllowlist.bypassAuth.label' },

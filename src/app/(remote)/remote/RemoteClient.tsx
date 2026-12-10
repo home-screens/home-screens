@@ -28,6 +28,7 @@ import DisplayPicker from './components/DisplayPicker';
 import AlertSender from './components/AlertSender';
 import SettingsSheet, { type PowerAction } from './components/SettingsSheet';
 import BackupReminderBanner from './components/BackupReminderBanner';
+import StorageProblemBanner from './components/StorageProblemBanner';
 import WallWaitingBanner from './components/WallWaitingBanner';
 import { useBackupReminder } from '@/hooks/useBackupReminder';
 import { useHouseholdTimezone } from './household-clock';
@@ -407,6 +408,7 @@ export default function RemoteClient({ initialData }: { initialData: RemoteIniti
           ) : !isConnected ? (
             <ConnectionBanner mode="unreachable" />
           ) : null}
+          <StorageProblemBanner />
 
           {activeTab === 'control' ? (
             <>

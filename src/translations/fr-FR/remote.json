@@ -748,7 +748,8 @@
         "description": "Corrige la plupart des soucis. Rien de ce que tu as réglé n'est perdu.",
         "confirmTitle": "Redémarrer Home Screens ?",
         "confirmBody": "Le mur devient vide un instant et cette télécommande se reconnecte dans environ 20 secondes.",
-        "confirmButton": "Redémarrer"
+        "confirmButton": "Redémarrer",
+        "dockerDescription": "Prend quelques secondes. Docker le relance."
       },
       "reboot": {
         "label": "Tout redémarrer",

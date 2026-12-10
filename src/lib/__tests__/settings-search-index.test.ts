@@ -186,6 +186,10 @@ describe('conditionally-rendered field gating', () => {
     transitionEffect: 'fade',
     dotDefaultsInUse: true,
     rotationOn: true,
+    selfUpdate: true,
+    restartDevice: true,
+    systemSettings: true,
+    hubScreen: true,
   };
 
   it('offers the rotation switch always and the interval only while rotation is on', () => {
@@ -274,8 +278,26 @@ describe('conditionally-rendered field gating', () => {
     expect(
       isSettingsFieldReachable(entry, {
         advancedMode: true, isMultiDisplay: true, profileCount: 5, transitionEffect: 'none', dotDefaultsInUse: false, rotationOn: false,
+        selfUpdate: false, restartDevice: false, systemSettings: false, hubScreen: false,
       }),
     ).toBe(true);
+  });
+
+  it('leaves out what a Docker hub cannot do to its own computer', () => {
+    const DOCKER = { ...DEFAULT_INSTALL, advancedMode: true, selfUpdate: false, restartDevice: false, systemSettings: false, hubScreen: false };
+    const reachable = (fieldId: string, ctx: SettingsFieldVisibilityContext) =>
+      isSettingsFieldReachable(SETTINGS_FIELD_INDEX.find((f) => f.fieldId === fieldId)!, ctx);
+    const hidden = [
+      'system.updateChannel', 'system.autoUpdate', 'system.rollback', 'system.rebootSystem',
+      'network.hostname', 'network.hiddenNetworkConnect', 'display.canvasFlip', 'display.touchAlignment',
+    ];
+    for (const fieldId of hidden) {
+      expect(reachable(fieldId, { ...DEFAULT_INSTALL, advancedMode: true }), fieldId).toBe(true);
+      expect(reachable(fieldId, DOCKER), fieldId).toBe(false);
+    }
+    // Restarting Home Screens still works there, and so does checking for updates.
+    expect(reachable('system.restartService', DOCKER)).toBe(true);
+    expect(reachable('system.checkForUpdates', DOCKER)).toBe(true);
   });
 });
 

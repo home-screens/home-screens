@@ -9,6 +9,7 @@ import { CLIENT_IP_HEADER, LOCAL_IP_HEADER } from '@/lib/client-ip';
 import { logger } from '@/lib/logger';
 import { isFamilyDataError } from './family-errors';
 import { RefusalError, refusalBody } from './refusal';
+import { storageRefusal } from './storage-health';
 
 const log = logger('api');
 
@@ -55,6 +56,13 @@ export function errorResponse(
   if (isFamilyDataError(error)) {
     log.warn(fallbackMessage, error.message);
     return NextResponse.json({ error: error.message }, { status: error.status });
+  }
+  // A save that failed because the folder refuses or the disk is full says
+  // so, in words the surface can translate, instead of "try again".
+  const storage = storageRefusal(error);
+  if (storage) {
+    log.error(fallbackMessage, error);
+    return refusalResponse(storage);
   }
   // A failed command's stderr says more than Node's "Command failed: ..." line.
   const detail = execStderr(error) ?? (error instanceof Error ? error.message : undefined);
@@ -126,6 +134,9 @@ export function publicErrorResponse(
   if (error instanceof RefusalError) {
     return NextResponse.json({ error: error.message, code: error.code, ...(error.params ? { params: error.params } : {}) }, { status: error.status });
   }
+  // The refusal's own sentence names no path, so it is safe here too.
+  const storage = storageRefusal(error);
+  if (storage) return NextResponse.json({ error: storage.message, code: storage.code }, { status: storage.status });
   return NextResponse.json({ error: fallbackMessage }, { status });
 }
 

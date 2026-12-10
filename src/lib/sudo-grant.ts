@@ -16,6 +16,7 @@ import { spawn } from 'child_process';
 import { NextResponse } from 'next/server';
 import { getAppDir, appScriptPath } from './app-dir';
 import { parseLastLineObject } from './script-output';
+import { getHostCapabilities, hostUnavailableBody } from './host-capabilities';
 
 const SCRIPT_TIMEOUT_MS = 30_000;
 
@@ -135,6 +136,11 @@ export async function grantSudo(password: string): Promise<SudoGrantResult> {
  * turns into its password prompt.
  */
 export async function requireSudo(): Promise<NextResponse | null> {
+  // No password can help an install that does not own its computer, so it is
+  // told that and never shown the prompt.
+  if (!getHostCapabilities().systemSettings) {
+    return NextResponse.json(hostUnavailableBody(), { status: 409 });
+  }
   const result = await ensureSudo();
   if (result.ok) return null;
   return NextResponse.json(

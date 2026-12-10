@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { withAuth, parseTagParam } from '@/lib/api-utils';
 import { UPGRADE_RUNNING_CODE } from '@/lib/upgrade-refusal';
+import { getHostCapabilities, hostUnavailableBody } from '@/lib/host-capabilities';
 
 /**
  * Factory for upgrade/rollback POST handlers that share the same
@@ -11,6 +12,12 @@ export function createTagActionRoute(
   opts: { busyCheck: () => boolean; verb: string; errorMsg: string },
 ) {
   return withAuth(async (request: NextRequest) => {
+    // An install that is updated from outside (the Docker image) starts
+    // nothing: a half-run update inside a container leaves new data on old
+    // code the next time the container is replaced.
+    if (!getHostCapabilities().selfUpdate) {
+      return NextResponse.json(hostUnavailableBody(), { status: 409 });
+    }
     if (opts.busyCheck()) {
       return NextResponse.json(
         { error: 'An upgrade is already in progress', code: UPGRADE_RUNNING_CODE },

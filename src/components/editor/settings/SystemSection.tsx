@@ -25,6 +25,9 @@ interface Props {
   onRollback: (tag: string, currentVersion: string | null) => void;
 }
 
+/** Where the steps for updating a Docker install are written down. */
+const DOCKER_UPDATE_HELP_URL = 'https://github.com/home-screens/home-screens#running-in-docker-community-limited';
+
 /** How many past versions the rollback list offers before "show all". */
 const VISIBLE_ROLLBACK_TAGS = 3;
 
@@ -79,6 +82,13 @@ export default function SystemSection({ onUpgrade, onRollback }: Props) {
     />
   );
 
+  // What this install can do to its own computer. A Docker install is
+  // updated and restarted from outside, so the controls that would only be
+  // refused are left out and the page says where to do it instead.
+  const canSelfUpdate = versionInfo?.capabilities?.selfUpdate ?? true;
+  const canRestartDevice = versionInfo?.capabilities?.restartDevice ?? true;
+  const inDocker = versionInfo?.capabilities?.install === 'docker';
+
   const allTags = versionInfo?.tags ?? [];
   const visibleTags = showAllTags ? allTags : allTags.slice(0, VISIBLE_ROLLBACK_TAGS);
   const hiddenTagCount = allTags.length - visibleTags.length;
@@ -132,7 +142,9 @@ export default function SystemSection({ onUpgrade, onRollback }: Props) {
   // The two cases where the channel has something newer or older but nothing
   // may be offered: the step it needs is missing, or the step back would
   // strand the saved settings. Both explain instead of showing a button.
-  const withheld: { title: string; line: string } | null = versionInfo.missingStep && versionInfo.requiredStepFor
+  const withheld: { title: string; line: string } | null = !canSelfUpdate
+    ? null
+    : versionInfo.missingStep && versionInfo.requiredStepFor
     ? {
         title: t('settings.systemPage.updateAvailable.stepMissingTitle', { next: versionInfo.requiredStepFor }),
         line: t('settings.systemPage.updateAvailable.stepMissingLine', { next: versionInfo.requiredStepFor, version: versionInfo.missingStep }),
@@ -167,6 +179,11 @@ export default function SystemSection({ onUpgrade, onRollback }: Props) {
               {versionInfo.currentChannel !== 'stable' && (
                 <StatusPill tone="warning" size="sm" data-testid="system-build-badge">
                   {t(`settings.systemPage.version.${versionInfo.currentChannel}BuildBadge`)}
+                </StatusPill>
+              )}
+              {inDocker && (
+                <StatusPill tone="neutral" size="sm" data-testid="system-docker-badge">
+                  {t('settings.systemPage.version.dockerBadge')}
                 </StatusPill>
               )}
             </p>
@@ -211,7 +228,38 @@ export default function SystemSection({ onUpgrade, onRollback }: Props) {
           </Notice>
         )}
 
-        {versionInfo.updateAvailable && versionInfo.latest && (
+        {/* Nothing here can install it, so the notice says where that is done
+            and carries no button. A step back is never offered: the image
+            decides the version. */}
+        {versionInfo.updateAvailable && versionInfo.latest && !canSelfUpdate && !versionInfo.isDowngrade && (
+          <Notice
+            tone="info"
+            testId="system-update-elsewhere"
+            className="mt-3"
+            title={t('settings.systemPage.updateElsewhere.title', { version: versionInfo.latest })}
+          >
+            <p>{t('settings.systemPage.updateElsewhere.line')}</p>
+            <p className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1">
+              <a
+                href={DOCKER_UPDATE_HELP_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-hs-accent hover:text-hs-accent-hover underline underline-offset-2"
+              >
+                {t('settings.systemPage.updateElsewhere.howLink')}
+              </a>
+              <button
+                type="button"
+                onClick={handleOpenChangelog}
+                className="text-hs-accent hover:text-hs-accent-hover underline underline-offset-2"
+              >
+                {t('settings.systemPage.updateElsewhere.whatsNew')}
+              </button>
+            </p>
+          </Notice>
+        )}
+
+        {versionInfo.updateAvailable && versionInfo.latest && canSelfUpdate && (
           <Notice
             tone={bannerIsWarning ? 'warning' : 'info'}
             testId="system-update-banner"
@@ -241,7 +289,7 @@ export default function SystemSection({ onUpgrade, onRollback }: Props) {
 
         {/* No resolved release means the lookup never got an answer (GitHub
             unreachable, no tags), which is not the same as being current. */}
-        {!versionInfo.updateAvailable && !withheld && versionInfo.latest !== null && (
+        {(!versionInfo.updateAvailable || (!canSelfUpdate && versionInfo.isDowngrade)) && !withheld && versionInfo.latest !== null && (
           <p className="text-xs text-hs-success/80 mt-2 flex items-center gap-1.5">
             <StatusDot tone="success" size="sm" />
             {t('settings.systemPage.upToDate')}
@@ -311,6 +359,7 @@ export default function SystemSection({ onUpgrade, onRollback }: Props) {
           onto them early. Test builds are a developer control and hide
           behind advanced mode, except that a device already on them keeps
           the option visible so it can always be switched off. */}
+      {canSelfUpdate && (
       <section data-field-id="system.updateChannel">
         <SettingsSectionHeading>
           {t('settings.systemPage.channel.heading')}
@@ -354,11 +403,12 @@ export default function SystemSection({ onUpgrade, onRollback }: Props) {
           </p>
         )}
       </section>
+      )}
 
       {/* Installing by itself is for people who have opted into the developer
           controls. Hiding the section does not switch it off; the Advanced
           help line says so while it is on. */}
-      {advancedMode && (
+      {advancedMode && canSelfUpdate && (
         <AutoUpdateSection
           info={versionInfo.autoUpdate}
           currentVersion={versionInfo.current}
@@ -434,7 +484,7 @@ export default function SystemSection({ onUpgrade, onRollback }: Props) {
       </section>
 
       {/* Version History / Rollback */}
-      {versionInfo.tags.length > 0 && (
+      {canSelfUpdate && versionInfo.tags.length > 0 && (
         <section data-field-id="system.rollback">
           <SettingsSectionHeading>
             {t('settings.systemPage.history.heading')}
@@ -522,19 +572,21 @@ export default function SystemSection({ onUpgrade, onRollback }: Props) {
           >
             {t('settings.systemPage.actions.restartService')}
           </Button>
-          <Button
-            variant="danger"
-            size="sm"
-            onClick={() => handlePowerAction('reboot')}
-            disabled={powerBusy}
-            data-field-id="system.rebootSystem"
-          >
-            {t('settings.systemPage.actions.rebootSystem')}
-          </Button>
+          {canRestartDevice && (
+            <Button
+              variant="danger"
+              size="sm"
+              onClick={() => handlePowerAction('reboot')}
+              disabled={powerBusy}
+              data-field-id="system.rebootSystem"
+            >
+              {t('settings.systemPage.actions.rebootSystem')}
+            </Button>
+          )}
         </div>
         {powerStatusFor('actions')}
         <FieldHint className="mt-2">
-          {t('settings.systemPage.actions.help')}
+          {inDocker ? t('settings.systemPage.actions.dockerHelp') : t('settings.systemPage.actions.help')}
         </FieldHint>
       </section>
 
@@ -548,7 +600,7 @@ export default function SystemSection({ onUpgrade, onRollback }: Props) {
             <p className="text-sm text-hs-text-primary">{t('settings.systemPage.advanced.toggleLabel')}</p>
             <FieldHint id="system-advanced-help" className="mt-0.5">
               {t('settings.systemPage.advanced.help')}
-              {autoUpdate.enabled && <> {t('settings.systemPage.advanced.autoUpdateNote')}</>}
+              {autoUpdate.enabled && canSelfUpdate && <> {t('settings.systemPage.advanced.autoUpdateNote')}</>}
             </FieldHint>
           </div>
           <Switch
@@ -600,6 +652,23 @@ function PowerStatusLine({
             ? t('settings.systemPage.powerStatus.rebootScheduled')
             : t('settings.systemPage.powerStatus.restartScheduled')}
         </p>
+      );
+    case 'back':
+      return (
+        <p className="text-xs text-hs-success mt-2" role="status">
+          {t('settings.systemPage.powerStatus.back')}
+        </p>
+      );
+    case 'not-back':
+      return (
+        <Notice
+          tone="warning"
+          className="mt-2"
+          testId="system-restart-not-back"
+          title={t('settings.systemPage.powerStatus.notBackTitle')}
+        >
+          {t('settings.systemPage.powerStatus.notBackLine')}
+        </Notice>
       );
     case 'needs-password':
       return <SudoPasswordPrompt compact onGranted={onPasswordGranted} onCancel={onPasswordCancel} />;

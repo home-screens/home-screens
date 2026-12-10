@@ -644,7 +644,8 @@
         "button": "Stil hubben på {zone}",
         "settingButton": "Ændrer…",
         "success": "Hubbens ur passer nu med dine skærme.",
-        "error": "Kunne ikke ændre uret i Home Screens. Prøv igen."
+        "error": "Kunne ikke ændre uret i Home Screens. Prøv igen.",
+        "dockerMessage": "Hubbens eget ur står på {zone}. I Docker kommer det fra TZ-linjen i din compose-fil. Sæt den til {timezone}, og start containeren igen."
       }
     },
     "calendarPage": {
@@ -2020,7 +2021,11 @@
         "testButton": "Test forbindelsen",
         "testingButton": "Tester…"
       },
-      "description": "Det Wi-Fi og den netværksadresse, denne enhed bruger."
+      "description": "Det Wi-Fi og den netværksadresse, denne enhed bruger.",
+      "setElsewhere": {
+        "message": "Wi-Fi, netværksadressen og enhedens navn hører til den computer, der kører Docker, så de indstilles dér og ikke her.",
+        "address": "Skærme når Home Screens på den computers adresse, på den port du valgte til containeren."
+      }
     },
     "mealsPage": {
       "loading": "Indlæser indstillinger for måltider…",
@@ -2106,7 +2111,8 @@
         "currentLabel": "Du bruger version {version}",
         "rcBuildBadge": "Udgivelseskandidat",
         "betaBuildBadge": "Beta-build",
-        "nightlyBuildBadge": "Test-build"
+        "nightlyBuildBadge": "Test-build",
+        "dockerBadge": "Docker"
       },
       "upgradeInProgress": {
         "title": "En opdatering er i gang",
@@ -2245,14 +2251,24 @@
         "heading": "Hvis noget ser ud til at hænge",
         "restartService": "Genstart Home Screens",
         "rebootSystem": "Genstart hele enheden",
-        "help": "At genstarte Home Screens genindlæser appen og tager et par sekunder. At genstarte enheden tager et minut eller to."
+        "help": "At genstarte Home Screens genindlæser appen og tager et par sekunder. At genstarte enheden tager et minut eller to.",
+        "dockerHelp": "Home Screens stopper, og Docker starter det igen, hvilket tager et par sekunder. Det kræver, at containeren er sat til at genstarte af sig selv (restart: unless-stopped, som i eksempelfilen). Hele computeren genstarter du på den computer, der kører Docker."
       },
       "powerStatus": {
         "restartScheduled": "Home Screens genstarter. Siden genindlæses om et øjeblik…",
         "rebootScheduled": "Enheden genstarter. Væggen er tilbage om et minut eller to…",
-        "processing": "Arbejder…"
+        "processing": "Arbejder…",
+        "back": "Home Screens er tilbage.",
+        "notBackTitle": "Home Screens er ikke kommet tilbage endnu",
+        "notBackLine": "Docker er måske ikke sat til at starte det igen. Start containeren fra den computer, der kører Docker."
       },
-      "description": "Hold Home Screens opdateret, og gå tilbage hvis en opdatering giver problemer."
+      "description": "Hold Home Screens opdateret, og gå tilbage hvis en opdatering giver problemer.",
+      "updateElsewhere": {
+        "title": "Version {version} er klar",
+        "line": "Denne kopi af Home Screens kører i Docker, så den opdateres fra den computer, der kører Docker: byg imaget igen, og start containeren igen. Dine indstillinger følger med.",
+        "howLink": "Sådan opdaterer du i Docker",
+        "whatsNew": "Nyheder"
+      }
     },
     "profilesPage": {
       "heading": "Profiler",
@@ -3146,6 +3162,10 @@
       "unreachableTitle": "Kan ikke få kontakt til {name}",
       "unreachableBody": "Tjek, at den er tændt, og at adressen under {place} er rigtig.",
       "openPlace": "Åbn {place}"
+    },
+    "hubScreenElsewhere": {
+      "heading": "Rotation og berøring",
+      "message": "At dreje billedet og justere berøring indstilles på den enhed, der viser skærmen, fordi der ikke er sluttet en skærm til denne hub."
     }
   },
   "backgroundPicker": {
@@ -6077,7 +6097,8 @@
   "updateAvailable": {
     "message": "Opdatering tilgængelig: v{version}",
     "updateButton": "Opdater nu",
-    "dismiss": "Afvis"
+    "dismiss": "Afvis",
+    "seeHowButton": "Se hvordan"
   },
   "statusDot": {
     "configured": "Konfigureret",

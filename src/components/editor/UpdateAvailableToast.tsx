@@ -16,6 +16,7 @@ export default function UpdateAvailableToast() {
 
   const enabled = useEditorStore((s) => s.config?.settings?.updateNotification?.enabled ?? false);
   const channel = useEditorStore((s) => parseUpdateChannel(s.config?.settings?.updateChannel));
+  const canSelfUpdate = useEditorStore((s) => s.hostCapabilities.selfUpdate);
 
   const { shouldShow, latestVersion, handleDismiss } = useUpdateNotification({
     enabled,
@@ -31,8 +32,9 @@ export default function UpdateAvailableToast() {
       tone="warning"
       message={t('updateAvailable.message', { version: latestVersion })}
       action={{
-        label: t('updateAvailable.updateButton'),
-        icon: Download,
+        // Where nothing here can install it, the button only shows the way.
+        label: canSelfUpdate ? t('updateAvailable.updateButton') : t('updateAvailable.seeHowButton'),
+        icon: canSelfUpdate ? Download : undefined,
         onClick: () => router.push(settingsPath({ kind: 'defaults', page: 'system' })),
       }}
       onDismiss={handleDismiss}

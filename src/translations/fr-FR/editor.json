@@ -644,7 +644,8 @@
         "button": "Régler le hub sur {zone}",
         "settingButton": "Modification…",
         "success": "L'horloge du hub correspond maintenant à vos écrans.",
-        "error": "Impossible de modifier l'horloge de Home Screens. Réessayez."
+        "error": "Impossible de modifier l'horloge de Home Screens. Réessayez.",
+        "dockerMessage": "L'horloge du hub est réglée sur {zone}. Dans Docker, cela vient de la ligne TZ de votre fichier compose. Mettez-y {timezone} et relancez le conteneur."
       }
     },
     "calendarPage": {
@@ -2020,7 +2021,11 @@
         "testButton": "Tester la connexion",
         "testingButton": "Test en cours…"
       },
-      "description": "Le Wi-Fi et l'adresse réseau qu'utilise cet appareil."
+      "description": "Le Wi-Fi et l'adresse réseau qu'utilise cet appareil.",
+      "setElsewhere": {
+        "message": "Le Wi-Fi, l'adresse réseau et le nom de l'appareil appartiennent à l'ordinateur qui fait tourner Docker. Ils se règlent là-bas et non ici.",
+        "address": "Les écrans joignent Home Screens à l'adresse de cet ordinateur, sur le port que vous avez choisi pour le conteneur."
+      }
     },
     "mealsPage": {
       "loading": "Chargement des paramètres des repas…",
@@ -2106,7 +2111,8 @@
         "currentLabel": "Vous êtes en version {version}",
         "rcBuildBadge": "Version candidate",
         "betaBuildBadge": "Build bêta",
-        "nightlyBuildBadge": "Build de test"
+        "nightlyBuildBadge": "Build de test",
+        "dockerBadge": "Docker"
       },
       "upgradeInProgress": {
         "title": "Une mise à jour est en cours",
@@ -2245,14 +2251,24 @@
         "heading": "Si quelque chose semble bloqué",
         "restartService": "Redémarrer Home Screens",
         "rebootSystem": "Redémarrer tout l'appareil",
-        "help": "Redémarrer Home Screens recharge l'application en quelques secondes. Redémarrer l'appareil prend une minute ou deux."
+        "help": "Redémarrer Home Screens recharge l'application en quelques secondes. Redémarrer l'appareil prend une minute ou deux.",
+        "dockerHelp": "Home Screens s'arrête et Docker le relance, ce qui prend quelques secondes. Il faut pour cela que le conteneur soit réglé pour redémarrer tout seul (restart: unless-stopped, comme dans le fichier d'exemple). Pour redémarrer tout l'ordinateur, faites-le sur l'ordinateur qui fait tourner Docker."
       },
       "powerStatus": {
         "restartScheduled": "Home Screens redémarre. Cette page se recharge dans un instant…",
         "rebootScheduled": "L'appareil redémarre. Le mur revient dans une minute ou deux…",
-        "processing": "En cours…"
+        "processing": "En cours…",
+        "back": "Home Screens est de retour.",
+        "notBackTitle": "Home Screens n'est pas encore revenu",
+        "notBackLine": "Docker n'est peut-être pas réglé pour le relancer. Démarrez le conteneur depuis l'ordinateur qui fait tourner Docker."
       },
-      "description": "Gardez Home Screens à jour, et revenez en arrière si une mise à jour pose problème."
+      "description": "Gardez Home Screens à jour, et revenez en arrière si une mise à jour pose problème.",
+      "updateElsewhere": {
+        "title": "La version {version} est prête",
+        "line": "Cette copie de Home Screens tourne dans Docker, elle se met donc à jour depuis l'ordinateur qui fait tourner Docker : reconstruisez l'image et relancez le conteneur. Vos réglages sont conservés.",
+        "howLink": "Comment mettre à jour dans Docker",
+        "whatsNew": "Nouveautés"
+      }
     },
     "profilesPage": {
       "heading": "Profils",
@@ -3146,6 +3162,10 @@
       "unreachableTitle": "Impossible de joindre {name}",
       "unreachableBody": "Vérifiez qu'il est allumé et que son adresse dans {place} est correcte.",
       "openPlace": "Ouvrir {place}"
+    },
+    "hubScreenElsewhere": {
+      "heading": "Rotation et tactile",
+      "message": "La rotation de l'image et l'alignement du tactile se règlent sur l'appareil qui affiche l'écran, car aucun écran n'est branché sur ce hub."
     }
   },
   "backgroundPicker": {
@@ -6077,7 +6097,8 @@
   "updateAvailable": {
     "message": "Mise à jour disponible : v{version}",
     "updateButton": "Mettre à jour maintenant",
-    "dismiss": "Fermer"
+    "dismiss": "Fermer",
+    "seeHowButton": "Voir comment"
   },
   "statusDot": {
     "configured": "Configuré",

@@ -1,3 +1,4 @@
+import { getInstallType, type HostCapabilities } from './host-capabilities';
 import { execFile } from 'child_process';
 import { promises as fs } from 'fs';
 import path from 'path';
@@ -56,10 +57,13 @@ export interface VersionInfo {
   missingStep: string | null;
   /** The newest release is a step back that cannot read the local settings. */
   blockedDowngrade: string | null;
-  installedVia: 'git' | 'tarball' | 'unknown';
+  /** `docker` is the image, which is updated by replacing it, never from inside. */
+  installedVia: InstalledVia;
   /** Git branch for git installs, `release` for tarballs, `unknown` otherwise. */
   branch: string;
 }
+
+export type InstalledVia = 'git' | 'tarball' | 'docker' | 'unknown';
 
 export interface TagInfo {
   tag: string;
@@ -85,6 +89,8 @@ export interface VersionResponse extends VersionInfo {
   localSchema: number | null;
   /** The automatic update setting, its last run and when the next one is. */
   autoUpdate: AutoUpdateInfo;
+  /** What this install can do to the computer it runs on. */
+  capabilities: HostCapabilities;
 }
 
 /** One entry in GET /api/system/changelog's `releases` array. Shared with
@@ -546,7 +552,10 @@ export async function getVersionTags(options?: VersionLookupOptions): Promise<Ta
 }
 
 /** Detect how the app was installed */
-async function detectInstallMethod(): Promise<'git' | 'tarball' | 'unknown'> {
+async function detectInstallMethod(): Promise<InstalledVia> {
+  // The image says what it is. Its tree looks like a release tarball's, and
+  // read as one it would be offered updates it has no way to install.
+  if (getInstallType() === 'docker') return 'docker';
   if (await isGitRepo()) return 'git';
   const cwd = process.cwd();
   // Tarball installs have server.js at root but no .git
@@ -580,7 +589,7 @@ export function buildVersionInfo(
   tags: TagInfo[],
   current: string,
   commit: string,
-  installedVia: 'git' | 'tarball' | 'unknown',
+  installedVia: InstalledVia,
   branch: string,
   channel: UpdateChannel,
   resolution: InstallTargetResolution<TagInfo> = newestWins(tags),

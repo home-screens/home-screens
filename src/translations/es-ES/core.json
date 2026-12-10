@@ -3,6 +3,9 @@
     "hubUnreachable": "No se pudo conectar con Home Screens, así que eso no se guardó. Comprueba la conexión e inténtalo de nuevo.",
     "saveFailed": "No se pudo guardar. Inténtalo de nuevo.",
     "failed": "Algo salió mal. Inténtalo de nuevo.",
+    "host": {
+      "unavailable": "Esta instalación de Home Screens funciona en Docker, así que eso se hace en el ordenador donde está Docker."
+    },
     "lists": {
       "nameRequired": "Ponle un nombre a la lista.",
       "nameTooLong": "El nombre de una lista puede tener hasta {max} caracteres.",
@@ -147,6 +150,10 @@
       "notABackup": "Ese archivo no es una copia de seguridad de Home Screens.",
       "noRoom": "No hay espacio suficiente en Home Screens para esta copia de seguridad.",
       "noRoomForPictures": "No hay espacio suficiente en Home Screens para las imágenes de esta copia de seguridad."
+    },
+    "storage": {
+      "cannotWrite": "Home Screens no puede guardar nada ahora mismo porque no se le deja escribir en su carpeta de datos.",
+      "full": "Home Screens no puede guardar nada ahora mismo porque su almacenamiento está lleno. Libera algo de espacio y volverá a guardar."
     }
   },
   "today": "Hoy",
@@ -908,5 +915,9 @@
   },
   "hubReach": {
     "lostSince": "No se puede conectar con Home Screens desde las {time}"
+  },
+  "storageProblem": {
+    "dockerFix": "Haz que las carpetas data y backgrounds pertenezcan al usuario 1000, o indica user: en tu archivo compose, y luego inicia el contenedor otra vez.",
+    "deviceFix": "Reinicia el dispositivo. Si sigue pasando, puede que la tarjeta de memoria se esté gastando."
   }
 }

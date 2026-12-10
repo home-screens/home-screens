@@ -1,3 +1,4 @@
+import type { HostCapabilities } from '@/lib/host-capabilities';
 import type { StoreApi } from 'zustand';
 import type { RotationUpdate } from '@/lib/screen-background';
 import type {
@@ -63,6 +64,12 @@ export interface EditorCoreState extends EditorSelection {
    */
   hubTimezone: string | null;
   /**
+   * What this install can do to the computer it runs on, from the config
+   * response (`HOST_CAPABILITIES_HEADER`). A device that can do everything
+   * until the first load.
+   */
+  hostCapabilities: HostCapabilities;
+  /**
    * Set when a save was refused because the config changed somewhere else
    * (another editor, a phone, a remote profile switch). Auto-save stays off
    * until the user picks a side via `resolveSaveConflict`.
@@ -98,7 +105,8 @@ export interface EditorCoreState extends EditorSelection {
   _lastHistoryActionKey: string;
 }
 
-export type SaveErrorKind = 'validation' | 'network' | 'server' | 'conflict';
+/** `storage`: the hub cannot write its data folder; `saveError` then holds the refusal code. */
+export type SaveErrorKind = 'validation' | 'network' | 'server' | 'conflict' | 'storage';
 
 export interface SaveConflict {
   /** The config as it is on the hub now. */

@@ -1,4 +1,5 @@
 import { readFileSync } from 'fs';
+import { getHostCapabilities } from './host-capabilities';
 import os from 'os';
 import { readConfigCached } from './config-cache';
 import { logger } from './logger';
@@ -110,7 +111,9 @@ async function restoreSettingChange(): Promise<void> {
 
 /** Only an installed production server updates itself. E2E sets the kill switch. */
 function schedulerAllowed(): boolean {
-  return process.env.NODE_ENV === 'production' && process.env.HS_DISABLE_AUTO_UPDATE !== '1';
+  return process.env.NODE_ENV === 'production'
+    && process.env.HS_DISABLE_AUTO_UPDATE !== '1'
+    && getHostCapabilities().selfUpdate;
 }
 
 /** Called once from the boot hook. Safe to call again; only the first call starts anything. */

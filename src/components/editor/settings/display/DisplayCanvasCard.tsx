@@ -41,6 +41,10 @@ export default function DisplayCanvasCard({ config, display }: DisplayCanvasCard
   // only manages its own: the display that /display renders. A display-only
   // Pi keeps its own labwc config, so the row would promise nothing there.
   const isHubScreen = findMainDisplay(config.displays)?.id === display.id;
+  // A hub in Docker has no screen plugged in, so for its own display there is
+  // nothing to turn or line up: the device showing it does that.
+  const hubHasScreen = useEditorStore((s) => s.hostCapabilities.hubScreen);
+  const setOnTheDevice = isHubScreen && !hubHasScreen;
 
   return (
     <div className="mb-5">
@@ -81,6 +85,15 @@ export default function DisplayCanvasCard({ config, display }: DisplayCanvasCard
             {t('settings.perDisplayPage.display.resolutionHelp')}
           </FieldHint>
         </div>
+        {setOnTheDevice && (
+          <div className="px-4 py-3.5" data-testid="hub-screen-elsewhere">
+            <div className="text-xs text-hs-text-muted mb-1">
+              {t('settings.hubScreenElsewhere.heading')}
+            </div>
+            <FieldHint>{t('settings.hubScreenElsewhere.message')}</FieldHint>
+          </div>
+        )}
+        {!setOnTheDevice && (
         <div className={`px-4 py-3.5${isHubScreen ? ' border-b border-hs-border' : ''}`}>
           <div className="flex items-center justify-between mb-2">
             <div className="text-xs text-hs-text-muted">
@@ -101,7 +114,8 @@ export default function DisplayCanvasCard({ config, display }: DisplayCanvasCard
             <option value="270">{t('settings.perDisplayPage.display.rotationOption270')}</option>
           </select>
         </div>
-        {isHubScreen && (
+        )}
+        {isHubScreen && !setOnTheDevice && (
           <div className="px-4 py-3.5" data-field-id="display.touchAlignment">
             <div className="flex items-center justify-between mb-2">
               <div className="text-xs text-hs-text-muted">

@@ -748,7 +748,8 @@
         "description": "Lost de meeste haperingen op. Je instellingen blijven bewaard.",
         "confirmTitle": "Home Screens opnieuw starten?",
         "confirmBody": "De muur gaat even op zwart en deze afstandsbediening maakt over ongeveer 20 seconden weer verbinding.",
-        "confirmButton": "Opnieuw starten"
+        "confirmButton": "Opnieuw starten",
+        "dockerDescription": "Duurt een paar seconden. Docker start het weer."
       },
       "reboot": {
         "label": "Alles opnieuw opstarten",

@@ -748,7 +748,8 @@
         "description": "Løser de fleste hikke. Intet af det, du har sat op, går tabt.",
         "confirmTitle": "Genstart Home Screens?",
         "confirmBody": "Væggen bliver sort et øjeblik, og denne fjernbetjening forbinder igen om cirka 20 sekunder.",
-        "confirmButton": "Genstart"
+        "confirmButton": "Genstart",
+        "dockerDescription": "Tager et par sekunder. Docker starter det igen."
       },
       "reboot": {
         "label": "Genstart alt",

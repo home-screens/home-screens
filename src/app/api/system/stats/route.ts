@@ -1,3 +1,4 @@
+import { getHostCapabilities } from '@/lib/host-capabilities';
 import { NextResponse } from 'next/server';
 import os from 'os';
 import { promises as fs } from 'fs';
@@ -99,6 +100,7 @@ export const GET = withAuth(async () => {
   const dataDirTotal = configSize + backupsSize + backgroundsSize;
 
   const payload: SystemStats = {
+    capabilities: getHostCapabilities(),
     disk: {
       total: diskStats.total,
       used: diskStats.used,

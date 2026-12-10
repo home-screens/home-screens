@@ -4,6 +4,7 @@ import { readConfig, updateConfigAtomic, configRevision } from '@/lib/config';
 import { readConfigCached } from '@/lib/config-cache';
 import { CONFIG_REVISION_HEADER } from '@/lib/config-revision';
 import { HUB_TIMEZONE_HEADER } from '@/lib/timezone';
+import { HOST_CAPABILITIES_HEADER, getHostCapabilities } from '@/lib/host-capabilities';
 import { hubTimezone } from '@/lib/household-day';
 import { settleTodoMigration } from '@/lib/todo-data';
 import { saveImportedConfig } from '@/lib/family-import';
@@ -56,7 +57,13 @@ export const GET = withDisplayAuth(async (request: NextRequest) => {
   // The revision is always the WHOLE document's hash, filtered response or
   // not: it is the editor's compare-and-swap token, and a hash over a scoped
   // body would never match what PUT compares against.
-  if (!displayId) return NextResponse.json(config, { headers: withRevision(config) });
+  // The editor also learns what this install can do to its own computer, so
+  // every Settings page can leave out what would only be refused.
+  if (!displayId) {
+    return NextResponse.json(config, {
+      headers: { ...withRevision(config), [HOST_CAPABILITIES_HEADER]: JSON.stringify(getHostCapabilities()) },
+    });
+  }
 
   const answers = answersFor(config);
   const zone = hubTimezone();

@@ -267,6 +267,7 @@ export default function SettingsSidebar({ onAddDisplay }: SettingsSidebarProps) 
       : config?.profiles ?? [];
   }, [config?.displays, config?.profiles, selectedDisplayId]);
 
+  const hostCapabilities = useEditorStore((s) => s.hostCapabilities);
   const fieldVisibility: SettingsFieldVisibilityContext = useMemo(
     () => ({
       advancedMode: config?.settings?.advancedMode ?? false,
@@ -294,8 +295,12 @@ export default function SettingsSidebar({ onAddDisplay }: SettingsSidebarProps) 
       // The interval slider is only on the page while the shared default
       // rotates (AppearanceCard); with no config yet, assume it does.
       rotationOn: (config?.settings?.rotationIntervalMs ?? 1) > 0,
+      selfUpdate: hostCapabilities.selfUpdate,
+      restartDevice: hostCapabilities.restartDevice,
+      systemSettings: hostCapabilities.systemSettings,
+      hubScreen: hostCapabilities.hubScreen,
     }),
-    [config?.settings?.advancedMode, config?.settings?.transitionEffect, config?.settings?.showPaginationDots, config?.settings?.rotationIntervalMs, config?.displays, profilesForSelectedDisplay, isMultiDisplay],
+    [hostCapabilities, config?.settings?.advancedMode, config?.settings?.transitionEffect, config?.settings?.showPaginationDots, config?.settings?.rotationIntervalMs, config?.displays, profilesForSelectedDisplay, isMultiDisplay],
   );
   const filteredFields = useMemo(
     () =>

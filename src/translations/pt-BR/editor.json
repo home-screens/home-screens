@@ -644,7 +644,8 @@
         "button": "Ajustar o hub para o {zone}",
         "settingButton": "Alterando…",
         "success": "O relógio do hub agora combina com suas telas.",
-        "error": "Não foi possível mudar o relógio do Home Screens. Tente de novo."
+        "error": "Não foi possível mudar o relógio do Home Screens. Tente de novo.",
+        "dockerMessage": "O relógio do hub está em {zone}. No Docker isso vem da linha TZ do seu arquivo compose. Coloque {timezone} e inicie o contêiner de novo."
       }
     },
     "calendarPage": {
@@ -2020,7 +2021,11 @@
         "testButton": "Testar conexão",
         "testingButton": "Testando…"
       },
-      "description": "O Wi-Fi e o endereço de rede que este aparelho usa."
+      "description": "O Wi-Fi e o endereço de rede que este aparelho usa.",
+      "setElsewhere": {
+        "message": "O Wi-Fi, o endereço de rede e o nome do dispositivo pertencem ao computador que roda o Docker, então são configurados lá e não aqui.",
+        "address": "As telas chegam ao Home Screens pelo endereço desse computador, na porta que você escolheu para o contêiner."
+      }
     },
     "mealsPage": {
       "loading": "Carregando configurações de refeições…",
@@ -2106,7 +2111,8 @@
         "currentLabel": "Você está na versão {version}",
         "rcBuildBadge": "Candidata a versão",
         "betaBuildBadge": "Build beta",
-        "nightlyBuildBadge": "Build de teste"
+        "nightlyBuildBadge": "Build de teste",
+        "dockerBadge": "Docker"
       },
       "upgradeInProgress": {
         "title": "Uma atualização está em andamento",
@@ -2245,14 +2251,24 @@
         "heading": "Se algo parecer travado",
         "restartService": "Reiniciar o Home Screens",
         "rebootSystem": "Reiniciar o aparelho todo",
-        "help": "Reiniciar o Home Screens recarrega o aplicativo e leva alguns segundos. Reiniciar o aparelho leva um ou dois minutos."
+        "help": "Reiniciar o Home Screens recarrega o aplicativo e leva alguns segundos. Reiniciar o aparelho leva um ou dois minutos.",
+        "dockerHelp": "O Home Screens para e o Docker o inicia de novo, o que leva alguns segundos. Para isso o contêiner precisa estar configurado para reiniciar sozinho (restart: unless-stopped, como no arquivo de exemplo). Para reiniciar o computador inteiro, faça isso no computador que roda o Docker."
       },
       "powerStatus": {
         "restartScheduled": "O Home Screens está reiniciando. Esta página recarrega em instantes…",
         "rebootScheduled": "O aparelho está reiniciando. O painel volta em um ou dois minutos…",
-        "processing": "Um momento…"
+        "processing": "Um momento…",
+        "back": "O Home Screens voltou.",
+        "notBackTitle": "O Home Screens ainda não voltou",
+        "notBackLine": "Talvez o Docker não esteja configurado para iniciá-lo de novo. Inicie o contêiner pelo computador que roda o Docker."
       },
-      "description": "Mantenha o Home Screens atualizado e volte atrás se uma atualização causar problemas."
+      "description": "Mantenha o Home Screens atualizado e volte atrás se uma atualização causar problemas.",
+      "updateElsewhere": {
+        "title": "A versão {version} está pronta",
+        "line": "Esta cópia do Home Screens roda no Docker, então ela é atualizada pelo computador que roda o Docker: recrie a imagem e inicie o contêiner de novo. Suas configurações continuam as mesmas.",
+        "howLink": "Como atualizar no Docker",
+        "whatsNew": "Novidades"
+      }
     },
     "profilesPage": {
       "heading": "Perfis",
@@ -3146,6 +3162,10 @@
       "unreachableTitle": "Não foi possível conectar ao {name}",
       "unreachableBody": "Confira se está ligado e se o endereço em {place} está certo.",
       "openPlace": "Abrir {place}"
+    },
+    "hubScreenElsewhere": {
+      "heading": "Rotação e toque",
+      "message": "Girar a imagem e alinhar o toque são configurados no dispositivo que mostra a tela, já que este hub não tem tela conectada."
     }
   },
   "backgroundPicker": {
@@ -6077,7 +6097,8 @@
   "updateAvailable": {
     "message": "Atualização disponível: v{version}",
     "updateButton": "Atualizar agora",
-    "dismiss": "Dispensar"
+    "dismiss": "Dispensar",
+    "seeHowButton": "Ver como"
   },
   "statusDot": {
     "configured": "Configurado",

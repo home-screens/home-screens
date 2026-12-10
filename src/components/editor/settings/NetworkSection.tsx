@@ -31,6 +31,7 @@ const POLL_INTERVAL_MS = 10_000;
 export default function NetworkSection() {
   const t = useTranslate('editor');
   const advancedMode = useEditorStore((s) => s.config?.settings?.advancedMode ?? false);
+  const canChangeNetwork = useEditorStore((s) => s.hostCapabilities.systemSettings);
   const [overview, setOverview] = useState<NetworkOverview | null>(null);
   const [loading, setLoading] = useState(true);
   const [selectedWifiIface, setSelectedWifiIface] = useState<string>('');
@@ -195,6 +196,30 @@ export default function NetworkSection() {
   const handleToggleIPSettings = useCallback((device: string) => {
     setOpenIPDevice((prev) => (prev === device ? null : device));
   }, []);
+
+  /* ── Set somewhere else ────────────────────── */
+
+  // In Docker the network belongs to the computer running it. The page stays
+  // in the sidebar and says so, so a setting from the docs never looks lost.
+  if (!canChangeNetwork) {
+    return (
+      <div className="space-y-0 divide-y divide-hs-border-strong [&>section]:py-5 [&>section:first-child]:pt-0 [&>section:last-child]:pb-0">
+        <section data-testid="network-set-elsewhere">
+          <SettingsSectionHeading>
+            {t('settings.networkPage.unavailable.heading')}
+          </SettingsSectionHeading>
+          <div className="rounded-lg bg-hs-card border border-hs-border p-4">
+            <p className="text-sm text-hs-text-secondary">
+              {t('settings.networkPage.setElsewhere.message')}
+            </p>
+            <FieldHint className="mt-1.5">
+              {t('settings.networkPage.setElsewhere.address')}
+            </FieldHint>
+          </div>
+        </section>
+      </div>
+    );
+  }
 
   /* ── Loading state ─────────────────────────── */
 

@@ -644,7 +644,8 @@
         "button": "Poner el hub en {zone}",
         "settingButton": "Cambiando…",
         "success": "El reloj del hub ya coincide con tus pantallas.",
-        "error": "No se pudo cambiar el reloj de Home Screens. Inténtalo de nuevo."
+        "error": "No se pudo cambiar el reloj de Home Screens. Inténtalo de nuevo.",
+        "dockerMessage": "El reloj del hub está en {zone}. En Docker eso viene de la línea TZ de tu archivo compose. Ponla en {timezone} e inicia el contenedor otra vez."
       }
     },
     "calendarPage": {
@@ -2020,7 +2021,11 @@
         "testButton": "Probar conexión",
         "testingButton": "Probando…"
       },
-      "description": "La Wi-Fi y la dirección de red que usa este dispositivo."
+      "description": "La Wi-Fi y la dirección de red que usa este dispositivo.",
+      "setElsewhere": {
+        "message": "El Wi-Fi, la dirección de red y el nombre del dispositivo pertenecen al ordenador donde funciona Docker, así que se configuran allí y no aquí.",
+        "address": "Las pantallas llegan a Home Screens en la dirección de ese ordenador, por el puerto que elegiste para el contenedor."
+      }
     },
     "mealsPage": {
       "loading": "Cargando ajustes de comidas…",
@@ -2106,7 +2111,8 @@
         "currentLabel": "Estás en la versión {version}",
         "rcBuildBadge": "Candidata a versión",
         "betaBuildBadge": "Compilación beta",
-        "nightlyBuildBadge": "Compilación de prueba"
+        "nightlyBuildBadge": "Compilación de prueba",
+        "dockerBadge": "Docker"
       },
       "upgradeInProgress": {
         "title": "Hay una actualización en marcha",
@@ -2245,14 +2251,24 @@
         "heading": "Si algo parece atascado",
         "restartService": "Reiniciar Home Screens",
         "rebootSystem": "Reiniciar todo el dispositivo",
-        "help": "Reiniciar Home Screens recarga la aplicación y tarda unos segundos. Reiniciar el dispositivo tarda uno o dos minutos."
+        "help": "Reiniciar Home Screens recarga la aplicación y tarda unos segundos. Reiniciar el dispositivo tarda uno o dos minutos.",
+        "dockerHelp": "Home Screens se detiene y Docker lo inicia otra vez, lo que tarda unos segundos. Para eso el contenedor tiene que estar configurado para reiniciarse solo (restart: unless-stopped, como en el archivo de ejemplo). Para reiniciar todo el ordenador, hazlo en el ordenador donde funciona Docker."
       },
       "powerStatus": {
         "restartScheduled": "Home Screens se está reiniciando. Esta página se recargará en un momento…",
         "rebootScheduled": "El dispositivo se está reiniciando. El monitor vuelve en uno o dos minutos…",
-        "processing": "Un momento…"
+        "processing": "Un momento…",
+        "back": "Home Screens ha vuelto.",
+        "notBackTitle": "Home Screens todavía no ha vuelto",
+        "notBackLine": "Puede que Docker no esté configurado para iniciarlo otra vez. Inicia el contenedor desde el ordenador donde funciona Docker."
       },
-      "description": "Mantén Home Screens al día y vuelve atrás si una actualización da problemas."
+      "description": "Mantén Home Screens al día y vuelve atrás si una actualización da problemas.",
+      "updateElsewhere": {
+        "title": "La versión {version} está lista",
+        "line": "Esta copia de Home Screens funciona en Docker, así que se actualiza desde el ordenador donde funciona Docker: vuelve a crear la imagen e inicia el contenedor otra vez. Tus ajustes se conservan.",
+        "howLink": "Cómo actualizar en Docker",
+        "whatsNew": "Novedades"
+      }
     },
     "profilesPage": {
       "heading": "Perfiles",
@@ -3146,6 +3162,10 @@
       "unreachableTitle": "No se puede conectar con {name}",
       "unreachableBody": "Comprueba que esté encendido y que su dirección en {place} sea correcta.",
       "openPlace": "Abrir {place}"
+    },
+    "hubScreenElsewhere": {
+      "heading": "Rotación y táctil",
+      "message": "Girar la imagen y alinear el táctil se configuran en el dispositivo que muestra la pantalla, porque este hub no tiene ninguna pantalla conectada."
     }
   },
   "backgroundPicker": {
@@ -6077,7 +6097,8 @@
   "updateAvailable": {
     "message": "Actualización disponible: v{version}",
     "updateButton": "Actualizar ahora",
-    "dismiss": "Descartar"
+    "dismiss": "Descartar",
+    "seeHowButton": "Ver cómo"
   },
   "statusDot": {
     "configured": "Configurado",

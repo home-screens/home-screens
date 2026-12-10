@@ -25,6 +25,22 @@ describe('createTagActionRoute', () => {
     });
   }
 
+  it('starts nothing where the install is updated from outside', async () => {
+    vi.stubEnv('HS_INSTALL_TYPE', 'docker');
+    const actionFn = vi.fn();
+    const handler = createTagActionRoute(actionFn, {
+      busyCheck: () => false,
+      verb: 'Upgrade',
+      errorMsg: 'Failed',
+    });
+
+    const res = await handler(postRequest({ tag: 'v1.0.0' }));
+    vi.unstubAllEnvs();
+    expect(res.status).toBe(409);
+    expect((await res.json()).code).toBe('host.unavailable');
+    expect(actionFn).not.toHaveBeenCalled();
+  });
+
   it('returns 409 when busy check returns true', async () => {
     const actionFn = vi.fn();
     const handler = createTagActionRoute(actionFn, {

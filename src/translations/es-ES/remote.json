@@ -748,7 +748,8 @@
         "description": "Arregla casi todos los fallos. No se pierde nada de lo que has configurado.",
         "confirmTitle": "¿Reiniciar Home Screens?",
         "confirmBody": "El monitor se queda en negro un momento y este mando se reconecta en unos 20 segundos.",
-        "confirmButton": "Reiniciar"
+        "confirmButton": "Reiniciar",
+        "dockerDescription": "Tarda unos segundos. Docker lo inicia otra vez."
       },
       "reboot": {
         "label": "Reiniciar todo",

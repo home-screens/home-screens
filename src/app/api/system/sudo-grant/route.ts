@@ -3,6 +3,7 @@ import type { NextRequest } from 'next/server';
 import { withAuth, createRateLimiter, getClientIP, parseJsonBody } from '@/lib/api-utils';
 import { grantSudo } from '@/lib/sudo-grant';
 import { audit } from '@/lib/audit';
+import { getHostCapabilities, hostUnavailableBody } from '@/lib/host-capabilities';
 
 export const dynamic = 'force-dynamic';
 
@@ -20,6 +21,9 @@ const limiter = createRateLimiter(5, WINDOW_MS);
  * never logged or stored.
  */
 export const POST = withAuth(async (request: NextRequest) => {
+  if (!getHostCapabilities().systemSettings) {
+    return NextResponse.json(hostUnavailableBody(), { status: 409 });
+  }
   const ip = getClientIP(request);
   if (limiter.isLimited(ip)) {
     const minutes = Math.max(1, Math.ceil(limiter.retryAfterMs(ip) / 60_000));

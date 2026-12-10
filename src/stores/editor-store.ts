@@ -1,3 +1,4 @@
+import { DEVICE_HOST_CAPABILITIES } from '@/lib/host-capabilities';
 import { create } from 'zustand';
 import { applyMutation, applyHistoryStep } from '@/stores/editor-save';
 import { syncEditorUrl } from '@/stores/editor-url';
@@ -56,6 +57,7 @@ export const useEditorStore = create<EditorState>((set, get) => {
     saveErrorKind: null,
     configRevision: null,
     hubTimezone: null,
+    hostCapabilities: DEVICE_HOST_CAPABILITIES,
     saveConflict: null,
     saveHeld: false,
     configGeneration: 0,

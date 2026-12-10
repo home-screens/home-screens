@@ -4,6 +4,7 @@ import { AlertCircle, Check, RefreshCw } from 'lucide-react';
 import { useEditorStore } from '@/stores/editor-store';
 import { useTranslate } from '@/i18n';
 import Button from '@/components/ui/Button';
+import { refusalKey } from '@/lib/hub-request';
 import { useRemoteConfigWatch } from '@/hooks/useRemoteConfigWatch';
 
 /**
@@ -65,6 +66,8 @@ export default function SaveStatus() {
       ? saveError
       : saveErrorKind === 'network'
         ? t('page.toolbar.reasonNetwork')
+        : saveErrorKind === 'storage'
+        ? tCore(refusalKey(saveError))
         : t('page.toolbar.reasonServer');
     body = (
       <span role="alert" className="flex min-w-0 items-center gap-1.5" data-testid="save-failed">

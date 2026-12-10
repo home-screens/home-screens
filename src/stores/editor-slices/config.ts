@@ -11,6 +11,7 @@ import { appendHistoryEntry, createPendingResave } from '@/stores/editor-save';
 import { syncEditorUrl } from '@/stores/editor-url';
 import { CONFIG_REVISION_HEADER } from '@/lib/config-revision';
 import { HUB_TIMEZONE_HEADER } from '@/lib/timezone';
+import { HOST_CAPABILITIES_HEADER, parseHostCapabilities } from '@/lib/host-capabilities';
 import { logger } from '@/lib/logger';
 import type { ConfigActions, EditorGet, EditorSet, SaveConflict, SaveErrorKind } from './types';
 
@@ -75,6 +76,7 @@ export function createConfigSlice(set: EditorSet, get: EditorGet): ConfigActions
         const config = withoutDanglingScreenRefs(loaded);
         const configRevision = readRevision(res);
         const hubTimezone = res.headers?.get?.(HUB_TIMEZONE_HEADER) || null;
+        const hostCapabilities = parseHostCapabilities(res.headers?.get?.(HOST_CAPABILITIES_HEADER));
 
         // Restore which display the editor was operating on from the URL.
         // Multi-display: default to 'main' when it exists, otherwise the first
@@ -104,6 +106,7 @@ export function createConfigSlice(set: EditorSet, get: EditorGet): ConfigActions
           config,
           configRevision,
           hubTimezone,
+          hostCapabilities,
           configGeneration: get().configGeneration + 1,
           loadError: null,
           saveConflict: null,
@@ -190,10 +193,12 @@ export function createConfigSlice(set: EditorSet, get: EditorGet): ConfigActions
           // visibility condition) instead of a generic failure; network errors
           // and non-JSON bodies keep the generic string below.
           let detail: string | null = null;
+          let storageCode: string | null = null;
           let theirs: ScreenConfiguration | null = null;
           try {
             const body = await res.json();
             if (body && typeof body.error === 'string' && body.error) detail = body.error;
+            if (body && typeof body.code === 'string' && body.code.startsWith('storage.')) storageCode = body.code;
             if (res.status === 409 && body && Array.isArray(body.config?.screens)) theirs = body.config;
           } catch { /* non-JSON error body */ }
           const theirRevision = readRevision(res);
@@ -203,6 +208,8 @@ export function createConfigSlice(set: EditorSet, get: EditorGet): ConfigActions
               saveConflict: { theirs, revision: theirRevision },
             });
           }
+          // The toolbar says this one in the household's language, from the code.
+          if (storageCode) throw saveFailure(storageCode, { saveDetail: storageCode, saveKind: 'storage' });
           throw saveFailure(detail ?? `Save failed: ${res.status}`, {
             saveDetail: detail ?? undefined,
             saveKind: res.status === 400 ? 'validation' : 'server',

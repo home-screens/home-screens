@@ -6,7 +6,7 @@
  * and invalid-action branches are exercised. Auth stubbed at `requireSession`.
  */
 
-import { describe, it, expect, beforeEach, vi } from 'vitest';
+import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 
 // The route asks for passwordless sudo before touching the system; ready by
 // default here, and a test can flip it to exercise the 409 that opens the
@@ -93,5 +93,39 @@ describe('POST /api/system/power', () => {
     expect(spawnMock).toHaveBeenCalledOnce();
     const [, args] = spawnMock.mock.calls[0];
     expect((args as string[]).join(' ')).toMatch(/sudo reboot/);
+  });
+
+  describe('in the Docker image', () => {
+    beforeEach(() => {
+      vi.stubEnv('HS_INSTALL_TYPE', 'docker');
+      sudoState.ready = false;
+    });
+    afterEach(() => {
+      vi.unstubAllEnvs();
+      vi.useRealTimers();
+      sudoState.ready = true;
+    });
+
+    it('refuses to restart the computer, with no password prompt', async () => {
+      const res = await POST(postRequest({ action: 'reboot' }));
+      expect(res.status).toBe(409);
+      const body = await res.json();
+      expect(body.code).toBe('host.unavailable');
+      expect(body.needsSudoPassword).toBeUndefined();
+      expect(spawnMock).not.toHaveBeenCalled();
+    });
+
+    it('restarts by ending the process with an error code, never through sudo', async () => {
+      vi.useFakeTimers();
+      const exit = vi.spyOn(process, 'exit').mockImplementation((() => undefined) as never);
+      const res = await POST(postRequest({ action: 'restart-service' }));
+      expect(res.status).toBe(200);
+      expect(exit).not.toHaveBeenCalled();
+      vi.advanceTimersByTime(2000);
+      expect(exit).toHaveBeenCalledTimes(1);
+      expect(exit.mock.calls[0][0]).not.toBe(0);
+      expect(spawnMock).not.toHaveBeenCalled();
+      exit.mockRestore();
+    });
   });
 });

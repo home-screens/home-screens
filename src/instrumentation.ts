@@ -14,6 +14,10 @@ export async function register(): Promise<void> {
     // power cut). Nothing else ever removes them.
     const { sweepStaleTempFiles } = await import('./lib/json-store');
     await sweepStaleTempFiles().catch(() => {});
+    // Find out now whether anything can be saved, so the editor and phone
+    // can say so before the first save fails.
+    const { checkStorage } = await import('./lib/storage-health');
+    await checkStorage().catch(() => {});
     // On a hub that already has a password, the first boot of a version
     // with walls is when the 30 days for existing walls to move over begin.
     const [{ isAuthEnabled }, { initWalls }] = await Promise.all([import('./lib/auth'), import('./lib/display-walls')]);

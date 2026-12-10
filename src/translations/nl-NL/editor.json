@@ -644,7 +644,8 @@
         "button": "De hub op {zone} zetten",
         "settingButton": "Bezig met wijzigen…",
         "success": "De klok van de hub komt nu overeen met je schermen.",
-        "error": "Kon de klok van Home Screens niet wijzigen. Probeer het opnieuw."
+        "error": "Kon de klok van Home Screens niet wijzigen. Probeer het opnieuw.",
+        "dockerMessage": "De eigen klok van de hub staat op {zone}. In Docker komt dat uit de TZ-regel in je compose-bestand. Zet die op {timezone} en start de container weer."
       }
     },
     "calendarPage": {
@@ -2020,7 +2021,11 @@
         "testButton": "Verbinding testen",
         "testingButton": "Testen…"
       },
-      "description": "De wifi en het netwerkadres die dit apparaat gebruikt."
+      "description": "De wifi en het netwerkadres die dit apparaat gebruikt.",
+      "setElsewhere": {
+        "message": "Wifi, het netwerkadres en de apparaatnaam horen bij de computer waarop Docker draait. Je stelt ze daar in en niet hier.",
+        "address": "Displays bereiken Home Screens op het adres van die computer, op de poort die je voor de container hebt gekozen."
+      }
     },
     "mealsPage": {
       "loading": "Maaltijdinstellingen laden…",
@@ -2106,7 +2111,8 @@
         "currentLabel": "Je gebruikt versie {version}",
         "rcBuildBadge": "Kandidaatversie",
         "betaBuildBadge": "Bètabuild",
-        "nightlyBuildBadge": "Testbuild"
+        "nightlyBuildBadge": "Testbuild",
+        "dockerBadge": "Docker"
       },
       "upgradeInProgress": {
         "title": "Er loopt een update",
@@ -2245,14 +2251,24 @@
         "heading": "Als er iets vastloopt",
         "restartService": "Home Screens opnieuw starten",
         "rebootSystem": "Het hele apparaat opnieuw starten",
-        "help": "Home Screens opnieuw starten laadt de app opnieuw en duurt een paar seconden. Het apparaat opnieuw starten duurt een minuut of twee."
+        "help": "Home Screens opnieuw starten laadt de app opnieuw en duurt een paar seconden. Het apparaat opnieuw starten duurt een minuut of twee.",
+        "dockerHelp": "Home Screens stopt en Docker start het weer, dat duurt een paar seconden. Daarvoor moet de container zo zijn ingesteld dat hij vanzelf opnieuw start (restart: unless-stopped, zoals in het voorbeeldbestand). De hele computer opnieuw starten doe je op de computer waarop Docker draait."
       },
       "powerStatus": {
         "restartScheduled": "Home Screens start opnieuw op. Deze pagina laadt zo opnieuw…",
         "rebootScheduled": "Het apparaat start opnieuw op. De muur is over een minuut of twee terug…",
-        "processing": "Bezig…"
+        "processing": "Bezig…",
+        "back": "Home Screens is er weer.",
+        "notBackTitle": "Home Screens is nog niet terug",
+        "notBackLine": "Misschien is Docker niet ingesteld om het weer te starten. Start de container op de computer waarop Docker draait."
       },
-      "description": "Houd Home Screens up-to-date en ga terug als een update problemen geeft."
+      "description": "Houd Home Screens up-to-date en ga terug als een update problemen geeft.",
+      "updateElsewhere": {
+        "title": "Versie {version} staat klaar",
+        "line": "Deze kopie van Home Screens draait in Docker en wordt daarom bijgewerkt op de computer waarop Docker draait: bouw de image opnieuw en start de container weer. Je instellingen blijven bewaard.",
+        "howLink": "Zo werk je bij in Docker",
+        "whatsNew": "Wat is er nieuw"
+      }
     },
     "profilesPage": {
       "heading": "Profielen",
@@ -3146,6 +3162,10 @@
       "unreachableTitle": "{name} is niet bereikbaar",
       "unreachableBody": "Controleer of het aanstaat en of het adres bij {place} klopt.",
       "openPlace": "{place} openen"
+    },
+    "hubScreenElsewhere": {
+      "heading": "Draaien en aanraken",
+      "message": "Het beeld draaien en aanraken uitlijnen stel je in op het apparaat dat het display toont, want op deze hub is geen scherm aangesloten."
     }
   },
   "backgroundPicker": {
@@ -6077,7 +6097,8 @@
   "updateAvailable": {
     "message": "Update beschikbaar: v{version}",
     "updateButton": "Nu bijwerken",
-    "dismiss": "Sluiten"
+    "dismiss": "Sluiten",
+    "seeHowButton": "Bekijk hoe"
   },
   "statusDot": {
     "configured": "Geconfigureerd",

@@ -111,12 +111,13 @@ Then open `http://<your-server>:3000/editor`.
 
 **What works:** the editor, the phone remote, every module, plugins, backups, and any browser (a laptop, tablet or TV) as a display.
 
-**What doesn't work in Docker.** These settings only make sense on a Raspberry Pi and will fail or do nothing:
-- Update, roll back, and automatic updates
-- Restart and reboot
-- Wi-Fi, hostname and network settings
-- Turning the screen off, and screen rotation (set these on the device showing the display)
-- Hardware stats
+**What is different in Docker.** Home Screens knows it runs in Docker and leaves out what only a Raspberry Pi can do, saying where to do it instead:
+- Updates: the editor still tells you when a new version is out, and you update from the computer running Docker (see below). Rolling back and automatic updates are not offered.
+- Restart: "Restart Home Screens" stops the app and Docker starts it again, so keep `restart: unless-stopped` in your compose file. Restarting the whole computer is done on that computer.
+- Wi-Fi, device name and network settings belong to the computer running Docker.
+- The time zone of the hub's own clock comes from `TZ` in your compose file.
+- Screen rotation and touch alignment are set on the device showing the display.
+- Hardware stats are not available.
 
 **Updating:** stop the container, copy your `data` and `backgrounds` folders somewhere safe, rebuild or pull the image, and start it again. Your settings upgrade themselves on first start. Don't go back to an older version without restoring the copy you made: older versions can't always read settings saved by newer ones.
 

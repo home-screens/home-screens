@@ -20,6 +20,11 @@ const log = logger('system-settings');
 
 export type PowerAction = 'reboot' | 'restart-service';
 
+/** How often the page asks whether a restarted hub is answering again. */
+const RESTART_POLL_MS = 2_000;
+/** How long a restart that Docker has to finish may take before the page says it has not come back. */
+const RESTART_WAIT_MS = 30_000;
+
 /**
  * Which control asked, so the outcome shows beside it: the "If something
  * seems stuck" buttons, or the restart-to-finish-updating notice at the top
@@ -31,6 +36,10 @@ export type PowerState =
   | { status: 'idle' }
   | { status: 'pending'; action: PowerAction; source: PowerSource }
   | { status: 'ok'; action: PowerAction; source: PowerSource }
+  /** A restart that something outside Home Screens has to finish (Docker starting the container again) did finish. */
+  | { status: 'back'; source: PowerSource }
+  /** The same restart, and Home Screens has not answered again in time. */
+  | { status: 'not-back'; source: PowerSource }
   /** The device answered that it needs its password first; the page shows the prompt, then asks again. */
   | { status: 'needs-password'; action: PowerAction; source: PowerSource }
   | { status: 'error'; message: string; source: PowerSource };
@@ -148,6 +157,46 @@ export function useSystemActions({ onUpgrade, onRollback }: Options): SystemActi
   useEffect(() => {
     if (showChangelog) fetchChangelog();
   }, [fetchChangelog, showChangelog]);
+
+  // In Docker a restart is Home Screens stopping and Docker starting it
+  // again, and Docker only does that when the container is set to restart by
+  // itself. So the page watches for the new process and says when it never
+  // comes, since nothing here can start it.
+  const restartOutsideHands = versionInfo?.capabilities?.install === 'docker';
+  const watchedRestart = restartOutsideHands && powerState.status === 'ok' && powerState.action === 'restart-service'
+    ? powerState.source
+    : null;
+  useEffect(() => {
+    if (!watchedRestart) return;
+    const pressedAt = Date.now();
+    let stopped = false;
+    const poll = setInterval(() => {
+      void (async () => {
+        try {
+          const res = await fetch('/api/health', { cache: 'no-store' });
+          if (!res.ok || stopped) return;
+          const body = await res.json() as { uptime?: number };
+          // An answer from a process younger than the press is the new one.
+          if (typeof body.uptime === 'number' && body.uptime < (Date.now() - pressedAt) / 1000) {
+            stopped = true;
+            setPowerState({ status: 'back', source: watchedRestart });
+          }
+        } catch {
+          // Down, which is what a restart looks like.
+        }
+      })();
+    }, RESTART_POLL_MS);
+    const giveUp = setTimeout(() => {
+      if (stopped) return;
+      stopped = true;
+      setPowerState({ status: 'not-back', source: watchedRestart });
+    }, RESTART_WAIT_MS);
+    return () => {
+      stopped = true;
+      clearInterval(poll);
+      clearTimeout(giveUp);
+    };
+  }, [watchedRestart]);
 
   function handleCheckUpdates() {
     setChecking(true);

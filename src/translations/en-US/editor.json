@@ -644,7 +644,8 @@
         "button": "Set the hub to {zone}",
         "settingButton": "Changing…",
         "success": "The hub's clock now matches your screens.",
-        "error": "Couldn't change the clock on Home Screens. Try again."
+        "error": "Couldn't change the clock on Home Screens. Try again.",
+        "dockerMessage": "The hub's own clock is on {zone}. In Docker that comes from the TZ line in your compose file. Set it to {timezone} and start the container again."
       }
     },
     "calendarPage": {
@@ -2020,7 +2021,11 @@
         "testButton": "Test connection",
         "testingButton": "Testing…"
       },
-      "description": "The Wi-Fi and network address this device uses."
+      "description": "The Wi-Fi and network address this device uses.",
+      "setElsewhere": {
+        "message": "Wi-Fi, the network address and the device name belong to the computer running Docker, so they are set there and not here.",
+        "address": "Displays reach Home Screens at the address of that computer, on the port you chose for the container."
+      }
     },
     "mealsPage": {
       "loading": "Loading meal settings…",
@@ -2106,7 +2111,8 @@
         "currentLabel": "You're on version {version}",
         "rcBuildBadge": "Release candidate",
         "betaBuildBadge": "Beta build",
-        "nightlyBuildBadge": "Test build"
+        "nightlyBuildBadge": "Test build",
+        "dockerBadge": "Docker"
       },
       "upgradeInProgress": {
         "title": "An update is running",
@@ -2245,14 +2251,24 @@
         "heading": "If something seems stuck",
         "restartService": "Restart Home Screens",
         "rebootSystem": "Restart the whole device",
-        "help": "Restarting Home Screens reloads the app and takes a few seconds. Restarting the device takes a minute or two."
+        "help": "Restarting Home Screens reloads the app and takes a few seconds. Restarting the device takes a minute or two.",
+        "dockerHelp": "Home Screens stops and Docker starts it again, which takes a few seconds. This needs the container set to restart by itself (restart: unless-stopped, as in the example file). To restart the whole computer, do it on the computer running Docker."
       },
       "powerStatus": {
         "restartScheduled": "Home Screens is restarting. This page reloads in a moment…",
         "rebootScheduled": "The device is restarting. The wall comes back in a minute or two…",
-        "processing": "Working…"
+        "processing": "Working…",
+        "back": "Home Screens is back.",
+        "notBackTitle": "Home Screens has not come back yet",
+        "notBackLine": "Docker may not be set to start it again. Start the container from the computer running Docker."
       },
-      "description": "Keep Home Screens up to date, and go back if an update causes trouble."
+      "description": "Keep Home Screens up to date, and go back if an update causes trouble.",
+      "updateElsewhere": {
+        "title": "Version {version} is ready",
+        "line": "This copy of Home Screens runs in Docker, so it is updated from the computer running Docker: rebuild the image and start the container again. Your settings come along.",
+        "howLink": "How to update in Docker",
+        "whatsNew": "What's new"
+      }
     },
     "profilesPage": {
       "heading": "Profiles",
@@ -3146,6 +3162,10 @@
       "unreachableTitle": "Can't reach {name}",
       "unreachableBody": "Check that it is switched on and that its address in {place} is right.",
       "openPlace": "Open {place}"
+    },
+    "hubScreenElsewhere": {
+      "heading": "Rotation and touch",
+      "message": "Turning the picture and lining up touch are set on the device that shows the display, since this hub has no screen plugged in."
     }
   },
   "backgroundPicker": {
@@ -6077,7 +6097,8 @@
   "updateAvailable": {
     "message": "Update available: v{version}",
     "updateButton": "Update now",
-    "dismiss": "Dismiss"
+    "dismiss": "Dismiss",
+    "seeHowButton": "See how"
   },
   "statusDot": {
     "configured": "Configured",

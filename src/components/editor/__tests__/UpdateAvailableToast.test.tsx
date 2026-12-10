@@ -30,6 +30,7 @@ vi.mock('next/navigation', () => ({
 // Stable store state object — returning a new object per call triggers
 // infinite re-renders via Zustand selector reference-equality bailout.
 const storeState = {
+  hostCapabilities: { selfUpdate: true },
   config: {
     settings: {
       updateNotification: { enabled: true },
@@ -99,6 +100,21 @@ describe('UpdateAvailableToast', () => {
 
     // Dismiss button (aria-label="Dismiss")
     expect(screen.getByRole('button', { name: 'Dismiss' })).toBeTruthy();
+  });
+
+  it('only shows the way where the hub cannot update itself', () => {
+    mocks.shouldShow = true;
+    mocks.latestVersion = '1.6.0';
+    mocks.latestTag = 'v1.6.0';
+    storeState.hostCapabilities = { selfUpdate: false };
+    try {
+      renderToast();
+      expect(screen.queryByText('Update now')).toBeNull();
+      fireEvent.click(screen.getByText('See how'));
+      expect(mocks.routerPush.mock.calls[0][0]).toContain('page=system');
+    } finally {
+      storeState.hostCapabilities = { selfUpdate: true };
+    }
   });
 
   it('calls handleDismiss when dismiss button is clicked', () => {

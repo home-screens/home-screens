@@ -62,7 +62,8 @@ ENV NODE_ENV=production \
     UV_THREADPOOL_SIZE=8 \
     NEXT_TELEMETRY_DISABLED=1 \
     HS_DISABLE_AUTO_UPDATE=1 \
-    HS_NO_HUB_SCREEN=1
+    HS_NO_HUB_SCREEN=1 \
+    HS_INSTALL_TYPE=docker
 
 RUN apt-get update \
     && apt-get install --yes --no-install-recommends ca-certificates tini \
@@ -82,7 +83,7 @@ VOLUME ["/app/data", "/app/public/backgrounds"]
 EXPOSE 3000
 
 HEALTHCHECK --interval=30s --timeout=5s --start-period=30s --retries=3 \
-    CMD node -e "fetch('http://127.0.0.1:3000/api/config').then(r => process.exit(r.status < 500 ? 0 : 1)).catch(() => process.exit(1))"
+    CMD node -e "fetch('http://127.0.0.1:3000/api/health').then(r => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"
 
 ENTRYPOINT ["/usr/bin/tini", "--"]
 CMD ["node", "server.js"]

@@ -6,6 +6,7 @@ import EditorStateProviderLayer from '@/components/editor/EditorStateProviderLay
 import EditorAutoSave from '@/components/editor/EditorAutoSave';
 import BackupReminderToast from '@/components/editor/BackupReminderToast';
 import UpdateAvailableToast from '@/components/editor/UpdateAvailableToast';
+import StorageProblemToast from '@/components/editor/StorageProblemToast';
 import { readConfig } from '@/lib/config';
 import { I18nProvider, resolveShippedLocale } from '@/i18n';
 import { DEFAULT_LOCALE } from '@/i18n/manifest';
@@ -72,6 +73,7 @@ export default async function EditorLayout({ children }: { children: React.React
         <ToastStack />
         <BackupReminderToast />
         <UpdateAvailableToast />
+        <StorageProblemToast />
       </div>
     </I18nProvider>
   );

@@ -8,6 +8,7 @@ import FieldHint from '@/components/ui/FieldHint';
 import TouchAlignmentControl from '@/components/editor/settings/shared/TouchAlignmentControl';
 import type { DisplayState } from '@/lib/settings-form';
 import { useTranslate } from '@/i18n';
+import { useEditorStore } from '@/stores/editor-store';
 import { SETTINGS_INPUT_CLASS } from '@/components/ui/input-classes';
 import { SettingsSectionHeading } from '@/components/editor/settings/shared/SettingsPanel';
 
@@ -48,6 +49,9 @@ export default function CanvasCard({
 }: CanvasCardProps) {
   const t = useTranslate('editor');
   const { displayWidth, displayHeight, displayTransform } = values;
+  // A hub in Docker has no screen plugged in, so there is nothing here to
+  // flip or line up: the device showing the display does that.
+  const hubHasScreen = useEditorStore((s) => s.hostCapabilities.hubScreen);
 
   const orientation = displayWidth < displayHeight ? 'portrait' : 'landscape';
   const flipped =
@@ -170,6 +174,14 @@ export default function CanvasCard({
           </FieldHint>
         </FieldRow>
 
+        {!hubHasScreen && (
+          <div className="px-4 py-3.5" data-testid="hub-screen-elsewhere">
+            <FieldLabel>{t('settings.hubScreenElsewhere.heading')}</FieldLabel>
+            <FieldHint>{t('settings.hubScreenElsewhere.message')}</FieldHint>
+          </div>
+        )}
+        {hubHasScreen && (
+        <>
         <FieldRow fieldId="display.canvasFlip">
           <FieldLabel>{t('settings.defaultDisplayPage.canvas.flipLabel')}</FieldLabel>
           <Toggle
@@ -187,6 +199,8 @@ export default function CanvasCard({
             onChange={(next) => onChange({ touchMatrix: next ?? null })}
           />
         </FieldRow>
+        </>
+        )}
       </div>
     </div>
   );

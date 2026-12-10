@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { spawn, execSync } from 'child_process';
 import { errorResponse, withAuth, parseJsonBody } from '@/lib/api-utils';
 import { requireSudo } from '@/lib/sudo-grant';
+import { getHostCapabilities, hostUnavailableBody } from '@/lib/host-capabilities';
 
 export const dynamic = 'force-dynamic';
 
@@ -19,6 +20,12 @@ export const POST = withAuth(async (request) => {
   if (action !== 'restart-service' && action !== 'reboot') {
     return NextResponse.json({ error: 'Invalid action. Use "reboot" or "restart-service".' }, { status: 400 });
   }
+
+  const capabilities = getHostCapabilities();
+  if (action === 'reboot' && !capabilities.restartDevice) {
+    return NextResponse.json(hostUnavailableBody(), { status: 409 });
+  }
+  if (capabilities.install === 'docker') return restartContainer();
 
   const sudo = await requireSudo();
   if (sudo) return sudo;
@@ -47,6 +54,21 @@ function restartService(): NextResponse {
   } catch (error) {
     return errorResponse(error, 'Power action failed');
   }
+}
+
+/** Exit code of a restart asked for in a container. Not zero: Docker's
+ *  `on-failure` setting only brings back a container that ended in an error. */
+const CONTAINER_RESTART_EXIT_CODE = 75;
+
+/**
+ * In a container there is no service manager to ask. The process ends and
+ * the container's restart setting (`restart: unless-stopped` in the compose
+ * example) starts it again. With no such setting the container stays down,
+ * which the editor and the phone say before anyone presses the button.
+ */
+function restartContainer(): NextResponse {
+  setTimeout(() => process.exit(CONTAINER_RESTART_EXIT_CODE), 2000).unref();
+  return NextResponse.json({ ok: true, message: 'Restart scheduled' });
 }
 
 function rebootSystem(): NextResponse {

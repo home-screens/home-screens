@@ -748,7 +748,8 @@
         "description": "Fixes most glitches. Nothing you set up is lost.",
         "confirmTitle": "Restart Home Screens?",
         "confirmBody": "The wall goes blank for a moment and this remote reconnects in about 20 seconds.",
-        "confirmButton": "Restart"
+        "confirmButton": "Restart",
+        "dockerDescription": "Takes a few seconds. Docker starts it again."
       },
       "reboot": {
         "label": "Restart everything",

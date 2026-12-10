@@ -18,6 +18,7 @@ import PhoneSwitch from './PhoneSwitch';
 import PrimaryButton from './PrimaryButton';
 import GrownUpCodeSetSheet from './GrownUpCodeSetSheet';
 import { segmentStyle } from './remote-styles';
+import { showToast } from '../remote-toast';
 import { fetchCustomIconBackupSummary, getIncludeCustomIcons, setIncludeCustomIcons } from '@/lib/custom-icon-backup';
 import { formatIconBytes } from '@/lib/custom-icons';
 import { lacksCustomIcons, summarizeBundle } from '@/lib/backup-summary';
@@ -326,14 +327,24 @@ export default function SettingsSheet({ open, onClose, onBackup, backupBusy, bac
 
   const sendPower = async (action: PowerAction) => {
     setConfirmPower(null);
+    let res: Response;
     try {
-      await editorFetch('/api/system/power', {
+      res = await editorFetch('/api/system/power', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ action }),
       });
     } catch {
-      // Best-effort — the server may already be restarting
+      // No answer at all: the server may already be on its way down.
+      onPowerAction(action);
+      return;
+    }
+    if (!res.ok) {
+      // The hub said no. Showing "restarting" here promised a restart that
+      // was never going to happen.
+      const data: unknown = await res.json().catch(() => null);
+      showToast(refusalSentence(data, tCore) ?? tCore('refusals.failed'));
+      return;
     }
     onPowerAction(action);
   };
@@ -589,7 +600,9 @@ export default function SettingsSheet({ open, onClose, onBackup, backupBusy, bac
           <div className="divide-y divide-hs-border">
             <PowerRow
               label={t('settingsSheet.power.restartService.label')}
-              description={t('settingsSheet.power.restartService.description')}
+              description={stats?.capabilities?.install === 'docker'
+                ? t('settingsSheet.power.restartService.dockerDescription')
+                : t('settingsSheet.power.restartService.description')}
               onClick={() => setConfirmPower('restart-service')}
               iconBg="bg-hs-accent-soft"
               iconColor="text-hs-accent-hover"
@@ -600,6 +613,7 @@ export default function SettingsSheet({ open, onClose, onBackup, backupBusy, bac
               }
             />
 
+            {(stats?.capabilities?.restartDevice ?? true) && (
             <PowerRow
               label={t('settingsSheet.power.reboot.label')}
               description={t('settingsSheet.power.reboot.description')}
@@ -612,6 +626,7 @@ export default function SettingsSheet({ open, onClose, onBackup, backupBusy, bac
                 </svg>
               }
             />
+            )}
           </div>
         </div>
       </SlideUpSheet>

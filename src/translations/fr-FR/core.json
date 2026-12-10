@@ -3,6 +3,9 @@
     "hubUnreachable": "Home Screens était injoignable, donc ça n'a pas été enregistré. Vérifie la connexion et réessaie.",
     "saveFailed": "Ça n'a pas été enregistré. Réessaie.",
     "failed": "Quelque chose n'a pas marché. Réessaie.",
+    "host": {
+      "unavailable": "Cette installation de Home Screens fonctionne dans Docker. Cela se fait donc sur l'ordinateur qui exécute Docker."
+    },
     "lists": {
       "nameRequired": "Donne un nom à la liste.",
       "nameTooLong": "Un nom de liste peut avoir jusqu'à {max} caractères.",
@@ -147,6 +150,10 @@
       "notABackup": "Ce fichier n'est pas une sauvegarde Home Screens.",
       "noRoom": "Il n'y a pas assez de place sur Home Screens pour cette sauvegarde.",
       "noRoomForPictures": "Il n'y a pas assez de place sur Home Screens pour les images de cette sauvegarde."
+    },
+    "storage": {
+      "cannotWrite": "Home Screens ne peut rien enregistrer pour l'instant, car il n'a pas le droit d'écrire dans son dossier de données.",
+      "full": "Home Screens ne peut rien enregistrer pour l'instant, car son espace de stockage est plein. Libérez un peu de place et il recommencera à enregistrer."
     }
   },
   "today": "Aujourd'hui",
@@ -908,5 +915,9 @@
   },
   "hubReach": {
     "lostSince": "Home Screens est injoignable depuis {time}"
+  },
+  "storageProblem": {
+    "dockerFix": "Faites en sorte que les dossiers data et backgrounds appartiennent à l'utilisateur 1000, ou indiquez user: dans votre fichier compose, puis relancez le conteneur.",
+    "deviceFix": "Redémarrez l'appareil. Si cela se reproduit, la carte mémoire est peut-être usée."
   }
 }

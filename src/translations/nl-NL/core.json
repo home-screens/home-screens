@@ -3,6 +3,9 @@
     "hubUnreachable": "Home Screens was niet bereikbaar, dus dat is niet opgeslagen. Controleer de verbinding en probeer het opnieuw.",
     "saveFailed": "Dat is niet opgeslagen. Probeer het opnieuw.",
     "failed": "Er ging iets mis. Probeer het opnieuw.",
+    "host": {
+      "unavailable": "Deze Home Screens draait in Docker. Dat regel je daarom op de computer waarop Docker draait."
+    },
     "lists": {
       "nameRequired": "Geef de lijst een naam.",
       "nameTooLong": "Een lijstnaam mag maximaal {max} tekens lang zijn.",
@@ -147,6 +150,10 @@
       "notABackup": "Dat bestand is geen back-up van Home Screens.",
       "noRoom": "Er is niet genoeg ruimte op Home Screens voor deze back-up.",
       "noRoomForPictures": "Er is niet genoeg ruimte op Home Screens voor de afbeeldingen in deze back-up."
+    },
+    "storage": {
+      "cannotWrite": "Home Screens kan nu niets opslaan, omdat het niet in zijn gegevensmap mag schrijven.",
+      "full": "Home Screens kan nu niets opslaan, omdat de opslag vol is. Maak wat ruimte vrij, dan slaat het weer op."
     }
   },
   "today": "Vandaag",
@@ -908,5 +915,9 @@
   },
   "hubReach": {
     "lostSince": "Home Screens is sinds {time} niet bereikbaar"
+  },
+  "storageProblem": {
+    "dockerFix": "Zorg dat de mappen data en backgrounds van gebruiker 1000 zijn, of zet user: in je compose-bestand, en start daarna de container weer.",
+    "deviceFix": "Start het apparaat opnieuw. Als het blijft gebeuren, is de geheugenkaart misschien versleten."
   }
 }

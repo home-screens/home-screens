@@ -3,6 +3,9 @@
     "hubUnreachable": "Kunne ikke nå Home Screens, så det blev ikke gemt. Tjek forbindelsen, og prøv igen.",
     "saveFailed": "Det blev ikke gemt. Prøv igen.",
     "failed": "Noget gik galt. Prøv igen.",
+    "host": {
+      "unavailable": "Denne Home Screens kører i Docker, så det gøres på den computer, Docker kører på."
+    },
     "lists": {
       "nameRequired": "Giv listen et navn.",
       "nameTooLong": "Et listenavn må højst være {max} tegn.",
@@ -147,6 +150,10 @@
       "notABackup": "Den fil er ikke en sikkerhedskopi fra Home Screens.",
       "noRoom": "Der er ikke plads nok på Home Screens til denne sikkerhedskopi.",
       "noRoomForPictures": "Der er ikke plads nok på Home Screens til billederne i denne sikkerhedskopi."
+    },
+    "storage": {
+      "cannotWrite": "Home Screens kan ikke gemme noget lige nu, fordi det ikke må skrive i sin datamappe.",
+      "full": "Home Screens kan ikke gemme noget lige nu, fordi lageret er fyldt. Ryd lidt plads, så gemmer det igen."
     }
   },
   "today": "I dag",
@@ -908,5 +915,9 @@
   },
   "hubReach": {
     "lostSince": "Kan ikke nå Home Screens siden kl. {time}"
+  },
+  "storageProblem": {
+    "dockerFix": "Sørg for, at mapperne data og backgrounds tilhører bruger 1000, eller angiv user: i din compose-fil, og start så containeren igen.",
+    "deviceFix": "Genstart enheden. Hvis det bliver ved, er hukommelseskortet måske ved at være slidt."
   }
 }

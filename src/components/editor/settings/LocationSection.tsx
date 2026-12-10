@@ -103,6 +103,7 @@ export default function LocationSection({ values, onChange, units, onUnitsChange
   const hour12 = useHouseholdTimeFormat(useEditorStore((s) => s.config?.settings?.timeFormat)) === '12h';
   // The hub's zone as the config load reported it, until `/api/time` answers.
   const loadedHubZone = useEditorStore((s) => s.hubTimezone);
+  const canSetDeviceClock = useEditorStore((s) => s.hostCapabilities.systemSettings);
   const tzFieldId = useId();
   const tzHelpId = useId();
   const queryFieldId = useId();
@@ -568,7 +569,20 @@ export default function LocationSection({ values, onChange, units, onUnitsChange
           {/* The hub's own clock is a separate thing from the zone above, and
               an image-flashed Pi runs UTC because nobody ever chose. This is
               an offer and never a side effect of saving the picker. */}
-          {deviceZoneToFix && (
+          {/* In Docker the clock comes from the container's own settings,
+              so the offer is a line saying where, with no button to refuse. */}
+          {deviceZoneToFix && !canSetDeviceClock && (
+            <p
+              className="mt-2.5 border-t border-dashed border-hs-border pt-2.5 text-xs text-hs-text-muted"
+              data-testid="device-clock-elsewhere"
+            >
+              <span className="mr-1.5 rounded-full border border-hs-border-strong px-1.5 text-[10.5px] uppercase tracking-wider text-hs-text-faint">
+                {t('settings.locationPage.hubClock.optional')}
+              </span>
+              {t('settings.locationPage.hubClock.dockerMessage', { zone: zoneWords(deviceZoneToFix), timezone })}
+            </p>
+          )}
+          {deviceZoneToFix && canSetDeviceClock && (
             <div
               className="mt-2.5 flex items-center justify-between gap-3 border-t border-dashed border-hs-border pt-2.5"
               data-testid="device-clock-offer"

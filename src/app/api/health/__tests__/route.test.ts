@@ -54,6 +54,6 @@ describe('GET /api/health', () => {
     getPackageVersionMock.mockResolvedValue('1.13.0');
     const { GET } = await loadRoute();
     const body = await (await GET()).json();
-    expect(Object.keys(body).sort()).toEqual(['build', 'ok', 'schema', 'uptime', 'version']);
+    expect(Object.keys(body).sort()).toEqual(['build', 'install', 'ok', 'schema', 'storage', 'uptime', 'version']);
   });
 });

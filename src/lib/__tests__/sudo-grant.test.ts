@@ -105,4 +105,15 @@ describe('sudo-grant', () => {
     mockSpawn.mockReturnValue(fakeChild('{"ok":true}'));
     expect(await requireSudo()).toBeNull();
   });
+
+  it('requireSudo never asks the Docker image for a password, or runs the check', async () => {
+    vi.stubEnv('HS_INSTALL_TYPE', 'docker');
+    const res = await requireSudo();
+    vi.unstubAllEnvs();
+    expect(res?.status).toBe(409);
+    const body = await res!.json();
+    expect(body.code).toBe('host.unavailable');
+    expect(body.needsSudoPassword).toBeUndefined();
+    expect(mockSpawn).not.toHaveBeenCalled();
+  });
 });

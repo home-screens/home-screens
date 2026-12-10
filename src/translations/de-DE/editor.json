@@ -644,7 +644,8 @@
         "button": "Hub auf {zone} stellen",
         "settingButton": "Wird geändert…",
         "success": "Die Uhr des Hubs passt jetzt zu deinen Bildschirmen.",
-        "error": "Die Uhr von Home Screens konnte nicht gestellt werden. Versuch es noch einmal."
+        "error": "Die Uhr von Home Screens konnte nicht gestellt werden. Versuch es noch einmal.",
+        "dockerMessage": "Die eigene Uhr des Hubs steht auf {zone}. In Docker kommt das aus der TZ-Zeile in deiner Compose-Datei. Stelle sie auf {timezone} und starte den Container wieder."
       }
     },
     "calendarPage": {
@@ -2020,7 +2021,11 @@
         "testButton": "Verbindung testen",
         "testingButton": "Wird getestet…"
       },
-      "description": "Das WLAN und die Netzwerkadresse, die dieses Gerät nutzt."
+      "description": "Das WLAN und die Netzwerkadresse, die dieses Gerät nutzt.",
+      "setElsewhere": {
+        "message": "WLAN, die Netzwerkadresse und der Gerätename gehören zu dem Computer, auf dem Docker läuft. Sie werden dort eingestellt und nicht hier.",
+        "address": "Displays erreichen Home Screens unter der Adresse dieses Computers und dem Port, den du für den Container gewählt hast."
+      }
     },
     "mealsPage": {
       "loading": "Mahlzeiten-Einstellungen werden geladen…",
@@ -2106,7 +2111,8 @@
         "currentLabel": "Du nutzt Version {version}",
         "rcBuildBadge": "Release-Kandidat",
         "betaBuildBadge": "Beta-Build",
-        "nightlyBuildBadge": "Test-Build"
+        "nightlyBuildBadge": "Test-Build",
+        "dockerBadge": "Docker"
       },
       "upgradeInProgress": {
         "title": "Ein Update läuft",
@@ -2245,14 +2251,24 @@
         "heading": "Wenn etwas hängt",
         "restartService": "Home Screens neu starten",
         "rebootSystem": "Ganzes Gerät neu starten",
-        "help": "Home Screens neu zu starten lädt die App neu und dauert ein paar Sekunden. Das Gerät neu zu starten dauert ein bis zwei Minuten."
+        "help": "Home Screens neu zu starten lädt die App neu und dauert ein paar Sekunden. Das Gerät neu zu starten dauert ein bis zwei Minuten.",
+        "dockerHelp": "Home Screens wird beendet und Docker startet es wieder, das dauert ein paar Sekunden. Dafür muss der Container so eingestellt sein, dass er von selbst neu startet (restart: unless-stopped, wie in der Beispieldatei). Den ganzen Computer startest du auf dem Computer neu, auf dem Docker läuft."
       },
       "powerStatus": {
         "restartScheduled": "Home Screens startet neu. Diese Seite lädt gleich neu…",
         "rebootScheduled": "Das Gerät startet neu. Das Display ist in ein bis zwei Minuten wieder da…",
-        "processing": "Einen Moment…"
+        "processing": "Einen Moment…",
+        "back": "Home Screens ist wieder da.",
+        "notBackTitle": "Home Screens ist noch nicht wieder da",
+        "notBackLine": "Vielleicht ist Docker nicht so eingestellt, dass es Home Screens wieder startet. Starte den Container auf dem Computer, auf dem Docker läuft."
       },
-      "description": "Home Screens aktuell halten und zurückgehen, wenn ein Update Ärger macht."
+      "description": "Home Screens aktuell halten und zurückgehen, wenn ein Update Ärger macht.",
+      "updateElsewhere": {
+        "title": "Version {version} ist bereit",
+        "line": "Diese Kopie von Home Screens läuft in Docker und wird deshalb auf dem Computer aktualisiert, auf dem Docker läuft: Erstelle das Image neu und starte den Container wieder. Deine Einstellungen bleiben erhalten.",
+        "howLink": "So aktualisierst du in Docker",
+        "whatsNew": "Was ist neu"
+      }
     },
     "profilesPage": {
       "heading": "Profile",
@@ -3146,6 +3162,10 @@
       "unreachableTitle": "{name} ist nicht erreichbar",
       "unreachableBody": "Prüf, ob es eingeschaltet ist und die Adresse unter {place} stimmt.",
       "openPlace": "{place} öffnen"
+    },
+    "hubScreenElsewhere": {
+      "heading": "Drehung und Touch",
+      "message": "Das Bild drehen und Touch ausrichten stellst du an dem Gerät ein, das das Display zeigt, denn an diesem Hub ist kein Bildschirm angeschlossen."
     }
   },
   "backgroundPicker": {
@@ -6077,7 +6097,8 @@
   "updateAvailable": {
     "message": "Update verfügbar: v{version}",
     "updateButton": "Jetzt aktualisieren",
-    "dismiss": "Schließen"
+    "dismiss": "Schließen",
+    "seeHowButton": "So geht's"
   },
   "statusDot": {
     "configured": "Konfiguriert",

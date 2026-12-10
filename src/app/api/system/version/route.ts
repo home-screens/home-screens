@@ -1,3 +1,4 @@
+import { getHostCapabilities } from '@/lib/host-capabilities';
 import { NextResponse } from 'next/server';
 import type { NextRequest } from 'next/server';
 import { getVersionInfo, getVersionTags, type VersionResponse } from '@/lib/version';
@@ -44,6 +45,7 @@ export const GET = withAuth(async (request: NextRequest) => {
     lastFailedUpdate,
     restartNeeded,
     localSchema,
+    capabilities: getHostCapabilities(),
     autoUpdate: {
       enabled: autoSettings.enabled,
       lastRun: withoutError(autoUpdateState),
