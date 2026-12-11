@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { formatClockTime, formatClockMinutes, formatClockTimeBare, formatHourMark, householdTimeFormat, localeTimeFormat, settingsTimeFormat } from '@/lib/clock-time';
+import { minutesToClockTime, parseLooseTimeToMinutes, parseTimeToMinutes, formatClockTime, formatClockMinutes, formatClockTimeBare, formatHourMark, householdTimeFormat, localeTimeFormat, settingsTimeFormat } from '@/lib/clock-time';
 import { formatMealTime } from '@/lib/meal-constants';
 
 // ── formatClockTime ──
@@ -201,5 +201,45 @@ describe('times in the formatting language', () => {
 
   it('writes a tag Intl cannot read in US English rather than throwing', () => {
     expect(formatClockTime('18:30', '12h', 'not a tag')).toBe('6:30 PM');
+  });
+});
+
+describe('minutesToClockTime', () => {
+  it('writes minutes from midnight as HH:MM', () => {
+    expect(minutesToClockTime(0)).toBe('00:00');
+    expect(minutesToClockTime(1110)).toBe('18:30');
+    expect(minutesToClockTime(1439)).toBe('23:59');
+  });
+
+  it('wraps past either end of the day', () => {
+    expect(minutesToClockTime(1440)).toBe('00:00');
+    expect(minutesToClockTime(1500)).toBe('01:00');
+    expect(minutesToClockTime(-30)).toBe('23:30');
+  });
+
+  it('reads back through parseTimeToMinutes', () => {
+    for (const minutes of [0, 5, 425, 1110, 1439]) {
+      expect(parseTimeToMinutes(minutesToClockTime(minutes))).toBe(minutes);
+    }
+  });
+});
+
+describe('parseLooseTimeToMinutes', () => {
+  it('agrees with parseTimeToMinutes on every time a time field writes', () => {
+    for (const time of ['00:00', '07:05', '7:05', '18:30', '23:59']) {
+      expect(parseLooseTimeToMinutes(time)).toBe(parseTimeToMinutes(time));
+    }
+  });
+
+  it('also takes the looser spellings a hand-edited layout can hold', () => {
+    expect(parseLooseTimeToMinutes('7:5')).toBe(425);
+    expect(parseLooseTimeToMinutes('07:00:00')).toBe(420);
+    expect(parseTimeToMinutes('7:5')).toBeNull();
+  });
+
+  it('answers null for a missing, unreadable or out-of-range time', () => {
+    for (const time of [undefined, null, '', '7', 'soon', '25:00', '12:60', '-1:00']) {
+      expect(parseLooseTimeToMinutes(time)).toBeNull();
+    }
   });
 });

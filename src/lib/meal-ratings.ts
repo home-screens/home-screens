@@ -1,6 +1,6 @@
 import type { PlannedMeal, SavedMeal, MealSlotType } from '@/types/config';
 import type { FamilyMealRating } from '@/types/meal-ratings';
-import { fromISODate, mealServingTime, toISODate } from './meal-constants';
+import { fromISODate, mealServingMinutes, toISODate } from './meal-constants';
 import { claimsMealieId } from './mealie-map';
 
 export const MEAL_RATINGS_URL = '/api/meals/ratings';
@@ -106,12 +106,6 @@ export function familyMealAverage(votes: readonly FamilyMealRating[], mealId: st
   return { average: own.length ? own.reduce((sum, v) => sum + v.rating, 0) / own.length : null, count: own.length };
 }
 
-/** "18:30" as minutes after midnight. */
-function clockMinutes(time: string): number {
-  const [hours, minutes] = time.split(':').map(Number);
-  return hours * 60 + minutes;
-}
-
 const DINNER: MealSlotType = 'dinner';
 
 /**
@@ -129,7 +123,7 @@ export function dinnerRatingDate(
   defaults: Partial<Record<MealSlotType, string>>,
 ): string {
   const tonight = plan.find((p) => p.date === todayISO && p.slot === DINNER);
-  if (nowMinutes >= clockMinutes(mealServingTime(tonight, DINNER, defaults))) return todayISO;
+  if (nowMinutes >= mealServingMinutes(tonight, DINNER, defaults)) return todayISO;
   const yesterday = fromISODate(todayISO);
   yesterday.setDate(yesterday.getDate() - 1);
   return toISODate(yesterday);

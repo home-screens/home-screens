@@ -1,3 +1,4 @@
+import { addIsoDays } from '@/lib/iso-date';
 import { addDays, differenceInMinutes, startOfDay } from 'date-fns';
 import type { AgendaSeparators, CalendarEvent, CalendarTitleFilter, ScheduleStartAnchor, TimeFormat, WeekStartDay } from '@/types/config';
 import { formatDateSync, relativeTimeFormatter } from '@/i18n/formatters';
@@ -196,9 +197,7 @@ export function parseEventInstant(dateStr: string, timezone: string | undefined)
  * stays on midnight across a daylight-saving change.
  */
 export function householdDayStart(now: Date, offsetDays: number, timezone: string | undefined): Date {
-  const [y, m, d] = isoDateInTZ(now, timezone).split('-').map(Number);
-  const day = new Date(Date.UTC(y, m - 1, d + offsetDays)).toISOString().slice(0, 10);
-  return parseEventInstant(day, timezone);
+  return parseEventInstant(addIsoDays(isoDateInTZ(now, timezone), offsetDays), timezone);
 }
 
 /**

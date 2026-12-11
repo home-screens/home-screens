@@ -1,3 +1,4 @@
+import { isIsoDate, isoUtcMs } from '@/lib/iso-date';
 import type { ChoreBonusClaim, ChoreBonusComesBack, ChoreDefinition, ChoreResetFrequency, ChoreRotation, ChoreSettings } from '@/types/config';
 import type { FamilyGroup, FamilyMember } from '@/types/family';
 import type { TranslateFn } from '@/i18n';
@@ -151,10 +152,9 @@ export function buildChoreSummaryLine(args: {
  * midnight to stay the same day on any phone or laptop.
  */
 function formatChoreDay(isoDay: string, locale: string): string {
-  const [y, m, d] = isoDay.split('-').map(Number);
-  if (!y || !m || !d) return isoDay;
+  if (!isIsoDate(isoDay)) return isoDay;
   try {
-    return new Date(Date.UTC(y, m - 1, d)).toLocaleDateString(locale, {
+    return new Date(isoUtcMs(isoDay)).toLocaleDateString(locale, {
       timeZone: 'UTC', weekday: 'short', month: 'short', day: 'numeric',
     });
   } catch {

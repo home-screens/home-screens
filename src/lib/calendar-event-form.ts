@@ -1,3 +1,4 @@
+import { minutesToClockTime, parseTimeToMinutes } from './clock-time';
 import { wallClockParts, isoDateInTZ } from './timezone';
 import type { ChangeScope, EventDraft, RepeatReading, RepeatRule, TimeWasInput } from './calendar-write';
 
@@ -9,18 +10,6 @@ import type { ChangeScope, EventDraft, RepeatReading, RepeatRule, TimeWasInput }
  * and free of server imports, like calendar-write.ts beside it.
  */
 
-/** `HH:MM` as minutes after midnight. */
-export function minutesOfTime(time: string): number {
-  const [h, m] = time.split(':').map(Number);
-  return h * 60 + m;
-}
-
-/** Minutes after midnight as `HH:MM`, wrapping past either end of the day. */
-export function timeOfMinutes(total: number): string {
-  const wrapped = ((total % 1440) + 1440) % 1440;
-  return `${String(Math.floor(wrapped / 60)).padStart(2, '0')}:${String(wrapped % 60).padStart(2, '0')}`;
-}
-
 /**
  * Where a new event starts until someone picks: the next whole hour today,
  * 9:00 on any other day, in minutes after midnight. "Today" and the hour are
@@ -31,6 +20,46 @@ export function timeOfMinutes(total: number): string {
 export function defaultStartMinutes(date: string, now: Date, timezone: string): number {
   if (date !== isoDateInTZ(now, timezone)) return 9 * 60;
   return (Math.floor(wallClockParts(now, timezone).minuteOfDay / 60) + 1) * 60;
+}
+
+/** The latest a new event is offered to start, so the hour is one each form can show and the end still reads on the same day's clock. */
+const LATEST_DEFAULT_START = 23 * 60;
+
+/**
+ * A new event as both forms first show it: on `date`, timed, starting at
+ * `defaultStartMinutes` held to 23:00, and lasting the household's usual
+ * length. Also what an all-day event gets when it is switched back to timed
+ * with no times of its own.
+ */
+export function newEventDraft(
+  date: string,
+  now: Date,
+  entry: { timezone: string; defaultMinutes: number },
+): EventDraft & { startTime: string; endTime: string } {
+  const start = Math.min(LATEST_DEFAULT_START, defaultStartMinutes(date, now, entry.timezone));
+  return {
+    title: '',
+    date,
+    allDay: false,
+    startTime: minutesToClockTime(start),
+    endTime: minutesToClockTime(start + entry.defaultMinutes),
+    lastDate: date,
+    location: '',
+    repeat: null,
+  };
+}
+
+/**
+ * The calendar a new event starts on: the one this device used last time
+ * (`remembered`, each device kind keeps its own) while it still takes events,
+ * else the household's default, else none picked.
+ */
+export function preselectedCalendar(
+  entry: { calendars: readonly { id: string }[]; defaultCalendarId?: string | null },
+  remembered: string | null | undefined,
+): string {
+  if (remembered && entry.calendars.some((c) => c.id === remembered)) return remembered;
+  return entry.defaultCalendarId ?? '';
 }
 
 /** The event loaded for Change, as far as the forms' shared rules read it (the Google and iCloud shapes both fit). */
@@ -55,10 +84,12 @@ export interface LoadedEvent {
 export function seriesStartAfterMove(loaded: Pick<LoadedEvent, 'seriesStartTime' | 'draft'>, draft: EventDraft): string | null {
   const was = loaded.draft;
   if (!loaded.seriesStartTime || draft.allDay || was.allDay || !draft.startTime || !was.startTime) return null;
-  const shift = minutesOfTime(draft.startTime) - minutesOfTime(was.startTime);
-  if (shift === 0) return null;
-  const next = minutesOfTime(loaded.seriesStartTime) + shift;
-  return next >= 0 && next < 24 * 60 ? timeOfMinutes(next) : null;
+  const now = parseTimeToMinutes(draft.startTime);
+  const before = parseTimeToMinutes(was.startTime);
+  const usual = parseTimeToMinutes(loaded.seriesStartTime);
+  if (now === null || before === null || usual === null || now === before) return null;
+  const next = usual + now - before;
+  return next >= 0 && next < 24 * 60 ? minutesToClockTime(next) : null;
 }
 
 /** Whether the form may change how the event repeats; a repeat set up elsewhere in a way the forms cannot show is left alone. */

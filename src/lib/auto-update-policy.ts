@@ -114,41 +114,6 @@ export function resolveAutoUpdateSettings(settings: AutoUpdateSettings | undefin
   };
 }
 
-const wallFormatters = new Map<string, Intl.DateTimeFormat>();
-
-/**
- * The clock reading of `date` in `timezone`, as wall minutes. Without a
- * timezone (or with one Intl does not know) the host's own clock is read.
- */
-export function wallClockMinutes(date: Date, timezone?: string | null): number {
-  if (timezone) {
-    try {
-      let formatter = wallFormatters.get(timezone);
-      if (!formatter) {
-        // en-US for ASCII digits; this is machine extraction, not display.
-        formatter = new Intl.DateTimeFormat('en-US', {
-          timeZone: timezone,
-          year: 'numeric',
-          month: 'numeric',
-          day: 'numeric',
-          hour: 'numeric',
-          minute: 'numeric',
-          hourCycle: 'h23',
-        });
-        wallFormatters.set(timezone, formatter);
-      }
-      const parts = formatter.formatToParts(date);
-      const get = (type: Intl.DateTimeFormatPartTypes) =>
-        Number.parseInt(parts.find((p) => p.type === type)?.value ?? '0', 10);
-      const hour = get('hour') === 24 ? 0 : get('hour');
-      return Date.UTC(get('year'), get('month') - 1, get('day'), hour, get('minute')) / 60_000;
-    } catch {
-      // Unknown timezone: fall through to the host clock.
-    }
-  }
-  return Date.UTC(date.getFullYear(), date.getMonth(), date.getDate(), date.getHours(), date.getMinutes()) / 60_000;
-}
-
 /** The `YYYY-MM-DD` day a wall-minute value falls on. */
 export function wallDateKey(wallMinutes: number): string {
   return new Date(wallMinutes * 60_000).toISOString().slice(0, 10);

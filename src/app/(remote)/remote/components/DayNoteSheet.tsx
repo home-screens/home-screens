@@ -1,5 +1,6 @@
 'use client';
 
+import { localDateFromIso } from '@/lib/iso-date';
 import { useId, useState } from 'react';
 import { Trash2 } from 'lucide-react';
 import { fullDateHeading, useFormattingLocale, useTranslate } from '@/i18n';
@@ -11,8 +12,9 @@ import PrimaryButton from './PrimaryButton';
 
 /** `YYYY-MM-DD` as a Date at noon, so formatting it never slips a day. */
 export function dateOfIso(iso: string): Date {
-  const [y, m, d] = iso.split('-').map(Number);
-  return new Date(y, m - 1, d, 12);
+  const day = localDateFromIso(iso);
+  day.setHours(12);
+  return day;
 }
 
 /** The day in words for a heading: "Wednesday, November 4", "Mittwoch, 4. November". */

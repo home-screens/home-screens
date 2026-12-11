@@ -49,7 +49,7 @@ import type {
 import { DAY_KEYS } from '@/types/timetables';
 import { memberInitials } from '@/lib/family-avatar';
 import { formatClockMinutes, parseTimeToMinutes } from './clock-time';
-import { addIsoDays, isoWeekday, mondayOf } from './iso-date';
+import { addIsoDays, isoWeekday, localDateFromIso, mondayOf } from './iso-date';
 import { isoDateInTZ, toTZWallTime } from '@/lib/timezone';
 
 // ---------------------------------------------------------------------------
@@ -527,8 +527,7 @@ export function dayKeyOf(isoDate: string): DayKey | null {
  * "KW 37", and the A/B cycle is read straight off its parity.
  */
 export function isoWeekNumber(isoDate: string): number {
-  const [y, m, d] = isoDate.split('-').map(Number);
-  return weekNumberFor(new Date(y, m - 1, d), 'monday');
+  return weekNumberFor(localDateFromIso(isoDate), 'monday');
 }
 
 /** The display's calendar date for an instant, as 'YYYY-MM-DD'. */

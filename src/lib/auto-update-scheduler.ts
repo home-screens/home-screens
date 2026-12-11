@@ -21,7 +21,6 @@ import {
   resolveAutoUpdateSettings,
   settleAfterRestart,
   upcomingSlot,
-  wallClockMinutes,
   wallDateKey,
   type AutoUpdateInfo,
   type AutoUpdateSkipReason,
@@ -29,6 +28,7 @@ import {
   type ResolvedAutoUpdate,
   type RunSlot,
 } from './auto-update-policy';
+import { wallClockMinutes } from './timezone';
 
 const log = logger('auto-update');
 

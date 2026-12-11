@@ -17,7 +17,8 @@
 import type { AutoBackupFrequency, AutoBackupSettings } from '@/types/config';
 import type { PictureBackupChoice } from './backup-pictures-types';
 import { parseTimeToMinutes } from './clock-time';
-import { wallClockMinutes, wallDateKey } from './auto-update-policy';
+import { wallDateKey } from './auto-update-policy';
+import { wallClockMinutes } from './timezone';
 
 export const DEFAULT_AUTO_BACKUP_TIME = '03:00';
 export const DEFAULT_AUTO_BACKUP_KEEP = 7;

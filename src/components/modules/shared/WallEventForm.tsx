@@ -30,13 +30,12 @@ import {
 import {
   afterChangeRefusal,
   changeRequestBody,
-  defaultStartMinutes,
   draftToSend,
-  minutesOfTime,
+  newEventDraft,
+  preselectedCalendar,
   repeatEditable as mayChangeRepeat,
   repeatWasChanged,
   saveScope,
-  timeOfMinutes as clock,
   seriesStartAfterMove,
   timesWereChanged,
   type LoadedEvent,
@@ -45,6 +44,8 @@ import type { CalendarEntryInfo } from '@/lib/calendar-event-writes';
 import type { FullscreenThemeTokens } from '@/lib/fullscreen-themes';
 import type { CalendarEvent, TimeFormat } from '@/types/config';
 import { formatTimeOfDay } from '@/lib/timezone';
+import { minutesToClockTime as clock, parseTimeToMinutes } from '@/lib/clock-time';
+import { localDateFromIso } from '@/lib/iso-date';
 import { WallOverlay, WallSheetPanel } from './WallOverlay';
 import { wallPressProps } from './wallPress';
 import { wallTypingVars } from './wallTypingVars';
@@ -79,15 +80,7 @@ type Notice = { tone: 'warning' | 'error'; text: string; offline?: boolean } | n
 type Editable = LoadedEvent;
 
 function toMinutes(time: string | undefined): number {
-  return minutesOfTime(time ?? '09:00');
-}
-
-/** The latest hour a new event is offered to start: the last row of the hour grid. */
-const LATEST_DEFAULT_START = 23 * 60;
-
-function dateOf(iso: string): Date {
-  const [y, m, d] = iso.split('-').map(Number);
-  return new Date(y, m - 1, d);
+  return parseTimeToMinutes(time) ?? 9 * 60;
 }
 
 function remembered(): string | null {
@@ -141,17 +134,14 @@ export function WallEventForm({ mode, date, event, entry, theme, accent, timeFor
   const [busy, setBusy] = useState(false);
   const [day, setDay] = useState(date);
   const [allDay, setAllDay] = useState(false);
-  const [start, setStart] = useState(() => Math.min(LATEST_DEFAULT_START, defaultStartMinutes(date, new Date(), entry.timezone)));
+  const [start, setStart] = useState(() => toMinutes(newEventDraft(date, new Date(), entry).startTime));
   const [length, setLength] = useState<number>(entry.defaultMinutes);
   const [other, setOther] = useState(!LENGTHS.includes(entry.defaultMinutes as (typeof LENGTHS)[number]));
   const [end, setEnd] = useState(() => start + entry.defaultMinutes);
   /** With Other picked, which time has its grid open; the other folds to one line. */
   const [otherOpen, setOtherOpen] = useState<'start' | 'end'>('end');
   const [repeat, setRepeat] = useState<RepeatRule | null>(null);
-  const [calendarId, setCalendarId] = useState(() => {
-    const last = remembered();
-    return entry.calendars.some((c) => c.id === last) ? last! : entry.defaultCalendarId ?? '';
-  });
+  const [calendarId, setCalendarId] = useState(() => preselectedCalendar(entry, remembered()));
 
   const editUrl = event
     ? `/api/calendar/events/${encodeURIComponent(event.id)}${event.sourceRef ? `?ref=${encodeURIComponent(event.sourceRef)}` : ''}`
@@ -277,7 +267,7 @@ export function WallEventForm({ mode, date, event, entry, theme, accent, timeFor
   };
 
   // ── Pieces ──
-  const heading = daySheetHeading(dateOf(day), locale);
+  const heading = daySheetHeading(localDateFromIso(day), locale);
   // The hour as the household's language writes it, with what follows the
   // number set smaller: "08" and ":00" (".00" in Danish), "8" and "AM"
   // ("a. m." in Spanish).
@@ -460,7 +450,7 @@ export function WallEventForm({ mode, date, event, entry, theme, accent, timeFor
           cancelLabel={t('calendar.eventForm.backToForm')}
           choices={[
             { id: 'instance', label: t('event-detail.justThisDay'), detail: heading.full, tone: 'primary' },
-            { id: 'series', label: t('event-detail.everyTime'), detail: movedTo === null ? tCore('calendarChange.everyTimeFromFirst') : tCore('calendarChange.everyTimeMovesTo', { time: timeWords(minutesOfTime(movedTo)) }), tone: 'plain' },
+            { id: 'series', label: t('event-detail.everyTime'), detail: movedTo === null ? tCore('calendarChange.everyTimeFromFirst') : tCore('calendarChange.everyTimeMovesTo', { time: timeWords(toMinutes(movedTo)) }), tone: 'plain' },
           ]}
           onPick={(id) => void send(id === 'series' ? 'series' : 'instance')}
           onCancel={() => setStep('details')}
@@ -508,8 +498,8 @@ export function WallEventForm({ mode, date, event, entry, theme, accent, timeFor
 
         {locked && (
           <div data-testid="wall-event-locked-times">
-            <div style={label}>{t('calendar.eventForm.starts')}<span style={labelValue}>{daySheetHeading(dateOf(day), locale).full} · {timeWords(start)}</span></div>
-            <div style={label}>{t('calendar.eventForm.ends')}<span style={labelValue}>{daySheetHeading(dateOf(editable?.draft.endDate ?? day), locale).full} · {timeWords(end)}</span></div>
+            <div style={label}>{t('calendar.eventForm.starts')}<span style={labelValue}>{daySheetHeading(localDateFromIso(day), locale).full} · {timeWords(start)}</span></div>
+            <div style={label}>{t('calendar.eventForm.ends')}<span style={labelValue}>{daySheetHeading(localDateFromIso(editable?.draft.endDate ?? day), locale).full} · {timeWords(end)}</span></div>
             <div style={{ marginTop: P(22) }}>
               <WallNotice tone="info" P={P} icon={<Lock size={P(32)} aria-hidden="true" />}>{tCore('calendarChange.longNote')}</WallNotice>
             </div>

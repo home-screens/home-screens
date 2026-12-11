@@ -1,6 +1,6 @@
 import { isoWeekday, weekDatesContaining } from './iso-date';
 import { localISODate } from './timezone';
-import { formatClockTime } from './clock-time';
+import { formatClockTime, parseTimeToMinutes } from './clock-time';
 import type { SavedMeal, PlannedMeal, MealSlotType, MealSettings, MealPlanSource, FullscreenTypographySize, TimeFormat, MealCourseKind } from '@/types/config';
 import { formatList } from '@/i18n/formatters';
 import { DEFAULT_LOCALE } from '@/i18n/manifest';
@@ -518,12 +518,6 @@ export function minutesOfDay(now: Date): number {
   return now.getHours() * 60 + now.getMinutes();
 }
 
-/** "18:30" as minutes after midnight. */
-function clockMinutes(time: string): number {
-  const [hours, minutes] = time.split(':').map(Number);
-  return hours * 60 + minutes;
-}
-
 /**
  * When a meal is served, for deciding what is on now: its own time, else the
  * household's time for the slot, else the slot's usual time.
@@ -534,6 +528,20 @@ export function mealServingTime(
   defaults: Partial<Record<MealSlotType, string>>,
 ): string {
   return resolvePlannedMealTime(planned, slot, defaults) ?? SLOT_USUAL_TIMES[slot];
+}
+
+/**
+ * `mealServingTime` in minutes after midnight. A stored time that is not a
+ * clock time counts as none, so the slot's usual time stands in and nothing
+ * compares or sorts against a missing number.
+ */
+export function mealServingMinutes(
+  planned: PlannedMeal | undefined,
+  slot: MealSlotType,
+  defaults: Partial<Record<MealSlotType, string>>,
+): number {
+  return parseTimeToMinutes(mealServingTime(planned, slot, defaults))
+    ?? (parseTimeToMinutes(SLOT_USUAL_TIMES[slot]) as number);
 }
 
 /** Where a meal stands against the clock. */
@@ -562,7 +570,7 @@ export function servingOrder(
   return SLOT_ORDER.filter((slot) => slots.includes(slot))
     .map((slot) => {
       const { planned, name } = resolveMealWithEntry(date, slot, plan, savedMeals);
-      return { slot, at: clockMinutes(mealServingTime(planned, slot, defaults)), planned: name !== null };
+      return { slot, at: mealServingMinutes(planned, slot, defaults), planned: name !== null };
     })
     .sort((a, b) => a.at - b.at);
 }

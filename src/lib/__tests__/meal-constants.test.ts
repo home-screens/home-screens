@@ -388,6 +388,15 @@ describe('now and next by serving time', () => {
     expect(currentMealSlot(DAY, at(11, 20), slots, brunch, meals, {})).toBe('breakfast');
   });
 
+  it('reads a stored time that is not a clock time as the usual time for that meal', () => {
+    const broken: PlannedMeal[] = [
+      { date: DAY, slot: 'breakfast', mealId: 'oats', time: 'soon' },
+      { date: DAY, slot: 'lunch', mealId: 'soup', time: '7:05' },
+    ];
+    const order = servingOrder(DAY, slots, broken, meals, {}).filter((s) => s.planned);
+    expect(order.map((s) => [s.slot, s.at])).toEqual([['lunch', 425], ['breakfast', 450]]);
+  });
+
   it('leads with tomorrow\'s breakfast once dinner is over', () => {
     expect(getNextPlannedMeal(DAY, at(17, 20), plan, meals, slots)).toMatchObject({ slot: 'dinner', context: 'now' });
     expect(getNextPlannedMeal(DAY, at(16), plan, meals, slots)).toMatchObject({ slot: 'dinner', context: 'upcoming' });

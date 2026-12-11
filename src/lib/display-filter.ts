@@ -8,6 +8,7 @@
  * disagreed would be very hard to debug.
  */
 
+import { parseTimeToMinutes } from './clock-time';
 import type {
   DisplayRule,
   GlobalSettings,
@@ -264,27 +265,6 @@ function pickDisplayNodeSettings(settings: DisplayNodeSettings | undefined): Dis
     if (key in settings) picked[key] = settings[key];
   }
   return picked as DisplayNodeSettings;
-}
-
-/**
- * Find the display that OWNS a given screen id, mirroring `findScreenById`'s
- * search order. Unlike `findScreenById`, there is no legacy-pool fallback to
- * return: a screen living in `config.screens` has no owning `DisplayNode`, so
- * this returns `null` for it just the same as for a screen that doesn't
- * exist anywhere. Callers that need per-display canvas dimensions (e.g. the
- * background rotation route choosing an Unsplash orientation) use this to
- * find the override source before falling back to the global settings.
- */
-export function findDisplayForScreen(
-  config: ScreenConfiguration,
-  screenId: string,
-): DisplayNode | null {
-  if (config.displays) {
-    for (const display of config.displays) {
-      if (display.screens.some((s) => s.id === screenId)) return display;
-    }
-  }
-  return null;
 }
 
 /**
@@ -785,7 +765,7 @@ function validateDisplayActiveProfile(
  * schedule is structurally malformed, or `null` when OK (including for an
  * `undefined` schedule, which means "always visible").
  *
- * `parseTime` in `schedule.ts` already silently rejects out-of-range values
+ * `parseLooseTimeToMinutes` already silently rejects out-of-range values
  * at runtime, so a bad schedule won't crash anything — it just silently
  * misbehaves. Catching the same conditions at the config-write boundary
  * means a typo in the editor surfaces as a save error instead of a screen
@@ -817,8 +797,7 @@ export function validateModuleSchedule(
     if (typeof value !== 'string' || !/^\d{2}:\d{2}$/.test(value)) {
       return `${context}: schedule.${field} must be "HH:MM" (got ${JSON.stringify(value)})`;
     }
-    const [h, m] = value.split(':').map(Number);
-    if (h < 0 || h > 23 || m < 0 || m > 59) {
+    if (parseTimeToMinutes(value) === null) {
       return `${context}: schedule.${field} hours must be 0–23 and minutes 0–59 (got "${value}")`;
     }
   }

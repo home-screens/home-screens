@@ -10,12 +10,12 @@ import {
   settleAfterRestart,
   slotsAround,
   upcomingSlot,
-  wallClockMinutes,
   wallDateKey,
   type AutoUpdateDecisionInput,
   type AutoUpdateState,
   type RunTiming,
 } from '../auto-update-policy';
+import { wallClockMinutes } from '../timezone';
 
 const CHICAGO = 'America/Chicago';
 

@@ -16,7 +16,7 @@
 import { DEFAULT_LOCALE } from '@/i18n/manifest';
 import type { TimeFormat } from '@/types/config';
 import { NO_VALUE } from './constants';
-import { DAY_MS } from './iso-date';
+import { DAY_MS, isoUtcMs } from './iso-date';
 
 /**
  * Curated list of common IANA zones used as the shared source of truth for
@@ -349,6 +349,17 @@ export function wallClockParts(instant: Date = new Date(), timezone?: string): W
     minuteOfDay: instant.getHours() * 60 + instant.getMinutes(),
     isoDate: localISODate(instant),
   };
+}
+
+/**
+ * The clock reading of `date` in `timezone` as wall minutes: the zone's day
+ * and time of day counted as minutes since the UTC epoch, so a day is always
+ * 1440 of them and a daylight-saving change cannot move a slot. Without a
+ * timezone (or with one Intl does not know) the host's own clock is read.
+ */
+export function wallClockMinutes(date: Date, timezone?: string | null): number {
+  const { isoDate, minuteOfDay } = wallClockParts(date, timezone ?? undefined);
+  return isoUtcMs(isoDate) / 60_000 + minuteOfDay;
 }
 
 /**

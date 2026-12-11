@@ -15,7 +15,7 @@ import {
   type BackupTiming,
   type ResolvedAutoBackup,
 } from '../auto-backup-policy';
-import { wallClockMinutes } from '../auto-update-policy';
+import { wallClockMinutes } from '../timezone';
 
 /** Wall minutes for a household clock reading, `YYYY-MM-DD HH:MM`. */
 function wall(reading: string): number {

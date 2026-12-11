@@ -4,12 +4,12 @@ import {
   changeRequestBody,
   defaultStartMinutes,
   draftToSend,
-  minutesOfTime,
+  newEventDraft,
+  preselectedCalendar,
   repeatEditable,
   repeatWasChanged,
   saveScope,
   seriesStartAfterMove,
-  timeOfMinutes,
   timesWereChanged,
   type LoadedEvent,
 } from '../calendar-event-form';
@@ -39,12 +39,52 @@ describe('defaultStartMinutes', () => {
   });
 });
 
-describe('clock times', () => {
-  it('turns a time into minutes and back, wrapping past the day', () => {
-    expect(minutesOfTime('18:30')).toBe(1110);
-    expect(timeOfMinutes(1110)).toBe('18:30');
-    expect(timeOfMinutes(1500)).toBe('01:00');
-    expect(timeOfMinutes(-30)).toBe('23:30');
+describe('newEventDraft', () => {
+  const entry = { timezone: TZ, defaultMinutes: 60 };
+  // Monday November 23 2026, 3:20 PM in Chicago.
+  const now = new Date('2026-11-23T21:20:00Z');
+
+  it('starts today at the next whole hour and lasts the usual length', () => {
+    expect(newEventDraft('2026-11-23', now, entry)).toEqual({
+      title: '', date: '2026-11-23', allDay: false, startTime: '16:00', endTime: '17:00',
+      lastDate: '2026-11-23', location: '', repeat: null,
+    });
+  });
+
+  it('starts any other day at 9:00', () => {
+    const draft = newEventDraft('2026-11-25', now, { timezone: TZ, defaultMinutes: 45 });
+    expect([draft.startTime, draft.endTime, draft.lastDate]).toEqual(['09:00', '09:45', '2026-11-25']);
+  });
+
+  it('offers 11 PM at the latest, with an end that reads past midnight', () => {
+    const lateEvening = new Date('2026-11-24T05:20:00Z'); // 11:20 PM in Chicago
+    const draft = newEventDraft('2026-11-23', lateEvening, entry);
+    expect([draft.startTime, draft.endTime]).toEqual(['23:00', '00:00']);
+    expect(newEventDraft('2026-11-23', lateEvening, { timezone: TZ, defaultMinutes: 90 }).endTime).toBe('00:30');
+  });
+
+  it('reads today and the hour on the household clock, not the device', () => {
+    // The same instant is 10:20 PM in Berlin.
+    expect(newEventDraft('2026-11-23', now, { timezone: 'Europe/Berlin', defaultMinutes: 30 }).startTime).toBe('23:00');
+  });
+});
+
+describe('preselectedCalendar', () => {
+  const entry = { calendars: [{ id: 'family' }, { id: 'school' }], defaultCalendarId: 'family' };
+
+  it('offers the calendar used last time while it still takes events', () => {
+    expect(preselectedCalendar(entry, 'school')).toBe('school');
+  });
+
+  it('falls back to the default when the remembered one is gone or nothing is remembered', () => {
+    expect(preselectedCalendar(entry, 'removed')).toBe('family');
+    expect(preselectedCalendar(entry, null)).toBe('family');
+    expect(preselectedCalendar(entry, '')).toBe('family');
+  });
+
+  it('picks none when there is no default either', () => {
+    expect(preselectedCalendar({ calendars: [{ id: 'school' }], defaultCalendarId: null }, 'removed')).toBe('');
+    expect(preselectedCalendar({ calendars: [], defaultCalendarId: null }, null)).toBe('');
   });
 });
 

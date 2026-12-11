@@ -1,5 +1,7 @@
 'use client';
 
+import { parseTimeToMinutes } from '@/lib/clock-time';
+import { isoUtcMs } from '@/lib/iso-date';
 import { useCallback, useId, useMemo, useRef, useState } from 'react';
 import Button from '@/components/ui/Button';
 import Toggle from '@/components/ui/Toggle';
@@ -75,9 +77,7 @@ function useWhen(today: string | undefined) {
       },
       /** A wall moment from the hub: "today at…", "tomorrow at…", "Sunday, Nov 22 at…". */
       next(moment: { date: string; time: string }): string {
-        const [y, mo, d] = moment.date.split('-').map(Number);
-        const [h, mi] = moment.time.split(':').map(Number);
-        const at = new Date(Date.UTC(y, mo - 1, d, h, mi));
+        const at = new Date(isoUtcMs(moment.date) + (parseTimeToMinutes(moment.time) ?? 0) * 60_000);
         const time = formatTimeInTZ(at, { ...fmt, timezone: 'UTC' });
         const gap = dayGap(moment.date);
         if (gap === 0) return t(`${K}.when.today`, { time });

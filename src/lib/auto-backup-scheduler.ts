@@ -8,7 +8,7 @@
  */
 import { readConfigCached } from './config-cache';
 import { logger } from './logger';
-import { wallClockMinutes } from './auto-update-policy';
+import { wallClockMinutes } from './timezone';
 import {
   backupDue,
   isoToWall,

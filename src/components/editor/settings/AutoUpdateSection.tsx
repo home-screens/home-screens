@@ -1,5 +1,6 @@
 'use client';
 
+import { parseTimeToMinutes } from '@/lib/clock-time';
 import { useId } from 'react';
 import Toggle from '@/components/ui/Toggle';
 import HomeTimeHint from '@/components/editor/HomeTimeHint';
@@ -7,8 +8,8 @@ import { useFormattingLocale, useTranslate } from '@/i18n';
 import { useEditorStore } from '@/stores/editor-store';
 import { useEditorHouseholdTimezone } from '@/components/editor/useEditorHouseholdClock';
 import { useHouseholdTimeFormat } from '@/hooks/useHouseholdTimeFormat';
-import { formatDateInTZ, formatTimeInTZ, type ClockFormat } from '@/lib/timezone';
-import { wallClockMinutes, wallDateKey, type AutoUpdateInfo } from '@/lib/auto-update-policy';
+import { formatDateInTZ, formatTimeInTZ, wallClockMinutes, type ClockFormat } from '@/lib/timezone';
+import { wallDateKey, type AutoUpdateInfo } from '@/lib/auto-update-policy';
 import { lastRunStatus, nextDayWord, pastDayWord } from '@/lib/auto-update-status';
 import { SettingsSectionHeading } from '@/components/editor/settings/shared/SettingsPanel';
 import { SETTINGS_INPUT_SM_CLASS } from '@/components/ui/input-classes';
@@ -30,8 +31,7 @@ const TIME_RE = /^\d{2}:\d{2}$/;
 
 /** An `HH:MM` wall time, formatted the way the household reads times. */
 function formatWallTime(time: string, fmt: ClockFormat): string {
-  const [h, m] = time.split(':').map(Number);
-  return formatTimeInTZ(new Date(Date.UTC(2000, 0, 1, h, m)), { ...fmt, timezone: 'UTC' });
+  return formatTimeInTZ(new Date(Date.UTC(2000, 0, 1, 0, parseTimeToMinutes(time) ?? 0)), { ...fmt, timezone: 'UTC' });
 }
 
 /**

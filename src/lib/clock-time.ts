@@ -40,6 +40,30 @@ export function parseTimeToMinutes(time: string | undefined | null): number | nu
 }
 
 /**
+ * The same for a schedule window read from a saved layout, which has always
+ * taken looser spellings than a time field writes: an unpadded minute
+ * (`7:5`) or trailing seconds (`07:00:00`) in a file edited by hand. Out of
+ * range or not a number is still null. Everything else uses
+ * `parseTimeToMinutes`.
+ */
+export function parseLooseTimeToMinutes(time: string | undefined | null): number | null {
+  if (!time) return null;
+  // An hour with no minute after it ('7') is not a time.
+  const [h, m = NaN] = time.split(':').map(Number);
+  if (Number.isNaN(h) || Number.isNaN(m) || h < 0 || h > 23 || m < 0 || m > 59) return null;
+  return h * 60 + m;
+}
+
+/**
+ * Minutes from midnight as 'HH:MM', the spelling `parseTimeToMinutes` reads.
+ * Wraps past either end of the day, so 1500 is '01:00' and -30 is '23:30'.
+ */
+export function minutesToClockTime(total: number): string {
+  const wrapped = ((total % MINUTES_PER_DAY) + MINUTES_PER_DAY) % MINUTES_PER_DAY;
+  return `${String(Math.floor(wrapped / 60)).padStart(2, '0')}:${String(wrapped % 60).padStart(2, '0')}`;
+}
+
+/**
  * Format minutes from midnight for display in `locale`. Returns an empty
  * string for anything outside a single day, so callers can render the result
  * directly. `shape` asks for the hour alone or the numbers alone (see

@@ -1,16 +1,16 @@
 'use client';
 
+import { localDateFromIso } from '@/lib/iso-date';
 import { Lock } from 'lucide-react';
 import { useTranslate, useFormattingLocale } from '@/i18n';
 
 /** Format a YYYY-MM-DD string as a short friendly date ("Saturday, Aug 29"). */
 function formatBannerDate(iso: string, locale: string): string {
-  const [y, m, d] = iso.split('-').map(Number);
   return new Intl.DateTimeFormat(locale, {
     weekday: 'long',
     month: 'short',
     day: 'numeric',
-  }).format(new Date(y, m - 1, d));
+  }).format(localDateFromIso(iso));
 }
 
 interface ChoreHistoryBannerProps {

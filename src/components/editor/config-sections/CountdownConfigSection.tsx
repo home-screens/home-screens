@@ -13,7 +13,8 @@ import type { ModuleInstance, CountdownEvent, CountdownView, CountdownConfig, Co
 import { selectCountdownUnits } from '@/components/modules/countdown/countdown-utils';
 import type { TimeRemaining } from '@/components/modules/countdown/types';
 import { formatDuration } from '@/lib/duration-format';
-import { isoDateInTZ, localISODateTime } from '@/lib/timezone';
+import { localISODateTime } from '@/lib/timezone';
+import { addIsoDays } from '@/lib/iso-date';
 import HolidayPickerModal from '@/components/editor/HolidayPickerModal';
 import { useEditorHouseholdNow } from '@/components/editor/useEditorHouseholdClock';
 import DayArtPicker from '@/components/editor/DayArtPicker';
@@ -108,8 +109,7 @@ export function CountdownConfigSection({ mod, screenId }: { mod: ModuleInstance;
   // reads it in the household's. Starting it "now" made it already past, so
   // with past events hidden (the default) Add looked like it did nothing.
   const nowStamp = localISODateTime(householdNow);
-  const [year, month, day] = nowStamp.slice(0, 10).split('-').map(Number);
-  const tomorrow = isoDateInTZ(new Date(Date.UTC(year, month - 1, day + 1)), 'UTC');
+  const tomorrow = addIsoDays(nowStamp.slice(0, 10), 1);
   const { add: addEvent, remove: removeEvent, update: updateEvent } = useListEditor<CountdownEvent>(
     events,
     'events',

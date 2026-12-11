@@ -1,4 +1,4 @@
-import { isKnownTimezone, wallClockParts } from './timezone';
+import { isKnownTimezone, wallClockMinutes } from './timezone';
 
 /**
  * A zone to offer, or fill in, while the household has none saved, and where
@@ -34,12 +34,6 @@ export function suggestHouseholdZone(
  * so DST and 45-minute offsets come out as they are on that day.
  */
 export function zoneGapMinutes(zone: string, reference: string, at: Date = new Date()): number {
-  return wallMinutes(at, zone) - wallMinutes(at, reference);
+  return wallClockMinutes(at, zone) - wallClockMinutes(at, reference);
 }
 
-/** Minutes from the epoch to `at` as read on `zone`'s wall clock. */
-function wallMinutes(at: Date, zone: string): number {
-  const { isoDate, minuteOfDay } = wallClockParts(at, zone);
-  const [y, m, d] = isoDate.split('-').map(Number);
-  return Date.UTC(y, m - 1, d) / 60_000 + minuteOfDay;
-}

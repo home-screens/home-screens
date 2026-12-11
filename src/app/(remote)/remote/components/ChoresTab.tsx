@@ -1,5 +1,6 @@
 'use client';
 
+import { localDateFromIso } from '@/lib/iso-date';
 import { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import type { FamilyGroup, FamilyMember } from '@/types/family';
 import { isFamilySnapshot, useFamilyData, type FamilySnapshot } from '@/hooks/useFamilyData';
@@ -454,10 +455,7 @@ export default function ChoresTab({ config, choreData, isAdmin = false, family }
   const menuEmpty = menuChoreId !== null && menuActions === null;
   useEffect(() => { if (menuEmpty) setMenuChoreId(null); }, [menuEmpty]);
 
-  const formatDay = (iso: string) => {
-    const [y, m, d] = iso.split('-').map(Number);
-    return new Date(y, m - 1, d).toLocaleDateString(locale, { weekday: 'long' });
-  };
+  const formatDay = (iso: string) => localDateFromIso(iso).toLocaleDateString(locale, { weekday: 'long' });
   const dayName = formatDay(viewingDate);
   // Morning, afternoon or evening at home: a phone left on another zone
   // must not light up the evening chores after lunch.

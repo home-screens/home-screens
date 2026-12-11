@@ -1,5 +1,5 @@
 import type { ModuleSchedule, TimeFormat } from '@/types/config';
-import { householdTimeFormat } from '@/lib/clock-time';
+import { householdTimeFormat, parseLooseTimeToMinutes } from '@/lib/clock-time';
 import { EVERY_DAY, resolveSpanDays } from '@/lib/schedule';
 import type { TranslateFn } from '@/i18n/types';
 import { getLocalizedDayNames } from '@/lib/meal-constants';
@@ -102,9 +102,10 @@ export function formatScheduleTime(
  * for free.
  */
 function formatClock(hhmm: string, formattingLocale: string, timeFormat: TimeFormat | undefined): string {
-  const [h, m] = hhmm.split(':').map(Number);
-  if (!Number.isFinite(h) || !Number.isFinite(m)) return hhmm;
-  const anchor = new Date(2024, 0, 7, h, m);
+  // The same reading the wall gives the window, so the words match what runs.
+  const minutes = parseLooseTimeToMinutes(hhmm);
+  if (minutes === null) return hhmm;
+  const anchor = new Date(2024, 0, 7, 0, minutes);
   return formatEventTime(anchor, householdTimeFormat(timeFormat, formattingLocale), formattingLocale);
 }
 

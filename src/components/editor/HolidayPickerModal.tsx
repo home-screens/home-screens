@@ -1,5 +1,6 @@
 'use client';
 
+import { isIsoDate, isoUtcMs } from '@/lib/iso-date';
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { editorFetch } from '@/lib/editor-fetch';
 import { getSupplementalHolidays } from '@/lib/supplemental-holidays';
@@ -24,14 +25,14 @@ interface HolidayInfo {
  * any laptop.
  */
 export function formatHolidayDay(isoDay: string, thisYear: number, locale: string): string {
-  const [y, m, d] = isoDay.split('-').map(Number);
-  if (!y || !m || !d) return isoDay;
-  return new Date(Date.UTC(y, m - 1, d)).toLocaleDateString(locale, {
+  if (!isIsoDate(isoDay)) return isoDay;
+  const day = new Date(isoUtcMs(isoDay));
+  return day.toLocaleDateString(locale, {
     timeZone: 'UTC',
     weekday: 'short',
     month: 'short',
     day: 'numeric',
-    ...(y !== thisYear ? { year: 'numeric' } : {}),
+    ...(day.getUTCFullYear() !== thisYear ? { year: 'numeric' } : {}),
   });
 }
 

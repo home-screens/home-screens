@@ -1,3 +1,4 @@
+import { localDateFromIso } from './iso-date';
 import { formatDateSync } from '@/i18n/formatters';
 import type { TranslateFn } from '@/i18n/types';
 import type { RepeatFrequency, RepeatReading, RepeatRule } from './calendar-write';
@@ -11,11 +12,6 @@ import { formatShortDayMonth } from './meal-constants';
  * means.
  */
 
-function dateOf(iso: string): Date {
-  const [y, m, d] = iso.split('-').map(Number);
-  return new Date(y, m - 1, d);
-}
-
 /** The day of the month as the sentence wants it: "23rd" in English, the bare number elsewhere. */
 function dayOfMonth(iso: string, locale: string): string {
   const n = Number(iso.slice(8, 10));
@@ -27,7 +23,7 @@ function dayOfMonth(iso: string, locale: string): string {
 
 /** One choice, worded from `date`: "Every 2 weeks on Monday", "Every year on November 23". */
 export function repeatChoiceWords(frequency: RepeatFrequency, date: string, locale: string, t: TranslateFn): string {
-  const day = dateOf(date);
+  const day = localDateFromIso(date);
   const weekday = formatDateSync(day, 'EEEE', { locale });
   switch (frequency) {
     case 'daily': return t('calendarRepeat.daily');

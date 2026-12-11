@@ -24,6 +24,7 @@
  *   already replaced and comes back a conflict over nobody: see `persist`.
  */
 
+import { minutesToClockTime, parseTimeToMinutes } from '@/lib/clock-time';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useDebouncedSave } from '@/hooks/useDebouncedSave';
 import { editorFetch, isSessionExpired } from '@/lib/editor-fetch';
@@ -93,9 +94,7 @@ interface TemplateSpec {
 }
 
 function addMinutes(time: string, minutes: number): string {
-  const [h, m] = time.split(':').map(Number);
-  const total = h * 60 + m + minutes;
-  return `${String(Math.floor(total / 60) % 24).padStart(2, '0')}:${String(total % 60).padStart(2, '0')}`;
+  return minutesToClockTime((parseTimeToMinutes(time) ?? 0) + minutes);
 }
 
 /**

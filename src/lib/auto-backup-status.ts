@@ -4,7 +4,8 @@
  */
 import { readConfig } from './config';
 import { isAuthEnabled } from './auth';
-import { wallClockMinutes, wallDateKey } from './auto-update-policy';
+import { wallDateKey } from './auto-update-policy';
+import { wallClockMinutes } from './timezone';
 import { resolveAutoBackupSettings, wallMoment } from './auto-backup-policy';
 import { readAutoBackupState } from './auto-backup-state';
 import { readAutoBackupSecrets } from './auto-backup-secrets';

@@ -35,7 +35,7 @@ import {
   countFailedTry,
   resolveAutoBackupSettings,
 } from './auto-backup-policy';
-import { wallClockMinutes } from './auto-update-policy';
+import { wallClockMinutes } from './timezone';
 import {
   PARTIAL_SUFFIX,
   autoBackupFreeBytes,

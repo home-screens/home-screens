@@ -7,6 +7,7 @@ import type {
   VisibilityCondition,
 } from '@/types/config';
 import type { SharedStateEntry } from '@/lib/shared-state-types';
+import { parseLooseTimeToMinutes } from '@/lib/clock-time';
 import { wallClockParts, type WallClock } from '@/lib/timezone';
 
 /**
@@ -96,8 +97,8 @@ function matchesTimeWindow(
   now: ScheduleClock,
   endDayOffset?: number,
 ): boolean {
-  const start = parseTime(startTime) ?? 0;
-  const end = parseTime(endTime) ?? MINUTES_PER_DAY;
+  const start = parseLooseTimeToMinutes(startTime) ?? 0;
+  const end = parseLooseTimeToMinutes(endTime) ?? MINUTES_PER_DAY;
   const span = resolveSpan(start, end, endDayOffset);
 
   const days = daysOfWeek && daysOfWeek.length > 0 ? daysOfWeek : EVERY_DAY;
@@ -147,8 +148,8 @@ function resolveSpan(start: number, end: number, endDayOffset: number | undefine
  * How many days after its start day a window closes. See `resolveSpan`.
  */
 export function resolveSpanDays(schedule: ModuleSchedule | undefined): number {
-  const start = parseTime(schedule?.startTime) ?? 0;
-  const end = parseTime(schedule?.endTime) ?? MINUTES_PER_DAY;
+  const start = parseLooseTimeToMinutes(schedule?.startTime) ?? 0;
+  const end = parseLooseTimeToMinutes(schedule?.endTime) ?? MINUTES_PER_DAY;
   return resolveSpan(start, end, schedule?.endDayOffset);
 }
 
@@ -445,13 +446,6 @@ export function collectScreenConditionSourceKeys(screens: Screen[]): string[] {
 /** String equality where an array means "matches any" (HA's array semantics). */
 function matchesAny(value: string, expected: string | string[]): boolean {
   return Array.isArray(expected) ? expected.includes(value) : value === expected;
-}
-
-function parseTime(time: string | undefined): number | null {
-  if (!time) return null;
-  const [h, m] = time.split(':').map(Number);
-  if (isNaN(h) || isNaN(m) || h < 0 || h > 23 || m < 0 || m > 59) return null;
-  return h * 60 + m;
 }
 
 /** The profile a display is running on, and the screens it gives. */

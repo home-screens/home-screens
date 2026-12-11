@@ -3,7 +3,8 @@
 import { useMemo, useState, type CSSProperties } from 'react';
 import { CalendarDays, ChevronRight, Info, Lock, Repeat, Smartphone } from 'lucide-react';
 import { useFormattingLocale, useTranslate } from '@/i18n';
-import { addIsoDays } from '@/lib/iso-date';
+import { addIsoDays, localDateFromIso } from '@/lib/iso-date';
+import { parseTimeToMinutes } from '@/lib/clock-time';
 import { formatEventTime } from '@/lib/calendar-utils';
 import { daySheetHeading } from '@/lib/calendar-day-sheet';
 import { repeatReadingWords, repeatWords } from '@/lib/calendar-repeat-words';
@@ -21,7 +22,7 @@ import {
   type RepeatReading,
   type RepeatRule,
 } from '@/lib/calendar-write';
-import { defaultStartMinutes, draftToSend, minutesOfTime, repeatEditable as mayChangeRepeat, repeatWasChanged, timeOfMinutes, timesWereChanged } from '@/lib/calendar-event-form';
+import { draftToSend, newEventDraft, preselectedCalendar, repeatEditable as mayChangeRepeat, repeatWasChanged, timesWereChanged } from '@/lib/calendar-event-form';
 import type { CalendarEntryInfo, EntryCalendar } from '@/lib/calendar-event-writes';
 import { useHouseholdClockFormat } from '../household-clock';
 import { withAlpha } from '@/lib/hex-color';
@@ -43,11 +44,6 @@ function lastCalendar(): string | null {
   try { return localStorage.getItem(LAST_CALENDAR_KEY); } catch { return null; }
 }
 
-function dateOf(iso: string): Date {
-  const [y, m, d] = iso.split('-').map(Number);
-  return new Date(y, m - 1, d);
-}
-
 const NOTE: CSSProperties = {
   display: 'flex', gap: 10, padding: '12px 14px', borderRadius: 12, fontSize: 13.5, lineHeight: 1.45, marginBottom: 18,
 };
@@ -58,9 +54,6 @@ export interface EventFormSubmit {
   /** Change only: the Repeats field itself was changed, which can only mean every time. */
   repeatChanged: boolean;
 }
-
-/** The latest a new event is offered to start, so its end still shows on the same day's clock. */
-const LATEST_DEFAULT_START = 23 * 60;
 
 /**
  * The phone's add and change form. A full-screen
@@ -99,28 +92,14 @@ export default function EventFormOverlay({ mode, entry, date, initial, repeat, c
 
   const start = useMemo(() => {
     if (initial) return initial;
-    const startMinutes = Math.min(LATEST_DEFAULT_START, defaultStartMinutes(date, new Date(), entry.timezone));
-    const startTime = timeOfMinutes(startMinutes);
-    return {
-      title: '',
-      date,
-      allDay: false,
-      startTime,
-      endTime: timeOfMinutes(minutesOfTime(startTime) + entry.defaultMinutes),
-      lastDate: date,
-      location: '',
-      repeat: null,
-    } satisfies EventDraft;
+    return newEventDraft(date, new Date(), { timezone: entry.timezone, defaultMinutes: entry.defaultMinutes });
   }, [initial, date, entry.defaultMinutes, entry.timezone]);
 
   const [draft, setDraft] = useState<EventDraft>({ ...start, lastDate: start.lastDate ?? start.date });
   // Locked while the event still runs over days: shortened to one day here,
   // switching All day off loses nothing.
   const shapeLocked = Boolean(initial && spansDays(initial) && spansDays(draft));
-  const [calendarId, setCalendarId] = useState(() => {
-    const remembered = lastCalendar();
-    return entry.calendars.some((c) => c.id === remembered) ? remembered! : entry.defaultCalendarId ?? '';
-  });
+  const [calendarId, setCalendarId] = useState(() => preselectedCalendar(entry, lastCalendar()));
   const [repeatOpen, setRepeatOpen] = useState(false);
 
   const set = (patch: Partial<EventDraft>) => setDraft((d) => ({ ...d, ...patch }));
@@ -147,7 +126,7 @@ export default function EventFormOverlay({ mode, entry, date, initial, repeat, c
 
   const nextDay = !draft.allDay && endsNextDay(draft.startTime ?? '', draft.endTime ?? '');
   const minutes = !draft.allDay ? draftMinutes(draft.startTime ?? '', draft.endTime ?? '') : null;
-  const clock = (time: string) => formatEventTime(new Date(2000, 0, 1, ...time.split(':').map(Number) as [number, number]), timeFormat, locale);
+  const clock = (time: string) => formatEventTime(new Date(2000, 0, 1, 0, parseTimeToMinutes(time) ?? 0), timeFormat, locale);
   const lengthWords = minutes === null ? ''
     : minutes < 60 ? t('calendarTab.form.minutes', { count: minutes })
     : minutes % 60 === 0 ? t('calendarTab.form.hours', { count: minutes / 60 })
@@ -181,7 +160,7 @@ export default function EventFormOverlay({ mode, entry, date, initial, repeat, c
         {fromWall && (
           <div style={{ ...NOTE, background: 'var(--hs-bg-panel)', border: '1px solid var(--hs-border-strong)', color: 'var(--hs-text-body)' }}>
             <Smartphone size={18} aria-hidden="true" style={{ flex: 'none', marginTop: 1, color: 'var(--hs-text-muted)' }} />
-            <span>{t('calendarTab.form.fromWall', { wall: fromWall, day: daySheetHeading(dateOf(date), locale).full })}</span>
+            <span>{t('calendarTab.form.fromWall', { wall: fromWall, day: daySheetHeading(localDateFromIso(date), locale).full })}</span>
           </div>
         )}
         {notice === 'changedElsewhere' && (
@@ -214,9 +193,9 @@ export default function EventFormOverlay({ mode, entry, date, initial, repeat, c
           <div data-testid="event-form-locked-times" style={gap}>
             <div style={{ ...FIELD, background: 'transparent', display: 'grid', gridTemplateColumns: 'auto 1fr', columnGap: 14, rowGap: 8, alignItems: 'baseline' }}>
               <span style={{ ...FIELD_LABEL, margin: 0 }}>{t('calendarTab.form.starts')}</span>
-              <span>{daySheetHeading(dateOf(draft.date), locale).full} · {clock(draft.startTime ?? '00:00')}</span>
+              <span>{daySheetHeading(localDateFromIso(draft.date), locale).full} · {clock(draft.startTime ?? '00:00')}</span>
               <span style={{ ...FIELD_LABEL, margin: 0 }}>{t('calendarTab.form.ends')}</span>
-              <span>{daySheetHeading(dateOf(draft.endDate ?? draft.date), locale).full} · {clock(draft.endTime ?? '00:00')}</span>
+              <span>{daySheetHeading(localDateFromIso(draft.endDate ?? draft.date), locale).full} · {clock(draft.endTime ?? '00:00')}</span>
             </div>
             <p style={{ display: 'flex', gap: 8, fontSize: 12, color: 'var(--hs-text-faint)', marginTop: 8 }}>
               <Lock size={14} aria-hidden="true" style={{ flex: 'none', marginTop: 1 }} />{tCore('calendarChange.longNote')}
@@ -234,7 +213,7 @@ export default function EventFormOverlay({ mode, entry, date, initial, repeat, c
                 const next = e.target.value;
                 if (!next) return;
                 // Keep an all-day event as long as it was.
-                const span = draft.lastDate && draft.lastDate > draft.date ? Math.round((dateOf(draft.lastDate).getTime() - dateOf(draft.date).getTime()) / 86_400_000) : 0;
+                const span = draft.lastDate && draft.lastDate > draft.date ? Math.round((localDateFromIso(draft.lastDate).getTime() - localDateFromIso(draft.date).getTime()) / 86_400_000) : 0;
                 set({ date: next, lastDate: addIsoDays(next, span) });
               }}
               style={FIELD}
@@ -246,8 +225,8 @@ export default function EventFormOverlay({ mode, entry, date, initial, repeat, c
             // Timed again: it gets a start and the usual length, as a new event does, never two empty times.
             onChange={(allDay) => setDraft((d) => {
               if (allDay || (d.startTime && d.endTime)) return { ...d, allDay };
-              const startTime = timeOfMinutes(Math.min(LATEST_DEFAULT_START, defaultStartMinutes(d.date, new Date(), entry.timezone)));
-              return { ...d, allDay, startTime, endTime: timeOfMinutes(minutesOfTime(startTime) + entry.defaultMinutes) };
+              const { startTime, endTime } = newEventDraft(d.date, new Date(), entry);
+              return { ...d, allDay, startTime, endTime };
             })}
             // An event across days keeps its shape; switching would quietly make it one day long.
             disabled={shapeLocked}
@@ -300,7 +279,7 @@ export default function EventFormOverlay({ mode, entry, date, initial, repeat, c
               </div>
               {nextDay && draft.endTime && (
                 <p style={{ fontSize: 12, color: 'var(--hs-text-faint)', marginTop: 8 }}>
-                  {t('calendarTab.form.endsOn', { day: daySheetHeading(dateOf(addIsoDays(draft.date, 1)), locale).full, time: clock(draft.endTime), length: lengthWords })}
+                  {t('calendarTab.form.endsOn', { day: daySheetHeading(localDateFromIso(addIsoDays(draft.date, 1)), locale).full, time: clock(draft.endTime), length: lengthWords })}
                 </p>
               )}
             </>
