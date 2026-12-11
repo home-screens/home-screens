@@ -71,7 +71,7 @@ When the hub has more than one display registered, every display-control endpoin
 - **Query string**: append `?display=<id>` (works on GET and POST). Useful for bookmarkable simple commands like `/api/display/wake?display=kitchen`.
 - **JSON body field**: `{ "displayId": "<id>", … }` (POST only).
 
-Use the reserved word `all` as the display target to broadcast to every display that has checked in since the hub started, plus the legacy default queue. Broadcast is allowed for command-enqueue actions (simple commands, brightness, sleep-override, alert, module-command, show-photo, show-recipe, hide-recipe) and rejected for read-only or mutate-config actions (status, profile, module-enabled). It is also rejected for goto-screen, even though that enqueues a command, because screen sets differ per display and a broadcast jump would be meaningless on most of them.
+Use the reserved word `all` as the display target to broadcast to every display that has checked in since the hub started, plus the default queue. Broadcast is allowed for command-enqueue actions (simple commands, brightness, sleep-override, alert, module-command, show-photo, show-recipe, hide-recipe) and rejected for read-only or mutate-config actions (status, profile, module-enabled). It is also rejected for goto-screen, even though that enqueues a command, because screen sets differ per display and a broadcast jump would be meaningless on most of them.
 
 A command or a status read with no display target goes to the main display (the display with ID `main`, or the first one listed if none has that ID). On a single-display install, with no displays registered, it goes to that one display, so bookmarks and scripts written before you added a second display keep reaching the first one. The display's own calls (its command poll and its status report) are the exception: a display always names itself. See the [Multi-display guide](/docs/multi-display) for the full multi-display setup.
 
@@ -399,7 +399,7 @@ The `type` field accepts `info`, `warning`, or `urgent`; anything else quietly b
 }
 ```
 
-Required fields: `currentScreen` (object with `id` string), `displayState` (one of `active` / `dimmed` / `asleep`: anything else is rejected), and `timestamp` (number). `displayId` is the display-registry ID; omit it in legacy single-display mode. `clientId` distinguishes multiple tabs reporting under the same display ID so the editor can surface "which tab is phantom-heartbeating."
+Required fields: `currentScreen` (object with `id` string), `displayState` (one of `active` / `dimmed` / `asleep`: anything else is rejected), and `timestamp` (number). `displayId` is the display-registry ID; omit it in single-display mode. `clientId` distinguishes multiple tabs reporting under the same display ID so the editor can surface "which tab is phantom-heartbeating."
 
 `browserStats` is optional. When present, its `viewportWidth`/`viewportHeight` become the status's `reportedViewport`, the screen size the editor shows for the display and, for a display that is not added yet, the size the adoption form starts from. A page that sends no `browserStats` (the not-added-yet page) sends `reportedViewport` itself. Any `hwStats` field sent to this endpoint is silently dropped, hardware telemetry now posts to `/api/display/hw-stats` instead.
 

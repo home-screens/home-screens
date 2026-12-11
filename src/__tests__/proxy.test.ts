@@ -17,7 +17,7 @@ import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
  * NextResponse.next() / NextResponse.redirect() for pass-through and redirects.
  */
 
-// Shared mocks for readFileSync / statSync — reassigned per-group
+// Shared mocks for readFileSync / statSync: reassigned per-group
 let mockReadFileSync: ReturnType<typeof vi.fn>;
 let mockStatSync: ReturnType<typeof vi.fn>;
 
@@ -45,7 +45,7 @@ function makeRequest(
     authorization?: string;
     /** Server-stamped x-hs-client-ip (what the instrumentation patch writes). */
     clientIp?: string;
-    /** Client-supplied spoof headers — extractIp must ignore both. */
+    /** Client-supplied spoof headers: extractIp must ignore both. */
     xForwardedFor?: string;
     xRealIp?: string;
   },
@@ -176,10 +176,10 @@ async function loadProxyWithAuth(
 }
 
 // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-// Auth disabled — everything passes through
+// Auth disabled: everything passes through
 // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-describe('proxy — auth disabled (no auth.json file)', () => {
+describe('proxy: auth disabled (no auth.json file)', () => {
   let proxy: ProxyFn;
 
   beforeEach(async () => {
@@ -207,7 +207,7 @@ describe('proxy — auth disabled (no auth.json file)', () => {
   });
 });
 
-describe('proxy — auth disabled (passwordHash is null)', () => {
+describe('proxy: auth disabled (passwordHash is null)', () => {
   let proxy: ProxyFn;
 
   beforeEach(async () => {
@@ -222,7 +222,7 @@ describe('proxy — auth disabled (passwordHash is null)', () => {
   });
 });
 
-describe('proxy — auth disabled (passwordHash key absent)', () => {
+describe('proxy: auth disabled (passwordHash key absent)', () => {
   let proxy: ProxyFn;
 
   beforeEach(async () => {
@@ -236,10 +236,10 @@ describe('proxy — auth disabled (passwordHash key absent)', () => {
 });
 
 // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-// Auth enabled — core security gate
+// Auth enabled: core security gate
 // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-describe('proxy — auth enabled: public auth routes always accessible', () => {
+describe('proxy: auth enabled: public auth routes always accessible', () => {
   let proxy: ProxyFn;
 
   beforeEach(async () => {
@@ -269,7 +269,7 @@ describe('proxy — auth enabled: public auth routes always accessible', () => {
 
 });
 
-describe('proxy — auth enabled: unprotected display-facing GET routes', () => {
+describe('proxy: auth enabled: unprotected display-facing GET routes', () => {
   let proxy: ProxyFn;
 
   beforeEach(async () => {
@@ -300,7 +300,7 @@ describe('proxy — auth enabled: unprotected display-facing GET routes', () => 
   }
 });
 
-describe('proxy — auth enabled: editor pages require authentication', () => {
+describe('proxy: auth enabled: editor pages require authentication', () => {
   let proxy: ProxyFn;
 
   beforeEach(async () => {
@@ -365,7 +365,7 @@ describe('proxy — auth enabled: editor pages require authentication', () => {
   });
 });
 
-describe('proxy — auth enabled: API write operations require authentication', () => {
+describe('proxy: auth enabled: API write operations require authentication', () => {
   let proxy: ProxyFn;
 
   beforeEach(async () => {
@@ -390,13 +390,13 @@ describe('proxy — auth enabled: API write operations require authentication', 
   }
 });
 
-describe('proxy — auth enabled: /chores kid view POSTs are LAN-public', () => {
+describe('proxy: auth enabled: /chores kid view POSTs are LAN-public', () => {
   // The /chores route is the unauthenticated kid view (no login). Its two
   // mutation endpoints (`POST /api/chores` to toggle a completion, `POST
   // /api/rewards` to redeem a reward) must reach their handlers without a
   // session cookie. The handlers themselves do their own input validation.
   // The admin-only sub-paths (/api/chores/data, /api/rewards/data) stay
-  // protected — that's where reward editing and balance adjustments live.
+  // protected: that's where reward editing and balance adjustments live.
   let proxy: ProxyFn;
 
   beforeEach(async () => {
@@ -432,11 +432,11 @@ describe('proxy — auth enabled: /chores kid view POSTs are LAN-public', () => 
   });
 });
 
-describe('proxy — auth enabled: /api/display/hw-stats is LAN-public', () => {
+describe('proxy: auth enabled: /api/display/hw-stats is LAN-public', () => {
   // The reporter on a display-only Pi posts to this endpoint without a
   // session cookie or bearer token. Route-side auth (requireAdoptedDisplay)
   // enforces that only adopted displays can inject hw data, so the proxy
-  // needs to pass the request through — otherwise it 401s before ever
+  // needs to pass the request through: otherwise it 401s before ever
   // reaching the adoption check.
   let proxy: ProxyFn;
 
@@ -450,7 +450,7 @@ describe('proxy — auth enabled: /api/display/hw-stats is LAN-public', () => {
 
   it('POST /api/display/hw-stats/extra still requires auth (no prefix match)', async () => {
     // Exact-match only: the bypass is the literal path. A future sub-path
-    // wouldn't inherit the exemption, which is correct — if a new sub-path
+    // wouldn't inherit the exemption, which is correct: if a new sub-path
     // is added it should opt into the exemption explicitly.
     expect(await is401(proxy(makeRequest('/api/display/hw-stats/extra', { method: 'POST' })))).toBe(true);
   });
@@ -460,7 +460,7 @@ describe('proxy — auth enabled: /api/display/hw-stats is LAN-public', () => {
   });
 });
 
-describe('proxy — auth enabled: protected GET routes require authentication', () => {
+describe('proxy: auth enabled: protected GET routes require authentication', () => {
   let proxy: ProxyFn;
 
   beforeEach(async () => {
@@ -492,7 +492,7 @@ describe('proxy — auth enabled: protected GET routes require authentication', 
   }
 });
 
-describe('proxy — auth enabled: picture browsing is editor-only, the wall\'s list is not', () => {
+describe('proxy: auth enabled: picture browsing is editor-only, the wall\'s list is not', () => {
   let proxy: ProxyFn;
 
   beforeEach(async () => {
@@ -513,7 +513,7 @@ describe('proxy — auth enabled: picture browsing is editor-only, the wall\'s l
 });
 
 
-describe('proxy — auth enabled: protected GET route sub-paths are protected', () => {
+describe('proxy: auth enabled: protected GET route sub-paths are protected', () => {
   let proxy: ProxyFn;
 
   beforeEach(async () => {
@@ -533,7 +533,7 @@ describe('proxy — auth enabled: protected GET route sub-paths are protected', 
   });
 });
 
-describe('proxy — auth enabled: cookie presence check', () => {
+describe('proxy: auth enabled: cookie presence check', () => {
   let proxy: ProxyFn;
 
   beforeEach(async () => {
@@ -546,7 +546,7 @@ describe('proxy — auth enabled: cookie presence check', () => {
     expect(isRedirect(result)).not.toBeNull();
   });
 
-  it('ignores other cookies — only checks hs-session', () => {
+  it('ignores other cookies: only checks hs-session', () => {
     const result = proxy(makeRequest('/editor', { cookie: 'other-cookie=value123' }));
     expect(isRedirect(result)).not.toBeNull();
   });
@@ -557,13 +557,13 @@ describe('proxy — auth enabled: cookie presence check', () => {
   });
 
   it('does not validate cookie contents (just presence check)', () => {
-    // Even a nonsense cookie value passes the proxy — real validation is in requireSession()
+    // Even a nonsense cookie value passes the proxy: real validation is in requireSession()
     const result = proxy(makeRequest('/editor', { cookie: 'hs-session=garbage.not.a.real.token' }));
     expect(isPassThrough(result)).toBe(true);
   });
 });
 
-describe('proxy — auth enabled: Bearer token and query token passthrough', () => {
+describe('proxy: auth enabled: Bearer token and query token passthrough', () => {
   let proxy: ProxyFn;
 
   beforeEach(async () => {
@@ -589,7 +589,7 @@ describe('proxy — auth enabled: Bearer token and query token passthrough', () 
   it('rejects request with empty Bearer token', async () => {
     // "Bearer " with nothing after is not a valid token
     const result = proxy(makeRequest('/api/secrets', { authorization: 'Bearer ' }));
-    // Still passes the proxy gate — real validation is in requireSession/requireDisplayAuth
+    // Still passes the proxy gate: real validation is in requireSession/requireDisplayAuth
     expect(isPassThrough(result)).toBe(true);
   });
 
@@ -604,7 +604,7 @@ describe('proxy — auth enabled: Bearer token and query token passthrough', () 
   });
 });
 
-describe('proxy — auth enabled: 401 JSON response for API routes (not redirects)', () => {
+describe('proxy: auth enabled: 401 JSON response for API routes (not redirects)', () => {
   let proxy: ProxyFn;
 
   beforeEach(async () => {
@@ -627,10 +627,10 @@ describe('proxy — auth enabled: 401 JSON response for API routes (not redirect
 });
 
 // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-// Corrupt / error states — fail closed
+// Corrupt / error states: fail closed
 // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-describe('proxy — corrupt auth.json (invalid JSON) — fail closed', () => {
+describe('proxy: corrupt auth.json (invalid JSON): fail closed', () => {
   let proxy: ProxyFn;
 
   beforeEach(async () => {
@@ -655,23 +655,23 @@ describe('proxy — corrupt auth.json (invalid JSON) — fail closed', () => {
   });
 });
 
-describe('proxy — permission error (EACCES) — fail closed', () => {
+describe('proxy: permission error (EACCES): fail closed', () => {
   let proxy: ProxyFn;
 
   beforeEach(async () => {
     proxy = await loadProxyWithAuth('permission-error');
   });
 
-  it('treats auth as enabled — rejects /editor', () => {
+  it('treats auth as enabled: rejects /editor', () => {
     expect(isRedirect(proxy(makeRequest('/editor')))).not.toBeNull();
   });
 
-  it('treats auth as enabled — rejects /api/secrets', async () => {
+  it('treats auth as enabled: rejects /api/secrets', async () => {
     expect(await is401(proxy(makeRequest('/api/secrets')))).toBe(true);
   });
 });
 
-describe('proxy — generic error (no code property) — fail closed', () => {
+describe('proxy: generic error (no code property): fail closed', () => {
   let proxy: ProxyFn;
 
   beforeEach(async () => {
@@ -691,7 +691,7 @@ describe('proxy — generic error (no code property) — fail closed', () => {
     proxy = mod.proxy as ProxyFn;
   });
 
-  it('treats auth as enabled — rejects /editor', () => {
+  it('treats auth as enabled: rejects /editor', () => {
     expect(isRedirect(proxy(makeRequest('/editor')))).not.toBeNull();
   });
 });
@@ -700,12 +700,12 @@ describe('proxy — generic error (no code property) — fail closed', () => {
 // Cache behavior
 // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-describe('proxy — auth check caching', () => {
+describe('proxy: auth check caching', () => {
   afterEach(() => {
     vi.useRealTimers();
   });
 
-  it('caches the auth check — does not re-read an unchanged file', async () => {
+  it('caches the auth check: does not re-read an unchanged file', async () => {
     const proxy = await loadProxyWithAuth('enabled');
 
     proxy(makeRequest('/api/weather'));
@@ -776,7 +776,7 @@ describe('proxy — auth check caching', () => {
 // Security boundary tests
 // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-describe('proxy — security boundaries', () => {
+describe('proxy: security boundaries', () => {
   let proxy: ProxyFn;
 
   beforeEach(async () => {
@@ -828,7 +828,7 @@ describe('proxy — security boundaries', () => {
     }
   });
 
-  it('public auth routes use exact match — /api/auth/login/evil is NOT public', async () => {
+  it('public auth routes use exact match: /api/auth/login/evil is NOT public', async () => {
     // /api/auth/login/evil is not in PUBLIC_AUTH_ROUTES (exact match)
     // It's a POST on /api/* so it's a write operation and protected
     expect(await is401(proxy(makeRequest('/api/auth/login/evil', { method: 'POST' })))).toBe(true);
@@ -867,7 +867,7 @@ describe('proxy — security boundaries', () => {
 // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
 /**
- * Load the proxy with a custom auth.json payload — used for IP restriction tests.
+ * Load the proxy with a custom auth.json payload: used for IP restriction tests.
  * Caller provides the exact JSON shape they want readFileSync to return.
  */
 async function loadProxyWithConfig(config: Record<string, unknown>): Promise<ProxyFn> {
@@ -897,7 +897,7 @@ async function is403IpRestricted(result: unknown): Promise<boolean> {
   return body.error === 'Access denied' && body.reason === 'ip_restricted';
 }
 
-describe('proxy — IP access restriction (feature inactive)', () => {
+describe('proxy: IP access restriction (feature inactive)', () => {
   it('passes through when restrictAccess is false, even with non-matching IP', async () => {
     const proxy = await loadProxyWithConfig({
       passwordHash: null,
@@ -926,7 +926,7 @@ describe('proxy — IP access restriction (feature inactive)', () => {
   });
 });
 
-describe('proxy — IP access restriction (allowlisted IPs)', () => {
+describe('proxy: IP access restriction (allowlisted IPs)', () => {
   let proxy: ProxyFn;
 
   beforeEach(async () => {
@@ -949,12 +949,12 @@ describe('proxy — IP access restriction (allowlisted IPs)', () => {
     expect(isPassThrough(proxy(makeRequest('/editor', { clientIp: '::ffff:192.168.1.50' })))).toBe(true);
   });
 
-  it('ignores a spoofed x-forwarded-for — allowlisted value in it does not grant access', async () => {
+  it('ignores a spoofed x-forwarded-for: allowlisted value in it does not grant access', async () => {
     const result = proxy(makeRequest('/api/weather', { xForwardedFor: '192.168.1.42' }));
     expect(await is403IpRestricted(result)).toBe(true);
   });
 
-  it('ignores a spoofed x-real-ip — allowlisted value in it does not grant access', async () => {
+  it('ignores a spoofed x-real-ip: allowlisted value in it does not grant access', async () => {
     const result = proxy(makeRequest('/api/weather', { xRealIp: '192.168.1.99' }));
     expect(await is403IpRestricted(result)).toBe(true);
   });
@@ -967,7 +967,7 @@ describe('proxy — IP access restriction (allowlisted IPs)', () => {
   });
 });
 
-describe('proxy — IP access restriction (blocked IPs)', () => {
+describe('proxy: IP access restriction (blocked IPs)', () => {
   let proxy: ProxyFn;
 
   beforeEach(async () => {
@@ -1014,7 +1014,7 @@ describe('proxy — IP access restriction (blocked IPs)', () => {
   });
 });
 
-describe('proxy — IP access restriction (exempt paths)', () => {
+describe('proxy: IP access restriction (exempt paths)', () => {
   let proxy: ProxyFn;
 
   beforeEach(async () => {
@@ -1043,7 +1043,7 @@ describe('proxy — IP access restriction (exempt paths)', () => {
     expect(await is403IpRestricted(result)).toBe(true);
   });
 
-  it('/api/auth/login is NOT exempt — POST from blocked IP is 403', async () => {
+  it('/api/auth/login is NOT exempt: POST from blocked IP is 403', async () => {
     // Even though /api/auth/login is in PUBLIC_AUTH_ROUTES for the auth gate,
     // the IP restriction runs first and doesn't exempt it. This prevents a
     // blocked client from even attempting credentials.
@@ -1052,7 +1052,7 @@ describe('proxy — IP access restriction (exempt paths)', () => {
   });
 });
 
-describe('proxy — IP access restriction (fail-safe CIDR parsing)', () => {
+describe('proxy: IP access restriction (fail-safe CIDR parsing)', () => {
   it('garbage CIDR entry does not match any IP', async () => {
     // Hand-edited auth.json with a typo shouldn't accidentally grant access.
     // "foo/24" would previously coerce +"foo" to NaN → 0 and match 0.0.0.0/24.
@@ -1103,10 +1103,10 @@ describe('proxy — IP access restriction (fail-safe CIDR parsing)', () => {
 });
 
 // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-// Data root — the gate must read the auth.json the stores write
+// Data root: the gate must read the auth.json the stores write
 // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-describe('proxy — auth.json resolves from the data root, not the cwd', () => {
+describe('proxy: auth.json resolves from the data root, not the cwd', () => {
   const origEnv = process.env.HOME_SCREENS_DIR;
 
   afterEach(() => {
@@ -1118,7 +1118,7 @@ describe('proxy — auth.json resolves from the data root, not the cwd', () => {
    * The store writes auth.json under the pinned data root; this gate used to
    * read it from process.cwd(). On a non-default install path the two are
    * different directories, the read ENOENTs, and a missing file means "no
-   * password" — so the gate fails OPEN and admits cookie-less writes. The
+   * password": so the gate fails OPEN and admits cookie-less writes. The
    * stat signature ENOENTs to a stable 'missing' too, so the cache never
    * re-checks and it stays open for the life of the process.
    */
