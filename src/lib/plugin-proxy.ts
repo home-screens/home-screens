@@ -1,7 +1,9 @@
 import { NextResponse } from 'next/server';
 import { fetchWithTimeout } from '@/lib/api-utils';
 import { addressCheckedFetch } from '@/lib/pinned-fetch';
-import { isAddressBlockedError, isAllowedDomain } from '@/lib/url-safety';
+import { isAddressBlockedError, isAllowedDomain, isSafeExternalUrl, isSafeLocalOrExternalUrl } from '@/lib/url-safety';
+import { getPluginSecret } from '@/lib/plugin-secrets';
+import type { PluginManifest } from '@/types/plugins';
 import { auditProxyDenied } from './audit';
 
 export { isAllowedDomain } from '@/lib/url-safety';
@@ -13,6 +15,134 @@ const PROXY_TIMEOUT_MS = 15_000;
  *  re-validated against allowedDomains and isSafeExternalUrl, so this is the
  *  cap on how many DNS lookups a single request can fan out to. */
 const MAX_REDIRECT_HOPS = 5;
+
+// --- What a plugin asks the proxy for ---
+
+export interface ProxyRequestBody {
+  url: string;
+  method?: string;
+  headers?: Record<string, string>;
+  payload?: string;        // request body for POST/PUT/PATCH
+  secretInjections?: {
+    header?: Record<string, string>;
+    query?: Record<string, string>;
+  };
+  cacheTtlMs?: number;
+  /** Opt out of auth-adapter token injection (for public endpoints on the
+   *  same allowed domain that would reject a stale/wrong Authorization). */
+  skipAuth?: boolean;
+}
+
+// --- Where a plugin may send a request ---
+
+/** Why a refused target is written to the audit log. */
+export type ProxyTargetAuditReason = 'domain_not_allowed' | 'ssrf_blocked';
+
+export type ProxyTargetCheck =
+  | {
+      ok: true;
+      allowedDomains: string[];
+      allowLan: boolean;
+      /** The DNS-resolving check this plugin's targets get, for every redirect hop too. */
+      safeCheck: (url: string) => Promise<boolean>;
+    }
+  | { ok: false; status: number; error: string; audit?: ProxyTargetAuditReason };
+
+/**
+ * Whether this plugin may send a request to `body.url`: the manifest's
+ * allowedDomains, then the address the name resolves to. A refusal names its
+ * status and message, and `audit` when it is a security event the caller
+ * must record.
+ */
+export async function checkProxyTarget(
+  manifest: PluginManifest,
+  body: Pick<ProxyRequestBody, 'url'>,
+): Promise<ProxyTargetCheck> {
+  const allowedDomains = manifest.allowedDomains ?? [];
+  if (allowedDomains.length === 0) {
+    return { ok: false, status: 403, error: 'Plugin has no allowedDomains declared: proxy requests denied' };
+  }
+  const allowLan = manifest.permissions?.includes('localNetwork') ?? false;
+  // Wildcard "*" is only meaningful with localNetwork (otherwise SSRF defense
+  // would block the realistic targets anyway). Pair the two explicitly.
+  if (allowedDomains.includes('*') && !allowLan) {
+    return { ok: false, status: 403, error: 'Wildcard allowedDomains requires the "localNetwork" permission' };
+  }
+  if (!isAllowedDomain(body.url, allowedDomains, allowLan)) {
+    return { ok: false, status: 403, error: 'Upstream domain not in plugin allowedDomains', audit: 'domain_not_allowed' };
+  }
+  // SSRF defense-in-depth: always DNS-resolve and re-check. With localNetwork,
+  // allow RFC1918 / mDNS but still block loopback + cloud-metadata IPs.
+  const safeCheck = allowLan ? isSafeLocalOrExternalUrl : isSafeExternalUrl;
+  if (!(await safeCheck(body.url))) {
+    return { ok: false, status: 403, error: 'Upstream URL resolves to a blocked address', audit: 'ssrf_blocked' };
+  }
+  return { ok: true, allowedDomains, allowLan, safeCheck };
+}
+
+// --- Secret placeholder resolution ---
+
+async function resolveSecrets(
+  pluginId: string,
+  template: Record<string, string>,
+): Promise<Record<string, string>> {
+  const resolved: Record<string, string> = {};
+  for (const [key, value] of Object.entries(template)) {
+    let result = value;
+    // Fresh regex per value: matches any key chars allowed in manifest declarations
+    const matches = value.matchAll(/\{\{([a-z0-9_-]+)\}\}/gi);
+    for (const match of matches) {
+      const secretKey = match[1];
+      const secretValue = await getPluginSecret(pluginId, secretKey);
+      if (secretValue === null || secretValue === '') {
+        throw new Error(`Secret "${secretKey}" is not configured for plugin "${pluginId}"`);
+      }
+      result = result.replaceAll(match[0], secretValue);
+    }
+    resolved[key] = result;
+  }
+  return resolved;
+}
+
+export interface ResolvedInjections {
+  /** The upstream URL, with any saved keys the plugin asked for in its query. */
+  url: string;
+  /** The plugin's own headers plus any saved keys it asked for as headers. */
+  headers: Record<string, string>;
+  // What the proxy adds on the plugin's behalf, so a redirect to another site
+  // can go on without it (see followRedirectsWithValidation).
+  secretHeaderNames: string[];
+  secretInQuery: boolean;
+}
+
+/** The request as it goes upstream once the plugin's saved keys are filled in. Throws when a key it names is not saved. */
+export async function resolveInjections(
+  pluginId: string,
+  body: Pick<ProxyRequestBody, 'url' | 'headers' | 'secretInjections'>,
+): Promise<ResolvedInjections> {
+  let upstreamUrl = body.url;
+  const upstreamHeaders: Record<string, string> = { ...body.headers };
+  const secretHeaderNames: string[] = [];
+  let secretInQuery = false;
+
+  if (body.secretInjections?.header) {
+    const resolved = await resolveSecrets(pluginId, body.secretInjections.header);
+    Object.assign(upstreamHeaders, resolved);
+    secretHeaderNames.push(...Object.keys(resolved));
+  }
+
+  if (body.secretInjections?.query) {
+    const resolved = await resolveSecrets(pluginId, body.secretInjections.query);
+    secretInQuery = Object.keys(resolved).length > 0;
+    const url = new URL(upstreamUrl);
+    for (const [key, value] of Object.entries(resolved)) {
+      url.searchParams.set(key, value);
+    }
+    upstreamUrl = url.toString();
+  }
+
+  return { url: upstreamUrl, headers: upstreamHeaders, secretHeaderNames, secretInQuery };
+}
 
 // --- Redirect following with per-hop SSRF re-validation ---
 
@@ -181,8 +311,8 @@ export async function followRedirectsWithValidation(
 // cooldown, a display polling a permanently-401ing endpoint every 60s performs
 // ~1,440 refresh grants a day. Providers that rotate the refresh token on every
 // grant may rate-limit or revoke one that refreshes that abusively, which would
-// take out the user's whole account connection. `refreshSerialized` in
-// plugin-auth.ts collapses *concurrent* refreshes; this bounds them *over time*.
+// take out the user's whole account connection. `resolveAccessToken` in
+// oauth-token-store.ts collapses *concurrent* refreshes; this bounds them *over time*.
 
 export const REFRESH_COOLDOWN_MS = 5 * 60 * 1000;
 
@@ -231,4 +361,111 @@ export function looksLikeExpiredToken(res: Response): boolean {
   const errorCode = /error\s*=\s*"?([\w-]+)"?/i.exec(header)?.[1];
   if (!errorCode) return true;
   return errorCode.toLowerCase() === 'invalid_token';
+}
+
+// --- The request, with the sign-in token and one forced refresh ---
+
+export interface TokenRetryOptions {
+  /**
+   * Make the upstream request, with `token` when there is one. `injected`
+   * says whether the token was actually put on the request.
+   */
+  send: (token: string | null) => Promise<{ followed: FollowRedirectsResult; injected: boolean }>;
+  /**
+   * The plugin's sign-in token, renewed regardless of its expiry with
+   * `force`. Null (the function itself) when this request takes no token:
+   * no auth adapter, `skipAuth`, or a host outside the adapter's domains.
+   */
+  getToken: ((opts: { force: boolean }) => Promise<string | null>) | null;
+  /**
+   * Whether a failure of `getToken` means the renewal could not happen right
+   * now (`TokenRenewalUnavailableError`). Any other failure is thrown on.
+   */
+  isRenewalOutage: (err: unknown) => boolean;
+  /** Whether the plugin was ever connected, asked only when there is no token to send. */
+  hasStoredGrant: () => Promise<boolean>;
+  /** Whether a 401 says the token itself is stale (see `looksLikeExpiredToken`). */
+  looksExpired: (res: Response) => boolean;
+  cooldown: { active: () => boolean; start: () => void };
+}
+
+/**
+ * `authExpired`: the grant is gone and the family has to reconnect.
+ * `renewalUnavailable`: the grant is intact but could not be renewed now.
+ */
+export type TokenRetryResult = FollowRedirectsResult | 'authExpired' | 'renewalUnavailable';
+
+/**
+ * Resolve the plugin's token, make the request, and on a 401 that names a
+ * stale token refresh once and try again.
+ */
+export async function requestWithTokenRetry(opts: TokenRetryOptions): Promise<TokenRetryResult> {
+  const { send, getToken, isRenewalOutage, hasStoredGrant, looksExpired, cooldown } = opts;
+
+  // Resolve the token once for the whole request (this hits the token store +
+  // refresh path, so a second resolution would be redundant I/O on the hottest
+  // route). The single 401-retry re-resolves with force to bypass the expiry
+  // check, since that is the only case where a fresh read matters.
+  //
+  // Two different answers when there is no token to send: a renewal the
+  // provider refused means the grant is gone, and the family has to
+  // reconnect in the editor; a renewal that could not happen right now (the
+  // provider down, busy, or unreachable) is an outage the plugin retries on
+  // its next poll, and telling the family to reconnect would not fix it.
+  let accessToken: string | null = null;
+  if (getToken) {
+    try {
+      accessToken = await getToken({ force: false });
+    } catch (err) {
+      if (isRenewalOutage(err)) return 'renewalUnavailable';
+      throw err;
+    }
+    if (!accessToken) {
+      // Distinguish "never connected" (proceed unauthenticated, the plugin
+      // may be hitting a public endpoint) from "connected but the renewal
+      // was refused" (surface a reconnect prompt instead of a confusing
+      // upstream 401).
+      if (await hasStoredGrant()) return 'authExpired';
+    }
+  }
+
+  // Make the upstream request, following redirects with per-hop SSRF
+  // re-validation (see followRedirectsWithValidation for the full rationale).
+  //
+  // On a 401 that names an invalid token, and only when we actually injected
+  // one, force-refresh once and retry: a token can go stale between our expiry
+  // check and the upstream's clock. A 401 that survives the refresh is not a
+  // staleness problem (usually insufficient scope), so it starts a cooldown and
+  // the upstream's own 401 is passed through to the plugin rather than being
+  // relabelled `auth_expired`: telling the user to reconnect would not fix a
+  // scope error.
+  let { followed, injected } = await send(accessToken);
+  // Only retry when we actually sent a token and the upstream says that token
+  // is bad. Retrying a request that carried no token cannot help, there is
+  // nothing stale to refresh, and it used to burn a refresh grant anyway.
+  if (
+    followed.ok &&
+    followed.response.status === 401 &&
+    getToken &&
+    injected &&
+    looksExpired(followed.response) &&
+    !cooldown.active()
+  ) {
+    try {
+      accessToken = await getToken({ force: true });
+    } catch (err) {
+      if (isRenewalOutage(err)) return 'renewalUnavailable';
+      throw err;
+    }
+    // The upstream turned the token down and the provider will not renew
+    // it: the grant is gone.
+    if (!accessToken) return 'authExpired';
+    ({ followed, injected } = await send(accessToken));
+    // Still 401 after a real refresh: refreshing is not the fix. Back off so a
+    // polling display cannot grind the provider's token endpoint.
+    if (followed.ok && followed.response.status === 401) {
+      cooldown.start();
+    }
+  }
+  return followed;
 }

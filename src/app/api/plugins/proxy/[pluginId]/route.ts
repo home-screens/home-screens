@@ -3,17 +3,19 @@ import crypto from 'crypto';
 import { withDisplayAuth, parseJsonBody, createTTLCache } from '@/lib/api-utils';
 import { getInstalledPlugins } from '@/lib/plugins';
 import { sanitizePluginId, getPluginManifest } from '@/lib/plugin-utils';
-import { getPluginSecret } from '@/lib/plugin-secrets';
 import { auditProxyDenied } from '@/lib/audit';
 import { readBoundedBody } from '@/lib/guarded-fetch';
-import { isSafeExternalUrl, isSafeLocalOrExternalUrl } from '@/lib/url-safety';
 import {
   isAllowedDomain,
+  checkProxyTarget,
+  resolveInjections,
+  requestWithTokenRetry,
   followRedirectsWithValidation,
   inRefreshCooldown,
   startRefreshCooldown,
   looksLikeExpiredToken,
 } from '@/lib/plugin-proxy';
+import type { ProxyRequestBody } from '@/lib/plugin-proxy';
 import { getValidAccessToken, loadPluginTokens, tokenInjectionSpec } from '@/lib/plugin-auth';
 import type { TokenInjectionSpec } from '@/lib/plugin-auth';
 import { TokenRenewalUnavailableError } from '@/lib/oauth-token-store';
@@ -55,30 +57,6 @@ function checkRateLimit(pluginId: string, max: number): boolean {
   return true;
 }
 
-// --- Secret placeholder resolution ---
-
-async function resolveSecrets(
-  pluginId: string,
-  template: Record<string, string>,
-): Promise<Record<string, string>> {
-  const resolved: Record<string, string> = {};
-  for (const [key, value] of Object.entries(template)) {
-    let result = value;
-    // Fresh regex per value — matches any key chars allowed in manifest declarations
-    const matches = value.matchAll(/\{\{([a-z0-9_-]+)\}\}/gi);
-    for (const match of matches) {
-      const secretKey = match[1];
-      const secretValue = await getPluginSecret(pluginId, secretKey);
-      if (secretValue === null || secretValue === '') {
-        throw new Error(`Secret "${secretKey}" is not configured for plugin "${pluginId}"`);
-      }
-      result = result.replaceAll(match[0], secretValue);
-    }
-    resolved[key] = result;
-  }
-  return resolved;
-}
-
 // --- Response cache ---
 //
 // The TTL is per-request (`cacheTtlMs` from the plugin, clamped below), so
@@ -92,21 +70,6 @@ const MAX_RESPONSE_SIZE = 5 * 1024 * 1024; // 5MB
 const ALLOWED_METHODS = new Set(['GET', 'POST', 'PUT', 'PATCH']);
 
 // --- Route handler ---
-
-interface ProxyRequestBody {
-  url: string;
-  method?: string;
-  headers?: Record<string, string>;
-  payload?: string;        // request body for POST/PUT/PATCH
-  secretInjections?: {
-    header?: Record<string, string>;
-    query?: Record<string, string>;
-  };
-  cacheTtlMs?: number;
-  /** Opt out of auth-adapter token injection (for public endpoints on the
-   *  same allowed domain that would reject a stale/wrong Authorization). */
-  skipAuth?: boolean;
-}
 
 // --- Auth token injection ---
 //
@@ -205,64 +168,22 @@ export const POST = withDisplayAuth<RouteContext>(async (request, ctx) => {
     );
   }
 
-  // Validate domain
-  const allowedDomains = manifest.allowedDomains ?? [];
-  if (allowedDomains.length === 0) {
-    return NextResponse.json(
-      { error: 'Plugin has no allowedDomains declared: proxy requests denied' },
-      { status: 403 },
-    );
+  // Validate the target: the plugin's allowedDomains, then the address the
+  // name resolves to (the checks and their reasons are in checkProxyTarget).
+  const target = await checkProxyTarget(manifest, body);
+  if (!target.ok) {
+    if (target.audit) auditProxyDenied(safeId, body.url, target.audit);
+    return NextResponse.json({ error: target.error }, { status: target.status });
   }
-  const allowLan = manifest.permissions?.includes('localNetwork') ?? false;
-  // Wildcard "*" is only meaningful with localNetwork (otherwise SSRF defense
-  // would block the realistic targets anyway). Pair the two explicitly.
-  if (allowedDomains.includes('*') && !allowLan) {
-    return NextResponse.json(
-      { error: 'Wildcard allowedDomains requires the "localNetwork" permission' },
-      { status: 403 },
-    );
-  }
-  if (!isAllowedDomain(body.url, allowedDomains, allowLan)) {
-    auditProxyDenied(safeId, body.url, 'domain_not_allowed');
-    return NextResponse.json(
-      { error: 'Upstream domain not in plugin allowedDomains' },
-      { status: 403 },
-    );
-  }
-  // SSRF defense-in-depth: always DNS-resolve and re-check. With localNetwork,
-  // allow RFC1918 / mDNS but still block loopback + cloud-metadata IPs.
-  const safeCheck = allowLan ? isSafeLocalOrExternalUrl : isSafeExternalUrl;
-  if (!(await safeCheck(body.url))) {
-    auditProxyDenied(safeId, body.url, 'ssrf_blocked');
-    return NextResponse.json(
-      { error: 'Upstream URL resolves to a blocked address' },
-      { status: 403 },
-    );
-  }
+  const { allowedDomains, allowLan, safeCheck } = target;
 
   // Resolve secret injections
-  let upstreamUrl = body.url;
-  const upstreamHeaders: Record<string, string> = { ...body.headers };
-  // What the proxy adds on the plugin's behalf, so a redirect to another site
-  // can go on without it (see followRedirectsWithValidation).
-  const secretHeaderNames: string[] = [];
-  let secretInQuery = false;
-
-  if (body.secretInjections?.header) {
-    const resolved = await resolveSecrets(safeId, body.secretInjections.header);
-    Object.assign(upstreamHeaders, resolved);
-    secretHeaderNames.push(...Object.keys(resolved));
-  }
-
-  if (body.secretInjections?.query) {
-    const resolved = await resolveSecrets(safeId, body.secretInjections.query);
-    secretInQuery = Object.keys(resolved).length > 0;
-    const url = new URL(upstreamUrl);
-    for (const [key, value] of Object.entries(resolved)) {
-      url.searchParams.set(key, value);
-    }
-    upstreamUrl = url.toString();
-  }
+  const {
+    url: upstreamUrl,
+    headers: upstreamHeaders,
+    secretHeaderNames,
+    secretInQuery,
+  } = await resolveInjections(safeId, body);
 
   // Check cache (GET-only, keyed on resolved URL + headers hash)
   const cacheTtl = Math.min(Math.max(body.cacheTtlMs ?? 60_000, 0), 3600_000);
@@ -297,46 +218,13 @@ export const POST = withDisplayAuth<RouteContext>(async (request, ctx) => {
     injectSpec && !body.skipAuth && isAllowedDomain(upstreamUrl, injectSpec.targetDomains, allowLan),
   );
 
-  // Resolve the token once for the whole request (this hits the token store +
-  // refresh path, so a second resolution would be redundant I/O on the hottest
-  // route). The single 401-retry re-resolves with force to bypass the expiry
-  // check, since that is the only case where a fresh read matters.
-  //
-  // Two different answers when there is no token to send: a renewal the
-  // provider refused means the grant is gone, and the family has to
-  // reconnect in the editor; a renewal that could not happen right now (the
-  // provider down, busy, or unreachable) is an outage the plugin retries on
-  // its next poll, and telling the family to reconnect would not fix it.
-  let accessToken: string | null = null;
-  if (injectAuth) {
-    try {
-      accessToken = await getValidAccessToken(safeId);
-    } catch (err) {
-      if (err instanceof TokenRenewalUnavailableError) return renewalUnavailable();
-      throw err;
-    }
-    if (!accessToken) {
-      // Distinguish "never connected" (proceed unauthenticated, the plugin
-      // may be hitting a public endpoint) from "connected but the renewal
-      // was refused" (surface a reconnect prompt instead of a confusing
-      // upstream 401).
-      const stored = await loadPluginTokens(safeId);
-      if (stored) return authExpired();
-    }
-  }
-
-  // Make the upstream request, following redirects with per-hop SSRF
-  // re-validation (see followRedirectsWithValidation for the full rationale).
-  //
-  // On a 401 that names an invalid token, and only when we actually injected
-  // one, force-refresh once and retry: a token can go stale between our expiry
-  // check and the upstream's clock. A 401 that survives the refresh is not a
-  // staleness problem (usually insufficient scope), so it starts a cooldown and
-  // the upstream's own 401 is passed through to the plugin rather than being
-  // relabelled `auth_expired`: telling the user to reconnect would not fix a
-  // scope error.
+  // Make the upstream request with the token, following redirects with
+  // per-hop SSRF re-validation (see followRedirectsWithValidation). Token
+  // resolution, the two answers for no token and the single forced refresh
+  // on a stale-token 401 are requestWithTokenRetry's; it runs after the cache
+  // read above on purpose, so a cache hit never touches the token store.
   const payload = body.payload;
-  async function makeRequest() {
+  async function makeRequest(accessToken: string | null) {
     const headers = { ...upstreamHeaders };
     let url = upstreamUrl;
     let injected = false;
@@ -353,34 +241,21 @@ export const POST = withDisplayAuth<RouteContext>(async (request, ctx) => {
     return { followed, injected };
   }
 
-  let { followed, injected } = await makeRequest();
-  // Only retry when we actually sent a token and the upstream says that token
-  // is bad. Retrying a request that carried no token cannot help, there is
-  // nothing stale to refresh, and it used to burn a refresh grant anyway.
-  if (
-    followed.ok &&
-    followed.response.status === 401 &&
-    injectAuth &&
-    injected &&
-    looksLikeExpiredToken(followed.response) &&
-    !inRefreshCooldown(safeId)
-  ) {
-    try {
-      accessToken = await getValidAccessToken(safeId, { force: true });
-    } catch (err) {
-      if (err instanceof TokenRenewalUnavailableError) return renewalUnavailable();
-      throw err;
-    }
-    // The upstream turned the token down and the provider will not renew
-    // it: the grant is gone.
-    if (!accessToken) return authExpired();
-    ({ followed, injected } = await makeRequest());
-    // Still 401 after a real refresh: refreshing is not the fix. Back off so a
-    // polling display cannot grind the provider's token endpoint.
-    if (followed.ok && followed.response.status === 401) {
-      startRefreshCooldown(safeId);
-    }
-  }
+  const followed = await requestWithTokenRetry({
+    send: makeRequest,
+    getToken: injectAuth
+      ? ({ force }) => (force ? getValidAccessToken(safeId, { force: true }) : getValidAccessToken(safeId))
+      : null,
+    isRenewalOutage: (err) => err instanceof TokenRenewalUnavailableError,
+    hasStoredGrant: async () => Boolean(await loadPluginTokens(safeId)),
+    looksExpired: looksLikeExpiredToken,
+    cooldown: {
+      active: () => inRefreshCooldown(safeId),
+      start: () => startRefreshCooldown(safeId),
+    },
+  });
+  if (followed === 'renewalUnavailable') return renewalUnavailable();
+  if (followed === 'authExpired') return authExpired();
   if (!followed.ok) return followed.error;
   const upstreamRes = followed.response;
 

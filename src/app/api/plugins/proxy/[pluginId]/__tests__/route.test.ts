@@ -291,6 +291,23 @@ describe('plugin proxy — auth token injection', () => {
     expect(mocks.followRedirects).toHaveBeenCalledTimes(1);
   });
 
+  it('answers from the cache before it looks for a token', async () => {
+    await seedPlugin('o', { auth: OAUTH_HEADER_AUTH, allowedDomains: ['api.example.com'] });
+    const { savePluginTokens } = await import('@/lib/plugin-auth');
+    await savePluginTokens('o', { access_token: 'v1', token_type: 'Bearer', expiry_date: Date.now() + 3600_000 });
+
+    const { POST } = await import('../route');
+    const body = { url: 'https://api.example.com/data', cacheTtlMs: 60_000 };
+    await POST(proxyReq('o', body), ctx('o'));
+    // The grant dies (expired, nothing to renew it with). Asked for a token
+    // first, the route would answer auth_expired; the cached answer needs none.
+    await savePluginTokens('o', { access_token: 'stale', token_type: 'Bearer', expiry_date: Date.now() - 1000 });
+    const res = await POST(proxyReq('o', body), ctx('o'));
+    expect(res.status).toBe(200);
+    expect(await res.json()).toEqual({ ok: true });
+    expect(mocks.followRedirects).toHaveBeenCalledTimes(1);
+  });
+
   it('injects no token for a plugin that declares no auth adapter', async () => {
     await seedPlugin('n', { allowedDomains: ['api.example.com'] });
     const { POST } = await import('../route');
