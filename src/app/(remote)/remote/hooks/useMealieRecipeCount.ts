@@ -63,9 +63,3 @@ export function useMealieRecipeCount(enabled: boolean, refresh = 0): number | nu
   }, [enabled, refresh]);
   return enabled ? total : null;
 }
-
-/** Forget the count; for tests. */
-export function resetMealieRecipeCount(): void {
-  cached = null;
-  inFlight = null;
-}

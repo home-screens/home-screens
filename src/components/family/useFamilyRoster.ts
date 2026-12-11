@@ -205,5 +205,3 @@ export function useFamilyRoster({ onChanged, onEditingChange, chores, timetables
     beginEdit, beginGroupEdit, move,
   };
 }
-
-export type FamilyRoster = ReturnType<typeof useFamilyRoster>;

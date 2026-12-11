@@ -25,11 +25,6 @@ const ADAPTERS: { [K in PhotoSourceKind]: PhotoSourceAdapter<K> } = {
   wall: wallPhotoSource,
 };
 
-/** The adapter for one kind of photo source. */
-export function getPhotoSourceAdapter<K extends PhotoSourceKind>(kind: K): PhotoSourceAdapter<K> {
-  return ADAPTERS[kind];
-}
-
 const PICKABLE: Record<PickImportKind, PickableSource> = {
   immich: immichPhotoSource,
   unsplash: unsplashPhotoSource,

@@ -213,7 +213,7 @@ describe('LocationSection hub-clock offer', () => {
   });
 
   it('shows the device password prompt on a 409 instead of an error', async () => {
-    putResponse = { status: 409, body: { ok: false, error: 'nope', needsSudoPassword: true } };
+    putResponse = { status: 409, body: { error: 'nope', needsSudoPassword: true } };
     renderSection('Europe/Berlin');
     await waitFor(() => expect(offer()).not.toBeNull());
 

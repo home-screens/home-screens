@@ -32,5 +32,3 @@ export async function summarizeBackupFile(file: string): Promise<BackupContentsS
   const bundle = parseBundle(await fs.readFile(file, 'utf8'));
   return bundle ? summarizeBundle(bundle, null) : null;
 }
-
-export { parseBundle as parseBackupBundleText };

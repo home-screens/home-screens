@@ -3,7 +3,7 @@ import { readChoreSettings, type BonusRefusal } from './chore-bonus';
 import { choreGrabUrl, choreToggleUrl } from './fetch-keys';
 import { readJson } from './hub-request';
 import { choresDataUrl } from './fetch-keys';
-import { RevisionSession, type RevisionSaveOutcome } from './revision-session';
+import { RevisionSession } from './revision-session';
 
 /**
  * What `GET /api/chores/data` (and the server-rendered phone pages) hand out:
@@ -140,8 +140,6 @@ export function postChoreMarks(fetcher: ChoreFetch, write: ChoreMarksWrite): Pro
   const { kind, ...body } = write;
   return sendChoreWrite(fetcher, MARKS_URL[kind], body);
 }
-
-export type ChoreSaveOutcome = RevisionSaveOutcome<ChoreSnapshot>;
 
 /** One surface's saves of the whole chore list, in order (see `RevisionSession`). */
 export class ChoreSession extends RevisionSession<ChoreDefinition[], ChoreSnapshot> {

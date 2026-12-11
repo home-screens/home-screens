@@ -24,10 +24,6 @@ export const PHOTO_SOURCE_MEDIA_PATH = '/api/photo-source/media';
 /** Every kind, in the order the editor lists them. */
 export const PHOTO_SOURCE_KINDS: readonly PhotoSourceKind[] = ['wall', 'library', 'immich', 'icloud', 'onedrive', 'unsplash', 'nasa', 'art'];
 
-export function isPhotoSourceKind(value: unknown): value is PhotoSourceKind {
-  return typeof value === 'string' && (PHOTO_SOURCE_KINDS as readonly string[]).includes(value);
-}
-
 /**
  * Where a source is used:
  * - `pick`: choosing one picture, copied into the library (the Pictures & videos window)

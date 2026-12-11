@@ -69,6 +69,7 @@ import { DISPLAY_LAYERS } from '@/lib/display-layers';
 import { usePixelShift } from '@/hooks/usePixelShift';
 import { pixelShiftTransform } from '@/lib/pixel-shift';
 import NoTimezoneBanner from '@/components/NoTimezoneBanner';
+import { wallMayWrite } from '@/lib/calendar-write';
 
 interface ScreenRotatorProps {
   screens: Screen[];
@@ -137,7 +138,7 @@ export default function ScreenRotator({ screens: initialScreens, settings: initi
   // Burn-in protection: the whole root box steps along a small lattice once
   // a minute. Never in the editor's preview, which must stay pixel-exact.
   const burnInProtection = !preview && settings.pixelShift === true;
-  const wallCalendarEntry = !preview && settings.calendarWallEntry !== false;
+  const wallCalendarEntry = !preview && wallMayWrite(settings);
   const pixelShift = usePixelShift(burnInProtection);
 
   // A Preview window shows the plugin builds the editor is developing against.

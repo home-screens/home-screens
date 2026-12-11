@@ -10,6 +10,7 @@ import { useEditorStore } from '@/stores/editor-store';
 import { TRANSITION_OPTIONS } from '@/lib/transitions';
 import { useFormattingLocale, useTranslate, tOrFallback } from '@/i18n';
 import { settingsHref } from '@/lib/settings-route';
+import { wallMayWrite } from '@/lib/calendar-write';
 import { displayShowsPaginationDots, showsPaginationDots } from '@/lib/pagination-dots';
 import { DEFAULT_ROTATION_SECONDS, DISPLAY_FIELD_SLIDERS, resolveDisplayDefault, transitionSecondsText } from '@/lib/display-override-fields';
 import type {
@@ -435,7 +436,7 @@ export default function DisplayOverrideFields({ config, display }: DisplayOverri
           {settings.calendar?.eventEntry?.enabled && (
             <OverrideRow
               label={t('settings.perDisplayPage.calendar.wallEntryLabel')}
-              defaultValue={settings.calendarWallEntry !== false}
+              defaultValue={wallMayWrite(settings)}
               override={overrides.calendarWallEntry}
               onFork={(seed) => setOverride('calendarWallEntry', seed)}
               onReset={() => setOverride('calendarWallEntry', undefined)}

@@ -10,7 +10,7 @@ import type { DisplayNodeSettings } from '@/types/config';
 
 export type { ViewportReport };
 
-/** Back-compat single-value viewport (the first entry of `viewportReports`). */
+/** One screen size: what a display that is not added yet last reported, which the adoption form starts from. */
 export interface ReportedViewport {
   width: number;
   height: number;
@@ -33,7 +33,6 @@ export interface DisplayApiEntry {
   displayHeight?: number;
   displayTransform?: 'normal' | '90' | '180' | '270';
   lastSeen: number | null;
-  reportedViewport?: ReportedViewport;
   viewportReports: ViewportReport[];
   /**
    * Last-known heartbeat fields the editor and the family remote read.
@@ -68,6 +67,11 @@ export interface DisplaySoftwareInfo {
 export interface UnadoptedDisplay {
   id: string;
   lastSeen: number | null;
+  /**
+   * The most recent size this display reported (the first of
+   * `viewportReports`, or the heartbeat's own size while that list is empty).
+   * The adoption form prefills its width and height from it.
+   */
   reportedViewport?: ReportedViewport;
   viewportReports: ViewportReport[];
 }

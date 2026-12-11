@@ -182,9 +182,7 @@
   "status": {
     "saving": "Opslaan…",
     "copied": "Gekopieerd",
-    "uploadingCount": "{current} van {total} wordt geüpload…",
-    "connected": "Verbonden",
-    "disabled": "Uitgeschakeld"
+    "uploadingCount": "{current} van {total} wordt geüpload…"
   },
   "relativeTime": {
     "justNow": "zojuist",

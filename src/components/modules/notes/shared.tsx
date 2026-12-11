@@ -62,14 +62,6 @@ export interface NotesContext {
   onSeeAll?: () => void;
 }
 
-/**
- * What a note says where only words fit (a one-line bar, a ticker, a row of
- * a person's newest): its text, or "Drawing" for a note that was drawn.
- */
-export function noteWords(note: Pick<Note, 'text' | 'drawing'>, t: TranslateFn): string {
-  return note.drawing ? t('notes.drawing') : note.text;
-}
-
 /** A small pencil and "Drawing", where a one-line view has no room for the picture. */
 export function DrawingWords({ t }: { t: TranslateFn }) {
   return (

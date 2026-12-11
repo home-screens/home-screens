@@ -119,6 +119,7 @@ describe('GET /api/displays (full list)', () => {
       displayState: 'active',
       timestamp: 100,
       lastSeen: 200,
+      reportedViewport: { width: 1080, height: 1920 },
     };
     vi.mocked(getAllDisplayStatuses).mockReturnValue(new Map([['kitchen', status]]));
     vi.mocked(getUnadoptedDisplays).mockReturnValue([]);
@@ -133,6 +134,9 @@ describe('GET /api/displays (full list)', () => {
       lastSeen: 200,
       status: { currentScreen: status.currentScreen, displayState: 'active' },
     });
+    // A display that is set up answers with its list of reports only; the
+    // single size is for the adoption form of one that is not added yet.
+    expect(json.displays[0]).not.toHaveProperty('reportedViewport');
     // Bedroom has no heartbeat
     expect(json.displays[1]).toMatchObject({
       id: 'bedroom',
@@ -214,7 +218,7 @@ describe('GET /api/displays (full list)', () => {
 
     expect(json.unadopted[0].viewportReports).toHaveLength(2);
     expect(json.unadopted[0].viewportReports[0]).toMatchObject({ width: 1440, height: 2560 });
-    // The primary (back-compat `reportedViewport`) tracks the most recent
+    // The size the adoption form starts from is the most recent report
     expect(json.unadopted[0].reportedViewport).toEqual({ width: 1440, height: 2560 });
   });
 });

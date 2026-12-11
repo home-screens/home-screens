@@ -9,6 +9,7 @@ import { createRateLimiter, getClientIP } from '@/lib/api-utils';
 import {
   CalendarWriteError,
   anyWallMayWrite,
+  wallMayWrite,
   checkChangeScope,
   checkDayWas,
   entryCalendarIds,
@@ -307,7 +308,7 @@ export async function calendarEntryInfo(): Promise<CalendarEntryInfo> {
   const ctx = await writeContext();
   const calendar = ctx.config.settings.calendar;
   const entry = calendar.eventEntry;
-  const wallDefault = ctx.config.settings.calendarWallEntry !== false;
+  const wallDefault = wallMayWrite(ctx.config.settings);
   const base = { enabled: Boolean(entry?.enabled), defaultMinutes: entry?.defaultMinutes ?? DEFAULT_MINUTES, timezone: ctx.timezone, wallDefault };
   const googleIfOn = await (await import('@/lib/google-auth')).getGoogleEntryState(true);
   const google = ctx.googleIds.length > 0 ? googleEntryStateWithSetting(googleIfOn, base.enabled) : null;

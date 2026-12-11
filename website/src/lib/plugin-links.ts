@@ -8,4 +8,3 @@ export const MANIFEST_SCHEMA_URL = `https://raw.githubusercontent.com/${REGISTRY
 
 /** The issue form in the registry repo that a submission opens, prefilled. */
 export const SUBMISSION_ISSUE_TEMPLATE = 'submit-plugin.yml'
-export const SUBMISSION_ISSUE_LABEL = 'plugin-submission'

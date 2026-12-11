@@ -34,8 +34,6 @@ export const PLUGIN_CATEGORIES = [
   'Travel',
 ] as const
 
-export type PluginCategory = (typeof PLUGIN_CATEGORIES)[number]
-
 export type PluginChannel = 'stable' | 'beta'
 
 export interface RegistryPluginVersion {

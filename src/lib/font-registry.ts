@@ -105,14 +105,6 @@ export function fontDefinitionFor(value: string | undefined | null): FontDefinit
   return REGISTRY_BY_LABEL.get(firstFamily) ?? REGISTRY_BY_ID.get(firstFamily);
 }
 
-export function getFontDefinition(id: string): FontDefinition | undefined {
-  return REGISTRY_BY_ID.get(id);
-}
-
-export function getFontDefinitionByStack(cssStack: string): FontDefinition | undefined {
-  return REGISTRY_BY_CSS_STACK.get(cssStack);
-}
-
 export function fontsByCategory(): Record<FontCategory, FontDefinition[]> {
   return FONTS_BY_CATEGORY;
 }

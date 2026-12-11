@@ -28,6 +28,9 @@ import { getDataRoot } from './data-root';
 import { safeEqual } from './signed-payload';
 import { statSignature } from './stat-signature';
 import { WINDOW_WALLS_PER_DISPLAY, type WallAdmission } from './display-admission';
+import { logger } from './logger';
+
+const log = logger('display-walls');
 
 export const WALL_COOKIE = 'hs-display';
 /** Browsers cap a cookie's life at 400 days. */
@@ -184,7 +187,7 @@ async function load(passwordSet: boolean): Promise<WallsFile> {
   } catch (error) {
     // There is a file and it cannot be read. Fail closed: know no walls,
     // open no window, and leave the file alone for someone to look at.
-    console.error('[display-walls] the walls file could not be read; no wall is let in until it can', error);
+    log.error('the walls file could not be read; no wall is let in until it can', error);
     memory = emptyFile(null);
     memorySignature = signature;
     unreadable = true;
@@ -217,7 +220,7 @@ async function persist(): Promise<boolean> {
     return true;
   } catch (error) {
     dirty = true;
-    console.error('[display-walls] could not save the walls file; carrying on from memory', error);
+    log.error('could not save the walls file; carrying on from memory', error);
     return false;
   }
 }

@@ -1,18 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { channelIncludes, checkedUpdateChannel, classifyVersion, compareSemver, isPrerelease, parseUpdateChannel } from '../semver';
-
-describe('isPrerelease', () => {
-  it('returns false for stable versions', () => {
-    expect(isPrerelease('1.0.0')).toBe(false);
-    expect(isPrerelease('0.20.0')).toBe(false);
-  });
-
-  it('returns true for pre-release versions', () => {
-    expect(isPrerelease('1.0.0-rc.1')).toBe(true);
-    expect(isPrerelease('0.15.0-beta.2')).toBe(true);
-    expect(isPrerelease('2.0.0-alpha')).toBe(true);
-  });
-});
+import { channelIncludes, checkedUpdateChannel, classifyVersion, compareSemver, parseUpdateChannel } from '../semver';
 
 describe('compareSemver', () => {
   describe('basic version ordering', () => {

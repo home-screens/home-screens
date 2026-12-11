@@ -26,10 +26,6 @@ export const WALL_DRAWING_CAP = 12;
 
 const INKS: ReadonlySet<string> = new Set(NOTE_INKS);
 
-export function isDrawingNote(note: Pick<Note, 'drawing'>): note is Pick<Note, 'drawing'> & { drawing: NoteDrawing } {
-  return !!note.drawing;
-}
-
 /** Every point a drawing holds. */
 export function drawingPointCount(lines: readonly Pick<NoteDrawingLine, 'p'>[]): number {
   let n = 0;

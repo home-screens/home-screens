@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { compareSemver, isPrerelease } from '../semver';
+import { compareSemver } from '../semver';
 import { parseVersionTags, releasesToTags, buildVersionInfo } from '../version';
 
 describe('compareSemver', () => {
@@ -40,15 +40,6 @@ describe('compareSemver', () => {
 
   it('returns 0 for equal pre-release versions', () => {
     expect(compareSemver('1.0.0-rc.1', '1.0.0-rc.1')).toBe(0);
-  });
-});
-
-describe('isPrerelease', () => {
-  it('identifies pre-release versions', () => {
-    expect(isPrerelease('1.0.0-rc.1')).toBe(true);
-    expect(isPrerelease('1.0.0-beta.2')).toBe(true);
-    expect(isPrerelease('1.0.0')).toBe(false);
-    expect(isPrerelease('0.14.7')).toBe(false);
   });
 });
 

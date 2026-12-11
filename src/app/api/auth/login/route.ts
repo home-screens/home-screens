@@ -9,6 +9,7 @@ import {
 } from '@/lib/auth';
 import { publicErrorResponse, createRateLimiter, getClientIP, parseJsonBody, SMALL_BODY_BYTES } from '@/lib/api-utils';
 import { audit } from '@/lib/audit';
+import { createGuessLine } from '@/lib/guess-line';
 
 export const dynamic = 'force-dynamic';
 
@@ -17,28 +18,9 @@ export const dynamic = 'force-dynamic';
 const LOCKOUT_WINDOW_MS = 15 * 60 * 1000;
 const limiter = createRateLimiter(10, LOCKOUT_WINDOW_MS);
 
-// Passwords are checked one at a time. A wrong one only counts once its hash
-// has come back, so passwords checked side by side would all pass a limit
-// none of them had reached yet: a burst got one guess each. In a line, every
-// try meets the count the tries before it left, and one hash runs at a time,
-// so a burst cannot fill the hub's worker threads either.
-let line: Promise<unknown> = Promise.resolve();
-let waiting = 0;
-
-/**
- * How many tries may stand in the line. Past it a try is turned away
- * unchecked: a person sends one at a time, and a burst must not queue work
- * without end.
- */
-const MAX_WAITING = 20;
-
-function inTurn<T>(work: () => Promise<T>): Promise<T> | null {
-  if (waiting >= MAX_WAITING) return null;
-  waiting++;
-  const turn = line.then(work).finally(() => { waiting--; });
-  line = turn.catch(() => {});
-  return turn;
-}
+// Passwords are checked one at a time (see `createGuessLine` for why). At
+// most 20 tries may wait their turn.
+const { inTurn } = createGuessLine(20);
 
 function limitedResponse(ip: string): NextResponse {
   // `code` + `retryAfterSeconds` are what the login page renders: the

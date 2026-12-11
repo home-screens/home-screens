@@ -71,12 +71,8 @@ export const GET = withDisplayAuth(async (request) => {
         displayHeight: d.displayHeight,
         displayTransform: d.displayTransform,
         lastSeen: status?.lastSeen ?? null,
-        // Back-compat: the first (most recent) viewport stays in the old
-        // single-value field so older editor builds keep working, while the
-        // full list lets the current editor surface multi-client conflicts.
-        reportedViewport: viewportReports[0]
-          ? { width: viewportReports[0].width, height: viewportReports[0].height }
-          : status?.reportedViewport,
+        // Every browser showing this display, most recent first, so the
+        // editor can point out two that disagree on size.
         viewportReports,
         status: status
           ? {
@@ -103,6 +99,8 @@ export const GET = withDisplayAuth(async (request) => {
       return {
         id: unadoptedId,
         lastSeen: status?.lastSeen ?? null,
+        // The size the adoption form starts from: the most recent report, or
+        // the heartbeat's own size while no report list exists yet.
         reportedViewport: viewportReports[0]
           ? { width: viewportReports[0].width, height: viewportReports[0].height }
           : status?.reportedViewport,

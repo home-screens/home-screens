@@ -58,9 +58,9 @@ export function displayCommandRequest(
 /**
  * Fire a command at the hub's display-command queue. Fire-and-forget.
  *
- * Uses `displayFetch` so the display's Bearer token auto-attaches when this
- * runs inside the display page; elsewhere it falls through to plain `fetch`
- * and relies on the session cookie. The phone and the editor send the same
+ * Uses `displayFetch` for its deadline. Nothing is added to prove who is
+ * asking: the browser sends a wall's `hs-display` cookie, or a signed-in
+ * page's session cookie, by itself. The phone and the editor send the same
  * request through `editorFetch`, because they need to hear a failure.
  *
  * Fetch rejections are swallowed (the hub queue is fire-and-forget; no

@@ -158,7 +158,7 @@ describe('restart-to-finish notice', () => {
   });
 
   it('asks for the device password when the device needs it, then restarts without asking twice', async () => {
-    mocks.power = [() => json({ ok: false, error: 'needs password', needsSudoPassword: true }, 409)];
+    mocks.power = [() => json({ error: 'needs password', needsSudoPassword: true }, 409)];
     await renderPage();
     const notice = screen.getByTestId('system-restart-needed');
 
@@ -197,7 +197,7 @@ describe('restart-to-finish notice', () => {
 
   it('gives the page\'s own restart buttons the password prompt too', async () => {
     mocks.version = versionPayload(null);
-    mocks.power = [() => json({ ok: false, error: 'needs password', needsSudoPassword: true }, 409)];
+    mocks.power = [() => json({ error: 'needs password', needsSudoPassword: true }, 409)];
     await renderPage();
 
     await act(async () => {

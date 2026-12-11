@@ -18,7 +18,7 @@ vi.mock('@/lib/sudo-grant', async () => {
     requireSudo: async () =>
       sudoState.ready
         ? null
-        : NextResponse.json({ ok: false, error: 'needs password', needsSudoPassword: true }, { status: 409 }),
+        : NextResponse.json({ error: 'needs password', needsSudoPassword: true }, { status: 409 }),
   };
 });
 

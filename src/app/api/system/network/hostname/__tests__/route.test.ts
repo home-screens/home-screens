@@ -20,7 +20,7 @@ vi.mock('@/lib/sudo-grant', async () => {
     requireSudo: async () =>
       sudoState.ready
         ? null
-        : NextResponse.json({ ok: false, error: 'needs password', needsSudoPassword: true }, { status: 409 }),
+        : NextResponse.json({ error: 'needs password', needsSudoPassword: true }, { status: 409 }),
   };
 });
 
@@ -103,7 +103,7 @@ describe('PUT /api/system/network/hostname', () => {
     sudoState.ready = false;
     const res = await PUT(putRequest({ hostname: 'living-room' }));
     expect(res.status).toBe(409);
-    expect(await res.json()).toMatchObject({ ok: false, needsSudoPassword: true });
+    expect(await res.json()).toMatchObject({ needsSudoPassword: true });
     expect(execFileMock).not.toHaveBeenCalled();
   });
 

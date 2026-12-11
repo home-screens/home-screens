@@ -1,13 +1,13 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import type { PlannedMeal } from '@/types/config';
 import {
-  WALL_PLAN_UNDO_MS,
   forgetWallPlanUndo,
   noteWallPlanChange,
   resetWallPlanUndo,
   wallPlanUndo,
   type WallPlanUndo,
 } from '../wall-plan-undo';
+import { WALL_UNDO_MS } from '../undo-window';
 
 const AT = Date.parse('2026-11-18T18:00:00.000Z');
 const stirFry: PlannedMeal = { date: '2026-11-18', slot: 'dinner', mealId: 'stir-fry', time: '18:15' };
@@ -42,17 +42,17 @@ describe('wall plan Undo tickets', () => {
 
   it('still answers at the last moment of its life, and not after', () => {
     const ticket = noteWallPlanChange(swap, AT);
-    expect(wallPlanUndo(ticket, AT + WALL_PLAN_UNDO_MS)).toEqual(swap);
-    expect(wallPlanUndo(ticket, AT + WALL_PLAN_UNDO_MS + 1)).toBeNull();
+    expect(wallPlanUndo(ticket, AT + WALL_UNDO_MS)).toEqual(swap);
+    expect(wallPlanUndo(ticket, AT + WALL_UNDO_MS + 1)).toBeNull();
     // Once swept it stays gone, even when asked with an earlier clock.
     expect(wallPlanUndo(ticket, AT)).toBeNull();
   });
 
   it('lets go of old tickets when a new change is noted', () => {
     const old = noteWallPlanChange(swap, AT);
-    const fresh = noteWallPlanChange(swap, AT + WALL_PLAN_UNDO_MS + 1);
+    const fresh = noteWallPlanChange(swap, AT + WALL_UNDO_MS + 1);
     expect(wallPlanUndo(old, AT)).toBeNull();
-    expect(wallPlanUndo(fresh, AT + WALL_PLAN_UNDO_MS + 1)).toEqual(swap);
+    expect(wallPlanUndo(fresh, AT + WALL_UNDO_MS + 1)).toEqual(swap);
   });
 
   it('works once: a forgotten ticket answers nothing', () => {

@@ -1092,7 +1092,6 @@
       "tapWhenDone": "Tippen, wenn fertig",
       "eachTickets": "je {n}",
       "whoGrabbing": "Wer schnappt sie sich?",
-      "hasOne": "Hat schon eine",
       "letGo": "Abgeben",
       "notToday": "Heute nicht",
       "cancel": "Abbrechen",
@@ -1183,7 +1182,6 @@
       "other": "{name}, {count} Tage"
     },
     "bestStreakNone": "noch keine",
-    "tickets": "Tickets",
     "ticketCount": "{count} Ticket",
     "ticketsCount": "{count} Tickets",
     "verbs": {
@@ -1376,7 +1374,6 @@
   },
   "todo": {
     "name": "Aufgabenliste",
-    "defaultTitle": "Aufgaben",
     "noTasksYet": "Füge Dinge auf deinem Handy hinzu, dann erscheinen sie hier",
     "tapHint": "Tippe auf ein Kästchen, um es abzuhaken",
     "noListsYet": "Noch keine Listen. Lege eine auf deinem Handy an.",

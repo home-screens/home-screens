@@ -1092,7 +1092,6 @@
       "tapWhenDone": "Tap when done",
       "eachTickets": "{n} each",
       "whoGrabbing": "Who's grabbing it?",
-      "hasOne": "Has one",
       "letGo": "Let it go",
       "notToday": "Not today",
       "cancel": "Cancel",
@@ -1183,7 +1182,6 @@
       "other": "{name}, {count} days"
     },
     "bestStreakNone": "none yet",
-    "tickets": "tickets",
     "ticketCount": "{count} ticket",
     "ticketsCount": "{count} tickets",
     "verbs": {
@@ -1376,7 +1374,6 @@
   },
   "todo": {
     "name": "To-Do List",
-    "defaultTitle": "To do",
     "noTasksYet": "Add things on your phone and they show up here",
     "noListsYet": "No lists yet. Make one on your phone.",
     "pickAList": "Pick a list in the editor and it shows here",

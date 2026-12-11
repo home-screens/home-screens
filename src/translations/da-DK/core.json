@@ -182,9 +182,7 @@
   "status": {
     "saving": "Gemmer…",
     "copied": "Kopieret",
-    "uploadingCount": "Uploader {current} af {total}…",
-    "connected": "Forbundet",
-    "disabled": "Deaktiveret"
+    "uploadingCount": "Uploader {current} af {total}…"
   },
   "relativeTime": {
     "justNow": "lige nu",

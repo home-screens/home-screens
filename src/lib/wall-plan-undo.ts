@@ -1,5 +1,6 @@
 import { randomBytes } from 'crypto';
 import type { MealSlotType, PlannedMeal } from '@/types/config';
+import { WALL_UNDO_MS } from '@/lib/undo-window';
 
 /**
  * The menu changes walls made in the last few minutes, so a wall's Undo can
@@ -12,9 +13,6 @@ import type { MealSlotType, PlannedMeal } from '@/types/config';
  * Kept on `globalThis` because separate routes can hold separate copies of
  * this module.
  */
-
-/** How long after a change the wall may undo it. Longer than the sheet shows its Undo. */
-export const WALL_PLAN_UNDO_MS = 5 * 60_000;
 
 export interface WallPlanUndo {
   date: string;
@@ -32,7 +30,7 @@ const globals = globalThis as typeof globalThis & { [key]?: Ledger };
 const ledger: Ledger = globals[key] ??= new Map();
 
 function sweep(now: number): void {
-  for (const [ticket, entry] of ledger) if (now - entry.at > WALL_PLAN_UNDO_MS) ledger.delete(ticket);
+  for (const [ticket, entry] of ledger) if (now - entry.at > WALL_UNDO_MS) ledger.delete(ticket);
 }
 
 /** Remember a change and answer the ticket its Undo quotes. */

@@ -8,8 +8,11 @@ import { readConfig } from '@/lib/config';
 import { cachedProxyRoute, getLocationFromConfig, requireSecret } from '@/lib/api-utils';
 import { weatherProviderName } from '@/lib/weather-provider-names';
 import { weatherProviderSecret } from '@/lib/weather-providers';
+import { logger } from '@/lib/logger';
 
 export const dynamic = 'force-dynamic';
+
+const log = logger('weather');
 
 interface WeatherParams {
   type: string;
@@ -38,7 +41,7 @@ async function noteReading(
   try {
     return await recordReading(readingKey(p.provider, p.location.lat, p.location.lon, p.units), today, now.temp, todayRow);
   } catch (err) {
-    console.error('[weather] could not record today\'s reading:', err);
+    log.error('could not record today\'s reading:', err);
     return undefined;
   }
 }

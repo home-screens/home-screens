@@ -2,7 +2,6 @@
 
 import type { FamilyMember } from '@/types/family';
 
-import React from 'react';
 import { Ticket } from 'lucide-react';
 import { memberInk } from '@/lib/family-avatar';
 import { WallButton } from '@/components/modules/shared/WallButton';

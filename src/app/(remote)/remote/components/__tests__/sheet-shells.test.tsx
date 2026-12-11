@@ -16,8 +16,6 @@ vi.mock('@/hooks/useCustomIcons', () => ({ useCustomIcons: () => ({ icons: [], l
 
 import TallSheet from '../TallSheet';
 import SlideUpSheet from '../SlideUpSheet';
-import SheetPanel from '@/components/ui/SheetPanel';
-import ModalPortal from '@/components/ui/ModalPortal';
 import { FamilySettingsView } from '../SettingsSheet';
 
 afterEach(cleanup);
@@ -89,22 +87,6 @@ describe('SlideUpSheet', () => {
     expect(dialog.hasAttribute('inert')).toBe(true);
     fireEvent.keyDown(dialog, { key: 'Escape' });
     expect(onClose).not.toHaveBeenCalled();
-  });
-});
-
-describe('SheetPanel', () => {
-  it('holds focus although its portal puts it on the page a beat after the sheet mounts', () => {
-    const onClose = vi.fn();
-    render(<ModalPortal><SheetPanel onClose={onClose} aria-label="Your icon"><button type="button">Save</button></SheetPanel></ModalPortal>);
-    const dialog = screen.getByRole('dialog', { name: 'Your icon' });
-    expect(document.activeElement).toBe(dialog);
-    fireEvent.keyDown(dialog, { key: 'Escape' });
-    expect(onClose).toHaveBeenCalledTimes(1);
-  });
-
-  it('does not close on Escape while it has no way to close', () => {
-    render(<SheetPanel aria-label="Keeping your picture"><span /></SheetPanel>);
-    expect(() => fireEvent.keyDown(screen.getByRole('dialog'), { key: 'Escape' })).not.toThrow();
   });
 });
 

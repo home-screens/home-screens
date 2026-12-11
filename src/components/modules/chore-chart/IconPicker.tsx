@@ -1,8 +1,9 @@
 'use client';
 
 import { useState, type KeyboardEvent } from 'react';
-import { useTranslate, type TranslateFn } from '@/i18n';
+import { useTranslate } from '@/i18n';
 import ChoreIcon, { getIconDef, toLucideValue } from './ChoreIcon';
+import { filterIconNames } from '@/lib/icon-name-filter';
 import { MODAL_INPUT_CLASS } from '@/components/ui/input-classes';
 import EditorCustomIconSection from '@/components/custom-icons/EditorCustomIconSection';
 
@@ -18,16 +19,6 @@ interface IconPickerProps {
 
 /** A long list of icons gets a filter box. */
 const SEARCH_THRESHOLD = 20;
-
-function filterIcons(icons: string[], search: string, t: TranslateFn): string[] {
-  if (!search) return icons;
-  const q = search.toLowerCase();
-  return icons.filter((name) => {
-    if (!getIconDef(name)) return false;
-    const label = t(`chore-chart.iconLabels.${name}`);
-    return name.toLowerCase().includes(q) || label.toLowerCase().includes(q);
-  });
-}
 
 /**
  * Arrow keys, Home and End move the focus between the buttons of an icon grid.
@@ -66,7 +57,7 @@ export default function IconPicker({ value, onChange, icons, label, suggestedNam
   const tCore = useTranslate('core');
   const [search, setSearch] = useState('');
   const showSearch = icons.length > SEARCH_THRESHOLD;
-  const filtered = filterIcons(icons, search, t);
+  const filtered = filterIconNames(icons, search, t);
 
   return (
     <div className="space-y-2">

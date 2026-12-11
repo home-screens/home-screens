@@ -1965,20 +1965,6 @@ describe('editor store', () => {
       fetchMock.mockResolvedValue({ ok: true, status: 200 });
     }
 
-    function _mockFetchDelayed(_ms: number) {
-      return () => {
-        let resolver: (res: { ok: boolean; status: number }) => void;
-        const promise = new Promise<{ ok: boolean; status: number }>((resolve) => {
-          resolver = resolve;
-        });
-        fetchMock.mockReturnValueOnce(promise);
-        return {
-          resolve: () => resolver({ ok: true, status: 200 }),
-          reject: () => resolver({ ok: false, status: 500 }),
-        };
-      };
-    }
-
     function setupStoreWithConfig() {
       const store = useEditorStore;
       const config = makeConfig();

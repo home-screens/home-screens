@@ -5,11 +5,6 @@ function splitVersion(v: string): [string, string | null] {
   return [v.substring(0, idx), v.substring(idx + 1)];
 }
 
-/** Check if a version string has a pre-release suffix (e.g., "0.15.0-rc.1") */
-export function isPrerelease(version: string): boolean {
-  return version.includes('-');
-}
-
 /**
  * Compare two semver strings (with pre-release support).
  * Returns >0 if a > b, <0 if a < b, 0 if equal.

@@ -145,7 +145,6 @@ export async function requireSudo(): Promise<NextResponse | null> {
   if (result.ok) return null;
   return NextResponse.json(
     {
-      ok: false,
       error: result.error ?? SUDO_NEEDS_PASSWORD_MESSAGE,
       needsSudoPassword: true,
     },

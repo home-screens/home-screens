@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import type { PhotoSource } from '@/types/config';
-import { MAX_PICKED_PICTURES, PHOTO_SOURCE_KINDS, canPlayLivePhotos, canPlayVideo, canRotate, candidateCount, clampPhotoCount, cleanLibraryFolder, cleanLibraryPath, defaultPhotoSource, emptyStateFor, hasContent, isMediaTypes, isPhotoSourceKind, isPickImportKind, isReady, isRotationActive, isValidPickRef, maxPhotoCount, needs, normalizePhotoSource, offeredFor, parsePhotoSourceParams, photoSourceParams, rotationBreadth, rotationCacheKey, rotationSources, sourceCacheKey, type PhotoSourceKind, usesCount } from '@/lib/photo-source';
+import { MAX_PICKED_PICTURES, PHOTO_SOURCE_KINDS, canPlayLivePhotos, canPlayVideo, canRotate, candidateCount, clampPhotoCount, cleanLibraryFolder, cleanLibraryPath, defaultPhotoSource, emptyStateFor, hasContent, isMediaTypes, isPickImportKind, isReady, isRotationActive, isValidPickRef, maxPhotoCount, needs, normalizePhotoSource, offeredFor, parsePhotoSourceParams, photoSourceParams, rotationBreadth, rotationCacheKey, rotationSources, sourceCacheKey, type PhotoSourceKind, usesCount } from '@/lib/photo-source';
 
 /** Every secret saved. */
 const ALL_KEYS = {
@@ -25,7 +25,6 @@ describe('per-kind rules', () => {
     expect(canPlayVideo(kind)).toBe(video);
     expect(usesCount(kind)).toBe(counted);
     expect(emptyStateFor(defaultPhotoSource(kind))).toBe(empty);
-    expect(isPhotoSourceKind(kind)).toBe(true);
     expect(defaultPhotoSource(kind).kind).toBe(kind);
     // A fresh source survives a round trip through the config reader.
     expect(normalizePhotoSource(defaultPhotoSource(kind))).toEqual(defaultPhotoSource(kind));
@@ -33,8 +32,6 @@ describe('per-kind rules', () => {
 
   it('lists the kinds in the editor order', () => {
     expect(PHOTO_SOURCE_KINDS).toEqual(['wall', 'library', 'immich', 'icloud', 'onedrive', 'unsplash', 'nasa', 'art']);
-    expect(isPhotoSourceKind('dropbox')).toBe(false);
-    expect(isPhotoSourceKind(undefined)).toBe(false);
   });
 
   it('starts Unsplash on some search words and everything else empty', () => {

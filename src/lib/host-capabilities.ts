@@ -59,8 +59,8 @@ export function getHostCapabilities(env: Record<string, string | undefined> = pr
 }
 
 /** The 409 a route answers for something this install cannot do. */
-export function hostUnavailableBody(): { ok: false; error: string; code: string } {
-  return { ok: false, error: HOST_UNAVAILABLE_MESSAGE, code: HOST_UNAVAILABLE_CODE };
+export function hostUnavailableBody(): { error: string; code: string } {
+  return { error: HOST_UNAVAILABLE_MESSAGE, code: HOST_UNAVAILABLE_CODE };
 }
 
 /** What a surface assumes until the hub has answered: a device that can do everything. */

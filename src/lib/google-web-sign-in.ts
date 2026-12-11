@@ -1,5 +1,6 @@
 import crypto from 'crypto';
-import { trustedForwardedHost } from './client-ip';
+import type { NextRequest } from 'next/server';
+import { trustedForwardedHost, VIA_TRUSTED_PROXY_HEADER } from './client-ip';
 import { safeEqual } from './signed-payload';
 import { SignInHelperUnreachableError, type GoogleClientKind, type GoogleTokenStore } from './google-token-store';
 
@@ -150,6 +151,24 @@ export function confirmHubAddress(origin: string | null, request: HubRequestHost
   };
   const candidates = [hostOf(request.host), hostOf(trustedForwardedHost(request))];
   return candidates.includes(url.host) ? url.origin : null;
+}
+
+/**
+ * The hub's confirmed address for a request that asks for a sign-in link:
+ * `?origin=` is the address the editor sees, checked against the request's
+ * own headers by `confirmHubAddress`.
+ */
+export function hubAddressFrom(request: NextRequest): string | null {
+  return confirmHubAddress(request.nextUrl.searchParams.get('origin'), {
+    host: request.headers.get('host'),
+    forwardedHost: request.headers.get('x-forwarded-host'),
+    viaTrustedProxy: request.headers.get(VIA_TRUSTED_PROXY_HEADER) === '1',
+  });
+}
+
+/** Whether a posted `code` is something to redeem: a string with something in it. */
+export function isSignInCode(code: unknown): code is string {
+  return typeof code === 'string' && code.length > 0;
 }
 
 // ── The link and the code ─────────────────────────────────────────────

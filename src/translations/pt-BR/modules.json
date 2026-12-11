@@ -1095,7 +1095,6 @@
       "tapWhenDone": "Toque quando terminar",
       "eachTickets": "{n} cada",
       "whoGrabbing": "Quem vai pegar?",
-      "hasOne": "Já tem uma",
       "letGo": "Devolver",
       "notToday": "Hoje não",
       "cancel": "Cancelar",
@@ -1186,7 +1185,6 @@
       "other": "{name}, {count} dias"
     },
     "bestStreakNone": "nenhuma ainda",
-    "tickets": "tickets",
     "ticketCount": "{count} ticket",
     "ticketsCount": "{count} tickets",
     "verbs": {
@@ -1379,7 +1377,6 @@
   },
   "todo": {
     "name": "Lista de tarefas",
-    "defaultTitle": "Tarefas",
     "noTasksYet": "Adicione coisas pelo celular e elas aparecem aqui",
     "noListsYet": "Nenhuma lista ainda. Crie uma pelo celular.",
     "pickAList": "Escolha uma lista no editor e ela aparece aqui",

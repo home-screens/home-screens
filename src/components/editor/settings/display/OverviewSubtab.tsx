@@ -17,6 +17,7 @@ import { resolvePanelPowerEnabled } from '@/lib/panel-power';
 import { FULLSCREEN_THEMES } from '@/lib/fullscreen-themes';
 import { useFormattingLocale, useTranslate, tOrFallback, type TranslateFn } from '@/i18n';
 import { settingsHref } from '@/lib/settings-route';
+import { wallMayWrite } from '@/lib/calendar-write';
 import ProfileSubtab from './ProfileSubtab';
 import IdentitySubtab from './IdentitySubtab';
 import DisplaySoftwareCard from './DisplaySoftwareCard';
@@ -401,7 +402,7 @@ export function formatOverrideComparison(
       // Not a screen field, so it has no `resolveDisplayDefault`: unset is on.
       return compare(
         formatPauseEnabled(overrideValue as boolean, t),
-        formatPauseEnabled(settings.calendarWallEntry !== false, t),
+        formatPauseEnabled(wallMayWrite(settings), t),
       );
     case 'cursorHideSeconds':
       return compare(

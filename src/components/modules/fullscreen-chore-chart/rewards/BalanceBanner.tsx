@@ -1,6 +1,5 @@
 'use client';
 
-import React from 'react';
 import { Ticket } from 'lucide-react';
 import { useTranslate } from '@/i18n';
 

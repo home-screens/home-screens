@@ -48,7 +48,7 @@ describe('IPSettingsPanel and the device password', () => {
 
   it('shows the password prompt on needsSudoPassword and saves again once it is given', async () => {
     editorFetch
-      .mockResolvedValueOnce(answer(409, { ok: false, error: 'needs password', needsSudoPassword: true }))
+      .mockResolvedValueOnce(answer(409, { error: 'needs password', needsSudoPassword: true }))
       .mockResolvedValueOnce(answer(200, { ok: true }))
       .mockResolvedValueOnce(answer(200, { success: true }));
     const onApplied = renderPanel();

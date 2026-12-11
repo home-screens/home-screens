@@ -56,18 +56,11 @@ async function isValidSecretKey(pluginId: string, key: string): Promise<boolean>
 // --- Public API ---
 
 /**
- * Whole-file read/write for a plugin's secrets, used by the credential
- * backup. The write goes through the plugin's own serialized queue.
+ * Every secret a plugin has, for the credential backup. A restore does not
+ * write here: it plans its writes through the data transaction.
  */
 export async function readAllPluginSecrets(pluginId: string): Promise<Record<string, string>> {
   return readPluginSecrets(pluginId);
-}
-
-export async function writeAllPluginSecrets(
-  pluginId: string,
-  secrets: Record<string, string>,
-): Promise<void> {
-  await storeFor(pluginId).write(secrets);
 }
 
 /** Get a single plugin secret value. Returns null if not set. */

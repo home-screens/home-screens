@@ -182,9 +182,7 @@
   "status": {
     "saving": "Salvando…",
     "copied": "Copiado",
-    "uploadingCount": "Enviando {current} de {total}…",
-    "connected": "Conectado",
-    "disabled": "Desativada"
+    "uploadingCount": "Enviando {current} de {total}…"
   },
   "relativeTime": {
     "justNow": "agora mesmo",

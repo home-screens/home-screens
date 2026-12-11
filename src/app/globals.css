@@ -170,7 +170,6 @@
   /* Semantic z-index scale */
   --z-index-modal: 60;
   --z-index-confirm: 70;
-  --z-index-nested: 80;
   /* Editor toasts, over every window so an Undo is never covered. */
   --z-index-toast: 90;
 
@@ -213,7 +212,6 @@
   --color-hs-on-warning: var(--hs-on-warning);
   --color-hs-on-success: var(--hs-on-success);
   --color-hs-on-danger:  var(--hs-on-danger);
-  --color-hs-on-warning-ink: var(--hs-on-warning-ink);
 
   /* Kid-surface tokens */
   --color-hs-kid:       var(--hs-kid);
@@ -634,11 +632,6 @@ body {
 .press-btn:active {
   transform: scale(0.98);
   opacity: 0.8;
-}
-
-.press-dot:active {
-  transform: scale(0.88);
-  opacity: 0.7;
 }
 
 

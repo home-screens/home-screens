@@ -1095,7 +1095,6 @@
       "tapWhenDone": "Toca cuando termines",
       "eachTickets": "{n} cada uno",
       "whoGrabbing": "¿Quién se la pide?",
-      "hasOne": "Ya tiene una",
       "letGo": "La dejo",
       "notToday": "Hoy no",
       "cancel": "Cancelar",
@@ -1186,7 +1185,6 @@
       "other": "{name}, {count} días"
     },
     "bestStreakNone": "ninguna todavía",
-    "tickets": "tickets",
     "ticketCount": "{count} ticket",
     "ticketsCount": "{count} tickets",
     "verbs": {
@@ -1379,7 +1377,6 @@
   },
   "todo": {
     "name": "Lista de tareas",
-    "defaultTitle": "Tareas",
     "noTasksYet": "Añade cosas desde tu móvil y aparecerán aquí",
     "tapHint": "Toca una casilla para marcarla",
     "noListsYet": "Aún no hay listas. Crea una desde tu móvil.",

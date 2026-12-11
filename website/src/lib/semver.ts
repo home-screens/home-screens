@@ -11,10 +11,6 @@ function splitVersion(v: string): [string, string | null] {
   return [v.substring(0, idx), v.substring(idx + 1)]
 }
 
-export function isPrerelease(version: string): boolean {
-  return version.includes('-')
-}
-
 /** Returns >0 if a > b, <0 if a < b, 0 if equal. NaN when a segment is not a number. */
 export function compareSemver(a: string, b: string): number {
   const [aVer, aPre] = splitVersion(a)

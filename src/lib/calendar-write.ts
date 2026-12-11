@@ -1,3 +1,4 @@
+import { parseTimeToMinutes } from './clock-time';
 import { addIsoDays, isIsoDate, isoDaysBetween, isoWeekday } from './iso-date';
 import { oneLineText, textLength } from './text-length';
 import { isoDateInTZ, parseDateInTZ } from './timezone';
@@ -125,9 +126,10 @@ function refuse(code: CalendarWriteRefusalCode, message: string, params?: Refusa
 }
 
 function minutesOf(time: string | undefined): number {
-  const match = time ? TIME.exec(time) : null;
-  if (!match) refuse('calendarWrite.badTime', 'That time does not look right.');
-  return Number(match[1]) * 60 + Number(match[2]);
+  // The form's own spelling only (two-digit hour), stricter than the shared parser.
+  const minutes = time && TIME.test(time) ? parseTimeToMinutes(time) : null;
+  if (minutes === null) refuse('calendarWrite.badTime', 'That time does not look right.');
+  return minutes;
 }
 
 function yearsFrom(iso: string, years: number): string {
@@ -632,8 +634,8 @@ export function stampEditable(events: CalendarEvent[], editable: (sourceId: stri
  * token can write.
  */
 export function anyWallMayWrite(settings: Pick<GlobalSettings, 'calendarWallEntry'>, displays: readonly { settings?: { calendarWallEntry?: boolean } }[] | undefined): boolean {
-  if (!displays || displays.length === 0) return settings.calendarWallEntry !== false;
-  return displays.some((d) => (d.settings?.calendarWallEntry ?? settings.calendarWallEntry) !== false);
+  if (!displays || displays.length === 0) return wallMayWrite(settings);
+  return displays.some((d) => wallMayWrite({ calendarWallEntry: d.settings?.calendarWallEntry ?? settings.calendarWallEntry }));
 }
 
 /** Whether this wall may add, change and remove events: its own switch, else the household's. On unless turned off. */

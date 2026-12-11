@@ -21,7 +21,7 @@ vi.mock('@/lib/sudo-grant', async () => {
     requireSudo: async () =>
       sudoState.ready
         ? null
-        : NextResponse.json({ ok: false, error: 'needs password', needsSudoPassword: true }, { status: 409 }),
+        : NextResponse.json({ error: 'needs password', needsSudoPassword: true }, { status: 409 }),
   };
 });
 
@@ -104,7 +104,7 @@ describe('PUT /api/system/timezone', () => {
     sudoState.ready = false;
     const res = await PUT(putRequest({ timezone: 'Europe/Berlin' }));
     expect(res.status).toBe(409);
-    expect(await res.json()).toMatchObject({ ok: false, needsSudoPassword: true });
+    expect(await res.json()).toMatchObject({ needsSudoPassword: true });
     expect(execFileMock).not.toHaveBeenCalled();
   });
 

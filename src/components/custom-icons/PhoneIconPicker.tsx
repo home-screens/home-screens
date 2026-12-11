@@ -2,11 +2,12 @@
 
 import { useState, type CSSProperties, type ReactNode } from 'react';
 import { ChevronDown, Plus } from 'lucide-react';
-import { useTranslate, type TranslateFn } from '@/i18n';
+import { useTranslate } from '@/i18n';
 import ChoreIcon, { getIconDef, toLucideValue } from '@/components/modules/chore-chart/ChoreIcon';
 import { useCustomIcons } from '@/hooks/useCustomIcons';
 import { parseCustomIconValue } from '@/lib/custom-icons';
 import { emojiGridWithChosen } from '@/lib/icon-value';
+import { filterIconNames } from '@/lib/icon-name-filter';
 import { withAlpha } from '@/lib/hex-color';
 import { FIELD, FIELD_LABEL, REMOTE_ACCENT, REMOTE_ACCENT_INK } from '@/app/(remote)/remote/components/remote-styles';
 import PhoneCustomIconSection, { PHONE_SUBHEAD_STYLE } from './PhoneCustomIconSection';
@@ -21,13 +22,6 @@ export type PhoneIconChoices =
 
 /** A long list of named icons gets a filter box; a short one does not need it. */
 const SEARCH_THRESHOLD = 12;
-
-function filterIcons(names: readonly string[], search: string, t: TranslateFn): string[] {
-  const known = names.filter((name) => getIconDef(name));
-  if (!search) return known;
-  const q = search.toLowerCase();
-  return known.filter((name) => name.toLowerCase().includes(q) || t(`chore-chart.iconLabels.${name}`).toLowerCase().includes(q));
-}
 
 /**
  * The grid behind the chooser: the family's own icons first, then what the
@@ -44,7 +38,7 @@ export function PhoneIconChoicesPanel({ value, onPick, choices, suggestedName }:
   const tCore = useTranslate('core');
   const [search, setSearch] = useState('');
   const named = choices.kind === 'icons';
-  const filtered = named ? filterIcons(choices.names, search, t) : [];
+  const filtered = named ? filterIconNames(choices.names, search, t) : [];
 
   return (
     <div>

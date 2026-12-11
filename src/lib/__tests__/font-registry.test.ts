@@ -7,7 +7,6 @@ import {
   EDITORIAL_SERIF_STACK,
   resolveFontStack,
   fontDefinitionFor,
-  getFontDefinition,
   fontsByCategory,
 } from '../font-registry';
 
@@ -128,17 +127,6 @@ describe('resolveFontStack', () => {
 
   it('trims surrounding whitespace before matching', () => {
     expect(resolveFontStack('  inter  ')).toBe('var(--font-inter), system-ui, sans-serif');
-  });
-});
-
-describe('getFontDefinition', () => {
-  it('returns definition by id', () => {
-    const f = getFontDefinition('inter');
-    expect(f?.label).toBe('Inter');
-  });
-
-  it('returns undefined for unknown id', () => {
-    expect(getFontDefinition('does-not-exist')).toBeUndefined();
   });
 });
 

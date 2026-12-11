@@ -18,6 +18,7 @@
 
 import type { DisplayNode, GlobalSettings, ModuleInstance, ScreenConfiguration } from '@/types/config';
 import { forEachConfigModule, rewriteConfigModules } from '@/lib/config-modules';
+import { wallMayWrite } from '@/lib/calendar-write';
 import { DISPLAY_FIELD_FALLBACKS } from '@/lib/display-override-fields';
 import { displayShowsPaginationDots } from '@/lib/pagination-dots';
 import { getModuleDefinition } from '@/lib/module-registry';
@@ -173,7 +174,7 @@ const SETTING_AREAS: Record<SettingField, TouchArea> = {
 };
 
 function sharedValue(settings: GlobalSettings, field: SettingField): boolean {
-  if (field === 'calendarWallEntry') return settings.calendarWallEntry !== false;
+  if (field === 'calendarWallEntry') return wallMayWrite(settings);
   return settings[field] ?? DISPLAY_FIELD_FALLBACKS[field];
 }
 

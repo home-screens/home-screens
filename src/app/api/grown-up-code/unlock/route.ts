@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import type { NextRequest } from 'next/server';
 import { getClientIP, parseJsonBody, publicErrorResponse, SMALL_BODY_BYTES, withAuth } from '@/lib/api-utils';
 import { audit } from '@/lib/audit';
+import { createGuessLine } from '@/lib/guess-line';
 import { isGrownUpCode } from '@/lib/grown-up-code';
 import { checkGrownUpCode } from '@/lib/grown-up-code-data';
 import { HUB_KEY as HUB, clearHubCodeLock, perAddress, perHub } from '@/lib/grown-up-code-limits';
@@ -23,30 +24,11 @@ function limitedResponse(ip: string): NextResponse | null {
   return null;
 }
 
-// Tries are checked one at a time. A wrong try only counts once its hash has
-// come back, so tries checked side by side would all pass a limit none of them
-// had reached yet: a burst of them got one guess each. In a line, every try
-// meets the count the tries before it left, and one hash runs at a time, so a
-// burst cannot fill the hub's worker threads either.
-let line: Promise<unknown> = Promise.resolve();
-let waiting = 0;
-
-/**
- * How many tries may stand in the line. Past it a try is turned away
- * unchecked: a family sends one at a time, and a burst must not queue work
- * without end. Above the per-address limit, so one address always trips its
- * own limit first.
- */
-const MAX_WAITING = 10;
+// Tries are checked one at a time (see `createGuessLine` for why). At most
+// 10 may wait their turn: above the per-address limit, so one address always
+// trips its own limit first.
+const { inTurn } = createGuessLine(10);
 const BUSY_WAIT_MS = 1_000;
-
-function inTurn<T>(work: () => Promise<T>): Promise<T> | null {
-  if (waiting >= MAX_WAITING) return null;
-  waiting++;
-  const turn = line.then(work).finally(() => { waiting--; });
-  line = turn.catch(() => {});
-  return turn;
-}
 
 /**
  * POST — the wall, the kids' chores page or an unsigned phone checks a

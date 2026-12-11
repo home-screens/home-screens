@@ -100,7 +100,7 @@ describe('sudo-grant', () => {
     mockSpawn.mockReturnValue(fakeChild('{"ok":false,"needsPassword":true,"error":"nope"}'));
     const res = await requireSudo();
     expect(res?.status).toBe(409);
-    expect(await res!.json()).toEqual({ ok: false, error: 'nope', needsSudoPassword: true });
+    expect(await res!.json()).toEqual({ error: 'nope', needsSudoPassword: true });
 
     mockSpawn.mockReturnValue(fakeChild('{"ok":true}'));
     expect(await requireSudo()).toBeNull();
@@ -113,6 +113,8 @@ describe('sudo-grant', () => {
     expect(res?.status).toBe(409);
     const body = await res!.json();
     expect(body.code).toBe('host.unavailable');
+    // The one refusal shape: an error and its code, with no `ok` beside them.
+    expect(body).not.toHaveProperty('ok');
     expect(body.needsSudoPassword).toBeUndefined();
     expect(mockSpawn).not.toHaveBeenCalled();
   });

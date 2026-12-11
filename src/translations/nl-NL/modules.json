@@ -1092,7 +1092,6 @@
       "tapWhenDone": "Tik als je klaar bent",
       "eachTickets": "{n} per persoon",
       "whoGrabbing": "Wie pakt het?",
-      "hasOne": "Heeft er al een",
       "letGo": "Teruggeven",
       "notToday": "Vandaag niet",
       "cancel": "Annuleren",
@@ -1183,7 +1182,6 @@
       "other": "{name}, {count} dagen"
     },
     "bestStreakNone": "nog geen",
-    "tickets": "tickets",
     "ticketCount": "{count} ticket",
     "ticketsCount": "{count} tickets",
     "verbs": {
@@ -1376,7 +1374,6 @@
   },
   "todo": {
     "name": "Takenlijst",
-    "defaultTitle": "Taken",
     "noTasksYet": "Voeg dingen toe op je telefoon en ze verschijnen hier",
     "noListsYet": "Nog geen lijsten. Maak er een op je telefoon.",
     "pickAList": "Kies een lijst in de editor, dan zie je hem hier",

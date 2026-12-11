@@ -1,12 +1,11 @@
 import os from 'os';
-import path from 'path';
-import { promises as fs } from 'fs';
 import { uuid } from '@/lib/uuid';
 import { isAuthEnabled } from '@/lib/auth';
 import { getInstalledPlugins } from '@/lib/plugins';
 import { createJsonStore } from '@/lib/json-store';
 import { filterConfigForDisplay } from '@/lib/display-filter';
 import { fetchWithTimeout } from '@/lib/api-utils';
+import { getPackageVersion } from '@/lib/version';
 import type { ScreenConfiguration, Screen, DisplayNode } from '@/types/config';
 import type { InstalledPlugin } from '@/types/plugins';
 
@@ -132,17 +131,6 @@ export async function getOrCreateInstallId(): Promise<TelemetryData> {
 }
 
 /* ─── Payload Assembly ───────────────────────── */
-
-async function getPackageVersion(): Promise<string> {
-  try {
-    const pkgPath = path.join(process.cwd(), 'package.json');
-    const data = await fs.readFile(pkgPath, 'utf-8');
-    const pkg = JSON.parse(data);
-    return pkg.version ?? '0.0.0';
-  } catch {
-    return '0.0.0';
-  }
-}
 
 /**
  * Count modules on a list of screens into a running tally, collapsing
@@ -338,7 +326,8 @@ interface BeaconEnvironment {
 
 async function gatherEnvironment(): Promise<BeaconEnvironment> {
   const [appVersion, authActive, installedPlugins] = await Promise.all([
-    getPackageVersion(),
+    // A beacon never fails over a version it cannot read.
+    getPackageVersion().catch(() => '0.0.0'),
     isAuthEnabled().catch(() => false),
     getInstalledPlugins().catch(() => ({ plugins: [] as InstalledPlugin[] })),
   ]);

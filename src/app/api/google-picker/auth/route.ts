@@ -1,8 +1,7 @@
 import { NextResponse } from 'next/server';
 import type { NextRequest } from 'next/server';
 import { getPickerAuthUrl, exchangePickerCode } from '@/lib/google-picker';
-import { confirmHubAddress } from '@/lib/google-web-sign-in';
-import { VIA_TRUSTED_PROXY_HEADER } from '@/lib/client-ip';
+import { hubAddressFrom, isSignInCode } from '@/lib/google-web-sign-in';
 import { withAuth, parseJsonBody } from '@/lib/api-utils';
 
 export const dynamic = 'force-dynamic';
@@ -14,11 +13,7 @@ export const dynamic = 'force-dynamic';
  * comes straight back here. Answers `{ url, returnsToHub }`.
  */
 export const GET = withAuth(async (request: NextRequest) => {
-  const hubAddress = confirmHubAddress(request.nextUrl.searchParams.get('origin'), {
-    host: request.headers.get('host'),
-    forwardedHost: request.headers.get('x-forwarded-host'),
-    viaTrustedProxy: request.headers.get(VIA_TRUSTED_PROXY_HEADER) === '1',
-  });
+  const hubAddress = hubAddressFrom(request);
   return NextResponse.json(await getPickerAuthUrl(hubAddress));
 }, 'Failed to build sign-in link');
 
@@ -28,9 +23,9 @@ export const GET = withAuth(async (request: NextRequest) => {
  * that means "sign in again" carries `expired: true`.
  */
 export const POST = withAuth(async (request: NextRequest) => {
-  const body = await parseJsonBody<{ code?: string; state?: unknown }>(request);
+  const body = await parseJsonBody<{ code?: unknown; state?: unknown }>(request);
   if (body instanceof NextResponse) return body;
-  if (!body.code) {
+  if (!isSignInCode(body.code)) {
     return NextResponse.json({ error: 'Missing code' }, { status: 400 });
   }
   if (body.state !== undefined && typeof body.state !== 'string') {

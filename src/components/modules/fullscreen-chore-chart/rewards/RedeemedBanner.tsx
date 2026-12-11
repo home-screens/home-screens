@@ -1,6 +1,5 @@
 'use client';
 
-import React from 'react';
 import { PartyPopper } from 'lucide-react';
 
 interface RedeemedBannerProps {

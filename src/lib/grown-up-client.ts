@@ -1,4 +1,5 @@
 import { GROWN_UP_HEADER } from './grown-up-code';
+import { logger } from './logger';
 
 /**
  * The asking side of the grown-up code, shared by the wall, the kids' chores
@@ -85,7 +86,7 @@ export function registerGrownUpAsker(next: GrownUpAsker): () => void {
 
 function askGrownUp(why: string): Promise<boolean> {
   if (!asker) {
-    console.warn('[grown-up] a job needs the code, but no pad is mounted on this page');
+    logger('grown-up').warn('a job needs the code, but no pad is mounted on this page');
     return Promise.resolve(false);
   }
   return asker(why);
