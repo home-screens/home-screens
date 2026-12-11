@@ -22,7 +22,7 @@ beforeEach(() => {
   __resetForTests();
 });
 
-describe('enqueueCommand / drainCommands (legacy default queue)', () => {
+describe('enqueueCommand / drainCommands (default queue)', () => {
   it('returns empty array when nothing queued', () => {
     expect(drainCommands()).toEqual([]);
   });
@@ -421,7 +421,7 @@ describe('shared-state reports', () => {
     expect(report!.reportedAt).toBeTypeOf('number');
   });
 
-  it('uses the legacy default slot when displayId is omitted', () => {
+  it('uses the default slot when displayId is omitted', () => {
     recordSharedStateReport(undefined, { 'host.key': { value: 'x', updatedAt: 1 } });
     expect(getSharedStateReport()!.entries['host.key']?.value).toBe('x');
     expect(getSharedStateReport('kitchen')).toBeNull();
@@ -459,7 +459,7 @@ describe('shared-state reports', () => {
 
   it('rejects a payload with more keys than a real display could ever publish', () => {
     // The client bus caps at 256 keys, so an oversized payload is a
-    // malicious or broken poster — dropped wholesale, not trimmed.
+    // malicious or broken poster, dropped wholesale, not trimmed.
     const raw: Record<string, { value: string; updatedAt: number }> = {};
     for (let i = 0; i < 300; i++) {
       raw[`key.${String(i).padStart(3, '0')}`] = { value: 'v', updatedAt: 1 };
@@ -502,7 +502,7 @@ describe('shared-state reports', () => {
 /**
  * Mirrors the `shared-state reports` block above against the provider-health
  * twin. The two ingest the same shape of untrusted heartbeat payload, but only
- * the shared-state side had a sanitizer suite — the health side was referenced
+ * the shared-state side had a sanitizer suite; the health side was referenced
  * in exactly one file, mocked with `vi.fn()`. Every branch below was live in
  * production with nothing failing in CI if it regressed: a broken TTL leaves a
  * resolved outage showing a permanent "provider unhealthy" banner under
@@ -529,7 +529,7 @@ describe('provider-health reports', () => {
     expect(getProviderHealthReport('kitchen')!.health).toHaveProperty('homeassistant');
   });
 
-  it('uses the legacy default slot when displayId is omitted', () => {
+  it('uses the default slot when displayId is omitted', () => {
     recordProviderHealthReport(undefined, { ha: { message: 'down', since: 1 } });
     expect(getProviderHealthReport()!.health.ha?.message).toBe('down');
     expect(getProviderHealthReport('kitchen')).toBeNull();
@@ -567,7 +567,7 @@ describe('provider-health reports', () => {
 
   it('rejects a payload with more entries than a real display could publish', () => {
     // The client store caps at 64, so an oversized payload is malicious or
-    // broken — dropped wholesale, not trimmed.
+    // broken: dropped wholesale, not trimmed.
     const raw: Record<string, { message: string; since: number }> = {};
     for (let i = 0; i < 100; i++) raw[`plugin-${i}`] = { message: 'down', since: 1 };
     recordProviderHealthReport('kitchen', raw);
@@ -601,7 +601,7 @@ describe('shared-state editor interest', () => {
     expect(hasSharedStateInterest('bedroom')).toBe(false);
   });
 
-  it('tracks the legacy slot when no display id is given', () => {
+  it('tracks the default slot when no display id is given', () => {
     markSharedStateInterest();
     expect(hasSharedStateInterest()).toBe(true);
     expect(hasSharedStateInterest('kitchen')).toBe(false);
@@ -623,11 +623,11 @@ describe('shared-state editor interest', () => {
 /**
  * The `knownDisplays` / MAX_KNOWN_DISPLAYS gate on both untrusted-heartbeat
  * ingest paths. It is the backstop that stops a spoofed or misconfigured poster
- * from growing the in-memory maps past the display ceiling — and it was the one
+ * from growing the in-memory maps past the display ceiling, and it was the one
  * branch neither sanitizer covered, on either twin.
  */
 describe('report ingest respects the known-display cap', () => {
-  /** Register the cap's worth of displays the way a real Pi does — by polling. */
+  /** Register the cap's worth of displays the way a real Pi does, by polling. */
   function fillKnownDisplays() {
     for (let i = 0; i < 64; i++) drainCommands(`display-${i}`);
   }
@@ -646,7 +646,7 @@ describe('report ingest respects the known-display cap', () => {
 
   it('still accepts reports from displays registered before the cap was hit', () => {
     fillKnownDisplays();
-    // display-0 is inside the cap, so its reports must keep landing — the gate
+    // display-0 is inside the cap, so its reports must keep landing; the gate
     // refuses NEW ids, it does not freeze the whole hub.
     recordSharedStateReport('display-0', { 'a.key': { value: 'x', updatedAt: 1 } });
     recordProviderHealthReport('display-0', { ha: { message: 'down', since: 1 } });

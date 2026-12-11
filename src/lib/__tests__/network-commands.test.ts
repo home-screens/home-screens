@@ -96,7 +96,7 @@ describe('nmcli', () => {
   it('passes arguments as an array, never a shell string', async () => {
     mockExecFileSuccess('');
 
-    // Argument with shell metacharacters — should be passed literally
+    // Argument with shell metacharacters: should be passed literally
     await nmcli(['-t', 'connection', 'show', 'My Network; rm -rf /']);
 
     const [cmd, args] = vi.mocked(execFile).mock.calls[0] as unknown as [string, string[]];
@@ -260,7 +260,7 @@ describe('scheduleRollback', () => {
     // Advance past the 60-second timeout
     vi.advanceTimersByTime(60_000);
 
-    // The rollback fires nmcliSudo calls — flush microtasks
+    // The rollback fires nmcliSudo calls; flush microtasks
     await vi.advanceTimersByTimeAsync(0);
     await vi.advanceTimersByTimeAsync(0);
 
@@ -290,7 +290,7 @@ describe('scheduleRollback', () => {
     const calls = vi.mocked(execFile).mock.calls;
     const modifyArgs = calls[0][1] as string[];
 
-    // Verify structured args — no shell interpolation
+    // Verify structured args: no shell interpolation
     expect(modifyArgs).toContain('ipv4.method');
     expect(modifyArgs).toContain('manual');
     expect(modifyArgs).toContain('ipv4.addresses');
@@ -528,7 +528,7 @@ describe('isPotentiallyManagementInterface', () => {
 
   it('fails closed when the candidate device is unknown', () => {
     // A known management interface with an unknown candidate can't be
-    // ruled out either — the connection could come up on that interface.
+    // ruled out either: the connection could come up on that interface.
     expect(isPotentiallyManagementInterface('eth0', null)).toBe(true);
   });
 

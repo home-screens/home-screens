@@ -148,7 +148,7 @@ export function skyThemeAnchors(hours: {
   if (hours.darkEnds != null) anchors.push({ h: hours.darkEnds, c: c.darkEnds });
   // No astrodark but a real night: the night's halfway point takes the dark-begins
   // color, so high-summer rings still dip dark around solar midnight. The night runs
-  // sunset → sunrise CLOCKWISE (mod 24 — near the polar circles sunset itself lands
+  // sunset → sunrise CLOCKWISE (mod 24; near the polar circles sunset itself lands
   // just after 00:00, and a naive sunrise+24−sunset midpoint would point at midday).
   if (hours.darkBegins == null && hours.darkEnds == null && hours.sunrise != null && hours.sunset != null) {
     const span = clockwiseSpanHours(hours.sunset, hours.sunrise);
@@ -157,7 +157,7 @@ export function skyThemeAnchors(hours: {
   return anchors.sort((a, b) => a.h - b.h);
 }
 
-/** Clockwise hours from h1 to h2 on the 24h dial — the span of a night that may straddle midnight. */
+/** Clockwise hours from h1 to h2 on the 24h dial: the span of a night that may straddle midnight. */
 export function clockwiseSpanHours(h1: number, h2: number): number {
   return (((h2 - h1) % 24) + 24) % 24;
 }

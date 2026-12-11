@@ -17,7 +17,7 @@ export function isVersionCompatible(
   const appCore = appVersion.split('-')[0];
   const cmp = compareSemver(appCore, entry.minAppVersion);
   // compareSemver yields NaN for unparsable segments (e.g. "v2.0.0"), and
-  // NaN >= 0 is false — which would silently fail closed. Treat an
+  // NaN >= 0 is false, which would silently fail closed. Treat an
   // unparsable constraint as no constraint instead of blocking installs.
   return Number.isNaN(cmp) || cmp >= 0;
 }
@@ -65,7 +65,7 @@ export function hasUpdate(
 }
 
 /**
- * Single source of truth for "is this beta" — true if EITHER the plugin's own
+ * Single source of truth for "is this beta": true if EITHER the plugin's own
  * registry-level channel or the specific version's channel is 'beta'. Used by
  * every Browse/Installed/Updates/InstallConfirm badge and by installPlugin's
  * channel-recording logic, so the two mechanisms (independent per

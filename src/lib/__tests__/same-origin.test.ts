@@ -24,7 +24,7 @@ describe('isDisallowedCrossOriginWrite', () => {
   });
 
   // The whole attack depends on the request being CORS-simple, and a simple
-  // request cannot carry a custom header — so a browser can never produce an
+  // request cannot carry a custom header, so a browser can never produce an
   // origin-less one. Absence therefore means curl, reporter.sh, or
   // server-to-server, all of which must keep working.
   it('allows a write with no Origin header at all', () => {

@@ -6,7 +6,7 @@ describe('dispatchDisplayCommand', () => {
     vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response(null, { status: 200 })));
   });
 
-  it('dispatches next-screen with no target to the legacy queue', async () => {
+  it('dispatches next-screen with no target to the default queue', async () => {
     await dispatchDisplayCommand(undefined, 'next-screen');
     expect(fetch).toHaveBeenCalledWith('/api/display/next-screen', expect.objectContaining({ method: 'GET' }));
   });
@@ -62,8 +62,8 @@ describe('dispatchDisplayCommand', () => {
 /**
  * `withDisplayTarget` is the helper every display command goes through to
  * append `?display=<id>` (or `&display=<id>`). Single-display installs
- * leave target undefined so the URL passes through untouched — regressing
- * this would either break legacy single-display /remote calls or send
+ * leave target undefined so the URL passes through untouched, regressing
+ * this would either break single-display /remote calls or send
  * broadcast requests to every display by mistake.
  *
  * The function is small but exercised by every command button, status
@@ -73,7 +73,7 @@ describe('dispatchDisplayCommand', () => {
 
 describe('withDisplayTarget', () => {
   it('returns the URL unchanged when target is undefined (single-display mode)', () => {
-    // This is the "legacy no-displays-registry" path — the single-display
+    // This is the no-displays-registry path: the single-display
     // install has a single implicit target so callers shouldn't decorate
     // their URLs at all.
     expect(withDisplayTarget('/api/display/status', undefined)).toBe('/api/display/status');
@@ -81,7 +81,7 @@ describe('withDisplayTarget', () => {
 
   it('returns the URL unchanged when target is an empty string', () => {
     // The helper uses `!target` so an empty string is treated like
-    // undefined. Callers that pass user input verbatim rely on this —
+    // undefined. Callers that pass user input verbatim rely on this;
     // an empty string should never become `?display=`.
     expect(withDisplayTarget('/api/display/status', '')).toBe('/api/display/status');
   });
@@ -94,7 +94,7 @@ describe('withDisplayTarget', () => {
 
   it('appends `&display=<id>` when the URL already has a query string', () => {
     // A naive `?display=${id}` would produce `?a=1?display=kitchen` which
-    // most routers treat as a single opaque value — this test pins the
+    // most routers treat as a single opaque value; this test pins the
     // separator logic.
     expect(withDisplayTarget('/api/display/commands?foo=bar', 'kitchen')).toBe(
       '/api/display/commands?foo=bar&display=kitchen',

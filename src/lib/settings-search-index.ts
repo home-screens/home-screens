@@ -15,12 +15,12 @@ import { weatherProviderName } from '@/lib/weather-provider-names';
  * (not stored as literal text) so the index never drifts from what's
  * actually rendered under the active locale. A few fields (e.g. weather
  * provider brand names) render a literal, untranslated string instead of
- * an i18n key — those use `label` instead of `labelKey`. Exactly one of
+ * an i18n key; those use `label` instead of `labelKey`. Exactly one of
  * the two must be set.
  *
  * `panel` names the owning tab on tabbed pages (Screen, Automation). The
  * sidebar puts it in the result link as `?panel=…` so the page opens the
- * right tab AND stays on it — without it, the tab is only inferred from
+ * right tab AND stays on it; without it, the tab is only inferred from
  * `?highlight=`, and when the settings page strips that param after the
  * pulse the page snaps back to its first tab. Fields on untabbed pages
  * omit it.
@@ -31,7 +31,7 @@ import { weatherProviderName } from '@/lib/weather-provider-names';
  * field to actually exist in the DOM.
  *
  * Without this, a search hit for a hidden field navigated to its page, polled
- * for `[data-field-id=...]` for three seconds, and then gave up silently — no
+ * for `[data-field-id=...]` for three seconds, and then gave up silently: no
  * highlight, no message, no explanation. Worst for the advanced-mode and
  * multi-display cases, where there is nothing the user can do ON the
  * destination page to make the field appear.
@@ -54,8 +54,8 @@ export interface SettingsFieldVisibilityContext {
 
 /**
  * `pageId` correlated with the panel union that page owns (mirroring
- * `DefaultsRoute`), so a row pairing an untabbed page with a panel — or a
- * tabbed page with another page's panel — is a compile error rather than a
+ * `DefaultsRoute`), so a row pairing an untabbed page with a panel, or a
+ * tabbed page with another page's panel, is a compile error rather than a
  * search result whose link the canonicalizer strips.
  */
 type SettingsFieldPageBinding = {
@@ -69,8 +69,8 @@ interface SettingsFieldEntryBase {
   /**
    * More of the field's own dictionary keys to match against: the option
    * labels and the help line printed under the control. Search used to compare
-   * the label and nothing else, so the words actually on screen found nothing
-   * — "24 hour" is written on the time-format option and "metric" on the units
+   * the label and nothing else, so the words actually on screen found nothing:
+   * "24 hour" is written on the time-format option and "metric" on the units
    * option, and both answered "No settings found" for a setting one click
    * away. Resolved through `t()` at search time like the label, so they work
    * in every locale.
@@ -95,7 +95,7 @@ export type SettingsFieldEntry = SettingsFieldPageBinding &
   ({ labelKey: string; label?: undefined } | { labelKey?: undefined; label: string });
 
 /**
- * Route for a field's destination page + owning tab. The cast is sound —
+ * Route for a field's destination page + owning tab. The cast is sound:
  * `SettingsFieldPageBinding` enforces the same page↔panel correlation
  * `DefaultsRoute` encodes; TS just can't track it through the two separate
  * property reads.
@@ -104,7 +104,7 @@ export function settingsFieldRoute(entry: SettingsFieldEntry): SettingsRoute {
   return { kind: 'defaults', page: entry.pageId, panel: entry.panel } as SettingsRoute;
 }
 
-/** Resolves an entry's visible label — translated if `labelKey` is set, verbatim if `label` is set. */
+/** Resolves an entry's visible label: translated if `labelKey` is set, verbatim if `label` is set. */
 export function resolveSettingsFieldLabel(entry: SettingsFieldEntry, t: (key: string) => string): string {
   return entry.label ?? t(entry.labelKey);
 }

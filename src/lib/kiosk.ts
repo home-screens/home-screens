@@ -1,5 +1,5 @@
 /**
- * Kiosk display management — syncs display settings to kiosk.conf
+ * Kiosk display management: syncs display settings to kiosk.conf
  * (read by kiosk-launcher.sh on boot) and puts them on the screen live
  * through scripts/kiosk-outputs.sh.
  */
@@ -118,7 +118,7 @@ export async function syncKioskConf(config: ScreenConfiguration): Promise<boolea
     const current = await fs.readFile(confPath, 'utf-8');
     if (current === desired) return false;
   } catch {
-    // File doesn't exist yet — write it
+    // File doesn't exist yet: write it
   }
   // Whole or untouched: the kiosk scripts source this file at boot, and a
   // power cut during a plain rewrite would leave it empty or partial, which

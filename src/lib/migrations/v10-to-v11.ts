@@ -1,5 +1,5 @@
 /**
- * Migration 011 — the shipped starter backgrounds moved out of the user
+ * Migration 011: the shipped starter backgrounds moved out of the user
  * backgrounds folder.
  *
  * They lived in `public/backgrounds/themes/`, inside the folder that holds

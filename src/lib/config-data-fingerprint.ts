@@ -4,11 +4,11 @@
  * `useLiveConfig` used to run an unconditional `displayCache.clear()` on any
  * config byte change, so editing one module's visibility condition dropped
  * every module's cached data and the whole display refetched. `displayCache`
- * keys are plugin-chosen strings, so per-module scoping isn't tractable —
+ * keys are plugin-chosen strings, so per-module scoping isn't tractable;
  * instead, skip the clear when the change cannot affect fetched data: strip
  * the purely presentational / gating fields from each module and compare the
  * rest. Position, size, zIndex, style, schedule, visibility, and enabled
- * never feed a fetch; `config` (and anything else — settings, profiles,
+ * never feed a fetch; `config` (and anything else: settings, profiles,
  * rules, display dimensions) conservatively does.
  */
 

@@ -1,6 +1,6 @@
 /**
  * Curated catalog of common Font Awesome 6 free icons for the Icon module
- * picker. Names match the Font Awesome 6 free package exactly — paste them
+ * picker. Names match the Font Awesome 6 free package exactly; paste them
  * into `<i class="fa-solid fa-${name}">` (or `fa-brands` for `kind: 'brands'`)
  * and they render.
  *
@@ -566,7 +566,7 @@ const STYLE_CLASS_RE = /\b(fa-solid|fa-regular|fa-brands|fa-classic|fas|far|fab)
  * Build the Font Awesome class string for an `<i>` element.
  *
  * FA 7's CSS sets `font-family` only when the element has a style class
- * (`fa-solid`, `fa-regular`, `fa-brands`, ...) — bare `fa-house` sets the
+ * (`fa-solid`, `fa-regular`, `fa-brands`, ...); bare `fa-house` sets the
  * codepoint via `--fa` but no font-family, so the glyph won't render and
  * the codepoint shows as fallback text. To make this safe regardless of
  * how the user typed the input:
@@ -579,7 +579,7 @@ const STYLE_CLASS_RE = /\b(fa-solid|fa-regular|fa-brands|fa-classic|fas|far|fab)
  * The bare `fa` class is load-bearing: the `.module-weight-override` rule in
  * globals.css excludes `.fa` elements so a forced module font weight cannot
  * swap or blank glyphs (FA selects the glyph variant via font-weight). It
- * also serves as defense if a user pastes something exotic — at minimum the
+ * also serves as defense if a user pastes something exotic: at minimum the
  * font-family rule still matches.
  *
  * Used by both `IconModule` (runtime render) and the icon pickers (preview
@@ -614,7 +614,7 @@ export function pickStyleForIcon(
 //
 // The curated FA_ICONS list above is what the picker shows on first paint.
 // When the user opens the picker we fetch the full Font Awesome free
-// catalog (~1,970 icons) from /font-awesome/icons-slim.json — generated at
+// catalog (~1,970 icons) from /font-awesome/icons-slim.json, generated at
 // `npm install` by scripts/copy-font-awesome.mjs. The asset is local to
 // the Next.js public/ directory, so no CDN; the kiosk works offline.
 //
@@ -626,7 +626,7 @@ const FA_MANIFEST_URL = '/font-awesome/icons-slim.json';
 
 interface FaSlimEntry {
   name: string;
-  /** 'solid' | 'regular' | 'brands' — the icon's primary free style. */
+  /** 'solid' | 'regular' | 'brands': the icon's primary free style. */
   kind: string;
   /** All free styles available for this icon (e.g. ['solid'], ['solid','regular'], ['brands']). */
   styles?: string[];
@@ -641,7 +641,7 @@ interface FaSlimManifest {
 let cachedFullCatalog: readonly FaIconEntry[] | null = null;
 let inFlightLoad: Promise<readonly FaIconEntry[]> | null = null;
 
-/** Synchronous getter — returns the full catalog if loaded, else the curated subset. */
+/** Synchronous getter: returns the full catalog if loaded, else the curated subset. */
 export function getFullFaCatalog(): readonly FaIconEntry[] {
   return cachedFullCatalog ?? FA_ICONS;
 }
@@ -683,7 +683,7 @@ function entriesFromManifest(slim: readonly FaSlimEntry[]): FaIconEntry[] {
  * Resolves immediately if a memory cache exists; otherwise fetches the
  * slim JSON. On failure (e.g. assets weren't copied) returns the curated
  * subset for *this call* but does NOT cache the failure, so the next open
- * of the picker retries the fetch — a transient hiccup shouldn't degrade
+ * of the picker retries the fetch; a transient hiccup shouldn't degrade
  * the picker for the rest of the session.
  */
 export function loadAllFaIcons(): Promise<readonly FaIconEntry[]> {

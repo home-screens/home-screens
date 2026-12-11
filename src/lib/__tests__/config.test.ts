@@ -86,7 +86,7 @@ describe('readConfig', () => {
     let didWrite = false;
     try {
       await readConfig();
-      // If we reach here the bug is back — caller would clobber the file.
+      // If we reach here the bug is back; caller would clobber the file.
       await writeConfig({} as never);
       didWrite = true;
     } catch {
@@ -196,7 +196,7 @@ function makeConfig(id: string) {
 // ---------------------------------------------------------------------------
 // Write queue behavior
 // ---------------------------------------------------------------------------
-describe('writeConfig — write queue serialization', () => {
+describe('writeConfig: write queue serialization', () => {
   afterEach(() => {
     vi.restoreAllMocks();
   });
@@ -291,7 +291,7 @@ describe('writeConfig — write queue serialization', () => {
 // ---------------------------------------------------------------------------
 // Migration race conditions
 // ---------------------------------------------------------------------------
-describe('readConfig — migration race conditions', () => {
+describe('readConfig: migration race conditions', () => {
   afterEach(() => {
     vi.restoreAllMocks();
   });
@@ -317,7 +317,7 @@ describe('readConfig — migration race conditions', () => {
       return origWriteFile(...args);
     });
 
-    // Fire several concurrent reads — all should see the outdated config and want to migrate
+    // Fire several concurrent reads: all should see the outdated config and want to migrate
     const results = await Promise.all([readConfig(), readConfig(), readConfig()]);
 
     // All reads should return a valid migrated config (version >= 1)
@@ -425,7 +425,7 @@ describe('readConfig — migration race conditions', () => {
 // ---------------------------------------------------------------------------
 // Atomic write edge cases
 // ---------------------------------------------------------------------------
-describe('writeConfig — atomic write edge cases', () => {
+describe('writeConfig: atomic write edge cases', () => {
   afterEach(() => {
     vi.restoreAllMocks();
   });
@@ -475,7 +475,7 @@ describe('writeConfig — atomic write edge cases', () => {
 // ---------------------------------------------------------------------------
 // Error recovery
 // ---------------------------------------------------------------------------
-describe('writeConfig / readConfig — error recovery', () => {
+describe('writeConfig / readConfig: error recovery', () => {
   afterEach(() => {
     vi.restoreAllMocks();
   });
@@ -489,7 +489,7 @@ describe('writeConfig / readConfig — error recovery', () => {
     const p1 = writeConfig(makeConfig('fail'));
     await expect(p1).rejects.toThrow('Permission denied');
 
-    // Restore and try again — the write queue should not be stuck
+    // Restore and try again; the write queue should not be stuck
     vi.restoreAllMocks();
     await writeConfig(makeConfig('recovery'));
 
@@ -516,7 +516,7 @@ describe('writeConfig / readConfig — error recovery', () => {
     expect(config.screens[0].id).toBe('baseline');
   });
 
-  it('three sequential failures followed by a success — queue is not permanently broken', async () => {
+  it('three sequential failures followed by a success: queue is not permanently broken', async () => {
     const origWriteFile = fsModule.promises.rename.bind(fsModule.promises);
     let callCount = 0;
 
@@ -552,14 +552,14 @@ describe('writeConfig / readConfig — error recovery', () => {
 
 
 // ---------------------------------------------------------------------------
-// updateConfigAtomic — no-op detection
+// updateConfigAtomic: no-op detection
 //
 // The wrapper short-circuits the disk write when the user mutator returns
 // its input unchanged AND migration did not run. This is the path that
 // validation-error branches in API routes (e.g. POST /api/display/profile)
 // rely on to bail without spurious serialize+fsync work.
 // ---------------------------------------------------------------------------
-describe('updateConfigAtomic — no-op detection', () => {
+describe('updateConfigAtomic: no-op detection', () => {
   // Steady-state config: latest schema version, so migration doesn't run.
   function makeSteadyStateConfig() {
     return {
@@ -601,7 +601,7 @@ describe('updateConfigAtomic — no-op detection', () => {
     // updateConfigAtomic itself.
     const writeSpy = vi.spyOn(fs, 'rename');
 
-    // Mutator returns its input unchanged — the canonical validation-error
+    // Mutator returns its input unchanged: the canonical validation-error
     // signal used by POST /api/display/profile.
     await updateConfigAtomic((config) => config);
     expect(writeSpy).not.toHaveBeenCalled();
@@ -749,7 +749,7 @@ describe('v12 to v13 keeps the legacy family inputs for the coordinated fold', (
 });
 
 // ---------------------------------------------------------------------------
-// updateConfigAtomic — the Google app switch is a calendar sign-in change
+// updateConfigAtomic: the Google app switch is a calendar sign-in change
 // ---------------------------------------------------------------------------
 
 describe('updateConfigAtomic: the household\'s calendar names and colours', () => {
@@ -839,7 +839,7 @@ describe('a restore that rewrites config.json', () => {
   });
 });
 
-describe('updateConfigAtomic — the Google app choice', () => {
+describe('updateConfigAtomic: the Google app choice', () => {
   it('starts a new calendar revision once a changed choice is saved, and only then', async () => {
     await writeConfig({ ...(await readConfig()) });
     const before = calendarRevision();

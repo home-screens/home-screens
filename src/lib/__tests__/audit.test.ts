@@ -16,7 +16,7 @@ beforeEach(async () => {
   origCwd = process.cwd;
   process.cwd = () => tmpDir;
   // Pre-create data/ because audit.ts caches its mkdir at module scope
-  // (`dirEnsured`) — without this, runs after the first test would skip the
+  // (`dirEnsured`); without this, runs after the first test would skip the
   // mkdir and ENOENT on appendFile.
   await fs.mkdir(path.join(tmpDir, 'data'), { recursive: true });
   AUDIT_PATH = path.join(tmpDir, 'data', 'audit.log');

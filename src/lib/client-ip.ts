@@ -13,7 +13,7 @@
  *
  * Deployments that DO front the hub with a reverse proxy can set
  * `HS_TRUSTED_PROXIES` (comma-separated list of exact proxy IPs, e.g.
- * `127.0.0.1`) — when the TCP peer is one of those addresses, the
+ * `127.0.0.1`); when the TCP peer is one of those addresses, the
  * `X-Forwarded-For` chain it forwarded is honored by walking it right to
  * left past trusted hops. Default: trust no proxies.
  *
@@ -107,14 +107,14 @@ export function parseTrustedProxies(raw: string | undefined): string[] {
 /**
  * Resolve the effective client IP for a request.
  *
- * - Peer not in `trustedProxies` (the default — the list is empty unless
+ * - Peer not in `trustedProxies` (the default; the list is empty unless
  *   HS_TRUSTED_PROXIES is set): the answer is the TCP peer itself. Any
  *   forwarded header is ignored as attacker-controlled.
  * - Peer IS a trusted proxy: walk the `X-Forwarded-For` chain right to left,
  *   skipping trusted hops; the first untrusted address is the client. If
  *   every hop is trusted, fall back to the leftmost entry.
  * - No peer address at all (socket already gone): 'unknown', which fails
- *   closed — it never matches an allowlist entry, and rate limiting
+ *   closed: it never matches an allowlist entry, and rate limiting
  *   degrades to one shared bucket.
  */
 export function resolveClientIp(

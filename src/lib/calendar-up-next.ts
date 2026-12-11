@@ -33,7 +33,7 @@ export interface UpNextModel {
   later: UpNextTimedEvent[];
   /** In progress right now, never the hero. Its own section in the view. */
   running: UpNextTimedEvent[];
-  /** Already ended today. Finished only — see `running`. */
+  /** Already ended today. Finished only: see `running`. */
   earlier: UpNextTimedEvent[];
   allDayToday: CalendarEvent[];
   tomorrowRows: CalendarEvent[];

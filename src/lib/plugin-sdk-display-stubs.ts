@@ -14,7 +14,7 @@ const log = logger('plugin');
  * module, but these are still worth having: a boundary turns a crash into a
  * visible "could not be shown" placeholder, whereas a present-but-inert stub
  * lets the rest of the plugin keep working. They also cover throws the boundary
- * cannot catch — an event handler or an async callback firing after render.
+ * cannot catch: an event handler or an async callback firing after render.
  *
  * PluginGlobals installs these as part of the base SDK; PluginGlobalsEditor
  * overwrites them with the real implementations while the editor is mounted and
@@ -22,10 +22,10 @@ const log = logger('plugin');
  */
 export const DISPLAY_SDK_STUBS: Pick<HsSdk, 'startAuth' | 'setPluginSettings'> = {
   startAuth: () => {
-    log.warn('__HS_SDK__.startAuth is editor-only — ignored on the display');
+    log.warn('__HS_SDK__.startAuth is editor-only, ignored on the display');
   },
   setPluginSettings: async () => {
-    log.warn('__HS_SDK__.setPluginSettings is editor-only — ignored on the display');
+    log.warn('__HS_SDK__.setPluginSettings is editor-only, ignored on the display');
     return { ok: false, error: 'setPluginSettings is editor-only' };
   },
 };

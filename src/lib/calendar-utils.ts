@@ -16,7 +16,7 @@ export function clampWeeksToShow(value: number | undefined): number {
 /** Clamp a rolling-weeks grid's week count to its 1-8 range. Shared by the
  *  compact view (applied to `weeksToShow`), the fullscreen view and its
  *  editor (`rollingWeeksToShow`), and both fetch windows. Default 6 when
- *  unset or not a number — the same default as `clampWeeksToShow`, so one
+ *  unset or not a number, the same default as `clampWeeksToShow`, so one
  *  mental model covers both multi-week grids. */
 export function clampRollingWeeks(value: number | undefined): number {
   if (!Number.isFinite(value)) return 6;
@@ -146,7 +146,7 @@ const HAS_ZONE_INFO = /Z|[+-]\d{2}:?\d{2}$/;
  * Parse an event date string into the display's wall time. Timed strings
  * with an explicit zone (all shipped producers emit RFC3339 offsets or UTC
  * ISO strings) are absolute instants, so their clock reading must come from
- * the configured display timezone, not the Pi's OS timezone — this returns
+ * the configured display timezone, not the Pi's OS timezone; this returns
  * them shifted via `toTZWallTime` so `getHours()` etc. read display-local.
  * Date-only strings and zone-less timed strings are already wall times and
  * pass through `parseEventDate` unchanged, as does everything when no
@@ -154,7 +154,7 @@ const HAS_ZONE_INFO = /Z|[+-]\d{2}:?\d{2}$/;
  *
  * The shift is memoized on (string, timezone): grid views call this for every
  * (day cell, event) pair on every render, and `toTZWallTime` costs an ICU
- * `formatToParts` extraction per call — thousands per render on a Pi for a
+ * `formatToParts` extraction per call, thousands per render on a Pi for a
  * busy month grid. Only the epoch is cached; each call returns a fresh Date
  * so callers can never alias through the cache.
  */
@@ -162,7 +162,7 @@ const WALL_TIME_CACHE = new Map<string, number>();
 const WALL_TIME_CACHE_MAX = 4096;
 
 export function parseEventWallTime(dateStr: string, timezone?: string): Date {
-  // Cache lookup first — a hit must skip the parse and zone-regex work the
+  // Cache lookup first: a hit must skip the parse and zone-regex work the
   // cache exists to amortize. Only shifted results are stored, so a
   // zone-less string simply misses and takes the passthrough below.
   const key = timezone ? `${dateStr}|${timezone}` : null;
@@ -225,7 +225,7 @@ export function isAllDayEvent(ev: { start: string; allDay?: boolean }): boolean 
  * Events for one grid day cell, in display order: all-day events first
  * (multi-day all-days repeat on each covered day via `isEventOnDay`),
  * then timed events by start time. Sort keys are computed once per event
- * (decorate-sort-undecorate) — a comparator that re-parses both dates runs
+ * (decorate-sort-undecorate); a comparator that re-parses both dates runs
  * O(n log n) parses per cell, and grids call this for up to 84 cells.
  * `timezone` buckets timed events by their display-timezone day.
  */
@@ -292,9 +292,9 @@ export function formatEventTimeCompact(date: Date, timeFormat: TimeFormat, local
  * Which stretch of a multi-day ALL-DAY event a grid day sees, so the modern
  * multi-week themes can stitch per-day pills into one visual bar (solid
  * first day, hollow squared continuations). All-day ends are exclusive
- * (a single-day event on Sep 7 has end Sep 8). Timed events — including
+ * (a single-day event on Sep 7 has end Sep 8). Timed events, including
  * midnight-crossers, which have their own list-view classifier
- * (`classifyEventOnDay`) — always return 'single' here: only all-day pills
+ * (`classifyEventOnDay`); always return 'single' here: only all-day pills
  * get continuation styling in the grids.
  */
 export function allDaySpanSegment(
@@ -314,7 +314,7 @@ export function allDaySpanSegment(
 /**
  * Localized month-range title for the multi-week grid ("July 2026",
  * "July – August 2026", "December 2026 – January 2027"), derived from the
- * first and last rendered cells. The separator is an en dash — the
+ * first and last rendered cells. The separator is an en dash; the
  * no-em-dash rule is about prose, and MonthView's title precedent is a
  * bare "MMMM yyyy" this must extend, not replace.
  */
@@ -338,7 +338,7 @@ export function formatMonthRangeLabel(start: Date, end: Date, locale: string): s
  *
  * Timed events match their start day by date parts (so zero-length or
  * end-before-start feed glitches still render somewhere), then any later day
- * the event is still running into — a 7 PM–6 AM event appears on both days.
+ * the event is still running into: a 7 PM–6 AM event appears on both days.
  * The end is exclusive: ending exactly at midnight does not reach the next day.
  *
  * `timezone` puts timed events in their display-timezone day: `date` is a
@@ -393,7 +393,7 @@ export function classifyEventOnDay(
   return classifyTimedSpan(parseEventWallTime(ev.start, timezone), parseEventWallTime(ev.end, timezone), date);
 }
 
-/** classifyEventOnDay's core for callers that already parsed the dates —
+/** classifyEventOnDay's core for callers that already parsed the dates;
  *  list views parse start/end for their labels anyway, and grids mount
  *  hundreds of rows, so re-parsing inside the classifier would double the
  *  ICU work per row. Timed events only. */
@@ -460,7 +460,7 @@ export function bucketEventsForDay<T extends { start: string; end: string; allDa
 /**
  * Resolve the first column of the schedule view for a start anchor.
  * 'start-of-week' honors the configured startDay. 'next-weekend' is the
- * Saturday of the current week — or yesterday's Saturday on a Sunday, so
+ * Saturday of the current week, or yesterday's Saturday on a Sunday, so
  * the current weekend stays on screen through Sunday night.
  */
 export function resolveScheduleStart(
@@ -523,7 +523,7 @@ export function formatCountdown(
 
 /**
  * Fraction of a running event that has elapsed, or null when the event is
- * not currently in progress. Degenerate ranges (end ≤ start) return null —
+ * not currently in progress. Degenerate ranges (end ≤ start) return null:
  * a progress bar over a zero-length event is meaningless.
  */
 export function eventProgress(start: Date, end: Date, now: Date): number | null {
@@ -592,8 +592,8 @@ export function birthdayAge(birthYear: number | undefined, occurrenceYear: numbe
 }
 
 /**
- * Kind-aware replacement for a row's generic "all day" text — "Holiday" or
- * "Birthday · turns N" — or null for a plain event, so the caller falls
+ * Kind-aware replacement for a row's generic "all day" text: "Holiday" or
+ * "Birthday · turns N", or null for a plain event, so the caller falls
  * through to its normal time text. `ns` picks the translation namespace
  * (`t('<ns>.holiday')` etc.) since each surface owns its own copy of these
  * keys in `modules.json`.
@@ -614,7 +614,7 @@ export function eventKindLabel(
 
 /**
  * The one shared status slot on a list-view event row: a countdown before
- * the event starts, a progress fraction while it runs — never both, so the
+ * the event starts, a progress fraction while it runs, never both, so the
  * slot can swap contents without layout jitter. All-day rows (and middle
  * days of split multi-day events) count whole calendar days to the row's
  * own date, and only when `countdownAllDay` opts them in.
@@ -679,7 +679,7 @@ export function formatEventDuration(start: Date, end: Date, locale: string): str
  * modules: split multi-day rows show only their true partial time on their
  * first and last days ("From 10:00 AM" / "Until 3:00 PM"); plain rows show
  * the view's single-day presentation. `ns` picks the translation namespace,
- * same as `eventKindLabel` — each surface owns its own copy of these keys.
+ * same as `eventKindLabel`; each surface owns its own copy of these keys.
  * An event with no length (`endLabel` null, see `eventEndLabel`) reads as its
  * start alone, whatever the view's presentation.
  */
@@ -731,7 +731,7 @@ export type AgendaBoundary = 'month' | 'week' | null;
  * The separator to render between two consecutive agenda day groups.
  * Precedence: a month boundary renders as the month divider (never both
  * lines); a week boundary that isn't a month boundary renders as the week
- * rule. Hidden empty days don't matter — the comparison is calendar
+ * rule. Hidden empty days don't matter; the comparison is calendar
  * position, not adjacency.
  */
 export function boundaryBetween(
@@ -757,7 +757,7 @@ export function boundaryBetween(
  * event on March 15 has end = March 16), so they stay "upcoming" all day.
  *
  * `now` comes from the display's wall clock (`useTZClock`/`createTZDate`), so
- * the event end must be read on the same wall clock — comparing a true epoch
+ * the event end must be read on the same wall clock; comparing a true epoch
  * instant against the shifted `now` drifts by the OS↔display offset.
  */
 export function isEventUpcoming(ev: { end: string }, now: Date, timezone?: string): boolean {

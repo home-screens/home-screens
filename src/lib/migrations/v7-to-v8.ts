@@ -1,5 +1,5 @@
 /**
- * Migration 008 — the multi-week theme and per-cell cap became grid-wide.
+ * Migration 008: the multi-week theme and per-cell cap became grid-wide.
  *
  * `multiWeekTheme` and `multiWeekMaxEventsPerCell` shipped in the v1.11.0
  * release candidates as multi-week-only fields. The month grid now shares the

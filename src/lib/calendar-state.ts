@@ -5,8 +5,8 @@
  * 30 minutes away"), display rules, and Text-module tokens
  * (`{calendar.next_event_title}`).
  *
- * Published by `useSharedDisplayData` — the display-level fetch, not a
- * calendar module — so the values survive screen rotation and exist even on
+ * Published by `useSharedDisplayData` (the display-level fetch, not a
+ * calendar module) so the values survive screen rotation and exist even on
  * a display that never shows a calendar. They describe the whole shared
  * feed: per-module `sourceFilter`, title filters and event rules are
  * render-time concerns and deliberately do NOT narrow what is published,
@@ -14,7 +14,7 @@
  * what "the next event" is.
  *
  * `next_event_*` covers **timed** events only. All-day rows (birthdays,
- * holidays, "Dad away") have no clock-time start to count down to — the
+ * holidays, "Dad away") have no clock-time start to count down to; the
  * modules already treat their countdowns as a separate opt-in
  * (`countdownAllDay`), and a 480-minute countdown to midnight is not what
  * anyone means by "the next thing on the schedule". Today's all-day events
@@ -23,7 +23,7 @@
  * Lifecycle, and why it is all-or-nothing: while the calendar is being
  * fetched, EVERY key is published on every tick, empty-valued when there is
  * nothing upcoming. Publishing empty rather than clearing is what keeps the
- * display rules working — `advanceRuleEngine` refuses to arm an
+ * display rules working: `advanceRuleEngine` refuses to arm an
  * `unknown -> true` edge whose key only just became known
  * (`display-rules.ts`, `newlyKnown`), so a key that disappears whenever the
  * schedule goes quiet would make the first rule after every quiet spell

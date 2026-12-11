@@ -80,7 +80,7 @@ describe('wmoCodeToIcon', () => {
   });
 
   it('negative codes fall into the <= 2 branch (cloud-sun/cloud-moon)', () => {
-    // code <= 2 is true for negative numbers — this is a quirk of the
+    // code <= 2 is true for negative numbers; this is a quirk of the
     // range-based checks. WMO codes are non-negative in practice, but
     // locking in the current behavior prevents silent regressions.
     expect(wmoCodeToIcon(-1, true)).toBe('cloud-sun');
@@ -231,7 +231,7 @@ describe('inferIconFromText', () => {
   });
 
   it('"Ice storm" triggers storm (thunderstorm) before ice (hail) due to priority', () => {
-    // "storm" keyword is checked first — this locks in the priority behavior
+    // "storm" keyword is checked first; this locks in the priority behavior
     expect(inferIconFromText('Ice storm', true)).toBe('cloud-lightning');
   });
 

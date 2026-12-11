@@ -10,7 +10,7 @@ import { parseTerseFields } from '../network-parse';
  * IP listing all at once.
  *
  * The escape sequence is handled by a manual char-by-char scanner, which
- * is fiddly enough to deserve its own test module — string.split(':') is
+ * is fiddly enough to deserve its own test module; string.split(':') is
  * the easy-but-wrong shape these tests pin against.
  */
 
@@ -31,13 +31,13 @@ describe('parseTerseFields', () => {
   });
 
   it('preserves empty leading, trailing, and middle fields', () => {
-    // nmcli will emit `SSID::72:` when the BSSID column is blank — callers
+    // nmcli will emit `SSID::72:` when the BSSID column is blank; callers
     // depend on empty fields surviving so column indices stay aligned.
     expect(parseTerseFields(':a::b:')).toEqual(['', 'a', '', 'b', '']);
   });
 
   it('treats `\\:` as a literal colon inside a field', () => {
-    // The example from the source's docstring — a MAC address embedded in
+    // The example from the source's docstring: a MAC address embedded in
     // a wifi scan row.
     expect(parseTerseFields('MyNet:AA\\:BB\\:CC:72:WPA2:2437 MHz:*')).toEqual([
       'MyNet',
@@ -59,7 +59,7 @@ describe('parseTerseFields', () => {
   });
 
   it('does not treat `\\` followed by a non-colon as an escape', () => {
-    // The escape sequence is narrowly `\:` — any other backslash is kept
+    // The escape sequence is narrowly `\:`; any other backslash is kept
     // as-is. This matters for SSIDs that happen to contain a backslash.
     expect(parseTerseFields('Net\\Work:72')).toEqual(['Net\\Work', '72']);
   });

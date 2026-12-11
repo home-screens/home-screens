@@ -219,7 +219,7 @@ describe('plugin-auth state signing', () => {
     const { signAuthFlowState } = await import('../plugin-auth');
     // Both start before the .state-secret file exists. Un-serialized, each
     // read misses, each generates its own secret, and only one write
-    // survives — the loser's state then fails verification at the callback.
+    // survives: the loser's state then fails verification at the callback.
     const [stateA, stateB] = await Promise.all([
       signAuthFlowState('spotify'),
       signAuthFlowState('garmin'),

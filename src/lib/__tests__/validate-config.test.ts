@@ -5,7 +5,7 @@ import type { ScreenConfiguration } from '@/types/config';
 
 /** Minimal valid config for testing.
  *  `version` tracks `getLatestSchemaVersion()` so the fixture stays in lockstep
- *  with production when a new migration is added — otherwise the "does not
+ *  with production when a new migration is added; otherwise the "does not
  *  warn when version is current" assertion would start failing. */
 function validConfig(overrides?: Partial<ScreenConfiguration>): ScreenConfiguration {
   return {
@@ -390,7 +390,7 @@ describe('validateConfig', () => {
       config.settings.locale = 'de-DE';
       const result = validateConfig(config);
 
-      // No locale-related diagnostic — registered tags are silently kept.
+      // No locale-related diagnostic: registered tags are silently kept.
       expect(result).toEqual([]);
       expect(config.settings.locale).toBe('de-DE');
       expect(warnSpy).not.toHaveBeenCalled();
@@ -406,7 +406,7 @@ describe('validateConfig', () => {
       expect(warnSpy).not.toHaveBeenCalled();
     });
 
-    it('clears an unknown locale (mutates input — documented side effect)', () => {
+    it('clears an unknown locale (mutates input, documented side effect)', () => {
       const config = validConfig();
       config.settings.locale = 'xx-YY';
       validateConfig(config);
@@ -462,7 +462,7 @@ describe('validateConfig', () => {
     });
 
     it('does not produce a ConfigDiagnostic for the locale path', () => {
-      // The contract is "clean silently + warn once" — no error or warning
+      // The contract is "clean silently + warn once": no error or warning
       // diagnostic should surface for an unknown locale.
       const config = validConfig();
       config.settings.locale = 'xx-YY';

@@ -127,7 +127,7 @@ export function verifySession(cookie: string, cookieSecret: string, sessionEpoch
 
   if (!payload.exp || Date.now() > payload.exp * 1000) return null;
 
-  // Check session epoch — reject sessions issued before the current epoch
+  // Check session epoch: reject sessions issued before the current epoch
   if (sessionEpoch != null && (payload.epoch == null || payload.epoch < sessionEpoch)) return null;
 
   return payload;
@@ -375,7 +375,7 @@ export async function requireDisplayAuth(request: Request, clientIp?: string): P
   }
   let carriedKey = !!bearerMatch;
 
-  // Try query param token — restricted to /api/display/* for phone bookmarks only.
+  // Try query param token, restricted to /api/display/* for phone bookmarks only.
   // Bearer header is the primary auth method; query tokens are a convenience for
   // bookmarkable GET commands (wake/sleep/reload) and are limited in scope to avoid
   // credential leakage through browser history, logs, and referrer headers.
@@ -423,7 +423,7 @@ export async function requireDisplayAuth(request: Request, clientIp?: string): P
 
 /**
  * Secret for signing media tokens (see `lib/media-token.ts`). Reuses the
- * session cookieSecret — present whenever auth is enabled. Returns null when
+ * session cookieSecret, present whenever auth is enabled. Returns null when
  * auth is disabled, which callers treat as "no gating": mint no tokens,
  * verify nothing, matching `requireDisplayAuth`'s early return.
  */

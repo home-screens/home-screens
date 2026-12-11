@@ -3,7 +3,7 @@
  * (`evaluateVisibility` / `evaluateConditionsTri` from schedule.ts) over the
  * display's last-reported shared-state snapshot, so the editor can answer
  * "why is this module hidden right now?" without console spelunking on the
- * kiosk. Pure functions over a snapshot — no store access, fully unit-testable.
+ * kiosk. Pure functions over a snapshot: no store access, fully unit-testable.
  */
 
 import type { ModuleVisibility, VisibilityCondition } from '@/types/config';
@@ -14,7 +14,7 @@ import { collectSourceKeys, completeConditions, evaluateConditionsTri, evaluateV
  * How old a display's shared-state report may be before verdicts go neutral.
  * While an editor is watching, displays re-report within ~5s of a bus change
  * and heartbeat every 30s regardless, so anything past a minute means the
- * display is offline — and a stale snapshot must never render a green verdict.
+ * display is offline, and a stale snapshot must never render a green verdict.
  */
 export const SNAPSHOT_FRESH_MS = 60_000;
 
@@ -29,7 +29,7 @@ export interface SharedStateSnapshot {
  * Convert a polled snapshot into the `ReadonlyMap` the evaluators take, or
  * null when there is nothing trustworthy to evaluate against (display never
  * reported, or the report is older than SNAPSHOT_FRESH_MS). Callers render
- * neutral UI on null — absence of data is not "unknown", it is "no verdict".
+ * neutral UI on null: absence of data is not "unknown", it is "no verdict".
  */
 export function snapshotStates(
   snapshot: SharedStateSnapshot | undefined,
@@ -77,7 +77,7 @@ export type ConditionVerdict = 'met' | 'unmet' | 'unknown';
 
 /**
  * Three-valued verdict for a condition list (implicit AND), Kleene semantics.
- * `now` is the wall clock a `time` condition is evaluated against — callers in
+ * `now` is the wall clock a `time` condition is evaluated against; callers in
  * the editor pass a ticking wall clock in the display's zone so the chip stays live.
  */
 export function conditionsVerdict(
@@ -99,12 +99,12 @@ export function conditionVerdict(
 }
 
 export interface VisibilityExplanation {
-  /** What the display decides right now — exactly `evaluateVisibility`. */
+  /** What the display decides right now: exactly `evaluateVisibility`. */
   visible: boolean;
   /**
    * Keys referenced anywhere in the tree but absent from the snapshot,
    * sorted. Non-empty means the whenUnknown gate decided `visible`, not the
-   * condition tree — the least intuitive behavior in the system, so the UI
+   * condition tree: the least intuitive behavior in the system, so the UI
    * must call it out explicitly. A condition with no key picked yet is not
    * one of them: it is skipped (see `unpicked`).
    */

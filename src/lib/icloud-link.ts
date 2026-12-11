@@ -5,9 +5,9 @@ import type { ICloudAlbumEntry, ICloudAlbumItem } from './icloud-types';
 
 /**
  * Client for Apple's CloudKit web API, which backs two Apple products:
- *   - iCloud Links (share.icloud.com/photos/…) — "moment" shares that expire
+ *   - iCloud Links (share.icloud.com/photos/…): "moment" shares that expire
  *     after ~30 days, only ever IMPORTED into the local library.
- *   - New-format Shared Albums (photos.icloud.com/shared/album/…, iOS 27+) —
+ *   - New-format Shared Albums (photos.icloud.com/shared/album/…, iOS 27+):
  *     persistent albums that replace the legacy sharedstreams ones and are used
  *     as a LIVE slideshow source (see listCloudKitAlbum).
  * Both resolve through the same anonymous flow; only the output shape differs
@@ -22,7 +22,7 @@ import type { ICloudAlbumEntry, ICloudAlbumItem } from './icloud-types';
  *      paginated via continuationMarker.
  *   3. CPLMaster records carry per-rendition download URLs. Apple
  *      pre-transcodes web renditions: resVidMedRes is H.264 MP4 even when the
- *      original is HEVC, and resJPEGMedRes is JPEG even for HEIC originals —
+ *      original is HEVC, and resJPEGMedRes is JPEG even for HEIC originals,
  *      so imports always pick a Pi-decodable, browser-safe rendition.
  */
 
@@ -69,7 +69,7 @@ interface ResolvedLink {
 
 /**
  * Resolve the short GUID to the shared zone + anonymous access grant.
- * Returns null when the link is expired, revoked, or not a photo share —
+ * Returns null when the link is expired, revoked, or not a photo share;
  * callers surface that as "this link doesn't work anymore", distinct from
  * Apple not answering (a network failure or any error status), which throws.
  */
@@ -100,7 +100,7 @@ async function resolveLink(token: string): Promise<ResolvedLink | null> {
   const zoneID = result?.zoneID as Record<string, unknown> | undefined;
   if (!anon?.databasePartition || !anon.token || !zoneID) return null;
   // The partition base comes from a response body and every later query is
-  // built on it — never accept one that points outside Apple's API domain.
+  // built on it; never accept one that points outside Apple's API domain.
   if (!isAppleApiBase(anon.databasePartition)) return null;
   return { partition: anon.databasePartition.replace(/\/+$/, ''), accessToken: anon.token, zoneID };
 }
@@ -117,7 +117,7 @@ function isAppleApiBase(rawUrl: string): boolean {
 
 /**
  * Stop paging once this many records are buffered. Each asset arrives as a
- * CPLAsset + CPLMaster pair, so this is ~2,200 assets — comfortably above the
+ * CPLAsset + CPLMaster pair, so this is ~2,200 assets, comfortably above the
  * import ceiling (MAX_IMPORT_ITEMS, 2000) so "too many items" is still
  * detected, while bounding the transient CloudKit JSON a giant album can pile
  * up in Pi memory during one resolve. Live slideshows just show the first
@@ -236,7 +236,7 @@ function decodeFilename(fields: Record<string, RecordField>): string {
 }
 
 /** True for a CPLMaster that Apple has flagged (or whose filename reads) as a
- *  video — shared by the import and live paths so both classify identically. */
+ *  video, shared by the import and live paths so both classify identically. */
 function isVideoMaster(fields: Record<string, RecordField>, decodedName: string): boolean {
   return isVideoItemType(fieldString(fields, 'itemType')) || /\.(mp4|mov|m4v)$/i.test(decodedName);
 }
@@ -244,7 +244,7 @@ function isVideoMaster(fields: Record<string, RecordField>, decodedName: string)
 /**
  * Concrete video UTIs Apple emits as itemType. `public.movie` is the abstract
  * family (kept as a prefix guard); real-world values are
- * com.apple.quicktime-movie (.mov) and public.mpeg-4 (.mp4 — matching neither
+ * com.apple.quicktime-movie (.mov) and public.mpeg-4 (.mp4, matching neither
  * legacy prefix, which silently dropped every MP4-container asset).
  */
 function isVideoItemType(itemType: string): boolean {
@@ -320,7 +320,7 @@ function pickPosterUrl(fields: Record<string, RecordField>): string | undefined 
 /** Apple's fingerprint is the durable per-asset identity (the signed URLs
  *  churn every resolve); fall back to the record name, then a short hash of
  *  the URL. The hash keeps the guid filename-safe when consumers build cache
- *  names from it (the raw signed URL runs hundreds of chars — past the FS
+ *  names from it (the raw signed URL runs hundreds of chars, past the FS
  *  name limit); it still churns with the URL, but no real CPLMaster has been
  *  seen missing both fingerprint and record name. */
 function stableGuid(fields: Record<string, RecordField>, recordName: string | undefined, url: string): string {

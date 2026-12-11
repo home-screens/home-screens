@@ -384,7 +384,7 @@ describe('WeatherAPIProvider', () => {
 
 // ── Cross-provider unit conversion ─────────────────────────────────
 
-describe('WeatherAPIProvider — unit conversion', () => {
+describe('WeatherAPIProvider: unit conversion', () => {
   let fetchSpy: ReturnType<typeof vi.spyOn>;
 
   const makeWAResponse = (overrides?: Partial<{ current: object; forecast: object }>) => ({
@@ -470,7 +470,7 @@ describe('WeatherAPIProvider — unit conversion', () => {
   });
 });
 
-describe('OpenWeatherMapProvider — data normalization', () => {
+describe('OpenWeatherMapProvider: data normalization', () => {
   let fetchSpy: ReturnType<typeof vi.spyOn>;
 
   const owmCurrentResponse = {
@@ -580,7 +580,7 @@ describe('OpenWeatherMapProvider — data normalization', () => {
 
 // ── Pirate Weather specifics ───────────────────────────────────────
 
-describe('PirateWeatherProvider — data normalization', () => {
+describe('PirateWeatherProvider: data normalization', () => {
   let fetchSpy: ReturnType<typeof vi.spyOn>;
 
   const nowEpoch = Math.floor(Date.now() / 1000);
@@ -871,7 +871,7 @@ describe('PirateWeatherProvider — data normalization', () => {
 
 // ── NOAA specifics ─────────────────────────────────────────────────
 
-describe('NOAAProvider — data normalization', () => {
+describe('NOAAProvider: data normalization', () => {
   let fetchSpy: ReturnType<typeof vi.spyOn>;
 
   const gridPointResponse = {
@@ -1047,7 +1047,7 @@ describe('NOAAProvider — data normalization', () => {
 
       // The night period has "Calm" → 0
       expect(forecast[0].windSpeed).toBe(10); // day period
-      // The tonight companion has "Calm" — but it's paired as the night period
+      // The tonight companion has "Calm", but it's paired as the night period
     });
 
     it('strips gust clause before parsing wind', async () => {
@@ -1084,7 +1084,7 @@ describe('NOAAProvider — data normalization', () => {
       const hourly = await provider.getHourly(40.7, -74.0, 'metric');
 
       // 72°F → (72-32)*5/9 = 22.222...
-      // No rounding in getHourly — raw conversion
+      // No rounding in getHourly: raw conversion
       expect(hourly[0].temp).toBeCloseTo(22.22, 1);
     });
 
@@ -1316,7 +1316,7 @@ describe('NOAAProvider — data normalization', () => {
 
 // ── Open-Meteo WMO code gaps ───────────────────────────────────────
 
-describe('OpenMeteoProvider — additional WMO coverage', () => {
+describe('OpenMeteoProvider: additional WMO coverage', () => {
   const provider = new OpenMeteoProvider();
   const mapWMO = (provider as unknown as { mapWMOCode: (code: number, isDay: boolean) => string }).mapWMOCode.bind(provider);
   const wmoDesc = (provider as unknown as { wmoDescription: (code: number) => string }).wmoDescription.bind(provider);
@@ -1368,7 +1368,7 @@ describe('OpenMeteoProvider — additional WMO coverage', () => {
 
 // ── Edge cases across all providers ────────────────────────────────
 
-describe('OpenWeatherMap — edge cases', () => {
+describe('OpenWeatherMap: edge cases', () => {
   let fetchSpy: ReturnType<typeof vi.spyOn>;
 
   beforeEach(() => {
@@ -1438,7 +1438,7 @@ describe('OpenWeatherMap — edge cases', () => {
           main: { temp: 74, feels_like: 72, humidity: 50, temp_min: 70, temp_max: 77, pressure: 1014 },
           weather: [{ id: 800, main: 'Clear', description: 'clear', icon: '01d' }],
           pop: 0,
-          // wind intentionally missing — groupByDate uses wind?.speed ?? 0
+          // wind intentionally missing: groupByDate uses wind?.speed ?? 0
         },
       ],
     }), { status: 200 }));
@@ -1470,7 +1470,7 @@ describe('OpenWeatherMap — edge cases', () => {
   });
 });
 
-describe('OpenMeteoProvider — edge cases', () => {
+describe('OpenMeteoProvider: edge cases', () => {
   let fetchSpy: ReturnType<typeof vi.spyOn>;
 
   beforeEach(() => {
@@ -1568,7 +1568,7 @@ describe('OpenMeteoProvider — edge cases', () => {
   });
 });
 
-describe('PirateWeatherProvider — edge cases', () => {
+describe('PirateWeatherProvider: edge cases', () => {
   let fetchSpy: ReturnType<typeof vi.spyOn>;
 
   beforeEach(() => {

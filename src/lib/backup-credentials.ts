@@ -220,7 +220,7 @@ const AUTH_STATE_KEYS: readonly (keyof AuthState)[] = [
  *
  * The shape check in front matters as much as the hash/salt one. `payload.auth`
  * is untrusted JSON only *typed* as AuthState, and both `{}` and `[]` would
- * otherwise sail through — hash and salt agree at "both absent" — and get
+ * otherwise sail through (hash and salt agree at "both absent") and get
  * written verbatim, destroying cookieSecret, displayToken, sessionEpoch and the
  * IP allowlist in a single write while reporting nothing.
  */

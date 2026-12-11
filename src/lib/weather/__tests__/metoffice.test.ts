@@ -3,7 +3,7 @@ import { MetOfficeProvider, weatherCodeToIcon, weatherCodeDescription } from '..
 
 // UK Met Office Weather DataHub returns SI units (°C, m/s, Pa, mm). The provider
 // hits separate hourly and daily endpoints, converts units, maps significant
-// weather codes (which self-encode day/night) to icons, and — for daily — merges
+// weather codes (which self-encode day/night) to icons, and, for daily, merges
 // hourly wind/precip in by date. Static caches must be cleared between tests.
 
 const NOW = Date.parse('2026-04-18T12:00:00Z');

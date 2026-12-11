@@ -22,9 +22,9 @@ describe('filterComboboxOptions', () => {
     expect(filterComboboxOptions(OPTIONS, 'york').map((o) => o.value)).toEqual(['', 'America/New_York']);
   });
 
-  it('AND-combines space-separated terms — every term must hit', () => {
+  it('AND-combines space-separated terms: every term must hit', () => {
     expect(filterComboboxOptions(OPTIONS, 'new y').map((o) => o.value)).toEqual(['', 'America/New_York']);
-    // "new" hits New York, "london" hits nothing — no real match, so even the
+    // "new" hits New York, "london" hits nothing: no real match, so even the
     // pinned row drops and the combobox shows its no-match state
     expect(filterComboboxOptions(OPTIONS, 'new london')).toEqual([]);
   });

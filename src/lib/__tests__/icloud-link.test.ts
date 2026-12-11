@@ -457,7 +457,7 @@ describe('fetchCloudKitAlbumForImport', () => {
     const items = (await fetchCloudKitAlbumForImport(TOKEN))!;
 
     expect(items[0].guid).toBe('master-0800');
-    // The hash keeps the guid short and filename-safe — never the raw signed
+    // The hash keeps the guid short and filename-safe, never the raw signed
     // URL, which runs past the filesystem name limit.
     expect(items[1].guid).toBe(
       createHash('sha256').update('https://cvws.icloud-content.com/orig-0801').digest('hex').slice(0, 16),

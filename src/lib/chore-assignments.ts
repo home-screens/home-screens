@@ -6,7 +6,7 @@ import type { ChoreCompletion, ChoreDefinition } from '@/types/config';
 /**
  * The pure chore assignment/completion core: "does this person owe this
  * chore on this date, and did they do it?" Lives in the lib layer because
- * it is data logic with no UI — the chore-chart components, the
+ * it is data logic with no UI; the chore-chart components, the
  * `/api/chores/today` route, and the calendar week-list extras all resolve
  * assignments through these same functions. `date` is a YYYY-MM-DD string;
  * the day-of-week is always derived from it so callers can never pass a
@@ -99,7 +99,7 @@ export function choreGroupIdsOn(
 }
 
 /**
- * Resolve rotation — which member is assigned a chore on a given date.
+ * Resolve rotation: which member is assigned a chore on a given date.
  * Nobody is ever assigned a bonus chore: it is open to people, never owed by
  * them, and that is what keeps bonus chores out of every count, star and
  * streak. `@/lib/chore-bonus` resolves who can do one.
@@ -202,7 +202,7 @@ export function isChoreComplete(
   return completionSet.has(completionKey(choreId, memberId, date));
 }
 
-/** Whether `chore` applies to `memberId` on `date` — combines the
+/** Whether `chore` applies to `memberId` on `date`; combines the
  *  frequency/day-of-week gate with rotation resolution. */
 export function isAssignedOn(chore: ChoreDefinition, memberId: string, date: string, groups: readonly ChoreGroup[]): boolean {
   const dayOfWeek = localDateFromIso(date).getDay();

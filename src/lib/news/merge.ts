@@ -44,7 +44,7 @@ function isWordChar(ch: string | undefined): boolean {
 
 /**
  * True when the match ends at a word edge, or runs on only through a plural
- * "s" / "es" — so "shooting" still hides "shootings".
+ * "s" / "es", so "shooting" still hides "shootings".
  */
 function endsWord(text: string, from: number): boolean {
   let end = from;

@@ -17,7 +17,7 @@ export interface SourceFetchResult {
   id: string;
   name?: string;
   ok: boolean;
-  /** Plain, family-friendly wording — the fallback when `messageKey` is absent. */
+  /** Plain, family-friendly wording: the fallback when `messageKey` is absent. */
   error?: string;
   /** i18n key under the editor's `settings.calendarPage.health.errors.*`; preferred over `error` at render time. */
   messageKey?: string;
@@ -26,7 +26,7 @@ export interface SourceFetchResult {
 
 /**
  * Fold a per-item `Promise.allSettled` fetch into `{ events, results }`.
- * The `items[i]` ↔ `settled[i]` alignment lives here once — hand-rolled
+ * The `items[i]` ↔ `settled[i]` alignment lives here once; hand-rolled
  * copies of this fold are exactly where a filtered input list silently
  * breaks the correspondence. Items that must fail before fetching (invalid
  * URLs, missing accounts) should be mapped out of `items` first and their
@@ -53,7 +53,7 @@ export async function settleSourceFetches<S>(
 }
 
 // Last successful fetch time per source id, for "not updating since" wording.
-// Per-process, like the display statusMap — resets on server restart, which
+// Per-process, like the display statusMap; resets on server restart, which
 // simply means a source's first failure after boot has no since-time yet.
 const lastGoodFetch = new Map<string, number>();
 
@@ -160,8 +160,8 @@ export function mergeSourceStatus(
 /**
  * Upcoming-first budgeting of the merged feed, applied only when even the
  * window-scaled cap is exceeded (a pathologically dense window). A plain
- * ascending slice would spend the whole budget on the earliest events —
- * with a widened timeMin, that's the past — starving upcoming events and
+ * ascending slice would spend the whole budget on the earliest events,
+ * with a widened timeMin, that's the past, starving upcoming events and
  * emptying later grid weeks and any co-present agenda/daily view sharing
  * this payload. Keep the nearest maxEvents upcoming events (the
  * pre-widening guarantee). Events that already ended today ride alongside
@@ -171,7 +171,7 @@ export function mergeSourceStatus(
  * their count (capped at maxEvents anyway, most recent first, so the
  * payload stays within 2x the budget). Earlier events (most recent first,
  * nearest today, the ones a grid actually draws) take the leftover budget
- * as before, but never less than a reserved share — leftovers alone were
+ * as before, but never less than a reserved share; leftovers alone were
  * nothing at all once upcoming filled the cap on its own.
  * "Today" is the display's day, not the server's. With the default window
  * (the household's start of today) nothing is earlier, so this keeps what
@@ -201,7 +201,7 @@ export function budgetEvents(
   // Earlier events take whatever upcoming leaves over, but never less than a
   // reserved share. Leftovers alone came to exactly nothing the moment
   // upcoming filled the budget by itself, which renders as every past day of
-  // a grid being empty while the future weeks look fine — the one failure
+  // a grid being empty while the future weeks look fine, the one failure
   // this budget exists to prevent. A quarter covers far more than the ~2
   // weeks of past days any grid draws, so upcoming still keeps three
   // quarters of a cap it would otherwise have taken whole.
@@ -215,7 +215,7 @@ export function budgetEvents(
 
 // Most recent sourceStatus computed by any /api/calendar fetch, for the
 // read-only /api/calendar/status endpoint. The editor's health panel reads
-// this instead of triggering its own calendar fetch — a fetch with the
+// this instead of triggering its own calendar fetch; a fetch with the
 // editor's default window would miss every display's cache entry AND
 // overwrite the per-source saved events with a narrower slice.
 let latestSourceStatus: CalendarSourceStatus[] = [];

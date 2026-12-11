@@ -1,7 +1,7 @@
 /**
  * Shared-state bus: producers (background-provider modules, plugins via the
  * SDK) publish named string values; consumers (module visibility conditions)
- * read them reactively. Last-value + replay semantics — a subscriber joining
+ * read them reactively. Last-value + replay semantics: a subscriber joining
  * late sees the current state via `snapshot()` rather than missing values.
  *
  * This deliberately does NOT reuse `eventBus`: its typed `EventMap` is a
@@ -10,7 +10,7 @@
  * Because the write path is open, it is hardened: key format, key count,
  * and value length are all capped.
  *
- * Producer lifecycle contract — clears are UNCONDITIONAL. `clearKey` /
+ * Producer lifecycle contract: clears are UNCONDITIONAL. `clearKey` /
  * `clearKeysByPrefix` (plugin SDK `clearState`, plugin unregister/reload)
  * tombstone the key regardless of how many producers are publishing it.
  *
@@ -43,8 +43,8 @@ const MAX_VALUE_LENGTH = MAX_SHARED_STATE_VALUE_LENGTH;
  * Grace window for cleared keys. `clearKey` / `clearKeysByPrefix` tombstone
  * the entry (keep its last value, mark `staleAt`) and only delete for real
  * after this long with no fresh publish. Consumers keep seeing the last
- * value across routine producer restarts — plugin reloads, dev-plugin
- * hot-reload, background-provider remounts — instead of every conditioned
+ * value across routine producer restarts (plugin reloads, dev-plugin
+ * hot-reload, background-provider remounts) instead of every conditioned
  * module unmounting the instant the old producer tears down. 15s covers a
  * slow plugin's fetch+mount+first-publish cycle; a truly removed producer's
  * keys still disappear shortly after.
@@ -68,7 +68,7 @@ class SharedStateStore {
   private cachedSnapshot: ReadonlyMap<string, SharedStateEntry> | null = null;
   private tombstoneTimers = new Map<string, ReturnType<typeof setTimeout>>();
 
-  // Arrow-function properties, NOT method shorthand — subscribe/snapshot are
+  // Arrow-function properties, NOT method shorthand: subscribe/snapshot are
   // handed unbound to useSyncExternalStore, so `this` must be captured at
   // definition time.
 
@@ -87,7 +87,7 @@ class SharedStateStore {
     // Coalesce identical re-publishes: no state change, no snapshot
     // invalidation, no notify. This both avoids render churn and lets a
     // duplicate producer instance publish harmlessly. A tombstoned entry is
-    // never coalesced — the fresh publish must revive it.
+    // never coalesced: the fresh publish must revive it.
     if (existing && existing.staleAt === undefined && existing.value === next) return;
 
     if (!existing && this.state.size >= MAX_KEYS) {
@@ -102,7 +102,7 @@ class SharedStateStore {
   };
 
   /**
-   * Referentially stable between state changes — useSyncExternalStore calls
+   * Referentially stable between state changes; useSyncExternalStore calls
    * this on every render and re-renders whenever the reference changes, so
    * building a fresh Map per call would be an infinite render loop.
    */
@@ -121,7 +121,7 @@ class SharedStateStore {
   };
 
   /**
-   * Explicit clear (SDK clearState, plugin unregister/reload). Unconditional —
+   * Explicit clear (SDK clearState, plugin unregister/reload). Unconditional:
    * see the lifecycle contract in the module docblock; there is no refcount and
    * a second producer of the same key does not hold it alive. The value is NOT
    * deleted immediately: the entry is
@@ -152,7 +152,7 @@ class SharedStateStore {
   /**
    * Mark an entry stale and arm its deletion timer. Returns true when the
    * entry state changed (caller invalidates + notifies). Already-tombstoned
-   * keys keep their original timer — repeated clears must not extend the
+   * keys keep their original timer; repeated clears must not extend the
    * window indefinitely.
    */
   private tombstone(key: string): boolean {

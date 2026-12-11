@@ -17,7 +17,7 @@ import { FORM_DEFAULTS } from '@/lib/settings-form';
  * `fieldId` against a `data-field-id` attribute at runtime. Both sides are
  * free strings with no compile-time relationship, so a rename on either side
  * produces a search result that navigates, polls for three seconds, and gives
- * up with no feedback — the same dead end as an unreachable field, from a
+ * up with no feedback, the same dead end as an unreachable field, from a
  * different cause. Nothing caught that, and this list churned twice during the
  * settings reorganization.
  *
@@ -235,7 +235,7 @@ describe('conditionally-rendered field gating', () => {
 
   it('keeps transition duration reachable when the setting is unset', () => {
     // `transitionEffect` is optional in GlobalSettings, and the page resolves an
-    // unset value through FORM_DEFAULTS ('fade') — so the field DOES render.
+    // unset value through FORM_DEFAULTS ('fade'), so the field DOES render.
     // A caller defaulting it to 'none' instead would hide a visible field from
     // search, which is the same dead end this gating exists to prevent, only
     // inverted and harder to notice.

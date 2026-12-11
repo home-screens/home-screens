@@ -3,8 +3,8 @@ import type { DisplaySoftwareInfo } from '@/lib/displays-api-types';
 /**
  * Which of the five things we can say about a display's local software.
  *
- * Kept as a pure function separate from the React component so the branching
- * — which is the whole substance of this feature's UI — can be unit-tested,
+ * Kept as a pure function separate from the React component so the branching,
+ * which is the whole substance of this feature's UI, can be unit-tested,
  * and so the per-display page and the displays index can never disagree
  * about what a given heartbeat means.
  */
@@ -27,7 +27,7 @@ export function resolveDisplaySoftwareState(
   const { version } = displaySoftware;
   if (!version) return { kind: 'pending' };
   // An unknown hub version (the poll hasn't landed yet) must not be reported
-  // as a mismatch — "we don't know" is not "out of date".
+  // as a mismatch: "we don't know" is not "out of date".
   if (!hubVersion || version === hubVersion) return { kind: 'current', version };
   return { kind: 'outdated', version, hubVersion };
 }
@@ -44,7 +44,7 @@ export function buildDisplaySoftwareSetupCommand(origin: string, displayId: stri
 
 /**
  * The account Home Screens' own Pi images are built with, and the one the
- * docs tell people to connect as. Only a default — someone who flashed their
+ * docs tell people to connect as. Only a default: someone who flashed their
  * own OS may use another, which is why the setup step below still reads as a
  * suggestion rather than the only way in.
  */
@@ -55,7 +55,7 @@ export const DEFAULT_PI_SSH_USER = 'hs';
  * know where it is.
  *
  * The address is the source IP of the display's own browser heartbeat, so it
- * is the machine actually rendering the screen — not something the user has
+ * is the machine actually rendering the screen, not something the user has
  * to go find in a router. Null when the display has never checked in (a
  * powered-off Pi), in which case the UI asks the user to connect rather than
  * offering a command with a placeholder that would break if copied.

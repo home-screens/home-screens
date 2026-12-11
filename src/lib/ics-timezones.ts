@@ -306,7 +306,7 @@ function resolveDeclaredDstZone(declared: DeclaredZone, abbreviation: string, ye
   if (preferred && matches(preferred)) return preferred;
 
   // Without a hemisphere hint we cannot tell Halifax from Santiago, so try the
-  // northern reading first — abbreviation-style feeds are overwhelmingly northern.
+  // northern reading first: abbreviation-style feeds are overwhelmingly northern.
   for (const hemisphere of northern === undefined ? [true, false] : [northern]) {
     const candidate = dstZoneIndex(year).get(profileKey(standard, daylight, hemisphere))?.[0];
     if (candidate) return candidate;

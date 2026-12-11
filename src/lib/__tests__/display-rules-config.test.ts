@@ -104,8 +104,8 @@ describe('validateDisplayRules', () => {
   });
 });
 
-describe('validateAllSchedules — rules integration', () => {
-  it('validates legacy config.rules against config.screens', () => {
+describe('validateAllSchedules: rules integration', () => {
+  it('validates single-display config.rules against config.screens', () => {
     const config = makeConfig({ rules: [makeRule({ id: 'r', action: { kind: 'showScreen', screenId: 'nope', mode: 'while' } })] });
     expect(validateAllSchedules(config)).toMatch(/unknown screen/);
   });
@@ -119,7 +119,7 @@ describe('validateAllSchedules — rules integration', () => {
         rules: [makeRule({ id: 'r', action: { kind: 'showScreen', screenId: 'cameras', mode: 'while' } })],
       }],
     });
-    // 'cameras' exists globally but NOT on the kitchen display — rejected.
+    // 'cameras' exists globally but NOT on the kitchen display: rejected.
     expect(validateAllSchedules(config)).toMatch(/display "kitchen".*unknown screen "cameras"/);
   });
 
@@ -136,8 +136,8 @@ describe('validateAllSchedules — rules integration', () => {
   });
 });
 
-describe('pruneDanglingScreenRefs — rule targets', () => {
-  it('blanks legacy rule targets pointing at the deleted screen', () => {
+describe('pruneDanglingScreenRefs: rule targets', () => {
+  it('blanks single-display rule targets pointing at the deleted screen', () => {
     const config = makeConfig({
       rules: [makeRule({ id: 'r' }), makeRule({ id: 'keep', action: { kind: 'wake' } })],
     });
@@ -165,23 +165,23 @@ describe('pruneDanglingScreenRefs — rule targets', () => {
 });
 
 describe('getActiveRules / withRules ownership', () => {
-  const legacyRule = makeRule({ id: 'legacy' });
+  const singleDisplayRule = makeRule({ id: 'legacy' });
   const kitchenRule = makeRule({ id: 'kitchen-rule', action: { kind: 'wake' } });
 
-  it('targets config.rules in legacy mode and display.rules when a display is selected', () => {
+  it('targets config.rules in single-display mode and display.rules when a display is selected', () => {
     const config = makeConfig({
-      rules: [legacyRule],
+      rules: [singleDisplayRule],
       displays: [{ id: 'kitchen', name: 'Kitchen', screens: [], rules: [kitchenRule] }],
     });
 
     expect(getActiveRules(config, null).map((r) => r.id)).toEqual(['legacy']);
     expect(getActiveRules(config, 'kitchen').map((r) => r.id)).toEqual(['kitchen-rule']);
-    // Unknown display falls back to the legacy list (same posture as getActiveScreens).
+    // Unknown display falls back to the single-display list (same posture as getActiveScreens).
     expect(getActiveRules(config, 'ghost').map((r) => r.id)).toEqual(['legacy']);
 
-    const nextLegacy = withRules(config, null, (rules) => [...rules, makeRule({ id: 'new' })]);
-    expect(nextLegacy.rules!.map((r) => r.id)).toEqual(['legacy', 'new']);
-    expect(nextLegacy.displays![0].rules!.map((r) => r.id)).toEqual(['kitchen-rule']);
+    const nextSingleDisplay = withRules(config, null, (rules) => [...rules, makeRule({ id: 'new' })]);
+    expect(nextSingleDisplay.rules!.map((r) => r.id)).toEqual(['legacy', 'new']);
+    expect(nextSingleDisplay.displays![0].rules!.map((r) => r.id)).toEqual(['kitchen-rule']);
 
     const nextKitchen = withRules(config, 'kitchen', (rules) => rules.filter((r) => r.id !== 'kitchen-rule'));
     expect(nextKitchen.displays![0].rules).toEqual([]);
@@ -198,7 +198,7 @@ describe('getActiveRules / withRules ownership', () => {
   });
 });
 
-describe('collectDemandedKeys — rules', () => {
+describe('collectDemandedKeys: rules', () => {
   it('includes enabled rule keys and skips disabled rules', () => {
     const demanded = collectDemandedKeys([], [
       makeRule({ id: 'a' }),

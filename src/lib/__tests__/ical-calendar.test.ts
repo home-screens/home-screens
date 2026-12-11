@@ -201,7 +201,7 @@ describe('fetchICalEvents', () => {
     expect(events[0].start).not.toContain('T');
   });
 
-  it('handles missing DTEND — all-day defaults to +1 day', async () => {
+  it('handles missing DTEND: all-day defaults to +1 day', async () => {
     mockFetchResponse(NO_DTEND_ICS);
 
     const { events } = await fetchICalEvents(
@@ -504,7 +504,7 @@ describe('fetchICalEvents', () => {
     });
   });
 
-  it('continues when one source fails — partial failure', async () => {
+  it('continues when one source fails: partial failure', async () => {
     // First source fails
     mockFetch.mockRejectedValueOnce(new Error('Network error'));
     // Second source succeeds
@@ -789,8 +789,8 @@ END:VCALENDAR`;
       const { events } = await fetchICalEvents([makeSource()], ...window, 'Europe/Berlin');
 
       // 16:00 in Berlin during CEST is 14:00Z. Before the fix this came back as
-      // the hub's own 16:00 instead, rendering on the wall as 18:00 on a UTC hub
-      // — the reported symptom, with the 2h duration intact.
+      // the hub's own 16:00 instead, rendering on the wall as 18:00 on a UTC hub,
+      // the reported symptom, with the 2h duration intact.
       expect(events).toHaveLength(1);
       expect(events[0].start).toBe('2026-09-12T14:00:00.000Z');
       expect(events[0].end).toBe('2026-09-12T16:00:00.000Z');

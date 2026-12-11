@@ -38,7 +38,7 @@ export interface EventSourceMeta {
  * Handles recurring events (expanded locally with overrides/exdates)
  * and all-day events. Feeds that name timezones by abbreviation instead of
  * IANA zone are repaired first (see `normalizeIcsTimezones`). Throws on
- * malformed ICS — callers decide how a bad document degrades (skip the feed,
+ * malformed ICS: callers decide how a bad document degrades (skip the feed,
  * skip the object, …).
  *
  * `timezone` is the display's configured zone, used to anchor floating
@@ -86,7 +86,7 @@ export function parseICSEvents(
         if (ev) events.push(ev);
       }
     } else {
-      // Non-recurring event — check if it overlaps the time window
+      // Non-recurring event: check if it overlaps the time window
       if (!vevent.start) continue;
 
       const isAllDay = vevent.datetype === 'date';
@@ -406,7 +406,7 @@ function dropIdleFeeds(now: number): void {
 /**
  * Fetch and parse ICS/iCal feeds, returning events in the same CalendarEvent
  * format as Google Calendar plus a per-source outcome. Handles recurring
- * events, all-day events, and partial failures across multiple sources —
+ * events, all-day events, and partial failures across multiple sources;
  * a broken feed becomes a `results` entry with plain-language wording, never
  * a rejection that takes the other feeds down.
  */
@@ -506,7 +506,7 @@ function computeFallbackEnd(start: Date, isAllDay: boolean): Date {
     end.setDate(end.getDate() + 1);
     return end;
   }
-  // Timed event with no DTEND — treat as instant (end = start)
+  // Timed event with no DTEND: treat as instant (end = start)
   return start;
 }
 

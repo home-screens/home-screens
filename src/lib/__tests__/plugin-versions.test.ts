@@ -30,7 +30,7 @@ describe('latestVersion', () => {
     expect(latestVersion(plugin)?.version).toBe('1.2.0');
   });
 
-  it('picks the same version from a descending array — order is irrelevant', () => {
+  it('picks the same version from a descending array: order is irrelevant', () => {
     const plugin = { versions: [entry('1.2.0'), entry('1.1.0')] };
     expect(latestVersion(plugin)?.version).toBe('1.2.0');
   });
@@ -89,7 +89,7 @@ describe('latestVersion', () => {
   });
 
   it('ranks a graduated stable release above its own prerelease regardless of order (graduation is free)', () => {
-    // Stable prepended above the beta — array order must not decide the winner.
+    // Stable prepended above the beta; array order must not decide the winner.
     const plugin = { versions: [entry('1.3.0'), betaEntry('1.3.0-beta.2')] };
     expect(latestVersion(plugin, undefined, { includeBeta: true })?.version).toBe('1.3.0');
     // Same array, reversed order.
@@ -144,7 +144,7 @@ describe('isVersionCompatible', () => {
   });
 
   it('accepts a prerelease app build against a minAppVersion equal to its own release line', () => {
-    // Per semver, "1.8.0-rc.0" < "1.8.0" — but an RC of 1.8.0 should satisfy a
+    // Per semver, "1.8.0-rc.0" < "1.8.0", but an RC of 1.8.0 should satisfy a
     // plugin requiring 1.8.0, not be treated as an older, incompatible build.
     expect(isVersionCompatible(entry('1.0.0', '1.8.0'), '1.8.0-rc.0')).toBe(true);
   });

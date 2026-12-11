@@ -15,7 +15,7 @@ import { detectICloudSource, isAppleContentUrl, parseICloudLinkToken } from './i
 /**
  * One-shot "download everything into the local library" jobs for the two
  * Apple link kinds: Shared Albums (live source that can also be mirrored)
- * and iCloud Links (expiring shares — import is the only sensible mode).
+ * and iCloud Links (expiring shares; import is the only sensible mode).
  * Files land in the media library (public/backgrounds/<folder>/) with
  * deterministic names, so re-running an import only fetches what's new.
  *

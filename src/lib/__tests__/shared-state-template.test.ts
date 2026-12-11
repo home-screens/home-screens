@@ -41,7 +41,7 @@ describe('extractSharedStateKeys', () => {
   it('ignores unclosed braces; a nested inner token still resolves', () => {
     expect(extractSharedStateKeys('{unclosed')).toEqual([]);
     // The outer {a...c} is not a valid token (contains braces), but the
-    // inner {b} is — same as any other brace-adjacent token.
+    // inner {b} is, same as any other brace-adjacent token.
     expect(extractSharedStateKeys('{a{b}c}')).toEqual(['b']);
   });
 });

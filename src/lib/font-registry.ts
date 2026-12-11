@@ -30,7 +30,7 @@ export const FONT_REGISTRY: readonly FontDefinition[] = [
   // The two "whatever this device uses" entries still name a bundled face
   // before the generic. Raspberry Pi OS resolves `sans-serif`, `serif` and
   // `monospace` to Noto Color Emoji, which carries no Latin glyphs, so a bare
-  // generic is never a usable last resort on a display — see the registry test.
+  // generic is never a usable last resort on a display; see the registry test.
   { id: 'system-ui', label: 'System UI',      cssStack: 'system-ui, -apple-system, "Segoe UI", var(--font-inter), sans-serif', category: 'sans', weights: [400, 700] },
 
   // -- Serif --
@@ -112,7 +112,7 @@ export function fontsByCategory(): Record<FontCategory, FontDefinition[]> {
 /**
  * Serif stack for views whose design is inherently serif regardless of the
  * module's own font setting (the word and fuzzy clocks). Routed through the
- * registry so such a view can never hardcode a family the display lacks —
+ * registry so such a view can never hardcode a family the display lacks;
  * that is exactly how those two clocks ended up rendering in a fallback face
  * on Raspberry Pi OS, which has no Georgia.
  */
@@ -126,7 +126,7 @@ export const EDITORIAL_SERIF_STACK = resolveFontStack('georgia') ?? 'serif';
  *
  * Same reasoning as EDITORIAL_SERIF_STACK. The arc clock's numerals were
  * `system-ui, sans-serif`, which rendered in the OS UI face on every platform
- * and, on Raspberry Pi OS, could reach the generic `sans-serif` alias — which
+ * and, on Raspberry Pi OS, could reach the generic `sans-serif` alias, which
  * fontconfig maps to Noto Color Emoji.
  */
 export const UI_SANS_STACK = resolveFontStack('inter') ?? 'sans-serif';

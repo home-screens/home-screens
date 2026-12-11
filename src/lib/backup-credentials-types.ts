@@ -22,9 +22,9 @@ export type OAuthGrantName = 'google' | 'googlePicker' | 'onedrive';
  * bundle from a bare install has no dead keys in it.
  */
 export interface CredentialPayload {
-  /** data/secrets.json — host API keys. */
+  /** data/secrets.json: host API keys. */
   secrets?: Record<string, string>;
-  /** data/icloud-accounts.json — Apple IDs + app-specific passwords. */
+  /** data/icloud-accounts.json: Apple IDs + app-specific passwords. */
   icloudAccounts?: ICloudAccountsFile;
   /**
    * data/{google,google-picker,onedrive}-tokens.json.
@@ -39,7 +39,7 @@ export interface CredentialPayload {
   pluginSecrets?: Record<string, Record<string, string>>;
   /** data/plugin-tokens/<id>.json, keyed by plugin id. */
   pluginTokens?: Record<string, PluginTokens>;
-  /** data/auth.json — login password hash, cookie secret, IP rules. */
+  /** data/auth.json: login password hash, cookie secret, IP rules. */
   auth?: AuthState;
   /**
    * data/auto-backup-secrets.json: the backup password and the storage
@@ -113,7 +113,7 @@ export function isCredentialEnvelope(
   envelope: unknown,
 ): envelope is CredentialEnvelope {
   if (!envelope || typeof envelope !== 'object') return false;
-  // Not `Partial<Encrypted & Plaintext>` — the two `encrypted` literal types
+  // Not `Partial<Encrypted & Plaintext>`; the two `encrypted` literal types
   // intersect to `never`, which collapses the whole shape.
   const e = envelope as {
     encrypted?: unknown;

@@ -1,19 +1,19 @@
 /**
  * Garmin Connect SSO adapter (`auth: { type: 'garmin' }`).
  *
- * Garmin has no public API — the whole open-source ecosystem uses the mobile
+ * Garmin has no public API; the whole open-source ecosystem uses the mobile
  * app's private SSO flow: email/password login at sso.garmin.com, an optional
  * MFA code round-trip, then a three-step exchange at connectapi.garmin.com:
  * service ticket → OAuth1 token (signed with Garmin's published consumer key)
  * → OAuth2 bearer. This is a port of matin/garth, the reference
  * implementation the ecosystem builds on, verified against its source.
  *
- * The durable credential is the OAuth1 token+secret — Garmin has no
+ * The durable credential is the OAuth1 token+secret; Garmin has no
  * refresh_token grant; expired bearers are re-minted by re-running the
  * OAuth2 exchange with the stored OAuth1 credential.
  *
- * All calls here are host-originated `fetch`es — never routed through the
- * plugin proxy — so the sso.garmin.com / connectapi.garmin.com auth endpoints
+ * All calls here are host-originated `fetch`es, never routed through the
+ * plugin proxy, so the sso.garmin.com / connectapi.garmin.com auth endpoints
  * never need to appear in a plugin's allowedDomains. Passwords are used once
  * for the SSO exchange and never persisted; only tokens are stored. Data
  * calls (connectapi.garmin.com) go through the proxy with the injected
@@ -38,7 +38,7 @@ const OAUTH_BASE_URL = 'https://connectapi.garmin.com/oauth-service/oauth';
 const OAUTH_CONSUMER_URL = 'https://thegarth.s3.amazonaws.com/oauth_consumer.json';
 const SSO_CLIENT_ID = 'GCM_ANDROID_DARK';
 const SSO_SERVICE_URL = 'https://mobile.integration.garmin.com/gcm/android';
-/** Audience of the login-time OAuth2 exchange — the mobile app's identifier. */
+/** Audience of the login-time OAuth2 exchange: the mobile app's identifier. */
 const EXCHANGE_AUDIENCE = 'GARMIN_CONNECT_MOBILE_ANDROID_DI';
 // The SSO endpoints run in the app's WebView, so requests must look like a
 // browser or Cloudflare challenges them; the OAuth endpoints instead expect
@@ -49,7 +49,7 @@ const OAUTH_USER_AGENT = 'com.garmin.android.apps.connectmobile';
 
 /**
  * Opaque continuation state between an MFA challenge and the code submit.
- * Holds only the SSO session cookies and the challenge method Garmin used —
+ * Holds only the SSO session cookies and the challenge method Garmin used,
  * never the password.
  */
 export interface GarminPendingMfa {
@@ -125,7 +125,7 @@ interface OAuthConsumer {
 }
 
 // The consumer key/secret are public constants (extracted from the mobile
-// app, republished for the ecosystem via garth's S3 bucket) — fetched once
+// app, republished for the ecosystem via garth's S3 bucket), fetched once
 // per process, not credentials to protect.
 let consumerCache: OAuthConsumer | null = null;
 
@@ -151,7 +151,7 @@ function rfc3986(value: string): string {
 
 /**
  * Build an OAuth1 HMAC-SHA1 `Authorization` header (RFC 5849). Signs the URL
- * query string plus any form-urlencoded body params — the same coverage
+ * query string plus any form-urlencoded body params, the same coverage
  * requests_oauthlib gives garth.
  *
  * @internal exported for tests
@@ -202,10 +202,10 @@ export function oauth1Header(
 /**
  * Sign in with Garmin Connect credentials. Returns tokens on the happy path,
  * or MFA continuation state when Garmin challenges (the normal path for most
- * accounts — the caller persists the state and prompts for the code).
+ * accounts: the caller persists the state and prompts for the code).
  */
 export async function garminLogin(email: string, password: string): Promise<GarminLoginResult> {
-  // Prime SSO session cookies the way the app's WebView does — best-effort;
+  // Prime SSO session cookies the way the app's WebView does, best-effort;
   // the login attempt itself is the authority on whether they were needed.
   let cookies: string[] = [];
   try {
@@ -372,13 +372,13 @@ async function completeLogin(ticket: string): Promise<PluginTokens> {
 }
 
 /**
- * Re-mint the bearer from the stored OAuth1 credential — Garmin's version of
+ * Re-mint the bearer from the stored OAuth1 credential, Garmin's version of
  * a refresh. The OAuth1 credential lives on the order of a year; a full
  * re-login is only needed once it is revoked or expired.
  */
 export async function refreshGarminTokens(tokens: PluginTokens): Promise<PluginTokens> {
   if (!tokens.garmin_oauth1) {
-    throw new Error('No Garmin sign-in credential stored — reconnect the account.');
+    throw new Error('No Garmin sign-in credential stored. Reconnect the account.');
   }
   return exchangeForBearer(tokens.garmin_oauth1, { login: false });
 }

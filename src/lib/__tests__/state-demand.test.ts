@@ -93,7 +93,7 @@ describe('collectDemandedKeys', () => {
     expect(collectDemandedKeys(screens).size).toBe(0);
   });
 
-  it('skips disabled modules — they never render, so their keys are not demand', () => {
+  it('skips disabled modules: they never render, so their keys are not demand', () => {
     const screens = [
       makeScreen('a', [
         makeModule({
@@ -110,7 +110,7 @@ describe('collectDemandedKeys', () => {
     expect(collectDemandedKeys(screens).size).toBe(0);
   });
 
-  it('skips disabled screens — their conditions and text tokens are not demand', () => {
+  it('skips disabled screens: their conditions and text tokens are not demand', () => {
     const screen: Screen = {
       ...makeScreen('a', [
         makeModule({ visibility: { conditions: [stateCondition('plugin:ha:door')] } }),
@@ -263,7 +263,7 @@ describe('collectKeyReferences', () => {
     expect(collectKeyReferences(screens, rules).size).toBe(0);
   });
 
-  it('always agrees with collectDemandedKeys on the key set — the inspector and demand must not drift', () => {
+  it('always agrees with collectDemandedKeys on the key set; the inspector and demand must not drift', () => {
     const screens: Screen[] = [
       makeScreen('a', [
         makeModule({ visibility: { conditions: [stateCondition('plugin:ha:door')] } }),

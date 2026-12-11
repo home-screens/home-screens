@@ -93,7 +93,7 @@ export interface ModuleDataSource {
   /**
    * Which surface is rendering. The only behavioural difference today: a
    * module whose location is missing gets a `locationSettingsHref` in the
-   * editor so its empty state can link to the Location page — on the wall
+   * editor so its empty state can link to the Location page; on the wall
    * there is nothing to click, so the text stays plain.
    */
   surface: 'display' | 'editor';
@@ -154,7 +154,7 @@ export interface ModuleDataSource {
    * the real panel, and a preview must not autoplay video.
    *
    * The display route resolves `renderDisplayId` itself rather than reading the
-   * URL, because the legacy `/display` route renders a multi-display `main`
+   * URL, because the bare `/display` route renders a multi-display `main`
    * inline without redirecting, so the path alone is unreliable.
    */
   renderDisplayId?: string;
@@ -292,7 +292,7 @@ export function buildModuleProps(
   // shape declares itself and cannot be silently left out of the wiring.
   if (def?.rendersAsDisplay) {
     props.renderDisplayId = source.renderDisplayId;
-    // The targets its picker can dispatch at — same audience as the flag.
+    // The targets its picker can dispatch at: same audience as the flag.
     props.availableDisplays = source.availableDisplays;
   }
   if (def?.needsInstanceAddress) {

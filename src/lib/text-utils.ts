@@ -1,6 +1,6 @@
 /**
  * Pure utility functions for the Text module.
- * Extracted for testability — used by TextModule.tsx.
+ * Extracted for testability; used by TextModule.tsx.
  */
 
 import { DEFAULT_LOCALE } from '@/i18n/manifest';
@@ -46,11 +46,11 @@ export function parseMarkdown(text: string): string {
 
 /**
  * Resolve `{{date}}` / `{{day}}` / `{{month}}` / etc. template variables
- * inside `text`. The greeting branches stay English-only — the localized
+ * inside `text`. The greeting branches stay English-only; the localized
  * versions live in the `core` namespace and are wired up by Tasks 4–5
  * when TextModule itself is migrated.
  *
- * `locale` is the BCP-47 tag used by the Intl formatters — defaults to
+ * `locale` is the BCP-47 tag used by the Intl formatters; defaults to
  * `DEFAULT_LOCALE` (en-US) so out-of-scope callers keep working. Pass
  * the value from `useFormattingLocale()` for locale-aware output. `now` is the
  * instant to read, which a component takes from its ticking clock.
@@ -65,7 +65,7 @@ export function resolveTemplateVariables(
 
   const opts: Intl.DateTimeFormatOptions = timezone ? { timeZone: timezone } : {};
 
-  // Hour extraction is locale-INDEPENDENT — we parse the integer back
+  // Hour extraction is locale-INDEPENDENT; we parse the integer back
   // out, so we keep 'en-US' here to guarantee ASCII digits regardless
   // of the user-facing locale.
   const parts = new Intl.DateTimeFormat('en-US', { ...opts, hour: 'numeric', hour12: false }).formatToParts(now);

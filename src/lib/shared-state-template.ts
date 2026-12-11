@@ -6,18 +6,18 @@
  * charset), optionally followed by a filter pipe: `{key|round:1|default:n/a}`.
  * The lookbehind excludes double-brace tokens so the Text module's
  * existing `{{time}}`-style template variables are never mistaken for state
- * keys — `{{time}}` contains the single-brace token `{time}`, and without the
+ * keys: `{{time}}` contains the single-brace token `{time}`, and without the
  * guard a literal (templateVariables off) `{{time}}` would half-resolve. The
  * inner token of any `{{...}}` is always preceded by `{`, so the lookbehind
  * alone covers it; a trailing-`}` lookahead would wrongly skip a legitimate
  * token followed by a literal brace (`{key}}`).
  *
  * Exactly two filters, applied left to right:
- *  - `round:N` — parse the value as a number and render it through the
+ *  - `round:N`: parse the value as a number and render it through the
  *    locale-aware `formatNumber` with `maximumFractionDigits: N`, so a de-DE
  *    display shows `72,5` like every native module. Non-numeric values pass
  *    through unchanged (never NaN on screen).
- *  - `default:TEXT` — replaces the placeholder for keys with no published
+ *  - `default:TEXT`: replaces the placeholder for keys with no published
  *    value. An empty TEXT is legal and renders empty.
  * Anything unrecognized after a `|` renders the whole token literally, so a
  * typo is visible on screen instead of silently swallowed. Deliberately no
@@ -41,7 +41,7 @@ type TokenFilter =
 
 /**
  * Parse the raw filter tail of a token (`''` or `'|round:1|default:n/a'`)
- * into an ordered filter list, or null when any segment is unrecognized —
+ * into an ordered filter list, or null when any segment is unrecognized;
  * the caller then renders the token literally so the typo stays visible.
  */
 function parseFilters(raw: string): TokenFilter[] | null {
@@ -84,7 +84,7 @@ function applyFilters(
 }
 
 /** All shared-state keys referenced by `{key}` tokens (filters stripped),
- *  deduped and sorted — demand computation and subscriptions see plain keys
+ *  deduped and sorted; demand computation and subscriptions see plain keys
  *  whether or not a token carries a filter pipe. */
 export function extractSharedStateKeys(text: string): string[] {
   if (!text.includes('{')) return [];

@@ -18,7 +18,7 @@ export function toWebStream(source: Readable): ReadableStream<Uint8Array> {
         try {
           controller.enqueue(chunk);
         } catch {
-          // Consumer already cancelled — stop producing.
+          // Consumer already cancelled: stop producing.
           source.destroy();
           return;
         }

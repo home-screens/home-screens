@@ -1,6 +1,6 @@
 /**
  * Redacts secret-bearing fields from a ScreenConfiguration. Returns a deep
- * clone — never mutates the input. The output is safe to include in a
+ * clone, never mutates the input. The output is safe to include in a
  * diagnostics bundle; the original is left untouched for hot-path reads.
  *
  * Redaction philosophy (whitelist by default):
@@ -40,16 +40,16 @@ const ALWAYS_REDACT_KEYS = new Set<string>([
   'refreshToken',
 ]);
 
-/** Regex-based heuristic for opaque keys — catches "authToken", "widgetUrl", "apiKey2", etc. */
+/** Regex-based heuristic for opaque keys: catches "authToken", "widgetUrl", "apiKey2", etc. */
 const SUSPICIOUS_KEY_RE = /(url|token|key|secret|password)$/i;
 
-/** Keys that are known safe — never redacted even if they match the regex. */
+/** Keys that are known safe, never redacted even if they match the regex. */
 const ALWAYS_ALLOW_KEYS = new Set<string>([
   'backgroundImage',       // local filename, not a URL with creds
   'id',
   'secretRef',             // reference to a secret key IS the signal
   'apiKeyRef',             // same
-  'provider',              // "openweathermap" / "weatherapi" — provider enum
+  'provider',              // "openweathermap" / "weatherapi": provider enum
   'version',
 ]);
 

@@ -12,7 +12,7 @@ import { fetchReleaseByTag, getPackageVersion, hasReleaseTarball, GITHUB_REPO, t
 import { parseSetupSystemChanges, restartNeededFor } from './restart-needed';
 import { parseLastLineObject } from './script-output';
 
-/** Explicit APP_DIR — safe to use after the atomic swap when process.cwd() is stale.
+/** Explicit APP_DIR: safe to use after the atomic swap when process.cwd() is stale.
  *  See app-dir.ts for how a non-default install path is found. */
 const APP_DIR = getAppDir();
 
@@ -181,7 +181,7 @@ interface UpgradeState {
   childProcess: ChildProcess | null;
   progress: UpgradeProgress;
   listeners: Set<EventCallback>;
-  /** True once the deploy step is active — cancel must be blocked */
+  /** True once the deploy step is active; cancel must be blocked */
   deploying: boolean;
   /** The running install's setup-system changed something only a restart picks up. */
   restartNeeded: boolean;
@@ -480,7 +480,7 @@ async function runGuardedPipeline({ steps, onError }: GuardedPipelineOptions): P
   }
 }
 
-/** Cancel a running upgrade — kills the child process and resets state */
+/** Cancel a running upgrade: kills the child process and resets state */
 export function cancelUpgrade(): boolean {
   if (!currentUpgrade.running) return false;
 
@@ -502,7 +502,7 @@ export function cancelUpgrade(): boolean {
     error: 'Upgrade cancelled by user',
   });
 
-  // Don't set running = false here — let the pipeline's finally block
+  // Don't set running = false here; let the pipeline's finally block
   // be the sole owner of that flag to prevent a race where a new upgrade
   // starts while the old pipeline's onError cleanup is still running.
 
@@ -548,18 +548,18 @@ async function recoverFromInterruptedDeploy(): Promise<void> {
   const rollbackDir = `${APP_DIR}.rollback`;
   const stagingDir = `${APP_DIR}.staging`;
 
-  // Scenario 1: missing APP_DIR — restore from rollback
+  // Scenario 1: missing APP_DIR: restore from rollback
   try {
     await fsPromises.access(APP_DIR);
   } catch {
     try {
       await fsPromises.rename(rollbackDir, APP_DIR);
     } catch {
-      // No rollback either — nothing to recover
+      // No rollback either: nothing to recover
     }
   }
 
-  // Scenario 2: stale staging dir — reconcile any stranded user data
+  // Scenario 2: stale staging dir: reconcile any stranded user data
   try {
     await fsPromises.access(stagingDir);
     // staging dir exists; check for stranded data and restore it if APP_DIR
@@ -574,9 +574,9 @@ async function recoverFromInterruptedDeploy(): Promise<void> {
       }
       try {
         await fsPromises.access(dst);
-        // dst already exists — staging copy is stale, leave it for cleanup
+        // dst already exists: staging copy is stale, leave it for cleanup
       } catch {
-        // dst missing — restore from staging
+        // dst missing: restore from staging
         try {
           await fsPromises.mkdir(path.dirname(dst), { recursive: true });
           await fsPromises.rename(src, dst);
@@ -588,7 +588,7 @@ async function recoverFromInterruptedDeploy(): Promise<void> {
     // Remove the (now reconciled) staging directory
     await fsPromises.rm(stagingDir, { recursive: true, force: true });
   } catch {
-    // No staging dir — nothing to reconcile
+    // No staging dir: nothing to reconcile
   }
 }
 
@@ -614,7 +614,7 @@ async function runTarballUpgrade(targetTag: string, scheduled = false): Promise<
         emitOutput('download', `Downloaded and extracted ${targetTag}`);
       },
     },
-    // Migrate runs BEFORE deploy — process.cwd() is still valid at this point.
+    // Migrate runs BEFORE deploy; process.cwd() is still valid at this point.
     // After the atomic swap, process.cwd() would resolve to the rollback tree.
     migrateStep(50),
     {

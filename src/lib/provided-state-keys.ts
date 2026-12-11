@@ -12,7 +12,7 @@ const log = logger('shared-state');
 
 /**
  * Demand-driven plugins (manifest `exports.stateProvider`) publish their
- * static `providesState` keys independent of any on-screen module instance —
+ * static `providesState` keys independent of any on-screen module instance;
  * the host mounts one provider per plugin regardless of placement, so an
  * un-flagged/absent instance still publishes once something demands the key
  * (see PluginServiceLayer). Scanning screens for these would find nothing;
@@ -71,7 +71,7 @@ function collectHostStateKeys(host: HostStateKeyContext): ProvidedStateKey[] {
  * keys. Deduped by key, first label wins.
  *
  * Only `backgroundProvider: true` instances are scanned for the on-screen
- * source — an un-flagged instance never publishes reliably (it unmounts on
+ * source: an un-flagged instance never publishes reliably (it unmounts on
  * rotation), so offering its keys would suggest conditions that go stale.
  * That restriction doesn't apply to demand-driven plugins, which publish
  * without any instance at all.
@@ -109,7 +109,7 @@ export function collectProvidedStateKeys(
             if (!out.has(entry.key)) out.set(entry.key, entry);
           }
         } catch (err) {
-          // A plugin's deriver is third-party code — never let it break the panel.
+          // A plugin's deriver is third-party code; never let it break the panel.
           log.warn(`deriveProvidedKeys threw for ${mod.type}:`, err);
         }
       }

@@ -336,7 +336,7 @@ describe('time conditions', () => {
   });
 
   it('AND-combines with a state condition without tripping whenUnknown', () => {
-    // The state key is unpublished, so whenUnknown governs — a time condition
+    // The state key is unpublished, so whenUnknown governs; a time condition
     // must not itself make the tree "unknown".
     const v = vis({
       whenUnknown: 'show',

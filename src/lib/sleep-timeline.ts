@@ -10,7 +10,7 @@
  * Segment precedence mirrors `useSleepManager`'s timer: the sleep schedule is
  * checked before the dim schedule, so where the two windows overlap the
  * display is off, not dimmed. Idle dimming is time-independent and cannot be
- * drawn on a clock — the preview component notes it in the legend instead.
+ * drawn on a clock; the preview component notes it in the legend instead.
  *
  * `advanceSleepState` is that timer's tick itself: the ordered rungs that
  * decide, every ten seconds, whether the display wakes, dims or sleeps.
@@ -110,7 +110,7 @@ export function computeTimelineSegments(
 
   // State can only change at a window edge (or midnight), so evaluate once
   // per boundary interval instead of per minute, then merge equal neighbors.
-  // A window with an unparseable time contributes no boundaries — it also
+  // A window with an unparseable time contributes no boundaries; it also
   // matches no minute above, so it simply doesn't exist.
   const boundaries = new Set<number>([0, 1440]);
   for (const w of [dimWindow, sleepWindow]) {

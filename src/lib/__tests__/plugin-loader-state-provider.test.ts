@@ -182,7 +182,7 @@ describe('loadAllPlugins state provider + settings seeding', () => {
 
     const state = usePluginStore.getState();
     const entry = state.plugins.get('plugin:halfbaked');
-    // Component still registered — the plugin loaded successfully.
+    // Component still registered: the plugin loaded successfully.
     expect(entry).toBeDefined();
     expect(entry?.component).toBeTypeOf('function');
     // But no state provider, and no recorded error.
@@ -208,7 +208,7 @@ describe('loadAllPlugins state provider + settings seeding', () => {
     expect(settings.get('halink')).toEqual({ url: 'http://ha' });
     // Settings-less plugin gets an empty object, not undefined.
     expect(settings.get('nosettings')).toEqual({});
-    // Keyed by lowercased id — original casing is not a key.
+    // Keyed by lowercased id; original casing is not a key.
     expect(settings.has('HAlink')).toBe(false);
   });
 
@@ -239,7 +239,7 @@ describe('loadAllPlugins state provider + settings seeding', () => {
 
     const state = usePluginStore.getState();
     const entry = state.plugins.get('plugin:junky');
-    // Component still registered — the plugin loaded successfully.
+    // Component still registered: the plugin loaded successfully.
     expect(entry?.component).toBeTypeOf('function');
     // But the junk export never reaches the registration as a callable.
     expect(entry?.searchStateKeys).toBeUndefined();

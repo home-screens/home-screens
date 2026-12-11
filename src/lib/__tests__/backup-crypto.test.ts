@@ -79,10 +79,10 @@ describe('backup-crypto', () => {
 
   it('rejects absurd KDF parameters before spending memory on them', async () => {
     const envelope = await encryptCredentials(payload, PASSWORD);
-    // N far past what maxmem allows — must be refused, not attempted.
+    // N far past what maxmem allows; must be refused, not attempted.
     const huge = { ...envelope, kdfParams: { ...envelope.kdfParams, N: 1 << 20 } };
     await expect(decryptCredentials(huge, PASSWORD)).rejects.toBeInstanceOf(MalformedEnvelopeError);
-    // Not a power of two — scrypt would throw a raw error.
+    // Not a power of two; scrypt would throw a raw error.
     const odd = { ...envelope, kdfParams: { ...envelope.kdfParams, N: 1000 } };
     await expect(decryptCredentials(odd, PASSWORD)).rejects.toBeInstanceOf(MalformedEnvelopeError);
   });

@@ -2,15 +2,15 @@
  * Pure URL parser + redirect helper for the settings page.
  *
  * The sidebar URL shape:
- *   - `?section=defaults&page=screen`                — a Defaults source-of-truth page
- *   - `?section=display&id=kitchen&subtab=overrides` — a per-display drill-down page
- *   - `?section=displays`                            — the all-displays card grid
+ *   - `?section=defaults&page=screen`: a Defaults source-of-truth page
+ *   - `?section=display&id=kitchen&subtab=overrides`: a per-display drill-down page
+ *   - `?section=displays`: the all-displays card grid
  *
  * Extracted from `app/(editor)/editor/settings/page.tsx` so the parsing
  * and canonicalization can be unit-tested without a `window`. The existing
  * test environment is `node`, not `jsdom`, and the original parser was
  * buried inside a client component that touched
- * `window.history.replaceState` — both blockers to a simple test.
+ * `window.history.replaceState`, both blockers to a simple test.
  * Everything in this file is intentionally `string`-in / data-out so the
  * tests don't need any DOM.
  */
@@ -21,7 +21,7 @@ import type { TranslateFn } from '@/i18n/types';
  * Canonical list of every Defaults page id, in sidebar render order.
  * Mirrors `PAGE_META` in `SettingsSidebar.tsx` but lives here so the route
  * parser can validate against it without importing client components. New
- * defaults pages must be added in BOTH places — sidebar for rendering,
+ * defaults pages must be added in BOTH places: sidebar for rendering,
  * here for routing.
  *
  * The 2026-07 settings reorganization merged pages:
@@ -52,7 +52,7 @@ export type DefaultPageId = (typeof DEFAULT_PAGE_IDS)[number];
 
 /**
  * Sub-tabs on a per-display drill-down page. Mirrors `PER_DISPLAY_SUBTABS`
- * in `display/PerDisplayPage.tsx` — kept here so the route parser can
+ * in `display/PerDisplayPage.tsx`, kept here so the route parser can
  * validate the `subtab` param without dragging a client component into
  * the lib graph.
  *
@@ -101,7 +101,7 @@ export type PanelIdFor<P extends TabbedPageId> = (typeof PANELS_BY_PAGE)[P][numb
 /**
  * The defaults kind, distributed over every page id so `panel` (the active
  * intra-page tab, carried on the route rather than each section privately
- * re-reading `?panel=`) is typed as that page's OWN panel union — untabbed
+ * re-reading `?panel=`) is typed as that page's OWN panel union; untabbed
  * pages cannot carry one at all. The final member is the escape hatch for
  * callers holding a runtime-widened `DefaultPageId` (e.g. the sidebar
  * iterating its page list): a dynamic page is fine as long as no panel
@@ -133,7 +133,7 @@ const PER_DISPLAY_SUBTAB_SET: Set<string> = new Set(PER_DISPLAY_SUBTABS);
 /**
  * Every query param the settings router owns. `settingsHref` clears these
  * before writing a route; `parseSettingsRoute` reads exactly these names.
- * Adding a routing param means adding it here AND teaching the parser —
+ * Adding a routing param means adding it here AND teaching the parser;
  * everything else on the URL is foreign and passes through untouched.
  */
 // `tab` is owned too: it is the retired pre-reorganization param, and every
@@ -143,13 +143,13 @@ const ROUTE_OWNED_PARAMS = ['section', 'page', 'panel', 'id', 'subtab', 'highlig
 
 export interface SettingsHrefOptions {
   /**
-   * Field id to arrive on (`?highlight=`) — the page scrolls to the matching
+   * Field id to arrive on (`?highlight=`); the page scrolls to the matching
    * `data-field-id` element and pulses it, then strips the param.
    */
   highlight?: string;
   /**
    * Existing query params to carry into the new URL. Used by in-page tab
-   * switches, which must preserve params the settings route does not own —
+   * switches, which must preserve params the settings route does not own:
    * `syncEditorUrl` writes `display=` / `screen=` via raw
    * `history.replaceState`, so callers pass `window.location.search` (the
    * `useSearchParams` snapshot never observes those writes). Route-owned
@@ -163,7 +163,7 @@ export interface SettingsHrefOptions {
 
 /**
  * Build the canonical query string (leading `?` included) for a settings
- * route — the inverse of `parseSettingsRoute`, so
+ * route, the inverse of `parseSettingsRoute`, so
  * `parseSettingsRoute(new URLSearchParams(settingsHref(route)))` round-trips
  * to the same route. The single place that knows the URL shape; components
  * never hand-write `?section=...` literals.
@@ -325,7 +325,7 @@ export function parseSettingsRoute(params: URLSearchParams): SettingsRoute {
   if (section === 'displays') {
     return { kind: 'displays' };
   }
-  // Reached with section absent, unrecognized, or dispatched nowhere — in
+  // Reached with section absent, unrecognized, or dispatched nowhere, in
   // every case a present page/panel still names real intent, and the
   // canonicalizer normalizes the section param afterward.
   const sectionlessDefaults =
@@ -337,7 +337,7 @@ export function parseSettingsRoute(params: URLSearchParams): SettingsRoute {
       // An explicit `?panel=` passes through, validated against that page's
       // own panel set so a stray value can't stick. The cast is sound:
       // `validPanelFor` only returns panels legal for `page`, which is
-      // exactly the correlation `DefaultsRoute` encodes — TS just can't see
+      // exactly the correlation `DefaultsRoute` encodes; TS just can't see
       // it through two runtime-widened variables.
       const panel = validPanelFor(page, params.get('panel'));
       return panel
@@ -357,7 +357,7 @@ export function parseSettingsRoute(params: URLSearchParams): SettingsRoute {
  * Resolve a query string to its parsed route AND, when any settings param
  * the URL carries (`section` / `page` / `panel` / `subtab`) disagrees with
  * what the parser resolved, the canonical query string the page should
- * rewrite the URL bar to — an unknown page id that fell back to `screen`,
+ * rewrite the URL bar to: an unknown page id that fell back to `screen`,
  * a `?panel=` the page does not own, an unknown subtab coerced to
  * `overview`, a `section` that dispatched nowhere. The rewrite normalizes
  * those params to the resolved route, which can mean adding the canonical
@@ -369,7 +369,7 @@ export function parseSettingsRoute(params: URLSearchParams): SettingsRoute {
  * when no rewrite is needed.
  *
  * The page component uses this from a `useEffect` that calls
- * `router.replace(redirectedQuery)` when defined — but the resolution
+ * `router.replace(redirectedQuery)` when defined, but the resolution
  * itself is pure, so the test suite can verify both pieces (the
  * resolved route AND the rewrite target) without a window.
  */
@@ -421,8 +421,8 @@ export function resolveSettingsRoute(
 
   const route = parseSettingsRoute(params);
 
-  // The rewrite target is built by settingsHref — the one serializer of the
-  // URL grammar — so the canonicalizer can never disagree with the builder
+  // The rewrite target is built by settingsHref, the one serializer of the
+  // URL grammar, so the canonicalizer can never disagree with the builder
   // about what a route looks like. `from: params` keeps unrelated params
   // (e.g. analytics tags), and `highlight` is re-passed explicitly: a
   // canonicalizing rewrite is not a navigation, so the one-shot arrival
@@ -432,7 +432,7 @@ export function resolveSettingsRoute(
     settingsHref(route, {
       from: params,
       highlight: params.get('highlight') ?? undefined,
-    }).slice(1); // redirectedQuery is bare — the page prepends the '?'
+    }).slice(1); // redirectedQuery is bare; the page prepends the '?'
 
   if (route.kind === 'defaults') {
     const sectionParam = params.get('section');

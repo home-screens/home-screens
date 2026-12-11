@@ -21,7 +21,7 @@ describe('CSP allows remote media', () => {
     expect(mediaSrc, 'media-src directive present').toBeTruthy();
     // Every source the slideshows rely on: same-origin library files ('self'),
     // object-URL previews (blob:), remote CDNs (https:), LAN servers like
-    // Immich (http:), and inline posters (data:) — mirroring img-src.
+    // Immich (http:), and inline posters (data:), mirroring img-src.
     for (const source of ["'self'", 'blob:', 'https:', 'http:', 'data:']) {
       expect(mediaSrc, `media-src permits ${source}`).toContain(source);
     }

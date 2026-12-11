@@ -31,7 +31,7 @@ export function formatLastSeen(lastSeen: number, locale: string, now: number = D
   }
 }
 
-/** Compact uptime — "2d 3h 15m" / "5h 12m" / "42m". Input is seconds. */
+/** Compact uptime: "2d 3h 15m" / "5h 12m" / "42m". Input is seconds. */
 export function formatUptime(seconds: number): string {
   const d = Math.floor(seconds / 86400);
   const h = Math.floor((seconds % 86400) / 3600);
@@ -44,7 +44,7 @@ export function formatUptime(seconds: number): string {
 }
 
 /**
- * Compact age (no "ago" suffix) — "<1s" / "42s" / "12m" / "3h 15m". Input is
+ * Compact age (no "ago" suffix): "<1s" / "42s" / "12m" / "3h 15m". Input is
  * milliseconds. Different from `formatLastSeen` because the caller appends
  * the verb in context (e.g. "Last seen 3m ago").
  */

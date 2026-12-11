@@ -331,7 +331,7 @@ describe('migration edge cases: legacy + multi-display registry', () => {
     expect(migrationsRun).toHaveLength(20);
     // The registry is passed through verbatim. Seeding a sibling `main` is the
     // editor store's addDisplay job (see stores/__tests__/editor-store.test.ts),
-    // never a migration's — so a registry without `main` must stay that way.
+    // never a migration's, so a registry without `main` must stay that way.
     expect(result.displays).toEqual(config.displays);
     expect(result.displays?.some((d) => d.id === 'main')).toBe(false);
   });

@@ -10,7 +10,7 @@ import type { PluginManifest, SearchStateKeys } from '@/types/plugins';
 /**
  * The aggregation layer is the panel's only defense against third-party
  * search implementations: a plugin that throws, hangs, or returns garbage
- * must contribute nothing — never an exception, never a malformed entry.
+ * must contribute nothing: never an exception, never a malformed entry.
  */
 
 function makeManifest(id: string, name = id): PluginManifest {

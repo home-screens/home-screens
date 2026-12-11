@@ -65,7 +65,7 @@ function updateInstalled(
 ): Promise<InstalledPluginsFile> {
   return installedStore.updateAtomic(mutator).then((result) => {
     // mtime-based cache invalidation is implicit, but sub-ms writes can
-    // collide on mtimeMs — drop the cache explicitly to be safe.
+    // collide on mtimeMs: drop the cache explicitly to be safe.
     installedCache = null;
     return result;
   });
@@ -231,7 +231,7 @@ export async function installPlugin(
         enabled: true,
         moduleType: manifest.moduleType,
       };
-      // Installing a beta version opts the plugin into its beta channel —
+      // Installing a beta version opts the plugin into its beta channel,
       // whether that's the registry's plugin-level channel or just this one
       // version's channel (a stable plugin's single beta build). Installing a
       // stable version leaves this unset, which (since entry is freshly built
@@ -719,7 +719,7 @@ export async function getPluginSettings(pluginId: string): Promise<Record<string
  * Does a value satisfy a `settingsSchema` property type?
  *
  * Shared by the supplied-value check and the manifest-default seeding so the
- * two cannot diverge — a seeded default that skipped this check would write a
+ * two cannot diverge: a seeded default that skipped this check would write a
  * value the schema forbids straight into installed.json.
  */
 function matchesSchemaType(type: string, value: unknown): boolean {
@@ -744,7 +744,7 @@ export async function setPluginSettings(
   settings: Record<string, unknown>,
 ): Promise<Record<string, unknown>> {
   // Manifest read + validation run INSIDE the queued mutator so a concurrent
-  // plugin upgrade can't land between validation and persistence — the schema
+  // plugin upgrade can't land between validation and persistence; the schema
   // we validate against is the one on disk at write time.
   let sanitized: Record<string, unknown> = {};
   await updateInstalled(async (installed) => {
@@ -763,7 +763,7 @@ export async function setPluginSettings(
       if (!(key in settings)) {
         // Seed the manifest default rather than dropping the key. The settings
         // form renders `value ?? prop.default`, so a user sees the default
-        // filled in and saves without touching it — and the payload then has no
+        // filled in and saves without touching it, and the payload then has no
         // such key. Skipping it stored nothing for that field, while the form
         // reported "Saved", so the plugin read `undefined` for every setting it
         // had declared a default for. Only defaulted fields are affected; a
@@ -774,7 +774,7 @@ export async function setPluginSettings(
         // and `{type:'string', default: 0}` would otherwise persist a number
         // into installed.json where the schema promises a string. A bad default
         // is the plugin author's mistake, not the user's, so it is skipped
-        // rather than thrown — the save still succeeds without it.
+        // rather than thrown: the save still succeeds without it.
         if (prop.default !== undefined && matchesSchemaType(prop.type, prop.default)) {
           sanitized[key] = prop.default;
         }
@@ -829,7 +829,7 @@ export async function registerDevPlugin(manifest: PluginManifest): Promise<void>
     const plugins = [...installed.plugins];
     const existing = plugins.findIndex((p) => p.id === manifest.id);
     if (existing >= 0) {
-      // Settings survive re-registration — a dev iteration must not wipe the
+      // Settings survive re-registration: a dev iteration must not wipe the
       // values the developer just saved through the plugin manager.
       if (plugins[existing].settings) {
         entry.settings = plugins[existing].settings;
@@ -895,7 +895,7 @@ function validateAuthConfig(m: Record<string, unknown>): string | null {
   const allowedDomains = Array.isArray(m.allowedDomains) ? (m.allowedDomains as string[]) : [];
 
   if (auth.type === 'garmin') {
-    // The flow is fixed and host-implemented — extra fields signal a
+    // The flow is fixed and host-implemented; extra fields signal a
     // misauthored manifest, so reject rather than silently ignore.
     if (Object.keys(auth).length !== 1) {
       return 'Garmin auth is host-implemented: "auth" must contain only { "type": "garmin" }, with no other fields.';
@@ -903,7 +903,7 @@ function validateAuthConfig(m: Record<string, unknown>): string | null {
     // Token injection only fires on garmin.com hosts; a manifest without one
     // declared could never receive the token it asked for.
     if (!allowedDomains.some(isGarminDomain)) {
-      return 'Garmin auth requires "allowedDomains" to include garmin.com (or a *.garmin.com host) — the token is only injected on those hosts.';
+      return 'Garmin auth requires "allowedDomains" to include garmin.com (or a *.garmin.com host): the token is only injected on those hosts.';
     }
     return null;
   }
@@ -931,7 +931,7 @@ function validateAuthConfig(m: Record<string, unknown>): string | null {
     return '"auth.tokenParamName" is required when "auth.tokenPlacement" is "query".';
   }
 
-  // Client credentials must reference keys the plugin actually declares —
+  // Client credentials must reference keys the plugin actually declares;
   // otherwise the editor has no input to collect them with.
   const secretKeys = new Set(
     Array.isArray(m.secrets) ? (m.secrets as Array<{ key?: unknown }>).map((s) => s?.key) : [],
@@ -979,7 +979,7 @@ export function validateManifest(manifest: unknown): string | null {
   const m = manifest as Record<string, unknown>;
   // ID must match the on-disk-directory format. Without this check, a manifest
   // ID like "foo/bar" would survive validation, then collide with "foobar"
-  // after sanitizePluginId — letting an external install overwrite another
+  // after sanitizePluginId: letting an external install overwrite another
   // plugin's directory inside promotePluginDir.
   if (typeof m.id !== 'string' || !PLUGIN_ID_PATTERN.test(m.id)) {
     return `"id" is required and may only use letters, numbers, hyphens, and underscores (got ${JSON.stringify(m.id)}).`;
@@ -1024,7 +1024,7 @@ export function validateManifest(manifest: unknown): string | null {
     const authError = validateAuthConfig(m);
     if (authError) return authError;
   }
-  // Validate optional settingsSchema — same declarative shape as configSchema.
+  // Validate optional settingsSchema: same declarative shape as configSchema.
   // Light structural check only; the PUT settings path type-checks values.
   if (m.settingsSchema !== undefined) {
     const s = m.settingsSchema as Record<string, unknown> | null;

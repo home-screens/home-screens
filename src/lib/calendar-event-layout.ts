@@ -49,7 +49,7 @@ export interface TimedEventLayout {
   /** Count of columns-mode overflow events hidden at each start hour, for "+N" badges. */
   hiddenStarts: Map<number, number>;
   /**
-   * Each event's window-clamped span, keyed by id — the same numbers the
+   * Each event's window-clamped span, keyed by id, the same numbers the
    * overlap layout was computed from. Views must draw pill geometry from this
    * map rather than re-deriving it, so the drawn rectangle can never disagree
    * with the assigned overlap column.
@@ -62,9 +62,9 @@ export interface TimedEventLayout {
  *
  * Takes each event's day-clamped span (`eventHoursOnDay`, so midnight-crossing
  * events get their correct segment for `day`), clamps it to the visible
- * [hourStart, hourEnd) window, drops events that fall entirely outside it —
+ * [hourStart, hourEnd) window, drops events that fall entirely outside it;
  * clamping alone would leave degenerate, zero-height inputs that still occupy
- * an overlap column — runs the shared overlap/column layout, then tallies how
+ * an overlap column: runs the shared overlap/column layout, then tallies how
  * many events each start hour hid in columns mode so the caller can render a
  * "+N" indicator instead of silence.
  *

@@ -72,7 +72,7 @@ describe('formatTimeAgoLocalized', () => {
     expect(formatTimeAgoLocalized(new Date(NOW_MS - 60_000), tEn)).toBe('1m ago');
   });
 
-  // Boundary cases — guard against off-by-one threshold drift (e.g. `< 5` → `<= 5`).
+  // Boundary cases: guard against off-by-one threshold drift (e.g. `< 5` → `<= 5`).
   it('boundary: 4_999ms is still "just now"', () => {
     expect(formatTimeAgoLocalized(new Date(NOW_MS - 4_999), tEn, NOW)).toBe('just now');
   });

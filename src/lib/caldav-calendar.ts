@@ -25,7 +25,7 @@ export interface ICloudCalendarListing {
 
 /**
  * Bound a tsdav call to TIMEOUT_MS. The abort signal is handed to the call as
- * tsdav `fetchOptions` so a timeout tears down the underlying socket — racing
+ * tsdav `fetchOptions` so a timeout tears down the underlying socket; racing
  * a bare timer would leave the request running and stack live sockets on the
  * Pi whenever an endpoint hangs.
  */
@@ -192,7 +192,7 @@ export function objectRepeats(icsText: string): boolean {
 
 /**
  * The account's Basic-auth credential rides every CalDAV request, so never
- * query a calendar URL outside iCloud — a non-iCloud URL in config (hand
+ * query a calendar URL outside iCloud; a non-iCloud URL in config (hand
  * edit, restored backup) would hand the app password to an arbitrary host.
  */
 export function isICloudUrl(value: string): boolean {
@@ -204,7 +204,7 @@ export function isICloudUrl(value: string): boolean {
   }
 }
 
-/** Apple reports calendar colors as #RRGGBBAA — strip the alpha for CSS use. */
+/** Apple reports calendar colors as #RRGGBBAA; strip the alpha for CSS use. */
 export function normalizeAppleColor(color: unknown): string | null {
   if (typeof color !== 'string') return null;
   const trimmed = color.trim();
@@ -221,7 +221,7 @@ function calendarName(cal: DAVCalendar): string {
 
 /**
  * Verify credentials and list the account's event calendars.
- * Throws when login fails — callers map that to a friendly error.
+ * Throws when login fails; callers map that to a friendly error.
  */
 export async function listICloudCalendars(account: ICloudAccount): Promise<ICloudCalendarListing[]> {
   const client = await createClient(account, 'caldav');
@@ -315,7 +315,7 @@ async function fetchAccountEvents(
   const events: CalendarEvent[] = [];
 
   // createClient failure (bad app password, iCloud outage) fails only the
-  // calendar sources — the results collected above (invalid URLs) keep their
+  // calendar sources; the results collected above (invalid URLs) keep their
   // own wording, and birthdays still get their independent attempt below.
   const pendingClient = calendarSources.length ? cachedCalDAVClient(account) : null;
   let client: CalDAVClient | null = null;
@@ -388,7 +388,7 @@ async function fetchAccountEvents(
 }
 
 interface AccountBirthday {
-  /** vCard URL — stable per contact, keys the generated event IDs */
+  /** vCard URL: stable per contact, keys the generated event IDs */
   url: string;
   name: string;
   month: number;
@@ -475,7 +475,7 @@ interface VCardBirthday {
 /**
  * Minimal vCard scan for FN + BDAY. Handles folded lines, property params,
  * and the BDAY shapes Apple emits: 1985-04-01, 19850401, --04-01, --0401,
- * and 1604-04-01 with X-APPLE-OMIT-YEAR (Apple's "no year" convention — the
+ * and 1604-04-01 with X-APPLE-OMIT-YEAR (Apple's "no year" convention; the
  * dummy 1604 year is discarded, not treated as a real birth year).
  */
 export function parseVCardBirthday(vcard: string): VCardBirthday | null {

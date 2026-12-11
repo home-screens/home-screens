@@ -109,13 +109,13 @@ export function createJsonStore<T>(opts: JsonStoreOptions<T>) {
    * result without another writer interleaving.
    *
    * The mutator may throw (including throwing a `Response` for API routes
-   * that want to short-circuit) — the throw propagates through the queue
+   * that want to short-circuit); the throw propagates through the queue
    * without advancing the file, and subsequent queued writes still run.
    *
    * **No-op signal:** if the mutator returns the same reference it was
    * given (`mutated === current`), the disk write is skipped. Use this
    * for routes that conditionally bail (e.g. validation failures) without
-   * changing state — it avoids a serialize+fsync on every error and
+   * changing state; it avoids a serialize+fsync on every error and
    * keeps the critical section as short as possible. Mutators that need
    * to persist changes must return a new object (spread / map / etc.).
    *

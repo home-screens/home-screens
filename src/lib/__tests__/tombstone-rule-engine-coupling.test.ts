@@ -34,7 +34,7 @@ import type { DisplayRule } from '@/types/config';
  * only matters when the engine ADVANCES while the key is deleted. Deleting and
  * re-publishing between two advances leaves `knownKeys` unchanged and the rule
  * fires regardless of the TTL. In production the tombstone sweep calls
- * `notify()` on delete, so an expiring tombstone reliably drives that advance —
+ * `notify()` on delete, so an expiring tombstone reliably drives that advance,
  * but a test that skips it silently stops testing the coupling.
  */
 

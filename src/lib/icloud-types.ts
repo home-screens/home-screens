@@ -12,7 +12,7 @@ export interface ICloudAlbumItem {
    *  `url` (new-format albums). The wall is served this; a download that is
    *  kept (a rotating background) takes `url`. */
   previewUrl?: string;
-  /** Apple's stable per-item GUID — the signed URLs churn on every resolve,
+  /** Apple's stable per-item GUID; the signed URLs churn on every resolve,
    *  so this is the only durable identity (e.g. for cache filenames). */
   guid: string;
 }

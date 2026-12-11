@@ -47,7 +47,7 @@ function makeConfig(overrides: Partial<ScreenConfiguration> = {}): ScreenConfigu
 /* ─── withProfiles ─────────────────────────────────── */
 
 describe('withProfiles', () => {
-  it('mutates the global pool in legacy single-display mode', () => {
+  it('mutates the global pool in single-display mode', () => {
     const config = makeConfig({ profiles: [makeProfile('p1')] });
     const next = withProfiles(config, null, (profiles) => [...profiles, makeProfile('p2')]);
     expect(next.profiles!.map((p) => p.id)).toEqual(['p1', 'p2']);
@@ -160,7 +160,7 @@ describe('withProfiles', () => {
 /* ─── withActiveProfile ────────────────────────────── */
 
 describe('withActiveProfile', () => {
-  it('writes to settings.activeProfile in legacy mode', () => {
+  it('writes to settings.activeProfile in single-display mode', () => {
     const config = makeConfig({ profiles: [makeProfile('p1')] });
     const next = withActiveProfile(config, null, 'p1');
     expect(next.settings.activeProfile).toBe('p1');

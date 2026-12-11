@@ -35,7 +35,7 @@ export function googleCalendarIdList(calendar: Partial<Pick<CalendarSettings, 'g
 }
 
 /**
- * True when anything at all would be fetched — a Google calendar id or any
+ * True when anything at all would be fetched: a Google calendar id or any
  * server-resolved feed. Exactly the condition under which `buildCalendarUrl`
  * returns a non-empty URL, so it also answers "will this display ever publish
  * calendar shared state?" for the editor's key picker.

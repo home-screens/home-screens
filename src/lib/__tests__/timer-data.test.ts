@@ -117,7 +117,7 @@ describe('materializeSession', () => {
   });
 
   it('freezes the countdown while paused but still advances pre-pause elapsed steps', () => {
-    // Paused 10s into step 2 — much later, still 10s into step 2.
+    // Paused 10s into step 2; much later, still 10s into step 2.
     const paused = pauseSession(start(), T0 + 310_000);
     const m = materializeSession(paused, T0 + 999_000)!;
     expect(m.stepIndex).toBe(1);
@@ -189,7 +189,7 @@ describe('addMinute', () => {
     const s = start({
       steps: [{ id: 'a', label: 'x', icon: '⏱️', durationSec: 60, waitForTap: true }],
     });
-    // Held 5 minutes — a plain +60s would leave it still held (dead button).
+    // Held 5 minutes: a plain +60s would leave it still held (dead button).
     const now = T0 + 360_000;
     expect(materializeSession(s, now)!.awaitingTap).toBe(true);
 

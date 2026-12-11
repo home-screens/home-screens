@@ -32,7 +32,7 @@ import type { ScreenConfiguration, Screen, DisplayNode, ModuleInstance } from '@
 export interface ModuleSite {
   /** 'legacy' = the top-level `screens` array; 'display' = a display's own. */
   owner: 'legacy' | 'display';
-  /** True when this module renders somewhere: always in legacy single-display mode. */
+  /** True when this module renders somewhere: always in single-display mode. */
   live: boolean;
   /** The display whose screens hold the module; absent on the legacy array. */
   display?: DisplayNode;

@@ -8,7 +8,7 @@
  *
  * Same shape and lifecycle as `shared-state-store.ts`: arrow-function
  * `subscribe`/`snapshot` for `useSyncExternalStore`, a cached snapshot that is
- * referentially stable between changes, and a hardened write path — the report
+ * referentially stable between changes, and a hardened write path; the report
  * comes from third-party plugin code, so `pluginId`, `message`, and `since`
  * are all sanitized and nothing thrown by a garbage report escapes.
  *
@@ -48,7 +48,7 @@ class ProviderHealthStore {
   private subscribers = new Set<() => void>();
   private cachedSnapshot: ReadonlyMap<string, ProviderHealthEntry> | null = null;
 
-  // Arrow-function properties, NOT method shorthand — subscribe/snapshot are
+  // Arrow-function properties, NOT method shorthand: subscribe/snapshot are
   // handed unbound to useSyncExternalStore, so `this` must be captured here.
 
   /**
@@ -84,7 +84,7 @@ class ProviderHealthStore {
 
     const existing = this.state.get(id);
     // Coalesce identical re-reports (the plugin re-sends the same outage on
-    // every consecutive failure) — no snapshot churn, no re-render.
+    // every consecutive failure): no snapshot churn, no re-render.
     if (existing && existing.message === message && existing.since === since) return;
     if (!existing && this.state.size >= MAX_ENTRIES) {
       log.warn(`entry cap (${MAX_ENTRIES}) reached; dropped "${id}"`);
@@ -100,7 +100,7 @@ class ProviderHealthStore {
    * Drop a plugin's entry outright, for uninstall/reload.
    *
    * `report({ok:true})` is the only other exit, and an uninstalled plugin can
-   * never send one — so without this an outage recorded just before uninstall
+   * never send one, so without this an outage recorded just before uninstall
    * would sit next to the affected conditions forever (no TTL, no eviction).
    */
   clear = (pluginId: string): void => {

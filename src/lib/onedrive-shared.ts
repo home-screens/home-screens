@@ -1,7 +1,7 @@
 /**
  * The client-safe half of the OneDrive source. `lib/onedrive.ts` reads
  * secrets and the token file, so the editor panel and the API routes cannot
- * import it for a constant or a validator without dragging fs in — these
+ * import it for a constant or a validator without dragging fs in; these
  * live here instead, with one definition each.
  */
 

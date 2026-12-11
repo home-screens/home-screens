@@ -70,7 +70,7 @@ export function stackOrder(modules: ModuleInstance[]): ModuleInstance[] {
 
 /**
  * Reassign zIndex 1..n following `order`, preserving object identity for
- * modules whose value is already correct. Array order is untouched — only
+ * modules whose value is already correct. Array order is untouched; only
  * zIndex values change.
  */
 function assignZ(modules: ModuleInstance[], order: ModuleInstance[]): ModuleInstance[] {
@@ -101,7 +101,7 @@ export function reorderModuleZ(
 }
 
 /**
- * Whether the module sits at the front and/or back of the stack — one sort
+ * Whether the module sits at the front and/or back of the stack: one sort
  * answers both PropertyPanel buttons, and sharing stackOrder guarantees the
  * disabled states can never disagree with what reorderModuleZ would do.
  * An unknown module id reports both extremes (buttons disabled).
@@ -119,7 +119,7 @@ export function stackExtremes(
 /**
  * Append a new module on top of the stack. Existing modules are renormalized
  * to 1..n first (healing sparse or invalid values left by deletes and
- * hand-edits) and the new module gets n+1 — so every creation path maintains
+ * hand-edits) and the new module gets n+1, so every creation path maintains
  * the same dense zIndex space the reorder buttons do, and values can never
  * climb past the module count toward the display chrome's z range.
  */

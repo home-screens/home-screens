@@ -11,8 +11,8 @@ import type { ModuleInstance, ModulePosition, ModuleSize } from '@/types/config'
  * `EDGE_INSET` in from the corner so the first module of an empty screen does
  * not sit flush against the edge of the display.
  *
- * When nothing fits — the screen is packed, or the box is bigger than the
- * canvas — it falls back to a cascade offset by module count, clamped to the
+ * When nothing fits (the screen is packed, or the box is bigger than the
+ * canvas), it falls back to a cascade offset by module count, clamped to the
  * canvas, so the new module is still visible and never lands exactly on top
  * of the previous one.
  */

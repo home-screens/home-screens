@@ -76,7 +76,7 @@ describe('parseEventDate', () => {
 
   it('parses datetime strings with timezone offset as-is', () => {
     const d = parseEventDate('2026-03-22T10:30:00-05:00');
-    // Should be a valid date — exact hour depends on local TZ, but it should not be NaN
+    // Should be a valid date; exact hour depends on local TZ, but it should not be NaN
     expect(isNaN(d.getTime())).toBe(false);
   });
 
@@ -92,7 +92,7 @@ describe('parseEventDate', () => {
   });
 
   it('does not shift date-only strings to the previous day', () => {
-    // This is the actual bug that was fixed — "2026-03-22" must stay on the 22nd
+    // This is the actual bug that was fixed: "2026-03-22" must stay on the 22nd
     for (const dateStr of ['2026-01-01', '2026-06-15', '2026-12-31', '2026-03-22']) {
       const d = parseEventDate(dateStr);
       const expectedDay = parseInt(dateStr.split('-')[2], 10);
@@ -384,7 +384,7 @@ describe('isEventUpcoming', () => {
     // Auckland wall clock 14:00 on June 15 is 02:00Z. An event ending 01:00Z
     // (Auckland 13:00) is over; one ending 03:00Z (Auckland 15:00) is not.
     // Without the timezone, a UTC-or-west OS reads both as June 15 mornings
-    // ahead of `now` — i.e. both would wrongly count as upcoming... or
+    // ahead of `now`, i.e. both would wrongly count as upcoming... or
     // neither, depending on the OS offset.
     expect(isEventUpcoming({ end: '2026-06-15T01:00:00Z' }, now, 'Pacific/Auckland')).toBe(false);
     expect(isEventUpcoming({ end: '2026-06-15T03:00:00Z' }, now, 'Pacific/Auckland')).toBe(true);
@@ -445,7 +445,7 @@ describe('eventsInWindow', () => {
   });
 
   it('reads zoned events on the display wall clock', () => {
-    // 14:00Z Aug 19 is 02:00 Aug 20 in Auckland — inside an Aug 20 window
+    // 14:00Z Aug 19 is 02:00 Aug 20 in Auckland, inside an Aug 20 window
     // there, outside it for a UTC-or-west OS clock.
     const ev = { start: '2026-08-19T14:00:00Z', end: '2026-08-19T15:00:00Z' };
     expect(eventsInWindow([ev], win.start, win.end, 'Pacific/Auckland')).toEqual([ev]);

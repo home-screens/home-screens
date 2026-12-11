@@ -7,7 +7,7 @@ import { aggregateDaily, forecastDate, toForecastDay } from './daily';
 
 // ── SMHI (Swedish Meteorological and Hydrological Institute) ─────────
 // https://opendata.smhi.se/metfcst/snow1gv1
-// Coverage: Nordic region — returns 404 outside the SMHI bbox.
+// Coverage: Nordic region, returns 404 outside the SMHI bbox.
 //
 // Migrated from the deprecated `pmp3g v2` endpoint (shut down 2026-03-31)
 // to `snow1g v1`. Symbol codes (1–27) are preserved across both APIs.

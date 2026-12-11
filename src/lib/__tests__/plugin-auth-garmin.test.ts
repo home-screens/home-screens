@@ -203,7 +203,7 @@ describe('garmin adapter', () => {
   });
 
   it('produces an RFC 5849-correct HMAC-SHA1 signature (Twitter reference vector)', async () => {
-    // Canonical worked example from Twitter's OAuth1 docs — proves the
+    // Canonical worked example from Twitter's OAuth1 docs; proves the
     // base-string construction, parameter sorting, and HMAC key are correct
     // (a subtle bug here would pass format checks but be rejected by Garmin).
     const { oauth1Header } = await import('../plugin-auth-garmin');

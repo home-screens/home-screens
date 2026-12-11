@@ -185,7 +185,7 @@ describe('fetchWithTimeout', () => {
     await fetchWithTimeout('https://example.com', { signal: controller.signal });
 
     const [, init] = fetchSpy.mock.calls[0];
-    // The signal should be a composite — not the original controller signal
+    // The signal should be a composite, not the original controller signal
     expect(init.signal).toBeInstanceOf(AbortSignal);
     expect(init.signal).not.toBe(controller.signal);
 
@@ -280,9 +280,9 @@ describe('createTTLCache', () => {
     cache.set('b', 2);
 
     vi.advanceTimersByTime(2001);
-    // 'a' was set 5001ms ago — expired
+    // 'a' was set 5001ms ago: expired
     expect(cache.get('a')).toBeNull();
-    // 'b' was set 2001ms ago — still valid
+    // 'b' was set 2001ms ago: still valid
     expect(cache.get('b')).toBe(2);
   });
 
@@ -390,7 +390,7 @@ describe('createTTLCache', () => {
       cache.set(`key-${i}`, i);
     }
 
-    // Add one more — should evict the first entry (oldest by insertion order)
+    // Add one more: should evict the first entry (oldest by insertion order)
     cache.set('overflow', 999);
     expect(cache.get('overflow')).toBe(999);
     expect(cache.get('key-0')).toBeNull(); // evicted
@@ -808,7 +808,7 @@ describe('cachedProxyRoute', () => {
     await GET(reqA);
     await GET(reqB);
 
-    // Both should fetch — different cache keys
+    // Both should fetch: different cache keys
     expect(fetchSpy).toHaveBeenCalledTimes(2);
 
     // Hitting reqA again should use cache
@@ -1143,7 +1143,7 @@ describe('cachedProxyRoute', () => {
     expect(execute).toHaveBeenCalledOnce();
     expect(r1.status).toBe(400);
     expect(r2.status).toBe(400);
-    // Both bodies are independently readable — a shared body would throw here
+    // Both bodies are independently readable; a shared body would throw here
     expect(await r1.json()).toEqual({ error: 'bad' });
     expect(await r2.json()).toEqual({ error: 'bad' });
   });
@@ -1673,7 +1673,7 @@ describe('fetchWithRetry', () => {
     // Attach the rejection handler before aborting so the promise rejection
     // is never transiently unhandled.
     const assertion = expect(promise).rejects.toThrow();
-    // Abort during the backoff delay — delay rejects before the second fetch fires
+    // Abort during the backoff delay: delay rejects before the second fetch fires
     controller.abort();
     await vi.advanceTimersByTimeAsync(100);
 

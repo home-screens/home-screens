@@ -5,7 +5,7 @@ import { mixSafe } from './color-mix-safe';
  * (Google Calendar, iCal config swatches, Apple CalDAV) in 3-, 6-, or
  * 8-digit hex; every consumer that needs channel values goes through this
  * one parser so format handling can't drift between call sites. Returns
- * `null` for anything unparseable (named colors, junk) — callers pick
+ * `null` for anything unparseable (named colors, junk); callers pick
  * their own fallback.
  */
 export function parseHexToRgb(color: string): [number, number, number] | null {
@@ -62,7 +62,7 @@ export function withAlpha(color: string, alpha: number): string {
 /**
  * The one named colour the style panel actually meets: nine modules ship
  * `backgroundColor: 'transparent'`. CSS defines it as rgba(0, 0, 0, 0), which
- * is what the colour controls need to edit from — but only they do.
+ * is what the colour controls need to edit from, but only they do.
  * `parseCssColorToRgb` deliberately keeps refusing it, so a renderer asking
  * "what colour is this card" still gets null and keeps its own fallback
  * instead of quietly deciding the card is black.

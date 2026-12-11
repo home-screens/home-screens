@@ -6,7 +6,7 @@ import { createJsonStore } from './json-store';
  * config.json (like data/google-tokens.json) so app passwords never ride
  * along with config reads, backups, or editor saves. App passwords are
  * created at account.apple.com and only unlock the standards-based
- * endpoints (calendars/contacts) — never full iCloud.
+ * endpoints (calendars/contacts), never full iCloud.
  */
 export interface ICloudAccount {
   id: string;

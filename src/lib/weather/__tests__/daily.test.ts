@@ -81,7 +81,7 @@ describe('aggregateDaily', () => {
       7,
     );
     expect(days[0].humidity).toBe(51); // 50.5 rounds
-    expect(days[0].windSpeedMs).toBe(1.5); // raw m/s — rounding happens after unit conversion
+    expect(days[0].windSpeedMs).toBe(1.5); // raw m/s: rounding happens after unit conversion
   });
 
   it('caps output at maxDays in first-seen date order', () => {

@@ -25,7 +25,7 @@ function makeEntry(team: ReturnType<typeof makeTeam> & { rank?: number }, stats:
 }
 
 // ---------------------------------------------------------------------------
-// parseStandings — flat structure (no conferences)
+// parseStandings: flat structure (no conferences)
 // ---------------------------------------------------------------------------
 describe('parseStandings', () => {
   it('keeps a college team\'s AP rank (team.rank) and ignores an out-of-range one', () => {
@@ -132,7 +132,7 @@ describe('parseStandings', () => {
     expect(result[0].league).toBe('EPL');
     expect(result[0].entries).toHaveLength(2);
 
-    // Sorted by playoffSeed (none) then points desc — Arsenal first
+    // Sorted by playoffSeed (none) then points desc: Arsenal first
     const arsenal = result[0].entries[0];
     expect(arsenal.team).toBe('Arsenal');
     expect(arsenal.teamAbbr).toBe('ARS');
@@ -183,7 +183,7 @@ describe('parseStandings', () => {
     expect(result).toHaveLength(2);
     expect(result[0].name).toBe('Eastern Conference');
     expect(result[0].entries).toHaveLength(2);
-    // Sorted by playoffSeed — BOS (seed 1) before NY (seed 2)
+    // Sorted by playoffSeed: BOS (seed 1) before NY (seed 2)
     expect(result[0].entries[0].teamAbbr).toBe('BOS');
     expect(result[0].entries[0].playoffSeed).toBe(1);
     expect(result[1].name).toBe('Western Conference');
@@ -258,7 +258,7 @@ describe('parseStandings', () => {
     expect(fla.streak).toBe('W3');
   });
 
-  it('applies soccer postProcess — winPct from points/gamesPlayed', () => {
+  it('applies soccer postProcess: winPct from points/gamesPlayed', () => {
     const data = {
       name: 'MLS',
       standings: {
@@ -406,7 +406,7 @@ describe('groupByConference', () => {
     expect(conferenced).toHaveLength(1);
     expect(conferenced[0].name).toBe('AFC');
     expect(conferenced[0].entries).toHaveLength(3);
-    // Re-ranked by winPct — KC (14-3) first
+    // Re-ranked by winPct: KC (14-3) first
     expect(conferenced[0].entries[0].teamAbbr).toBe('KC');
   });
 

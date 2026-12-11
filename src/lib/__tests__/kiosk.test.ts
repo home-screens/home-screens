@@ -176,7 +176,7 @@ describe('applyDisplaySettings', () => {
 
   type Callback = (err: Error | null, stdout?: string, stderr?: string) => void;
 
-  /** Simulate execFile — call (cmd, args, opts, callback) */
+  /** Simulate execFile: call (cmd, args, opts, callback) */
   function mockExec(result: Error | null = null) {
     mockExecFile.mockImplementation((_cmd: unknown, _args: unknown, _opts: unknown, cb: unknown) => {
       (cb as Callback)(result, '', '');

@@ -8,7 +8,7 @@ import { formatDuration, formatShortDuration, type UnitValue } from '@/lib/durat
  *
  * The regression: the key concatenated the four `*Display` slots with no
  * delimiter, and each slot is either `'always'` or `''`. So every unit set of
- * the same size collided — `['hours','minutes']`, `['minutes','seconds']` and
+ * the same size collided: `['hours','minutes']`, `['minutes','seconds']` and
  * `['days','hours']` all keyed to `en-US|alwaysalways`. The first formatter
  * constructed then served all of them, marking units the caller never asked for
  * as `always` and leaving the caller's real units on the default `auto`, which

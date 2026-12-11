@@ -16,12 +16,12 @@ export interface ThrottledInfo {
 }
 
 export interface HardwareStats {
-  /** /sys/firmware/devicetree/base/model — null on non-Pi systems. */
+  /** /sys/firmware/devicetree/base/model: null on non-Pi systems. */
   piModel: string | null;
-  /** /proc/cpuinfo "model name" — null if unavailable. */
+  /** /proc/cpuinfo "model name": null if unavailable. */
   cpuModel: string | null;
   cpuCores: number;
-  /** /sys/class/thermal/thermal_zone0/temp in degrees Celsius — null on macOS / non-Pi. */
+  /** /sys/class/thermal/thermal_zone0/temp in degrees Celsius; null on macOS / non-Pi. */
   cpuTempC: number | null;
   load1: number;
   load5: number;
@@ -36,7 +36,7 @@ export interface HardwareStats {
    * Whether this Pi is on the self-updating path for its shell layer (kiosk
    * launcher, splash, reporter, systemd units). False both for a Pi flashed
    * before self-update existed and for a reporter old enough not to send the
-   * field at all — either way the editor's answer is the same: offer the
+   * field at all; either way the editor's answer is the same: offer the
    * one-line bootstrap command.
    */
   kioskUpdater: boolean;
@@ -68,9 +68,9 @@ export interface BrowserStats {
   viewportHeight: number;
   devicePixelRatio: number;
   hardwareConcurrency: number | null;
-  /** navigator.deviceMemory (GB) — undefined/null in many browsers. */
+  /** navigator.deviceMemory (GB); undefined/null in many browsers. */
   deviceMemory: number | null;
-  /** WebGL UNMASKED_RENDERER_WEBGL value — null when WebGL is unavailable. */
+  /** WebGL UNMASKED_RENDERER_WEBGL value: null when WebGL is unavailable. */
   webglRenderer: string | null;
   reportedAt: string;
 }
@@ -167,7 +167,7 @@ export function validateHardwareStats(input: unknown): HardwareStats | null {
     throttled: validateThrottled(o.throttled),
     memoryTotal, memoryFree, diskTotal, diskFree,
     // Both are lenient by design: a reporter predating self-update omits
-    // them, and that payload must still be accepted — rejecting it would
+    // them, and that payload must still be accepted; rejecting it would
     // knock the Stats page offline for exactly the Pis that most need the
     // migration prompt.
     kioskUpdater: Boolean(o.kioskUpdater),

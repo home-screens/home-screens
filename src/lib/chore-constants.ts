@@ -4,7 +4,7 @@ import type { TranslateFn } from '@/i18n/types';
 // ── Chore frequency & rotation values (shared across editor + remote) ────
 //
 // Only the canonical `value` is exported. The previous `label` field was
-// dead — every consumer (`ChoresManageView`, `ChoreChartModal`) resolves
+// dead: every consumer (`ChoresManageView`, `ChoreChartModal`) resolves
 // labels through `frequencyLabelMap[opt.value]` / `rotationLabelMap[opt.value]`,
 // which read from the active locale dictionary instead of the constant.
 

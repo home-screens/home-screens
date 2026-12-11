@@ -7,7 +7,7 @@ const ENTITY_MAP: Record<string, string> = {
   nbsp: ' ',
 };
 
-// Max Unicode code point — `String.fromCodePoint` throws RangeError above this.
+// Max Unicode code point; `String.fromCodePoint` throws RangeError above this.
 const MAX_CODE_POINT = 0x10ffff;
 
 function decodeNumericEntity(literal: string, code: number): string {
@@ -20,7 +20,7 @@ function decodeNumericEntity(literal: string, code: number): string {
  *
  * ICS DESCRIPTION fields are nominally plain text but commonly contain inline
  * HTML (`<p>…</p>`, `<br>`, entity references). This converts block-level breaks
- * to real newlines, strips remaining tags, decodes common entities, and trims —
+ * to real newlines, strips remaining tags, decodes common entities, and trims,
  * so callers can render with `whitespace-pre-line` and let CSS handle wrapping.
  *
  * Output is **plain text only**. Never feed it to `dangerouslySetInnerHTML` or a

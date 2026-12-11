@@ -212,7 +212,7 @@ describe('isSafeExternalUrl', () => {
   });
 
   it('blocks when ANY resolved address is internal (multi-A response)', async () => {
-    // First address is public, second is private — must reject
+    // First address is public, second is private; must reject
     mockResolve(['8.8.8.8', '192.168.1.10']);
     expect(await isSafeExternalUrl('https://mixed.attacker.com/')).toBe(false);
   });
@@ -247,7 +247,7 @@ describe('isSafeExternalUrl', () => {
     expect(await isSafeExternalUrl('http://nonexistent.example/')).toBe(false);
   });
 
-  it('always re-resolves (no cache — closes the DNS rebinding window)', async () => {
+  it('always re-resolves (no cache; closes the DNS rebinding window)', async () => {
     // Regression: a previous version cached resolved addresses for 60s,
     // which let an attacker present a public IP on the first lookup and
     // rebind to a private IP for the next 60 seconds while subsequent
@@ -273,8 +273,8 @@ describe('isSafeLocalOrExternalUrl (localNetwork permission)', () => {
     expect(await isSafeLocalOrExternalUrl('https://api.example.com/data')).toBe(true);
   });
 
-  it('allows RFC1918 10/8 hosts — the whole point of the relaxed check', async () => {
-    // homeassistant.local style — literal private IP
+  it('allows RFC1918 10/8 hosts: the whole point of the relaxed check', async () => {
+    // homeassistant.local style: literal private IP
     expect(await isSafeLocalOrExternalUrl('http://10.0.0.5:8123/api/')).toBe(true);
   });
 
@@ -297,14 +297,14 @@ describe('isSafeLocalOrExternalUrl (localNetwork permission)', () => {
     expect(await isSafeLocalOrExternalUrl('http://homeassistant.local:8123/api/')).toBe(true);
   });
 
-  it('allows IPv6 ULA (fc00::/7) — HA over IPv6 LAN', async () => {
+  it('allows IPv6 ULA (fc00::/7): HA over IPv6 LAN', async () => {
     mockResolve(['fd12:3456:789a::1']);
     expect(await isSafeLocalOrExternalUrl('http://ha.v6.local/')).toBe(true);
   });
 
   // ── Allowed because localNetwork means "trusted local box too" ──────────
 
-  it('allows loopback 127/8 — single-box installs (HA + HS on same host)', async () => {
+  it('allows loopback 127/8: single-box installs (HA + HS on same host)', async () => {
     expect(await isSafeLocalOrExternalUrl('http://127.0.0.1:8123/')).toBe(true);
     expect(await isSafeLocalOrExternalUrl('http://localhost:8123/')).toBe(true);
   });
@@ -342,7 +342,7 @@ describe('isSafeLocalOrExternalUrl (localNetwork permission)', () => {
   });
 
   it('re-validates every resolved address (multi-A response)', async () => {
-    // First public, second is the cloud metadata IP — must reject
+    // First public, second is the cloud metadata IP; must reject
     mockResolve(['8.8.8.8', '169.254.169.254']);
     expect(await isSafeLocalOrExternalUrl('http://mixed.example/')).toBe(false);
   });

@@ -6,7 +6,7 @@ import type { ScreenConfiguration } from '@/types/config';
  * New shell-layer files on a spoke don't reach the screen until Chromium
  * restarts, and a restart is a visible black flash. The spoke could decide
  * this for itself, but it would be guessing: sleep schedules and live display
- * state live on the hub. So the hub answers and the spoke obeys — which also
+ * state live on the hub. So the hub answers and the spoke obeys, which also
  * means the policy can change later without touching a single Pi.
  *
  * The launcher-run update path ignores this entirely; it is by definition
@@ -31,7 +31,7 @@ export interface RestartAdviceInput {
 
 /**
  * The hour of `now` in `timezone`, 0-23. Falls back to the host's local hour
- * for an absent or unparseable zone — the same forgiving posture the rest of
+ * for an absent or unparseable zone, the same forgiving posture the rest of
  * the scheduling code takes, since a bad timezone string should degrade the
  * restart window, not throw inside an API route.
  */
@@ -52,7 +52,7 @@ export function hourInTimezone(now: Date, timezone?: string): number {
 }
 
 export function computeRestartAdvised(input: RestartAdviceInput): boolean {
-  // A sleeping display's screen is already dark — a restart there is free.
+  // A sleeping display's screen is already dark; a restart there is free.
   if (input.displayState === 'asleep') return true;
 
   // A display that never sleeps has no free moment, so fall back to the hours

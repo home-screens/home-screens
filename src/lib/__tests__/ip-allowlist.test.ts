@@ -79,7 +79,7 @@ describe('isIpAllowed', () => {
 
   // Fail-safe behavior: garbage in the allowlist must never match any IP.
   // A hand-edited auth.json with a typo like "foo/24" should not silently
-  // grant access — it should be skipped as an invalid entry.
+  // grant access: it should be skipped as an invalid entry.
   describe('fail-safe: garbage entries are skipped', () => {
     it('skips non-IP entries without matching anything', () => {
       expect(isIpAllowed('192.168.1.1', ['foo/24'])).toBe(false);

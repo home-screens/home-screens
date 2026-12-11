@@ -10,10 +10,10 @@ import { readConfigCached } from './config-cache';
  * and `config.ts` invalidates it on every write so a just-adopted display's
  * first report is accepted.
  *
- * Returns null when in legacy single-display mode (no `displays` array OR
- * empty array) — the caller decides what legacy-mode authorization means.
+ * Returns null when in single-display mode (no `displays` array OR
+ * empty array); the caller decides what single-display authorization means.
  * An unreadable config also returns null, which for the hw-stats caller
- * means falling back to legacy semantics: displayId `main` is ACCEPTED
+ * means falling back to single-display semantics: displayId `main` is ACCEPTED
  * (fail-open for that one id, matching pre-cache behavior), every other id
  * is rejected. If that trade ever changes, change it in
  * `requireAdoptedDisplay`, not by throwing here.

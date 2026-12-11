@@ -3,20 +3,20 @@
  *
  * Threat model: everything else in this app assumes that if you are on the
  * LAN you are trusted, which is a deliberate trade-off for a password-less
- * install. This gate covers the case that assumption does NOT cover — an
+ * install. This gate covers the case that assumption does NOT cover: an
  * attacker who is not on the network at all.
  *
  * A page on any origin can make a browser inside the house issue a request to
  * the hub. `POST` with `Content-Type: text/plain` is a CORS-*simple* request:
  * no preflight, so nothing stops it leaving the browser, and Next parses the
  * body as JSON regardless of the declared type. The attacker cannot read the
- * response — same-origin policy still applies — but they do not need to. The
+ * response (same-origin policy still applies) but they do not need to. The
  * write lands. Demonstrated against `POST /api/backup`, which took over
  * `data/auth.json` with an attacker-chosen password hash.
  *
  * The defence is the `Origin` header, which browsers set on every
  * cross-origin request and which page JavaScript cannot forge. Absence means
- * "not a browser" — curl, `scripts/reporter.sh`, server-to-server — and is
+ * "not a browser" (curl, `scripts/reporter.sh`, server-to-server) and is
  * allowed, because a browser attack cannot produce an origin-less request.
  *
  * Deliberately NOT applied to GET/HEAD: same-origin policy already prevents
@@ -67,7 +67,7 @@ export interface OriginCheckInput {
    * header. Setting `X-Forwarded-Host` from page JavaScript forces a
    * preflight, which has no CORS response to satisfy it and never sends the
    * real request. So an attacker cannot use this field to talk their way past
-   * the check — only a real proxy can populate it.
+   * the check; only a real proxy can populate it.
    */
   forwardedHost: string | null;
   /** Extra allowed hosts from `parseAllowedOrigins`. */

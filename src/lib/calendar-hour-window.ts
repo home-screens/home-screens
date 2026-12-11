@@ -20,7 +20,7 @@ export interface HourWindow {
  * that is next always renders at full size instead of shrinking into a
  * 6 AM to 10 PM slab where the evening is a sliver. The window clamps to the
  * day (never before 0, never past 24) and falls back to the fixed hours when
- * today is not on screen — a schedule anchored to next weekend has no "now"
+ * today is not on screen; a schedule anchored to next weekend has no "now"
  * to follow, and a window that slid with a clock the board doesn't show
  * would cut across days it doesn't belong to.
  */

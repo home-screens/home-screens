@@ -39,7 +39,7 @@ export interface ImmichAsset {
   isFavorite: boolean;
   /**
    * Nominally "H:MM:SS.mmm" for videos and "0:00:00.00000" or absent for
-   * images, but real servers have returned non-string values — always go
+   * images, but real servers have returned non-string values; always go
    * through parseImmichDurationMs, never assume string.
    */
   duration?: unknown;
@@ -48,7 +48,7 @@ export interface ImmichAsset {
 /**
  * Parse Immich's "H:MM:SS.mmm" duration string into milliseconds.
  * Returns null for absent, malformed, or zero durations. Accepts `unknown`
- * because real servers have returned non-string values here — anything that
+ * because real servers have returned non-string values here; anything that
  * isn't a parseable string is treated as "duration not reported" rather than
  * guessed at (a bare number's unit is ambiguous), since durationMs is
  * optional metadata and the slideshow cap paces playback regardless.

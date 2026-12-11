@@ -71,7 +71,7 @@ describe('formatLastSeen', () => {
 
 describe('formatUptime', () => {
   it('returns "0m" for 0 seconds (minutes part is always shown)', () => {
-    // The docstring says "42m" is the minimum shape — the minute part is
+    // The docstring says "42m" is the minimum shape; the minute part is
     // never elided even when the count is zero.
     expect(formatUptime(0)).toBe('0m');
   });
@@ -96,7 +96,7 @@ describe('formatUptime', () => {
   });
 
   it('shows days and minutes past a day (hours elided when zero)', () => {
-    // "1d 0m" not "1d 0h 0m" — both `d` and `h` segments are gated on
+    // "1d 0m" not "1d 0h 0m"; both `d` and `h` segments are gated on
     // `> 0`, so only the minute part (which is always shown) fills the
     // middle when intermediate segments happen to be zero. Document the
     // quirk so a future "always show all three" tweak has to consciously
@@ -106,7 +106,7 @@ describe('formatUptime', () => {
   });
 
   it('drops a zero-hour segment even when days are present', () => {
-    // Same gate: `if (h > 0)` — so "1d 0m" with no "0h" in between. This
+    // Same gate: `if (h > 0)`, so "1d 0m" with no "0h" in between. This
     // keeps the docstring's "2d 3h 15m" / "5h 12m" / "42m" set honest.
     expect(formatUptime(86400 + 5 * 60)).toBe('1d 5m');
   });
@@ -114,7 +114,7 @@ describe('formatUptime', () => {
 
 describe('formatAge', () => {
   it('renders sub-second as "<1s"', () => {
-    // Different shape than formatLastSeen — this one is for "age" labels
+    // Different shape than formatLastSeen; this one is for "age" labels
     // where the caller appends context, and bursty polling regularly
     // produces sub-second ages.
     expect(formatAge(0)).toBe('<1s');
@@ -139,7 +139,7 @@ describe('formatAge', () => {
   });
 
   it('keeps the shape "Nh Mm" for very long ages (no day rollover)', () => {
-    // formatAge intentionally never rolls over to days — the contexts
+    // formatAge intentionally never rolls over to days; the contexts
     // that use it (recent viewport reports, status freshness) don't
     // meaningfully span multi-day intervals. Locking in the shape so a
     // future "cleaner for long ages" tweak doesn't silently switch the

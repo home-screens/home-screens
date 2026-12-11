@@ -26,7 +26,7 @@ export const FALLBACK_ICON: WeatherIconName = 'thermometer';
 
 // ── OpenWeatherMap ─────────────────────────────────────────────────────
 // OWM encodes day/night in the icon code itself ('01d' / '01n') so no
-// dayNightSwap needed — the map already has both variants.
+// dayNightSwap needed: the map already has both variants.
 
 export const OWM_ICON_MAP: Record<string, WeatherIconName> = {
   '01d': 'sun',           '01n': 'moon',
@@ -58,7 +58,7 @@ export const PIRATE_ICON_MAP: Record<string, WeatherIconName> = {
 
 // ── WeatherAPI (code → intermediate-or-final) ───────────────────────────
 // `weatherApiCodeToIcon` resolves the two day/night-sensitive intermediates
-// ('clear' / 'partly-cloudy') internally — callers don't need a separate swap.
+// ('clear' / 'partly-cloudy') internally; callers don't need a separate swap.
 
 type WeatherAPIIntermediate = WeatherIconName | 'clear' | 'partly-cloudy';
 
@@ -117,7 +117,7 @@ export function wmoCodeToIcon(code: number, isDay: boolean): WeatherIconName {
 // ── NOAA-style English keyword matcher ─────────────────────────────────
 // NOAA returns "Mostly Sunny", "Partly Cloudy with Scattered Thunderstorms",
 // etc. This matcher is also a reasonable last-resort fallback for any other
-// provider when handed a description but no recognized code — callers can
+// provider when handed a description but no recognized code; callers can
 // opt-in by passing a description string to their own lookup layer.
 
 export function inferIconFromText(description: string, isDay: boolean): WeatherIconName {

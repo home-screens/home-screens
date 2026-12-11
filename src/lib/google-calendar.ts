@@ -11,7 +11,7 @@ import { logger } from '@/lib/logger';
 
 const log = logger('google-calendar');
 
-/** Google's built-in read-only calendar of contact birthdays — a fixed, well-known id. */
+/** Google's built-in read-only calendar of contact birthdays, a fixed, well-known id. */
 const GOOGLE_BIRTHDAYS_CALENDAR_ID = 'addressbook#contacts@group.v.calendar.google.com';
 
 /** Google's per-page maximum. Fewer round trips for the same events. */
@@ -169,7 +169,7 @@ export async function fetchCalendarEvents(
     calendarIds,
     async (calendarId) => {
       // Google returns one *page* of events: 250 by default, 2500 at most,
-      // with `nextPageToken` set whenever more remain — and it may return a
+      // with `nextPageToken` set whenever more remain, and it may return a
       // short page even under the limit, so the token is the only reliable
       // "that's all" signal. Without this loop the tail of the window is
       // silently dropped: `orderBy: 'startTime'` is ascending, so a busy

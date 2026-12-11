@@ -7,7 +7,7 @@
  * methods return values matching the configured IANA timezone.
  *
  * Locale-aware helpers (`formatTimeInTZ`, `formatDateInTZ`) accept an
- * optional `locale` argument — defaults to `DEFAULT_LOCALE` (en-US) so
+ * optional `locale` argument, defaults to `DEFAULT_LOCALE` (en-US) so
  * legacy callers continue to work without code changes. Internal Intl
  * helpers that only need part extraction (`createTZDate`,
  * `parseDateInTZ`) keep using `'en-US'` because the part values are
@@ -20,7 +20,7 @@ import { DAY_MS, isoUtcMs } from './iso-date';
 
 /**
  * Curated list of common IANA zones used as the shared source of truth for
- * every timezone picker UI — both the clock module's world-zones selector
+ * every timezone picker UI: both the clock module's world-zones selector
  * and the settings-page fallback when `Intl.supportedValuesOf('timeZone')`
  * is unavailable. Keeping both surfaces on one list avoids the "clock has
  * Sydney but settings doesn't" drift a previous audit caught.
@@ -93,12 +93,12 @@ export function isPlaceTimezone(zone: string): boolean {
 
 /**
  * Full IANA zone list for pickers: `Intl.supportedValuesOf('timeZone')` when
- * the runtime supports it, COMMON_TIMEZONES otherwise — the fallback contract
+ * the runtime supports it, COMMON_TIMEZONES otherwise; the fallback contract
  * the settings Location page established.
  *
  * The Intl list is unioned with COMMON_TIMEZONES and 'UTC' (which the Intl
- * list omits): a runtime's ICU may canonicalize to legacy aliases — Chromium
- * has served "Asia/Calcutta" with no "Asia/Kolkata" — and a user typing the
+ * list omits): a runtime's ICU may canonicalize to legacy aliases: Chromium
+ * has served "Asia/Calcutta" with no "Asia/Kolkata", and a user typing the
  * modern id must still find the zone. Both ids of an alias pair are valid
  * IANA names, so on such runtimes both simply appear and both work.
  */
@@ -256,8 +256,8 @@ export function toTZWallTime(date: Date, timezone?: string): Date {
 
   try {
     // 'en-US' is intentional: `formatToParts` is consumed as integers
-    // (parseInt below), so we need a locale that emits ASCII digits
-    // — Arabic/Indic locales would emit non-Latin numerals that break
+    // (parseInt below), so we need a locale that emits ASCII digits;
+    // Arabic/Indic locales would emit non-Latin numerals that break
     // parseInt. This is locale-INDEPENDENT machine extraction, not
     // user-facing formatting.
     let formatter = wallTimeFormatters.get(timezone);
@@ -282,7 +282,7 @@ export function toTZWallTime(date: Date, timezone?: string): Date {
     const hour = get('hour') === 24 ? 0 : get('hour');
     return new Date(get('year'), get('month') - 1, get('day'), hour, get('minute'), get('second'));
   } catch {
-    // Invalid timezone string — fall back to the input unchanged
+    // Invalid timezone string: fall back to the input unchanged
     return date;
   }
 }
@@ -396,7 +396,7 @@ export function withHouseholdTimezone<S extends { timezone?: string }>(
  * hour.
  *
  * All three are required on purpose. This function used to default `locale` to
- * en-US and `hour12` to true, so the obvious call — `formatTimeInTZ(date, tz)` —
+ * en-US and `hour12` to true, so the obvious call (`formatTimeInTZ(date, tz)`)
  * silently produced American 12-hour output regardless of the household's
  * language or its 12/24 setting. Two modules were written that way and nothing
  * pointed at them. Required fields make the compiler do the pointing.
@@ -552,7 +552,7 @@ export function formatTimeInTZ(date: Date, fmt: ClockFormat): string {
  * when `date` is a real UTC instant and the module has a configured timezone,
  * otherwise the Pi's OS timezone leaks into the displayed string.
  *
- * `locale` is the BCP-47 tag used for the Intl formatter — defaults to
+ * `locale` is the BCP-47 tag used for the Intl formatter; defaults to
  * `DEFAULT_LOCALE` (en-US). Pass the value from `useFormattingLocale()`
  * (client) or from `settings.formattingLocale` (server) for
  * locale-aware output.
@@ -570,7 +570,7 @@ export function formatDateInTZ(
       ...(timezone ? { timeZone: timezone } : {}),
     });
   } catch {
-    // Invalid timezone — format without timezone override
+    // Invalid timezone: format without timezone override
     return date.toLocaleDateString(locale, options);
   }
 }

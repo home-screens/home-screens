@@ -8,9 +8,9 @@
  * redirect hop and caps the body.
  *
  * Two layers of defense:
- *  1. Fast-path string check (`isBlockedHost`) — rejects obvious literal
+ *  1. Fast-path string check (`isBlockedHost`): rejects obvious literal
  *     private/loopback addresses (IPv4 and IPv6) without a DNS round-trip.
- *  2. DNS-resolved check (`isSafeExternalUrl`) — resolves the hostname and
+ *  2. DNS-resolved check (`isSafeExternalUrl`): resolves the hostname and
  *     validates EVERY resulting IP against the same blocklist. Catches a
  *     public-looking name such as `evil.com` that resolves to `127.0.0.1`.
  *
@@ -71,7 +71,7 @@ export function isAllowedDomain(url: string, allowedDomains: string[], allowLan:
  * URLs. Handles IPv4 dotted-decimal, bracketed IPv6, and bare IPv6 (which
  * is what `dns.lookup` returns for AAAA records).
  *
- * For DNS names, this returns false on its own — use `isSafeExternalUrl`
+ * For DNS names, this returns false on its own; use `isSafeExternalUrl`
  * to validate after resolution.
  */
 export function isBlockedHost(hostname: string): boolean {
@@ -145,11 +145,11 @@ export async function isSafeExternalUrl(url: string): Promise<boolean> {
 //
 //   Still blocked:
 //     - AWS/GCP/Azure cloud metadata endpoints (169.254.169.254, fd00:ec2::254)
-//     - Unspecified addresses (0.0.0.0, ::) — routable to anything
+//     - Unspecified addresses (0.0.0.0, ::): routable to anything
 //     - Invalid / empty hosts
 //
 //   Now allowed (user consented via `localNetwork` permission):
-//     - Loopback (127/8, ::1) — single-box installs (HA + HS on same host)
+//     - Loopback (127/8, ::1): single-box installs (HA + HS on same host)
 //     - RFC1918 private (10/8, 172.16/12, 192.168/16)
 //     - Link-local / APIPA (169.254/16, except the metadata IP)
 //     - IPv6 ULA (fc00::/7) and link-local (fe80::/10)
@@ -167,7 +167,7 @@ function isBlockedHostForLan(hostname: string): boolean {
   }
   const parts = hostname.split('.').map(Number);
   if (parts.length === 4 && parts.every((n) => !isNaN(n))) {
-    // Cloud metadata — always blocked regardless of permission
+    // Cloud metadata: always blocked regardless of permission
     if (parts[0] === 169 && parts[1] === 254 && parts[2] === 169 && parts[3] === 254) return true;
   }
   return false;

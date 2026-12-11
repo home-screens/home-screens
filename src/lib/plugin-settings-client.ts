@@ -4,7 +4,7 @@
 // shared by the plugin manager's settings form (PluginSettingsSection) and
 // the SDK's `setPluginSettings` (plugin ConfigSections saving connection
 // values inline). Keeping both callers on this helper guarantees the plugin
-// store map is always updated with exactly what the server stored — the
+// store map is always updated with exactly what the server stored; the
 // route's sanitizer drops keys the on-disk schema doesn't declare, and a
 // silent divergence between disk and store would resurface as "saved but
 // nothing changed".
@@ -20,7 +20,7 @@ export type SavePluginSettingsResult =
 /**
  * Replace a plugin's stored settings object. On success the returned
  * `settings` are what the server actually stored, already pushed into the
- * plugin store's settings map (no bundle reload — providers and module
+ * plugin store's settings map (no bundle reload; providers and module
  * instances see the new values as a prop/snapshot change).
  */
 export async function savePluginSettings(

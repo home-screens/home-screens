@@ -38,7 +38,7 @@ import {
 } from 'lucide-react';
 
 /**
- * Curated icon map — ~120 icons covering common categories.
+ * Curated icon map: ~120 icons covering common categories.
  * Importing all ~1400 Lucide icons would add ~200KB.
  * Unknown icon names fall back to Puzzle.
  */

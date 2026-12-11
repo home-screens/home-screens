@@ -285,7 +285,7 @@ export function resolveDayDecor(
  * rendering: source filter → title filter → event rules → one copy of each
  * public holiday (`dropDuplicateHolidays`) → optional upcoming-only
  * narrowing. `now` is only read by rules that match `past`
- * and by the cutoff compare — when neither applies, callers pass a stable
+ * and by the cutoff compare; when neither applies, callers pass a stable
  * stand-in so their memo keys don't churn on the 60s clock tick (the rules
  * pass mints new event objects, which would thrash memoized renderers).
  */
@@ -322,7 +322,7 @@ export function selectCalendarEvents(
 /**
  * Day-rule decor for one day cell / header, shared by both calendar
  * modules. The auto tint is stronger on dark surfaces, where a light wash
- * reads as nothing — the compact module always renders on its dark card,
+ * reads as nothing: the compact module always renders on its dark card,
  * so it passes `isDark: true`.
  */
 export function dayDecorFor(

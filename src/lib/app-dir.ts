@@ -43,7 +43,7 @@ function resolve(): string {
 
 /**
  * Resolved once per process, at first use. Callers hold module-level constants
- * built from this, so resolution happens at server start — before any release
+ * built from this, so resolution happens at server start, before any release
  * swap can move the working directory out from under it.
  */
 let cached: string | null = null;
@@ -58,7 +58,7 @@ export function appScriptPath(...segments: string[]): string {
   return path.join(getAppDir(), 'scripts', ...segments);
 }
 
-/** Test seam — drops the memoized answer. */
+/** Test seam: drops the memoized answer. */
 export function __resetAppDirForTests(): void {
   cached = null;
 }

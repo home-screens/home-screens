@@ -32,7 +32,7 @@ function makeScreen(id: string, overrides?: Partial<Screen>): Screen {
 
 // Mirrors `makeDate` in schedule.test.ts so both files agree on day-of-week
 // numbering and use the same local-time construction (the production
-// `useTZClock` returns a "shifted local Date" — `now.getDay()` /
+// `useTZClock` returns a "shifted local Date"; `now.getDay()` /
 // `now.getHours()` consume the local-time getters, so tests must build dates
 // the same way).
 // 2026-03-08 is a Sunday (day 0).
@@ -80,7 +80,7 @@ describe('screen scheduling integration', () => {
   });
 
   it('falls back to all enabled screens when the schedule filter empties the set', () => {
-    // This is the "never show a blank kiosk" safety — Plan task 2.
+    // This is the "never show a blank kiosk" safety.
     const screens: Screen[] = [
       makeScreen('A', {
         schedule: { daysOfWeek: [1, 2, 3, 4, 5], startTime: '06:00', endTime: '09:00' },
@@ -185,7 +185,7 @@ describe('screen scheduling integration', () => {
   });
 
   it('a currentIndex pointing past the resolved set would be clamped', () => {
-    // Documents the clamp invariant from ScreenRotator.tsx — the rotator uses
+    // Documents the clamp invariant from ScreenRotator.tsx; the rotator uses
     // this formula directly; see src/components/display/ScreenRotator.tsx (safeIndex).
     const resolvedLength = 2;
     const staleIndex = 3;
@@ -213,7 +213,7 @@ describe('screen scheduling integration', () => {
     expect(before.map((s) => s.id)).toEqual(['A', 'B', 'C']);
     const wasOnIndex = 2;
 
-    // Clock ticks past 10:00 — C drops out, leaving [A, B].
+    // Clock ticks past 10:00: C drops out, leaving [A, B].
     const after = resolveDisplayedScreens(screens, undefined, undefined, makeDate(3, 10, 30));
     expect(after.map((s) => s.id)).toEqual(['A', 'B']);
 

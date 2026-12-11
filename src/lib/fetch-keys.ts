@@ -11,7 +11,7 @@ import { PHOTO_SOURCE_MEDIA_PATH, canPlayVideo, clampPhotoCount, normalizePhotoS
 import type { TrafficRoute } from '@/types/config';
 
 // Typed config interfaces lack index signatures, making Record<string, unknown>
-// incompatible — `any` is an intentional variance escape for structural compatibility.
+// incompatible; `any` is an intentional variance escape for structural compatibility.
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type AnyConfig = Record<string, any>;
 
@@ -168,7 +168,7 @@ export function isLibraryListUrl(url: string): boolean {
 /**
  * The standalone video module resolves its library file through the media
  * API's `file=` point lookup (not a direct serve URL) because that's where
- * `mt` auth tokens are minted — a bare <video src> cannot send the display
+ * `mt` auth tokens are minted; a bare <video src> cannot send the display
  * Bearer header. URL-sourced videos need no fetch.
  */
 export function videoModuleUrl(config: AnyConfig): string | null {

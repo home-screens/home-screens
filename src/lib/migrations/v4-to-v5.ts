@@ -1,5 +1,5 @@
 /**
- * Migration 005 — locale field added to GlobalSettings.
+ * Migration 005: locale field added to GlobalSettings.
  *
  * Pure version bump. The new `settings.locale` and `settings.formattingLocale`
  * fields are both optional and resolved at read time (defaulting to en-US),
@@ -12,6 +12,6 @@ import type { ScreenConfiguration } from '@/types/config';
 
 export const v4ToV5 = {
   version: 5,
-  description: 'Add optional locale to GlobalSettings (no field changes — defaults resolved at read time)',
+  description: 'Add optional locale to GlobalSettings (no field changes; defaults resolved at read time)',
   up: (config: ScreenConfiguration): ScreenConfiguration => ({ ...config, version: 5 }),
 };

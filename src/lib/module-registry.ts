@@ -86,7 +86,7 @@ export interface ModuleDefinition {
    *
    * A cardless module receives `style` and does nothing with it, so the whole
    * Style section is hidden in the editor and the card-only fields (the title
-   * strip) are dropped from defaultStyle at placement — nothing could render
+   * strip) are dropped from defaultStyle at placement; nothing could render
    * them. Plugins are bare too, but they are NOT cardless: they re-implement
    * the card from `style` themselves, so they keep the section.
    */
@@ -213,7 +213,7 @@ export interface ModuleDefinition {
    * True when the plugin exports a `stateProvider` (manifest `exports.stateProvider`):
    * the host mounts one instance per plugin, keyed on demand, independent of any
    * on-screen module instance. These `providesState` keys must stay discoverable
-   * even with zero instances placed — see `collectStateProviderKeys`.
+   * even with zero instances placed; see `collectStateProviderKeys`.
    */
   hasStateProvider?: boolean;
   // Plugin-specific fields
@@ -247,13 +247,13 @@ function registerModule(definition: ModuleDefinition): void {
 /**
  * Register a plugin module from its manifest. Resolves icon string → component
  * via lucide-resolver. `runtime` carries values that can't live in the static
- * JSON manifest — currently `deriveProvidedKeys`, a function exported by the
+ * JSON manifest: currently `deriveProvidedKeys`, a function exported by the
  * plugin's IIFE bundle for config-driven state-key derivation.
  *
  * This is the namespacing choke point for advertised state keys: runtime
  * publishes always go through `plugin:<id>:` (see the SDK's publishState), so
  * both static `providesState` keys and `deriveProvidedKeys` results are
- * prefixed the same way here — otherwise the editor's condition picker would
+ * prefixed the same way here; otherwise the editor's condition picker would
  * offer keys that can never exist in the store. Malformed entries are dropped
  * rather than trusted (the dev-plugin path skips validateManifest).
  */
@@ -279,7 +279,7 @@ export function registerPluginModule(
   const rawDerive = runtime?.deriveProvidedKeys;
   const deriveProvidedKeys = rawDerive
     ? (config: Record<string, unknown>): ProvidedStateKey[] =>
-        // Throws propagate — collectProvidedStateKeys try/catches third-party derivers.
+        // Throws propagate: collectProvidedStateKeys try/catches third-party derivers.
         namespaceEntries(rawDerive(config))
     : undefined;
 
@@ -438,7 +438,7 @@ export function resolveModuleDescription(type: ModuleType, t: TranslateFn): stri
 }
 
 /**
- * Extra words the palette search matches on top of the name — the terms a
+ * Extra words the palette search matches on top of the name: the terms a
  * parent actually types ("trash", "picture", "birthday"). Never rendered.
  */
 export function resolveModuleKeywords(type: ModuleType, t: TranslateFn): string {
@@ -673,7 +673,7 @@ const MODULE_DEFINITIONS: ModuleDefinition[] = [
     defaultStyle: FULLSCREEN_STYLE,
     fillsCanvas: true,
     // Gives the module hourly, forecast, minutely, alerts, units, locationName
-    // and coordinates in one shot — see module-props.ts `needsWeather`.
+    // and coordinates in one shot; see module-props.ts `needsWeather`.
     dataRequirements: ['weather'],
   },
   {
@@ -1491,7 +1491,7 @@ const MODULE_DEFINITIONS: ModuleDefinition[] = [
     category: 'Media & Display',
     // `style: 'solid'` + `iconName: 'star'` is guaranteed to render against
     // fa-solid-900.woff2. Do not change `style` to 'regular' here without
-    // first confirming the chosen icon ships in fa-regular-400.woff2 — a
+    // first confirming the chosen icon ships in fa-regular-400.woff2; a
     // mismatched style/icon combo renders the codepoint as fallback text.
     defaultConfig: {
       iconName: 'star',
@@ -1554,7 +1554,7 @@ const MODULE_DEFINITIONS: ModuleDefinition[] = [
     // 400×80 gives a comfortable 80px grab target on the editor canvas (the
     // grid is 20px; anything smaller than 2-3 cells is hard to drop accurately
     // and hard to drag once placed). The divider line renders thin at
-    // `thickness: 2` inside the box — matches how Notion-style HRs work
+    // `thickness: 2` inside the box, matches how Notion-style HRs work
     // (generous hit area, thin visible glyph).
     defaultSize: { w: 400, h: 80 },
     defaultStyle: { padding: 0, backgroundColor: 'transparent', backdropBlur: 0, borderWidth: 0, shadowSize: 0 },
@@ -1585,7 +1585,7 @@ const MODULE_DEFINITIONS: ModuleDefinition[] = [
   {
     type: 'quick-timer',
     takesTaps: true,
-    // "Show it on this display" has to resolve to a real id, and the legacy
+    // "Show it on this display" has to resolve to a real id, and the bare `/display`
     // route renders main inline, so the URL alone cannot say which.
     rendersAsDisplay: true,
     label: 'Quick Timer',

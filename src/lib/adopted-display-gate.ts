@@ -9,7 +9,7 @@ import { getAdoptedDisplayIds } from '@/lib/adopted-display-cache';
  *
  * These callers are bash scripts running on a different Pi, so they cannot
  * reasonably carry a display bearer token. Instead the displayId must appear
- * in `config.displays`, or be the literal `main` in legacy single-display
+ * in `config.displays`, or be the literal `main` in single-display
  * mode. The LAN is the trust boundary.
  *
  * Returns a 403 `NextResponse` to return directly, or `null` when the caller

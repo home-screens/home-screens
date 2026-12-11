@@ -16,7 +16,7 @@ function parseUrl(url: string): URL | null {
   }
 }
 
-/** Canonical form of a media URL with the `mt` token removed — for identity
+/** Canonical form of a media URL with the `mt` token removed, for identity
  *  comparison only, not for fetching. */
 export function stripMediaToken(url: string): string {
   const parsed = parseUrl(url);

@@ -62,7 +62,7 @@ export interface SuggestOptions {
  *   another will do.
  * - A slot with nothing sensible for it is left empty.
  *
- * @param weekDates — the ISO dates of the week to fill, in order
+ * @param weekDates the ISO dates of the week to fill, in order
  */
 export function generateRandomPlan(
   savedMeals: SavedMeal[],

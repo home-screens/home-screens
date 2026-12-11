@@ -4,7 +4,7 @@
 // in the registry (module-registry.ts), the component map (module-components.ts),
 // and the editor config sections (PropertyPanel.tsx). The component map and
 // CONFIG_SECTIONS are typed Record<BuiltinModuleType, ...>, so TypeScript
-// already enforces them against the union — this test closes the remaining
+// already enforces them against the union; this test closes the remaining
 // gap (the registry is a plain array the compiler can't check for coverage)
 // and catches drift at runtime even if a future refactor loosens the types.
 

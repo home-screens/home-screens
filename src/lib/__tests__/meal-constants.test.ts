@@ -87,7 +87,7 @@ describe('formatShortDayMonth', () => {
 
 describe('getLocalizedDayNames', () => {
   it('returns 7 entries indexed 0=Sunday … 6=Saturday', async () => {
-    // Preload the date-fns en-US bundle before reading sync — the sync
+    // Preload the date-fns en-US bundle before reading sync; the sync
     // variant falls back silently when the cache is cold.
     const names = getLocalizedDayNames('en-US', 'full');
     expect(names).toHaveLength(7);
@@ -125,7 +125,7 @@ describe('getLocalizedDayNames', () => {
     // the de-DE date-fns bundle, the names array must be German.
     const names = getLocalizedDayNames('de-DE', 'full');
     expect(names).toHaveLength(7);
-    // Sunday in German is "Sonntag", Saturday is "Samstag" — both
+    // Sunday in German is "Sonntag", Saturday is "Samstag"; both
     // distinct enough from English that an accidental fallback would
     // be obvious.
     expect(names[0]).toBe('Sonntag');
@@ -208,7 +208,7 @@ describe('getWeekDatesForRange', () => {
   });
 
   it('re-aligns when start is mid-week', () => {
-    // Pass a Wednesday — should still return the full week starting from Sunday
+    // Pass a Wednesday; should still return the full week starting from Sunday
     const dates = getWeekDatesForRange('2026-04-01', 'sunday');
     expect(dates[0]).toBe('2026-03-29'); // aligned to Sunday
     expect(dates[6]).toBe('2026-04-04');
@@ -534,7 +534,7 @@ describe('alignToWeekStart', () => {
   it('aligns Sunday → previous Monday in monday-start mode (no double-walk)', () => {
     // In Monday-start convention, a Sunday belongs to the *previous* week whose
     // start is the preceding Monday. So for Sun Apr 5 2026 the expected origin
-    // is Mon Mar 30 2026 — six days back, which is the mathematically correct
+    // is Mon Mar 30 2026, six days back, which is the mathematically correct
     // result of `((dow + 6) % 7) = 6` when dow = 0.
     //
     // Regression guard: the prior implementation computed this offset twice

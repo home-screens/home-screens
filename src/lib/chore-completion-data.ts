@@ -20,7 +20,7 @@ export const CHORE_COMPLETIONS_FILE = 'data/chore-completions.json';
 /**
  * Single store instance for data/chore-completions.json. Every reader and
  * writer (the /api/chores toggle route AND /api/backup restore) must go
- * through this module so they share one write queue — a raw fs write from
+ * through this module so they share one write queue; a raw fs write from
  * a second copy of this store would race the toggle route's updateAtomic
  * cycles and drop completions.
  */

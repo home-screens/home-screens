@@ -82,7 +82,7 @@ describe('device flow', () => {
     expect(saved.access_token).toBe('at-1');
     expect(saved.expiry_date).toBeGreaterThan(Date.now());
 
-    // The pending flow is consumed — a further poll no longer hits the token endpoint.
+    // The pending flow is consumed; a further poll no longer hits the token endpoint.
     mockFetch.mockClear();
     expect((await pollDeviceFlow()).state).toBe('idle');
     expect(mockFetch).not.toHaveBeenCalled();
@@ -314,7 +314,7 @@ describe('fetchThumbnail', () => {
   it('maps preview to the large thumbnail and thumbnail to medium', async () => {
     seedConnected();
     const bytes = new Uint8Array([1, 2, 3]);
-    // Fresh Response per call (like a real fetch) — a body is single-use and
+    // Fresh Response per call (like a real fetch); a body is single-use and
     // this test makes two fetchThumbnail calls.
     mockFetch.mockImplementation(async () => new Response(bytes, { status: 200, headers: { 'Content-Type': 'image/jpeg' } }));
 
@@ -328,7 +328,7 @@ describe('fetchThumbnail', () => {
 
   it('falls back to the original bytes when Graph has no thumbnail for the item', async () => {
     // Items Graph has not generated a thumbnail for still carry an image
-    // facet, so they reach the slideshow — without the fallback they would
+    // facet, so they reach the slideshow; without the fallback they would
     // sit blank for a whole slide interval.
     seedConnected();
     mockFetch.mockImplementation(async (url: string) => (
@@ -360,7 +360,7 @@ describe('fetchThumbnail', () => {
 
   it('does not fall back when the thumbnail call fails for any other reason', async () => {
     // Only a 404 means "no thumbnail exists". A 5xx is an outage, and
-    // fetchWithTimeout already retried it — pulling the original there would
+    // fetchWithTimeout already retried it; pulling the original there would
     // just move a transient failure onto the heavier endpoint.
     seedConnected();
     mockFetch.mockImplementation(async () => new Response(null, { status: 500 }));

@@ -19,13 +19,13 @@ interface OverlapInput {
 const MAX_VISIBLE_COLUMNS = 3; // columns mode: concurrent events beyond this are hidden
 const STACK_INDENT = 0.12;     // stacked mode: fraction indented per overlap level
 const MAX_STACK_LEVEL = 5;     // stacked mode: indent stops growing past this level
-const MAX_STACK_ZINDEX_LEVEL = 7; // stacked mode: z-index stops rising past this level — must stay below the NowLine's zIndex 10
+const MAX_STACK_ZINDEX_LEVEL = 7; // stacked mode: z-index stops rising past this level; must stay below the NowLine's zIndex 10
 
 /**
  * Split events (already sorted by start) into connected overlap clusters: a
  * run of events where each one starts before the furthest end reached so
  * far. Two clusters never share a moment, so each gets to size its own
- * columns — a lone 8 AM standup stays full width even when the evening has
+ * columns: a lone 8 AM standup stays full width even when the evening has
  * a three-way pile-up. Sizing the whole day off the day's worst moment is
  * what made every title on a mostly-empty day truncate.
  */

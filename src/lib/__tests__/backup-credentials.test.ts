@@ -146,7 +146,7 @@ describe('collectCredentials', () => {
   });
 
   // A grant that has expired but still holds a refresh token is exactly what a
-  // backup needs to carry — loadPluginTokens would drop it.
+  // backup needs to carry; loadPluginTokens would drop it.
   it('keeps a plugin grant that has only a refresh token left', async () => {
     await writeRaw(TOKENS_DIR, 'strava.json', { access_token: '', refresh_token: 'still-good' });
     const payload = await collectCredentials();
@@ -223,7 +223,7 @@ describe('planCredentialRestore', () => {
 
   // `payload.auth` is untrusted JSON only *typed* as AuthState. `{}` and `[]`
   // agree at "hash and salt both absent", so without a shape check they would
-  // be written verbatim — wiping cookieSecret, displayToken, sessionEpoch and
+  // be written verbatim: wiping cookieSecret, displayToken, sessionEpoch and
   // the IP allowlist in one go, and silently disabling the editor password.
   it.each([
     ['an empty object', {}],

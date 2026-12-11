@@ -1,6 +1,6 @@
 // Editor-side aggregation over plugin `searchStateKeys` exports: fan the
 // user's query out to every loaded plugin that implements search, sanitize
-// whatever comes back (third-party code — never trust shapes), and merge into
+// whatever comes back (third-party code: never trust shapes), and merge into
 // one deduped list for the condition builder's combobox. Plugins that throw,
 // hang, or return garbage contribute nothing; the builder then degrades to
 // the static `collectProvidedStateKeys` suggestions, same posture as that
@@ -14,7 +14,7 @@ import { logger } from '@/lib/logger';
 const log = logger('state-key-search');
 
 /** A plugin that hasn't answered in this long is treated as having no
- *  results — the panel must never wait on a dead upstream. */
+ *  results: the panel must never wait on a dead upstream. */
 const SEARCH_TIMEOUT_MS = 3_000;
 
 /** Per-plugin result cap passed as `opts.limit` and re-enforced after.
@@ -24,7 +24,7 @@ const SEARCH_LIMIT = 30;
 
 /** Per-plugin cap for the Available browse tab. The tab's own per-category
  *  preview (10 rows, "show more" behind it) is what keeps the page readable,
- *  so this constant no longer needs to ration what gets fetched — it should
+ *  so this constant no longer needs to ration what gets fetched; it should
  *  read as "fetch everything a real integration has," not a meaningful
  *  narrowing limit. Set high enough that no realistic integration is ever
  *  starved, kept finite only as a defensive ceiling against a pathological
@@ -69,8 +69,8 @@ function asShortString(value: unknown): string | undefined {
 
 /**
  * A string bounded to the bus value cap, dropping over-long values (same
- * reject-not-truncate posture as asShortString). Empty strings are allowed —
- * a key can legitimately hold '' — so only the upper bound is enforced.
+ * reject-not-truncate posture as asShortString). Empty strings are allowed
+ * (a key can legitimately hold ''), so only the upper bound is enforced.
  */
 function asBoundedValue(value: unknown): string | undefined {
   return typeof value === 'string' && value.length <= MAX_VALUE_LENGTH ? value : undefined;
@@ -172,7 +172,7 @@ export async function searchStateKeysAcrossPlugins(
           pluginName: plugin.manifest.name,
         }));
       } catch (err) {
-        // Third-party code — degrade to static suggestions, never break the panel.
+        // Third-party code: degrade to static suggestions, never break the panel.
         log.warn(`searchStateKeys failed for ${plugin.manifest.id}:`, err);
         return [];
       }

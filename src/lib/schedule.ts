@@ -171,7 +171,7 @@ export function scheduleShape(schedule: ModuleSchedule | undefined): 'repeat' | 
 }
 
 /**
- * Evaluate a module's shared-state visibility conditions. Pure — takes a
+ * Evaluate a module's shared-state visibility conditions. Pure: takes a
  * state snapshot, never touches the store. Returns true = visible.
  *
  * Semantics (see the ModuleVisibility type for rationale):
@@ -246,7 +246,7 @@ function hasUnknownKey(
     if (c.kind === 'and' || c.kind === 'or' || c.kind === 'not') {
       if (hasUnknownKey(c.conditions, states)) return true;
     } else if (c.kind === 'time') {
-      // A time condition has no shared-state key — it is always decidable
+      // A time condition has no shared-state key; it is always decidable
       // from the clock, never unknown, so it can't trip whenUnknown.
       continue;
     } else if (!states.has(c.sourceKey)) {
@@ -304,13 +304,13 @@ function evaluateCondition(
 /**
  * Three-valued evaluation of a condition list (top-level AND): `undefined`
  * means the value cannot be determined from the published keys. Kleene
- * semantics — an `or` with one known-true branch is definitively true even
+ * semantics: an `or` with one known-true branch is definitively true even
  * when a sibling key is unpublished, so "smoke OR co" resolves off the smoke
  * sensor alone. Module visibility keeps the coarser whenUnknown gate in
  * `evaluateVisibility`; the display-rule engine needs this finer result.
  *
  * Adding a condition kind means updating `evaluateCondition` AND
- * `evaluateConditionTri` below — both switches live here so neither can
+ * `evaluateConditionTri` below: both switches live here so neither can
  * drift out of sight of the other.
  */
 export function evaluateConditionsTri(
@@ -335,12 +335,12 @@ function evaluateConditionTri(
   switch (condition.kind) {
     case 'state':
     case 'numeric':
-      // Unpublished (or still-blank) keys are unknown, never plain false —
+      // Unpublished (or still-blank) keys are unknown, never plain false:
       // `not`/`or` must not launder an unknown into a definite value.
       if (!states.has(condition.sourceKey)) return undefined;
       return evaluateCondition(condition, states, now);
     case 'time':
-      // Always decidable from the clock — a definite boolean, never unknown.
+      // Always decidable from the clock: a definite boolean, never unknown.
       return evaluateCondition(condition, states, now);
     case 'and':
       return evaluateConditionsTri(condition.conditions, states, now);
@@ -371,7 +371,7 @@ function evaluateConditionTri(
  * Collect every sourceKey referenced anywhere in a condition tree into
  * `into`. The ONE walker every consumer of the closed `VisibilityCondition`
  * union shares (module subscriptions, rule subscriptions, demand
- * computation) — a new condition kind added here is picked up by all of
+ * computation); a new condition kind added here is picked up by all of
  * them at once instead of silently missing from some.
  */
 export function collectSourceKeys(conditions: VisibilityCondition[], into: Set<string>): void {

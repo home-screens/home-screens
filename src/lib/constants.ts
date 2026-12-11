@@ -115,18 +115,18 @@ export function snapToGrid(value: number): number {
 }
 
 // Default module sizes live on each entry in the module registry
-// (`src/lib/module-registry.ts`) — call `getModuleDefinition(type).defaultSize`.
+// (`src/lib/module-registry.ts`); call `getModuleDefinition(type).defaultSize`.
 // Moved out of this file so there's one source of truth per module, and so
 // plugin-registered modules participate in the same lookup without an extra
 // carve-out.
 
 // Semantic text opacity tiers for consistent visual hierarchy across modules.
 // 5-tier system: primary → heading → secondary → dim → tertiary
-//   primary   (1.0)  — main content, large values, active elements
-//   heading   (0.8)  — section headings (restrained, not harsh white)
-//   secondary (0.6)  — labels, day names, descriptions
-//   dim       (0.45) — supplementary data (low temps, feels-like, percentages)
-//   tertiary  (0.35) — muted metadata, timestamps, decorative text
+//   primary   (1.0)  main content, large values, active elements
+//   heading   (0.8)  section headings (restrained, not harsh white)
+//   secondary (0.6)  labels, day names, descriptions
+//   dim       (0.45) supplementary data (low temps, feels-like, percentages)
+//   tertiary  (0.35) muted metadata, timestamps, decorative text
 export const TEXT_OPACITY = {
   primary: 1,
   heading: 0.8,
@@ -189,10 +189,10 @@ export function inkLikeTailwind(alpha: number): string {
 }
 
 // Divider/separator color tiers for consistent structural elements across modules.
-//   subtle  (0.05) — faint list grouping, barely-there separators
-//   default (0.08) — standard dividers and borders
-//   visible (0.10) — section separators within modules
-//   strong  (0.15) — emphasized borders, prominent separators
+//   subtle  (0.05) faint list grouping, barely-there separators
+//   default (0.08) standard dividers and borders
+//   visible (0.10) section separators within modules
+//   strong  (0.15) emphasized borders, prominent separators
 //
 // Derived from `currentColor`, which is the module's own `style.textColor`, so
 // a card with dark text keeps its structure instead of losing every separator.

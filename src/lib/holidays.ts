@@ -5,7 +5,7 @@ import { isoDateInTZ } from '@/lib/timezone';
 
 const NAGER_BASE = 'https://date.nager.at/api/v3';
 
-// 30-day caches — holiday data for a given year/country is effectively immutable
+// 30-day caches: holiday data for a given year/country is effectively immutable
 const countriesCache = createTTLCache<{ countryCode: string; name: string }[]>(30 * 24 * 60 * 60 * 1000);
 const holidaysCache = createTTLCache<NagerHoliday[]>(30 * 24 * 60 * 60 * 1000);
 
@@ -46,7 +46,7 @@ const HOLIDAY_COLOR = '#10b981'; // emerald green
  * Nager.Date reports the *observed* date for US federal holidays (5 U.S.C. § 6103
  * shifts a Saturday holiday to Friday and a Sunday holiday to Monday), so e.g.
  * Independence Day 2026 comes back as 2026-07-03. A wall calendar wants the
- * actual date — fireworks are on the 4th regardless — so pin fixed-date
+ * actual date (fireworks are on the 4th regardless) so pin fixed-date
  * holidays back to their true calendar date. Keyed by Nager's English `name`.
  */
 const FIXED_DATE_HOLIDAYS: Record<string, Record<string, { month: number; day: number }>> = {

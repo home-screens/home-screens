@@ -69,7 +69,7 @@ describe('readConfigCached', () => {
     expect(readConfig).toHaveBeenCalledTimes(2);
   });
 
-  it('does not cache a failed read — the next call retries', async () => {
+  it('does not cache a failed read; the next call retries', async () => {
     vi.mocked(readConfig).mockRejectedValueOnce(new Error('corrupt'));
     await expect(readConfigCached()).rejects.toThrow('corrupt');
     vi.mocked(readConfig).mockResolvedValue(CONFIG);

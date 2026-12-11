@@ -30,13 +30,13 @@ export interface DisplayOverrideSummary {
  *
  * Detection is shallow: a key being PRESENT in `display.settings` counts
  * as an override, regardless of the value. This matches the contract in
- * `filterConfigForDisplay` — nested objects (sleep, screensaver, alerts)
+ * `filterConfigForDisplay`: nested objects (sleep, screensaver, alerts)
  * are full-replacement, so "the user overrode sleep" is the same as "the
  * `sleep` key exists in the display.settings object". We deliberately do
  * NOT recurse into the nested object to ask "did the user override the
- * dim time?" — that's not a per-display fork the system supports.
+ * dim time?" That's not a per-display fork the system supports.
  *
- * Legacy single-display configs (`config.displays` undefined or empty)
+ * Single-display configs (`config.displays` undefined or empty)
  * always return an empty array, since by definition no display can have
  * overrides if no DisplayNodes exist.
  */
@@ -57,7 +57,7 @@ export function findDisplaysOverridingFields(
       // `in` is the structural check for "key is present in the object."
       // In practice `updateDisplaySettings` deletes the key on reset
       // (not setting it to `undefined`), so `in` and `!== undefined`
-      // behave identically — we just prefer `in` because it reads as
+      // behave identically; we just prefer `in` because it reads as
       // "the display has an override for this field" without tying the
       // semantics to the reset implementation detail.
       if (field in settings) {

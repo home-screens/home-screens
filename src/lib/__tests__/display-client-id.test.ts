@@ -34,7 +34,7 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-describe('getDisplayClientId — SSR path', () => {
+describe('getDisplayClientId: SSR path', () => {
   it('returns "ssr" when window is undefined', async () => {
     // Default node test env has no `window`, so nothing to stub.
     const { getDisplayClientId } = await import('../display-client-id');
@@ -42,7 +42,7 @@ describe('getDisplayClientId — SSR path', () => {
   });
 });
 
-describe('getDisplayClientId — fresh id via crypto.randomUUID', () => {
+describe('getDisplayClientId: fresh id via crypto.randomUUID', () => {
   it('calls crypto.randomUUID and persists the result', async () => {
     const { api, store } = makeFakeSessionStorage();
     const mockRandomUUID = vi.fn(() => 'uuid-deadbeef');
@@ -72,7 +72,7 @@ describe('getDisplayClientId — fresh id via crypto.randomUUID', () => {
   });
 });
 
-describe('getDisplayClientId — fallback when crypto.randomUUID is missing', () => {
+describe('getDisplayClientId: fallback when crypto.randomUUID is missing', () => {
   it('builds an id from Date.now and Math.random and persists it', async () => {
     const { api, store } = makeFakeSessionStorage();
     // crypto exists but randomUUID is not a function
@@ -99,7 +99,7 @@ describe('getDisplayClientId — fallback when crypto.randomUUID is missing', ()
   });
 });
 
-describe('getDisplayClientId — volatile fallback when sessionStorage throws', () => {
+describe('getDisplayClientId: volatile fallback when sessionStorage throws', () => {
   it('returns a "vol-…" id when getItem throws (private-mode Safari)', async () => {
     vi.stubGlobal('window', {
       sessionStorage: {
@@ -140,8 +140,8 @@ describe('getDisplayClientId — volatile fallback when sessionStorage throws', 
     expect(id).not.toBe('uuid-unstored');
   });
 
-  it('does not memoize volatile ids — each call produces a fresh value', async () => {
-    // When sessionStorage is unavailable, the contract is "don't crash" —
+  it('does not memoize volatile ids; each call produces a fresh value', async () => {
+    // When sessionStorage is unavailable, the contract is "don't crash":
     // we accept that each call yields a new id rather than pretending to
     // persist. Lock that behavior in so a future refactor does not silently
     // introduce a module-level cache that would break private-mode.

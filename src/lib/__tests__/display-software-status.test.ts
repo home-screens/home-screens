@@ -12,7 +12,7 @@ describe('resolveDisplaySoftwareState', () => {
   });
 
   it('flags a Pi that predates automatic updates', () => {
-    // An old reporter omits both fields, which validates to updater=false —
+    // An old reporter omits both fields, which validates to updater=false,
     // the same answer as a new reporter finding no updater installed.
     expect(resolveDisplaySoftwareState({ updater: false, version: null }, '1.9.0')).toEqual({
       kind: 'needs-setup',

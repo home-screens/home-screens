@@ -4,7 +4,7 @@ import type { DisplayNodeSettings } from '@/types/config';
 /**
  * Wire types for `GET /api/displays`, shared between the route (producer)
  * and the editor's polling consumers (SettingsSidebar, DisplaysIndexPage,
- * PerDisplayPage). Type-only — importing from here never pulls server
+ * PerDisplayPage). Type-only: importing from here never pulls server
  * runtime code into a client bundle.
  */
 
@@ -18,7 +18,7 @@ export interface ReportedViewport {
 
 /**
  * Shape of the per-display entry returned by GET /api/displays. Intentionally
- * does NOT extend `DisplayNode` — the route only returns metadata (id, name,
+ * does NOT extend `DisplayNode`; the route only returns metadata (id, name,
  * dims, screenCount), not the full `screens` array, to avoid leaking module
  * configs (potentially containing plugin secrets) and to keep the poll
  * payload tiny even for households with many displays.
@@ -48,7 +48,7 @@ export interface DisplayApiEntry {
    * reporter, systemd units), lifted out of `hwStats` so the poll payload
    * doesn't have to carry the whole hardware snapshot.
    *
-   * Absent when the Pi has never run the hardware reporter at all — a hub Pi
+   * Absent when the Pi has never run the hardware reporter at all; a hub Pi
    * rendering its own display, or a spoke that has not reported yet. That is
    * a distinct state from `{ updater: false }`, which means a reporter DID
    * run and found no self-updater installed.
@@ -81,7 +81,7 @@ export interface DisplaysApiResponse {
   unadopted: UnadoptedDisplay[];
   /**
    * The hub's own app version. Included here so the editor can say whether a
-   * display's software is current without a second round trip — and, more
+   * display's software is current without a second round trip, and, more
    * importantly, without going through `/api/system/version`, which consults
    * GitHub. "Is this display in step with this hub?" is a purely local
    * question and must keep answering correctly with no internet.

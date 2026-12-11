@@ -224,7 +224,7 @@ describe('loadPluginTranslations', () => {
 
       await loadPluginTranslations(manifest);
 
-      // Only /api/config should have been fetched — the asset URL is
+      // Only /api/config should have been fetched; the asset URL is
       // never built because the path is rejected upfront.
       const calls = fetchSpy.mock.calls.map((c) => {
         const input = c[0];
@@ -301,7 +301,7 @@ describe('loadPluginTranslations', () => {
   describe('size-cap hardening', () => {
     it('aborts via Content-Length header when payload exceeds 1MB', async () => {
       // Returns a synthetic Response with a 50MB Content-Length header.
-      // The loader must short-circuit on the header alone — whether the
+      // The loader must short-circuit on the header alone, whether the
       // body is even consumed is implementation detail (Node's fetch
       // eagerly drains tiny streams), but the warning and the absence
       // of a registered dictionary are observable.
@@ -337,7 +337,7 @@ describe('loadPluginTranslations', () => {
     });
 
     it('aborts mid-stream when running byte counter exceeds 1MB without Content-Length', async () => {
-      // No content-length header — the loader must read in chunks and
+      // No content-length header: the loader must read in chunks and
       // bail when the running counter exceeds the cap.
       mockFetchRoutes({
         '/api/config': CONFIG_RESPONSE_EN,
@@ -405,7 +405,7 @@ describe('getActiveLocale failure-path behaviour', () => {
     vi.restoreAllMocks();
   });
 
-  it('does not cache the fallback when /api/config returns 5xx — the next call retries', async () => {
+  it('does not cache the fallback when /api/config returns 5xx; the next call retries', async () => {
     let callCount = 0;
     vi.spyOn(global, 'fetch').mockImplementation(async (input) => {
       const url = typeof input === 'string' ? input : (input as Request).url;

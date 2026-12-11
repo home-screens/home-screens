@@ -55,7 +55,7 @@ export const CANCELLED_LINGER_MS = 15_000;
  * How long an elapsed waitForTap step holds for its "Done!" tap before the
  * routine gives up waiting and moves on. Without a cap, an abandoned hold
  * keeps the session 'running' forever and the full-screen takeover covers
- * every targeted display until someone opens /remote — on a non-touch wall
+ * every targeted display until someone opens /remote; on a non-touch wall
  * display there is no on-device dismiss path at all.
  */
 export const HOLD_AUTO_ADVANCE_MS = 10 * 60_000;
@@ -122,7 +122,7 @@ export function wallTimerTargets(displayId: string | undefined, hasDisplayList: 
  * auto-advance steps, hold on an elapsed waitForTap step, flip to 'done'
  * past the last step, and expire finished sessions after the linger window.
  *
- * Pure — persisting the result is optional because the derivation is
+ * Pure: persisting the result is optional because the derivation is
  * idempotent: every reader materializing the same raw session at a later
  * `now` reaches the same (or a further-advanced) state.
  */
@@ -139,7 +139,7 @@ export function materializeSession(
     return { ...session, awaitingTap: false };
   }
 
-  // While paused the countdown is frozen at the pause instant — but steps
+  // While paused the countdown is frozen at the pause instant, but steps
   // whose time fully elapsed BEFORE the pause still advance, so pausing a
   // moment after a step ended can't resurrect it.
   const effectiveNow = session.pausedAt ?? now;
@@ -159,7 +159,7 @@ export function materializeSession(
         awaitingTap = true;
         break;
       }
-      // Unattended past the cap — advance as if Done was tapped when the cap
+      // Unattended past the cap: advance as if Done was tapped when the cap
       // expired, so the takeover is time-bounded even when nobody taps.
       stepStartedAt += durMs + HOLD_AUTO_ADVANCE_MS;
       stepIndex += 1;
@@ -172,7 +172,7 @@ export function materializeSession(
   if (stepIndex >= session.steps.length) {
     status = 'done';
     // The session finished the moment the last step's time elapsed, not when
-    // someone happened to read it — keeps the celebration window honest.
+    // someone happened to read it, keeps the celebration window honest.
     completedAt = stepStartedAt;
     if (now - completedAt > TIMES_UP_HOLD_MS) return null;
   }
@@ -253,7 +253,7 @@ export function resumeSession(s: TimerSession, now: number): TimerSession {
 
 /**
  * Advance to the next step right now. Serves both the manual "skip" control
- * and the "Done!" tap on a waitForTap step — they are the same transition.
+ * and the "Done!" tap on a waitForTap step; they are the same transition.
  * Resuming from pause is implied: a skipped-to step starts counting at `now`.
  */
 export function advanceStep(s: TimerSession, now: number): TimerSession {
@@ -271,7 +271,7 @@ export function advanceStep(s: TimerSession, now: number): TimerSession {
 
 /**
  * Give the current step another minute. On an awaiting-tap hold (or any
- * overshoot), the result is always a full 60s of remaining time from now —
+ * overshoot), the result is always a full 60s of remaining time from now;
  * a plain `+= 60_000` would silently do nothing once the overshoot exceeded
  * a minute, making the control appear dead.
  */
@@ -380,7 +380,7 @@ export function subtractMinute(s: TimerSession, now: number): TimerSession {
  * next heartbeat rather than being undone by it.
  *
  * It does not reach back into the routine or the module that started the
- * timer — the next one starts with whatever those say, which is what "on the
+ * timer; the next one starts with whatever those say, which is what "on the
  * fly" means.
  */
 export function toggleSound(s: TimerSession): TimerSession {
@@ -390,7 +390,7 @@ export function toggleSound(s: TimerSession): TimerSession {
 /**
  * Whether a session belongs on this display.
  *
- * `undefined` is the legacy single-display route, which has no id to match
+ * `undefined` is the single-display route, which has no id to match
  * and therefore shows every session.
  */
 export function sessionTargetsDisplay(

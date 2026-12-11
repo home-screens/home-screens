@@ -13,7 +13,7 @@ import type { MediaListItem } from '@/types/config';
  * Microsoft Graph client for the OneDrive photo source.
  *
  * Sign-in is the OAuth device-code flow against personal Microsoft accounts
- * (the `consumers` authority): any device — including a phone — can finish
+ * (the `consumers` authority): any device, including a phone, can finish
  * it at the verification URI, no redirect URI or client secret is needed,
  * and the user only supplies an Application (client) ID of their own app
  * registration. There is no revocation endpoint for consumer grants, so
@@ -103,7 +103,7 @@ interface PendingDeviceFlow {
   expiresAt: number;
 }
 
-/** Single pending flow per hub — one Microsoft account, like Immich is one server. */
+/** Single pending flow per hub: one Microsoft account, like Immich is one server. */
 let pendingDeviceFlow: PendingDeviceFlow | null = null;
 
 export function cancelDeviceFlow(): void {
@@ -239,7 +239,7 @@ async function onedriveFetch(path: string, init?: FetchRetryOptions): Promise<Re
 export interface OneDriveFolder {
   id: string;
   name: string;
-  /** Human-readable trail like "OneDrive / Pictures / Family" — display only. */
+  /** Human-readable trail like "OneDrive / Pictures / Family", display only. */
   path: string;
   childCount: number | null;
 }
@@ -362,9 +362,9 @@ export async function listPhotos(folderId: string, count: number): Promise<OneDr
 const MAX_ORIGINAL_BYTES = 20 * 1024 * 1024;
 
 /**
- * A single photo's bytes. Never hand the display a Graph download URL —
+ * A single photo's bytes. Never hand the display a Graph download URL:
  * they expire after about an hour; the hub proxies and caches instead.
- * Slides use the ~1920px `large` thumbnail, the editor strip `medium` —
+ * Slides use the ~1920px `large` thumbnail, the editor strip `medium`;
  * original camera files are needlessly heavy for a Pi.
  *
  * Graph 404s the thumbnail path for items it has not generated one for

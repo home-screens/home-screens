@@ -11,7 +11,7 @@ import type { MediaInventoryDirectory, MediaInventoryItem, MediaInventoryStorage
 
 /**
  * Shared filesystem plumbing for the media library (public/backgrounds).
- * Every writer — user uploads and iCloud imports alike — goes through the
+ * Every writer, user uploads and iCloud imports alike, goes through the
  * same traversal guard and the same streaming write, so the anti-OOM and
  * anti-escape properties can't drift between entry points.
  */
@@ -129,7 +129,7 @@ export async function identifyDownload(
 }
 
 /**
- * Stream a web ReadableStream to a library file in chunks — never the whole
+ * Stream a web ReadableStream to a library file in chunks, never the whole
  * asset in memory, because the hub is often a Raspberry Pi and imports
  * include videos of tens to hundreds of MB. Enforces the byte cap WHILE
  * writing (a Content-Length header can lie or be absent).

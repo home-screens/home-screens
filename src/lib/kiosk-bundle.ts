@@ -8,7 +8,7 @@ import path from 'path';
  * carved out of the hub's own running tree and served to spokes so they stop
  * fossilizing at flash time.
  *
- * Version-locking the bundle to the hub build is the whole point — there is
+ * Version-locking the bundle to the hub build is the whole point; there is
  * never a "which launcher works with which hub?" compatibility matrix,
  * because the bundle IS the hub's tree.
  *
@@ -68,7 +68,7 @@ export interface KioskBundleManifestFile {
 }
 
 export interface KioskBundleManifest {
-  /** The hub's app version — the same value the Updates page shows. */
+  /** The hub's app version, the same value the Updates page shows. */
   version: string;
   /** SHA-256 of the gzipped tarball. */
   sha256: string;
@@ -98,19 +98,19 @@ function octalField(value: number, len: number): string {
 function ustarHeader(name: string, size: number, mode: number): Buffer {
   if (Buffer.byteLength(name, 'utf8') > 100) {
     // The ustar `prefix` field could split longer paths, but every bundle
-    // path is a short filename — fail loudly rather than emit a silently
+    // path is a short filename; fail loudly rather than emit a silently
     // truncated archive if that ever stops being true.
     throw new Error(`kiosk bundle path too long for ustar: ${name}`);
   }
   const h = Buffer.alloc(BLOCK, 0);
   h.write(name, 0, 100, 'utf8');
   h.write(octalField(mode & 0o7777, 8), 100, 8, 'ascii'); // mode
-  h.write(octalField(0, 8), 108, 8, 'ascii'); // uid — root
-  h.write(octalField(0, 8), 116, 8, 'ascii'); // gid — root
+  h.write(octalField(0, 8), 108, 8, 'ascii'); // uid: root
+  h.write(octalField(0, 8), 116, 8, 'ascii'); // gid: root
   h.write(octalField(size, 12), 124, 12, 'ascii');
-  h.write(octalField(0, 12), 136, 12, 'ascii'); // mtime — fixed epoch
+  h.write(octalField(0, 12), 136, 12, 'ascii'); // mtime: fixed epoch
   h.write('        ', 148, 8, 'ascii'); // checksum field counts as spaces
-  h.write('0', 156, 1, 'ascii'); // typeflag — regular file
+  h.write('0', 156, 1, 'ascii'); // typeflag: regular file
   h.write('ustar\0', 257, 6, 'ascii');
   h.write('00', 263, 2, 'ascii');
 
@@ -188,7 +188,7 @@ export function getKioskBundle(options: { rootDir: string; version: string }): P
   return cached;
 }
 
-/** Test seam — drops the memoized bundle. */
+/** Test seam: drops the memoized bundle. */
 export function resetKioskBundleCache(): void {
   cached = null;
 }

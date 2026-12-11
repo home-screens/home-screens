@@ -127,8 +127,8 @@ function imageCandidates(node: Node): ImageCandidate[] {
     const medium = attr(content, 'medium');
     // `type` and `medium` are both optional in Media RSS: Le Monde ships
     // `<media:content width height url>` and nothing else. Fall back to the
-    // file extension so those are not dropped, while a video — which does
-    // declare its type or medium — still is.
+    // file extension so those are not dropped, while a video, which does
+    // declare its type or medium, still is.
     const untyped = type === '' && medium === '' && looksLikeImageUrl(attr(content, 'url'));
     // An empty `<media:content/>` carries no url and simply drops out here.
     if (type.startsWith('image/') || medium === 'image' || untyped) {

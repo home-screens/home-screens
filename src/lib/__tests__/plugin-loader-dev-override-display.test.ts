@@ -9,7 +9,7 @@ import type { PluginManifest } from '@/types/plugins';
 
 /**
  * Dev overrides live in localStorage, which is shared across every tab of the
- * origin — including unauthenticated display tabs that never load a dev bundle.
+ * origin, including unauthenticated display tabs that never load a dev bundle.
  * `loadAllPlugins` must therefore only skip an installed copy in favor of a dev
  * override ON THE EDITOR. On a display page the installed copy has to load as
  * the fallback, otherwise a plugin with a dev override registered in this

@@ -1,8 +1,8 @@
 /**
- * Migration 007 — idle dimming became an explicit toggle.
+ * Migration 007: idle dimming became an explicit toggle.
  *
  * `useSleepManager` used to suppress all idle-based dim/sleep transitions
- * whenever a dim schedule was configured — an implicit rule that stood in for
+ * whenever a dim schedule was configured, an implicit rule that stood in for
  * the `SleepSettings.idleDimEnabled` toggle before it existed. The rule is
  * gone from the runtime (the toggle alone governs idle behavior), so any
  * config that relied on it must be seeded with `idleDimEnabled: false` or its

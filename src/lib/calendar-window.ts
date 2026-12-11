@@ -31,7 +31,7 @@ import type {
  * its call sites for the current list).
  */
 export interface CalendarFetchWindow {
-  /** ISO instant to fetch from — earlier than the server's "now" default. */
+  /** ISO instant to fetch from, earlier than the server's "now" default. */
   timeMin: string;
   /** ISO instant to fetch to, or null to keep the server's daysAhead default. */
   timeMax: string | null;
@@ -44,7 +44,7 @@ interface ModuleWindow {
 }
 
 /**
- * A grid view's drawn day range via `viewDayWindow` — the same authority
+ * A grid view's drawn day range via `viewDayWindow`, the same authority
  * the views and legends use, so the fetch can never disagree with the grid.
  * `viewDayWindow`'s half-open end (midnight after the last drawn day) is
  * within a millisecond of the old inclusive end-of-day instants; the fetch
@@ -96,7 +96,7 @@ function getModuleWindow(mod: Pick<ModuleInstance, 'type' | 'config'>, now: Date
     }
     if (view === 'agenda') return agendaWindow(mod.config as Partial<CalendarConfig>, now);
     // Daily lists today forward, so the server's upcoming-only default covers
-    // it — unless past dimming or the now rule is on. Both exist to show the
+    // it, unless past dimming or the now rule is on. Both exist to show the
     // events that already ended today (dimmed, above the rule), and those rows
     // only reach the module if the fetch starts at midnight. Same pairing as
     // the agenda's `agendaShowFinishedToday`, and the same gate the module
@@ -170,7 +170,7 @@ function getModuleWindow(mod: Pick<ModuleInstance, 'type' | 'config'>, now: Date
 /**
  * Compute the calendar fetch window needed by the enabled modules across
  * `screens`, or null when the server defaults (`now` .. `now + daysAhead`)
- * already suffice — in which case callers should omit the params entirely
+ * already suffice, in which case callers should omit the params entirely
  * so URLs and server cache keys stay identical to today's behavior.
  *
  * `now` may be a timezone-shifted Date from `createTZDate`, whose ISO
@@ -216,7 +216,7 @@ export function getCalendarFetchWindow(
   // absorb timezone drift between the OS clock and the configured zone.
   const timeMin = addDays(earliest, -1).toISOString();
 
-  // Only send timeMax when the grid extends beyond the daysAhead default —
+  // Only send timeMax when the grid extends beyond the daysAhead default;
   // otherwise leave it to the server so the URL doesn't embed a "now"-based
   // instant that would change every minute. The comparison uses a
   // day-boundary default so the include/omit decision can only flip at

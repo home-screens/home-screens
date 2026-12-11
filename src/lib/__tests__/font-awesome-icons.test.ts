@@ -10,7 +10,7 @@ import {
 // Functions accessed via `await import(...)` after `vi.resetModules()` are
 // loaded inside individual tests so each gets a fresh module-level cache.
 
-// `entriesFromManifest` is internal — exercise it via `loadAllFaIcons` against
+// `entriesFromManifest` is internal: exercise it via `loadAllFaIcons` against
 // a stubbed fetch response so the merge with the curated `FA_ICONS` is covered.
 
 describe('buildIconClass', () => {
@@ -92,7 +92,7 @@ describe('searchFullCatalog', () => {
   });
 
   it('tokenizes whitespace-separated queries with AND semantics', () => {
-    // "google pay" must match both tokens — the contract that lets users
+    // "google pay" must match both tokens: the contract that lets users
     // search by spaced product names.
     const r = searchFullCatalog('google pay', sample);
     expect(r.map((i) => i.name)).toEqual(['google-pay']);
@@ -109,7 +109,7 @@ describe('searchFullCatalog', () => {
   });
 });
 
-// loadAllFaIcons() — covers the manifest fetch + entriesFromManifest merge.
+// loadAllFaIcons(): covers the manifest fetch + entriesFromManifest merge.
 // The full catalog merge logic is what previously hid the F071 bug, so this
 // is the most important test surface.
 describe('loadAllFaIcons', () => {
@@ -163,8 +163,8 @@ describe('loadAllFaIcons', () => {
   });
 
   it('merges curated keyword aliases with manifest search terms (no dupes)', async () => {
-    // Pick a name from the curated list and feed it back through the manifest
-    // — the merged entry should include both sources of keywords, deduped.
+    // Pick a name from the curated list and feed it back through the manifest;
+    // the merged entry should include both sources of keywords, deduped.
     const curated = FA_ICONS.find((i) => i.name === 'house');
     expect(curated).toBeDefined();
     expect(curated!.kw).toContain('home');
@@ -245,7 +245,7 @@ describe('loadAllFaIcons', () => {
     expect(second.find((i) => i.name === 'recovered')).toBeDefined();
   });
 
-  it('memoizes successful loads — same reference on second call', async () => {
+  it('memoizes successful loads: same reference on second call', async () => {
     mockManifest([
       { name: 'cached', kind: 'solid', styles: ['solid'] },
     ]);
@@ -295,7 +295,7 @@ describe('FaIconKind union', () => {
 // Integrity check against the real Font Awesome package. Reads the actual
 // metadata file shipped in node_modules and asserts every curated entry is
 // still a valid free icon. Without this, FA upgrades silently drift the
-// curated list out of sync with the installed package — six entries from
+// curated list out of sync with the installed package: six entries from
 // FA 6 (`unlink`, `arrow-down-to-bracket`, `history`, `parking`,
 // `user-circle`, `firebase`) survived the FA 7 bump and rendered as
 // fallback codepoint text on real displays before this test was added.
@@ -303,7 +303,7 @@ describe('FA_ICONS curated list internal integrity', () => {
   // A duplicate name in FA_ICONS produces duplicate React keys in the picker's
   // empty-state grid (`solid:file-arrow-down` was hit twice when the same name
   // was listed under both Arrows and Files), which left ghost cells in the
-  // grid after the user typed a search query — React's reconciliation with
+  // grid after the user typed a search query; React's reconciliation with
   // duplicate keys is "unsupported" and pinned the first DOM node in place
   // even after the data array no longer contained it.
   it('has no duplicate icon names', () => {
@@ -357,7 +357,7 @@ describe('FA_ICONS curated list vs installed Font Awesome package', () => {
       if (!meta) continue;
       const freeStyles = (meta.familyStylesByLicense?.free ?? []).map((f) => f.style);
       if (freeStyles.length === 0) continue;
-      // Brands lives in its own family — only `kind: 'brands'` matches.
+      // Brands lives in its own family; only `kind: 'brands'` matches.
       // For non-brands, `solid` is always available if the icon exists in
       // free at all (per FA 7's catalog), so a curated `kind: 'solid'` is
       // safe; `kind: 'regular'` would require explicit verification.

@@ -1,7 +1,7 @@
 /**
  * Minimal Markdown parser for GitHub release notes.
  *
- * Release bodies are authored by hand and stick to a small subset — setext-free
+ * Release bodies are authored by hand and stick to a small subset: setext-free
  * `##` headings, `-` bullets, long paragraphs, and the occasional link, bold
  * run, or inline code span. Rather than pull a full Markdown dependency in for
  * one settings panel, this turns that subset into a block tree the renderer can
@@ -35,7 +35,7 @@ const BULLET = /^[-*+]\s+(.*)$/;
 const ORDERED = /^\d+[.)]\s+(.*)$/;
 const RULE = /^(?:-{3,}|\*{3,}|_{3,})$/;
 
-/** Only http(s) survives — anything else renders as plain text, not a link. */
+/** Only http(s) survives: anything else renders as plain text, not a link. */
 function safeHref(href: string): string | null {
   return /^https?:\/\//i.test(href) ? href : null;
 }

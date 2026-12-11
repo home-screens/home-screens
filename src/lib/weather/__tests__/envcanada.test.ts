@@ -421,7 +421,7 @@ describe('EnvCanadaProvider.getForecast (parsing)', () => {
 
   it('does not borrow the next day block as night (omitted Tonight)', async () => {
     // If ECCC omits Tonight (e.g. late-morning feed where the night half hasn't
-    // been issued yet), the block after "Today" is the *next day* — Sunday.
+    // been issued yet), the block after "Today" is the *next day*: Sunday.
     // Today's low/pop/wind must NOT be pulled from Sunday's data.
     const xml = buildXml({
       forecasts: [
@@ -503,7 +503,7 @@ describe('EnvCanadaProvider.getForecast (parsing)', () => {
 
   it('uses the XML local-creation date as the anchor (not UTC)', async () => {
     // Local creation date is 2026-04-18 in a western-Canada timezone (UTC-7).
-    // UTC at query time could be 2026-04-19 — we want the forecast dates to
+    // UTC at query time could be 2026-04-19; we want the forecast dates to
     // track the station's local calendar, not the server's UTC moment.
     const xml = buildXml({
       localZone: 'MST',

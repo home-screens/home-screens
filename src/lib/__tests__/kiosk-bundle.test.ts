@@ -116,7 +116,7 @@ describe('getKioskBundle', () => {
     await expect(
       getKioskBundle({ rootDir: '/nonexistent-root-for-tests', version: '1.0.0' }),
     ).rejects.toThrow();
-    // A transient read failure must not poison every later request — the
+    // A transient read failure must not poison every later request; the
     // next call gets a fresh attempt.
     const ok = await getKioskBundle({ rootDir: REPO_ROOT, version: '1.0.0' });
     expect(ok.files.length).toBe(KIOSK_BUNDLE_ENTRIES.length);

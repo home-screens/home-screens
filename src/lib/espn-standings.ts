@@ -1,5 +1,5 @@
 // ---------------------------------------------------------------------------
-// ESPN Standings — types, data tables, parsing, and grouping helpers
+// ESPN Standings: types, data tables, parsing, and grouping helpers
 // ---------------------------------------------------------------------------
 
 import { isSoccerLeague, leagueWallCode } from './espn';
@@ -351,11 +351,11 @@ export function groupByConference(
   const result: StandingsGroup[] = [];
   for (const [confName, confNodes] of byConf) {
     if (confNodes.length === 1 && confNodes[0].name === confName) {
-      // Conference-only (no divisions) — reuse already-parsed group to preserve original sort
+      // Conference-only (no divisions): reuse already-parsed group to preserve original sort
       const existing = groups.find((g) => g.name === confName);
       if (existing) result.push(existing);
     } else {
-      // Has divisions — merge and re-sort into one conference group
+      // Has divisions: merge and re-sort into one conference group
       const entries = confNodes.flatMap((n) => n.entries.map((e, i) => parseEntry(e, i + 1, league)));
       sortAndRank(entries);
       result.push({ name: confName, league: league.toUpperCase(), entries });
@@ -375,7 +375,7 @@ export function groupByLeague(groups: StandingsGroup[], league: string): Standin
 export function groupByDivision(groups: StandingsGroup[], league: string): StandingsGroup[] {
   const divMap = DIVISION_MAP[league.toLowerCase()];
   if (!divMap) {
-    // No division map available — groups stay as-is (conference level)
+    // No division map available: groups stay as-is (conference level)
     return groups;
   }
 

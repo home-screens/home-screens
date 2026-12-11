@@ -6,7 +6,7 @@
  * every `{key}` token in a Text module's content and display-rule conditions.
  * This module generalizes that into a display-wide demand set and groups it
  * by owning plugin, so `PluginServiceLayer` can hand each plugin's
- * `stateProvider` exactly the keys it must publish — no second module, no
+ * `stateProvider` exactly the keys it must publish, no second module, no
  * `backgroundProvider` flag, no entity-list sync.
  */
 
@@ -18,7 +18,7 @@ import { collectTextLookKeys } from '@/lib/text-looks';
 
 /**
  * Rules join the demand set through their condition tree only, so demand
- * computation needs just `when` and the disable toggle — but the fields are
+ * computation needs just `when` and the disable toggle, but the fields are
  * pinned to `DisplayRule` so a schema rename can't silently strand this.
  */
 type RuleConditions = Pick<DisplayRule, 'when' | 'enabled'>;
@@ -36,7 +36,7 @@ type RuleConditions = Pick<DisplayRule, 'when' | 'enabled'>;
  * disabled screens before profile resolution and the rule engine never
  * evaluates disabled rules, so their conditions can never run and demanding
  * their keys would make providers poll for consumers that can never render.
- * Empty sourceKeys are dropped — a condition may legally hold one while
+ * Empty sourceKeys are dropped; a condition may legally hold one while
  * being authored, evaluated as unknown and never publishable.
  */
 function walkReferencedKeys<R extends RuleConditions>(
@@ -111,7 +111,7 @@ type RuleReference = Pick<DisplayRule, 'id' | 'name' | 'when' | 'enabled'>;
  * Key → every module/rule that references it. The inspector's view over the
  * same `walkReferencedKeys` traversal that feeds `collectDemandedKeys`, so
  * the key set of the returned map always equals the demand set for the same
- * input — by construction, and asserted by a unit test.
+ * input, by construction, and asserted by a unit test.
  */
 export function collectKeyReferences(
   screens: Screen[],
@@ -146,7 +146,7 @@ export function collectKeyReferences(
  * Group a demand set by owning plugin id; strips the `plugin:<id>:` prefix
  * so entries match what the plugin passes to `publishState`. Keys not
  * matching any loaded plugin (native producers, typos, uninstalled plugins)
- * are ignored. Each plugin's list is deduped and sorted — stable output for
+ * are ignored. Each plugin's list is deduped and sorted: stable output for
  * memoization. Plugin ids are matched lowercased (the canonical namespace
  * form; see `pluginStatePrefix`).
  */

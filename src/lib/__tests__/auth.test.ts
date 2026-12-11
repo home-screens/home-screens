@@ -358,7 +358,7 @@ describe('display token', () => {
       passwordHash: 'abc',
       salt: 'def',
       cookieSecret: 'ghi',
-      // no displayToken field — this is the upgrade scenario
+      // no displayToken field: this is the upgrade scenario
     }));
     clearAuthCache();
 
@@ -446,7 +446,7 @@ describe('requireDisplayAuth', () => {
     clearAuthCache();
     const token = await getDisplayToken();
 
-    // Valid token, but path is not /api/display/* — should be rejected
+    // Valid token, but path is not /api/display/*; should be rejected
     const request = new Request(`http://localhost/api/weather?token=${token}`);
     try {
       await requireDisplayAuth(request);
@@ -867,7 +867,7 @@ describe('getIpAllowlistConfig', () => {
     // Password state cleared
     expect(await isAuthEnabled()).toBe(false);
 
-    // But IP allowlist config must survive — "no password, LAN-only" is a valid mode
+    // But IP allowlist config must survive: "no password, LAN-only" is a valid mode
     const config = await getIpAllowlistConfig();
     expect(config).toEqual({
       allowlist: ['192.168.1.0/24'],

@@ -6,14 +6,14 @@ import type { Routine, TimerSession } from '@/types/timers';
  * Stores for the visual timer feature.
  *
  * Two files, deliberately separate:
- * - `data/routines.json` — authored routine definitions (family data, edited
+ * - `data/routines.json`: authored routine definitions (family data, edited
  *   from /remote). Backed up like the other data stores.
- * - `data/timer-session.json` — the single active session. Hot runtime state:
+ * - `data/timer-session.json`: the single active session. Hot runtime state:
  *   kept out of routines.json so a running timer's writes can't contend with
  *   someone editing routines, and out of config.json for the usual
  *   editor-write-contention reason (see meal-data.ts).
  *
- * There is intentionally ONE active session at a time — this is a family
+ * There is intentionally ONE active session at a time; this is a family
  * display, and "starting a timer" replacing the previous one is the behavior
  * a parent expects. Countdown math derives entirely from epoch timestamps,
  * so a hub restart resumes the session exactly (no server-side ticking).
@@ -34,7 +34,7 @@ const routinesStore = createJsonStore<RoutinesFile>({
   errorHandling: 'throw-corrupt',
 });
 
-// A corrupt session file just loses the running timer — never worth throwing.
+// A corrupt session file just loses the running timer, never worth throwing.
 const sessionStore = createJsonStore<SessionFile>({
   path: 'data/timer-session.json',
   defaultValue: { session: null },
@@ -45,7 +45,7 @@ export const readRoutinesFile = routinesStore.read;
 export const updateRoutinesAtomic = routinesStore.updateAtomic;
 
 // Every display's 3s heartbeat reads the session revision forever, including
-// houses with no timer running — a short read cache turns that steady state
+// houses with no timer running; a short read cache turns that steady state
 // into one file read per second instead of one per display per beat (same
 // idea as /api/displays' readConfig cache). Keyed to cwd because unit tests
 // repoint process.cwd() per test while mocking Date.now to a constant,

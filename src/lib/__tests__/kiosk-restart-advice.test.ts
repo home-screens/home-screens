@@ -17,7 +17,7 @@ function makeConfig(overrides: Partial<ScreenConfiguration> = {}): ScreenConfigu
 
 /** 03:30 US Central on a fixed date, expressed as the UTC instant. */
 const QUIET_UTC = new Date('2026-08-13T08:30:00.000Z');
-/** 19:00 US Central — prime family-in-the-kitchen time. */
+/** 19:00 US Central: prime family-in-the-kitchen time. */
 const EVENING_UTC = new Date('2026-08-14T00:00:00.000Z');
 
 describe('computeRestartAdvised', () => {
@@ -69,7 +69,7 @@ describe('computeRestartAdvised', () => {
   });
 
   it('treats a dimmed display as in use', () => {
-    // Dimmed means idle, not off — someone walking past still sees it.
+    // Dimmed means idle, not off; someone walking past still sees it.
     expect(
       computeRestartAdvised({
         displayState: 'dimmed',
@@ -149,7 +149,7 @@ describe('resolveDisplayRestartInputs', () => {
   });
 
   it('lets a per-display sleep block replace the global one outright', () => {
-    // Per-display `sleep` is full-replacement, not deep-merged — a display
+    // Per-display `sleep` is full-replacement, not deep-merged; a display
     // that turns sleep off must not inherit the global schedule.
     const config = makeConfig({
       settings: {

@@ -202,7 +202,7 @@ describe('withTimeout', () => {
       installClients(mockClient({
         fetchCalendars: vi.fn().mockImplementation(({ fetchOptions }: { fetchOptions?: RequestInit }) => {
           signal = fetchOptions?.signal ?? undefined;
-          return new Promise(() => {}); // never settles — a wedged socket
+          return new Promise(() => {}); // never settles: a wedged socket
         }),
       }));
 

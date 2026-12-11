@@ -78,7 +78,7 @@ const WEBSITE_DOCS = path.join(REPO_ROOT, 'website/content/docs');
  * Read a website doc page and assert the substring exists. Used for the few
  * places where Markdoc variables can't reach: YAML frontmatter and fenced
  * code blocks. If a count drifts in stats.ts, these files must be updated
- * by hand — this assertion is what makes that requirement loud.
+ * by hand: this assertion is what makes that requirement loud.
  */
 function assertContains(filePath: string, needle: string, label: string) {
   const content = fs.readFileSync(filePath, 'utf8');
@@ -86,7 +86,7 @@ function assertContains(filePath: string, needle: string, label: string) {
     throw new Error(
       `${label}: expected "${needle}" in ${path.relative(REPO_ROOT, filePath)}. ` +
         `If you bumped the value in website/src/lib/stats.ts, update this hardcoded ` +
-        `string too — it lives in YAML frontmatter or a fenced code block where ` +
+        `string too. It lives in YAML frontmatter or a fenced code block where ` +
         `Markdoc variables can't reach.`,
     );
   }
@@ -160,8 +160,8 @@ describe('website stats stay in sync with the codebase', () => {
 
   it('og-image.html social-card template carries MODULE_COUNT', () => {
     // og-image.html is rendered headlessly to public/images/og-home.jpg (the
-    // OpenGraph card embedded in social shares). It's plain HTML — no React
-    // imports, no Markdoc variables — so the literal must be hand-updated
+    // OpenGraph card embedded in social shares). It's plain HTML (no React
+    // imports, no Markdoc variables), so the literal must be hand-updated
     // when MODULE_COUNT changes. This guard makes that requirement loud.
     assertContains(
       path.join(REPO_ROOT, 'website/og-image.html'),

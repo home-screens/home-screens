@@ -147,7 +147,7 @@ export interface GoogleTokenStore {
    * from a different app than the one now in use.
    */
   getAccessToken(): Promise<string | null>;
-  /** Passive presence check — no network. */
+  /** Passive presence check: no network. */
   isConnected(): Promise<boolean>;
   /**
    * Liveness check: does the grant still actually work? Costs nothing while

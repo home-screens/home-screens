@@ -33,7 +33,7 @@ describe('snapshotStates', () => {
     expect(snapshotStates({ entries: {}, reportedAt: null }, NOW)).toBeNull();
   });
 
-  it('returns null for a report older than the freshness window — never a stale verdict', () => {
+  it('returns null for a report older than the freshness window, never a stale verdict', () => {
     const snapshot = { entries: entries({ 'plugin:ha:door': 'on' }), reportedAt: NOW - SNAPSHOT_FRESH_MS - 1 };
     expect(snapshotStates(snapshot, NOW)).toBeNull();
   });
@@ -44,7 +44,7 @@ describe('snapshotStates', () => {
     expect(map?.get('plugin:ha:door')?.value).toBe('on');
   });
 
-  it('tolerates clock skew — a server-ahead reportedAt is fresh', () => {
+  it('tolerates clock skew: a server-ahead reportedAt is fresh', () => {
     const snapshot = { entries: entries({ k: 'v' }), reportedAt: NOW + 30_000 };
     expect(snapshotStates(snapshot, NOW)).not.toBeNull();
   });
@@ -63,7 +63,7 @@ describe('conditionVerdict / conditionsVerdict', () => {
     expect(conditionVerdict(stateCondition(''), s)).toBe('unknown');
   });
 
-  it('uses Kleene semantics for groups — a known-true or-branch beats an unknown sibling', () => {
+  it('uses Kleene semantics for groups: a known-true or-branch beats an unknown sibling', () => {
     const s = states({ 'plugin:ha:smoke': 'on' });
     const or: VisibilityCondition = {
       kind: 'or',

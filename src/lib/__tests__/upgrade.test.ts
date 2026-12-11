@@ -6,7 +6,7 @@ import editorCopy from '@/translations/en-US/editor.json';
 
 // ── Mocks ──────────────────────────────────────────────────────────────────
 
-// Mock child_process.spawn — returns a fake ChildProcess
+// Mock child_process.spawn: returns a fake ChildProcess
 const mockSpawn = vi.fn();
 const mockWithDataTransaction = vi.fn();
 let transactionDepth = 0;
@@ -23,7 +23,7 @@ vi.mock('child_process', () => ({
     scriptAccess.push({ action: (args[1] as string[])[1], depth: transactionDepth });
     return mockSpawn(...args);
   },
-  // readline is NOT mocked — it uses the real createInterface
+  // readline is NOT mocked; it uses the real createInterface
 }));
 
 // Mock config read/write
@@ -128,7 +128,7 @@ function createFakeChild(stdout = '', exitCode = 0): FakeChild {
   return child;
 }
 
-/** Create a fake child that hangs (never closes) — for cancel/concurrent tests */
+/** Create a fake child that hangs (never closes), for cancel/concurrent tests */
 function createHangingChild(): FakeChild {
   const child = new EventEmitter() as FakeChild;
   child.stdout = new PassThrough();
@@ -285,7 +285,7 @@ describe('subscribeToEvents', () => {
     expect(events).toHaveLength(1);
     unsub();
 
-    // Run an upgrade — the unsubscribed listener should NOT receive more events
+    // Run an upgrade: the unsubscribed listener should NOT receive more events
     setupSpawnForSuccess();
     await upgradeModule.runUpgrade('v1.0.0');
 
@@ -309,7 +309,7 @@ describe('subscribeToEvents', () => {
 
   it('silently catches errors thrown by listeners without breaking other listeners', async () => {
     const goodEvents: unknown[] = [];
-    // Subscribe the bad listener first, then the good one — but only throw
+    // Subscribe the bad listener first, then the good one, but only throw
     // during emit (progress events from the pipeline), not the initial subscribe call.
     let throwOnEvent = false;
     upgradeModule.subscribeToEvents(() => {
@@ -397,7 +397,7 @@ describe('cancelUpgrade', () => {
 
 // ── runUpgrade: pipeline guard (concurrent upgrade prevention) ─────────────
 
-describe('runUpgrade — pipeline guard', () => {
+describe('runUpgrade: pipeline guard', () => {
   it('throws when an upgrade is already running', async () => {
     mockSpawn.mockReturnValue(createHangingChild());
 
@@ -531,7 +531,7 @@ describe('runUpgrade: preflight, backup and migrate', () => {
 
     await expect(upgradeModule.runUpgrade('v1.2.0')).rejects.toThrow('Not enough disk space');
 
-    // Only one spawn call — the preflight step
+    // Only one spawn call: the preflight step
     expect(mockSpawn).toHaveBeenCalledTimes(1);
   });
 
@@ -587,7 +587,7 @@ describe('runUpgrade: preflight, backup and migrate', () => {
 
 // ── runUpgrade: tarball-based upgrade path ─────────────────────────────────
 
-describe('runUpgrade — tarball path', () => {
+describe('runUpgrade: tarball path', () => {
   beforeEach(() => {
     mockHasReleaseTarball.mockResolvedValue(true);
   });
@@ -678,7 +678,7 @@ describe('runUpgrade — tarball path', () => {
   });
 
   it('recovers from interrupted deploy (missing APP_DIR) before starting', async () => {
-    // First access check (recovery) fails — APP_DIR missing
+    // First access check (recovery) fails: APP_DIR missing
     mockFsAccess.mockRejectedValueOnce(new Error('ENOENT'));
     // Subsequent checks succeed
     mockFsAccess.mockResolvedValue(undefined);
@@ -883,7 +883,7 @@ describe('scheduled install: the restart step cycles the kiosk session', () => {
   });
 });
 
-describe('runUpgrade — install path guard', () => {
+describe('runUpgrade: install path guard', () => {
   function release(tag: string, body: string) {
     return { tag_name: tag, name: tag, body, draft: false, prerelease: false, published_at: '', assets: [] };
   }
@@ -957,7 +957,7 @@ describe('runUpgrade — install path guard', () => {
   });
 });
 
-describe('migrate step — family fold', () => {
+describe('migrate step: family fold', () => {
   it('settles the family fold inside the migrate transaction', async () => {
     mockHasReleaseTarball.mockResolvedValue(true);
     setupSpawnForSuccess();
@@ -1093,7 +1093,7 @@ describe('runRollback', () => {
 
 // ── cancelUpgrade: deploy-phase blocking ───────────────────────────────────
 
-describe('cancelUpgrade — deploy phase blocking', () => {
+describe('cancelUpgrade: deploy phase blocking', () => {
   it('returns false during the deploy step because atomic swap must not be interrupted', async () => {
     mockHasReleaseTarball.mockResolvedValue(true);
 
@@ -1117,7 +1117,7 @@ describe('cancelUpgrade — deploy phase blocking', () => {
     });
 
     const upgradePromise = upgradeModule.runUpgrade('v1.0.0').catch(() => {});
-    // Wait for pipeline to reach deploy step — the earlier steps complete quickly
+    // Wait for pipeline to reach deploy step; the earlier steps complete quickly
     await new Promise((r) => setTimeout(r, 300));
 
     // Cancel should be blocked during deploy
@@ -1161,7 +1161,7 @@ describe('progress event structure', () => {
   it('progress increases monotonically (no backwards jumps) across pipeline steps', async () => {
     setupSpawnForSuccess();
 
-    // Skip the initial idle state — only track pipeline progress
+    // Skip the initial idle state; only track pipeline progress
     const progressValues: number[] = [];
     let pipelineStarted = false;
     upgradeModule.subscribeToEvents((e) => {
@@ -1196,7 +1196,7 @@ describe('progress event structure', () => {
 
 // ── Restart step behavior ──────────────────────────────────────────────────
 
-describe('restart step — systemctl handling', () => {
+describe('restart step: systemctl handling', () => {
   it('emits "Server will restart momentarily" message when method is systemctl', async () => {
     mockSpawn.mockImplementation((_cmd: string, args: string[]) => {
       const action = args?.[1] ?? 'unknown';

@@ -64,8 +64,8 @@ async function waitForFinished(jobId: string): Promise<ICloudImportJob> {
   return getICloudImport(jobId)!;
 }
 
-// Every test imports into one of these named folders — never the library
-// root — and cleanup removes ONLY them. Do not "simplify" this to an
+// Every test imports into one of these named folders, never the library
+// root, and cleanup removes ONLY them. Do not "simplify" this to an
 // fs.rm of BGS itself: an unscoped recursive rm of the library root is what
 // wiped the real public/backgrounds on 2026-07-09 (through the then-symlinked
 // sandbox public/), and folder-scoped cleanup keeps that class of accident
@@ -105,7 +105,7 @@ describe('detectICloudSource', () => {
   });
 });
 
-describe('startICloudImport — shared albums', () => {
+describe('startICloudImport: shared albums', () => {
   it('downloads every album item with extensions from Content-Type', async () => {
     mockAlbum.mockResolvedValue([
       { url: 'https://cvws.icloud-content.com/a', type: 'image', guid: 'photo-1' },
@@ -182,7 +182,7 @@ describe('startICloudImport — shared albums', () => {
   });
 });
 
-describe('startICloudImport — new-format shared albums (CloudKit)', () => {
+describe('startICloudImport: new-format shared albums (CloudKit)', () => {
   it('imports a photos.icloud.com/shared/album link through the CloudKit backend', async () => {
     mockCloudKit.mockResolvedValue([
       { url: 'https://cvws.icloud-content.com/a', type: 'image', guid: 'ck-photo' },
@@ -237,7 +237,7 @@ describe('startICloudImport — new-format shared albums (CloudKit)', () => {
   });
 });
 
-describe('startICloudImport — iCloud Links', () => {
+describe('startICloudImport: iCloud Links', () => {
   it('downloads link items under their pre-computed filenames', async () => {
     mockLink.mockResolvedValue([
       { downloadUrl: 'https://cvws.icloud-content.com/v', type: 'video', filename: 'IMG_0333-AXaxFKq1.mp4', size: 1 },
@@ -276,7 +276,7 @@ describe('startICloudImport — iCloud Links', () => {
   });
 });
 
-describe('startICloudImport — guards', () => {
+describe('startICloudImport: guards', () => {
   it('rejects unrecognized links', async () => {
     expect(await startICloudImport('https://example.com/nope', 'busy')).toEqual({ error: 'invalid-link' });
     expect(mockAlbum).not.toHaveBeenCalled();
@@ -305,7 +305,7 @@ describe('startICloudImport — guards', () => {
 
   it('reserves the lock before the listing await, so simultaneous starts cannot both run', async () => {
     // The album listing takes 15-30s of network I/O in real life. Leave it
-    // unresolved so the second start arrives mid-listing — before this fix,
+    // unresolved so the second start arrives mid-listing; before this fix,
     // both passed the busy check and ran concurrently.
     let releaseListing!: (items: Awaited<ReturnType<typeof fetchSharedStreamsAlbumForImport>>) => void;
     mockAlbum.mockReturnValue(new Promise((resolve) => { releaseListing = resolve; }));

@@ -51,7 +51,7 @@ describe('classifyMediaRef paths', () => {
 
 describe('scanMediaUsage', () => {
   const known = new Set(['nature/forest.jpg', 'calendar-art/pumpkins.jfif', 'clips/walk.mp4', 'waves.svg']);
-  it('finds serve URLs and bare paths, in displays and legacy screens, with kinds and names', () => {
+  it('finds serve URLs and bare paths, in displays and single-display screens, with kinds and names', () => {
     const config = {
       screens: [{ id: 's1', name: 'Hall', backgroundImage: 'nature/forest.jpg' }],
       displays: [{ id: 'main', name: 'Main wall', screens: [

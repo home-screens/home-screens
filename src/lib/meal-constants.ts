@@ -40,7 +40,7 @@ export const TYPOGRAPHY_SIZES: { value: FullscreenTypographySize; label: string;
 
 /**
  * Default meal slots when none configured (excludes snack).
- * Internal — only used by `DEFAULT_MEAL_SETTINGS` below. Not part of the
+ * Internal: only used by `DEFAULT_MEAL_SETTINGS` below. Not part of the
  * module's public API; consumers should read from `DEFAULT_MEAL_SETTINGS`
  * or the household's actual `MealSettings`.
  */
@@ -58,7 +58,7 @@ export const DIFFICULTY_COLORS: Record<string, string> = {
 
 // ── Meal tags & emoji constants (shared across editor + remote) ────
 
-/** Slot tags — meals tagged with these only appear in the matching slot during shuffle */
+/** Slot tags: meals tagged with these only appear in the matching slot during shuffle */
 export const SLOT_TAGS = ['breakfast', 'lunch', 'dinner', 'snack'] as const;
 
 /** All available meal tags (lowercase canonical form). Slot tags first, then dietary/style. */
@@ -108,14 +108,14 @@ export const SLOT_META: Record<MealSlotType, { color: string; bg: string }> = {
 
 /**
  * Translation-key helper for meal slot labels. Callers using
- * `useTranslate('modules')` pass the returned dotted path directly —
+ * `useTranslate('modules')` pass the returned dotted path directly;
  * the namespace prefix is implicit.
  */
 export function getMealSlotLabelKey(slot: MealSlotType): string {
   return `meal-planner.slots.${slot}`;
 }
 
-/** Canonical slot ordering — matches chronological time windows */
+/** Canonical slot ordering, matches chronological time windows */
 export const SLOT_ORDER: MealSlotType[] = ['breakfast', 'lunch', 'snack', 'dinner'];
 
 /**
@@ -152,8 +152,8 @@ const DAY_NAME_FORMATTERS = new Map<string, Intl.DateTimeFormat>();
  *
  * Reads `Intl.DateTimeFormat` rather than date-fns, for two reasons that
  * only show up outside English. date-fns has no abbreviated weekday for
- * pt-BR — its `EEE` returns the whole word ("domingo"), which filled a
- * weekday column with a full word — and `formatDateSync` answers in
+ * pt-BR: its `EEE` returns the whole word ("domingo"), which filled a
+ * weekday column with a full word, and `formatDateSync` answers in
  * en-US when the locale's date-fns bundle has not been preloaded, so a
  * screen that rendered before the bundle landed showed English day names
  * to a household that reads none. Intl carries the CLDR abbreviations and
@@ -251,14 +251,14 @@ export function getOrderedDays(weekStartDay: 'sunday' | 'monday'): number[] {
 
 /**
  * Align an arbitrary date to the start of its containing week, given the
- * household's `weekStartDay`. Returns a new Date — never mutates the input.
+ * household's `weekStartDay`. Returns a new Date; never mutates the input.
  *
  * Examples (Wed April 8 2026):
  *   alignToWeekStart(Wed Apr 8, 'sunday') → Sun Apr 5
  *   alignToWeekStart(Wed Apr 8, 'monday') → Mon Apr 6
  *
  * Idempotent for same-day-of-week inputs (a Sunday aligned to Sunday-start
- * returns the same Sunday). DST-safe — uses local-time `setDate`, which the
+ * returns the same Sunday). DST-safe: uses local-time `setDate`, which the
  * JS Date API handles correctly across spring-forward / fall-back boundaries.
  *
  * This is the canonical helper for the offset math; previously the same
@@ -365,8 +365,8 @@ export function replaceWeekInPlan(
  * the text somebody typed straight into the day.
  *
  * Every surface prints this rather than `meal.name`. A plan entry has always
- * been allowed to carry `customText` instead of a `mealId` — the phone writes
- * one when you type "Tacos" for tonight rather than saving it to the library —
+ * been allowed to carry `customText` instead of a `mealId`; the phone writes
+ * one when you type "Tacos" for tonight rather than saving it to the library,
  * and the views that read `meal.name` drew an empty slot for it, so the same
  * dinner showed on the phone and not on the wall.
  */
@@ -735,7 +735,7 @@ const VALID_SLOT_SET: ReadonlySet<MealSlotType> = new Set(['breakfast', 'lunch',
 
 /**
  * Validate an "HH:MM" 24h time string. Range-checks hours (0–23) and minutes
- * (0–59) — stricter than a regex alone, so '25:99' is rejected.
+ * (0–59), stricter than a regex alone, so '25:99' is rejected.
  */
 function isValidTimeString(v: unknown): v is string {
   if (typeof v !== 'string') return false;
@@ -749,7 +749,7 @@ function isValidTimeString(v: unknown): v is string {
 /**
  * Coerce an unknown settings blob into a valid `MealSettings`, falling back
  * to defaults per-field. Used by both server reads (`readMealData`) and client
- * fetches (`useMealsData`) so the invariant is enforced on both sides — a
+ * fetches (`useMealsData`) so the invariant is enforced on both sides; a
  * stale or partial API response can't crash subsequent renders.
  */
 export function normalizeMealSettings(raw: unknown): MealSettings {

@@ -16,7 +16,7 @@ const log = logger('metoffice');
 //
 // Free tier is 360 calls/day across the Site-Specific API family, so this
 // provider *must* cache. We hit 2 endpoints (hourly + daily) per location
-// fetch, so with a 30-min TTL we spend ~96 upstream calls/day/location —
+// fetch, so with a 30-min TTL we spend ~96 upstream calls/day/location:
 // fine for 1 location, tight for 3+. The circuit breaker below stops
 // traffic before the account starts seeing 429s.
 
@@ -155,7 +155,7 @@ export function weatherCodeDescription(code: number | undefined): string {
 /** @internal */
 export class MetOfficeProvider implements WeatherProvider {
   // Per-frequency, per-location cache. 30-min TTL aligns with Met Office's
-  // hourly model-run cadence — any call inside the window would return
+  // hourly model-run cadence: any call inside the window would return
   // identical data anyway.
   private static cache = createTTLCache<MetOfficeResponse>(CACHE_TTL_MS);
 
@@ -287,7 +287,7 @@ export class MetOfficeProvider implements WeatherProvider {
   async getForecast(lat: number, lon: number, units: string, timezone?: string): Promise<ForecastDay[]> {
     // Met Office's daily endpoint returns day/night temperature splits and
     // precipitation probability, but not wind speed or total precipitation
-    // amount — those are hourly-only. Fetch both in parallel and aggregate
+    // amount: those are hourly-only. Fetch both in parallel and aggregate
     // wind/precip by date so daily views show those stats for days 1-2
     // (the hourly endpoint's 48-hour window). Later days gracefully omit them.
     const [dailyData, hourlyData] = await Promise.all([

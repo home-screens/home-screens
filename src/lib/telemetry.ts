@@ -36,7 +36,7 @@ export interface TelemetryData {
 /**
  * Per-display summary carried on the beacon's `displays` array.
  *
- * Carries dimensions, orientation, and aggregate counts — no display IDs or
+ * Carries dimensions, orientation, and aggregate counts, no display IDs or
  * names, because users pick those strings ("kitchen", "master-bedroom") and
  * they'd be PII-adjacent, the same reason `locationName` is excluded.
  */
@@ -57,7 +57,7 @@ interface DisplayBeaconEntry {
 /**
  * One entry per installed plugin on the beacon's `plugins` array.
  *
- * Only marketplace registry IDs go on the wire — they're drawn from the
+ * Only marketplace registry IDs go on the wire; they're drawn from the
  * public registry vocabulary, so they can't carry anything user-authored.
  * External (side-loaded) plugins are anonymized to the literal id
  * 'external'; their manifest IDs and tarball URLs stay on the host.
@@ -92,9 +92,9 @@ interface TelemetryBeacon {
   pluginCount: number;
   /** Installed plugins; external plugins are anonymized (see PluginBeaconEntry) */
   plugins: PluginBeaconEntry[];
-  /** 0 = legacy single-display mode, otherwise the number of registered displays */
+  /** 0 = single-display mode, otherwise the number of registered displays */
   displayCount: number;
-  /** Per-display breakdown; empty array in legacy single-display mode */
+  /** Per-display breakdown; empty array in single-display mode */
   displays: DisplayBeaconEntry[];
   /** True when any display uses owned `profiles` */
   hasOwnedProfiles: boolean;
@@ -182,7 +182,7 @@ interface ConfigBreakdown {
  * re-implementing merge logic here.
  *
  * In multi-display mode we count ONLY from each DisplayNode's effective
- * screens — never from config.screens — because the auto-created "main"
+ * screens, never from config.screens, because the auto-created "main"
  * display inherits config.screens at bootstrap, so including both would
  * double-count. See src/stores/editor-store.ts addDisplay comment.
  */
@@ -200,7 +200,7 @@ function buildMultiDisplayBreakdown(
   let hasSettingsOverride = false;
 
   for (const display of displays) {
-    // Per-display try/catch — a malformed display.settings (e.g. a
+    // Per-display try/catch: a malformed display.settings (e.g. a
     // primitive where an object is expected) would throw inside the
     // shallow-merge spread in filterConfigForDisplay. Skip the bad
     // display rather than dropping the entire beacon.
@@ -210,7 +210,7 @@ function buildMultiDisplayBreakdown(
     } catch {
       continue;
     }
-    // filterConfigForDisplay only returns null for unknown IDs — we're
+    // filterConfigForDisplay only returns null for unknown IDs; we're
     // iterating the registry itself so it should always resolve, but
     // guard anyway so a malformed config can't break the beacon.
     if (!filtered) continue;
@@ -228,7 +228,7 @@ function buildMultiDisplayBreakdown(
     if (filtered.settings.alerts?.enabled) anyDisplayAlerts = true;
 
     const displayOwnedProfiles = display.profiles !== undefined;
-    // Treat an empty {} settings block as no override — nobody writes
+    // Treat an empty {} settings block as no override; nobody writes
     // empty override objects on purpose, and counting them would inflate
     // the "uses per-display overrides" rollup.
     const displayHasOverride =
@@ -263,9 +263,9 @@ function buildMultiDisplayBreakdown(
 }
 
 /**
- * Legacy single-display breakdown — original behavior. Counts config.screens
+ * Single-display breakdown: original behavior. Counts config.screens
  * directly; no per-display entries and no "any surface" rollups (the caller
- * reads the global toggles for those in legacy mode).
+ * reads the global toggles for those in single-display mode).
  */
 function buildLegacyBreakdown(config: ScreenConfiguration): ConfigBreakdown {
   const moduleTypes: Record<string, number> = {};
@@ -355,12 +355,12 @@ export async function buildBeaconPayload(
 
   // sleep/alerts "enabled on any rendered surface". In multi-display mode
   // we trust the per-display walk (anyDisplaySleep / anyDisplayAlerts)
-  // because each `filtered.settings` already reflects the effective value
-  // — either the per-display override or, when none is set, the inherited
+  // because each `filtered.settings` already reflects the effective value:
+  // either the per-display override or, when none is set, the inherited
   // global value. Crucially, when global is on but every display explicitly
   // overrides it off, the answer correctly comes back false.
   //
-  // In legacy single-display mode (no displays registry), the multi-display
+  // In single-display mode (no displays registry), the multi-display
   // loop never runs, so we read the global toggle directly. The D1 column
   // semantics widen from "global toggle on?" (v1) to "any surface will
   // actually use this?" (v2).
@@ -446,7 +446,7 @@ function beaconAllowed(): boolean {
 }
 
 /**
- * Main entry point — called from GET /api/config (fire-and-forget).
+ * Main entry point: called from GET /api/config (fire-and-forget).
  * Checks the server, the opt-out and the 24h interval, then sends.
  */
 export async function maybeSendBeacon(config: ScreenConfiguration): Promise<void> {
@@ -473,7 +473,7 @@ export async function maybeSendBeacon(config: ScreenConfiguration): Promise<void
     }
 
     // Write lastBeaconAt before sending to prevent beacon storms on disk/network errors.
-    // Worst case: we skip one cycle (24h wait) if the send fails — the safe direction.
+    // Worst case: we skip one cycle (24h wait) if the send fails, the safe direction.
     telemetryData.lastBeaconAt = new Date().toISOString();
     await writeTelemetryData(telemetryData);
     nextBeaconDueAt = now + BEACON_INTERVAL_MS;
@@ -481,7 +481,7 @@ export async function maybeSendBeacon(config: ScreenConfiguration): Promise<void
     const payload = await buildBeaconPayload(config, telemetryData);
     await sendBeacon(payload);
   } catch {
-    // Never throw — telemetry must not break config serving
+    // Never throw: telemetry must not break config serving
   } finally {
     sending = false;
   }

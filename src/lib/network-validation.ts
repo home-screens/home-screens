@@ -8,7 +8,7 @@
  *
  * These validators are the first line of defense. The shell execution
  * layer (network-commands.ts) uses `execFile` with explicit argv as the
- * second — user input never touches a shell string.
+ * second: user input never touches a shell string.
  */
 
 import { isUuid } from './uuid';

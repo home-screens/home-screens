@@ -23,7 +23,7 @@ export function isRotationOff(
  * from the global default.
  *
  * Returns milliseconds. A return value of `0` means the screen is
- * sticky — callers must not schedule an auto-advance timer.
+ * sticky: callers must not schedule an auto-advance timer.
  */
 export function resolveScreenDuration(
   screen: Screen,

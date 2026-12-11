@@ -2,7 +2,7 @@ import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { getThemeChoice, setThemeChoice, detectScope } from '@/lib/theme';
 
 /* -------------------------------------------------------------------------- */
-/*  Minimal browser stubs — the test environment is `node`, not `jsdom`.      */
+/*  Minimal browser stubs: the test environment is `node`, not `jsdom`.      */
 /* -------------------------------------------------------------------------- */
 
 function makeLocalStorage() {

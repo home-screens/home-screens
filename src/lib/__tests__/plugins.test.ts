@@ -29,7 +29,7 @@ describe('sanitizePluginId', () => {
     expect(sanitizePluginId('my_plugin_123')).toBe('my_plugin_123');
   });
 
-  // Reject (don't strip) — `foo/bar` and `foobar` must not resolve to the same
+  // Reject (don't strip): `foo/bar` and `foobar` must not resolve to the same
   // on-disk directory or a malicious manifest can overwrite a sibling plugin.
   it('rejects directory traversal characters', () => {
     expect(() => sanitizePluginId('../../etc/passwd')).toThrow('Invalid plugin ID');
@@ -214,7 +214,7 @@ describe('validateManifest', () => {
     });
 
     // A literal `undefined` element is unreachable via JSON.parse but the
-    // validator is exported and independently callable — a find()-based check
+    // validator is exported and independently callable; a find()-based check
     // once let this exact shape through.
     it('rejects tokenTargetDomains containing a non-string element', () => {
       const m = { ...oauthManifest, auth: { ...oauthManifest.auth, tokenTargetDomains: ['api.spotify.com', undefined] } };
@@ -301,7 +301,7 @@ describe('installExternalPlugin', () => {
     process.chdir(tmpCwd);
     // getPackageVersion memoizes for the process lifetime, which is correct
     // under a running server (cwd is fixed, and an upgrade restarts the
-    // process) but wrong across tests that swap cwd per case — a version
+    // process) but wrong across tests that swap cwd per case; a version
     // cached from one temp dir would leak into the next one's assertions.
     __resetPackageVersionCacheForTests();
   });
@@ -695,7 +695,7 @@ describe('plugin settings persistence', () => {
   });
 });
 
-describe('setPluginSettings — 32KB cap', () => {
+describe('setPluginSettings: 32KB cap', () => {
   const origCwd = process.cwd();
   let tmpCwd: string;
 

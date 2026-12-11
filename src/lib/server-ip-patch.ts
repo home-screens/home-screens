@@ -57,7 +57,7 @@ function wrapEmit(proto: { emit: EmitFn }, trustedProxies: string[]): void {
   };
 }
 
-/** Idempotent — the flag lives on globalThis so dev-mode module reloads don't double-wrap. */
+/** Idempotent: the flag lives on globalThis so dev-mode module reloads don't double-wrap. */
 export function installClientIpStamping(): void {
   const g = globalThis as { [INSTALLED_FLAG]?: boolean };
   if (g[INSTALLED_FLAG]) return;
@@ -65,6 +65,6 @@ export function installClientIpStamping(): void {
 
   const trustedProxies = parseTrustedProxies(process.env.HS_TRUSTED_PROXIES);
   wrapEmit(http.Server.prototype as unknown as { emit: EmitFn }, trustedProxies);
-  // https.Server extends tls.Server, not http.Server — patch it separately.
+  // https.Server extends tls.Server, not http.Server; patch it separately.
   wrapEmit(https.Server.prototype as unknown as { emit: EmitFn }, trustedProxies);
 }

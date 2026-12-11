@@ -76,7 +76,7 @@ export interface TagInfo {
   schema?: number;
 }
 
-/** Wire shape of GET /api/system/version — VersionInfo plus the fields the
+/** Wire shape of GET /api/system/version: VersionInfo plus the fields the
  * route layers on top. Shared with the settings UI and the update toast. */
 export interface VersionResponse extends VersionInfo {
   tags: TagInfo[];
@@ -151,7 +151,7 @@ export async function getPackageVersion(): Promise<string> {
   return cachedPackageVersion as string;
 }
 
-/** Test seam — drops the memoized version. */
+/** Test seam: drops the memoized version. */
 export function __resetPackageVersionCacheForTests(): void {
   cachedPackageVersion = null;
 }
@@ -516,7 +516,7 @@ async function getGitVersionTags(): Promise<TagInfo[]> {
 }
 
 // ---------------------------------------------------------------------------
-// Unified API — tries GitHub first, falls back to git
+// Unified API: tries GitHub first, falls back to git
 // ---------------------------------------------------------------------------
 
 export interface VersionLookupOptions {

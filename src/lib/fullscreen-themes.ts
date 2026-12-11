@@ -3,7 +3,7 @@
  *
  * Each theme is built from a single Tailwind gray scale so the tones
  * are internally consistent. Modules keep their own accent color for
- * identity — these tokens cover only the structural palette.
+ * identity: these tokens cover only the structural palette.
  */
 
 import type { FullscreenTypographySize } from '@/types/config';
@@ -16,7 +16,7 @@ import { parseCssColorToRgb } from '@/lib/hex-color';
  * - `wash`   the original look: a faint tint of the source color behind a
  *            solid left bar. Every pre-existing theme keeps this.
  * - `glass`  a translucent, blurred card with a colored hairline and no bar.
- * - `solid`  a fully saturated fill with light text — the most legible
+ * - `solid`  a fully saturated fill with light text, the most legible
  *            treatment from across a room.
  * - `rule`   the theme surface with a colored edge and no tint at all, so a
  *            busy week stays quiet.
@@ -45,7 +45,7 @@ export interface FullscreenThemeTokens {
   /**
    * Static CSS background layers (gradients) painted over `bg`. Sizes are
    * percentages so one declaration holds up in portrait and landscape and
-   * across every fullscreen module. Deliberately static — an animated
+   * across every fullscreen module. Deliberately static: an animated
    * background would cost the Pi a repaint per frame, forever.
    */
   bgImage?: string;
@@ -59,7 +59,7 @@ export interface FullscreenThemeTokens {
   /** How event blocks are painted. Unset = `wash`, the original look. */
   eventStyle?: FullscreenEventStyle;
   /** Backdrop blur for frosted surfaces, e.g. `'18px'`. Header, all-day bar
-   *  and list rows only — never the dozens of blocks in a time grid. */
+   *  and list rows only, never the dozens of blocks in a time grid. */
   surfaceBlur?: string;
   /**
    * Alpha of the today-column wash. The shipped default (0.16 dark / 0.10
@@ -406,7 +406,7 @@ export function getDensityMultiplier(density: string): number {
 // ── Exports ───────────────────────────────────
 
 export const FULLSCREEN_THEMES: FullscreenTheme[] = [
-  // Light block first, then dark — the pickers render in array order.
+  // Light block first, then dark; the pickers render in array order.
   LINEN,
   PAPER,
   MIST,
@@ -486,7 +486,7 @@ export function resolveFullscreenOnAccent(
 }
 
 /** The `backdrop-filter` value for a theme's frosted surfaces: a real blur
- *  only when the theme asks for one. `blur(0px)` is not free — it still
+ *  only when the theme asks for one. `blur(0px)` is not free; it still
  *  promotes a backdrop render surface on the Pi for no visual change. */
 export function surfaceBackdrop(tokens: FullscreenThemeTokens): string {
   return tokens.surfaceBlur ? `blur(${tokens.surfaceBlur})` : 'none';

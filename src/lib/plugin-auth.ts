@@ -2,7 +2,7 @@ import { durableWriteFile, onDataTransactionCommit } from './data-transaction';
 /**
  * Plugin auth engine: token storage, OAuth2 flows, and provider adapters.
  *
- * Tokens live OUT-OF-TREE at `data/plugin-tokens/<safeId>.json` — plugin
+ * Tokens live OUT-OF-TREE at `data/plugin-tokens/<safeId>.json`; plugin
  * upgrades wipe and replace `data/plugins/<id>/` wholesale, which is exactly
  * why plugin secrets moved to `data/plugin-secrets/`. Tokens follow the same
  * convention (chmod 0600, dir 0700, serialized writes via json-store).
@@ -44,8 +44,8 @@ const PENDING_TTL_MS = 10 * 60 * 1000; // fallback user-interactive window
 /* ─── Token storage ──────────────────────────── */
 
 // One json-store per tokens file gives each plugin its own serialized write
-// queue plus tmp+rename atomic writes, 0o600 file mode, 0o700 directory mode
-// — the same pattern as plugin-secrets.ts.
+// queue plus tmp+rename atomic writes, 0o600 file mode, 0o700 directory mode,
+// the same pattern as plugin-secrets.ts.
 const tokenStores = new Map<string, ReturnType<typeof createJsonStore<PluginTokens | null>>>();
 
 function tokenStoreFor(pluginId: string) {
@@ -70,7 +70,7 @@ export async function loadPluginTokens(pluginId: string): Promise<PluginTokens |
 
 /**
  * Raw token read for the credential backup. Unlike `loadPluginTokens` this
- * does NOT drop a record whose `access_token` is empty — a grant that is
+ * does NOT drop a record whose `access_token` is empty; a grant that is
  * currently expired but still holds a refresh token is exactly what a backup
  * needs to carry.
  */
@@ -124,7 +124,7 @@ export async function deletePluginTokens(pluginId: string): Promise<void> {
 /**
  * State persisted between the start of a user-interactive flow and its
  * completion. On disk (not in-memory) so a process restart mid-flow doesn't
- * strand the user — auth flows are user-interactive and high-stakes.
+ * strand the user: auth flows are user-interactive and high-stakes.
  * Lives beside the tokens file as `<safeId>.pending.json`.
  */
 export type PendingAuthState =
@@ -424,8 +424,8 @@ export async function startDeviceFlow(pluginId: string, auth: OAuth2Auth): Promi
   const expiresIn = start.grant.expiresIn ?? 600;
   const interval = start.grant.interval ?? 5;
 
-  // Honor the provider's own code lifetime rather than a fixed 10-min window
-  // — device codes commonly live 15-30 min, and a short host TTL would expire
+  // Honor the provider's own code lifetime rather than a fixed 10-min window;
+  // device codes commonly live 15-30 min, and a short host TTL would expire
   // the pending state (and the user's session) before the real code does.
   await savePendingAuth(pluginId, {
     kind: 'device_code',
@@ -462,7 +462,7 @@ async function pollDeviceFlowInner(pluginId: string, auth: OAuth2Auth): Promise<
   const pending = await loadPendingAuth(pluginId);
   if (!pending || pending.kind !== 'device_code') {
     // The pending file may already be consumed by a concurrent poll that
-    // succeeded — report connected if tokens exist.
+    // succeeded: report connected if tokens exist.
     const tokens = await loadPluginTokens(pluginId);
     if (tokens) return { status: 'connected' };
     return { status: 'expired', error: 'The code expired. Start the sign-in again.', code: 'pluginAuth.expired' };
@@ -573,7 +573,7 @@ function isGarminHost(pattern: string): boolean {
 /**
  * Where and how the proxy should attach a plugin's access token, returned as
  * plain data so the proxy stays provider-agnostic (it never learns Garmin's
- * hosts or an OAuth2 placement rule — it just applies this spec).
+ * hosts or an OAuth2 placement rule; it just applies this spec).
  *
  * Garmin: Bearer header, only on the plugin's garmin.com hosts (the token is
  * account-scoped, so it must never leak to an unrelated allowed domain).

@@ -8,7 +8,7 @@ import { DEFAULT_ROTATION_SECONDS, DISPLAY_FIELD_FALLBACKS } from '@/lib/display
  * `toFormState` projects the persisted `GlobalSettings` shape (seconds stored
  * as milliseconds, optional schedules, nested provider objects) into a flat
  * form state suitable for controlled inputs. `toConfigSettings` inverts the
- * projection. The two are intentional mirrors — when adding a new default
+ * projection. The two are intentional mirrors: when adding a new default
  * setting, update both along with `FORM_DEFAULTS`, and the round-trip test
  * in `__tests__/settings-form.test.ts` will catch drift.
  */

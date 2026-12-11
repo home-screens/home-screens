@@ -97,7 +97,7 @@ export function formatScheduleTime(
 
 /**
  * "07:00" → "7:00 AM" (or "07:00" under a 24-hour household). Delegates to
- * `formatEventTime` — the calendar surfaces' own 12h/24h formatter — so the
+ * `formatEventTime` (the calendar surfaces' own 12h/24h formatter) so the
  * two never drift and this gets its locale-empty-day-period `.trim()` fix
  * for free.
  */
@@ -110,7 +110,7 @@ function formatClock(hhmm: string, formattingLocale: string, timeFormat: TimeFor
 }
 
 export interface ScheduleSummary {
-  /** "Mon to Fri, 7:00 AM to 9:00 AM" — the chip on the canvas and in the panel. */
+  /** "Mon to Fri, 7:00 AM to 9:00 AM": the chip on the canvas and in the panel. */
   short: string;
   /** The same, as a sentence, honouring `invert`. */
   sentence: string;

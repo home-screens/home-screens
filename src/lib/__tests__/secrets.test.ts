@@ -44,7 +44,7 @@ describe('readSecrets', () => {
   });
 
   it('throws on invalid JSON instead of silently returning empty', async () => {
-    // A corrupt secrets.json must fail loudly — falling back to {} means the
+    // A corrupt secrets.json must fail loudly; falling back to {} means the
     // next write would wipe every stored API key.
     const dataDir = path.join(tmpDir, 'data');
     await fs.mkdir(dataDir, { recursive: true });

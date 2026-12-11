@@ -7,12 +7,12 @@
  * call time. `src/lib/console-buffer.ts` patches the global console methods so
  * kiosk displays can capture and ship logs to the hub, and that patch may
  * install AFTER this module is imported. Never cache console method references
- * at module load, and never reimplement console behavior here — always call
+ * at module load, and never reimplement console behavior here; always call
  * through to the (possibly patched) console.
  *
  * Convention: the tag names a subsystem/feature and matches the existing
  * bracket-tags (e.g. 'ical', 'plugin', 'google-auth'). Dependency-free and
- * isomorphic — safe from server routes, libs, client components, and hooks.
+ * isomorphic: safe from server routes, libs, client components, and hooks.
  */
 
 export type Logger = {

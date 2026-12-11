@@ -13,11 +13,11 @@ interface ParsedClockTime {
   seconds: number;
   /** Display hour (12h or 24h depending on config) */
   h: number;
-  /** Hours string — zero-padded in 24h mode, unpadded in 12h mode */
+  /** Hours string: zero-padded in 24h mode, unpadded in 12h mode */
   hStr: string;
-  /** Minutes string — always zero-padded */
+  /** Minutes string: always zero-padded */
   mStr: string;
-  /** Seconds string — always zero-padded */
+  /** Seconds string: always zero-padded */
   sStr: string;
   /** AM/PM period with leading space (' AM' / ' PM'), or empty string in 24h mode */
   period: string;

@@ -3,7 +3,7 @@ import { computeOverlapLayout } from '@/lib/fullscreen-overlap';
 
 const ev = (id: string, startHour: number, endHour: number) => ({ id, startHour, endHour });
 
-describe('computeOverlapLayout — columns mode (default)', () => {
+describe('computeOverlapLayout: columns mode (default)', () => {
   it('returns an empty map for no events', () => {
     expect(computeOverlapLayout([]).size).toBe(0);
   });
@@ -60,7 +60,7 @@ describe('computeOverlapLayout — columns mode (default)', () => {
   });
 });
 
-describe('computeOverlapLayout — stacked mode', () => {
+describe('computeOverlapLayout: stacked mode', () => {
   it('gives a single event the full width', () => {
     const layout = computeOverlapLayout([ev('a', 9, 10)], 'stacked');
     expect(layout.get('a')).toEqual({ left: 0, width: 1, zIndex: 2 });
@@ -94,10 +94,10 @@ describe('computeOverlapLayout — stacked mode', () => {
   });
 });
 
-describe('computeOverlapLayout — per-cluster column sizing', () => {
+describe('computeOverlapLayout: per-cluster column sizing', () => {
   it('keeps a standalone event full width when a later pile-up needs three columns', () => {
     // The 8 AM standup shares no moment with the 6 PM pile-up, so it must not
-    // inherit its column count — sizing the whole day off its worst moment
+    // inherit its column count, sizing the whole day off its worst moment
     // truncated every title on an otherwise empty day.
     const layout = computeOverlapLayout([
       ev('standup', 8, 8.5),

@@ -10,7 +10,7 @@ import type { PluginManifest } from '@/types/plugins';
  * purge shared-state keys of plugins that are still installed (that would
  * unmount every module conditioned on them for the seconds until the
  * remounted producer's first publish), while keys of plugins that are gone
- * from the new set (uninstalled/disabled) ARE purged — as are all preserved
+ * from the new set (uninstalled/disabled) ARE purged, as are all preserved
  * keys when the reload fails outright, since no producer remounts then.
  */
 
@@ -50,7 +50,7 @@ function mockInstalledList(pluginIds: string[]) {
         { status: 200 },
       );
     }
-    // Manifest/bundle fetches fail — the load error path is irrelevant here;
+    // Manifest/bundle fetches fail: the load error path is irrelevant here;
     // key retention must not depend on the bundle actually loading.
     return new Response('Not Found', { status: 404 });
   });
@@ -98,7 +98,7 @@ describe('loadAllPlugins reload swap', () => {
 
   it('treats a thrown installed-plugins fetch as a no-op: registrations and keys stay live', async () => {
     // The fetch runs BEFORE any teardown, so a transient failure leaves the
-    // current plugin set mounted and publishing — nothing to purge, nothing
+    // current plugin set mounted and publishing: nothing to purge, nothing
     // to recover. The next reload trigger retries.
     usePluginStore.getState().registerPlugin('plugin:foo', FakeComponent, makeManifest('foo', 'foo'));
     sharedStateStore.publish('plugin:foo:door', 'open');

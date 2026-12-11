@@ -12,7 +12,7 @@ import type { CalendarEvent } from '@/types/config';
  * time to decide which week and month to show, so fixtures built off the
  * real clock drift across those boundaries: run in the first three hours of
  * a Sunday and "three hours ago" lands on Saturday, which a Sunday-start
- * week view correctly puts in the *previous* week — a real 1.8%-of-the-week
+ * week view correctly puts in the *previous* week: a real 1.8%-of-the-week
  * failure that only shows up when CI's timezone disagrees with the
  * developer's. Noon on a Wednesday leaves three clear days on either side.
  */

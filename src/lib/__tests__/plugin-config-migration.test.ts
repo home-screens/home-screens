@@ -95,7 +95,7 @@ describe('deepMergeConfig', () => {
     const target = {};
     const source = { a: { nested: 1 } };
     const result = deepMergeConfig(target, source);
-    // Shallow copy means the nested ref is shared — that's fine for read-only defaults
+    // Shallow copy means the nested ref is shared; that's fine for read-only defaults
     expect(source).toEqual({ a: { nested: 1 } });
     expect(result).toEqual({ a: { nested: 1 } });
   });
@@ -163,13 +163,13 @@ describe('applyMigrationToModule', () => {
       version: '3.0.0',
       defaultConfig: {},
       configMigrations: {
-        '0.9.0': { defaults: { tooOld: true } },     // below oldVersion — excluded
+        '0.9.0': { defaults: { tooOld: true } },     // below oldVersion, excluded
         '1.0.0': { defaults: { atOld: true } },      // introduced by the version the config was
-                                                     // written at, so already applied — excluded
-        '1.5.0': { defaults: { inRange: true } },    // in range — included
-        '3.0.0': { defaults: { atTarget: true } },   // introduced by the version being installed
-                                                     // — INCLUDED, this is the whole point
-        '4.0.0': { defaults: { tooNew: true } },     // above manifest.version — excluded
+                                                     // written at, so already applied, excluded
+        '1.5.0': { defaults: { inRange: true } },    // in range, included
+        '3.0.0': { defaults: { atTarget: true } },   // introduced by the version being installed:
+                                                     // INCLUDED, this is the whole point
+        '4.0.0': { defaults: { tooNew: true } },     // above manifest.version, excluded
       },
     });
     const result = applyMigrationToModule({}, manifest, '1.0.0');
@@ -181,7 +181,7 @@ describe('applyMigrationToModule', () => {
   });
 
   // Regression: the upper bound used to be strict, so a migration keyed at the
-  // version that introduced it never ran on a one-step update — the single most
+  // version that introduced it never ran on a one-step update, the single most
   // common case. A plugin going 1.0.0 -> 1.1.0 with a `"1.1.0"` entry applied
   // nothing at all.
   it('runs a migration keyed at manifest.version on a single-step update', () => {
@@ -334,7 +334,7 @@ describe('migrateConfigModules', () => {
     } as unknown as ScreenConfiguration;
   }
 
-  it('migrates modules in the legacy global screen pool', () => {
+  it('migrates modules in the single-display screen pool', () => {
     const config = baseConfig({ screens: [screenWith({ oldKey: 'value' })] });
     const changed = migrateConfigModules(config, MIGRATING_MANIFEST, '1.0.0');
     expect(changed).toBe(true);

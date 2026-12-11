@@ -104,7 +104,7 @@ describe('unregisterModule', () => {
   });
 });
 
-describe('registerPluginModule — defaultStyle', () => {
+describe('registerPluginModule: defaultStyle', () => {
   afterEach(() => {
     unregisterModule(pluginType);
   });

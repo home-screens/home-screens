@@ -36,7 +36,7 @@ interface OMDailyResponse {
 
 /** @internal */
 export class OpenMeteoProvider implements WeatherProvider {
-  // No API key needed — Open-Meteo is free and open
+  // No API key needed: Open-Meteo is free and open
   constructor() {}
 
   async getHourly(lat: number, lon: number, units: string): Promise<HourlyWeather[]> {

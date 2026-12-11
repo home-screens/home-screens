@@ -31,7 +31,7 @@ export function parseICloudAlbumToken(input: string): string | null {
   if (!trimmed) return null;
   const hashIndex = trimmed.indexOf('#');
   const candidate = (hashIndex >= 0 ? trimmed.slice(hashIndex + 1) : trimmed)
-    // Sub-album share links append ";suffix" — the base token still resolves.
+    // Sub-album share links append ";suffix"; the base token still resolves.
     .split(';')[0]
     .trim();
   const fromAlbumLink = hashIndex >= 0 && trimmed.slice(0, hashIndex).includes('sharedalbum');
@@ -77,7 +77,7 @@ export function parseICloudLinkToken(input: string): string | null {
     // #/icloudlinks/TOKEN or a bare #TOKEN fragment
     candidate = trimmed.slice(hashIndex + 1);
   } else if (trimmed.includes('/')) {
-    // share.icloud.com/photos/TOKEN — token is the last path segment
+    // share.icloud.com/photos/TOKEN: token is the last path segment
     try {
       const url = new URL(trimmed.startsWith('http') ? trimmed : `https://${trimmed}`);
       candidate = url.pathname;
@@ -92,14 +92,14 @@ export function parseICloudLinkToken(input: string): string | null {
 
 /**
  * Which Apple product a pasted link belongs to. Shared Albums come in two
- * forms — a #TOKEN fragment on /sharedalbum/ (legacy) or /shared/album/TOKEN
- * (new CloudKit format) — and both are live "album" sources. iCloud Links live
+ * forms: a #TOKEN fragment on /sharedalbum/ (legacy) or /shared/album/TOKEN
+ * (new CloudKit format), and both are live "album" sources. iCloud Links live
  * at share.icloud.com or /photos/#/icloudlinks/. Bare tokens disambiguate by
  * charset: bare album tokens are pure base62, link short-GUIDs contain '-'/'_'.
  */
 export function detectICloudSource(url: string): 'album' | 'link' | null {
   // New-format shared albums (photos.icloud.com/shared/album/…) are live
-  // sources like classic Shared Albums — only the backend differs.
+  // sources like classic Shared Albums; only the backend differs.
   if (parseICloudSharedAlbumUrl(url)) return 'album';
   if (url.includes('sharedalbum')) {
     return parseICloudAlbumToken(url) ? 'album' : null;

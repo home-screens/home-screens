@@ -358,7 +358,7 @@ describe('startPickerImport', () => {
     const job = await waitForJob((started as { jobId: string }).jobId);
     expect(job.state).toBe('error');
     expect(job.done).toBe(0);
-    // The abort happens before any per-item download — no grinding through
+    // The abort happens before any per-item download, no grinding through
     // the batch one auth failure at a time.
     const downloads = fetchMock.mock.calls.filter(([u]) => String(u).includes('googleusercontent'));
     expect(downloads).toHaveLength(0);

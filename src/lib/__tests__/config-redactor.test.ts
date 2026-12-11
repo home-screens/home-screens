@@ -17,7 +17,7 @@ function baseConfig(): ScreenConfiguration {
 }
 
 describe('redactConfig', () => {
-  it('returns a deep clone — never mutates the input', () => {
+  it('returns a deep clone, never mutates the input', () => {
     const cfg = baseConfig();
     cfg.screens.push({
       id: 's1',

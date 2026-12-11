@@ -83,7 +83,7 @@ export function validateIframeUrl(url: string): string | null {
       return `Protocol "${parsed.protocol}" is not allowed in iframes`;
     }
   } catch {
-    // Relative URLs or malformed — let the browser handle it.
+    // Relative URLs or malformed: let the browser handle it.
     // But still check for protocol-like prefixes that URL() might not parse.
     const lower = url.trimStart().toLowerCase();
     for (const proto of BLOCKED_PROTOCOLS) {

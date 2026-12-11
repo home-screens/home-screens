@@ -11,7 +11,7 @@ import { repairConfigShape } from './config-repair';
 import { bumpCalendarRevision } from './calendar-revision';
 import { googleAppPreference } from './google-app-choice';
 // Circular with config-cache (it reads via readConfig, we invalidate it on
-// write) — safe because both sides only touch the other at call time, never
+// write), safe because both sides only touch the other at call time, never
 // during module init.
 import { invalidateConfigReadCache } from './config-cache';
 import { logger } from './logger';
@@ -20,7 +20,7 @@ const log = logger('config');
 
 // DEFAULT_CONFIG must track the latest schema version. `version` pulls from
 // `getLatestSchemaVersion()` so adding a new migration automatically updates
-// fresh installs — otherwise they'd trigger an unnecessary migrate-on-boot
+// fresh installs; otherwise they'd trigger an unnecessary migrate-on-boot
 // write on first read. Any new required fields still need to be added here.
 export const DEFAULT_CONFIG: ScreenConfiguration = {
   version: getLatestSchemaVersion(),
@@ -65,7 +65,7 @@ const configStore = createJsonStore<ScreenConfiguration>({
   defaultValue: DEFAULT_CONFIG,
   // Critical: do NOT silently fall back to defaults on parse/permission errors.
   // ENOENT still returns the default (fresh install), but a corrupt or
-  // unreadable config will throw — preventing read-mutate-write callers
+  // unreadable config will throw, preventing read-mutate-write callers
   // (e.g. profile change) from clobbering real config with empty defaults.
   errorHandling: 'throw-corrupt',
 });
@@ -145,7 +145,7 @@ export async function writeConfig(config: ScreenConfiguration): Promise<void> {
  * the on-disk state, mutate it, and persist the result without another
  * writer interleaving (e.g. the per-display profile change handler) must
  * use this rather than the bare `readConfig()` → mutate → `writeConfig()`
- * sequence — the latter races against the editor's PUT /api/config.
+ * sequence; the latter races against the editor's PUT /api/config.
  *
  * Migrations are applied transparently inside the mutator's input so the
  * caller always sees a config at the latest schema version.
@@ -153,7 +153,7 @@ export async function writeConfig(config: ScreenConfiguration): Promise<void> {
  * **No-op signal:** if the user mutator returns the same reference it
  * was given (i.e. nothing changed) AND migration did not run, the wrapper
  * returns the original `current` reference. The underlying `updateAtomic`
- * compares `mutated === current` and skips the disk write — used by
+ * compares `mutated === current` and skips the disk write; used by
  * validation-error paths to bail without spurious serialize+fsync work.
  * When migration DID run, the write always fires.
  */
@@ -201,7 +201,7 @@ export function updateConfigAtomic(
       return result;
     })
     .then((result) => {
-      // Invalidate the read cache even on the no-op path — cheaper
+      // Invalidate the read cache even on the no-op path, cheaper
       // than detecting it, and a spurious re-read costs one disk hit.
       invalidateConfigReadCache();
       if (calendarAnswerChanged) bumpCalendarRevision();

@@ -4,7 +4,7 @@
  * filtering contract is unit-testable in the node test environment.
  */
 export interface ComboboxOption {
-  /** Committed value ('' can be a legitimate value — e.g. a "use default" row). */
+  /** Committed value ('' can be a legitimate value, e.g. a "use default" row). */
   value: string;
   /** Primary display text; also what the closed input shows. */
   label: string;
@@ -17,10 +17,10 @@ export interface ComboboxOption {
 /**
  * Filter options by a space-separated query: EVERY term must appear
  * (case-insensitive substring) in the option's label + value + description.
- * Terms are AND-combined — "new y" matches "New York", "new london" does not.
+ * Terms are AND-combined: "new y" matches "New York", "new london" does not.
  * Pinned options ride along while anything real matches (or when they match
  * themselves), but a zero-match query returns [] so the combobox can show its
- * no-match state — otherwise a typo followed by Enter would silently commit
+ * no-match state; otherwise a typo followed by Enter would silently commit
  * the pinned default.
  */
 export function filterComboboxOptions(

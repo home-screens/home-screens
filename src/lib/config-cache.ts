@@ -15,7 +15,7 @@ import { withDataTransaction, getDataRoot } from './data-transaction';
  * call, so a changed file is a different key and there is nothing to expire:
  * an unchanged file is parsed once, however many walls poll it. Built on
  * `createResolverCache`, so concurrent cold reads share one in-flight
- * `readConfig()` and errors are never cached — a failed read rejects every
+ * `readConfig()` and errors are never cached; a failed read rejects every
  * coalesced caller and the next call retries.
  *
  * `config.ts` calls `invalidateConfigReadCache()` after every write
@@ -26,7 +26,7 @@ import { withDataTransaction, getDataRoot } from './data-transaction';
  *
  * The returned object is the cache's shared instance, handed to every caller
  * until the file changes: treat it as read-only, and never use this for
- * read-modify-write — that must go through `updateConfigAtomic`, which
+ * read-modify-write; that must go through `updateConfigAtomic`, which
  * re-reads inside its queue.
  */
 const cache = createResolverCache<ScreenConfiguration>(

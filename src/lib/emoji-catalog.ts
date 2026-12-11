@@ -13,7 +13,7 @@
  */
 
 export interface EmojiEntry {
-  /** The glyph itself — this is what gets stored in config. */
+  /** The glyph itself: this is what gets stored in config. */
   e: string;
   /** Searchable name, also shown as the picker tile's tooltip. */
   n: string;
@@ -308,7 +308,7 @@ export const EMOJI_GROUPS: readonly EmojiGroup[] = [
   },
 ];
 
-/** Flat list in group order — the picker's default, unsearched ordering. */
+/** Flat list in group order: the picker's default, unsearched ordering. */
 export const ALL_EMOJI: readonly EmojiEntry[] = EMOJI_GROUPS.flatMap((g) => g.icons);
 
 /**

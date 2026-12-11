@@ -60,7 +60,7 @@ describe('providerHealthStore', () => {
     const unsub = providerHealthStore.subscribe(spy);
     providerHealthStore.report('p', { ok: false, message: 'down', since: 5 });
     expect(spy).toHaveBeenCalledTimes(1);
-    // Same outage re-reported on the next failure — no notify.
+    // Same outage re-reported on the next failure: no notify.
     providerHealthStore.report('p', { ok: false, message: 'down', since: 5 });
     expect(spy).toHaveBeenCalledTimes(1);
     // A changed message does notify.
@@ -90,7 +90,7 @@ describe('providerHealthStore', () => {
 /**
  * `clear(pluginId)` is the uninstall/reload path. It exists because a
  * `report({ok:true})` is the only other way an entry leaves the store, and an
- * uninstalled plugin can never send one — so without it, uninstalling during an
+ * uninstalled plugin can never send one, so without it, uninstalling during an
  * outage left "service unreachable" next to the affected conditions forever.
  */
 describe('providerHealthStore.clear', () => {
@@ -110,7 +110,7 @@ describe('providerHealthStore.clear', () => {
   it('matches the lowercasing that report() applied when storing', () => {
     // `report` lowercases the id, so a caller passing the manifest's original
     // casing must still hit the stored key. Drop the toLowerCase and the entry
-    // survives an uninstall — a banner nothing can ever clear.
+    // survives an uninstall: a banner nothing can ever clear.
     providerHealthStore.report('HomeAssistant', { ok: false, message: 'down', since: 1 });
     expect(providerHealthStore.snapshot().has('homeassistant')).toBe(true);
 

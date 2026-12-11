@@ -7,15 +7,15 @@
  * ## Multi-display
  *
  * Each registered display gets its own queue (keyed by display ID). The
- * special key `__default__` holds commands for the legacy single-display
- * setup — when a display polls without an explicit `displayId`, it drains
+ * special key `__default__` holds commands for the single-display
+ * setup: when a display polls without an explicit `displayId`, it drains
  * `__default__`. This keeps single-display installs working with zero
  * config: no `displays` array, no display IDs in URLs, exactly today's
  * behavior.
  *
  * Broadcast targets (`displayId === 'all'`) fan out to every queue that
  * has been seen via `drainCommands` plus `__default__`. We do not read
- * config to enumerate displays — discovery is purely runtime, driven by
+ * config to enumerate displays; discovery is purely runtime, driven by
  * which displays actually polled.
  *
  * Heartbeat (`lastSeen`) lives in `statusMap` and is updated by
@@ -135,7 +135,7 @@ export interface DisplayStatus {
   browserSeen?: number;
   /**
    * Viewport dimensions self-reported by the display's browser. Captured
-   * from `window.innerWidth`/`innerHeight` on each status POST — these are
+   * from `window.innerWidth`/`innerHeight` on each status POST; these are
    * post-rotation, so a wlr-randr --transform 90 on a 1920×1080 screen
    * reports as 1080×1920 directly. The editor's adoption form pre-fills
    * `displayWidth`/`displayHeight` from this when the user clicks "Adopt".
@@ -178,10 +178,10 @@ const DEFAULT_DISPLAY_KEY = '__default__';
 
 /**
  * Hard cap on the number of displays the hub will track in memory. Far
- * larger than any plausible household — present only as a backstop in
+ * larger than any plausible household, present only as a backstop in
  * case validation is bypassed by some future caller. The slug-shape gate
  * is shared with the config validator via `isValidDisplayId` (imported
- * above) so any ID rejected by one is rejected by both — without that
+ * above) so any ID rejected by one is rejected by both; without that
  * gate, an attacker passing `?display=<random>` to the drain endpoint
  * could grow `knownDisplays`/`statusMap` indefinitely.
  */
@@ -191,7 +191,7 @@ const MAX_KNOWN_DISPLAYS = 64;
  * An unadopted display that stops heartbeating for this long is evicted
  * from `knownDisplays` / `statusMap` / `viewportReports` / `commandQueues`
  * so it disappears from the editor's Unadopted section. Adopted displays
- * (those listed in `config.displays`) are NOT subject to this eviction —
+ * (those listed in `config.displays`) are NOT subject to this eviction;
  * they always appear in the registered list regardless of heartbeat age,
  * which is the right behavior: a powered-off kitchen Pi should still show
  * up in the editor with an "offline" badge, not vanish entirely.
@@ -204,7 +204,7 @@ const UNADOPTED_STALENESS_MS = 2 * 60 * 1000;
 
 const commandQueues = new Map<string, DisplayCommand[]>();
 const statusMap = new Map<string, DisplayStatus>();
-/** Set of displays that have polled at least once — used for broadcast fan-out. */
+/** Set of displays that have polled at least once; used for broadcast fan-out. */
 const knownDisplays = new Set<string>();
 
 /** Per-tab viewport reports keyed by displayId → clientId. */
@@ -229,14 +229,14 @@ const viewportReports = new Map<string, Map<string, ViewportReport>>();
 /**
  * Per-display Chromium console ring buffer, uploaded on demand when the
  * bundle endpoint broadcasts `dump-console-log`. TTL-evicted alongside
- * status entries — a display that hasn't responded in 5 minutes loses its
+ * status entries: a display that hasn't responded in 5 minutes loses its
  * buffer on the next read.
  */
 const CONSOLE_LOG_TTL_MS = 5 * 60 * 1000;
 /**
  * Hard cap on the number of per-display console buffers retained in memory.
  * Each buffer is already capped at MAX_ENTRIES (500) by the upload route,
- * so this ceiling bounds the total entries at 64 × 500 = 32 000 — comfortable
+ * so this ceiling bounds the total entries at 64 × 500 = 32 000, comfortable
  * even for a noisy install, and matches MAX_KNOWN_DISPLAYS above so a hub
  * that's at the display cap can't also hit an orthogonal console cap.
  */
@@ -247,7 +247,7 @@ interface ConsoleLogRecord {
 }
 /**
  * Map iteration order is insertion order, so the first entry is always the
- * oldest — used below for FIFO eviction when we hit the buffer cap.
+ * oldest, used below for FIFO eviction when we hit the buffer cap.
  */
 const consoleLogMap = new Map<string, ConsoleLogRecord>();
 
@@ -284,23 +284,23 @@ export function clearConsoleLog(displayId: string): void {
 
 /**
  * Latest shared-state bus snapshot per display, posted alongside the status
- * heartbeat. In-memory only (like statusMap) — this exists so the editor can
+ * heartbeat. In-memory only (like statusMap); this exists so the editor can
  * show "what value does this key have right now on the display" next to
  * visibility-condition inputs; losing it on hub restart just means the hint
  * reappears on the next heartbeat.
  */
 export interface SharedStateReport {
   entries: Record<string, SharedStateEntry>;
-  /** Server clock when the report arrived — display clocks may be skewed. */
+  /** Server clock when the report arrived; display clocks may be skewed. */
   reportedAt: number;
 }
-/** A report older than this is dropped on read — the display stopped posting. */
+/** A report older than this is dropped on read: the display stopped posting. */
 const SHARED_STATE_REPORT_TTL_MS = 5 * 60 * 1000;
 const sharedStateReports = new Map<string, SharedStateReport>();
 
 /**
  * Store a shared-state snapshot posted with a display heartbeat. Unknown
- * shapes and out-of-charset keys are skipped silently — the snapshot is a
+ * shapes and out-of-charset keys are skipped silently; the snapshot is a
  * best-effort editor hint, never authoritative state.
  */
 export function recordSharedStateReport(displayId: string | undefined, raw: unknown): void {
@@ -317,7 +317,7 @@ export function recordSharedStateReport(displayId: string | undefined, raw: unkn
   }
 
   // A real display can never exceed the bus key cap (the client store
-  // enforces it), so an oversized payload is a malicious or broken poster —
+  // enforces it), so an oversized payload is a malicious or broken poster;
   // reject it outright instead of materializing entries up to the cap.
   if (Object.keys(raw).length > MAX_SHARED_STATE_KEYS) return;
 
@@ -330,7 +330,7 @@ export function recordSharedStateReport(displayId: string | undefined, raw: unkn
     };
     if (typeof value !== 'string' || value.length > MAX_SHARED_STATE_VALUE_LENGTH) continue;
     if (typeof updatedAt !== 'number' || !Number.isFinite(updatedAt)) continue;
-    // `staleAt` marks a tombstoned key — still held by the display through its
+    // `staleAt` marks a tombstoned key, still held by the display through its
     // 15s grace window, so it must survive the round trip. Dropping tombstones
     // made the editor's verdict disagree with the display for that whole window
     // (the editor showed "hidden, waiting for <key>" while the kiosk still
@@ -351,7 +351,7 @@ export function recordSharedStateReport(displayId: string | undefined, raw: unkn
  * the editor polls GET /api/display/shared-state (5s cadence while a
  * condition panel is open) and surfaced to the display client on its
  * commands drain as `sharedStateWatched`. The display only arms its fast
- * bus-change re-reporting while watched — otherwise the snapshot rides the
+ * bus-change re-reporting while watched; otherwise the snapshot rides the
  * normal 30s heartbeat, so idle displays never pay the fast full-payload
  * cadence for data nobody is reading.
  *
@@ -413,7 +413,7 @@ export function recordProviderHealthReport(displayId: string | undefined, raw: u
     return;
   }
   // A real display can never exceed the entry cap (its client store enforces
-  // it), so an oversized payload is malicious/broken — reject outright.
+  // it), so an oversized payload is malicious/broken; reject outright.
   if (Object.keys(raw).length > PROVIDER_HEALTH_LIMITS.maxEntries) return;
 
   const health: Record<string, ProviderHealthEntry> = {};
@@ -523,7 +523,7 @@ export function getViewportReports(displayId: string): ViewportReport[] {
 /**
  * Hard cap on commands buffered per queue. A live display drains its queue
  * on a 3s poll cycle, so anything beyond a handful means the target is
- * offline or never polls — keep only the newest commands (oldest dropped)
+ * offline or never polls: keep only the newest commands (oldest dropped)
  * so repeated enqueues to an unreachable target can't grow the buffer
  * forever. Newest-wins is also the right semantic: a display coming back
  * online should act on the latest brightness/sleep intent, not replay an
@@ -542,8 +542,8 @@ function pushTo(queueId: string, command: DisplayCommand): void {
   }
   // Creating a queue for a target that has never polled: bound the total
   // map size so enqueues fanned across distinct never-polling slugs can't
-  // grow it forever. Displays in `knownDisplays` are exempt — that set is
-  // already capped at MAX_KNOWN_DISPLAYS — and the default queue always
+  // grow it forever. Displays in `knownDisplays` are exempt; that set is
+  // already capped at MAX_KNOWN_DISPLAYS, and the default queue always
   // exists conceptually.
   if (
     queueId !== DEFAULT_DISPLAY_KEY
@@ -556,7 +556,7 @@ function pushTo(queueId: string, command: DisplayCommand): void {
 }
 
 /**
- * Enqueue a command for one display, all displays, or the legacy default queue.
+ * Enqueue a command for one display, all displays, or the default queue.
  *
  * - `displayId` undefined → enqueue to `__default__` (single-display mode)
  * - `displayId === 'all'`  → broadcast to every known display + `__default__`
@@ -566,7 +566,7 @@ function pushTo(queueId: string, command: DisplayCommand): void {
  * command route names the main display for a call that names none
  * (`enqueueForTarget` in `api/display/[action]`); this layer never reads config.
  *
- * Invalid slugs are silently dropped to keep the in-memory maps clean — the
+ * Invalid slugs are silently dropped to keep the in-memory maps clean; the
  * route layer is responsible for surfacing 400s to the user before this is
  * called, but defense-in-depth lives here too.
  */
@@ -644,7 +644,7 @@ function makeEmptyStatus(): DisplayStatus {
 
 /**
  * A "stub heartbeat" is a status POST whose only real payload is the
- * heartbeat itself — sent by `DisplayNotFound` on unadopted Pis so the hub
+ * heartbeat itself: sent by `DisplayNotFound` on unadopted Pis so the hub
  * registers the display ID without pretending to know what screen is
  * showing. We detect these by the empty `currentScreen.id` + `screenCount
  * === 0` signature and avoid clobbering a previously-stored real status,
@@ -673,7 +673,7 @@ function sanitizeViewport(
 /**
  * Store a status report from a display. When `displayId` is provided the
  * report is keyed by that display; when omitted the report goes into the
- * legacy `__default__` slot for backward compatibility.
+ * `__default__` slot (the default queue).
  *
  * Invalid slugs are silently dropped, the same defense-in-depth posture as
  * `drainCommands`. The literal `'all'` is rejected because it has no
@@ -685,7 +685,7 @@ export function setDisplayStatus(status: DisplayStatus, displayId?: string): voi
   const id = displayId ?? DEFAULT_DISPLAY_KEY;
   if (displayId) {
     if (knownDisplays.size >= MAX_KNOWN_DISPLAYS && !knownDisplays.has(displayId)) {
-      // Cap reached — refuse to register a brand-new display, but accept
+      // Cap reached: refuse to register a brand-new display, but accept
       // updates for displays we already know about.
       return;
     }
@@ -694,7 +694,7 @@ export function setDisplayStatus(status: DisplayStatus, displayId?: string): voi
   const existing = statusMap.get(id);
   const incomingViewport = sanitizeViewport(status.reportedViewport);
 
-  // Stub heartbeat handling — the reporter's systemd timer posts every 30s
+  // Stub heartbeat handling: the reporter's systemd timer posts every 30s
   // with `currentScreen: {id:'',name:''}, screenCount: 0`. We must never let
   // that shape promote into the authoritative status for a display, or the
   // editor's Stats page shows "screen (empty)" until the display client
@@ -714,7 +714,7 @@ export function setDisplayStatus(status: DisplayStatus, displayId?: string): voi
       return;
     }
     // No prior real status yet. Store only the liveness fields (+ any
-    // hw/browser extras) — leave currentScreen/screenCount empty so
+    // hw/browser extras); leave currentScreen/screenCount empty so
     // getDisplayStatus callers can tell "not yet reported" from "reported
     // an empty screen".
     statusMap.set(id, {
@@ -729,7 +729,7 @@ export function setDisplayStatus(status: DisplayStatus, displayId?: string): voi
   }
 
   // Preserve reportedViewport across updates when the new status doesn't
-  // carry one — the display reports it on every POST in practice, but we
+  // carry one: the display reports it on every POST in practice, but we
   // don't want to drop the value if a single report happens to omit it.
   const now = Date.now();
   statusMap.set(id, {
@@ -738,7 +738,7 @@ export function setDisplayStatus(status: DisplayStatus, displayId?: string): voi
     hwStats: status.hwStats ?? existing?.hwStats,
     browserStats: status.browserStats ?? existing?.browserStats,
     panelPower: status.panelPower ?? existing?.panelPower,
-    // Heartbeat is "now" — when the report arrives. Math.max with the
+    // Heartbeat is "now", when the report arrives. Math.max with the
     // previous lastSeen would be redundant since Date.now() is monotonic.
     lastSeen: now,
     browserSeen: now,
@@ -767,7 +767,7 @@ export function recordPanelPowerAgent(displayId: string | undefined, applied: 'o
 /**
  * Read the most recent status for a display.
  *
- * - `getDisplayStatus()` returns the legacy default status (single-display mode)
+ * - `getDisplayStatus()` returns the default status (single-display mode)
  * - `getDisplayStatus(id)` returns that display's status, or `null` if unknown
  */
 export function getDisplayStatus(displayId?: string): DisplayStatus | null {
@@ -782,7 +782,7 @@ export function getAllDisplayStatuses(): Map<string, DisplayStatus> {
 
 /**
  * Returns the IDs of displays that are actively polling the hub but are
- * not yet registered in the config — i.e. waiting to be adopted in the
+ * not yet registered in the config, i.e. waiting to be adopted in the
  * editor's Displays tab.
  */
 export function getUnadoptedDisplays(configDisplayIds: string[]): string[] {
@@ -792,7 +792,7 @@ export function getUnadoptedDisplays(configDisplayIds: string[]): string[] {
   const stale: string[] = [];
 
   for (const id of knownDisplays) {
-    if (configured.has(id)) continue; // adopted — not an unadopted concern
+    if (configured.has(id)) continue; // adopted: not an unadopted concern
     const lastSeen = statusMap.get(id)?.lastSeen ?? 0;
     if (lastSeen && now - lastSeen <= UNADOPTED_STALENESS_MS) {
       stillFresh.push(id);
@@ -813,7 +813,7 @@ export function getUnadoptedDisplays(configDisplayIds: string[]): string[] {
     sharedStateInterest.delete(id);
   }
 
-  // Also evict queues enqueued for slugs that have never polled at all —
+  // Also evict queues enqueued for slugs that have never polled at all;
   // they never enter `knownDisplays`, so the loop above can't reach them.
   // The newest command's timestamp stands in for a heartbeat: once it ages
   // past the staleness window with no display ever draining it, the target
@@ -831,7 +831,7 @@ export function getUnadoptedDisplays(configDisplayIds: string[]): string[] {
 
 /**
  * Test-only helper to fully reset module-level state. Production code never
- * calls this — the in-memory queues are global by design.
+ * calls this: the in-memory queues are global by design.
  */
 export function __resetForTests(): void {
   commandQueues.clear();

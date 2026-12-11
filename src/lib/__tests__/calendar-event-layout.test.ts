@@ -12,7 +12,7 @@ const ev = (id: string, startH: number, endH: number, startM = 0, endM = 0) => (
   end: iso(endH, endM),
 });
 
-// Local midnight of July 15 / July 16, 2026 — the days the fixtures live on.
+// Local midnight of July 15 / July 16, 2026, the days the fixtures live on.
 const DAY = new Date(2026, 6, 15);
 const NEXT_DAY = new Date(2026, 6, 16);
 
@@ -103,7 +103,7 @@ describe('computeTimedEventLayout', () => {
   it('keeps the continuation segment of a midnight-crossing event on the next day', () => {
     // 19:00 → 06:30 next day: on the next day it occupies [0, 6.5), clamping
     // to [6, 6.5) in the visible window and overlapping a 06:00–07:00 event
-    // there — both must get columns.
+    // there: both must get columns.
     const overnight = { id: 'overnight', start: iso(19), end: iso(6, 30, 16) };
     const morning = { id: 'morning', start: iso(6, 0, 16), end: iso(7, 0, 16) };
     const { overlapLayout } = computeTimedEventLayout(
@@ -182,7 +182,7 @@ describe('eventHoursOnDay with a display timezone', () => {
 
   it('does not treat a DST fall-back wall-time collapse as degenerate data', () => {
     // America/Chicago falls back 2026-11-01: 06:30Z is 01:30 CDT and 07:30Z
-    // is 01:30 CST — a real one-hour event whose wall times collide. It must
+    // is 01:30 CST: a real one-hour event whose wall times collide. It must
     // render at its true duration, not balloon to the end of the day.
     const ev = { id: 'dst', start: '2026-11-01T06:30:00Z', end: '2026-11-01T07:30:00Z' };
     expect(eventHoursOnDay(ev, new Date(2026, 10, 1), 'America/Chicago')).toEqual({ startHour: 1.5, endHour: 2.5 });

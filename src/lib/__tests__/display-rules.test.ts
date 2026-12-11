@@ -135,17 +135,17 @@ describe('collectRuleSourceKeys', () => {
   });
 });
 
-describe('advanceRuleEngine — edges and boot', () => {
+describe('advanceRuleEngine: edges and boot', () => {
   it('does not fire for a rule already true at boot; fires on the next fresh edge', () => {
     const rule = makeRule({ id: 'r' });
     let state = boot([rule], { [KEY]: 'on' });
     expect(state.takeover).toBeNull();
 
-    // Still true — no edge, no fire.
+    // Still true: no edge, no fire.
     state = step(state, [rule], { [KEY]: 'on' }, 1_000).next;
     expect(state.takeover).toBeNull();
 
-    // Goes false, then true — a fresh edge fires.
+    // Goes false, then true: a fresh edge fires.
     state = step(state, [rule], { [KEY]: 'off' }, 2_000).next;
     const fired = step(state, [rule], { [KEY]: 'on' }, 3_000).next;
     expect(fired.takeover).toMatchObject({
@@ -155,7 +155,7 @@ describe('advanceRuleEngine — edges and boot', () => {
 
   it('does not fire on unknown→true (provider cold start publishing an already-true state)', () => {
     const rule = makeRule({ id: 'r' });
-    // Boot with the key unpublished — the provider hasn't published yet.
+    // Boot with the key unpublished: the provider hasn't published yet.
     let state = boot([rule], {});
     // The provider's first publish arrives true: not a firing edge.
     state = step(state, [rule], { [KEY]: 'on' }, 2_000).next;
@@ -171,7 +171,7 @@ describe('advanceRuleEngine — edges and boot', () => {
     let state = boot([rule], { [KEY]: 'off' });
     // Key tombstone-expires (removed from the snapshot) while the provider is down.
     state = step(state, [rule], {}, 1_000).next;
-    // Provider returns and publishes true — stale event, no fire.
+    // Provider returns and publishes true: stale event, no fire.
     state = step(state, [rule], { [KEY]: 'on' }, 2_000).next;
     expect(state.takeover).toBeNull();
   });
@@ -197,13 +197,13 @@ describe('advanceRuleEngine — edges and boot', () => {
     let state = boot([rule], { [KEY]: 'off' });
     state = step(state, [rule], { [KEY]: 'on' }, 1_000, new Set(['home'])).next;
     expect(state.takeover).toBeNull();
-    // The arming was consumed — a later screens fix does not retro-fire.
+    // The arming was consumed; a later screens fix does not retro-fire.
     state = step(state, [rule], { [KEY]: 'on' }, 2_000).next;
     expect(state.takeover).toBeNull();
   });
 });
 
-describe('advanceRuleEngine — partial knowledge (compound trees)', () => {
+describe('advanceRuleEngine: partial knowledge (compound trees)', () => {
   const orRule = makeRule({ id: 'or', when: [{ kind: 'or', conditions: [
     { kind: 'state', sourceKey: KEY, equals: 'on' },
     { kind: 'state', sourceKey: KEY2, equals: 'on' },
@@ -213,14 +213,14 @@ describe('advanceRuleEngine — partial knowledge (compound trees)', () => {
     // The CO sensor (KEY2) never publishes; only the smoke sensor (KEY) exists.
     let state = boot([orRule], { [KEY]: 'off' }); // tree unknown (KEY2 unpublished)
     state = step(state, [orRule], { [KEY]: 'on' }, 1_000).next;
-    // unknown→true, but no key arrived — the change came from a known key. Fires.
+    // unknown→true, but no key arrived; the change came from a known key. Fires.
     expect(state.takeover).toMatchObject({ ruleId: 'or' });
   });
 
   it('an OR rule does not fire when the truth arrives with a key\'s first publish', () => {
     let state = boot([orRule], { [KEY]: 'off' });
     // KEY2's first publish lands true: the tree turns true by ARRIVAL, not
-    // by a known-key change — boot/cold-start safety, no fire.
+    // by a known-key change: boot/cold-start safety, no fire.
     state = step(state, [orRule], { [KEY]: 'off', [KEY2]: 'on' }, 1_000).next;
     expect(state.takeover).toBeNull();
     // A later real edge on the now-known key fires.
@@ -235,7 +235,7 @@ describe('advanceRuleEngine — partial knowledge (compound trees)', () => {
       { kind: 'state', sourceKey: KEY2, equals: 'on' },
     ] }] });
     let state = boot([andRule], { [KEY]: 'off' });
-    state = step(state, [andRule], { [KEY]: 'on' }, 1_000).next; // unknown — KEY2 missing
+    state = step(state, [andRule], { [KEY]: 'on' }, 1_000).next; // unknown: KEY2 missing
     expect(state.takeover).toBeNull();
     // KEY2 arrives true → tree true by arrival → no fire.
     state = step(state, [andRule], { [KEY]: 'on', [KEY2]: 'on' }, 2_000).next;
@@ -250,7 +250,7 @@ describe('advanceRuleEngine — partial knowledge (compound trees)', () => {
     let state = boot([orRule], { [KEY]: 'off', [KEY2]: 'off' });
     // KEY tombstone-expires while its provider is down → tree goes unknown.
     state = step(state, [orRule], { [KEY2]: 'off' }, 1_000).next;
-    // The provider returns and publishes true — arrival, not an edge.
+    // The provider returns and publishes true: arrival, not an edge.
     state = step(state, [orRule], { [KEY]: 'on', [KEY2]: 'off' }, 2_000).next;
     expect(state.takeover).toBeNull();
   });
@@ -269,7 +269,7 @@ describe('advanceRuleEngine — partial knowledge (compound trees)', () => {
   });
 });
 
-describe('advanceRuleEngine — for mode and cooldown', () => {
+describe('advanceRuleEngine: for mode and cooldown', () => {
   it('releases a for-mode takeover at its deadline and does not re-fire while still true', () => {
     const rule = makeRule({ id: 'r' });
     let state = boot([rule], { [KEY]: 'off' });
@@ -310,7 +310,7 @@ describe('advanceRuleEngine — for mode and cooldown', () => {
   });
 });
 
-describe('advanceRuleEngine — while mode and min hold', () => {
+describe('advanceRuleEngine: while mode and min hold', () => {
   const rule = makeRule({ id: 'r', action: { kind: 'showScreen', screenId: 'security', mode: 'while' } });
 
   it('holds while the condition is true and releases when it clears after the min hold', () => {
@@ -319,11 +319,11 @@ describe('advanceRuleEngine — while mode and min hold', () => {
     expect(state.takeover).toMatchObject({ mode: 'while', screenId: 'security' });
     expect(state.takeover?.until).toBeUndefined();
 
-    // Condition still true long past the hold — pinned.
+    // Condition still true long past the hold: pinned.
     state = step(state, [rule], { [KEY]: 'on' }, 600_000).next;
     expect(state.takeover).not.toBeNull();
 
-    // Condition clears — releases (hold long elapsed).
+    // Condition clears: releases (hold long elapsed).
     state = step(state, [rule], { [KEY]: 'off' }, 601_000).next;
     expect(state.takeover).toBeNull();
   });
@@ -332,15 +332,15 @@ describe('advanceRuleEngine — while mode and min hold', () => {
     let state = boot([rule], { [KEY]: 'off' });
     state = step(state, [rule], { [KEY]: 'on' }, 1_000).next;
 
-    // Condition drops 2s in — still inside the 5s min hold.
+    // Condition drops 2s in: still inside the 5s min hold.
     state = step(state, [rule], { [KEY]: 'off' }, 3_000).next;
     expect(state.takeover).not.toBeNull();
 
-    // Condition comes back — takeover simply continues.
+    // Condition comes back: takeover simply continues.
     state = step(state, [rule], { [KEY]: 'on' }, 4_000).next;
     expect(state.takeover).not.toBeNull();
 
-    // Drops again after the hold — releases.
+    // Drops again after the hold: releases.
     state = step(state, [rule], { [KEY]: 'off' }, 1_000 + MIN_WHILE_HOLD_MS).next;
     expect(state.takeover).toBeNull();
   });
@@ -367,7 +367,7 @@ describe('advanceRuleEngine — while mode and min hold', () => {
   });
 });
 
-describe('advanceRuleEngine — priority and blocking', () => {
+describe('advanceRuleEngine: priority and blocking', () => {
   const doorbell = makeRule({ id: 'doorbell', action: { kind: 'showScreen', screenId: 'cameras', mode: 'for', seconds: 60 } });
   const smoke = makeRule({
     id: 'smoke',
@@ -387,7 +387,7 @@ describe('advanceRuleEngine — priority and blocking', () => {
     state = step(state, [doorbell, smoke], { [KEY]: 'on', [KEY2]: 'off' }, 1_000).next;
     expect(state.takeover?.ruleId).toBe('doorbell');
 
-    // Smoke edges true mid-takeover — armed but blocked, even though it is
+    // Smoke edges true mid-takeover: armed but blocked, even though it is
     // EARLIER in priority than nothing (doorbell holds).
     state = step(state, [doorbell, smoke], { [KEY]: 'on', [KEY2]: 'on' }, 10_000).next;
     expect(state.takeover?.ruleId).toBe('doorbell');
@@ -403,13 +403,13 @@ describe('advanceRuleEngine — priority and blocking', () => {
     // Smoke pulses on and off during the doorbell takeover.
     state = step(state, [doorbell, smoke], { [KEY]: 'on', [KEY2]: 'on' }, 10_000).next;
     state = step(state, [doorbell, smoke], { [KEY]: 'on', [KEY2]: 'off' }, 20_000).next;
-    // At release, nothing fires — the moment passed.
+    // At release, nothing fires; the moment passed.
     state = step(state, [doorbell, smoke], { [KEY]: 'on', [KEY2]: 'off' }, 61_100).next;
     expect(state.takeover).toBeNull();
   });
 });
 
-describe('advanceRuleEngine — wake action', () => {
+describe('advanceRuleEngine: wake action', () => {
   it('signals wake without taking over the render, and later rules can still fire', () => {
     const wakeRule = makeRule({ id: 'wake', action: { kind: 'wake' } });
     const show = makeRule({
@@ -446,13 +446,13 @@ describe('advanceRuleEngine — wake action', () => {
     const result = step(state, [show, wakeRule], { [KEY]: 'on', [KEY2]: 'on' }, 10_000);
     expect(result.wake).toBe(true);
     expect(result.next.takeover?.ruleId).toBe('show'); // takeover untouched
-    // And the arming was consumed — release does not replay the wake.
+    // And the arming was consumed; release does not replay the wake.
     const atRelease = step(result.next, [show, wakeRule], { [KEY]: 'on', [KEY2]: 'on' }, 61_100);
     expect(atRelease.wake).toBe(false);
   });
 });
 
-describe('advanceRuleEngine — sleep action', () => {
+describe('advanceRuleEngine: sleep action', () => {
   it('signals sleep on a fresh edge and respects its own cooldown', () => {
     const sleepRule = makeRule({ id: 'sleep', action: { kind: 'sleep' }, cooldownSeconds: 300 });
     let state = boot([sleepRule], { [KEY]: 'off' });
@@ -479,7 +479,7 @@ describe('advanceRuleEngine — sleep action', () => {
     state = step(state, [show, sleepRule], { [KEY]: 'on', [KEY2]: 'off' }, 1_000).next;
     expect(state.takeover?.ruleId).toBe('show');
 
-    // Sleep edge lands mid-takeover — the takeover is released so the display
+    // Sleep edge lands mid-takeover; the takeover is released so the display
     // genuinely blacks out, never a sleep overlay over a live takeover render.
     const result = step(state, [show, sleepRule], { [KEY]: 'on', [KEY2]: 'on' }, 10_000);
     expect(result.sleep).toBe(true);
@@ -505,7 +505,7 @@ describe('advanceRuleEngine — sleep action', () => {
   });
 });
 
-describe('advanceRuleEngine — time conditions', () => {
+describe('advanceRuleEngine: time conditions', () => {
   const at = (day: number, h: number, m = 0) => new Date(2026, 2, 8 + day, h, m);
 
   it('fences a rule by the wall clock via the nowDate argument', () => {
@@ -541,7 +541,7 @@ describe('advanceRuleEngine — time conditions', () => {
   });
 });
 
-describe('takeover lifecycle — deletion and manual release', () => {
+describe('takeover lifecycle: deletion and manual release', () => {
   it('releases immediately when the target screen disappears mid-takeover', () => {
     const rule = makeRule({ id: 'r', action: { kind: 'showScreen', screenId: 'cameras', mode: 'while' } });
     let state = boot([rule], { [KEY]: 'off' });
@@ -551,12 +551,12 @@ describe('takeover lifecycle — deletion and manual release', () => {
     expect(state.takeover).toBeNull();
   });
 
-  it('releases immediately when the firing rule is deleted — a config edit is not a flap', () => {
+  it('releases immediately when the firing rule is deleted; a config edit is not a flap', () => {
     const rule = makeRule({ id: 'r', action: { kind: 'showScreen', screenId: 'cameras', mode: 'while' } });
     let state = boot([rule], { [KEY]: 'off' });
     state = step(state, [rule], { [KEY]: 'on' }, 1_000).next;
     expect(state.takeover).not.toBeNull();
-    state = step(state, [], {}, 2_000).next; // deleted — releases inside the min hold
+    state = step(state, [], {}, 2_000).next; // deleted: releases inside the min hold
     expect(state.takeover).toBeNull();
   });
 
@@ -605,7 +605,7 @@ describe('takeover lifecycle — deletion and manual release', () => {
     state = releaseTakeover(state);
     expect(state.takeover).toBeNull();
 
-    // Condition still true — no reassertion.
+    // Condition still true: no reassertion.
     state = step(state, [rule], { [KEY]: 'on' }, 60_000).next;
     expect(state.takeover).toBeNull();
 
@@ -626,7 +626,7 @@ describe('takeover lifecycle — deletion and manual release', () => {
     // Doorbell fires and holds.
     state = step(state, [doorbell, smoke], { [KEY]: 'on', [KEY2]: 'off' }, 1_000).next;
     expect(state.takeover?.ruleId).toBe('doorbell');
-    // Smoke edges true mid-takeover — armed but blocked.
+    // Smoke edges true mid-takeover: armed but blocked.
     state = step(state, [doorbell, smoke], { [KEY]: 'on', [KEY2]: 'on' }, 2_000).next;
     expect(state.takeover?.ruleId).toBe('doorbell');
     expect(state.armed.has('smoke')).toBe(true);
@@ -648,7 +648,7 @@ describe('takeover lifecycle — deletion and manual release', () => {
   });
 });
 
-describe('advanceRuleEngine — condition content edits', () => {
+describe('advanceRuleEngine: condition content edits', () => {
   it('does not fire when a blank rule\'s condition is edited into an already-true state', () => {
     const blank = makeRule({ id: 'r', when: [] });
     // Baseline: empty when evaluates false, even though the key is already on.
@@ -677,7 +677,7 @@ describe('advanceRuleEngine — condition content edits', () => {
   it('does not fire when a rule\'s condition is edited from one true state to another', () => {
     const original = makeRule({ id: 'r', when: [{ kind: 'state', sourceKey: KEY, equals: 'on' }] });
     let state = boot([original], { [KEY]: 'on' }); // true baseline
-    // Edit the match to a different value the key is currently in — still true.
+    // Edit the match to a different value the key is currently in: still true.
     const edited = makeRule({ id: 'r', when: [{ kind: 'state', sourceKey: KEY, equals: 'active' }] });
     state = step(state, [edited], { [KEY]: 'active' }, 1_000).next;
     expect(state.takeover).toBeNull();

@@ -32,7 +32,7 @@ export interface TransitionConfig {
  * instead of the main JavaScript thread. This is critical for smooth
  * 60fps transitions on low-powered devices like Raspberry Pi.
  *
- * The one exception is 'blur' which uses the CSS filter property — this
+ * The one exception is 'blur' which uses the CSS filter property; this
  * triggers paint but the radius is kept small (8px) to limit cost.
  */
 export function getTransitionConfig(
@@ -50,7 +50,7 @@ export function getTransitionConfig(
  * Which way a navigation is headed, used to mirror directional transition
  * effects. Forward (next screen, auto-rotation) keeps each effect's natural
  * direction; backward (previous screen) mirrors `slide`, `slide-up`, and
- * `flip` so the animation matches the navigation — a swipe right (back)
+ * `flip` so the animation matches the navigation: a swipe right (back)
  * slides the old screen out to the right. Non-directional effects (fade,
  * crossfade, zoom, blur) ignore this.
  */
@@ -59,7 +59,7 @@ export type TransitionDirection = 'forward' | 'backward';
 /**
  * Returns WAAPI-compatible Keyframe arrays for use with the View Transitions
  * API. View Transitions animate GPU-backed screenshots (flat textures) rather
- * than live DOM, making them dramatically cheaper for the compositor — critical
+ * than live DOM, making them dramatically cheaper for the compositor, critical
  * for smooth transitions at high resolutions on Raspberry Pi.
  */
 export function getViewTransitionKeyframes(

@@ -8,7 +8,7 @@ export interface ScreenSearchModuleHit {
 }
 
 export interface ScreenSearchResult {
-  /** `null` in legacy single-display mode (config.screens is the pool). */
+  /** `null` in single-display mode (config.screens is the pool). */
   displayId: string | null;
   displayName: string | null;
   screen: Screen;

@@ -4,7 +4,7 @@
  * The same filtering logic must run on both the server (in the per-display
  * route's server component) and the client (inside `useLiveConfig` after each
  * config poll). Both call into this single source of truth so they cannot
- * drift — a display showing the wrong screens because the two filters
+ * drift: a display showing the wrong screens because the two filters
  * disagreed would be very hard to debug.
  */
 
@@ -34,7 +34,7 @@ interface FilteredDisplayConfig {
   settings: GlobalSettings;
   /** Per-display active profile (falls back to settings.activeProfile when undefined) */
   activeProfile?: string;
-  /** Rules owned by this display (no global fallback — ownership mirrors screens). */
+  /** Rules owned by this display (no global fallback; ownership mirrors screens). */
   rules?: DisplayRule[];
 }
 
@@ -43,18 +43,18 @@ interface FilteredDisplayConfig {
  *
  * `addDisplay` guarantees a display with this id exists once the registry is
  * populated, but NOT that it is the display the user just added: adding a
- * first display called something else seeds a sibling `main` from the legacy
+ * first display called something else seeds a sibling `main` from the single-display
  * globals beside it, while adding `main` first lets that display inherit the
  * globals directly. Either way the user's chosen id is preserved.
  *
- * The legacy `/display` route resolves this id via `findMainDisplay` and
- * renders that display **inline**. There is deliberately no redirect —
+ * The bare `/display` route resolves this id via `findMainDisplay` and
+ * renders that display **inline**. There is deliberately no redirect:
  * Chromium `--app` mode opens a duplicate window when it follows a 307 with
  * an RSC body, and the two windows then drain the same command queue. See the
  * header comment in `app/(display)/display/page.tsx` before reintroducing one.
  *
  * Importing this constant instead of hard-coding `'main'` prevents the
- * invariant from eroding across the codebase — previous audits found 14
+ * invariant from eroding across the codebase; previous audits found 14
  * scattered literal comparisons.
  */
 export const MAIN_DISPLAY_ID = 'main';
@@ -67,7 +67,7 @@ export function isMainDisplay(id: string | undefined | null): boolean {
 /**
  * Sort a `(width, height)` pair so the canvas orientation matches the
  * rotation the user selected. Shared by the editor canvas and the server-side
- * per-display filter so the two can never drift — a mismatch produced an
+ * per-display filter so the two can never drift; a mismatch produced an
  * "upside-down" canvas in an earlier release.
  */
 export function orientDimensions(
@@ -85,7 +85,7 @@ export function orientDimensions(
 
 /**
  * Canvas shape for a display node's OWN dimensions: oriented by the node's
- * own transform when it declares one, otherwise kept exactly as entered — an
+ * own transform when it declares one, otherwise kept exactly as entered; an
  * inherited global transform never flips explicitly entered dimensions.
  * Read-side label counterpart of the ownership rule in
  * `filterConfigForDisplay` / `getActiveDimensions`.
@@ -103,7 +103,7 @@ export function declaredCanvasDimensions(
 /**
  * Find the main display in a list, preferring the canonical `main` id and
  * falling back to the first registered display. Returns `undefined` when
- * the list is empty. Used by the legacy `/display` route, which renders the
+ * the list is empty. Used by the bare `/display` route, which renders the
  * result inline rather than redirecting to it, and by any UI that needs a
  * "default display" when no specific id is in scope.
  */
@@ -127,7 +127,7 @@ export function isScreenEmpty(screen: Pick<Screen, 'modules' | 'backgroundImage'
 
 /**
  * Pick the effective screen list for a display. Always returns the display's
- * owned `screens` array — every display owns its own screens.
+ * owned `screens` array; every display owns its own screens.
  *
  * Most modern code paths should only need to read this; the editor store
  * uses it as a single source of truth for "what is this display showing?".
@@ -160,7 +160,7 @@ export function displayDescriptors(displays: readonly DisplayNode[] | undefined)
  * Every screen the installation has, across every display.
  *
  * This is the reader for surfaces that ask "does a module of type X exist
- * anywhere?" — `/remote`, `/chores`, system stats, plugin config migration.
+ * anywhere?": `/remote`, `/chores`, system stats, plugin config migration.
  * They are display-agnostic by nature, so they must not read `config.screens`
  * directly: once the user adds a display, `config.screens` becomes a frozen
  * snapshot that `withActiveScreens` deliberately never writes to again, and
@@ -203,7 +203,7 @@ export function getAllProfiles(config: ScreenConfiguration): Profile[] {
 /**
  * Pick the effective profile list for a display:
  *
- *   1. `display.profiles` — owned profiles, scoped to this display's screens (preferred)
+ *   1. `display.profiles`: owned profiles, scoped to this display's screens (preferred)
  *   2. the full shared `pool` (or empty list if `pool` is undefined)
  *
  * Owned profiles are self-contained, so the shared pool is ignored for any
@@ -217,7 +217,7 @@ export function getDisplayProfiles(
 }
 
 /**
- * Resolve the active profile id for the given display (or the legacy
+ * Resolve the active profile id for the given display (or the
  * single-display config when `displayId` is null). Mirrors the ownership
  * rule of `getDisplayProfiles`: a display that owns its `profiles` list
  * also owns `activeProfile`; otherwise the global
@@ -233,7 +233,7 @@ export function getActiveProfileId(
 
 /**
  * Find a screen by ID across every place it might live: each display's
- * owned `screens` or the legacy global `config.screens` pool.
+ * owned `screens` or the single-display `config.screens` pool.
  * Server-side routes that only know a `screenId` (e.g. the background
  * rotation endpoint) need this because screens are no longer guaranteed
  * to live in `config.screens` once the user adopts multi-display mode.
@@ -244,7 +244,7 @@ export function findScreenById(
   config: ScreenConfiguration,
   screenId: string,
 ): Screen | null {
-  // Check owned screens first — they take precedence over the legacy
+  // Check owned screens first; they take precedence over the legacy
   // pool for any display that has migrated.
   if (config.displays) {
     for (const display of config.displays) {
@@ -252,7 +252,7 @@ export function findScreenById(
       if (owned) return owned;
     }
   }
-  // Fall through to the legacy global pool.
+  // Fall through to the single-display pool.
   const pooled = config.screens.find((s) => s.id === screenId);
   return pooled ?? null;
 }
@@ -290,9 +290,9 @@ export function filterConfigForDisplay(
 
   const screens = getDisplayScreens(display);
 
-  // Preserve `undefined` in the "nothing set anywhere" case so a legacy
+  // Preserve `undefined` in the "nothing set anywhere" case so a single-display
   // config with no profiles anywhere still surfaces as
-  // `FilteredDisplayConfig.profiles === undefined`, matching legacy
+  // `FilteredDisplayConfig.profiles === undefined`, matching
   // single-display behavior. UI callers that want an iterable should
   // use `getDisplayProfiles` which collapses to `[]`.
   const profiles =
@@ -314,7 +314,7 @@ export function filterConfigForDisplay(
     ...(display.displayTransform != null ? { displayTransform: display.displayTransform } : {}),
   };
 
-  // Rotation is authoritative for canvas orientation — but only a rotation
+  // Rotation is authoritative for canvas orientation, but only a rotation
   // the display's own scope declares. A display with explicitly entered
   // dimensions must not have them flipped by the GLOBAL transform, which
   // describes the hub's own panel (a display-only Pi's rotation lives in its
@@ -332,7 +332,7 @@ export function filterConfigForDisplay(
 
   // Mirror `getActiveProfileId`'s ownership rule so the display-rendering
   // path and the editor UI can never disagree: a display that OWNS a
-  // `profiles` array also owns `activeProfile` — set it explicitly (even to
+  // `profiles` array also owns `activeProfile`; set it explicitly (even to
   // `undefined`, meaning "none active") so the global `settings.activeProfile`
   // spread in above never leaks into an owning display. A display WITHOUT its
   // own profiles keeps inheriting the global, only overridden by an explicit
@@ -354,7 +354,7 @@ export function filterConfigForDisplay(
 
 /**
  * Remove every reference to a deleted screen id across every place it can
- * live: the legacy global profile pool, each `display.profiles[*].screenIds`
+ * live: the global profile pool, each `display.profiles[*].screenIds`
  * (owned-profiles mode, self-contained per display), and any display rule
  * whose `showScreen` action targets the deleted screen (the target is
  * blanked, which turns the rule into a saveable never-fires "incomplete"
@@ -366,8 +366,8 @@ export function filterConfigForDisplay(
  * nothing changed, the returned object is shallow-equal to `config`.
  *
  * The `selectedDisplayId` argument chooses which display to scan for
- * owned-profile pruning. When it's `null` (legacy single-display mode),
- * no display-level pruning runs — only the global profile pool is touched.
+ * owned-profile pruning. When it's `null` (single-display mode),
+ * no display-level pruning runs; only the global profile pool is touched.
  */
 export function pruneDanglingScreenRefs(
   config: ScreenConfiguration,
@@ -376,10 +376,10 @@ export function pruneDanglingScreenRefs(
 ): ScreenConfiguration {
   let next = config;
 
-  // The global `config.profiles` pool is the LEGACY single-display pool: its
+  // The global `config.profiles` pool is the single-display pool: its
   // `screenIds` reference `config.screens`, so it is pruned unconditionally
   // regardless of which display is selected. It is not a cross-display
-  // mechanism — owned profiles are self-contained and are pruned separately
+  // mechanism: owned profiles are self-contained and are pruned separately
   // below. `validateDisplayProfiles` rejects an owned profile that reaches
   // into the global pool.
   if (next.profiles) {
@@ -406,7 +406,7 @@ export function pruneDanglingScreenRefs(
     next = { ...next, displays: updatedDisplays };
   }
 
-  // Blank rule targets pointing at the deleted screen — legacy list plus the
+  // Blank rule targets pointing at the deleted screen, the single-display list plus the
   // selected display's owned rules (a screen belongs to exactly one display,
   // so no other display's rules can reference it).
   const blankRuleTargets = (rules: DisplayRule[] | undefined): DisplayRule[] | undefined =>
@@ -428,7 +428,7 @@ export function pruneDanglingScreenRefs(
 
   // Open buttons that opened the deleted screen go with it: a button with
   // nowhere to go is not a thing the wall can draw. Same scope as the rules
-  // (the legacy list plus the selected display's own screens).
+  // (the single-display list plus the selected display's own screens).
   const screens = screensWithoutOpenButtonsTo(next.screens, (id) => id === deletedScreenId);
   if (screens !== next.screens) next = { ...next, screens };
   if (next.displays && selectedDisplayId) {
@@ -572,7 +572,7 @@ export function withoutDanglingScreenRefs(config: ScreenConfiguration): ScreenCo
 /**
  * URL-safe slug rule for display IDs. Exported so in-memory maps
  * (`display-commands.ts`), API routes, and client-side form validators can
- * reject the same inputs the config validator rejects — previous audits
+ * reject the same inputs the config validator rejects; previous audits
  * found this regex duplicated in 4 places with "kept in lockstep" comments.
  */
 export const SLUG_RE = /^[a-z0-9][a-z0-9-]*$/;
@@ -590,12 +590,12 @@ export const LEGACY_DISPLAY_ID = '__default__';
  * IDs a display may never claim, because the command layer already gives
  * them a meaning. `all` is the broadcast keyword in `enqueueCommand`
  * (`display-commands.ts`), so a display actually named `all` would turn
- * every command aimed at that one screen into a whole-house broadcast — a
+ * every command aimed at that one screen into a whole-house broadcast; a
  * `display-control` button meant to sleep the kitchen would sleep the
  * entire home.
  *
- * `__default__` (the legacy single-display queue key) cannot reach here —
- * `SLUG_RE` already rejects a leading underscore — but it is listed so the
+ * `__default__` (the single-display queue key) cannot reach here
+ * (`SLUG_RE` already rejects a leading underscore) but it is listed so the
  * reserved set is the complete answer to "which IDs are spoken for?" rather
  * than a partial one that relies on the slug rule staying as strict as it
  * is today.
@@ -766,7 +766,7 @@ function validateDisplayActiveProfile(
  * `undefined` schedule, which means "always visible").
  *
  * `parseLooseTimeToMinutes` already silently rejects out-of-range values
- * at runtime, so a bad schedule won't crash anything — it just silently
+ * at runtime, so a bad schedule won't crash anything; it just silently
  * misbehaves. Catching the same conditions at the config-write boundary
  * means a typo in the editor surfaces as a save error instead of a screen
  * that mysteriously never appears (or, worse, never disappears).
@@ -832,7 +832,7 @@ function isStringOrStringArray(value: unknown): boolean {
 /**
  * Validate a single `ModuleVisibility` value at the config-write boundary.
  * The runtime evaluator (`evaluateVisibility`) degrades quietly on bad input
- * (a broken condition just hides the module), so — like schedules — catching
+ * (a broken condition just hides the module), so, like schedules, catching
  * malformed conditions here surfaces a save error instead of a module that
  * mysteriously never appears.
  *
@@ -879,7 +879,7 @@ export function validateModuleVisibility(
       return null;
     }
 
-    // A `time` condition has no shared-state key — it carries the same
+    // A `time` condition has no shared-state key; it carries the same
     // days/window fields as a ModuleSchedule, so reuse that validator (minus
     // `invert`, which time conditions don't have) to keep the accepted shape
     // identical to the schedule surface.
@@ -898,7 +898,7 @@ export function validateModuleVisibility(
     // Empty sourceKey = an incomplete condition (the editor adds new
     // conditions blank while the user picks a key). It can never exist on
     // the bus, so the runtime evaluates it as unknown and the whenUnknown
-    // fallback governs — saveable and harmless, never a validation error.
+    // fallback governs: saveable and harmless, never a validation error.
     if (
       typeof condition.sourceKey !== 'string'
       || (condition.sourceKey !== '' && !SHARED_STATE_KEY_RE.test(condition.sourceKey))
@@ -976,7 +976,7 @@ export function validateTextLooks(looks: unknown, context: string): string | nul
   return null;
 }
 
-/** Hard upper bound on rules per display — bounds per-tick evaluation cost. */
+/** Hard upper bound on rules per display; bounds per-tick evaluation cost. */
 export const MAX_RULES_PER_DISPLAY = 64;
 
 const RULE_ACTION_KINDS = new Set(['showScreen', 'wake', 'sleep']);
@@ -987,7 +987,7 @@ const RULE_ACTION_KINDS = new Set(['showScreen', 'wake', 'sleep']);
  * input (a broken rule just never fires), so catching it here surfaces a
  * save error instead of a doorbell screen that mysteriously never appears.
  *
- * `screens` is the owning display's own screen list — `showScreen` targets
+ * `screens` is the owning display's own screen list; `showScreen` targets
  * must resolve within it, mirroring the owned-profile screenIds rule.
  * Returns the first error, or `null` when OK (including `undefined` rules).
  */
@@ -1025,7 +1025,7 @@ export function validateDisplayRules(
       return `${where}: name must be a string`;
     }
 
-    // The condition tree shares the visibility validator wholesale — same
+    // The condition tree shares the visibility validator wholesale: same
     // kinds, same depth/count caps, same empty-sourceKey authoring allowance.
     const conditionError = validateModuleVisibility({ conditions: rule.when }, where);
     if (conditionError) return conditionError;
@@ -1041,8 +1041,8 @@ export function validateDisplayRules(
     }
     if (action.kind === 'showScreen') {
       // Empty screenId = an incomplete rule being authored (same allowance
-      // as an empty condition sourceKey). The engine can never fire it —
-      // '' is not a renderable screen id — so it is saveable and harmless.
+      // as an empty condition sourceKey). The engine can never fire it
+      // ('' is not a renderable screen id) so it is saveable and harmless.
       if (action.screenId !== '' && !screenIds.has(action.screenId)) {
         return `${where}: action references unknown screen "${action.screenId}"`;
       }
@@ -1166,8 +1166,8 @@ function validateDisplayDimensions(display: DisplayNode): string | null {
  * - Each `id` must be a URL-safe slug (lowercase, digits, hyphens, leading alnum)
  *   and ≤ 64 characters (mirrors the in-memory map's `MAX_KNOWN_DISPLAYS` keying)
  * - IDs must be unique
- * - At most 64 displays per config (the broadcast loop iterates them — caps cost)
- * - Each display must own a `screens` array (zero screens is allowed — an empty
+ * - At most 64 displays per config (the broadcast loop iterates them; caps cost)
+ * - Each display must own a `screens` array (zero screens is allowed; an empty
  *   list just renders "no screens configured")
  * - Each display.screens is at most 256 entries
  * - Owned screens are self-contained and validated separately

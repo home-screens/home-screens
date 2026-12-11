@@ -1,8 +1,8 @@
 /**
  * Shared temperature colour ramp for the fullscreen weather module.
  *
- * Every temperature the module draws — ribbon stroke, 7-day range bars, the
- * Almanac's 12-hour strip — resolves through `tempColor`, so a given colour
+ * Every temperature the module draws (ribbon stroke, 7-day range bars, the
+ * Almanac's 12-hour strip) resolves through `tempColor`, so a given colour
  * means the same temperature everywhere on the screen. The ramp is
  * theme-independent on purpose: it encodes data, not chrome.
  *
@@ -19,7 +19,7 @@ const STOPS: readonly Stop[] = [
   [28, [2, 132, 199]],    // sky
   [36, [8, 145, 178]],    // cyan
   [46, [13, 148, 136]],   // teal
-  [56, [101, 163, 13]],   // green — mild, matches Apple's convention
+  [56, [101, 163, 13]],   // green: mild, matches Apple's convention
   [66, [202, 138, 4]],    // amber
   [76, [234, 88, 12]],    // orange
   [88, [220, 38, 38]],    // red

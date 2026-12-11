@@ -19,7 +19,7 @@ export type PhoneChoreConfig = ChoreChartConfig & { celebration: FullscreenChore
  * null result to decide whether to show kids the empty state, while `/remote`
  * uses it to decide whether the Chores tab exists. When these were two
  * hand-rolled copies they could disagree, and both read the frozen legacy
- * `config.screens` pool — so a chore chart living on any display other than
+ * `config.screens` pool, so a chore chart living on any display other than
  * the one that inherited the globals was invisible to both.
  *
  * Returns `null` when no chore module exists anywhere.

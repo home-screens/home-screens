@@ -17,7 +17,7 @@ export async function copyText(text: string): Promise<boolean> {
       return true;
     }
   } catch {
-    // Fall through — permissions policy or an insecure context.
+    // Fall through: permissions policy or an insecure context.
   }
 
   try {

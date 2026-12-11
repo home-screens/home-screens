@@ -154,7 +154,7 @@ describe('scaleModulesToFit', () => {
   });
 
   it('clamps modules to stay on canvas', () => {
-    // Module near the bottom — after scaling position, ensure it stays on-canvas
+    // Module near the bottom: after scaling position, ensure it stays on-canvas
     const screen = makeScreen([{ x: 900, y: 1700, w: 100, h: 100 }]);
     const result = scaleModulesToFit([screen], 1080, 1920, 1920, 1080);
     const mod = result[0].modules[0];

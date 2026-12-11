@@ -460,11 +460,11 @@ describe('resolveProfileScreens', () => {
     const profiles: Profile[] = [
       { id: 'night', name: 'Night', screenIds: ['a'], schedule: { daysOfWeek: [5], startTime: '22:00', endTime: '06:00' } },
     ];
-    // Saturday 02:00 — post-midnight portion uses Friday (day 5) → matches
+    // Saturday 02:00: post-midnight portion uses Friday (day 5) → matches
     const saturdayAt2am = makeDate(6, 2, 0);
     expect(resolveProfileScreens(allScreens, profiles, undefined, saturdayAt2am)).toEqual([screenA]);
 
-    // Saturday 10:00 — outside time window entirely
+    // Saturday 10:00: outside time window entirely
     const saturdayAt10am = makeDate(6, 10, 0);
     expect(resolveProfileScreens(allScreens, profiles, undefined, saturdayAt10am)).toEqual(allScreens);
   });

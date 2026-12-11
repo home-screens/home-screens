@@ -321,7 +321,7 @@ describe('importLayout', () => {
     layout.screens[0].modules[0].position = { x: 100, y: 200 };
     layout.screens[0].modules[0].size = { w: 400, h: 300 };
 
-    // Target display is 1920x1080 (landscape) — 2x wider, ~0.56x shorter
+    // Target display is 1920x1080 (landscape): 2x wider, ~0.56x shorter
     const existing = makeConfig([makeScreen('e1', 'Existing')]);
     existing.settings.displayWidth = 1920;
     existing.settings.displayHeight = 1080;

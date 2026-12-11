@@ -12,7 +12,7 @@
  * (see `custom-icons.ts`).
  *
  * Anything that isn't a well-formed token is treated as text and rendered
- * verbatim — a hand-edited config shows the user exactly what they typed
+ * verbatim: a hand-edited config shows the user exactly what they typed
  * instead of silently blanking.
  */
 import type { FaIconKind } from '@/lib/font-awesome-icons';
@@ -31,7 +31,7 @@ function isFaKind(v: string): v is FaIconKind {
   return (FA_KINDS as readonly string[]).includes(v);
 }
 
-/** `null` for an empty/whitespace value — callers use that as "no icon". */
+/** `null` for an empty/whitespace value; callers use that as "no icon". */
 export function parseIconValue(value: string | null | undefined): ParsedIconValue | null {
   const trimmed = value?.trim();
   if (!trimmed) return null;

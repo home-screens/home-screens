@@ -29,7 +29,7 @@ afterEach(async () => {
   await fs.rm(tmpDir, { recursive: true, force: true, maxRetries: 3, retryDelay: 100 });
 });
 
-// Lazy import — must re-import per test to reset module-level caches
+// Lazy import: must re-import per test to reset module-level caches
 async function loadModule() {
   return await import('../version');
 }
@@ -391,7 +391,7 @@ describe('hasReleaseTarball', () => {
 });
 
 // ---------------------------------------------------------------------------
-// getVersionInfo — integration-style (with mocked deps)
+// getVersionInfo: integration-style (with mocked deps)
 // ---------------------------------------------------------------------------
 describe('getVersionInfo with a floor', () => {
   const gated = { ...makeRelease('v2.0.0'), body: '<!-- home-screens-requires: 1.43.0 -->\n<!-- home-screens-schema: 13 -->' };
@@ -659,7 +659,7 @@ describe('getPackageVersion', () => {
 
     // This is now on the /api/displays path, which the editor polls every 5s
     // from several surfaces at once. Deleting the file mid-process proves the
-    // second call never touched the disk — the version cannot change under a
+    // second call never touched the disk; the version cannot change under a
     // running server anyway, since an upgrade restarts the process.
     await fs.rm(pkgPath);
     expect(await getPackageVersion()).toBe('2.5.1');

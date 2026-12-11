@@ -1,5 +1,5 @@
 /**
- * Streams a diagnostics bundle as a ZIP. Pure composer — takes an already-
+ * Streams a diagnostics bundle as a ZIP. Pure composer: takes an already-
  * gathered input shape and returns a Readable stream of ZIP bytes. The
  * endpoint layer (src/app/api/system/diagnostics/route.ts) is responsible
  * for gathering the input (reading config, journalctl, plugins, etc.).
@@ -84,16 +84,16 @@ Platform:  ${input.meta.platform} (node ${input.meta.node}${input.meta.timeZoneD
 
 ## Contents
 
-- \`meta.json\` — bundle version, timestamp, truncation notes
-- \`config-redacted.json\` — user's configuration with secrets removed
-- \`secrets-status.json\` — which integration keys are configured (booleans only)
-- \`system-stats.json\` — snapshot from GET /api/system/stats
-- \`displays/<id>/\` — per-display status, hw stats, browser stats, console log
-- \`logs/journalctl-home-screens.log\` — last 500 systemd journal lines
-- \`plugins.json\` — installed plugin manifests
-- \`telemetry-recent.json\` — recent anonymous telemetry
-- \`updates.json\` — last automatic update run, the last update that was undone, the automatic backup record, and the kind of storage folder it sends to (never its address or sign-in)
-- \`errors-summary.txt\` — ERROR/WARN grep of journalctl
+- \`meta.json\`: bundle version, timestamp, truncation notes
+- \`config-redacted.json\`: user's configuration with secrets removed
+- \`secrets-status.json\`: which integration keys are configured (booleans only)
+- \`system-stats.json\`: snapshot from GET /api/system/stats
+- \`displays/<id>/\`: per-display status, hw stats, browser stats, console log
+- \`logs/journalctl-home-screens.log\`: last 500 systemd journal lines
+- \`plugins.json\`: installed plugin manifests
+- \`telemetry-recent.json\`: recent anonymous telemetry
+- \`updates.json\`: last automatic update run, the last update that was undone, the automatic backup record, and the kind of storage folder it sends to (never its address or sign-in)
+- \`errors-summary.txt\`: ERROR/WARN grep of journalctl
 
 Displays included:
 ${displays}
@@ -114,7 +114,7 @@ export function composeDiagnosticsBundle(input: BundleInput): Readable {
   });
 
   // `warning` fires for non-fatal conditions (e.g. file read soft-errors).
-  // Swallow them — the in-memory inputs here don't generate real warnings,
+  // Swallow them: the in-memory inputs here don't generate real warnings,
   // but we don't want an unhandled listener either.
   archive.on('warning', () => {});
 
@@ -125,7 +125,7 @@ export function composeDiagnosticsBundle(input: BundleInput): Readable {
 
   for (const d of input.displays) {
     // Render missing values as an empty object rather than the literal
-    // string "null" — easier to scan when triaging a bundle and preserves
+    // string "null": easier to scan when triaging a bundle and preserves
     // a valid JSON shape if a recipient parses the files programmatically.
     archive.append(JSON.stringify(d.status ?? {}, null, 2), { name: `displays/${d.id}/status.json` });
     archive.append(JSON.stringify(d.hwStats ?? {}, null, 2), { name: `displays/${d.id}/hw-stats.json` });

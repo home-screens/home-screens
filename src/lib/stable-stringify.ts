@@ -2,7 +2,7 @@
  * Key-order-independent stringify: two semantically equal objects authored
  * in different key orders produce the same string. Plain-object keys are
  * sorted recursively; arrays keep their order (order is meaningful there).
- * Used wherever a JSON value becomes an identity/dedupe key — module-config
+ * Used wherever a JSON value becomes an identity/dedupe key: module-config
  * dedupe in BackgroundProviderLayer, the plugin-settings fingerprint in
  * useLiveConfig. Isomorphic: no server-only imports.
  */

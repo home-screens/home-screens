@@ -3,7 +3,7 @@ import { createAlbumKeeper, type AlbumKeeper } from './icloud-album-keeper';
 import type { ICloudAlbumEntry, ICloudAlbumItem } from './icloud-types';
 
 /**
- * Client for Apple's undocumented iCloud Shared Album web API — the only file
+ * Client for Apple's undocumented iCloud Shared Album web API, the only file
  * that knows this API exists. Public albums are readable via two POST calls:
  *
  *   webstream     → album metadata + per-item derivative listings
@@ -97,7 +97,7 @@ function baseUrlForHost(host: string, token: string): string {
   return `https://${host}/${token}/sharedstreams/`;
 }
 
-/** Only ever follow Apple-shaped redirect hosts — the redirect target comes
+/** Only ever follow Apple-shaped redirect hosts; the redirect target comes
  *  from a response body, so validate before fetching it. */
 function isValidAppleHost(host: unknown): host is string {
   return typeof host === 'string' && /^[a-z0-9-]+\.icloud\.com$/i.test(host);
@@ -163,7 +163,7 @@ async function fetchWebstream(token: string): Promise<RawPhoto[] | null> {
   const refused = res.status >= 400 && res.status < 500 && ![404, 410, 429].includes(res.status);
   if (refused) res = await ask(null);
 
-  // 404/410 = album deleted or its public website turned off — a deliberate
+  // 404/410 = album deleted or its public website turned off: a deliberate
   // state, not an outage; resolve to "no photos" so the empty state explains.
   if (res.status === 404 || res.status === 410) {
     state.resolvedHosts.delete(token);
@@ -204,7 +204,7 @@ function numeric(value: string | number | undefined): number {
   return Number.isFinite(n) ? n : 0;
 }
 
-/** Largest image derivative — numeric keys are pixel heights; prefer the
+/** Largest image derivative: numeric keys are pixel heights; prefer the
  *  biggest, falling back to file size when keys aren't numeric. */
 function bestImageDerivative(derivatives: Record<string, RawDerivative>): RawDerivative | null {
   let best: RawDerivative | null = null;
@@ -222,7 +222,7 @@ function bestImageDerivative(derivatives: Record<string, RawDerivative>): RawDer
   return best;
 }
 
-/** Highest-quality video derivative — keys like "360p"/"720p". */
+/** Highest-quality video derivative: keys like "360p"/"720p". */
 function bestVideoDerivative(derivatives: Record<string, RawDerivative>): RawDerivative | null {
   let best: RawDerivative | null = null;
   let bestQuality = -1;

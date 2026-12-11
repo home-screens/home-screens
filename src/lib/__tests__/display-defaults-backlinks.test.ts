@@ -56,7 +56,7 @@ describe('findDisplaysOverridingFields', () => {
         makeDisplay('kitchen', { fullscreenTheme: 'charcoal' }),
       ],
     });
-    // Asking only about rotation/transition — Kitchen overrides theme,
+    // Asking only about rotation/transition; Kitchen overrides theme,
     // not those, so it should NOT show up.
     expect(
       findDisplaysOverridingFields(config, ['rotationIntervalMs', 'transitionEffect']),
@@ -114,7 +114,7 @@ describe('findDisplaysOverridingFields', () => {
         }),
       ],
     });
-    // Asking only about rotation — the result should NOT mention
+    // Asking only about rotation; the result should NOT mention
     // transitionEffect or fullscreenTheme even though they're set.
     const result = findDisplaysOverridingFields(config, ['rotationIntervalMs']);
     expect(result).toHaveLength(1);
@@ -124,7 +124,7 @@ describe('findDisplaysOverridingFields', () => {
   it('detects nested-object overrides via top-level key presence (sleep)', () => {
     // Per the contract in display-filter.ts, nested-object overrides are
     // full-replacement units, so detection just looks at "is the `sleep`
-    // key set on this display's settings?" — it never recurses into the
+    // key set on this display's settings?"; it never recurses into the
     // sleep object to ask about specific fields.
     const config = makeConfig({
       displays: [
@@ -173,10 +173,10 @@ describe('findDisplaysOverridingFields', () => {
     expect(findDisplaysOverridingFields(config, [])).toEqual([]);
   });
 
-  it('returns an empty array for legacy single-display configs even with the right query', () => {
+  it('returns an empty array for single-display configs even with the right query', () => {
     // Belt-and-braces: a config with no `displays` registry can never have
     // overrides regardless of what fields you ask about, so the banner
-    // should be invisible on legacy installs.
+    // should be invisible on single-display installs.
     const config = makeConfig();
     expect(
       findDisplaysOverridingFields(config, ['rotationIntervalMs', 'fullscreenTheme', 'sleep']),

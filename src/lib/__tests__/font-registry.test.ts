@@ -35,7 +35,7 @@ describe('FONT_REGISTRY', () => {
 /**
  * CSS generic families, which are the ones a display can never be trusted to
  * resolve. `fc-match` on a Home Screens Pi maps `sans-serif`, `serif` and
- * `monospace` to Noto Color Emoji — a font with no Latin glyphs — so text that
+ * `monospace` to Noto Color Emoji (a font with no Latin glyphs), so text that
  * reaches a bare generic is rendered by whatever Chromium picks per glyph.
  *
  * `system-ui` and `ui-monospace` are deliberately not in this list. They are

@@ -35,7 +35,7 @@ import type {
   VisibilityCondition,
 } from '@/types/config';
 
-/** Minimal valid GlobalSettings — only the fields the filter touches. */
+/** Minimal valid GlobalSettings: only the fields the filter touches. */
 function makeSettings(overrides: Partial<GlobalSettings> = {}): GlobalSettings {
   return {
     rotationIntervalMs: 30000,
@@ -81,7 +81,7 @@ describe('filterConfigForDisplay', () => {
     expect(filterConfigForDisplay(config, 'bedroom')).toBeNull();
   });
 
-  it('returns null when no displays array exists at all (legacy mode)', () => {
+  it('returns null when no displays array exists at all (single-display mode)', () => {
     const config = makeConfig({ screens: [makeScreen('s1')] });
     expect(filterConfigForDisplay(config, 'kitchen')).toBeNull();
   });
@@ -162,7 +162,7 @@ describe('filterConfigForDisplay', () => {
       }],
     });
     const filtered = filterConfigForDisplay(config, 'kitchen');
-    // The override blew away `schedule` — not preserved from global
+    // The override blew away `schedule`, not preserved from global
     expect(filtered?.settings.sleep).toEqual(overrideSleep);
     expect(filtered?.settings.sleep?.schedule).toBeUndefined();
   });
@@ -256,7 +256,7 @@ describe('validateDisplays', () => {
     }
 
     it('accepts a leading digit (current regex behavior)', () => {
-      // Locks in the actual SLUG_RE behavior — `[a-z0-9][a-z0-9-]*` allows
+      // Locks in the actual SLUG_RE behavior: `[a-z0-9][a-z0-9-]*` allows
       // a leading digit. Documenting it as a test so a future "no leading
       // digits" change would have to update this and force a code review.
       const config = makeConfig({
@@ -288,7 +288,7 @@ describe('validateDisplays', () => {
       });
       const err = validateDisplays(config);
       expect(err).toMatch(/is reserved/);
-      // Not the generic slug message — "all" is a perfectly legal slug, so the
+      // Not the generic slug message: "all" is a perfectly legal slug, so the
       // user needs to be told why it is refused.
       expect(err).not.toMatch(/Invalid display id/);
     });
@@ -314,7 +314,7 @@ describe('validateDisplays', () => {
       expect(isValidDisplayId('hallway')).toBe(true);
     });
 
-    it('rejects the legacy default queue key by slug rule as well as reservation', () => {
+    it('rejects the default queue key by slug rule as well as reservation', () => {
       // `__default__` is doubly excluded: SLUG_RE forbids a leading
       // underscore, and it is in the reserved set. Asserted so a future
       // loosening of SLUG_RE cannot quietly let a display collide with the
@@ -452,7 +452,7 @@ describe('validateDisplays', () => {
   });
 
   it('owned screens bypass the screenIds cross-reference check', () => {
-    // A display that owns its own screens never touches config.screens —
+    // A display that owns its own screens never touches config.screens;
     // the owned screens are self-contained, so validateDisplays does not
     // reject them for missing global references.
     const config = makeConfig({
@@ -469,10 +469,10 @@ describe('validateDisplays', () => {
 
 /* ─── filterConfigForDisplay with owned screens ─── */
 
-describe('filterConfigForDisplay — owned screens', () => {
+describe('filterConfigForDisplay: owned screens', () => {
   it('returns display.screens when set, ignoring the global pool', () => {
     const config = makeConfig({
-      // Global pool has different screens — these should NOT be returned
+      // Global pool has different screens; these should NOT be returned
       screens: [makeScreen('pool-1'), makeScreen('pool-2')],
       displays: [{
         id: 'kitchen',
@@ -545,7 +545,7 @@ describe('filterConfigForDisplay — owned screens', () => {
 
     it('flips portrait-shaped dimensions into landscape when rotation is normal', () => {
       // Symmetric: user typed portrait shape but picked landscape rotation.
-      // This was the screenshot the user hit — 1440×2560 + Normal (landscape)
+      // This was the screenshot the user hit: 1440×2560 + Normal (landscape)
       // rendered as a portrait canvas. The fix makes rotation win.
       const config = makeConfig({
         screens: [],
@@ -565,7 +565,7 @@ describe('filterConfigForDisplay — owned screens', () => {
 
     it('trusts explicitly entered dimensions when no rotation is declared anywhere', () => {
       // The display owns its dimensions but declares no transform, and the
-      // globals declare none either — nothing is authoritative over the
+      // globals declare none either; nothing is authoritative over the
       // typed order, so it stands (a portrait 1440×2560 stays portrait).
       const config = makeConfig({
         screens: [],
@@ -585,7 +585,7 @@ describe('filterConfigForDisplay — owned screens', () => {
     it('does not let an inherited global transform flip a display\'s own dimensions', () => {
       // The global '90' describes the hub's own panel (its wlr-randr
       // rotation). A display node that entered its own landscape dimensions
-      // but declares no rotation must keep them as typed — this was the
+      // but declares no rotation must keep them as typed; this was the
       // silent letterbox-and-shrink footgun for landscape secondary panels.
       const config = makeConfig({
         settings: makeSettings({ displayTransform: '90' }),
@@ -605,7 +605,7 @@ describe('filterConfigForDisplay — owned screens', () => {
 
     it('still orients fully inherited dimensions by the inherited transform', () => {
       // A display inheriting BOTH dims and transform from the globals is
-      // describing the same panel the globals describe — orientation keeps
+      // describing the same panel the globals describe; orientation keeps
       // the pair self-consistent even when the dims were typed landscape.
       const config = makeConfig({
         settings: makeSettings({
@@ -660,7 +660,7 @@ describe('filterConfigForDisplay — owned screens', () => {
 /* ─── findScreenById ───────────────────────────── */
 
 describe('findScreenById', () => {
-  it('finds a screen in the legacy global pool', () => {
+  it('finds a screen in the single-display pool', () => {
     const config = makeConfig({
       screens: [makeScreen('s1'), makeScreen('s2')],
     });
@@ -742,7 +742,7 @@ describe('findScreenById', () => {
 
 /* ─── Per-display settings overrides ─── */
 
-describe('filterConfigForDisplay — per-display overrides', () => {
+describe('filterConfigForDisplay: per-display overrides', () => {
   it('ignores a timezone (or any undeclared key) left in display.settings', () => {
     // A hand-edited or imported config can carry one. The household runs on
     // one clock, so it must not move this display's sleep and schedules onto
@@ -827,7 +827,7 @@ describe('filterConfigForDisplay — per-display overrides', () => {
 
   it('screensaver override is full-replacement (nested object)', () => {
     // ScreensaverSettings currently has only `mode`, so this test looks
-    // like a plain "override wins" — but screensaver is the third nested
+    // like a plain "override wins", but screensaver is the third nested
     // object users can fork, alongside sleep + alerts, and the shallow-
     // merge contract applies to it too. This test locks in the
     // full-replacement semantics so a future schema addition (e.g.
@@ -908,7 +908,7 @@ describe('getDisplayProfiles', () => {
   });
 });
 
-describe('filterConfigForDisplay — owned profiles', () => {
+describe('filterConfigForDisplay: owned profiles', () => {
   it('returns owned profiles and ignores the global pool', () => {
     const config = makeConfig({
       profiles: [makeProfile('pool-day'), makeProfile('pool-night')],
@@ -925,7 +925,7 @@ describe('filterConfigForDisplay — owned profiles', () => {
   });
 });
 
-describe('validateDisplays — owned profiles', () => {
+describe('validateDisplays: owned profiles', () => {
   it('accepts a valid owned-profiles display', () => {
     const config = makeConfig({
       screens: [],
@@ -945,7 +945,7 @@ describe('validateDisplays — owned profiles', () => {
 
   it('rejects an owned profile whose screenIds reference a global-pool screen', () => {
     const config = makeConfig({
-      // Global pool has a screen the owned profile tries to reference —
+      // Global pool has a screen the owned profile tries to reference;
       // owned profiles are self-contained and must not reach out.
       screens: [makeScreen('pool-s1')],
       displays: [{
@@ -1003,7 +1003,7 @@ describe('findMainDisplay', () => {
   });
 
   it('returns the canonical "main" display when present', () => {
-    // The legacy /display redirect depends on this precedence — main wins
+    // The legacy /display redirect depends on this precedence; main wins
     // even when other displays come first in the array.
     const displays: DisplayNode[] = [
       { id: 'kitchen', name: 'Kitchen', screens: [] },
@@ -1263,7 +1263,7 @@ describe('validateAllSchedules', () => {
     expect(validateAllSchedules(config)).toBeNull();
   });
 
-  it('catches a malformed schedule on a legacy global screen', () => {
+  it('catches a malformed schedule on a single-display screen', () => {
     const screen = makeScreen('s1');
     screen.schedule = { daysOfWeek: [9] };
     const config = makeConfig({ screens: [screen] });
@@ -1459,9 +1459,9 @@ describe('validateModuleVisibility', () => {
   it('is enforced by validateAllSchedules for both config surfaces', () => {
     const badVisibility = { conditions: [{ kind: 'state', sourceKey: '!!', equals: 'x' }] };
 
-    const legacyScreen = makeScreen('s1');
-    legacyScreen.modules = [makeVisModule(badVisibility)];
-    expect(validateAllSchedules(makeConfig({ screens: [legacyScreen] })))
+    const singleDisplayScreen = makeScreen('s1');
+    singleDisplayScreen.modules = [makeVisModule(badVisibility)];
+    expect(validateAllSchedules(makeConfig({ screens: [singleDisplayScreen] })))
       .toMatch(/screen "s1" module "m1".*sourceKey/);
 
     const ownedScreen = makeScreen('k-s1');
@@ -1476,12 +1476,12 @@ describe('validateModuleVisibility', () => {
 /* ─── getAllScreens / getAllProfiles ─────────────── */
 
 describe('getAllScreens', () => {
-  it('returns the legacy global pool when no displays are registered', () => {
+  it('returns the single-display pool when no displays are registered', () => {
     const config = makeConfig({ screens: [makeScreen('a'), makeScreen('b')] });
     expect(getAllScreens(config).map((s) => s.id)).toEqual(['a', 'b']);
   });
 
-  it('returns the legacy global pool when the displays array is empty', () => {
+  it('returns the single-display pool when the displays array is empty', () => {
     const config = makeConfig({ screens: [makeScreen('a')], displays: [] });
     expect(getAllScreens(config).map((s) => s.id)).toEqual(['a']);
   });

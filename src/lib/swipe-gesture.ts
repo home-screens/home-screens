@@ -2,12 +2,12 @@
  * Pure classification for the display's flick-to-navigate gesture.
  *
  * A completed pointer gesture (down point → up point) is a horizontal flick
- * when it is fast, long enough, and horizontally dominant. Everything else —
- * taps, press-and-holds, slow drags, vertical scrolls — returns null.
+ * when it is fast, long enough, and horizontally dominant. Everything else
+ * (taps, press-and-holds, slow drags, vertical scrolls) returns null.
  *
  * Coordinates are viewport px (clientX/Y). displayTransform is applied at the
  * compositor (wlr-randr), so pointer coordinates arrive already rotated into
- * the portrait/landscape frame — do NOT compensate for it here. Thresholds
+ * the portrait/landscape frame; do NOT compensate for it here. Thresholds
  * are viewport px on purpose: they gate physical finger travel, independent
  * of the design-space scale factor.
  */
@@ -35,7 +35,7 @@ export const SWIPE_MIN_DISTANCE_PX = 4 * TAP_SLOP_PX;
 
 /**
  * Maximum gesture duration. Combined with the distance floor this is an
- * implicit velocity minimum — a slow deliberate drag is not a flick.
+ * implicit velocity minimum: a slow deliberate drag is not a flick.
  */
 export const SWIPE_MAX_DURATION_MS = 500;
 

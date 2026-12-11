@@ -116,7 +116,7 @@ export function pickTintedTextColor(preferred: string, accentColor: string, modu
 /**
  * Calendar-color time text for the clean multi-week pills. The pill surface
  * is white at 10% over the module background, and raw mid-saturation
- * calendar colors often land under 3:1 on it — mix toward white in 25%
+ * calendar colors often land under 3:1 on it; mix toward white in 25%
  * steps until the color clears 3:1 (6 steps bounded, ~82% of the way to
  * white). Lightening only buys contrast on a dark surface: the module
  * background is free-form, so on a light one every step moves the color
@@ -147,7 +147,7 @@ export function parseHexToRgbOrBlue(color: string): [number, number, number] {
   return parseHexToRgb(color) ?? [59, 130, 246]; // DEFAULT_EVENT_COLOR
 }
 
-/** Approximate CSS saturate(0.85) brightness(1.1) — desaturate toward luminance, then brighten. */
+/** Approximate CSS saturate(0.85) brightness(1.1): desaturate toward luminance, then brighten. */
 export function darkAdjustRgb(r: number, g: number, b: number): [number, number, number] {
   const lum = 0.2126 * r + 0.7152 * g + 0.0722 * b;
   return [

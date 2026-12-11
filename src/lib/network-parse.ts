@@ -21,7 +21,7 @@ export function parseTerseFields(line: string): string[] {
 
   for (let i = 0; i < line.length; i++) {
     if (line[i] === '\\' && i + 1 < line.length && line[i + 1] === ':') {
-      // Escaped colon — include the literal colon
+      // Escaped colon: include the literal colon
       current += ':';
       i++; // skip the next character
     } else if (line[i] === ':') {

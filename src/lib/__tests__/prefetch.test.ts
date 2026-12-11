@@ -103,7 +103,7 @@ describe('prefetchScreen', () => {
     expect(mock).not.toHaveBeenCalled();
   });
 
-  it('skips disabled modules — does not queue their URLs', async () => {
+  it('skips disabled modules: does not queue their URLs', async () => {
     const mock = mockFetchOk();
 
     const screen = makeScreen([

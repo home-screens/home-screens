@@ -1,5 +1,5 @@
 /**
- * Config validation — pure function that checks a ScreenConfiguration for
+ * Config validation: pure function that checks a ScreenConfiguration for
  * structural problems and returns a list of diagnostics.
  *
  * Used by the `npm run config:check` CLI (scripts/check-config.ts).
@@ -24,7 +24,7 @@ export interface ConfigDiagnostic {
   path?: string;
 }
 
-// Exhaustive record over BuiltinModuleType — TS errors if the union grows
+// Exhaustive record over BuiltinModuleType; TS errors if the union grows
 // without adding the matching key, so this set stays aligned automatically.
 const BUILTIN_MODULE_TYPE_MAP: Record<BuiltinModuleType, true> = {
   'clock': true, 'calendar': true, 'weather': true, 'countdown': true,
@@ -50,14 +50,14 @@ function isKnownModuleType(type: string): boolean {
 }
 
 // Latest schema version. Derived from migrations/index.ts so there's nothing
-// to bump here — the latest migration's version wins.
+// to bump here: the latest migration's version wins.
 const LATEST_SCHEMA_VERSION = getLatestSchemaVersion();
 
-// Track whether we've already warned about an unknown locale this process —
+// Track whether we've already warned about an unknown locale this process;
 // repeated `validateConfig` calls warning on every pass would be useless noise.
 let UNKNOWN_LOCALE_WARNED = false;
 
-/** @internal — for tests. Resets the warn-once latch. */
+/** @internal for tests. Resets the warn-once latch. */
 export function __resetUnknownLocaleWarningForTests(): void {
   UNKNOWN_LOCALE_WARNED = false;
 }
@@ -66,7 +66,7 @@ export function __resetUnknownLocaleWarningForTests(): void {
  * Validate a parsed ScreenConfiguration object. Returns an empty array when
  * the config is healthy.
  *
- * **Side effect — input mutation.** When `settings.locale` is set to an
+ * **Side effect: input mutation.** When `settings.locale` is set to an
  * unregistered tag, the field is cleared on the input object (`s.locale =
  * undefined`). This is intentional: it lets the runtime fall back to en-US
  * cleanly without rejecting an otherwise-valid config, and the editor can
@@ -90,7 +90,7 @@ export function validateConfig(config: ScreenConfiguration): ConfigDiagnostic[] 
   }
 
   if (!Array.isArray(raw.screens)) {
-    diags.push({ code: 'MISSING_SCREENS', severity: 'error', message: 'Missing or invalid "screens" — expected an array' });
+    diags.push({ code: 'MISSING_SCREENS', severity: 'error', message: 'Missing or invalid "screens": expected an array' });
     // Can't validate further without screens
     return diags;
   }
@@ -120,10 +120,10 @@ export function validateConfig(config: ScreenConfiguration): ConfigDiagnostic[] 
       diags.push({ code: 'INVALID_ROTATION_INTERVAL', severity: 'error', message: `rotationIntervalMs must be non-negative, got ${s.rotationIntervalMs}`, path: 'settings.rotationIntervalMs' });
     }
     if (s.latitude === 0 && s.longitude === 0) {
-      diags.push({ code: 'LOCATION_NOT_SET', severity: 'warning', message: 'Latitude and longitude are both 0 — location-dependent modules (weather, sunrise, etc.) will not work correctly', path: 'settings' });
+      diags.push({ code: 'LOCATION_NOT_SET', severity: 'warning', message: 'Latitude and longitude are both 0, so location-dependent modules (weather, sunrise, etc.) will not work correctly', path: 'settings' });
     }
 
-    // Locale tag — drop unknown tags rather than rejecting the config.
+    // Locale tag: drop unknown tags rather than rejecting the config.
     // The runtime falls back to en-US when `settings.locale` is undefined,
     // so clearing it is the friendliest behavior (the user can pick a real
     // locale from the editor without seeing a hard error first).
@@ -133,7 +133,7 @@ export function validateConfig(config: ScreenConfiguration): ConfigDiagnostic[] 
     if (s.locale != null && !Object.prototype.hasOwnProperty.call(LOCALES, s.locale)) {
       if (!UNKNOWN_LOCALE_WARNED) {
         UNKNOWN_LOCALE_WARNED = true;
-        log.warn(`Unknown locale "${s.locale}" — falling back to default. Pick one of: ${Object.keys(LOCALES).join(', ')}`);
+        log.warn(`Unknown locale "${s.locale}", falling back to default. Pick one of: ${Object.keys(LOCALES).join(', ')}`);
       }
       s.locale = undefined;
     }
@@ -266,7 +266,7 @@ function validateModule(
 
   if (mod.size) {
     if (mod.size.w <= 0 || mod.size.h <= 0) {
-      diags.push({ code: 'INVALID_MODULE_SIZE', severity: 'error', message: `Module "${mod.id ?? '?'}" has invalid size (${mod.size.w}x${mod.size.h}) — must be positive`, path: modPath });
+      diags.push({ code: 'INVALID_MODULE_SIZE', severity: 'error', message: `Module "${mod.id ?? '?'}" has invalid size (${mod.size.w}x${mod.size.h}), must be positive`, path: modPath });
     }
   }
 }

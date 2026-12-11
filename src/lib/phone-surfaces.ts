@@ -6,8 +6,8 @@
  * `/chores` is ungated (see `isProtectedRoute` in `src/proxy.ts`) and renders
  * `ChoresTab` with `isAdmin=false`, so a kid gets today + rewards and cannot
  * add, edit, or backdate anything. `/remote` is password-protectable and owns
- * every management tab. A chore chart therefore needs BOTH advertised — a
- * parent creates the chores on `/remote`, a kid ticks them off on `/chores` —
+ * every management tab. A chore chart therefore needs BOTH advertised: a
+ * parent creates the chores on `/remote`, a kid ticks them off on `/chores`,
  * which is why `PHONE_CONTEXTS.chores` lists two surfaces and leads with the
  * kid one.
  */
@@ -23,7 +23,7 @@ export const PHONE_SURFACE_PATHS: Record<PhoneSurface, string> = {
 
 /**
  * Where in the editor a phone link is being shown. Drives which surfaces are
- * offered and which copy the chip carries — a chip in the photo module should
+ * offered and which copy the chip carries; a chip in the photo module should
  * say "add photos", not name a URL.
  */
 export const PHONE_CONTEXTS = ['chores', 'meals', 'photos', 'lists', 'notes'] as const;
@@ -55,7 +55,7 @@ const CONTEXT_TABS: Record<PhoneContext, string> = {
  * Absolute URL for a surface, given the origin the editor was reached on.
  *
  * The origin is the right base precisely because it is whatever address the
- * user typed to get here — a hostname, a `.local` name, or a LAN IP — so the
+ * user typed to get here (a hostname, a `.local` name, or a LAN IP) so the
  * printed link works from the phone standing next to them. Returns the bare
  * path when the origin is not known yet (pre-mount; see `useOrigin`), which
  * still renders as a working same-origin link.

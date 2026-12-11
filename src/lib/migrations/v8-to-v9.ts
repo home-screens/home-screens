@@ -1,5 +1,5 @@
 /**
- * Migration 009 — a fullscreen module's accent follows its theme.
+ * Migration 009: a fullscreen module's accent follows its theme.
  *
  * Themes now carry their own accent color, but only when the module leaves
  * `accentColor` empty: a set value is treated as a deliberate user choice and

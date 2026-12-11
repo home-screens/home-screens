@@ -25,7 +25,7 @@ describe('resolveChoreModuleConfig', () => {
     expect(resolveChoreModuleConfig(config)).toBeNull();
   });
 
-  it('finds a chore-chart in the legacy global pool', () => {
+  it('finds a chore-chart in the single-display pool', () => {
     const config = makeConfig({
       screens: [makeScreen('s1', [makeModule('chore-chart', { accentColor: '#123456' })])],
     });

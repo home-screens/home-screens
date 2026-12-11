@@ -79,7 +79,7 @@ describe('validateHardwareStats', () => {
       reportedAt: new Date().toISOString(),
     };
     // A reporter predating the self-update fields omits them entirely. That
-    // payload must still validate — rejecting it would blank the Stats page
+    // payload must still validate; rejecting it would blank the Stats page
     // for exactly the Pis that need the migration prompt.
     expect(validateHardwareStats(payload)).toEqual({
       ...payload,
@@ -114,7 +114,7 @@ describe('validateHardwareStats', () => {
       reportedAt: new Date().toISOString(),
     });
     expect(validated?.kioskVersion).toBeNull();
-    // Truthy non-boolean coerces rather than failing the whole payload —
+    // Truthy non-boolean coerces rather than failing the whole payload;
     // one malformed optional field must not cost the hardware snapshot.
     expect(validated?.kioskUpdater).toBe(true);
   });

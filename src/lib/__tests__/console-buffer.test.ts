@@ -46,7 +46,7 @@ describe('console-buffer', () => {
     console.log('abcdefghij');   // ~10B
     console.log('klmnopqrst');   // ~10B
     console.log('uvwxyz0123');   // ~10B
-    console.log('4567890abc');   // ~10B — tips us over 40 B total
+    console.log('4567890abc');   // ~10B: tips us over 40 B total
     const snap = snapshotConsoleBuffer();
     // Expect at least the last entry retained; older entries evicted.
     expect(snap.length).toBeGreaterThanOrEqual(1);

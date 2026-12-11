@@ -100,7 +100,7 @@ function toRadians(deg: number): number {
   return (deg * Math.PI) / 180;
 }
 
-/** Great-circle distance in km — matters at Canadian latitudes where
+/** Great-circle distance in km; matters at Canadian latitudes where
  *  planar distance would be noticeably wrong. */
 export function haversineKm(
   lat1: number,
@@ -136,7 +136,7 @@ export function findNearestStation(
 }
 
 // ── XML helpers ──────────────────────────────────────────────────────
-// Regex-based. Same approach as MagicMirror's envcanada provider — the
+// Regex-based. Same approach as MagicMirror's envcanada provider; the
 // schema is narrow and well-known, and pulling in a full XML parser for
 // a handful of leaf lookups isn't worth the bundle cost.
 
@@ -161,7 +161,7 @@ function parseTimeStamp14(ts: string | null): string | null {
 /** @internal */
 export class EnvCanadaProvider implements WeatherProvider {
   // Per-(lat,lon) nearest-station resolution. Same shape as NOAAProvider's
-  // gridCache — resolve once, reuse for a day.
+  // gridCache: resolve once, reuse for a day.
   private static stationCache = createTTLCache<EcccStation>(STATION_CACHE_TTL_MS);
 
   // Per-siteCode XML cache. ECCC refreshes each site roughly every 10 minutes.
@@ -171,7 +171,7 @@ export class EnvCanadaProvider implements WeatherProvider {
   // call instead of one per caller when the hourly + forecast paths race.
   private static inFlight = new Map<string, Promise<string>>();
 
-  // No API key needed — ECCC is free, no key, no registration.
+  // No API key needed: ECCC is free, no key, no registration.
   constructor() {}
 
   private resolveStation(lat: number, lon: number): EcccStation {
@@ -223,7 +223,7 @@ export class EnvCanadaProvider implements WeatherProvider {
     let latest: string | null = null;
     let m: RegExpExecArray | null;
     while ((m = re.exec(html)) !== null) {
-      // Filenames sort lexicographically by ISO timestamp — the last match wins.
+      // Filenames sort lexicographically by ISO timestamp; the last match wins.
       if (latest == null || m[1] > latest) latest = m[1];
     }
     return latest;
@@ -241,7 +241,7 @@ export class EnvCanadaProvider implements WeatherProvider {
       // Try the current UTC hour first. Early in the hour (before ECCC's
       // crawl drops the first file) we fall back to the previous hour.
       // At the UTC day boundary (00:00 → prevHour = "23") this reads from
-      // yesterday's "23" directory — safe because ECCC's HH subdirectories
+      // yesterday's "23" directory: safe because ECCC's HH subdirectories
       // are flat (no date segment) and each holds the latest file for that
       // hour, so the lexicographic timestamp compare in findLatestXmlFilename
       // still picks the newest publication.
@@ -253,7 +253,7 @@ export class EnvCanadaProvider implements WeatherProvider {
       // ECCC can 404 the current-hour directory during the first few minutes
       // after a UTC hour rolls over (before the crawl lands). Treat a fetch
       // error the same as "no matching file" so the previous-hour fallback
-      // still runs — otherwise we surface a spurious error every hour boundary.
+      // still runs; otherwise we surface a spurious error every hour boundary.
       let filename = await this.findLatestXmlFilename(
         station.prov,
         station.site,
@@ -317,7 +317,7 @@ export class EnvCanadaProvider implements WeatherProvider {
       // entry is built from that block, so the hourly rows are where it lands.
       const windDirStr = extractFirst(body, /<direction[^>]*>([^<]+)<\/direction>/);
       const gustStr = extractFirst(body, /<gust[^>]*>(\d+(?:\.\d+)?)<\/gust>/);
-      // The real ECCC <hourlyForecast> block has no <relativeHumidity> — it's
+      // The real ECCC <hourlyForecast> block has no <relativeHumidity>; it's
       // only published under <currentConditions> and the daily <forecast>
       // blocks. This extraction is defensive: if ECCC ever adds it, we'll
       // start surfacing the value with no code change. In practice today the
@@ -360,7 +360,7 @@ export class EnvCanadaProvider implements WeatherProvider {
     const isMetric = units === 'metric';
 
     // ECCC's <forecastGroup> interleaves day and night blocks. Pair them by
-    // "textForecastName" — for a given date we expect either "Today"/"Tonight"
+    // "textForecastName": for a given date we expect either "Today"/"Tonight"
     // or "<Day>"/"<Day> night". First entry may be "Tonight" if it's late.
     const group = extractFirst(xml, /<forecastGroup>([\s\S]*?)<\/forecastGroup>/);
     if (!group) return [];
@@ -410,11 +410,11 @@ export class EnvCanadaProvider implements WeatherProvider {
     // We pair a day block with the night block that follows it and emit one
     // ForecastDay per pair. When the feed starts with a lone Tonight block,
     // we emit today as a partial day with high === low drawn from the night
-    // block — same contract NOAA uses for post-sunset "tonight only" fetches.
+    // block: same contract NOAA uses for post-sunset "tonight only" fetches.
     const isNightName = (name: string) => /night|tonight/i.test(name);
 
     // Station UTC offset (hours). Used to anchor the local date when the XML
-    // creation-time block is malformed/unparseable — see baseDate fallback below.
+    // creation-time block is malformed/unparseable; see baseDate fallback below.
     const utcOffsetMatch = xml.match(
       /<dateTime name="xmlCreation" zone="(?!UTC)[^"]+" UTCOffset="(-?\d+(?:\.\d+)?)"/,
     );
@@ -447,7 +447,7 @@ export class EnvCanadaProvider implements WeatherProvider {
     let i = 0;
     let dayOffset = 0;
 
-    // Special case: feed begins with a lone night block — that's "tonight"
+    // Special case: feed begins with a lone night block: that's "tonight"
     // attached to today's date. The day half has already passed; we emit a
     // partial day with high === low (matching NOAA's forecast[0] contract for
     // post-sunset fetches) rather than fabricating a high from downstream data.
@@ -483,7 +483,7 @@ export class EnvCanadaProvider implements WeatherProvider {
         i++;
         continue;
       }
-      // Pair with the following block only if it's actually a night block —
+      // Pair with the following block only if it's actually a night block;
       // otherwise we'd borrow the next *day's* low/pop/wind as if it were the
       // paired night. Happens when ECCC omits a Tonight block entirely (e.g.
       // [Today, Sunday, Sunday night, …]).
@@ -532,7 +532,7 @@ export class EnvCanadaProvider implements WeatherProvider {
       dayOffset++;
     }
 
-    // ECCC's citypage feed doesn't expose a precipitation amount — only
+    // ECCC's citypage feed doesn't expose a precipitation amount, only
     // probability. `precipAmount` stays undefined rather than faking it.
     return days;
   }

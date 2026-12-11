@@ -3,7 +3,7 @@
  *
  * Plugin IDs are case-insensitive on disk (PLUGIN_ID_PATTERN allows uppercase)
  * but shared-state keys are lowercase-only, so the namespace portion is always
- * lowercased here. The key *rest* is deliberately NOT case-normalized — the
+ * lowercased here. The key *rest* is deliberately NOT case-normalized; the
  * store's rejection warning stays the single charset enforcement point, so a
  * plugin publishing `Door` gets a visible warning instead of silent mangling.
  *
@@ -21,7 +21,7 @@ export function pluginStatePrefix(pluginId: string): string {
 /**
  * Force-namespace a plugin-supplied key: strips an already-present own prefix
  * (matched case-insensitively) then prepends the canonical lowercase one.
- * A key targeting another plugin's namespace is NOT stripped — it gets
+ * A key targeting another plugin's namespace is NOT stripped; it gets
  * double-prefixed, which keeps producers inside their own namespace.
  */
 export function pluginStateKey(pluginId: string, key: string): string {

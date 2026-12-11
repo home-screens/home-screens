@@ -42,7 +42,7 @@ describe('read', () => {
   });
 });
 
-describe('read — errorHandling', () => {
+describe('read: errorHandling', () => {
   it('default: returns defaultValue for corrupt JSON', async () => {
     const dir = path.join(tmpDir, 'data');
     await fs.mkdir(dir, { recursive: true });
@@ -109,14 +109,14 @@ describe('write', () => {
     // Restore
     await fs.unlink(path.join(tmpDir, 'data'));
 
-    // Third write succeeds — queue is not permanently broken
+    // Third write succeeds: queue is not permanently broken
     await store.write({ third: true });
     const raw = await fs.readFile(path.join(tmpDir, 'data', 'test.json'), 'utf-8');
     expect(JSON.parse(raw)).toEqual({ third: true });
   });
 });
 
-describe('write — backup option', () => {
+describe('write: backup option', () => {
   it('creates .bak with previous content before overwriting', async () => {
     const store = createJsonStore({ path: 'data/test.json', defaultValue: {}, backup: true });
     await store.write({ version: 1 });
@@ -138,7 +138,7 @@ describe('write — backup option', () => {
   });
 });
 
-describe('write — chmod option', () => {
+describe('write: chmod option', () => {
   it('sets file permissions on the written file', async () => {
     const store = createJsonStore({ path: 'data/secret.json', defaultValue: {}, chmod: 0o600 });
     await store.write({ token: 'abc' });
@@ -159,7 +159,7 @@ describe('filePath', () => {
 describe('updateAtomic', () => {
   interface Counter { count: number; log: string[] }
 
-  it('serializes concurrent read-modify-write cycles — no lost updates', async () => {
+  it('serializes concurrent read-modify-write cycles: no lost updates', async () => {
     // Regression test for the cross-surface race: two PUTs hitting the meals
     // API would both read the same `existing`, both compute their mutation,
     // and the second write would silently revert the first. updateAtomic
@@ -185,9 +185,9 @@ describe('updateAtomic', () => {
     await Promise.all([increment('a'), increment('b'), increment('c')]);
 
     const final = await store.read();
-    // All three increments must land — no updates lost
+    // All three increments must land: no updates lost
     expect(final.count).toBe(3);
-    // All three tags must appear (order is serialization order — 'a','b','c'
+    // All three tags must appear (order is serialization order: 'a','b','c'
     // by FIFO promise queue, but any order is acceptable as long as they're
     // all present).
     expect(final.log).toHaveLength(3);
@@ -233,7 +233,7 @@ describe('updateAtomic', () => {
     expect(after.meals).toEqual(['existing']);
   });
 
-  it('a failed mutator does not jam the queue — subsequent updates still run', async () => {
+  it('a failed mutator does not jam the queue; subsequent updates still run', async () => {
     const store = createJsonStore<{ v: number }>({
       path: 'data/counter.json',
       defaultValue: { v: 0 },

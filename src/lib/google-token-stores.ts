@@ -9,7 +9,7 @@ import type { GoogleAppsStatus } from './google-apps';
  * google-auth.ts / google-picker.ts.
  *
  * Each store owns a serialized write queue for its file, so there must be
- * exactly one instance per path — a second handle would have its own queue
+ * exactly one instance per path; a second handle would have its own queue
  * and could interleave a write with an in-flight token refresh. Anything that
  * needs a store (including the credential backup) imports it from here, which
  * also keeps google-auth.ts and the Google client library it loads off the

@@ -12,7 +12,7 @@ export async function getUnsplashAccessKey(): Promise<string | null> {
 
 /**
  * Trigger Unsplash download tracking (required by Unsplash API guidelines).
- * Fires and forgets — errors are silently ignored.
+ * Fires and forgets: errors are silently ignored.
  */
 export function trackDownload(downloadUrl: string, accessKey: string): void {
   fetchWithTimeout(downloadUrl, {

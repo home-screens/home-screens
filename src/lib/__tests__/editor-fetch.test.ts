@@ -125,7 +125,7 @@ describe('editorFetch', () => {
   });
 
   it('does not treat a 403 as a login-required redirect', async () => {
-    // 403 is "you are logged in but not allowed" — bouncing to /login would
+    // 403 is "you are logged in but not allowed"; bouncing to /login would
     // create an infinite loop for an already-authenticated user. Only 401
     // should trigger the redirect.
     mockFetch.mockResolvedValue(new Response('Forbidden', { status: 403 }));

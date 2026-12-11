@@ -8,7 +8,7 @@
  * - **Edge-triggered, three-valued.** The condition tree is evaluated with
  *   Kleene logic (`evaluateConditionsTri`): true, false, or unknown when
  *   unpublished keys leave it undecidable. A rule fires on a transition INTO
- *   definite true — from definite false, or from unknown when the truth came
+ *   definite true, from definite false, or from unknown when the truth came
  *   from a key that was already published ("smoke OR co" fires off the smoke
  *   sensor alone even though the CO sensor never published). It never fires
  *   because a key ARRIVED true: a reboot must not slam the display onto an
@@ -20,16 +20,16 @@
  *   as soon as no earlier takeover blocks it. Arming clears when the
  *   condition leaves definite true, so a doorbell pulse that came and went
  *   during an alarm takeover does not replay minutes later. `wake` rules
- *   skip the takeover gate entirely — waking doesn't contend for the render,
+ *   skip the takeover gate entirely; waking doesn't contend for the render,
  *   so a doorbell wakes the display even mid-takeover.
  * - **Priority is list order.** An active takeover is never preempted; when
  *   it releases, the first armed rule in list order fires next.
  * - **Cooldown** is checked at fire time and swallows (disarms) rather than
- *   defers — repeated doorbell presses inside the window are dropped.
+ *   defers: repeated doorbell presses inside the window are dropped.
  * - **Min hold** for `while` mode: 5s floor so a flapping condition can't
  *   strobe the display (the shared-state tombstone grace already smooths
  *   producer restarts underneath this). Deleting or disabling the firing
- *   rule releases immediately — a config edit is not a flap.
+ *   rule releases immediately: a config edit is not a flap.
  * - **Manual navigation releases** an active takeover (human wins). The
  *   rule re-fires only on a fresh edge into true, never by reasserting.
  */
@@ -43,7 +43,7 @@ export const MIN_WHILE_HOLD_MS = 5_000;
 
 /**
  * How long a takeover suppresses the sleep and dim overlays before the schedule
- * takes back over. The takeover itself keeps its screen pinned past this — only
+ * takes back over. The takeover itself keeps its screen pinned past this; only
  * the "ignore the sleep schedule" part expires.
  *
  * Uncapped, a `while` takeover on a latching sensor (garage door left open,
@@ -74,24 +74,24 @@ export interface RuleEngineState {
   /** False until the first advance has recorded baseline condition values. */
   initialized: boolean;
   /**
-   * Last observed condition value per rule id — definite true/false, or
+   * Last observed condition value per rule id: definite true/false, or
    * 'unknown' when unpublished keys left the tree undecidable. A missing
    * entry means the rule is new to the engine (added since the last
    * advance), which never counts as a firing edge.
    */
   prev: ReadonlyMap<string, boolean | 'unknown'>;
   /**
-   * Condition-content fingerprint per rule id as of the last advance — a
+   * Condition-content fingerprint per rule id as of the last advance; a
    * stable stringify of `rule.when`. When a rule's fingerprint changes, the
    * user edited its condition; the resulting advance re-baselines that rule
    * (records prev, never arms) so streaming an autosave that happens to make
-   * a rule's condition true does not fire it — the config changed, not the home.
+   * a rule's condition true does not fire it: the config changed, not the home.
    */
   fingerprints: ReadonlyMap<string, string>;
   /**
    * Keys published as of the last advance. Lets the next advance tell an
    * unknown→true caused by a KNOWN key changing (fires) apart from one
-   * caused by a key arriving (never fires — boot / cold-start safety).
+   * caused by a key arriving (never fires: boot / cold-start safety).
    */
   knownKeys: ReadonlySet<string>;
   /** Rules that edged true and have not fired (or left true) since. */
@@ -104,7 +104,7 @@ export interface RuleEngineState {
 /**
  * Result of one engine step. `wake`/`sleep` are true when a firing implies
  * waking or sleeping the display; they never fire together in one step (a
- * sleep firing releases any takeover — see `advanceRuleEngine`).
+ * sleep firing releases any takeover; see `advanceRuleEngine`).
  */
 export interface RuleEngineStep {
   next: RuleEngineState;
@@ -127,7 +127,7 @@ export function createRuleEngineState(): RuleEngineState {
 /**
  * Stable fingerprint of a rule's condition tree. Conditions come from config
  * JSON with a fixed key order, so a plain stringify is stable enough to detect
- * a content edit — the only thing this needs to distinguish.
+ * a content edit, the only thing this needs to distinguish.
  */
 function conditionFingerprint(rule: DisplayRule): string {
   // A hand-edited config.json rule may omit `when` entirely; treat a missing
@@ -140,14 +140,14 @@ export function collectRuleSourceKeys(rules: readonly DisplayRule[]): string[] {
   const keys = new Set<string>();
   for (const rule of rules) {
     if (rule.enabled === false) continue;
-    // A hand-edited rule can be missing `when` — guard like state-demand.ts.
+    // A hand-edited rule can be missing `when`; guard like state-demand.ts.
     if (rule.when) collectSourceKeys(rule.when, keys);
   }
   keys.delete('');
   return Array.from(keys).sort();
 }
 
-/** True when any enabled rule's condition tree contains a `time` condition —
+/** True when any enabled rule's condition tree contains a `time` condition;
  *  arms the wall-clock re-evaluation tick in `useDisplayRules`. */
 export function rulesContainTimeCondition(rules: readonly DisplayRule[]): boolean {
   return rules.some((r) => r.enabled !== false && !!r.when && containsTimeCondition(r.when));
@@ -175,7 +175,7 @@ export function evaluateRuleCondition(
   now: ScheduleClock = new Date(),
 ): boolean | 'unknown' {
   // An empty tree means "always true" for visibility; for a RULE it must
-  // mean "never fires" — an always-true rule can never produce an edge into
+  // mean "never fires": an always-true rule can never produce an edge into
   // true anyway, and treating it as false keeps a freshly-added blank rule
   // inert while the user is still authoring it. A hand-edited config.json rule
   // can omit `when` entirely; a missing tree is the same as an empty one.
@@ -187,7 +187,7 @@ export function evaluateRuleCondition(
  * When the active takeover should end, given the rule list and condition
  * values as of `now`. Exposed for the hook to schedule its re-check timer.
  * Returns null when no timer is needed (no takeover, or `while` with the
- * condition still true — the next state change re-advances the engine).
+ * condition still true: the next state change re-advances the engine).
  */
 export function takeoverDeadline(
   state: RuleEngineState,
@@ -203,7 +203,7 @@ export function takeoverDeadline(
     // unbounded (the editor accepts any positive number, and nothing clamps it
     // server-side). Reporting only `until` meant a `for: 1800` rule left
     // `takeoverOverridesSleep` stuck true for its whole 30 minutes, because
-    // nothing bumped the tick that recomputes it — the exact all-night-bright
+    // nothing bumped the tick that recomputes it, the exact all-night-bright
     // scenario this cap exists to prevent, just with a different mode.
     if (takeover.until == null) return overrideEnd > Date.now() ? overrideEnd : null;
     return overrideEnd > Date.now() ? Math.min(takeover.until, overrideEnd) : takeover.until;
@@ -212,7 +212,7 @@ export function takeoverDeadline(
   const holdEnd = takeover.startedAt + MIN_WHILE_HOLD_MS;
   // Condition already false → release exactly when the min hold elapses.
   if (!rule || rule.enabled === false || evaluateRuleCondition(rule, states, now) !== true) return holdEnd;
-  // Condition still true, so the takeover itself has no end — but the sleep
+  // Condition still true, so the takeover itself has no end, but the sleep
   // override does. Report its expiry so the hook re-renders and lets the sleep
   // overlay come back over the still-pinned screen.
   if (overrideEnd > Date.now()) return overrideEnd;
@@ -224,7 +224,7 @@ export function takeoverDeadline(
  *
  * "Armed" means the rule's condition has just made a *fresh edge* into definite
  * true and is therefore eligible to fire. Extracted from `advanceRuleEngine` so
- * the branch chain can be tested directly over the tri-state cross product —
+ * the branch chain can be tested directly over the tri-state cross product;
  * the three ordering subtleties below are what the whole feature's correctness
  * rests on, and each produces a failure that is unreproducible in the field
  * ("the doorbell screen didn't come up that one time"):
@@ -268,7 +268,7 @@ export function computeArmed(
     } else if (was === 'unknown' && !ruleReferencesAny(rule, newlyKnown)) {
       armed.add(rule.id);
     }
-    // `was === undefined` — rule new to the engine — is a baseline, never an edge.
+    // `was === undefined` (rule new to the engine) is a baseline, never an edge.
   }
   // Drop rules that were deleted from the list entirely.
   for (const id of armed) {
@@ -278,7 +278,7 @@ export function computeArmed(
 }
 
 /**
- * Phase 1 — evaluate every rule's condition against the bus snapshot, and
+ * Phase 1: evaluate every rule's condition against the bus snapshot, and
  * fingerprint its condition content so a later advance can tell "the user
  * edited this rule" apart from "the world changed". Pure.
  */
@@ -297,7 +297,7 @@ export function computeCurrent(
 }
 
 /**
- * Phase 4 — decide whether a takeover carried in from a previous advance
+ * Phase 4: decide whether a takeover carried in from a previous advance
  * survives this one. An active takeover is never preempted, only released, so
  * this runs BEFORE any new firing is considered.
  *
@@ -337,7 +337,7 @@ export function maintainTakeover(
 }
 
 /**
- * Phase 5 — fire the armed rules, in list order.
+ * Phase 5: fire the armed rules, in list order.
  *
  * `wake`/`sleep` actions do not contend for the render, so they skip the
  * takeover gate and fire immediately (still subject to their own cooldown).
@@ -431,7 +431,7 @@ export function advanceRuleEngine(
    */
   nowDate: ScheduleClock = new Date(now),
 ): RuleEngineStep {
-  // Phase 1 — where every rule stands right now.
+  // Phase 1: where every rule stands right now.
   const { current, fingerprints } = computeCurrent(rules, states, nowDate);
 
   // "Known" here means present in the map, which includes tombstoned entries:
@@ -452,7 +452,7 @@ export function advanceRuleEngine(
     };
   }
 
-  // Phase 2 — keys that became published since the last advance. An
+  // Phase 2: keys that became published since the last advance. An
   // unknown→true transition fires ONLY when none of the rule's keys just
   // arrived: the truth then came from a key that was already known changing
   // value, not from a provider's first (possibly days-stale) publish.
@@ -461,15 +461,15 @@ export function advanceRuleEngine(
     if (!state.knownKeys.has(key)) newlyKnown.add(key);
   }
 
-  // Phase 3 — arm on fresh edges into definite true, disarm everything else.
+  // Phase 3: arm on fresh edges into definite true, disarm everything else.
   const armedAfterEdges = computeArmed(state, rules, current, fingerprints, newlyKnown);
 
-  // Phase 4 — release the carried-in takeover if it no longer holds. Runs
+  // Phase 4: release the carried-in takeover if it no longer holds. Runs
   // before phase 5 because an active takeover is never preempted, only
   // released, and phase 5 gates on whether one is still standing.
   const heldTakeover = maintainTakeover(state.takeover, rules, current, renderableScreenIds, now);
 
-  // Phase 5 — fire.
+  // Phase 5: fire.
   const fired = fireArmed(armedAfterEdges, rules, heldTakeover, state.lastFiredAt, renderableScreenIds, now);
   const armed = fired.armed;
   let takeover = fired.takeover;
@@ -479,7 +479,7 @@ export function advanceRuleEngine(
   // takeover carried in from a previous advance AND one that fired earlier in
   // this same phase are gone, so the display genuinely blacks out. Armed
   // showScreen rules are dropped too so the next advance can't immediately
-  // re-take the sleeping display — they re-fire only on a fresh edge, the same
+  // re-take the sleeping display; they re-fire only on a fresh edge, the same
   // posture as a manual-navigation release.
   if (fired.sleep) {
     takeover = null;
@@ -515,13 +515,13 @@ function inCooldown(
 /**
  * Release the active takeover because the user navigated (human wins). The
  * firing rule stays fired (`lastFiredAt` was set when it fired), and it is
- * not re-armed — it can only fire again from a fresh edge into true.
+ * not re-armed: it can only fire again from a fresh edge into true.
  *
  * Manual navigation also disarms every rule waiting behind the takeover: a
  * second showScreen rule that armed while blocked must not re-take the display
  * against the person at the next advance. It re-fires only on its own fresh
- * false→true edge. (Only showScreen rules are ever left armed between advances
- * — wake rules disarm the moment they fire — so clearing `armed` is exactly
+ * false→true edge. (Only showScreen rules are ever left armed between advances,
+ * wake rules disarm the moment they fire, so clearing `armed` is exactly
  * "disarm every armed showScreen rule".) Natural release runs inside
  * `advanceRuleEngine` and keeps the armed-rule-fires-at-release semantics.
  */

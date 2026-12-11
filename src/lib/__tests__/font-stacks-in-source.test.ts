@@ -10,7 +10,7 @@ import path from 'path';
  * real ones hid: the arc clock's SVG numerals were `system-ui, sans-serif`
  * and markdown code spans were `ui-monospace, monospace`. Both rendered in an
  * OS face on a Mac, and on Raspberry Pi OS a bare generic resolves to Noto
- * Color Emoji — a font with no Latin glyphs.
+ * Color Emoji, a font with no Latin glyphs.
  *
  * Use the shared constants (`UI_SANS_STACK`, `UI_MONO_STACK`,
  * `EDITORIAL_SERIF_STACK`) or a `var(--font-*)` family rather than adding an

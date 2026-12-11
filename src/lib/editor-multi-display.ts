@@ -14,7 +14,7 @@ import {
 } from '@/lib/display-filter';
 
 /**
- * Returns the screens the editor is currently operating on. In legacy
+ * Returns the screens the editor is currently operating on. In
  * single-display mode (no `selectedDisplayId`) this is `config.screens`.
  * In multi-display mode it delegates to `getDisplayScreens` (the same
  * helper `filterConfigForDisplay` uses server-side) so the editor's
@@ -33,7 +33,7 @@ export function getActiveScreens(
 
 /**
  * Returns a new `ScreenConfiguration` with the active screens replaced.
- * Sibling displays and the legacy global pool are untouched.
+ * Sibling displays and the single-display pool are untouched.
  */
 export function withActiveScreens(
   config: ScreenConfiguration,
@@ -58,12 +58,12 @@ export function withActiveScreens(
  * A rotation (`displayTransform`) DECLARED by the same scope as the
  * dimensions is authoritative for orientation: the canvas long edge goes
  * along the landscape axis when transform is `normal`/`180`, and along the
- * portrait axis when transform is `90`/`270` — so "1440 × 2560 + Normal
+ * portrait axis when transform is `90`/`270`, so "1440 × 2560 + Normal
  * (landscape)" produces a 2560 × 1440 landscape canvas rather than a
  * portrait one whose shape contradicts its rotation label. A display with
  * its own dimensions but only an INHERITED transform keeps them as typed:
  * the global transform describes the hub's panel, not this one. Mirrors
- * `filterConfigForDisplay` exactly — the editor canvas and the live display
+ * `filterConfigForDisplay` exactly: the editor canvas and the live display
  * must never disagree.
  */
 export function getActiveDimensions(
@@ -141,7 +141,7 @@ export function getActiveFullscreenTheme(
  * - `{ kind: 'display', idx, display }` means the selected display owns its
  *   profile list and the mutation should target `display.profiles`.
  * - `{ kind: 'global' }` means the mutation targets `config.profiles` and
- *   `config.settings.activeProfile`. This is the case for legacy single-
+ *   `config.settings.activeProfile`. This is the case for single-
  *   display installs, for multi-display installs with a shared profile
  *   pool, and for any display whose `profiles` field is unset.
  *
@@ -212,7 +212,7 @@ export function withProfiles(
 /**
  * Set the active profile on whichever container the editor is targeting: the
  * owning display's `activeProfile`, or `config.settings.activeProfile` for the
- * legacy/shared-pool case. Companion to `withProfiles` for the one action
+ * single-display or shared-pool case. Companion to `withProfiles` for the one action
  * (setActiveProfile) that changes the selection without touching the list.
  */
 export function withActiveProfile(
@@ -231,8 +231,8 @@ export function withActiveProfile(
 
 /**
  * Returns the rules the editor is currently operating on. Rules follow the
- * screens ownership pattern exactly — a selected display owns `display.rules`,
- * legacy single-display mode uses `config.rules` — with no shared pool or
+ * screens ownership pattern exactly: a selected display owns `display.rules`,
+ * single-display mode uses `config.rules`, with no shared pool or
  * fallback in between (unlike profiles, there is no owned-vs-pool split).
  */
 export function getActiveRules(
@@ -247,8 +247,8 @@ export function getActiveRules(
 
 /**
  * Apply a transform to the rule list the editor is currently targeting and
- * return a new config with it written back. Mirrors `withActiveScreens` —
- * sibling displays and the legacy global list are untouched.
+ * return a new config with it written back. Mirrors `withActiveScreens`:
+ * sibling displays and the single-display list are untouched.
  */
 export function withRules(
   config: ScreenConfiguration,
@@ -281,7 +281,7 @@ export function updateModuleInConfig(
 /**
  * Apply a transform to one screen's whole module list and return a new config
  * with it written back. Whole-list sibling of `updateModuleInConfig` for
- * actions that add, remove, or restack modules — so the active-display screen
+ * actions that add, remove, or restack modules, so the active-display screen
  * resolution lives in exactly one place.
  */
 export function updateScreenModulesInConfig(
@@ -300,7 +300,7 @@ export function updateScreenModulesInConfig(
  * When the first display added is NOT `main`, promote the pre-multi-display
  * global screens/profiles/dimensions into a sibling `main` display so the hub
  * kiosk keeps rendering what it rendered before the user turned multi-display
- * on. The legacy shared profile pool is deep-cloned — in multi-display mode
+ * on. The shared profile pool is deep-cloned; in multi-display mode
  * profiles are per-display.
  */
 export function buildBootstrapMain(config: ScreenConfiguration, name = 'Main Display'): DisplayNode {
@@ -310,7 +310,7 @@ export function buildBootstrapMain(config: ScreenConfiguration, name = 'Main Dis
     screens: structuredClone(config.screens),
     profiles: structuredClone(config.profiles ?? []),
     // structuredClone preserves screen ids, so the copied rules keep targeting
-    // valid screens. Legacy config.rules is left in place (mirrors config.screens).
+    // valid screens. The single-display config.rules is left in place (mirrors config.screens).
     ...(config.rules && config.rules.length > 0
       ? { rules: structuredClone(config.rules) }
       : {}),
@@ -328,8 +328,8 @@ export function buildBootstrapMain(config: ScreenConfiguration, name = 'Main Dis
 
 /**
  * Assemble the DisplayNode for a brand-new display. `inheritFromGlobal` is
- * true only for the "add main as the very first display" bootstrap path —
- * that display then inherits the legacy global screens/profiles/activeProfile,
+ * true only for the "add main as the very first display" bootstrap path;
+ * that display then inherits the single-display screens/profiles/activeProfile,
  * since there can only be one `main` and we can't seed a sibling.
  *
  * Everyone else starts with an empty screens list (fresh display designed at
@@ -404,7 +404,7 @@ export function updateScreenInConfig(
  * merges into) need to know nothing about displays.
  *
  * A display that owns its profile list brings THOSE profiles, not the
- * legacy root pool: the root pool cannot reference this display's screen
+ * root pool: the root pool cannot reference this display's screen
  * ids, so an export would ship without profiles and an import in add mode
  * would merge into a list the display never reads.
  */

@@ -23,7 +23,7 @@ export function compareSemver(a: string, b: string): number {
   if (!aPre && !bPre) return 0;
   if (!aPre) return 1;
   if (!bPre) return -1;
-  // Both have pre-release identifiers — compare left to right
+  // Both have pre-release identifiers; compare left to right
   const aIds = aPre.split('.');
   const bIds = bPre.split('.');
   for (let i = 0; i < Math.max(aIds.length, bIds.length); i++) {

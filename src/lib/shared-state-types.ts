@@ -17,7 +17,7 @@ export interface SharedStateEntry {
   staleAt?: number;
 }
 
-/** Allowed key shape — lowercase alnum plus `_ : . -`, 1–128 chars. */
+/** Allowed key shape: lowercase alnum plus `_ : . -`, 1–128 chars. */
 export const SHARED_STATE_KEY_RE = /^[a-z0-9_:.-]{1,128}$/;
 
 /** Upper bound enforced by SHARED_STATE_KEY_RE; exported so manifest

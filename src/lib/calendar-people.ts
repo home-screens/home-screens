@@ -16,8 +16,8 @@ export const EVERYONE_COLOR = '#6b7280';
  * A "row" is one person: either a configured `CalendarPerson` (Settings >
  * Calendar > People) or, when the household never set people up, one row per
  * calendar source seen in the window. The shared row (`sourceIds: null`)
- * holds every event no person claims — the family Google calendar, the
- * holidays feed, an unassigned iCal URL — so a shared event shows once
+ * holds every event no person claims (the family Google calendar, the
+ * holidays feed, an unassigned iCal URL) so a shared event shows once
  * instead of once per person, and in free time it counts as busy for
  * everyone (dinner is dinner for the whole household).
  */
@@ -243,7 +243,7 @@ export interface BusyCluster {
   end: number;
   /** Every block in the run, in start order. */
   blocks: BusyBlock[];
-  /** The longest block — what the run is named after. */
+  /** The longest block: what the run is named after. */
   primary: BusyBlock;
 }
 
@@ -255,7 +255,7 @@ export interface BusyCluster {
  * soon as a personal event overlaps a shared household one.
  *
  * The label names the longest block rather than the earliest, so a run reads
- * as the thing that actually occupies it — "Soccer Practice", not the
+ * as the thing that actually occupies it: "Soccer Practice", not the
  * 15-minute reminder that happened to start first.
  */
 export function clusterBusyBlocks(blocks: readonly BusyBlock[]): BusyCluster[] {

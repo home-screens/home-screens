@@ -79,7 +79,7 @@ describe('EventBus', () => {
     expect(handler).not.toHaveBeenCalled();
   });
 
-  it('isolates errors — one throwing handler does not break others', () => {
+  it('isolates errors: one throwing handler does not break others', () => {
     const bad = vi.fn(() => { throw new Error('boom'); });
     const good = vi.fn();
     bus.subscribe('weather.conditions', bad);

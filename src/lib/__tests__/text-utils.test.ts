@@ -190,7 +190,7 @@ describe('resolveTemplateVariables', () => {
   });
 
   it('handles timezone parameter', () => {
-    // Set to midnight UTC — in Tokyo (UTC+9) it should be 9 AM (morning)
+    // Set to midnight UTC: in Tokyo (UTC+9) it should be 9 AM (morning)
     vi.setSystemTime(new Date('2026-03-12T00:00:00Z'));
     const result = resolveTemplateVariables('{{greeting}}', 'Asia/Tokyo');
     expect(result).toBe('Good morning');

@@ -109,7 +109,7 @@ describe('getCalendarFetchWindow', () => {
     ['showNowRule', { viewMode: 'daily', showNowRule: true }],
   ])('widens to padded start-of-today for the daily view with %s', (_label, config) => {
     // Both toggles exist to show today's already-ended events (dimmed, above
-    // the now rule). Those rows only exist if the fetch starts at midnight —
+    // the now rule). Those rows only exist if the fetch starts at midnight;
     // the module's own keepFinishedToday gate can't recover what was never
     // fetched.
     const win = getCalendarFetchWindow([makeScreen([makeModule('calendar', config)])], NOW, DAYS_AHEAD);
@@ -450,7 +450,7 @@ describe('getCalendarFetchWindow · schedule start anchors', () => {
   it('never pushes timeMin into the future for a next-weekend schedule', () => {
     // NOW is a Wednesday; the anchor start (Saturday) is 3 days out. A
     // future timeMin would starve every co-present agenda/daily module of
-    // today's events — the window must clamp back to today.
+    // today's events: the window must clamp back to today.
     const screens = [makeScreen([
       makeModule('fullscreen-calendar', { view: 'schedule', scheduleStartAnchor: 'next-weekend' }),
       makeModule('calendar', { viewMode: 'agenda' }),

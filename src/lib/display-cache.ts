@@ -1,7 +1,7 @@
 /** Client-side in-memory cache for module data.
  *
  * Stale-while-revalidate semantics: expired entries return data with
- * `stale: true` — they are never deleted. `null` only on cold start.
+ * `stale: true`: they are never deleted. `null` only on cold start.
  * Bounded at MAX_ENTRIES with LRU eviction to stay safe on Pi.
  *
  * An entry is expired by its TTL, except for a read the wall's heartbeat
@@ -155,7 +155,7 @@ class DisplayDataCache {
    * For a write whose response is the new truth: the caller already holds
    * what a re-fetch would return, so `invalidate` would spend a request
    * re-asking, and a bare `set` would leave subscribers on their old copy
-   * until each one's next poll. This does neither — subscribers adopt the
+   * until each one's next poll. This does neither: subscribers adopt the
    * data on the spot and nothing goes over the wire.
    *
    * This is the one publication path for a write's response. `useFetchData`
@@ -185,7 +185,7 @@ class DisplayDataCache {
   }
 
   /**
-   * Fire-and-forget fetch — only if stale or missing.
+   * Fire-and-forget fetch: only if stale or missing.
    * Deduplicates concurrent calls for the same URL.
    */
   async prefetch(url: string, ttlMs: number): Promise<void> {

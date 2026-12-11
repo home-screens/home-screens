@@ -6,7 +6,7 @@
  * literals in commands. Always `execFile()` with explicit argument arrays.
  *
  * Safety properties:
- * - `execFile` never spawns a shell — arguments can't escape
+ * - `execFile` never spawns a shell; arguments can't escape
  * - `LANG=C.UTF-8` ensures consistent parseable output
  * - Write mutex prevents overlapping nmcli state mutations
  * - 15-second timeout prevents hanging on unresponsive hardware
@@ -104,7 +104,7 @@ export interface Ipv4Settings {
 /**
  * Read the current IPv4 settings for a connection, for rollback capture.
  *
- * Throws when nmcli fails — callers choose their own fallback policy
+ * Throws when nmcli fails; callers choose their own fallback policy
  * (wifi/connect skips scheduling a rollback; ip assumes `auto` so the
  * rollback is still safe to schedule).
  */
@@ -154,7 +154,7 @@ let pendingRollbackStartTime = 0;
  * cancelled and replaced.
  *
  * Callers MUST validate `connectionId` (via `validateUUID`) before
- * passing it here — this module trusts its callers for input safety.
+ * passing it here: this module trusts its callers for input safety.
  *
  * @returns A unique rollback ID for confirmation.
  */
@@ -196,7 +196,7 @@ export function scheduleRollback(
 
 /**
  * Execute the rollback by restoring previous connection settings.
- * Uses structured args — never shell interpolation.
+ * Uses structured args, never shell interpolation.
  */
 function executeRollback(
   connectionId: string,
@@ -227,7 +227,7 @@ function executeRollback(
     .then(() => nmcliSudo(['connection', 'up', connectionId]))
     .then(() => uninhibitWatchdog())
     .catch((err) => {
-      // Best-effort rollback — if this fails, the network is already broken.
+      // Best-effort rollback: if this fails, the network is already broken.
       // Log for operational visibility on headless Pi devices.
       log.error('rollback failed:', err?.message ?? err);
       // Still try to uninhibit watchdog so it can resume recovery
@@ -302,7 +302,7 @@ export async function uninhibitWatchdog(): Promise<void> {
     await unlink(WATCHDOG_SENTINEL);
   } catch (err: unknown) {
     if (err && typeof err === 'object' && 'code' in err && err.code === 'ENOENT') {
-      return; // Already gone — nothing to do
+      return; // Already gone: nothing to do
     }
     throw err;
   }
@@ -376,7 +376,7 @@ export async function getManagementInterface(clientIP: string, localIP = ''): Pr
  * require confirmation. Only a definitive mismatch returns `false`.
  *
  * All three network mutation routes (wifi/connect, wifi/disconnect, ip)
- * share this helper — do not reimplement the boolean inline; a previous
+ * share this helper; do not reimplement the boolean inline; a previous
  * inline copy inverted the null case and silently skipped the guard.
  */
 export function isPotentiallyManagementInterface(
@@ -534,7 +534,7 @@ async function _ensureSourceRoutingImpl(): Promise<void> {
 
     // Parse connected interfaces from the routing table.
     // Step 1: Find default routes (gateway + device). The `src` field is
-    // optional — many systems omit it from default route lines.
+    // optional: many systems omit it from default route lines.
     // Step 2: Get each interface's IP and subnet from kernel scope-link lines
     // which always include `src`.
     const gateways = new Map<string, string>(); // dev → gateway
@@ -564,7 +564,7 @@ async function _ensureSourceRoutingImpl(): Promise<void> {
       }
     }
 
-    // Build a snapshot to detect topology changes — skip if unchanged
+    // Build a snapshot to detect topology changes; skip if unchanged
     const snapshot = [...interfaces.entries()]
       .map(([dev, info]) => `${dev}:${info.ip}:${info.gateway}:${info.subnet}`)
       .sort()
@@ -620,7 +620,7 @@ async function _ensureSourceRoutingImpl(): Promise<void> {
 
 /**
  * Reset module-level state for tests. Not exported from the
- * public API — only available via the __resetForTests symbol.
+ * public API, only available via the __resetForTests symbol.
  */
 export function __resetForTests(): void {
   if (pendingRollback) {

@@ -60,7 +60,7 @@ const migrations: Migration[] = [
     },
   },
   // Migration 003: signal that the multi-display registry feature is available.
-  // No-op transform — the optional `displays` field is fully backward compatible.
+  // No-op transform: the optional `displays` field is fully backward compatible.
   // The version bump just lets newer code distinguish "this config could have
   // displays defined" from "this config predates the feature entirely".
   {
@@ -70,18 +70,18 @@ const migrations: Migration[] = [
   },
   // Migration 004: `DisplayNode.screenIds` / `DisplayNode.profileIds` removed
   // from the schema. Telemetry confirmed zero installs on the legacy shape,
-  // so no runtime data migration is needed — just a version bump to mark the
+  // so no runtime data migration is needed; just a version bump to mark the
   // cutover.
   {
     version: 4,
     description: 'Owned screens/profiles required (screenIds/profileIds removed)',
     up: (config) => ({ ...config, version: 4 }),
   },
-  // Migration 005: locale field added to GlobalSettings. No-op transform —
+  // Migration 005: locale field added to GlobalSettings. No-op transform:
   // the new optional `locale` and `formattingLocale` fields default to
   // en-US at read time, so existing configs need no on-disk change.
   v4ToV5,
-  // Migration 006: countdown `scale` became view-independent — the Next view's
+  // Migration 006: countdown `scale` became view-independent; the Next view's
   // 1.3x render multiplier is folded into the stored value.
   v5ToV6,
   // Migration 007: idle dimming became an explicit toggle; configs whose dim

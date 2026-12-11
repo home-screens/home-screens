@@ -84,12 +84,12 @@ function enrichWithObservation(result: HourlyWeather, obs: NOAAObservation, isMe
 /** @internal */
 export class NOAAProvider implements WeatherProvider {
   private static USER_AGENT = '(home-screens, github.com/home-screens/home-screens)';
-  // Grid point resolution is stable for a location — resolve once, reuse for a day.
+  // Grid point resolution is stable for a location: resolve once, reuse for a day.
   // One refresh asks for hours and days together, and each needs the grid:
   // a cold lookup is shared between them instead of asked twice.
   private static gridCache = createProviderFetch<NOAAPointProperties>({ ttlMs: 24 * 60 * 60 * 1000 });
 
-  // No API key needed — NOAA is free and public
+  // No API key needed: NOAA is free and public
   constructor() {}
 
   private static fetchInit = { headers: { 'User-Agent': NOAAProvider.USER_AGENT } };
@@ -182,7 +182,7 @@ export class NOAAProvider implements WeatherProvider {
     const days: ForecastDay[] = [];
 
     // Pair daytime + nighttime periods into full days.
-    // After sunset, the first period is nighttime — emit a partial
+    // After sunset, the first period is nighttime; emit a partial
     // "tonight" entry so forecast[0] still represents today.
     let startIdx = 0;
     if (periods.length > 0 && !periods[0].isDaytime) {

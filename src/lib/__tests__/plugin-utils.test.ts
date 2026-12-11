@@ -25,7 +25,7 @@ describe('sanitizePluginId', () => {
     expect(sanitizePluginId('CamelCase123')).toBe('CamelCase123');
   });
 
-  // Reject (don't strip) — silent stripping let `foo/bar` collide with `foobar`
+  // Reject (don't strip): silent stripping let `foo/bar` collide with `foobar`
   // and overwrite a sibling plugin's directory during install.
   it('rejects directory traversal characters', () => {
     expect(() => sanitizePluginId('../etc/passwd')).toThrow('Invalid plugin ID');

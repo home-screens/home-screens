@@ -4,7 +4,7 @@
  * endpoint solicits a snapshot via the `dump-console-log` display command;
  * no data is POSTed on every heartbeat.
  *
- * Runs in the client only — never called from server components.
+ * Runs in the client only, never called from server components.
  */
 
 import type { ConsoleLogEntry } from '@/lib/hardware-stats';
@@ -30,7 +30,7 @@ function stringifyArg(a: unknown): string {
   try {
     return JSON.stringify(a);
   } catch {
-    // Circular reference — fall back to String() which gives [object Object]
+    // Circular reference: fall back to String() which gives [object Object]
     return String(a);
   }
 }
@@ -58,7 +58,7 @@ function record(level: 'log' | 'warn' | 'error', args: unknown[]): void {
 }
 
 /**
- * Install the wrapper. Idempotent — calling twice is safe. Returns an
+ * Install the wrapper. Idempotent: calling twice is safe. Returns an
  * uninstall function that restores the original console methods.
  */
 export function installConsoleBuffer(options: BufferOptions = {}): () => void {
@@ -84,7 +84,7 @@ export function installConsoleBuffer(options: BufferOptions = {}): () => void {
   };
 }
 
-/** Return a shallow copy of the current buffer — does not clear it. */
+/** Return a shallow copy of the current buffer; does not clear it. */
 export function snapshotConsoleBuffer(): ConsoleLogEntry[] {
   return buffer.slice();
 }

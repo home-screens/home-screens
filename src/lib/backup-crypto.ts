@@ -2,7 +2,7 @@
  * Passphrase encryption for the credential section of a backup bundle.
  *
  * scrypt (N=32768, r=8, p=1) derives a 32-byte key; AES-256-GCM seals the
- * JSON. The envelope header — kdf, kdfParams, salt, iv — is bound as
+ * JSON. The envelope header (kdf, kdfParams, salt, iv) is bound as
  * additional authenticated data, so an attacker who edits the bundle to
  * claim a weaker N cannot produce a payload whose tag still verifies. Without
  * that binding the header is unauthenticated attacker-controlled input and
@@ -31,7 +31,7 @@ export const DEFAULT_SCRYPT_PARAMS: ScryptParams = {
 
 /**
  * 128 * N * r is ~32 MiB at the defaults, which is exactly Node's default
- * `maxmem` ceiling — scrypt throws rather than rounding down. Give it real
+ * `maxmem` ceiling: scrypt throws rather than rounding down. Give it real
  * headroom so a future bump in N doesn't fail at runtime instead of at review.
  */
 const SCRYPT_MAXMEM = 128 * 1024 * 1024;
@@ -70,7 +70,7 @@ function deriveKey(passphrase: string, salt: Buffer, params: ScryptParams): Prom
 /**
  * The authenticated header. Serialized field-by-field rather than with
  * JSON.stringify over an object literal so the byte string can never shift
- * with key ordering — a mismatch here surfaces as "wrong passphrase", which
+ * with key ordering: a mismatch here surfaces as "wrong passphrase", which
  * would be a miserable bug to chase.
  */
 function headerAad(params: ScryptParams, salt: string, iv: string): Buffer {
@@ -158,7 +158,7 @@ export async function decryptCredentials(
   try {
     plaintext = Buffer.concat([decipher.update(ciphertext), decipher.final()]);
   } catch {
-    // `final()` throws on tag mismatch — the only signal we get, and it does
+    // `final()` throws on tag mismatch, the only signal we get, and it does
     // not distinguish a wrong passphrase from a tampered header or body.
     throw new BadPassphraseError();
   }

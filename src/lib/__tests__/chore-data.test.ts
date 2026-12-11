@@ -103,7 +103,7 @@ describe('writeChoreList', () => {
   });
 
   it('serializes writes to avoid race conditions', async () => {
-    // Write two values concurrently — the second should win
+    // Write two values concurrently; the second should win
     const p1 = writeChoreList([chore('1', 'First')]);
     const p2 = writeChoreList([chore('2', 'Second')]);
     await Promise.all([p1, p2]);

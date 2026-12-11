@@ -6,7 +6,7 @@ import { safeEqual } from './signed-payload';
  * Short-lived signed tokens that let a bare `<video src>` fetch a protected
  * media asset. A video element cannot send the display Bearer header and the
  * kiosk browser has no session cookie, so video-serving routes accept a
- * `mt` query token instead — minted here, inside already-authenticated list
+ * `mt` query token instead, minted here, inside already-authenticated list
  * endpoints, and bound to exactly one resource so a leaked URL cannot be
  * replayed for other assets.
  *
@@ -46,7 +46,7 @@ export function verifyMediaToken(secret: string, resource: string, token: string
 }
 
 /**
- * Mint a token for one resource, or null when auth is disabled — matching
+ * Mint a token for one resource, or null when auth is disabled, matching
  * `requireDisplayAuth`'s early return, no token is needed (or checked) then.
  */
 export async function mintMediaToken(

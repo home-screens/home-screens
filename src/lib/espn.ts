@@ -134,7 +134,7 @@ export function parseESPNTeam(
 }
 
 /**
- * One game in GET /api/sports' payload — the server↔client wire contract,
+ * One game in GET /api/sports' payload: the server↔client wire contract,
  * kept here (not under components/) so the API route never imports from
  * the client component tree. Built by the route from ESPN's scoreboard
  * response; rendered by the sports module's views.

@@ -205,9 +205,9 @@ describe('uninstallPlugin', () => {
 });
 
 // ---------------------------------------------------------------------------
-// validateManifest — additional edge cases beyond plugins.test.ts
+// validateManifest: additional edge cases beyond plugins.test.ts
 // ---------------------------------------------------------------------------
-describe('validateManifest — secrets and allowedDomains', () => {
+describe('validateManifest: secrets and allowedDomains', () => {
   const base = {
     id: 'test',
     name: 'Test',
@@ -267,7 +267,7 @@ describe('validateManifest — secrets and allowedDomains', () => {
   });
 });
 
-describe('validateManifest — providesState', () => {
+describe('validateManifest: providesState', () => {
   const base = {
     id: 'test',
     name: 'Test',

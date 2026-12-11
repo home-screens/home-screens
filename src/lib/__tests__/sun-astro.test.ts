@@ -60,7 +60,7 @@ describe('polarKind', () => {
   it('detects polar night in Tromsø at the winter solstice', () => {
     const times = SunCalc.getTimes(new Date('2026-12-21T10:00:00Z'), TROMSO.lat, TROMSO.lon);
     expect(polarKind(times, TROMSO.lat, TROMSO.lon)).toBe('night');
-    // the astrodark window still exists during polar night — the views must not drop it
+    // the astrodark window still exists during polar night; the views must not drop it
     const next = SunCalc.getTimes(new Date('2026-12-22T10:00:00Z'), TROMSO.lat, TROMSO.lon);
     expect(astroDarkWindow(times, next)).not.toBeNull();
   });
@@ -171,7 +171,7 @@ describe('sky theme anchors', () => {
   });
 
   it('keeps the night-midpoint anchor inside the night when sunset lands just after midnight', () => {
-    // 66°N in July: sunset 00:06, sunrise 03:04 — the night straddles midnight and
+    // 66°N in July: sunset 00:06, sunrise 03:04: the night straddles midnight and
     // sunset’s hour is numerically SMALLER than sunrise’s. The midpoint must sit in
     // that short night (01:35), never at the middle of the day where a naive
     // (sunrise + sunset + 24) / 2 would put it (13:35, on the noon notch).
@@ -205,7 +205,7 @@ describe('skyThemeColorAt', () => {
     expect(skyThemeColorAt(9.5, anchors)).toBe('#968dfd');
     // 23:00 is 1/6 into the wrap segment 22:00→28:00 (darkBegins #0a0b3d → darkEnds #0a0a3c)
     expect(skyThemeColorAt(23, anchors)).toBe('#0a0b3d');
-    // 02:00 is 2/3 through the same segment — the night visibly grades
+    // 02:00 is 2/3 through the same segment; the night visibly grades
     expect(skyThemeColorAt(2, anchors)).toBe('#0a0a3c');
     expect(skyThemeColorAt(23, anchors)).not.toBe(skyThemeColorAt(2, anchors));
   });

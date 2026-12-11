@@ -6,7 +6,7 @@
 
 /**
  * The long-lived Garmin OAuth1 credential. Garmin has no refresh_token
- * grant — the bearer used on data calls is re-minted from this credential
+ * grant: the bearer used on data calls is re-minted from this credential
  * (signed with Garmin's published consumer key), so it is the thing that
  * actually keeps the connection alive.
  */

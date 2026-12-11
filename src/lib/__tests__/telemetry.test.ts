@@ -58,7 +58,7 @@ function makeConfig(overrides: Partial<ScreenConfiguration> = {}): ScreenConfigu
       },
     ],
     profiles: overrides.profiles ?? [],
-    // displays defaults to undefined (legacy single-display mode); tests
+    // displays defaults to undefined (single-display mode); tests
     // that need the multi-display registry pass one in explicitly.
     ...(overrides.displays !== undefined ? { displays: overrides.displays } : {}),
   } as unknown as ScreenConfiguration;
@@ -285,7 +285,7 @@ describe('buildBeaconPayload', () => {
 
   /* ─── Multi-display (beacon v2) ────────────────── */
 
-  it('reports displayCount 0 and empty displays[] in legacy single-display mode', async () => {
+  it('reports displayCount 0 and empty displays[] in single-display mode', async () => {
     const { buildBeaconPayload } = await import('../telemetry');
     const config = makeConfig();
     const telemetryData = { installId: 'legacy-test', firstSeenAt: '', lastBeaconAt: null };
@@ -295,7 +295,7 @@ describe('buildBeaconPayload', () => {
     expect(payload.displays).toEqual([]);
     expect(payload.hasOwnedProfiles).toBe(false);
     expect(payload.beaconVersion).toBe(4);
-    // Legacy screen/module counts still read from config.screens
+    // Single-display screen/module counts still read from config.screens
     expect(payload.screenCount).toBe(1);
     expect(payload.moduleCount).toBe(2);
   });
@@ -348,9 +348,9 @@ describe('buildBeaconPayload', () => {
 
     const payload = await buildBeaconPayload(config, telemetryData);
     expect(payload.displayCount).toBe(2);
-    // 1 + 1 screens across the two displays — config.screens is NOT added in
+    // 1 + 1 screens across the two displays; config.screens is NOT added in
     expect(payload.screenCount).toBe(2);
-    // 2 + 3 modules — again, config.screens is not double-counted
+    // 2 + 3 modules; again, config.screens is not double-counted
     expect(payload.moduleCount).toBe(5);
     expect(payload.moduleTypes).toEqual({ clock: 2, weather: 1, calendar: 1, news: 1 });
     expect(payload.displays).toHaveLength(2);
@@ -371,7 +371,7 @@ describe('buildBeaconPayload', () => {
         {
           id: 'kitchen',
           name: 'Kitchen',
-          // Author typed landscape dimensions but selected portrait rotation —
+          // Author typed landscape dimensions but selected portrait rotation;
           // filterConfigForDisplay should normalize to long-edge-vertical,
           // and telemetry should carry the normalized values.
           displayWidth: 1920,
@@ -425,7 +425,7 @@ describe('buildBeaconPayload', () => {
       profiles: [{ id: 'p1', name: 'Default', screenIds: [] }],
       displays: [
         {
-          // Display owning screens but without owned profiles — relies on
+          // Display owning screens but without owned profiles, relies on
           // the shared pool.
           id: 'shared-profiles',
           name: 'Shared',
@@ -438,7 +438,7 @@ describe('buildBeaconPayload', () => {
           ],
         },
         {
-          // Owned shape — self-contained screens and profiles
+          // Owned shape: self-contained screens and profiles
           id: 'modern',
           name: 'Modern',
           screens: [
@@ -493,7 +493,7 @@ describe('buildBeaconPayload', () => {
   });
 
   it('sleepEnabled is false when global is on but every display overrides off', async () => {
-    // This is the test the v1 OR-based semantic could not pass — the column
+    // This is the test the v1 OR-based semantic could not pass; the column
     // claimed "is sleep used somewhere?" but lit up whenever global was on,
     // even if every display had explicitly disabled sleep. Multi-display
     // mode now derives sleepEnabled solely from per-display effective state.
@@ -530,7 +530,7 @@ describe('buildBeaconPayload', () => {
     expect(payload.sleepEnabled).toBe(false);
   });
 
-  it('alertsEnabled mirrors sleepEnabled — per-display override flips it on', async () => {
+  it('alertsEnabled mirrors sleepEnabled: per-display override flips it on', async () => {
     const { buildBeaconPayload } = await import('../telemetry');
     const config = makeConfig({
       settings: {
@@ -595,14 +595,14 @@ describe('buildBeaconPayload', () => {
     const config = makeConfig({
       displays: [
         {
-          // Real override — flips both per-display and top-level flags on
+          // Real override: flips both per-display and top-level flags on
           id: 'kitchen',
           name: 'Kitchen',
           screens: [],
           settings: { rotationIntervalMs: 60000 },
         },
         {
-          // Empty override block — doesn't count as a real override
+          // Empty override block: doesn't count as a real override
           id: 'living-room',
           name: 'Living Room',
           screens: [],
@@ -640,7 +640,7 @@ describe('buildBeaconPayload', () => {
   });
 
   it('collapses plugin:* module types to "plugin" in multi-display mode too', async () => {
-    // Identical privacy rule to the legacy single-display path — plugin
+    // Identical privacy rule to the single-display path; plugin
     // identifiers must never leave the host, regardless of which screen
     // ownership shape the modules live in.
     const { buildBeaconPayload } = await import('../telemetry');
@@ -673,7 +673,7 @@ describe('buildBeaconPayload', () => {
     expect(payloadStr).not.toContain('other-secret');
   });
 
-  it('treats displays: [] as legacy mode and aggregates from config.screens', async () => {
+  it('treats displays: [] as single-display mode and aggregates from config.screens', async () => {
     // An empty registry should behave identically to single-display mode
     // (multiDisplay = displays.length > 0). A regression that flipped this
     // check to `displays != null` would silently zero out screen counts.
@@ -686,14 +686,14 @@ describe('buildBeaconPayload', () => {
     const payload = await buildBeaconPayload(config, telemetryData);
     expect(payload.displayCount).toBe(0);
     expect(payload.displays).toEqual([]);
-    // Default makeConfig has 1 screen with 2 modules — must still be counted
+    // Default makeConfig has 1 screen with 2 modules; must still be counted
     expect(payload.screenCount).toBe(1);
     expect(payload.moduleCount).toBe(2);
   });
 
   it('keeps top-level displayWidth/displayHeight pinned to global settings in multi-display', async () => {
     // The top-level dimension columns are kept stable for v1/v2 D1
-    // comparability — they always reflect the global settings, never the
+    // comparability: they always reflect the global settings, never the
     // first display's dimensions. Per-display dimensions live in displays[].
     const { buildBeaconPayload } = await import('../telemetry');
     const config = makeConfig({
@@ -710,7 +710,7 @@ describe('buildBeaconPayload', () => {
         {
           id: 'tv',
           name: 'TV',
-          // Wildly different from the global — must NOT bleed into the
+          // Wildly different from the global; must NOT bleed into the
           // top-level beacon dimension fields.
           displayWidth: 3840,
           displayHeight: 2160,
@@ -732,7 +732,7 @@ describe('buildBeaconPayload', () => {
 });
 
 describe('buildBeaconPayload plugins[] (beacon v4)', () => {
-  // Seeds data/plugins/installed.json inside the per-test tmp cwd — the same
+  // Seeds data/plugins/installed.json inside the per-test tmp cwd, the same
   // lazy-cwd json-store mechanism the telemetry file itself relies on. The
   // mtime cache in plugins.ts self-invalidates because each test's file is
   // brand new.
@@ -766,7 +766,7 @@ describe('buildBeaconPayload plugins[] (beacon v4)', () => {
         source: 'marketplace',
       },
       {
-        // Legacy entry — source undefined means marketplace
+        // Legacy entry: source undefined means marketplace
         id: 'aqi-badge',
         version: '0.4.1',
         installedAt: '2026-01-01T00:00:00.000Z',
@@ -989,7 +989,7 @@ describe('maybeSendBeacon', () => {
     const { maybeSendBeacon } = await import('../telemetry');
     const config = makeConfig();
 
-    // Fire two concurrent calls — second should be rejected by the sending guard
+    // Fire two concurrent calls; second should be rejected by the sending guard
     await Promise.all([maybeSendBeacon(config), maybeSendBeacon(config)]);
 
     // Only one fetch should have been made

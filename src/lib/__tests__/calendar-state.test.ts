@@ -147,8 +147,8 @@ describe('deriveCalendarState', () => {
   });
 
   it('reads events on the display timezone, not the OS one', () => {
-    // Auckland is UTC+12 in August. 06:00Z is 18:00 the same day there —
-    // three hours after an Auckland "now" of 15:00 — while 14:00Z has already
+    // Auckland is UTC+12 in August. 06:00Z is 18:00 the same day there,
+    // three hours after an Auckland "now" of 15:00, while 14:00Z has already
     // rolled over to 02:00 on the 21st. A US-or-UTC OS clock reads both as
     // the morning of the 20th and would call them past.
     const events = [

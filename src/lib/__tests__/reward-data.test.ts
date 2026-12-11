@@ -313,7 +313,7 @@ describe('redeemReward', () => {
     expect(redemption.rewardName).toBe('Movie night'); // snapshot
     expect(redemption.memberId).toBe('alice');
     expect(redemption.memberName).toBe('Alice'); // snapshot
-    expect(redemption.cost).toBe(10); // snapshot — cost at time of redemption
+    expect(redemption.cost).toBe(10); // snapshot: cost at time of redemption
     expect(redemption.id).toBeTypeOf('string');
     expect(redemption.redeemedAt).toBeTypeOf('string');
   });

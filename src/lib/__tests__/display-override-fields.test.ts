@@ -14,7 +14,7 @@ import {
  *
  * `satisfies readonly (keyof DisplayNodeSettings)[]` proves every *listed*
  * field exists. It cannot prove either of the directions that actually drift,
- * because the lists are hand-maintained — "adding a new override field is a
+ * because the lists are hand-maintained: "adding a new override field is a
  * two-step change", per the module's own doc comment:
  *
  * 1. A field on `DisplayNodeSettings` that no list names is an override the
@@ -23,11 +23,11 @@ import {
  *    cannot be overridden at all. This is the one that bit:
  *    `showRotationProgress` sits on the same Defaults page as `swipeEnabled`,
  *    `setupHintEnabled` and `pauseEnabled`, all overridable, and was reachable
- *    only globally — so a household could not keep the dwell line on the
+ *    only globally, so a household could not keep the dwell line on the
  *    kitchen panel and off the TV.
  *
  * Both interfaces are read out of the source because TypeScript types do not
- * exist at runtime — the same technique the E2E `meta` ratchets use.
+ * exist at runtime, the same technique the E2E `meta` ratchets use.
  */
 
 /** Field names declared on an interface in `src/types/config.ts`. */
@@ -42,8 +42,8 @@ function declaredFields(interfaceName: string): string[] {
 /**
  * `GlobalSettings` fields that are deliberately global-only, with the reason.
  *
- * Every entry is a decision someone made. "Nobody has asked for it" is not one
- * — a per-display rendering or interaction toggle with no entry here and no
+ * Every entry is a decision someone made. "Nobody has asked for it" is not one:
+ * a per-display rendering or interaction toggle with no entry here and no
  * mirror on `DisplayNodeSettings` is the drift this catches.
  */
 const GLOBAL_ONLY: Record<string, string> = {
@@ -74,7 +74,7 @@ const GLOBAL_ONLY: Record<string, string> = {
  * Fields on the type that deliberately have no `OverrideRow`, with the reason.
  *
  * A field belongs here only when something else already owns it end to end.
- * "Not built yet" is not a reason — that is the drift this test exists to
+ * "Not built yet" is not a reason; that is the drift this test exists to
  * catch, and it should fail until the field is either wired up or explained.
  */
 const NOT_OVERRIDE_ROWS: Record<string, string> = {

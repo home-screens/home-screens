@@ -1,14 +1,14 @@
 /**
- * Shared duration-formatting machinery — the reusable half of the Clock
+ * Shared duration-formatting machinery: the reusable half of the Clock
  * module's Elapsed (since/until) view, extracted so the Countdown module can
  * render the same curated set of unit styles.
  *
- * Two independent, curated axes — both single-select, deliberately not
+ * Two independent, curated axes, both single-select, deliberately not
  * free-form pickers:
  *
- * - `format`: how units are rendered — `units` (50d), `unitsUpper` (50D),
+ * - `format`: how units are rendered: `units` (50d), `unitsUpper` (50D),
  *   `unitsShort` (50day), `colon` (50:20:13), `words` (50 days, localized via
- *   Intl.DurationFormat), `wordsTitle` (50 Days — same localized rendering,
+ *   Intl.DurationFormat), `wordsTitle` (50 Days; same localized rendering,
  *   with just the unit words capitalized via `formatToParts` so locale
  *   punctuation/connectors like ", " or " and " stay untouched).
  * - `precision`: which units are shown. `'auto'` is caller-specific (each
@@ -78,8 +78,8 @@ function renderWordsFallback(units: UnitValue[], titleCase: boolean): string {
  * Memoized `Intl.DurationFormat` instances, keyed by locale + which units are
  * displayed.
  *
- * Construction is not a cheap allocation — it canonicalizes the locale and
- * builds internal NumberFormat/ListFormat objects per displayed unit — and both
+ * Construction is not a cheap allocation; it canonicalizes the locale and
+ * builds internal NumberFormat/ListFormat objects per displayed unit, and both
  * callers tick at 1Hz forever on a kiosk that never reloads. One Clock in the
  * `elapsed` view was ~86k constructions/day; a Countdown `all` view with five
  * events, five times that.
@@ -100,7 +100,7 @@ function getDurationFormatter(
   // and ['days','hours'] all produced "en-US|alwaysalways". The first formatter
   // constructed then served all three, applying `Display: 'always'` to units the
   // caller never asked for and leaving the caller's real units on the default
-  // `auto` — which zero-suppresses, the exact thing renderWords must prevent.
+  // `auto`, which zero-suppresses, the exact thing renderWords must prevent.
   // A Clock crossing the 1h boundary visibly gained units: 45s rendered as
   // "0 hours, 0 minutes, 45 seconds".
   const key = [
@@ -123,7 +123,7 @@ function getDurationFormatter(
 }
 
 // Every unit Intl.DurationFormat is asked to render must be explicitly
-// marked `Display: 'always'` — its default hides ANY zero-valued unit
+// marked `Display: 'always'`: its default hides ANY zero-valued unit
 // (verified: `{days:1,hours:0,minutes:0}` renders as just "1 day" with no
 // options), which would silently drop the `1d 0h 0m` quirk and render an
 // empty string for a diffMs of exactly 0.
@@ -146,7 +146,7 @@ function renderWords(units: UnitValue[], locale: string, titleCase: boolean): st
     const formatter = getDurationFormatter(locale, options);
     if (!formatter) return renderWordsFallback(units, titleCase);
     if (!titleCase) return formatter.format(duration);
-    // Capitalize only the actual unit-word parts (type 'unit') — numbers and
+    // Capitalize only the actual unit-word parts (type 'unit'); numbers and
     // locale punctuation/connectors (", ", " and ", "y ", "und "...) pass
     // through untouched, so grammar stays correct in every locale.
     return formatter

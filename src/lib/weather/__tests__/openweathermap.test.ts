@@ -62,7 +62,7 @@ describe('OpenWeatherMapProvider', () => {
       precipProbability: 0, // current is always 0
       pressure: 1012,
     });
-    // Forecast (index 1) — pop scaled to a percentage
+    // Forecast (index 1): pop scaled to a percentage
     expect(out[1]).toMatchObject({
       time: '2026-04-18T13:00:00.000Z',
       temp: 13,

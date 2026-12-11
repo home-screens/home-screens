@@ -1,6 +1,6 @@
 /**
  * Z-index stack for full-viewport kiosk overlays, all portaled to
- * document.body. Single source of truth — the layers only compose correctly
+ * document.body. Single source of truth: the layers only compose correctly
  * if every overlay draws from this map.
  *
  * Ordering rationale: module-level content overlays (event details, recipes)

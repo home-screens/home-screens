@@ -1,7 +1,7 @@
 /**
  * In-process hardware-stats collector. Runs on the hub and reads /proc, /sys,
  * and a few OS-level sources directly. No child processes, no systemd timer,
- * no network round-trip — this is what `displayStatus.hwStats` for the hub's
+ * no network round-trip; this is what `displayStatus.hwStats` for the hub's
  * own displays falls back to when the bash reporter hasn't posted.
  *
  * Shape matches the bash reporter's payload so the UI renders identically.
@@ -24,7 +24,7 @@ const CACHE_TTL_MS = 5_000;
 let cached: { at: number; stats: HardwareStats } | null = null;
 // Coalesces concurrent callers within the same tick. Without this, two
 // callers arriving before the cache is warm each spawn vcgencmd and re-read
-// /proc — cheap per call, but vcgencmd forks stall the event loop on an
+// /proc: cheap per call, but vcgencmd forks stall the event loop on an
 // 8-year-old Pi Zero. Both callers await the same promise; only one spawns.
 let pending: Promise<HardwareStats> | null = null;
 
@@ -59,7 +59,7 @@ async function readCpuTempC(): Promise<number | null> {
 }
 
 async function readThrottled(): Promise<ThrottledInfo | null> {
-  // vcgencmd only ships on Raspberry Pi OS. Shell out with a tight timeout —
+  // vcgencmd only ships on Raspberry Pi OS. Shell out with a tight timeout;
   // this file is in the hot path for the stats page, not the diagnostics
   // bundle, so the usual 10 s spawn ceiling is too loose.
   return new Promise((resolve) => {
@@ -89,7 +89,7 @@ async function readThrottled(): Promise<ThrottledInfo | null> {
         });
       });
       proc.on('error', () => done(null));
-      // Fallback timer — if vcgencmd hangs, we don't want the stats page to
+      // Fallback timer: if vcgencmd hangs, we don't want the stats page to
       // hang with it. Cleared in done() so a successful close doesn't leave
       // a ref in the event loop for 500 ms after we've already resolved.
       timer = setTimeout(() => {
@@ -203,7 +203,7 @@ export async function getLocalHardwareStats(): Promise<HardwareStats> {
         diskFree: disk.free,
         // These describe a display-only Pi's locally-installed shell layer.
         // This collector runs on the hub itself, which has no such layer to
-        // update — the hub updates through the normal Updates page.
+        // update; the hub updates through the normal Updates page.
         kioskUpdater: false,
         kioskVersion: null,
         packages,

@@ -193,7 +193,7 @@ describe('legacy meal-settings migration from data/config.json', () => {
   /**
    * On first read after upgrading, users who had customized `slots` or
    * `weekStartDay` on individual meal-planner module instances should have
-   * those preferences pulled into the new shared MealSettings — instead of
+   * those preferences pulled into the new shared MealSettings, instead of
    * silently reverting to defaults.
    */
 
@@ -270,7 +270,7 @@ describe('legacy meal-settings migration from data/config.json', () => {
   /**
    * In multi-display mode `config.screens` is a frozen snapshot and every later
    * edit lands on `displays[*].screens`, so a meal-planner module can exist only
-   * there. Missing it here loses the data outright — the client strips the legacy
+   * there. Missing it here loses the data outright; the client strips the legacy
    * embedded fields from the module config on mount regardless of whether the
    * server harvested them first.
    */
@@ -317,7 +317,7 @@ describe('legacy meal-settings migration from data/config.json', () => {
     ]);
 
     const data = await readMealData();
-    // Largest set wins — most permissive, so we don't accidentally hide a slot
+    // Largest set wins: most permissive, so we don't accidentally hide a slot
     expect(data.settings.enabledSlots).toEqual(['breakfast', 'lunch', 'snack', 'dinner']);
   });
 
@@ -356,7 +356,7 @@ describe('legacy meal-settings migration from data/config.json', () => {
   it('falls back to defaults when config.json is missing entirely', async () => {
     const dataDir = path.join(tmpDir, 'data');
     await fs.mkdir(dataDir, { recursive: true });
-    // Only write meals.json — no config.json at all
+    // Only write meals.json: no config.json at all
     await fs.writeFile(path.join(dataDir, 'meals.json'), JSON.stringify({
       savedMeals: [],
       plan: [],
@@ -374,12 +374,12 @@ describe('legacy meal-settings migration from data/config.json', () => {
       config: { weekStartDay: 'monday', slots: ['breakfast', 'dinner'] },
     }]);
 
-    // First read — backfill happens
+    // First read: backfill happens
     const first = await readMealData();
     expect(first.settings.weekStartDay).toBe('monday');
     await waitForMigrationWriteThrough();
 
-    // Now mutate config.json — if migration ran again it would pick up the new value
+    // Now mutate config.json; if migration ran again it would pick up the new value
     const dataDir = path.join(tmpDir, 'data');
     await fs.writeFile(path.join(dataDir, 'config.json'), JSON.stringify({
       version: getLatestSchemaVersion(),
@@ -413,7 +413,7 @@ describe('legacy meal-settings migration from data/config.json', () => {
   //
   // Previously this migration lived client-side in MealPlannerConfigSection's
   // mount effect, which raced when multiple meal-planner modules mounted at
-  // once — both would fetch existing, both would merge, and the second PUT
+  // once: both would fetch existing, both would merge, and the second PUT
   // would clobber the first's contribution. Running the harvesting here,
   // inside the atomic read-modify-write path, makes the migration
   // single-shot and deterministic even with multiple modules.
@@ -507,7 +507,7 @@ describe('legacy meal-settings migration from data/config.json', () => {
     expect(first.savedMeals).toHaveLength(1);
     await waitForMigrationWriteThrough();
 
-    // Now bolt new embedded meals onto config.json — if migration re-ran,
+    // Now bolt new embedded meals onto config.json; if migration re-ran,
     // these would get pulled in. They must NOT appear on the next read.
     const dataDir = path.join(tmpDir, 'data');
     await fs.writeFile(path.join(dataDir, 'config.json'), JSON.stringify({
@@ -547,7 +547,7 @@ async function waitForMigrationWriteThrough(): Promise<void> {
     try {
       if ((await readMealFileRaw()).timeFormatLegacyStripped === true) return;
     } catch {
-      // File not written yet — keep polling.
+      // File not written yet; keep polling.
     }
     await new Promise((r) => setTimeout(r, 25));
   }
@@ -620,7 +620,7 @@ describe('legacy timeFormat strip migration', () => {
     }));
 
     // updateMealData resolves only after its write lands, so the follow-up
-    // read (and the raw-file check) are deterministic — no settle wait needed.
+    // read (and the raw-file check) are deterministic, no settle wait needed.
     const data = await readMealData();
     expect(data.settings.timeFormat).toBe('12h');
     expect((await readMealFileRaw()).timeFormatLegacyStripped).toBe(true);

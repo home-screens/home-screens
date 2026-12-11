@@ -40,7 +40,7 @@ export interface LibraryImportJob {
   folder: string;
   /**
    * Library-relative paths (folder/name.ext) of the batch's videos that are
-   * in the library after this run — downloaded or already present. Lets a
+   * in the library after this run, downloaded or already present. Lets a
    * video module auto-select the clip when a batch contains exactly one.
    */
   videoFiles: string[];
@@ -52,7 +52,7 @@ export interface LibraryImportJob {
 export interface LibraryImportPlan {
   url: string;
   type: 'image' | 'video';
-  /** Full filename when known up front; otherwise the stem — the extension
+  /** Full filename when known up front; otherwise the stem; the extension
    *  comes from the response Content-Type. */
   filename?: string;
   stem?: string;
@@ -60,13 +60,13 @@ export interface LibraryImportPlan {
 
 export interface LibraryImportRunOptions {
   /**
-   * Defense-in-depth: plan URLs come from upstream RESPONSE bodies — never
+   * Defense-in-depth: plan URLs come from upstream RESPONSE bodies, never
    * fetch one outside the source's own content domains.
    */
   allowUrl: (url: string) => boolean;
   /**
    * Extra request headers, re-evaluated per item so a long job survives an
-   * access-token refresh. Returning null (or throwing) means auth is gone —
+   * access-token refresh. Returning null (or throwing) means auth is gone;
    * every remaining item would fail identically, so the job ABORTS with
    * state 'error' instead of grinding through the batch one failure (and one
    * upstream token round-trip) at a time while holding the process-wide
@@ -82,7 +82,7 @@ const PER_FILE_TIMEOUT_MS = 120_000;
 
 /**
  * Hard ceiling on items per import. Shared Albums cap at ~5000 photos and
- * CloudKit shares can be larger still — enough to silently fill a Pi SD
+ * CloudKit shares can be larger still, enough to silently fill a Pi SD
  * card. Anyone with a genuinely bigger batch gets a clear "too many"
  * message instead of a mystery full disk.
  */
@@ -109,7 +109,7 @@ export function getLibraryImport(jobId: string): LibraryImportJob | null {
 
 /**
  * Reserve the process-wide import slot and register a running job BEFORE any
- * (possibly slow) upstream listing — the jobs map IS the busy lock, and
+ * (possibly slow) upstream listing; the jobs map IS the busy lock, and
  * reserving synchronously closes the window where two near-simultaneous
  * requests both pass the busy check and run concurrently.
  */
@@ -198,7 +198,7 @@ async function runJob(
     }
   } catch { /* fresh folder */ }
 
-  // Sequential on purpose — see module docblock.
+  // Sequential on purpose: see module docblock.
   for (const plan of plans) {
     // Auth is resolved outside the per-item catch: losing it is fatal to the
     // whole job (see getHeaders docs), while a single failed download isn't.

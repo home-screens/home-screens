@@ -318,7 +318,7 @@ describe('fetchCalendarEvents', () => {
     const { events } = await fetchCalendarEvents(['work', 'personal'], '2026-01-01', '2026-01-31');
 
     expect(events).toHaveLength(2);
-    // Sorted by start time — Standup (9am) before Dentist (2pm)
+    // Sorted by start time: Standup (9am) before Dentist (2pm)
     expect(events[0].title).toBe('Standup');
     expect(events[0].sourceName).toBe('Work');
     expect(events[1].title).toBe('Dentist');

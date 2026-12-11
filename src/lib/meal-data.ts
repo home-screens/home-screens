@@ -35,7 +35,7 @@ export interface MealData {
    * Household meal settings (see MealSettings)
    *
    * Shared planning settings (which slots are enabled, week start day, default
-   * serving times). These used to live on each module's config — moved here so
+   * serving times). These used to live on each module's config; moved here so
    * that /remote and all meal-planner module instances stay in sync.
    */
   settings: MealSettings;
@@ -44,7 +44,7 @@ export interface MealData {
    *
    * One-time migration marker: the legacy-default '12h' has been stripped
    * from `settings.timeFormat`. Guards against re-stripping a fresh explicit
-   * '12h' picked after the migration — see parseAndMigrate.
+   * '12h' picked after the migration; see parseAndMigrate.
    */
   timeFormatLegacyStripped?: boolean;
   /**
@@ -126,7 +126,7 @@ interface LegacyMealBackfill {
  *   - `savedMeals` / `plan` → merge into the shared meals.json
  *
  * This runs inside the `updateMealData` atomic block, so concurrent readers
- * all see the same migrated result — previously this lived client-side in
+ * all see the same migrated result; previously this lived client-side in
  * the editor config sections and raced when multiple meal-planner modules
  * mounted in parallel, potentially dropping each module's embedded entries.
  *
@@ -154,7 +154,7 @@ async function migrateLegacyMealSettings(): Promise<LegacyMealBackfill> {
     // Use the canonical config reader so we benefit from its ENOENT handling,
     // schema-version migration, and corrupt-config error semantics. The reader
     // throws on corruption (rather than silently returning defaults), which we
-    // surface as a console warning before falling through — this catches the
+    // surface as a console warning before falling through; this catches the
     // edge case where a corrupt config.json would have caused us to silently
     // skip migration.
     config = await readConfig();
@@ -164,7 +164,7 @@ async function migrateLegacyMealSettings(): Promise<LegacyMealBackfill> {
   }
 
   const mealConfigs: Record<string, unknown>[] = [];
-  // `getAllScreens`, not `config.screens` — in multi-display mode the legacy pool
+  // `getAllScreens`, not `config.screens`; in multi-display mode the legacy pool
   // is not what renders, so a meal-planner module can live only on a display's
   // own screens. Missing it here loses the data outright: the client strips the
   // legacy embedded fields from the module config on mount whether or not the
@@ -245,7 +245,7 @@ async function migrateLegacyMealSettings(): Promise<LegacyMealBackfill> {
  * needs a write-through (because something changed during migration).
  *
  * This is separated from the read path so both `readMealData` and
- * `updateMealData` can reuse the same migration logic — the update
+ * `updateMealData` can reuse the same migration logic; the update
  * path runs the migration inside an atomic read-modify-write block
  * so two concurrent migrations can't race or overwrite each other.
  */
@@ -281,8 +281,8 @@ async function parseAndMigrate(
     // First-read-after-upgrade: pull BOTH the settings patch and any embedded
     // savedMeals/plan from data/config.json into the shared meals.json. This
     // used to live client-side in the editor config sections and raced when
-    // multiple meal-planner modules mounted in parallel. Running it here —
-    // inside the atomic read-modify-write path — makes the migration
+    // multiple meal-planner modules mounted in parallel. Running it here,
+    // inside the atomic read-modify-write path, makes the migration
     // single-shot and deterministic.
     const legacy = await migrateLegacyMealSettings();
     harvested = !!legacy.settingsPatch || legacy.embeddedMeals.length > 0 || legacy.embeddedPlan.length > 0;
@@ -353,7 +353,7 @@ async function readMealDataUnlocked(): Promise<MealData> {
 
   if (migrated) {
     // Persist the migration through the atomic update path so concurrent
-    // migration attempts serialize on the same write queue — the first
+    // migration attempts serialize on the same write queue; the first
     // writer lands, subsequent readers see the migrated file and skip
     // the backfill entirely. If the write fails we still return the
     // in-memory migrated data; the next read will retry the migration.
@@ -406,7 +406,7 @@ export function updateMealData(
     const keptVotes = votes && result.savedMeals !== data.savedMeals ? pruneFamilyMealRatings(votes, result.savedMeals) : votes;
     const swept = keptVotes === votes ? result : { ...result, familyRatings: keptVotes };
     // Mutators that build a fresh object (e.g. the PUT route's field-level
-    // literal) don't carry the strip marker — stamp it so a deliberate
+    // literal) don't carry the strip marker; stamp it so a deliberate
     // '12h' pick made after the migration is never re-stripped on a later
     // read. Bare `writeMealData` callers bypass this and keep their bytes.
     return { ...swept, timeFormatLegacyStripped: true };

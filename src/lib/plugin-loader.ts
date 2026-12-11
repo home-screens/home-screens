@@ -23,7 +23,7 @@ import { logger } from '@/lib/logger';
 const log = logger('plugin');
 
 // ---------------------------------------------------------------------------
-// Dev-mode state — local plugin loading from dev server URLs
+// Dev-mode state: local plugin loading from dev server URLs
 // ---------------------------------------------------------------------------
 
 export interface DevPlugin {
@@ -78,7 +78,7 @@ export async function loadDevPlugin(url: string, { renderOnly = false }: { rende
   const bundleText = await bundleRes.text();
 
   // 2b. Pre-register dev-plugin translations against the dev server's URL
-  // base — same fallback chain the installed-plugin path uses, just with a
+  // base: same fallback chain the installed-plugin path uses, just with a
   // remote origin instead of the local /api/plugins/asset/<id> route.
   await loadPluginTranslations(manifest, base);
 
@@ -102,7 +102,7 @@ export async function loadDevPlugin(url: string, { renderOnly = false }: { rende
     // Handled below alongside a non-ok response.
   }
   if (!registered && !renderOnly) {
-    // Non-fatal — proxy features won't work but the plugin will still render
+    // Non-fatal: proxy features won't work but the plugin will still render
     log.warn(`Failed to register dev plugin "${manifest.id}" server-side, so pluginFetch will not work`);
   }
 
@@ -152,7 +152,7 @@ export function listDevPlugins(): Map<string, DevPlugin> {
 }
 
 // ---------------------------------------------------------------------------
-// Dev-mode polling — auto-reload on bundle change
+// Dev-mode polling: auto-reload on bundle change
 // ---------------------------------------------------------------------------
 
 const pollIntervals = new Map<string, ReturnType<typeof setInterval>>();
@@ -184,13 +184,13 @@ export function startDevPolling(pluginId: string, { renderOnly = false }: { rend
       const prev = bundleETags.get(pluginId);
 
       if (prev !== undefined && prev !== etag) {
-        // Bundle changed — reload
+        // Bundle changed: reload
         await loadDevPlugin(dev.url, { renderOnly });
       }
 
       bundleETags.set(pluginId, etag);
     } catch {
-      // Dev server may be temporarily down — ignore
+      // Dev server may be temporarily down; ignore
     } finally {
       pollInFlight.delete(pluginId);
     }
@@ -213,7 +213,7 @@ function stopAllDevPolling(): void {
 }
 
 // ---------------------------------------------------------------------------
-// Config migration — deep-merge on version change
+// Config migration: deep-merge on version change
 // ---------------------------------------------------------------------------
 
 /**
@@ -223,7 +223,7 @@ function stopAllDevPolling(): void {
  *
  * The migration itself runs server-side (`/api/plugins/migrate-config`) so the
  * read-modify-write is serialized against editor saves and covers every
- * display's screens, not just the legacy global pool. Uses `editorFetch` so an
+ * display's screens, not just the single-display pool. Uses `editorFetch` so an
  * expired session surfaces as a login redirect rather than a migration that
  * silently "fails" and retries on every subsequent load forever.
  */
@@ -289,7 +289,7 @@ async function syncEditorAfterMigrations(applied: AppliedMigration[]): Promise<v
 }
 
 // ---------------------------------------------------------------------------
-// Pending migrations — collected during parallel load, executed sequentially
+// Pending migrations: collected during parallel load, executed sequentially
 // ---------------------------------------------------------------------------
 
 interface PendingMigration {
@@ -316,7 +316,7 @@ function purgePluginStateKeys(pluginIds: Iterable<string>): void {
 export type PluginSurface = 'editor' | 'preview' | 'display';
 
 /**
- * Fetch the installed+enabled plugin list. Returns null on any failure —
+ * Fetch the installed+enabled plugin list. Returns null on any failure;
  * the caller treats that as "reload is a no-op" and leaves the current
  * plugin set untouched.
  */
@@ -389,7 +389,7 @@ async function runPendingMigrations(pendingMigrations: PendingMigration[]): Prom
   const applied: AppliedMigration[] = [];
   for (const { manifest, oldVersion, pluginId } of pendingMigrations) {
     const { ok, changed, revision, previousRevision } = await migratePluginConfigs(manifest, oldVersion);
-    // Only clear previousVersion if migration succeeded — otherwise it retries on next load
+    // Only clear previousVersion if migration succeeded; otherwise it retries on next load
     if (ok) {
       // `publicFetch`: a deadline, and no trip to the login page from a
       // browser that is not signed in; the next load simply tries again.
@@ -416,18 +416,18 @@ async function runPendingMigrations(pendingMigrations: PendingMigration[]): Prom
  * 5. After all plugins loaded, run pending config migrations sequentially
  *
  * Store access is always through a fresh `usePluginStore.getState()` at the
- * point of use — never a snapshot captured before an await, which is how a
+ * point of use, never a snapshot captured before an await, which is how a
  * stale-closure read of `plugins` slipped in here once before.
  *
  * Returns false when the installed-list fetch failed and the reload was a
- * no-op — useLiveConfig keeps its old plugin hash then, so the next poll
+ * no-op: useLiveConfig keeps its old plugin hash then, so the next poll
  * retries the reload instead of believing the new set is already live.
  */
 export async function loadAllPlugins({ surface }: { surface: PluginSurface }): Promise<boolean> {
   // Fetch the new installed list BEFORE tearing anything down. A transient
   // failure (hub restart, Pi WiFi blip) is then a no-op: the current
   // registrations stay mounted, their producers keep publishing, and dev
-  // polling stays armed — the next reload trigger retries. Clearing first
+  // polling stays armed: the next reload trigger retries. Clearing first
   // used to leave the tab with zero plugins and nothing to recover it.
   const plugins = await fetchEnabledPlugins();
   if (!plugins) return false;
@@ -444,7 +444,7 @@ export async function loadAllPlugins({ surface }: { surface: PluginSurface }): P
   usePluginStore.getState().clearPlugins({ preserveSharedState: true });
   stopAllDevPolling();
 
-  // Refresh plugin-level settings wholesale from the installed payload —
+  // Refresh plugin-level settings wholesale from the installed payload;
   // covers dev-overridden plugins too (their installed.json record is the
   // settings source even when the bundle loads from the dev server).
   usePluginStore.getState().setPluginSettingsMap(
@@ -452,10 +452,10 @@ export async function loadAllPlugins({ surface }: { surface: PluginSurface }): P
   );
 
   // Dev overrides live in localStorage, which is shared across every tab of
-  // the origin — including unauthenticated display tabs. Only the editor
+  // the origin, including unauthenticated display tabs. Only the editor
   // and its Preview window load dev bundles, so only they may skip an
   // installed copy in favor of its override, and only they count dev ids
-  // toward the "still present" set below — a display never mounts a
+  // toward the "still present" set below; a display never mounts a
   // dev-only producer, so sparing its shared-state keys would leave
   // conditioned modules evaluating a dead producer's values forever.
   const isEditor = surface === 'editor';
@@ -492,7 +492,7 @@ export async function loadAllPlugins({ surface }: { surface: PluginSurface }): P
   await loadDevOverrides(plugins, pendingMigrations, !isEditor);
 
   // Migrations only run in the editor (authenticated context). The display
-  // page is unauthenticated — PUT /api/config would fail with 401 — and a
+  // page is unauthenticated: PUT /api/config would fail with 401, and a
   // Preview window leaves them to the editor tab that opened it.
   if (isEditor) await runPendingMigrations(pendingMigrations);
   return true;
@@ -529,7 +529,7 @@ async function loadSinglePlugin(
 
     // 3b. Pre-register plugin translations (if any) before the IIFE runs so
     // synchronous calls into `__HS_SDK__.translate` from the bundle's top
-    // level resolve against real strings. Errors here only warn — the
+    // level resolve against real strings. Errors here only warn; the
     // plugin still loads.
     await loadPluginTranslations(manifest);
 
@@ -633,7 +633,7 @@ function executeBundle(
         : undefined;
 
     // Optional editor-only key search. Conventional named export like
-    // deriveProvidedKeys — a function can't live in the JSON manifest.
+    // deriveProvidedKeys: a function can't live in the JSON manifest.
     const searchStateKeys =
       typeof pluginExports.searchStateKeys === 'function'
         ? (pluginExports.searchStateKeys as SearchStateKeys)
@@ -648,7 +648,7 @@ function executeBundle(
 }
 
 // ---------------------------------------------------------------------------
-// i18n — fetch + register plugin-supplied translation dictionaries
+// i18n: fetch + register plugin-supplied translation dictionaries
 // ---------------------------------------------------------------------------
 
 /**
@@ -676,7 +676,7 @@ export async function getActiveLocale(): Promise<string> {
   try {
     const res = await displayFetch('/api/config');
     if (!res.ok) {
-      // Don't cache the failure — let the next call retry.
+      // Don't cache the failure; let the next call retry.
       return DEFAULT_LOCALE;
     }
     const config = await res.json();
@@ -688,7 +688,7 @@ export async function getActiveLocale(): Promise<string> {
     activeLocaleCache = { value, fetchedAt: now };
     return value;
   } catch {
-    // Don't cache the failure — let the next call retry.
+    // Don't cache the failure; let the next call retry.
     return DEFAULT_LOCALE;
   }
 }
@@ -705,13 +705,13 @@ export function clearActiveLocaleCache(): void {
   activeLocaleCache = null;
 }
 
-/** @internal — drops the active-locale cache so tests can re-mock. */
+/** @internal drops the active-locale cache so tests can re-mock. */
 export function __resetPluginLoaderActiveLocaleCacheForTests(): void {
   activeLocaleCache = null;
 }
 
 /**
- * Validate that a fetched payload looks like a translation dictionary —
+ * Validate that a fetched payload looks like a translation dictionary:
  * a plain JSON object whose values are either strings or further nested
  * dictionaries. Returns the value cast to `Dictionary` on success or
  * `null` if the shape is wrong (so the caller can warn + skip).
@@ -727,11 +727,11 @@ function isDictionary(value: unknown): value is Dictionary {
  * resolve relative to their own base URL while installed plugins fetch
  * via the local API. The dev-server case passes a `baseUrl`; the
  * installed-plugin case omits it and we fall back to the standard
- * `/api/plugins/asset/<id>` shape — this is the same pattern the
+ * `/api/plugins/asset/<id>` shape; this is the same pattern the
  * `manifest`/`bundle` endpoints use, just for arbitrary on-disk plugin
  * assets.
  *
- * Returns `null` when the manifest path is unsafe — absolute schemes
+ * Returns `null` when the manifest path is unsafe: absolute schemes
  * (`http:`, `file:`), parent-directory traversal (`..`), backslashes, or
  * embedded NUL bytes. Callers must skip the registration and warn. Even
  * though the asset route already enforces traversal containment, rejecting
@@ -745,7 +745,7 @@ function buildTranslationUrl(
 ): string | null {
   // Reject absolute schemes (http://, https://, file://, javascript:, etc.).
   // The dev-server `baseUrl` is the *only* authorized cross-origin escape
-  // hatch and it's not in the manifest path — the manifest must always be
+  // hatch and it's not in the manifest path; the manifest must always be
   // a relative path under the plugin root.
   if (/^[a-z][a-z0-9+.-]*:/i.test(relativePath)) {
     log.warn(
@@ -753,7 +753,7 @@ function buildTranslationUrl(
     );
     return null;
   }
-  // Reject NUL bytes and backslashes — Windows-style separators or null
+  // Reject NUL bytes and backslashes: Windows-style separators or null
   // injection should never be in a sane manifest path.
   if (relativePath.includes('\0') || relativePath.includes('\\')) {
     log.warn(
@@ -814,7 +814,7 @@ async function readBoundedJson(res: Response, pluginId: string, tag: string): Pr
   }
 
   const reader = res.body?.getReader();
-  // No streaming body — fall back to res.json() with a best-effort length
+  // No streaming body: fall back to res.json() with a best-effort length
   // re-check. Browsers should always expose a body; this branch is mostly
   // for older test mocks that return synthetic Responses without one.
   if (!reader) {
@@ -880,7 +880,7 @@ async function readBoundedJson(res: Response, pluginId: string, tag: string): Pr
  * `plugin:<pluginId>`. Silent no-op when `translations` is absent or empty.
  *
  * Failures (missing file, malformed JSON, non-object payload, oversize)
- * are logged as warnings — they never prevent the plugin from loading.
+ * are logged as warnings; they never prevent the plugin from loading.
  *
  * **Locale-change limitation:** this runs once per plugin during
  * `loadAllPlugins` (or `loadDevPlugin`) and registers the dictionary for
@@ -913,7 +913,7 @@ export async function loadPluginTranslations(
     const url = buildTranslationUrl(manifest.id, relativePath, baseUrl);
     if (url == null) {
       // buildTranslationUrl already warned with the precise reason. Skip
-      // this tag entirely — the loop will try the next entry in the
+      // this tag entirely: the loop will try the next entry in the
       // fallback chain.
       continue;
     }
@@ -951,7 +951,7 @@ export async function loadPluginTranslations(
     } catch (err) {
       // Invalid plugin IDs should already be caught upstream by the
       // manifest validator. Surface this loudly via the warning rather
-      // than letting the throw bubble — the rest of the plugin can still
+      // than letting the throw bubble; the rest of the plugin can still
       // load successfully.
       const message = err instanceof Error ? err.message : String(err);
       log.warn(
@@ -972,9 +972,9 @@ export async function loadPluginTranslations(
  *      set to the new tag. The route takes a full `ScreenConfiguration`, not
  *      a partial patch, so sending only the changed field drops everything
  *      else.
- *   2. clearActiveLocaleCache()           — drop the stale cached value
- *   3. await reloadPluginTranslations()  — refill the namespace cache
- *   4. router.refresh()                   — re-render with new strings
+ *   2. clearActiveLocaleCache()           drop the stale cached value
+ *   3. await reloadPluginTranslations()  refill the namespace cache
+ *   4. router.refresh()                   re-render with new strings
  *
  * Failures inside individual plugin reloads are swallowed (and warned by
  * `loadPluginTranslations`) so a single broken plugin can't block the
@@ -988,7 +988,7 @@ export async function reloadPluginTranslations(): Promise<void> {
 
   // Reload dev plugins from their own dev-server origin and installed
   // plugins from the local /api/plugins/asset route. Dev plugins live
-  // under the same plugin store entry — we look up the dev URL from the
+  // under the same plugin store entry; we look up the dev URL from the
   // localStorage map populated by `loadDevPlugin`.
   const devUrls = getDevPlugins();
 

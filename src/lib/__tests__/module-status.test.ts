@@ -31,7 +31,7 @@ describe('describeModuleStatus', () => {
 
   it('reports a disabled module as hidden and stops there', () => {
     // A module that never renders has no useful schedule or condition state to
-    // report — one reason, not three.
+    // report: one reason, not three.
     const statuses = describeModuleStatus(
       mod({ enabled: false, schedule: { daysOfWeek: [1] }, visibility: { conditions: [{ kind: 'state', sourceKey: 'x', equals: 'on' }] } }),
       ctx,

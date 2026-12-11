@@ -1,5 +1,5 @@
 /**
- * Migration 006 — countdown `scale` is now view-independent.
+ * Migration 006: countdown `scale` is now view-independent.
  *
  * `CountdownNextView` used to render its flip cards at `basePx * 1.3` while
  * `CountdownAllView` rendered at plain `basePx`, so the same `scale` produced
@@ -11,7 +11,7 @@
  * Rounded to one decimal to stay on the config section's 0.1 slider step: an
  * off-step value would snap (visibly) the first time the slider was touched.
  * Rounding error is at most 0.05 absolute, so it matters only at the small end
- * of the range — the worst case is the minimum scale 0.5 (0.65 → 0.7, +7.7%,
+ * of the range: the worst case is the minimum scale 0.5 (0.65 → 0.7, +7.7%,
  * i.e. flip digits 18.2px → 19.6px), falling below 1% above scale ~1.3 and to
  * 0.45% at the old maximum. Sub-pixel-scale accuracy is not worth leaving a
  * value the slider cannot represent.
@@ -19,7 +19,7 @@
  * The slider's max moved 4 → 5.2 for the same reason: 4 × 1.3 is the largest
  * value this migration can produce, and it must stay expressible.
  *
- * NOTE: `scale` is read by more than the flip cards — `CountdownNextView` also
+ * NOTE: `scale` is read by more than the flip cards; `CountdownNextView` also
  * derives its heading size and gap from it. Those coefficients were rebased by
  * 1/1.3 in the same change so this migration preserves the whole rendered
  * layout, not just the digits. Keep the two in lockstep.

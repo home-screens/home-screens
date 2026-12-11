@@ -109,7 +109,7 @@ describe('pluginEventBus', () => {
 
     unsub();
     pluginEventBus.emit({ type: 'refresh' });
-    expect(handler).toHaveBeenCalledTimes(1); // still 1 — not called again
+    expect(handler).toHaveBeenCalledTimes(1); // still 1, not called again
   });
 
   it('double-unsubscribe is safe', () => {

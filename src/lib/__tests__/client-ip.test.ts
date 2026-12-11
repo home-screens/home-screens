@@ -175,7 +175,7 @@ describe('installClientIpStamping (live http server)', () => {
     expect(stamped).toBe('127.0.0.1');
   });
 
-  it('is idempotent — installing twice does not double-wrap emit', async () => {
+  it('is idempotent: installing twice does not double-wrap emit', async () => {
     installClientIpStamping();
     installClientIpStamping();
     const { stamped } = await requestWithHeaders({});

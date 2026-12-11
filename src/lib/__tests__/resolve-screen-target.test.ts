@@ -25,7 +25,7 @@ describe('resolveScreenTargetIndex', () => {
   });
 
   it('prefers an id match over a name match', () => {
-    // 'screen-3' is both an id and could shadow a name — id wins.
+    // 'screen-3' is both an id and could shadow a name; id wins.
     expect(
       resolveScreenTargetIndex(
         [

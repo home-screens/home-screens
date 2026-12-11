@@ -29,14 +29,14 @@ export function refusalResponse(error: RefusalError): NextResponse {
  * Standardized error response for API routes.
  *
  * Returns `{ error: fallbackMessage, detail: error.message }`. `detail` is
- * deliberately surfaced to clients — the Plugin Store and other admin UIs
+ * deliberately surfaced to clients; the Plugin Store and other admin UIs
  * render it as diagnostic text so operators can see what actually failed
  * (e.g. "flat tarball", "invalid manifest", upstream HTTP status). The full
  * error is also logged server-side.
  *
  * Threat model: every route using this helper is behind admin auth
  * (`withAuth` / `withDisplayAuth`) except `/api/auth/login`, which only
- * throws on infra failures (e.g. config read errors) — not on bad
+ * throws on infra failures (e.g. config read errors), not on bad
  * credentials. `error.message` from Node builtins can include file paths,
  * upstream URLs, or command stderr, which is acceptable for authenticated
  * admin-only surfaces. Do NOT use this helper on unauthenticated public
@@ -112,7 +112,7 @@ export function setupErrorResponse(
 /**
  * Error response for UNAUTHENTICATED public endpoints (kid-view chores and
  * rewards, plugin registry, pre-login auth status). Logs the full error
- * server-side but never emits a `detail` field — `error.message` from Node
+ * server-side but never emits a `detail` field; `error.message` from Node
  * builtins can carry absolute install paths (e.g. an EACCES on
  * `data/chore-completions.json`) that must not reach an anonymous LAN
  * caller. Keep the split greppable: public route → publicErrorResponse,
@@ -247,7 +247,7 @@ export async function fetchWithRetry(
         return response;
       }
 
-      // Transient error — schedule a retry
+      // Transient error: schedule a retry
       lastResponse = response;
       const retryAfterMs = parseRetryAfter(response.headers?.get('Retry-After') ?? null);
       const backoffMs = Math.min(baseDelayMs * 2 ** attempt, maxDelayMs);
@@ -255,7 +255,7 @@ export async function fetchWithRetry(
 
       await delay(delayMs, rest.signal);
     } catch (error) {
-      // Caller-initiated abort — don't retry
+      // Caller-initiated abort: don't retry
       if (rest.signal?.aborted) throw error;
 
       // Network errors (TypeError) and timeouts are retryable
@@ -349,7 +349,7 @@ export function createTTLCache<T>(ttlMs: number, staleMs = 0) {
     getStale(key: string): T | null {
       return live(key)?.data ?? null;
     },
-    /** `entryTtlMs` overrides the cache-wide TTL for this entry only —
+    /** `entryTtlMs` overrides the cache-wide TTL for this entry only;
      *  used by callers whose TTL varies per request (the plugin proxy). */
     set(key: string, data: T, entryTtlMs: number = ttlMs) {
       if (!cache.has(key) && cache.size >= SERVER_CACHE_MAX_ENTRIES) {
@@ -389,7 +389,7 @@ export function createResolverCache<T>(
   const inflight = new Map<string, Promise<T | null>>();
   // Bumped by clear() so a resolve that was already in flight when the
   // caller invalidated cannot repopulate the cache with its pre-clear
-  // snapshot — matters for clear-on-write consumers (config-cache).
+  // snapshot: matters for clear-on-write consumers (config-cache).
   let generation = 0;
   return {
     async fetch(key: string): Promise<T | null> {
@@ -414,7 +414,7 @@ export function createResolverCache<T>(
           return result;
         })
         .finally(() => {
-          // Only remove our own entry — after a clear(), a newer fetch may
+          // Only remove our own entry; after a clear(), a newer fetch may
           // have registered a fresh in-flight promise under the same key.
           if (inflight.get(key) === promise) inflight.delete(key);
         });
@@ -536,7 +536,7 @@ export function createRateLimiter(maxAttempts: number, windowMs: number) {
     },
     /**
      * Milliseconds until `ip` may try again, or 0 when it isn't limited.
-     * The login page turns this into "wait 15 minutes" — a bare "try again
+     * The login page turns this into "wait 15 minutes"; a bare "try again
      * later" leaves someone refreshing a page that will not let them in.
      */
     retryAfterMs(ip: string): number {
@@ -554,7 +554,7 @@ export function createRateLimiter(maxAttempts: number, windowMs: number) {
  * `src/instrumentation.ts` stamps from the real TCP peer on every request,
  * overwriting anything the caller sent (see `lib/server-ip-patch.ts` and
  * `lib/client-ip.ts` for the trusted-proxy escape hatch). Client-supplied
- * `X-Forwarded-For` / `X-Real-IP` are deliberately NOT consulted — with no
+ * `X-Forwarded-For` / `X-Real-IP` are deliberately NOT consulted; with no
  * fronting proxy they are attacker-controlled and were previously usable to
  * spoof the IP allowlist and rotate rate-limit buckets. A missing header
  * (e.g. unit tests, patch not installed) fails closed as 'unknown': it never
@@ -718,7 +718,7 @@ function isCustomConfig<T>(config: CachedProxyRouteOptions<T> | CachedProxyRoute
  * `auth` field on their config (`'display'` → session OR display token,
  * `'session'` → session only), enforced at the top of the generated GET.
  * They contain no inline `requireDisplayAuth`/`requireSession` call, so a
- * grep for those guard clauses will NOT find them — check the route's
+ * grep for those guard clauses will NOT find them; check the route's
  * `cachedProxyRoute({ auth: ... })` config instead.
  */
 export function cachedProxyRoute<T>(config: CachedProxyRouteOptions<T>): { GET: (request: NextRequest) => Promise<NextResponse>; cache: ReturnType<typeof createTTLCache<T>> };
@@ -728,7 +728,7 @@ export function cachedProxyRoute<T, P = never>(config: CachedProxyRouteConfig<T,
   const cache = createTTLCache<T>(config.ttlMs, config.staleWhileRefreshMs);
 
   // Single-flight: when the TTL lapses, every display polling the endpoint
-  // misses at once — coalesce concurrent misses on one key into a single
+  // misses at once: coalesce concurrent misses on one key into a single
   // upstream call instead of firing one per caller. A NextResponse outcome
   // (error paths) goes to the initiating request as-is; joiners get clones of
   // a never-consumed copy, since a Response body can only be read once.
@@ -840,7 +840,7 @@ export async function guardEmptyOverwrite(
       );
     }
   } catch {
-    // Can't read existing — allow the write
+    // Can't read existing: allow the write
   }
   return null;
 }

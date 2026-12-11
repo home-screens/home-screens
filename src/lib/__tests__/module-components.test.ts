@@ -47,7 +47,7 @@ describe('getModuleComponent', () => {
   it('returns a component for a built-in module type (clock)', () => {
     // We cannot assert on the exact component identity because Next.js
     // `dynamic(...)` wraps the real component in a LoadableComponent
-    // proxy — what matters is that the resolver returns something for
+    // proxy: what matters is that the resolver returns something for
     // every registered built-in (not undefined).
     expect(getModuleComponent('clock')).toBeTruthy();
   });
@@ -75,7 +75,7 @@ describe('getModuleComponent', () => {
 
   it('returns undefined for a plugin type that has not been registered', () => {
     // Even the correct namespace prefix should not conjure a component
-    // out of thin air — the plugin must actually be loaded.
+    // out of thin air; the plugin must actually be loaded.
     expect(getModuleComponent('plugin:unknown' as never)).toBeUndefined();
   });
 

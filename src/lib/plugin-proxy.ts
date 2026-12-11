@@ -337,7 +337,7 @@ export function startRefreshCooldown(pluginId: string, now: number = Date.now())
   }
 }
 
-/** Test seam — clears all cooldown state. */
+/** Test seam: clears all cooldown state. */
 export function _resetRefreshCooldowns(): void {
   refreshCooldowns.clear();
 }
@@ -352,7 +352,7 @@ export function _resetRefreshCooldowns(): void {
  *
  * The `error` parameter is optional in RFC 6750, and plenty of providers answer
  * an expired token with a bare `Bearer realm="..."`. Those get the retry, same
- * as a response with no `WWW-Authenticate` at all — the retry is what recovers
+ * as a response with no `WWW-Authenticate` at all; the retry is what recovers
  * the case where our stored expiry says "valid" but the provider disagrees
  * (clock skew, early revocation), and there is nothing to lose by trying once.
  */

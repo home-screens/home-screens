@@ -23,7 +23,7 @@ const sampleHolidays = [
   { date: '2026-01-01', localName: "New Year's Day", name: "New Year's Day", countryCode: 'US', types: ['Public'] },
   { date: '2026-01-19', localName: 'Martin Luther King Jr. Day', name: 'Martin Luther King Jr. Day', countryCode: 'US', types: ['Public'] },
   { date: '2026-02-14', localName: "Valentine's Day", name: "Valentine's Day", countryCode: 'US', types: ['Observance'] },
-  // Jul 4, 2026 is a Saturday — Nager reports the federally observed Friday
+  // Jul 4, 2026 is a Saturday; Nager reports the federally observed Friday
   { date: '2026-07-03', localName: 'Independence Day', name: 'Independence Day', countryCode: 'US', types: ['Public'] },
   { date: '2026-12-25', localName: 'Christmas Day', name: 'Christmas Day', countryCode: 'US', types: ['Public'] },
 ];
@@ -117,7 +117,7 @@ describe('fetchHolidayEvents', () => {
     expect(newYear.sourceId).toBe('holidays');
     expect(newYear.sourceName).toBe('Public Holidays');
     expect(newYear.calendarColor).toBe('#10b981');
-    // Name slug is part of the id — country+date alone collides when Nager
+    // Name slug is part of the id; country+date alone collides when Nager
     // returns two Public holidays on the same date.
     expect(newYear.id).toBe('holiday-US-2026-01-01-new-year-s-day');
   });
@@ -146,7 +146,7 @@ describe('fetchHolidayEvents', () => {
   });
 
   it('pins fixed-date holidays back to their true calendar date', async () => {
-    // Jul 4, 2026 is a Saturday — Nager reports the observed Friday Jul 3
+    // Jul 4, 2026 is a Saturday; Nager reports the observed Friday Jul 3
     const observed = [
       { date: '2026-07-03', localName: 'Independence Day', name: 'Independence Day', countryCode: 'US', types: ['Public'] },
       { date: '2026-01-19', localName: 'Martin Luther King Jr. Day', name: 'Martin Luther King Jr. Day', countryCode: 'US', types: ['Public'] },
@@ -166,7 +166,7 @@ describe('fetchHolidayEvents', () => {
   });
 
   it('pins Sunday-shifted holidays back from their observed Monday', async () => {
-    // Jul 4, 2021 was a Sunday — observed Monday Jul 5; Dec 25, 2021 a Saturday — observed Dec 24
+    // Jul 4, 2021 was a Sunday, observed Monday Jul 5; Dec 25, 2021 a Saturday, observed Dec 24
     const observed = [
       { date: '2021-07-05', localName: 'Independence Day', name: 'Independence Day', countryCode: 'US', types: ['Public'] },
       { date: '2021-12-24', localName: 'Christmas Day', name: 'Christmas Day', countryCode: 'US', types: ['Public'] },
@@ -178,7 +178,7 @@ describe('fetchHolidayEvents', () => {
   });
 
   it('pins New Year\'s Day observed in the prior December across the year boundary', async () => {
-    // Jan 1, 2022 was a Saturday — Nager's 2022 list reports "2021-12-31".
+    // Jan 1, 2022 was a Saturday; Nager's 2022 list reports "2021-12-31".
     // Without pinning, this falls outside a 2022 range and disappears entirely.
     mockFetch.mockResolvedValueOnce(mockJsonResponse([
       { date: '2021-12-31', localName: "New Year's Day", name: "New Year's Day", countryCode: 'US', types: ['Public'] },
@@ -191,7 +191,7 @@ describe('fetchHolidayEvents', () => {
   });
 
   it('does not pin same-named holidays from other countries', async () => {
-    // GB substitute-day for Christmas — no US-style pinning should apply
+    // GB substitute-day for Christmas: no US-style pinning should apply
     mockFetch.mockResolvedValueOnce(mockJsonResponse([
       { date: '2021-12-27', localName: 'Christmas Day', name: 'Christmas Day', countryCode: 'GB', types: ['Public'] },
     ]));

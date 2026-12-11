@@ -4,7 +4,7 @@
  * Writes newline-delimited JSON (NDJSON) to `data/audit.log`.
  * Rotates when the file exceeds MAX_SIZE_BYTES (10 MB).
  *
- * All writes are fire-and-forget — audit logging should never block
+ * All writes are fire-and-forget; audit logging should never block
  * or fail a request. Errors are swallowed with a console.error.
  */
 
@@ -89,7 +89,7 @@ type AuditEntry = AuditEvent & { ts: string }; // ISO 8601
 export let writeQueue: Promise<void> = Promise.resolve();
 
 /**
- * Appends an audit event to the log file. Fire-and-forget — never throws.
+ * Appends an audit event to the log file. Fire-and-forget: never throws.
  */
 export function audit(event: AuditEvent): void {
   const entry: AuditEntry = { ...event, ts: new Date().toISOString() };

@@ -70,7 +70,7 @@ describe('displayCache', () => {
       // Access item-0 to make it recently used
       displayCache.get('/api/item-0');
 
-      // Insert entry 101 — should evict item-1 (oldest not accessed)
+      // Insert entry 101: should evict item-1 (oldest not accessed)
       displayCache.set('/api/item-100', { id: 100 }, 60_000);
 
       expect(displayCache.get('/api/item-0')).not.toBeNull(); // recently accessed
@@ -83,7 +83,7 @@ describe('displayCache', () => {
         displayCache.set(`/api/item-${i}`, { id: i }, 60_000);
       }
 
-      // Update existing key — should NOT trigger eviction
+      // Update existing key: should NOT trigger eviction
       displayCache.set('/api/item-0', { id: 'updated' }, 60_000);
 
       expect(displayCache.get('/api/item-0')?.data).toEqual({ id: 'updated' });

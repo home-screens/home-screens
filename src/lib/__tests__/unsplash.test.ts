@@ -64,7 +64,7 @@ describe('trackDownload', () => {
     const mockFetch = vi.fn().mockRejectedValue(new Error('Network failure'));
     globalThis.fetch = mockFetch;
 
-    // Should not throw — the .catch(() => {}) in the source handles it
+    // Should not throw: the .catch(() => {}) in the source handles it
     expect(() => {
       trackDownload('https://api.unsplash.com/photos/abc/download', 'my-key');
     }).not.toThrow();

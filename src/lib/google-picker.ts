@@ -17,13 +17,13 @@ import {
  * The Picker API is the one Google Photos API open to everyone (the Ambient
  * API is partner-program-only, and the Library API can no longer read a
  * user's photos). Its access model is session-scoped with 60-minute URLs, so
- * a live slideshow source is impossible — instead, the user picks photos in
+ * a live slideshow source is impossible; instead, the user picks photos in
  * Google Photos and we download them into the local media library, exactly
  * like the iCloud import path.
  *
  * Auth is an OAuth authorization-code flow with a "Web application" client:
  * the picker scope is rejected by the device-code flow, and Google won't
- * register plain-http LAN redirect URIs — so the redirect lands on the
+ * register plain-http LAN redirect URIs, so the redirect lands on the
  * static helper page at homescreens.dev, which shows the user a code to
  * paste back into the editor. With Home Screens' own Google app switched on
  * (HS_GOOGLE_HOSTED), that page sends the code straight back to the hub
@@ -143,7 +143,7 @@ export async function deletePickerSession(id: string): Promise<void> {
   try {
     await apiFetch(`/sessions/${encodeURIComponent(id)}`, { method: 'DELETE' });
   } catch {
-    // Best effort — sessions expire on their own.
+    // Best effort: sessions expire on their own.
   }
 }
 
@@ -157,7 +157,7 @@ interface PickedItem {
   mimeType?: string;
 }
 
-/** Runaway-loop backstop only — the real limit is the item count below. */
+/** Runaway-loop backstop only: the real limit is the item count below. */
 const MAX_LIST_PAGES = 500;
 
 /** `truncated` means Google still had more pages when we stopped: the pick
@@ -227,8 +227,8 @@ function isGoogleContentUrl(rawUrl: string): boolean {
 
 function toPlan(item: PickedItem): LibraryImportPlan {
   // Images use a sized rendition (`=w4096-h4096`, near-original quality):
-  // Google serves it in a web-safe format, so an iPhone HEIC original —
-  // which the Pi's Chromium cannot render — still arrives displayable, and
+  // Google serves it in a web-safe format, so an iPhone HEIC original,
+  // which the Pi's Chromium cannot render, still arrives displayable, and
   // it is ~10x smaller on the SD card than `=d` originals. Videos use `=dv`,
   // the high-quality transcode.
   return {
@@ -264,7 +264,7 @@ export async function startPickerImport(sessionId: string, folder: string): Prom
 
   beginLibraryImport(job, dir, listed.items.map(toPlan), {
     allowUrl: isGoogleContentUrl,
-    // Re-evaluated per item — a long import outlives one access token.
+    // Re-evaluated per item: a long import outlives one access token.
     // Null (or a throw, e.g. secrets cleared mid-import) tells the engine
     // auth is gone and the job must abort rather than fail item-by-item.
     getHeaders: async () => {

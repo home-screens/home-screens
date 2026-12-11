@@ -6,7 +6,7 @@
  * can distinguish "two things reporting under the same display ID" from
  * "one thing reporting". The ID lives in `sessionStorage`, so it survives
  * reloads of the same tab but every new tab (or hard reopen) gets a fresh
- * value — which is the desired shape: one tab == one reporter.
+ * value, which is the desired shape: one tab == one reporter.
  *
  * Without this, `/api/displays` would see the hub's statusMap overwritten
  * by whichever client POSTed most recently, and the editor's
@@ -34,7 +34,7 @@ export function getDisplayClientId(): string {
     window.sessionStorage.setItem(KEY, fresh);
     return fresh;
   } catch {
-    // sessionStorage can throw in private-mode Safari or similar — fall
+    // sessionStorage can throw in private-mode Safari or similar; fall
     // back to a per-module-load random ID so we at least don't crash.
     return `vol-${Math.random().toString(36).slice(2, 12)}`;
   }

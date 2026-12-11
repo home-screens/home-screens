@@ -48,8 +48,8 @@ export function isSessionExpired(e: unknown): boolean {
  * Convert a non-2xx response into a rejection.
  *
  * `editorFetch` resolves normally for every status except 401, so any caller
- * that relies on promise rejection to detect failure — notably
- * `useDebouncedSave`, which only routes a *rejected* promise to `onError` —
+ * that relies on promise rejection to detect failure (notably
+ * `useDebouncedSave`, which only routes a *rejected* promise to `onError`)
  * silently treats a 500 as success. Chain this to opt into rejection:
  *
  *     editorFetch(url, { method: 'PUT', ... }).then(throwIfNotOk)

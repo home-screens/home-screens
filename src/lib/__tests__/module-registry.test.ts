@@ -403,7 +403,7 @@ describe('Data correctness spot checks', () => {
     const config = getModuleDefinition('air-quality')!.defaultConfig;
     expect(config.showAQI).toBe(true);
     expect(config.showPollutants).toBe(false);
-    // 5min — aligned with the air-quality server cache via FETCH_KEY_REGISTRY
+    // 5min: aligned with the air-quality server cache via FETCH_KEY_REGISTRY
     expect(config.refreshIntervalMs).toBe(300000);
   });
 });
@@ -412,7 +412,7 @@ describe('Data correctness spot checks', () => {
 // Cross-wiring contract tests
 //
 // These verify that the 3 places a module must be registered stay in sync:
-//   1. module-registry.ts  (the source of truth — also owns `defaultSize`,
+//   1. module-registry.ts  (the source of truth; also owns `defaultSize`,
 //      which the TypeScript interface marks required so a missing size is
 //      a compile error, not a runtime surprise)
 //   2. module-components.ts (dynamic import map)
@@ -501,7 +501,7 @@ describe('Cross-wiring contract: every registered module is wired in all 4 place
   });
 });
 
-describe('registerPluginModule — providesState namespacing', () => {
+describe('registerPluginModule: providesState namespacing', () => {
   const baseManifest = {
     id: 'MyPlugin',
     name: 'My Plugin',

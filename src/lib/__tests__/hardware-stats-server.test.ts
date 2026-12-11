@@ -41,7 +41,7 @@ describe('getLocalHardwareStats', () => {
       expect(stats.piModel).toBeNull();
     } else {
       // Linux CI: thermal/Pi-specific fields should be null OR a finite number.
-      // Whichever we get, the shape must be valid — no throws, no undefineds.
+      // Whichever we get, the shape must be valid: no throws, no undefineds.
       expect(stats.piModel === null || typeof stats.piModel === 'string').toBe(true);
       expect(stats.cpuTempC === null || (typeof stats.cpuTempC === 'number' && Number.isFinite(stats.cpuTempC))).toBe(true);
       expect(stats.throttled === null || typeof stats.throttled === 'object').toBe(true);

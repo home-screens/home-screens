@@ -488,7 +488,7 @@ describe('listTimezoneValues', () => {
   it('always contains every curated zone and UTC, without duplicates', () => {
     // The Intl list is runtime-dependent (some ICUs canonicalize to legacy
     // aliases like Asia/Calcutta), so the union with COMMON_TIMEZONES is the
-    // guarantee — whatever the runtime serves, these zones must be pickable.
+    // guarantee: whatever the runtime serves, these zones must be pickable.
     const zones = listTimezoneValues();
     for (const tz of COMMON_TIMEZONES) {
       expect(zones).toContain(tz.value);

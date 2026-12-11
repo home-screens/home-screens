@@ -169,7 +169,7 @@ describe('buildAvailableGroups', () => {
 
   it('coalesces a sub-head into one contiguous run even when the input interleaves it with others', () => {
     // Mirrors a real Home Assistant integration that pairs a binary_sensor +
-    // switch per capability, sorted by feature name — so domains alternate
+    // switch per capability, sorted by feature name, so domains alternate
     // in the plugin's own result order instead of arriving pre-grouped.
     const [group] = buildAvailableGroups(
       [

@@ -29,7 +29,7 @@ export const pluginEventBus = {
   emit(event: PluginEvent): void {
     if (!event || typeof event.type !== 'string' || !VALID_TYPES.has(event.type)) return;
 
-    // Handle log events immediately — no need for host subscription
+    // Handle log events immediately; no need for host subscription
     if (event.type === 'log') {
       const { level, message } = event as { type: 'log'; level: string; message: string };
       if (level === 'warn') pluginLog.warn(message);

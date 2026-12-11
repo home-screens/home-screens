@@ -1,5 +1,5 @@
 /**
- * Migration 010 — news modules follow a list of feeds.
+ * Migration 010: news modules follow a list of feeds.
  *
  * `NewsConfig.feedUrl` (one string; empty meant the BBC default baked into
  * the API route) becomes `feeds: NewsFeedSource[]`. The route no longer has

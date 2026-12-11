@@ -98,7 +98,7 @@ function groupByDate(entries: OWMForecastEntry[], zone: number | string | undefi
 function aggregateDay(date: string, day: DayAccumulator, units: string, mapIcon: (icon: string) => string): ForecastDay {
   // Unlike the hourly-timeseries providers (yr/smhi, see daily.ts), OWM's
   // 3-hourly data uses the middle-of-day entry as the representative
-  // icon/description rather than the most frequent symbol — deliberate, since
+  // icon/description rather than the most frequent symbol; deliberate, since
   // with ≤8 samples/day the midday entry beats a frequency count.
   return {
     date,
@@ -138,7 +138,7 @@ export class OpenWeatherMapProvider implements WeatherProvider {
    * The 5day/3hour forecast: 40 timestamps, 120h at 3-hour steps, free tier.
    *
    * `getHourly` and `getForecast` both need it, and a single refresh calls
-   * both — so without this memo every refresh fetched the identical URL twice.
+   * both, so without this memo every refresh fetched the identical URL twice.
    */
   private fetchForecast(lat: number, lon: number, units: string): Promise<OWMForecastResponse> {
     if (!this.forecastPromise) {

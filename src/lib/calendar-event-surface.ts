@@ -135,7 +135,7 @@ export function eventSurface(
     };
   }
 
-  // wash — the original look, per variant.
+  // wash: the original look, per variant.
   if (variant === 'pill' || variant === 'row') return { borderRadius: radius };
   if (variant === 'card') {
     return {

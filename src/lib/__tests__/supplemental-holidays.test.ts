@@ -2,7 +2,7 @@ import { describe, it, expect, vi } from 'vitest';
 import { computeEaster, getSupplementalHolidays } from '../supplemental-holidays';
 
 describe('computeEaster', () => {
-  // Known Easter dates — verified against multiple sources
+  // Known Easter dates: verified against multiple sources
   const knownEasters: [number, number, number][] = [
     [2024, 3, 31],  // March 31
     [2025, 4, 20],  // April 20

@@ -7,7 +7,7 @@ import { displayFetch } from '@/lib/display-fetch';
  * builds its request here, so the two spellings below never drift apart.
  *
  * A target is a display id, `'all'` for every display, or nothing for a
- * home with one display (the legacy `__default__` queue). `'self'` counts as
+ * home with one display (the default queue, `__default__`). `'self'` counts as
  * nothing on purpose: callers resolve it first (see `resolveInitialTarget`).
  */
 type CommandTarget = string | null | undefined;
