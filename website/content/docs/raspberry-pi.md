@@ -44,6 +44,8 @@ How is your display oriented?
 4) Inverted (rotated 180°)
 ```
 
+The turns in brackets are for an ordinary wide monitor. On a screen that is tall by nature (see [below](#keeping-the-rotation-when-the-monitor-reconnects)), pick by the way the wall hangs: Portrait gives a tall picture with no turn, and Home Screens works out the rest.
+
 It also asks for the resolution, or reads the native resolution from the connected screen if you leave it blank. Both can be changed later in Settings > Screen.
 
 ## Display-only Pis
@@ -171,6 +173,8 @@ bash /opt/home-screens/current/scripts/rotate-display.sh 90
 
 The accepted values are `0`, `90`, `180`, and `270`. The picture turns straight away, and the rotation is kept when the monitor reconnects, the same as a change made in the editor. If the script cannot reach the screen, for example over SSH as a different user than the one the kiosk runs as, it says the rotation is saved and takes effect at the next restart. It refuses to run as root.
 
+On a screen that is tall by nature (see [Keeping the rotation when the monitor reconnects](#keeping-the-rotation-when-the-monitor-reconnects)), the angle is turned to suit the saved portrait or landscape, so this command cannot switch between the two there; change **Orientation** in Settings instead.
+
 Treat this as a stopgap. It does not update your saved settings, so the next upgrade puts the orientation back to whatever **Settings > Screen** says.
 
 ## Keeping the rotation when the monitor reconnects
@@ -180,8 +184,8 @@ labwc, the program that draws the kiosk, forgets a screen's rotation and resolut
 Home Screens keeps them with kanshi, which puts the saved rotation and resolution back within a moment of the monitor reappearing.
 
 - The values come from `data/kiosk.conf`. When the kiosk starts, `scripts/kiosk-outputs.sh` writes them to `~/.config/kanshi/config` and starts kanshi; saving a new rotation or resolution rewrites the file and reloads it. A kanshi config that Home Screens did not write is moved to `config.before-home-screens` the first time.
-- A resolution the screen does not list is never sent to it: the screen keeps its own resolution and the wall is scaled to fit. (Home Screens used to force the saved size, which gave some small panels a doubled or black picture.) The rotation is kept either way.
-- Some screens are tall by nature, most of them touchscreens on the ribbon connector: `wlr-randr` lists their size as, say, `1200x1920`. Home Screens notices and turns the picture by what the wall needs, so **Portrait** in Settings means no turn on such a screen and **Landscape** means a quarter turn. The saved resolution matches either way round. Touch follows the same rule. A save or a start while the monitor is disconnected keeps the resolution that was already in place.
+- A resolution the screen does not list is never sent to it: the screen keeps its own resolution and the wall is scaled to fit. (Home Screens used to force the saved size, which gave some small panels a doubled or black picture.) The rotation is kept either way. A save or a start while the monitor is disconnected keeps the resolution that was already in place.
+- Some screens are tall by nature, most of them touchscreens on the ribbon connector: `wlr-randr` lists their size as, say, `1200x1920`. Home Screens notices and turns the picture by what the wall needs, so **Portrait** in Settings means no turn on such a screen and **Landscape** means a quarter turn (with **Inverted mount** on, a half turn and a quarter turn the other way). The saved resolution matches either way round. On the hub's own screen touch follows the same rule; a display-only Pi keeps its own touch setup. The way the wall hangs is `DISPLAY_ORIENTATION` in `data/kiosk.conf`. A display-only Pi gets that line only from its installer, so one installed before version 1.17 keeps its rotation exactly as saved.
 - Rotation lines from older installs (`wlr-randr ... --transform`) are taken out of `~/.config/labwc/autostart`, because they would run after kanshi and win with an old angle. Other lines there are left alone.
 - Pis set up by the installer or the ready-made image have kanshi. The update that brings it installs it, but the running kiosk only starts it after a restart, so **Settings > System & updates** says **Restart to finish the update** until then. A display-only Pi installs it through its normal self-update and restarts its kiosk overnight.
 - To check it on the Pi: `pgrep -a kanshi` shows it running, and `sudo journalctl -b -t home-screens-kanshi -t home-screens-outputs` shows what it applied.

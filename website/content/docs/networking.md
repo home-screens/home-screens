@@ -505,6 +505,7 @@ In addition to (or instead of) a password, Home Screens can gate every route on 
   Environment=HS_TRUSTED_PROXIES=127.0.0.1
   ```
 - **Lockout recovery.** If you lock yourself out (e.g. your router handed you a new DHCP lease and the old IP was the only one in the list), SSH into the server and either edit `data/auth.json` to add your new IP, or delete the `ipAllowlist` array entirely, the feature fails open when the list is empty.
+- **In Docker.** Set `HS_TRUSTED_PROXIES` under `environment:` in the compose file and run `docker compose up -d`. Docker Desktop, rootless Docker and Podman usually pass every visitor on as one address, so a list cannot tell devices apart unless a proxy named in `HS_TRUSTED_PROXIES` sits in front or the container uses `network_mode: host`; the Security page warns when the address it sees is the container's gateway. To recover from a lockout, edit `auth.json` in the `data` folder on the Docker computer. See [Running in Docker](/docs/docker#addresses).
 - **Allowlist survives password changes.** Setting, changing, clearing, or disabling the editor password no longer drops the IP allowlist, the restriction stays in force even during a password reset.
 - **Audit logged.** Every change to the allowlist or either toggle emits an `ip_allowlist_change` audit event so you can spot unexpected edits in the audit log.
 

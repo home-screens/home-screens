@@ -272,7 +272,7 @@
       "body": "Den, der satte Home Screens op, kan fjerne adgangskoden. Kør denne kommando på den computer, Home Screens kører på (sæt et tastatur i), eller fra en anden computer i en terminal:",
       "fallback": "Findes den kommando ikke, gør det det samme at slette filen {file} i Home Screens-mappen.",
       "after": "Derefter åbner Home Screens uden adgangskode, og du kan vælge en ny under {place}.",
-      "dockerBody": "Den, der satte Home Screens op, kan rydde adgangskoden. Slet filen {file} fra din datamappe på den computer, der kører Docker."
+      "dockerBody": "Den, der satte Home Screens op, kan fjerne adgangskoden. Kør denne kommando i mappen med din compose-fil på den computer, der kører Docker:"
     }
   },
   "errors": {

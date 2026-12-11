@@ -2568,7 +2568,7 @@
       },
       "grownUpPointerPrefix": "Vous voulez que le mur demande un code avant que les enfants dépensent des tickets ? C'est la section « ",
       "grownUpPointerSuffix": " » de la page Famille.",
-      "forgotPasswordHintDocker": "Mot de passe oublié ? Sur l'ordinateur qui fait tourner Docker, supprimez le fichier {file} de votre dossier de données."
+      "forgotPasswordHintDocker": "Mot de passe oublié ? Sur l'ordinateur qui fait tourner Docker, dans le dossier où se trouve votre fichier compose, lancez cette commande : {command}"
     },
     "shared": {
       "secretField": {

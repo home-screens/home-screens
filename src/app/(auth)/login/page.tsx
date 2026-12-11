@@ -5,7 +5,7 @@ import { useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import { useTranslate } from '@/i18n';
 import HomeScreensLogo from '@/components/brand/HomeScreensLogo';
-import { RESET_COMMAND, AUTH_FILE, AUTH_FILE_IN_DATA_FOLDER } from '@/lib/password-reset';
+import { RESET_COMMAND, AUTH_FILE, DOCKER_RESET_COMMAND } from '@/lib/password-reset';
 import { settingsPlaceText } from '@/lib/settings-route';
 
 /**
@@ -224,10 +224,16 @@ function LoginForm() {
                 {t('login.forgotPassword.title')}
               </p>
               {inDocker ? (
-                // The image has no reset command; removing the file is the way.
-                <p className="text-xs text-hs-text-muted" data-testid="forgot-password-docker">
-                  {t('login.forgotPassword.dockerBody', { file: AUTH_FILE_IN_DATA_FOLDER })}
-                </p>
+                // The image has no command on the path; the same script runs through Docker.
+                <>
+                  <p className="text-xs text-hs-text-muted">{t('login.forgotPassword.dockerBody')}</p>
+                  <code
+                    className="block text-xs text-hs-text-body bg-hs-input rounded px-2 py-1.5 break-all"
+                    data-testid="forgot-password-docker"
+                  >
+                    {DOCKER_RESET_COMMAND}
+                  </code>
+                </>
               ) : (
                 <>
                   <p className="text-xs text-hs-text-muted">{t('login.forgotPassword.body')}</p>

@@ -272,7 +272,7 @@
       "body": "La personne qui a installé Home Screens peut effacer le mot de passe. Sur l'ordinateur où tourne Home Screens (avec un clavier branché) ou depuis un autre ordinateur dans un terminal, lance :",
       "fallback": "Si cette commande n'existe pas, supprimer le fichier {file} dans le dossier Home Screens fait la même chose.",
       "after": "Home Screens s'ouvre ensuite sans mot de passe, et tu peux en définir un nouveau dans {place}.",
-      "dockerBody": "La personne qui a installé Home Screens peut effacer le mot de passe. Sur l'ordinateur qui fait tourner Docker, supprimez le fichier {file} de votre dossier de données."
+      "dockerBody": "La personne qui a installé Home Screens peut effacer le mot de passe. Sur l'ordinateur qui fait tourner Docker, dans le dossier où se trouve le fichier compose, lance :"
     }
   },
   "errors": {

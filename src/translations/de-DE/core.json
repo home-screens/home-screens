@@ -272,7 +272,7 @@
       "body": "Wer Home Screens eingerichtet hat, kann das Passwort löschen. Führe das direkt an dem Computer aus, auf dem Home Screens läuft (mit angeschlossener Tastatur), oder von einem anderen Computer im Terminal:",
       "fallback": "Falls es diesen Befehl nicht gibt: Die Datei {file} im Home-Screens-Ordner zu löschen bewirkt dasselbe.",
       "after": "Home Screens öffnet sich danach ohne Passwort, und du kannst unter {place} ein neues festlegen.",
-      "dockerBody": "Wer Home Screens eingerichtet hat, kann das Passwort löschen. Lösche auf dem Computer, auf dem Docker läuft, die Datei {file} aus deinem Datenordner."
+      "dockerBody": "Wer Home Screens eingerichtet hat, kann das Passwort löschen. Führe das auf dem Computer, auf dem Docker läuft, im Ordner mit deiner Compose-Datei aus:"
     }
   },
   "errors": {

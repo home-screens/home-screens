@@ -38,7 +38,7 @@ The template lands on your screen and the wall shows it a few seconds later. Fro
 
 ## 3. Set your location
 
-Weather, sunrise, moon phase and air quality all need to know where you are. Click **Settings**, open **Location & language**, type your town or zip code in **Your town or zip code**, and click **Look up**.
+Weather, sunrise, moon phase and air quality all need to know where you are. Click **Settings**, open **Location & language**, type your town or zip code in **Your town or zip code**, and click **Look up**. Looking up your town also sets the weather to °C or °F to match your country; **Settings > Weather** changes it.
 
 {% screenshot name="settings-location" caption="Location & language. Looking up your town also fills in its time zone." /%}
 

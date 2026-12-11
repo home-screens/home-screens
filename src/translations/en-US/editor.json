@@ -2568,7 +2568,7 @@
       },
       "grownUpPointerPrefix": "Want the wall to ask before kids spend tickets? That is the ",
       "grownUpPointerSuffix": " on the Family page.",
-      "forgotPasswordHintDocker": "Forgot the password? On the computer running Docker, delete the file {file} from your data folder."
+      "forgotPasswordHintDocker": "Forgot the password? On the computer running Docker, in the folder with your compose file, run: {command}"
     },
     "shared": {
       "secretField": {

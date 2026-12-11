@@ -84,7 +84,7 @@ Supported secret keys:
 
 ## Environment variables
 
-A few behaviors are set in the Home Screens service's environment rather than in the editor. Add them with `sudo systemctl edit home-screens` and then restart the service (see [Networking](/docs/networking#restrict-access-by-ip)), because upgrades rewrite the service file itself. `PORT` is the exception.
+A few behaviors are set in the Home Screens service's environment rather than in the editor. Add them with `sudo systemctl edit home-screens` and then restart the service (see [Networking](/docs/networking#restrict-access-by-ip)), because upgrades rewrite the service file itself. `PORT` is the exception. In Docker, put them under `environment:` in the compose file and run `docker compose up -d` instead. Leave `PORT` alone there and change the first number under `ports:` (for example `8080:3000`), since the image's health check asks port 3000.
 
 | Variable | Effect |
 |---|---|
@@ -387,7 +387,7 @@ Migration runs when the config is read and the result is written back to disk au
 
 A config sent to `PUT /api/config` with an older `version` is brought up to date before it is stored, and the response carries the updated config (with its revision header). An editor left open across an update takes that answer in place of its own copy, so its next save is not refused as changed somewhere else.
 
-Do not hand-edit `version`. A config marked with a version newer than the running code is left alone; there is no downgrade path.
+Do not hand-edit `version`. A config marked with a version newer than the running code is read as it is and never written: `PUT /api/config` and every other settings write answer `409` with `code: "storage.newerData"`, `GET /api/health` reports `"storage": "newer-data"`, and the editor and the phone say so. Restoring an older backup or snapshot still works. There is no downgrade path.
 
 ## Validation CLI
 
@@ -401,10 +401,12 @@ A clean config exits with status `0` and a "Config is valid" summary. Any errors
 
 ## Backup & Restore
 
-- **Save a backup** (under **Save or restore a file** in **Settings > Backups & data**) in the editor, or **Back up everything** in the remote's Settings sheet, downloads a backup (a zip when it carries pictures, otherwise JSON). The bundle contains your config, family, chores, chore completions, rewards, meals, routines, to-do lists, the notes board, day notes and school timetables, plus your icons when **Include your icons** is on and your pictures and videos when **Pictures** is not set to **Leave them out**.
+- **Save a backup** (under **Save or restore a file** in **Settings > Backups & data**) in the editor, or **Back up everything** in the remote's Settings sheet, downloads a backup (a zip when it carries pictures, otherwise JSON). The bundle contains your config, family, chores, chore completions, rewards, meals, routines, to-do lists, the notes board, day notes, school timetables and your installed plugins, plus your icons when **Include your icons** is on and your pictures and videos when **Pictures** is not set to **Leave them out**.
 - **Restore from a file** in the editor, or **Restore a backup** in the remote's Settings sheet, replaces everything the uploaded file carries; a section the file leaves out, such as the icons, is kept as it is
 - **Automatic backups** save a backup on the hub by themselves on a schedule, keep the newest ones, and can send each one somewhere else ([details](#automatic-backups))
 - A configurable **backup reminder** shows a toast in the editor and a banner on the remote when you haven't backed up recently (Settings > Backups & data)
+
+Copying `data/config.json` on its own captures none of your chores, completions, meals, or rewards.
 
 ### Automatic backups
 
@@ -508,19 +510,21 @@ A backup that carries keys is named `home-screens-backup-with-keys-<date>.json`,
 
 There is no way to recover the password. If you lose it you can still restore the backup, choose **Restore without my keys** at the prompt, and everything except the keys comes back. Losing the password costs you the keys, not your setup.
 
-Restoring a backup that includes your editor password signs you out, because the password on this device becomes the one from the backup. Sign in again with that password. If the backup also had network address rules turned on and this device isn't on the restored list, the rules are left switched off so you can't lock yourself out; turn them back on in Settings once you've added this device. Displays you have let in stay let in: that list (`data/display-walls.json`) belongs to the hub, not the backup, and so does the grown-up code. A restore that brings back the password on a rebuilt hub (one with no password before the restore and no 30 days started yet) starts the same 30 days the update gave, from the restore: the displays in the restored config that were off come back by themselves, up to four per display, with no **Let in** click (see [Which displays are let in](/docs/networking#which-displays-are-let-in)).
+Restoring a backup that includes your editor password signs you out, because the password on this device becomes the one from the backup. Sign in again with that password. If the backup also had network address rules turned on and this device isn't on the restored list, the rules are left switched off so you can't lock yourself out; turn them back on in Settings once you've added this device. Displays you have let in stay let in: that list (`data/display-walls.json`) belongs to the hub, not the backup, and so does the grown-up code. A restore that brings back the password on a rebuilt hub (one with no password before the restore and no 30 days started yet) starts the same 30 days the update gave, from the restore: the displays in the restored config that were off come back by themselves, up to six per display, with no **Let in** click (see [Which displays are let in](/docs/networking#which-displays-are-let-in)).
 
 The remote control's Settings sheet has no password prompt. Restoring a key-carrying backup there restores everything except the keys and tells you so, finish that part in the editor.
 
 {% callout type="warning" %}
 **Keep a key-carrying backup private.** Without the password option, anyone who opens the file can use your accounts. With it, the keys are sealed and only your password opens them.
+{% /callout %}
+
+### Plugins in a backup
 
 Every backup carries your installed plugins: the exact version of each one, where it came from, whether it is switched on, and its settings. That includes plugins you installed from a link or a file, so a dead download link does not cost you the plugin. Restoring onto a new Pi puts them back, and their saved logins come back too when the backup includes your keys. There is no switch for this and no size limit of its own: when your plugins are large, the backup page says how much they add. A plugin is left out only if it would make the file too big to restore (100 MB), and the backup tells you which one when it is saved. A restore never uninstalls a plugin that is already on the hub.
 
-If a plugin could not be put back (a backup made before plugins were included, or a plugin that needs a newer Home Screens than the one you restored onto), the restore tells you which, its cards say they need their plugin again, and **Plugins** in the editor lists it under **Plugins to install again** with an **Install** button.
+If a plugin could not be put back (a backup made before plugins were included, a plugin that was too big to fit in the backup, or one that needs a newer Home Screens than the one you restored onto), the restore tells you which, its cards say they need their plugin again, and **Plugins** in the editor lists it under **Plugins to install again**. The button next to it is **Install** for a plugin from the plugin list, **Install from its link** for one installed from a link, and **Install from file…** otherwise. Its settings from the backup come back with it. **Not needed** takes it off the list.
 
-A backup cannot hold other programs you run next to Home Screens, such as a server one of your plugins talks to. Save those separately. Copying `data/config.json` on its own captures none of your chores, completions, meals, or rewards.
-{% /callout %}
+A backup cannot hold other programs you run next to Home Screens, such as a server one of your plugins talks to. Save those separately.
 
 ## Example
 

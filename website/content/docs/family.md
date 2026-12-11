@@ -22,7 +22,7 @@ If someone saves another change while you are editing, the current list appears 
 
 ## Groups
 
-Under the members list, **Groups** lets you put people together: "Kids", "Parents", "Older kids". A person can be in more than one group, and a group has no colour of its own; on screen it reads as a stack of its members' avatars. Choose **Add group**, give it a name, tick who is in it and **Save**. Removing someone from the family takes them out of every group. Removing a group removes nobody.
+Under the members list, **Groups** lets you put people together: "Kids", "Parents", "Older kids". A person can be in more than one group, and a group has no colour of its own; on screen it reads as a stack of its members' avatars. Choose **Add group**, give it a name, tick who is in it and **Save**. Removing someone from the family takes them out of every group. Removing a group removes nobody, and it saves a backup first, the same as [removing a person](#remove-someone).
 
 Groups are used by the calendar modules: the colour key can list groups instead of every person, and a screen can be set to show only the people in a group. Adding someone to a group updates every screen that shows that group.
 
@@ -43,7 +43,7 @@ The Full-Screen Calendar's family grid and free time views show people who have 
 
 ## Remove someone
 
-Choose the bin beside their name. The confirmation names the person, shows how many chores they are assigned to, and explains what will be deleted: chore assignments and schedules, completion history, ticket balance, reward access, calendar assignments and their meal ratings. Chores with no one left assigned are also deleted; chores still assigned to someone else, or to a group, stay. Confirm only when you intend to remove those records.
+Choose the bin beside their name. The confirmation names the person, shows how many chores they are assigned to, and explains what will be deleted: chore assignments and schedules, completion history, ticket balance, reward access, calendar assignments and their meal ratings. Chores with no one left assigned are also deleted; chores still assigned to someone else, or to a group, stay. Confirm only when you intend to remove those records. Home Screens saves a backup on the hub just before, and the confirmation says so. If you removed the wrong person, open **Settings > Backups & data** on a computer and choose **Restore** next to that backup under **Backups on this hub**. Everything goes back to that moment, so anything changed since then is undone too.
 
 A [school timetable](/docs/school-timetable) belongs to one person, so theirs is deleted with them and the confirmation says so. The schools, bell times and subjects stay, because the rest of the family shares them.
 

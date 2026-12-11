@@ -272,7 +272,7 @@
       "body": "Wie Home Screens heeft ingesteld, kan het wachtwoord wissen. Voer dit uit op de computer waarop Home Screens draait (sluit er een toetsenbord op aan), of vanaf een andere computer in een terminal:",
       "fallback": "Bestaat die opdracht niet, dan doet het verwijderen van het bestand {file} in de Home Screens-map hetzelfde.",
       "after": "Home Screens opent daarna zonder wachtwoord en je kunt een nieuw wachtwoord kiezen bij {place}.",
-      "dockerBody": "Wie Home Screens heeft ingesteld, kan het wachtwoord wissen. Verwijder op de computer waarop Docker draait het bestand {file} uit je gegevensmap."
+      "dockerBody": "Wie Home Screens heeft ingesteld, kan het wachtwoord wissen. Voer dit uit op de computer waarop Docker draait, in de map met je compose-bestand:"
     }
   },
   "errors": {

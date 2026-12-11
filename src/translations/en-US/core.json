@@ -272,7 +272,7 @@
       "body": "Whoever set up Home Screens can clear the password. On the computer Home Screens runs on (plug in a keyboard), or from another computer using a terminal, run:",
       "fallback": "If that command isn't there, deleting the file {file} in the Home Screens folder does the same thing.",
       "after": "Home Screens then opens without a password, and you can set a new one in {place}.",
-      "dockerBody": "Whoever set up Home Screens can clear the password. On the computer running Docker, delete the file {file} from your data folder."
+      "dockerBody": "Whoever set up Home Screens can clear the password. On the computer running Docker, in the folder with your compose file, run:"
     }
   },
   "errors": {

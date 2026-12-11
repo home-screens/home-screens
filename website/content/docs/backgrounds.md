@@ -24,7 +24,7 @@ The **Background** section appears in the editor's right sidebar only when no mo
 
 Every place that takes one picture opens the same window, **Pictures & videos**: a screen's background, the Image module, a Countdown event's picture, the Full-Screen Photo Viewer's single photo, and a calendar day rule's picture. Its tabs are the places a picture can come from:
 
-- **Built-in**: the pictures that ship with Home Screens. Only a screen background and a day rule have this tab, and it comes first.
+- **Built-in**: the pictures that ship with Home Screens. Only a screen background, a day rule and a Countdown event's picture have this tab, and it comes first. A Countdown event's window opens on your own pictures, with the drawings one tab away.
 - **Pictures & videos**: your own library on the Pi, folder by folder, with **Upload pictures**, **Add from an iCloud link** and **Add from Google Photos**.
 - **Immich**, **Unsplash** and **NASA**: browse them right here.
 - **Art**: landscapes, seascapes, city views and still lifes from open museum collections, found by a word. It needs no key. See [Paintings from museums](#paintings-from-museums).
@@ -58,6 +58,8 @@ To set a background in the editor:
 5. Click **None** to remove the background
 
 The picture fills the whole screen without being stretched; a landscape photo on a portrait wall is cropped at the sides.
+
+A Countdown module can cover this background with its next event's picture. Turn off **Fill the whole screen** on that event to keep the picture behind the countdown instead. See [Countdown](/docs/module-reference#countdown).
 
 ---
 

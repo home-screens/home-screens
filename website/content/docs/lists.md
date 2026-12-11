@@ -36,6 +36,8 @@ When everything on a list is done, the heading shows a green tick and **All done
 
 Open the family remote and tap **Lists**. Your lists sit across the top as chips with a count of what is left; tap one to open it. The box above the tab bar adds something to that list: type, hit return, type the next one. It keeps focus so a whole grocery run goes in quickly.
 
+Under the open list, a line says **On the wall** when a To-Do List module on one of your screens shows it (a Board view shows every list, and a meal planner's grocery list shows the one picked for **Other things to buy**), or **Only on phones** when none does. A list you make on the phone stays on phones until you pick it for a To-Do List module in the editor.
+
 Tap a row to tick it. Done things collect in a **Done** group at the bottom that folds away. Drag the handle on the left to reorder. The pencil on a row opens it:
 
 - **Due**: today, tomorrow, or pick a day. The wall shows a chip, and an overdue chip turns amber.
@@ -48,7 +50,7 @@ The gear next to the count opens the list: rename it, give it a colour, or tidy 
 
 **Start fresh** unchecks everything on a schedule: **Every day** at midnight, or **Every week** on the day you pick. Good for a before-school list or a packing list you reuse; leave it on **Never** for groceries. Nothing is ever deleted by the schedule, but anything ticked more than 30 days ago is cleared off the list for you, so a grocery list left on **Never** does not grow forever.
 
-**Delete list** removes the list and everything on it, after asking.
+**Delete list** removes the list and everything on it, after asking. Home Screens saves a backup on the hub first, so a list deleted by mistake can come back: open **Settings > Backups & data** on a computer and restore that backup from **Backups on this hub**. That puts everything back to that moment, not only the list.
 
 ## 4. Ticking off on the wall
 

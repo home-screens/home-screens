@@ -2568,7 +2568,7 @@
       },
       "grownUpPointerPrefix": "¿Quieres que el monitor pida un código antes de que los peques gasten tickets? Mira el apartado ",
       "grownUpPointerSuffix": " en la página Familia.",
-      "forgotPasswordHintDocker": "¿Olvidaste la contraseña? En el ordenador donde funciona Docker, borra el archivo {file} de tu carpeta de datos."
+      "forgotPasswordHintDocker": "¿Has olvidado la contraseña? En el ordenador donde funciona Docker, desde la carpeta donde está tu archivo compose, ejecuta este comando: {command}"
     },
     "shared": {
       "secretField": {

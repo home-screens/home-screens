@@ -15,7 +15,7 @@ Most people install Home Screens by flashing a ready-made image onto a memory ca
 | **Pre-built image** (recommended) | A fresh Pi, or one you are happy to wipe | about 30 min, 10 hands-on |
 | **Install script** | A Pi that already runs Raspberry Pi OS | about 15 min |
 
-Need the hardware first? See [What to buy](/docs/what-to-buy). Want to try it on a laptop before buying anything? The [development setup](/docs/development#setup) runs it on a Mac, Windows, or Linux machine.
+Need the hardware first? See [What to buy](/docs/what-to-buy). Want to try it on a laptop before buying anything? The [development setup](/docs/development#setup) runs it on a Mac, Windows, or Linux machine. Already run a home server or NAS? The hub can live there in [Docker](/docs/docker) instead, with any browser or a small Pi as the display.
 
 ---
 
@@ -82,6 +82,8 @@ Put the card in the Pi and plug in the power. You will see:
 {% screenshot name="display-fresh" caption="A brand-new display. Scan the code or type the address on any phone or laptop on your home Wi-Fi." /%}
 
 That last screen means the Pi is done. Nothing is wrong; you have not designed a screen yet. Total time is 2 to 3 minutes. If it is still black after 5 minutes, see [the screen is still black](/docs/troubleshooting#i-flashed-the-sd-card-but-the-screen-is-still-black-after-5-minutes).
+
+If the Pi could not get onto your network, that last screen says **"Not on your home network yet"** instead, with no QR code. Plug in a network cable, or put a corrected `wifi.txt` on the card and boot again; see [Wi-Fi did not connect on first boot](/docs/troubleshooting#wi-fi-did-not-connect-on-first-boot). Once the Pi is connected, the wall shows the address by itself within half a minute.
 
 **Screen lying on its side?** The picture starts standing up, for a screen hung tall. If yours is wide, open **Settings > Screen** in the editor and choose **Landscape** before you pick a template.
 

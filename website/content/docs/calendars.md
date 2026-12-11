@@ -8,7 +8,7 @@ nextjs:
       canonical: /docs/calendars
 ---
 
-Three ways to get events onto the wall. Signing in with Google or iCloud gives you a list of every calendar on the account, and new events show up right away. Pasting a calendar link works with almost every other calendar service, such as a school or a sports team. {% .lead %}
+Three ways to get events onto the wall. Signing in with Google or iCloud gives you a list of every calendar on the account, and new events show up within a few minutes. Pasting a calendar link works with almost every other calendar service, such as a school or a sports team. {% .lead %}
 
 ## Which one should I use? {% #which-option %}
 

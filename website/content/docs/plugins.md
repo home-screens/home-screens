@@ -20,7 +20,7 @@ Browse every plugin, with pictures and version notes, at [homescreens.dev/plugin
 
 {% screenshot name="editor-plugins" caption="The Plugins panel. Browse, Installed and Updates." /%}
 
-**Show beta plugins** reveals early versions that are still being tested. **Install from URL** takes a plugin someone shares with you as a link, and **Install from file** takes one you have as a `.tgz` or `.tar.gz` file on your computer. Either way you see what the plugin is and what it can do; with a file, that comes before anything is installed.
+**Show beta plugins** reveals early versions that are still being tested. **Install from URL…** takes a plugin someone shares with you as a link, and **Install from file…** takes one you have as a `.tgz` or `.tar.gz` file on your computer. Either way you see what the plugin is and what it can do; with a file, that comes before anything is installed.
 
 ## Where a plugin's settings live
 
@@ -64,6 +64,10 @@ Strava only lets subscribers create the developer app the plugin connects throug
 ## Updates and removal
 
 The **Updates** tab of the Plugins panel lists plugins with a newer version and updates them in place; your settings and sign-ins stay. To remove a plugin, open the **Installed** tab and click **Uninstall** on its row. Its modules come off every screen on every display, and its saved settings and sign-ins are deleted.
+
+## Plugins in a backup
+
+Every backup from **Settings > Backups & data** carries your plugins and their settings, including ones you installed from a link or a file, and restoring it puts them back. Their sign-ins come back too when the backup includes your keys. If a restore could not bring a plugin back, its cards say "This card needs its plugin again", and the **Plugins** panel opens on **Installed** with it under **Plugins to install again**. Click the button next to it and its settings from the backup come back with it; **Not needed** takes it off the list. See [Plugins in a backup](/docs/configuration#plugins-in-a-backup) for the details.
 
 ## Values plugins share
 

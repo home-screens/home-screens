@@ -164,6 +164,22 @@ test('login offers a way back in when the password is forgotten', async ({ page 
   await expect(page.getByText(/data\/auth\.json/)).toBeVisible();
 });
 
+test('login in Docker gives the reset script, not the Pi command', async ({ page }) => {
+  // The page learns the install type from /api/health; the sandbox is a device install.
+  await page.route('**/api/health', async (route) => {
+    const res = await route.fetch();
+    await route.fulfill({ response: res, json: { ...(await res.json()), install: 'docker' } });
+  });
+  await page.goto('/login');
+  await page.getByText('Forgot the password?').click();
+  await expect(page.getByTestId('forgot-password-docker')).toHaveText(
+    'docker compose exec home-screens bash scripts/reset-password.sh',
+  );
+  await expect(page.getByText('in the folder with your compose file')).toBeVisible();
+  await expect(page.getByText('home-screens-reset-password')).toHaveCount(0);
+  await expect(page.getByText(/auth\.json/)).toHaveCount(0);
+});
+
 test('correct password lands in the editor with a session cookie', async ({ page, context }) => {
   await page.goto('/login');
   await page.locator('input[type="password"]').fill(PASSWORD);

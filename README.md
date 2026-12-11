@@ -8,7 +8,7 @@
 
 # Home Screens
 
-An open-source smart display system built with Next.js. Runs on a Raspberry Pi in Chromium kiosk mode: a fully self-hosted, web-based replacement for Dakboard and MagicMirror.
+An open-source smart display system built with Next.js. Runs on a Raspberry Pi in Chromium kiosk mode, or in Docker on a home server: a fully self-hosted, web-based replacement for Dakboard and MagicMirror.
 
 ## Screenshots
 
@@ -23,16 +23,17 @@ An open-source smart display system built with Next.js. Runs on a Raspberry Pi i
 ## Features
 
 - **47 built-in modules**: clock (18 views), calendar (6 views), weather (14 views), countdown, dad jokes, text (rich with gradient/marquee), image, video (library file, direct URL, or YouTube link), quote, to-do list (5 views), family notes board (22 views, including chalkboard, letterboard, neon and newspaper looks), sticky note, greeting, news, stock ticker, crypto, word of the day, this day in history, moon phase, sunrise/sunset, photo slideshow (photos, videos, or both), QR code (custom + Wi-Fi), year progress, traffic/commute, sports scores (15 leagues, your teams first), air quality, todoist, rain map, multi-month calendar, garbage day, standings (15 leagues), affirmations (4 views), date (5 views), display control (touch widget for wake/sleep/brightness/navigation and timers), quick timer (one-tap kitchen timer for the wall), meal planner (7 views), chore chart (7 views), school timetable (2 views), iframe, icon (Font Awesome, emoji or your own picture), shape & divider (15 views), and 6 fullscreen modules: fullscreen calendar (9 views), fullscreen weather (8 views), fullscreen news (2 views), fullscreen chore chart (5 views), fullscreen meal planner (7 views), and fullscreen photo viewer
-- **Drag-and-drop editor**: visually arrange modules on a configurable canvas
+- **Drag-and-drop editor**: visually arrange modules on a configurable canvas, and lock a module or a whole screen so it can't be nudged by accident
 - **Multi-screen rotation**: cycle through screens with 7 transition effects, or none
 - **Multi-display hub-and-spoke**: one hub Pi can drive several physical displays, each with its own screens, dimensions, rotation, and active profile; spoke Pis are adopted from the editor and can be targeted individually from `/remote`
 - **9 weather providers**: OpenWeatherMap, WeatherAPI, Pirate Weather, NOAA (free, US), Open-Meteo (free, global), Yr.no (free, global), SMHI (free, Nordic), Met Office (free key, UK), Environment Canada (free, Canada)
-- **Plugin system**: add new modules from the **Plugins** panel in the editor, from a link with **Install from URL**, or from a file on your computer with **Install from file**; browse them in the [plugin directory](https://homescreens.dev/plugins) or build your own from the [template](https://github.com/home-screens/home-screens-plugin-template)
+- **Plugin system**: add new modules from the **Plugins** panel in the editor, from a link with **Install from URL…**, or from a file on your computer with **Install from file…**; browse them in the [plugin directory](https://homescreens.dev/plugins) or build your own from the [template](https://github.com/home-screens/home-screens-plugin-template)
 - **Profile system**: named screen groups with schedule-based auto-activation
 - **Remote display control**: wake, sleep, brightness, navigation, and alerts via HTTP
 - **Visual timers & routines**: start a quick timer or a saved routine (get dressed, brush teeth, shoes on) from your phone or the wall and it takes over the display with one of 4 kid-friendly countdown views, step-by-step, with an optional chime and a celebration at the end
 - **Family organizer**: chores and rewards (start from a list of ready-made chores, bonus chores kids can grab, a rewards store kids can save up for), the meal planner and grocery list (plan from your own meals or a Mealie recipe library, with a recipe book on the wall and star ratings from everyone in the family), shared to-do lists, a notes board that clears itself, and short notes on calendar days, run from the family remote on your phone, with the everyday bits on the wall too, plus school timetables; one family list names everyone across chores, calendars, lists and timetables, and you can add your own pictures as icons
-- **Touch-friendly display**: swipe left or right to change screens, tap a calendar event for its details, add or change events, hide a calendar, change its color or switch its view, tap chores done, add to a list or the grocery list, plan a meal, draw or type a note, start a timer, pause or step through photos, scroll long lists with a finger, and put an Open button under any module to jump to another screen, all on the display itself
+- **Touch-friendly display**: swipe left or right to change screens, tap a calendar event for its details, add or change events, hide a calendar, change its color or switch its view, tap chores done, add to a list or the grocery list, plan a meal, draw or type a note, start a timer, pause or step through photos, scroll long lists with a finger, and put an Open button under any module to jump to another screen, all on the display itself, and a small keyboard, button pad or remote can change screens, brightness and sleep
+- **Smart TV browsers**: the wall runs in the TV's own browser on LG and Samsung TVs from 2022 on, so a TV can be a display with no Pi plugged into it
 - **Per-module scheduling**: show or hide modules by day of week and time window
 - **Conditional visibility**: show or hide any module, or a whole screen, based on live values such as the weather (hide the rain map on dry days), your calendar (busy now, events today), or anything a plugin publishes (e.g. a Home Assistant sensor), with and/or/not condition logic in the editor
 - **Google Calendar, iCloud + iCal**: display events from Google Calendar (sign in with a short code, no Google setup needed), your iCloud calendars (sign in with an app-specific password, contact birthdays included), or any iCal/ICS feed, and once you turn it on, add, change and remove iCloud and Google events from your phone or the wall
@@ -104,6 +105,7 @@ The Docker image runs the Home Screens server on a home server, NAS or spare com
 
 ```bash
 cp compose.example.yaml compose.yaml   # adjust the time zone, folders and user
+mkdir data backgrounds
 docker compose up -d
 ```
 
@@ -111,7 +113,7 @@ The image is published for each release as `ghcr.io/home-screens/home-screens`, 
 
 Then open `http://<your-server>:3000/editor`.
 
-**What works:** the editor, the phone remote, every module, plugins, backups, and any browser (a laptop, tablet or TV) as a display.
+**What works:** the editor, the phone remote, every module, plugins, backups, and any browser (a laptop, tablet, or a 2022 or newer LG or Samsung TV) as a display.
 
 **What is different in Docker.** Home Screens knows it runs in Docker and leaves out what only a Raspberry Pi can do, saying where to do it instead:
 - Updates: the editor still tells you when a new version is out, and you update from the computer running Docker (see below). Rolling back and automatic updates are not offered.
@@ -120,9 +122,9 @@ Then open `http://<your-server>:3000/editor`.
 - The time zone of the hub's own clock comes from `TZ` in your compose file.
 - Screen rotation and touch alignment are set on the device showing the display.
 - The Status page shows the load of the computer running Docker and leaves out what only a Pi reports (model, temperature, throttling). The report you can download there includes the last lines Home Screens printed.
-- Forgot the password: delete `auth.json` from your `data` folder.
+- Forgot the password: in the folder with your compose file, run `docker compose exec home-screens bash scripts/reset-password.sh`, then set a new one in Settings > Security. The display key and allowed networks stay as they are.
 - Opening the editor on the Docker computer itself (`localhost`): set `HS_PUBLIC_URL` in your compose file to the address other devices use, so phone links and codes point somewhere a phone can open.
-- Limits by network address (Settings > Security) only work when Docker passes on each visitor's real address. Docker Desktop, rootless Docker and Podman usually don't, and the Security page says so when that is the case.
+- Limits by network address (Settings > Security) only work when Docker passes on each visitor's real address. Docker Desktop, rootless Docker and Podman usually don't. The Security page shows the address it sees for you and warns when it is plainly Docker's own; check it is really your device's before you build a list on it.
 
 **Updating:** copy your `data` and `backgrounds` folders somewhere safe, then run `docker compose pull` and `docker compose up -d`. Your settings upgrade themselves on first start. Don't go back to an older version without restoring the copy you made: older versions can't always read settings saved by newer ones. An older version started over newer settings says so and won't change them.
 
@@ -300,6 +302,7 @@ Full documentation at **[homescreens.dev/docs](https://homescreens.dev/docs)**
 - [Profiles & Scheduling](https://homescreens.dev/docs/profiles): automation and time-based layouts
 - [Remote Control](https://homescreens.dev/docs/remote-control): the phone remote for display control, chores, lists, calendar, notes, meals, timers and photos
 - [Multi-Display](https://homescreens.dev/docs/multi-display): hub-and-spoke setup for driving several displays from one Pi
+- [Running in Docker](https://homescreens.dev/docs/docker): run the hub on a home server or NAS, with any browser or a small Pi as the display
 - [Voice Control](https://homescreens.dev/docs/voice-control): drive displays, chores, and grocery lists from Home Assistant voice
 - [Raspberry Pi](https://homescreens.dev/docs/raspberry-pi): kiosk deployment
 - [Networking](https://homescreens.dev/docs/networking): reverse proxy, remote access, multi-display

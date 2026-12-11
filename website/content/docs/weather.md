@@ -42,6 +42,8 @@ To switch, open the card, paste the key if it asks for one, click **Test** to ch
 
 **Imperial** (°F, mph) or **Metric** (°C, km/h), at the top of the Weather page. It applies to every weather module at once.
 
+A new home starts on Imperial. The first time you look up your town under **Settings > Location & language**, Home Screens picks the units your country uses (°F only in the United States and its territories, Liberia and Myanmar) and says so under the town when that changes them. After that, units only change when you change them here.
+
 ## One module, a different service
 
 The **Weather** and **Full-Screen Weather** modules each have a **Weather source** dropdown in their settings, set to **Same as Settings** by default. It lists every service that needs no key plus the ones whose key you have added. Pick a specific service there to compare two forecasts side by side, or to use the regional service for one module and a worldwide one for another.

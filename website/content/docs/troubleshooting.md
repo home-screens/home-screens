@@ -14,11 +14,13 @@ Every answer here starts with what to check in the editor or on the phone, then 
 
 - [The screen is still black after the first boot](#i-flashed-the-sd-card-but-the-screen-is-still-black-after-5-minutes)
 - [Wi-Fi did not connect on first boot](#wi-fi-did-not-connect-on-first-boot)
+- [The wall says Not on your home network yet](#wi-fi-did-not-connect-on-first-boot)
 - [I cannot find the Pi on my network](#i-cannot-find-my-pi-on-the-network)
 - [The display is blank or shows a faint address](#display-is-blank)
 - [The display says This wall needs to be let in](#the-display-says-this-wall-needs-to-be-let-in)
 - [The wall looks wrong in a TV's own browser](#the-wall-looks-wrong-in-a-tvs-own-browser)
 - [A module says Needs setup or Location not set](#a-module-says-needs-setup)
+- [A card says This card needs its plugin again](#a-card-says-this-card-needs-its-plugin-again)
 - [Modules are not updating, or a card says Not updating since](#modules-not-updating)
 - [Weather is not loading](#weather-not-loading)
 - [The calendar is not syncing](#calendar-not-syncing)
@@ -32,6 +34,8 @@ Every answer here starts with what to check in the editor or on the phone, then 
 - [A button is missing on a touchscreen](#a-button-is-missing-on-a-touchscreen)
 - [The wall says Too many tries](#the-wall-says-too-many-tries)
 - [An update failed](#upgrade-failed)
+- [The editor says the settings were saved by a newer version](#the-editor-says-the-settings-were-saved-by-a-newer-version)
+- [Home Screens can't save anything](#home-screens-cant-save-anything)
 - [The automatic backup did not work](#the-automatic-backup-did-not-work)
 - [A backup won't restore](#a-backup-wont-restore)
 - [I want to add a second display](#i-want-to-add-a-second-display)
@@ -52,11 +56,11 @@ Every answer here starts with what to check in the editor or on the phone, then 
 
 ### Wi-Fi did not connect on first boot
 
-If you used `wifi.txt` and the Pi never came online:
+If the wall says **"Not on your home network yet"**, or you used `wifi.txt` and the Pi never came online:
 
 1. Put the card back in your computer. Is `wifi.txt` still there? Then the Pi could not use it. Check the name first: it must be exactly `wifi.txt`, not `wifi.txt.txt`, which Windows likes to create. Then check the `SSID=` and `PASSWORD=` lines for typos; the password must be at least 8 characters. The Pi tries the file again on every boot, so fix it, put the card back, and boot.
 2. Is `wifi.txt` gone? Then the Pi saved the network and is trying to join it. A wrong password looks like this. Boot with a cable, or write a new `wifi.txt` with the right password; the Pi replaces the saved one.
-3. **Use a cable for now.** Plug in a network cable, boot, and set up Wi-Fi from the editor's **Settings > Network** page.
+3. **Use a cable for now.** Plug in a network cable. Within half a minute the wall shows its address and QR code by itself, with no restart needed. Then set up Wi-Fi from the editor's **Settings > Network** page.
 
 ### I cannot find my Pi on the network
 
@@ -73,7 +77,7 @@ If neither name opens (a few routers do not support these names), open your rout
 **Check in the editor first**
 
 1. **Is it asleep?** Home Screens dims and sleeps by drawing black over the picture, so the panel stays lit unless you turned on **Switch the screen's power off too**. Open **Settings > Screen > Sleep & dimming** and look at the timeline: if now is inside a sleep or dim window, that is what you are seeing. Wake it from the family remote to check.
-2. **Is it empty?** A display with nothing on it shows a faint "Nothing on this screen yet" with the address to open. That is not a fault; add a screen or turn one back on. (If you would rather an empty display stayed dark, turn off **Setup message** under Settings > Screen > Rotation & appearance.)
+2. **Is it empty?** A display with nothing on it shows a faint "Nothing on this screen yet" with the address to open. That is not a fault; add a screen or turn one back on. (If you would rather an empty display stayed dark, turn off **Setup message on empty displays** under Settings > Screen > Rotation & appearance.)
 3. **Does the hub still see it?** **Settings > Status** shows when the display last checked in. A display that has not been seen for minutes is off, unplugged from the network, or crashed.
 
 **Screen does not come back after sleep**
@@ -127,6 +131,8 @@ A smart TV's built-in web browser is frozen at the version the TV shipped with, 
 
 If a TV from 2022 or later shows the wall wrong, update Home Screens first: the support for TV browsers arrived after version 1.16. Other brands use their own browsers, so the year is only a guide for them.
 
+**Settings > Status** can tell you too: its **Display** card names the browser a display runs, and shows a note starting "This screen's browser is old" when it is older than the wall needs.
+
 For an older TV, nothing is wrong with your hub. Plug a small computer into one of the TV's HDMI sockets and let that show the wall. A [Raspberry Pi](/docs/what-to-buy) is the one Home Screens is made for, and a second Pi set up as a [display only](/docs/multi-display) is enough when you already have a hub.
 
 Two more things to know about a TV's own browser, even a new one: it does not open by itself when the TV turns on, and the TV's screen saver or sleep timer can cover the wall. A Pi on HDMI has neither problem.
@@ -140,6 +146,10 @@ Some modules cannot show anything until they have one thing from you, and say so
 - **No calendars picked yet** on a calendar module: no calendar is connected. See [Calendars](/docs/calendars).
 - **No Todoist key yet** (or the same for another service) on Todoist, Immich or OneDrive, or **Traffic needs a Google Maps or TomTom key** on traffic: the service needs a key on **Settings > API keys**. See [API keys](/docs/calendars#api-keys).
 - **The chore chart or meal planner is empty:** they need people, chores and meals, which are added from the family remote on a phone. See [Chores and rewards](/docs/chores) and [Meals](/docs/meals).
+
+## A card says This card needs its plugin again
+
+The card comes from a plugin that isn't running on this hub right now. Open **Plugins** in the editor and look on the **Installed** tab. If the plugin is under **Plugins to install again** (after restoring a backup), click the button next to it; its settings from the backup come back with it. If it is in the list but switched off, click the switch on its row to turn it back on. If it is not there at all, install it from **Browse**, or remove the card.
 
 ---
 
@@ -195,6 +205,7 @@ The family remote's **Calendar** tab warns too, above the days: **Google Calenda
 1. Open the link in a browser. If it does not download a calendar file, the link is wrong, has been turned off, or needs a login. Get a fresh link from the calendar's sharing settings and paste it again.
 2. Google's links are cached for a few hours on Google's side, so a new event can take a while to show. For quicker updates, [sign in with Google](/docs/calendars#google-sign-in) instead.
 3. Make sure the feed's tick box is on.
+4. If the calendar lives on a device in your home, or one you reach over Tailscale, turn on **Home network** for that feed.
 
 ### Google sign-in
 
@@ -229,7 +240,7 @@ Someone may have hidden it there. On that wall, tap the **Calendars** key (a hid
 ## The picture is sideways or upside down
 
 1. **Settings > Screen > Rotation & appearance** has the orientation. Change it and the picture turns straight away, no reboot, and the choice sticks. Start here; anything changed elsewhere is eventually replaced by this setting.
-2. If the picture is the right way up but sits small in the middle with dark bars beside it, the resolution on the same page does not match the shape of your screen. Pick the one that matches, or choose **Custom** and type your screen's own numbers. A size your screen cannot show is safe to pick: the screen keeps its own resolution and the wall is scaled to fit.
+2. If the picture is the right way up but sits small in the middle with dark bars beside it, the resolution on the same page does not match the shape of your screen. Pick the one that matches, or choose **Custom…** and type your screen's own numbers. A size your screen cannot show is safe to pick: the screen keeps its own resolution and the wall is scaled to fit.
 3. **Sideways only after the screen has been off** (asleep with **Switch the screen's power off too**, or switched off at the monitor): your monitor disconnects from the Pi while it is off and comes back as a new screen. Home Screens puts the rotation back when that happens. Update Home Screens, then restart the device when **Settings > System & updates** says **Restart to finish the update**. On the Pi, `sudo journalctl -b -t home-screens-kanshi` shows the rotation being put back.
 4. **Sideways right after an update, and you had turned the screen outside Home Screens** (with the Pi desktop's Screen Configuration tool, or a line of your own in labwc's autostart): Home Screens now keeps the rotation itself and starts from its own setting, which was never changed. Set the orientation in step 1 and it stays. Your earlier screen setup is kept on the Pi as `~/.config/kanshi/config.before-home-screens`.
 
@@ -362,6 +373,21 @@ Someone typed the wrong [grown-up code](/docs/chores#what-kids-can-and-cannot-do
 
 ---
 
+## The editor says the settings were saved by a newer version
+
+When an older Home Screens starts on settings a newer one already updated (an older Docker image, or a hub put back to an older version by hand), the editor and the family remote say "These settings were saved by a newer version of Home Screens, so this version can't change them." Your screens keep showing, and chores, lists and the rest of the family's things keep working. Only changes to your screens and settings are turned away, so this version never writes over settings it only half understands.
+
+On a Raspberry Pi, update Home Screens from **Settings > System & updates**, or restore a backup from before. In Docker, get the newer image again (`docker compose pull`, then `docker compose up -d`), or put back the copy of your data folder you made before. See [Running in Docker](/docs/docker#update).
+
+## Home Screens can't save anything
+
+A red note in the editor and on every tab of the family remote means the hub can't keep changes right now. The note says why:
+
+- **Home Screens can't save anything right now because its storage is full.** Free some space, for example by deleting old backups under **Backups on this hub** on **Settings > Backups & data**, and it starts saving again by itself.
+- **Home Screens can't save anything right now because it isn't allowed to write to its data folder.** Restart the device. If it keeps happening, the memory card may be wearing out. In Docker, see [Running in Docker](/docs/docker#when-something-is-wrong).
+
+---
+
 ## The automatic backup did not work
 
 **Settings > Backups & data > Automatic backups** says what went wrong next to **Last backup**, and when it tries again (an hour later, up to three times a day). **Back up now** tries straight away once you have fixed it.
@@ -399,6 +425,8 @@ One Pi can drive several displays. The extra Pis only run a browser, so a Pi Zer
 ## How do I update or roll back?
 
 **Settings > System & updates**. **Check for updates** installs the latest release; the list under **If an update caused trouble** goes back to any earlier one. Both need an internet connection. More in the [FAQ](/docs/faq#how-do-i-update-to-the-latest-version).
+
+In Docker, updates are done on the computer running Docker; see [Running in Docker](/docs/docker#update).
 
 ---
 

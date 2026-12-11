@@ -260,7 +260,7 @@ You can also install a plugin directly from any HTTPS tarball URL, useful for pr
 | `/api/plugins/install-external` | POST | Install a plugin from any HTTPS tarball URL (`{ tarballUrl, version? }`), the URL may include a `{version}` placeholder |
 | `/api/plugins/install-file` | POST | Install a plugin from an uploaded tarball (the request body is the `.tgz` itself). `?check=1` only describes the plugin and installs nothing; `?expect=<pluginId>` refuses any other plugin; `?sha256=<hex>` refuses a file other than the one checked |
 | `/api/plugins/install` | DELETE | Uninstall a plugin (`{ pluginId }`) and remove its modules from every screen |
-| `/api/plugins/install` | PATCH | Enable/disable a plugin or clear migration state (`{ pluginId, enabled?, clearPrevVersion? }`) |
+| `/api/plugins/install` | PATCH | Enable/disable a plugin, clear migration state, or take one row off the list a restore left (`{ pluginId, enabled?, clearPrevVersion? }`, or `{ forgetAwaiting: "<moduleType>" }`) |
 | `/api/plugins/manifest/<id>` | GET | Read a plugin's manifest |
 | `/api/plugins/bundle/<id>` | GET | Serve a plugin's JavaScript bundle |
 | `/api/plugins/asset/<id>/<path>` | GET | Serve a file from inside a plugin's directory, such as a translation dictionary |
@@ -959,6 +959,10 @@ PATCH /api/plugins/install
 5. The entry is removed from `data/plugins/installed.json`
 6. The module is unregistered from the module registry and Zustand store, and the plugin's shared-state keys are cleared
 
+### Restore
+
+A backup carries each plugin's folder (packed as an install takes it, up to 50 MB, smallest first while the whole backup stays under the 100 MB a restore accepts), its record and its plugin-level settings; secrets and tokens travel only in the credentials section. On restore each folder runs the install checks, `minAppVersion` included. One that passes replaces the installed copy at the backup's version, with no `previousVersion`. One that fails, or one the backup lists without its folder, keeps the hub's copy if there is one, with the backup's settings and on/off state; `previousVersion` is set to the backup's version when the hub's copy is newer, so migrations run. Otherwise it goes on `awaiting`, as does the module type of any plugin card on the restored screens with no plugin behind it. A restore never uninstalls anything.
+
 ---
 
 ## Host Settings
@@ -994,7 +998,7 @@ A plugin with an empty or missing `allowedDomains` array cannot make any proxy r
 
 ### LAN access (`localNetwork`)
 
-By default, the plugin proxy hardens itself against SSRF by rejecting any URL whose hostname resolves to a private (RFC1918), loopback, link-local, or mDNS address, or to the shared range carriers and VPNs such as Tailscale use (`100.64.0.0/10`). An IPv4 address carried inside an IPv6 one (`::ffff:` or the NAT64 prefix `64:ff9b::/96`) is judged as that IPv4 address. This protects routers, internal admin pages, and the host machine itself from a malicious or buggy plugin.
+By default, the plugin proxy hardens itself against SSRF by rejecting any URL whose hostname is `localhost` or resolves to a private (`10/8`, `172.16/12`, `192.168/16`), loopback (`127/8`, `::1`), link-local (`169.254/16`, `fe80::/10`), IPv6 unique-local (`fc00::/7`) or unspecified (`0.0.0.0`, `::`) address, or to the shared range carriers and VPNs such as Tailscale use (`100.64.0.0/10`). An IPv4 address inside an IPv6 one (`::ffff:`, the older `::a.b.c.d` form, or the NAT64 prefix `64:ff9b::/96`) is judged as that IPv4 address, so a public one still works over NAT64. This protects routers, internal admin pages, and the host machine itself from a malicious or buggy plugin.
 
 Plugins that legitimately need to talk to a LAN device (a Hue bridge, Home Assistant, a Plex server, a smart printer, etc.) must declare the `"localNetwork"` permission. With it, the proxy applies a relaxed check.
 
@@ -1144,6 +1148,8 @@ The `installed.json` file tracks installation state:
   ]
 }
 ```
+
+After a restore it may also hold `awaiting`: plugins the restored setup uses that the hub could not put back, each `{ moduleType, id?, name?, version?, source?, channel?, externalUrl?, settings? }` (only `moduleType` is certain). Installing a plugin with that id, or failing that that module type, takes its row off.
 
 ---
 

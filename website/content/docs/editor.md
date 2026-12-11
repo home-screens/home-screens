@@ -96,7 +96,7 @@ Once a layout is the way you want it, a lock keeps it from being nudged, resized
 - **One module**: right-click it and choose **Lock in place**, or switch **Lock in place** on at the top of **Position & size** in the Property Panel. A small padlock appears in the module's corner. To let it go again, right-click it and choose **Unlock**, or switch it off in the panel
 - **A whole screen**: click the padlock in the floating toolbar, or right-click the screen's tab and choose **Lock layout**. The toolbar button lights up and reads **Layout locked**, and the tab carries a padlock. Nothing on that screen can be moved, resized or deleted, and no module can be added to it, until you click the padlock again or choose **Unlock layout** on the tab's menu. Other screens are not affected
 
-A locked module can still be selected, and every setting in the Property Panel still works: its options, style, schedule and conditions, **Hide on display**, **Bring to front** and **Send to back**. Dragging it, the arrow keys, the X, Y, W, H fields and Delete do nothing, and a short message with an **Unlock** button says why. Duplicating a locked module gives a copy you can move.
+A locked module can still be selected, and every setting in the Property Panel still works: its options, style, schedule and conditions, **Hide on display**, **Bring to front** and **Send to back**. Its X, Y, W, H fields and the **Delete module** button are greyed out. Dragging it, the arrow keys and the Delete key do nothing, and a short message says why, with an **Unlock** button (**Unlock layout** when the whole screen is locked). **Duplicate** on a module with its own lock gives a copy you can move. On a locked screen **Duplicate** is greyed out, since nothing can be added there.
 
 Locks are saved with your layout, so they are still there after you close the editor or restart Home Screens. They only affect the editor: the display keeps showing and refreshing everything as usual.
 
@@ -109,7 +109,7 @@ Select a module to open its settings in the **Property Panel** on the right. Rel
 The panel has two operating states:
 
 - **Module selected**: collapsible sections in this order: **Position & size**, **Style**, **Module settings** (the module's own options), then for plugins **Connection** and **Secrets**, then **Open a screen**, and finally **Visibility**, **Schedule**, and **Conditions**. A **Delete module** button sits at the bottom. The Background picker is hidden while a module is selected, so the panel stays focused on the module's own fields.
-- **No module selected**: the panel shows **Screen settings** (the screen's name and module count, a rotation-duration override, and a schedule and conditions for the screen itself), followed by the Background picker for the current screen and **Background effects** (the shade and the picture adjustments, see the [Backgrounds guide](/docs/backgrounds#shading-a-background)). You can set rotation, screen schedules and conditions, and backgrounds without first dropping a module on the canvas.
+- **No module selected**: the panel shows **Screen settings** (the screen's name and module count, then **On the wall now** or why it isn't on the wall right now, such as its schedule or the profile that is showing, then a rotation-duration override, and a schedule and conditions for the screen itself), followed by the Background picker for the current screen and **Background effects** (the shade and the picture adjustments, see the [Backgrounds guide](/docs/backgrounds#shading-a-background)). You can set rotation, screen schedules and conditions, and backgrounds without first dropping a module on the canvas.
 
 The six full-screen modules (full-screen calendar, weather, news, chore chart, meal planner, and photo) always fill the whole screen, so they have no Position & size or Style sections at all. They sit in their own palette group, **Full-screen views**, and are framed on the canvas with a tinted border and their name.
 
@@ -272,9 +272,9 @@ As soon as you register a second display, the sidebar splits into two groups:
 - **Defaults**: the same pages as above, holding the shared source-of-truth values that apply to *every* display until a specific one overrides them. Each Defaults page shows a backlink banner listing which displays currently override its fields, with one click to jump there.
 - **Per display**: one page per registered display, plus an **All displays** landing page holding the adoption card grid. Each display page has two sub-tabs: **Overview** (profile, identity, adoption info) and **Overrides** (screen, sleep, and alert settings). Every field that can inherit shows an **Override** button, and once overridden a **Reset to default** button, so you can always tell whether a value is this display's own or borrowed.
 
-Resolution, rotation, and flip are the exception: every display has its own physical screen, so those are plain inputs with nothing to inherit. For the same reason, the orientation, resolution, and flip controls on the **Defaults > Screen** page only appear in single-display installs.
+Resolution, rotation, and flip are the exception: every display has its own physical screen, so those are plain inputs with nothing to inherit. For the same reason, the orientation, resolution and flip controls sit on the **Settings > Screen** page only while you have one display. Once you add a display, each display's own page has them instead.
 
-Multi-display features (the sidebar split, the Displays page, the Display Switcher pill, the remote's **Send to** row) stay hidden until you add a display. See the [Multi-display guide](/docs/multi-display) for the full setup.
+Multi-display features (the sidebar split, the Display Switcher pill, the remote's **Send to** row) stay hidden until you add a display. Until then, **Settings > Displays** says your home has one display so far and offers **Add display**, with the steps for another Pi under **Setting up the other Raspberry Pi**. See the [Multi-display guide](/docs/multi-display) for the full setup.
 
 ### Screen
 
@@ -358,7 +358,7 @@ The editor has no password until you set one. Once set, it covers the editor and
 - **No password yet** and a **Set a password** button is the starting state. With a password on, the page offers **Change password**, **Turn the password off**, **Sign out**, and **Sign everyone out**, which ends every session on every device.
 - Ticking **Remember me for 90 days** on the login page keeps you signed in for 90 days instead of 30.
 - **Display key** is the long string Home Assistant, shortcuts and bookmarked commands use instead of the password. **Reveal**, **Copy**, or **Make a new key**; anything using the old key stops until you give it the new one. Your displays do not use it and keep working.
-- **Forgot the password?** Run `home-screens-reset-password` on the Pi and set a new one. The login page says the same.
+- **Forgot the password?** Run `home-screens-reset-password` on the Pi that runs Home Screens (not a display-only Pi) and set a new one. The login page says the same, and says what to do instead when Home Screens runs in [Docker](/docs/docker#what-is-different-from-a-raspberry-pi).
 
 #### Allowed networks
 
@@ -377,7 +377,7 @@ The page is in four parts:
 
 ### Status
 
-A live page: the display's state, current screen and last check-in (a display that has gone quiet shows **Offline**, when it was last seen and on which screen, and what to check); **Storage** and **Memory**; **CPU & thermal** (Pi model, load, throttling and temperature, from the hub itself or a display's reporter); **Home Screens Data**; **Configuration** counts with a **Module breakdown**; **Integrations**, where a service that needs attention is marked and explained under the list, with a link to **Settings > API keys**; and **Saved data**, the display's cache, behind **Show details**. **CPU & thermal** is the first place to look if the display feels sluggish; it says whether the Pi is throttled by heat or a weak power supply. It also lists **Display programs**, the versions of the programs the wall runs, and under **Programs checked**, when Home Screens last looked for newer ones.
+A live page: the display's state, current screen, browser (with a note when that browser is too old for the wall) and last check-in (a display that has gone quiet shows **Offline**, when it was last seen and on which screen, and what to check); **Storage** and **Memory**; **CPU & thermal** (Pi model, load, throttling and temperature, from the hub itself or a display's reporter); **Home Screens Data**; **Configuration** counts with a **Module breakdown**; **Integrations**, where a service that needs attention is marked and explained under the list, with a link to **Settings > API keys**; and **Saved data**, the display's cache, behind **Show details**. **CPU & thermal** is the first place to look if the display feels sluggish; it says whether the Pi is throttled by heat or a weak power supply. It also lists **Display programs**, the versions of the programs the wall runs, and under **Programs checked**, when Home Screens last looked for newer ones.
 
 **Diagnostics bundle** exports a redacted archive for bug reports. **Anonymous telemetry** holds the **Send anonymous usage data** switch and **What we collect**, the list of exactly what is sent.
 
@@ -392,6 +392,7 @@ A live page: the display's state, current screen and last check-in (a display th
 - **If an update caused trouble** lists earlier versions with **Go back to this** on each. Going back downloads that release again, so it needs an internet connection; older versions may not understand newer settings.
 - **If something seems stuck**: **Restart Home Screens** (a few seconds) and **Restart the whole device** (a minute or two).
 - **Advanced**: **Show advanced options** reveals the **Test builds** choice and the commit and branch under the version here, and the Developer tab in the Plugins panel.
+- **In Docker** the version carries a **Docker** tag, and a new version shows a notice with **How to update in Docker** instead of **Update now**. **Which updates to get**, **Automatic updates**, **If an update caused trouble** and **Restart the whole device** are left out; see [Running in Docker](/docs/docker).
 
 ### Automation
 

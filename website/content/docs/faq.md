@@ -56,7 +56,7 @@ That's it. See [What to buy](/docs/what-to-buy) for the shopping list and [Insta
 
 Yes. Home Screens runs on any machine with **Node.js 22+**. You can run it on a laptop, desktop, NUC, or any Linux/macOS/Windows server. The Raspberry Pi is just the most common deployment target for a dedicated wall display.
 
-There is also a [Docker image](/docs/docker) for a home server, with any browser on your network, or a small display-only Raspberry Pi, as the display. Home Screens knows when it runs in Docker: updates, Wi-Fi and network settings, screen rotation and restarting the computer are done on the computer running Docker, and the editor says so in place of those controls. The setup steps and the full list of differences are in [Running in Docker](/docs/docker).
+There is also a [Docker image](/docs/docker) for a home server, with any browser on your network, or a small display-only Raspberry Pi, as the display. Home Screens knows when it runs in Docker: updates, Wi-Fi and network settings and restarting the computer are done on the computer running Docker, screen rotation on the device that shows the display, and the editor says so in place of those controls. The setup steps and the full list of differences are in [Running in Docker](/docs/docker).
 
 ### Can I open the wall in my smart TV's own browser?
 
@@ -66,7 +66,7 @@ On an LG or Samsung TV from 2022 or later, yes. A TV's built-in browser can't be
 
 The default is **portrait at 1080x1920**, which works well for wall-mounted displays. You pick portrait, landscape, inverted, or counter-clockwise portrait during installation, and can change it any time under **Settings > Screen**; the picture turns straight away, with no reboot.
 
-The same page sets the resolution. On the Pi that runs Home Screens it is both the size of the canvas your modules are laid out on and the picture the Pi sends to the screen, so pick the one that matches your screen. A size the screen cannot show leaves everything squashed or cut off rather than sharper. With more than one display, each display's resolution and rotation are on its own page under **Per display**, and a display-only Pi keeps the rotation and resolution it was installed with.
+The same page sets the resolution. On the Pi that runs Home Screens it is the size of the canvas your modules are laid out on, and the Pi also sets the screen to it when the screen offers that size, so pick the one that matches your screen. A size the screen cannot show is safe: the screen keeps its own resolution and the wall is scaled to fit, which can leave dark bars at the sides. With more than one display, each display's resolution and rotation are on its own page under **Per display**, and a display-only Pi keeps the rotation and resolution it was installed with.
 
 ---
 
@@ -79,6 +79,8 @@ Go to **Settings > System & updates** and click **Check for updates**, then **Up
 Some updates change parts of the Pi's own setup that only take effect after the whole device restarts. When one does, the page says **Restart to finish the update** and offers **Restart now**. The family remote's Settings sheet shows the same note.
 
 You can also drive it from the command line; see [Upgrade and rollback via API](/docs/raspberry-pi#upgrade-and-rollback-via-api).
+
+Running in Docker? The editor tells you a new version is out, and you get it on the computer running Docker; see [Running in Docker](/docs/docker#update). Going back a version and automatic updates are not offered there.
 
 ### How do I rollback after a bad update?
 
@@ -96,7 +98,7 @@ Your API keys and connected accounts are left out unless you ask for them. Tick 
 
 ### Can Home Screens back up by itself?
 
-Yes, and a new install already does: every day at 3:00 AM, keeping the last seven. A hub set up before version 1.17 keeps it off until you switch it on. Under **Settings > Backups & data > Automatic backups**, switch on **Back up by itself** and pick how often and at what time. The hub keeps the newest few backups (**Keep the last**) and lists them with **Download**, **Restore** and **Delete**.
+Yes, and a new install already does: every day at 3:00 AM, keeping the last seven. A hub set up before version 1.17 keeps the setting it had, which is off unless you switched it on. Under **Settings > Backups & data > Automatic backups**, switch on **Back up by itself** and pick how often and at what time. The hub keeps the newest few backups (**Keep the last**) and lists them with **Download**, **Restore** and **Delete**.
 
 A backup that stays on the hub is lost if the hub's memory card fails, so send each one somewhere else too: a **Storage folder**, which is a network share on a NAS, Windows PC or Mac (SMB) or a folder on Nextcloud or other WebDAV storage, or a **Private download link** that a home server or NAS fetches on its own schedule. Until a copy has left the hub, the backup reminder keeps reminding you. NFS and SFTP are not built in: NFS needs the hub to mount the share with administrator rights, so point a NAS task at the download link instead. [All the details](/docs/configuration#automatic-backups).
 
@@ -104,7 +106,7 @@ A backup that stays on the hub is lost if the hub's memory card fails, so send e
 
 ### How do I restore a backup?
 
-Go to **Settings > Backups & data** and, under **Save or restore a file**, click **Restore from a file**. Pick a backup you saved earlier, a zip or a plain file. (Do not confuse this with **Import layout** under **Share layout**, which only brings in screens and modules.) Your configuration is replaced with the backup's contents, and any pictures and plugins in the backup are put back. If a plugin could not be put back, the restore says which one, and **Plugins** in the editor lists it with an **Install** button. If a backup made without pictures points at ones this hub does not have, the Pictures & videos page lists them under Missing. The family remote's gear has **Restore a backup** too.
+Go to **Settings > Backups & data** and, under **Save or restore a file**, click **Restore from a file**. Pick a backup you saved earlier, a zip or a plain file. (Do not confuse this with **Import layout** under **Share layout**, which only brings in screens and modules.) Your configuration is replaced with the backup's contents, and any pictures and plugins in the backup are put back. If a plugin could not be put back, the restore says which one, and **Plugins** in the editor lists it under **Plugins to install again**, with a button to install it. If a backup made without pictures points at ones this hub does not have, the Pictures & videos page lists them under Missing. The family remote's gear has **Restore a backup** too.
 
 If the backup has a password on its keys, you are asked for it. If you cannot remember it, choose **Restore without my keys** and everything else still comes back.
 
@@ -241,7 +243,7 @@ Several built-in features help prevent burn-in:
 
 ### Can I control the display remotely?
 
-Yes, three ways: the [family remote](/docs/remote-control) on a phone, a **Display Control** module placed on a touchscreen, or the `/api/display/*` endpoints from any script or home-automation system.
+Yes, four ways: the [family remote](/docs/remote-control) on a phone, a **Display Control** module placed on a touchscreen, a small keyboard, button pad or remote plugged into the display (see [Keys on a keyboard or remote](/docs/profiles#keys-on-a-keyboard-or-remote)), or the `/api/display/*` endpoints from any script or home-automation system.
 
 The endpoints cover wake, sleep, brightness, next/previous screen, profile switching, and pushing alerts. See [Display Control](/docs/api#display-control) in the API reference for the full list, and [Remote display control](/docs/networking#remote-display-control) for the auth and Home Assistant setup.
 

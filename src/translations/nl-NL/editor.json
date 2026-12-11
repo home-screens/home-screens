@@ -2568,7 +2568,7 @@
       },
       "grownUpPointerPrefix": "Wil je dat de muur om een code vraagt voordat kinderen tickets uitgeven? Dat stel je in bij ",
       "grownUpPointerSuffix": " op de pagina Gezin.",
-      "forgotPasswordHintDocker": "Wachtwoord vergeten? Verwijder op de computer waarop Docker draait het bestand {file} uit je gegevensmap."
+      "forgotPasswordHintDocker": "Wachtwoord vergeten? Ga op de computer waarop Docker draait naar de map met je compose-bestand en voer daar deze opdracht uit: {command}"
     },
     "shared": {
       "secretField": {

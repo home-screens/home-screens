@@ -2568,7 +2568,7 @@
       },
       "grownUpPointerPrefix": "Soll das Display fragen, bevor Kinder Tickets ausgeben? Dafür gibt es den ",
       "grownUpPointerSuffix": " auf der Seite Familie.",
-      "forgotPasswordHintDocker": "Passwort vergessen? Lösche auf dem Computer, auf dem Docker läuft, die Datei {file} aus deinem Datenordner."
+      "forgotPasswordHintDocker": "Passwort vergessen? Führe auf dem Computer, auf dem Docker läuft, im Ordner mit deiner Compose-Datei diesen Befehl aus: {command}"
     },
     "shared": {
       "secretField": {

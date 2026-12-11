@@ -8,7 +8,7 @@ nextjs:
       canonical: /docs/profiles
 ---
 
-Profiles let you show different screens at different times of day, on different days of the week, or on demand. Combined with module-level scheduling and sleep settings, you can fully automate what your display shows and when.
+Profiles let you show different screens at different times of day, on different days of the week, or on demand. Combined with module-level scheduling and sleep settings, you can fully automate what your display shows and when. To show one screen only on some days or hours, you don't need a profile: give that screen its own [schedule](#screen-level-scheduling).
 
 {% callout type="note" %}
 **Running multi-display?** Each display has its own profiles, built from that display's own screens. See [Multi-display > Profiles per display](/docs/multi-display#profiles-per-display).
@@ -66,7 +66,7 @@ Each profile can have an optional schedule that activates it automatically based
 
 1. Expand a profile card in **Settings > Automation > Profiles**
 2. Toggle **Auto-activate on schedule**. It starts on every day, all day, and you narrow it from there
-3. Pick the **days** on the week strip (click a day to add or remove it)
+3. Pick the **days** on the week strip (click a day to add or remove it), or click **Every day**, **Mon to Fri** or **Sat and Sun** above it to pick those in one click
 4. Set the **From** and **Until** times, or drag the ends of a bar on the strip
 
 When the schedule is enabled, the profile badge shows a green "Scheduled" label.
@@ -272,8 +272,6 @@ Transition duration is configurable from 0.3 to 2.0 seconds. All effects except 
 
 The display shows pagination dots at the bottom when there are multiple screens (on by default; turn them off with **Screen dots** in Settings > Screen, which also removes the double-tap pause and the progress line, since both live on the dots). Click a dot to jump directly to that screen. On a touchscreen you can also **flick left or right anywhere on the display** to go to the next or previous screen (on by default; turn it off with **Swipe to change screens** in Settings > Screen). **Double-tap the active (highlighted) dot** to pause screen rotation, double-tap again to resume (turn this off with **Allow pause on touchscreen**). **Auto-resume timeout**, in the same place, starts rotation again after a while. Navigation is also available via the [remote display control API](/docs/api).
 
----
-
 ### Keys on a keyboard or remote
 
 A display without a touchscreen can be worked from a small keyboard, a programmable button pad or a remote that sends ordinary keys. Plug it into the Pi (or pair it) and these keys work straight away, with nothing to set up:
@@ -291,6 +289,8 @@ A display without a touchscreen can be worked from a small keyboard, a programma
 The key that wakes the display only wakes it; press again to do something. Holding an arrow down changes the screen once, and holding a brightness key keeps stepping. While a screen that was opened is up, the left and right keys go back, as a sideways flick does. Keys do nothing while a recipe card or another sheet is open on the wall, and a key typed into a box on the wall goes to the box.
 
 A button pad that can be programmed (most three-button pads can) only needs each button set to one of the keys above. A remote may send keys of its own that are not in the table: its volume buttons, for example, do nothing here. The keys are fixed and cannot be changed in the editor.
+
+---
 
 ## Sleep schedule
 

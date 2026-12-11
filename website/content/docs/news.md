@@ -28,7 +28,7 @@ Under **Add a feed** you can:
 Every feed row has a **Name on the display** (shown as the story's source; leave it empty to use the feed's own name), an optional **Color** for the little source dot, a **Max stories from this feed** cap so one chatty feed doesn't crowd out the rest, and a **Check** button that fetches the feed right away and tells you how many stories it found or, in plain words, why it didn't work.
 
 {% callout type="note" title="Feeds on your home network" %}
-If you run your own reader (FreshRSS, Miniflux, Tiny Tiny RSS), turn on **Home network** for that feed. Without it the hub refuses to fetch from private addresses, which is what keeps this feature from being used to poke around inside your network.
+If you run your own reader (FreshRSS, Miniflux, Tiny Tiny RSS), turn on **Home network** for that feed. Without it the hub refuses to fetch from private addresses, including a device you reach over Tailscale (an address from 100.64 to 100.127), which is what keeps this feature from being used to poke around inside your network.
 {% /callout %}
 
 ---

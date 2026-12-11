@@ -2568,7 +2568,7 @@
       },
       "grownUpPointerPrefix": "Quer que o painel peça um código antes que as crianças gastem tickets? É o ",
       "grownUpPointerSuffix": " na página Família.",
-      "forgotPasswordHintDocker": "Esqueceu a senha? No computador que roda o Docker, apague o arquivo {file} da sua pasta de dados."
+      "forgotPasswordHintDocker": "Esqueceu a senha? No computador que roda o Docker, na pasta do seu arquivo compose, rode este comando: {command}"
     },
     "shared": {
       "secretField": {

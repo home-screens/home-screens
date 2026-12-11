@@ -6,6 +6,8 @@ Guidance for Claude Code (claude.ai/code) when working in this repository.
 
 Custom smart display system (a Dakboard / MagicMirror replacement). Web-based, runs on a Raspberry Pi in Chromium kiosk mode, portrait 1080x1920 by default. All data is local JSON under `data/`. No database, no cloud.
 
+It also ships as a Docker image that runs the hub only (`Dockerfile`, `compose.example.yaml`, published per release by `.github/workflows/publish-container.yml`). `src/lib/host-capabilities.ts` (`HS_INSTALL_TYPE=docker`, set in the image and never in `data/`) answers what an install can do to its computer: routes refuse from it with `host.unavailable`, and the editor and phone hide from it. Ask "can it do this", never "is this Docker". The wall also has to run in a smart TV's own browser, back to Chromium 85; the rules are in `src/components/modules/CLAUDE.md`.
+
 ## Commands
 
 ```bash
@@ -15,6 +17,7 @@ npm run lint         # ESLint
 npm test             # Unit tests (vitest)
 npx vitest run src/lib/__tests__/config.test.ts   # One test file
 npm run test:e2e     # Playwright E2E (needs `npm run build` first)
+npm run test:e2e:old-browser   # The wall in a real Chromium 85 (needs `npm run build` first)
 npx playwright test --project=meta     # Coverage ratchets; run first when adding a module
 npx playwright test --project=editor   # One surface's E2E specs
 npm run test:shell   # The bash tests for scripts; the Vitest script tests run in `npm test`. Run both after editing a shell script
@@ -65,6 +68,8 @@ Proxy routes built with `cachedProxyRoute` are the exception to "opens with a gu
 ### Config schema migrations
 `config.json` carries a schema version. `src/lib/migrations/` holds one `vN-to-vN+1.ts` per step from v5 on (v1 to v4 are inline in `index.ts`; the module walker is `src/lib/config-modules.ts`, which anything outside a migration that rewrites, removes or looks for modules uses too), each imported and appended to the `migrations` list in `index.ts`. `migrateUp` runs on every read and the latest version is derived from that list, so the file plus its list entry is the whole bump, apart from rerunning `npm run docs:schema`, the `"version"` in the website `configuration.md` example and the `"schema"` in the `/api/health` example in `api.md`, all of which `docs-schema.test.ts` checks. A change that makes an existing saved config read differently (a renamed, retired or reshaped field, a new meaning for an old value) needs a migration, not a read-time shim. A new optional setting whose absence keeps today's behaviour needs none, not even a version-only step. Plugin config shapes migrate through `src/lib/plugin-config-migration.ts`.
 
+A config whose version is above the latest (saved by a newer release, or an older Docker image started over newer data) is read but never written: `writeConfig` and `updateConfigAtomic` refuse with `409 storage.newerData` (`savedByNewerVersion`). Separately, a write that fails because the data folder cannot be written or the disk is full becomes a `storage.*` refusal in `api-utils.ts` through `storageRefusal` (`src/lib/storage-health.ts`), which also feeds `/api/health` and the editor and phone notice.
+
 Release schema markers, update floors and the upgrade pipeline's migrate step are described in `src/lib/migrations/CLAUDE.md`.
 
 ### Module system
@@ -100,10 +105,12 @@ Most files have a store in `src/lib/` named after them (`family.json` is `family
 - `icloud-accounts.json` holds CalDAV app passwords the API never returns. `icloud-albums.json` (`src/lib/icloud-album-keeper.ts`) keeps each shared album's items so a restarted hub shows them at once, but never a link; Apple's links die within minutes.
 - `google-tokens.json` and `google-picker-tokens.json` (`src/lib/google-token-stores.ts`): a grant from Home Screens' own app carries `client_mode: 'hosted'`; `settings.googleApp` and `src/lib/google-app-choice.ts` decide which app signs in.
 - `custom-icons/`: `index.json` goes through the data transaction; the `<hash>.webp` pictures beside it are written before the index names them and kept out of the journal.
-- `plugins/` and `plugin-tokens/` (`src/lib/plugin-loader.ts`, `src/lib/plugin-auth.ts`) are kept apart so upgrades cannot wipe tokens.
+- `plugins/` and `plugin-tokens/` (`src/lib/plugin-loader.ts`, `src/lib/plugin-auth.ts`) are kept apart so upgrades cannot wipe tokens. Every backup carries the installed plugins' records, settings and files (`src/lib/backup-plugins.ts`); a plugin a restore could not put back is listed under `awaiting` in `plugins/installed.json` until it is installed or dismissed.
 - `system-packages.json` is written only by `scripts/upgrade.sh` and `scripts/kiosk-update-privileged.sh`, never by the app.
 
 Stores that take part in family changes or backup restore go through `src/lib/data-transaction.ts`, a reentrant per-root coordinator with a durable journal. Keep reference checks and their writes inside it, and make any new multi-file write path participate. The app is one process that serializes its own writes; there is no cross-process lock.
+
+A route that removes a person, a group or a list calls `saveCopyBeforeRemoval` (`src/lib/auto-backup-run.ts`) first, whether or not automatic backups are on; a new removal of family data does the same.
 
 Every file that names a family member by id registers a `MemberReferenceDomain` in `src/lib/member-references/`: pure rules for what removing a person and restoring a backup mean for that file. Family deletion and restore walk that registry and nothing else, and `registry.test.ts` refuses a domain without a row exercising its policies. A new member-based store is added there before it ships.
 

@@ -12,7 +12,7 @@ import SessionRevocation from './SessionRevocation';
 import DisplayTokenPanel from './DisplayTokenPanel';
 import IpAllowlistPanel from './IpAllowlistPanel';
 import { logger } from '@/lib/logger';
-import { RESET_COMMAND, AUTH_FILE, AUTH_FILE_IN_DATA_FOLDER } from '@/lib/password-reset';
+import { RESET_COMMAND, AUTH_FILE, DOCKER_RESET_COMMAND } from '@/lib/password-reset';
 import { useEditorStore } from '@/stores/editor-store';
 import Link from 'next/link';
 import { settingsPath } from '@/lib/settings-route';
@@ -211,7 +211,7 @@ export default function SecuritySection() {
             one you cannot reach once you are locked out. */}
         <FieldHint>
           {inDocker
-            ? t('settings.securityPage.forgotPasswordHintDocker', { file: AUTH_FILE_IN_DATA_FOLDER })
+            ? t('settings.securityPage.forgotPasswordHintDocker', { command: DOCKER_RESET_COMMAND })
             : t('settings.securityPage.forgotPasswordHint', { command: RESET_COMMAND, file: AUTH_FILE })}
         </FieldHint>
       </div>

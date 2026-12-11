@@ -2568,7 +2568,7 @@
       },
       "grownUpPointerPrefix": "Skal væggen spørge, før børnene bruger billetter? Det finder du under ",
       "grownUpPointerSuffix": " på siden Familie.",
-      "forgotPasswordHintDocker": "Glemt adgangskoden? Slet filen {file} fra din datamappe på den computer, der kører Docker."
+      "forgotPasswordHintDocker": "Glemt adgangskoden? Kør denne kommando i mappen med din compose-fil på den computer, der kører Docker: {command}"
     },
     "shared": {
       "secretField": {
