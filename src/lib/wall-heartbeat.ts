@@ -17,7 +17,7 @@ import type { NextRequest } from 'next/server';
 import { isAuthEnabled, wallFromCookies } from './auth';
 import { getClientIP } from './api-utils';
 import { admitWithoutAsking } from './display-admission';
-import { WALL_COOKIE_REFRESH_MS, buildWallCookie, createWall, letWallIn, noteCookieRefreshed, touchWall, wallCookieValue } from './display-walls';
+import { WALL_COOKIE_REFRESH_MS, buildWallCookie, cookieNamesRemovedWall, createWall, letWallIn, noteCookieRefreshed, touchWall, wallCookieValue } from './display-walls';
 import { admissionFacts } from './wall-admission-facts';
 import { isHubOwnScreen, isWallPageRequest } from './wall-request';
 
@@ -44,6 +44,9 @@ export async function wallCookieForHeartbeat(request: NextRequest, displayId: st
   // hub's own screen, an allowed network and the window go through claim.
   const via = admitWithoutAsking({ ...facts, hubOwnScreen: false, allowedNetwork: false, displayAdopted: false });
   if (via !== 'no-password' && via !== 'old-key') return null;
+  // A wall a grown-up removed stays out, even when its page still holds the
+  // key: it waits to be let in by hand, as the claim route makes it.
+  if (via === 'old-key' && !wall && (await cookieNamesRemovedWall(cookieHeader, true))) return null;
 
   if (wall) {
     // It was waiting and has turned out to hold the key: same cookie, now let in.

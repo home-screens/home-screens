@@ -35,6 +35,7 @@ import {
   __resetWallsForTests,
   createWall,
   readWalls,
+  removeWall,
   type WallEntry,
 } from '../display-walls';
 
@@ -187,6 +188,13 @@ describe('wallCookieForHeartbeat', () => {
   });
 
   describe('on a hub with a password', () => {
+    it('does not take back a wall a grown-up removed, even when its page still holds the key', async () => {
+      const { id, cookie } = await makeWall('in', 'kitchen');
+      expect(await removeWall(id)).toBe(true);
+      expect(await wallCookieForHeartbeat(beat({ cookie, holdsKey: true }), 'kitchen')).toBeNull();
+      expect(await walls()).toHaveLength(0);
+    });
+
     it('moves a page that still holds the key over while the window is open', async () => {
       const set = await wallCookieForHeartbeat(beat({ holdsKey: true }), 'kitchen');
       expect(set).toMatch(/^hs-display=/);
