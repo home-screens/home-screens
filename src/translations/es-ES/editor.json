@@ -3101,7 +3101,7 @@
       "totalOffOther": "Se desactivan {count} interruptores.",
       "totalOnNone": "Todos los interruptores ya están activados.",
       "totalOffNone": "Todos los interruptores ya están desactivados.",
-      "onNote": "Para añadir eventos desde el monitor, sigue haciendo falta configurarlo en {place}.",
+      "onNote": "Para añadir eventos desde el monitor, también hay que activarlo en {place}.",
       "offNote": "Un toque sigue despertando un display en reposo y cerrando un aviso o un temporizador. Los botones de abrir, los puntos de pantalla y los módulos {control}, {timer} y {web} siguen respondiendo a los toques.",
       "confirmOn": "Activar todo",
       "confirmOff": "Desactivar todo",

@@ -1666,8 +1666,8 @@
   },
   "common": {
     "locationNotSet": "Standort nicht festgelegt",
-    "pluginNeeded": "Diese Karte braucht ihr Plugin wieder. Öffne den Editor, um es zurückzuholen.",
-    "pluginNeededNamed": "Diese Karte braucht ihr Plugin wieder: {name}. Öffne den Editor, um es zurückzuholen.",
+    "pluginNeeded": "Diese Karte braucht ihr Plugin wieder. Frag einen Erwachsenen, ob er es im Editor zurückholt.",
+    "pluginNeededNamed": "Diese Karte braucht ihr Plugin wieder: {name}. Frag einen Erwachsenen, ob er es im Editor zurückholt.",
     "pluginSwitchedOff": "Das Plugin dieser Karte ist deaktiviert. Frag einen Erwachsenen, ob er es im Editor aktiviert.",
     "moduleFailed": "Dieses Element konnte nicht angezeigt werden.",
     "setLocationLink": "Standort festlegen",

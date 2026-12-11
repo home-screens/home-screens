@@ -1674,8 +1674,8 @@
   },
   "common": {
     "locationNotSet": "Ubicación no establecida",
-    "pluginNeeded": "A esta tarjeta le falta su plugin. Abre el editor para volver a instalarlo.",
-    "pluginNeededNamed": "A esta tarjeta le falta su plugin: {name}. Abre el editor para volver a instalarlo.",
+    "pluginNeeded": "A esta tarjeta le falta su plugin. Pide a una persona mayor que lo vuelva a instalar en el editor.",
+    "pluginNeededNamed": "A esta tarjeta le falta su plugin: {name}. Pide a una persona mayor que lo vuelva a instalar en el editor.",
     "pluginSwitchedOff": "El plugin de esta tarjeta está desactivado. Pide a una persona mayor que lo active en el editor.",
     "moduleFailed": "No se pudo mostrar este elemento.",
     "setLocationLink": "Indicar tu ubicación",

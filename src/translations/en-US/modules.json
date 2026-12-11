@@ -1666,8 +1666,8 @@
   },
   "common": {
     "locationNotSet": "Location not set",
-    "pluginNeeded": "This card needs its plugin again. Open the editor to put it back.",
-    "pluginNeededNamed": "This card needs its plugin again: {name}. Open the editor to put it back.",
+    "pluginNeeded": "This card needs its plugin again. Ask a grown-up to put it back in the editor.",
+    "pluginNeededNamed": "This card needs its plugin again: {name}. Ask a grown-up to put it back in the editor.",
     "pluginSwitchedOff": "This card's plugin is turned off. Ask a grown-up to turn it on in the editor.",
     "moduleFailed": "This item could not be shown.",
     "setLocationLink": "Set your location",

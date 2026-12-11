@@ -3101,7 +3101,7 @@
       "totalOffOther": "{count} opções serão desligadas.",
       "totalOnNone": "Todas as opções já estão ligadas.",
       "totalOffNone": "Todas as opções já estão desligadas.",
-      "onNote": "Para adicionar eventos pelo painel, ainda é preciso configurar isso em {place}.",
+      "onNote": "Para adicionar eventos pelo painel, também é preciso ativar isso em {place}.",
       "offNote": "Um toque ainda acorda um display que está dormindo e fecha um alerta ou um timer. Os botões de abrir, os pontos de tela e os módulos {control}, {timer} e {web} continuam respondendo ao toque.",
       "confirmOn": "Ligar tudo",
       "confirmOff": "Desligar tudo",

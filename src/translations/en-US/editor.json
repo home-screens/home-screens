@@ -3101,7 +3101,7 @@
       "totalOffOther": "{count} switches turn off.",
       "totalOnNone": "Every switch is already on.",
       "totalOffNone": "Every switch is already off.",
-      "onNote": "Adding calendar events from the wall still needs adding set up in {place}.",
+      "onNote": "Adding events from the wall also needs to be turned on in {place}.",
       "offNote": "A touch still wakes a sleeping display and closes an alert or a timer. Open buttons, the screen dots, and the {control}, {timer} and {web} modules keep taking taps.",
       "confirmOn": "Turn all on",
       "confirmOff": "Turn all off",
