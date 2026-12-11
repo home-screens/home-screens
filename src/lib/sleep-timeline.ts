@@ -11,9 +11,12 @@
  * checked before the dim schedule, so where the two windows overlap the
  * display is off, not dimmed. Idle dimming is time-independent and cannot be
  * drawn on a clock — the preview component notes it in the legend instead.
+ *
+ * `advanceSleepState` is that timer's tick itself: the ordered rungs that
+ * decide, every ten seconds, whether the display wakes, dims or sleeps.
  */
 
-import { parseTimeToMinutes } from './clock-time';
+import { minutesToClockTime, parseTimeToMinutes } from './clock-time';
 import { addIsoDays } from './iso-date';
 import { parseDateInTZ, wallClockParts } from './timezone';
 
@@ -59,10 +62,6 @@ export function isMinuteInScheduleWindow(window: ScheduleWindow, minute: number)
   return minute >= start || minute < end;
 }
 
-function minutesToHHMM(minutes: number): string {
-  return `${String(Math.floor(minutes / 60)).padStart(2, '0')}:${String(minutes % 60).padStart(2, '0')}`;
-}
-
 /**
  * Whether `instant` falls inside a run of the window, judged on real instants
  * rather than the wall-clock minute. Each run opens at its start time and
@@ -87,8 +86,8 @@ export function isInstantInScheduleWindow(window: ScheduleWindow, instant: Date,
   // (household calendar) can still be open.
   for (const opensOn of [addIsoDays(today, -1), today]) {
     const closesOn = end > start ? opensOn : addIsoDays(opensOn, 1);
-    const opens = parseDateInTZ(`${opensOn}T${minutesToHHMM(start)}`, timezone).getTime();
-    const closes = parseDateInTZ(`${closesOn}T${minutesToHHMM(end)}`, timezone).getTime();
+    const opens = parseDateInTZ(`${opensOn}T${minutesToClockTime(start)}`, timezone).getTime();
+    const closes = parseDateInTZ(`${closesOn}T${minutesToClockTime(end)}`, timezone).getTime();
     if (nowMs >= opens && nowMs < closes) return true;
   }
   return false;
@@ -138,4 +137,191 @@ export function computeTimelineSegments(
     }
   }
   return segments;
+}
+
+/** How bright a dimmed display stays when the settings do not say. */
+export const DEFAULT_DIM_BRIGHTNESS = 20;
+
+/** Whether the last tick found each schedule window open. */
+export interface SleepWindowFlags {
+  wasInSleepWindow: boolean;
+  wasInDimWindow: boolean;
+}
+
+/** Everything one tick of the sleep timer reads. */
+export interface SleepTickInputs {
+  /** The sleep settings as they stand now. */
+  sleep: {
+    dimAfterMinutes: number;
+    sleepAfterMinutes: number;
+    dimBrightness?: number;
+    schedule?: ScheduleWindow;
+    dimSchedule?: ScheduleWindow;
+  };
+  /** The household's time zone; without one, this machine's clock. */
+  timezone?: string;
+  /** Whether dimming and sleeping after a stretch with no touches is on. */
+  idleDimEnabled: boolean;
+  /** Epoch ms until which a held wake keeps the display on; 0 for no hold. */
+  wakeHoldUntil: number;
+  /** The brightness someone chose (1 to 99), or null for full. */
+  chosenLevel: number | null;
+  /** How long since the last touch, in ms. */
+  idleMs: number;
+  /** Something open (a recipe) asks the screen to stay awake. */
+  stayAwake: boolean;
+  /** The display is fully asleep right now. */
+  asleep: boolean;
+}
+
+/**
+ * The rungs of the tick, in the order they are tried. The first one that
+ * applies decides the tick; `nothing` means none did.
+ */
+export type SleepRung =
+  | 'left-sleep-window'
+  | 'left-dim-window'
+  | 'held'
+  | 'sleep-window'
+  | 'dim-window'
+  | 'stay-awake'
+  | 'idle-sleep'
+  | 'idle-dim'
+  | 'nothing';
+
+/**
+ * What the tick asks the display to do.
+ *
+ * - `wake`: a schedule window ended. Start the idle clock over and bring the
+ *   display to its awake level.
+ * - `show-awake-level`: bring the display to its awake level and leave the
+ *   idle clock alone.
+ * - `asleep:schedule`, `dimmed:schedule`, `asleep:idle`, `dimmed:idle`: drop
+ *   any brightness on screen and go to that state for that reason.
+ * - `reset-idle`: start the idle clock over and change nothing on screen.
+ * - `none`: leave everything as it is.
+ */
+export type SleepTickAction =
+  | 'wake'
+  | 'show-awake-level'
+  | 'asleep:schedule'
+  | 'dimmed:schedule'
+  | 'asleep:idle'
+  | 'dimmed:idle'
+  | 'reset-idle'
+  | 'none';
+
+export interface SleepTickResult extends SleepWindowFlags {
+  /** The rung that decided this tick. */
+  rung: SleepRung;
+  action: SleepTickAction;
+}
+
+/**
+ * One tick of the sleep timer as a pure function: given what the last tick
+ * saw (`prev`), what is true now (`inputs`) and the time (`now`, epoch ms),
+ * say what the display should do and what to remember for the next tick.
+ *
+ * The rungs are tried top to bottom and the first that applies wins. Their
+ * order is the behaviour: each comment below says why its rung sits where it
+ * does, and most of them record a bug that the other order caused.
+ */
+export function advanceSleepState(
+  prev: SleepWindowFlags,
+  inputs: SleepTickInputs,
+  now: number,
+): SleepTickResult {
+  const { sleep, timezone } = inputs;
+  const dimMs = sleep.dimAfterMinutes * 60 * 1000;
+  const sleepMs = sleep.sleepAfterMinutes * 60 * 1000;
+  const instant = new Date(now);
+  const inSleepWindow = !!sleep.schedule && isInstantInScheduleWindow(sleep.schedule, instant, timezone);
+  const inDimWindow = !!sleep.dimSchedule && isInstantInScheduleWindow(sleep.dimSchedule, instant, timezone);
+
+  // Leave-window wake detection runs BEFORE the held-wake check: a window
+  // ending outranks a standing hold. A hold means "don't sleep yet", not
+  // "stay dark past the scheduled wake", and a hold armed while the
+  // display is dimmed (remote partial brightness) must not swallow the
+  // scheduled morning wake, since nothing else would ever brighten it.
+  if (prev.wasInSleepWindow && !inSleepWindow) {
+    return {
+      rung: 'left-sleep-window',
+      action: 'wake',
+      wasInSleepWindow: false,
+      wasInDimWindow: inDimWindow,
+    };
+  }
+
+  // Detect leaving a dim schedule window: wake the display. The sleep flag
+  // has been brought up to date by now, whichever way this rung goes.
+  if (prev.wasInDimWindow && !inDimWindow) {
+    return {
+      rung: 'left-dim-window',
+      action: 'wake',
+      wasInSleepWindow: inSleepWindow,
+      wasInDimWindow: false,
+    };
+  }
+
+  // Every rung from here on remembers both windows as they are now.
+  const decide = (rung: SleepRung, action: SleepTickAction): SleepTickResult => ({
+    rung,
+    action,
+    wasInSleepWindow: inSleepWindow,
+    wasInDimWindow: inDimWindow,
+  });
+
+  // A held wake (rule action, sleep-override, or the schedule wake hold)
+  // suppresses every automatic transition until it expires: schedule
+  // sleep, schedule dim, AND idle; "keep the display on" must not creep
+  // back to dimmed while held. State is left untouched on purpose: an
+  // explicit sleep during a hold has already cancelled it (forceSleep /
+  // brightness 0), so nothing fights here.
+  if (now < inputs.wakeHoldUntil) return decide('held', 'none');
+
+  // Fixed sleep schedule takes highest priority: force asleep during window.
+  // The action clears the brightness on screen so remote brightness can't
+  // prevent full blackout.
+  if (inSleepWindow) return decide('sleep-window', 'asleep:schedule');
+
+  // A dim only ever darkens: a chosen brightness already below the dim
+  // level stays on screen through an idle or scheduled dim.
+  const chosenIsDarker = inputs.chosenLevel !== null
+    && inputs.chosenLevel < (sleep.dimBrightness ?? DEFAULT_DIM_BRIGHTNESS);
+
+  // Fixed dim schedule: force dimmed during window.
+  // Idle-based sleep is suppressed during dim schedule; the schedule controls behavior.
+  // If you want the screen fully off at night, use a sleep schedule.
+  if (inDimWindow) {
+    return decide('dim-window', chosenIsDarker ? 'show-awake-level' : 'dimmed:schedule');
+  }
+
+  // Idle-based transitions run whenever the idle toggle is on; the
+  // toggle alone governs them. (A dim schedule used to suppress idle
+  // behavior implicitly; that rule was an ersatz for this toggle and was
+  // removed when the toggle shipped. The v7 migration seeds
+  // idleDimEnabled: false into configs that relied on it.) While a
+  // schedule window is active the early returns above win, so schedules
+  // still take priority over idle transitions.
+  if (!inputs.idleDimEnabled) return decide('nothing', 'none');
+
+  // Cooking mode: an open recipe counts as someone at the wall, so the
+  // idle clock starts over from the moment it closes.
+  if (inputs.stayAwake) return decide('stay-awake', 'reset-idle');
+
+  if (sleepMs > 0 && inputs.idleMs >= dimMs + sleepMs) return decide('idle-sleep', 'asleep:idle');
+
+  if (inputs.idleMs >= dimMs && !inputs.asleep) {
+    // Idle only ever darkens. An explicit sleep (the remote's Sleep, a
+    // rule, brightness 0) zeroes the idle clock, so with idle sleep off
+    // this branch used to lift it straight back to dimmed on the next
+    // tick, and a display cutting its screen's power lit it again. For
+    // the same reason a chosen brightness already darker than the dim
+    // level is left alone.
+    return decide('idle-dim', chosenIsDarker ? 'none' : 'dimmed:idle');
+  }
+
+  // Never back to active from here: a touch does that, through the activity
+  // listener.
+  return decide('nothing', 'none');
 }

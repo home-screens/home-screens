@@ -2,7 +2,12 @@
 
 import { useState, useEffect, useCallback, useRef } from 'react';
 import type { SleepSettings } from '@/types/config';
-import { DEFAULT_WAKE_HOLD_MINUTES, isInstantInScheduleWindow } from '@/lib/sleep-timeline';
+import {
+  DEFAULT_DIM_BRIGHTNESS,
+  DEFAULT_WAKE_HOLD_MINUTES,
+  advanceSleepState,
+  isInstantInScheduleWindow,
+} from '@/lib/sleep-timeline';
 import { stayAwakeIsHeld } from '@/lib/interaction-hold';
 
 export type DisplayState = 'active' | 'dimmed' | 'asleep';
@@ -53,9 +58,6 @@ const ACTIVITY_ARM_THROTTLE_MS = 5_000;
  * second tap always lands.
  */
 export const WAKE_TAP_GUARD_MS = 700;
-
-/** How bright a dimmed display stays when the settings do not say. */
-const DEFAULT_DIM_BRIGHTNESS = 20;
 
 /**
  * Checks whether `now` falls within a schedule window read on `timezone`'s
@@ -462,102 +464,58 @@ export function useSleepManager(
     const check = () => {
       const { sleep, timezone } = scheduleRef.current;
       if (!sleep) return;
-      const dimMs = sleep.dimAfterMinutes * 60 * 1000;
-      const sleepMs = sleep.sleepAfterMinutes * 60 * 1000;
-      const now = new Date();
-      const inSleepWindow = !!sleep.schedule && isInScheduleWindow(sleep.schedule, now, timezone);
-      const inDimWindow = !!sleep.dimSchedule && isInScheduleWindow(sleep.dimSchedule, now, timezone);
+      const now = Date.now();
+      // The rungs and why each sits where it does are in `advanceSleepState`.
+      const next = advanceSleepState(
+        {
+          wasInSleepWindow: wasSleepScheduleRef.current,
+          wasInDimWindow: wasDimScheduleRef.current,
+        },
+        {
+          sleep,
+          timezone,
+          idleDimEnabled,
+          wakeHoldUntil: wakeHoldUntilRef.current,
+          chosenLevel: awakeLevelRef.current,
+          idleMs: now - lastActivityRef.current,
+          stayAwake: stayAwakeIsHeld(),
+          asleep: displayStateRef.current === 'asleep',
+        },
+        now,
+      );
+      wasSleepScheduleRef.current = next.wasInSleepWindow;
+      wasDimScheduleRef.current = next.wasInDimWindow;
 
-      // Leave-window wake detection runs BEFORE the held-wake check: a window
-      // ending outranks a standing hold. A hold means "don't sleep yet", not
-      // "stay dark past the scheduled wake" — and a hold armed while the
-      // display is dimmed (remote partial brightness) must not swallow the
-      // scheduled morning wake, since nothing else would ever brighten it.
-      if (wasSleepScheduleRef.current && !inSleepWindow) {
-        lastActivityRef.current = Date.now();
-        applyAwake();
-        wasSleepScheduleRef.current = false;
-        wasDimScheduleRef.current = inDimWindow;
-        return;
-      }
-      wasSleepScheduleRef.current = inSleepWindow;
-
-      // Detect leaving a dim schedule window — wake the display
-      if (wasDimScheduleRef.current && !inDimWindow) {
-        lastActivityRef.current = Date.now();
-        applyAwake();
-        wasDimScheduleRef.current = false;
-        return;
-      }
-      wasDimScheduleRef.current = inDimWindow;
-
-      // A held wake (rule action, sleep-override, or the schedule wake hold)
-      // suppresses every automatic transition until it expires — schedule
-      // sleep, schedule dim, AND idle; "keep the display on" must not creep
-      // back to dimmed while held. State is left untouched on purpose: an
-      // explicit sleep during a hold has already cancelled it (forceSleep /
-      // brightness 0), so nothing fights here.
-      if (Date.now() < wakeHoldUntilRef.current) return;
-
-      // Fixed sleep schedule takes highest priority — force asleep during window
-      // Clear brightness override so remote brightness can't prevent full blackout
-      if (inSleepWindow) {
-        applyBrightnessOverride(null);
-        applyDisplayState('asleep', 'schedule');
-        return;
-      }
-
-      // A dim only ever darkens: a chosen brightness already below the dim
-      // level stays on screen through an idle or scheduled dim.
-      const chosenLevel = awakeLevelRef.current;
-      const chosenIsDarker = chosenLevel !== null
-        && chosenLevel < (sleep.dimBrightness ?? DEFAULT_DIM_BRIGHTNESS);
-
-      // Fixed dim schedule — force dimmed during window
-      // Idle-based sleep is suppressed during dim schedule; the schedule controls behavior.
-      // If you want the screen fully off at night, use a sleep schedule.
-      if (inDimWindow) {
-        if (chosenIsDarker) {
+      switch (next.action) {
+        case 'wake':
+          lastActivityRef.current = now;
           applyAwake();
-        } else {
+          return;
+        case 'show-awake-level':
+          applyAwake();
+          return;
+        case 'asleep:schedule':
+          applyBrightnessOverride(null);
+          applyDisplayState('asleep', 'schedule');
+          return;
+        case 'dimmed:schedule':
           applyBrightnessOverride(null);
           applyDisplayState('dimmed', 'schedule');
-        }
-        return;
-      }
-
-      // Idle-based transitions run whenever the idle toggle is on — the
-      // toggle alone governs them. (A dim schedule used to suppress idle
-      // behavior implicitly; that rule was an ersatz for this toggle and was
-      // removed when the toggle shipped — the v7 migration seeds
-      // idleDimEnabled: false into configs that relied on it.) While a
-      // schedule window is active the early returns above win, so schedules
-      // still take priority over idle transitions.
-      if (idleDimEnabled) {
-        // Cooking mode: an open recipe counts as someone at the wall, so the
-        // idle clock starts over from the moment it closes.
-        if (stayAwakeIsHeld()) {
-          lastActivityRef.current = Date.now();
           return;
-        }
-        const idle = Date.now() - lastActivityRef.current;
-
-        if (sleepMs > 0 && idle >= dimMs + sleepMs) {
+        case 'asleep:idle':
           applyBrightnessOverride(null);
           applyDisplayState('asleep', 'idle');
-        } else if (idle >= dimMs && displayStateRef.current !== 'asleep') {
-          // Idle only ever darkens. An explicit sleep (the remote's Sleep, a
-          // rule, brightness 0) zeroes the idle clock, so with idle sleep off
-          // this branch used to lift it straight back to dimmed on the next
-          // tick, and a display cutting its screen's power lit it again. For
-          // the same reason a chosen brightness already darker than the dim
-          // level is left alone.
-          if (chosenIsDarker) return;
+          return;
+        case 'dimmed:idle':
           applyBrightnessOverride(null);
           applyDisplayState('dimmed', 'idle');
-        }
+          return;
+        case 'reset-idle':
+          lastActivityRef.current = now;
+          return;
+        case 'none':
+          return;
       }
-      // Don't reset to 'active' here — that's handled by the activity listener
     };
 
     check();
