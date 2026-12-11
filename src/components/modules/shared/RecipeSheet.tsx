@@ -1,12 +1,11 @@
 'use client';
 
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode, type Ref } from 'react';
+import { useCallback, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode, type Ref } from 'react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import type { MealSlotType, SavedMeal, TimeFormat } from '@/types/config';
 import { getMealCourseLabelKey, type ResolvedCourse } from '@/lib/meal-courses';
 import { SLOT_META, formatMealTime, getMealSlotLabelKey } from '@/lib/meal-constants';
-import { batchWord, mealHasRecipe, pageByHeight, RECIPE_PAGE_TURN_MS, recipePageOfStep, recipeStats, type RecipeDetail, type RecipeStep } from '@/lib/meal-recipe';
-import { holdRotationFor } from '@/lib/interaction-hold';
+import { batchWord, mealHasRecipe, pageByHeight, recipeStats, type RecipeDetail, type RecipeStep } from '@/lib/meal-recipe';
 import { wallPressProps } from './wallPress';
 import { useElementBox } from '@/hooks/useElementBox';
 import { useFontsReady } from '@/hooks/useFontsReady';
@@ -17,14 +16,10 @@ import type { MealRecipeState } from './useMealRecipe';
 import { WallScroller } from './WallScroller';
 import { withAlpha } from '@/lib/hex-color';
 import { FamilyMealStars, useShowsFamilyStars } from './MealRatingWall';
+import { RECIPE_TAP_HOLD_MS } from './recipe-book/recipe-cooking';
+import { useRecipeCooking } from './recipe-book/useRecipeCooking';
 
 import { mixSafe } from '@/lib/color-mix-safe';
-/**
- * A tap on a step keeps the screen where it is this long. Someone cooking
- * taps Next a few minutes apart, and the usual tap hold (seconds) would
- * rotate the recipe away between two steps.
- */
-export const RECIPE_TAP_HOLD_MS = 5 * 60_000;
 /** The smallest the ingredients step their type, rows and boxes down to (of the authored size) before they scroll or clip. */
 const INGREDIENTS_MIN_SCALE = 0.55;
 /** The smallest a step too long for any page steps its type down to on a wall nobody can touch. */
@@ -173,18 +168,11 @@ export function RecipeSheet(props: RecipeSheetProps) {
   );
 
   // ── Page and step marker, and the ingredients ticked off ──
-  const [page, setPage] = useState(0);
-  const [marker, setMarker] = useState<number | null>(null);
-  // A page looked at by hand while a step is marked (the ingredients, a dot):
-  // shown over the marker's page until the next step button.
-  const [peek, setPeek] = useState<number | null>(null);
-  // Any touch on the recipe: its pages stop turning by themselves.
-  const [touched, setTouched] = useState(false);
-  // Kept only while this recipe is up: nothing is saved, nothing reaches the grocery list.
+  const { shownPage, marker, onMarkedStep, turns, ticked, cook, touch, nextStep, backStep, jumpTo, goToPage, tick: tickLine } = useRecipeCooking(steps, pages, { resetKey, held, onCook });
+  // Ticks are kept only while this recipe is up: nothing is saved, nothing reaches the grocery list.
   // By the line, not its place: an open recipe read again after a fix in
   // Mealie (a minute's copy) that gained a line above keeps each tick on its
   // own line. A line written twice is told apart by which copy it is.
-  const [ticked, setTicked] = useState<ReadonlySet<string>>(() => new Set());
   const tickKeys = useMemo(() => {
     const seen = new Map<string, number>();
     return (detail?.ingredients ?? []).map((line) => {
@@ -194,24 +182,8 @@ export function RecipeSheet(props: RecipeSheetProps) {
     });
   }, [detail]);
   const isTickedAt = useCallback((i: number) => ticked.has(tickKeys[i]), [ticked, tickKeys]);
-  useEffect(() => {
-    setPage(0);
-    setMarker(null);
-    setPeek(null);
-    setTouched(false);
-    setTicked(new Set());
-  }, [resetKey]);
-  const markerPage = marker !== null ? recipePageOfStep(pages, marker) : null;
-  const shownPage = Math.min(peek ?? markerPage ?? page, pages.length - 1);
   // Following the marked step: the Steps box says which, and the dots step aside.
-  const following = interactive && marker !== null && peek === null;
-
-  const turns = pages.length > 1 && marker === null && !touched && !held;
-  useEffect(() => {
-    if (!turns) return;
-    const id = setInterval(() => setPage((p) => (p + 1) % pages.length), RECIPE_PAGE_TURN_MS);
-    return () => clearInterval(id);
-  }, [turns, pages.length, page]);
+  const following = interactive && onMarkedStep;
 
   // ── A step too long for any page, on a wall nobody can touch: its type steps
   // down until it fits (a touch screen scrolls it instead). ──
@@ -231,51 +203,7 @@ export function RecipeSheet(props: RecipeSheetProps) {
     }
   }, [interactive, pagesReady, stepFitKey, stepFit]);
 
-  const onCookRef = useRef(onCook);
-  onCookRef.current = onCook;
-  const cook = useCallback(() => {
-    holdRotationFor(RECIPE_TAP_HOLD_MS);
-    setTouched(true);
-    onCookRef.current?.();
-  }, []);
-  const nextStep = useCallback(() => {
-    cook();
-    setPeek(null);
-    if (steps.length === 0) return;
-    setMarker((m) => {
-      if (m === null) return pages[shownPage]?.[0] ?? pages.find((p) => p.length > 0)?.[0] ?? 0;
-      return Math.min(m + 1, steps.length - 1);
-    });
-  }, [cook, steps.length, pages, shownPage]);
-  const backStep = useCallback(() => {
-    cook();
-    setPeek(null);
-    if (marker === null) {
-      setPage(Math.max(0, shownPage - 1));
-      return;
-    }
-    setMarker(Math.max(0, marker - 1));
-  }, [cook, marker, shownPage]);
-  const jumpTo = useCallback((i: number) => { cook(); setPeek(null); setMarker(i); }, [cook]);
-  const goToPage = useCallback((i: number) => {
-    cook();
-    if (markerPage === null) {
-      setPeek(null);
-      setPage(i);
-      return;
-    }
-    setPeek(i === markerPage ? null : i);
-  }, [cook, markerPage]);
-  const tick = useCallback((i: number) => {
-    cook();
-    const key = tickKeys[i];
-    setTicked((prev) => {
-      const next = new Set(prev);
-      if (next.has(key)) next.delete(key);
-      else next.add(key);
-      return next;
-    });
-  }, [cook, tickKeys]);
+  const tick = useCallback((i: number) => tickLine(tickKeys[i]), [tickLine, tickKeys]);
 
   // ── Pieces ── (`m`: drawing the hidden measuring copy, which carries no test ids)
   const tid = (name: string, m: boolean) => (m ? undefined : name);
@@ -865,7 +793,7 @@ export function RecipeSheet(props: RecipeSheetProps) {
       data-page={shownPage}
       data-pages={pages.length}
       data-turning={turns ? '' : undefined}
-      onPointerDown={interactive ? () => setTouched(true) : undefined}
+      onPointerDown={interactive ? touch : undefined}
       style={{ position: 'relative', flex: 1, minHeight: 0, height: '100%' }}
     >
       <div style={layoutBox}>

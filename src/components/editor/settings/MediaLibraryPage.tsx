@@ -4,29 +4,16 @@ import { useCallback, useEffect, useMemo, useRef, useState, type MouseEvent } fr
 import { useRouter } from 'next/navigation';
 import clsx from 'clsx';
 import { FolderPlus, Monitor, Pencil, RefreshCw, Trash2 } from 'lucide-react';
-import { editorFetch, isSessionExpired } from '@/lib/editor-fetch';
-import { refusalSentence } from '@/lib/hub-request';
-import {
-  createLibraryFolder,
-  deleteLibraryFiles,
-  deleteLibraryFolder,
-  invalidateLibraryReads,
-  moveLibraryFiles,
-  pairLiveClips,
-  renameLibraryFolder,
-  uploadLibraryFiles,
-} from '@/lib/library-client';
-import { buildLibraryDeleteConfirm } from '@/lib/delete-confirmations';
-import { useConfirmStore } from '@/stores/confirm-store';
+import { editorFetch } from '@/lib/editor-fetch';
 import { useEditorStore } from '@/stores/editor-store';
 import Button from '@/components/ui/Button';
 import SegmentedControl from '@/components/ui/SegmentedControl';
 import { useTranslate } from '@/i18n';
 import { MEDIA_SORTERS, type MediaInventory, type MediaInventoryItem, type MediaSortKey } from '@/lib/media-inventory';
-import { isRotatingBackgroundUse, removalBlocksByFile, rewriteMediaRefs, type MediaUse, type MediaUseKind } from '@/lib/media-usage';
+import { isRotatingBackgroundUse, removalBlocksByFile, type MediaUse, type MediaUseKind } from '@/lib/media-usage';
 import { TILE_THUMBNAIL_WIDTH, extensionOf, fileNameOf, folderOf, serveUrlFor, typeTagOf } from '@/lib/media-paths';
 import { formatBytes } from '@/lib/format-bytes';
-import { LIBRARY_PICKER_ACCEPT, picturesWithClips, unpairedLiveClips } from '@/lib/media-formats';
+import { LIBRARY_PICKER_ACCEPT, unpairedLiveClips } from '@/lib/media-formats';
 import MediaViewer, { UsedByEntry, type UsedByLine } from './MediaViewer';
 import { GooglePhotosImportSheet, ICloudImportSheet } from './MediaImportPanels';
 import { logger } from '@/lib/logger';
@@ -34,7 +21,7 @@ import { CHECKBOX_CLASS, SETTINGS_INPUT_SM_CLASS } from '@/components/ui/input-c
 import FieldHint from '@/components/ui/FieldHint';
 import Notice from '@/components/ui/Notice';
 import { LoadingLine } from '@/components/ui/Spinner';
-import { uploadFailureText } from '@/lib/library-client';
+import { useMediaLibraryActions, type MediaFolderForm } from './useMediaLibraryActions';
 
 const log = logger('media-library');
 
@@ -63,25 +50,6 @@ function usageLabel(t: ReturnType<typeof useTranslate>, use: MediaUse, lastPictu
   return t(`settings.mediaPage.kind.${key}`, { name: use.name || t('settings.mediaPage.unnamed') });
 }
 
-/** One file a delete or move left where it was, and the slideshow (if any)
- *  whose last picture it is. */
-interface KeptFile {
-  path: string;
-  file: string;
-  slideshow?: string;
-}
-
-/** A 409's where-used list as a kept file: a slideshow in it means the file
- *  was that slideshow's last picture (nothing else about a slideshow blocks). */
-function keptFile(t: ReturnType<typeof useTranslate>, path: string, usage: readonly MediaUse[]): KeptFile {
-  const slideshow = usage.find((use) => use.kind === 'slideshow');
-  return {
-    path,
-    file: fileNameOf(path),
-    ...(slideshow ? { slideshow: slideshow.name || t('settings.mediaPage.unnamed') } : {}),
-  };
-}
-
 /** Badges sit on the photo itself, so they carry their own dark backing
  *  and read the same on a pale sky as on a night shot, in either theme. */
 const BADGE_CLASS = 'absolute right-[7px] top-[7px] flex items-center gap-1 rounded-full border bg-black/60 px-2 py-[2px] text-[9.5px] font-bold uppercase tracking-wide';
@@ -98,12 +66,6 @@ const CHECKER_STYLE = {
  *  empty string is the menu's resting state. */
 const TOP_LEVEL_OPTION = '__top__';
 
-
-interface Outcome {
-  ok: boolean;
-  text: string;
-}
-
 export default function MediaLibraryPage() {
   const t = useTranslate('editor');
   // The hub's reasons for refusing a move or a folder change, shared with the phone.
@@ -117,23 +79,13 @@ export default function MediaLibraryPage() {
   const [search, setSearch] = useState('');
   const [sort, setSort] = useState<MediaSortKey>('name');
   const [selected, setSelected] = useState<Set<string>>(new Set());
-  const [refused, setRefused] = useState<KeptFile[]>([]);
-  const [deleteFailed, setDeleteFailed] = useState(0);
-  const [outcome, setOutcome] = useState<Outcome | null>(null);
   const [uploadOpen, setUploadOpen] = useState(false);
   /** One add-from-elsewhere panel at a time, in the upload panel's place. */
   const [importPanel, setImportPanel] = useState<'icloud' | 'google' | null>(null);
   const [uploadDir, setUploadDir] = useState('');
   const [dragActive, setDragActive] = useState(false);
-  const [uploadError, setUploadError] = useState<string | null>(null);
-  /** Videos held back from the last upload because the wall cannot play them. */
-  const [wontPlay, setWontPlay] = useState<string[]>([]);
-  const [folderForm, setFolderForm] = useState<{ mode: 'create' | 'rename'; name: string } | null>(null);
-  const [busy, setBusy] = useState(false);
+  const [folderForm, setFolderForm] = useState<MediaFolderForm | null>(null);
   const [viewing, setViewing] = useState<string | null>(null);
-  const fileInputRef = useRef<HTMLInputElement>(null);
-  const replaceInputRef = useRef<HTMLInputElement>(null);
-  const replaceTargetRef = useRef<string | null>(null);
   /** Anchor for shift-click ranges: the path last toggled by a plain click. */
   const rangeAnchorRef = useRef<string | null>(null);
 
@@ -203,6 +155,32 @@ export default function MediaLibraryPage() {
   const pairCount = pairable.reduce((n, p) => n + p.renames.length, 0);
   const allVisibleSelected = visible.length > 0 && visible.every((item) => selected.has(item.path));
 
+  const {
+    busy, refused, deleteFailed, outcome, uploadError, wontPlay, fileInputRef, replaceInputRef,
+    clearOutcome, uploadFiles, replaceFile, pickReplacement, onReplacementPicked,
+    deleteFiles, pairLivePhotos, moveSelected, submitFolderForm, deleteCurrentFolder,
+  } = useMediaLibraryActions({
+    items,
+    selected,
+    pairable,
+    currentFolder,
+    uploadDir,
+    folderForm,
+    refresh,
+    view: {
+      clearSelection: () => setSelected(new Set()),
+      showEverything: () => {
+        setFolder('all');
+        setKind('all');
+        setUnusedOnly(false);
+        setSearch('');
+      },
+      closeUpload: () => setUploadOpen(false),
+      showFolder: setFolder,
+      closeFolderForm: () => setFolderForm(null),
+    },
+  });
+
   /** Checkbox click: shift extends from the last plain click across the
    *  grid's current order, so a range means what the eye sees. */
   const toggle = (path: string, e?: MouseEvent<HTMLInputElement>) => {
@@ -236,20 +214,6 @@ export default function MediaLibraryPage() {
     setSelected(allVisibleSelected ? new Set() : new Set(visible.map((item) => item.path)));
   };
 
-  const clearOutcome = () => {
-    setRefused([]);
-    setDeleteFailed(0);
-    setOutcome(null);
-  };
-
-  /** Every mutation ends the same way: canvas previews forget their listing,
-   *  the inventory reloads, and the page tells the user what happened. */
-  const finish = async (result: Outcome | null) => {
-    invalidateLibraryReads();
-    if (result) setOutcome(result);
-    await refresh();
-  };
-
   /** Jump into the editor on the screen (and module) a use names. The store
    *  is pointed there first, because the editor keeps its loaded config on a
    *  client-side navigation and only reads the URL on a fresh load. */
@@ -265,272 +229,6 @@ export default function MediaLibraryPage() {
     if (use.moduleId) params.set('module', use.moduleId);
     router.push(`/editor?${params.toString()}`);
   }, [router]);
-
-  /**
-   * The server rewrote config references on disk; the editor's copy must not
-   * lag behind or "Open in the editor" shows old paths and the next save
-   * conflicts (see adoptHubRewrite).
-   */
-  const adoptConfigChange = (
-    revisions: { previousRevision: string; revision: string },
-    mapFile: (p: string) => string | null,
-    mapFolder: (folder: string) => string | null,
-  ) => {
-    void useEditorStore.getState().adoptHubRewrite({
-      rewrite: (config) => rewriteMediaRefs(config, mapFile, mapFolder).config,
-      previousRevision: revisions.previousRevision ?? null,
-      revision: revisions.revision,
-    });
-  };
-
-  const uploadFiles = async (list: FileList | null) => {
-    const files = Array.from(list ?? []);
-    // Reset the picker synchronously (the File objects are already captured)
-    // so re-picking the same file later fires a change event even when the
-    // early return below skips the upload.
-    if (fileInputRef.current) fileInputRef.current.value = '';
-    if (files.length === 0 || busy) return;
-    setBusy(true);
-    setUploadError(null);
-    clearOutcome();
-    try {
-      // A video the wall cannot play stays behind with the reason and the rest go.
-      const { uploaded, unplayable, errors } = await uploadLibraryFiles(files, uploadDir);
-      setWontPlay(unplayable);
-      // Every file that did not go, each named: three refused pictures are three lines, not one.
-      if (errors.length > 0) {
-        setUploadError(errors.map((e) => uploadFailureText(e, tCore, tCore('errors.uploadFailedFor', { name: e.file }))).join(' '));
-      }
-      if (uploaded.length === 0) return;
-      // Kept open while it says why a file stayed behind.
-      if (unplayable.length === 0 && errors.length === 0) setUploadOpen(false);
-      // Back to the unfiltered view so freshly uploaded files are on screen
-      // instead of hidden behind a filter that predates them.
-      setFolder('all');
-      setKind('all');
-      setUnusedOnly(false);
-      setSearch('');
-      await finish(null);
-    } catch (err) {
-      if (!isSessionExpired(err)) {
-        setUploadError(tCore('errors.uploadFailed'));
-      }
-    } finally {
-      setBusy(false);
-    }
-  };
-
-  /** Overwrite one library file in place; every reference keeps working
-   *  because the name does not change. */
-  const replaceFile = async (path: string, file: File) => {
-    if (busy) return;
-    setBusy(true);
-    clearOutcome();
-    const name = fileNameOf(path);
-    try {
-      // Same rule as an upload: a video the wall cannot play never replaces one it can.
-      const { uploaded, unplayable, errors: [error] } = await uploadLibraryFiles([file], '', { replacePath: path });
-      if (unplayable.length > 0) {
-        setOutcome({ ok: false, text: t('settings.mediaPage.wontPlay', { name: file.name }) });
-        return;
-      }
-      if (uploaded.length === 0) {
-        setOutcome({ ok: false, text: error ? uploadFailureText(error, tCore, t('settings.mediaPage.replaceFailed', { file: name })) : t('settings.mediaPage.replaceFailed', { file: name }) });
-        return;
-      }
-      await finish({ ok: true, text: t('settings.mediaPage.replaced', { file: name }) });
-    } catch (err) {
-      if (!isSessionExpired(err)) {
-        setOutcome({ ok: false, text: t('settings.mediaPage.replaceFailed', { file: name }) });
-      }
-    } finally {
-      setBusy(false);
-    }
-  };
-
-  /** The tile's Replace button opens one shared hidden picker; the target
-   *  is remembered until the pick lands. */
-  const pickReplacement = (path: string, itemKind: MediaInventoryItem['kind']) => {
-    replaceTargetRef.current = path;
-    const input = replaceInputRef.current;
-    if (!input) return;
-    input.accept = itemKind === 'video' ? LIBRARY_PICKER_ACCEPT.video : LIBRARY_PICKER_ACCEPT.image;
-    input.click();
-  };
-
-  /** Confirm, then delete the given files one by one; both the batch button
-   *  and the per-tile buttons land here. */
-  const deleteFiles = async (paths: string[]) => {
-    if (paths.length === 0 || busy) return;
-    const clips = picturesWithClips(paths, items.map((item) => item.path));
-    const confirmed = await useConfirmStore.getState().confirm(buildLibraryDeleteConfirm(paths.map(fileNameOf), t, tCore, clips));
-    if (!confirmed) return;
-    setBusy(true);
-    clearOutcome();
-    let refusedNow: KeptFile[] = [];
-    let failedNow = 0;
-    try {
-      // A refusal: a screen depends on the file, or it is the last picture a
-      // slideshow still has once the ones before it in this batch are gone.
-      const result = await deleteLibraryFiles(paths);
-      refusedNow = result.kept.map((kept) => keptFile(t, kept.path, kept.usage));
-      failedNow = result.failed;
-    } catch (err) {
-      // An expired session is already on its way to the login page.
-      log.debug('Failed to delete background:', err);
-    }
-    setSelected(new Set());
-    setRefused(refusedNow);
-    setDeleteFailed(failedNow);
-    await refresh();
-    // Busy clears only after the post-delete refresh settles, so no upload can
-    // slip a refresh into the gap and have the delete's slower response
-    // superseded (or the buttons un-disable early).
-    setBusy(false);
-  };
-
-  /** Pair every waiting iPhone export on view with its picture, folder by folder. */
-  const pairLivePhotos = async () => {
-    if (busy || pairable.length === 0) return;
-    setBusy(true);
-    clearOutcome();
-    try {
-      let paired = 0;
-      let rewritten = 0;
-      for (const { folder: f } of pairable) {
-        const result = await pairLiveClips(f);
-        if (!result.ok || !result.data) {
-          setOutcome({ ok: false, text: refusalSentence(result, tCore) ?? t('settings.mediaPage.pairFailed') });
-          await refresh();
-          return;
-        }
-        paired += result.data.paired.length;
-        rewritten += result.data.rewritten;
-        const byFrom = new Map(result.data.paired.map((m) => [m.from, m.to]));
-        adoptConfigChange(result.data, (p) => byFrom.get(p) ?? null, () => null);
-      }
-      const refsText = rewritten > 0 ? ` ${t('settings.mediaPage.placesUpdated', { count: rewritten })}` : '';
-      await finish({ ok: true, text: t('settings.mediaPage.paired', { count: paired }) + refsText });
-    } catch (err) {
-      if (!isSessionExpired(err)) setOutcome({ ok: false, text: t('settings.mediaPage.pairFailed') });
-    } finally {
-      setBusy(false);
-    }
-  };
-
-  /** Move the selection into a folder; the server rewrites every reference. */
-  const moveSelected = async (directory: string) => {
-    const paths = [...selected];
-    if (paths.length === 0 || busy) return;
-    // A Live Photo's clip goes with its picture, and the question says so.
-    const clips = picturesWithClips(paths, items.map((item) => item.path));
-    const moveMessage = t('settings.mediaPage.moveMessage', { count: paths.length });
-    const confirmed = await useConfirmStore.getState().confirm({
-      title: t('settings.mediaPage.moveTitle', { count: paths.length }),
-      message: clips > 0 ? `${moveMessage} ${t('settings.mediaPage.clipsGoToo', { count: clips })}` : moveMessage,
-      confirmLabel: t('settings.mediaPage.moveConfirm'),
-      variant: 'primary',
-    });
-    if (!confirmed) return;
-    setBusy(true);
-    clearOutcome();
-    try {
-      const result = await moveLibraryFiles(paths, directory);
-      if (!result.ok || !result.data) {
-        setOutcome({ ok: false, text: refusalSentence(result, tCore) ?? t('settings.mediaPage.moveFailed') });
-        return;
-      }
-      setSelected(new Set());
-      const byFrom = new Map(result.data.moved.map((m) => [m.from, m.to]));
-      adoptConfigChange(result.data, (p) => byFrom.get(p) ?? null, () => null);
-      // Counted as the family chose them: a clip that went with its picture is not one more file.
-      const chosen = new Set(paths);
-      const movedText = t('settings.mediaPage.moved', { count: result.data.moved.filter((m) => chosen.has(m.from)).length });
-      const refsText = result.data.rewritten > 0
-        ? ` ${t('settings.mediaPage.placesUpdated', { count: result.data.rewritten })}`
-        : '';
-      // Each slideshow's last picture stays where it was, so no wall goes blank.
-      setRefused(result.data.kept.map((k) => keptFile(t, k.path, k.usage)));
-      await finish({ ok: true, text: movedText + refsText });
-    } catch (err) {
-      if (!isSessionExpired(err)) setOutcome({ ok: false, text: t('settings.mediaPage.moveFailed') });
-    } finally {
-      setBusy(false);
-    }
-  };
-
-  const submitFolderForm = async () => {
-    if (!folderForm || busy) return;
-    const name = folderForm.name.trim();
-    if (!name) return;
-    setBusy(true);
-    clearOutcome();
-    try {
-      if (folderForm.mode === 'create') {
-        // A new folder goes under the folder being viewed, so the chips read
-        // as a tree; at the top level (or All) it goes at the top level.
-        const result = await createLibraryFolder(name, currentFolder ?? undefined);
-        if (!result.ok || !result.data) {
-          setOutcome({ ok: false, text: refusalSentence(result, tCore) ?? t('settings.mediaPage.createFolderFailed') });
-          return;
-        }
-        setFolderForm(null);
-        setFolder(result.data.path);
-        await finish({ ok: true, text: t('settings.mediaPage.folderCreated', { name: result.data.path }) });
-      } else if (currentFolder) {
-        const result = await renameLibraryFolder(currentFolder, name);
-        if (!result.ok || !result.data) {
-          setOutcome({ ok: false, text: refusalSentence(result, tCore) ?? t('settings.mediaPage.renameFolderFailed') });
-          return;
-        }
-        setFolderForm(null);
-        setFolder(result.data.to);
-        const { from, to } = result.data;
-        const prefix = `${from}/`;
-        adoptConfigChange(
-          result.data,
-          (p) => (p.startsWith(prefix) ? to + p.slice(from.length) : null),
-          (f) => (f === from ? to : f.startsWith(prefix) ? to + f.slice(from.length) : null),
-        );
-        const refsText = result.data.rewritten > 0
-          ? ` ${t('settings.mediaPage.placesUpdated', { count: result.data.rewritten })}`
-          : '';
-        await finish({ ok: true, text: t('settings.mediaPage.folderRenamed', { name: result.data.to }) + refsText });
-      }
-    } catch (err) {
-      if (!isSessionExpired(err)) {
-        setOutcome({ ok: false, text: t(folderForm.mode === 'create' ? 'settings.mediaPage.createFolderFailed' : 'settings.mediaPage.renameFolderFailed') });
-      }
-    } finally {
-      setBusy(false);
-    }
-  };
-
-  const deleteCurrentFolder = async () => {
-    if (!currentFolder || busy) return;
-    const confirmed = await useConfirmStore.getState().confirm({
-      title: t('settings.mediaPage.deleteFolderTitle', { name: currentFolder }),
-      message: t('settings.mediaPage.deleteFolderMessage'),
-      confirmLabel: t('settings.mediaPage.deleteConfirm'),
-      variant: 'danger',
-    });
-    if (!confirmed) return;
-    setBusy(true);
-    clearOutcome();
-    try {
-      const result = await deleteLibraryFolder(currentFolder);
-      if (!result.ok) {
-        setOutcome({ ok: false, text: refusalSentence(result, tCore) ?? t('settings.mediaPage.deleteFolderFailed') });
-        return;
-      }
-      setFolder('all');
-      await finish({ ok: true, text: t('settings.mediaPage.folderDeleted', { name: currentFolder }) });
-    } catch (err) {
-      if (!isSessionExpired(err)) setOutcome({ ok: false, text: t('settings.mediaPage.deleteFolderFailed') });
-    } finally {
-      setBusy(false);
-    }
-  };
 
   const chipClass = (on: boolean) => clsx(
     'rounded-full border px-3 py-1 text-[11.5px] font-semibold transition-colors',
@@ -746,13 +444,7 @@ export default function MediaLibraryPage() {
         type="file"
         className="hidden"
         data-testid="media-replace-input"
-        onChange={(e) => {
-          const file = e.target.files?.[0];
-          const target = replaceTargetRef.current;
-          e.target.value = '';
-          replaceTargetRef.current = null;
-          if (file && target) void replaceFile(target, file);
-        }}
+        onChange={onReplacementPicked}
       />
 
       <div className="mb-1.5 flex flex-wrap items-center gap-2.5">

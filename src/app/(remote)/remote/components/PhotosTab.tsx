@@ -12,7 +12,8 @@ import {
   renameLibraryFolder,
 } from '@/lib/library-client';
 import { MEDIA_SORTERS, type MediaInventory, type MediaInventoryItem } from '@/lib/media-inventory';
-import { blockedRemovals, removalBlocksByFile, type MediaUse, type SlideshowFolder } from '@/lib/media-usage';
+import { removalBlocksByFile, type MediaUse, type SlideshowFolder } from '@/lib/media-usage';
+import { keptReasons, neighbourAfterRemoval, planLibraryDelete } from '@/lib/library-outcomes';
 import { photoFolders, wallName, wallsShowing, type PhotoFolder } from '@/lib/media-folders';
 import { folderOf } from '@/lib/media-paths';
 import { LIBRARY_PICKER_ACCEPT, mediaKindOf } from '@/lib/media-formats';
@@ -282,12 +283,8 @@ export default function PhotosTab({ directory }: { directory: string }) {
     });
   }, []);
   const closeViewer = useCallback(() => setViewing(null), []);
-  /** The photo to show once `path` leaves the folder: the next one, else the one before. */
-  const neighbourOf = (path: string): string | null => {
-    const at = visible.findIndex((item) => item.path === path);
-    if (at === -1) return null;
-    return visible[at + 1]?.path ?? visible[at - 1]?.path ?? null;
-  };
+  /** The photo to show once `path` leaves the folder. */
+  const neighbourOf = (path: string): string | null => neighbourAfterRemoval(visible, path);
 
   const factsFor = useCallback((item: MediaInventoryItem): PhotoFacts => {
     const uses = usage[item.path] ?? [];
@@ -344,13 +341,7 @@ export default function PhotosTab({ directory }: { directory: string }) {
    * was its last picture; anything else means a screen uses it on its own.
    */
   const keptSentence = (kept: readonly (readonly MediaUse[])[], when: 'before' | 'after'): string => {
-    const lastUses: MediaUse[] = [];
-    let alone = 0;
-    for (const uses of kept) {
-      const last = uses.find((use) => use.kind === 'slideshow');
-      if (last) lastUses.push(last);
-      else alone += 1;
-    }
+    const { lastUses, alone } = keptReasons(kept);
     const parts: string[] = [];
     if (lastUses.length > 0) {
       const walls = wallsOfUses(lastUses);
@@ -364,11 +355,8 @@ export default function PhotosTab({ directory }: { directory: string }) {
 
   /** A delete of `paths` judged by the hub's own rule before asking: what goes, and why the rest stays. */
   const deletePlan = (paths: string[]): { going: string[]; stays: string | null } => {
-    const blocked = blockedRemovals(usage, paths, 'delete');
-    return {
-      going: paths.filter((path) => !blocked.has(path)),
-      stays: blocked.size > 0 ? keptSentence([...blocked.values()], 'before') : null,
-    };
+    const { going, blocked } = planLibraryDelete(usage, paths);
+    return { going, stays: blocked.length > 0 ? keptSentence(blocked, 'before') : null };
   };
 
   const runDelete = async (paths: string[], from: 'select' | 'viewer') => {

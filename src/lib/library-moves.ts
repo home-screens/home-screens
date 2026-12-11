@@ -10,6 +10,7 @@ import { ROTATION_FILE_RE, fileNameOf, folderOf } from '@/lib/media-paths';
 import { clipIndex, unpairedLiveClips } from '@/lib/media-formats';
 import type { ScreenConfiguration } from '@/types/config';
 import { RefusalError, type RefusalParams } from '@/lib/refusal';
+import { movedFilesMap, renamedFolderMap } from '@/lib/library-outcomes';
 
 /**
  * Moving files between folders and renaming folders, with the config
@@ -248,8 +249,8 @@ export async function moveLibraryFiles(files: string[], directory: string): Prom
         await rollback();
         throw err;
       }
-      const byFrom = new Map(moving.map((m) => [m.from, m.to]));
-      const result = rewriteMediaRefs(current, (p) => byFrom.get(p) ?? null, () => null);
+      const map = movedFilesMap(moving);
+      const result = rewriteMediaRefs(current, map.file, map.folder);
       rewritten = result.changed;
       return result.config;
     });
@@ -299,8 +300,8 @@ export async function pairLiveClips(directory: string): Promise<PairResult> {
       for (const step of done.splice(0).reverse()) await moveNoClobber(step.absTo, step.absFrom).catch(() => { /* best effort */ });
       throw err;
     }
-    const byFrom = new Map(done.map((step) => [step.from, step.to]));
-    const result = rewriteMediaRefs(current, (p) => byFrom.get(p) ?? null, () => null);
+    const map = movedFilesMap(done);
+    const result = rewriteMediaRefs(current, map.file, map.folder);
     rewritten = result.changed;
     return result.config;
   });
@@ -369,7 +370,6 @@ export async function renameLibraryFolder(current: string, newName: string): Pro
   }
 
   const files = await listFilesUnder(absFrom, from);
-  const prefix = `${from}/`;
   let renamed = false;
   let rewritten = 0;
   let previousRevision = '';
@@ -379,11 +379,8 @@ export async function renameLibraryFolder(current: string, newName: string): Pro
       previousRevision = configRevision(config);
       await fs.rename(absFrom, absTo);
       renamed = true;
-      const result = rewriteMediaRefs(
-        config,
-        (p) => (p.startsWith(prefix) ? to + p.slice(from.length) : null),
-        (folder) => (folder === from ? to : folder.startsWith(prefix) ? to + folder.slice(from.length) : null),
-      );
+      const map = renamedFolderMap(from, to);
+      const result = rewriteMediaRefs(config, map.file, map.folder);
       rewritten = result.changed;
       return result.config;
     });
