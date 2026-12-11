@@ -6,8 +6,8 @@ import type { ModuleInstance, ScreenConfiguration } from '@/types/config';
 
 /**
  * Editor-mounted state providers (`EditorStateProviderLayer` +
- * `useEditorSharedState`): the whole conditions loop — reference a key,
- * demand it, publish it, judge it — works inside a single editor tab with NO
+ * `useEditorSharedState`): the whole conditions loop (reference a key,
+ * demand it, publish it, judge it) works inside a single editor tab with NO
  * display page open anywhere. The fixture plugin's `stateProvider` publishes
  * every demanded key with 'on' into the editor tab's own bus, and every
  * verdict surface falls back to that bus because the per-test display ids
@@ -34,7 +34,7 @@ test('condition verdicts go live from the editor tab itself, no display running'
   seedFixturePlugin(sandboxDir, { stateProvider: true });
 
   // Two conditions on the same provider-published key: 'on' matches what the
-  // fixture provider publishes, 'off' cannot — one met chip, one unmet chip.
+  // fixture provider publishes, 'off' cannot: one met chip, one unmet chip.
   const mod = textModule('GATED', {
     visibility: {
       conditions: [
@@ -50,7 +50,7 @@ test('condition verdicts go live from the editor tab itself, no display running'
   await page.getByRole('button', { name: 'Conditions' }).click();
 
   // Demand flows from the draft config to the in-tab provider, which
-  // publishes within one effect pass — the chips only wait on React, not on
+  // publishes within one effect pass: the chips only wait on React, not on
   // any heartbeat/poll cycle, but keep the generous timeout of the seeded
   // verdict specs for slow CI.
   await expect(page.locator('[data-condition-verdict="met"]')).toBeVisible({ timeout: 10_000 });

@@ -7,7 +7,7 @@ import { baseConfig, makeScreen } from '../helpers/config-fixtures';
 import { buildModuleInstance } from '../helpers/module-fixtures';
 
 /**
- * /remote meal-planning — UI-CRUD + persistence round-trip against meals.json.
+ * /remote meal-planning: UI-CRUD + persistence round-trip against meals.json.
  * Shape/normalization/prune semantics are covered at the lib level
  * (src/lib/__tests__/meal-data.test.ts, meal-constants.test.ts); these specs
  * drive the real MealsTab views and assert the writes reach disk the way the
@@ -190,7 +190,7 @@ test('unchecking a grocery item round-trips', async ({ page, request }) => {
   await openMeals(page);
   await page.getByRole('tab', { name: 'Grocery' }).click();
 
-  // Tapping an already-checked item clears it — POST /api/meals/grocery toggles.
+  // Tapping an already-checked item clears it: POST /api/meals/grocery toggles.
   await page.getByRole('checkbox', { name: /Tortillas/ }).click();
 
   await expect
@@ -304,7 +304,7 @@ test('removing a planned meal from a slot round-trips', async ({ page, request }
 test('week navigation shows the plan slice for the viewed week', async ({ page, request }) => {
   // One meal planned this week, one exactly a week out. A week is 7 days, so
   // whatever weekStartDay is in effect, today sits in the current window and
-  // today+7 sits in the next — the two never share a window. Pin sunday anyway
+  // today+7 sits in the next: the two never share a window. Pin sunday anyway
   // so the fixture is self-describing.
   await seedMeals(request, {
     savedMeals: [
@@ -325,7 +325,7 @@ test('week navigation shows the plan slice for the viewed week', async ({ page, 
   await expect(page.getByText('This Week Supper')).toBeVisible();
   await expect(page.getByText('Next Week Supper')).toHaveCount(0);
 
-  // Advance one week — the slice swaps to next week's entry.
+  // Advance one week: the slice swaps to next week's entry.
   await page.getByRole('button', { name: 'Next week' }).click();
   await expect(page.getByText('Next Week Supper')).toBeVisible();
   await expect(page.getByText('This Week Supper')).toHaveCount(0);

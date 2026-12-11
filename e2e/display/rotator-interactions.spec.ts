@@ -13,7 +13,7 @@ import { SETTLE_MS } from '../helpers/timing';
  * (single tap = navigate + reset timer, double-tap = pause/resume), the
  * pause auto-resume / opt-out settings, plugin-driven navigation events, and
  * the screen-set-switch reset. These exercise ScreenRotator's `handleDotClick`
- * / `useScreenRotationTimer` / `pluginEventBus` wiring — see
+ * / `useScreenRotationTimer` / `pluginEventBus` wiring, see
  * src/components/display/ScreenRotator.tsx.
  *
  * Selectors are anchored to the component's real accessibility contract:
@@ -24,7 +24,7 @@ import { SETTLE_MS } from '../helpers/timing';
  * Timing is the subject of several assertions, so durations are kept short and
  * every timing claim is proven with a bounded negative wait ("did not advance
  * early") followed by a positive expect with generous slack ("did advance
- * later") — never an exact deadline.
+ * later"), never an exact deadline.
  */
 
 /** Three distinctly-labelled screens; ids match the pagination order. */
@@ -70,13 +70,13 @@ test('a single tap on a dot navigates to that screen, moves aria-current, and re
 
   // "Did not advance early": A's pre-tap deadline was ~300ms after the tap; a
   // 1000ms hold sails well past it. C is still shown and its wrap-target A has
-  // not mounted — proof the old schedule was discarded.
+  // not mounted: proof the old schedule was discarded.
   await page.waitForTimeout(1000);
   await expect(page.getByText(C, { exact: true })).toBeVisible();
   await expect(page.getByText(A, { exact: true })).toHaveCount(0);
 
   // "Did advance later": the reset granted C a fresh full interval, after which
-  // it wraps to A. Generous timeout — no exact deadline is asserted.
+  // it wraps to A. Generous timeout: no exact deadline is asserted.
   await expect(page.getByText(A, { exact: true })).toBeVisible({ timeout: 4000 });
 });
 
@@ -87,7 +87,7 @@ test('a single tap on a dot navigates to that screen, moves aria-current, and re
 test('double-tapping the active dot pauses rotation; double-tapping again resumes it', async ({ page, request }) => {
   await renderOnDisplay(page, request, baseConfig({
     screens: threeScreens(),
-    // Frozen interval — this test is about the pause toggle, not auto-advance.
+    // Frozen interval: this test is about the pause toggle, not auto-advance.
     settings: { rotationIntervalMs: 3_600_000 },
   }));
   await expect(page.getByText(A, { exact: true })).toBeVisible();
@@ -131,7 +131,7 @@ test('pauseTimeoutSeconds:0 keeps the rotator paused past a normal timeout windo
   await page.locator('button[aria-current="true"]').dblclick();
   await expect(page.getByTestId('pause-pill')).toBeVisible();
 
-  // 0 means "stay paused indefinitely" — no auto-resume timer is armed. Hold
+  // 0 means "stay paused indefinitely": no auto-resume timer is armed. Hold
   // past a window that a small non-zero timeout would have resumed within.
   await page.waitForTimeout(3000);
   await expect(page.getByTestId('pause-pill')).toBeVisible();
@@ -144,7 +144,7 @@ test('pauseEnabled:false makes double-tapping the active dot a no-op', async ({ 
   }));
   await expect(page.getByText(A, { exact: true })).toBeVisible();
 
-  // With the feature disabled, handleDotClick never toggles pause — the
+  // With the feature disabled, handleDotClick never toggles pause: the
   // double-tap collapses to same-index navigation with no visible effect.
   await page.locator('button[aria-current="true"]').dblclick();
   await page.waitForTimeout(SETTLE_MS);
@@ -429,7 +429,7 @@ test('activating a profile mid-session keeps the showing screen, drops the rest 
   await expect(page.getByTestId('pause-pill')).toBeVisible();
 
   // Activate the profile mid-session. useLiveConfig picks up the PUT within its
-  // 3s poll; the resolved screen set becomes [A, B] — a different screenKey.
+  // 3s poll; the resolved screen set becomes [A, B]: a different screenKey.
   // B is still in the set, so the wall stays on it (no flash to A); the pause
   // is a hard reset on any set change.
   config.settings.activeProfile = 'subset';

@@ -13,7 +13,7 @@ import type { ModuleInstance } from '@/types/config';
  * (`repeat(auto-fit, minmax(Nem, 1fr))`) precisely so cards that wrap onto a
  * second row line up with the cards above them. The flex-wrap layout it
  * replaced sized every card to its own content and centred a short final row,
- * so a 5-symbol wrap produced ragged columns — which is what these bounding-box
+ * so a 5-symbol wrap produced ragged columns, which is what these bounding-box
  * assertions pin down. Stock-ticker and crypto render through the same
  * component, so one surface covers both.
  *
@@ -23,7 +23,7 @@ import type { ModuleInstance } from '@/types/config';
  * boxes), and the shared fixture's two-symbol shape is asserted elsewhere.
  */
 
-/** Five symbols — a prime count, so the last row is short for any column count
+/** Five symbols: a prime count, so the last row is short for any column count
  *  from 2 to 4, and prices of visibly different widths so content-sized cards
  *  could never accidentally line up.
  *
@@ -31,7 +31,7 @@ import type { ModuleInstance } from '@/types/config';
  *  upstream shape, and a symbol whose history is unavailable really does come
  *  back bare). That makes its card's NATURAL height shorter than its row
  *  neighbours', which is what gives the stretch/centring assertions something
- *  to detect — with five identical card shapes they would hold under any
+ *  to detect: with five identical card shapes they would hold under any
  *  layout. */
 const FIVE_STOCKS = {
   stocks: [
@@ -54,7 +54,7 @@ function cardsTicker(): ModuleInstance {
 }
 
 /** A rendered FinancialCard, addressed by its own content (every card holds a
- *  tabular-nums price span) rather than by the container's layout classes — so
+ *  tabular-nums price span) rather than by the container's layout classes, so
  *  these assertions measure geometry and would still find the cards under any
  *  other layout technique, including the flex-wrap one this replaced. */
 const CARD = 'div:has(> span.tabular-nums)';

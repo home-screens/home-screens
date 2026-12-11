@@ -11,7 +11,7 @@ const REPO_ROOT = path.resolve(__dirname, '..', '..');
  * with cwd=sandbox reads real source/build files through the symlinks while
  * every data write stays in the sandbox. Same technique as vitest.setup.ts.
  *
- * Keys may be nested paths (e.g. `plugins/foo/dist/bundle.js`) — intermediate
+ * Keys may be nested paths (e.g. `plugins/foo/dist/bundle.js`): intermediate
  * directories are created automatically. A string value is written verbatim
  * (for non-JSON assets like plugin bundles); any other value is JSON-encoded.
  */
@@ -26,7 +26,7 @@ export function createSandbox(dataFiles: Record<string, unknown> = {}): string {
   // `public/` gets the same protection as `data/`: user-uploaded media lives
   // in public/backgrounds, and a symlinked public/ would send E2E uploads,
   // folder deletes, and import downloads into the REAL library (2026-07-09
-  // incident — a unit test's fs.rm through the vitest twin of this symlink
+  // incident: a unit test's fs.rm through the vitest twin of this symlink
   // wiped public/backgrounds). Static assets stay readable via per-child
   // symlinks; `backgrounds` starts empty and sandbox-local, with only its
   // git-tracked children linked in.

@@ -37,14 +37,14 @@ CREATE TABLE IF NOT EXISTS beacons (
   plugin_count       INTEGER,
 
   -- Multi-display (beacon v2+; NULL on v1 rows)
-  display_count          INTEGER,  -- 0 = legacy single-display mode, else # of registered displays
+  display_count          INTEGER,  -- 0 = single-display mode, else # of registered displays
   displays               TEXT,     -- JSON array of {w,h,transform,screenCount,moduleCount,...}
   has_owned_screens      INTEGER,  -- 0/1, any display uses owned `screens`
   has_legacy_screen_ids  INTEGER,  -- 0/1, any display still uses deprecated `screenIds` pool
   has_owned_profiles     INTEGER,  -- 0/1, any display uses owned `profiles`
   has_settings_override  INTEGER,  -- 0/1, any display carries a non-empty `settings` override block
 
-  -- Installed plugins (beacon v4+; NULL on pre-v4 rows — "unknown", not "none")
+  -- Installed plugins (beacon v4+; NULL on pre-v4 rows: "unknown", not "none")
   plugins          TEXT,  -- JSON array of {id,version,enabled}; side-loaded plugins arrive anonymized as id 'external'
 
   -- Raw payload for forward compatibility

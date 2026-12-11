@@ -556,7 +556,7 @@ export const NEWS_FINANCE_VARIANTS: ConfigVariant[] = [
   },
   {
     // Week-only charts colored by the week's move (both red in this stub,
-    // while their day changes are positive). Shaded is required — classic
+    // while their day changes are positive). Shaded is required: classic
     // keeps the day color for every chart. Count 2 (not 4) pins week-only.
     type: 'stock-ticker', name: 'sparkline-mode-week', kind: 'networked', stubKey: 'stocks',
     stubBody: STOCKS_WEEK_RED,

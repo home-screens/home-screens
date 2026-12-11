@@ -6,7 +6,7 @@ import { PNG_1X1 } from './library';
 /**
  * Network stubbing for display-module data. All module data is fetched
  * client-side (useSharedDisplayData + useFetchData), so `page.route`
- * intercepts every request at the browser boundary — the app is left
+ * intercepts every request at the browser boundary: the app is left
  * unmodified and no request escapes to a real upstream.
  *
  * Each stub key maps to a fixture JSON file under e2e/fixtures/module-data/
@@ -89,7 +89,7 @@ export interface StubOptions {
   overrides?: Record<string, Override>;
   /**
    * Abort requests to any non-app host (anything not on 127.0.0.1 / localhost)
-   * so a real upstream — rain-map tiles, an <iframe> src — never loads and the
+   * so a real upstream, rain-map tiles, an <iframe> src, never loads and the
    * test proves the module made no external call. Default: true. Aborted hosts
    * are collected in the returned handle's `externalHits`.
    */
@@ -139,7 +139,7 @@ export async function stubModuleData(page: Page, opts: StubOptions = {}): Promis
       }
       try {
         handle.externalHits.push(new URL(url).host);
-      } catch { /* unparseable — still block */ }
+      } catch { /* unparseable, still block */ }
       return route.abort();
     });
   }

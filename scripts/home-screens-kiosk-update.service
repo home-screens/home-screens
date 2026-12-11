@@ -5,7 +5,7 @@ Wants=network-online.target
 
 [Service]
 Type=oneshot
-# Exit 10 means "an update was applied" — a success, not a failure.
+# Exit 10 means "an update was applied": a success, not a failure.
 SuccessExitStatus=10
 ExecStart=/opt/home-screens/current/scripts/kiosk-update.sh --restart-if-advised --timeout 30
 # Runs as the kiosk user (set by a User= drop-in written at install time,

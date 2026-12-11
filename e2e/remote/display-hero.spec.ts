@@ -9,9 +9,9 @@ import { postDisplayStatus } from '../helpers/display';
  * Asleep) driven purely by the display's last-posted status heartbeat.
  *
  * Each test targets its own named display so its heartbeat lands in that
- * display's statusMap slot. A lingering asleep/dimmed status in the legacy
- * `__default__` slot would poison other specs sharing the worker, so — like the
- * wake test in remote.spec.ts — these never post non-active states to it.
+ * display's statusMap slot. A lingering asleep/dimmed status in the default
+ * `__default__` slot would poison other specs sharing the worker, so, like the
+ * wake test in remote.spec.ts, these never post non-active states to it.
  */
 
 /** A single-entry display registry; the remote polls displays[0] under the default 'all' target. */

@@ -17,7 +17,7 @@ import type { FullscreenTypographySize } from '@/types/config';
  * space, which is what this does.
  *
  * The regression: `TOP` (callout headroom) and `AXIS` (hour labels) scale with
- * the typography ratio `r`, while `VH` shrinks — `renderedH` follows `u`, and
+ * the typography ratio `r`, while `VH` shrinks: `renderedH` follows `u`, and
  * the fit loop shrinks `u` as type grows. At 4x-large in landscape the bands
  * wanted 122 units of a 93-unit box, so `CH` and `PB` bottomed out on their
  * floors and the temperature band ran straight through the hour labels. All

@@ -9,7 +9,7 @@ import type { Screen, ScreenConfiguration } from '@/types/config';
  *
  * Alerts scale with the VIEWPORT (fit = min(vw/1080, vh/540), times the
  * `alerts.scale` knob) so a banner holds a constant fraction of any panel:
- * 86% wide with 30px titles at the reference 1080 width — sizes for a wall,
+ * 86% wide with 30px titles at the reference 1080 width: sizes for a wall,
  * not a phone. An urgent alert is one full-width bar at the top edge, and the
  * canvas is pushed down under it so it never covers the clock.
  * The regressions pinned here, measured before the fix:
@@ -66,7 +66,7 @@ const dismiss = (page: Page) => page.getByTestId('alert-dismiss').first();
  * Wait out the 0.3s `alert-slide-in` before measuring.
  *
  * While it runs the banner carries a live transform matrix, and
- * getBoundingClientRect() resolves through that matrix in float32 — so the
+ * getBoundingClientRect() resolves through that matrix in float32, so the
  * 44px dismiss target reads 44 ± 4e-6 depending on the frame. Sampling every
  * frame of one animation showed 5 of 181 readings just under 44, which is
  * exactly the rate at which the `>= MIN_TAP` assertion used to fail. These

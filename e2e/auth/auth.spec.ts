@@ -51,13 +51,13 @@ test('enable a password via the API', async ({ request }) => {
  *
  * This matters more on /login than anywhere else: `translate()` returns the
  * key on a miss, and while the page is checking auth its entire content is
- * one string — a post-mount fetch renders a blank screen with the literal
+ * one string: a post-mount fetch renders a blank screen with the literal
  * `login.checkingAuth` centered on it.
  */
 test('login renders localized copy with no i18n fetch available', async ({ page }) => {
   await page.route('**/api/i18n/**', (route) => route.abort());
   // Hold the status check open so the page stays in its checking branch long
-  // enough to assert on — that branch is where a missing dictionary shows.
+  // enough to assert on: that branch is where a missing dictionary shows.
   await page.route('**/api/auth/status', async (route) => {
     await new Promise((resolve) => setTimeout(resolve, 1200));
     await route.continue();
@@ -105,7 +105,7 @@ test('a tampered session cookie is rejected and bounces to /login', async ({ pag
   // Sessions are HMAC-signed with the server's cookieSecret, which the spec can't
   // read, so a genuinely-expired-but-valid cookie can't be forged here. The
   // reachable equivalent: a cookie whose signature doesn't verify must be treated
-  // exactly like no session — verifySession returns null, the editor's config
+  // exactly like no session: verifySession returns null, the editor's config
   // fetch 401s, and editorFetch bounces to /login.
   await context.addCookies([
     { name: 'hs-session', value: 'Zm9yZ2Vk.bm90LWEtdmFsaWQtc2ln', url: baseURL },
@@ -135,7 +135,7 @@ test('remote redirects to login when signed out', async ({ page }) => {
 test('the display page still renders when signed out', async ({ page }) => {
   // Page-level exemption: the proxy gates /editor and /remote but NOT /display,
   // and GET /api/config is unauthenticated, so the kiosk view keeps rendering
-  // with no session. (The display *API* — /api/display/* — is token-gated; that
+  // with no session. (The display *API*, /api/display/*, is token-gated; that
   // enforcement lives in enforcement.spec.ts.) The server booted with the
   // default baseConfig screen, whose text module reads "E2E HOME SCREEN".
   await page.goto('/display');
@@ -224,7 +224,7 @@ test('login rate limiter returns 429 after repeated failures (must run last)', a
   const ctx = await playwright.request.newContext({ baseURL: server.baseURL });
   // Bucket the failures under a fake X-Forwarded-For IP (TEST-NET-3, reserved).
   // The e2e server trusts the loopback proxy (HS_TRUSTED_PROXIES in server.ts),
-  // so the login limiter keys on this IP instead of the real 127.0.0.1 peer —
+  // so the login limiter keys on this IP instead of the real 127.0.0.1 peer,
   // leaving the shared peer bucket clean for enforcement.spec.ts, which reuses
   // this worker's server and would otherwise be 429'd here (the limiter's 15min
   // window has no in-band reset once tripped).

@@ -3,7 +3,7 @@
 # waits for the hub to respond, then launches Chromium pointed at the hub.
 #
 # This file used to be a heredoc inside install.sh, which meant every Pi
-# froze its launcher at flash time — a Pi installed in March never gained a
+# froze its launcher at flash time: a Pi installed in March never gained a
 # Chromium flag added in June. It is now a real repo file so the hub can
 # serve it back to spokes through /api/display/kiosk-bundle (see
 # scripts/kiosk-update.sh). Keep it self-contained: it is copied to
@@ -20,7 +20,7 @@
 #   2. Otherwise launch chromium with a local "Connecting…" splash and start a
 #      background watcher. The watcher polls the hub; the moment it answers it
 #      sends SIGTERM to chromium. labwc's autologin cycle then restarts the
-#      whole stack and we re-enter this script — this time the immediate health
+#      whole stack and we re-enter this script: this time the immediate health
 #      check succeeds and we open DISPLAY_URL directly.
 #
 # This pattern relies on the existing labwc-restart-on-exit cycle from the
@@ -77,7 +77,7 @@ if [ "${HUB_UP}" = "true" ] && [ -z "${HS_KIOSK_RELAUNCHED:-}" ]; then
     UPDATE_RC=0
     "${UPDATER}" --timeout 20 || UPDATE_RC=$?
     if [ "${UPDATE_RC}" -eq 10 ]; then
-      echo "[kiosk-launcher] display software updated — relaunching" >&2
+      echo "[kiosk-launcher] display software updated: relaunching" >&2
       export HS_KIOSK_RELAUNCHED=1
       # "$0" rather than a literal name: the updater just replaced this file
       # by rename, so re-execing the same path picks up the new script.

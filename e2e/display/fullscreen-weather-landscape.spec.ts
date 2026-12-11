@@ -17,7 +17,7 @@ const VIEWS: FullscreenWeatherView[] = ['panorama', 'strip', 'almanac', 'ambient
  * off the bottom by 309px (137px at 1280x800) and could not be rescued: its
  * `minmax(min-content, ...)` grid rows floor the bento above the canvas
  * height, so `useFitScale` correctly bottoms out rather than fitting. Panorama
- * did not overflow but rendered as a stretched portrait — seven full-width
+ * did not overflow but rendered as a stretched portrait: seven full-width
  * bands, 7-day tracks 1600px wide, and half a screen of dead air in the hero.
  *
  * Each view now picks an arrangement from `scale.orientation`. These specs
@@ -175,7 +175,7 @@ test.describe('every view fits a landscape canvas', () => {
 /**
  * Landscape does not need a landscape display. The module reads orientation
  * off its own box, so shrinking a fullscreen module on a portrait display
- * until it is wider than tall flips it to the two-column arrangement — with
+ * until it is wider than tall flips it to the two-column arrangement, with
  * a much smaller `bu`, and a left column too narrow for the hero at any
  * typography size above medium. That is how the column overflow was found,
  * and it has to hold however the box got its shape.
@@ -200,7 +200,7 @@ test.describe('a module resized into landscape on a portrait display', () => {
 });
 
 /**
- * Orientation is derived from the rendered box, with ties going to portrait —
+ * Orientation is derived from the rendered box, with ties going to portrait:
  * a square canvas reads correctly as a vertical stack, and splitting it leaves
  * both columns too narrow for the charts.
  */
@@ -221,7 +221,7 @@ test.describe('orientation follows the canvas', () => {
  * The arrangement has to actually change, not just fit.
  *
  * Overflow assertions alone would pass on a portrait stack that happened to
- * be short enough — which is exactly the state Panorama shipped in. These
+ * be short enough, which is exactly the state Panorama shipped in. These
  * assert the geometry that makes landscape landscape, so a refactor that
  * collapses it back to a stack fails here rather than on someone's wall.
  */
@@ -271,7 +271,7 @@ test.describe('landscape panorama is two columns', () => {
 
 /**
  * The ribbon reconstructs its own rendered width to keep its viewBox aspect
- * honest, and landscape changed that arithmetic — the card sits in the
+ * honest, and landscape changed that arithmetic: the card sits in the
  * right-hand column rather than spanning the canvas. Get it wrong and
  * `preserveAspectRatio="none"` stretches every label.
  *
@@ -311,7 +311,7 @@ test.describe('the landscape ribbon keeps its labels inside the chart', () => {
  * and the landscape flex rows have to hold the same line on their own.
  *
  * The card count is asserted first. Without it this passes vacuously the
- * moment the selector stops matching — which is the failure mode a geometry
+ * moment the selector stops matching, which is the failure mode a geometry
  * assertion is most prone to, since nothing else in the test would notice.
  */
 test.describe('landscape almanac cards do not collide', () => {

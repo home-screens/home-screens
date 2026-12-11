@@ -10,7 +10,7 @@ import { baseConfig, makeScreen, textModule } from '../helpers/config-fixtures';
  * The whole point of the feature is that keys leave the device only when the
  * user asks, and that a password actually seals them. Both halves have to be
  * checked against a real downloaded file, not against the request that
- * produced it — a bundle that "looks encrypted" but leaks the key in a sibling
+ * produced it: a bundle that "looks encrypted" but leaks the key in a sibling
  * field would pass any assertion made on the API alone.
  */
 
@@ -66,7 +66,7 @@ test.describe('with an editor password set', () => {
   });
 
   // Log in through the page's own context so its cookie jar carries the
-  // session — `page.request` shares it, so config and secret seeding below are
+  // session: `page.request` shares it, so config and secret seeding below are
   // authenticated too.
   test.beforeEach(async ({ page }) => {
     const login = await page.request.post('/api/auth/login', { data: { password: EDITOR_PASSWORD } });
@@ -180,7 +180,7 @@ test.describe('with an editor password set', () => {
   });
 
   /**
-   * A credential section the server rejects outright — hand-edited file,
+   * A credential section the server rejects outright: hand-edited file,
    * truncated download. The client's cheap `encrypted === true` check lets it
    * through, so without handling the returned error code the restore just
    * stops: no message, nothing changed, no way to tell.
@@ -200,7 +200,7 @@ test.describe('with an editor password set', () => {
     await page.getByRole('dialog').getByRole('button', { name: 'Restore', exact: true }).click();
 
     await expect(page.getByText(/keys in this file are damaged/i)).toBeVisible();
-    // And nothing was written — the server rejects before any disk write.
+    // And nothing was written: the server rejects before any disk write.
     await expect
       .poll(async () => (await (await page.request.get('/api/config')).json()).screens[0].id)
       .toBe('s-alpha');
@@ -218,7 +218,7 @@ test.describe('with an editor password set', () => {
     };
 
     // Wait until the editor has finished its own config load before breaking
-    // the endpoint — installing the intercept first would just hang the page
+    // the endpoint: installing the intercept first would just hang the page
     // on "Loading…" and never get us to the restore.
     await expect(page.locator(backupInput)).toBeAttached();
 

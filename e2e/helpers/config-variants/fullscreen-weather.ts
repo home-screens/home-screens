@@ -106,7 +106,7 @@ export const FULLSCREEN_WEATHER_VARIANTS: ConfigVariant[] = [
   },
   {
     // The weather stub carries no minutely payload, so the strip is absent
-    // regardless — this row pins that the toggle never crashes the view.
+    // regardless: this row pins that the toggle never crashes the view.
     type: 'fullscreen-weather', name: 'hide-nowcast', kind: 'networked', stubKey: 'weather',
     config: { view: 'panorama', showNowcast: false },
     expect: async (mod) => {

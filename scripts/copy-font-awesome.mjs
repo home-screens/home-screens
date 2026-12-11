@@ -3,7 +3,7 @@
  * Generate the slim Font Awesome icon-search manifest used by the picker.
  *
  * The CSS and woff2 fonts themselves are imported directly into
- * `app/layout.tsx` from `@fortawesome/fontawesome-free` — Next.js processes
+ * `app/layout.tsx` from `@fortawesome/fontawesome-free`: Next.js processes
  * the @font-face URLs and bundles the fonts as part of the build output,
  * so we don't need to copy them to public/ ourselves.
  *
@@ -42,7 +42,7 @@ async function buildSlimManifest() {
 
     // Collect every free style this icon ships with so the runtime can
     // validate that the user's currently-selected style is supported by
-    // the woff2 — picking a solid-only icon while style is set to
+    // the woff2: picking a solid-only icon while style is set to
     // 'regular' would otherwise render the codepoint as fallback text.
     const styles = [...new Set(free.map((s) => s.style))];
     let kind;
@@ -91,10 +91,10 @@ async function isFaDeclared() {
   // package.json but `node_modules/@fortawesome/fontawesome-free` is missing
   // (corrupted install, broken Docker layer, `npm ci` that didn't complete,
   // a fork that pruned the dep without removing the import in layout.tsx).
-  // The earlier soft-fail masked this — the picker would silently degrade to
+  // The earlier soft-fail masked this: the picker would silently degrade to
   // the curated ~280-icon subset with no build-time signal. Reading
   // package.json lets us tell "declared but missing" (hard fail) apart from
-  // "genuinely not configured" (soft skip — e.g. a downstream fork that
+  // "genuinely not configured" (soft skip, e.g. a downstream fork that
   // intentionally dropped the icon module).
   try {
     const pkg = JSON.parse(await readFile(join(ROOT, 'package.json'), 'utf8'));
@@ -119,7 +119,7 @@ async function main() {
       );
     }
     console.warn(
-      `[copy-font-awesome] ${FA_PKG} is not declared as a dependency — skipping. ` +
+      `[copy-font-awesome] ${FA_PKG} is not declared as a dependency: skipping. ` +
         `Add it to package.json if you want the Icon module's full picker catalog.`,
     );
     return;
@@ -128,7 +128,7 @@ async function main() {
   const { count, version } = await buildSlimManifest();
   await copyLicense();
   console.log(
-    `[copy-font-awesome] OK — Font Awesome ${version}, ${count} free icons indexed.`,
+    `[copy-font-awesome] OK: Font Awesome ${version}, ${count} free icons indexed.`,
   );
 }
 

@@ -12,7 +12,7 @@ import type { TransitionEffect } from '@/types/config';
  * `/api/backgrounds/rotate?screenId=X` (once immediately on mount, then every
  * 60s) and feeds the returned `path` into ScreenRenderer as the screen's
  * background `<img src>`. We stub that endpoint per screen. The rotated paths
- * are plain (non-`/api/`) URLs so `useAuthImage` returns them verbatim — an
+ * are plain (non-`/api/`) URLs so `useAuthImage` returns them verbatim: an
  * `/api/`-served path would be swapped for an opaque blob: URL, defeating the
  * src assertion. The last background test is the exception: real rotation
  * paths ARE `/api/backgrounds/serve?file=...`, and what it asserts is about
@@ -20,8 +20,8 @@ import type { TransitionEffect } from '@/types/config';
  *
  * Screen transitions: driven by the View Transitions API (ScreenRotator's
  * startScreenTransition). Only the current screen is mounted at a time, so a
- * transition is observable structurally — the incoming screen's content enters
- * the DOM and the outgoing screen's leaves — with no need for pixel sampling.
+ * transition is observable structurally: the incoming screen's content enters
+ * the DOM and the outgoing screen's leaves, with no need for pixel sampling.
  * These assert the swap happens and that no effect throws a pageerror.
  */
 

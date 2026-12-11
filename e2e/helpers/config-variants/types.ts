@@ -4,7 +4,7 @@ import type { ModuleType } from '@/types/config';
 /**
  * Config-variant coverage data. The render matrices in modules-static/data.spec
  * exercise only each module's `defaultConfig`, and the view matrix mutates only
- * the view key — so every OTHER rendering-affecting config field is untested at
+ * the view key, so every OTHER rendering-affecting config field is untested at
  * runtime. Each row flips one such field (or a small related cluster) and
  * asserts a content-level marker proving the flip actually changed what renders.
  *
@@ -21,18 +21,18 @@ export interface ConfigVariant {
   /** Short slug for the test title, e.g. 'wifi-mode', 'metric-units'. */
   name: string;
   kind: 'network-free' | 'networked' | 'local-data';
-  /** Stub key (see helpers/stubs.ts STUBS) — networked rows only. */
+  /** Stub key (see helpers/stubs.ts STUBS): networked rows only. */
   stubKey?: string;
   /** Replace the stubKey's response body for this variant (else the shared fixture is used). */
   stubBody?: unknown;
   /**
-   * Additional stub-key overrides beyond the row's own stubKey — for rows
+   * Additional stub-key overrides beyond the row's own stubKey, for rows
    * whose assertion depends on a SECOND data feed the shared fixture can't
    * satisfy (e.g. calendar weather placement needs forecast entries dated
    * today, but the shared weather fixture uses fixed 2099 dates).
    */
   extraStubs?: Record<string, unknown>;
-  /** Which local API to seed before rendering — local-data rows only. */
+  /** Which local API to seed before rendering: local-data rows only. */
   seed?: 'chores' | 'meals' | 'todos' | 'timetables' | 'notes' | 'dayNotes';
   /**
    * Custom payload for the seed PUT (replaces the default CHORE_DATA /
@@ -45,7 +45,7 @@ export interface ConfigVariant {
   /** Family groups seeded with the roster (needs `familyMembers`). */
   familyGroups?: Array<{ id: string; name: string; memberIds: string[] }>;
   /**
-   * Extra modules rendered on the same screen as the variant module — for
+   * Extra modules rendered on the same screen as the variant module, for
    * fields that react to ANOTHER module's runtime output (e.g. greeting's
    * weatherAware suffix consumes the weather module's event-bus publish).
    * Rendered with ids `companion-<i>`.
@@ -54,7 +54,7 @@ export interface ConfigVariant {
   /** Global-settings overrides merged over matrixSettings() (e.g. metric units). */
   settings?: Record<string, unknown>;
   /**
-   * Module box, when the registry's defaultSize cannot show the difference —
+   * Module box, when the registry's defaultSize cannot show the difference:
    * a field that only changes how a module fills a large card is invisible at
    * a small one. Omitted = the registry default.
    */
@@ -63,7 +63,7 @@ export interface ConfigVariant {
   config: Record<string, unknown>;
   /**
    * When true, the row is allowed to hit external hosts (blocked + recorded but
-   * not asserted zero). Only rain-map needs this — it loads basemap/radar tiles
+   * not asserted zero). Only rain-map needs this: it loads basemap/radar tiles
    * from CDNs unconditionally regardless of which field the row exercises.
    */
   allowsExternal?: boolean;

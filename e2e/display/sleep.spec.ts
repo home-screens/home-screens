@@ -10,20 +10,20 @@ import type { SleepSettings } from '@/types/config';
  * Sleep manager, dim, and screensaver behavior on the live display.
  *
  * `useSleepManager` (src/hooks/useSleepManager.ts) drives three display states
- * — active / dimmed / asleep — surfaced through `SleepOverlay` (a fixed
+ * (active / dimmed / asleep) surfaced through `SleepOverlay` (a fixed
  * `z-index: 9997` layer that renders nothing while active). The schedule check
  * runs on a 10s `setInterval` with no immediate first pass, so the overlay only
  * settles into its scheduled state once that interval fires. Both the interval
- * and the schedule comparison read `Date`/`setInterval` in the page's own JS —
+ * and the schedule comparison read `Date`/`setInterval` in the page's own JS,
  * so `page.clock` (installed before navigation) fakes them and lets tests fire
  * the check with `clock.runFor(...)` instead of a real wait. But the 10s
  * interval isn't guaranteed to survive uninterrupted: `useLiveConfig`'s 3s
  * config poll (src/components/display/useLiveConfig.ts) can hand the effect a
  * new `sleep`/`timezone` reference, which tears down and restarts the interval
- * before its first tick — confirmed by instrumenting the hook, where a
+ * before its first tick: confirmed by instrumenting the hook, where a
  * `runFor(10_000)` reliably fired zero ticks. `runFor(31_000)` mirrors the
  * original real-clock tests' 30s margin, giving room for a reset plus a full
- * clean 10s cycle after it — and since it's virtual time, it still resolves in
+ * clean 10s cycle after it, and since it's virtual time, it still resolves in
  * under a second of real wall time. The overlay's 1s opacity transition is a
  * real CSS transition on the compositor, not a page timer, so it still needs a
  * short real poll after the interval fires.
@@ -49,7 +49,7 @@ function sleepSettings(overrides: Partial<SleepSettings>): SleepSettings {
   };
 }
 
-/** The SleepOverlay layer — absent (count 0) while the display is active. */
+/** The SleepOverlay layer: absent (count 0) while the display is active. */
 function overlay(page: Page): Locator {
   return page.locator('div[style*="z-index: 9997"]');
 }
@@ -95,7 +95,7 @@ test('a sleep schedule window containing now blacks out the display', async ({ p
 test('a sleep schedule window that excludes now leaves content visible', async ({ page, request }) => {
   await putConfig(request, baseConfig({
     screens: [makeScreen('s', 'S', [textModule('AWAKE CONTENT')])],
-    // Window starts an hour out and ends three hours out — now is outside it.
+    // Window starts an hour out and ends three hours out: now is outside it.
     settings: { sleep: sleepSettings({ schedule: windowAround(60, 180) }) },
   }));
   await page.clock.install();
@@ -150,7 +150,7 @@ test('a flick on a dimmed display wakes it without changing screens', async ({ p
       makeScreen('b', 'B', [textModule('DIM SWIPE B')]),
     ],
     // Frozen rotation so any screen change could only come from the flick.
-    // wakeHoldMinutes: 0 — the cursor-parking mousemove below counts as
+    // wakeHoldMinutes: 0. The cursor-parking mousemove below counts as
     // activity, and with the default wake hold it would keep the display
     // bright for minutes, so the scheduled dim this test waits for would
     // never arrive. The hold has its own coverage; this test is about the
@@ -165,7 +165,7 @@ test('a flick on a dimmed display wakes it without changing screens', async ({ p
   await expect(page.getByText('DIM SWIPE A')).toBeVisible();
   // Position the cursor BEFORE the display dims: mousemove is a wake-activity
   // event, and a move after dimming races the pointerdown against React
-  // committing the wake — on a slow runner the gate samples 'active' and the
+  // committing the wake: on a slow runner the gate samples 'active' and the
   // flick navigates. A real touch has no such prelude (pointerdown precedes
   // touchstart), so parking the cursor first matches hardware ordering. The
   // fake clock governs Date.now() here too, so the activity timestamp it sets
@@ -177,7 +177,7 @@ test('a flick on a dimmed display wakes it without changing screens', async ({ p
     .toBeGreaterThan(0.5);
 
   // The swipe gate samples displayState at pointerdown, which still reads
-  // 'dimmed' for the very touch that wakes the display — so this qualifying
+  // 'dimmed' for the very touch that wakes the display, so this qualifying
   // flick wakes (via the sleep manager's activity listener) but must not
   // navigate.
   await page.mouse.down();

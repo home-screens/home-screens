@@ -12,7 +12,7 @@ import { removeFolder, seedImage } from '../helpers/library';
  * Safety: system endpoints (`/api/system/stats`, `/api/system/power`) are
  * intercepted at the browser boundary via page.route so the real server never
  * runs a stats gather or a `systemctl restart`. The reboot control is asserted
- * present but NEVER clicked — it maps to a real `sudo reboot`.
+ * present but NEVER clicked: it maps to a real `sudo reboot`.
  */
 
 // A fully-formed /api/system/stats payload matching the SystemStats shape the
@@ -102,7 +102,7 @@ test('theme toggle applies data-theme and persists across reload', async ({ page
   const stored = await page.evaluate(() => localStorage.getItem('hs-theme-remote'));
   expect(stored).toBe('light');
 
-  // Reload — the root layout bootstrap script re-applies data-theme from the
+  // Reload: the root layout bootstrap script re-applies data-theme from the
   // persisted `hs-theme-remote` value before first paint.
   await page.reload();
   await expect
@@ -209,7 +209,7 @@ test('restore-from-file happy path POSTs the bundle to /api/backup', async ({ pa
 test('malformed backup file is rejected with a friendly message', async ({ page }) => {
   await stubStats(page);
 
-  // A restore write must never fire for a bad file — fail loudly if it does.
+  // A restore write must never fire for a bad file: fail loudly if it does.
   let posted = false;
   await page.route('**/api/backup', (route: Route) => {
     if (route.request().method() === 'POST') {

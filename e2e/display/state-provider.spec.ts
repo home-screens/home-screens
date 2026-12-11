@@ -12,7 +12,7 @@ import type { ModuleInstance, ModuleVisibility } from '@/types/config';
  * exports a `StateProvider` component (manifest `exports.stateProvider`) that
  * publishes every demanded key with `settings.publishValue` (default 'on').
  * The host's PluginServiceLayer computes the demand set from visibility
- * conditions and Text tokens and mounts the provider — so these specs place
+ * conditions and Text tokens and mounts the provider, so these specs place
  * ZERO fixture-plugin modules. Referencing a key is what makes it publish;
  * that inversion is the feature under test.
  */
@@ -40,7 +40,7 @@ test('a condition on a provider key publishes with zero plugin modules placed', 
   }));
   await expect(page.getByText('ANCHOR')).toBeVisible();
 
-  // No fixture module is on any screen — the only possible producer is the
+  // No fixture module is on any screen: the only possible producer is the
   // provider the host mounted from the demand set.
   await expect(page.getByText('DEMAND GATED')).toBeVisible({ timeout: 10_000 });
   await expect(page.locator(`[data-module-type="${FIXTURE_PLUGIN_TYPE}"]`)).toHaveCount(0);
@@ -57,7 +57,7 @@ test('adding a condition on a never-referenced key starts publishing within a co
   await expect(page.getByText('FIRST GATED')).toBeVisible({ timeout: 10_000 });
 
   // Reference a brand-new key. The display's 3s config poll picks it up, the
-  // demand set grows, and the already-mounted provider publishes it — no
+  // demand set grows, and the already-mounted provider publishes it: no
   // module placement, no reload, no user action.
   await putConfig(request, baseConfig({
     screens: [makeScreen('s1', 'S1', [anchor, first, conditioned('second', 'SECOND GATED', LATER_KEY)])],
@@ -97,7 +97,7 @@ test('a live settings save reaches a running provider without a bundle reload', 
   }));
   await expect(page.locator('[data-module-id="token-mod"]')).toContainText('greeting=[hello]', { timeout: 10_000 });
 
-  // Settings are deliberately excluded from the pluginHash — a save must ride
+  // Settings are deliberately excluded from the pluginHash: a save must ride
   // useLiveConfig's settings diff into the provider's prop, NOT the full
   // reload path. Any bundle refetch from here on means the reload path fired.
   let bundleFetches = 0;

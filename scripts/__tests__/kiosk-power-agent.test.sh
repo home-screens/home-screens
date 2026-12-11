@@ -11,7 +11,7 @@ SCRIPTS_DIR="$(pwd)"
 
 for tool in curl; do
   if ! command -v "${tool}" >/dev/null 2>&1; then
-    echo "${tool} not installed — skipping kiosk-power-agent test"
+    echo "${tool} not installed: skipping kiosk-power-agent test"
     exit 0
   fi
 done

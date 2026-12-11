@@ -2,7 +2,7 @@ import { getLatestSchemaVersion } from '@/lib/migrations';
 import { DEFAULT_MODULE_STYLE } from '@/types/config';
 import type { ModuleInstance, Screen, ScreenConfiguration } from '@/types/config';
 
-/** A text module with distinctive content — the workhorse for display assertions. */
+/** A text module with distinctive content: the workhorse for display assertions. */
 export function textModule(content: string, overrides: Partial<ModuleInstance> = {}): ModuleInstance {
   return {
     id: `text-${content.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`,

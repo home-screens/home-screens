@@ -5,7 +5,7 @@ import { baseConfig, makeScreen, textModule } from '../helpers/config-fixtures';
 /**
  * Display-runtime resilience to transient network faults. These specs sever or
  * flap the kiosk's own client-side requests via `page.route` / `setOffline`
- * (which only touch the browser page — the test's `request` fixture reaches the
+ * (which only touch the browser page: the test's `request` fixture reaches the
  * server unimpeded), then assert the display degrades gracefully and self-heals.
  *
  * useLiveConfig (src/components/display/useLiveConfig.ts) fetches /api/config

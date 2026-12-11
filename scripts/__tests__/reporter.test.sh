@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
-# Smoke-test scripts/reporter.sh in "dry-run" mode — it should assemble a
+# Smoke-test scripts/reporter.sh in "dry-run" mode: it should assemble a
 # payload and print it to stdout instead of POSTing when REPORTER_DRY_RUN=1.
 set -euo pipefail
 
 cd "$(dirname "$0")/.."
 
 if ! command -v jq >/dev/null 2>&1; then
-  echo "jq not installed — skipping reporter test"
+  echo "jq not installed: skipping reporter test"
   exit 0
 fi
 
@@ -55,7 +55,7 @@ echo "$spoke_out" | jq -e '.hwStats.kioskVersion == "1.9.0"' >/dev/null || {
 
 echo "Test 5: a hub tree with the same scripts is not mistaken for a spoke"
 # The release tarball ships the whole scripts/ tree, so kiosk-update.sh exists
-# on a full install too. Only a kiosk.conf naming a hub makes it a spoke —
+# on a full install too. Only a kiosk.conf naming a hub makes it a spoke:
 # the same marker kiosk-update.sh uses as its own guard.
 printf 'PI_VARIANT="lite"\n' > "${SPOKE}/data/kiosk.conf"
 hub_out=$(REPORTER_DRY_RUN=1 \

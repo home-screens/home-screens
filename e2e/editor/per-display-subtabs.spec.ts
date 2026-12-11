@@ -9,7 +9,7 @@ import type { DisplayNode, ScreenConfiguration } from '@/types/config';
  * (per-display activeProfile), Alerts (WholeBlockOverrideCard fork/edit/reset),
  * and an Overview smoke test.
  *
- * `main` and `kitchen` are BOTH declared explicitly — `main` is a regular
+ * `main` and `kitchen` are BOTH declared explicitly: `main` is a regular
  * DisplayNode that owns its own dimensions, so nothing here relies on the
  * addDisplay auto-seed behavior.
  */
@@ -49,7 +49,7 @@ test('Identity subtab: renaming a display persists', async ({ page, request }) =
 test('Identity subtab: main display cannot be removed, others can', async ({ page, request }) => {
   await putConfig(request, twoDisplayConfig());
 
-  // "main" is the hub kiosk — removeDisplay hard-blocks it, so the button
+  // "main" is the hub kiosk: removeDisplay hard-blocks it, so the button
   // renders visible-but-disabled.
   await page.goto('/editor/settings?section=display&id=main&subtab=overview');
   await expect(page.getByRole('button', { name: 'Delete Main', exact: true })).toBeDisabled();
@@ -79,7 +79,7 @@ test('Alerts card on the Overrides subtab: forking and resetting the per-display
   await putConfig(request, twoDisplayConfig());
   await page.goto('/editor/settings?section=display&id=kitchen&subtab=overrides');
 
-  // Inheriting by default — the fork button is labelled per-display, and the
+  // Inheriting by default: the fork button is labelled per-display, and the
   // form is dimmed (disabled) until forked. The merged Overrides subtab
   // renders an identical button on the sleep card, so scope to the alerts
   // card's test id.

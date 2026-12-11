@@ -5,18 +5,18 @@
 # Reads hardware snapshots from /sys, /proc, vcgencmd, free, df, assembles a
 # JSON payload, and curls it to the hub's POST /api/display/hw-stats endpoint.
 #
-# Fields are OMITTED (jq null) when the underlying source isn't readable —
-# that keeps the script safe on dev macOS and non-Pi Linux hosts without
+# Fields are OMITTED (jq null) when the underlying source isn't readable.
+# That keeps the script safe on dev macOS and non-Pi Linux hosts without
 # special-casing the platform. Any missing value is reported as null, not
 # removed from the payload.
 #
 # Configuration (via /etc/default/home-screens-reporter or env):
-#   HOME_SCREENS_DISPLAY_ID         — display slug (e.g. "kitchen")
-#   HOME_SCREENS_HUB_URL            — hub base URL (e.g. "http://192.168.1.2:3000")
+#   HOME_SCREENS_DISPLAY_ID          display slug (e.g. "kitchen")
+#   HOME_SCREENS_HUB_URL             hub base URL (e.g. "http://192.168.1.2:3000")
 #
 # Authorization:
-#   The hub's /api/display/hw-stats endpoint is gated only by adoption — the
-#   displayId must appear in config.displays (or be 'main' in legacy single-
+#   The hub's /api/display/hw-stats endpoint is gated only by adoption: the
+#   displayId must appear in config.displays (or be 'main' in single-
 #   display mode). No bearer token is required. The LAN is the trust
 #   boundary, same as the display-page SSR the browser already relies on.
 #
@@ -24,7 +24,7 @@
 #   After adoption:  posts succeed and hwStats flow to the Stats page.
 #
 # Dev-loop flags:
-#   REPORTER_DRY_RUN=1              — print payload to stdout, don't POST
+#   REPORTER_DRY_RUN=1               print payload to stdout, don't POST
 set -euo pipefail
 
 # --- Config -----------------------------------------------------------------
@@ -36,7 +36,7 @@ DISPLAY_ID="${HOME_SCREENS_DISPLAY_ID:-}"
 HUB_URL="${HOME_SCREENS_HUB_URL:-}"
 
 if [ -z "${DISPLAY_ID}" ] || [ -z "${HUB_URL}" ]; then
-  logger -t home-screens-reporter "missing DISPLAY_ID or HUB_URL — skipping tick" 2>/dev/null || true
+  logger -t home-screens-reporter "missing DISPLAY_ID or HUB_URL: skipping tick" 2>/dev/null || true
   exit 0
 fi
 
@@ -58,7 +58,7 @@ fi
 CPU_CORES=$(getconf _NPROCESSORS_ONLN 2>/dev/null || echo 1)
 
 # --- Thermal ----------------------------------------------------------------
-# LC_ALL=C pins awk's printf decimal separator to "." — otherwise a Pi set to
+# LC_ALL=C pins awk's printf decimal separator to ".", otherwise a Pi set to
 # a comma-locale (de_DE, fr_FR) would emit "44,25" which jq's `tonumber` then
 # rejects, and the whole reporter tick fails silently.
 CPU_TEMP_MILLI=$(read_or_null /sys/class/thermal/thermal_zone0/temp)
@@ -116,7 +116,7 @@ DISK_FREE=${DISK_FREE:-0}
 # --- Display software (spoke shell layer) -----------------------------------
 # Two separate facts, because they answer two different questions in the
 # editor. `kioskUpdater` says whether this Pi is on the self-updating path at
-# all — a Pi flashed before self-update existed reports false (as does an old
+# all: a Pi flashed before self-update existed reports false (as does an old
 # reporter, which simply omits both fields) and the editor offers the
 # one-line bootstrap command. `kioskVersion` is the applied bundle version,
 # null until the first update lands, which is the normal state for a Pi
@@ -197,7 +197,7 @@ HW_JSON=$(jq -n \
      reportedAt: $reportedAt
    }')
 
-# /api/display/hw-stats accepts just { displayId, hwStats } — no stub
+# /api/display/hw-stats accepts just { displayId, hwStats }, no stub
 # DisplayStatus fields, no bearer token. The adoption gate on the server
 # replaces withDisplayAuth for this path.
 BODY=$(jq -n \

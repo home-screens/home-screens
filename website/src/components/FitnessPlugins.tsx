@@ -25,7 +25,7 @@ import {
 const STRAVA_ORANGE = '#FC4C02';
 const GARMIN_BLUE = '#3b82f6';
 
-// Real module renders screenshotted off a live display with Playwright —
+// Real module renders screenshotted off a live display with Playwright:
 // actual rides, sleep, and routes, not mockups or fixture data. The same
 // list feeds the plugin pages under /plugins.
 const STRAVA_SHOTS: Shot[] = LOCAL_SCREENSHOTS.strava.map((shot) => ({

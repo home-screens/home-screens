@@ -5,7 +5,7 @@ set -euo pipefail
 # Boots a Debian 12 ARM64 cloud image in QEMU on Apple Silicon, runs install.sh,
 # and verifies the installation with comprehensive checks.
 #
-# Debian 12 (Bookworm) is the same base as Raspberry Pi OS — same apt repos,
+# Debian 12 (Bookworm) is the same base as Raspberry Pi OS: same apt repos,
 # same systemd, same aarch64 architecture. The only difference is the kernel
 # (Pi OS builds for bcm2711 hardware). For testing install.sh, which operates
 # entirely in userspace, they are functionally identical.
@@ -22,7 +22,7 @@ set -euo pipefail
 #
 #                     This is the only place that layer can be tested. The
 #                     shell tests in scripts/__tests__ deliberately stop at the
-#                     systemd/sudo boundary, and macOS has neither — so
+#                     systemd/sudo boundary, and macOS has neither, so
 #                     "does the NOPASSWD grant actually parse and match?" is
 #                     answerable here and nowhere else short of real hardware.
 #
@@ -166,7 +166,7 @@ ssh_script() {
 # Copy a directory from the working tree into the VM.
 #
 # `dest` is expanded by the REMOTE shell, so it may contain $HOME. Do not
-# quote it in the remote command — single quotes there would create a
+# quote it in the remote command: single quotes there would create a
 # directory literally named "$HOME".
 push_dir() {
   local src="$1" dest="$2"
@@ -184,7 +184,7 @@ HUB_PID=""
 cleanup() {
   local exit_code=$?
 
-  # --keep must survive a FAILED run — that is the run you actually want to
+  # --keep must survive a FAILED run: that is the run you actually want to
   # SSH into. Leave the VM AND the hub up, since inspecting the spoke means
   # being able to re-run an update against the hub it was installed against.
   if [ "${KEEP_VM}" = true ]; then
@@ -216,7 +216,7 @@ cleanup() {
     done
   fi
   # The sandbox is symlinks plus its own data/ dir, so removing it can never
-  # reach the real repo — but only ever rm a path we created ourselves.
+  # reach the real repo, but only ever rm a path we created ourselves.
   if [ -n "${HUB_SANDBOX}" ]; then
     case "${HUB_SANDBOX}" in
       */hs-emulate-hub.*) rm -rf "${HUB_SANDBOX}" ;;
@@ -689,7 +689,7 @@ run_verification() {
 # ─── Sandboxed hub (--display-only) ─────────────────────────────────────────
 #
 # The spoke has to talk to a real hub, and it must be the hub built from YOUR
-# working tree — the whole point is testing unreleased code. Rather than make
+# working tree: the whole point is testing unreleased code. Rather than make
 # you run a dev server (and rather than pointing the VM at your real data/),
 # mirror the repo into a temp dir by symlink with a private data/ dir, the
 # same trick e2e/helpers/sandbox.ts uses. Every path the app writes resolves
@@ -828,7 +828,7 @@ install_kiosk_stubs() {
   step "Installing headless stubs for the graphical binaries"
   # A cloud image has no GPU, so a real chromium would hang and wlr-randr
   # would fail. Stubs that log their argv let the launcher run to completion
-  # and turn "what command would it have run?" into an assertable fact —
+  # and turn "what command would it have run?" into an assertable fact,
   # which is exactly the question behind the missing-flags bug.
   # /usr/local/bin precedes /usr/bin, so these shadow the apt-installed ones.
   local out
@@ -930,7 +930,7 @@ run_spoke_verification() {
   # helper by absolute path, never a blanket NOPASSWD: ALL.
   #
   # Note what is deliberately NOT asserted: that the kiosk account lacks
-  # broader sudo. It has it — cloud-init grants the default user
+  # broader sudo. It has it: cloud-init grants the default user
   # ALL=(ALL) NOPASSWD:ALL, and so does Raspberry Pi OS, which is the only
   # reason install.sh can call sudo throughout without prompting. Our grant
   # is a subset of what the account can already do; it exists so the
@@ -1034,7 +1034,7 @@ check_hub_sees_current() {
 # the branch that declines to restart had ever executed.
 
 # Tell the hub what state the display's browser is in. The spoke's chromium is
-# a stub here, so there is no real heartbeat — this is the same synthetic post
+# a stub here, so there is no real heartbeat: this is the same synthetic post
 # the E2E suite uses.
 post_display_state() {
   local state="$1"
@@ -1076,7 +1076,7 @@ sleep 2
 # The whole point: a sleeping display gets restarted, so the update reaches
 # the screen tonight instead of whenever someone power-cycles it.
 if pgrep -x chromium >/dev/null; then
-  echo "chromium survived — the restart branch did not fire"
+  echo "chromium survived: the restart branch did not fire"
   exit 1
 fi
 UPDATE_ASLEEP
@@ -1097,7 +1097,7 @@ OnActiveSec=5s
 # fire a minute late. Tighten it or this check races the scheduler.
 AccuracySec=1s
 # The shipped timer spreads load with RandomizedDelaySec=45min, and a drop-in
-# INHERITS it — leaving it set adds up to 45 minutes to the 5s trigger above.
+# INHERITS it: leaving it set adds up to 45 minutes to the 5s trigger above.
 RandomizedDelaySec=0
 EOF
 sudo systemctl daemon-reload
@@ -1284,7 +1284,7 @@ report_spoke_results() {
 
 main() {
   echo ""
-  echo -e "${BOLD}Home Screens — Install Emulation${NC}"
+  echo -e "${BOLD}Home Screens: Install Emulation${NC}"
   echo -e "${DIM}Debian 12 ARM64 via QEMU/HVF on Apple Silicon${NC}"
   [ "${DISPLAY_ONLY}" = true ] && echo -e "${DIM}Scenario: display-only spoke + self-update${NC}" || true
   echo ""

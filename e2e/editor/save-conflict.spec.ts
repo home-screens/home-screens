@@ -11,7 +11,7 @@ import { baseConfig, makeScreen, textModule } from '../helpers/config-fixtures';
  * an outside change and offers a reload (src/hooks/useRemoteConfigWatch.ts).
  *
  * The "other editor" here is the APIRequestContext, which sends no revision
- * header and so always wins — exactly what /remote and a second browser do.
+ * header and so always wins: exactly what /remote and a second browser do.
  */
 
 function mine() {

@@ -54,7 +54,7 @@ test('kid can check off a chore and it persists', async ({ page, request }) => {
     })
     .toContainEqual(expect.objectContaining({ choreId: 'c1', memberId: 'm1' }));
 
-  // Survives a reload — state lives in data/chore-completions.json, not the DOM
+  // Survives a reload: state lives in data/chore-completions.json, not the DOM
   await page.reload();
   await expect(page.getByText('Feed the dog')).toBeVisible();
 });
@@ -214,7 +214,7 @@ test('kid sees a previously-redeemed reward in the History tab', async ({ page, 
         description: '', memberIds: [], enabled: true,
       }]);
   await request.post('/api/rewards/data', { data: { memberId: 'm-hist', amount: 5 } }); // balance
-  // Redeem through the real POST /api/rewards endpoint — this writes the
+  // Redeem through the real POST /api/rewards endpoint: this writes the
   // denormalized redemption record (memberName + rewardName) the History tab reads.
   const redeemed = await request.post('/api/rewards', { data: { rewardId: 'rw-hist', memberId: 'm-hist' } });
   expect(redeemed.ok()).toBe(true);
@@ -280,7 +280,7 @@ test('kid unchecks a completed chore and the completion is removed', async ({ pa
   await posted;
   await expect(markBtn).toBeVisible();
 
-  // The un-check persisted — no completion for today remains.
+  // The un-check persisted: no completion for today remains.
   await expect.poll(async () => completionExists(request, 'c-uc', 'm-uc', today)).toBe(false);
 });
 
@@ -310,7 +310,7 @@ test('five-member kid view filters chores by member and keeps an aggregate day s
 
   await page.goto('/chores');
 
-  // All five members render as pills — the view must stay usable past 2-3 kids.
+  // All five members render as pills: the view must stay usable past 2-3 kids.
   for (const m of members) {
     await expect(page.getByRole('button', { name: m.name, exact: true })).toBeVisible();
   }

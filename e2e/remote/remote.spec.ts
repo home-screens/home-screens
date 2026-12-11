@@ -39,7 +39,7 @@ test('sleep button enqueues a sleep command for the display', async ({ page, req
   // The button flips optimistically and says who it is waiting on.
   await expect(page.getByText('Waiting for the wall…')).toBeVisible();
 
-  // Poll the same queue the kiosk polls (legacy single-display key __default__)
+  // Poll the same queue the kiosk polls (the default queue, __default__)
   await expect
     .poll(async () => {
       const res = await request.get('/api/display/commands');
@@ -103,7 +103,7 @@ test('chores tab shows the real chart once a chore-chart module exists', async (
 
 test('the wake button appears for an asleep display and dispatches a wake command', async ({ page, request }) => {
   // Dedicated named display so the asleep status lands in its own statusMap
-  // slot and never poisons the legacy __default__ slot the pre-existing sleep
+  // slot and never poisons the default __default__ slot the pre-existing sleep
   // test polls.
   await putConfig(request, twoDisplays({ id: 'wakekit', name: 'Wake Kitchen' }, { id: 'wakemain', name: 'Wake Main' }));
   await drainCommands(request, 'wakekit');
@@ -202,7 +202,7 @@ test('a sleep that no display confirms reverts and says the display did not resp
   await putConfig(request, twoDisplays({ id: 'rvkit', name: 'Revert Kitchen' }, { id: 'rvmain', name: 'Revert Main' }));
   await drainCommands(request, 'rvkit');
   // A fresh heartbeat makes the display look reachable, but nothing drains
-  // its queue or reports back — exactly an unplugged Pi within its last minute.
+  // its queue or reports back: exactly an unplugged Pi within its last minute.
   await postHeartbeat(request, { display: 'rvkit' });
   await page.goto('/remote');
   await page.getByRole('button', { name: 'Revert Kitchen', exact: true }).click();

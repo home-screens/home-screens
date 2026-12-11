@@ -16,7 +16,7 @@ export const lacks = (present: string, absent: string) => async (mod: Locator): 
 
 /**
  * Module textContent matches the regex (polls so async content can settle).
- * Uses textContent, not innerText — innerText applies CSS `text-transform`, so
+ * Uses textContent, not innerText: innerText applies CSS `text-transform`, so
  * a row styled `uppercase` would surface as "WEEK 28" and defeat a `/Week/` match.
  */
 export const matches = (re: RegExp) => async (mod: Locator): Promise<void> => {
@@ -64,7 +64,7 @@ export const redStyle = (selector: string, property: string) => async (mod: Loca
 
 // --- Shared fixture bodies (inline; never touch the shared JSON fixtures) ---
 
-/** 1×1 transparent GIF — renders verbatim through useAuthImage (no external fetch). */
+/** 1×1 transparent GIF: renders verbatim through useAuthImage (no external fetch). */
 export const TINY_GIF = 'data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==';
 
 /** A second distinguishable 1×1 GIF (opaque black) for slideshow-advance rows. */

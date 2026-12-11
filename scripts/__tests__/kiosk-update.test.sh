@@ -13,7 +13,7 @@ FIXTURES="${SCRIPTS_DIR}/__tests__/fixtures"
 
 for tool in jq python3 sha256sum; do
   if ! command -v "${tool}" >/dev/null 2>&1; then
-    echo "${tool} not installed — skipping kiosk-update test"
+    echo "${tool} not installed: skipping kiosk-update test"
     exit 0
   fi
 done
@@ -214,7 +214,7 @@ chmod +x "${APP_DIR}/scripts/kiosk-update-partial.sh"
 rc=0; "${APP_DIR}/scripts/kiosk-update-partial.sh" --timeout 5 || rc=$?
 [ "${rc}" -eq 10 ] || fail "expected exit 10 after a partial apply, got ${rc}"
 [ "$(stamp)" = "6.0.0" ] || fail "stamp advanced despite the system half failing (got '$(stamp)')"
-# The user-space half still landed — those files are the ones that matter most.
+# The user-space half still landed: those files are the ones that matter most.
 grep -q 'NEW SPLASH 7.0.0' "${APP_DIR}/share/connecting.html" \
   || fail "user-space files were not applied during a partial update"
 install -m 0755 "${SCRIPTS_DIR}/kiosk-update.sh" "${UPDATER}"

@@ -9,13 +9,13 @@ import { TIMER_VIEWS, type TimerView } from '@/types/timers';
  *
  * The four timer views (and the celebration screen) are authored in mockup
  * pixels on a 1080×1920 portrait canvas and scaled by `s`, the viewport fit
- * of THAT canvas — `min(vw/1080, vh/1920)` — computed in TimerOverlay. The
+ * of THAT canvas, `min(vw/1080, vh/1920)`, computed in TimerOverlay. The
  * regression this suite pins down: the overlay used to receive the display's
  * configured-canvas scale instead, which is ~1 on any display running at its
  * native resolution. On landscape panels the ~1600px-tall portrait layout
  * then overflowed the flex column, and the dial containers (whose children
  * are all absolutely positioned, so min-content height 0) absorbed the
- * entire squeeze — pancaking the clock faces into ovals while text stayed
+ * entire squeeze: pancaking the clock faces into ovals while text stayed
  * full size.
  *
  * Every view is asserted on three shapes: the standard portrait kiosk, a
@@ -45,7 +45,7 @@ const DIAL_MOCKUP_PX: Record<string, number> = {
 
 const mockupScale = (shape: Shape) => Math.min(shape.w / CANVAS_W, shape.h / CANVAS_H);
 
-/** Point the display at a canvas matching the panel's native resolution — the
+/** Point the display at a canvas matching the panel's native resolution: the
  *  photographed setup, and the one where the old canvas-fit scale was ~1. */
 async function seedDisplay(page: Page, request: APIRequestContext, shape: Shape) {
   await page.setViewportSize({ width: shape.w, height: shape.h });
@@ -85,7 +85,7 @@ async function expectNoOverflow(page: Page) {
 const countdown = (page: Page) => page.getByText(/^\d+:\d\d$/).first();
 
 // A running session in the worker's shared data/ would take over the display
-// for every later spec in this worker — always clear it.
+// for every later spec in this worker: always clear it.
 test.afterEach(async ({ request }) => {
   await request.post('/api/timers/session', { data: { action: 'cancel' } }).catch(() => {});
 });
@@ -101,7 +101,7 @@ for (const shape of SHAPES) {
       await expect(countdown(page)).toBeVisible();
 
       if (view === 'cascade') {
-        // No circle in this view — the countdown numerals are the layout's
+        // No circle in this view: the countdown numerals are the layout's
         // dominant fixed-size element; they must sit fully inside the viewport.
         const box = (await countdown(page).boundingBox())!;
         expect(box.y).toBeGreaterThanOrEqual(0);
@@ -117,7 +117,7 @@ for (const shape of SHAPES) {
 
   test(`celebration screen sizes correctly on ${shape.name}`, async ({ page, request }) => {
     await seedDisplay(page, request, shape);
-    await startQuick(request, 'ring', 5); // minimum length — expires into the celebration
+    await startQuick(request, 'ring', 5); // minimum length: expires into the celebration
     await page.goto('/display');
 
     // Flips to the celebration when the 5s run out (then lingers ~15s).
@@ -130,7 +130,7 @@ for (const shape of SHAPES) {
 }
 
 /**
- * Routine layouts are the tallest each view gets — step-count line, ring
+ * Routine layouts are the tallest each view gets: step-count line, ring
  * chips row, path trail bubbles. Stress them on the smallest panel, where
  * vertical budget is scarcest.
  */

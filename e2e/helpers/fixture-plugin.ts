@@ -20,7 +20,7 @@ export const FIXTURE_STATE_KEY = 'plugin:e2e-fixture:flag';
 
 /**
  * The base fixture manifest (no `secrets`). Exported so the committed
- * install-tarball fixture can be checked for drift against it — see the
+ * install-tarball fixture can be checked for drift against it, see the
  * parity test in e2e/editor/plugin-lifecycle.spec.ts. Keep this the single
  * source of truth; the tarball is regenerated from it via
  * e2e/fixtures/plugins/build-plugin-fixtures.ts.
@@ -40,7 +40,7 @@ export const MANIFEST = {
   defaultSize: { w: 320, h: 200 },
   exports: { component: 'default' },
   providesState: [{ key: 'flag', label: 'E2E Flag' }],
-  // Only this host is proxy-allowed — used to prove the SSRF guard rejects others.
+  // Only this host is proxy-allowed: used to prove the SSRF guard rejects others.
   allowedDomains: ['api.example.com'],
   permissions: ['network'],
 };
@@ -123,8 +123,8 @@ export const NAV_BUNDLE = `(function () {
  * JSON response. Used by the "successful proxy fetch end-to-end" spec, where
  * the upstream is the sandbox server's own `/api/time` (loopback), so no
  * external host is ever hit. Config-driven so any plugin id / URL can reuse it:
- *   - `config.pluginId` — the plugin's own id (pluginFetch's first arg).
- *   - `config.fetchUrl` — absolute upstream URL to proxy.
+ *   - `config.pluginId`: the plugin's own id (pluginFetch's first arg).
+ *   - `config.fetchUrl`: absolute upstream URL to proxy.
  * Renders `data-plugin-marker="e2e-fetch"` with a `data-fetch-value` span whose
  * text is the response's `iso` field (or an error/`no-iso` sentinel).
  */
@@ -153,11 +153,11 @@ export const FETCH_BUNDLE = `(function () {
 /**
  * A variant bundle that renders host-resolved translations via
  * `SDK.translate`. Used by the plugin-translations spec. Config-driven:
- *   - `config.pluginId` — the plugin's own id; the translate namespace is
+ *   - `config.pluginId`: the plugin's own id; the translate namespace is
  *     `plugin:<pluginId>`.
  * Renders `data-plugin-marker="e2e-i18n"` with two spans: `data-i18n="greeting"`
  * (a key expected in the plugin dictionary) and `data-i18n="missing"` (a key
- * that is never defined, so translate returns the raw key — the miss signal).
+ * that is never defined, so translate returns the raw key: the miss signal).
  */
 export const I18N_BUNDLE = `(function () {
   var React = window.React;
@@ -177,7 +177,7 @@ export const I18N_BUNDLE = `(function () {
  * A variant bundle that additionally exports a demand-driven `StateProvider`
  * (manifest `exports.stateProvider`). The provider publishes every demanded
  * key with `settings.publishValue` (default `'on'`) and clears keys that drop
- * out of the demand set — the reference implementation of the stateProvider
+ * out of the demand set: the reference implementation of the stateProvider
  * contract, exercised by the display state-provider spec with ZERO fixture
  * modules placed. The visible component is unchanged from {@link BUNDLE}.
  */
@@ -210,14 +210,14 @@ export const PROVIDER_BUNDLE = `(function () {
 
 /**
  * A variant bundle that additionally exports `searchStateKeys` (conventional
- * named export, no manifest entry) — the editor condition builder's friendly
+ * named export, no manifest entry): the editor condition builder's friendly
  * key search. Returns two descriptors, filtered by the query against label
  * and key: an enum door sensor (friendly value vocabulary + grouping) and a
  * numeric temperature (unit + current value). The visible component is
  * unchanged from {@link BUNDLE}.
  *
  * When `settings.bulkCount` is set, it also emits that many synthetic
- * descriptors all sharing one `group` ("Sensors") — used to drive the
+ * descriptors all sharing one `group` ("Sensors"): used to drive the
  * Available tab's per-category "show more" preview and to prove the browse
  * tab requests more than the combobox's 30-result cap. It also honors the
  * `opts.limit` the host passes, capping its own output, so a bulk count above

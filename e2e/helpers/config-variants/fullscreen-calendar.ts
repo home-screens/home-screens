@@ -15,7 +15,7 @@ import { dayGridFontSize } from '@/lib/day-grid-type';
  * these rows flip everything else.
  *
  * Every row renders on /display via `stubKey: 'calendar'`. With no `stubBody`
- * the spec serves `todayCalendarEvents()` — one timed event spanning today
+ * the spec serves `todayCalendarEvents()`: one timed event spanning today
  * (00:01 → next-day 23:59) with location "123 Main St", enough to un-gate the
  * per-view render (the module shows an EmptyState when there are zero events).
  * Rows that need specific event shapes (overlap, descriptions, multi-day range,
@@ -37,13 +37,13 @@ const SCHEDULE_DESC = [
 ];
 
 /** Two overlapping events today, so stacked mode actually layers one block
- *  over another — the only case that composites an opaque background. */
+ *  over another: the only case that composites an opaque background. */
 const OVERLAPPING = [
   { id: 'ov1', title: 'OVERLAP BASE', start: localIso(0, 10, 0), end: localIso(0, 13, 0), allDay: false, calendarColor: BLUE },
   { id: 'ov2', title: 'OVERLAP TOP', start: localIso(0, 11, 0), end: localIso(0, 12, 0), allDay: false, calendarColor: '#e11d48' },
 ];
 
-/** Two events today with distinct source ids — the filter keeps one, drops the other. */
+/** Two events today with distinct source ids: the filter keeps one, drops the other. */
 const SOURCE_FILTER = [
   { id: 'sf1', title: 'KEEP EVENT', start: localIso(0, 10, 0), end: localIso(0, 11, 0), allDay: false, calendarColor: BLUE, sourceId: 'keep-src', sourceName: 'Keep' },
   { id: 'sf2', title: 'DROP EVENT', start: localIso(0, 12, 0), end: localIso(0, 13, 0), allDay: false, calendarColor: '#e11d48', sourceId: 'drop-src', sourceName: 'Drop' },
@@ -82,7 +82,7 @@ const AGENDA_DESC = [
   { id: 'ag1', title: 'AGENDA DESC EVENT', start: localDate(0), end: localDate(1), allDay: true, description: 'AGENDADESC E2E', calendarColor: BLUE },
 ];
 
-/** A one-hour timed event two days out at noon — its countdown reads "in 2 days" at any run time (whole-calendar-day diff). */
+/** A one-hour timed event two days out at noon: its countdown reads "in 2 days" at any run time (whole-calendar-day diff). */
 const COUNTDOWN_EVENT = [
   { id: 'cd1', title: 'COUNTDOWN EVENT', start: localIso(2, 12, 0), end: localIso(2, 13, 0), allDay: false, calendarColor: BLUE },
 ];
@@ -349,7 +349,7 @@ export const FULLSCREEN_CALENDAR_VARIANTS: ConfigVariant[] = [
   },
   {
     // A placement carried from another view degrades to the header pill on a
-    // view without that surface — weather must never vanish on view switch.
+    // view without that surface: weather must never vanish on view switch.
     // The shared weather fixture supplies the pill's current temp (72°).
     type: 'fullscreen-calendar', name: 'weather-placement-carried-fallback', kind: 'networked', stubKey: 'calendar',
     config: { view: 'day-timeline', weatherPlacement: 'days' },
@@ -359,7 +359,7 @@ export const FULLSCREEN_CALENDAR_VARIANTS: ConfigVariant[] = [
   },
   {
     // Hour window 0–24 keeps "now" in range at any wall-clock time, so the
-    // now-line (aria-label "Current time: …") would render if enabled — off
+    // now-line (aria-label "Current time: …") would render if enabled. Off
     // removes it while the timeline itself still renders.
     type: 'fullscreen-calendar', name: 'now-line-off', kind: 'networked', stubKey: 'calendar',
     config: { view: 'day-timeline', showNowLine: false, dayHourStart: 0, dayHourEnd: 24 },
@@ -440,7 +440,7 @@ export const FULLSCREEN_CALENDAR_VARIANTS: ConfigVariant[] = [
     // Stacked overlap paints the block that sits ON TOP of another with a
     // layered linear-gradient background so what is beneath cannot read
     // through; columns mode (default) uses a flat rgba fill. Needs two
-    // overlapping events — a lone block is never layered over anything, so
+    // overlapping events: a lone block is never layered over anything, so
     // it stays flat in both modes.
     type: 'fullscreen-calendar', name: 'event-overlap-stacked', kind: 'networked', stubKey: 'calendar', stubBody: OVERLAPPING,
     config: { view: 'schedule', eventOverlap: 'stacked', scheduleDaysToShow: 1 },
@@ -475,7 +475,7 @@ export const FULLSCREEN_CALENDAR_VARIANTS: ConfigVariant[] = [
     expect: async (mod) => { await has('KEEP EVENT')(mod); await expect(mod).not.toContainText('DROP EVENT'); },
   },
   {
-    // Event rule: hide by source, rename by title — both lists run in one pass.
+    // Event rule: hide by source, rename by title: both lists run in one pass.
     type: 'fullscreen-calendar', name: 'event-rules', kind: 'networked', stubKey: 'calendar', stubBody: SOURCE_FILTER,
     config: {
       view: 'schedule', scheduleDaysToShow: 1,
@@ -750,7 +750,7 @@ export const FULLSCREEN_CALENDAR_VARIANTS: ConfigVariant[] = [
     },
   },
   {
-    // Weekend anchor with two columns renders a Sat + Sun planning board —
+    // Weekend anchor with two columns renders a Sat + Sun planning board,
     // including on a Sunday, when the running weekend is kept on screen.
     type: 'fullscreen-calendar', name: 'schedule-anchor-weekend', kind: 'networked', stubKey: 'calendar',
     config: { view: 'schedule', scheduleStartAnchor: 'next-weekend', scheduleDaysToShow: 2 },
@@ -921,7 +921,7 @@ export const FULLSCREEN_CALENDAR_VARIANTS: ConfigVariant[] = [
     expect: has('Week of'),
   },
   {
-    // Assert on the legend's own list element, not bare source-name text —
+    // Assert on the legend's own list element, not bare source-name text:
     // AgendaView (and any future view) may render sourceName in event rows,
     // which would make a text-only assertion pass with the legend deleted.
     type: 'fullscreen-calendar', name: 'legend-header', kind: 'networked', stubKey: 'calendar',

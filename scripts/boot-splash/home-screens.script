@@ -1,4 +1,4 @@
-# Home Screens — Plymouth boot splash
+# Home Screens: Plymouth boot splash
 # Logo + two-tone title on dark background with pulsing dot spinner.
 # Positions are recalculated each frame to handle resolution changes during boot.
 

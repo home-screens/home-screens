@@ -127,7 +127,7 @@ function pluginModule(type: string, overrides: Partial<ModuleInstance> = {}): Mo
 }
 
 // ---------------------------------------------------------------------------
-// Install happy path — real tarball through the install pipeline, then render
+// Install happy path: real tarball through the install pipeline, then render
 // ---------------------------------------------------------------------------
 
 test('installing a tarball registers the module type and renders it on the display', async ({ page, request }) => {
@@ -158,7 +158,7 @@ test('installing a tarball registers the module type and renders it on the displ
 });
 
 // The committed tarball is generated from seedFixturePlugin's exported source,
-// but it's a static binary — nothing regenerates it at test time. Without this
+// but it's a static binary: nothing regenerates it at test time. Without this
 // guard, editing the seed bundle would silently leave the tarball stale (the
 // install path and the seed path read different byte sources, so no other test
 // would catch it). Untar and compare to fail loudly on drift instead.
@@ -177,7 +177,7 @@ test('the committed install tarball has not drifted from the seedFixturePlugin s
 });
 
 // ---------------------------------------------------------------------------
-// Manifest translations — installed plugin exposes __HS_SDK__.translate
+// Manifest translations: installed plugin exposes __HS_SDK__.translate
 // ---------------------------------------------------------------------------
 
 test('an installed plugin renders a string resolved through __HS_SDK__.translate', async ({ page, request }) => {
@@ -202,7 +202,7 @@ test('an installed plugin renders a string resolved through __HS_SDK__.translate
 });
 
 // ---------------------------------------------------------------------------
-// deriveProvidedKeys — installed plugin advertises config-derived state keys
+// deriveProvidedKeys: installed plugin advertises config-derived state keys
 // ---------------------------------------------------------------------------
 
 test('a plugin exporting deriveProvidedKeys advertises its keys in the condition picker', async ({ page, request }) => {
@@ -246,7 +246,7 @@ test('a plugin exporting deriveProvidedKeys advertises its keys in the condition
 });
 
 // ---------------------------------------------------------------------------
-// Dev mode — load from a dev server, then reload a changed bundle (the swap)
+// Dev mode: load from a dev server, then reload a changed bundle (the swap)
 // ---------------------------------------------------------------------------
 
 const DEV_MANIFEST = {
@@ -340,7 +340,7 @@ test('a dev-mode plugin loads from a dev server and re-registers a changed bundl
 
     // Edit the bundle server-side, then reload it. loadDevPlugin re-executes the
     // new bundle and swaps the registered component (the same path the 2s poll
-    // takes on an ETag/length change) — the canvas re-renders the new output.
+    // takes on an ETag/length change): the canvas re-renders the new output.
     dev.setBundle('DEV V2');
     await loadDev();
     await expect(page.locator('[data-plugin-marker="e2e-dev"]')).toHaveText('DEV V2');
@@ -380,7 +380,7 @@ test('a dev-plugin version bump migrates module configs', async ({ page, request
       await expect(dialog).toBeHidden();
     };
 
-    // First load at 1.0.0 — nothing to migrate from, so the config is untouched.
+    // First load at 1.0.0: nothing to migrate from, so the config is untouched.
     await loadDev();
     await expect(page.locator('[data-plugin-marker="e2e-dev"]')).toHaveText('DEV V1');
 

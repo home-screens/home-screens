@@ -77,7 +77,7 @@ test.describe('editor canvas', () => {
   });
 });
 
-// Own describe (no canvas-expecting beforeEach) — at 600px the editor renders
+// Own describe (no canvas-expecting beforeEach): at 600px the editor renders
 // the "too narrow" guard instead of a canvas.
 test.describe('narrow viewport', () => {
   test.use({ viewport: { width: 600, height: 800 } });

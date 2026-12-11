@@ -12,7 +12,7 @@
 # keeps that setting.
 #
 # Configuration (env):
-#   HS_DATA_DIR — data directory to operate on. Defaults to the standard
+#   HS_DATA_DIR: data directory to operate on. Defaults to the standard
 #                 install path, then ./data, so it also works from a checkout.
 set -euo pipefail
 
@@ -35,7 +35,7 @@ fi
 AUTH_FILE="${DATA_DIR}/auth.json"
 
 if [ ! -f "${AUTH_FILE}" ]; then
-  echo "There is no password set on this device — nothing to reset."
+  echo "There is no password set on this device: nothing to reset."
   echo "Open Home Screens in a browser and it will let you straight in."
   exit 0
 fi

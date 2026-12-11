@@ -21,7 +21,7 @@ import type { DisplayRule, ScreenConfiguration } from '@/types/config';
  * Keys: the doorbell tests use a key nothing publishes on mount
  * (`plugin:e2e-fixture:ring`) so the spec controls every transition. The
  * boot-safety test uses the fixture plugin's own `flag` key, which its
- * component publishes as 'on' when it mounts — the "condition true at boot"
+ * component publishes as 'on' when it mounts: the "condition true at boot"
  * scenario that must NOT fire.
  */
 
@@ -37,7 +37,7 @@ function doorbellRule(overrides: Partial<DisplayRule> = {}): DisplayRule {
   };
 }
 
-/** home + cameras screens with the given rules on the legacy config. */
+/** home + cameras screens with the given rules on a single-display config. */
 function rulesConfig(rules: DisplayRule[], extraScreens: ReturnType<typeof makeScreen>[] = []): ScreenConfiguration {
   const config = baseConfig({
     screens: [
@@ -55,7 +55,7 @@ test('a for-mode rule pins its screen on a fresh edge, then rotation resumes whe
   await expect(page.getByText('HOME ANCHOR')).toBeVisible();
   await waitForSdk(page);
 
-  // Known-false baseline, then the edge — the takeover pins the cameras
+  // Known-false baseline, then the edge: the takeover pins the cameras
   // screen even though rotation (frozen at 1h) never left home.
   await publishState(page, 'ring', 'off');
   await publishState(page, 'ring', 'on');
@@ -87,7 +87,7 @@ test('a while-mode rule holds through the min hold and releases when the conditi
   await publishState(page, 'ring', 'on');
   await expect(page.getByText('CAMERA SCREEN')).toBeVisible();
 
-  // Clear immediately — inside the 5s min hold the takeover must stay up
+  // Clear immediately: inside the 5s min hold the takeover must stay up
   // (flap protection), then release once the hold elapses.
   await publishState(page, 'ring', 'off');
   await page.waitForTimeout(1_000);
@@ -112,13 +112,13 @@ test('manual navigation during a takeover releases it and the rule does not reas
   await page.getByRole('button', { name: 'Go to screen 2: Second' }).click();
   await expect(page.getByText('SECOND SCREEN')).toBeVisible();
 
-  // Still true, no fresh edge — the rule must not reassert.
+  // Still true, no fresh edge: the rule must not reassert.
   await page.waitForTimeout(2_000);
   await expect(page.getByText('SECOND SCREEN')).toBeVisible();
 });
 
 test('a rule whose condition is already true at boot does not fire (provider first-publish)', async ({ page, request, sandboxDir }) => {
-  // The fixture plugin's component publishes flag='on' when it mounts — from
+  // The fixture plugin's component publishes flag='on' when it mounts, from
   // the engine's perspective the key goes unknown→true right after boot,
   // which must NOT count as a firing edge.
   seedFixturePlugin(sandboxDir);
@@ -179,14 +179,14 @@ test('a takeover surfaces on a sleeping display and sleep resumes when it releas
   await expect.poll(overlayOpacity, { timeout: 30_000, intervals: [500] }).toBeGreaterThan(0.98);
 
   // A rule fires while asleep: the overlay is suppressed (not woken) so the
-  // alert screen is actually visible — the doorbell-at-night scenario.
+  // alert screen is actually visible: the doorbell-at-night scenario.
   await publishState(page, 'ring', 'off');
   await publishState(page, 'ring', 'on');
   await expect(page.getByText('CAMERA SCREEN')).toBeVisible();
   await expect.poll(overlayOpacity, { timeout: 10_000, intervals: [250] }).toBeLessThan(0.02);
 
   // At the 6s deadline the takeover releases and the still-scheduled sleep
-  // re-asserts itself — the display goes black again without a wake command.
+  // re-asserts itself: the display goes black again without a wake command.
   await expect.poll(overlayOpacity, { timeout: 30_000, intervals: [500] }).toBeGreaterThan(0.98);
 });
 
@@ -212,7 +212,7 @@ test('a sleep rule puts the display to sleep on a fresh edge (no schedule involv
     if ((await layer.count()) === 0) return 0;
     return Number.parseFloat(await layer.evaluate((el) => getComputedStyle(el).opacity));
   };
-  // Awake to start — the overlay is transparent.
+  // Awake to start: the overlay is transparent.
   await expect.poll(overlayOpacity, { timeout: 5_000, intervals: [250] }).toBeLessThan(0.02);
 
   // The edge fires the sleep rule: the display blacks out exactly like the
@@ -221,7 +221,7 @@ test('a sleep rule puts the display to sleep on a fresh edge (no schedule involv
   await publishState(page, 'ring', 'on');
   await expect.poll(overlayOpacity, { timeout: 10_000, intervals: [250] }).toBeGreaterThan(0.98);
 
-  // The rotation screen is untouched underneath the opaque overlay — sleep did
+  // The rotation screen is untouched underneath the opaque overlay: sleep did
   // not pin a takeover, so home is still the rendered screen: mounted for an
   // instant wake, but no longer drawn (nothing animates under the black).
   await expect(page.getByText('HOME ANCHOR')).toBeAttached();
@@ -253,7 +253,7 @@ test('the status heartbeat names the takeover screen while a rule is firing', as
   await expect.poll(reportedScreen, { timeout: 12_000 }).toMatchObject({ id: 'home' });
 
   // The takeover swaps the rendered screen without touching the rotation
-  // index — the heartbeat must still re-post so the editor's "currently
+  // index: the heartbeat must still re-post so the editor's "currently
   // showing" readout names the takeover screen, not the frozen rotation.
   await publishState(page, 'ring', 'off');
   await publishState(page, 'ring', 'on');

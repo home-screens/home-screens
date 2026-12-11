@@ -4,7 +4,7 @@ import { putConfig } from '../helpers/api';
 import { baseConfig, choreChartModule, makeScreen } from '../helpers/config-fixtures';
 
 /**
- * /remote locale matrix — one translated chrome assertion per manifest locale
+ * /remote locale matrix: one translated chrome assertion per manifest locale
  * (remote.json `tabs.chores`, rendered in the tab bar; the config carries a
  * chore-chart module so the Chores tab is present). The meta locale-surface
  * ratchet requires every manifest locale referenced here; the table +

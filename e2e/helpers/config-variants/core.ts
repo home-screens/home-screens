@@ -337,7 +337,7 @@ export const CORE_VARIANTS: ConfigVariant[] = [
   },
   {
     // Sky theme: the flat three-segment ring becomes a ~300-slice gradient, and the
-    // dark window is forced on — the 30 seeded stars render without showAstroDark.
+    // dark window is forced on: the 30 seeded stars render without showAstroDark.
     // (Matrix location 44.7°N has astronomical darkness year-round, so stars are
     // safe to assert in any season.)
     type: 'sunrise-sunset', name: 'circle-theme-sky', kind: 'network-free',
@@ -677,7 +677,7 @@ export const CORE_VARIANTS: ConfigVariant[] = [
     expect: async (mod) => { await expect(mod.locator('[data-day-badge]')).toHaveText('RULE BADGE'); },
   },
   {
-    // Agenda groups get day decor too — this view rendered no badges at all
+    // Agenda groups get day decor too: this view rendered no badges at all
     // until the rules review caught it.
     type: 'calendar', name: 'day-rules-agenda', kind: 'networked', stubKey: 'calendar',
     config: {
@@ -690,8 +690,8 @@ export const CORE_VARIANTS: ConfigVariant[] = [
     // A single-minute event just after midnight today is always in the past
     // by the time the page renders (any run except literally 00:00-00:01
     // local), so dimming is assertable at any wall-clock time without a
-    // fake clock. Deliberately not the shared todayCalendarEvents() fixture
-    // — that event is built to always be currently running, never past.
+    // fake clock. Deliberately not the shared todayCalendarEvents() fixture:
+    // that event is built to always be currently running, never past.
     type: 'calendar', name: 'dim-past-events', kind: 'networked', stubKey: 'calendar',
     stubBody: [{
       id: 'past-1', title: 'Ended Event', start: localIso(0, 0, 1), end: localIso(0, 0, 2),

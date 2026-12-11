@@ -10,7 +10,7 @@ import { DEFAULT_MODULE_STYLE, type ModuleInstance } from '@/types/config';
 /**
  * Flick-to-navigate gesture cluster: a quick horizontal flick anywhere on the
  * display goes to the next (left) / previous (right) screen. Exercises
- * useSwipeNavigation + classifySwipe wiring in ScreenRotator — see
+ * useSwipeNavigation + classifySwipe wiring in ScreenRotator, see
  * src/components/display/useSwipeNavigation.ts and src/lib/swipe-gesture.ts.
  *
  * Gesture simulation uses page.mouse drags: CDP mouse input makes Chromium
@@ -43,7 +43,7 @@ const A = 'SWIPE SCREEN A';
 const B = 'SWIPE SCREEN B';
 const C = 'SWIPE SCREEN C';
 
-/** Frozen rotation — these tests are about the gesture, not auto-advance. */
+/** Frozen rotation: these tests are about the gesture, not auto-advance. */
 function frozenConfig(settings: Record<string, unknown> = {}) {
   return baseConfig({
     screens: threeScreens(),
@@ -124,7 +124,7 @@ test('a drag on the display-control brightness slider does not navigate', async 
   await expect(slider).toBeVisible();
   const box = (await slider.boundingBox())!;
   const y = box.y + box.height / 2;
-  // A fast, long, horizontal drag starting on the slider — exactly the
+  // A fast, long, horizontal drag starting on the slider: exactly the
   // gesture that must adjust brightness without changing screens.
   await flick(page, { x: box.x + box.width * 0.85, y }, { x: box.x + box.width * 0.15, y });
   await page.waitForTimeout(SETTLE_MS);
@@ -169,7 +169,7 @@ test('a flick while paused navigates and resumes rotation', async ({ page, reque
   await page.locator('button[aria-current="true"]').dblclick();
   await expect(page.getByTestId('pause-pill')).toBeVisible();
 
-  // Navigating away clears pause — same contract as tapping another dot.
+  // Navigating away clears pause: same contract as tapping another dot.
   await flick(page, { x: 800, y: 1400 }, { x: 300, y: 1400 });
   await expect(page.getByText(B, { exact: true })).toBeVisible();
   await expect(page.getByTestId('pause-pill')).toHaveCount(0);
@@ -177,10 +177,10 @@ test('a flick while paused navigates and resumes rotation', async ({ page, reque
 
 /**
  * Real-touch gestures, dispatched as raw CDP touch sequences so they run
- * through Chromium's gesture recognizer — the path a physical touchscreen
+ * through Chromium's gesture recognizer: the path a physical touchscreen
  * takes and page.mouse never does. Regression for the spoke-touchscreen bug
  * where every flick died in pointercancel: with default touch-action the
- * browser claimed the horizontal pan as a (pointless — nothing scrolls)
+ * browser claimed the horizontal pan as a (pointless: nothing scrolls)
  * viewport scroll gesture. touch-action: pan-y on html/body is the fix.
  */
 test.describe('real touch input', () => {
@@ -203,7 +203,7 @@ test.describe('real touch input', () => {
 
   /**
    * The touch-action root style lands in ScreenRotator's mount effect, after
-   * hydration — a touch dispatched before it commits would race the fix.
+   * hydration: a touch dispatched before it commits would race the fix.
    */
   async function waitForTouchAction(page: Page) {
     await page.waitForFunction(() => document.body.style.touchAction === 'pan-y');
@@ -230,7 +230,7 @@ test.describe('real touch input', () => {
   test('a real-touch flick starting on a chore list scroll region still navigates', async ({ page, request, sandboxDir }) => {
     // Regression: the fullscreen chore chart's vertical scroll containers
     // carried touch-action: manipulation, which permits horizontal pan
-    // claiming — a flick starting on the list died in pointercancel on real
+    // claiming: a flick starting on the list died in pointercancel on real
     // touchscreens while the rest of the screen navigated fine. The
     // containers now declare pan-y (vertical scroll keeps working; sideways
     // flicks stay with the swipe hook).
@@ -250,7 +250,7 @@ test.describe('real touch input', () => {
     await expect(chartEl).toBeVisible();
     await waitForTouchAction(page);
 
-    // Start the flick dead-center — inside the chore list, the exact spot
+    // Start the flick dead-center: inside the chore list, the exact spot
     // that used to cancel.
     await touchFlick(page, { x: 800, y: 960 }, { x: 300, y: 960 });
     await expect(page.getByText(B, { exact: true })).toBeVisible();
@@ -274,7 +274,7 @@ test('a flick resets the rotation timer (the new screen gets a full dwell)', asy
   // twists that keep an auto-advance racing the gesture from ever passing
   // silently. First, the clock is synced to the timer: the timer arms at
   // ScreenRotator mount (before renderOnDisplay returns), so instead of
-  // timing from "A visible" we wait for the first natural advance to B —
+  // timing from "A visible" we wait for the first natural advance to B:
   // B's mount re-arms the timer via the [safeIndex] epoch effect, making
   // "B visible" coincide with a freshly armed 2000ms window. Second, the
   // post-flick assertion uses a TIGHT timeout: if an auto-advance fired
@@ -309,9 +309,9 @@ test('a flick resets the rotation timer (the new screen gets a full dwell)', asy
 /**
  * `[data-swipe-ignore]` opt-out (useSwipeNavigation): surfaces that scroll
  * sideways own the horizontal drag, so a gesture STARTING on one must never
- * navigate. One host surface carries the attribute — the display-control
+ * navigate. One host surface carries the attribute: the display-control
  * target-picker chips (the chore board's member columns used to, until the
- * board started wrapping into rows instead of scrolling) — and it is reachable
+ * board started wrapping into rows instead of scrolling), and it is reachable
  * on a real display, so it is exercised through the rendered kiosk rather
  * than a synthetic DOM.
  *
@@ -373,7 +373,7 @@ test.describe('data-swipe-ignore surfaces', () => {
   /**
    * Regression for the stale-origin half of the fix: a pointerdown the hook
    * DECLINES must also clear whatever origin is pending, or an abandoned
-   * gesture start (a press whose pointerup never arrived — released outside
+   * gesture start (a press whose pointerup never arrived: released outside
    * the window, or a touch the OS took over) would pair with the next
    * pointerup and navigate from coordinates the user never swiped between.
    *
@@ -384,7 +384,7 @@ test.describe('data-swipe-ignore surfaces', () => {
    * evaluate keeps it far inside the 500ms flick window no matter how loaded
    * the machine is. The hook doesn't inspect isTrusted or pointerType, and the
    * events go through the real window-level capture listeners on the real
-   * display page — only the input source is synthetic.
+   * display page: only the input source is synthetic.
    */
   async function dispatchPointerSequence(
     page: Page,
@@ -435,7 +435,7 @@ test.describe('data-swipe-ignore surfaces', () => {
 
     // Harness check LAST: dispatched this way a plain down→up pair really is a
     // flick, so the null result above is the guard and not a dead pipeline. It
-    // has to come second — it leaves screen A, taking the board (and with it
+    // has to come second: it leaves screen A, taking the board (and with it
     // the ignored surface at those coordinates) off the display.
     await dispatchPointerSequence(page, [
       { type: 'pointerdown', x: 900, y: 1500 },

@@ -3,7 +3,7 @@
  *
  * Overflow past the outer box is only half of "fits". A fixed-width column can
  * hold content wider than itself without growing anything measurable on the
- * root — the content just renders over the neighbouring column — and that is
+ * root, the content just renders over the neighbouring column, and that is
  * invisible to `scrollWidth`. The landscape Panorama hero did exactly this:
  * the temperature and its icon spilled out of the 34% left column and over
  * the temperature ribbon, and every overflow assertion in the suite passed.

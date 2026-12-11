@@ -5,7 +5,7 @@ import { localDate } from '../dates';
 
 /**
  * A tagged meal with difficulty, planned into every default slot today and
- * tomorrow — so the today/menu-board views always have a hero/course meal
+ * tomorrow, so the today/menu-board views always have a hero/course meal
  * regardless of the wall-clock hour (late in the evening the full-screen
  * Today view moves on to tomorrow), and tags/difficulty markers can render.
  * (The shared seedMeals fixture carries neither tags nor difficulty.)

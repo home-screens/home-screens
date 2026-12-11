@@ -12,7 +12,7 @@ import { richWeather } from '../helpers/weather-payload';
  * `globals.css` shipped the Next.js scaffold's `body { font-family: Arial,
  * Helvetica, sans-serif }`, and only the editor and auth layouts wrapped their
  * tree in Tailwind's `font-sans`. Every module on /display, /remote and
- * /chores therefore inherited Arial while the editor previewed Inter — and a
+ * /chores therefore inherited Arial while the editor previewed Inter, and a
  * Pi has no Arial at all, so fontconfig substituted Liberation Sans, which
  * carries no weight below 400 and different metrics.
  *

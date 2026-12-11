@@ -14,7 +14,7 @@ import type { ScreenConfiguration, Screen } from '@/types/config';
  * `GET /api/display/commands?display=<id>` every HEARTBEAT_MS (3s) and
  * dispatches each drained command to a handler in
  * src/components/display/useDisplayControl.ts. Every assertion therefore
- * rides at least one 3s poll — timeouts are set comfortably above that.
+ * rides at least one 3s poll: timeouts are set comfortably above that.
  *
  * Each test uses a DISTINCT display id so the shared per-worker command
  * queue / statusMap never bleed between tests (queues are module-level in
@@ -37,7 +37,7 @@ function displayConfig(
 /**
  * Enqueue a command for `id` via the public route the remote/HA/curl clients
  * use. Simple commands take no body; brightness/alert carry a JSON payload.
- * (`dump-console-log` has no public enqueue route — it is solicited by the
+ * (`dump-console-log` has no public enqueue route: it is solicited by the
  * diagnostics endpoint; see that test.)
  */
 async function sendCommand(
@@ -103,7 +103,7 @@ test('goto-screen jumps to a screen by name (case-insensitive) or id, and ignore
   const id = 'cmd-goto';
   // useDisplayCommands' poll effect depends only on [displayId, enabled]
   // (stable primitives), so unlike useSleepManager's schedule-check interval
-  // it never gets torn down mid-window by a config-poll reference change —
+  // it never gets torn down mid-window by a config-poll reference change:
   // `page.clock` can drive it with an exact runFor instead of generous margin.
   await page.clock.install();
   await openDisplay(
@@ -122,7 +122,7 @@ test('goto-screen jumps to a screen by name (case-insensitive) or id, and ignore
 
   await expect(page.getByText('GOTO SCREEN ALPHA', { exact: true })).toBeVisible();
 
-  // By name, wrong case — the resolver (resolveScreenTargetIndex) lowercases
+  // By name, wrong case: the resolver (resolveScreenTargetIndex) lowercases
   // both sides, which is what makes voice targets workable.
   await sendCommand(request, id, 'goto-screen', { screen: 'calendar' });
   await page.clock.runFor(3_000);
@@ -180,7 +180,7 @@ test('sleep blacks out the display; wake restores content and resumes a paused r
     // Short interval so the rotator visibly resumes within the timeout AFTER
     // wake clears pause. Sleep is ENABLED (with far-off idle/schedule windows
     // that never fire during the test) because dimOpacity short-circuits to 0
-    // when the sleep feature is off — a remote `sleep` only blacks the screen
+    // when the sleep feature is off: a remote `sleep` only blacks the screen
     // out (opacity 1) when sleep is enabled (useSleepManager).
     displayConfig(
       id,
@@ -218,8 +218,8 @@ test('sleep blacks out the display; wake restores content and resumes a paused r
 });
 
 test('sleep-override holds the display awake against an active sleep schedule; a plain wake does not', async ({ page, request }) => {
-  // Both client timers in play here — useDisplayCommands' 3s command poll and
-  // useSleepManager's 10s schedule check — are page.clock-fakeable. The
+  // Both client timers in play here (useDisplayCommands' 3s command poll and
+  // useSleepManager's 10s schedule check) are page.clock-fakeable. The
   // schedule check isn't exactly-timed (see sleep.spec.ts's file header: a
   // config-poll reference change can tear down and restart it mid-window), so
   // waits on it use the same generous 31s virtual margin as there; it's still
@@ -363,7 +363,7 @@ test('brightness dims the display, and brightness 100 restores it', async ({ pag
  * ScreenRotator swallows clicks at capture while the display is dimmed or
  * asleep, so the touch that wakes a sleeping wall cannot also press whatever
  * is under the finger. A remote brightness of 1-99 also reports 'dimmed', but
- * that dim shows normal content with no screensaver over it — and gating on
+ * that dim shows normal content with no screensaver over it, and gating on
  * the state alone made every tap on such a display do nothing, with the
  * content plainly visible and nothing on screen to explain why.
  */
@@ -416,7 +416,7 @@ test('alert renders its title and message; clear-alerts removes it', async ({ pa
 test('an urgent alert wakes a sleeping display and it sleeps again when dismissed; a routine alert waits', async ({ page, request }) => {
   const id = 'cmd-alert-wake';
   // Sleep is disabled below, so useSleepManager's effect never sets up its
-  // own interval — the only client timer in play is useDisplayCommands' 3s
+  // own interval: the only client timer in play is useDisplayCommands' 3s
   // command poll, which (stable [displayId, enabled] deps) never gets torn
   // down mid-window, so page.clock can drive it with exact runFor calls.
   await page.clock.install();
@@ -462,7 +462,7 @@ test('an alert with a short duration renders then auto-dismisses without a clear
   );
 
   // A non-persistent alert: showAlert (alert-store) arms a setTimeout for
-  // `duration` ms, so the overlay appears and then removes itself — no
+  // `duration` ms, so the overlay appears and then removes itself: no
   // clear-alerts is sent. 1200ms is short enough to keep runtime sane but wide
   // enough that Playwright's DOM polling reliably samples the visible window.
   await sendCommand(request, id, 'alert', {
@@ -521,7 +521,7 @@ test('brightness 0 blacks the display out, a mid value dims it, and the dim surv
     request,
     // Sleep ENABLED (idle windows pushed far out so they never fire during the
     // test) because brightness 0 routes through the asleep state with a null
-    // override — dimOpacity only resolves to 1 there when sleep is enabled
+    // override: dimOpacity only resolves to 1 there when sleep is enabled
     // (otherwise it short-circuits to 0). A blank screensaver so the overlay's
     // single child div is the dim layer under test. Two screens with the global
     // 1h rotation frozen, so ONLY the next-screen command changes which screen
@@ -556,7 +556,7 @@ test('brightness 0 blacks the display out, a mid value dims it, and the dim surv
 
   // Advance to the other screen. The brightness override lives in
   // useSleepManager, mounted once at the rotator level above the swapping
-  // ScreenRenderer, so it must survive the screen change — opacity stays 0.6.
+  // ScreenRenderer, so it must survive the screen change: opacity stays 0.6.
   await sendCommand(request, id, 'next-screen');
   const nextText = onAlpha ? 'BRIGHT SCREEN BRAVO' : 'BRIGHT SCREEN ALPHA';
   await expect(page.getByText(nextText, { exact: true })).toBeVisible({ timeout: 8000 });
@@ -605,7 +605,7 @@ test('dump-console-log snapshots the browser console buffer and the hub stores i
   await page.waitForFunction(() => !console.log.toString().includes('[native code]'));
   await page.evaluate(() => console.log('E2E_CONSOLE_MARKER'));
 
-  // dump-console-log has no public enqueue route — the diagnostics endpoint
+  // dump-console-log has no public enqueue route: the diagnostics endpoint
   // broadcasts it to every configured display and then polls for the upload.
   const uploadResponse = page.waitForResponse(
     (r) => r.url().includes('/api/display/console-log') && r.request().method() === 'POST',
@@ -644,7 +644,7 @@ test('the open kiosk tab posts a live heartbeat with real browser fields', async
   // useStatusReporter posts on mount (the first significant-change effect) and
   // every 30s after. Unlike the synthetic postHeartbeat helper, a real browser
   // report carries browserStats (userAgent, chromium version) and a derived
-  // reportedViewport — assert those to prove the heartbeat came from the tab.
+  // reportedViewport: assert those to prove the heartbeat came from the tab.
   await expect
     .poll(
       async () => {

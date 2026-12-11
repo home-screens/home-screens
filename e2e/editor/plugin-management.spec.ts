@@ -88,7 +88,7 @@ test.describe('plugin secrets', () => {
     await savePut;
 
     await expect(page.getByText('Saved successfully')).toBeVisible();
-    // On success the field clears — the raw value is never left in the DOM.
+    // On success the field clears: the raw value is never left in the DOM.
     await expect(secretInput).toHaveValue('');
 
     // Persistence: the value lands in data/plugin-secrets/<id>.json, NOT config.

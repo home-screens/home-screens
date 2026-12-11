@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# scripts/lib/common.sh — shared functions for Home Screens install/upgrade/deploy scripts.
+# scripts/lib/common.sh: shared functions for Home Screens install/upgrade/deploy scripts.
 # Source this file; do not execute directly.
 [[ -n "${_COMMON_SH_LOADED:-}" ]] && return 0; _COMMON_SH_LOADED=1
 
@@ -51,12 +51,12 @@ setup_logging() {
   if : > "${LOGFILE}" 2>/dev/null; then
     exec > >(tee -a "${LOGFILE}") 2>&1
   else
-    warn "Could not create log file at ${LOGFILE} — continuing without file log"
+    warn "Could not create log file at ${LOGFILE}: continuing without file log"
     LOGFILE=""
   fi
   local os_name
   os_name=$(. /etc/os-release 2>/dev/null && echo "${PRETTY_NAME:-}" || uname -s)
-  echo "Home Screens install — $(date '+%Y-%m-%d %H:%M:%S %Z')"
+  echo "Home Screens install: $(date '+%Y-%m-%d %H:%M:%S %Z')"
   echo "System: $(uname -m), ${os_name:-$(uname -s)}"
   if command -v free &>/dev/null; then
     echo "Memory: $(free -h 2>/dev/null | awk '/^Mem:/{print $2" total"}')"
@@ -443,7 +443,7 @@ ${marker_end}"
     mv "${tmp}" "${profile}"
     trap - RETURN
   else
-    # Fresh install — append
+    # Fresh install: append
     echo "${kiosk_block}" >> "${profile}"
   fi
 
@@ -516,8 +516,8 @@ FONTCONF
 # distro offers no way to do it.
 #
 # Debian (so Raspberry Pi OS) ships plymouth-set-default-theme in the plymouth
-# package at /usr/sbin. Ubuntu ships it nowhere at all — the binary is in no
-# noble package at any path — and manages the theme through the
+# package at /usr/sbin. Ubuntu ships it nowhere at all (the binary is in no
+# noble package at any path) and manages the theme through the
 # default.plymouth alternative instead. This used to call the Debian path
 # literally, so on Ubuntu the boot splash took down `setup-system` under
 # `set -e`: the install died at its last step, and every editor update died
@@ -530,7 +530,7 @@ hs_set_plymouth_theme() {
   local setter current_theme candidate
 
   # /usr/sbin is not on a non-root PATH on Debian, so look there directly
-  # before asking the shell — `command -v` alone would miss it on the Pi.
+  # before asking the shell: `command -v` alone would miss it on the Pi.
   for candidate in /usr/sbin/plymouth-set-default-theme /usr/bin/plymouth-set-default-theme; do
     [ -x "${candidate}" ] && { setter="${candidate}"; break; }
   done
@@ -544,7 +544,7 @@ hs_set_plymouth_theme() {
     if sudo "${setter}" home-screens && sudo update-initramfs -u; then
       return 0
     fi
-    warn "Could not set the boot splash theme. Continuing — this only affects the picture shown while the device starts up."
+    warn "Could not set the boot splash theme. Continuing: this only affects the picture shown while the device starts up."
     return 1
   fi
 
@@ -562,7 +562,7 @@ hs_set_plymouth_theme() {
        && sudo update-initramfs -u; then
       return 0
     fi
-    warn "Could not set the boot splash theme. Continuing — this only affects the picture shown while the device starts up."
+    warn "Could not set the boot splash theme. Continuing: this only affects the picture shown while the device starts up."
     return 1
   fi
 
@@ -573,7 +573,7 @@ hs_set_plymouth_theme() {
 setup_boot_splash() {
   # Idempotent setup of the Home Screens Plymouth boot splash. Safe to call
   # from both the full install (via upgrade.sh setup-system) and the
-  # display-only branch in install.sh — both use the same theme assets.
+  # display-only branch in install.sh: both use the same theme assets.
   #
   #   1. Install plymouth + plymouth-themes if missing
   #   2. Copy the home-screens theme into /usr/share/plymouth/themes/home-screens,
@@ -646,7 +646,7 @@ ExecStartPre=/bin/sleep 5"
     local current_cmdline
     current_cmdline=$(cat "${cmdline}")
 
-    # Remove serial console — forces Plymouth into framebuffer mode
+    # Remove serial console: forces Plymouth into framebuffer mode
     if echo "${current_cmdline}" | grep -qE 'console=(serial|ttyAMA|ttyS)[0-9]'; then
       current_cmdline=$(echo "${current_cmdline}" | sed -E 's/ ?console=(serial|ttyAMA|ttyS)[0-9][^ ]*//g')
       cmdline_updated=true

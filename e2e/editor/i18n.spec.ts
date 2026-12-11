@@ -15,7 +15,7 @@ import { buildModuleInstance, matrixSettings } from '../helpers/module-fixtures'
  *     / remote. Changing it in the Language card (Defaults › Location page)
  *     persists to config and re-renders the editor chrome in the new tongue.
  *   - `GlobalSettings.formattingLocale` overrides *only* date/number
- *     formatting, independent of the UI language — the classic "read English
+ *     formatting, independent of the UI language: the classic "read English
  *     UI but format dates the German way" case.
  *
  * The Language card renders on the Location defaults page: the standalone
@@ -27,19 +27,19 @@ import { buildModuleInstance, matrixSettings } from '../helpers/module-fixtures'
  * Reload note: `LanguageFields.handleLocaleChange` awaits `saveConfig()` then
  * calls `router.refresh()`. The editor layout is `force-dynamic` and re-reads
  * `settings.locale` server-side, re-rendering `<I18nProvider locale>`
- * with a fresh locale blob. So the chrome flips live — no `page.reload()` is
+ * with a fresh locale blob. So the chrome flips live: no `page.reload()` is
  * required for the new dictionary to take effect. The loop below asserts the
  * translated copy appears after `router.refresh()` alone, which confirms this.
  */
 
 /**
- * One distinctive, translated chrome string per locale — the Location page's
+ * One distinctive, translated chrome string per locale: the Location page's
  * `<h1>` (`settings.locationAndLanguagePage.title`), rendered by
  * `src/app/(editor)/editor/settings/page.tsx`. Every locale translates it, so
  * a silent fallback to English fails the assertion for all seven.
  *
  * (Historically this note explained that the Language card heading was a worse
- * anchor because some locales — da-DK especially — still rendered it in
+ * anchor because some locales, da-DK especially, still rendered it in
  * English. That gap is closed: `translation-coverage.test.ts` now holds every
  * locale at zero untranslated values, so either string would work.)
  *
@@ -84,7 +84,7 @@ for (const locale of Object.keys(LOCALES)) {
     const saved = page.waitForResponse(
       (r) => r.url().includes('/api/config') && r.request().method() === 'PUT' && r.ok(),
     );
-    // Address the picker by its stable id rather than its `<label>` — the label
+    // Address the picker by its stable id rather than its `<label>`: the label
     // text ("Language" / "Sprache" / …) is itself translated by `startLocale`,
     // so `getByLabel('Language')` only works when starting from English.
     await page.locator('#hs-language-select').selectOption(locale);
@@ -94,7 +94,7 @@ for (const locale of Object.keys(LOCALES)) {
     await expect.poll(async () => (await getConfig(request)).settings.locale).toBe(locale);
 
     // `router.refresh()` re-rendered the editor chrome in the new language with
-    // no full page reload — the page heading now reads in the target tongue.
+    // no full page reload: the page heading now reads in the target tongue.
     await expect(page.getByRole('heading', { name: heading })).toBeVisible();
 
     // Fallback-to-English regression guard: once switched away from English,

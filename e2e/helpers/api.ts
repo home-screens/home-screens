@@ -129,7 +129,7 @@ export function mealData() {
 }
 
 export async function seedMeals(request: APIRequestContext, data: unknown = mealData()): Promise<void> {
-  // `force` for the same reason as seedChores — /api/meals/data carries the
+  // `force` for the same reason as seedChores: /api/meals/data carries the
   // identical empty-overwrite guard.
   const d = data as { savedMeals?: unknown[]; plan?: unknown[] } | null;
   const isEmpty = Array.isArray(d?.savedMeals) && d.savedMeals.length === 0
@@ -476,7 +476,7 @@ export function todayCalendarEvents() {
  * needed. The remote control surface gates its screen-nav buttons on a live
  * heartbeat (screenCount > 0 and a non-null status), so a spec that clicks
  * "Next screen" must seed one first. With no `?display=` param and no body
- * displayId this lands in the legacy `__default__` slot the single-display
+ * displayId this lands in the default `__default__` slot the single-display
  * remote polls.
  */
 export async function postHeartbeat(
@@ -500,7 +500,7 @@ export async function postHeartbeat(
     brightness, timerSessionId, activeAlerts, activeProfile = null, profileScheduled = false,
   } = overrides;
   // A specific `display` lands the heartbeat in that display's statusMap slot
-  // (via ?display= and a matching body displayId); omit it for the legacy
+  // (via ?display= and a matching body displayId); omit it for the default
   // __default__ slot the single-display remote polls.
   const url = display ? `/api/display/status?display=${encodeURIComponent(display)}` : '/api/display/status';
   const res = await request.post(url, {
@@ -529,14 +529,14 @@ export async function postHeartbeat(
  * ALWAYS pass a per-file-unique `display` id (with a matching entry in
  * `config.displays` and a `?display=<id>` editor URL): the worker's server is
  * shared by every spec file the worker runs, and the hub's snapshot slots
- * have no reset seam — a seed into the legacy `__default__` slot would leak
+ * have no reset seam: a seed into the default `__default__` slot would leak
  * into any later file whose test expects "never reported" there.
  */
 export async function seedDisplaySharedState(
   request: APIRequestContext,
   entries: Record<string, string>,
   display?: string,
-  /** Optional provider-health snapshot, keyed by plugin id — rides the same
+  /** Optional provider-health snapshot, keyed by plugin id: rides the same
    *  heartbeat field the real reporter uses (recordProviderHealthReport). */
   providerHealth?: Record<string, { message: string; since: number }>,
 ): Promise<void> {

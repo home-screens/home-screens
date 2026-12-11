@@ -11,7 +11,7 @@ import { baseConfig, makeScreen, textModule } from '../helpers/config-fixtures';
  * cover in isolation.
  *
  * A subset export must (a) write only the selected screens into the downloaded
- * JSON and (b) re-import as exactly that subset — the untouched screens keep
+ * JSON and (b) re-import as exactly that subset: the untouched screens keep
  * their original count, proving nothing else rode along.
  */
 
@@ -59,7 +59,7 @@ test('exporting a screen subset downloads only those screens and re-imports them
   await page.getByRole('button', { name: 'Add these screens', exact: true }).click();
 
   // Add mode appends the one imported screen (deduped name) and leaves the
-  // originals untouched — 4 screens total, two of them named for Alpha, and
+  // originals untouched: 4 screens total, two of them named for Alpha, and
   // Bravo/Charlie still singletons (nothing extra leaked into the export).
   await expect.poll(async () => (await getConfig(request)).screens.length).toBe(4);
   const names = (await getConfig(request)).screens.map((s) => s.name);

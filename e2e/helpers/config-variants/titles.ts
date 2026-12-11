@@ -5,7 +5,7 @@ import { lacks, DINNER_TONIGHT_AND_TOMORROW } from './shared';
 import { localDate } from '../dates';
 
 /**
- * `showTitle: false` rows — one per module that paints its own built-in
+ * `showTitle: false` rows. One per module that paints its own built-in
  * header ("Traffic", "Collection schedule", "On this day", ...). Each row
  * asserts the module's content still renders while the header text is gone.
  * The default (`true` / omitted) is what the static matrix already renders.

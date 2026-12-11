@@ -9,16 +9,16 @@
  * dependencies and no TS toolchain, so:
  *
  *   - Release tarballs and deploy.sh ship a pre-bundled, self-contained
- *     scripts/check-config.cjs (built with esbuild) — preferred when present.
+ *     scripts/check-config.cjs (built with esbuild): preferred when present.
  *   - Dev checkouts fall back to running the TS source via tsx (devDependency).
  *
  * Usage:  npm run config:check
  *         node scripts/check-config.mjs [path/to/config.json]
  *
  * Exit codes (from the underlying CLI):
- *   0 — all checks passed (may have warnings)
- *   1 — errors found
- *   2 — file not found or unparseable / launcher could not run the CLI
+ *   0: all checks passed (may have warnings)
+ *   1: errors found
+ *   2: file not found or unparseable / launcher could not run the CLI
  */
 
 import { existsSync } from 'node:fs';
@@ -40,7 +40,7 @@ if (existsSync(bundled)) {
 } else {
   console.error(
     'config:check needs either the bundled scripts/check-config.cjs (ships with release tarballs)\n' +
-    'or dev dependencies for the TypeScript source — run `npm install` in a source checkout.',
+    'or dev dependencies for the TypeScript source: run `npm install` in a source checkout.',
   );
   process.exit(2);
 }

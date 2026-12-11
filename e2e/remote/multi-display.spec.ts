@@ -80,7 +80,7 @@ test('broadcasting with All fans a command out to every display', async ({ page,
 
   await expect.poll(() => drainTypes(request, 'main'), { timeout: 5000 }).toContain('sleep');
   await expect.poll(() => drainTypes(request, 'kitchen'), { timeout: 5000 }).toContain('sleep');
-  // A broadcast ('all') also enqueues to the legacy __default__ queue
+  // A broadcast ('all') also enqueues to the default queue (__default__)
   // (enqueueCommand fans out to every known display PLUS __default__). Drain it
   // so the sleep doesn't linger for a later same-worker test whose real kiosk
   // polls __default__, consumes the stale sleep, and heartbeats back asleep.
@@ -142,7 +142,7 @@ test.describe('timer display targets', () => {
   // The timer session store is global for the worker's whole run. A session
   // leaked by an earlier spec would make requestStart open the replace-confirm
   // sheet (swallowing the preset tap) and let the broadcast assertions pass
-  // vacuously on the stale session — so clear it before AND after each test.
+  // vacuously on the stale session, so clear it before AND after each test.
   test.beforeEach(async ({ request }) => {
     await request.post('/api/timers/session', { data: { action: 'cancel' } }).catch(() => {});
   });
@@ -159,7 +159,7 @@ test.describe('timer display targets', () => {
     await putConfig(request, multiDisplayConfig());
     await page.goto('/remote');
     // Park the GLOBAL picker on one display first (from the Control tab, where
-    // its buttons are unambiguous) — timers must not inherit it.
+    // its buttons are unambiguous): timers must not inherit it.
     await page.getByRole('button', { name: 'Kitchen', exact: true }).click();
     await page.getByRole('button', { name: 'Timers', exact: true }).click();
 
@@ -209,7 +209,7 @@ test.describe('timer display targets', () => {
 
     const picker = page.getByTestId('timer-target-picker');
     await picker.getByRole('button', { name: 'Kitchen' }).click();
-    // Switching tabs unmounts TimersTab — the selection must not reset to All.
+    // Switching tabs unmounts TimersTab: the selection must not reset to All.
     await page.getByRole('button', { name: 'Control', exact: true }).click();
     await page.getByRole('button', { name: 'Timers', exact: true }).click();
     await expect(picker.getByRole('button', { name: 'Kitchen' })).toHaveAttribute('aria-pressed', 'true');

@@ -1,5 +1,5 @@
 /**
- * Config validation CLI — checks data/config.json for structural problems.
+ * Config validation CLI: checks data/config.json for structural problems.
  *
  * Thin wrapper over the real validator in `src/lib/validate-config.ts`, so
  * the CLI can never drift from the app's module registry or schema version
@@ -10,9 +10,9 @@
  *         npx tsx scripts/check-config.ts [path/to/config.json]
  *
  * Exit codes:
- *   0 — all checks passed (may have warnings)
- *   1 — errors found
- *   2 — file not found or unparseable
+ *   0: all checks passed (may have warnings)
+ *   1: errors found
+ *   2: file not found or unparseable
  */
 
 import { readFileSync, existsSync } from 'fs';
@@ -24,7 +24,7 @@ const configPath = process.argv[2] || resolve(process.cwd(), 'data', 'config.jso
 
 if (!existsSync(configPath)) {
   console.log(`\x1b[33m⚠\x1b[0m  Config file not found: ${configPath}`);
-  console.log('   This is normal for a fresh install — defaults will be created on first run.');
+  console.log('   This is normal for a fresh install: defaults will be created on first run.');
   process.exit(0);
 }
 

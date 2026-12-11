@@ -63,7 +63,7 @@ export async function switchDisplay(page: Page, displayName: string): Promise<vo
  * Assert an element is actually painted where it says it is.
  *
  * `toBeVisible` only checks the box is non-empty, so it passes for an element
- * clipped away by an `overflow: hidden` ancestor — which is exactly how the
+ * clipped away by an `overflow: hidden` ancestor, which is exactly how the
  * display switcher's menu shipped invisible while its tests were green. This
  * hit-tests the element's own centre point instead.
  */
@@ -77,7 +77,7 @@ export async function expectPainted(locator: Locator): Promise<void> {
 }
 
 /**
- * Drag a palette item onto the canvas — the only pointer way to place a
+ * Drag a palette item onto the canvas: the only pointer way to place a
  * module (a plain click does nothing; Enter/Space is the keyboard path).
  *
  * `at` is a fraction of the canvas box, so callers can drop two modules in

@@ -5,7 +5,7 @@ import { putConfig } from '../helpers/api';
 import { baseConfig, choreChartModule, makeScreen } from '../helpers/config-fixtures';
 
 /**
- * /chores (kid view) locale matrix — one translated chrome assertion per
+ * /chores (kid view) locale matrix: one translated chrome assertion per
  * manifest locale (remote.json `choresTab.subNav.today`, the sub-nav pill the
  * kid view always shows). Kid-copy matters here: this surface is used by
  * children, so the translated string rendering is part of the contract.

@@ -9,7 +9,7 @@ import path from 'path';
  *
  * A stock Raspberry Pi OS carrying fonts-noto-color-emoji resolves
  * `fc-match sans-serif`, `serif` and `monospace` to Noto Color Emoji, which
- * has no Latin glyphs — Chromium then falls back per glyph and letters and
+ * has no Latin glyphs: Chromium then falls back per glyph and letters and
  * digits can come from different faces. `setup_font_aliases` in lib/common.sh
  * pins the three generics to DejaVu so CSS the app does not control (plugin
  * stylesheets, most of all) still lands on a readable face.

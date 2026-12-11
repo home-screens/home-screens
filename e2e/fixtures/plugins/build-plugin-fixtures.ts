@@ -7,7 +7,7 @@
 // (a top-level directory wrapping manifest.json + dist/bundle.js, so the
 // install pipeline's `tar --strip-components=1` unwraps them correctly):
 //
-//   e2e-fixture-plugin.tar.gz       — the SAME plugin content seedFixturePlugin
+//   e2e-fixture-plugin.tar.gz        the SAME plugin content seedFixturePlugin
 //                                     (e2e/helpers/fixture-plugin.ts) uses for
 //                                     the dev-seed path. The manifest + bundle
 //                                     are IMPORTED from that helper (not copied)
@@ -15,7 +15,7 @@
 //                                     committed bytes are additionally guarded by
 //                                     a parity test in plugin-lifecycle.spec.ts.
 //
-//   e2e-fixture-rich-plugin.tar.gz  — exercises the manifest `translations`
+//   e2e-fixture-rich-plugin.tar.gz   exercises the manifest `translations`
 //                                     surface (SDK.translate) and a
 //                                     `deriveProvidedKeys` bundle export. This
 //                                     one has no seed-path counterpart, so its
@@ -113,8 +113,8 @@ function buildTarball(
     stampMtimes(staging);
 
     const tarPath = path.join(OUT_DIR, `${basename}.tar`);
-    // tar (uncompressed) then `gzip -n` so the gzip header carries no mtime/name
-    // — combined with the fixed entry mtimes above, rebuilds are byte-stable.
+    // tar (uncompressed) then `gzip -n` so the gzip header carries no mtime/name:
+    // combined with the fixed entry mtimes above, rebuilds are byte-stable.
     execFileSync('tar', ['-cf', tarPath, '-C', staging, id]);
     execFileSync('gzip', ['-nf', tarPath]);
     console.log(`wrote ${tarPath}.gz`);

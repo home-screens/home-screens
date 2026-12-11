@@ -68,9 +68,9 @@ function walk(dir: string, out: string[] = []): string[] {
  * Coverage ratchet. Every built-in module type must have a row in the E2E
  * fixture registry (e2e/helpers/module-fixtures.ts), and the registry must not
  * carry fixtures for types that no longer exist. Adding a new module without a
- * fixture — or deleting a module without pruning its fixture — turns this red.
+ * fixture, or deleting a module without pruning its fixture, turns this red.
  *
- * This is a pure assertion (no browser/server) — it uses the base Playwright
+ * This is a pure assertion (no browser/server): it uses the base Playwright
  * `test`, not the server-booting fixture.
  */
 test('every built-in module type has an E2E fixture, and no fixture is stale', () => {
@@ -90,7 +90,7 @@ test('every built-in module type has an E2E fixture, and no fixture is stale', (
  * PropertyPanel field-edit ratchet. Every built-in module type must have at
  * least one field-edit persistence test in config-editing.spec.ts. The tests
  * all construct their subject via `buildModuleInstance('<type>', ...)`, so the
- * set of covered types is parsed directly from the spec source — no
+ * set of covered types is parsed directly from the spec source, no
  * hand-maintained list to drift. Adding a module without a field-edit test
  * turns this red with the exact missing type named.
  */
@@ -115,7 +115,7 @@ test('every built-in module type has a PropertyPanel field-edit test', () => {
  * multi-view module in every one of its views, but that list is hand-maintained
  * and its own comment admits the coverage ratchet "doesn't police views". This
  * closes that gap: for every module already in the matrix, assert each member of
- * its config `*View` union appears in the matrix — so adding a view to
+ * its config `*View` union appears in the matrix, so adding a view to
  * src/types/config.ts without a matching matrix row (an untested view) turns red.
  *
  * The module→union link is the project's naming convention (`clock` → ClockView,
@@ -174,7 +174,7 @@ test('every multi-view module is in VIEW_MATRIX or explicitly allowlisted', () =
   const stale = [...SINGLE_VIEW_TESTED_MODULES].filter((m) => matrixModules.has(m));
   expect(
     stale,
-    `SINGLE_VIEW_TESTED_MODULES entries now covered by VIEW_MATRIX — remove them: ${stale.join(', ')}`,
+    `SINGLE_VIEW_TESTED_MODULES entries now covered by VIEW_MATRIX. Remove them: ${stale.join(', ')}`,
   ).toEqual([]);
 });
 
@@ -182,12 +182,12 @@ test('every multi-view module is in VIEW_MATRIX or explicitly allowlisted', () =
  * Per-route decisions for routes that are neither E2E-exercised nor covered by
  * a colocated handler unit test. Two kinds of entry:
  *   - a permanent decision: why this route deliberately stays dark (real OS
- *     mutation, dev-mode only, real third-party OAuth) — auditable, never burns.
+ *     mutation, dev-mode only, real third-party OAuth): auditable, never burns.
  *   - 'needs-wrapper-test': a burn-down marker; the route needs a colocated
  *     __tests__/route.test.ts and this entry is deleted when it lands.
  */
 const ROUTE_DECISIONS: Record<string, string> = {
-  // Real Google OAuth device flow — unreachable without live Google credentials.
+  // Real Google OAuth device flow: unreachable without live Google credentials.
   '/api/auth/google/status': 'requires a real Google OAuth exchange; no safe CI path',
 };
 
@@ -195,10 +195,10 @@ const ROUTE_DECISIONS: Record<string, string> = {
  * Route-exercise ratchet. The old bar ("path stem appears anywhere in the test
  * corpus") let a `page.route` stub string count as coverage. The new bar
  * classifies every `src/app/api/**\/route.ts` as one of:
- *   (a) E2E-exercised — its path appears in the e2e corpus EXCLUDING stub match
+ *   (a) E2E-exercised: its path appears in the e2e corpus EXCLUDING stub match
  *       sites (helpers/stubs.ts and any line calling `page.route(`), so the
  *       reference implies a real request reaching the sandbox handler;
- *   (b) unit-tested — a colocated `__tests__/route.test.ts` exists; or
+ *   (b) unit-tested: a colocated `__tests__/route.test.ts` exists; or
  *   (c) an explicit ROUTE_DECISIONS entry with a written reason.
  * A new route matching none of these turns red with its path named.
  */
@@ -209,7 +209,7 @@ test('every API route is E2E-exercised, unit-tested, or an explicit decision', (
 
   // Spec files that stub EVERY api call they reference at the browser boundary
   // (their own header documents that the real server never receives the call).
-  // Excluded from the corpus wholesale — a path reference inside one is a stub
+  // Excluded from the corpus wholesale: a path reference inside one is a stub
   // match/assertion site, not evidence the handler ran.
   const STUB_ONLY_SPECS = ['e2e/editor/network-system.spec.ts'];
 
@@ -252,7 +252,7 @@ test('every API route is E2E-exercised, unit-tested, or an explicit decision', (
     .map((r) => r.apiPath);
   expect(
     dark,
-    `API routes with no real E2E exercise and no colocated __tests__/route.test.ts — add one, or record a decision:\n${dark.map((p) => `  '${p}': 'needs-wrapper-test',`).join('\n')}`,
+    `API routes with no real E2E exercise and no colocated __tests__/route.test.ts. Add one, or record a decision:\n${dark.map((p) => `  '${p}': 'needs-wrapper-test',`).join('\n')}`,
   ).toEqual([]);
 
   // Keep the decisions honest: an entry whose route is now covered (or gone) rots.
@@ -260,14 +260,14 @@ test('every API route is E2E-exercised, unit-tested, or an explicit decision', (
   const staleGone = Object.keys(ROUTE_DECISIONS).filter((p) => !apiPaths.includes(p));
   expect(
     staleGone,
-    `ROUTE_DECISIONS entries that no longer match any route.ts — remove them: ${staleGone.join(', ')}`,
+    `ROUTE_DECISIONS entries that no longer match any route.ts. Remove them: ${staleGone.join(', ')}`,
   ).toEqual([]);
   const staleCovered = results
     .filter((r) => r.covered && r.apiPath in ROUTE_DECISIONS)
     .map((r) => r.apiPath);
   expect(
     staleCovered,
-    `ROUTE_DECISIONS entries now covered by a real test — remove them: ${staleCovered.join(', ')}`,
+    `ROUTE_DECISIONS entries now covered by a real test. Remove them: ${staleCovered.join(', ')}`,
   ).toEqual([]);
 });
 
@@ -277,7 +277,7 @@ test('every API route is E2E-exercised, unit-tested, or an explicit decision', (
  * rendering-affecting config field per row and asserts the render changed;
  * a module lands here only when it has no field that produces a
  * client-observable render difference the harness can drive. Each entry is
- * a decision, not an omission — a NEW module with a rendering-affecting
+ * a decision, not an omission: a NEW module with a rendering-affecting
  * field must get a variant row, not an allowlist entry.
  */
 const CONFIG_VARIANT_FREE_MODULES = new Set<string>([]);
@@ -287,7 +287,7 @@ const CONFIG_VARIANT_FREE_MODULES = new Set<string>([]);
  * least one CONFIG_VARIANTS row (exercising a non-default, non-view config
  * field at runtime) or sit on the allowlist above. Adding a module with
  * rendering-affecting config but no variant row turns this red with the type
- * named — the render matrices only cover each module's defaultConfig, so this
+ * named: the render matrices only cover each module's defaultConfig, so this
  * is the only thing policing the rest of the config surface.
  */
 test('every built-in module type has a config-variant row or is explicitly allowlisted', () => {
@@ -307,7 +307,7 @@ test('every built-in module type has a config-variant row or is explicitly allow
   );
   expect(
     stale,
-    `CONFIG_VARIANT_FREE_MODULES entries now covered by a CONFIG_VARIANTS row — remove them: ${stale.join(', ')}`,
+    `CONFIG_VARIANT_FREE_MODULES entries now covered by a CONFIG_VARIANTS row. Remove them: ${stale.join(', ')}`,
   ).toEqual([]);
 
   // An allowlisted entry must name a real built-in type (guards against a rename
@@ -315,7 +315,7 @@ test('every built-in module type has a config-variant row or is explicitly allow
   const unknown = [...CONFIG_VARIANT_FREE_MODULES].filter((m) => !builtinTypes().includes(m));
   expect(
     unknown,
-    `CONFIG_VARIANT_FREE_MODULES entries that are not built-in module types — remove them: ${unknown.join(', ')}`,
+    `CONFIG_VARIANT_FREE_MODULES entries that are not built-in module types. Remove them: ${unknown.join(', ')}`,
   ).toEqual([]);
 });
 
@@ -323,11 +323,11 @@ test('every built-in module type has a config-variant row or is explicitly allow
  * Settings-page coverage ratchet. Every Defaults page id and every per-display
  * subtab id (both exported from src/lib/settings-route.ts, the routing source of
  * truth) must be referenced by at least one e2e/editor/*.spec.ts. Specs navigate
- * to these surfaces via the canonical query shape — `?section=defaults&page=<id>`
- * and `?section=display&id=…&subtab=<id>` — so a `page=<id>` / `subtab=<id>`
+ * to these surfaces via the canonical query shape: `?section=defaults&page=<id>`
+ * and `?section=display&id=…&subtab=<id>`, so a `page=<id>` / `subtab=<id>`
  * boundary scan of the editor spec corpus is the reliable reference marker
  * (mirrors the route ratchet's path-stem boundary technique). A new settings
- * page or subtab that no editor spec visits turns this red with its id named —
+ * page or subtab that no editor spec visits turns this red with its id named:
  * it cannot land dark.
  */
 test('every settings Defaults page and per-display subtab is referenced by an editor spec', () => {
@@ -471,7 +471,7 @@ type FieldDecision =
   | 'covered-by-view'   // the view ratchet / view matrix exercises it exhaustively
   | 'covered-elsewhere' // a non-matrix spec exercises it (name the spec in a comment)
   | 'not-observable'    // no deterministic client-observable render difference exists
-  | 'deferred';         // known gap awaiting a variant row — burn these to zero
+  | 'deferred';         // known gap awaiting a variant row: burn these to zero
 
 /**
  * Fields with an explicit coverage decision instead of a CONFIG_VARIANTS row,
@@ -554,7 +554,7 @@ const FIELD_DECISIONS: Record<string, FieldDecision> = {
   'photo-slideshow.shuffle': 'not-observable',
   'qr-code.hiddenNetwork': 'not-observable',
   // Force-advance cap; the timer behavior is covered by jsdom unit tests
-  // (VideoLayer.test.tsx force-advance) — no stable E2E render marker exists.
+  // (VideoLayer.test.tsx force-advance), no stable E2E render marker exists.
   'video.maxDurationMs': 'timing-only',
   'quote.refreshIntervalMs': 'timing-only',
   'rain-map.animationSpeedMs': 'timing-only',
@@ -589,7 +589,7 @@ test('every module config field has a variant row or an explicit decision', () =
   const interfaces = parseModuleConfigInterfaces();
   const exercised = runtimeExercisedFields();
 
-  // The parser must resolve an interface for every module — a rename or a new
+  // The parser must resolve an interface for every module: a rename or a new
   // module breaking the <Pascal>Config convention fails loudly, not silently.
   const unparsed = builtinTypes().filter((t) => !interfaces.has(t));
   expect(
@@ -618,7 +618,7 @@ test('every module config field has a variant row or an explicit decision', () =
   });
   expect(
     staleUnknown,
-    `FIELD_DECISIONS entries that name no existing module config field — remove them: ${staleUnknown.join(', ')}`,
+    `FIELD_DECISIONS entries that name no existing module config field. Remove them: ${staleUnknown.join(', ')}`,
   ).toEqual([]);
   const staleCovered = Object.keys(FIELD_DECISIONS).filter((key) => {
     const [type, field] = key.split('.');
@@ -626,7 +626,7 @@ test('every module config field has a variant row or an explicit decision', () =
   });
   expect(
     staleCovered,
-    `FIELD_DECISIONS entries now covered by a variant row — remove them: ${staleCovered.join(', ')}`,
+    `FIELD_DECISIONS entries now covered by a variant row. Remove them: ${staleCovered.join(', ')}`,
   ).toEqual([]);
 });
 
@@ -681,7 +681,7 @@ const EXTRA_DISCRIMINATORS: Array<{ type: string; key: string; union?: string; m
 ];
 
 /**
- * Members of EXTRA_DISCRIMINATORS unions not yet exercised by a variant row —
+ * Members of EXTRA_DISCRIMINATORS unions not yet exercised by a variant row:
  * the burn-down list, keyed `<type>.<key>=<member>`. Delete entries as rows
  * land; a NEW member of any listed union turns red here immediately.
  */
@@ -724,7 +724,7 @@ const DISCRIMINATOR_UNION_DECISIONS: Record<string, string> = {
   TodoistGroupBy: 'grouping strategies share the list renderer; field-level row (project) suffices',
   TodoistSortBy: 'ordering only; field-level row suffices',
   WeatherIconSet: 'two icon sets; the outline variant row plus default color covers both',
-  WeatherProviderOption: 'fetch routing only — the stub serves every provider the same body',
+  WeatherProviderOption: 'fetch routing only: the stub serves every provider the same body',
   WifiAuthType: 'encoded WIFI: payload data, not a render mode; field-level rows cover it',
 };
 
@@ -788,7 +788,7 @@ test('every extra discriminator member has a variant row or a pending entry', ()
   });
   expect(
     stalePending,
-    `DISCRIMINATOR_MEMBER_PENDING entries now covered (or naming a gone member) — remove them: ${stalePending.join(', ')}`,
+    `DISCRIMINATOR_MEMBER_PENDING entries now covered (or naming a gone member). Remove them: ${stalePending.join(', ')}`,
   ).toEqual([]);
 });
 
@@ -820,7 +820,7 @@ test('every string union referenced by a module config is enumerated or decided'
   const staleDecisions = Object.keys(DISCRIMINATOR_UNION_DECISIONS).filter((u) => !referenced.has(u));
   expect(
     staleDecisions,
-    `DISCRIMINATOR_UNION_DECISIONS entries no module config references — remove them: ${staleDecisions.join(', ')}`,
+    `DISCRIMINATOR_UNION_DECISIONS entries no module config references. Remove them: ${staleDecisions.join(', ')}`,
   ).toEqual([]);
 });
 
@@ -830,7 +830,7 @@ test('every string union referenced by a module config is enumerated or decided'
 
 /**
  * Modules whose component uses an empty-state (found by the static scan below)
- * that do not yet have an EMPTY_STATE_FIXTURES row. Burn-down list — delete
+ * that do not yet have an EMPTY_STATE_FIXTURES row. Burn-down list: delete
  * entries as rows land in e2e/helpers/empty-state-fixtures.ts. `weather` is a
  * durable exception: its per-view WeatherEmptyState branches are covered by the
  * RESILIENCE matrix in modules-data.spec.ts, not the empty-state spec.
@@ -893,7 +893,7 @@ test('every module with an empty state has an empty-state fixture or a pending e
   );
   expect(
     stalePending,
-    `EMPTY_STATE_PENDING entries now covered or no longer applicable — remove them: ${stalePending.join(', ')}`,
+    `EMPTY_STATE_PENDING entries now covered or no longer applicable. Remove them: ${stalePending.join(', ')}`,
   ).toEqual([]);
   // Fixture rows may legitimately exist for modules whose empty render is
   // hand-rolled (chore-chart, meal-planner) rather than via the shared
@@ -901,7 +901,7 @@ test('every module with an empty state has an empty-state fixture or a pending e
   const staleFixtures = [...fixtureTypes].filter((t) => !builtinTypes().includes(t));
   expect(
     staleFixtures,
-    `EMPTY_STATE_FIXTURES rows naming unknown module types — remove them: ${staleFixtures.join(', ')}`,
+    `EMPTY_STATE_FIXTURES rows naming unknown module types. Remove them: ${staleFixtures.join(', ')}`,
   ).toEqual([]);
 });
 
@@ -944,7 +944,7 @@ test('every manifest locale is referenced in each surface i18n spec', () => {
   );
   expect(
     stalePending,
-    `LOCALE_SURFACE_PENDING entries whose spec now exists (or is unknown) — remove them: ${stalePending.join(', ')}`,
+    `LOCALE_SURFACE_PENDING entries whose spec now exists (or is unknown). Remove them: ${stalePending.join(', ')}`,
   ).toEqual([]);
 });
 
@@ -964,7 +964,7 @@ test('every manifest locale is referenced in each surface i18n spec', () => {
  * Membership is derived rather than declared: walk the import graph of each
  * entry in module-components.ts and see whether anything it reaches imports
  * `useScaledFontSize` or `useFitFontSize`. That follows the indirection the
- * hand-written list kept getting wrong — quote, dad joke, word of day and
+ * hand-written list kept getting wrong: quote, dad joke, word of day and
  * history reach the hook through `ScaledAccentContent`, not directly.
  */
 const SIZING_HOOKS = ['@/hooks/useScaledFontSize', '@/hooks/useFitFontSize'];
@@ -1029,13 +1029,13 @@ test('every module that sizes type off its box is in the auto-size matrix', () =
   const stale = [...listed].filter((type) => !autoSizing.has(type));
   expect(
     stale,
-    `Modules flagged \`autoSizesText\` that no longer reach a sizing hook — drop the flag: ${stale.join(', ')}`,
+    `Modules flagged \`autoSizesText\` that no longer reach a sizing hook. Drop the flag: ${stale.join(', ')}`,
   ).toEqual([]);
 
   const staleExemptions = Object.keys(AUTOSIZE_EXEMPTIONS).filter((type) => !listed.has(type));
   expect(
     staleExemptions,
-    `AUTOSIZE_EXEMPTIONS entries for modules not in AUTOSIZED_MODULES — remove them: ${staleExemptions.join(', ')}`,
+    `AUTOSIZE_EXEMPTIONS entries for modules not in AUTOSIZED_MODULES. Remove them: ${staleExemptions.join(', ')}`,
   ).toEqual([]);
 });
 
@@ -1057,14 +1057,14 @@ test('every style-matrix exemption names a probed module and a probed control', 
   const staleModules = Object.keys(STYLE_EXEMPTIONS).filter((type) => !probed.has(type));
   expect(
     staleModules,
-    `STYLE_EXEMPTIONS entries for modules the style matrix does not run (unknown, fillsCanvas or cardless) — remove them: ${staleModules.join(', ')}`,
+    `STYLE_EXEMPTIONS entries for modules the style matrix does not run (unknown, fillsCanvas or cardless). Remove them: ${staleModules.join(', ')}`,
   ).toEqual([]);
 
   const staleFields = Object.entries(STYLE_EXEMPTIONS)
     .flatMap(([type, byField]) => Object.keys(byField ?? {}).filter((f) => !fields.has(f)).map((f) => `${type}.${f}`));
   expect(
     staleFields,
-    `STYLE_EXEMPTIONS entries for controls the style matrix does not probe — remove them: ${staleFields.join(', ')}`,
+    `STYLE_EXEMPTIONS entries for controls the style matrix does not probe. Remove them: ${staleFields.join(', ')}`,
   ).toEqual([]);
 
   const owned = Object.entries(STYLE_EXEMPTIONS)
@@ -1075,7 +1075,7 @@ test('every style-matrix exemption names a probed module and a probed control', 
     });
   expect(
     owned,
-    `STYLE_EXEMPTIONS entries for fields the registry already marks as module-owned (ownsStyleFields), which the matrix never probes — remove them: ${owned.join(', ')}`,
+    `STYLE_EXEMPTIONS entries for fields the registry already marks as module-owned (ownsStyleFields), which the matrix never probes. Remove them: ${owned.join(', ')}`,
   ).toEqual([]);
 
   const unreasoned = Object.entries(STYLE_EXEMPTIONS)
@@ -1342,5 +1342,5 @@ test('every API route declares an auth posture', () => {
   const stale = Object.keys(PUBLIC_ROUTES).filter(
     (p) => !routeFiles.some((f) => `/api/${path.relative(apiRoot, f).replace(/\/route\.ts$/, '')}` === p),
   );
-  expect(stale, `PUBLIC_ROUTES entries with no matching route.ts — remove them: ${stale.join(', ')}`).toEqual([]);
+  expect(stale, `PUBLIC_ROUTES entries with no matching route.ts. Remove them: ${stale.join(', ')}`).toEqual([]);
 });

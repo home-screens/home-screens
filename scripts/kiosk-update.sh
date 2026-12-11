@@ -2,20 +2,20 @@
 # Home Screens spoke self-update.
 #
 # A display-only Pi renders the hub's web app, so the app itself updates for
-# free. Its *shell layer* — kiosk launcher, splash page, reporter, systemd
-# units — is laid down once at install time and then fossilizes. This script
+# free. Its *shell layer* (kiosk launcher, splash page, reporter, systemd
+# units) is laid down once at install time and then fossilizes. This script
 # is what un-fossilizes it: it asks the hub what version of the shell layer
 # the hub is running, and if that differs from what's on disk, it downloads
 # and swaps it in.
 #
 # Design: spokes follow the hub, zero-touch. There is no version picker and no
-# "update now" button — the user updates the hub, every spoke notices. The
+# "update now" button: the user updates the hub, every spoke notices. The
 # bundle is carved from the hub's own running tree, so there is never a
 # compatibility matrix between launcher and hub.
 #
 # Configuration comes entirely from data/kiosk.conf (BACKEND_URL, DISPLAY_ID),
 # written by install.sh from the user's install answers. Nothing in kiosk.conf
-# is ever modified by this script — it is config, not code.
+# is ever modified by this script: it is config, not code.
 #
 # Usage:
 #   kiosk-update.sh [--timeout <seconds>] [--restart-if-advised]
@@ -35,14 +35,14 @@
 #
 # Failure mode is always "keep running what we have". A hub that is down, a
 # truncated download, a corrupt tarball, or a syntax error in a new script all
-# leave the existing files untouched — exactly today's behavior.
+# leave the existing files untouched: exactly today's behavior.
 set -euo pipefail
 
 APP_DIR="$(cd "$(dirname "$0")/.." && pwd)"
 KIOSK_CONF="${APP_DIR}/data/kiosk.conf"
 STAMP_FILE="${APP_DIR}/data/kiosk-bundle.version"
 STAGING_ROOT="${APP_DIR}/data/kiosk-update-staging"
-# The privileged helper reads from this exact path and no other — see
+# The privileged helper reads from this exact path and no other, see
 # kiosk-update-privileged.sh and the sudoers drop-in.
 SYSTEM_STAGING="${STAGING_ROOT}/system"
 PREV_DIR="${APP_DIR}/scripts/.prev"
@@ -84,14 +84,14 @@ DISPLAY_ID=""
 [ -f "${KIOSK_CONF}" ] && source "${KIOSK_CONF}"
 
 if [ -z "${BACKEND_URL}" ] || [ -z "${DISPLAY_ID}" ]; then
-  log "no BACKEND_URL/DISPLAY_ID in ${KIOSK_CONF} — not a managed spoke, skipping"
+  log "no BACKEND_URL/DISPLAY_ID in ${KIOSK_CONF}, not a managed spoke, skipping"
   exit 0
 fi
 BACKEND_URL="${BACKEND_URL%/}"
 
 for tool in curl jq tar sha256sum; do
   if ! command -v "${tool}" >/dev/null 2>&1; then
-    log "required tool '${tool}' is missing — skipping update"
+    log "required tool '${tool}' is missing: skipping update"
     exit 0
   fi
 done
@@ -125,7 +125,7 @@ acquire_lock() {
 }
 
 if ! acquire_lock; then
-  log "another update is already running — skipping this check"
+  log "another update is already running: skipping this check"
   exit 0
 fi
 
@@ -141,7 +141,7 @@ trap cleanup EXIT
 
 # --- 1. Manifest ------------------------------------------------------------
 # A 403 here means "not adopted on the hub yet" and a connection error means
-# "hub is down". Both are ordinary states for a spoke, not faults — stay quiet
+# "hub is down". Both are ordinary states for a spoke, not faults: stay quiet
 # and try again on the next tick, same as the reporter does.
 MANIFEST="$(curl -fsS --max-time "${TIMEOUT}" "${BUNDLE_URL}&manifest=1" 2>/dev/null || true)"
 if [ -z "${MANIFEST}" ]; then
@@ -153,7 +153,7 @@ REMOTE_SHA="$(printf '%s' "${MANIFEST}" | jq -r '.sha256 // empty' 2>/dev/null |
 RESTART_ADVISED="$(printf '%s' "${MANIFEST}" | jq -r '.restartAdvised // false' 2>/dev/null || echo false)"
 
 if [ -z "${REMOTE_VERSION}" ] || [ -z "${REMOTE_SHA}" ]; then
-  log "hub returned an unreadable manifest — skipping"
+  log "hub returned an unreadable manifest: skipping"
   exit 0
 fi
 
@@ -240,7 +240,7 @@ SESSION_PACKAGES_CHANGED="false"
 
 if [ "${REMOTE_VERSION}" = "${LOCAL_VERSION}" ]; then
   if MISSING="$(missing_file)"; then
-    log "display software ${LOCAL_VERSION} is missing ${MISSING} — reapplying"
+    log "display software ${LOCAL_VERSION} is missing ${MISSING}: reapplying"
   else
     # Current and complete. The timer tick still gives the privileged
     # helper a turn: it also installs any apt packages the shell layer has
@@ -260,7 +260,7 @@ if [ "${REMOTE_VERSION}" = "${LOCAL_VERSION}" ]; then
     exit 0
   fi
 else
-  log "hub is on ${REMOTE_VERSION}, this display has ${LOCAL_VERSION:-none} — updating"
+  log "hub is on ${REMOTE_VERSION}, this display has ${LOCAL_VERSION:-none}: updating"
 fi
 
 # --- 2. Download + verify ---------------------------------------------------
@@ -268,27 +268,27 @@ WORK="$(mktemp -d "${TMPDIR:-/tmp}/hs-kiosk-update.XXXXXX")"
 
 TARBALL="${WORK}/bundle.tar.gz"
 if ! curl -fsS --max-time $((TIMEOUT * 3)) -o "${TARBALL}" "${BUNDLE_URL}" 2>/dev/null; then
-  log "bundle download failed — keeping current files"
+  log "bundle download failed: keeping current files"
   exit 0
 fi
 
 ACTUAL_SHA="$(sha256sum "${TARBALL}" | cut -d' ' -f1)"
 if [ "${ACTUAL_SHA}" != "${REMOTE_SHA}" ]; then
-  log "checksum mismatch (expected ${REMOTE_SHA}, got ${ACTUAL_SHA}) — keeping current files"
+  log "checksum mismatch (expected ${REMOTE_SHA}, got ${ACTUAL_SHA}): keeping current files"
   exit 0
 fi
 
 # Reject absolute paths and traversal before extracting. The hub is trusted,
 # but "trusted" and "unchecked" are different things, and this costs one pass.
 if tar -tzf "${TARBALL}" 2>/dev/null | grep -qE '^/|(^|/)\.\.(/|$)'; then
-  log "bundle contains unsafe paths — refusing to extract"
+  log "bundle contains unsafe paths: refusing to extract"
   exit 0
 fi
 
 EXTRACT="${WORK}/payload"
 mkdir -p "${EXTRACT}"
 if ! tar -xzf "${TARBALL}" -C "${EXTRACT}" 2>/dev/null; then
-  log "bundle extraction failed — keeping current files"
+  log "bundle extraction failed: keeping current files"
   exit 0
 fi
 
@@ -298,13 +298,13 @@ fi
 # impossible, which is why there is no automatic rollback below it.
 while IFS= read -r script; do
   if ! bash -n "${script}" 2>/dev/null; then
-    log "syntax check failed for $(basename "${script}") — keeping current files"
+    log "syntax check failed for $(basename "${script}"): keeping current files"
     exit 0
   fi
 done < <(find "${EXTRACT}" -name '*.sh' -type f)
 
 if [ ! -f "${EXTRACT}/kiosk-launcher-display.sh" ]; then
-  log "bundle is missing kiosk-launcher-display.sh — keeping current files"
+  log "bundle is missing kiosk-launcher-display.sh: keeping current files"
   exit 0
 fi
 
@@ -359,11 +359,11 @@ if [ -d "${EXTRACT}/system" ]; then
   mkdir -p "${SYSTEM_STAGING}"
   cp -a "${EXTRACT}/system/." "${SYSTEM_STAGING}/"
   if [ ! -x "${PRIV_HELPER}" ]; then
-    log "no privileged helper at ${PRIV_HELPER} — reporter and timers were not updated;" \
+    log "no privileged helper at ${PRIV_HELPER}: reporter and timers were not updated;" \
         "re-run the display setup command from the hub to repair this"
   elif ! run_privileged_helper; then
     SYSTEM_RETRYABLE_FAILURE="true"
-    log "privileged helper failed — reporter and timers left at their current versions"
+    log "privileged helper failed: reporter and timers left at their current versions"
   fi
   rm -rf "${SYSTEM_STAGING}"
 fi
@@ -378,12 +378,12 @@ fi
 # The stamp is the record of "this display is fully on version X", and every
 # later run short-circuits on it. Advancing it after a partial apply would
 # strand the reporter and the systemd units at their old versions until the
-# hub happened to ship a *different* version — a shipped reporter fix would
+# hub happened to ship a *different* version: a shipped reporter fix would
 # silently never arrive. So a partial apply leaves the stamp alone and the
 # next tick retries; the user-space files that did land stay landed, and
 # re-applying them is harmless.
 if [ "${SYSTEM_RETRYABLE_FAILURE}" = "true" ]; then
-  log "display software partly updated to ${REMOTE_VERSION} — will retry at the next check"
+  log "display software partly updated to ${REMOTE_VERSION}: will retry at the next check"
 else
   printf '%s\n' "${REMOTE_VERSION}" > "${STAMP_FILE}"
   log "display software updated to ${REMOTE_VERSION}"

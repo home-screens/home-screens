@@ -14,7 +14,7 @@ import { baseConfig } from '../helpers/config-fixtures';
  * interceptor (`setupSystemStubs`) that fulfills every api/system request at
  * the browser boundary. Because Playwright matches route handlers
  * last-registered-first, the catch-all is registered FIRST and each specific
- * stub registered AFTER it wins for its own path — the catch-all only ever
+ * stub registered AFTER it wins for its own path: the catch-all only ever
  * fires for a route a test forgot to stub, and it records that fact so
  * `assertNoRealSystemCall` can flag it. Net effect: the real Next server never
  * receives a single system call.
@@ -227,7 +227,7 @@ interface SystemStubHandle {
 type Overrides = {
   network?: unknown;
   version?: unknown;
-  /** Response body for PUT /api/system/network/ip — a test returns a rollbackId here to drive the RollbackOverlay. */
+  /** Response body for PUT /api/system/network/ip: a test returns a rollbackId here to drive the RollbackOverlay. */
   ip?: unknown;
   /** GET /api/system/network/confirm `pending` flag; `false` reports no pending rollback, driving the auto-revert branch. */
   confirmPending?: boolean;
@@ -257,7 +257,7 @@ async function setupSystemStubs(page: Page, overrides: Overrides = {}): Promise<
     }
   };
 
-  // Catch-all safety net — registered FIRST so every specific stub below wins
+  // Catch-all safety net: registered FIRST so every specific stub below wins
   // for its own path. Anything landing here is a route a test failed to stub;
   // we still fulfill it so the real server is never hit, and record it.
   await page.route('**/api/system/**', (route) => {
@@ -312,7 +312,7 @@ async function setupSystemStubs(page: Page, overrides: Overrides = {}): Promise<
 
   // Rollback verification endpoint: GET reports the pending state the overlay
   // polls, POST confirms the change. `confirmPending: false` makes the GET
-  // report no pending rollback — which is exactly how the real server signals
+  // report no pending rollback, which is exactly how the real server signals
   // that connectivity was lost and the change was auto-reverted, so the revert
   // branch is driven deterministically through the same mechanism, no fake
   // timers required.
@@ -340,13 +340,13 @@ async function setupSystemStubs(page: Page, overrides: Overrides = {}): Promise<
   await page.route('**/api/system/changelog**', (route) =>
     route.fulfill({ json: overrides.changelog ?? { releases: [] } }),
   );
-  // Power — stubbed as a hard safety net. Tests only exercise restart-service.
+  // Power: stubbed as a hard safety net. Tests only exercise restart-service.
   await page.route('**/api/system/power', (route) => {
     record(route);
     return route.fulfill({ json: { ok: true, message: 'Service restart scheduled' } });
   });
 
-  // Version rollback trigger (POST) — the UpgradeModal fires this after the
+  // Version rollback trigger (POST): the UpgradeModal fires this after the
   // Version History confirm dialog. A real trigger would checkout an old tag
   // and restart; the stub records the tag and returns ok.
   await page.route('**/api/system/rollback', (route) => {
@@ -355,7 +355,7 @@ async function setupSystemStubs(page: Page, overrides: Overrides = {}): Promise<
   });
   // SSE progress stream the UpgradeModal opens via EventSource. Fulfilled
   // locally (never the real server) with an inert idle event. The modal
-  // renders its header synchronously — which is all the rollback test asserts —
+  // renders its header synchronously, which is all the rollback test asserts,
   // so we don't need to script a full progress sequence.
   await page.route('**/api/system/status', (route) =>
     route.fulfill({
@@ -511,7 +511,7 @@ test.describe('Defaults › Network', () => {
 
     await page.goto('/editor/settings?section=defaults&page=network');
 
-    // Scope to the Device name section — the field's placeholder ("home-screens")
+    // Scope to the Device name section: the field's placeholder ("home-screens")
     // matches its own value, so target the input by its section instead.
     const hostnameSection = page.locator('section').filter({
       has: page.getByRole('heading', { name: 'Device name' }),
@@ -589,8 +589,8 @@ test.describe('Defaults › Network', () => {
     await page.getByPlaceholder('192.168.1.50').fill('192.168.1.99');
     await page.getByTestId('ip-settings-save').click();
 
-    // The overlay's first poll sees pending:false — the server's signal that
-    // the change already auto-reverted — so it takes the revert path and never
+    // The overlay's first poll sees pending:false (the server's signal that
+    // the change already auto-reverted), so it takes the revert path and never
     // POSTs a confirm. Wait for the overlay to have polled, then assert it did
     // not confirm.
     await expect.poll(() => stubs.confirmPolls, { timeout: 15_000 }).toBeGreaterThan(0);
@@ -708,7 +708,7 @@ test.describe('Defaults › System', () => {
     await expect(rows.nth(0)).toContainText('4.0 KB');
     await expect(page.getByText('config-v1.2.2-20260701-120000.json')).toBeVisible();
     await expect(page.getByRole('link', { name: 'Download' }).first()).toBeVisible();
-    // exact — the Full Backup section's "Restore Backup" button lives on the
+    // exact: the Full Backup section's "Restore Backup" button lives on the
     // same page now, and role-name matching is substring by default.
     await expect(page.getByRole('button', { name: 'Restore', exact: true }).first()).toBeVisible();
     // The pinned pre-prerelease copy says what it is, and that it is kept.
@@ -727,7 +727,7 @@ test.describe('Defaults › System', () => {
 
     await page.getByRole('button', { name: 'View Changelog' }).click();
 
-    // The list is one row per release — no clipped body preview.
+    // The list is one row per release, no clipped body preview.
     const row = page.getByRole('button', { name: /v1\.2\.3/ }).last();
     await expect(row).toBeVisible();
     await row.click();
@@ -763,7 +763,7 @@ test.describe('Defaults › System', () => {
     await page.goto('/editor/settings?section=defaults&page=system');
 
     await expect(page.getByText('Update available: v1.3.0')).toBeVisible();
-    // Present but deliberately NOT clicked — clicking would mount the upgrade
+    // Present but deliberately NOT clicked: clicking would mount the upgrade
     // pipeline. Rendering is the smoke assertion.
     await expect(page.getByRole('button', { name: 'Update now' })).toBeVisible();
 
@@ -1021,7 +1021,7 @@ test.describe('Defaults › System', () => {
     // Config backup restore lives on the Backups & data page post-reorg.
     await page.goto('/editor/settings?section=defaults&page=data');
 
-    // exact — avoids the Full Backup section's "Restore Backup" button.
+    // exact: avoids the Full Backup section's "Restore Backup" button.
     await page.getByRole('button', { name: 'Restore', exact: true }).first().click();
 
     // Confirm dialog (ConfirmModal, mounted in the editor layout), in the
@@ -1089,7 +1089,7 @@ test.describe('Defaults › System', () => {
       .poll(() => stubs.posted['/api/system/rollback']?.length ?? 0, { timeout: 15_000 })
       .toBeGreaterThan(0);
 
-    // The real checkout+restart never ran — the trigger was intercepted, and its
+    // The real checkout+restart never ran: the trigger was intercepted, and its
     // body carried the target tag.
     assertNoRealSystemCall(stubs);
     const posted = stubs.posted['/api/system/rollback'] as Array<{ tag: string }>;

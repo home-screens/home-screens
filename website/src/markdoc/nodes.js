@@ -73,7 +73,7 @@ const nodes = {
       content: { type: String, render: false, required: true },
       language: { type: String },
       // {% process=false %} on a fence stops Markdoc from parsing {% ... %}
-      // sequences inside it — required for code samples containing Jinja
+      // sequences inside it: required for code samples containing Jinja
       // templates (Home Assistant YAML).
       process: { type: Boolean, render: false, default: true },
     },

@@ -35,7 +35,7 @@ test.describe('PUT /api/config', () => {
   });
 
   test('rejects an invalid displays registry and preserves the previous config', async ({ request }) => {
-    // Two displays sharing an id — passes the top-level shape check, fails
+    // Two displays sharing an id: passes the top-level shape check, fails
     // validateDisplays (duplicate id) so the write never lands.
     const bad = baseConfig({
       displays: [
@@ -191,7 +191,7 @@ test.describe('POST /api/backgrounds', () => {
   });
 
   test('rejects an oversized upload with a friendly 413', async ({ request }) => {
-    // The handler prechecks Content-Length before request.formData() — a
+    // The handler prechecks Content-Length before request.formData(): a
     // genuinely oversized multipart body would otherwise make formData()
     // throw (a bare 500) before the per-file 413 branch could run.
     const oversized = Buffer.alloc(11 * 1024 * 1024, 0);
@@ -247,7 +247,7 @@ test.describe('POST /api/backup restore', () => {
 test.describe('plugin install routes', () => {
   // /api/plugins/install is registry-driven (pluginId/version, not a tarball
   // upload). Only its pre-fetch validation is reachable without an external
-  // registry call — the unknown-plugin path calls fetchRegistry() upstream.
+  // registry call: the unknown-plugin path calls fetchRegistry() upstream.
   test('POST /api/plugins/install rejects a body missing pluginId/version with 400', async ({ request }) => {
     const res = await request.post('/api/plugins/install', { data: {} });
     expect(res.status()).toBe(400);

@@ -5,7 +5,7 @@ import { baseConfig, choreChartModule, makeScreen, textModule } from '../helpers
 
 /**
  * Once a display is added, `config.screens` becomes a frozen snapshot that the
- * editor never writes to again — every later edit lands on
+ * editor never writes to again: every later edit lands on
  * `config.displays[*].screens`. Both phone surfaces used to read the frozen
  * pool, so a chore chart living on any display other than the one that
  * inherited the globals was invisible to them: `/chores` showed kids the empty
@@ -93,8 +93,8 @@ test('/chores shows the empty state when no display has a chore chart, even if t
   await expect(page.getByText('Feed the dog')).toBeHidden();
 });
 
-test('legacy single-display mode still reads the global screen pool', async ({ page, request }) => {
-  // No `displays` key at all — the pool is authoritative and must keep working.
+test('single-display mode still reads the global screen pool', async ({ page, request }) => {
+  // No `displays` key at all: the pool is authoritative and must keep working.
   await putConfig(request, baseConfig({
     screens: [makeScreen('s1', 'S1', [choreChartModule()])],
   }));

@@ -65,7 +65,7 @@ test('interactive todo: a row tints the moment a finger lands on it', async ({ p
 
 /**
  * The same tap, dispatched as a raw CDP touch sequence so it runs through
- * Chromium's gesture recognizer — the path a physical touchscreen takes and
+ * Chromium's gesture recognizer: the path a physical touchscreen takes and
  * `page.mouse` never does. Every interactive module on the wall exists for
  * touchscreens, and until this test only swipe navigation was exercised that
  * way, so a touch-only break in tap-to-act would have passed CI (the swipe
@@ -116,7 +116,7 @@ test('display-control: tapping Next enqueues a next-screen command', async ({ pa
   await request.get('/api/display/commands');
   await page.getByRole('button', { name: 'Next screen' }).click();
 
-  // Legacy target 'self' → no ?display= → the __default__ queue the kiosk polls.
+  // Target 'self' in single-display mode → no ?display= → the default queue (`__default__`) the kiosk polls.
   await expect
     .poll(async () => {
       const res = await request.get('/api/display/commands');
@@ -423,7 +423,7 @@ test.describe('meal-planner recipe tap', () => {
  * to <body> as role="dialog" with the event title as its accessible name. The
  * scrim or Close button dismisses it; with the toggle off taps are inert. New
  * modules have it on; a module saved before the setting existed keeps it off. Rotation holding while open is covered by the meal-planner recipe
- * suite — both overlays share `useInteractionHold`.
+ * suite: both overlays share `useInteractionHold`.
  */
 test.describe('fullscreen-calendar event tap', () => {
   /** Local naive ISO for today at a fixed hour, inside the 6-22 schedule window. */
@@ -470,7 +470,7 @@ test.describe('fullscreen-calendar event tap', () => {
     await expect(dialog.getByText('Bring shin guards and a water bottle.')).toBeVisible();
     await expect(dialog.getByText('Family')).toBeVisible();
 
-    // Tapping inside the panel must NOT dismiss — the body's stopPropagation
+    // Tapping inside the panel must NOT dismiss: the body's stopPropagation
     // is load-bearing against the scrim's dismiss-on-click.
     await dialog.getByText('SOCCER PRACTICE').click();
     await expect(dialog).toBeVisible();
@@ -567,7 +567,7 @@ test.describe('fullscreen-calendar event tap', () => {
     },
   ];
 
-  // Record type so adding a view fails compilation here — a plain array
+  // Record type so adding a view fails compilation here: a plain array
   // literal would silently leave the new view without tap coverage. Free
   // time draws only timed events (busy blocks on a clock track), so it has
   // no all-day tap target by design.
@@ -738,7 +738,7 @@ test.describe('todoist tap-to-complete', () => {
     await stubModuleData(page);
 
     // Intercept the close POST (registered AFTER stubModuleData so it wins for
-    // this URL — Playwright matches most-recently-added handlers first).
+    // this URL: Playwright matches most-recently-added handlers first).
     let closeCount = 0;
     let closedTaskId: string | undefined;
     await page.route('**/api/todoist/close', async (route) => {
@@ -827,7 +827,7 @@ test.describe('todo tap', () => {
  * display-control command surface. The touch widget (DisplayControlModule) fires
  * hub commands through `dispatchDisplayCommand` (src/lib/display-dispatch.ts) at a
  * resolved target: `self` → the display it renders on, `all` → broadcast, or a
- * specific slug. Every layout (panel/pad/bar) exposes five controls —
+ * specific slug. Every layout (panel/pad/bar) exposes five controls:
  * Prev, Next, a hold-to-confirm Sleep, Wake, and a Brightness slider (verified
  * against PanelLayout/PadLayout/BarLayout). There is NO direct screen-jump/goto-screen or
  * pause control anywhere in the component, so those (guessed in the task plan)
@@ -837,7 +837,7 @@ test.describe('todo tap', () => {
  * The display client drains its OWN queue every 3s (useDisplayCommands), so
  * asserting on a self-polled queue would race that drain. To stay deterministic
  * we render the widget on a dedicated "controller" display and target a SIBLING
- * display that no browser ever polls — sibling queues are drained only by the
+ * display that no browser ever polls: sibling queues are drained only by the
  * test. Slugs are unique per test because `fullyParallel: false` runs the whole
  * file in one server process with a shared in-memory queue.
  */
@@ -850,7 +850,7 @@ test.describe('display-control command surface', () => {
       screens: [makeScreen(`${id}-s`, `${name} screen`, [buildModuleInstance('display-control', config)])],
     };
   }
-  /** A plain sibling display — never polled by a browser, so a race-free queue. */
+  /** A plain sibling display, never polled by a browser, so a race-free queue. */
   function siblingDisplay(id: string, name: string) {
     return {
       id,
@@ -886,7 +886,7 @@ test.describe('display-control command surface', () => {
     );
 
     // useHoldConfirm fires onConfirm at durationMs (1000ms default) purely from a
-    // held pointer — the completion timer does not need a release. A bubbling
+    // held pointer: the completion timer does not need a release. A bubbling
     // pointerdown reaches React's delegated onPointerDown handler.
     const sleepBtn = display.module('display-control').getByRole('button', { name: 'Sleep (hold to confirm)' });
     await sleepBtn.dispatchEvent('pointerdown', { bubbles: true });
@@ -1040,7 +1040,7 @@ async function readCompletions(
 
 /**
  * Chore-chart tap-to-complete across the non-board views. Of the five chore-chart
- * views only `today` and `compact` render interactive completion controls — the
+ * views only `today` and `compact` render interactive completion controls: the
  * `star-chart` and `progress` views are read-only summaries whose view props
  * carry no `toggleComplete`, so there is no tap to exercise there. `board` is
  * covered above. As with the board tests, each case uses unique member/chore ids
@@ -1253,7 +1253,7 @@ test.describe('fullscreen-chore-chart on display', () => {
     const mod = display.module('fullscreen-chore-chart');
 
     // The view boots before chore data has loaded, so members arrive after
-    // mount — the first member auto-selects once they do, making the reward
+    // mount: the first member auto-selects once they do, making the reward
     // affordable (10 ≥ 2) with no tap on the picker.
     const card = mod.getByRole('button', { name: /Extra Screen Time/ });
     await expect(card).toBeEnabled();

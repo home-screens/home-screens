@@ -48,14 +48,14 @@ if [ -z "${_SCRIPT_DIR}" ] || [ ! -f "${_SCRIPT_DIR}/lib/common.sh" ]; then
   for _f in home-screens.plymouth home-screens.script logo.png dot.png; do
     curl -fsSL "${_BASE}/boot-splash/${_f}" -o "${_TMP}/boot-splash/${_f}"
   done
-  # Reporter files — required so display-only installs run via `curl | bash`
+  # Reporter files: required so display-only installs run via `curl | bash`
   # can install the hardware reporter. Without these the install_reporter()
   # call below falls through to its "Reporter script not found" warning and
   # the Pi silently skips hw-stats posting, contradicting the adoption UI.
   #
   # The kiosk-* files are the spoke shell layer and its self-updater. They
   # used to be heredocs inside this script, which is exactly why Pis in the
-  # field froze at flash time — a launcher that only exists as a string
+  # field froze at flash time: a launcher that only exists as a string
   # literal can never be re-shipped. They are real files now, and the same
   # set is what the hub serves back through /api/display/kiosk-bundle.
   for _f in reporter.sh home-screens-reporter.service home-screens-reporter.timer \
@@ -156,7 +156,7 @@ done
 # Installs /usr/local/bin/home-screens-reporter.sh + systemd unit files +
 # /etc/default/home-screens-reporter. The reporter POSTs to
 # /api/display/hw-stats on the hub, which is gated only by
-# requireAdoptedDisplay — no bearer token needed. Arguments:
+# requireAdoptedDisplay, no bearer token needed. Arguments:
 #   $1 = display ID (e.g. "kitchen")
 #   $2 = hub base URL (e.g. "http://192.168.1.100:3000")
 install_reporter() {
@@ -164,14 +164,14 @@ install_reporter() {
   local hub_url="$2"
   local script_src="${APP_DIR}/scripts/reporter.sh"
 
-  # --display-only Pis don't have APP_DIR/scripts/reporter.sh yet — fall back
+  # --display-only Pis don't have APP_DIR/scripts/reporter.sh yet: fall back
   # to the repo clone (or bootstrap temp dir) where the installer actually ran.
   if [ ! -f "${script_src}" ]; then
     script_src="$(cd "$(dirname "$0")" && pwd)/reporter.sh"
   fi
 
   if [ ! -f "${script_src}" ]; then
-    warn "Reporter script not found at ${script_src} — skipping reporter install."
+    warn "Reporter script not found at ${script_src}: skipping reporter install."
     return 1
   fi
 
@@ -323,7 +323,7 @@ if [ "${DISPLAY_ONLY}" = "true" ]; then
     # LC_ALL=C makes tr treat /dev/urandom as bytes regardless of locale.
     # The 2>/dev/null swallows the harmless "broken pipe" warning, and the
     # outer ( ... ) || true keeps `set -euo pipefail` from killing the
-    # script when tr exits 141 after head -c 4 closes the pipe — without
+    # script when tr exits 141 after head -c 4 closes the pipe, without
     # this guard the whole install silently exits right after the banner.
     RAND_SUFFIX=$( (LC_ALL=C tr -dc 'a-z0-9' < /dev/urandom 2>/dev/null | head -c 4) || true)
     if [ "${#RAND_SUFFIX}" -ne 4 ]; then
@@ -338,7 +338,7 @@ if [ "${DISPLAY_ONLY}" = "true" ]; then
   # Validate the ID is URL-safe and within the 64-char cap enforced by
   # display-filter.ts + display-commands.ts. Without this cap, a hostname
   # like an overly long auto-generated string would pass the regex here and
-  # then get silently rejected by the API layer — the display would never
+  # then get silently rejected by the API layer: the display would never
   # show up in the editor's unadopted list with no visible error.
   if ! [[ "${DISPLAY_NODE_ID}" =~ ^[a-z0-9][a-z0-9-]*$ ]]; then
     error "Invalid --display-id '${DISPLAY_NODE_ID}': must be lowercase letters, digits, hyphens (e.g. kitchen, bedroom-tv)"
@@ -347,11 +347,11 @@ if [ "${DISPLAY_ONLY}" = "true" ]; then
     error "Invalid --display-id '${DISPLAY_NODE_ID}': max length is 64 characters (got ${#DISPLAY_NODE_ID})"
   fi
 
-  info "Display-only install — backend ${BACKEND_URL}, display ${DISPLAY_NODE_ID}"
+  info "Display-only install: backend ${BACKEND_URL}, display ${DISPLAY_NODE_ID}"
 
   # 1. Install only the kiosk-side packages. No Node, no Next.js.
   # jq is required by /usr/local/bin/home-screens-reporter.sh for JSON
-  # assembly — display-only Pis don't have it from the Node.js/Next.js path
+  # assembly: display-only Pis don't have it from the Node.js/Next.js path
   # that the hub install pulls in transitively.
   info "Installing kiosk packages..."
   sudo apt-get update -qq
@@ -375,7 +375,7 @@ if [ "${DISPLAY_ONLY}" = "true" ]; then
 
   # 2b. Plymouth boot splash (Home Screens branded splash on early boot).
   #     The full install gets this via upgrade.sh setup-system, but the
-  #     display-only branch never runs that path — call the shared helper
+  #     display-only branch never runs that path: call the shared helper
   #     directly so display-only Pis show the same branded boot splash
   #     instead of the vanilla rainbow → black-screen → kiosk transition.
   #     Theme assets ship in scripts/boot-splash/ in the cloned repo.
@@ -391,7 +391,7 @@ if [ "${DISPLAY_ONLY}" = "true" ]; then
   # 3. Display orientation prompts (same as full install)
   prompt_display_config
 
-  # 4. Create app dir owned by the user. We do not download a tarball — the
+  # 4. Create app dir owned by the user. We do not download a tarball: the
   #    only files we need are the kiosk-launcher and a stub HTML page.
   if [ ! -d "${INSTALL_BASE}" ]; then
     sudo mkdir -p "${INSTALL_BASE}"
@@ -399,7 +399,7 @@ if [ "${DISPLAY_ONLY}" = "true" ]; then
   fi
   mkdir -p "${APP_DIR}/data" "${APP_DIR}/scripts" "${APP_DIR}/share"
 
-  # 5. kiosk.conf — same shape as the full install, plus DISPLAY_URL.
+  # 5. kiosk.conf: same shape as the full install, plus DISPLAY_URL.
   #    The launcher reads this to know which URL to open.
   KIOSK_CONF="${APP_DIR}/data/kiosk.conf"
   : > "${KIOSK_CONF}"
@@ -418,7 +418,7 @@ if [ "${DISPLAY_ONLY}" = "true" ]; then
   # that only exists as a string literal inside an installer can never be
   # diffed, tested, or re-shipped. They are real repo files now, and this same
   # set is what the hub serves back to spokes through
-  # /api/display/kiosk-bundle — so from here on a spoke follows the hub with
+  # /api/display/kiosk-bundle, so from here on a spoke follows the hub with
   # no SSH and no user action.
   #
   # No --version is passed: the version stamp stays empty so the very first
@@ -523,7 +523,7 @@ if [ -d /etc/cloud ]; then
 
   # Same story for network config: cloud-init's network module rewrites
   # /etc/netplan on every boot from the NoCloud datasource, which contains
-  # no wifis: stanza — so any Wi-Fi profile added through the editor (which
+  # no wifis: stanza, so any Wi-Fi profile added through the editor (which
   # NetworkManager stores as /etc/netplan/90-NM-<uuid>.yaml on this stack)
   # gets silently deleted at the next reboot.
   info "Disabling cloud-init network management..."
@@ -667,7 +667,7 @@ if (mode) {
     }
   }
 } else {
-  // No custom resolution — set default dimensions based on orientation
+  // No custom resolution: set default dimensions based on orientation
   if (transform === '90' || transform === '270') {
     s.displayWidth = 1080;
     s.displayHeight = 1920;

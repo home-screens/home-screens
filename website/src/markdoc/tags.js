@@ -4,7 +4,7 @@ import { QuickLink, QuickLinks } from '@/components/docs/QuickLinks'
 import { Screenshot } from '@/components/docs/Screenshot'
 
 const tags = {
-  // {% screenshot name="editor-areas" caption="..." /%} — a render listed in
+  // {% screenshot name="editor-areas" caption="..." /%}: a render listed in
   // public/images/docs/manifest.json (see Screenshot.tsx).
   screenshot: {
     selfClosing: true,

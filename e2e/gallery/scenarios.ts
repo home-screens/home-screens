@@ -27,7 +27,7 @@ export interface GalleryScenario {
 export const SCENARIOS: GalleryScenario[] = [
   {
     label: 'default',
-    who: 'never touched a control — must never move',
+    who: 'never touched a control, must never move',
   },
   {
     label: 'styled',
@@ -57,7 +57,7 @@ export const SCENARIOS: GalleryScenario[] = [
     // still get them afterwards. This is the single most important scenario
     // in the set.
     label: 'intl-default',
-    who: 'German locale, never opened the time-format setting — must never move',
+    who: 'German locale, never opened the time-format setting, must never move',
     settings: { locale: 'de-DE' },
   },
   {
@@ -124,7 +124,7 @@ export interface GalleryViewVariant {
   stubOverrides?: Record<string, unknown>;
 }
 
-/** Today, in the local zone, as YYYY-MM-DD — matches `galleryInstant()`'s date. */
+/** Today, in the local zone, as YYYY-MM-DD: matches `galleryInstant()`'s date. */
 const TODAY_ISO = localDate();
 
 export const VIEW_VARIANTS: GalleryViewVariant[] = [
@@ -133,7 +133,7 @@ export const VIEW_VARIANTS: GalleryViewVariant[] = [
   { type: 'sunrise-sunset', name: 'circle', config: { view: 'circle' } },
   // A clock face that was drawn entirely in hardcoded white. The
   // numerals are behind `showNumerals`, so the plain analog shot renders the
-  // ring, ticks and hands but not them — hence the second variant.
+  // ring, ticks and hands but not them, hence the second variant.
   { type: 'clock', name: 'analog', config: { view: 'analog' } },
   { type: 'clock', name: 'analog-numerals', config: { view: 'analog', showNumerals: true } },
   // Todoist renders a due *time* only for a task due TODAY that also

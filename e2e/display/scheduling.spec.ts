@@ -16,11 +16,11 @@ import type { ModuleSchedule } from '@/types/config';
  * Module scheduling + visibility gating on the live display.
  *
  * The renderer's predicate is `isModuleRenderable` (ScreenRenderer.tsx):
- *   !backgroundProvider && enabled && schedule && visibility  — all AND-combined.
+ *   !backgroundProvider && enabled && schedule && visibility  (all AND-combined).
  *
  * The display evaluates schedules against a timezone-aware wall clock. With no
  * `settings.timezone`, that clock is `new Date()` (browser local), which is the
- * same machine and zone as this test runner — so a window/day computed here
+ * same machine and zone as this test runner, so a window/day computed here
  * lines up with what the display sees. Day-of-week is the most robust primitive
  * (it changes at a single instant), so the pure show/hide test keys off it;
  * the time-window test brackets "now" and is wrap-safe for any hour. The
@@ -43,7 +43,7 @@ test('a module is shown on its scheduled day and hidden off it', async ({ page, 
 
 test('a module is shown inside its time window, hidden outside it, and inverted windows flip', async ({ page, request }) => {
   const inside = windowAround(-120, 120); // brackets now
-  const future = windowAround(60, 180);   // starts in the future — excludes now
+  const future = windowAround(60, 180);   // starts in the future: excludes now
   await putConfig(request, baseConfig({
     screens: [makeScreen('s', 'S', [
       textModule('INSIDE WINDOW', { schedule: inside, position: { x: 100, y: 100 } }),

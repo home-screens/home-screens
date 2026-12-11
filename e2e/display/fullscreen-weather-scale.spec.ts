@@ -13,8 +13,8 @@ const VIEWS: FullscreenWeatherView[] = ['panorama', 'strip', 'almanac', 'ambient
 /**
  * Scale coverage for fullscreen-weather.
  *
- * Panorama and Almanac are fixed-height stacks on a fixed 1080x1920 canvas —
- * unlike the other fullscreen modules, whose grids reflow — so every dimension
+ * Panorama and Almanac are fixed-height stacks on a fixed 1080x1920 canvas,
+ * unlike the other fullscreen modules, whose grids reflow, so every dimension
  * scaling off one type multiplier means a large `typographySize` can push the
  * layout past the canvas. Before `useFitScale` existed, Panorama overflowed by
  * 374px at 2x-large and 1389px at 4x-large, and Almanac's bento cards
@@ -116,7 +116,7 @@ test('panorama grows its type when sections are switched off', async ({ page, re
  * larger `typographySize` inflated chart heights and padding too, the stack
  * outgrew the canvas, and the fit correction shrank it all back: measured
  * 184 / 216 / 248 / 246 / 240px across small..4x-large, i.e. *smaller* above
- * `large`. Density, meanwhile, drove exactly one row-gap — 22px vs 26px.
+ * `large`. Density, meanwhile, drove exactly one row-gap: 22px vs 26px.
  *
  * Structure and type now scale on separate units, and the fit bisects for the
  * largest factor that fits rather than shrinking one-directionally (which

@@ -6,7 +6,7 @@ import { baseConfig } from '../helpers/config-fixtures';
 import type { MaterializedTimerSession, Routine } from '@/types/timers';
 
 /**
- * /remote Timers tab — the invocation + authoring surface for display timers.
+ * /remote Timers tab: the invocation + authoring surface for display timers.
  *
  * Session/step math is covered at the lib level (timer-logic) and the takeover
  * rendering in e2e/display/timers.spec.ts; these specs drive the real TimersTab
@@ -20,7 +20,7 @@ import type { MaterializedTimerSession, Routine } from '@/types/timers';
 
 const QUICK_LONG_SEC = 600;
 
-/** Two long steps — long enough that neither elapses mid-test. */
+/** Two long steps: long enough that neither elapses mid-test. */
 const BEDTIME: Routine = {
   id: 'r-bedtime',
   name: 'Bedtime routine',
@@ -89,7 +89,7 @@ test.beforeEach(async ({ request }) => {
   await putConfig(request, baseConfig());
   // One session runs globally and both stores persist for the worker's whole
   // run, so each spec starts from "nothing running, no routines saved".
-  // `cancel` 404s when idle — not an error worth asserting on.
+  // `cancel` 404s when idle, not an error worth asserting on.
   await request.post('/api/timers/session', { data: { action: 'cancel' } });
   await seedRoutines(request, []);
 });
@@ -125,7 +125,7 @@ test('the running card confirms once the display reports the timer on screen', a
   const ack = page.getByTestId('timer-ack');
   await expect(ack).toHaveText('Waiting for a wall to pick it up…');
 
-  // The (single, legacy) display heartbeats with the session it is showing.
+  // The single display heartbeats with the session it is showing.
   await postHeartbeat(request, { timerSessionId: session!.id });
   await expect(ack).toHaveText('Showing on the wall', { timeout: 10000 });
 });
@@ -202,7 +202,7 @@ test('a routine created through the form persists and survives a reload', async 
     .poll(() => page.evaluate(() => (window.history.state as { hsSheets?: string[] } | null)?.hsSheets ?? null))
     .toBeNull();
 
-  // Routines are family data on disk, not editor config — a fresh load shows it.
+  // Routines are family data on disk, not editor config: a fresh load shows it.
   await openTimers(page);
   await expect(page.getByText('After school')).toBeVisible();
   // 90s total rounds to the 2 min shown in the row's summary line.

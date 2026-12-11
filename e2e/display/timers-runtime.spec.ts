@@ -121,7 +121,7 @@ test('the countdown ticks down in real time between server polls', async ({ page
   expect(first).toBeGreaterThan(0);
 
   // 2.5s is well inside one 3s session poll, so the decrease can only come
-  // from the local 250ms tick re-materializing the session — which is the
+  // from the local 250ms tick re-materializing the session, which is the
   // whole point of the design (poll latency must not affect the countdown).
   // page.clock fakes that local tick directly instead of waiting on it.
   await page.clock.runFor(2500);
@@ -136,15 +136,15 @@ test('the countdown ticks down in real time between server polls', async ({ page
 test('an elapsed timer flips to the celebration, stays until its hold runs out, then hands the screen back to rotation', async ({ page, request }) => {
   // Completion and the TIMES_UP_HOLD_MS (10 min) hold are both derived
   // client-side from epoch timestamps via materializeSession (src/lib/
-  // timer-logic.ts) — a pure, idempotent function of (raw session, now). The
+  // timer-logic.ts): a pure, idempotent function of (raw session, now). The
   // 3s session poll keeps refetching the SERVER's own materialization (using
   // the server's real, unfaked clock, so it still reports "running" while our
-  // virtual time races ahead) — but re-applying the client's later fake `now`
+  // virtual time races ahead), but re-applying the client's later fake `now`
   // to that raw data always re-derives the same or a further-advanced state,
   // so the poll can't undo what the local tick already advanced past. Fakes
   // the client's Date/setInterval and skips the wait entirely.
   await putConfig(request, timerConfig());
-  await startQuick(request, 5); // MIN_STEP_SEC — the shortest legal session
+  await startQuick(request, 5); // MIN_STEP_SEC: the shortest legal session
   await page.clock.install();
   await page.goto('/display');
 
@@ -189,8 +189,8 @@ test('a wait-for-a-tap step holds the routine until the display is tapped', asyn
   await page.clock.runFor(2_000);
   await expect(page.getByText('Step 1 of 2')).toBeVisible();
 
-  // Tapping anywhere on the takeover posts `step-done` — the same transition
-  // as a remote skip — and the overlay re-reads the session itself right after
+  // Tapping anywhere on the takeover posts `step-done` (the same transition
+  // as a remote skip) and the overlay re-reads the session itself right after
   // the POST resolves, so the next step starts counting with no poll wait at all.
   await page.getByTestId('timer-overlay').click();
 
@@ -211,7 +211,7 @@ test('a session targeting other displays never takes over this one', async ({ pa
   await expect(page.getByText(ROTATION_TEXT, { exact: true })).toBeVisible();
 
   // Ride out more than one full 3s poll (useDisplayCommands-style stable
-  // effect deps, so an exact runFor is reliable — see commands-runtime.spec.ts):
+  // effect deps, so an exact runFor is reliable, see commands-runtime.spec.ts):
   // the kitchen tab has definitely seen the running session and declined to
   // render it (TimerOverlay's `matches` check against session.targets),
   // rather than simply not having polled yet.
@@ -238,7 +238,7 @@ test('pausing from the hub freezes the countdown on the display; resuming restar
   // duration as the SERVER's real clock measured it (pause/resume are plain
   // HTTP POSTs, timestamped server-side). Faking only the client's clock would
   // let it race ahead of that real duration while "paused", and the gap gets
-  // cashed in the instant resume un-pins effectiveNow — an apparent multi-
+  // cashed in the instant resume un-pins effectiveNow: an apparent multi-
   // second jump that has nothing to do with the behavior under test. This one
   // genuinely needs the client and server on the same (real) clock.
   await putConfig(request, timerConfig());
@@ -247,7 +247,7 @@ test('pausing from the hub freezes the countdown on the display; resuming restar
 
   await expect(dial(page).getByText(/^\d+:\d\d$/).first()).toBeVisible();
 
-  // Unlike elapsing time, a pause is a server EVENT — it reaches the display
+  // Unlike elapsing time, a pause is a server EVENT: it reaches the display
   // on the next 3s session poll.
   await control(request, 'pause');
   // A pause from anywhere brings the wall's buttons up, and the bar says so.
@@ -259,14 +259,14 @@ test('pausing from the hub freezes the countdown on the display; resuming restar
   await page.waitForTimeout(3000);
   expect(await readCountdownSec(page)).toBe(frozen);
 
-  // Resuming shifts the step anchor by the pause length — no time was lost, and
+  // Resuming shifts the step anchor by the pause length: no time was lost, and
   // the countdown picks up from where it stopped rather than jumping.
   await control(request, 'resume');
   await expect(pausedWord(page)).toHaveCount(0, { timeout: 10_000 });
   const resumed = await readCountdownSec(page);
   expect(resumed).toBeLessThanOrEqual(frozen);
   // The countdown restarts at the resume POST, but the display only notices on
-  // its next SESSION_POLL_MS (3s) poll — so up to a full poll cycle ticks away
+  // its next SESSION_POLL_MS (3s) poll, so up to a full poll cycle ticks away
   // before the pill clears, plus a second of display rounding.
   expect(frozen - resumed).toBeLessThanOrEqual(4);
 

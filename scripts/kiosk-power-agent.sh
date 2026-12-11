@@ -75,7 +75,7 @@ DEFERRED_FILE="${XDG_RUNTIME_DIR}/home-screens-outputs-deferred"
 LABWC_RC="${HOME}/.config/labwc/rc.xml"
 OUTPUTS_SCRIPT="${APP_DIR}/scripts/kiosk-outputs.sh"
 # Consecutive failed polls before the panel is forced on. Only a dark panel
-# polls fast enough for this to matter, so it is nine seconds of hub silence —
+# polls fast enough for this to matter, so it is nine seconds of hub silence:
 # long enough to ride out a restart of the hub service, short enough that a
 # dead hub never leaves a dark panel for long.
 MAX_FAILURES=3

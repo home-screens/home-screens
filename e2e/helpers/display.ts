@@ -10,7 +10,7 @@ import { putConfig } from './api';
  * (ScreenRenderer.tsx), so the handle's `module()` can address a rendered module even
  * when it has no distinctive text (shape, divider, icon, image, qr-code).
  *
- * `path` defaults to the legacy `/display` route; pass `/display/<id>` to
+ * `path` defaults to the plain `/display` route; pass `/display/<id>` to
  * target a specific display node.
  */
 export async function renderOnDisplay(

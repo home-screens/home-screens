@@ -23,7 +23,7 @@ function twoDisplayConfig(): ScreenConfiguration {
   });
 }
 
-/** A legacy single-display config (no `displays` registry) with one identifiable module. */
+/** A single-display config (no `displays` registry) with one identifiable module. */
 function singleDisplayConfig(): ScreenConfiguration {
   return baseConfig({
     screens: [makeScreen('home', 'Home', [textModule('HELLO WORLD', { id: 'home-text' })])],
@@ -113,7 +113,7 @@ test.describe('multi-display bootstrap', () => {
   test('adding the first non-main display auto-seeds a main sibling from the globals', async ({ page, request }) => {
     await putConfig(request, singleDisplayConfig());
     await page.goto('/editor/settings?section=displays');
-    // Empty state — legacy install has no displays registered yet.
+    // Empty state: a single-display install has no displays registered yet.
     await expect(page.getByRole('heading', { name: 'Run Home Screens on multiple displays' })).toBeVisible();
 
     await page.getByRole('button', { name: 'Add display' }).click();
@@ -121,7 +121,7 @@ test.describe('multi-display bootstrap', () => {
     // ID auto-derives to "kitchen" from the name; submit the add form.
     await page.getByRole('button', { name: 'Add display' }).click();
 
-    // A `main` sibling is auto-created carrying the legacy global screens, and
+    // A `main` sibling is auto-created carrying the global screens, and
     // the freshly-added kitchen starts empty.
     await expect.poll(async () => {
       const displays = await readDisplays(request);
@@ -147,7 +147,7 @@ test.describe('multi-display bootstrap', () => {
     // Name "Main" slugifies to the reserved `main` id, so no sibling is seeded.
     await page.getByRole('button', { name: 'Add display' }).click();
 
-    // Exactly one display exists — the `main` the user added, with no
+    // Exactly one display exists: the `main` the user added, with no
     // auto-created second display alongside it.
     await expect.poll(async () => {
       const displays = await readDisplays(request);
@@ -161,7 +161,7 @@ test.describe('multi-display bootstrap', () => {
 /**
  * `all` is the broadcast keyword in the command layer, so a display that
  * claimed it would turn every command aimed at one screen into a whole-house
- * broadcast. `__default__` is the legacy single-display queue key. Both are in
+ * broadcast. `__default__` is the single-display (default) queue key. Both are in
  * RESERVED_DISPLAY_IDS (src/lib/display-filter.ts) and are rejected at two
  * separate layers:
  *
@@ -188,7 +188,7 @@ test.describe('reserved display ids', () => {
     await expect(page.getByRole('heading', { name: 'Run Home Screens on multiple displays' })).toBeVisible();
 
     await page.getByRole('button', { name: 'Add display' }).click();
-    // "All" slugifies to the reserved id `all` — the realistic way a user hits
+    // "All" slugifies to the reserved id `all`: the realistic way a user hits
     // this, since the ID field auto-derives from the name.
     await page.getByPlaceholder('Kitchen touchscreen').fill('All');
     // `exact` matters: the name field's placeholder ("Kitchen touchscreen")
@@ -244,7 +244,7 @@ test.describe('reserved display ids', () => {
 
 test.describe('display adoption', () => {
   test('adopts an unadopted heartbeat into config.displays through the UI', async ({ page, request }) => {
-    // A registered `main` plus a Pi polling under a slug that is NOT in config —
+    // A registered `main` plus a Pi polling under a slug that is NOT in config:
     // the hub treats it as unadopted until the editor adopts it.
     const unadoptedId = 'porch-pi';
     await putConfig(request, baseConfig({
@@ -265,7 +265,7 @@ test.describe('display adoption', () => {
     await adoptRow.getByRole('button', { name: 'Add', exact: true }).click();
 
     // The adopt form pre-fills (and locks) the polling Pi's id; only a name is needed.
-    // Scope the submit to the form itself — in multi-display mode the sidebar `+`
+    // Scope the submit to the form itself: in multi-display mode the sidebar `+`
     // and the index header also expose an "Add display" control.
     const adoptForm = page.locator('div.space-y-4', { hasText: `Add ${unadoptedId}` });
     await adoptForm.getByPlaceholder('Kitchen touchscreen').fill('Porch');
@@ -375,13 +375,13 @@ test.describe('display software status', () => {
 
   test('a Pi with no automatic updates gets the one-time setup command', async ({ page, request }) => {
     await putConfig(request, twoDisplayConfig());
-    // A reporter that found no updater installed — i.e. a Pi flashed before
+    // A reporter that found no updater installed, i.e. a Pi flashed before
     // display self-update existed. This is the only actionable state.
     await postReporterStats(request, 'kitchen', { kioskUpdater: false, kioskVersion: null });
 
     await page.goto('/editor/settings?section=display&id=kitchen&subtab=overview');
 
-    // The heading states the task rather than naming the panel — this is the
+    // The heading states the task rather than naming the panel: this is the
     // only state in the feature that asks the user to do something.
     await expect(page.getByText('Turn on automatic updates')).toBeVisible();
 
@@ -391,7 +391,7 @@ test.describe('display software status', () => {
     await expect(command).toContainText('| bash');
 
     // Whoever runs that command has to get onto the Pi first, so the card
-    // hands them the connect step too — built from the address the display's
+    // hands them the connect step too: built from the address the display's
     // own browser checked in from.
     const ssh = page.getByTestId('display-software-ssh');
     if (await ssh.count()) {
@@ -417,7 +417,7 @@ test.describe('display software status', () => {
 
     await page.goto('/editor/settings?section=display&id=kitchen&subtab=overview');
     await expect(page.getByText('Update waiting (0.0.1)')).toBeVisible();
-    // Status only — displays follow the hub on their own, so there is
+    // Status only: displays follow the hub on their own, so there is
     // deliberately no "update now" control anywhere in this UI.
     await expect(page.getByRole('button', { name: /update now/i })).toHaveCount(0);
 

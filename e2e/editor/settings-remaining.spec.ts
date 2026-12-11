@@ -14,7 +14,7 @@ import { buildModuleInstance } from '../helpers/module-fixtures';
  *
  * Selectors here were confirmed against the real section components
  * (ICalFeedManager, IntegrationsSection, DataSection, StatsSection) rather
- * than guessed strings — see the per-test notes where behavior diverged.
+ * than guessed strings, see the per-test notes where behavior diverged.
  */
 
 test('Defaults › Calendar: adding an iCal feed checks the link, then persists with a badge', async ({ page, request }) => {
@@ -25,7 +25,7 @@ test('Defaults › Calendar: adding an iCal feed checks the link, then persists 
   await page.goto('/editor/settings?section=defaults&page=calendar');
 
   // ICalFeedManager keeps the fields behind a "Add feed" reveal, and the
-  // "Add" button stays disabled until BOTH a name and a URL are present — so
+  // "Add" button stays disabled until BOTH a name and a URL are present, so
   // the plan's "fill URL, click Add" is not enough on its own.
   await page.getByRole('button', { name: 'Add feed' }).click();
 
@@ -151,7 +151,7 @@ test('Defaults › Stats renders without error', async ({ page, request }) => {
 });
 
 test('sidebar footer links to the documentation site', async ({ page, request }) => {
-  // The Docs settings page was retired in the settings reorganization — the
+  // The Docs settings page was retired in the settings reorganization: the
   // docs entry point is now a footer icon in the sidebar on every settings page.
   await putConfig(request, baseConfig());
   await page.goto('/editor/settings?section=defaults&page=data');
@@ -162,8 +162,8 @@ test('sidebar footer links to the documentation site', async ({ page, request })
 /**
  * Defaults › On your phone.
  *
- * The page's whole job is keeping the two phone surfaces distinct — `/chores`
- * is the ungated kid view, `/remote` is the password-protectable parent one —
+ * The page's whole job is keeping the two phone surfaces distinct: `/chores`
+ * is the ungated kid view, `/remote` is the password-protectable parent one,
  * so both tests below assert on that split rather than just smoke-rendering
  * the heading. The kids' card greying out is the interesting case: `/chores`
  * falls back to an empty state until a chore module exists anywhere, and the
@@ -186,7 +186,7 @@ test('Defaults › On your phone: kids card is greyed out until a chore chart ex
   await expect(kids.getByText('Add a chore chart to any screen to turn this on.')).toBeVisible();
   await expect(kids.getByRole('link', { name: 'Open' })).toHaveCount(0);
 
-  // The parent surface is unaffected — /remote works with or without chores.
+  // The parent surface is unaffected: /remote works with or without chores.
   await expect(parents.getByRole('link', { name: 'Open' })).toBeVisible();
   await expect(parents.getByText('/remote')).toBeVisible();
 });

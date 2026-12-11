@@ -15,7 +15,7 @@ import type { ModuleInstance } from '@/types/config';
  * `/api/news` request is counted. Because only the current screen mounts
  * (ScreenRotator mounts one screen at a time), the only ways `/api/news` can
  * fire while screen one is visible are the prefetch timer and the one-off
- * boot warm-up (`useBootWarmup`, ~400ms after mount) — both share
+ * boot warm-up (`useBootWarmup`, ~400ms after mount), both share
  * `displayCache`, so between them a URL is fetched once.
  *
  * We use `news` (not weather) deliberately: weather is absent from
@@ -24,7 +24,7 @@ import type { ModuleInstance } from '@/types/config';
  * that `stubModuleData`'s `api/news` glob serves from a fixture.
  *
  * `useFetchData` and `prefetchScreen` share `displayCache`, and the render path
- * checks the cache inside its effect — so a screen whose data was prefetched
+ * checks the cache inside its effect, so a screen whose data was prefetched
  * (fresh) reuses the cached value and issues no second request. That lets a
  * plain request count cleanly separate "prefetched" from "fetched on render".
  */
@@ -81,13 +81,13 @@ test('prefetches the next screen while the current screen is still visible', asy
     .toBeGreaterThan(0);
 
   // The request arrived while screen one is still current and screen two has not
-  // mounted — so it could only have come from prefetch. There is a full 5s gap
+  // mounted, so it could only have come from prefetch. There is a full 5s gap
   // before rotation, so these two checks resolve well before screen two shows.
   await expect(page.getByText('SCREEN ONE')).toBeVisible();
   await expect(page.getByText('SCREEN TWO')).toBeHidden();
 
   // When rotation lands on screen two, its news module reuses the prefetched
-  // (fresh) cache entry and issues no second request — the count stays at one.
+  // (fresh) cache entry and issues no second request: the count stays at one.
   // The boot warm-up can fire the request within the first second, so the
   // wait here spans the whole rotation window rather than the old 5s gap.
   await expect(page.getByText('SCREEN TWO')).toBeVisible({ timeout: DURATION_MS + 4000 });
@@ -135,7 +135,7 @@ test('a sticky current screen (rotationDurationMs: 0) schedules no next-screen p
   await expect(page.getByText('STICKY SCREEN')).toBeVisible();
 
   // The boot warm-up (useBootWarmup) fetches screen two's news once, ~400ms
-  // after mount, whatever the current screen's duration — a tap can still
+  // after mount, whatever the current screen's duration: a tap can still
   // land there. What a sticky screen must NOT do is arm the next-screen
   // prefetch, or advance: past the prefetch moment the count is still the
   // single warm-up request and screen two never mounted.
@@ -152,7 +152,7 @@ test('a single-screen config prefetches nothing', async ({ page, request }) => {
   // for its own render (at mount); the point is that no *additional*
   // prefetch-timed request follows around the ~3s mark and the screen never
   // rotates. We assert the request count is stable across the prefetch window
-  // rather than a fixed value — mount can issue one or two near-simultaneous
+  // rather than a fixed value: mount can issue one or two near-simultaneous
   // render fetches depending on hydration, but a prefetch would land seconds
   // later and grow the count.
   await putConfig(request, baseConfig({

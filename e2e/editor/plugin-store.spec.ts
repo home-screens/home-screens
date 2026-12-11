@@ -35,7 +35,7 @@ import type { PluginRegistry, RegistryPlugin } from '@/types/plugins';
  *    *install* route (`/api/plugins/install`) re-fetches the registry
  *    SERVER-SIDE from a hardcoded GitHub URL (src/lib/plugins.ts
  *    DEFAULT_REGISTRY_URL, no env/config override), then downloads the entry's
- *    downloadUrl server-side — neither is interceptable by page.route. A stubbed
+ *    downloadUrl server-side: neither is interceptable by page.route. A stubbed
  *    registry entry therefore 404s at install time. So the marketplace Browse
  *    and Updates flows here assert catalog rendering, the install preview, and
  *    update *detection* only; the marketplace install/update POST completion is
@@ -82,7 +82,7 @@ function registryEntry(o: {
       version: o.version,
       minAppVersion: '1.0.0',
       releaseDate: '2026-01-01',
-      // Points nowhere reachable — the marketplace install POST re-fetches the
+      // Points nowhere reachable: the marketplace install POST re-fetches the
       // real registry server-side anyway, so this is never actually downloaded.
       downloadUrl: `https://plugin.invalid/${o.id}/${o.version}.tar.gz`,
       sha256: '0'.repeat(64),
@@ -94,7 +94,7 @@ function registryEntry(o: {
 /**
  * Stub the browser's registry GET so the panel never reaches GitHub. Must be
  * called before the panel opens (it fetches the registry on mount). Every
- * panel-opening test stubs it — even with an empty catalog — so no test makes a
+ * panel-opening test stubs it, even with an empty catalog, so no test makes a
  * real upstream registry call.
  */
 async function stubRegistry(page: Page, plugins: RegistryPlugin[] = []): Promise<void> {
@@ -256,7 +256,7 @@ test('the install confirmation preview surfaces the plugin\'s requested permissi
 });
 
 // ---------------------------------------------------------------------------
-// Install from URL — the real (reachable) install pipeline
+// Install from URL: the real (reachable) install pipeline
 // ---------------------------------------------------------------------------
 
 test('installing from a URL downloads a real tarball and lists it as an installed plugin', async ({ page, request, sandboxDir }) => {
@@ -305,7 +305,7 @@ test('installing from a URL downloads a real tarball and lists it as an installe
 });
 
 // ---------------------------------------------------------------------------
-// Installed tab — enable / disable / uninstall
+// Installed tab: enable / disable / uninstall
 // ---------------------------------------------------------------------------
 
 test('disabling an installed plugin unregisters its module and enabling restores it', async ({ page, request, sandboxDir }) => {
@@ -363,7 +363,7 @@ test('uninstalling removes the plugin files, its installed entry, and its palett
   // Files are gone from disk and installed.json no longer references the plugin.
   // (uninstallPlugin also tombstones the plugin's shared-state namespace via the
   // loader's purge; that clear carries a 15s tombstone grace, so it is not
-  // deterministically observable inside a fast spec — the durable file/registry
+  // deterministically observable inside a fast spec: the durable file/registry
   // effects are asserted instead.)
   await expect(fs.access(path.join(sandboxDir, 'data', 'plugins', FIXTURE_PLUGIN_ID))).rejects.toThrow();
   const installed = await readInstalled(sandboxDir);
@@ -377,7 +377,7 @@ test('uninstalling removes the plugin files, its installed entry, and its palett
 });
 
 // ---------------------------------------------------------------------------
-// Installed tab — plugin-level settings (manifest settingsSchema)
+// Installed tab: plugin-level settings (manifest settingsSchema)
 // ---------------------------------------------------------------------------
 
 test('the plugin settings section round-trips plugin-level settings from the Installed tab', async ({ page, request, sandboxDir }) => {
@@ -418,7 +418,7 @@ test('the plugin settings section round-trips plugin-level settings from the Ins
   const installed = await readInstalled(sandboxDir);
   expect(installed.plugins.find((p) => p.id === FIXTURE_PLUGIN_ID)?.settings).toEqual({ publishValue: 'after' });
 
-  // The section survived the save (no remount) — toggle it closed, then
+  // The section survived the save (no remount): toggle it closed, then
   // reopen: the persisted value round-trips back through the GET.
   await dialog.getByRole('button', { name: `Plugin settings for ${FIXTURE_PLUGIN_ID}` }).click();
   await expect(section).toBeHidden();
@@ -428,7 +428,7 @@ test('the plugin settings section round-trips plugin-level settings from the Ins
 
 test('the installed card shows settings and secrets as one block', async ({ page, request, sandboxDir }) => {
   // Both declared: the expandable section must render the schema form AND
-  // the secret input together — to the user they are one thing ("connect
+  // the secret input together: to the user they are one thing ("connect
   // this plugin"), even though storage differs (installed.json vs
   // plugin-secrets). Before this block existed on the card, secrets were
   // only reachable from a placed module's PropertyPanel.
@@ -499,7 +499,7 @@ test('update detection ignores registry array order and app-incompatible version
 
   // Versions listed ASCENDING (the 2026-07-12 Garmin registry mistake: the newest
   // entry appended instead of prepended), with an extra entry that needs a far
-  // newer app. The panel must pick 2.0.0 — not versions[0] (1.1.0), and not the
+  // newer app. The panel must pick 2.0.0, not versions[0] (1.1.0), and not the
   // incompatible 9.9.9.
   const entry = registryEntry({
     id: FIXTURE_PLUGIN_ID,
@@ -681,7 +681,7 @@ test('a newer file from the Installed tab updates the plugin, and a different pl
 });
 
 // ---------------------------------------------------------------------------
-// Beta channel — opt-in visibility, beta-only updates, and graduation
+// Beta channel: opt-in visibility, beta-only updates, and graduation
 // ---------------------------------------------------------------------------
 
 test('a beta registry entry is hidden until the show-beta toggle is on, then carries a Beta badge', async ({ page, request }) => {
@@ -719,7 +719,7 @@ test('a stable plugin whose only offered version is beta is hidden from Browse u
   await page.goto('/editor');
   await expect(page.getByTestId('editor-canvas')).toBeVisible();
 
-  // No plugin-level channel — the entry is stable, but its ONLY version is a
+  // No plugin-level channel: the entry is stable, but its ONLY version is a
   // beta build. This is isBetaOnlyForNonOptedUser's branch, distinct from
   // isBetaHiddenEntry (which fires on a beta plugin-level channel instead).
   const entry = registryEntry({
@@ -811,13 +811,13 @@ test('a stable install with only a beta-newer version offers "Try beta" only whe
 
   // The beta build is now surfaced under its own "Try beta v…" affordance.
   // Not clicked: the marketplace install POST re-fetches the real registry
-  // server-side and 404s (see the file header) — presence is the coverage.
+  // server-side and 404s (see the file header): presence is the coverage.
   await expect(dialog.getByText('All plugins are up to date')).toBeHidden();
   await expect(dialog.getByRole('button', { name: 'Try beta v2.0.0-beta.1' })).toBeVisible();
 });
 
 test('a beta-channel install shows the Beta badge and graduates via the normal Update path', async ({ page, request, sandboxDir }) => {
-  // Hand-seed an installed record pinned to a beta version/channel — seedFixturePlugin
+  // Hand-seed an installed record pinned to a beta version/channel: seedFixturePlugin
   // can't override version/channel, so follow the local seedConfigPlugin pattern.
   writeSandboxFile(sandboxDir, 'plugins/installed.json', {
     schemaVersion: 1,
@@ -874,7 +874,7 @@ test('a beta-channel install shows the Beta badge and graduates via the normal U
 });
 
 test('the installed tab falls back to the registry version channel for a record predating the channel field', async ({ page, request, sandboxDir }) => {
-  // No `channel` field at all on the install record — as if it were written
+  // No `channel` field at all on the install record, as if it were written
   // before the beta channel existed. The Installed tab must still recognize
   // it as beta by matching the installed version against the registry.
   writeSandboxFile(sandboxDir, 'plugins/installed.json', {
@@ -912,7 +912,7 @@ test('the installed tab falls back to the registry version channel for a record 
 });
 
 // ---------------------------------------------------------------------------
-// Plugin config UI — the schema-fallback renderer
+// Plugin config UI: the schema-fallback renderer
 // ---------------------------------------------------------------------------
 
 const CFG_ID = 'e2e-cfg';
@@ -1006,7 +1006,7 @@ test('editing a plugin config field via the schema renderer persists into the mo
 // ---------------------------------------------------------------------------
 //
 // The repo anchors point at real external hosts (example.com, github.com), so
-// every assertion below is attribute-only — clicking would navigate away from
+// every assertion below is attribute-only: clicking would navigate away from
 // the app and make a live upstream request, which this suite guarantees never
 // happens.
 
@@ -1128,7 +1128,7 @@ test('installed plugins link to their registry repo', async ({ page, request, sa
   await dialog.getByRole('button', { name: 'Installed', exact: true }).click();
 
   // Installed rows have no registry `name` to show, so they label the link with
-  // the plugin id — and the URL comes from the matching registry entry, since
+  // the plugin id, and the URL comes from the matching registry entry, since
   // an installed manifest carries no repo field.
   const link = dialog.getByRole('link', { name: `Open the project page for ${FIXTURE_PLUGIN_ID}` });
   await expect(link).toHaveAttribute('href', 'https://github.com/home-screens/e2e-fixture');

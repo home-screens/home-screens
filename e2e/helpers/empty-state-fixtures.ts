@@ -11,7 +11,7 @@ import type { NotesView } from '@/types/config';
  * renders. `module-empty-states.spec.ts` loops over this; the meta ratchet
  * (`e2e/meta/coverage.spec.ts`) requires every module whose component uses
  * ModuleEmptyState / LocationRequired / WeatherEmptyState to have a row here
- * or an explicit allowlist entry — so a module can't gain an empty state that
+ * or an explicit allowlist entry, so a module can't gain an empty state that
  * nobody tests.
  */
 export interface EmptyStateFixture {
@@ -19,7 +19,7 @@ export interface EmptyStateFixture {
   /** Short slug for the test title, e.g. 'no-events', 'missing-location'. */
   name: string;
   kind: 'network-free' | 'networked' | 'local-data';
-  /** Stub key (see helpers/stubs.ts STUBS) — networked rows only. */
+  /** Stub key (see helpers/stubs.ts STUBS): networked rows only. */
   stubKey?: string;
   /** Replace the stubKey's response body for this variant. */
   stubBody?: unknown;
@@ -148,7 +148,7 @@ export const EMPTY_STATE_FIXTURES: EmptyStateFixture[] = [
     expect: showsCopy('Pick an icon in the editor and it shows here'),
   },
   {
-    // The config-level `routes: []` gate — distinct from the already-tested
+    // The config-level `routes: []` gate. Distinct from the already-tested
     // empty-response path (the module never fetches when no routes exist).
     type: 'traffic', name: 'no-routes', kind: 'network-free',
     config: { routes: [] },
@@ -162,7 +162,7 @@ export const EMPTY_STATE_FIXTURES: EmptyStateFixture[] = [
     expect: showsCopy('Choose a photo in the editor and it shows here'),
   },
   {
-    // No file chosen (file source, empty path) — the module never fetches.
+    // No file chosen (file source, empty path): the module never fetches.
     type: 'video', name: 'not-configured', kind: 'network-free',
     config: { source: 'file', file: '' },
     expect: showsCopy('Pick a video in the editor and it plays here'),

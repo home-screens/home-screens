@@ -441,7 +441,7 @@ export const MEDIA_FULLSCREEN_VARIANTS: ConfigVariant[] = [
   // can't serve real decodable bytes, so a multi-item list would error the
   // clip and force-advance to the next slide (detaching the src) before the
   // assertion can observe it. With one item, advance() is a no-op and the
-  // layer loops in place — proving mediaTypes flipped the pipeline to
+  // layer loops in place, proving mediaTypes flipped the pipeline to
   // rendering a <video> slide instead of an <img>.
   {
     type: 'photo-slideshow', name: 'media-videos-video-slide', kind: 'networked', stubKey: 'backgrounds',

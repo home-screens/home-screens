@@ -74,7 +74,7 @@ function toString(node) {
 /**
  * Walk the page and collect one section per heading (H2 and H3), each with
  * the text that follows it: paragraphs, list items, and table cells. Code
- * blocks are skipped on purpose — the API page's samples would otherwise
+ * blocks are skipped on purpose: the API page's samples would otherwise
  * drown the guides. An H3 remembers its H2 so the result can show where it
  * sits on the page.
  */

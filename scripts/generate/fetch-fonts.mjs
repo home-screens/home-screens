@@ -10,7 +10,7 @@
  * errors that look like a code defect. It happened on 2026-08-14.
  *
  * Self-hosting removes the build-time network dependency entirely. The bytes
- * shipped to the browser are unchanged — `next/font/google` was already
+ * shipped to the browser are unchanged: `next/font/google` was already
  * self-hosting these in the build output; the only difference is whether the
  * files come from the repo or from a network fetch during every build.
  *
@@ -40,11 +40,11 @@ const UA =
  * A `range` fetches the family as a variable font over that weight axis; the
  * `cssWeight` is the matching string for the layout's `weight:` field.
  * Families with `weights` are static and get one file each. Rendering is
- * unchanged either way — every weight the app uses is covered.
+ * unchanged either way: every weight the app uses is covered.
  */
 const FAMILIES = [
   // Variable families. Google serves ONE file covering the whole axis, so
-  // asking for three weights returns the same bytes three times — verified by
+  // asking for three weights returns the same bytes three times: verified by
   // checksum. Storing them per-weight nearly doubled the vendored size for no
   // rendering difference, so each is stored once and declared as a range that
   // covers every weight the app asks for.

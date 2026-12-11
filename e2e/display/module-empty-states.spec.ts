@@ -9,12 +9,12 @@ import { EMPTY_STATE_FIXTURES, type EmptyStateFixture } from '../helpers/empty-s
 /**
  * Empty/error-state coverage. Each EMPTY_STATE_FIXTURES row drives a module
  * into its empty state (empty config, unseeded sandbox, or missing location)
- * and asserts the expected user-facing copy renders — the copy itself is part
+ * and asserts the expected user-facing copy renders: the copy itself is part
  * of the contract (kid-friendly plain language, per project convention). The
  * meta ratchet in e2e/meta/coverage.spec.ts keeps this registry in sync with
  * the components that can actually render an empty state.
  *
- * `local-data` rows deliberately do NOT seed the sandbox — the empty store IS
+ * `local-data` rows deliberately do NOT seed the sandbox: the empty store IS
  * the fixture. Each screen carries an anchor text module so the page has a
  * visible module to wait on before asserting the empty render.
  */
@@ -27,7 +27,7 @@ async function renderEmptyState(page: Page, fixture: EmptyStateFixture, request:
   });
 
   // The worker's sandbox persists across tests, so an earlier spec may have
-  // seeded chores/meals. Empty stores are this suite's fixture — seed them
+  // seeded chores/meals. Empty stores are this suite's fixture: seed them
   // explicitly rather than assuming a virgin sandbox.
   if (fixture.kind === 'local-data') {
     await seedHouseholdChores(request, sandboxDir, { members: [], chores: [] });
@@ -45,7 +45,7 @@ async function renderEmptyState(page: Page, fixture: EmptyStateFixture, request:
   const anchor = buildModuleInstance('text', { content: 'E2E ANCHOR' });
   anchor.id = 'anchor';
 
-  // noLocation rows serialize latitude/longitude away entirely — the modules
+  // noLocation rows serialize latitude/longitude away entirely: the modules
   // gate on `== null`, and baseConfig's default of 0 is a valid coordinate.
   const settings = fixture.noLocation
     ? { latitude: undefined, longitude: undefined }

@@ -9,7 +9,7 @@ import { stubModuleData } from '../helpers/stubs';
 /**
  * Low-surface editor modals and pickers, grouped since each needs only one or
  * two assertions. Selectors were read directly from the components rather than
- * taken from the plan draft — several plan assumptions did not survive contact
+ * taken from the plan draft: several plan assumptions did not survive contact
  * with the real UI (see the per-test notes and the task report).
  *
  * Export / import / templates all live on the Data settings page
@@ -41,7 +41,7 @@ test.describe('layout export / import / templates (Data settings page)', () => {
     await page.goto(DATA_PAGE);
 
     // Two hidden `.json` file inputs exist (layout import + full restore); the
-    // layout one is rendered first. Setting files fires its onChange directly —
+    // layout one is rendered first. Setting files fires its onChange directly,
     // no need to click the button that only opens the native picker.
     await page.locator('input[type="file"]').first().setInputFiles(
       path.join(__dirname, '..', 'fixtures', 'layout-sample.json'),
@@ -63,7 +63,7 @@ test.describe('layout export / import / templates (Data settings page)', () => {
 
     await page.getByRole('button', { name: 'Browse templates' }).click();
     // Template cards are buttons whose accessible name includes the template
-    // name, category, and description — match on the name substring.
+    // name, category, and description: match on the name substring.
     await page.getByRole('button', { name: /Family Dashboard/ }).click();
 
     // The picked template opens the same LayoutImportModal; confirm to apply.
@@ -84,11 +84,11 @@ test.describe('PropertyPanel empty-state pickers', () => {
     await expect(page.getByTestId('editor-canvas')).toBeVisible();
 
     // With no module selected the panel shows Screen settings (which embeds the
-    // schedule editor) and Background — both accordions default open.
+    // schedule editor) and Background. Both accordions default open.
     await expect(page.getByText('Select a module to edit')).toBeVisible();
 
     // Toggle the schedule on, then set a start time. The label reads "From"
-    // (not "Start time" — the plan draft was wrong), and the input is
+    // (not "Start time": the plan draft was wrong), and the input is
     // type="time", so `.fill('08:00')` is stored verbatim.
     await page.getByRole('switch', { name: 'Only show at certain times' }).click();
     await page.getByLabel('From', { exact: true }).fill('08:00');
@@ -129,7 +129,7 @@ test.describe('ChoreChartModal (editor-side chore manager)', () => {
   // NOT a dedup of e2e/chores/chores.spec.ts: that suite covers the /chores kid
   // view and /remote ChoresTab. ChoreChartModal is a distinct three-column
   // editor CRUD component (members / chores / weekly preview) that writes to
-  // /api/chores/data — so it earns its own coverage.
+  // /api/chores/data, so it earns its own coverage.
   test('adding a member persists to the shared chore data', async ({ page, request }) => {
     await putConfig(request, baseConfig({
       screens: [makeScreen('screen-1', 'Screen 1', [choreChartModule()])],
@@ -142,7 +142,7 @@ test.describe('ChoreChartModal (editor-side chore manager)', () => {
     await page.locator('[data-module-id="chore-chart-1"]').click();
     await page.getByRole('button', { name: 'Edit chore chart' }).click();
 
-    // Modal is open (its heading reads "Chore Chart" — distinct from the
+    // Modal is open (its heading reads "Chore Chart": distinct from the
     // palette entry and canvas module label of the same name).
     await expect(page.getByRole('heading', { name: 'Chore Chart', exact: true })).toBeVisible();
     await page.getByRole('button', { name: 'Add person' }).click();

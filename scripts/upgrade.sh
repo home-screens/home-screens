@@ -35,7 +35,7 @@ MAX_BACKUPS=6
 # early-access or test build. Never rotated; see the backup action.
 LAST_STABLE_BACKUP="last-stable-config.json"
 
-# cd may fail if APP_DIR was removed by an interrupted deploy — the preflight
+# cd may fail if APP_DIR was removed by an interrupted deploy: the preflight
 # action's recovery check handles this, so we must not abort here.
 cd "${APP_DIR}" 2>/dev/null || true
 
@@ -53,8 +53,8 @@ PI_VARIANT="${PI_VARIANT:-desktop}"
 #
 # setup-system is also run inside a chroot by the image builder, where there is
 # no init to reload and units are read when the device first boots. Guarding
-# explicitly keeps the on-device path strict — a failing daemon-reload there is
-# a real error and should still abort under `set -e` — without depending on
+# explicitly keeps the on-device path strict (a failing daemon-reload there is
+# a real error and should still abort under `set -e`) without depending on
 # systemctl's own chroot detection, which needs the build host's /proc mounted
 # and returns success only as a side effect.
 hs_daemon_reload() {
@@ -637,7 +637,7 @@ case "${action}" in
 
     # Safety trap: covers the atomic swap. Data is COPIED into staging
     # (not moved), so a power loss before the swap leaves the original
-    # data intact in APP_DIR — no data restoration is needed in that case.
+    # data intact in APP_DIR: no data restoration is needed in that case.
     # We only need to roll back APP_DIR if the swap failed mid-rename.
     trap '
       [ ! -d "${APP_DIR}" ] && [ -d "${rollback_dir}" ] && mv "${rollback_dir}" "${APP_DIR}" 2>/dev/null
@@ -647,7 +647,7 @@ case "${action}" in
     # 1. COPY user data INTO the staged release so it survives the swap.
     #    Copying (not moving) eliminates the data-stranding window: the
     #    original data remains in APP_DIR throughout the copy phase. If
-    #    power is lost mid-copy, recovery is automatic — APP_DIR is intact.
+    #    power is lost mid-copy, recovery is automatic: APP_DIR is intact.
     #    The cost is one extra copy per upgrade (typically tens of MB).
     if [ -d "${APP_DIR}/data" ]; then
       rm -rf "${staging_dir}/data"
@@ -679,7 +679,7 @@ case "${action}" in
     # Clear the trap now that the swap succeeded
     trap - ERR INT TERM
 
-    # NOTE: rollback_dir is intentionally kept — cleaned up after health-check
+    # NOTE: rollback_dir is intentionally kept. Cleaned up after health-check
     echo '{"ok":true}'
     ;;
 
@@ -896,7 +896,7 @@ EOF_JOB
         pkill -HUP -x labwc 2>/dev/null || true
       fi
       # Detect whether dbus-run-session is needed at runtime rather than
-      # relying solely on kiosk.conf — self-healing if the config is missing.
+      # relying solely on kiosk.conf: self-healing if the config is missing.
       NEED_DBUS=false
       if [ "${PI_VARIANT}" = "lite" ] || [ -z "${DBUS_SESSION_BUS_ADDRESS:-}" ]; then
         command -v dbus-run-session &>/dev/null && NEED_DBUS=true

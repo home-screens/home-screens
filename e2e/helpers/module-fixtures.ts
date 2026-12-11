@@ -20,9 +20,9 @@ export type ModuleKind = 'network-free' | 'networked' | 'local-data';
 export interface ModuleFixture {
   type: ModuleType;
   kind: ModuleKind;
-  /** Stub key (see e2e/helpers/stubs.ts STUBS) — networked modules only. */
+  /** Stub key (see e2e/helpers/stubs.ts STUBS): networked modules only. */
   stubKey?: string;
-  /** Which local API to seed before rendering — local-data modules only. */
+  /** Which local API to seed before rendering: local-data modules only. */
   seed?: 'chores' | 'meals' | 'todos' | 'timetables' | 'notes';
   /** Config overrides merged over the registry defaultConfig. */
   config?: Record<string, unknown>;
@@ -30,7 +30,7 @@ export interface ModuleFixture {
   expect: (mod: Locator, page: Page) => Promise<void>;
 }
 
-/** Prior Lake, MN — a real location so weather / moon / sunrise / rain-map resolve. */
+/** Prior Lake, MN: a real location so weather / moon / sunrise / rain-map resolve. */
 export const MATRIX_LOCATION = { latitude: 44.7133, longitude: -93.4227 };
 
 /**
@@ -107,7 +107,7 @@ const hasImgSrc = (pattern: RegExp) => async (mod: Locator): Promise<void> => {
   await expect(mod.locator('img').first()).toHaveAttribute('src', pattern);
 };
 
-/** The stubbed backgrounds.json entry — a 1x1 transparent GIF as a data: URL. */
+/** The stubbed backgrounds.json entry. A 1x1 transparent GIF as a data: URL. */
 const STUB_BACKGROUND_SRC = /^data:image\/gif;base64,R0lGOD/;
 
 // --- The registry ----------------------------------------------------------
@@ -116,7 +116,7 @@ export const MODULE_FIXTURES: Record<ModuleType, ModuleFixture> = {
   // ---- Network-free ----
   text: { type: 'text', kind: 'network-free', config: { content: 'E2E TEXT MODULE' }, expect: containsText('E2E TEXT MODULE') },
   clock: { type: 'clock', kind: 'network-free', expect: matchesText(/\d{1,2}:\d{2}/) },
-  // defaultConfig: view 'full', dateFormat 'MMMM d', showDayName true — assert
+  // defaultConfig: view 'full', dateFormat 'MMMM d', showDayName true. Assert
   // today's actual day name and month (content-shaped, not just "some text").
   date: {
     type: 'date', kind: 'network-free',
@@ -131,7 +131,7 @@ export const MODULE_FIXTURES: Record<ModuleType, ModuleFixture> = {
     config: { events: [{ id: 'e1', name: 'E2E LAUNCH', date: '2099-12-31' }], view: 'all' },
     expect: containsText('E2E LAUNCH'),
   },
-  // showYear + showPercentage default on — assert the live year and a percent.
+  // showYear + showPercentage default on: assert the live year and a percent.
   'year-progress': {
     type: 'year-progress', kind: 'network-free',
     expect: async (mod) => {
@@ -144,7 +144,7 @@ export const MODULE_FIXTURES: Record<ModuleType, ModuleFixture> = {
     expect: async (mod) => { await containsText(new Date().toLocaleString('en-US', { month: 'long' }))(mod); },
   },
   shape: { type: 'shape', kind: 'network-free', expect: hasSize },
-  // defaultConfig is iconName 'star' + style 'solid' — assert the exact FA
+  // defaultConfig is iconName 'star' + style 'solid': assert the exact FA
   // classes so a wrong icon can't pass as "some <i> rendered".
   icon: { type: 'icon', kind: 'network-free', expect: hasChild('i.fa-solid.fa-star') },
   'qr-code': {
@@ -176,9 +176,9 @@ export const MODULE_FIXTURES: Record<ModuleType, ModuleFixture> = {
     type: 'sunrise-sunset', kind: 'network-free',
     expect: async (mod) => { await containsText('Sunrise')(mod); await matchesText(/\d{1,2}:\d{2}/)(mod); },
   },
-  // defaultConfig has trashDay: 1 (weekly) — the Trash stream label renders.
+  // defaultConfig has trashDay: 1 (weekly). The Trash stream label renders.
   'garbage-day': { type: 'garbage-day', kind: 'network-free', expect: containsText('Trash') },
-  // Default panel layout — assert the actual command buttons, not "a button".
+  // Default panel layout: assert the actual command buttons, not "a button".
   'display-control': {
     type: 'display-control', kind: 'network-free',
     expect: async (mod) => {
@@ -244,7 +244,7 @@ export const MODULE_FIXTURES: Record<ModuleType, ModuleFixture> = {
   'air-quality': { type: 'air-quality', kind: 'networked', stubKey: 'air-quality', expect: containsText('Fair') },
   // Radar tiles go through the module's rate-bounded tile store: URLs from
   // the fetched radar server host (rain-map.json) are fetched to blobs, so a
-  // blob-src radar tile proves the full payload → fetch → render round trip —
+  // blob-src radar tile proves the full payload → fetch → render round trip,
   // not merely that the wrapper has size. Visible, not merely attached: the
   // tiles hang off a zero-size anchor, and a global img rule once collapsed
   // every tile to zero width while the DOM looked complete.

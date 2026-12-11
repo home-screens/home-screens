@@ -7,7 +7,7 @@ import { stubModuleData } from '../helpers/stubs';
 import type { APIRequestContext } from '@playwright/test';
 
 // Enforcement, not UI: the editor's security-settings spec drives the panels;
-// this proves the gates actually bite — revoked cookies stop working, a
+// this proves the gates actually bite: revoked cookies stop working, a
 // disallowed IP is 403'd, and display routes reject a bad token.
 //
 // Runs serially on one worker server. Because the `server` worker fixture is
@@ -96,7 +96,7 @@ test('revoking all sessions bounces a previously-authed browser to /login', asyn
   // Revoke using the browser's own cookie (page.request shares its cookie jar).
   expect((await page.request.post('/api/auth/revoke-sessions')).ok()).toBe(true);
 
-  // Re-entering the editor now bounces to /login — its config fetch 401s.
+  // Re-entering the editor now bounces to /login: its config fetch 401s.
   await page.goto('/editor');
   await page.waitForURL('**/login**');
   await expect(page.locator('input[type="password"]')).toBeVisible();
@@ -235,8 +235,8 @@ test('IP bypassAuth lets an allowlisted IP skip display auth while the editor st
     })).ok(),
   ).toBe(true);
 
-  // A bare context with no cookie and no bearer token — normally 401 on a display
-  // route (see the display-token spec above) — is now accepted purely on its IP.
+  // A bare context with no cookie and no bearer token, normally 401 on a display
+  // route (see the display-token spec above), is now accepted purely on its IP.
   // Poll so the assertion is about the state the gates report, not the PUT.
   const anon = await playwright.request.newContext({ baseURL });
   await expect
@@ -278,7 +278,7 @@ test('IP allowlist: a lockout is warned, can be forced, and is then enforced', a
     .poll(async () => (await admin.get('/api/displays')).status(), { timeout: 12_000 })
     .not.toBe(403);
 
-  // A rule that would exclude our IP is refused without `force` — 409, nothing
+  // A rule that would exclude our IP is refused without `force`: 409, nothing
   // saved, so we stay reachable.
   const warned = await admin.put('/api/auth/ip-allowlist', {
     data: { allowlist: ['10.0.0.0/24'], bypassAuth: false, restrictAccess: true },

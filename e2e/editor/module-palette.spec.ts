@@ -6,8 +6,8 @@ import { baseConfig } from '../helpers/config-fixtures';
  * Editor › ModulePalette filtering. The palette has no single-select category
  * filter; it renders every category as an independently-collapsible group over
  * a cross-category search box (see src/components/editor/ModulePalette.tsx). So
- * "filter to a category" is expressed two ways — searching a category name, and
- * collapsing the other groups — and both are covered here. The palette-drag and
+ * "filter to a category" is expressed two ways: searching a category name, and
+ * collapsing the other groups, and both are covered here. The palette-drag and
  * no-results paths already live in editor.spec.ts.
  *
  * Filtered-out and collapsed modules are unmounted (AnimatePresence exit +

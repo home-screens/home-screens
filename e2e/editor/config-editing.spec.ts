@@ -12,8 +12,8 @@ import { DEFAULT_MODULE_STYLE, type ModuleInstance } from '@/types/config';
  * primitives, which nest their control inside a `<label>` (implicit
  * association), so Playwright's getByLabel / getByRole reach them without new
  * test hooks. Each test edits one field, waits out the debounced autosave
- * (PUT /api/config), then asserts both the persisted config and — where the
- * field maps to visible output — the editor preview re-rendered.
+ * (PUT /api/config), then asserts both the persisted config and, where the
+ * field maps to visible output, the editor preview re-rendered.
  *
  * selectModule / autosaved / moduleConfig live in ../helpers/editor so the
  * settings specs can reuse them.
@@ -42,7 +42,7 @@ test('greeting: editing Name persists and re-renders the preview', async ({ page
 });
 
 // ViewSelect renders <label><span>View</span><select/></label>. Its span text
-// is exactly "View", which also prefixes "View mode" elsewhere — so match the
+// is exactly "View", which also prefixes "View mode" elsewhere, so match the
 // label whose span is exactly "View" and drill to its <select>.
 function viewSelect(page: Page) {
   return page
@@ -176,12 +176,12 @@ test('clock: a zero-match timezone query shows the empty state and commits nothi
 
   const tz = page.getByRole('combobox', { name: 'Time zone' });
   await tz.click();
-  await tz.fill('tokoy'); // typo — matches nothing, and the pinned row must NOT survive alone
+  await tz.fill('tokoy'); // typo: matches nothing, and the pinned row must NOT survive alone
   const list = page.getByRole('listbox', { name: 'Time zone' });
   await expect(list).toContainText('No matches');
   await expect(list.getByRole('option')).toHaveCount(0);
   await tz.press('ArrowDown');
-  await tz.press('Enter'); // nothing to pick — must not silently clear the override
+  await tz.press('Enter'); // nothing to pick: must not silently clear the override
   await tz.press('Escape');
 
   expect((await moduleConfig(request, 'clock')).timezone).toBe('Asia/Tokyo');
@@ -264,8 +264,8 @@ test('calendar: rolling Weeks to Show slider persists', async ({ page, request }
   await selectModule(page, request, buildModuleInstance('calendar', { viewMode: 'rolling', weeksToShow: 2 }));
 
   // The slider re-bounds to 1-8 for rolling (the multi-week grid runs 2-12);
-  // native range inputs carry that as min/max — the source of the implicit
-  // aria-value bounds — so pin the attributes before stepping. 2 + one right → 3.
+  // native range inputs carry that as min/max: the source of the implicit
+  // aria-value bounds, so pin the attributes before stepping. 2 + one right → 3.
   const slider = page.getByRole('slider', { name: 'Weeks to show' });
   await expect(slider).toHaveAttribute('min', '1');
   await expect(slider).toHaveAttribute('max', '8');
@@ -317,7 +317,7 @@ test('calendar: picking a title filter mode before any term survives adding the 
   await selectModule(page, request, buildModuleInstance('calendar'));
 
   // Picking 'include' with zero terms must not silently revert to the
-  // 'exclude' default — it has to stick until (and through) the first term.
+  // 'exclude' default: it has to stick until (and through) the first term.
   await autosaved(page, async () => {
     await page.getByLabel('Show events').selectOption('include');
   });
@@ -451,7 +451,7 @@ test('calendar: rule names are optional, unique per list, and rules expand one a
   await dayCards.nth(0).locator('[data-rule-toggle]').click();
   await expect(dayCards.nth(0).getByLabel('Which days')).toHaveCount(0);
 
-  // The same name in the event list is fine — the two lists are separate.
+  // The same name in the event list is fine: the two lists are separate.
   const card2 = dayCards.nth(1);
   await card2.getByRole('button', { name: 'Rename rule' }).click();
   await autosaved(page, async () => {
@@ -521,7 +521,7 @@ test('fullscreen-calendar: adding an event rule persists', async ({ page, reques
 });
 
 test('weather: toggling Feels Like persists', async ({ page, request }) => {
-  // Registry default has showFeelsLike: true — one click flips it off.
+  // Registry default has showFeelsLike: true. One click flips it off.
   await selectModule(page, request, buildModuleInstance('weather'));
 
   await autosaved(page, async () => {
@@ -550,7 +550,7 @@ test('shared: the Show-on-display toggle disables a module and dims the preview'
 });
 
 test('shared: Send to Back reorders overlapping modules and persists zIndex', async ({ page, request }) => {
-  // Two overlapping text modules, both at the legacy zIndex 1 — the later
+  // Two overlapping text modules, both at the legacy zIndex 1: the later
   // array entry ("above") paints on top via DOM order.
   const below = { ...buildModuleInstance('text', { content: 'BELOW' }), id: 'text-below' };
   const above = { ...buildModuleInstance('text', { content: 'ABOVE' }), id: 'text-above', position: { x: 40, y: 40 } };
@@ -572,7 +572,7 @@ test('shared: Send to Back reorders overlapping modules and persists zIndex', as
   expect(zById['text-above']).toBe(1);
   expect(zById['text-below']).toBe(2);
 
-  // The editor canvas applies the new stacking immediately — including for
+  // The editor canvas applies the new stacking immediately, including for
   // the still-selected module, so Send to Back is visibly instant. Selection
   // chrome renders in a separate overlay and must not lift the module.
   await expect(page.locator('[data-module-id="text-above"]')).toHaveCSS('z-index', '1');
@@ -622,7 +622,7 @@ test('countdown: toggling Repeat yearly on an event persists', async ({ page, re
     events: [{ id: 'e1', name: 'E2E LAUNCH', date: '2099-12-31' }],
   }));
 
-  // Repeat-yearly is a per-event toggle that sets ev.recurring='yearly' — there
+  // Repeat-yearly is a per-event toggle that sets ev.recurring='yearly': there
   // is no top-level `repeatYearly` config field (plan snippet was wrong).
   await autosaved(page, async () => {
     await page.getByRole('switch', { name: 'Repeat yearly' }).click();
@@ -744,7 +744,7 @@ test('rain-map: adjusting Zoom persists', async ({ page, request }) => {
 // Covers news, stock-ticker, crypto, sports, standings, traffic.
 
 test('news: adjusting Max Items persists', async ({ page, request }) => {
-  // "Max items" is a Slider only rendered for non-headline views — seed `list`
+  // "Max items" is a Slider only rendered for non-headline views: seed `list`
   // so it shows (registry default view is `headline`, which hides it).
   await selectModule(page, request, buildModuleInstance('news', { view: 'list' }));
 
@@ -1013,7 +1013,7 @@ test('sticky-note: editing Content persists', async ({ page, request }) => {
 test('todoist: switching View Mode persists', async ({ page, request }) => {
   await selectModule(page, request, buildModuleInstance('todoist'));
 
-  // View modes: list (default) / board / focus — index 1 is board.
+  // View modes: list (default) / board / focus. Index 1 is board.
   await autosaved(page, async () => {
     await page.getByLabel('View mode').selectOption({ index: 1 });
   });
@@ -1439,12 +1439,12 @@ test('shape: switching Shape persists', async ({ page, request }) => {
   expect((await moduleConfig(request, 'shape')).view).toBe('double-line');
 });
 
-test('display-control: selecting a layout persists (regression: no crash in legacy mode)', async ({ page, request }) => {
+test('display-control: selecting a layout persists (regression: no crash in single-display mode)', async ({ page, request }) => {
   // Regression guard for the DisplayControlConfigSection selector fix: selecting
-  // this module in pure legacy mode (config.displays undefined) used to infinite-
+  // this module in pure single-display mode (config.displays undefined) used to infinite-
   // loop React (#185) via an unstable `?? []` selector. selectModule seeds no
   // displays registry, so reaching the PropertyPanel here exercises that exact
-  // path. In legacy mode the target select + "Allow retargeting" toggle are
+  // path. In single-display mode the target select + "Allow retargeting" toggle are
   // disabled by design, so drive the always-enabled layout buttons (panel → bar).
   await selectModule(page, request, buildModuleInstance('display-control'));
 
@@ -1749,7 +1749,7 @@ test('fullscreen-photo: a picked Clock Background color persists and an unset st
 test('fullscreen-news: switching View persists', async ({ page, request }) => {
   await selectModule(page, request, buildModuleInstance('fullscreen-news'));
 
-  // getByLabel matches substrings, and this module renders real headlines —
+  // getByLabel matches substrings, and this module renders real headlines:
   // any story with "view" in it makes `getByLabel('View')` ambiguous. Target
   // the select by an option only it carries, as the standings tests do.
   const viewSelect = page
@@ -1790,7 +1790,7 @@ test('news: the page-turn time and Max Items are offered where the view uses the
   await expect(page.getByText('Show how long ago', { exact: true })).toHaveCount(0);
 });
 
-// ── Task 13: Deep per-module config — high-complexity modules ───────────────
+// ── Task 13: Deep per-module config, high-complexity modules ───────────────
 // The ratchet baseline above covers one field per module. These add breadth on
 // the six highest-surface-area modules (weather, text, chore-chart,
 // meal-planner, standings, sports), prioritizing branchy controls: enums,
@@ -1969,7 +1969,7 @@ test('text: the token live preview resolves values (with filters) from the displ
   // resolver as the Text module: round applies to the live value, default
   // fills unpublished keys. The filter hint appears once tokens exist.
   // Seeds a per-purpose display slot: the hub's in-memory shared-state slots
-  // have no reset seam, so seeding the legacy default slot would leak into
+  // have no reset seam, so seeding the default slot would leak into
   // later specs on this worker's shared server.
   const DISPLAY = 'ce-token-preview';
   const mod = buildModuleInstance('text', {
@@ -2469,7 +2469,7 @@ test.describe('PropertyPanel Style', () => {
   // inner ModuleWrapper is the only descendant carrying a `background-color`
   // inline style, and it applies border-radius / font-size / opacity UNSCALED
   // (the outer DraggableModule wrapper multiplies by the canvas scale + is inside
-  // a `zoom`, so its computed lengths are unreliable) — so we assert the inner
+  // a `zoom`, so its computed lengths are unreliable), so we assert the inner
   // wrapper's inline `style` attribute, which is the exact pre-zoom source.
 
   /** Seed a greeting whose opacity is renderable (backdropBlur off) and open the Style accordion. */
@@ -2493,7 +2493,7 @@ test.describe('PropertyPanel Style', () => {
     await page.getByLabel('Title', { exact: true }).selectOption('custom');
   }
 
-  /** The inner ModuleWrapper div — the sole descendant with an inline background-color. */
+  /** The inner ModuleWrapper div: the sole descendant with an inline background-color. */
   function styledWrapper(page: Page) {
     return page.locator('[data-module-id="greeting-1"] div[style*="background-color"]').first();
   }
@@ -2622,7 +2622,7 @@ test.describe('PropertyPanel Style', () => {
   });
 
   test('style font weight owns text module weight; markdown bold survives', async ({ page, request }) => {
-    // TextConfig.fontWeight was removed in favor of ModuleStyle.fontWeight —
+    // TextConfig.fontWeight was removed in favor of ModuleStyle.fontWeight:
     // this pins the single-owner behavior on the module most likely to be
     // hand-styled, and pins the strong/b exclusion for user-typed emphasis.
     const mod = buildModuleInstance('text', { content: 'plain **bold** end', markdown: true });
@@ -2633,7 +2633,7 @@ test.describe('PropertyPanel Style', () => {
     await expect(textMod.locator('span', { hasText: 'plain' }).first()).toHaveCSS('font-weight', '400');
     // strong is excluded from the forced rule, so the UA's `font-weight: bolder`
     // applies RELATIVE to the forced weight: bolder(400) = 700. (At forced 300
-    // it would compute 400 — emphasis scales with the chosen weight by design.)
+    // it would compute 400: emphasis scales with the chosen weight by design.)
     await expect(textMod.locator('strong', { hasText: 'bold' })).toHaveCSS('font-weight', '700');
   });
 
@@ -2727,7 +2727,7 @@ test.describe('PropertyPanel Style', () => {
     });
     expect((await moduleInstance(request)).style.titleFontSize).toBe(72);
 
-    // Empty input omits the key entirely so configs stay clean — and takes
+    // Empty input omits the key entirely so configs stay clean, and takes
     // titleFontSize with it, so a title added later starts at the default.
     await autosaved(page, async () => {
       await page.getByLabel('Title words', { exact: true }).fill('');
@@ -2899,7 +2899,7 @@ test('Defaults › Display: changing the transition effect persists to the share
 // ModuleInstance itself (mod.schedule / mod.backgroundProvider), not in
 // mod.config. The screen-level schedule is covered in modals.spec.ts; this is
 // the MODULE-level schedule accordion. The backgroundProvider toggle only
-// renders for state-producing module types — no built-in declares
+// renders for state-producing module types: no built-in declares
 // providesState, so it is driven on the fixture plugin.
 
 test.describe('PropertyPanel Schedule (module level)', () => {
@@ -2917,7 +2917,7 @@ test.describe('PropertyPanel Schedule (module level)', () => {
     // The module Schedule lives in its own collapsed accordion.
     await page.getByRole('button', { name: 'Schedule', exact: true }).click();
 
-    // Enabling seeds every day, all day — a no-op the user then narrows,
+    // Enabling seeds every day, all day: a no-op the user then narrows,
     // rather than a silent Mon-Fri that hides weekend content.
     await autosaved(page, async () => {
       await page.getByRole('switch', { name: 'Only show at certain times' }).click();
@@ -2953,7 +2953,7 @@ test.describe('PropertyPanel background provider', () => {
   // types (isStateProducerType). The fixture plugin's manifest advertises a
   // state key, so its registered definition makes the toggle appear; built-ins
   // declare none. This complements shared-state.spec.ts, which seeds the flag
-  // via config — here we exercise the editor UI path that sets it.
+  // via config: here we exercise the editor UI path that sets it.
   function fixturePluginModule(): ModuleInstance {
     return {
       id: 'e2e-plugin-1',
@@ -2998,7 +2998,7 @@ test.describe('PropertyPanel background provider', () => {
  *
  * Style arrives one of two ways: ModuleWrapper's card, or the module applying
  * `style` itself. A `fillsCanvas` module has neither. Neither does a `cardless`
- * one — display-control does not even accept the prop, so all ten controls in
+ * one: display-control does not even accept the prop, so all ten controls in
  * the section were inert for it, and a user who set a background colour there
  * got nothing and no explanation.
  *
@@ -3015,7 +3015,7 @@ test.describe('PropertyPanel Style section', () => {
     await expect(styleSection(page)).toBeVisible();
   });
 
-  test('a cardless module does not — display-control ignores style entirely', async ({ page, request }) => {
+  test('a cardless module does not: display-control ignores style entirely', async ({ page, request }) => {
     await selectModule(page, request, buildModuleInstance('display-control'));
     // Panel is open on the right module, so an absent Style section is the
     // gate working rather than a mis-selected module.
@@ -3191,7 +3191,7 @@ test.describe('PropertyPanel Style section', () => {
     for (const control of owned) await expect(control).toBeVisible();
   });
 
-  test('a plugin keeps it — plugins paint their own card from style', async ({ page, request, sandboxDir }) => {
+  test('a plugin keeps it: plugins paint their own card from style', async ({ page, request, sandboxDir }) => {
     seedFixturePlugin(sandboxDir);
     await putConfig(request, baseConfig({
       screens: [makeScreen('screen-1', 'Screen 1', [{

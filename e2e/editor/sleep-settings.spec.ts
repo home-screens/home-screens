@@ -43,7 +43,7 @@ test('Defaults › Sleep: editing schedule, dim level, and screensaver persists 
   await expect(page.locator('label', { hasText: 'Brightness while dimmed (%)' })).toBeVisible();
 
   // Idle dimming is a separate switch: turning it off hides the idle-only
-  // sliders and persists idleDimEnabled: false — the schedule-only
+  // sliders and persists idleDimEnabled: false. The schedule-only
   // configuration from issue #26.
   const idleDimSwitch = page.locator('label', { hasText: 'Dim after a few quiet minutes' }).getByRole('switch');
   await idleDimSwitch.click();
@@ -69,7 +69,7 @@ test('Defaults › Sleep: editing schedule, dim level, and screensaver persists 
   await idleDimSwitch.click();
   await expect(page.locator('label', { hasText: 'Dim after (minutes)' })).toBeHidden();
 
-  // The wake-hold slider only exists alongside a schedule — with neither
+  // The wake-hold slider only exists alongside a schedule: with neither
   // schedule enabled there is no window for a wake to hold off.
   await expect(page.locator('[data-field-id="sleep.wakeHoldMinutes"]')).toBeHidden();
 
@@ -104,7 +104,7 @@ test('Defaults › Sleep: editing schedule, dim level, and screensaver persists 
   // default and absent from the config until switched on.
   await page.locator('label', { hasText: "Switch the screen's power off too" }).getByRole('switch').click();
 
-  // All edits collapse into the debounced /api/config PUT — poll the persisted
+  // All edits collapse into the debounced /api/config PUT: poll the persisted
   // config rather than waiting on a single response.
   await expect
     .poll(async () => (await getConfig(request)).settings.sleep?.dimBrightness)
@@ -152,7 +152,7 @@ test.describe('per-display sleep override', () => {
     await expect(forkButton).toBeVisible();
     await forkButton.click();
 
-    // Forking seeds both sleep + screensaver on the node from the defaults —
+    // Forking seeds both sleep + screensaver on the node from the defaults,
     // including idleDimEnabled: false, which the shared transform must carry
     // (the field is optional, so a fork that dropped it would silently
     // re-enable idle dimming on this display).
@@ -176,7 +176,7 @@ test.describe('per-display sleep override', () => {
       .toBe('blank');
 
     // Reset to default drops the whole fork (both keys deleted from the node).
-    // Scoped to the sleep card — per-field OverrideRows and the alerts card
+    // Scoped to the sleep card: per-field OverrideRows and the alerts card
     // render the same button label on this subtab.
     await page.getByTestId('sleep-override-card').getByRole('button', { name: 'Reset to default' }).click();
 

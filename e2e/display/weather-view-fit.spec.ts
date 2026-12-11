@@ -8,7 +8,7 @@ import { buildModuleInstance, matrixSettings } from '../helpers/module-fixtures'
  * The weather `current`, `compact`, `daily` and `combined` views size themselves by
  * measurement (`useFitFontSize`) rather than by a fixed height-to-font ratio.
  * Their footprint depends on which stats are enabled, how many lines a stats row
- * wraps into, and (for `daily`) how many day columns sit side by side — none of
+ * wraps into, and (for `daily`) how many day columns sit side by side: none of
  * which a single scale factor can express. All four used to overflow their own
  * box: `current` by 60-500px at every size, `daily` by 24-91px plus a wrapped day
  * that landed outside the box entirely, `combined` by 10px at 600x300 with a
@@ -105,8 +105,8 @@ for (const c of CASES) {
 
 /**
  * Overflow assertions can't catch this one: when the font outgrows the width,
- * a flex row absorbs the excess silently — the icon squashes, the high/low
- * breaks onto two lines, the description shrinks to nothing — and the box still
+ * a flex row absorbs the excess silently: the icon squashes, the high/low
+ * breaks onto two lines, the description shrinks to nothing, and the box still
  * reports a clean fit. So the elements that must not deform are asserted
  * directly, at a size where the height-derived font is far too big for the width.
  */

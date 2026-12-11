@@ -5,7 +5,7 @@ import { baseConfig } from '../helpers/config-fixtures';
 import { autosaved } from '../helpers/editor';
 
 /**
- * Defaults › Calendar — iCloud Calendar section (ICloudCalendarManager).
+ * Defaults › Calendar: iCloud Calendar section (ICloudCalendarManager).
  *
  * Everything the section does goes through browser-side calls to
  * /api/icloud/accounts and /api/icloud/calendars, so page.route stubs the
@@ -71,7 +71,7 @@ test('Defaults › Calendar: iCloud connect rejection shows the app-password mes
   await page.getByRole('button', { name: 'Connect', exact: true }).click();
 
   // The rejection renders inline in the form (a 401 here would instead
-  // bounce the editor to /login via editorFetch — the regression this guards).
+  // bounce the editor to /login via editorFetch: the regression this guards).
   await expect(page.getByText(rejection)).toBeVisible();
   expect(page.url()).not.toContain('/login');
 

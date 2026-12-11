@@ -68,7 +68,7 @@ test('editing the action (screen, mode, cooldown) persists', async ({ page, requ
   await ruleCard(page, 'Doorbell').getByText('Doorbell', { exact: true }).click();
   await expect(page.getByLabel('Action')).toBeVisible();
 
-  // Switch mode to while — the seconds field disappears and `seconds` drops.
+  // Switch mode to while: the seconds field disappears and `seconds` drops.
   await autosaved(page, async () => {
     await page.getByLabel('How long').selectOption('while');
   });
@@ -91,7 +91,7 @@ test('editing the action (screen, mode, cooldown) persists', async ({ page, requ
   config = await getConfig(request);
   expect(config.rules![0].cooldownSeconds).toBe(120);
 
-  // Switch to the wake action — screen/mode controls go away.
+  // Switch to the wake action: screen/mode controls go away.
   await autosaved(page, async () => {
     await page.getByLabel('Action', { exact: true }).selectOption('wake');
   });
@@ -175,7 +175,7 @@ test('reordering rules via drag persists the new priority order', async ({ page,
   await page.mouse.move(secondBox.x + secondBox.width / 2, secondBox.y + secondBox.height, { steps: 5 });
   await page.mouse.up();
 
-  // Priority is list order — the reorder is the write path that establishes it.
+  // Priority is list order: the reorder is the write path that establishes it.
   await expect
     .poll(async () => (await getConfig(request)).rules?.map((r) => r.id))
     .toEqual(['rule-2', 'rule-1']);
@@ -189,7 +189,7 @@ test('the seconds field reverts invalid input on blur instead of saving it', asy
   const seconds = page.getByLabel('Seconds', { exact: true });
   await expect(seconds).toHaveValue('60');
 
-  // Clearing a REQUIRED seconds field reverts to the last value — an empty
+  // Clearing a REQUIRED seconds field reverts to the last value: an empty
   // for-mode duration is unsaveable and must never reach the autosave PUT.
   await seconds.fill('');
   await seconds.blur();
@@ -313,7 +313,7 @@ test('copy to display clones the rule onto another display', async ({ page, requ
   expect(kitchen.rules).toHaveLength(1);
   expect(kitchen.rules![0].name).toBe('Doorbell');
   expect(kitchen.rules![0].enabled).toBeUndefined();
-  // Screen target is blanked — screens are per-display, so it can't carry over.
+  // Screen target is blanked: screens are per-display, so it can't carry over.
   expect((kitchen.rules![0].action as { screenId: string }).screenId).toBe('');
   // Source display keeps its own rule.
   expect(saved.displays!.find((d) => d.id === 'main')!.rules).toHaveLength(1);
@@ -361,7 +361,7 @@ test('rules edit the selected display in multi-display mode', async ({ page, req
  * Switching `?panel=` tabs unmounts the section. Without `flushOnUnmount`, the
  * pending debounced PUT was cancelled and the edit vanished silently.
  *
- * Deliberately NOT wrapped in `autosaved` — that helper blocks on the
+ * Deliberately NOT wrapped in `autosaved`: that helper blocks on the
  * `/api/config` PUT before continuing, so it navigates outside the 500ms
  * debounce window and can never reproduce this. Every other write in this file
  * uses it, which is exactly why the suite was blind to the bug.

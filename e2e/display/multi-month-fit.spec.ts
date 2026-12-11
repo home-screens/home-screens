@@ -11,7 +11,7 @@ import { buildModuleInstance } from '../helpers/module-fixtures';
  * each other; the module scales its font down to fit instead.
  *
  * A week row whose tracks need more space than the row has is exactly the
- * failure, so that is what gets asserted — per row, on both axes, rather than
+ * failure, so that is what gets asserted: per row, on both axes, rather than
  * on the module box, which an `overflow: hidden` ancestor would hide.
  */
 interface FitCase {

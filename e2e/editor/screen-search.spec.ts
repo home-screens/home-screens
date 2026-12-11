@@ -19,7 +19,7 @@ function clockModule(id: string): ModuleInstance {
 }
 
 /** One display pool: Morning (2 clocks + text), Family Calendar (text), Clock wall (text only). */
-function legacyConfig(): ScreenConfiguration {
+function singleDisplayConfig(): ScreenConfiguration {
   return baseConfig({
     screens: [
       makeScreen('morning', 'Morning', [clockModule('clock-a'), clockModule('clock-b'), textModule('MORNING TEXT')]),
@@ -56,7 +56,7 @@ const activeTab = (page: Page) => page.locator('[data-active="true"]');
 
 test.describe('screen search', () => {
   test.beforeEach(async ({ page, request }) => {
-    await putConfig(request, legacyConfig());
+    await putConfig(request, singleDisplayConfig());
     await openEditor(page);
   });
 

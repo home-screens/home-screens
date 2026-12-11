@@ -277,7 +277,7 @@ test('Defaults › Alerts: editing the shared duration persists', async ({ page,
   await putConfig(request, baseConfig()); // no alerts block → form hydrates enabled, duration 0
   await page.goto('/editor/settings?section=defaults&page=screen&panel=alerts');
 
-  // "Default duration (seconds)" is a range Slider — drive it by keyboard
+  // "Default duration (seconds)" is a range Slider: drive it by keyboard
   // (step = 5, so Home → 0, then 9× ArrowRight → 45s). It persists to
   // settings.alerts.defaultDuration in MILLISECONDS (slider-seconds × 1000).
   const slider = page
@@ -327,7 +327,7 @@ test('Defaults › Meals: follow global clears a stored time format override', a
   await expect(page.getByRole('button', { name: '24-hour' })).toHaveAttribute('aria-pressed', 'true');
 
   // MealsSection persists per click (settings-only PUT), and the follow pick
-  // serializes the key out entirely — so the override is gone server-side.
+  // serializes the key out entirely, so the override is gone server-side.
   await follow.click();
 
   await expect
@@ -392,7 +392,7 @@ test('settings search only offers the pause control while a display shows the do
 
   // With the dots off the page has no pause control, so a result would lead
   // nowhere. Search still answers, because the Screen dots help says the
-  // gesture lives on the dots — which is the control that brings pause back.
+  // gesture lives on the dots, which is the control that brings pause back.
   await putConfig(request, baseConfig({ settings: { showPaginationDots: false } }));
   await page.reload();
   await expect(page.locator('[data-field-id="display.showPaginationDots"]')).toBeVisible();

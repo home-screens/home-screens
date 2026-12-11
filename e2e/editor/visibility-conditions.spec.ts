@@ -20,7 +20,7 @@ import { DEFAULT_MODULE_STYLE, type ModuleInstance, type ScreenConfiguration, ty
 /**
  * A config owning the given modules on one screen. With a `display` id the
  * screen lives on that display (multi-display registry) so the editor polls
- * that display's own shared-state slot — tests that seed or assert live
+ * that display's own shared-state slot: tests that seed or assert live
  * verdicts use a per-purpose display id to stay isolated from every other
  * test and spec file on the shared worker server (the hub's in-memory
  * snapshot slots have no reset seam).
@@ -139,7 +139,7 @@ test('authoring a time condition persists a window and a day toggle', async ({ p
   });
   await openConditions(page, request, mod);
 
-  // Switch the leaf to a Time of day condition — it defaults to a daytime window.
+  // Switch the leaf to a Time of day condition: it defaults to a daytime window.
   await autosaved(page, async () => {
     await page.getByLabel('Condition type').first().selectOption('time');
   });
@@ -311,7 +311,7 @@ test('condition type options exclude group kinds at max nesting depth', async ({
 });
 
 test('verdicts stay neutral when the display has never reported', async ({ page, request }) => {
-  // 'vc-fresh' is never seeded anywhere: no chip and no verdict may render —
+  // 'vc-fresh' is never seeded anywhere: no chip and no verdict may render,
   // only the neutral no-live-data line, never a stale or default-false
   // verdict. The canvas condition badge stays neutral for the same reason.
   // The key's namespace must belong to NO installed plugin: the editor now
@@ -340,7 +340,7 @@ const LIVE_KEY = 'plugin:e2e-fixture:mode';
 const LIVE_DISPLAY = 'vc-live';
 
 test('a case-only value mismatch against the live display value surfaces a warning', async ({ page, request }) => {
-  // The display currently publishes 'Clear'; the condition matches 'clear' —
+  // The display currently publishes 'Clear'; the condition matches 'clear':
   // right letters, wrong case. isCaseOnlyMismatch flips the warning on.
   await seedDisplaySharedState(request, { [LIVE_KEY]: 'Clear' }, LIVE_DISPLAY);
 
@@ -359,7 +359,7 @@ test('the live display value shows next to the condition key input', async ({ pa
   await seedDisplaySharedState(request, { [LIVE_KEY]: 'sunny' }, LIVE_DISPLAY);
 
   // equals matches the live value exactly (same case) so no mismatch warning
-  // competes — only the live-value hint should render.
+  // competes: only the live-value hint should render.
   const mod = textModule('GATED', {
     visibility: { conditions: [{ kind: 'state', sourceKey: LIVE_KEY, equals: 'sunny' }] },
   });
@@ -418,7 +418,7 @@ test('searching by friendly name picks a key and the value select stores the raw
 
 test('a query with no matches says so instead of an empty dropdown', async ({ page, request, sandboxDir }) => {
   // The failure this guards: a search-capable plugin that is unconfigured
-  // (or a genuine miss) returns [] and the dropdown used to render nothing —
+  // (or a genuine miss) returns [] and the dropdown used to render nothing:
   // indistinguishable from "search is broken". The hint row names the next
   // step (check the plugin's connection).
   seedFixturePlugin(sandboxDir, { search: true });
@@ -487,7 +487,7 @@ test('the source-key suggestion dropdown commits a key via ArrowDown + Enter', a
   await page.goto('/editor');
   await expect(page.getByTestId('editor-canvas')).toBeVisible();
   // The picker reads the registered plugin definition (collectProvidedStateKeys),
-  // available only once the bundle loads — its on-canvas marker proves that.
+  // available only once the bundle loads: its on-canvas marker proves that.
   await expect(page.locator('[data-plugin-marker="e2e"]')).toBeVisible();
 
   await page.locator('[data-module-id="text-gated"]').click();
@@ -600,7 +600,7 @@ test('canvas condition badges show live met and unmet verdicts', async ({ page, 
   await page.goto(`/editor?display=${LIVE_DISPLAY}`);
   await expect(page.getByTestId('editor-canvas')).toBeVisible();
 
-  // No module selected, no panel open — the badge verdicts come from the
+  // No module selected, no panel open: the badge verdicts come from the
   // canvas's own poll (armed because the screen has gated modules).
   await expect(page.locator(`[data-module-id="${met.id}"] [data-condition-badge="met"]`)).toBeVisible({ timeout: 10_000 });
   await expect(page.locator(`[data-module-id="${unmet.id}"] [data-condition-badge="unmet"]`)).toBeVisible();

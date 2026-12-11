@@ -53,7 +53,7 @@ test.describe('per-screen rotation duration and enabled gates', () => {
     // so A must advance to B on its own 2s clock. Asserting B appears within 6s
     // proves the override took precedence: it advanced well before the 10s global
     // would have fired, and it is not sticky. Short durations are allowed (the
-    // editor only warns). Margins are generous — no exact timing is asserted.
+    // editor only warns). Margins are generous: no exact timing is asserted.
     await putConfig(request, baseConfig({
       screens: [
         makeScreen('fast', 'Fast', [textModule('FAST SCREEN')], { rotationDurationMs: 2000 }),
@@ -156,7 +156,7 @@ test('per-display routes render each display, and /display resolves main inline'
   }));
   await page.goto('/display/kitchen');
   await expect(page.getByText('KITCHEN DISPLAY')).toBeVisible();
-  // Legacy /display renders the main display inline (no 307 — Chromium --app
+  // Plain /display renders the main display inline (no 307: Chromium --app
   // mode duplicates windows on RSC redirects, so this is load-bearing behavior)
   await page.goto('/display');
   await expect(page.getByText('MAIN DISPLAY')).toBeVisible();
@@ -209,10 +209,10 @@ test.describe('a freshly loaded wall starts from the config it was rendered with
 test.describe('useLiveConfig reload paths', () => {
   // The display's 3s heartbeat (the command drain) names three revisions that
   // useLiveConfig follows:
-  //   1. buildId — a changed id hard-reloads the page.
-  //   2. config — a new ETag fetches /api/config and updates screens/settings/
+  //   1. buildId: a changed id hard-reloads the page.
+  //   2. config: a new ETag fetches /api/config and updates screens/settings/
   //      displays in place.
-  //   3. plugins — a new revision fetches /api/plugins/installed, whose changed
+  //   3. plugins: a new revision fetches /api/plugins/installed, whose changed
   //      pluginHash re-runs loadPlugins().
   // Each test below drives exactly one of those signals and asserts the
   // observable reaction, with timeouts comfortably above the 3s beat.
@@ -367,7 +367,7 @@ test.describe('useLiveConfig reload paths', () => {
     // then bump the installed version. The version change flips getPluginHash's
     // `id:version:enabled` digest AND cache-busts the `?v=` bundle URL. The new
     // bundle ignores config and renders a distinct marker, proving the reloaded
-    // component — not a config edit — produced the new output.
+    // component, not a config edit, produced the new output.
     const newBundle = `(function () {
       var React = window.React;
       function Component() {
@@ -410,7 +410,7 @@ test.describe('useLiveConfig reload paths', () => {
 
     // Add a second display to config.displays. The next beat names a new
     // config ETag, useLiveConfig fetches the changed JSON, re-runs setDisplays,
-    // and threads the new list into the module as availableDisplays — no reload.
+    // and threads the new list into the module as availableDisplays, no reload.
     const cfg = await getConfig(request);
     (cfg.displays as unknown[]).push({
       id: 'kitchen',
@@ -420,7 +420,7 @@ test.describe('useLiveConfig reload paths', () => {
     await putConfig(request, cfg);
 
     await expect(page.getByRole('menuitem', { name: 'Kitchen' })).toBeVisible({ timeout: 9000 });
-    // The original entry is still present — the registry grew, it didn't reset.
+    // The original entry is still present: the registry grew, it didn't reset.
     await expect(page.getByRole('menuitem', { name: /^Main/ })).toBeVisible();
   });
 });

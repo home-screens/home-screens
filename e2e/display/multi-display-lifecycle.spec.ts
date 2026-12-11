@@ -21,7 +21,7 @@ import { postDisplayStatus } from '../helpers/display';
  *
  * Not covered here: `UNADOPTED_STALENESS_MS` eviction (2 min). Aging an entry
  * past that window requires control over the server clock, which an e2e run
- * cannot manipulate — that path is exercised in the display-commands unit
+ * cannot manipulate: that path is exercised in the display-commands unit
  * tests instead.
  */
 
@@ -197,7 +197,7 @@ test('hw-stats accepts an adopted display and rejects a non-adopted one', async 
     }, { timeout: 5000 })
     .toBe(200);
 
-  // A valid-but-unregistered slug is rejected regardless of cache timing —
+  // A valid-but-unregistered slug is rejected regardless of cache timing:
   // nothing ever adopts it.
   const rejected = await request.post('/api/display/hw-stats', {
     data: { displayId: 'never-adopted-x', hwStats: validHwStats() },
@@ -211,7 +211,7 @@ test('hw-stats rejects a malformed stats body on an adopted display', async ({ r
   await expect
     .poll(async () => {
       const res = await request.post('/api/display/hw-stats', {
-        // cpuCores must be a positive number — this fails schema validation.
+        // cpuCores must be a positive number: this fails schema validation.
         data: { displayId: 'kitchen', hwStats: { ...validHwStats(), cpuCores: 0 } },
       });
       return res.status();
@@ -219,14 +219,14 @@ test('hw-stats rejects a malformed stats body on an adopted display', async ({ r
     .toBe(400);
 });
 
-test('in legacy single-display mode hw-stats accepts only "main"', async ({ request }) => {
-  // No displays array → legacy mode: adoption authorization allows only 'main'.
+test('in single-display mode hw-stats accepts only "main"', async ({ request }) => {
+  // No displays array → single-display mode: adoption authorization allows only 'main'.
   await putConfig(request, baseConfig());
 
   // The adopted-display registry is cached for 1.5s and an earlier test may
   // have left a multi-display config in it (where 'kitchen' IS adopted). Poll
-  // on the non-main slug flipping to 403 — that transition is the definitive
-  // signal that legacy mode is now in effect, whereas 'main' would read 200
+  // on the non-main slug flipping to 403: that transition is the definitive
+  // signal that single-display mode is now in effect, whereas 'main' would read 200
   // off a stale multi-display cache too.
   await expect
     .poll(async () => {
@@ -249,18 +249,18 @@ test('in legacy single-display mode hw-stats accepts only "main"', async ({ requ
  * in-memory maps, these open a real `/display/<id>` tab and prove the two
  * client-side recovery paths verified against source:
  *
- *  - `DisplayNotFound` (src/components/display/DisplayNotFound.tsx) — the
+ *  - `DisplayNotFound` (src/components/display/DisplayNotFound.tsx): the
  *    server route (`(display)/display/[displayId]/page.tsx`) renders it
  *    whenever `filterConfigForDisplay` returns null, i.e. the id is absent
  *    from `config.displays`. That null branch is hit BOTH in multi-display
- *    mode (id not in a populated registry) and in legacy mode (no `displays`
- *    array at all — `config.displays?.find(...)` is `undefined`). The
+ *    mode (id not in a populated registry) and in single-display mode (no `displays`
+ *    array at all: `config.displays?.find(...)` is `undefined`). The
  *    component then polls `/api/displays?id=<id>` every 5s (CHECK_POLL_MS)
  *    and hard-reloads on `adopted: true`.
  *
- *  - `useLiveConfig` (src/components/display/useLiveConfig.ts) — a mounted
+ *  - `useLiveConfig` (src/components/display/useLiveConfig.ts): a mounted
  *    rotator polls `/api/config` every 3s (CONFIG_POLL_MS); if its display
- *    vanishes from the config it navigates to `/display`, which the legacy
+ *    vanishes from the config it navigates to `/display`, which that
  *    route renders as the main display inline.
  *
  * Distinct display ids per test keep the shared per-worker `statusMap` /
@@ -285,11 +285,11 @@ test.describe('DisplayNotFound and self-heal (page-driven)', () => {
 
     // Because the hub reports OTHER registered displays, DisplayNotFound arms
     // its 60s auto-recovery and surfaces the "go to default" escape hatch.
-    // This is the observable behavioral difference from legacy mode below.
+    // This is the observable behavioral difference from single-display mode below.
     await expect(page.getByRole('button', { name: 'Go to the main display now' })).toBeVisible({ timeout: 10_000 });
   });
 
-  test('unregistered id in legacy mode renders DisplayNotFound with no auto-recovery', async ({ page, request }) => {
+  test('unregistered id in single-display mode renders DisplayNotFound with no auto-recovery', async ({ page, request }) => {
     // No `displays` array at all → the [displayId] route still funnels through
     // filterConfigForDisplay, whose `config.displays?.find(...)` is undefined,
     // so it returns null and renders the SAME DisplayNotFound fallback.
@@ -298,7 +298,7 @@ test.describe('DisplayNotFound and self-heal (page-driven)', () => {
     // /api/displays caches config for 1.5s and an earlier test seeded a
     // populated registry into that cache. DisplayNotFound calls
     // discoverOtherDisplays exactly once at mount, so wait for the cache to
-    // reflect the now-empty registry before navigating — otherwise the mount
+    // reflect the now-empty registry before navigating, otherwise the mount
     // could read a stale non-empty list and arm recovery. Once /api/displays
     // reports zero displays, the cache holds that empty value for the mount fetch.
     await expect
@@ -311,7 +311,7 @@ test.describe('DisplayNotFound and self-heal (page-driven)', () => {
     await expect(page.getByRole('heading', { name: 'ghost-legacy' })).toBeVisible();
 
     // With an empty registry the hub has no default to fall back to, so
-    // DisplayNotFound never arms auto-recovery — no countdown, no button. It
+    // DisplayNotFound never arms auto-recovery: no countdown, no button. It
     // waits indefinitely for adoption instead.
     await expect(page.getByRole('button', { name: 'Go to the main display now' })).toHaveCount(0);
     await expect(page.getByText('Waiting to be added')).toBeVisible();
@@ -330,8 +330,8 @@ test.describe('DisplayNotFound and self-heal (page-driven)', () => {
     // module reading the upper-cased id ("OFFICE").
     await putConfig(request, lifecycleConfig(['office']));
 
-    // DisplayNotFound's adoption check (5s poll) sees adopted:true — after the
-    // 1.5s /api/displays config cache turns over — and hard-reloads. The route
+    // DisplayNotFound's adoption check (5s poll) sees adopted:true, after the
+    // 1.5s /api/displays config cache turns over, and hard-reloads. The route
     // then filters to the now-registered display and mounts ScreenRotator.
     // Generous timeout covers one 5s poll + the cache turnover with headroom.
     await expect(page.getByText('OFFICE', { exact: true })).toBeVisible({ timeout: 30_000 });
@@ -352,7 +352,7 @@ test.describe('DisplayNotFound and self-heal (page-driven)', () => {
     // per-display URL.
     await putConfig(request, lifecycleConfig());
 
-    // The legacy /display route renders the main display inline (text "MAIN").
+    // The plain /display route renders the main display inline (text "MAIN").
     // waitForURL confirms we left the dead /display/nook URL; the regex only
     // matches the bare /display entry point.
     await page.waitForURL(/\/display$/, { timeout: 20_000 });
@@ -364,7 +364,7 @@ test.describe('DisplayNotFound and self-heal (page-driven)', () => {
 /* ─── Display self-update (kiosk bundle + bootstrap) ─────────────────────
  *
  * A display-only Pi renders the hub's web app, so the app updates itself for
- * free — but the shell layer it runs locally (kiosk launcher, splash,
+ * free, but the shell layer it runs locally (kiosk launcher, splash,
  * reporter, systemd units) used to freeze the day the Pi was flashed. These
  * specs drive the two endpoints that unfroze it, through the same
  * adoption-as-authorization gate hw-stats uses.
@@ -425,7 +425,7 @@ test('the kiosk tarball matches the digest the manifest advertises', async ({ re
   // The spoke refuses to install anything whose digest doesn't match, so a
   // drift between these two responses would silently stop every update.
   expect(digest).toBe(manifest.sha256);
-  // gzip magic — the spoke pipes this straight into `tar -xzf`.
+  // gzip magic: the spoke pipes this straight into `tar -xzf`.
   expect(body[0]).toBe(0x1f);
   expect(body[1]).toBe(0x8b);
 });
@@ -472,7 +472,7 @@ test('the bootstrap endpoint returns a runnable script for an adopted display', 
 
   // It must then run a real update check. The installer lays down the
   // machinery but not the hardware reporter, which only kiosk-update.sh
-  // installs (via the privileged helper) — so a bootstrap that stopped at the
+  // installs (via the privileged helper), so a bootstrap that stopped at the
   // installer would report success while the Pi kept running its old reporter
   // and kept showing as "Needs setup" in the editor forever.
   expect(script).toContain('scripts/kiosk-update.sh');

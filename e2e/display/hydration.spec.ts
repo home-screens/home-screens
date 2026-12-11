@@ -44,7 +44,7 @@ interface Case {
 const CASES: Case[] = [
   // The text module's template variables, across every render branch: plain
   // text, markdown (innerHTML), per-character animation, the typewriter, and
-  // rotation. Per-character is the delicate one — it wraps every glyph in its
+  // rotation. Per-character is the delicate one: it wraps every glyph in its
   // own span, so a resolved value that changes LENGTH changes the child count.
   { name: 'text · {{time}}', type: 'text', config: { content: 'Now: {{time}}', templateVariables: true } },
   { name: 'text · {{greeting}}', type: 'text', config: { content: '{{greeting}}, everyone', templateVariables: true } },
@@ -68,7 +68,7 @@ const CASES: Case[] = [
 
 /**
  * Every view of the two multi-view modules whose whole job is the current
- * time. Each view renders its own markup, so the guard has to be per view —
+ * time. Each view renders its own markup, so the guard has to be per view:
  * the AM/PM span in the clock's classic view sits inside an already-suppressed
  * parent and still needed its own suppression, which one default-view case
  * would never have caught.
@@ -102,7 +102,7 @@ for (const c of CASES) {
 
 /**
  * The per-character branch is deferred to after mount for template text (see
- * TextModule), so this pins that it still arrives — a deferral that never
+ * TextModule), so this pins that it still arrives: a deferral that never
  * upgraded would silently drop the wave/bounce/shake effect for anyone using
  * it with a {{token}}.
  */

@@ -5,7 +5,7 @@
 #
 #   <user> ALL=(root) NOPASSWD: /usr/local/lib/home-screens/kiosk-update-privileged.sh
 #
-# It takes NO arguments — deliberately. Everything it installs comes from one
+# It takes NO arguments, deliberately. Everything it installs comes from one
 # hard-coded staging directory, and it copies exactly the filenames listed in
 # SYSTEM_FILES below to exactly the destinations listed there. There is no
 # path the caller can influence, so the sudoers grant stays a grant to do one
@@ -13,7 +13,7 @@
 #
 # (An honest note on the trust boundary: the staged contents are written by
 # the kiosk user, so this is not a defense against a compromised kiosk
-# account — on a single-purpose Pi that account is the whole machine. What it
+# account: on a single-purpose Pi that account is the whole machine. What it
 # does buy is that a bug in the updater cannot scribble on arbitrary root
 # paths, and that the sudoers line reads as a single reviewable capability.)
 set -euo pipefail
@@ -188,7 +188,7 @@ if [ -n "$(find "${WINDOW_FILE}" -mmin -10 2>/dev/null)" ]; then
 fi
 
 if [ ! -d "${STAGING}" ]; then
-  log "no staging directory — nothing more to do"
+  log "no staging directory: nothing more to do"
   exit 0
 fi
 
@@ -221,7 +221,7 @@ done
 if [ "${UNITS_CHANGED}" = "true" ]; then
   systemctl daemon-reload
   # try-restart is a no-op for a timer that isn't running, so this never
-  # starts something the user disabled — it only re-arms what is already on.
+  # starts something the user disabled: it only re-arms what is already on.
   systemctl try-restart home-screens-reporter.timer 2>/dev/null || true
   systemctl try-restart home-screens-kiosk-update.timer 2>/dev/null || true
 fi

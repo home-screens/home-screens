@@ -7,7 +7,7 @@ Wants=network-online.target
 Type=oneshot
 EnvironmentFile=-/etc/default/home-screens-reporter
 ExecStart=/usr/local/bin/home-screens-reporter.sh
-# Lock down the service — it needs only /sys, /proc, jq, curl, date.
+# Lock down the service: it needs only /sys, /proc, jq, curl, date.
 ProtectSystem=strict
 ProtectHome=true
 NoNewPrivileges=true

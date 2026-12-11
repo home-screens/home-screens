@@ -135,7 +135,7 @@ test('the plugin appears in the editor palette', async ({ page, request }) => {
 });
 
 test('the proxy rejects a request to a non-allowlisted domain (SSRF guard)', async ({ request }) => {
-  // No page needed — the proxy reads allowedDomains from the on-disk manifest.
+  // No page needed: the proxy reads allowedDomains from the on-disk manifest.
   const res = await request.post(`/api/plugins/proxy/${FIXTURE_PLUGIN_ID}`, {
     data: { url: 'https://evil.example.org/steal' },
   });
@@ -147,7 +147,7 @@ test('the proxy rejects a request to a non-allowlisted domain (SSRF guard)', asy
 test('the plugin proxy rate-limits after 60 requests/minute', async ({ request }) => {
   // The rate-limit gate runs before the domain check, so requests to a
   // disallowed host still count toward the budget (each returns 403) without
-  // any outbound network egress — until the limiter trips and returns 429.
+  // any outbound network egress, until the limiter trips and returns 429.
   // The fixture manifest declares only the `network` permission, so the
   // non-LAN budget of 60/min applies. Loop past 61 to absorb the single
   // request the SSRF test above may have already spent in this window.
@@ -168,7 +168,7 @@ test('the plugin proxy rate-limits after 60 requests/minute', async ({ request }
  * Successful proxy fetch, end to end. A fixture plugin's module fetches through
  * the host proxy (`SDK.pluginFetch` → `/api/plugins/proxy/<id>`) and renders a
  * field from the JSON response. The upstream is the sandbox server's OWN
- * `/api/time` on loopback (127.0.0.1) — never an external host — so this proves
+ * `/api/time` on loopback (127.0.0.1), never an external host, so this proves
  * the real proxy → upstream → plugin data path without any outbound egress.
  *
  * Reaching a loopback upstream requires the `localNetwork` permission (the
@@ -211,7 +211,7 @@ test('a localNetwork plugin gets the elevated proxy rate limit (budget above 60)
   seedPluginFiles(sandboxDir, {
     id: ID,
     manifest: baseManifest(ID, { allowedDomains: ['api.example.com'], permissions: ['network', 'localNetwork'] }),
-    bundle: BUNDLE, // never rendered — this test only drives the proxy route
+    bundle: BUNDLE, // never rendered. This test only drives the proxy route
   });
   writeInstalledSet(sandboxDir, [{ id: ID }]);
 
@@ -223,7 +223,7 @@ test('a localNetwork plugin gets the elevated proxy rate limit (budget above 60)
     if (res.status() === 429) { firstTooManyAt = i; break; }
   }
   // Well past the non-LAN budget of 60, requests are still served (403 for the
-  // disallowed host), not rate-limited — proof the budget moved beyond 60.
+  // disallowed host), not rate-limited: proof the budget moved beyond 60.
   expect(statusAt65).not.toBe(429);
   // The limiter still trips, but only after the elevated (240) budget.
   expect(firstTooManyAt).toBeGreaterThan(60);
@@ -238,7 +238,7 @@ test('a localNetwork plugin gets the elevated proxy rate limit (budget above 60)
  * (a) a declared en-US dictionary resolves; (b) a key absent from it
  * returns the raw key (the visible-miss contract); (c) a plugin that declares
  * ONLY an off-chain locale (de-DE, not on the en-US chain) loads no dictionary,
- * so its keys stay unresolved — the loader honored the chain rather than
+ * so its keys stay unresolved: the loader honored the chain rather than
  * blindly loading any declared tag. The non-English path is covered by the
  * following test.
  */
@@ -273,7 +273,7 @@ test('plugin translations resolve via SDK.translate and the loader honors the ac
   await expect(ok.locator('[data-i18n="missing"]')).toHaveText(`plugin:${OK}.nope_missing`);
 
   // (c) de-DE is not on the en-US chain, so the loader registered nothing for
-  // this plugin — even its declared `greeting` key stays the raw key.
+  // this plugin: even its declared `greeting` key stays the raw key.
   const off = page.locator('[data-module-id="off-mod"]');
   await expect(off.locator('[data-plugin-marker="e2e-i18n"]')).toBeVisible();
   await expect(off.locator('[data-i18n="greeting"]')).toHaveText(`plugin:${OFF}.greeting`);
@@ -283,7 +283,7 @@ test('plugin translations resolve via SDK.translate and the loader honors the ac
  * The non-English path: with `settings.locale` set to de-DE, SDK.translate
  * resolves against the active locale (PluginGlobals mounts inside the display
  * group's <I18nProvider>), so a plugin shipping a de-DE dictionary renders
- * German — and a plugin shipping only en-US still resolves, because en-US is
+ * German, and a plugin shipping only en-US still resolves, because en-US is
  * the fallback tail of the de-DE chain.
  */
 test('plugin translations render the active non-English locale on the display', async ({ page, request, sandboxDir }) => {
@@ -322,7 +322,7 @@ test('plugin translations render the active non-English locale on the display', 
 
 /**
  * A manifest `providesState` field surfaces its (namespaced) key in the editor's
- * visibility-condition picker — the static-manifest counterpart to the
+ * visibility-condition picker: the static-manifest counterpart to the
  * `deriveProvidedKeys` export already covered in the editor suite. The default
  * fixture MANIFEST declares `providesState: [{ key: 'flag', ... }]`, namespaced
  * to `plugin:e2e-fixture:flag` at registration (`registerPluginModule`).
@@ -337,7 +337,7 @@ test('a manifest providesState key appears in the editor visibility-condition pi
 
   await page.goto('/editor');
   await expect(page.getByTestId('editor-canvas')).toBeVisible();
-  // The provider renders on the editor canvas once the bundle registers — its
+  // The provider renders on the editor canvas once the bundle registers: its
   // marker gates the picker read (collectProvidedStateKeys needs the def).
   await expect(page.locator('[data-plugin-marker="e2e"]')).toBeVisible();
 
@@ -352,7 +352,7 @@ test('a manifest providesState key appears in the editor visibility-condition pi
 });
 
 /**
- * Plugin reload — FAILED-fetch NO-OP. `loadAllPlugins` fetches the new
+ * Plugin reload: FAILED-fetch NO-OP. `loadAllPlugins` fetches the new
  * installed list BEFORE tearing anything down, so when that fetch fails the
  * reload is a no-op: the current plugin stays mounted, its producer keeps
  * publishing, and the gated module never blinks. (The old order cleared
@@ -361,12 +361,12 @@ test('a manifest providesState key appears in the editor visibility-condition pi
  * The trap: the FIRST installed poll after arming returns a NEW hash
  * (success), which makes `useLiveConfig` trigger the reload; that reload's
  * OWN installed fetch (the next request) gets a 500. We then hold well past
- * the 15s tombstone grace window — if the failed reload had purged anything,
+ * the 15s tombstone grace window: if the failed reload had purged anything,
  * the flag-gated module (whenUnknown: 'hide') would be gone by then.
  */
 test('a failed plugin reload is a no-op: the plugin and its gated module survive past the grace window', async ({ page, request }) => {
   // The reload-trigger poll (useLiveConfig's CONFIG_POLL_MS, stable [displayId]
-  // deps — see commands-runtime.spec.ts's note on why that makes an exact
+  // deps, see commands-runtime.spec.ts's note on why that makes an exact
   // runFor reliable) and the shared-state tombstone grace (TOMBSTONE_TTL_MS in
   // shared-state-store.ts) are both plain client-side setInterval/setTimeout,
   // so page.clock drives the whole sequence without a real wait.
@@ -393,7 +393,7 @@ test('a failed plugin reload is a no-op: the plugin and its gated module survive
     served += 1;
     if (served === 1) {
       // The poll's fetch: report a NEW hash (still installed + enabled) so the
-      // reload triggers — a successful reload would PRESERVE this plugin's keys.
+      // reload triggers: a successful reload would PRESERVE this plugin's keys.
       await route.fulfill({
         status: 200,
         contentType: 'application/json',

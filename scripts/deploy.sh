@@ -4,7 +4,7 @@ set -euo pipefail
 # Home Screens - DEVELOPMENT deploy convenience script.
 #
 # This is a workstation tool for fast iterating against a Pi via SSH/rsync.
-# It is NOT the production upgrade mechanism — production devices upgrade
+# It is NOT the production upgrade mechanism: production devices upgrade
 # themselves via the on-device tarball pipeline (scripts/upgrade.sh, driven
 # by the editor's Updates page or POST /api/system/upgrade). Releases tagged via
 # scripts/release.sh build a tarball in CI that the on-device pipeline
@@ -76,7 +76,7 @@ fi
 # --- Sync files ---
 step "Syncing files..."
 # Code only. Device state (installed plugins, secrets, tokens, uploaded
-# backgrounds, .env files) is never synced or deleted — mirrors .gitignore:
+# backgrounds, .env files) is never synced or deleted. Mirrors .gitignore:
 # data/* and public/backgrounds/* are state except the tracked entries below.
 rsync -azP --delete \
   --exclude 'node_modules' \

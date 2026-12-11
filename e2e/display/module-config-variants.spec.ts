@@ -12,7 +12,7 @@ import { CONFIG_VARIANTS, type ConfigVariant } from '../helpers/config-variants'
  * exercise each module's defaultConfig; the view matrix (module-views.spec.ts)
  * mutates only the view key. This matrix flips every OTHER rendering-affecting
  * config field (data in ../helpers/config-variants/) and asserts a
- * content-level marker proving the flip changed what renders — plus that no
+ * content-level marker proving the flip changed what renders, plus that no
  * uncaught error fired and (unless the row loads tiles) no external host was hit.
  *
  * Each screen carries an anchor text module (distinct id) alongside the variant

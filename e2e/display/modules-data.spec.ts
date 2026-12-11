@@ -6,10 +6,10 @@ import { stubModuleData } from '../helpers/stubs';
 import { buildModuleInstance, fixturesByKind, matrixSettings, MODULE_FIXTURES } from '../helpers/module-fixtures';
 import { sourceStatusBody } from '../helpers/calendar-status-fixture';
 
-/** Render matrix — networked modules, each fed its stub fixture. */
+/** Render matrix: networked modules, each fed its stub fixture. */
 for (const fx of fixturesByKind('networked')) {
   test(`networked module renders: ${fx.type}`, async ({ page, request }) => {
-    // The calendar fixture must be dated relative to the test clock — the views
+    // The calendar fixture must be dated relative to the test clock: the views
     // only surface events within a few days / the agenda window of "today".
     const overrides = fx.stubKey === 'calendar' ? { calendar: todayCalendarEvents() } : undefined;
     await stubModuleData(page, { overrides });
@@ -22,7 +22,7 @@ for (const fx of fixturesByKind('networked')) {
   });
 }
 
-/** Render matrix — local-data modules, seeded via their real APIs. */
+/** Render matrix: local-data modules, seeded via their real APIs. */
 for (const fx of fixturesByKind('local-data')) {
   test(`local-data module renders: ${fx.type}`, async ({ page, request, sandboxDir }) => {
     if (fx.seed === 'chores') await seedHouseholdChores(request, sandboxDir);
@@ -41,7 +41,7 @@ for (const fx of fixturesByKind('local-data')) {
 
 /**
  * Empty + error states for representative data modules. Data modules regress
- * here most often — a null/empty payload or a 500 should render a fallback,
+ * here most often: a null/empty payload or a 500 should render a fallback,
  * never crash the display. We assert the module wrapper stays mounted and
  * does not surface its normal happy-path value.
  *
@@ -112,7 +112,7 @@ for (const r of RESILIENCE) {
 }
 
 /**
- * Weather renders a per-view empty branch (WeatherEmptyState) — the base
+ * Weather renders a per-view empty branch (WeatherEmptyState): the base
  * RESILIENCE row above exercises only the default view. Loop every view with
  * its own empty gate and assert the actual placeholder copy renders, so a
  * view-specific empty branch can't silently break. daily/table use the
@@ -162,7 +162,7 @@ const RESILIENCE_NO_CRASH = [
  * A timed event crossing midnight renders on BOTH days it covers (issue #30):
  * the start day gets the evening segment and the next day gets the
  * early-morning remainder, each clamped to the visible hour window. The end
- * lands at 06:30 because the schedule grid opens at 06:00 by default — an
+ * lands at 06:30 because the schedule grid opens at 06:00 by default: an
  * event ending at or before the grid's opening hour has no visible span on
  * its continuation day.
  */

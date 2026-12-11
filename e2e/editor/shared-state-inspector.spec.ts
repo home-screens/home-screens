@@ -14,14 +14,14 @@ import type { DisplayNode, ModuleInstance, ScreenConfiguration } from '@/types/c
  *
  * Every test uses its own display id (multi-display config + `?display=`
  * URL), so its hub snapshot slot can't be contaminated by seeds from other
- * tests or spec files sharing the worker's server — the hub's in-memory
+ * tests or spec files sharing the worker's server: the hub's in-memory
  * slots have no reset seam.
  */
 
 // Namespaced to a plugin that is NEVER installed: the editor mounts state
 // providers against its own bus (EditorStateProviderLayer), so fixture-owned
 // keys would publish in-tab whenever another spec leaves the provider bundle
-// installed on this worker — flipping "never published" rows to active. An
+// installed on this worker: flipping "never published" rows to active. An
 // unowned namespace keeps these deterministic; the hub-seeded test is
 // unaffected because a fresh display snapshot outranks the local bus.
 const PUBLISHED_KEY = 'plugin:not-installed:door';

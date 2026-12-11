@@ -21,7 +21,7 @@ test.describe('module palette: descriptions and search', () => {
   });
 
   test('search matches the words people type, not just module names', async ({ page }) => {
-    // "trash" is nowhere in "Garbage Day" — before keywords, this search
+    // "trash" is nowhere in "Garbage Day": before keywords, this search
     // returned "No modules found" while the module sat in the Personal group.
     await page.getByPlaceholder('Search modules…').fill('trash');
     await expect(page.getByTestId('palette-garbage-day')).toBeVisible();

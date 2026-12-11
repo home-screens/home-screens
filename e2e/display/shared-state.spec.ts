@@ -25,14 +25,14 @@ import type { ModuleInstance, ModuleVisibility } from '@/types/config';
  * same `window.__HS_SDK__` surface (mounted by PluginGlobals in the root
  * layout, present on every route) also exposes `publishState` / `clearState`,
  * so a test can drive value changes and clears through the exact path a plugin
- * uses — no store poking. `publishState(pluginId, key, value)` force-namespaces
+ * uses, no store poking. `publishState(pluginId, key, value)` force-namespaces
  * the key to `plugin:<id>:<key>`, so the short sub-key (`flag`) maps to the
  * full `FIXTURE_STATE_KEY` a condition references.
  */
 
 // Second key the fixture plugin does NOT publish; the test drives it directly.
 const LEVEL_KEY = 'plugin:e2e-fixture:level';
-// A third key the fixture plugin never publishes — used by the watched/unwatched
+// A third key the fixture plugin never publishes: used by the watched/unwatched
 // timing test, which drives it through the SDK and reads it back off the hub.
 const WATCH_KEY = 'plugin:e2e-fixture:watch';
 
@@ -190,7 +190,7 @@ test('clearing a key holds its last value through the grace window, and a fresh 
 
   // Clearing tombstones the key: its last value ('on') is held for a 15s grace
   // window. An immediate delete would make the key unknown and (whenUnknown:
-  // hide) drop the module — so the module staying put well inside the window
+  // hide) drop the module, so the module staying put well inside the window
   // proves the grace-hold (no blink on a routine producer restart).
   await clearState(page, 'flag');
   await page.waitForTimeout(2000);
@@ -198,7 +198,7 @@ test('clearing a key holds its last value through the grace window, and a fresh 
 
   // A fresh publish must WRITE THROUGH the tombstone (the store never coalesces
   // a publish onto a stale entry). Publishing a DIFFERENT value flips the gate,
-  // which proves the publish genuinely revived the entry — not that the module
+  // which proves the publish genuinely revived the entry, not that the module
   // merely coasted on the grace hold.
   await publishState(page, 'flag', 'off');
   await expect(page.locator('[data-module-id="gated"]')).toHaveCount(0);
@@ -216,7 +216,7 @@ test('clearing a key holds its last value through the grace window, and a fresh 
  * The ONLY producer wired for E2E is the fixture plugin, and here it is used
  * purely as a background provider. Plugin bundles register asynchronously AFTER
  * the layer's first render, and none of the layer's memoized props
- * (`[screens, settings, sharedData]`) change identity on registration — so the
+ * (`[screens, settings, sharedData]`) change identity on registration, so the
  * layer subscribes to the plugin store's registration count directly and
  * re-renders when the bundle registers, at which point `getModuleComponent`
  * resolves and the provider mounts and publishes. (Before that subscription
@@ -224,7 +224,7 @@ test('clearing a key holds its last value through the grace window, and a fresh 
  * that could have picked up the now-available component.)
  *
  * Rotation is a comfortable 2.5s per screen so each screen lingers well above
- * Playwright's poll cadence — the A → B → A sequence below must not race a fast
+ * Playwright's poll cadence: the A → B → A sequence below must not race a fast
  * interval.
  */
 test('a background-provider module publishes state and keeps running across screen rotation', async ({ page, request }) => {
@@ -246,8 +246,8 @@ test('a background-provider module publishes state and keeps running across scre
 
   const marker = page.locator('[data-plugin-marker="e2e"]');
 
-  // On screen A: the provider renders ONLY in the hidden background layer — it
-  // has no on-screen module wrapper — yet its published state gates the module.
+  // On screen A: the provider renders ONLY in the hidden background layer. It
+  // has no on-screen module wrapper, yet its published state gates the module.
   await expect(page.getByText('SCREEN A GATED')).toBeVisible({ timeout: 5000 });
   await expect(page.locator(`[data-module-type="${FIXTURE_PLUGIN_TYPE}"]`)).toHaveCount(0);
   await expect(marker).toBeAttached();
@@ -257,7 +257,7 @@ test('a background-provider module publishes state and keeps running across scre
   await expect(page.getByText('SCREEN B')).toBeVisible();
   await expect(marker).toBeAttached();
 
-  // Rotate back to screen A: the gate is still satisfied — the state never lapsed.
+  // Rotate back to screen A: the gate is still satisfied. The state never lapsed.
   await expect(page.getByText('SCREEN A GATED')).toBeVisible();
 });
 
@@ -304,11 +304,11 @@ test('the Text module resolves state tokens, filters, and template variables, en
 });
 
 /**
- * Plugin reload — PURGE side of the swap. When the plugin is uninstalled and
+ * Plugin reload: PURGE side of the swap. When the plugin is uninstalled and
  * the display reloads its plugin set, `loadAllPlugins` finds the plugin gone
  * from the new set and tombstones its `plugin:<id>:*` keys
  * (src/lib/plugin-loader.ts). A module conditioned on one of those keys then
- * flips per its `whenUnknown` — but only AFTER the 15s tombstone grace, since a
+ * flips per its `whenUnknown`, but only AFTER the 15s tombstone grace, since a
  * purge holds the last value first (routine restarts must not blink).
  */
 test('uninstalling a plugin purges its shared-state keys on reload; the gated module hides after the grace window', async ({ page, request, sandboxDir }) => {
@@ -329,7 +329,7 @@ test('uninstalling a plugin purges its shared-state keys on reload; the gated mo
 
   // The display's first heartbeat records the current plugin hash WITHOUT
   // reloading; mutating installed.json before that lands would just reset the
-  // baseline and never trigger a reload. One beat (3s) is plenty — wait past
+  // baseline and never trigger a reload. One beat (3s) is plenty: wait past
   // it before removing the plugin.
   await page.waitForTimeout(4000);
 
@@ -340,12 +340,12 @@ test('uninstalling a plugin purges its shared-state keys on reload; the gated mo
 
   // Through the grace window the gate still reads 'on', so the module stays.
   // Once the tombstone expires the key is unknown and whenUnknown:hide drops
-  // it — the reload (≤3s) + grace (15s) fits comfortably under this bound.
+  // it: the reload (≤3s) + grace (15s) fits comfortably under this bound.
   await expect(page.locator('[data-module-id="gated"]')).toHaveCount(0, { timeout: 40_000 });
 });
 
 /**
- * Plugin reload — PRESERVE side of the swap. When the plugin stays installed
+ * Plugin reload: PRESERVE side of the swap. When the plugin stays installed
  * across a reload, `loadAllPlugins` keeps its shared-state keys (the reload is
  * a swap, not a purge). We prove this with a key the plugin never republishes
  * (`level`): if the reload had purged it, the level-gated module would tombstone
@@ -381,7 +381,7 @@ test('reloading with the plugin still installed preserves its shared-state keys 
   // Let the display record its baseline plugin hash before we bump it.
   await page.waitForTimeout(4000);
 
-  // Force flag=off so FLAG MOD hides — its later reappearance can then only be
+  // Force flag=off so FLAG MOD hides: its later reappearance can then only be
   // the remounted plugin republishing flag=on, i.e. proof the reload happened.
   await publishState(page, 'flag', 'off');
   await expect(page.locator('[data-module-id="flag-mod"]')).toHaveCount(0);
@@ -395,7 +395,7 @@ test('reloading with the plugin still installed preserves its shared-state keys 
   await expect(page.getByText('FLAG MOD')).toBeVisible({ timeout: 20_000 });
 
   // `level` survived the swap: LEVEL MOD is still up right after the reload and
-  // remains up past the tombstone TTL — had the reload purged the key, it would
+  // remains up past the tombstone TTL: had the reload purged the key, it would
   // have gone unknown ~15s after the reload and hidden the module.
   await expect(page.getByText('LEVEL MOD')).toBeVisible();
   await page.waitForTimeout(16_000);
@@ -411,7 +411,7 @@ test('reloading with the plugin still installed preserves its shared-state keys 
  * (src/components/display/BackgroundProviderLayer.tsx).
  *
  * Background providers are excluded from ScreenRenderer, so every
- * `data-plugin-marker="e2e"` in the DOM is a background-layer mount — the layer
+ * `data-plugin-marker="e2e"` in the DOM is a background-layer mount: the layer
  * is hidden + zero-size, so we count with toHaveCount (attachment), never
  * visibility. Distinct `config.label` values let each mount be counted apart.
  */
@@ -452,7 +452,7 @@ test('the background-provider layer dedupes identical providers and skips disabl
  * A distinct display id keeps this test's per-worker interest/report maps
  * isolated from every other spec. Margins are deliberately wide: we prove the
  * WATCHED path reaches the hub well under 30s and the UNWATCHED path does not
- * arrive within a bounded short window — never exact intervals.
+ * arrive within a bounded short window, never exact intervals.
  */
 test('an editor watching a display arms fast shared-state re-reporting; an unwatched change rides the heartbeat', async ({ page, request }) => {
   test.setTimeout(60_000);
@@ -475,7 +475,7 @@ test('an editor watching a display arms fast shared-state re-reporting; an unwat
   // "did not arrive" assertion below can't be undermined by a delayed first
   // heartbeat coincidentally carrying `unwatched-1`. We probe GET /status (not
   // GET /shared-state) because /status reads the heartbeat WITHOUT marking
-  // shared-state interest — reading /shared-state here would arm the display
+  // shared-state interest: reading /shared-state here would arm the display
   // and defeat the unwatched premise. baseConfig has one screen and no sleep
   // settings, so the display's status key never changes after mount: this
   // first heartbeat is the only unforced status POST until the 30s periodic,
@@ -488,7 +488,7 @@ test('an editor watching a display arms fast shared-state re-reporting; an unwat
     .toBe(true);
 
   await publishState(page, 'watch', 'unwatched-1');
-  // Deliberately do NOT read the hub yet — the read itself marks interest.
+  // Deliberately do NOT read the hub yet: the read itself marks interest.
   // Let a window longer than the watched fast-path latency pass with no
   // interest; the change must not have reached the hub. No status POST fires in
   // this window: the display is unwatched (no armed bus-change report), the

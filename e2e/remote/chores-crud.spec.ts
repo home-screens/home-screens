@@ -8,7 +8,7 @@ import { baseConfig, choreChartModule, makeScreen } from '../helpers/config-fixt
 import { SETTLE_MS } from '../helpers/timing';
 
 /**
- * /remote chore & reward management — the UI-CRUD + persistence round-trip
+ * /remote chore & reward management: the UI-CRUD + persistence round-trip
  * layer. Data-shape/reset semantics are covered at the lib level
  * (src/lib/__tests__/{chore,reward}-data.test.ts); these specs drive the real
  * ChoresTab / ChoresManageView / RewardsView UI and assert the write reaches
@@ -518,7 +518,7 @@ test('admin creates a reward and it round-trips to rewards.json', async ({ page,
   // Outer chores sub-nav → Rewards (unambiguous: RewardsView isn't mounted yet).
   await page.getByRole('tab', { name: 'Rewards', exact: true }).click();
 
-  // The inner rewards nav's own tab is "Edit list" — the outer sub-nav owns the
+  // The inner rewards nav's own tab is "Edit list": the outer sub-nav owns the
   // word "Rewards", so no scoping dance is needed to tell them apart.
   await page.getByRole('tab', { name: 'Edit list', exact: true }).click();
 
@@ -691,7 +691,7 @@ const BACKDATE_DATA = {
 test('admin can backdate a completion on a past day and it persists', async ({ page, request, sandboxDir }) => {
   await seedHouseholdChores(request, sandboxDir, BACKDATE_DATA);
   const { iso, label } = yesterdayInfo();
-  // Normalize to "not completed" — a CI retry (retries=1) could start with the
+  // Normalize to "not completed": a CI retry (retries=1) could start with the
   // completion already present, and re-toggling would remove it instead.
   if (await completionExists(request, 'c-bd', 'm-bd', iso)) {
     await request.post('/api/chores', { data: { choreId: 'c-bd', memberId: 'm-bd', date: iso } });
@@ -726,7 +726,7 @@ test('admin sees the editing-a-past-day banner when viewing history', async ({ p
   await page.getByRole('button', { name: `View ${label}` }).click();
 
   // The editable-day banner (role="status") names the day and explains that
-  // backdated tickets still count toward today — not the kid lock notice.
+  // backdated tickets still count toward today, not the kid lock notice.
   const banner = page.getByRole('status').filter({ hasText: "You're checking off" });
   await expect(banner).toBeVisible();
   await expect(banner).toContainText(bannerLabel);
@@ -896,7 +896,7 @@ test('admin deletes a reward through the reward form and it round-trips', async 
   });
   // The only reward: deleting it empties the list, which the data route
   // refuses (guardEmptyOverwrite, 409) unless the client sends force. A
-  // confirmed delete does, so the last reward can actually be deleted —
+  // confirmed delete does, so the last reward can actually be deleted:
   // it used to bounce with a failed save
   await seedRewards(request, [
         { id: 'rw-del', name: 'Bike Ride', emoji: 'lucide:bike', cost: 4, description: '', memberIds: [], enabled: true },
@@ -977,7 +977,7 @@ const ROLLBACK_DATA = {
 test('a failed chore toggle rolls the check back and the retry succeeds', async ({ page, request, sandboxDir }) => {
   await seedHouseholdChores(request, sandboxDir, ROLLBACK_DATA);
   const today = localDate();
-  // Normalize to "not completed" — a CI retry could start with the completion
+  // Normalize to "not completed": a CI retry could start with the completion
   // already present, and the toggle would then be an un-complete.
   if (await completionExists(request, 'c-rb', 'm-rb', today)) {
     await request.post('/api/chores', { data: { choreId: 'c-rb', memberId: 'm-rb', date: today } });
@@ -1011,7 +1011,7 @@ test('a failed chore toggle rolls the check back and the retry succeeds', async 
   await expect(page.getByTestId('chore-notice-c-rb')).toHaveText("That didn't save. Try again.");
   expect(await completionExists(request, 'c-rb', 'm-rb', today)).toBe(false);
 
-  // The interception was the only failure — the same tap now sticks.
+  // The interception was the only failure: the same tap now sticks.
   await page.unroute('**/api/chores');
   await markBtn.click();
   await expect(doneBtn).toBeVisible();

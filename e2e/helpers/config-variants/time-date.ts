@@ -25,7 +25,7 @@ function dayEvent(id: string, title: string, dayOffset: number, extra: Record<st
 
 // Cell indices for the rolling banner-shading row: the grid starts today,
 // so which columns are Sat/Sun depends on the run date. Index 0 (today)
-// never counts as shaded — the today tint wins over the weekend fill.
+// never counts as shaded: the today tint wins over the weekend fill.
 const ROLLING_CELL_DOW = Array.from({ length: 14 }, (_, i) => {
   const d = new Date();
   d.setDate(d.getDate() + i);
@@ -134,7 +134,7 @@ export const TIME_DATE_VARIANTS: ConfigVariant[] = [
   },
   {
     // elapsedFormat 'unitsUpper' is the same shape as the default 'units'
-    // but with capitalized unit letters — the "50D" example from the issue.
+    // but with capitalized unit letters: the "50D" example from the issue.
     type: 'clock', name: 'elapsed-format-units-upper', kind: 'network-free',
     config: { view: 'elapsed', referenceTime: '2020-01-01T00:00', referenceLabel: 'E2E UPPER', elapsedFormat: 'unitsUpper', elapsedPrecision: 'daysHoursMinutes' },
     expect: async (mod) => { await matches(/\d+D \d+H \d+M/)(mod); await notMatches(/\d+d\b/)(mod); },
@@ -159,7 +159,7 @@ export const TIME_DATE_VARIANTS: ConfigVariant[] = [
   },
   {
     // elapsedFormat 'words' renders localized long-form unit words via
-    // Intl.DurationFormat — a distinct render path from the unit-letter
+    // Intl.DurationFormat: a distinct render path from the unit-letter
     // styles and 'colon', so it gets its own discriminator row (see
     // EXTRA_DISCRIMINATORS below).
     type: 'clock', name: 'elapsed-format-words', kind: 'network-free',
@@ -168,7 +168,7 @@ export const TIME_DATE_VARIANTS: ConfigVariant[] = [
   },
   {
     // elapsedFormat 'wordsTitle' is the same localized rendering as 'words'
-    // but with each unit word capitalized (the "50 Days" example) — proves
+    // but with each unit word capitalized (the "50 Days" example): proves
     // the formatToParts-based capitalization actually reaches the DOM.
     type: 'clock', name: 'elapsed-format-words-title', kind: 'network-free',
     config: { view: 'elapsed', referenceTime: '2020-01-01T00:00', referenceLabel: 'E2E TITLE', elapsedFormat: 'wordsTitle' },
@@ -176,12 +176,12 @@ export const TIME_DATE_VARIANTS: ConfigVariant[] = [
   },
   {
     // elapsedPrecision 'days' truncates to a bare day count with no smaller
-    // units — proves the precision axis works independent of format. The
+    // units: proves the precision axis works independent of format. The
     // same years-old referenceTime would otherwise force hours into the
     // default 'auto' output, so the absence of an "Nh" segment is the proof.
     type: 'clock', name: 'elapsed-precision-days', kind: 'network-free',
     config: { view: 'elapsed', referenceTime: '2020-01-01T00:00', referenceLabel: 'E2E DAYS', elapsedPrecision: 'days' },
-    // No trailing `\b` after the unit letter — textContent concatenates the
+    // No trailing `\b` after the unit letter: textContent concatenates the
     // value div directly against the adjacent "since/until" label div with
     // no separating whitespace, so e.g. "2393d" butts against "since..."
     // with no word boundary between the two word characters ('d', 's').
@@ -229,10 +229,10 @@ export const TIME_DATE_VARIANTS: ConfigVariant[] = [
   },
   {
     // Module timezone must NOT skew elapsed math: the reference parses in the
-    // module's zone (Asia/Tokyo) while the display sits on Europe/Berlin —
+    // module's zone (Asia/Tokyo) while the display sits on Europe/Berlin:
     // the count must equal real time since 2000-01-01T12:00 Tokyo. Guards the
     // useRealClock fix; the pre-fix shifted-clock math would be off by the
-    // module-tz − OS-tz offset (7h on the UTC CI runner, 0 only on a UTC+9 OS — the guard's blind spot).
+    // module-tz − OS-tz offset (7h on the UTC CI runner, 0 only on a UTC+9 OS: the guard's blind spot).
     type: 'clock', name: 'elapsed-timezone-invariance', kind: 'network-free',
     settings: { timezone: 'Europe/Berlin' },
     config: { view: 'elapsed', referenceTime: '2000-01-01T12:00', countUp: true, elapsedFormat: 'colon', elapsedPrecision: 'auto', timezone: 'Asia/Tokyo' },
@@ -278,7 +278,7 @@ export const TIME_DATE_VARIANTS: ConfigVariant[] = [
   },
   {
     // 25-hour gap (UTC+14 display vs UTC-11 module) means the module's
-    // calendar date is ALWAYS exactly one day behind the display's — there is
+    // calendar date is ALWAYS exactly one day behind the display's: there is
     // no wall-clock window where a no-override render could pass by coincidence.
     // Yesterday tolerance covers a midnight flip between render and check.
     type: 'date', name: 'timezone', kind: 'network-free',
@@ -394,7 +394,7 @@ export const TIME_DATE_VARIANTS: ConfigVariant[] = [
   },
   {
     // showCurrentMonthLabel off: the current month's heading (and its rule) is
-    // hidden, while the two months after it keep theirs — nothing else names
+    // hidden, while the two months after it keep theirs: nothing else names
     // them. The headings stay in the DOM (display:none) so the child count
     // never becomes clock-derived, so this asserts visibility, not text.
     type: 'multi-month', name: 'no-current-month-label', kind: 'network-free',
@@ -573,7 +573,7 @@ export const TIME_DATE_VARIANTS: ConfigVariant[] = [
     // 42px as the All view row above at scale 1.5. It used to render at
     // basePx * 1.3, which made scale non-comparable across views (scale 3.4
     // on Next out-rendered scale 4 on All). Keep the expected value here
-    // identical to the 'scale' row's — that equality IS the assertion.
+    // identical to the 'scale' row's: that equality IS the assertion.
     type: 'countdown', name: 'scale-view-independent', kind: 'network-free',
     // Days only, and a near date: the Next view shrinks an event wider than
     // its box, and four flip groups at this size are wider than the fixture's
@@ -617,7 +617,7 @@ export const TIME_DATE_VARIANTS: ConfigVariant[] = [
     expect: matches(/\d+d \d+h \d+m \d+s/),
   },
   {
-    // format 'unitsUpper' is the same shape with capitalized unit letters — the
+    // format 'unitsUpper' is the same shape with capitalized unit letters: the
     // absence of a lowercase "Nd" proves the uppercasing reached the DOM.
     type: 'countdown', name: 'format-units-upper', kind: 'network-free',
     config: { view: 'all', format: 'unitsUpper', events: [{ id: 'cd-fmt-upper', name: 'CD FMT UPPER', date: '2099-06-01' }] },
@@ -905,7 +905,7 @@ export const TIME_DATE_VARIANTS: ConfigVariant[] = [
     // gridDayLabelScale grows the date furniture alone: at 1.5 the weekday
     // headers land at 0.6 * 1.5 = 0.9em and the day numbers at 0.65 * 1.5 =
     // 0.975em, while the pill title keeps its own 0.7em. The pill assertion is
-    // the point of the field — the two sizes must move independently.
+    // the point of the field: the two sizes must move independently.
     type: 'calendar', name: 'grid-day-label-scale', kind: 'networked', stubKey: 'calendar',
     stubBody: [todayEvent('cdls-1', 'CAL SCALED')],
     config: { viewMode: 'multi-week', gridTheme: 'clean', gridDayLabelScale: 1.5 },

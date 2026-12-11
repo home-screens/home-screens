@@ -2,7 +2,7 @@
  * A fullscreen-weather payload rich enough that every optional section
  * renders: alert band, nowcast strip, ribbon, stat rail, and all five Almanac
  * readouts. Shared by the scale and landscape specs so the two measure the
- * same layout — a difference between them should mean the canvas changed, not
+ * same layout: a difference between them should mean the canvas changed, not
  * the data.
  *
  * `start` pins the first hourly entry; a test that depends on where the

@@ -38,7 +38,7 @@ async function canvasScale(page: Page): Promise<number> {
 /**
  * Dispatch `count` discrete ctrl+wheel notches on the canvas. The 35ms pause
  * between notches keeps each one above the hook's stream-gap window (25ms), so
- * every notch is a distinct click that must step the ladder — never throttled.
+ * every notch is a distinct click that must step the ladder, never throttled.
  * setTimeout can only overshoot, so the gap cannot collapse on slow CI.
  * Fine-grained stream timing (throttle, momentum decay) is unit-tested in
  * src/hooks/__tests__/useCanvasZoom.test.ts where the clock is fake.
@@ -201,7 +201,7 @@ test.describe('screen management', () => {
     }));
     await openEditor(page);
 
-    // Scope to the tab's name span — the active screen name also renders in the panel.
+    // Scope to the tab's name span: the active screen name also renders in the panel.
     await page.locator('span.max-w-32', { hasText: 'Screen 1' }).dblclick();
     const input = page.locator('input.w-28');
     await input.fill('Kitchen');
@@ -361,7 +361,7 @@ test.describe('canvas toolbar', () => {
     await openEditor(page);
     await expect(page.getByTestId('canvas-zoom-readout')).toHaveText('Fit');
 
-    // Three quick notches — spaced above the stream window but far faster
+    // Three quick notches: spaced above the stream window but far faster
     // than the stream throttle. Every notch must land: 100 → 125 → 150 → 200.
     await wheelNotch(page, -100, 3);
     await expect(page.getByTestId('canvas-zoom-readout')).toHaveText('200%');
@@ -372,15 +372,15 @@ test.describe('canvas toolbar', () => {
     await expect(page.getByTestId('canvas-zoom-readout')).toHaveText('Fit');
 
     // Walk to the bottom of the ladder (100 → 20 is 6 stops) with extra
-    // notches beyond it — the clamp must hold at 20%.
+    // notches beyond it: the clamp must hold at 20%.
     await wheelNotch(page, 100, 8);
     await expect(page.getByTestId('canvas-zoom-readout')).toHaveText('20%');
     await expect(page.getByRole('button', { name: 'Zoom out' })).toBeDisabled();
     await expect(page.getByRole('button', { name: 'Zoom in' })).toBeEnabled();
 
     // Reversing direction after no-op notches at the clamp steps immediately.
-    // (The stream-throttle variant of this — suppressed steps must not arm
-    // the throttle — is unit-tested with a fake clock.)
+    // (The stream-throttle variant of this, where suppressed steps must not arm
+    // the throttle, is unit-tested with a fake clock.)
     await wheelNotch(page, -100);
     await expect(page.getByTestId('canvas-zoom-readout')).toHaveText('25%');
 
@@ -762,7 +762,7 @@ test.describe('drop layering', () => {
     const cx = box.x + box.width / 2;
     const cy = box.y + box.height / 2;
     // Drag so the module's left edge lands ~4 canvas px from BIG's left edge
-    // (x=400) — inside the 8px alignment threshold, but clear of BIG's rows
+    // (x=400): inside the 8px alignment threshold, but clear of BIG's rows
     // vertically so only the x guide can fire.
     await page.mouse.move(cx, cy);
     await page.mouse.down();

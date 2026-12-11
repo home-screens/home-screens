@@ -13,13 +13,13 @@ import { buildModuleInstance, matrixSettings } from '../helpers/module-fixtures'
  * formattingLocale override and the sibling fallback chain end-to-end.
  *
  * The meta locale-surface ratchet (e2e/meta/coverage.spec.ts) requires every
- * manifest locale to be referenced here — the LOCALE_CONDITION table plus the
+ * manifest locale to be referenced here: the LOCALE_CONDITION table plus the
  * `toBeDefined()` guard make an unreferenced new locale fail at collection.
  */
 
 /**
  * Per-locale translated string: the current-weather icon's aria-label
- * (`weather.conditions.sunny`, via getLocalizedConditionLabel — the stub
+ * (`weather.conditions.sunny`, via getLocalizedConditionLabel: the stub
  * fixture's icon is 'sun'). Every value differs from the en-US "Sunny", so a
  * fallback-to-English bug fails the assertion in every locale.
  */
@@ -34,7 +34,7 @@ const LOCALE_CONDITION: Record<string, string> = {
 };
 
 /**
- * Weather body whose icon id ('sun') maps to conditions.sunny — the shared
+ * Weather body whose icon id ('sun') maps to conditions.sunny: the shared
  * fixture uses 'clear-day', which is not in the condition-label map and would
  * fall back to the generic conditions.weather label.
  */
@@ -102,7 +102,7 @@ test('formattingLocale overrides display formatting without changing dictionary 
 
 /**
  * Fallback chain end-to-end. `de-AT` is not registered; the chain resolves
- * the registered sibling `de-DE` on every surface — SSR (resolveLocaleChain
+ * the registered sibling `de-DE` on every surface: SSR (resolveLocaleChain
  * → readNamespaceWithFallback) and the API route walk the same chain, so
  * server render and client dictionary fetches agree.
  */

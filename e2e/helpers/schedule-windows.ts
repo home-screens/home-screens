@@ -4,7 +4,7 @@
  *
  * The display evaluates schedule windows against a timezone-aware clock. With no
  * `settings.timezone`, that clock is `new Date()` (browser local), which is the
- * same machine and zone as the test runner — so a window bracketed around "now"
+ * same machine and zone as the test runner, so a window bracketed around "now"
  * here lines up with what the display sees. Windows are wrap-safe across
  * midnight, so callers can pick offsets freely regardless of the current hour.
  */
@@ -38,7 +38,7 @@ export function windowAround(startOffsetMin: number, endOffsetMin: number): Time
  * gap never wraps midnight (guaranteeing start > end) and never contains now.
  */
 export function overnightWindowContainingNow(): TimeWindow {
-  const gapStart = nowMinutes() < 720 ? 1437 : 1; // 23:57 (mornings) or 00:01 (afternoons) — far from now
+  const gapStart = nowMinutes() < 720 ? 1437 : 1; // 23:57 (mornings) or 00:01 (afternoons). Far from now
   const gapEnd = gapStart + 2;
   return { startTime: fmt(gapEnd), endTime: fmt(gapStart) };
 }

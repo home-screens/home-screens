@@ -12,7 +12,7 @@ import type { ModuleType } from '@/types/config';
  * Type has to be sized for the box it is in.
  *
  * The suite could already tell you that a module rendered the right words in
- * the right place and did not overflow — and every one of those assertions
+ * the right place and did not overflow, and every one of those assertions
  * passed while weather, news, quote, dad joke and history rendered 16px type in
  * a 650px-tall box, because 16px in a 650px box is the most "fitting" result
  * physically possible. Every geometry assertion in the suite was one-sided.

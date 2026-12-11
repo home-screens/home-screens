@@ -74,7 +74,7 @@ const worker = {
         });
       }
 
-      // Small helper — coerce a possibly-undefined boolean field into
+      // Small helper: coerce a possibly-undefined boolean field into
       // SQLite's 0/1/null convention. Used for every feature-flag column so
       // we never accidentally store `undefined` as the string "undefined".
       const boolToSqlite = (v: unknown): 0 | 1 | null =>
@@ -165,7 +165,7 @@ const worker = {
           Array.isArray(body.displays) ? JSON.stringify(body.displays) : null,
           boolToSqlite(body.hasOwnedProfiles),
           boolToSqlite(body.hasSettingsOverride),
-          // Plugins column (NULL on pre-v4 payloads — "unknown", not "none")
+          // Plugins column (NULL on pre-v4 payloads: "unknown", not "none")
           Array.isArray(body.plugins) ? JSON.stringify(body.plugins) : null,
           JSON.stringify(body),
         )

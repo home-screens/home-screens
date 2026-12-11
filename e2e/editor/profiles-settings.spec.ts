@@ -105,7 +105,7 @@ test('renaming a profile commits and persists the new name', async ({ page, requ
 
   // The Pencil button swaps the name span for an inline input (renamingId set).
   // That removes the "Evening" text node, so the profileCard-by-text locator no
-  // longer resolves — address the autofocused rename input via the content
+  // longer resolves: address the autofocused rename input via the content
   // <section> instead. Scoping matters: the sidebar's "Search settings…" box
   // is also a textbox, so a page-level getByRole('textbox') is ambiguous.
   await card.locator('button[title="Rename"]').click();
@@ -127,7 +127,7 @@ test('deleting a profile removes it after confirming the dialog', async ({ page,
 
   await profileCard(page, 'Alpha Profile').locator('button[title="Delete profile"]').click();
 
-  // ConfirmModal — a shared danger dialog (role=dialog). Its confirm button is
+  // ConfirmModal: a shared danger dialog (role=dialog). Its confirm button is
   // labeled with the profile page's deleteDialog.confirm ("Delete").
   const dialog = page.getByRole('dialog');
   await expect(dialog).toBeVisible();

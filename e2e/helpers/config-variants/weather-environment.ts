@@ -10,7 +10,7 @@ import { getRadarTileUrls } from '../stubs';
  * The default matrix serves matrixSettings() with imperial units, so weather
  * distance/pressure stats surface as ` mi`/` inHg` unless a row overrides units.
  *
- * Every rain-map row sets allowsExternal: true — the module loads basemap and
+ * Every rain-map row sets allowsExternal: true. The module loads basemap and
  * radar tiles from CDNs unconditionally, independent of the field being flipped.
  * The radar tile URL encodes several config fields as path segments
  * (`.../{size}/{radarZoom}/{x}/{y}/{colorScheme}/{smooth}_{snow}.png`), so those

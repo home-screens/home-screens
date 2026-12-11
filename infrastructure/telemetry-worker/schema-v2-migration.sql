@@ -3,7 +3,7 @@
 --
 --   wrangler d1 execute telemetry --file=schema-v2-migration.sql
 --
--- Fresh installs get these columns from schema.sql directly — only run this
+-- Fresh installs get these columns from schema.sql directly: only run this
 -- file on a database that was created before the multi-display beacon fields
 -- were introduced. Re-running is a no-op at the query level but will emit
 -- "duplicate column name" errors for each ALTER; that's harmless.

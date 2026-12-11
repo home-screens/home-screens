@@ -7,7 +7,7 @@
 # Both callers therefore produce byte-identical machinery, so a migrated Pi
 # is indistinguishable from a freshly installed one.
 #
-# It is idempotent — safe to re-run at any time.
+# It is idempotent: safe to re-run at any time.
 #
 # Usage:
 #   kiosk-update-install.sh [--app-dir <dir>] [--user <name>]
@@ -18,7 +18,7 @@
 # It deliberately does NOT write data/kiosk-bundle.version. Only a verified
 # apply in kiosk-update.sh may write that stamp, because every later update
 # check short-circuits on it. Seeding it here would mark a display as being on
-# a version whose reporter and systemd units were never actually installed —
+# a version whose reporter and systemd units were never actually installed,
 # and since a display needing this script is by definition running an old
 # reporter, it would report "no automatic updates" forever while the stamp
 # claimed otherwise.
@@ -96,7 +96,7 @@ sudo install -m 0755 -o root -g root "$(require_src kiosk-update-privileged.sh)"
 
 # --- 3. Sudoers drop-in -----------------------------------------------------
 # One fixed path, no arguments, no wildcards. Written to a temp file and
-# validated with visudo before being moved into place — a malformed
+# validated with visudo before being moved into place: a malformed
 # /etc/sudoers.d entry can lock the account out of sudo entirely.
 SUDOERS_TMP="$(mktemp)"
 cat > "${SUDOERS_TMP}" <<EOF
@@ -121,7 +121,7 @@ sudo install -m 0644 -o root -g root \
   "$(require_src home-screens-kiosk-update.timer)" "${UNIT_DIR}/home-screens-kiosk-update.timer"
 
 # The account name is an install-time answer, so it lives in a drop-in rather
-# than the shipped unit — that keeps the unit itself identical everywhere and
+# than the shipped unit: that keeps the unit itself identical everywhere and
 # therefore safe to ship in the bundle.
 sudo mkdir -p "${DROPIN_DIR}"
 sudo tee "${DROPIN_DIR}/10-user.conf" >/dev/null <<EOF
