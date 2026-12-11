@@ -20,6 +20,7 @@ import {
   validateCIDRPrefix,
 } from '@/lib/network-validation';
 import { parseTerseFields } from '@/lib/network-parse';
+import { requireSudo } from '@/lib/sudo-grant';
 
 export const dynamic = 'force-dynamic';
 
@@ -144,6 +145,10 @@ export const PUT = withAuth(async (request: NextRequest) => {
       }
     }
   }
+
+  // Every step below changes the system; ask once, before any question is put.
+  const sudo = await requireSudo();
+  if (sudo) return sudo;
 
   // 4. Determine whether this connection is on the management interface
   const clientIP = getClientIP(request);

@@ -9,6 +9,7 @@ import {
   isPotentiallyManagementInterface,
 } from '@/lib/network-commands';
 import { validateUUID } from '@/lib/network-validation';
+import { requireSudo } from '@/lib/sudo-grant';
 
 export const dynamic = 'force-dynamic';
 
@@ -32,6 +33,9 @@ export const POST = withAuth(async (request: NextRequest) => {
   if (!uuidResult.valid) {
     return NextResponse.json({ error: uuidResult.error }, { status: 400 });
   }
+
+  const sudo = await requireSudo();
+  if (sudo) return sudo;
 
   // 2. Look up which device this connection is active on
   let activeDevice: string | null = null;

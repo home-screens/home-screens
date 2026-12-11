@@ -21,6 +21,7 @@ import { readPluginTokensRaw, TOKENS_DIR } from './plugin-auth';
 import { readAuthState, type AuthState } from './auth';
 import { hasPassword } from './auth-posture';
 import { isIpAllowed } from './ip-allowlist';
+import { cidrFault } from './cidr';
 import { sanitizePluginId } from './plugin-utils';
 import { AUTO_BACKUP_SECRETS_FILE, readAutoBackupSecrets, sanitizeAutoBackupSecrets } from './auto-backup-secrets';
 import { logger } from './logger';
@@ -316,6 +317,15 @@ export async function planCredentialRestore(
       log.warn('Skipped restoring auth state: password hash and salt disagree');
     } else {
       let next: AuthState = { ...auth };
+      if (next.ipAllowlist !== undefined) {
+        // A backup is untrusted text: keep only entries the save route would take.
+        const listed: unknown[] = Array.isArray(next.ipAllowlist) ? next.ipAllowlist : [];
+        const kept = listed.filter((entry): entry is string => typeof entry === 'string' && cidrFault(entry) === null);
+        if (kept.length !== listed.length || !Array.isArray(next.ipAllowlist)) {
+          log.warn('Left out allowed-network entries that are not valid addresses');
+        }
+        next = { ...next, ipAllowlist: kept };
+      }
       if (next.ipRestrictAccess && !(clientIp && isIpAllowed(clientIp, next.ipAllowlist ?? []))) {
         // Keep the allowlist itself so the user can re-enable it after adding
         // this device; only the enforcement switch is held back.

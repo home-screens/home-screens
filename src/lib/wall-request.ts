@@ -6,7 +6,7 @@
 import { CLIENT_IP_HEADER, FORWARDED_HEADER } from './client-ip';
 import { isOwnHost, parseAllowedOrigins } from './same-origin';
 import { WALL_PAGE_HEADER } from './wall-request-header';
-
+import { getHostCapabilities } from './host-capabilities';
 
 const allowedOrigins = parseAllowedOrigins(process.env.HS_ALLOWED_ORIGINS);
 
@@ -45,7 +45,8 @@ export function isWallPageRequest(request: Request): boolean {
   });
 }
 
-const LOOPBACK = new Set(['127.0.0.1', '::1']);
+/** The addresses a request from the hub's own computer arrives from. */
+export const LOOPBACK_ADDRESSES: ReadonlySet<string> = new Set(['127.0.0.1', '::1']);
 
 /**
  * Whether a request came from the screen plugged into the hub: from the
@@ -63,13 +64,14 @@ const LOOPBACK = new Set(['127.0.0.1', '::1']);
  * trusted on the very hub whose own screen loads `localhost`, and that
  * screen would then be left waiting to be let in.
  *
- * Never true where the hub has no screen of its own: the Docker image sets
- * `HS_NO_HUB_SCREEN=1`, since its port forwarding can present outside
- * callers as local. A missing stamp (tests, a runtime without the
+ * Never true where the hub has no screen of its own (`hubScreen` in
+ * host-capabilities.ts, the one place that reads the install's markers): a
+ * Docker hub's port forwarding can present outside callers as local. A
+ * missing stamp (tests, a runtime without the
  * instrumentation hook) answers false.
  */
 export function isHubOwnScreen(request: Request): boolean {
-  if (process.env.HS_NO_HUB_SCREEN === '1') return false;
+  if (!getHostCapabilities().hubScreen) return false;
   if (request.headers.get(FORWARDED_HEADER) !== '0') return false;
-  return LOOPBACK.has(request.headers.get(CLIENT_IP_HEADER) ?? '');
+  return LOOPBACK_ADDRESSES.has(request.headers.get(CLIENT_IP_HEADER) ?? '');
 }

@@ -19,6 +19,7 @@ import { useTranslate } from '@/i18n';
 import { logger } from '@/lib/logger';
 import { SettingsSectionHeading } from '@/components/editor/settings/shared/SettingsPanel';
 import FieldHint from '@/components/ui/FieldHint';
+import SudoPasswordPrompt from '@/components/editor/SudoPasswordPrompt';
 
 const log = logger('network-settings');
 
@@ -50,6 +51,8 @@ export default function NetworkSection() {
 
   const [rollbackId, setRollbackId] = useState<string | null>(null);
   const [disconnectingUuid, setDisconnectingUuid] = useState<string | null>(null);
+  // The disconnect to run again once the device password has been given.
+  const [sudoDisconnect, setSudoDisconnect] = useState<{ uuid: string; iface: NetworkInterface; confirmed?: boolean } | null>(null);
   const [savedRefreshKey, setSavedRefreshKey] = useState(0);
 
   // IP settings panel: track which device's panel is open (one at a time)
@@ -158,6 +161,11 @@ export default function NetworkSection() {
         });
 
         const data = await res.json();
+
+        if (data.needsSudoPassword) {
+          setSudoDisconnect({ uuid: connectionUuid, iface, confirmed });
+          return;
+        }
 
         if (data.requiresConfirmation) {
           setDisconnectingUuid(null);
@@ -294,6 +302,17 @@ export default function NetworkSection() {
                     ipSettingsOpen={openIPDevice === iface.device}
                     onToggleIPSettings={iface.connectionUuid ? handleToggleIPSettings : undefined}
                   />
+                  {sudoDisconnect && sudoDisconnect.uuid === iface.connectionUuid && (
+                    <SudoPasswordPrompt
+                      compact
+                      onGranted={() => {
+                        const retry = sudoDisconnect;
+                        setSudoDisconnect(null);
+                        handleDisconnect(retry.uuid, retry.iface, retry.confirmed);
+                      }}
+                      onCancel={() => setSudoDisconnect(null)}
+                    />
+                  )}
                   {openIPDevice === iface.device && iface.connectionUuid && (
                     <IPSettingsPanel
                       device={iface.device}

@@ -74,6 +74,12 @@ describe('isHubOwnScreen', () => {
     expect(isHubOwnScreen(request({ 'x-hs-client-ip': '127.0.0.1', 'x-hs-forwarded': '0', 'x-hs-via-trusted-proxy': '0' }))).toBe(false);
   });
 
+  it('is never true in a Docker hub whose compose file left the no-screen marker out', () => {
+    vi.stubEnv('HS_INSTALL_TYPE', 'docker');
+    vi.stubEnv('HS_NO_HUB_SCREEN', '');
+    expect(isHubOwnScreen(request({ 'x-hs-client-ip': '127.0.0.1', 'x-hs-forwarded': '0', 'x-hs-via-trusted-proxy': '0' }))).toBe(false);
+  });
+
   // Known and accepted: a proxy on the hub that adds no forwarding header
   // (nginx's bare proxy_pass, an ssh tunnel) is indistinguishable from the
   // hub's own screen. The networking docs say to make it send

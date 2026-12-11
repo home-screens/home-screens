@@ -26,3 +26,14 @@ export function cidrFault(entry: string): CidrFault | null {
   }
   return null;
 }
+
+/**
+ * An entry as the address and prefix it stands for (a bare address is /32),
+ * or null for anything `cidrFault` refuses. The one reader of an entry: the
+ * matcher skips a null, so a damaged entry never widens what is let in.
+ */
+export function parseCidr(entry: string): { address: string; prefix: number } | null {
+  if (typeof entry !== 'string' || cidrFault(entry) !== null) return null;
+  const [address, prefix] = entry.split('/');
+  return { address, prefix: prefix === undefined ? 32 : Number(prefix) };
+}

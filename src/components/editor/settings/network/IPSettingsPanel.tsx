@@ -11,6 +11,7 @@ import FieldHint from '@/components/ui/FieldHint';
 import IconButton from '@/components/ui/IconButton';
 import { SettingsSubHeading } from '@/components/editor/settings/shared/SettingsPanel';
 import { refusalSentence } from '@/lib/hub-request';
+import SudoPasswordPrompt from '@/components/editor/SudoPasswordPrompt';
 
 /* ─── Props ────────────────────────────────── */
 
@@ -51,6 +52,8 @@ export default function IPSettingsPanel({
   const [applying, setApplying] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [successMsg, setSuccessMsg] = useState<string | null>(null);
+  // Set while the hub is asking for the device password; holds whether the retry is already confirmed.
+  const [sudoRetry, setSudoRetry] = useState<{ confirmed?: boolean } | null>(null);
 
   // Sync fields when external data changes (overview refresh)
   useEffect(() => {
@@ -115,6 +118,11 @@ export default function IPSettingsPanel({
       if (data.requiresConfirmation) {
         // Bubble up to parent for confirmation modal
         onConfirmationRequired(data.warning, () => doApply(true));
+        return;
+      }
+
+      if (data.needsSudoPassword) {
+        setSudoRetry({ confirmed });
         return;
       }
 
@@ -308,6 +316,17 @@ export default function IPSettingsPanel({
             : tCore('actions.save')}
         </Button>
       </div>
+      {sudoRetry && (
+        <SudoPasswordPrompt
+          compact
+          onGranted={() => {
+            const retry = sudoRetry;
+            setSudoRetry(null);
+            doApply(retry.confirmed);
+          }}
+          onCancel={() => setSudoRetry(null)}
+        />
+      )}
     </div>
   );
 }

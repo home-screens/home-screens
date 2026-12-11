@@ -19,6 +19,14 @@ describe('hasHubScreen', () => {
   });
 });
 
+describe('hasHubScreen in Docker', () => {
+  it('is never true, whatever the no-screen marker says', () => {
+    vi.stubEnv('HS_INSTALL_TYPE', 'docker');
+    vi.stubEnv('HS_NO_HUB_SCREEN', '');
+    expect(hasHubScreen([{ status: 'in', address: '127.0.0.1' }])).toBe(false);
+  });
+});
+
 describe('leavesOutHubScreen', () => {
   const home = { allowlist: ['192.168.1.0/24'], restrictAccess: true };
 

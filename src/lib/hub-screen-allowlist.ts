@@ -1,5 +1,7 @@
 import { isIpAllowed } from './ip-allowlist';
 import type { WallEntry } from './display-walls';
+import { getHostCapabilities } from './host-capabilities';
+import { LOOPBACK_ADDRESSES } from './wall-request';
 
 /**
  * "Only allow these networks" and the screen plugged into the hub.
@@ -13,16 +15,14 @@ import type { WallEntry } from './display-walls';
  */
 export const HUB_SCREEN_ADDRESS = '127.0.0.1';
 
-const LOOPBACK = new Set(['127.0.0.1', '::1']);
-
 /**
  * Whether this hub has a screen of its own: a wall it has let in that opens
  * from the hub itself. Never where the install says it has none (the Docker
  * image's port forwarding can make outside callers look local).
  */
 export function hasHubScreen(walls: readonly Pick<WallEntry, 'status' | 'address'>[]): boolean {
-  if (process.env.HS_NO_HUB_SCREEN === '1') return false;
-  return walls.some((wall) => wall.status === 'in' && LOOPBACK.has(wall.address));
+  if (!getHostCapabilities().hubScreen) return false;
+  return walls.some((wall) => wall.status === 'in' && LOOPBACK_ADDRESSES.has(wall.address));
 }
 
 /** Whether these network settings turn the hub's own screen away. */

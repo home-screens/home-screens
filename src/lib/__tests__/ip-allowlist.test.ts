@@ -112,6 +112,16 @@ describe('isIpAllowed', () => {
       expect(isIpAllowed('::1', ['0.0.0.0/0'])).toBe(false);
     });
 
+    it('skips an entry whose prefix is empty or padded, never reading it as /0', () => {
+      expect(isIpAllowed('8.8.8.8', ['192.168.1.0/'])).toBe(false);
+      expect(isIpAllowed('8.8.8.8', ['192.168.1.0/ '])).toBe(false);
+      expect(isIpAllowed('192.168.1.5', ['192.168.1.0/'])).toBe(false);
+    });
+
+    it('skips an entry with more than one slash', () => {
+      expect(isIpAllowed('10.9.9.9', ['10.0.0.0/8/32'])).toBe(false);
+    });
+
     it('skips entries with floating-point prefix', () => {
       expect(isIpAllowed('192.168.1.1', ['192.168.1.0/24.5'])).toBe(false);
     });

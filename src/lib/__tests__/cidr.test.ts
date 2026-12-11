@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import net from 'net';
-import { cidrFault, isIPv4Text } from '../cidr';
+import { parseCidr, cidrFault, isIPv4Text } from '../cidr';
 
 describe('cidrFault', () => {
   it.each(['192.168.1.1', '192.168.1.0/24', '10.0.0.1/32', '0.0.0.0/0'])('accepts %s', (entry) => {
@@ -33,6 +33,20 @@ describe('isIPv4Text', () => {
     ];
     for (const sample of samples) {
       expect([sample, isIPv4Text(sample)]).toEqual([sample, net.isIPv4(sample)]);
+    }
+  });
+});
+
+describe('parseCidr', () => {
+  it('reads a bare address as /32 and a prefixed one as written', () => {
+    expect(parseCidr('192.168.1.7')).toEqual({ address: '192.168.1.7', prefix: 32 });
+    expect(parseCidr('10.0.0.0/8')).toEqual({ address: '10.0.0.0', prefix: 8 });
+    expect(parseCidr('0.0.0.0/0')).toEqual({ address: '0.0.0.0', prefix: 0 });
+  });
+
+  it('is null for anything cidrFault refuses', () => {
+    for (const entry of ['192.168.1.0/', '192.168.1.0/ ', '10.0.0.0/8/32', 'foo/24', '', '10.0.0.0/33']) {
+      expect(parseCidr(entry)).toBeNull();
     }
   });
 });

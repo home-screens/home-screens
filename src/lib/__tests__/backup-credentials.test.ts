@@ -251,6 +251,17 @@ describe('planCredentialRestore', () => {
     expect(state.ipAllowlist).toEqual(['10.0.0.0/24']);
   });
 
+  it('leaves out allowed-network entries the save route would refuse', async () => {
+    const result = await restore({
+      auth: {
+        passwordHash: null, salt: null, cookieSecret: null,
+        ipAllowlist: ['10.0.0.0/24', '192.168.1.0/', 'foo/24', 7 as never, '10.0.0.0/8/32'],
+      },
+    });
+    expect(result.applied).toContain('auth');
+    expect((await readAuthState()).ipAllowlist).toEqual(['10.0.0.0/24']);
+  });
+
   // A real auth state with only IP rules and no password is legitimate.
   it('accepts an auth state carrying only IP rules', async () => {
     const result = await restore({
