@@ -2,9 +2,8 @@ import { NextResponse } from 'next/server';
 import type { NextRequest } from 'next/server';
 import { promises as fs } from 'fs';
 import path from 'path';
-import { BACKGROUNDS_DIR } from '@/lib/constants';
 import { withAuth, withDisplayAuth, parseJsonBody } from '@/lib/api-utils';
-import { listLibraryFolder, safeLibraryPath, writeLibraryFile } from '@/lib/library-files';
+import { libraryRoot, listLibraryFolder, safeLibraryPath, writeLibraryFile } from '@/lib/library-files';
 import {
   IMAGE_FILE_RE,
   IMAGE_MIME_TYPES,
@@ -29,8 +28,6 @@ import { clipIndex } from '@/lib/media-formats';
 import type { MediaListItem } from '@/types/config';
 
 export const dynamic = 'force-dynamic';
-
-const BGS = path.join(process.cwd(), BACKGROUNDS_DIR);
 
 /** Helper: resolve a background filename to its serve URL */
 function serveUrl(filename: string, directory?: string) {
@@ -189,7 +186,7 @@ export const POST = withAuth(async (request: NextRequest) => {
     }
     dir = resolved;
   } else {
-    dir = BGS;
+    dir = libraryRoot();
   }
 
   const files = formData.getAll('file') as File[];

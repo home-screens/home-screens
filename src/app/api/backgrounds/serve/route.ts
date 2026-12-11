@@ -2,8 +2,8 @@ import { NextResponse } from 'next/server';
 import type { NextRequest } from 'next/server';
 import { promises as fs, createReadStream } from 'fs';
 import path from 'path';
-import { BACKGROUNDS_DIR } from '@/lib/constants';
 import { withMediaTokenAuth } from '@/lib/api-utils';
+import { libraryRoot, safeLibraryPath } from '@/lib/library-files';
 import { parseRangeHeader } from '@/lib/http-range';
 import { toWebStream } from '@/lib/web-stream';
 import { IMAGE_MIME_BY_EXT, VIDEO_MIME_BY_EXT } from '@/lib/media-formats';
@@ -14,15 +14,6 @@ import { logger } from '@/lib/logger';
 const log = logger('backgrounds-serve');
 
 export const dynamic = 'force-dynamic';
-
-const BGS = path.join(process.cwd(), BACKGROUNDS_DIR);
-
-/** Validate and resolve a relative path within BGS, preventing directory traversal */
-function safePath(relativePath: string): string | null {
-  const resolved = path.resolve(BGS, relativePath);
-  if (!resolved.startsWith(BGS + path.sep) && resolved !== BGS) return null;
-  return resolved;
-}
 
 /**
  * Streams a video file with HTTP Range support (206 partial content), so the
@@ -88,7 +79,7 @@ export const GET = withMediaTokenAuth(async (request: NextRequest) => {
   }
 
   // Prevent directory traversal
-  const filePath = safePath(filename);
+  const filePath = safeLibraryPath(filename);
   if (!filePath) {
     return NextResponse.json({ error: 'Invalid path' }, { status: 400 });
   }
@@ -125,7 +116,7 @@ export const GET = withMediaTokenAuth(async (request: NextRequest) => {
   // the text that was asked for: `x.jpg`, `./x.jpg` and `a/../x.jpg` are the
   // same picture and must share the same copies, or asking under ever new
   // spellings would fill the disk.
-  const libraryPath = path.relative(BGS, filePath).split(path.sep).join('/');
+  const libraryPath = path.relative(libraryRoot(), filePath).split(path.sep).join('/');
   if (canResizePicture(filePath)) {
     try {
       let copy: string | null = null;

@@ -10,6 +10,7 @@ import { sortVersionsDesc as appSortVersionsDesc } from '@/lib/plugin-versions';
 import { versionOfTag as appVersionOfTag } from '@/lib/update-policy';
 import { MODULE_CATEGORIES } from '@/lib/module-registry';
 import { HOSTED_CALENDAR_CLIENT_ID, HOSTED_PHOTOS_CLIENT_ID } from '@/lib/google-hosted';
+import { isPrivateAddressLiteral } from '@/lib/private-address';
 import { beginSignIn, clearPendingSignIn, REDIRECT_URI as APP_REDIRECT_URI } from '@/lib/google-web-sign-in';
 import type {
   PluginPermission as AppPluginPermission,
@@ -26,7 +27,7 @@ import {
   type RegistryPlugin as SiteRegistryPlugin,
   type RegistryPluginVersion as SiteRegistryPluginVersion,
 } from '../../../website/src/lib/plugin-registry-types';
-import { HUB_RETURN_PATH, hubReturnOrigin } from '../../../website/src/lib/hub-return';
+import { HUB_RETURN_PATH, hubReturnOrigin, isHomeNetworkHost } from '../../../website/src/lib/hub-return';
 
 import {
   CALENDAR_CLIENT_ID as WORKER_CALENDAR_CLIENT_ID,
@@ -168,4 +169,54 @@ describe('hosted Google sign-in across the app, the worker and the website', () 
     const page = path.join(REPO_ROOT, 'src/app/(connect)', HUB_RETURN_PATH, 'page.tsx');
     expect(fs.existsSync(page)).toBe(true);
   });
+});
+
+/* ─── Home network addresses ─── */
+
+// The website keeps its own table of private ranges to decide whether a
+// sign-in may be sent back to a hub. The first and last address of every
+// range in the app's table, and the address just outside each end.
+const RANGE_EDGES_V4 = [
+  '9.255.255.255', '10.0.0.0', '10.255.255.255', '11.0.0.0',
+  '172.15.255.255', '172.16.0.0', '172.31.255.255', '172.32.0.0',
+  '192.167.255.255', '192.168.0.0', '192.168.255.255', '192.169.0.0',
+  '126.255.255.255', '127.0.0.0', '127.255.255.255', '128.0.0.0',
+  '169.253.255.255', '169.254.0.0', '169.254.255.255', '169.255.0.0',
+  '100.63.255.255', '100.64.0.0', '100.127.255.255', '100.128.0.0',
+  '8.8.8.8', '203.0.113.10',
+];
+
+const RANGE_EDGES_V6 = [
+  '::1', '::2',
+  'fbff::1', 'fc00::1', 'fdff::1', 'fe00::1',
+  'fe7f::1', 'fe80::1', 'febf::1', 'fec0::1',
+  '2001:db8::1', '2606:4700::1111',
+];
+
+describe('home network addresses on the website and in the app', () => {
+  it.each(RANGE_EDGES_V4)('agree on whether %s is a home address', (address) => {
+    expect(isHomeNetworkHost(address)).toBe(isPrivateAddressLiteral(address));
+  });
+
+  it.each(RANGE_EDGES_V6)('agree on whether %s is a home address', (address) => {
+    // The website is handed a host as a URL spells it, in brackets.
+    const host = new URL(`http://[${address}]/`).hostname;
+    expect(isHomeNetworkHost(host)).toBe(isPrivateAddressLiteral(host));
+  });
+
+  it('the table above has an address inside and outside every range', () => {
+    const inside = [...RANGE_EDGES_V4, ...RANGE_EDGES_V6].filter((address) => isPrivateAddressLiteral(address));
+    expect(inside).toHaveLength(12 + 5);
+  });
+
+  it.each(['::ffff:192.168.1.5', '64:ff9b::c0a8:105'])(
+    'the website never forwards to %s, an IPv4 address written inside an IPv6 one',
+    (address) => {
+      // The app reads the address inside; the website's copy does not and
+      // shows the copy-a-code page, which is the safe side to differ on.
+      const host = new URL(`http://[${address}]/`).hostname;
+      expect(isPrivateAddressLiteral(host)).toBe(true);
+      expect(isHomeNetworkHost(host)).toBe(false);
+    },
+  );
 });

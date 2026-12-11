@@ -119,6 +119,17 @@ describe('isHomeHost', () => {
     ['100.101.102.103', true],
     ['[fd00::1]', true],
     ['fe80::1', true],
+    // Link-local runs to febf, not only the fe80 most routers hand out.
+    ['fe90::', true],
+    ['[febf::1]', true],
+    ['fec0::1', false],
+    // An IPv4 home address written inside an IPv6 one.
+    ['::ffff:192.168.1.5', true],
+    ['64:ff9b::c0a8:105', true],
+    ['::ffff:8.8.8.8', false],
+    // A name is not an address just because it starts like one.
+    ['fd.example.com', false],
+    ['2001:db8::1', false],
     ['172.32.0.1', false],
     ['cloud.example.com', false],
     ['8.8.8.8', false],

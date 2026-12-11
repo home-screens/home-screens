@@ -29,6 +29,7 @@
 
 import { promises as dns, type LookupAddress } from 'dns';
 import type { LookupFunction } from 'net';
+import { embeddedIPv4, ipv6Literal, isPrivateAddressLiteral } from './private-address';
 
 // --- Domain validation ---
 
@@ -57,75 +58,11 @@ export function isAllowedDomain(url: string, allowedDomains: string[], allowLan:
     // Without allowLan, apply the strict SSRF blocklist (rejects all private
     // ranges and loopback). With allowLan, reject only the targets that are
     // dangerous regardless of permission: cloud metadata + unspecified.
-    if (!allowLan && isBlockedHost(hostname)) return false;
-    if (allowLan) {
-      const lit = hostname.toLowerCase();
-      if (lit === '0.0.0.0' || lit === '169.254.169.254') return false;
-    }
+    if (allowLan ? isBlockedHostForLan(hostname) : isBlockedHost(hostname)) return false;
     return allowedDomains.some((pattern) => matchesDomain(hostname, pattern));
   } catch {
     return false;
   }
-}
-
-// ── IPv6 range checks ────────────────────────────────────────────────────
-
-/**
- * The IPv4 address an IPv6 literal carries, however it was written: the
- * mapped form (::ffff:), the old compatible one (::) and the NAT64 prefix
- * (64:ff9b::/96), which a network's translator turns back into a connection
- * to the IPv4 address inside. `new URL()` rewrites `[::ffff:127.0.0.1]` to
- * `[::ffff:7f00:1]`, so a check that only knew the dotted form never saw the
- * address inside a URL. The literal is put through the same parser first, so
- * every spelling (dotted, hex, zeros written out) arrives here as one.
- */
-function embeddedIPv4(v: string): string | null {
-  let canonical: string;
-  try {
-    canonical = new URL(`http://[${v}]/`).hostname.slice(1, -1);
-  } catch {
-    return null;
-  }
-  const [head, tail] = canonical.split('::');
-  const front = head ? head.split(':') : [];
-  const back = tail ? tail.split(':') : [];
-  const fill = tail === undefined ? [] : new Array(8 - front.length - back.length).fill('0');
-  const groups = [...front, ...fill, ...back].map((g) => parseInt(g, 16));
-  if (groups.length !== 8) return null;
-
-  const [a, b, c, d, e, f, high, low] = groups;
-  const zeros = c === 0 && d === 0 && e === 0;
-  const mappedOrCompatible = a === 0 && b === 0 && zeros && (f === 0xffff || f === 0);
-  const nat64 = a === 0x64 && b === 0xff9b && zeros && f === 0;
-  if (!mappedOrCompatible && !nat64) return null;
-  return [high >> 8, high & 255, low >> 8, low & 255].join('.');
-}
-//
-// We can't blanket-block bracketed IPv6 because legitimate dual-stack APIs
-// and CDNs return AAAA records. Match the actual private/internal ranges
-// instead, parallel to the IPv4 check below.
-function isBlockedIPv6(addr: string): boolean {
-  // Normalize: lowercase, strip brackets, strip zone id (e.g. fe80::1%eth0)
-  let v = addr.toLowerCase();
-  if (v.startsWith('[') && v.endsWith(']')) v = v.slice(1, -1);
-  const zoneIdx = v.indexOf('%');
-  if (zoneIdx >= 0) v = v.slice(0, zoneIdx);
-
-  if (v === '') return true;
-  // Loopback ::1 (and unspecified ::)
-  if (v === '::1' || v === '0:0:0:0:0:0:0:1') return true;
-  if (v === '::' || v === '0:0:0:0:0:0:0:0') return true;
-  // Link-local fe80::/10 — first 10 bits are 1111 1110 10
-  // First two hex digits in [fe80, febf]; lookahead handles short forms.
-  if (/^fe[89ab](?:[0-9a-f])?:/.test(v)) return true;
-  // Unique local fc00::/7 — first 7 bits are 1111 110
-  // First two hex digits in [fc00, fdff].
-  if (/^f[cd][0-9a-f]{2}:/.test(v)) return true;
-  // An IPv4 address inside an IPv6 one is judged as that IPv4 address.
-  const v4 = embeddedIPv4(v);
-  if (v4) return isBlockedHost(v4);
-
-  return false;
 }
 
 /**
@@ -139,25 +76,15 @@ function isBlockedIPv6(addr: string): boolean {
  */
 export function isBlockedHost(hostname: string): boolean {
   if (hostname === 'localhost' || hostname === '0.0.0.0') return true;
-  // Bracketed literal IPv6 (e.g. [::1], [2001:db8::1])
-  if (hostname.startsWith('[') && hostname.endsWith(']')) {
-    return isBlockedIPv6(hostname);
-  }
-  // Bare IPv6 (e.g. ::1, 2001:db8::1) — what dns.lookup returns for AAAA
-  if (hostname.includes(':')) {
-    return isBlockedIPv6(hostname);
-  }
-  // IPv4 ranges
-  const parts = hostname.split('.').map(Number);
-  if (parts.length === 4 && parts.every((n) => !isNaN(n))) {
-    if (parts[0] === 10) return true;                                  // 10.0.0.0/8
-    if (parts[0] === 172 && parts[1] >= 16 && parts[1] <= 31) return true; // 172.16.0.0/12
-    if (parts[0] === 192 && parts[1] === 168) return true;            // 192.168.0.0/16
-    if (parts[0] === 127) return true;                                 // 127.0.0.0/8
-    if (parts[0] === 169 && parts[1] === 254) return true;            // 169.254.0.0/16 link-local
-    if (parts[0] === 100 && parts[1] >= 64 && parts[1] <= 127) return true; // 100.64.0.0/10 carrier and VPN shared range
-  }
-  return false;
+  if (isPrivateAddressLiteral(hostname)) return true;
+  // What is left to refuse is IPv6 only: an empty literal, and the
+  // unspecified address however it is written (::, or 0.0.0.0 carried inside
+  // an IPv6 address). Dual-stack APIs and CDNs answer with public AAAA
+  // records, so every other IPv6 address is let through.
+  const v6 = ipv6Literal(hostname);
+  if (v6 === null) return false;
+  if (v6 === '' || v6 === '::' || v6 === '0:0:0:0:0:0:0:0') return true;
+  return embeddedIPv4(v6) === '0.0.0.0';
 }
 
 /**
@@ -247,10 +174,7 @@ function isBlockedHostForLan(hostname: string): boolean {
 }
 
 function isBlockedIPv6ForLan(addr: string): boolean {
-  let v = addr.toLowerCase();
-  if (v.startsWith('[') && v.endsWith(']')) v = v.slice(1, -1);
-  const zoneIdx = v.indexOf('%');
-  if (zoneIdx >= 0) v = v.slice(0, zoneIdx);
+  const v = ipv6Literal(addr) ?? '';
 
   if (v === '') return true;
   if (v === '::' || v === '0:0:0:0:0:0:0:0') return true;    // unspecified
@@ -350,7 +274,8 @@ export function checkedLookup(rule: AddressRule): LookupFunction {
   };
 }
 
-function addressBlockedError(hostname: string): NodeJS.ErrnoException {
+/** The error a refused address fails with, here and for a literal refused before any connection. */
+export function addressBlockedError(hostname: string): NodeJS.ErrnoException {
   const error: NodeJS.ErrnoException = new Error(`${hostname} resolves to an address that may not be reached`);
   error.code = ADDRESS_BLOCKED;
   return error;

@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
-import { cachedProxyRoute, fetchWithTimeout } from '@/lib/api-utils';
+import { cachedProxyRoute } from '@/lib/api-utils';
+import { fetchHomeServer } from '@/lib/home-server-fetch';
 import { readConfig } from '@/lib/config';
 import { RADAR_INDEX_PATH, resolveRadarServerUrl } from '@/lib/radar-server';
 import type { RadarIndexResponse } from '@/lib/rain-map-types';
@@ -25,7 +26,10 @@ const { GET, cache } = cachedProxyRoute<RadarIndexResponse, string>({
   },
   cacheKey: (server) => server,
   execute: async (server) => {
-    const res = await fetchWithTimeout(`${server}${RADAR_INDEX_PATH}`);
+    // The address is the household's own choice and is often a server at
+    // home, so it is fetched under the home network rule: a cloud's metadata
+    // address is refused, here and on every redirect.
+    const res = await fetchHomeServer(`${server}${RADAR_INDEX_PATH}`);
     if (!res.ok) {
       return NextResponse.json(
         { error: `Radar server returned ${res.status}` },

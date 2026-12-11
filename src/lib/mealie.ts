@@ -1,6 +1,7 @@
 import { createHash, randomUUID } from 'crypto';
 import { getSecret } from './secrets';
-import { createLastGoodCache, createTTLCache, fetchWithTimeout, type FetchRetryOptions } from './api-utils';
+import { createLastGoodCache, createTTLCache, type FetchRetryOptions } from './api-utils';
+import { fetchHomeServer } from './home-server-fetch';
 import type { MealieContext } from './mealie-map';
 import { mealiePlanRevision } from './meals-hub-revision';
 
@@ -164,6 +165,9 @@ export function mealieConnectionKey(cfg: MealieConfig): string {
   return `${cfg.url}#${createHash('sha256').update(cfg.apiKey).digest('hex').slice(0, 12)}`;
 }
 
+/** The header Mealie reads its key from; never carried to another server by a redirect. */
+const MEALIE_KEY_HEADERS = ['authorization'];
+
 /**
  * One call to Mealie with the saved key. Only reads are retried: a create
  * that timed out may still have landed, and a retry would plan it twice.
@@ -178,7 +182,7 @@ export async function mealieFetch(
   const method = (rest.method ?? 'GET').toUpperCase();
   let res: Response;
   try {
-    res = await fetchWithTimeout(`${conn.url}${path}`, {
+    res = await fetchHomeServer(`${conn.url}${path}`, {
       timeout: 10_000,
       retries: method === 'GET' ? 2 : 0,
       ...rest,
@@ -190,7 +194,7 @@ export async function mealieFetch(
         ...headers,
       },
       ...(json !== undefined ? { body: JSON.stringify(json) } : {}),
-    });
+    }, MEALIE_KEY_HEADERS);
   } catch {
     // Never echo the error: some carry the address with the key's header.
     throw new MealieError('unreachable', 'Mealie did not answer');
@@ -268,7 +272,7 @@ export async function validateMealieConnection(): Promise<MealieValidation> {
 
   let version: string;
   try {
-    const res = await fetchWithTimeout(`${url}/api/app/about`, { timeout: 5_000, retries: 0, headers: { Accept: 'application/json' } });
+    const res = await fetchHomeServer(`${url}/api/app/about`, { timeout: 5_000, retries: 0, headers: { Accept: 'application/json' } });
     if (!res.ok) return { ok: false, failure: res.status === 404 ? 'not-mealie' : 'unreachable', url };
     const about = await res.json().catch(() => null) as { version?: unknown } | null;
     if (!about || typeof about.version !== 'string') return { ok: false, failure: 'not-mealie', url };

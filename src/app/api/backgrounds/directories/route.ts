@@ -2,22 +2,12 @@ import { NextResponse } from 'next/server';
 import type { NextRequest } from 'next/server';
 import { promises as fs } from 'fs';
 import path from 'path';
-import { BACKGROUNDS_DIR } from '@/lib/constants';
 import { withAuth, parseJsonBody } from '@/lib/api-utils';
 import { sanitizeFolderName } from '@/lib/library-folder-name';
-import { libraryMediaKind } from '@/lib/library-files';
+import { libraryMediaKind, libraryRoot, safeLibraryPath } from '@/lib/library-files';
 import { LibraryMoveError, MAX_FOLDER_DEPTH, renameLibraryFolder } from '@/lib/library-moves';
 
 export const dynamic = 'force-dynamic';
-
-const BGS = path.join(process.cwd(), BACKGROUNDS_DIR);
-
-/** Validate and resolve a relative path within BGS, preventing directory traversal */
-function safePath(relativePath: string): string | null {
-  const resolved = path.resolve(BGS, relativePath);
-  if (!resolved.startsWith(BGS + path.sep) && resolved !== BGS) return null;
-  return resolved;
-}
 
 /**
  * Count the pictures the library lists directly inside one folder (`folder`
@@ -81,13 +71,14 @@ async function scanDirectories(
 }
 
 export const GET = withAuth(async () => {
-  await fs.mkdir(BGS, { recursive: true });
+  const root = libraryRoot();
+  await fs.mkdir(root, { recursive: true });
 
   // Count images in root
-  const rootImageCount = await countImages(BGS, '');
+  const rootImageCount = await countImages(root, '');
 
   // Scan subdirectories (max depth 2)
-  const subdirs = await scanDirectories(BGS, BGS, 1, 2);
+  const subdirs = await scanDirectories(root, root, 1, 2);
 
   const directories = [
     { name: 'All Photos', path: '', imageCount: rootImageCount },
@@ -109,21 +100,22 @@ export const POST = withAuth(async (request: NextRequest) => {
   if (!safeName) throw new LibraryMoveError(400, 'library.badName', 'Invalid directory name');
 
   // Resolve parent directory
+  const root = libraryRoot();
   let parentDir: string;
   if (parent && typeof parent === 'string') {
-    const resolved = safePath(parent);
+    const resolved = safeLibraryPath(parent);
     if (!resolved) throw new LibraryMoveError(400, 'library.badFolder', 'Invalid parent directory');
     parentDir = resolved;
   } else {
-    parentDir = BGS;
+    parentDir = root;
   }
 
   const newDirPath = path.join(parentDir, safeName);
-  const resolvedNew = safePath(path.relative(BGS, newDirPath));
+  const resolvedNew = safeLibraryPath(path.relative(root, newDirPath));
   if (!resolvedNew) throw new LibraryMoveError(400, 'library.badFolder', 'Invalid directory path');
 
   // Enforce the same depth cap as the listing API and a rename.
-  const relativeNew = path.relative(BGS, resolvedNew);
+  const relativeNew = path.relative(root, resolvedNew);
   const depth = relativeNew.split(path.sep).length;
   if (depth > MAX_FOLDER_DEPTH) {
     throw new LibraryMoveError(400, 'library.tooDeep', `Maximum folder depth is ${MAX_FOLDER_DEPTH}`, { max: MAX_FOLDER_DEPTH });
@@ -136,7 +128,7 @@ export const POST = withAuth(async (request: NextRequest) => {
 
   await fs.mkdir(resolvedNew, { recursive: true });
 
-  const relativePath = path.relative(BGS, resolvedNew);
+  const relativePath = path.relative(root, resolvedNew);
   return NextResponse.json({ path: relativePath }, { status: 201 });
 }, 'Failed to create directory');
 
@@ -157,7 +149,7 @@ export const DELETE = withAuth(async (request: NextRequest) => {
     throw new LibraryMoveError(400, 'library.badFolder', 'Cannot delete root directory');
   }
 
-  const resolved = safePath(dirPath);
+  const resolved = safeLibraryPath(dirPath);
   if (!resolved) throw new LibraryMoveError(400, 'library.badFolder', 'Invalid directory path');
 
   // Verify directory exists

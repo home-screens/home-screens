@@ -1,7 +1,11 @@
 import { getSecret, onSecretChange } from './secrets';
-import { fetchWithTimeout, SetupError, type FetchRetryOptions } from './api-utils';
+import { SetupError, type FetchRetryOptions } from './api-utils';
 import { upstreamError } from './upstream-error';
 import { forgetServiceOutcome, noteServiceOutcome } from './service-outcomes';
+import { fetchHomeServer } from './home-server-fetch';
+
+/** The header Immich reads its key from; never carried to another server by a redirect. */
+const IMMICH_KEY_HEADERS = ['x-api-key'];
 
 // -- Types matching Immich API response shapes --
 
@@ -116,10 +120,10 @@ export async function immichFetch(
   if (!cfg) throw new SetupError('Immich not configured', 'connection', 'Immich');
   let res: Response;
   try {
-    res = await fetchWithTimeout(`${cfg.url}${path}`, {
+    res = await fetchHomeServer(`${cfg.url}${path}`, {
       ...init,
       headers: { 'x-api-key': cfg.apiKey, ...init?.headers },
-    });
+    }, IMMICH_KEY_HEADERS);
   } catch (err) {
     // No answer at all: switched off, moved, or the deadline. Settings says
     // so. A request its own caller gave up on says nothing about Immich.
@@ -143,7 +147,7 @@ export async function validateImmichConnection(): Promise<{
 
   // Step 1: ping (no auth required)
   try {
-    const ping = await fetchWithTimeout(`${cfg.url}/api/server/ping`, { timeout: 5000 });
+    const ping = await fetchHomeServer(`${cfg.url}/api/server/ping`, { timeout: 5000 });
     noteServiceOutcome('immich', ping.ok);
     if (!ping.ok) return { reachable: false, authenticated: false };
   } catch {
@@ -153,10 +157,10 @@ export async function validateImmichConnection(): Promise<{
 
   // Step 2: about (validates API key)
   try {
-    const about = await fetchWithTimeout(`${cfg.url}/api/server/about`, {
+    const about = await fetchHomeServer(`${cfg.url}/api/server/about`, {
       timeout: 5000,
       headers: { 'x-api-key': cfg.apiKey },
-    });
+    }, IMMICH_KEY_HEADERS);
     // Immich answers a working key that lacks the optional `server.about`
     // permission with 403, and only a wrong key with 401. A key scoped to
     // what the wall needs is connected; it just can't say the version.
