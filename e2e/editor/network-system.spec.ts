@@ -710,7 +710,7 @@ test.describe('Defaults › System', () => {
     await expect(page.getByRole('link', { name: 'Download' }).first()).toBeVisible();
     // exact: the Full Backup section's "Restore Backup" button lives on the
     // same page now, and role-name matching is substring by default.
-    await expect(page.getByRole('button', { name: 'Restore', exact: true }).first()).toBeVisible();
+    await expect(page.getByTestId('config-backup-row').first().getByRole('button', { name: 'Restore', exact: true })).toBeVisible();
     // The pinned pre-prerelease copy says what it is, and that it is kept.
     await expect(page.getByText('last-stable-config.json')).toBeVisible();
     await expect(rows.nth(1)).toContainText('Last settings before trying early versions');
@@ -1021,8 +1021,9 @@ test.describe('Defaults › System', () => {
     // Config backup restore lives on the Backups & data page post-reorg.
     await page.goto('/editor/settings?section=defaults&page=data');
 
-    // exact: avoids the Full Backup section's "Restore Backup" button.
-    await page.getByRole('button', { name: 'Restore', exact: true }).first().click();
+    // The row's own button: a kept automatic backup on the page has a
+    // Restore button too, and so does the Full Backup section.
+    await page.getByTestId('config-backup-row').first().getByRole('button', { name: 'Restore', exact: true }).click();
 
     // Confirm dialog (ConfirmModal, mounted in the editor layout), in the
     // row's own words rather than the raw file name.
