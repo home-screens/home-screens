@@ -1,8 +1,8 @@
 import { getHostCapabilities } from '@/lib/host-capabilities';
 import { NextResponse } from 'next/server';
 import type { NextRequest } from 'next/server';
-import { getVersionInfo, getVersionTags, type VersionResponse } from '@/lib/version';
-import { parseUpdateChannel } from '@/lib/semver';
+import { getPackageVersion, getVersionInfo, getVersionTags, type VersionResponse } from '@/lib/version';
+import { checkedUpdateChannel, parseUpdateChannel } from '@/lib/semver';
 import { isUpgradeRunning } from '@/lib/upgrade';
 import { readConfig } from '@/lib/config';
 import { readFailedUpdate } from '@/lib/upgrade-failed-state';
@@ -23,7 +23,12 @@ function withoutError(state: AutoUpdateState | null): Omit<AutoUpdateState, 'err
 
 export const GET = withAuth(async (request: NextRequest) => {
   const forceCheck = request.nextUrl.searchParams.get('check') === 'true';
-  const channel = parseUpdateChannel(request.nextUrl.searchParams.get('channel'));
+  const capabilities = getHostCapabilities();
+  const channel = checkedUpdateChannel(
+    parseUpdateChannel(request.nextUrl.searchParams.get('channel')),
+    await getPackageVersion(),
+    capabilities.selfUpdate,
+  );
 
   // The schema stamped on the saved config decides whether a step back may
   // be offered (see update-policy.ts). Unreadable means unknown, never blocked.
@@ -45,7 +50,7 @@ export const GET = withAuth(async (request: NextRequest) => {
     lastFailedUpdate,
     restartNeeded,
     localSchema,
-    capabilities: getHostCapabilities(),
+    capabilities,
     autoUpdate: {
       enabled: autoSettings.enabled,
       lastRun: withoutError(autoUpdateState),

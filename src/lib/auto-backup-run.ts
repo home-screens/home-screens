@@ -304,21 +304,53 @@ async function runLocked(reason: RunReason, now: Date): Promise<RunOutcome> {
 export const REMOVAL_COPY_WINDOW_MS = 10 * 60_000;
 
 /**
+ * How long a removal waits for a backup that is already running. Its copy is
+ * written within seconds, or a minute or so with pictures; what can hold the
+ * lock longer is an upload to the storage folder, and the removal does not
+ * wait minutes on that.
+ */
+export const REMOVAL_COPY_WAIT_MS = 60_000;
+const REMOVAL_COPY_POLL_MS = 250;
+
+/** Whether the newest copy on the hub is close enough to `now` to stand for one taken now. */
+async function hasCopyNear(now: Date): Promise<boolean> {
+  const newest = (await listAutoBackups())[0];
+  return !!newest && Math.abs(now.getTime() - Date.parse(newest.savedAt)) < REMOVAL_COPY_WINDOW_MS;
+}
+
+/**
  * Save one copy on the hub before a person, a group or a list is removed,
  * whether or not automatic backups are switched on, so "Removed the wrong
  * one" has a way back. Settings and family data only: no pictures, and
  * nothing is sent to the storage folder, so the removal does not wait on a
  * slow upload. The schedule's own record is left alone.
  *
+ * A backup already running is waited for, not skipped: the removal waits
+ * here, so the copy that backup writes holds what is about to go and stands
+ * for this one. An update in progress does not stop it either. The copy is
+ * written whole or not at all, and the update's own snapshot holds only the
+ * settings, so without it a removal during an update would have no copy.
+ *
  * Never throws and never stops the removal: with no room for a copy, the
  * person still asked for the thing to go.
  */
-export async function saveCopyBeforeRemoval(what: 'person' | 'group' | 'list', now: Date = new Date()): Promise<void> {
-  if (lock.running || isUpgradeRunning()) return;
+export async function saveCopyBeforeRemoval(
+  what: 'person' | 'group' | 'list',
+  { now = new Date(), waitMs = REMOVAL_COPY_WAIT_MS }: { now?: Date; waitMs?: number } = {},
+): Promise<void> {
+  const giveUpAt = Date.now() + waitMs;
+  while (lock.running) {
+    if (await hasCopyNear(now)) return;
+    if (Date.now() >= giveUpAt) {
+      log.warn(`Could not save a copy before a ${what} was removed: another backup was still running`);
+      audit({ action: 'auto_backup', result: 'failed', reason: 'before-removal', code: 'busy' });
+      return;
+    }
+    await new Promise((resolve) => setTimeout(resolve, REMOVAL_COPY_POLL_MS));
+  }
   lock.running = true;
   try {
-    const newest = (await listAutoBackups())[0];
-    if (newest && Math.abs(now.getTime() - Date.parse(newest.savedAt)) < REMOVAL_COPY_WINDOW_MS) return;
+    if (await hasCopyNear(now)) return;
     const config = await readConfig();
     const settings = resolveAutoBackupSettings(config.settings?.autoBackup);
     const written = await saveCopy(now, settings.includeKeys, 'off', settings.keep, config.settings?.timezone);

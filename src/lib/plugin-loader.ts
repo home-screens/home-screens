@@ -1,5 +1,4 @@
 import type { ComponentType } from 'react';
-import { awaitingPluginNames } from '@/lib/plugin-awaiting';
 import type { PluginManifest, InstalledPlugin, PluginConfigSectionProps, StateProviderProps, SearchStateKeys } from '@/types/plugins';
 import type { ProvidedStateKey } from '@/lib/shared-state-types';
 import { usePluginStore } from '@/stores/plugin-store';
@@ -325,7 +324,7 @@ async function fetchEnabledPlugins(): Promise<InstalledPlugin[] | null> {
     const res = await displayFetch('/api/plugins/installed');
     if (!res.ok) return null;
     const data = await res.json();
-    usePluginStore.getState().setAwaitingPlugins(awaitingPluginNames(data.awaiting));
+    usePluginStore.getState().setUnloadedPlugins(data);
     return (data.plugins ?? []).filter((p: InstalledPlugin) => p.enabled);
   } catch {
     return null;

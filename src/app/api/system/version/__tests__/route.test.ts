@@ -17,6 +17,7 @@ vi.mock('@/lib/auth', () => ({
 vi.mock('@/lib/version', () => ({
   getVersionInfo: vi.fn(),
   getVersionTags: vi.fn(),
+  getPackageVersion: vi.fn(async () => '1.17.0-beta.1'),
 }));
 
 vi.mock('@/lib/upgrade', () => ({
@@ -44,7 +45,7 @@ vi.mock('@/lib/restart-needed-state', () => ({
 
 import { NextRequest } from 'next/server';
 import { GET } from '../route';
-import { getVersionInfo, getVersionTags } from '@/lib/version';
+import { getPackageVersion, getVersionInfo, getVersionTags } from '@/lib/version';
 import { isUpgradeRunning } from '@/lib/upgrade';
 import { readAutoUpdateState } from '@/lib/auto-update-state';
 import { readRestartNeeded } from '@/lib/restart-needed-state';
@@ -115,6 +116,20 @@ describe('GET /api/system/version', () => {
     expect(mockInfo).toHaveBeenCalledWith({ force: false, channel: 'stable', localSchema: 13 });
     await GET(getRequest('?channel=canary'));
     expect(mockInfo).toHaveBeenLastCalledWith({ force: false, channel: 'stable', localSchema: 13 });
+  });
+
+  it('checks the kind of version a Docker image runs, whatever channel was saved', async () => {
+    vi.stubEnv('HS_INSTALL_TYPE', 'docker');
+    try {
+      await GET(getRequest('?channel=stable'));
+      expect(mockInfo).toHaveBeenLastCalledWith({ force: false, channel: 'beta', localSchema: 13 });
+      expect(mockTags).toHaveBeenLastCalledWith({ force: false, channel: 'beta' });
+      vi.mocked(getPackageVersion).mockResolvedValueOnce('1.17.0');
+      await GET(getRequest('?channel=nightly'));
+      expect(mockInfo).toHaveBeenLastCalledWith({ force: false, channel: 'stable', localSchema: 13 });
+    } finally {
+      vi.unstubAllEnvs();
+    }
   });
 
   it('reports the automatic update setting and last run, without the raw error', async () => {

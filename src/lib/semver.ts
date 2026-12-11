@@ -100,6 +100,18 @@ export function channelIncludes(channel: UpdateChannel, version: string): boolea
 }
 
 /**
+ * The channel an update check looks in. An install that updates itself
+ * follows the household's choice. One that cannot runs whatever image it
+ * was given and shows no choice, so the image's own kind is the choice: a
+ * `beta` image hears of newer betas and of the release after them, a
+ * `latest` image only of releases. A channel saved on a Pi and restored
+ * here says nothing about the image and is not used.
+ */
+export function checkedUpdateChannel(chosen: UpdateChannel, runningVersion: string, selfUpdate: boolean): UpdateChannel {
+  return selfUpdate ? chosen : classifyVersion(runningVersion);
+}
+
+/**
  * Coerce a stored or query-string channel to a known one; anything else is
  * stable. The two-channel era's `dev` value is rewritten to `rc` on disk by
  * the v12 settings migration, so it needs no special case here.

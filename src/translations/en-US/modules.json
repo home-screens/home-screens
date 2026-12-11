@@ -1668,6 +1668,7 @@
     "locationNotSet": "Location not set",
     "pluginNeeded": "This card needs its plugin again. Open the editor to put it back.",
     "pluginNeededNamed": "This card needs its plugin again: {name}. Open the editor to put it back.",
+    "pluginSwitchedOff": "This card's plugin is turned off. Ask a grown-up to turn it on in the editor.",
     "moduleFailed": "This item could not be shown.",
     "setLocationLink": "Set your location",
     "setLocationInEditor": "Set your location in the editor",

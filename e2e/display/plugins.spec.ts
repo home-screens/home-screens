@@ -92,6 +92,24 @@ test('an installed plugin renders on the display', async ({ page, request }) => 
   await expect(page.getByText('PLUGIN RENDER OK')).toBeVisible();
 });
 
+test('a card whose plugin is turned off says so, and draws again once it is turned on', async ({ page, request }) => {
+  await putConfig(request, baseConfig({
+    screens: [makeScreen('s1', 'S1', [pluginModule({ label: 'PLUGIN RENDER OK' })])],
+  }));
+  const off = await request.patch('/api/plugins/install', { data: { pluginId: FIXTURE_PLUGIN_ID, enabled: false } });
+  expect(off.ok()).toBe(true);
+  await page.goto('/display');
+
+  await expect(page.getByText("This card's plugin is turned off. Ask a grown-up to turn it on in the editor.")).toBeVisible();
+  await expect(page.getByText('needs its plugin again', { exact: false })).toHaveCount(0);
+
+  // The wall's own poll notices the switch; no reload.
+  const on = await request.patch('/api/plugins/install', { data: { pluginId: FIXTURE_PLUGIN_ID, enabled: true } });
+  expect(on.ok()).toBe(true);
+  await expect(page.getByText('PLUGIN RENDER OK')).toBeVisible({ timeout: 20_000 });
+  await expect(page.getByText("This card's plugin is turned off.", { exact: false })).toHaveCount(0);
+});
+
 test('a plugin-published state key gates a conditioned module', async ({ page, request }) => {
   const gated = textModule('CONDITIONED CONTENT', {
     id: 'gated',

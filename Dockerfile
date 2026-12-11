@@ -1,10 +1,13 @@
 # syntax=docker/dockerfile:1.7
 
-# Community Docker image for running the Home Screens server off a Raspberry Pi.
-# The server, editor, /remote and browser displays work. Pi features do not:
-# in-app updates, restart and reboot, WiFi and hostname, screen power and
-# rotation, Pi hardware readings. Update by pulling the image.
-# See "Running in Docker" in README.md.
+# The Home Screens hub as a Docker image, for a home server or NAS. Published
+# per release by .github/workflows/publish-container.yml.
+# The server, editor, /remote and browser displays work, and so does
+# restarting Home Screens (the process exits and the container's restart
+# setting brings it back). What belongs to the computer does not: in-app
+# updates, rebooting, WiFi and hostname, screen power and rotation, Pi
+# hardware readings (src/lib/host-capabilities.ts). Update by pulling the
+# image. See "Running in Docker" in README.md and homescreens.dev/docs/docker.
 
 # The base image is named by its digest so every build starts from the same
 # files on both platforms. Dependabot moves the digest when the image is

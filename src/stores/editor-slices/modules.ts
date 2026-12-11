@@ -184,7 +184,6 @@ export function createModuleSlice(
     // back for one an older version let out of place.
     moveModule: (screenId, moduleId, position, opts) => {
       if (refusedByLock(get, screenId, moduleId)) return;
-      if (refusedByLock(get, screenId, moduleId)) return;
       const { selectedDisplayId } = get();
       if (fillCanvasInstead(get, mutateConfig, screenId, moduleId)) return;
       mutateConfig((config) => {
@@ -220,7 +219,6 @@ export function createModuleSlice(
     },
 
     resizeModule: (screenId, moduleId, size) => {
-      if (refusedByLock(get, screenId, moduleId)) return;
       if (refusedByLock(get, screenId, moduleId)) return;
       const { selectedDisplayId } = get();
       if (fillCanvasInstead(get, mutateConfig, screenId, moduleId)) return;

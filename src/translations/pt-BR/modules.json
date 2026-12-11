@@ -1676,6 +1676,7 @@
     "locationNotSet": "Localização não definida",
     "pluginNeeded": "Este cartão precisa do plugin dele de novo. Abra o editor para trazê-lo de volta.",
     "pluginNeededNamed": "Este cartão precisa do plugin dele de novo: {name}. Abra o editor para trazê-lo de volta.",
+    "pluginSwitchedOff": "O plugin deste cartão está desativado. Peça a um adulto para ativá-lo no editor.",
     "moduleFailed": "Não foi possível mostrar este item.",
     "setLocationLink": "Definir sua localização",
     "setLocationInEditor": "Defina sua localização no editor",

@@ -1676,6 +1676,7 @@
     "locationNotSet": "Ubicación no establecida",
     "pluginNeeded": "A esta tarjeta le falta su plugin. Abre el editor para volver a instalarlo.",
     "pluginNeededNamed": "A esta tarjeta le falta su plugin: {name}. Abre el editor para volver a instalarlo.",
+    "pluginSwitchedOff": "El plugin de esta tarjeta está desactivado. Pide a una persona mayor que lo active en el editor.",
     "moduleFailed": "No se pudo mostrar este elemento.",
     "setLocationLink": "Indicar tu ubicación",
     "setLocationInEditor": "Indica tu ubicación en el editor",

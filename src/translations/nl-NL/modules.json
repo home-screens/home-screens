@@ -1668,6 +1668,7 @@
     "locationNotSet": "Locatie niet ingesteld",
     "pluginNeeded": "Deze kaart mist zijn plugin. Open de editor om die terug te zetten.",
     "pluginNeededNamed": "Deze kaart mist zijn plugin: {name}. Open de editor om die terug te zetten.",
+    "pluginSwitchedOff": "De plugin van deze kaart is uitgeschakeld. Vraag een volwassene om die in de editor in te schakelen.",
     "moduleFailed": "Dit onderdeel kon niet worden getoond.",
     "setLocationLink": "Locatie instellen",
     "setLocationInEditor": "Stel in de editor je locatie in",

@@ -11,6 +11,7 @@ import { snapshotConsoleBuffer } from '@/lib/console-buffer';
 import { sharedStateStore } from '@/lib/shared-state-store';
 import { providerHealthStore } from '@/lib/provider-health-store';
 import type { BrowserStats } from '@/lib/hardware-stats';
+import { chromiumVersionFromUserAgent } from '@/lib/wall-browser-floor';
 import { useAlertStore, type DisplayAlert } from '@/stores/alert-store';
 import { getShowingTimerSession, subscribeTimerPresence } from '@/lib/timer-presence';
 import { dispatchModuleCommand } from '@/hooks/useModuleCommand';
@@ -60,12 +61,6 @@ function shownRecipeMeal(raw: unknown): SavedMeal | null {
   return meal as unknown as SavedMeal;
 }
 
-/** Extract the Chromium version from a UA string, or null if not Chromium. */
-function parseChromiumVersion(ua: string): string | null {
-  const m = /Chrome\/([0-9.]+)/.exec(ua);
-  return m ? m[1] : null;
-}
-
 // Module-level cache for the WebGL renderer string. It's static for the
 // lifetime of a Chromium tab, and Chromium caps live WebGL contexts at ~16 —
 // a 30s reporter cadence would churn through the cap over hours and could
@@ -98,7 +93,7 @@ function currentBrowserStats(): BrowserStats | undefined {
   const nav = navigator as Navigator & { deviceMemory?: number; hardwareConcurrency?: number };
   return {
     userAgent: nav.userAgent ?? 'unknown',
-    chromiumVersion: parseChromiumVersion(nav.userAgent ?? ''),
+    chromiumVersion: chromiumVersionFromUserAgent(nav.userAgent ?? ''),
     viewportWidth: window.innerWidth,
     viewportHeight: window.innerHeight,
     devicePixelRatio: window.devicePixelRatio || 1,

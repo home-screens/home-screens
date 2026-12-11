@@ -1676,6 +1676,7 @@
     "locationNotSet": "Lieu non défini",
     "pluginNeeded": "Il manque le plugin de cette carte. Ouvre l'éditeur pour le remettre.",
     "pluginNeededNamed": "Il manque le plugin de cette carte : {name}. Ouvre l'éditeur pour le remettre.",
+    "pluginSwitchedOff": "Le plugin de cette carte est désactivé. Demande à un adulte de l'activer dans l'éditeur.",
     "moduleFailed": "Cet élément n’a pas pu être affiché.",
     "setLocationLink": "Indique ton lieu",
     "setLocationInEditor": "Définis ton lieu dans l'éditeur",

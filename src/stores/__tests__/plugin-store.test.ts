@@ -275,3 +275,43 @@ describe('plugin-store shared-state cleanup', () => {
     expect(mockDeregisterFetchKey).toHaveBeenCalledWith('plugin:foo');
   });
 });
+
+describe('plugin-store setUnloadedPlugins', () => {
+  const installed = {
+    plugins: [
+      { id: 'radar', moduleType: 'radar', enabled: false },
+      { id: 'clock-plus', moduleType: 'clock-plus', enabled: true },
+    ],
+    awaiting: [{ moduleType: 'tides', name: 'Tide Times' }],
+  };
+
+  it('keeps the turned-off plugins apart from the ones a restore is waiting for', () => {
+    usePluginStore.getState().setUnloadedPlugins(installed);
+    const { switchedOffPlugins, awaitingPlugins } = usePluginStore.getState();
+    expect([...switchedOffPlugins]).toEqual(['plugin:radar']);
+    expect([...awaitingPlugins]).toEqual([['plugin:tides', 'Tide Times']]);
+  });
+
+  it('keeps both references when the answer has not changed, so cards do not redraw', () => {
+    usePluginStore.getState().setUnloadedPlugins(installed);
+    const before = usePluginStore.getState();
+    usePluginStore.getState().setUnloadedPlugins(structuredClone(installed));
+    const after = usePluginStore.getState();
+    expect(after.switchedOffPlugins).toBe(before.switchedOffPlugins);
+    expect(after.awaitingPlugins).toBe(before.awaitingPlugins);
+  });
+
+  it('forgets a plugin once it is turned back on', () => {
+    usePluginStore.getState().setUnloadedPlugins(installed);
+    const awaiting = usePluginStore.getState().awaitingPlugins;
+    usePluginStore.getState().setUnloadedPlugins({ ...installed, plugins: [{ id: 'radar', moduleType: 'radar', enabled: true }] });
+    expect(usePluginStore.getState().switchedOffPlugins.size).toBe(0);
+    expect(usePluginStore.getState().awaitingPlugins).toBe(awaiting);
+  });
+
+  it('reads a malformed answer as nothing unloaded', () => {
+    usePluginStore.getState().setUnloadedPlugins({ plugins: 'nope', awaiting: null });
+    expect(usePluginStore.getState().switchedOffPlugins.size).toBe(0);
+    expect(usePluginStore.getState().awaitingPlugins.size).toBe(0);
+  });
+});

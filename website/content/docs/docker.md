@@ -30,7 +30,7 @@ The image is `ghcr.io/home-screens/home-screens`, for Intel and AMD computers (a
 | Tag | What you get |
 |---|---|
 | `latest` | Normal releases |
-| `rc`, `beta` | Early versions, for people who like to try things first. The editor only tells you about normal releases; `docker compose pull` gets the newest early one |
+| `rc`, `beta` | Early versions, for people who like to try things first. The editor tells you when a newer one is out; see [Update](#update) |
 | A number, such as `1.18.0` | That version until you change it |
 
 ## Your two folders
@@ -79,6 +79,8 @@ Copy `data` and `backgrounds` somewhere safe first. Then:
 docker compose pull
 docker compose up -d
 ```
+
+On the `beta` or `rc` tag, the editor also tells you when the next kind of version is out: a release candidate after the betas, then the normal release. `docker compose pull` doesn't move you to it. Change the tag in the compose file to `rc` or `latest` first.
 
 Your settings bring themselves up to date the first time the new version starts. Don't go back to an older version without putting the copy back: an older version can't always read what a newer one saved. If you do, Home Screens says so, keeps showing your screens and refuses to change your settings until you get the newer version again or put the copy back.
 

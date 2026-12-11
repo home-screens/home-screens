@@ -719,7 +719,7 @@ Renames, recolours or changes the repeat (`name`, `color`, `repeat`, `repeatDay`
 
 ### DELETE /api/todo/lists/:listId
 
-Removes the list and everything on it. First the hub saves a backup among its automatic backups (no pictures, not sent to the storage folder), whether or not automatic backups are on, unless one was saved in the last ten minutes or another backup or an update is running. The delete goes ahead even if that backup cannot be saved. `PUT /api/family` with a non-empty `removedIds`, and a `PUT /api/family/groups` that drops a group, do the same. Requires a valid session.
+Removes the list and everything on it. First the hub saves a backup among its automatic backups (no pictures, not sent to the storage folder), whether or not automatic backups are on, unless one was saved in the last ten minutes. When another backup is running, the hub waits up to a minute for it and lets its copy count. The delete goes ahead even if no backup can be saved. `PUT /api/family` with a non-empty `removedIds`, and a `PUT /api/family/groups` that drops a group, do the same. Requires a valid session.
 
 ### POST /api/todo/lists/:listId/items
 

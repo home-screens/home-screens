@@ -36,7 +36,7 @@ vi.mock('@/stores/plugin-store', () => ({
     getState: () => ({
       loadPlugins,
       setPluginSettingsMap,
-      setAwaitingPlugins: vi.fn(),
+      setUnloadedPlugins: vi.fn(),
       pluginSettings: new Map(),
     }),
   },

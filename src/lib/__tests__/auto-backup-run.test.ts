@@ -346,6 +346,20 @@ describe('sending a copy to the storage folder', () => {
     expect(isAutoBackupRunning()).toBe(false);
   });
 
+  it('lets a removal go ahead without a copy when an upload holds the lock past the wait', async () => {
+    mocks.uploadFile.mockResolvedValueOnce({ ok: false, code: 'unreachable', detail: 'ECONNREFUSED' });
+    await runAutoBackup({ reason: 'schedule', now: new Date('2026-11-16T09:00:00Z') });
+    let finish: (outcome: unknown) => void = () => {};
+    mocks.uploadFile.mockImplementationOnce(() => new Promise((resolve) => { finish = resolve; }));
+    const retry = retryPendingUpload(new Date('2026-11-16T10:00:00Z'));
+    await vi.waitFor(() => expect(mocks.uploadFile).toHaveBeenCalledTimes(2));
+    await expect(saveCopyBeforeRemoval('person', { waitMs: 300 })).resolves.toBeUndefined();
+    expect(await folderNames()).toHaveLength(1);
+    finish({ ok: true });
+    await retry;
+    expect(isAutoBackupRunning()).toBe(false);
+  });
+
   it('lets the lock go when a retry finds nothing to send', async () => {
     await retryPendingUpload(new Date('2026-11-16T10:00:00Z'));
     expect(isAutoBackupRunning()).toBe(false);
@@ -389,7 +403,7 @@ describe('saveCopyBeforeRemoval', () => {
 
   it('saves another once the last copy is older than the window, inside "Keep the last"', async () => {
     await configure({ keep: 1 });
-    await saveCopyBeforeRemoval('group', new Date('2026-11-16T09:00:00Z'));
+    await saveCopyBeforeRemoval('group', { now: new Date('2026-11-16T09:00:00Z') });
     const [first] = await folderNames();
     await age(REMOVAL_COPY_WINDOW_MS + 60_000);
     await saveCopyBeforeRemoval('group');
@@ -406,9 +420,28 @@ describe('saveCopyBeforeRemoval', () => {
     expect(isAutoBackupRunning()).toBe(false);
   });
 
-  it('stands aside during an update', async () => {
+  it('still saves a copy while an update is being installed', async () => {
     mocks.isUpgradeRunning.mockReturnValue(true);
     await saveCopyBeforeRemoval('person');
-    expect(await folderNames()).toEqual([]);
+    expect(await folderNames()).toHaveLength(1);
+    expect(isAutoBackupRunning()).toBe(false);
+  });
+
+  it('waits for a backup already running and lets its copy stand for this one', async () => {
+    await configure({ pictures: 'off' });
+    const run = runAutoBackup({ reason: 'manual' });
+    expect(isAutoBackupRunning()).toBe(true);
+    await saveCopyBeforeRemoval('person');
+    expect(await folderNames()).toHaveLength(1);
+    expect(await run).toMatchObject({ ran: true, ok: true });
+    expect(await folderNames()).toHaveLength(1);
+  });
+
+  it('saves its own copy when the backup it waited for wrote none', async () => {
+    mocks.freeBytes.mockResolvedValueOnce(1024);
+    const run = runAutoBackup({ reason: 'manual' });
+    await saveCopyBeforeRemoval('list');
+    expect(await run).toMatchObject({ ran: true, ok: false });
+    expect(await folderNames()).toHaveLength(1);
   });
 });

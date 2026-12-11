@@ -9,6 +9,7 @@ import { pluginStatePrefix } from '@/lib/plugin-state-keys';
 import { providerHealthStore } from '@/lib/provider-health-store';
 import type { ModuleType } from '@/types/config';
 import { logger } from '@/lib/logger';
+import { awaitingPluginNames, switchedOffPluginTypes } from '@/lib/plugin-awaiting';
 
 const log = logger('plugin-store');
 
@@ -44,6 +45,12 @@ interface PluginState {
    * here. From the same `/api/plugins/installed` payload as the settings.
    */
   awaitingPlugins: Map<string, string>;
+  /**
+   * Module types of installed plugins that are switched off, so their empty
+   * cards say so instead of asking for the plugin again. From the same
+   * payload as `awaitingPlugins`.
+   */
+  switchedOffPlugins: Set<string>;
 
   /**
    * Fetch installed plugins → load bundles → register in module registry.
@@ -65,8 +72,11 @@ interface PluginState {
   ) => void;
   /** Replace the plugin-settings map (loadAllPlugins pass or settings-only update) */
   setPluginSettingsMap: (settings: Map<string, Record<string, unknown>>) => void;
-  /** Replace the waiting list, keeping the old map when nothing changed. */
-  setAwaitingPlugins: (awaiting: Map<string, string>) => void;
+  /**
+   * Refresh `awaitingPlugins` and `switchedOffPlugins` from an
+   * `/api/plugins/installed` answer, keeping each old value when it did not change.
+   */
+  setUnloadedPlugins: (installed: { awaiting?: unknown; plugins?: unknown }) => void;
   /** Remove a plugin from reactive state and module registry */
   unregisterPlugin: (moduleType: string) => void;
   /**
@@ -92,6 +102,7 @@ export const usePluginStore = create<PluginState>((set, get) => ({
   errors: new Map(),
   pluginSettings: new Map(),
   awaitingPlugins: new Map(),
+  switchedOffPlugins: new Set(),
 
   loadPlugins: async (surface) => {
     // If already loading, mark a reload pending and return the existing
@@ -138,10 +149,17 @@ export const usePluginStore = create<PluginState>((set, get) => ({
     set({ pluginSettings: settings });
   },
 
-  setAwaitingPlugins: (awaiting) => {
-    const current = get().awaitingPlugins;
-    const same = current.size === awaiting.size && [...awaiting].every(([type, name]) => current.get(type) === name);
-    if (!same) set({ awaitingPlugins: awaiting });
+  setUnloadedPlugins: (installed) => {
+    const awaiting = awaitingPluginNames(installed.awaiting);
+    const switchedOff = switchedOffPluginTypes(installed.plugins);
+    const { awaitingPlugins, switchedOffPlugins } = get();
+    const sameAwaiting = awaitingPlugins.size === awaiting.size && [...awaiting].every(([type, name]) => awaitingPlugins.get(type) === name);
+    const sameSwitchedOff = switchedOffPlugins.size === switchedOff.size && [...switchedOff].every((type) => switchedOffPlugins.has(type));
+    if (sameAwaiting && sameSwitchedOff) return;
+    set({
+      awaitingPlugins: sameAwaiting ? awaitingPlugins : awaiting,
+      switchedOffPlugins: sameSwitchedOff ? switchedOffPlugins : switchedOff,
+    });
   },
 
   unregisterPlugin: (moduleType) => {

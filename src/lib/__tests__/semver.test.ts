@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { channelIncludes, classifyVersion, compareSemver, isPrerelease, parseUpdateChannel } from '../semver';
+import { channelIncludes, checkedUpdateChannel, classifyVersion, compareSemver, isPrerelease, parseUpdateChannel } from '../semver';
 
 describe('isPrerelease', () => {
   it('returns false for stable versions', () => {
@@ -180,5 +180,18 @@ describe('compareSemver across nightly stamps', () => {
     expect(compareSemver('1.13.0-beta.2', '1.13.0-rc.1')).toBeLessThan(0);
     expect(compareSemver('1.13.0-beta.2', '1.13.0')).toBeLessThan(0);
     expect(compareSemver('1.13.0-beta.2', '1.13.0-beta.1')).toBeGreaterThan(0);
+  });
+});
+
+describe('checkedUpdateChannel', () => {
+  it('follows the household on an install that updates itself', () => {
+    expect(checkedUpdateChannel('nightly', '1.17.0', true)).toBe('nightly');
+    expect(checkedUpdateChannel('stable', '1.17.0-beta.1', true)).toBe('stable');
+  });
+
+  it('follows the image on an install that cannot update itself', () => {
+    expect(checkedUpdateChannel('stable', '1.17.0-beta.1', false)).toBe('beta');
+    expect(checkedUpdateChannel('stable', '1.17.0-rc.2', false)).toBe('rc');
+    expect(checkedUpdateChannel('nightly', '1.17.0', false)).toBe('stable');
   });
 });
