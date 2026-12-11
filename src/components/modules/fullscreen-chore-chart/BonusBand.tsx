@@ -24,13 +24,13 @@ const MAX_TILES_LANDSCAPE = 4;
  * row of four in landscape. Never fewer than that for a short list: one tile
  * stretched across the whole band put its tickets a screen away from its name.
  */
-export function bonusColumns(count: number, isLandscape: boolean): number {
+function bonusColumns(count: number, isLandscape: boolean): number {
   if (isLandscape) return MAX_TILES_LANDSCAPE;
   return count <= 4 ? 2 : 3;
 }
 
 /** How the band splits its chores into tiles shown now and the ones behind "+N more". */
-export function splitBonusTiles(items: readonly BonusItem[], isLandscape: boolean): { shown: BonusItem[]; hidden: BonusItem[] } {
+function splitBonusTiles(items: readonly BonusItem[], isLandscape: boolean): { shown: BonusItem[]; hidden: BonusItem[] } {
   const ordered = bonusDisplayOrder(items);
   const max = isLandscape ? MAX_TILES_LANDSCAPE : MAX_TILES_PORTRAIT;
   if (ordered.length <= max) return { shown: ordered, hidden: [] };

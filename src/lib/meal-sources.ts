@@ -97,7 +97,7 @@ export interface MealieCellChange {
 }
 
 /** Every Mealie entry a meal is made of: its main dish, then its courses. */
-export function planEntrySourceIds(entry: PlannedMeal | undefined): string[] {
+function planEntrySourceIds(entry: PlannedMeal | undefined): string[] {
   if (!entry) return [];
   const ids = entry.sourceId ? [entry.sourceId] : [];
   for (const c of entry.courses ?? []) if (c.sourceId) ids.push(c.sourceId);

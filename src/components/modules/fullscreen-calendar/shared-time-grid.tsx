@@ -31,7 +31,7 @@ export function formatHourLabel(h: number, timeFormat: TimeFormat, locale: strin
  * all-day band above, the legend below) so centring there slices the label
  * through the middle. Those two tuck inside the grid instead.
  */
-export function hourLabelShift(index: number, lastIndex: number): string {
+function hourLabelShift(index: number, lastIndex: number): string {
   if (index === 0) return 'translateY(0)';
   if (index === lastIndex) return 'translateY(-100%)';
   return 'translateY(-50%)';

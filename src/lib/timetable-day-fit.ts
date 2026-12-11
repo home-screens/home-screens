@@ -359,7 +359,7 @@ function stripFloorPx(input: DayFitInput, base: number): number {
   return input.inset * 2 + name + 0.2 * base + pill + 0.8 * base;
 }
 
-export function rowsGeometry(input: DayFitInput, base: number): RowsGeometry {
+function rowsGeometry(input: DayFitInput, base: number): RowsGeometry {
   const n = Math.max(1, input.rowCount);
   const headPx = Math.max((input.hasShortDay ? HEAD_EM.short : HEAD_EM.plain) * base, headFloorPx(input, base));
   const stripPx = Math.max(STRIP_EM * base, stripFloorPx(input, base));
@@ -383,7 +383,7 @@ export function rowsGeometry(input: DayFitInput, base: number): RowsGeometry {
   };
 }
 
-export function columnsGeometry(input: DayFitInput, base: number): ColumnsGeometry {
+function columnsGeometry(input: DayFitInput, base: number): ColumnsGeometry {
   const n = Math.max(1, input.rowCount);
   const headPx = Math.max(COLS.headEm * base, input.inset * 2 + 0.92 * base * 1.3);
   // The ruler is its own card, so its padding sits either side of the hour

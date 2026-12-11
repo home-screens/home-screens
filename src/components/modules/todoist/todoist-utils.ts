@@ -127,7 +127,7 @@ type TodoistDue = NonNullable<TodoistTask['due']>;
  * floating time is the household's own wall clock, so it is read in
  * `timezone`; a pinned time already names its instant.
  */
-export function dueInstant(due: TodoistDue, timezone?: string): Date | null {
+function dueInstant(due: TodoistDue, timezone?: string): Date | null {
   if (!due.datetime) return null;
   const at = parseDateInTZ(due.datetime, timezone);
   return Number.isNaN(at.getTime()) ? null : at;

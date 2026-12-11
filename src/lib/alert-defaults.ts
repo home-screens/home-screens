@@ -7,7 +7,7 @@ import type { AlertType } from '@/types/config';
  */
 
 /** Per-type lengths in ms, used while the household's own default is 0. Urgent stays until dismissed. */
-export const ALERT_TYPE_DEFAULT_MS: Record<AlertType, number> = {
+const ALERT_TYPE_DEFAULT_MS: Record<AlertType, number> = {
   info: 10_000,
   warning: 30_000,
   urgent: 0, // 0 = stays until dismissed

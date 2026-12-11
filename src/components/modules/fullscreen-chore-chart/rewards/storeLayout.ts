@@ -6,20 +6,20 @@
  */
 
 export const CARD_NAME_PX = 30;
-export const CARD_DESC_PX = 22;
-export const CARD_COST_PX = 24;
-export const CARD_PILL_TEXT_PX = 24;
-export const CARD_HERO_PX = 72;
+const CARD_DESC_PX = 22;
+const CARD_COST_PX = 24;
+const CARD_PILL_TEXT_PX = 24;
+const CARD_HERO_PX = 72;
 export const PILL_MIN_PX = 56;
 /** The card name never shrinks below this, whatever the panel. */
 export const CARD_NAME_FLOOR_PX = 20;
 /** Cards may grow past their content by this much when there is headroom. */
-export const CARD_STRETCH_MAX = 1.1;
+const CARD_STRETCH_MAX = 1.1;
 
-export const FEED_HEADING_PX = 22;
-export const FEED_ROW_PX = 24;
-export const FEED_TIME_PX = 20;
-export const FEED_MAX_ROWS = 10;
+const FEED_HEADING_PX = 22;
+const FEED_ROW_PX = 24;
+const FEED_TIME_PX = 20;
+const FEED_MAX_ROWS = 10;
 
 export interface CardMetrics {
   /** Shrink applied to the t-sized text, 1 at the authored size. */
@@ -93,12 +93,12 @@ export function pickColumns(count: number, isLandscape: boolean): number {
   return count <= 6 ? 2 : 3;
 }
 
-export function maxColumns(isLandscape: boolean): number {
+function maxColumns(isLandscape: boolean): number {
   return isLandscape ? 4 : 3;
 }
 
 /** Rough line count for `text` at `fontSize` in `width`, capped at `maxLines`. */
-export function estimateLines(text: string, fontSize: number, width: number, maxLines: number): number {
+function estimateLines(text: string, fontSize: number, width: number, maxLines: number): number {
   if (!text) return 0;
   const charWidth = fontSize * 0.55;
   const lines = Math.ceil((text.length * charWidth) / Math.max(1, width));

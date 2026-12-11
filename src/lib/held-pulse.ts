@@ -12,7 +12,7 @@
  * where a held value does not change).
  */
 
-export const PULSE_UPDATES_PER_SECOND = 12;
+const PULSE_UPDATES_PER_SECOND = 12;
 
 export interface HeldPulse {
   /** Opacity at the start and end of each cycle. */

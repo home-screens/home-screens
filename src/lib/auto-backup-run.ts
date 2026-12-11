@@ -309,7 +309,7 @@ export const REMOVAL_COPY_WINDOW_MS = 10 * 60_000;
  * lock longer is an upload to the storage folder, and the removal does not
  * wait minutes on that.
  */
-export const REMOVAL_COPY_WAIT_MS = 60_000;
+const REMOVAL_COPY_WAIT_MS = 60_000;
 const REMOVAL_COPY_POLL_MS = 250;
 
 /** Whether the newest copy on the hub is close enough to `now` to stand for one taken now. */
@@ -366,7 +366,7 @@ export async function saveCopyBeforeRemoval(
 }
 
 /** A failed upload waits this long before the scheduler sends it again. */
-export const OFFSITE_RETRY_MINUTES = 60;
+const OFFSITE_RETRY_MINUTES = 60;
 
 /**
  * Send the newest copy again after a failed upload, an hour after the last

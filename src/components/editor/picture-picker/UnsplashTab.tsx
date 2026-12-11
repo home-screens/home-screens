@@ -16,7 +16,7 @@ import type { PickerTabProps } from './types';
  * Holidays and Birthday are here because Countdown events and Image modules
  * open this window, and they are mostly birthdays and holidays.
  */
-export const UNSPLASH_IDEAS = [
+const UNSPLASH_IDEAS = [
   { key: 'nature', query: 'nature landscape' },
   { key: 'mountains', query: 'mountains scenic' },
   { key: 'ocean', query: 'ocean sea coast' },

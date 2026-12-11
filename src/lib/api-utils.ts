@@ -21,7 +21,7 @@ const log = logger('api');
  * English sentence for logs and the API docs; a phone or editor shows its
  * own words for `code` (`refusalText` in `hub-request.ts`).
  */
-export function refusalResponse(error: RefusalError): NextResponse {
+function refusalResponse(error: RefusalError): NextResponse {
   return NextResponse.json(refusalBody(error), { status: error.status });
 }
 
@@ -97,7 +97,7 @@ export class SetupError extends Error {
   }
 }
 
-export function setupErrorResponse(
+function setupErrorResponse(
   message: string,
   needs: SetupNeed,
   service: string,
@@ -952,7 +952,7 @@ export function execErrorMessage(err: unknown, fallback: string): string {
 }
 
 /** What a failed `execFile` printed to stderr, when it printed anything. */
-export function execStderr(err: unknown): string | undefined {
+function execStderr(err: unknown): string | undefined {
   if (!err || typeof err !== 'object' || !('stderr' in err)) return undefined;
   const text = String((err as { stderr: unknown }).stderr).trim();
   return text || undefined;

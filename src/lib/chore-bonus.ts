@@ -91,7 +91,7 @@ function localDayOf(iso: string): string {
  * The first day whose finished completions still count on `date`, or null for
  * a chore that stays done until a grown-up puts it back.
  */
-export function bonusPeriodStart(chore: BonusChore, date: string): string | null {
+function bonusPeriodStart(chore: BonusChore, date: string): string | null {
   switch (chore.bonus.comesBack) {
     case 'daily': return date;
     case 'weekly': return mondayOf(date);
@@ -312,7 +312,7 @@ export function grabState(
  * finished or let go. A chore not on today (a Monday-and-Tuesday one, seen on
  * Wednesday) is still finished from its own days.
  */
-export function roundIsToday(chore: BonusChore, date: string, today: string): boolean {
+function roundIsToday(chore: BonusChore, date: string, today: string): boolean {
   return date < today && sameRound(chore, date, today) && bonusShowsOn(chore, today);
 }
 
@@ -381,7 +381,7 @@ export function resolveBonusFor(
  * not show up today is not counted: its grab may still be theirs, but nothing
  * on screen today would let them finish it or let it go.
  */
-export function grabsHeldBy(
+function grabsHeldBy(
   memberId: string,
   chores: readonly ChoreDefinition[],
   today: string,
@@ -489,7 +489,7 @@ export function checkBonusComplete(
  * a tick ends the chore's grabs. Ticking an earlier round (yesterday's daily
  * chore) leaves today's grab alone.
  */
-export function tickEndsGrabs(chore: BonusChore, date: string, today: string): boolean {
+function tickEndsGrabs(chore: BonusChore, date: string, today: string): boolean {
   return chore.bonus.claim === 'first' && sameRound(chore, date, today);
 }
 

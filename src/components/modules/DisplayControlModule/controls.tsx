@@ -21,22 +21,22 @@ const iconProps = (size: number) => ({
   'aria-hidden': true,
 });
 
-export const PrevIcon = ({ size = 36 }: { size?: number }) => (
+const PrevIcon = ({ size = 36 }: { size?: number }) => (
   <svg {...iconProps(size)}><path d="M15 19l-7-7 7-7" /></svg>
 );
-export const NextIcon = ({ size = 36 }: { size?: number }) => (
+const NextIcon = ({ size = 36 }: { size?: number }) => (
   <svg {...iconProps(size)}><path d="M9 5l7 7-7 7" /></svg>
 );
-export const UpIcon = ({ size = 36 }: { size?: number }) => (
+const UpIcon = ({ size = 36 }: { size?: number }) => (
   <svg {...iconProps(size)}><path d="M5 15l7-7 7 7" /></svg>
 );
-export const DownIcon = ({ size = 36 }: { size?: number }) => (
+const DownIcon = ({ size = 36 }: { size?: number }) => (
   <svg {...iconProps(size)}><path d="M19 9l-7 7-7-7" /></svg>
 );
 export const SleepIcon = ({ size = 36 }: { size?: number }) => (
   <svg {...iconProps(size)}><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" /></svg>
 );
-export const WakeIcon = ({ size = 36 }: { size?: number }) => (
+const WakeIcon = ({ size = 36 }: { size?: number }) => (
   <svg {...iconProps(size)}>
     <circle cx="12" cy="12" r="4" />
     <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41" />
@@ -71,18 +71,18 @@ const ICONS: Record<ControlIconName, (p: { size?: number }) => React.ReactElemen
 };
 
 /** An icon at whatever size the box allows. */
-export function ControlIcon({ name, m }: { name: ControlIconName; m: ControlMetrics }) {
+function ControlIcon({ name, m }: { name: ControlIconName; m: ControlMetrics }) {
   const Icon = ICONS[name];
   return <Icon size={m.icon} />;
 }
 
-export const BUTTON_CLASS =
+const BUTTON_CLASS =
   'bg-hs-card border border-hs-border-strong text-hs-text-primary min-h-0 min-w-0 overflow-hidden';
 
 /** Box styling one button takes from the sizing model. The icon-to-words
  *  spacing is a margin on the words themselves, not a flex gap, so an
  *  icons-only button stays perfectly centred. */
-export function buttonStyle(m: ControlMetrics) {
+function buttonStyle(m: ControlMetrics) {
   return { borderRadius: m.radius };
 }
 
@@ -195,7 +195,7 @@ export function PageAndPowerButtons({
 }
 
 /** The words of a control, sized from the button they sit in. */
-export function ButtonWords({
+function ButtonWords({
   label,
   sub,
   m,

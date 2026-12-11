@@ -31,7 +31,7 @@ export interface FamilyMergeResult {
 
 const has = (value: object, key: string) => Object.prototype.hasOwnProperty.call(value, key);
 const record = (value: unknown): value is Record<string, unknown> => !!value && typeof value === 'object' && !Array.isArray(value);
-export const normalizeFamilyName = (name: string) => name.trim().replace(/\s+/g, ' ').toLowerCase();
+const normalizeFamilyName = (name: string) => name.trim().replace(/\s+/g, ' ').toLowerCase();
 export const validFamilyId = (id: unknown): id is string => typeof id === 'string' && id.length > 0 && id.length <= 200 && !['__proto__', 'prototype', 'constructor'].includes(id);
 
 /** Preservation validator: authoring limits never invalidate an existing roster. */

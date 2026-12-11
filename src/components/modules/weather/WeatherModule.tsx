@@ -67,7 +67,7 @@ const WEATHER_STALL_MS = 20_000;
  * reading is fetched every few minutes and the weather moves slowly, so one
  * or two failed refreshes pass without a word.
  */
-export const WEATHER_STALE_AFTER_MS = 60 * 60 * 1000;
+const WEATHER_STALE_AFTER_MS = 60 * 60 * 1000;
 
 const SCALE_FACTORS: Record<WeatherView, number> = {
   current: 0.12,

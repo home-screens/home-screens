@@ -26,7 +26,7 @@ import { versionOfTag } from './update-policy';
 export const DEFAULT_AUTO_UPDATE_TIME = '04:00';
 
 /** A slot missed while the device was off is still taken this long after it. */
-export const MISSED_WINDOW_MINUTES = 6 * 60;
+const MISSED_WINDOW_MINUTES = 6 * 60;
 
 /** Each device waits up to this long past the chosen time, so a household's
  *  devices (and everyone else's) do not all ask GitHub in the same second. */
@@ -94,7 +94,7 @@ export interface AutoUpdateState {
 }
 
 /** How many failed versions a device remembers. Older ones are off its channel. */
-export const REMEMBERED_FAILURES = 5;
+const REMEMBERED_FAILURES = 5;
 
 export interface ResolvedAutoUpdate {
   enabled: boolean;
@@ -255,7 +255,7 @@ export function blockedTags(marker: { tag: string } | null, state: AutoUpdateSta
 }
 
 /** `tags` with `tag` in front, deduplicated by version and capped. */
-export function rememberFailedTag(tags: readonly string[] | undefined, tag: string | undefined): string[] {
+function rememberFailedTag(tags: readonly string[] | undefined, tag: string | undefined): string[] {
   const kept = (tags ?? []).filter((known) => !tag || versionOfTag(known) !== versionOfTag(tag));
   return [...(tag ? [tag] : []), ...kept].slice(0, REMEMBERED_FAILURES);
 }

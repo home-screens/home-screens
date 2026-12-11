@@ -40,7 +40,7 @@ const log = logger('calendar-event-writes');
 export type Caller = 'session' | 'wall';
 
 /** Called inside `withDisplayAuth`, which has already let the request in one way or the other. */
-export async function callerOf(request: NextRequest): Promise<Caller> {
+async function callerOf(request: NextRequest): Promise<Caller> {
   try {
     await requireSession(request);
     return 'session';
@@ -55,7 +55,7 @@ const WRITES_PER_MINUTE = 20;
 const limiter = createRateLimiter(WRITES_PER_MINUTE, 60_000);
 
 /** Count a write against the asker's minute, refusing once the minute is full. */
-export function countWrite(request: NextRequest): void {
+function countWrite(request: NextRequest): void {
   const ip = getClientIP(request);
   if (limiter.isLimited(ip)) {
     throw new CalendarWriteError('calendarWrite.unreachable', 'Too many changes at once. Wait a minute and try again.', undefined, { status: 429 });
@@ -76,7 +76,7 @@ export interface WriteContext {
   entryIds: string[];
 }
 
-export async function writeContext(): Promise<WriteContext> {
+async function writeContext(): Promise<WriteContext> {
   const config = await readConfig();
   const calendar = config.settings.calendar;
   const googleIds = googleCalendarIdList(calendar);
@@ -94,7 +94,7 @@ export async function writeContext(): Promise<WriteContext> {
  * reason the phone or the wall shows. The per-display switch is checked on
  * the wall itself: the hub only knows a wall asked, not which one.
  */
-export async function assertMayWrite(ctx: WriteContext, calendarId: string, caller: Caller): Promise<'google' | 'icloud'> {
+async function assertMayWrite(ctx: WriteContext, calendarId: string, caller: Caller): Promise<'google' | 'icloud'> {
   const entry = ctx.config.settings.calendar.eventEntry;
   if (!entry?.enabled) {
     throw new CalendarWriteError('calendarWrite.notOffered', 'Adding events is turned off in Settings > Calendar.', undefined, { status: 403 });
@@ -114,7 +114,7 @@ export async function assertMayWrite(ctx: WriteContext, calendarId: string, call
 }
 
 /** The calendar and the source's own id for a wall event id, against the calendars that take changes. */
-export function locateEvent(ctx: WriteContext, id: string): { calendarId: string; eventId: string } {
+function locateEvent(ctx: WriteContext, id: string): { calendarId: string; eventId: string } {
   const found = splitGoogleEventId(id, ctx.entryIds);
   if (!found) throw new CalendarWriteError('calendarWrite.notEditable', "That event can't be changed here.", undefined, { status: 403 });
   return found;

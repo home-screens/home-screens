@@ -64,7 +64,7 @@ export type DailyRow =
  * trigger (or block) the now-rule boundary the way a real today-relative
  * event does.
  */
-export function buildDailyRows(
+function buildDailyRows(
   dayEvents: CalendarEvent[],
   ctx: {
     date: Date;

@@ -57,14 +57,14 @@ import { isoDateInTZ, toTZWallTime } from '@/lib/timezone';
 // ---------------------------------------------------------------------------
 
 /** A period starting at or after this reads as afternoon and can be folded away. */
-export const AFTERNOON_FOLD_FROM = '13:00';
+const AFTERNOON_FOLD_FROM = '13:00';
 
 /**
  * Fold the afternoon only when it is this sparse. Three or more busy afternoons
  * are a real part of the week and get their own rows, which is why the sixth
  * former's card runs to period 10 while his siblings stop at 6.
  */
-export const AFTERNOON_FOLD_MAX_DAYS = 2;
+const AFTERNOON_FOLD_MAX_DAYS = 2;
 
 /**
  * How much wider the focus column is than a quiet one, before the card's own
@@ -156,7 +156,7 @@ const CARD_PADDING_PX = 16;
  * whichever of them its own metrics report, so the width a cell is measured
  * against is the width it is drawn in.
  */
-export const COLUMN_GAP_PX = { normal: 6, narrow: 4 } as const;
+const COLUMN_GAP_PX = { normal: 6, narrow: 4 } as const;
 
 /**
  * How much of the card's height one line of type is, and how many em of width
@@ -184,7 +184,7 @@ const WIDTH_EM: Record<TimetableDetail, number> = { less: 22, some: 26, more: 29
  * floors of their own, and an em track is shorter than a floored label below a
  * base of about 19px. `bandTrackPx` is what both sides use.
  */
-export const ROW_TRACK_EM = { break: 0.8, care: 1.45 } as const;
+const ROW_TRACK_EM = { break: 0.8, care: 1.45 } as const;
 export const FOLD_ROW_FR = 0.9;
 export const ROW_GAP_PX = 5;
 
@@ -651,7 +651,7 @@ function lessonDaysByPeriod(timetable: Timetable): Map<number, Set<DayKey>> {
  * not a mistake, and the card says so in words rather than drawing an empty
  * grid with the day names pinned to its bottom edge.
  */
-export function hasLessons(timetable: Timetable): boolean {
+function hasLessons(timetable: Timetable): boolean {
   return lessonDaysByPeriod(timetable).size > 0;
 }
 
@@ -1030,7 +1030,7 @@ export interface FocusResolution {
   holiday?: { name: string; backOn: string };
 }
 
-export function holidayOn(date: string, ctx: FocusContext): TimetableHoliday | undefined {
+function holidayOn(date: string, ctx: FocusContext): TimetableHoliday | undefined {
   return ctx.schoolHolidays?.find((h) => date >= h.start && date <= h.end);
 }
 
@@ -1786,7 +1786,7 @@ function foldLabelLines(input: CardMetricsInput, base: number, rowPx: number): n
  * the lit column was charged the roomy cell's padding it does not have, and an
  * afternoon with one lesson in it was charged for a gap that is not there.
  */
-export function foldEntryWidthPx(metrics: CardMetrics, rich: boolean, entries: number): number {
+function foldEntryWidthPx(metrics: CardMetrics, rich: boolean, entries: number): number {
   if (!metrics.measured) return Infinity;
   const count = Math.max(1, entries);
   const column = rich ? metrics.focusColumnEm : metrics.quietColumnEm;

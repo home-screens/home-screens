@@ -33,7 +33,7 @@ export const ART_LABEL_SECONDS = 15;
 type Rgb = readonly [number, number, number];
 const CREAM: Rgb = [237, 231, 218];
 
-export const hexOf = ([r, g, b]: Rgb) => `#${[r, g, b].map((c) => Math.round(Math.min(Math.max(c, 0), 255)).toString(16).padStart(2, '0')).join('')}`;
+const hexOf = ([r, g, b]: Rgb) => `#${[r, g, b].map((c) => Math.round(Math.min(Math.max(c, 0), 255)).toString(16).padStart(2, '0')).join('')}`;
 export function rgbOf(hex: string): Rgb {
   const n = parseInt(hex.slice(1), 16);
   return [(n >> 16) & 255, (n >> 8) & 255, n & 255];

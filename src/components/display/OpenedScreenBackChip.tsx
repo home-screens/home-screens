@@ -26,8 +26,8 @@ interface OpenedScreenBackChipProps {
 }
 
 /** Sizes in the wall's own pixels (the frame is 1080 wide and zooms as one). */
-export const CHIP_HEIGHT = 72;
-export const CHIP_INSET = 44;
+const CHIP_HEIGHT = 72;
+const CHIP_INSET = 44;
 /** The strip at the bottom of the frame the chip occupies, which the screen's content keeps clear. */
 export const CHIP_CLEAR_PX = CHIP_HEIGHT + CHIP_INSET * 2;
 /** The chip grows into the strip before it shortens a long name. */

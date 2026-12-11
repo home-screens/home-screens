@@ -13,7 +13,7 @@ import { isoDaysBetween } from './iso-date';
 
 export type RedemptionBucket = 'today' | 'yesterday' | 'thisWeek' | 'earlier';
 
-export const REDEMPTION_BUCKETS: readonly RedemptionBucket[] = ['today', 'yesterday', 'thisWeek', 'earlier'];
+const REDEMPTION_BUCKETS: readonly RedemptionBucket[] = ['today', 'yesterday', 'thisWeek', 'earlier'];
 
 export interface RedemptionGroup {
   bucket: RedemptionBucket;

@@ -16,8 +16,8 @@ import type { ScreenConfiguration } from '@/types/config';
  */
 
 /** Hours (local, inclusive-exclusive) treated as "nobody is watching". */
-export const QUIET_HOUR_START = 2;
-export const QUIET_HOUR_END = 5;
+const QUIET_HOUR_START = 2;
+const QUIET_HOUR_END = 5;
 
 export interface RestartAdviceInput {
   /** Live state from the display's heartbeat, if it has one. */

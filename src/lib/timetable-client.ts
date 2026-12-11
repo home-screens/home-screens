@@ -21,7 +21,7 @@ import { readJson, refusalError, sendRevisionedSave } from './hub-request';
 import type { EditorFetchInit } from './editor-fetch';
 
 /** How long a loaded document stays fresh for everything else on the page. */
-export const TIMETABLES_TTL_MS = FETCH_KEY_REGISTRY['timetable']?.ttlMs ?? 60_000;
+const TIMETABLES_TTL_MS = FETCH_KEY_REGISTRY['timetable']?.ttlMs ?? 60_000;
 
 /**
  * `editorFetch` in the editor (a 401 goes to the sign-in page). Injected
@@ -64,7 +64,7 @@ function asSnapshot(json: unknown): TimetableSnapshot | null {
 }
 
 /** Hand a document that is already in hand to everything showing this URL. */
-export function primeTimetableCache(snapshot: TimetableSnapshot): void {
+function primeTimetableCache(snapshot: TimetableSnapshot): void {
   displayCache.replace(timetablesUrl(), snapshot, TIMETABLES_TTL_MS);
 }
 

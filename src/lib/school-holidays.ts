@@ -41,9 +41,9 @@ const MAX_PUBLIC_HOLIDAY_DAYS = 31;
 const FALLBACK_LANGUAGE = 'EN';
 
 /** Served the saved copy because the fetch failed. */
-export const STALE_MESSAGE_KEY = 'schoolHolidaysStale';
+const STALE_MESSAGE_KEY = 'schoolHolidaysStale';
 /** The fetch failed and there is no saved copy to fall back on. */
-export const UNAVAILABLE_MESSAGE_KEY = 'schoolHolidaysUnavailable';
+const UNAVAILABLE_MESSAGE_KEY = 'schoolHolidaysUnavailable';
 
 /** Thrown for input this library will not turn into a request. Routes map `status` to their reply. */
 export class SchoolHolidaysError extends Error {

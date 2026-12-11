@@ -37,7 +37,7 @@ export function createPictureBytesCache(): PictureBytesCache {
   };
 }
 
-export function pictureResponse(data: ArrayBuffer, contentType: string): Response {
+function pictureResponse(data: ArrayBuffer, contentType: string): Response {
   return new Response(data, {
     headers: {
       'Content-Type': contentType,

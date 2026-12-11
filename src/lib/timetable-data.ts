@@ -557,7 +557,7 @@ function cleanTimetable(
 }
 
 /** How long a date is kept once it has passed, so the file does not grow forever. */
-export const NOTE_KEEP_DAYS = 14;
+const NOTE_KEEP_DAYS = 14;
 
 /**
  * The document with every date older than a fortnight dropped.

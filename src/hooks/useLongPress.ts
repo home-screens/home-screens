@@ -3,7 +3,7 @@
 import { useEffect, useRef, type MouseEvent, type PointerEvent } from 'react';
 
 /** How long a press has to last to count as a hold rather than a tap. */
-export const LONG_PRESS_MS = 500;
+const LONG_PRESS_MS = 500;
 
 export interface LongPressHandlers {
   onClick: (e: MouseEvent<HTMLElement>) => void;

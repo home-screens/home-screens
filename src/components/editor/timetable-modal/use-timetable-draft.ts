@@ -61,7 +61,7 @@ function newId(prefix: string): string {
  * notebook covers and folder labels, in the order the subject catalogues use
  * them, so a new subject looks like it belongs beside the built-in ones.
  */
-export const SUBJECT_COLORS = [
+const SUBJECT_COLORS = [
   '#f26363', '#4f8ef7', '#f2c94c', '#f58b3c', '#43c07e',
   '#26b5a8', '#3ab7f0', '#b5c23a', '#e0a86e', '#ee6fd8',
   '#fb6f92', '#8fdc4e', '#c084fc', '#7c8cf8', '#b08968',
@@ -382,7 +382,7 @@ export function stopFollowingEditedWeek(
 }
 
 /** Whether a hand edit to this person's week would stop it following a sheet. */
-export function followsSheet(data: TimetableData, memberId: string | null): boolean {
+function followsSheet(data: TimetableData, memberId: string | null): boolean {
   if (!memberId) return false;
   return findTimetable(data, memberId)?.source?.sync === true;
 }

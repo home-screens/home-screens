@@ -139,7 +139,7 @@ export function legendSources(
 }
 
 /** Classic rows as `LegendRow`s, so one component renders every mode. */
-export function sourceLegendRows(sources: readonly LegendSource[]): LegendRow[] {
+function sourceLegendRows(sources: readonly LegendSource[]): LegendRow[] {
   return sources.map((s) => ({ kind: 'source', id: s.sourceId, name: s.sourceName, color: s.calendarColor, sourceIds: [s.sourceId] }));
 }
 
@@ -150,7 +150,7 @@ export function sourceLegendRows(sources: readonly LegendSource[]): LegendRow[] 
  * Members in no group get their own row after the groups. Everyone closes
  * the list when any drawn event belongs to nobody.
  */
-export function peopleLegendRows(
+function peopleLegendRows(
   events: readonly { sourceId?: string; kind?: string }[],
   mode: 'people' | 'groups',
   people: readonly CalendarPerson[],

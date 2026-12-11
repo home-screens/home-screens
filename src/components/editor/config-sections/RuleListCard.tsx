@@ -34,7 +34,7 @@ export function replaceRuleAt<T>(list: T[], index: number, item: T): T[] {
 
 /** Collapses a name to the form used for the uniqueness check: trimmed,
  *  internal runs of whitespace collapsed to one space, lowercased. */
-export function normalizeRuleName(name: string): string {
+function normalizeRuleName(name: string): string {
   return name.trim().replace(/\s+/g, ' ').toLowerCase();
 }
 

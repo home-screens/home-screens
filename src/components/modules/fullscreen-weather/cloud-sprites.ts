@@ -14,7 +14,7 @@ import { CLOUD_PALETTES, type CloudPalette } from './sky-layer';
  * no filter, no canvas loop, no per-frame work.
  */
 export type CloudLayer = 'far' | 'mid' | 'near' | 'veil' | 'fog';
-export const CLOUD_LAYERS: readonly CloudLayer[] = ['far', 'mid', 'near', 'veil', 'fog'];
+const CLOUD_LAYERS: readonly CloudLayer[] = ['far', 'mid', 'near', 'veil', 'fog'];
 /** The sprites the sky drifts sideways as cloud layers; `fog` is the mist's own sheet, drawn by `Mist`. */
 export const DRIFT_LAYERS: readonly Exclude<CloudLayer, 'fog'>[] = ['far', 'mid', 'near', 'veil'];
 
@@ -82,7 +82,7 @@ function tintLayer(grey: ImageData, palette: CloudPalette): Promise<string> {
 }
 
 /** The three sprites tinted for a palette, made once per session. */
-export function cloudSprites(palette: CloudPalette): Promise<CloudSprites> {
+function cloudSprites(palette: CloudPalette): Promise<CloudSprites> {
   let p = tinted.get(palette);
   if (!p) {
     p = Promise.all(CLOUD_LAYERS.map((layer) => loadGrey(layer).then((g) => tintLayer(g, palette))))

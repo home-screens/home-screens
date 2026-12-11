@@ -22,7 +22,7 @@ import type { PictureBackupChoice, PictureBackupCount, PictureBackupSummary } fr
 
 export type { PictureBackupChoice, PictureBackupCount, PictureBackupSummary } from './backup-pictures-types';
 
-export const PICTURE_BACKUP_CHOICES: readonly PictureBackupChoice[] = ['off', 'used', 'all'];
+const PICTURE_BACKUP_CHOICES: readonly PictureBackupChoice[] = ['off', 'used', 'all'];
 
 export function parsePictureBackupChoice(raw: unknown): PictureBackupChoice | null {
   return typeof raw === 'string' && (PICTURE_BACKUP_CHOICES as readonly string[]).includes(raw)
@@ -53,7 +53,7 @@ function countOf(items: readonly MediaInventoryItem[]): PictureBackupCount {
  * plays that the slideshow would show). A referenced file that is not in the
  * library cannot be saved and is simply not here.
  */
-export function usedPictures(config: unknown, items: readonly MediaInventoryItem[]): MediaInventoryItem[] {
+function usedPictures(config: unknown, items: readonly MediaInventoryItem[]): MediaInventoryItem[] {
   const known = new Set(items.map((item) => item.path));
   const usage = scanMediaUsage(config, known);
   return items.filter((item) => usage.has(item.path));

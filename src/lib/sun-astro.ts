@@ -38,7 +38,7 @@ export function polarKind(times: Times, latitude: number, longitude: number): 'd
 /** Circle-view geometry. Every literal the view draws with derives from these. */
 export const CIRCLE = { cx: 125, cy: 125, size: 250 } as const;
 export const CIRCLE_R = 82; // dial ring radius
-export const CIRCLE_LABEL_R = 96; // outside-label radius
+const CIRCLE_LABEL_R = 96; // outside-label radius
 
 /** Angle in degrees, clockwise from top (noon). 12h → 0°, 18h → 90°, 0h/24h → 180°, 6h → 270°. */
 export function circleAngle(hoursSinceLocalMidnight: number): number {
@@ -158,7 +158,7 @@ export function skyThemeAnchors(hours: {
 }
 
 /** Clockwise hours from h1 to h2 on the 24h dial: the span of a night that may straddle midnight. */
-export function clockwiseSpanHours(h1: number, h2: number): number {
+function clockwiseSpanHours(h1: number, h2: number): number {
   return (((h2 - h1) % 24) + 24) % 24;
 }
 

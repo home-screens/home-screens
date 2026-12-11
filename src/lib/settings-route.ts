@@ -200,7 +200,7 @@ export function settingsPath(route: SettingsRoute, options?: SettingsHrefOptions
 export type SettingsPlacePage = DefaultPageId | 'displays';
 
 /** Between the steps of a place, on every surface and in every locale: "Settings > Calendar". */
-export const PLACE_SEPARATOR = ' > ';
+const PLACE_SEPARATOR = ' > ';
 
 /** Steps already in words, joined into one place: "Defaults > Screen". */
 export function placeText(steps: readonly string[]): string {

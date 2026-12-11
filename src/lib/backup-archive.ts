@@ -27,7 +27,7 @@ import { isUuid } from './uuid';
 
 const log = logger('backup');
 
-export const RESTORE_STAGING_DIR = 'data/restore-staging';
+const RESTORE_STAGING_DIR = 'data/restore-staging';
 /** A staged archive nobody restored within this long is dropped. */
 const STAGED_ARCHIVE_TTL_MS = 15 * 60 * 1000;
 

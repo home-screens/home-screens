@@ -49,7 +49,7 @@ export function memberHeaderHeight(fontSize: number, compact: boolean, withGoal 
  * fraction, and the thin progress bar the member chip carries elsewhere. The
  * member strip is hidden in this layout, so this is where the numbers live.
  */
-export function MemberBandHeader({ member, stats, height, fontSize, showStreaks, showPoints, weekData, detail, compact = false, style, goal, reserveGoalRow = false }: MemberBandHeaderProps) {
+function MemberBandHeader({ member, stats, height, fontSize, showStreaks, showPoints, weekData, detail, compact = false, style, goal, reserveGoalRow = false }: MemberBandHeaderProps) {
   const avatar = Math.min(height * 0.7, fontSize * 2);
   const statSize = fontSize * 0.75;
   const starSize = fontSize * 0.75;

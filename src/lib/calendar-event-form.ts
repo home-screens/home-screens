@@ -123,7 +123,7 @@ export function timesWereChanged(draft: EventDraft, loaded: EventDraft): boolean
  * a day with a name or place of its own (an away game) writes only what the
  * family changed, so that day's own words never spread to the whole series.
  */
-export function wordsWereChanged(draft: EventDraft, loaded: EventDraft): { titleChanged: boolean; placeChanged: boolean } {
+function wordsWereChanged(draft: EventDraft, loaded: EventDraft): { titleChanged: boolean; placeChanged: boolean } {
   return {
     titleChanged: draft.title.trim() !== loaded.title.trim(),
     placeChanged: (draft.location ?? '').trim() !== (loaded.location ?? '').trim(),

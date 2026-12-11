@@ -47,7 +47,7 @@ const CERTIFICATE_ERRORS = new Set([
 ]);
 
 /** A status the storage answered, as an outcome. */
-export function outcomeForStatus(status: number): WebdavOutcome {
+function outcomeForStatus(status: number): WebdavOutcome {
   if (status >= 200 && status < 300) return { ok: true };
   const detail = `HTTP ${status}`;
   if (status === 401 || status === 403) return { ok: false, code: 'sign-in', detail };

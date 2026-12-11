@@ -4,7 +4,7 @@ import { useEffect, useRef, useState, type RefObject } from 'react';
 import { usePagedFit } from '../shared/usePagedFit';
 
 /** Marks a team row for the fit below. */
-export const STANDINGS_ROW_SELECTOR = '[data-standings-row]';
+const STANDINGS_ROW_SELECTOR = '[data-standings-row]';
 
 /**
  * Turns through a standings module one step at a time: the pages of the

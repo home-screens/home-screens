@@ -31,7 +31,7 @@ const TONES: Record<LookAheadTone, { bg: string; border: string; color: string }
 };
 
 /** Finger-sized whatever the text size: never under 44 px. */
-export const LOOK_AHEAD_BUTTON = 'max(44px, 2.75em)';
+const LOOK_AHEAD_BUTTON = 'max(44px, 2.75em)';
 
 function Chevron({ back }: { back: boolean }) {
   return (
@@ -70,7 +70,7 @@ interface ButtonLook {
  * One arrow: ‹ (`back`) or ›. At the end of the reach it greys but still
  * answers a tap, with how far the wall goes (`look.limit`).
  */
-export function LookAheadArrow({ look, back, tone = 'ink', size = LOOK_AHEAD_BUTTON }: ButtonLook & { back: boolean }) {
+function LookAheadArrow({ look, back, tone = 'ink', size = LOOK_AHEAD_BUTTON }: ButtonLook & { back: boolean }) {
   const t = useTranslate('modules');
   const enabled = back ? look.canBack : look.canForward;
   const colors = TONES[tone];
@@ -95,7 +95,7 @@ export function LookAheadArrow({ look, back, tone = 'ink', size = LOOK_AHEAD_BUT
 }
 
 /** The way back while away ("Back to this week", this month, today), in the accent. */
-export function LookAheadHomeButton({ look, accent, onAccent = '#fff', size = LOOK_AHEAD_BUTTON }: ButtonLook & { accent: string; onAccent?: string }) {
+function LookAheadHomeButton({ look, accent, onAccent = '#fff', size = LOOK_AHEAD_BUTTON }: ButtonLook & { accent: string; onAccent?: string }) {
   const t = useTranslate('modules');
   if (!look.away || !look.step) return null;
   return (
@@ -150,7 +150,7 @@ export function useLookAheadLimitWords(look: LookAhead): string | null {
 }
 
 /** The words while stepped: in the accent, so another week looks different from across the room. */
-export function lookAheadWordsStyle(look: LookAhead, accent: string): CSSProperties {
+function lookAheadWordsStyle(look: LookAhead, accent: string): CSSProperties {
   return look.away ? { color: accent } : {};
 }
 

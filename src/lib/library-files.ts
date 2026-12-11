@@ -48,7 +48,7 @@ export function libraryMediaKind(libraryPath: string): 'image' | 'video' | null 
  * installed hub has it among the family's files; it is never one of theirs
  * to list, pick or back up.
  */
-export function isPlaceholderFile(libraryPath: string): boolean {
+function isPlaceholderFile(libraryPath: string): boolean {
   return libraryPath === 'default.svg';
 }
 

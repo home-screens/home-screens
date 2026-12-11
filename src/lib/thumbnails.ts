@@ -28,7 +28,7 @@ export const THUMBNAIL_DIR = 'data/thumbnails';
 
 /** The only widths the serve route will produce, so a client cannot fill
  *  the disk by asking for every size in turn. */
-export const THUMBNAIL_WIDTHS: readonly number[] = [320, 480, 640];
+const THUMBNAIL_WIDTHS: readonly number[] = [320, 480, 640];
 
 export function thumbnailWidth(raw: string | null): number | null {
   if (!raw) return null;

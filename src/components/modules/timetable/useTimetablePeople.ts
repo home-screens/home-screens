@@ -44,14 +44,14 @@ export interface SchoolClosures {
 }
 
 /** What a school with no region of its own gets: one object, so it never re-renders a card. */
-export const NO_CLOSURES: SchoolClosures = { schoolHolidays: [], publicHolidays: [] };
+const NO_CLOSURES: SchoolClosures = { schoolHolidays: [], publicHolidays: [] };
 
 /**
  * A school's region as the route takes it, or '' for a school with none. The
  * store already saves it upper case; a document edited by hand might not, and
  * a second spelling would be a second request for the same place.
  */
-export function regionOf(school: TimetableSchool): string {
+function regionOf(school: TimetableSchool): string {
   return school.holidayRegion?.trim().toUpperCase() ?? '';
 }
 

@@ -73,7 +73,7 @@ export function baseUnit(width: number, height: number, strip: boolean): number 
  * reading, the hero about 37, and the ribbon wants room for eight hour
  * labels; 80 a column seats all three. A 1920 strip lands on 8px a unit.
  */
-export const STRIP_UNITS_ACROSS = 240;
+const STRIP_UNITS_ACROSS = 240;
 
 /**
  * Share of the strip's width each column takes, before the two gaps.

@@ -20,7 +20,7 @@ import { collectSourceKeys, containsTimeCondition, evaluateConditionsTri, type S
 import { extractSharedStateKeys } from '@/lib/shared-state-template';
 
 /** The style properties a look can set, in the order the editor lists them. */
-export const TEXT_LOOK_PROPERTIES = ['textColor', 'borderColor', 'backgroundColor', 'icon', 'text', 'opacity'] as const;
+const TEXT_LOOK_PROPERTIES = ['textColor', 'borderColor', 'backgroundColor', 'icon', 'text', 'opacity'] as const;
 export type TextLookProperty = (typeof TEXT_LOOK_PROPERTIES)[number];
 
 /** Opacity bounds, matching the calendar event rules' fade. */

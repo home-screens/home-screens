@@ -420,7 +420,7 @@ const BOARD_ALL_DONE_PX = 8;
  * 0.85em line at 1.5 and the em margins around it. Under the 1.9em the list
  * fit gives a section, so the compact view's budget holds it too.
  */
-export const BONUS_HEAD_EM = 1.7;
+const BONUS_HEAD_EM = 1.7;
 /** A bonus row: its dots, 0.35em of padding either side, and the hairline between rows. */
 const bonusRowTall = (f: number) => choreDotSize(f) + 0.7 * f + 1;
 /** The strip under the board's columns, with the same gap the columns keep. */
@@ -588,7 +588,7 @@ export function choreIconSize(fontSize: number): number {
  * The smallest a dot gets on a card children tick on: a 24px dot 4px from the
  * next one put a sibling's chore under a small finger.
  */
-export const CHORE_TOUCH_DOT_PX = 40;
+const CHORE_TOUCH_DOT_PX = 40;
 
 /**
  * An assignee dot on a `today` row. Every person on a shared chore gets one,
@@ -644,7 +644,7 @@ export const STORE_TILE_PILL_PX = 36;
  * Where a store with pills stops shrinking. Below this the words sit beside a
  * 44px pill nearly three times their height, so it scrolls sooner instead.
  */
-export const STORE_FONT_FLOOR = 18;
+const STORE_FONT_FLOOR = 18;
 /** The picker rail beside the rewards on a wide, short card, in em. */
 export const STORE_RAIL_EM = 13;
 

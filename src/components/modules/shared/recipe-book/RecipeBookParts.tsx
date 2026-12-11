@@ -17,7 +17,7 @@ import { FamilyMealStars } from '@/components/modules/shared/MealRatingWall';
 import { mixSafe } from '@/lib/color-mix-safe';
 import { aspectBox } from '@/lib/aspect-box';
 /** The chooser of every chip closes itself after this long with no touch, like the event detail. */
-export const CHIP_SHEET_AUTO_CLOSE_MS = 45_000;
+const CHIP_SHEET_AUTO_CLOSE_MS = 45_000;
 
 /** Authored pixels (at 1080 wide, Medium text) to this surface's pixels. */
 export type Px = (n: number) => number;

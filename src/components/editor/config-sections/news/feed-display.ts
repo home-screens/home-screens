@@ -74,7 +74,7 @@ const KNOWN_ERRORS: ReadonlySet<string> = new Set<NewsFeedError>([
 ]);
 
 /** A friendly sentence for a failed feed. `t` reads `editor`, `tCore` reads `core` (for where the location is set). */
-export function feedErrorMessage(error: NewsFeedError | string | undefined, status: number | undefined, t: TranslateFn, tCore: TranslateFn): string {
+function feedErrorMessage(error: NewsFeedError | string | undefined, status: number | undefined, t: TranslateFn, tCore: TranslateFn): string {
   if (error === 'http-error' && status) return t(`${NEWS_KEY}.feedError.http-error`, { status });
   if (error && KNOWN_ERRORS.has(error)) return t(`${NEWS_KEY}.feedError.${error}`, { place: settingsPlaceText(tCore, 'location') });
   return t(`${NEWS_KEY}.feedError.failed`);

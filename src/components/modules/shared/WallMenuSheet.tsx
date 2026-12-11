@@ -29,7 +29,7 @@ import { mixSafe } from '@/lib/color-mix-safe';
 const HEADER_FONT = "var(--font-dm-serif), 'DM Serif Display', Georgia, serif";
 
 /** Whether this module's wall may put `meal` on the menu: planning on, and the recipe lives where the plan does. */
-export function useCanPutOnMenu(meal: SavedMeal | null | undefined): boolean {
+function useCanPutOnMenu(meal: SavedMeal | null | undefined): boolean {
   const ctx = useMealRecipeContext();
   return !!ctx?.wallPlan && wallCanPlanMeal(meal, !!ctx.planInMealie);
 }
@@ -98,7 +98,7 @@ type Asking = { date: string; about: 'ask' | 'off' };
  * reads at that moment (`applyWallPlanChange`). It stays open so a second
  * day is one more tap.
  */
-export function WallMenuSheet({ meal, startSlot, planned = false, onClose }: {
+function WallMenuSheet({ meal, startSlot, planned = false, onClose }: {
   meal: SavedMeal;
   startSlot?: MealSlotType;
   /** Opened from a meal on the menu: the heading says "Change the menu", as its button did. */

@@ -20,10 +20,10 @@ import { parseTimeToMinutes } from './clock-time';
 import { wallDateKey } from './auto-update-policy';
 import { wallClockMinutes } from './timezone';
 
-export const DEFAULT_AUTO_BACKUP_TIME = '03:00';
-export const DEFAULT_AUTO_BACKUP_KEEP = 7;
-export const MIN_AUTO_BACKUP_KEEP = 1;
-export const MAX_AUTO_BACKUP_KEEP = 30;
+const DEFAULT_AUTO_BACKUP_TIME = '03:00';
+const DEFAULT_AUTO_BACKUP_KEEP = 7;
+const MIN_AUTO_BACKUP_KEEP = 1;
+const MAX_AUTO_BACKUP_KEEP = 30;
 /** The choices the editor offers for "Keep the last". Any whole number in range is accepted. */
 export const AUTO_BACKUP_KEEP_CHOICES = [1, 2, 3, 5, 7, 10, 14, 30] as const;
 
@@ -31,9 +31,9 @@ export const AUTO_BACKUP_FREQUENCIES: readonly AutoBackupFrequency[] = ['day', '
 const INTERVAL_DAYS: Record<AutoBackupFrequency, number> = { day: 1, week: 7, month: 30 };
 
 /** A failed run waits this long before the next try. */
-export const RETRY_AFTER_MINUTES = 60;
+const RETRY_AFTER_MINUTES = 60;
 /** Tries on one day before the hub waits for the next day's time. */
-export const MAX_TRIES_PER_DAY = 3;
+const MAX_TRIES_PER_DAY = 3;
 
 const MINUTES_PER_DAY = 24 * 60;
 

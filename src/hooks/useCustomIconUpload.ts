@@ -22,7 +22,7 @@ export type CustomIconUploadState =
   | { step: 'error'; code: CustomIconErrorCode | 'failed' };
 
 /** How long taps are swallowed after "Use this icon". */
-export const TAP_SHIELD_MS = 350;
+const TAP_SHIELD_MS = 350;
 
 /**
  * Swallow taps for a moment. "Use this icon" closes its sheet at once, and

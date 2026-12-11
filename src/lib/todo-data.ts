@@ -405,7 +405,7 @@ export function foldConfigTodos(
 }
 
 /** Append lists minted by a fold that ran outside this store (the config PUT). */
-export function appendFoldedLists(lists: TodoList[]): Promise<TodoData> {
+function appendFoldedLists(lists: TodoList[]): Promise<TodoData> {
   if (lists.length === 0) return store.read();
   return store.updateAtomic((current) => {
     const have = new Set(current.lists.map((l) => l.id));

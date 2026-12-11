@@ -7,7 +7,7 @@ import { getDataRoot as pinnedDataRoot } from './data-root';
 export { DataTransactionError } from './family-errors';
 export { pinDataRoot } from './data-root';
 
-export const DATA_JOURNAL_PATH = 'data/family-transaction.json';
+const DATA_JOURNAL_PATH = 'data/family-transaction.json';
 export interface TransactionChange { path: string; before: string | null; after: string | null; mode?: number; dirMode?: number }
 export interface TransactionStep { path: string; contents: string | null }
 export interface DataTransactionPlan {

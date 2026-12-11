@@ -54,7 +54,7 @@ const MIN_NAME_FRACTION = 0.85;
 const LINE_HEIGHT = 1.15;
 
 /** Estimated width of `text` at `fontSize`. */
-export function textWidth(text: string, fontSize: number): number {
+function textWidth(text: string, fontSize: number): number {
   return text.length * GLYPH_EM * fontSize;
 }
 
@@ -64,7 +64,7 @@ export function textWidth(text: string, fontSize: number): number {
  * measurement pass per row per resize is not worth it for a wall chart, and
  * the estimate errs wide, so a fitted name still ellipsises cleanly.
  */
-export function fitNameSize(fontSize: number, name: string, available: number): number {
+function fitNameSize(fontSize: number, name: string, available: number): number {
   if (available <= 0) return fontSize * MIN_NAME_FRACTION;
   const fitted = available / (name.length * GLYPH_EM);
   return Math.max(fontSize * MIN_NAME_FRACTION, Math.min(fontSize, fitted));

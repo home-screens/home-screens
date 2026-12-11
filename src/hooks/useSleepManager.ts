@@ -137,7 +137,7 @@ interface UseSleepManagerResult {
  * persistent by default, so this is a backstop for one nobody dismisses, not
  * the normal end of the wake; `releaseAlertWake` is.
  */
-export const ALERT_WAKE_HOLD_MS = 12 * 60 * 60_000;
+const ALERT_WAKE_HOLD_MS = 12 * 60 * 60_000;
 
 export function useSleepManager(
   sleep?: SleepSettings,

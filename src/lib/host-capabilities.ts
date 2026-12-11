@@ -36,9 +36,9 @@ export interface HostCapabilities {
 }
 
 /** Refusal code a route answers when the install cannot do what was asked. */
-export const HOST_UNAVAILABLE_CODE = 'host.unavailable';
+const HOST_UNAVAILABLE_CODE = 'host.unavailable';
 
-export const HOST_UNAVAILABLE_MESSAGE =
+const HOST_UNAVAILABLE_MESSAGE =
   'This copy of Home Screens runs in Docker, so that is done on the computer running Docker instead.';
 
 export function getInstallType(env: Record<string, string | undefined> = process.env): InstallType {

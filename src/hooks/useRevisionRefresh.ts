@@ -24,7 +24,7 @@ import { isLibraryListUrl, mealsDataUrl } from '@/lib/fetch-keys';
  * from its first picture, so the wall waits for the burst to end and re-reads
  * once.
  */
-export function useRevisionRefresh(
+function useRevisionRefresh(
   field: keyof Pick<DisplayRevisions, 'library' | 'calendar' | 'meals'>,
   isRead: (url: string) => boolean,
 ): void {

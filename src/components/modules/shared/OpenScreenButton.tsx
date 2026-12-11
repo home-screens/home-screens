@@ -22,7 +22,7 @@ const BUTTON_GAP_PX = 8;
 const WORDS_MIN_WIDTH_PX = 120;
 
 /** A step larger than the card's body text and never under 52 px: the one call to action on the card. */
-export function openButtonHeightPx(fontSizePx: number): number {
+function openButtonHeightPx(fontSizePx: number): number {
   return Math.max(52, Math.round(3.2 * fontSizePx));
 }
 
@@ -125,7 +125,7 @@ interface OpenScreenButtonProps {
  * opens the screen; on the editor canvas it is drawn and inert, so its place
  * can be judged.
  */
-export function OpenScreenButton({ screenId, name, iconType, height, iconOnly, inkIsLight, unavailable = false }: OpenScreenButtonProps) {
+function OpenScreenButton({ screenId, name, iconType, height, iconOnly, inkIsLight, unavailable = false }: OpenScreenButtonProps) {
   const t = useTranslate('modules');
   const rotation = useRotation();
   const surface = useModuleSurface();
@@ -220,7 +220,7 @@ interface OpenScreenCardProps {
  * card opens nothing. On the editor canvas only the mark is drawn, so a click
  * on the card selects the module and a click on the mark opens its section.
  */
-export function OpenScreenCard({ screenId, name, unavailable, markSize, inset, radius, ink }: OpenScreenCardProps) {
+function OpenScreenCard({ screenId, name, unavailable, markSize, inset, radius, ink }: OpenScreenCardProps) {
   const t = useTranslate('modules');
   const rotation = useRotation();
   const surface = useModuleSurface();

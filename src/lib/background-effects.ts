@@ -8,7 +8,7 @@ export const BACKGROUND_EFFECT_DEFAULTS: Required<BackgroundEffects> = {
   warmth: 0,
 };
 
-export const BACKGROUND_EFFECT_FIELDS = ['brightness', 'contrast', 'saturation', 'warmth'] as const;
+const BACKGROUND_EFFECT_FIELDS = ['brightness', 'contrast', 'saturation', 'warmth'] as const;
 
 const RANGE: Record<keyof BackgroundEffects, [number, number]> = {
   brightness: [0, 200],

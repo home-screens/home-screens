@@ -69,7 +69,7 @@ export const HOLD_AUTO_ADVANCE_MS = 10 * 60_000;
  */
 export const TIMES_UP_HOLD_MS = 10 * 60_000;
 
-export const MAX_ROUTINES = 50;
+const MAX_ROUTINES = 50;
 export const MAX_STEPS = 20;
 export const MIN_STEP_SEC = 5;
 export const MAX_STEP_SEC = 4 * 60 * 60;

@@ -63,7 +63,7 @@ export const CONNECTABLE_SERVICES: ConnectableService[] = [
 ];
 
 /** The keys that decide whether a service counts as connected. */
-export function requiredKeysOf(service: ConnectableService): SecretKey[] {
+function requiredKeysOf(service: ConnectableService): SecretKey[] {
   return service.requiredKeys ?? service.keys;
 }
 

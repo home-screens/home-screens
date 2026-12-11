@@ -25,7 +25,7 @@ import Notice from '@/components/ui/Notice';
  * is never rendered without the saved provider among its options (a change
  * event on such a picker would overwrite the real value).
  */
-export function useConfiguredWeatherProviders(): { providers: string[]; known: boolean } {
+function useConfiguredWeatherProviders(): { providers: string[]; known: boolean } {
   const { status: secrets, loading, error, hasStatus } = useSecretStatus();
   const providers = useMemo<string[]>(() => {
     // A failed refetch after a good status keeps using that last snapshot.

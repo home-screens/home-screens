@@ -23,7 +23,7 @@ export const SPACE_EM = 0.28;
 /** Width of an uppercase letter (AM/PM), in em. */
 export const UPPER_EM = 0.68;
 /** Width of any other glyph (lowercase, punctuation), in em. */
-export const OTHER_EM = 0.52;
+const OTHER_EM = 0.52;
 /** Room kept between the time and the box edges, both sides together, in px. */
 export const FIT_INSET_PX = 24;
 /** Never shrink below this share of the base size; a box that narrow is unreadable anyway. */
@@ -101,10 +101,10 @@ export function timeLineWidth(
 }
 
 /** Card width, colon width and card gap as fractions of the flip card size. */
-export const FLIP_CARD_EM = 0.65;
-export const FLIP_COLON_EM = 0.2;
-export const FLIP_GAP_EM = 0.04;
-export const FLIP_MIN_GAP_PX = 2;
+const FLIP_CARD_EM = 0.65;
+const FLIP_COLON_EM = 0.2;
+const FLIP_GAP_EM = 0.04;
+const FLIP_MIN_GAP_PX = 2;
 
 /** Width of a flip-clock row of `cards` digit cards and `colons` separators. */
 export function flipRowWidth(cardSize: number, cards: number, colons: number): number {
@@ -113,8 +113,8 @@ export function flipRowWidth(cardSize: number, cards: number, colons: number): n
 }
 
 /** Digit width, colon width (fractions of the digit size) and the flex gap of the seven-segment row. */
-export const DIGITAL_DIGIT_EM = 0.6;
-export const DIGITAL_COLON_EM = 0.25;
+const DIGITAL_DIGIT_EM = 0.6;
+const DIGITAL_COLON_EM = 0.25;
 export const DIGITAL_GAP_PX = 4;
 
 /** Width of a seven-segment row of `digits` digits and `colons` separators. */

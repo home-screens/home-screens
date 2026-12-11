@@ -23,7 +23,7 @@ import { ModuleTitleRow } from '../shared/ModuleTitleRow';
  * larger type. A strip across the screen stacked five days into a column
  * of 5 px text in its left quarter and left the rest empty.
  */
-export const COLUMNS_RATIO = 2.5;
+const COLUMNS_RATIO = 2.5;
 
 /**
  * The written forecast: one row per day with its icon, the day's name and

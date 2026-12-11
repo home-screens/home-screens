@@ -11,7 +11,7 @@ import FieldHint from '@/components/ui/FieldHint';
 import { settingsPlaceText } from '@/lib/settings-route';
 
 /** Where Google Photos picks land in the media library. */
-export const GOOGLE_PHOTOS_IMPORT_FOLDER = 'google-photos';
+const GOOGLE_PHOTOS_IMPORT_FOLDER = 'google-photos';
 
 interface Props {
   /** Fired when an import finishes with photos actually present in the folder. */

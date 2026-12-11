@@ -90,7 +90,7 @@ export async function onedriveDisconnect(): Promise<void> {
 export const onedrivePhotoListCache = createTTLCache<MediaListItem[]>(5 * 60_000);
 export const onedrivePhotoBytesCache = createPictureBytesCache();
 
-export function clearOneDriveCaches(): void {
+function clearOneDriveCaches(): void {
   onedrivePhotoListCache.clear();
   onedrivePhotoBytesCache.clear();
 }

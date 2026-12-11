@@ -85,7 +85,7 @@ function track(photo: UnsplashPhoto, key: string): void {
  * words. The editor keeps the other fields on the entry across its mode
  * switch, so presence of a list, not its length, is what decides.
  */
-export function unsplashMode(source: { collections?: string[]; photoIds?: string[] }): 'pictures' | 'collections' | 'words' {
+function unsplashMode(source: { collections?: string[]; photoIds?: string[] }): 'pictures' | 'collections' | 'words' {
   return source.photoIds ? 'pictures' : source.collections ? 'collections' : 'words';
 }
 

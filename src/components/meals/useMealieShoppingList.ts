@@ -37,7 +37,7 @@ import { isRepeatTap, type LastTap } from '@/lib/sheet-tap-guard';
 import { usePolledFetch } from '@/hooks/usePolledFetch';
 
 /** How often an open Grocery tab asks again, so a tick made in Mealie's app shows up at the store. */
-export const SHOPPING_REFRESH_MS = 30_000;
+const SHOPPING_REFRESH_MS = 30_000;
 /** A run of ticks asks Mealie again once, a moment after the last. */
 const AFTER_WRITE_REFRESH_MS = 1500;
 /** How long the line under the box (with its Undo) and a notice stay. */

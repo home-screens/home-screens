@@ -35,7 +35,7 @@ export const WALL_SHOPPING_TTL_MS = 60_000;
  * An item ticked on this wall stays drawn, crossed out, this long, so a wrong
  * tap is undone by tapping it again; then it leaves like every ticked item.
  */
-export const WALL_TICK_KEEP_MS = 45_000;
+const WALL_TICK_KEEP_MS = 45_000;
 
 /** The parts of `/api/meals/data` the local list is built from. */
 export interface LocalGroceryData {

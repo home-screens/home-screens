@@ -75,7 +75,7 @@ export function getMealCourseLabelKey(kind: MealCourseKind): string {
 }
 
 /** The largest batch Home Screens takes from Mealie or sends back; anything past it is a typing slip. */
-export const MAX_RECIPE_SCALE = 100;
+const MAX_RECIPE_SCALE = 100;
 
 /**
  * A batch size worth keeping (Mealie's `recipeScale`): a positive number up

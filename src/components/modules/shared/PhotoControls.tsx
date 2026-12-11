@@ -11,7 +11,7 @@ import { useOwnedSwipe } from './useOwnedSwipe';
 import { WallControlBar, WallControlButton, WALL_CONTROL_BUTTON_PX } from './WallControlBar';
 
 /** How long the controls stay up after the last touch. */
-export const PHOTO_CONTROLS_IDLE_MS = 6_000;
+const PHOTO_CONTROLS_IDLE_MS = 6_000;
 /** The bar's width on the 1080 canvas: three buttons, their gaps and the bar's padding. */
 const BAR_WIDTH = 3 * WALL_CONTROL_BUTTON_PX.w + 2 * 20 + 2 * 20;
 

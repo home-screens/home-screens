@@ -119,7 +119,7 @@ export interface GridCellBodyProps {
   rank?: (sourceId: string | undefined) => number;
 }
 
-export function GridCellBody({ day, notes, dayEvents, maxEvents, showMonthName = false, fontSize, scale, config, today, decor, owners, timezone, timeFormat, rank }: GridCellBodyProps) {
+function GridCellBody({ day, notes, dayEvents, maxEvents, showMonthName = false, fontSize, scale, config, today, decor, owners, timezone, timeFormat, rank }: GridCellBodyProps) {
   const t = useTranslate('modules');
   const locale = useFormattingLocale();
   const wrapTitles = config.wrapEventTitles === true;

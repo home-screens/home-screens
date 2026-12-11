@@ -143,7 +143,7 @@ export const SLOT_USUAL_TIMES: Record<MealSlotType, string> = {
  * served) did. The next planned meal takes over as soon as its own quarter
  * hour starts, so two meals are never now at once (`mealPhases`).
  */
-export const MEAL_NOW_WINDOW = { before: 15, after: 90 } as const;
+const MEAL_NOW_WINDOW = { before: 15, after: 90 } as const;
 
 const DAY_NAME_FORMATTERS = new Map<string, Intl.DateTimeFormat>();
 
@@ -370,7 +370,7 @@ export function replaceWeekInPlan(
  * and the views that read `meal.name` drew an empty slot for it, so the same
  * dinner showed on the phone and not on the wall.
  */
-export function plannedMealName(
+function plannedMealName(
   meal: SavedMeal | null,
   planned: PlannedMeal | undefined,
 ): string | null {

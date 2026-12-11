@@ -2,13 +2,13 @@ import { formatRelativeTime } from '@/i18n';
 import type { TranslateFn } from '@/i18n';
 
 /** Within this window of the frame time the chip just says "Now". */
-export const FRAME_NOW_WINDOW_S = 90;
+const FRAME_NOW_WINDOW_S = 90;
 
 /**
  * Past the loop's own span the minute count stops meaning anything ("1,730
  * min. ago" on a stale index), so the chip rolls over to hours.
  */
-export const FRAME_HOURS_FROM_MIN = 90;
+const FRAME_HOURS_FROM_MIN = 90;
 
 /**
  * The radar chip's age text for one frame: "Now" around the present, minutes

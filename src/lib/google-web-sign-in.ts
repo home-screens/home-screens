@@ -30,7 +30,7 @@ import { SignInHelperUnreachableError, type GoogleClientKind, type GoogleTokenSt
  */
 
 /** A Google sign-in link is good for 10 minutes; so is the sign-in waiting for it. */
-export const SIGN_IN_TTL_MS = 10 * 60_000;
+const SIGN_IN_TTL_MS = 10 * 60_000;
 
 /** What a web sign-in is for, so its code is redeemed into the right grant. */
 export type WebSignInPurpose = 'photos' | 'calendar';
@@ -94,7 +94,7 @@ function matchingSignIn(state: string | undefined): PendingSignIn | null {
  * Null when nothing is waiting, it expired, the value does not match, or it
  * was started for the other integration (which is left waiting).
  */
-export function takeSignIn(state: string | undefined, purpose: WebSignInPurpose): { verifier: string } | null {
+function takeSignIn(state: string | undefined, purpose: WebSignInPurpose): { verifier: string } | null {
   const pending = matchingSignIn(state);
   if (!pending || pending.purpose !== purpose) return null;
   signIn.pending = null;
@@ -183,7 +183,7 @@ const AUTH_URL = 'https://accounts.google.com/o/oauth2/v2/auth';
 export const REDIRECT_URI = 'https://homescreens.dev/connect/google';
 
 /** Shown when a code comes back after its sign-in was replaced, used or timed out. */
-export const SIGN_IN_EXPIRED_MESSAGE =
+const SIGN_IN_EXPIRED_MESSAGE =
   'That sign-in has expired. Each one works once, within 10 minutes. Sign in with Google again.';
 
 export interface WebSignInLink {

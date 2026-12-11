@@ -120,7 +120,7 @@ const hasCoords = (p: CardInputs) => p.latitude != null && p.longitude != null;
 const validDate = (d: Date | null | undefined): Date | null => (d && !Number.isNaN(d.getTime()) ? d : null);
 
 /** Whether a card has the data it draws. Being on the list is the other half, which `availableCards` reads. */
-export function cardHasData(p: CardInputs, key: CardKey): boolean {
+function cardHasData(p: CardInputs, key: CardKey): boolean {
   const now = p.hourly[0];
   switch (key) {
     case 'wind': return now?.windSpeed != null;
@@ -524,7 +524,7 @@ function NowcastCard({ p, style }: CardProps) {
   );
 }
 
-export function AirQualityCard({ p, ctx, style }: CardProps) {
+function AirQualityCard({ p, ctx, style }: CardProps) {
   const { s, u } = p.scale;
   const aqi = p.airQuality!.aqi;
   const level = airQualityLevel(aqi);

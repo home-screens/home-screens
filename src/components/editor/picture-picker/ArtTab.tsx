@@ -11,7 +11,7 @@ import { importPicture } from './import-picture';
 import type { PickerTabProps } from './types';
 
 /** Wikidata is searched in English, so only the labels translate. The search keeps to landscapes, seascapes, city views and still lifes. */
-export const ART_IDEAS = [
+const ART_IDEAS = [
   { key: 'impressionism', query: 'Impressionism' },
   { key: 'dutch', query: 'Dutch Golden Age' },
   { key: 'landscapes', query: 'landscape' },

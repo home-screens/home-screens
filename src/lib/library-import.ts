@@ -285,7 +285,7 @@ export class UnsupportedImageFormatError extends Error {
 }
 
 /** Between a picked picture's title and its `<kind>-<id>` in the file name. */
-export const TITLE_SEPARATOR = '--';
+const TITLE_SEPARATOR = '--';
 
 /**
  * A title as the start of a file name: plain letters and digits joined by

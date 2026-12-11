@@ -65,7 +65,7 @@ export function wallGroceryFromLocal(list: GroceryList): WallGroceryGroup[] {
 }
 
 /** What a tick on a row from the other-things list names: the to-do item's id behind this. */
-export const TODO_GROCERY_PREFIX = 'todo:';
+const TODO_GROCERY_PREFIX = 'todo:';
 
 /** The to-do item a grocery row stands for, or null for a meal ingredient or a Mealie item. */
 export function todoItemOfGroceryRow(id: string): string | null {

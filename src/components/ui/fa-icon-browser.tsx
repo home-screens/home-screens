@@ -20,7 +20,7 @@ import {
 
 export type FaKindFilter = 'all' | 'solid' | 'regular' | 'brands';
 
-export const FA_KIND_FILTERS: ReadonlyArray<{ value: FaKindFilter; labelKey: string }> = [
+const FA_KIND_FILTERS: ReadonlyArray<{ value: FaKindFilter; labelKey: string }> = [
   { value: 'all', labelKey: 'iconPicker.kindAll' },
   { value: 'solid', labelKey: 'iconPicker.styleSolid' },
   { value: 'regular', labelKey: 'iconPicker.styleRegular' },
@@ -28,7 +28,7 @@ export const FA_KIND_FILTERS: ReadonlyArray<{ value: FaKindFilter; labelKey: str
 ];
 
 /** Past this many hits, render only the first chunk to keep the grid snappy. */
-export const FA_VISIBLE_LIMIT = 600;
+const FA_VISIBLE_LIMIT = 600;
 
 /**
  * Fetches the full ~2000-icon manifest once and swaps it in. Initializes from
@@ -129,7 +129,7 @@ interface FaIconGridProps {
   onPick: (name: string, kind: FaIconKind, styles: readonly FaIconKind[]) => void;
 }
 
-export function FaIconGrid({ icons, selectedName, catalog, onPick }: FaIconGridProps) {
+function FaIconGrid({ icons, selectedName, catalog, onPick }: FaIconGridProps) {
   return (
     <div className="grid gap-1" style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(76px, 1fr))' }}>
       {icons.map((icon) => {

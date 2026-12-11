@@ -66,7 +66,7 @@ export function precipitationReading(forecast: ForecastDay[], units: 'metric' | 
 }
 
 /** Air quality on the OpenWeatherMap 1 (good) to 5 (very poor) scale. */
-export const AQI_LEVELS = ['good', 'fair', 'moderate', 'poor', 'veryPoor'] as const;
+const AQI_LEVELS = ['good', 'fair', 'moderate', 'poor', 'veryPoor'] as const;
 export type AqiLevel = (typeof AQI_LEVELS)[number];
 
 export function airQualityLevel(aqi: number): AqiLevel {
@@ -99,7 +99,7 @@ export function uvRestOfDay(hourly: HourlyWeather[], sunsetMs: number | null): n
 }
 
 /** The window every pressure trend reads, in hours by the clock. */
-export const PRESSURE_TREND_HOURS = 12;
+const PRESSURE_TREND_HOURS = 12;
 
 /** The forecast pressures inside the trend window, oldest first. */
 export function pressureSeries(hourly: HourlyWeather[], hours = PRESSURE_TREND_HOURS): number[] {

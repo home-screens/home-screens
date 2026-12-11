@@ -35,7 +35,7 @@ interface FullscreenGroceryViewProps extends MealPlannerViewProps {
 }
 
 /** A long list's type steps down to this share of its size before it pages instead. */
-export const GROCERY_MIN_SCALE = 0.7;
+const GROCERY_MIN_SCALE = 0.7;
 
 const SECTION_LABEL: CSSProperties = {
   fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.14em', color: 'var(--fmp-text-3)',

@@ -51,11 +51,11 @@ export interface PatternPaint {
 
 export type WallPaint = GradientPaint | SlopePaint | PatternPaint;
 
-export function isPatternPaint(paint: WallPaint): paint is PatternPaint {
+function isPatternPaint(paint: WallPaint): paint is PatternPaint {
   return 'pattern' in paint;
 }
 
-export function isSlopePaint(paint: WallPaint): paint is SlopePaint {
+function isSlopePaint(paint: WallPaint): paint is SlopePaint {
   return 'vector' in paint;
 }
 

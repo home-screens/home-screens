@@ -66,7 +66,7 @@ export class CalendarWriteError extends RefusalError {
 }
 
 /** The repeats a family can pick on the phone and the wall. Anything else stays in Google Calendar or Apple Calendar. */
-export const REPEAT_FREQUENCIES = ['daily', 'weekdays', 'weekly', 'biweekly', 'monthly', 'yearly'] as const;
+const REPEAT_FREQUENCIES = ['daily', 'weekdays', 'weekly', 'biweekly', 'monthly', 'yearly'] as const;
 export type RepeatFrequency = (typeof REPEAT_FREQUENCIES)[number];
 
 export interface RepeatRule {

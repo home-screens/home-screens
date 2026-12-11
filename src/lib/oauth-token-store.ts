@@ -70,7 +70,7 @@ export function isRefusedGrant(data: Record<string, unknown> | null | undefined)
 }
 
 /** Renew while a token has less than this long left. */
-export const REFRESH_GRACE_MS = 60_000;
+const REFRESH_GRACE_MS = 60_000;
 
 export interface AccessTokenResolution<T extends StoredOAuthTokens> {
   /** One renewal at a time per grant; concurrent callers share it. */

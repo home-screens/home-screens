@@ -8,7 +8,7 @@ import { NoteMarks, ageOf, authorOf, dangerTint, type NotesContext, NoteDrawingB
  * by the same amount into the card's padding, so the tint reaches past the
  * text while the text stays in line with the plain rows.
  */
-export const ROW_TINT_INSET = '0.5em';
+const ROW_TINT_INSET = '0.5em';
 
 /** List style that gives an important row's tint its room (see ROW_TINT_INSET). */
 export const TINTED_LIST_STYLE = { margin: `0 -${ROW_TINT_INSET}`, padding: `0 ${ROW_TINT_INSET}` } as const;

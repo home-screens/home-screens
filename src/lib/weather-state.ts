@@ -55,7 +55,7 @@ export const WEATHER_STATE_KEYS = {
 export const WEATHER_STATE_KEY_LIST: readonly string[] = Object.values(WEATHER_STATE_KEYS);
 
 /** How far ahead `precip_chance_next_6h` looks. The key name carries it. */
-export const NEXT_HOURS_WINDOW = 6;
+const NEXT_HOURS_WINDOW = 6;
 
 /**
  * How far behind `now` an hourly row may sit and still count as current.

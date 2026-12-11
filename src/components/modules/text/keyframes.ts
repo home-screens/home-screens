@@ -67,7 +67,7 @@ const SHAKE_CSS = `
   80% { transform: translateX(2px) rotate(0.5deg); }
 }`;
 
-export const REVEAL_CSS = `
+const REVEAL_CSS = `
 @keyframes _textRevealFade   { from { opacity: 0; } to { opacity: 1; } }
 @keyframes _textRevealUp     { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
 @keyframes _textRevealDown   { from { opacity: 0; transform: translateY(-20px); } to { opacity: 1; transform: translateY(0); } }

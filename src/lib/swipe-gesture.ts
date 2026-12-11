@@ -43,7 +43,7 @@ export const SWIPE_MAX_DURATION_MS = 500;
  * Vertical travel may be at most this fraction of horizontal travel (2:1
  * horizontal dominance), rejecting diagonal scroll-ish gestures.
  */
-export const SWIPE_MAX_CROSS_RATIO = 0.5;
+const SWIPE_MAX_CROSS_RATIO = 0.5;
 
 export function classifySwipe(start: SwipePoint, end: SwipePoint): SwipeDirection | null {
   const dx = end.x - start.x;

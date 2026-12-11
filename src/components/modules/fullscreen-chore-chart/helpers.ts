@@ -65,9 +65,9 @@ export const ROW_HEIGHT_CAP = 70;
 /** A light day may stretch rows this far past the cap before leaving the rest of the list empty. */
 export const ROW_GROWTH = 1.6;
 /** Assignee dots never drop below a fingertip, whatever the row height. */
-export const MIN_DOT_PX = 44;
+const MIN_DOT_PX = 44;
 /** Or grow past this on the standard kiosk. */
-export const MAX_DOT_REF = 60;
+const MAX_DOT_REF = 60;
 
 export interface FitRowHeightInput {
   /** Height available to the list, in px. */

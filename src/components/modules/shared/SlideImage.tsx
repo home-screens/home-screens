@@ -8,7 +8,7 @@ import { LivePhotoMotionLayer } from './LivePhotoMotion';
 import { useSlideImage, readyWhenDecoded, type LayerIndex } from './useCrossfadeLayers';
 
 /** The longest a video slide plays before the slideshow moves on, when the module sets none. */
-export const DEFAULT_MAX_VIDEO_DURATION_MS = 60_000;
+const DEFAULT_MAX_VIDEO_DURATION_MS = 60_000;
 
 /** The largest scale either Ken Burns keyframe reaches. */
 const KEN_BURNS_MAX_SCALE = 1.18;

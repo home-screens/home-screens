@@ -57,7 +57,7 @@ function subscribe(listener: () => void) {
  * back). Resolves false, with the stars back as they were, when the hub
  * refused or could not be reached.
  */
-export function castMealVote(fetcher: MealFetch, mealId: string, memberId: string, rating: number | null): Promise<boolean> {
+function castMealVote(fetcher: MealFetch, mealId: string, memberId: string, rating: number | null): Promise<boolean> {
   const key = keyOf(mealId, memberId);
   const before = pending.get(key);
   const mine: PendingVote = { mealId, memberId, rating, updatedAt: new Date().toISOString(), saving: true };

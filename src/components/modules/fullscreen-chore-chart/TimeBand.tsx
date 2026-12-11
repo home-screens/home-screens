@@ -18,7 +18,7 @@ interface TimeBandHeaderProps {
   style?: React.CSSProperties;
 }
 
-export function TimeBandHeader({ tod, fontSize, height, currentTod, style }: TimeBandHeaderProps) {
+function TimeBandHeader({ tod, fontSize, height, currentTod, style }: TimeBandHeaderProps) {
   const TodIcon = TOD_ICONS[tod];
   const isCurrent = tod === currentTod;
   const headerColor = isCurrent ? 'var(--fcc-accent)' : 'var(--fcc-text-2)';

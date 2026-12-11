@@ -10,7 +10,7 @@ import { useWallSheet } from '@/components/modules/shared/useWallSheet';
 import { aspectBox } from '@/lib/aspect-box';
 
 /** The overlay closes itself after this long so a wall display never sits on a QR code. */
-export const OVERLAY_AUTO_CLOSE_MS = 30_000;
+const OVERLAY_AUTO_CLOSE_MS = 30_000;
 
 /**
  * What a tapped story opens: a QR code to read it on a phone (`qr`), or the

@@ -24,7 +24,7 @@ import { displayShowsPaginationDots } from '@/lib/pagination-dots';
 import { getModuleDefinition } from '@/lib/module-registry';
 
 /** The groups the All on / All off question lists its counts under. */
-export const TOUCH_AREAS = ['screens', 'tap', 'notes', 'calendar', 'meals', 'news'] as const;
+const TOUCH_AREAS = ['screens', 'tap', 'notes', 'calendar', 'meals', 'news'] as const;
 export type TouchArea = (typeof TOUCH_AREAS)[number];
 
 /** Every display, or the one display whose page the press was made on. */

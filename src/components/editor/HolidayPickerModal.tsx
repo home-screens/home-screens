@@ -24,7 +24,7 @@ interface HolidayInfo {
  * zone, so it is read and written at UTC midnight to keep it the same day on
  * any laptop.
  */
-export function formatHolidayDay(isoDay: string, thisYear: number, locale: string): string {
+function formatHolidayDay(isoDay: string, thisYear: number, locale: string): string {
   if (!isIsoDate(isoDay)) return isoDay;
   const day = new Date(isoUtcMs(isoDay));
   return day.toLocaleDateString(locale, {

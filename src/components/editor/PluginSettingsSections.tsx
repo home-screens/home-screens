@@ -13,7 +13,7 @@ import type { PluginAuth, PluginManifest } from '@/types/plugins';
  * button rather than in the general secrets list. Garmin signs in with a
  * typed password and declares none.
  */
-export function getAuthSecretKeys(auth: PluginAuth | undefined): string[] {
+function getAuthSecretKeys(auth: PluginAuth | undefined): string[] {
   if (auth?.type !== 'oauth2') return [];
   return [auth.secrets.clientId, auth.secrets.clientSecret].filter((k): k is string => Boolean(k));
 }

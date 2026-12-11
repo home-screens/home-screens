@@ -16,7 +16,7 @@ import { isHubOwnScreen } from './wall-request';
  * Whether `displayId` names a display this hub has. A hub with one display
  * has no list: a wall that names none, or names `main`, is that display.
  */
-export async function isDisplayAdopted(displayId: string | undefined): Promise<boolean> {
+async function isDisplayAdopted(displayId: string | undefined): Promise<boolean> {
   const adopted = await getAdoptedDisplayIds();
   if (adopted) return adopted.includes(displayId ?? MAIN_DISPLAY_ID);
   return displayId === undefined || displayId === MAIN_DISPLAY_ID;

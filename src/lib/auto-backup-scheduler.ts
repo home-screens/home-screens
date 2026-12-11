@@ -66,7 +66,7 @@ export function __resetAutoBackupSchedulerForTests(): void {
  * scheduler has not ticked over yet already counts, so Settings never
  * promises the slot that was just switched past.
  */
-export function scheduleAfter(previous: AutoBackupState['schedule'], signature: string, now: Date): NonNullable<AutoBackupState['schedule']> {
+function scheduleAfter(previous: AutoBackupState['schedule'], signature: string, now: Date): NonNullable<AutoBackupState['schedule']> {
   if (previous && previous.signature === signature) return previous;
   return { signature, changedAt: now.toISOString() };
 }

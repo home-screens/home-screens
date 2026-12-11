@@ -20,7 +20,7 @@ import { useWallOverlayScale } from '@/components/modules/shared/useWallOverlayS
 import { wallPress } from '@/components/modules/shared/wallPress';
 
 /** A Timers sheet nobody touches closes after this long, like the other sheets on the wall. */
-export const TIMERS_SHEET_AUTO_CLOSE_MS = 60_000;
+const TIMERS_SHEET_AUTO_CLOSE_MS = 60_000;
 
 const SESSION_URL = '/api/timers/session';
 

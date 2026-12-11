@@ -96,7 +96,7 @@ export function useWallPlanKind(): (meal: SavedMeal) => MealCourseKind {
  * Undo is held to it too: in the recipe book the line that carries it appears
  * over the recipes, and a double tap on the recipe under it would undo its own pick.
  */
-export const WALL_MENU_TAP_GUARD_MS = 700;
+const WALL_MENU_TAP_GUARD_MS = 700;
 
 /** The guard itself: `hush()` starts the quiet moment, `quiet()` says whether a tap falls inside it. Quiet from the moment the sheet opens. */
 export function useTapGuard(): { hush: () => void; quiet: () => boolean } {

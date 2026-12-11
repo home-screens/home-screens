@@ -282,7 +282,7 @@ export function computeArmed(
  * fingerprint its condition content so a later advance can tell "the user
  * edited this rule" apart from "the world changed". Pure.
  */
-export function computeCurrent(
+function computeCurrent(
   rules: readonly DisplayRule[],
   states: ReadonlyMap<string, SharedStateEntry>,
   nowDate: ScheduleClock,

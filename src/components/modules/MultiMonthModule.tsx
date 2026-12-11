@@ -45,7 +45,7 @@ interface MultiMonthModuleProps {
 const EMPTY_EVENTS: CalendarEvent[] = [];
 
 /** Most dots under one day: more than three reads as a smudge, not a count. */
-export const MAX_DAY_MARKS = 3;
+const MAX_DAY_MARKS = 3;
 /**
  * A dot's diameter and the row it sits in, in the grid's em (the module's
  * font size), never smaller than the pixels after them: a one-month card's

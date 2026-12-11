@@ -38,7 +38,7 @@ import { resolveTextScale } from '@/lib/module-style';
  * had ever set a normal pixel size on one of these modules had its fitted
  * text multiplied by two or three.
  */
-export const FITTED_PX_ATTR = 'data-fitted-px';
+const FITTED_PX_ATTR = 'data-fitted-px';
 
 export function useScaledFontSize(
   style: Pick<ModuleStyle, 'fontSize' | 'textScale'>,

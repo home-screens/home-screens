@@ -300,7 +300,7 @@ function FooterButton({ action, variant }: { action: ModalFooterAction; variant:
 }
 
 /** The "Esc closes this" hint every `ModalHeader` carries while its window can be closed. */
-export function EscHint() {
+function EscHint() {
   return (
     <kbd className="rounded border border-hs-border-strong px-1.5 py-0.5 font-mono text-[10px] text-hs-text-faint">
       Esc

@@ -43,8 +43,8 @@ import { isKnownTimezone, isoDateInTZ, localISODate, parseDateInTZ } from '@/lib
  */
 
 /** The property that marks events made here, the iCloud twin of Google's private `homeScreens` marker. */
-export const ICLOUD_MARKER_PROPERTY = 'X-HOME-SCREENS';
-export const ICLOUD_PRODID = '-//Home Screens//EN';
+const ICLOUD_MARKER_PROPERTY = 'X-HOME-SCREENS';
+const ICLOUD_PRODID = '-//Home Screens//EN';
 
 // ── Days of a series ──────────────────────────────────────────────────
 

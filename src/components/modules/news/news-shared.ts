@@ -4,7 +4,7 @@ import { sourceKind } from '@/lib/news/sources';
 import { formatDateInTZ } from '@/lib/timezone';
 
 /** Stories younger than this get the "Just in" mark when enabled. */
-export const BREAKING_WINDOW_MS = 60 * 60 * 1000;
+const BREAKING_WINDOW_MS = 60 * 60 * 1000;
 
 export function isBreaking(item: NewsDisplayItem, now: number = Date.now()): boolean {
   return item.timestamp !== null && now - item.timestamp >= 0 && now - item.timestamp < BREAKING_WINDOW_MS;

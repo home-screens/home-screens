@@ -203,7 +203,7 @@ const GITHUB_STALE_MAX_MS = 6 * 60 * 60 * 1000;
 
 /** How many releases the list call pages. Nightlies are pruned to well
  * under this, so the newest of every channel stays inside one page. */
-export const RELEASE_PAGE_SIZE = 30;
+const RELEASE_PAGE_SIZE = 30;
 
 interface CacheEntry<T> {
   value: T;

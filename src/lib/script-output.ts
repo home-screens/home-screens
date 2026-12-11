@@ -6,7 +6,7 @@
  * parsed, or undefined when the last line is not JSON. What an unreadable
  * answer means is the caller's decision.
  */
-export function parseLastLine(output: string): unknown {
+function parseLastLine(output: string): unknown {
   const lastLine = output.trim().split('\n').pop() ?? '';
   try {
     return JSON.parse(lastLine);

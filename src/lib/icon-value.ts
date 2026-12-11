@@ -18,7 +18,7 @@
 import type { FaIconKind } from '@/lib/font-awesome-icons';
 import { parseCustomIconValue } from '@/lib/custom-icons';
 
-export const FA_VALUE_PREFIX = 'fa:';
+const FA_VALUE_PREFIX = 'fa:';
 
 const FA_KINDS: readonly FaIconKind[] = ['solid', 'regular', 'brands'];
 

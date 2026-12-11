@@ -16,7 +16,7 @@ export const PHONE_SURFACES = ['chores', 'remote'] as const;
 export type PhoneSurface = (typeof PHONE_SURFACES)[number];
 
 /** Path each surface is served on. Also the i18n key suffix for its copy. */
-export const PHONE_SURFACE_PATHS: Record<PhoneSurface, string> = {
+const PHONE_SURFACE_PATHS: Record<PhoneSurface, string> = {
   chores: '/chores',
   remote: '/remote',
 };

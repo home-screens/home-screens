@@ -685,7 +685,7 @@ function validateDisplayScreens(display: DisplayNode): string | null {
  * this wall, and a button to its own screen would do nothing. Exported for
  * the single-display save gate, which has no display to walk.
  */
-export function validateOpenButtons(screens: Screen[], where = ''): string | null {
+function validateOpenButtons(screens: Screen[], where = ''): string | null {
   const ids = new Set(screens.map((s) => s.id));
   for (const screen of screens) {
     for (const mod of screen.modules) {
@@ -932,7 +932,7 @@ export function validateModuleVisibility(
 }
 
 /** Max looks on one Text module, to bound per-publish evaluation cost. */
-export const MAX_TEXT_LOOKS = 32;
+const MAX_TEXT_LOOKS = 32;
 
 const TEXT_LOOK_COLOR_FIELDS = ['textColor', 'borderColor', 'backgroundColor', 'icon', 'text'] as const;
 
@@ -1123,7 +1123,7 @@ export function isValidDisplayTransform(value: unknown): boolean {
 /** Six numbers: the first two rows of libinput's 3x3 touch calibration matrix. */
 export const TOUCH_MATRIX_LENGTH = 6;
 /** Rotations and flips use -1, 0 and 1; a stretched or shifted panel stays close to that. */
-export const TOUCH_MATRIX_LIMIT = 100;
+const TOUCH_MATRIX_LIMIT = 100;
 
 /**
  * A touch matrix that is unset or six ordinary numbers. Like the rotation it

@@ -117,7 +117,7 @@ function periodCount(preview: ImportedTimetable): number {
  * periods empty - and then the hourly check, which does fold, filled them in an
  * hour later and changed a week somebody had already checked.
  */
-export function codeAnswer(choices: Record<string, string>, code: string): string | undefined {
+function codeAnswer(choices: Record<string, string>, code: string): string | undefined {
   return choices[foldSheetCode(code)];
 }
 
@@ -125,7 +125,7 @@ export function codeAnswer(choices: Record<string, string>, code: string): strin
  * The starting answers for a checked sheet: a confident suggestion is taken,
  * anything weaker is left for the household to settle.
  */
-export function seedCodeChoices(answer: TimetableImportCheckResult): Record<string, string> {
+function seedCodeChoices(answer: TimetableImportCheckResult): Record<string, string> {
   if (!answer.ok) return {};
   const out: Record<string, string> = {};
   for (const tab of answer.tabs) {
@@ -146,7 +146,7 @@ export function seedCodeChoices(answer: TimetableImportCheckResult): Record<stri
  * than guessed at: an empty period is easy to spot and fill in, a wrong
  * subject is not.
  */
-export function weekFromPreview(preview: ImportedTimetable, subjectFor: (code: string) => string | undefined): TimetableWeek {
+function weekFromPreview(preview: ImportedTimetable, subjectFor: (code: string) => string | undefined): TimetableWeek {
   return weekFromImportedRows(preview, (cell) => cell.subjectId ?? subjectFor(cell.code));
 }
 

@@ -114,7 +114,7 @@ export interface RowCtx {
   owners?: ReadonlyMap<string, EventOwner>;
 }
 
-export function autoScheduleDays(width: number, density: string): number {
+function autoScheduleDays(width: number, density: string): number {
   const minColWidth = density === 'cozy' ? 200 : 150;
   const scaledMin = minColWidth * (Math.min(width, 1080) / 1080);
   const gutterWidth = 50;

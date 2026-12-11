@@ -22,7 +22,7 @@ import { mealHasRecipe } from './meal-recipe';
  */
 
 /** How many weeks the wall plans for, counting this one. */
-export const WALL_PLAN_WEEKS = 2;
+const WALL_PLAN_WEEKS = 2;
 
 /** A meal card lets the wall plan: taps on (omitted means on, as everywhere in the meal planner) and planning on. */
 export function mealCardPlans(config: Partial<MealPlannerConfig> | Partial<FullscreenMealPlannerConfig>): boolean {

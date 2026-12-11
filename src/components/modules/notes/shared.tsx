@@ -63,7 +63,7 @@ export interface NotesContext {
 }
 
 /** A small pencil and "Drawing", where a one-line view has no room for the picture. */
-export function DrawingWords({ t }: { t: TranslateFn }) {
+function DrawingWords({ t }: { t: TranslateFn }) {
   return (
     <span data-testid="notes-drawing-words" className="inline-flex items-center" style={{ gap: '0.3em' }}>
       <Pencil size="0.85em" strokeWidth={2.2} className="shrink-0" aria-hidden="true" />
@@ -83,7 +83,7 @@ export function NoteLine({ note, t }: { note: Pick<Note, 'text' | 'drawing'>; t:
  * a typed note does. Any taller and one drawing pushes the notes
  * under it off the card; a tap opens it large.
  */
-export const DRAWING_ROW_HEIGHT = '2.6em';
+const DRAWING_ROW_HEIGHT = '2.6em';
 
 /**
  * A drawn note inside a view, where its words would be: 4 wide by 3 tall,
@@ -190,7 +190,7 @@ export function WarnGlyph({ size = '1.1em', color = DANGER_INK }: { size?: strin
 }
 
 /** The warning glyph and the word "Important", in the danger ink. */
-export function ImportantFlag({ t }: { t: TranslateFn }) {
+function ImportantFlag({ t }: { t: TranslateFn }) {
   return (
     <span
       data-testid="notes-important"

@@ -23,7 +23,7 @@ export interface ConditionSummaryContext {
 const KEY = 'conditionSummary';
 
 /** The readable tail of a bus key: `plugin:ha:sensor.bedroom` reads `sensor.bedroom`. */
-export function keyTail(key: string): string {
+function keyTail(key: string): string {
   const i = key.lastIndexOf(':');
   return i >= 0 ? key.slice(i + 1) : key;
 }

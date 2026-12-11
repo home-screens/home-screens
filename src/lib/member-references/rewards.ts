@@ -3,8 +3,8 @@ import { validFamilyId } from '@/lib/family-merge';
 import { HISTORICAL_ORPHANS_POLICY } from './chore-completions';
 import { checkedIds, isRecord, recordLabel, rows, stripIds, withoutKeys, type Doc, type MemberReferenceDomain, type RestorePlan } from './contract';
 
-export const REWARD_REPAIR_POLICY = 'remove-missing-members-disable-if-none-remain';
-export const GOAL_REPAIR_POLICY = 'drop-goal-without-member-or-reward';
+const REWARD_REPAIR_POLICY = 'remove-missing-members-disable-if-none-remain';
+const GOAL_REPAIR_POLICY = 'drop-goal-without-member-or-reward';
 
 /**
  * Rewards: `memberIds` on a reward says who may redeem it (empty means

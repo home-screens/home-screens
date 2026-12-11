@@ -16,7 +16,7 @@ import {
 } from '@/lib/meal-recipe-book';
 
 /** While Mealie is not answering, the book asks again this often by itself. */
-export const RECIPE_BOOK_RETRY_MS = 60_000;
+const RECIPE_BOOK_RETRY_MS = 60_000;
 
 /**
  * How often a book on screen asks the hub whether Mealie's recipes changed

@@ -151,7 +151,7 @@ const TYPE_OF_COURSE: Record<Exclude<MealCourseKind, 'main'>, MealieEntryType> =
 };
 
 /** The meal a Mealie entry belongs to. */
-export function mealieEntrySlot(entry: MealiePlanEntry, extras: MealieExtras): MealSlotType {
+function mealieEntrySlot(entry: MealiePlanEntry, extras: MealieExtras): MealSlotType {
   return SLOT_OF_TYPE[entry.entryType] ?? mealieEntryExtra(extras, entry)?.slot ?? 'dinner';
 }
 
@@ -200,7 +200,7 @@ function minutes(seconds: number | null | undefined, text: string | null | undef
 // ── Recipes ──
 
 /** Where a recipe opens in Mealie's own pages. */
-export function mealieRecipePageUrl(baseUrl: string, groupSlug: string, recipeSlug: string): string {
+function mealieRecipePageUrl(baseUrl: string, groupSlug: string, recipeSlug: string): string {
   return `${baseUrl}/g/${encodeURIComponent(groupSlug)}/r/${encodeURIComponent(recipeSlug)}`;
 }
 
@@ -211,7 +211,7 @@ export interface MealieContext {
 }
 
 /** Where the hub serves a recipe's photo, with a version so a new photo is not served from cache. */
-export function mealiePhotoUrl(recipe: Pick<MealieRecipeSummary, 'id' | 'image' | 'dateUpdated' | 'updatedAt'>): string | undefined {
+function mealiePhotoUrl(recipe: Pick<MealieRecipeSummary, 'id' | 'image' | 'dateUpdated' | 'updatedAt'>): string | undefined {
   if (!recipe.image) return undefined;
   const version = typeof recipe.image === 'string' ? recipe.image : recipe.dateUpdated ?? recipe.updatedAt ?? '';
   return `/api/mealie/image/${encodeURIComponent(recipe.id)}${version ? `?v=${encodeURIComponent(version)}` : ''}`;

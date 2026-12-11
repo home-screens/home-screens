@@ -61,7 +61,7 @@ export function TaskTapRing({ priorityColor, pressed, size = TAP_RING_PX }: { pr
  * One task. With "Tap on the wall" on, the whole row is the button (a finger
  * does not have to find the ring) and it tints while its tap is in flight.
  */
-export function TaskRow({
+function TaskRow({
   task: t,
   config,
   now,

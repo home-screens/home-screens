@@ -33,10 +33,10 @@ const SHEET_THEME = getThemeTokens('charcoal');
 const SERIF = "var(--font-dm-serif), 'DM Serif Display', Georgia, serif";
 
 /** How long the sheet waits with nobody touching it. Longer than a typing sheet: a child stops to think. */
-export const NOTE_DRAW_IDLE_MS = 120_000;
+const NOTE_DRAW_IDLE_MS = 120_000;
 
 /** Set on the page's root while the drawing sheet is open; globals.css rests every card's glass under it. */
-export const WALL_DRAWING_ATTRIBUTE = 'data-wall-drawing';
+const WALL_DRAWING_ATTRIBUTE = 'data-wall-drawing';
 
 /** The sheet as authored, in 1080-wide pixels: portrait rises from the bottom, landscape sits in the middle. */
 const PORTRAIT = { width: 1000, height: 1210, page: 912 } as const;

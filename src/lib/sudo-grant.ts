@@ -20,7 +20,7 @@ import { getHostCapabilities, hostUnavailableBody } from './host-capabilities';
 
 const SCRIPT_TIMEOUT_MS = 30_000;
 
-export const SUDO_NEEDS_PASSWORD_MESSAGE =
+const SUDO_NEEDS_PASSWORD_MESSAGE =
   'This device is not set up to let Home Screens make system changes without a password.';
 
 export interface SudoCheckResult {

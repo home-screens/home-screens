@@ -20,7 +20,7 @@ import { SETTINGS_INPUT_SM_CLASS } from '@/components/ui/input-classes';
 const K = 'settings.touchAll';
 
 /** With this many rows or fewer every one is simply listed: no filter, no search, no scroll. */
-export const TOUCH_LIST_SIMPLE_MAX = 8;
+const TOUCH_LIST_SIMPLE_MAX = 8;
 
 type Filter = 'some' | 'on' | 'off' | 'all';
 

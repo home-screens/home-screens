@@ -84,7 +84,7 @@ export function refreshCustomIcons(): Promise<void> {
  * renders with it already read (the public kid view has no credentials to
  * fetch it with).
  */
-export function seedCustomIcons(icons: CustomIconEntry[]): void {
+function seedCustomIcons(icons: CustomIconEntry[]): void {
   if (state.loaded) return;
   fetchedAt = Date.now();
   publish({ icons, bytes: icons.reduce((sum, icon) => sum + icon.bytes, 0), loaded: true });

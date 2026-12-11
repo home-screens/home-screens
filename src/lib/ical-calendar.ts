@@ -248,7 +248,7 @@ function parseFeed(text: string, source: ICalSource, from: Date, to: Date, timez
  * Fetch and parse one ICS feed into events within [from, to), uncached: the
  * link check uses this so it always reports what the host says right now.
  */
-export async function fetchICalSource(
+async function fetchICalSource(
   source: ICalSource,
   from: Date,
   to: Date,

@@ -113,7 +113,7 @@ export function outcomeForSmbError(err: unknown, phase: SmbPhase): OffsiteOutcom
  * socket private and offers no way to abandon a request, so this reaches in;
  * the version is pinned and a test checks the path still leads to a socket.
  */
-export function destroySocket(client: Client): boolean {
+function destroySocket(client: Client): boolean {
   const socket = (client as unknown as { conn?: { transport?: { socket?: Socket } } }).conn?.transport?.socket;
   if (!socket) return false;
   socket.destroy();

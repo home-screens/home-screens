@@ -12,7 +12,7 @@ import type { GoogleClientMode } from './google-token-store';
  * unavailable (HS_GOOGLE_HOSTED=0) saved details are used whatever it says.
  */
 
-export const DEFAULT_GOOGLE_APP: GoogleAppPreference = 'own';
+const DEFAULT_GOOGLE_APP: GoogleAppPreference = 'own';
 
 /** The household's choice; an unset setting means its own app, the rule before the switch existed. */
 export function googleAppPreference(

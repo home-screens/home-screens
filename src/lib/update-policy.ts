@@ -154,11 +154,11 @@ export class UpgradePathError extends Error {
   }
 }
 
-export function requiredStepMessage(target: string, floor: string): string {
+function requiredStepMessage(target: string, floor: string): string {
   return `v${target} needs v${floor} installed first. Update to v${floor}, then update again.`;
 }
 
-export function blockedDowngradeMessage(target: string): string {
+function blockedDowngradeMessage(target: string): string {
   return `Going back to v${target} would leave settings that version cannot read.`;
 }
 

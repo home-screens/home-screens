@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useLayoutEffect, useRef } from 'react';
 
 /** How long a row that moved on screen ignores taps: longer than the slow "did it work?" second taps seen in testing. */
-export const MOVED_TAP_GUARD_MS = 3000;
+const MOVED_TAP_GUARD_MS = 3000;
 
 /**
  * Ignores taps on a list row for a moment after it moved on screen.

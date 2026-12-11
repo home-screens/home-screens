@@ -31,7 +31,7 @@ export function mealShownMinutes(meal: SavedMeal | null | undefined): number | n
 }
 
 /** The longest a meal can take, prep and cook together, and still count as Quick without the tag. */
-export const QUICK_MEAL_MINUTES = 30;
+const QUICK_MEAL_MINUTES = 30;
 
 /** Whole hours and the minutes left over, for "2h 20m". */
 export function splitMinutes(total: number): { hours: number; minutes: number } {

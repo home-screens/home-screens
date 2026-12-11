@@ -1,6 +1,6 @@
 import { isRecord, rows, type Doc, type MemberReferenceDomain, type RestorePlan } from './contract';
 
-export const TIMETABLE_REPAIR_POLICY = 'drop-timetables-whose-person-is-missing';
+const TIMETABLE_REPAIR_POLICY = 'drop-timetables-whose-person-is-missing';
 
 /**
  * School timetables: one per person, holding nothing else about them.

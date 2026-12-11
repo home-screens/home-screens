@@ -6,7 +6,7 @@
  * saved as: "Vacation 2026" quietly turning into "Vacation-2026" after the
  * fact looked like the app had ignored what was typed.
  */
-export const MAX_FOLDER_NAME_LENGTH = 50;
+const MAX_FOLDER_NAME_LENGTH = 50;
 
 export function sanitizeFolderName(name: string): string {
   return name

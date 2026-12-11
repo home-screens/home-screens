@@ -10,7 +10,7 @@ import type { MediaListItem } from '@/types/config';
 import FieldHint from '@/components/ui/FieldHint';
 
 /** The collection id in a pasted Unsplash address (`unsplash.com/collections/<id>/<slug>`), or the text as typed. */
-export function parseCollectionId(raw: string): string {
+function parseCollectionId(raw: string): string {
   const text = raw.trim();
   const match = /unsplash\.com\/collections\/([A-Za-z0-9_-]+)/.exec(text);
   return (match ? match[1] : text).replace(/[^A-Za-z0-9_-]/g, '');

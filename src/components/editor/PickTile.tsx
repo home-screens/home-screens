@@ -7,7 +7,7 @@ import { getActiveDimensions } from '@/lib/editor-multi-display';
 import { useTranslate } from '@/i18n';
 
 /** Tile aspect matching the active display: portrait walls get tall tiles, landscape walls wide ones. */
-export function useTileAspect(): string {
+function useTileAspect(): string {
   const { config, selectedDisplayId } = useEditorStore();
   const dims = config ? getActiveDimensions(config, selectedDisplayId) : null;
   return dims && dims.width > dims.height ? 'aspect-video' : 'aspect-[9/16]';

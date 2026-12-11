@@ -45,7 +45,7 @@ export class TodoError extends RefusalError {
 
 export const REPEATS: ReadonlySet<TodoRepeat> = new Set(['never', 'daily', 'weekly']);
 
-export function slugify(name: string): string {
+function slugify(name: string): string {
   const base = name
     .toLowerCase()
     .normalize('NFKD')

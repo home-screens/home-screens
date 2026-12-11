@@ -7,7 +7,7 @@ import { MealSession, type MealEdit, type MealieRange, type MealSnapshot } from 
 import type { MealSlotType } from '@/types/config';
 
 /** How often an open meal planner (the phone's Meals tab, the editor's window) asks the hub for the meals again. */
-export const MEAL_POLL_MS = 15_000;
+const MEAL_POLL_MS = 15_000;
 
 /** What a surface does with the session's answers; it keeps its own state and its own words. */
 export interface MealSessionSurface {

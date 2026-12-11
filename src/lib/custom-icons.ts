@@ -9,7 +9,7 @@
  * validate against the constants here, so there is one rule.
  */
 
-export const CUSTOM_ICON_PREFIX = 'custom:';
+const CUSTOM_ICON_PREFIX = 'custom:';
 
 /** 12 lowercase base32 characters. Short enough that `custom:<id>` fits the
  *  32-character cap on a family member's emoji. */
@@ -34,7 +34,7 @@ export const MAX_SOURCE_EDGE_PX = 4096;
 export const MAX_ICONS = 300;
 export const LIBRARY_BUDGET_BYTES = 60 * 1024 * 1024;
 
-export const MAX_ICON_NAME_LENGTH = 32;
+const MAX_ICON_NAME_LENGTH = 32;
 
 /** How long an uploaded picture waits for "Use this icon" before the server
  *  clears it. Covers a tab closed or killed mid-review, which no cleanup in

@@ -33,7 +33,7 @@ const REF_W = 1080;
 const REF_MIN_H = 540;
 
 /** Banner width as a fraction of the viewport. */
-export const BANNER_WIDTH_FRACTION = 0.86;
+const BANNER_WIDTH_FRACTION = 0.86;
 
 /** Minimum dismiss hit target in physical pixels, never scaled down. */
 const MIN_TAP_PX = 44;

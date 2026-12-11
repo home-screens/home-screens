@@ -89,7 +89,7 @@ export function clearedWithImmich<C extends { clear(): void }>(cache: C): C {
   return cache;
 }
 
-export function clearImmichCaches(): void {
+function clearImmichCaches(): void {
   for (const cache of immichCaches) cache.clear();
   // A new address or key starts with a clean slate: the old one's outage is not this one's.
   forgetServiceOutcome('immich');

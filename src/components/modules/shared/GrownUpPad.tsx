@@ -16,7 +16,7 @@ import { useWallOverlayScale } from './useWallOverlayScale';
 import { wallPressProps } from './wallPress';
 
 /** The pad closes itself after this long with nobody touching it. */
-export const GROWN_UP_PAD_IDLE_MS = 60_000;
+const GROWN_UP_PAD_IDLE_MS = 60_000;
 /** The pad's height in wall pixels, for fitting it on a short landscape screen. */
 const PAD_HEIGHT = 1260;
 const ACCENT = '#f59e0b';
@@ -36,7 +36,7 @@ interface GrownUpPadProps {
  * wrong code shakes the dots red and empties them; too many and the keys rest
  * until the hub's wait is over. Closes itself after a minute untouched.
  */
-export function GrownUpPad({ why, onUnlocked, onCancel }: GrownUpPadProps) {
+function GrownUpPad({ why, onUnlocked, onCancel }: GrownUpPadProps) {
   const t = useTranslate('core');
   const { h, unit } = useWallOverlayScale();
   // Wall pixels to screen pixels, shrunk on a short (landscape) screen so the

@@ -12,7 +12,7 @@ import path from 'path';
 import { getDataRoot } from './data-transaction';
 import { describeAutoBackupName, isAutoBackupName } from './auto-backup-policy';
 
-export const AUTO_BACKUP_DIR = 'data/auto-backups';
+const AUTO_BACKUP_DIR = 'data/auto-backups';
 export const PARTIAL_SUFFIX = '.partial';
 
 export function autoBackupRoot(): string {

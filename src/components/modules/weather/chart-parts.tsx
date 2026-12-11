@@ -49,7 +49,7 @@ export function RainLegend() {
 }
 
 /** The ring marking the current temperature inside today's range. */
-export function NowRing({ style }: { style: React.CSSProperties }) {
+function NowRing({ style }: { style: React.CSSProperties }) {
   return (
     <span
       data-testid="weather-now-ring"

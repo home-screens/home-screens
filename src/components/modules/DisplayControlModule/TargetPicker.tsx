@@ -19,7 +19,7 @@ export interface TargetPickerProps {
   m: ControlMetrics;
 }
 
-export const ALL_TARGET = 'all';
+const ALL_TARGET = 'all';
 
 /** The open list floats over the widget, so it is legible at a fixed size
  *  rather than shrinking with a small picker row. */

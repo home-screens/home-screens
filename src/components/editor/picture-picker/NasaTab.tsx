@@ -11,7 +11,7 @@ import { importPicture } from './import-picture';
 import type { PickerTabProps } from './types';
 
 /** Search words behind each idea (NASA's library searches in English). */
-export const NASA_IDEAS = [
+const NASA_IDEAS = [
   { key: 'nebula', query: 'nebula' },
   { key: 'galaxy', query: 'galaxy' },
   { key: 'earth', query: 'earth from space' },

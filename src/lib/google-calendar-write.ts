@@ -28,7 +28,7 @@ import { logger } from '@/lib/logger';
 const log = logger('google-calendar-write');
 
 /** Marks events made here, so a stricter "only change what Home Screens made" rule can come later without guessing. */
-export const HOME_SCREENS_MARKER = { homeScreens: '1' };
+const HOME_SCREENS_MARKER = { homeScreens: '1' };
 
 /** What the phone and the wall need to open Change on one event. */
 export interface EditableGoogleEvent {

@@ -460,8 +460,8 @@ export const PHOTO_EMPTY_KEYS: Record<PhotoSourceEmptyReason, { title: string; h
 };
 
 /** Pictures per refresh: 50 unless set, held to 1..`maxPhotoCount(kind)`. */
-export const DEFAULT_PHOTO_COUNT = 50;
-export const MAX_PHOTO_COUNT = 200;
+const DEFAULT_PHOTO_COUNT = 50;
+const MAX_PHOTO_COUNT = 200;
 
 /**
  * The most pictures one refresh of a kind can bring. Unsplash hands out at

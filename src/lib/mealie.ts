@@ -19,7 +19,7 @@ import { mealiePlanRevision } from './meals-hub-revision';
  * shopping lists under `/api/households`; nothing older is supported.
  */
 
-export const MEALIE_MIN_MAJOR_VERSION = 2;
+const MEALIE_MIN_MAJOR_VERSION = 2;
 
 // ── Mealie's shapes, only the fields Home Screens reads ──
 
@@ -341,7 +341,7 @@ const PLAN_STALE_MS = 24 * 60 * 60_000;
 const planCache = createLastGoodCache<MealiePlanRead>(PLAN_TTL_MS, PLAN_STALE_MS);
 
 /** Entries in date order, and within a day in the order they were made, so "the first dinner" is stable. */
-export function sortMealieEntries(entries: MealiePlanEntry[]): MealiePlanEntry[] {
+function sortMealieEntries(entries: MealiePlanEntry[]): MealiePlanEntry[] {
   return [...entries].sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : a.id - b.id));
 }
 

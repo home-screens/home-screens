@@ -16,7 +16,7 @@ import { DEFAULT_CHORE_ICON, DEFAULT_REWARD_ICON } from './chore-constants';
  * initial again, and a rule or Text prefix shows nothing.
  */
 
-export const TIMER_FALLBACK_ICON = '⏱️';
+const TIMER_FALLBACK_ICON = '⏱️';
 
 /** The stores an icon field can live in, with what replaces a removed icon
  *  there (`undefined` drops the field). */

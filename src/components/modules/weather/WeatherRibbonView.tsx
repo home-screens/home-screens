@@ -18,7 +18,7 @@ import type { WeatherViewProps } from './types';
  * labels and the end callouts readable in a column; a wide box never
  * reaches the cap.
  */
-export const EMS_ACROSS = 12;
+const EMS_ACROSS = 12;
 
 /** The chart's type size for a box: the module's size, capped by the width. */
 export function ribbonFontSize(scaledFontSize: number, boxWidth: number): number {

@@ -45,8 +45,8 @@ const KEY_ACTIONS: Record<string, WallKeyAction> = {
 };
 
 /** How far one press of a brightness key moves it, and the dimmest a key can make the wall. */
-export const WALL_KEY_BRIGHTNESS_STEP = 10;
-export const WALL_KEY_BRIGHTNESS_FLOOR = 10;
+const WALL_KEY_BRIGHTNESS_STEP = 10;
+const WALL_KEY_BRIGHTNESS_FLOOR = 10;
 
 /**
  * Whether the key was typed into something that wants it: a text box, a

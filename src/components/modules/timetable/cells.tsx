@@ -135,7 +135,7 @@ const RICH_BOX: CSSProperties = {
 };
 
 /** What to pack for this lesson, on a chip the colour of the card's ink. */
-export function BringChip({ text, tokens }: { text: string; tokens: CardTokens }) {
+function BringChip({ text, tokens }: { text: string; tokens: CardTokens }) {
   return (
     <span
       data-testid="timetable-bring"

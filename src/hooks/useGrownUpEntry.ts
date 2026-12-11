@@ -5,7 +5,7 @@ import { GROWN_UP_CODE_LENGTH } from '@/lib/grown-up-code';
 import { setUnlock } from '@/lib/grown-up-client';
 
 /** How long a wrong code stays red before the dots empty for another go. */
-export const GROWN_UP_WRONG_SHOWN_MS = 900;
+const GROWN_UP_WRONG_SHOWN_MS = 900;
 
 export type GrownUpEntryState =
   | { kind: 'typing' }

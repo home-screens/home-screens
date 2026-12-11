@@ -18,7 +18,7 @@ export const FULLSCREEN_CALENDAR_VIEW_ORDER: readonly FullscreenCalendarView[] =
 export const CALENDAR_CARD_VIEW_ORDER: readonly CalendarViewMode[] = ['daily', 'agenda', 'week', 'multi-week', 'rolling', 'month'];
 
 /** The most view buttons a wall offers, the calendar's own view among them. */
-export const WALL_VIEW_LIMIT = 4;
+const WALL_VIEW_LIMIT = 4;
 
 /**
  * The views a wall offers, in the editor's order: the calendar's own view
