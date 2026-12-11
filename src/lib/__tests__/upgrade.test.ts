@@ -163,7 +163,7 @@ const MOCK_CONFIG = {
 function setupSpawnForSuccess(overrides?: Record<string, string>) {
   mockSpawn.mockImplementation((_cmd: string, args: string[]) => {
     const action = args?.[1] ?? 'unknown';
-    const defaultResult = JSON.stringify({ ok: true, stashed: false, method: 'pm2', dirty: false });
+    const defaultResult = JSON.stringify({ ok: true, method: 'pm2' });
     const result = overrides?.[action] ?? defaultResult;
     return createFakeChild(result);
   });
@@ -180,14 +180,14 @@ function resetMockDefaults() {
   mockWriteConfig.mockResolvedValue(undefined);
   mockGetLatestSchemaVersion.mockReturnValue(1);
   mockMigrateUp.mockReturnValue({ config: structuredClone(MOCK_CONFIG), migrationsRun: [] });
-  mockHasReleaseTarball.mockResolvedValue(false);
+  mockHasReleaseTarball.mockResolvedValue(true);
   // No release body to read by default: the path guard lets the tag through.
   mockFetchReleaseByTag.mockResolvedValue(null);
   mockGetPackageVersion.mockResolvedValue('1.0.0');
   mockSettleFamilyMigration.mockResolvedValue(undefined);
   mockSettleTodoMigration.mockReset().mockResolvedValue(undefined);
   mockSettleMealMigration.mockReset().mockResolvedValue(undefined);
-  mockFsAccess.mockResolvedValue(undefined); // .git exists by default
+  mockFsAccess.mockResolvedValue(undefined);
   mockFsRename.mockResolvedValue(undefined);
   mockFsRm.mockResolvedValue(undefined);
   mockFsMkdir.mockResolvedValue(undefined);
@@ -432,51 +432,57 @@ describe('runUpgrade — pipeline guard', () => {
   });
 });
 
-// ── runUpgrade: git-based upgrade path ─────────────────────────────────────
+// ── runUpgrade: a version with no tarball ──────────────────────────────────
 
-describe('runUpgrade — git path', () => {
+describe('a version GitHub has no tarball for', () => {
   beforeEach(() => {
     mockHasReleaseTarball.mockResolvedValue(false);
-    mockFsAccess.mockResolvedValue(undefined);
   });
 
-  it('runs all git pipeline steps in order', async () => {
+  // The app used to fall back to git fetch, checkout, npm install and a build
+  // when its tree had a .git folder. Every release has a tarball, so there is
+  // one answer now, whatever the tree looks like.
+  it.each([
+    ['a tree with a .git folder', () => mockFsAccess.mockResolvedValue(undefined)],
+    ['a tree without one', () => mockFsAccess.mockRejectedValue(new Error('ENOENT'))],
+  ])('refuses the update and runs no script, on %s', async (_name, arrange) => {
+    arrange();
     setupSpawnForSuccess();
 
-    // Skip the initial idle event — only track steps from pipeline start
-    const steps: string[] = [];
-    let pipelineStarted = false;
-    upgradeModule.subscribeToEvents((e) => {
-      if (e.type === 'progress') {
-        if (e.step === 'preflight') pipelineStarted = true;
-        if (pipelineStarted && !steps.includes(e.step)) {
-          steps.push(e.step);
-        }
-      }
-    });
-
-    await upgradeModule.runUpgrade('v1.2.0');
-
-    expect(steps).toContain('preflight');
-    expect(steps).toContain('backup');
-    expect(steps).toContain('fetch');
-    expect(steps).toContain('checkout');
-    expect(steps).toContain('install');
-    expect(steps).toContain('build');
-    expect(steps).toContain('migrate');
-    expect(steps).toContain('complete');
-
-    // Verify ordering: preflight before build before complete
-    expect(steps.indexOf('preflight')).toBeLessThan(steps.indexOf('build'));
-    expect(steps.indexOf('build')).toBeLessThan(steps.indexOf('complete'));
+    await expect(upgradeModule.runUpgrade('v1.2.0')).rejects.toThrow(
+      'No release tarball found for this version. Check network connectivity or try a different version.',
+    );
+    expect(mockSpawn).not.toHaveBeenCalled();
+    expect(upgradeModule.isUpgradeRunning()).toBe(false);
   });
 
+  it('refuses a step back the same way', async () => {
+    setupSpawnForSuccess();
+
+    await expect(upgradeModule.runRollback('v0.9.0')).rejects.toThrow(
+      'No release tarball found for this version. Check network connectivity or try a different version.',
+    );
+    expect(mockSpawn).not.toHaveBeenCalled();
+  });
+
+  it('refuses even when the release information cannot be fetched either', async () => {
+    mockFetchReleaseByTag.mockRejectedValue(new Error('GitHub API returned 500'));
+    setupSpawnForSuccess();
+
+    await expect(upgradeModule.runUpgrade('v2.0.0')).rejects.toThrow('No release tarball found for this version.');
+    expect(mockSpawn).not.toHaveBeenCalled();
+  });
+});
+
+// ── runUpgrade: steps every install shares ─────────────────────────────────
+
+describe('runUpgrade: preflight, backup and migrate', () => {
   it('emits error event when a step fails mid-pipeline', async () => {
     let callCount = 0;
     mockSpawn.mockImplementation(() => {
       callCount++;
       if (callCount === 1) {
-        return createFakeChild(JSON.stringify({ ok: true, dirty: false }));
+        return createFakeChild(JSON.stringify({ ok: true }));
       }
       return createFakeChild('backup disk full', 1);
     });
@@ -489,15 +495,6 @@ describe('runUpgrade — git path', () => {
     const errorEvent = events.find((e) => e.type === 'progress' && e.step === 'error');
     expect(errorEvent).toBeDefined();
     expect(errorEvent?.error).toBeTruthy();
-  });
-
-  it('throws descriptive error when no .git directory and no tarball', async () => {
-    mockHasReleaseTarball.mockResolvedValue(false);
-    mockFsAccess.mockRejectedValue(new Error('ENOENT'));
-
-    await expect(upgradeModule.runUpgrade('v1.2.0')).rejects.toThrow(
-      'No release tarball found for this version and no git repository is available',
-    );
   });
 
   it('runs migration when config version is behind latest schema', async () => {
@@ -525,17 +522,6 @@ describe('runUpgrade — git path', () => {
 
     expect(mockMigrateUp).not.toHaveBeenCalled();
     expect(mockWriteConfig).not.toHaveBeenCalled();
-  });
-
-  it('passes target tag to the checkout script action', async () => {
-    setupSpawnForSuccess();
-    await upgradeModule.runUpgrade('v2.5.0');
-
-    const checkoutCall = mockSpawn.mock.calls.find(
-      (call: unknown[]) => (call[1] as string[])?.[1] === 'checkout',
-    );
-    expect(checkoutCall).toBeDefined();
-    expect((checkoutCall![1] as string[])[2]).toBe('v2.5.0');
   });
 
   it('preflight failure prevents subsequent steps from running', async () => {
@@ -582,7 +568,7 @@ describe('runUpgrade — git path', () => {
 
   it('emits preflight warning as output event when warning is present', async () => {
     setupSpawnForSuccess({
-      preflight: JSON.stringify({ ok: true, dirty: false, warning: 'Low disk space' }),
+      preflight: JSON.stringify({ ok: true, warning: 'Low disk space' }),
     });
 
     const outputs: Array<{ step: string; line: string }> = [];
@@ -606,7 +592,7 @@ describe('runUpgrade — tarball path', () => {
     mockHasReleaseTarball.mockResolvedValue(true);
   });
 
-  it('runs tarball pipeline steps (not git steps) in order', async () => {
+  it('runs the tarball pipeline steps in order', async () => {
     setupSpawnForSuccess();
 
     const steps: string[] = [];
@@ -636,12 +622,6 @@ describe('runUpgrade — tarball path', () => {
     // then removes the rollback dir.
     expect(steps).not.toContain('cleanup');
 
-    // Git-only steps should be absent
-    expect(steps).not.toContain('fetch');
-    expect(steps).not.toContain('checkout');
-    // Tarball path doesn't have separate install/build
-    expect(steps).not.toContain('install');
-    expect(steps).not.toContain('build');
   });
 
   it('passes target tag and GITHUB_REPO to the download script action', async () => {
@@ -866,14 +846,6 @@ describe('setup-system step: restart to finish updating', () => {
     await upgradeModule.runRollback('v1.1.0');
     expect(complete()?.restartNeeded).toBe(true);
   });
-
-  it('says so on the git path', async () => {
-    mockHasReleaseTarball.mockResolvedValue(false);
-    setupSpawnForSuccess({ 'setup-system': '{"ok":true,"changed":"bash-profile"}' });
-    const { complete } = capture();
-    await upgradeModule.runUpgrade('v1.2.0');
-    expect(complete()?.restartNeeded).toBe(true);
-  });
 });
 
 describe('scheduled install: the restart step cycles the kiosk session', () => {
@@ -965,9 +937,8 @@ describe('runUpgrade — install path guard', () => {
   });
 
   it('stops when the release information cannot be fetched at all', async () => {
-    // hasReleaseTarball has already fallen back to git by now, and git fetch
-    // may succeed, so an unchecked target must not go through.
-    mockHasReleaseTarball.mockResolvedValue(false);
+    // Nothing is known about the target, so a floor it declares would go
+    // unchecked.
     mockFetchReleaseByTag.mockRejectedValue(new Error('GitHub API returned 500'));
     setupSpawnForSuccess();
 
@@ -978,22 +949,11 @@ describe('runUpgrade — install path guard', () => {
   });
 
   it('lets a target through when the tag simply has no release', async () => {
-    mockHasReleaseTarball.mockResolvedValue(false);
     mockFetchReleaseByTag.mockResolvedValue(null);
     setupSpawnForSuccess();
 
     await upgradeModule.runUpgrade('v2.0.0');
-    expect(scriptAccess.map((s) => s.action)).toContain('checkout');
-  });
-
-  it('guards the git path too', async () => {
-    mockHasReleaseTarball.mockResolvedValue(false);
-    mockFetchReleaseByTag.mockResolvedValue(release('v2.0.0', '<!-- home-screens-requires: 1.43.0 -->'));
-    mockGetPackageVersion.mockResolvedValue('1.0.0');
-    setupSpawnForSuccess();
-
-    await expect(upgradeModule.runUpgrade('v2.0.0')).rejects.toThrow('needs v1.43.0 installed first');
-    expect(mockSpawn).not.toHaveBeenCalled();
+    expect(scriptAccess.map((s) => s.action)).toContain('download');
   });
 });
 
@@ -1076,40 +1036,6 @@ describe('runRollback', () => {
     expect(steps).toContain('deploy');
   });
 
-  it('uses legacy git rollback when no tarball is available', async () => {
-    mockHasReleaseTarball.mockResolvedValue(false);
-    setupSpawnForSuccess();
-
-    const steps: string[] = [];
-    upgradeModule.subscribeToEvents((e) => {
-      if (e.type === 'progress' && !steps.includes(e.step)) {
-        steps.push(e.step);
-      }
-    });
-
-    await upgradeModule.runRollback('v0.9.0');
-
-    expect(steps).toContain('backup');
-    expect(steps).toContain('checkout');
-    expect(steps).toContain('install');
-    expect(steps).toContain('build');
-    expect(steps).toContain('restart');
-    expect(steps).toContain('complete');
-  });
-
-  it('passes target tag to the rollback script action', async () => {
-    mockHasReleaseTarball.mockResolvedValue(false);
-    setupSpawnForSuccess();
-
-    await upgradeModule.runRollback('v0.8.0');
-
-    const rollbackCall = mockSpawn.mock.calls.find(
-      (call: unknown[]) => (call[1] as string[])?.[1] === 'rollback',
-    );
-    expect(rollbackCall).toBeDefined();
-    expect((rollbackCall![1] as string[])[2]).toBe('v0.8.0');
-  });
-
   it('is blocked by a concurrent upgrade via the pipeline guard', async () => {
     mockSpawn.mockReturnValue(createHangingChild());
 
@@ -1124,26 +1050,28 @@ describe('runRollback', () => {
     await first;
   });
 
-  it('complete message reflects rollback wording', async () => {
-    mockHasReleaseTarball.mockResolvedValue(false);
+  it('is the same install as an upgrade, with the older tag', async () => {
     setupSpawnForSuccess();
 
-    const events: Array<{ type: string; step?: string; message?: string }> = [];
-    upgradeModule.subscribeToEvents((e) => events.push(e as { type: string; step?: string; message?: string }));
+    const steps: string[] = [];
+    upgradeModule.subscribeToEvents((e) => {
+      if (e.type === 'progress' && !steps.includes(e.step)) steps.push(e.step);
+    });
 
     await upgradeModule.runRollback('v0.7.0');
 
-    const completeEvent = events.findLast(
-      (e) => e.type === 'progress' && e.step === 'complete',
-    );
-    expect(completeEvent?.message).toBe('Rolled back to v0.7.0 successfully!');
+    expect(steps.filter((step) => step !== 'idle')).toEqual([
+      'preflight', 'backup', 'download', 'migrate', 'deploy', 'setup-system', 'restart', 'complete',
+    ]);
+    const download = mockSpawn.mock.calls.find((call: unknown[]) => (call[1] as string[])?.[1] === 'download');
+    expect((download![1] as string[])[2]).toBe('v0.7.0');
   });
 
   /**
    * The confirmation the user reads before going back a version promises "A
    * snapshot of your current setup is saved first, so you can come back". That
-   * sentence is only true while both rollback pipelines run the `backup`
-   * script action before anything replaces the tree: it copies
+   * sentence is only true while the rollback runs the `backup` script
+   * action before anything replaces the tree: it copies
    * data/config.json into data/backups/ (see the `backup` case in
    * scripts/upgrade.sh, covered by scripts/__tests__/backup-rotation.test.ts).
    *
@@ -1151,36 +1079,15 @@ describe('runRollback', () => {
    * confirmation says so instead; see
    * src/app/api/backup/__tests__/route.restore-is-final.test.ts.
    */
-  it.each([
-    { tarball: true, replaces: 'deploy' },
-    { tarball: false, replaces: 'rollback' },
-  ])('saves a config snapshot before anything replaces the tree (tarball: $tarball)', async ({ tarball, replaces }) => {
-    mockHasReleaseTarball.mockResolvedValue(tarball);
+  it('saves a config snapshot before anything replaces the tree', async () => {
     setupSpawnForSuccess();
 
     await upgradeModule.runRollback('v0.9.0');
 
     const actions = mockSpawn.mock.calls.map((call: unknown[]) => (call[1] as string[])[1]);
     expect(actions).toContain('backup');
-    expect(actions.indexOf('backup')).toBeLessThan(actions.indexOf(replaces));
+    expect(actions.indexOf('backup')).toBeLessThan(actions.indexOf('deploy'));
     expect(editorCopy.settings.systemPage.rollbackDialog.message).toMatch(/snapshot/i);
-  });
-
-  it('does not include migrate step in git rollback pipeline', async () => {
-    mockHasReleaseTarball.mockResolvedValue(false);
-    setupSpawnForSuccess();
-
-    const steps: string[] = [];
-    upgradeModule.subscribeToEvents((e) => {
-      if (e.type === 'progress' && !steps.includes(e.step)) {
-        steps.push(e.step);
-      }
-    });
-
-    await upgradeModule.runRollback('v0.9.0');
-
-    // Git rollback pipeline has no migrate step
-    expect(steps).not.toContain('migrate');
   });
 });
 
@@ -1206,7 +1113,7 @@ describe('cancelUpgrade — deploy phase blocking', () => {
         return child;
       }
 
-      return createFakeChild(JSON.stringify({ ok: true, method: 'pm2', dirty: false, stashed: false }));
+      return createFakeChild(JSON.stringify({ ok: true, method: 'pm2' }));
     });
 
     const upgradePromise = upgradeModule.runUpgrade('v1.0.0').catch(() => {});
@@ -1291,15 +1198,12 @@ describe('progress event structure', () => {
 
 describe('restart step — systemctl handling', () => {
   it('emits "Server will restart momentarily" message when method is systemctl', async () => {
-    mockHasReleaseTarball.mockResolvedValue(false);
-    mockFsAccess.mockResolvedValue(undefined);
-
     mockSpawn.mockImplementation((_cmd: string, args: string[]) => {
       const action = args?.[1] ?? 'unknown';
       if (action === 'restart') {
         return createFakeChild(JSON.stringify({ ok: true, method: 'systemctl' }));
       }
-      return createFakeChild(JSON.stringify({ ok: true, dirty: false, stashed: false, method: 'pm2' }));
+      return createFakeChild(JSON.stringify({ ok: true, method: 'pm2' }));
     });
 
     const messages: string[] = [];
@@ -1326,74 +1230,21 @@ describe('restart step — systemctl handling', () => {
   });
 });
 
-// ── Git stash behavior ──────────────────────────────────────────────────────
-
-describe('runUpgrade — git stash behavior', () => {
-  beforeEach(() => {
-    mockHasReleaseTarball.mockResolvedValue(false);
-    mockFsAccess.mockResolvedValue(undefined);
-  });
-
-  it('skips stash when working directory is clean', async () => {
-    setupSpawnForSuccess({
-      preflight: JSON.stringify({ ok: true, dirty: false }),
-    });
-
-    await upgradeModule.runUpgrade('v1.0.0');
-
-    // The stash action should not have been called on spawn
-    const stashCall = mockSpawn.mock.calls.find(
-      (call: unknown[]) => (call[1] as string[])?.[1] === 'stash',
-    );
-    expect(stashCall).toBeUndefined();
-  });
-
-  it('runs stash when working directory is dirty', async () => {
-    mockSpawn.mockImplementation((_cmd: string, args: string[]) => {
-      const action = args?.[1] ?? 'unknown';
-      if (action === 'preflight') {
-        return createFakeChild(JSON.stringify({ ok: true, dirty: true }));
-      }
-      if (action === 'stash') {
-        return createFakeChild(JSON.stringify({ stashed: true }));
-      }
-      return createFakeChild(JSON.stringify({ ok: true, method: 'pm2', dirty: false, stashed: false }));
-    });
-
-    await upgradeModule.runUpgrade('v1.0.0');
-
-    const stashCall = mockSpawn.mock.calls.find(
-      (call: unknown[]) => (call[1] as string[])?.[1] === 'stash',
-    );
-    expect(stashCall).toBeDefined();
-
-    // Should also pop stash in cleanup
-    const stashPopCall = mockSpawn.mock.calls.find(
-      (call: unknown[]) => (call[1] as string[])?.[1] === 'stash-pop',
-    );
-    expect(stashPopCall).toBeDefined();
-  });
-});
-
-
 describe('upgrade data snapshots', () => {
-  it.each(['git-upgrade', 'tarball-upgrade', 'git-rollback'] as const)('%s holds the coordinator through snapshot script completion', async (kind) => {
+  it.each(['upgrade', 'rollback'] as const)('%s holds the coordinator through snapshot script completion', async (kind) => {
     setupSpawnForSuccess();
-    mockHasReleaseTarball.mockResolvedValue(kind === 'tarball-upgrade');
     mockReadConfig.mockImplementation(async () => {
       expect(transactionDepth).toBeGreaterThan(0);
       return structuredClone(MOCK_CONFIG);
     });
-    if (kind === 'git-rollback') await upgradeModule.runRollback('v1.1.0');
+    if (kind === 'rollback') await upgradeModule.runRollback('v1.1.0');
     else await upgradeModule.runUpgrade('v1.2.0');
     const snapshots = scriptAccess.filter(({ action }) => action === 'backup' || action === 'deploy');
-    expect(snapshots.map(({ action }) => action)).toEqual(kind === 'tarball-upgrade' ? ['backup', 'deploy'] : ['backup']);
+    expect(snapshots.map(({ action }) => action)).toEqual(['backup', 'deploy']);
     expect(snapshots.every(({ depth }) => depth > 0)).toBe(true);
-    if (kind === 'tarball-upgrade') {
-      expect(scriptAccess.find(({ action }) => action === 'prepare-deploy')).toEqual({ action: 'prepare-deploy', depth: 0 });
-      expect(process.chdir).toHaveBeenCalledWith('/opt/home-screens/current');
-      expect(mockSpawn.mock.calls.find((call) => (call[1] as string[])[1] === 'deploy')?.[1]).toContain('--runtime-ready');
-    }
+    expect(scriptAccess.find(({ action }) => action === 'prepare-deploy')).toEqual({ action: 'prepare-deploy', depth: 0 });
+    expect(process.chdir).toHaveBeenCalledWith('/opt/home-screens/current');
+    expect(mockSpawn.mock.calls.find((call) => (call[1] as string[])[1] === 'deploy')?.[1]).toContain('--runtime-ready');
     expect(transactionDepth).toBe(0);
   });
 });

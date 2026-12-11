@@ -4117,11 +4117,7 @@
       "deploy": "Installieren",
       "setup-system": "Gerät einrichten",
       "restart": "Neu starten",
-      "cleanup": "Abschließen",
-      "fetch": "Update holen",
-      "checkout": "Version wechseln",
-      "install": "Installieren",
-      "build": "Vorbereiten"
+      "cleanup": "Abschließen"
     },
     "warning": {
       "installing": "Das Update wird installiert. Lass diese Seite offen und das Gerät eingeschaltet.",

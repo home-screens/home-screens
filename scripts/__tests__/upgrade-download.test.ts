@@ -10,24 +10,19 @@ import { ASSET, HAS_SHA256SUM, TAG, fakeReleaseHost, runBash, unreachableHost, t
  * the app with one line of JSON.
  *
  * The download and its checks are shared with the installer through
- * lib/common.sh, but upgrade.sh only sources that file when it is there and
- * keeps the same steps written out for when it is not. The app reads the
- * answer either way, so every case here runs twice, with lib/ beside the
- * script and without it, and the two must answer alike.
+ * lib/common.sh, which ships beside the script in every release.
  */
 
 const repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 let directory: string;
 let host: FakeHost | undefined;
 
-function place(withLib: boolean) {
+function place() {
   directory = mkdtempSync(path.join(tmpdir(), 'hs upgrade download '));
   mkdirSync(path.join(directory, 'scripts'), { recursive: true });
   copyFileSync(path.join(repo, 'scripts/upgrade.sh'), path.join(directory, 'scripts/upgrade.sh'));
-  if (withLib) {
-    mkdirSync(path.join(directory, 'scripts/lib'));
-    copyFileSync(path.join(repo, 'scripts/lib/common.sh'), path.join(directory, 'scripts/lib/common.sh'));
-  }
+  mkdirSync(path.join(directory, 'scripts/lib'));
+  copyFileSync(path.join(repo, 'scripts/lib/common.sh'), path.join(directory, 'scripts/lib/common.sh'));
   writeFileSync(path.join(directory, 'package.json'), '{"version":"1.14.0"}');
 }
 afterEach(async () => {
@@ -54,11 +49,8 @@ async function downloadFrom(release: Release) {
 
 const staging = () => `${directory}.staging`;
 
-describe.each([
-  { name: 'with lib/common.sh beside it', withLib: true },
-  { name: 'without lib/', withLib: false },
-])('upgrade download, $name', ({ withLib }) => {
-  beforeEach(() => place(withLib));
+describe('upgrade download', () => {
+  beforeEach(() => place());
 
   describe('why the release file could not be checked', () => {
     it('says the device could not reach GitHub, with curl\'s reason, when the connection fails', async () => {
@@ -122,9 +114,20 @@ describe.each([
       expect(existsSync(staging())).toBe(false);
     });
 
-    it.each(['server.js', 'package.json'])('refuses a release that arrived without %s', async (missing) => {
+    it('refuses a download whose release published no checksum to check it against', async () => {
+      const { code, answer } = await downloadFrom({ checksum: 'none' });
+      expect(code).toBe(1);
+      expect(answer).toEqual({
+        ok: false,
+        error: `The download for ${TAG} could not be checked because its checksum file (${ASSET}.sha256) could not be downloaded. Try again in a few minutes.`,
+      });
+      expect(existsSync(staging())).toBe(false);
+    });
+
+    // The checksum comes first, so these need a machine that can check one.
+    it.skipIf(!HAS_SHA256SUM).each(['server.js', 'package.json'])('refuses a release that arrived without %s', async (missing) => {
       const files = ['server.js', 'package.json'].filter((f) => f !== missing);
-      const { code, answer } = await downloadFrom({ files, checksum: 'none' });
+      const { code, answer } = await downloadFrom({ files, checksum: 'good' });
       expect(code).toBe(1);
       expect(answer).toEqual({ ok: false, error: `Tarball missing required file: ${missing}` });
       expect(existsSync(staging())).toBe(false);
@@ -150,13 +153,6 @@ describe.each([
         `GET /home-screens/home-screens/releases/download/${TAG}/${ASSET}.sha256`,
       ]);
     });
-
-    it('is still installed when its release published no checksum', async () => {
-      const { code, answer } = await downloadFrom({ checksum: 'none' });
-      expect(code).toBe(0);
-      expect(answer).toEqual({ ok: true, staging: staging() });
-      expect(readdirSync(staging()).sort()).toEqual(['package.json', 'scripts', 'server.js']);
-    });
   });
 
   it('answers "No tag specified" when no tag is given', async () => {
@@ -166,24 +162,22 @@ describe.each([
   });
 });
 
-describe('upgrade download: which path it takes', () => {
-  // The cases above pass either way, so make sure both paths really ran.
+describe('upgrade download: where its steps live', () => {
   const script = readFileSync(path.join(repo, 'scripts/upgrade.sh'), 'utf8');
-  const common = readFileSync(path.join(repo, 'scripts/lib/common.sh'), 'utf8');
 
-  it('uses the shared helpers only when they are defined', () => {
-    expect(script).toContain('if type -t hs_download_release >/dev/null && type -t hs_validate_release_tree >/dev/null; then');
-    expect(common).toContain('hs_download_release() (');
-    expect(common).toContain('hs_validate_release_tree() {');
+  it('always sources lib/common.sh and keeps no copy of the download', () => {
+    expect(script).toContain('\nsource "${SCRIPT_DIR}/lib/common.sh"\n');
+    expect(script).toContain('hs_download_release "${repo}" "${tag}" "${staging_dir}"');
+    expect(script).not.toContain('--speed-limit');
+    expect(script).not.toContain('sha256sum');
   });
 
-  it('still sources lib/common.sh only when the file is there', () => {
-    expect(script).toContain('[ -f "${SCRIPT_DIR}/lib/common.sh" ] && source "${SCRIPT_DIR}/lib/common.sh"');
-  });
-
-  it('gives up on a stalled download the same way on both paths', () => {
-    const flags = '--speed-limit 1024 --speed-time 60';
-    expect(script).toContain(flags);
-    expect(common).toContain(flags);
+  it('stops at once, whatever the action, when lib/common.sh is not beside it', async () => {
+    place();
+    rmSync(path.join(directory, 'scripts/lib'), { recursive: true });
+    const { code, stdout } = await runBash([path.join(directory, 'scripts/upgrade.sh'), 'download', TAG], { cwd: directory });
+    expect(code).not.toBe(0);
+    expect(stdout).toBe('');
+    expect(existsSync(staging())).toBe(false);
   });
 });

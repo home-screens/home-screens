@@ -15,8 +15,8 @@ import {
   type StepState,
 } from './useUpgradeStream';
 
-/** Steps shown in the rail for tarball upgrades */
-const TARBALL_STEPS = [
+/** Steps shown in the rail */
+const STEPS = [
   'preflight',
   'backup',
   'download',
@@ -26,22 +26,6 @@ const TARBALL_STEPS = [
   'restart',
   'cleanup',
 ] as const;
-
-/** Steps shown for legacy git-based upgrades */
-const GIT_STEPS = [
-  'preflight',
-  'backup',
-  'fetch',
-  'checkout',
-  'install',
-  'build',
-  'migrate',
-  'setup-system',
-  'restart',
-] as const;
-
-/** All possible steps — the modal auto-detects which set is active based on SSE events */
-const ALL_STEPS = [...new Set([...TARBALL_STEPS, ...GIT_STEPS])];
 
 /** Steps during which the cancel button must be disabled */
 const UNCANCELLABLE_STEPS = new Set(['deploy']);
@@ -146,9 +130,6 @@ function UpgradeAttempt({
   const t = useTranslate('editor');
   const tCore = useTranslate('core');
 
-  // Start with no steps; auto-detect tarball vs git from SSE events
-  const [detectedSteps, setDetectedSteps] = useState<readonly string[]>([]);
-
   const {
     progress,
     done,
@@ -161,23 +142,12 @@ function UpgradeAttempt({
     lastEventAt,
     reconnecting,
     alreadyRunning,
-  } = useUpgradeStream(ALL_STEPS, targetTag, isRollback);
+  } = useUpgradeStream(STEPS, targetTag, isRollback);
   const running = !done && !failed;
   const now = useNow(running);
 
-  // Auto-detect tarball vs git based on which steps appear
-  useEffect(() => {
-    if (visitedSteps.has('download') || visitedSteps.has('deploy')) {
-      setDetectedSteps([...TARBALL_STEPS]);
-    } else if (visitedSteps.has('fetch') || visitedSteps.has('checkout') || visitedSteps.has('install')) {
-      setDetectedSteps([...GIT_STEPS]);
-    } else if (visitedSteps.size > 0 && detectedSteps.length === 0) {
-      // Default to tarball once any step arrives (preflight/backup are shared)
-      setDetectedSteps([...TARBALL_STEPS]);
-    }
-  }, [visitedSteps, detectedSteps.length]);
-
-  const steps = detectedSteps;
+  // The rail stays empty until the hub has said something.
+  const steps: readonly string[] = visitedSteps.size > 0 ? STEPS : [];
   const reloadStatus = useWaitForServer(done);
 
   // Console selection: null = follow the active step live; a step id pins

@@ -89,10 +89,6 @@ describe('literal chromium invocations match common.sh', () => {
     expect([...flags].sort()).toEqual([...BASE_FLAGS, ...PI_FLAGS].sort());
   });
 
-  it('upgrade.sh reload-browser relaunch fallback', () => {
-    const flags = bashArray(read('upgrade.sh').replace(/^ +/gm, ''), 'RELAUNCH_FLAGS');
-    expect([...flags].sort()).toEqual([...BASE_FLAGS, ...PI_FLAGS].sort());
-  });
 });
 
 describe('scripts that can source common.sh use the arrays, not copies', () => {
@@ -108,6 +104,16 @@ describe('scripts that can source common.sh use the arrays, not copies', () => {
   it('start-display.sh clears crash state via the shared helper', () => {
     expect(read('start-display.sh')).toContain('clear_chromium_crash_state');
     expect(read('start-display.sh')).not.toContain('exited_cleanly');
+  });
+
+  it('upgrade.sh relaunches with both arrays and hardcodes nothing', () => {
+    const source = read('upgrade.sh');
+    expect(source).toContain('RELAUNCH_FLAGS=("${CHROMIUM_KIOSK_FLAGS[@]}" "${CHROMIUM_KIOSK_PI_FLAGS[@]}")');
+    expect(source).toContain('\nsource "${SCRIPT_DIR}/lib/common.sh"\n');
+    // The relaunch itself: from the array to the end of its arm.
+    const relaunch = source.slice(source.indexOf('RELAUNCH_FLAGS=('), source.indexOf('\n  health-check)'));
+    expect(relaunch).toContain('"${RELAUNCH_FLAGS[@]}"');
+    expect(kioskFlagsOf(relaunch)).toEqual([]);
   });
 });
 

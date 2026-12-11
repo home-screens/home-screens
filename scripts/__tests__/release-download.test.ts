@@ -59,12 +59,6 @@ describe('hs_download_release', () => {
     expect(readdirSync(dest)).toEqual([ASSET]);
   });
 
-  it('keeps a download whose release published no checksum', async () => {
-    const result = await fetchRelease({ checksum: 'none' });
-    expect(result).toEqual({ code: 0, stdout: `${dest}/${ASSET}\n`, stderr: '' });
-    expect(readdirSync(dest)).toEqual([ASSET]);
-  });
-
   it.each<[string, Release | 'unreachable', RegExp]>([
     ['GitHub cannot be reached', 'unreachable', /^This device could not reach GitHub to download v1\.15\.0-beta\.1\. Check its internet connection and try again\. \(curl: \(7\) [^\n]+\)\n$/],
     ['GitHub answers 404', 404, /^GitHub does not have the download for v1\.15\.0-beta\.1 \(home-screens-v1\.15\.0-beta\.1\.tar\.gz\)\.\n$/],
@@ -72,6 +66,7 @@ describe('hs_download_release', () => {
     ['the download fails', { download: 'fail' }, /^Failed to download home-screens-v1\.15\.0-beta\.1\.tar\.gz\n$/],
     ['the download is cut off', { download: 'cut' }, /^Failed to download home-screens-v1\.15\.0-beta\.1\.tar\.gz\n$/],
     ['the checksum does not match', { checksum: 'wrong' }, /^Checksum verification failed for home-screens-v1\.15\.0-beta\.1\.tar\.gz\n$/],
+    ['the release published no checksum', { checksum: 'none' }, /^The download for v1\.15\.0-beta\.1 could not be checked because its checksum file \(home-screens-v1\.15\.0-beta\.1\.tar\.gz\.sha256\) could not be downloaded\. Try again in a few minutes\.\n$/],
   ])('says one sentence on stderr and nothing on stdout when %s', async (_name, release, sentence) => {
     const result = await fetchRelease(release);
     expect(result.code).toBe(1);
@@ -110,18 +105,6 @@ describe('hs_download_release', () => {
     expect(progress).toContain('note: checksum-start');
     expect(progress).toContain('note: checksum-ok');
     expect(progress.indexOf('note: checksum-start')).toBeLessThan(progress.indexOf('note: checksum-ok'));
-  });
-
-  it('notes a release with no checksum to check against', async () => {
-    const result = await run(
-      [
-        'hs_download_release_note() { echo "note: $1"; }',
-        `{ hs_download_release "${REPO}" "${TAG}" "${dest}" >/dev/null; } 3>"${root}/progress"`,
-      ].join('\n'),
-      { HS_GITHUB_DOWNLOAD_BASE: (host = await fakeReleaseHost({ checksum: 'none' })).base },
-    );
-    expect(result.code).toBe(0);
-    expect(readFileSync(path.join(root, 'progress'), 'utf8')).toContain('note: no-checksum');
   });
 
   it('leaves the caller\'s shell as it found it', async () => {
@@ -272,22 +255,13 @@ describe('install.sh: downloading and unpacking the release', () => {
     expect(readdirSync(dest)).toEqual([]);
   });
 
-  it('warns and carries on when the release published no checksum', async () => {
-    host = await fakeReleaseHost({ checksum: 'none' });
-    const result = await install(host.base);
-    expect(result.code, result.stderr).toBe(0);
-    expect(plain(result.stdout)).toContain(`[!] No checksum sidecar published for ${TAG}, skipping verification.`);
-    expect(existsSync(path.join(appDir(), 'server.js'))).toBe(true);
-  });
-
   it.each<[string, Release | 'unreachable', string]>([
     ['GitHub cannot be reached', 'unreachable', `[x] This device could not reach GitHub to download ${TAG}. Check its internet connection and try again. (curl: (7)`],
     ['GitHub does not have the release', 404, `[x] GitHub does not have the download for ${TAG} (${ASSET}).`],
     ['GitHub answers another error', 503, `[x] GitHub could not send the download for ${TAG} right now (error 503). Try again in a few minutes.`],
     ['the download fails', { download: 'fail' }, `[x] Failed to download ${ASSET}`],
     ['the checksum does not match', { checksum: 'wrong' }, `[x] Checksum verification failed for ${ASSET}`],
-    ['the release has no server.js', { files: ['package.json'], checksum: 'none' }, '[x] Tarball missing required file: server.js'],
-    ['the release has no package.json', { files: ['server.js'], checksum: 'none' }, '[x] Tarball missing required file: package.json'],
+    ['the release published no checksum', { checksum: 'none' }, `[x] The download for ${TAG} could not be checked because its checksum file (${ASSET}.sha256) could not be downloaded. Try again in a few minutes.`],
   ])('stops with the reason and leaves the old app alone when %s', async (_name, release, message) => {
     const base = release === 'unreachable' ? await unreachableHost() : (host = await fakeReleaseHost(release)).base;
     const result = await install(base);
@@ -298,5 +272,16 @@ describe('install.sh: downloading and unpacking the release', () => {
     expect(readFileSync(path.join(appDir(), 'old-app'), 'utf8')).toBe('still here\n');
     expect(existsSync(incoming())).toBe(false);
     expect(readdirSync(dest)).toEqual([]);
+  });
+
+  // These get past the checksum first, so they need a machine that can check one.
+  it.skipIf(!HAS_SHA256SUM).each(['server.js', 'package.json'])('stops and leaves the old app alone when the release has no %s', async (missing) => {
+    host = await fakeReleaseHost({ files: ['server.js', 'package.json'].filter((f) => f !== missing), checksum: 'good' });
+    const result = await install(host.base);
+    expect(result.code).toBe(1);
+    expect(plain(result.stdout)).toContain(`[x] Tarball missing required file: ${missing}`);
+    expect(plain(result.stdout)).not.toContain('swapped');
+    expect(readFileSync(path.join(appDir(), 'old-app'), 'utf8')).toBe('still here\n');
+    expect(existsSync(incoming())).toBe(false);
   });
 });

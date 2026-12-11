@@ -4117,11 +4117,7 @@
       "deploy": "Instalando",
       "setup-system": "Configurando o aparelho",
       "restart": "Reiniciando",
-      "cleanup": "Finalizando",
-      "fetch": "Baixando a atualização",
-      "checkout": "Trocando de versão",
-      "install": "Instalando",
-      "build": "Deixando tudo pronto"
+      "cleanup": "Finalizando"
     },
     "warning": {
       "installing": "Instalando a atualização. Deixe esta página aberta e o aparelho ligado.",

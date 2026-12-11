@@ -93,8 +93,8 @@ export function getStepState(
   // Only mark steps done if actually visited: unvisited steps must not show as complete.
   if (done) return visitedSteps.has(step) ? 'done' : 'pending';
 
-  // If activeStep is not in the visible steps list (e.g. internal-only steps
-  // like 'stash'), fall back to visitedSteps to determine state
+  // If activeStep is not in the visible steps list, fall back to
+  // visitedSteps to determine state
   if (activeIdx === -1) {
     return visitedSteps.has(step) ? 'done' : 'pending';
   }
@@ -182,9 +182,8 @@ function handleProgressEvent(ctx: StreamContext, event: MessageEvent): void {
       data.step !== 'complete' &&
       ctx.steps.includes(data.step)
     ) {
-      // Only update activeStep for visible steps; hidden steps like
-      // 'stash'/'cleanup' would make indexOf return -1 and break the
-      // accordion state.
+      // Only update activeStep for visible steps; a step the rail does not
+      // list would make indexOf return -1 and break the accordion state.
       ctx.setActiveStep(data.step);
     }
 

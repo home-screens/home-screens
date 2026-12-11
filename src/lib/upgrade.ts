@@ -21,12 +21,6 @@ type UpgradeStep =
   | 'preflight'
   | 'backup'
   | 'download'
-  | 'migrate-remote'
-  | 'fetch'
-  | 'stash'
-  | 'checkout'
-  | 'install'
-  | 'build'
   | 'migrate'
   | 'deploy'
   | 'setup-system'
@@ -292,11 +286,10 @@ function pathGuardStep(progress: number, targetTag: string): PipelineStep {
     progress,
     message: 'Checking this version can be installed...',
     run: async () => {
-      // A missing release (null) declares nothing and is let through: the git
-      // path installs tags that never had a release. An unreachable GitHub is
-      // different. The tarball check has already fallen back to git by then,
-      // and git fetch can still succeed, so a target with an unmet floor
-      // would install unchecked. Stop instead.
+      // A missing release (null) declares nothing and is let through; the
+      // download step says so in its own words. An unreachable GitHub is
+      // different: nothing is known about the target, so a floor it declares
+      // could go unchecked. Stop instead.
       let release: GitHubRelease | null;
       try {
         release = await fetchReleaseByTag(targetTag);
@@ -318,10 +311,7 @@ function pathGuardStep(progress: number, targetTag: string): PipelineStep {
   };
 }
 
-function preflightStep(
-  progress: number,
-  onResult?: (result: Record<string, unknown>) => void,
-): PipelineStep {
+function preflightStep(progress: number): PipelineStep {
   return {
     step: 'preflight',
     progress,
@@ -335,7 +325,6 @@ function preflightStep(
       if (preflight.warning) {
         emitOutput('preflight', `Warning: ${preflight.warning}`);
       }
-      onResult?.(preflight);
     },
   };
 }
@@ -453,30 +442,6 @@ function completeStep(message: string): PipelineStep {
   };
 }
 
-// ─── Legacy git step factories (for pre-tarball releases) ───
-
-function installStep(progress: number, message = 'Installing dependencies...'): PipelineStep {
-  return {
-    step: 'install',
-    progress,
-    message,
-    run: async () => {
-      await runUpgradeScript('install', [], streamTo('install'));
-    },
-  };
-}
-
-function buildStep(progress: number, message = 'Building application...'): PipelineStep {
-  return {
-    step: 'build',
-    progress,
-    message,
-    run: async () => {
-      await runUpgradeScript('build', [], streamTo('build'));
-    },
-  };
-}
-
 // ─── Pipeline Guard ───
 
 interface GuardedPipelineOptions {
@@ -551,25 +516,22 @@ export interface RunUpgradeOptions {
   scheduled?: boolean;
 }
 
-export async function runUpgrade(targetTag: string, options: RunUpgradeOptions = {}): Promise<void> {
-  // Determine whether a pre-built tarball is available for this tag
-  const useTarball = await hasReleaseTarball(targetTag);
+/**
+ * Every release is installed from its tarball. A version GitHub has no
+ * tarball for, or a GitHub that could not be asked, is refused here, before
+ * anything on the device is touched.
+ */
+async function assertReleaseTarball(targetTag: string): Promise<void> {
+  if (await hasReleaseTarball(targetTag)) return;
+  throw new Error(
+    'No release tarball found for this version. ' +
+    'Check network connectivity or try a different version.',
+  );
+}
 
-  if (useTarball) {
-    await runTarballUpgrade(targetTag, options.scheduled === true);
-  } else {
-    // For tarball-based installs (no .git), falling through to the git
-    // pipeline would produce confusing errors. Surface a clear message.
-    const { promises: fsPromises } = await import('fs');
-    const isGit = await fsPromises.access(path.join(APP_DIR, '.git')).then(() => true, () => false);
-    if (!isGit) {
-      throw new Error(
-        'No release tarball found for this version and no git repository is available. ' +
-        'Check network connectivity or try a different version.',
-      );
-    }
-    await runGitUpgrade(targetTag);
-  }
+export async function runUpgrade(targetTag: string, options: RunUpgradeOptions = {}): Promise<void> {
+  await assertReleaseTarball(targetTag);
+  await runTarballUpgrade(targetTag, options.scheduled === true);
 }
 
 /**
@@ -703,129 +665,8 @@ async function runTarballUpgrade(targetTag: string, scheduled = false): Promise<
   });
 }
 
-/** Legacy git-based upgrade: fetch → checkout → install → build → migrate → restart */
-async function runGitUpgrade(targetTag: string): Promise<void> {
-  let stashed = false;
-  let isDirty = false;
-
-  const steps: PipelineStep[] = [
-    pathGuardStep(2, targetTag),
-    preflightStep(5, (result) => {
-      isDirty = result.dirty as boolean;
-    }),
-    backupStep(10, targetTag),
-    {
-      step: 'migrate-remote',
-      progress: 15,
-      message: 'Checking repository remote...',
-      run: async () => {
-        await runUpgradeScript('migrate-remote', [], streamTo('migrate-remote'));
-      },
-    },
-    {
-      step: 'fetch',
-      progress: 20,
-      message: 'Fetching latest code...',
-      run: async () => {
-        await runUpgradeScript('fetch', [], streamTo('fetch'));
-      },
-    },
-    {
-      step: 'stash',
-      progress: 25,
-      message: 'Stashing local changes...',
-      run: async () => {
-        if (!isDirty) return;
-        const stashOut = await runUpgradeScript('stash', [], streamTo('stash'));
-        const stashResult = parseResult(stashOut);
-        stashed = (stashResult.stashed as boolean) ?? false;
-      },
-    },
-    {
-      step: 'checkout',
-      progress: 30,
-      message: `Checking out ${targetTag}...`,
-      run: async () => {
-        const checkoutOut = await runUpgradeScript('checkout', [targetTag], streamTo('checkout'));
-        const checkout = parseResult(checkoutOut);
-        if (!checkout.ok) {
-          throw new Error(`Checkout failed: ${checkout.error}`);
-        }
-      },
-    },
-    installStep(40),
-    buildStep(55, 'Building application (this may take a few minutes)...'),
-    migrateStep(80),
-    {
-      step: 'cleanup',
-      progress: 85,
-      message: 'Restoring local changes...',
-      run: async () => {
-        if (!stashed) return;
-        await runUpgradeScript('stash-pop', [], streamTo('cleanup'));
-      },
-    },
-    setupSystemStep(88),
-    restartStep(92),
-    completeStep(`Upgrade to ${targetTag} complete!`),
-  ];
-
-  await runGuardedPipeline({
-    steps,
-    onError: async () => {
-      if (stashed) {
-        try {
-          await runUpgradeScript('stash-pop');
-        } catch (stashErr) {
-          const stashMsg = stashErr instanceof Error ? stashErr.message : String(stashErr);
-          emitOutput(
-            currentUpgrade.progress.step,
-            `Warning: failed to restore stashed changes: ${stashMsg}`,
-          );
-          emitOutput(
-            currentUpgrade.progress.step,
-            'Your local changes are saved in git stash. Run "git stash pop" manually to recover them.',
-          );
-        }
-      }
-    },
-  });
-}
-
+/** Going back a version is the same install as going forward, with an older tag. */
 export async function runRollback(targetTag: string): Promise<void> {
-  const useTarball = await hasReleaseTarball(targetTag);
-
-  if (useTarball) {
-    // Tarball-based rollback — same as upgrade, just a different tag
-    await runTarballUpgrade(targetTag);
-    return;
-  }
-
-  // Legacy git-based rollback
-  const steps: PipelineStep[] = [
-    pathGuardStep(2, targetTag),
-    {
-      step: 'backup',
-      progress: 10,
-      message: 'Backing up current configuration...',
-      run: async () => {
-        await withDataTransaction(() => runUpgradeScript('backup', [targetTag], streamTo('backup')));
-      },
-    },
-    {
-      step: 'checkout',
-      progress: 30,
-      message: `Rolling back to ${targetTag}...`,
-      run: async () => {
-        await runUpgradeScript('rollback', [targetTag], streamTo('checkout'));
-      },
-    },
-    installStep(45),
-    buildStep(60),
-    setupSystemStep(78),
-    restartStep(85),
-    completeStep(`Rolled back to ${targetTag} successfully!`),
-  ];
-
-  await runGuardedPipeline({ steps });
+  await assertReleaseTarball(targetTag);
+  await runTarballUpgrade(targetTag);
 }

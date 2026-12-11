@@ -4117,11 +4117,7 @@
       "deploy": "Installerer",
       "setup-system": "Sætter enheden op",
       "restart": "Genstarter",
-      "cleanup": "Afslutter",
-      "fetch": "Henter opdateringen",
-      "checkout": "Skifter version",
-      "install": "Installerer",
-      "build": "Gør klar"
+      "cleanup": "Afslutter"
     },
     "warning": {
       "installing": "Installerer opdateringen. Hold denne side åben, og lad enheden være tændt.",

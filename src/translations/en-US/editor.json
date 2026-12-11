@@ -4117,11 +4117,7 @@
       "deploy": "Installing",
       "setup-system": "Setting up the device",
       "restart": "Restarting",
-      "cleanup": "Finishing",
-      "fetch": "Getting the update",
-      "checkout": "Switching versions",
-      "install": "Installing",
-      "build": "Getting it ready"
+      "cleanup": "Finishing"
     },
     "warning": {
       "installing": "Installing the update. Keep this page open and the device turned on.",

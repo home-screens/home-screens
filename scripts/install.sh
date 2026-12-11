@@ -256,7 +256,6 @@ hs_download_release_note() {
   case "$1" in
     checksum-start) info "Verifying checksum..." ;;
     checksum-ok)    info "Checksum OK." ;;
-    no-checksum)    warn "No checksum sidecar published for ${LATEST_TAG}, skipping verification." ;;
   esac
 }
 

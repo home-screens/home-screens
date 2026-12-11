@@ -19,9 +19,8 @@ NC='\033[0m'
 # missing, empty or holds anything but digits.
 #
 # The hub launcher and the power agent run with no lib/ beside them and carry
-# their own copy of this check. upgrade.sh's restart action and deploy.sh
-# check the value in place: the first may run without this file, the second
-# reads the file on another machine.
+# their own copy of this check. deploy.sh checks the value in place: it reads
+# the file on another machine.
 hs_read_port() {
   local app_dir="${1:-}" port=""
   if [ -n "${app_dir}" ] && [ -f "${app_dir}/data/port.conf" ]; then
@@ -159,13 +158,14 @@ ensure_npm_floor() {
 # stdout. On failure it prints exactly one plain sentence on stderr, removes
 # what it downloaded and returns 1; the sentence is ready to show to a person.
 #
-# A release from before checksums were published has nothing to check
-# against, and that is not a failure: the download is kept as it is.
+# Every release publishes a checksum, so a download with nothing to check
+# against is refused like one that does not match: it may not be the file
+# that was released.
 #
 # stdout carries only the path, so anything meant for a person to watch goes
 # to file descriptor 3 when the caller has opened it: curl's progress, and
 # the output of hs_download_release_note when the caller defines that
-# function. It is called with checksum-start, checksum-ok or no-checksum.
+# function. It is called with checksum-start or checksum-ok.
 #
 # HS_GITHUB_DOWNLOAD_BASE lets a test rig serve releases to a real device;
 # the app's version check honours HS_GITHUB_API_BASE the same way.
@@ -219,21 +219,21 @@ hs_download_release() (
     return 1
   fi
 
-  if curl -fsSL --max-time 30 -o "${dest_dir}/${checksum_name}" "${base}/${checksum_name}" 2>/dev/null; then
-    note checksum-start
-    # The checksum file names the download by its bare filename, so the
-    # check runs from the folder that holds both.
-    if ! ( cd "${dest_dir}" && sha256sum -c "${checksum_name}" >/dev/null 2>&1 ); then
-      rm -f "${dest_dir}/${asset_name}" "${dest_dir}/${checksum_name}"
-      printf '%s\n' "Checksum verification failed for ${asset_name}" >&2
-      return 1
-    fi
-    rm -f "${dest_dir}/${checksum_name}"
-    note checksum-ok
-  else
-    rm -f "${dest_dir}/${checksum_name}"
-    note no-checksum
+  if ! curl -fsSL --max-time 30 -o "${dest_dir}/${checksum_name}" "${base}/${checksum_name}" 2>/dev/null; then
+    rm -f "${dest_dir}/${asset_name}" "${dest_dir}/${checksum_name}"
+    printf '%s\n' "The download for ${tag} could not be checked because its checksum file (${checksum_name}) could not be downloaded. Try again in a few minutes." >&2
+    return 1
   fi
+  note checksum-start
+  # The checksum file names the download by its bare filename, so the
+  # check runs from the folder that holds both.
+  if ! ( cd "${dest_dir}" && sha256sum -c "${checksum_name}" >/dev/null 2>&1 ); then
+    rm -f "${dest_dir}/${asset_name}" "${dest_dir}/${checksum_name}"
+    printf '%s\n' "Checksum verification failed for ${asset_name}" >&2
+    return 1
+  fi
+  rm -f "${dest_dir}/${checksum_name}"
+  note checksum-ok
 
   printf '%s\n' "${dest_dir}/${asset_name}"
 )
@@ -331,11 +331,6 @@ SYSTEM_PACKAGE_HOLDS=""
 # CHROMIUM_KIOSK_PI_FLAGS assume the Pi's Wayland session, so start-display.sh
 # deliberately omits them: --ozone-platform=wayland fails outright on a macOS or
 # X11 dev box.
-#
-# NOTE: upgrade.sh sources this file conditionally (`[ -f ... ] && source`), and
-# that really does continue with these undefined when the file is absent. Any
-# use of these from upgrade.sh must either guard, or make that source
-# unconditional first.
 CHROMIUM_KIOSK_FLAGS=(
   --noerrdialogs
   --disable-infobars

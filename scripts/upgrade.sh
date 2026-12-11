@@ -2,7 +2,7 @@
 set -euo pipefail
 
 # Home Screens Upgrade Script
-# Called by the API to perform upgrades (tarball-based or git-based fallback).
+# Called by the API to install a release from its tarball.
 #
 # Usage: upgrade.sh <action> [args...]
 #   upgrade.sh preflight              - Check if upgrade is possible
@@ -19,15 +19,6 @@ set -euo pipefail
 #   upgrade.sh ensure-runtime         - Raise Node and npm to the engines floor in package.json
 #   upgrade.sh list-backups           - List config backups
 #   upgrade.sh restore-backup <file>  - Safely restore a settings snapshot offline
-#
-# Legacy git-based actions (fallback for pre-tarball releases):
-#   upgrade.sh fetch                  - Fetch latest tags from remote
-#   upgrade.sh checkout <tag>         - Checkout a specific version tag
-#   upgrade.sh install                - Run npm install
-#   upgrade.sh build                  - Run npm run build
-#   upgrade.sh rollback <tag>         - Checkout previous tag (same as checkout)
-#   upgrade.sh stash                  - Stash local changes
-#   upgrade.sh stash-pop              - Pop stashed changes
 
 APP_DIR="$(cd "$(dirname "$0")/.." && pwd)"
 # Recovery performs its read-only ownership check before sourcing any saved
@@ -48,9 +39,10 @@ LAST_STABLE_BACKUP="last-stable-config.json"
 # action's recovery check handles this, so we must not abort here.
 cd "${APP_DIR}" 2>/dev/null || true
 
-# Shared functions
+# Shared functions. lib/ ships beside this script in every release and every
+# checkout, so a tree without it is a broken install and stops here.
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
-[ -f "${SCRIPT_DIR}/lib/common.sh" ] && source "${SCRIPT_DIR}/lib/common.sh"
+source "${SCRIPT_DIR}/lib/common.sh"
 
 # Read variant (default: desktop for existing installs)
 PI_VARIANT="desktop"
@@ -205,7 +197,7 @@ hs_write_system_packages_record() {
 # archive's newest version in one apt request and leaves the names of the
 # ones that changed in HS_UPGRADED_PACKAGES. A newer nodejs from NodeSource
 # brings its own npm, below the engines floor; nothing on the release path
-# runs npm, and the paths that do (ensure-runtime, install) raise it first.
+# runs npm, and the one that does (ensure-runtime) raises it first.
 # Best effort end to end:
 # every apt call is bounded, and a failure only means the Pi keeps what it
 # has until the next install, which is what the missing-package step above it
@@ -464,18 +456,11 @@ case "${action}" in
     if [ -n "${errors}" ]; then
       echo "{\"ok\":false,\"error\":\"${errors}\",\"needsSudoPassword\":${needs_sudo_password}}"
     else
-      # Check git status for legacy fallback
-      dirty="false"
-      if git rev-parse --is-inside-work-tree &>/dev/null; then
-        if ! git diff --quiet 2>/dev/null || ! git diff --cached --quiet 2>/dev/null; then
-          dirty="true"
-        fi
-      fi
       warning_field=""
       if [ -n "${node_warning}" ]; then
         warning_field=",\"warning\":\"${node_warning}\""
       fi
-      echo "{\"ok\":true,\"dirty\":${dirty},\"diskMB\":$(( available_kb / 1024 ))${warning_field}}"
+      echo "{\"ok\":true,\"diskMB\":$(( available_kb / 1024 ))${warning_field}}"
     fi
     ;;
 
@@ -571,11 +556,6 @@ case "${action}" in
     fi
 
     repo="${2:-home-screens/home-screens}"
-    asset_name="home-screens-${tag}.tar.gz"
-    # HS_GITHUB_DOWNLOAD_BASE lets a test rig serve releases to a real
-    # device; the app's version check honours HS_GITHUB_API_BASE the same way.
-    download_base="${HS_GITHUB_DOWNLOAD_BASE:-https://github.com}"
-    download_url="${download_base}/${repo}/releases/download/${tag}/${asset_name}"
 
     staging_dir="${APP_DIR}.staging"
     rm -rf "${staging_dir}"
@@ -585,96 +565,28 @@ case "${action}" in
     trap 'rm -rf "${staging_dir}" 2>/dev/null; true' ERR INT TERM
 
     # The download and its checks live in lib/common.sh, shared with the
-    # installer. That file is sourced only when it is there (see the top of
-    # this script), and nothing promises that the lib/ beside this script is
-    # as new as the script, so the helpers are used when they are defined and
-    # the same steps stay written out below for when they are not. Both paths
-    # must answer with the same JSON: scripts/__tests__/upgrade-download.test.ts
-    # runs every case with and without lib/.
-    if type -t hs_download_release >/dev/null && type -t hs_validate_release_tree >/dev/null; then
-      download_err=$(mktemp)
-      # File descriptor 3 is where the helper sends curl's progress, which
-      # belongs on stdout here so the update window can show it.
-      if ! { downloaded=$(hs_download_release "${repo}" "${tag}" "${staging_dir}" 2>"${download_err}"); } 3>&1; then
-        download_reason=$(sed -e 's/\\/\\\\/g' -e 's/"/\\"/g' <"${download_err}")
-        rm -f "${download_err}"
-        rm -rf "${staging_dir}"
-        echo "{\"ok\":false,\"error\":\"${download_reason}\"}"
-        exit 1
-      fi
+    # installer.
+    download_err=$(mktemp)
+    # File descriptor 3 is where the helper sends curl's progress, which
+    # belongs on stdout here so the update window can show it.
+    if ! { downloaded=$(hs_download_release "${repo}" "${tag}" "${staging_dir}" 2>"${download_err}"); } 3>&1; then
+      download_reason=$(sed -e 's/\\/\\\\/g' -e 's/"/\\"/g' <"${download_err}")
       rm -f "${download_err}"
+      rm -rf "${staging_dir}"
+      echo "{\"ok\":false,\"error\":\"${download_reason}\"}"
+      exit 1
+    fi
+    rm -f "${download_err}"
 
-      # Extract
-      tar -xzf "${downloaded}" -C "${staging_dir}"
-      rm "${downloaded}"
+    # Extract
+    tar -xzf "${downloaded}" -C "${staging_dir}"
+    rm "${downloaded}"
 
-      # Catch a release that was built wrong before it is deployed
-      if ! tree_reason=$(hs_validate_release_tree "${staging_dir}" 2>&1); then
-        rm -rf "${staging_dir}"
-        echo "{\"ok\":false,\"error\":\"${tree_reason}\"}"
-        exit 1
-      fi
-    else
-      # Check that the release asset exists before committing to download.
-      # Only a 404 means the file is missing. A device that cannot reach GitHub
-      # (no network, DNS, a clock too far off for TLS, the 10 s limit) was told
-      # "not found" too, which sent people looking for a release that was there
-      # all along, so curl's own reason goes along with that message.
-      head_err=$(mktemp)
-      head_exit=0
-      head_status=$(curl -sSL --head --max-time 10 -o /dev/null -w '%{http_code}' "${download_url}" 2>"${head_err}") || head_exit=$?
-      head_reason=$(tr '\r\n' '  ' <"${head_err}" | sed -e 's/ *$//' -e 's/\\/\\\\/g' -e 's/"/\\"/g')
-      rm -f "${head_err}"
-      head_error=""
-      if [ "${head_exit}" -ne 0 ]; then
-        head_error="This device could not reach GitHub to download ${tag}. Check its internet connection and try again."
-        [ -z "${head_reason}" ] || head_error="${head_error} (${head_reason})"
-      elif [ "${head_status}" = "404" ]; then
-        head_error="GitHub does not have the download for ${tag} (${asset_name})."
-      elif [[ "${head_status}" != 2?? ]]; then
-        head_error="GitHub could not send the download for ${tag} right now (error ${head_status}). Try again in a few minutes."
-      fi
-      if [ -n "${head_error}" ]; then
-        rm -rf "${staging_dir}"
-        echo "{\"ok\":false,\"error\":\"${head_error}\"}"
-        exit 1
-      fi
-
-      # Download (with stall detection: fail if <1KB/s for 60 seconds)
-      if ! curl -fSL --speed-limit 1024 --speed-time 60 -o "${staging_dir}/${asset_name}" "${download_url}" 2>&1; then
-        rm -rf "${staging_dir}"
-        echo "{\"ok\":false,\"error\":\"Failed to download ${asset_name}\"}"
-        exit 1
-      fi
-
-      # Verify SHA-256 checksum if a sidecar is published. Releases predating
-      # the checksum rollout lack a sidecar — warn but continue in that case
-      # to keep upgrades to older versions working.
-      checksum_name="${asset_name}.sha256"
-      checksum_url="${download_base}/${repo}/releases/download/${tag}/${checksum_name}"
-      if curl -fsSL --max-time 30 -o "${staging_dir}/${checksum_name}" "${checksum_url}" 2>/dev/null; then
-        if ! ( cd "${staging_dir}" && sha256sum -c "${checksum_name}" >/dev/null 2>&1 ); then
-          rm -rf "${staging_dir}"
-          echo "{\"ok\":false,\"error\":\"Checksum verification failed for ${asset_name}\"}"
-          exit 1
-        fi
-        rm -f "${staging_dir}/${checksum_name}"
-      fi
-      # If the sidecar was missing we silently continue (backwards compatible
-      # with pre-checksum releases) — the bash trap still cleans staging on error.
-
-      # Extract
-      tar -xzf "${staging_dir}/${asset_name}" -C "${staging_dir}"
-      rm "${staging_dir}/${asset_name}"
-
-      # Validate tarball contents — catch CI misconfigurations before deploy
-      for required in server.js package.json; do
-        if [ ! -f "${staging_dir}/${required}" ]; then
-          rm -rf "${staging_dir}"
-          echo "{\"ok\":false,\"error\":\"Tarball missing required file: ${required}\"}"
-          exit 1
-        fi
-      done
+    # Catch a release that was built wrong before it is deployed
+    if ! tree_reason=$(hs_validate_release_tree "${staging_dir}" 2>&1); then
+      rm -rf "${staging_dir}"
+      echo "{\"ok\":false,\"error\":\"${tree_reason}\"}"
+      exit 1
     fi
 
     trap - ERR INT TERM
@@ -840,34 +752,6 @@ case "${action}" in
     exit 1
     ;;
 
-  migrate-remote)
-    # One-time migration: update git remote from old repo to new org
-    current_url=$(git remote get-url origin 2>/dev/null || true)
-    if [[ "$current_url" == *"agent462/home-screens"* ]]; then
-      new_url="${current_url//agent462\/home-screens/home-screens\/home-screens}"
-      git remote set-url origin "$new_url" 2>&1
-      echo "{\"ok\":true,\"migrated\":true,\"from\":\"${current_url}\",\"to\":\"${new_url}\"}"
-    else
-      echo "{\"ok\":true,\"migrated\":false}"
-    fi
-    ;;
-
-  fetch)
-    git fetch --tags --force origin 2>&1
-    echo "{\"ok\":true}"
-    ;;
-
-  checkout)
-    target="${1:-}"
-    if [ -z "${target}" ]; then
-      echo "{\"ok\":false,\"error\":\"No target tag specified\"}"
-      exit 1
-    fi
-    git clean -fd -e data/ -e public/backgrounds/ -e .env* 2>&1
-    git checkout -f "${target}" 2>&1
-    echo "{\"ok\":true,\"target\":\"${target}\"}"
-    ;;
-
   ensure-runtime)
     # .npmrc ships engine-strict=true, so a Node or npm below the engines
     # floor hard-fails every install. Called by deploy.sh before installing
@@ -878,30 +762,6 @@ case "${action}" in
       [ -n "${node_major}" ] && install_node "${node_major}" 2>&1
     fi
     ensure_npm_floor "${APP_DIR}" 2>&1
-    echo "{\"ok\":true}"
-    ;;
-
-  install)
-    # Raise Node, then npm, to what package.json declares. Nothing else in this
-    # legacy path provisions either, so without this an install stranded on an
-    # older Node fails the engine check instead of being repaired.
-    # Node goes first: a NodeSource install ships its own npm and would undo
-    # the floor if npm were raised beforehand.
-    # (Both guarded: common.sh may be absent on very old checkouts this legacy
-    # path upgrades from.)
-    if [ -f "${APP_DIR}/.node-version" ] && type -t install_node >/dev/null; then
-      node_major=$(tr -d '[:space:]' < "${APP_DIR}/.node-version")
-      [ -n "${node_major}" ] && install_node "${node_major}" 2>&1
-    fi
-    type -t ensure_npm_floor >/dev/null && ensure_npm_floor "${APP_DIR}" 2>&1
-    # Force include devDependencies (TypeScript etc.) even when
-    # NODE_ENV=production is inherited from the systemd service.
-    npm install --include=dev 2>&1
-    echo "{\"ok\":true}"
-    ;;
-
-  build)
-    npm run build 2>&1
     echo "{\"ok\":true}"
     ;;
 
@@ -935,8 +795,7 @@ case "${action}" in
       # process's environment after restart. Wrap cat||echo in braces so the
       # fallback applies to the whole subshell, not just the trailing tr.
       finalize_port=$( { cat "${APP_DIR}/data/port.conf" 2>/dev/null || echo 3000; } | tr -d '[:space:]' )
-      # Checked here rather than with hs_read_port: lib/common.sh may not be
-      # beside this script. Anything but digits means the default port.
+      # Anything but digits means the default port.
       [[ "${finalize_port}" =~ ^[0-9]+$ ]] || finalize_port=3000
       finalize_log="${APP_DIR}/data/upgrade-finalize.log"
       mkdir -p "$(dirname "${finalize_log}")" 2>/dev/null || true
@@ -1043,32 +902,7 @@ EOF_JOB
         command -v dbus-run-session &>/dev/null && NEED_DBUS=true
       fi
 
-      # Flags come from lib/common.sh, which is sourced conditionally at the
-      # top of this script. The literal fallback below keeps a relaunch from
-      # coming back as a bare, non-kiosk browser window when this script runs
-      # without lib/ beside it; scripts/__tests__/chromium-flags.test.ts fails
-      # if it drifts from common.sh.
-      if [ -n "${CHROMIUM_KIOSK_FLAGS+x}" ]; then
-        RELAUNCH_FLAGS=("${CHROMIUM_KIOSK_FLAGS[@]}" "${CHROMIUM_KIOSK_PI_FLAGS[@]}")
-      else
-        RELAUNCH_FLAGS=(
-          --noerrdialogs
-          --disable-infobars
-          --no-first-run
-          --disable-session-crashed-bubble
-          --autoplay-policy=no-user-gesture-required
-          --overscroll-history-navigation=0
-          --remote-debugging-port=9222
-          --ignore-gpu-blocklist
-          --enable-zero-copy
-          --num-raster-threads=2
-          --force-gpu-mem-available-mb=256
-          --kiosk
-          --check-for-update-interval=31536000
-          --password-store=basic
-          --ozone-platform=wayland
-        )
-      fi
+      RELAUNCH_FLAGS=("${CHROMIUM_KIOSK_FLAGS[@]}" "${CHROMIUM_KIOSK_PI_FLAGS[@]}")
 
       # One invocation; dbus-run-session is a prefix, not a second copy.
       if [ "${NEED_DBUS}" = true ]; then
@@ -1082,36 +916,6 @@ EOF_JOB
           "${RELAUNCH_FLAGS[@]}" \
           > /dev/null 2>&1 &
       echo "{\"ok\":true,\"method\":\"relaunch\"}"
-    fi
-    ;;
-
-  rollback)
-    # Same as checkout - alias for clarity
-    target="${1:-}"
-    if [ -z "${target}" ]; then
-      echo "{\"ok\":false,\"error\":\"No target tag specified\"}"
-      exit 1
-    fi
-    git clean -fd -e data/ -e public/backgrounds/ -e .env* 2>&1
-    git checkout -f "${target}" 2>&1
-    echo "{\"ok\":true,\"target\":\"${target}\"}"
-    ;;
-
-  stash)
-    result=$(git stash push -m "home-screens-upgrade-$(date +%s)" 2>&1)
-    if echo "${result}" | grep -q "No local changes"; then
-      echo "{\"ok\":true,\"stashed\":false}"
-    else
-      echo "{\"ok\":true,\"stashed\":true}"
-    fi
-    ;;
-
-  stash-pop)
-    if git stash list 2>/dev/null | grep -q "home-screens-upgrade"; then
-      git stash pop 2>&1
-      echo "{\"ok\":true,\"popped\":true}"
-    else
-      echo "{\"ok\":true,\"popped\":false}"
     fi
     ;;
 
