@@ -197,7 +197,7 @@ test.describe('with an editor password set', () => {
       mimeType: 'application/json',
       buffer: Buffer.from(JSON.stringify(bundle)),
     });
-    await page.getByRole('button', { name: 'Restore', exact: true }).click();
+    await page.getByRole('dialog').getByRole('button', { name: 'Restore', exact: true }).click();
 
     await expect(page.getByText(/keys in this file are damaged/i)).toBeVisible();
     // And nothing was written — the server rejects before any disk write.

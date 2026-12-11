@@ -141,7 +141,7 @@ test.describe('Defaults › Backups & data › Pictures', () => {
       expect((await (await staged).json()).pictures.count).toBe(2);
       // The hub says what the zip holds before anything is replaced.
       await expect(page.getByText(/This backup holds \d+ pictures and videos/)).toBeVisible();
-      await page.getByRole('button', { name: 'Restore', exact: true }).click();
+      await page.getByRole('dialog').getByRole('button', { name: 'Restore', exact: true }).click();
       await expect(page.getByTestId('restore-finished')).toBeVisible();
 
       expect(await libraryHas(request, `${folder}/slides/one.png`)).toBe(true);
