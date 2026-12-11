@@ -6,6 +6,7 @@
  */
 
 import type { TranslateFn } from '@/i18n/types';
+import { timeoutSignal } from './display-fetch';
 import { RefusalError, isRefusalBody, refusalFromBody } from './refusal';
 
 /**
@@ -25,6 +26,37 @@ export class HubUnreachableError extends Error {
   constructor() {
     super("Couldn't reach Home Screens.");
     this.name = 'HubUnreachableError';
+  }
+}
+
+export interface PublicFetchInit extends RequestInit {
+  /**
+   * Milliseconds before the request counts as the hub not answering. Defaults
+   * to `HUB_REQUEST_TIMEOUT_MS`; `null` leaves one unbounded that must stay
+   * open.
+   */
+  timeoutMs?: number | null;
+}
+
+/**
+ * A request to the hub with a deadline and nothing else: for the pages that
+ * run before anyone has signed in (the login page, the health probes, the
+ * dictionaries) and so must not be sent to the login screen by a 401, which
+ * `editorFetch` adds on top of this. A dropped connection or a missed
+ * deadline rejects with `HubUnreachableError`; the caller's own cancel
+ * rejects as it always did. Without the deadline a half-open request sits
+ * for minutes, and a poller that keeps asking fills the browser's six
+ * connections to the hub with dead ones.
+ */
+export async function publicFetch(url: string, options?: PublicFetchInit): Promise<Response> {
+  const { timeoutMs = HUB_REQUEST_TIMEOUT_MS, ...init } = options ?? {};
+  try {
+    return await fetch(url, timeoutMs === null
+      ? init
+      : { ...init, signal: timeoutSignal(timeoutMs, init.signal, () => new HubUnreachableError()) });
+  } catch (err) {
+    if (init.signal?.aborted) throw err;
+    throw new HubUnreachableError();
   }
 }
 

@@ -7,6 +7,7 @@ import type { VersionResponse } from '@/lib/version';
 import type { UpdateChannel } from '@/lib/semver';
 import type { UpdateNotificationState } from '@/lib/update-notification-state';
 import { autoUpdateWillInstall } from '@/lib/auto-update-status';
+import { publicFetch } from '@/lib/hub-request';
 
 type FetchFn = (url: string, options?: RequestInit) => Promise<Response>;
 
@@ -30,7 +31,7 @@ interface UseUpdateNotificationResult {
 
 export function useUpdateNotification({
   enabled,
-  fetchFn = fetch,
+  fetchFn = publicFetch,
   pollIntervalMs = 3_600_000,
   channel = 'stable',
 }: UseUpdateNotificationOptions): UseUpdateNotificationResult {

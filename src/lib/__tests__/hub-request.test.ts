@@ -1,5 +1,5 @@
-import { describe, expect, it } from 'vitest';
-import { HubUnreachableError, readJson, sendJsonWrite, sendRevisionedSave } from '../hub-request';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { HUB_REQUEST_TIMEOUT_MS, HubUnreachableError, publicFetch, readJson, sendJsonWrite, sendRevisionedSave } from '../hub-request';
 import { RefusalError } from '../refusal';
 
 /** An answer whose headers arrived and whose body then fails with `reason`. */
@@ -99,5 +99,57 @@ describe('sendRevisionedSave', () => {
     class Mine extends Error {}
     const { fetcher } = answering(500, { error: 'Broken' });
     await expect(sendRevisionedSave(fetcher, request, asCopy, (json) => new Mine((json as { error: string }).error))).rejects.toBeInstanceOf(Mine);
+  });
+});
+
+describe('publicFetch', () => {
+  /** A hub that never answers: the request ends only when its signal fires. */
+  const hung = () => vi.fn((_url: string, init?: RequestInit) => new Promise<Response>((_resolve, reject) => {
+    init?.signal?.addEventListener('abort', () => reject(init.signal?.reason));
+  }));
+
+  afterEach(() => {
+    vi.useRealTimers();
+    vi.unstubAllGlobals();
+  });
+
+  it('ends a request the hub never answers as the hub out of reach', async () => {
+    vi.useFakeTimers();
+    vi.stubGlobal('fetch', hung());
+    const failure = publicFetch('/api/health').catch((e: unknown) => e);
+    await vi.advanceTimersByTimeAsync(HUB_REQUEST_TIMEOUT_MS - 1);
+    let settled = false;
+    void failure.then(() => { settled = true; });
+    await vi.advanceTimersByTimeAsync(0);
+    expect(settled).toBe(false);
+    await vi.advanceTimersByTimeAsync(1);
+    expect(await failure).toBeInstanceOf(HubUnreachableError);
+  });
+
+  it('takes a shorter deadline from its caller', async () => {
+    vi.useFakeTimers();
+    vi.stubGlobal('fetch', hung());
+    const failure = publicFetch('/api/health', { timeoutMs: 5_000 }).catch((e: unknown) => e);
+    await vi.advanceTimersByTimeAsync(5_000);
+    expect(await failure).toBeInstanceOf(HubUnreachableError);
+  });
+
+  it('reports a dropped connection as the hub out of reach', async () => {
+    vi.stubGlobal('fetch', vi.fn(async () => { throw new TypeError('Failed to fetch'); }));
+    await expect(publicFetch('/api/health')).rejects.toBeInstanceOf(HubUnreachableError);
+  });
+
+  it('hands a 401 back as an answer and sends the page nowhere', async () => {
+    vi.stubGlobal('fetch', vi.fn(async () => new Response('{}', { status: 401 })));
+    expect((await publicFetch('/api/auth/login', { method: 'POST' })).status).toBe(401);
+  });
+
+  it("rejects with the caller's own cancel untouched", async () => {
+    vi.stubGlobal('fetch', hung());
+    const controller = new AbortController();
+    const failure = publicFetch('/api/health', { signal: controller.signal }).catch((e: unknown) => e);
+    const mine = new Error('left the page');
+    controller.abort(mine);
+    expect(await failure).toBe(mine);
   });
 });

@@ -3,6 +3,7 @@
 import { useEffect, useState, useSyncExternalStore } from 'react';
 import { currentUnlock, subscribeUnlock, type GrownUpUnlock } from '@/lib/grown-up-client';
 import { NO_GROWN_UP_CODE, type GrownUpStatus } from '@/lib/grown-up-code';
+import { publicFetch } from '@/lib/hub-request';
 
 /** This tab's unlock, kept current (an unlock runs out on its own). */
 export function useGrownUpUnlock(): GrownUpUnlock | null {
@@ -17,7 +18,7 @@ const STATUS_REFRESH_MS = 60_000;
  * grown-up" before it is pressed. Only a label: the hub decides, and a page
  * whose answer is a minute old still gets asked when the hub says so.
  */
-export function useGrownUpStatus(fetcher: (url: string) => Promise<Response> = fetch, enabled = true): GrownUpStatus {
+export function useGrownUpStatus(fetcher: (url: string) => Promise<Response> = publicFetch, enabled = true): GrownUpStatus {
   const [status, setStatus] = useState<GrownUpStatus>(NO_GROWN_UP_CODE);
   useEffect(() => {
     if (!enabled) return;

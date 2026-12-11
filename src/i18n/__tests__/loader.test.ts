@@ -77,6 +77,30 @@ describe('loadNamespace', () => {
     const dict = await loadNamespace('en-US', 'core');
     expect(dict).toEqual({});
   });
+
+  // A read the hub never answered used to stay in flight for good: every
+  // later load joined it and the page kept its raw keys until a reload.
+  it('gives up on a read the hub never answers, and the next load asks again', async () => {
+    vi.useFakeTimers();
+    try {
+      const fetchSpy = vi.spyOn(global, 'fetch').mockImplementationOnce((_url, init) =>
+        new Promise<Response>((_resolve, reject) => {
+          init?.signal?.addEventListener('abort', () => reject(init.signal?.reason));
+        }));
+      const first = loadNamespace('en-US', 'core');
+      const joined = loadNamespace('en-US', 'core');
+      await vi.advanceTimersByTimeAsync(60_000);
+      expect(await first).toEqual({});
+      expect(await joined).toEqual({});
+      expect(getCachedNamespace('en-US', 'core')).toBeUndefined();
+
+      fetchSpy.mockResolvedValue(new Response(JSON.stringify({ core: { hello: 'Hi' } }), { status: 200 }));
+      expect(await loadNamespace('en-US', 'core')).toEqual({ hello: 'Hi' });
+      expect(fetchSpy).toHaveBeenCalledTimes(2);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
 });
 
 describe('hydrateFromBlob', () => {

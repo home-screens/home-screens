@@ -7,6 +7,7 @@ import { useTranslate } from '@/i18n';
 import HomeScreensLogo from '@/components/brand/HomeScreensLogo';
 import { RESET_COMMAND, AUTH_FILE, DOCKER_RESET_COMMAND } from '@/lib/password-reset';
 import { settingsPlaceText } from '@/lib/settings-route';
+import { publicFetch } from '@/lib/hub-request';
 
 /**
  * Turn a login failure into a sentence in the reader's language.
@@ -55,6 +56,11 @@ function safeReturnPath(raw: string | null): string {
 
 /** How often a turned-away browser asks whether it is allowed again. */
 const RESTRICTED_RECHECK_MS = 30_000;
+/**
+ * How long the page waits on the hub before it shows the form anyway. Shorter
+ * than the recheck above, so one ask has ended before the next begins.
+ */
+const STATUS_TIMEOUT_MS = 15_000;
 
 function LoginForm() {
   const t = useTranslate('core');
@@ -76,7 +82,7 @@ function LoginForm() {
   // The reset advice differs in Docker, where the reset command is not installed.
   const [inDocker, setInDocker] = useState(false);
   useEffect(() => {
-    fetch('/api/health')
+    publicFetch('/api/health', { timeoutMs: STATUS_TIMEOUT_MS })
       .then((res) => (res.ok ? res.json() : null))
       .then((body: { install?: string } | null) => setInDocker(body?.install === 'docker'))
       .catch(() => {});
@@ -85,7 +91,7 @@ function LoginForm() {
   useEffect(() => {
     async function checkStatus() {
       try {
-        const res = await fetch('/api/auth/status');
+        const res = await publicFetch('/api/auth/status', { timeoutMs: STATUS_TIMEOUT_MS });
         const data = await res.json();
         if (data.ipRestricted) {
           setIpRestricted(true);
@@ -109,7 +115,7 @@ function LoginForm() {
     if (!ipRestricted) return;
     const timer = setInterval(async () => {
       try {
-        const data = await (await fetch('/api/auth/status')).json();
+        const data = await (await publicFetch('/api/auth/status', { timeoutMs: STATUS_TIMEOUT_MS })).json();
         if (!data.ipRestricted) window.location.href = from;
       } catch {
         // The hub is restarting or unreachable; ask again next time.
@@ -126,7 +132,7 @@ function LoginForm() {
     setError(null);
 
     try {
-      const res = await fetch('/api/auth/login', {
+      const res = await publicFetch('/api/auth/login', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ password, rememberMe }),

@@ -14,7 +14,7 @@ import {
   versionChangeDirection,
   type VersionChangeDirection,
 } from '@/lib/version-change-dialog';
-import { refusalSentence } from '@/lib/hub-request';
+import { publicFetch, refusalSentence } from '@/lib/hub-request';
 
 const log = logger('system-settings');
 
@@ -24,6 +24,11 @@ export type PowerAction = 'reboot' | 'restart-service';
 const RESTART_POLL_MS = 2_000;
 /** How long a restart that Docker has to finish may take before the page says it has not come back. */
 const RESTART_WAIT_MS = 30_000;
+/**
+ * How long one of those asks may stay open. A hub going down leaves requests
+ * half-open, and one that sat for minutes would keep the next from starting.
+ */
+const RESTART_PROBE_TIMEOUT_MS = 5_000;
 
 /**
  * Which control asked, so the outcome shows beside it: the "If something
@@ -170,10 +175,16 @@ export function useSystemActions({ onUpgrade, onRollback }: Options): SystemActi
     if (!watchedRestart) return;
     const pressedAt = Date.now();
     let stopped = false;
+    // One ask at a time: a tick that started another on top of an open one
+    // would fill the browser's connections to the hub with dead requests,
+    // and the ask that finds the hub back would wait behind them.
+    let probing = false;
     const poll = setInterval(() => {
+      if (probing) return;
+      probing = true;
       void (async () => {
         try {
-          const res = await fetch('/api/health', { cache: 'no-store' });
+          const res = await publicFetch('/api/health', { cache: 'no-store', timeoutMs: RESTART_PROBE_TIMEOUT_MS });
           if (!res.ok || stopped) return;
           const body = await res.json() as { uptime?: number };
           // An answer from a process younger than the press is the new one.
@@ -183,6 +194,8 @@ export function useSystemActions({ onUpgrade, onRollback }: Options): SystemActi
           }
         } catch {
           // Down, which is what a restart looks like.
+        } finally {
+          probing = false;
         }
       })();
     }, RESTART_POLL_MS);

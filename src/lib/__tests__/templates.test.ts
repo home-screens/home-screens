@@ -69,7 +69,7 @@ describe('loadTemplate', () => {
 
     await loadTemplate(template, 'portrait');
 
-    expect(global.fetch).toHaveBeenCalledWith('/templates/test-portrait.json');
+    expect(global.fetch).toHaveBeenCalledWith('/templates/test-portrait.json', expect.objectContaining({ signal: expect.any(AbortSignal) }));
   });
 
   it('selects landscape filename when orientation is landscape', async () => {
@@ -77,7 +77,7 @@ describe('loadTemplate', () => {
 
     await loadTemplate(template, 'landscape');
 
-    expect(global.fetch).toHaveBeenCalledWith('/templates/test-landscape.json');
+    expect(global.fetch).toHaveBeenCalledWith('/templates/test-landscape.json', expect.objectContaining({ signal: expect.any(AbortSignal) }));
   });
 
   it('returns parsed JSON on success', async () => {

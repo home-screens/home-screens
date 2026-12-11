@@ -12,6 +12,8 @@
 import type { Dictionary } from './types';
 import { FALLBACK_LOCALE } from './manifest';
 import { logger } from '@/lib/logger';
+import { PLUGIN_ID_PATTERN } from '@/lib/plugin-id';
+import { HubUnreachableError, publicFetch } from '@/lib/hub-request';
 
 const log = logger('i18n');
 
@@ -26,6 +28,8 @@ const cacheKey = (locale: string, namespace: string): CacheKey => `${locale}:${n
  *
  * Resolves with an empty object on network/parse failure rather than
  * rejecting — the caller's existing fallback chain handles missing data.
+ * Every read has a deadline, so one the hub never answers ends and leaves
+ * the in-flight map instead of every later load joining it.
  *
  * **Fallback caching is intentional.** When a non-fallback locale 404s,
  * we cache the en-US fallback dictionary under the *original* `(locale,
@@ -47,7 +51,7 @@ export async function loadNamespace(locale: string, namespace: string): Promise<
   const promise = (async () => {
     try {
       const url = `/api/i18n/${encodeURIComponent(locale)}?ns=${encodeURIComponent(namespace)}`;
-      const res = await fetch(url, { headers: { Accept: 'application/json' } });
+      const res = await publicFetch(url, { headers: { Accept: 'application/json' } });
       if (!res.ok) {
         // Fall back to en-US if a non-fallback locale 404'd. The server
         // already does its own fallback, so this is mostly a safety net for
@@ -73,9 +77,12 @@ export async function loadNamespace(locale: string, namespace: string): Promise<
       const dict = (json as Record<string, Dictionary>)[namespace] ?? {};
       CACHE.set(key, dict);
       return dict;
-    } catch {
+    } catch (err) {
       const empty: Dictionary = {};
-      CACHE.set(key, empty);
+      // A hub that did not answer (no connection, or the deadline passed) is
+      // not remembered as "no words": the next load asks again. Anything else
+      // is an answer, and asking again would get the same one.
+      if (!(err instanceof HubUnreachableError)) CACHE.set(key, empty);
       return empty;
     } finally {
       PENDING.delete(key);
@@ -109,17 +116,6 @@ export function getCachedNamespace(locale: string, namespace: string): Dictionar
 }
 
 /**
- * Plugin IDs are validated against the same canonical pattern the plugin
- * sub-system uses everywhere else — see `PLUGIN_ID_PATTERN` in
- * `src/lib/plugin-utils.ts`. Re-declared here as a literal (rather than
- * imported) because `plugin-utils.ts` pulls in `fs`/`path` at the module
- * top level and the i18n loader is shared with browser code. Keep these
- * two regexes in sync — the test suite asserts the registration path
- * accepts every plugin ID the canonical validator accepts.
- */
-const PLUGIN_NAMESPACE_ID_PATTERN = /^[a-z0-9_-]+$/i;
-
-/**
  * Inject a plugin-supplied dictionary into the namespace cache. Called by
  * `plugin-loader.ts` after fetching the manifest's translations file. The
  * resulting entry is keyed under `plugin:<pluginId>` so it cannot collide
@@ -137,7 +133,7 @@ export function registerPluginNamespace(
   locale: string,
   dictionary: Dictionary,
 ): void {
-  if (typeof pluginId !== 'string' || !PLUGIN_NAMESPACE_ID_PATTERN.test(pluginId)) {
+  if (typeof pluginId !== 'string' || !PLUGIN_ID_PATTERN.test(pluginId)) {
     throw new Error(
       `registerPluginNamespace: invalid pluginId "${pluginId}" — `
       + 'must match /^[a-z0-9_-]+$/i (no dots, slashes, or whitespace).',

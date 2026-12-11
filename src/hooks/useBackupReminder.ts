@@ -7,6 +7,7 @@ import { saveBackupFile } from '@/lib/picture-backup';
 import type { BackupState } from '@/lib/backup-state';
 import type { AutoBackupReminder } from '@/lib/backup-reminder-auto';
 import { backupReminderKind, onBackupSaved } from '@/lib/backup-reminder';
+import { publicFetch } from '@/lib/hub-request';
 
 type FetchFn = (url: string, options?: RequestInit) => Promise<Response>;
 
@@ -36,7 +37,7 @@ function latestDate(...dates: (string | null | undefined)[]): string | null {
 export function useBackupReminder({
   enabled,
   intervalDays,
-  fetchFn = fetch,
+  fetchFn = publicFetch,
   pollIntervalMs,
   timezone,
   autoBackupEnabled = false,

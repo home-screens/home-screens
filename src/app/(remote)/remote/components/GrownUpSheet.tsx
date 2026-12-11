@@ -5,6 +5,7 @@ import { Delete, Lock } from 'lucide-react';
 import { useTranslate } from '@/i18n';
 import { GROWN_UP_CODE_LENGTH, grownUpWaitWords } from '@/lib/grown-up-code';
 import { registerGrownUpAsker } from '@/lib/grown-up-client';
+import { publicFetch } from '@/lib/hub-request';
 import { GROWN_UP_KEYS, useGrownUpEntry } from '@/hooks/useGrownUpEntry';
 import { DOUBLE_TAP_MS } from '@/lib/sheet-tap-guard';
 import SheetFrame from './SheetFrame';
@@ -12,9 +13,9 @@ import SheetFrame from './SheetFrame';
 const ACCENT = 'var(--hs-success)';
 
 // The unlock route answers a wrong code with 422 and is open on the LAN, so
-// a plain fetch is right here: `editorFetch` would read a 401 as an expired
+// `publicFetch` is right here: `editorFetch` would read a 401 as an expired
 // sign-in and leave for the login screen.
-const unlockFetch = (url: string, init?: RequestInit) => fetch(url, init);
+const unlockFetch = (url: string, init?: RequestInit) => publicFetch(url, init);
 
 /**
  * The phone's grown-up code pad, in the phone's own sheet style: the same

@@ -1,17 +1,13 @@
-import { timeoutSignal } from './display-fetch';
-import { HUB_REQUEST_TIMEOUT_MS, HubUnreachableError } from './hub-request';
+import { publicFetch, type PublicFetchInit } from './hub-request';
 
 const SESSION_EXPIRED_MESSAGE = 'Session expired';
 
-export interface EditorFetchInit extends RequestInit {
-  /**
-   * Milliseconds before the request counts as the hub not answering. Defaults
-   * to `HUB_REQUEST_TIMEOUT_MS`; a request the hub takes longer over by design
-   * (joining a WiFi network, installing a plugin) passes its own, and `null`
-   * leaves one unbounded that must stay open.
-   */
-  timeoutMs?: number | null;
-}
+/**
+ * `timeoutMs` defaults to `HUB_REQUEST_TIMEOUT_MS`; a request the hub takes
+ * longer over by design (joining a WiFi network, installing a plugin) passes
+ * its own, and `null` leaves one unbounded that must stay open.
+ */
+export type EditorFetchInit = PublicFetchInit;
 
 /**
  * Centralized fetch wrapper for any authenticated client call.
@@ -26,16 +22,7 @@ export interface EditorFetchInit extends RequestInit {
  * body, and `readJson` turns a body it cut off into `HubUnreachableError`.
  */
 export async function editorFetch(url: string, options?: EditorFetchInit): Promise<Response> {
-  const { timeoutMs = HUB_REQUEST_TIMEOUT_MS, ...init } = options ?? {};
-  let res: Response;
-  try {
-    res = await fetch(url, timeoutMs === null
-      ? init
-      : { ...init, signal: timeoutSignal(timeoutMs, init.signal, () => new HubUnreachableError()) });
-  } catch (err) {
-    if (init.signal?.aborted) throw err;
-    throw new HubUnreachableError();
-  }
+  const res = await publicFetch(url, options);
   if (res.status === 401) throw sessionExpired();
   return res;
 }

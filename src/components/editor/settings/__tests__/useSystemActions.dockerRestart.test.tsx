@@ -93,11 +93,35 @@ describe('restarting Home Screens in Docker', () => {
     expect(actions.current.powerState.status).toBe('not-back');
   });
 
+  // A hub going down leaves requests half-open. Each tick used to start
+  // another on top, and the ask that found the hub back queued behind them.
+  it('asks one at a time, and gives up on an ask the hub never answers', async () => {
+    const actions = await restart();
+    let open = 0;
+    let mostOpen = 0;
+    const hung = vi.fn((url: string, init?: RequestInit) => new Promise<Response>((_resolve, reject) => {
+      expect(url).toBe('/api/health');
+      open++;
+      mostOpen = Math.max(mostOpen, open);
+      init?.signal?.addEventListener('abort', () => { open--; reject(init.signal?.reason); });
+    }));
+    vi.stubGlobal('fetch', hung);
+    await act(async () => { await vi.advanceTimersByTimeAsync(20_000); });
+    expect(mostOpen).toBe(1);
+    // Each one ended at its deadline, so later ticks did ask again.
+    expect(hung.mock.calls.length).toBeGreaterThan(1);
+
+    // The hub is back: the next ask is not stuck behind a dead one.
+    vi.stubGlobal('fetch', vi.fn(async () => ({ ok: true, json: async () => ({ ok: true, uptime: 1 }) })));
+    await act(async () => { await vi.advanceTimersByTimeAsync(8_000); });
+    expect(actions.current.powerState.status).toBe('back');
+  });
+
   it('does not watch a device install', async () => {
     mocks.version.capabilities = { install: 'device' };
     const actions = await restart();
     await act(async () => { await vi.advanceTimersByTimeAsync(60_000); });
     expect(actions.current.powerState.status).toBe('ok');
-    expect(fetch).not.toHaveBeenCalled();
+    expect(vi.mocked(fetch).mock.calls.filter(([url]) => url === '/api/health')).toEqual([]);
   });
 });

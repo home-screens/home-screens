@@ -73,7 +73,24 @@ export default function DisplayNotFound({ displayId }: DisplayNotFoundProps) {
     const statusUrl = '/api/display/status';
     const checkUrl = `/api/displays?id=${encodeURIComponent(displayId)}`;
 
+    // One ask of each kind at a time. With the hub away every ask lives its
+    // full deadline, and a tick that started another on top would fill the
+    // browser's connections to the hub with dead requests; the check that
+    // notices the adoption would then wait behind them.
+    let beating = false;
+    let checking = false;
+
     async function heartbeat() {
+      if (beating) return;
+      beating = true;
+      try {
+        await sendHeartbeat();
+      } finally {
+        beating = false;
+      }
+    }
+
+    async function sendHeartbeat() {
       // Drain commands (adds this display to knownDisplays so the editor
       // surfaces it in the "Unadopted Displays" section). We don't care
       // about the response body — the side effect is what matters.
@@ -116,7 +133,8 @@ export default function DisplayNotFound({ displayId }: DisplayNotFoundProps) {
     }
 
     async function check() {
-      if (!mounted || reloadingRef.current) return;
+      if (!mounted || reloadingRef.current || checking) return;
+      checking = true;
       try {
         const res = await displayFetch(checkUrl);
         if (!res.ok) return;
@@ -127,6 +145,8 @@ export default function DisplayNotFound({ displayId }: DisplayNotFoundProps) {
         }
       } catch {
         // ignore
+      } finally {
+        checking = false;
       }
     }
 

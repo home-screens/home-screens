@@ -87,12 +87,20 @@ export function useTargetBrightness({
 
   useEffect(() => {
     let cancelled = false;
+    // One read at a time: with the hub away each lives its full deadline,
+    // and a second one on top would double the dead requests.
+    let loading = false;
     const load = () => {
+      if (loading) return;
+      loading = true;
       fetchReported(legacy)
         .then((next) => {
           if (!cancelled) setReported(next);
         })
-        .catch(() => {});
+        .catch(() => {})
+        .then(() => {
+          loading = false;
+        });
     };
     load();
     if (!live) return () => { cancelled = true; };

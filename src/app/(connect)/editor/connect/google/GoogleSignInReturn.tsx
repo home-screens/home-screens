@@ -8,6 +8,7 @@ import Button from '@/components/ui/Button';
 import { useTranslate } from '@/i18n';
 import Spinner from '@/components/ui/Spinner';
 import { settingsPlaceText } from '@/lib/settings-route';
+import { publicFetch } from '@/lib/hub-request';
 
 type Outcome =
   | { kind: 'working' }
@@ -41,16 +42,18 @@ async function finishSignIn(search: string): Promise<Outcome> {
   const code = params.get('code');
   const state = params.get('state');
 
+  // `publicFetch`, not `editorFetch`: a 401 here is handled below, so the page
+  // comes back with the code still in the address.
   try {
     if (!code || !state) {
       // Opened again after the code was used, say by a reload: report how
       // things stand rather than a sign-in that is long gone.
-      const res = await fetch('/api/google-picker/status');
+      const res = await publicFetch('/api/google-picker/status');
       const status = res.ok ? await res.json() as { connected?: boolean } : null;
       return status?.connected ? { kind: 'connected' } : { kind: 'expired' };
     }
 
-    const res = await fetch('/api/auth/google/return', {
+    const res = await publicFetch('/api/auth/google/return', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ code, state }),

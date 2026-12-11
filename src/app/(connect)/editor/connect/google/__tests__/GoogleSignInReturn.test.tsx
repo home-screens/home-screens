@@ -110,7 +110,7 @@ describe('GoogleSignInReturn', () => {
 
     const connected = render(<GoogleSignInReturn />, { wrapper: Wrapper });
     expect(await outcomeOf(connected)).toBe('connected');
-    expect(fetchMock).toHaveBeenCalledWith('/api/google-picker/status');
+    expect(fetchMock).toHaveBeenCalledWith('/api/google-picker/status', expect.objectContaining({ signal: expect.any(AbortSignal) }));
     // Nothing in the address to clear, so the router is left alone.
     expect(routerReplace).not.toHaveBeenCalled();
     cleanup();

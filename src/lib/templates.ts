@@ -1,5 +1,6 @@
 import type { ModuleType } from '@/types/config';
 import type { LayoutExport } from '@/types/layout-export';
+import { publicFetch } from '@/lib/hub-request';
 
 type TemplateOrientation = 'portrait' | 'landscape';
 
@@ -125,7 +126,7 @@ export async function loadTemplate(
   orientation: TemplateOrientation,
 ): Promise<LayoutExport> {
   const filename = orientation === 'landscape' ? template.landscape : template.portrait;
-  const res = await fetch(`/templates/${filename}`);
+  const res = await publicFetch(`/templates/${filename}`);
   if (!res.ok) throw new Error(`Failed to load template: ${res.status}`);
   return res.json();
 }

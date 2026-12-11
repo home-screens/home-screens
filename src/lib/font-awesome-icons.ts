@@ -14,6 +14,7 @@
  * so typing "search" finds `magnifying-glass` and "home" finds `house`.
  */
 import { logger } from '@/lib/logger';
+import { publicFetch } from '@/lib/hub-request';
 
 const log = logger('icon-picker');
 
@@ -691,7 +692,7 @@ export function loadAllFaIcons(): Promise<readonly FaIconEntry[]> {
 
   const promise = (async () => {
     try {
-      const res = await fetch(FA_MANIFEST_URL, { cache: 'force-cache' });
+      const res = await publicFetch(FA_MANIFEST_URL, { cache: 'force-cache' });
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       const manifest = await res.json() as FaSlimManifest;
       if (!Array.isArray(manifest?.icons)) {

@@ -8,6 +8,7 @@ import { displayFetch, DISPLAY_FETCH_LONG_TIMEOUT_MS } from '@/lib/display-fetch
 import { CONFIG_REVISION_HEADER } from '@/lib/config-revision';
 import { migrateConfigModules } from '@/lib/plugin-config-migration';
 import { editorFetch } from '@/lib/editor-fetch';
+import { publicFetch } from '@/lib/hub-request';
 import { sharedStateStore } from '@/lib/shared-state-store';
 import { pluginStatePrefix } from '@/lib/plugin-state-keys';
 import {
@@ -91,7 +92,7 @@ export async function loadDevPlugin(url: string, { renderOnly = false }: { rende
   // would migrate against its stale manifest.
   let registered = false;
   if (!renderOnly) try {
-    const devRes = await fetch('/api/plugins/dev', {
+    const devRes = await publicFetch('/api/plugins/dev', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ manifest }),
@@ -390,7 +391,9 @@ async function runPendingMigrations(pendingMigrations: PendingMigration[]): Prom
     const { ok, changed, revision, previousRevision } = await migratePluginConfigs(manifest, oldVersion);
     // Only clear previousVersion if migration succeeded — otherwise it retries on next load
     if (ok) {
-      fetch('/api/plugins/install', {
+      // `publicFetch`: a deadline, and no trip to the login page from a
+      // browser that is not signed in; the next load simply tries again.
+      publicFetch('/api/plugins/install', {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ pluginId, clearPrevVersion: true }),

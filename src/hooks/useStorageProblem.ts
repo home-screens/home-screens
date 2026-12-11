@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { usePolledFetch } from '@/hooks/usePolledFetch';
+import { publicFetch } from '@/lib/hub-request';
 import type { TranslateFn } from '@/i18n/types';
 import { settingsPlaceText } from '@/lib/settings-route';
 import type { InstallType } from '@/lib/host-capabilities';
@@ -31,7 +32,7 @@ export function useStorageProblem(): StorageProblemState | null {
   usePolledFetch(
     async (isMounted) => {
       try {
-        const res = await fetch('/api/health', { cache: 'no-store' });
+        const res = await publicFetch('/api/health', { cache: 'no-store' });
         if (!res.ok) return;
         const body = await res.json() as { storage?: string; install?: string };
         if (!isMounted()) return;

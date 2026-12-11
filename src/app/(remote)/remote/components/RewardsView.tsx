@@ -109,7 +109,7 @@ export default function RewardsView({
   const goal = data ? resolveSavingsGoal(data, selectedMemberId) : null;
   // Spending tickets may need the grown-up code: the confirm says so before
   // it is pressed. A signed-in grown-up (or a phone already unlocked) is not asked.
-  const grownUpStatus = useGrownUpStatus(fetch);
+  const grownUpStatus = useGrownUpStatus();
   const unlocked = useGrownUpUnlock() !== null;
   const asksGrownUp = asksForCode(grownUpStatus, 'redeem') && !unlocked;
 
