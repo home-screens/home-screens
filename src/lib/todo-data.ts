@@ -433,15 +433,19 @@ let foldInFlight: Promise<void> | null = null;
  *   5. set `migratedFromConfig`.
  * A failure leaves the flag unset and the sources in place, and the next
  * read retries after a minute.
+ *
+ * A lazy host migration: when it is settled and when it can be deleted is in
+ * src/lib/migrations/CLAUDE.md.
  */
-async function foldLegacyItemsOnce(): Promise<void> {
-  if (Date.now() < foldRetryAfter) return;
+async function foldLegacyItemsOnce(mustFinish = false): Promise<void> {
+  if (!mustFinish && Date.now() < foldRetryAfter) return;
   if (!foldInFlight) {
     foldInFlight = runFold().finally(() => { foldInFlight = null; });
   }
   // Ordinary reads carry on with whatever is on disk and let the retry
-  // handle it.
-  await foldInFlight.catch(() => {});
+  // handle it. A caller that must have the fold done hears why it is not.
+  if (mustFinish) await foldInFlight;
+  else await foldInFlight.catch(() => {});
 }
 
 async function runFold(): Promise<void> {
@@ -489,10 +493,14 @@ async function runFold(): Promise<void> {
  * revision that is stale seconds later, and the editor's next save is
  * refused with a conflict nobody caused. Free after the first call in a
  * process.
+ *
+ * A failed fold normally passes quietly and is tried again a minute later.
+ * `mustFinish` is for the update step, which is the last time this release's
+ * fold can run: it tries now whatever the wait, and throws if the fold fails.
  */
-async function settleTodoMigrationUnlocked(): Promise<void> {
+async function settleTodoMigrationUnlocked(mustFinish: boolean): Promise<void> {
   if (foldDone) return;
-  await foldLegacyItemsOnce();
+  await foldLegacyItemsOnce(mustFinish);
 }
 
 // A fold spans config and lists; acquire before either file's queue.
@@ -502,6 +510,6 @@ export function readTodoData(): Promise<TodoData> {
 export function updateTodoData(mutator: (current: TodoData) => TodoData | Promise<TodoData>): Promise<TodoData> {
   return withDataTransaction(() => updateTodoDataUnlocked(mutator));
 }
-export function settleTodoMigration(): Promise<void> {
-  return withDataTransaction(settleTodoMigrationUnlocked);
+export function settleTodoMigration(options: { mustFinish?: boolean } = {}): Promise<void> {
+  return withDataTransaction(() => settleTodoMigrationUnlocked(options.mustFinish === true));
 }

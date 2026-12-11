@@ -6,7 +6,7 @@ import { readConfig, writeConfig } from './config';
 import { getAppDir } from './app-dir';
 import { withDataTransaction } from './data-transaction';
 import { migrateUp, getLatestSchemaVersion } from './migrations';
-import { settleFamilyMigration } from './family-data';
+import { settleLazyMigrations } from './lazy-migrations';
 import { assertUpgradePathAllowed, parseReleaseMarkers, UpgradePathError, versionOfTag } from './update-policy';
 import { fetchReleaseByTag, getPackageVersion, hasReleaseTarball, GITHUB_REPO, type GitHubRelease } from './version';
 import { parseSetupSystemChanges, restartNeededFor } from './restart-needed';
@@ -369,8 +369,9 @@ function backupStep(progress: number, targetTag: string): PipelineStep {
  * this release's migrations to run at all: a release declared as a floor
  * (see update-policy.ts) promises that a device passing through it leaves
  * with migrated data, and a later release may drop the code that did it.
- * Any new lazy migration the host adds must be settled here too, or that
- * promise stops being true.
+ * The lazy migrations the host runs on first use are settled here through
+ * the list in lazy-migrations.ts; a new one joins that list, or that promise
+ * stops being true.
  */
 function migrateStep(progress: number): PipelineStep {
   return {
@@ -387,10 +388,9 @@ function migrateStep(progress: number): PipelineStep {
       } else {
         emitOutput('migrate', 'Schema is up to date, no migration needed');
       }
-      // The family fold otherwise waits for the first family read, which a
-      // device updated twice in a row may never make.
-      await settleFamilyMigration();
-      emitOutput('migrate', 'Family data is up to date');
+      // Each of these otherwise waits for the first read of its own file,
+      // which a device updated twice in a row may never make.
+      await settleLazyMigrations((line) => emitOutput('migrate', line));
     }),
   };
 }

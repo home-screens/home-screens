@@ -53,10 +53,19 @@ vi.mock('@/lib/version', () => ({
   GITHUB_REPO: 'home-screens/home-screens',
 }));
 
-// Mock the family fold the migrate step settles
+// Mock the lazy migrations the migrate step settles; the list that names
+// them (lazy-migrations.ts) stays real.
 const mockSettleFamilyMigration = vi.fn();
 vi.mock('@/lib/family-data', () => ({
   settleFamilyMigration: (...args: unknown[]) => mockSettleFamilyMigration(...args),
+}));
+const mockSettleTodoMigration = vi.fn();
+vi.mock('@/lib/todo-data', () => ({
+  settleTodoMigration: (...args: unknown[]) => mockSettleTodoMigration(...args),
+}));
+const mockSettleMealMigration = vi.fn();
+vi.mock('@/lib/meal-data', () => ({
+  settleMealMigration: (...args: unknown[]) => mockSettleMealMigration(...args),
 }));
 
 // Mock fs (dynamic import in upgrade.ts uses `await import('fs')`)
@@ -176,6 +185,8 @@ function resetMockDefaults() {
   mockFetchReleaseByTag.mockResolvedValue(null);
   mockGetPackageVersion.mockResolvedValue('1.0.0');
   mockSettleFamilyMigration.mockResolvedValue(undefined);
+  mockSettleTodoMigration.mockReset().mockResolvedValue(undefined);
+  mockSettleMealMigration.mockReset().mockResolvedValue(undefined);
   mockFsAccess.mockResolvedValue(undefined); // .git exists by default
   mockFsRename.mockResolvedValue(undefined);
   mockFsRm.mockResolvedValue(undefined);
@@ -1008,6 +1019,41 @@ describe('migrate step — family fold', () => {
     mockSettleFamilyMigration.mockRejectedValue(new Error('The saved family sources could not be read.'));
 
     await expect(upgradeModule.runUpgrade('v1.2.0')).rejects.toThrow('The saved family sources could not be read.');
+    expect(scriptAccess.map((s) => s.action)).not.toContain('deploy');
+  });
+});
+
+describe('migrate step: to-do and meal migrations', () => {
+  it('settles the to-do fold and the meal migration inside the migrate transaction', async () => {
+    mockHasReleaseTarball.mockResolvedValue(true);
+    setupSpawnForSuccess();
+    const depths: number[] = [];
+    mockSettleTodoMigration.mockImplementation(async () => { depths.push(transactionDepth); });
+    mockSettleMealMigration.mockImplementation(async () => { depths.push(transactionDepth); });
+
+    const lines: string[] = [];
+    upgradeModule.subscribeToEvents((e) => { if (e.type === 'output' && e.step === 'migrate') lines.push(e.line); });
+
+    await upgradeModule.runUpgrade('v1.2.0');
+    // The fold must not pass quietly here the way it does on an ordinary read.
+    expect(mockSettleTodoMigration).toHaveBeenCalledTimes(1);
+    expect(mockSettleTodoMigration).toHaveBeenCalledWith({ mustFinish: true });
+    expect(mockSettleMealMigration).toHaveBeenCalledTimes(1);
+    expect(depths).toHaveLength(2);
+    expect(Math.min(...depths)).toBeGreaterThan(0);
+    expect(lines).toContain('To-do lists are up to date');
+    expect(lines).toContain('Meal data is up to date');
+  });
+
+  it.each([
+    ['the to-do fold', mockSettleTodoMigration],
+    ['the meal migration', mockSettleMealMigration],
+  ])('fails the upgrade before deploy when %s fails', async (_name, settle) => {
+    mockHasReleaseTarball.mockResolvedValue(true);
+    setupSpawnForSuccess();
+    settle.mockRejectedValue(new Error('That file could not be read.'));
+
+    await expect(upgradeModule.runUpgrade('v1.2.0')).rejects.toThrow('That file could not be read.');
     expect(scriptAccess.map((s) => s.action)).not.toContain('deploy');
   });
 });

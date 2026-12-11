@@ -3,7 +3,7 @@ import type { FamilyMealRating } from '@/types/meal-ratings';
 import { normalizeFamilyMealRatings, pruneFamilyMealRatings } from './meal-ratings';
 import type { SavedMeal, PlannedMeal, MealSettings, MealSlotType } from '@/types/config';
 import { createJsonStore } from './json-store';
-import { withDataTransaction } from './data-transaction';
+import { readTransactionFile, withDataTransaction } from './data-transaction';
 import { readConfig } from './config';
 import { getAllScreens } from './display-filter';
 import { toISODate, DEFAULT_MEAL_SETTINGS, normalizeMealSettings } from './meal-constants';
@@ -143,6 +143,9 @@ interface LegacyMealBackfill {
  *
  * Returns an empty (null / empty) result if nothing was found or config.json
  * could not be read.
+ *
+ * A lazy host migration: when it is settled and when it can be deleted is in
+ * src/lib/migrations/CLAUDE.md.
  */
 async function migrateLegacyMealSettings(): Promise<LegacyMealBackfill> {
   const empty: LegacyMealBackfill = { settingsPatch: null, embeddedMeals: [], embeddedPlan: [] };
@@ -248,7 +251,7 @@ async function migrateLegacyMealSettings(): Promise<LegacyMealBackfill> {
  */
 async function parseAndMigrate(
   parsed: unknown,
-): Promise<{ data: MealData; migrated: boolean }> {
+): Promise<{ data: MealData; migrated: boolean; harvested: boolean }> {
   const raw = (parsed && typeof parsed === 'object' ? parsed : {}) as Record<string, unknown>;
   const data: MealData = {
     savedMeals: Array.isArray(raw.savedMeals) ? (raw.savedMeals as SavedMeal[]).map(normalizeStoredMeal) : [],
@@ -273,6 +276,7 @@ async function parseAndMigrate(
   const needsSettingsBackfill = !raw.settings || typeof raw.settings !== 'object';
 
   let backfilled = false;
+  let harvested = false;
   if (needsSettingsBackfill) {
     // First-read-after-upgrade: pull BOTH the settings patch and any embedded
     // savedMeals/plan from data/config.json into the shared meals.json. This
@@ -281,6 +285,7 @@ async function parseAndMigrate(
     // inside the atomic read-modify-write path — makes the migration
     // single-shot and deterministic.
     const legacy = await migrateLegacyMealSettings();
+    harvested = !!legacy.settingsPatch || legacy.embeddedMeals.length > 0 || legacy.embeddedPlan.length > 0;
     if (legacy.settingsPatch) {
       data.settings = normalizeMealSettings({ ...data.settings, ...legacy.settingsPatch });
     }
@@ -326,6 +331,7 @@ async function parseAndMigrate(
     data,
     migrated: needsMigration || needsPreviousPlanRemoval || needsSettingsBackfill || backfilled
       || raw.timeFormatLegacyStripped !== true || ratingsCleaned,
+    harvested,
   };
 }
 
@@ -422,4 +428,29 @@ export const writeMealData = mealStore.write;
 
 export function readMealData(): Promise<MealData> {
   return withDataTransaction(readMealDataUnlocked);
+}
+
+/**
+ * Finish the meal migration now and put the result on disk, for a hub where
+ * nobody has opened Meals and no wall shows a meal card.
+ *
+ * A read is not enough for that: it lets a failed write pass, and with no
+ * meals.json at all it never looks in config.json for the meals, the plan and
+ * the settings old module cards carried. This looks there too, and writes
+ * meals.json only when it found something to move. It throws when the file
+ * cannot be read or written, so the update step that calls it stops.
+ *
+ * A lazy host migration: when it is settled and when it can be deleted is in
+ * src/lib/migrations/CLAUDE.md.
+ */
+export function settleMealMigration(): Promise<void> {
+  return withDataTransaction(async () => {
+    await mealStore.updateAtomic(async (current) => {
+      // The store hands back its defaults for a missing file, which already
+      // carry settings and so would never be checked against config.json.
+      const missing = await readTransactionFile(MEALS_FILE) === null;
+      const { data, migrated, harvested } = await parseAndMigrate(missing ? {} : current);
+      return (missing ? harvested : migrated) ? data : current;
+    });
+  });
 }

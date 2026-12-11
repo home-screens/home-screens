@@ -77,6 +77,8 @@ async function sourceSignature(root: string): Promise<string> {
     }
   }))).join('|');
 }
+// A lazy host migration: when it is settled and when it can be deleted is in
+// src/lib/migrations/CLAUDE.md.
 export async function settleFamilyMigration(): Promise<void> {
   return withDataTransaction(async () => {
     // The coordinator always recovers a pending journal before this fast path.
