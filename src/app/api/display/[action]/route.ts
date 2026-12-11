@@ -13,6 +13,7 @@ import {
   getProviderHealthReport,
   markSharedStateInterest,
   hasSharedStateInterest,
+  type DisplayCommandPayloadArgs,
   type DisplayCommandType,
   type DisplayStatus,
 } from '@/lib/display-commands';
@@ -36,12 +37,17 @@ import { mealHasRecipe } from '@/lib/meal-recipe';
 import { getMealieContext, getMealieRecipe, MealieError } from '@/lib/mealie';
 import { claimsMealieId, mealieRecipeToMeal, parseMealieMealId } from '@/lib/mealie-map';
 import { mealieErrorResponse } from '@/lib/mealie-api';
-import type { ModuleInstance, SavedMeal, Screen, ScreenConfiguration } from '@/types/config';
+import type { AlertType, ModuleInstance, SavedMeal, Screen, ScreenConfiguration } from '@/types/config';
 
 export const dynamic = 'force-dynamic';
 
 /** Commands that take no payload — just an action name. */
-const SIMPLE_COMMANDS = new Set<DisplayCommandType>([
+type SimpleCommand = Extract<
+  DisplayCommandType,
+  'wake' | 'sleep' | 'next-screen' | 'prev-screen' | 'reload' | 'clear-alerts'
+>;
+
+const SIMPLE_COMMANDS: ReadonlySet<string> = new Set<SimpleCommand>([
   'wake',
   'sleep',
   'next-screen',
@@ -49,6 +55,10 @@ const SIMPLE_COMMANDS = new Set<DisplayCommandType>([
   'reload',
   'clear-alerts',
 ]);
+
+function isSimpleCommand(action: string): action is SimpleCommand {
+  return SIMPLE_COMMANDS.has(action);
+}
 
 type RouteContext = { params: Promise<{ action: string }> };
 
@@ -100,11 +110,12 @@ async function resolveTarget(displayId: string | undefined): Promise<string | un
 }
 
 /** Queue a command for the display it names, every display (`all`), or `resolveTarget`'s pick. */
-async function enqueueForTarget(
+async function enqueueForTarget<T extends DisplayCommandType>(
   displayId: string | undefined,
-  ...command: [type: DisplayCommandType, payload?: Record<string, unknown>]
+  type: T,
+  ...payload: DisplayCommandPayloadArgs<T>
 ): Promise<void> {
-  enqueueCommand(await resolveTarget(displayId), ...command);
+  enqueueCommand(await resolveTarget(displayId), type, ...payload);
 }
 
 /** Pull the optional `?display=<id>` query parameter (or `?display=all` for broadcast). */
@@ -130,7 +141,7 @@ export const GET = withDisplayAuth<RouteContext>(async (request, { params }) => 
   // Drain, status, shared-state and revisions are read-only and have no
   // broadcast meaning. Simple commands and broadcast (`?display=all`) are
   // only valid through the command-enqueue path below.
-  const isCommandAction = SIMPLE_COMMANDS.has(action as DisplayCommandType);
+  const isCommandAction = isSimpleCommand(action);
   const validated = getDisplayIdFromQuery(request, { allowBroadcast: isCommandAction });
   if (validated instanceof NextResponse) return validated;
   const displayId = validated;
@@ -193,8 +204,8 @@ export const GET = withDisplayAuth<RouteContext>(async (request, { params }) => 
     }
     default:
       // Allow GET for simple commands (bookmarkable from phones)
-      if (SIMPLE_COMMANDS.has(action as DisplayCommandType)) {
-        await enqueueForTarget(displayId, action as DisplayCommandType);
+      if (isSimpleCommand(action)) {
+        await enqueueForTarget(displayId, action);
         return NextResponse.json({ ok: true, command: action });
       }
       return NextResponse.json({ error: `Unknown action: ${action}` }, { status: 404 });
@@ -230,8 +241,8 @@ export const POST = withDisplayAuth<RouteContext>(async (request, { params }) =>
   const queryDisplayId = validated;
 
   // Simple commands (no body needed)
-  if (SIMPLE_COMMANDS.has(action as DisplayCommandType)) {
-    await enqueueForTarget(queryDisplayId, action as DisplayCommandType);
+  if (isSimpleCommand(action)) {
+    await enqueueForTarget(queryDisplayId, action);
     return NextResponse.json({ ok: true, command: action });
   }
 
@@ -734,6 +745,8 @@ function setModuleEnabled(
   return { config: next, enabled };
 }
 
+const ALERT_TYPES: readonly AlertType[] = ['info', 'warning', 'urgent'];
+
 async function handleAlert(
   request: NextRequest,
   queryDisplayId: string | undefined,
@@ -754,17 +767,18 @@ async function handleAlert(
       return NextResponse.json({ error: `${field} must be text` }, { status: 400 });
     }
   }
-  const VALID_ALERT_TYPES = new Set(['info', 'warning', 'urgent']);
-  const alertType = VALID_ALERT_TYPES.has(body.type as string) ? body.type : 'info';
+  const alertType = ALERT_TYPES.find((type) => type === body.type) ?? 'info';
+  const text = (value: unknown) => (typeof value === 'string' ? value : '');
   const displayId = pickDisplayId(body, queryDisplayId, { allowBroadcast: true });
   if (displayId instanceof NextResponse) return displayId;
   await enqueueForTarget(displayId, 'alert', {
     type: alertType,
-    title: body.title ?? '',
-    message: body.message ?? '',
-    duration: body.duration,
-    icon: body.icon,
-    dismissible: body.dismissible,
+    title: text(body.title),
+    message: text(body.message),
+    // The wall takes each of these only in its own kind, and drops any other.
+    duration: typeof body.duration === 'number' ? body.duration : undefined,
+    icon: typeof body.icon === 'string' ? body.icon : undefined,
+    dismissible: typeof body.dismissible === 'boolean' ? body.dismissible : undefined,
     // Wake a sleeping display for a non-urgent alert (urgent always wakes).
     wake: typeof body.wake === 'boolean' ? body.wake : undefined,
   });

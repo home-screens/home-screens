@@ -2,7 +2,7 @@
 
 import { withDisplayParam } from '@/lib/fetch-keys';
 import { useEffect, useRef } from 'react';
-import type { DisplayCommand } from '@/lib/display-commands';
+import { parseCommand, type ParsedCommand } from '@/lib/display-command-parsers';
 import { displayCache } from '@/lib/display-cache';
 import { displayFetch } from '@/lib/display-fetch';
 import { getDisplayClientId } from '@/lib/display-client-id';
@@ -17,7 +17,7 @@ import { getShowingTimerSession, subscribeTimerPresence } from '@/lib/timer-pres
 import { dispatchModuleCommand } from '@/hooks/useModuleCommand';
 import { isGatewayFailure, noteBeatOutcome, publishRevisions, type DisplayRevisions } from '@/lib/display-heartbeat';
 import type { ShownPhoto } from '@/stores/photo-show-store';
-import type { AlertType, SavedMeal } from '@/types/config';
+import type { SavedMeal } from '@/types/config';
 import type { ResolvedProfile } from '@/lib/schedule';
 
 export interface CommandHandlers {
@@ -47,18 +47,64 @@ export interface CommandHandlers {
 }
 
 /**
- * The meal of a `show-recipe` command, or null for one that is not a meal.
- * The hub built it from the family's own meals, so this only checks the shape
- * the card draws from: an id, a name, and lists that are lists.
+ * Act on one command the parsers let through. Everything about what a valid
+ * payload is lives in `display-command-parsers`; this only says who handles it.
  */
-function shownRecipeMeal(raw: unknown): SavedMeal | null {
-  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return null;
-  const meal = raw as Record<string, unknown>;
-  if (typeof meal.id !== 'string' || !meal.id || typeof meal.name !== 'string' || !meal.name.trim()) return null;
-  for (const list of ['ingredients', 'tags'] as const) {
-    if (meal[list] !== undefined && !Array.isArray(meal[list])) return null;
+function dispatchCommand(cmd: ParsedCommand, handlers: CommandHandlers, displayId: string | undefined): void {
+  switch (cmd.type) {
+    case 'wake':
+      handlers.wake();
+      break;
+    case 'sleep':
+      handlers.sleep();
+      break;
+    case 'next-screen':
+      handlers.nextScreen();
+      break;
+    case 'prev-screen':
+      handlers.prevScreen();
+      break;
+    case 'goto-screen':
+      handlers.gotoScreen(cmd.payload.screen);
+      break;
+    case 'sleep-override':
+      handlers.sleepOverride(cmd.payload.minutes);
+      break;
+    case 'brightness':
+      handlers.setBrightness(cmd.payload.value);
+      break;
+    case 'reload':
+      handlers.reload();
+      break;
+    case 'clear-alerts':
+      useAlertStore.getState().clearAlerts();
+      break;
+    case 'alert':
+      handlers.showAlert(cmd.payload);
+      break;
+    case 'show-photo':
+      handlers.showPhoto(cmd.payload);
+      break;
+    case 'show-recipe':
+      handlers.showRecipe(cmd.payload.meal);
+      break;
+    case 'hide-recipe':
+      handlers.hideRecipe(cmd.payload.mealId);
+      break;
+    case 'module-command':
+      dispatchModuleCommand(cmd.payload);
+      break;
+    case 'dump-console-log':
+      displayFetch('/api/display/console-log', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          displayId: displayId ?? MAIN_DISPLAY_ID,
+          entries: snapshotConsoleBuffer(),
+        }),
+      }).catch(() => {});
+      break;
   }
-  return meal as unknown as SavedMeal;
 }
 
 // Module-level cache for the WebGL renderer string. It's static for the
@@ -184,118 +230,13 @@ export function useDisplayCommands(handlers: CommandHandlers, displayId?: string
   useEffect(() => {
     let mounted = true;
 
-    function runCommands(commands: DisplayCommand[]) {
-      for (const cmd of commands) {
+    // Whatever the hub sent is checked before anything acts on it: this page
+    // may be running another build than the hub that queued the command.
+    function runCommands(commands: unknown[]) {
+      for (const raw of commands) {
         if (!mounted) break;
-        switch (cmd.type) {
-          case 'wake':
-            handlersRef.current.wake();
-            break;
-          case 'sleep':
-            handlersRef.current.sleep();
-            break;
-          case 'next-screen':
-            handlersRef.current.nextScreen();
-            break;
-          case 'prev-screen':
-            handlersRef.current.prevScreen();
-            break;
-          case 'goto-screen':
-            if (typeof cmd.payload?.screen === 'string') {
-              handlersRef.current.gotoScreen(cmd.payload.screen);
-            }
-            break;
-          case 'sleep-override':
-            if (typeof cmd.payload?.minutes === 'number' && cmd.payload.minutes > 0) {
-              handlersRef.current.sleepOverride(cmd.payload.minutes);
-            }
-            break;
-          case 'brightness':
-            if (typeof cmd.payload?.value === 'number') {
-              handlersRef.current.setBrightness(cmd.payload.value);
-            }
-            break;
-          case 'reload':
-            handlersRef.current.reload();
-            break;
-          case 'clear-alerts':
-            useAlertStore.getState().clearAlerts();
-            break;
-          case 'alert': {
-            const p = cmd.payload;
-            // Only text is drawn: whatever else a hub queued is left out
-            // rather than handed to the overlay.
-            const title = typeof p?.title === 'string' ? p.title : '';
-            const message = typeof p?.message === 'string' ? p.message : '';
-            if (p && (title || message)) {
-              handlersRef.current.showAlert({
-                type: (p.type as AlertType) ?? 'info',
-                title,
-                message,
-                duration: typeof p.duration === 'number' ? p.duration : undefined,
-                icon: typeof p.icon === 'string' ? p.icon : undefined,
-                dismissible: typeof p.dismissible === 'boolean' ? p.dismissible : undefined,
-                wake: typeof p.wake === 'boolean' ? p.wake : undefined,
-              });
-            }
-            break;
-          }
-          case 'show-photo': {
-            const p = cmd.payload;
-            // Queued for a wall that was off: a photo whose moment has passed
-            // (by the hub's clock, give or take a minute) is not shown late.
-            const current = typeof p?.expiresAt !== 'number' || p.expiresAt + 60_000 > Date.now();
-            if (
-              current
-              && typeof p?.url === 'string' && p.url.startsWith('/api/backgrounds/serve?')
-              && (p.kind === 'image' || p.kind === 'video')
-              && typeof p.durationMs === 'number' && p.durationMs > 0
-            ) {
-              const sized = typeof p.width === 'number' && p.width > 0 && typeof p.height === 'number' && p.height > 0;
-              handlersRef.current.showPhoto({
-                url: p.url,
-                kind: p.kind,
-                durationMs: p.durationMs,
-                ...(sized ? { width: p.width as number, height: p.height as number } : {}),
-              });
-            }
-            break;
-          }
-          case 'show-recipe': {
-            const p = cmd.payload;
-            // A recipe sent while the wall was off is not opened once its
-            // moment has passed (by the hub's clock, give or take a minute).
-            const current = typeof p?.expiresAt !== 'number' || p.expiresAt + 60_000 > Date.now();
-            const meal = current ? shownRecipeMeal(p?.meal) : null;
-            if (meal) handlersRef.current.showRecipe(meal);
-            break;
-          }
-          case 'hide-recipe': {
-            const mealId = cmd.payload?.mealId;
-            handlersRef.current.hideRecipe(typeof mealId === 'string' && mealId ? mealId : undefined);
-            break;
-          }
-          case 'module-command': {
-            const p = cmd.payload;
-            if (p && typeof p.module === 'string' && typeof p.action === 'string') {
-              const value = typeof p.value === 'string' || typeof p.value === 'number' ? p.value : undefined;
-              dispatchModuleCommand({ module: p.module, action: p.action, value });
-            }
-            break;
-          }
-          case 'dump-console-log': {
-            const entries = snapshotConsoleBuffer();
-            displayFetch('/api/display/console-log', {
-              method: 'POST',
-              headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify({
-                displayId: displayId ?? MAIN_DISPLAY_ID,
-                entries,
-              }),
-            }).catch(() => {});
-            break;
-          }
-        }
+        const cmd = parseCommand(raw, Date.now());
+        if (cmd) dispatchCommand(cmd, handlersRef.current, displayId);
       }
     }
 
@@ -336,7 +277,7 @@ export function useDisplayCommands(handlers: CommandHandlers, displayId?: string
           return;
         }
         const { commands, sharedStateWatched, revisions } = (await res.json()) as {
-          commands?: DisplayCommand[];
+          commands?: unknown[];
           sharedStateWatched?: boolean;
           revisions?: DisplayRevisions;
         };

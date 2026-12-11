@@ -34,33 +34,68 @@ import { PLUGIN_ID_PATTERN } from './plugin-id';
 import { PROVIDER_HEALTH_LIMITS } from './provider-health-limits';
 import type { ProviderHealthEntry } from './provider-health-store';
 import type { HardwareStats, BrowserStats, ConsoleLogEntry } from './hardware-stats';
+import type { AlertType, SavedMeal } from '@/types/config';
 
-export type DisplayCommandType =
-  | 'wake'
-  | 'sleep'
-  | 'next-screen'
-  | 'prev-screen'
-  | 'goto-screen'
-  | 'sleep-override'
-  | 'brightness'
-  | 'reload'
-  | 'alert'
-  | 'clear-alerts'
-  | 'dump-console-log'
+/**
+ * What each command carries from the hub to the wall. `undefined` is a command
+ * that is only its name. Adding a command means a row here, a parser in
+ * `display-command-parsers.ts` and a branch in the wall's dispatch; the
+ * compiler names whichever of the three is missing.
+ */
+export interface DisplayCommandPayloads {
+  wake: undefined;
+  sleep: undefined;
+  'next-screen': undefined;
+  'prev-screen': undefined;
+  /** A screen id or name; the wall resolves it against its own screens. */
+  'goto-screen': { screen: string };
+  'sleep-override': { minutes: number };
+  /** 0-100. */
+  brightness: { value: number };
+  reload: undefined;
+  alert: {
+    type: AlertType;
+    title: string;
+    message: string;
+    duration?: number;
+    icon?: string;
+    dismissible?: boolean;
+    wake?: boolean;
+  };
+  'clear-alerts': undefined;
+  'dump-console-log': undefined;
   /** Poke one module type on the display, e.g. `{ module: 'news', action: 'next' }`. */
-  | 'module-command'
+  'module-command': { module: string; action: string; value?: string | number };
   /** Put one library picture or video over the screen for a while. */
-  | 'show-photo'
+  'show-photo': {
+    url: string;
+    kind: 'image' | 'video';
+    durationMs: number;
+    /** After this the moment has passed, and a wall that was off skips it. */
+    expiresAt: number;
+    width?: number;
+    height?: number;
+  };
   /** Open one recipe (a Mealie recipe or a saved meal) on a card over the screen. */
-  | 'show-recipe'
+  'show-recipe': { meal: SavedMeal; expiresAt: number };
   /** Close the recipe a phone put up with `show-recipe` (only that recipe, when `mealId` names it). */
-  | 'hide-recipe';
-
-export interface DisplayCommand {
-  type: DisplayCommandType;
-  payload?: Record<string, unknown>;
-  timestamp: number;
+  'hide-recipe': { mealId: string } | undefined;
 }
+
+export type DisplayCommandType = keyof DisplayCommandPayloads;
+
+/** One queued command: its payload is the one its type names. */
+export type DisplayCommand = {
+  [T in DisplayCommandType]: undefined extends DisplayCommandPayloads[T]
+    ? { type: T; payload?: DisplayCommandPayloads[T]; timestamp: number }
+    : { type: T; payload: DisplayCommandPayloads[T]; timestamp: number };
+}[DisplayCommandType];
+
+/** The payload argument of a typed enqueue: required exactly when the command carries one. */
+export type DisplayCommandPayloadArgs<T extends DisplayCommandType> =
+  undefined extends DisplayCommandPayloads[T]
+    ? [payload?: DisplayCommandPayloads[T]]
+    : [payload: DisplayCommandPayloads[T]];
 
 export interface DisplayStatus {
   currentScreen: {
@@ -535,12 +570,14 @@ function pushTo(queueId: string, command: DisplayCommand): void {
  * route layer is responsible for surfacing 400s to the user before this is
  * called, but defense-in-depth lives here too.
  */
-export function enqueueCommand(
+export function enqueueCommand<T extends DisplayCommandType>(
   displayId: string | undefined,
-  type: DisplayCommandType,
-  payload?: Record<string, unknown>,
+  type: T,
+  ...[payload]: DisplayCommandPayloadArgs<T>
 ): void {
-  const command: DisplayCommand = { type, payload, timestamp: Date.now() };
+  // The signature ties the payload to the type; the compiler cannot follow
+  // that through a generic, hence the cast.
+  const command = { type, payload, timestamp: Date.now() } as DisplayCommand;
 
   if (displayId === 'all') {
     for (const id of knownDisplays) {
