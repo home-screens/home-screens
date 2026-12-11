@@ -82,6 +82,15 @@ function takeResumePoint<T extends MediaItem>(
   return batch.every((item) => item !== undefined) ? { batch: batch as T[], point } : null;
 }
 
+export interface MediaRotationOptions {
+  shuffle?: boolean;
+  playVideos?: boolean;
+  /** What the list was read from (the fetch URL); see useMediaRotation for what a changed key does. */
+  batchKey?: string;
+  /** The module id on a real display, so a remount carries on where it left off. */
+  resumeId?: string;
+}
+
 /**
  * Rotation for mixed photo/video lists, where per-item duration replaces the
  * fixed interval: photo slides auto-advance after `intervalMs` (the timeout
@@ -116,10 +125,7 @@ function takeResumePoint<T extends MediaItem>(
 export function useMediaRotation<T extends MediaItem>(
   items: T[],
   intervalMs: number,
-  shuffle = false,
-  playVideos = true,
-  batchKey?: string,
-  resumeId?: string,
+  { shuffle = false, playVideos = true, batchKey, resumeId }: MediaRotationOptions = {},
 ): [T[], number, () => void, MediaRotationControls] {
   const pendingRef = useRef(items);
   const keyRef = useRef<string | undefined>(batchKey);

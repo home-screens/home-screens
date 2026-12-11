@@ -18,29 +18,40 @@ import { preloadAuthImage } from './useAuthImage';
  * Uses `screenKey` (stable string) instead of the screens array to avoid
  * restarting the timer every time `useMemo` returns a new array reference.
  */
-export function usePrefetchNextScreen(
-  screens: Screen[],
-  screenKey: string,
-  currentIndex: number,
-  currentDurationMs: number,
-  displayState: string,
+export interface PrefetchNextScreenOptions {
+  screens: Screen[];
+  screenKey: string;
+  currentIndex: number;
+  currentDurationMs: number;
+  displayState: string;
   /**
    * Display timezone: module schedules must be evaluated with the same clock
    * the renderer uses (`useWallClock` / `wallClockParts`), otherwise on a Pi
    * whose OS timezone differs we prefetch for modules that won't render and
    * skip ones that will.
    */
-  timezone?: string,
+  timezone?: string;
   /**
    * True while a rule takeover is pinning the render. Rotation is suspended,
-   * so an armed prefetch would fire for an advance that will not happen — and
+   * so an armed prefetch would fire for an advance that will not happen, and
    * because this is an effect dependency, the release re-arms a fresh prefetch
    * aligned with the full dwell the rotation timer restarts with.
    */
-  suspended?: boolean,
+  suspended?: boolean;
   /** The picture a screen will paint behind its modules, as the renderer asks for it. */
-  backgroundOf?: (screen: Screen) => string | undefined,
-) {
+  backgroundOf?: (screen: Screen) => string | undefined;
+}
+
+export function usePrefetchNextScreen({
+  screens,
+  screenKey,
+  currentIndex,
+  currentDurationMs,
+  displayState,
+  timezone,
+  suspended,
+  backgroundOf,
+}: PrefetchNextScreenOptions) {
   const timerRef = useRef<ReturnType<typeof setTimeout>>(undefined);
   const screensRef = useRef(screens);
   // Read when the timer fires: the rotation's answers change on their own

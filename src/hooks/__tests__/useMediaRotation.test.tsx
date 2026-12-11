@@ -51,7 +51,7 @@ describe('useMediaRotation', () => {
   });
 
   it('treats videos as timed slides when playVideos is false (editor preview)', () => {
-    const { result } = renderHook(() => useMediaRotation([video(0), photo(1)], 5000, false, false));
+    const { result } = renderHook(() => useMediaRotation([video(0), photo(1)], 5000, { shuffle: false, playVideos: false }));
     act(() => vi.advanceTimersByTime(5001));
     expect(result.current[1]).toBe(1);
   });
@@ -66,7 +66,7 @@ describe('useMediaRotation', () => {
 
   it('visits every index exactly once per cycle when shuffled', () => {
     const items = [photo(0), photo(1), photo(2), photo(3)];
-    const { result } = renderHook(() => useMediaRotation(items, 1000, true));
+    const { result } = renderHook(() => useMediaRotation(items, 1000, { shuffle: true }));
     const seen = new Set<number>();
     for (let i = 0; i < items.length; i++) {
       seen.add(result.current[1]);
@@ -81,7 +81,7 @@ describe('useMediaRotation batch holding', () => {
     const batchA = [photo(0), photo(1), photo(2)];
     const batchB = [photo(10), photo(11), photo(12)];
     const { result, rerender } = renderHook(
-      ({ items }) => useMediaRotation(items, 5000, false, true, '/api/photos'),
+      ({ items }) => useMediaRotation(items, 5000, { shuffle: false, playVideos: true, batchKey: '/api/photos' }),
       { initialProps: { items: batchA } },
     );
 
@@ -110,7 +110,7 @@ describe('useMediaRotation batch holding', () => {
     const rendered: string[] = [];
     const { rerender } = renderHook(
       ({ items }) => {
-        const rotation = useMediaRotation(items, 5000, false, true, '/api/photos');
+        const rotation = useMediaRotation(items, 5000, { shuffle: false, playVideos: true, batchKey: '/api/photos' });
         rendered.push(rotation[0][rotation[1]].url);
         return rotation;
       },
@@ -130,7 +130,7 @@ describe('useMediaRotation batch holding', () => {
     const batchA = [photo(0), photo(1)];
     const batchB = [photo(10), photo(11)];
     const { result, rerender } = renderHook(
-      ({ items, key }) => useMediaRotation(items, 5000, false, true, key),
+      ({ items, key }) => useMediaRotation(items, 5000, { shuffle: false, playVideos: true, batchKey: key }),
       { initialProps: { items: batchA, key: '/api/photos?folder=a' } },
     );
 
@@ -144,7 +144,7 @@ describe('useMediaRotation batch holding', () => {
   it('adopts a same-key refresh immediately for a one-item batch', () => {
     const fresh = [photo(9)];
     const { result, rerender } = renderHook(
-      ({ items }) => useMediaRotation(items, 5000, false, true, '/api/photos'),
+      ({ items }) => useMediaRotation(items, 5000, { shuffle: false, playVideos: true, batchKey: '/api/photos' }),
       { initialProps: { items: [photo(0)] } },
     );
 
@@ -176,7 +176,7 @@ describe('useMediaRotation shuffle toggle', () => {
     // forever after the toggle went off.
     const items = Array.from({ length: 6 }, (_, i) => photo(i));
     const { result, rerender } = renderHook(
-      ({ shuffle }) => useMediaRotation(items, 5000, shuffle, true, '/api/photos'),
+      ({ shuffle }) => useMediaRotation(items, 5000, { shuffle, playVideos: true, batchKey: '/api/photos' }),
       { initialProps: { shuffle: true } },
     );
 
@@ -196,7 +196,7 @@ describe('useMediaRotation shuffle toggle', () => {
   it('reshuffles immediately when shuffle is turned on', () => {
     const items = Array.from({ length: 12 }, (_, i) => photo(i));
     const { result, rerender } = renderHook(
-      ({ shuffle }) => useMediaRotation(items, 5000, shuffle, true, '/api/photos'),
+      ({ shuffle }) => useMediaRotation(items, 5000, { shuffle, playVideos: true, batchKey: '/api/photos' }),
       { initialProps: { shuffle: false } },
     );
 
@@ -218,7 +218,7 @@ describe('useMediaRotation shuffle toggle', () => {
     const batchA = [photo(0), photo(1), photo(2), photo(3)];
     const batchB = [photo(10), photo(11), photo(12), photo(13)];
     const { result, rerender } = renderHook(
-      ({ items, shuffle }) => useMediaRotation(items, 5000, shuffle, true, '/api/photos'),
+      ({ items, shuffle }) => useMediaRotation(items, 5000, { shuffle, playVideos: true, batchKey: '/api/photos' }),
       { initialProps: { items: batchA, shuffle: false } },
     );
 
@@ -236,7 +236,7 @@ describe('useMediaRotation resume across remounts', () => {
   // own id: the saved points outlive any one render, as they do on a wall.
   const items = [photo(0), photo(1), photo(2), photo(3)];
   const mount = (id: string | undefined, list = items, key = '/api/photos', shuffle = false) => renderHook(
-    ({ list: current, key: source }) => useMediaRotation(current, 5000, shuffle, true, source, id),
+    ({ list: current, key: source }) => useMediaRotation(current, 5000, { shuffle, playVideos: true, batchKey: source, resumeId: id }),
     { initialProps: { list, key } },
   );
   /** Show the second slide for most of its turn, then leave. */
@@ -374,7 +374,7 @@ describe('useMediaRotation remote controls', () => {
   it('steps back onto the first slide without taking a refresh that waits for the pass to end', () => {
     const batchB = [photo(10), photo(11), photo(12)];
     const { result, rerender } = renderHook(
-      ({ items }) => useMediaRotation(items, 5000, false, true, '/api/photos'),
+      ({ items }) => useMediaRotation(items, 5000, { shuffle: false, playVideos: true, batchKey: '/api/photos' }),
       { initialProps: { items: photos } },
     );
     act(() => vi.advanceTimersByTime(5001)); // → index 1

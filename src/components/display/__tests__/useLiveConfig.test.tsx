@@ -82,7 +82,7 @@ describe('useLiveConfig scoped cache invalidation', () => {
 
   it('skips presentational-only changes, clears on data changes, from the very first edit', async () => {
     const { unmount } = renderHook(() =>
-      useLiveConfig(initial.screens, initial.settings, 'UTC'),
+      useLiveConfig({ initialScreens: initial.screens, initialSettings: initial.settings, hubTimezone: 'UTC' }),
     );
     // The wall starts from the config its page rendered, so an unchanged
     // config announced by a beat clears nothing.

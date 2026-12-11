@@ -433,12 +433,12 @@ A new route needs test coverage of its own, or the `ROUTE_DECISIONS` ratchet fro
 | `usePagedFit(rowSelector, measureKey, columns?)` | Measures rendered rows and splits them into pages of whole rows that fit the box (news, Sports Cards and List, Standings, and the meal planner's grocery list). Lives in `src/components/modules/shared/` |
 | `useSleepManager(sleep, timezone)` | Manages display sleep/dim state. The second argument is the display timezone, used to evaluate sleep schedule windows against the same zone as screen and module schedules |
 | `useDisplayCommands(handlers, displayId?, drain?)` | Runs the 3-second heartbeat: drains remote commands (or, with `drain` false, as in the editor's preview, only reads the revisions) and hands the `revisions` to their readers. Passing `displayId` targets that display's queue and registers it with the hub |
-| `useStatusReporter(...)` | Posts the display's status (screen, profile, display state, brightness) every 30 seconds and on any change |
+| `useStatusReporter(options)` | Posts the display's status (screen, profile, display state, brightness) every 30 seconds and on any change |
 | `useTZClock(timezone)` | Provides a live-updating `Date` for a given timezone |
 | `useWallClock(timezone)` | Like `useTZClock`, but returns `{ dayOfWeek, minuteOfDay, isoDate }` for that zone, changing only when the minute does; use it for schedule and condition checks |
 | `useRevisionRefresh(field, isRead)` | Re-reads cached library, calendar or meals answers once the heartbeat's `library`, `calendar` or `meals` revision moves |
 | `useIdleCursor(seconds)` | Hides cursor after idle period, restores on mousemove |
-| `useLiveConfig(initialScreens, initialSettings, hubTimezone, ...)` | Fetches the display's config again when the heartbeat reports a new config ETag |
+| `useLiveConfig({ initialScreens, initialSettings, hubTimezone, ... })` | Fetches the display's config again when the heartbeat reports a new config ETag |
 | `useCanvasZoom(baseScale, scrollRef, canvasRef)` | Manages editor canvas zoom/pan state with trackpad and keyboard support |
 | `useUndoRedoShortcuts()` | Keyboard shortcuts for undo/redo (Cmd+Z, Cmd+Shift+Z) |
 | `useAuthImage(src)` | Converts API-served image URLs to authenticated blob URLs |

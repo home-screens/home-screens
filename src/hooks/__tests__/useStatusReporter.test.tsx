@@ -28,7 +28,7 @@ vi.mock('@/lib/display-fetch', () => ({ displayFetch: displayFetchMock }));
 const NO_PROFILE = { profileId: null, scheduled: false };
 
 function renderReporter() {
-  return renderHook(() => useStatusReporter(0, 'screen-1', 'Screen 1', 3, NO_PROFILE, 'active', 100, 'kitchen'));
+  return renderHook(() => useStatusReporter({ currentScreenIndex: 0, currentScreenId: 'screen-1', currentScreenName: 'Screen 1', screenCount: 3, activeProfile: NO_PROFILE, displayState: 'active', brightness: 100, displayId: 'kitchen' }));
 }
 
 function statusBodies(): Array<Record<string, unknown>> {
@@ -177,7 +177,7 @@ describe('useStatusReporter remote-confirmation fields', () => {
   it('carries brightness, the showing timer session and the alert count', () => {
     setShowingTimerSession('sess-9');
     useAlertStore.getState().showAlert({ type: 'info', title: 'Hi', message: '' });
-    renderHook(() => useStatusReporter(0, 'screen-1', 'Screen 1', 3, NO_PROFILE, 'dimmed', 40, 'kitchen'));
+    renderHook(() => useStatusReporter({ currentScreenIndex: 0, currentScreenId: 'screen-1', currentScreenName: 'Screen 1', screenCount: 3, activeProfile: NO_PROFILE, displayState: 'dimmed', brightness: 40, displayId: 'kitchen' }));
 
     const bodies = statusBodies();
     expect(bodies).toHaveLength(1);
@@ -188,7 +188,7 @@ describe('useStatusReporter remote-confirmation fields', () => {
 
   it('re-reports immediately when brightness changes', () => {
     const { rerender } = renderHook(
-      ({ brightness }) => useStatusReporter(0, 'screen-1', 'Screen 1', 3, NO_PROFILE, 'dimmed', brightness, 'kitchen'),
+      ({ brightness }) => useStatusReporter({ currentScreenIndex: 0, currentScreenId: 'screen-1', currentScreenName: 'Screen 1', screenCount: 3, activeProfile: NO_PROFILE, displayState: 'dimmed', brightness, displayId: 'kitchen' }),
       { initialProps: { brightness: 100 } },
     );
     displayFetchMock.mockClear();
@@ -202,7 +202,7 @@ describe('useStatusReporter remote-confirmation fields', () => {
    * the manual pick, so a scheduled profile running on the wall went unseen. */
   it('reports the profile in effect and whether a schedule chose it, at once', () => {
     const { rerender } = renderHook(
-      ({ profile }) => useStatusReporter(0, 'screen-1', 'Screen 1', 3, profile, 'active', 100, 'kitchen'),
+      ({ profile }) => useStatusReporter({ currentScreenIndex: 0, currentScreenId: 'screen-1', currentScreenName: 'Screen 1', screenCount: 3, activeProfile: profile, displayState: 'active', brightness: 100, displayId: 'kitchen' }),
       { initialProps: { profile: { profileId: 'evening' as string | null, scheduled: false } } },
     );
     expect(statusBodies().map((b) => [b.activeProfile, b.profileScheduled])).toEqual([['evening', false]]);
@@ -213,7 +213,7 @@ describe('useStatusReporter remote-confirmation fields', () => {
   });
 
   it('re-reports immediately when a timer takes the screen or an alert appears', () => {
-    renderHook(() => useStatusReporter(0, 'screen-1', 'Screen 1', 3, NO_PROFILE, 'active', 100, 'kitchen'));
+    renderHook(() => useStatusReporter({ currentScreenIndex: 0, currentScreenId: 'screen-1', currentScreenName: 'Screen 1', screenCount: 3, activeProfile: NO_PROFILE, displayState: 'active', brightness: 100, displayId: 'kitchen' }));
     displayFetchMock.mockClear();
 
     act(() => setShowingTimerSession('sess-1'));

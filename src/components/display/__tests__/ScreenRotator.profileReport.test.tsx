@@ -21,15 +21,14 @@ vi.mock('../AlertOverlay', () => ({ default: () => null }));
 vi.mock('../TimerOverlay', () => ({ default: () => null }));
 vi.mock('../NetworkIndicator', () => ({ default: () => null }));
 vi.mock('../useLiveConfig', () => ({
-  useLiveConfig: (
-    screens: Screen[],
-    settings: GlobalSettings,
-    hubTimezone: string,
-    profiles: unknown,
-    _displayId: string | undefined,
-    displays: unknown,
-    rules: DisplayRule[] | undefined,
-  ) => ({ screens, settings: { ...settings, timezone: settings.timezone || hubTimezone }, profiles, rules, displays: displays ?? [] }),
+  useLiveConfig: ({ initialScreens: screens, initialSettings: settings, hubTimezone, initialProfiles: profiles, initialDisplays: displays, initialRules: rules }: {
+    initialScreens: Screen[];
+    initialSettings: GlobalSettings;
+    hubTimezone: string;
+    initialProfiles?: unknown;
+    initialDisplays?: unknown;
+    initialRules?: DisplayRule[];
+  }) => ({ screens, settings: { ...settings, timezone: settings.timezone || hubTimezone }, profiles, rules, displays: displays ?? [] }),
 }));
 vi.mock('../useSharedDisplayData', () => ({ useSharedDisplayData: () => ({}) }));
 vi.mock('../usePrefetchNextScreen', () => ({ usePrefetchNextScreen: () => {} }));
@@ -82,7 +81,7 @@ const SETTINGS = {
 /** The profile argument of the most recent status report. */
 const reportedProfile = () => {
   const last = useStatusReporter.mock.calls.at(-1)!;
-  const { profileId, scheduled } = last[4] as { profileId: string | null; scheduled: boolean };
+  const { profileId, scheduled } = (last[0] as { activeProfile: { profileId: string | null; scheduled: boolean } }).activeProfile;
   return { profileId, scheduled };
 };
 

@@ -79,7 +79,7 @@ describe('useLiveConfig resolves an unset zone to the hub', () => {
   it("starts on the hub's zone from the server render, not the kiosk's", () => {
     pollsAnswer = false;
     const initial = makeConfig();
-    const { result } = renderHook(() => useLiveConfig(initial.screens, initial.settings, HUB));
+    const { result } = renderHook(() => useLiveConfig({ initialScreens: initial.screens, initialSettings: initial.settings, hubTimezone: HUB }));
     expect(result.current.settings.timezone).toBe(HUB);
     expect(result.current.timezoneSaved).toBe(false);
   });
@@ -87,7 +87,7 @@ describe('useLiveConfig resolves an unset zone to the hub', () => {
   it('keeps a saved zone over the hub', () => {
     pollsAnswer = false;
     const initial = makeConfig('America/Chicago');
-    const { result } = renderHook(() => useLiveConfig(initial.screens, initial.settings, HUB));
+    const { result } = renderHook(() => useLiveConfig({ initialScreens: initial.screens, initialSettings: initial.settings, hubTimezone: HUB }));
     expect(result.current.settings.timezone).toBe('America/Chicago');
     expect(result.current.timezoneSaved).toBe(true);
   });
@@ -96,7 +96,7 @@ describe('useLiveConfig resolves an unset zone to the hub', () => {
     const initial = makeConfig();
     configBody = JSON.stringify(initial);
     hubHeader = HUB;
-    const { result } = renderHook(() => useLiveConfig(initial.screens, initial.settings, HUB));
+    const { result } = renderHook(() => useLiveConfig({ initialScreens: initial.screens, initialSettings: initial.settings, hubTimezone: HUB }));
     await beat(`"r1.${HUB}"`);
     expect(result.current.settings.timezone).toBe(HUB);
 
@@ -117,7 +117,7 @@ describe('useLiveConfig resolves an unset zone to the hub', () => {
   it('keeps the server-rendered hub zone when a config answer names none', async () => {
     const initial = makeConfig();
     configBody = JSON.stringify(initial);
-    const { result } = renderHook(() => useLiveConfig(initial.screens, initial.settings, HUB));
+    const { result } = renderHook(() => useLiveConfig({ initialScreens: initial.screens, initialSettings: initial.settings, hubTimezone: HUB }));
     await beat('"r1"');
     expect(result.current.settings.timezone).toBe(HUB);
   });
@@ -135,7 +135,7 @@ describe('the display hydrates without a mismatch while no zone is saved', () =>
 
   /** The hour a display shows, read the way ScreenRenderer schedules modules. */
   function HourProbe({ settings }: { settings: GlobalSettings }) {
-    const live = useLiveConfig([], settings, HUB);
+    const live = useLiveConfig({ initialScreens: [], initialSettings: settings, hubTimezone: HUB });
     const now = useWallClock(live.settings.timezone);
     return <span>{`${live.settings.timezone} ${Math.floor(now.minuteOfDay / 60)}`}</span>;
   }

@@ -26,7 +26,7 @@ vi.mock('@/hooks/useRotatingIndex', async (importOriginal) => {
   return {
     ...actual,
     useMediaRotation: (...args: Parameters<typeof actual.useMediaRotation>) => {
-      rotation.shuffle.push(!!args[2]);
+      rotation.shuffle.push(!!args[2]?.shuffle);
       return actual.useMediaRotation(...args);
     },
   };

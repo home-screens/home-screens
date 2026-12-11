@@ -24,15 +24,14 @@ const timerOverlay = vi.fn(() => <div data-testid="live-timer" />);
 vi.mock('../TimerOverlay', () => ({ default: () => timerOverlay() }));
 vi.mock('../NetworkIndicator', () => ({ default: () => null }));
 vi.mock('../useLiveConfig', () => ({
-  useLiveConfig: (
-    screens: Screen[],
-    settings: GlobalSettings,
-    hubTimezone: string,
-    profiles: unknown,
-    _displayId: string | undefined,
-    displays: unknown,
-    rules: DisplayRule[] | undefined,
-  ) => ({ screens, settings: { ...settings, timezone: settings.timezone || hubTimezone }, profiles, rules, displays: displays ?? [] }),
+  useLiveConfig: ({ initialScreens: screens, initialSettings: settings, hubTimezone, initialProfiles: profiles, initialDisplays: displays, initialRules: rules }: {
+    initialScreens: Screen[];
+    initialSettings: GlobalSettings;
+    hubTimezone: string;
+    initialProfiles?: unknown;
+    initialDisplays?: unknown;
+    initialRules?: DisplayRule[];
+  }) => ({ screens, settings: { ...settings, timezone: settings.timezone || hubTimezone }, profiles, rules, displays: displays ?? [] }),
 }));
 vi.mock('../useSharedDisplayData', () => ({ useSharedDisplayData: () => ({}) }));
 vi.mock('../usePrefetchNextScreen', () => ({ usePrefetchNextScreen: () => {} }));
@@ -150,10 +149,10 @@ describe('ScreenRotator start screen and preview mode', () => {
     expect(dom.getByTestId('pagination-held')).toBeTruthy();
     expect(dom.queryByRole('button', { name: 'Start changing screens again' })).toBeNull();
 
-    // Third arg of useDisplayCommands is `drain`; last arg of useStatusReporter is `enabled`.
+    // Third arg of useDisplayCommands is `drain`; useStatusReporter takes `enabled` in its options.
     expect(useDisplayCommands).toHaveBeenCalled();
     expect(useDisplayCommands.mock.calls.every((c) => c[2] === false)).toBe(true);
-    expect(useStatusReporter.mock.calls.every((c) => c[c.length - 1] === false)).toBe(true);
+    expect(useStatusReporter.mock.calls.every((c) => (c[0] as { enabled?: boolean }).enabled === false)).toBe(true);
   });
 
   it('preview runs no display rules, so a showScreen rule cannot swap the previewed screen', async () => {
@@ -184,7 +183,7 @@ describe('ScreenRotator start screen and preview mode', () => {
     render(<ScreenRotator hubTimezone="UTC" screens={SCREENS} settings={makeSettings()} profiles={PROFILES} />);
     act(() => { vi.advanceTimersByTime(0); });
     expect(useDisplayCommands.mock.calls.every((c) => c[2] === true)).toBe(true);
-    expect(useStatusReporter.mock.calls.every((c) => c[c.length - 1] === true)).toBe(true);
+    expect(useStatusReporter.mock.calls.every((c) => (c[0] as { enabled?: boolean }).enabled === true)).toBe(true);
     expect(dom.getByTestId('live-timer')).toBeTruthy();
   });
 });

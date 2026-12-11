@@ -164,17 +164,17 @@ export function useDisplayControl({
     hubTransport,
   );
 
-  useStatusReporter(
-    screenIndex,
-    screenId,
-    screenName,
+  useStatusReporter({
+    currentScreenIndex: screenIndex,
+    currentScreenId: screenId,
+    currentScreenName: screenName,
     screenCount,
     activeProfile,
     displayState,
     brightness,
     displayId,
-    hubTransport,
-  );
+    enabled: hubTransport,
+  });
 
   // `wake`/`forceSleep` are exposed for display rules with the `wake`/`sleep`
   // actions — the same handlers the remote command path uses, so a rule sleeps

@@ -66,7 +66,7 @@ describe('useLiveConfig config ETag', () => {
     const initial = makeConfig('First');
     configBody = JSON.stringify(initial);
     configEtag = '"a.UTC"';
-    const { result } = renderHook(() => useLiveConfig(initial.screens, initial.settings, 'UTC'));
+    const { result } = renderHook(() => useLiveConfig({ initialScreens: initial.screens, initialSettings: initial.settings, hubTimezone: 'UTC' }));
     await beat();
     expect(sentEtags).toEqual([null]);
 
@@ -88,7 +88,7 @@ describe('useLiveConfig config ETag', () => {
     const initial = makeConfig('First');
     configBody = JSON.stringify(initial);
     configEtag = '"a.UTC"';
-    const { result } = renderHook(() => useLiveConfig(initial.screens, initial.settings, 'UTC'));
+    const { result } = renderHook(() => useLiveConfig({ initialScreens: initial.screens, initialSettings: initial.settings, hubTimezone: 'UTC' }));
     await beat();
 
     // The beat saw "b", but by the time the wall asks the hub is back on "a".
@@ -104,7 +104,7 @@ describe('useLiveConfig config ETag', () => {
     const initial = makeConfig('First');
     configBody = JSON.stringify(initial);
     configEtag = '"a.UTC"';
-    const { result } = renderHook(() => useLiveConfig(initial.screens, initial.settings, 'UTC'));
+    const { result } = renderHook(() => useLiveConfig({ initialScreens: initial.screens, initialSettings: initial.settings, hubTimezone: 'UTC' }));
     await beat();
 
     // A torn answer must not be remembered as applied, or every later beat
@@ -122,7 +122,7 @@ describe('useLiveConfig config ETag', () => {
 
   describe('starting from the config the page was rendered with', () => {
     const rendered = (initial: ScreenConfiguration, etag: string) =>
-      renderHook(() => useLiveConfig(initial.screens, initial.settings, 'UTC', undefined, undefined, undefined, undefined, etag));
+      renderHook(() => useLiveConfig({ initialScreens: initial.screens, initialSettings: initial.settings, hubTimezone: 'UTC', initialConfigEtag: etag }));
 
     it('fetches nothing, and keeps the data its modules just read, while the beat names the same ETag', async () => {
       const initial = makeConfig('First');

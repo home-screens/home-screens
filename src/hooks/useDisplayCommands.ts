@@ -384,17 +384,30 @@ type ReportedProfile = Pick<ResolvedProfile, 'profileId' | 'scheduled'>;
  * In multi-display mode the `displayId` is included in the POST body so
  * the hub can store the report under the right per-display slot.
  */
-export function useStatusReporter(
-  currentScreenIndex: number,
-  currentScreenId: string,
-  currentScreenName: string,
-  screenCount: number,
-  activeProfile: ReportedProfile,
-  displayState: string,
-  brightness: number,
-  displayId?: string,
+export interface StatusReporterOptions {
+  currentScreenIndex: number;
+  currentScreenId: string;
+  currentScreenName: string;
+  screenCount: number;
+  activeProfile: ReportedProfile;
+  displayState: string;
+  brightness: number;
+  displayId?: string;
+  /** False for an editor preview window, which must not report as the real display. */
+  enabled?: boolean;
+}
+
+export function useStatusReporter({
+  currentScreenIndex,
+  currentScreenId,
+  currentScreenName,
+  screenCount,
+  activeProfile,
+  displayState,
+  brightness,
+  displayId,
   enabled = true,
-) {
+}: StatusReporterOptions) {
   const valuesRef = useRef({
     currentScreenIndex,
     currentScreenId,

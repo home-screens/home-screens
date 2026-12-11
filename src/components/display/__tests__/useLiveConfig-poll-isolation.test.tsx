@@ -78,7 +78,7 @@ async function beat(revisions: DisplayRevisions) {
 
 /** Mount and apply the first beat, which fetches both. */
 async function mountAndSettle() {
-  const rendered = renderHook(() => useLiveConfig(initial.screens, initial.settings, 'UTC'));
+  const rendered = renderHook(() => useLiveConfig({ initialScreens: initial.screens, initialSettings: initial.settings, hubTimezone: 'UTC' }));
   await beat({ config: '"c1"', plugins: 'p1' });
   fetched.length = 0;
   return rendered;

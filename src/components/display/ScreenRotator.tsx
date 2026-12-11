@@ -22,8 +22,11 @@ import RecipeShowOverlay from './RecipeShowOverlay';
 import { settingsTimeFormat } from '@/lib/clock-time';
 import NetworkIndicator from './NetworkIndicator';
 import PaginationDots from './PaginationDots';
-import { useOpenedScreen } from './useOpenedScreen';
-import { resolveGoBackAfterMs, showsOnlyWhenOpened } from '@/lib/on-demand-screen';
+import { useOpenedScreenState, useOpenedScreenBack } from './useOpenedScreenState';
+import { useWallTapGuards, startScreenChangeGuard } from './useWallTapGuards';
+import { useSetupHintMemory } from './useSetupHintMemory';
+import { showsOnlyWhenOpened } from '@/lib/on-demand-screen';
+import { placeAfterSetChange, planReturnFromOpened, planShowScreen, rotationBlockedBy } from '@/lib/rotation-state';
 import { useDisplayControl } from './useDisplayControl';
 import { useCalendarRefresh, useLibraryRefresh, useMealsRefresh } from '@/hooks/useRevisionRefresh';
 import { useDisplayRules } from './useDisplayRules';
@@ -51,7 +54,7 @@ import { useSharedStateKeys } from '@/hooks/useSharedStateKeys';
 import { DEFAULT_DISPLAY_WIDTH, DEFAULT_DISPLAY_HEIGHT } from '@/lib/constants';
 import { getLocation } from '@/lib/location';
 import { useIdleCursor } from '@/hooks/useIdleCursor';
-import { RULE_WAKE_HOLD_MS, WAKE_TAP_GUARD_MS } from '@/hooks/useSleepManager';
+import { RULE_WAKE_HOLD_MS } from '@/hooks/useSleepManager';
 import { usePluginStore } from '@/stores/plugin-store';
 import { pluginEventBus } from '@/lib/plugin-events';
 import { setHostSettings } from '@/lib/plugin-host-settings';
@@ -66,7 +69,6 @@ import { DISPLAY_LAYERS } from '@/lib/display-layers';
 import { usePixelShift } from '@/hooks/usePixelShift';
 import { pixelShiftTransform } from '@/lib/pixel-shift';
 import NoTimezoneBanner from '@/components/NoTimezoneBanner';
-import { setWallTouchGate } from '@/lib/wall-touch-gate';
 
 interface ScreenRotatorProps {
   screens: Screen[];
@@ -113,34 +115,21 @@ interface ScreenRotatorProps {
 
 const clearAlerts = () => useAlertStore.getState().clearAlerts();
 
-/**
- * How long after a tap changes the screen a second tap is swallowed: long
- * enough for a quick double tap (a child's), short enough that a deliberate
- * tap on the new screen always lands.
- */
-const SCREEN_CHANGE_TAP_GUARD_MS = 450;
 const hideShownPhoto = () => usePhotoShowStore.getState().hide();
 const hideShownRecipe = () => useRecipeShowStore.getState().hide();
 
-/**
- * Where the display lands when the rotation set changes (see the effect that
- * calls it). Exported for tests.
- */
-export function placeAfterSetChange(previous: Screen[], previousIndex: number, next: Screen[]): number {
-  if (next.length === 0) return 0;
-  const shown = previous[previousIndex];
-  if (!shown) return 0;
-  const kept = next.findIndex((s) => s.id === shown.id);
-  if (kept !== -1) return kept;
-  for (let i = previousIndex + 1; i < previous.length; i++) {
-    const follower = next.findIndex((s) => s.id === previous[i].id);
-    if (follower !== -1) return follower;
-  }
-  return 0;
-}
-
 export default function ScreenRotator({ screens: initialScreens, settings: initialSettings, hubTimezone, profiles: initialProfiles, rules: initialRules, displayId, initialDisplays, initialScreenId, preview = false, configEtag }: ScreenRotatorProps) {
-  const { screens: allScreens, settings, timezoneSaved, profiles, rules, displays } = useLiveConfig(initialScreens, initialSettings, hubTimezone, initialProfiles, displayId, initialDisplays, initialRules, configEtag, preview ? 'preview' : 'display');
+  const { screens: allScreens, settings, timezoneSaved, profiles, rules, displays } = useLiveConfig({
+    initialScreens,
+    initialSettings,
+    hubTimezone,
+    initialProfiles,
+    displayId,
+    initialDisplays,
+    initialRules,
+    initialConfigEtag: configEtag,
+    pluginSurface: preview ? 'preview' : 'display',
+  });
   const loadPlugins = usePluginStore((s) => s.loadPlugins);
   // Subscribe to plugin count to trigger re-render when plugins finish loading
   usePluginStore((s) => s.plugins.size);
@@ -169,15 +158,11 @@ export default function ScreenRotator({ screens: initialScreens, settings: initi
   // being edited must show that screen, whatever the rotation thinks.
   const startScreenRef = useRef<string | null>(initialScreenId ?? null);
   const [pinnedScreenId, setPinnedScreenId] = useState<string | null>(initialScreenId ?? null);
-  // A screen that shows only when opened, while it is up: which one, the
-  // screen the display left to show it (null when nothing was showing), and
-  // the opener's quiet time. Set beside pinnedScreenId, cleared with it by
-  // forgetStartScreen.
-  const [opened, setOpened] = useState<{ screenId: string; returnTo: string | null; goBackAfterMs: number } | null>(null);
-  const openedRef = useRef(opened);
-  useEffect(() => { openedRef.current = opened; }, [opened]);
-  // Bumped when the opened screen is asked for again, to restart its quiet time.
-  const [openedRestarts, setOpenedRestarts] = useState(0);
+  // A screen that shows only when opened, while it is up. Set beside
+  // pinnedScreenId, cleared with it by forgetStartScreen. This half holds
+  // only the state, because the navigation callbacks below clear it; the way
+  // back (useOpenedScreenBack) is built from those callbacks further down.
+  const { opened, openedRef, setOpened, openedRestarts, restartOpened } = useOpenedScreenState();
 
   // Viewport measurement lives here (not in ScreenRenderer) so it persists across screen transitions
   const [viewportSize, setViewportSize] = useState({ w: 0, h: 0 });
@@ -323,7 +308,7 @@ export default function ScreenRotator({ screens: initialScreens, settings: initi
     startScreenRef.current = null;
     setPinnedScreenId(null);
     setOpened(null);
-  }, []);
+  }, [setOpened]);
 
   const goToScreen = useCallback((index: number) => {
     releaseActiveTakeover();
@@ -400,49 +385,59 @@ export default function ScreenRotator({ screens: initialScreens, settings: initi
   useEffect(() => { renderedScreenIdRef.current = renderedScreenId; }, [renderedScreenId]);
   // A tap that changes the screen must not land again on the screen it
   // brought up: a quick double tap on an open button would otherwise open
-  // whatever recipe now sits under the finger. Read by the click guard below.
+  // whatever recipe now sits under the finger. Stamped here, read by the
+  // click guard in useWallTapGuards below.
   const screenChangeGuardUntilRef = useRef(0);
+  // The four things asking for a screen can do are decided by planShowScreen;
+  // this performs the one it picked.
   const showScreen = useCallback((screenId: string) => {
     // The tap that asked for the screen is not a reason to hold the screen
     // it asked for: it gets its ordinary dwell.
     releaseRotationHold();
-    screenChangeGuardUntilRef.current = Date.now() + SCREEN_CHANGE_TAP_GUARD_MS;
-    const index = screens.findIndex((s) => s.id === screenId);
-    if (index !== -1) {
-      goToScreen(index);
-      clearPause();
-      return;
-    }
-    const target = openableScreens.find((s) => s.id === screenId);
-    if (!target) return;
-    releaseActiveTakeover();
-    if (showsOnlyWhenOpened(target)) {
-      // Asked for again while it is up (a phone, Home Assistant, a second
-      // tap on a dock tile): keep it, and start its quiet time again.
-      if (openedRef.current?.screenId === screenId) {
-        setOpenedRestarts((n) => n + 1);
+    startScreenChangeGuard(screenChangeGuardUntilRef);
+    const plan = planShowScreen({
+      screens,
+      openableScreens,
+      openedScreenId: openedRef.current?.screenId ?? null,
+      renderedScreenId: renderedScreenIdRef.current,
+    }, screenId);
+    switch (plan.kind) {
+      case 'ignore':
         return;
-      }
-      // A screen that shows only when opened: pin it and remember where the
-      // display was, so its quiet time (useOpenedScreen) and the back chip
-      // can take the display back there. A pause someone set by hand is
-      // left alone: the rotation is held while the screen is up anyway, and
-      // the pause is still there on the way back.
-      const from = renderedScreenIdRef.current;
-      transition(() => {
-        setPinnedScreenId(screenId);
-        setOpened({ screenId, returnTo: from === screenId ? null : from, goBackAfterMs: resolveGoBackAfterMs(target) });
-      });
-      return;
+      case 'goto':
+        goToScreen(plan.index);
+        clearPause();
+        return;
+      case 'restart-opened':
+        // Asked for again while it is up (a phone, Home Assistant, a second
+        // tap on a dock tile): keep it, and start its quiet time again.
+        releaseActiveTakeover();
+        restartOpened();
+        return;
+      case 'open':
+        // A screen that shows only when opened: pin it and remember where the
+        // display was, so its quiet time (useOpenedScreen) and the back chip
+        // can take the display back there. A pause someone set by hand is
+        // left alone: the rotation is held while the screen is up anyway, and
+        // the pause is still there on the way back.
+        releaseActiveTakeover();
+        transition(() => {
+          setPinnedScreenId(plan.screenId);
+          setOpened({ screenId: plan.screenId, returnTo: plan.returnTo, goBackAfterMs: plan.goBackAfterMs });
+        });
+        return;
+      case 'pin':
+        // Not rotating right now (off its schedule, condition unmet, off-profile):
+        // a dock button for it still works. Pin it the way a requested start
+        // screen is pinned, with a fresh dwell; the next move, timed or by hand,
+        // releases it (forgetStartScreen), and with rotation off it stays.
+        releaseActiveTakeover();
+        transition(() => { setPinnedScreenId(plan.screenId); });
+        setRotationEpoch((e) => e + 1);
+        clearPause();
+        return;
     }
-    // Not rotating right now (off its schedule, condition unmet, off-profile):
-    // a dock button for it still works. Pin it the way a requested start
-    // screen is pinned, with a fresh dwell; the next move, timed or by hand,
-    // releases it (forgetStartScreen), and with rotation off it stays.
-    transition(() => { setPinnedScreenId(screenId); });
-    setRotationEpoch((e) => e + 1);
-    clearPause();
-  }, [screens, openableScreens, goToScreen, clearPause, releaseActiveTakeover, transition]);
+  }, [screens, openableScreens, openedRef, goToScreen, clearPause, releaseActiveTakeover, restartOpened, setOpened, transition]);
 
   const gotoScreenByTarget = useCallback((target: string) => {
     const index = resolveScreenTargetIndex(enabledScreens, target);
@@ -462,47 +457,25 @@ export default function ScreenRotator({ screens: initialScreens, settings: initi
     // screen being left; the screen coming back gets its own dwell, and the
     // tap on the chip does not land again on what the screen shows there.
     releaseRotationHold();
-    screenChangeGuardUntilRef.current = Date.now() + SCREEN_CHANGE_TAP_GUARD_MS;
-    const returnTo = opened?.returnTo ?? null;
-    const index = returnTo ? screens.findIndex((s) => s.id === returnTo) : -1;
-    if (index !== -1) {
-      goToScreen(index);
-      setRotationEpoch((e) => e + 1);
-      return;
+    startScreenChangeGuard(screenChangeGuardUntilRef);
+    const plan = planReturnFromOpened({ screens, enabledScreens, returnTo: opened?.returnTo ?? null });
+    switch (plan.kind) {
+      case 'goto':
+        goToScreen(plan.index);
+        break;
+      case 'pin':
+        transition(() => { setPinnedScreenId(plan.screenId); setOpened(null); });
+        break;
+      case 'resume':
+        transition(() => { forgetStartScreen(); });
+        break;
     }
-    if (returnTo && enabledScreens.some((s) => s.id === returnTo && !showsOnlyWhenOpened(s))) {
-      transition(() => { setPinnedScreenId(returnTo); setOpened(null); });
-      setRotationEpoch((e) => e + 1);
-      return;
-    }
-    transition(() => { forgetStartScreen(); });
     setRotationEpoch((e) => e + 1);
-  }, [opened, screens, enabledScreens, goToScreen, transition, forgetStartScreen]);
+  }, [opened, screens, enabledScreens, goToScreen, transition, forgetStartScreen, setOpened]);
 
-  // The opened screen's quiet time: any touch starts it again, and when it
-  // runs out the display goes back. Only while the opened screen is really
-  // the one in front (a rule takeover over it holds the clock), and not
-  // while an overlay such as a recipe card holds the display: the card's
-  // own close rule wins, and the chip steps aside with the page under it.
-  const openedInFront = opened !== null && renderedScreenId === opened.screenId;
-  const overlayHeld = useInteractionHeld();
-  const goesBackAt = useOpenedScreen(openedInFront ? opened.screenId : null, opened?.goBackAfterMs ?? 0, returnFromOpened, overlayHeld, openedRestarts);
+  // The opened screen's quiet time, its Escape key and its back chip.
   const returnScreenName = opened?.returnTo ? allScreens.find((s) => s.id === opened.returnTo)?.name ?? null : null;
-  const openedBack = useMemo(
-    () => (openedInFront ? { name: returnScreenName, onBack: returnFromOpened, hidden: overlayHeld, goesBackAt } : undefined),
-    [openedInFront, returnScreenName, returnFromOpened, overlayHeld, goesBackAt],
-  );
-
-  // Escape on a keyboard (a laptop showing the wall) does what the chip does.
-  useEffect(() => {
-    if (!openedInFront) return;
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key !== 'Escape' || interactionIsHeld()) return;
-      returnFromOpened();
-    };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [openedInFront, returnFromOpened]);
+  const openedBack = useOpenedScreenBack({ opened, openedRestarts, renderedScreenId, returnScreenName, returnFromOpened });
 
   const rotationState = useMemo<RotationState>(
     () => ({
@@ -593,8 +566,16 @@ export default function ScreenRotator({ screens: initialScreens, settings: initi
   // manager owns that.
   useTapRotationHold(contentIsLive && !preview);
 
-  // Flick navigation. Same triple as remote/plugin nav: navigate, grant the
-  // new screen a full dwell, resume a paused rotator. Gated at pointerdown
+  // A move to the next or previous screen that someone asked for (a flick,
+  // a key, a plugin): navigate, grant the new screen a full dwell, resume a
+  // paused rotator. The rotation timer's own advance is nextScreen alone.
+  const navigate = useCallback((direction: 'next' | 'prev') => {
+    if (direction === 'next') nextScreen(); else prevScreen();
+    resetRotation();
+    clearPause();
+  }, [nextScreen, prevScreen, resetRotation, clearPause]);
+
+  // Flick navigation. Gated at pointerdown
   // inside the hook, and only while the content is live: a flick on an idle-
   // dimmed, scheduled-dim or asleep display should just wake it (the sleep
   // manager's own touch listener does that). Navigating too would land the
@@ -604,8 +585,8 @@ export default function ScreenRotator({ screens: initialScreens, settings: initi
   // goes: the screen has no neighbours in the rotation to flick to.
   useSwipeNavigation({
     enabled: (settings.swipeEnabled ?? true) && contentIsLive && !interactionHeld,
-    onSwipeLeft: () => { if (opened) { returnFromOpened(); return; } nextScreen(); resetRotation(); clearPause(); },
-    onSwipeRight: () => { if (opened) { returnFromOpened(); return; } prevScreen(); resetRotation(); clearPause(); },
+    onSwipeLeft: () => { if (opened) { returnFromOpened(); return; } navigate('next'); },
+    onSwipeRight: () => { if (opened) { returnFromOpened(); return; } navigate('prev'); },
   });
 
   // Chromium only honours overscroll-behavior at the document root (html/
@@ -685,12 +666,11 @@ export default function ScreenRotator({ screens: initialScreens, settings: initi
   useEffect(() => {
     return pluginEventBus.on((event) => {
       if (event.type !== 'navigate') return;
-      if (event.direction === 'next') { nextScreen(); resetRotation(); clearPause(); }
-      else if (event.direction === 'prev') { prevScreen(); resetRotation(); clearPause(); }
+      if (event.direction === 'next' || event.direction === 'prev') navigate(event.direction);
       else if (event.direction === 'screen' && event.screenIndex != null
         && event.screenIndex >= 0 && event.screenIndex < screens.length) { goToScreen(event.screenIndex); clearPause(); }
     });
-  }, [nextScreen, prevScreen, goToScreen, resetRotation, clearPause, screens.length]);
+  }, [navigate, goToScreen, clearPause, screens.length]);
 
   // Push host settings so plugins can read them via getHostSettings().
   // useLayoutEffect ensures settings are available before plugins render.
@@ -708,11 +688,16 @@ export default function ScreenRotator({ screens: initialScreens, settings: initi
   }, [settings]);
 
   // Prefetch next screen's API data and background before rotation fires
-  usePrefetchNextScreen(
-    screens, screenKey, currentIndex, currentDuration, displayState, settings.timezone,
-    takeoverScreen !== null || opened !== null,
-    (screen) => screenBackgroundSrc(screen, rotatingBackgrounds[screen.id], { w: displayW, h: displayH }),
-  );
+  usePrefetchNextScreen({
+    screens,
+    screenKey,
+    currentIndex,
+    currentDurationMs: currentDuration,
+    displayState,
+    timezone: settings.timezone,
+    suspended: takeoverScreen !== null || opened !== null,
+    backgroundOf: (screen) => screenBackgroundSrc(screen, rotatingBackgrounds[screen.id], { w: displayW, h: displayH }),
+  });
 
   // Boot warm-up: every other screen's module data, one screen every 400ms,
   // so the first pass of the rotation does not flash skeletons. Not in a
@@ -769,58 +754,11 @@ export default function ScreenRotator({ screens: initialScreens, settings: initi
     // eslint-disable-next-line react-hooks/exhaustive-deps -- screenKey is the id list of `screens`; the effect runs once per set change, by design
   }, [screenKey]);
 
-  // The one pause-clear that cannot live in usePauseRotation: it needs
+  // The wake-only tap, the swallowed second tap after a screen change, and
+  // the one pause-clear that cannot live in usePauseRotation: it needs
   // displayState, which comes from useDisplayControl, which consumes the
-  // clearPause that hook returns. Waking must never restore a pause set before
-  // the display slept.
-  const prevDisplayStateRef = useRef(displayState);
-  const prevContentIsLiveRef = useRef(contentIsLive);
-  const wakeGuardUntilRef = useRef(0);
-  useEffect(() => {
-    const prev = prevDisplayStateRef.current;
-    prevDisplayStateRef.current = displayState;
-    if (prev === 'asleep' && displayState !== 'asleep') clearPause();
-    // Stamp wake transitions for the tap guard below. The sleep manager wakes
-    // on a passive touchstart, so by the time the same finger's `click` fires
-    // the state often already reads 'active' — the timestamp covers that gap.
-    // Keyed on the content becoming live rather than on the state reaching
-    // 'active', so raising a standing brightness back to 100 (which was never
-    // a wake: the content was live and tappable the whole time) does not eat
-    // the next 700ms of taps.
-    const wasLive = prevContentIsLiveRef.current;
-    prevContentIsLiveRef.current = contentIsLive;
-    if (!wasLive && contentIsLive) {
-      wakeGuardUntilRef.current = Date.now() + WAKE_TAP_GUARD_MS;
-    }
-  }, [displayState, contentIsLive, clearPause]);
-
-  // A tap on a sleeping display, or one dimmed by idle or by schedule, should
-  // only wake it, and the same touch must not activate whatever tappable module
-  // content (event blocks, chores, todos, recipes) happens to be under the
-  // finger. Swipe navigation already has this gate via its `enabled` flag;
-  // this is the click-side equivalent, applied at capture so it runs before
-  // any module handler.
-  const contentIsLiveRef = useRef(contentIsLive);
-  contentIsLiveRef.current = contentIsLive;
-  useEffect(() => {
-    function onClickCapture(e: MouseEvent) {
-      // Alert controls are never module content: an urgent alert wakes the
-      // display itself, and the tap on its Dismiss button seconds later must
-      // land, not be eaten as the "wake tap".
-      if (e.target instanceof Element && e.target.closest('[data-alert-control]')) return;
-      if (!contentIsLiveRef.current || Date.now() < wakeGuardUntilRef.current || Date.now() < screenChangeGuardUntilRef.current) {
-        e.stopPropagation();
-        e.preventDefault();
-      }
-    }
-    window.addEventListener('click', onClickCapture, { capture: true });
-    // The same answer for the pieces that act on the finger itself, not on a click.
-    setWallTouchGate(() => contentIsLiveRef.current && Date.now() >= wakeGuardUntilRef.current && Date.now() >= screenChangeGuardUntilRef.current);
-    return () => {
-      window.removeEventListener('click', onClickCapture, { capture: true });
-      setWallTouchGate(null);
-    };
-  }, []);
+  // clearPause that hook returns. So this must run below useDisplayControl.
+  const { liveAndAwake } = useWallTapGuards({ contentIsLive, displayState, clearPause, screenChangeGuardUntilRef });
 
   // Keys for a wall with a small keyboard or a remote in place of a
   // touchscreen. The same gates as a touch: the key that wakes the wall only
@@ -828,15 +766,13 @@ export default function ScreenRotator({ screens: initialScreens, settings: initi
   // action does what its flick, dot or Display Control button does.
   useKeyNavigation({
     enabled: !preview,
-    mayAct: () => contentIsLiveRef.current && Date.now() >= wakeGuardUntilRef.current && !interactionIsHeld(),
+    mayAct: () => liveAndAwake() && !interactionIsHeld(),
     onAction: (action) => {
       switch (action) {
         case 'next-screen':
         case 'prev-screen':
           if (opened) { returnFromOpened(); return; }
-          if (action === 'next-screen') nextScreen(); else prevScreen();
-          resetRotation();
-          clearPause();
+          navigate(action === 'next-screen' ? 'next' : 'prev');
           return;
         case 'brightness-up':
         case 'brightness-down':
@@ -861,26 +797,18 @@ export default function ScreenRotator({ screens: initialScreens, settings: initi
   const dwellStartedAt = useScreenRotationTimer({
     durationMs: currentDuration,
     onAdvance: nextScreen,
-    // SEVEN ways a kiosk sits frozen on one screen, all of which look identical
-    // from across the room. Start here when debugging "it stopped rotating":
-    //   1. screens.length <= 1: only one screen resolves for the active
-    //      profile/schedule, so there is nothing to rotate to
-    //   2. displayState === 'asleep': sleep schedule or a remote/rule sleep
-    //   3. paused: someone double-tapped the active pagination dot
-    //      (auto-resumes after settings.pauseTimeoutSeconds, 0 = never)
-    //   4. rotationHeld: an overlay such as an open recipe is being read (the
-    //      overlay's own auto-dismiss timers bound this), or a control was
-    //      tapped in the last few seconds (TAP_ROTATION_HOLD_MS)
-    //   5. takeoverScreen: a display rule is pinning a screen. currentIndex
-    //      is untouched, so rotation resumes exactly where it was on release
-    //   6. preview: an editor preview window (?preview=1); held on purpose
-    // Unsticking paths: dot taps, remote/voice commands, and (unless
-    // swipeEnabled is off, the display is dimmed/asleep, or an overlay is
-    // open) a horizontal flick anywhere on the touchscreen. States 3-5 all
-    // yield to any of them; an open overlay leaves with its screen.
-    //   7. opened: a screen that shows only when opened is up; its own quiet
-    //      time (useOpenedScreen) takes the display back, not the rotation
-    active: screens.length > 1 && displayState !== 'asleep' && !paused && !rotationHeld && !takeoverScreen && !opened && !preview,
+    // Seven things hold a kiosk on one screen, and all of them look the
+    // same from across the room. rotationBlockedBy names the one in force;
+    // start there when debugging "it stopped rotating".
+    active: rotationBlockedBy({
+      screenCount: screens.length,
+      displayState,
+      paused,
+      rotationHeld,
+      takeover: !!takeoverScreen,
+      opened: !!opened,
+      preview,
+    }) === null,
     resetKey: rotationEpoch,
   });
 
@@ -923,19 +851,10 @@ export default function ScreenRotator({ screens: initialScreens, settings: initi
   // address only; a display that showed real content before, or whose
   // screens are all switched off, also gets the "want a blank screen
   // instead?" line, because whoever emptied it knows the setting exists.
-  // "Showed content before" is remembered per display in this browser,
-  // since the config itself cannot tell a deleted screen from one that
-  // never existed.
-  const hadContentKey = `hs:had-content:${displayId ?? 'default'}`;
-  const [hadContentBefore, setHadContentBefore] = useState(false);
-  useEffect(() => {
-    try { setHadContentBefore(window.localStorage.getItem(hadContentKey) === '1'); } catch { /* storage blocked */ }
-  }, [hadContentKey]);
-  useEffect(() => {
-    if (showHint) return;
-    setHadContentBefore(true);
-    try { window.localStorage.setItem(hadContentKey, '1'); } catch { /* storage blocked */ }
-  }, [showHint, hadContentKey]);
+  // "Showed content before" is remembered per display in this browser
+  // (useSetupHintMemory), since the config itself cannot tell a deleted
+  // screen from one that never existed.
+  const hadContentBefore = useSetupHintMemory(displayId, showHint);
   const deliberatelyEmpty = hadContentBefore || (allScreens.length > 0 && enabledScreens.length === 0);
 
   // The thin line under the active dot. Off in settings, no dots to draw it

@@ -25,7 +25,7 @@ describe('usePrefetchNextScreen', () => {
   function render(suspended: boolean) {
     return renderHook(
       ({ s }: { s: boolean }) =>
-        usePrefetchNextScreen(screens, 's1,s2', 0, 30_000, 'active', undefined, s),
+        usePrefetchNextScreen({ screens, screenKey: 's1,s2', currentIndex: 0, currentDurationMs: 30_000, displayState: 'active', suspended: s }),
       { initialProps: { s: suspended } },
     );
   }

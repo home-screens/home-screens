@@ -72,7 +72,7 @@ export function usePhotoList(
   // an all-photo list degenerates to the plain fixed-interval rotation.
   // The list URL keys the batch, so a periodic refresh is held until the
   // current pass completes instead of re-dealing mid-slideshow.
-  const [batch, index, advance, controls] = useMediaRotation(items, config.intervalMs ?? DEFAULT_SLIDE_INTERVAL_MS, config.shuffle ?? false, playVideos, listUrl, moduleId);
+  const [batch, index, advance, controls] = useMediaRotation(items, config.intervalMs ?? DEFAULT_SLIDE_INTERVAL_MS, { shuffle: config.shuffle ?? false, playVideos, batchKey: listUrl, resumeId: moduleId });
   // Back, next, pause and play from the phone's Control tab.
   useModuleCommand(moduleType, (action) => handleSlideshowCommand(controls, action));
 

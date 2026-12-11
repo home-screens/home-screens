@@ -58,18 +58,30 @@ function fingerprintsEqual(a: SettingsFingerprints, b: SettingsFingerprints): bo
  * was saved since, so a freshly loaded wall neither fetches the config again
  * nor clears the data its modules just read.
  */
-export function useLiveConfig(
-  initialScreens: Screen[],
-  initialSettings: GlobalSettings,
-  hubTimezone: string,
-  initialProfiles?: Profile[],
-  displayId?: string,
-  initialDisplays?: DisplayDescriptor[],
-  initialRules?: DisplayRule[],
-  initialConfigEtag?: string,
+export interface LiveConfigOptions {
+  initialScreens: Screen[];
+  initialSettings: GlobalSettings;
+  hubTimezone: string;
+  initialProfiles?: Profile[];
+  displayId?: string;
+  initialDisplays?: DisplayDescriptor[];
+  initialRules?: DisplayRule[];
+  initialConfigEtag?: string;
   /** `preview` in the editor's Preview window, so a plugin reload keeps its dev builds. */
-  pluginSurface: PluginSurface = 'display',
-) {
+  pluginSurface?: PluginSurface;
+}
+
+export function useLiveConfig({
+  initialScreens,
+  initialSettings,
+  hubTimezone,
+  initialProfiles,
+  displayId,
+  initialDisplays,
+  initialRules,
+  initialConfigEtag,
+  pluginSurface = 'display',
+}: LiveConfigOptions) {
   const [screens, setScreens] = useState(initialScreens);
   const [settings, setSettings] = useState<DisplaySettings>(() => withHouseholdTimezone(initialSettings, hubTimezone));
   // Whether the zone in `settings` was saved or is the hub's standing in, for
@@ -189,37 +201,30 @@ export function useLiveConfig(
           if (cfg.screens && cfg.settings) {
             // Update the displays registry for any module that needs it (e.g. display-control)
             setDisplays(displayDescriptors(cfg.displays));
-            if (displayId) {
-              // Multi-display mode: filter through the same pure function the
-              // server's per-display page uses, so the two cannot drift.
-              const filtered = filterConfigForDisplay(cfg, displayId);
-              if (filtered) {
-                clearCacheIfDataChanged(filtered.screens, withHouseholdTimezone(filtered.settings, hubZone), filtered.profiles, filtered.rules);
-                setScreens(filtered.screens);
-                setSettings(withHouseholdTimezone(filtered.settings, hubZone));
-                setTimezoneSaved(zoneSaved);
-                setProfiles(filtered.profiles);
-                setRules(filtered.rules);
-              } else if (!displayReloadingRef.current) {
-                // Display was removed from the config while this Pi was
-                // running. Navigate to the canonical `/display` entry point
-                // (NOT a same-URL reload): reloading would just bounce us
-                // into DisplayNotFound on a dead URL, while /display lets
-                // the server-side redirect land us on whichever display is
-                // now the default. The guard prevents a navigation loop if
-                // the navigation itself somehow fires the fetch again before
-                // the page unmounts.
-                displayReloadingRef.current = true;
-                window.location.href = '/display';
-                return true;
-              }
-            } else {
-              clearCacheIfDataChanged(cfg.screens, withHouseholdTimezone(cfg.settings, hubZone), cfg.profiles, cfg.rules);
-              setScreens(cfg.screens);
-              setSettings(withHouseholdTimezone(cfg.settings, hubZone));
+            // What this display runs. Multi-display mode filters through the
+            // same pure function the server's per-display page uses, so the
+            // two cannot drift; a single-display wall runs the whole config.
+            const view = displayId ? filterConfigForDisplay(cfg, displayId) : cfg;
+            if (view) {
+              const viewSettings = withHouseholdTimezone(view.settings, hubZone);
+              clearCacheIfDataChanged(view.screens, viewSettings, view.profiles, view.rules);
+              setScreens(view.screens);
+              setSettings(viewSettings);
               setTimezoneSaved(zoneSaved);
-              setProfiles(cfg.profiles);
-              setRules(cfg.rules);
+              setProfiles(view.profiles);
+              setRules(view.rules);
+            } else if (!displayReloadingRef.current) {
+              // Display was removed from the config while this Pi was
+              // running. Navigate to the canonical `/display` entry point
+              // (NOT a same-URL reload): reloading would just bounce us
+              // into DisplayNotFound on a dead URL, while /display lets
+              // the server-side redirect land us on whichever display is
+              // now the default. The guard prevents a navigation loop if
+              // the navigation itself somehow fires the fetch again before
+              // the page unmounts.
+              displayReloadingRef.current = true;
+              window.location.href = '/display';
+              return true;
             }
           }
         }
