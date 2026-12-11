@@ -21,8 +21,8 @@ export const dynamic = 'force-dynamic';
  * gates mean a consumer can't know who actually owes what today without
  * re-implementing the chart's assignment rules. This endpoint runs the
  * canonical resolvers (choresAssignedTo / completionKey) server-side so
- * external callers — the Home Assistant voice package's "what chores does
- * Alice have left?" — get exactly what the chore chart renders.
+ * external callers (the Home Assistant voice package's "what chores does
+ * Alice have left?") get exactly what the chore chart renders.
  *
  * A chore marked "not today" is left out: nobody owes it. Bonus chores are
  * listed on their own under `bonus`, since nobody owes those either.

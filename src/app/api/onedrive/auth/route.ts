@@ -7,7 +7,7 @@ export const dynamic = 'force-dynamic';
 /**
  * Device-code sign-in. POST starts a flow (the editor shows userCode and
  * opens verificationUri), GET is one poll attempt spaced at intervalMs,
- * DELETE drops the stored grant — Microsoft consumer accounts have no
+ * DELETE drops the stored grant: Microsoft consumer accounts have no
  * revocation endpoint, so local deletion plus the user's Microsoft account
  * page is the full story.
  */
@@ -29,7 +29,7 @@ export const POST = withAuth(async () => {
   }
 }, 'Could not start Microsoft sign-in');
 
-/** Always 200 — the state machine is the payload, so a thrown poll is just 'failed'. */
+/** Always 200: the state machine is the payload, so a thrown poll is just 'failed'. */
 export const GET = withAuth(async () => {
   try {
     return NextResponse.json(await pollDeviceFlow());

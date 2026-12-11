@@ -24,7 +24,7 @@ export interface EditorData<T> {
  * pattern that config sections hand-roll as
  * `editorFetch(url).then(...).catch(() => {})`.
  *
- * NOT a polling hook — for the display side's cached/interval loop use
+ * NOT a polling hook. For the display side's cached/interval loop use
  * `useFetchData`. Pass `null` to disable: no request fires and `data`/`error`
  * reset. Errors are swallowed into the boolean `error` flag, matching the
  * call sites this replaces (which mostly `.catch(() => {})`). Call `refetch()`
@@ -74,7 +74,7 @@ export function useEditorData<T>(
       })
       .catch((e) => {
         // Intentional aborts (unmount / URL change) aren't errors, and a 401
-        // is already redirecting to login — don't flash an error for either.
+        // is already redirecting to login: don't flash an error for either.
         if (controller.signal.aborted || isSessionExpired(e)) return;
         setError(true);
       })

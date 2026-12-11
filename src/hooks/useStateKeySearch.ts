@@ -23,13 +23,13 @@ import {
 
 const DEBOUNCE_MS = 250;
 
-// Stable empty result for disabled/unsearchable renders — a fresh [] every
+// Stable empty result for disabled/unsearchable renders: a fresh [] every
 // render would churn every downstream useMemo keyed on the results.
 const NO_RESULTS: SearchedStateKey[] = [];
 
 /**
  * Debounced fan-out search across every plugin exporting `searchStateKeys`.
- * `enabled` should track whether the dropdown is open — no background
+ * `enabled` should track whether the dropdown is open: no background
  * searching while the user isn't looking at suggestions.
  */
 export function useStateKeySearch(
@@ -82,8 +82,8 @@ export function useStateKeySearch(
   }, [query, enabled, searchable, limit]);
 
   // `searchable` is exposed so the combobox can tell "no plugin implements
-  // search" (stay silent — the static-suggestions hint covers it) apart from
-  // "search ran and found nothing" (say so — an unconfigured plugin returns
+  // search" (stay silent: the static-suggestions hint covers it) apart from
+  // "search ran and found nothing" (say so: an unconfigured plugin returns
   // [] indistinguishably from a genuine miss otherwise).
   return { results: enabled && searchable ? results : NO_RESULTS, searching, searchable };
 }
@@ -99,7 +99,7 @@ const descriptorInflight = new Map<string, Promise<SearchedStateKey | null>>();
 let cachePlugins: unknown = null;
 let cacheGeneration = 0;
 
-/** @internal — clears the lookup cache between tests. */
+/** @internal: clears the lookup cache between tests. */
 export function __resetStateKeyDescriptorCacheForTests(): void {
   descriptorCache.clear();
   descriptorInflight.clear();

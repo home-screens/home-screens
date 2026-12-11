@@ -5,7 +5,7 @@ import { getMicrosoftClientId, onedriveVerifyConnected, getAccount } from '@/lib
 
 export const dynamic = 'force-dynamic';
 
-/** Connection state for the editor panel — mirrors google-picker/status. */
+/** Connection state for the editor panel: mirrors google-picker/status. */
 export const GET = withAuth(async (_request: NextRequest) => {
   const clientId = await getMicrosoftClientId();
   const credentialsConfigured = clientId !== null;

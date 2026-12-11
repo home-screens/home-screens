@@ -11,8 +11,8 @@ import type { SleepSettings } from '@/types/config';
  * RULE_WAKE_HOLD_MS before the schedule re-asserts, so a rule (doorbell,
  * alarm) doesn't flash the screen and black out ~10s later. Explicit wakes
  * (touch, remote wake, remote navigation, remote brightness) get their own
- * configurable hold — `wakeHoldMinutes`, default DEFAULT_WAKE_HOLD_MINUTES —
- * armed only when the wake lands inside a schedule window — without it, the
+ * configurable hold (`wakeHoldMinutes`, default DEFAULT_WAKE_HOLD_MINUTES)
+ * armed only when the wake lands inside a schedule window. Without it, the
  * remote wake button "only lasts a couple seconds" overnight. Holds are
  * monotonic: a shorter wake never truncates a standing
  * longer hold; only an explicit sleep cancels.
@@ -51,7 +51,7 @@ describe('useSleepManager rule-wake hold', () => {
     act(() => { result.current.wake({ holdMs: RULE_WAKE_HOLD_MS }); });
     expect(result.current.displayState).toBe('active');
 
-    // Several 10s ticks pass — the schedule does NOT re-sleep it during the hold.
+    // Several 10s ticks pass: the schedule does NOT re-sleep it during the hold.
     await act(async () => { await vi.advanceTimersByTimeAsync(60_000); });
     expect(result.current.displayState).toBe('active');
     await act(async () => { await vi.advanceTimersByTimeAsync(180_000); });
@@ -118,7 +118,7 @@ describe('useSleepManager rule-wake hold', () => {
     expect(result.current.displayState).toBe('asleep');
   });
 
-  it('a plain wake outside any schedule window arms no hold — idle dimming is unaffected', async () => {
+  it('a plain wake outside any schedule window arms no hold: idle dimming is unaffected', async () => {
     // Idle-only config: dims after 1 idle minute, no schedules. If the wake
     // wrongly armed the 5-minute hold, the 1-minute idle dim would be
     // suppressed and this would stay active.
@@ -138,7 +138,7 @@ describe('useSleepManager rule-wake hold', () => {
   });
 
   it('a plain wake during a DIM schedule window also holds', async () => {
-    // The wake hold covers both window kinds — the settings slider is shown
+    // The wake hold covers both window kinds: the settings slider is shown
     // when either schedule is enabled.
     const dimOnly: SleepSettings = {
       ...ALWAYS_ASLEEP,
@@ -169,7 +169,7 @@ describe('useSleepManager rule-wake hold', () => {
     expect(result.current.displayState).toBe('active');
   });
 
-  it('activity extends the hold — the display sleeps wakeHoldMinutes after the LAST touch', async () => {
+  it('activity extends the hold: the display sleeps wakeHoldMinutes after the LAST touch', async () => {
     const { result } = renderHook(() => useSleepManager(ALWAYS_ASLEEP, undefined));
 
     await act(async () => { await vi.advanceTimersByTimeAsync(10_000); });
@@ -281,7 +281,7 @@ describe('useSleepManager rule-wake hold', () => {
     // Pick a zone whose wall-clock hour differs from the host's by at least
     // 3 hours, then build a 1-hour window around the ZONE's current hour.
     // The tick puts the display asleep (it already evaluates in-zone); the
-    // wake must arm the hold via the same zone — if it used the naive local
+    // wake must arm the hold via the same zone: if it used the naive local
     // clock it would see "outside the window", arm nothing, and the next
     // tick would re-sleep.
     const naiveHour = new Date().getHours();
@@ -316,7 +316,7 @@ describe('useSleepManager rule-wake hold', () => {
     expect(result.current.displayState).toBe('active');
   });
 
-  it('an explicit forceSleep cancels a standing hold — sleep sticks', async () => {
+  it('an explicit forceSleep cancels a standing hold: sleep sticks', async () => {
     // wakeHoldMinutes: 0 so the post-cancel plain wake arms nothing and the
     // "hold is really gone" assertion below sees the schedule re-assert.
     const { result } = renderHook(() =>
@@ -375,7 +375,7 @@ describe('useSleepManager wakeIfHidden', () => {
 
   it('sees a sleep issued in the same command batch (synchronous ref, not stale state)', () => {
     // The command drain runs a whole batch before React re-renders: `sleep`
-    // then `goto-screen` in one 3s poll must still wake — a render-assigned
+    // then `goto-screen` in one 3s poll must still wake: a render-assigned
     // ref would read the pre-batch 'active' and skip the wake, navigating
     // invisibly under the opaque overlay.
     const { result } = renderHook(() => useSleepManager(ALWAYS_ASLEEP, undefined));
@@ -400,7 +400,7 @@ describe('useSleepManager wakeIfHidden', () => {
 
     act(() => { result.current.wakeIfHidden(); });
     expect(result.current.displayState).toBe('active');
-    // And the wake carried the schedule hold — not re-dimmed next tick.
+    // And the wake carried the schedule hold, not re-dimmed next tick.
     await act(async () => { await vi.advanceTimersByTimeAsync(60_000); });
     expect(result.current.displayState).toBe('active');
   });

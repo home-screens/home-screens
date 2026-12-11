@@ -99,7 +99,7 @@ describe('auto-dismiss', () => {
 
   // The remote's "Persistent" duration button sends a literal 0 for whatever
   // type the user picked. It has to stay persistent for info and warning too,
-  // not just urgent — 0 must not be treated as "no duration given", which
+  // not just urgent: 0 must not be treated as "no duration given", which
   // would silently fall back to the 10s / 30s type defaults.
   for (const type of ['info', 'warning'] as const) {
     it(`keeps an explicit duration 0 persistent for ${type} alerts`, () => {
@@ -147,7 +147,7 @@ describe('dismissAlert', () => {
     const alertsBefore = store().alerts;
 
     store().dismissAlert('nonexistent');
-    // Same reference — no state update triggered
+    // Same reference: no state update triggered
     expect(store().alerts).toBe(alertsBefore);
   });
 });

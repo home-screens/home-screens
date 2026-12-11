@@ -7,7 +7,7 @@ import { useDisplaySharedState } from '../useDisplaySharedState';
 /**
  * The editor's only window into live display values: producers run on the
  * display client, so this hook polls the hub's per-display snapshot. It must
- * be resilient — a failed or malformed poll keeps the last snapshot (the
+ * be resilient: a failed or malformed poll keeps the last snapshot (the
  * hint is best-effort), and switching displays must not show the previous
  * display's values.
  */
@@ -57,21 +57,21 @@ describe('useDisplaySharedState', () => {
     await flushPoll();
     expect(result.current.providerHealth['home-assistant']).toEqual({ message: "Can't reach HA", since: 5 });
 
-    // The next report omits the field (outage resolved) — it clears to empty.
+    // The next report omits the field (outage resolved): it clears to empty.
     await act(async () => {
       await vi.advanceTimersByTimeAsync(5_000);
     });
     expect(result.current.providerHealth).toEqual({});
   });
 
-  it('targets the legacy slot when displayId is null and encodes the id otherwise', async () => {
+  it('targets the single-display slot when displayId is null and encodes the id otherwise', async () => {
     const fetchMock = vi.spyOn(globalThis, 'fetch').mockResolvedValue(
       jsonResponse({ entries: {}, reportedAt: null }),
     );
-    const legacy = renderHook(() => useDisplaySharedState(null));
+    const singleDisplay = renderHook(() => useDisplaySharedState(null));
     await flushPoll();
     expect(fetchMock.mock.lastCall?.[0]).toBe('/api/display/shared-state');
-    legacy.unmount();
+    singleDisplay.unmount();
 
     renderHook(() => useDisplaySharedState('kitchen'));
     await flushPoll();
@@ -133,7 +133,7 @@ describe('useDisplaySharedState', () => {
     const fetchMock = vi
       .spyOn(globalThis, 'fetch')
       .mockResolvedValueOnce(jsonResponse({ entries: { k: { value: 'kitchen-val', updatedAt: 1 } }, reportedAt: 1 }))
-      // Second display's poll never resolves within the test — the reset
+      // Second display's poll never resolves within the test: the reset
       // must not wait for it.
       .mockImplementationOnce(() => new Promise<Response>(() => {}));
     const { result, rerender } = renderHook(
@@ -230,7 +230,7 @@ describe('useDisplaySharedState', () => {
     await act(async () => {
       await vi.advanceTimersByTimeAsync(5_000);
     });
-    // The heartbeat is newer, so reportedAt updates — but the unchanged
+    // The heartbeat is newer, so reportedAt updates, but the unchanged
     // entries keep their references so memoized consumers don't recompute.
     expect(result.current).not.toBe(first);
     expect(result.current.reportedAt).toBe(1_005_000);

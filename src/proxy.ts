@@ -103,13 +103,13 @@ const PUBLIC_AUTH_ROUTES = [
 ];
 
 /**
- * POST routes accessible without auth — used by display-side plugins and
+ * POST routes accessible without auth: used by display-side plugins and
  * display-only Pi reporters.
  *
- * - /api/plugins/proxy/… — display-side plugin network proxy. The plugin
+ * - /api/plugins/proxy/…: display-side plugin network proxy. The plugin
  *   proxy validates the plugin is installed + enabled and enforces its own
  *   domain allowlist + rate limiting.
- * - /api/display/hw-stats — the per-Pi bash reporter's endpoint. Gated
+ * - /api/display/hw-stats: the per-Pi bash reporter's endpoint. Gated
  *   route-side by requireAdoptedDisplay (displayId must appear in
  *   config.displays), which replaces password auth for this one path. The
  *   reporter runs on a display-only Pi with no session and no bearer token.
@@ -132,7 +132,7 @@ function isDisplayAccessiblePost(pathname: string): boolean {
  *   /api/grown-up-code/unlock → check the grown-up code before a ticked job
  *                        (rate limited per address and per hub)
  *
- * Exact match (not prefix) — the admin-only sub-paths /api/chores/data and
+ * Exact match (not prefix): the admin-only sub-paths /api/chores/data and
  * /api/rewards/data must stay protected, since reward editing and manual
  * balance adjustments live there. Both handlers do their own input
  * validation and (for redemptions) balance checks.
@@ -148,7 +148,7 @@ function isPublicAuthRoute(pathname: string): boolean {
 }
 
 /**
- * Protected GET routes — editor-only or expose sensitive info.
+ * Protected GET routes: editor-only or expose sensitive info.
  * Every write method (`MUTATING_METHODS`: POST, PUT, PATCH, DELETE) on /api/*
  * is protected by default (except public auth routes and the display and
  * kid-view POSTs above), so only GET routes need explicit listing here.
@@ -178,10 +178,10 @@ const PROTECTED_GET_ROUTES = [
 ];
 
 function isProtectedRoute(pathname: string, method: string): boolean {
-  // Editor and remote pages — always protected
+  // Editor and remote pages: always protected
   if (pathname.startsWith('/editor') || pathname.startsWith('/remote')) return true;
 
-  // API write operations — protected (except public auth routes, display-accessible
+  // API write operations: protected (except public auth routes, display-accessible
   // POSTs, and the LAN-public kid-view POSTs the /chores route depends on).
   // The method set is the cross-origin gate's, so the two never disagree on
   // what counts as a write.
@@ -211,13 +211,13 @@ const allowedOrigins = parseAllowedOrigins(process.env.HS_ALLOWED_ORIGINS);
  * Next.js 16 proxy.
  *
  * Three responsibilities:
- * 1. IP access restriction — blocks non-allowlisted IPs from all routes
+ * 1. IP access restriction: blocks non-allowlisted IPs from all routes
  *    except /login, /api/auth/status and /api/health (when enabled via
  *    settings).
- * 2. Cross-origin write rejection on /api/* — the one gate that runs even
+ * 2. Cross-origin write rejection on /api/*: the one gate that runs even
  *    with auth disabled, because it defends against attackers who are not on
  *    the LAN at all and so are not covered by the trusted-network assumption.
- * 3. Cookie-presence auth gate — enforces session cookie on protected routes
+ * 3. Cookie-presence auth gate: enforces session cookie on protected routes
  *    (only when auth is enabled). Real validation happens in requireSession()
  *    inside route handlers.
  */
@@ -283,7 +283,7 @@ export function proxy(request: NextRequest) {
 
   if (!isProtectedRoute(pathname, method)) return NextResponse.next();
 
-  // Cheap credential-presence check (no signature validation here — real
+  // Cheap credential-presence check (no signature validation here: real
   // validation happens in requireSession / requireDisplayAuth in route handlers).
   // Accept session cookie, Bearer token, or ?token= query param. A wall's
   // own cookie counts for API routes only: a wall is not the editor, so it
@@ -300,7 +300,7 @@ export function proxy(request: NextRequest) {
     return Response.json({ error: 'Authentication required' }, { status: 401 });
   }
 
-  // Page route — redirect to login (preserve query string so settings
+  // Page route: redirect to login (preserve query string so settings
   // params like ?section= / ?page= survive)
   const loginUrl = new URL('/login', request.url);
   const from = pathname + request.nextUrl.search;

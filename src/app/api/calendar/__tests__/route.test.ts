@@ -4,7 +4,7 @@ import type { CalendarEvent, ScreenConfiguration } from '@/types/config';
 import { silenceConsole } from '@/test-utils';
 
 // ---------------------------------------------------------------------------
-// Mocks — set up before importing the route module
+// Mocks: set up before importing the route module
 // ---------------------------------------------------------------------------
 vi.mock('@/lib/auth', () => ({
   requireDisplayAuth: vi.fn(),
@@ -328,7 +328,7 @@ describe('ICS + Google Calendar merging', () => {
     // Only a pathological feed trips the cap. When it does, the nearest
     // upcoming rows survive and today's finished rows ride alongside the
     // budget (the agenda's finished-today flag exists to show them). The far
-    // end of the future is cut before any nearer row — and before the handful
+    // end of the future is cut before any nearer row, and before the handful
     // of past days a grid draws, which hold a reserved share of the budget so
     // a dense feed can't blank every past cell.
     mockReadConfig.mockResolvedValue(makeConfig({ googleCalendarIds: ['primary'], daysAhead: 7 }));
@@ -398,7 +398,7 @@ describe('ICS + Google Calendar merging', () => {
     mockFetchGoogle.mockResolvedValue({ events: [
       makeEvent('g1', '2026-03-13T10:00:00Z', 'Google Event'),
     ], results: [{ id: 'mock-ok', ok: true }] });
-    // Simulate node-ical not installed — the dynamic import() itself throws
+    // Simulate node-ical not installed: the dynamic import() itself throws
     mockFetchICal.mockImplementation(() => {
       throw new Error('Cannot find module node-ical');
     });
@@ -473,7 +473,7 @@ describe('ICS + Google Calendar merging', () => {
     const req = makeRequest({ timeMin: '2026-03-13T00:00:00Z', timeMax: '2026-03-20T00:00:00Z' });
     await GET(req);
 
-    // Second call — sources now succeed. If the error was cached, we'd get the error response.
+    // Second call: sources now succeed. If the error was cached, we'd get the error response.
     mockFetchGoogle.mockResolvedValue({ events: [makeEvent('g1', '2026-03-13T10:00:00Z', 'Success')], results: [{ id: 'mock-ok', ok: true }] });
     mockFetchICal.mockResolvedValue({ events: [], results: [{ id: 'mock-ok', ok: true }] });
 
@@ -628,7 +628,7 @@ describe('iCloud merging', () => {
     expect(json.error).toBeTruthy();
   });
 
-  it('cache key includes iCloud sources — a source change causes a miss', async () => {
+  it('cache key includes iCloud sources: a source change causes a miss', async () => {
     const params = { timeMin: '2026-03-13T00:00:00Z', timeMax: '2026-03-20T00:00:00Z' };
     mockReadConfig.mockResolvedValue(makeConfig({ icloudSources: [icloudSource()] }));
     mockListICloudAccounts.mockResolvedValue([account]);
@@ -664,7 +664,7 @@ describe('cache behavior', () => {
     const body1 = await res1.json(); const json1 = body1.events ?? body1;
     expect(json1).toHaveLength(1);
 
-    // Second request with same params — Google mock changed, but cache should be used
+    // Second request with same params: Google mock changed, but cache should be used
     mockFetchGoogle.mockResolvedValue({ events: [
       makeEvent('g2', '2026-03-13T11:00:00Z', 'Second Fetch'),
     ], results: [{ id: 'mock-ok', ok: true }] });
@@ -678,7 +678,7 @@ describe('cache behavior', () => {
     expect(mockFetchGoogle).toHaveBeenCalledTimes(1);
   });
 
-  it('cache key includes calendar IDs — different IDs cause a miss', async () => {
+  it('cache key includes calendar IDs: different IDs cause a miss', async () => {
     mockReadConfig.mockResolvedValue(
       makeConfig({ googleCalendarIds: ['primary'] }),
     );
@@ -710,7 +710,7 @@ describe('cache behavior', () => {
     expect(mockFetchGoogle).toHaveBeenCalledTimes(2);
   });
 
-  it('cache key includes time range — different timeMin causes a miss', async () => {
+  it('cache key includes time range: different timeMin causes a miss', async () => {
     mockReadConfig.mockResolvedValue(
       makeConfig({ googleCalendarIds: ['primary'] }),
     );

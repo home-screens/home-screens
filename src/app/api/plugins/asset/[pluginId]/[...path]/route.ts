@@ -14,7 +14,7 @@ type RouteContext = { params: Promise<{ pluginId: string; path: string[] }> };
  *
  * Used by `plugin-loader.loadPluginTranslations` to fetch
  * `manifest.translations[<locale>]` files (e.g. `translations/de-DE.json`),
- * but the route is general — any file under the plugin root can be
+ * but the route is general: any file under the plugin root can be
  * requested by relative path. Path traversal is rejected; the resolved
  * path must be a strict descendant of the plugin directory.
  *
@@ -59,7 +59,7 @@ async function handler(
   try {
     baseDir = pluginDir(pluginId);
   } catch {
-    // pluginDir() throws via sanitizePluginId() — re-issue as 400.
+    // pluginDir() throws via sanitizePluginId(): re-issue as 400.
     return NextResponse.json({ error: 'Invalid plugin id' }, { status: 400 });
   }
 

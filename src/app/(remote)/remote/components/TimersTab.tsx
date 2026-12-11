@@ -45,7 +45,7 @@ export default function TimersTab() {
   const [customSeconds, setCustomSeconds] = useState('');
 
   const customTotalSec = secondsFromFields(customMinutes, customSeconds, { min: MIN_STEP_SEC, max: MAX_QUICK_SEC });
-  // Starting while another session runs replaces it (one global session) —
+  // Starting while another session runs replaces it (one global session):
   // hold the start behind a confirm so a kitchen quick timer can't silently
   // kill a running bedroom routine.
   const [pendingStart, setPendingStart] = useState<(() => void) | null>(null);
@@ -69,7 +69,7 @@ export default function TimersTab() {
 
   // The session store is global: whatever is running shows here regardless of
   // the display picker, so name where it's actually showing. Multi-target
-  // sessions get a count ("On 3 displays") — a joined name list would be the
+  // sessions get a count ("On 3 displays"): a joined name list would be the
   // first thing truncated out of the single-line card meta.
   const targetLabel = (() => {
     if (!running) return null;
@@ -243,8 +243,8 @@ export default function TimersTab() {
           className="mb-4 flex items-center gap-1.5 flex-wrap"
         >
           <span className="text-[12px] font-semibold text-hs-text-faint mr-0.5">
-            {/* Chips only scope the NEXT start — they can't move a running
-                session — so say that while one is running. */}
+            {/* Chips only scope the NEXT start: they can't move a running
+                session, so say that while one is running. */}
             {t(running ? 'timers.showOnNext' : 'timers.showOn')}
           </span>
           <button

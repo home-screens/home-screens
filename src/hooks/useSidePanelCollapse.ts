@@ -20,7 +20,7 @@ export function useSidePanelCollapse(key: string): [boolean, (next: boolean) => 
     try {
       if (localStorage.getItem(storageKey) === 'true') setCollapsed(true);
     } catch {
-      // Private mode or blocked storage — the default (expanded) is fine.
+      // Private mode or blocked storage: the default (expanded) is fine.
     }
   }, [storageKey]);
 

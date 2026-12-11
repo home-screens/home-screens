@@ -25,7 +25,7 @@ describe('useDisplayId', () => {
     expect(result.current).toBe('kitchen');
   });
 
-  it('returns undefined for the legacy /display route', () => {
+  it('returns undefined for the single-display /display route', () => {
     mockPath('/display');
     const { result } = renderHook(() => useDisplayId());
     expect(result.current).toBeUndefined();

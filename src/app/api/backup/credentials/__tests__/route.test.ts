@@ -1,7 +1,7 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { NextRequest } from 'next/server';
 
-// Only auth is stubbed — every store runs for real against the per-worker
+// Only auth is stubbed: every store runs for real against the per-worker
 // sandbox `data/` (vitest.setup.ts), so this exercises the real collection
 // path through the same json-store writes production uses.
 vi.mock('@/lib/auth', async (importActual) => ({
@@ -139,7 +139,7 @@ describe('POST /api/backup/credentials', () => {
   it('omits sections this device has nothing for', async () => {
     const res = await POST(postReq({}));
     const envelope = await res.json();
-    // `auth` is always present now — the route only runs when an editor
+    // `auth` is always present now: the route only runs when an editor
     // password exists, which is itself an auth state worth carrying.
     expect(Object.keys(envelope.data)).toEqual(['auth']);
     expect(envelope.data.auth.passwordHash).toBe('hash');

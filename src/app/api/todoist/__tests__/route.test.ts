@@ -206,7 +206,7 @@ describe('GET /api/todoist', () => {
     const json = await res.json();
 
     expect(res.status).toBe(200);
-    // Truncated to the 4 KB cap — `tail` sat at char 10k, so it's dropped.
+    // Truncated to the 4 KB cap: `tail` sat at char 10k, so it's dropped.
     expect(json.tasks[0].content.length).toBeLessThanOrEqual(4096);
     // Sanity: even a punishing input completes in well under a second.
     expect(elapsed).toBeLessThan(500);

@@ -30,7 +30,7 @@ export default function BackupReminderBanner({
 
   // Pluralize via discrete keys so each locale picks the form it needs
   // (English: 1 day / 2 days; German: 1 Tag / 2 Tagen). `daysSinceBackup`
-  // can be null when shouldShow guards against missing data — in practice
+  // can be null when shouldShow guards against missing data; in practice
   // the parent only renders when it has a real count, so default to 0
   // for the rare null case.
   const days = daysSinceBackup ?? 0;

@@ -9,7 +9,7 @@ import RootLauncher from '@/components/RootLauncher';
 export const dynamic = 'force-dynamic';
 
 /**
- * `/` — the editor on a laptop, a launcher on a phone. Only the viewport can
+ * `/`: the editor on a laptop, a launcher on a phone. Only the viewport can
  * tell the two apart (a client hint says "desktop" for a narrow desktop
  * window and for emulated phones alike), so the page is served the same to
  * everyone: the launcher server-rendered, and `RootLauncher` forwarding wide
@@ -19,7 +19,7 @@ export default async function Home() {
   const config = await readConfig().catch(() => null);
   const locale = config?.settings?.locale ?? DEFAULT_LOCALE;
   const blob = await buildLocaleBlob(locale, ['core']);
-  // /chores is only offered once a chore chart is on a screen — the same gate
+  // /chores is only offered once a chore chart is on a screen: the same gate
   // the remote's Chores tab and the "On your phone" page use. Before that the
   // page is an empty state a phone visitor cannot act on.
   const hasChoreChart = config ? resolveChoreModuleConfig(config) !== null : false;

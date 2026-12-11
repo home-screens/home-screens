@@ -25,7 +25,7 @@ const DEFAULT_DIMS: FullscreenDims = { w: 1080, h: 1920 };
  * life of the page. That is the bug that pinned every weather view to 16px.
  *
  * Defaults to 1080x1920 until measured, so a landscape panel never shows a
- * portrait frame — the first measurement lands in the same commit, before paint.
+ * portrait frame: the first measurement lands in the same commit, before paint.
  */
 export function useFullscreenDims(): {
   containerRef: RefCallback<HTMLDivElement>;

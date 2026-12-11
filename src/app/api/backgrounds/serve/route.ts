@@ -70,7 +70,7 @@ async function serveVideo(request: NextRequest, filePath: string, contentType: s
  * Next.js static file caching (which doesn't pick up files added at runtime).
  * Images are buffered (small, cached client-side); videos stream with Range
  * support. The `mt` media token exists because a bare <video src> cannot send
- * the display Bearer header — see lib/media-token.ts.
+ * the display Bearer header; see lib/media-token.ts.
  */
 export const GET = withMediaTokenAuth(async (request: NextRequest) => {
   const filename = request.nextUrl.searchParams.get('file');

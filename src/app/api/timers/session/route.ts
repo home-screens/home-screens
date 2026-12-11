@@ -25,10 +25,10 @@ import { TIMER_VIEWS, type TimerSession, type TimerView } from '@/types/timers';
 export const dynamic = 'force-dynamic';
 
 /**
- * GET /api/timers/session — the active session, lazily materialized (elapsed
+ * GET /api/timers/session: the active session, lazily materialized (elapsed
  * auto-steps advanced, waitForTap holds surfaced, expiry applied). Displays
  * poll this every few seconds and derive the live countdown locally from the
- * returned timestamps, so poll latency only affects start latency — never
+ * returned timestamps, so poll latency only affects start latency, never
  * countdown accuracy. Returns `{ session: null }` when nothing is running.
  */
 export const GET = withDisplayAuth(async () => {
@@ -54,7 +54,7 @@ interface SessionActionBody {
 }
 
 /**
- * POST /api/timers/session — start a session or control the running one.
+ * POST /api/timers/session: start a session or control the running one.
  *
  * Actions: `start`, `pause`, `resume`, `skip`, `step-done`, `add-minute`, `subtract-minute`, `toggle-sound`,
  * `cancel`. `skip` and `step-done` are the same transition (advance now);
@@ -63,7 +63,7 @@ interface SessionActionBody {
  * on the clock (`canSubtractMinute`, the rule the wall offers the button by);
  * under two minutes it changes nothing, so a press that left the wall just
  * before the button went cannot run the timer down either.
- * Starting while a session is running replaces it — one active session at a
+ * Starting while a session is running replaces it: one active session at a
  * time is the intended family-display behavior. A control may name the
  * `sessionId` it was pressed on and the `stepIndex` it saw; when the hub's
  * timer is another one by then, or on another step, the press is refused as

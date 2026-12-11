@@ -26,7 +26,7 @@ import PrimaryButton from './PrimaryButton';
 import { withAlpha } from '@/lib/hex-color';
 
 interface MealsWeekViewProps extends MealsViewProps {
-  /** Household GlobalSettings.timeFormat — resolves the effective format when
+  /** Household GlobalSettings.timeFormat: resolves the effective format when
    *  the shared meal settings carry no explicit override */
   globalTimeFormat: TimeFormat;
   setSubView: (v: 'plan') => void;

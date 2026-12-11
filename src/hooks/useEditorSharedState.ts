@@ -7,7 +7,7 @@ import { useDisplaySharedState, type DisplaySharedState } from '@/hooks/useDispl
 import type { SharedStateEntry } from '@/lib/shared-state-types';
 import { NOTES_STATE_KEYS } from '@/lib/notes-state';
 
-/** Where the live values came from — drives source-aware copy (the bus
+/** Where the live values came from: drives source-aware copy (the bus
  *  inspector's banner) and nothing else; verdict math is source-agnostic. */
 export type SharedStateSource = 'display' | 'editor';
 
@@ -22,7 +22,7 @@ export interface EditorSharedState extends DisplaySharedState {
  * fresh, otherwise the editor tab's OWN bus.
  *
  * The local fallback exists because `EditorStateProviderLayer` mounts every
- * plugin's `stateProvider` in the editor itself — so with zero displays
+ * plugin's `stateProvider` in the editor itself, so with zero displays
  * running (a dev server, or a fresh install being configured), authoring a
  * condition still produces live values in-tab and the whole loop is visible
  * immediately. A fresh display snapshot wins because the wall display is
@@ -35,7 +35,7 @@ export interface EditorSharedState extends DisplaySharedState {
  * `staleAt` and badge the value as no longer updating.
  *
  * An EMPTY local bus (or one holding only the notes board's counts, which
- * every editor publishes) still never counts as a source — `states` stays null so
+ * every editor publishes) still never counts as a source: `states` stays null so
  * an offline display keeps rendering neutral verdicts, never a confident
  * "unmet" conjured from a bus nothing publishes to (a verdict is never
  * confident on state nobody is sending). A bus holding only tombstones is not that

@@ -39,7 +39,7 @@ export const GET = withAuth(async (request: NextRequest) => {
     lastUsed: p.timestamp > 0 ? new Date(p.timestamp * 1000).toISOString() : 'never',
   }));
 
-  // Optionally retrieve passwords — only when auth is configured
+  // Optionally retrieve passwords, only when auth is configured
   if (showPasswords) {
     const authEnabled = await isAuthEnabled();
     if (authEnabled) {
@@ -47,7 +47,7 @@ export const GET = withAuth(async (request: NextRequest) => {
       await Promise.all(
         savedNetworks.map(async (network) => {
           try {
-            // Reading secrets requires sudo — non-root users get an empty value
+            // Reading secrets requires sudo: non-root users get an empty value
             const pskOutput = await nmcliSudo([
               '-s', '-t', '-f', '802-11-wireless-security.psk',
               'connection', 'show', network.id,
@@ -61,7 +61,7 @@ export const GET = withAuth(async (request: NextRequest) => {
               }
             }
           } catch {
-            // Password not available — omit the field
+            // Password not available: omit the field
           }
         }),
       );

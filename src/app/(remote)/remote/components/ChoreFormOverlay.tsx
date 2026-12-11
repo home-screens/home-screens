@@ -134,8 +134,8 @@ function GroupAvatarStack({ members }: { members: FamilyMember[] }) {
  * Create/edit one chore from the phone.
  *
  * Field order is deliberate: name, then the two numbers people always set
- * (tickets and how often), then who does it. Everything after that — which
- * days, what time of day, how it rotates — is refinement. The icon sits in a
+ * (tickets and how often), then who does it. Everything after that (which
+ * days, what time of day, how it rotates) is refinement. The icon sits in a
  * collapsed row so a 60-icon grid can't push "who does it" off the screen,
  * and Save/Delete live in the overlay footer so they're reachable without
  * scrolling to the bottom.
@@ -624,7 +624,7 @@ export default function ChoreFormOverlay({
           </div>
         )}
 
-        {/* Days — date picker for one-time, day-of-week toggles for recurring */}
+        {/* Days: date picker for one-time, day-of-week toggles for recurring */}
         {!onSchedule && (
           <div style={{ marginBottom: 24 }}>
             <div style={FIELD_LABEL}>

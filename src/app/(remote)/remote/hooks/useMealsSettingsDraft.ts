@@ -26,7 +26,7 @@ export function useMealsSettingsDraft(
   const tCore = useTranslate('core');
 
   // Local working copy so the user can cancel without persisting partial edits.
-  // Sync draft ONLY on mount (not on every settings prop change) — otherwise a
+  // Sync draft ONLY on mount (not on every settings prop change), otherwise a
   // parent optimistic update during an in-flight save would silently overwrite
   // the user's in-progress edits while the sheet is open.
   const initialSettingsRef = useRef(settings);

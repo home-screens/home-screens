@@ -11,7 +11,7 @@ type RouteContext = { params: Promise<{ pluginId: string }> };
  * Report whether a plugin's account is connected (and when its token expires).
  * Guarded by withDisplayAuth (session cookie OR display Bearer token) because
  * the kiosk SDK's `getAuthStatus` reads it from a display, which never carries
- * the admin session cookie — the editor also calls it and is covered by the
+ * the admin session cookie: the editor also calls it and is covered by the
  * cookie branch. The response carries no secrets, only connect state + expiry.
  */
 export const GET = withDisplayAuth<RouteContext>(async (_request, ctx) => {

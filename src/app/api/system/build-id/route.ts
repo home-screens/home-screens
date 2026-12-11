@@ -4,7 +4,7 @@ import { readBuildId } from '@/lib/build-id';
 export const dynamic = 'force-dynamic';
 
 /**
- * GET /api/system/build-id — returns the Next.js build ID.
+ * GET /api/system/build-id: returns the Next.js build ID.
  *
  * Intentionally public (no auth). A wall learns the build id from its
  * heartbeat, and falls back to this endpoint when the heartbeat is refused.

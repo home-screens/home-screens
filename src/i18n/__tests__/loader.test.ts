@@ -25,7 +25,7 @@ describe('loadNamespace', () => {
     expect(dict).toEqual({ hello: 'Hi' });
     expect(fetchSpy).toHaveBeenCalledTimes(1);
 
-    // Second call hits the cache — fetch shouldn't fire again.
+    // Second call hits the cache: fetch shouldn't fire again.
     const cached = await loadNamespace('en-US', 'core');
     expect(cached).toEqual({ hello: 'Hi' });
     expect(fetchSpy).toHaveBeenCalledTimes(1);
@@ -153,7 +153,7 @@ describe('registerPluginNamespace', () => {
 
   it('accepts every shape PLUGIN_ID_PATTERN (canonical) accepts', () => {
     // The canonical validator in `src/lib/plugin-utils.ts` accepts
-    // alphanumerics, underscore and hyphen — case-insensitive. The
+    // alphanumerics, underscore and hyphen, case-insensitive. The
     // i18n-side check must agree so a legitimately-installed plugin can
     // register translations.
     expect(() => registerPluginNamespace('my-plugin', 'en-US', {})).not.toThrow();

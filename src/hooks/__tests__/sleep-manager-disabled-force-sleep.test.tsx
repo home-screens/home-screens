@@ -7,8 +7,8 @@ import type { SleepSettings } from '@/types/config';
 
 /**
  * `sleep.enabled` governs the *automatic* idle/schedule machinery only. A
- * display can still be put to sleep explicitly — by a rule's `sleep` action,
- * the remote sleep command, or a display-control module — and every recovery
+ * display can still be put to sleep explicitly, by a rule's `sleep` action,
+ * the remote sleep command, or a display-control module, and every recovery
  * path has to keep working when the setting is off.
  *
  * The regression: with sleep disabled, `forceSleep()` set displayState to
@@ -76,7 +76,7 @@ describe('useSleepManager with sleep settings disabled', () => {
     const { result } = renderHook(() => useSleepManager(SLEEP_OFF, undefined));
 
     // Well past dimAfterMinutes + sleepAfterMinutes. The automatic machinery
-    // must stay disabled — that is what `enabled: false` is actually for.
+    // must stay disabled; that is what `enabled: false` is actually for.
     await act(async () => { await vi.advanceTimersByTimeAsync(30 * 60_000); });
 
     expect(result.current.displayState).toBe('active');
@@ -90,7 +90,7 @@ describe('useSleepManager with sleep settings disabled', () => {
  * remount. Removing the `!enabled` short-circuit in `dimOpacity` fixed the
  * explicit-sleep path but removed the only recovery from this transition, which
  * would have left an already-sleeping display dark with the setting switched
- * off — and many of these panels have no touchscreen to wake them.
+ * off, and many of these panels have no touchscreen to wake them.
  */
 describe('useSleepManager when sleep is switched off while asleep', () => {
   const SLEEP_ON: SleepSettings = {
@@ -122,7 +122,7 @@ describe('useSleepManager when sleep is switched off while asleep', () => {
     expect(result.current.displayState).toBe('asleep');
     expect(result.current.dimOpacity).toBe(1);
 
-    // User turns sleep off to keep the display on. No remount — just new props.
+    // User turns sleep off to keep the display on. No remount, just new props.
     await act(async () => { rerender({ s: SLEEP_OFF }); });
 
     expect(result.current.displayState).toBe('active');
@@ -149,7 +149,7 @@ describe('useSleepManager when sleep is switched off while asleep', () => {
     );
     act(() => { rerender({ s: SLEEP_OFF }); });
 
-    // The disable-transition reset must not defeat a later deliberate sleep —
+    // The disable-transition reset must not defeat a later deliberate sleep:
     // it keys off `enabled` changing, which does not happen here.
     act(() => { result.current.forceSleep(); });
     expect(result.current.displayState).toBe('asleep');

@@ -35,7 +35,7 @@ const MULTI = {
   displays: [{ id: 'kitchen', name: 'Kitchen', screens: [] }],
 };
 
-const LEGACY = {
+const SINGLE_DISPLAY = {
   screens: [],
   settings: { sleep: { enabled: true, panelPowerOff: true } },
 };
@@ -82,10 +82,10 @@ describe('GET /api/display/power-state', () => {
     expect(await (await GET(req('?display=kitchen'))).json()).toEqual({ power: 'on' });
   });
 
-  it('reads the legacy default slot for main when no registry exists', async () => {
+  it('reads the default slot for main when no registry exists', async () => {
     // The hub's own browser reports with no displayId in single-display mode;
     // the hub Pi's agent asks as `main`.
-    vi.mocked(readConfig).mockResolvedValue(LEGACY as never);
+    vi.mocked(readConfig).mockResolvedValue(SINGLE_DISPLAY as never);
     setDisplayStatus(asleepStatus());
 
     expect(await (await GET(req('?display=main'))).json()).toEqual({ power: 'off' });
@@ -148,7 +148,7 @@ describe('GET /api/display/power-state', () => {
 
   it('answers on when the config cannot be read', async () => {
     vi.mocked(readConfig).mockRejectedValue(new Error('disk'));
-    // Unreadable config: the adoption gate falls back to legacy semantics, so
+    // Unreadable config: the adoption gate falls back to single-display semantics, so
     // `main` is still permitted and must land on the safe answer.
     expect(await (await GET(req('?display=main'))).json()).toEqual({ power: 'on' });
   });

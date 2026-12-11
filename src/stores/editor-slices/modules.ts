@@ -74,7 +74,7 @@ export function createModuleSlice(
         ? getActiveDimensions(cfg, state.selectedDisplayId)
         : { width: DEFAULT_DISPLAY_WIDTH, height: DEFAULT_DISPLAY_HEIGHT };
       const size = addedModuleSize(def, dims);
-      // No drop point (palette click / Enter) — take the next free spot on the
+      // No drop point (palette click / Enter): take the next free spot on the
       // target screen so the new module never lands hidden under another one.
       // A drop point is held inside the canvas for the box actually placed.
       const resolvedPosition = addsAtOrigin(def)

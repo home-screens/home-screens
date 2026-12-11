@@ -140,7 +140,7 @@ const { GET: cachedGET, cache } = cachedProxyRoute<CalendarPayload, CalendarPara
       );
     }
 
-    // Fetch the four source families concurrently — each already isolates
+    // Fetch the four source families concurrently: each already isolates
     // its own sources internally, so one slow ICS feed must not stall the
     // Google/iCloud round trips. A family is "ok" only when at least one of
     // its sources actually succeeded (the fetchers isolate per-source
@@ -152,7 +152,7 @@ const { GET: cachedGET, cache } = cachedProxyRoute<CalendarPayload, CalendarPara
     const NO_FAMILY: FamilyOutcome = { events: [], results: [], ok: false };
 
     // One shape for every family: fetch, substitute saved events on BOTH the
-    // success and failure paths (withSavedEvents must run on both — that
+    // success and failure paths (withSavedEvents must run on both; that
     // invariant lives here rather than in four hand-written copies), and on
     // a family-level throw (auth, network) fail every source in it. The
     // thrown error reaches `failAll` so a family can classify it.
@@ -223,7 +223,7 @@ const { GET: cachedGET, cache } = cachedProxyRoute<CalendarPayload, CalendarPara
     ];
 
     // If every attempted source failed AND nothing could be substituted from
-    // the saved events, return an error instead of caching empty —
+    // the saved events, return an error instead of caching empty:
     // useFetchData keeps the last-good body on a failed response. When saved
     // events exist, the 200 payload is the richer answer: accurate per-source
     // statuses plus the kept rows the display badges as not updating. A
@@ -253,7 +253,7 @@ const { GET: cachedGET, cache } = cachedProxyRoute<CalendarPayload, CalendarPara
     // The safety cap is deliberately not a user setting: a small "max
     // events" once scaled into the grid fetch and silently truncated month
     // grids to the nearest few days. Upcoming-first budgeting only when the
-    // cap is exceeded — see budgetEvents for the three-bucket policy.
+    // cap is exceeded. See budgetEvents for the three-bucket policy.
     const pauseWhileAsleep = calendarIds.length > 0 && (await googleCalendarTokenStore.getMode()) === 'hosted';
     const editable = await editableCalendars(eventEntry, calendarIds, icloudSources.map((s) => s.id));
     return {

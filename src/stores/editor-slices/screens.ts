@@ -80,7 +80,7 @@ export function createScreenSlice(
       const screens = activeScreens.filter((s) => s.id !== id);
 
       // Apply the screen removal first, then cascade-prune any dangling
-      // references. Ordering matters — the pruner scans whatever config it's
+      // references. Ordering matters: the pruner scans whatever config it's
       // handed, so swapping these would overwrite the removal with the
       // stale pre-removal display list. Centralising the cascade in
       // `pruneDanglingScreenRefs` keeps the "where can a screen id live?"

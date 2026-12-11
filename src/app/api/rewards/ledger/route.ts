@@ -16,7 +16,7 @@ export const dynamic = 'force-dynamic';
 // and a grown-up's reasons, which the same view already shows.
 
 /**
- * GET ?member=<id> — every ticket move for one person, newest first, with the
+ * GET ?member=<id>: every ticket move for one person, newest first, with the
  * thirty-day totals. Built on the server from the completions, the chore
  * list, the redemptions and the adjustments, so every phone adds the same
  * rows up the same way.

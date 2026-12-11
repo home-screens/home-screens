@@ -17,14 +17,14 @@ interface UseUpdateNotificationOptions {
   fetchFn?: FetchFn;
   /** Re-check version + dismissal state on this interval (ms). Defaults to 3_600_000 (1 hour). */
   pollIntervalMs?: number;
-  /** Mirrors the user's updateChannel setting — defaults to 'stable'. */
+  /** Mirrors the user's updateChannel setting: defaults to 'stable'. */
   channel?: UpdateChannel;
 }
 
 interface UseUpdateNotificationResult {
   shouldShow: boolean;
   latestVersion: string | null;  // e.g. "1.6.0" (no v prefix)
-  latestTag: string | null;       // e.g. "v1.6.0" — what we persist on dismiss
+  latestTag: string | null;       // e.g. "v1.6.0", what we persist on dismiss
   currentVersion: string | null;
   handleDismiss: () => void;      // optimistic; POSTs in the background
 }
@@ -40,8 +40,8 @@ export function useUpdateNotification({
   const upgradingHere = useUpgradeActivityStore((s) => s.active);
 
   // Poll version + dismissal together so:
-  //  (1) a newly published tag re-surfaces after the user dismissed an older one
-  //      — the server-side lastDismissedVersion stays anchored to the old tag,
+  //  (1) a newly published tag re-surfaces after the user dismissed an older one:
+  //      the server-side lastDismissedVersion stays anchored to the old tag,
   //      so on the next tick latestTag !== lastDismissedVersion and the toast returns.
   //  (2) a dismissal on one surface (editor toast) propagates to the other
   //      (remote banner) within one poll tick.
@@ -114,7 +114,7 @@ export function useUpdateNotification({
     if (latestTag == null) return;
     // Optimistic: flip shouldShow immediately by mirroring what we expect the
     // server to persist. If the POST fails, the next poll will restore the
-    // server's previous value and the toast will return — which is the
+    // server's previous value and the toast will return, which is the
     // correct behavior since the user's intent didn't actually land.
     setLastDismissedVersion(latestTag);
     fetchFn('/api/system/update-notification', {

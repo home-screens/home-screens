@@ -24,7 +24,7 @@ export function createLayoutSlice(
     exportLayout: (options = {}) => {
       const { config, selectedDisplayId } = get();
       if (!config) return;
-      // A per-display export in multi-display mode, the global pool in legacy.
+      // A per-display export in multi-display mode, the global pool in single-display mode.
       const tempConfig = activeDisplayView(config, selectedDisplayId);
       const layout = createLayoutExport(tempConfig, options);
       const slug = dashSlug(options.name ?? 'my-layout');
@@ -58,7 +58,7 @@ export function createLayoutSlice(
         // any applyVisual settings/profile changes forward on the root config.
         //
         // In multi-display mode, preserve the ORIGINAL global displayWidth/Height
-        // when writing updated.settings back — the temp-config shim set those
+        // when writing updated.settings back: the temp-config shim set those
         // fields to the active display's dims so importLayoutCore could scale
         // modules against the right canvas, but writing those per-display dims
         // onto the root config would silently corrupt the global fallback for
@@ -83,7 +83,7 @@ export function createLayoutSlice(
 
         // Imported profiles land where this display actually reads them:
         // the display's owned `profiles` list when it has one, else the
-        // legacy root pool. Writing display-scoped profiles to the root
+        // root pool. Writing display-scoped profiles to the root
         // pool would save dead config nothing reads (getDisplayProfiles
         // prefers the owned list).
         let merged: ScreenConfiguration;
@@ -116,7 +116,7 @@ export function createLayoutSlice(
 
         // Replace mode swaps the screen list wholesale but leaves the display's
         // rules untouched, so any `showScreen` rule still points at a now-gone
-        // screen id — which `validateDisplayRules` rejects, making the config
+        // screen id, which `validateDisplayRules` rejects, making the config
         // unsaveable. Blank those targets the same way a screen deletion does,
         // reusing `pruneDanglingScreenRefs` per removed id. Add mode removes
         // nothing except the replaced empty screen, pruned the same way.

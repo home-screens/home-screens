@@ -23,7 +23,7 @@ import TallSheet from './TallSheet';
 
 interface MealsSettingsSheetProps {
   settings: MealSettings;
-  /** Household GlobalSettings.timeFormat — previews what "follow" resolves to */
+  /** Household GlobalSettings.timeFormat: previews what "follow" resolves to */
   globalTimeFormat: TimeFormat;
   /** Mealie's address and key are saved, so the plan can be switched to it. */
   mealieConnected: boolean;

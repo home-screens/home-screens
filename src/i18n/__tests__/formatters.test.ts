@@ -14,7 +14,7 @@ import {
 
 describe('formatDateSync', () => {
   // Use a fixed timestamp so the test is deterministic regardless of TZ.
-  // 2024-03-04 10:30 UTC is a Monday — keeps weekday strings stable.
+  // 2024-03-04 10:30 UTC is a Monday: keeps weekday strings stable.
   const fixed = new Date('2024-03-04T10:30:00Z');
 
   it('en-US: "EEEE, MMMM d" → "Monday, March 4"', () => {
@@ -112,8 +112,8 @@ describe('formatRelativeTime', () => {
 
   it('returns the German "jetzt" for the same instant in de-DE', async () => {
     // Preload so the test is deterministic regardless of where it runs in
-    // the suite. `Intl.RelativeTimeFormat` is part of the platform — no
-    // date-fns dependency needed — but the preload also covers any future
+    // the suite. `Intl.RelativeTimeFormat` is part of the platform (no
+    // date-fns dependency needed) but the preload also covers any future
     // formatter that does need the locale bundle warmed up.
     const t = Date.now();
     expect(formatRelativeTime(t, t, { locale: 'de-DE' })).toBe('jetzt');

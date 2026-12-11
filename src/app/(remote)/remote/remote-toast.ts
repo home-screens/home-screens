@@ -6,7 +6,7 @@ import { UNDO_WINDOW_MS } from '@/lib/undo-window';
 /**
  * One-line confirmations for the family remote ("Alert sent to Kitchen",
  * "Kitchen didn't respond"). A module-level store rather than context so any
- * component — a sheet, a card, a tab — can announce an outcome without
+ * component (a sheet, a card, a tab) can announce an outcome without
  * threading a callback through the tree. Only the newest toast shows; a
  * second announcement replaces the first rather than stacking.
  */

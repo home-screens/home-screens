@@ -2,7 +2,7 @@
  * Server-only helper that builds the inlined translation blob for the
  * display route.
  *
- * The display route ships a fully server-rendered first paint — there is
+ * The display route ships a fully server-rendered first paint: there is
  * no editor / config form to lazily request translations from. Inlining
  * the merged dictionary into the document `<head>` lets the
  * `<I18nProvider blob={...}>` hydrate the loader cache before the first
@@ -23,12 +23,12 @@ const log = logger('i18n');
 // (`.`, `/`, `\`) that would let an attacker traverse outside
 // `src/translations`. Rejected tags fall through to the fallback locale
 // rather than throwing, since the only path that hits this is a
-// server-rendered layout — the route MUST always produce a usable blob.
+// server-rendered layout: the route MUST always produce a usable blob.
 const VALID_LOCALE_RE = /^[a-zA-Z]{1,8}(-[a-zA-Z0-9]{1,8})*$/;
 
 /**
- * Build the namespace blob for `locale`. Returns `{ <namespace>: <dict>, ... }`
- * — the same shape `<I18nProvider blob={...}>` accepts, so the caller can
+ * Build the namespace blob for `locale`. Returns `{ <namespace>: <dict>, ... }`,
+ * the same shape `<I18nProvider blob={...}>` accepts, so the caller can
  * pass it through unchanged.
  *
  * Rejects `locale` strings that don't match the BCP-47-ish guard above

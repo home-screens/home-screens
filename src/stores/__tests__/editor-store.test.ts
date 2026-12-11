@@ -1473,8 +1473,8 @@ describe('editor store', () => {
       expect(kitchen.screens).toEqual([]);
     });
 
-    it('auto-migrates the legacy profile pool onto Main on first addDisplay', () => {
-      // Multi-display mode always has per-display owned profiles — there is
+    it('auto-migrates the single-display profile pool onto Main on first addDisplay', () => {
+      // Multi-display mode always has per-display owned profiles: there is
       // no runtime "switch to per-display profiles" choice. The bootstrap
       // path must deep-clone `config.profiles` onto Main's own list so the
       // hub's existing profile layout keeps working and isn't mirrored on
@@ -1549,9 +1549,9 @@ describe('editor store', () => {
       expect(kitchen.activeProfile).toBeUndefined();
     });
 
-    it('auto-migrates legacy config.rules onto the seeded Main on first addDisplay', () => {
+    it('auto-migrates single-display config.rules onto the seeded Main on first addDisplay', () => {
       // Rules follow the same seed path as screens/profiles: without this the
-      // legacy config.rules would be stranded (getActiveRules reads
+      // single-display config.rules would be stranded (getActiveRules reads
       // display.rules once displays exist) and stop firing on the hub kiosk.
       const store = useEditorStore;
       const config = makeConfig({
@@ -1586,7 +1586,7 @@ describe('editor store', () => {
       store.setState({ selectedDisplayId: 'main' });
       store.getState().updateRule('r1', { name: 'Renamed' });
 
-      // The stranded legacy pool keeps its original name; main owns its clone.
+      // The stranded root pool keeps its original name; main owns its clone.
       expect(store.getState().config!.rules?.[0].name).toBe('Doorbell');
       const main = store.getState().config!.displays!.find((d) => d.id === 'main')!;
       expect(main.rules?.[0].name).toBe('Renamed');
@@ -1718,7 +1718,7 @@ describe('editor store', () => {
     it('deletes a key when the value is explicitly undefined (reset-to-inherited)', () => {
       // This is how "Reset to inherited" reaches the data layer: the form
       // sends `undefined` for the field, which we must NOT spread into
-      // display.settings as-is — otherwise the merged GlobalSettings would
+      // display.settings as-is, otherwise the merged GlobalSettings would
       // carry an `undefined` override that shadows the global value with
       // `undefined`. Delete the key so the shallow merge falls through.
       const store = useEditorStore;
@@ -1740,7 +1740,7 @@ describe('editor store', () => {
     });
 
     it('removes display.settings entirely when the last override is cleared', () => {
-      // Keeps the on-disk JSON clean — no empty `settings: {}` left behind.
+      // Keeps the on-disk JSON clean: no empty `settings: {}` left behind.
       const store = useEditorStore;
       const config = makeConfig({
         displays: [{
@@ -1773,7 +1773,7 @@ describe('editor store', () => {
       expect(displays[0].settings).toBeUndefined();
     });
 
-    it('does nothing in legacy single-display mode (no displays array)', () => {
+    it('does nothing in single-display mode (no displays array)', () => {
       const store = useEditorStore;
       const config = makeConfig();
       store.setState({ config, isDirty: false });
@@ -1820,8 +1820,8 @@ describe('editor store', () => {
     });
 
     it('collapses to undefined when the last display is removed', () => {
-      // Removing the last display must not leave `displays: []` behind —
-      // that would promote a legacy single-display config into an empty
+      // Removing the last display must not leave `displays: []` behind:
+      // that would promote a single-display config into an empty
       // multi-display state that later code could misinterpret.
       const store = useEditorStore;
       const config = makeConfig({
@@ -1838,7 +1838,7 @@ describe('editor store', () => {
       // The hub Pi's main display is the source of the original
       // single-display layout (auto-created from `config.screens` on first
       // multi-display bootstrap). Removing it would orphan those screens
-      // and reset the hub kiosk to an unadopted state — the store layer
+      // and reset the hub kiosk to an unadopted state: the store layer
       // hard-blocks the call so a stray UI button or test can't trigger it.
       const store = useEditorStore;
       const config = makeConfig({
@@ -1858,7 +1858,7 @@ describe('editor store', () => {
   });
 
   describe('multi-display: getActiveDimensions reads from DisplayNode after main normalization', () => {
-    // Main is no longer "special" — its dimensions live on the DisplayNode
+    // Main is no longer "special": its dimensions live on the DisplayNode
     // just like every other display. The `getActiveDimensions` helper
     // already preferred the per-display field over globals, so this test
     // pins the post-normalization expectation: editing main's display node
@@ -1946,9 +1946,9 @@ describe('editor store', () => {
       store.getState().removeProfile('day');
 
       const displays = store.getState().config!.displays!;
-      // activeProfile was 'day' on kitchen — should now be undefined
+      // activeProfile was 'day' on kitchen: should now be undefined
       expect(displays[0].activeProfile).toBeUndefined();
-      // bedroom had 'night' — should be untouched
+      // bedroom had 'night': should be untouched
       expect(displays[1].activeProfile).toBe('night');
     });
   });
@@ -2075,7 +2075,7 @@ describe('editor store', () => {
       // Start save (don't await yet)
       const savePromise = store.getState().saveConfig();
 
-      // While save is in flight, mutate the config — this creates a new object reference
+      // While save is in flight, mutate the config: this creates a new object reference
       store.getState().updateSettings({ rotationIntervalMs: 99999 });
 
       // The config reference is now different from the snapshot taken before the save
@@ -2110,20 +2110,20 @@ describe('editor store', () => {
       // Attempt a second save while the first is in flight. The contract
       // (relied on by every modal that closes after `await saveConfig()`):
       // the returned promise must resolve only AFTER the run that includes
-      // this caller's mutation actually completes — not immediately.
+      // this caller's mutation actually completes, not immediately.
       let secondSettled = false;
       const secondSave = store.getState().saveConfig().then(() => { secondSettled = true; });
 
       // Still only the first fetch is in flight at this point.
       expect(fetchMock).toHaveBeenCalledOnce();
 
-      // Drain microtasks to confirm secondSave has NOT settled yet — its
+      // Drain microtasks to confirm secondSave has NOT settled yet: its
       // promise is wired to the queued re-save, which can't run until the
       // first save completes.
       await new Promise<void>((resolve) => queueMicrotask(resolve));
       expect(secondSettled).toBe(false);
 
-      // Resolve the first save — this unblocks its `finally`, which queues
+      // Resolve the first save: this unblocks its `finally`, which queues
       // a microtask that fires the coalesced re-save.
       fetchResolvers[0]();
       await firstSave;
@@ -2135,7 +2135,7 @@ describe('editor store', () => {
       expect(fetchMock).toHaveBeenCalledTimes(2);
       expect(store.getState().isSaving).toBe(true);
 
-      // secondSave still hasn't resolved — its mutation is in flight now.
+      // secondSave still hasn't resolved: its mutation is in flight now.
       expect(secondSettled).toBe(false);
 
       // Resolve the re-save and wait for everything to settle.
@@ -2161,7 +2161,7 @@ describe('editor store', () => {
       const firstSave = store.getState().saveConfig();
 
       // Mutate the config WHILE the first save is in flight and the
-      // mutation must be visible in the re-save's PUT body — that's the
+      // mutation must be visible in the re-save's PUT body: that's the
       // entire point of the coalescing mechanism.
       store.getState().updateSettings({ rotationIntervalMs: 12345 });
 
@@ -2214,7 +2214,7 @@ describe('editor store', () => {
 
       // The three coalesced callers fire exactly ONE re-save, not three.
       expect(fetchMock).toHaveBeenCalledTimes(2);
-      // None have settled yet — they're all chained to the re-save.
+      // None have settled yet: they're all chained to the re-save.
       expect(settled).toEqual([false, false, false]);
 
       fetchResolvers[1]();
@@ -2238,7 +2238,7 @@ describe('editor store', () => {
       const firstSave = store.getState().saveConfig();
       const secondSave = store.getState().saveConfig();
 
-      // First save fails — it should still trigger the coalesced re-save
+      // First save fails: it should still trigger the coalesced re-save
       // through the `finally` block, and the second caller's promise must
       // be settled by the re-save's outcome (not the first save's error).
       fetchResolvers[0](false);
@@ -2248,7 +2248,7 @@ describe('editor store', () => {
       await new Promise<void>((resolve) => queueMicrotask(resolve));
       expect(fetchMock).toHaveBeenCalledTimes(2);
 
-      // Re-save succeeds — second caller resolves cleanly.
+      // Re-save succeeds: second caller resolves cleanly.
       fetchResolvers[1](true);
       await expect(secondSave).resolves.toBeUndefined();
       expect(store.getState().isSaving).toBe(false);
@@ -2268,7 +2268,7 @@ describe('editor store', () => {
       const firstSave = store.getState().saveConfig();
       const secondSave = store.getState().saveConfig();
 
-      // First save succeeds, re-save fails — the queued caller gets the
+      // First save succeeds, re-save fails: the queued caller gets the
       // re-save's failure (its mutation didn't land).
       fetchResolvers[0](true);
       await firstSave;
@@ -2289,7 +2289,7 @@ describe('editor store', () => {
       await expect(store.getState().saveConfig()).rejects.toThrow('Save failed: 500');
 
       const state = store.getState();
-      // isDirty was never cleared — save error should not lose unsaved changes
+      // isDirty was never cleared: save error should not lose unsaved changes
       expect(state.isDirty).toBe(true);
       expect(state.isSaving).toBe(false);
       expect(state.saveError).toBe('Failed to save');
@@ -2444,7 +2444,7 @@ describe('editor store', () => {
       await expect(store.getState().saveConfig()).rejects.toThrow();
       expect(store.getState().saveError).toBe('Failed to save');
 
-      // Second save succeeds — error should be cleared
+      // Second save succeeds: error should be cleared
       fetchMock.mockResolvedValueOnce({ ok: true, status: 200 });
       await store.getState().saveConfig();
       expect(store.getState().saveError).toBeNull();
@@ -2524,14 +2524,14 @@ describe('editor store', () => {
         });
       });
 
-      // Start first save — captures snapshot of config
+      // Start first save: captures snapshot of config
       const firstSave = store.getState().saveConfig();
 
       // Mutate config multiple times while save is in flight
       store.getState().updateSettings({ rotationIntervalMs: 11111 });
       store.getState().updateSettings({ rotationIntervalMs: 22222 });
 
-      // Attempt another save — coalesced into a re-save that will pick up
+      // Attempt another save: coalesced into a re-save that will pick up
       // the LATEST state (22222), not the snapshot (30000) the first save is
       // writing. Awaiting this should block until the re-save lands.
       const coalescedSave = store.getState().saveConfig();
@@ -2542,7 +2542,7 @@ describe('editor store', () => {
       // Drain the microtask + the recursive saveConfig's first await.
       await new Promise<void>((resolve) => queueMicrotask(resolve));
       await new Promise<void>((resolve) => queueMicrotask(resolve));
-      // Re-save's fetch is now in flight — resolve it.
+      // Re-save's fetch is now in flight: resolve it.
       fetchResolvers[1]();
       await coalescedSave;
 
@@ -2555,7 +2555,7 @@ describe('editor store', () => {
       expect(secondBody.settings.rotationIntervalMs).toBe(22222);
 
       // Config still holds the latest in-memory state, and isDirty is now
-      // false because the re-save actually persisted it — under the old
+      // false because the re-save actually persisted it: under the old
       // boolean-flag implementation this would have stayed dirty until an
       // unrelated trigger re-fired a save.
       expect(store.getState().config!.settings.rotationIntervalMs).toBe(22222);
@@ -2762,7 +2762,7 @@ describe('editor store', () => {
       ];
       store.setState({ config, isDirty: false });
 
-      // Move module A then style module B within same tick — different action keys
+      // Move module A then style module B within same tick: different action keys
       store.getState().moveModule('screen-1', 'mod-1', { x: 50, y: 50 });
       store.getState().updateModuleStyle('screen-1', 'mod-2', { opacity: 0.5 });
 
@@ -2779,7 +2779,7 @@ describe('editor store', () => {
         store.getState().addModule('screen-1', 'clock');
       }
 
-      // Undo all of them — future stack should be capped
+      // Undo all of them: future stack should be capped
       for (let i = 0; i < 55; i++) {
         store.getState().undo();
       }
@@ -2910,7 +2910,7 @@ describe('editor store', () => {
   describe('multi-display: removeDisplay re-resolves selectedScreenId', () => {
     it('points selectedScreenId at the new active display when the selected display is removed', () => {
       // Regression guard: the previously-selected screen was owned by the
-      // removed display and is unreachable — leaving selectedScreenId
+      // removed display and is unreachable: leaving selectedScreenId
       // pointing at it would leave the canvas blank until the user
       // manually clicks a tab.
       const store = useEditorStore;
@@ -2944,10 +2944,10 @@ describe('editor store', () => {
       expect(state.selectedModuleId).toBeNull();
     });
 
-    it('collapses to legacy mode and picks the global pool first screen when the last display is removed', () => {
+    it('collapses to single-display mode and picks the global pool first screen when the last display is removed', () => {
       const store = useEditorStore;
       const config = makeConfig({
-        // Legacy pool has a surviving screen that should be picked after
+        // The root pool has a surviving screen that should be picked after
         // the display collapses.
         screens: [{ id: 'legacy-1', name: 'L1', backgroundImage: '', modules: [] }],
         displays: [{
@@ -3005,8 +3005,8 @@ describe('editor store', () => {
       expect(displays).toHaveLength(1);
       expect(displays[0].id).toBe('main');
       expect(displays[0].screens?.map((s) => s.id)).toEqual(['s1', 's2']);
-      // Profile inheritance mirrors screen inheritance — Main owns a
-      // deep-cloned copy of the legacy pool.
+      // Profile inheritance mirrors screen inheritance: Main owns a
+      // deep-cloned copy of the root pool.
       expect(displays[0].profiles?.map((p) => p.id)).toEqual(['day']);
       expect(displays[0].activeProfile).toBe('day');
       // Rules inherit on the explicit-main path too (buildNewDisplay).
@@ -3022,7 +3022,7 @@ describe('editor store', () => {
       // Regression guard: importLayoutAction builds a temp-config shim
       // with the active display's dims so importLayoutCore can scale
       // modules correctly. Those per-display dims must NOT be written
-      // back onto config.settings — doing so would silently corrupt the
+      // back onto config.settings: doing so would silently corrupt the
       // global fallback for any display that still relies on it.
       const store = useEditorStore;
       const config = makeConfig({
@@ -3044,7 +3044,7 @@ describe('editor store', () => {
           },
         ],
       });
-      // Hub-level global dims — must survive the import below.
+      // Hub-level global dims: must survive the import below.
       config.settings.displayWidth = 1920;
       config.settings.displayHeight = 1080;
       store.setState({
@@ -3089,7 +3089,7 @@ describe('editor store', () => {
       const kitchen = state.config!.displays!.find((d) => d.id === 'kitchen')!;
       expect(kitchen.screens).toHaveLength(2);
       expect(kitchen.screens?.some((s) => s.id === 'k1')).toBe(true);
-      // The legacy global pool stays empty — nothing leaked into it.
+      // The global pool stays empty: nothing leaked into it.
       expect(state.config!.screens).toEqual([]);
       // Main's screens are untouched.
       const main = state.config!.displays!.find((d) => d.id === 'main')!;
@@ -3144,7 +3144,7 @@ describe('editor store', () => {
       const config = makeConfig({
         screens: [],
         // Root pool profile references a screen that does NOT belong to the
-        // kitchen display — it must never leak into a kitchen export.
+        // kitchen display: it must never leak into a kitchen export.
         profiles: [{ id: 'root-p', name: 'Root Pool', screenIds: ['legacy-1'] }],
         displays: [
           {
@@ -3221,7 +3221,7 @@ describe('editor store', () => {
 
     it('importLayoutAction lands imported profiles on the selected display, not the root pool', () => {
       // Regression: imported profiles were written to config.profiles, but
-      // getDisplayProfiles prefers the display's owned list — the import
+      // getDisplayProfiles prefers the display's owned list: the import
       // saved dead config nothing reads and the profiles "vanished".
       const store = useEditorStore;
       store.setState({
@@ -3285,7 +3285,7 @@ describe('editor store', () => {
   });
 
   describe('multi-display: getActiveScreens helper branches', () => {
-    it('returns config.screens when selectedDisplayId is null (legacy mode)', async () => {
+    it('returns config.screens when selectedDisplayId is null (single-display mode)', async () => {
       const mod = await import('@/lib/editor-multi-display');
       const config = makeConfig({
         screens: [{ id: 'g1', name: 'G1', backgroundImage: '', modules: [] }],
@@ -3418,7 +3418,7 @@ describe('editor store', () => {
     it('reorderProfiles targets display.profiles when the selected display owns profiles', () => {
       const store = useEditorStore;
       const config = makeConfig({
-        // Global pool reversed — if the wrong branch is taken, the
+        // Global pool reversed: if the wrong branch is taken, the
         // global pool would be reordered instead and this test would
         // observe that the owned profiles are unchanged.
         profiles: [
@@ -3480,7 +3480,7 @@ describe('editor store', () => {
           id: 'kitchen',
           name: 'Kitchen',
           screens: [{ id: 'k-s1', name: 'K1', backgroundImage: '', modules: [] }],
-          // No owned profiles — shared pool.
+          // No owned profiles: shared pool.
         }],
       });
       store.setState({ config, selectedDisplayId: 'kitchen' });

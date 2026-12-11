@@ -3,7 +3,7 @@
  *
  * Mocks `node:fs/promises` so we don't depend on the on-disk
  * `src/translations/` layout for any locale beyond what each test sets up.
- * Calls the exported `GET` directly with a synthetic `NextRequest` —
+ * Calls the exported `GET` directly with a synthetic `NextRequest`:
  * no real server, no Next runtime.
  */
 
@@ -69,7 +69,7 @@ describe('GET /api/i18n/[locale]', () => {
     seedFile('en-US', 'core', { hello: 'Hello', today: 'Today' });
     seedFile('en-US', 'modules', { weather: { sunny: 'Sunny' } });
     seedFile('en-US', 'editor', { title: 'Editor' });
-    // de-DE has core but not editor — used by the "missing namespace falls
+    // de-DE has core but not editor: used by the "missing namespace falls
     // back to en-US per-namespace" test.
     seedFile('de-DE', 'core', { hello: 'Hallo', today: 'Heute' });
   });
@@ -96,7 +96,7 @@ describe('GET /api/i18n/[locale]', () => {
   it('unknown locale (xx-YY) falls back silently to en-US', async () => {
     const { request, ctx } = makeRequest('xx-YY', 'ns=core');
     const res = await GET(request, ctx);
-    // No redirect — the body is the en-US dictionary served at 200.
+    // No redirect: the body is the en-US dictionary served at 200.
     expect(res.status).toBe(200);
     const body = await res.json();
     expect(body).toEqual({ core: { hello: 'Hello', today: 'Today' } });
@@ -140,13 +140,13 @@ describe('GET /api/i18n/[locale]', () => {
     expect(res.status).toBe(400);
     const body = await res.json();
     expect(body.error).toMatch(/Invalid namespace/);
-    // Must NOT half-serve — even though `core` is valid, the response
+    // Must NOT half-serve: even though `core` is valid, the response
     // shouldn't contain it.
     expect(body.core).toBeUndefined();
   });
 
   it('falls back per-namespace to en-US when the locale lacks the file', async () => {
-    // de-DE was seeded above with `core` only — `editor.json` doesn't exist
+    // de-DE was seeded above with `core` only: `editor.json` doesn't exist
     // for de-DE. The route should walk the fallback chain and serve the
     // en-US `editor` dictionary under the `editor` key.
     const { request, ctx } = makeRequest('de-DE', 'ns=editor');

@@ -67,7 +67,7 @@ export function createProfileSlice(
     setActiveProfile: (id: string | undefined) => {
       const { selectedDisplayId } = get();
       // withActiveProfile routes to display.activeProfile only when the display
-      // OWNS its profile list. Shared-pool displays and legacy single-display
+      // OWNS its profile list. Shared-pool displays and single-display
       // installs write to config.settings.activeProfile, which is what
       // ProfilesSection's read path checks for those cases.
       mutateConfig(

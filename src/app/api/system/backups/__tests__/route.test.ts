@@ -16,7 +16,7 @@ vi.mock('@/lib/auth', () => ({
   requireDisplayAuth: vi.fn(async () => {}),
 }));
 
-// execFile('bash', [script, action, ...args], opts, cb) — router keyed on action.
+// execFile('bash', [script, action, ...args], opts, cb): router keyed on action.
 const { execRouter, readFileMock, saveImportedConfigMock, access } = vi.hoisted(() => ({
   access: { depth: 0 },
   saveImportedConfigMock: vi.fn(),

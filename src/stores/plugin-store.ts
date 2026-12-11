@@ -33,7 +33,7 @@ interface PluginState {
    * Plugin-level settings keyed by lowercased pluginId. Refreshed wholesale
    * on every loadAllPlugins pass from the `/api/plugins/installed` payload,
    * and replaced WITHOUT a reload on settings-only changes (editor save in
-   * PluginSettingsSection, display poll diff in useLiveConfig) — settings
+   * PluginSettingsSection, display poll diff in useLiveConfig): settings
    * are deliberately excluded from the pluginHash so a save never remounts
    * plugins. Read by `__HS_SDK__.getPluginSettings` and PluginServiceLayer.
    */
@@ -54,7 +54,7 @@ interface PluginState {
 
   /**
    * Fetch installed plugins → load bundles → register in module registry.
-   * `surface` names the page mounting the load — the loader must not guess
+   * `surface` names the page mounting the load: the loader must not guess
    * it from the URL. The editor gets dev overrides + config migrations; its
    * Preview window gets the dev overrides only.
    * Resolves false when the reload was a no-op (installed-list fetch
@@ -81,7 +81,7 @@ interface PluginState {
   unregisterPlugin: (moduleType: string) => void;
   /**
    * Clear all plugins from reactive state and module registry.
-   * `preserveSharedState` keeps published shared-state keys alive — used by
+   * `preserveSharedState` keeps published shared-state keys alive: used by
    * the reload path so modules conditioned on a re-registered plugin's keys
    * don't blink out while its producer remounts. The reload path is then
    * responsible for clearing keys of plugins that are actually gone.
@@ -118,7 +118,7 @@ export const usePluginStore = create<PluginState>((set, get) => ({
         const { loadAllPlugins } = await import('@/lib/plugin-loader');
         let ok = await loadAllPlugins({ surface });
         // If a reload was requested during the load, run again to pick up
-        // changes — the LAST run's outcome is what callers care about.
+        // changes: the LAST run's outcome is what callers care about.
         if (reloadPending) {
           reloadPending = false;
           ok = await loadAllPlugins({ surface });
@@ -169,7 +169,7 @@ export const usePluginStore = create<PluginState>((set, get) => ({
     if (manifest) {
       sharedStateStore.clearKeysByPrefix(pluginStatePrefix(manifest.id));
       // Health entries have no TTL and no eviction, and the only thing that
-      // clears one is an `{ok:true}` report from the plugin — which an
+      // clears one is an `{ok:true}` report from the plugin, which an
       // uninstalled plugin can never send. Uninstalling during an outage left
       // "service unreachable" next to those conditions permanently.
       providerHealthStore.clear(manifest.id);

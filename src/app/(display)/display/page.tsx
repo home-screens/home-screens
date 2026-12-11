@@ -12,17 +12,17 @@ import { parseDisplaySearchParams, type DisplaySearchParams } from '@/lib/displa
 export const dynamic = 'force-dynamic';
 
 /**
- * Legacy single-display route. Behaves two ways depending on the config:
+ * Single-display route. Behaves two ways depending on the config:
  *
  * - **No `displays` array** → Renders the rotator with the full unfiltered
- *   config. This is the original behavior — single Pi, all screens, no
+ *   config. This is the original behavior: single Pi, all screens, no
  *   display IDs anywhere. Zero migration cost for existing users.
  *
  * - **`displays` configured** → Renders the main display (or first display)
  *   inline, passing the `displayId` so command polling targets the correct
  *   per-display queue. We avoid a server-side redirect here because
  *   Chromium `--app` mode creates a duplicate window when following a 307
- *   redirect with an RSC body — the `--app` URL opens one window and the
+ *   redirect with an RSC body: the `--app` URL opens one window and the
  *   redirect target opens another, causing both to drain the same command
  *   queue and silently swallow remote-control commands.
  */

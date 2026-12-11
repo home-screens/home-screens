@@ -36,11 +36,11 @@ export async function GET(request: NextRequest): Promise<NextResponse> {
     return NextResponse.json({ power: 'on' }, { headers: { 'Cache-Control': 'no-store' } });
   }
 
-  // Legacy single-display mode: the hub's own browser reports with no
+  // Single-display mode: the hub's own browser reports with no
   // displayId, so its status lives in the `__default__` slot, while the hub
   // Pi's agent (which has no DISPLAY_ID in kiosk.conf) asks as `main`.
-  const legacy = !config.displays || config.displays.length === 0;
-  const statusKey = legacy && displayId === MAIN_DISPLAY_ID ? undefined : displayId;
+  const singleDisplay = !config.displays || config.displays.length === 0;
+  const statusKey = singleDisplay && displayId === MAIN_DISPLAY_ID ? undefined : displayId;
 
   const applied = request.nextUrl.searchParams.get('applied');
   if (applied === 'on' || applied === 'off') {

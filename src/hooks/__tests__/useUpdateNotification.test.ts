@@ -307,7 +307,7 @@ describe('useUpdateNotification', () => {
       useUpdateNotification({ enabled: true, fetchFn })
     );
 
-    // v1.6.0 is available but only v1.5.0 was dismissed — shouldShow must be true
+    // v1.6.0 is available but only v1.5.0 was dismissed: shouldShow must be true
     await waitFor(() => expect(result.current.shouldShow).toBe(true));
   });
 
@@ -397,7 +397,7 @@ describe('useUpdateNotification', () => {
 
   it('picks up cross-surface dismissals on the next poll', async () => {
     // Simulates: the editor toast is open, but the user dismisses from the
-    // remote banner — the editor instance must suppress its toast within one
+    // remote banner: the editor instance must suppress its toast within one
     // poll tick rather than waiting for a full remount.
     const responses = {
       version: { ...VERSION_UPDATE_AVAILABLE },

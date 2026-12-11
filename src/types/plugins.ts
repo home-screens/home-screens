@@ -35,7 +35,7 @@ export interface PluginManifest {
   configSchema?: PluginConfigSchema;
   /**
    * Declarative schema for plugin-level settings (connection URLs, poll
-   * cadence) — values shared by every instance of the plugin, stored on the
+   * cadence): values shared by every instance of the plugin, stored on the
    * plugin's `installed.json` record rather than any module's config. The
    * editor renders it in the plugin manager with the same control renderer as
    * `configSchema`; values reach plugin code via `__HS_SDK__.getPluginSettings`
@@ -43,7 +43,7 @@ export interface PluginManifest {
    * ConfigSection can also write them inline (editor-only
    * `__HS_SDK__.setPluginSettings`, merge semantics) so connection setup can
    * live in the module panel without per-module storage. Secrets never go
-   * here — they stay in the manifest `secrets` declarations.
+   * here: they stay in the manifest `secrets` declarations.
    */
   settingsSchema?: PluginConfigSchema;
   exports: {
@@ -52,7 +52,7 @@ export interface PluginManifest {
     /**
      * Optional headless state-provider component. The host mounts one
      * instance per plugin (in `PluginServiceLayer`, alive across screen
-     * rotation) and hands it the demand-driven key set — every shared-state
+     * rotation) and hands it the demand-driven key set: every shared-state
      * key of this plugin's namespace referenced by any visibility condition
      * or Text-module token on the display. The component publishes exactly
      * those keys via `publishState` and renders null. Plugins that export
@@ -68,7 +68,7 @@ export interface PluginManifest {
      *   difference.
      *
      * - **Idle when empty.** The provider stays mounted even while
-     *   `demandedKeys` is empty — the host cannot unmount it on demand
+     *   `demandedKeys` is empty: the host cannot unmount it on demand
      *   shrinking to zero without skipping the clear pass above. Open
      *   connections and start polling only when `demandedKeys` is
      *   non-empty, and tear them down when it empties; a provider that
@@ -91,7 +91,7 @@ export interface PluginManifest {
   permissions?: PluginPermission[];
   /**
    * Config migrations to run when the plugin is updated, keyed by the version
-   * that *introduces* each change — rename a field in 1.1.0 and you key that
+   * that *introduces* each change: rename a field in 1.1.0 and you key that
    * migration `"1.1.0"`. Updating from `oldVersion` runs every entry above
    * `oldVersion` and up to and including `version`, in ascending order.
    *
@@ -105,7 +105,7 @@ export interface PluginManifest {
    * Optional translation dictionaries shipped with the plugin.
    *
    * Keys are BCP-47 tags (e.g. `"en-US"`, `"de-DE"`). Values are paths to a
-   * JSON dictionary file relative to the plugin root — so for a plugin
+   * JSON dictionary file relative to the plugin root, so for a plugin
    * installed at `data/plugins/my-plugin/` a value of
    * `"translations/de-DE.json"` resolves to
    * `data/plugins/my-plugin/translations/de-DE.json`.
@@ -117,14 +117,14 @@ export interface PluginManifest {
    * strings up. The dictionary supports the same nested + plural-form
    * shape as the host's built-in namespaces.
    *
-   * Absent or empty: backwards-compatible no-op — the plugin loads as
+   * Absent or empty: backwards-compatible no-op: the plugin loads as
    * before and `translate('plugin:<pluginId>.foo')` returns the raw key.
    */
   translations?: Record<string, string>;
   /**
    * Shared-state keys this plugin publishes via `__HS_SDK__.publishState`,
    * advertised so the editor's visibility-condition picker can offer them.
-   * Static keys only — the manifest is JSON. Config-driven keys (e.g. a
+   * Static keys only: the manifest is JSON. Config-driven keys (e.g. a
    * per-entity list) instead export a `deriveProvidedKeys(config)` function
    * from the IIFE bundle, which the loader passes to the module registry.
    */
@@ -137,11 +137,11 @@ export type PluginDataRequirement = 'location' | 'weather' | 'calendar';
  *  Most are transparency-only ('network', 'secrets', 'events', 'storage', 'oauth').
  *  'localNetwork' is RUNTIME-ENFORCED: without it, the proxy rejects URLs
  *  that resolve to RFC1918 / mDNS / link-local addresses. With it, the
- *  relaxed check is applied — still blocks loopback and cloud-metadata IPs. */
+ *  relaxed check is applied; still blocks loopback and cloud-metadata IPs. */
 export type PluginPermission = 'network' | 'secrets' | 'events' | 'storage' | 'localNetwork' | 'oauth';
 
 /**
- * Server-side auth adapter declaration. The host implements every flow —
+ * Server-side auth adapter declaration. The host implements every flow:
  * plugins never run server-side code; they declare which flow they need and
  * the host injects the resulting token into proxy requests.
  */
@@ -150,7 +150,7 @@ export type PluginAuth = OAuth2Auth | GarminAuth;
 /**
  * Named proprietary adapter for Garmin Connect's mobile SSO flow
  * (email/password + optional MFA → DI bearer tokens). No URLs, scopes, or
- * client credentials — the flow is fixed and implemented by the host
+ * client credentials: the flow is fixed and implemented by the host
  * (`src/lib/plugin-auth-garmin.ts`). Tokens are injected as an
  * `Authorization: Bearer` header on proxy requests to the plugin's
  * garmin.com allowedDomains entries.
@@ -229,7 +229,7 @@ export interface InstalledPlugin {
   installedAt: string;
   enabled: boolean;
   moduleType: string; // raw type from manifest (without "plugin:" prefix)
-  /** Set during update — the version being replaced, cleared after config migration */
+  /** Set during update: the version being replaced, cleared after config migration */
   previousVersion?: string;
   /** Where the plugin came from. Undefined ⇒ 'marketplace' (legacy entries). */
   source?: 'marketplace' | 'external';
@@ -237,7 +237,7 @@ export interface InstalledPlugin {
    * User opted into beta versions of this plugin (set when installing a beta
    * version, cleared when installing a stable one). Absent = stable channel.
    * Deliberately narrower than RegistryPlugin.channel / RegistryPluginVersion.channel
-   * (both `'stable' | 'beta'`) — an install record only ever needs to say
+   * (both `'stable' | 'beta'`): an install record only ever needs to say
    * "currently opted into beta" or not; there's no separate persisted 'stable'
    * state to represent.
    */
@@ -320,8 +320,8 @@ export interface StateKeyDescriptor {
 /**
  * Optional plugin export (conventional named export, resolved from the IIFE
  * bundle like `deriveProvidedKeys`): search everything the plugin can publish,
- * in friendly terms, for the editor's condition-builder combobox. Editor-only
- * — never called on the display path. Implementations should serve results
+ * in friendly terms, for the editor's condition-builder combobox. Editor-only,
+ * never called on the display path. Implementations should serve results
  * from a short-TTL cache (the editor debounces but a keystroke burst still
  * fans out) and must tolerate being called with an empty query (return the
  * most useful `limit` keys). Errors/timeouts degrade to the static
@@ -331,7 +331,7 @@ export interface StateKeyDescriptor {
  * a complete prefixed bus key (`plugin:<id>:<rest>`) as the query to resolve
  * a committed condition back to its descriptor (`useStateKeySearch`'s
  * lookupDescriptor). Implementations must match on the bus key itself, not
- * just friendly labels — a label-only fuzzy matcher silently costs users the
+ * just friendly labels: a label-only fuzzy matcher silently costs users the
  * enum value select and unit hints on every saved condition.
  */
 export type SearchStateKeys = (
@@ -349,14 +349,14 @@ export type SearchStateKeys = (
  * BOUNDARY: a provider only receives plugin-level `settings`, never module
  * instance config. Plugins whose keys can only be resolved from per-module
  * config (each instance names its own endpoint or dataset) cannot implement
- * this contract — that category should keep using `backgroundProvider`
+ * this contract; that category should keep using `backgroundProvider`
  * instances plus `deriveProvidedKeys(config)`, which remain fully supported.
  * Do not contort the key grammar to smuggle per-module config through
  * `demandedKeys`.
  */
 export interface StateProviderProps {
   /** Deduped, sorted, referentially stable across renders when unchanged.
-   *  May be empty — the provider stays mounted and must idle, not poll. */
+   *  May be empty: the provider stays mounted and must idle, not poll. */
   demandedKeys: string[];
   /** Plugin-level settings (manifest `settingsSchema` values). */
   settings: Record<string, unknown>;
@@ -377,7 +377,7 @@ export interface PluginError {
  * layout so the editor store stays out of the display bundle.
  *
  * That split used to live only in prose, with the object typed as
- * `Record<string, unknown>` — so nothing caught a member added to one surface
+ * `Record<string, unknown>`, so nothing caught a member added to one surface
  * only, renamed, or given a different signature, and the failure surfaced as a
  * TypeError inside a third-party bundle at runtime. Declaring it here makes the
  * display/editor split a property of the type instead.

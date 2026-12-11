@@ -5,7 +5,7 @@
  * caches them in a module-level `Map`, and de-duplicates concurrent requests
  * for the same `(locale, namespace)` pair.
  *
- * The server can also pre-seed the cache via `hydrateFromBlob` — this is how
+ * The server can also pre-seed the cache via `hydrateFromBlob`: this is how
  * the display route avoids a roundtrip on first paint.
  */
 
@@ -27,7 +27,7 @@ const cacheKey = (locale: string, namespace: string): CacheKey => `${locale}:${n
  * Fetch (and cache) a single namespace dictionary for `locale`.
  *
  * Resolves with an empty object on network/parse failure rather than
- * rejecting — the caller's existing fallback chain handles missing data.
+ * rejecting: the caller's existing fallback chain handles missing data.
  * Every read has a deadline, so one the hub never answers ends and leaves
  * the in-flight map instead of every later load joining it.
  *
@@ -36,8 +36,8 @@ const cacheKey = (locale: string, namespace: string): CacheKey => `${locale}:${n
  * namespace)` key. Subsequent calls for the same pair short-circuit with
  * the cached value rather than re-issuing the doomed network request and
  * walking the fallback chain again. There is no public "force reload"
- * path; if a test (or the runtime) needs to re-issue the load — e.g. after
- * the underlying file was added — call `__resetLoaderForTests()` to drop
+ * path; if a test (or the runtime) needs to re-issue the load, e.g. after
+ * the underlying file was added, call `__resetLoaderForTests()` to drop
  * the cache.
  */
 export async function loadNamespace(locale: string, namespace: string): Promise<Dictionary> {
@@ -123,7 +123,7 @@ export function getCachedNamespace(locale: string, namespace: string): Dictionar
  * `weather`).
  *
  * Plugin IDs must match the canonical `PLUGIN_ID_PATTERN` (alphanumeric,
- * underscore, hyphen — case-insensitive). Anything else throws so bugs in
+ * underscore, hyphen, case-insensitive). Anything else throws so bugs in
  * the loader surface loudly rather than silently corrupting the namespace
  * cache (a `.` or `/` in a plugin ID would, for example, masquerade as a
  * sub-namespace or path segment).
@@ -135,7 +135,7 @@ export function registerPluginNamespace(
 ): void {
   if (typeof pluginId !== 'string' || !PLUGIN_ID_PATTERN.test(pluginId)) {
     throw new Error(
-      `registerPluginNamespace: invalid pluginId "${pluginId}" — `
+      `registerPluginNamespace: invalid pluginId "${pluginId}": `
       + 'must match /^[a-z0-9_-]+$/i (no dots, slashes, or whitespace).',
     );
   }
@@ -189,7 +189,7 @@ export function revalidateLoaderCache(locale?: string): void {
   }
 }
 
-/** @internal — for tests only. Drops every cached and pending request. */
+/** @internal, for tests only. Drops every cached and pending request. */
 export function __resetLoaderForTests(): void {
   CACHE.clear();
   PENDING.clear();

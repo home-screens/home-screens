@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useSyncExternalStore } from 'react';
 import { editorFetch, isSessionExpired } from '@/lib/editor-fetch';
 
-/** How long a fetched status stays fresh — hooks mounting inside this window
+/** How long a fetched status stays fresh: hooks mounting inside this window
  *  reuse the cached result instead of issuing another GET. */
 const SECRET_STATUS_TTL_MS = 15_000;
 
@@ -14,7 +14,7 @@ export interface SecretStatusResult {
   /** Configured flag per secret key ({} until the first response lands). */
   status: Record<string, boolean>;
   /** True only until the first response or failure ever lands. Once any
-   *  response has arrived, later refetches update in place — consumers'
+   *  response has arrived, later refetches update in place: consumers'
    *  loading UIs never re-enter. */
   loading: boolean;
   /** True when the most recent request failed (the last good status, if any,
@@ -22,7 +22,7 @@ export interface SecretStatusResult {
   error: boolean;
   /** True once any successful response has landed. During a later failed
    *  refetch (`error` true) `status` still holds that last good snapshot,
-   *  so consumers should keep trusting it — treat only
+   *  so consumers should keep trusting it: treat only
    *  `error && !hasStatus` as "status unknown". */
   hasStatus: boolean;
   refetch: () => void;
@@ -64,14 +64,14 @@ function statusEqual(a: Record<string, boolean>, b: Record<string, boolean>): bo
 }
 
 function markFailed(): void {
-  // Repeated failures keep the same state object — no listener churn — and
+  // Repeated failures keep the same state object (no listener churn) and
   // the last good status (if any) stays in place under the error flag.
   if (!state.responded || !state.error) setState({ ...state, responded: true, error: true });
 }
 
 function refresh(force: boolean): void {
   if (inFlight) {
-    // A forced refresh during an in-flight request must not be dropped — the
+    // A forced refresh during an in-flight request must not be dropped: the
     // in-flight response may predate the write that triggered it.
     if (force) inFlight.then(() => refresh(true));
     return;
@@ -91,7 +91,7 @@ function refresh(force: boolean): void {
         }
         // Only a success refreshes the TTL: a failure must not serve an
         // authoritative empty status to consumers mounting inside the
-        // window — they should get to retry.
+        // window: they should get to retry.
         fetchedAt = Date.now();
       } else {
         markFailed();
@@ -114,7 +114,7 @@ export function __resetSecretStatusForTests(): void {
 
 /**
  * Configured/not-configured status for every API key, from `GET /api/secrets`
- * (booleans only — the endpoint never returns secret values). The one shared
+ * (booleans only: the endpoint never returns secret values). The one shared
  * read path for secret status; writes stay in `SecretField`.
  *
  * Pass `enabled: false` to opt a consumer out (e.g. a modal mode that never

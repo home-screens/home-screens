@@ -62,7 +62,7 @@ export function createRuleSlice(
 
     copyRuleToDisplay: (ruleId: string, targetDisplayId: string) => {
       const { config, selectedDisplayId } = get();
-      // Multi-display only — legacy single-display installs have nowhere to copy.
+      // Multi-display only: single-display installs have nowhere to copy.
       if (!config?.displays) return;
       const source = getActiveRules(config, selectedDisplayId).find((r) => r.id === ruleId);
       if (!source || !config.displays.some((d) => d.id === targetDisplayId)) return;
@@ -76,7 +76,7 @@ export function createRuleSlice(
           clone.action = { ...clone.action, screenId: '' };
         }
         // The guards above ensure the target display exists, so withRules
-        // writes to its rules list, never the legacy fallback.
+        // writes to its rules list, never the single-display fallback.
         return {
           config: withRules(cfg, targetDisplayId, (rules) => [...rules, clone]),
         };

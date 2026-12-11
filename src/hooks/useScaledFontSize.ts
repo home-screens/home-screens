@@ -9,8 +9,8 @@ import { resolveTextScale } from '@/lib/module-style';
  * Scales a font size off the container's height, tracked with a callback ref.
  *
  * The callback ref is load-bearing. A module that paints a loading or empty
- * branch before its real tree — weather is always in one on its first paint,
- * news whenever its feeds are still in flight — attaches this element on a
+ * branch before its real tree (weather is always in one on its first paint,
+ * news whenever its feeds are still in flight) attaches this element on a
  * later render than the one that mounts the module. An effect-attached
  * RefObject never sees that: the effect runs once, while the element does not
  * exist yet, and nothing re-runs it, so the size stayed at the raw style font

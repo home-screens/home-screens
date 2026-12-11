@@ -2,7 +2,7 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { NextRequest } from 'next/server';
 
 // ---------------------------------------------------------------------------
-// Mocks — must be declared before importing the route handler
+// Mocks: must be declared before importing the route handler
 // ---------------------------------------------------------------------------
 
 vi.mock('@/lib/auth', () => ({
@@ -102,7 +102,7 @@ function makeESPNStandingsResponse(
     };
   }
 
-  // 'division' — conferences with division children
+  // 'division': conferences with division children
   if (options?.divisionLayout) {
     return {
       children: Object.entries(options.divisionLayout).map(([confName, divs]) => ({
@@ -256,7 +256,7 @@ describe('GET /api/standings', () => {
 
       expect(res.status).toBe(200);
       expect(json.groups).toHaveLength(1);
-      // Arsenal has seed 1, Liverpool seed 2 — sorting by seed puts Arsenal first
+      // Arsenal has seed 1, Liverpool seed 2: sorting by seed puts Arsenal first
       expect(json.groups[0].entries[0].teamAbbr).toBe('ARS');
       expect(json.groups[0].entries[1].teamAbbr).toBe('LIV');
     });
@@ -652,7 +652,7 @@ describe('GET /api/standings', () => {
 
       const afcEast = json.groups.find((g: { name: string }) => g.name === 'AFC East');
       expect(afcEast.entries).toHaveLength(2);
-      // BUF has seed 1, MIA has seed 5 — after division re-sort, BUF is ranked 1, MIA ranked 2
+      // BUF has seed 1, MIA has seed 5: after division re-sort, BUF is ranked 1, MIA ranked 2
       expect(afcEast.entries[0].teamAbbr).toBe('BUF');
       expect(afcEast.entries[0].rank).toBe(1);
       expect(afcEast.entries[1].teamAbbr).toBe('MIA');
@@ -773,7 +773,7 @@ describe('GET /api/standings', () => {
       const res = await GET(req);
       const json = await res.json();
 
-      // Flat structure (no children) — conference grouping can't restructure
+      // Flat structure (no children): conference grouping can't restructure
       expect(res.status).toBe(200);
       expect(json.groups).toHaveLength(1);
     });
@@ -823,7 +823,7 @@ describe('GET /api/standings', () => {
         streak: 'W5', divisionRecord: '5-1',
       });
       const data = makeESPNStandingsResponse('flat', [buf]);
-      // Teams endpoint will fail (no teamsData provided — mockFetchCalls returns ok:false)
+      // Teams endpoint will fail (no teamsData provided: mockFetchCalls returns ok:false)
       mockFetchCalls(data);
 
       const req = makeRequest('nfl', 'league');
@@ -1074,7 +1074,7 @@ describe('GET /api/standings', () => {
       const res = await GET(req);
       const json = await res.json();
 
-      // Flat structure, no children — conference grouping keeps original
+      // Flat structure, no children: conference grouping keeps original
       expect(json.groups[0].name).toBe('Premier League Table');
     });
 

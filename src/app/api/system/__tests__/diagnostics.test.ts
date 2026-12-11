@@ -39,7 +39,7 @@ vi.mock('@/app/api/system/stats/route', () => ({
   ),
 }));
 
-// Stub journalctl — child_process.spawn returns a fake emitter that exits
+// Stub journalctl: child_process.spawn returns a fake emitter that exits
 // with code 1 so the route's fallback message is used (no real systemd).
 vi.mock('child_process', async () => {
   const { EventEmitter } = await import('events');
@@ -121,7 +121,7 @@ describe('GET /api/system/diagnostics', () => {
     const { GET } = await import('../diagnostics/route');
 
     // The solicit path clears any pre-existing buffer and waits for a fresh
-    // upload — simulate the display responding ~100 ms into the 5 s window.
+    // upload: simulate the display responding ~100 ms into the 5 s window.
     const uploadTimer = setTimeout(() => {
       setConsoleLog('main', [
         { timestamp: Date.now(), level: 'log', message: 'hello' },
@@ -153,7 +153,7 @@ describe('GET /api/system/diagnostics', () => {
       },
       'main',
     );
-    // Upload the fresh log ~100 ms after the route starts polling — the
+    // Upload the fresh log ~100 ms after the route starts polling: the
     // solicit path evicts any pre-existing buffer to ensure we don't return
     // a stale entry from a previous bundle.
     const uploadTimer = setTimeout(() => {
@@ -185,7 +185,7 @@ describe('GET /api/system/diagnostics', () => {
   }, 10_000);
 
   it('falls back to in-process hub hardware stats for the hub display when reporter has not posted', async () => {
-    // No setDisplayStatus call for 'main' — the fallback branch should kick in.
+    // No setDisplayStatus call for 'main': the fallback branch should kick in.
     const uploadTimer = setTimeout(() => {
       setConsoleLog('main', [
         { timestamp: Date.now(), level: 'log', message: 'hi' },
@@ -197,7 +197,7 @@ describe('GET /api/system/diagnostics', () => {
     clearTimeout(uploadTimer);
     expect(res.status).toBe(200);
 
-    // The collector must have been invoked — proves the fallback path ran.
+    // The collector must have been invoked: proves the fallback path ran.
     expect(vi.mocked(getLocalHardwareStats)).toHaveBeenCalled();
 
     // Walk the central directory for displays/main/hw-stats.json and confirm
@@ -256,7 +256,7 @@ describe('GET /api/system/diagnostics', () => {
     // Archiver compresses entries with deflate, so a string embedded in a
     // compressed entry won't show up in raw bytes. Non-compressed sections
     // (central directory, filenames, small entries under deflate threshold)
-    // would still leak a missed value — see config-redactor.test.ts for the
+    // would still leak a missed value; see config-redactor.test.ts for the
     // authoritative field-level redaction coverage.
     expect(buf.indexOf('SECRET_VALUE_ABC123')).toBe(-1);
   }, 10_000);

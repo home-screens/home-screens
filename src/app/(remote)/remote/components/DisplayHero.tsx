@@ -93,7 +93,7 @@ export default function DisplayHero({ status, isConnected, lastUpdated, neverCon
     );
   }
 
-  // `status.lastSeen` is the hub-stamped heartbeat time — the honest "is the
+  // `status.lastSeen` is the hub-stamped heartbeat time: the honest "is the
   // display alive?" signal. `lastUpdated` is only when this phone last polled
   // the hub, so it must never be presented as display freshness (an unplugged
   // display would read "Updated just now" forever).

@@ -8,11 +8,11 @@ import { readRemembered, remember } from '@/lib/device-memory';
 /**
  * What the hub last heard from one display, shaped for the remote's cards.
  * Single-display installs get exactly one entry with `id: undefined` (the
- * legacy `__default__` heartbeat slot); multi-display installs get one per
+ * default `__default__` heartbeat slot); multi-display installs get one per
  * registered display, refreshed by the status polls in RemoteClient.
  */
 export interface DisplayLiveEntry {
-  /** Registry id; undefined for the legacy single display. */
+  /** Registry id; undefined for a single-display install. */
   id: string | undefined;
   name: string;
   status: NonNullable<DisplayApiEntry['status']> | null;
@@ -26,7 +26,7 @@ export interface DisplayLiveEntry {
 /**
  * Selected display target for the remote control.
  *
- * - `undefined` → legacy single-display install (no displays array configured)
+ * - `undefined` → single-display install (no displays array configured)
  * - `'all'`     → broadcast commands to every connected display
  * - `<id>`      → target one specific display by ID
  *
@@ -43,7 +43,7 @@ export interface DisplayTargetContextType {
   /**
    * The Timers tab's "Show on" chip selection (empty = All, the default).
    * Deliberately separate from `target`, and held at the provider so a
-   * selection survives tab switches — RemoteClient unmounts TimersTab
+   * selection survives tab switches: RemoteClient unmounts TimersTab
    * whenever another tab is active.
    */
   timerTargetIds: string[];
@@ -117,7 +117,7 @@ export function rememberRecipeWall(displayId: string): void {
  * 'all': `displays` is a page-load snapshot, so the broadcast keyword keeps
  * displays adopted after load covered, and the running card shows the
  * translated "On every wall" label instead of an id list. Ids are NOT
- * checked against the live registry — a display deleted after page load can
+ * checked against the live registry: a display deleted after page load can
  * still be addressed, in which case the session simply matches no display.
  */
 export function resolveTimerTargets(

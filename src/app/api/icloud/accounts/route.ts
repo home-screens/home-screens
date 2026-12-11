@@ -36,7 +36,7 @@ export const POST = withAuth(async (request) => {
   }
 
   // Prove the credentials work before saving them (Todoist-style validation).
-  // Rejection is a 400, not 401 — editorFetch treats any 401 as an expired
+  // Rejection is a 400, not 401: editorFetch treats any 401 as an expired
   // editor session and redirects to /login, which would eat this message.
   try {
     await listICloudCalendars({ id: 'pending', appleId, appPassword });

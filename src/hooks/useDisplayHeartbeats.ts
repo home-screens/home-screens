@@ -7,13 +7,13 @@ import type { DisplaysApiResponse } from '@/lib/displays-api-types';
 
 /**
  * The `/api/displays` heartbeat poll shared by SettingsSidebar,
- * DisplaysIndexPage, and PerDisplayPage — each previously hand-rolled the
+ * DisplaysIndexPage, and PerDisplayPage: each previously hand-rolled the
  * same 5s loop with divergent visibility handling. The route reads the
  * shared config cache, so several open editor surfaces cost one parse per
  * config change rather than one per poll; pausing on hidden tabs keeps a
  * background editor window from polling the hub Pi forever.
  *
- * Fetch failures are silent and keep the previous snapshot — blanking the
+ * Fetch failures are silent and keep the previous snapshot: blanking the
  * status pills / heartbeat dots on a transient network blip would read as
  * every display going offline at once.
  */
@@ -30,7 +30,7 @@ export function useDisplayHeartbeats(options: { enabled?: boolean } = {}) {
         setData((await res.json()) as DisplaysApiResponse);
       }
     } catch {
-      // Silent — keep the previous snapshot.
+      // Silent: keep the previous snapshot.
     } finally {
       if (isMounted()) setRefreshing(false);
     }

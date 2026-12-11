@@ -42,7 +42,7 @@ describe('GET /api/immich/validate', () => {
     expect(json).toEqual({ reachable: false, authenticated: false });
   });
 
-  it('is a pure connection probe — it does not mutate config or secrets', async () => {
+  it('is a pure connection probe: it does not mutate config or secrets', async () => {
     mockValidate.mockResolvedValue({ reachable: true, authenticated: false });
 
     await GET(req);

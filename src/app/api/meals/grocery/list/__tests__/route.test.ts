@@ -1,5 +1,5 @@
 /**
- * Route-level tests for `/api/meals/grocery/list` — the server-side resolved
+ * Route-level tests for `/api/meals/grocery/list`: the server-side resolved
  * grocery list. The meal store is mocked; the aggregation itself is the
  * canonical `weekGroceryList` (unit-tested in grocery-utils.test.ts), so
  * these tests pin the route contract: week windowing by weekStartDay,

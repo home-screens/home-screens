@@ -95,21 +95,21 @@ export interface MediaRotationOptions {
  * Rotation for mixed photo/video lists, where per-item duration replaces the
  * fixed interval: photo slides auto-advance after `intervalMs` (the timeout
  * resets on index change), video slides advance only when the caller invokes
- * `advance()` — wired to VideoLayer's onEnded, which already folds in error,
+ * `advance()`: wired to VideoLayer's onEnded, which already folds in error,
  * stall, and max-duration force-advance.
  *
- * `playVideos: false` (editor preview — videos show a poster and never play)
+ * `playVideos: false` (editor preview: videos show a poster and never play)
  * treats every slide as timed so the rotation still moves.
  *
  * Returns [batch, index, advance] where `batch` is the array actually being
  * walked. A refreshed `items` array is held pending while its `batchKey`
  * (the fetch URL) is unchanged: the current batch runs to completion, and
- * the refresh takes over when the rotation wraps — so a periodic re-shuffle
+ * the refresh takes over when the rotation wraps, so a periodic re-shuffle
  * never swaps slides mid-pass or revisits photos early. A changed key (new
  * folder/album/source), a different length, or a one-item batch adopts
  * immediately. Callers that pass no key get length-based adoption instead.
  * Flipping `shuffle` rebuilds the visit order over the batch already playing,
- * in place — the current slide stays up and a held refresh still waits.
+ * in place: the current slide stays up and a held refresh still waits.
  *
  * With a `resumeId` (the module id on a real display), a remount carries on
  * from the slide after the one that was showing, in the same order, with the
@@ -178,7 +178,7 @@ export function useMediaRotation<T extends MediaItem>(
       // advance() only fires while shuffle is on, so turning it off would
       // otherwise leave the batch walking its shuffled order forever. Rebuild
       // over the batch already playing, not `items`, so a held refresh still
-      // waits for the wrap — and keep `pos`, both because a checkbox should
+      // waits for the wrap, and keep `pos`, both because a checkbox should
       // not jump the slideshow back to its first photo and because a rebuild
       // landing on pos 0 would read as a wrap and adopt that held refresh.
       shuffleRef.current = shuffle;

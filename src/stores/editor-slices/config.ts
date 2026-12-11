@@ -80,7 +80,7 @@ export function createConfigSlice(set: EditorSet, get: EditorGet): ConfigActions
 
         // Restore which display the editor was operating on from the URL.
         // Multi-display: default to 'main' when it exists, otherwise the first
-        // display in the list. Single-display: null (legacy behavior).
+        // display in the list. Single-display: null.
         const params = new URLSearchParams(window.location.search);
         const displayParam = params.get('display');
         let selectedDisplayId: string | null = null;
@@ -147,7 +147,7 @@ export function createConfigSlice(set: EditorSet, get: EditorGet): ConfigActions
       // Multiple coalesced callers share a single deferred so they all
       // settle together on the same re-save. The in-flight save's `finally`
       // recursively invokes `saveConfig()` and chains its outcome onto the
-      // deferred — preserving the contract that `await saveConfig()` blocks
+      // deferred: preserving the contract that `await saveConfig()` blocks
       // until the caller's mutation has actually landed on disk (relied on
       // by every modal that closes after save and the settings auto-save
       // toast that paints "Saved" only after persistence completes).
@@ -244,7 +244,7 @@ export function createConfigSlice(set: EditorSet, get: EditorGet): ConfigActions
           ...(failure?.saveConflict ? { saveConflict: failure.saveConflict } : {}),
         });
         // Validation failures (client pre-check or server 400) and conflicts
-        // are expected editing states surfaced in the toolbar — warn, don't
+        // are expected editing states surfaced in the toolbar: warn, don't
         // error, so the Next.js dev overlay only interrupts for unexpected
         // failures.
         if (detail || failure?.saveConflict) log.warn('Config not saved:', failure.message);
@@ -254,10 +254,10 @@ export function createConfigSlice(set: EditorSet, get: EditorGet): ConfigActions
         // Hand off to the queued re-save (if any). Tying the recursive
         // `saveConfig()` to `pending.resolve`/`pending.reject` settles the
         // deferred when the run that includes the coalesced caller's
-        // mutation actually completes — propagating both success and
+        // mutation actually completes: propagating both success and
         // failure correctly. Using a microtask means observers of the
         // just-completed save see `isSaving === false` first, then the
-        // next save kicks off — avoids spurious "saving → saving" flicker
+        // next save kicks off: avoids spurious "saving → saving" flicker
         // without the observer ever seeing "saved".
         const pending = get()._pendingResave;
         if (pending) {

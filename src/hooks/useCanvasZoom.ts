@@ -2,7 +2,7 @@
 
 import { useEffect, useCallback, useRef, useState } from 'react';
 
-// Fixed zoom ladder shared by every zoom path — buttons, keyboard, and the
+// Fixed zoom ladder shared by every zoom path: buttons, keyboard, and the
 // stepped wheel all land exactly on these stops. Round percentages users can
 // predict, not a 1.2x geometric run (100 → 120 → 144 → 173 …).
 export const ZOOM_STOPS = [0.2, 0.25, 0.3, 0.4, 0.5, 0.75, 1.0, 1.25, 1.5, 2.0, 3.0, 4.0] as const;
@@ -12,7 +12,7 @@ export const MAX_ZOOM = ZOOM_STOPS[ZOOM_STOPS.length - 1];
 
 // Wheel events step the zoom by SIGN alone. Delta magnitudes are unusable as
 // a gate: notched mice report ~100 pixels per click on Windows, ±3 LINES on
-// Firefox, and some setups (Linux/WSL wheels) send ±3 in pixel mode — a
+// Firefox, and some setups (Linux/WSL wheels) send ±3 in pixel mode: a
 // magnitude threshold that suits one wheel goes dead or hair-trigger on
 // another. Instead, events are split by their arrival cadence: continuous
 // streams (trackpad pinches fire every ~16ms) are throttled to one stop per
@@ -49,7 +49,7 @@ export function stepStopIndex(z: number, dir: 1 | -1): number {
 }
 
 // Mutable per-gesture wheel state. Kept in a plain object (not refs) so the
-// cadence rules above can be exercised by unit tests with a fake clock —
+// cadence rules above can be exercised by unit tests with a fake clock:
 // stream-vs-notch splits and momentum decay are wall-clock behavior that
 // real-timer e2e cannot pin down deterministically.
 export interface WheelGestureState {
@@ -66,7 +66,7 @@ export function createWheelGestureState(): WheelGestureState {
 
 // Decides whether a wheel event with this deltaY arriving at `now` may step
 // the zoom, updating the gesture state. The caller stamps state.lastStepAt
-// only when a step actually lands — a step suppressed by the ladder end must
+// only when a step actually lands: a step suppressed by the ladder end must
 // not arm the stream throttle, or the first event after reversing direction
 // would be swallowed.
 export function wheelStepAllowed(state: WheelGestureState, deltaY: number, now: number): boolean {
@@ -114,10 +114,10 @@ export function useCanvasZoom(
   useEffect(() => { zoomRef.current = userZoom; }, [userZoom]);
   useEffect(() => { baseScaleRef.current = baseScale; }, [baseScale]);
 
-  // Pending scroll correction — applied after React commits the new canvas size
+  // Pending scroll correction: applied after React commits the new canvas size
   const pendingScrollRef = useRef<PendingScroll | null>(null);
 
-  // Wheel gesture state — cadence tracking for the stream/notch split,
+  // Wheel gesture state: cadence tracking for the stream/notch split,
   // stream throttle, and momentum lockout (see wheelStepAllowed).
   const gestureRef = useRef<WheelGestureState>(createWheelGestureState());
 
@@ -154,7 +154,7 @@ export function useCanvasZoom(
     scrollEl.scrollTop = canvasOffsetY + pending.newCanvasY - pending.viewportY;
   }, [userZoom, canvasRef, scrollRef]);
 
-  // Wheel / trackpad-pinch handler — zoom-to-cursor
+  // Wheel / trackpad-pinch handler: zoom-to-cursor
   useEffect(() => {
     const scrollEl = scrollRef.current;
     if (!scrollEl) return;

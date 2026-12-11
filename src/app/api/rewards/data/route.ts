@@ -18,7 +18,7 @@ export const dynamic = 'force-dynamic';
 const REWARD_LIST_BYTES = 256 * 1024;
 
 /**
- * PUT — replace the reward definitions (parents only). The body quotes the
+ * PUT: replace the reward definitions (parents only). The body quotes the
  * `revision` its list was built from (`GET /api/rewards` or the previous
  * save); one built from an older copy comes back as a 409 with
  * `reason: 'revision'` and the current list rather than overwriting it.
@@ -61,7 +61,7 @@ export const PUT = withAuth(async (request: NextRequest) => withFamilyWrite<{ re
 const REASON_MAX_CHARS = 80;
 
 /**
- * POST — a grown-up gives or takes tickets by hand (parents only). One
+ * POST: a grown-up gives or takes tickets by hand (parents only). One
  * person as `memberId`, or several as `memberIds`, the same `amount` each,
  * with an optional `reason` that lands in their ticket history. Every person
  * is checked before anyone is written, so a list naming someone who was

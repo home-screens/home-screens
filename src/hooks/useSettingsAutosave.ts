@@ -27,7 +27,7 @@ export type UpdateSettingsGroup = <K extends keyof SettingsState>(
 ) => void;
 
 interface UseSettingsAutosaveParams {
-  /** `config.settings` — undefined until config loads. */
+  /** `config.settings`: undefined until config loads. */
   settings: GlobalSettings | undefined;
   /** Store action that stages a settings mutation into the in-memory config. */
   updateSettings: (settings: Partial<GlobalSettings>) => void;
@@ -66,8 +66,8 @@ interface UseSettingsAutosaveReturn {
 /**
  * Owns the settings page's local form state and its debounced auto-save state
  * machine (Defaults pages). Extracted verbatim from the settings page so the
- * timing semantics — one-time hydration, dirty tracking, 500ms debounce,
- * save-in-flight guards, and the coalesced-save "Saved" toast — live in one
+ * timing semantics (one-time hydration, dirty tracking, 500ms debounce,
+ * save-in-flight guards, and the coalesced-save "Saved" toast) live in one
  * place. The refs' identity/lifetime is preserved exactly: they are created
  * here and survive for the life of the settings page component.
  */
@@ -108,7 +108,7 @@ export function useSettingsAutosave({
   }, [settings]);
 
   // Re-hydrate whenever the whole config is replaced from outside this
-  // session — a reload, a restore, or "Load their changes" after a save
+  // session: a reload, a restore, or "Load their changes" after a save
   // conflict. Without this the form keeps the pre-conflict values and the
   // next keystroke writes every field of it over the version the user just
   // chose to keep. Keyed on the store's generation counter, not on
@@ -133,7 +133,7 @@ export function useSettingsAutosave({
   // `setState(toFormState(settings))` once config loads) doesn't trigger
   // a pointless write-back of config-to-itself. Every path that mutates
   // `state` from user input funnels through `updateGroup` below, which
-  // sets the flag — so adding a new form field Just Works without having
+  // sets the flag, so adding a new form field Just Works without having
   // to remember to mark it dirty manually.
   //
   // `autoSaveTimerRef` holds the debounce timer. Every state change
@@ -142,7 +142,7 @@ export function useSettingsAutosave({
   // PUT instead of hammering the disk on every tick.
   //
   // `latestStateRef` captures the most recent `state` without forcing
-  // the auto-save callback to re-capture on every render — the timer
+  // the auto-save callback to re-capture on every render: the timer
   // fires once and reads the latest state at the moment it runs,
   // regardless of how many renders happened in between.
   const latestStateRef = useRef(state);
@@ -153,14 +153,14 @@ export function useSettingsAutosave({
   // Pulse a "Saved" toast whenever the store's isSaving flag transitions
   // from true back to false without an error. This catches per-display
   // subtab mutations (DisplaySubtab, SleepSubtab, AlertsSubtab, etc.)
-  // which call `saveConfig()` directly — their saves would otherwise
+  // which call `saveConfig()` directly: their saves would otherwise
   // complete silently with no header feedback. The local auto-save
   // effect for Defaults pages also flips store.isSaving, so this fires
   // for both paths via a single subscription.
   //
   // The save-coalescing retry previously lived here (watching the
   // `isDirty` flag and re-firing saveConfig() after a concurrent
-  // subtab write) but it has moved into `saveConfig` itself — the
+  // subtab write) but it has moved into `saveConfig` itself: the
   // store's `_pendingResave` flag flushes any mutation that landed
   // while a save was in flight, so the race is handled at the source
   // instead of observed from here.

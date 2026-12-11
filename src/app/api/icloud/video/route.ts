@@ -34,7 +34,7 @@ export const GET = withMediaTokenAuth(async (request: NextRequest) => {
     timeout: PLAYBACK_TIMEOUT_MS,
     retries: 0, // never re-request a half-consumed stream
     // Tear down the upstream socket the moment the kiosk aborts (rotation,
-    // src swap) — otherwise a stalled stream lingers for the full timeout.
+    // src swap), otherwise a stalled stream lingers for the full timeout.
     signal: request.signal,
   });
   if (!isPlayableUpstream(res)) {

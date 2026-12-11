@@ -1,5 +1,5 @@
 /**
- * GET /api/display/kiosk-bootstrap — a one-shot shell script that puts a
+ * GET /api/display/kiosk-bootstrap: a one-shot shell script that puts a
  * pre-self-update Pi onto the self-updating path.
  *
  * Every display-only Pi flashed before self-update existed has no updater and

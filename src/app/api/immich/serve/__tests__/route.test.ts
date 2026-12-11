@@ -40,7 +40,7 @@ beforeEach(() => {
   vi.clearAllMocks();
 });
 
-describe('GET /api/immich/serve — validation', () => {
+describe('GET /api/immich/serve: validation', () => {
   it('returns 400 when assetId is missing', async () => {
     const res = await GET(serveReq(''));
     const json = await res.json();
@@ -67,7 +67,7 @@ describe('GET /api/immich/serve — validation', () => {
   });
 });
 
-describe('GET /api/immich/serve — proxying', () => {
+describe('GET /api/immich/serve: proxying', () => {
   it('passes the upstream Content-Type through and returns the bytes', async () => {
     mockImmichFetch.mockResolvedValue(upstreamImage([1, 2, 3, 4], 'image/webp'));
 

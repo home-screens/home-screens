@@ -10,7 +10,7 @@ export const dynamic = 'force-dynamic';
  * GET /api/immich/video?assetId=<uuid>&mt=<token>
  *
  * Streaming proxy to Immich's video playback endpoint. The incoming Range
- * header is forwarded and the response body is piped straight through — never
+ * header is forwarded and the response body is piped straight through, never
  * buffered, and never entering the 24h ArrayBuffer cache the thumbnail route
  * uses (a whole video in that cache would OOM the hub). Auth accepts the
  * usual display credentials or an `mt` media token bound to this assetId,
@@ -27,7 +27,7 @@ export const GET = withMediaTokenAuth(async (request: NextRequest) => {
     timeout: PLAYBACK_TIMEOUT_MS,
     retries: 0, // never re-request a half-consumed stream
     // Tear down the upstream socket the moment the kiosk aborts (rotation,
-    // src swap) — otherwise a stalled stream lingers for the full timeout.
+    // src swap), otherwise a stalled stream lingers for the full timeout.
     signal: request.signal,
   });
 

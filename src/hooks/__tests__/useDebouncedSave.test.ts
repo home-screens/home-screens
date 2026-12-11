@@ -43,7 +43,7 @@ describe('useDebouncedSave (state machine)', () => {
 
   it('saves after the debounce window on the second onChange', () => {
     const { saver, run } = makeSaver({ debounceMs: 400 });
-    saver.onChange(true); // initial — skipped
+    saver.onChange(true); // initial: skipped
     saver.onChange(true); // change
     vi.advanceTimersByTime(399);
     expect(run).not.toHaveBeenCalled();
@@ -63,7 +63,7 @@ describe('useDebouncedSave (state machine)', () => {
     saver.onChange(true); // initial
     saver.onChange(true); // schedules at +400
     vi.advanceTimersByTime(300);
-    saver.onChange(true); // resets — now schedules at current+400
+    saver.onChange(true); // resets: now schedules at current+400
     vi.advanceTimersByTime(300);
     expect(run).not.toHaveBeenCalled();
     vi.advanceTimersByTime(100);
@@ -80,7 +80,7 @@ describe('useDebouncedSave (state machine)', () => {
 
   it('treats false→true transition as a fresh initial', () => {
     const { saver, run } = makeSaver();
-    saver.onChange(true); // initial — skipped
+    saver.onChange(true); // initial: skipped
     saver.onChange(true); // would save…
     saver.onChange(false); // …but disabled cancels and resets
     vi.advanceTimersByTime(1000);
@@ -108,7 +108,7 @@ describe('useDebouncedSave (state machine)', () => {
   it('hasPending() reflects timer state', () => {
     const { saver } = makeSaver();
     expect(saver.hasPending()).toBe(false);
-    saver.onChange(true); // initial — no timer
+    saver.onChange(true); // initial: no timer
     expect(saver.hasPending()).toBe(false);
     saver.onChange(true); // schedules
     expect(saver.hasPending()).toBe(true);

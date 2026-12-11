@@ -22,13 +22,13 @@ export const dynamic = 'force-dynamic';
  *  - and `GET /api/backup` stays credential-free, so nothing that already
  *    polls it silently starts emitting secrets.
  *
- * With no passphrase the envelope is plaintext — a deliberate, warned-about
+ * With no passphrase the envelope is plaintext: a deliberate, warned-about
  * choice in the UI, not an accident.
  */
 export const POST = withAuth(async (request: NextRequest) => {
   // `withAuth` is not enough here. `requireSession` returns early when no
   // editor password is set (lib/auth.ts, `// auth disabled`), which is the
-  // default — so on a stock install this route would hand every API key,
+  // default, so on a stock install this route would hand every API key,
   // iCloud app password, OAuth refresh token and data/auth.json to any client
   // on the network, unauthenticated.
   //
@@ -38,8 +38,8 @@ export const POST = withAuth(async (request: NextRequest) => {
   // and the refresh tokens in it keep working from anywhere on the internet
   // long after the attacker has left the network.
   //
-  // There is no way to secure this for an install with no password — nothing
-  // distinguishes the owner from anyone else on the LAN — so it requires one.
+  // There is no way to secure this for an install with no password: nothing
+  // distinguishes the owner from anyone else on the LAN, so it requires one.
   if (!(await isAuthEnabled())) {
     audit({ action: 'credential_backup_denied', ip: getClientIP(request) });
     return NextResponse.json(

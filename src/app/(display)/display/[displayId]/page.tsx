@@ -16,8 +16,8 @@ export const dynamic = 'force-dynamic';
  *
  * Filters the shared config to the screens, profiles, and settings that
  * belong to one named display, then mounts the standard `ScreenRotator`.
- * From the rotator's perspective the work is unchanged — it still receives
- * a flat screens array and merged settings — so all the existing
+ * From the rotator's perspective the work is unchanged: it still receives
+ * a flat screens array and merged settings, so all the existing
  * rotation, sleep, alert, and plugin code paths Just Work.
  *
  * If the display ID does not exist in the config, we render `DisplayNotFound`,

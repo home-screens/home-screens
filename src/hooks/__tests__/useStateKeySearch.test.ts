@@ -15,7 +15,7 @@ import type { PluginManifest } from '@/types/plugins';
  * The React layer over the search aggregation: `useStateKeySearch` must
  * coalesce keystroke bursts (250ms debounce) and drop superseded answers
  * (generation guard); `useStateKeyDescriptor` must dedupe concurrent lookups,
- * serve cached matches within the TTL, and — critically — NOT cache misses:
+ * serve cached matches within the TTL, and (critically) NOT cache misses:
  * a miss usually means the providing plugin hasn't loaded yet, and the whole
  * point of its `plugins` effect dependency is to retry once it has.
  */
@@ -48,7 +48,7 @@ function makeManifest(id: string): PluginManifest {
 const FakeComponent = () => null;
 
 /** Register a search-capable plugin so the hooks consider search available.
- *  The exported function itself is never called — the mocked aggregation is. */
+ *  The exported function itself is never called: the mocked aggregation is. */
 function registerSearchable(id: string): void {
   usePluginStore.getState().registerPlugin(
     `plugin:${id}`,
@@ -127,7 +127,7 @@ describe('useStateKeySearch', () => {
   it('a fresh opts object with the same limit does not re-fire the fan-out', async () => {
     // The browse tab passes an inline `{ limit }` literal, so every render
     // hands the hook a new object. The effect must depend on the scalar limit,
-    // not the object identity — regressing that reintroduces a search per
+    // not the object identity: regressing that reintroduces a search per
     // render and still passes every other test here.
     vi.useFakeTimers();
     registerSearchable('ha');
@@ -174,7 +174,7 @@ describe('useStateKeySearch', () => {
     });
     expect(result.current.results).toEqual([DOOR]);
 
-    // The stale answer finally lands — and must be dropped.
+    // The stale answer finally lands, and must be dropped.
     await act(async () => {
       resolveOld([TEMP]);
     });

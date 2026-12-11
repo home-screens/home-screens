@@ -75,7 +75,7 @@ export interface MealsViewProps {
    * dish it leads with, its name, and the courses after it.
    */
   getMealForSlot: (date: string, slot: MealSlotType) => ResolvedPlanEntry;
-  /** Shared meal settings — drives enabled slots, week start, default times */
+  /** Shared meal settings: drives enabled slots, week start, default times */
   settings: MealSettings;
 }
 

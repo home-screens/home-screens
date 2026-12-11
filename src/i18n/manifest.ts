@@ -24,7 +24,7 @@ export const FALLBACK_LOCALE = 'en-US';
 /** Locale used when the config doesn't specify one. */
 export const DEFAULT_LOCALE = 'en-US';
 
-/** Convenience predicate — is this BCP-47 tag a registered locale? */
+/** Convenience predicate: is this BCP-47 tag a registered locale? */
 export function isRegisteredLocale(tag: string): boolean {
   return Object.prototype.hasOwnProperty.call(LOCALES, tag);
 }

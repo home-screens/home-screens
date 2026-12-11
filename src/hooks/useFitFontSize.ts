@@ -20,21 +20,21 @@ const MAX_STEPS = 8;
  *
  * `useScaledFontSize` derives a font size from the container height alone, which
  * only works when a view's footprint is a fixed multiple of its font size. That
- * assumption breaks for any layout whose size depends on configuration or width
- * — the weather `current` view is 12.4em tall with one stat and 15.1em with six,
+ * assumption breaks for any layout whose size depends on configuration or width:
+ * the weather `current` view is 12.4em tall with one stat and 15.1em with six,
  * because the stats row wraps; `daily` runs out of width before height once it
  * lays five day columns side by side. No single scale factor fits those, so the
  * content has to be measured.
  *
  * Attach `boxRef` to the fixed-size container and `contentRef` to a wrapper
- * around the content — either a natural-height one (measured via offsetHeight)
+ * around the content: either a natural-height one (measured via offsetHeight)
  * or a fill-height one whose children overflow (measured via scrollHeight).
  * Both axes are fitted.
  *
  * Pass a `resetKey` that changes whenever the content itself changes (which
  * config rows render, the day count, …) so the fit is recomputed from scratch
  * rather than staying shrunk after the content gets shorter. A change in the
- * box's own size restarts the search on its own — the caller has nothing to
+ * box's own size restarts the search on its own: the caller has nothing to
  * pass for that.
  *
  * Never scales up past `desired`: when the content already fits, `fontSize` is
@@ -84,7 +84,7 @@ export function useFitFontSize(desired: number, resetKey: string, minFontSize = 
       // Width matters too: a forecast row of day columns overflows sideways
       // before it overflows down. `scrollWidth` only sees overflow past the END
       // edge, so any row measured this way must pack toward the start when it
-      // overflows (justify-between/start, never around/center — those split the
+      // overflows (justify-between/start, never around/center: those split the
       // overflow across both edges and would leave half of it unmeasured).
       const contentW = content.scrollWidth;
       if (!boxH || !contentH) return;
@@ -101,7 +101,7 @@ export function useFitFontSize(desired: number, resetKey: string, minFontSize = 
 
       // A box that changed size invalidates the bracket: it was measured
       // against the old one, and a settled bracket otherwise pins the fit
-      // forever — a box that grows can never win back the size it lost,
+      // forever: a box that grows can never win back the size it lost,
       // because "fits" is all a larger box can ever report.
       const boxKey = `${boxW}x${boxH}`;
       if (matches && fit.box !== boxKey) {

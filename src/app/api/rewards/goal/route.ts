@@ -12,7 +12,7 @@ export const dynamic = 'force-dynamic';
 // kid view is where a child picks what to save for, and it has no session.
 // Picking a goal moves no tickets; it only decides which bar is drawn.
 
-/** POST — pick (or with `rewardId: null` clear) the reward a member is saving toward. */
+/** POST: pick (or with `rewardId: null` clear) the reward a member is saving toward. */
 export const POST = async (request: NextRequest) => {
   try {
     return await withFamilyWrite<{ memberId?: unknown; rewardId?: unknown }, Response>(request, { maxBytes: SMALL_BODY_BYTES }, async (body) => {

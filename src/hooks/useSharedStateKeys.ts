@@ -29,7 +29,7 @@ function selectedEqual(
 /**
  * Subscribe to only the given shared-state keys. Returns a referentially
  * stable selected view that changes identity ONLY when a referenced key's
- * entry changes — publishes to unreferenced keys never re-render the caller,
+ * entry changes: publishes to unreferenced keys never re-render the caller,
  * and zero keys means no store subscription at all.
  *
  * `keys` must be referentially stable between renders (memoize in the
@@ -37,7 +37,7 @@ function selectedEqual(
  * memoized-selector pattern (same shape as useSyncExternalStoreWithSelector);
  * getSnapshot returns the same reference between store changes, which is
  * React's loop-safety requirement. The server snapshot is the constant EMPTY
- * map — SSR renders as if all keys are unknown and the client corrects on
+ * map: SSR renders as if all keys are unknown and the client corrects on
  * hydration, matching the store's always-empty server singleton.
  */
 export function useSharedStateKeys(keys: readonly string[]): ReadonlyMap<string, SharedStateEntry> {

@@ -17,11 +17,11 @@ export default function DisplayPicker() {
 
   if (displays.length === 0) return null;
 
-  // Every option has an explicit string value — "all" for broadcast plus one
+  // Every option has an explicit string value: "all" for broadcast plus one
   // per registered display. The picker doesn't render in single-display mode,
   // so `target === undefined` is never possible here; we still normalize for
   // defensive clarity when comparing against the selected option. Display
-  // names (`d.name`) are user-supplied identifiers and stay verbatim — only
+  // names (`d.name`) are user-supplied identifiers and stay verbatim: only
   // the synthetic "All" button is translated.
   const options: Array<{ value: string; label: string }> = [
     { value: 'all', label: t('displayPicker.allLabel') },

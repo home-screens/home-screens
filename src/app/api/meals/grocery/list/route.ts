@@ -16,11 +16,11 @@ export const dynamic = 'force-dynamic';
 
 /**
  * The resolved grocery list for the current week. `GET /api/meals/grocery`
- * only returns the checked state — the list itself (ingredients aggregated
+ * only returns the checked state: the list itself (ingredients aggregated
  * from the week's planned meals, grouped by aisle) has always been computed
  * client-side in /remote and the editor. This endpoint runs the same
  * canonical generator (weekGroceryList) server-side so external callers
- * — the Home Assistant voice package's "what's on the grocery list?" — see
+ * (the Home Assistant voice package's "what's on the grocery list?") see
  * exactly what the Grocery tab shows. "Current week" follows the shared
  * weekStartDay meal setting, same as every meal surface, and starts from the
  * household's today (Settings time zone), not the hub's clock: a Pi on UTC

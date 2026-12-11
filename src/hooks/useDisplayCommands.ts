@@ -108,7 +108,7 @@ function dispatchCommand(cmd: ParsedCommand, handlers: CommandHandlers, displayI
 }
 
 // Module-level cache for the WebGL renderer string. It's static for the
-// lifetime of a Chromium tab, and Chromium caps live WebGL contexts at ~16 —
+// lifetime of a Chromium tab, and Chromium caps live WebGL contexts at ~16:
 // a 30s reporter cadence would churn through the cap over hours and could
 // start returning null renderer strings on a long-running kiosk.
 let cachedWebglRenderer: string | null | undefined;
@@ -127,7 +127,7 @@ function queryWebglRenderer(): string | null {
       }
     }
   } catch {
-    /* WebGL unavailable — leave null */
+    /* WebGL unavailable: leave null */
   }
   cachedWebglRenderer = renderer;
   return renderer;
@@ -188,7 +188,7 @@ function reloadForNewKey(): boolean {
 let editorWatchingSharedState = false;
 
 /**
- * Whether the previous status POST carried an empty (or omitted) snapshot —
+ * Whether the previous status POST carried an empty (or omitted) snapshot,
  * used to send exactly one empty snapshot after the last key clears.
  */
 let lastReportedSharedStateEmpty = true;
@@ -375,7 +375,7 @@ export function useStatusReporter({
 
   // Report immediately on significant changes. The screen ID is part of the
   // key (not just the index) because a rule takeover swaps the rendered
-  // screen without touching the rotation index — the editor's "currently
+  // screen without touching the rotation index: the editor's "currently
   // showing" readout must reflect the takeover, not wait for the 30s beat.
   //
   // `enabled` is false for an editor preview window, which must not report
@@ -423,7 +423,7 @@ export function useStatusReporter({
   // hints (visibility conditions) stay fresh, throttled to one POST per
   // SHARED_STATE_REPORT_THROTTLE_MS with a trailing report so the last
   // change in a burst always reaches the hub. Only armed while an editor is
-  // actually watching (per the commands-drain flag) — otherwise a chatty
+  // actually watching (per the commands-drain flag), otherwise a chatty
   // producer would multiply the full-payload heartbeat ~6x for data nobody
   // is reading, and the snapshot just rides the 30s heartbeat instead.
   useEffect(() => {
@@ -499,13 +499,13 @@ function reportStatus(s: {
       : { value: entry.value, updatedAt: entry.updatedAt, staleAt: entry.staleAt };
   }
   // Omit the field while empty so installs with no producers never pay for
-  // it — but send ONE empty snapshot after the last key clears, otherwise
+  // it, but send ONE empty snapshot after the last key clears, otherwise
   // the hub would keep serving the stale values until its 5-minute TTL.
   const sharedStateEmpty = Object.keys(sharedState).length === 0;
   const includeSharedState = !sharedStateEmpty || !lastReportedSharedStateEmpty;
   lastReportedSharedStateEmpty = sharedStateEmpty;
 
-  // Provider-health snapshot (only unhealthy plugins) — same omit-while-empty
+  // Provider-health snapshot (only unhealthy plugins): same omit-while-empty
   // convention as the bus snapshot, so a resolved outage clears exactly once.
   const providerHealth: Record<string, { message: string; since: number }> = {};
   for (const [pluginId, entry] of providerHealthStore.snapshot()) {

@@ -26,7 +26,7 @@ export function createDisplaySlice(
       //      display itself inherits global screens/profiles (can't sibling-seed
       //      because there can only be one `main`).
       //
-      // Profiles are per-display in multi-display mode; we deep-clone the legacy
+      // Profiles are per-display in multi-display mode; we deep-clone the
       // shared pool only onto the bootstrapped main, and every subsequent display
       // starts with an empty profile list alongside its empty screens list.
       mutateConfig((config) => {
@@ -34,14 +34,14 @@ export function createDisplaySlice(
         const isFirstDisplay = existingDisplays.length === 0;
 
         // Path 1: the first display the user adds is NOT `main`. Seed a sibling
-        // `main` from the legacy globals so the hub kiosk keeps rendering its
+        // `main` from the globals so the hub kiosk keeps rendering its
         // existing layout. (An empty display list means there is no `main` yet,
         // so `isFirstDisplay` alone is a sufficient trigger.)
         const seedSiblingMain = isFirstDisplay && !isMainDisplay(display.id);
 
         // Path 2: the first display added IS `main` and brings no screens of its
         // own. It can't sibling-seed (there is only one `main`), so it inherits
-        // the legacy global screens/profiles/activeProfile directly.
+        // the global screens/profiles/activeProfile directly.
         const mainInheritsGlobals =
           isFirstDisplay && isMainDisplay(display.id) && !display.screens;
 
@@ -90,14 +90,14 @@ export function createDisplaySlice(
       if (isMainDisplay(id)) return;
       const { selectedDisplayId, selectedScreenId } = get();
       mutateConfig((config) => {
-        // Collapse an empty result back to undefined so a legacy single-display
+        // Collapse an empty result back to undefined so a single-display
         // config (where `displays` never existed) does not get promoted to an
         // empty-array "multi-display mode with no displays" state.
         const filtered = (config.displays ?? []).filter((d) => d.id !== id);
         const nextDisplays = filtered.length > 0 ? filtered : undefined;
 
         // If the currently-selected display is being removed, point the editor
-        // back at "main" (or the first remaining display, or null for legacy).
+        // back at "main" (or the first remaining display, or null for single-display).
         let nextSelected = selectedDisplayId;
         if (selectedDisplayId === id) {
           nextSelected = findMainDisplay(nextDisplays)?.id ?? null;

@@ -43,7 +43,7 @@ export const GET = withDisplayAuth(async (request: NextRequest) => {
 
   // `file=` is a point lookup: resolve one known relative path to a
   // single-item MediaListItem[] (always the typed shape, never the legacy
-  // string[]) without enumerating — or minting tokens for — its whole
+  // string[]) without enumerating (or minting tokens for) its whole
   // directory. Missing or media-filtered files return [] like an empty list.
   const file = request.nextUrl.searchParams.get('file');
   if (file) {

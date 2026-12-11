@@ -7,7 +7,7 @@ import type { SleepSettings } from '@/types/config';
 
 /**
  * `idleDimEnabled: false` turns off the inactivity dim/sleep machinery while
- * leaving the schedules fully in charge — the "sleep overnight, full
+ * leaving the schedules fully in charge: the "sleep overnight, full
  * brightness all day" configuration. Absent means true, because
  * every config saved before the field existed had idle dimming on.
  */
@@ -71,7 +71,7 @@ describe('useSleepManager with idle dimming disabled', () => {
   it('recovers a display that idle-dimmed before the toggle was turned off', async () => {
     // The regression: `idleDimEnabled` is live-pushed with no remount, and the
     // gate only stops FUTURE idle transitions. Without the recovery effect a
-    // display that had already dimmed stayed dim forever — no schedule window
+    // display that had already dimmed stayed dim forever: no schedule window
     // to leave, no touch on a wall-mounted kiosk.
     const idleOn: SleepSettings = { ...SCHEDULE_ONLY, idleDimEnabled: true };
     const { result, rerender } = renderHook(
@@ -86,7 +86,7 @@ describe('useSleepManager with idle dimming disabled', () => {
     expect(result.current.displayState).toBe('active');
     expect(result.current.dimOpacity).toBe(0);
 
-    // And it stays bright — later ticks must not re-dim.
+    // And it stays bright: later ticks must not re-dim.
     await act(async () => { await vi.advanceTimersByTimeAsync(30 * 60_000); });
     expect(result.current.displayState).toBe('active');
   });

@@ -10,7 +10,7 @@ import { useFitScale, FIT_FACTOR_ATTR, FIT_MEASURE_ATTR } from '@/hooks/useFitSc
  * one probe per animation frame. Its correctness used to rest on a timing
  * assumption that does not hold: that React has committed a probe by the frame
  * after the loop dispatched it. React commits on a MessageChannel task, so
- * under load — a burst of config edits in the editor is exactly that — the
+ * under load (a burst of config edits in the editor is exactly that) the
  * commit slips a frame and the loop judges the new probe against the previous
  * layout.
  *
@@ -20,7 +20,7 @@ import { useFitScale, FIT_FACTOR_ATTR, FIT_MEASURE_ATTR } from '@/hooks/useFitSc
  * not anyone measures it, because that is what a real browser does.
  *
  * Both the measured height and `FIT_FACTOR_ATTR` are served from the rendered
- * factor, never the dispatched one — React writes the attribute and the styles
+ * factor, never the dispatched one: React writes the attribute and the styles
  * in the same commit, so they can never disagree in a real DOM. That is exactly
  * what makes the attribute a trustworthy staleness signal.
  */
@@ -91,7 +91,7 @@ function Harness({ onFit, column = 'none', enabled = true }: { onFit: (f: number
 /**
  * Where the overflow lives. `root`: the root is taller than the canvas.
  * `interior`: the root fits on both axes, and every element *inside* it is
- * wider than its box — the fixed-width-column case, where the root's own
+ * wider than its box: the fixed-width-column case, where the root's own
  * scroll metrics never move.
  */
 type Overflow = 'root' | 'interior';
@@ -111,7 +111,7 @@ function installFakeLayout(overflow: Overflow = 'root') {
   }
 
   // React writes the attribute into jsdom immediately, but the *browser* only
-  // exposes it once committed — serve the rendered value so the attribute and
+  // exposes it once committed: serve the rendered value so the attribute and
   // the height always describe the same layout.
   const realGetAttribute = HTMLElement.prototype.getAttribute;
   Object.defineProperty(HTMLElement.prototype, 'getAttribute', {
@@ -269,7 +269,7 @@ describe('useFitScale', () => {
   /**
    * The expiry path. When a commit never arrives the loop must not judge the
    * stale layout, and it must not fall to the unmeasured FIT_MIN_FACTOR floor
-   * either — that is the tiny type the loop exists to avoid. It settles on
+   * either; that is the tiny type the loop exists to avoid. It settles on
    * the largest factor it has *measured* to fit, says so on the console, and
    * reports itself settled so nothing waits on it forever.
    */

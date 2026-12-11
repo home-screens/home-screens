@@ -52,7 +52,7 @@ export const PUT = withAuth(async (request: NextRequest) => {
       updated = hostsContent.trimEnd() + '\n' + newLine + '\n';
     }
 
-    // Write back via sudo tee — hostname is a positional value in the
+    // Write back via sudo tee: hostname is a positional value in the
     // string, never a shell argument or sed expression
     const child = execFileCb('sudo', ['tee', '/etc/hosts'], (err) => {
       if (err) log.warn('Failed to update /etc/hosts:', err.message);
@@ -77,7 +77,7 @@ export const PUT = withAuth(async (request: NextRequest) => {
 
   // 5. Tell cloud-init to keep its hands off the hostname. Raspberry Pi OS
   //    ships cloud-init enabled, and its update_hostname module rewrites
-  //    /etc/hostname on every boot from the cached user-data value — which
+  //    /etc/hostname on every boot from the cached user-data value, which
   //    would silently undo this change after the next reboot. The drop-in
   //    is a no-op on systems without cloud-init.
   try {

@@ -133,7 +133,7 @@ export const GET = withAuth(async (request: NextRequest) => {
       }
     }
   } catch {
-    // Best-effort — UUIDs will be omitted
+    // Best-effort: UUIDs will be omitted
   }
 
   // Step 6: Get details per interface (in parallel)

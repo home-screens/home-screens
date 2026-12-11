@@ -7,7 +7,7 @@ import { useEffect, useState } from 'react';
  *
  * Anything that measures rendered text needs this. Until the woff2 lands, text
  * is laid out in the fallback face (`font-display: swap`), and the swap changes
- * every width and line height afterwards — with nothing to re-run the
+ * every width and line height afterwards, with nothing to re-run the
  * measurement. A layout that measured once therefore keeps a size derived from
  * a face the user never sees. On a Pi that face is whatever fontconfig picks,
  * so the error is not small.

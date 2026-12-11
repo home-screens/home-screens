@@ -139,8 +139,8 @@ describe('POST /api/plugins/install-external', () => {
   });
 });
 
-// Security — SSRF prevention (DNS-resolved IP check)
-describe('POST /api/plugins/install-external — SSRF prevention', () => {
+// Security: SSRF prevention (DNS-resolved IP check)
+describe('POST /api/plugins/install-external: SSRF prevention', () => {
   beforeEach(() => {
     mockFetch.mockReset();
     mockInstall.mockReset();
@@ -180,8 +180,8 @@ describe('POST /api/plugins/install-external — SSRF prevention', () => {
   });
 });
 
-// Security — redirect SSRF re-validation
-describe('POST /api/plugins/install-external — redirect re-validation', () => {
+// Security: redirect SSRF re-validation
+describe('POST /api/plugins/install-external: redirect re-validation', () => {
   beforeEach(() => {
     mockFetch.mockReset();
     mockInstall.mockReset();

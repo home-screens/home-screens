@@ -32,7 +32,7 @@ import { isoWeekday } from '@/lib/iso-date';
 export function useMealsWeekNav(settings: MealSettings, keptWeek: string | null = null, loaded = true) {
   const timezone = useHouseholdTimezone();
 
-  // Wall-clock tick — drives the "active slot" highlight and time-aware
+  // Wall-clock tick: drives the "active slot" highlight and time-aware
   // fade-out of past slots. Without this tick, memoized values like
   // `todayISO` and `nowMinutes` freeze at first render, so a phone left
   // open at 12:30 PM would still show "Lunch • Now" at 6:00 PM.

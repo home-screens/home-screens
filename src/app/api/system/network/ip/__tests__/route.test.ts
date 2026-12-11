@@ -65,7 +65,7 @@ function putRequest(body: unknown): NextRequest {
   });
 }
 
-describe('PUT /api/system/network/ip — validation', () => {
+describe('PUT /api/system/network/ip: validation', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     mockIsManagement.mockReturnValue(false);
@@ -140,7 +140,7 @@ describe('PUT /api/system/network/ip — validation', () => {
   });
 });
 
-describe('PUT /api/system/network/ip — management gate', () => {
+describe('PUT /api/system/network/ip: management gate', () => {
   beforeEach(() => {
     vi.clearAllMocks();
   });
@@ -176,7 +176,7 @@ describe('PUT /api/system/network/ip — management gate', () => {
   });
 });
 
-describe('PUT /api/system/network/ip — non-management apply', () => {
+describe('PUT /api/system/network/ip: non-management apply', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     mockIsManagement.mockReturnValue(false);

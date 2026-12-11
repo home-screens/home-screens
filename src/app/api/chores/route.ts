@@ -36,7 +36,7 @@ function readHistoryDays(raw: string | null): number | null {
   return Number.isInteger(days) && days >= 1 && days <= CHORE_HISTORY_DAYS ? days : null;
 }
 
-// Public on the LAN — no auth wrapper. The /chores route is the unauthenticated
+// Public on the LAN: no auth wrapper. The /chores route is the unauthenticated
 // kid view, so its data endpoint must be readable/writable without a session.
 // The /remote surface is also unauthenticated at the page level; admin-only
 // endpoints it calls (system/stats, backup, system/power) enforce auth via

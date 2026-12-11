@@ -10,7 +10,7 @@ import { hubCodeLockSeconds } from '@/lib/grown-up-code-limits';
 export const dynamic = 'force-dynamic';
 
 /**
- * GET — whether a grown-up code is set, which jobs ask for it, how long a
+ * GET: whether a grown-up code is set, which jobs ask for it, how long a
  * right code unlocks, and whether the page asking is a signed-in grown-up
  * (who is never asked). Public on the LAN: the wall and the kids' chores page
  * label their buttons from it, and it never carries the code.
@@ -33,7 +33,7 @@ export const GET = async (request: NextRequest) => {
 };
 
 /**
- * PUT — a signed-in grown-up sets or changes the code (`code`), or changes
+ * PUT: a signed-in grown-up sets or changes the code (`code`), or changes
  * what it guards (`actions`) and how long it unlocks (`unlockMinutes`).
  */
 export const PUT = withAuth(async (request: NextRequest) => {
@@ -58,7 +58,7 @@ export const PUT = withAuth(async (request: NextRequest) => {
   return NextResponse.json(await readGrownUpStatus());
 }, 'Failed to save the grown-up code');
 
-/** DELETE — a signed-in grown-up removes the code; nothing asks for it any more. */
+/** DELETE: a signed-in grown-up removes the code; nothing asks for it any more. */
 export const DELETE = withAuth(async () => {
   await removeGrownUpCode();
   audit({ action: 'grown_up_code_removed' });

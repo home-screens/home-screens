@@ -6,7 +6,7 @@ import { getPickerImport, startPickerImport } from '@/lib/google-picker';
 export const dynamic = 'force-dynamic';
 
 /**
- * POST /api/google-picker/import { sessionId, folder? } — download everything
+ * POST /api/google-picker/import { sessionId, folder? }: download everything
  * the user picked into the local library. GET ?jobId= polls progress.
  * Mirrors /api/icloud/import (editor-session only; writes the media library).
  */

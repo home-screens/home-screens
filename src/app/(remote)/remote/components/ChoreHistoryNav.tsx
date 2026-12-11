@@ -59,14 +59,14 @@ export default function ChoreHistoryNav({
 
   // Single-letter day-of-week labels (0=Sunday … 6=Saturday) derived from
   // the formatting locale's short day names. Taking the first character of
-  // `EEE` keeps the strip's narrow 52px tiles tight while still localizing
-  // — German "Mo/Di/Mi" collapses to "M/D/M", matching calendar conventions.
+  // `EEE` keeps the strip's narrow 52px tiles tight while still localizing:
+  // German "Mo/Di/Mi" collapses to "M/D/M", matching calendar conventions.
   const dayLetters = useMemo(
     () => getLocalizedDayNames(locale, 'short').map((name) => name.charAt(0)),
     [locale],
   );
 
-  // Locale-aware formatters — re-derived only when the locale changes.
+  // Locale-aware formatters: re-derived only when the locale changes.
   const monthLong = useMemo(
     () => new Intl.DateTimeFormat(locale, { month: 'long', year: 'numeric' }),
     [locale],

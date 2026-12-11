@@ -214,8 +214,8 @@ function makePostRequest(body: unknown): NextRequest {
 // ============================================================================
 describe('GET /api/chores', () => {
   it('purges completions older than CHORE_HISTORY_DAYS, retains day 89', async () => {
-    const recent = daysAgo(CHORE_HISTORY_DAYS - 1); // 89 days ago — kept
-    const stale = daysAgo(CHORE_HISTORY_DAYS + 1);  // 91 days ago — purged
+    const recent = daysAgo(CHORE_HISTORY_DAYS - 1); // 89 days ago, kept
+    const stale = daysAgo(CHORE_HISTORY_DAYS + 1);  // 91 days ago, purged
     seedCompletions([
       { choreId: 'chore-pts5', memberId: 'kid-1', date: recent },
       { choreId: 'chore-pts5', memberId: 'kid-1', date: stale },
@@ -231,7 +231,7 @@ describe('GET /api/chores', () => {
   });
 
   it('returns empty lists, the hub day and the chore settings when no completions exist', async () => {
-    // fakeFs is empty — readFile throws ENOENT, route returns { completions: [] }
+    // fakeFs is empty: readFile throws ENOENT, route returns { completions: [] }
     const res = await GET(getRequest());
     const json = await res.json();
 
@@ -271,7 +271,7 @@ describe('GET /api/chores', () => {
   });
 
   it('skips disk write when purgeOld is a no-op (quiescent poll)', async () => {
-    // Only fresh entries — purge won't evict anything.
+    // Only fresh entries: purge won't evict anything.
     seedCompletions([
       {
         choreId: 'chore-pts5',
@@ -640,7 +640,7 @@ describe('POST /api/chores', () => {
 
   it('OMITS rewards from the response when no credit/debit happened (0-point chore)', async () => {
     // A 0-point chore doesn't touch balances, so there's no reason to make the
-    // client overwrite its rewards cache — omitting the field is correct.
+    // client overwrite its rewards cache: omitting the field is correct.
     const res = await POST(
       makePostRequest({
         choreId: 'chore-free',
@@ -778,7 +778,7 @@ describe('POST /api/chores with direction (idempotent voice callers)', () => {
  * and published in one journal commit now.
  */
 
-describe('POST /api/chores — one commit for both files', () => {
+describe('POST /api/chores: one commit for both files', () => {
   it('publishes the completion and its points together', async () => {
     await POST(makePostRequest({ choreId: 'chore-pts5', memberId: 'kid-1', date: daysAgo(0) }));
 

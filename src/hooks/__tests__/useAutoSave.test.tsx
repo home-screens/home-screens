@@ -31,7 +31,7 @@ function invalidModule(): ModuleInstance {
     zIndex: 0,
     config: {},
     style: {} as ModuleInstance['style'],
-    // A committed typo (bad charset) — empty keys are legal "incomplete"
+    // A committed typo (bad charset): empty keys are legal "incomplete"
     // conditions now, so this is the state the validity gate still guards.
     visibility: { conditions: [{ kind: 'state', sourceKey: 'Bad Key!', equals: '' }] },
   } as ModuleInstance;
@@ -75,7 +75,7 @@ describe('useAutoSave validity gate', () => {
     await act(() => vi.advanceTimersByTimeAsync(2000));
 
     expect(fetchMock).not.toHaveBeenCalled();
-    // No failed attempt means no failure state — the panel's inline error
+    // No failed attempt means no failure state: the panel's inline error
     // is the only signal for an untouched draft condition.
     expect(useEditorStore.getState().saveError).toBeNull();
     expect(useEditorStore.getState().isDirty).toBe(true);

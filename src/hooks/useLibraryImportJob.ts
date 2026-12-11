@@ -19,13 +19,13 @@ const POLL_MS = 1000;
 /**
  * Start-and-poll client for a library-import route (POST body starts a job →
  * { jobId, total }; GET ?jobId= polls it), shared by the iCloud and Google
- * Photos importers so job semantics — including the backgrounds-cache
- * invalidation every library-mutating path owes — can't drift.
+ * Photos importers so job semantics (including the backgrounds-cache
+ * invalidation every library-mutating path owes) can't drift.
  *
  * `errorCode` is the raw server error string ('busy', 'too-many-items', …) or
  * 'lost' when a polled job disappears (hub restart wipes the in-memory job
  * registry); callers map codes to their own translation keys. A non-OK poll
- * is terminal on purpose — only thrown fetches (network blips) keep polling.
+ * is terminal on purpose; only thrown fetches (network blips) keep polling.
  */
 export function useLibraryImportJob(endpoint: string, onFinished?: (job: LibraryImportJobStatus) => void) {
   const [jobId, setJobId] = useState<string | null>(null);
@@ -34,7 +34,7 @@ export function useLibraryImportJob(endpoint: string, onFinished?: (job: Library
   const [starting, setStarting] = useState(false);
   const onFinishedRef = useRef(onFinished);
   onFinishedRef.current = onFinished;
-  // Synchronous re-entrancy latch spanning start() through job completion —
+  // Synchronous re-entrancy latch spanning start() through job completion:
   // React state is too slow for two calls in the same tick (e.g. overlapping
   // session-poll responses both trying to start the import), and a second
   // POST would 409 against the process-wide lock and pin a false "busy".
@@ -47,7 +47,7 @@ export function useLibraryImportJob(endpoint: string, onFinished?: (job: Library
     if (!jobId) return;
     let cancelled = false;
     // Local latches (not state): an interval callback can still be past its
-    // await when the terminal one clears the interval — without these, two
+    // await when the terminal one clears the interval. Without these, two
     // in-flight polls could both observe the terminal state and fire
     // onFinished twice for one job.
     let inFlight = false;
@@ -73,14 +73,14 @@ export function useLibraryImportJob(endpoint: string, onFinished?: (job: Library
           clearInterval(timer);
           activeRef.current = false;
           setJobId(null);
-          // The import just changed the library's contents on disk — any
+          // The import just changed the library's contents on disk: any
           // module preview holding a fresh-cached backgrounds list would
           // otherwise show the pre-import state for up to a full TTL.
           invalidateLibraryReads();
           onFinishedRef.current?.(status);
         }
       } catch {
-        // Transient poll failure — keep polling; the job runs server-side.
+        // Transient poll failure: keep polling; the job runs server-side.
       } finally {
         inFlight = false;
       }

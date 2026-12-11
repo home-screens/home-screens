@@ -18,7 +18,7 @@ export interface OptimisticOps {
  * (double-tap guard).
  *
  * The hook owns ONLY the apply → request → rollback orchestration and the
- * in-flight dedup — the parts `TodoModule` and `TodoistModule` genuinely share.
+ * in-flight dedup: the parts `TodoModule` and `TodoistModule` genuinely share.
  * Each caller keeps its own overlay shape (boolean override map vs hidden-id
  * set) and its own reconciliation against polled data; those embody different
  * concurrency models and stay in the modules where they're legible.

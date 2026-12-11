@@ -124,7 +124,7 @@ export function useBackupReminder({
     const lastBackup = lastCopyAway ? new Date(lastCopyAway).getTime() : 0;
     if (lastBackup && now - lastBackup <= intervalMs) return false;
 
-    // First-run: no backup date yet — seed it instead of nagging
+    // First-run: no backup date yet: seed it instead of nagging
     if (!backupState.lastBackupDate) return false;
 
     const lastDismissed = backupState.lastDismissedDate
@@ -161,7 +161,7 @@ export function useBackupReminder({
       let leftOut = false;
       try { bundle = await attachCustomIcons(bundle, fetchFn); } catch { leftOut = true; }
       const saved = await saveBackupFile(bundle, fetchFn, { timezone });
-      // Optimistic update — server records the timestamp via fire-and-forget in the GET handler
+      // Optimistic update: server records the timestamp via fire-and-forget in the GET handler
       setBackupState((prev) => prev ? { ...prev, lastBackupDate: new Date().toISOString(), lastDismissedDate: null } : prev);
       setIconsLeftOut(leftOut);
       setPicturesLeftOut(saved.picturesLeftOut);

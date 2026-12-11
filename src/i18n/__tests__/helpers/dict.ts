@@ -7,7 +7,7 @@ import { join } from 'node:path';
  * `locale-parity.test.ts` (orphan-key direction) and
  * `dictionary-completeness.test.ts` (missing-key direction) are two halves of
  * the same guarantee, and it only holds if both agree on what a "key" is.
- * Keeping `flatten`/`loadDict` here — rather than copy-pasted in each file —
+ * Keeping `flatten`/`loadDict` here (rather than copy-pasted in each file)
  * makes that agreement structural instead of a comment someone has to honor.
  */
 
@@ -16,7 +16,7 @@ export const ALLOWED_PLURAL_BRANCHES = new Set(['zero', 'one', 'two', 'few', 'ma
 
 /**
  * Flatten a nested dictionary to dotted-path keys. Plural-form objects (every
- * value a string, every key a CLDR plural category) are kept whole — they are
+ * value a string, every key a CLDR plural category) are kept whole: they are
  * one logical entry at the call site, not a dotted sub-tree.
  */
 export function flatten(obj: Record<string, unknown>, prefix = ''): Record<string, unknown> {

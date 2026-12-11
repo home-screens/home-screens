@@ -99,7 +99,7 @@ function makeDeleteRequest(body: Record<string, unknown>): NextRequest {
 
 // ─── safePath: directory traversal prevention ───────────────────
 
-describe('safePath — directory traversal prevention', () => {
+describe('safePath: directory traversal prevention', () => {
   it('rejects ../ in directory parameter (GET)', async () => {
     const { GET } = await getHandlers();
     const res = await GET(makeGetRequest({ directory: '../../etc' }));
@@ -136,7 +136,7 @@ describe('safePath — directory traversal prevention', () => {
   it('treats literal %2f as a safe directory name (no real traversal)', async () => {
     const { GET } = await getHandlers();
     // When searchParams.set receives "..%2f..%2fetc", the %2f is a literal
-    // character sequence (not a slash). This is NOT a traversal attack —
+    // character sequence (not a slash). This is NOT a traversal attack:
     // path.resolve treats it as a harmless subdirectory name.
     const res = await GET(makeGetRequest({ directory: '..%2f..%2fetc' }));
     // This is actually a valid (nonexistent) subdirectory name, returns empty

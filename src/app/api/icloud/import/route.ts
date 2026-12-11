@@ -6,9 +6,9 @@ import { getICloudImport, startICloudImport } from '@/lib/icloud-import';
 export const dynamic = 'force-dynamic';
 
 /**
- * POST /api/icloud/import { url, folder? } — start downloading everything an
+ * POST /api/icloud/import { url, folder? }: start downloading everything an
  * Apple link (Shared Album or iCloud Link) contains into the local library.
- * GET  /api/icloud/import?jobId=… — poll the running job's progress.
+ * GET  /api/icloud/import?jobId=…: poll the running job's progress.
  *
  * Editor-session only: imports write to the media library, which is an
  * editor-side management operation (same auth as background uploads).

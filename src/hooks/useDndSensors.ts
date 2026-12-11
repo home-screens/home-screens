@@ -9,7 +9,7 @@ import { sortableKeyboardCoordinates } from '@dnd-kit/sortable';
  *
  * The activation distance is the only thing that varies between call sites
  * (screen tabs use 8px, the rest 5px), so it's the single parameter. The
- * freeform editor canvas is intentionally NOT a caller — it drags absolute
+ * freeform editor canvas is intentionally NOT a caller: it drags absolute
  * positions and omits the KeyboardSensor, so it keeps its own PointerSensor.
  */
 export function useSortableSensors(activationDistance = 5) {

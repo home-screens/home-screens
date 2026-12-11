@@ -24,7 +24,7 @@ import EmptyState from './EmptyState';
 import PrimaryButton from './PrimaryButton';
 
 interface MealsPlanViewProps extends MealsViewProps {
-  /** Household GlobalSettings.timeFormat — resolves the effective format when
+  /** Household GlobalSettings.timeFormat: resolves the effective format when
    *  the shared meal settings carry no explicit override */
   globalTimeFormat: TimeFormat;
   /** The plan lives in Mealie: no "add meals to your library first" here. */

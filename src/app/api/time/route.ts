@@ -13,7 +13,7 @@ export const GET = withDisplayAuth(async () => {
   // returned `formatted` string honors `settings.formattingLocale`
   // when set, otherwise falls through to `settings.locale`, and
   // finally to en-US. `readConfig` failures (missing/corrupt config)
-  // are swallowed — the en-US default always works.
+  // are swallowed: the en-US default always works.
   const config = await readConfig().catch(() => null);
   const locale =
     config?.settings?.formattingLocale ?? resolveShippedLocale(config?.settings?.locale ?? DEFAULT_LOCALE);

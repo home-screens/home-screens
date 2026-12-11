@@ -43,7 +43,7 @@ function withRevision(config: ScreenConfiguration): Record<string, string> {
 }
 
 export const GET = withDisplayAuth(async (request: NextRequest) => {
-  // A kiosk names its display, and a single-display wall names the legacy
+  // A kiosk names its display, and a single-display wall names the default
   // slot; the editor names none and gets the whole document.
   const displayId = new URL(request.url).searchParams.get('display');
 

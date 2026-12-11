@@ -24,7 +24,7 @@ function cameFromMealie(entry: unknown): boolean {
 }
 
 /**
- * GET /api/meals/data — return saved meals + plan + grocery checked state + shared settings.
+ * GET /api/meals/data: return saved meals + plan + grocery checked state + shared settings.
  * `globalTimeFormat` mirrors GlobalSettings.timeFormat so meal surfaces can
  * resolve "absent override → follow global" without a second config fetch.
  *
@@ -48,7 +48,7 @@ export const GET = withDisplayAuth(async () => {
 }, 'Failed to read meal data');
 
 /**
- * PUT /api/meals/data — partial update.
+ * PUT /api/meals/data: partial update.
  *
  * Every field in the body is optional. Omitted fields are preserved from the
  * existing on-disk data, so callers can write only what they actually changed:
@@ -67,7 +67,7 @@ export const GET = withDisplayAuth(async () => {
  * guard's 409, re-apply its edit to the fresh copy and try again.
  *
  * The empty-overwrite guard runs whenever `savedMeals` OR `plan` is being
- * written — previously it only ran when both were present, which let a
+ * written. Previously it only ran when both were present, which let a
  * `{ savedMeals: [] }` request wipe the meal library without the guard
  * firing. Settings-only and grocery-only writes still bypass the guard
  * because they can't touch savedMeals/plan.
@@ -126,7 +126,7 @@ export const PUT = withAuth(async (req: NextRequest) => {
   const replacesArrays = hasSavedMeals || hasPlan;
   if (replacesArrays) requireRevision(revision, 'meals', 'Reopen the meal planner and try again.');
 
-  // Atomic read-modify-write — the mutator sees the most recent on-disk state
+  // Atomic read-modify-write: the mutator sees the most recent on-disk state
   // and no other writer can land between its read and its write. Throwing a
   // Response from inside short-circuits to the caller (withAuth re-throws).
   const data = await updateMealData(async (existing) => {
@@ -138,7 +138,7 @@ export const PUT = withAuth(async (req: NextRequest) => {
     // Empty-overwrite guard: fires whenever savedMeals OR plan is being
     // written as an empty array against non-empty existing data. We build
     // the projected incoming/existing pairs based on which fields are
-    // present in the body — a request that only touches savedMeals is
+    // present in the body: a request that only touches savedMeals is
     // only guarded against wiping savedMeals, and similarly for plan.
     if (hasSavedMeals || hasPlan) {
       const incoming: unknown[][] = [];

@@ -190,7 +190,7 @@ describe('plugin-store loadPlugins re-entrancy', () => {
   });
 
   it('invokes loadAllPlugins once per independent completed call', async () => {
-    // Sequential, fully-awaited calls each start a fresh run — no dedup
+    // Sequential, fully-awaited calls each start a fresh run: no dedup
     // when there's no in-flight promise to share.
     mockLoadAllPlugins.mockResolvedValue(undefined);
     await usePluginStore.getState().loadPlugins('display');
@@ -199,7 +199,7 @@ describe('plugin-store loadPlugins re-entrancy', () => {
   });
 
   it('swallows loader exceptions but still resolves loading=false', async () => {
-    // Production plugin load failures should never brick the editor —
+    // Production plugin load failures should never brick the editor:
     // the store logs and moves on so the rest of the UI keeps working.
     const consoleError = vi.spyOn(console, 'error').mockImplementation(() => {});
     mockLoadAllPlugins.mockRejectedValue(new Error('kaboom'));
@@ -256,7 +256,7 @@ describe('plugin-store shared-state cleanup', () => {
 
   it('clearPlugins({ preserveSharedState: true }) keeps every published key (reload swap)', async () => {
     // The plugin reload path clears registrations but must NOT purge state
-    // keys — otherwise every module conditioned on a plugin key unmounts for
+    // keys, otherwise every module conditioned on a plugin key unmounts for
     // the seconds between the purge and the reloaded producer's first publish.
     const store = await getSharedStateStore();
     usePluginStore.getState().registerPlugin('plugin:foo', FakeComponent, makeManifest('foo', 'foo'));

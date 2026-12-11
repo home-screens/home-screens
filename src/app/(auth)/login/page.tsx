@@ -16,7 +16,7 @@ import { publicFetch } from '@/lib/hub-request';
  * callers; rendering it here left one red line of English in the middle of an
  * otherwise fully translated page. `code` is the contract the page reads, and
  * a rate-limited answer carries the wait so the message can say how long
- * rather than "later" — someone who has just been locked out and then types
+ * rather than "later": someone who has just been locked out and then types
  * the right password would otherwise read "too many attempts" and conclude
  * their password is wrong.
  */
@@ -76,7 +76,7 @@ function LoginForm() {
   const inputRef = useRef<HTMLInputElement>(null);
 
   // If already authenticated or auth is disabled, redirect immediately.
-  // IMPORTANT: check ipRestricted BEFORE the authenticated redirect — otherwise
+  // IMPORTANT: check ipRestricted BEFORE the authenticated redirect, otherwise
   // an authenticated user whose IP just got restricted would infinite-loop
   // between /editor and /login.
   // The reset advice differs in Docker, where the reset command is not installed.

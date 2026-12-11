@@ -137,7 +137,7 @@ async function loadPlugins(): Promise<BundlePlugin[]> {
   return installed.plugins.map((p) => ({
     id: p.id,
     version: p.version ?? 'unknown',
-    // InstalledPlugin doesn't carry the full manifest — emit the metadata we
+    // InstalledPlugin doesn't carry the full manifest: emit the metadata we
     // do have, with any *url fields dropped (the externalUrl can contain
     // the tarball host). Authors with sensitive install URLs get redaction
     // without a second code path.
@@ -158,7 +158,7 @@ async function loadPlugins(): Promise<BundlePlugin[]> {
  * Fan `dump-console-log` out to each configured display's own queue and poll
  * the shared `consoleLogMap` every 500 ms for up to 5 s. Returns a record
  * keyed by display ID where each value is the uploaded entries (or `null`
- * when the display did not respond in time — the composer renders that as a
+ * when the display did not respond in time: the composer renders that as a
  * "[timeout]" note in the bundle).
  *
  * We enqueue per-ID instead of using the `'all'` broadcast because broadcast
@@ -175,13 +175,13 @@ async function solicitConsoleLogs(
 
   for (const id of displayIds) {
     result[id] = null;
-    // Evict any previous bundle's cached log BEFORE enqueueing the dump —
+    // Evict any previous bundle's cached log BEFORE enqueueing the dump;
     // otherwise the poll loop below returns the stale entries instantly
     // and never waits for the fresh upload this bundle is soliciting.
     clearConsoleLog(id);
     enqueueCommand(id, 'dump-console-log');
   }
-  // Legacy single-display clients poll without a ?display= parameter and
+  // Single-display clients poll without a ?display= parameter and
   // drain the __default__ queue, so also push there when we fell back to
   // the conventional main ID. This is the one case where a single
   // solicit must land in two queues.
@@ -209,7 +209,7 @@ async function solicitConsoleLogs(
 
 export const GET = withAuth(async (request) => {
   const config = await readConfig();
-  // Multi-display installs enumerate the registry; legacy single-display
+  // Multi-display installs enumerate the registry; single-display
   // installs fall back to the conventional main ID so we still dump
   // whatever status/console data the lone display has posted.
   const displayIds =
@@ -264,10 +264,10 @@ export const GET = withAuth(async (request) => {
   );
   const redactedConfig = redactConfig(config, { knownSecretValues });
 
-  // The first display (or "main" in legacy mode) typically runs on the hub
+  // The first display (or "main" in single-display mode) typically runs on the hub
   // itself, so fall back to the in-process hub hardware snapshot when its
   // reporter hasn't posted. Remote display-only Pis keep strict reporter-or-
-  // null semantics — we can't read their /proc from here.
+  // null semantics: we can't read their /proc from here.
   const hubDisplayId = displayIds[0];
   const displays: BundleDisplayEntry[] = displayIds.map((id) => {
     const status: DisplayStatus | null = statuses.get(id) ?? null;

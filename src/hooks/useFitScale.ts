@@ -16,7 +16,7 @@ const STEPS = 7;
  * Attribute the caller must stamp on the measured element, carrying the factor
  * that element is currently rendered at.
  *
- * This is the hook's half of a two-way contract, and it is load-bearing — see
+ * This is the hook's half of a two-way contract, and it is load-bearing; see
  * the staleness note on `useFitScale`. Without it the hook cannot tell whether
  * the layout it is about to measure belongs to the probe it is testing.
  */
@@ -34,7 +34,7 @@ export const FIT_SETTLED_ATTR = 'data-fit-settled';
  *
  * The root's scroll metrics only see overflow past the root's own edge. A
  * fixed-width column can hold content wider than itself without moving
- * either number — the content renders over the neighbouring column — and
+ * either number (the content renders over the neighbouring column) and
  * the loop would report a fit. The landscape Panorama hero did exactly that:
  * the temperature and its icon spilled out of the left column and over the
  * temperature ribbon, at factor 1, with every overflow check green. Stamp
@@ -48,7 +48,7 @@ export const FIT_MEASURE_ATTR = 'data-fit-measure';
  * A caller that never stamps the attribute is measured immediately (see
  * `isCommitted`), so this only governs a caller that *does* stamp and whose
  * commit is slow. It was 20, after which the loop measured the stale layout
- * anyway — which is the section-11 corruption reappearing whenever the
+ * anyway, which is the section-11 corruption reappearing whenever the
  * machine is busy for a third of a second: a cold server start, a burst of
  * parallel work, a Pi under load. Five seconds is far past any real commit,
  * and on expiry the loop settles (see the expiry branch in `measure`) instead
@@ -72,7 +72,7 @@ export interface FitScale {
  *
  * This bisects rather than shrinking one-directionally. A shrink-only loop
  * converges on *a* factor that fits, not the *largest* one, and the landing
- * point depends on how many passes it took — which made the rendered hero
+ * point depends on how many passes it took, which made the rendered hero
  * non-monotonic across typography sizes (2x-large came out larger than
  * 4x-large). Bisection always returns the best factor for a given content set,
  * so bigger settings reliably render bigger.
@@ -82,7 +82,7 @@ export interface FitScale {
  * settled, without measuring.
  *
  * "Fits" is judged on the measured element and on every descendant stamped
- * with `FIT_MEASURE_ATTR` — see that attribute for why the root alone is not
+ * with `FIT_MEASURE_ATTR`; see that attribute for why the root alone is not
  * enough.
  *
  * ## Why the caller must stamp `FIT_FACTOR_ATTR`
@@ -90,7 +90,7 @@ export interface FitScale {
  * Each step dispatches `setFit` with the probe and schedules the next measurement
  * for the following animation frame. That silently assumes React has committed
  * the probe by then, and it has not: React's scheduler commits on a
- * MessageChannel task, so under load — rapid config edits are exactly that —
+ * MessageChannel task, so under load (rapid config edits are exactly that)
  * the commit slips past the next frame.
  *
  * When it slips, the loop judges the new probe against the *previous* layout.
@@ -98,7 +98,7 @@ export interface FitScale {
  * the bisection converges inside the wrong interval: measured live, a probe of
  * 0.67 was judged against the 1.0 layout (`scrollHeight` 2153 vs a 1920 box)
  * and the view settled around 0.66 instead of 0.88. Type came out tiny, the
- * `flex: 1` sections absorbed the slack, and the 7-day rows spread apart — and
+ * `flex: 1` sections absorbed the slack, and the 7-day rows spread apart, and
  * it stuck, because nothing re-runs the effect until the deps change again.
  * Reloading the page was the only cure.
  *
@@ -177,8 +177,8 @@ export function useFitScale(ref: RefObject<HTMLElement | null>, deps: unknown[],
           raf = requestAnimationFrame(measure);
           return;
         }
-        // The commit never arrived. A stale measurement is never right — it
-        // is exactly the corruption the stamp exists to prevent — so this
+        // The commit never arrived. A stale measurement is never right: it
+        // is exactly the corruption the stamp exists to prevent, so this
         // probe is not judged. Settle on the largest factor measured to fit
         // if there is one; otherwise on the layout actually on screen, which
         // is the only factor known to have committed (the FIT_MIN_FACTOR floor

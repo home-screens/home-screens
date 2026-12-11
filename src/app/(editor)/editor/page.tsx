@@ -91,7 +91,7 @@ export default function EditorPage() {
     // would otherwise get reset to []), and also to avoid a needless
     // /api/config fetch on every display switch from the Displays tab.
     // Plugins are NOT loaded here: EditorStateProviderLayer in the (editor)
-    // layout owns the mount-time load for every editor route — a second call
+    // layout owns the mount-time load for every editor route: a second call
     // would queue a full duplicate load pass, not dedupe.
     if (!useEditorStore.getState().config) loadConfig();
   }, [loadConfig]);
@@ -141,7 +141,7 @@ export default function EditorPage() {
         const defaultSize = addedModuleSize(getModuleDefinition(moduleType), dims);
         // dnd-kit's event.delta is the translate applied to the active node
         // (with scroll-offset compensation baked in), not the raw pointer
-        // delta — using it for drop position breaks whenever a scrollable
+        // delta: using it for drop position breaks whenever a scrollable
         // ancestor of the palette item changes scroll during the drag. We
         // track the real pointer in livePointerRef and fall back to the
         // activator + delta heuristic only if the pointer was never tracked

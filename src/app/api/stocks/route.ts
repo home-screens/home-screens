@@ -44,7 +44,7 @@ interface YahooChart {
   indicators?: { quote?: Array<{ close?: unknown[] }> };
 }
 
-/** A Yahoo chart payload that survived fetchLeg's `meta` guard — meta is present. */
+/** A Yahoo chart payload that survived fetchLeg's `meta` guard: meta is present. */
 type ChartWithMeta = YahooChart & { meta: NonNullable<YahooChart['meta']> };
 
 /** Canonical chart set: fixed order (day before week) keeps cache keys stable. */
@@ -106,7 +106,7 @@ function extractWeekSeries(chart: YahooChart): { closes: number[]; stamps: numbe
 /**
  * Day-chart x positions as 0-1 fractions of the regular session, so the line
  * stops at "now" and the remaining trading time stays empty. Omitted when the
- * data is stale (half or more timestamps outside the window — weekends,
+ * data is stale (half or more timestamps outside the window: weekends,
  * pre-open) or when Yahoo gives no session bounds; the client then even-spaces.
  * The same guard carries the hour marks: without honest x positions there is
  * no honest place for hour gridlines either.
@@ -133,7 +133,7 @@ function computeXs(
 }
 
 /**
- * Whole trading hours strictly inside the session as 0-1 x fractions — local
+ * Whole trading hours strictly inside the session as 0-1 x fractions: local
  * to the exchange via its gmtoffset, so a US 9:30-16:00 session marks
  * 10:00-15:00 while a 09:00-17:30 European one marks 10:00-17:00. A session
  * that opens exactly on the hour contributes no fraction-0 mark.
@@ -156,7 +156,7 @@ function computeHourMarks(start: number, end: number, span: number, gmtoffset: n
  * meta.tradingPeriods. One pass owns both outputs so they can never disagree:
  * `lastDayStart` (the client's highlight band) is the final boundary whenever
  * it lands inside the series. A day that begins at the very last bar
- * (fraction 1) draws neither a band nor a gridline — the chart edge is not a
+ * (fraction 1) draws neither a band nor a gridline: the chart edge is not a
  * divider. Members are undefined when Yahoo gives no session bounds or the
  * data predates the last session.
  */

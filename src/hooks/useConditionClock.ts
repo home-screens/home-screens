@@ -9,7 +9,7 @@ import { useWallClock } from '@/hooks/useTZClock';
 /**
  * A wall-clock reading for evaluating `time` conditions in the editor's
  * verdict chips. It ticks every 30s ONLY while the given tree actually
- * contains a `time` condition — trees without one never schedule a timer, so
+ * contains a `time` condition: trees without one never schedule a timer, so
  * the property panel keeps its old render cadence. `timezone` should be the
  * display's configured timezone so the editor's verdict matches what the
  * display will decide.

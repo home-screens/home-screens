@@ -14,7 +14,7 @@ const SECRET_BODY_BYTES = 64 * 1024;
 
 type RouteContext = { params: Promise<{ pluginId: string }> };
 
-/** GET — returns configured status per declared secret (never raw values) */
+/** GET: returns configured status per declared secret (never raw values) */
 export const GET = withAuth<RouteContext>(async (_request, ctx) => {
   const { pluginId } = await ctx.params;
   const manifest = await getPluginManifest(pluginId);
@@ -25,7 +25,7 @@ export const GET = withAuth<RouteContext>(async (_request, ctx) => {
   return NextResponse.json({ keys });
 }, 'Failed to read plugin secrets');
 
-/** PUT — set a single secret value */
+/** PUT: set a single secret value */
 export const PUT = withAuth<RouteContext>(async (request, ctx) => {
   const { pluginId } = await ctx.params;
   const manifest = await getPluginManifest(pluginId);
@@ -44,7 +44,7 @@ export const PUT = withAuth<RouteContext>(async (request, ctx) => {
   return NextResponse.json({ ok: true });
 }, 'Failed to set plugin secret');
 
-/** DELETE — remove a single secret */
+/** DELETE: remove a single secret */
 export const DELETE = withAuth<RouteContext>(async (request, ctx) => {
   const { pluginId } = await ctx.params;
   const manifest = await getPluginManifest(pluginId);

@@ -8,7 +8,7 @@ import { useRotatingIndex } from '@/hooks/useRotatingIndex';
  * Tests for the timer-driven rotating index used by every module that
  * cycles through multiple views (weather, calendar, affirmations, etc.).
  * Regressions here surface as modules stuck on index 0 or silently
- * leaking setInterval handles — both hard to spot by eye.
+ * leaking setInterval handles: both hard to spot by eye.
  *
  * Runs under jsdom because the hook is entirely React state + setInterval,
  * so renderHook is the cleanest pathway.
@@ -29,7 +29,7 @@ describe('useRotatingIndex', () => {
   });
 
   it('returns 0 and does not start a timer when itemCount is 1', () => {
-    // Intentional short-circuit — a 1-item rotation has nothing to cycle
+    // Intentional short-circuit: a 1-item rotation has nothing to cycle
     // through, and starting a timer would burn battery on every display.
     const { result } = renderHook(() => useRotatingIndex(1, 100));
     expect(result.current).toBe(0);

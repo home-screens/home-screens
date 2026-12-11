@@ -120,7 +120,7 @@ function buildTraversalTarball(): { buffer: Buffer; sha256: string } {
   }
 }
 
-/** Build a flat tarball (no wrapping directory) — strip-components=1 leaves no manifest. */
+/** Build a flat tarball (no wrapping directory): strip-components=1 leaves no manifest. */
 function buildFlatTarball(): { buffer: Buffer; sha256: string } {
   const work = mkdtempSync(path.join(os.tmpdir(), 'hs-tar-flat-'));
   try {
@@ -190,7 +190,7 @@ beforeEach(async () => {
   tmpDir = await fs.mkdtemp(path.join(os.tmpdir(), 'hs-install-route-'));
   origCwd = process.cwd;
   process.cwd = () => tmpDir;
-  // getPackageVersion memoizes for the process lifetime — correct under a
+  // getPackageVersion memoizes for the process lifetime, correct under a
   // running server, but these cases swap cwd per test, so a version cached
   // from an earlier temp dir would leak into the fail-open assertions.
   __resetPackageVersionCacheForTests();
@@ -203,7 +203,7 @@ afterEach(async () => {
   await fs.rm(tmpDir, { recursive: true, force: true, maxRetries: 3, retryDelay: 100 });
 });
 
-describe('POST /api/plugins/install — request validation', () => {
+describe('POST /api/plugins/install: request validation', () => {
   it('returns 400 when pluginId is missing', async () => {
     const res = await POST(makeRequest('POST', { version: '1.0.0' }));
     expect(res.status).toBe(400);
@@ -230,7 +230,7 @@ describe('POST /api/plugins/install — request validation', () => {
   });
 });
 
-describe('POST /api/plugins/install — minAppVersion enforcement', () => {
+describe('POST /api/plugins/install: minAppVersion enforcement', () => {
   it('returns 400 when the version needs a newer app', async () => {
     await fs.writeFile(path.join(tmpDir, 'package.json'), JSON.stringify({ version: '1.7.1' }));
     mockRegistry.mockResolvedValue(
@@ -255,7 +255,7 @@ describe('POST /api/plugins/install — minAppVersion enforcement', () => {
   });
 
   it('skips the check when the app version cannot be read', async () => {
-    // No package.json in the sandboxed cwd — enforcement must fail open.
+    // No package.json in the sandboxed cwd: enforcement must fail open.
     const { buffer, sha256 } = buildTarball(VALID_MANIFEST);
     mockRegistry.mockResolvedValue(
       registryWith('test-plugin', '1.0.0', 'https://x/p.tgz', sha256, '9.9.9'),
@@ -266,7 +266,7 @@ describe('POST /api/plugins/install — minAppVersion enforcement', () => {
   });
 });
 
-describe('POST /api/plugins/install — download failures', () => {
+describe('POST /api/plugins/install: download failures', () => {
   it('returns 502 when the tarball download throws', async () => {
     mockRegistry.mockResolvedValue(registryWith('test-plugin', '1.0.0', 'https://x/p.tgz', 'a'.repeat(64)));
     mockFetch.mockRejectedValue(new Error('ECONNREFUSED'));
@@ -283,10 +283,10 @@ describe('POST /api/plugins/install — download failures', () => {
   });
 });
 
-describe('POST /api/plugins/install — signature + tarball guards (real installPlugin)', () => {
+describe('POST /api/plugins/install: signature + tarball guards (real installPlugin)', () => {
   it('rejects a tarball whose SHA-256 does not match the registry digest', async () => {
     const { buffer } = buildTarball(VALID_MANIFEST);
-    // Registry advertises a WRONG digest — the signature guard must reject.
+    // Registry advertises a WRONG digest: the signature guard must reject.
     mockRegistry.mockResolvedValue(registryWith('test-plugin', '1.0.0', 'https://x/p.tgz', 'b'.repeat(64)));
     mockFetch.mockResolvedValue(new Response(new Uint8Array(buffer), { status: 200 }));
     const res = await POST(makeRequest('POST', { pluginId: 'test-plugin', version: '1.0.0' }));
@@ -325,14 +325,14 @@ describe('POST /api/plugins/install — signature + tarball guards (real install
     const res = await POST(makeRequest('POST', { pluginId: 'test-plugin', version: '1.0.0' }));
     expect(res.status).toBe(500);
     expect((await res.json()).detail).toMatch(/dist\/bundle\.js is missing/i);
-    // Guard fired before promotion — nothing landed in the plugin dir.
+    // Guard fired before promotion: nothing landed in the plugin dir.
     await expect(
       fs.access(path.join(tmpDir, 'data', 'plugins', 'test-plugin')),
     ).rejects.toThrow();
   });
 
   it('rejects a tarball whose manifest is malformed (missing required fields)', async () => {
-    // Valid JSON, but not a valid manifest — validateExtractedPlugin must
+    // Valid JSON, but not a valid manifest: validateExtractedPlugin must
     // reject via validateManifest, through the real install pipeline.
     const { buffer, sha256 } = buildTarball({ id: 'test-plugin', name: 'Only a name' });
     mockRegistry.mockResolvedValue(registryWith('test-plugin', '1.0.0', 'https://x/p.tgz', sha256));
@@ -348,7 +348,7 @@ describe('POST /api/plugins/install — signature + tarball guards (real install
   });
 });
 
-describe('POST /api/plugins/install — successful install', () => {
+describe('POST /api/plugins/install: successful install', () => {
   it('lands the plugin files and an installed.json entry for a valid tarball', async () => {
     const { buffer, sha256 } = buildTarball(VALID_MANIFEST);
     mockRegistry.mockResolvedValue(registryWith('test-plugin', '1.0.0', 'https://x/p.tgz', sha256));

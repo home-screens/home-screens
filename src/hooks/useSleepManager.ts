@@ -34,8 +34,8 @@ type SleepReason = 'schedule' | 'idle' | 'explicit' | 'brightness';
  * How long a rule-initiated wake holds the display awake against the automatic
  * sleep machinery before it takes back over. The remote `sleep-override`
  * command uses the same hold with a caller-chosen duration ("keep the display
- * on tonight"). Touch/remote wakes get their own hold — `wakeHoldMinutes`
- * (default DEFAULT_WAKE_HOLD_MINUTES in sleep-timeline) — applied only when
+ * on tonight"). Touch/remote wakes get their own hold, `wakeHoldMinutes`
+ * (default DEFAULT_WAKE_HOLD_MINUTES in sleep-timeline), applied only when
  * the wake lands inside a schedule window.
  */
 export const RULE_WAKE_HOLD_MS = 5 * 60_000;
@@ -43,7 +43,7 @@ export const RULE_WAKE_HOLD_MS = 5 * 60_000;
 /**
  * How often the activity listener is allowed to re-arm the schedule-window
  * wake hold. Arming costs a few Intl round-trips, and mousemove
- * fires at pointer rate — the throttle keeps continuous interaction to one
+ * fires at pointer rate: the throttle keeps continuous interaction to one
  * window check every few seconds while still giving "the display sleeps
  * wakeHoldMinutes after the LAST interaction" semantics (the drift is at most
  * one throttle interval on a minutes-long hold).
@@ -104,7 +104,7 @@ interface UseSleepManagerResult {
   /**
    * Wake for an urgent alert. Remembers how the display was (asleep, dimmed,
    * a remote brightness) and holds it awake until `releaseAlertWake` puts it
-   * back — a smoke alarm at 2 AM must light the panel, and dismissing it must
+   * back: a smoke alarm at 2 AM must light the panel, and dismissing it must
    * not leave a bedroom display bright all night.
    */
   wakeForAlert: () => void;
@@ -135,7 +135,7 @@ interface UseSleepManagerResult {
 /**
  * How long an urgent alert holds the display awake. Urgent alerts are
  * persistent by default, so this is a backstop for one nobody dismisses, not
- * the normal end of the wake — `releaseAlertWake` is.
+ * the normal end of the wake; `releaseAlertWake` is.
  */
 export const ALERT_WAKE_HOLD_MS = 12 * 60 * 60_000;
 
@@ -205,7 +205,7 @@ export function useSleepManager(
   const wasDimScheduleRef = useRef(false);
   const wasSleepScheduleRef = useRef(false);
   // Absolute timestamp until which a held wake (rule action, sleep-override,
-  // or the schedule-window wake hold) suppresses every automatic transition —
+  // or the schedule-window wake hold) suppresses every automatic transition:
   // sleep schedule, dim schedule, idle. 0 means no hold (the default path).
   const wakeHoldUntilRef = useRef(0);
   const lastArmAttemptRef = useRef(0);
@@ -214,7 +214,7 @@ export function useSleepManager(
   // dimming on, so absence must keep behaving that way.
   const idleDimEnabled = sleep?.idleDimEnabled ?? true;
 
-  // Latest settings for the stable callbacks below — `wake` and the activity
+  // Latest settings for the stable callbacks below: `wake` and the activity
   // listener are bound once (or handed to consumers that key effects on their
   // identity), so they read the current schedule through a ref instead of
   // re-creating on every settings push.
@@ -224,8 +224,8 @@ export function useSleepManager(
   /**
    * Raise the hold deadline, never lower it. The ref is one slot shared by
    * three producers with very different lifetimes (sleep-override up to a
-   * day, rule wakes at 5 minutes, the schedule wake hold at wakeHoldMinutes)
-   * — an unconditional assignment would let a stray touch truncate a "keep
+   * day, rule wakes at 5 minutes, the schedule wake hold at wakeHoldMinutes):
+   * an unconditional assignment would let a stray touch truncate a "keep
    * the display on tonight" override to minutes. Shortening is only ever an
    * explicit-sleep decision, and forceSleep/brightness-0 zero the ref.
    */
@@ -236,7 +236,7 @@ export function useSleepManager(
   /**
    * Arm (or refresh) the explicit-wake hold if the wake lands inside an
    * active sleep/dim schedule window. Outside a window there is nothing to
-   * hold off — idle transitions restart from `lastActivityRef` anyway, and a
+   * hold off: idle transitions restart from `lastActivityRef` anyway, and a
    * standing hold would wrongly suppress idle dimming for its duration.
    *
    * Costs a few Intl round-trips; callers on hot paths (the activity
@@ -279,7 +279,7 @@ export function useSleepManager(
   const forceSleep = useCallback(() => {
     lastActivityRef.current = 0;
     // An explicit sleep is a human decision that outranks any standing
-    // "keep it on" hold — without this, a touch after "displays to sleep"
+    // "keep it on" hold. Without this, a touch after "displays to sleep"
     // would resurrect the hold and pin the display awake.
     wakeHoldUntilRef.current = 0;
     applyBrightnessOverride(null);
@@ -346,7 +346,7 @@ export function useSleepManager(
     const clamped = Math.max(0, Math.min(100, value));
     if (clamped === 0) {
       lastActivityRef.current = 0;
-      // Brightness 0 is an explicit sleep — cancel a standing wake hold,
+      // Brightness 0 is an explicit sleep: cancel a standing wake hold,
       // same as forceSleep above. The awake level stays: the next wake
       // brings the chosen brightness back.
       wakeHoldUntilRef.current = 0;
@@ -367,7 +367,7 @@ export function useSleepManager(
       // dimmed: the user acted now, even though the state is not 'active'.
       lastActivityRef.current = Date.now();
       // A partial brightness during a sleep window would otherwise be wiped
-      // within 10s (the window's asleep branch clears the override) — an
+      // within 10s (the window's asleep branch clears the override): an
       // explicit remote choice deserves the same hold as a wake.
       armScheduleWakeHold();
       awakeLevelRef.current = clamped;
@@ -380,8 +380,8 @@ export function useSleepManager(
   //
   // Bound unconditionally, not just when `enabled`. `sleep.enabled` governs the
   // *automatic* idle/schedule machinery, but a display can also be put to sleep
-  // explicitly — by a rule's `sleep` action, the remote sleep command, or a
-  // display-control module — and those work regardless of the setting. Gating
+  // explicitly, by a rule's `sleep` action, the remote sleep command, or a
+  // display-control module, and those work regardless of the setting. Gating
   // the listeners on `enabled` left a sleep-disabled display with no way to be
   // woken by touch, which is the only input a kiosk has.
   //
@@ -405,7 +405,7 @@ export function useSleepManager(
       lastActivityRef.current = now;
       // Maintain the schedule-window wake hold on a rolling basis: any
       // activity during a sleep/dim window keeps the display awake for
-      // wakeHoldMinutes after the LAST interaction — whether the touch is
+      // wakeHoldMinutes after the LAST interaction, whether the touch is
       // the one waking it or the user is mid-session. Throttled because
       // arming does an Intl window check and mousemove fires at pointer
       // rate; outside a window the arm is a no-op, so idle-dim timing
@@ -429,16 +429,16 @@ export function useSleepManager(
     };
   }, [armScheduleWakeHold, applyAwake]);
 
-  // Turning sleep OFF — or idle dimming OFF — must brighten a display that is
+  // Turning sleep OFF (or idle dimming OFF) must brighten a display that is
   // already asleep/dimmed.
   //
   // `settings.sleep` is live-pushed by useLiveConfig, so this is a prop change
   // with no remount: the timer effect below just stops running (or skips its
   // idle branch) and would leave `displayState` stuck at 'asleep'/'dimmed'
-  // forever — on a wall-mounted kiosk nothing else ever touches it. The old
+  // forever: on a wall-mounted kiosk nothing else ever touches it. The old
   // `!enabled` short-circuit in dimOpacity used to mask the `enabled` half,
-  // but it also broke every explicit sleep, so the recovery belongs here — on
-  // the transition — rather than as a blanket guard on the opacity. An
+  // but it also broke every explicit sleep, so the recovery belongs here, on
+  // the transition, rather than as a blanket guard on the opacity. An
   // explicit forceSleep() while already disabled does not re-run this, so that
   // path stays fixed. Keying on the primitives (not the sleep object) means
   // unrelated settings edits can't retrigger it.
@@ -524,7 +524,7 @@ export function useSleepManager(
     return () => clearInterval(interval);
   }, [enabled, idleDimEnabled, applyAwake, applyBrightnessOverride, applyDisplayState]);
 
-  // Calculate dim opacity — remote brightness override takes precedence
+  // Calculate dim opacity: remote brightness override takes precedence
   const dimOpacity = (() => {
     if (brightnessOverride !== null) {
       return 1 - brightnessOverride / 100;
@@ -537,7 +537,7 @@ export function useSleepManager(
     // display frozen on one screen at full brightness with no way back.
     // ('dimmed' with a null brightnessOverride is unreachable while sleep is
     // disabled: the only route there is setRemoteBrightness(1..99), which sets
-    // brightnessOverride and returns above — and a state left over from when
+    // brightnessOverride and returns above, and a state left over from when
     // sleep WAS enabled is cleared by the disable-transition effect.)
     switch (displayState) {
       case 'active':

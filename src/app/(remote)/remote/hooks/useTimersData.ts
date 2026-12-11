@@ -125,7 +125,7 @@ export function useTimersData() {
   }, [live]);
 
   // Timer targets are chosen explicitly in the tab (empty selection = all
-  // displays, the default) — deliberately independent of the global display
+  // displays, the default), deliberately independent of the global display
   // picker so a remote parked on "Kitchen" still broadcasts timers. The
   // selection lives in DisplayTargetContext so it survives tab switches.
   const targets: TimerTargets = useMemo(
@@ -197,7 +197,7 @@ export function useTimersData() {
    * made here still lands.
    */
   const saveRoutines = useCallback(async (change: (list: Routine[]) => Routine[]): Promise<boolean> => {
-    // Refuse to write while the on-disk list has never been read — the
+    // Refuse to write while the on-disk list has never been read: the
     // caller would be deriving the next list from an empty placeholder.
     if (!routinesLoaded) return false;
     setError(null);

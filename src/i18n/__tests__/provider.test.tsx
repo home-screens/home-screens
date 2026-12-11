@@ -46,7 +46,7 @@ describe('I18nProvider', () => {
     );
 
     // The blob is applied in the lazy initializer, so the first render
-    // already resolves the key — no waiting on a fetch.
+    // already resolves the key: no waiting on a fetch.
     expect(getByTestId('out').textContent).toBe('Hello');
     // Drain effects; the loader effect skips the load entirely when the
     // (locale, namespace) pair was seeded by the blob, so for the
@@ -98,7 +98,7 @@ describe('I18nProvider', () => {
     const deCalls = fetchSpy.mock.calls.length;
     expect(deCalls).toBeGreaterThan(0);
 
-    // Switch locales — a fresh fetch must go out for fr-FR even though
+    // Switch locales: a fresh fetch must go out for fr-FR even though
     // `core` was already loaded under de-DE. This is the regression the
     // (locale, namespace) keying fixes.
     rerender(<Harness locale="fr-FR" />);
@@ -139,7 +139,7 @@ describe('I18nProvider', () => {
   it('useFormattingLocale falls back to locale when formattingLocale is unset', () => {
     // The cascade: `formattingLocale ?? locale ?? DEFAULT_LOCALE`.
     // When the household never set formattingLocale, both hooks return
-    // the same UI tag — proving the cascade and not a stale default.
+    // the same UI tag: proving the cascade and not a stale default.
     let observed = '';
     function Probe() {
       observed = useFormattingLocale();
@@ -161,7 +161,7 @@ describe('I18nProvider', () => {
     );
 
     function Empty() {
-      // Doesn't call useTranslate — proves the preload path triggers
+      // Doesn't call useTranslate: proves the preload path triggers
       // on its own.
       return null;
     }

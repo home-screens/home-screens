@@ -77,7 +77,7 @@ async function getWatchdogStatus(): Promise<WatchdogResult> {
     );
     active = stdout.trim() === 'active';
   } catch {
-    // Non-zero exit means inactive or not found — active stays false
+    // Non-zero exit means inactive or not found: active stays false
   }
 
   try {
@@ -89,7 +89,7 @@ async function getWatchdogStatus(): Promise<WatchdogResult> {
     // Output: LastTriggerUSec=Sat 2025-01-01 12:00:00 UTC
     const match = stdout.trim().match(/^LastTriggerUSec=(.+)$/);
     if (match && match[1] && match[1] !== 'n/a' && match[1] !== '0') {
-      // Try to parse it — systemd uses a custom format; convert best effort
+      // Try to parse it: systemd uses a custom format; convert best effort
       const raw = match[1].trim();
       if (raw && raw !== 'n/a' && raw !== '0') {
         // Attempt to create a Date from the systemd timestamp string
@@ -103,7 +103,7 @@ async function getWatchdogStatus(): Promise<WatchdogResult> {
       }
     }
   } catch {
-    // Best-effort — lastRun stays null
+    // Best-effort: lastRun stays null
   }
 
   return { active, lastRun };
@@ -121,7 +121,7 @@ export const GET = withAuth(async () => {
     if (isNotFound) {
       return NextResponse.json({ available: false } satisfies DiagnosticsResult);
     }
-    // ping returned non-zero for loopback — unusual but ping is still available
+    // ping returned non-zero for loopback: unusual but ping is still available
   }
 
   // Run all diagnostics in parallel

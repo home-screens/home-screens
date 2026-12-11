@@ -282,7 +282,7 @@ export function formatNumber(n: number, opts: NumberFormatOpts): string {
 }
 
 /**
- * Render a relative time difference (`from` → `to`) — "in 2 days", "5 hours
+ * Render a relative time difference (`from` → `to`): "in 2 days", "5 hours
  * ago", etc. Picks the largest unit that fits, mirroring how MDN's example
  * works. Defaults to `numeric: 'auto'` so en-US shows "yesterday" instead of
  * "1 day ago".
@@ -299,7 +299,7 @@ export function formatRelativeTime(
   const rtf = relativeTimeFormatter(opts.locale, opts.numeric ?? 'auto', opts.style ?? 'long');
   const abs = Math.abs(deltaSec);
 
-  // Threshold table — picks the largest sensible unit. Numbers come from
+  // Threshold table: picks the largest sensible unit. Numbers come from
   // average lengths so "in 30 days" rolls over to "next month" cleanly.
   const sec = 1;
   const min = 60;

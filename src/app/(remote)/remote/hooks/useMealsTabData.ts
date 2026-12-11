@@ -182,11 +182,11 @@ export function useMealsTabData(keptWeek: string | null = null) {
   const saveSettings = useCallback(async (next: MealSettings): Promise<boolean> => {
     const prev = settings;
     setSettings(next); // optimistic update
-    // Settings-only PUT — does not round-trip meals/plan, so it can't clobber
+    // Settings-only PUT: does not round-trip meals/plan, so it can't clobber
     // a concurrent meal write from the editor or another /remote tab.
     const ok = await saveSettingsOnly(next);
     if (!ok) {
-      // Server rejected the write — revert local state so the UI matches
+      // Server rejected the write: revert local state so the UI matches
       // what's actually on disk. The useMealsData hook will have set
       // `saveError`, which the tab says through the toast.
       setSettings(prev);

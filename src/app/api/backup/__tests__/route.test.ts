@@ -3,10 +3,10 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import { NextRequest } from 'next/server';
 
-// Auth is the only dependency we stub — every other lib runs for real against
+// Auth is the only dependency we stub: every other lib runs for real against
 // the per-worker sandbox `data/` (see vitest.setup.ts), so the export→restore
 // path is exercised end to end through the real json-store atomic writes.
-// importActual so readAuthState stays real — the credential
+// importActual so readAuthState stays real: the credential
 // restore path writes data/auth.json through them, in the sandbox.
 vi.mock('@/lib/auth', async (importActual) => ({
   ...(await importActual<typeof import('@/lib/auth')>()),
@@ -146,7 +146,7 @@ describe('GET /api/backup', () => {
     expect(bundle.config.screens[0].id).toBe('marker-screen');
   });
 
-  it('does not export raw secrets — no secrets section on the bundle', async () => {
+  it('does not export raw secrets: no secrets section on the bundle', async () => {
     const bundle = await (await GET(getReq())).json();
 
     // The bundle deliberately omits data/secrets.json. Guard against a future
@@ -210,7 +210,7 @@ describe('GET /api/backup', () => {
   });
 });
 
-describe('POST /api/backup — restore', () => {
+describe('POST /api/backup: restore', () => {
   it('round-trips a bundle: export, wipe, restore recovers the data', async () => {
     const seededConfig = {
       ...cleanConfig,
@@ -431,12 +431,12 @@ describe('POST /api/backup — restore', () => {
     expect(res.status).toBe(413);
     expect((await res.json()).error).toMatch(/too large/i);
 
-    // Nothing may have been written — the seeded clean config is intact.
+    // Nothing may have been written: the seeded clean config is intact.
     expect((await readConfig()).screens[0].id).toBe('default');
   });
 });
 
-describe('POST /api/backup — credential section', () => {
+describe('POST /api/backup: credential section', () => {
   const PASSWORD = 'a good long password';
 
   function bundleWith(credentials: unknown, extra: Record<string, unknown> = {}) {
@@ -469,7 +469,7 @@ describe('POST /api/backup — credential section', () => {
     expect(body.code).toBe('passphrase_required');
     // A generic consumer prints `error`, so it must be a sentence.
     expect(body.error).toMatch(/ /);
-    // A missing password must cost nothing — not even the config write.
+    // A missing password must cost nothing, not even the config write.
     expect(await readSecrets()).toEqual({});
     expect((await readConfig()).screens[0].id).toBe('default');
   });
@@ -589,8 +589,8 @@ describe('POST /api/backup — credential section', () => {
   });
 
   it('round-trips a real export through GET then POST', async () => {
-    // The credentials route refuses to run without an editor password — that
-    // is the whole point of its gate — so give this device one.
+    // The credentials route refuses to run without an editor password (that
+    // is the whole point of its gate) so give this device one.
     await seedDataFile('data/auth.json', { passwordHash: 'h', salt: 's', cookieSecret: 'c' });
     vi.mocked(isAuthEnabled).mockResolvedValue(true);
     await writeSecrets({ openweathermap_key: 'round-trip' });

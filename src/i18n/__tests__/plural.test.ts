@@ -70,7 +70,7 @@ describe('pluralCategory', () => {
   });
 
   it('caches the rules instance per locale (smoke test)', () => {
-    // Same call twice doesn't throw and returns the same answer — the cache
+    // Same call twice doesn't throw and returns the same answer: the cache
     // hit path is exercised here too.
     expect(pluralCategory('en-US', 1)).toBe('one');
     expect(pluralCategory('en-US', 1)).toBe('one');

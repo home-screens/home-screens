@@ -94,7 +94,7 @@ describe('useEditorSharedState', () => {
     // The display's own path (useSharedStateKeys → evaluateVisibility) still
     // sees a tombstoned key for its 15s grace window, so the editor must too.
     // Filtering them here made the editor announce "Hidden right now, waiting
-    // for <key>" while the kiosk was still showing the module — a disagreement
+    // for <key>" while the kiosk was still showing the module: a disagreement
     // that fired exactly when someone had the inspector open during a plugin
     // reload. `staleAt` is preserved so the UI can badge the value instead.
     const { result } = renderHook(() => useEditorSharedState('main'));

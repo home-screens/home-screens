@@ -89,7 +89,7 @@ export function useGoogleCalendars({ values, onChange, onAuthError, onSignedInEl
         setGoogleCalendars(cals);
         setCalendarsUnreadable(false);
         // Auto-select primary calendar only on first-ever connection: no
-        // calendars picked and no other source — ICS, iCloud, or holidays —
+        // calendars picked and no other source (ICS, iCloud, or holidays)
         // configured at all. Disabled sources count as configured: they are
         // deliberate setup, and connecting Google must never silently merge
         // an unrequested calendar into it. Read current values from ref to
@@ -102,7 +102,7 @@ export function useGoogleCalendars({ values, onChange, onAuthError, onSignedInEl
           if (primary) onChangeRef.current({ selectedCalendarIds: [primary.id] });
         }
       } else if (res.status === 403) {
-        // Google tokens missing, expired, or revoked — show reconnect UI with reason
+        // Google tokens missing, expired, or revoked: show reconnect UI with reason
         const errData = await res.json().catch(() => null);
         setGoogleConnected(false);
         onAuthErrorRef.current(errData?.error || t('errors.googleExpired'));

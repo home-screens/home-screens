@@ -481,7 +481,7 @@ describe('POST /api/display/goto-screen', () => {
     expect(res.status).toBe(400);
   });
 
-  it('rejects ?display=all — screen sets differ per display, broadcast is meaningless', async () => {
+  it('rejects ?display=all: screen sets differ per display, broadcast is meaningless', async () => {
     const req = new NextRequest('http://localhost/api/display/goto-screen?display=all', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -779,7 +779,7 @@ describe('POST /api/display/sleep-override', () => {
     expect(enqueueCommand).toHaveBeenCalledWith('kitchen', 'sleep-override', { minutes: 30 });
   });
 
-  it('allows broadcast — "keep the displays on" is a whole-house ask', async () => {
+  it('allows broadcast: "keep the displays on" is a whole-house ask', async () => {
     const req = new NextRequest('http://localhost/api/display/sleep-override?display=all', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -898,7 +898,7 @@ describe('POST /api/display/profile', () => {
       makeParams('profile'),
     );
     expect(res.status).toBe(200);
-    // The mutator now produces an immutable update — the original `display`
+    // The mutator now produces an immutable update: the original `display`
     // reference is left untouched and a new object is written via
     // writeConfig. Inspecting the writeConfig payload is the right place
     // to verify the persisted state.
@@ -926,7 +926,7 @@ describe('POST /api/display/profile', () => {
 
   it('accepts an owned-profile ID when the target display owns its profile list', async () => {
     // The display owns its own profile list. `owned-day` exists only
-    // inside `display.profiles` — the global pool is empty. The endpoint
+    // inside `display.profiles`: the global pool is empty. The endpoint
     // should still accept it because owned-profiles mode resolves
     // activeProfile against the display's own list.
     const display: {
@@ -955,7 +955,7 @@ describe('POST /api/display/profile', () => {
       makeParams('profile'),
     );
     expect(res.status).toBe(200);
-    // Immutable update — assert against the writeConfig payload, not the
+    // Immutable update: assert against the writeConfig payload, not the
     // local `display` reference (which is left unchanged by design).
     const written = vi.mocked(writeConfig).mock.calls[0][0] as { displays: Array<{ id: string; activeProfile?: string }> };
     const writtenDisplay = written.displays.find((d) => d.id === 'kitchen');
@@ -965,7 +965,7 @@ describe('POST /api/display/profile', () => {
   it('rejects a global-pool profile ID against an owned-profiles display', async () => {
     // The display owns its own profile list (`owned-day`). The global
     // pool contains `global-day`. A request to activate `global-day` on
-    // the owned-profiles display must 404 — this is the whole point of
+    // the owned-profiles display must 404: this is the whole point of
     // the owned-vs-pool distinction and the only test that locks in
     // "owned-profiles mode ignores the global pool."
     vi.mocked(readConfig).mockResolvedValue({
@@ -1002,7 +1002,7 @@ describe('POST /api/display/module-enabled', () => {
   const mod = (id: string, enabled?: boolean): TestModule =>
     enabled === undefined ? { id, type: 'clock' } : { id, type: 'clock', enabled };
   const screen = (id: string, modules: TestModule[]): TestScreen => ({ id, modules });
-  const legacy = (screens: TestScreen[]): TestConfig => ({ version: 3, screens, settings: {} as never });
+  const singleDisplay = (screens: TestScreen[]): TestConfig => ({ version: 3, screens, settings: {} as never });
   const multi = (
     displays: Array<{ id: string; screens: TestScreen[] }>,
     frozen: TestScreen[] = [],
@@ -1033,7 +1033,7 @@ describe('POST /api/display/module-enabled', () => {
   }
 
   it('hides a module on a single-display install', async () => {
-    seed(legacy([screen('s1', [mod('clock-1'), mod('other')])]));
+    seed(singleDisplay([screen('s1', [mod('clock-1'), mod('other')])]));
 
     const res = await send({ moduleId: 'clock-1', enabled: false });
 
@@ -1043,7 +1043,7 @@ describe('POST /api/display/module-enabled', () => {
   });
 
   it('showing clears the flag rather than writing true, as the editor does', async () => {
-    seed(legacy([screen('s1', [mod('clock-1', false)])]));
+    seed(singleDisplay([screen('s1', [mod('clock-1', false)])]));
 
     const res = await send({ moduleId: 'clock-1', enabled: true });
 
@@ -1053,13 +1053,13 @@ describe('POST /api/display/module-enabled', () => {
   });
 
   it('toggles when enabled is left out, both ways', async () => {
-    seed(legacy([screen('s1', [mod('clock-1')])]));
+    seed(singleDisplay([screen('s1', [mod('clock-1')])]));
     const hide = await send({ moduleId: 'clock-1' });
     expect((await hide.json()).enabled).toBe(false);
     expect(written().screens[0].modules[0].enabled).toBe(false);
 
     vi.mocked(writeConfig).mockClear();
-    seed(legacy([screen('s1', [mod('clock-1', false)])]));
+    seed(singleDisplay([screen('s1', [mod('clock-1', false)])]));
     const show = await send({ moduleId: 'clock-1' });
     expect((await show.json()).enabled).toBe(true);
     expect(written().screens[0].modules[0].enabled).toBeUndefined();
@@ -1128,7 +1128,7 @@ describe('POST /api/display/module-enabled', () => {
   });
 
   it('asking for the state it is already in hands back the same config, so nothing is written', async () => {
-    const config = legacy([screen('s1', [mod('clock-1', false)])]);
+    const config = singleDisplay([screen('s1', [mod('clock-1', false)])]);
     seed(config);
 
     const res = await send({ moduleId: 'clock-1', enabled: false });
@@ -1166,7 +1166,7 @@ describe('POST /api/display/module-enabled', () => {
   });
 
   it('returns 404 when a display is named on a single-display install', async () => {
-    seed(legacy([screen('s1', [mod('clock-1')])]));
+    seed(singleDisplay([screen('s1', [mod('clock-1')])]));
     const res = await send({ moduleId: 'clock-1', enabled: false, displayId: 'kitchen' });
     expect(res.status).toBe(404);
   });
@@ -1466,7 +1466,7 @@ describe('POST /api/display/status', () => {
 });
 
 /* With a display registry every wall, /display included, drains only its own
- * queue. A command that named no display used to land in the legacy queue
+ * queue. A command that named no display used to land in the default queue
  * nobody drains: the call answered ok and no wall reacted. */
 describe('commands with no display named', () => {
   function seedDisplays(ids: string[]) {
@@ -1522,12 +1522,12 @@ describe('commands with no display named', () => {
     expect(vi.mocked(enqueueCommand).mock.calls.map(([target]) => target)).toEqual(['kitchen', 'all', 'kitchen']);
   });
 
-  it('keeps the legacy queue on a single-display install', async () => {
+  it('keeps the default queue on a single-display install', async () => {
     await GET(makeRequest(), makeParams('wake'));
     expect(enqueueCommand).toHaveBeenCalledWith(undefined, 'wake');
   });
 
-  /* The same reasoning for reads: the legacy slot answered null while the
+  /* The same reasoning for reads: the default slot answered null while the
    * main display was heartbeating. */
   it('reads the main display status and shared values', async () => {
     seedDisplays(['main', 'kitchen']);
@@ -1539,7 +1539,7 @@ describe('commands with no display named', () => {
     expect(getProviderHealthReport).toHaveBeenCalledWith('main');
   });
 
-  it('reads the legacy slot on a single-display install', async () => {
+  it('reads the default slot on a single-display install', async () => {
     await GET(makeRequest(), makeParams('status'));
     expect(getDisplayStatus).toHaveBeenCalledWith(undefined);
   });

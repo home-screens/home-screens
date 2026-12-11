@@ -94,7 +94,7 @@ function upstreamCall(n = 0): { url: string; headers: Record<string, string> } {
   return { url: arg.url, headers: arg.headers };
 }
 
-describe('plugin proxy — auth token injection', () => {
+describe('plugin proxy: auth token injection', () => {
   it('attaches a Garmin bearer only on garmin.com hosts', async () => {
     await seedPlugin('g', { auth: GARMIN_AUTH, allowedDomains: ['connectapi.garmin.com'] });
     const { savePluginTokens } = await import('@/lib/plugin-auth');
@@ -324,7 +324,7 @@ describe('plugin proxy — auth token injection', () => {
  * route writes into the per-test temp data dir.
  */
 
-describe('plugin proxy — audit', () => {
+describe('plugin proxy: audit', () => {
   const auditPath = () => path.join(tmpDir, 'data', 'audit.log');
 
   async function auditEntries(): Promise<Array<Record<string, unknown>>> {

@@ -5,13 +5,13 @@ import { withAuth } from '@/lib/api-utils';
 
 export const dynamic = 'force-dynamic';
 
-/** POST — start a picking session; the editor opens/shows pickerUri. */
+/** POST: start a picking session; the editor opens/shows pickerUri. */
 export const POST = withAuth(async () => {
   const session = await createPickerSession();
   return NextResponse.json(session);
 }, 'Could not start a Google Photos picking session');
 
-/** GET ?id= — poll until the user finishes picking (mediaItemsSet). */
+/** GET ?id=: poll until the user finishes picking (mediaItemsSet). */
 export const GET = withAuth(async (request: NextRequest) => {
   const id = request.nextUrl.searchParams.get('id');
   if (!id) return NextResponse.json({ error: 'id required' }, { status: 400 });
@@ -20,7 +20,7 @@ export const GET = withAuth(async (request: NextRequest) => {
   return NextResponse.json(session);
 }, 'Could not check the picking session');
 
-/** DELETE ?id= — abandon a session without importing. */
+/** DELETE ?id=: abandon a session without importing. */
 export const DELETE = withAuth(async (request: NextRequest) => {
   const id = request.nextUrl.searchParams.get('id');
   if (!id) return NextResponse.json({ error: 'id required' }, { status: 400 });

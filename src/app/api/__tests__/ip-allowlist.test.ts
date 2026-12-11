@@ -159,10 +159,10 @@ describe('GET /api/auth/ip-allowlist', () => {
 });
 
 // ═══════════════════════════════════════════════
-// PUT /api/auth/ip-allowlist — validation
+// PUT /api/auth/ip-allowlist: validation
 // ═══════════════════════════════════════════════
 
-describe('PUT /api/auth/ip-allowlist — validation', () => {
+describe('PUT /api/auth/ip-allowlist: validation', () => {
   it('rejects non-array allowlist with 400', async () => {
     const res = await ipAllowlistRoute.PUT(
       makePutRequest({ allowlist: 'not-an-array', bypassAuth: false, restrictAccess: false }),
@@ -222,10 +222,10 @@ describe('PUT /api/auth/ip-allowlist — validation', () => {
 });
 
 // ═══════════════════════════════════════════════
-// PUT /api/auth/ip-allowlist — lockout pre-check
+// PUT /api/auth/ip-allowlist: lockout pre-check
 // ═══════════════════════════════════════════════
 
-describe('PUT /api/auth/ip-allowlist — lockout pre-check', () => {
+describe('PUT /api/auth/ip-allowlist: lockout pre-check', () => {
   it('returns 409 without saving when caller IP is excluded by restriction', async () => {
     const res = await ipAllowlistRoute.PUT(
       makePutRequest(
@@ -320,10 +320,10 @@ describe('PUT /api/auth/ip-allowlist — lockout pre-check', () => {
 });
 
 // ═══════════════════════════════════════════════
-// PUT /api/auth/ip-allowlist — the screen plugged into the hub
+// PUT /api/auth/ip-allowlist: the screen plugged into the hub
 // ═══════════════════════════════════════════════
 
-describe('PUT /api/auth/ip-allowlist — the hub\'s own screen', () => {
+describe('PUT /api/auth/ip-allowlist: the hub\'s own screen', () => {
   const restrict = (allowlist: string[], extra: Record<string, unknown> = {}) =>
     ipAllowlistRoute.PUT(makePutRequest({ allowlist, bypassAuth: false, restrictAccess: true, ...extra }, '192.168.1.42'));
 
@@ -372,10 +372,10 @@ describe('PUT /api/auth/ip-allowlist — the hub\'s own screen', () => {
 });
 
 // ═══════════════════════════════════════════════
-// PUT /api/auth/ip-allowlist — save + audit
+// PUT /api/auth/ip-allowlist: save + audit
 // ═══════════════════════════════════════════════
 
-describe('PUT /api/auth/ip-allowlist — save and audit', () => {
+describe('PUT /api/auth/ip-allowlist: save and audit', () => {
   it('saves valid config and returns {saved: true}', async () => {
     const res = await ipAllowlistRoute.PUT(
       makePutRequest({

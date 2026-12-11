@@ -16,11 +16,11 @@ import {
 
 const OTHER_LOCALES = ['es-ES', 'nl-NL', 'pt-BR', 'da-DK'] as const;
 
-// 2024-03-04 10:30 UTC is a Monday — keeps weekday strings deterministic
+// 2024-03-04 10:30 UTC is a Monday: keeps weekday strings deterministic
 // regardless of the machine's timezone.
 const MONDAY = new Date('2024-03-04T10:30:00Z');
 
-// date-fns weekday (EEEE) for each locale — distinct per language.
+// date-fns weekday (EEEE) for each locale: distinct per language.
 const EXPECTED_WEEKDAY: Record<(typeof OTHER_LOCALES)[number], string> = {
   'es-ES': 'lunes',
   'nl-NL': 'maandag',
@@ -35,7 +35,7 @@ const EXPECTED_WEEKDAY: Record<(typeof OTHER_LOCALES)[number], string> = {
 // as the grouping separator depending on the ICU version.
 const EXPECTED_NUMBER = /^1\.234\.567,89$/;
 
-// Intl.RelativeTimeFormat "now" (numeric: auto) — distinct per language.
+// Intl.RelativeTimeFormat "now" (numeric: auto): distinct per language.
 const EXPECTED_NOW: Record<(typeof OTHER_LOCALES)[number], string> = {
   'es-ES': 'ahora',
   'nl-NL': 'nu',
@@ -43,7 +43,7 @@ const EXPECTED_NOW: Record<(typeof OTHER_LOCALES)[number], string> = {
   'da-DK': 'nu',
 };
 
-// Intl.RelativeTimeFormat +1 hour (numeric: always) — distinct per language.
+// Intl.RelativeTimeFormat +1 hour (numeric: always): distinct per language.
 const EXPECTED_IN_ONE_HOUR: Record<(typeof OTHER_LOCALES)[number], string> = {
   'es-ES': 'dentro de 1 hora',
   'nl-NL': 'over 1 uur',

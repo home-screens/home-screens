@@ -10,7 +10,7 @@
  * `useTranslate(namespace)` returns a memoized `t(key, vars?)` function that
  * walks the locale fallback chain across the loaded namespace. Calling it
  * before the namespace is loaded triggers a background `loadNamespace` and
- * returns the raw key in the meantime — never throws, never suspends.
+ * returns the raw key in the meantime: never throws, never suspends.
  */
 
 import {
@@ -34,7 +34,7 @@ const log = logger('i18n');
 interface I18nContextValue {
   locale: string;
   /**
-   * Active formatting locale — distinct from `locale` so a household can
+   * Active formatting locale: distinct from `locale` so a household can
    * read English UI but format dates/numbers in (e.g.) German. Always set
    * to `formattingLocale ?? locale` so consumers never need to re-derive
    * the cascade. See `useFormattingLocale`.
@@ -42,7 +42,7 @@ interface I18nContextValue {
   formattingLocale: string;
   /**
    * Fast lookup: namespace → (locale → dictionary). Replaced (not
-   * mutated) whenever a new dictionary lands — the loader effect always
+   * mutated) whenever a new dictionary lands: the loader effect always
    * builds a fresh outer Map + inner Map clone before calling setState,
    * so the reference identity is the source of truth for re-renders.
    */
@@ -60,7 +60,7 @@ interface I18nProviderProps {
    * Optional override for date/number/relative-time formatting. When
    * unset, `useFormattingLocale()` and downstream formatters fall through
    * to `locale`. Set this when the household reads (e.g.) English UI but
-   * wants German date formatting — `locale="en-US"` +
+   * wants German date formatting: `locale="en-US"` +
    * `formattingLocale="de-DE"`.
    */
   formattingLocale?: string;
@@ -103,12 +103,12 @@ export function I18nProvider({
   blob,
   children,
 }: I18nProviderProps) {
-  // Resolved formatting locale — `formattingLocale ?? locale`. Computed
+  // Resolved formatting locale: `formattingLocale ?? locale`. Computed
   // here (not at consumer sites) so the cascade lives in exactly one
   // place; downstream code can read `useFormattingLocale()` without
   // knowing the rule.
   const resolvedFormattingLocale = formattingLocale ?? resolveShippedLocale(locale);
-  // Hydration runs once in the lazy initializer — safe under React 19 Strict
+  // Hydration runs once in the lazy initializer: safe under React 19 Strict
   // Mode because the initializer is invoked once per mount even if the
   // function component double-renders. No render-side mutation; the loader
   // cache and the in-context map are populated before first paint.
@@ -144,7 +144,7 @@ export function I18nProvider({
     [locale],
   );
 
-  // Loader effect — drains `pendingRef` and the `requestedNamespaces` prop
+  // Loader effect: drains `pendingRef` and the `requestedNamespaces` prop
   // into actual `loadNamespace` calls. Keyed on locale + tick so locale
   // changes always re-evaluate which loads are needed.
   useEffect(() => {
@@ -155,7 +155,7 @@ export function I18nProvider({
     }
     if (namespacesToLoad.size === 0) return;
 
-    // Immutable update helper — clones the outer Map and the affected
+    // Immutable update helper: clones the outer Map and the affected
     // inner Map before patching the new (tag → dict) entry, then hands
     // the clone to setState. Consumers re-render because the outer Map
     // identity changes.
@@ -231,7 +231,7 @@ function warnNoProviderOnce(hookName: string): void {
 /**
  * Hook returning a `t(key, vars?)` translator for `namespace`.
  *
- * Safe to call before the namespace has loaded — returns the raw key in that
+ * Safe to call before the namespace has loaded: returns the raw key in that
  * window and triggers a background fetch. Once the dictionary lands the
  * provider re-renders and `t` resolves real strings.
  *
@@ -246,7 +246,7 @@ export function useTranslate(namespace: string): TranslateFn {
   }
   const { locale, namespaces, requestNamespace } = ctx;
 
-  // Defer the load request to an effect — calling it here in render would
+  // Defer the load request to an effect: calling it here in render would
   // be a side effect that double-fires under Strict Mode. The effect
   // depends on (locale, namespace) so locale switches re-request.
   useEffect(() => {
@@ -301,7 +301,7 @@ export function useLocale(): string {
  * Read the active formatting locale from the provider. Resolves the
  * `formattingLocale ?? locale` cascade so consumers don't have to.
  *
- * Use this for date / number / relative-time formatters — anything that
+ * Use this for date / number / relative-time formatters: anything that
  * should follow the household's `settings.formattingLocale`
  * override when set, and otherwise fall through to the UI locale.
  *

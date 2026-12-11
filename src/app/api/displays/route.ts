@@ -17,17 +17,17 @@ export const dynamic = 'force-dynamic';
  *
  * Two modes:
  *
- * - **`GET /api/displays?id=<id>`** — used by `DisplayNotFound` on the
+ * - **`GET /api/displays?id=<id>`**: used by `DisplayNotFound` on the
  *   display-only Pis. Returns `{adopted}`. The display polls this every
  *   few seconds while waiting to be adopted; the moment `adopted: true`
  *   it reloads the page and the per-display route mounts the rotator.
  *
- * - **`GET /api/displays`** — used by the editor's Displays tab. Returns
+ * - **`GET /api/displays`**: used by the editor's Displays tab. Returns
  *   the registered displays from `config.json`, plus the unadopted IDs
  *   that have polled the hub but are not yet in the registry, plus per-
  *   display heartbeat (`lastSeen`) and last-known status.
  *
- * This route is read-only — all writes go through `/api/config` (via the
+ * This route is read-only: all writes go through `/api/config` (via the
  * editor store) so undo/redo and validation stay consistent.
  */
 export const GET = withDisplayAuth(async (request) => {
@@ -86,7 +86,7 @@ export const GET = withDisplayAuth(async (request) => {
               panelPower: status.panelPower,
             }
           : null,
-        // Two fields lifted out of hwStats rather than the whole snapshot —
+        // Two fields lifted out of hwStats rather than the whole snapshot:
         // this payload is polled every 5s and hwStats is ~15 fields wide.
         displaySoftware: status?.hwStats
           ? { updater: status.hwStats.kioskUpdater, version: status.hwStats.kioskVersion }

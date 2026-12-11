@@ -75,7 +75,7 @@ export const GET = withAuth(async (request: NextRequest) => {
   const isZipCode = /^\d{5}(-\d{4})?$/.test(query.trim());
   const searchQuery = isZipCode ? `${query.trim()}, United States` : query;
 
-  // Nominatim (OpenStreetMap) — no key required
+  // Nominatim (OpenStreetMap): no key required
   const url = `https://nominatim.openstreetmap.org/search?q=${encodeURIComponent(searchQuery)}&format=json&limit=1&addressdetails=1`;
   const res = await fetchWithTimeout(url, {
     headers: { 'User-Agent': 'HomeScreens/1.0' },

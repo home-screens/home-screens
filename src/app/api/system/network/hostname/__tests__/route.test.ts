@@ -152,7 +152,7 @@ describe('PUT /api/system/network/hostname', () => {
     state.avahiShouldFail = true;
     const res = await PUT(putRequest({ hostname: 'living-room' }));
     // hostnamectl succeeded, so the change stands even though the mDNS
-    // daemon restart threw — the route swallows it and returns 200.
+    // daemon restart threw: the route swallows it and returns 200.
     expect(res.status).toBe(200);
     expect(await res.json()).toEqual({ ok: true, hostname: 'living-room' });
   });

@@ -7804,7 +7804,7 @@
             "kind": "array",
             "text": "DisplayRule[]"
           },
-          "description": "Display rules for legacy single-display mode (multi-display rules live on each DisplayNode)."
+          "description": "Display rules for single-display mode (multi-display rules live on each DisplayNode)."
         },
         {
           "name": "displays",
@@ -9660,7 +9660,7 @@
     "VisibilityCondition": {
       "name": "VisibilityCondition",
       "kind": "variants",
-      "description": "Declarative condition over shared-state keys (see `shared-state-store.ts`). A closed, serializable union by design — no templates — so conditions stay visually editable, validatable, and dependency-trackable. Mirrors Home Assistant's conditional schema.",
+      "description": "Declarative condition over shared-state keys (see `shared-state-store.ts`). A closed, serializable union by design (no templates) so conditions stay visually editable, validatable, and dependency-trackable. Mirrors Home Assistant's conditional schema.",
       "discriminant": "kind",
       "variants": [
         {
@@ -10000,7 +10000,7 @@
     "DisplayNode": {
       "name": "DisplayNode",
       "kind": "interface",
-      "description": "A named display device. Each display owns its own list of screens, designed at its own resolution and orientation — this is how a portrait kitchen touchscreen can live alongside a landscape living-room TV without either of them squashing the other's layout.",
+      "description": "A named display device. Each display owns its own list of screens, designed at its own resolution and orientation: this is how a portrait kitchen touchscreen can live alongside a landscape living-room TV without either of them squashing the other's layout.",
       "fields": [
         {
           "name": "id",
@@ -10121,7 +10121,7 @@
     "DisplayNodeSettings": {
       "name": "DisplayNodeSettings",
       "kind": "interface",
-      "description": "Per-display settings overrides. Any field omitted falls back to GlobalSettings. Nested objects (sleep, screensaver, alerts) are full-replacement, NOT deep-merged — partial overrides would create surprising fallback chains. Override the whole object or omit it.",
+      "description": "Per-display settings overrides. Any field omitted falls back to GlobalSettings. Nested objects (sleep, screensaver, alerts) are full-replacement, NOT deep-merged: partial overrides would create surprising fallback chains. Override the whole object or omit it.",
       "fields": [
         {
           "name": "displayWidth",
@@ -10790,7 +10790,7 @@
     "MealSettings": {
       "name": "MealSettings",
       "kind": "interface",
-      "description": "Shared meal-planner settings stored in `data/meals.json` (NOT per-module config). These describe the household's planning model — what slots exist, when the week starts, default times — and are edited from `/remote` so all meal modules stay consistent.",
+      "description": "Shared meal-planner settings stored in `data/meals.json` (NOT per-module config). These describe the household's planning model (what slots exist, when the week starts, default times) and are edited from `/remote` so all meal modules stay consistent.",
       "fields": [
         {
           "name": "enabledSlots",

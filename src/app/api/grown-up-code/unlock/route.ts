@@ -31,7 +31,7 @@ const { inTurn } = createGuessLine(10);
 const BUSY_WAIT_MS = 1_000;
 
 /**
- * POST — the wall, the kids' chores page or an unsigned phone checks a
+ * POST: the wall, the kids' chores page or an unsigned phone checks a
  * grown-up code. Open on the LAN like the kid routes (KID_VIEW_POST_ROUTES in
  * src/proxy.ts): the code is the proof, and wrong tries are limited. A right
  * code is answered with an unlock the ticked jobs accept for the minutes set
@@ -80,7 +80,7 @@ export const POST = async (request: NextRequest) => {
 };
 
 /**
- * DELETE — a signed-in grown-up clears the hub-wide wait after too many wrong
+ * DELETE: a signed-in grown-up clears the hub-wide wait after too many wrong
  * codes, so the walls, `/chores` and signed-out phones take the code again.
  */
 export const DELETE = withAuth(async () => {

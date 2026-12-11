@@ -10,7 +10,7 @@ import ChipButton from './ChipButton';
 interface MealsSettingsDefaultTimesSectionProps {
   enabledSlots: MealSlotType[];
   defaultSlotTimes: MealSettings['defaultSlotTimes'];
-  /** Effective (already-resolved) format — callers pass resolveMealTimeFormat() output */
+  /** Effective (already-resolved) format: callers pass resolveMealTimeFormat() output */
   timeFormat: TimeFormat;
   onSetTime: (slot: MealSlotType, time: string | undefined) => void;
 }

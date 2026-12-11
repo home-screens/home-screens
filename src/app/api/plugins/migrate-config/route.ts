@@ -13,7 +13,7 @@ import { migrateConfigModules } from '@/lib/plugin-config-migration';
  * /api/config`, which had two defects: it reverted anything the editor saved
  * between the read and the write (and it ran automatically on plugin load *in
  * the editor*, i.e. exactly while the user was editing), and it walked only
- * the legacy `config.screens` pool so every instance on every added display
+ * the root `config.screens` pool so every instance on every added display
  * was silently skipped.
  *
  * Running through `updateConfigAtomic` puts the read-modify-write in the

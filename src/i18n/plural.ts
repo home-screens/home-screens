@@ -1,6 +1,6 @@
 /**
  * Cached `Intl.PluralRules` lookup. Constructing a `PluralRules` instance is
- * cheap-ish but not free, and key lookup happens on every render — so we
+ * cheap-ish but not free, and key lookup happens on every render, so we
  * memoize per locale tag.
  */
 

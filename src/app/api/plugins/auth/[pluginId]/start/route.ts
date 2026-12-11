@@ -71,7 +71,7 @@ export const POST = withAuth<RouteContext>(async (request, ctx) => {
       const start = await startDeviceFlow(pluginId, auth);
       return NextResponse.json(start);
     }
-    // client_credentials — no user interaction beyond configured secrets
+    // client_credentials: no user interaction beyond configured secrets
     await runClientCredentialsFlow(pluginId, auth);
     audit({ action: 'plugin_auth_complete', pluginId });
     return NextResponse.json({ status: 'connected' });

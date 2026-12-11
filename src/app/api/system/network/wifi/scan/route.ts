@@ -44,7 +44,7 @@ export const GET = withAuth(async (request: NextRequest) => {
   try {
     // Trigger rescan (requires sudo for polkit authorization)
     await nmcliSudo(['device', 'wifi', 'rescan', 'ifname', iface]).catch(() => {
-      // Rescan may fail if one is already in progress — that's fine
+      // Rescan may fail if one is already in progress: that's fine
     });
 
     // Wait for hardware scan to complete
@@ -67,7 +67,7 @@ export const GET = withAuth(async (request: NextRequest) => {
       err && typeof err === 'object' && 'code' in err && err.code === 'ENOENT';
 
     if (isNotFound) {
-      // nmcli not available — return empty array, not an error
+      // nmcli not available: return empty array, not an error
       return NextResponse.json([]);
     }
 
@@ -107,7 +107,7 @@ export const GET = withAuth(async (request: NextRequest) => {
       saved: savedSsids.has(ssid),
     };
 
-    // Deduplicate by SSID — keep the strongest signal
+    // Deduplicate by SSID: keep the strongest signal
     const existing = bySSID.get(ssid);
     if (!existing || signal > existing.signal) {
       bySSID.set(ssid, network);

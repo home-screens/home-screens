@@ -4,7 +4,7 @@ import { BUILT_IN_NAMESPACES } from '@/i18n/types';
 import { flatten, loadDict } from './helpers/dict';
 
 /**
- * Missing-key ratchet — the *reverse* direction of `locale-parity.test.ts`.
+ * Missing-key ratchet: the *reverse* direction of `locale-parity.test.ts`.
  *
  * `locale-parity.test.ts` asserts no locale invents a key that en-US lacks
  * (orphans). This file asserts the opposite: every key that exists in the
@@ -24,7 +24,7 @@ import { flatten, loadDict } from './helpers/dict';
 
 /**
  * Explicit allowlist for locale/namespace pairs that are knowingly partial.
- * Empty by design — every locale is currently at full parity. Add entries
+ * Empty by design: every locale is currently at full parity. Add entries
  * here (with a reason comment) instead of weakening the assertion.
  */
 const KNOWN_INCOMPLETE: ReadonlyArray<{ locale: string; namespace: string }> = [];

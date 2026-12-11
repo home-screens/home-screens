@@ -1,5 +1,5 @@
 /**
- * GET /api/display/kiosk-bundle — serve a display-only Pi its shell layer.
+ * GET /api/display/kiosk-bundle: serve a display-only Pi its shell layer.
  *
  * A spoke renders the hub's web app, so the app updates itself for free. Its
  * local shell layer (kiosk launcher, splash page, reporter, systemd units)
@@ -13,7 +13,7 @@
  *
  * Auth: the same adoption gate as /api/display/hw-stats. An unadopted spoke
  * gets a 403, which its updater treats as "no update" and rides out silently,
- * exactly like the reporter does. This adds no new trust relationship —
+ * exactly like the reporter does. This adds no new trust relationship:
  * spokes already execute the hub's JavaScript unsandboxed.
  */
 

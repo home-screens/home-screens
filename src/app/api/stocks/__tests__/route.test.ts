@@ -179,7 +179,7 @@ describe('GET /api/stocks', () => {
     expect(json.stocks[1].symbol).toBe('GOOGL');
   });
 
-  it('handles partial failure — returns only successful stocks', async () => {
+  it('handles partial failure: returns only successful stocks', async () => {
     // Only AAPL succeeds; BADTICKER will not match any key
     mockFetchSuccess({ AAPL: { day: { price: 150.0, chartPreviousClose: 148.0 } } });
 
@@ -584,7 +584,7 @@ describe('GET /api/stocks', () => {
 
   it('reports whole-hour marks for a non-US session in its own hours', async () => {
     // Session epoch 25200-55800 at gmtoffset +2h is 09:00-17:30 local (XETRA-like):
-    // whole local hours strictly inside are 10:00..17:00 — not the US 10:00-15:00
+    // whole local hours strictly inside are 10:00..17:00, not the US 10:00-15:00
     // set, and no mark at the 09:00 open (fraction 0).
     mockFetchSuccess({
       SAP: {

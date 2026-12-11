@@ -3,7 +3,7 @@
  *
  * Mocks `network-commands` (nmcli / management-interface detection) and
  * `child_process` (the readlink used for driver detection) so nothing shells
- * out. `parseTerseFields` / `parseDeviceShow` run for real — they're the parse
+ * out. `parseTerseFields` / `parseDeviceShow` run for real: they're the parse
  * logic the overview shape depends on. Auth is stubbed at `requireSession` so
  * the real `withAuth` wrapper (and its error-catch) stays in the path.
  */
@@ -102,7 +102,7 @@ describe('GET /api/system/network', () => {
     const body = await res.json();
     expect(body.available).toBe(true);
     expect(typeof body.hostname).toBe('string');
-    // loopback filtered out — only eth0 remains
+    // loopback filtered out; only eth0 remains
     expect(body.interfaces).toHaveLength(1);
     const iface = body.interfaces[0];
     expect(iface.device).toBe('eth0');

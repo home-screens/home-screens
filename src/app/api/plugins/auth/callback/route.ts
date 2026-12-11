@@ -10,7 +10,7 @@ const log = logger('plugin-auth-callback');
 
 /**
  * Shared OAuth2 redirect target for ALL plugins using the authorization_code
- * flow — a single URL to register per installation, not one per plugin. The
+ * flow: a single URL to register per installation, not one per plugin. The
  * pluginId travels in the HMAC-signed `state` parameter, so this route is
  * PUBLIC (the provider redirects the user's browser here with no session
  * cookie) but only acts on a validly-signed state. Registered in

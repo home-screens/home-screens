@@ -2,7 +2,7 @@
  * Locale fallback chain + dictionary lookup with `{name}` interpolation
  * and CLDR plural selection.
  *
- * Pure functions — no module-level state, no side effects, no React. Tested
+ * Pure functions: no module-level state, no side effects, no React. Tested
  * directly in `__tests__/fallback.test.ts`.
  */
 
@@ -11,12 +11,12 @@ import { FALLBACK_LOCALE, isRegisteredLocale } from './manifest';
 import { pluralCategory, type PluralCategory } from './plural';
 
 /**
- * Look up `key`, falling back to `fallback` when the key isn't registered —
+ * Look up `key`, falling back to `fallback` when the key isn't registered:
  * covers labels that come from a runtime registry (transition effects,
  * fullscreen theme groups, plugin-introduced values) rather than from the
  * dictionaries.
  *
- * `t()` returns the raw key path on a miss — not undefined and not falsy —
+ * `t()` returns the raw key path on a miss (not undefined and not falsy)
  * so a miss is detected by comparing `result === key`; a `|| fallback` would
  * silently render the dotted-path key.
  */
@@ -60,7 +60,7 @@ export function resolveLocaleChain(locale: string, fallback = 'en-US'): string[]
 
     if (siblingDefault === locale) {
       // The active locale IS the language's preferred regional default.
-      // No need for a separate bare-language step — the regional tag
+      // No need for a separate bare-language step: the regional tag
       // already covers everything we'd find under `de` for `de-DE`.
       // Chain stays compact: ['de-DE', fallback].
     } else if (siblingDefault && isRegisteredLocale(siblingDefault)) {
@@ -68,7 +68,7 @@ export function resolveLocaleChain(locale: string, fallback = 'en-US'): string[]
       // language since the registered sibling supersedes it.
       push(siblingDefault);
     } else {
-      // No registered sibling — fall through to the bare language tag so
+      // No registered sibling: fall through to the bare language tag so
       // language-only dictionaries (if any are ever shipped) still match.
       push(language);
     }
@@ -90,7 +90,7 @@ export function resolveShippedLocale(locale: string): string {
 
 /**
  * Map a bare language tag to its preferred regional default. Kept tiny on
- * purpose — only the languages we actually ship as v1 locales. If a language
+ * purpose: only the languages we actually ship as v1 locales. If a language
  * isn't here, the chain falls through to the language subtag and then to the
  * fallback locale.
  */
@@ -133,7 +133,7 @@ export function lookupKey(
 
   if (cursor == null) return undefined;
 
-  // Plural-form object — pick the right branch based on `count`.
+  // Plural-form object: pick the right branch based on `count`.
   if (typeof cursor === 'object') {
     if (vars && typeof vars.count === 'number' && isPluralFormObject(cursor)) {
       // An explicit `zero` branch wins at nought, before the CLDR category.
@@ -146,7 +146,7 @@ export function lookupKey(
       const branch = cursor[cat] ?? cursor.other;
       if (typeof branch === 'string') return interpolate(branch, vars);
     }
-    // Returning an entire sub-dictionary as a translation makes no sense —
+    // Returning an entire sub-dictionary as a translation makes no sense:
     // surface this as "key not found" so the fallback chain keeps walking.
     return undefined;
   }

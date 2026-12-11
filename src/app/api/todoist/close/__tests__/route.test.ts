@@ -173,7 +173,7 @@ describe('POST /api/todoist/close', () => {
 
     await POST(makeRequest({ taskId: 'abc123' }));
 
-    // Cache survives a failed close — a stale read is better than churning
+    // Cache survives a failed close: a stale read is better than churning
     // the upstream API on every retry.
     expect(todoistCache.get('default')).not.toBeNull();
   });

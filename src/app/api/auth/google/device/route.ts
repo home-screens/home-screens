@@ -21,7 +21,7 @@ async function clientIdHint(): Promise<string | undefined> {
 }
 
 /**
- * POST — start device flow, returns user_code + verification_url. A failure
+ * POST: start device flow, returns user_code + verification_url. A failure
  * answers the way every route does (a missing client as a setup answer, a
  * refusal from Google as a 500 with Google's words in `detail`) plus
  * `clientIdHint`.
@@ -37,7 +37,7 @@ export const POST = withAuth(async () => {
   }
 }, 'Failed to start device flow');
 
-/** PUT — poll for token completion. Body: { device_code } */
+/** PUT: poll for token completion. Body: { device_code } */
 export const PUT = withAuth(async (request: NextRequest) => {
   const body = await parseJsonBody<{ device_code?: string }>(request);
   if (body instanceof NextResponse) return body;

@@ -25,14 +25,14 @@ import type { CoalesceKey, EditorSelection, HistoryEntry, PendingResave } from '
  * The editor store's state and action surface, decomposed by concern. Each
  * `*Actions` interface is implemented by the matching slice factory in this
  * directory; `EditorState` is their composition plus the shared state
- * fields. Consumers never see the decomposition — they import
+ * fields. Consumers never see the decomposition: they import
  * `useEditorStore` from `@/stores/editor-store` as before.
  */
 export interface EditorCoreState extends EditorSelection {
   config: ScreenConfiguration | null;
   /**
    * `selectedDisplayId` (from `EditorSelection`): the display the editor is
-   * currently operating on. When null, the editor is in legacy
+   * currently operating on. When null, the editor is in
    * single-display mode and all screen mutations go to `config.screens`.
    * When set to a display ID, mutations go to `displays[i].screens` and the
    * canvas uses that display's dimensions.
@@ -93,7 +93,7 @@ export interface EditorCoreState extends EditorSelection {
    * `saveConfig()` is called while a previous save is still in flight,
    * the caller awaits this so its `await saveConfig()` resolves only
    * after the run that includes its mutation has actually landed on
-   * disk — preserving the contract that 15+ call sites already rely on
+   * disk: preserving the contract that 15+ call sites already rely on
    * (closing modals, painting "Saved", etc.). The in-flight save flushes
    * this in its `finally` block by recursively calling `saveConfig`
    * and tying the recursive call's outcome back to `resolve`/`reject`. */

@@ -1,5 +1,5 @@
 /**
- * Next.js instrumentation hook — runs once when the server boots.
+ * Next.js instrumentation hook: runs once when the server boots.
  * Installs the client-IP stamping patch so security decisions
  * (IP allowlist, IP-restrict gate, login rate limiting) see the real
  * TCP peer address instead of spoofable proxy headers.

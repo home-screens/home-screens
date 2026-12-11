@@ -25,7 +25,7 @@ import type { HubAddressResponse } from '@/app/api/system/address/route';
  * flags the mismatch when it hydrates. Setting it in an effect makes the first
  * client render match the server's and the address appear a tick later.
  *
- * Callers must render something sensible for `''` — `phoneSurfaceUrl` falls
+ * Callers must render something sensible for `''`: `phoneSurfaceUrl` falls
  * back to the bare path, which is still a working same-origin link.
  */
 export function useOrigin(): string {

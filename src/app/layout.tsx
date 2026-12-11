@@ -5,8 +5,8 @@ import type { Metadata } from 'next';
 // build. CI builds once per E2E shard, so that was dozens of requests to
 // Google per run, and one 404 from their CDN failed the whole build with
 // errors that read like a code defect. The bytes served to the
-// browser are identical — next/font/google was already self-hosting these in
-// the build output — so this only changes where the files come from.
+// browser are identical: next/font/google was already self-hosting these in
+// the build output, so this only changes where the files come from.
 //
 // Run `node scripts/generate/fetch-fonts.mjs` to refresh or add a family.
 import localFont from 'next/font/local';
@@ -16,7 +16,7 @@ import { readConfig } from '@/lib/config';
 import { DEFAULT_LOCALE } from '@/i18n/manifest';
 import './globals.css';
 // Self-hosted Font Awesome 7 free. Importing the package CSS lets Next process
-// its `@font-face` URLs through the asset pipeline — the woff2 fonts are
+// its `@font-face` URLs through the asset pipeline: the woff2 fonts are
 // bundled, hashed, and served alongside the build output. No CDN, no postinstall
 // copy step for the CSS/fonts (the slim search manifest still needs the postinstall).
 import '@fortawesome/fontawesome-free/css/all.min.css';
@@ -155,9 +155,9 @@ export const dynamic = 'force-dynamic';
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   // Read the active locale so `<html lang>` matches the rendered UI.
-  // Without this, browser-level locale features — hyphenation, spellcheck,
+  // Without this, browser-level locale features (hyphenation, spellcheck,
   // screen-reader pronunciation, `:lang()` CSS selectors, and the "translate
-  // this page?" prompt — all behave as English even when the UI is
+  // this page?" prompt) all behave as English even when the UI is
   // rendering Spanish/German/French. The per-route layouts also re-read
   // this value to wire `<I18nProvider locale>`, so the document and the
   // provider stay in lockstep.

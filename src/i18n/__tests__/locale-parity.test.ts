@@ -10,7 +10,7 @@ import { flatten, loadDict, ALLOWED_PLURAL_BRANCHES } from './helpers/dict';
  * What we assert:
  *   1. Every namespace file exists for every registered locale.
  *   2. Non-fallback locales never invent a key that doesn't exist in
- *      en-US — typos would silently 404 against the lookup chain. Plural
+ *      en-US: typos would silently 404 against the lookup chain. Plural
  *      branches (`.many` / `.few` / `.two` / `.zero`) are allowed to
  *      exist only in the target locale because en-US only carries
  *      `.one` / `.other`.
@@ -42,7 +42,7 @@ describe('locale parity', () => {
     describe(`namespace: ${ns}`, () => {
       const baseline = loadDict(FALLBACK_LOCALE, ns);
       if (!baseline) {
-        // Surface the missing fallback explicitly — every other assertion
+        // Surface the missing fallback explicitly: every other assertion
         // would otherwise compare against an empty set and pass.
         it('fallback file exists', () => expect(baseline).not.toBeNull());
         return;

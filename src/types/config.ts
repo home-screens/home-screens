@@ -176,7 +176,7 @@ export interface ModuleSchedule {
 
 /**
  * Declarative condition over shared-state keys (see `shared-state-store.ts`).
- * A closed, serializable union by design — no templates — so conditions stay
+ * A closed, serializable union by design (no templates) so conditions stay
  * visually editable, validatable, and dependency-trackable. Mirrors Home
  * Assistant's conditional schema.
  */
@@ -218,7 +218,7 @@ export type VisibilityCondition =
        * A day-and-time window on the display's clock, with the same fields as ModuleSchedule. It
        * reads no published value, so it never waits on one
        *
-       * Local time-of-day / day-of-week gate — no shared-state key, so it fences
+       * Local time-of-day / day-of-week gate: no shared-state key, so it fences
        * a condition tree (or a rule) by the clock ("doorbell takeover only
        * 07:00–21:00"). Fields mirror `ModuleSchedule` exactly (same HH:MM format,
        * same 0=Sun day numbering, same overnight-window semantics where
@@ -333,7 +333,7 @@ export interface ModuleInstance {
   /**
    * Only show the module while live values meet these conditions (see ModuleVisibility)
    *
-   * Conditional visibility over shared state — AND-combined with schedule + enabled.
+   * Conditional visibility over shared state, AND-combined with schedule + enabled.
    */
   visibility?: ModuleVisibility;
   /**
@@ -708,7 +708,7 @@ export interface Screen {
    *
    * Optional override for auto-rotation duration, in milliseconds.
    * - undefined (default): inherit settings.rotationIntervalMs (after any display override).
-   * - 0: sticky — auto-rotation is disabled on this screen (manual advance only).
+   * - 0: sticky: auto-rotation is disabled on this screen (manual advance only).
    * - positive integer: this screen auto-advances after exactly this many ms.
    */
   rotationDurationMs?: number;
@@ -789,7 +789,7 @@ export interface CalendarEvent {
   sourceName?: string;
   /** Set by the birthday/holiday sources; absent means a plain event. */
   kind?: 'birthday' | 'holiday' | 'event';
-  /** Birthday only — the person's birth year, when the source can determine it. */
+  /** Birthday only: the person's birth year, when the source can determine it. */
   birthYear?: number;
   /**
    * Render-time decorations stamped by a module's event rules
@@ -1014,7 +1014,7 @@ export interface SleepSettings {
    * Dim, then sleep, after a stretch with no touches. The schedules below run either way
    *
    * Gates the idle-inactivity dim/sleep machinery only; schedules below run
-   * regardless. Absent means true — every config saved before this field
+   * regardless. Absent means true: every config saved before this field
    * existed had idle dimming on, so absence must keep behaving that way.
    *
    * @default true
@@ -1088,7 +1088,7 @@ export interface AlertSettings {
   /**
    * How long an alert stays up, in milliseconds; `0` = each alert type's own default
    *
-   * ms — 0 means use per-type defaults
+   * ms: 0 means use per-type defaults
    */
   defaultDuration: number;
   /**
@@ -1313,7 +1313,7 @@ export interface GlobalSettings {
    * to keep a deliberately blank display blank
    *
    * Show the faint "no screens yet, here's the editor address" watermark on a
-   * display that resolves zero screens. Default true — a freshly-flashed Pi is
+   * display that resolves zero screens. Default true: a freshly-flashed Pi is
    * otherwise a black rectangle with no clue where the hub lives. Turn it off
    * to keep an intentionally-blank display genuinely blank.
    *
@@ -1511,7 +1511,7 @@ export interface DisplayRule {
 
 /**
  * Per-display settings overrides. Any field omitted falls back to GlobalSettings.
- * Nested objects (sleep, screensaver, alerts) are full-replacement, NOT deep-merged —
+ * Nested objects (sleep, screensaver, alerts) are full-replacement, NOT deep-merged:
  * partial overrides would create surprising fallback chains. Override the whole
  * object or omit it.
  *
@@ -1566,7 +1566,7 @@ export interface DisplayNodeSettings {
   // timezone) were intentionally NOT added. The server-side API routes
   // that fetch weather/air-quality/calendar data read location via
   // `readConfig()` directly, not through `filterConfigForDisplay`, so a
-  // per-display override would only affect client-side rendering — the
+  // per-display override would only affect client-side rendering: the
   // actual weather module would still hit the hub's coordinates. Ship
   // this properly by threading displayId into those routes first, then
   // re-introduce the override fields here.
@@ -1574,13 +1574,13 @@ export interface DisplayNodeSettings {
 
 /**
  * A named display device. Each display owns its own list of screens, designed
- * at its own resolution and orientation — this is how a portrait kitchen
+ * at its own resolution and orientation: this is how a portrait kitchen
  * touchscreen can live alongside a landscape living-room TV without either
  * of them squashing the other's layout.
  *
  * When `displays` is undefined/empty on the parent ScreenConfiguration, the
  * system runs in single-display mode (no DisplayNode exists at all; the
- * legacy `ScreenConfiguration.screens` is rendered directly).
+ * root `ScreenConfiguration.screens` is rendered directly).
  */
 export interface DisplayNode {
   /**
@@ -1657,7 +1657,7 @@ export interface DisplayNode {
   /**
    * This display's own rules (see DisplayRule). There is no shared set in multi-display mode
    *
-   * Condition → action rules owned by this display. Owned like `screens` —
+   * Condition → action rules owned by this display. Owned like `screens`:
    * there is no shared pool or global fallback in multi-display mode.
    */
   rules?: DisplayRule[];
@@ -1677,12 +1677,12 @@ export interface ScreenConfiguration {
   screens: Screen[];
   /** Named groups of screens in single-display mode (see Profile) */
   profiles?: Profile[];
-  /** Display rules for legacy single-display mode (multi-display rules live on each DisplayNode). */
+  /** Display rules for single-display mode (multi-display rules live on each DisplayNode). */
   rules?: DisplayRule[];
   /**
    * The multi-display registry (see DisplayNode). Omitted or empty means single-display mode
    *
-   * Multi-display registry. Omitted = single-display mode (backward compat).
+   * Multi-display registry. Omitted = single-display mode, the default.
    */
   displays?: DisplayNode[];
 }
@@ -1705,7 +1705,7 @@ export const DEFAULT_MODULE_STYLE: ModuleStyle = {
 // Clock module config
 // Two curated dropdowns, not free-form pickers: `elapsedFormat` covers the
 // issue's "50d 20h 13m" / "50:20:13" / "50 days" / "50D" shapes, and
-// `elapsedPrecision` covers "how much detail" — a fixed unit set shown
+// `elapsedPrecision` covers "how much detail": a fixed unit set shown
 // unconditionally, deliberately not an open unit checklist, since most
 // combinations (e.g. hours+seconds only) are not something anyone would pick.
 export type ElapsedFormat = 'units' | 'unitsUpper' | 'unitsShort' | 'colon' | 'words' | 'wordsTitle';
@@ -1985,7 +1985,7 @@ export interface CalendarDayRule {
 /**
  * Health of one calendar source in the shared `/api/calendar` payload. `id`
  * matches the event `sourceId` (Google calendar id, iCal/iCloud source id, or
- * 'holidays'). `name` is best-effort — a source that has never succeeded may
+ * 'holidays'). `name` is best-effort: a source that has never succeeded may
  * not have one. `fetchedAt` is when this source last delivered events; null
  * means never this session. `error` is plain family-friendly wording.
  */
@@ -2131,7 +2131,7 @@ export interface FullscreenCalendarConfig {
    */
   startDay?: WeekStartDay;
 
-  // List views (agenda + week-list): one shared status slot per event row —
+  // List views (agenda + week-list): one shared status slot per event row:
   // a countdown pill before the event starts, replaced by a progress bar
   // while it runs. All-day rows opt into countdowns separately ("in 0 days"
   // noise on all-day events is the known failure mode).
@@ -2459,7 +2459,7 @@ export interface CalendarConfig {
    */
   gridMaxEventsPerCell?: number;
   // Grid views (week / month / multi-week): first column day. Default sunday.
-  // Rolling ignores it — nothing is week-anchored; its columns follow today.
+  // Rolling ignores it: nothing is week-anchored; its columns follow today.
   /** First day of the week in the week/multi-week/month grids: `sunday` or `monday` (the rolling view ignores it; its columns follow today) */
   startDay?: WeekStartDay;
   // Grid views (week / month / multi-week / rolling): event rendering style.
@@ -2486,7 +2486,7 @@ export interface CalendarConfig {
   // strips, padded times, pills driven by gridEventStyle. 'clean' /
   // 'minimal' / 'vivid' share the modern skeleton (month or month-range
   // header, corner day numbers, today ring, stitched multi-day pills) and
-  // differ only in pill treatment — they supersede gridEventStyle and
+  // differ only in pill treatment: they supersede gridEventStyle and
   // gridEventPillBackground for these views.
   /**
    * Multi-week, month and rolling grid look: `banner` (the original tinted day strips), `clean`
@@ -2573,7 +2573,7 @@ export interface CalendarConfig {
    */
   eventTapStyle?: EventTapStyle;
   // List views (daily + agenda): shared status slot, same semantics as the
-  // fullscreen calendar's — countdown pill before start, progress bar while
+  // fullscreen calendar's: countdown pill before start, progress bar while
   // running. Timed events only; compact grid pills are untouched.
   /**
    * Daily and agenda views: show a "in 2 hours" style countdown next to upcoming events
@@ -2601,7 +2601,7 @@ export interface CalendarConfig {
   // Agenda view: keep events that already ended today on the list (dimmed)
   // until midnight instead of dropping them the moment they end, and group
   // an ongoing multi-day event under Today rather than the day it started.
-  // Same name as the fullscreen toggle, different capping policy — see the
+  // Same name as the fullscreen toggle, different capping policy; see the
   // note on FullscreenCalendarConfig.agendaShowFinishedToday.
   /**
    * Agenda view keeps events that already ended today on the list (dimmed) until midnight, and an
@@ -2645,7 +2645,7 @@ export interface CalendarConfig {
    */
   peopleFilter?: CalendarPeopleFilter;
   // Daily view: dim events in today's column that have already ended.
-  // Default off — deliberately different from the fullscreen module's
+  // Default off: deliberately different from the fullscreen module's
   // same-named toggle (whole past days, default on).
   /**
    * Daily view: fade events in today's column that have already ended. Deliberately different from
@@ -2767,7 +2767,7 @@ export interface WeatherConfig {
    * Custom text for the location header. Empty falls back to the geocoded place name, then to the
    * formatted coordinates
    *
-   * Overrides the geocoded name when set — the escape hatch for the long
+   * Overrides the geocoded name when set: the escape hatch for the long
    *  strings Nominatim returns and for hand-entered coordinates.
    */
   locationLabel?: string;
@@ -4112,7 +4112,7 @@ type MultiMonthView = 'vertical' | 'horizontal';
 
 /**
  * How today's date is marked in a month grid. Every style paints the same
- * `accentColor` — they differ only in where it lands (fill, ring, rule, ink),
+ * `accentColor`: they differ only in where it lands (fill, ring, rule, ink),
  * so the color means the same thing whichever style is picked.
  */
 export type MultiMonthTodayStyle = 'filled' | 'square' | 'outline' | 'underline' | 'text' | 'none';
@@ -4139,7 +4139,7 @@ export interface MultiMonthConfig {
    * Show the name of the current month above its grid (later months always keep theirs)
    *
    * Show the month name + year heading over the CURRENT month's grid. The
-   * later months always keep their heading — without it there is nothing left
+   * later months always keep their heading; without it there is nothing left
    * to tell them apart. Omitted = shown.
    */
   showCurrentMonthLabel?: boolean;
@@ -4516,8 +4516,8 @@ export type MealPlanSource = 'mealie';
 
 /**
  * Shared meal-planner settings stored in `data/meals.json` (NOT per-module config).
- * These describe the household's planning model — what slots exist, when the week starts,
- * default times — and are edited from `/remote` so all meal modules stay consistent.
+ * These describe the household's planning model (what slots exist, when the week starts,
+ * default times) and are edited from `/remote` so all meal modules stay consistent.
  */
 export interface MealSettings {
   /**
@@ -5002,7 +5002,7 @@ export interface QuickTimerConfig {
    * Which displays show the timer this module starts
    *
    * 'this' resolves to the display the module is rendered on, falling back to
-   * every display on the legacy single-display route, which has no id.
+   * every display on the single-display route, which has no id.
    */
   timerTarget: 'all' | 'this';
   /**
@@ -5103,7 +5103,7 @@ export interface ChoreDefinition {
   /**
    * The day, as `YYYY-MM-DD`, when `frequency` is `once`
    *
-   * YYYY-MM-DD — required when frequency is 'once'
+   * YYYY-MM-DD: required when frequency is 'once'
    */
   specificDate?: string;
   /** When in the day it belongs */
@@ -5229,7 +5229,7 @@ export interface ChoreGrab {
   date: string;
 }
 
-/** Request body for POST /api/chores — toggles a single completion on or off. */
+/** Request body for POST /api/chores: toggles a single completion on or off. */
 export interface ChoreToggleRequest {
   choreId: string;
   memberId: string;
@@ -5238,7 +5238,7 @@ export interface ChoreToggleRequest {
   /**
    * Idempotent mode for callers that can repeat a request (voice assistants):
    * 'complete' only ever adds the completion, 'uncomplete' only ever removes
-   * it — a redundant request is a no-op with no points movement. Omitted =
+   * it: a redundant request is a no-op with no points movement. Omitted =
    * plain toggle (the tap-to-flip behavior every UI surface uses).
    */
   direction?: 'complete' | 'uncomplete';

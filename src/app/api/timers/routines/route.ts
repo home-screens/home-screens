@@ -12,17 +12,17 @@ export const dynamic = 'force-dynamic';
 /** Room for fifty routines of thirty steps each, many times over. */
 const ROUTINE_LIST_BYTES = 256 * 1024;
 
-/** GET /api/timers/routines — the saved routine list (managed from /remote), and the revision a save quotes. */
+/** GET /api/timers/routines: the saved routine list (managed from /remote), and the revision a save quotes. */
 export const GET = withDisplayAuth(async () => {
   const { routines } = await readRoutinesFile();
   return NextResponse.json({ routines, revision: contentRevision(routines) });
 }, 'Failed to read routines');
 
 /**
- * PUT /api/timers/routines — replace the routine list wholesale.
+ * PUT /api/timers/routines: replace the routine list wholesale.
  *
  * The list is small (≤50), so replace-the-list is simpler and safer than
- * per-item CRUD — no partial-update merge rules to get wrong. Validation is
+ * per-item CRUD: no partial-update merge rules to get wrong. Validation is
  * all-or-nothing: one bad routine rejects the write. An empty list is a
  * legitimate write (deleting the last routine), so there is no
  * empty-overwrite guard here; the store keeps a .bak.

@@ -8,7 +8,7 @@ export interface DisplayAlert {
   title: string;
   message: string;
   icon?: string;
-  duration?: number; // ms — null/undefined means use type-based default
+  duration?: number; // ms: null/undefined means use type-based default
   dismissible?: boolean;
   /**
    * Wake a sleeping display for this alert even when it is not `urgent`.
@@ -39,7 +39,7 @@ interface AlertState {
 
 /**
  * The urgent bar and the stacked banners are drawn from one list. There is
- * at most one urgent alert (a newer one replaces the older — see showAlert),
+ * at most one urgent alert (a newer one replaces the older; see showAlert),
  * and `maxVisible` caps only the banners: a tornado warning must never be
  * the alert that falls off the stack because three dinner reminders arrived.
  */

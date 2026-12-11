@@ -10,7 +10,7 @@ import type { SharedStateEntry } from '@/lib/shared-state-types';
 import type { ProviderHealthEntry } from '@/lib/provider-health-store';
 
 /**
- * Last shared-state snapshot a display reported to the hub — the editor's
+ * Last shared-state snapshot a display reported to the hub: the editor's
  * window into what the real display sees. Best-effort: values lag the
  * display by up to the heartbeat throttle (~5s). Editor surfaces should
  * usually consume `useEditorSharedState` instead, which falls back to the
@@ -24,8 +24,8 @@ export interface DisplaySharedState {
   /**
    * The entries as the `ReadonlyMap` the visibility evaluators take, or null
    * when the snapshot is missing or stale (see `snapshotStates`). Owned by
-   * the poll loop — freshness is re-evaluated every tick, so an offline
-   * display flips consumers to neutral within one poll of the cutoff — and
+   * the poll loop: freshness is re-evaluated every tick, so an offline
+   * display flips consumers to neutral within one poll of the cutoff, and
    * identity-stable while the entries are unchanged, so memoized consumers
    * don't recompute on every poll.
    */
@@ -34,7 +34,7 @@ export interface DisplaySharedState {
    * Plugins whose upstream service the display last reported as unhealthy,
    * keyed by lowercased plugin id. Empty when everything is healthy (or the
    * display omitted the field). Rides the same GET; not gated by freshness
-   * here — the merge in `useEditorSharedState` decides when to trust it.
+   * here: the merge in `useEditorSharedState` decides when to trust it.
    */
   providerHealth: Record<string, ProviderHealthEntry>;
 }
@@ -48,7 +48,7 @@ const EMPTY_PROVIDER_HEALTH_JSON = stableStringify(EMPTY.providerHealth);
 /**
  * One poll loop per display, shared by every mounted consumer (canvas,
  * property panel, rules list, inspector page) so co-mounted panels don't
- * multiply the 5s GET — the request doubles as the "an editor is watching"
+ * multiply the 5s GET: the request doubles as the "an editor is watching"
  * interest signal, and one watcher is enough to arm fast re-reporting.
  * The slot is torn down when the last consumer unsubscribes, so a fresh
  * mount (or display switch) always starts from EMPTY and refetches.
@@ -61,7 +61,7 @@ interface Slot {
   providerHealthJson: string;
   /**
    * The last raw payload accepted from a poll, replayed against the current
-   * clock on a failed poll so freshness keeps advancing during an outage — a
+   * clock on a failed poll so freshness keeps advancing during an outage: a
    * stale snapshot must flip to neutral, not freeze on its last green verdict.
    */
   lastPayload: {
@@ -75,7 +75,7 @@ interface Slot {
   inFlight: boolean;
 }
 
-// Keyed by displayId, '' for the legacy single-display slot.
+// Keyed by displayId, '' for the single-display slot.
 const slots = new Map<string, Slot>();
 
 /**
@@ -150,7 +150,7 @@ async function pollSlot(key: string): Promise<void> {
       publish(slot, entries, reportedAt, providerHealth);
     }
   } catch {
-    // Transport failed — keep the last entries but let freshness keep ticking,
+    // Transport failed: keep the last entries but let freshness keep ticking,
     // so an outage past the cutoff neutralizes verdicts instead of freezing them.
     if (slots.get(key) === slot) refreshFreshness(slot);
   } finally {
@@ -192,11 +192,11 @@ const serverSnapshot = () => EMPTY;
 
 /**
  * Poll the hub for a display's last-reported shared-state snapshot.
- * `displayId: null` targets the legacy single-display slot.
+ * `displayId: null` targets the single-display slot.
  *
  * Pass `enabled: false` to skip polling entirely (returns the EMPTY
  * snapshot). The GET marks per-display "an editor is watching" interest on
- * the hub, which arms the display's fast re-reporting — so callers that only
+ * the hub, which arms the display's fast re-reporting, so callers that only
  * sometimes need live values (e.g. the canvas, when a module is gated)
  * should disable the poll rather than ignore its result.
  */

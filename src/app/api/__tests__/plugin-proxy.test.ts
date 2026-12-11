@@ -36,7 +36,7 @@ vi.mock('@/lib/url-safety', async (importOriginal) => {
   return {
     ...actual,
     isSafeExternalUrl: vi.fn().mockResolvedValue(true),
-    // isSafeLocalOrExternalUrl — relaxed variant used when a plugin declares
+    // isSafeLocalOrExternalUrl: relaxed variant used when a plugin declares
     // the localNetwork permission. Stubbed the same way so tests exercise the
     // proxy route logic, not SSRF internals (which have their own unit tests).
     isSafeLocalOrExternalUrl: vi.fn().mockResolvedValue(true),
@@ -163,7 +163,7 @@ afterEach(() => {
 // Plugin lookup
 // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-describe('POST /api/plugins/proxy/[pluginId] — plugin lookup', () => {
+describe('POST /api/plugins/proxy/[pluginId]: plugin lookup', () => {
   it('returns 404 when plugin is not installed', async () => {
     vi.mocked(getInstalledPlugins).mockResolvedValue(makeInstalled([]));
 
@@ -205,7 +205,7 @@ describe('POST /api/plugins/proxy/[pluginId] — plugin lookup', () => {
 // Domain validation
 // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-describe('POST /api/plugins/proxy/[pluginId] — domain validation', () => {
+describe('POST /api/plugins/proxy/[pluginId]: domain validation', () => {
   it('allows requests to an explicitly listed domain', async () => {
     setupPlugin({ allowedDomains: ['api.example.com'] });
     mockUpstreamFetch('{"ok":true}');
@@ -304,7 +304,7 @@ describe('POST /api/plugins/proxy/[pluginId] — domain validation', () => {
 // Rate limiting
 // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-describe('POST /api/plugins/proxy/[pluginId] — rate limiting', () => {
+describe('POST /api/plugins/proxy/[pluginId]: rate limiting', () => {
   it('allows requests within the rate limit', async () => {
     setupPlugin();
     mockUpstreamFetch('{"ok":true}');
@@ -323,7 +323,7 @@ describe('POST /api/plugins/proxy/[pluginId] — rate limiting', () => {
     vi.mocked(getPluginManifest).mockResolvedValue(makeManifest({ id: pluginId }));
     mockUpstreamFetch('{"ok":true}');
 
-    // Make 60 requests (the limit) — use unique URLs to avoid cache
+    // Make 60 requests (the limit): use unique URLs to avoid cache
     for (let i = 0; i < 60; i++) {
       const [req, ctx] = makeProxyRequest(pluginId, { url: uniqueUrl() });
       const res = await POST(req, ctx);
@@ -378,7 +378,7 @@ describe('POST /api/plugins/proxy/[pluginId] — rate limiting', () => {
     }));
     mockUpstreamFetch('{"ok":true}');
 
-    // 240 requests all succeed — well past the standard 60 cap
+    // 240 requests all succeed: well past the standard 60 cap
     for (let i = 0; i < 240; i++) {
       const [req, ctx] = makeProxyRequest(pluginId, { url: uniqueUrl('ha.local') });
       const res = await POST(req, ctx);
@@ -399,7 +399,7 @@ describe('POST /api/plugins/proxy/[pluginId] — rate limiting', () => {
 // Secret injection
 // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-describe('POST /api/plugins/proxy/[pluginId] — secret injection', () => {
+describe('POST /api/plugins/proxy/[pluginId]: secret injection', () => {
   it('replaces secret placeholders in headers', async () => {
     setupPlugin();
     vi.mocked(getPluginSecret).mockResolvedValue('my-secret-key-123');
@@ -532,7 +532,7 @@ describe('POST /api/plugins/proxy/[pluginId] — secret injection', () => {
 // URL and method validation
 // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-describe('POST /api/plugins/proxy/[pluginId] — URL and method validation', () => {
+describe('POST /api/plugins/proxy/[pluginId]: URL and method validation', () => {
   it('returns 400 when url is missing from body', async () => {
     setupPlugin();
 
@@ -672,7 +672,7 @@ describe('POST /api/plugins/proxy/[pluginId] — URL and method validation', () 
 // Response handling
 // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-describe('POST /api/plugins/proxy/[pluginId] — response handling', () => {
+describe('POST /api/plugins/proxy/[pluginId]: response handling', () => {
   it('preserves Content-Type from upstream response', async () => {
     setupPlugin();
     mockUpstreamFetch('<xml>data</xml>', { contentType: 'application/xml' });
@@ -726,7 +726,7 @@ describe('POST /api/plugins/proxy/[pluginId] — response handling', () => {
 // Response size limit
 // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-describe('POST /api/plugins/proxy/[pluginId] — response size limit', () => {
+describe('POST /api/plugins/proxy/[pluginId]: response size limit', () => {
   it('rejects responses with Content-Length exceeding 5MB', async () => {
     setupPlugin();
     mockUpstreamFetch('small body', { contentLength: String(6 * 1024 * 1024) });
@@ -782,7 +782,7 @@ describe('POST /api/plugins/proxy/[pluginId] — response size limit', () => {
 // Caching
 // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-describe('POST /api/plugins/proxy/[pluginId] — caching', () => {
+describe('POST /api/plugins/proxy/[pluginId]: caching', () => {
   it('caches GET responses and serves from cache on second request', async () => {
     setupPlugin();
     const responseBody = '{"data":"cached-value"}';
@@ -973,7 +973,7 @@ describe('POST /api/plugins/proxy/[pluginId] — caching', () => {
 // Error handling
 // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-describe('POST /api/plugins/proxy/[pluginId] — error handling', () => {
+describe('POST /api/plugins/proxy/[pluginId]: error handling', () => {
   it('returns 500 via errorResponse when upstream fetch throws a network error', async () => {
     setupPlugin();
     global.fetch = vi.fn().mockRejectedValue(new Error('ECONNREFUSED'));
@@ -999,12 +999,12 @@ describe('POST /api/plugins/proxy/[pluginId] — error handling', () => {
 });
 
 // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-// Security — SSRF prevention
+// Security: SSRF prevention
 // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-describe('POST /api/plugins/proxy/[pluginId] — SSRF prevention via domain allowlist', () => {
+describe('POST /api/plugins/proxy/[pluginId]: SSRF prevention via domain allowlist', () => {
   it('blocks internal hosts even if explicitly listed in allowedDomains', async () => {
-    // isBlockedHost is checked unconditionally — no manifest can whitelist internal hosts.
+    // isBlockedHost is checked unconditionally: no manifest can whitelist internal hosts.
     setupPlugin({ allowedDomains: ['localhost'] });
     mockUpstreamFetch('{"ok":true}');
 
@@ -1061,7 +1061,7 @@ describe('POST /api/plugins/proxy/[pluginId] — SSRF prevention via domain allo
 });
 
 // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-// Security — redirect SSRF (every hop must re-validate)
+// Security: redirect SSRF (every hop must re-validate)
 // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
 /** Build a fake fetch that returns scripted responses in order. Each entry
@@ -1096,7 +1096,7 @@ function mockUpstreamSequence(
   });
 }
 
-describe('POST /api/plugins/proxy/[pluginId] — redirect SSRF re-validation', () => {
+describe('POST /api/plugins/proxy/[pluginId]: redirect SSRF re-validation', () => {
   it('follows a redirect within the same allowed domain and returns the final body', async () => {
     setupPlugin({ allowedDomains: ['api.example.com'] });
     const initial = uniqueUrl();
@@ -1167,7 +1167,7 @@ describe('POST /api/plugins/proxy/[pluginId] — redirect SSRF re-validation', (
 
   it('rejects a redirect chain longer than the hop cap', async () => {
     setupPlugin({ allowedDomains: ['api.example.com'] });
-    // 6 redirects in a row — the cap is 5. Use uniqueUrl to avoid GET cache.
+    // 6 redirects in a row: the cap is 5. Use uniqueUrl to avoid GET cache.
     const targets = Array.from({ length: 6 }, () => uniqueUrl());
     mockUpstreamSequence(
       targets.map((t) => ({ redirect: t, status: 302 })),
@@ -1228,10 +1228,10 @@ describe('POST /api/plugins/proxy/[pluginId] — redirect SSRF re-validation', (
 });
 
 // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-// localNetwork permission — LAN access for self-hosted services
+// localNetwork permission: LAN access for self-hosted services
 // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-describe('POST /api/plugins/proxy/[pluginId] — localNetwork permission', () => {
+describe('POST /api/plugins/proxy/[pluginId]: localNetwork permission', () => {
   it('rejects wildcard allowedDomains without the localNetwork permission', async () => {
     setupPlugin({
       allowedDomains: ['*'],
@@ -1259,7 +1259,7 @@ describe('POST /api/plugins/proxy/[pluginId] — localNetwork permission', () =>
     expect(res.status).toBe(200);
   });
 
-  it('allows loopback with localNetwork — single-box HA + HS install', async () => {
+  it('allows loopback with localNetwork: single-box HA + HS install', async () => {
     setupPlugin({
       allowedDomains: ['*'],
       permissions: ['network', 'localNetwork'],
@@ -1289,7 +1289,7 @@ describe('POST /api/plugins/proxy/[pluginId] — localNetwork permission', () =>
 // Plugin ID sanitization
 // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-describe('POST /api/plugins/proxy/[pluginId] — plugin ID sanitization', () => {
+describe('POST /api/plugins/proxy/[pluginId]: plugin ID sanitization', () => {
   it('rejects plugin IDs that sanitize to empty string', async () => {
     // sanitizePluginId throws for IDs that become empty after stripping unsafe chars.
     // withDisplayAuth catches the error and returns an error response.

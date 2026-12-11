@@ -86,7 +86,7 @@ describe('useScaledFontSize', () => {
 
     rerender(<Harness mounted />);
     // The regression: an effect-attached RefObject ran once, while this element
-    // did not exist, and nothing re-ran it — so every weather view rendered at
+    // did not exist, and nothing re-ran it, so every weather view rendered at
     // the raw 16 for the life of the page instead of 400 * 0.1.
     expect(latest()).toBe(40);
   });

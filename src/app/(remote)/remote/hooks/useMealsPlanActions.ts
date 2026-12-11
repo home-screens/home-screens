@@ -61,7 +61,7 @@ interface MealsPlanActionsParams {
 /**
  * Reads and writes of the meal plan for the currently-viewed week: slot
  * assignment, clearing, per-slot times, and the bulk actions (clear week,
- * shuffle, copy last week). Every write is optimistic — local state first,
+ * shuffle, copy last week). Every write is optimistic: local state first,
  * then the PUT.
  */
 export function useMealsPlanActions({

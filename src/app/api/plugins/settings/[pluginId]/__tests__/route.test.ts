@@ -4,7 +4,7 @@ import path from 'path';
 import os from 'os';
 import { NextRequest } from 'next/server';
 
-// Auth is the only dependency we stub — everything else runs for real against
+// Auth is the only dependency we stub: everything else runs for real against
 // a temp data/ directory, so validation + the installed.json atomic write are
 // exercised end to end.
 vi.mock('@/lib/auth', () => ({
@@ -114,7 +114,7 @@ describe('PUT /api/plugins/settings/[pluginId]', () => {
 
     // The exact "user opens the form and clicks Save without touching it" case.
     // The form renders `value ?? prop.default`, so the default is on screen and
-    // the user has no reason to interact with it — and the PUT body is empty.
+    // the user has no reason to interact with it, and the PUT body is empty.
     const res = await PUT(putReq('p1', { settings: {} }), ctx('p1'));
 
     expect(res.status).toBe(200);
@@ -181,7 +181,7 @@ describe('PUT /api/plugins/settings/[pluginId]', () => {
     expect(res.status).toBe(400);
   });
 
-  it('does NOT change the pluginHash — settings updates must not trigger a bundle reload', async () => {
+  it('does NOT change the pluginHash: settings updates must not trigger a bundle reload', async () => {
     await seedPlugin('p1');
     const { PUT } = await import('../route');
     const { getPluginHash } = await import('@/lib/plugins');
@@ -193,7 +193,7 @@ describe('PUT /api/plugins/settings/[pluginId]', () => {
   });
 });
 
-describe('PUT /api/plugins/settings/[pluginId] — manifest default validation', () => {
+describe('PUT /api/plugins/settings/[pluginId]: manifest default validation', () => {
   it('skips a default whose type contradicts its own schema', async () => {
     // A manifest is third-party input. Seeding this unchecked would persist a
     // number where the schema promises a string, which every reader then trusts.
@@ -209,7 +209,7 @@ describe('PUT /api/plugins/settings/[pluginId] — manifest default validation',
     const { PUT } = await import('../route');
     const res = await PUT(putReq('p1', { settings: {} }), ctx('p1'));
 
-    // The plugin author's mistake must not fail the user's save — the bad
+    // The plugin author's mistake must not fail the user's save: the bad
     // default is dropped and the good one still lands.
     expect(res.status).toBe(200);
     expect((await res.json()).settings).toEqual({ pollSeconds: 60 });

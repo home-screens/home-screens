@@ -9,7 +9,7 @@ import { useTranslate } from '@/i18n';
 import { ticketWords } from './ticket-words';
 import { memberInk } from '@/lib/family-avatar';
 
-/** Minimal shape the row renders from — the parent's assignment carries more fields. */
+/** Minimal shape the row renders from: the parent's assignment carries more fields. */
 export interface ChoreRowAssignment {
   choreId: string;
   choreName: string;
@@ -22,7 +22,7 @@ export interface ChoreRowAssignment {
 
 interface ChoreRowProps {
   assignment: ChoreRowAssignment;
-  /** Optimistic in-flight toggle for this row — dims and disables it. */
+  /** Optimistic in-flight toggle for this row: dims and disables it. */
   isToggling: boolean;
   /** True for kids viewing a past day: locked chip, non-interactive, not a button. */
   readOnly: boolean;
@@ -128,7 +128,7 @@ export default function ChoreRow({
       <Minus size={14} strokeWidth={2.5} aria-hidden />
     </div>
   ) : readOnly ? (
-    // Locked chip: kid-viewing-past — visually distinct, not interactive
+    // Locked chip: kid-viewing-past, visually distinct, not interactive
     <div
       style={{
         width: 28,

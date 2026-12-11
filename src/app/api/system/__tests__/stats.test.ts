@@ -25,7 +25,7 @@ vi.mock('@/lib/hardware-stats-server', () => ({
   __resetHardwareStatsCacheForTests: vi.fn(),
 }));
 
-// Mock fs — vi.hoisted ensures the object exists when the hoisted vi.mock factory runs
+// Mock fs: vi.hoisted ensures the object exists when the hoisted vi.mock factory runs
 const mockFs = vi.hoisted(() => ({
   statfs: vi.fn(),
   readdir: vi.fn(),
@@ -327,7 +327,7 @@ describe('GET /api/system/stats - hardware', () => {
     const res = await GET(makeRequest());
     const data = await res.json();
     expect(data.hardware).toBeNull();
-    // Route must still succeed — hardware is best-effort, not load-bearing.
+    // Route must still succeed: hardware is best-effort, not load-bearing.
     expect(res.status).toBe(200);
   });
 });

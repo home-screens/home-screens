@@ -7,7 +7,7 @@ import { SECTION_HEADING, selectedPillStyle } from './remote-styles';
 
 interface MealsSettingsTimeFormatSectionProps {
   timeFormat: MealSettings['timeFormat'];
-  /** Household GlobalSettings.timeFormat — previews what "follow" resolves to */
+  /** Household GlobalSettings.timeFormat: previews what "follow" resolves to */
   globalTimeFormat: TimeFormat;
   onChange: (fmt: MealSettings['timeFormat']) => void;
 }

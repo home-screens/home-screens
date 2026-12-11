@@ -17,7 +17,7 @@ interface UseDebouncedSaveOptions {
   /** Debounce window in ms. Default 400. */
   debounceMs?: number;
   /**
-   * When false, the hook is dormant — no timer is scheduled and no values are
+   * When false, the hook is dormant: no timer is scheduled and no values are
    * remembered. When this flips false → true, the next dependency change is
    * treated as the "initial" value (and skipped if `skipInitial` is true).
    * Default true.
@@ -41,7 +41,7 @@ interface UseDebouncedSaveOptions {
    * shows the user their edit as applied while the server never received it.
    * Pass an explicit handler to surface it in the UI as well.
    *
-   * Note `save` must *reject* to get here — chain `throwIfNotOk` from
+   * Note `save` must *reject* to get here: chain `throwIfNotOk` from
    * `@/lib/editor-fetch` if you use `editorFetch`, which resolves for every
    * status except 401.
    */
@@ -51,7 +51,7 @@ interface UseDebouncedSaveOptions {
 interface UseDebouncedSaveReturn {
   /**
    * Synchronously cancel any pending save and run `save()` now (fire-and-forget).
-   * Safe to call when no save is pending — it will just run the saver once.
+   * Safe to call when no save is pending: it will just run the saver once.
    */
   flush: () => void;
   /** Whether an edit is waiting for its debounce. */

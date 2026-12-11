@@ -8,7 +8,7 @@ import { useTypewriter } from '@/hooks/useTypewriter';
  * Tests for the typewriter reveal hook used by the greeting and
  * affirmations modules. Because these run on always-on displays, a timer
  * that never clears or a `done` flag that never flips would leak memory
- * across the rotation cycle — so these tests pay particular attention to
+ * across the rotation cycle, so these tests pay particular attention to
  * cleanup and state transitions.
  */
 
@@ -20,7 +20,7 @@ afterEach(() => {
   vi.useRealTimers();
 });
 
-describe('useTypewriter — disabled path', () => {
+describe('useTypewriter: disabled path', () => {
   it('shows the full text immediately when enabled=false', () => {
     const { result } = renderHook(() => useTypewriter('hello', false, 10));
     expect(result.current.displayed).toBe('hello');
@@ -29,7 +29,7 @@ describe('useTypewriter — disabled path', () => {
 
   it('does not start a timer when disabled', () => {
     // When the user switches the typewriter off mid-rotation, we want an
-    // instant reveal AND no lingering interval — otherwise disabling has
+    // instant reveal AND no lingering interval, otherwise disabling has
     // no effect beyond hiding a partial string.
     const setIntervalSpy = vi.spyOn(globalThis, 'setInterval');
     renderHook(() => useTypewriter('hello', false, 10));
@@ -38,7 +38,7 @@ describe('useTypewriter — disabled path', () => {
   });
 });
 
-describe('useTypewriter — enabled path', () => {
+describe('useTypewriter: enabled path', () => {
   it('starts with an empty string and done=false', () => {
     const { result } = renderHook(() => useTypewriter('hello', true, 50));
     expect(result.current.displayed).toBe('');

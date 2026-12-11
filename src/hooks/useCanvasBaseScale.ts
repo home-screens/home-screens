@@ -5,8 +5,8 @@ import { useEffect, useState } from 'react';
 /**
  * Height the floating canvas toolbar (undo / snap / zoom) occupies at the
  * bottom of the workspace. Reserved when fitting the frame so the display's
- * bottom edge — where the pagination dots and any bottom-aligned module live
- * — is never hidden under it.
+ * bottom edge, where the pagination dots and any bottom-aligned module live,
+ * is never hidden under it.
  */
 export const CANVAS_TOOLBAR_RESERVE_PX = 40;
 

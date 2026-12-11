@@ -18,7 +18,7 @@ export const dynamic = 'force-dynamic';
 export default async function RemotePage() {
   const config = await readConfig();
 
-  // Fallback flat list, used only in legacy single-display mode. In
+  // Fallback flat list, used only in single-display mode. In
   // multi-display mode `displayScreens` below is authoritative, because the
   // rotation index this list is indexed by is per-display.
   const screens = getAllScreens(config)
@@ -46,7 +46,7 @@ export default async function RemotePage() {
 
   // Per-display screen lists. The remote resolves a screen *name* from the
   // rotation index reported by a specific display's heartbeat, so the lookup
-  // has to use that display's own screens — a flat list across displays would
+  // has to use that display's own screens: a flat list across displays would
   // resolve the wrong name at the same index.
   const displayScreens: Record<string, Array<{ id: string; name: string }>> = {};
   for (const d of config.displays ?? []) {

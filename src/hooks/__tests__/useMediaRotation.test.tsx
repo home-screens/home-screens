@@ -26,7 +26,7 @@ describe('useMediaRotation', () => {
     expect(result.current[1]).toBe(2);
   });
 
-  it('does not run a timer on video slides — they wait for advance()', () => {
+  it('does not run a timer on video slides: they wait for advance()', () => {
     const { result } = renderHook(() => useMediaRotation([video(0), photo(1)], 5000));
     expect(result.current[1]).toBe(0);
     act(() => vi.advanceTimersByTime(60_000));
@@ -89,13 +89,13 @@ describe('useMediaRotation batch holding', () => {
     act(() => vi.advanceTimersByTime(5001)); // → index 2
 
     // A same-source refresh arrives mid-pass: the current batch keeps
-    // running — no silent photo swaps and no repeats from the new deal.
+    // running: no silent photo swaps and no repeats from the new deal.
     rerender({ items: batchB });
     expect(result.current[0]).toBe(batchA);
     expect(result.current[1]).toBe(2);
 
     // The wrap commits pos 0 and the held refresh takes over in the same
-    // flush — the pass restarts on the new batch.
+    // flush: the pass restarts on the new batch.
     act(() => vi.advanceTimersByTime(5001));
     expect(result.current[0]).toBe(batchB);
     expect(result.current[1]).toBe(0);

@@ -73,7 +73,7 @@ describe('useSecretStatus', () => {
       result.current.refetch();
     });
 
-    // The stale status stays visible while the refetch is in flight — the
+    // The stale status stays visible while the refetch is in flight: the
     // consumers (e.g. the Integrations grid) must not flash their loading UI.
     expect(result.current.loading).toBe(false);
     await waitFor(() => expect(result.current.status).toEqual({ todoist_token: true }));
@@ -97,7 +97,7 @@ describe('useSecretStatus', () => {
       result.current.refetch();
     });
 
-    // In flight after an error: still not loading — the first response
+    // In flight after an error: still not loading: the first response
     // (even a failure) settles the loading state permanently.
     expect(result.current.loading).toBe(false);
 
@@ -131,7 +131,7 @@ describe('useSecretStatus', () => {
     const { result } = renderHook(() => useSecretStatus());
     expect(fetchMock).toHaveBeenCalledTimes(1);
 
-    // A key is saved while the mount fetch is still in flight — the refetch
+    // A key is saved while the mount fetch is still in flight: the refetch
     // must chain a second request, since the in-flight response predates it.
     act(() => {
       result.current.refetch();
@@ -144,7 +144,7 @@ describe('useSecretStatus', () => {
     expect(fetchMock).toHaveBeenCalledTimes(2);
   });
 
-  it('a failed fetch is not cached — a mount inside the TTL retries', async () => {
+  it('a failed fetch is not cached: a mount inside the TTL retries', async () => {
     const fetchMock = vi
       .fn()
       .mockResolvedValueOnce(new Response('nope', { status: 500 }))
@@ -200,7 +200,7 @@ describe('useSecretStatus', () => {
     await waitFor(() => expect(result.current.error).toBe(true));
 
     // error + hasStatus means "latest request failed but the snapshot is
-    // still trustworthy" — consumers must not regress to loading/unknown UI.
+    // still trustworthy": consumers must not regress to loading/unknown UI.
     expect(result.current.hasStatus).toBe(true);
     expect(result.current.status).toEqual({ todoist_token: true });
   });

@@ -55,7 +55,7 @@ describe('wheelStepAllowed', () => {
 
   it('steps every discrete notch of a fast flick (gaps above the stream window)', () => {
     const s = createWheelGestureState();
-    // Five notches 40ms apart — a fast flick a flat throttle would eat.
+    // Five notches 40ms apart: a fast flick a flat throttle would eat.
     for (let i = 0; i < 5; i++) {
       expect(fire(s, -100, 1000 + i * 40)).toBe(true);
     }
@@ -78,7 +78,7 @@ describe('wheelStepAllowed', () => {
     expect(fire(s, -90, 1000)).toBe(true);
     // Momentum: strictly decaying magnitudes streaming every 16ms. The decay
     // streak trips before the 100ms throttle window reopens, so no further
-    // event in the tail is allowed — even well past the throttle interval.
+    // event in the tail is allowed, even well past the throttle interval.
     const tail = [-80, -70, -60, -50, -40, -30, -20, -10, -5, -2, -1];
     const allowed = tail.map((d, i) => fire(s, d, 1016 + i * 16));
     expect(allowed).not.toContain(true);
@@ -106,7 +106,7 @@ describe('wheelStepAllowed', () => {
     expect(fire(s, 80, 1000, false)).toBe(true);
     fire(s, 80, 1016, false);
     fire(s, 80, 1032, false);
-    // Reversing direction mid-stream steps immediately — the throttle was
+    // Reversing direction mid-stream steps immediately: the throttle was
     // never armed by the suppressed no-op steps.
     expect(fire(s, -80, 1048)).toBe(true);
   });

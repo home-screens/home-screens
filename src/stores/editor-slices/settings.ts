@@ -29,8 +29,8 @@ export function createSettingsSlice(mutateConfig: MutateConfig): SettingsActions
         if (idx === -1) return {};
 
         // Clone the current override object and merge the partial in. A field
-        // set to `undefined` in `partial` is treated as a "reset to inherited"
-        // — delete the key so the shallow merge in filterConfigForDisplay
+        // set to `undefined` in `partial` is treated as a "reset to inherited":
+        // delete the key so the shallow merge in filterConfigForDisplay
         // falls back to the global value instead of writing `undefined` over it.
         const nextSettings: DisplayNodeSettings = { ...(displays[idx].settings ?? {}) };
         for (const key of Object.keys(partial) as Array<keyof DisplayNodeSettings>) {

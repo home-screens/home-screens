@@ -100,7 +100,7 @@ export default function AlertSender({ open, onClose, targetName, targetUnnamed =
     });
     if (res) {
       onSent();
-      // Hold the sheet in its green "Sent!" state long enough to be seen —
+      // Hold the sheet in its green "Sent!" state long enough to be seen:
       // closing in the same tick made a successful send look like a dismiss.
       clearTimeout(holdRef.current);
       holdRef.current = setTimeout(() => {
@@ -118,7 +118,7 @@ export default function AlertSender({ open, onClose, targetName, targetUnnamed =
     }
   };
 
-  // A persistent alert (or a mistaken one) can be taken down from here too —
+  // A persistent alert (or a mistaken one) can be taken down from here too:
   // `clear-alerts` is the same command the editor's Alerts page dispatches.
   const canClear = clear.state !== 'pending' && activeAlerts !== 0;
   const clearAlerts = async () => {

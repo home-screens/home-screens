@@ -3,7 +3,7 @@ import type { ScreenConfiguration } from '@/types/config';
 /**
  * The selection fields history tracks alongside the config, so undo
  * restores "where I was looking" in addition to what the config contained.
- * The single source for this field set — `HistoryStateSlice`,
+ * The single source for this field set: `HistoryStateSlice`,
  * `HistoryEntry`, `MutationBaseState`, and the store's `EditorCoreState`
  * all extend it, so adding a tracked field is one edit, not four.
  */
@@ -40,7 +40,7 @@ export const COALESCE_WINDOW_MS = 500;
  * is discoverable and typo-proof. Two calls that produce the same key within
  * `COALESCE_WINDOW_MS` collapse into a single undo entry; a wrong key
  * silently merges two distinct user actions into one undo step, which no
- * typecheck catches — hence the map.
+ * typecheck catches, hence the map.
  *
  * `settings` is deliberately shared by `updateSettings` and
  * `updateDisplaySettings`: a Save that writes both global and per-display
@@ -49,7 +49,7 @@ export const COALESCE_WINDOW_MS = 500;
 declare const coalesceKeyBrand: unique symbol;
 /**
  * Branded string so `MutateConfig` only accepts keys minted by
- * `COALESCE_KEYS` — a hand-typed literal (or a typo of one) is a compile
+ * `COALESCE_KEYS`: a hand-typed literal (or a typo of one) is a compile
  * error rather than a silently non-coalescing key.
  */
 export type CoalesceKey = string & { readonly [coalesceKeyBrand]: true };
@@ -95,7 +95,7 @@ function snapshotState(state: HistoryStateSlice): HistoryEntry {
 
 /**
  * Append a snapshot of the current state to a past stack, trimming to
- * `MAX_HISTORY` from the head. The one way history entries are pushed —
+ * `MAX_HISTORY` from the head. The one way history entries are pushed,
  * used by `applyMutation` on every config mutation and by `importConfig`'s
  * pre-replace snapshot.
  */
@@ -136,7 +136,7 @@ export interface MutationResultBase {
  *
  * Coalescing: a mutation carrying the same non-empty `coalesce` key as the
  * previous one, within `COALESCE_WINDOW_MS` and with history to coalesce
- * into, reuses the existing past stack — so a drag or a slider scrub is one
+ * into, reuses the existing past stack, so a drag or a slider scrub is one
  * undo step. Keys come from `COALESCE_KEYS`.
  *
  * A mutation whose `fn` returns an empty partial is a legitimate no-op (e.g.

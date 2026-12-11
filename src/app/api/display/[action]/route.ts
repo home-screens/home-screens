@@ -41,7 +41,7 @@ import type { AlertType, ModuleInstance, SavedMeal, Screen, ScreenConfiguration 
 
 export const dynamic = 'force-dynamic';
 
-/** Commands that take no payload — just an action name. */
+/** Commands that take no payload, just an action name. */
 type SimpleCommand = Extract<
   DisplayCommandType,
   'wake' | 'sleep' | 'next-screen' | 'prev-screen' | 'reload' | 'clear-alerts'
@@ -71,7 +71,7 @@ function validateDisplayTarget(
   if (value === 'all') {
     // The literal "all" is only meaningful as a broadcast keyword in
     // enqueue paths. Read-only and mutation actions must reject it rather
-    // than treat it as a normal slug — otherwise "all" becomes a ghost
+    // than treat it as a normal slug, otherwise "all" becomes a ghost
     // key in knownDisplays / statusMap, and future broadcasts push commands
     // to a queue nobody ever drains.
     if (allowBroadcast) return 'all';
@@ -93,9 +93,9 @@ function validateDisplayTarget(
  * The display a call aimed AT a display means when it names none: a bookmark,
  * an automation, a script reading the status.
  *
- * A single-display install keeps the legacy slot its one wall uses. Once the
+ * A single-display install keeps the default slot its one wall uses. Once the
  * hub has a display registry every wall, `/display` included, drains its
- * commands and reports its status under its own id, so the legacy slot stays
+ * commands and reports its status under its own id, so the default slot stays
  * empty: a command left there answered ok and reached no wall, and a status
  * read answered null while the wall was running. With a registry the call
  * means the main display.
@@ -127,7 +127,7 @@ function getDisplayIdFromQuery(
 }
 
 /**
- * GET handler — used for:
+ * GET handler: used for:
  * - /api/display/commands?display=<id>      → drain that display's queue (the wall's heartbeat)
  * - /api/display/revisions                  → the heartbeat's revisions alone, draining nothing
  * - /api/display/status?display=<id>        → read last-known status (per display), null before the first heartbeat
@@ -153,7 +153,7 @@ export const GET = withDisplayAuth<RouteContext>(async (request, { params }) => 
       // when they do. Read before draining: once drained, commands exist
       // only in this response, so nothing may be awaited between the two.
       // The id is the wall's own, never resolveTarget's: an untargeted
-      // drain is a single-display wall emptying the legacy queue.
+      // drain is a single-display wall emptying the default queue.
       // The wall cookie first: once drained, commands exist only in this
       // answer, so nothing slow may come after the drain. A cookie that
       // could not be worked out costs the wall nothing it had before.
@@ -161,7 +161,7 @@ export const GET = withDisplayAuth<RouteContext>(async (request, { params }) => 
       const revisions = await readDisplayRevisions();
       const commands = drainCommands(displayId);
       // `sharedStateWatched` tells the display whether an editor is
-      // currently polling its shared-state snapshot — only then does the
+      // currently polling its shared-state snapshot; only then does the
       // client arm its fast bus-change status re-reporting.
       const answer = NextResponse.json({
         commands,
@@ -184,7 +184,7 @@ export const GET = withDisplayAuth<RouteContext>(async (request, { params }) => 
       return NextResponse.json(getDisplayStatus(await resolveTarget(displayId)) ?? null);
     }
     case 'shared-state': {
-      // Empty response (not a 404) when nothing has reported — the editor
+      // Empty response (not a 404) when nothing has reported: the editor
       // polls this while a condition panel is open and "no snapshot yet" is
       // an expected state, not an error. The poll doubles as the editor's
       // interest signal: it arms the display's fast bus-change re-reporting
@@ -193,7 +193,7 @@ export const GET = withDisplayAuth<RouteContext>(async (request, { params }) => 
       markSharedStateInterest(target);
       const report = getSharedStateReport(target);
       const base = report ?? { entries: {}, reportedAt: null };
-      // `providerHealth` rides the same response — only unhealthy plugins,
+      // `providerHealth` rides the same response: only unhealthy plugins,
       // and the field is omitted while empty (same convention as the snapshot).
       const health = getProviderHealthReport(target);
       return NextResponse.json(
@@ -213,7 +213,7 @@ export const GET = withDisplayAuth<RouteContext>(async (request, { params }) => 
 }, 'Display command failed');
 
 /**
- * POST handler — used for all command types.
+ * POST handler: used for all command types.
  * Simple commands need no body; brightness/goto-screen/profile/alert require JSON payloads.
  *
  * The optional `displayId` field on the body targets a specific display.
@@ -298,10 +298,10 @@ async function handleBrightness(
 
 /**
  * The queue payload carries the raw target string; the display client resolves
- * it against its own screen list (id first, then case-insensitive name — see
+ * it against its own screen list (id first, then case-insensitive name; see
  * resolveScreenTargetIndex). The hub can't validate the target here because
  * screen sets are per-display and the queue layer deliberately never reads
- * config. The length cap only bounds queue memory — real screen names and ids
+ * config. The length cap only bounds queue memory: real screen names and ids
  * are far shorter.
  */
 const MAX_GOTO_TARGET_LENGTH = 256;
@@ -541,7 +541,7 @@ async function handleSleepOverride(
       { status: 400 },
     );
   }
-  // Broadcast allowed — "keep the displays on" is a natural whole-house ask,
+  // Broadcast allowed: "keep the displays on" is a natural whole-house ask,
   // same posture as wake/brightness.
   const displayId = pickDisplayId(body, queryDisplayId, { allowBroadcast: true });
   if (displayId instanceof NextResponse) return displayId;
@@ -553,7 +553,7 @@ async function handleSleepOverride(
  * No extra session gate beyond the route's `withDisplayAuth` wrapper: display-
  * token callers (Home Assistant, curl) may switch profiles, same as the other
  * command verbs. Profile switching writes config, but only the `activeProfile`
- * pointer — the same value the display's own rules engine flips — so the
+ * pointer (the same value the display's own rules engine flips) so the
  * display-token trust level is appropriate.
  */
 async function handleProfile(
@@ -573,7 +573,7 @@ async function handleProfile(
   if (displayIdRaw instanceof NextResponse) return displayIdRaw;
   const displayId = displayIdRaw;
   try {
-    // Atomic read-modify-write — without this the editor's PUT /api/config
+    // Atomic read-modify-write: without this the editor's PUT /api/config
     // can land between our read and write and lose unrelated edits.
     //
     // Validation errors are captured into `validationError` and returned
@@ -587,7 +587,7 @@ async function handleProfile(
     let validationError: NextResponse | null = null;
     await updateConfigAtomic((config) => {
       // Per-display profile: write display.activeProfile on the matching node.
-      // Legacy single-display mode (no displayId): mutate settings.activeProfile.
+      // Single-display mode (no displayId): mutate settings.activeProfile.
       // Broadcast ('all') is rejected upstream via allowBroadcast: false, so
       // displayId is either a specific slug or undefined here.
       if (displayId) {
@@ -819,7 +819,7 @@ interface ParsedStatusReport {
  * Returns a 400/validation NextResponse on failure, otherwise the parsed
  * pieces the handler needs.
  *
- * The check order is load-bearing — the body-shape check, displayState enum,
+ * The check order is load-bearing: the body-shape check, displayState enum,
  * displayId slug, and browserStats each own a distinct 400 and must fire in
  * this sequence.
  */
@@ -839,7 +839,7 @@ function parseStatusReport(
       { status: 400 },
     );
   }
-  // Gate displayState on the documented enum — the store has several
+  // Gate displayState on the documented enum: the store has several
   // consumers (editor UI, StatsSection dot color) that branch on the
   // literal values, and a future or misbehaving client sending garbage
   // would silently render as "asleep" (the fallback color) forever.
@@ -856,7 +856,7 @@ function parseStatusReport(
   // `hwStats` is dropped: see `StatusReportBody`. Without this, a heartbeat
   // sent with a display token would overwrite the hardware stats the
   // adoption-gated reporter posted.
-  // `sharedState` is likewise stripped — it goes into its own in-memory
+  // `sharedState` is likewise stripped: it goes into its own in-memory
   // store (recordSharedStateReport) so the status body shape is unchanged.
   // `providerHealth` rides the same way into recordProviderHealthReport.
   const {
@@ -893,7 +893,7 @@ function parseStatusReport(
   };
   const rawDisplayId =
     typeof bodyDisplayId === 'string' ? bodyDisplayId : queryDisplayId;
-  // Validate the body field too — `pickDisplayId` only validates the body
+  // Validate the body field too: `pickDisplayId` only validates the body
   // when `validateDisplayTarget` is invoked, so do it here for status reports.
   const validatedDisplayId = validateDisplayTarget(rawDisplayId, { allowBroadcast: false });
   if (validatedDisplayId instanceof NextResponse) return validatedDisplayId;
@@ -987,7 +987,7 @@ async function handleStatus(
 
   applyStatusHeartbeat(parsed);
 
-  // Shared-state bus snapshot piggybacking on the heartbeat — stored per
+  // Shared-state bus snapshot piggybacking on the heartbeat: stored per
   // display so the editor can show live values next to condition inputs.
   if (parsed.bodySharedState !== undefined) {
     recordSharedStateReport(parsed.validatedDisplayId, parsed.bodySharedState);

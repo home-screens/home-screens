@@ -603,7 +603,7 @@ describe('sports API route', () => {
       await GET(req1);
       expect(fetch).toHaveBeenCalledTimes(2); // one for nba, one for nfl
 
-      // Second call: nfl,nba (reversed order) — should hit cache
+      // Second call: nfl,nba (reversed order): should hit cache
       const req2 = new NextRequest('http://localhost/api/sports?leagues=nfl,nba');
       await GET(req2);
       expect(fetch).toHaveBeenCalledTimes(2); // no additional calls

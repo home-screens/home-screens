@@ -6,7 +6,7 @@ import { REMOTE_LAYERS } from './remote-layers';
 /**
  * Renders the current remote toast just above the tab bar, or at the top of
  * the screen while a sheet is up (`toastPlacement`). Tap to dismiss.
- * `role="status"` keeps it polite for screen readers — these are outcomes,
+ * `role="status"` keeps it polite for screen readers: these are outcomes,
  * not interruptions. On the top layer, over every sheet, so an error is never
  * painted under the sheet it is about (a folder name that could not be kept).
  *

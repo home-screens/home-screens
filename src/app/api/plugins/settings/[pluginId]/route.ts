@@ -10,7 +10,7 @@ const SETTINGS_BODY_BYTES = 64 * 1024;
 
 type RouteContext = { params: Promise<{ pluginId: string }> };
 
-/** GET — the plugin's stored settings (non-secret; shaped by settingsSchema) */
+/** GET: the plugin's stored settings (non-secret; shaped by settingsSchema) */
 export const GET = withAuth<RouteContext>(async (_request, ctx) => {
   const { pluginId } = await ctx.params;
   const manifest = await getPluginManifest(pluginId);
@@ -21,7 +21,7 @@ export const GET = withAuth<RouteContext>(async (_request, ctx) => {
   return NextResponse.json({ settings });
 }, 'Failed to read plugin settings');
 
-/** PUT — replace the plugin's settings object (validated against settingsSchema) */
+/** PUT: replace the plugin's settings object (validated against settingsSchema) */
 export const PUT = withAuth<RouteContext>(async (request, ctx) => {
   const { pluginId } = await ctx.params;
   const manifest = await getPluginManifest(pluginId);

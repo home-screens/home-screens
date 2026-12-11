@@ -99,7 +99,7 @@ const { GET, cache } = cachedProxyRoute<HistoryResponse, { date: string; sources
     ]);
     const [muffinEvents, wikiEvents] = fetches;
 
-    // Deduplicate by year — prefer Wikipedia (richer text)
+    // Deduplicate by year: prefer Wikipedia (richer text)
     const seen = new Set<string>();
     const deduped: HistoryEvent[] = [];
     for (const e of [...wikiEvents, ...muffinEvents]) {
@@ -110,7 +110,7 @@ const { GET, cache } = cachedProxyRoute<HistoryResponse, { date: string; sources
     }
 
     // Both sources swallow their own failures and return [], so an empty
-    // result means every enabled source failed — never that the day has no
+    // result means every enabled source failed, never that the day has no
     // history. Returning a NextResponse keeps it out of the 24h cache (the
     // helper only caches plain values), so the next poll retries instead of
     // the module sitting empty until the next day. Displays that

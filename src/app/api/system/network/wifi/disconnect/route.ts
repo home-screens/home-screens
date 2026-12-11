@@ -42,7 +42,7 @@ export const POST = withAuth(async (request: NextRequest) => {
   try {
     activeDevice = await findActiveDevice(connectionId);
   } catch {
-    // Could not look up active connections — fail-closed: require confirmation
+    // Could not look up active connections; fail-closed: require confirmation
     // since we can't determine if this is the management interface
     if (!confirmed) {
       return NextResponse.json({

@@ -3,7 +3,7 @@ import { promises as fs } from 'fs';
 import path from 'path';
 import os from 'os';
 
-// Bypass display auth — the handler is exercised directly.
+// Bypass display auth: the handler is exercised directly.
 vi.mock('@/lib/auth', () => ({
   requireDisplayAuth: vi.fn().mockResolvedValue(undefined),
   requireSession: vi.fn().mockResolvedValue(undefined),

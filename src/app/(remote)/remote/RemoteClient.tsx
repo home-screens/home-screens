@@ -54,9 +54,9 @@ interface RemoteInitialData {
   screens: Array<{ id: string; name: string }>;
   /** Per-display screen lists, keyed by display id. Authoritative in multi-display mode. */
   displayScreens: Record<string, Array<{ id: string; name: string }>>;
-  /** Global profile pool — used for the All target and legacy single-display installs. */
+  /** Global profile pool: used for the All target and single-display installs. */
   profiles: Array<{ id: string; name: string }>;
-  /** Global active profile — used for the All target and legacy single-display installs. */
+  /** Global active profile: used for the All target and single-display installs. */
   activeProfile: string | undefined;
   choreConfig: PhoneChoreConfig | null;
   /** Household members and chores from `data/chores.json`, not module config. */
@@ -84,7 +84,7 @@ interface RemoteInitialData {
   displays: Array<{ id: string; name: string }>;
   /**
    * Per-display resolved profile pool + active profile, keyed by displayId.
-   * Needed because a display can own its own `profiles` — the global list is
+   * Needed because a display can own its own `profiles`: the global list is
    * the wrong one to show when a specific display with owned profiles is
    * selected.
    */
@@ -106,7 +106,7 @@ const RECONNECT_WINDOW_MS: Record<PowerAction, number> = {
 export default function RemoteClient({ initialData }: { initialData: RemoteInitialData }) {
   const t = useTranslate('remote');
   // Display targeting: 'all' broadcasts, a specific id targets one display,
-  // and undefined falls back to legacy behaviour (no ?display= param at all).
+  // and undefined falls back to single-display behaviour (no ?display= param at all).
   // Initialise to 'all' when displays exist so users see immediate feedback,
   // and to undefined for single-display installs so the URLs stay bare.
   const hasMultipleDisplays = initialData.displays.length > 0;
@@ -115,7 +115,7 @@ export default function RemoteClient({ initialData }: { initialData: RemoteIniti
   );
   const allMode = displayTarget === 'all';
   // Timers-tab "Show on" selection (empty = All). Held here, not in
-  // TimersTab, because switching tabs unmounts TimersTab — a deliberate
+  // TimersTab, because switching tabs unmounts TimersTab: a deliberate
   // selection must survive a detour through Chores and back.
   const [timerTargetIds, setTimerTargetIds] = useState<string[]>([]);
   // Lists-tab selected list, held here for the same reason as the timer
@@ -261,7 +261,7 @@ export default function RemoteClient({ initialData }: { initialData: RemoteIniti
   // a heading, but inside a sentence it needs that sentence's own wording.
   const targetUnnamed = !allMode && (!hasMultipleDisplays || !targetEntries[0]?.name);
 
-  // "Kitchen didn't respond" — names the online targets that never confirmed.
+  // "Kitchen didn't respond": names the online targets that never confirmed.
   const noConfirmToast = useCallback(() => {
     const current = liveRef.current;
     const targets = allMode ? current : current.filter((e) => e.id === displayTarget);
@@ -300,7 +300,7 @@ export default function RemoteClient({ initialData }: { initialData: RemoteIniti
 
   // Screens of the display whose status we are showing. The rotation index in
   // a heartbeat is relative to that display's own screen list, so resolving a
-  // name from any other list (the legacy global pool, or a flat union across
+  // name from any other list (the global pool, or a flat union across
   // displays) yields the wrong screen name.
   const targetScreens =
     (statusPollTarget ? initialData.displayScreens[statusPollTarget] : undefined) ??
@@ -387,7 +387,7 @@ export default function RemoteClient({ initialData }: { initialData: RemoteIniti
 
   // When a specific display is targeted, show that display's resolved
   // profile pool (which may be owned or allowlist-restricted). The global
-  // pool is only correct for the All/legacy case.
+  // pool is only correct for the All/single-display case.
   const targetProfileData =
     displayTarget && !allMode
       ? initialData.displayProfiles[displayTarget]

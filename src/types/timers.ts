@@ -1,7 +1,7 @@
 /**
  * Visual timer / routine sequence types.
  *
- * Routines are family data (like meals and chores), NOT display config — they
+ * Routines are family data (like meals and chores), NOT display config: they
  * live in `data/routines.json` and are managed from /remote. A running timer
  * is a `TimerSession`: a snapshot of the routine's steps plus epoch
  * timestamps, so clients derive the countdown locally and editing a routine
@@ -21,7 +21,7 @@ export interface RoutineStep {
   durationSec: number;
   /**
    * When true the step holds at 0:00 with a big "Done!" tap target instead of
-   * auto-advancing — for steps a kid must actually finish (brush teeth),
+   * auto-advancing, for steps a kid must actually finish (brush teeth),
    * as opposed to steps that just end (quiet reading).
    */
   waitForTap?: boolean;
@@ -38,7 +38,7 @@ export interface Routine {
   steps: RoutineStep[];
 }
 
-/** Display ids the session shows on; 'all' covers every display (and legacy). */
+/** Display ids the session shows on; 'all' covers every display (and a single-display install). */
 export type TimerTargets = 'all' | string[];
 
 export type TimerSessionStatus = 'running' | 'done' | 'cancelled';
@@ -92,7 +92,7 @@ export interface TimerSession {
   fullScreen?: boolean;
 }
 
-/** A session after lazy materialization — what GET /api/timers/session returns. */
+/** A session after lazy materialization: what GET /api/timers/session returns. */
 export interface MaterializedTimerSession extends TimerSession {
   /** Current step's time is up but it's a waitForTap step holding for "Done!". */
   awaitingTap: boolean;

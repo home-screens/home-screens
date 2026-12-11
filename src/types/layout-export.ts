@@ -17,7 +17,7 @@ interface LayoutExportVisual {
 }
 
 export interface LayoutExport {
-  _type: 'home-screens-layout';   // discriminator — not a raw config
+  _type: 'home-screens-layout';   // discriminator, not a raw config
   _version: 1;                    // layout schema version
   metadata: LayoutExportMetadata;
   visual: LayoutExportVisual;

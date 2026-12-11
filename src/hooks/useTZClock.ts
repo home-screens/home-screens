@@ -36,7 +36,7 @@ export function useTZClock(timezone: string | undefined, intervalMs = 60_000, en
  * Ticking clock that returns the REAL current instant (true UTC epoch).
  *
  * Use this instead of `useTZClock` whenever the value is compared against or
- * fed into real Date instants — SunCalc times, epoch math, progress
+ * fed into real Date instants: SunCalc times, epoch math, progress
  * fractions. `useTZClock` returns a *shifted* Date whose epoch is offset by
  * (configured timezone − OS timezone); mixing it with real instants makes
  * comparisons wrong by that offset on a Pi whose OS timezone differs from

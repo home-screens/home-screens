@@ -58,7 +58,7 @@ describe('POST /api/display/hw-stats', () => {
     expect((statusArg as { hwStats?: { cpuCores?: number } }).hwStats?.cpuCores).toBe(4);
   });
 
-  it("accepts hwStats for 'main' in legacy single-display mode (no config.displays)", async () => {
+  it("accepts hwStats for 'main' in single-display mode (no config.displays)", async () => {
     vi.mocked(readConfig).mockResolvedValue({} as never);
 
     const res = await POST(req({ displayId: 'main', hwStats: validHwStats }));
@@ -66,7 +66,7 @@ describe('POST /api/display/hw-stats', () => {
     expect(setDisplayStatus).toHaveBeenCalled();
   });
 
-  it("rejects non-'main' displayId with 403 in legacy mode", async () => {
+  it("rejects non-'main' displayId with 403 in single-display mode", async () => {
     vi.mocked(readConfig).mockResolvedValue({} as never);
 
     const res = await POST(req({ displayId: 'kitchen', hwStats: validHwStats }));

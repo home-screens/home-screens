@@ -91,12 +91,12 @@ function SettingsPageContent() {
   const storeSaveError = useEditorStore((s) => s.saveError);
   const settings = config?.settings;
 
-  // The URL is the single source of truth for content routing — the hook
+  // The URL is the single source of truth for content routing: the hook
   // resolves it and canonicalizes the query string. A bare `/editor/settings`
   // lands on Location the first time this browser opens Settings while the
   // household location is unset: it is the first thing weather, sunrise,
   // moon phase and the rest need, and nothing else in the app links to it.
-  // Once only — a household with no location-dependent modules is shown
+  // Once only: a household with no location-dependent modules is shown
   // the page once and then lands on Screen like everyone else. Until the
   // config has loaded the page renders its loading state, so the landing
   // choice is made before anything paints.
@@ -186,8 +186,8 @@ function SettingsPageContent() {
 
       {/* Body */}
       <div className="flex flex-1 overflow-hidden">
-        {/* Sidebar — splits into Defaults / Per display in multi-display
-            mode and collapses to a flat list in legacy single-display
+        {/* Sidebar: splits into Defaults / Per display in multi-display
+            mode and collapses to a flat list in single-display
             mode. URL-driven highlight, no parent state. */}
         <SettingsSidebar onAddDisplay={handleAddDisplayFromSidebar} />
 
@@ -200,7 +200,7 @@ function SettingsPageContent() {
                   DisplaySubtab, `name` in IdentitySubtab) rehydrates
                   from the new display's values. Without the key, React
                   reuses the existing instance and `useState` initializers
-                  do not re-run — the user would see stale values for
+                  do not re-run: the user would see stale values for
                   the previously-viewed display. */}
               <PerDisplayPage
                 key={route.displayId}

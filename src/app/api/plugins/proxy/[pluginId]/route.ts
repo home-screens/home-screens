@@ -36,7 +36,7 @@ const RATE_LIMIT_WINDOW_MS = 60_000;
 const RATE_LIMIT_MAX = 60;
 // Plugins with the localNetwork permission target self-hosted LAN services
 // (e.g. Home Assistant), where near-realtime polling is reasonable and the
-// blast radius is the user's own hardware — allow a higher request budget.
+// blast radius is the user's own hardware: allow a higher request budget.
 const RATE_LIMIT_MAX_LAN = 240;
 
 const rateLimits = new Map<string, { count: number; windowStart: number }>();
@@ -136,7 +136,7 @@ export const POST = withDisplayAuth<RouteContext>(async (request, ctx) => {
     return NextResponse.json({ error: 'Plugin manifest not found' }, { status: 404 });
   }
 
-  // Rate limit — LAN-permitted plugins get the higher budget
+  // Rate limit: LAN-permitted plugins get the higher budget
   const rateLimitMax = manifest.permissions?.includes('localNetwork')
     ? RATE_LIMIT_MAX_LAN
     : RATE_LIMIT_MAX;
@@ -206,7 +206,7 @@ export const POST = withDisplayAuth<RouteContext>(async (request, ctx) => {
   // authorized it). Injection targets only the adapter's token domains.
   //
   // Trust model: the proxy is keyed by pluginId, not bound to a calling
-  // plugin identity — all plugin bundles share the display page, so any
+  // plugin identity: all plugin bundles share the display page, so any
   // installed plugin can call any other's proxy route and receive its
   // authenticated response. This is an accepted property of the install
   // trust boundary (the user vets each plugin before installing it; the same

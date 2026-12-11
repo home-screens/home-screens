@@ -30,7 +30,7 @@ const TRANSLATIONS_DIR = path.join(process.cwd(), 'src', 'translations');
  *
  * Both `locale` and `namespace` MUST be validated by the caller (the
  * registered-locale predicate plus the safe-namespace regex in the API
- * route) — this helper does no validation of its own and trusts its
+ * route): this helper does no validation of its own and trusts its
  * inputs as path components.
  */
 async function readNamespaceFile(

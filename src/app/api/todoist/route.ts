@@ -44,7 +44,7 @@ function resolveColor(color: string | undefined | null): string {
 }
 
 // Todoist returns Markdown in `content`/`description`. The kiosk has no input
-// device, so links/formatting can't be interacted with — collapse to visible text.
+// device, so links/formatting can't be interacted with: collapse to visible text.
 // Input is capped at 4 KB: the link/image patterns are O(n²) on pathological
 // bracket soup, and Todoist's real field limits sit well under this cap.
 const STRIP_MARKDOWN_MAX = 4096;
@@ -116,7 +116,7 @@ function normalizeDue(rawDue: Record<string, unknown>): { date: string; datetime
 
 // ─── Paginated fetch ───
 
-const PAGE_LIMIT = 200; // Todoist's max page size — fewer round trips per full fetch
+const PAGE_LIMIT = 200; // Todoist's max page size: fewer round trips per full fetch
 const MAX_PAGES = 20; // sanity ceiling so a misbehaving cursor can't loop forever
 
 /**
@@ -150,7 +150,7 @@ async function fetchTodoistList(
     const json = await res.json();
 
     if (Array.isArray(json)) {
-      // Bare array response — no pagination wrapper, so nothing more to fetch.
+      // Bare array response: no pagination wrapper, so nothing more to fetch.
       results.push(...(json as Record<string, unknown>[]));
       cursor = null;
     } else if (json && typeof json === 'object') {
@@ -184,10 +184,10 @@ const { GET, cache } = cachedProxyRoute<unknown>({
     const token = await requireSecret('todoist_token', 'Todoist');
     if (token instanceof NextResponse) return token;
 
-    // Tasks are the critical resource — if that fetch fails, the whole route
+    // Tasks are the critical resource, if that fetch fails, the whole route
     // fails. Projects/sections/labels are enrichment only, so a failure
     // there (e.g. a transient 502 on /projects) shouldn't take down tasks
-    // too — we fall back to empty maps instead.
+    // too: we fall back to empty maps instead.
     const [tasksResult, projectsResult, sectionsResult, labelsResult] = await Promise.allSettled([
       fetchTodoistList('/tasks', token),
       fetchTodoistList('/projects', token),

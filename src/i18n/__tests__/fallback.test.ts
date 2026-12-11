@@ -3,7 +3,7 @@ import { resolveLocaleChain, resolveShippedLocale, lookupKey } from '@/i18n/fall
 import type { Dictionary } from '@/i18n/types';
 
 describe('resolveLocaleChain', () => {
-  it('exact tag match — locale equals fallback', () => {
+  it('exact tag match: locale equals fallback', () => {
     expect(resolveLocaleChain('en-US', 'en-US')).toEqual(['en-US']);
   });
 
@@ -12,7 +12,7 @@ describe('resolveLocaleChain', () => {
   });
 
   it('regional tag falls back to registered sibling (no bare language)', () => {
-    // de-AT isn't registered, but de-DE is — surface that as the first
+    // de-AT isn't registered, but de-DE is: surface that as the first
     // fallback. Bare `de` is skipped because `de-DE` already covers it.
     expect(resolveLocaleChain('de-AT', 'en-US')).toEqual(['de-AT', 'de-DE', 'en-US']);
   });
@@ -22,7 +22,7 @@ describe('resolveLocaleChain', () => {
   });
 
   it('unknown language falls back via bare-language → fallback', () => {
-    // No siblingDefault for `xx` — bare language stays in the chain.
+    // No siblingDefault for `xx`: bare language stays in the chain.
     expect(resolveLocaleChain('xx-YY', 'en-US')).toEqual(['xx-YY', 'xx', 'en-US']);
   });
 
@@ -71,7 +71,7 @@ describe('lookupKey', () => {
   });
 
   it('returns undefined for partial paths landing on a sub-dictionary', () => {
-    // `nested` is an object, not a string — translating to it would be
+    // `nested` is an object, not a string: translating to it would be
     // garbage, so the lookup reports a miss and lets the chain continue.
     expect(lookupKey(dict, 'nested')).toBeUndefined();
   });
@@ -109,7 +109,7 @@ describe('lookupKey', () => {
   });
 
   it('plural object without a count returns undefined (forces fallback)', () => {
-    // Without `count`, we can't pick a form — let the caller try another locale.
+    // Without `count`, we can't pick a form: let the caller try another locale.
     expect(lookupKey(dict, 'polish')).toBeUndefined();
   });
 

@@ -14,13 +14,13 @@ import { requireGrownUp } from '@/lib/grown-up-gate';
 
 export const dynamic = 'force-dynamic';
 
-// Public on the LAN — no auth wrapper. The /chores route is the unauthenticated
+// Public on the LAN: no auth wrapper. The /chores route is the unauthenticated
 // kid view and needs to read balances/rewards (GET) and redeem (POST).
 // Admin-only mutations (editing rewards, manual balance adjust) live at
 // /api/rewards/data and are still gated by withAuth.
 
 /**
- * GET — returns rewards, balances, and recent redemptions (display polls this),
+ * GET: returns rewards, balances, and recent redemptions (display polls this),
  * plus the revision a whole-list save of the rewards has to quote back. An
  * unchanged answer is a bodiless 304 (see `chore-revisions`).
  */
@@ -38,7 +38,7 @@ export const GET = async (request: NextRequest) => {
   }
 };
 
-/** POST — redeem a reward for a member. */
+/** POST: redeem a reward for a member. */
 export const POST = async (request: NextRequest) => {
   try {
     return await withFamilyWrite<{ rewardId?: string; memberId?: string; expectedBalance?: unknown }, Response>(request, { maxBytes: SMALL_BODY_BYTES }, async (body) => {

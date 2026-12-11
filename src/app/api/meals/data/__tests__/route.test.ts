@@ -12,7 +12,7 @@ vi.mock('@/lib/auth', () => ({
 
 // Mock the data layer (meals.json reader/writer). The route imports
 // `normalizeMealSettings` directly from `meal-constants`, so we don't need
-// to re-export it from this mock — the real helper runs unmocked, exercising
+// to re-export it from this mock: the real helper runs unmocked, exercising
 // the actual validation logic in the settings-handling tests.
 //
 // `updateMealData` is emulated as a thin wrapper over the mocked read/write

@@ -244,7 +244,7 @@ describe('useMealPlannerData', () => {
     const [body] = putBodies(fetchMock);
     expect(body).not.toHaveProperty('savedMeals');
     expect(body.plan).toEqual([{ id: 'plan-2' }]);
-    // The panel still shows both halves — only the request is narrowed.
+    // The panel still shows both halves; only the request is narrowed.
     expect(result.current.mealData.savedMeals).toEqual(SERVER_PAYLOAD.savedMeals);
   });
 

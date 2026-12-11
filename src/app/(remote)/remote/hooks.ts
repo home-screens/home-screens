@@ -8,7 +8,7 @@ import type { DisplayStatus } from '@/lib/display-commands';
 import type { DisplayApiEntry, DisplaysApiResponse } from '@/lib/displays-api-types';
 
 // ---------------------------------------------------------------------------
-// useCommand — tracks async command execution state
+// useCommand: tracks async command execution state
 // ---------------------------------------------------------------------------
 
 type CommandState = 'idle' | 'pending' | 'success' | 'error';
@@ -54,7 +54,7 @@ export function useCommand() {
 }
 
 // ---------------------------------------------------------------------------
-// useRemoteStatus — polls display status with burst-polling after commands
+// useRemoteStatus: polls display status with burst-polling after commands
 // ---------------------------------------------------------------------------
 
 /**
@@ -118,7 +118,7 @@ export function useRemoteStatus(pollMs = 5000, displayId?: string) {
 }
 
 // ---------------------------------------------------------------------------
-// useAllDisplayStatuses — every registered display's heartbeat, for All mode
+// useAllDisplayStatuses: every registered display's heartbeat, for All mode
 // ---------------------------------------------------------------------------
 
 /**
@@ -150,7 +150,7 @@ export function useAllDisplayStatuses(enabled: boolean, pollMs = 5000) {
 }
 
 // ---------------------------------------------------------------------------
-// usePendingCommand — optimistic value that reverts unless confirmed in time
+// usePendingCommand: optimistic value that reverts unless confirmed in time
 // ---------------------------------------------------------------------------
 
 /**

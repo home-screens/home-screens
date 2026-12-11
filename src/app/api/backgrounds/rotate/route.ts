@@ -208,7 +208,7 @@ export const GET = withDisplayAuth(async (request: NextRequest) => {
   }
   const force = request.nextUrl.searchParams.get('force') === 'true';
 
-  // Look across every display's own `screens` and the legacy global pool: in
+  // Look across every display's own `screens` and the global pool: in
   // multi-display mode the screen almost certainly lives under a display.
   const config = await readConfig();
   const screen = findScreenById(config, screenId);

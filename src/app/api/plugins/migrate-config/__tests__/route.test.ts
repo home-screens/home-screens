@@ -50,7 +50,7 @@ function manifest(overrides: Partial<PluginManifest> = {}): PluginManifest {
   } as PluginManifest;
 }
 
-/** A config whose only plugin module lives on a display, not in the legacy pool. */
+/** A config whose only plugin module lives on a display, not in the root pool. */
 function displayOwnedConfig(): ScreenConfiguration {
   return {
     version: 4,
@@ -109,7 +109,7 @@ describe('POST /api/plugins/migrate-config', () => {
   });
 
   it('reads the manifest from disk rather than trusting the request body', async () => {
-    // A caller-supplied manifest must be ignored — otherwise a client could
+    // A caller-supplied manifest must be ignored, otherwise a client could
     // inject arbitrary migration rules into the stored config.
     const res = await POST(
       req({

@@ -49,7 +49,7 @@ interface SettingsSheetProps {
   backupPluginsLeftOut?: string[];
   /**
    * The user confirmed a restart or reboot of the hub and it was sent. The
-   * parent closes this sheet and shows the reconnecting state — the silence
+   * parent closes this sheet and shows the reconnecting state: the silence
    * that follows is expected, not a lost connection.
    */
   onPowerAction: (action: PowerAction) => void;
@@ -278,7 +278,7 @@ export default function SettingsSheet({ open, onClose, onBackup, backupBusy, bac
           return;
         }
         // A bundle can carry an opt-in credential section, and an encrypted
-        // one needs a password prompt this sheet deliberately doesn't have —
+        // one needs a password prompt this sheet deliberately doesn't have:
         // /remote manages data, the editor manages setup. Drop the section and
         // restore everything else, then say so, rather than dead-ending on a
         // `passphrase_required` the user can't act on from a phone.

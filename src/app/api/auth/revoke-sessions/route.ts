@@ -5,7 +5,7 @@ import { audit } from '@/lib/audit';
 
 export const dynamic = 'force-dynamic';
 
-/** POST — revoke all active sessions by bumping the session epoch */
+/** POST: revoke all active sessions by bumping the session epoch */
 export const POST = withAuth(async () => {
   const enabled = await isAuthEnabled();
   if (!enabled) {

@@ -91,7 +91,7 @@ describe('useIdleCursor logic', () => {
 
     el._fire('mousemove');
     vi.advanceTimersByTime(2000);
-    // Move again — should reset the 3s timer
+    // Move again: should reset the 3s timer
     el._fire('mousemove');
     expect(el.classList.contains('cursor-idle')).toBe(false);
 
@@ -123,11 +123,11 @@ describe('useIdleCursor logic', () => {
 
     expect(el.classList.contains('cursor-idle')).toBe(false);
 
-    // Timer should be cleared — advancing time should not re-add the class
+    // Timer should be cleared: advancing time should not re-add the class
     vi.advanceTimersByTime(5000);
     expect(el.classList.contains('cursor-idle')).toBe(false);
 
-    // Listener should be removed — mousemove should have no effect
+    // Listener should be removed: mousemove should have no effect
     el._fire('mousemove');
     vi.advanceTimersByTime(5000);
     expect(el.classList.contains('cursor-idle')).toBe(false);

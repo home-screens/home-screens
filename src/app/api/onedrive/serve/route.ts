@@ -9,7 +9,7 @@ export const dynamic = 'force-dynamic';
 
 /**
  * Byte proxy so the display never holds Graph's short-lived download URLs.
- * The 24-hour cache lives in lib/onedrive.ts so disconnecting can empty it —
+ * The 24-hour cache lives in lib/onedrive.ts so disconnecting can empty it;
  * otherwise photos would keep serving for a day after the grant is dropped.
  */
 export const GET = withDisplayAuth(async (request: NextRequest) => {

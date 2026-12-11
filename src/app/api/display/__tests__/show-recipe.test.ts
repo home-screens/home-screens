@@ -69,7 +69,7 @@ beforeEach(() => {
   vi.clearAllMocks();
   vi.useFakeTimers({ toFake: ['Date'] });
   vi.setSystemTime(NOW);
-  // A single-display install: an untargeted command goes to the legacy queue.
+  // A single-display install: an untargeted command goes to the default queue.
   vi.mocked(readConfigCached).mockResolvedValue({ screens: [], settings: {} } as never);
   vi.mocked(readMealData).mockResolvedValue({ savedMeals: [SOUP, TOAST], plan: [] } as never);
   vi.mocked(getMealieRecipe).mockResolvedValue(CHILI as never);

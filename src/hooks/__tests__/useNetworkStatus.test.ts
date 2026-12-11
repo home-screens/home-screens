@@ -152,7 +152,7 @@ describe('useNetworkStatus logic', () => {
     win._fire('offline');
     cleanup();
 
-    // Timer should be cleared — no offline report
+    // Timer should be cleared: no offline report
     vi.advanceTimersByTime(5000);
     expect(onChange).not.toHaveBeenCalledWith(false);
 
