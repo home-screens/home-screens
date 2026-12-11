@@ -23,7 +23,7 @@ import { findMainDisplay, getDisplayProfiles, getDisplayScreens, isValidDisplayI
 import { resolveScreenTargetIndex } from '@/lib/resolve-screen-target';
 import { isModuleVisible } from '@/lib/schedule';
 import { wallClockParts } from '@/lib/timezone';
-import { errorResponse, withDisplayAuth, getClientIP } from '@/lib/api-utils';
+import { errorResponse, withDisplayAuth, getClientIP, parseJsonBody } from '@/lib/api-utils';
 import { validateBrowserStats } from '@/lib/hardware-stats';
 import { safeLibraryPath } from '@/lib/library-files';
 import { cleanLibraryPath } from '@/lib/library-moves';
@@ -270,7 +270,8 @@ async function handleBrightness(
   request: NextRequest,
   queryDisplayId: string | undefined,
 ): Promise<NextResponse> {
-  const body = await safeJson(request);
+  const body = await readBody(request);
+  if (body instanceof NextResponse) return body;
   const value = typeof body?.value === 'number' ? body.value : null;
   if (value === null || value < 0 || value > 100) {
     return NextResponse.json(
@@ -298,7 +299,8 @@ async function handleGotoScreen(
   request: NextRequest,
   queryDisplayId: string | undefined,
 ): Promise<NextResponse> {
-  const body = await safeJson(request);
+  const body = await readBody(request);
+  if (body instanceof NextResponse) return body;
   const screen = typeof body?.screen === 'string' ? body.screen.trim() : '';
   if (screen.length === 0 || screen.length > MAX_GOTO_TARGET_LENGTH) {
     return NextResponse.json(
@@ -346,7 +348,8 @@ async function handleModuleCommand(
   request: NextRequest,
   queryDisplayId: string | undefined,
 ): Promise<NextResponse> {
-  const body = await safeJson(request);
+  const body = await readBody(request);
+  if (body instanceof NextResponse) return body;
   const moduleType = typeof body?.module === 'string' ? body.module.trim().toLowerCase() : '';
   const action = typeof body?.action === 'string' ? body.action.trim().toLowerCase() : '';
   if (!MODULE_COMMAND_ID_RE.test(moduleType) || !MODULE_COMMAND_ID_RE.test(action)) {
@@ -385,7 +388,8 @@ async function handleShowPhoto(
   request: NextRequest,
   queryDisplayId: string | undefined,
 ): Promise<NextResponse> {
-  const body = await safeJson(request);
+  const body = await readBody(request);
+  if (body instanceof NextResponse) return body;
   const file = typeof body?.file === 'string' ? cleanLibraryPath(body.file) : null;
   const absolute = file ? safeLibraryPath(file) : null;
   const kind = file ? mediaKindOf(file) : null;
@@ -440,7 +444,8 @@ async function handleShowRecipe(
   request: NextRequest,
   queryDisplayId: string | undefined,
 ): Promise<NextResponse> {
-  const body = await safeJson(request);
+  const body = await readBody(request);
+  if (body instanceof NextResponse) return body;
   const mealId = typeof body?.mealId === 'string' ? body.mealId.trim() : '';
   const mealieId = parseMealieMealId(mealId);
   if (!mealId || mealId.length > MAX_MEAL_ID_LENGTH || (claimsMealieId(mealId) && !mealieId)) {
@@ -486,7 +491,8 @@ async function handleHideRecipe(
   request: NextRequest,
   queryDisplayId: string | undefined,
 ): Promise<NextResponse> {
-  const body = await safeJson(request);
+  const body = await readBody(request);
+  if (body instanceof NextResponse) return body;
   const given = body?.mealId;
   const mealId = typeof given === 'string' ? given.trim() : '';
   if (given != null && (!mealId || mealId.length > MAX_MEAL_ID_LENGTH)) {
@@ -510,7 +516,8 @@ async function handleSleepOverride(
   request: NextRequest,
   queryDisplayId: string | undefined,
 ): Promise<NextResponse> {
-  const body = await safeJson(request);
+  const body = await readBody(request);
+  if (body instanceof NextResponse) return body;
   const minutes = typeof body?.minutes === 'number' ? body.minutes : null;
   if (
     minutes === null
@@ -542,7 +549,8 @@ async function handleProfile(
   request: NextRequest,
   queryDisplayId: string | undefined,
 ): Promise<Response> {
-  const body = await safeJson(request);
+  const body = await readBody(request);
+  if (body instanceof NextResponse) return body;
   const profile = body?.profile;
   if (typeof profile !== 'string') {
     return NextResponse.json(
@@ -638,7 +646,8 @@ async function handleModuleEnabled(
   request: NextRequest,
   queryDisplayId: string | undefined,
 ): Promise<Response> {
-  const body = await safeJson(request);
+  const body = await readBody(request);
+  if (body instanceof NextResponse) return body;
   const moduleId = typeof body?.moduleId === 'string' ? body.moduleId.trim() : '';
   if (moduleId.length === 0 || moduleId.length > MAX_MODULE_ID_LENGTH) {
     return NextResponse.json(
@@ -729,7 +738,8 @@ async function handleAlert(
   request: NextRequest,
   queryDisplayId: string | undefined,
 ): Promise<NextResponse> {
-  const body = await safeJson(request);
+  const body = await readBody(request, ALERT_BODY_BYTES);
+  if (body instanceof NextResponse) return body;
   if (!body?.title && !body?.message) {
     return NextResponse.json(
       { error: 'title or message required' },
@@ -956,7 +966,8 @@ async function handleStatus(
   request: NextRequest,
   queryDisplayId: string | undefined,
 ): Promise<NextResponse> {
-  const body = await safeJson(request);
+  const body = await readBody(request, STATUS_BODY_BYTES);
+  if (body instanceof NextResponse) return body;
   const parsed = parseStatusReport(body, queryDisplayId);
   if (parsed instanceof NextResponse) return parsed;
 
@@ -994,12 +1005,29 @@ function pickDisplayId(
   return fallback;
 }
 
-async function safeJson(
+/**
+ * An alert's title and message are free text an automation writes, so they
+ * get more room than a command's few short fields.
+ */
+const ALERT_BODY_BYTES = 64 * 1024;
+
+/**
+ * A heartbeat carries the wall's shared-state snapshot for the editor: up to
+ * 256 keys of 1 KB each, which comes to about 300 KB, and more when the
+ * values hold quotes or non-Latin letters. Usually it is under 1 KB.
+ */
+const STATUS_BODY_BYTES = 1024 * 1024;
+
+/**
+ * The body of a command. Most commands can be sent with none (the display
+ * comes from the address), so an empty body answers null. One that is there
+ * and does not parse is refused: a body cut off on the way has lost its
+ * `displayId`, and reading it as "no body" would send the command to
+ * another display with a 200.
+ */
+async function readBody(
   request: NextRequest,
-): Promise<Record<string, unknown> | null> {
-  try {
-    return await request.json();
-  } catch {
-    return null;
-  }
+  maxBytes?: number,
+): Promise<Record<string, unknown> | null | NextResponse> {
+  return parseJsonBody<Record<string, unknown>>(request, { allowEmpty: true, maxBytes });
 }

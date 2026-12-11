@@ -5,8 +5,6 @@ import { requireGrownUp } from '@/lib/grown-up-gate';
 
 export const dynamic = 'force-dynamic';
 
-const MAX_BODY_BYTES = 8 * 1024;
-
 type Context = { params: Promise<{ id: string }> };
 
 /**
@@ -32,7 +30,7 @@ export const GET = withDisplayAuth(async (request: NextRequest, { params }: Cont
  */
 export const PATCH = withDisplayAuth(async (request: NextRequest, { params }: Context) => {
   const { id } = await params;
-  const body = await parseJsonBody<Record<string, unknown>>(request, { maxBytes: MAX_BODY_BYTES });
+  const body = await parseJsonBody<Record<string, unknown>>(request);
   if (body instanceof NextResponse) return body;
   // Changing every time a repeating event happens can ask for the grown-up code (Settings > Family).
   if (body.scope === 'series') {
@@ -49,7 +47,7 @@ export const PATCH = withDisplayAuth(async (request: NextRequest, { params }: Co
  */
 export const DELETE = withDisplayAuth(async (request: NextRequest, { params }: Context) => {
   const { id } = await params;
-  const body = await parseJsonBody<Record<string, unknown>>(request, { maxBytes: MAX_BODY_BYTES });
+  const body = await parseJsonBody<Record<string, unknown>>(request);
   if (body instanceof NextResponse) return body;
   const refused = await requireGrownUp(request, 'calendar-remove');
   if (refused) return refused;

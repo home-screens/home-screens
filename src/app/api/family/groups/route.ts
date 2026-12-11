@@ -6,8 +6,11 @@ import { saveCopyBeforeRemoval } from '@/lib/auto-backup-run';
 
 export const dynamic = 'force-dynamic';
 
+/** Every group with its members' ids in one save: far more room than the most groups the hub allows. */
+const GROUPS_BODY_BYTES = 256 * 1024;
+
 export const PUT = withAuth(async (request: NextRequest) => {
-  const body = await parseJsonBody<Parameters<typeof replaceFamilyGroups>[0]>(request);
+  const body = await parseJsonBody<Parameters<typeof replaceFamilyGroups>[0]>(request, { maxBytes: GROUPS_BODY_BYTES });
   if (body instanceof NextResponse) return body;
   // A group that goes comes off the chores that named it, so the hub keeps a copy first.
   if (Array.isArray(body?.groups)) {

@@ -39,7 +39,7 @@ type AddBody = AddItemInput & {
  */
 export const POST = withDisplayAuth(async (request: NextRequest, ctx: RouteContext) => {
   const { listId } = await ctx.params;
-  const body = await parseJsonBody<AddBody>(request, { maxBytes: 8 * 1024 });
+  const body = await parseJsonBody<AddBody>(request);
   if (body instanceof NextResponse) return body;
   const fields = asObject(body);
   if (fields instanceof NextResponse) return fields;

@@ -13,6 +13,9 @@ import { MEALS_REVISION_HEADER, mealsRevision } from '@/lib/meals-revision';
 
 export const dynamic = 'force-dynamic';
 
+/** The whole recipe list and the plan travel in one save, each recipe with its ingredients and steps. */
+const MEAL_DATA_BYTES = 4 * 1024 * 1024;
+
 function cameFromMealie(entry: unknown): boolean {
   if (!entry || typeof entry !== 'object') return false;
   const e = entry as { sourceId?: unknown; courses?: unknown };
@@ -82,7 +85,7 @@ export const PUT = withAuth(async (req: NextRequest) => {
     settings?: unknown;
     force?: boolean;
     revision?: unknown;
-  }>(req);
+  }>(req, { maxBytes: MEAL_DATA_BYTES });
   if (body instanceof NextResponse) return body;
   const { savedMeals, plan, groceryChecked, settings, force, revision } = body;
 

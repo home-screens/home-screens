@@ -10,6 +10,9 @@ import { audit } from '@/lib/audit';
 
 export const dynamic = 'force-dynamic';
 
+/** The list has no fixed length, so it gets room for a few thousand entries. */
+const ALLOWLIST_BODY_BYTES = 64 * 1024;
+
 /** For the log and for API callers; the editor words the refusal itself from `code` and `entry`. */
 const FAULT_WORDS: Record<CidrFault, string> = {
   format: 'Invalid CIDR format',
@@ -50,7 +53,7 @@ export const PUT = withAuth(async (request: NextRequest) => {
     restrictAccess?: unknown;
     force?: unknown;
     forceHubScreen?: unknown;
-  }>(request);
+  }>(request, { maxBytes: ALLOWLIST_BODY_BYTES });
   if (body instanceof NextResponse) return body;
   const { allowlist, bypassAuth, restrictAccess, force, forceHubScreen } = body;
 

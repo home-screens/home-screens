@@ -20,6 +20,14 @@ import { TokenRenewalUnavailableError } from '@/lib/oauth-token-store';
 
 export const dynamic = 'force-dynamic';
 
+/**
+ * The payload a plugin sends on may be 1 MB of text (checked below), and it
+ * travels as a JSON string, where quotes, line breaks and non-Latin letters
+ * each take more than one byte. Four times that keeps the payload check the
+ * one that answers.
+ */
+const PROXY_BODY_BYTES = 4 * 1024 * 1024;
+
 // --- Rate limiting (per-plugin, in-memory) ---
 
 const RATE_LIMIT_WINDOW_MS = 60_000;
@@ -177,7 +185,7 @@ export const POST = withDisplayAuth<RouteContext>(async (request, ctx) => {
   }
 
   // Parse request body
-  const body = await parseJsonBody<ProxyRequestBody>(request);
+  const body = await parseJsonBody<ProxyRequestBody>(request, { maxBytes: PROXY_BODY_BYTES });
   if (body instanceof NextResponse) return body;
   if (!body.url || typeof body.url !== 'string') {
     return NextResponse.json({ error: 'url is required' }, { status: 400 });

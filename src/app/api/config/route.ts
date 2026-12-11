@@ -27,6 +27,13 @@ const log = logger('kiosk');
 export const dynamic = 'force-dynamic';
 
 /**
+ * A whole config: every display, screen and card the household has built. A
+ * busy home's is several hundred KB, so this leaves a wide margin and still
+ * stops a body nobody could have made in the editor.
+ */
+const CONFIG_BODY_BYTES = 16 * 1024 * 1024;
+
+/**
  * Every config response also names the hub's own zone. With none saved it is
  * the household's zone on every surface, and only the hub knows it: a kiosk or
  * a laptop asking `Intl` gets its own machine's zone instead.
@@ -93,7 +100,7 @@ export const PUT = withAuth(async (request: NextRequest) => {
   // Parse and validate before taking the data lock: the body is the client's
   // input, not persisted state, and every display poll queues behind the
   // lock while it is held.
-  const body = await parseJsonBody<ScreenConfiguration>(request);
+  const body = await parseJsonBody<ScreenConfiguration>(request, { maxBytes: CONFIG_BODY_BYTES });
   if (body instanceof NextResponse) return body;
   const invalid = validateConfigForWrite(body);
   if (invalid) return NextResponse.json({ error: invalid }, { status: 400 });

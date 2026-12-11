@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { NextRequest, NextResponse } from 'next/server';
-import { errorResponse, publicErrorResponse, createTTLCache, createLastGoodCache, createRateLimiter, getLocationFromConfig, fetchWithTimeout, withAuth, withDisplayAuth, cachedProxyRoute, parseTagParam, parseJsonBody, execErrorMessage, assertOptionalArrays, assertRequiredArrays, isTransientError, parseRetryAfter, fetchWithRetry } from '@/lib/api-utils';
+import { errorResponse, publicErrorResponse, createTTLCache, createLastGoodCache, createRateLimiter, getLocationFromConfig, fetchWithTimeout, withAuth, withDisplayAuth, cachedProxyRoute, parseTagParam, parseJsonBody, execErrorMessage, isTransientError, parseRetryAfter, fetchWithRetry } from '@/lib/api-utils';
 import { silenceConsole } from '@/test-utils';
 import { DataTransactionError, FamilyError, FamilyMergeError } from '../family-errors';
 import { RefusalError } from '../refusal';
@@ -1314,6 +1314,66 @@ describe('parseJsonBody', () => {
     expect(result).toBeInstanceOf(NextResponse);
     expect((result as NextResponse).status).toBe(400);
   });
+
+  it('refuses a body over the small cap when the route names no size', async () => {
+    const request = new NextRequest('http://localhost/api/test', {
+      method: 'POST',
+      body: JSON.stringify({ text: 'x'.repeat(9 * 1024) }),
+    });
+    const result = await parseJsonBody(request);
+    expect(result).toBeInstanceOf(NextResponse);
+    expect((result as NextResponse).status).toBe(413);
+  });
+
+  it('refuses an oversized body that sends no honest length, without reading it all', async () => {
+    let pulled = 0;
+    const stream = new ReadableStream<Uint8Array>({
+      pull(controller) {
+        pulled++;
+        controller.enqueue(new Uint8Array(4096).fill(0x20));
+      },
+    });
+    const request = new NextRequest('http://localhost/api/test', {
+      method: 'POST',
+      body: stream,
+      duplex: 'half',
+    } as ConstructorParameters<typeof NextRequest>[1]);
+    const result = await parseJsonBody(request);
+    expect((result as NextResponse).status).toBe(413);
+    // 8 KB is passed on the third 4 KB chunk; an endless body is never drained.
+    expect(pulled).toBeLessThan(10);
+  });
+
+  it('accepts a body up to the size a route names', async () => {
+    const big = { text: 'x'.repeat(9 * 1024) };
+    const request = new NextRequest('http://localhost/api/test', { method: 'POST', body: JSON.stringify(big) });
+    expect(await parseJsonBody(request, { maxBytes: 64 * 1024 })).toEqual(big);
+  });
+
+  describe('allowEmpty', () => {
+    it('answers null for a request with no body', async () => {
+      const request = new NextRequest('http://localhost/api/test', { method: 'POST' });
+      expect(await parseJsonBody(request, { allowEmpty: true })).toBeNull();
+    });
+
+    it('answers null for a body of only white space', async () => {
+      const request = new NextRequest('http://localhost/api/test', { method: 'POST', body: ' \n' });
+      expect(await parseJsonBody(request, { allowEmpty: true })).toBeNull();
+    });
+
+    it('still refuses a body that is there and does not parse', async () => {
+      const request = new NextRequest('http://localhost/api/test', { method: 'POST', body: '{"displayId":"kit' });
+      const result = await parseJsonBody(request, { allowEmpty: true });
+      expect(result).toBeInstanceOf(NextResponse);
+      expect((result as NextResponse).status).toBe(400);
+      expect(await (result as NextResponse).json()).toEqual({ error: 'Invalid JSON body' });
+    });
+
+    it('still parses a body that is there', async () => {
+      const request = new NextRequest('http://localhost/api/test', { method: 'POST', body: '{"displayId":"kitchen"}' });
+      expect(await parseJsonBody(request, { allowEmpty: true })).toEqual({ displayId: 'kitchen' });
+    });
+  });
 });
 
 describe('execErrorMessage', () => {
@@ -1343,87 +1403,6 @@ describe('execErrorMessage', () => {
     // nullish, so its own default never kicked in).
     const err = Object.assign(new Error('killed'), { stderr: '' });
     expect(execErrorMessage(err, 'fallback')).toBe('fallback');
-  });
-});
-
-describe('assertOptionalArrays', () => {
-  it('returns null when no fields are present', () => {
-    const result = assertOptionalArrays({}, ['savedMeals', 'plan', 'groceryChecked']);
-    expect(result).toBeNull();
-  });
-
-  it('returns null when all present fields are arrays', () => {
-    const body = { savedMeals: [], plan: [{ id: 1 }], groceryChecked: ['a', 'b'] };
-    const result = assertOptionalArrays(body, ['savedMeals', 'plan', 'groceryChecked']);
-    expect(result).toBeNull();
-  });
-
-  it('returns null when only some fields are present (allow-absent semantics)', () => {
-    // The function exists specifically to allow partial-update PUT bodies.
-    const result = assertOptionalArrays({ plan: [] }, ['savedMeals', 'plan', 'groceryChecked']);
-    expect(result).toBeNull();
-  });
-
-  it('returns 400 when a field is present but not an array', async () => {
-    const result = assertOptionalArrays({ plan: 'oops' }, ['plan']);
-    expect(result).toBeInstanceOf(NextResponse);
-    expect((result as NextResponse).status).toBe(400);
-    const json = await (result as NextResponse).json();
-    expect(json).toEqual({ error: 'plan must be an array' });
-  });
-
-  it('reports the first failing key in declared order', async () => {
-    // savedMeals is checked first, so it should be the one that surfaces
-    // even though groceryChecked is also invalid.
-    const body = { savedMeals: 'nope', groceryChecked: 'also nope' };
-    const result = assertOptionalArrays(body, ['savedMeals', 'plan', 'groceryChecked']);
-    const json = await (result as NextResponse).json();
-    expect(json.error).toBe('savedMeals must be an array');
-  });
-
-  it('treats null as a non-array failure', async () => {
-    // null !== undefined, so it counts as "present but invalid".
-    const result = assertOptionalArrays({ plan: null }, ['plan']);
-    expect(result).toBeInstanceOf(NextResponse);
-    const json = await (result as NextResponse).json();
-    expect(json.error).toBe('plan must be an array');
-  });
-
-  it('treats objects as a non-array failure', async () => {
-    const result = assertOptionalArrays({ plan: { length: 1 } }, ['plan']);
-    expect(result).toBeInstanceOf(NextResponse);
-    const json = await (result as NextResponse).json();
-    expect(json.error).toBe('plan must be an array');
-  });
-});
-
-describe('assertRequiredArrays', () => {
-  it('returns null when every field is present and an array', () => {
-    const result = assertRequiredArrays({ members: [], chores: [{ id: 1 }] }, ['members', 'chores']);
-    expect(result).toBeNull();
-  });
-
-  it('returns 400 when a field is absent (require-present semantics)', async () => {
-    // This is the difference from assertOptionalArrays: missing fields fail.
-    const result = assertRequiredArrays({ members: [] }, ['members', 'chores']);
-    expect(result).toBeInstanceOf(NextResponse);
-    expect((result as NextResponse).status).toBe(400);
-    const json = await (result as NextResponse).json();
-    expect(json.error).toBe('chores must be an array');
-  });
-
-  it('returns 400 when a field is present but not an array', async () => {
-    const result = assertRequiredArrays({ rewards: 'oops' }, ['rewards']);
-    expect(result).toBeInstanceOf(NextResponse);
-    expect((result as NextResponse).status).toBe(400);
-    const json = await (result as NextResponse).json();
-    expect(json.error).toBe('rewards must be an array');
-  });
-
-  it('reports the first failing key in declared order', async () => {
-    const result = assertRequiredArrays({}, ['members', 'chores']);
-    const json = await (result as NextResponse).json();
-    expect(json.error).toBe('members must be an array');
   });
 });
 

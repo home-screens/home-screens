@@ -23,7 +23,7 @@ export const GET = withDisplayAuth(async () => {
  * Answers `{ lists, created }`, `created` being the new list.
  */
 export const POST = withAuth(async (request: NextRequest) => {
-  const body = await parseJsonBody<CreateListInput>(request, { maxBytes: 8 * 1024 });
+  const body = await parseJsonBody<CreateListInput>(request);
   if (body instanceof NextResponse) return body;
   const fields = asObject(body);
   if (fields instanceof NextResponse) return fields;

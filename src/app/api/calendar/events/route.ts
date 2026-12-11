@@ -4,8 +4,6 @@ import { addEvent } from '@/lib/calendar-event-writes';
 
 export const dynamic = 'force-dynamic';
 
-const MAX_BODY_BYTES = 8 * 1024;
-
 /**
  * POST: add an event, `{ calendarId, draft }` (`EventDraft` in
  * calendar-write.ts). A phone's session or a wall's display token; the
@@ -13,7 +11,7 @@ const MAX_BODY_BYTES = 8 * 1024;
  * Answers `{ id }`, the event's id as the calendar answer carries it.
  */
 export const POST = withDisplayAuth(async (request: NextRequest) => {
-  const body = await parseJsonBody<{ calendarId?: unknown; draft?: unknown }>(request, { maxBytes: MAX_BODY_BYTES });
+  const body = await parseJsonBody<{ calendarId?: unknown; draft?: unknown }>(request);
   if (body instanceof NextResponse) return body;
   return NextResponse.json(await addEvent(request, body), { status: 201 });
 }, 'Failed to add event');

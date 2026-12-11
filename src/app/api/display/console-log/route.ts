@@ -2,7 +2,7 @@ import { NextResponse } from 'next/server';
 import type { NextRequest } from 'next/server';
 import { setConsoleLog } from '@/lib/display-commands';
 import { isValidDisplayId } from '@/lib/display-filter';
-import { withDisplayAuth } from '@/lib/api-utils';
+import { parseJsonBody, withDisplayAuth } from '@/lib/api-utils';
 import type { ConsoleLogEntry } from '@/lib/hardware-stats';
 
 export const dynamic = 'force-dynamic';
@@ -10,6 +10,13 @@ export const dynamic = 'force-dynamic';
 /** Cap to stop a rogue client from flooding the hub. */
 const MAX_ENTRIES = 500;
 const MAX_MESSAGE_LEN = 2_000;
+/**
+ * A wall keeps about 256 KB of console text (`console-buffer.ts`) and sends
+ * all of it in one post. As JSON that grows with every quote, line break and
+ * non-Latin letter, and one very long line is kept whole, so this leaves
+ * several times the usual size.
+ */
+const CONSOLE_LOG_BODY_BYTES = 2 * 1024 * 1024;
 
 function parseEntry(e: unknown): ConsoleLogEntry | null {
   if (!e || typeof e !== 'object') return null;
@@ -23,10 +30,11 @@ function parseEntry(e: unknown): ConsoleLogEntry | null {
 }
 
 export const POST = withDisplayAuth(async (request: NextRequest) => {
-  const body = await request.json().catch(() => null) as {
-    displayId?: unknown; entries?: unknown;
-  } | null;
-  if (!body) return NextResponse.json({ error: 'Invalid JSON' }, { status: 400 });
+  const body = await parseJsonBody<{ displayId?: unknown; entries?: unknown } | null>(request, {
+    maxBytes: CONSOLE_LOG_BODY_BYTES,
+  });
+  if (body instanceof NextResponse) return body;
+  if (!body || typeof body !== 'object') return NextResponse.json({ error: 'Invalid JSON body' }, { status: 400 });
 
   const displayId = body.displayId;
   if (typeof displayId !== 'string' || !isValidDisplayId(displayId)) {

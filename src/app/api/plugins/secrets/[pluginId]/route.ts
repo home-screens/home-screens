@@ -9,6 +9,9 @@ import {
 
 export const dynamic = 'force-dynamic';
 
+/** A secret can be a pasted certificate or a service account file, not only a short key. */
+const SECRET_BODY_BYTES = 64 * 1024;
+
 type RouteContext = { params: Promise<{ pluginId: string }> };
 
 /** GET — returns configured status per declared secret (never raw values) */
@@ -30,7 +33,7 @@ export const PUT = withAuth<RouteContext>(async (request, ctx) => {
     return NextResponse.json({ error: 'Plugin not found' }, { status: 404 });
   }
 
-  const body = await parseJsonBody<{ key?: string; value?: string }>(request);
+  const body = await parseJsonBody<{ key?: string; value?: string }>(request, { maxBytes: SECRET_BODY_BYTES });
   if (body instanceof NextResponse) return body;
   const { key, value } = body;
   if (!key || typeof value !== 'string' || !value.trim()) {

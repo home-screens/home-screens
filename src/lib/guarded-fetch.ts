@@ -9,6 +9,7 @@
 
 import { fetchWithTimeout } from '@/lib/api-utils';
 import { addressCheckedFetch } from '@/lib/pinned-fetch';
+import { readCapped } from '@/lib/read-capped';
 import {
   isAddressBlockedError, isAllowedDomain, isBlockedHost, isSafeExternalUrl, isSafeLocalOrExternalUrl, matchesAllowedHost,
   type AddressRule,
@@ -146,28 +147,7 @@ export async function readBoundedBody(res: Response, maxBytes: number): Promise<
     return buffered.byteLength > maxBytes ? null : buffered;
   }
 
-  const chunks: Uint8Array[] = [];
-  let received = 0;
-  while (true) {
-    const { value, done } = await reader.read();
-    if (done) break;
-    if (!value) continue;
-    received += value.byteLength;
-    if (received > maxBytes) {
-      // Cancel so the socket is released instead of being drained.
-      try { await reader.cancel(); } catch { /* ignore */ }
-      return null;
-    }
-    chunks.push(value);
-  }
-
-  const merged = new Uint8Array(received);
-  let offset = 0;
-  for (const chunk of chunks) {
-    merged.set(chunk, offset);
-    offset += chunk.byteLength;
-  }
-  return merged;
+  return readCapped(reader, maxBytes);
 }
 
 /**

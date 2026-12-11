@@ -10,6 +10,7 @@ import { logger } from '@/lib/logger';
 import { isFamilyDataError } from './family-errors';
 import { RefusalError, refusalBody } from './refusal';
 import { storageRefusal } from './storage-health';
+import { readCapped } from './read-capped';
 
 const log = logger('api');
 
@@ -821,45 +822,6 @@ export async function requireSecret(
 }
 
 /**
- * Validate that each named field on a JSON body is either absent or an array.
- * Returns a 400 NextResponse on the first failure, or null when all checks pass.
- *
- * Use this in PUT handlers where every field is individually optional but the
- * ones that ARE present must be arrays — for example `meals/data` and any other
- * partial-update route. Callers that require a field to be present should add
- * their own `field === undefined` check afterwards.
- */
-export function assertOptionalArrays(
-  body: Record<string, unknown>,
-  keys: string[],
-): NextResponse | null {
-  for (const key of keys) {
-    const value = body[key];
-    if (value !== undefined && !Array.isArray(value)) {
-      return NextResponse.json({ error: `${key} must be an array` }, { status: 400 });
-    }
-  }
-  return null;
-}
-
-/**
- * Like assertOptionalArrays, but every named field must be present AND an
- * array. Use in full-replace PUT handlers (chores, rewards) where a missing
- * field would silently wipe data downstream.
- */
-export function assertRequiredArrays(
-  body: Record<string, unknown>,
-  keys: string[],
-): NextResponse | null {
-  for (const key of keys) {
-    if (!Array.isArray(body[key])) {
-      return NextResponse.json({ error: `${key} must be an array` }, { status: 400 });
-    }
-  }
-  return null;
-}
-
-/**
  * Guard against accidentally overwriting non-empty data with an empty payload.
  * Returns a 409 response if all `incoming` arrays are empty but existing data has content.
  * Returns null if the write should proceed.
@@ -892,29 +854,35 @@ export function parseCommaList(param: string | null): string[] {
 }
 
 /**
- * Body cap for routes that take a handful of short fields (a URL, a key, a
- * passphrase). Generous for the real payload, small enough that nothing
- * expensive runs on a body worth buffering.
+ * The body cap every route gets unless it names another: room for a handful
+ * of short fields (a URL, a key, a passphrase, a list of ids), small enough
+ * that nothing expensive runs on a body worth buffering.
  */
 export const SMALL_BODY_BYTES = 8 * 1024;
 
 export interface ParseJsonBodyOptions {
   /**
-   * Maximum accepted body size in bytes. When set, an oversized request is
-   * rejected with a 413 before its JSON is parsed — via both a fast-path
-   * Content-Length check and a streaming byte cap that also catches an absent
-   * or dishonest Content-Length. Omit to accept any size (the default, so all
-   * existing callers keep their current behavior).
+   * Largest body accepted, in bytes; `SMALL_BODY_BYTES` when left out. A
+   * route whose body really is bigger (a whole config, a list of recipes)
+   * passes its own named constant with the reason beside it.
    */
   maxBytes?: number;
+  /**
+   * For a route whose body is optional: a request with no body at all
+   * answers `null` instead of a 400. A body that is there and does not parse
+   * is still refused, so a request cut off on the way is never mistaken for
+   * one that sent nothing.
+   */
+  allowEmpty?: boolean;
 }
 
 /**
- * Parse a JSON request body, returning a 400 NextResponse on malformed JSON.
- * Only guards JSON syntax — callers still validate the parsed shape.
+ * Parse a JSON request body. Answers a 413 for a body over the cap, before
+ * its JSON is parsed, and a 400 `Invalid JSON body` for one that does not
+ * parse. Only guards size and syntax; callers still validate the shape.
  *
- * Pass `{ maxBytes }` to bound the body size (returns 413 when exceeded) for
- * routes that accept untrusted uploads; without it the body is unbounded.
+ * The cap is checked twice: against an honest Content-Length without reading
+ * anything, and while reading, which also catches a missing or dishonest one.
  *
  * Usage:
  *   const body = await parseJsonBody<ConnectRequest>(request);
@@ -922,27 +890,29 @@ export interface ParseJsonBodyOptions {
  */
 export async function parseJsonBody<T>(
   request: NextRequest,
+  options: ParseJsonBodyOptions & { allowEmpty: true },
+): Promise<T | null | NextResponse>;
+export async function parseJsonBody<T>(
+  request: NextRequest,
   options?: ParseJsonBodyOptions,
-): Promise<T | NextResponse> {
-  const maxBytes = options?.maxBytes;
-  if (maxBytes === undefined) {
-    try {
-      return await request.json();
-    } catch {
-      return NextResponse.json({ error: 'Invalid JSON body' }, { status: 400 });
-    }
-  }
+): Promise<T | NextResponse>;
+export async function parseJsonBody<T>(
+  request: NextRequest,
+  options?: ParseJsonBodyOptions,
+): Promise<T | null | NextResponse> {
+  const maxBytes = options?.maxBytes ?? SMALL_BODY_BYTES;
 
   // Fast-path: reject an honest, oversized Content-Length without reading the body.
   const declared = Number(request.headers.get('content-length'));
   if (Number.isFinite(declared) && declared > maxBytes) {
-    return NextResponse.json({ error: 'Request body too large' }, { status: 413 });
+    return bodyTooLarge();
   }
 
   // Bounded read: stream the body and abort past the cap, so an absent or
   // dishonest Content-Length can't force us to buffer an unbounded body.
   const text = await readBodyCapped(request, maxBytes);
   if (text instanceof NextResponse) return text;
+  if (options?.allowEmpty && text.trim() === '') return null;
   try {
     return JSON.parse(text) as T;
   } catch {
@@ -950,10 +920,13 @@ export async function parseJsonBody<T>(
   }
 }
 
+function bodyTooLarge(): NextResponse {
+  return NextResponse.json({ error: 'Request body too large' }, { status: 413 });
+}
+
 /**
- * Read a request body as text while enforcing a byte cap. Streams the body and
- * cancels once `maxBytes` is exceeded (returning a 413) so a large or
- * unbounded body is never fully buffered in memory.
+ * Read a request body as text while enforcing a byte cap, answering a 413
+ * once `maxBytes` is passed so a large or endless body is never held in full.
  */
 async function readBodyCapped(
   request: NextRequest,
@@ -961,29 +934,13 @@ async function readBodyCapped(
 ): Promise<string | NextResponse> {
   const reader = request.body?.getReader();
   if (!reader) {
-    // No readable stream (already-buffered body) — fall back to a measured read.
+    // No stream to read (a request with no body, or one already buffered):
+    // fall back to a measured read.
     const text = await request.text();
-    if (Buffer.byteLength(text) > maxBytes) {
-      return NextResponse.json({ error: 'Request body too large' }, { status: 413 });
-    }
-    return text;
+    return Buffer.byteLength(text) > maxBytes ? bodyTooLarge() : text;
   }
-
-  const chunks: Uint8Array[] = [];
-  let received = 0;
-  while (true) {
-    const { value, done } = await reader.read();
-    if (done) break;
-    if (!value) continue;
-    received += value.byteLength;
-    if (received > maxBytes) {
-      // Cancel the body so the socket is released instead of read to completion.
-      try { await reader.cancel(); } catch { /* ignore */ }
-      return NextResponse.json({ error: 'Request body too large' }, { status: 413 });
-    }
-    chunks.push(value);
-  }
-  return Buffer.concat(chunks).toString('utf-8');
+  const bytes = await readCapped(reader, maxBytes);
+  return bytes ? Buffer.from(bytes).toString('utf-8') : bodyTooLarge();
 }
 
 /**

@@ -5,13 +5,16 @@ import type { PluginManifest } from '@/types/plugins';
 
 export const dynamic = 'force-dynamic';
 
+/** A manifest carries the plugin's words in every language it ships. */
+const MANIFEST_BODY_BYTES = 2 * 1024 * 1024;
+
 /**
  * Register a dev plugin on the server so the proxy can find its manifest
  * and allowedDomains. Called automatically by loadDevPlugin on the client.
  * Requires session auth — this is an editor/developer action.
  */
 export const POST = withAuth(async (request) => {
-  const body = await parseJsonBody<{ manifest?: PluginManifest }>(request);
+  const body = await parseJsonBody<{ manifest?: PluginManifest }>(request, { maxBytes: MANIFEST_BODY_BYTES });
   if (body instanceof NextResponse) return body;
   const { manifest } = body;
 

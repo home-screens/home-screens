@@ -5,6 +5,9 @@ import { moveLibraryFiles } from '@/lib/library-moves';
 
 export const dynamic = 'force-dynamic';
 
+/** A move names every picked file by its path, and a whole album can be picked at once. */
+const MOVE_BODY_BYTES = 1024 * 1024;
+
 /**
  * POST /api/backgrounds/move  { files: string[], directory: string }
  *
@@ -14,7 +17,7 @@ export const dynamic = 'force-dynamic';
  * as a `LibraryMoveError` the route wrapper answers with its code.
  */
 export const POST = withAuth(async (request: NextRequest) => {
-  const body = await parseJsonBody<{ files?: unknown; directory?: unknown }>(request);
+  const body = await parseJsonBody<{ files?: unknown; directory?: unknown }>(request, { maxBytes: MOVE_BODY_BYTES });
   if (body instanceof NextResponse) return body;
   const { files, directory } = body;
   if (!Array.isArray(files) || files.length === 0 || !files.every((f) => typeof f === 'string')) {

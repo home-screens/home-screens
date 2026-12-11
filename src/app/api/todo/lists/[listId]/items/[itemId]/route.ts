@@ -22,7 +22,7 @@ type RouteContext = { params: Promise<{ listId: string; itemId: string }> };
  */
 export const PATCH = withDisplayAuth(async (request: NextRequest, ctx: RouteContext) => {
   const { listId, itemId } = await ctx.params;
-  const body = await parseJsonBody<UpdateItemInput>(request, { maxBytes: 8 * 1024 });
+  const body = await parseJsonBody<UpdateItemInput>(request);
   if (body instanceof NextResponse) return body;
   const fields = asObject(body);
   if (fields instanceof NextResponse) return fields;

@@ -6,13 +6,16 @@ import { saveCopyBeforeRemoval } from '@/lib/auto-backup-run';
 
 export const dynamic = 'force-dynamic';
 
+/** The whole family list in one save: far more room than the largest family the hub allows. */
+const FAMILY_BODY_BYTES = 256 * 1024;
+
 export const GET = withDisplayAuth(async () => {
   const data = await readFamilyData();
   return NextResponse.json(familyResponse(data));
 }, 'Your family could not be loaded. Try again in a moment.');
 
 export const PUT = withAuth(async (request: NextRequest) => {
-  const body = await parseJsonBody<Parameters<typeof replaceFamilyMembers>[0]>(request);
+  const body = await parseJsonBody<Parameters<typeof replaceFamilyMembers>[0]>(request, { maxBytes: FAMILY_BODY_BYTES });
   if (body instanceof NextResponse) return body;
   // Removing someone clears their chores, tickets and history for good, so the hub keeps a copy first.
   if (Array.isArray(body?.removedIds) && body.removedIds.length > 0) await saveCopyBeforeRemoval('person');

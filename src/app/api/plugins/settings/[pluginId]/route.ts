@@ -5,6 +5,9 @@ import { getPluginSettings, setPluginSettings } from '@/lib/plugins';
 
 export const dynamic = 'force-dynamic';
 
+/** Twice what a plugin's stored settings may come to, so the store's own limit is the one that answers. */
+const SETTINGS_BODY_BYTES = 64 * 1024;
+
 type RouteContext = { params: Promise<{ pluginId: string }> };
 
 /** GET — the plugin's stored settings (non-secret; shaped by settingsSchema) */
@@ -29,7 +32,7 @@ export const PUT = withAuth<RouteContext>(async (request, ctx) => {
     return NextResponse.json({ error: 'Plugin has no settings' }, { status: 400 });
   }
 
-  const body = await parseJsonBody<{ settings?: Record<string, unknown> }>(request);
+  const body = await parseJsonBody<{ settings?: Record<string, unknown> }>(request, { maxBytes: SETTINGS_BODY_BYTES });
   if (body instanceof NextResponse) return body;
   const { settings } = body;
   if (!settings || typeof settings !== 'object' || Array.isArray(settings)) {
