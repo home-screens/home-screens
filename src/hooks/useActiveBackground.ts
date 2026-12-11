@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useEffect, useRef } from 'react';
+import { DISPLAY_FETCH_LONG_TIMEOUT_MS } from '@/lib/display-fetch';
 import { editorFetch } from '@/lib/editor-fetch';
 import { usePolledFetch } from '@/hooks/usePolledFetch';
 import { logger } from '@/lib/logger';
@@ -32,8 +33,13 @@ export function useActiveBackground(screenId: string | undefined, rotationEnable
 
   const fetchAnswer = async (id: string) => {
     try {
-      // A rotation may download the next picture, under the hub's own limits.
-      const res = await editorFetch(`/api/backgrounds/rotate?screenId=${encodeURIComponent(id)}`, { timeoutMs: null });
+      // A rotation may download the next picture before it answers, so the
+      // ask gets the long budget a picture gets, and still ends if the hub
+      // went away.
+      const res = await editorFetch(
+        `/api/backgrounds/rotate?screenId=${encodeURIComponent(id)}`,
+        { timeoutMs: DISPLAY_FETCH_LONG_TIMEOUT_MS },
+      );
       if (res.ok) {
         const data = await res.json();
         record(id, data.path || null);
@@ -72,6 +78,9 @@ export function useActiveBackground(screenId: string | undefined, rotationEnable
     {
       intervalMs: 30_000,
       enabled: rotationEnabled && !!screenId,
+      // The answer only feeds the canvas, and an ask can make the hub
+      // download a picture: an editor tab nobody is looking at stays quiet.
+      pauseWhenHidden: true,
       // With rotation off the canvas shows the screen's own picture. Recording
       // that as its answer keeps the picture up when rotation is switched on,
       // until the first photo arrives, instead of blanking it for the lookup.

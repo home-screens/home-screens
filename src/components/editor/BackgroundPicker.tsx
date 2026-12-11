@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useMemo } from 'react';
 import { AlertTriangle, RefreshCw } from 'lucide-react';
+import { DISPLAY_FETCH_LONG_TIMEOUT_MS } from '@/lib/display-fetch';
 import { editorFetch } from '@/lib/editor-fetch';
 import { eventBus } from '@/lib/event-bus';
 import { useEditorStore } from '@/stores/editor-store';
@@ -169,7 +170,12 @@ export default function BackgroundPicker() {
         await saveConfig();
         if (useEditorStore.getState().isDirty) return;
       }
-      const res = await editorFetch(`/api/backgrounds/rotate?screenId=${encodeURIComponent(selectedScreenId)}&force=true`, { timeoutMs: null });
+      // The hub downloads the new picture before it answers: a long budget,
+      // but a budget, so a hub that went away ends the wait.
+      const res = await editorFetch(
+        `/api/backgrounds/rotate?screenId=${encodeURIComponent(selectedScreenId)}&force=true`,
+        { timeoutMs: DISPLAY_FETCH_LONG_TIMEOUT_MS },
+      );
       if (res.ok) {
         const data = await res.json() as RotateAnswer;
         if (data.fresh) eventBus.publish('background.forceRefresh', { screenId: selectedScreenId, path: data.path ?? null });

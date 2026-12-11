@@ -3,6 +3,7 @@
 import { useCallback, useState } from 'react';
 import { usePolledFetch } from '@/hooks/usePolledFetch';
 import { useTranslate } from '@/i18n';
+import { DISPLAY_FETCH_LONG_TIMEOUT_MS } from '@/lib/display-fetch';
 import { editorFetch, isSessionExpired } from '@/lib/editor-fetch';
 import { useDisplayTarget } from '../display-target';
 import { showToast } from '../remote-toast';
@@ -63,7 +64,12 @@ export default function ArtNowCard() {
    * soon waits out the rest of that time and asks once more.
    */
   const rotate = async () => {
-    const ask = () => editorFetch(`/api/backgrounds/rotate?screenId=${encodeURIComponent(screenId)}&force=true`);
+    // The hub downloads the new picture before it answers, so the ask gets
+    // the long budget a picture gets.
+    const ask = () => editorFetch(
+      `/api/backgrounds/rotate?screenId=${encodeURIComponent(screenId)}&force=true`,
+      { timeoutMs: DISPLAY_FETCH_LONG_TIMEOUT_MS },
+    );
     const res = await ask();
     if (!res.ok) return false;
     const answer = await res.json() as { spaced?: boolean; retryAfterMs?: number };

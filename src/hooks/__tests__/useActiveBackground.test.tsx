@@ -7,6 +7,7 @@ vi.mock('@/lib/editor-fetch', () => ({ editorFetch }));
 import { useEditorStore } from '@/stores/editor-store';
 
 import { useActiveBackground } from '../useActiveBackground';
+import { DISPLAY_FETCH_LONG_TIMEOUT_MS } from '@/lib/display-fetch';
 
 const PHOTO: Record<string, string> = {
   a: '/api/backgrounds/serve?file=rotation-unsplash-a.jpg',
@@ -94,6 +95,38 @@ describe('useActiveBackground', () => {
     const { result } = mount('a', true);
     await answer('a', new Error('offline'));
     expect(result.current).toBeNull();
+  });
+
+  /**
+   * An ask can make the hub download a picture, so it gets the long budget a
+   * picture gets and never an open-ended wait: a hub that went away must
+   * end the request.
+   */
+  it('gives the lookup the long budget and never an open-ended one', async () => {
+    mount('a', true);
+    await waitFor(() => expect(editorFetch).toHaveBeenCalled());
+    expect(editorFetch).toHaveBeenCalledWith(
+      '/api/backgrounds/rotate?screenId=a',
+      { timeoutMs: DISPLAY_FETCH_LONG_TIMEOUT_MS },
+    );
+  });
+
+  it('asks nothing while the editor tab is hidden, and asks again when it is back', async () => {
+    const visibility = vi.spyOn(document, 'visibilityState', 'get');
+    vi.useFakeTimers();
+    try {
+      visibility.mockReturnValue('hidden');
+      mount('a', true);
+      await act(async () => { await vi.advanceTimersByTimeAsync(120_000); });
+      expect(editorFetch).not.toHaveBeenCalled();
+
+      visibility.mockReturnValue('visible');
+      await act(async () => { document.dispatchEvent(new Event('visibilitychange')); });
+      expect(editorFetch).toHaveBeenCalledTimes(1);
+    } finally {
+      vi.useRealTimers();
+      visibility.mockRestore();
+    }
   });
 
   it('settles on the own picture when the hub has no photo', async () => {

@@ -161,6 +161,26 @@ function previousOf(entry: RotationCacheEntry | undefined): string | undefined {
   return rotationCacheFileName(entry.path) ?? entry.path;
 }
 
+/** What a pick answers with: the JSON body every request waiting on it gets. */
+type PickAnswer = Record<string, unknown>;
+
+/**
+ * Picks in progress, one per screen. A download can outlast the wall's next
+ * poll, and two walls showing one screen (or a wall and the editor's canvas)
+ * ask within seconds of each other, so an ask that finds a pick running
+ * waits for its answer instead of starting a second download of the same
+ * picture and a second call on the source's hourly allowance.
+ */
+const inFlight = new Map<string, Promise<PickAnswer>>();
+
+function pickOnce(screenId: string, pick: () => Promise<PickAnswer>): Promise<PickAnswer> {
+  const running = inFlight.get(screenId);
+  if (running) return running;
+  const run = pick().finally(() => inFlight.delete(screenId));
+  inFlight.set(screenId, run);
+  return run;
+}
+
 /**
  * GET /api/backgrounds/rotate?screenId=X[&force=true]
  *
@@ -233,75 +253,77 @@ export const GET = withDisplayAuth(async (request: NextRequest) => {
   }
 
   // Need a new background: every ready source gets a turn, in a random order,
-  // until one answers.
-  const previous = previousOf(entry);
-  const canvas = canvasOf(config, screenId);
-  const screens = getAllScreens(config);
-  const liveScreens = new Set(screens.map((s) => s.id));
-  const failures: string[] = [];
-  // Why each source passed, for the editor's note after a forced refresh:
-  // `empty` answered nothing (no photos for the words, an empty album),
-  // `failed` could not be asked (away, a lapsed sign-in, a bad key).
-  const declined: Array<{ kind: PhotoSource['kind']; reason: 'empty' | 'failed' }> = [];
-  // A source whose only picture is the one already showing. The others still
-  // get their turn, so a refresh changes the picture whenever anything can.
-  let sameAgain = false;
-  const settle = async (newPath: string, credit?: RotationCacheEntry['credit']) => {
-    const next: RotationCacheEntry = {
-      path: newPath, sourceKey, fetchedAt: now, intervalMinutes,
-      ...(credit ? { credit } : {}),
-      ...(force ? { forcedAt: now } : entry?.forcedAt ? { forcedAt: entry.forcedAt } : {}),
+  // until one answers. An ask that arrives while this runs shares its answer.
+  return NextResponse.json(await pickOnce(screenId, async () => {
+    const previous = previousOf(entry);
+    const canvas = canvasOf(config, screenId);
+    const screens = getAllScreens(config);
+    const liveScreens = new Set(screens.map((s) => s.id));
+    const failures: string[] = [];
+    // Why each source passed, for the editor's note after a forced refresh:
+    // `empty` answered nothing (no photos for the words, an empty album),
+    // `failed` could not be asked (away, a lapsed sign-in, a bad key).
+    const declined: Array<{ kind: PhotoSource['kind']; reason: 'empty' | 'failed' }> = [];
+    // A source whose only picture is the one already showing. The others still
+    // get their turn, so a refresh changes the picture whenever anything can.
+    let sameAgain = false;
+    const settle = async (newPath: string, credit?: RotationCacheEntry['credit']) => {
+      const next: RotationCacheEntry = {
+        path: newPath, sourceKey, fetchedAt: now, intervalMinutes,
+        ...(credit ? { credit } : {}),
+        ...(force ? { forcedAt: now } : entry?.forcedAt ? { forcedAt: entry.forcedAt } : {}),
+      };
+      // Merge into whatever is on disk now, not into the snapshot read before
+      // the fetch above, so a rotation that finished for another screen while
+      // this one was waiting on the network keeps its entry.
+      return cacheStore.updateAtomic((current) => ({ ...withoutGoneScreens(current, liveScreens), [screenId]: next }));
     };
-    // Merge into whatever is on disk now, not into the snapshot read before
-    // the fetch above, so a rotation that finished for another screen while
-    // this one was waiting on the network keeps its entry.
-    return cacheStore.updateAtomic((current) => ({ ...withoutGoneScreens(current, liveScreens), [screenId]: next }));
-  };
-  for (const source of shuffleArray(candidates)) {
-    try {
-      const picked = await pickOneFromSource(source, canvas, previous);
-      const newPath = picked ? await savePicked(source.kind, picked) : null;
-      const credit = picked?.kind === 'download' ? picked.credit : undefined;
-      if (!newPath) {
-        failures.push(`${source.kind}: nothing to show`);
-        declined.push({ kind: source.kind, reason: 'empty' });
-        continue;
+    for (const source of shuffleArray(candidates)) {
+      try {
+        const picked = await pickOneFromSource(source, canvas, previous);
+        const newPath = picked ? await savePicked(source.kind, picked) : null;
+        const credit = picked?.kind === 'download' ? picked.credit : undefined;
+        if (!newPath) {
+          failures.push(`${source.kind}: nothing to show`);
+          declined.push({ kind: source.kind, reason: 'empty' });
+          continue;
+        }
+        if (entry?.path && newPath === entry.path) {
+          sameAgain = true;
+          continue;
+        }
+        const merged = await settle(newPath, credit);
+        // The wall's heartbeat says a rotation answered anew, so every wall
+        // showing this screen re-asks within a beat instead of on its own poll.
+        bumpRotationRevision();
+        // Prune against the merged view (pruning against the stale snapshot
+        // would delete files the other screen just claimed), after the answer
+        // is on its way: a readdir and a stat per rotation file need not hold
+        // the wall's picture back.
+        after(() => pruneRotationFiles(merged, screens));
+        return { path: newPath, fresh: true, ...(credit ? { credit } : {}) };
+      } catch (error) {
+        // A missing key, a source that is away, or a lapsed sign-in: the next
+        // source gets its turn, and the wall keeps what it has if none answers.
+        failures.push(`${source.kind}: ${error instanceof Error ? error.message : String(error)}`);
+        declined.push({ kind: source.kind, reason: 'failed' });
       }
-      if (entry?.path && newPath === entry.path) {
-        sameAgain = true;
-        continue;
-      }
-      const merged = await settle(newPath, credit);
-      // The wall's heartbeat says a rotation answered anew, so every wall
-      // showing this screen re-asks within a beat instead of on its own poll.
-      bumpRotationRevision();
-      // Prune against the merged view (pruning against the stale snapshot
-      // would delete files the other screen just claimed), after the answer
-      // is on its way: a readdir and a stat per rotation file need not hold
-      // the wall's picture back.
-      after(() => pruneRotationFiles(merged, screens));
-      return NextResponse.json({ path: newPath, fresh: true, ...(credit ? { credit } : {}) });
-    } catch (error) {
-      // A missing key, a source that is away, or a lapsed sign-in: the next
-      // source gets its turn, and the wall keeps what it has if none answers.
-      failures.push(`${source.kind}: ${error instanceof Error ? error.message : String(error)}`);
-      declined.push({ kind: source.kind, reason: 'failed' });
     }
-  }
 
-  if (sameAgain && entry?.path) {
-    // Asked and answered, with the picture the walls already show: the
-    // interval starts over, and nothing is announced as new.
-    await settle(entry.path, entry.credit);
-    return NextResponse.json({ path: entry.path, fresh: false, same: true, ...(entry.credit ? { credit: entry.credit } : {}) });
-  }
+    if (sameAgain && entry?.path) {
+      // Asked and answered, with the picture the walls already show: the
+      // interval starts over, and nothing is announced as new.
+      await settle(entry.path, entry.credit);
+      return { path: entry.path, fresh: false, same: true, ...(entry.credit ? { credit: entry.credit } : {}) };
+    }
 
-  log.warn(`No background for screen ${screenId}; sources rest for ${FAILURE_BACKOFF_MS / 60_000} minutes (${failures.join('; ')})`);
-  const rested: RotationCacheEntry = {
-    path: entry?.path ?? '', sourceKey, fetchedAt: entry?.fetchedAt ?? 0, intervalMinutes, failedAt: now,
-    ...(entry?.credit ? { credit: entry.credit } : {}),
-    ...(force ? { forcedAt: now } : {}),
-  };
-  await cacheStore.updateAtomic((current) => ({ ...withoutGoneScreens(current, liveScreens), [screenId]: rested }));
-  return NextResponse.json({ path: entry?.path || fallback, fresh: false, declined, ...(entry?.path && entry.credit ? { credit: entry.credit } : {}) });
+    log.warn(`No background for screen ${screenId}; sources rest for ${FAILURE_BACKOFF_MS / 60_000} minutes (${failures.join('; ')})`);
+    const rested: RotationCacheEntry = {
+      path: entry?.path ?? '', sourceKey, fetchedAt: entry?.fetchedAt ?? 0, intervalMinutes, failedAt: now,
+      ...(entry?.credit ? { credit: entry.credit } : {}),
+      ...(force ? { forcedAt: now } : {}),
+    };
+    await cacheStore.updateAtomic((current) => ({ ...withoutGoneScreens(current, liveScreens), [screenId]: rested }));
+    return { path: entry?.path || fallback, fresh: false, declined, ...(entry?.path && entry.credit ? { credit: entry.credit } : {}) };
+  }));
 }, 'Failed to rotate background');

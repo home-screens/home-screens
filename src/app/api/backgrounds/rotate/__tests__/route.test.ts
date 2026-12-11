@@ -442,6 +442,91 @@ describe('GET /api/backgrounds/rotate: the cache', () => {
   });
 });
 
+/**
+ * A download can outlast the wall's next poll, and two walls showing one
+ * screen (or a wall and the editor's canvas) ask within seconds of each
+ * other. The later ask waits for the running pick instead of starting
+ * another call on the source and another write of the same file.
+ */
+describe('GET /api/backgrounds/rotate: asks that overlap', () => {
+  /** A download that stays open until the test lets it finish. */
+  function slowPick(id: string) {
+    let finish!: () => void;
+    const body = new ReadableStream<Uint8Array>({
+      start(controller) {
+        finish = () => { controller.enqueue(new Uint8Array([0xff, 0xd8, 0xff])); controller.close(); };
+      },
+    });
+    const opened = vi.fn(async () => new Response(body, { status: 200, headers: { 'content-type': 'image/jpeg' } }));
+    return { pick: { kind: 'download' as const, id, open: opened }, opened, finish: () => finish() };
+  }
+
+  it('lets a second ask for the same screen join the running download', async () => {
+    mockFindScreen.mockReturnValue(screen(rotating()));
+    const slow = slowPick('slow');
+    mockPick.mockResolvedValue(slow.pick);
+
+    const first = GET(rotateReq());
+    // The first ask is inside its download before the second arrives.
+    await vi.waitFor(() => expect(slow.opened).toHaveBeenCalled());
+    const second = GET(rotateReq());
+    await new Promise((resolve) => setTimeout(resolve, 5));
+    slow.finish();
+
+    const [a, b] = await Promise.all([first.then((r) => r.json()), second.then((r) => r.json())]);
+    expect(a).toEqual({ path: '/api/backgrounds/serve?file=rotation-immich-slow.jpg', fresh: true });
+    expect(b).toEqual(a);
+    // One ask of the source and one download served both.
+    expect(mockPick).toHaveBeenCalledTimes(1);
+    expect(slow.opened).toHaveBeenCalledTimes(1);
+    expect(createWriteStreamMock).toHaveBeenCalledTimes(1);
+    expect(bumpRotationRevision).toHaveBeenCalledTimes(1);
+  });
+
+  it('keeps each screen its own pick', async () => {
+    mockFindScreen.mockImplementation((_config, id) => screen({ id, ...rotating() }));
+    const one = slowPick('one');
+    const two = slowPick('two');
+    mockPick.mockResolvedValueOnce(one.pick).mockResolvedValueOnce(two.pick);
+
+    const first = GET(rotateReq('?screenId=s1'));
+    const second = GET(rotateReq('?screenId=s2'));
+    await vi.waitFor(() => expect(two.opened).toHaveBeenCalled());
+    one.finish();
+    two.finish();
+
+    const [a, b] = await Promise.all([first.then((r) => r.json()), second.then((r) => r.json())]);
+    expect([a.path, b.path].sort()).toEqual([
+      '/api/backgrounds/serve?file=rotation-immich-one.jpg',
+      '/api/backgrounds/serve?file=rotation-immich-two.jpg',
+    ]);
+    expect(mockPick).toHaveBeenCalledTimes(2);
+  });
+
+  it('starts a new pick once the running one has answered', async () => {
+    mockFindScreen.mockReturnValue(screen(rotating()));
+    mockPick.mockResolvedValueOnce(picked('a')).mockResolvedValueOnce(picked('b'));
+
+    await GET(rotateReq());
+    const json = await (await GET(rotateReq('?screenId=s1&force=true'))).json();
+
+    expect(json).toEqual({ path: '/api/backgrounds/serve?file=rotation-immich-b.jpg', fresh: true });
+    expect(mockPick).toHaveBeenCalledTimes(2);
+  });
+
+  it('starts a new pick after one that threw', async () => {
+    mockFindScreen.mockReturnValue(screen(rotating()));
+    mockPick.mockResolvedValue(picked('a'));
+    fsMock.mkdir.mockRejectedValueOnce(new Error('disk full'));
+
+    await GET(rotateReq());
+    fsMock.mkdir.mockResolvedValue(undefined);
+    const json = await (await GET(rotateReq('?screenId=s1&force=true'))).json();
+
+    expect(json).toEqual({ path: '/api/backgrounds/serve?file=rotation-immich-a.jpg', fresh: true });
+  });
+});
+
 describe('GET /api/backgrounds/rotate?force=true', () => {
   it('picks again mid-interval and records when', async () => {
     mockFindScreen.mockReturnValue(screen(rotating()));
