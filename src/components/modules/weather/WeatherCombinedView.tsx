@@ -30,7 +30,7 @@ export default function WeatherCombinedView({ config, hourly, forecast, units, t
   const windUnit = windUnitLabel(units);
   const current = hourly[0];
 
-  // Three fixed bands, so this view never reports a natural height — its rows
+  // Three fixed bands, so this view never reports a natural height: its rows
   // just spill past the bottom of the last band. It overflowed at both ends of
   // the size range: 10px at 600x300 with a location header (the font is pinned
   // at the base-size floor there and can't shrink on its own) and 18px at 600x900.
@@ -71,7 +71,7 @@ export default function WeatherCombinedView({ config, hourly, forecast, units, t
         </div>
       )}
 
-      {/* Daily forecast — remaining 50% */}
+      {/* Daily forecast: remaining 50% */}
       {days.length > 0 && (
         <div className="flex flex-col flex-1 min-h-0">
           <div className="w-full h-px opacity-20 bg-current shrink-0" />

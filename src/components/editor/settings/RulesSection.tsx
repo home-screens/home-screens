@@ -36,7 +36,7 @@ const log = logger('rules');
  */
 interface RulesSectionProps {
   /** When rendered as an Automation-page tab, the parent owns the shared
-   *  display picker and the active tab already names the section — suppress
+   *  display picker and the active tab already names the section: suppress
    *  this section's own picker and heading (the description still renders). */
   embedded?: boolean;
 }
@@ -52,10 +52,10 @@ export default function RulesSection({ embedded = false }: RulesSectionProps) {
   const [expandedIds, setExpandedIds] = useState<Set<string>>(new Set());
 
   // Computed before the poll hook so its enabled flag can gate on it. Safe to
-  // read `config` conditionally here — the hook order below is unconditional.
+  // read `config` conditionally here: the hook order below is unconditional.
   const rules = config ? getActiveRules(config, selectedDisplayId) : [];
 
-  // One poll for the whole section, threaded into every card — a per-card
+  // One poll for the whole section, threaded into every card: a per-card
   // hook would fire N identical /api/display/shared-state requests per tick
   // (same hoisting VisibilityConditionsSection does for its tree editor).
   // Gated on having at least one rule (like EditorCanvas gates on
@@ -66,7 +66,7 @@ export default function RulesSection({ embedded = false }: RulesSectionProps) {
   const sensors = useSortableSensors();
 
   // Auto-save the config slices this page can mutate: `config.rules` in
-  // legacy mode, `config.displays` for per-display owned rules. Debounced so
+  // single-display mode, `config.displays` for per-display owned rules. Debounced so
   // drag reorders and toggles collapse into a single PUT.
   useDebouncedSave({
     values: [config?.rules, config?.displays],

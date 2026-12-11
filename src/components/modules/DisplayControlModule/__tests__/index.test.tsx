@@ -79,7 +79,7 @@ describe('DisplayControlModule integration', () => {
     expect(commandCalls()).toContain('/api/display/next-screen?display=hallway');
   });
 
-  it('hides the picker in legacy mode (no displays registered)', () => {
+  it('hides the picker in single-display mode (no displays registered)', () => {
     render(wrap(
       <DisplayControlModule config={{ ...base, allowRetargeting: true }} availableDisplays={[]} />,
     ));
@@ -94,7 +94,7 @@ describe('DisplayControlModule integration', () => {
     act(() => vi.advanceTimersByTime(200));
     expect(commandCalls().at(-1)).toBe('/api/display/next-screen?display=hallway');
 
-    // Admin removes 'hallway' — registry now only contains 'kitchen'.
+    // Admin removes 'hallway': registry now only contains 'kitchen'.
     rerender(wrap(
       <DisplayControlModule
         config={{ ...base, defaultTarget: 'hallway', allowRetargeting: true }}
@@ -110,7 +110,7 @@ describe('DisplayControlModule integration', () => {
   it('cancels a pending debounced dispatch when unmounted before it fires', () => {
     const { unmount } = render(wrap(<DisplayControlModule config={base} availableDisplays={displays} />));
     fireEvent.click(screen.getByRole('button', { name: /next screen/i }));
-    // Screen rotates away before the 200ms trailing edge — the dead
+    // Screen rotates away before the 200ms trailing edge: the dead
     // component must not dispatch a command with its captured target.
     unmount();
     act(() => vi.advanceTimersByTime(200));

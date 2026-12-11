@@ -50,7 +50,7 @@ interface IconFieldProps {
 }
 
 /**
- * Picker for the config fields that hold a single free-form icon string —
+ * Picker for the config fields that hold a single free-form icon string:
  * calendar event and day-badge icons, the text module's prefix. Offers a
  * curated emoji set and the full Font Awesome catalog in one dialog. The
  * Icon module uses it too, and keeps a Font Awesome pick as a name and a
@@ -209,7 +209,7 @@ function IconFieldModal({ value, onClose, onPick, onClear }: IconFieldModalProps
           )}
         </div>
 
-        {/* Only drawn once something is picked — with nothing to remove or
+        {/* Only drawn once something is picked, with nothing to remove or
             preview, the bordered bar was an empty strip under the grid. */}
         {value && (
           <div className="border-t border-hs-border-strong px-5 py-2.5 flex items-center justify-between gap-3">

@@ -39,7 +39,7 @@ const DEFAULTS_HREF = settingsHref({ kind: 'defaults', page: 'screen' });
  * present.
  *
  * Mutations write straight to the store via `updateDisplaySettings` and
- * flush with `saveConfig` — the per-display pages have no top-level Save
+ * flush with `saveConfig`: the per-display pages have no top-level Save
  * button, so each card is self-saving by contract.
  */
 export default function DisplayOverrideFields({ config, display }: DisplayOverrideFieldsProps) {
@@ -54,7 +54,7 @@ export default function DisplayOverrideFields({ config, display }: DisplayOverri
   const overrides = display.settings ?? {};
   const settings = config.settings;
 
-  // Resolve once per render — every OverrideRow shares this label.
+  // Resolve once per render: every OverrideRow shares this label.
   const DEFAULTS_LABEL = defaultsPlaceText(t, tCore, 'screen');
 
   // Translated transition labels, falling back to the registry English name
@@ -90,7 +90,7 @@ export default function DisplayOverrideFields({ config, display }: DisplayOverri
 
   return (
     <>
-      {/* Rotation & transitions — inheritable */}
+      {/* Rotation & transitions: inheritable */}
       <div className="mb-5">
         <SettingsSectionHeading>
           {t('settings.perDisplayPage.display.rotationAndTransitionsHeading')}
@@ -362,7 +362,7 @@ export default function DisplayOverrideFields({ config, display }: DisplayOverri
         </div>
       </div>
 
-      {/* Appearance — inheritable */}
+      {/* Appearance: inheritable */}
       <div className="mb-5">
         <SettingsSectionHeading>
           {t('settings.perDisplayPage.display.appearanceHeading')}

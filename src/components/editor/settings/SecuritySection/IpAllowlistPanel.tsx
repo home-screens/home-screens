@@ -56,7 +56,7 @@ export default function IpAllowlistPanel({ initial }: IpAllowlistPanelProps) {
     { asking: null, leftOut: false, address: '' },
   );
 
-  // Seed local state when the parent's fetch resolves — same timing as the
+  // Seed local state when the parent's fetch resolves, same timing as the
   // original single-component version, where these setters ran when the
   // /api/auth/ip-allowlist response landed.
   useEffect(() => {

@@ -12,12 +12,12 @@ import { SETTINGS_INPUT_CLASS } from '@/components/ui/input-classes';
 import FieldHint from '@/components/ui/FieldHint';
 
 /**
- * The "Defaults → Automation" page — merged from the former Profiles,
+ * The "Defaults → Automation" page: merged from the former Profiles,
  * Rules, and shared-state pages. All three follow the editor's
  * `selectedDisplayId` and previously rendered identical display pickers;
  * here one picker at the top serves the whole page and the sections
  * render with `embedded` so they skip their own copies (and their own
- * headings — the active tab already names the section).
+ * headings: the active tab already names the section).
  *
  * The three sections render as tabs, not a stacked scroll: each is a
  * full card-list surface in its own right, and the tab bar mirrors the
@@ -96,7 +96,7 @@ export default function AutomationSection({ panel: routePanel }: { panel?: strin
         </div>
       )}
 
-      {/* Tab bar — same visual pattern as PerDisplayPage's subtab bar. */}
+      {/* Tab bar, same visual pattern as PerDisplayPage's subtab bar. */}
       <SettingsTabBar
         tabs={AUTOMATION_PANELS}
         active={panel}

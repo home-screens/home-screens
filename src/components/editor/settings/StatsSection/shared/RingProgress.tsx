@@ -1,7 +1,7 @@
 import { colorVar } from './formatters';
 import type { SemanticColor } from './types';
 
-/** Radial percent ring — SVG, pure CSS transition on dashoffset. */
+/** Radial percent ring: SVG, pure CSS transition on dashoffset. */
 export function RingProgress({
   percent,
   size = 68,

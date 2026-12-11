@@ -40,8 +40,8 @@ export function agreedValue(keys: string[], reported: ReportedBrightness): numbe
   return agreedBrightness(keys.flatMap((key) => (reported[key] ? [reported[key]] : [])), hubNow);
 }
 
-async function fetchReported(legacy: boolean): Promise<ReportedBrightness> {
-  if (legacy) {
+async function fetchReported(singleDisplay: boolean): Promise<ReportedBrightness> {
+  if (singleDisplay) {
     const res = await displayFetch('/api/display/status');
     if (!res.ok) return {};
     // null until the display has sent its first heartbeat.
@@ -83,7 +83,7 @@ export function useTargetBrightness({
   const [reported, setReported] = useState<ReportedBrightness>({});
   const [pending, setPending] = useState<number | null>(null);
   const pendingTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const legacy = availableDisplays.length === 0;
+  const singleDisplay = availableDisplays.length === 0;
 
   useEffect(() => {
     let cancelled = false;
@@ -93,7 +93,7 @@ export function useTargetBrightness({
     const load = () => {
       if (loading) return;
       loading = true;
-      fetchReported(legacy)
+      fetchReported(singleDisplay)
         .then((next) => {
           if (!cancelled) setReported(next);
         })
@@ -109,7 +109,7 @@ export function useTargetBrightness({
       cancelled = true;
       clearInterval(id);
     };
-  }, [legacy, live]);
+  }, [singleDisplay, live]);
 
   useEffect(() => () => {
     if (pendingTimer.current) clearTimeout(pendingTimer.current);

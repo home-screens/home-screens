@@ -1,7 +1,7 @@
 /**
  * Convert numeric time to phrased text for the "word" and "fuzzy" clock views.
  *
- * Pure helpers — both `timeToWords` and `timeToFuzzy` accept a translator
+ * Pure helpers: both `timeToWords` and `timeToFuzzy` accept a translator
  * function so the per-locale phrasing comes out of the i18n dictionary
  * (`modules.clock.word.*` / `modules.clock.fuzzy.*`) rather than English
  * arrays in this file. The view components bind the translator via
@@ -12,17 +12,17 @@
  * Some languages (notably German) inflect a numeral differently when it
  * appears inside a compound word vs when it appears on its own. For the
  * digit "1":
- *   - Standalone: German "eins" — "Es ist eins" (it is one).
- *   - Compound:   German "ein"  — "einundzwanzig" (twenty-one), NOT
+ *   - Standalone: German "eins", as in "Es ist eins" (it is one).
+ *   - Compound:   German "ein", as in "einundzwanzig" (twenty-one), NOT
  *                 "einsundzwanzig". Same vowel softens the same way as
  *                 English "twenty-one" vs the bare "one".
  *
  * To support that without baking locale knowledge into this helper, the
  * dictionary exposes two parallel keysets:
- *   - `clock.word.hours.<n>`         — used when the digit stands on its own
+ *   - `clock.word.hours.<n>`: used when the digit stands on its own
  *                                       (the bare hour, the bare minute 1–9
  *                                       when no tens are concatenated).
- *   - `clock.word.onesCompound.<n>`  — used as the `{ones}` slot of the
+ *   - `clock.word.onesCompound.<n>`: used as the `{ones}` slot of the
  *                                       `minuteJoin` template (21, 35, 47…).
  *
  * For locales where the two forms are identical (English, French, Spanish,
@@ -33,8 +33,8 @@
  *
  * Every fuzzy template receives BOTH `{hour}` (current 12-hour) and
  * `{next}` (the following 12-hour). Locales pick whichever they need:
- *   - English `halfPast` reads "half past {hour}"  — uses current.
- *   - German  `halfPast` reads "halb {next}"       — uses NEXT, because
+ *   - English `halfPast` reads "half past {hour}": uses current.
+ *   - German  `halfPast` reads "halb {next}": uses NEXT, because
  *     "halb drei" means 2:30, half-on-the-way-to-three.
  *
  * Keeping the helper locale-unaware (it always passes both) means new
@@ -59,7 +59,7 @@ function hourWord(t: TranslateFn, h12: number): string {
 /**
  * Build the compound-context ones word from
  * `modules.clock.word.onesCompound.<n>`. Used only as the `{ones}` slot
- * of the `minuteJoin` template — see the file-header comment for why
+ * of the `minuteJoin` template, see the file-header comment for why
  * this is separate from `hourWord`. Falls back to `hourWord` if the
  * compound-specific keyset is missing (so locales that haven't been
  * updated yet still produce something readable).
@@ -72,7 +72,7 @@ function compoundOnesWord(t: TranslateFn, n: number): string {
 }
 
 /**
- * Build a spoken-form minute word — handles 0–9 (looked up via the
+ * Build a spoken-form minute word: handles 0–9 (looked up via the
  * hour map for digit names), 10–19 (special "teens" entries), and
  * 20/30/40/50 (tens). Other values combine tens+ones via the
  * `minuteJoin` template ("twenty-three" → "{tens}-{ones}" with
@@ -113,7 +113,7 @@ export function timeToWords(t: TranslateFn, hours: number, minutes: number): str
  *
  * Every template receives both `hour` (current 12-hour) and `next`
  * (the following 12-hour). Locales pick whichever produces natural
- * phrasing — English templates predominantly use `{hour}` for "past"
+ * phrasing: English templates predominantly use `{hour}` for "past"
  * and `{next}` for "to"; German `halbPast` uses `{next}` because
  * "halb drei" means 2:30. See the file-header comment for the
  * rationale.
@@ -130,7 +130,7 @@ export function timeToFuzzy(t: TranslateFn, hours: number, minutes: number): str
   //   - en-US "past" templates use `{hour}` (current).
   //   - en-US "to"   templates use `{next}` ("quarter to four" at 3:45).
   //   - de-DE `halfPast` uses `{next}` ("halb drei" at 2:30 → next = 3).
-  // The helper itself stays locale-unaware — only the JSON file changes.
+  // The helper itself stays locale-unaware: only the JSON file changes.
   if (minutes <= 2) return t('clock.fuzzy.oclock', { hour, next });
   if (minutes <= 7) return t('clock.fuzzy.justPast', { hour, next });
   if (minutes <= 12) return t('clock.fuzzy.tenPast', { hour, next });

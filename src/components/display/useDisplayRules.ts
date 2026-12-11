@@ -16,7 +16,7 @@ import {
 } from '@/lib/display-rules';
 
 /** How often the wall-clock tick re-advances the engine while any rule has a
- *  `time` condition — a time-boundary crossing has no state change behind it. */
+ *  `time` condition: a time-boundary crossing has no state change behind it. */
 const TIME_CONDITION_TICK_MS = 30_000;
 
 const NO_RULES: readonly DisplayRule[] = [];
@@ -29,7 +29,7 @@ const NO_RULES: readonly DisplayRule[] = [];
  * subscription pattern as ScreenRenderer), advances the pure engine in
  * `src/lib/display-rules.ts` on every state/config change, and schedules a
  * timer for time-based releases (`for` expiry, `while` min-hold). All firing
- * semantics — edges, cooldown, priority — live in the engine, not here.
+ * semantics (edges, cooldown, priority) live in the engine, not here.
  *
  * `allScreens` is the display's OWN full screen list, pre-profile-filter: an
  * alert screen may be deliberately excluded from normal rotation. Disabled
@@ -38,14 +38,14 @@ const NO_RULES: readonly DisplayRule[] = [];
  * `wake`/`sleep`-action firings are reported as the incrementing counters
  * `wakeRequest` / `sleepRequest` rather than invoked as callbacks. This hook
  * has to run ABOVE `useDisplayControl` in ScreenRotator, because it produces
- * the `renderedScreen` that `useDisplayControl` consumes — so it cannot call
+ * the `renderedScreen` that `useDisplayControl` consumes, so it cannot call
  * that hook's `wake`/`forceSleep` directly. Counters make that ordering an
  * ordinary data dependency the caller resolves below, where both are in scope.
  * (This previously went through late-bound refs, which meant reordering the two
  * hook calls left the refs on their no-op initializers and silently stopped
  * `wake`/`sleep` rules from doing anything.)
  *
- * `showScreen` takeovers bump neither counter — ScreenRotator suppresses the
+ * `showScreen` takeovers bump neither counter: ScreenRotator suppresses the
  * sleep overlay for the takeover's duration instead, so scheduled sleep (which
  * the sleep manager re-asserts every 10s) resumes by itself when it ends.
  *
@@ -64,7 +64,7 @@ export function useDisplayRules(
   /**
    * True while the takeover still outranks the sleep/dim schedule. Goes false
    * TAKEOVER_SLEEP_OVERRIDE_MS after the takeover started, even though
-   * `takeoverScreen` stays pinned — so a latching condition cannot hold a
+   * `takeoverScreen` stays pinned, so a latching condition cannot hold a
    * display lit indefinitely.
    */
   takeoverOverridesSleep: boolean;
@@ -80,7 +80,7 @@ export function useDisplayRules(
 } {
   const ruleList = rules ?? (NO_RULES as DisplayRule[]);
 
-  // Key list identity only changes when the referenced-key CONTENT changes —
+  // Key list identity only changes when the referenced-key CONTENT changes:
   // a config poll that edits an unrelated module keeps the same subscription.
   const keysJoined = useMemo(() => collectRuleSourceKeys(ruleList).join('\n'), [ruleList]);
   const keys = useMemo(() => (keysJoined ? keysJoined.split('\n') : []), [keysJoined]);
@@ -94,7 +94,7 @@ export function useDisplayRules(
   const engineRef = useRef(createRuleEngineState());
   const [takeover, setTakeover] = useState<ActiveTakeover | null>(null);
   // Bumped by the deadline timer to force a re-advance at `for` expiry /
-  // min-hold end, and by the wall-clock tick for `time` conditions — cases
+  // min-hold end, and by the wall-clock tick for `time` conditions: cases
   // where no state or config change would otherwise re-run us.
   const [tick, bumpTick] = useReducer((n: number) => n + 1, 0);
 
@@ -121,7 +121,7 @@ export function useDisplayRules(
   }, [ruleList, states, renderableScreenIds, timezone, tick]);
 
   // Wall-clock re-evaluation tick, armed ONLY while a rule has a `time`
-  // condition — otherwise the engine advances purely on state/config/deadline
+  // condition, otherwise the engine advances purely on state/config/deadline
   // changes as before, and no idle timer runs.
   const hasTimeCondition = useMemo(() => rulesContainTimeCondition(ruleList), [ruleList]);
   useEffect(() => {
@@ -142,7 +142,7 @@ export function useDisplayRules(
 
   // Whether the takeover still outranks the sleep/dim schedule. Expires
   // TAKEOVER_SLEEP_OVERRIDE_MS after the takeover started, while the takeover
-  // itself keeps its screen pinned — so a latching sensor shows its alert
+  // itself keeps its screen pinned, so a latching sensor shows its alert
   // screen and the display still sleeps on schedule.
   //
   // `tick` is in the deps because takeoverDeadline now reports the override

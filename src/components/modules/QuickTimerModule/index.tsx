@@ -35,7 +35,7 @@ export interface QuickTimerModuleProps {
   config?: Partial<QuickTimerConfig>;
   style: ModuleStyle;
   /** Authoritative render-as display id, threaded from ScreenRenderer; the
-   *  legacy /display route renders main inline, so the URL alone can't say. */
+   *  bare /display route renders main inline, so the URL alone can't say. */
   renderDisplayId?: string;
 }
 
@@ -171,7 +171,7 @@ export default function QuickTimerModule({ config = {}, style, renderDisplayId }
         fontWeight: 600,
         letterSpacing: '0.08em',
         textTransform: 'uppercase',
-        // Ink from the card, dimmed — a fixed grey would ignore Text color.
+        // Ink from the card, dimmed: a fixed grey would ignore Text color.
         opacity: 0.55,
         flexShrink: 0,
       }}

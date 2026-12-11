@@ -10,7 +10,7 @@ import type { MealServingRef } from './MealRecipeContext';
 import { WallButton } from './WallButton';
 import { useMealRecipeContext } from './MealRecipeContext';
 
-// Lazy so qrcode.react is only fetched/parsed after the first tap — most
+// Lazy so qrcode.react is only fetched/parsed after the first tap: most
 // displays run with tapRecipeAction 'off' and never pay for it.
 const RecipeOverlay = lazy(() =>
   import('./RecipeOverlay').then((m) => ({ default: m.RecipeOverlay })),
@@ -21,11 +21,11 @@ const RecipeCard = lazy(() =>
 
 /**
  * How tapping a meal behaves in the current render context:
- * - 'off'    — inert (config disabled)
- * - 'qr'     — display kiosk, fullscreen QR overlay
- * - 'card'   — display kiosk, the recipe drawn on a card (RecipeCard)
- * - 'iframe' — display kiosk, embedded recipe overlay
- * - 'link'   — editor preview, open the recipe in a new tab
+ * - 'off': inert (config disabled)
+ * - 'qr': display kiosk, fullscreen QR overlay
+ * - 'card': display kiosk, the recipe drawn on a card (RecipeCard)
+ * - 'iframe': display kiosk, embedded recipe overlay
+ * - 'link': editor preview, open the recipe in a new tab
  */
 export type RecipeTapMode = RecipeTapAction | 'link';
 
@@ -57,7 +57,7 @@ interface MealTapTargetProps {
 /**
  * Wraps a meal's emoji+name cluster in all 9 meal-planner views. Always
  * renders exactly one container element so swapping div/button/anchor never
- * changes the layout — className/style pass through 1:1.
+ * changes the layout: className/style pass through 1:1.
  */
 export function MealTapTarget({ meal, mode, serving, className, style, children }: MealTapTargetProps) {
   const t = useTranslate('modules');

@@ -5,7 +5,7 @@ import React from 'react';
 import ReactDOM from 'react-dom';
 import type { HsSdk } from '@/types/plugins';
 
-// UI Components — display-safe (already in both bundles)
+// UI Components: display-safe (already in both bundles)
 import Slider from '@/components/ui/Slider';
 import ColorPicker from '@/components/ui/ColorPicker';
 import Toggle from '@/components/ui/Toggle';
@@ -30,7 +30,7 @@ import { pluginStateKey } from '@/lib/plugin-state-keys';
 import { usePluginStore } from '@/stores/plugin-store';
 import { DISPLAY_SDK_STUBS } from '@/lib/plugin-sdk-display-stubs';
 
-// i18n — exposed read-only to plugins via window.__HS_SDK__.
+// i18n: exposed read-only to plugins via window.__HS_SDK__.
 import {
   BUILT_IN_NAMESPACES,
   DEFAULT_LOCALE,
@@ -45,7 +45,7 @@ import {
 } from '@/i18n';
 import type { Dictionary, Namespace } from '@/i18n';
 
-// Membership lookup is a hot path inside `translate` — pre-stringify into a
+// Membership lookup is a hot path inside `translate`: pre-stringify into a
 // Set once so the dispatcher does an O(1) check instead of an O(n) array
 // scan every translation lookup. Cast through string to avoid `Set<Namespace>`
 // rejecting the runtime `head` value (which can be any string at runtime).
@@ -110,7 +110,7 @@ function usePluginFetchData<T>(url: string, refreshMs: number): [T | null, strin
  */
 export default function PluginGlobals() {
   // Pull the active locale from the provider. PluginGlobals mounts inside
-  // the display and editor layouts' <I18nProvider> — mounting it outside
+  // the display and editor layouts' <I18nProvider>: mounting it outside
   // (as the root layout once did) makes `useLocale()` return the default,
   // so SDK.translate would resolve en-US regardless of `settings.locale`.
   const locale = useLocale();
@@ -147,7 +147,7 @@ export default function PluginGlobals() {
       INPUT_CLASS,
       NESTED_INPUT_CLASS,
 
-      // UI Components — same ones used by built-in modules
+      // UI Components, same ones used by built-in modules
       Slider,
       ColorPicker,
       Toggle,
@@ -164,10 +164,10 @@ export default function PluginGlobals() {
         prefetch: displayCache.prefetch.bind(displayCache),
       },
 
-      // Host settings — read-only snapshot of display configuration
+      // Host settings: read-only snapshot of display configuration
       getHostSettings,
 
-      // Plugin-level settings — read-only snapshot of the values saved in
+      // Plugin-level settings: read-only snapshot of the values saved in
       // the plugin manager against the manifest's `settingsSchema`. Module
       // instances use this to fall back to plugin-wide values (e.g. a
       // connection URL) so new instances need zero per-module setup.
@@ -180,10 +180,10 @@ export default function PluginGlobals() {
         return structuredClone(settings ?? {});
       },
 
-      // Event emitter — plugin → host communication
+      // Event emitter: plugin → host communication
       emit: pluginEventBus.emit,
 
-      // Shared-state bus — publish named state for conditional module
+      // Shared-state bus: publish named state for conditional module
       // visibility. The key is force-prefixed with the plugin's namespace
       // (`plugin:<id>:<rest>`, id lowercased) to prevent ACCIDENTAL key
       // collisions between producers. This is not an anti-spoofing boundary:
@@ -202,7 +202,7 @@ export default function PluginGlobals() {
         sharedStateStore.clearKey(pluginStateKey(pluginId, key));
       },
 
-      // Provider health — a plugin whose upstream service is down reports it
+      // Provider health: a plugin whose upstream service is down reports it
       // here so the editor can explain "the service is unreachable" next to
       // conditions/keys that depend on the plugin (instead of a silent hide).
       // Same open-write posture as publishState: pluginId is caller-supplied
@@ -214,7 +214,7 @@ export default function PluginGlobals() {
         providerHealthStore.report(pluginId, status);
       },
 
-      // Event bus — subscribe to host-published data events (weather, time)
+      // Event bus: subscribe to host-published data events (weather, time)
       on: (channel: string, handler: (data: unknown) => void): (() => void) => {
         return eventBus.subscribe(
           channel as keyof EventMap,
@@ -223,7 +223,7 @@ export default function PluginGlobals() {
         );
       },
 
-      // Server-side proxy — fetch external APIs with injected secrets
+      // Server-side proxy: fetch external APIs with injected secrets
       pluginFetch: async (
         pluginId: string,
         options: {
@@ -248,7 +248,7 @@ export default function PluginGlobals() {
         });
       },
 
-      // Auth adapter status — lets a plugin component show connection-dependent
+      // Auth adapter status: lets a plugin component show connection-dependent
       // UI (e.g. "Connect your account to see playback"). Read-only; the connect
       // flow itself is editor-only (see __HS_SDK__.startAuth).
       getAuthStatus: async (
@@ -297,7 +297,7 @@ export default function PluginGlobals() {
 
         // Identify the namespace from the first dotted segment. Plugin
         // namespaces are prefixed with `plugin:` and may legitimately
-        // contain a colon — so we split on the first `.` and treat
+        // contain a colon, so we split on the first `.` and treat
         // everything before it as the namespace name.
         const dotIndex = key.indexOf('.');
         let namespace: string;
@@ -358,7 +358,7 @@ export default function PluginGlobals() {
     // members must survive.
     //
     // A plain `{...existing, ...base}` is not enough. It preserves the keys
-    // `base` does not own — AccordionSection, useModuleConfig — but `base` DOES
+    // `base` does not own (AccordionSection, useModuleConfig) but `base` DOES
     // own startAuth and setPluginSettings via DISPLAY_SDK_STUBS, so a re-run
     // while the editor is mounted would quietly swap the editor's real
     // implementations back to display no-ops, with no path back (the editor's

@@ -1,7 +1,7 @@
 export interface LayoutProps {
   currentTarget: string | undefined;
   setCurrentTarget: (t: string | undefined) => void;
-  /** The display this module renders on (undefined in the editor and legacy mode). */
+  /** The display this module renders on (undefined in the editor and single-display mode). */
   selfId: string | undefined;
   allowRetargeting: boolean;
   /** Icons only, no words. */

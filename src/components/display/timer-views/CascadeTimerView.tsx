@@ -4,7 +4,7 @@ import { formatRemaining, formatStepLength, pillStyle, type TimerViewProps } fro
 import Glyph from '@/components/ui/Glyph';
 
 /**
- * "Cascade" — the whole screen is the timer: a warm color column drains
+ * "Cascade", where the whole screen is the timer: a warm color column drains
  * downward as time passes, readable from across the room.
  */
 export default function CascadeTimerView({

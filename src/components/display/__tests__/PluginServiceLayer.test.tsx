@@ -3,7 +3,7 @@
 /**
  * Tests for the demand-driven provider layer: one headless mount per plugin
  * exporting `stateProvider`, fed exactly the unprefixed keys this display's
- * conditions and Text tokens reference — with referentially stable props so
+ * conditions and Text tokens reference, with referentially stable props so
  * unrelated config churn never restarts a provider's fetch effects.
  */
 
@@ -115,7 +115,7 @@ describe('PluginServiceLayer', () => {
             conditionedModule('plugin:ha:sun.sun'),
             conditionedModule('plugin:ha:binary_sensor.door'),
             conditionedModule('plugin:garmin:steps'),
-            conditionedModule('weather.condition'), // native — no plugin owns it
+            conditionedModule('weather.condition'), // native: no plugin owns it
           ]),
         ]}
       />,

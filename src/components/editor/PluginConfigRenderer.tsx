@@ -36,7 +36,7 @@ export default function PluginConfigRenderer({ mod, screenId, schema }: PluginCo
 
 /**
  * The schema→widgets renderer behind PluginConfigRenderer, decoupled from the
- * editor store so other value stores can reuse it — PluginSettingsSection
+ * editor store so other value stores can reuse it: PluginSettingsSection
  * renders a manifest `settingsSchema` against plugin-level settings with the
  * exact same widgets and grouping.
  */

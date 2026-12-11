@@ -8,18 +8,18 @@
  * plugin dictionaries all flip to the new locale without a hard
  * reload:
  *
- *   1. `updateSettings({ locale })`            — stage the change in store
- *   2. `await saveConfig()`                    — flush to disk
- *   3. `revalidateLoaderCache(next)`           — drop loader's negative
+ *   1. `updateSettings({ locale })`: stage the change in store
+ *   2. `await saveConfig()`: flush to disk
+ *   3. `revalidateLoaderCache(next)`: drop loader's negative
  *                                                cache for the new tag
- *   4. `clearActiveLocaleCache()`              — drop plugin-loader's 5s
+ *   4. `clearActiveLocaleCache()`: drop plugin-loader's 5s
  *                                                memo of the active tag
- *   5. `reloadPluginTranslations()`            — re-fetch plugin dicts
- *   6. `router.refresh()`                      — re-run the server layout
+ *   5. `reloadPluginTranslations()`: re-fetch plugin dicts
+ *   6. `router.refresh()`: re-run the server layout
  *                                                so `<I18nProvider locale>`
  *                                                flips
  *
- * Steps 3+4 in particular were silently absent on a prior revision —
+ * Steps 3+4 in particular were silently absent on a prior revision,
  * leaving plugin translations stale for 5 seconds and editor
  * locale-cache regressions invisible until manual QA. This test pins
  * the wiring so neither lapses again.
@@ -37,7 +37,7 @@ import React from 'react';
 
 // `vi.mock` factories are hoisted above `const` declarations, so any
 // shared fixtures the factories close over must be created inside
-// `vi.hoisted` — that's the only block Vitest hoists alongside the
+// `vi.hoisted`: that's the only block Vitest hoists alongside the
 // mocks.
 const mocks = vi.hoisted(() => ({
   updateSettings: vi.fn(),
@@ -46,7 +46,7 @@ const mocks = vi.hoisted(() => ({
   revalidateLoaderCache: vi.fn(),
   reloadPluginTranslations: vi.fn(),
   clearActiveLocaleCache: vi.fn(),
-  // Stable store object — Zustand selectors run on every render, and
+  // Stable store object: Zustand selectors run on every render, and
   // returning a fresh object each time would trigger an infinite
   // re-render loop via React's reference-equality bailout.
   storeState: {
@@ -130,7 +130,7 @@ describe('LanguageFields save flow', () => {
     expect(mocks.updateSettings).toHaveBeenCalledWith({ locale: 'de-DE' });
     expect(mocks.saveConfig).toHaveBeenCalledTimes(1);
     expect(mocks.revalidateLoaderCache).toHaveBeenCalledWith('de-DE');
-    // B2 — without this call, the plugin-loader's 5s active-locale memo
+    // B2: without this call, the plugin-loader's 5s active-locale memo
     // makes `reloadPluginTranslations` re-fetch against the *previous*
     // locale for up to 5s after the switch.
     expect(mocks.clearActiveLocaleCache).toHaveBeenCalledTimes(1);
@@ -183,7 +183,7 @@ describe('LanguageFields save flow', () => {
     expect(mocks.saveConfig).toHaveBeenCalledTimes(1);
     expect(mocks.refresh).toHaveBeenCalledTimes(1);
     // Formatting-locale changes don't affect the i18n provider tag, so
-    // none of the locale-cache helpers should fire — gratuitous calls
+    // none of the locale-cache helpers should fire: gratuitous calls
     // would invalidate plugin dictionaries that don't need re-fetching.
     expect(mocks.revalidateLoaderCache).not.toHaveBeenCalled();
     expect(mocks.clearActiveLocaleCache).not.toHaveBeenCalled();

@@ -74,7 +74,7 @@ describe('fullscreen views bucket events by the display timezone', () => {
   });
 
   // The pill's inline `top`/`height` come from a second eventHoursOnDay call in
-  // the render loop, separate from the overlap layout — geometry asserted here
+  // the render loop, separate from the overlap layout: geometry asserted here
   // so that call site can't silently fall back to the OS clock. In jsdom the
   // container measures 0, so hourHeight is the deterministic baseHourHeight.
   it('schedule positions the pill at the Auckland wall hours', () => {

@@ -52,7 +52,7 @@ export function eventAriaLabel(
     : t('fullscreen-calendar.ariaLabels.eventTimed', { title: ev.title, start, end });
 }
 
-/** Countdown pill — the "not started yet" face of the status slot. */
+/** Countdown pill: the "not started yet" face of the status slot. */
 export function CountdownPill({ label, fontSize }: { label: string; fontSize: number }) {
   return (
     <span style={{
@@ -70,7 +70,7 @@ export function CountdownPill({ label, fontSize }: { label: string; fontSize: nu
   );
 }
 
-/** Progress bar — the "running now" face of the status slot. */
+/** Progress bar: the "running now" face of the status slot. */
 export function EventProgressBar({ fraction, fontSize }: { fraction: number; fontSize: number }) {
   return (
     <div

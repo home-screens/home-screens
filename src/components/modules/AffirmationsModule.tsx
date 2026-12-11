@@ -80,7 +80,7 @@ function useAffirmationRotation(
         if (entry.season === season) score += 2;
         else if (entry.season && entry.season !== season) score = 0; // wrong season = hide
 
-        // Weather affinity bonus — boosts matching entries, never hides non-matching
+        // Weather affinity bonus: boosts matching entries, never hides non-matching
         if (weatherCondition && entry.weather === weatherCondition) score += 2;
       }
 
@@ -103,7 +103,7 @@ function useAffirmationRotation(
     setIndex(0);
   }, [entries, timeAware, timeOfDay, dayOfWeek, season, latitude, weatherCondition]);
 
-  // Rotation timer — depends on full `order` reference so it restarts on any reshuffle
+  // Rotation timer: depends on full `order` reference so it restarts on any reshuffle
   useEffect(() => {
     if (order.length <= 1) return;
     const len = order.length;

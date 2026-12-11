@@ -7,7 +7,7 @@ interface UseSwipeNavigationOptions {
   /**
    * Live gate, sampled at pointerdown: swipe setting on, display fully
    * active (not dimmed or asleep), no interaction hold. Sampling at
-   * pointerdown (not pointerup) is what makes the wake-touch safe — the
+   * pointerdown (not pointerup) is what makes the wake-touch safe: the
    * finger that wakes a dimmed or sleeping display still sees the old state
    * here (React commits the wake after the event burst), so that same
    * gesture wakes without also navigating.
@@ -21,7 +21,7 @@ interface UseSwipeNavigationOptions {
 
 /**
  * Flick-to-navigate: a quick horizontal flick anywhere on the display changes
- * screens. Deliberately NOT drag-follow — screen transitions are
+ * screens. Deliberately NOT drag-follow: screen transitions are
  * fire-and-forget View Transitions (compositor screenshots), so the screen
  * cannot track the finger.
  *
@@ -29,18 +29,18 @@ interface UseSwipeNavigationOptions {
  * - Chromium synthesizes trusted pointer events for both real touch and
  *   Playwright's CDP mouse input, so one listener set serves the kiosk,
  *   desktop dev, and E2E. No pointerType filtering.
- * - Only down/up/cancel — classification needs two points, and skipping
+ * - Only down/up/cancel: classification needs two points, and skipping
  *   pointermove keeps per-frame work at zero on the Pi.
  * - Capture so a module calling stopPropagation can't blind the tracker;
- *   passive because we never preventDefault — taps stay taps, the chore
+ *   passive because we never preventDefault: taps stay taps, the chore
  *   chart keeps scrolling vertically (a vertical scroll fires pointercancel,
  *   which aborts tracking).
  *
  * Depends on `touch-action: pan-y` across the display subtree (html/body
  * plus a `body *` sheet, set by ScreenRotator's root-style effect): without
- * it, real-touch horizontal flicks are claimed by Chromium as pan gestures —
+ * it, real-touch horizontal flicks are claimed by Chromium as pan gestures (
  * by the viewport or by any vertically-scrollable module region under the
- * finger — and die in pointercancel before the classifier ever runs. The
+ * finger) and die in pointercancel before the classifier ever runs. The
  * sheet's two exceptions (range inputs, [data-swipe-ignore]) are exactly the
  * surfaces this hook excludes at pointerdown. Mouse input (dev, Playwright
  * CDP) never goes through the gesture recognizer, so only a physical
@@ -51,7 +51,7 @@ interface UseSwipeNavigationOptions {
  * flick that starts on a button has its click cancelled by the browser once
  * movement exceeds the slop. Known mouse-only quirk: a long drag entirely
  * inside one large interactive element fires both navigation and that
- * element's click — touch never does, so the kiosk is unaffected.
+ * element's click: touch never does, so the kiosk is unaffected.
  *
  * Two kinds of surface legitimately own a horizontal drag, so gestures that
  * START on them are excluded at pointerdown:
@@ -66,7 +66,7 @@ interface UseSwipeNavigationOptions {
  *   arrows, whose own sideways swipe steps its week (`useLookAhead`). Unlike
  *   `data-swipe-ignore` it keeps `touch-action: pan-y`, so the swipe still
  *   arrives as pointer events and its lists still scroll.
- * Everything else stays unexcluded — vertical scrolls abort via
+ * Everything else stays unexcluded: vertical scrolls abort via
  * pointercancel, and taps stay taps.
  */
 export function useSwipeNavigation({ enabled, onSwipeLeft, onSwipeRight }: UseSwipeNavigationOptions): void {
@@ -98,7 +98,7 @@ export function useSwipeNavigation({ enabled, onSwipeLeft, onSwipeRight }: UseSw
         return;
       }
       // Surfaces that own horizontal drags (sliders, sideways-scroll
-      // containers) opt out of gesture tracking entirely — see docblock.
+      // containers) opt out of gesture tracking entirely, see docblock.
       if (e.target instanceof Element
         && e.target.closest('input[type="range"], [data-swipe-ignore], [data-swipe-owner]')) {
         startRef.current = null;
@@ -115,7 +115,7 @@ export function useSwipeNavigation({ enabled, onSwipeLeft, onSwipeRight }: UseSw
       else if (direction === 'right') rightRef.current();
     };
     const onCancel = () => {
-      // The browser claimed the gesture — e.g. a vertical scroll started
+      // The browser claimed the gesture, e.g. a vertical scroll started
       // inside the chore chart's scroll container.
       startRef.current = null;
     };

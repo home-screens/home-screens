@@ -82,7 +82,7 @@ function getTickInterval(view: ClockView, showSeconds: boolean): number {
 interface ClockModuleProps {
   config: ClockConfig;
   style: ModuleStyle;
-  /** Effective zone — buildModuleProps merges the per-module override with the display setting. */
+  /** Effective zone: buildModuleProps merges the per-module override with the display setting. */
   timezone?: string;
   /** Household 12/24-hour preference; read when `config.hourFormat` is `inherit`. */
   timeFormat?: TimeFormat;

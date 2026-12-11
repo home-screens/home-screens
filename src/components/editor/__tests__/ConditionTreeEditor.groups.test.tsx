@@ -11,7 +11,7 @@ import editor from '@/translations/en-US/editor.json';
 
 /**
  * Structural edits on the condition tree: adding children to a group and the
- * group-collapse rule — a group must keep at least one child, so removing the
+ * group-collapse rule: a group must keep at least one child, so removing the
  * last child removes the group itself rather than leaving an unsaveable empty
  * group (the validator rejects `conditions: []` on and/or/not).
  */
@@ -19,7 +19,7 @@ import editor from '@/translations/en-US/editor.json';
 const t = ((key: string) => key) as TranslateFn;
 
 // Blank leaves keep useStateKeyDescriptor on its synchronous null
-// short-circuit — no async descriptor lookups to flush.
+// short-circuit, no async descriptor lookups to flush.
 const leaf = (): VisibilityCondition => ({ kind: 'state', sourceKey: '', equals: '' });
 
 function renderTree(conditions: VisibilityCondition[], onChange: (next: VisibilityCondition[]) => void) {

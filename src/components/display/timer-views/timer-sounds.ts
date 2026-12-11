@@ -1,10 +1,10 @@
 /**
- * Tiny synthesized chimes for the timer overlay — no audio assets, one lazy
+ * Tiny synthesized chimes for the timer overlay: no audio assets, one lazy
  * AudioContext. Everything is wrapped in try/catch: kiosk Chromium runs with
  * autoplay allowed, but a locked-down browser (or the editor preview) must
  * never crash the overlay over a sound.
  *
- * The palette is deliberately gentle — the whole point of a visual timer is
+ * The palette is deliberately gentle: the whole point of a visual timer is
  * pre-transition nudges instead of alarms.
  */
 
@@ -47,6 +47,6 @@ export function playTimerSound(kind: TimerSoundKind): void {
         break;
     }
   } catch {
-    // No audio available — the visual states carry the feature.
+    // No audio available: the visual states carry the feature.
   }
 }

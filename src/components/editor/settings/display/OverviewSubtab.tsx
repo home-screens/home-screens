@@ -45,11 +45,11 @@ interface OverviewSubtabProps {
 const PANEL_POWER_AGENT_FRESH_MS = 30_000;
 
 /**
- * Display detail "Overview" — three at-a-glance KV cards, a quick
+ * Display detail "Overview": three at-a-glance KV cards, a quick
  * summary of which fields the user has currently overridden on this
  * display, the active-profile picker, and the identity block (name /
  * id / remove). The profile and identity pieces were standalone subtabs
- * until the 6→2 subtab collapse — a single dropdown and a name field
+ * until the 6→2 subtab collapse: a single dropdown and a name field
  * didn't justify their own tabs, so they render here as cards below the
  * overrides panel (the former subtab components are composed unrouted).
  *
@@ -59,8 +59,8 @@ const PANEL_POWER_AGENT_FRESH_MS = 30_000;
  * display, so the display detail page and the defaults pages can never
  * disagree about what counts as an override.
  *
- * Each chip shows both the override and the default — e.g.
- * "Rotation interval: 8s (default: 5s)" — so a glance at this panel
+ * Each chip shows both the override and the default (e.g.
+ * "Rotation interval: 8s (default: 5s)") so a glance at this panel
  * tells the user not just *which* fields they overrode, but how far
  * each one drifts from the shared default.
  */
@@ -224,17 +224,17 @@ function KvCard({ label, children }: { label: string; children: React.ReactNode 
 }
 
 /**
- * One override chip — renders the field's pretty name plus a comparison
+ * One override chip: renders the field's pretty name plus a comparison
  * of the per-display value against the global default. The mockup uses:
  *   "Rotation interval: 8s (default: 5s)"
  * so the user can tell at a glance how far each override drifts from
  * the shared baseline rather than just *that* something was overridden.
  *
  * Whole-block overrides (sleep, screensaver, alerts) don't have a single
- * comparable value — they collapse into a chip that just names the block.
+ * comparable value: they collapse into a chip that just names the block.
  *
  * `t` is threaded through (rather than re-derived per chip) so every chip
- * in the list shares the same TranslateFn instance — saves a hook call per
+ * in the list shares the same TranslateFn instance: saves a hook call per
  * field and keeps the rendering tree pure.
  */
 function OverrideChip({
@@ -279,7 +279,7 @@ function formatRotationInterval(ms: number, t: TranslateFn, locale: string): str
   return secondsText(Math.round(ms / 1000), t, locale);
 }
 
-// Shortened labels — the chip has no room for the parenthetical clarifiers
+// Shortened labels: the chip has no room for the parenthetical clarifiers
 // that `TRANSITION_OPTIONS` in @/lib/transitions uses in dropdowns. Looked
 // up via t() so de-DE / future locales render properly; falls back to the
 // effect's id (e.g. "fade") if a plugin introduces a new value not yet in
@@ -303,13 +303,13 @@ function formatPauseTimeout(seconds: number, t: TranslateFn, locale: string): st
 }
 
 function formatFullscreenTheme(themeId: string): string {
-  // Theme names ("Linen", "Charcoal", …) are kept verbatim — product names
+  // Theme names ("Linen", "Charcoal", …) are kept verbatim: product names
   // that don't translate, matching ScreenSection's policy.
   return FULLSCREEN_THEMES.find((t) => t.id === themeId)?.name ?? themeId;
 }
 
 /**
- * Pretty label shown before the colon in each chip — falls back to the raw
+ * Pretty label shown before the colon in each chip: falls back to the raw
  * field key for any future override field that lacks a registered label,
  * mirroring how ScreenSection handles plugin transitions.
  */
@@ -341,12 +341,12 @@ export function formatOverrideComparison(
 ): string {
   const label = fieldLabel(field, t);
 
-  // Whole-block overrides — no single value to compare against.
+  // Whole-block overrides, no single value to compare against.
   if (field === 'sleep' || field === 'screensaver' || field === 'alerts') {
     return t('settings.perDisplayPage.overview.chipBlockOverridden', { label });
   }
 
-  // Indexed access via `as Record<string, unknown>` — we keep the
+  // Indexed access via `as Record<string, unknown>`: we keep the
   // `field: string` parameter type narrow at the boundary instead of
   // threading a key-of through three layers, since the override
   // discovery helper deliberately returns a flat string set.

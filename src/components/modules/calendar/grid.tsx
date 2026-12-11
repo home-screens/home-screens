@@ -467,9 +467,9 @@ function GridBannerView({ events, config, style, today, now, accentColor, t, loc
                       keeps the previous badge's pixel height. The height is
                       NOT scaled: a length in `em` resolves against the
                       element's own font-size, so the strip already grows with
-                      its digits — scaling it again grows it quadratically.
+                      its digits: scaling it again grows it quadratically.
                       Flex splits month + day into separate items, so the
-                      spacing between them must come from `gap` — a literal
+                      spacing between them must come from `gap`: a literal
                       space would be collapsed away. */}
                   <span {...dayTap} role={dayTap ? 'button' : undefined} className={`flex items-center justify-center rounded leading-none mb-0.5${dayTap ? ' cursor-pointer' : ''}`} style={{
                     height: '1.35em', fontSize: scaledEm(0.65, dayLabelScale), gap: '0.25em',
@@ -505,7 +505,7 @@ function GridBannerView({ events, config, style, today, now, accentColor, t, loc
  * Minimal = title only behind a 3px calendar-color bar. Vivid = solid
  * calendar-color pill with auto-contrast text. Multi-day all-day pills
  * stitch across their span: solid rounded-left first day, hollow squared
- * continuations — the 2px grid gutters read as one interrupted bar. */
+ * continuations: the 2px grid gutters read as one interrupted bar. */
 const GridPill = memo(function GridPill({ event, date, theme, textColor, moduleBackground, accentColor, eventStyle, t, locale }: {
   event: CalendarEvent;
   date: Date;
@@ -689,7 +689,7 @@ function GridModernView({ events, config, style, today, now, accentColor, t, loc
                       its 1.4em resolves against the cell and has to be scaled
                       by hand to keep making room for the digits. The badge
                       below sizes its circle in its OWN em, which the scaled
-                      font-size already grew — scaling that too would balloon
+                      font-size already grew: scaling that too would balloon
                       the circle out of the cell. */}
                   <div {...dayTap} role={dayTap ? 'button' : undefined} className={`flex items-center shrink-0${dayTap ? ' cursor-pointer' : ''}`} style={{ height: scaledEm(1.4, dayLabelScale), padding: '0 0.15em', marginBottom: '0.1em' }}>
                     {isToday ? (

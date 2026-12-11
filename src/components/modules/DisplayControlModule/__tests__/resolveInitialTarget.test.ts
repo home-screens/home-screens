@@ -11,7 +11,7 @@ describe('resolveInitialTarget', () => {
     expect(resolveInitialTarget('self', 'kitchen', displays)).toBe('kitchen');
   });
 
-  it("resolves 'self' to undefined when render display id is undefined (legacy)", () => {
+  it("resolves 'self' to undefined when render display id is undefined (single-display)", () => {
     expect(resolveInitialTarget('self', undefined, displays)).toBeUndefined();
   });
 

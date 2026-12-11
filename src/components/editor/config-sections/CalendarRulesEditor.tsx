@@ -66,7 +66,7 @@ function compactMatch(match: CalendarEventMatch): CalendarEventMatch {
 }
 
 /** An empty match is legal and useful ("fade everything that has ended" is one
- *  field), but a fresh rule starts empty — so say out loud that it currently
+ *  field), but a fresh rule starts empty, so say out loud that it currently
  *  covers every event before someone hides the whole calendar with one click. */
 function MatchesEverythingNote({ children }: { children: ReactNode }) {
   return <span className="text-[11px] text-hs-warning-ink" data-matches-everything="">{children}</span>;
@@ -583,7 +583,7 @@ export function CalendarRulesEditor({ eventRules, dayRules, availableSources, on
 
   // Rules collapse one at a time so opening the group reads as a list, not a
   // wall of forms; a freshly added rule opens expanded so it can be filled in
-  // right away. In-memory only — nothing about expansion is saved.
+  // right away. In-memory only: nothing about expansion is saved.
   const { expanded, toggle: toggleRule, expand } = useExpandedRules();
 
   return (

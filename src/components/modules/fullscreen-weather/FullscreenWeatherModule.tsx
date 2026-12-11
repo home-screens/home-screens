@@ -88,7 +88,7 @@ const WEATHER_STALL_MS = 20_000;
  * How the fit correction is split between type and structure.
  *
  * When the stack outgrows the canvas, `useFitScale` returns a factor below 1
- * and both units shrink — but structure gives way faster than type, so a
+ * and both units shrink, but structure gives way faster than type, so a
  * larger `typographySize` still buys visibly larger text instead of being
  * cancelled out by padding and chart heights growing alongside it. The
  * exponents are applied to the *requested* multipliers, never to a unit that
@@ -312,7 +312,7 @@ export default function FullscreenWeatherModule({
         what the fit loop measures. `scrollWidth` / `scrollHeight` only grow
         past the *padding* edge, so with the padding on the measured element
         any overflow that landed inside it (up to ~47px a side) was invisible
-        to the fit loop and rendered into the margin — which is how the Week
+        to the fit loop and rendered into the margin, which is how the Week
         view's high-temperature column ended up clipped at the canvas edge at
         2x-large. With the padding outside, the measured box is exactly the
         content area, and overflow past it is what gets measured.

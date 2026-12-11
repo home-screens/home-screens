@@ -1,7 +1,7 @@
 import type { GlobalSettings, WeatherConfig } from '@/types/config';
 import { getLocation } from '@/lib/location';
 
-/** ~110m precision — enough to identify a place, short enough for a header. */
+/** ~110m precision: enough to identify a place, short enough for a header. */
 export function formatCoords(lat: number, lon: number): string {
   return `${lat.toFixed(3)}, ${lon.toFixed(3)}`;
 }

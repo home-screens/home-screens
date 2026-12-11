@@ -106,7 +106,7 @@ export default function HolidayPickerModal({
       // Merge supplemental holidays (Easter, Valentine's, etc.)
       const supplemental = getSupplementalHolidays(code, [year, year + 1], today);
 
-      // Deduplicate by title (same holiday across years) — keep the next upcoming
+      // Deduplicate by title (same holiday across years): keep the next upcoming
       const seen = new Map<string, HolidayInfo>();
       for (const h of [...h1, ...h2, ...supplemental]) {
         if (h.start >= today && !seen.has(h.title)) {

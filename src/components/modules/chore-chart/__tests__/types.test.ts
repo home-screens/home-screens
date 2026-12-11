@@ -181,7 +181,7 @@ describe('resolveAssignee', () => {
     expect(first).toEqual(second);
   });
 
-  it('rotates weekly — same assignee for dates within the same 7-day epoch span', () => {
+  it('rotates weekly: same assignee for dates within the same 7-day epoch span', () => {
     const chore = makeChore({ rotation: 'rotate-weekly', assigneeIds: ['alice', 'bob'] });
 
     // Epoch is 2024-01-01. weeksSinceEpoch = Math.round(days / 7).
@@ -192,7 +192,7 @@ describe('resolveAssignee', () => {
     expect(day1).toEqual(day2);
   });
 
-  it('rotates weekly — different assignee in a different 7-day span', () => {
+  it('rotates weekly: different assignee in a different 7-day span', () => {
     const chore = makeChore({ rotation: 'rotate-weekly', assigneeIds: ['alice', 'bob'] });
     // day 0 → week 0, day 7 → week 1
     const week0 = resolveAssignee(chore, '2024-01-01', NO_GROUPS);
@@ -256,7 +256,7 @@ describe('choreAppliesToday', () => {
     expect(choreAppliesToday(chore, 5)).toBe(true);
   });
 
-  it('respects biweekly frequency — only applies on even weeks from epoch', () => {
+  it('respects biweekly frequency: only applies on even weeks from epoch', () => {
     const chore = makeChore({ frequency: 'biweekly', daysOfWeek: [] });
 
     // The epoch is 2024-01-01 UTC. Weeks are counted from that point.
@@ -288,7 +288,7 @@ describe('choreAppliesToday', () => {
 
   it('does not apply when date is not provided for once-frequency chores', () => {
     const chore = makeChore({ frequency: 'once', specificDate: '2026-04-15' });
-    // Without a date, we can't match — should return false
+    // Without a date, we can't match: should return false
     expect(choreAppliesToday(chore, 3)).toBe(false);
   });
 
@@ -520,7 +520,7 @@ describe('computeDayEntries', () => {
   it('skips a day entirely when no member has any assigned chores', () => {
     // No members assigned at all on this day -> total=0, earned=0
     const chore = makeChore({ id: 'c1', assigneeIds: ['alice'], daysOfWeek: [0] }); // Sunday only
-    // 2026-04-09 is a Thursday — chore doesn't apply
+    // 2026-04-09 is a Thursday: chore doesn't apply
     const entries = computeDayEntries('2026-04-09', '2026-04-09', [alice], [chore], new Set(), NO_GROUPS);
     expect(entries[0].total).toBe(0);
     expect(entries[0].earned).toBe(0);
@@ -567,14 +567,14 @@ describe('isAssignedOn', () => {
     expect(isAssignedOn(chore, 'alice', '2026-04-09', NO_GROUPS)).toBe(false); // Thursday
   });
 
-  it('follows daily rotation — exactly one member owns the chore on a date', () => {
+  it('follows daily rotation: exactly one member owns the chore on a date', () => {
     const chore = makeChore({ rotation: 'rotate-daily', assigneeIds: ['alice', 'bob'] });
     const aliceOwns = isAssignedOn(chore, 'alice', '2026-04-06', NO_GROUPS);
     const bobOwns = isAssignedOn(chore, 'bob', '2026-04-06', NO_GROUPS);
     expect(aliceOwns).not.toBe(bobOwns);
   });
 
-  it('follows schedule rotation — assigned only on the scheduled day', () => {
+  it('follows schedule rotation: assigned only on the scheduled day', () => {
     const chore = makeChore({
       rotation: 'schedule',
       assigneeIds: ['alice', 'bob'],

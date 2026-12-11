@@ -17,7 +17,7 @@ import type { DisplaySettings } from './useLiveConfig';
 /**
  * Single source of truth for the renderer's module-visibility predicate.
  * Exported so `__tests__/ScreenRenderer.test.tsx` can verify the exact
- * contract used in production — the test cannot mirror a stale copy of
+ * contract used in production: the test cannot mirror a stale copy of
  * the filter expression.
  *
  * `backgroundProvider` instances are unconditionally excluded here: they are
@@ -54,9 +54,9 @@ interface ScreenRendererProps {
   displayW: number;
   displayH: number;
   scale: number;
-  /** Registered displays for display-control module target picker. Empty = legacy mode. */
+  /** Registered displays for display-control module target picker. Empty = single-display mode. */
   availableDisplays?: DisplayDescriptor[];
-  /** Display id this page is rendering as — needed because the legacy /display route
+  /** Display id this page is rendering as: needed because the bare /display route
    *  renders its main display inline rather than redirecting, so the URL doesn't carry
    *  the id. The display-control module uses this to resolve `defaultTarget: 'self'`. */
   displayId?: string;
@@ -94,7 +94,7 @@ function ScreenRendererInner({ screen, settings, rotatingBackground, sharedData,
       hour,
       timezone,
     });
-    // `hour` is intentionally excluded — we only want to fire on period transitions,
+    // `hour` is intentionally excluded: we only want to fire on period transitions,
     // not every hour. The closure captures the correct hour at each transition.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [timePeriod, timezone]);
@@ -133,7 +133,7 @@ function ScreenRendererInner({ screen, settings, rotatingBackground, sharedData,
     : screenBackgroundSrc(screen, rotatingBackground, canvas);
 
   // `renderDisplayId` is the authoritative render-as id: the URL alone is
-  // unreliable, because the legacy /display route renders a multi-display main
+  // unreliable, because the bare /display route renders a multi-display main
   // inline without redirecting. Which modules receive it, and which receive the
   // instance address, is declared in the registry (`rendersAsDisplay` /
   // `needsInstanceAddress`) and applied by `buildModuleProps`.

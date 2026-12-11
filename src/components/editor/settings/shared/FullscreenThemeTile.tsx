@@ -25,7 +25,7 @@ export function themeTileClass(selected: boolean): string {
 /**
  * One theme in a fullscreen theme picker: its preview, its name, and its
  * light/dark group. Theme names ("Linen", "Paper", "Charcoal", …) are product
- * names kept verbatim across locales — only the group label below the name
+ * names kept verbatim across locales: only the group label below the name
  * is translated, falling back to the raw group identifier so a future group
  * without a registered key still reads sensibly.
  */

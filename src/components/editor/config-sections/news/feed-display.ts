@@ -16,7 +16,7 @@ export const NEWS_MAX_FEEDS = 12;
 
 const NEWS_KEY = 'configSections.news';
 
-/** "BBC News · World" — the preset's publisher plus its translated section. */
+/** "BBC News · World": the preset's publisher plus its translated section. */
 export function presetName(preset: NewsPreset, t: TranslateFn): string {
   return `${preset.publisher} · ${t(`${NEWS_KEY}.category.${preset.category}`)}`;
 }

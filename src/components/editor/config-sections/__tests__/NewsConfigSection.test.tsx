@@ -14,7 +14,7 @@ vi.mock('@/lib/editor-fetch', () => ({
   isSessionExpired: () => false,
 }));
 
-// The section reads config through the store hook — feed it directly.
+// The section reads config through the store hook: feed it directly.
 const moduleState = vi.hoisted(() => ({
   config: {} as Record<string, unknown>,
   set: vi.fn(),
@@ -67,7 +67,7 @@ afterEach(() => {
   cleanup();
 });
 
-describe('NewsConfigSection — feeds', () => {
+describe('NewsConfigSection: feeds', () => {
   it('lists the current feeds by their readable name', () => {
     const view = renderSection();
     expect(view.getByText('BBC News')).toBeTruthy();
@@ -212,7 +212,7 @@ describe('NewsConfigSection — feeds', () => {
   });
 });
 
-describe('NewsConfigSection — local news', () => {
+describe('NewsConfigSection: local news', () => {
   it('is disabled until a location is set', () => {
     storeState.config.settings = { locale: 'en-US', locationName: '' };
     const view = renderSection();
@@ -232,7 +232,7 @@ describe('NewsConfigSection — local news', () => {
   });
 });
 
-describe('NewsConfigSection — view options', () => {
+describe('NewsConfigSection: view options', () => {
   it('offers Max items in every view, and the timer for the three views that page', () => {
     const list = renderSection();
     expect(list.getByRole('slider', { name: /^Max items/ })).toBeTruthy();

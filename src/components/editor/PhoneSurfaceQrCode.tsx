@@ -18,7 +18,7 @@ interface PhoneSurfaceQrCodeProps {
  * Always light, never themed: a QR code is read by contrast, and inverting it
  * for dark mode is the one "theme-aware" choice that stops phones scanning it.
  *
- * Renders nothing until `origin` is known — a code encoding a bare `/chores`
+ * Renders nothing until `origin` is known: a code encoding a bare `/chores`
  * path scans to something unopenable, which is worse than a code appearing a
  * tick late.
  */

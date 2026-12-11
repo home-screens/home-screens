@@ -81,18 +81,18 @@ interface ScreenRotatorProps {
    */
   hubTimezone: string;
   profiles?: Profile[];
-  /** Condition → action rules owned by this display (config.rules in legacy mode). */
+  /** Condition → action rules owned by this display (config.rules in single-display mode). */
   rules?: DisplayRule[];
   /**
    * Multi-display routing key. When set, the live config hook re-filters
    * each `/api/config` poll for this display, and command/status traffic
-   * targets this display's queue. Undefined = legacy single-display mode.
+   * targets this display's queue. Undefined = single-display mode.
    */
   displayId?: string;
   /**
    * Registered displays derived from `config.displays`. Passed through to
    * the display-control module so its target picker shows real display names.
-   * Empty array = legacy single-display mode (no display registry).
+   * Empty array = single-display mode (no display registry).
    */
   initialDisplays?: DisplayDescriptor[];
   /**
@@ -155,7 +155,7 @@ export default function ScreenRotator({ screens: initialScreens, settings: initi
   const [rotationEpoch, setRotationEpoch] = useState(0);
   // The requested start screen, consumed by the first screen-set effect that
   // finds it in the rotation. While it is not in the rotation (disabled,
-  // off-profile) it is rendered pinned instead — a preview of the screen
+  // off-profile) it is rendered pinned instead: a preview of the screen
   // being edited must show that screen, whatever the rotation thinks.
   const startScreenRef = useRef<string | null>(initialScreenId ?? null);
   const [pinnedScreenId, setPinnedScreenId] = useState<string | null>(initialScreenId ?? null);
@@ -197,7 +197,7 @@ export default function ScreenRotator({ screens: initialScreens, settings: initi
   // ScreenRenderer and useDisplayRules), so a publish to any other key never
   // re-renders the rotator, and a config with no conditional screen never
   // subscribes at all. `time` conditions ride the minute clock above.
-  // Falls back to enabledScreens when the filter leaves nothing — better to
+  // Falls back to enabledScreens when the filter leaves nothing: better to
   // show something than a blank kiosk. Mirrors resolveProfileScreens'
   // "no match → all screens" safety.
   const screenConditionKeys = useMemo(() => collectScreenConditionSourceKeys(enabledScreens), [enabledScreens]);
@@ -229,7 +229,7 @@ export default function ScreenRotator({ screens: initialScreens, settings: initi
     [resolvedProfile],
   );
 
-  // Stable key derived from resolved screen IDs — changes only when actual set changes
+  // Stable key derived from resolved screen IDs: changes only when actual set changes
   const screenKey = screens.map((s) => s.id).join(',');
 
   // Compute safeIndex early so display control hook can use it
@@ -240,7 +240,7 @@ export default function ScreenRotator({ screens: initialScreens, settings: initi
     : settings.rotationIntervalMs;
 
   // Display rules: a firing `showScreen` rule pins its target as a takeover
-  // render source, without touching currentIndex — rotation resumes exactly
+  // render source, without touching currentIndex: rotation resumes exactly
   // where it left off when the takeover ends.
   //
   // This MUST stay above useDisplayControl: it produces `renderedScreen`,
@@ -265,7 +265,7 @@ export default function ScreenRotator({ screens: initialScreens, settings: initi
 
   // Poll background rotation for the profile-visible screens plus, while a
   // takeover pins a screen excluded from normal rotation (the feature's
-  // primary alert-screen shape), that screen — its rotating background must
+  // primary alert-screen shape), that screen: its rotating background must
   // keep cycling for the takeover's duration. Not allScreens: that would
   // poll every off-rotation screen's background around the clock.
   const backgroundScreens = useMemo(() => {
@@ -280,7 +280,7 @@ export default function ScreenRotator({ screens: initialScreens, settings: initi
   const transition = useScreenTransition(settings);
 
   // Navigation wrapped in View Transitions.
-  // Timer reset is handled by the `[safeIndex]` effect below — no explicit
+  // Timer reset is handled by the `[safeIndex]` effect below, no explicit
   // epoch bump needed here (would otherwise fire twice per nav).
   // Every navigation releases an active rule takeover (human wins): the
   // rotation timer is suspended during a takeover, so any call here is a
@@ -289,7 +289,7 @@ export default function ScreenRotator({ screens: initialScreens, settings: initi
   // Backward navigation passes 'backward' so directional transition effects
   // (slide, slide-up, flip) animate the way the navigation moves. goToScreen
   // compares against a ref of the current index rather than listing it as a
-  // dependency — that would churn its identity (it's handed to
+  // dependency: that would churn its identity (it's handed to
   // usePauseRotation) on every screen change.
   const safeIndexRef = useRef(safeIndex);
   useEffect(() => { safeIndexRef.current = safeIndex; }, [safeIndex]);
@@ -591,7 +591,7 @@ export default function ScreenRotator({ screens: initialScreens, settings: initi
   });
 
   // Chromium only honours overscroll-behavior at the document root (html/
-  // body) — on an inner div it cannot suppress the edge-swipe history
+  // body): on an inner div it cannot suppress the edge-swipe history
   // gesture that would navigate the kiosk away from /display. Set it
   // imperatively so only display surfaces opt out (globals.css is shared
   // with the editor and /remote). --overscroll-history-navigation=0 in the
@@ -599,15 +599,15 @@ export default function ScreenRotator({ screens: initialScreens, settings: initi
   //
   // touch-action: pan-y is what keeps flick navigation alive on a real
   // touchscreen: with a permissive touch-action (auto/manipulation), Chromium
-  // claims a horizontal touch pan as a scroll gesture — at the viewport even
+  // claims a horizontal touch pan as a scroll gesture (at the viewport even
   // though /display has nothing to scroll, and at any vertically-scrollable
   // module region (chore lists, agendas) even though they never scroll
-  // sideways — and fires pointercancel, so useSwipeNavigation never sees the
+  // sideways) and fires pointercancel, so useSwipeNavigation never sees the
   // pointerup (mouse input skips the gesture recognizer, which is why dev
   // and E2E never hit this). The effective touch-action is resolved per
   // touched element, so the root alone is not enough: the subtree rule
   // covers every module region. The only two surfaces that legitimately own
-  // a horizontal touch drag get their gestures back — the same two
+  // a horizontal touch drag get their gestures back: the same two
   // useSwipeNavigation excludes at pointerdown. Inline touchAction styles
   // would override the sheet, so display modules must not set values looser
   // than pan-y. Side effect, welcome on a kiosk: pinch-zoom and double-tap
@@ -655,7 +655,7 @@ export default function ScreenRotator({ screens: initialScreens, settings: initi
     wake({ holdMs: RULE_WAKE_HOLD_MS });
   }, [wakeRequest, wake]);
 
-  // A rule-fired sleep is exactly the remote sleep command — any touch or the
+  // A rule-fired sleep is exactly the remote sleep command: any touch or the
   // sleep schedule wakes it as usual. The engine already released the takeover.
   const prevSleepRequestRef = useRef(sleepRequest);
   useEffect(() => {
@@ -705,7 +705,7 @@ export default function ScreenRotator({ screens: initialScreens, settings: initi
   // preview window, which shows one screen and never rotates.
   useBootWarmup(screens, screenKey, safeIndex, settings.timezone, !preview);
 
-  // Re-place currentIndex when the active screen set changes. No animation —
+  // Re-place currentIndex when the active screen set changes. No animation:
   // this is a hard re-placement. usePauseRotation clears pause on the same
   // key. The first set that contains the requested start screen lands on it
   // instead (and unpins it); until then it stays pinned.
@@ -823,7 +823,7 @@ export default function ScreenRotator({ screens: initialScreens, settings: initi
     setRotationEpoch((e) => e + 1);
   }, [currentScreenId]);
 
-  // Nothing to show — no screens resolve (none configured, or every one
+  // Nothing to show: no screens resolve (none configured, or every one
   // disabled), or every resolved screen is empty (no modules and no
   // background of its own). The second case is what a fresh install looks
   // like: the seed config ships one screen with no modules, so without this
@@ -839,7 +839,7 @@ export default function ScreenRotator({ screens: initialScreens, settings: initi
   // A rule takeover wins over the watermark: an alert screen pinned by a
   // `showScreen` rule is usually excluded from rotation, so "every rotating
   // screen is empty" says nothing about it. And the provider layers stay
-  // mounted either way — a rule keyed on plugin state can only ever fire if
+  // mounted either way: a rule keyed on plugin state can only ever fire if
   // the producer is running, watermark or not.
   //
   // The hint replaces only the ScreenRenderer: the overlays below (sleep,
@@ -865,7 +865,7 @@ export default function ScreenRotator({ screens: initialScreens, settings: initi
     : null;
 
   // While an urgent alert bar is up, the whole canvas is pushed down under it
-  // and scaled to what is left, so the bar covers nothing — the clock stays
+  // and scaled to what is left, so the bar covers nothing: the clock stays
   // readable through a tornado warning. One transform on the renderer's
   // wrapper: modules never relayout. Only the canvas moves; the dots and the
   // sleep/timer overlays keep their places.
@@ -910,7 +910,7 @@ export default function ScreenRotator({ screens: initialScreens, settings: initi
                 position: 'absolute',
                 top: 0, right: 0, bottom: 0, left: 0,
                 contentVisibility: canvasAsleep ? 'hidden' : undefined,
-                // Center the scaled renderer using padding — flex centering doesn't
+                // Center the scaled renderer using padding: flex centering doesn't
                 // work because the ScreenRenderer's layout box (1920x1080) is larger
                 // than the viewport, and overflow: hidden clips the layout box before
                 // transform. With transformOrigin: top left on the renderer, we
@@ -954,11 +954,11 @@ export default function ScreenRotator({ screens: initialScreens, settings: initi
 
       {/* Sibling of ScreenRenderer inside the stable outer div, so state
           producers persist across screen rotation. Uses allScreens (not the
-          profile-filtered list) — a producer must keep publishing even when
+          profile-filtered list): a producer must keep publishing even when
           its home screen is currently excluded. */}
       <BackgroundProviderLayer screens={allScreens} settings={settings} sharedData={sharedData} />
 
-      {/* Demand-driven plugin state providers — one headless mount per
+      {/* Demand-driven plugin state providers: one headless mount per
           loaded plugin exporting `stateProvider`, fed every key this
           display's conditions, Text tokens, and rules reference. Also uses
           allScreens: demand must survive profile filtering. */}
@@ -984,7 +984,7 @@ export default function ScreenRotator({ screens: initialScreens, settings: initi
       </OverlayBoundary>
 
       {/* A takeover implies wake: suppress the sleep overlay rather than
-          calling wake() — the sleep manager re-asserts a scheduled sleep
+          calling wake(): the sleep manager re-asserts a scheduled sleep
           window every 10s, so suppression is the only way an asleep display
           shows the alert screen AND resumes sleeping when it releases.
 

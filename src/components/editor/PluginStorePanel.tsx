@@ -31,7 +31,7 @@ import { refusalSentence } from '@/lib/hub-request';
 
 const log = logger('plugin-store');
 
-// Inlined from package.json at build time (next.config.mjs) — the running app version,
+// Inlined from package.json at build time (next.config.mjs): the running app version,
 // used to hide registry versions that need a newer Home Screens.
 const APP_VERSION = process.env.NEXT_PUBLIC_APP_VERSION;
 
@@ -228,7 +228,7 @@ export default function PluginStorePanel({ onClose }: PluginStorePanelProps) {
   // Gated by the global toggle only for STABLE installs deciding whether to
   // surface a beta offer at all. A plugin already opted into its own beta
   // channel (inst.channel === 'beta') keeps seeing its updates via `updatable`
-  // above regardless of this toggle — the per-plugin opt-in persists
+  // above regardless of this toggle: the per-plugin opt-in persists
   // independently of the store-wide "show me beta options" preference.
   const betaUpgradable = showBeta
     ? installed.filter((inst) => {
@@ -242,7 +242,7 @@ export default function PluginStorePanel({ onClose }: PluginStorePanelProps) {
 
   // A beta install whose newest *stable* release is older than what's installed.
   // `updatable` only ever offers something strictly newer, so once a user is on
-  // 2.0.0-beta.1 and hits a bug, nothing in the UI offered them 1.9.0 — the only
+  // 2.0.0-beta.1 and hits a bug, nothing in the UI offered them 1.9.0: the only
   // way back was uninstall (which also drops secrets and auth tokens) and
   // reinstall. Not gated on `showBeta`: the user unchecking that toggle is
   // exactly the person who needs this row. Disappears on graduation, when the
@@ -506,7 +506,7 @@ function BrowseTab({
           // The beta toggle can change which version `latest` resolves to
           // independently of what's actually on disk (e.g. a beta is
           // installed, then the toggle is turned off and `latest` becomes
-          // the stable release) — name the real installed version so the
+          // the stable release): name the real installed version so the
           // badge never implies the displayed version is what's installed.
           const installedVersionMismatch = isInstalled && installedVersion !== latest?.version;
           return (
@@ -707,7 +707,7 @@ function InstalledTab({
       {installed.map((plugin) => {
         const error = errors.get(plugin.id);
         // Plugin-level settings and secret declarations need the loaded
-        // manifest (neither is in installed.json) — absent for disabled or
+        // manifest (neither is in installed.json): absent for disabled or
         // broken plugins, which simply hides the settings affordance.
         const manifest = plugin.enabled
           ? [...loadedPlugins.values()].find((lp) => lp.manifest.id === plugin.id)?.manifest
@@ -854,7 +854,7 @@ function InstalledTab({
 /**
  * Text trigger for the release-notes modal, used by every Updates row. The
  * three row kinds render it side by side, so the accessible name carries the
- * plugin name — "Release notes" alone would name them all identically.
+ * plugin name: "Release notes" alone would name them all identically.
  */
 function ReleaseNotesButton({
   plugin,
@@ -1014,7 +1014,7 @@ function UpdateRow({
 }
 
 // ---------------------------------------------------------------------------
-// Developer Tab — load plugins from local dev server
+// Developer Tab: load plugins from local dev server
 // ---------------------------------------------------------------------------
 
 function DeveloperTab({ onError }: { onError: (msg: string) => void }) {
@@ -1184,7 +1184,7 @@ function InstallConfirmModal({
         if (manifest.secrets?.length) setManifestSecrets(manifest.secrets);
         if (manifest.auth) setRequiresConnection(true);
       } catch {
-        // Plugin not installed yet — registry permissions are the best we have
+        // Plugin not installed yet: registry permissions are the best we have
       }
     }
     fetchManifestDetails();

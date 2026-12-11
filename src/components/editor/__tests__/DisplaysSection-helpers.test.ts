@@ -147,7 +147,7 @@ describe('collapseReports', () => {
     expect(collapsed.map((r) => r.lastSeen)).toEqual([500, 300, 100]);
   });
 
-  it('handles reports with no clientAddress (treats missing as "") — still dedups by dims', () => {
+  it('handles reports with no clientAddress (treats missing as ""), still dedups by dims', () => {
     const reports = [
       report(1920, 1080, 100),
       report(1920, 1080, 200),

@@ -5,7 +5,7 @@ import { TEXT_OPACITY } from '@/lib/constants';
 import type { NewsDisplayItem } from '@/lib/news/types';
 
 /**
- * "● BBC News · 2h ago  Just in" — the meta line under a headline. The dot
+ * "● BBC News · 2h ago  Just in": the meta line under a headline. The dot
  * takes the feed's colour when one is set, so a five-feed list stays
  * scannable without per-source logos.
  */

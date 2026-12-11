@@ -119,7 +119,7 @@ export default function TextModule({ config, style: ownStyle, timezone }: TextMo
   // A per-character effect wraps every glyph in its own span, so a template
   // variable that resolves to a DIFFERENT LENGTH on the client than it did on
   // the server ("Good morning" -> "Good afternoon" across the boundary)
-  // changes the child COUNT — which suppressHydrationWarning cannot cover, as
+  // changes the child COUNT, which suppressHydrationWarning cannot cover, as
   // it only forgives text and attributes on the element carrying it. Those
   // strings render as one plain span until mount, then upgrade to the
   // animated per-character form. Text with no template variable is unaffected

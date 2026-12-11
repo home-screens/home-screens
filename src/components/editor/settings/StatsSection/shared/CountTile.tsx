@@ -1,6 +1,6 @@
 /** Small numeric summary tile (Screens / Modules / Profiles).
  * `overflow-hidden` + `truncate` on the label defends against narrow
- * grid columns at minimum browser width — the label shortens before
+ * grid columns at minimum browser width: the label shortens before
  * anything bleeds past the border. The number row is `whitespace-nowrap`
  * so big counts like "1024" never break mid-digit. */
 export function CountTile({ label, value }: { label: string; value: number }) {

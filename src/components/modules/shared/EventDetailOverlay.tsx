@@ -22,7 +22,7 @@ export const EVENT_DETAIL_AUTO_DISMISS_MS = 45_000;
 export interface EventTimeText {
   /** "5:30 PM – 7:00 PM", "9:00 PM" for an event with no length, "All Day", or "All Day · Aug 7 – 9". */
   main: string;
-  /** Relative context: "in 2 hours", "Happening now", "Today" — or ''. */
+  /** Relative context: "in 2 hours", "Happening now", "Today", or ''. */
   sub: string;
 }
 
@@ -41,7 +41,7 @@ export function describeEventTime(
 ): EventTimeText {
   const timeFormat = householdTimeFormat(savedTimeFormat, locale);
   // Both callers pass a display-timezone `now` (useTZClock / createTZDate),
-  // so the event bounds are read on the same wall clock — mixing a true epoch
+  // so the event bounds are read on the same wall clock: mixing a true epoch
   // instant with the shifted `now` drifts by the OS↔display offset.
   const start = parseEventWallTime(event.start, timezone);
   const end = parseEventWallTime(event.end, timezone);
@@ -54,7 +54,7 @@ export function describeEventTime(
       main += ` · ${formatDayRange(start, lastDay, locale, { month: 'short', year: false })}`;
     }
     // isEventOnDay's all-day branch does half-open interval overlap against
-    // [date, date+1day) — it needs a midnight, not a mid-day timestamp, or
+    // [date, date+1day): it needs a midnight, not a mid-day timestamp, or
     // tomorrow's event would read as "today" from this afternoon.
     if (isEventOnDay(event, startOfDay(now), timezone)) return { main, sub: labels.today };
     // Compare midnights, not elapsed time: a Friday event on a Wednesday is

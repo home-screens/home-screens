@@ -72,7 +72,7 @@ export function CacheCard({
                 {cacheStats.hits.toLocaleString()} / {(cacheStats.hits + cacheStats.misses).toLocaleString()}
               </div>
             </div>
-            {/* Mini stats — 1 col on phones, 2 cols once there's room. gap-x-2
+            {/* Mini stats: 1 col on phones, 2 cols once there's room. gap-x-2
                 between label and value so they never butt up against each
                 other, and both pieces are `whitespace-nowrap` + `min-w-0` so
                 long compound values like "25 / 100" can't wrap onto their

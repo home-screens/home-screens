@@ -9,7 +9,7 @@ import { filterComboboxOptions, type ComboboxOption } from '@/lib/combobox-filte
 interface ComboboxProps {
   /** Committed value. */
   value: string;
-  /** Fires only on a deliberate pick (Enter, Tab, or click) — never on typing. */
+  /** Fires only on a deliberate pick (Enter, Tab, or click), never on typing. */
   onChange: (value: string) => void;
   options: ComboboxOption[];
   /** Accessible name for the input; also labels the listbox. */
@@ -26,13 +26,13 @@ interface ComboboxProps {
   noMatchText?: string;
 }
 
-/** Dropdown max height (max-h-48 = 12rem) plus margin — drives flipping above. */
+/** Dropdown max height (max-h-48 = 12rem) plus margin: drives flipping above. */
 const LIST_SPACE = 200;
 
 interface ListRect {
   left: number;
   width: number;
-  /** Input's viewport top/bottom — the list anchors to one of them. */
+  /** Input's viewport top/bottom: the list anchors to one of them. */
   top: number;
   bottom: number;
   openUp: boolean;
@@ -45,7 +45,7 @@ interface ListRect {
  * Interaction idioms mirror the condition-key picker (ConditionTreeEditor):
  * opens on focus, listbox mousedown preventDefault keeps the input focused
  * mid-pick, blur/Escape without a pick reverts to the committed value.
- * (Native <datalist> was ruled out there — there is no API to open it.)
+ * (Native <datalist> was ruled out there: there is no API to open it.)
  *
  * While open the input holds the live query and shows the committed value as
  * its placeholder; the committed option carries aria-selected plus a check
@@ -193,7 +193,7 @@ export default function Combobox({
             return;
           }
           if (e.key === 'Tab') {
-            // Commit an arrow-highlighted row before focus moves on — the
+            // Commit an arrow-highlighted row before focus moves on: the
             // native select this replaces committed on every arrow move, so
             // Tab-away must not silently discard the navigated-to option.
             if (open && safeHighlight >= 0 && shown[safeHighlight]) pick(shown[safeHighlight]);

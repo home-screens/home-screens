@@ -90,7 +90,7 @@ const PROVIDER_CARDS: Omit<WeatherProvider, 'secretKey'>[] = [
     taglineKey: 'settings.weatherPage.providers.smhi.tagline',
     helperTextKey: 'settings.weatherPage.providers.smhi.helperText',
     iconBg: '#005293',
-    // Stockholm — dead-center in SMHI's Nordic bbox. Used by the Test
+    // Stockholm: dead-center in SMHI's Nordic bbox. Used by the Test
     // button so users outside the coverage area can still verify the
     // integration is wired up.
     testCoords: { lat: 59.3293, lon: 18.0686 },

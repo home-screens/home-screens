@@ -36,8 +36,8 @@ interface PhoneSurfaceLinksProps {
  * that manage data a phone can edit.
  *
  * Replaces the grey unclickable `${origin}/remote` strings these sections used
- * to end on. Those were the highest-intent moment in the product — someone has
- * just added a chore chart and is looking for where chores get typed in — and
+ * to end on. Those were the highest-intent moment in the product (someone has
+ * just added a chore chart and is looking for where chores get typed in) and
  * they were both unclickable and, for chores, pointed at the wrong surface.
  */
 export default function PhoneSurfaceLinks({ context }: PhoneSurfaceLinksProps) {
@@ -57,7 +57,7 @@ export default function PhoneSurfaceLinks({ context }: PhoneSurfaceLinksProps) {
               href={phoneSurfaceUrl(surface, origin, context)}
               target="_blank"
               rel="noopener noreferrer"
-              // A plain left click opens the code — the useful thing on the
+              // A plain left click opens the code: the useful thing on the
               // laptop you are editing from, since the destination is a phone.
               // Modified and middle clicks fall through to the href, so the
               // chip still behaves like the link it looks like.
@@ -170,7 +170,7 @@ function PhoneSurfaceDialogCard({ surface, context, origin }: { surface: PhoneSu
 }
 
 /**
- * Copy button that only reports success when the copy actually landed — over
+ * Copy button that only reports success when the copy actually landed: over
  * plain HTTP `navigator.clipboard` is absent and `copyText` falls back to a
  * hidden textarea, which can itself be refused.
  */

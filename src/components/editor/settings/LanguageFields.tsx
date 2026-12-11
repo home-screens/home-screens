@@ -18,8 +18,8 @@ import FieldHint from '@/components/ui/FieldHint';
  *   - `locale` (BCP-47, drives the i18n provider for editor / display / remote)
  *   - `formattingLocale` (optional override for date/number formatting only)
  *
- * Locale has no per-display variant — every display in the install shares
- * the same setting — so this section does NOT render an `OverrideRow` or a
+ * Locale has no per-display variant (every display in the install shares
+ * the same setting) so this section does NOT render an `OverrideRow` or a
  * `findDisplaysOverridingFields` backlink banner. Those affordances are
  * reserved for fields that can actually be overridden per display.
  *
@@ -95,7 +95,7 @@ export default function LanguageFields() {
     // the i18n runtime falls back to `locale`. Storing `undefined` here
     // (instead of an empty string) keeps the on-disk JSON tidy.
     updateSettings({ formattingLocale: next === '' ? undefined : next });
-    // See `handleLocaleChange` — explicit save + await before refresh.
+    // See `handleLocaleChange`: explicit save + await before refresh.
     await saveConfig();
     // Formatting-locale changes don't affect the i18n provider tag, but
     // they do affect any server-rendered formatter call sites that may

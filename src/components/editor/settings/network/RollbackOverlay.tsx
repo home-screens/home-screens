@@ -72,8 +72,8 @@ export default function RollbackOverlay({
         onConfirmed();
       }
     } catch {
-      // Can't reach the server — connectivity may be broken.
-      // Keep polling — either we'll reconnect or rollback will fire.
+      // Can't reach the server: connectivity may be broken.
+      // Keep polling: either we'll reconnect or rollback will fire.
     }
   }, [rollbackId, onConfirmed, onReverted]);
 

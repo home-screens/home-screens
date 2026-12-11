@@ -101,7 +101,7 @@ function StepDot({ state }: { state: StepState }) {
 interface Props {
   targetTag: string;
   isRollback: boolean;
-  /** Version currently installed, e.g. "1.6.0" — shown as the "from" chip when known */
+  /** Version currently installed, e.g. "1.6.0": shown as the "from" chip when known */
   currentVersion?: string | null;
   onComplete: () => void;
   onClose: () => void;
@@ -353,7 +353,7 @@ function UpgradeAttempt({
             })}
           </div>
 
-          {/* Console — always dark, terminal-style, in both themes */}
+          {/* Console: always dark, terminal-style, in both themes */}
           <div className="flex-1 min-w-0 flex flex-col bg-[#0d0d0d]">
             <div className="flex items-center gap-2.5 px-4 py-2.5 border-b border-white/10 flex-shrink-0">
               <span className="flex gap-1.5" aria-hidden>

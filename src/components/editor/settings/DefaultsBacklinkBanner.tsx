@@ -10,7 +10,7 @@ import { useTranslate, tOrFallback, type TranslateFn } from '@/i18n';
 const MAX_NAMED_FIELDS = 3;
 
 /**
- * "Sleep & dimming" / "Rotation interval, Theme" — the same labels the
+ * "Sleep & dimming" / "Rotation interval, Theme": the same labels the
  * per-display Overview chips use, so a banner and the page it links to
  * call an override by one name. Long lists collapse to "{n} settings".
  */
@@ -30,7 +30,7 @@ function describeFields(fields: readonly string[], t: TranslateFn): string {
  * you can jump back to the displays that override it.
  *
  * Empty input renders nothing. The component is deliberately silent when
- * there are no overrides — a "no displays override this page" placeholder
+ * there are no overrides: a "no displays override this page" placeholder
  * would be visual noise on every Defaults page in a multi-display install
  * that hasn't customized anything yet.
  *
@@ -42,7 +42,7 @@ interface DefaultsBacklinkBannerProps {
   overrides: DisplayOverrideSummary[];
   /** Optional human label for the page being viewed, used in the copy
    *  ("X displays override fields on this page"). The page name is not
-   *  baked in — Display, Sleep, and Alerts share this banner. */
+   *  baked in: Display, Sleep, and Alerts share this banner. */
   pageLabel?: string;
 }
 

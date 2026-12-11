@@ -17,7 +17,7 @@ interface DisplayCanvasCardProps {
 }
 
 /**
- * Canvas card on the per-display Overrides subtab — `displayWidth`,
+ * Canvas card on the per-display Overrides subtab: `displayWidth`,
  * `displayHeight`, `displayTransform`. These live directly on the
  * `DisplayNode` and have no shared default to inherit from, so they're
  * rendered as plain inputs without an `OverrideRow` wrapper. A "Per

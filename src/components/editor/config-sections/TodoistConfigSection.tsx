@@ -18,7 +18,7 @@ function TodoistTokenStatus() {
   const t = useTranslate('editor');
   const tCore = useTranslate('core');
   const { status, loading, error, hasStatus } = useSecretStatus();
-  // With no good status ever fetched, stay in the neutral "checking" state —
+  // With no good status ever fetched, stay in the neutral "checking" state:
   // claiming "not connected" would mislead a user whose token is actually
   // saved. A failed refetch after a good status keeps that last snapshot
   // visible, so a verified "Connected" can't regress because some other

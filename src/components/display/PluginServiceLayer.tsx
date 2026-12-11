@@ -9,10 +9,10 @@ import OverlayBoundary from './OverlayBoundary';
 import { collectDemandedKeys, demandByPlugin } from '@/lib/state-demand';
 
 interface PluginServiceLayerProps {
-  /** ALL configured screens (pre-profile-filter) — a provider must publish
+  /** ALL configured screens (pre-profile-filter): a provider must publish
    *  even when every referencing module is on a profile-excluded screen. */
   screens: Screen[];
-  /** This display's rules — their condition keys join the demand set, so a
+  /** This display's rules: their condition keys join the demand set, so a
    *  rule on a never-displayed entity publishes automatically. */
   rules?: DisplayRule[];
 }
@@ -25,7 +25,7 @@ const EMPTY_SETTINGS: Record<string, unknown> = {};
  * shared-state key of that plugin's namespace referenced by any visibility
  * condition or Text-module token on this display.
  *
- * This inverts the `backgroundProvider` flow — instead of the user placing a
+ * This inverts the `backgroundProvider` flow: instead of the user placing a
  * hidden producer module and keeping its entity list in sync with their
  * conditions, referencing a key IS what makes it publish. The provider is a
  * headless React component so the whole plugin runtime (`pluginFetch`,
@@ -38,7 +38,7 @@ const EMPTY_SETTINGS: Record<string, unknown> = {};
  *   an unrelated module (new `screens` identity, same demand) produces an
  *   equal string and the `useMemo` in ProviderMount keeps the same array.
  * - `settings` comes from the store's pluginSettings map. A settings save
- *   does NOT reload bundles — the editor (PluginSettingsSection) and the
+ *   does NOT reload bundles: the editor (PluginSettingsSection) and the
  *   display poll (useLiveConfig's settings diff) push a new map into the
  *   store, preserving object identity for plugins whose settings didn't
  *   change, so only the affected provider re-renders with a new prop.
@@ -100,7 +100,7 @@ function PluginServiceLayer({ screens, rules }: PluginServiceLayerProps) {
 }
 
 /**
- * Rebuilds the keys array only when the joined demand string changes —
+ * Rebuilds the keys array only when the joined demand string changes:
  * string equality short-circuits the useMemo, so an unrelated config edit
  * never hands the provider a new array identity.
  */

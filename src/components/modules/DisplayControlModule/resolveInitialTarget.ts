@@ -8,8 +8,8 @@
  *
  * IMPORTANT INVARIANT: this function never returns the literal string 'self'.
  * Consumers rely on the return value being a concrete dispatch target
- * ('all' | <slug> | undefined) — `dispatchDisplayCommand` will treat 'self'
- * as unresolved and silently route to the legacy queue, which would mask bugs.
+ * ('all' | <slug> | undefined): `dispatchDisplayCommand` will treat 'self'
+ * as unresolved and silently route to the default queue, which would mask bugs.
  */
 export function resolveInitialTarget(
   defaultTarget: string,

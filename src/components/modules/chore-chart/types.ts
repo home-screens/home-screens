@@ -44,7 +44,7 @@ export interface WeekDayData {
   memberAssigned: Record<string, boolean>;
 }
 
-/** A single day in the chore history strip — date plus the day's earned/total fraction. */
+/** A single day in the chore history strip: date plus the day's earned/total fraction. */
 export interface DayEntry {
   date: string;       // YYYY-MM-DD
   dayOfWeek: number;  // 0–6
@@ -62,7 +62,7 @@ export interface DayEntry {
 // ── Constants ──────────────────────────────────────────────────────
 
 /** How many days of chore-completion history to surface (and retain server-side).
- *  Single source of truth — the `/api/chores` PURGE_DAYS and the history strip
+ *  Single source of truth: the `/api/chores` PURGE_DAYS and the history strip
  *  both reference this so they cannot drift. */
 export const CHORE_HISTORY_DAYS = 90;
 
@@ -193,7 +193,7 @@ export function computeDayEntries(
 //
 // Pure functions extracted from useChoreData so the streak / points math
 // is unit-testable and expressed once. Each takes only plain data (no
-// React, no clock) — `date`/`today` are always YYYY-MM-DD strings.
+// React, no clock): `date`/`today` are always YYYY-MM-DD strings.
 
 /** Sum a member's earned vs assigned points across a set of dates. */
 export function computeWeeklyPoints(
@@ -249,7 +249,7 @@ export function computeStreak(
     const assigned = choresOwedBy(chores, memberId, date, completionSet, groups);
 
     if (assigned.length === 0) {
-      // No chores assigned — skip day without breaking streak
+      // No chores assigned: skip day without breaking streak
       sd.setDate(sd.getDate() - 1);
       continue;
     }
@@ -277,7 +277,7 @@ export function computeStreak(
  * Both `ChoreChartModal` (editor, stateful) and `ChoresManageView` (/remote,
  * controlled-by-parent) need the same mutation semantics. They have
  * different state-ownership models, so these helpers are plain array
- * functions rather than a hook — each caller plugs them into its own
+ * functions rather than a hook: each caller plugs them into its own
  * setState / callback flow. An earlier audit found the identical
  * body-inline mutations at two sites that could drift.
  *

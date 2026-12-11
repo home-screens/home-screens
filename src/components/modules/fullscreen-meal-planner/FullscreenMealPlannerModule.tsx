@@ -105,7 +105,7 @@ export default function FullscreenMealPlannerModule({
   // The today, menu-board and next-meal views are authored to fill a 1080
   // canvas at `medium` (see `px` in meal-planner-utils). A larger
   // typographySize, a long dish name or a five-course day can push them past
-  // the canvas, so the rendered stack is measured and shrunk to fit — the
+  // the canvas, so the rendered stack is measured and shrunk to fit: the
   // same loop fullscreen weather uses. The week view is measured too: its
   // seven day rows are a fixed stack, and on a landscape wall (1080 high)
   // they ran past the bottom, with Saturday off the screen and no way to

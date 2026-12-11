@@ -20,7 +20,7 @@ interface IdentitySubtabProps {
 }
 
 /**
- * Display detail "Identity" — name input, read-only ID, and a danger
+ * Display detail "Identity": name input, read-only ID, and a danger
  * zone for removing the display. The ID is intentionally non-editable:
  * changing it would break existing kiosk URLs (`/display/<id>`) and the
  * polling Pi keeps using its original ID until reconfigured.

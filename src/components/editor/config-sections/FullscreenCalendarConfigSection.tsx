@@ -395,7 +395,7 @@ export function FullscreenCalendarConfigSection({ mod, screenId }: { mod: Module
       {/* ── Look: whole-module styling ── */}
       <CalendarGroup label={groups.look}>
         <FullscreenAccentPicker label={t('configSections.fullscreen-calendar.accentColor')} value={c.accentColor} themeAccent={themeAccent} onChange={(v) => set({ accentColor: v })} />
-        {/* Today highlight — the single-day views have no today to highlight */}
+        {/* Today highlight: the single-day views have no today to highlight */}
         {!isSingleDayView && (
           <LabeledSelect
             label={t('configSections.fullscreen-calendar.todayHighlight')}
@@ -421,7 +421,7 @@ export function FullscreenCalendarConfigSection({ mod, screenId }: { mod: Module
           value={effectiveWeatherPlacement(view, c)}
           onChange={(v) => set({ weatherPlacement: v })}
           options={
-            // Each view offers only the placements it can render — driven by
+            // Each view offers only the placements it can render: driven by
             // the same registry the display uses to pick weather surfaces.
             WEATHER_PLACEMENT_OPTIONS.filter((o) => {
               if (o.value === 'off' || o.value === 'header') return true;

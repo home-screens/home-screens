@@ -23,7 +23,7 @@ vi.mock('@/hooks/useFetchData', () => ({
 // The fake responses are plain objects, NOT `new Response(...)`: in this jsdom
 // environment on Node 22 (CI's .node-version), globalThis.Response is jsdom's
 // while Blob is Node's, and consuming the cross-realm body throws
-// "object.stream is not a function" — every 200 tile would land in the
+// "object.stream is not a function": every 200 tile would land in the
 // failure cooldown instead of loading. The store only reads `.ok` and awaits
 // `.blob()`, which is all these fakes implement.
 // jsdom lays nothing out, so the box would measure 0x0 and the grids would be
@@ -172,7 +172,7 @@ describe('RainMapModule tile pipeline', () => {
     await flush();
 
     // Initial pass: one request per tile. The animation loop then ensures the
-    // "next" frame — the same single frame — which must be a no-op while the
+    // "next" frame (the same single frame) which must be a no-op while the
     // cooldown holds instead of re-feeding the rate limiter.
     expect(requestsFor(1100)).toBe(TILES_PER_FRAME);
   });
@@ -185,7 +185,7 @@ describe('RainMapModule tile pipeline', () => {
     await flush();
 
     const beforeNodes = [...document.querySelectorAll('img[src^="blob:"]')] as HTMLImageElement[];
-    // Snapshot src VALUES — reading node.src later would return the mutated
+    // Snapshot src VALUES: reading node.src later would return the mutated
     // (already-swapped) value since the nodes are reused.
     const beforeSrcs = beforeNodes.map((img) => img.src);
     expect(beforeNodes).toHaveLength(TILES_PER_FRAME);
@@ -208,7 +208,7 @@ describe('RainMapModule tile pipeline', () => {
     await flush();
     expect(tileFetches.filter((u) => u.includes('/512/5/')).length).toBe(TILES_PER_FRAME);
 
-    // A drag through zoom 5 must not fetch zoom 5's window — only the value
+    // A drag through zoom 5 must not fetch zoom 5's window, only the value
     // the slider settles on (zoom 4) may load, after the debounce.
     await act(async () => rerender(ui({ zoom: 5 })));
     await act(async () => {
@@ -242,7 +242,7 @@ describe('RainMapModule tile pipeline', () => {
     expect(document.querySelectorAll('img[src^="blob:"]')).toHaveLength(TILES_PER_FRAME);
 
     // A second rain-map joins the screen (editor preview, second module).
-    // Registering its window must not revoke the first instance's tiles —
+    // Registering its window must not revoke the first instance's tiles:
     // pruning is to the union of live windows, not the last caller's window.
     await act(async () => rerender(tree(true)));
     await flush();

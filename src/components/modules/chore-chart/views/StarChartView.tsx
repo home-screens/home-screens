@@ -101,7 +101,7 @@ export function StarChartView({ config, data, width, fontSize }: StarChartViewPr
                   </td>
                   {weekData.map((day) => {
                     const earned = day.memberStars[member.id];
-                    // ISO string compare in local terms — `new Date('YYYY-MM-DD')`
+                    // ISO string compare in local terms: `new Date('YYYY-MM-DD')`
                     // parses as UTC midnight, which marked tomorrow as missed
                     // every evening west of Greenwich.
                     const isPast = day.date < data.today;

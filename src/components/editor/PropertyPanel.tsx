@@ -105,7 +105,7 @@ import {
   TimetableConfigSection,
 } from '@/components/editor/config-sections';
 
-// Shared input classes — single source of truth lives in ui/input-classes.ts
+// Shared input classes: single source of truth lives in ui/input-classes.ts
 import { INPUT_CLASS, NESTED_INPUT_CLASS } from '@/components/ui/input-classes';
 import FieldHint from '@/components/ui/FieldHint';
 export { INPUT_CLASS, NESTED_INPUT_CLASS };
@@ -205,9 +205,9 @@ function PositionSection({ mod, screenId, lock, t }: { mod: ModuleInstance; scre
 }
 
 /**
- * Card Title input. Commits the TRIMMED value on every keystroke — so a tab
+ * Card Title input. Commits the TRIMMED value on every keystroke (so a tab
  * closed mid-edit can never persist padding or a whitespace-only title, and
- * no blur-time write lands outside the undo coalesce window — while a local
+ * no blur-time write lands outside the undo coalesce window) while a local
  * draft keeps the raw text in the input, so typing the space between two
  * words isn't eaten mid-entry. Rendered with key={mod.id} so the draft resets
  * when the selection changes.
@@ -247,7 +247,7 @@ function deriveTitleMode(mod: ModuleInstance, hasOwnTitle: boolean): TitleMode {
   return 'none';
 }
 
-// Some module types render `config.showTitle` only in certain views — the
+// Some module types render `config.showTitle` only in certain views: the
 // per-section Toggles this control replaced each gated on exactly these
 // views, so the picker must too, or "The module's own title" becomes an
 // option that silently does nothing.
@@ -277,7 +277,7 @@ function TitleControl({ mod, screenId, t }: { mod: ModuleInstance; screenId: str
   const hasOwnTitle = moduleHasOwnTitleForView(mod, !!def?.hasOwnTitle);
   const derived = deriveTitleMode(mod, hasOwnTitle);
   // Held locally so clearing the text box mid-edit doesn't yank the box away
-  // (an empty custom title derives as "none"). Reset per module — see the
+  // (an empty custom title derives as "none"). Reset per module, see the
   // key={mod.id} at the call site.
   const [mode, setMode] = useState<TitleMode>(derived);
   const shownMode = mode === 'custom' || derived === 'custom' ? mode : derived;
@@ -381,7 +381,7 @@ function StyleSection({ mod, screenId, t }: { mod: ModuleInstance; screenId: str
   const s = mod.style;
   const set = (updates: Partial<typeof s>) => updateModuleStyle(screenId, mod.id, updates);
   // Plugin components render raw (never inside ModuleWrapper), so the
-  // class-based font weight override cannot reach them — hide the control
+  // class-based font weight override cannot reach them: hide the control
   // rather than show a slider that does nothing.
   const isPlugin = mod.type.startsWith('plugin:');
   // One text-size control for every module, in percent of its normal size
@@ -461,7 +461,7 @@ function StyleSection({ mod, screenId, t }: { mod: ModuleInstance; screenId: str
           {!isPlugin && (
             <div
               // A range input fires no change event when released at its current
-              // position, and the unset thumb parks at 400 — so explicit 400
+              // position, and the unset thumb parks at 400, so explicit 400
               // (flatten to normal) would be unreachable in one gesture without
               // this pointer-up commit.
               onPointerUp={(e) => {
@@ -551,7 +551,7 @@ export const CONFIG_SECTIONS: Record<BuiltinModuleType, ConfigSectionFC> = {
 /**
  * Which display these edits land on, in the panel that shows what is selected.
  * Multi-display only: with one display the answer is never in doubt, and a
- * legacy install must look exactly as it used to.
+ * single-display install must look exactly as it used to.
  */
 function PanelCollapseButton({ onCollapse, t }: { onCollapse?: () => void; t: TranslateFn }) {
   if (!onCollapse) return null;
@@ -629,7 +629,7 @@ export default function PropertyPanel({
   const selectedModule = currentScreen?.modules.find((m) => m.id === selectedModuleId);
   const conditioned = selectedModule ? moduleReadsLiveValues(selectedModule) : false;
   // Only ticks the panel's clock while the selected module actually has
-  // something time-dependent to show — an idle panel shouldn't re-render
+  // something time-dependent to show: an idle panel shouldn't re-render
   // every 60s for a module with no schedule or conditions.
   const householdTimezone = useEditorHouseholdTimezone();
   const now = useWallClock(householdTimezone, 60_000, !!selectedModule?.schedule || conditioned);
@@ -666,7 +666,7 @@ export default function PropertyPanel({
 
   if (!selectedModule || !selectedScreenId || !currentScreen) {
     // With no screen there is nothing for the screen settings or the
-    // background picker to edit, and both render null — leaving the divider
+    // background picker to edit, and both render null: leaving the divider
     // alone in the panel as three unexplained dots.
     const hasScreen = !!currentScreen && !!selectedScreenId;
     return (
@@ -709,7 +709,7 @@ export default function PropertyPanel({
   // Style reaches a module one of two ways: ModuleWrapper's card, or the
   // module applying `style` itself. A `fillsCanvas` module has neither (it
   // paints the whole canvas from its own theme), and neither does a `cardless`
-  // one — display-control does not even accept the prop, so every control in
+  // one: display-control does not even accept the prop, so every control in
   // the section was inert for it. Plugins DO get it: they render raw, but they
   // re-implement the card from `style` themselves, which is why only the
   // class-based weight override is hidden for them (see StyleSection).
@@ -756,7 +756,7 @@ export default function PropertyPanel({
               </a>
             )}
           </div>
-          {/* One plain sentence saying what this module is for — the palette
+          {/* One plain sentence saying what this module is for: the palette
               can only afford it as a tooltip, and here there is room. */}
           {moduleDescription && (
             <p className="mb-2 text-[11px] leading-relaxed text-hs-text-muted">{moduleDescription}</p>
@@ -824,7 +824,7 @@ export default function PropertyPanel({
                   {/* Keyed on the module id. Without it React preserves the
                       boundary instance across module selections (same element
                       position, same type), so `failed` stays true and every
-                      OTHER plugin's settings render the fallback too — clearing
+                      OTHER plugin's settings render the fallback too: clearing
                       only on deselect or a switch to a built-in, which makes it
                       look intermittent and inexplicable. */}
                   <ModuleErrorBoundary
@@ -1149,7 +1149,7 @@ export default function PropertyPanel({
               </div>
             )}
             {(() => {
-              // Plugins that export a stateProvider publish automatically —
+              // Plugins that export a stateProvider publish automatically:
               // the background flag is meaningless for them, so hide the
               // toggle. Instances still flagged (from before the plugin
               // adopted stateProvider) get a hint that they can be deleted,

@@ -11,7 +11,7 @@ import type { ClockViewProps } from './types';
 import { EDITORIAL_SERIF_STACK } from '@/lib/font-registry';
 
 /**
- * Fuzzy clock — warm, conversational time in italic serif typography.
+ * Fuzzy clock: warm, conversational time in italic serif typography.
  * "almost half past two", "quarter to three"
  *
  * Literary and cozy, distinct from the formal "word" view.

@@ -72,7 +72,7 @@ describe('WEATHER_PROVIDERS metadata', () => {
   });
 
   // The SMHI Test button must use Nordic coordinates regardless of the
-  // user's configured location — outside the bbox the API returns 404
+  // user's configured location: outside the bbox the API returns 404
   // and the test would falsely report the integration as broken.
   it('pins SMHI testCoords inside the Nordic coverage area', () => {
     const smhi = WEATHER_PROVIDERS.find((p) => p.id === 'smhi');

@@ -48,7 +48,7 @@ export default function SaveStatus() {
   const loadConfig = useEditorStore((s) => s.loadConfig);
   const remoteChanged = useRemoteConfigWatch();
   // With more than one display registered, "Saved" alone never said which
-  // display the edit landed on — the two displays' screens are both called
+  // display the edit landed on: the two displays' screens are both called
   // "Screen 1".
   const displayName = useEditorStore((s) => {
     const displays = s.config?.displays ?? [];

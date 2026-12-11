@@ -36,7 +36,7 @@ export default function ICloudImportPanel({ selectedDir, onImported, trailing, b
     onImported();
   });
 
-  // Shared Albums also work live, without downloading — worth a pointer,
+  // Shared Albums also work live, without downloading: worth a pointer,
   // since the user may not know the slideshow can play the album directly.
   const showAlbumTip = detectICloudSource(url) === 'album' && !running && !finished;
 

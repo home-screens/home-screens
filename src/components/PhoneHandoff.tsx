@@ -7,7 +7,7 @@ import { useTranslate } from '@/i18n';
 /**
  * The phone visitor's options, shared by the launcher at `/` and the
  * editor's too-narrow screen so the two never drift: the family remote,
- * the kids' chores page (only once a chore chart is on a screen — before
+ * the kids' chores page (only once a chore chart is on a screen, before
  * that it is an empty state a phone cannot act on), and the editor address
  * to carry to a laptop.
  */

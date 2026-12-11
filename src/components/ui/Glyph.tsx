@@ -25,7 +25,7 @@ interface GlyphProps {
  *
  * Emoji render as the text node they always were. A Font Awesome pick renders
  * as an `<i>` carrying the icon font's class, which inherits font-size and
- * color from whatever row it sits in — so a rule icon takes the rule's colour
+ * color from whatever row it sits in, so a rule icon takes the rule's colour
  * and a badge glyph scales with the cell, exactly as the emoji did. A
  * household picture is an `<img>` sized 1em square, so it takes the same
  * space the emoji it replaced did.

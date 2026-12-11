@@ -21,7 +21,7 @@ interface SleepTimelinePreviewProps {
  * segments computed from the enabled schedule windows. Idle dimming has no
  * fixed clock position, so it appears as a legend note rather than a segment.
  * The colors are fixed (not theme tokens) because they depict the physical
- * display — an amber lit panel, a darkened one, and one that is off — and
+ * display (an amber lit panel, a darkened one, and one that is off) and
  * must read identically in the editor's light and dark themes.
  */
 const SEGMENT_CLASSES: Record<TimelineState, string> = {

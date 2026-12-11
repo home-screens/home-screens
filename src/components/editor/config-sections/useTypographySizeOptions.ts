@@ -5,7 +5,7 @@ import { useTranslate } from '@/i18n';
 /**
  * Translates the shared `TYPOGRAPHY_SIZES` table at render time for the
  * fullscreen module dropdowns. Falls back to the English `label` when a key
- * is missing — `t()` returns the raw dotted path on miss (not undefined), so
+ * is missing: `t()` returns the raw dotted path on miss (not undefined), so
  * `result === i18nKey` is the only reliable miss check.
  */
 export function useTypographySizeOptions() {

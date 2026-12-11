@@ -165,7 +165,7 @@ export default function SortableProfileCard({
   // Profiles reference screens by ID, and screens are owned per-display
   // in multi-display mode (every DisplayNode has its own `screens` list).
   // So a profile defined for Kitchen references kitchen.screens, not the
-  // legacy global pool. We follow the editor's `selectedDisplayId` so the
+  // single-display global pool. We follow the editor's `selectedDisplayId` so the
   // screen list and the profile's screen membership both reflect the
   // currently-active display. In single-display mode this resolves to
   // `config.screens` automatically.
@@ -244,7 +244,7 @@ export default function SortableProfileCard({
       style={style}
       className="rounded-lg border border-hs-border-strong bg-hs-hover overflow-hidden"
     >
-      {/* Collapsed header — always visible */}
+      {/* Collapsed header: always visible */}
       <div className="flex items-center gap-2 px-3 py-2.5">
         <button
           type="button"
@@ -370,13 +370,13 @@ export default function SortableProfileCard({
       {/* Expanded body */}
       {isExpanded && (
         <div className="px-4 pb-4 pt-1 space-y-3 border-t border-hs-border-strong/60">
-          {/* Screen selection — sortable included list + available list */}
+          {/* Screen selection: sortable included list + available list */}
           <div>
             <span className="text-xs text-hs-text-muted mb-1.5 block">
               {t('settings.profilesPage.card.screensHeading')}
             </span>
 
-            {/* Included screens — draggable to reorder */}
+            {/* Included screens: draggable to reorder */}
             {includedScreens.length > 0 && (
               <DndContext sensors={screenSensors} collisionDetection={closestCenter} onDragEnd={handleScreenDragEnd}>
                 <SortableContext items={validScreenIds} strategy={verticalListSortingStrategy}>
@@ -397,7 +397,7 @@ export default function SortableProfileCard({
               </DndContext>
             )}
 
-            {/* Available screens — click to add */}
+            {/* Available screens: click to add */}
             {availableScreens.length > 0 && (
               <div className="space-y-1">
                 {includedScreens.length > 0 && (

@@ -27,8 +27,8 @@ export function formatHourLabel(h: number, timeFormat: TimeFormat, locale: strin
 
 /**
  * Vertical offset for an hour-axis label. Labels centre on their hour line,
- * but the first and last lines sit exactly on the grid's clipped edges — the
- * all-day band above, the legend below — so centring there slices the label
+ * but the first and last lines sit exactly on the grid's clipped edges (the
+ * all-day band above, the legend below) so centring there slices the label
  * through the middle. Those two tuck inside the grid instead.
  */
 export function hourLabelShift(index: number, lastIndex: number): string {
@@ -87,7 +87,7 @@ export function timedBlockModel(ev: CalendarEvent, grid: Pick<TimedEventLayout, 
  *
  * Built on `useElementBox`, whose callback ref follows the element. The hand
  * rolled version attached a RefObject inside a mount effect with an empty
- * dependency list — the exact shape that pinned every weather view to 16px
+ * dependency list: the exact shape that pinned every weather view to 16px
  * (c8a8ad6f): the effect runs once, and an element that first appears on a
  * later render is never observed. These four views happen to mount their box
  * unconditionally, so it was latent rather than broken; one conditional
@@ -311,7 +311,7 @@ export function HourLines({ totalHours, hourHeight, hourStart, dimOffHours }: Ho
 interface NowLineProps {
   nowY: number;
   now: Date;
-  /** aria-label for the now line, e.g. "Current time: 3:45 PM" — already localized by the caller. */
+  /** aria-label for the now line, e.g. "Current time: 3:45 PM", already localized by the caller. */
   ariaLabel: string;
 }
 
@@ -354,7 +354,7 @@ interface NowBadgeProps {
   position: 'left' | 'right';
   /** Household time format. */
   timeFormat: TimeFormat;
-  /** Active formatting locale tag (e.g. "en-US") — used for the time label. */
+  /** Active formatting locale tag (e.g. "en-US"): used for the time label. */
   locale: string;
 }
 

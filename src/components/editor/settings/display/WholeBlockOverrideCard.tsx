@@ -15,16 +15,16 @@ interface WholeBlockOverrideCardProps {
   defaultsHref: string;
   /** Human label for the Defaults page (e.g. "Defaults → Sleep"). */
   defaultsLabel: string;
-  /** Banner copy — section-specific (Sleep mentions dim-time exception). */
+  /** Banner copy: section-specific (Sleep mentions dim-time exception). */
   infoCopy: ReactNode;
   isForked: boolean;
   /** Seed the override from current defaults. */
   onFork: () => void;
   /** Clear the override and return to inheriting. */
   onReset: () => void;
-  /** Form body — dimmed via `disabled` when not forked. */
+  /** Form body: dimmed via `disabled` when not forked. */
   children: ReactNode;
-  /** Stable hook for E2E specs — the sleep and alerts cards render identical
+  /** Stable hook for E2E specs: the sleep and alerts cards render identical
    *  "Override for {X}" / "Reset to default" buttons on the same Overrides
    *  subtab, so specs need a container to scope those clicks to. */
   testId?: string;
@@ -39,7 +39,7 @@ interface WholeBlockOverrideCardProps {
  * default from …" footer link when inheriting.
  *
  * Mirrors the pattern that OverrideRow established for per-field
- * overrides — extracting this prevents Sleep and Alerts from drifting
+ * overrides: extracting this prevents Sleep and Alerts from drifting
  * apart when Tailwind classes or copy evolve.
  */
 export default function WholeBlockOverrideCard({

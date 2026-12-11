@@ -10,7 +10,7 @@ import { CLOCK_INFO_LABELS, useClockDateLine, useDateInfoLine } from './use-date
 import type { ClockViewProps } from './types';
 
 /**
- * Split clock — time on the left, date and info on the right,
+ * Split clock: time on the left, date and info on the right,
  * separated by a hairline vertical divider.
  */
 export default function ClockSplitView({ config, format24h, now, time, scaledFontSize, autoFontSize, fitToBox, containerRef, boxWidth }: ClockViewProps) {

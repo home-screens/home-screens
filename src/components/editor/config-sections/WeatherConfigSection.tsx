@@ -88,7 +88,7 @@ export function WeatherConfigSection({ mod, screenId }: { mod: ModuleInstance; s
   ];
   const { config: c, set } = useModuleConfig<Partial<WeatherConfig>>(mod, screenId);
 
-  // What the module renders when the custom label is left empty — shown as the
+  // What the module renders when the custom label is left empty: shown as the
   // input's placeholder so the box previews its own fallback.
   const automaticLabel = useEditorStore((s) => automaticLocationLabel(s.config?.settings));
 

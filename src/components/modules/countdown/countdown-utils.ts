@@ -58,7 +58,7 @@ export function selectCountdownUnits(time: TimeRemaining, precision: CountdownPr
 /**
  * For recurring yearly events, resolve the date to the next occurrence.
  * If the stored month/day has already passed this year, advance to next year.
- * Resolution is at render time — the stored date is never mutated.
+ * Resolution is at render time: the stored date is never mutated.
  *
  * We parse month/day/time directly from the stored date string (not from a
  * Date object) to avoid timezone-dependent extraction. The string contains the
@@ -67,7 +67,7 @@ export function selectCountdownUnits(time: TimeRemaining, precision: CountdownPr
  *
  * When `stayUntilEndOfDay` is true and today's calendar date in the configured
  * timezone matches the recurring event's month/day, we keep this year's date
- * even after the moment has passed — so the event stays visible through the
+ * even after the moment has passed, so the event stays visible through the
  * rest of the day instead of jumping forward to next year.
  */
 export function resolveEventDate(
@@ -97,7 +97,7 @@ export function resolveEventDate(
     return thisYearStr;
   }
 
-  // Already passed this year — but if it's still the same calendar day in the
+  // Already passed this year, but if it's still the same calendar day in the
   // configured timezone and the user opted into "stay until end of day", keep it.
   if (stayUntilEndOfDay) {
     const today = getDatePartsInTZ(now, timezone);
@@ -162,7 +162,7 @@ export function processEvents(
     })
     .filter((event) => showPastEvents || !event.time.past || event.stayingForToday)
     .sort((a, b) => {
-      // Today-but-passed events sort first — they're the most relevant thing on screen the day-of.
+      // Today-but-passed events sort first: they're the most relevant thing on screen the day-of.
       if (a.stayingForToday !== b.stayingForToday) return a.stayingForToday ? -1 : 1;
       if (a.time.past !== b.time.past) return a.time.past ? 1 : -1;
       return a.time.totalMs - b.time.totalMs;

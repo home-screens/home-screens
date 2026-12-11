@@ -39,7 +39,7 @@ interface Props {
   onUnitsChange?: (units: WeatherUnits) => void;
 }
 
-// kind drives styling/role explicitly — don't sniff English prefixes from message.
+// kind drives styling/role explicitly: don't sniff English prefixes from message.
 type StatusKind = 'progress' | 'success' | 'error';
 interface LocationStatus {
   message: string;
@@ -333,7 +333,7 @@ export default function LocationSection({ values, onChange, units, onUnitsChange
     const hadPlace = hasPlace;
     setLocationStatus({ message: t('settings.locationPage.status.detecting'), kind: 'progress' });
 
-    // Browser geolocation requires HTTPS — fall back to IP geolocation on non-secure origins
+    // Browser geolocation requires HTTPS: fall back to IP geolocation on non-secure origins
     if (!navigator.geolocation || window.location.protocol === 'http:') {
       detectViaIP().catch(() => {
         setLocationStatus({
@@ -379,7 +379,7 @@ export default function LocationSection({ values, onChange, units, onUnitsChange
         });
       },
       () => {
-        // Geolocation denied or failed — try IP fallback
+        // Geolocation denied or failed: try IP fallback
         detectViaIP().catch(() => {
           setLocationStatus({
             message: t('settings.locationPage.status.detectFailed'),

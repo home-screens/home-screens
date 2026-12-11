@@ -5,7 +5,7 @@
  * text contrast. That separation is what lets one design ship six looks: the
  * fullscreen theme owns structure (surfaces, borders, text), the sky owns mood.
  *
- * Light and dark theme groups get different gradient sets — a wash that reads
+ * Light and dark theme groups get different gradient sets: a wash that reads
  * as "overcast" on Linen reads as mud on Midnight.
  */
 
@@ -37,7 +37,7 @@ const ICON_SKY: Record<string, SkyCondition> = {
 /**
  * Resolve a sky family from an icon id and daylight state.
  *
- * Precipitation outranks night — rain at 2am should still read as rain — but
+ * Precipitation outranks night (rain at 2am should still read as rain) but
  * night outranks clear and cloudy, because an overcast night still looks like
  * night on a wall display.
  */

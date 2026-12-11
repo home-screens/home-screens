@@ -27,7 +27,7 @@ export function CalendarTitleFilterControl({
   const terms = titleFilter?.terms ?? [];
 
   function commit(nextTerms: string[], nextMode: 'include' | 'exclude' = mode) {
-    // Only collapse to `undefined` when there's truly nothing to remember —
+    // Only collapse to `undefined` when there's truly nothing to remember:
     // an explicit mode pick with no terms yet must survive so the select
     // doesn't silently snap back to 'exclude' before the first term lands.
     onChange(nextTerms.length === 0 && nextMode === 'exclude' ? undefined : { mode: nextMode, terms: nextTerms });

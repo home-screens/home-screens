@@ -34,7 +34,7 @@ export function WeekView({ events, config, style, today, now, anchor, accentColo
   const showWeekNumbers = config.showWeekNumbers ?? false;
   const weekStart = startOfWeek(anchor ?? today, { weekStartsOn: weekStartsOnFor(config.startDay) });
   const daysInWeek = Array.from({ length: 7 }, (_, i) => addDays(weekStart, i));
-  // Scales the header's date furniture only — the day names, the day circles
+  // Scales the header's date furniture only: the day names, the day circles
   // and the badges under them. The event cells below keep their own sizes.
   const dayLabelScale = clampGridDayLabelScale(config.gridDayLabelScale);
   const gridTemplate = gridTemplateFor(config);

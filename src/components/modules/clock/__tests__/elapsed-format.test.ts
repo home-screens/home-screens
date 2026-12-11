@@ -15,7 +15,7 @@ const f = (
 ) => formatElapsed(diffMs, format, precision, locale);
 
 // Intl.DurationFormat landed in Node before it landed in every LTS release
-// still in CI's support matrix — on a runtime that lacks it, formatElapsed
+// still in CI's support matrix: on a runtime that lacks it, formatElapsed
 // correctly falls through to the English fallback path (see the dedicated
 // fallback tests below, which force that path via vi.stubGlobal regardless
 // of the runtime). Assertions on the real localized/capitalized output only
@@ -23,7 +23,7 @@ const f = (
 // of asserting the fallback string, so this file works on any Node version.
 const hasDurationFormat = typeof Intl.DurationFormat === 'function';
 
-describe('formatElapsed — units/auto regression (must match the pre-existing formatter byte-for-byte)', () => {
+describe('formatElapsed: units/auto regression (must match the pre-existing formatter byte-for-byte)', () => {
   it('renders days/hours/minutes for a duration over 1h, omitting seconds', () => {
     const diff = 50 * DAY + 20 * HOUR + 13 * MINUTE + 42 * SECOND;
     expect(f(diff)).toBe('50d 20h 13m');
@@ -55,21 +55,21 @@ describe('formatElapsed — units/auto regression (must match the pre-existing f
   });
 });
 
-describe('formatElapsed — unitsUpper format', () => {
+describe('formatElapsed: unitsUpper format', () => {
   it('renders the same shape as units but with capitalized letters', () => {
     const diff = 50 * DAY + 20 * HOUR + 13 * MINUTE;
     expect(f(diff, 'unitsUpper', 'daysHoursMinutes')).toBe('50D 20H 13M');
   });
 });
 
-describe('formatElapsed — unitsShort format', () => {
+describe('formatElapsed: unitsShort format', () => {
   it('renders the same shape as units but with short-word suffixes, no pluralization', () => {
     const diff = 50 * DAY + 20 * HOUR + 13 * MINUTE;
     expect(f(diff, 'unitsShort', 'daysHoursMinutes')).toBe('50day 20hr 13min');
   });
 });
 
-describe('formatElapsed — colon format', () => {
+describe('formatElapsed: colon format', () => {
   it('zero-pads all segments after the first', () => {
     const diff = 50 * DAY + 20 * HOUR + 13 * MINUTE;
     // Seconds are kept at `auto` for `colon` specifically (see the monotonic
@@ -99,7 +99,7 @@ describe('formatElapsed — colon format', () => {
     expect(f(HOUR, 'colon')).toBe('1:00:00');
 
     // The unit-letter formats are self-describing, so they keep the terser
-    // legacy output — this fix is scoped to `colon`.
+    // legacy output: this fix is scoped to `colon`.
     expect(f(3599 * SECOND, 'units')).toBe('59m 59s');
     expect(f(HOUR, 'units')).toBe('1h 0m');
   });
@@ -123,7 +123,7 @@ describe('formatElapsed — colon format', () => {
   });
 });
 
-describe('formatElapsed — named precision presets: fixed unit sets, shown unconditionally', () => {
+describe('formatElapsed: named precision presets: fixed unit sets, shown unconditionally', () => {
   const diff = 50 * DAY + 20 * HOUR + 13 * MINUTE + 42 * SECOND;
 
   it('days only', () => {
@@ -147,13 +147,13 @@ describe('formatElapsed — named precision presets: fixed unit sets, shown unco
     expect(f(almostFiftyOne, 'units', 'days')).toBe('50d');
   });
 
-  it('shows a preset unit unconditionally even when its value is 0 — no leading-zero suppression', () => {
+  it('shows a preset unit unconditionally even when its value is 0, no leading-zero suppression', () => {
     expect(f(3 * MINUTE, 'units', 'days')).toBe('0d');
     expect(f(3 * MINUTE, 'units', 'daysHours')).toBe('0d 0h');
   });
 });
 
-describe('formatElapsed — words format', () => {
+describe('formatElapsed: words format', () => {
   afterEach(() => {
     vi.unstubAllGlobals();
   });
@@ -178,7 +178,7 @@ describe('formatElapsed — words format', () => {
   });
 });
 
-describe('formatElapsed — wordsTitle format', () => {
+describe('formatElapsed: wordsTitle format', () => {
   afterEach(() => {
     vi.unstubAllGlobals();
   });
@@ -191,7 +191,7 @@ describe('formatElapsed — wordsTitle format', () => {
   it.skipIf(!hasDurationFormat)('passes non-English connectors/punctuation through untouched (de-DE)', () => {
     // German unit words are nouns and arrive from ICU already capitalized, so
     // title-casing must be a byte-level no-op against the plain 'words'
-    // output — any difference means a connector or punctuation part was
+    // output: any difference means a connector or punctuation part was
     // mangled. Comparing the two outputs (same ICU on both sides) keeps this
     // green across ICU data updates, unlike pinning the exact string.
     const diff = 50 * DAY + 20 * HOUR + 13 * MINUTE;

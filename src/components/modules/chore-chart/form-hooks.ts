@@ -29,7 +29,7 @@ import { localDateFromIso } from '@/lib/iso-date';
 /**
  * Shared form state for chore forms.
  *
- * Two near-identical form overlays exist — one tailwind desktop modal in the
+ * Two near-identical form overlays exist: one tailwind desktop modal in the
  * editor (`ChoreChartModal`) and one inline-styled mobile overlay in the
  * remote (`ChoresManageView`). They share every piece of validation, schedule
  * manipulation, and submit logic; only presentation differs. These hooks are

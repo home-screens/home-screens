@@ -49,7 +49,7 @@ export default function PluginAuthSection({
   const [mfaCode, setMfaCode] = useState('');
 
   // Popup (authorization_code) bookkeeping, ref-tracked so unmount can tear
-  // both down — a function-local interval/listener would leak past unmount.
+  // both down: a function-local interval/listener would leak past unmount.
   const popupCloseCheck = useRef<ReturnType<typeof setInterval> | null>(null);
   const popupListener = useRef<((event: MessageEvent) => void) | null>(null);
 

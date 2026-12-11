@@ -9,8 +9,8 @@ import { eventSurface } from '@/lib/calendar-event-surface';
  * any atmosphere layer), its header bar, its accent, and three event blocks
  * painted in its own event style.
  *
- * The two-swatch chip this replaced could not tell Midnight from Horizon —
- * both are "dark background, dark border" — and said nothing at all about how
+ * The two-swatch chip this replaced could not tell Midnight from Horizon (
+ * both are "dark background, dark border") and said nothing at all about how
  * events are drawn, which is the most visible difference between themes.
  *
  * The blocks go through the same `eventSurface` the kiosk paints with, fed

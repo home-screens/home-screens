@@ -1,10 +1,10 @@
 /**
  * Locks the two invariants the Word of the Day module depends on:
  *
- * 1. Seed-list integrity — every locale ships exactly 732 entries
+ * 1. Seed-list integrity: every locale ships exactly 732 entries
  *    (2 × 366, a full two-year cycle), all unique, with valid parts of
  *    speech and non-empty definitions.
- * 2. Selection math — `getWordEntryForDate` is deterministic, never
+ * 2. Selection math: `getWordEntryForDate` is deterministic, never
  *    repeats a word within a cycle, and re-shuffles between cycles so
  *    the word→date pairing doesn't repeat year over year.
  */

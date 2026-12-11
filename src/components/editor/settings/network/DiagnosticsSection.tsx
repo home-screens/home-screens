@@ -112,7 +112,7 @@ export default function DiagnosticsSection() {
       </SettingsSectionHeading>
 
       <div className="bg-hs-card rounded-lg border border-hs-border p-4 space-y-3">
-        {/* Watchdog status — shown when we have a result */}
+        {/* Watchdog status: shown when we have a result */}
         {watchdog !== undefined && (
           <div className="space-y-1">
             <div className="flex items-center gap-2">
@@ -168,7 +168,7 @@ export default function DiagnosticsSection() {
           <p className="text-xs text-hs-danger">{error}</p>
         )}
 
-        {/* Test button — at the bottom so content flows naturally */}
+        {/* Test button, at the bottom so content flows naturally */}
         <div>
           <Button
             variant="secondary"

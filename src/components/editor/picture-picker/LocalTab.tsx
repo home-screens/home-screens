@@ -146,7 +146,7 @@ function DirectorySidebar({
   const t = useTranslate('editor');
   const tCore = useTranslate('core');
   // The directory endpoint counts images only, so its numbers mislead
-  // whenever videos are in view — show them only in the image-only picker.
+  // whenever videos are in view: show them only in the image-only picker.
   const showCounts = mode === 'pick-image';
   return (
     <div className="w-[180px] border-r border-hs-border-strong flex flex-col">
@@ -339,7 +339,7 @@ function MediaGrid({
                 >
                   {item.type === 'video' ? (
                     <>
-                      {/* First frame as the thumbnail — no server-side thumbnailer needed.
+                      {/* First frame as the thumbnail, no server-side thumbnailer needed.
                           The editor session cookie authenticates the metadata fetch. */}
                       <video
                         src={item.url}
@@ -409,7 +409,7 @@ function DirectoryButton({
   depth,
 }: {
   name: string;
-  /** null hides the count (video mode — the endpoint only counts images). */
+  /** null hides the count (video mode: the endpoint only counts images). */
   imageCount: number | null;
   selected: boolean;
   onClick: () => void;

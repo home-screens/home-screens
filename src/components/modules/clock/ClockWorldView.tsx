@@ -9,7 +9,7 @@ import { clockAlignmentStyle } from './alignment';
 import type { ClockViewProps } from './types';
 
 /**
- * World clock — primary local time displayed large on top,
+ * World clock: primary local time displayed large on top,
  * with compact timezone rows below showing up to 3 additional zones.
  */
 

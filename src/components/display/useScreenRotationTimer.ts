@@ -5,7 +5,7 @@ import { useEffect, useState } from 'react';
 interface UseScreenRotationTimerArgs {
   /**
    * Effective rotation duration in ms for the currently-visible screen.
-   * `0` means sticky — the timer will not be scheduled.
+   * `0` means sticky: the timer will not be scheduled.
    */
   durationMs: number;
   onAdvance: () => void;
@@ -24,7 +24,7 @@ interface UseScreenRotationTimerArgs {
 
 /**
  * Owns the lifecycle of the auto-rotation timer for the currently visible
- * screen. One `setTimeout` per screen — it is cleaned up (and a new one
+ * screen. One `setTimeout` per screen: it is cleaned up (and a new one
  * scheduled with the new `durationMs`) whenever `resetKey`, `durationMs`,
  * or `active` changes.
  *
@@ -53,7 +53,7 @@ export function useScreenRotationTimer({
   useEffect(() => {
     if (!active) return;
     if (durationMs <= 0) {
-      setDwellStartedAt(null); // sticky — do not advance automatically
+      setDwellStartedAt(null); // sticky: do not advance automatically
       return;
     }
     setDwellStartedAt(Date.now());

@@ -29,7 +29,7 @@ afterAll(() => {
   vi.unstubAllGlobals();
 });
 
-// jsdom lays out nothing — clientWidth/clientHeight are 0, which drives the
+// jsdom lays out nothing: clientWidth/clientHeight are 0, which drives the
 // fit-to-container base scale negative. Report a viewport the 1080x1920
 // canvas fits into at scale 1, so drag deltas map 1:1 to module pixels.
 const originalClientWidth = Object.getOwnPropertyDescriptor(Element.prototype, 'clientWidth');
@@ -109,13 +109,13 @@ function moduleSize(): { w: number; h: number } {
 }
 
 /**
- * Drags the resize handle by (+80, +60) canvas pixels — both grid-aligned —
+ * Drags the resize handle by (+80, +60) canvas pixels (both grid-aligned)
  * and releases. `trailing` dispatches the click the browser produces when
  * the gesture ends, on the target the browser would pick for it.
  *
  * The fit-to-container scale in jsdom is whatever the stubbed viewport
  * yields (and the canvas normalizes 1080x1920 to its long/short axes), so
- * the screen-space drag delta is derived from the rendered module wrapper —
+ * the screen-space drag delta is derived from the rendered module wrapper:
  * its style width is exactly `size.w * effectiveScale`.
  */
 function dragResizeHandle(
@@ -130,7 +130,7 @@ function dragResizeHandle(
   fireEvent.mouseUp(window);
   if (trailing === 'canvas') {
     // Released away from the handle: the click fires on the nearest common
-    // ancestor of the mousedown and mouseup targets — the canvas div.
+    // ancestor of the mousedown and mouseup targets: the canvas div.
     fireEvent.click(screen.getByTestId('editor-canvas'));
   } else if (trailing === 'handle') {
     // Released over the handle: the click targets the handle and bubbles.

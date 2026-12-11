@@ -62,7 +62,7 @@ export function AgendaView({ events, config, style, today, now, anchor, stepped 
   // agendaShowFinishedToday) crowd out every upcoming row; keep the nearest
   // upcoming events and backfill leftover budget with the most recent
   // finished ones. Without finished rows this is the original slice. (The
-  // fullscreen agenda instead caps finished rows at FINISHED_TODAY_MAX — a
+  // fullscreen agenda instead caps finished rows at FINISHED_TODAY_MAX: a
   // deliberate policy split, noted on both config types.) Memoized so the
   // budget-and-group pass doesn't rebuild on unrelated re-renders (opening
   // the tap-detail overlay); `now` legitimately re-keys it each tick.

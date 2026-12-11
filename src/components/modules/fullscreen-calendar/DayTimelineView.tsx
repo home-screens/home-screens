@@ -124,7 +124,7 @@ export function DayTimelineView({ events, timezone, config, scale, today, anchor
 
   // Day filtering and overlap layout don't depend on the 60s clock tick, so
   // memoize them instead of recomputing on every re-render. Events entirely
-  // outside the hour range are excluded up front — clamping alone would leave
+  // outside the hour range are excluded up front: clamping alone would leave
   // them as degenerate inputs that still occupy an overlap column.
   const { dayEvents, allDayEvs, birthdayEvs, timedEvs, overlapLayout, hiddenStarts, hourSpans } = useMemo(() => {
     const dayEvents = events.filter(ev => isEventOnDay(ev, day, timezone));

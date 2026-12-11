@@ -13,7 +13,7 @@ interface AlertOverlayProps {
   displayState?: 'active' | 'dimmed' | 'asleep';
   /**
    * Measured viewport from ScreenRotator. Alerts scale with the viewport so
-   * they hold a consistent fraction of any display — never with the
+   * they hold a consistent fraction of any display, never with the
    * configured canvas, whose fit factor shrank alerts to unreadability
    * whenever canvas and viewport disagreed.
    */
@@ -35,7 +35,7 @@ const REF_MIN_H = 540;
 /** Banner width as a fraction of the viewport. */
 export const BANNER_WIDTH_FRACTION = 0.86;
 
-/** Minimum dismiss hit target in physical pixels — never scaled down. */
+/** Minimum dismiss hit target in physical pixels, never scaled down. */
 const MIN_TAP_PX = 44;
 
 const TYPE_COLORS: Record<Exclude<DisplayAlert['type'], 'urgent'>, { border: string; icon: string }> = {
@@ -243,12 +243,12 @@ export default function AlertOverlay({ alertSettings, displayState = 'active', v
   ]);
 
   if (!enabled || alerts.length === 0) return null;
-  // Not yet measured — skip the frame rather than flash unscaled banners.
+  // Not yet measured: skip the frame rather than flash unscaled banners.
   if (!viewport || viewport.w <= 0) return null;
 
   const { urgent, banners } = splitAlerts(alerts, maxVisible);
   // A sleeping or dimmed display shows only an urgent bar (which also wakes
-  // it — see useDisplayControl); routine banners wait for an active display.
+  // it, see useDisplayControl); routine banners wait for an active display.
   const active = displayState === 'active';
   if (!active && !urgent) return null;
 

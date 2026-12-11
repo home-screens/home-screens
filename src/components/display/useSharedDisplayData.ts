@@ -67,7 +67,7 @@ export function useSharedDisplayData(
     const needed = new Set<string>();
     // Without a configured location every weather fetch is a guaranteed 400
     // and the modules render LocationRequired anyway, so don't start any
-    // provider poll loops — an empty set makes every weatherUrl() below ''.
+    // provider poll loops: an empty set makes every weatherUrl() below ''.
     if (!hasLocation) return needed;
     // for the event bus
     needed.add(globalProvider);

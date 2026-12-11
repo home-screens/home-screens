@@ -299,7 +299,7 @@ export default function FullscreenPhotoModule({ config, style, timezone, fullscr
     );
   }
 
-  // Cut (never animate) when either neighbor of the transition is a video —
+  // Cut (never animate) when either neighbor of the transition is a video:
   // a transition would run two decoders at once, which Pi hardware can't
   // afford; Ken Burns (a CSS transform on a decoding surface) is skipped too.
   const videoAdjacent = sources.some((s) => s?.type === 'video');

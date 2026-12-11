@@ -7,7 +7,7 @@ import { useFormattingLocale, useTranslate } from '@/i18n';
 import StatusPill from '@/components/ui/StatusPill';
 import type { RegistryPlugin } from '@/types/plugins';
 
-// Inlined from package.json at build time (next.config.mjs) — same pattern as
+// Inlined from package.json at build time (next.config.mjs), same pattern as
 // PluginStorePanel, used to flag versions that need a newer Home Screens.
 const APP_VERSION = process.env.NEXT_PUBLIC_APP_VERSION;
 

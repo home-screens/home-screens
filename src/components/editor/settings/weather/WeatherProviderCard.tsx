@@ -37,7 +37,7 @@ interface Props {
   units: string;
 }
 
-// Discriminated union — pairs a translated label with a kind so CSS branching
+// Discriminated union: pairs a translated label with a kind so CSS branching
 // stays off the message text. `kind: 'idle'` is rendered when no test has run.
 // `detail` is the raw upstream text, shown behind a disclosure so the
 // sentence stays readable.

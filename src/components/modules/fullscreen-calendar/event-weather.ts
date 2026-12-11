@@ -4,7 +4,7 @@ import { parseEventInstant, parseEventWallTime } from '@/lib/calendar-utils';
 /**
  * Weather resolution for the fullscreen calendar's list views: day headers
  * get the daily forecast, event rows get the hourly forecast at the event's
- * own start time — falling back to that day's daily forecast when the start
+ * own start time: falling back to that day's daily forecast when the start
  * is past the provider's hourly horizon (a gap would read as "no weather
  * worth mentioning", which is wrong in exactly the rainy cases that matter).
  *
@@ -57,7 +57,7 @@ export function hourlyForTime(index: HourlyIndex, when: Date): HourlyWeather | n
   return best && Math.abs(best.ms - t) <= HOURLY_MATCH_MS ? best.entry : null;
 }
 
-/** Local YYYY-MM-DD key for a day — ForecastDay.date is date-only in every provider. */
+/** Local YYYY-MM-DD key for a day: ForecastDay.date is date-only in every provider. */
 function dayKey(day: Date): string {
   const pad = (n: number) => String(n).padStart(2, '0');
   return `${day.getFullYear()}-${pad(day.getMonth() + 1)}-${pad(day.getDate())}`;

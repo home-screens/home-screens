@@ -22,7 +22,7 @@ const log = logger('plugin');
  * Wraps the editor store to provide typed config access and a setter
  * that merges partial updates into the module's config.
  *
- * Editor-only — calling from a display component returns empty config
+ * Editor-only: calling from a display component returns empty config
  * and a no-op setter with a console warning.
  *
  * @param moduleId - The module instance ID (from ConfigSection props)
@@ -30,7 +30,7 @@ const log = logger('plugin');
  */
 function useModuleConfig<T = Record<string, unknown>>(moduleId: string, screenId: string): { config: T; set: (updates: Partial<T>) => void } {
   // Both lookups go through getActiveScreens, matching how `updateModule`
-  // writes. Reading the legacy `config.screens` pool while writing display-aware
+  // writes. Reading the single-display `config.screens` pool while writing display-aware
   // meant that on a multi-display install this helper either found nothing (and
   // silently dropped the user's edit) or merged a stale sibling display's config
   // back over the live module.
@@ -116,7 +116,7 @@ export default function PluginGlobalsEditor() {
       // typed optional, so they go away entirely.
       delete window.__HS_SDK__.AccordionSection;
       delete window.__HS_SDK__.useModuleConfig;
-      // startAuth and setPluginSettings must stay *present* on every surface —
+      // startAuth and setPluginSettings must stay *present* on every surface:
       // restore the display no-ops rather than leaving holes a plugin would hit
       // as a TypeError. See DISPLAY_SDK_STUBS.
       Object.assign(window.__HS_SDK__, DISPLAY_SDK_STUBS);
@@ -127,9 +127,9 @@ export default function PluginGlobalsEditor() {
   // values here as the display's ScreenRotator pushes on the wall (a plugin's
   // size-tier logic must not disagree between the editor preview and the
   // wall), so this mirrors the wall's inputs exactly: the per-display path
-  // resolves settings through filterConfigForDisplay — the same pure function
-  // useLiveConfig feeds ScreenRotator — and the legacy path uses the raw
-  // globals, which is what the legacy /display route passes through
+  // resolves settings through filterConfigForDisplay (the same pure function
+  // useLiveConfig feeds ScreenRotator) and the single-display path uses the raw
+  // globals, which is what the single-display /display route passes through
   // unfiltered. Don't swap this for getActiveDimensions: it orients
   // unconditionally and skips the display.settings merge, so it can diverge
   // from the wall in exactly the cases this exists to keep in sync.

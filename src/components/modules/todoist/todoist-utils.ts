@@ -59,7 +59,7 @@ export type DateGroupKey =
 
 export interface TaskGroup {
   /**
-   * Stable identifier — language-agnostic. For date groups one of
+   * Stable identifier: language-agnostic. For date groups one of
    * `DateGroupKey`. For priority groups `'p1'..'p4'`. For project groups
    * the `projectId`. For label groups the raw label string (user data,
    * not translatable) or `'__no_label'`. For `'none'` groupBy: `'all'`.
@@ -294,7 +294,7 @@ export function sortTasks(tasks: TodoistTask[], sortBy: string, timezone?: strin
  * STABLE language-agnostic identifier; `label` is the resolved
  * translated string (or user data for project/label grouping). The
  * optional `t` arg defaults to identity so unit tests and any residual
- * untranslated callers see translation keys verbatim — that lets tests
+ * untranslated callers see translation keys verbatim: that lets tests
  * assert on key shape without wiring a fake translator.
  */
 export function groupTasks(

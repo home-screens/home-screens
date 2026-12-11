@@ -48,9 +48,9 @@ const TIME_INPUT_CLASS =
  * composed by `ScreenSection` (defaults page) and `SleepSubtab` (per-display
  * drill-down) so the two surfaces can't drift apart.
  *
- * The layout groups the three independent behaviors into labeled sections —
+ * The layout groups the three independent behaviors into labeled sections (
  * idle dimming ("when nobody's using it"), the two schedules ("every day at
- * set times"), and the shared dimmed appearance ("while dimmed") — with a
+ * set times"), and the shared dimmed appearance ("while dimmed")) with a
  * 24-hour preview bar up top so the resulting day is visible at a glance. The
  * "while dimmed" fields apply to both the idle and the scheduled dim, which is
  * why they live in their own section instead of under the idle toggle; when
@@ -240,7 +240,7 @@ export default function SleepFormFields({ values, onChange, disabled = false }: 
             {(dimScheduleEnabled || sleepScheduleEnabled) && <HomeTimeHint className="-mt-1.5" />}
 
             {/* The wake-hold applies to both schedule windows, so it shows
-                whenever either schedule is on — waking a dimmed-by-schedule
+                whenever either schedule is on: waking a dimmed-by-schedule
                 display has the same "re-asserts in seconds" problem as a
                 sleeping one. */}
             {(dimScheduleEnabled || sleepScheduleEnabled) && (

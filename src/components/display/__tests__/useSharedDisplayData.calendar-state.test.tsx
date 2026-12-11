@@ -79,12 +79,12 @@ describe('useSharedDisplayData calendar shared state', () => {
     renderHook(() => useSharedDisplayData([], makeSettings()));
     expect(value(K.nextEventInMinutes)).toBe('30');
 
-    // No refetch, no re-render — the interval alone must move the value on.
+    // No refetch, no re-render: the interval alone must move the value on.
     vi.advanceTimersByTime(10 * 60_000);
     expect(value(K.nextEventInMinutes)).toBe('20');
 
     // Once it starts, it stops being "next" and becomes "busy". The
-    // next-event keys go blank but stay PUBLISHED — dropping them would make
+    // next-event keys go blank but stay PUBLISHED: dropping them would make
     // the rule engine swallow the first edge when something is next scheduled
     // (display-rules' newly-known guard).
     vi.advanceTimersByTime(21 * 60_000);
@@ -110,7 +110,7 @@ describe('useSharedDisplayData calendar shared state', () => {
     expect(value(K.busyNow)).toBe('false');
 
     // The household deletes their last calendar. `buildCalendarUrl` returns
-    // '' and useFetchData nulls its payload, so the producer has no values —
+    // '' and useFetchData nulls its payload, so the producer has no values:
     // the keys must not stay frozen at their last reading forever.
     payload.events = [];
     rerender({ settings: makeSourcelessSettings() });
@@ -128,7 +128,7 @@ describe('useSharedDisplayData calendar shared state', () => {
     unmount();
     vi.advanceTimersByTime(10 * 60_000);
     // Frozen at the value published before unmount, not advanced by a leaked
-    // interval (the store is deliberately NOT cleared on unmount — screen
+    // interval (the store is deliberately NOT cleared on unmount: screen
     // rotation must not tombstone keys a live display still owns).
     expect(value(K.nextEventInMinutes)).toBe('30');
   });

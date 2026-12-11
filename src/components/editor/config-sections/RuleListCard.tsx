@@ -38,7 +38,7 @@ export function normalizeRuleName(name: string): string {
   return name.trim().replace(/\s+/g, ' ').toLowerCase();
 }
 
-/** Names another rule in the list already carries, for the uniqueness check —
+/** Names another rule in the list already carries, for the uniqueness check:
  *  normalized (see `normalizeRuleName`) and without the rule being edited
  *  itself. An unnamed rule falls back to its displayed "Rule N" label so a
  *  typed name can't collide with it either. */
@@ -55,7 +55,7 @@ export function otherRuleNames<T extends { name?: string }>(
 /**
  * Which rules are open. Rules collapse one at a time so a list reads as a
  * list, not a wall of forms; a freshly added rule opens expanded so it can be
- * filled in right away. In-memory only — nothing about expansion is saved.
+ * filled in right away. In-memory only: nothing about expansion is saved.
  */
 export function useExpandedRules() {
   const [expanded, setExpanded] = useState<ReadonlySet<string>>(() => new Set());
@@ -76,7 +76,7 @@ export function RuleGroupLabel({ children }: { children: ReactNode }) {
 /** Inline name editor opened by the card's pencil. Commits a trimmed name
  *  (or clears it when empty) on Enter / blur; Escape cancels. A name another
  *  rule in the same list already carries (ignoring case and spacing) is
- *  refused — the editor stays open and says so, nothing is written. */
+ *  refused: the editor stays open and says so, nothing is written. */
 function RuleNameEditor({ initial, otherNames, onCommit, onCancel }: {
   initial: string;
   /** Normalized (see `normalizeRuleName`) names of the other rules in this list. */

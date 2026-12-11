@@ -10,11 +10,11 @@ import { useTranslate } from '@/i18n';
  *
  * The indicator and the action are separate so a mis-click cannot fork or
  * reset a field:
- *   - **Row state** — passive visual cue, never clickable on its own:
+ *   - **Row state**: passive visual cue, never clickable on its own:
  *       default → child control rendered with `disabled: true`,
  *       overridden → child rendered fully interactive with a blue-tinted
  *                    row background.
- *   - **Action button** — explicit "Override" / "Reset to default", in
+ *   - **Action button**: explicit "Override" / "Reset to default", in
  *     the row's top-right.
  *
  * The `defaultsPageHref` lets every help-text link jump back to the
@@ -69,7 +69,7 @@ export default function OverrideRow<T>({
   const t = useTranslate('editor');
   const isOverridden = override !== undefined;
   // The control reads from the override when set, otherwise from the
-  // shared default. We never pass `undefined` down — the child always
+  // shared default. We never pass `undefined` down: the child always
   // sees a renderable value.
   const value = isOverridden ? (override as T) : defaultValue;
   const formattedDefault = formatValue ? formatValue(defaultValue) : String(defaultValue);

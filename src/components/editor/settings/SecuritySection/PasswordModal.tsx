@@ -9,7 +9,7 @@ import { SETTINGS_INPUT_CLASS } from '@/components/ui/input-classes';
 import FieldHint from '@/components/ui/FieldHint';
 import WallsStayLine from './WallsStayLine';
 
-// Status discriminants — kind drives styling/role explicitly so we never
+// Status discriminants: kind drives styling/role explicitly so we never
 // sniff English prefixes from translated messages.
 type ModalStatusKind = 'success' | 'error';
 interface ModalStatus {

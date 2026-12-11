@@ -33,7 +33,7 @@ const EMPTY_PLUGINS: Map<string, LoadedPlugin> = new Map();
  * The header-level answer to "why is this module shown/hidden right now?".
  * States the display's current decision, and when the whenUnknown gate
  * decided it (a key referenced anywhere in the tree is unpublished), says so
- * explicitly with the missing keys — that gate short-circuits before the
+ * explicitly with the missing keys: that gate short-circuits before the
  * tree and is the least intuitive behavior in the system. Renders a neutral
  * "no live data" line when the display hasn't reported recently, never a
  * stale verdict, unless the tree only reads the clock. Exported for tests.
@@ -51,10 +51,10 @@ export function VisibilityOutcomeLine({
 }: {
   visibility: ModuleVisibility;
   states: ReadonlyMap<string, SharedStateEntry> | null;
-  /** When the display last reported — distinguishes "went offline" (say
+  /** When the display last reported: distinguishes "went offline" (say
    *  since when) from "never reported at all" in the neutral line. */
   reportedAt?: number | null;
-  /** Where the live values came from — when 'editor' the values are real but
+  /** Where the live values came from: when 'editor' the values are real but
    *  no display is showing them, so the copy drops the "on the display" claim. */
   source?: SharedStateSource | null;
   /** Unhealthy providers keyed by plugin id, to explain a missing key as an
@@ -174,7 +174,7 @@ export function VisibilityConditionsEditor({
   // anyConditionGated, RulesSection on rules.length, TextConfigSection on
   // referencedKeys.length). Ungated, merely opening this accordion on a module
   // with no conditions started a 5s poll whose GET marks display interest and
-  // arms the display's fast re-report path — taking that display's full status
+  // arms the display's fast re-report path: taking that display's full status
   // POST from 2/min to as much as 12/min while nothing here renders a value.
   const liveState = useEditorSharedState(
     selectedDisplayId,
@@ -206,7 +206,7 @@ export function VisibilityConditionsEditor({
   const householdTimezone = useEditorHouseholdTimezone();
   const now = useConditionClock(visibility?.conditions ?? [], householdTimezone);
 
-  // Mirrors exactly what the config write gate will reject — a safety net on
+  // Mirrors exactly what the config write gate will reject: a safety net on
   // top of the per-field checks, so nothing unsaveable goes unexplained.
   const validationError = useMemo(
     () => validateModuleVisibility(visibility, 'visibility'),

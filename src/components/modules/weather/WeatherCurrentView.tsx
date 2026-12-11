@@ -17,7 +17,7 @@ export default function WeatherCurrentView({ config, forecast, hourly, units, ti
   const showFeelsLike = config.showFeelsLike !== false && current?.feelsLike != null;
 
   // Which rows render, and how many lines the stats row wraps into, decide this
-  // view's height — so it is measured rather than assumed. The key lists every
+  // view's height, so it is measured rather than assumed. The key lists every
   // input that changes the content, so turning a stat back off restores the size.
   const { boxRef, contentRef, fontSize } = useFitFontSize(
     scaledFontSize,

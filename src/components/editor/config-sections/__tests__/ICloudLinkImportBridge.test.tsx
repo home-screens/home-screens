@@ -22,7 +22,7 @@ function Wrapper({ children }: { children: ReactNode }) {
   return <I18nProvider locale="en-US" blob={{ editor: enUSEditor }}>{children}</I18nProvider>;
 }
 
-/** Render the bridge with the video module's props — the config it ships with. */
+/** Render the bridge with the video module's props: the config it ships with. */
 function renderVideoBridge(onSaved: (job: ICloudImportJobStatus) => void) {
   return render(
     <ICloudLinkImportBridge
@@ -92,7 +92,7 @@ describe('ICloudLinkImportBridge', () => {
     await clickSaveAndFinish(view);
 
     expect(view.getByText(/doesn't have any videos/)).toBeTruthy();
-    // onSaved still fires — the caller decides what an empty result means.
+    // onSaved still fires: the caller decides what an empty result means.
     expect(onSaved).toHaveBeenCalledWith(expect.objectContaining({ videoFiles: [] }));
   });
 

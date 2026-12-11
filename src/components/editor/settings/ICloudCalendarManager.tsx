@@ -151,7 +151,7 @@ export default function ICloudCalendarManager({
   const disconnectAccount = useCallback(async (accountId: string) => {
     setDisconnectFailedId(null);
     // Only forget the account (and strip its sources from config) once the
-    // server confirms the credentials are gone — otherwise a failed request
+    // server confirms the credentials are gone, otherwise a failed request
     // silently drops sources while the credentials stay on disk.
     try {
       const res = await editorFetch('/api/icloud/accounts', {

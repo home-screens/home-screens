@@ -15,7 +15,7 @@ interface WeekGridProps {
   savedMeals: SavedMeal[];
   slots: MealSlotType[];
   accentColor: string;
-  /** Time display format for the chip face — comes from shared MealSettings */
+  /** Time display format for the chip face: comes from shared MealSettings */
   timeFormat: TimeFormat;
   selectedMealId: string | null;
   /** The cell whose meal popover is open, drawn as selected. */
@@ -235,7 +235,7 @@ export default function WeekGrid({
 
               return (
                 <div key={`${date}-${slot}`} style={{ display: 'contents' }}>
-                  {/* Day label — only render for the first slot */}
+                  {/* Day label: only render for the first slot */}
                   {slotIdx === 0 && (
                     <div
                       className="py-3 pr-2 border-t border-hs-border flex items-start gap-2"
@@ -318,7 +318,7 @@ export default function WeekGrid({
                             {time && <div className="text-[10px] text-hs-text-faint">{time}</div>}
                           </div>
                         </div>
-                        {/* Time chip — self-anchors via its own positioned wrapper */}
+                        {/* Time chip: self-anchors via its own positioned wrapper */}
                         {editable ? (
                           <MealTimeChip
                             value={serving.value}

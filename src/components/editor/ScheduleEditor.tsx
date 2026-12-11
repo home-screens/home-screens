@@ -37,7 +37,7 @@ export function ScheduleEditor({ schedule, onChange, statusTitle, wording = 'sho
 
   const toggleEnabled = (on: boolean) => {
     if (on) {
-      // Every day, all day — a no-op the user then narrows. Seeding Mon-Fri
+      // Every day, all day: a no-op the user then narrows. Seeding Mon-Fri
       // silently hid weekend content for anyone who only wanted a time window.
       onChange({ daysOfWeek: [...EVERY_DAY] });
     } else {

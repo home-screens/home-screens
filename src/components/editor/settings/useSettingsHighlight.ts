@@ -4,12 +4,12 @@ import { useEffect } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 
 /**
- * Scroll to and briefly pulse the field named by `?highlight=` — the
+ * Scroll to and briefly pulse the field named by `?highlight=`: the
  * destination of a field-level sidebar search result. Several Defaults
  * pages (System, Data, ...) fetch their own data and render a loading
  * placeholder before the real field markup mounts, so the target's
  * `data-field-id` element isn't necessarily in the DOM on the first
- * paint after `router.push` — this polls briefly rather than checking
+ * paint after `router.push`: this polls briefly rather than checking
  * once. Stripped back out of the URL once the pulse finishes so
  * revisiting the page later, or hitting back/forward, doesn't replay it.
  */

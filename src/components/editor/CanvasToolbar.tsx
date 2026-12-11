@@ -101,7 +101,7 @@ export default function CanvasToolbar({
       >
         <ZoomOut className="h-3.5 w-3.5" />
       </button>
-      {/* 1.0 is "as big as the window allows", not "actual size" — reading
+      {/* 1.0 is "as big as the window allows", not "actual size": reading
           "100%" there made zooming in look like going past normal. */}
       <span
         className="min-w-[3.25rem] select-none text-center text-xs tabular-nums text-hs-text-muted"

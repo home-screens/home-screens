@@ -17,7 +17,7 @@ interface AlertsSubtabProps {
 }
 
 /**
- * Alerts card on the per-display Overrides subtab — whole-block override
+ * Alerts card on the per-display Overrides subtab: whole-block override
  * of the shared alert settings from `Defaults → Screen`, mirroring the
  * `SleepSubtab` pattern.
  *
@@ -32,9 +32,9 @@ interface AlertsSubtabProps {
  *
  * The `displayId` prop on `AlertFormFields` is wired so the "Clear
  * alerts" button targets THIS display's command queue
- * (`/api/display/clear-alerts?display=<id>`) rather than the legacy
+ * (`/api/display/clear-alerts?display=<id>`) rather than the default
  * `__default__` queue. Without this, clearing alerts from a per-display
- * Alerts subtab would silently no-op on every adopted Pi — the kind of
+ * Alerts subtab would silently no-op on every adopted Pi: the kind of
  * bug that's painful to debug live.
  */
 export default function AlertsSubtab({ config, display }: AlertsSubtabProps) {

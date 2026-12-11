@@ -27,7 +27,7 @@ vi.mock('next/navigation', () => ({
   useRouter: vi.fn(() => ({ push: mocks.routerPush })),
 }));
 
-// Stable store state object — returning a new object per call triggers
+// Stable store state object: returning a new object per call triggers
 // infinite re-renders via Zustand selector reference-equality bailout.
 const storeState = {
   hostCapabilities: { selfUpdate: true },

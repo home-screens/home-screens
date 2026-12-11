@@ -25,12 +25,12 @@ export default function ModuleWrapper({ style, children, cardRef, underlay }: Mo
   const bc = style.borderColor ?? 'rgba(255, 255, 255, 0.15)';
   const hasBlur = style.backdropBlur > 0;
   // Weight is forced onto descendants via the .module-weight-override rule in
-  // globals.css — plain inheritance never reaches text with its own weight.
+  // globals.css: plain inheritance never reaches text with its own weight.
   // Range-guarded so a hand-edited config can't emit invalid CSS (font-weight
   // 0 would be silently dropped, leaving the class active but inert).
   const fw = style.fontWeight;
   const hasWeight = typeof fw === 'number' && Number.isFinite(fw) && fw >= 100 && fw <= 900;
-  // Whitespace-only titles render nothing — a strip of spaces must not
+  // Whitespace-only titles render nothing: a strip of spaces must not
   // reserve height.
   const title = style.title?.trim() || '';
   const titleFontSize = resolveTitleFontSize(style);
@@ -67,7 +67,7 @@ export default function ModuleWrapper({ style, children, cardRef, underlay }: Mo
   wrapperStyle['--module-ink'] = style.textColor;
 
   // Untitled modules keep the exact original structure (no flex column, no
-  // content box) so every existing screen stays pixel-identical — and the
+  // content box) so every existing screen stays pixel-identical, and the
   // forced-weight class sits on the wrapper itself as it always has. When a
   // title is present, the class moves to the content box instead: the strip
   // is then a sibling outside the override subtree, so titles (and anything
@@ -90,7 +90,7 @@ export default function ModuleWrapper({ style, children, cardRef, underlay }: Mo
           style={{
             // Padded cards give the strip its top/side gap, so it only adds
             // the 8px below. Media modules (image, video, slideshow, iframe)
-            // force the card padding to 0 so content runs edge to edge — the
+            // force the card padding to 0 so content runs edge to edge: the
             // strip must not, so it carries the default card inset itself.
             padding: style.padding > 0 ? '0 0 8px' : `${inset}px ${inset}px 8px`,
             fontSize: `${titleFontSize}px`,

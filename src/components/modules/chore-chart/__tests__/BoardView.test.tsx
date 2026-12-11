@@ -28,7 +28,7 @@ function chore(id: string): ChoreDefinition {
 }
 
 /**
- * A member with `count` chores assigned today — the "heavy day" that shrinks
+ * A member with `count` chores assigned today: the "heavy day" that shrinks
  * ChoreChartModule's fitted font size (see fitChoreFontSize in ../layout.ts).
  */
 function heavyAssignments(id: string, count: number) {
@@ -65,7 +65,7 @@ describe('BoardView row wrapping', () => {
     expect(grid).not.toBeNull();
     expect(grid!.getAttribute('style')).toMatch(/grid-template-rows:\s*repeat\(2,/);
 
-    // Every member's name still renders in full — nothing got dropped.
+    // Every member's name still renders in full: nothing got dropped.
     for (const m of members) {
       expect(container.textContent).toContain(m.name);
     }

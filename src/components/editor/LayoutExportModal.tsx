@@ -59,7 +59,7 @@ export default function LayoutExportModal({ onClose, preSelectedScreenId }: Layo
       name: name.trim() || defaultName,
       description: description.trim() || undefined,
       screenIds: selectedScreenIds.size === screens.length
-        ? undefined // all screens — no need to filter
+        ? undefined // all screens, no need to filter
         : Array.from(selectedScreenIds),
     });
     onClose();

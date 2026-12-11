@@ -46,7 +46,7 @@ export interface PluginInstallPreviewProps {
   verified?: boolean;
   permissions?: PluginPermission[];
   secrets?: PluginSecretDeclaration[];
-  /** When true, the plugin declares a server-side auth adapter — show that the
+  /** When true, the plugin declares a server-side auth adapter: show that the
    *  user will need to connect an account after installing. */
   requiresConnection?: boolean;
   /** When true, render an "External source" amber warning banner. */

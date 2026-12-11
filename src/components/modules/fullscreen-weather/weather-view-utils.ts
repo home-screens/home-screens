@@ -11,14 +11,14 @@ import { formatClockMinutes } from '@/lib/clock-time';
  *
  * Two units, deliberately separate:
  *
- * `s` sizes **type** — font sizes and the icons sitting beside them.
- * `u` sizes **structure** — padding, gaps, chart heights, corner radii.
+ * `s` sizes **type**: font sizes and the icons sitting beside them.
+ * `u` sizes **structure**: padding, gaps, chart heights, corner radii.
  *
  * Collapsing them into one unit (the first cut of this module) made
  * `typographySize` inflate the whole layout rather than just the text: at
  * 2x-large and beyond the stack outgrew the canvas, `useFitScale` shrank
  * everything back, and the rendered hero came out *smaller* than at `large`.
- * Measured 184 / 216 / 248 / 246 / 240px across small..4x-large — the control
+ * Measured 184 / 216 / 248 / 246 / 240px across small..4x-large: the control
  * did nothing above `large`.
  *
  * Keeping them apart also gives `density` real work: it now drives every gap,
@@ -245,7 +245,7 @@ export { hoursWithin };
  * The next 24 hours, widened to 48 when the provider steps every 3 hours
  * (OpenWeatherMap): eight rows on a 1920px-tall canvas is a list swimming in
  * slack, sixteen is a list. A source that simply runs out inside 24 hours is
- * left alone — there is nothing further out to widen into.
+ * left alone: there is nothing further out to widen into.
  */
 export function timelineHours(hourly: HourlyWeather[]): HourlyWeather[] {
   const day = hoursWithin(hourly, 24);
@@ -345,7 +345,7 @@ export const MIN_BAR_PCT = 3;
 /**
  * How many columns apart labels must sit to avoid touching, given the column
  * pitch and the widest label. 1 means every column is labelled. Used by the
- * landscape meteogram, whose 24 columns are ~72px wide on a 1920 canvas —
+ * landscape meteogram, whose 24 columns are ~72px wide on a 1920 canvas:
  * fine at medium type, but a 4x-large "84°" is wider than that.
  */
 export function labelStride(columnPx: number, labelPx: number): number {

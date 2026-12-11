@@ -18,13 +18,13 @@ interface DisplaySubtabProps {
 const DEFAULTS_HREF = settingsHref({ kind: 'defaults', page: 'screen' });
 
 /**
- * Display detail "Display" — the per-display equivalent of the
+ * Display detail "Display": the per-display equivalent of the
  * `Defaults → Display` page. Two sections:
  *
- *   1. **Canvas** (`DisplayCanvasCard`) — `displayWidth`, `displayHeight`,
+ *   1. **Canvas** (`DisplayCanvasCard`): `displayWidth`, `displayHeight`,
  *      `displayTransform`, which live directly on the `DisplayNode`.
  *
- *   2. **Rotation & transitions / Appearance** (`DisplayOverrideFields`) —
+ *   2. **Rotation & transitions / Appearance** (`DisplayOverrideFields`):
  *      every inheritable field, wrapped in `OverrideRow`.
  *
  * Both cards write straight to the store and flush themselves; the parent
@@ -34,7 +34,7 @@ export default function DisplaySubtab({ config, display }: DisplaySubtabProps) {
   const t = useTranslate('editor');
   const tCore = useTranslate('core');
 
-  // Resolve once per render — the banner and every OverrideRow share this label.
+  // Resolve once per render: the banner and every OverrideRow share this label.
   const DEFAULTS_LABEL = defaultsPlaceText(t, tCore, 'screen');
 
   return (

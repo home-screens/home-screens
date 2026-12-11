@@ -5,7 +5,7 @@ import enUSModules from '@/translations/en-US/modules.json';
 import deDEModules from '@/translations/de-DE/modules.json';
 import { lookupKey } from '@/i18n/fallback';
 
-// Build a real translator that walks the en-US `modules.json` dictionary —
+// Build a real translator that walks the en-US `modules.json` dictionary:
 // keeps the assertions tied to the shipped strings (not synthetic test data),
 // so any en-US wording change has to be reflected in the dictionary AND the
 // tests rather than only the helper.
@@ -16,8 +16,8 @@ const t: TranslateFn = (key, vars) => {
 
 // Same translator wrapper bound to the de-DE modules dictionary. Used by
 // the de-DE describe block to prove that:
-//   1. `halfPast` reads "halb drei" (= 2:30, *next* hour) — Critical #1.
-//   2. Compound minutes use "ein…" not "eins…" — Critical #2.
+//   1. `halfPast` reads "halb drei" (= 2:30, *next* hour). Critical #1.
+//   2. Compound minutes use "ein…" not "eins…". Critical #2.
 const tDe: TranslateFn = (key, vars) => {
   const value = lookupKey(deDEModules as unknown as Dictionary, key, vars, 'de-DE');
   return value ?? key;
@@ -87,7 +87,7 @@ describe('timeToWords', () => {
 // ── timeToFuzzy ──────────────────────────────────────────────────────
 
 describe('timeToFuzzy', () => {
-  // Bucket boundaries — each test verifies the exact edge of a range
+  // Bucket boundaries: each test verifies the exact edge of a range
 
   it(':00–:02 → "X o\'clock"', () => {
     expect(timeToFuzzy(t, 3, 0)).toBe("three o'clock");
@@ -190,7 +190,7 @@ describe('timeToFuzzy', () => {
 //      rather than the next.
 //   2. Compound minutes (21, 31, 41, 51) must use "ein" not "eins" in
 //      the ones slot. The pre-fix `hourWord` lookup produced
-//      "einsundzwanzig" — which sounds like a typo to a German speaker.
+//      "einsundzwanzig", which sounds like a typo to a German speaker.
 // Both nets walk the de-DE dictionary the same way the production
 // I18nProvider would, so a regression in either the JSON or the helper
 // surfaces here.
@@ -240,7 +240,7 @@ describe('timeToWords (de-DE)', () => {
     expect(timeToWords(tDe, 1, 0)).toBe('Es ist eins Uhr');
   });
 
-  it('8:01 — minute "1" stands alone (digit-only), so it uses "eins"', () => {
+  it('8:01, minute "1" stands alone (digit-only), so it uses "eins"', () => {
     // Minutes 1–9 go through the digit-only path which reads
     // `clock.word.hours.<n>` (the standalone form). German minute "1"
     // therefore reads "eins" here, NOT "ein". This is the convention

@@ -23,7 +23,7 @@ export interface ViewTitleCtx {
   t: TranslateFn;
   locale: string;
   config: FullscreenCalendarConfig;
-  /** Module pixel width — the schedule view auto-fits its column count from it. */
+  /** Module pixel width: the schedule view auto-fits its column count from it. */
   scaleWidth: number;
 }
 
@@ -46,7 +46,7 @@ export interface ViewTraits {
   isTimeGrid: boolean;
   /** Scrolling list shape (countdown / progress / empty-day-text settings apply). */
   isListView: boolean;
-  /** People as rows — driven by Settings > Calendar > People. */
+  /** People as rows: driven by Settings > Calendar > People. */
   isPersonView: boolean;
   /** Today is the whole board: no today highlight or weekend shade to configure. */
   isSingleDay: boolean;
@@ -90,7 +90,7 @@ export function rollingRangeTitle(today: Date, weeks: number, locale: string): s
   return formatDayRange(start, addDays(start, weeks * 7 - 1), locale);
 }
 
-/** The schedule view's resolved first column and column count — the same
+/** The schedule view's resolved first column and column count: the same
  *  numbers the view itself derives, shared by its title and legend window. */
 function scheduleGeometry(today: Date, anchor: Date, config: FullscreenCalendarConfig, scaleWidth: number): { start: Date; count: number } {
   return {
@@ -230,7 +230,7 @@ export function resolveWeatherPlacement(
 /**
  * The placement a given view actually renders. Placements carry across view
  * switches (the module keeps one config), so a value the current view has no
- * surface for must degrade to the header pill — never to nothing: "I picked
+ * surface for must degrade to the header pill, never to nothing: "I picked
  * a weather option and weather vanished" is the failure mode this prevents.
  * The stored config is untouched; switching back restores the richer
  * placement.

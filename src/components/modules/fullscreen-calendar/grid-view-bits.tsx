@@ -206,7 +206,7 @@ export function GridCellBody({ day, notes, dayEvents, maxEvents, showMonthName =
         );
       })}
 
-      {/* Birthdays — bold name-first text, no bar/dot */}
+      {/* Birthdays: bold name-first text, no bar/dot */}
       {birthdayEvs.map(ev => {
         const color = ev.calendarColor ?? '#EC4899';
         const age = birthdayAge(ev.birthYear, day.getFullYear());
@@ -356,7 +356,7 @@ export function GridDayCell({ column, isWeekend, opacity, now, ...body }: GridDa
         background: dayCellFill(isToday, showTodayBg, isWeekend, config)
           ?? (hasBirthday
             // Cell-level "a birthday is here" signal, not any one
-            // kid's color — a fixed tint avoids picking one
+            // kid's color: a fixed tint avoids picking one
             // source's color arbitrarily when several birthdays
             // land on the same day.
             ? eventBg('#EC4899', scale.isDark ? 0.16 : 0.10, scale.isDark)

@@ -39,7 +39,7 @@ export default function LayoutImportModal({
 
   const { metadata, screens, visual } = layout;
 
-  // Dimension mismatch check — compare against the currently-selected
+  // Dimension mismatch check: compare against the currently-selected
   // display's dimensions so a landscape layout imported into a portrait
   // display correctly warns about the aspect ratio mismatch.
   const activeDims = config

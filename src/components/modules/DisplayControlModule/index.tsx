@@ -26,7 +26,7 @@ export interface DisplayControlModuleProps {
   /** Optional injection for tests; normal usage reads from config. */
   availableDisplays?: DisplayDescriptor[];
   /** Authoritative render-as display id, threaded down from ScreenRenderer.
-   *  Preferred over the URL-based useDisplayId() because the legacy /display
+   *  Preferred over the URL-based useDisplayId() because the bare /display
    *  route renders multi-display main inline without redirecting, so
    *  usePathname() returns "/display" rather than "/display/<id>" for that case. */
   renderDisplayId?: string;

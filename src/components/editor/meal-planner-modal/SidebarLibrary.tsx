@@ -34,7 +34,7 @@ export default function SidebarLibrary({
   const [search, setSearch] = useState('');
   const [filter, setFilter] = useState<LibraryFilter>('all');
 
-  // Library filter pill labels — re-uses tag translations for the tag-named
+  // Library filter pill labels: re-uses tag translations for the tag-named
   // filters so "Quick"/"Schnell"/etc. stay consistent across the modal.
   const filterLabelMap = useMemo<Record<LibraryFilter, string>>(
     () => ({

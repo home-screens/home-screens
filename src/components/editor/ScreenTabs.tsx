@@ -51,7 +51,7 @@ export default function ScreenTabs() {
     count: openersOf(screens, screenId).length,
   });
   // Screen operations target the currently-selected display's screens.
-  // In legacy single-display mode this resolves to the global screen pool.
+  // In single-display mode this resolves to the global screen pool.
   const screens = config ? getActiveScreens(config, selectedDisplayId) : [];
   const { editingId, editValue, setEditValue, beginEditing, commitRename, cancelEditing } =
     useTabRename(screens, updateScreen);
@@ -78,7 +78,7 @@ export default function ScreenTabs() {
     editingId,
   });
 
-  // DnD sensors — 8px distance constraint prevents drag from interfering with click/scroll
+  // DnD sensors: 8px distance constraint prevents drag from interfering with click/scroll
   const sensors = useSortableSensors(8);
 
   // Close dropdowns on any press outside them (capture phase, so a sibling
@@ -232,7 +232,7 @@ export default function ScreenTabs() {
         <ScreenSearch />
       </div>
 
-      {/* Add screen dropdown — fixed position to escape overflow-hidden parents */}
+      {/* Add screen dropdown: fixed position to escape overflow-hidden parents */}
       {addMenuPos && (
         <div
           ref={addMenuRef}

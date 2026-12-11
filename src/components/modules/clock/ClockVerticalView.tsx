@@ -7,7 +7,7 @@ import { clockAlignmentStyle } from './alignment';
 import type { ClockViewProps } from './types';
 
 /**
- * Vertical clock — each digit of the time stacked on its own line.
+ * Vertical clock: each digit of the time stacked on its own line.
  * Tall, narrow, architectural feel. Works beautifully in sidebar layouts.
  *
  * Sizes itself to fit the container rather than scaling with scaledFontSize,

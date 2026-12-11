@@ -57,7 +57,7 @@ export interface CollapsedReport {
  * Two chromium tabs at the same URL produce two distinct `clientId`s but
  * obviously come from the same machine at the same resolution, so they
  * should display as one row with a "(×2)" badge rather than two
- * identical-looking entries. Dimensions alone isn't enough to collapse —
+ * identical-looking entries. Dimensions alone isn't enough to collapse:
  * we want to keep "two different devices" distinct when they happen to
  * match resolution, so the source IP is part of the key.
  *
@@ -410,7 +410,7 @@ function DisplayForm({ initial, prefilledId, prefilledViewport, onCancel, onSubm
  * for those changes.
  *
  * The Add / Adopt paths stay inline because `PerDisplayPage` doesn't
- * have an entry point for creating or adopting displays — that flow
+ * have an entry point for creating or adopting displays: that flow
  * only makes sense on an index page. The unadopted section and the
  * multi-reporter warning are also preserved since they're the primary
  * reason this page still has any mutating affordances at all.
@@ -463,7 +463,7 @@ export default function DisplaysIndexPage() {
   /**
    * Run a local mutation and immediately persist it to disk. Display CRUD
    * auto-saves (unlike profiles, which use a separate Save button) because
-   * the user's mental model is "I added this display, now it exists" — and
+   * the user's mental model is "I added this display, now it exists", and
    * anything less means a navigation to `/display/<id>` reads stale config
    * from disk and hits DisplayNotFound even though the UI shows success.
    */
@@ -491,7 +491,7 @@ export default function DisplaysIndexPage() {
 
   /**
    * Open a display's per-display detail page. Single source of truth for
-   * editing name / resolution / rotation / screens — all the affordances
+   * editing name / resolution / rotation / screens: all the affordances
    * that used to live as inline buttons on each row.
    */
   const openDisplay = (id: string) => {
@@ -574,7 +574,7 @@ export default function DisplaysIndexPage() {
       {/* A hub with one display has no card to open, so its walls are listed here. */}
       {displays.length === 0 && <WallsBlock walls={walls} displayId={null} onRemove={removeWall} className="mb-5" />}
 
-      {/* Registered displays — 2-column card grid, or first-visit explainer */}
+      {/* Registered displays: 2-column card grid, or first-visit explainer */}
       {displays.length > 0 ? (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-3 mb-5">
           {displays.map((display) => (
@@ -591,7 +591,7 @@ export default function DisplaysIndexPage() {
       ) : (
         !adding && (
           // First-visit explainer. We deliberately keep this card visually
-          // heavier than the old one-liner — a new user lands here with no
+          // heavier than the old one-liner: a new user lands here with no
           // context, and the opt-in step (Add display → auto-bootstrap of
           // "Main") is irreversible enough that it deserves a paragraph of
           // reassurance rather than a single neutral-500 line.
@@ -657,7 +657,7 @@ export default function DisplaysIndexPage() {
         </div>
       )}
 
-      {/* Unadopted — unchanged from the mockup, which renders this block
+      {/* Unadopted: unchanged from the mockup, which renders this block
           identically to the current implementation. */}
       {unadopted.length > 0 && (
         <Notice tone="warning" icon={Monitor} title={t('settings.displaysIndex.unadoptedWaiting', { count: unadopted.length })}>
@@ -776,7 +776,7 @@ export default function DisplaysIndexPage() {
  *   | 1920×1080 · normal · 4 screens · 192.168.…    |
  *   +------------------------------------------------+
  *
- * The entire card is a button — clicking it navigates to
+ * The entire card is a button: clicking it navigates to
  * `?section=display&id=<id>&subtab=overview`. Main gets a subtle blue
  * ring so the user can pick it out at a glance. Multi-reporter cards
  * get a warning strip below the metadata row.
@@ -806,7 +806,7 @@ function DisplayCard({
   const lastSeen = heartbeat?.lastSeen ?? null;
   // Only the two states the user can or should act on get a chip here. A
   // display that is up to date, still settling in, or simply not running the
-  // reporter has nothing worth spending a line of the card on — the detail
+  // reporter has nothing worth spending a line of the card on: the detail
   // page carries the full story.
   const software = resolveDisplaySoftwareState(heartbeat?.displaySoftware, hubVersion);
   const oriented = display.displayWidth && display.displayHeight

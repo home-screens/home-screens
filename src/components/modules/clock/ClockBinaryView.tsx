@@ -7,7 +7,7 @@ import { clockAlignmentStyle } from './alignment';
 import type { ClockViewProps } from './types';
 
 /**
- * BCD (Binary-Coded Decimal) clock — each decimal digit of hours, minutes,
+ * BCD (Binary-Coded Decimal) clock: each decimal digit of hours, minutes,
  * and seconds is rendered as a column of binary dots.
  *
  * Column bit counts are optimised for the value range of each digit:

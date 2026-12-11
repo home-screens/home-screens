@@ -1,8 +1,8 @@
 /**
  * Sizing model for the Display Control widget.
  *
- * Every number the layouts render — padding, gaps, corner radius, icon, type,
- * slider — is derived here from the measured box. Nothing is authored at a
+ * Every number the layouts render (padding, gaps, corner radius, icon, type,
+ * slider) is derived here from the measured box. Nothing is authored at a
  * fixed wall size, because the widget is placed at anything from a 170x130
  * corner badge to a full-screen panel, and a fixed 36px icon with a 24px label
  * simply does not fit the small end (it needed roughly a quarter of a

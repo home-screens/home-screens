@@ -26,7 +26,7 @@ import { wallsShowing } from '@/components/editor/settings/display/WallsPanels';
  * working link rather than describe one.
  *
  * The display has to be named, because commands are queued per display and a
- * link that names nobody lands in the legacy queue that only an install with
+ * link that names nobody lands in the default queue that only an install with
  * no `displays` list ever drains. Once displays are registered, every one of
  * them polls its own queue, the main display included: `/display` hands
  * `findMainDisplay`'s id to the rotator. So the example targets that same

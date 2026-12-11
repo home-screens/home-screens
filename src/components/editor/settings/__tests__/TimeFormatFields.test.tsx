@@ -4,10 +4,10 @@
  * Save-flow contract test for `<TimeFormatFields>`.
  *
  * Changing the time-format picker must stage the change in the store and
- * flush it to disk — and nothing else:
+ * flush it to disk, and nothing else:
  *
- *   1. `updateSettings({ timeFormat: … })` — stage the change in store
- *   2. `await saveConfig()`                  — flush to disk
+ *   1. `updateSettings({ timeFormat: … })`: stage the change in store
+ *   2. `await saveConfig()`: flush to disk
  *
  * Unlike the language picker (see `LanguageFields.test.tsx`), a time-format
  * change affects only client-rendered module content, not server-rendered
@@ -31,11 +31,11 @@ import React from 'react';
 const mocks = vi.hoisted(() => ({
   updateSettings: vi.fn(),
   saveConfig: vi.fn(async () => {}),
-  // Asserted NOT to fire — see the header comment: unlike the language
+  // Asserted NOT to fire, see the header comment: unlike the language
   // picker, a time-format change must not trigger a router refresh.
   refresh: vi.fn(),
   // The mock below replaces `useEditorStore` wholesale, so no selector /
-  // `useSyncExternalStore` machinery runs — this object only needs to
+  // `useSyncExternalStore` machinery runs: this object only needs to
   // satisfy what the component destructures.
   storeState: {
     config: { settings: { timeFormat: '24h' } },
@@ -55,7 +55,7 @@ vi.mock('next/navigation', () => ({
 }));
 
 // Import after mocks are registered so the module sees the mocked deps.
-// The real `@/i18n` is used (no mock needed — the component touches none of
+// The real `@/i18n` is used (no mock needed: the component touches none of
 // its mutable exports), with the component wrapped in `<I18nProvider>` and
 // the real en-US editor dictionary so `getByLabelText` resolves against the
 // actual shipped strings.

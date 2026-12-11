@@ -25,7 +25,7 @@ import { useLayoutLockNoticeStore } from '@/stores/layout-lock-notice-store';
 
 // Memoized: this renders the real module component (animations, canvases,
 // videos), and the canvas re-renders on every shared-state poll and clock
-// tick — none of which may reset module-internal state.
+// tick: none of which may reset module-internal state.
 export const ModulePreview = memo(function ModulePreview({ mod, source }: { mod: ModuleInstance; source: ModuleDataSource }) {
   // `modules`, not `editor`: the crash fallback is the same string the display
   // shows, and it belongs beside `common.pluginNeeded`.
@@ -89,9 +89,9 @@ export default function DraggableModule({
   dataSource: ModuleDataSource;
   now: ScheduleClock;
   /** Fresh shared-state snapshot from the selected display, or null when the
-   *  display hasn't reported recently — the condition badge stays neutral. */
+   *  display hasn't reported recently: the condition badge stays neutral. */
   verdictStates?: ReadonlyMap<string, SharedStateEntry> | null;
-  /** Where the live values came from — an 'editor' source drops the "on the
+  /** Where the live values came from: an 'editor' source drops the "on the
    *  display" claim from the met/unmet badge tooltip. */
   source?: SharedStateSource | null;
 }) {

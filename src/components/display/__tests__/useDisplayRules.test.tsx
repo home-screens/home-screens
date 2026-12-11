@@ -10,8 +10,8 @@ import { useDisplayRules } from '../useDisplayRules';
  * Integration of the rule engine with the real shared-state store through
  * the useDisplayRules hook: publishes must fire takeovers with no clock
  * tick, timers must release `for`-mode takeovers, and manual release must
- * win over a still-true condition. (Pure firing semantics — edges,
- * cooldown, priority — are covered in src/lib/__tests__/display-rules.test.ts.)
+ * win over a still-true condition. (Pure firing semantics (edges,
+ * cooldown, priority) are covered in src/lib/__tests__/display-rules.test.ts.)
  */
 
 const KEY = 'plugin:test-widget:doorbell';
@@ -48,7 +48,7 @@ describe('useDisplayRules', () => {
     const { result } = renderHook(() => useDisplayRules(rules, screens));
     expect(result.current.takeoverScreen).toBeNull();
 
-    // Baseline publish (off) then the edge — fires with no timer advance.
+    // Baseline publish (off) then the edge: fires with no timer advance.
     act(() => sharedStateStore.publish(KEY, 'off'));
     expect(result.current.takeoverScreen).toBeNull();
     act(() => sharedStateStore.publish(KEY, 'on'));
@@ -82,12 +82,12 @@ describe('useDisplayRules', () => {
     act(() => sharedStateStore.publish(KEY, 'on'));
     expect(result.current.takeoverScreen?.id).toBe('cameras');
 
-    // Condition clears 2s in — inside the 5s min hold, still pinned.
+    // Condition clears 2s in: inside the 5s min hold, still pinned.
     act(() => { vi.advanceTimersByTime(2_000); });
     act(() => sharedStateStore.publish(KEY, 'off'));
     expect(result.current.takeoverScreen?.id).toBe('cameras');
 
-    // Min hold elapses — the deadline timer releases it.
+    // Min hold elapses: the deadline timer releases it.
     act(() => { vi.advanceTimersByTime(4_000); });
     expect(result.current.takeoverScreen).toBeNull();
   });
@@ -102,7 +102,7 @@ describe('useDisplayRules', () => {
     act(() => result.current.releaseActiveTakeover());
     expect(result.current.takeoverScreen).toBeNull();
 
-    // Condition unchanged (still true) — the rule must not reassert.
+    // Condition unchanged (still true): the rule must not reassert.
     act(() => { vi.advanceTimersByTime(60_000); });
     act(() => sharedStateStore.publish(KEY, 'on'));
     expect(result.current.takeoverScreen).toBeNull();

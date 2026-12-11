@@ -64,7 +64,7 @@ afterEach(() => {
 describe('useAuthImage', () => {
   it('holdPrevious false returns undefined while a changed src loads, never the stale blob', async () => {
     // Regression: the incoming slide layer becomes active the moment its src
-    // changes — serving the PREVIOUS src's blob during the fetch made every
+    // changes: serving the PREVIOUS src's blob during the fetch made every
     // rotation briefly flash the photo from two advances back.
     const resolveA = deferredResponse();
     const { result, rerender } = renderHook(
@@ -86,7 +86,7 @@ describe('useAuthImage', () => {
 
   it('holds the previous image by default while a changed src loads', async () => {
     // The screen background is a lone <img> its caller unmounts when this
-    // returns nothing — dropping to undefined mid-swap flashed the screen
+    // returns nothing: dropping to undefined mid-swap flashed the screen
     // black on every background rotation.
     const resolveA = deferredResponse();
     const { result, rerender } = renderHook(

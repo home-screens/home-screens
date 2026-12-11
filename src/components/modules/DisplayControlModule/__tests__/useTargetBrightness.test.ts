@@ -7,7 +7,7 @@ const displays = [
 ];
 
 describe('targetKeys', () => {
-  it('reads the legacy heartbeat when no displays are registered', () => {
+  it('reads the default queue heartbeat when no displays are registered', () => {
     expect(targetKeys(undefined, undefined, [])).toEqual([LEGACY_KEY]);
     expect(targetKeys('all', undefined, [])).toEqual([LEGACY_KEY]);
   });

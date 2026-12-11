@@ -56,7 +56,7 @@ export function TodayView({ config, data, timezone, fontSize }: TodayViewProps) 
   const tCore = useTranslate('core');
   const locale = useFormattingLocale();
   // `tzNow` is a "shifted" Date whose local-time methods (getHours, getDay…)
-  // reflect the configured IANA timezone — used by `getCurrentTimeOfDay`
+  // reflect the configured IANA timezone: used by `getCurrentTimeOfDay`
   // which reads `getHours()`. `formatDateInTZ` does its own zone shift via
   // `Intl.DateTimeFormat`, so it must receive a real UTC instant; passing
   // `tzNow` would shift twice and yield the wrong weekday near midnight.

@@ -8,16 +8,16 @@ import { stripMediaToken, mediaTokenExpiryMs } from '@/lib/media-url';
  * Shared <video> render path hardened for unattended kiosks. A stalled video
  * never fires `ended` and would freeze a display forever with nobody there to
  * click, so completion is belt-and-suspenders: `ended`, `error`, a stall grace
- * timer, and a hard max-duration cap all funnel into one idempotent finish —
+ * timer, and a hard max-duration cap all funnel into one idempotent finish:
  * "skip and move on" beats "wait and hope" everywhere.
  *
- * No transition styles on purpose: video slides always cut, never fade —
- * crossfading would run two decoders at once, which Pi hardware can't afford.
+ * No transition styles on purpose: video slides always cut, never fade.
+ * Crossfading would run two decoders at once, which Pi hardware can't afford.
  */
 
 const STALL_GRACE_MS = 10_000;
 
-/** Swap to a fresh token this long before the held one expires — must exceed
+/** Swap to a fresh token this long before the held one expires: must exceed
  *  the list re-poll cadence (10 min) so a replacement always arrives first. */
 const TOKEN_REFRESH_MARGIN_MS = 30 * 60_000;
 
@@ -30,7 +30,7 @@ export interface VideoLayerProps {
   /** False in the editor preview: poster frame only, never playing. */
   autoPlay: boolean;
   objectFit?: React.CSSProperties['objectFit'];
-  /** Default true — unmuted playback additionally needs the kiosk launcher flag. */
+  /** Default true: unmuted playback additionally needs the kiosk launcher flag. */
   muted?: boolean;
   loop?: boolean;
   /**
@@ -49,7 +49,7 @@ export interface VideoLayerProps {
   maxDurationMs?: number;
   /**
    * Fired once per activation on `ended`, decode/network error, a stall
-   * lasting past the grace window, or the max-duration cap — whichever comes
+   * lasting past the grace window, or the max-duration cap: whichever comes
    * first. When omitted, finishing pauses the video instead.
    */
   onEnded?: () => void;
@@ -72,7 +72,7 @@ export default function VideoLayer({
   const posterUrl = useAuthImage(posterSrc);
 
   // List endpoints re-mint the `mt` token on every poll, so `src` churns even
-  // when the asset is unchanged — and any src swap aborts the decoder and
+  // when the asset is unchanged, and any src swap aborts the decoder and
   // restarts playback from frame 0. Hold the current src across token-only
   // changes; adopt the incoming one only when the asset itself changed or the
   // held token is close enough to expiry that Chromium's next range request

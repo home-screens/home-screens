@@ -166,7 +166,7 @@ describe('formatDueDate in the household zone', () => {
 
 // ── formatDueDate ────────────────────────────────────────────────────
 //
-// `t` is required — every production call site threads a translator. Tests
+// `t` is required: every production call site threads a translator. Tests
 // pass `identityT` to assert on the translation-key shape the helper
 // resolves through (plus placeholder substitution for `{count}` / `{time}`).
 
@@ -300,7 +300,7 @@ describe('formatDueDate', () => {
     const due = { date: '2025-06-15', datetime: '2025-06-15T00:00:00', isRecurring: false };
     const result = formatDueDate(due, new Date(), identityT, { locale: 'en-US' });
     // identityT returns the bare key; the time placeholder is what we
-    // care about here — assert the underlying formatter still emits 12:00 AM.
+    // care about here: assert the underlying formatter still emits 12:00 AM.
     expect(result.text).toBe('todoist.dueDate.todayAtTime');
   });
 
@@ -310,7 +310,7 @@ describe('formatDueDate', () => {
 
     const due = { date: '2025-06-18', datetime: null, isRecurring: false }; // Wednesday
     const result = formatDueDate(due, new Date(), identityT, { locale: 'de-DE' });
-    // ICU's de-DE short weekday for Wed is typically "Mi." — match the
+    // ICU's de-DE short weekday for Wed is typically "Mi.": match the
     // prefix to stay tolerant of ICU version drift.
     expect(result.text.toLowerCase()).toMatch(/^mi/);
   });

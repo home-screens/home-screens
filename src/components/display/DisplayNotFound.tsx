@@ -27,18 +27,18 @@ const AUTO_RECOVER_MS = 60_000;
  * Rendered when a display loads `/display/<id>` for an ID that does not
  * exist in the hub's `displays` registry. The page does two things:
  *
- * 1. **Heartbeat / discovery** — polls `/api/display/commands?display=<id>`
+ * 1. **Heartbeat / discovery**: polls `/api/display/commands?display=<id>`
  *    every 3 s. The drain endpoint adds the ID to the hub's `knownDisplays`
  *    set even when there are no commands to drain, which makes the display
  *    appear in the editor's "Unadopted Displays" section so the user can
  *    click "Adopt" without typing the ID by hand.
  *
- * 2. **Adoption check** — polls `/api/displays?id=<id>` every 5 s. The
+ * 2. **Adoption check**: polls `/api/displays?id=<id>` every 5 s. The
  *    moment that endpoint reports `adopted: true`, the page hard-reloads;
  *    the next render runs through `filterConfigForDisplay` and mounts
  *    `ScreenRotator` instead of this fallback.
  *
- * This is intentionally a fetch-poll, not a full-page reload loop — fewer
+ * This is intentionally a fetch-poll, not a full-page reload loop: fewer
  * network round trips, no browser flicker, and the heartbeat keeps flowing
  * the entire time the user is browsing the editor.
  */
@@ -50,7 +50,7 @@ export default function DisplayNotFound({ displayId }: DisplayNotFoundProps) {
 
   /**
    * When the hub already has at least one registered display, a stranded
-   * chromium tab at this URL is almost certainly a stale redirect target —
+   * chromium tab at this URL is almost certainly a stale redirect target,
    * not a brand-new Pi waiting to be adopted. We surface a visible countdown
    * so the user can see self-recovery is pending, plus a tap target for
    * touchscreens that want to recover immediately. `null` means no recovery
@@ -62,7 +62,7 @@ export default function DisplayNotFound({ displayId }: DisplayNotFoundProps) {
   const goToDefault = () => {
     if (navigatingRef.current) return;
     navigatingRef.current = true;
-    // Navigate to the legacy /display entry point so the server-side
+    // Navigate to the bare /display entry point so the server-side
     // redirect picks the current default (main or first registered).
     window.location.href = '/display';
   };
@@ -93,11 +93,11 @@ export default function DisplayNotFound({ displayId }: DisplayNotFoundProps) {
     async function sendHeartbeat() {
       // Drain commands (adds this display to knownDisplays so the editor
       // surfaces it in the "Unadopted Displays" section). We don't care
-      // about the response body — the side effect is what matters.
+      // about the response body: the side effect is what matters.
       try {
         await displayFetch(commandsUrl);
       } catch {
-        // ignore — keep retrying on the next interval
+        // ignore: keep retrying on the next interval
       }
 
       // Also POST a stub status with our reported viewport so the editor
@@ -105,7 +105,7 @@ export default function DisplayNotFound({ displayId }: DisplayNotFoundProps) {
       // `innerWidth`/`innerHeight` are post-rotation, so a 1920×1080 panel
       // with --transform 90 reports as 1080×1920 directly.
       //
-      // `clientId` is a stable per-tab UUID — the hub keys viewport reports
+      // `clientId` is a stable per-tab UUID: the hub keys viewport reports
       // per (displayId, clientId), so two tabs with the same display ID
       // don't silently flap their viewports in the editor: they both show
       // up as distinct reporters.
@@ -152,8 +152,8 @@ export default function DisplayNotFound({ displayId }: DisplayNotFoundProps) {
 
     async function discoverOtherDisplays() {
       // Fetch the full registry so we can tell "bootstrap scenario" (no
-      // other displays — wait forever for adoption) apart from "stranded
-      // URL" (other displays already exist — auto-recover after 60s).
+      // other displays: wait forever for adoption) apart from "stranded
+      // URL" (other displays already exist: auto-recover after 60s).
       try {
         const res = await displayFetch('/api/displays');
         if (!res.ok || !mounted) return;
@@ -162,7 +162,7 @@ export default function DisplayNotFound({ displayId }: DisplayNotFoundProps) {
           setRecoverDeadline(Date.now() + AUTO_RECOVER_MS);
         }
       } catch {
-        // ignore — without knowing, we default to waiting indefinitely
+        // ignore: without knowing, we default to waiting indefinitely
       }
     }
 
@@ -204,7 +204,7 @@ export default function DisplayNotFound({ displayId }: DisplayNotFoundProps) {
 
   return (
     <NotAddedYet displayId={displayId}>
-      {/* Auto-recovery — only when the hub already has other registered
+      {/* Auto-recovery, only when the hub already has other registered
            displays. A fresh bootstrap install never sees this. */}
       {recoverDeadline !== null && msRemaining !== null && (
         <div

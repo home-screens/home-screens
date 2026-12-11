@@ -87,7 +87,7 @@ export function usePreviewData(): PreviewData {
     const controller = new AbortController();
     const timer = setTimeout(() => {
       fetchPreviewData(controller.signal).catch(() => {
-        // Aborted or transient — ignore
+        // Aborted or transient: ignore
       });
     }, REFETCH_DEBOUNCE_MS);
 
@@ -144,7 +144,7 @@ export function usePreviewData(): PreviewData {
     };
   }, [providers, missingKeyProviders, provider, latitude, longitude, units]);
 
-  // Calendar fetch window derived from the active display's screens — same
+  // Calendar fetch window derived from the active display's screens, same
   // computation the kiosk uses, so month/week grid views preview with past
   // events (WYSIWYG).
   const calendarQuery = useCalendarFetchQuery('active');

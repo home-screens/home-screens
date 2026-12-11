@@ -55,7 +55,7 @@ describe('selectVisibleEvents', () => {
       ev('drop-future', 3, 4, { sourceId: 'b' }),
       ev('keep-past', -4, -2, { sourceId: 'a' }),
     ];
-    // Agenda: source 'a' only, and only upcoming — so keep-past is excluded
+    // Agenda: source 'a' only, and only upcoming, so keep-past is excluded
     // by the upcoming filter, drop-future by the source filter.
     expect(selectVisibleEvents(tagged, 'agenda', ['a'], NOW).map(e => e.id)).toEqual(['keep-future']);
     // Month grid: source 'a' only, past retained.

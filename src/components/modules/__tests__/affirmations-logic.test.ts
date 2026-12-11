@@ -59,7 +59,7 @@ function computeScoredOrder(
       if (entry.season === season) score += 2;
       else if (entry.season && entry.season !== season) score = 0;
 
-      // Weather affinity bonus — boosts matching entries, never hides non-matching
+      // Weather affinity bonus: boosts matching entries, never hides non-matching
       if (weatherCondition && entry.weather === weatherCondition) score += 2;
     }
 
@@ -255,7 +255,7 @@ describe('mergeEntries (category filtering)', () => {
   });
 
   it('returns empty array when no categories match', () => {
-    // Cast to satisfy TypeScript — testing the runtime behavior
+    // Cast to satisfy TypeScript: testing the runtime behavior
     const entries = mergeEntries([] as AffirmationsCategory[]);
     expect(entries).toHaveLength(0);
   });
@@ -369,7 +369,7 @@ describe('computeScoredOrder (scoring & rotation)', () => {
       makeEntry({ text: 'No season' }),
     ];
 
-    // Current season is summer — winter entry should be excluded
+    // Current season is summer: winter entry should be excluded
     const result = computeScoredOrder(entries, true, 'morning', 0, 'summer');
     expect(result).not.toContain(0);
     expect(result).toContain(1);
@@ -395,7 +395,7 @@ describe('computeScoredOrder (scoring & rotation)', () => {
       makeEntry({ days: [3], season: 'fall' }),     // wrong day AND wrong season
     ];
 
-    // Day is Tuesday (2), season is summer — both entries should get score=0
+    // Day is Tuesday (2), season is summer: both entries should get score=0
     const result = computeScoredOrder(entries, true, 'morning', 2, 'summer');
     expect(result).toHaveLength(0);
   });
@@ -423,7 +423,7 @@ describe('computeScoredOrder (scoring & rotation)', () => {
     // When condition is 'clear', rainy entry gets no bonus:
     // rainy: base(1) + anytime(1) = 2
     // no weather: base(1) + anytime(1) = 2
-    // Both same tier — order is shuffled, both present
+    // Both same tier: order is shuffled, both present
     const result = computeScoredOrder(entries, true, 'morning', 0, 'spring', 'clear');
     expect(result).toHaveLength(2);
     expect(result.sort()).toEqual([0, 1]);

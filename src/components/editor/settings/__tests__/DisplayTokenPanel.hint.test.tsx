@@ -77,7 +77,7 @@ describe('the display key panel', () => {
     const { findByText, getByText, queryByText } = renderPanel();
 
     const example = await findByText(/\/api\/display\/sleep\?/);
-    // No displays registered: this install's display polls the legacy queue,
+    // No displays registered: this install's display polls the default queue,
     // which is the one a link with no display named reaches.
     expect(example.textContent).toBe('http://home-screens.local:3000/api/display/sleep?token=YOUR-KEY');
     expect(example.textContent).not.toContain('secret-display-key');

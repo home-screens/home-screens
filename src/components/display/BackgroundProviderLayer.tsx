@@ -10,7 +10,7 @@ import { toDisplaySource, type SharedDisplayData } from '@/lib/module-props';
 import ModuleMount from './ModuleMount';
 
 interface BackgroundProviderLayerProps {
-  /** ALL configured screens (pre-profile-filter) — a producer must run even
+  /** ALL configured screens (pre-profile-filter): a producer must run even
    *  when its home screen is rotated out or excluded by the active profile. */
   screens: Screen[];
   settings: DisplaySettings;
@@ -23,7 +23,7 @@ interface BackgroundProviderLayerProps {
  *
  * Why this exists: ScreenRotator unmounts off-screen modules, so a state
  * producer placed on a screen would go stale exactly when the display rotates
- * away — the documented anti-pattern of conflating "rendered" with "running".
+ * away: the documented anti-pattern of conflating "rendered" with "running".
  * Mounting producers here, as a sibling of ScreenRenderer inside the stable
  * outer div, decouples their data loop (and any `publishState` calls) from
  * rotation.
@@ -31,7 +31,7 @@ interface BackgroundProviderLayerProps {
  * Instances render through their normal module component so plugin
  * `pluginFetch` / `useFetchData` paths work unchanged; the layer is just
  * visually hidden. Duplicate producers (same type + config on several
- * screens) are deduped to a single mount — and the store's dedupe-on-equal
+ * screens) are deduped to a single mount, and the store's dedupe-on-equal
  * makes any residual double-publish harmless. A provider that throws while
  * drawing fails alone and quietly, and is mounted again a few seconds later.
  *
@@ -39,7 +39,7 @@ interface BackgroundProviderLayerProps {
  * this layer must not churn its providers' fetch loops on every parent render.
  * The memo blocks parent-driven re-renders, but plugin bundles register
  * asynchronously after first render without changing any of the memoized props,
- * so we subscribe to the plugin store's registration count directly — that
+ * so we subscribe to the plugin store's registration count directly: that
  * subscription re-renders this component when a plugin registers, letting a
  * plugin-only background provider finally resolve its component and mount.
  */

@@ -25,7 +25,7 @@ import StatusPill from '@/components/ui/StatusPill';
 import { buildDeleteConfirm } from '@/lib/delete-confirmations';
 
 /**
- * Seconds input that commits on blur/Enter — mirrors the condition inputs'
+ * Seconds input that commits on blur/Enter: mirrors the condition inputs'
  * on-blur contract so half-typed numbers never hit the autosave pipeline
  * (a transient "6" while typing "60" would otherwise save and even fail
  * validation for `for`-mode seconds).
@@ -140,7 +140,7 @@ export default function SortableRuleCard({ rule, index, isExpanded, onToggleExpa
 
   // Live would-it-fire indicator: the same three-valued evaluation the rule
   // engine runs, over the display's last-reported snapshot. "Met" means the
-  // conditions hold RIGHT NOW — the rule itself still fires only on a fresh
+  // conditions hold RIGHT NOW: the rule itself still fires only on a fresh
   // not-met → met transition. Null (no fresh report) hides the chip, unless
   // the rule only reads the clock: that needs no report and is judged on the
   // household clock.
@@ -182,7 +182,7 @@ export default function SortableRuleCard({ rule, index, isExpanded, onToggleExpa
       style={style}
       className="rounded-lg border border-hs-border-strong bg-hs-hover overflow-hidden"
     >
-      {/* Collapsed header — always visible */}
+      {/* Collapsed header: always visible */}
       <div className="flex items-center gap-2 px-3 py-2.5">
         <button
           type="button"
@@ -273,7 +273,7 @@ export default function SortableRuleCard({ rule, index, isExpanded, onToggleExpa
             onChange={(on) => updateRule(rule.id, { enabled: on ? undefined : false })}
           />
 
-          {/* When — the shared condition tree */}
+          {/* When: the shared condition tree */}
           <div>
             <span className="text-xs text-hs-text-muted mb-1.5 block">
               {t('settings.rulesPage.card.whenHeading')}
@@ -306,7 +306,7 @@ export default function SortableRuleCard({ rule, index, isExpanded, onToggleExpa
             </div>
           </div>
 
-          {/* Then — the action */}
+          {/* Then: the action */}
           <div className="border-t border-hs-border-strong pt-3 space-y-2">
             <span className="text-xs text-hs-text-muted block">
               {t('settings.rulesPage.card.thenHeading')}
@@ -381,7 +381,7 @@ export default function SortableRuleCard({ rule, index, isExpanded, onToggleExpa
                   )}
                 </div>
                 {/* `while` has no end while its condition holds, so its effect
-                    on a sleeping display is capped — otherwise a latching
+                    on a sleeping display is capped, otherwise a latching
                     sensor keeps a bedroom display lit all night. The sibling
                     `wake` action documents its own cap; this one was silent. */}
                 {action.mode === 'while' && (

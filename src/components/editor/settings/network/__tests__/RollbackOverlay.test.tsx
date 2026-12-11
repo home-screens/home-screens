@@ -7,7 +7,7 @@
  * RollbackOverlay's internal `status: 'polling' | 'confirmed' | 'reverted'`
  * union renders three distinct sub-trees, each calling 3-4 dictionary
  * paths under `settings.networkPage.rollback.*`. A single typo in one
- * of those paths would only surface at runtime — and the `reverted` /
+ * of those paths would only surface at runtime, and the `reverted` /
  * `confirmed` branches are rare-path UX that most testing sessions
  * never exercise. This test forces each branch to render and asserts
  * the raw dotted-path key never leaks into the DOM (which is what

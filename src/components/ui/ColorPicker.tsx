@@ -38,7 +38,7 @@ interface ColorPickerProps {
    * Offer a see-through slider beside the swatch. Without it, the only way to
    * make a module's background semi-transparent was to hand-type
    * `rgba(0, 0, 0, 0.4)` into the text box, which is also the value every
-   * module card ships with — so the control most likely to be touched first
+   * module card ships with, so the control most likely to be touched first
    * asked for CSS. The OS colour input has no alpha of its own, hence a
    * separate slider rather than a richer swatch.
    */
@@ -47,7 +47,7 @@ interface ColorPickerProps {
   alphaLabel?: string;
   /** Pairs with `resetLabel`: when both are set and `value` differs from
    *  `defaultValue`, a reset button appears. Passing one without the other
-   *  renders no button — the label is what names it for screen readers, and
+   *  renders no button: the label is what names it for screen readers, and
    *  this component stays free of built-in English strings. */
   defaultValue?: string;
   /** Tooltip/screen-reader text for the reset button. Pairs with `defaultValue`. */
@@ -57,7 +57,7 @@ interface ColorPickerProps {
 const HEX_RE = /^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/;
 
 /**
- * Hex and rgb()/rgba() only — the only forms the tint/contrast helpers
+ * Hex and rgb()/rgba() only: the only forms the tint/contrast helpers
  * downstream can parse; parsing (not a DOM color probe) also avoids
  * SSR/client divergence.
  */

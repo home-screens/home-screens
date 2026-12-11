@@ -29,7 +29,7 @@ const log = logger('profiles');
 
 interface ProfilesSectionProps {
   /** When rendered as an Automation-page tab, the parent owns the shared
-   *  display picker and the active tab already names the section — suppress
+   *  display picker and the active tab already names the section: suppress
    *  this section's own picker and heading (the description still renders). */
   embedded?: boolean;
 }
@@ -67,7 +67,7 @@ export default function ProfilesSection({ embedded = false }: ProfilesSectionPro
   // split:
   // every profile references screen IDs, and screens are owned per-
   // display, so a profile only has meaning in the context of one
-  // display's screen list. `addDisplay`'s bootstrap reflects this — it
+  // display's screen list. `addDisplay`'s bootstrap reflects this: it
   // copies `config.profiles` onto `display.profiles` for every new
   // display, after which the global pool is vestigial.
   //
@@ -122,7 +122,7 @@ export default function ProfilesSection({ embedded = false }: ProfilesSectionPro
 
   // Display picker for multi-display installs. Profiles are per-display
   // because they reference per-display screens, so the page needs an
-  // explicit "which display am I editing?" affordance — without it the
+  // explicit "which display am I editing?" affordance: without it the
   // user would have to switch displays in the canvas first, then come
   // back to the settings page, which is a confusing workflow. Hidden
   // in single-display
@@ -224,7 +224,7 @@ export default function ProfilesSection({ embedded = false }: ProfilesSectionPro
         <Button variant="secondary" onClick={handleAdd}>
           {t('settings.profilesPage.addButton')}
         </Button>
-        {/* Save button removed — auto-save means every profile mutation
+        {/* Save button removed: auto-save means every profile mutation
             persists via the useDebouncedSave hook at the top of this
             component. Status feedback lives in the parent settings page's
             header indicator which subscribes to the store's `isSaving` flag. */}

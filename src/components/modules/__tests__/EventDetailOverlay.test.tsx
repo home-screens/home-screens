@@ -87,7 +87,7 @@ describe('describeEventTime', () => {
 
   it('all-day two days out compares midnights, not elapsed hours', () => {
     // Regression: Friday seen from Wednesday 2 PM is ~34h away, which
-    // Intl rounds to "tomorrow" — the calendar-day answer is "in 2 days".
+    // Intl rounds to "tomorrow": the calendar-day answer is "in 2 days".
     const out = describeEventTime(
       timedEvent({ allDay: true, start: '2026-08-07', end: '2026-08-08' }),
       NOW, 'en-US', LABELS,
@@ -184,7 +184,7 @@ describe('EventDetailOverlay', () => {
       vi.advanceTimersByTime(DOUBLE_TAP_MS);
     });
 
-    // The panel body stops propagation — load-bearing against the scrim's
+    // The panel body stops propagation: load-bearing against the scrim's
     // dismiss-on-click since the dialog root IS the scrim.
     fireEvent.click(screen.getByText('Soccer Practice'));
     fireEvent.click(screen.getByText('Ryan Park'));

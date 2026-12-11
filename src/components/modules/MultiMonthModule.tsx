@@ -138,7 +138,7 @@ function todayMarkerStyle(todayStyle: MultiMonthTodayStyle, accent: string): CSS
     case 'square':
       return {
         background: withAlpha(accent, TODAY_FILL_ALPHA),
-        // A light accent (amber, lime) needs dark digits to stay readable —
+        // A light accent (amber, lime) needs dark digits to stay readable:
         // the same auto-contrast pick the calendar modules' pills use.
         color: pickPillTextColor(accent),
         borderRadius: todayStyle === 'square' ? '0.3em' : '50%',
@@ -192,7 +192,7 @@ function MonthGrid({
   // How it disappears depends on the layout. Stacked, the space is reclaimed
   // (`display: none`), which is the point of the setting. Side by side, the
   // months share a row, so collapsing one heading alone lifts that month's
-  // whole grid ~1.3em above its neighbours and the columns stop lining up —
+  // whole grid ~1.3em above its neighbours and the columns stop lining up:
   // there the heading only goes invisible and keeps its space.
   const labelStyle: CSSProperties | undefined = hideMonthLabel && isCurrentMonth
     ? (reserveHiddenLabel ? { visibility: 'hidden' } : { display: 'none' })
@@ -261,7 +261,7 @@ function MonthGrid({
         // With adjacent days hidden, a trailing row of nothing but next-month
         // days draws no ink, so collapse it to zero height instead of leaving
         // blank space at the bottom of a short month. The row and its seven
-        // cells stay in the DOM — removing them would reintroduce the variable
+        // cells stay in the DOM: removing them would reintroduce the variable
         // child count. The date-dependent `flex` is an attribute on this one
         // element, which suppression does cover.
         const collapsed = !showAdjacentDays && rowCells.every((c) => !c.current);
@@ -396,7 +396,7 @@ export default function MultiMonthModule({ config, style, timezone, events, time
   const hideMonthLabel = config.showCurrentMonthLabel === false;
   const todayStyle = config.todayStyle ?? 'filled';
   const accentColor = config.accentColor ?? DEFAULT_CALENDAR_ACCENT;
-  // Built once per render, not once per day cell — 42 cells per month grid.
+  // Built once per render, not once per day cell: 42 cells per month grid.
   const todayMarker = todayMarkerStyle(todayStyle, accentColor);
   const marks = config.showEventMarks === true;
   const taps = config.eventTapDetails === true;
@@ -458,7 +458,7 @@ export default function MultiMonthModule({ config, style, timezone, events, time
   // both are caught because the fit checks each axis.
   //
   // What the fit starts from is the `fitToBox` question. Off, it is the raw
-  // text size, which the fit can only shrink — so past roughly 600px of card
+  // text size, which the fit can only shrink, so past roughly 600px of card
   // the grid stops at that size and leaves the rest empty. On, it is derived
   // from the card like every other measured module, and the fit lands on the
   // largest size that actually fits. Below that 600px the two are the same

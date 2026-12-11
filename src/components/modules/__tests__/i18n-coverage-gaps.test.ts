@@ -11,7 +11,7 @@
  * 2. `todoist.dueDate.daysOverdue` is the one truly-plural-form key
  *    where en-US has byte-identical `one`/`other` branches but de-DE
  *    distinguishes (`Tag` vs `Tage`). Resolve both branches against the
- *    real dictionaries — not via a fake translator — to lock the
+ *    real dictionaries (not via a fake translator) to lock the
  *    German plural agreement.
  */
 
@@ -41,7 +41,7 @@ describe('WordOfDay part-of-speech keys', () => {
           expect(value).toBeDefined();
           expect(typeof value).toBe('string');
           expect((value as string).length).toBeGreaterThan(0);
-          // Resolved strings must not contain interpolation placeholders —
+          // Resolved strings must not contain interpolation placeholders:
           // these keys take no vars.
           expect(value).not.toMatch(/\{[a-z]+\}/i);
         });
@@ -69,7 +69,7 @@ describe('WordOfDay part-of-speech keys', () => {
 
 describe('todoist.dueDate.daysOverdue plural agreement', () => {
   // en-US has degenerate one/other branches (both "{count}d overdue").
-  // The plural-resolution mechanism still has to fire — we lock the
+  // The plural-resolution mechanism still has to fire: we lock the
   // exact resolved string for both 1-day and many-day inputs so a future
   // copy edit that diverges the branches is visible in test output.
   it('resolves to en-US compact form for count=1 and count=5', () => {
@@ -82,7 +82,7 @@ describe('todoist.dueDate.daysOverdue plural agreement', () => {
     );
   });
 
-  // de-DE branches genuinely differ — `Tag` (singular) vs `Tage` (plural).
+  // de-DE branches genuinely differ: `Tag` (singular) vs `Tage` (plural).
   // This is the regression that motivated keeping the plural-form object
   // shape rather than flattening: a future edit that replaces the German
   // values with a shared template would silently break agreement.

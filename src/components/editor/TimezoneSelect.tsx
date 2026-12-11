@@ -11,7 +11,7 @@ interface TimezoneSelectProps {
   onChange: (value: string) => void;
   /**
    * Label for the pinned `value: ''` default row (already translated, zone
-   * name interpolated) — e.g. "Use display setting (Europe/Berlin)" in module
+   * name interpolated), e.g. "Use display setting (Europe/Berlin)" in module
    * config panels, "Not picked yet" on the settings page.
    */
   defaultOptionLabel: string;

@@ -81,7 +81,7 @@ import Notice from '@/components/ui/Notice';
 interface MealPlannerModalProps {
   savedMeals: SavedMeal[];
   plan: PlannedMeal[];
-  /** Shared meal settings — slots, week start, default times. Comes from data/meals.json. */
+  /** Shared meal settings: slots, week start, default times. Comes from data/meals.json. */
   settings: MealSettings;
   /** Every week's grocery ticks, shared with the phone. */
   groceryChecked: GroceryChecked;
@@ -92,7 +92,7 @@ interface MealPlannerModalProps {
   accentColor: string;
   /**
    * Persist a change, written as a function of the copy it applies to. Return
-   * only the half that changed — the store preserves whatever is omitted, so
+   * only the half that changed: the store preserves whatever is omitted, so
    * an unchanged field sent here would overwrite an edit another surface made
    * in the meantime. The function may run again against a newer copy when the
    * hub reports that somebody else saved first.
@@ -163,7 +163,7 @@ export default function MealPlannerModal({
   const tCore = useTranslate('core');
   const tModules = useTranslate('modules');
   const formattingLocale = useFormattingLocale();
-  // Household GlobalSettings.timeFormat — resolves the effective format when
+  // Household GlobalSettings.timeFormat: resolves the effective format when
   // the shared meal settings carry no explicit override.
   const globalTf = useHouseholdTimeFormat(useEditorStore((s) => s.config?.settings?.timeFormat));
   const timeFormat = resolveMealTimeFormat(settings, globalTf);
@@ -317,7 +317,7 @@ export default function MealPlannerModal({
       name: t('mealPlannerModal.newMealName'),
       emoji: DEFAULT_MEAL_EMOJI,
     };
-    // Don't persist yet — keep it local until the user saves
+    // Don't persist yet: keep it local until the user saves
     setPendingMeal(newMeal);
     setSelectedMealId(id);
     setSidebarTab('detail');
@@ -326,7 +326,7 @@ export default function MealPlannerModal({
   const saveMeal = useCallback((updated: SavedMeal) => {
     onUpdate((c) => ({ savedMeals: upsertSavedMeal(c.savedMeals, updated) }));
     if (pendingMeal && updated.id === pendingMeal.id) {
-      // First save of a new meal — return to the library once it is persisted
+      // First save of a new meal: return to the library once it is persisted
       setPendingMeal(null);
       setSelectedMealId(null);
       setSidebarTab('library');

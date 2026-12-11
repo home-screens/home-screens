@@ -5,14 +5,14 @@
  * table) lives in `@/lib/duration-format` and is shared with the Countdown
  * module. This file keeps only the Clock-specific `'auto'` selection rule:
  * days/hours dropped when zero, hours forced back on once days is active,
- * minutes always shown, seconds only under 1h — `units`/`'auto'` output stays
+ * minutes always shown, seconds only under 1h: `units`/`'auto'` output stays
  * byte-identical to the pre-existing formatter. Every other precision is a
  * named, fixed unit set shown unconditionally (no zero-suppression).
  *
  * One carve-out: `colon` keeps its seconds segment at every magnitude. Without
  * unit letters the same segment count silently changes meaning at a boundary,
  * so `59:59` (m:s) was followed by `1:00` (h:m) and the counter appeared to
- * reset — and again at 24h, `23:59` (h:m) then `1:00:00` (d:h:m). Anchoring the
+ * reset, and again at 24h, `23:59` (h:m) then `1:00:00` (d:h:m). Anchoring the
  * rightmost segment to seconds is the only rule monotonic at both.
  */
 
@@ -49,7 +49,7 @@ function selectUnits(diffMs: number, precision: ElapsedPrecision, format: Elapse
       if (hours > 0 || daysIncluded) included.push({ unit, value: hours });
     } else {
       // minutes (always allowed) and seconds (allowed only under 1h) are
-      // unconditional whenever they're in `allowed` — reproduces the legacy
+      // unconditional whenever they're in `allowed`: reproduces the legacy
       // formatter's unconditional `${mins}m`.
       included.push({ unit, value: values[unit] });
     }

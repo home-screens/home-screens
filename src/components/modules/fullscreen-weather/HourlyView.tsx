@@ -24,7 +24,7 @@ import { Card, Label, TopBar, AlertBand, MiniHero, PrecipLegendHeader } from './
  * with the day instead of the hour.
  *
  * Portrait runs time *down* the page (rows). Landscape runs it *across*
- * (columns) — the classic meteogram, with the curve in the middle band. The
+ * (columns): the classic meteogram, with the curve in the middle band. The
  * two are the same parts with the axis swapped, and share one geometry rule:
  * the dots and labels are DOM elements positioned by percentage inside their
  * own row or column, so type scales with `s` like everywhere else, and only

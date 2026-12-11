@@ -65,9 +65,9 @@ export function ScheduleView({ events, timezone, config, scale, today, anchor = 
 
   // Hour range: the configured fixed hours, or a window that follows the
   // clock. The now-line only makes sense when today is actually one of the
-  // visible columns — a next-weekend anchor can render an all-future board,
+  // visible columns (a next-weekend anchor can render an all-future board,
   // where a live "current time" line would cut across days it doesn't
-  // belong to — and a rolling window has nothing to follow there either.
+  // belong to) and a rolling window has nothing to follow there either.
   const nowHour = now.getHours() + now.getMinutes() / 60;
   const todayVisible = days.some(day => isSameDay(day, today));
   const { hourStart, hourEnd, rolling } = resolveHourWindow({
@@ -94,7 +94,7 @@ export function ScheduleView({ events, timezone, config, scale, today, anchor = 
 
   // Per-day event filtering and overlap layout don't depend on the 60s clock
   // tick, so memoize them instead of recomputing for every day on each
-  // re-render. Events entirely outside the hour range are excluded up front —
+  // re-render. Events entirely outside the hour range are excluded up front:
   // clamping alone would leave them as degenerate inputs that still occupy an
   // overlap column.
   const dayLayouts = useMemo(() => days.map(day => {
@@ -363,7 +363,7 @@ function AllDayRow({ events, timezone, days, config, scale, gutterWidth, fontSiz
   const hasAllDay = days.some(day => events.some(ev => ev.allDay && isEventOnDay(ev, day, timezone)));
   if (!hasAllDay) return null;
   // ev.allDay covers birthdays too, so hasAllDay already accounts for a
-  // birthday-only day — no separate check needed to keep the row visible.
+  // birthday-only day, no separate check needed to keep the row visible.
 
   const wrapTitles = config.wrapEventTitles === true;
 

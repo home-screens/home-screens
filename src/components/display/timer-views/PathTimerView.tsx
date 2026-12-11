@@ -18,7 +18,7 @@ const starBackground = STAR_FIELD.map(
 ).join(', ');
 
 /**
- * "Adventure Path" — playful starry trail for younger kids: steps are stops
+ * "Adventure Path", a playful starry trail for younger kids: steps are stops
  * on a dotted path, finished stops get a check badge, the current stop grows
  * into the countdown ring.
  */

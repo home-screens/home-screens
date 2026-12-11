@@ -41,7 +41,7 @@ export default function ClockArcView({ config, format24h, now, time, scaledFontS
   const arcCenterY = svgHeight - padding * 0.5;
   const arcRadius = svgWidth / 2 - padding;
 
-  // Arc from left (pi) to right (0) — semicircle
+  // Arc from left (pi) to right (0): semicircle
   const startAngle = Math.PI;
   const endAngle = 0;
   const sunAngle = startAngle + (endAngle - startAngle) * progress;

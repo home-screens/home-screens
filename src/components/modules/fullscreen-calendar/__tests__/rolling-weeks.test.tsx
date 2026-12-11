@@ -20,7 +20,7 @@ const config = {
   dimPastEvents: false, shadeWeekends: true,
 } as FullscreenCalendarConfig;
 
-// Friday Sep 11 2026, 8:00 — Sat/Sun are cells 1 and 2.
+// Friday Sep 11 2026, 8:00, Sat/Sun are cells 1 and 2.
 const today = new Date(2026, 8, 11);
 const now = new Date(2026, 8, 11, 8, 0);
 

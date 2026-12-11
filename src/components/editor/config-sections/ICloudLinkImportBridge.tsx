@@ -17,7 +17,7 @@ interface Props {
   noItemsKey: string;
   /** Whether a finished job actually saved something useful for this caller. */
   savedSomething: (job: ICloudImportJobStatus) => boolean;
-  /** Fired when the import completes successfully (even with nothing saved —
+  /** Fired when the import completes successfully (even with nothing saved:
    *  the caller decides what "useful" means via savedSomething). */
   onSaved: (job: ICloudImportJobStatus) => void;
 }

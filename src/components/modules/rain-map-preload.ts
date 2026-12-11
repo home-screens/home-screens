@@ -1,7 +1,7 @@
 /**
  * Rate-bounded radar tile store.
  *
- * All radar tile network flows through this store — the rendered <img> tags
+ * All radar tile network flows through this store: the rendered <img> tags
  * only ever point at cached object URLs. The radar server renders tiles on
  * demand and the public LibreWXR instance is a donation-funded project with
  * no published rate limit, while one animation window is 18 frames x 4 to 9
@@ -327,7 +327,7 @@ export function createTileStore({
       const e = entries.get(url);
       if (e?.status === 'loaded') continue;
       if (e?.status === 'cooldown') {
-        if (now() < (e.retryAt ?? 0)) continue; // settled — cooldown still holds
+        if (now() < (e.retryAt ?? 0)) continue; // settled: cooldown still holds
         entries.delete(url); // cooldown elapsed → eligible again
       } else if (e?.status === 'loading') {
         continue; // already queued or in flight
@@ -426,7 +426,7 @@ export function createTileStore({
 /**
  * Shared across mounts: a screen rotating away and back reuses the previous
  * window's tiles without touching the network. Pinned on `globalThis` so every
- * copy of this module sees the SAME store — a dev-server hot swap re-evaluates
+ * copy of this module sees the SAME store: a dev-server hot swap re-evaluates
  * the module and would otherwise mint a second store whose queue drains in
  * parallel with the first (observed as a doubled request rate).
  */

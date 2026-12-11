@@ -20,14 +20,14 @@ interface EmptyDisplayHintProps {
 }
 
 /**
- * What a display shows when it has nothing to render — no screens configured,
+ * What a display shows when it has nothing to render, no screens configured,
  * every screen disabled, or (the fresh-install case) screens with no modules.
  *
  * The state this exists for is the first five minutes of a new install: a Pi
  * boots into chromium, the config has no screens, and the panel is a black
  * rectangle. The single most useful thing to put there is the hub's own
  * address, because that is the one fact the person standing in front of the
- * display cannot look up — they don't yet know whether the hub answers to a
+ * display cannot look up: they don't yet know whether the hub answers to a
  * hostname, an IP, or which port. `useOrigin` gives the URL this kiosk is
  * already talking to, with a `localhost` origin (a kiosk on the hub Pi itself)
  * swapped for the hub's LAN address. The bare origin is printed rather than
@@ -42,7 +42,7 @@ interface EmptyDisplayHintProps {
  * wall panel can stay dark while a newly-added kiosk still shows the hint.
  *
  * Sizes are in `vmin` because this renders at the raw viewport, outside the
- * `displayW`/`displayH` scaling the rotator applies to real screens — the
+ * `displayW`/`displayH` scaling the rotator applies to real screens: the
  * same markup has to read correctly on a 1080x1920 portrait panel and in a
  * laptop browser tab.
  */

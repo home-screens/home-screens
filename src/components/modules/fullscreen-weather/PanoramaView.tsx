@@ -23,7 +23,7 @@ import { NO_VALUE } from '@/lib/constants';
  *
  * Portrait stacks every section full-width. On a landscape canvas that leaves
  * the 7-day tracks 1600px wide carrying 40px of information, and a hero with
- * half a screen of dead air between the temperature and its icon — so
+ * half a screen of dead air between the temperature and its icon, so
  * landscape splits instead: the two *wide* things (the 48h curve and the week
  * bars) take the wide column, the two *tall* things (hero, nowcast) take a
  * narrow one, and the stat rail turns on its side to fill it out.
@@ -155,7 +155,7 @@ function PanoramaLandscape({ p }: { p: WeatherViewProps }) {
       {/*
         No `min-height: 0` on this row, deliberately. A collapsed flex child
         renders smaller than its content without growing `scrollHeight`, which
-        hides the overflow from `useFitScale` entirely — the failure mode that
+        hides the overflow from `useFitScale` entirely: the failure mode that
         cost two rounds of bugs in the portrait pass. Leaving `min-height` at
         its `auto` default floors the row at its content and keeps overflow
         visible to the fit loop.
@@ -191,7 +191,7 @@ function PanoramaLandscape({ p }: { p: WeatherViewProps }) {
  *
  * Portrait sets the text against the icon across the full width. Landscape
  * pairs them on one line inside the narrow column and takes `flex: 1`, so the
- * hero is what absorbs whatever the alert, nowcast, and stat rail leave — the
+ * hero is what absorbs whatever the alert, nowcast, and stat rail leave: the
  * left column is the only part of the layout with slack.
  */
 function Hero({ p, wide, stacked }: { p: WeatherViewProps; wide?: boolean; stacked?: boolean }) {
@@ -275,7 +275,7 @@ function NowcastStrip({ p }: { p: WeatherViewProps }) {
   const { s, u } = p.scale;
   if (p.config.showNowcast === false) return null;
   const verdict = nowcastVerdict(p.minutely, p.units, p.t);
-  // No minutely payload at all means the provider does not offer it — the
+  // No minutely payload at all means the provider does not offer it: the
   // section omits itself rather than showing an empty state on the wall.
   if (!verdict) return null;
 
@@ -371,7 +371,7 @@ function TempRibbon({ p, strip = false }: { p: WeatherViewProps; strip?: boolean
    * *shrinks*, since `renderedH` follows `u` and the fit loop shrinks `u` as
    * type grows. At 4x-large in landscape that left VH=93 against bands wanting
    * 122, so `CH` and `PB` bottomed out on their floors and the temperature
-   * band simply ran past them into the hour labels — all eight of them sat on
+   * band simply ran past them into the hour labels: all eight of them sat on
    * the curve, and nothing in the layout overflowed for the fit loop to catch.
    *
    * So `r` may not exceed what the box can actually seat: the floors are not
@@ -413,7 +413,7 @@ function TempRibbon({ p, strip = false }: { p: WeatherViewProps; strip?: boolean
   const labelPx = 15 * r;
   const labelGap = 7 * r;
   /**
-   * Callout placement. Above the point when there is room, below it otherwise —
+   * Callout placement. Above the point when there is room, below it otherwise:
    * the hottest hour sits near the top of the band, so a fixed upward offset
    * puts its label outside the viewBox and the card clips it.
    *
@@ -584,7 +584,7 @@ function StatRail({ p, fill }: { p: WeatherViewProps; fill?: boolean }) {
  * Landscape: the same cells as a column in the left rail.
  *
  * The bottom strip works on a wide canvas, but it leaves the narrow column
- * hollow whenever there is no alert and no nowcast — which is most of the
+ * hollow whenever there is no alert and no nowcast, which is most of the
  * time, since only Pirate Weather returns minutely data. Standing the rail up
  * gives the column a floor it can always fill and hands the full height of the
  * wide column to the charts.

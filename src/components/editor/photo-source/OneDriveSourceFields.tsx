@@ -131,7 +131,7 @@ export function OneDriveSourceFields({ source, count, onChange }: Props) {
     },
   });
 
-  // Folder browser data — refetches as the trail descends (manual fetch so
+  // Folder browser data: refetches as the trail descends (manual fetch so
   // a 404 folder can be told apart from still-loading).
   const current = trail[trail.length - 1];
   useEffect(() => {
@@ -151,7 +151,7 @@ export function OneDriveSourceFields({ source, count, onChange }: Props) {
     return () => { cancelled = true; };
   }, [browsing, status?.connected, current.id, reloadBump]);
 
-  // Preview strip — a small sample, swapped to thumbnail-sized serves.
+  // Preview strip: a small sample, swapped to thumbnail-sized serves.
   // Ask for the module's own count rather than PREVIEW_COUNT and slice here:
   // listing walks the whole folder tree regardless of count, so a preview-only
   // count would pay for a full Graph crawl on a cache key nothing else hits.
@@ -300,7 +300,7 @@ export function OneDriveSourceFields({ source, count, onChange }: Props) {
                   ))}
                 </div>
               )}
-              {/* childCount covers direct children only — a folder of
+              {/* childCount covers direct children only: a folder of
                   subfolders can hold a far bigger tree, so flag both. */}
               {(foldersData.subfolders.length > 0
                 || (foldersData.folder.childCount ?? 0) > ONEDRIVE_MAX_SAMPLE) && (
@@ -338,7 +338,7 @@ export function OneDriveSourceFields({ source, count, onChange }: Props) {
                 onClick={() => {
                   // Start browsing at the saved folder, with the drive root
                   // one level up. A missing label falls back to the root
-                  // name — both fields are written together when picking.
+                  // name: both fields are written together when picking.
                   setTrail(folderId
                     ? [{ id: null, name: 'OneDrive' }, { id: folderId, name: folderName || 'OneDrive' }]
                     : [{ id: null, name: 'OneDrive' }]);

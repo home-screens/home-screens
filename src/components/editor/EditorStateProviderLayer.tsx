@@ -13,7 +13,7 @@ const HIDDEN_GRACE_MS = 60_000;
  * True once the document has been hidden for HIDDEN_GRACE_MS straight.
  * Provider poll loops share the per-plugin proxy rate budget with real
  * displays (240/min for localNetwork plugins), so a forgotten background
- * editor tab must not spend it forever — but a quick tab switch shouldn't
+ * editor tab must not spend it forever, but a quick tab switch shouldn't
  * cold-start every provider either, hence the grace window. Values cleared
  * during the hidden stretch sit behind the tombstone grace and repopulate
  * within a poll cycle of the tab becoming visible again.
@@ -43,7 +43,7 @@ function useHiddenLongEnough(): boolean {
 
 /**
  * Mounts every plugin's `stateProvider` in the editor tab, fed by the DRAFT
- * config in the editor store — the display's `ScreenRotator` does the same
+ * config in the editor store: the display's `ScreenRotator` does the same
  * for saved config. This is what makes the conditions loop self-contained in
  * the editor: adding a condition creates demand immediately (before save),
  * the provider publishes to this tab's bus, and `useEditorSharedState` shows
@@ -52,7 +52,7 @@ function useHiddenLongEnough(): boolean {
  * Demand follows the SELECTED display, matching every verdict surface (they
  * all evaluate against `selectedDisplayId`); switching displays re-demands
  * and the providers clear no-longer-demanded keys behind the tombstone grace
- * window. Values stay in this tab's `sharedStateStore` — the editor never
+ * window. Values stay in this tab's `sharedStateStore`: the editor never
  * reports a heartbeat, so nothing here reaches the hub or a real display.
  *
  * `PluginServiceLayer` reduces demand to a joined string before handing
@@ -67,7 +67,7 @@ export default function EditorStateProviderLayer() {
 
   // The layer owns the mount-time plugin load for EVERY editor route: it
   // mounts once from the (editor) layout, so no page under it may call
-  // loadPlugins on mount — the re-entrancy guard QUEUES a duplicate call as
+  // loadPlugins on mount: the re-entrancy guard QUEUES a duplicate call as
   // a full second load pass (refetch + re-execute + remount of every plugin
   // bundle), it does not dedupe it. Bonus on the settings route: a populated
   // plugin map upgrades the bus inspector's producer labels from raw ids to

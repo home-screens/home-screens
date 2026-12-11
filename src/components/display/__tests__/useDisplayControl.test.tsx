@@ -8,7 +8,7 @@ import type { CommandHandlers } from '@/hooks/useDisplayCommands';
 /**
  * Remote navigation implies wake when the content is hidden (issue #26):
  * changing screens on a sleeping display used to "work" invisibly under the
- * opaque sleep overlay. These tests pin the wiring — each remote nav handler
+ * opaque sleep overlay. These tests pin the wiring: each remote nav handler
  * calls the sleep manager's `wakeIfHidden` (which owns the asleep/dimmed/
  * override gating and the schedule-window hold; see
  * sleep-manager-wake-hold.test.tsx for that behavior) alongside the

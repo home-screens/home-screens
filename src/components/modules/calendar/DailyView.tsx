@@ -59,7 +59,7 @@ export type DailyRow =
  * it with its live ring/progress bar intact. Pure so the boundary logic is
  * testable outside JSX. All-day rows and 'middle' segments (a multi-day
  * timed event just passing through today) carry no past/future meaning for
- * today's column — `eventsForDay` sorts by the event's original start,
+ * today's column: `eventsForDay` sorts by the event's original start,
  * which for a 'middle' segment can be days ago, so it can't be allowed to
  * trigger (or block) the now-rule boundary the way a real today-relative
  * event does.

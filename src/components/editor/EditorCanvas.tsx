@@ -367,14 +367,14 @@ export default function EditorCanvas({ onScaleChange, canvasRef }: { onScaleChan
   const activeDisplay = selectedDisplayId
     ? config?.displays?.find((d) => d.id === selectedDisplayId)
     : undefined;
-  // The first other display that actually has screens to copy — the offer is
+  // The first other display that actually has screens to copy: the offer is
   // only useful when there is something on the other end of it.
   const copySource = activeDisplay
     ? config?.displays?.find((d) => d.id !== activeDisplay.id && d.screens.length > 0)
     : undefined;
 
   // Live shared-state snapshot for the condition badges. Poll only while
-  // something on this display is actually gated — the GET also arms the
+  // something on this display is actually gated: the GET also arms the
   // display's fast re-reporting, so an idle editor shouldn't hold it open.
   const anyConditionGated = activeScreens.some(screenReadsLiveValues);
   const liveState = useEditorSharedState(selectedDisplayId, anyConditionGated);
@@ -552,8 +552,8 @@ export default function EditorCanvas({ onScaleChange, canvasRef }: { onScaleChan
   return (
     <div className="relative flex-1 flex flex-col overflow-hidden bg-hs-canvas">
       {/* Scrollable canvas area. A click anywhere in it that no module
-          claimed — the grey workspace around the frame as much as an empty
-          patch inside it — clears the selection, so the screen settings are
+          claimed (the grey workspace around the frame as much as an empty
+          patch inside it) clears the selection, so the screen settings are
           never more than one click away. */}
       <div
         ref={scrollRef}
@@ -574,7 +574,7 @@ export default function EditorCanvas({ onScaleChange, canvasRef }: { onScaleChan
         {/* Spacer: centers canvas when it fits, expands when zoomed in.
             width: max-content is what makes the expansion symmetric: a block's
             width never grows to fit content (its height does), so an oversized
-            canvas used to overflow the spacer leftward under justify-center —
+            canvas used to overflow the spacer leftward under justify-center:
             negative-direction overflow the scroll container can't reach,
             hiding the canvas's left edge at scrollLeft 0. The extra bottom
             padding keeps the frame's bottom edge clear of the floating

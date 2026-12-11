@@ -3,7 +3,7 @@
  *
  * The seed lists are content (not UI chrome), so they live alongside the
  * module (in `word-of-day-words/`) rather than in the translation
- * dictionaries — keeping `src/translations/*.json` to plain user-facing
+ * dictionaries: keeping `src/translations/*.json` to plain user-facing
  * strings.
  *
  * Each locale ships 732 entries (2 × 366): a two-year supply with no
@@ -72,7 +72,7 @@ function seededPermutation(length: number, seed: number): number[] {
  * The list is treated as an N-year cycle (N = ceil(length / 366)). Within
  * a cycle every entry appears at most once; when the cycle rolls over, a
  * new seed re-shuffles the deck so words never land on the same calendar
- * date twice in a row. Non-leap years skip the day-366 slot — that one
+ * date twice in a row. Non-leap years skip the day-366 slot: that one
  * unused word per cycle is the cost of leap-year safety.
  */
 export function getWordEntryForDate(words: WordEntry[], date: Date): WordEntry {

@@ -14,7 +14,7 @@ vi.mock('@/lib/editor-fetch', () => ({
   isSessionExpired: () => false,
 }));
 
-// The section reads config through the store hook — feed it directly.
+// The section reads config through the store hook: feed it directly.
 const moduleState = vi.hoisted(() => ({
   config: {} as Record<string, unknown>,
   set: vi.fn(),
@@ -71,7 +71,7 @@ afterEach(() => {
   cleanup();
 });
 
-describe('VideoConfigSection — iCloud link auto-select after import', () => {
+describe('VideoConfigSection: iCloud link auto-select after import', () => {
   it('shows the bridge instead of the URL hint when an iCloud link is pasted', () => {
     const view = render(<VideoConfigSection mod={mod} screenId="s1" />, { wrapper: Wrapper });
     expect(view.getByText(/can't play directly/)).toBeTruthy();

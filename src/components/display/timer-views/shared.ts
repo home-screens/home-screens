@@ -6,7 +6,7 @@ export const NUDGE_FRACTION = 0.2;
 
 /**
  * The canvas the timer mockups were authored on (portrait 1080×1920). The
- * overlay covers the raw viewport — not the scaled screen renderer — so the
+ * overlay covers the raw viewport (not the scaled screen renderer) so the
  * view scale is the viewport fit of THIS canvas, never the display's
  * configured canvas (a landscape display's canvas fit is ~1, which would
  * overflow the portrait composition vertically).
@@ -20,7 +20,7 @@ export type TimerTranslate = (key: string, vars?: Record<string, string | number
  * Common contract for the four takeover views. All sizes inside views are
  * mockup pixels (1080×1920 portrait canvas) multiplied by `s`, the viewport
  * fit of that canvas (`min(vw/1080, vh/1920)`), so the views reproduce the
- * approved mockup proportions — and fit — on any display shape.
+ * approved mockup proportions (and fit) on any display shape.
  */
 export interface TimerViewProps {
   session: MaterializedTimerSession;
@@ -57,7 +57,7 @@ export function formatQuickName(
 
 /**
  * A step's authored length for chips/next-up rows: whole minutes read as
- * "3 min", anything else as clock notation ("1:30") — rounding a 90s step
+ * "3 min", anything else as clock notation ("1:30"), rounding a 90s step
  * to "2 min" would misstate what the author typed.
  */
 export function formatStepLength(durationSec: number, t: TimerTranslate): string {

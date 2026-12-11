@@ -8,7 +8,7 @@
 //
 // Key entry is a searchable combobox: static suggestions from
 // collectProvidedStateKeys (as before) merged with async, debounced results
-// from every plugin exporting `searchStateKeys` — friendly names, grouped by
+// from every plugin exporting `searchStateKeys`: friendly names, grouped by
 // plugin. Value entry becomes a selection when the picked key's descriptor
 // enumerates its raw vocabulary ("Alert (on)" stores `on`), with a
 // "Custom value…" escape hatch back to free text. Manually typed keys remain
@@ -37,14 +37,14 @@ import StatusPill from '@/components/ui/StatusPill';
 const EMPTY_PLUGINS: Map<string, LoadedPlugin> = new Map();
 
 /** How long the "nothing publishes this key" warning stays suppressed after a
- *  deliberate pick from search — a correct pick takes up to ~10s to appear on
+ *  deliberate pick from search: a correct pick takes up to ~10s to appear on
  *  the bus (autosave 800ms + config poll 3s + provider + report). */
 const PICK_GRACE_MS = 15_000;
 
 const CONDITION_KINDS = ['state', 'numeric', 'time', 'and', 'or', 'not'] as const;
 
 /**
- * New conditions start blank — an empty sourceKey is saveable (the validator
+ * New conditions start blank: an empty sourceKey is saveable (the validator
  * allows it; the runtime treats it as unknown, so whenUnknown governs) and
  * forces a deliberate key choice instead of silently prefilling the first
  * advertised provider key, which read as "copied from my other condition".
@@ -91,7 +91,7 @@ export function convertConditionKind(
     return { kind, conditions: prevIsLeaf ? [prev] : prev.conditions };
   }
   // A `time` condition carries no sourceKey, so switching to/from it can't
-  // preserve one — start it (or the target leaf) fresh.
+  // preserve one: start it (or the target leaf) fresh.
   if (kind === 'time') return defaultCondition('time');
   const sourceKey = prev.kind === 'state' || prev.kind === 'numeric'
     ? prev.sourceKey
@@ -116,7 +116,7 @@ function formatValueList(value: string | string[] | undefined): string {
 
 /**
  * Carry a `state` condition's value across an is/is-not toggle. A single string
- * from the key's own vocabulary is one raw value even if it contains a comma —
+ * from the key's own vocabulary is one raw value even if it contains a comma:
  * carry it intact, never comma-split it. Free text round-trips through
  * format/parse so a typed list keeps its matches-any semantics. Exported for tests.
  */
@@ -142,11 +142,11 @@ function parseBound(raw: string): number | undefined {
  * 800ms autosave → 3s display poll pipeline) only sees the value on blur or
  * Enter. Mid-edit keys like "plugin:home-assis" are charset-valid and
  * saveable, so per-keystroke commits made the display hide the edited module
- * until typing finished — visible as flicker on the kiosk.
+ * until typing finished: visible as flicker on the kiosk.
  */
 function useCommitOnBlur(value: string, commit: (next: string) => void) {
   const [draft, setDraft] = useState(value);
-  // Reset the draft when the committed value changes underneath us — the
+  // Reset the draft when the committed value changes underneath us: the
   // inputs are reused across condition/module selection (keyed by index).
   const [lastValue, setLastValue] = useState(value);
   if (value !== lastValue) {
@@ -202,7 +202,7 @@ export function SourceKeyInput({
   const formattingLocale = useFormattingLocale();
   const listboxId = useId();
   const { draft, commitNow, inputProps } = useCommitOnBlur(value, onChange);
-  // Keys picked from search recently — the "nothing publishes this" warning is
+  // Keys picked from search recently: the "nothing publishes this" warning is
   // suppressed for PICK_GRACE_MS after a pick, since the publish round-trip
   // lags the pick. Hand-typed keys are never recorded, so they warn at once.
   const pickedAtRef = useRef<Map<string, number>>(new Map());
@@ -219,10 +219,10 @@ export function SourceKeyInput({
   // debounced, active only while the dropdown is open.
   const { results: searched, searching, searchable } = useStateKeySearch(draft, open);
 
-  // Empty is not invalid — it's an incomplete condition still being authored
+  // Empty is not invalid: it's an incomplete condition still being authored
   // (evaluates as unknown; whenUnknown governs until a key is picked).
   const invalid = draft !== '' && !SHARED_STATE_KEY_RE.test(draft);
-  // Live value straight from the display's last heartbeat — kills the
+  // Live value straight from the display's last heartbeat: kills the
   // "which exact string do I match against?" guessing game.
   const liveEntry = liveState?.entries[draft];
   // A key is known when a module advertises it, search returns it, the bus
@@ -232,7 +232,7 @@ export function SourceKeyInput({
     || searched.some((d) => d.key === draft)
     || liveEntry !== undefined
     || pluginPublishesOnDemand(draft, plugins ?? EMPTY_PLUGINS);
-  // Charset-valid but not known to anything on this display — either the
+  // Charset-valid but not known to anything on this display: either the
   // publishing module isn't configured yet (condition authored first) or the
   // key is a typo (e.g. missing the plugin: namespace). Both leave the
   // condition permanently "unknown", which default-hides the module with no
@@ -272,7 +272,7 @@ export function SourceKeyInput({
   // An empty result from a search-capable plugin must SAY so: an
   // unconfigured plugin returns [] exactly like a genuine miss, and a silent
   // dropdown reads as "the feature is broken" rather than "check the
-  // plugin's connection". Only when search exists — the static-suggestions
+  // plugin's connection". Only when search exists: the static-suggestions
   // path has its own no-providers hint.
   const noMatches = !searching && searchable && suggestions.length === 0;
   const listOpen = open && (suggestions.length > 0 || searching || noMatches);
@@ -373,7 +373,7 @@ export function SourceKeyInput({
                   <li
                     role="option"
                     aria-selected={i === highlight}
-                    // preventDefault on mousedown keeps the input focused — a
+                    // preventDefault on mousedown keeps the input focused: a
                     // blur here would commit the half-typed draft and unmount
                     // the list before the click could land on the option.
                     onMouseDown={(e) => e.preventDefault()}
@@ -445,7 +445,7 @@ export function SourceKeyInput({
           )}
           {/* The producer has cleared this key and the bus is holding its last
               value through the 15s grace window. The display still evaluates
-              against it, so the value is not wrong — just no longer being
+              against it, so the value is not wrong, just no longer being
               refreshed, which is worth saying rather than showing it as live. */}
           {liveEntry.staleAt !== undefined && (
             <>
@@ -497,7 +497,7 @@ const CUSTOM_VALUE = '__hs_custom__';
 /**
  * Value entry for a `state` condition. When the key's descriptor enumerates
  * its raw vocabulary, this is a select of "Friendly (raw)" pairs that STORES
- * the raw value — the three-vocabularies trap (card label vs HA UI label vs
+ * the raw value: the three-vocabularies trap (card label vs HA UI label vs
  * raw state) becomes unpickable. "Custom value…" reopens the free-text input
  * (comma lists for matches-any, values for producers not yet installed).
  * Without a descriptor it renders exactly the old free-text input.
@@ -606,7 +606,7 @@ export function ConditionBoundInput({
 
 /**
  * True when the committed match value(s) miss the live value only by letter
- * case — the exact failure mode of matching a card label ("Clear") against a
+ * case: the exact failure mode of matching a card label ("Clear") against a
  * raw HA state ("clear"). Exported for tests.
  */
 export function isCaseOnlyMismatch(
@@ -623,7 +623,7 @@ export function isCaseOnlyMismatch(
 /**
  * Live pass/fail chip for one condition node, computed by the SAME
  * three-valued evaluator the display-rule engine uses over the display's
- * last-reported snapshot. Rendered only when a fresh snapshot exists —
+ * last-reported snapshot. Rendered only when a fresh snapshot exists:
  * offline displays show nothing rather than a stale verdict. Exported for
  * tests.
  */
@@ -633,7 +633,7 @@ export function ConditionVerdictChip({
   t,
 }: {
   verdict: ConditionVerdict;
-  /** Where the live values came from — an 'editor' source drops the "on the
+  /** Where the live values came from: an 'editor' source drops the "on the
    *  display" phrasing from the met/unmet tooltip (no display is showing it). */
   source?: SharedStateSource | null;
   t: TranslateFn;
@@ -652,7 +652,7 @@ export function ConditionVerdictChip({
 }
 
 /**
- * Editor for a `time` condition — day-of-week picker plus a start/end window,
+ * Editor for a `time` condition: day-of-week picker plus a start/end window,
  * reusing the same input patterns as the module `ScheduleEditor`. Day labels
  * follow the formatting locale. All-days is stored as `undefined` (not a full
  * 0–6 array) so the config stays clean; deselecting the last day is ignored so
@@ -812,7 +812,7 @@ function ConditionEditor({
                 t={t}
                 onCommit={(raw) => {
                   // A string from the key's own vocabulary is one raw value by
-                  // definition — never comma-split it, even if it contains one.
+                  // definition: never comma-split it, even if it contains one.
                   const parsed = descriptor?.valueOptions?.some((o) => o.value === raw)
                     ? raw
                     : parseValueList(raw);
@@ -919,7 +919,7 @@ function ConditionEditor({
               }}
               onRemove={() => {
                 const conditions = condition.conditions.filter((_, j) => j !== i);
-                // A group must keep at least one child — removing the last removes the group.
+                // A group must keep at least one child: removing the last removes the group.
                 if (conditions.length === 0) onRemove();
                 else onChange({ ...condition, conditions });
               }}
@@ -940,7 +940,7 @@ function ConditionEditor({
 
 /**
  * The reusable condition-tree editor: a list of root conditions (implicit
- * AND) with add/remove/convert/nest. Callers own everything around it —
+ * AND) with add/remove/convert/nest. Callers own everything around it:
  * enable toggles, whenUnknown, validation banners, empty-state hints.
  */
 export default function ConditionTreeEditor({

@@ -35,7 +35,7 @@ export default function StatsSection() {
 
   // In multi-display mode every display POSTs status with its own displayId,
   // so the hub keyed-by-`__default__` slot stays empty. We have to thread the
-  // currently-selected display through the query string — otherwise
+  // currently-selected display through the query string, otherwise
   // /api/display/status answers null and the page flashes "no display connected"
   // even when displays are actively heartbeating.
   const activeDisplay = selectedDisplayId
@@ -120,10 +120,10 @@ export default function StatsSection() {
   return (
     <div className="space-y-0">
       {/* ============================================================
-          TIER 1 — HERO: "At a Glance"
+          TIER 1, HERO: "At a Glance"
           Responsive: stacks on small viewports, 2-col on md, 2:1:1 on lg.
           Each card gets `min-w-0 overflow-hidden` so nowrap content can't
-          push a grid track wider than its fair share — without this, the
+          push a grid track wider than its fair share: without this, the
           `col-span-2` Display card (with a long viewport string) bullies
           the two narrow cards next to it past their borders.
           ============================================================ */}
@@ -144,7 +144,7 @@ export default function StatsSection() {
       </div>
 
       {/* ============================================================
-          TIER 2 — Detailed sections
+          TIER 2: Detailed sections
           ============================================================ */}
       <div className="space-y-0 divide-y divide-hs-border-strong [&>section]:py-5 [&>section:first-child]:pt-0 [&>section:last-child]:pb-0">
         {/* Everything below the hero answers "is something wrong with my

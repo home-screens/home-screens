@@ -86,25 +86,25 @@ import type { DisplayNode } from '@/types/config';
  *
  * In multi-display mode the sidebar splits into two distinct groups:
  *
- *   - **Defaults** — every shared setting (display, sleep, alerts, weather,
+ *   - **Defaults**: every shared setting (display, sleep, alerts, weather,
  *     etc.) under a single header. These are the values *every* display
  *     uses until a per-display override kicks in.
- *   - **Per display** — one row per registered DisplayNode with a live
+ *   - **Per display**: one row per registered DisplayNode with a live
  *     status dot, plus an "All displays" landing entry and a `+` add button.
  *
  * In single-display mode (`config.displays` undefined or empty) the sidebar
  * collapses to a flat list of the legacy tab labels PLUS a single
  * "Displays" entry below a separator. That extra entry is the discovery
  * affordance for adoption: clicking it navigates to `DisplaysIndexPage`
- * (which already handles the empty state) so a legacy install can see and
+ * (which already handles the empty state) so a single-display install can see and
  * adopt any Pi that has heartbeated into the hub's `knownDisplays` pool.
  * Crucially, visiting that page is **not** the same as entering multi-
- * display mode — the actual conversion only happens when the user clicks
+ * display mode: the actual conversion only happens when the user clicks
  * Add / Adopt inside the page, which triggers `addDisplay` in the editor
  * store and bootstraps the `main` DisplayNode. Hiding the entry previously
  * was overly conservative: it was enforcing a softer boundary than the
  * one-way door in `editor-store.ts`, and the result was a discoverability
- * trap where unadopted Pis were invisible from the only UI a legacy user
+ * trap where unadopted Pis were invisible from the only UI a single-display user
  * would ever look at.
  *
  * The component is intentionally URL-driven, not state-driven: every nav
@@ -115,7 +115,7 @@ import type { DisplayNode } from '@/types/config';
 interface SettingsSidebarProps {
   /** Called when the user clicks the `+` next to the Per display header.
    *  The parent settings page handles the actual add flow (form, save,
-   *  refresh) — the sidebar only signals intent. */
+   *  refresh): the sidebar only signals intent. */
   onAddDisplay: () => void;
 }
 
@@ -123,7 +123,7 @@ interface SettingsSidebarProps {
  * Icon + nav-label key + group metadata for every Defaults page id. Typed
  * as a `Record<DefaultPageId, ...>` so adding a new page to
  * `DEFAULT_PAGE_IDS` in `lib/settings-route` without adding an entry
- * here is a compile error — and vice versa. That replaces the old
+ * here is a compile error, and vice versa. That replaces the old
  * dual-maintenance risk where the sidebar array and the route parser's
  * canonical list could silently drift out of sync.
  *
@@ -147,7 +147,7 @@ const PAGE_META: Record<DefaultPageId, { icon: LucideIcon; group: SidebarGroup }
   // the footer's external links: /chores and /remote are first-party surfaces,
   // and a named row here is what makes them turn up in the sidebar search.
   phone: { icon: Smartphone, group: 'content' },
-  // API keys sit with Content, not Maintenance — the keys exist to unlock
+  // API keys sit with Content, not Maintenance: the keys exist to unlock
   // content sources (photos, todo lists, traffic), so users hunting for
   // "why is my photo module empty" find them next to the feature pages.
   integrations: { icon: KeyRound, group: 'content' },
@@ -166,7 +166,7 @@ const PAGE_META: Record<DefaultPageId, { icon: LucideIcon; group: SidebarGroup }
 
 /**
  * Canonical render order for the Defaults group. Derived from
- * `DEFAULT_PAGE_IDS` so the sidebar and the route parser can't drift —
+ * `DEFAULT_PAGE_IDS` so the sidebar and the route parser can't drift:
  * reordering happens in one place. The `label` is resolved through `t`
  * at call time so the visible string follows the active locale.
  */
@@ -184,7 +184,7 @@ function buildDefaultPages(
 /**
  * Bucket the (possibly search-filtered) page list into its render groups,
  * preserving `DEFAULT_PAGE_IDS` order within and across groups. Groups
- * whose every page was filtered out disappear entirely — the group header
+ * whose every page was filtered out disappear entirely: the group header
  * carries no information without members under it.
  */
 function groupPages(
@@ -223,11 +223,11 @@ export default function SettingsSidebar({ onAddDisplay }: SettingsSidebarProps) 
   const router = useRouter();
   const searchParams = useSearchParams();
 
-  // Live heartbeat polling — only when in multi-display mode. Pauses on
+  // Live heartbeat polling, only when in multi-display mode. Pauses on
   // hidden tabs; see useDisplayHeartbeats for the cadence/caching contract.
   const { data: apiData } = useDisplayHeartbeats({ enabled: isMultiDisplay });
 
-  // Client-only filter state, not reflected in the URL — mirrors
+  // Client-only filter state, not reflected in the URL: mirrors
   // ModulePalette's search box (no debounce; these lists are small
   // enough that a plain `.includes()` on every keystroke is cheap).
   const [search, setSearch] = useState('');
@@ -244,7 +244,7 @@ export default function SettingsSidebar({ onAddDisplay }: SettingsSidebarProps) 
   const allDisplaysMatches = !query || normalizeSettingsSearch(t('settings.sidebar.allDisplays')).includes(query);
   const displaysEntryMatches = !query || normalizeSettingsSearch(t('settings.sidebar.displays')).includes(query);
 
-  // Field-level matches — searches inside each Defaults page's content, not
+  // Field-level matches: searches inside each Defaults page's content, not
   // just its nav label. A hit navigates to the owning page with `?highlight=`
   // set, which `settings/page.tsx` reads to scroll to and pulse the field
   // (matched via `data-field-id` on the field's wrapper element).
@@ -283,7 +283,7 @@ export default function SettingsSidebar({ onAddDisplay }: SettingsSidebarProps) 
       // Must resolve undefined the SAME way the page does. `toFormState`
       // (settings-form.ts) falls back to FORM_DEFAULTS, so a config with no
       // `transitionEffect` renders the duration field; defaulting to 'none'
-      // here would hide it from search while it sits visible on the page —
+      // here would hide it from search while it sits visible on the page:
       // the same dead end this gating exists to prevent, inverted.
       transitionEffect:
         config?.settings?.transitionEffect ?? FORM_DEFAULTS.display.transitionEffect,
@@ -358,7 +358,7 @@ export default function SettingsSidebar({ onAddDisplay }: SettingsSidebarProps) 
 
   const navigate = useCallback((href: string) => {
     // `router.push` updates history AND triggers re-render of every
-    // component that reads `useSearchParams` — so the parent settings
+    // component that reads `useSearchParams`, so the parent settings
     // page swaps content without needing a popstate workaround.
     router.push(href);
   }, [router]);
@@ -366,11 +366,11 @@ export default function SettingsSidebar({ onAddDisplay }: SettingsSidebarProps) 
   const heartbeats = new Map(apiData?.displays.map((d) => [d.id, d]) ?? []);
 
   if (!isMultiDisplay) {
-    // Legacy flat sidebar — every settings page as a single tab list,
+    // Single-display flat sidebar: every settings page as a single tab list,
     // plus a "Displays" entry below a separator as the opt-in discovery
     // point for multi-display mode.
     // The Displays entry navigates to `DisplaysIndexPage`, which is safe
-    // in legacy mode: it renders an empty state ("No displays registered.
+    // in single-display mode: it renders an empty state ("No displays registered.
     // Add one below or adopt a Pi that has already connected.") and only
     // mutates config if the user explicitly clicks Add / Adopt inside the
     // page. Highlighting it on both `?section=displays` and `?section=display`
@@ -522,7 +522,7 @@ export default function SettingsSidebar({ onAddDisplay }: SettingsSidebarProps) 
  * The Defaults page list, bucketed under small group headers (Screen /
  * Content / Automation / Admin) when `grouped` is true. While a search
  * filter is active the caller passes `grouped: false` and the matches
- * render as one flat list — a header over a partial group would suggest
+ * render as one flat list: a header over a partial group would suggest
  * the group only contains the matching rows.
  */
 function GroupedPageList({
@@ -550,7 +550,7 @@ function GroupedPageList({
         label={p.label}
         // The `parseSettingsRoute` fallback is `{ kind: 'defaults',
         // page: 'screen' }` for any URL that doesn't match another
-        // shape — so no params at all naturally highlights `screen`
+        // shape, so no params at all naturally highlights `screen`
         // here without a special case.
         active={activeRoute.kind === 'defaults' && activeRoute.page === p.id}
         onClick={() => navigate(settingsHref({ kind: 'defaults', page: p.id }))}
@@ -596,7 +596,7 @@ function GroupedPageList({
 }
 
 /**
- * Pinned footer rendered at the bottom of the sidebar in both legacy and
+ * Pinned footer rendered at the bottom of the sidebar in both single-display and
  * multi-display modes. The parent `<nav>` is a flex column with a
  * `flex-1 overflow-y-auto` body above this, so the footer stays visible
  * regardless of how far the Defaults / Per display lists scroll.
@@ -604,7 +604,7 @@ function GroupedPageList({
  * Labelled rows, not bare icons: a book/GitHub mark/Discord mark only carry
  * their meaning via a hover title, which is a worse affordance than a label
  * regardless of input device. (The editor itself is rarely touchscreen-only
- * — that's the kiosk display — but the labelled row still reads faster.)
+ * (that's the kiosk display), but the labelled row still reads faster.)
  */
 function SidebarFooter() {
   const t = useTranslate('editor');
@@ -674,9 +674,9 @@ function SidebarSearchBox({
 }
 
 /**
- * Field-level search results — matches from `SETTINGS_FIELD_INDEX`, shown
+ * Field-level search results: matches from `SETTINGS_FIELD_INDEX`, shown
  * below the page/display matches so broad results surface first. Shared
- * between the legacy and multi-display branches since the field index is
+ * between the single-display and multi-display branches since the field index is
  * orthogonal to display mode. Clicking a row navigates to the owning page
  * with `?highlight=<fieldId>`, which `settings/page.tsx` reads to scroll to
  * and pulse the field.
@@ -704,7 +704,7 @@ function MatchingFieldsSection({
           type="button"
           // `panel` (present on tabbed-page entries) rides along so the page
           // opens the owning tab AND stays there after `highlight` is
-          // stripped post-pulse — highlight-only URLs snap back to the
+          // stripped post-pulse: highlight-only URLs snap back to the
           // first tab once the param disappears.
           onClick={() => navigate(settingsHref(settingsFieldRoute(f), { highlight: f.fieldId }))}
           className="w-full flex items-center gap-2 pl-7 pr-3.5 py-1.5 text-[13px] transition-colors border-l-2 border-transparent text-hs-text-muted hover:text-hs-text-body hover:bg-hs-hover"
@@ -723,7 +723,7 @@ function MatchingFieldsSection({
 
 /**
  * One row in the Defaults group of the sidebar. Extracted so the active /
- * hover styling stays in one place — without it the navigate→active state
+ * hover styling stays in one place: without it the navigate→active state
  * easily drifts between the two groups.
  */
 function SidebarItem({

@@ -8,7 +8,7 @@ export interface AuthImageOptions {
    * What to show while a changed `src` is still loading.
    *
    * `true` (default) keeps the previously loaded image on screen until the
-   * new one is ready — right for a lone <img> whose caller unmounts or blanks
+   * new one is ready: right for a lone <img> whose caller unmounts or blanks
    * it when this returns nothing, like the screen background, which would
    * otherwise flash black on every rotation.
    *

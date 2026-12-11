@@ -84,7 +84,7 @@ export default function FocusView({
 
   const totalToday = today.length + overdue.length;
 
-  // Todoist's API only returns active tasks, so completed-today can't be counted — show remaining count instead.
+  // Todoist's API only returns active tasks, so completed-today can't be counted: show remaining count instead.
   return (
     <div className="flex flex-col flex-1 min-h-0">
       {/* Remaining tasks header */}

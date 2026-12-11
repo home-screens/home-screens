@@ -107,7 +107,7 @@ function getNextCollectionText(
       // `garbage-day.nextDay` assumes the weekday name can be slotted into
       // a single "Next {day}" template. That holds for English and German
       // (both have grammatically uniform weekday gender), but Romance
-      // languages may need per-weekday phrasing — if you add such a locale,
+      // languages may need per-weekday phrasing. If you add such a locale,
       // reshape `nextDay` into a per-weekday key set rather than reusing
       // the shared template.
       return t('garbage-day.nextDay', { day: dayNames[future.getDay()] });

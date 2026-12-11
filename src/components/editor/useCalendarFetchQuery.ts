@@ -11,16 +11,16 @@ import type { ScreenConfiguration, Screen } from '@/types/config';
 /**
  * Which screens the window has to cover.
  *
- * - `active` — the display being previewed. The preview must fetch exactly
+ * - `active`: the display being previewed. The preview must fetch exactly
  *   what that display fetches, or it stops being WYSIWYG.
- * - `all` — every display on the hub. Used by fetches whose side effects are
+ * - `all`: every display on the hub. Used by fetches whose side effects are
  *   hub-wide rather than per-display (see `useCalendarFetchQuery`).
  */
 export type CalendarWindowScope = 'active' | 'all';
 
 function screensForScope(config: ScreenConfiguration, scope: CalendarWindowScope, activeDisplayId: string | null): Screen[] {
   if (scope === 'active') return getActiveScreens(config, activeDisplayId);
-  // Legacy single-display configs keep their screens at the top level; once
+  // Single-display configs keep their screens at the top level; once
   // the registry exists it owns every screen (`main` included).
   return config.displays?.length
     ? config.displays.flatMap((d) => d.screens ?? [])
@@ -29,7 +29,7 @@ function screensForScope(config: ScreenConfiguration, scope: CalendarWindowScope
 
 /**
  * The `/api/calendar` query string a display would use, derived from the
- * screens in scope — the same computation the kiosk runs, so an editor fetch
+ * screens in scope: the same computation the kiosk runs, so an editor fetch
  * can never ask for a narrower window than the display it stands in for.
  *
  * That matters beyond the preview: every successful fetch records its rows as

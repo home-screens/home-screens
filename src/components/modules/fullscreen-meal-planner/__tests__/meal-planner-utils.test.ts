@@ -47,7 +47,7 @@ describe('getDifficultyColor', () => {
 });
 
 // ---------------------------------------------------------------------------
-// getNextPlannedMeal — "now" context (a meal being served)
+// getNextPlannedMeal: "now" context (a meal being served)
 // ---------------------------------------------------------------------------
 describe('getNextPlannedMeal', () => {
   describe('a meal being served', () => {
@@ -148,7 +148,7 @@ describe('getNextPlannedMeal', () => {
       expect(result).toBeNull();
     });
 
-    it('respects slot filtering — only checks enabled slots', () => {
+    it('respects slot filtering: only checks enabled slots', () => {
       const now = new Date(2026, 3, 1, 7, 0); // 7am
       const todayISO = toISODate(now);
       const plan = [

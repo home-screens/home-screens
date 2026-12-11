@@ -120,7 +120,7 @@ const MEMBER_HEADER_ROWS = 1.6;
  * Content height of the list box.
  *
  * This was the one hand-rolled observer in the codebase that already had the
- * right shape — a callback ref, because the box is a different node in portrait
+ * right shape: a callback ref, because the box is a different node in portrait
  * and landscape and a ref bound once on mount would keep watching an unmounted
  * one. `useElementBox` is that same idea as a shared primitive, so the local
  * copy is gone rather than maintained alongside it.
@@ -158,7 +158,7 @@ export default function FullscreenChoreChartModule({
   // Canvas scale: the fixed blocks (header, member chips, week, footer) are
   // authored in px for a 1080-wide panel and scale with the short side, so a
   // 720-wide panel or the editor preview shrinks them proportionally. The
-  // chore list is not authored — it takes whatever height is left.
+  // chore list is not authored: it takes whatever height is left.
   const k = Math.min(dims.w, dims.h) / REF_W;
   const typoMul = getTypoMultiplier(config.typographySize ?? 'medium');
   const d = getDensityMultiplier(config.density);
@@ -198,7 +198,7 @@ export default function FullscreenChoreChartModule({
   // spend is left off (`storeMembers`).
   const storeShoppers = useMemo(() => storeMembers(members, memberStats, allRedemptions), [members, memberStats, allRedemptions]);
   // `tzNow` is a "shifted" Date whose local-time methods reflect the
-  // configured IANA timezone — used by `getCurrentTimeOfDay` which reads
+  // configured IANA timezone: used by `getCurrentTimeOfDay` which reads
   // `.getHours()`. `formatDateInTZ` further down takes a real UTC instant
   // (`new Date()`) so it can do its own zone shift via `Intl.DateTimeFormat`;
   // passing the shifted Date would double-shift and yield the wrong day
@@ -212,7 +212,7 @@ export default function FullscreenChoreChartModule({
   const toastsRef = useRef(toasts);
   useEffect(() => { toastsRef.current = toasts; }, [toasts]);
 
-  // Redemption toasts — show when new redemptions appear from polling
+  // Redemption toasts: show when new redemptions appear from polling
   const seenRedemptionIds = useRef(new Set<string>());
   const seededRedemptions = useRef(false);
   useEffect(() => {
@@ -327,7 +327,7 @@ export default function FullscreenChoreChartModule({
   const totalDone = owedToday.filter((a) => a.isCompleted).length;
   const overallPct = totalChores > 0 ? Math.round((totalDone / totalChores) * 100) : 0;
 
-  // Date — `tzNow.getDay()` is correct because shifted-Date local-time
+  // Date: `tzNow.getDay()` is correct because shifted-Date local-time
   // methods read in target zone, but `formatDateInTZ` needs a real UTC
   // instant so its internal `Intl` shift doesn't double-apply.
   // With no time zone set, the header names the hub's day, as the chores

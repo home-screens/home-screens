@@ -8,7 +8,7 @@ import { mixSafe } from '@/lib/color-mix-safe';
  * calendar, one avatar + name per family member, or one stack of avatars +
  * name per family group (callers build the rows with `buildLegendRows`, so a
  * calendar or person with nothing visible never appears). Em-based sizing
- * throughout — the caller sets `fontSize`, `color`, padding, and any border
+ * throughout: the caller sets `fontSize`, `color`, padding, and any border
  * via `style`, so the same component serves the fullscreen header row and
  * the small module's strips. Wraps to further lines rather than truncating.
  *
@@ -21,7 +21,7 @@ export function CalendarLegend({ rows, style, label, failingIds, hiddenIds, onOp
   style?: React.CSSProperties;
   /** Accessible name for the list ("Calendar sources"). */
   label: string;
-  /** Sources whose feed is currently failing — the row's marker gets a calm amber ring. */
+  /** Sources whose feed is currently failing: the row's marker gets a calm amber ring. */
   failingIds?: ReadonlySet<string>;
   /**
    * Calendars this wall has hidden. A hidden one keeps its row, faded and

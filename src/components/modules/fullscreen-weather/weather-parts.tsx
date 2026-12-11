@@ -298,7 +298,7 @@ export function dayName(dateStr: string, p: WeatherViewProps): string {
   return weekdayShort(dateStr, p.locale);
 }
 
-/** "Aug 24" — the date under a day name, in the household's locale. */
+/** "Aug 24": the date under a day name, in the household's locale. */
 export function shortDate(dateStr: string, p: WeatherViewProps): string {
   const d = calendarDate(dateStr);
   if (Number.isNaN(d.getTime())) return '';

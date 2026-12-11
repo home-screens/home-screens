@@ -10,7 +10,7 @@ import { Card, Label, TopBar, AlertBand, MiniHero, DayDetails, RangeBar, NowRing
  * The daily forecast as the whole screen.
  *
  * Panorama's 7-day list is a strip at the foot of a stack; here every day
- * gets real room — a large icon, its description, and a details line — and
+ * gets real room (a large icon, its description, and a details line) and
  * the range bars share one scale so the week's trend reads without a number.
  *
  * Portrait stacks the days as bands. Landscape stands them up as columns,
@@ -166,7 +166,7 @@ function DayColumn({ p, day: d, index: i, last, range, marks }: DayProps) {
       }}>{d.description}</div>
 
       {/* The bar area takes the column's slack and floors at a height that
-          keeps the two labels and a bar readable — in `s`, since the labels
+          keeps the two labels and a bar readable, in `s`, since the labels
           are type. No `min-height: 0`: the fit loop must be able to see this
           column outgrow the canvas. */}
       <div style={{ flex: 1, width: '100%', position: 'relative', minHeight: labelRoom * 2 + s * 6, margin: `${u * .8}px 0` }}>

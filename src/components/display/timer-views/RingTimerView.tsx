@@ -5,7 +5,7 @@ import { formatRemaining, formatStepLength, pillStyle, stepWindow, type TimerVie
 import Glyph from '@/components/ui/Glyph';
 
 /**
- * "Focus Ring" — calm glassy dark view matching the display's overlay
+ * "Focus Ring": calm glassy dark view matching the display's overlay
  * language. Ring drains clockwise; routine steps sit as chips along the
  * bottom.
  */

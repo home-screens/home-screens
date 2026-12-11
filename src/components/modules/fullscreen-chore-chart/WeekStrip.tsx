@@ -17,7 +17,7 @@ interface WeekStripProps {
 
 /**
  * The household week strip (`weekProgress: 'strip'`): seven cells, each
- * "stars earned / members with chores that day". An aggregate on purpose —
+ * "stars earned / members with chores that day". An aggregate on purpose:
  * one row per member stops fitting past three kids, and this house has five.
  * The denominator counts only members who had something to do, so parents
  * with no chores never drag a perfect day down to 3/5.

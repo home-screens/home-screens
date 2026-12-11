@@ -79,11 +79,11 @@ describe('ScreenRenderer shared-state reactivity', () => {
     // Key unpublished → whenUnknown default hides the module
     expect(dom.queryByText(/needs its plugin/)).toBeNull();
 
-    // Publish the matching value — no clock tick, the store push re-renders
+    // Publish the matching value: no clock tick, the store push re-renders
     act(() => sharedStateStore.publish(KEY, 'alert'));
     expect(dom.getByText(/needs its plugin/)).toBeTruthy();
 
-    // Publish a non-matching value — module hides again
+    // Publish a non-matching value: module hides again
     act(() => sharedStateStore.publish(KEY, 'closed'));
     expect(dom.queryByText(/needs its plugin/)).toBeNull();
   });
@@ -93,14 +93,14 @@ describe('ScreenRenderer shared-state reactivity', () => {
     act(() => sharedStateStore.publish(KEY, 'alert'));
     expect(dom.getByText(/needs its plugin/)).toBeTruthy();
 
-    // Rotate away — the gated module unmounts with its screen
+    // Rotate away: the gated module unmounts with its screen
     rerender(renderScreen(screenB));
     expect(dom.queryByText(/needs its plugin/)).toBeNull();
 
     // State can change while the module's screen is off-screen
     act(() => sharedStateStore.publish(KEY, 'closed'));
 
-    // Rotate back — the filter must reflect the CURRENT value, not the one
+    // Rotate back: the filter must reflect the CURRENT value, not the one
     // from when the screen was last mounted
     rerender(renderScreen(screenA));
     expect(dom.queryByText(/needs its plugin/)).toBeNull();
@@ -125,11 +125,11 @@ describe('ScreenRenderer shared-state reactivity', () => {
       act(() => sharedStateStore.publish(KEY, 'alert'));
       expect(dom.getByText(/needs its plugin/)).toBeTruthy();
 
-      // Producer teardown — key is tombstoned, module must stay visible
+      // Producer teardown: key is tombstoned, module must stay visible
       act(() => sharedStateStore.clearKeysByPrefix('plugin:test-widget:'));
       expect(dom.getByText(/needs its plugin/)).toBeTruthy();
 
-      // Restarted producer republishes within the window — no blink, and
+      // Restarted producer republishes within the window, no blink, and
       // the key is live again afterwards
       act(() => sharedStateStore.publish(KEY, 'alert'));
       act(() => vi.advanceTimersByTime(60_000));

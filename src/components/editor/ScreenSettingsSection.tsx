@@ -294,7 +294,7 @@ export default function ScreenSettingsSection() {
           ScreenScheduleSection delegates to ScheduleEditor, which renders its
           own four PropertyGroups (Status / Days / Time window / Behavior), and
           ScreenVisibilitySection does the same with the conditions editor.
-          Wrapping them in another PropertyGroup nests groups inside groups —
+          Wrapping them in another PropertyGroup nests groups inside groups:
           the design system isn't built for that, so we render the inner
           groups directly here just like ModuleSection does for ScheduleSection.
           Both editors open with a "Status" group inside a module's accordions;

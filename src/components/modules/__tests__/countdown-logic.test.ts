@@ -332,7 +332,7 @@ describe('processEvents (sorting & filtering)', () => {
 
     const result = processEvents(events, false);
     expect(result).toHaveLength(3);
-    // All have the same totalMs, so sort comparator returns 0 — JS sort is stable
+    // All have the same totalMs, so sort comparator returns 0: JS sort is stable
     expect(result.map((e) => e.name)).toEqual(['Alpha', 'Beta', 'Gamma']);
   });
 
@@ -346,7 +346,7 @@ describe('processEvents (sorting & filtering)', () => {
       { id: '3', name: 'Invalid', date: 'garbage' },
     ];
 
-    // Invalid date produces NaN totalMs — doesn't crash, but NaN comparisons
+    // Invalid date produces NaN totalMs: doesn't crash, but NaN comparisons
     // cause unpredictable sort ordering. The key assertion: no exception thrown.
     const result = processEvents(events, true);
     expect(result).toHaveLength(3);
@@ -427,7 +427,7 @@ describe('getTimeRemaining at DST boundaries', () => {
     // Just before spring forward: 2025-03-09T06:59:00Z (1:59 AM EST)
     vi.setSystemTime(new Date('2025-03-09T06:59:00Z'));
 
-    // Target: 2025-03-09T08:00:00Z (3:00 AM EDT — 2:00 AM was skipped)
+    // Target: 2025-03-09T08:00:00Z (3:00 AM EDT, because 2:00 AM was skipped)
     const result = getTimeRemaining('2025-03-09T08:00:00Z');
 
     expect(result.past).toBe(false);

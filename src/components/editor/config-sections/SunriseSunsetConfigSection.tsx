@@ -32,7 +32,7 @@ export function SunriseSunsetConfigSection({ mod, screenId }: { mod: ModuleInsta
   ];
 
   // The sky theme always shows astro dark (the module forces it on), so the toggle
-  // has no effect while it is selected — hide it instead of showing a dead control.
+  // has no effect while it is selected: hide it instead of showing a dead control.
   const isCircle = (c.view ?? 'default') === 'circle';
   const skySelected = isCircle && (c.theme ?? 'simple') === 'sky';
 

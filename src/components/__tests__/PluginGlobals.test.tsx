@@ -117,7 +117,7 @@ describe('__HS_SDK__.translate dispatcher', () => {
   });
 
   it('an unknown leading segment falls back to core with the full dotted path', async () => {
-    // `chores.foo` is not a registered built-in namespace — the
+    // `chores.foo` is not a registered built-in namespace: the
     // dispatcher must try `core.chores.foo` (which doesn't exist) and
     // surface the raw key, not silently route into a non-namespace.
     hydrateFromBlob('en-US', { core: { chores: { foo: 'BAR' } } });

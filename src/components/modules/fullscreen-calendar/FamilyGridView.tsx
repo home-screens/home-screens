@@ -81,7 +81,7 @@ interface CellEvent {
  * People as rows, the week as columns. Every person gets a stable row all
  * week (an empty row is information: nobody has anything on), shared events
  * sit once on the Everyone row, and a cell that overflows shows "+N" rather
- * than shrinking its text — the board must stay legible at seven people.
+ * than shrinking its text: the board must stay legible at seven people.
  */
 export function FamilyGridView({ events, timezone, config, scale, today, anchor = today, now, timeFormat, calendarOrder, weather, people, failingSourceIds, dayNotes }: CalendarViewProps) {
   // The household's calendar order: which events keep a chip in a cell with

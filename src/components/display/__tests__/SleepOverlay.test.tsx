@@ -11,7 +11,7 @@ vi.mock('../Screensaver', () => ({
 /**
  * The screensaver belongs to the idle and scheduled dim paths only. A
  * brightness override (remote command, Display Control slider) dims the
- * content and draws nothing over it — lowering brightness in the evening must
+ * content and draws nothing over it: lowering brightness in the evening must
  * not start a clock drifting across the modules.
  */
 describe('SleepOverlay', () => {

@@ -27,7 +27,7 @@ interface UseDisplayControlParams {
   gotoScreen: (target: string) => void;
   resetRotation: () => void;
   clearPause?: () => void;
-  /** Multi-display routing key (undefined = legacy single-display mode). */
+  /** Multi-display routing key (undefined = single-display mode). */
   displayId?: string;
   /**
    * False for an editor preview window: its heartbeat drains no commands and
@@ -61,12 +61,12 @@ export function useDisplayControl({
   // Remote navigation implies wake when the content is hidden:
   // changing screens on a sleeping display otherwise "works" invisibly under
   // the opaque overlay, and a schedule-dimmed display is nearly as dark. Same
-  // precedent as rule takeovers and remote timer starts — an explicit remote
+  // precedent as rule takeovers and remote timer starts: an explicit remote
   // action on a hidden display is a wake intent. The plain wake() arms the
   // configured schedule-window hold, so the navigated-to screen stays visible
   // for wakeHoldMinutes instead of one 10s tick. wakeIfHidden lives in
   // useSleepManager (backed by synchronous refs) because the command drain
-  // runs a whole batch — e.g. `sleep` then `goto-screen` — before React
+  // runs a whole batch (e.g. `sleep` then `goto-screen`) before React
   // re-renders, and it leaves a remote-set partial brightness untouched.
   const remoteNext = useCallback(() => {
     wakeIfHidden();
@@ -134,8 +134,8 @@ export function useDisplayControl({
     useRecipeShowStore.getState().takeDown(mealId);
   }, []);
 
-  // The alert wake ends with the last urgent alert — dismissed, expired, or
-  // cleared by clear-alerts — however it went. Subscribing to the store is
+  // The alert wake ends with the last urgent alert (dismissed, expired, or
+  // cleared by clear-alerts), however it went. Subscribing to the store is
   // the one place that sees all three.
   useEffect(() => {
     const hasUrgent = (alerts: DisplayAlert[]) => alerts.some((a) => a.type === 'urgent' || a.wake === true);
@@ -177,7 +177,7 @@ export function useDisplayControl({
   });
 
   // `wake`/`forceSleep` are exposed for display rules with the `wake`/`sleep`
-  // actions — the same handlers the remote command path uses, so a rule sleeps
+  // actions: the same handlers the remote command path uses, so a rule sleeps
   // or wakes the display identically to the remote button (both hold off a
   // scheduled sleep window: rules via RULE_WAKE_HOLD_MS, plain wakes via the
   // configured wakeHoldMinutes).

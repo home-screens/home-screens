@@ -18,7 +18,7 @@ interface FullscreenAccentPickerProps {
  * An empty `accentColor` is a real state ("use whatever the theme says") that
  * a color input cannot express: it only emits hex. So the picker shows the
  * theme accent while empty, offers a reset back to it, and stores a pick that
- * equals the theme accent as empty again — the same paint either way, and the
+ * equals the theme accent as empty again: the same paint either way, and the
  * module keeps following the theme when the theme changes later.
  */
 export default function FullscreenAccentPicker({ label, value, themeAccent, onChange }: FullscreenAccentPickerProps) {

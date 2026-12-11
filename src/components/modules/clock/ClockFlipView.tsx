@@ -50,7 +50,7 @@ function FlipCard({
   const topHalfEdges = { borderTop: edge, borderRight: edge, borderBottom: 'none', borderLeft: edge };
   const bottomHalfEdges = { borderTop: 'none', borderRight: edge, borderBottom: edge, borderLeft: edge };
 
-  // Shared text style — full card height, centered, so clipping top/bottom half works
+  // Shared text style: full card height, centered, so clipping top/bottom half works
   // The digits are white on purpose: they sit on the flap's own dark fill
   // (#1a1a1a below), not on the card, so they are chip ink and do not follow
   // the text colour.
@@ -67,7 +67,7 @@ function FlipCard({
   return (
     <div style={{ width: w, height: h, position: 'relative' }}>
       {/* ── Layer 1: Static new digit (background, always shows new value) ── */}
-      {/* Top half — new digit */}
+      {/* Top half: new digit */}
       <div
         style={{
           position: 'absolute', top: 0, left: 0, width: w, height: h / 2,
@@ -80,7 +80,7 @@ function FlipCard({
           {digit}
         </span>
       </div>
-      {/* Bottom half — new digit */}
+      {/* Bottom half: new digit */}
       <div
         style={{
           position: 'absolute', top: h / 2, left: 0, width: w, height: h / 2,

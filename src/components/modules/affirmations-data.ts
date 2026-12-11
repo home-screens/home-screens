@@ -3,7 +3,7 @@
  *
  * The seed lists are content (not UI chrome), so they live alongside the
  * module (in `affirmations-content/`) rather than in the translation
- * dictionaries — keeping `src/translations/*.json` to plain user-facing
+ * dictionaries: keeping `src/translations/*.json` to plain user-facing
  * strings. Same layout as `word-of-day-data.ts` / `word-of-day-words/`.
  *
  * Every locale ships the same 198 entries, index-aligned with en-US: only

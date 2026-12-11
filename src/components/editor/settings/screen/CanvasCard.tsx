@@ -34,7 +34,7 @@ function resolvePreset(width: number, height: number) {
 
 /**
  * Canvas controls (orientation / resolution / flip) on the Screen page's
- * Appearance tab. Rendered in single-display installs only — see the
+ * Appearance tab. Rendered in single-display installs only, see the
  * mounting note in `ScreenSection`.
  *
  * Orientation is derived from the actual dimensions (the source of truth
@@ -133,7 +133,7 @@ export default function CanvasCard({
                 <option key={p.short} value={String(p.short)}>
                   {/* RESOLUTION_PRESETS labels (e.g. "1080p Full HD") are
                       industry-standard shorthand and stay verbatim across
-                      locales — only the surrounding chrome is translated. */}
+                      locales: only the surrounding chrome is translated. */}
                   {p.label} ({w} × {h})
                 </option>
               );

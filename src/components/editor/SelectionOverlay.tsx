@@ -18,8 +18,8 @@ import type { ScheduleClock } from '@/lib/schedule';
  * Selection chrome (ring + resize handle) for the selected module, rendered
  * as a canvas-level overlay above every module. Inside the module's own
  * wrapper the ring would be capped by that wrapper's zIndex stacking
- * context — invisible whenever the selected module sits beneath an
- * overlapping one — and lifting the module itself would visually mask the
+ * context (invisible whenever the selected module sits beneath an
+ * overlapping one) and lifting the module itself would visually mask the
  * very z-order changes the Bring to front / Send to back buttons make.
  * The overlay ignores pointer events; only the resize handle is interactive.
  */
@@ -47,9 +47,9 @@ export default function SelectionOverlay({
   verdictStates?: ReadonlyMap<string, SharedStateEntry> | null;
   statusSource?: SharedStateSource | null;
   /** Fired when a resize drag finishes. The browser follows the gesture with
-   *  a click — on the handle when released there, or on the canvas (the
+   *  a click, on the handle when released there, or on the canvas (the
    *  common ancestor of handle and release target) when released anywhere
-   *  else — which the canvas must not read as a background click. */
+   *  else, which the canvas must not read as a background click. */
   onResizeEnd: () => void;
 }) {
   const t = useTranslate('editor');

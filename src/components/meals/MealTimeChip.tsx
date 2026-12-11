@@ -29,7 +29,7 @@ export interface MealTimeChipProps {
   value: string | undefined;
   /** Called with the new value, or undefined when cleared */
   onChange: (value: string | undefined) => void;
-  /** Slot context — drives the quick presets */
+  /** Slot context: drives the quick presets */
   slot: MealSlotType;
   /** Display format for the chip face (24h or 12h), already resolved */
   timeFormat: TimeFormat;

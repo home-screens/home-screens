@@ -45,7 +45,7 @@ function fingerprintsEqual(a: SettingsFingerprints, b: SettingsFingerprints): bo
  * When `displayId` is provided, the fetched config is filtered through
  * `filterConfigForDisplay` (the same pure function the server-side per-display
  * page uses) so the client view stays in lockstep with the server view.
- * In single-display mode (`displayId` undefined) no filtering is applied —
+ * In single-display mode (`displayId` undefined) no filtering is applied:
  * the rotator sees the entire config exactly as today.
  *
  * `hubTimezone` is the hub's own zone from the server render; each config
@@ -106,8 +106,8 @@ export function useLiveConfig({
   const buildIdRef = useRef<string>('');
   const pluginHashRef = useRef<string>('');
   const settingsFpsRef = useRef<SettingsFingerprints | null>(null);
-  // Re-entrancy guard: a plugin reload can outlast a beat on a slow Pi —
-  // without this, the next beat would start a second reload while the first
+  // Re-entrancy guard: a plugin reload can outlast a beat on a slow Pi.
+  // Without this, the next beat would start a second reload while the first
   // is still swapping registrations.
   const syncInFlightRef = useRef(false);
   // Self-heal on display deletion: once the first config fetch has landed,
@@ -170,7 +170,7 @@ export function useLiveConfig({
         // Ask for this display's slice. The response keeps every display's
         // id and name (display-control targets siblings by id) but only this
         // one's screens, so a wall never downloads and diffs every other
-        // display's layout. A single-display wall names the legacy slot and
+        // display's layout. A single-display wall names the default slot and
         // gets the whole document. Naming a display at all is what serves
         // the read from the hub's config cache.
         const res = await displayFetch(
@@ -260,7 +260,7 @@ export function useLiveConfig({
             enabled.map((p) => [p.id.toLowerCase(), stableStringify(p.settings ?? {})]),
           );
           if (pluginHashRef.current && newHash !== pluginHashRef.current) {
-            // Plugin set changed — reload plugins, only commit hash on
+            // Plugin set changed: reload plugins, only commit hash on
             // success. loadPlugins resolves false (rather than rejecting)
             // when the reload was a no-op because its installed-list fetch
             // failed; keeping the old hash makes the next beat retry the
@@ -274,12 +274,12 @@ export function useLiveConfig({
               }
               return ok;
             } catch {
-              // Don't advance hash — retry on next beat
+              // Don't advance hash: retry on next beat
               return false;
             }
           } else {
             // The hash deliberately excludes settings (a settings save must
-            // not remount every plugin) — diff them here and push into the
+            // not remount every plugin): diff them here and push into the
             // store instead. Entries whose settings didn't change keep
             // their object identity so their ProviderMount props stay
             // stable and provider effects don't re-fire.
@@ -311,7 +311,7 @@ export function useLiveConfig({
      *
      * Each job owns its own try/catch so a failure in one cannot skip the
      * others. They used to share a single `try` and a single early return, so a
-     * transient `/api/config` failure also suspended plugin-change detection —
+     * transient `/api/config` failure also suspended plugin-change detection:
      * enable a plugin while that endpoint was briefly 500ing and the display
      * kept running the old plugin set with nothing logged.
      *

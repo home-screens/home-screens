@@ -24,7 +24,7 @@ import StatusDot from '@/components/ui/StatusDot';
  * display you were already on, and could not say which displays were actually
  * switched on.
  *
- * Hidden entirely when `config.displays` is empty (legacy single-display
+ * Hidden entirely when `config.displays` is empty (single-display
  * install) so the editor looks exactly like it used to for users who don't
  * care about multi-display.
  */
@@ -53,7 +53,7 @@ export default function DisplaySwitcher() {
 
   useEscapeKey(() => setMenuPos(null), open);
   // Capture-phase outside-pointerdown closer, same as every other non-modal
-  // menu in the editor (screen tabs' add menu, module context menu) — a
+  // menu in the editor (screen tabs' add menu, module context menu): a
   // popover nested inside this one that stops propagation still closes it.
   useOutsidePointerDown(open, [rootRef, menuRef], () => setMenuPos(null));
   useEffect(() => {
@@ -65,13 +65,13 @@ export default function DisplaySwitcher() {
   }, [open]);
   useEffect(() => {
     if (!open) return;
-    // Move focus into the menu on open — landing on the current display's
-    // row when possible — so arrow keys work immediately, matching the
+    // Move focus into the menu on open (landing on the current display's
+    // row when possible) so arrow keys work immediately, matching the
     // native <select> this replaced.
     const activeIndex = displays.findIndex((d) => d.id === selectedDisplayId);
     const target = itemRefs.current[activeIndex >= 0 ? activeIndex : 0];
     target?.focus();
-    // Only re-run when the menu opens/closes — refocusing on every render
+    // Only re-run when the menu opens/closes: refocusing on every render
     // while it's open would steal focus back from whatever the user tabbed to.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open]);

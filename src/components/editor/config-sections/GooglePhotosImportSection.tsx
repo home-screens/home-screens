@@ -19,7 +19,7 @@ interface Props {
 }
 
 /**
- * "Import from Google Photos" — the Picker API flow. The user signs in once
+ * "Import from Google Photos": the Picker API flow. The user signs in once
  * (auth-code flow; the code comes back via the homescreens.dev helper page
  * because Google won't redirect to LAN addresses), then each import opens
  * Google Photos' own picker; picked photos download into the library and

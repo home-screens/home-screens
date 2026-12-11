@@ -23,8 +23,8 @@ import { settingsPlaceText } from '@/lib/settings-route';
 
 /**
  * Shared grouping shell for the two calendar config sections. Both modules
- * render the same six groups in the same order — view picker (ungrouped),
- * What shows, <current view>, Event rows, Look, Advanced looks, Touch — so
+ * render the same six groups in the same order (view picker (ungrouped),
+ * What shows, <current view>, Event rows, Look, Advanced looks, Touch) so
  * learning one panel teaches the other. Headings are `SectionHeading` (the
  * same primitive `TextConfigSection` uses) and the rules live behind a
  * collapsed `AccordionSection`, because they are the tallest and least-often
@@ -62,7 +62,7 @@ export function useCalendarGroupLabels() {
 
 /**
  * Collapsed home for the two rule lists. The badge reports how many rules
- * exist so collapsing never hides configured state — an empty list says so
+ * exist so collapsing never hides configured state: an empty list says so
  * rather than showing nothing, which would read the same as "not loaded".
  */
 export function CalendarRulesGroup({ eventRules, dayRules, children }: {

@@ -110,7 +110,7 @@ export default function IntegrationsSection() {
         )}
       </div>
 
-      {/* Google — full width */}
+      {/* Google: full width */}
       <div className="mb-6">
         <SettingsSectionHeading>
           {t('settings.integrationsPage.groups.googleEcosystem')}
@@ -195,7 +195,7 @@ export default function IntegrationsSection() {
         </div>
       </div>
 
-      {/* Services — 2-col masonry */}
+      {/* Services: 2-col masonry */}
       <div className="mb-6">
         <SettingsSectionHeading>
           {t('settings.integrationsPage.groups.services')}

@@ -64,7 +64,7 @@ describe('useSharedDisplayData weather fetch gating', () => {
     renderHook(() =>
       useSharedDisplayData([makeWeatherScreen('noaa')], makeSettings()),
     );
-    // Neither the global provider nor the module's own provider may poll —
+    // Neither the global provider nor the module's own provider may poll:
     // without lat/lon every request fails forever on a 24/7 kiosk.
     expect(fetchedUrls.filter((u) => u.includes('/api/weather'))).toEqual([]);
   });

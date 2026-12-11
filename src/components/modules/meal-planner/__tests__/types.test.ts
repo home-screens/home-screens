@@ -65,7 +65,7 @@ describe('getNextPlannedMeal', () => {
   });
 
   it('ignores slots whose window already ended today', () => {
-    // Breakfast planned today but it is 3pm — today\'s breakfast is over.
+    // Breakfast planned today but it is 3pm: today\'s breakfast is over.
     const plan = [planned('2026-09-01', 'breakfast', 'm1')];
     expect(getNextPlannedMeal('2026-09-01', 15 * 60, plan, [spaghetti], ALL_SLOTS)).toBeNull();
   });

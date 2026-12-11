@@ -8,7 +8,7 @@ import type { ShapeControlsProps } from './config-controls';
 import type { ShapeConfig, ShapeView } from '@/types/config';
 
 function showsGradient(view: ShapeView): boolean {
-  // glow uses a radial fade of `color`; gradient view forces gradient anyway —
+  // glow uses a radial fade of `color`; gradient view forces gradient anyway:
   // both hide the fill-mode toggle.
   return view !== 'glow' && view !== 'gradient';
 }
@@ -36,7 +36,7 @@ export function ShapeFillControls({ config: c, set, view }: ShapeControlsProps) 
 
   return (
     <>
-      {/* Fill mode toggle (hidden for glow/gradient — those have fixed paint behavior) */}
+      {/* Fill mode toggle (hidden for glow/gradient: those have fixed paint behavior) */}
       {showsGradient(view) && (
         <LabeledSelect
           label={t('configSections.shape.fill')}

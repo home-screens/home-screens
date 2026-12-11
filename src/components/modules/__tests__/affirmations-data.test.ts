@@ -1,10 +1,10 @@
 /**
  * Locks the two invariants the Affirmations module depends on:
  *
- * 1. Seed-list integrity — every locale ships exactly 198 entries with
+ * 1. Seed-list integrity: every locale ships exactly 198 entries with
  *    non-empty text, valid categories/time/day metadata, and coverage of
  *    all five categories.
- * 2. Locale parity — every locale list is index-aligned with en-US: only
+ * 2. Locale parity: every locale list is index-aligned with en-US: only
  *    `text` is translated; `category` / `time` / `days` / `season` /
  *    `weather` / `attribution` are identical at each index, so the
  *    contextual rotation scorer behaves the same in every language.

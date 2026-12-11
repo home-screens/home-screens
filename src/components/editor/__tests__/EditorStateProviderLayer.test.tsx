@@ -94,7 +94,7 @@ describe('EditorStateProviderLayer', () => {
     expect(calls).toHaveLength(0);
   });
 
-  it('feeds providers the demand from the draft config (legacy single-display mode)', () => {
+  it('feeds providers the demand from the draft config (single-display mode)', () => {
     const calls = registerProviderPlugin('ha');
     useEditorStore.setState({
       config: makeConfig({

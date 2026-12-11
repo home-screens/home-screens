@@ -56,7 +56,7 @@ function panelLabel(panel: ScreenPanel, t: TranslateFn): string {
 
 /**
  * When a sidebar field-search result deep-links here with `?highlight=`,
- * the target field only mounts on its owning tab — so with no explicit
+ * the target field only mounts on its owning tab, so with no explicit
  * `?panel=`, pick the tab from the highlight's field-id prefix instead of
  * always landing on `appearance` (where the highlight would silently
  * time out for sleep/alert fields).
@@ -78,7 +78,7 @@ const PANEL_OVERRIDE_FIELDS: Record<ScreenPanel, readonly (keyof DisplayNodeSett
 };
 
 interface ScreenSectionProps {
-  /** The full config — needed for the backlink banner scan and to decide whether canvas controls render. */
+  /** The full config: needed for the backlink banner scan and to decide whether canvas controls render. */
   config: ScreenConfiguration;
   /** Active tab, from the resolved settings route. Undefined means "no tab named". */
   panel?: string;
@@ -93,7 +93,7 @@ interface ScreenSectionProps {
 }
 
 /**
- * The "Defaults → Screen" page — the source-of-truth for every shared
+ * The "Defaults → Screen" page: the source-of-truth for every shared
  * screen-behavior value: rotation interval, transitions, theme, sleep /
  * dimming, and the alert overlay. Merged from the former Display, Sleep,
  * and Alerts pages: all three were inheritable-defaults pages sharing
@@ -109,7 +109,7 @@ interface ScreenSectionProps {
  * single-display installs because that's the only mode where the global
  * `config.settings.displayWidth/Height/Transform` is actually read by a
  * display. In multi-display mode every `DisplayNode` owns its own copy on
- * the node itself (edited from `Per display → <X> → Overrides`) — so the
+ * the node itself (edited from `Per display → <X> → Overrides`), so the
  * global fields become vestigial and exposing them here would let users
  * edit values nothing reads.
  */
@@ -128,7 +128,7 @@ export default function ScreenSection({
   const searchParams = useSearchParams();
 
   // The active tab comes from the resolved route, not from a second, private
-  // read of `?panel=` — two parsers of the same URL would be free to drift.
+  // read of `?panel=`: two parsers of the same URL would be free to drift.
   // `?highlight=` still selects a tab when the route names none, so a
   // field-search result can jump straight to the tab that renders it.
   const panel: ScreenPanel = isScreenPanel(routePanel)
@@ -140,7 +140,7 @@ export default function ScreenSection({
   // Scan displays for overrides only when `config` or the tab changes.
   // Without the memo this runs on every keystroke into the form (which
   // updates the values/onChange identities), and for a ≤64-display install
-  // that's cheap but wasteful — the scan is pure over config. Each tab
+  // that's cheap but wasteful: the scan is pure over config. Each tab
   // reports only its own card's fields, so the banner names what is
   // overridden on the tab being looked at and stays quiet elsewhere.
   const overrides = useMemo(
@@ -184,7 +184,7 @@ export default function ScreenSection({
       overrides={overrides}
     >
 
-      {/* Tab bar — same visual pattern as AutomationSection and
+      {/* Tab bar, same visual pattern as AutomationSection and
           PerDisplayPage. The backlink banner above follows the tab: it
           names the overrides of this tab's card and hides otherwise. */}
       <SettingsTabBar
@@ -195,7 +195,7 @@ export default function ScreenSection({
         testIdPrefix="screen-tab"
       />
 
-      {/* Canvas controls — single-display installs only. In multi-display
+      {/* Canvas controls: single-display installs only. In multi-display
           mode the global dims are vestigial (every DisplayNode owns its
           own resolution/rotation), so we hide them rather than letting
           the user edit values nothing reads. */}
@@ -234,7 +234,7 @@ export default function ScreenSection({
 
       {/* Alerts. The `displayId`
           prop is intentionally not passed so the inlined "Clear all
-          alerts" affordance stays off the shared defaults page — clearing
+          alerts" affordance stays off the shared defaults page: clearing
           is a per-display operation on the Overrides subtab. */}
       {panel === 'alerts' && (
         <div>

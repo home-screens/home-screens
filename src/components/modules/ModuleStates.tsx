@@ -199,7 +199,7 @@ export function ModuleEmptyState({ style, type, message }: { style: ModuleStyle;
  * the loading state) → empty → content. Returns the state element to render,
  * or null when the module should render its content.
  *
- * Not a hook — call it after data derivation and early-return the result:
+ * Not a hook: call it after data derivation and early-return the result:
  *
  *   const gate = moduleGate({
  *     style, data, error,
@@ -213,7 +213,7 @@ export function ModuleEmptyState({ style, type, message }: { style: ModuleStyle;
  * skeleton (e.g. "nothing configured yet") belong before the gate, not in it.
  *
  * Modules that read `data` fields after the gate should early-return with
- * `if (gate || !data) return gate;` — the `!data` re-check is unreachable at
+ * `if (gate || !data) return gate;`: the `!data` re-check is unreachable at
  * runtime (the gate already returned for null data) but gives TypeScript the
  * non-null narrowing without `data!` assertions.
  */

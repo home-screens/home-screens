@@ -32,7 +32,7 @@ function Wrapper({ children }: { children: ReactNode }) {
  * A manifest for the plugin module. `withStateProvider` toggles the
  * `exports.stateProvider` export (the flag PropertyPanel reads via
  * `loadedPlugin.manifest.exports?.stateProvider`). `providesState` makes the
- * registered module a state-producer type so `isStateProducerType` is true —
+ * registered module a state-producer type so `isStateProducerType` is true:
  * required for scenario (c) where there is no stateProvider export.
  */
 function makeManifest(withStateProvider: boolean): PluginManifest {
@@ -94,7 +94,7 @@ function seedStores(manifest: PluginManifest, moduleOverrides: Partial<ModuleIns
     screens: [{ id: 'screen-1', name: 'Screen 1', backgroundImage: '', modules: [moduleInstance] }],
   } as unknown as ScreenConfiguration;
 
-  // Legacy single-display mode: selectedDisplayId null -> config.screens is the source.
+  // Single-display mode: selectedDisplayId null -> config.screens is the source.
   useEditorStore.setState({
     config,
     selectedDisplayId: null,
@@ -130,7 +130,7 @@ describe('PropertyPanel background-provider toggle', () => {
     const { container } = render(<PropertyPanel />, { wrapper: Wrapper });
     openVisibility(container);
 
-    // The enabled toggle proves the Visibility section actually mounted —
+    // The enabled toggle proves the Visibility section actually mounted:
     // only the bg-provider toggle is hidden by the stateProvider guard.
     expect(container.querySelector(`#module-enabled-toggle-${MODULE_ID}`)).not.toBeNull();
     expect(container.querySelector(toggleId())).toBeNull();

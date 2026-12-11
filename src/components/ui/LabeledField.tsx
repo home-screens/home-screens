@@ -8,7 +8,7 @@ interface LabeledFieldProps {
   children: ReactNode;
   className?: string;
   /**
-   * 'div' for blocks whose control must NOT be label-wrapped — e.g. the
+   * 'div' for blocks whose control must NOT be label-wrapped, e.g. the
    * Combobox: a wrapping label forwards clicks anywhere in the block to the
    * input, which pops the dropdown (and reopens it right after a mouse pick).
    * The caption is still a real <label>: it targets an id injected into the

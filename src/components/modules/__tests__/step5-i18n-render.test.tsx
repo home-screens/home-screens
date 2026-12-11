@@ -5,7 +5,7 @@
  *
  * Spec compliance reviewers verify "keys exist + parity + types ok" but they
  * don't always catch a lookup PATH that doesn't match the dictionary
- * PLACEMENT — `t()` returns the raw key string on miss, so a typo silently
+ * PLACEMENT: `t()` returns the raw key string on miss, so a typo silently
  * leaks dotted-path text into the DOM. This test mounts representative
  * modules from each new namespace under both locales and asserts:
  *   1. The expected translated string actually renders.
@@ -59,7 +59,7 @@ import TrafficModule from '../TrafficModule';
 import GarbageDayModule from '../GarbageDayModule';
 
 // On a missed lookup, `useTranslate('modules')` returns the BARE key (e.g.
-// `garbage-day.header`) — never `modules.<...>`. Anchoring on `modules.`
+// `garbage-day.header`), never `modules.<...>`. Anchoring on `modules.`
 // would make this regex unfireable, defeating the safety net. Match the
 // bare namespace.subkey shape instead, with a trailing alpha char so that
 // non-key dotted text (e.g. "12.5%") doesn't false-positive.

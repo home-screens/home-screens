@@ -211,7 +211,7 @@ function SurfaceRow({
 
 /**
  * Print-only sheet of the codes, for sticking on the fridge next to the
- * display. Hidden on screen and the only thing on the page when printing —
+ * display. Hidden on screen and the only thing on the page when printing:
  * `window.print()` on the settings page itself would spool the sidebar, the
  * editor chrome, and two dark backgrounds.
  */

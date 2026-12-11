@@ -119,7 +119,7 @@ describe('resolveEventDate', () => {
   });
 
   it('keeps the current year for a recurring event still on its day when stayUntilEndOfDay is true', () => {
-    // Christmas at 00:00, "now" is Christmas afternoon — without the flag this jumps to 2027.
+    // Christmas at 00:00, "now" is Christmas afternoon: without the flag this jumps to 2027.
     vi.setSystemTime(new Date('2026-12-25T15:00:00'));
     const event: CountdownEvent = {
       id: '1',

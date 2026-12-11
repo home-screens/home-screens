@@ -103,7 +103,7 @@ export function CalendarConfigSection({ mod, screenId }: { mod: ModuleInstance; 
   // The rolling grid clamps its weeks 1-8 and shows no week numbers or fixed week start.
   const isRolling = viewMode === 'rolling';
   // The modern grid themes own their pill styling, so the grid style select
-  // disappears — which can leave the Event rows group with nothing in it.
+  // disappears, which can leave the Event rows group with nothing in it.
   const showsGridEventStyle = isGridView(viewMode) && !themeControlsPills;
   // Agenda week separators label their week start with the same startDay the
   // grids use, so the select follows the separators option there.

@@ -50,12 +50,12 @@ import { LoadingLine } from '@/components/ui/Spinner';
  * MealsSettingsSheet edits. Both surfaces hit the same PUT /api/meals/data
  * endpoint so they stay perfectly in sync.
  *
- * This is a "self-saving" section — it persists its own changes via the API
+ * This is a "self-saving" section: it persists its own changes via the API
  * rather than batching with the parent settings page's global Save button,
  * because the meal settings live in `data/meals.json`, not `data/config.json`.
  */
 
-// kind drives styling/role explicitly — don't sniff English prefixes from message.
+// kind drives styling/role explicitly: don't sniff English prefixes from message.
 // In-flight is tracked separately via a `saving: boolean` and drives its own
 // indicator; this status object only carries the terminal success/error
 // message that lingers after the PUT settles.
@@ -73,7 +73,7 @@ export default function MealsSection() {
   // the dictionary that already ships those keys (Step 4 / task 6.1).
   const tModules = useTranslate('modules');
   const tCore = useTranslate('core');
-  // Household GlobalSettings.timeFormat from config.json — what "follow global"
+  // Household GlobalSettings.timeFormat from config.json: what "follow global"
   // resolves to. Read from the editor store so the page reflects the unsaved
   // draft while the user edits it.
   const globalTf = useHouseholdTimeFormat(useEditorStore((s) => s.config?.settings?.timeFormat));
@@ -88,12 +88,12 @@ export default function MealsSection() {
   const [status, setStatus] = useState<SaveStatus | null>(null);
   const saveMsgTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   // Monotonic counter for in-flight persist requests. Used to discard
-  // out-of-order responses — when a user toggles two fields rapidly, only the
+  // out-of-order responses: when a user toggles two fields rapidly, only the
   // latest request's response should land in state. Without this, an older
   // (slower) PUT response could overwrite a newer (faster) one and silently
   // revert the user's most recent click.
   const persistReqIdRef = useRef(0);
-  // Mount guard — gates state setters so a PUT still in flight when the user
+  // Mount guard: gates state setters so a PUT still in flight when the user
   // navigates away doesn't try to update an unmounted component.
   const isMountedRef = useRef(true);
   useEffect(() => {
@@ -182,7 +182,7 @@ export default function MealsSection() {
     return () => { if (saveMsgTimerRef.current) clearTimeout(saveMsgTimerRef.current); };
   }, []);
 
-  // ── Field handlers — each immediately persists ──
+  // ── Field handlers: each immediately persists ──
 
   /**
    * Apply one of the shared edit rules and persist the result. A rule that
@@ -254,7 +254,7 @@ export default function MealsSection() {
 
   return (
     <div className="space-y-6">
-      {/* Status row — mirrors the parent page's "Saved" indicator */}
+      {/* Status row: mirrors the parent page's "Saved" indicator */}
       <div className="flex items-center justify-between">
         <FieldHint>
           {t('settings.mealsPage.intro.text')}

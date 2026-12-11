@@ -12,7 +12,7 @@ import { preloadAuthImage } from './useAuthImage';
  * paints with its own picture instead of fading in over the previous one.
  *
  * When `currentDurationMs === 0` the current screen is sticky and will
- * never auto-advance, so there is nothing to prefetch for — the hook
+ * never auto-advance, so there is nothing to prefetch for: the hook
  * returns early to avoid needless API hits.
  *
  * Uses `screenKey` (stable string) instead of the screens array to avoid
@@ -66,7 +66,7 @@ export function usePrefetchNextScreen({
   useEffect(() => {
     if (suspended) return;
     if (displayState === 'asleep' || screensRef.current.length <= 1) return;
-    if (currentDurationMs <= 0) return; // sticky — no upcoming advance
+    if (currentDurationMs <= 0) return; // sticky: no upcoming advance
 
     const nextIndex = (currentIndex + 1) % screensRef.current.length;
     const delay = Math.max(currentDurationMs - 5000, 0);

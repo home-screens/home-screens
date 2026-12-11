@@ -99,7 +99,7 @@ describe('the phone bookmark hint', () => {
 
   it('reaches a single-display install that has no displays list', async () => {
     // Nothing registered, so the display polls without an id and drains the
-    // legacy queue. A link with no display named is the one that reaches it.
+    // default queue. A link with no display named is the one that reaches it.
     await followBookmark(displayCommandExample('http://home-screens.local:3000', 'the-key', undefined));
 
     expect(drainCommands(undefined).map((c) => c.type)).toEqual(['sleep']);

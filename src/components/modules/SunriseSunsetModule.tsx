@@ -43,7 +43,7 @@ function getDayLength(sunrise: Date, sunset: Date, locale: string): string {
 type PolarKind = ReturnType<typeof polarKind>;
 
 /** Night styling for the "now" sun marker, shared by the arc and circle views
-    and asserted by the unit tests — change it here, not inline. */
+    and asserted by the unit tests: change it here, not inline. */
 export const NIGHT_SUN_COLOR = '#64748b';
 export const NIGHT_SUN_OPACITY = 0.4;
 
@@ -65,7 +65,7 @@ function isSunUp(now: Date, sunrise: Date, sunset: Date): boolean {
 /** Get (x, y) on the arc for a progress value 0–1. Arc spans from left to right as a semicircle above the horizon. */
 function arcPoint(progress: number, cx: number, cy: number, rx: number, ry: number): { x: number; y: number } {
   // progress 0 = left (sunrise), 1 = right (sunset)
-  // Angle goes from π (left) to 0 (right) — standard semicircle
+  // Angle goes from π (left) to 0 (right): standard semicircle
   const angle = Math.PI * (1 - progress);
   return {
     x: cx + rx * Math.cos(angle),
@@ -496,7 +496,7 @@ function CircleView({
   const midnightSun = polar === 'day';
   const polarNight = polar === 'night';
 
-  // The gradient ring and star scatter depend on the event hours, not on `now` —
+  // The gradient ring and star scatter depend on the event hours, not on `now`:
   // memoized so the 60s clock ticks that move the now-marker don't rebuild ~300 paths.
   const skyRing = useMemo(() => {
     if (!skyTheme) return null;
@@ -514,7 +514,7 @@ function CircleView({
       darkBegins: db,
       darkEnds: de,
     });
-    if (anchors.length < 2) return null; // degenerate day — fall through to the flat segments
+    if (anchors.length < 2) return null; // degenerate day: fall through to the flat segments
     const step = SKY_RING_STEP_MINUTES / 60;
     return Array.from({ length: 24 / step }, (_, k) => {
       const h1 = k * step;
@@ -534,7 +534,7 @@ function CircleView({
   // not on the card, so they are not card ink.
   const skyStars = useMemo(() => {
     if (!skyTheme) return null;
-    // Polar night: the night lasts all day — stars around the whole dial.
+    // Polar night: the night lasts all day, stars around the whole dial.
     if (polarNight) {
       return skyStarScatter().map((star, i) => {
         const [x, y] = circlePoint(circleAngle(star.f * 24), CIRCLE_R + star.rOff);
@@ -570,7 +570,7 @@ function CircleView({
 
   // Shared daylight gate with the arc view: the glow and the sun-colored
   // marker only appear between sunrise and sunset. Polar night (invalid
-  // sunrise/sunset) resolves to NaN progress, so the glow stays off — except
+  // sunrise/sunset) resolves to NaN progress, so the glow stays off, except
   // under the midnight sun, where the sun is up around the clock.
   const isDaytime = midnightSun || isSunUp(now, sunrise, sunset);
 
@@ -586,7 +586,7 @@ function CircleView({
     marks.push({ angle: circleAngle(de), time: dark.ends, wordKey: 'sunrise-sunset.darkEnds' });
   }
 
-  // goldenH guards the polar-circle Invalid Date case (see its comment above) — an
+  // goldenH guards the polar-circle Invalid Date case (see its comment above): an
   // unguarded NaN here would emit NaN SVG coordinates.
   const goldenPt = showGoldenHour && goldenH != null
     ? circlePoint(circleAngle(goldenH), CIRCLE_R)
@@ -623,7 +623,7 @@ function CircleView({
             )}
 
             {/* simple theme, polar night without a dark window: the sun never
-                rises but never reaches full darkness either — the whole day is twilight */}
+                rises but never reaches full darkness either: the whole day is twilight */}
             {polarNight && !hasDark && (
               <circle cx={CIRCLE.cx} cy={CIRCLE.cy} r={CIRCLE_R} fill="none" stroke={dawnDuskColor} strokeWidth="8" />
             )}
@@ -699,7 +699,7 @@ function CircleView({
           </g>
         )}
 
-        {/* now: same radial glow as the arc view — daylight only, off between
+        {/* now: same radial glow as the arc view, daylight only, off between
             sunset and sunrise so the night segments read cleanly */}
         {isDaytime && (
           <circle cx={nowPt[0]} cy={nowPt[1]} r="32" fill={`url(#${glowId})`} />
@@ -759,7 +759,7 @@ export default function SunriseSunsetModule({ config, style, latitude, longitude
   const times = SunCalc.getTimes(now, latitude, longitude);
   const view = config.view ?? 'default';
   // The sky theme needs the dark window (dark gradient stops + stars), so it implies
-  // Astro Dark on the circle view — where the toggle is hidden while sky is selected.
+  // Astro Dark on the circle view, where the toggle is hidden while sky is selected.
   const showAstroDark = config.showAstroDark || (config.theme === 'sky' && view === 'circle');
   const nextTimes = showAstroDark
     ? SunCalc.getTimes(new Date(now.getTime() + 24 * 3600 * 1000), latitude, longitude)

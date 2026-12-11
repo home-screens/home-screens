@@ -48,15 +48,15 @@ export function VideoConfigSection({ mod, screenId }: { mod: ModuleInstance; scr
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   // An iCloud link pasted as the video URL can never play (it's a share page,
-  // not a media file) — bridge it into a library import instead.
+  // not a media file): bridge it into a library import instead.
   const pastedICloudLink = source === 'url' && detectICloudSource((c.url as string) || '') !== null;
 
   const handleICloudSaved = (videoFiles: string[]) => {
     if (videoFiles.length === 1) {
-      // The link held exactly one clip — wire it straight into the module.
+      // The link held exactly one clip: wire it straight into the module.
       set({ source: 'file', file: videoFiles[0], url: undefined });
     } else if (videoFiles.length > 1) {
-      // Several clips — switch to the library and let the user pick.
+      // Several clips: switch to the library and let the user pick.
       set({ source: 'file', url: undefined });
       setBrowserDir(ICLOUD_IMPORT_FOLDER);
       setShowBrowser(true);

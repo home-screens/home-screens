@@ -18,8 +18,8 @@ import { DockButtonsList } from './DockButtonsList';
 import FieldHint from '@/components/ui/FieldHint';
 
 // A frozen module-level empty array so the Zustand selector below returns a
-// referentially-stable value when no displays registry is configured (legacy
-// single-display mode). Defaulting to a fresh `[]` inside the selector would
+// referentially-stable value when no displays registry is configured
+// (single-display mode). Defaulting to a fresh `[]` inside the selector would
 // return a new reference every render, tripping useSyncExternalStore into an
 // infinite render loop (React #185) the moment this section mounts.
 const EMPTY_DISPLAYS: DisplayNode[] = [];
@@ -37,13 +37,13 @@ export function DisplayControlConfigSection({ mod, screenId }: { mod: ModuleInst
     [config, selectedDisplayId],
   );
 
-  const legacy = displays.length === 0;
-  const showPicker = c.allowRetargeting === true && !legacy;
+  const singleDisplay = displays.length === 0;
+  const showPicker = c.allowRetargeting === true && !singleDisplay;
   const locale = useLocale();
   // Aimed at one other display, a dock button opens that display's screen of
   // the same name, and the wall fades the ones it has none for. Named here so
   // the faded tiles are not a mystery.
-  const elsewhere = c.layout === 'dock' && !legacy && c.defaultTarget !== 'self' && c.defaultTarget !== 'all' && c.defaultTarget !== selectedDisplayId
+  const elsewhere = c.layout === 'dock' && !singleDisplay && c.defaultTarget !== 'self' && c.defaultTarget !== 'all' && c.defaultTarget !== selectedDisplayId
     ? displays.find((d) => d.id === c.defaultTarget)
     : undefined;
   const missingThere = useMemo(() => {
@@ -143,18 +143,18 @@ export function DisplayControlConfigSection({ mod, screenId }: { mod: ModuleInst
         <select
           value={c.defaultTarget}
           onChange={(e) => set({ defaultTarget: e.target.value })}
-          disabled={legacy}
+          disabled={singleDisplay}
           className={INPUT_CLASS}
         >
           <option value="self">{t('configSections.display-control.targetSelf')}</option>
-          {!legacy && <option value="all">{t('configSections.display-control.targetAll')}</option>}
+          {!singleDisplay && <option value="all">{t('configSections.display-control.targetAll')}</option>}
           {displays.map((d) => (
             <option key={d.id} value={d.id}>
               {d.name.trim() || d.id}
             </option>
           ))}
         </select>
-        {legacy && (
+        {singleDisplay && (
           <FieldHint className="mt-0.5">
             {t('configSections.display-control.legacyHint')}
           </FieldHint>
@@ -171,8 +171,8 @@ export function DisplayControlConfigSection({ mod, screenId }: { mod: ModuleInst
 
       <Toggle
         label={t('configSections.display-control.allowRetargeting')}
-        checked={!legacy && c.allowRetargeting === true}
-        disabled={legacy}
+        checked={!singleDisplay && c.allowRetargeting === true}
+        disabled={singleDisplay}
         onChange={(v) => set({ allowRetargeting: v })}
       />
     </div>

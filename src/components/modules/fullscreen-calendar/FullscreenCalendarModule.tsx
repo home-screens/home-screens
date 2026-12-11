@@ -67,7 +67,7 @@ import { fullscreenStateStyle } from '../shared/FullscreenStateShell';
 import { FullscreenStateContext } from '../shared/fullscreen-state-context';
 
 // Opening/closing the detail overlay re-renders this module; memo keeps the
-// (potentially hundreds of) event blocks from reconciling on those frames —
+// (potentially hundreds of) event blocks from reconciling on those frames,
 // and on 60s clock ticks for the views whose props didn't change.
 const MemoScheduleView = memo(ScheduleView);
 const MemoWeekListView = memo(WeekListView);
@@ -105,7 +105,7 @@ function legendStripStyle(scale: CalendarScale, opens = false): React.CSSPropert
 
 /**
  * Events a fullscreen-calendar view should render: source-filtered, then
- * title-filtered, then rule-filtered, then — for the agenda view only —
+ * title-filtered, then rule-filtered, then (for the agenda view only)
  * narrowed to upcoming events, or to events ending today or later when
  * `showFinishedToday` is on (the agenda iterates days from today, so
  * finished rows land under today and dim via `dimPastEvents`). Every other
@@ -231,7 +231,7 @@ export default function FullscreenCalendarModule({
   const rawEvents = useMemo(() => rawEventsRaw ?? [], [rawEventsRaw]);
   const { containerRef, dims } = useFullscreenDims();
 
-  // Updates every 60s — drives now-line movement and midnight rollover
+  // Updates every 60s: drives now-line movement and midnight rollover
   const now = useTZClock(timezone);
   // Keyed on the ms value, not `now`: `today`'s identity holds until
   // midnight, so memos and view props keyed on it survive the 60s ticks.
@@ -360,7 +360,7 @@ export default function FullscreenCalendarModule({
 
   const headerTitle = traits.headerTitle({ today, anchor, t, locale, config, scaleWidth: scale.width });
 
-  // Legend rows come from the events the current view actually draws — the
+  // Legend rows come from the events the current view actually draws: the
   // shared fetch window is wider than any single view, so scope to the
   // view's day range first (the registry knows each view's range).
   // The wall can recolour a calendar from the key's sheet: the key and the
@@ -449,7 +449,7 @@ export default function FullscreenCalendarModule({
   const isLoading = calendarLoading === true || (loading && !hasContent) || ((personView || rosterPending) && peopleState === 'loading');
 
   // Failure ≠ empty: while the shared calendar fetch is failing, the events
-  // on screen are the kept last-good payload — badge them as not updating
+  // on screen are the kept last-good payload: badge them as not updating
   // rather than live (loud after a day). Setup problems (nothing picked,
   // Google sign-in expired) show the setup card instead of aging events.
   // Only a failure with NO successful fetch ever (updatedAt null) renders

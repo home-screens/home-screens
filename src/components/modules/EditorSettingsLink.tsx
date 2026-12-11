@@ -12,7 +12,7 @@ const DRAG_DISTANCE = 5;
  * Two things make this more than an `<a>`: the canvas preview wrapper turns
  * pointer events off for the whole module, so the link opts itself back in;
  * and the module is draggable, so a press that starts on the link and travels
- * past the activation distance is a drag, not a click — dnd-kit stops the
+ * past the activation distance is a drag, not a click: dnd-kit stops the
  * click's propagation but does not cancel the anchor's navigation, which would
  * otherwise leave the editor mid-edit with the move unsaved.
  */

@@ -48,7 +48,7 @@ export default function WeatherCompactView({ config, hourly, forecast, units, ti
       <div ref={contentRef} className="flex flex-col gap-[0.1em]">
         {/* shrink-0 + nowrap on everything except the description: these are the
             parts that must not deform. Letting them squash was what made this
-            view fail in a tall box — the font grew off the height alone, and the
+            view fail in a tall box: the font grew off the height alone, and the
             row absorbed the excess width silently (icon squashed to a sliver,
             high/low broken onto two lines) instead of overflowing where the fit
             above could see it and scale down. The description stays the one

@@ -3,7 +3,7 @@
 import { formatRemaining, pillStyle, type TimerViewProps } from './shared';
 
 /**
- * "Timer Face" — the classic kids' visual timer: a bright clock face whose
+ * "Timer Face", the classic kids' visual timer: a bright clock face whose
  * colored wedge shrinks toward 12 as time runs out (area is readable before
  * kids can read clocks).
  */

@@ -14,7 +14,7 @@ import { getModuleDefinition } from '@/lib/module-registry';
 const baseStyle: ModuleStyle = { ...DEFAULT_MODULE_STYLE };
 
 // Build a fully-populated ShapeConfig from the registry's defaults so the test
-// stays in sync with the real defaultConfig — if a new field is added to the
+// stays in sync with the real defaultConfig: if a new field is added to the
 // type without a matching registry default, this test will fail to type-check.
 function defaultShapeConfig(): ShapeConfig {
   const def = getModuleDefinition('shape');
@@ -47,7 +47,7 @@ describe('ShapeModule', () => {
 
   describe('fade-edge dividers', () => {
     // The fade is implemented as alpha-modulated stops on the SAME gradient
-    // that handles solid/gradient color — not as a separate <mask>. Going
+    // that handles solid/gradient color, not as a separate <mask>. Going
     // through a single paint server avoids two SVG-renderer pitfalls:
     //   1. <line> has zero-height bbox, which collapses objectBoundingBox masks.
     //   2. Stacking <mask> + <linearGradient> + percentage rect dimensions

@@ -11,7 +11,7 @@ import FieldHint from '@/components/ui/FieldHint';
 /**
  * Time format card for the "Defaults → Location & language" page.
  *
- * Owns `config.settings.timeFormat` (typed `GlobalSettings`) — the household
+ * Owns `config.settings.timeFormat` (typed `GlobalSettings`): the household
  * 12/24-hour preference the calendar module and the meal planner resolve
  * against. Like locale, it has no per-display variant, so this section
  * renders no `OverrideRow` (see LanguageFields for the same stance).
@@ -27,7 +27,7 @@ export default function TimeFormatFields() {
     // dropping the field for 12h would turn a 12-hour choice into 24-hour
     // the moment the household's language uses a 24-hour clock.
     updateSettings({ timeFormat: next as TimeFormat });
-    // Persist immediately — the settings page's debounced auto-save only
+    // Persist immediately: the settings page's debounced auto-save only
     // watches its own local state, so a direct updateSettings must flush.
     // Unlike the language picker, no `router.refresh()` follows: time
     // format affects only client-rendered module content, not

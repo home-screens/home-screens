@@ -23,7 +23,7 @@ import type { ModuleInstance, ClockView, ClockHourFormat, WorldClockZone, Elapse
 import { useHouseholdTimeFormat } from '@/hooks/useHouseholdTimeFormat';
 import IconButton from '@/components/ui/IconButton';
 
-// 50d 20h 13m 42s — a fixed sample duration (not tied to real time) used to
+// 50d 20h 13m 42s: a fixed sample duration (not tied to real time) used to
 // preview the elapsed format/precision combo the admin has selected.
 const SAMPLE_ELAPSED_MS =
   50 * 24 * 60 * 60 * 1000 +
@@ -31,7 +31,7 @@ const SAMPLE_ELAPSED_MS =
   13 * 60 * 1000 +
   42 * 1000;
 
-// Shared across every timezone picker in the app — see `src/lib/timezone.ts`.
+// Shared across every timezone picker in the app, see `src/lib/timezone.ts`.
 
 /** Which config fields are relevant for each view */
 const VIEW_FIELDS: Record<ClockView, Set<string>> = {
@@ -197,7 +197,7 @@ export function ClockConfigSection({ mod, screenId }: { mod: ModuleInstance; scr
         options={VIEWS}
       />
 
-      {/* Timezone — applies to every view */}
+      {/* Timezone: applies to every view */}
       <LabeledField as="div" label={t('configSections.clock.timezone')}>
         <TimezoneSelect
           value={c.timezone ?? ''}

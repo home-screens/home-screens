@@ -33,15 +33,15 @@ import Notice from '@/components/ui/Notice';
  *  - "Watching" (default): one row per key this display actually publishes
  *    (from its last heartbeat) or references (visibility conditions, Text
  *    tokens, rule conditions), cross-referenced so the two failure modes are
- *    visible at a glance — referenced-but-never-published (warning) and
+ *    visible at a glance: referenced-but-never-published (warning) and
  *    published-but-unreferenced (dimmed).
  *  - "Available": the full catalogue of keys this display's plugins CAN
- *    provide, whether or not anything uses them yet — the same static +
+ *    provide, whether or not anything uses them yet: the same static +
  *    cross-plugin-search sources the visibility-condition picker draws from.
  *
  * Follows the editor's `selectedDisplayId` exactly like RulesSection: in
  * multi-display mode a picker chooses which display's bus to inspect,
- * single-display installs read the legacy slot with no picker.
+ * single-display installs read the default slot with no picker.
  */
 
 type RowStatus = 'missing' | 'active' | 'unreferenced';
@@ -90,7 +90,7 @@ export function referenceLabel(ref: StateKeyReference, t: TranslateFn): string {
 }
 
 /**
- * "Watching" tab — the live inspector. Owns the shared-state poll so switching
+ * "Watching" tab: the live inspector. Owns the shared-state poll so switching
  * away to "Available" tears it down (and stops arming the display's fast
  * re-reporting), mirroring how the condition combobox only searches while open.
  */
@@ -130,7 +130,7 @@ function WatchingTab({ selectedDisplayId }: { selectedDisplayId: string | null }
   }, [config, selectedDisplayId, t, plugins]);
 
   const now = Date.now();
-  // Unhealthy providers reported by the current source — surfaced as a banner
+  // Unhealthy providers reported by the current source: surfaced as a banner
   // so a service outage reads as such instead of a wall of missing keys.
   const unhealthy = Object.entries(liveState.providerHealth ?? {});
 
@@ -300,7 +300,7 @@ function WatchingTab({ selectedDisplayId }: { selectedDisplayId: string | null }
 }
 
 /**
- * "Available" tab — a read-only browse list of every state key this display's
+ * "Available" tab: a read-only browse list of every state key this display's
  * plugins can provide, merged from the static catalogue
  * (`collectProvidedStateKeys`) and the cross-plugin friendly-name search
  * (`useStateKeySearch`), exactly the two sources the visibility-condition
@@ -311,7 +311,7 @@ function AvailableTab({ selectedDisplayId }: { selectedDisplayId: string | null 
   const t = useTranslate('editor');
   const config = useEditorStore((s) => s.config);
   // Subscribe to the registry so the static catalogue recomputes once plugin
-  // loading finishes — landing straight on this page can render before the
+  // loading finishes: landing straight on this page can render before the
   // provider modules' definitions are registered.
   const plugins = usePluginStore((s) => s.plugins);
   const [query, setQuery] = useState('');
@@ -349,7 +349,7 @@ function AvailableTab({ selectedDisplayId }: { selectedDisplayId: string | null 
   );
 
   // Preview runs re-split a group's full row set (up to BROWSE_SEARCH_LIMIT
-  // rows), so compute them per groups/expansion change, not per render — an
+  // rows), so compute them per groups/expansion change, not per render: an
   // expand/collapse click re-renders everything and would otherwise re-walk
   // every group's rows inline in JSX.
   const previewRuns = useMemo(
@@ -361,7 +361,7 @@ function AvailableTab({ selectedDisplayId }: { selectedDisplayId: string | null 
   // no plugin implements search. Same test the condition picker's no-providers
   // hint uses; read as a soft warning, not a broken list.
   const noProviders = options.length === 0 && !searchable;
-  // Providers exist but nothing matched — an unconfigured/misbehaving plugin
+  // Providers exist but nothing matched: an unconfigured/misbehaving plugin
   // returns [] just like a genuine miss, so say "no matches" rather than
   // falling back to the broken-feature-looking empty box.
   const noMatches = !noProviders && !searching && groups.length === 0;
@@ -522,7 +522,7 @@ type SubTab = (typeof SUB_TABS)[number];
 
 interface SharedStateSectionProps {
   /** When rendered as an Automation-page tab, the parent owns the shared
-   *  display picker and the active tab already names the section — suppress
+   *  display picker and the active tab already names the section: suppress
    *  this section's own picker and heading (the explainer still renders). */
   embedded?: boolean;
 }
@@ -548,7 +548,7 @@ export default function SharedStateSection({ embedded = false }: SharedStateSect
           {t('settings.sharedStatePage.heading')}
         </SettingsSectionHeading>
       )}
-      {/* Plain-language explainer — this is the most jargon-prone surface in
+      {/* Plain-language explainer: this is the most jargon-prone surface in
           settings, so lead with what shared state IS before the two tabs. */}
       <div className="mb-4 rounded-lg border border-hs-accent/20 bg-hs-accent/[0.07] px-4 py-3 flex items-start gap-3">
         <Info className="w-4 h-4 text-hs-accent-hover shrink-0 mt-0.5" />

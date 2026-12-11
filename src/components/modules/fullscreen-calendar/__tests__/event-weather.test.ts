@@ -69,7 +69,7 @@ describe('weatherForEvent', () => {
   });
 
   it('falls back to the daily forecast past the hourly horizon', () => {
-    // The 22nd has no hourly data — a gap would read as "no weather worth
+    // The 22nd has no hourly data: a gap would read as "no weather worth
     // mentioning", so the daily high must stand in.
     const wx = weatherForEvent(index, FORECAST, '2026-08-22T11:00:00', undefined);
     expect(wx).toEqual({ temp: 81, icon: 'sun', description: 'Hot' });

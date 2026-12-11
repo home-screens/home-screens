@@ -57,7 +57,7 @@ const NAME_FLASH_MS = 2_000;
  * A tap on any of it flashes the destination screen's name for a moment.
  *
  * Purely presentational. The double-tap-to-pause gesture lives in
- * `usePauseRotation` — this only reports which dot was tapped, and the pill's
+ * `usePauseRotation`: this only reports which dot was tapped, and the pill's
  * tap calls `onResume`.
  *
  * Hit targets are 44px (the dots themselves are 10px) because this is driven by

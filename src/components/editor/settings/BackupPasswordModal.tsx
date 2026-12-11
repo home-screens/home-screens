@@ -10,8 +10,8 @@ import FieldHint from '@/components/ui/FieldHint';
 
 export interface BackupPasswordModalProps {
   /**
-   * `set` — choosing a password for an export (needs confirmation).
-   * `enter` — unlocking a backup file being restored (single field, and a
+   * `set`: choosing a password for an export (needs confirmation).
+   * `enter`: unlocking a backup file being restored (single field, and a
    * "restore without my keys" escape hatch so a forgotten password never
    * blocks the rest of the restore).
    */

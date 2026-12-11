@@ -33,11 +33,11 @@ export const TIMER_CONTROLS_IDLE_MS = 8_000;
 const DONE_TICK_MS = 1_000;
 
 interface TimerOverlayProps {
-  /** Undefined on the legacy single-display route — matches every session. */
+  /** Undefined on the single-display route: matches every session. */
   displayId?: string;
   /**
    * Measured viewport from ScreenRotator. The views scale against the timer
-   * mockup canvas (1080×1920), NOT the display's configured canvas — a
+   * mockup canvas (1080×1920), NOT the display's configured canvas: a
    * landscape display's canvas-fit scale is ~1, which would overflow the
    * portrait composition and let flexbox squash the clock faces into ovals.
    */
@@ -53,12 +53,12 @@ interface TimerOverlayProps {
  * this display (or `TIMES_UP_HOLD_MS` passes). Fetches the session when the heartbeat names a new revision (a
  * start, skip, pause or cancel was saved) and derives the live countdown,
  * step advances and expiry locally from the session's epoch timestamps via
- * `materializeSession` — so beat latency affects only how fast a takeover
+ * `materializeSession`, so beat latency affects only how fast a takeover
  * appears, never countdown accuracy.
  *
  * Sits ABOVE SleepOverlay (same z, later in DOM): starting a timer at a
  * sleeping display is an explicit wake intent. Below AlertOverlay so urgent
- * alerts still surface. Rotation continues underneath, covered — when the
+ * alerts still surface. Rotation continues underneath, covered: when the
  * session ends the display is exactly where rotation would have put it.
  */
 export default function TimerOverlay({ displayId, viewport }: TimerOverlayProps) {
@@ -121,7 +121,7 @@ export default function TimerOverlay({ displayId, viewport }: TimerOverlayProps)
   const title =
     live?.name ?? (live ? formatQuickName(quickTimerLengthSec(live), t, 'timer') : '');
 
-  // Sound transitions — compare against the previous materialized frame.
+  // Sound transitions: compare against the previous materialized frame.
   const prevRef = useRef<{ id: string; stepIndex: number; nudge: boolean; status: string } | null>(null);
   useEffect(() => {
     const current = live && targeted
@@ -156,7 +156,7 @@ export default function TimerOverlay({ displayId, viewport }: TimerOverlayProps)
       ? () => dismissTimesUp(live.id)
       : controls.poke;
 
-  // 0 until the rotator has measured the viewport — same invisible-first-frame
+  // 0 until the rotator has measured the viewport, same invisible-first-frame
   // convention as the screen renderer, preventing an unscaled flash.
   const s = viewport && viewport.w > 0
     ? Math.min(viewport.w / TIMER_CANVAS_W, viewport.h / TIMER_CANVAS_H)

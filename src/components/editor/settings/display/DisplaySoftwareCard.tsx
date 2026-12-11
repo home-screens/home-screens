@@ -24,12 +24,12 @@ interface DisplaySoftwareCardProps {
 }
 
 /**
- * "Display software" — the state of the small set of programs that run
+ * "Display software": the state of the small set of programs that run
  * locally on a display's Pi, as opposed to the web app it shows (which is
  * served by the hub and is therefore always current).
  *
  * Four of the five states are passive status and render as a quiet card.
- * The fifth — a Pi set up before automatic updates existed — is the only
+ * The fifth (a Pi set up before automatic updates existed) is the only
  * thing in this feature that asks the user to *do* something, so it gets
  * the warning treatment the Displays index already uses for the same fact,
  * and its heading states the task rather than naming the panel.
@@ -79,7 +79,7 @@ export default function DisplaySoftwareCard({
           />
         ) : (
           // No heartbeat means no address, and a command with a placeholder
-          // in it is worse than no command — it copies cleanly and then fails.
+          // in it is worse than no command: it copies cleanly and then fails.
           <div className="text-sm text-hs-text-muted mb-3">
             {t('settings.perDisplayPage.displaySoftware.connectUnknown', {
               user: DEFAULT_PI_SSH_USER,
@@ -140,7 +140,7 @@ export default function DisplaySoftwareCard({
  * One labelled, copyable command.
  *
  * The command wraps rather than scrolling. These are pasted into a terminal
- * and one of them pipes to `bash` — anyone who wants to read it before
+ * and one of them pipes to `bash`: anyone who wants to read it before
  * running it must be able to see all of it, and a horizontal scrollbar in a
  * code block is easy to miss entirely.
  */

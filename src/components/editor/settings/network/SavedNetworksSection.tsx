@@ -33,7 +33,7 @@ export function formatLastUsed(
 /* ─── Props ────────────────────────────────── */
 
 interface SavedNetworksSectionProps {
-  /** Re-fetch trigger — increment to force refresh */
+  /** Re-fetch trigger: increment to force refresh */
   refreshKey: number;
 }
 

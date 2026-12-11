@@ -55,7 +55,7 @@ type LineAxis = 'horizontal' | 'vertical' | 'diagonal';
  * Compute gradient stops for a line view, encoding both the color choice
  * (solid vs. gradient) and the edge treatment (fade vs. flat) into a single
  * paint server. This replaces an earlier mask-based fade that was unstable
- * across editor zoom levels — `<mask>` plus `<linearGradient>` plus
+ * across editor zoom levels: `<mask>` plus `<linearGradient>` plus
  * percentage-based rect dimensions stacks three coordinate systems whose
  * resolution can disagree under Chromium's SVG renderer. By collapsing
  * everything into one gradient applied directly as the stroke paint, we
@@ -95,7 +95,7 @@ function lineGradientStops(
 /**
  * Linear gradient pinned to the SVG user space (the viewport). With
  * `gradientUnits="userSpaceOnUse"` the percentage stops resolve against the
- * actual SVG element dimensions — zoom-independent and immune to the
+ * actual SVG element dimensions: zoom-independent and immune to the
  * zero-height bounding box that horizontal `<line>` elements have.
  */
 function LineGradientDef({
@@ -147,7 +147,7 @@ function clampInt(n: number, min: number, max: number): number {
 }
 
 function buildPolygonPoints(sides: number, cx: number, cy: number, r: number, rotationDeg: number): string {
-  // Pointing up by default — subtract 90° so the first vertex sits at the top.
+  // Pointing up by default: subtract 90° so the first vertex sits at the top.
   const offset = (rotationDeg - 90) * (Math.PI / 180);
   const points: string[] = [];
   for (let i = 0; i < sides; i++) {
@@ -376,7 +376,7 @@ function DottedRowView({ config, fillId }: ViewProps) {
   const r = Math.max(0.5, config.dotSize);
   const axis: LineAxis = isVertical ? 'vertical' : 'horizontal';
 
-  // Same gradient-paint approach as the other line views — but here it's
+  // Same gradient-paint approach as the other line views, but here it's
   // applied via fill (circles), not stroke. With gradientUnits="userSpaceOnUse"
   // each circle samples the gradient at its own viewport position, giving the
   // correct per-dot alpha for a fade.
@@ -499,7 +499,7 @@ function PolygonView({ config, fillId }: ViewProps) {
 }
 
 function TriangleView({ config, fillId }: ViewProps) {
-  // Triangle is a polygon with sides=3 — rendered separately so the editor can
+  // Triangle is a polygon with sides=3: rendered separately so the editor can
   // expose just rotation without a "sides" knob.
   return <PolygonView config={{ ...config, sides: 3 }} fillId={fillId} />;
 }
@@ -601,7 +601,7 @@ function ArrowView({ config, fillId }: ViewProps) {
 }
 
 function GlowView({ config, fillId }: ViewProps) {
-  // Soft radial blob — Stripe-style atmospheric backdrop. The radial gradient
+  // Soft radial blob: Stripe-style atmospheric backdrop. The radial gradient
   // fades from `intensity` at the center to fully transparent at `softness`,
   // so a high softness yields a wide soft halo and low softness yields a
   // tight bright center.
@@ -623,7 +623,7 @@ function GlowView({ config, fillId }: ViewProps) {
 }
 
 function GradientPanelView({ config, fillId }: ViewProps) {
-  // Linear gradient block — color wash for backdrops or content bands. Always
+  // Linear gradient block: color wash for backdrops or content bands. Always
   // uses the gradient pair regardless of fillMode (the view IS a gradient).
   return (
     <svg width="100%" height="100%" preserveAspectRatio="none" style={{ display: 'block' }}>
@@ -734,11 +734,11 @@ function FrameView({ config, fillId }: ViewProps) {
     );
   }
 
-  // Brackets — four L-shaped corner marks. Bracket length is % of the shorter
+  // Brackets: four L-shaped corner marks. Bracket length is % of the shorter
   // adjacent side, rendered via percentage line endpoints.
   const len = Math.max(5, Math.min(50, config.bracketLength));
   const lenFrac = len / 100;
-  // We draw eight line segments — two per corner — using percentage endpoints.
+  // We draw eight line segments (two per corner) using percentage endpoints.
   // Stroke is laid out so the visible end sits at the inset edge.
 
   const segments: Array<{ x1: string; y1: string; x2: string; y2: string }> = [

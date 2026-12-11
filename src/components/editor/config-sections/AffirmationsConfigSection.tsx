@@ -53,7 +53,7 @@ export function AffirmationsConfigSection({ mod, screenId }: { mod: ModuleInstan
   const toggleCategory = (cat: AffirmationsCategory) => {
     const has = categories.includes(cat);
     const next = has ? categories.filter((c) => c !== cat) : [...categories, cat];
-    // Don't allow empty — keep at least one
+    // Don't allow empty: keep at least one
     if (next.length > 0) set({ categories: next });
   };
 
@@ -95,7 +95,7 @@ export function AffirmationsConfigSection({ mod, screenId }: { mod: ModuleInstan
         ))}
       </div>
 
-      {/* Rotation Speed — typewriter needs more time to finish typing */}
+      {/* Rotation Speed: typewriter needs more time to finish typing */}
       <Slider
         label={t('configSections.affirmations.rotationSeconds')}
         value={(c.rotationIntervalMs ?? 15000) / 1000}

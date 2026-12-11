@@ -37,7 +37,7 @@ export default function VideoModule({ config, style, screenId, moduleId }: Video
   const t = useTranslate('modules');
   const onRealDisplay = !!(screenId && moduleId);
 
-  // YouTube links can't play through a <video> element — they render the
+  // YouTube links can't play through a <video> element: they render the
   // iframe embed player instead (thumbnail-only in the editor).
   const youTubeId = config.source === 'url' ? parseYouTubeVideoId(config.url || '') : null;
 

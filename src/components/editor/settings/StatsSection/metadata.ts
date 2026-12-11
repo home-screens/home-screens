@@ -2,7 +2,7 @@
  * Hand-picked hex values so segments are visually distinct while the
  * overall palette stays consistent with the semantic tokens used elsewhere
  * (blue/green/violet/amber lead; then pink, light-blue, teal; "other" is
- * faint gray). Not theme-reactive — these read fine on both dark and
+ * faint gray). Not theme-reactive: these read fine on both dark and
  * light surfaces because saturation is moderate. */
 export const MODULE_PALETTE = [
   '#3b82f6', // blue

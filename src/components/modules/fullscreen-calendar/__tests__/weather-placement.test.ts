@@ -19,7 +19,7 @@ describe('effectiveWeatherPlacement', () => {
   it('keeps every surface the view can actually draw', () => {
     // The failure this pins: up-next draws event weather but has no day
     // headers, so 'days-and-events' fell through both combination branches to
-    // the header pill — making the richer setting show strictly less than
+    // the header pill: making the richer setting show strictly less than
     // 'events' did on the very same view.
     for (const view of VIEWS) {
       const { days, events } = VIEW_TRAITS[view].weather;

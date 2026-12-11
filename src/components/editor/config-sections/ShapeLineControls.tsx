@@ -69,7 +69,7 @@ export function ShapeLineControls({ config: c, set, view }: ShapeControlsProps) 
           value={c.endStyle ?? 'fade'}
           onChange={(v) => set({ endStyle: v as ShapeConfig['endStyle'] })}
           // 'rounded' uses strokeLinecap, which has no effect on the fill-painted
-          // dots in dotted-row — drop it from that view's options to avoid a
+          // dots in dotted-row: drop it from that view's options to avoid a
           // silent no-op selection.
           options={
             view === 'dotted-row'

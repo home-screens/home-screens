@@ -16,8 +16,8 @@ import type { DayNotes } from '@/lib/day-notes';
 
 /**
  * Shared types, helpers, and hooks for the fullscreen calendar views.
- * The module imports the views and the views import this file — never the
- * module — so there is no import cycle between the parent and its views.
+ * The module imports the views and the views import this file (never the
+ * module) so there is no import cycle between the parent and its views.
  */
 
 export type { CalendarEvent } from '@/types/config';
@@ -46,7 +46,7 @@ export interface CalendarWeather {
 /**
  * The one props contract every fullscreen view accepts. The module's
  * `viewProps` is annotated with it and each view's signature uses it, so
- * adding a field here reaches every view — a per-view interface would let a
+ * adding a field here reaches every view: a per-view interface would let a
  * JSX spread pass a prop the view silently ignores (spreads skip
  * excess-property checks).
  */
@@ -151,7 +151,7 @@ export { dayDecorFor } from '@/lib/calendar-rules';
 /**
  * Bottom fade for a list that clips at its edge. These views deliberately
  * never scroll on a kiosk, so the last card is cut wherever it happens to
- * land — and a hard slice through a card's middle reads as a rendering
+ * land, and a hard slice through a card's middle reads as a rendering
  * fault. A short fade reads as "there is more below" instead.
  */
 export function clippedListFade(px: number): CSSProperties {
@@ -245,7 +245,7 @@ export function useDayList(start: Date, count: number): Date[] {
  * Day-rule decor per day column, computed once per render rather than once
  * per header and once per column. Bails before the per-day filter when no
  * rules exist (the default). The clock only joins the memo key when a rule
- * actually reads `past` — otherwise the 60s tick would rebuild this for
+ * actually reads `past`, otherwise the 60s tick would rebuild this for
  * nothing (when no rule reads the clock, the decor never looks at `now`,
  * so `today` stands in to keep the dependency array honest).
  */

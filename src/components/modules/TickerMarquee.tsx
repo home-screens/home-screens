@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 
 interface TickerMarqueeProps {
   children: ReactNode;
-  /** Number of rendered items — used to calculate animation duration */
+  /** Number of rendered items: used to calculate animation duration */
   itemCount: number;
   /** Seconds per item for the scroll duration */
   speed: number;

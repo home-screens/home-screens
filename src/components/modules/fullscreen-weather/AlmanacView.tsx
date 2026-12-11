@@ -55,7 +55,7 @@ export default function AlmanacView(p: WeatherViewProps) {
           The portrait grid needs roughly 1500px of height; a 1080-tall canvas
           has ~730px left after the top bar, mini hero, and alert band, and the
           `minmax(min-content, ...)` row floors that keep the portrait cards
-          from overlapping mean `useFitScale` can never claw that back — the
+          from overlapping mean `useFitScale` can never claw that back: the
           bisection correctly reports a hard floor taller than the box. So
           landscape re-orders rather than rescales.
 
@@ -91,7 +91,7 @@ export default function AlmanacView(p: WeatherViewProps) {
   const smallRows = Array.from({ length: rowCount });
 
   // `fr` rows shrink below their content, so at large type the cards spilled
-  // out of their grid areas and overlapped the row beneath — and because the
+  // out of their grid areas and overlapped the row beneath, and because the
   // grid never grew, the shrink-to-fit measurement upstream saw nothing wrong.
   // `min-content` floors are derived from what the cards actually contain, so
   // the grid grows, the flex parent (min-height:auto) grows with it, and the
@@ -140,7 +140,7 @@ const Unit = ({ children, s }: { children: React.ReactNode; s: number }) => (
  * The readout body: the value block, taking whatever slack the card has.
  *
  * Portrait cards are short and wide, so the value sits at the bottom of that
- * slack — what `margin-top: auto` used to do. Landscape cards are close to
+ * slack: what `margin-top: auto` used to do. Landscape cards are close to
  * square, and bottom-aligning there strands the number under a field of
  * nothing.
  *
@@ -319,7 +319,7 @@ function PressureCard({ p, place }: CardProps) {
       {pts.length > 1 && (() => {
         /*
           An `svg` with a viewBox and no height takes its height from its
-          width — here `width: 100%` of the card — so this sparkline claimed
+          width (here `width: 100%` of the card) so this sparkline claimed
           cardWidth * 80/300 of vertical space that no amount of `s`/`u`
           shrinking could reclaim. On a wide, short module (1880x560) that was
           ~99px of a ~130px card: the fit loop bottomed out at FIT_MIN_FACTOR and

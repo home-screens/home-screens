@@ -110,7 +110,7 @@ export function buildTextStyle(params: BuildTextStyleParams): CSSProperties {
     (textStyle as Record<string, unknown>).textWrap = wrapMode;
   }
 
-  // Text background — paint behind glyphs without affecting wrapper
+  // Text background: paint behind glyphs without affecting wrapper
   if (config.textBackground) {
     textStyle.backgroundColor = config.textBackground;
     textStyle.padding = `${config.textBackgroundPadding ?? 4}px ${(config.textBackgroundPadding ?? 4) * 1.5}px`;

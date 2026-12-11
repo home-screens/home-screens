@@ -10,7 +10,7 @@ import { withAlpha } from '@/lib/hex-color';
 import { aspectBox } from '@/lib/aspect-box';
 
 /**
- * Progress clock — SVG ring showing how far through the day we are,
+ * Progress clock: SVG ring showing how far through the day we are,
  * with time and percentage centered inside the ring.
  */
 export default function ClockProgressView({ config, format24h, time, scaledFontSize, fitToBox, containerRef }: ClockViewProps) {
@@ -29,7 +29,7 @@ export default function ClockProgressView({ config, format24h, time, scaledFontS
 
   const accentColor = config.accentColor || '#ffffff';
 
-  // SVG dimensions — fit within container
+  // SVG dimensions: fit within container
   const svgSize = 200;
   const center = svgSize / 2;
   const strokeWidth = 8;

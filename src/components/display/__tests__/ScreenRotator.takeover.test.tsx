@@ -87,7 +87,7 @@ function screenOf(id: string): Screen {
 }
 
 // 'alert' lives in the display's full screen list but is excluded from the
-// active rotation profile — the feature's primary shape (an alert screen only
+// active rotation profile: the feature's primary shape (an alert screen only
 // a takeover ever shows), which also keeps normal rotation off it in the test.
 const SCREENS: Screen[] = [screenOf('home'), screenOf('weather'), screenOf('alert')];
 const PROFILES: Profile[] = [{ id: 'day', name: 'Day', screenIds: ['home', 'weather'] }];
@@ -117,7 +117,7 @@ function renderRotator(rules: DisplayRule[], settings: GlobalSettings) {
 
 /** Drive the rule condition to a definite value; publishing a non-matching
  *  value first makes the key "known" so the subsequent match is a real edge
- *  (the engine never fires on a key's first arrival — boot safety). */
+ *  (the engine never fires on a key's first arrival: boot safety). */
 function arm(key: string, value: string) {
   act(() => {
     sharedStateStore.publish(key, value === 'open' || value === 'on' ? 'closed-baseline' : value);
@@ -150,7 +150,7 @@ describe('ScreenRotator rule takeover', () => {
     act(() => { vi.advanceTimersByTime(1000); });
     expect(rendered()).toBe('weather');
 
-    // Fire the takeover — it pins 'alert' without touching the rotation index.
+    // Fire the takeover: it pins 'alert' without touching the rotation index.
     arm(DOOR, 'open');
     expect(rendered()).toBe('alert');
 
@@ -169,7 +169,7 @@ describe('ScreenRotator rule takeover', () => {
     arm(DOOR, 'open');
     expect(rendered()).toBe('alert');
 
-    // Click the (non-active) pagination dot for screen 2 — manual nav wins.
+    // Click the (non-active) pagination dot for screen 2: manual nav wins.
     act(() => {
       fireEvent.click(dom.getByRole('button', { name: /Go to screen 2/ }));
     });
@@ -177,7 +177,7 @@ describe('ScreenRotator rule takeover', () => {
 
     // Door is still 'open', but a released rule only re-fires on a fresh
     // false->true edge, so the takeover ('alert', excluded from rotation) must
-    // never reassert itself — normal rotation only ever shows home/weather.
+    // never reassert itself: normal rotation only ever shows home/weather.
     act(() => { vi.advanceTimersByTime(5_000); });
     expect(rendered()).not.toBe('alert');
   });
@@ -194,7 +194,7 @@ describe('ScreenRotator rule takeover', () => {
     } as Partial<GlobalSettings>);
     renderRotator([takeoverRule], settings);
 
-    // The sleep schedule window covers "now" — the 10s manager tick blacks out.
+    // The sleep schedule window covers "now": the 10s manager tick blacks out.
     act(() => { vi.advanceTimersByTime(10_000); });
     expect(dom.getByTestId('sleep').getAttribute('data-state')).toBe('asleep');
 

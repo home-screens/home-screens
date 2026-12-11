@@ -23,7 +23,7 @@ import type { DisplayNode, ScreenConfiguration } from '@/types/config';
  * the mutation landed in the Zustand store (making the UI reflect the
  * change immediately) but never flushed to `data/config.json`, so a page
  * reload reverted every override. The parent settings page has no global
- * Save button for per-display drill-downs — each subtab is self-saving by
+ * Save button for per-display drill-downs: each subtab is self-saving by
  * contract.
  *
  * A resize or rotation that would leave modules past the edge of this

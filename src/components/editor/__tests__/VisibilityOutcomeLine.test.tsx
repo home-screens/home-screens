@@ -14,7 +14,7 @@ import type { ModuleVisibility } from '@/types/config';
 import type { SharedStateEntry } from '@/lib/shared-state-types';
 import type { TranslateFn } from '@/i18n';
 
-// Echo translator: key alone, or `key[param=value,…]` — assertions match on
+// Echo translator: key alone, or `key[param=value,…]`. Assertions match on
 // the key so the test is locale-independent.
 const t = ((key: string, params?: Record<string, string | number>) =>
   params ? `${key}[${Object.entries(params).map(([k, v]) => `${k}=${v}`).join(',')}]` : key
@@ -63,7 +63,7 @@ describe('VisibilityOutcomeLine (source-aware live outcome)', () => {
   it('uses the editor-worded outcome when values come from the editor tab', () => {
     render(<VisibilityOutcomeLine visibility={visibility} states={states} source="editor" t={t} tCore={t} />);
     const line = screen.getByText('visibilityConditions.outcome.shownNowEditor');
-    // data-attribute is source-agnostic — E2E keys on it.
+    // data-attribute is source-agnostic: E2E keys on it.
     expect(line.getAttribute('data-visibility-outcome')).toBe('shown');
   });
 });

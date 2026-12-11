@@ -23,7 +23,7 @@ function DurationBadge({ ms, t }: { ms: number; t: TranslateFn }) {
     );
   }
   const sec = Math.round(ms / 1000);
-  // Sub-second durations keep the raw "ms" suffix — too short to round to
+  // Sub-second durations keep the raw "ms" suffix, too short to round to
   // whole seconds without losing information. Translation surface stays at
   // the seconds-suffix level to avoid a separate sub-second key for an edge
   // case that already uses a non-localized number suffix.

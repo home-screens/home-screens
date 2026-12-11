@@ -11,7 +11,7 @@ interface FullscreenThemeSelectProps {
   value: string | undefined;
   /** Called with the new theme id, or undefined when "default" is picked. */
   onChange: (theme: string | undefined) => void;
-  /** i18n key (editor namespace) for the "default" option's label — the one
+  /** i18n key (editor namespace) for the "default" option's label: the one
    *  piece of copy that differs between the fullscreen modules. */
   defaultOptionKey: string;
 }
@@ -21,7 +21,7 @@ interface FullscreenThemeSelectProps {
  * `FULLSCREEN_THEMES` entry plus an "inherit the display default" tile.
  *
  * This was a plain `<select>` of theme names. That was workable at six
- * themes and stops being workable past that — the names alone say nothing
+ * themes and stops being workable past that: the names alone say nothing
  * about what a theme looks like, and several of them differ mainly in how
  * events are painted, which a name cannot convey at all.
  */

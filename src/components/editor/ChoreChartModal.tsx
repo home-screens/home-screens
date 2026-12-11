@@ -276,7 +276,7 @@ function ChoreForm({
 
       {!onSchedule && (
         <>
-          {/* Days — date picker for one-time, day-of-week toggles for recurring */}
+          {/* Days: date picker for one-time, day-of-week toggles for recurring */}
           <div className="space-y-1.5">
             <span className="text-xs text-hs-text-muted">
               {frequency === 'once' && !isBonus ? t('choreChartModal.choreForm.dateLabel') : t('fields.days')}

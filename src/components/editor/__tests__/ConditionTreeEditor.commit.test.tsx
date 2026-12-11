@@ -51,7 +51,7 @@ describe('SourceKeyInput commit-on-blur', () => {
     const input = renderSourceKey(onChange);
     fireEvent.change(input, { target: { value: 'plugin:ha:door' } });
     fireEvent.keyDown(input, { key: 'Enter' });
-    // jsdom does not blur on keyDown by itself — the handler calls blur()
+    // jsdom does not blur on keyDown by itself: the handler calls blur()
     fireEvent.blur(input);
     expect(onChange).toHaveBeenCalledExactlyOnceWith('plugin:ha:door');
   });
@@ -232,7 +232,7 @@ describe('ConditionBoundInput commit-on-blur', () => {
   }
 
   it('does not commit half-typed values like "-" (would transiently drop the bound)', () => {
-    // A number input exposes partial numeric input ("-", "1e") as '' — with
+    // A number input exposes partial numeric input ("-", "1e") as '', with
     // per-keystroke commits that '' parsed to "no bound" and transiently
     // flipped the gated module's visibility. Nothing may commit until blur.
     const onCommit = vi.fn();

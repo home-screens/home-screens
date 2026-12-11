@@ -20,7 +20,7 @@ interface OverridesSubtabProps {
 }
 
 /**
- * Display detail "Overrides" — merged from the former `display`, `sleep`,
+ * Display detail "Overrides": merged from the former `display`, `sleep`,
  * and `alerts` subtabs, mirroring the merged `Defaults → Screen` page so
  * the defaults page and its override page stay shaped identically:
  *
@@ -31,7 +31,7 @@ interface OverridesSubtabProps {
  * The bulk-actions footer moved up here from DisplaySubtab and now covers
  * the union of all three override groups. The old per-subtab footer
  * deliberately did NOT clear sleep/alerts ("we don't want a button here to
- * silently wipe out overrides on an unrelated page") — that rationale
+ * silently wipe out overrides on an unrelated page"): that rationale
  * inverted when the three subtabs merged: everything the count reports is
  * now visible on this one page, so "Clear all" clearing all of it is what
  * the label says.
@@ -70,7 +70,7 @@ export default function OverridesSubtab({ config, display }: OverridesSubtabProp
 
       <AlertsSubtab config={config} display={display} />
 
-      {/* Bulk actions footer — union count across canvas-adjacent fields,
+      {/* Bulk actions footer: union count across canvas-adjacent fields,
           the sleep block, and the alerts block. */}
       <div className="mt-6 flex items-center justify-between border-t border-hs-border pt-4">
         <div className="text-xs text-hs-text-faint">

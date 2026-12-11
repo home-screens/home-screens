@@ -61,7 +61,7 @@ describe('ModuleWrapper title strip', () => {
 
   it('falls back to the module font size when titleFontSize is invalid', () => {
     // Hand-edited configs can carry 0 / negative values; an invalid size must
-    // not render an invisible strip — it falls back like an unset one.
+    // not render an invisible strip: it falls back like an unset one.
     const { container } = renderWrapper({ title: 'Weather', fontSize: 22, titleFontSize: 0 });
     const strip = container.querySelector('[data-module-title]') as HTMLElement;
     expect(strip.style.fontSize).toBe('22px');
@@ -79,7 +79,7 @@ describe('ModuleWrapper title strip', () => {
 
   it('carries the default card inset itself when the card padding is 0', () => {
     // Media modules (image, video, slideshow, iframe) force padding: 0 so
-    // content runs edge to edge — the strip must not sit flush against the
+    // content runs edge to edge: the strip must not sit flush against the
     // card corners, so it brings the default inset (16px) along.
     const { container } = renderWrapper({ title: 'Weather', padding: 0 });
     const strip = container.querySelector('[data-module-title]') as HTMLElement;
@@ -92,7 +92,7 @@ describe('ModuleWrapper title strip', () => {
   it('keeps the strip outside the forced-weight subtree when titled', () => {
     // The forced weight travels via the .module-weight-override class + CSS
     // variable. On titled cards the class sits on the CONTENT BOX, not the
-    // wrapper, so the strip is a sibling the override rule can never reach —
+    // wrapper, so the strip is a sibling the override rule can never reach:
     // no inline 400 or per-element CSS carve-out needed.
     const { container } = renderWrapper({ title: 'Weather', fontWeight: 900 });
     const wrapper = container.firstElementChild as HTMLElement;

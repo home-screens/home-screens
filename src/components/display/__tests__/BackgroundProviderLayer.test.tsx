@@ -2,7 +2,7 @@
 
 /**
  * Tests for the root-resident layer that keeps `backgroundProvider: true`
- * instances mounted across rotation — the feature's core guarantee. The
+ * instances mounted across rotation: the feature's core guarantee. The
  * module component is mocked with a probe so mounts are observable without
  * pulling in real module implementations.
  */

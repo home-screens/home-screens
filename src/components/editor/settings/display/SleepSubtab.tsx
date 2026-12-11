@@ -18,7 +18,7 @@ interface SleepSubtabProps {
 }
 
 /**
- * Sleep card on the per-display Overrides subtab — whole-block override
+ * Sleep card on the per-display Overrides subtab: whole-block override
  * of the shared sleep settings from `Defaults → Screen`.
  *
  * Sleep is overridden as a single full-replacement unit because the
@@ -39,7 +39,7 @@ export default function SleepSubtab({ config, display }: SleepSubtabProps) {
   const isForked = !!(display.settings?.sleep || display.settings?.screensaver);
   // Resolve each half independently against the global default. If only one
   // of `sleep` / `screensaver` is overridden, the other half must still
-  // hydrate from `config.settings` — otherwise `sleepConfigToForm` would
+  // hydrate from `config.settings`, otherwise `sleepConfigToForm` would
   // paper over the gap with its hardcoded `??` fallbacks (e.g. dimAfterMinutes
   // defaults to 10) and the user would see constants in place of the real
   // inherited values while `isForked === true`.
@@ -48,7 +48,7 @@ export default function SleepSubtab({ config, display }: SleepSubtabProps) {
   const values: SleepFormValues = sleepConfigToForm(effectiveSleep, effectiveScreensaver);
 
   const handleChange = async (updates: Partial<SleepFormValues>) => {
-    if (!isForked) return; // Can't edit while inheriting — the form is dimmed
+    if (!isForked) return; // Can't edit while inheriting: the form is dimmed
     const merged = { ...values, ...updates };
     const { sleep, screensaver } = sleepFormToConfig(merged);
     updateDisplaySettings(display.id, { sleep, screensaver });
@@ -99,6 +99,6 @@ export default function SleepSubtab({ config, display }: SleepSubtabProps) {
 }
 
 // Form ↔ config transforms are shared with the Defaults page via
-// `sleepConfigToForm` / `sleepFormToConfig` in `@/lib/settings-form` — one
+// `sleepConfigToForm` / `sleepFormToConfig` in `@/lib/settings-form`: one
 // implementation so a new SleepSettings field can't be silently dropped by
 // one surface's copy.

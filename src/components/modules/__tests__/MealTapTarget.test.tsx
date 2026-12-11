@@ -42,7 +42,7 @@ async function openOverlay(container: HTMLElement) {
 }
 
 // Resolve the lazy RecipeOverlay chunk once (with real timers) so every test
-// renders it synchronously — fake-timer tests can't wait out the first load.
+// renders it synchronously: fake-timer tests can't wait out the first load.
 beforeAll(async () => {
   const { container } = renderTarget('qr');
   fireEvent.click(container.querySelector('button')!);

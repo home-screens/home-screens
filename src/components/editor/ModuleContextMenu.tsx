@@ -26,7 +26,7 @@ const ITEM = 'w-full px-3 py-1.5 text-left text-sm text-hs-text-body hover:bg-hs
 /**
  * Right-click menu for a module on the canvas: the layering, duplicate and
  * delete actions the property panel keeps at its bottom, plus the two things
- * only a menu can offer — "select the module behind" (the way to reach
+ * only a menu can offer: "select the module behind" (the way to reach
  * something a bigger module covers, now that a plain click no longer cycles)
  * and hiding the module on the display without deleting it.
  */

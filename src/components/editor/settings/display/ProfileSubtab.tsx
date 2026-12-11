@@ -15,17 +15,17 @@ interface ProfileSubtabProps {
 }
 
 /**
- * Display detail "Profile" — picks which profile this display is showing
+ * Display detail "Profile": picks which profile this display is showing
  * right now.
  *
- * Profile *definitions* live on the shared `Defaults → Profiles` page —
+ * Profile *definitions* live on the shared `Defaults → Profiles` page:
  * the per-display Profile subtab only handles the per-display
  * `activeProfile` field. The two are kept apart on purpose: which profile
  * a display shows is per-display, while editing a profile's definition
  * changes it for every display, and one tab doing both hides that.
  *
  * The "owned profiles" mode (display.profiles is set) is a different
- * flow — its profile definitions live on this display, not in the
+ * flow: its profile definitions live on this display, not in the
  * shared pool. We render whichever pool is in effect; the
  * `getDisplayProfiles`-style precedence is the same one
  * `filterConfigForDisplay` uses on the server.

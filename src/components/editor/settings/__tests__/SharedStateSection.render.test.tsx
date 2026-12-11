@@ -16,7 +16,7 @@ import React from 'react';
 import type { SearchedStateKey } from '@/lib/state-key-search';
 
 const mocks = vi.hoisted(() => ({
-  // Stable store object — Zustand selectors run on every render, and a fresh
+  // Stable store object: Zustand selectors run on every render, and a fresh
   // object each time would defeat React's reference-equality bailout.
   editorState: {
     config: { screens: [], settings: {} },

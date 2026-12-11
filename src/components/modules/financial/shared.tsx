@@ -10,7 +10,7 @@ import TickerMarquee from '../TickerMarquee';
 /**
  * Format a price as USD: $1,234.56
  *
- * `locale` controls thousands-separator / decimal style only — the `$`
+ * `locale` controls thousands-separator / decimal style only: the `$`
  * prefix is hard-coded because the rest of the financial module assumes
  * USD pricing.
  *
@@ -79,7 +79,7 @@ export function ChangeColor({ value, children }: { value: number; children: Reac
 /**
  * Map a value to its y coordinate in the 0..32 viewBox: 2-unit padding band
  * inside the box, with a flat domain (min === max) landing on the mid-line
- * y=16. The single source of this mapping — Sparkline's line and level lines
+ * y=16. The single source of this mapping: Sparkline's line and level lines
  * and SingleTile's gutter axis labels all derive from it, so they cannot
  * drift apart.
  */
@@ -106,7 +106,7 @@ interface SparklineProps {
   dividers?: number[];
   /** Explicit y-scale (shared-scale rendering); absent = the series' own min/max.
    * Values outside the domain map outside the padded band and clip at the svg
-   * viewport — graceful but silent; flat domains flatten at the mid-line. */
+   * viewport: graceful but silent; flat domains flatten at the mid-line. */
   domain?: { min: number; max: number };
   /**
    * 'card' (default) is the cards look: fixed 1.4em height, tint stopping one
@@ -118,7 +118,7 @@ interface SparklineProps {
   layout?: 'card' | 'single';
 }
 
-/** Tiny trend line — colour matches the change value, shape is the price series */
+/** Tiny trend line: colour matches the change value, shape is the price series */
 export function Sparkline({ points, positive, scale, xs, widthEm, fillWidth, shaded, highlightFromX, dividers, domain, layout = 'card' }: SparklineProps) {
   const single = layout === 'single';
   const gradientId = useId();
@@ -222,7 +222,7 @@ export interface FinancialItem {
   weekDayBoundaries?: number[];
 }
 
-/** Shared cards view — grid of FinancialCards. Equal grid tracks (not
+/** Shared cards view: grid of FinancialCards. Equal grid tracks (not
  * flex-wrap) so cards on different rows stay column-aligned regardless
  * of how wide each card's price/change text is. */
 export function FinancialCardsView({
@@ -263,7 +263,7 @@ export function FinancialCardsView({
   );
 }
 
-/** Shared ticker view — horizontal scrolling marquee */
+/** Shared ticker view: horizontal scrolling marquee */
 export function FinancialTickerView({ items, speed }: { items: FinancialItem[]; speed: number }) {
   const locale = useFormattingLocale();
   return (

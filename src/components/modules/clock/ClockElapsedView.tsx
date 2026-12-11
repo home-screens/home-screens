@@ -16,7 +16,7 @@ export default function ClockElapsedView({ config, scaledFontSize, fitToBox, con
   const formattingLocale = useFormattingLocale();
   // Elapsed math runs on REAL instants only. The `now` prop the other views
   // use is a timezone-shifted wall clock (epoch offset by module tz − OS tz),
-  // while parseDateInTZ returns a true epoch — mixing them skews the count by
+  // while parseDateInTZ returns a true epoch: mixing them skews the count by
   // exactly that offset whenever the module zone differs from the Pi's OS
   // zone. The naive referenceTime parses in the module's effective zone.
   const realNow = useRealClock(1000);

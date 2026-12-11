@@ -23,8 +23,8 @@ interface UsePauseRotationOptions {
 /**
  * Owns "rotation is paused" in one place.
  *
- * Pausing is a deliberately hidden gesture — double-tap the ACTIVE pagination
- * dot — so that a passer-by cannot freeze a wall display by brushing it, but
+ * Pausing is a deliberately hidden gesture (double-tap the ACTIVE pagination
+ * dot) so that a passer-by cannot freeze a wall display by brushing it, but
  * someone reading a recipe can hold the screen. Because it is hidden, every
  * path that could leave a display mysteriously stuck has to clear it, and those
  * clears were previously spread across five non-adjacent sites in ScreenRotator.
@@ -34,7 +34,7 @@ interface UsePauseRotationOptions {
  *   - the feature is switched off via live config
  *   - the auto-resume timeout elapses
  *   - the user navigates to a different screen
- *   - the display wakes from sleep — the ONE clear that cannot live here,
+ *   - the display wakes from sleep: the ONE clear that cannot live here,
  *     because it needs `displayState` from `useDisplayControl`, which in turn
  *     consumes the `clearPause` this hook returns. ScreenRotator performs it
  *     just below its `useDisplayControl` call, using `clearPause`.

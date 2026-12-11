@@ -32,7 +32,7 @@ function makeConfig(overrides: Partial<CalendarConfig> = {}): CalendarConfig {
   };
 }
 
-// NOW/LOCAL come from the shared calendar fixtures — a fixed midweek
+// NOW/LOCAL come from the shared calendar fixtures: a fixed midweek
 // instant, not the real clock (see calendar-fixtures for the drift rationale).
 
 beforeAll(() => {
@@ -523,7 +523,7 @@ describe('CalendarModule multi-week view', () => {
         <Wrapper><CalendarModule config={makeConfig({ viewMode: 'month', startDay: 'monday' })} style={style} events={events} /></Wrapper>,
       );
       // July 2026 starts on a Wednesday. Both grids contain Jul 28, but only
-      // the Sunday-start grid also leads with Jun 28 — so exactly one '28'
+      // the Sunday-start grid also leads with Jun 28, so exactly one '28'
       // cell means the Monday start took effect.
       expect(queryAllByText('28')).toHaveLength(1);
     });
@@ -538,7 +538,7 @@ describe('CalendarModule multi-week view', () => {
     it('numbers Monday-start weeks with the ISO convention', () => {
       // Wed Dec 30 2026: the Monday-start week runs Dec 28 – Jan 3 and is ISO
       // week 53. getWeek's US default (Sunday start, firstWeekContainsDate 1)
-      // would label the same row "1" — mismatching its own cells.
+      // would label the same row "1": mismatching its own cells.
       vi.setSystemTime(new Date(2026, 11, 30, 12, 0, 0));
       try {
         const { queryByText } = render(
@@ -716,7 +716,7 @@ describe('month and multi-week grid themes', () => {
     const { queryByText } = render(
       <Wrapper><CalendarModule config={mw({ gridTheme: 'clean' })} style={style} events={[]} /></Wrapper>,
     );
-    const aug1 = queryByText('Aug 1') as HTMLElement; // real space — no banner flex-gap collapse
+    const aug1 = queryByText('Aug 1') as HTMLElement; // real space, no banner flex-gap collapse
     expect(aug1).not.toBeNull();
     expect(aug1.style.fontWeight).toBe('700');
     const cell = aug1.parentElement!.parentElement as HTMLElement;
@@ -768,7 +768,7 @@ describe('month and multi-week grid themes', () => {
       <Wrapper><CalendarModule config={mw({ gridTheme: 'clean' })} style={style} events={[trip]} /></Wrapper>,
     );
     const pills = Array.from(container.querySelectorAll('[data-event-id="mt3"]')) as HTMLElement[];
-    expect(pills).toHaveLength(3); // Jul 17, 18, 19 — 19 is in the next week row
+    expect(pills).toHaveLength(3); // Jul 17, 18, 19 (19 is in the next week row)
     const [first, middle, last] = pills;
     expect(first.className).toContain('rounded-l');
     expect(first.style.backgroundColor).toBe('rgb(64, 115, 255)'); // #4073ff solid

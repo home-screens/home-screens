@@ -96,7 +96,7 @@ export interface SystemActions {
  * writes, and the confirm-gated upgrade, rollback, cancel and power calls.
  * `SystemSection` consumes this and stays presentational.
  *
- * Upgrade and rollback only confirm and hand the tag back to the caller — the
+ * Upgrade and rollback only confirm and hand the tag back to the caller: the
  * SSE run itself belongs to `UpgradeModal` / `useUpgradeStream`.
  */
 export function useSystemActions({ onUpgrade, onRollback }: Options): SystemActions {
@@ -217,7 +217,7 @@ export function useSystemActions({ onUpgrade, onRollback }: Options): SystemActi
   }
 
   function handleOpenChangelog() {
-    // The effect above owns the fetch — opening the panel is enough.
+    // The effect above owns the fetch: opening the panel is enough.
     setShowChangelog(true);
   }
 

@@ -4,10 +4,10 @@
  * Tests for the host-settings push installed by `<PluginGlobalsEditor>`:
  * the editor must push the same dimensions the display's ScreenRotator
  * pushes on the wall, so a plugin's size-tier logic can never disagree
- * between the editor preview and the wall. Parity is by construction —
+ * between the editor preview and the wall. Parity is by construction:
  * the per-display path resolves settings through `filterConfigForDisplay`
- * (the same function useLiveConfig feeds ScreenRotator) and the legacy
- * path uses the raw globals, matching the legacy /display route.
+ * (the same function useLiveConfig feeds ScreenRotator) and the single-display
+ * path uses the raw globals, matching the single-display /display route.
  */
 
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
@@ -117,8 +117,8 @@ describe('PluginGlobalsEditor host settings dimensions', () => {
     expect(getHostSettings().displayHeight).toBe(1280);
   });
 
-  it('legacy mode pushes the raw global pair, exactly like the legacy wall path', async () => {
-    // The legacy /display route hands ScreenRotator unfiltered
+  it('single-display mode pushes the raw global pair, exactly like the single-display wall path', async () => {
+    // The single-display /display route hands ScreenRotator unfiltered
     // config.settings, so the wall pushes {1080,1920} here even though the
     // 'normal' transform label contradicts the portrait-ordered pair. The
     // editor must match the wall, not "correct" the orientation.

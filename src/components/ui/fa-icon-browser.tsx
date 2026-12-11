@@ -60,7 +60,7 @@ export function useFaCatalog(): { catalog: readonly FaIconEntry[]; loading: bool
  *
  * The kind predicate matches the icon's full `styles[]` array rather than
  * `kind`, because the postinstall script tags every dual-style icon with
- * `kind='solid'` (priority: brands > solid > regular) — filtering on
+ * `kind='solid'` (priority: brands > solid > regular), filtering on
  * `kind === 'regular'` would miss the ~170 icons that ship in the regular
  * woff2. Curated entries not yet merged with the manifest may have no
  * `styles` array, so this falls back to `[kind]` during the pre-fetch window.
@@ -140,7 +140,7 @@ export function FaIconGrid({ icons, selectedName, catalog, onPick }: FaIconGridP
             type="button"
             onClick={() => {
               // Prefer the manifest-merged entry over the curated one at click
-              // time — curated icons sometimes carry only `kind`, not the full
+              // time: curated icons sometimes carry only `kind`, not the full
               // `styles` array. The `[kind]` fallback keeps this correct even
               // before the manifest lands.
               const live = catalog.find((c) => c.name === icon.name) ?? icon;

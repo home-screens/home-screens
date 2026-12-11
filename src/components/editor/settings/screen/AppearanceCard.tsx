@@ -28,7 +28,7 @@ interface AppearanceCardProps {
 }
 
 /**
- * Rotation & appearance — the inheritable display defaults that every
+ * Rotation & appearance: the inheritable display defaults that every
  * per-display OverrideRow links back to. Mockup-aligned: single rounded
  * container with border-b separated rows.
  */

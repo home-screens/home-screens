@@ -35,11 +35,11 @@ interface AlertFormFieldsProps {
   /**
    * Target display ID for the "Clear all alerts" command endpoint. Named-
    * display Pis poll `/api/display/commands?display=<id>` queues, not the
-   * legacy `__default__` queue, so without a `displayId` the button silently
+   * default `__default__` queue, so without a `displayId` the button silently
    * no-ops on any adopted display.
    *
-   * `null` and `undefined` are treated identically — both route the clear
-   * command to the legacy `__default__` queue. The Defaults page omits this
+   * `null` and `undefined` are treated identically: both route the clear
+   * command to the default `__default__` queue. The Defaults page omits this
    * prop entirely; the per-display Alerts subtab passes the actual display id.
    */
   displayId?: string | null;
@@ -52,7 +52,7 @@ interface AlertFormFieldsProps {
  *
  * It has two consumers (`ScreenSection` for the defaults page,
  * `AlertsSubtab` for the per-display drill-down). Both want the same field rows but
- * render different chrome around them — Defaults shows just the form,
+ * render different chrome around them: Defaults shows just the form,
  * AlertsSubtab wraps it in a card with an Override CTA. This component
  * is the one place the form rendering lives.
  */

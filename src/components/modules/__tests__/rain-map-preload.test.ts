@@ -37,7 +37,7 @@ function makeStore(opts?: {
       fetches.push(u);
       const verdict = responder(u);
       if (verdict === 'hang') {
-        // A connection that never settles on its own — a half-open TCP
+        // A connection that never settles on its own: a half-open TCP
         // connection the browser would sit on indefinitely. Only an abort
         // (the store's timeout) can end it.
         return new Promise<Response>((_, reject) => {
@@ -271,7 +271,7 @@ describe('createTileStore', () => {
 
   it('pauses dispatch with no consumers (removed module) and resumes for a returning one (rotation)', async () => {
     const { store, fetches, unsubscribe } = makeStore();
-    unsubscribe(); // no consumers — models a module that is not mounted
+    unsubscribe(); // no consumers: models a module that is not mounted
 
     // Queueing with no consumers must not dispatch anything.
     let settled = false;

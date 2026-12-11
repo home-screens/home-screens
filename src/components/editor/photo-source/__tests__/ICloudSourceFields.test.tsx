@@ -153,7 +153,7 @@ describe('ICloudSourceFields wrong-link bridge', () => {
   });
 
   it('invalidates cached backgrounds lists when the import completes, so canvas modules reload', async () => {
-    // A module preview on the canvas holds a fresh-cached (empty) list —
+    // A module preview on the canvas holds a fresh-cached (empty) list:
     // exactly the state that used to show "No photos" until a page refresh.
     displayCache.set('/api/photo-source/media?kind=library&folder=icloud-imports', [], 600_000);
     const invalidated: string[] = [];

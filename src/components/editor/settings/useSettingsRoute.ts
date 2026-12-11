@@ -5,7 +5,7 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import { resolveSettingsRoute, type DefaultPageId, type SettingsPanelId, type SettingsRoute } from '@/lib/settings-route';
 
 interface SettingsRouteState {
-  /** The resolved route — content branches key off its `kind`. */
+  /** The resolved route: content branches key off its `kind`. */
   route: SettingsRoute;
   /**
    * The intra-page tab of the active Defaults page. Carried on the route so
@@ -19,12 +19,12 @@ interface SettingsRouteState {
 
 /**
  * The URL is the single source of truth for settings content routing.
- * `useSearchParams` re-renders the caller whenever Next's router updates —
+ * `useSearchParams` re-renders the caller whenever Next's router updates,
  * so browser back/forward, `router.push` from the sidebar, and every
  * `<Link>` click all stay in sync without a popstate listener.
  *
- * The URL shape — `?section=defaults&page=X`, `?section=display&id=X&subtab=Y`,
- * `?section=displays` — is parsed by the pure helpers in
+ * The URL shape (`?section=defaults&page=X`, `?section=display&id=X&subtab=Y`,
+ * `?section=displays`) is parsed by the pure helpers in
  * `lib/settings-route.ts`, hoisted out so they can be unit-tested without a
  * `window`. This hook is the client half: it resolves the route and flushes
  * the canonical query string back into the URL bar.

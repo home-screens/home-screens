@@ -75,7 +75,7 @@ export function DateConfigSection({ mod, screenId }: { mod: ModuleInstance; scre
         options={VIEWS}
       />
 
-      {/* Timezone — applies to every view */}
+      {/* Timezone: applies to every view */}
       <LabeledField as="div" label={t('configSections.date.timezone')}>
         <TimezoneSelect
           value={c.timezone ?? ''}

@@ -57,7 +57,7 @@ export function AgendaView({ events, timezone, config, scale, today, anchor = to
     const groups: { date: Date; events: DayGroupEvent[]; boundary: ReturnType<typeof boundaryBetween> }[] = [];
     for (let i = 0; i < daysAhead; i++) {
       const date = addDays(anchor, i);
-      // All-day rows first — including middle days of split multi-day
+      // All-day rows first, including middle days of split multi-day
       // events, which promote to all-day rendering.
       let dayEvents: DayGroupEvent[] = bucketEventsForDay(events, date, timezone);
       if (isSameDay(date, today) && config.agendaShowFinishedToday === true) {
@@ -70,7 +70,7 @@ export function AgendaView({ events, timezone, config, scale, today, anchor = to
       // A day with a note is not empty, even with Hide empty days on.
       if (config.agendaHideEmptyDays && dayEvents.length === 0 && dayNotesFor(dayNotes, date).length === 0) continue;
       // Boundary vs the previous RENDERED group, computed here on the full
-      // ordered list — landscape splits groups across two columns, and a
+      // ordered list: landscape splits groups across two columns, and a
       // per-column computation would drop any separator landing at the top
       // of the right column.
       const prev = groups.length > 0 ? groups[groups.length - 1].date : null;

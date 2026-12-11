@@ -56,7 +56,7 @@ const ICON_MAP: Record<string, IconDef> = {
   'shield-user':     { component: ShieldUser,        defaultColor: '#22d3ee' },
   cat:               { component: Cat,               defaultColor: '#fb923c' },
   dog:               { component: Dog,               defaultColor: '#a78bfa' },
-  // Chores — cleaning
+  // Chores: cleaning
   sparkles:          { component: Sparkles,          defaultColor: '#fbbf24' },
   'brush-cleaning':  { component: BrushCleaning,     defaultColor: '#22d3ee' },
   'spray-can':       { component: SprayCan,          defaultColor: '#60a5fa' },
@@ -64,38 +64,38 @@ const ICON_MAP: Record<string, IconDef> = {
   bath:              { component: Bath,              defaultColor: '#38bdf8' },
   'shower-head':     { component: ShowerHead,        defaultColor: '#22d3ee' },
   'towel-rack':      { component: TowelRack,         defaultColor: '#a78bfa' },
-  // Chores — bedroom
+  // Chores: bedroom
   bed:               { component: Bed,               defaultColor: '#818cf8' },
   'bed-double':      { component: BedDouble,         defaultColor: '#818cf8' },
-  // Chores — kitchen
+  // Chores: kitchen
   utensils:          { component: Utensils,          defaultColor: '#f472b6' },
   'utensils-crossed':{ component: UtensilsCrossed,   defaultColor: '#fb923c' },
   'cooking-pot':     { component: CookingPot,        defaultColor: '#f87171' },
   'hand-platter':    { component: HandPlatter,       defaultColor: '#fbbf24' },
   'glass-water':     { component: GlassWater,        defaultColor: '#38bdf8' },
-  // Chores — laundry
+  // Chores: laundry
   shirt:             { component: Shirt,             defaultColor: '#a78bfa' },
   'washing-machine': { component: WashingMachine,    defaultColor: '#60a5fa' },
-  // Chores — trash
+  // Chores: trash
   trash:             { component: Trash2,            defaultColor: '#6b7280' },
   recycle:           { component: Recycle,           defaultColor: '#4ade80' },
-  // Chores — pets
+  // Chores: pets
   bone:              { component: Bone,              defaultColor: '#fb923c' },
-  // Chores — outdoor
+  // Chores: outdoor
   flower:            { component: Flower2,           defaultColor: '#f472b6' },
   leaf:              { component: Leaf,              defaultColor: '#4ade80' },
   tree:              { component: TreeDeciduous,     defaultColor: '#4ade80' },
   car:               { component: Car,               defaultColor: '#6b7280' },
   mail:              { component: Mail,              defaultColor: '#60a5fa' },
   mailbox:           { component: Mailbox,           defaultColor: '#fb923c' },
-  // Chores — errands
+  // Chores: errands
   'shopping-cart':   { component: ShoppingCart,      defaultColor: '#4ade80' },
   'shopping-bag':    { component: ShoppingBag,       defaultColor: '#f472b6' },
-  // Chores — learning
+  // Chores: learning
   'book-open':       { component: BookOpen,          defaultColor: '#818cf8' },
   notebook:          { component: Notebook,          defaultColor: '#fbbf24' },
   music:             { component: Music,             defaultColor: '#e879f9' },
-  // Chores — home
+  // Chores: home
   lamp:              { component: Lamp,              defaultColor: '#fbbf24' },
   wrench:            { component: Wrench,            defaultColor: '#6b7280' },
   scissors:          { component: Scissors,          defaultColor: '#f87171' },
@@ -104,34 +104,34 @@ const ICON_MAP: Record<string, IconDef> = {
   key:               { component: Key,               defaultColor: '#fbbf24' },
   lightbulb:         { component: Lightbulb,         defaultColor: '#fbbf24' },
   wifi:              { component: Wifi,              defaultColor: '#22d3ee' },
-  // Chores — bathroom
+  // Chores: bathroom
   toilet:            { component: Toilet,            defaultColor: '#38bdf8' },
   soap:              { component: SoapDispenserDroplet, defaultColor: '#22d3ee' },
-  // Chores — pets
+  // Chores: pets
   'paw-print':       { component: PawPrint,          defaultColor: '#fb923c' },
   footprints:        { component: Footprints,        defaultColor: '#a78bfa' },
-  // Chores — outdoor / maintenance
+  // Chores: outdoor / maintenance
   shovel:            { component: Shovel,            defaultColor: '#6b7280' },
   'paint-roller':    { component: PaintRoller,       defaultColor: '#f472b6' },
   hammer:            { component: Hammer,            defaultColor: '#6b7280' },
   fence:             { component: Fence,             defaultColor: '#a78bfa' },
   bike:              { component: Bike,              defaultColor: '#4ade80' },
-  // Chores — kitchen
+  // Chores: kitchen
   'chef-hat':        { component: ChefHat,           defaultColor: '#fbbf24' },
   microwave:         { component: Microwave,         defaultColor: '#6b7280' },
   refrigerator:      { component: Refrigerator,      defaultColor: '#38bdf8' },
   apple:             { component: Apple,             defaultColor: '#f87171' },
   coffee:            { component: Coffee,            defaultColor: '#a78bfa' },
   egg:               { component: Egg,               defaultColor: '#fbbf24' },
-  // Chores — health / routine
+  // Chores: health / routine
   pill:              { component: Pill,              defaultColor: '#f472b6' },
   'alarm-clock':     { component: AlarmClock,        defaultColor: '#fbbf24' },
   timer:             { component: Timer,             defaultColor: '#fb923c' },
   dumbbell:          { component: Dumbbell,          defaultColor: '#4ade80' },
-  // Chores — kids
+  // Chores: kids
   'toy-brick':       { component: ToyBrick,          defaultColor: '#f87171' },
   backpack:          { component: Backpack,          defaultColor: '#60a5fa' },
-  // Chores — windows
+  // Chores: windows
   blinds:            { component: Blinds,            defaultColor: '#6b7280' },
   // Rewards
   gift:              { component: Gift,              defaultColor: '#f472b6' },

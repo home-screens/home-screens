@@ -36,7 +36,7 @@ export interface HiddenRows {
  * very first commit: an element appearing on a later render was never observed,
  * and a node swapped between layouts left the observer on a detached one. The
  * every-render `useLayoutEffect(measure)` below hid it, because render-driven
- * measurement kept working — only resize- and scroll-driven updates were lost.
+ * measurement kept working: only resize- and scroll-driven updates were lost.
  * That is the same shape as the bug that pinned every weather view to 16px
  * (c8a8ad6f), and it is worth not leaving a second copy of it around.
  */

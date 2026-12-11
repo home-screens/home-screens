@@ -12,8 +12,8 @@ import FieldHint from '@/components/ui/FieldHint';
 /**
  * Plugin-level settings form (manifest `settingsSchema`), shown on the
  * plugin's card in the plugin manager. Values are stored on the plugin's
- * installed.json record via /api/plugins/settings — NOT in any module's
- * config — so a plugin's stateProvider and every module instance share one
+ * installed.json record via /api/plugins/settings (NOT in any module's
+ * config) so a plugin's stateProvider and every module instance share one
  * source of truth (connection URL, poll cadence). Saving pushes the values
  * straight into the plugin store's settings map (no bundle reload); displays
  * pick them up through the useLiveConfig settings diff on the next poll.
@@ -42,7 +42,7 @@ export default function PluginSettingsSection({
         const data = await res.json();
         if (!cancelled) setValues(data?.settings ?? {});
       } catch {
-        // A failed load must not render as an empty form — saving that form
+        // A failed load must not render as an empty form: saving that form
         // would silently overwrite the stored settings with blanks.
         if (!cancelled) setLoadFailed(true);
       }
@@ -59,7 +59,7 @@ export default function PluginSettingsSection({
     setSaveStatus('saving');
     setErrorMsg('');
     // savePluginSettings PUTs and pushes the stored values into the plugin
-    // store — providers get the new settings as a prop; no bundle reload, so
+    // store: providers get the new settings as a prop; no bundle reload, so
     // this section (and every plugin module on every display) stays mounted.
     const result = await savePluginSettings(pluginId, values);
     if (!result.ok) {
@@ -68,7 +68,7 @@ export default function PluginSettingsSection({
       setErrorMsg(tCore(result.error === 'network' ? 'refusals.hubUnreachable' : 'refusals.saveFailed'));
       return;
     }
-    // Reflect what the server actually stored — the sanitizer drops keys
+    // Reflect what the server actually stored: the sanitizer drops keys
     // the on-disk schema doesn't declare (dev-override mismatches), and a
     // silent drop must be visible in the form, not on the next reopen.
     setValues(result.settings);

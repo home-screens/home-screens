@@ -29,7 +29,7 @@ function PaletteItem({ definition, displayLabel, description }: { definition: Mo
   const isPlugin = definition.type.startsWith('plugin:');
 
   // Modules are placed by dragging them onto the screen. Enter/Space is the
-  // keyboard equivalent — drag-and-drop is mouse-only, so without it the
+  // keyboard equivalent: drag-and-drop is mouse-only, so without it the
   // palette would be unreachable from the keyboard. Only the pointer sensor
   // is registered on the editor's DndContext, so `listeners` carries no
   // onKeyDown to clash with this.

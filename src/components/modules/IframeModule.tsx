@@ -25,10 +25,10 @@ export default function IframeModule({ config, style }: IframeModuleProps) {
     return () => clearInterval(id);
   }, [config.refreshIntervalMs, reload]);
 
-  // Runtime URL validation — block dangerous protocols
+  // Runtime URL validation: block dangerous protocols
   const urlError = useMemo(() => validateIframeUrl(config.url), [config.url]);
 
-  // Runtime sandbox validation — strip dangerous combinations
+  // Runtime sandbox validation: strip dangerous combinations
   const safeSandbox = useMemo(() => {
     if (!config.sandboxEnabled) return undefined;
     const result = validateSandbox(config.sandbox || '');

@@ -1,8 +1,8 @@
 import type { TranslateFn } from '@/i18n';
 
 /**
- * Map a weather icon id (the vocabulary produced by `src/lib/weather/icons.ts`
- * — `'sun'`, `'cloud-rain'`, etc.) to the matching `weather.conditions.<key>`
+ * Map a weather icon id (the vocabulary produced by `src/lib/weather/icons.ts`:
+ * `'sun'`, `'cloud-rain'`, etc.) to the matching `weather.conditions.<key>`
  * translation key, then return the translated label.
  *
  * Used for ARIA labels on weather icons so screen readers hear the localized

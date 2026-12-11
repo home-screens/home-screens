@@ -50,7 +50,7 @@ interface ConfigBackupFile {
   modified: string;
 }
 
-// kind drives styling/role explicitly — don't sniff English prefixes from message.
+// kind drives styling/role explicitly: don't sniff English prefixes from message.
 type RestoreStatusKind = 'progress' | 'success' | 'error';
 interface RestoreStatus {
   message: string;
@@ -172,7 +172,7 @@ export default function DataSection({ onSettingsImported }: DataSectionProps) {
 
   // Automatic config snapshots (taken by the upgrade pipeline before each
   // update). Moved here from the System page so every backup surface lives
-  // on one page — System keeps version rollback, which changes the app
+  // on one page: System keeps version rollback, which changes the app
   // version rather than the settings.
   const [configBackups, setConfigBackups] = useState<ConfigBackupFile[]>([]);
   const [restoreStatus, setRestoreStatus] = useState<RestoreStatus | null>(null);
@@ -660,7 +660,7 @@ export default function DataSection({ onSettingsImported }: DataSectionProps) {
         </SettingsPanel>
       </div>
 
-      {/* Hidden file inputs — separate for layout import and full restore */}
+      {/* Hidden file inputs: separate for layout import and full restore */}
       <input
         ref={layoutInputRef}
         type="file"

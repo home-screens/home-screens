@@ -34,7 +34,7 @@ export default function SettingsHeader({
   // Header status indicator: visible whenever a save is in flight or
   // a recently-completed save is still being acknowledged. Replaces
   // the old per-tab Save button now that every settings surface
-  // auto-saves. The indicator is presence-only in the steady state —
+  // auto-saves. The indicator is presence-only in the steady state,
   // no visual clutter when the user isn't actively editing.
   //
   // The isSaving source-of-truth is the store, not the local `saving`

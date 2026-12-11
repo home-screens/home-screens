@@ -24,8 +24,8 @@ import StatusPill from '@/components/ui/StatusPill';
  * thumbnail / name / status / action buttons; a sub-tab bar; and a
  * sub-tab body that swaps based on the URL `subtab` param.
  *
- * Owns one piece of state — the polled `/api/displays` heartbeat snapshot
- * for THIS display — so the header can render an "Online · 3s ago" status
+ * Owns one piece of state (the polled `/api/displays` heartbeat snapshot
+ * for THIS display) so the header can render an "Online · 3s ago" status
  * pill and the OverviewSubtab can show the live IP / reported viewport.
  * Form mutations skip local state entirely and write straight to the
  * Zustand store via `updateDisplay` / `updateDisplaySettings`; the
@@ -77,7 +77,7 @@ export default function PerDisplayPage({ displayId, subtab }: PerDisplayPageProp
   // so drilling into Kitchen and then clicking Automation showed main's rules.
   //
   // Guarded on inequality because setSelectedDisplay also resets
-  // selectedScreenId / selectedModuleId and rewrites the canvas URL — running
+  // selectedScreenId / selectedModuleId and rewrites the canvas URL: running
   // it on every render would fight the user's canvas selection.
   //
   // Also guarded on the display still existing: during deletion,
@@ -85,7 +85,7 @@ export default function PerDisplayPage({ displayId, subtab }: PerDisplayPageProp
   // mounted on the dead ?id= (IdentitySubtab awaits saveConfig before
   // navigating away). Without the existence check this effect would
   // re-select the just-deleted id, leaving every screen mutation silently
-  // targeting the legacy global pool until a reload.
+  // targeting the single-display global pool until a reload.
   const displayExists = !!config?.displays?.some((d) => d.id === displayId);
   useEffect(() => {
     if (displayId && displayExists && displayId !== selectedDisplayId) {
@@ -100,7 +100,7 @@ export default function PerDisplayPage({ displayId, subtab }: PerDisplayPageProp
       // a history entry so the back button returns to the previous
       // subtab instead of jumping straight out of settings. `from:
       // window.location.search` preserves the params this route doesn't
-      // own — see `SettingsHrefOptions.from` for why not `useSearchParams`.
+      // own, see `SettingsHrefOptions.from` for why not `useSearchParams`.
       router.push(
         settingsHref(
           { kind: 'display', displayId, subtab: next },

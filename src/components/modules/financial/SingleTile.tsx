@@ -13,14 +13,14 @@ interface SingleTileProps {
   labels?: SparklineLabels;
 }
 
-/** Map a value to a % height inside the chart box — sparklineY (the shared
+/** Map a value to a % height inside the chart box: sparklineY (the shared
  *  0..32 viewBox mapping, flat domains at the mid-line) scaled to percent. */
 function yPercent(v: number, min: number, max: number): number {
   return (sparklineY(v, min, max) / 32) * 100;
 }
 
 /** The gutter's hidden sizer (the wider label fixes its width) plus the max/min
- *  labels pinned to the levels' heights — one label at the mid-line for a flat
+ *  labels pinned to the levels' heights: one label at the mid-line for a flat
  *  domain, where max and min coincide. Local, like FinancialCard's ChartCaption. */
 function AxisLabels({ min, max, locale }: { min: number; max: number; locale: string }) {
   const text = formatAxisLabels(min, max, locale);
@@ -73,7 +73,7 @@ export default function SingleTile({ item, sparklineMode, sparklineTheme, labels
   ) : null;
 
   // Each chart fills a relative slot so the 100%-height svg has a sized box.
-  // The slot is a flex container so the inline svg blockifies — no text
+  // The slot is a flex container so the inline svg blockifies, no text
   // baseline gap underneath the chart.
   const slot = (chart: ReactNode) => (
     <div className="financial-single-slot relative flex flex-1 min-w-0 min-h-0">{chart}</div>

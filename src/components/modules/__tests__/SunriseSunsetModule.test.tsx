@@ -10,7 +10,7 @@ import enUSModules from '@/translations/en-US/modules.json';
 import { DEFAULT_MODULE_STYLE, type SunriseSunsetConfig, type ModuleStyle } from '@/types/config';
 import SunriseSunsetModule, { NIGHT_SUN_COLOR, NIGHT_SUN_OPACITY, SKY_SEAM_OVERLAP_HOURS } from '../SunriseSunsetModule';
 
-// The module reads the current instant through useRealClock (60s ticks) —
+// The module reads the current instant through useRealClock (60s ticks):
 // pin it per-test so the day/night split is deterministic. Only useRealClock
 // is stubbed: if a component in this tree ever adopts useTZClock, the missing
 // export fails loudly instead of silently returning an unshifted clock.
@@ -58,36 +58,36 @@ function glowEl(container: HTMLElement): Element | null {
   return container.querySelector('circle[fill^="url(#circle-sun-glow"]');
 }
 
-/** The circle view's now-marker dot — the only r=4.5 circle on the dial. */
+/** The circle view's now-marker dot: the only r=4.5 circle on the dial. */
 function nowDot(container: HTMLElement): Element | null {
   return [...container.querySelectorAll('circle')].find(
     (c) => c.getAttribute('r') === '4.5',
   ) ?? null;
 }
 
-describe('SunriseSunsetModule circle view — sun glow off at night', () => {
+describe('SunriseSunsetModule circle view: sun glow off at night', () => {
   afterEach(() => cleanup());
 
   it('renders the glow during daylight (after sunrise, before sunset)', () => {
-    // 12:00 CEST Aug 18 2026 — mid-day Munich
+    // 12:00 CEST Aug 18 2026, mid-day Munich
     const { container } = renderModule(new Date('2026-08-18T12:00:00+02:00'));
     expect(glowEl(container)).toBeTruthy();
   });
 
   it('turns the glow off after sunset', () => {
-    // 23:00 CEST — sun set at 20:24
+    // 23:00 CEST, sun set at 20:24
     const { container } = renderModule(new Date('2026-08-18T23:00:00+02:00'));
     expect(glowEl(container)).toBeNull();
   });
 
   it('turns the glow off before sunrise', () => {
-    // 03:00 CEST — sunrise at 06:13
+    // 03:00 CEST, sunrise at 06:13
     const { container } = renderModule(new Date('2026-08-18T03:00:00+02:00'));
     expect(glowEl(container)).toBeNull();
   });
 
   it('dims the now-marker dot at night instead of the daytime yellow', () => {
-    // 23:00 CEST — dot should be slate grey / low opacity like the arc view's night sun
+    // 23:00 CEST, dot should be slate grey / low opacity like the arc view's night sun
     const { container } = renderModule(new Date('2026-08-18T23:00:00+02:00'));
     const dot = nowDot(container);
     expect(dot).toBeTruthy();
@@ -118,7 +118,7 @@ describe('SunriseSunsetModule circle view — sun glow off at night', () => {
   });
 });
 
-describe('SunriseSunsetModule circle view — sky theme', () => {
+describe('SunriseSunsetModule circle view: sky theme', () => {
   afterEach(() => cleanup());
 
   /** Ring path strokes: the gradient ring has hundreds of distinct colors, the flat
@@ -162,7 +162,7 @@ describe('SunriseSunsetModule circle view — sky theme', () => {
     const { container } = renderModule(now, { theme: 'sky', showAstroDark: true });
     expect(stars(container)).toHaveLength(30);
     // The module runs without a timezone prop, so hoursInTZ falls back to machine-local
-    // hours — derive the expected dark band from the same suncalc data rather than
+    // hours: derive the expected dark band from the same suncalc data rather than
     // hardcoding CEST angles.
     const times = SunCalc.getTimes(now, MUNICH.latitude, MUNICH.longitude);
     const next = SunCalc.getTimes(new Date(now.getTime() + 86_400_000), MUNICH.latitude, MUNICH.longitude);
@@ -205,7 +205,7 @@ describe('SunriseSunsetModule circle view — sky theme', () => {
   });
 
   it('renders the midnight-sun dial: flat noon ring, sun up around the clock', () => {
-    // Tromsø at the summer solstice — no sunset, no astrodark.
+    // Tromsø at the summer solstice: no sunset, no astrodark.
     const { container } = renderModule(
       new Date('2026-06-21T12:00:00+02:00'),
       { theme: 'sky', showAstroDark: true },
@@ -224,7 +224,7 @@ describe('SunriseSunsetModule circle view — sky theme', () => {
   });
 
   it('renders the polar-night dial: flat dark ring with stars all around', () => {
-    // Tromsø at the winter solstice — no sunrise, but a long astrodark window.
+    // Tromsø at the winter solstice: no sunrise, but a long astrodark window.
     const { container } = renderModule(
       new Date('2026-12-21T12:00:00+01:00'),
       { theme: 'sky', showAstroDark: true },
@@ -234,7 +234,7 @@ describe('SunriseSunsetModule circle view — sky theme', () => {
     const rings = [...container.querySelectorAll('circle')].filter((c) => c.getAttribute('r') === '82');
     expect(rings.some((c) => c.getAttribute('stroke') === SKY_THEME_COLORS.darkBegins)).toBe(true);
     expect(container.querySelectorAll('svg path')).toHaveLength(0);
-    // stars around the whole dial, not just the dark window — both halves populated
+    // stars around the whole dial, not just the dark window: both halves populated
     const allStars = stars(container);
     expect(allStars).toHaveLength(30);
     const degs = allStars.map((s) => {
@@ -269,7 +269,7 @@ describe('SunriseSunsetModule circle view — sky theme', () => {
   });
 
   it('renders the simple theme’s polar-night dial as flat twilight when there is no dark window', () => {
-    // 89°N on Feb 10: the sun sits near −13° all day — it never rises and never
+    // 89°N on Feb 10: the sun sits near −13° all day, so it never rises and never
     // reaches −18°, so there is no astrodark window either (verified with suncalc).
     const { container } = renderModule(
       new Date('2026-02-10T12:00:00+01:00'),

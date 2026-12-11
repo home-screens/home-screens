@@ -225,7 +225,7 @@ export default function CalendarModule({ config: savedConfig, style, events, tim
   // Legend ring, not-updating badge, and per-row "saved" suffixes all key
   // off this shared derivation (see useFailingSources).
   const { failingSources, failingSourceIds, hasLiveSource } = useFailingSources({ sourceStatus, sourceFilter });
-  // Legend rows come from the events the current view actually draws — the
+  // Legend rows come from the events the current view actually draws: the
   // shared fetch window is wider than any single view, so scope to the
   // view's day range first (agenda has no day bound beyond the upcoming
   // filter). Only the view→window mapping lives here; the date math and the

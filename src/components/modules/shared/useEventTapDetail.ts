@@ -11,7 +11,7 @@ import type { CalendarEvent } from '@/types/config';
  * event is re-resolved each render so a data refresh updates the open
  * overlay (or closes it if the event is gone) instead of showing a stale
  * snapshot. Config is live-pushed without a remount, so turning the
- * feature off must also clear the selection — re-enabling would otherwise
+ * feature off must also clear the selection: re-enabling would otherwise
  * reopen it unprompted.
  */
 export function useEventTapDetail(events: CalendarEvent[], enabled: boolean): {

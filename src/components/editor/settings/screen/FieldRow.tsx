@@ -6,7 +6,7 @@ import type { ReactNode } from 'react';
  *
  * The mockup renders each row as `padding: 14px 16px; border-bottom: 1px
  * solid #262626;`. Extracted as small components so the rendering stays
- * consistent across rows without polluting a shared module — these
+ * consistent across rows without polluting a shared module: these
  * primitives are used only by the Screen page's cards and exist purely to
  * make their JSX readable. The plan calls for a "single rounded container
  * with border-b separated rows," so the bottom border is added by

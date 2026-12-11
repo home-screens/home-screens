@@ -5,7 +5,7 @@ import { render, cleanup, fireEvent } from '@testing-library/react';
 import { StrictMode } from 'react';
 import VideoLayer from '../VideoLayer';
 
-// jsdom doesn't implement media playback — stub the methods VideoLayer calls.
+// jsdom doesn't implement media playback: stub the methods VideoLayer calls.
 beforeAll(() => {
   HTMLMediaElement.prototype.play = vi.fn().mockResolvedValue(undefined);
   HTMLMediaElement.prototype.pause = vi.fn();

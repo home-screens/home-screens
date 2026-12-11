@@ -4,7 +4,7 @@ import { useCallback, useState } from 'react';
 import { useUpgradeActivityStore } from '@/stores/upgrade-activity-store';
 
 interface UseUpgradeModalReturn {
-  /** The tag being installed — non-null while `UpgradeModal` should own the screen. */
+  /** The tag being installed: non-null while `UpgradeModal` should own the screen. */
   activeTarget: string | null;
   isRollback: boolean;
   fromVersion: string | null;

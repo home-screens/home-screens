@@ -90,7 +90,7 @@ export function WeekListView({ events, timezone, config, scale, today, anchor = 
           background: dayFill,
           borderLeft: isToday && showTodayMarker ? `3px solid var(--cal-accent)` : undefined,
           // Today already insets itself for its accent bar; a weekend-only
-          // fill gets its own breathing room instead. No negative margins —
+          // fill gets its own breathing room instead. No negative margins:
           // the landscape layout puts these groups in columns.
           paddingLeft: isToday && showTodayMarker ? scale.bu * 1.2 : dayFill ? scale.bu * 0.8 : undefined,
           paddingRight: dayFill ? scale.bu * 0.8 : undefined,
