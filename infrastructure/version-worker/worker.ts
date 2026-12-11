@@ -14,6 +14,9 @@ const GITHUB_API =
 
 const CACHE_TTL = 3600; // 1 hour in seconds
 
+/** A release tag as this project writes them: v1.2.3, with an optional pre-release part. */
+const TAG_PATTERN = /^v\d+\.\d+\.\d+(-[0-9A-Za-z.]+)?$/;
+
 const CORS_HEADERS = {
   'Access-Control-Allow-Origin': '*',
   'Access-Control-Allow-Methods': 'GET, OPTIONS',
@@ -40,15 +43,28 @@ export default {
       return cached;
     }
 
-    // Fetch from GitHub
-    const ghResponse = await fetch(GITHUB_API, {
-      headers: {
-        Accept: 'application/vnd.github.v3+json',
-        'User-Agent': 'home-screens-version-worker',
-      },
-    });
+    // Ask GitHub. Any way this can fail (no network, an error answer, a body
+    // that is not a release) answers a plain 502 and is never cached, so one
+    // bad moment cannot be served as "no version" for the next hour.
+    let version: string | null = null;
+    try {
+      const ghResponse = await fetch(GITHUB_API, {
+        headers: {
+          Accept: 'application/vnd.github.v3+json',
+          'User-Agent': 'home-screens-version-worker',
+        },
+      });
+      if (ghResponse.ok) {
+        const data = (await ghResponse.json()) as { tag_name?: unknown };
+        if (typeof data?.tag_name === 'string' && TAG_PATTERN.test(data.tag_name)) {
+          version = data.tag_name; // e.g. "v0.19.2"
+        }
+      }
+    } catch {
+      version = null;
+    }
 
-    if (!ghResponse.ok) {
+    if (version === null) {
       return new Response(
         JSON.stringify({ error: 'Failed to fetch release' }),
         {
@@ -57,9 +73,6 @@ export default {
         },
       );
     }
-
-    const data = (await ghResponse.json()) as { tag_name: string };
-    const version = data.tag_name; // e.g. "v0.19.2"
 
     const response = new Response(JSON.stringify({ version }), {
       headers: {

@@ -30,7 +30,7 @@ A few endpoints are open at every level on purpose, and each one says so where i
 
 ### Is the hub up?
 
-`GET /api/health` answers from any device on your network, with or without a password, and the [IP allowlist](/docs/networking#restrict-access-by-ip) never blocks it (the only other endpoint it always lets through is `GET /api/auth/status`, which the login page needs). It says which version is running and nothing else:
+`GET /api/health` answers from any device on your network, with or without a password, and the [IP allowlist](/docs/networking#restrict-access-by-ip) never blocks it (the only other endpoint it always lets through is `GET /api/auth/status`, which the login page needs). It says what is running and whether it can save, and nothing about your household:
 
 ```json
 {"ok":true,"version":"1.15.0","build":"Xb2kQ7pL0sR4","schema":23,"uptime":864,"install":"device","storage":"ok"}

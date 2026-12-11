@@ -564,7 +564,7 @@ A backup cannot hold other programs you run next to Home Screens, such as a serv
           "zIndex": 1,
           "config": {
             "view": "classic",
-            "format24h": false,
+            "hourFormat": "inherit",
             "showSeconds": true,
             "showDate": true
           },

@@ -88,6 +88,27 @@ describe('docs schema', () => {
     expect(page).toContain(`"version": ${schema.schemaVersion},`);
   });
 
+  it('uses only fields a module still has in the Configuration example', () => {
+    // The page's one whole-config example is hand-written, so a retired
+    // field stays in it until someone notices.
+    const page = fs.readFileSync(CONFIGURATION_PAGE, 'utf8');
+    const block = [...page.matchAll(/```json\n([\s\S]*?)\n```/g)]
+      .map((match) => match[1])
+      .find((text) => text.includes('"screens"'));
+    expect(block, 'the full example config').toBeDefined();
+    const example = JSON.parse(block!) as {
+      screens: Array<{ modules: Array<{ type: string; config: Record<string, unknown> }> }>;
+    };
+    const modules = example.screens.flatMap((screen) => screen.modules);
+    expect(modules.length).toBeGreaterThan(0);
+    for (const mod of modules) {
+      const known = schema.modules.find((entry) => entry.type === mod.type);
+      expect(known, `module type ${mod.type}`).toBeDefined();
+      const names = new Set(known!.fields.map((field) => field.name));
+      expect(Object.keys(mod.config).filter((key) => !names.has(key)), `${mod.type} config`).toEqual([]);
+    }
+  });
+
   it('shows the current schema version in the /api/health example', () => {
     // Same reason: the example answer sits in a fenced code block.
     const page = fs.readFileSync(API_PAGE, 'utf8');
