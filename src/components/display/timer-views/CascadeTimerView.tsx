@@ -5,8 +5,7 @@ import Glyph from '@/components/ui/Glyph';
 
 /**
  * "Cascade" — the whole screen is the timer: a warm color column drains
- * downward as time passes, readable from across the room. Variant C of the
- * approved mockup.
+ * downward as time passes, readable from across the room.
  */
 export default function CascadeTimerView({
   session, step, remainingMs, fraction, nudge, title, s, t,

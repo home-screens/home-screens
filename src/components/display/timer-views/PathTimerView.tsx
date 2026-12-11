@@ -20,7 +20,7 @@ const starBackground = STAR_FIELD.map(
 /**
  * "Adventure Path" — playful starry trail for younger kids: steps are stops
  * on a dotted path, finished stops get a check badge, the current stop grows
- * into the countdown ring. Variant D of the approved mockup.
+ * into the countdown ring.
  */
 export default function PathTimerView({
   session, step, remainingMs, fraction, nudge, title, s, t,

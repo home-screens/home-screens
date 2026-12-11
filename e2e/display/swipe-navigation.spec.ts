@@ -4,6 +4,7 @@ import { baseConfig, makeScreen, textModule } from '../helpers/config-fixtures';
 import { renderOnDisplay } from '../helpers/display';
 import { buildModuleInstance } from '../helpers/module-fixtures';
 import { seedHouseholdChores } from '../helpers/api';
+import { SETTLE_MS } from '../helpers/timing';
 import { DEFAULT_MODULE_STYLE, type ModuleInstance } from '@/types/config';
 
 /**
@@ -93,7 +94,7 @@ test('a slow drag is not a flick', async ({ page, request }) => {
   // Same distance as a qualifying flick, but the 700ms hold pushes the
   // gesture past the duration cap.
   await flick(page, { x: 800, y: 1400 }, { x: 300, y: 1400 }, { slowMs: 700 });
-  await page.waitForTimeout(500);
+  await page.waitForTimeout(SETTLE_MS);
   await expect(page.getByText(A, { exact: true })).toBeVisible();
   await expect(page.getByText(B, { exact: true })).toHaveCount(0);
 });
@@ -126,7 +127,7 @@ test('a drag on the display-control brightness slider does not navigate', async 
   // A fast, long, horizontal drag starting on the slider — exactly the
   // gesture that must adjust brightness without changing screens.
   await flick(page, { x: box.x + box.width * 0.85, y }, { x: box.x + box.width * 0.15, y });
-  await page.waitForTimeout(500);
+  await page.waitForTimeout(SETTLE_MS);
   await expect(page.getByText(A, { exact: true })).toBeVisible();
   await expect(page.getByText(B, { exact: true })).toHaveCount(0);
 });
@@ -137,7 +138,7 @@ test('a short flick under the distance threshold is ignored', async ({ page, req
 
   // 40px is over Chromium's tap slop but under the 60px swipe floor.
   await flick(page, { x: 500, y: 1400 }, { x: 460, y: 1400 });
-  await page.waitForTimeout(500);
+  await page.waitForTimeout(SETTLE_MS);
   await expect(page.getByText(A, { exact: true })).toBeVisible();
 });
 
@@ -146,7 +147,7 @@ test('a vertical flick is ignored (reserved for scrolling content)', async ({ pa
   await expect(page.getByText(A, { exact: true })).toBeVisible();
 
   await flick(page, { x: 540, y: 1500 }, { x: 540, y: 900 });
-  await page.waitForTimeout(500);
+  await page.waitForTimeout(SETTLE_MS);
   await expect(page.getByText(A, { exact: true })).toBeVisible();
   await expect(page.getByText(B, { exact: true })).toHaveCount(0);
 });
@@ -156,7 +157,7 @@ test('swipeEnabled:false makes a flick a no-op', async ({ page, request }) => {
   await expect(page.getByText(A, { exact: true })).toBeVisible();
 
   await flick(page, { x: 800, y: 1400 }, { x: 300, y: 1400 });
-  await page.waitForTimeout(500);
+  await page.waitForTimeout(SETTLE_MS);
   await expect(page.getByText(A, { exact: true })).toBeVisible();
   await expect(page.getByText(B, { exact: true })).toHaveCount(0);
 });
@@ -264,7 +265,7 @@ test('a flick on a single-screen display is a harmless no-op', async ({ page, re
   await expect(page.getByText(A, { exact: true })).toBeVisible();
 
   await flick(page, { x: 800, y: 1400 }, { x: 300, y: 1400 });
-  await page.waitForTimeout(500);
+  await page.waitForTimeout(SETTLE_MS);
   await expect(page.getByText(A, { exact: true })).toBeVisible();
 });
 
@@ -360,7 +361,7 @@ test.describe('data-swipe-ignore surfaces', () => {
     const box = (await chips.boundingBox())!;
     const y = box.y + box.height / 2;
     await flick(page, { x: box.x + box.width * 0.9, y }, { x: box.x + box.width * 0.9 - 400, y });
-    await page.waitForTimeout(500);
+    await page.waitForTimeout(SETTLE_MS);
     await expect(page.getByText(A, { exact: true })).toBeVisible();
     await expect(page.getByText(B, { exact: true })).toHaveCount(0);
 
@@ -428,7 +429,7 @@ test.describe('data-swipe-ignore surfaces', () => {
       { type: 'pointerdown', x: ignored.x, y: ignored.y },
       { type: 'pointerup', x: 300, y: 1500 },
     ]);
-    await page.waitForTimeout(500);
+    await page.waitForTimeout(SETTLE_MS);
     await expect(page.getByText(A, { exact: true })).toBeVisible();
     await expect(page.getByText(B, { exact: true })).toHaveCount(0);
 

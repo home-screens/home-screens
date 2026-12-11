@@ -8,7 +8,7 @@ const MAGPIE = 960 / 651;
 
 describe('artLayout', () => {
   it('hangs a framed painting as large as a tall screen allows, in the exact middle, with the label on the mat', () => {
-    // The approved mockup (`.claude/mockups/art-tall-frame.html`).
+    // The measurements the tall frame was designed to.
     const layout = artLayout('framed', MAGPIE, TALL, 'cream');
     expect(layout.opening).toEqual({ x: 154, y: 698, w: 772, h: 524 });
     // 74 of mat and 16 of moulding on every side, 64 of wall beside the frame.
@@ -19,7 +19,7 @@ describe('artLayout', () => {
   });
 
   it('does the same on a wide screen, where the screen\'s height is the limit', () => {
-    // `.claude/mockups/art-wide-frame-strip.html`, variant A.
+    // The measurements the wide frame was designed to.
     const layout = artLayout('framed', 4000 / 2472, WIDE, 'cream');
     expect(layout.opening).toEqual({ x: 326, y: 148, w: 1269, h: 784 });
     // 58 of wall above and below the frame.

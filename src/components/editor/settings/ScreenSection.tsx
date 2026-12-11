@@ -218,7 +218,7 @@ export default function ScreenSection({
         />
       )}
 
-      {/* Sleep & dimming — formerly the Defaults → Sleep page. Whole-block
+      {/* Sleep & dimming. Whole-block
           overridable per display; the banner above reports it on this tab
           via SLEEP_OVERRIDE_FIELDS. */}
       {panel === 'sleep' && (
@@ -232,7 +232,7 @@ export default function ScreenSection({
         </div>
       )}
 
-      {/* Alerts — formerly the Defaults → Alerts page. The `displayId`
+      {/* Alerts. The `displayId`
           prop is intentionally not passed so the inlined "Clear all
           alerts" affordance stays off the shared defaults page — clearing
           is a per-display operation on the Overrides subtab. */}

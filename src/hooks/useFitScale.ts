@@ -87,7 +87,7 @@ export interface FitScale {
  *
  * ## Why the caller must stamp `FIT_FACTOR_ATTR`
  *
- * Each step dispatches `setFactor(probe)` and schedules the next measurement
+ * Each step dispatches `setFit` with the probe and schedules the next measurement
  * for the following animation frame. That silently assumes React has committed
  * the probe by then, and it has not: React's scheduler commits on a
  * MessageChannel task, so under load — rapid config edits are exactly that —

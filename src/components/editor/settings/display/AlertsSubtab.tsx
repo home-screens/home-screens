@@ -24,12 +24,10 @@ interface AlertsSubtabProps {
  * Rendering matches `SleepSubtab` exactly: single rounded card with a
  * header row ("Alert overlay" label + Override/Reset button) and the
  * shared `AlertFormFields` form body below, dimmed when inheriting and
- * editable when forked. An earlier pass rendered this subtab as an
- * empty-state CTA per the mockup, which was inconsistent with
- * the Sleep subtab's dimmed-form treatment — two subtabs that do the
- * same thing (whole-block override of a nested settings object) should
- * use the same affordance. The dimmed-form pattern also lets the user
- * see what the default values ARE before committing to a fork, which
+ * editable when forked. Two subtabs that do the same thing (whole-block
+ * override of a nested settings object) use the same affordance. The
+ * dimmed form also lets the user see what the default values ARE before
+ * committing to a fork, which
  * matches `DisplaySubtab`'s per-field `OverrideRow` behavior.
  *
  * The `displayId` prop on `AlertFormFields` is wired so the "Clear

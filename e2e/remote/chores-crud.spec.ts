@@ -5,6 +5,7 @@ import type { ChoreDefinition } from '@/types/config';
 import { completionExists, putConfig, seedChores, seedHouseholdChores, seedRewards } from '../helpers/api';
 import { confirmSheet } from '../helpers/remote';
 import { baseConfig, choreChartModule, makeScreen } from '../helpers/config-fixtures';
+import { SETTLE_MS } from '../helpers/timing';
 
 /**
  * /remote chore & reward management — the UI-CRUD + persistence round-trip
@@ -801,7 +802,7 @@ test('quick taps on a slow hub all count, and the number never drops back betwee
   await expect.poll(readBalance).toBe(before + 3);
   await expect(shown).toContainText(String(before + 3));
   // Let any late answer land, then check the number only ever climbed.
-  await page.waitForTimeout(500);
+  await page.waitForTimeout(SETTLE_MS);
   const numbers = (await page.evaluate(() => (window as unknown as { __seen: string[] }).__seen))
     .map((text) => Number(/\d+/.exec(text)?.[0]));
   for (let i = 1; i < numbers.length; i++) expect(numbers[i], `shown ${numbers.join(', ')}`).toBeGreaterThanOrEqual(numbers[i - 1]);

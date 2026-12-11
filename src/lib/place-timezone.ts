@@ -1,7 +1,7 @@
 import { createResolverCache, fetchWithTimeout } from './api-utils';
 import { isKnownTimezone } from './timezone';
+import { DAY_MS } from './iso-date';
 
-const DAY_MS = 24 * 60 * 60 * 1000;
 
 /**
  * Rounded to 0.01 degrees, about a kilometre: close enough that a town looked

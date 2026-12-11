@@ -6,6 +6,7 @@ import { drainCommands, renderOnDisplay } from '../helpers/display';
 import { buildModuleInstance, matrixSettings } from '../helpers/module-fixtures';
 import { seedHouseholdChores, seedMeals, seedTodos, E2E_TODO_LIST_ID, seedRewards } from '../helpers/api';
 import { stubModuleData } from '../helpers/stubs';
+import { SETTLE_MS } from '../helpers/timing';
 import type { CalendarViewMode, FullscreenCalendarView, ModuleInstance } from '@/types/config';
 import { DOUBLE_TAP_MS } from '@/lib/sheet-tap-guard';
 
@@ -513,7 +514,7 @@ test.describe('fullscreen-calendar event tap', () => {
     await display.module('fullscreen-calendar').getByText('SOCCER PRACTICE').click();
 
     // Give a would-be overlay time to mount before asserting it never did.
-    await page.waitForTimeout(500);
+    await page.waitForTimeout(SETTLE_MS);
     await expect(page.getByRole('dialog')).toHaveCount(0);
   });
 
@@ -527,7 +528,7 @@ test.describe('fullscreen-calendar event tap', () => {
     delete (older.screens[0].modules[0].config as Record<string, unknown>).eventTapDetails;
     const wall = await renderOnDisplay(page, request, older);
     await wall.module('fullscreen-calendar').getByText('SOCCER PRACTICE').click();
-    await page.waitForTimeout(500);
+    await page.waitForTimeout(SETTLE_MS);
     await expect(page.getByRole('dialog')).toHaveCount(0);
   });
 
@@ -689,7 +690,7 @@ test.describe('calendar module event tap', () => {
 
     await display.module('calendar').getByText('CALTAP TIMED').first().click();
 
-    await page.waitForTimeout(500);
+    await page.waitForTimeout(SETTLE_MS);
     await expect(page.getByRole('dialog')).toHaveCount(0);
   });
 
@@ -1000,7 +1001,7 @@ test.describe('display-control command surface', () => {
     await display.module('display-control').getByRole('button', { name: 'Next screen' }).click();
 
     // Give the 200ms debounce + dispatch time to land before asserting the empties.
-    await page.waitForTimeout(500);
+    await page.waitForTimeout(SETTLE_MS);
     expect(await drainTypes(request, 'fghost')).not.toContain('next-screen');
     expect(await drainTypes(request, 'fpresent')).not.toContain('next-screen');
   });
@@ -1023,7 +1024,7 @@ test.describe('display-control command surface', () => {
     });
 
     // Settle past the debounce window (a wait, not the assertion), then count.
-    await page.waitForTimeout(500);
+    await page.waitForTimeout(SETTLE_MS);
     const types = await drainTypes(request, 'dsib');
     expect(types.filter((t) => t === 'next-screen')).toHaveLength(1);
   });

@@ -190,8 +190,8 @@ test('a wait-for-a-tap step holds the routine until the display is tapped', asyn
   await expect(page.getByText('Step 1 of 2')).toBeVisible();
 
   // Tapping anywhere on the takeover posts `step-done` — the same transition
-  // as a remote skip — and tapDone() calls refresh() itself right after the
-  // POST resolves, so the next step starts counting with no poll wait at all.
+  // as a remote skip — and the overlay re-reads the session itself right after
+  // the POST resolves, so the next step starts counting with no poll wait at all.
   await page.getByTestId('timer-overlay').click();
 
   await expect(page.getByText('Step 2 of 2')).toBeVisible();

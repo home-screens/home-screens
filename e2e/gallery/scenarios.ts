@@ -34,7 +34,7 @@ export const SCENARIOS: GalleryScenario[] = [
     who: 'set colours, padding and text size by hand',
     // Dark-on-light is the case that exposes anything hardcoded to white:
     // `text-white/N` in sports and standings, the `DIVIDER` tiers, the analog
-    // clock's numeral fill (audit items 3, 3b, 4).
+    // clock's numeral fill.
     style: {
       textColor: '#101010',
       backgroundColor: 'rgba(255, 255, 255, 0.92)',

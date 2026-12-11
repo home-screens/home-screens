@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { useTranslate } from '@/i18n';
 import { displayFetch } from '@/lib/display-fetch';
 import { getDisplayClientId } from '@/lib/display-client-id';
@@ -253,6 +253,52 @@ export default function DisplayNotFound({ displayId }: DisplayNotFoundProps) {
 export function NotAddedYet({ displayId, children }: { displayId: string; children?: ReactNode }) {
   const t = useTranslate('core');
   return (
+    <WallNoticePage>
+      <div
+        style={{
+          fontSize: 13,
+          fontWeight: 600,
+          letterSpacing: '0.18em',
+          textTransform: 'uppercase',
+          color: '#737373',
+          marginBottom: 12,
+        }}
+      >
+        {t('displayNotFound.notRegistered')}
+      </div>
+      <h1 style={{ ...WALL_NOTICE_TITLE, fontSize: 48, wordBreak: 'break-word' }}>{displayId}</h1>
+      <p style={WALL_NOTICE_BODY}>
+        {t('displayNotFound.adoptionLine1')}{' '}
+        {t('displayNotFound.adoptionLine2')}{' '}
+        <strong>{settingsPlaceText(t, 'displays')}</strong>,{' '}
+        {t('displayNotFound.andClick')} <strong>{t('displayNotFound.adoptLabel')}</strong>{' '}
+        {t('displayNotFound.nextTo')}{' '}
+        <code
+          style={{
+            padding: '2px 8px',
+            borderRadius: 4,
+            backgroundColor: '#262626',
+            color: '#e5e5e5',
+            fontSize: 16,
+          }}
+        >
+          {displayId}
+        </code>
+        .
+      </p>
+      <WaitingPill>{t('displayNotFound.waitingForAdoption')}</WaitingPill>
+
+      {children}
+    </WallNoticePage>
+  );
+}
+
+/**
+ * The dark page a wall shows in place of a layout while it waits for a
+ * grown-up: its words in one narrow column in the middle of the screen.
+ */
+export function WallNoticePage({ children }: { children: ReactNode }) {
+  return (
     <div
       style={{
         width: '100vw',
@@ -267,90 +313,51 @@ export function NotAddedYet({ displayId, children }: { displayId: string; childr
         textAlign: 'center',
       }}
     >
-      <div style={{ maxWidth: 540 }}>
-        <div
-          style={{
-            fontSize: 13,
-            fontWeight: 600,
-            letterSpacing: '0.18em',
-            textTransform: 'uppercase',
-            color: '#737373',
-            marginBottom: 12,
-          }}
-        >
-          {t('displayNotFound.notRegistered')}
-        </div>
-        <h1
-          style={{
-            fontSize: 48,
-            fontWeight: 600,
-            margin: '0 0 24px',
-            color: '#fafafa',
-            wordBreak: 'break-word',
-          }}
-        >
-          {displayId}
-        </h1>
-        <p
-          style={{
-            fontSize: 18,
-            lineHeight: 1.5,
-            color: '#a3a3a3',
-            margin: '0 0 32px',
-          }}
-        >
-          {t('displayNotFound.adoptionLine1')}{' '}
-          {t('displayNotFound.adoptionLine2')}{' '}
-          <strong>{settingsPlaceText(t, 'displays')}</strong>,{' '}
-          {t('displayNotFound.andClick')} <strong>{t('displayNotFound.adoptLabel')}</strong>{' '}
-          {t('displayNotFound.nextTo')}{' '}
-          <code
-            style={{
-              padding: '2px 8px',
-              borderRadius: 4,
-              backgroundColor: '#262626',
-              color: '#e5e5e5',
-              fontSize: 16,
-            }}
-          >
-            {displayId}
-          </code>
-          .
-        </p>
-        <div
-          style={{
-            display: 'inline-flex',
-            alignItems: 'center',
-            gap: 10,
-            padding: '10px 16px',
-            borderRadius: 999,
-            backgroundColor: '#171717',
-            border: '1px solid #262626',
-            fontSize: 13,
-            color: '#737373',
-          }}
-        >
-          <span
-            style={{
-              display: 'inline-block',
-              width: 8,
-              height: 8,
-              borderRadius: '50%',
-              backgroundColor: '#22c55e',
-              animation: 'hs-pulse 1.6s ease-in-out infinite',
-            }}
-          />
-          {t('displayNotFound.waitingForAdoption')}
-        </div>
-
-        {children}
-      </div>
+      <div style={{ maxWidth: 540 }}>{children}</div>
+      {/* The pill's dot pulses with this, so it lives with the page the pill sits on. */}
       <style>{`
         @keyframes hs-pulse {
           0%, 100% { opacity: 0.4; transform: scale(0.9); }
           50%      { opacity: 1;   transform: scale(1.15); }
         }
       `}</style>
+    </div>
+  );
+}
+
+/** The heading of a `WallNoticePage`. */
+export const WALL_NOTICE_TITLE: CSSProperties = { fontSize: 40, fontWeight: 600, margin: '0 0 24px', color: '#fafafa' };
+
+/** The sentence under it. */
+export const WALL_NOTICE_BODY: CSSProperties = { fontSize: 18, lineHeight: 1.5, color: '#a3a3a3', margin: '0 0 32px' };
+
+/** "Still waiting", with a slow green dot to show the page is alive. Only inside a `WallNoticePage`. */
+export function WaitingPill({ children }: { children: ReactNode }) {
+  return (
+    <div
+      style={{
+        display: 'inline-flex',
+        alignItems: 'center',
+        gap: 10,
+        padding: '10px 16px',
+        borderRadius: 999,
+        backgroundColor: '#171717',
+        border: '1px solid #262626',
+        fontSize: 13,
+        color: '#737373',
+      }}
+    >
+      <span
+        style={{
+          display: 'inline-block',
+          width: 8,
+          height: 8,
+          borderRadius: '50%',
+          backgroundColor: '#22c55e',
+          animation: 'hs-pulse 1.6s ease-in-out infinite',
+        }}
+      />
+      {children}
     </div>
   );
 }

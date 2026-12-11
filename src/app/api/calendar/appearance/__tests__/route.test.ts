@@ -44,7 +44,7 @@ function postRequest(body: unknown): NextRequest {
   });
 }
 
-const BASE = { googleCalendarId: '', googleCalendarIds: ['work'] };
+const BASE = { googleCalendarIds: ['work'] };
 
 describe('POST /api/calendar/appearance', () => {
   beforeEach(() => {

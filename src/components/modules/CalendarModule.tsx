@@ -283,7 +283,7 @@ export default function CalendarModule({ config: savedConfig, style, events, tim
   }, [resolvedTimeFormat, gridEventStyle, gridEventPillBackground, showEventBackground, timezone, failingSourceIds, tapDetails, owners, rank]);
   const { detailEvent, onRootClick, open: openDetail, close: closeDetail } = useEventTapDetail(shownEvents, tapDetails);
   // "+N more" and the grid day numbers open the whole day (the grid views only).
-  // Add, Change and Remove from the wall, once the household turned adding on (S9: the module can say no).
+  // Add, Change and Remove from the wall, once the household turned adding on (the module can say no).
   const adding = useWallCalendarAdding(tapDetails && config.addEvents !== false);
   const daySheet = useDaySheet(shownEvents, tapDetails, dayNotes, adding !== null);
   // The picker's counts: each person's events in what the view shows, before

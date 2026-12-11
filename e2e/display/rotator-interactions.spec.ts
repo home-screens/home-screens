@@ -6,6 +6,7 @@ import { renderOnDisplay } from '../helpers/display';
 import { DEFAULT_MODULE_STYLE } from '@/types/config';
 import type { ModuleInstance, Profile } from '@/types/config';
 import { seedFixturePlugin, FIXTURE_PLUGIN_TYPE } from '../helpers/fixture-plugin';
+import { SETTLE_MS } from '../helpers/timing';
 
 /**
  * ScreenRotator touch-interaction cluster: the pagination-dot controls
@@ -146,7 +147,7 @@ test('pauseEnabled:false makes double-tapping the active dot a no-op', async ({ 
   // With the feature disabled, handleDotClick never toggles pause — the
   // double-tap collapses to same-index navigation with no visible effect.
   await page.locator('button[aria-current="true"]').dblclick();
-  await page.waitForTimeout(500);
+  await page.waitForTimeout(SETTLE_MS);
   await expect(page.getByTestId('pause-pill')).toHaveCount(0);
   // Still parked on the same screen.
   await expect(page.getByText(A, { exact: true })).toBeVisible();

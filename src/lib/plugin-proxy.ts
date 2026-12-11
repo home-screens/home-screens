@@ -72,7 +72,8 @@ export async function checkProxyTarget(
     return { ok: false, status: 403, error: 'Upstream domain not in plugin allowedDomains', audit: 'domain_not_allowed' };
   }
   // SSRF defense-in-depth: always DNS-resolve and re-check. With localNetwork,
-  // allow RFC1918 / mDNS but still block loopback + cloud-metadata IPs.
+  // allow loopback (a service on the hub itself), RFC1918, mDNS and link-local,
+  // but still block cloud-metadata IPs and the unspecified address.
   const safeCheck = allowLan ? isSafeLocalOrExternalUrl : isSafeExternalUrl;
   if (!(await safeCheck(body.url))) {
     return { ok: false, status: 403, error: 'Upstream URL resolves to a blocked address', audit: 'ssrf_blocked' };

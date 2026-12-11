@@ -5,6 +5,7 @@ import { test, expect } from '../fixtures';
 import { putConfig, seedHouseholdChores } from '../helpers/api';
 import { SHEET_TAP_GUARD_MS } from '@/lib/sheet-tap-guard';
 import { baseConfig, choreChartModule, makeScreen } from '../helpers/config-fixtures';
+import { SETTLE_MS } from '../helpers/timing';
 
 /**
  * Bonus chores end to end: grabbing on the kid view and the wall, the grab
@@ -172,7 +173,7 @@ test('a slow check that read the old rules does not undo a save', async ({ page 
   await sheet.getByRole('button', { name: 'Save', exact: true }).click();
   await saved;
   release();
-  await page.waitForTimeout(500);
+  await page.waitForTimeout(SETTLE_MS);
   await expect(page.getByTestId('grab-rules')).toContainText('No limit on grabs');
 });
 

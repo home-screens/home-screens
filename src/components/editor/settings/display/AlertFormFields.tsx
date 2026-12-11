@@ -50,9 +50,8 @@ interface AlertFormFieldsProps {
  * duration, max visible) plus the runtime "Clear all alerts" action and the
  * API usage docs.
  *
- * Extracted from the legacy `AlertSection` into its two consumers
- * (`ScreenSection` for the defaults page, `AlertsSubtab` for the
- * per-display drill-down). Both consumers want the same field rows but
+ * It has two consumers (`ScreenSection` for the defaults page,
+ * `AlertsSubtab` for the per-display drill-down). Both want the same field rows but
  * render different chrome around them — Defaults shows just the form,
  * AlertsSubtab wraps it in a card with an Override CTA. This component
  * is the one place the form rendering lives.

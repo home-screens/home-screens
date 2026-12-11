@@ -6,7 +6,7 @@ import { autosaved, selectModule } from '../helpers/editor';
 import type { ScreenConfiguration } from '@/types/config';
 
 /**
- * The editor-workspace items from the usability audit: what the palette can
+ * How the editor workspace helps someone find their way: what the palette can
  * find, what the property panel says a module is and why it is or isn't on the
  * wall, the side panels collapsing on a small laptop, the background picker
  * having something to offer on a fresh install, and a display with no screens

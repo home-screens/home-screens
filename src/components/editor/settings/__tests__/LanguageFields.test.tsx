@@ -20,7 +20,7 @@
  *                                                flips
  *
  * Steps 3+4 in particular were silently absent on a prior revision —
- * leaving plugin translations stale for 5 seconds (B2) and editor
+ * leaving plugin translations stale for 5 seconds and editor
  * locale-cache regressions invisible until manual QA. This test pins
  * the wiring so neither lapses again.
  */

@@ -11,6 +11,7 @@ import { isFamilyDataError } from './family-errors';
 import { RefusalError, refusalBody } from './refusal';
 import { storageRefusal } from './storage-health';
 import { readCapped } from './read-capped';
+import { isIsoDate } from './iso-date';
 
 const log = logger('api');
 
@@ -170,10 +171,7 @@ export function isTransientError(status: number): boolean {
  * accept). Shared by every route that takes a date parameter.
  */
 export function isValidISODate(s: string): boolean {
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(s)) return false;
-  const [y, m, d] = s.split('-').map(Number);
-  const date = new Date(y, m - 1, d);
-  return date.getFullYear() === y && date.getMonth() === m - 1 && date.getDate() === d;
+  return isIsoDate(s);
 }
 
 /**

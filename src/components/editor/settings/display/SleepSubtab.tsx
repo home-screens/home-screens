@@ -28,11 +28,9 @@ interface SleepSubtabProps {
  * from then on every field on this page edits the per-display copy.
  * They can also click "Reset to default" to drop the entire fork.
  *
- * The legacy `SleepSection` wrapper was inlined. The form body now
- * lives in the shared `SleepFormFields` component which both this
- * subtab and `ScreenSection` compose. The fork affordance moved
- * to a header row inside the rounded card here, matching the mockup's
- * "single rounded card with override button at the top" CTA layout.
+ * The form body lives in the shared `SleepFormFields` component, which
+ * both this subtab and `ScreenSection` compose. The fork button sits in
+ * a header row at the top of the one rounded card.
  */
 export default function SleepSubtab({ config, display }: SleepSubtabProps) {
   const t = useTranslate('editor');

@@ -3,6 +3,7 @@ import type { Locator, Page } from '@playwright/test';
 import { putConfig } from '../helpers/api';
 import { baseConfig, makeScreen, textModule } from '../helpers/config-fixtures';
 import { windowAround, overnightWindowContainingNow } from '../helpers/schedule-windows';
+import { SETTLE_MS } from '../helpers/timing';
 import type { SleepSettings } from '@/types/config';
 
 /**
@@ -183,7 +184,7 @@ test('a flick on a dimmed display wakes it without changing screens', async ({ p
   await page.mouse.move(300, 1400, { steps: 5 });
   await page.mouse.up();
 
-  await page.waitForTimeout(500);
+  await page.waitForTimeout(SETTLE_MS);
   await expect(page.getByText('DIM SWIPE A')).toBeVisible();
   await expect(page.getByText('DIM SWIPE B')).toHaveCount(0);
 });

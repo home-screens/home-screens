@@ -23,8 +23,6 @@ const ALLOWED: GuardAllowance[] = [
     file: 'src/lib/school-holidays.ts',
     reason: 'The school year is read off the year and month numbers alone; no Date is built and no day arithmetic is done.',
   },
-  { file: 'src/lib/api-utils.ts', reason: 'pending' },
-  { file: 'src/app/api/history/route.ts', reason: 'pending' },
 ];
 
 function hitsIn(file: string, source: string): GuardHit[] {

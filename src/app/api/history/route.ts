@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { cachedProxyRoute, fetchWithTimeout } from '@/lib/api-utils';
 import { householdToday } from '@/lib/household-day';
+import { localDateFromIso } from '@/lib/iso-date';
 import type { HistoryEvent, HistoryResponse } from '@/lib/history-types';
 import { shuffleArray } from '@/lib/shuffle';
 import pkg from '../../../../package.json';
@@ -22,8 +23,8 @@ const NO_RETRY = { retries: 0 } as const;
 
 /** Month and day of a `YYYY-MM-DD` string, as numbers. */
 function monthDay(date: string): { month: number; day: number } {
-  const [, m, d] = date.split('-').map(Number);
-  return { month: m, day: d };
+  const local = localDateFromIso(date);
+  return { month: local.getMonth() + 1, day: local.getDate() };
 }
 
 // Muffin Labs is always asked for an explicit date: its bare `/date` means

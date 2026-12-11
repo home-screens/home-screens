@@ -4,6 +4,7 @@ import { baseConfig, makeScreen } from '../helpers/config-fixtures';
 import { putConfig, seedMeals, seedTodos, E2E_TODO_LIST_ID } from '../helpers/api';
 import { stubModuleData } from '../helpers/stubs';
 import { buildModuleInstance, matrixSettings } from '../helpers/module-fixtures';
+import { SETTLE_MS } from '../helpers/timing';
 import { WALL_SCROLL_IDLE_MS } from '@/lib/wall-scroll';
 import type { ModuleType } from '@/types/config';
 
@@ -160,7 +161,7 @@ test.describe('Full-Screen Calendar Agenda', () => {
     await expect(box).toHaveCSS('overflow-y', 'hidden');
     await expect(page.locator('[data-event-id="ev-0"]')).toBeVisible();
     await wheel(page, box, 1500);
-    await page.waitForTimeout(500);
+    await page.waitForTimeout(SETTLE_MS);
     expect(await scrollTop(box)).toBe(0);
     await expect(page.getByTestId('fsc-agenda-scroll-home')).toHaveCount(0);
     await expect(page.getByTestId('fsc-agenda-scroll-thumb')).toHaveCount(0);
@@ -222,7 +223,7 @@ test.describe('Meal Planner List', () => {
     await expect.poll(() => scrollTop(box)).toBeGreaterThan(100);
     const home = await scrollTop(box);
     await wheel(page, box, -1200);
-    await page.waitForTimeout(500);
+    await page.waitForTimeout(SETTLE_MS);
     expect(await scrollTop(box)).toBe(home);
     await expect(page.getByTestId('meal-list-scroll-home')).toHaveCount(0);
   });

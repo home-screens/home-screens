@@ -369,7 +369,7 @@ export function GridDayCell({ column, isWeekend, opacity, now, ...body }: GridDa
   );
 }
 
-/** The weekday names over a day-grid; `accentToday` tints today's (the rolling grid, whose columns move). */
+/** The weekday names over a day-grid; passing `today` tints today's (the rolling grid, whose columns move). */
 export function GridWeekdayHeader({ dates, columns, fontSize, scale, today, leading }: {
   dates: readonly Date[];
   /** The grid's `grid-template-columns`, shared with the cells below. */

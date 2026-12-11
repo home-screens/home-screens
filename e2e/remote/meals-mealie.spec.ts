@@ -4,6 +4,7 @@ import { baseConfig, makeScreen } from '../helpers/config-fixtures';
 import { putConfig, seedMeals } from '../helpers/api';
 import { buildModuleInstance } from '../helpers/module-fixtures';
 import { localDate } from '../helpers/dates';
+import { SETTLE_MS } from '../helpers/timing';
 import { DOUBLE_TAP_MS } from '@/lib/sheet-tap-guard';
 import {
   connectFakeMealie,
@@ -158,7 +159,7 @@ test('a quick double tap on an item ticks it once', async ({ page, request }) =>
   await towels.dblclick();
   await expect(towels).toHaveAttribute('aria-checked', 'true');
   await expect.poll(() => mealie!.shoppingLists.find((l) => l.id === FAKE_GROCERIES_ID)!.items.find((i) => i.note === 'Paper towels')!.checked).toBe(true);
-  await page.waitForTimeout(500);
+  await page.waitForTimeout(SETTLE_MS);
   await expect(towels).toHaveAttribute('aria-checked', 'true');
 });
 

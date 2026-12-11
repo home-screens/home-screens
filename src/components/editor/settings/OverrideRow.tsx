@@ -5,16 +5,11 @@ import type { ReactNode } from 'react';
 import { useTranslate } from '@/i18n';
 
 /**
- * The new visual primitive for a per-display field that may either inherit
- * from a Defaults page or be overridden just for this display.
+ * The row for a per-display field that may either inherit from a Defaults
+ * page or be overridden just for this display.
  *
- * Replaces the previous `InheritedField` chip pattern, which packed "what
- * state is this in?" and "how do I change it?" into a single inline pill
- * that doubled as the trigger. The mockup explicitly rejected that fusion
- * because the pill was both indicator and action button at once, and
- * mis-clicks could silently fork or reset a field.
- *
- * Two clearly distinct affordances:
+ * The indicator and the action are separate so a mis-click cannot fork or
+ * reset a field:
  *   - **Row state** — passive visual cue, never clickable on its own:
  *       default → child control rendered with `disabled: true`,
  *       overridden → child rendered fully interactive with a blue-tinted
@@ -82,8 +77,7 @@ export default function OverrideRow<T>({
   // While the field is in the default state, child onChange events would
   // normally be a no-op (the control is disabled). We still wire it up so
   // a click-to-fork child (theme button, checkbox) can use a single user
-  // gesture to both override AND set, mirroring the legacy InheritedField
-  // semantics. Drag-style controls (sliders) should respect `disabled`.
+  // gesture to both override AND set. Drag-style controls (sliders) should respect `disabled`.
   const handleChange = (next: T) => {
     onFork(next);
   };

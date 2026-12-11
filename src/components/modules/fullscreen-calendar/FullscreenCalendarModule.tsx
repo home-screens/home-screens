@@ -491,7 +491,7 @@ export default function FullscreenCalendarModule({
   const tapDetails = config.eventTapDetails === true;
   const { detailEvent, onRootClick, open: openDetail, close: closeDetail } = useEventTapDetail(visibleEvents, tapDetails);
   // "+N more" and the grid day numbers open the whole day (see useDaySheet).
-  // Add, Change and Remove from the wall, once the household turned adding on (S9: the module can say no).
+  // Add, Change and Remove from the wall, once the household turned adding on (the module can say no).
   const adding = useWallCalendarAdding(tapDetails && config.addEvents !== false);
   const daySheet = useDaySheet(visibleEvents, tapDetails, dayNotes, adding !== null);
 

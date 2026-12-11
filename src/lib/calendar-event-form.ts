@@ -76,8 +76,8 @@ export interface LoadedEvent {
 }
 
 /**
- * Where "every time" puts a timed series after this day's start moved: the
- * series moves by the same amount (plan 288's rule), so a 9:30 series changed
+ * Where "every time" puts a timed series after this day's start moved: every
+ * later event in the series moves by the same amount, so a 9:30 series changed
  * from a day kept at 9:00 to 10:00 lands at 10:30. `HH:MM`, or null when the
  * start did not move, either side is all day, or the series would cross midnight.
  */

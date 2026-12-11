@@ -5,7 +5,7 @@
  *
  * A hub with Home Screens' own Google app switched on puts its address in
  * the sign-in link's `state`: `<one-time value>.<base64url(address)>` (the
- * app's src/lib/google-picker-sign-in.ts writes it). Anyone can make a
+ * app's src/lib/google-web-sign-in.ts writes it). Anyone can make a
  * sign-in link with any `state`, so forwarding to any address would let a
  * stranger's link collect a family's code. A home-network address only
  * reaches a device inside the home the browser is in, which is what makes

@@ -6,6 +6,7 @@ import { baseConfig, makeScreen } from '../helpers/config-fixtures';
 import { renderOnDisplay } from '../helpers/display';
 import { buildModuleInstance, matrixSettings } from '../helpers/module-fixtures';
 import { stubModuleData } from '../helpers/stubs';
+import { SETTLE_MS } from '../helpers/timing';
 import { DOUBLE_TAP_MS } from '@/lib/sheet-tap-guard';
 
 /**
@@ -197,7 +198,7 @@ test.describe('small Calendar module', () => {
     await expect(mod.locator('[data-open-day]')).toHaveCount(0);
     await expect(mod.locator('[data-day-cell]')).toHaveCount(0);
     await mod.getByText('+5 more').click();
-    await page.waitForTimeout(500);
+    await page.waitForTimeout(SETTLE_MS);
     await expect(page.getByRole('dialog')).toHaveCount(0);
   });
 });
@@ -368,7 +369,7 @@ test.describe('full-screen Calendar', () => {
     await expect(mod.locator('[data-open-day]')).toHaveCount(0);
     await expect(mod.locator('button')).toHaveCount(0);
     await mod.getByText('+4 more').click();
-    await page.waitForTimeout(500);
+    await page.waitForTimeout(SETTLE_MS);
     await expect(page.getByRole('dialog')).toHaveCount(0);
   });
 

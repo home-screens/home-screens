@@ -507,7 +507,7 @@ export function splitGoogleEventId(id: string, calendarIds: readonly string[]): 
  * Where Google event entry stands for this hub, which Settings > Calendar
  * shows and every write route checks:
  * - `notOffered`: Home Screens' own app before Google has approved its wider
- *   sign-in; nothing about adding is shown (decision A8).
+ *   sign-in; nothing about adding is shown.
  * - `off`: the household has not turned it on.
  * - `needsWebClient`: its own Google app has no web sign-in saved yet.
  * - `needsSignIn`: on, but the saved sign-in can only read.

@@ -7,7 +7,7 @@ import Glyph from '@/components/ui/Glyph';
 /**
  * "Focus Ring" — calm glassy dark view matching the display's overlay
  * language. Ring drains clockwise; routine steps sit as chips along the
- * bottom. Variant A of the approved mockup.
+ * bottom.
  */
 export default function RingTimerView({
   session, step, remainingMs, fraction, nudge, title, s, t,

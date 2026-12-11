@@ -4,6 +4,7 @@ import { baseConfig, makeScreen } from '../helpers/config-fixtures';
 import { renderOnDisplay } from '../helpers/display';
 import { buildModuleInstance } from '../helpers/module-fixtures';
 import { E2E_NOTE_MEMBERS, seedNotes } from '../helpers/api';
+import { SETTLE_MS } from '../helpers/timing';
 import type { Note } from '@/types/notes';
 
 /**
@@ -226,7 +227,7 @@ test('two at the wall: a colour tapped while another finger is still drawing tak
   await tapOn(sheet.getByTestId('note-draw-close'));
   await tapOn(sheet.getByTestId('note-draw-throw'));
   await expect(page.getByTestId('note-draw-sheet')).toHaveCount(0);
-  await page.waitForTimeout(500);
+  await page.waitForTimeout(SETTLE_MS);
   await expect(page.getByTestId('note-draw-sheet')).toHaveCount(0);
   expect(await page.evaluate(() => (window as unknown as { passedThrough: number }).passedThrough)).toBe(0);
 });

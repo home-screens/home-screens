@@ -20,11 +20,9 @@ interface ProfileSubtabProps {
  *
  * Profile *definitions* live on the shared `Defaults → Profiles` page —
  * the per-display Profile subtab only handles the per-display
- * `activeProfile` field. This split was a load-bearing part of the
- * redesign: the legacy ProfilesSection had a display switcher because
- * "active profile is per-display" but the user was simultaneously editing
- * profile definitions (shared), conflating two very different jobs into
- * one tab.
+ * `activeProfile` field. The two are kept apart on purpose: which profile
+ * a display shows is per-display, while editing a profile's definition
+ * changes it for every display, and one tab doing both hides that.
  *
  * The "owned profiles" mode (display.profiles is set) is a different
  * flow — its profile definitions live on this display, not in the

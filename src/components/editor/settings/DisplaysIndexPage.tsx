@@ -399,17 +399,15 @@ function DisplayForm({ initial, prefilledId, prefilledViewport, onCancel, onSubm
 /* ─── Main section ────────────────────────────────── */
 
 /**
- * Formerly `DisplaysSection`. This is the "All displays" landing page
- * reachable from the sidebar's `Per display → All displays` entry.
+ * The "All displays" landing page reachable from the sidebar's
+ * `Per display → All displays` entry.
  *
- * Rebuilt as a 2-column card grid matching the mockup — each card is
- * clickable and navigates to the per-display drill-down
- * page (`?section=display&id=<id>&subtab=overview`) where editing,
- * renaming, deleting, and screen layout now live. The inline per-card
- * pencil / trash / edit-screens affordances were removed because their
- * canonical home is now `PerDisplayPage`'s Identity / Display / Header
- * subtabs, and keeping them here was just building two sources of
- * truth for the same mutation.
+ * A 2-column card grid: each card is clickable and navigates to the
+ * per-display drill-down page (`?section=display&id=<id>&subtab=overview`)
+ * where editing, renaming, deleting, and screen layout live. The cards
+ * carry no edit, delete or edit-screens buttons of their own, because
+ * `PerDisplayPage`'s Identity / Display / Header subtabs are the one home
+ * for those changes.
  *
  * The Add / Adopt paths stay inline because `PerDisplayPage` doesn't
  * have an entry point for creating or adopting displays — that flow

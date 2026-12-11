@@ -5,7 +5,7 @@ import { useTranslate } from '@/i18n';
 import { displayFetch } from '@/lib/display-fetch';
 import { settingsPlaceText } from '@/lib/settings-route';
 import { WALL_PAGE_HEADER } from '@/lib/wall-request-header';
-import { NotAddedYet } from './DisplayNotFound';
+import { NotAddedYet, WaitingPill, WallNoticePage, WALL_NOTICE_BODY, WALL_NOTICE_TITLE } from './DisplayNotFound';
 
 interface WallGateProps {
   /** The display this page is for. None on a hub with one display. */
@@ -129,29 +129,18 @@ export default function WallGate({ displayId, known }: WallGateProps) {
 
   const noCookie = state === 'no-cookie';
   return (
-    <div style={PAGE}>
-      <div style={{ maxWidth: 540 }}>
-        <h1 style={TITLE}>{t(noCookie ? 'wallGate.noCookieTitle' : 'wallGate.title')}</h1>
-        <p style={BODY}>
-          {noCookie ? t('wallGate.noCookieLine') : t('wallGate.line', { place: settingsPlaceText(t, 'displays') })}
-        </p>
-        {!noCookie && (
-          <>
-            <div style={PILL}>
-              <span style={DOT} />
-              {t('wallGate.waiting')}
-            </div>
-            <SignInLink label={t('wallGate.signIn')} />
-          </>
-        )}
-      </div>
-      <style>{`
-        @keyframes hs-pulse {
-          0%, 100% { opacity: 0.4; transform: scale(0.9); }
-          50%      { opacity: 1;   transform: scale(1.15); }
-        }
-      `}</style>
-    </div>
+    <WallNoticePage>
+      <h1 style={WALL_NOTICE_TITLE}>{t(noCookie ? 'wallGate.noCookieTitle' : 'wallGate.title')}</h1>
+      <p style={WALL_NOTICE_BODY}>
+        {noCookie ? t('wallGate.noCookieLine') : t('wallGate.line', { place: settingsPlaceText(t, 'displays') })}
+      </p>
+      {!noCookie && (
+        <>
+          <WaitingPill>{t('wallGate.waiting')}</WaitingPill>
+          <SignInLink label={t('wallGate.signIn')} />
+        </>
+      )}
+    </WallNoticePage>
   );
 }
 
@@ -171,37 +160,4 @@ function SignInLink({ label }: { label: string }) {
 }
 
 const BLACK: CSSProperties = { width: '100vw', height: '100vh', backgroundColor: '#000' };
-const PAGE: CSSProperties = {
-  width: '100vw',
-  height: '100vh',
-  display: 'flex',
-  alignItems: 'center',
-  justifyContent: 'center',
-  backgroundColor: '#0a0a0a',
-  color: '#e5e5e5',
-  fontFamily: 'var(--font-inter), Inter, system-ui, sans-serif',
-  padding: 32,
-  textAlign: 'center',
-};
-const TITLE: CSSProperties = { fontSize: 40, fontWeight: 600, margin: '0 0 24px', color: '#fafafa' };
-const BODY: CSSProperties = { fontSize: 18, lineHeight: 1.5, color: '#a3a3a3', margin: '0 0 32px' };
-const PILL: CSSProperties = {
-  display: 'inline-flex',
-  alignItems: 'center',
-  gap: 10,
-  padding: '10px 16px',
-  borderRadius: 999,
-  backgroundColor: '#171717',
-  border: '1px solid #262626',
-  fontSize: 13,
-  color: '#737373',
-};
-const DOT: CSSProperties = {
-  display: 'inline-block',
-  width: 8,
-  height: 8,
-  borderRadius: '50%',
-  backgroundColor: '#22c55e',
-  animation: 'hs-pulse 1.6s ease-in-out infinite',
-};
 const LINK: CSSProperties = { fontSize: 15, color: '#a3a3a3', textDecoration: 'underline', padding: '12px 8px', display: 'inline-block' };

@@ -7,6 +7,7 @@
  */
 import SunCalc from 'suncalc';
 import { hoursInTZ } from '@/lib/sun-astro';
+import { DAY_MS } from '@/lib/iso-date';
 
 export interface SunTimes {
   sunrise: Date | null;
@@ -17,8 +18,6 @@ export interface SunTimes {
   isNight: boolean;
   dayLengthMs: number;
 }
-
-const DAY_MS = 24 * 60 * 60 * 1000;
 
 /** No coordinates: no daylight model, so everything counts as day. */
 export const ALWAYS_DAY: SunTimes = { sunrise: null, sunset: null, sunriseHour: 0, sunsetHour: 24, isNight: false, dayLengthMs: 0 };

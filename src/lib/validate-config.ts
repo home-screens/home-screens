@@ -10,6 +10,7 @@ import { validateDisplays } from './display-filter';
 import { getLatestSchemaVersion } from './migrations';
 import { LOCALES } from '@/i18n/manifest';
 import { logger } from '@/lib/logger';
+import { DAY_MS } from './iso-date';
 
 const log = logger('config');
 
@@ -214,12 +215,11 @@ function validateScreenList(
 
     if (screen.rotationDurationMs != null) {
       const d = screen.rotationDurationMs;
-      const ONE_DAY_MS = 24 * 60 * 60 * 1000;
-      if (!Number.isInteger(d) || d < 0 || d > ONE_DAY_MS) {
+      if (!Number.isInteger(d) || d < 0 || d > DAY_MS) {
         diags.push({
           code: 'INVALID_SCREEN_ROTATION_DURATION',
           severity: 'error',
-          message: `Screen "${screen.id ?? '?'}" rotationDurationMs must be a non-negative integer ≤ ${ONE_DAY_MS} ms, got ${d}`,
+          message: `Screen "${screen.id ?? '?'}" rotationDurationMs must be a non-negative integer ≤ ${DAY_MS} ms, got ${d}`,
           path: `${screenPath}.rotationDurationMs`,
         });
       }

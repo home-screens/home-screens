@@ -4,6 +4,7 @@ import type { APIRequestContext, Locator, Page } from '@playwright/test';
 import { test, expect } from '../fixtures';
 import { putConfig, seedHouseholdChores } from '../helpers/api';
 import { baseConfig, choreChartModule, makeScreen } from '../helpers/config-fixtures';
+import { SETTLE_MS } from '../helpers/timing';
 
 /**
  * Tap safety for bonus chores: a second tap from a double tap, or a "did it
@@ -197,7 +198,7 @@ test.describe('wall', () => {
     await page.waitForTimeout(250);
     await page.mouse.click(spot.x, spot.y);
     await expect(page.getByTestId('fcc-grab-picker')).toBeVisible();
-    await page.waitForTimeout(500);
+    await page.waitForTimeout(SETTLE_MS);
     expect((await marks(request)).grabs).toEqual([]);
   });
 

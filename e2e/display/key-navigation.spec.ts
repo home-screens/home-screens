@@ -2,6 +2,7 @@ import type { Page } from '@playwright/test';
 import { test, expect } from '../fixtures';
 import { baseConfig, makeScreen, textModule } from '../helpers/config-fixtures';
 import { renderOnDisplay } from '../helpers/display';
+import { SETTLE_MS } from '../helpers/timing';
 
 /**
  * Keys for a wall with a small keyboard or a remote in place of a
@@ -72,7 +73,7 @@ test('a held arrow changes the screen once', async ({ page, request }) => {
   await page.keyboard.down('ArrowRight');
   await page.keyboard.up('ArrowRight');
   await expect(page.getByText(B, { exact: true })).toBeVisible();
-  await page.waitForTimeout(500);
+  await page.waitForTimeout(SETTLE_MS);
   await expect(page.getByText(B, { exact: true })).toBeVisible();
   await expect(page.getByText(C, { exact: true })).toHaveCount(0);
 });
@@ -102,12 +103,12 @@ test('S sleeps, and the key that wakes the wall only wakes it', async ({ page, r
   await page.keyboard.press('s');
   await expect.poll(() => darkness(page)).toBe(1);
   // The S itself must not count as someone at the wall and wake it again.
-  await page.waitForTimeout(500);
+  await page.waitForTimeout(SETTLE_MS);
   expect(await darkness(page)).toBe(1);
 
   await page.keyboard.press('ArrowRight');
   await expect.poll(() => darkness(page)).toBe(0);
-  await page.waitForTimeout(500);
+  await page.waitForTimeout(SETTLE_MS);
   await expect(page.getByText(A, { exact: true })).toBeVisible();
   await expect(page.getByText(B, { exact: true })).toHaveCount(0);
 
@@ -122,7 +123,7 @@ test('a key pressed with Alt is left to the browser', async ({ page, request }) 
   await expect(page.getByText(A, { exact: true })).toBeVisible();
 
   await page.keyboard.press('Alt+ArrowRight');
-  await page.waitForTimeout(500);
+  await page.waitForTimeout(SETTLE_MS);
   await expect(page.getByText(A, { exact: true })).toBeVisible();
   await expect(page.getByText(B, { exact: true })).toHaveCount(0);
 });
