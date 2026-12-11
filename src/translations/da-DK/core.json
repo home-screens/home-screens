@@ -4,7 +4,7 @@
     "saveFailed": "Det blev ikke gemt. Prøv igen.",
     "failed": "Noget gik galt. Prøv igen.",
     "host": {
-      "unavailable": "Denne Home Screens kører i Docker, så det gøres på den computer, Docker kører på."
+      "unavailable": "Denne kopi af Home Screens kører i Docker, så det skal i stedet gøres på den computer, der kører Docker."
     },
     "lists": {
       "nameRequired": "Giv listen et navn.",
@@ -886,7 +886,7 @@
     "removeTitle": "Fjern “{name}”?",
     "clearTitle": "Ryd “{name}”?",
     "cantUndo": "Det kan ikke fortrydes.",
-    "backupFirst": "Der gemmes først en sikkerhedskopi på hubben. Fortryder du, kan du gendanne den under {place} på en computer."
+    "backupFirst": "Home Screens gemmer først en sikkerhedskopi. Fortryder du, kan du gendanne den under {place} på en computer."
   },
   "lists": {
     "removeDoneTitle": {
@@ -916,7 +916,7 @@
     }
   },
   "hubReach": {
-    "lostSince": "Kan ikke nå Home Screens siden kl. {time}"
+    "lostSince": "Ingen forbindelse til Home Screens siden kl. {time}"
   },
   "storageProblem": {
     "dockerFix": "Sørg for, at mapperne data og backgrounds tilhører bruger 1000, eller angiv user: i din compose-fil, og start så containeren igen.",

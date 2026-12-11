@@ -774,8 +774,8 @@
       }
     },
     "grownUpCode": {
-      "on": "Activado. El monitor lo pide antes de gastar tickets.",
-      "off": "Desactivado. Pon uno para que el monitor pregunte antes de gastar tickets."
+      "on": "Activado. El monitor lo pide antes de que se gasten tickets.",
+      "off": "Desactivado. Pon uno para que el monitor lo pida antes de que se gasten tickets."
     }
   },
   "photosTab": {
@@ -1115,7 +1115,7 @@
     "empty": {
       "title": "Todavía no hay nada en esta lista",
       "body": "Escribe lo primero abajo. Cada cosa que añadas aparece en el monitor unos segundos después.",
-      "bodyNotOnWall": "Esta lista aún no está en el monitor. Para mostrarla allí, elígela para la lista de tareas desde un ordenador."
+      "bodyNotOnWall": "Esta lista aún no está en el monitor. Para mostrarla allí, elígela para una tarjeta de lista de tareas desde un ordenador."
     },
     "allDone": {
       "title": "Todo hecho",
@@ -1554,9 +1554,9 @@
       "repeatsNote": "{title} se repite. Al guardar, eliges si cambia solo este día o todas las veces.",
       "noCalendars": "Todavía ningún calendario acepta eventos nuevos. Elige algunos en {place}."
     },
-    "troubleSignInTitle": "Google Calendar necesita un nuevo inicio de sesión",
+    "troubleSignInTitle": "Hay que volver a iniciar sesión en Google Calendar",
     "troubleSignInBody": "Sus eventos han dejado de actualizarse aquí y en el monitor. Vuelve a iniciar sesión en {place} desde un ordenador. Las notas del día funcionan como siempre.",
-    "troubleOneTitle": "{name} no se está actualizando",
+    "troubleOneTitle": "Un calendario no se está actualizando: {name}",
     "troubleSomeTitle": "Algunos calendarios no se están actualizando",
     "troubleFailingBody": "Puede que falten algunos eventos aquí y en el monitor. Home Screens sigue intentándolo."
   },
@@ -1570,7 +1570,7 @@
   "grownUpCode": {
     "setTitle": "Poner un código de los mayores",
     "changeTitle": "Cambiar el código de los mayores",
-    "explain": "Cuatro números que el monitor pide antes de gastar tickets, para que un peque no los gaste por su cuenta. Lo demás que protege se elige desde un ordenador.",
+    "explain": "Cuatro números que el monitor pide antes de que se gasten tickets, para que un peque no los gaste por su cuenta. Lo demás que protege se elige desde un ordenador.",
     "codeLabel": "Cuatro números",
     "againLabel": "Los mismos otra vez",
     "save": "Guardar código",

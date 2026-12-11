@@ -1317,8 +1317,8 @@
       }
     },
     "undone": {
-      "notDone": "{chore} ist für {member} nicht erledigt",
-      "doneAgain": "{chore} ist für {member} wieder erledigt"
+      "notDone": "{chore}: für {member} nicht erledigt",
+      "doneAgain": "{chore}: für {member} wieder erledigt"
     }
   },
   "sports": {

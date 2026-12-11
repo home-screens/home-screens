@@ -774,7 +774,7 @@
       }
     },
     "grownUpCode": {
-      "on": "Ligado. O painel pede antes de gastar tickets.",
+      "on": "Ligado. O painel pede o código antes de gastar tickets.",
       "off": "Desligado. Defina um para o painel perguntar antes de gastar tickets."
     }
   },
@@ -1116,7 +1116,7 @@
     "empty": {
       "title": "Nada nesta lista ainda",
       "body": "Digite a primeira coisa abaixo. Cada item que você adiciona aparece no painel alguns segundos depois.",
-      "bodyNotOnWall": "Esta lista ainda não está no painel. Para mostrá-la lá, use um computador e escolha-a para a lista de tarefas."
+      "bodyNotOnWall": "Esta lista ainda não está no painel. Para mostrá-la lá, use um computador e escolha-a em um cartão de lista de tarefas."
     },
     "allDone": {
       "title": "Tudo feito",

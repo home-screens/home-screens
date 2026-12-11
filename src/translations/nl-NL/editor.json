@@ -304,7 +304,7 @@
     "wallStatus": {
       "on": "Nu op de muur",
       "notNow": "Nu niet op de muur.",
-      "otherProfile": "Het profiel dat nu te zien is, slaat dit scherm over.",
+      "otherProfile": "Het profiel dat nu actief is, slaat dit scherm over.",
       "conditional": "Nu op de muur zolang de voorwaarden kloppen."
     },
     "openedOnlyWhen": "De open-knoppen verschijnen alleen {when}.",
@@ -873,7 +873,7 @@
         "includeIconsLabel": "Eigen pictogrammen meenemen",
         "picturesLabel": "Afbeeldingen in de back-up",
         "picturesSearchWords": "foto's video's bibliotheek diashow achtergrond zip",
-        "notIncluded": "Andere programma's die je naast Home Screens gebruikt passen niet in een back-up, zoals een dienst waarmee een van je plugins praat. Bewaar die apart.",
+        "notIncluded": "Een back-up kan geen andere programma's bevatten die je naast Home Screens gebruikt, zoals een dienst waar een van je plugins verbinding mee maakt. Bewaar die apart.",
         "pluginsSize": "Je plugins maken elke back-up ongeveer {size} groter."
       },
       "backupReminder": {
@@ -1010,7 +1010,7 @@
           "failed": "{when} niet gelukt. {reason}",
           "noPictures": "{when}, zonder je afbeeldingen. Die hebben {needed} nodig en deze hub heeft nog {free} vrij.",
           "noKeys": "{when}, zonder je sleutels.",
-          "noPlugins": "{when}, zonder deze plugins, die te groot waren: {names}."
+          "noPlugins": "{when}, zonder deze plugins, want die waren te groot om mee te nemen: {names}."
         },
         "errors": {
           "no-room": "Er is niet genoeg ruimte op deze hub.",
@@ -2252,7 +2252,7 @@
         "restartService": "Home Screens opnieuw starten",
         "rebootSystem": "Het hele apparaat opnieuw starten",
         "help": "Home Screens opnieuw starten laadt de app opnieuw en duurt een paar seconden. Het apparaat opnieuw starten duurt een minuut of twee.",
-        "dockerHelp": "Home Screens stopt en Docker start het weer, dat duurt een paar seconden. Daarvoor moet de container zo zijn ingesteld dat hij vanzelf opnieuw start (restart: unless-stopped, zoals in het voorbeeldbestand). De hele computer opnieuw starten doe je op de computer waarop Docker draait."
+        "dockerHelp": "Home Screens stopt en Docker start het daarna opnieuw op. Dat duurt een paar seconden. Daarvoor moet de container zo zijn ingesteld dat hij vanzelf opnieuw start (restart: unless-stopped, zoals in het voorbeeldbestand). De hele computer opnieuw starten doe je op de computer waarop Docker draait."
       },
       "powerStatus": {
         "restartScheduled": "Home Screens start opnieuw op. Deze pagina laadt zo opnieuw…",
@@ -2260,7 +2260,7 @@
         "processing": "Bezig…",
         "back": "Home Screens is er weer.",
         "notBackTitle": "Home Screens is nog niet terug",
-        "notBackLine": "Misschien is Docker niet ingesteld om het weer te starten. Start de container op de computer waarop Docker draait."
+        "notBackLine": "Misschien is Docker niet ingesteld om Home Screens opnieuw te starten. Start de container op de computer waarop Docker draait."
       },
       "description": "Houd Home Screens up-to-date en ga terug als een update problemen geeft.",
       "updateElsewhere": {
@@ -2498,9 +2498,9 @@
           "title": "Dit blokkeert ook het scherm dat op Home Screens is aangesloten",
           "body": "Dat scherm opent de muur vanaf {address}, en dat staat niet op de lijst. {address} toevoegen zodat het blijft werken?",
           "addAndSave": "Toevoegen en opslaan",
-          "saveWithout": "Zonder opslaan",
-          "leftOutTitle": "Het scherm aan Home Screens kan de muur niet openen",
-          "leftOutBody": "Alleen deze netwerken toestaan houdt het tegen, omdat {address} niet op de lijst staat. Voeg {address} toe, dan toont het de muur weer."
+          "saveWithout": "Opslaan zonder toevoegen",
+          "leftOutTitle": "Het scherm dat op Home Screens is aangesloten, kan de muur niet openen",
+          "leftOutBody": "“Alleen deze netwerken toestaan” houdt het tegen, omdat {address} niet op de lijst staat. Voeg {address} toe, dan toont het de muur weer."
         },
         "lockedOutHintPart1": "Als je jezelf buitensluit, bewerk ",
         "lockedOutHintCode": "data/auth.json",
@@ -2519,9 +2519,9 @@
         },
         "callersLookAlike": {
           "title": "Elk apparaat lijkt hetzelfde adres te hebben",
-          "message": "Docker geeft elke bezoeker door als {address}, waardoor Home Screens apparaten niet uit elkaar kan houden. Een lijst hier zou iedereen binnenlaten of iedereen buitensluiten. Om deze grenzen te gebruiken, laat je de container op het eigen netwerk van de computer draaien of zet je er een proxy voor en noem je die in HS_TRUSTED_PROXIES."
+          "message": "Docker geeft elke bezoeker door als {address}, waardoor Home Screens apparaten niet uit elkaar kan houden. Een lijst hier zou iedereen binnenlaten of iedereen buitensluiten. Om deze beperkingen te gebruiken, laat je de container op het eigen netwerk van de computer draaien of zet je er een proxy voor en noem je die in HS_TRUSTED_PROXIES."
         },
-        "dockerCheck": "Controleer of dit echt het adres van je apparaat is. Sommige Docker-opstellingen geven elke bezoeker door als hetzelfde adres, en dan kunnen deze grenzen apparaten niet uit elkaar houden."
+        "dockerCheck": "Controleer of dit echt het adres van je apparaat is. Sommige Docker-opstellingen geven elke bezoeker door als hetzelfde adres, en dan kunnen deze beperkingen apparaten niet uit elkaar houden."
       },
       "modal": {
         "setTitle": "Wachtwoord instellen",
@@ -2868,13 +2868,13 @@
         "one": "{count} display in dit huis",
         "other": "{count} displays in dit huis"
       },
-      "emptyLead": "Nog een scherm in een andere kamer? Voeg het hier toe en geef het eigen schermen. Je muur houdt alles wat hij nu heeft.",
+      "emptyLead": "Nog een beeldscherm in een andere kamer? Voeg het hier toe en geef het eigen schermen. Op je huidige muur blijft alles zoals het is.",
       "populatedDescriptionPrefix": "Klik op een display om zijn eigen instellingen te bewerken. Al het andere gebruikt de gedeelde ",
       "populatedDescriptionSuffix": ".",
       "defaultsLink": "Standaardwaarden",
       "refreshHeartbeatsTitle": "Heartbeats vernieuwen",
       "addDisplay": "Display toevoegen",
-      "emptyTitle": "Je huis heeft nog maar één display",
+      "emptyTitle": "Je hebt thuis nog maar één display",
       "emptyParagraphPart1": "Wat je nu hebt, telt als één display, maar het staat hier nog niet in de lijst. Er verandert niets tot je zelf een display toevoegt. Zodra je het eerste display toevoegt, wordt wat deze Pi vandaag laat zien een display met de naam ",
       "emptyParagraphPart2": " en blijft alles precies werken zoals nu.",
       "emptyBullet1Prefix": "Klik hierboven op ",
@@ -3060,33 +3060,33 @@
     },
     "touchAll": {
       "title": "Aanraking",
-      "titleDisplay": "Aanraking op deze muur",
+      "titleDisplay": "Aanraking op dit display",
       "help": "Voor een aanraakscherm. Zet elke tik, veeg en knop op het scherm in één keer aan of uit, of per scherm of per schakelaar in de lijst hieronder.",
-      "helpDisplay": "Zet elke tik, veeg en knop op het scherm aan of uit, alleen op de schermen van deze muur: in één keer, of per scherm of per schakelaar in de lijst hieronder.",
+      "helpDisplay": "Zet elke tik, veeg en knop op het scherm aan of uit, alleen op de schermen van dit display: in één keer, of per scherm of per schakelaar in de lijst hieronder.",
       "allOn": "Alles aan",
       "allOff": "Alles uit",
       "stateOn": "Overal aan",
       "stateOff": "Overal uit",
       "stateSome": "Deels aan",
-      "stateOnDisplay": "Alles staat aan op deze muur",
-      "stateOffDisplay": "Alles staat uit op deze muur",
-      "stateNone": "Hier gebruikt nog niets aanraking",
+      "stateOnDisplay": "Alles staat aan op dit display",
+      "stateOffDisplay": "Alles staat uit op dit display",
+      "stateNone": "Hier reageert nog niets op aanraking",
       "count": "{on} van de {total} aanraakschakelaars staan aan.",
-      "newCardsOff": "Nieuwe modules beginnen met aanraking uit.",
+      "newCardsOff": "Bij nieuwe modules staat aanraking uit.",
       "valueOn": "Aan",
       "valueOff": "Uit",
       "onTitle": "Alle aanraking aanzetten?",
       "offTitle": "Alle aanraking uitzetten?",
-      "onBody": "Dit zet elke aanraakschakelaar op elk scherm aan, ook de schakelaars die je bewust had uitgezet. Wil je iets uit houden, zet het daarna weer uit in de instellingen van die module.",
-      "onBodyDisplay": "Dit zet elke aanraakschakelaar op elk scherm van {name} aan, ook de schakelaars die je bewust had uitgezet. Wil je iets uit houden, zet het daarna weer uit in de instellingen van die module.",
+      "onBody": "Dit zet elke aanraakschakelaar op elk scherm aan, ook de schakelaars die je bewust had uitgezet. Moet iets uit blijven? Zet het daarna weer uit in de instellingen van die module.",
+      "onBodyDisplay": "Dit zet elke aanraakschakelaar op elk scherm van {name} aan, ook de schakelaars die je bewust had uitgezet. Moet iets uit blijven? Zet het daarna weer uit in de instellingen van die module.",
       "offBody": "Dit zet elke aanraakschakelaar op elk scherm uit. Wil je iets weer met aanraking gebruiken, zet het dan hier of in de instellingen van die module weer aan.",
       "offBodyDisplay": "Dit zet elke aanraakschakelaar op elk scherm van {name} uit. Wil je iets weer met aanraking gebruiken, zet het dan hier of in de instellingen van die module weer aan.",
       "areas": {
-        "screens": "Vegen en pauzeren tussen schermen",
+        "screens": "Vegen en pauzeren van schermen",
         "tap": "Tikken op de muur: foto's, lijsten en klusjes",
-        "notes": "Notities: tekenen en schrijven op de muur",
-        "calendar": "Agenda: op een afspraak tikken, van weergave wisselen, afspraken toevoegen",
-        "meals": "Maaltijden: recepten, boodschappenlijst, plannen",
+        "notes": "Prikbord: tekenen en schrijven op de muur",
+        "calendar": "Kalender: op een afspraak tikken, van weergave wisselen, afspraken toevoegen",
+        "meals": "Maaltijden: recepten, boodschappen afvinken, plannen",
         "news": "Nieuws: op een bericht tikken"
       },
       "alreadyOn": "staat al aan",
@@ -3102,7 +3102,7 @@
       "totalOnNone": "Alle schakelaars staan al aan.",
       "totalOffNone": "Alle schakelaars staan al uit.",
       "onNote": "Om afspraken toe te voegen vanaf de muur moet dat nog steeds zijn ingesteld in {place}.",
-      "offNote": "Een aanraking maakt een slapend scherm nog steeds wakker en sluit een melding of een timer. Openknoppen, de schermstippen en de modules {control}, {timer} en {web} blijven op tikken reageren.",
+      "offNote": "Een aanraking maakt een slapend display nog steeds wakker en sluit een melding of een timer. Open-knoppen, de schermstippen en de modules {control}, {timer} en {web} blijven op tikken reageren.",
       "confirmOn": "Alles aanzetten",
       "confirmOff": "Alles uitzetten",
       "toastOn": "Aanraking staat overal aan.",
@@ -3119,12 +3119,12 @@
       "filterOff": "Alles uit {count}",
       "filterAll": "Alle schermen {count}",
       "noScreens": "Hier staan geen schermen.",
-      "rowDisplay": "Hele muur: vegen, pauzeren, afspraken toevoegen",
+      "rowDisplay": "Het hele display: vegen, pauzeren, afspraken toevoegen",
       "rowCount": "{on} van de {total} aan",
       "displayCountOne": "{on} van de {total} aan, 1 scherm",
       "displayCountOther": "{on} van de {total} aan, {screens} schermen",
       "pairLabel": "Aanraking voor {name}",
-      "needs": "heeft '{name}' nodig",
+      "needs": "heeft “{name}” nodig",
       "openInEditor": "Open dit scherm in de editor"
     },
     "walls": {
@@ -3165,14 +3165,14 @@
         "other": "{count} vragen aandacht"
       },
       "googleSignInBody": "De agenda's worden op de muur niet meer bijgewerkt.",
-      "googleSignInLink": "Opnieuw inloggen bij {place}",
+      "googleSignInLink": "Opnieuw aanmelden via {place}",
       "unreachableTitle": "{name} is niet bereikbaar",
       "unreachableBody": "Controleer of het aanstaat en of het adres bij {place} klopt.",
       "openPlace": "{place} openen"
     },
     "hubScreenElsewhere": {
       "heading": "Draaien en aanraken",
-      "message": "Het beeld draaien en aanraken uitlijnen stel je in op het apparaat dat het display toont, want op deze hub is geen scherm aangesloten."
+      "message": "Het beeld draaien en de aanraking uitlijnen stel je in op het apparaat dat het display toont, want op deze hub is geen scherm aangesloten."
     }
   },
   "backgroundPicker": {

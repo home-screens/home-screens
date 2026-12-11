@@ -1555,10 +1555,10 @@
       "noCalendars": "Ingen kalender kan få nye begivenheder endnu. Vælg nogle under {place}."
     },
     "troubleSignInTitle": "Google Kalender skal have et nyt login",
-    "troubleSignInBody": "Aftalerne bliver ikke længere opdateret her og på væggen. Log ind igen under {place} på en computer. Dagsnoter virker som altid.",
+    "troubleSignInBody": "Begivenhederne bliver ikke længere opdateret her og på væggen. Log ind igen under {place} på en computer. Dagsnoter virker som altid.",
     "troubleOneTitle": "{name} bliver ikke opdateret",
     "troubleSomeTitle": "Nogle kalendere bliver ikke opdateret",
-    "troubleFailingBody": "Nogle aftaler kan mangle her og på væggen. Home Screens bliver ved med at prøve."
+    "troubleFailingBody": "Nogle begivenheder kan mangle her og på væggen. Home Screens bliver ved med at prøve."
   },
   "wallWaiting": {
     "title": {

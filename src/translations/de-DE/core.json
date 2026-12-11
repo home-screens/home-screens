@@ -4,7 +4,7 @@
     "saveFailed": "Das hat nicht geklappt. Versuch es noch einmal.",
     "failed": "Etwas ist schiefgelaufen. Versuch es noch einmal.",
     "host": {
-      "unavailable": "Dieses Home Screens läuft in Docker. Das wird deshalb auf dem Computer erledigt, auf dem Docker läuft."
+      "unavailable": "Home Screens läuft hier in Docker. Das erledigst du deshalb auf dem Computer, auf dem Docker läuft."
     },
     "lists": {
       "nameRequired": "Gib der Liste einen Namen.",
@@ -886,7 +886,7 @@
     "removeTitle": "„{name}“ entfernen?",
     "clearTitle": "„{name}“ leeren?",
     "cantUndo": "Das lässt sich nicht rückgängig machen.",
-    "backupFirst": "Vorher wird ein Backup auf dem Hub gespeichert. Wenn du es dir anders überlegst, stelle es unter {place} an einem Computer wieder her."
+    "backupFirst": "Vorher speichert Home Screens ein Backup. Wenn du es dir anders überlegst, stelle es am Computer unter {place} wieder her."
   },
   "lists": {
     "removeDoneTitle": {

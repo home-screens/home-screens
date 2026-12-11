@@ -1320,8 +1320,8 @@
       }
     },
     "undone": {
-      "notDone": "{chore} ya no está hecho para {member}",
-      "doneAgain": "{chore} vuelve a estar hecho para {member}"
+      "notDone": "Sin hacer para {member}: {chore}",
+      "doneAgain": "Hecha otra vez para {member}: {chore}"
     }
   },
   "sports": {
@@ -1674,8 +1674,8 @@
   },
   "common": {
     "locationNotSet": "Ubicación no establecida",
-    "pluginNeeded": "Esta tarjeta necesita de nuevo su plugin. Abre el editor para recuperarlo.",
-    "pluginNeededNamed": "Esta tarjeta necesita de nuevo su plugin: {name}. Abre el editor para recuperarlo.",
+    "pluginNeeded": "A esta tarjeta le falta su plugin. Abre el editor para volver a instalarlo.",
+    "pluginNeededNamed": "A esta tarjeta le falta su plugin: {name}. Abre el editor para volver a instalarlo.",
     "moduleFailed": "No se pudo mostrar este elemento.",
     "setLocationLink": "Indicar tu ubicación",
     "setLocationInEditor": "Indica tu ubicación en el editor",

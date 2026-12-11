@@ -1320,8 +1320,8 @@
       }
     },
     "undone": {
-      "notDone": "{chore} não está mais feito para {member}",
-      "doneAgain": "{chore} está feito de novo para {member}"
+      "notDone": "A tarefa {chore} não está mais feita para {member}",
+      "doneAgain": "A tarefa {chore} está feita de novo para {member}"
     }
   },
   "sports": {
@@ -1710,7 +1710,7 @@
         "tryLater": "Elas voltam sozinhas"
       }
     },
-    "notUpdatingSince": "Sem atualizar desde {time}"
+    "notUpdatingSince": "Sem atualização desde {time}"
   },
   "event-detail": {
     "close": "Fechar",

@@ -153,7 +153,7 @@
     },
     "storage": {
       "cannotWrite": "Home Screens kan nu niets opslaan, omdat het niet in zijn gegevensmap mag schrijven.",
-      "full": "Home Screens kan nu niets opslaan, omdat de opslag vol is. Maak wat ruimte vrij, dan slaat het weer op.",
+      "full": "Home Screens kan nu niets opslaan, omdat de opslag vol is. Maak wat ruimte vrij, dan kan Home Screens weer opslaan.",
       "newerData": "Deze instellingen zijn opgeslagen door een nieuwere versie van Home Screens, dus deze versie kan ze niet wijzigen."
     }
   },
@@ -615,7 +615,7 @@
       "one": "{count} plugin moet opnieuw worden geïnstalleerd. Doe dat op de computer: open de editor en dan Plugins.",
       "other": "{count} plugins moeten opnieuw worden geïnstalleerd. Doe dat op de computer: open de editor en dan Plugins."
     },
-    "leftOut": "Opgeslagen, maar deze plugins waren te groot: {names}. Na het terugzetten moeten ze opnieuw worden geïnstalleerd."
+    "leftOut": "Opgeslagen, maar deze plugins waren te groot om mee te nemen: {names}. Na het terugzetten moeten ze opnieuw worden geïnstalleerd."
   },
   "noTimezone": {
     "title": "Nog geen tijdzone.",
@@ -886,7 +886,7 @@
     "removeTitle": "“{name}” weghalen?",
     "clearTitle": "“{name}” leegmaken?",
     "cantUndo": "Dit kan niet ongedaan worden gemaakt.",
-    "backupFirst": "Er wordt eerst een back-up op de hub opgeslagen. Bedenk je je, zet die dan terug onder {place} op een computer."
+    "backupFirst": "Home Screens bewaart eerst een back-up. Bedenk je je, dan kun je die op een computer terugzetten via {place}."
   },
   "lists": {
     "removeDoneTitle": {
@@ -921,8 +921,8 @@
   "storageProblem": {
     "dockerFix": "Zorg dat de mappen data en backgrounds van gebruiker 1000 zijn, of zet user: in je compose-bestand, en start daarna de container weer.",
     "deviceFix": "Start het apparaat opnieuw. Als het blijft gebeuren, is de geheugenkaart misschien versleten.",
-    "newerDataDockerFix": "Haal de nieuwere image op (docker compose pull, daarna docker compose up -d) of zet de kopie van je gegevensmap van eerder terug.",
+    "newerDataDockerFix": "Haal de nieuwere image op (docker compose pull, daarna docker compose up -d) of zet de eerdere kopie van je gegevensmap terug.",
     "newerDataDeviceFix": "Werk Home Screens bij via {place}.",
-    "notKept": "Niets van wat je hier instelt blijft bewaard. Deze container is gestart zonder gegevensmap, dus alles gaat verloren wanneer de container wordt vervangen. Voeg de mappen data en backgrounds uit het voorbeeld-composebestand toe."
+    "notKept": "Niets van wat je hier instelt blijft bewaard. Deze container is gestart zonder gegevensmap, dus alles gaat verloren wanneer de container wordt vervangen. Voeg de mappen data en backgrounds uit het compose-voorbeeldbestand toe."
   }
 }

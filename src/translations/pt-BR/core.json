@@ -888,7 +888,7 @@
     "removeTitle": "Remover “{name}”?",
     "clearTitle": "Limpar “{name}”?",
     "cantUndo": "Não dá para desfazer.",
-    "backupFirst": "Antes, um backup é salvo no hub. Se mudar de ideia, restaure-o em {place} em um computador."
+    "backupFirst": "Antes, o Home Screens salva um backup. Se mudar de ideia, restaure-o num computador, em {place}."
   },
   "lists": {
     "removeDoneTitle": {

@@ -873,7 +873,7 @@
         "savedTo": "{filename} er gemt i dine downloads.",
         "picturesLabel": "Billeder i sikkerhedskopien",
         "picturesSearchWords": "fotos videoer bibliotek diasshow baggrund zip",
-        "notIncluded": "En sikkerhedskopi kan ikke rumme andre programmer, du kører ved siden af Home Screens, for eksempel en tjeneste, som et af dine plugins taler med. Gem dem for sig.",
+        "notIncluded": "En sikkerhedskopi kan ikke rumme andre programmer, du kører ved siden af Home Screens, for eksempel en tjeneste, som et af dine plugins taler med. Sikkerhedskopiér dem for sig.",
         "pluginsSize": "Dine plugins fylder omkring {size} i hver sikkerhedskopi."
       },
       "backupReminder": {
@@ -2024,7 +2024,7 @@
       "description": "Det Wi-Fi og den netværksadresse, denne enhed bruger.",
       "setElsewhere": {
         "message": "Wi-Fi, netværksadressen og enhedens navn hører til den computer, der kører Docker, så de indstilles dér og ikke her.",
-        "address": "Skærme når Home Screens på den computers adresse, på den port du valgte til containeren."
+        "address": "Displays når Home Screens på den computers adresse, på den port, du valgte til containeren."
       }
     },
     "mealsPage": {
@@ -2441,7 +2441,7 @@
       "displayToken": {
         "heading": "Displaynøgle",
         "description": "Til Home Assistant, genveje og bogmærker, der styrer et display uden adgangskoden. Dine displays bruger den ikke: Home Screens husker hvert display, når det er lukket ind.",
-        "notNeededYet": "Ikke nødvendig endnu. Sæt den i Home Assistant nu, så bliver det ved med at virke, når du vælger en adgangskode.",
+        "notNeededYet": "Ikke nødvendig endnu. Læg den ind i Home Assistant nu, så bliver det ved med at virke, når du vælger en adgangskode.",
         "refusedFrom": "Noget på {address} prøvede en nøgle, der ikke passer, {when}. Giv det nøglen ovenfor.",
         "refused": "Noget prøvede en nøgle, der ikke passer, {when}. Giv det nøglen ovenfor.",
         "reveal": "Vis",
@@ -2496,11 +2496,11 @@
         },
         "hubScreen": {
           "title": "Det blokerer også skærmen, der er sluttet til Home Screens",
-          "body": "Den skærm åbner displayet på væggen fra {address}, som ikke står på listen. Tilføj {address}, så den bliver ved med at virke?",
+          "body": "Den skærm åbner væggen fra {address}, som ikke står på listen. Skal {address} tilføjes, så den bliver ved med at virke?",
           "addAndSave": "Tilføj og gem",
-          "saveWithout": "Gem uden",
-          "leftOutTitle": "Skærmen ved Home Screens kan ikke åbne displayet på væggen",
-          "leftOutBody": "Tillad kun disse netværk afviser den, fordi {address} ikke står på listen. Tilføj {address}, så viser den displayet igen."
+          "saveWithout": "Gem uden den",
+          "leftOutTitle": "Skærmen, der er sluttet til Home Screens, kan ikke åbne væggen",
+          "leftOutBody": "Den bliver afvist af “Tillad kun disse netværk”, fordi {address} ikke står på listen. Tilføj {address}, så den viser væggen igen."
         },
         "lockedOutHintPart1": "Låser du dig selv ude, så redigér ",
         "lockedOutHintCode": "data/auth.json",
@@ -2518,7 +2518,7 @@
           "part1": " Home Screens finder ud af, hvor en forespørgsel kommer fra, ud fra selve netværksforbindelsen og ikke ud fra det, afsenderen sender med, så en telefon kan ikke snakke sig ind på denne liste. Det, der skjuler den rigtige enhed, er noget, der sender trafikken videre undervejs, for eksempel en router med portvideresendelse eller en proxy: så ankommer hver forespørgsel med den ene adresse, og listen passer på alle eller på ingen. Står der det samme under \"Din IP\" på din telefon som her, er det dét, der sker."
         },
         "callersLookAlike": {
-          "title": "Alle enheder ligner den samme adresse",
+          "title": "Alle enheder ser ud til at have samme adresse",
           "message": "Docker sender alle besøgende videre som {address}, så Home Screens ikke kan kende den ene enhed fra den anden. En liste her ville lukke alle ind eller holde alle ude. Vil du bruge disse grænser, så kør containeren på computerens eget netværk, eller sæt en proxy foran og angiv den i HS_TRUSTED_PROXIES."
         },
         "dockerCheck": "Tjek, at det virkelig er din enheds adresse. Nogle Docker-opsætninger sender alle besøgende videre som den samme adresse, og så kan disse grænser ikke kende den ene enhed fra den anden."
@@ -2539,7 +2539,7 @@
         "disableSubmit": "Slå fra",
         "disabling": "Slår fra…",
         "setExplanation": "Én adgangskode til hele huset. Derefter spørger familiefjernbetjeningen og editoren efter den. Displayet på væggen og børnenes pligtside virker stadig uden.",
-        "setDisplayKey": "Home Assistant, genveje og bogmærker skal bruge displaynøglen efter dette. Den ligger under Avanceret netværksadgang.",
+        "setDisplayKey": "Derefter skal Home Assistant, genveje og bogmærker bruge displaynøglen. Den ligger under Avanceret netværksadgang.",
         "wallsStay": {
           "one": "Dit display forbliver lukket ind.",
           "other": "Dine displays forbliver lukket ind."
@@ -2564,7 +2564,7 @@
       "advanced": {
         "heading": "Avanceret netværksadgang",
         "description": "Displaynøgle, tilmeldte enheder og begrænsning til bestemte netværk.",
-        "descriptionNoPassword": "Displaynøglen, til Home Assistant, genveje og bogmærker."
+        "descriptionNoPassword": "Displaynøglen til Home Assistant, genveje og bogmærker."
       },
       "grownUpPointerPrefix": "Skal væggen spørge, før børnene bruger billetter? Det finder du under ",
       "grownUpPointerSuffix": " på siden Familie.",
@@ -2844,7 +2844,7 @@
       "viewport": "Visningsområde",
       "browser": "Browser",
       "notChromium": "En anden browser",
-      "oldBrowserNote": "Browseren på denne skærm er gammel, så noget kan se forkert ud. Et tv's egen browser kan ikke opdateres.",
+      "oldBrowserNote": "Browseren på dette display er gammel, så noget kan se forkert ud. Et tv's egen browser kan ikke opdateres.",
       "oldBrowserWhatToDo": "Det kan du gøre",
       "lastSeen": "Sidst set",
       "timeAgo": "for {age} siden",
@@ -2859,7 +2859,7 @@
       "noBrowserStats": "Browseroplysninger kommer fra selve displayet. Der er ikke noget display forbundet lige nu.",
       "noBrowserStatsForName": "Browseroplysninger kommer fra selve displayet. {name} er ikke forbundet lige nu.",
       "description": "Hvordan dine displays og denne enhed har det lige nu.",
-      "lastSeenAway": "Sidst set for {age} siden, på {screen}. Tjek, at væggen er tændt og på wifi'en derhjemme."
+      "lastSeenAway": "Sidst set for {age} siden, på {screen}. Tjek, at væggen er tændt og på jeres Wi-Fi derhjemme."
     },
     "displaysIndex": {
       "breadcrumb": "Displays",
@@ -2868,7 +2868,7 @@
         "one": "{count} display i dette hjem",
         "other": "{count} displays i dette hjem"
       },
-      "emptyLead": "Har du en skærm mere i et andet rum? Tilføj den her, og giv den sine egne skærmbilleder. Din væg beholder alt, hvad den har nu.",
+      "emptyLead": "Har du et display mere i et andet rum? Tilføj det her, så det får sine egne skærme. Din væg beholder alt, hvad den har nu.",
       "populatedDescriptionPrefix": "Klik på et display for at redigere dets egne indstillinger. Alt andet bruger de fælles ",
       "populatedDescriptionSuffix": ".",
       "defaultsLink": "Standarder",
@@ -2880,8 +2880,8 @@
       "emptyBullet1Prefix": "Klik på ",
       "emptyBullet1Suffix": " ovenfor for at tilføje et nyt display. Giv det et navn, en opløsning og en retning, og design så dets eget layout i editoren.",
       "otherPiSummary": "Sådan sætter du den anden Raspberry Pi op",
-      "otherPiHub": "Den Pi, du har nu, bliver hub: den kører Home Screens og betjener alle displays. Den anden Pi skal kun vise en side, så en lille, billig én er nok.",
-      "emptyBullet2": "Sæt den anden Pi op med {command}. Når den starter op, dukker den op herunder som et {label}, og ét klik tilføjer den.",
+      "otherPiHub": "Den Pi, du har nu, bliver hub: den kører Home Screens og betjener alle displays. Den anden Pi skal kun vise en side, så en lille, billig model er nok.",
+      "emptyBullet2": "Sæt den anden Pi op med {command}. Når den er startet, dukker den op herunder som et {label}, og så tilføjer du den med ét klik.",
       "unadoptedLabel": "display, der venter på at blive tilføjet",
       "unadoptedWaiting": {
         "one": "{count} display venter på at blive tilføjet",
@@ -3060,16 +3060,16 @@
     },
     "touchAll": {
       "title": "Berøring",
-      "titleDisplay": "Berøring på denne væg",
+      "titleDisplay": "Berøring på dette display",
       "help": "Til en berøringsskærm. Slår alle tryk, strøg og knapper på skærmen til eller fra på én gang, eller én skærm eller én kontakt ad gangen i listen nedenfor.",
-      "helpDisplay": "Slår alle tryk, strøg og knapper på skærmen til eller fra, kun på denne vægs skærme: på én gang, eller én skærm eller én kontakt ad gangen i listen nedenfor.",
+      "helpDisplay": "Slår alle tryk, strøg og knapper på skærmen til eller fra, kun på dette displays skærme: på én gang, eller én skærm eller én kontakt ad gangen i listen nedenfor.",
       "allOn": "Alt til",
       "allOff": "Alt fra",
       "stateOn": "Til overalt",
       "stateOff": "Fra overalt",
-      "stateSome": "Noget er til",
-      "stateOnDisplay": "Alt er til på denne væg",
-      "stateOffDisplay": "Alt er fra på denne væg",
+      "stateSome": "Nogle er til",
+      "stateOnDisplay": "Alt er til på dette display",
+      "stateOffDisplay": "Alt er fra på dette display",
       "stateNone": "Her er ikke noget, der bruger berøring endnu",
       "count": "{on} af {total} berøringskontakter er til.",
       "newCardsOff": "Nye moduler starter med berøring slået fra.",
@@ -3082,12 +3082,12 @@
       "offBody": "Det slår alle berøringskontakter fra på alle skærme. Vil du bruge noget med berøring igen, så slå det til her eller i modulets indstillinger.",
       "offBodyDisplay": "Det slår alle berøringskontakter fra på alle skærme på {name}. Vil du bruge noget med berøring igen, så slå det til her eller i modulets indstillinger.",
       "areas": {
-        "screens": "Stryg og pause mellem skærme",
+        "screens": "Stryg mellem skærme, og sæt skærmskift på pause",
         "tap": "Tryk på væggen: billeder, lister og pligter",
-        "notes": "Noter: tegn og skriv på væggen",
+        "notes": "Opslagstavle: tegn og skriv på væggen",
         "calendar": "Kalender: tryk på en begivenhed, skift visning, tilføj begivenheder",
         "meals": "Måltider: opskrifter, indkøbsliste, planlægning",
-        "news": "Nyheder: tryk på en historie"
+        "news": "Nyheder: tryk på en nyhed"
       },
       "alreadyOn": "allerede til",
       "alreadyOff": "allerede fra",
@@ -3101,8 +3101,8 @@
       "totalOffOther": "{count} kontakter slås fra.",
       "totalOnNone": "Alle kontakter er allerede til.",
       "totalOffNone": "Alle kontakter er allerede fra.",
-      "onNote": "For at tilføje begivenheder fra væggen skal det stadig være sat op i {place}.",
-      "offNote": "En berøring vækker stadig en sovende skærm og lukker en besked eller en timer. Åbn-knapper, skærmprikkerne og modulerne {control}, {timer} og {web} reagerer stadig på tryk.",
+      "onNote": "Begivenheder kan først tilføjes fra væggen, når det er sat op under {place}.",
+      "offNote": "En berøring vækker stadig et sovende display og lukker en besked eller en timer. Åbn-knapper, skærmprikkerne og modulerne {control}, {timer} og {web} reagerer stadig på tryk.",
       "confirmOn": "Slå alt til",
       "confirmOff": "Slå alt fra",
       "toastOn": "Berøring er slået til overalt.",
@@ -3119,7 +3119,7 @@
       "filterOff": "Alt fra {count}",
       "filterAll": "Alle skærme {count}",
       "noScreens": "Ingen skærme her.",
-      "rowDisplay": "Hele væggen: stryg, pause, tilføj begivenheder",
+      "rowDisplay": "Hele displayet: stryg, pause, tilføj begivenheder",
       "rowCount": "{on} af {total} til",
       "displayCountOne": "{on} af {total} til, 1 skærm",
       "displayCountOther": "{on} af {total} til, {screens} skærme",
@@ -3152,7 +3152,7 @@
         "one": "Vises {count} sted",
         "other": "Vises {count} steder"
       },
-      "showingHint": "Hver browser, der viser dette display. Fjern dem, du ikke bruger længere eller ikke kender.",
+      "showingHint": "Hver browser, der viser dette display. Fjern dem, du ikke længere bruger eller ikke genkender.",
       "seen": "sidst set {time}",
       "removeConsequence": "Denne browser holder op med at vise væggen og skal lukkes ind igen.",
       "removeComesBack": "Denne browser kommer selv tilbage, næste gang den åbner væggen.",
@@ -3172,7 +3172,7 @@
     },
     "hubScreenElsewhere": {
       "heading": "Rotation og berøring",
-      "message": "At dreje billedet og justere berøring indstilles på den enhed, der viser skærmen, fordi der ikke er sluttet en skærm til denne hub."
+      "message": "Drejning af billedet og justering af berøring indstilles på den enhed, der viser displayet, fordi der ikke er sluttet en skærm til denne hub."
     }
   },
   "backgroundPicker": {
@@ -4528,7 +4528,7 @@
       "pictureOnlyNear": "Kun tæt på begivenheden",
       "pictureOnlyNearHelp": "Billedet fylder skærmen fra dette antal dage før begivenheden. Indtil da bliver det bag denne nedtælling.",
       "pictureDaysBefore": "Dage før",
-      "pictureDimming": "Dæmp billedet",
+      "pictureDimming": "Dæmpning af billedet",
       "pictureSlidersHelp": "Indstillingerne herunder gælder kun, mens billedet ligger bag nedtællingen.",
       "holidayBadge": "Helligdag",
       "namePlaceholder": "Navn",

@@ -94,7 +94,7 @@
         "keepMine": "Manter as minhas"
       },
       "savedToDisplay": "Salvo em {name}",
-      "savedOnWall": "Salvo. No painel em alguns segundos."
+      "savedOnWall": "Salvo. Aparece no painel em alguns segundos."
     },
     "loadError": {
       "title": "O Home Screens não conseguiu abrir a sua configuração salva",
@@ -304,7 +304,7 @@
     "wallStatus": {
       "on": "No painel agora",
       "notNow": "Não está no painel agora.",
-      "otherProfile": "O perfil que está aparecendo agora não inclui esta tela.",
+      "otherProfile": "O perfil ativo agora não inclui esta tela.",
       "conditional": "No painel agora enquanto as condições forem atendidas."
     },
     "openedOnlyWhen": "Os botões de abrir só aparecem {when}.",
@@ -645,7 +645,7 @@
         "settingButton": "Alterando…",
         "success": "O relógio do hub agora combina com suas telas.",
         "error": "Não foi possível mudar o relógio do Home Screens. Tente de novo.",
-        "dockerMessage": "O relógio do hub está em {zone}. No Docker isso vem da linha TZ do seu arquivo compose. Coloque {timezone} e inicie o contêiner de novo."
+        "dockerMessage": "O relógio do próprio hub está no fuso {zone}. No Docker, isso vem da linha TZ do seu arquivo compose. Defina essa linha como {timezone} e inicie o contêiner de novo."
       }
     },
     "calendarPage": {
@@ -2024,7 +2024,7 @@
       "description": "O Wi-Fi e o endereço de rede que este aparelho usa.",
       "setElsewhere": {
         "message": "O Wi-Fi, o endereço de rede e o nome do dispositivo pertencem ao computador que roda o Docker, então são configurados lá e não aqui.",
-        "address": "As telas chegam ao Home Screens pelo endereço desse computador, na porta que você escolheu para o contêiner."
+        "address": "Os displays acessam o Home Screens pelo endereço desse computador, na porta que você escolheu para o contêiner."
       }
     },
     "mealsPage": {
@@ -2265,14 +2265,14 @@
       "description": "Mantenha o Home Screens atualizado e volte atrás se uma atualização causar problemas.",
       "updateElsewhere": {
         "title": "A versão {version} está pronta",
-        "line": "Esta cópia do Home Screens roda no Docker, então ela é atualizada pelo computador que roda o Docker: baixe a nova imagem e inicie o contêiner de novo. Suas configurações continuam as mesmas.",
+        "line": "Esta instalação do Home Screens roda no Docker, então é atualizada pelo computador que roda o Docker: baixe a imagem nova e inicie o contêiner de novo. Suas configurações são mantidas.",
         "howLink": "Como atualizar no Docker",
         "whatsNew": "Novidades"
       }
     },
     "profilesPage": {
       "heading": "Perfis",
-      "description": "Perfis trocam conjuntos inteiros de telas. Para mostrar uma tela só em alguns dias ou horários, clique em um espaço vazio dessa tela no editor e use Agenda. Quando nenhum perfil está ativo, todas as telas giram na ordem das abas.",
+      "description": "Perfis trocam conjuntos inteiros de telas. Para mostrar uma tela só em alguns dias ou horários, clique em um espaço vazio dessa tela no editor e use Agenda. Quando nenhum perfil está ativo, todas as telas se revezam na ordem das abas.",
       "openEditor": "Abrir o editor",
       "displayPicker": {
         "label": "Editando perfis para",
@@ -2498,9 +2498,9 @@
           "title": "Isso também bloqueia a tela ligada ao Home Screens",
           "body": "Essa tela abre o painel a partir de {address}, que não está na lista. Adicionar {address} para ela continuar funcionando?",
           "addAndSave": "Adicionar e salvar",
-          "saveWithout": "Salvar sem",
+          "saveWithout": "Salvar sem adicionar",
           "leftOutTitle": "A tela ligada ao Home Screens não consegue abrir o painel",
-          "leftOutBody": "Permitir apenas essas redes bloqueia a tela, porque {address} não está na lista. Adicione {address} para ela mostrar o painel de novo."
+          "leftOutBody": "“Permitir apenas essas redes” bloqueia essa tela, porque {address} não está na lista. Adicione {address} para ela voltar a mostrar o painel."
         },
         "lockedOutHintPart1": "Se você ficar sem acesso, edite ",
         "lockedOutHintCode": "data/auth.json",
@@ -2519,7 +2519,7 @@
         },
         "callersLookAlike": {
           "title": "Todos os dispositivos parecem ter o mesmo endereço",
-          "message": "O Docker repassa cada visitante como {address}, então o Home Screens não consegue diferenciar um dispositivo do outro. Uma lista aqui deixaria todos entrarem ou ninguém. Para usar esses limites, rode o contêiner na rede do próprio computador ou coloque um proxy na frente e informe-o em HS_TRUSTED_PROXIES."
+          "message": "O Docker repassa cada visitante como {address}, então o Home Screens não consegue diferenciar um dispositivo do outro. Uma lista aqui deixaria todo mundo entrar ou barraria todo mundo. Para usar esses limites, rode o contêiner na rede do próprio computador ou coloque um proxy na frente e informe-o em HS_TRUSTED_PROXIES."
         },
         "dockerCheck": "Confira se este é mesmo o endereço do seu dispositivo. Algumas instalações do Docker repassam todos os visitantes com o mesmo endereço, e aí esses limites não conseguem diferenciar um dispositivo do outro."
       },
@@ -2844,7 +2844,7 @@
       "viewport": "Área visível",
       "browser": "Navegador",
       "notChromium": "Outro navegador",
-      "oldBrowserNote": "O navegador desta tela é antigo, então algumas coisas podem aparecer erradas. O navegador da própria TV não pode ser atualizado.",
+      "oldBrowserNote": "O navegador deste display é antigo, então algumas coisas podem não aparecer direito. O navegador da própria TV não pode ser atualizado.",
       "oldBrowserWhatToDo": "O que fazer",
       "lastSeen": "Visto por último",
       "timeAgo": "há {age}",
@@ -2859,7 +2859,7 @@
       "noBrowserStats": "As informações do navegador vêm do próprio display. Nenhum display está conectado agora.",
       "noBrowserStatsForName": "As informações do navegador vêm do próprio display. O display {name} não está conectado agora.",
       "description": "Como estão seus displays e este aparelho agora.",
-      "lastSeenAway": "Visto por último há {age}, em {screen}. Confira se o painel está ligado e na rede Wi-Fi de casa."
+      "lastSeenAway": "Visto por último há {age}, na tela {screen}. Confira se o painel está ligado e na rede Wi-Fi de casa."
     },
     "displaysIndex": {
       "breadcrumb": "Displays",
@@ -2868,7 +2868,7 @@
         "one": "{count} display nesta casa",
         "other": "{count} displays nesta casa"
       },
-      "emptyLead": "Tem outra tela em outro cômodo? Adicione aqui e dê a ela as próprias telas. Seu painel mantém tudo o que tem agora.",
+      "emptyLead": "Tem outro display em outro cômodo? Adicione aqui e dê a ele as próprias telas. Seu painel mantém tudo o que tem agora.",
       "populatedDescriptionPrefix": "Clique em um display para editar suas próprias configurações. Todo o resto usa os ",
       "populatedDescriptionSuffix": " compartilhados.",
       "defaultsLink": "Padrões",
@@ -3060,23 +3060,23 @@
     },
     "touchAll": {
       "title": "Toque",
-      "titleDisplay": "Toque neste painel",
+      "titleDisplay": "Toque deste display",
       "help": "Para uma tela sensível ao toque. Liga ou desliga de uma vez todos os toques, deslizes e botões na tela, ou uma tela ou uma opção por vez na lista abaixo.",
-      "helpDisplay": "Liga ou desliga todos os toques, deslizes e botões na tela, só nas telas deste painel: de uma vez, ou uma tela ou uma opção por vez na lista abaixo.",
+      "helpDisplay": "Liga ou desliga todos os toques, deslizes e botões na tela, só nas telas deste display: de uma vez, ou uma tela ou uma opção por vez na lista abaixo.",
       "allOn": "Tudo ligado",
       "allOff": "Tudo desligado",
       "stateOn": "Ligado em tudo",
       "stateOff": "Desligado em tudo",
       "stateSome": "Ligado em parte",
-      "stateOnDisplay": "Tudo ligado neste painel",
-      "stateOffDisplay": "Tudo desligado neste painel",
+      "stateOnDisplay": "Tudo ligado neste display",
+      "stateOffDisplay": "Tudo desligado neste display",
       "stateNone": "Nada aqui usa o toque ainda",
       "count": "{on} de {total} opções de toque estão ligadas.",
       "newCardsOff": "Módulos novos começam com o toque desligado.",
       "valueOn": "Ligado",
       "valueOff": "Desligado",
-      "onTitle": "Ligar todo o toque?",
-      "offTitle": "Desligar todo o toque?",
+      "onTitle": "Ligar o toque em tudo?",
+      "offTitle": "Desligar o toque em tudo?",
       "onBody": "Isso liga todas as opções de toque em todas as telas, inclusive as que você desligou de propósito. Para manter algo desligado, desligue de novo depois nas configurações desse módulo.",
       "onBodyDisplay": "Isso liga todas as opções de toque em todas as telas de {name}, inclusive as que você desligou de propósito. Para manter algo desligado, desligue de novo depois nas configurações desse módulo.",
       "offBody": "Isso desliga todas as opções de toque em todas as telas. Para voltar a usar algo com o toque, ligue de novo aqui ou nas configurações desse módulo.",
@@ -3084,25 +3084,25 @@
       "areas": {
         "screens": "Deslizar e pausar as telas",
         "tap": "Tocar no painel: fotos, listas e tarefas",
-        "notes": "Notas: desenhar e escrever no painel",
+        "notes": "Recados: desenhar e escrever no painel",
         "calendar": "Calendário: tocar em um evento, trocar de visualização, adicionar eventos",
         "meals": "Refeições: receitas, lista de compras, planejamento",
         "news": "Notícias: tocar em uma notícia"
       },
       "alreadyOn": "já ligado",
       "alreadyOff": "já desligado",
-      "turnOnOne": "{count} é ligada",
-      "turnOnOther": "{count} são ligadas",
-      "turnOffOne": "{count} é desligada",
-      "turnOffOther": "{count} são desligadas",
-      "totalOnOne": "1 opção é ligada.",
-      "totalOnOther": "{count} opções são ligadas.",
-      "totalOffOne": "1 opção é desligada.",
-      "totalOffOther": "{count} opções são desligadas.",
+      "turnOnOne": "{count} será ligada",
+      "turnOnOther": "{count} serão ligadas",
+      "turnOffOne": "{count} será desligada",
+      "turnOffOther": "{count} serão desligadas",
+      "totalOnOne": "1 opção será ligada.",
+      "totalOnOther": "{count} opções serão ligadas.",
+      "totalOffOne": "1 opção será desligada.",
+      "totalOffOther": "{count} opções serão desligadas.",
       "totalOnNone": "Todas as opções já estão ligadas.",
       "totalOffNone": "Todas as opções já estão desligadas.",
       "onNote": "Para adicionar eventos pelo painel, ainda é preciso configurar isso em {place}.",
-      "offNote": "Um toque ainda acorda um painel em repouso e fecha um alerta ou um timer. Os botões de abrir, os pontos de tela e os módulos {control}, {timer} e {web} continuam respondendo ao toque.",
+      "offNote": "Um toque ainda acorda um display que está dormindo e fecha um alerta ou um timer. Os botões de abrir, os pontos de tela e os módulos {control}, {timer} e {web} continuam respondendo ao toque.",
       "confirmOn": "Ligar tudo",
       "confirmOff": "Desligar tudo",
       "toastOn": "O toque está ligado em tudo.",
@@ -3119,7 +3119,7 @@
       "filterOff": "Tudo desligado {count}",
       "filterAll": "Todas as telas {count}",
       "noScreens": "Nenhuma tela aqui.",
-      "rowDisplay": "Painel inteiro: deslizar, pausar, adicionar eventos",
+      "rowDisplay": "Display inteiro: deslizar, pausar, adicionar eventos",
       "rowCount": "{on} de {total} ligadas",
       "displayCountOne": "{on} de {total} ligadas, 1 tela",
       "displayCountOther": "{on} de {total} ligadas, {screens} telas",
@@ -3166,13 +3166,13 @@
       },
       "googleSignInBody": "Os calendários pararam de atualizar no painel.",
       "googleSignInLink": "Entrar de novo em {place}",
-      "unreachableTitle": "Não foi possível conectar ao {name}",
+      "unreachableTitle": "Não foi possível conectar com {name}",
       "unreachableBody": "Confira se está ligado e se o endereço em {place} está certo.",
       "openPlace": "Abrir {place}"
     },
     "hubScreenElsewhere": {
       "heading": "Rotação e toque",
-      "message": "Girar a imagem e alinhar o toque são configurados no dispositivo que mostra a tela, já que este hub não tem tela conectada."
+      "message": "A rotação da imagem e o alinhamento do toque são configurados no dispositivo que mostra o display, já que este hub não tem nenhuma tela conectada."
     }
   },
   "backgroundPicker": {
@@ -4248,7 +4248,7 @@
     "settingsKept": "Suas configurações e chaves salvas são mantidas.",
     "sameVersion": "Este arquivo é da mesma versão que já está instalada (v{version}). Ao atualizar, ela é trocada pela deste arquivo.",
     "olderVersion": "Este arquivo é mais antigo (v{file}) que a versão instalada (v{installed}).",
-    "installedMessage": "Plugin instalado: {name} v{version}. Adicione a uma tela pela lista de módulos."
+    "installedMessage": "Plugin instalado: {name} v{version}. Adicione-o a uma tela pela lista de módulos."
   },
   "externalUpdateModal": {
     "title": "Atualizar {id}",
@@ -4528,7 +4528,7 @@
       "pictureOnlyNear": "Só perto do evento",
       "pictureOnlyNearHelp": "A imagem preenche a tela a partir desta quantidade de dias antes do evento. Até lá, ela fica atrás desta contagem regressiva.",
       "pictureDaysBefore": "Dias antes",
-      "pictureDimming": "Escurecer a imagem",
+      "pictureDimming": "Escurecimento da imagem",
       "pictureSlidersHelp": "Estes ajustes só valem quando a imagem fica atrás da contagem regressiva.",
       "holidayBadge": "Feriado",
       "namePlaceholder": "Nome",

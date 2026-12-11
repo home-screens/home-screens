@@ -152,9 +152,9 @@
       "noRoomForPictures": "No hay espacio suficiente en Home Screens para las imágenes de esta copia de seguridad."
     },
     "storage": {
-      "cannotWrite": "Home Screens no puede guardar nada ahora mismo porque no se le deja escribir en su carpeta de datos.",
+      "cannotWrite": "Home Screens no puede guardar nada ahora mismo porque no tiene permiso para escribir en su carpeta de datos.",
       "full": "Home Screens no puede guardar nada ahora mismo porque su almacenamiento está lleno. Libera algo de espacio y volverá a guardar.",
-      "newerData": "Estos ajustes los guardó una versión más nueva de Home Screens, así que esta versión no puede cambiarlos."
+      "newerData": "Estos ajustes los guardó una versión más reciente de Home Screens, así que esta versión no puede cambiarlos."
     }
   },
   "today": "Hoy",
@@ -615,7 +615,7 @@
       "one": "Hay que volver a instalar {count} plugin. Hazlo en el ordenador: abre el editor y luego Plugins.",
       "other": "Hay que volver a instalar {count} plugins. Hazlo en el ordenador: abre el editor y luego Plugins."
     },
-    "leftOut": "Guardada, pero estos plugins eran demasiado grandes para caber: {names}. Después de restaurar habrá que volver a instalarlos."
+    "leftOut": "Copia guardada, pero estos plugins no cabían por ser demasiado grandes: {names}. Después de restaurar habrá que volver a instalarlos."
   },
   "noTimezone": {
     "title": "Aún no hay zona horaria.",
@@ -886,7 +886,7 @@
     "removeTitle": "¿Quitar «{name}»?",
     "clearTitle": "¿Vaciar «{name}»?",
     "cantUndo": "No se puede deshacer.",
-    "backupFirst": "Antes se guarda una copia en el hub. Si cambias de idea, restáurala en {place} desde un ordenador."
+    "backupFirst": "Antes se guarda una copia de seguridad en Home Screens. Si cambias de idea, restáurala en {place} desde un ordenador."
   },
   "lists": {
     "removeDoneTitle": {
@@ -916,12 +916,12 @@
     }
   },
   "hubReach": {
-    "lostSince": "No se puede conectar con Home Screens desde las {time}"
+    "lostSince": "Sin conexión con Home Screens desde las {time}"
   },
   "storageProblem": {
     "dockerFix": "Haz que las carpetas data y backgrounds pertenezcan al usuario 1000, o indica user: en tu archivo compose, y luego inicia el contenedor otra vez.",
-    "deviceFix": "Reinicia el dispositivo. Si sigue pasando, puede que la tarjeta de memoria se esté gastando.",
-    "newerDataDockerFix": "Consigue la imagen más nueva (docker compose pull y luego docker compose up -d) o vuelve a poner la copia de tu carpeta de datos de antes.",
+    "deviceFix": "Reinicia el dispositivo. Si sigue pasando, puede que la tarjeta de memoria se esté desgastando.",
+    "newerDataDockerFix": "Descarga la imagen más reciente (docker compose pull y luego docker compose up -d) o vuelve a poner la copia anterior de tu carpeta de datos.",
     "newerDataDeviceFix": "Actualiza Home Screens desde {place}.",
     "notKept": "Nada de lo que configures aquí se conservará. Este contenedor se inició sin carpeta de datos, así que todo se pierde cuando se sustituye el contenedor. Añade las carpetas data y backgrounds del archivo compose de ejemplo."
   }

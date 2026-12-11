@@ -1320,8 +1320,8 @@
       }
     },
     "undone": {
-      "notDone": "{chore} n'est plus fait pour {member}",
-      "doneAgain": "{chore} est de nouveau fait pour {member}"
+      "notDone": "{chore} : de nouveau à faire pour {member}",
+      "doneAgain": "{chore} : c'est de nouveau fait pour {member}"
     }
   },
   "sports": {
@@ -1674,8 +1674,8 @@
   },
   "common": {
     "locationNotSet": "Lieu non défini",
-    "pluginNeeded": "Cette carte a de nouveau besoin de son plugin. Ouvrez l'éditeur pour le remettre.",
-    "pluginNeededNamed": "Cette carte a de nouveau besoin de son plugin : {name}. Ouvrez l'éditeur pour le remettre.",
+    "pluginNeeded": "Il manque le plugin de cette carte. Ouvre l'éditeur pour le remettre.",
+    "pluginNeededNamed": "Il manque le plugin de cette carte : {name}. Ouvre l'éditeur pour le remettre.",
     "moduleFailed": "Cet élément n’a pas pu être affiché.",
     "setLocationLink": "Indique ton lieu",
     "setLocationInEditor": "Définis ton lieu dans l'éditeur",

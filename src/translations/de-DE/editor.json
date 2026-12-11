@@ -304,8 +304,8 @@
     "wallStatus": {
       "on": "Jetzt an der Wand",
       "notNow": "Gerade nicht an der Wand.",
-      "otherProfile": "Das Profil, das gerade läuft, lässt ihn aus.",
-      "conditional": "Jetzt an der Wand, solange die Bedingungen passen."
+      "otherProfile": "Das aktive Profil lässt ihn weg.",
+      "conditional": "Jetzt an der Wand, solange die Bedingungen zutreffen."
     },
     "openedOnlyWhen": "Seine Öffnen-Knöpfe erscheinen nur {when}.",
     "openedOnlyConditions": "Seine Öffnen-Knöpfe erscheinen nur, solange die Bedingungen unten passen.",
@@ -873,8 +873,8 @@
         "savedTo": "{filename} in deine Downloads gespeichert.",
         "picturesLabel": "Bilder in der Sicherung",
         "picturesSearchWords": "Fotos Videos Sammlung Diashow Hintergrund ZIP",
-        "notIncluded": "Andere Programme, die neben Home Screens laufen, passen nicht in eine Sicherung, zum Beispiel ein Dienst, mit dem eines deiner Plugins spricht. Sichere sie getrennt.",
-        "pluginsSize": "Deine Plugins machen jede Sicherung etwa {size} größer."
+        "notIncluded": "Andere Programme, die neben Home Screens laufen, kommen nicht mit ins Backup, zum Beispiel ein Dienst, mit dem sich eines deiner Plugins verbindet. Sichere sie getrennt.",
+        "pluginsSize": "Deine Plugins machen jedes Backup etwa {size} größer."
       },
       "backupReminder": {
         "heading": "Backup-Erinnerung",
@@ -2265,14 +2265,14 @@
       "description": "Home Screens aktuell halten und zurückgehen, wenn ein Update Ärger macht.",
       "updateElsewhere": {
         "title": "Version {version} ist bereit",
-        "line": "Diese Kopie von Home Screens läuft in Docker und wird deshalb auf dem Computer aktualisiert, auf dem Docker läuft: Hole das neue Image und starte den Container wieder. Deine Einstellungen bleiben erhalten.",
+        "line": "Home Screens läuft hier in Docker und wird deshalb auf dem Computer aktualisiert, auf dem Docker läuft: Hole das neue Image und starte den Container wieder. Deine Einstellungen bleiben erhalten.",
         "howLink": "So aktualisierst du in Docker",
         "whatsNew": "Was ist neu"
       }
     },
     "profilesPage": {
       "heading": "Profile",
-      "description": "Profile tauschen ganze Sätze von Bildschirmen aus. Soll ein einzelner Bildschirm nur an bestimmten Tagen oder zu bestimmten Zeiten erscheinen, klicke im Editor auf eine leere Stelle dieses Bildschirms und nutze Zeitplan. Wenn kein Profil aktiv ist, rotieren alle Bildschirme in der Tab-Reihenfolge.",
+      "description": "Profile tauschen ganze Gruppen von Bildschirmen aus. Soll ein einzelner Bildschirm nur an bestimmten Tagen oder zu bestimmten Zeiten erscheinen, klicke im Editor auf eine leere Stelle dieses Bildschirms und nutze „Zeitplan“. Wenn kein Profil aktiv ist, rotieren alle Bildschirme in der Tab-Reihenfolge.",
       "openEditor": "Editor öffnen",
       "displayPicker": {
         "label": "Profile bearbeiten für",
@@ -2442,8 +2442,8 @@
         "heading": "Display-Schlüssel",
         "description": "Für Home Assistant, Kurzbefehle und Lesezeichen, die ein Display ohne Passwort steuern. Deine Displays brauchen ihn nicht: Home Screens merkt sich jedes Display, sobald es hereingelassen wurde.",
         "notNeededYet": "Noch nicht nötig. Trag ihn jetzt in Home Assistant ein, dann funktioniert alles weiter, sobald du ein Passwort festlegst.",
-        "refusedFrom": "Etwas unter {address} hat {when} einen Schlüssel benutzt, der nicht passt. Gib ihm den Schlüssel oben.",
-        "refused": "Etwas hat {when} einen Schlüssel benutzt, der nicht passt. Gib ihm den Schlüssel oben.",
+        "refusedFrom": "Ein Gerät unter {address} hat {when} einen falschen Schlüssel benutzt. Trag dort den Schlüssel von oben ein.",
+        "refused": "Ein Gerät hat {when} einen falschen Schlüssel benutzt. Trag dort den Schlüssel von oben ein.",
         "reveal": "Anzeigen",
         "hide": "Verbergen",
         "copy": "Kopieren",
@@ -2498,9 +2498,9 @@
           "title": "Das sperrt auch den Bildschirm, der an Home Screens angeschlossen ist",
           "body": "Dieser Bildschirm öffnet das Wanddisplay von {address} aus, und das steht nicht auf der Liste. {address} hinzufügen, damit er weiter funktioniert?",
           "addAndSave": "Hinzufügen und speichern",
-          "saveWithout": "Ohne speichern",
+          "saveWithout": "Ohne diese Adresse speichern",
           "leftOutTitle": "Der Bildschirm an Home Screens kann das Wanddisplay nicht öffnen",
-          "leftOutBody": "Nur diese Netzwerke zulassen sperrt ihn aus, weil {address} nicht auf der Liste steht. Füge {address} hinzu, dann zeigt er das Wanddisplay wieder."
+          "leftOutBody": "„Nur diese Netzwerke zulassen“ sperrt ihn aus, weil {address} nicht auf der Liste steht. Füge {address} hinzu, dann zeigt er das Wanddisplay wieder."
         },
         "lockedOutHintPart1": "Falls du dich aussperrst, bearbeite ",
         "lockedOutHintCode": "data/auth.json",
@@ -2518,10 +2518,10 @@
           "part1": " Home Screens ermittelt die Herkunft einer Anfrage über die Netzwerkverbindung selbst, nicht über das, was der Aufrufer mitschickt. Ein Telefon kann sich also nicht auf diese Liste reden. Etwas, das den Verkehr auf dem Weg weiterreicht, etwa ein Router mit Portweiterleitung oder ein Proxy, verdeckt allerdings das echte Gerät: Dann kommt jede Anfrage mit dieser einen Adresse an, und diese Liste passt auf alle oder auf niemanden. Steht bei „Deine IP“ auf deinem Telefon dasselbe wie hier, ist genau das der Fall."
         },
         "callersLookAlike": {
-          "title": "Jedes Gerät sieht aus wie dieselbe Adresse",
-          "message": "Docker reicht jeden Besucher als {address} weiter, deshalb kann Home Screens die Geräte nicht auseinanderhalten. Eine Liste hier würde alle hereinlassen oder alle aussperren. Um diese Grenzen zu nutzen, lass den Container im eigenen Netzwerk des Computers laufen oder setze einen Proxy davor und trage ihn in HS_TRUSTED_PROXIES ein."
+          "title": "Alle Geräte erscheinen unter derselben Adresse",
+          "message": "Docker reicht jeden Besucher als {address} weiter, deshalb kann Home Screens die Geräte nicht auseinanderhalten. Eine Liste hier würde alle hereinlassen oder alle aussperren. Um diese Beschränkungen zu nutzen, lass den Container im eigenen Netzwerk des Computers laufen oder setze einen Proxy davor und trage ihn in HS_TRUSTED_PROXIES ein."
         },
-        "dockerCheck": "Prüfe, ob das wirklich die Adresse deines Geräts ist. Manche Docker-Einrichtungen reichen jeden Besucher unter derselben Adresse weiter, und dann können diese Grenzen die Geräte nicht auseinanderhalten."
+        "dockerCheck": "Prüfe, ob das wirklich die Adresse deines Geräts ist. Manche Docker-Installationen reichen jeden Besucher unter derselben Adresse weiter, und dann können diese Beschränkungen die Geräte nicht auseinanderhalten."
       },
       "modal": {
         "setTitle": "Passwort festlegen",
@@ -2539,7 +2539,7 @@
         "disableSubmit": "Ausschalten",
         "disabling": "Wird ausgeschaltet…",
         "setExplanation": "Ein Passwort für das ganze Haus. Danach fragen die Familien-Fernbedienung und der Editor danach. Das Wanddisplay und die Aufgabenseite der Kinder funktionieren weiter ohne.",
-        "setDisplayKey": "Home Assistant, Kurzbefehle und Lesezeichen brauchen danach den Display-Schlüssel. Du findest ihn unter Erweiterter Netzwerkzugriff.",
+        "setDisplayKey": "Home Assistant, Kurzbefehle und Lesezeichen brauchen danach den Display-Schlüssel. Du findest ihn unter „Erweiterter Netzwerkzugriff“.",
         "wallsStay": {
           "one": "Dein Display muss nicht noch einmal hereingelassen werden.",
           "other": "Deine Displays müssen nicht noch einmal hereingelassen werden."
@@ -2691,7 +2691,7 @@
       },
       "awaiting": {
         "heading": "Plugins zum erneuten Installieren",
-        "help": "Deine Sicherung hat diese Plugins verwendet, konnte sie aber nicht zurückbringen. Ihre Karten bleiben leer, bis du sie installierst.",
+        "help": "In deinem Backup wurden diese Plugins verwendet, sie konnten aber nicht wiederhergestellt werden. Ihre Karten bleiben leer, bis du sie installierst.",
         "notNeeded": "Nicht nötig",
         "installFromLink": "Über den Link installieren"
       },
@@ -2844,7 +2844,7 @@
       "viewport": "Ansichtsbereich",
       "browser": "Browser",
       "notChromium": "Anderer Browser",
-      "oldBrowserNote": "Der Browser dieses Bildschirms ist alt, deshalb sieht manches vielleicht falsch aus. Der eigene Browser eines Fernsehers lässt sich nicht aktualisieren.",
+      "oldBrowserNote": "Der Browser dieses Displays ist alt, deshalb sieht manches vielleicht falsch aus. Der eingebaute Browser eines Fernsehers lässt sich nicht aktualisieren.",
       "oldBrowserWhatToDo": "Was du tun kannst",
       "lastSeen": "Zuletzt gesehen",
       "timeAgo": "vor {age}",
@@ -2859,7 +2859,7 @@
       "noBrowserStats": "Browser-Informationen kommen direkt vom Display. Gerade ist kein Display verbunden.",
       "noBrowserStatsForName": "Browser-Informationen kommen direkt vom Display. Das Display „{name}“ ist gerade nicht verbunden.",
       "description": "Wie es deinen Displays und diesem Gerät gerade geht.",
-      "lastSeenAway": "Zuletzt vor {age} gesehen, auf {screen}. Prüf, ob das Display eingeschaltet und im WLAN zu Hause ist."
+      "lastSeenAway": "Zuletzt vor {age} gesehen, auf dem Bildschirm „{screen}“. Prüf, ob das Display eingeschaltet und mit dem WLAN zu Hause verbunden ist."
     },
     "displaysIndex": {
       "breadcrumb": "Displays",
@@ -2868,7 +2868,7 @@
         "one": "{count} Display in diesem Zuhause",
         "other": "{count} Displays in diesem Zuhause"
       },
-      "emptyLead": "Noch ein Bildschirm in einem anderen Zimmer? Füge ihn hier hinzu und gib ihm eigene Bildschirme. Deine Wand behält alles, was sie jetzt hat.",
+      "emptyLead": "Noch ein Display in einem anderen Zimmer? Füge es hier hinzu und gib ihm eigene Bildschirme. Dein bisheriges Display behält alles, was es jetzt hat.",
       "populatedDescriptionPrefix": "Klick auf ein Display, um seine eigenen Einstellungen zu bearbeiten. Alles andere verwendet die gemeinsamen ",
       "populatedDescriptionSuffix": ".",
       "defaultsLink": "Standardwerte",
@@ -2957,7 +2957,7 @@
     },
     "automationPage": {
       "description": "Profile, Regeln und Live-Werte je Display.",
-      "descriptionOneWall": "Profile, Regeln und Live-Werte für deine Wand.",
+      "descriptionOneWall": "Profile, Regeln und Live-Werte für dein Display.",
       "displayPicker": {
         "label": "Automatisierung bearbeiten für",
         "optionLabel": "{name} ({id})",
@@ -3061,8 +3061,8 @@
     "touchAll": {
       "title": "Touch-Bedienung",
       "titleDisplay": "Touch an diesem Display",
-      "help": "Für einen Touchscreen. Schaltet jedes Tippen, Wischen und jeden Knopf auf dem Bildschirm auf einmal ein oder aus, oder in der Liste unten einen Bildschirm oder einen Schalter nach dem anderen.",
-      "helpDisplay": "Schaltet jedes Tippen, Wischen und jeden Knopf auf dem Bildschirm ein oder aus, nur auf den Bildschirmen dieses Displays: auf einmal, oder in der Liste unten einen Bildschirm oder einen Schalter nach dem anderen.",
+      "help": "Für einen Touchscreen. Schaltet Tippen, Wischen und alle Knöpfe auf dem Bildschirm auf einmal ein oder aus, oder in der Liste unten einzeln pro Bildschirm oder Schalter.",
+      "helpDisplay": "Schaltet Tippen, Wischen und alle Knöpfe nur auf den Bildschirmen dieses Displays ein oder aus: auf einmal oder in der Liste unten einzeln pro Bildschirm oder Schalter.",
       "allOn": "Alles an",
       "allOff": "Alles aus",
       "stateOn": "Überall an",
@@ -3071,22 +3071,22 @@
       "stateOnDisplay": "Auf diesem Display ist alles an",
       "stateOffDisplay": "Auf diesem Display ist alles aus",
       "stateNone": "Hier reagiert noch nichts auf Touch",
-      "count": "{on} von {total} Touch-Schaltern sind an.",
-      "newCardsOff": "Neue Module starten mit Touch aus.",
+      "count": "Eingeschaltet: {on} von {total} Touch-Schaltern.",
+      "newCardsOff": "Bei neuen Modulen ist Touch zunächst aus.",
       "valueOn": "An",
       "valueOff": "Aus",
       "onTitle": "Touch überall einschalten?",
       "offTitle": "Touch überall ausschalten?",
-      "onBody": "Das schaltet jeden Touch-Schalter auf allen Bildschirmen ein, auch die, die du absichtlich ausgeschaltet hast. Soll etwas aus bleiben, schalte es danach in den Einstellungen des Moduls wieder aus.",
-      "onBodyDisplay": "Das schaltet jeden Touch-Schalter auf allen Bildschirmen von {name} ein, auch die, die du absichtlich ausgeschaltet hast. Soll etwas aus bleiben, schalte es danach in den Einstellungen des Moduls wieder aus.",
-      "offBody": "Das schaltet jeden Touch-Schalter auf allen Bildschirmen aus. Soll etwas wieder per Touch gehen, schalte es hier oder in den Einstellungen des Moduls wieder ein.",
-      "offBodyDisplay": "Das schaltet jeden Touch-Schalter auf allen Bildschirmen von {name} aus. Soll etwas wieder per Touch gehen, schalte es hier oder in den Einstellungen des Moduls wieder ein.",
+      "onBody": "Das schaltet alle Touch-Schalter auf allen Bildschirmen ein, auch die, die du absichtlich ausgeschaltet hast. Soll etwas ausgeschaltet bleiben, schalte es danach in den Einstellungen des Moduls wieder aus.",
+      "onBodyDisplay": "Das schaltet alle Touch-Schalter auf allen Bildschirmen des Displays „{name}“ ein, auch die, die du absichtlich ausgeschaltet hast. Soll etwas ausgeschaltet bleiben, schalte es danach in den Einstellungen des Moduls wieder aus.",
+      "offBody": "Das schaltet alle Touch-Schalter auf allen Bildschirmen aus. Soll sich etwas wieder per Touch bedienen lassen, schalte es hier oder in den Einstellungen des Moduls wieder ein.",
+      "offBodyDisplay": "Das schaltet alle Touch-Schalter auf allen Bildschirmen des Displays „{name}“ aus. Soll sich etwas wieder per Touch bedienen lassen, schalte es hier oder in den Einstellungen des Moduls wieder ein.",
       "areas": {
-        "screens": "Bildschirme wischen und anhalten",
+        "screens": "Bildschirme per Wischen wechseln und anhalten",
         "tap": "Am Display antippen: Fotos, Listen und Aufgaben",
         "notes": "Notizen: am Display malen und schreiben",
         "calendar": "Kalender: Termin antippen, Ansicht wechseln, Termine hinzufügen",
-        "meals": "Mahlzeiten: Rezepte, Einkaufsliste, Planung",
+        "meals": "Mahlzeiten: Rezepte, Einkäufe abhaken, Planung",
         "news": "Nachrichten: Meldung antippen"
       },
       "alreadyOn": "schon an",
@@ -3101,14 +3101,14 @@
       "totalOffOther": "{count} Schalter werden ausgeschaltet.",
       "totalOnNone": "Alle Schalter sind schon an.",
       "totalOffNone": "Alle Schalter sind schon aus.",
-      "onNote": "Damit das Display Termine hinzufügen kann, muss das Hinzufügen weiterhin unter {place} eingerichtet sein.",
-      "offNote": "Eine Berührung weckt weiterhin ein schlafendes Display und schließt einen Hinweis oder einen Timer. Öffnen-Knöpfe, die Bildschirmpunkte und die Module {control}, {timer} und {web} reagieren weiter auf Tippen.",
+      "onNote": "Damit man an der Wand Termine hinzufügen kann, muss außerdem unter {place} „Termine hinzufügen“ eingerichtet sein.",
+      "offNote": "Eine Berührung weckt weiterhin ein schlafendes Display und schließt einen Hinweis oder einen Timer. Öffnen-Knöpfe, die Punkte unten am Bildschirm und die Module {control}, {timer} und {web} reagieren weiter auf Tippen.",
       "confirmOn": "Alles einschalten",
       "confirmOff": "Alles ausschalten",
       "toastOn": "Touch ist überall an.",
       "toastOff": "Touch ist überall aus.",
-      "toastOnDisplay": "Touch ist auf {name} an.",
-      "toastOffDisplay": "Touch ist auf {name} aus.",
+      "toastOnDisplay": "Touch für „{name}“ ist an.",
+      "toastOffDisplay": "Touch für „{name}“ ist aus.",
       "changedOne": "1 Schalter geändert.",
       "changedOther": "{count} Schalter geändert.",
       "undo": "Rückgängig",
@@ -3167,7 +3167,7 @@
       "googleSignInBody": "Die Kalender werden auf dem Display nicht mehr aktualisiert.",
       "googleSignInLink": "Unter {place} neu anmelden",
       "unreachableTitle": "{name} ist nicht erreichbar",
-      "unreachableBody": "Prüf, ob es eingeschaltet ist und die Adresse unter {place} stimmt.",
+      "unreachableBody": "Prüf, ob der Server eingeschaltet ist und die Adresse unter {place} stimmt.",
       "openPlace": "{place} öffnen"
     },
     "hubScreenElsewhere": {
@@ -4528,7 +4528,7 @@
       "pictureOnlyNear": "Nur kurz vor dem Ereignis",
       "pictureOnlyNearHelp": "Das Bild füllt den Bildschirm ab so vielen Tagen vor dem Ereignis. Bis dahin bleibt es hinter diesem Countdown.",
       "pictureDaysBefore": "Tage vorher",
-      "pictureDimming": "Bild abdunkeln",
+      "pictureDimming": "Abdunkeln",
       "pictureSlidersHelp": "Diese Regler wirken nur, solange das Bild hinter dem Countdown liegt.",
       "holidayBadge": "Feiertag",
       "namePlaceholder": "Name",
@@ -6335,7 +6335,7 @@
       "connected": "Verbunden",
       "connectedWithVersion": "Verbunden (v{version})",
       "apiKeyInvalid": "API-Schlüssel ungültig",
-      "cannotReachServer": "Immich ist nicht erreichbar. Prüf, ob es eingeschaltet ist und die Adresse unter {place} stimmt.",
+      "cannotReachServer": "Immich ist nicht erreichbar. Prüf, ob der Server eingeschaltet ist und die Adresse unter {place} stimmt.",
       "retry": "Erneut versuchen",
       "album": "Album",
       "anyAlbum": "Beliebiges Album",

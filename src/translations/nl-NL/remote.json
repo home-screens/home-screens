@@ -749,7 +749,7 @@
         "confirmTitle": "Home Screens opnieuw starten?",
         "confirmBody": "De muur gaat even op zwart en deze afstandsbediening maakt over ongeveer 20 seconden weer verbinding.",
         "confirmButton": "Opnieuw starten",
-        "dockerDescription": "Duurt een paar seconden. Docker start het weer."
+        "dockerDescription": "Duurt een paar seconden. Docker start Home Screens daarna opnieuw."
       },
       "reboot": {
         "label": "Alles opnieuw opstarten",
@@ -1554,8 +1554,8 @@
       "repeatsNote": "{title} komt vaker terug. Als je opslaat, kies je: alleen deze dag of elke keer.",
       "noCalendars": "Er is nog geen agenda waar nieuwe afspraken in kunnen. Kies er een paar bij {place}."
     },
-    "troubleSignInTitle": "Google Agenda heeft een nieuwe login nodig",
-    "troubleSignInBody": "De afspraken worden hier en op de muur niet meer bijgewerkt. Log op een computer opnieuw in bij {place}. Dagnotities werken gewoon zoals altijd.",
+    "troubleSignInTitle": "Opnieuw aanmelden bij Google Agenda",
+    "troubleSignInBody": "De afspraken worden hier en op de muur niet meer bijgewerkt. Meld je op een computer opnieuw aan via {place}. Dagnotities werken gewoon zoals altijd.",
     "troubleOneTitle": "{name} wordt niet bijgewerkt",
     "troubleSomeTitle": "Sommige agenda's worden niet bijgewerkt",
     "troubleFailingBody": "Sommige afspraken kunnen hier en op de muur ontbreken. Home Screens blijft het proberen."
@@ -1576,7 +1576,7 @@
     "save": "Code opslaan",
     "problem": {
       "format": "Gebruik vier cijfers.",
-      "mismatch": "De codes zijn niet gelijk."
+      "mismatch": "De codes komen niet overeen."
     },
     "saved": "Volwassenencode opgeslagen",
     "nudge": "Kinderen kunnen op de muur tickets uitgeven zonder te vragen. Een volwassenencode voorkomt dat.",

@@ -774,8 +774,8 @@
       }
     },
     "grownUpCode": {
-      "on": "Activé. Le mur le demande avant de dépenser des tickets.",
-      "off": "Désactivé. Choisis-en un pour que le mur demande avant de dépenser des tickets."
+      "on": "Activé. Le mur le demande avant qu'on dépense des tickets.",
+      "off": "Désactivé. Choisis-en un pour que le mur le demande avant qu'on dépense des tickets."
     }
   },
   "photosTab": {
@@ -1115,7 +1115,7 @@
     "empty": {
       "title": "Rien sur cette liste pour le moment",
       "body": "Tape la première chose ci-dessous. Chaque ajout apparaît sur le mur quelques secondes plus tard.",
-      "bodyNotOnWall": "Cette liste n'est pas encore sur le mur. Pour l'y afficher, choisis-la pour la liste de tâches depuis un ordinateur."
+      "bodyNotOnWall": "Cette liste n'est pas encore sur le mur. Pour l'y afficher, choisis-la pour une carte Liste de tâches, depuis un ordinateur."
     },
     "allDone": {
       "title": "Tout est fait",
@@ -1570,12 +1570,12 @@
   "grownUpCode": {
     "setTitle": "Définir un code parental",
     "changeTitle": "Changer le code parental",
-    "explain": "Quatre chiffres que le mur demande avant de dépenser des tickets, pour qu'un enfant ne les dépense pas tout seul. Ce qu'il protège d'autre se choisit sur un ordinateur.",
+    "explain": "Quatre chiffres que le mur demande avant qu'on dépense des tickets, pour qu'un enfant ne les dépense pas tout seul. Ce que le code protège d'autre se choisit sur un ordinateur.",
     "codeLabel": "Quatre chiffres",
     "againLabel": "Les mêmes chiffres",
     "save": "Enregistrer le code",
     "problem": {
-      "format": "Utilisez quatre chiffres.",
+      "format": "Utilise quatre chiffres.",
       "mismatch": "Les codes ne correspondent pas."
     },
     "saved": "Code parental enregistré",

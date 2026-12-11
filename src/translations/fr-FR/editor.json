@@ -12,7 +12,7 @@
     "languageLabel": "Langue",
     "languageHelp": "Choisissez la langue utilisée dans l'éditeur, sur tous les affichages et sur /remote.",
     "moreOptions": "Plus d'options",
-    "formattingLocaleLabel": "Locale de formatage",
+    "formattingLocaleLabel": "Format régional",
     "formattingLocaleHelp": "Change seulement la façon d'écrire les dates, les heures et les nombres. Tout le reste s'affiche dans votre langue.",
     "formattingLocaleSameAsLanguage": "Identique à la langue",
     "timeFormatLabel": "Format de l'heure",
@@ -94,7 +94,7 @@
         "keepMine": "Garder les miennes"
       },
       "savedToDisplay": "Enregistré sur {name}",
-      "savedOnWall": "Enregistré. Sur le mur dans quelques secondes."
+      "savedOnWall": "Enregistré. Visible sur le mur d'ici quelques secondes."
     },
     "loadError": {
       "title": "Home Screens n'a pas pu ouvrir votre configuration enregistrée",
@@ -304,7 +304,7 @@
     "wallStatus": {
       "on": "Sur le mur en ce moment",
       "notNow": "Pas sur le mur pour l’instant.",
-      "otherProfile": "Le profil affiché en ce moment ne le contient pas.",
+      "otherProfile": "Le profil actif en ce moment ne l'inclut pas.",
       "conditional": "Sur le mur en ce moment tant que ses conditions sont remplies."
     },
     "openedOnlyWhen": "Ses boutons d’ouverture n’apparaissent que {when}.",
@@ -2024,7 +2024,7 @@
       "description": "Le Wi-Fi et l'adresse réseau qu'utilise cet appareil.",
       "setElsewhere": {
         "message": "Le Wi-Fi, l'adresse réseau et le nom de l'appareil appartiennent à l'ordinateur qui fait tourner Docker. Ils se règlent là-bas et non ici.",
-        "address": "Les écrans joignent Home Screens à l'adresse de cet ordinateur, sur le port que vous avez choisi pour le conteneur."
+        "address": "Les affichages se connectent à Home Screens à l'adresse de cet ordinateur, sur le port que vous avez choisi pour le conteneur."
       }
     },
     "mealsPage": {
@@ -2265,14 +2265,14 @@
       "description": "Gardez Home Screens à jour, et revenez en arrière si une mise à jour pose problème.",
       "updateElsewhere": {
         "title": "La version {version} est prête",
-        "line": "Cette copie de Home Screens tourne dans Docker, elle se met donc à jour depuis l'ordinateur qui fait tourner Docker : récupérez la nouvelle image et relancez le conteneur. Vos réglages sont conservés.",
+        "line": "Cette installation de Home Screens fonctionne dans Docker, elle se met donc à jour depuis l'ordinateur qui fait tourner Docker : récupérez la nouvelle image et relancez le conteneur. Vos réglages sont conservés.",
         "howLink": "Comment mettre à jour dans Docker",
         "whatsNew": "Nouveautés"
       }
     },
     "profilesPage": {
       "heading": "Profils",
-      "description": "Les profils échangent des ensembles entiers d’écrans. Pour n’afficher qu’un écran certains jours ou à certaines heures, cliquez sur un endroit vide de cet écran dans l’éditeur et utilisez Planification. Quand aucun profil n'est actif, tous les écrans tournent dans l'ordre des onglets.",
+      "description": "Les profils permettent de passer d’un ensemble d’écrans à un autre. Pour n’afficher un écran que certains jours ou à certaines heures, cliquez sur un endroit vide de cet écran dans l’éditeur et utilisez Planification. Quand aucun profil n’est actif, tous les écrans tournent dans l’ordre des onglets.",
       "openEditor": "Ouvrir l’éditeur",
       "displayPicker": {
         "label": "Modifier les profils pour",
@@ -2498,9 +2498,9 @@
           "title": "Cela bloque aussi l'écran branché sur Home Screens",
           "body": "Cet écran ouvre le mur depuis {address}, qui n'est pas dans la liste. Ajouter {address} pour qu'il continue de fonctionner ?",
           "addAndSave": "Ajouter et enregistrer",
-          "saveWithout": "Enregistrer sans",
+          "saveWithout": "Enregistrer sans l'ajouter",
           "leftOutTitle": "L'écran branché sur Home Screens ne peut pas ouvrir le mur",
-          "leftOutBody": "N'autoriser que ces réseaux le bloque, car {address} n'est pas dans la liste. Ajoutez {address} pour qu'il affiche de nouveau le mur."
+          "leftOutBody": "Le réglage « N’autoriser que ces réseaux » le bloque, car {address} n'est pas dans la liste. Ajoutez {address} pour qu'il affiche de nouveau le mur."
         },
         "lockedOutHintPart1": "Si vous vous retrouvez bloqué, modifiez ",
         "lockedOutHintCode": "data/auth.json",
@@ -2691,7 +2691,7 @@
       },
       "awaiting": {
         "heading": "Plugins à réinstaller",
-        "help": "Votre sauvegarde utilisait ces plugins, mais n'a pas pu les ramener. Leurs cartes restent vides tant que vous ne les installez pas.",
+        "help": "Votre sauvegarde utilisait ces plugins, mais n'a pas pu les restaurer. Leurs cartes restent vides tant que vous ne les installez pas.",
         "notNeeded": "Pas besoin",
         "installFromLink": "Installer depuis son lien"
       },
@@ -2859,7 +2859,7 @@
       "noBrowserStats": "Les informations sur le navigateur viennent de l’affichage lui-même. Aucun affichage n’est connecté pour l’instant.",
       "noBrowserStatsForName": "Les informations sur le navigateur viennent de l’affichage lui-même. L’affichage {name} n’est pas connecté pour l’instant.",
       "description": "L'état de vos affichages et de cet appareil en ce moment.",
-      "lastSeenAway": "Vu pour la dernière fois il y a {age}, sur {screen}. Vérifiez que le mur est allumé et connecté au Wi-Fi de la maison."
+      "lastSeenAway": "Vu pour la dernière fois il y a {age}, sur l'écran {screen}. Vérifiez que le mur est allumé et connecté au Wi-Fi de la maison."
     },
     "displaysIndex": {
       "breadcrumb": "Affichages",
@@ -2868,7 +2868,7 @@
         "one": "{count} affichage dans ce foyer",
         "other": "{count} affichages dans ce foyer"
       },
-      "emptyLead": "Vous avez un autre écran dans une autre pièce ? Ajoutez-le ici et donnez-lui ses propres écrans. Votre mur garde tout ce qu’il a aujourd’hui.",
+      "emptyLead": "Vous avez une télé ou un moniteur dans une autre pièce ? Ajoutez-le ici et donnez-lui ses propres écrans. Votre mur garde tout ce qu’il a aujourd’hui.",
       "populatedDescriptionPrefix": "Cliquez sur un affichage pour modifier ses propres paramètres. Tout le reste utilise les ",
       "populatedDescriptionSuffix": " partagés.",
       "defaultsLink": "Valeurs par défaut",
@@ -2880,7 +2880,7 @@
       "emptyBullet1Prefix": "Cliquez sur ",
       "emptyBullet1Suffix": " ci-dessus pour ajouter un nouvel affichage. Donnez-lui un nom, une résolution et une rotation, puis concevez sa propre disposition dans l’éditeur.",
       "otherPiSummary": "Installer l’autre Raspberry Pi",
-      "otherPiHub": "Le Pi que vous avez déjà devient le hub : il fait tourner Home Screens et alimente tous les affichages. L’autre Pi n’a qu’une page à afficher, un petit modèle bon marché suffit donc.",
+      "otherPiHub": "Le Pi que vous avez déjà devient le hub : il fait tourner Home Screens et pilote tous les affichages. L’autre Pi n’a qu’une page à afficher, un petit modèle bon marché suffit donc.",
       "emptyBullet2": "Installez l’autre Pi avec {command}. Une fois démarré, il apparaîtra ci-dessous comme un {label}, et un clic l’ajoute.",
       "unadoptedLabel": "affichage en attente d’ajout",
       "unadoptedWaiting": {
@@ -3060,33 +3060,33 @@
     },
     "touchAll": {
       "title": "Tactile",
-      "titleDisplay": "Tactile sur ce mur",
+      "titleDisplay": "Tactile sur cet affichage",
       "help": "Pour un écran tactile. Active ou désactive d'un seul coup tous les appuis, balayages et boutons à l'écran, ou bien un écran ou un réglage à la fois dans la liste ci-dessous.",
-      "helpDisplay": "Active ou désactive tous les appuis, balayages et boutons à l'écran, uniquement sur les écrans de ce mur : d'un seul coup, ou bien un écran ou un réglage à la fois dans la liste ci-dessous.",
+      "helpDisplay": "Active ou désactive tous les appuis, balayages et boutons à l'écran, uniquement sur les écrans de cet affichage : d'un seul coup, ou bien un écran ou un réglage à la fois dans la liste ci-dessous.",
       "allOn": "Tout activer",
       "allOff": "Tout désactiver",
       "stateOn": "Activé partout",
       "stateOff": "Désactivé partout",
       "stateSome": "Activé en partie",
-      "stateOnDisplay": "Tout est activé sur ce mur",
-      "stateOffDisplay": "Tout est désactivé sur ce mur",
+      "stateOnDisplay": "Tout est activé sur cet affichage",
+      "stateOffDisplay": "Tout est désactivé sur cet affichage",
       "stateNone": "Rien ici n'utilise encore le tactile",
-      "count": "{on} réglages tactiles sur {total} sont activés.",
+      "count": "Réglages tactiles activés : {on} sur {total}.",
       "newCardsOff": "Les nouveaux modules commencent avec le tactile désactivé.",
       "valueOn": "Activé",
       "valueOff": "Désactivé",
       "onTitle": "Activer tout le tactile ?",
       "offTitle": "Désactiver tout le tactile ?",
       "onBody": "Cela active tous les réglages tactiles sur tous les écrans, y compris ceux que vous aviez désactivés exprès. Pour garder quelque chose désactivé, désactivez-le de nouveau ensuite dans les réglages de ce module.",
-      "onBodyDisplay": "Cela active tous les réglages tactiles sur tous les écrans de {name}, y compris ceux que vous aviez désactivés exprès. Pour garder quelque chose désactivé, désactivez-le de nouveau ensuite dans les réglages de ce module.",
+      "onBodyDisplay": "Cela active tous les réglages tactiles sur tous les écrans de l'affichage {name}, y compris ceux que vous aviez désactivés exprès. Pour garder quelque chose désactivé, désactivez-le de nouveau ensuite dans les réglages de ce module.",
       "offBody": "Cela désactive tous les réglages tactiles sur tous les écrans. Pour réutiliser quelque chose au doigt, réactivez-le ici ou dans les réglages de ce module.",
-      "offBodyDisplay": "Cela désactive tous les réglages tactiles sur tous les écrans de {name}. Pour réutiliser quelque chose au doigt, réactivez-le ici ou dans les réglages de ce module.",
+      "offBodyDisplay": "Cela désactive tous les réglages tactiles sur tous les écrans de l'affichage {name}. Pour réutiliser quelque chose au doigt, réactivez-le ici ou dans les réglages de ce module.",
       "areas": {
         "screens": "Balayer et mettre en pause les écrans",
         "tap": "Tactile sur le mur : photos, listes et tâches",
         "notes": "Notes : dessiner et écrire sur le mur",
         "calendar": "Calendrier : toucher un événement, changer de vue, ajouter des événements",
-        "meals": "Repas : recettes, liste de courses, planification",
+        "meals": "Repas : recettes, courses à cocher, planification",
         "news": "Actualités : toucher un article"
       },
       "alreadyOn": "déjà activé",
@@ -3101,7 +3101,7 @@
       "totalOffOther": "{count} réglages se désactivent.",
       "totalOnNone": "Tous les réglages sont déjà activés.",
       "totalOffNone": "Tous les réglages sont déjà désactivés.",
-      "onNote": "Pour ajouter des événements depuis le mur, il faut toujours l'avoir configuré dans {place}.",
+      "onNote": "Pour ajouter des événements depuis le mur, l'ajout doit aussi être configuré dans {place}.",
       "offNote": "Un toucher réveille toujours un écran en veille et ferme une alerte ou un minuteur. Les boutons d'ouverture, les points d'écran et les modules {control}, {timer} et {web} répondent toujours au toucher.",
       "confirmOn": "Tout activer",
       "confirmOff": "Tout désactiver",
@@ -3119,7 +3119,7 @@
       "filterOff": "Tout désactivé {count}",
       "filterAll": "Tous les écrans {count}",
       "noScreens": "Aucun écran ici.",
-      "rowDisplay": "Tout le mur : balayer, mettre en pause, ajouter des événements",
+      "rowDisplay": "Tout l'affichage : balayer, mettre en pause, ajouter des événements",
       "rowCount": "{on} sur {total} activés",
       "displayCountOne": "{on} sur {total} activés, 1 écran",
       "displayCountOther": "{on} sur {total} activés, {screens} écrans",
@@ -3167,12 +3167,12 @@
       "googleSignInBody": "Ses calendriers ne se mettent plus à jour sur le mur.",
       "googleSignInLink": "Se reconnecter dans {place}",
       "unreachableTitle": "Impossible de joindre {name}",
-      "unreachableBody": "Vérifiez qu'il est allumé et que son adresse dans {place} est correcte.",
+      "unreachableBody": "Vérifiez que le serveur est allumé et que son adresse dans {place} est correcte.",
       "openPlace": "Ouvrir {place}"
     },
     "hubScreenElsewhere": {
       "heading": "Rotation et tactile",
-      "message": "La rotation de l'image et l'alignement du tactile se règlent sur l'appareil qui affiche l'écran, car aucun écran n'est branché sur ce hub."
+      "message": "La rotation de l'image et l'alignement du tactile se règlent sur l'appareil qui montre cet affichage, car aucun écran n'est branché sur ce hub."
     }
   },
   "backgroundPicker": {

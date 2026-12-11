@@ -1115,7 +1115,7 @@
     "empty": {
       "title": "Noch nichts auf dieser Liste",
       "body": "Tippe unten das Erste ein. Alles, was du hinzufügst, erscheint ein paar Sekunden später an der Wand.",
-      "bodyNotOnWall": "Diese Liste ist noch nicht an der Wand. Wähle sie am Computer für die Aufgabenliste aus, damit sie dort zu sehen ist."
+      "bodyNotOnWall": "Diese Liste ist noch nicht an der Wand. Damit sie dort erscheint, wähle sie am Computer für eine Aufgabenlisten-Karte aus."
     },
     "allDone": {
       "title": "Alles erledigt",
@@ -1556,7 +1556,7 @@
     },
     "troubleSignInTitle": "Google Kalender braucht eine neue Anmeldung",
     "troubleSignInBody": "Die Termine werden hier und auf dem Display nicht mehr aktualisiert. Melde dich am Computer unter {place} neu an. Tagesnotizen funktionieren wie immer.",
-    "troubleOneTitle": "{name} wird nicht aktualisiert",
+    "troubleOneTitle": "Kalender „{name}“ wird nicht aktualisiert",
     "troubleSomeTitle": "Einige Kalender werden nicht aktualisiert",
     "troubleFailingBody": "Manche Termine fehlen vielleicht hier und auf dem Display. Home Screens versucht es weiter."
   },
@@ -1570,13 +1570,13 @@
   "grownUpCode": {
     "setTitle": "Erwachsenen-Code festlegen",
     "changeTitle": "Erwachsenen-Code ändern",
-    "explain": "Vier Ziffern, nach denen das Display fragt, bevor Tickets ausgegeben werden, damit ein Kind sie nicht allein ausgeben kann. Was er sonst noch schützt, lässt sich am Computer auswählen.",
+    "explain": "Vier Ziffern, nach denen das Display fragt, bevor Tickets ausgegeben werden, damit ein Kind sie nicht allein ausgeben kann. Was der Code sonst noch schützt, lässt sich am Computer auswählen.",
     "codeLabel": "Vier Ziffern",
     "againLabel": "Code wiederholen",
     "save": "Code speichern",
     "problem": {
       "format": "Gib vier Ziffern ein.",
-      "mismatch": "Die Codes sind nicht gleich."
+      "mismatch": "Die Codes stimmen nicht überein."
     },
     "saved": "Erwachsenen-Code gespeichert",
     "nudge": "Kinder können am Display Tickets ausgeben, ohne zu fragen. Ein Erwachsenen-Code verhindert das.",

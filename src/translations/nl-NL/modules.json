@@ -1317,8 +1317,8 @@
       }
     },
     "undone": {
-      "notDone": "{chore} is niet meer gedaan voor {member}",
-      "doneAgain": "{chore} is weer gedaan voor {member}"
+      "notDone": "{chore} is niet meer afgevinkt voor {member}",
+      "doneAgain": "{chore} is weer afgevinkt voor {member}"
     }
   },
   "sports": {
@@ -1666,8 +1666,8 @@
   },
   "common": {
     "locationNotSet": "Locatie niet ingesteld",
-    "pluginNeeded": "Deze kaart heeft zijn plugin weer nodig. Open de editor om die terug te zetten.",
-    "pluginNeededNamed": "Deze kaart heeft zijn plugin weer nodig: {name}. Open de editor om die terug te zetten.",
+    "pluginNeeded": "Deze kaart mist zijn plugin. Open de editor om die terug te zetten.",
+    "pluginNeededNamed": "Deze kaart mist zijn plugin: {name}. Open de editor om die terug te zetten.",
     "moduleFailed": "Dit onderdeel kon niet worden getoond.",
     "setLocationLink": "Locatie instellen",
     "setLocationInEditor": "Stel in de editor je locatie in",
@@ -1856,7 +1856,7 @@
     "emptyImportant": "Op dit moment geen belangrijke notities.",
     "someone": "Iemand",
     "andMore": "en nog {n}",
-    "tapToRead": "Tik op een notitie om alles te lezen",
+    "tapToRead": "Tik op een notitie om hem helemaal te lezen",
     "count": {
       "one": "{count} notitie",
       "other": "{count} notities"
