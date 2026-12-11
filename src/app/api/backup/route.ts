@@ -274,7 +274,7 @@ async function countMissingPictures(): Promise<number> {
  * has already landed; a plugin that could not be placed is simply still
  * needed.
  */
-async function settlePlugins(staged: StagedPluginRestore[], entries: PluginRestoreEntry[]): Promise<PluginRestoreReport> {
+async function settlePlugins(staged: StagedPluginRestore[], entries: PluginRestoreEntry[], warnings: string[] = []): Promise<PluginRestoreReport> {
   try {
     const used = usedPluginModuleTypes(await readConfig());
     const report = await applyPluginRestore(staged, entries, used);
@@ -282,6 +282,7 @@ async function settlePlugins(staged: StagedPluginRestore[], entries: PluginResto
     return report;
   } catch (err) {
     log.warn('Restored the backup but could not put its plugins back', err);
+    warnings.push('plugins');
     await discardStagedPlugins(staged);
     return { restored: [], awaiting: [] };
   }
@@ -310,31 +311,26 @@ export const POST = withAuth(async (request: NextRequest) => {
   // A zip, staged from a computer or kept on the hub: the bundle comes out of
   // the archive, the pictures with it. A staged zip is removed once the
   // restore is over, whatever the outcome; a kept copy never is.
-  let source: { file: string; removeAfter: boolean } | null = null;
+  let hubFile: { file: string; removeAfter: boolean } | null = null;
   if (posted._archive !== undefined) {
     const staged = stagedArchivePath(posted._archive);
     if (!staged) return NextResponse.json({ error: 'That backup is no longer on the hub. Pick the file again.' }, { status: 400 });
-    source = { file: staged, removeAfter: true };
+    hubFile = { file: staged, removeAfter: true };
   } else if (posted._auto !== undefined) {
     const kept = autoBackupPath(posted._auto);
     if (!kept) return NextResponse.json({ error: 'That backup is no longer on the hub.' }, { status: 400 });
-    source = { file: kept, removeAfter: false };
+    hubFile = { file: kept, removeAfter: false };
   }
 
   try {
-    let body = posted;
-    let pictureEntries: ArchivePictureEntry[] = [];
-    let skippedEntries = 0;
-    let archive: string | null = null;
-    if (source) {
-      const read = await readRestoreSource(source.file, source.removeAfter
+    let source: RestoreSource = { bundle: posted, archive: null };
+    if (hubFile) {
+      const read = await readRestoreSource(hubFile.file, hubFile.removeAfter
         ? 'That backup is no longer on the hub. Pick the file again.'
         : 'That backup is no longer on the hub.');
       if (read instanceof NextResponse) return read;
-      body = read.bundle;
-      archive = read.archive;
-      pictureEntries = read.pictures;
-      skippedEntries = read.skipped;
+      source = read;
+      const body = source.bundle;
       if (posted._passphrase !== undefined) body._passphrase = posted._passphrase;
       // The password saved for automatic backups unlocks their keys without
       // ever leaving the hub.
@@ -344,32 +340,36 @@ export const POST = withAuth(async (request: NextRequest) => {
       }
       if (posted._withoutKeys === true) delete body.credentials;
     }
-    return await restore(request, body, archive, pictureEntries, skippedEntries);
+    return await restore(request, source);
   } finally {
-    if (source?.removeAfter) await fs.rm(source.file, { force: true }).catch(() => {});
+    if (hubFile?.removeAfter) await fs.rm(hubFile.file, { force: true }).catch(() => {});
   }
 }, 'Failed to restore backup');
+
+/**
+ * What a restore reads from: the bundle, and the zip it came out of when
+ * there is one. The zip's pictures only mean something beside the file they
+ * are read from, so the three travel together.
+ */
+interface RestoreSource {
+  bundle: RestoreBundle;
+  archive: { file: string; pictures: ArchivePictureEntry[]; skipped: number } | null;
+}
 
 /**
  * The bundle of a backup file on the hub, and the pictures beside it when it
  * is a zip. A JSON copy is read whole under the same cap a posted one has.
  */
-async function readRestoreSource(file: string, goneMessage: string): Promise<
-  { bundle: RestoreBundle; archive: string | null; pictures: ArchivePictureEntry[]; skipped: number } | NextResponse
-> {
+async function readRestoreSource(file: string, goneMessage: string): Promise<RestoreSource | NextResponse> {
   const gone = () => NextResponse.json({ error: goneMessage }, { status: 400 });
   const unrecognized = notABackup;
   let text: string;
-  let archive: string | null = null;
-  let pictures: ArchivePictureEntry[] = [];
-  let skipped = 0;
+  let archive: RestoreSource['archive'] = null;
   if (file.endsWith('.zip')) {
     const inspected = await inspectRestoreArchive(file, MAX_RESTORE_BYTES);
     if (!inspected) return gone();
     text = inspected.bundleText;
-    archive = file;
-    pictures = inspected.pictures;
-    skipped = inspected.skipped;
+    archive = { file, pictures: inspected.pictures, skipped: inspected.skipped };
   } else {
     try {
       if ((await fs.stat(file)).size > MAX_RESTORE_BYTES) return unrecognized();
@@ -385,16 +385,145 @@ async function readRestoreSource(file: string, goneMessage: string): Promise<
     return unrecognized();
   }
   if (!bundle || typeof bundle !== 'object') return unrecognized();
-  return { bundle, archive, pictures, skipped };
+  return { bundle, archive };
 }
 
-async function restore(
-  request: NextRequest,
-  body: RestoreBundle,
-  archive: string | null,
-  pictureEntries: ArchivePictureEntry[],
-  skippedEntries: number,
-): Promise<NextResponse> {
+/**
+ * Everything a restore writes before its commit: pictures under temporary
+ * names and plugin folders extracted and checked. One owner, so every way
+ * out before the commit clears all of it with the one call.
+ */
+interface StagedRestore {
+  pictures: StagedPictures | null;
+  plugins: StagedPluginRestore[];
+  /** Every plugin the backup listed, placed or not: what the restored screens may still need. */
+  pluginEntries: PluginRestoreEntry[];
+  discard(): Promise<void>;
+}
+
+/**
+ * Stage the source's pictures and plugins. Answers a 400 when the backup
+ * cannot be used; on that and on any throw, nothing staged is left behind.
+ */
+async function stageRestore(source: RestoreSource): Promise<StagedRestore | NextResponse> {
+  const staged: StagedRestore = {
+    pictures: null,
+    plugins: [],
+    pluginEntries: [],
+    async discard() {
+      if (this.pictures) await discardPictures(this.pictures.temps);
+      await discardStagedPlugins(this.plugins);
+    },
+  };
+  let ready = false;
+  try {
+    // The pictures land under temporary names before anything is committed,
+    // so a restore that fails from here on leaves no new files behind.
+    if (source.archive && source.archive.pictures.length > 0) {
+      const result = await stagePictures(source.archive.file, source.archive.pictures, source.archive.skipped);
+      if (result instanceof NextResponse) return result;
+      staged.pictures = result;
+    }
+
+    // The plugins' files are extracted and checked before anything is
+    // committed too. One that cannot be used here is not a failed restore:
+    // it is listed afterwards as a plugin to install again.
+    const parsed = source.bundle.plugins === undefined ? [] : parsePluginBackup(source.bundle.plugins);
+    if (typeof parsed === 'string') return NextResponse.json({ error: parsed }, { status: 400 });
+    for (const entry of parsed) {
+      const bytes = pluginArchiveBytes(entry);
+      const { archive: _archive, ...plain } = entry;
+      staged.pluginEntries.push(plain);
+      const placed = bytes ? await stagePluginRestore(plain, bytes) : null;
+      if (placed) staged.plugins.push(placed);
+    }
+    ready = true;
+    return staged;
+  } finally {
+    if (!ready) await staged.discard();
+  }
+}
+
+/** What the commit decided that the steps after it need. */
+interface CommittedRestore {
+  credentials: CredentialApplyResult | null;
+  bringsFirstPassword: boolean;
+  /** The backup carried the family's own icons and they were restored. */
+  withIcons: boolean;
+}
+
+/**
+ * Everything after the commit, and the answer. The backup is already
+ * restored by now, so nothing here may fail the request: a step that throws
+ * is logged, named in `warnings` and skipped, and the restore still answers
+ * with what came back. Saying "failed" about a hub that was just rewritten
+ * would send the family to restore it again.
+ */
+async function settleRestore(body: RestoreBundle, staged: StagedRestore, committed: CommittedRestore) {
+  const warnings: string[] = [];
+  const attempt = async <T>(step: string, fallback: T, run: () => T | Promise<T>): Promise<T> => {
+    try {
+      return await run();
+    } catch (err) {
+      log.warn(`Restored the backup but a step after it failed (${step})`, err);
+      warnings.push(step);
+      return fallback;
+    }
+  };
+
+  const pictures = staged.pictures;
+  if (pictures) {
+    await attempt('pictures', undefined, () => placePictures(pictures));
+    // Whatever was not renamed into place must not stay under its temporary name.
+    if (warnings.includes('pictures')) await discardPictures(pictures.temps);
+  }
+  const pluginReport = await settlePlugins(staged.plugins, staged.pluginEntries, warnings);
+  const credentials = committed.credentials;
+  if (credentials) {
+    await attempt('audit', undefined, () => audit({ action: 'credential_backup_restore', sections: credentials.applied.length, skipped: credentials.skipped }));
+  }
+  // A rebuilt hub getting its password back lets its displays back in by
+  // themselves for 30 days, as the update did; the walls file is the hub's
+  // own and never in a backup.
+  if (committed.bringsFirstPassword) {
+    await attempt('wallsWindow', undefined, async () => { await startWindowAfterRestoredPassword(); });
+  }
+  if (committed.withIcons) await sweepCustomIconFiles().catch(() => {});
+  // Restored meals, chores and screens that point at icons this device does
+  // not have show a standard picture; the family is told why. Only a backup
+  // made without its icons is to blame: one that carried them restores the
+  // library it was made with, and anything else it points at had already
+  // been removed on purpose.
+  const missingIcons = committed.withIcons ? 0 : await attempt('missingIcons', 0, async () => missingCustomIconIds(
+    BACKUP_SECTIONS.map((section) => body[section.key]),
+    new Set((await readCustomIcons()).map((icon) => icon.id)),
+  ).length);
+
+  return {
+    restored: {
+      ...Object.fromEntries(BACKUP_SECTIONS.map((section) => [section.key, body[section.key] !== undefined])),
+      customIcons: committed.withIcons,
+    },
+    missingIcons,
+    // Screens, day rules and slideshows that point at library files this
+    // hub does not hold, whether the backup was a JSON file (which never
+    // carries pictures) or a zip that left some out. The Media library
+    // page lists them.
+    missingPictures: await countMissingPictures(),
+    ...(pictures ? { pictures: pictures.report } : {}),
+    plugins: pluginReportBody(pluginReport),
+    // Present only when the bundle carried credentials. The editor needs
+    // `applied` to know whether the session it is holding just died (auth),
+    // and `skipped` to tell the user what the lockout guard held back.
+    ...(credentials ? { credentials } : {}),
+    // Present only when a step after the commit failed: its names, for
+    // anyone reading the answer. The hub's log has the reasons.
+    ...(warnings.length > 0 ? { warnings } : {}),
+  };
+}
+
+async function restore(request: NextRequest, source: RestoreSource): Promise<NextResponse> {
+  const body = source.bundle;
   // New bundle format
   if (body._type === 'home-screens-backup') {
     // Strip the transient passphrase before anything else reads the body, so
@@ -430,40 +559,16 @@ async function restore(
     const icons = body.customIcons === undefined ? null : await verifyCustomIconBackup(body.customIcons);
     if (typeof icons === 'string') return NextResponse.json({ error: icons }, { status: 400 });
 
-    // The pictures land under temporary names before anything is committed,
-    // so a restore that fails from here on leaves no new files behind.
-    let staged: StagedPictures | null = null;
-    if (archive && pictureEntries.length > 0) {
-      const result = await stagePictures(archive, pictureEntries, skippedEntries);
-      if (result instanceof NextResponse) return result;
-      staged = result;
-    }
-
-    // The plugins' files are extracted and checked before anything is
-    // committed too. One that cannot be used here is not a failed restore:
-    // it is listed afterwards as a plugin to install again.
-    const pluginEntries = body.plugins === undefined ? [] : parsePluginBackup(body.plugins);
-    if (typeof pluginEntries === 'string') {
-      if (staged) await discardPictures(staged.temps);
-      return NextResponse.json({ error: pluginEntries }, { status: 400 });
-    }
-    const stagedPlugins: StagedPluginRestore[] = [];
-    const restoreEntries: PluginRestoreEntry[] = [];
-    for (const { archive: _archive, ...entry } of pluginEntries) restoreEntries.push(entry);
-    for (const entry of pluginEntries) {
-      const bytes = pluginArchiveBytes(entry);
-      const { archive: _archive, ...plain } = entry;
-      const ready = bytes ? await stagePluginRestore(plain, bytes) : null;
-      if (ready) stagedPlugins.push(ready);
-    }
+    const staged = await stageRestore(source);
+    if (staged instanceof NextResponse) return staged;
 
     const clientIp = getClientIP(request);
-    let credentialResult: CredentialApplyResult | null;
-    let bringsFirstPassword = false;
+    let committed: CommittedRestore;
     try {
-      credentialResult = await withDataTransaction(async () => {
+      committed = await withDataTransaction(async () => {
         const planned = await planFamilyRestore(body);
         let result: CredentialApplyResult | null = null;
+        let bringsFirstPassword = false;
         if (credentialPayload) {
           const credentials = await planCredentialRestore(credentialPayload, clientIp);
           planned.changes.push(...credentials.changes);
@@ -475,51 +580,13 @@ async function restore(
           if (change) planned.changes.push(change);
         }
         await commitDataTransaction({ kind: 'backup-restore', changes: planned.changes, evidence: planned.evidence, rollbackOnError: true });
-        return result;
+        return { credentials: result, bringsFirstPassword, withIcons: !!icons };
       });
     } catch (err) {
-      if (staged) await discardPictures(staged.temps);
-      await discardStagedPlugins(stagedPlugins);
+      await staged.discard();
       throw err;
     }
-    if (staged) await placePictures(staged);
-    const pluginReport = await settlePlugins(stagedPlugins, restoreEntries);
-    if (credentialResult) audit({ action: 'credential_backup_restore', sections: credentialResult.applied.length, skipped: credentialResult.skipped });
-    // A rebuilt hub getting its password back lets its displays back in by
-    // themselves for 30 days, as the update did; the walls file is the hub's
-    // own and never in a backup.
-    if (bringsFirstPassword) {
-      await startWindowAfterRestoredPassword().catch((err) => log.warn('Restored the backup but could not start the walls window', err));
-    }
-    if (icons) await sweepCustomIconFiles().catch(() => {});
-    // Restored meals, chores and screens that point at icons this device does
-    // not have show a standard picture; the family is told why. Only a backup
-    // made without its icons is to blame: one that carried them restores the
-    // library it was made with, and anything else it points at had already
-    // been removed on purpose.
-    const missingIcons = icons ? 0 : missingCustomIconIds(
-      BACKUP_SECTIONS.map((section) => body[section.key]),
-      new Set((await readCustomIcons()).map((icon) => icon.id)),
-    ).length;
-
-    return NextResponse.json({
-      restored: {
-        ...Object.fromEntries(BACKUP_SECTIONS.map((section) => [section.key, body[section.key] !== undefined])),
-        customIcons: !!icons,
-      },
-      missingIcons,
-      // Screens, day rules and slideshows that point at library files this
-      // hub does not hold, whether the backup was a JSON file (which never
-      // carries pictures) or a zip that left some out. The Media library
-      // page lists them.
-      missingPictures: await countMissingPictures(),
-      ...(staged ? { pictures: staged.report } : {}),
-      plugins: pluginReportBody(pluginReport),
-      // Present only when the bundle carried credentials. The editor needs
-      // `applied` to know whether the session it is holding just died (auth),
-      // and `skipped` to tell the user what the lockout guard held back.
-      ...(credentialResult ? { credentials: credentialResult } : {}),
-    });
+    return NextResponse.json(await settleRestore(body, staged, committed));
   }
 
   // Legacy format: raw ScreenConfiguration object

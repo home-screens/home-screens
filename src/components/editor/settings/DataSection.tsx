@@ -5,8 +5,7 @@ import { Check } from 'lucide-react';
 import { useEditorStore } from '@/stores/editor-store';
 import { useEditorHouseholdTimezone } from '@/components/editor/useEditorHouseholdClock';
 import { useConfirmStore } from '@/stores/confirm-store';
-import { CONFIG_REVISION_HEADER } from '@/lib/config-revision';
-import { editorFetch, isSessionExpired } from '@/lib/editor-fetch';
+import { editorFetch } from '@/lib/editor-fetch';
 import { formatDateInTZ, formatTimeInTZ } from '@/lib/timezone';
 import type { LayoutExport } from '@/types/layout-export';
 import type { BackupReminderSettings } from '@/types/config';
@@ -17,34 +16,29 @@ import { useLayoutFileImport } from '@/hooks/useLayoutFileImport';
 import LayoutImportModal from '@/components/editor/LayoutImportModal';
 import TemplateFlow from '@/components/editor/TemplateFlow';
 import BackupPasswordModal from '@/components/editor/settings/BackupPasswordModal';
-import AutoBackupSection, { type AutoCopyRestore } from '@/components/editor/settings/AutoBackupSection';
+import { useBackupRestore } from '@/components/editor/settings/useBackupRestore';
+import AutoBackupSection from '@/components/editor/settings/AutoBackupSection';
 import { SettingsPanel, SettingsPanelPart } from '@/components/editor/settings/shared/SettingsPanel';
 import { useFormattingLocale, useTranslate } from '@/i18n';
 import { BACKUP_REMINDER_DEFAULTS, resolveBackupReminder } from '@/lib/backup-reminder';
-import { lacksCustomIcons, summarizeBundle } from '@/lib/backup-summary';
-import type { CredentialApplyResult } from '@/lib/backup-credentials-types';
 import { attachCustomIcons, fetchCustomIconBackupSummary, getIncludeCustomIcons, setIncludeCustomIcons } from '@/lib/custom-icon-backup';
 import { formatIconBytes } from '@/lib/custom-icons';
 import {
   fetchPictureBackupSummary,
   getPictureBackupChoice,
-  isZipBackup,
   saveBackupFile,
   setPictureBackupChoice,
-  stageZipBackup,
   type PictureBackupChoice,
   type PictureBackupSummary,
 } from '@/lib/picture-backup';
-import { settingsHref, settingsPlaceText } from '@/lib/settings-route';
-import { refreshCustomIcons } from '@/hooks/useCustomIcons';
-import { usePluginStore } from '@/stores/plugin-store';
+import { settingsHref } from '@/lib/settings-route';
 import { PLUGIN_BACKUP_NOTE_BYTES, fetchPluginBackupSummary } from '@/lib/plugin-backup';
 import { householdTimeFormat } from '@/lib/clock-time';
 import { describeConfigBackup, LAST_STABLE_BACKUP } from '@/lib/config-backup-label';
 import { CHECKBOX_CLASS, SETTINGS_INPUT_SM_CLASS } from '@/components/ui/input-classes';
 import FieldHint from '@/components/ui/FieldHint';
 import Notice from '@/components/ui/Notice';
-import { HubUnreachableError, refusalSentence } from '@/lib/hub-request';
+import { refusalSentence } from '@/lib/hub-request';
 
 interface DataSectionProps {
   onSettingsImported: () => void;
@@ -56,26 +50,6 @@ interface ConfigBackupFile {
   modified: string;
 }
 
-/** Recoverable credential errors from POST /api/backup: the `code` beside the
- *  server's sentence, so the client can drive the unlock modal in any language. */
-const CREDENTIAL_ERROR_CODES = ['passphrase_required', 'bad_passphrase', 'invalid_credentials'] as const;
-type CredentialErrorCode = (typeof CREDENTIAL_ERROR_CODES)[number];
-
-function isCredentialErrorCode(value: unknown): value is CredentialErrorCode {
-  return typeof value === 'string' && (CREDENTIAL_ERROR_CODES as readonly string[]).includes(value);
-}
-
-interface RestoreResponse {
-  restored?: Record<string, boolean>;
-  credentials?: CredentialApplyResult;
-  /** Restored items pointing at icons the backup did not carry. */
-  missingIcons?: number;
-  /** Screens, day rules and slideshows pointing at library files this hub does not hold. */
-  missingPictures?: number;
-  /** Plugins the backup put back, and the ones the restored screens still need. */
-  plugins?: { restored?: number; awaiting?: { moduleType: string; name?: string }[] };
-}
-
 // kind drives styling/role explicitly — don't sniff English prefixes from message.
 type RestoreStatusKind = 'progress' | 'success' | 'error';
 interface RestoreStatus {
@@ -83,32 +57,10 @@ interface RestoreStatus {
   kind: RestoreStatusKind;
 }
 
-/**
- * The hub refused a restore. `sentence` is a coded refusal said in the
- * household's language, the whole story on its own ("That file isn't a
- * Home Screens backup."); `reason` is an uncoded explanation, when it gave one.
- */
-class RestoreRefused extends Error {
-  constructor(message: string, readonly reason: string | null, readonly sentence: string | null = null) {
-    super(message);
-  }
-}
-
-/**
- * The hub's own sentence when it has one; "Couldn't reach Home Screens" when
- * it could not be reached; else "Couldn't restore that backup. Try again.",
- * followed by why when the hub said.
- */
-function restoreFailureText(err: unknown, summary: string, unreachable: string): string {
-  if (err instanceof HubUnreachableError) return unreachable;
-  if (err instanceof RestoreRefused && err.sentence) return err.sentence;
-  return err instanceof RestoreRefused && err.reason ? `${summary}\n\n${err.reason}` : summary;
-}
-
 export default function DataSection({ onSettingsImported }: DataSectionProps) {
   const t = useTranslate('editor');
   const tCore = useTranslate('core');
-  const { importConfig, config, updateSettings, saveConfig, selectedScreenId } = useEditorStore();
+  const { config, updateSettings, saveConfig, selectedScreenId } = useEditorStore();
   // The household's zone and date style, so the file name and the "Last
   // backup" date read the way the wall would say them.
   const timezone = useEditorHouseholdTimezone();
@@ -155,12 +107,6 @@ export default function DataSection({ onSettingsImported }: DataSectionProps) {
   const [backupBusy, setBackupBusy] = useState(false);
   /** Filename of the backup that just downloaded, for the confirmation line. */
   const [backupSaved, setBackupSaved] = useState<string | null>(null);
-  // Said under the buttons once a restore has landed: a page that looks the
-  // same as before leaves the person wondering whether anything happened.
-  const [restoreFinished, setRestoreFinished] = useState(false);
-  /** How many plugins the last restore could not put back; the finished line must not say everything is. */
-  const [restoreAwaiting, setRestoreAwaiting] = useState(0);
-
   // Credential opt-in. Deliberately NOT persisted to config: it resets on
   // every mount, so an accidental tick never becomes the standing default for
   // future exports.
@@ -197,12 +143,22 @@ export default function DataSection({ onSettingsImported }: DataSectionProps) {
     setPictureBackupChoice(choice);
   }, []);
 
-  // Restore-side password prompt for an encrypted bundle. `pendingRestore`
-  // holds the parsed bundle between the file read and a successful unlock.
-  const [pendingRestore, setPendingRestore] = useState<Record<string, unknown> | null>(null);
-  const [restorePasswordError, setRestorePasswordError] = useState<string | null>(null);
-  /** The pending restore is an automatic backup and the hub holds the password it was locked with. */
-  const [pendingHasSavedPassword, setPendingHasSavedPassword] = useState(false);
+  // The restore conversation: its questions, its password window and its
+  // post, for a file from the computer and a copy kept on the hub alike.
+  const restore = useBackupRestore({
+    onRestored: useCallback(() => {
+      onSettingsImported();
+      // The restored screens use other pictures than the ones the labels counted.
+      void fetchPictureBackupSummary(editorFetch).then(setPictureSummary);
+    }, [onSettingsImported]),
+  });
+  const busy = backupBusy || restore.busy;
+  const { restoreFile } = restore;
+  const handleBackupRestore = useCallback((e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (file) void restoreFile(file);
+  }, [restoreFile]);
 
   // The credential export refuses to run without an editor password: a
   // password-less install has no way to tell the owner from anyone else on the
@@ -387,299 +343,6 @@ export default function DataSection({ onSettingsImported }: DataSectionProps) {
     await runBackupExport();
   }, [includeCredentials, protectCredentials, runBackupExport, t]);
 
-  // Finish a successful restore. Reloading the server-authoritative config
-  // (rather than hydrating from the upload) is what runs migrate-on-boot;
-  // hydrating directly would leave the editor on a pre-migration shape until
-  // the next save.
-  const finishRestore = useCallback(async (result: RestoreResponse) => {
-    const credentials = result.credentials;
-    const notices: string[] = [];
-    if (result.missingIcons) notices.push(tCore('customIcons.backup.missing'));
-    if (result.missingPictures) notices.push(tCore('pictureBackup.restoreMissing'));
-    const awaiting = result.plugins?.awaiting ?? [];
-    if (awaiting.length > 0) {
-      const names = awaiting.map((row) => row.name).filter((name): name is string => !!name);
-      // Named only when every one is known: "2 plugins: Home Assistant" would read as a miscount.
-      notices.push(names.length === awaiting.length
-        ? t('settings.dataPage.restore.pluginsAwaiting', { count: awaiting.length, names: names.join(', ') })
-        : t('settings.dataPage.restore.pluginsAwaitingUnnamed', { count: awaiting.length }));
-    }
-    setRestoreAwaiting(awaiting.length);
-    // The plugins that did come back are on the hub now; the editor loads them.
-    void usePluginStore.getState().loadPlugins('editor');
-    if (credentials?.skipped.includes('auth.ipRestrictAccess')) {
-      notices.push(t('settings.dataPage.restore.ipRulesNotRestored', { place: settingsPlaceText(tCore, 'security') }));
-    }
-    if (credentials?.skipped.includes('auth')) {
-      notices.push(t('settings.dataPage.restore.loginNotRestored'));
-    }
-
-    // Restoring auth.json swapped the cookie secret, which just invalidated
-    // the session cookie this tab is holding. Any follow-up fetch would 401
-    // into a confusing half-loaded editor, so send the user to /login instead
-    // of reloading the config.
-    if (credentials?.applied.includes('auth')) {
-      await useConfirmStore.getState().alert(
-        [t('settings.dataPage.restore.signInAgain'), ...notices].join('\n\n'),
-        t('settings.dataPage.restore.completeTitle'),
-      );
-      window.location.assign('/login');
-      return;
-    }
-
-    if (notices.length > 0) {
-      await useConfirmStore.getState().alert(
-        notices.join('\n\n'),
-        t('settings.dataPage.restore.completeTitle'),
-      );
-    }
-
-    // Throw rather than skip on a bad response. `editorFetch` only throws on
-    // 401, so an `if (configRes.ok)` guard would swallow a 500 and leave the
-    // editor quietly showing pre-restore config with no sign anything was
-    // wrong. The caller turns this into "restored, but couldn't reload".
-    const configRes = await editorFetch('/api/config');
-    if (!configRes.ok) throw new Error(`HTTP ${configRes.status}`);
-    // The revision comes along so the follow-up save is not refused as a
-    // conflict with the restore itself.
-    importConfig(JSON.stringify(await configRes.json()), configRes.headers.get(CONFIG_REVISION_HEADER));
-    onSettingsImported();
-    setRestoreFinished(true);
-    // The restored screens use other pictures than the ones the labels counted.
-    void fetchPictureBackupSummary(editorFetch).then(setPictureSummary);
-  }, [importConfig, onSettingsImported, t, tCore]);
-
-  /**
-   * Shared restore path for legacy raw-config uploads and bundles alike.
-   * Resolves to a credential error code when the server needs a password (or
-   * got the wrong one) — those are recoverable and drive the unlock modal
-   * rather than failing the whole restore.
-   */
-  const postBackupAndReload = useCallback(async (
-    bundle: Record<string, unknown>,
-    password?: string,
-  ): Promise<CredentialErrorCode | null> => {
-    let result: RestoreResponse;
-    setRestoreFinished(false);
-    setBackupBusy(true);
-    try {
-      const body = password ? { ...bundle, _passphrase: password } : bundle;
-      const res = await editorFetch('/api/backup', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(body),
-        // A backup with icons is large, and a restore cut off after the hub
-        // had committed it would say it failed.
-        timeoutMs: null,
-      });
-      if (!res.ok) {
-        const data = await res.json().catch(() => ({}));
-        if (res.status === 400 && isCredentialErrorCode(data?.code)) return data.code;
-        // The hub says which file and which entry it could not accept, and
-        // what to do about it: that goes to the person, not just "failed".
-        throw new RestoreRefused(`HTTP ${res.status}`, typeof data?.error === 'string' ? data.error : null, refusalSentence(data, tCore));
-      }
-      result = await res.json();
-      void refreshCustomIcons();
-    } finally {
-      setBackupBusy(false);
-    }
-
-    // Deliberately outside the block above. Everything past this point has
-    // already been committed on the server, so a failure here is a reload
-    // problem, not a failed restore — reporting it as one would tell the user
-    // nothing happened to a device that has just been rewritten.
-    try {
-      await finishRestore(result);
-    } catch (err) {
-      if (isSessionExpired(err)) throw err;
-      useConfirmStore.getState().alert(t('settings.dataPage.restore.reloadFailed'));
-    }
-    return null;
-  }, [finishRestore, t, tCore]);
-
-  const handleBackupRestore = useCallback(async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    e.target.value = '';
-    if (!file) return;
-
-    // What the file holds decides the prompts: a JSON backup is read here,
-    // a zip is put on the hub first (`POST /api/backup/upload`) and the
-    // hub says what is inside, so the pictures travel once and the restore
-    // itself posts only the archive's id.
-    let bundle: Record<string, unknown>;
-    let lacksIcons: boolean;
-    let hasCredentials: boolean;
-    let credentialsEncrypted: boolean;
-    if (isZipBackup(file)) {
-      setBackupBusy(true);
-      try {
-        const staged = await stageZipBackup(file, editorFetch);
-        bundle = { _archive: staged.id };
-        lacksIcons = lacksCustomIcons(staged);
-        hasCredentials = staged.hasCredentials;
-        credentialsEncrypted = staged.credentialsEncrypted;
-        if (staged.pictures.count > 0) {
-          const ok = await useConfirmStore.getState().confirm({
-            message: tCore('pictureBackup.restoreConfirm', { count: staged.pictures.count, size: formatIconBytes(staged.pictures.bytes, formattingLocale) }),
-            confirmLabel: tCore('pictureBackup.restoreConfirmButton'),
-            variant: 'danger',
-          });
-          if (!ok) return;
-        }
-      } catch (err) {
-        if (isSessionExpired(err)) return;
-        // The hub's coded answer (not a backup, no room), a hub out of reach, or the usual words.
-        useConfirmStore.getState().alert(err instanceof HubUnreachableError
-          ? tCore('refusals.unreachable')
-          : refusalSentence(err, tCore) ?? t('settings.dataPage.alerts.restoreBackupFailed'));
-        return;
-      } finally {
-        setBackupBusy(false);
-      }
-    } else {
-      try {
-        // Validate JSON parses (the API enforces shape — we only need to see
-        // whether this bundle carries a credential section, and whether it is
-        // locked, before deciding what to prompt for).
-        bundle = JSON.parse(await file.text());
-        if (!bundle || typeof bundle !== 'object') throw new Error('not an object');
-      } catch {
-        useConfirmStore.getState().alert(tCore('refusals.backup.notABackup'));
-        return;
-      }
-      const summary = summarizeBundle(bundle, null);
-      lacksIcons = lacksCustomIcons(summary);
-      hasCredentials = summary.hasCredentials;
-      credentialsEncrypted = summary.credentialsEncrypted;
-    }
-
-    // A backup made with its pictures left out, from a household that used
-    // some: say so before it replaces anything, not after.
-    if (lacksIcons) {
-      const ok = await useConfirmStore.getState().confirm({
-        message: tCore('customIcons.backup.restoreNoIcons'),
-        confirmLabel: t('settings.dataPage.restore.restoreAnyway'),
-        variant: 'danger',
-      });
-      if (!ok) return;
-    }
-
-    if (hasCredentials) {
-      if (credentialsEncrypted) {
-        setRestorePasswordError(null);
-        setPendingHasSavedPassword(false);
-        setPendingRestore(bundle);
-        return;
-      }
-      const ok = await useConfirmStore.getState().confirm({
-        title: t('settings.dataPage.restore.plaintextTitle'),
-        message: t('settings.dataPage.restore.plaintextMessage'),
-        confirmLabel: t('settings.dataPage.restore.plaintextConfirm'),
-        variant: 'danger',
-      });
-      if (!ok) return;
-    }
-
-    try {
-      const code = await postBackupAndReload(bundle);
-      // The server rejects a credential section the client's cheaper
-      // `isEncryptedEnvelope` check let through — a hand-edited file, a
-      // truncated download. Without this the restore would just stop, with no
-      // message and nothing changed.
-      if (code === 'passphrase_required') {
-        setRestorePasswordError(null);
-        setPendingHasSavedPassword(false);
-        setPendingRestore(bundle);
-        return;
-      }
-      if (code) {
-        useConfirmStore.getState().alert(t('settings.dataPage.restore.damagedKeys'));
-      }
-    } catch (err) {
-      if (isSessionExpired(err)) return;
-      useConfirmStore.getState().alert(restoreFailureText(err, t('settings.dataPage.alerts.restoreBackupFailed'), tCore('refusals.unreachable')));
-    }
-  }, [formattingLocale, postBackupAndReload, t, tCore]);
-
-  const handleRestorePassword = useCallback(async (password: string | { saved: true }) => {
-    if (!pendingRestore) return;
-    const useSaved = typeof password !== 'string';
-    try {
-      const code = useSaved
-        ? await postBackupAndReload({ ...pendingRestore, _useSavedPassword: true })
-        : await postBackupAndReload(pendingRestore, password);
-      if (code === 'bad_passphrase' || code === 'passphrase_required') {
-        setRestorePasswordError(useSaved
-          ? t('settings.dataPage.restore.savedPasswordWrong')
-          : t('settings.dataPage.restore.wrongPassword'));
-        return;
-      }
-      if (code === 'invalid_credentials') {
-        setRestorePasswordError(t('settings.dataPage.restore.damagedKeys'));
-        return;
-      }
-      setPendingRestore(null);
-    } catch (err) {
-      setPendingRestore(null);
-      if (isSessionExpired(err)) return;
-      useConfirmStore.getState().alert(restoreFailureText(err, t('settings.dataPage.alerts.restoreBackupFailed'), tCore('refusals.unreachable')));
-    }
-  }, [pendingRestore, postBackupAndReload, t, tCore]);
-
-  // The escape hatch that keeps a forgotten password from costing the whole
-  // restore: drop the credential section and restore everything else.
-  const handleRestoreWithoutKeys = useCallback(async () => {
-    if (!pendingRestore) return;
-    // A staged zip's or a kept copy's bundle is on the hub, which drops the section itself.
-    const { credentials: _dropped, ...withoutCredentials } = pendingRestore;
-    if (pendingRestore._archive !== undefined || pendingRestore._auto !== undefined) withoutCredentials._withoutKeys = true;
-    setPendingRestore(null);
-    try {
-      await postBackupAndReload(withoutCredentials);
-    } catch (err) {
-      if (isSessionExpired(err)) return;
-      useConfirmStore.getState().alert(restoreFailureText(err, t('settings.dataPage.alerts.restoreBackupFailed'), tCore('refusals.unreachable')));
-    }
-  }, [pendingRestore, postBackupAndReload, t, tCore]);
-
-  /**
-   * Restore an automatic backup kept on the hub. It is already confirmed
-   * (with its date and pictures) where it was picked; from here it runs the
-   * same prompts and the same post as a file from the computer, with the
-   * copy's name in place of the file.
-   */
-  const handleRestoreAutoCopy = useCallback(async ({ copy, summary, hasSavedPassword }: AutoCopyRestore) => {
-    const bundle: Record<string, unknown> = { _auto: copy.name };
-    if (summary.usesCustomIcons && !summary.hasCustomIcons) {
-      const ok = await useConfirmStore.getState().confirm({
-        message: tCore('customIcons.backup.restoreNoIcons'),
-        confirmLabel: t('settings.dataPage.restore.restoreAnyway'),
-        variant: 'danger',
-      });
-      if (!ok) return;
-    }
-    if (summary.hasCredentials && summary.credentialsEncrypted) {
-      setRestorePasswordError(null);
-      setPendingHasSavedPassword(hasSavedPassword);
-      setPendingRestore(bundle);
-      return;
-    }
-    try {
-      const code = await postBackupAndReload(bundle);
-      if (code === 'passphrase_required') {
-        setRestorePasswordError(null);
-        setPendingHasSavedPassword(hasSavedPassword);
-        setPendingRestore(bundle);
-        return;
-      }
-      if (code) useConfirmStore.getState().alert(t('settings.dataPage.restore.damagedKeys'));
-    } catch (err) {
-      if (isSessionExpired(err)) return;
-      useConfirmStore.getState().alert(restoreFailureText(err, t('settings.dataPage.alerts.restoreBackupFailed'), tCore('refusals.unreachable')));
-    }
-  }, [postBackupAndReload, t, tCore]);
-
   return (
     <>
       <div className="space-y-4">
@@ -807,15 +470,15 @@ export default function DataSection({ onSettingsImported }: DataSectionProps) {
               <Button
                 variant="primary"
                 onClick={handleBackupExport}
-                disabled={backupBusy}
+                disabled={busy}
                 data-field-id="data.fullBackupExport"
               >
-                {backupBusy ? t('settings.dataPage.fullBackup.working') : t('settings.dataPage.fullBackup.backupButton')}
+                {busy ? t('settings.dataPage.fullBackup.working') : t('settings.dataPage.fullBackup.backupButton')}
               </Button>
               <Button
                 variant="secondary"
                 onClick={handleRestoreClick}
-                disabled={backupBusy}
+                disabled={busy}
                 data-field-id="data.fullBackupRestore"
               >
                 {t('settings.dataPage.fullBackup.restoreButton')}
@@ -827,11 +490,11 @@ export default function DataSection({ onSettingsImported }: DataSectionProps) {
                 {t('settings.dataPage.fullBackup.savedTo', { filename: backupSaved })}
               </p>
             )}
-            {restoreFinished && (
+            {restore.finished && (
               <p className="mt-2 flex items-center gap-1.5 text-xs text-hs-success" aria-live="polite" data-testid="restore-finished">
                 <Check className="h-3.5 w-3.5 shrink-0" aria-hidden />
-                {restoreAwaiting > 0
-                  ? t('settings.dataPage.restore.finishedPluginsAwaiting', { count: restoreAwaiting })
+                {restore.awaiting > 0
+                  ? t('settings.dataPage.restore.finishedPluginsAwaiting', { count: restore.awaiting })
                   : t('settings.dataPage.restore.finished')}
               </p>
             )}
@@ -874,8 +537,8 @@ export default function DataSection({ onSettingsImported }: DataSectionProps) {
 
         <AutoBackupSection
           pictureSummary={pictureSummary}
-          restoreBusy={backupBusy}
-          onRestoreCopy={handleRestoreAutoCopy}
+          restoreBusy={busy}
+          onRestoreCopy={restore.restoreAutoCopy}
         />
 
         {/* Undo an update: the snapshots the upgrade pipeline takes before each update */}
@@ -1032,7 +695,7 @@ export default function DataSection({ onSettingsImported }: DataSectionProps) {
       {showExportPasswordModal && (
         <BackupPasswordModal
           mode="set"
-          busy={backupBusy}
+          busy={busy}
           onSubmit={async (password) => {
             setShowExportPasswordModal(false);
             await runBackupExport(password);
@@ -1040,15 +703,15 @@ export default function DataSection({ onSettingsImported }: DataSectionProps) {
           onClose={() => setShowExportPasswordModal(false)}
         />
       )}
-      {pendingRestore && (
+      {restore.passwordPrompt && (
         <BackupPasswordModal
           mode="enter"
-          busy={backupBusy}
-          error={restorePasswordError}
-          onUseSaved={pendingRestore._auto !== undefined && pendingHasSavedPassword ? () => void handleRestorePassword({ saved: true }) : undefined}
-          onSubmit={handleRestorePassword}
-          onSkip={handleRestoreWithoutKeys}
-          onClose={() => setPendingRestore(null)}
+          busy={busy}
+          error={restore.passwordPrompt.error}
+          onUseSaved={restore.passwordPrompt.canUseSaved ? () => void restore.submitPassword({ saved: true }) : undefined}
+          onSubmit={restore.submitPassword}
+          onSkip={restore.restoreWithoutKeys}
+          onClose={restore.closePasswordPrompt}
         />
       )}
     </>

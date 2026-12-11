@@ -1,0 +1,180 @@
+import { describe, it, expect, beforeEach, vi } from 'vitest';
+import { promises as fs } from 'node:fs';
+import path from 'node:path';
+import { execFileSync } from 'node:child_process';
+import { NextRequest } from 'next/server';
+
+// Auth is stubbed, and three calls are wrapped so one test can make each
+// fail once. Everything else, the stores, the zip, the plugin checks and the
+// commit, runs for real against the sandbox data/.
+vi.mock('@/lib/auth', async (importActual) => ({
+  ...(await importActual<typeof import('@/lib/auth')>()),
+  requireSession: vi.fn(),
+  requireDisplayAuth: vi.fn(),
+  isAuthEnabled: vi.fn().mockResolvedValue(false),
+}));
+vi.mock('@/lib/custom-icon-data', async (importActual) => {
+  const actual = await importActual<typeof import('@/lib/custom-icon-data')>();
+  return { ...actual, readCustomIcons: vi.fn(actual.readCustomIcons) };
+});
+vi.mock('@/lib/backup-plugins', async (importActual) => {
+  const actual = await importActual<typeof import('@/lib/backup-plugins')>();
+  return { ...actual, parsePluginBackup: vi.fn(actual.parsePluginBackup) };
+});
+vi.mock('@/lib/plugins', async (importActual) => {
+  const actual = await importActual<typeof import('@/lib/plugins')>();
+  return { ...actual, stagePluginRestore: vi.fn(actual.stagePluginRestore) };
+});
+
+import { GET, POST } from '@/app/api/backup/route';
+import { readConfig, writeConfig } from '@/lib/config';
+import { getLatestSchemaVersion } from '@/lib/migrations';
+import { readCustomIcons } from '@/lib/custom-icon-data';
+import { parsePluginBackup } from '@/lib/backup-plugins';
+import { installPluginFromFile, stagePluginRestore } from '@/lib/plugins';
+import { runAutoBackup } from '@/lib/auto-backup-run';
+import { autoBackupRoot, listAutoBackups } from '@/lib/auto-backup-files';
+import { updateAutoBackupState, EMPTY_AUTO_BACKUP_STATE } from '@/lib/auto-backup-state';
+import { seedDataFile } from '@/test-utils';
+import type { ScreenConfiguration } from '@/types/config';
+
+const BACKGROUNDS = path.join(process.cwd(), 'public', 'backgrounds');
+const BEACH = path.join(BACKGROUNDS, 'beach.jpg');
+const pluginsRoot = () => path.join(process.cwd(), 'data', 'plugins');
+
+function config(name: string, extra: Partial<ScreenConfiguration['settings']> = {}): ScreenConfiguration {
+  return {
+    version: getLatestSchemaVersion(),
+    screens: [{ id: 's1', name, modules: [], backgroundImage: '/backgrounds/beach.jpg' }],
+    settings: { rotationIntervalMs: 30000, displayWidth: 1080, displayHeight: 1920, timezone: 'America/Chicago', ...extra },
+  } as unknown as ScreenConfiguration;
+}
+
+function post(body: unknown): NextRequest {
+  return new NextRequest('http://localhost/api/backup', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(body),
+  });
+}
+
+/** A plugin folder as an install leaves it. */
+async function install(id: string): Promise<void> {
+  const src = path.join(process.cwd(), 'data', `.src-${id}`, id);
+  await fs.mkdir(path.join(src, 'dist'), { recursive: true });
+  await fs.writeFile(path.join(src, 'manifest.json'), JSON.stringify({
+    id,
+    name: `${id} name`,
+    version: '1.0.0',
+    description: 'A test plugin',
+    author: 'Test',
+    license: 'MIT',
+    minAppVersion: '0.1.0',
+    moduleType: id,
+    category: 'general',
+    icon: 'puzzle',
+    defaultConfig: {},
+    defaultSize: { w: 300, h: 200 },
+    exports: { component: 'default' },
+  }));
+  await fs.writeFile(path.join(src, 'dist', 'bundle.js'), `// ${id}`);
+  const tarball = path.join(process.cwd(), 'data', `.src-${id}.tar.gz`);
+  execFileSync('tar', ['-czf', tarball, '-C', path.dirname(src), id]);
+  await installPluginFromFile(await fs.readFile(tarball));
+  await fs.rm(path.dirname(src), { recursive: true, force: true });
+  await fs.rm(tarball, { force: true });
+}
+
+async function names(dir: string): Promise<string[]> {
+  try {
+    return await fs.readdir(dir);
+  } catch {
+    return [];
+  }
+}
+
+beforeEach(async () => {
+  vi.clearAllMocks();
+  // Back to the real call, with any failure a test queued and never reached gone.
+  vi.mocked(readCustomIcons).mockReset();
+  vi.mocked(parsePluginBackup).mockReset();
+  vi.mocked(stagePluginRestore).mockReset();
+  await fs.rm(autoBackupRoot(), { recursive: true, force: true });
+  await fs.rm(BACKGROUNDS, { recursive: true, force: true });
+  await fs.mkdir(BACKGROUNDS, { recursive: true });
+  await fs.rm(pluginsRoot(), { recursive: true, force: true });
+  await updateAutoBackupState(() => structuredClone(EMPTY_AUTO_BACKUP_STATE));
+  await seedDataFile('data/chores.json', { chores: [] });
+  await seedDataFile('data/family.json', { members: [], migrated: true });
+});
+
+describe('a restore that fails after its commit', () => {
+  it('still answers 200 with what came back, and names the step that failed', async () => {
+    await writeConfig(config('Kitchen'));
+    const bundle = await (await GET(new NextRequest('http://localhost/api/backup'))).json();
+    await writeConfig(config('Changed since'));
+    vi.mocked(readCustomIcons).mockRejectedValueOnce(new Error('the icon list could not be read'));
+
+    const res = await POST(post(bundle));
+
+    expect(res.status).toBe(200);
+    const body = await res.json();
+    expect(body.restored).toMatchObject({ config: true, customIcons: false });
+    expect(body.missingIcons).toBe(0);
+    expect(body.warnings).toEqual(['missingIcons']);
+    expect((await readConfig()).screens[0].name).toBe('Kitchen');
+  });
+
+  it('says nothing about warnings when every step worked', async () => {
+    await writeConfig(config('Kitchen'));
+    const bundle = await (await GET(new NextRequest('http://localhost/api/backup'))).json();
+
+    const body = await (await POST(post(bundle))).json();
+
+    expect(body.restored).toMatchObject({ config: true });
+    expect(body).not.toHaveProperty('warnings');
+  });
+});
+
+describe('a restore that fails before its commit', () => {
+  it('leaves no picture behind under a temporary name', async () => {
+    await fs.writeFile(BEACH, Buffer.alloc(4096, 3));
+    await writeConfig(config('Kitchen', { autoBackup: { enabled: true, pictures: 'used' } }));
+    // A backup lists its plugins only when the hub has some.
+    await install('radar');
+    await runAutoBackup({ reason: 'manual' });
+    const [copy] = await listAutoBackups();
+    expect(copy.withPictures).toBe(true);
+    await fs.rm(BEACH);
+    await writeConfig(config('Changed since'));
+    // The pictures are staged first; the plugin list is read after them.
+    vi.mocked(parsePluginBackup).mockImplementationOnce(() => { throw new Error('the plugin list could not be read'); });
+
+    const res = await POST(post({ _auto: copy.name }));
+
+    expect(res.status).toBe(500);
+    expect(vi.mocked(parsePluginBackup)).toHaveBeenCalledTimes(1);
+    expect(await names(BACKGROUNDS)).toEqual([]);
+    expect((await readConfig()).screens[0].name).toBe('Changed since');
+  });
+
+  it('leaves no plugin folder behind when a later plugin cannot be staged', async () => {
+    await writeConfig(config('Kitchen'));
+    await install('radar');
+    await install('tides');
+    const bundle = await (await GET(new NextRequest('http://localhost/api/backup'))).json();
+    await fs.rm(pluginsRoot(), { recursive: true, force: true });
+    await writeConfig(config('Changed since'));
+    const real = vi.mocked(stagePluginRestore).getMockImplementation()!;
+    vi.mocked(stagePluginRestore)
+      .mockImplementationOnce(real)
+      .mockRejectedValueOnce(new Error('the disk went away'));
+
+    const res = await POST(post(bundle));
+
+    expect(res.status).toBe(500);
+    expect(vi.mocked(stagePluginRestore)).toHaveBeenCalledTimes(2);
+    expect((await names(pluginsRoot())).filter((name) => name.startsWith('.tmp-restore-'))).toEqual([]);
+    expect((await readConfig()).screens[0].name).toBe('Changed since');
+  });
+});
