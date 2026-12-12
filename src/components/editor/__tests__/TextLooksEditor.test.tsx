@@ -21,7 +21,6 @@ import type { ScreenConfiguration, TextLook } from '@/types/config';
 vi.mock('@/lib/editor-fetch', () => ({
   editorFetch: async () => new Response('null', { status: 404 }),
   isSessionExpired: () => false,
-  throwIfNotOk: () => {},
 }));
 
 import { TextLooksEditor } from '../config-sections/TextLooksEditor';

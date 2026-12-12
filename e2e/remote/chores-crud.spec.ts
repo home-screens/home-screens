@@ -925,14 +925,14 @@ test('admin deletes a reward through the reward form and it round-trips', async 
 //
 // `editorFetch` resolves for every status except 401, so a 500 used to read as
 // success: the tap stayed checked, the reward stayed in the list, and both were
-// gone after a reload with nothing on screen to say why. The fix (throwIfNotOk
-// + explicit rollback) is covered here on the two chores-surface shapes:
+// gone after a reload with nothing on screen to say why. The fix (a save that
+// rejects when the answer is not ok, plus an explicit rollback) is covered here on the two chores-surface shapes:
 //
 //   toggle  → rolls back, no error banner (the row itself is the feedback)
 //   rewards → rolls back AND raises the "Failed to save" banner
 //
-// The meal-planner panels roll back through the same useDebouncedSave/
-// throwIfNotOk pairing, so one surface is enough to pin the behavior.
+// The meal-planner panels roll back through the same useDebouncedSave
+// rule, so one surface is enough to pin the behavior.
 
 // The sentence is built on the phone from its own dictionary; the route only
 // sends the numbers. It used to arrive as English text whatever the language.

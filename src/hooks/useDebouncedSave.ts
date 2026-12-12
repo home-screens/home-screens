@@ -41,9 +41,8 @@ interface UseDebouncedSaveOptions {
    * shows the user their edit as applied while the server never received it.
    * Pass an explicit handler to surface it in the UI as well.
    *
-   * Note `save` must *reject* to get here: chain `throwIfNotOk` from
-   * `@/lib/editor-fetch` if you use `editorFetch`, which resolves for every
-   * status except 401.
+   * Note `save` must *reject* to get here: `editorFetch` resolves for every
+   * status except 401, so throw from `save` when the response is not `ok`.
    */
   onError?: (err: unknown) => void;
 }

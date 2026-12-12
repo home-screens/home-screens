@@ -17,7 +17,6 @@ const mocks = vi.hoisted(() => ({ fetch: vi.fn() }));
 vi.mock('@/lib/editor-fetch', () => ({
   editorFetch: (url: string, init?: RequestInit) => mocks.fetch(url, init),
   isSessionExpired: () => false,
-  throwIfNotOk: () => {},
 }));
 
 import { useEditorHouseholdToday, useEditorHouseholdZone } from '../useEditorHouseholdClock';

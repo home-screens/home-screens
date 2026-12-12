@@ -12,7 +12,6 @@ import type { ModuleInstance, ScreenConfiguration, VisibilityCondition } from '@
 vi.mock('@/lib/editor-fetch', () => ({
   editorFetch: async () => new Response('null', { status: 404 }),
   isSessionExpired: () => false,
-  throwIfNotOk: () => {},
 }));
 
 import VisibilityConditionsSection, { VisibilityConditionsEditor } from '../VisibilityConditionsSection';

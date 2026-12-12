@@ -201,7 +201,6 @@ export const DEAD_EXPORT_BASELINE: readonly string[] = [
   'src/lib/display-walls.ts#MAX_WAITING_PER_ADDRESS',
   'src/lib/display-walls.ts#MAX_WAITING_WALLS',
   'src/lib/display-walls.ts#WAITING_FORGET_MS',
-  'src/lib/editor-fetch.ts#throwIfNotOk',
   'src/lib/espn-rosters.ts#rosterCache',
   'src/lib/espn.ts#SCOREBOARD_PARAMS',
   'src/lib/espn.ts#SOCCER_LEAGUE_IDS',

@@ -21,7 +21,6 @@ import type { MealEdit } from '@/lib/meal-client';
 vi.mock('@/lib/editor-fetch', () => ({
   editorFetch: async () => ({ ok: true, status: 200, json: async () => ({}) }),
   isSessionExpired: () => false,
-  throwIfNotOk: () => {},
 }));
 
 import MealPlannerModal from '..';

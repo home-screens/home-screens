@@ -33,7 +33,6 @@ vi.mock('@/lib/editor-fetch', () => ({
     return { ok: true, status: 200, json: async () => ({ completions: [] }) } as unknown as Response;
   }),
   isSessionExpired: () => false,
-  throwIfNotOk: (res: Response) => res,
 }));
 
 const stamp = '2026-01-01T00:00:00.000Z';

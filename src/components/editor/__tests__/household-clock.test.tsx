@@ -15,7 +15,6 @@ const mocks = vi.hoisted(() => ({ fetch: vi.fn(), set: vi.fn() }));
 vi.mock('@/lib/editor-fetch', () => ({
   editorFetch: (url: string, init?: RequestInit) => mocks.fetch(url, init),
   isSessionExpired: () => false,
-  throwIfNotOk: () => {},
 }));
 vi.mock('@/hooks/useModuleConfig', () => ({
   useModuleConfig: (mod: ModuleInstance) => ({ config: mod.config, set: mocks.set }),
