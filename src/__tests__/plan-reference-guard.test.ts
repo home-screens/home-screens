@@ -101,7 +101,7 @@ describe('pointers to working notes in committed text', () => {
 
   it('still reads every kind of committed text', () => {
     expect(files.length).toBeGreaterThan(2000);
-    for (const sample of ['src/lib/iso-date.ts', 'e2e/helpers/api.ts', 'scripts/upgrade.sh', 'src/components/modules/CLAUDE.md', 'website/src/lib/hub-return.ts', 'infrastructure/version-worker/worker.ts']) {
+    for (const sample of ['src/lib/iso-date.ts', 'e2e/helpers/api.ts', 'scripts/upgrade.sh', 'src/components/modules/CLAUDE.md', 'website/src/lib/hub-return.ts', 'infrastructure/telemetry-worker/worker.ts']) {
       expect(files, sample).toContain(sample);
     }
     expect(files.some((file) => file.includes('node_modules'))).toBe(false);

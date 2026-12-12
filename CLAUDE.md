@@ -127,7 +127,7 @@ Locale lives in `GlobalSettings.locale` (BCP-47, default `en-US`), with optional
 - `src/lib/resolve-screen-duration.ts`: per-screen rotation duration with global fallback
 - `scripts/reporter.sh` posts Pi hardware stats to `/api/display/hw-stats`, gated by `requireAdoptedDisplay` (presence in `config.displays`)
 - `website/`: separate Next.js app for homescreens.dev (marketing plus Markdoc docs, a static export served as Cloudflare Worker static assets per `website/wrangler.jsonc`, build with `--webpack`); sidebar in `website/src/lib/docs-navigation.ts`
-- `infrastructure/`: Cloudflare workers deployed with wrangler: `google-oauth-worker` (auth.homescreens.dev, holds the hosted Google client secrets and adds them to hub token requests), `telemetry-worker` (the anonymous beacon), `version-worker` (cached latest-release lookup)
+- `infrastructure/`: Cloudflare workers deployed with wrangler: `google-oauth-worker` (auth.homescreens.dev, holds the hosted Google client secrets and adds them to hub token requests) and `telemetry-worker` (the anonymous beacon)
 
 ## Testing
 
