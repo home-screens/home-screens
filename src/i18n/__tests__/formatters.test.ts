@@ -13,9 +13,10 @@ import {
 } from '@/i18n/formatters';
 
 describe('formatDateSync', () => {
-  // Use a fixed timestamp so the test is deterministic regardless of TZ.
+  // A day on the machine's own calendar, which is the one formatDateSync
+  // writes: a UTC instant is already Tuesday for a machine far enough east.
   // 2024-03-04 10:30 UTC is a Monday: keeps weekday strings stable.
-  const fixed = new Date('2024-03-04T10:30:00Z');
+  const fixed = new Date(2024, 2, 4, 10, 30);
 
   it('en-US: "EEEE, MMMM d" → "Monday, March 4"', () => {
     expect(formatDateSync(fixed, 'EEEE, MMMM d', { locale: 'en-US' })).toBe('Monday, March 4');
@@ -46,7 +47,7 @@ describe('dayOfMonthPattern', () => {
 
   // 2 November 2026 is the date the school-timetable frames end a holiday on,
   // and a day the locales disagree about how to write.
-  const backToSchool = new Date('2026-11-02T12:00:00Z');
+  const backToSchool = new Date(2026, 10, 2, 12);
 
   it('gives German and Danish the ordinal point their dates carry', () => {
     expect(dayOfMonthPattern('de-DE')).toBe('d.');
@@ -163,7 +164,7 @@ describe('dayMonthPattern and fullDatePattern', () => {
     __resetFormatterLocaleCacheForTests();
   });
 
-  const fixed = new Date('2026-11-02T12:00:00Z');
+  const fixed = new Date(2026, 10, 2, 12);
 
   /** What the locale itself would write, which is the answer to match. */
   const intl = (locale: string, weekday: boolean) =>
@@ -171,7 +172,6 @@ describe('dayMonthPattern and fullDatePattern', () => {
       ...(weekday ? { weekday: 'long' as const } : {}),
       day: 'numeric',
       month: 'long',
-      timeZone: 'UTC',
     }).format(fixed);
 
   // Composing `${dayOfMonthPattern(locale)} MMMM` by hand chose day-first for

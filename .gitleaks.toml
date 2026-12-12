@@ -1,0 +1,15 @@
+# Secret scanning rules for CI (the "Secret scan" job in .github/workflows/ci.yml).
+# Starts from the gitleaks defaults and leaves out the two places that hold
+# made-up values on purpose.
+title = "Home Screens"
+
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "Test files use made-up tokens and ids"
+paths = ['''(^|/)__tests__/''', '''^e2e/''']
+
+[[allowlists]]
+description = "Docs examples use YOUR-... placeholders"
+regexes = ['''YOUR-[A-Z0-9-]+''']

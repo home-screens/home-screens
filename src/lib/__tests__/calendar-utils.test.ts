@@ -446,10 +446,12 @@ describe('eventsInWindow', () => {
 
   it('reads zoned events on the display wall clock', () => {
     // 14:00Z Aug 19 is 02:00 Aug 20 in Auckland, inside an Aug 20 window
-    // there, outside it for a UTC-or-west OS clock.
+    // there. With no zone it is read on the machine's clock: outside the
+    // window in UTC or west of it, inside it far enough east.
     const ev = { start: '2026-08-19T14:00:00Z', end: '2026-08-19T15:00:00Z' };
     expect(eventsInWindow([ev], win.start, win.end, 'Pacific/Auckland')).toEqual([ev]);
-    expect(eventsInWindow([ev], win.start, win.end)).toEqual([]);
+    const onThisMachine = new Date(ev.end) > win.start;
+    expect(eventsInWindow([ev], win.start, win.end)).toEqual(onThisMachine ? [ev] : []);
   });
 });
 

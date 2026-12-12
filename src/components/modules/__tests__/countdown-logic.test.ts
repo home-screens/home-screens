@@ -177,7 +177,8 @@ describe('resolveEventDate', () => {
 
   it('returns current year when date is today', () => {
     vi.useFakeTimers();
-    vi.setSystemTime(new Date('2025-06-15T08:00:00Z'));
+    // 8 AM on the machine's own clock, the one the event's time is read on.
+    vi.setSystemTime(new Date(2025, 5, 15, 8));
 
     const event: CountdownEvent = {
       id: '1', name: 'Today', date: '2025-06-15T12:00',

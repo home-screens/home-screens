@@ -22,7 +22,7 @@ const SHEET = 'https://docs.google.com/spreadsheets/d/abc/edit';
  * September in every timezone a machine running this might be set to.
  */
 function source(over: Partial<TimetableSource> = {}): TimetableSource {
-  return { kind: 'sheet', url: SHEET, importedAt: '2026-09-04T12:00:00.000Z', sync: true, ...over };
+  return { kind: 'sheet', url: SHEET, importedAt: new Date(2026, 8, 4, 12).toISOString(), sync: true, ...over };
 }
 
 /** A time in the recent past, as the store would have written it. */

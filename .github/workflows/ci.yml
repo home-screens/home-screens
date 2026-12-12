@@ -49,6 +49,61 @@ jobs:
 
       - run: npm test
 
+  # The runner's own clock is UTC, which the Test job covers. These two are a
+  # household west of it and the furthest east there is (UTC+14), where "today"
+  # is a different day from UTC for most of the day.
+  test-time-zones:
+    name: Test (${{ matrix.tz }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        tz: [America/Chicago, Pacific/Kiritimati]
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: '.node-version'
+          cache: npm
+
+      # Node 22 bundles npm 10; raise it to the engines floor in package.json.
+      - run: |
+          npm install -g "npm@$(node -p 'require("./package.json").engines.npm' | tr -d '>=^~ ')"
+
+      - run: npm ci
+
+      - run: npm test
+        env:
+          TZ: ${{ matrix.tz }}
+
+  shell:
+    name: Shell tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      # The health-check test starts a small Node server; nothing is installed.
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: '.node-version'
+
+      - run: npm run test:shell
+
+  secrets:
+    name: Secret scan
+    runs-on: ubuntu-latest
+    steps:
+      # The whole history, so a secret added and removed in one push is still seen.
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      # Rules and the two allowed places are in .gitleaks.toml.
+      - run: |
+          docker run --rm -v "$PWD":/repo:ro ghcr.io/gitleaks/gitleaks:v8.30.1 \
+            git /repo --no-banner --redact --config /repo/.gitleaks.toml
+
   typecheck:
     name: Typecheck
     runs-on: ubuntu-latest

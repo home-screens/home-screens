@@ -336,8 +336,9 @@ describe('formatDateInTZ', () => {
 
   it('honors the locale even when the timezone is invalid (fallback path)', () => {
     // The catch branch must also pass the locale through, otherwise users
-    // with a misconfigured timezone would silently get English output.
-    const date = new Date('2024-07-15T12:00:00Z');
+    // with a misconfigured timezone would silently get English output. The
+    // fallback writes the machine's own day, so the Monday is one there.
+    const date = new Date(2024, 6, 15, 12);
     const de = formatDateInTZ(date, 'Not/A_Real_Zone', { weekday: 'long' }, 'de-DE');
     expect(de).toMatch(/Montag/);
   });

@@ -16,6 +16,7 @@ npm run build        # Production build
 npm run lint         # ESLint
 npm test             # Unit tests (vitest)
 npx vitest run src/lib/__tests__/config.test.ts   # One test file
+npm run test:tz      # The whole Vitest suite under UTC, Chicago and Kiritimati (UTC+14); CI runs the last two
 npm run test:e2e     # Playwright E2E (needs `npm run build` first)
 npm run test:e2e:old-browser   # The wall in a real Chromium 85 (needs `npm run build` first)
 npx playwright test --project=meta     # Coverage ratchets; run first when adding a module

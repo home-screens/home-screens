@@ -18,7 +18,7 @@ const OTHER_LOCALES = ['es-ES', 'nl-NL', 'pt-BR', 'da-DK'] as const;
 
 // 2024-03-04 10:30 UTC is a Monday: keeps weekday strings deterministic
 // regardless of the machine's timezone.
-const MONDAY = new Date('2024-03-04T10:30:00Z');
+const MONDAY = new Date(2024, 2, 4, 10, 30);
 
 // date-fns weekday (EEEE) for each locale: distinct per language.
 const EXPECTED_WEEKDAY: Record<(typeof OTHER_LOCALES)[number], string> = {

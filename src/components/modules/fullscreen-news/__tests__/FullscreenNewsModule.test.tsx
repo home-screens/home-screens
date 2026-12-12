@@ -12,7 +12,7 @@ import { WANDER_REACH_X_PX, WANDER_REACH_Y_PX, pixelShiftMinute, wanderOffset } 
 
 installResizeObserverStub();
 
-const NOW = new Date('2026-08-29T14:00:00Z').getTime();
+const NOW = new Date(2026, 7, 29, 14).getTime();
 
 function story(n: number, over: Partial<NewsDisplayItem> = {}): NewsDisplayItem {
   return {
