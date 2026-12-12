@@ -1,0 +1,39 @@
+Home Screens
+Copyright (c) 2025 Bryan Brandau (agent462)
+
+Home Screens is released under the MIT License (see LICENSE).
+
+It ships with work made by other people. Their names and licences follow.
+
+Fonts
+-----
+Each font is under the SIL Open Font License 1.1. The files are in
+src/app/fonts/, the full licence text for each is in src/app/fonts/licenses/,
+and where each file came from is in src/app/fonts/SOURCES.json.
+
+  Inter, Roboto, Playfair Display, Lora, JetBrains Mono, Caveat, Gelasio,
+  Poppins, DM Serif Display, Bebas Neue, Pacifico
+
+Icons
+-----
+Font Awesome Free, by Fonticons, Inc. (https://fontawesome.com)
+  Icons: CC BY 4.0. Code: MIT. Full text in public/font-awesome/LICENSE.txt.
+
+Lucide (https://lucide.dev)
+  ISC License.
+
+Paintings
+---------
+The paintings in the built-in art collection are files marked public domain
+or CC0 on Wikimedia Commons, found through Wikidata. The list is
+src/lib/photo-sources/art-collection.json.
+
+Maps
+----
+Map tiles on the rain map are (c) OpenStreetMap contributors
+(https://www.openstreetmap.org/copyright).
+
+Software
+--------
+The npm packages Home Screens is built from are listed in package.json. Each
+keeps its own licence, which npm installs beside it in node_modules.

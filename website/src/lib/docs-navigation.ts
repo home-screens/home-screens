@@ -66,6 +66,7 @@ export const navigation = [
       { title: 'Plugin development', href: '/docs/plugin-development' },
       { title: 'Voice control', href: '/docs/voice-control' },
       { title: 'Development', href: '/docs/development' },
+      { title: 'Credits', href: '/docs/credits' },
     ],
   },
 ]
