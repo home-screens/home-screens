@@ -3,7 +3,7 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 const readConfig = vi.fn();
 vi.mock('@/lib/config', () => ({ readConfig: () => readConfig() }));
 
-import { pageMetadata, pageTitle } from '@/lib/page-title';
+import { installManifest, installablePageMetadata, isInstallablePage, pageMetadata, pageTitle } from '@/lib/page-title';
 
 describe('pageTitle', () => {
   beforeEach(() => {
@@ -31,5 +31,31 @@ describe('pageTitle', () => {
   it('still names the page when the config cannot be read', async () => {
     readConfig.mockRejectedValue(new Error('gone'));
     expect(await pageMetadata('chores')).toEqual({ title: "Kids' chores" });
+  });
+});
+
+describe('adding a phone page to the home screen', () => {
+  beforeEach(() => {
+    readConfig.mockReset();
+    readConfig.mockResolvedValue({ settings: {} });
+  });
+
+  it('gives each page its own manifest, so the kids\' icon opens the kids\' page', async () => {
+    expect(await installManifest('remote')).toMatchObject({ name: 'Family remote', start_url: '/remote', id: '/remote', display: 'standalone' });
+    expect(await installManifest('chores')).toMatchObject({ name: "Kids' chores", start_url: '/chores', id: '/chores' });
+    expect((await installablePageMetadata('chores')).manifest).toBe('/manifest/chores');
+  });
+
+  it('names the icon in the saved language', async () => {
+    readConfig.mockResolvedValue({ settings: { locale: 'de-DE' } });
+    const { name } = await installManifest('remote');
+    expect(name).toBe(await pageTitle('remote'));
+    expect(name).not.toBe('Family remote');
+  });
+
+  it('offers only the phone pages', () => {
+    expect(isInstallablePage('remote')).toBe(true);
+    expect(isInstallablePage('editor')).toBe(false);
+    expect(isInstallablePage('constructor')).toBe(false);
   });
 });

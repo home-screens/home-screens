@@ -9,11 +9,11 @@ import { hubTimezone } from '@/lib/household-day';
 import { settingsTimeFormat } from '@/lib/clock-time';
 import { HouseholdClockProvider } from './remote/household-clock';
 import { GrownUpSheetLayer } from './remote/components/GrownUpSheet';
-import { pageMetadata } from '@/lib/page-title';
+import { PHONE_THEME_COLOR, installablePageMetadata } from '@/lib/page-title';
 
 // The kids' page (/chores) shares this layout and names itself.
 export function generateMetadata() {
-  return pageMetadata('remote');
+  return installablePageMetadata('remote');
 }
 
 export const viewport: Viewport = {
@@ -21,6 +21,7 @@ export const viewport: Viewport = {
   initialScale: 1,
   maximumScale: 1,
   userScalable: false,
+  themeColor: PHONE_THEME_COLOR,
 };
 
 // Reads `data/config.json` to pick up the current `config.settings.locale`,
