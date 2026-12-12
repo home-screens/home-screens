@@ -357,6 +357,21 @@
       "window": "{start} til {end}",
       "windowSpanned": "{start} til {end} {span}"
     },
+    "sun": {
+      "kindLabel": "{end}: slags tidspunkt",
+      "kinds": {
+        "set": "Et fast tidspunkt",
+        "sunrise": "Solopgang",
+        "sunset": "Solnedgang"
+      },
+      "words": {
+        "sunrise": "solopgang",
+        "sunset": "solnedgang"
+      },
+      "today": "I dag står solen op kl. {sunrise} og går ned kl. {sunset}. Væggen følger den hver dag.",
+      "noneToday": "Solen står ikke op eller går ikke ned derhjemme i dag, så et soltidspunkt tæller som tomt.",
+      "noPlace": "Home Screens skal kende din placering for at følge solen. Vælg den under {place}. Indtil da tæller et soltidspunkt som tomt."
+    },
     "allDayHint": "Lad dem begge stå tomme for at vise hele dagen.",
     "opened": {
       "enableLabel": "Lad den kun åbne på bestemte tider",

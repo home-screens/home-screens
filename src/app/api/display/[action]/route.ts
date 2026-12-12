@@ -23,6 +23,8 @@ import { readDisplayRevisions } from '@/lib/display-revisions';
 import { findMainDisplay, getDisplayProfiles, getDisplayScreens, isValidDisplayId } from '@/lib/display-filter';
 import { resolveScreenTargetIndex } from '@/lib/resolve-screen-target';
 import { isModuleVisible } from '@/lib/schedule';
+import { rememberHouseholdPlace } from '@/lib/sun-clock';
+import { hubTimezone } from '@/lib/household-day';
 import { wallClockParts } from '@/lib/timezone';
 import { errorResponse, withDisplayAuth, getClientIP, parseJsonBody } from '@/lib/api-utils';
 import { validateBrowserStats } from '@/lib/hardware-stats';
@@ -338,6 +340,7 @@ async function handleGotoScreen(
   // conditions are the wall's to judge, so only the schedule is checked here.
   // The time zone is household-wide; a display cannot override it.
   const timezone = config.settings?.timezone;
+  rememberHouseholdPlace({ ...config.settings, timezone: timezone || hubTimezone() });
   if (screens[index].rotation === 'opened' && !isModuleVisible(screens[index].schedule, wallClockParts(new Date(), timezone || undefined))) {
     return NextResponse.json({ error: `${screens[index].name} is outside its hours right now` }, { status: 409 });
   }

@@ -1,6 +1,7 @@
 import type { ModuleSchedule, TimeFormat } from '@/types/config';
 import { householdTimeFormat, parseLooseTimeToMinutes } from '@/lib/clock-time';
 import { EVERY_DAY, resolveSpanDays } from '@/lib/schedule';
+import { isSunTime } from '@/lib/sun-clock';
 import type { TranslateFn } from '@/i18n/types';
 import { getLocalizedDayNames } from '@/lib/meal-constants';
 import { formatEventTime } from '@/lib/calendar-utils';
@@ -66,12 +67,12 @@ export function formatScheduleTime(
   // it starts there.
   if (span === 0 && !end) {
     return t('scheduleEditor.summary.fromOnly', {
-      start: formatClock(start as string, formattingLocale, timeFormat),
+      start: formatClock(start as string, t, formattingLocale, timeFormat),
     });
   }
   if (span === 0 && !start) {
     return t('scheduleEditor.summary.untilOnly', {
-      end: formatClock(end as string, formattingLocale, timeFormat),
+      end: formatClock(end as string, t, formattingLocale, timeFormat),
     });
   }
 
@@ -80,8 +81,8 @@ export function formatScheduleTime(
   // which is the next day's midnight, so it counts one more day than the
   // stored span.
   const parts = {
-    start: formatClock(start ?? '00:00', formattingLocale, timeFormat),
-    end: formatClock(end ?? '00:00', formattingLocale, timeFormat),
+    start: formatClock(start ?? '00:00', t, formattingLocale, timeFormat),
+    end: formatClock(end ?? '00:00', t, formattingLocale, timeFormat),
   };
   const spanDays = end ? span : span + 1;
   if (spanDays === 0) return t('scheduleEditor.summary.window', parts);
@@ -101,7 +102,9 @@ export function formatScheduleTime(
  * two never drift and this gets its locale-empty-day-period `.trim()` fix
  * for free.
  */
-function formatClock(hhmm: string, formattingLocale: string, timeFormat: TimeFormat | undefined): string {
+function formatClock(hhmm: string, t: TranslateFn, formattingLocale: string, timeFormat: TimeFormat | undefined): string {
+  // A sun time is said by name: the clock time it stands for moves every day.
+  if (isSunTime(hhmm)) return t(`scheduleEditor.sun.words.${hhmm}`);
   // The same reading the wall gives the window, so the words match what runs.
   const minutes = parseLooseTimeToMinutes(hhmm);
   if (minutes === null) return hhmm;

@@ -12,8 +12,7 @@
  * settings' 24-hour bar), one axis wider.
  */
 
-import { isModuleVisible, resolveSpanDays } from '@/lib/schedule';
-import { parseTimeToMinutes } from './clock-time';
+import { isModuleVisible, resolveSpanDays, scheduleTimeMinutes } from '@/lib/schedule';
 import type { ModuleSchedule } from '@/types/config';
 
 export const MINUTES_PER_DAY = 1440;
@@ -65,7 +64,7 @@ function dayBoundaries(schedule: ModuleSchedule): number[] {
   const set = new Set<number>([0, MINUTES_PER_DAY]);
   for (const time of [schedule.startTime, schedule.endTime]) {
     if (!time) continue;
-    const min = parseTimeToMinutes(time);
+    const min = scheduleTimeMinutes(time);
     // An unparseable time contributes no boundary. `isModuleVisible` treats it
     // as an open end, and the probes below will report that correctly.
     if (min !== null && min > 0 && min < MINUTES_PER_DAY) set.add(min);

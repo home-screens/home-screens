@@ -9596,7 +9596,7 @@
             "kind": "string",
             "text": "string"
           },
-          "description": "Start, as `HH:MM`. Omit to start at midnight"
+          "description": "Start, as `HH:MM`, or `sunrise` / `sunset` for that moment each day at the household's location. Omit to start at midnight"
         },
         {
           "name": "endTime",
@@ -9605,7 +9605,7 @@
             "kind": "string",
             "text": "string"
           },
-          "description": "End, as `HH:MM`. Omit to end at midnight. An end earlier than the start closes the next morning; an end equal to the start runs a full 24 hours"
+          "description": "End, as `HH:MM`, or `sunrise` / `sunset`. Omit to end at midnight. An end earlier than the start closes the next morning; an end equal to the start runs a full 24 hours"
         },
         {
           "name": "endDayOffset",
@@ -9767,7 +9767,7 @@
                 "kind": "string",
                 "text": "string"
               },
-              "description": "Start, as `HH:MM`. Omit to start at midnight"
+              "description": "Start, as `HH:MM`, or `sunrise` / `sunset`. Omit to start at midnight"
             },
             {
               "name": "endTime",
@@ -9776,7 +9776,7 @@
                 "kind": "string",
                 "text": "string"
               },
-              "description": "End, as `HH:MM`. Omit to end at midnight"
+              "description": "End, as `HH:MM`, or `sunrise` / `sunset`. Omit to end at midnight"
             },
             {
               "name": "endDayOffset",

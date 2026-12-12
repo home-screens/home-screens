@@ -12,6 +12,7 @@ import { createRuleSlice } from '@/stores/editor-slices/rules';
 import { createDisplaySlice } from '@/stores/editor-slices/displays';
 import { createLayoutSlice } from '@/stores/editor-slices/layout';
 import type { EditorState, MutateConfig } from '@/stores/editor-slices/types';
+import { rememberHouseholdPlace } from '@/lib/sun-clock';
 
 export type { EditorState } from '@/stores/editor-slices/types';
 
@@ -81,4 +82,12 @@ export const useEditorStore = create<EditorState>((set, get) => {
     undo: () => stepHistory('undo'),
     redo: () => stepHistory('redo'),
   };
+});
+
+// Every schedule the editor judges or draws (canvas chips, the week strip, a
+// profile's card) reads sunrise and sunset from the household's place, on the
+// clock the wall keeps: the saved zone, or the hub's while none is saved.
+useEditorStore.subscribe((s) => {
+  const settings = s.config?.settings;
+  rememberHouseholdPlace(settings ? { ...settings, timezone: settings.timezone || s.hubTimezone || undefined } : null);
 });

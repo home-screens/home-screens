@@ -93,6 +93,8 @@ Time windows use 24-hour format (`HH:mm`). You can specify:
 - **Until only**: active from midnight until that time
 - **Neither**: active all day on the selected days
 
+Either end can follow the sun in place of a clock time: pick **Sunrise** or **Sunset** under **From** or **Until** and the display works out that moment each day from the household's location (**Settings > Location & language**). Sunset to 22:00 shows something only after dark; sunset to sunrise covers the whole night. Without a location, or on a day the sun does not rise or set, a sun time counts as left empty. This works the same in a module's schedule, a screen's schedule and a time condition.
+
 Overnight windows are supported. If the start time is later than the end time (e.g. 22:00 to 06:00), the window wraps past midnight. The post-midnight portion uses the previous day's day-of-week for matching, so a Friday 22:00 to 06:00 schedule stays active through Saturday 06:00.
 
 ### Invert option

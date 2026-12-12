@@ -357,6 +357,21 @@
       "window": "de {start} à {end}",
       "windowSpanned": "{start} jusqu’à {end} {span}"
     },
+    "sun": {
+      "kindLabel": "{end} : type d’heure",
+      "kinds": {
+        "set": "Une heure fixe",
+        "sunrise": "Lever du soleil",
+        "sunset": "Coucher du soleil"
+      },
+      "words": {
+        "sunrise": "le lever du soleil",
+        "sunset": "le coucher du soleil"
+      },
+      "today": "Aujourd’hui, le soleil se lève à {sunrise} et se couche à {sunset}. Le mur le suit chaque jour.",
+      "noneToday": "Aujourd’hui, le soleil ne se lève pas ou ne se couche pas à la maison : une heure du soleil compte comme vide.",
+      "noPlace": "Home Screens a besoin de la position de la maison pour suivre le soleil. Elle se règle dans {place}. En attendant, une heure du soleil compte comme vide."
+    },
     "allDayHint": "Laissez les deux vides pour un affichage toute la journée.",
     "opened": {
       "enableLabel": "Ne l’ouvrir qu’à certaines heures",

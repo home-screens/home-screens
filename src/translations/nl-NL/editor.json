@@ -357,6 +357,21 @@
       "window": "{start} tot {end}",
       "windowSpanned": "{start} tot {end} {span}"
     },
+    "sun": {
+      "kindLabel": "{end}: soort tijd",
+      "kinds": {
+        "set": "Een vaste tijd",
+        "sunrise": "Zonsopkomst",
+        "sunset": "Zonsondergang"
+      },
+      "words": {
+        "sunrise": "zonsopkomst",
+        "sunset": "zonsondergang"
+      },
+      "today": "Vandaag komt de zon op om {sunrise} en gaat ze onder om {sunset}. De wand volgt dat elke dag.",
+      "noneToday": "De zon komt thuis vandaag niet op of gaat niet onder, dus een zonnetijd telt als leeg.",
+      "noPlace": "Home Screens heeft je locatie nodig om de zon te volgen. Stel die in bij {place}. Tot dan telt een zonnetijd als leeg."
+    },
     "allDayHint": "Laat ze allebei leeg om de hele dag te tonen.",
     "opened": {
       "enableLabel": "Alleen op bepaalde tijden laten openen",

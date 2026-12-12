@@ -357,6 +357,21 @@
       "window": "{start} bis {end}",
       "windowSpanned": "{start} bis {end} {span}"
     },
+    "sun": {
+      "kindLabel": "{end}: Art der Uhrzeit",
+      "kinds": {
+        "set": "Feste Uhrzeit",
+        "sunrise": "Sonnenaufgang",
+        "sunset": "Sonnenuntergang"
+      },
+      "words": {
+        "sunrise": "Sonnenaufgang",
+        "sunset": "Sonnenuntergang"
+      },
+      "today": "Heute geht die Sonne um {sunrise} auf und um {sunset} unter. Die Wand richtet sich jeden Tag danach.",
+      "noneToday": "Zu Hause geht die Sonne heute nicht auf oder nicht unter, deshalb zählt eine Sonnenzeit als leer.",
+      "noPlace": "Home Screens braucht deinen Standort, um der Sonne zu folgen. Lege ihn unter {place} fest. Bis dahin zählt eine Sonnenzeit als leer."
+    },
     "allDayHint": "Lass beide leer, damit es den ganzen Tag zu sehen ist.",
     "opened": {
       "enableLabel": "Nur zu bestimmten Zeiten öffnen lassen",

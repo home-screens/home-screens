@@ -9,6 +9,7 @@
  */
 
 import { parseTimeToMinutes } from './clock-time';
+import { isSunTime } from './sun-clock';
 import type {
   DisplayRule,
   GlobalSettings,
@@ -793,9 +794,9 @@ export function validateModuleSchedule(
 
   for (const field of ['startTime', 'endTime'] as const) {
     const value = schedule[field];
-    if (value === undefined) continue;
+    if (value === undefined || isSunTime(value)) continue;
     if (typeof value !== 'string' || !/^\d{2}:\d{2}$/.test(value)) {
-      return `${context}: schedule.${field} must be "HH:MM" (got ${JSON.stringify(value)})`;
+      return `${context}: schedule.${field} must be "HH:MM", "sunrise" or "sunset" (got ${JSON.stringify(value)})`;
     }
     if (parseTimeToMinutes(value) === null) {
       return `${context}: schedule.${field} hours must be 0–23 and minutes 0–59 (got "${value}")`;

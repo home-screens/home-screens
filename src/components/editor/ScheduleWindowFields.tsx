@@ -4,6 +4,7 @@ import { useMemo } from 'react';
 import PropertyGroup from './PropertyGroup';
 import ScheduleWeekStrip from './ScheduleWeekStrip';
 import HomeTimeHint from './HomeTimeHint';
+import SunTimesHint from './SunTimesHint';
 import FieldHint from '@/components/ui/FieldHint';
 import { INPUT_CLASS, SETTINGS_INPUT_CLASS } from '@/components/ui/input-classes';
 import { useEditorStore } from '@/stores/editor-store';
@@ -11,6 +12,7 @@ import { useFormattingLocale, useTranslate } from '@/i18n';
 import { getLocalizedDayNames } from '@/lib/meal-constants';
 import { useScheduleWindow } from '@/hooks/useScheduleWindow';
 import { DAY_PRESETS, matchingDayPreset } from '@/lib/schedule-day-presets';
+import { isSunTime } from '@/lib/sun-clock';
 import type { ModuleSchedule } from '@/types/config';
 
 /**
@@ -128,32 +130,46 @@ export default function ScheduleWindowFields({
     />
   );
 
-  const times = (
-    <div className="grid grid-cols-2 gap-2">
-      <label className={labelGap}>
-        <span className="text-xs text-hs-text-muted">{labels.from}</span>
-        <input
-          type="time"
-          value={window.startTime ?? ''}
-          aria-label={labels.from}
-          onChange={(e) => onPatch({ startTime: e.target.value || undefined })}
-          className={look.input}
-        />
-      </label>
-      {/* The select is a sibling of the label, not inside it: a label
-          wrapping two controls folds the selected option's text into the
-          time input's accessible name. */}
-      <div className={skin === 'settings' ? undefined : 'flex flex-col gap-0.5'}>
-        <label className={labelGap}>
-          <span className="text-xs text-hs-text-muted">{labels.until}</span>
+  /* One end of the window: what kind of time it is, and a clock box only
+     for a set time. Sunrise and sunset need no box: the wall works them out
+     each day from the household's location. The controls sit beside their
+     caption, not inside a label: a label wrapping two controls folds the
+     chosen option's words into the time box's name. */
+  const end = (field: 'startTime' | 'endTime', label: string) => {
+    const value = window[field];
+    const kind = isSunTime(value) ? value : 'set';
+    return (
+      <div className={skin === 'settings' ? 'space-y-1' : 'flex flex-col gap-1'}>
+        <span className="text-xs text-hs-text-muted">{label}</span>
+        <select
+          aria-label={t('scheduleEditor.sun.kindLabel', { end: label })}
+          data-testid={`schedule-${field === 'startTime' ? 'from' : 'until'}-kind`}
+          value={kind}
+          onChange={(e) => onPatch({ [field]: e.target.value === 'set' ? undefined : e.target.value })}
+          className={skin === 'settings' ? SETTINGS_INPUT_CLASS : look.input}
+        >
+          <option value="set">{t('scheduleEditor.sun.kinds.set')}</option>
+          <option value="sunrise">{t('scheduleEditor.sun.kinds.sunrise')}</option>
+          <option value="sunset">{t('scheduleEditor.sun.kinds.sunset')}</option>
+        </select>
+        {kind === 'set' && (
           <input
             type="time"
-            value={window.endTime ?? ''}
-            aria-label={labels.until}
-            onChange={(e) => onPatch({ endTime: e.target.value || undefined })}
-            className={look.input}
+            value={value ?? ''}
+            aria-label={label}
+            onChange={(e) => onPatch({ [field]: e.target.value || undefined })}
+            className={skin === 'settings' ? SETTINGS_INPUT_CLASS : look.input}
           />
-        </label>
+        )}
+      </div>
+    );
+  };
+
+  const times = (
+    <div className="grid grid-cols-2 gap-2">
+      {end('startTime', labels.from)}
+      <div className={skin === 'settings' ? undefined : 'flex flex-col gap-0.5'}>
+        {end('endTime', labels.until)}
         {/* A span has one start day, so its end can be named outright rather
             than counted in days. The keyboard path to the same thing
             dragging the strip's end does. */}
@@ -178,8 +194,10 @@ export default function ScheduleWindowFields({
 
   /* A native time input ignores `placeholder`, so an empty window reads as
      "--:-- --" and nothing else says that empty means all day. */
+  const usesSun = isSunTime(window.startTime) || isSunTime(window.endTime);
   const hints = (
     <>
+      {usesSun && <SunTimesHint className={look.hint} />}
       <HomeTimeHint className={look.homeHint} />
       <FieldHint className={look.hint}>
         {t(wording === 'opened' ? 'scheduleEditor.opened.allDayHint' : 'scheduleEditor.allDayHint')}

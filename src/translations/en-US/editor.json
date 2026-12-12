@@ -357,6 +357,21 @@
       "window": "{start} to {end}",
       "windowSpanned": "{start} until {end} {span}"
     },
+    "sun": {
+      "kindLabel": "{end}: kind of time",
+      "kinds": {
+        "set": "A set time",
+        "sunrise": "Sunrise",
+        "sunset": "Sunset"
+      },
+      "words": {
+        "sunrise": "sunrise",
+        "sunset": "sunset"
+      },
+      "today": "Today the sun rises at {sunrise} and sets at {sunset}. The wall follows it each day.",
+      "noneToday": "The sun does not rise or set at home today, so a sun time counts as left empty.",
+      "noPlace": "Home Screens needs your location to follow the sun. Set it in {place}. Until then a sun time counts as left empty."
+    },
     "allDayHint": "Leave both empty to show all day.",
     "opened": {
       "enableLabel": "Only let it open at certain times",

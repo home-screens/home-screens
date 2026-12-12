@@ -135,13 +135,15 @@ export interface ModuleSchedule {
    */
   daysOfWeek?: number[];
   /**
-   * Start, as `HH:MM`. Omit to start at midnight
+   * Start, as `HH:MM`, or `sunrise` / `sunset` for that moment each day at the household's
+   * location. Omit to start at midnight
    *
-   * "06:00" (omit = from midnight)
+   * "06:00" (omit = from midnight). A sun time with no location set, or on a
+   * day the sun does not rise or set, reads as omitted.
    */
   startTime?: string;
   /**
-   * End, as `HH:MM`. Omit to end at midnight. An end earlier than the start closes the next
+   * End, as `HH:MM`, or `sunrise` / `sunset`. Omit to end at midnight. An end earlier than the start closes the next
    * morning; an end equal to the start runs a full 24 hours
    *
    * "09:00" (omit = until midnight). An end earlier than the start closes the
@@ -235,13 +237,13 @@ export type VisibilityCondition =
        */
       daysOfWeek?: number[];
       /**
-       * Start, as `HH:MM`. Omit to start at midnight
+       * Start, as `HH:MM`, or `sunrise` / `sunset`. Omit to start at midnight
        *
        * "07:00" (omit = from midnight)
        */
       startTime?: string;
       /**
-       * End, as `HH:MM`. Omit to end at midnight
+       * End, as `HH:MM`, or `sunrise` / `sunset`. Omit to end at midnight
        *
        * "21:00" (omit = until midnight)
        */

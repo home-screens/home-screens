@@ -9,6 +9,7 @@ import type {
 import type { SharedStateEntry } from '@/lib/shared-state-types';
 import { parseLooseTimeToMinutes } from '@/lib/clock-time';
 import { wallClockParts, type WallClock } from '@/lib/timezone';
+import { isSunTime, sunMinutesToday } from '@/lib/sun-clock';
 
 /**
  * The clock a schedule or `time` condition is judged against. Live callers pass
@@ -67,6 +68,17 @@ export function isModuleVisible(schedule: ModuleSchedule | undefined, now: Sched
   return schedule.invert ? !inWindow : inWindow;
 }
 
+/**
+ * THE reading of a window's From or Until, in minutes from midnight: a clock
+ * time as written, `sunrise` or `sunset` as that moment today at home
+ * (`sun-clock.ts`). Null for an end left empty, one that cannot be read, and
+ * a sun time nobody can work out (no location, or a day with no sunrise);
+ * every caller then treats the end as open, as it always has for an empty one.
+ */
+export function scheduleTimeMinutes(time: string | undefined | null): number | null {
+  return isSunTime(time) ? sunMinutesToday(time) : parseLooseTimeToMinutes(time);
+}
+
 const MINUTES_PER_DAY = 24 * 60;
 const MINUTES_PER_WEEK = 7 * MINUTES_PER_DAY;
 /** Sunday to Saturday: what a window with no days picked means. */
@@ -97,8 +109,8 @@ function matchesTimeWindow(
   now: ScheduleClock,
   endDayOffset?: number,
 ): boolean {
-  const start = parseLooseTimeToMinutes(startTime) ?? 0;
-  const end = parseLooseTimeToMinutes(endTime) ?? MINUTES_PER_DAY;
+  const start = scheduleTimeMinutes(startTime) ?? 0;
+  const end = scheduleTimeMinutes(endTime) ?? MINUTES_PER_DAY;
   const span = resolveSpan(start, end, endDayOffset);
 
   const days = daysOfWeek && daysOfWeek.length > 0 ? daysOfWeek : EVERY_DAY;
@@ -148,8 +160,8 @@ function resolveSpan(start: number, end: number, endDayOffset: number | undefine
  * How many days after its start day a window closes. See `resolveSpan`.
  */
 export function resolveSpanDays(schedule: ModuleSchedule | undefined): number {
-  const start = parseLooseTimeToMinutes(schedule?.startTime) ?? 0;
-  const end = parseLooseTimeToMinutes(schedule?.endTime) ?? MINUTES_PER_DAY;
+  const start = scheduleTimeMinutes(schedule?.startTime) ?? 0;
+  const end = scheduleTimeMinutes(schedule?.endTime) ?? MINUTES_PER_DAY;
   return resolveSpan(start, end, schedule?.endDayOffset);
 }
 

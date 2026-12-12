@@ -1,5 +1,6 @@
 'use client';
 
+import { rememberHouseholdPlace } from '@/lib/sun-clock';
 import { useState, useEffect, useLayoutEffect, useCallback, useRef, useMemo } from 'react';
 import type { Screen, GlobalSettings, Profile, DisplayRule } from '@/types/config';
 import ScreenRenderer from './ScreenRenderer';
@@ -187,6 +188,10 @@ export default function ScreenRotator({ screens: initialScreens, settings: initi
     () => allScreens.filter((s) => s.enabled !== false),
     [allScreens],
   );
+
+  // Schedules that name sunrise or sunset read them from the household's
+  // place. Told here, above everything on the wall that judges a schedule.
+  rememberHouseholdPlace(settings);
 
   // Re-evaluate profile schedule every minute (timezone-aware)
   const now = useWallClock(settings.timezone, 60_000);

@@ -4,8 +4,9 @@ import { useCallback, useMemo, useRef, useState, type PointerEvent as ReactPoint
 import { useFormattingLocale, useTranslate } from '@/i18n';
 import { getLocalizedDayNames } from '@/lib/meal-constants';
 import { describeSchedule } from '@/lib/schedule-summary';
-import { EVERY_DAY } from '@/lib/schedule';
-import { formatClockMinutes, householdTimeFormat, parseTimeToMinutes } from '@/lib/clock-time';
+import { EVERY_DAY, scheduleTimeMinutes } from '@/lib/schedule';
+import { isSunTime } from '@/lib/sun-clock';
+import { formatClockMinutes, householdTimeFormat } from '@/lib/clock-time';
 
 import {
   computeWeekSegments,
@@ -197,7 +198,7 @@ export default function ScheduleWeekStrip({
 
       // Read through a ref: the listeners below outlive several renders.
       const live = scheduleRef.current;
-      const start = parseTimeToMinutes(live.startTime) ?? 0;
+      const start = scheduleTimeMinutes(live.startTime) ?? 0;
 
       // Drag the end as a length, not as a position, so it can never land
       // before its own start and the wrap past Saturday needs no special case.
@@ -318,7 +319,13 @@ export default function ScheduleWeekStrip({
         edge === 'start' ? '-left-0.5' : '-right-0.5'
       }`}
     >
-      <span className="absolute inset-y-[3px] left-1/2 w-[3px] -translate-x-1/2 rounded-full bg-white/80" />
+      {/* An end that follows the sun is amber; dragging it makes it a set time. */}
+      <span
+        data-sun-edge={isSunTime(edge === 'start' ? schedule.startTime : schedule.endTime) ? '' : undefined}
+        className={`absolute inset-y-[3px] left-1/2 w-[3px] -translate-x-1/2 rounded-full ${
+          isSunTime(edge === 'start' ? schedule.startTime : schedule.endTime) ? 'bg-hs-warning' : 'bg-white/80'
+        }`}
+      />
     </span>
   );
 

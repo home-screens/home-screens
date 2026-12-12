@@ -357,6 +357,21 @@
       "window": "de {start} a {end}",
       "windowSpanned": "{start} hasta {end} {span}"
     },
+    "sun": {
+      "kindLabel": "{end}: tipo de hora",
+      "kinds": {
+        "set": "Una hora fija",
+        "sunrise": "Amanecer",
+        "sunset": "Atardecer"
+      },
+      "words": {
+        "sunrise": "el amanecer",
+        "sunset": "el atardecer"
+      },
+      "today": "Hoy el sol sale a las {sunrise} y se pone a las {sunset}. La pared lo sigue cada día.",
+      "noneToday": "Hoy el sol no sale o no se pone en casa, así que una hora del sol cuenta como vacía.",
+      "noPlace": "Home Screens necesita tu ubicación para seguir al sol. Indícala en {place}. Hasta entonces, una hora del sol cuenta como vacía."
+    },
     "allDayHint": "Déjalos vacíos para que se vea todo el día.",
     "opened": {
       "enableLabel": "Dejar que se abra solo a ciertas horas",
