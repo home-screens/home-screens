@@ -4116,8 +4116,7 @@
       "migrate": "Je instellingen bijwerken",
       "deploy": "Installeren",
       "setup-system": "Apparaat instellen",
-      "restart": "Opnieuw starten",
-      "cleanup": "Afronden"
+      "restart": "Opnieuw starten"
     },
     "warning": {
       "installing": "De update wordt geïnstalleerd. Houd deze pagina open en laat het apparaat aanstaan.",

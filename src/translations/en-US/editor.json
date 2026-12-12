@@ -4116,8 +4116,7 @@
       "migrate": "Updating your settings",
       "deploy": "Installing",
       "setup-system": "Setting up the device",
-      "restart": "Restarting",
-      "cleanup": "Finishing"
+      "restart": "Restarting"
     },
     "warning": {
       "installing": "Installing the update. Keep this page open and the device turned on.",

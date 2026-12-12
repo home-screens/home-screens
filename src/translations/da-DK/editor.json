@@ -4116,8 +4116,7 @@
       "migrate": "Opdaterer dine indstillinger",
       "deploy": "Installerer",
       "setup-system": "Sætter enheden op",
-      "restart": "Genstarter",
-      "cleanup": "Afslutter"
+      "restart": "Genstarter"
     },
     "warning": {
       "installing": "Installerer opdateringen. Hold denne side åben, og lad enheden være tændt.",

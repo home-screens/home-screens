@@ -4116,8 +4116,7 @@
       "migrate": "Deine Einstellungen anpassen",
       "deploy": "Installieren",
       "setup-system": "Gerät einrichten",
-      "restart": "Neu starten",
-      "cleanup": "Abschließen"
+      "restart": "Neu starten"
     },
     "warning": {
       "installing": "Das Update wird installiert. Lass diese Seite offen und das Gerät eingeschaltet.",

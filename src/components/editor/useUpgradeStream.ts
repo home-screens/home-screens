@@ -241,12 +241,7 @@ function handleStreamError(ctx: StreamContext): void {
   const current = ctx.progressRef.current;
   const currentActive = ctx.activeStepRef.current;
 
-  if (
-    current.step === 'restart' ||
-    current.step === 'cleanup' ||
-    currentActive === 'restart' ||
-    currentActive === 'cleanup'
-  ) {
+  if (current.step === 'restart' || currentActive === 'restart') {
     finishAfterRestart(ctx);
   } else if (!ctx.hasSeenRealStep.current) {
     ctx.es.close();

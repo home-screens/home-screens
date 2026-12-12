@@ -25,7 +25,6 @@ type UpgradeStep =
   | 'deploy'
   | 'setup-system'
   | 'restart'
-  | 'cleanup'
   | 'complete'
   | 'error';
 

@@ -24,7 +24,6 @@ const STEPS = [
   'deploy',
   'setup-system',
   'restart',
-  'cleanup',
 ] as const;
 
 /** Steps during which the cancel button must be disabled */

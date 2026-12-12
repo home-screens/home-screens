@@ -4116,8 +4116,7 @@
       "migrate": "Mise à jour de vos réglages",
       "deploy": "Installation",
       "setup-system": "Préparation de l'appareil",
-      "restart": "Redémarrage",
-      "cleanup": "Finalisation"
+      "restart": "Redémarrage"
     },
     "warning": {
       "installing": "Installation de la mise à jour. Gardez cette page ouverte et l'appareil allumé.",
