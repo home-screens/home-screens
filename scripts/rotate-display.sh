@@ -76,9 +76,12 @@ fi
 cat "${TMP_CONF}" > "${KIOSK_CONF}"
 rm -f "${TMP_CONF}"
 
-# Turn touch input with the picture (a no-op on a display-only Pi, which
-# keeps its own rc.xml and does not ship the script).
+# Turn touch input with the picture. The script is missing only on a
+# display-only Pi that has not updated since it began to ship.
 [ -f "${APP_DIR}/scripts/labwc-rc.sh" ] && bash "${APP_DIR}/scripts/labwc-rc.sh" > /dev/null
+
+# Turn the startup picture too; it shows the new way from the next restart.
+[ -f "${APP_DIR}/scripts/splash-orientation.sh" ] && bash "${APP_DIR}/scripts/splash-orientation.sh" > /dev/null
 
 # Put the rotation on the screen now. There may be no way to: the helper is
 # not here yet (a display that has not updated), or no kiosk session is

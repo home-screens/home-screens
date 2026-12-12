@@ -174,6 +174,8 @@ dest_for() {
     kiosk-power-agent.sh)      echo "${APP_DIR}/scripts/kiosk-power-agent.sh" ;;
     kiosk-outputs.sh)          echo "${APP_DIR}/scripts/kiosk-outputs.sh" ;;
     rotate-display.sh)         echo "${APP_DIR}/scripts/rotate-display.sh" ;;
+    labwc-rc.sh)               echo "${APP_DIR}/scripts/labwc-rc.sh" ;;
+    splash-orientation.sh)     echo "${APP_DIR}/scripts/splash-orientation.sh" ;;
     share/connecting.html)     echo "${APP_DIR}/share/connecting.html" ;;
     *) ;;
   esac
@@ -327,6 +329,8 @@ install_file() {
 # in this list: it replaces itself last, below.
 for from in \
   rotate-display.sh \
+  labwc-rc.sh \
+  splash-orientation.sh \
   kiosk-power-agent.sh \
   kiosk-outputs.sh \
   kiosk-update-install.sh \

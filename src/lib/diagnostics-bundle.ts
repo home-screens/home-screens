@@ -61,6 +61,13 @@ export interface BundleInput {
   systemStats: unknown;
   displays: BundleDisplayEntry[];
   journalctlText: string;
+  /**
+   * What scripts/system-files/kiosk-check.sh last found about this computer's
+   * own screen, or a line saying why there is nothing to show.
+   */
+  kioskCheckText: string;
+  /** The journal lines the kiosk's own scripts wrote (screen settings, panel power, display updates, the kiosk check). */
+  kioskJournalText: string;
   plugins: BundlePlugin[];
   telemetryRecent: unknown;
   /** The last automatic update run, the last update that was undone, the automatic backup record, and the kind of storage folder backups go to. */
@@ -90,6 +97,8 @@ Platform:  ${input.meta.platform} (node ${input.meta.node}${input.meta.timeZoneD
 - \`system-stats.json\`: snapshot from GET /api/system/stats
 - \`displays/<id>/\`: per-display status, hw stats, browser stats, console log
 - \`logs/journalctl-home-screens.log\`: last 500 systemd journal lines
+- \`logs/kiosk-check.txt\`: whether this computer's own screen is showing Home Screens, and which part is missing when it is not. Read this first for a black screen: the service can be healthy while the screen shows nothing
+- \`logs/journalctl-kiosk.log\`: what the screen's own scripts logged (screen settings, panel power, display updates, the kiosk check)
 - \`plugins.json\`: installed plugin manifests
 - \`telemetry-recent.json\`: recent anonymous telemetry
 - \`updates.json\`: last automatic update run, the last update that was undone, the automatic backup record, and the kind of storage folder it sends to (never its address or sign-in)
@@ -139,6 +148,8 @@ export function composeDiagnosticsBundle(input: BundleInput): Readable {
   }
 
   archive.append(input.journalctlText, { name: 'logs/journalctl-home-screens.log' });
+  archive.append(input.kioskCheckText, { name: 'logs/kiosk-check.txt' });
+  archive.append(input.kioskJournalText, { name: 'logs/journalctl-kiosk.log' });
   archive.append(JSON.stringify(input.plugins, null, 2), { name: 'plugins.json' });
   archive.append(JSON.stringify(input.telemetryRecent, null, 2), { name: 'telemetry-recent.json' });
   archive.append(JSON.stringify(input.updates, null, 2), { name: 'updates.json' });

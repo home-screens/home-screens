@@ -39,6 +39,9 @@ describe('buildKioskBundle', () => {
     expect(paths).toContain('kiosk-update-install.sh');
     expect(paths).toContain('kiosk-power-agent.sh');
     expect(paths).toContain('kiosk-outputs.sh');
+    // Touch that turns with the picture, and a startup picture that does too.
+    expect(paths).toContain('labwc-rc.sh');
+    expect(paths).toContain('splash-orientation.sh');
     expect(paths).toContain('system/kiosk-update-privileged.sh');
     expect(paths).toContain('system/home-screens-kiosk-update.timer');
   });

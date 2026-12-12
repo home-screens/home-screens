@@ -1,0 +1,6 @@
+[Unit]
+Description=Check that this computer's own screen is showing Home Screens
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/bin/home-screens-kiosk-check.sh

@@ -14,7 +14,7 @@ import { parseSetupSystemChanges, restartNeededFor, RESTART_NEEDED_CHANGES } fro
 const NEEDS_RESTART = ['launcher', 'power-agent', 'bash-profile', 'labwc-autostart', 'legacy-kiosk', 'session-packages'];
 const NO_NOTICE = [
   // Only matter at the next boot, and nothing on the wall looks wrong until then.
-  'cmdline', 'config-txt', 'plymouth', 'plymouth-packages', 'plymouth-delay', 'boot-target', 'autologin',
+  'cmdline', 'splash-orientation', 'config-txt', 'plymouth', 'plymouth-packages', 'plymouth-delay', 'boot-target', 'autologin',
   'brcmfmac-modprobe', 'tmpfs-mounts', 'purge-dphys-swapfile', 'purge-zram-tools', 'remove-swapfile', 'zram-sysctl',
   // Live already, or for the service rather than the kiosk session.
   // `packages` is any install at all; the ones a session runs are reported
@@ -22,7 +22,7 @@ const NO_NOTICE = [
   // setup-system puts a changed kiosk.conf on the screen itself.
   'packages', 'kiosk-conf', 'labwc-rc', 'fontconfig', 'emoji-font', 'sysctl-inotify', 'journald', 'fd-limits', 'service', 'reporter',
   'wifi-connection', 'wifi-dispatcher', 'wifi-memory', 'wifi-nm-conf', 'wifi-watchdog', 'wifi-watchdog-service',
-  'wifi-watchdog-timer', 'mask-services', 'mask-suspend', 'disable-services', 'disable-dhcpcd',
+  'wifi-watchdog-timer', 'kiosk-check', 'kiosk-check-service', 'kiosk-check-timer', 'mask-services', 'mask-suspend', 'disable-services', 'disable-dhcpcd',
   'cloud-init-hostname', 'cloud-init-network',
 ];
 

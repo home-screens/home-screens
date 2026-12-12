@@ -140,6 +140,19 @@ export function applyLabwcRc(): Promise<void> {
   });
 }
 
+/**
+ * Turn the startup picture the way kiosk.conf now says the screen is turned,
+ * for the next restart (scripts/splash-orientation.sh). Changing the boot
+ * command line needs root: where the service account cannot get it without
+ * asking, the script changes nothing and the next update puts it right, so
+ * this never asks for a password and never fails a save.
+ */
+export function applySplashOrientation(): Promise<void> {
+  return new Promise((resolve) => {
+    execFile('bash', [appScriptPath('splash-orientation.sh')], { timeout: 5000 }, () => resolve());
+  });
+}
+
 // Serialize applies so a quick second save cannot interleave its reload with
 // the first one's.
 let applyQueue: Promise<boolean> = Promise.resolve(false);

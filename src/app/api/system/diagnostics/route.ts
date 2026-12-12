@@ -19,6 +19,7 @@
 import { NextResponse } from 'next/server';
 import { spawn } from 'child_process';
 import os from 'os';
+import { promises as fs } from 'fs';
 import { withAuth } from '@/lib/api-utils';
 import { getInstallType } from '@/lib/host-capabilities';
 import { serverLogTail } from '@/lib/server-log-tail';
@@ -75,16 +76,57 @@ function runJournalctl(): Promise<string> {
         (tail || '(nothing printed yet)'),
     );
   }
+  return journalctl(['-u', 'home-screens', '--no-pager', '-n', String(JOURNAL_LINES)]);
+}
+
+/**
+ * The journal tags the kiosk's own scripts write under. None of them is a
+ * unit, so `-u home-screens` never shows them, and they are where a screen
+ * that stays black, sideways or dark explains itself.
+ */
+const KIOSK_JOURNAL_TAGS = [
+  'home-screens-kiosk-check',
+  'home-screens-outputs',
+  'home-screens-kanshi',
+  'home-screens-power',
+  'home-screens-kiosk-update',
+];
+const KIOSK_JOURNAL_LINES = 300;
+const KIOSK_CHECK_FILE = '/run/home-screens-kiosk-check.txt';
+
+function runKioskJournal(): Promise<string> {
+  if (getInstallType() === 'docker') {
+    return Promise.resolve('Home Screens runs in Docker here and shows nothing on this computer\'s own screen.\n');
+  }
+  return journalctl([
+    ...KIOSK_JOURNAL_TAGS.flatMap((tag) => ['-t', tag]),
+    '--no-pager',
+    '-n',
+    String(KIOSK_JOURNAL_LINES),
+  ]);
+}
+
+/** What the kiosk check last wrote (scripts/system-files/kiosk-check.sh), or why there is nothing. */
+async function readKioskCheck(): Promise<string> {
+  if (getInstallType() === 'docker') {
+    return 'Home Screens runs in Docker here and shows nothing on this computer\'s own screen.\n';
+  }
+  try {
+    return await fs.readFile(KIOSK_CHECK_FILE, 'utf-8');
+  } catch {
+    return (
+      `No check has run since this computer started (${KIOSK_CHECK_FILE} is not there).\n` +
+      'It first runs 90 seconds after start, on a Raspberry Pi set up by the installer. ' +
+      'A laptop or a server running Home Screens has no such check.\n'
+    );
+  }
+}
+
+function journalctl(args: string[]): Promise<string> {
   return new Promise((resolve) => {
     let proc;
     try {
-      proc = spawn('journalctl', [
-        '-u',
-        'home-screens',
-        '--no-pager',
-        '-n',
-        String(JOURNAL_LINES),
-      ]);
+      proc = spawn('journalctl', args);
     } catch (err) {
       resolve(
         `journalctl is not available: ${err instanceof Error ? err.message : String(err)}`,
@@ -233,6 +275,8 @@ export const GET = withAuth(async (request) => {
     failedUpdate,
     autoBackup,
     autoBackupDestination,
+    kioskCheckText,
+    kioskJournal,
   ] = await Promise.all([
     Promise.resolve(getAllDisplayStatuses()),
     solicitConsoleLogs(displayIds),
@@ -257,6 +301,8 @@ export const GET = withAuth(async (request) => {
     readAutoBackupState().catch(() => null),
     // Only the kind of storage folder: its address and sign-in stay on the hub.
     readAutoBackupSecrets().then((secrets) => secrets.destination?.kind ?? null).catch(() => null),
+    readKioskCheck(),
+    runKioskJournal(),
   ]);
 
   const knownSecretValues = Object.values(secretsResolved).filter(
@@ -314,6 +360,8 @@ export const GET = withAuth(async (request) => {
     systemStats: systemStatsJson,
     displays,
     journalctlText: journalText,
+    kioskCheckText,
+    kioskJournalText: kioskJournal.slice(-JOURNAL_MAX_BYTES),
     plugins,
     telemetryRecent,
     // "Why did my wall not update overnight" is answered here.

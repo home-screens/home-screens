@@ -1,4 +1,4 @@
-import { syncKioskConf, applyDisplaySettings, applyLabwcRc, resolveHubPanel } from '@/lib/kiosk';
+import { syncKioskConf, applyDisplaySettings, applyLabwcRc, applySplashOrientation, resolveHubPanel } from '@/lib/kiosk';
 import { logger } from '@/lib/logger';
 import type { ScreenConfiguration } from '@/types/config';
 
@@ -31,6 +31,7 @@ export function putHubPanelOnScreen(before: ScreenConfiguration | null, after: S
     .then(async (wrote) => {
       if (wrote || displayChanged) await applyDisplaySettings();
       if (wrote) await applyLabwcRc();
+      if (wrote) await applySplashOrientation();
     })
     .catch((e) => log.error('kiosk.conf sync failed:', e));
 }

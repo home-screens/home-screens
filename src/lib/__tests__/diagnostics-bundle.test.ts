@@ -47,6 +47,8 @@ function minimalInput(): BundleInput {
       },
     ],
     journalctlText: 'Apr 17 12:00:00 myhost home-screens[1]: started',
+    kioskCheckText: 'result: ok\nThe screen\'s browser is running.\n',
+    kioskJournalText: 'Apr 17 12:00:00 myhost home-screens-kiosk-check[9]: ok: The screen\'s browser is running.',
     plugins: [{ id: 'standings', version: '0.1.0', manifestExcerpt: { id: 'standings' } }],
     telemetryRecent: { installId: 'abc...', lastBeaconAt: '2026-04-16T00:00:00Z' },
     updates: {
@@ -66,6 +68,8 @@ describe('composeDiagnosticsBundle', () => {
     expect(entries).toContain('secrets-status.json');
     expect(entries).toContain('system-stats.json');
     expect(entries).toContain('logs/journalctl-home-screens.log');
+    expect(entries).toContain('logs/kiosk-check.txt');
+    expect(entries).toContain('logs/journalctl-kiosk.log');
     expect(entries).toContain('plugins.json');
     expect(entries).toContain('telemetry-recent.json');
     expect(entries).toContain('updates.json');

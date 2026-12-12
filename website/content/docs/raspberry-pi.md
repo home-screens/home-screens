@@ -15,7 +15,7 @@ Everyday tasks on the Pi are done in the editor, listed first. The rest of this 
 - **Orientation:** Settings > Screen > Rotation & appearance. The picture turns straight away, no reboot.
 - **Update or roll back:** Settings > System & updates. **Check for updates** installs the latest release; the list under **If an update caused trouble** goes back to any earlier one. Sometimes a big update needs a smaller one installed first. Home Screens offers that one, and then offers the big one when it is done. An earlier version that can no longer read your saved settings is listed but not offered. An update that changed the Pi's own setup says **Restart to finish the update** and offers **Restart now** until the device restarts.
 - **Restart:** the same page has **Restart Home Screens** (a few seconds) and **Restart the whole device** (a minute or two).
-- **When something is wrong:** Settings > Status shows the display's state and the Pi's temperature, memory and storage, and its **Diagnostics bundle** button packs up logs and settings, with passwords and keys removed, for a bug report.
+- **When something is wrong:** Settings > Status shows the display's state and the Pi's temperature, memory and storage, and its **Diagnostics bundle** button packs up logs and settings, with passwords and keys removed, for a bug report. When the hub's own screen is black, the bundle's `logs/kiosk-check.txt` says in plain words which part is not running: the sign-in on the screen, the window system, the browser or the Home Screens service. The Pi checks 90 seconds after it starts and every five minutes after that.
 - **Everything else** is in [Troubleshooting](/docs/troubleshooting), which starts every answer from the editor.
 
 ---
@@ -71,7 +71,7 @@ Once added, a display-only Pi keeps its own software up to date on its own: it c
 3. **Browser**: installs Chromium, the labwc Wayland compositor and its helpers (kanshi for rotation, wlopm for screen power, wlr-randr, wtype) for fullscreen kiosk display with proper cursor hiding on touchscreens
 4. **Background service**: sets up `home-screens.service` to start automatically on boot (full install only)
 5. **Autologin**: configures the Pi to log in and launch the display without interaction
-6. **Plymouth boot splash**: installs the Home Screens-branded theme so the Pi boots through a clean splash instead of the rainbow, black screen, kiosk sequence. Display-only installs get the splash too
+6. **Plymouth boot splash**: installs the Home Screens-branded theme so the Pi boots through a clean splash instead of the rainbow, black screen, kiosk sequence. Display-only installs get the splash too. On a rotated screen the splash is turned the same way as the display, from the next restart after the rotation is set
 7. **Wi-Fi hardening** (full install only): applies reliability fixes for headless displays (infinite reconnect retries, connectivity watchdog, disabled suspend; see [Networking > Wi-Fi reliability](/docs/networking#wi-fi-reliability))
 8. **systemd-journal group** (full install only): adds the service user to `systemd-journal` so `journalctl -u home-screens` works without sudo and the diagnostics bundle can capture logs
 9. **Hardware reporter** (display-only Pis only): installs `/usr/local/bin/home-screens-reporter.sh`, the `home-screens-reporter.service` unit, and a 30-second timer that POSTs CPU load, temperature, throttling state, memory and disk usage, the display software version, and the installed versions of Chromium, labwc, kanshi and wlopm to the hub's `/api/display/hw-stats` endpoint. No token; the hub authorizes by checking the display ID against `config.displays`
@@ -172,6 +172,8 @@ bash /opt/home-screens/current/scripts/rotate-display.sh 90
 ```
 
 The accepted values are `0`, `90`, `180`, and `270`. The picture turns straight away, and the rotation is kept when the monitor reconnects, the same as a change made in the editor. If the script cannot reach the screen, for example over SSH as a different user than the one the kiosk runs as, it says the rotation is saved and takes effect at the next restart. It refuses to run as root.
+
+The startup picture follows the rotation the next time the Pi restarts. On a display-only Pi set up before this was added, run the command once more after it has updated.
 
 On a screen that is tall by nature (see [Keeping the rotation when the monitor reconnects](#keeping-the-rotation-when-the-monitor-reconnects)), the angle is turned to suit the saved portrait or landscape, so this command cannot switch between the two there; change **Orientation** in Settings instead.
 

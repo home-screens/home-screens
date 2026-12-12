@@ -61,6 +61,7 @@ if [ -z "${_SCRIPT_DIR}" ] || [ ! -f "${_SCRIPT_DIR}/lib/common.sh" ]; then
   for _f in reporter.sh home-screens-reporter.service home-screens-reporter.timer \
             kiosk-launcher-display.sh kiosk-update.sh kiosk-update-install.sh \
             kiosk-update-privileged.sh rotate-display.sh kiosk-outputs.sh \
+            labwc-rc.sh splash-orientation.sh \
             home-screens-kiosk-update.service home-screens-kiosk-update.timer; do
     curl -fsSL "${_BASE}/${_f}" -o "${_TMP}/${_f}"
   done
@@ -429,22 +430,15 @@ if [ "${DISPLAY_ONLY}" = "true" ]; then
   bash "${SCRIPT_DIR}/kiosk-update-install.sh" --app-dir "${APP_DIR}" --user "${USER}"
 
 
-  # 8. labwc rc.xml (same window rules and cursor hide as full install)
+  # 7b. The startup picture, turned the way the screen is. After kiosk.conf
+  #     and the screen questions, which is why it is not part of step 2b.
+  bash "${SCRIPT_DIR}/splash-orientation.sh" "${WLR_TRANSFORM:-normal}" > /dev/null || true
+
+  # 8. labwc rc.xml: the same file the full install gets, from the same
+  #    writer, so touch is turned with the picture on a rotated touchscreen.
   LABWC_DIR="${HOME}/.config/labwc"
   mkdir -p "${LABWC_DIR}"
-  cat > "${LABWC_DIR}/rc.xml" <<'RC_EOF'
-<?xml version="1.0"?>
-<labwc_config>
-  <windowRules>
-    <windowRule identifier="*" serverDecoration="no" skipTaskbar="yes" skipWindowSwitcher="yes" />
-  </windowRules>
-  <keyboard>
-    <keybind key="W-h">
-      <action name="HideCursor"/>
-    </keybind>
-  </keyboard>
-</labwc_config>
-RC_EOF
+  bash "${APP_DIR}/scripts/labwc-rc.sh" --create > /dev/null
 
   # 8b. Remove stale Chromium launch from labwc autostart (if present).
   if [ -f "${LABWC_DIR}/autostart" ] && grep -q 'chromium' "${LABWC_DIR}/autostart"; then

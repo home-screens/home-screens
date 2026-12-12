@@ -1,0 +1,9 @@
+[Unit]
+Description=Check the screen 90 seconds after start, then every five minutes
+
+[Timer]
+OnBootSec=90
+OnUnitActiveSec=300
+
+[Install]
+WantedBy=timers.target

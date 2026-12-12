@@ -357,6 +357,11 @@ hs_step_boot_splash() {
   if [ -n "${BOOT_SPLASH_CHANGES}" ]; then
     changed="${changed}${BOOT_SPLASH_CHANGES},"
   fi
+  # The splash turned the way kiosk.conf says the screen is; see
+  # scripts/splash-orientation.sh. It answers "changed" or nothing, never fails.
+  if [ "$(bash "${APP_DIR}/scripts/splash-orientation.sh" 2>/dev/null || true)" = "changed" ]; then
+    changed="${changed}splash-orientation,"
+  fi
 }
 
 # brcmfmac driver stability and memory for its buffers. The modprobe options
@@ -436,6 +441,20 @@ hs_step_wifi_watchdog() {
     hs_daemon_reload
     sudo systemctl enable wifi-watchdog.timer 2>/dev/null || true
     sudo systemctl start wifi-watchdog.timer 2>/dev/null || true
+  fi
+}
+
+# Kiosk check: says in plain words whether this computer's own screen is
+# showing Home Screens, 90 seconds after start and every five minutes. The
+# sign-in, labwc and Chromium run in no unit, so nothing else notices a black
+# wall. See system-files/kiosk-check.sh. It only looks.
+hs_step_kiosk_check() {
+  hs_install_file /usr/local/bin/home-screens-kiosk-check.sh 0755 kiosk-check < "${HS_SYSTEM_FILES}/kiosk-check.sh" || true
+  hs_install_file /etc/systemd/system/home-screens-kiosk-check.service 0644 kiosk-check-service < "${HS_SYSTEM_FILES}/home-screens-kiosk-check.service" || true
+  if hs_install_file /etc/systemd/system/home-screens-kiosk-check.timer 0644 kiosk-check-timer < "${HS_SYSTEM_FILES}/home-screens-kiosk-check.timer"; then
+    hs_daemon_reload
+    sudo systemctl enable home-screens-kiosk-check.timer 2>/dev/null || true
+    sudo systemctl start home-screens-kiosk-check.timer 2>/dev/null || true
   fi
 }
 
@@ -611,6 +630,7 @@ hs_setup_system() {
   hs_step_wifi_network_manager
   hs_step_mask_suspend
   hs_step_wifi_watchdog
+  hs_step_kiosk_check
   hs_step_journald
   hs_step_swap
   hs_step_disable_services

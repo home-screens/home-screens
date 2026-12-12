@@ -34,6 +34,7 @@ vi.mock('@/lib/kiosk', async (importOriginal) => ({
   syncKioskConf: vi.fn().mockResolvedValue(undefined),
   applyDisplaySettings: vi.fn().mockResolvedValue(true),
   applyLabwcRc: vi.fn().mockResolvedValue(undefined),
+  applySplashOrientation: vi.fn().mockResolvedValue(undefined),
 }));
 
 vi.mock('@/lib/telemetry', () => ({

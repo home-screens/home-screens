@@ -37,6 +37,8 @@ export const KIOSK_BUNDLE_ENTRIES: readonly KioskBundleEntry[] = [
   { path: 'kiosk-power-agent.sh', source: 'scripts/kiosk-power-agent.sh', mode: 0o755 },
   { path: 'kiosk-outputs.sh', source: 'scripts/kiosk-outputs.sh', mode: 0o755 },
   { path: 'rotate-display.sh', source: 'scripts/rotate-display.sh', mode: 0o755 },
+  { path: 'labwc-rc.sh', source: 'scripts/labwc-rc.sh', mode: 0o755 },
+  { path: 'splash-orientation.sh', source: 'scripts/splash-orientation.sh', mode: 0o755 },
   { path: 'share/connecting.html', source: 'scripts/share/connecting.html', mode: 0o644 },
   {
     path: 'system/home-screens-kiosk-update.service',

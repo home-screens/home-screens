@@ -83,6 +83,10 @@ POWER_SRC="$(find_src kiosk-power-agent.sh)"
 [ -n "${POWER_SRC}" ] && install -m 0755 "${POWER_SRC}" "${APP_DIR}/scripts/kiosk-power-agent.sh"
 OUTPUTS_SRC="$(find_src kiosk-outputs.sh)"
 [ -n "${OUTPUTS_SRC}" ] && install -m 0755 "${OUTPUTS_SRC}" "${APP_DIR}/scripts/kiosk-outputs.sh"
+LABWC_RC_SRC="$(find_src labwc-rc.sh)"
+[ -n "${LABWC_RC_SRC}" ] && install -m 0755 "${LABWC_RC_SRC}" "${APP_DIR}/scripts/labwc-rc.sh"
+SPLASH_TURN_SRC="$(find_src splash-orientation.sh)"
+[ -n "${SPLASH_TURN_SRC}" ] && install -m 0755 "${SPLASH_TURN_SRC}" "${APP_DIR}/scripts/splash-orientation.sh"
 
 SPLASH_SRC=""
 if [ -f "${SRC_DIR}/share/connecting.html" ]; then

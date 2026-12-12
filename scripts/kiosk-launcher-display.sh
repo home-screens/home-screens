@@ -97,6 +97,19 @@ fi
 # screen on at boot from then on. The labwc version comes from LABWC_VER,
 # which labwc sets for its session, with the binary as the fallback.
 LABWC_RC="${HOME}/.config/labwc/rc.xml"
+
+# rc.xml from the same writer the hub uses (scripts/labwc-rc.sh), so a rotated
+# touchscreen's touch is turned with its picture. It keeps a file it wrote
+# itself up to date. One written by an older install.sh is replaced once,
+# unless someone has added touch settings of their own to it by hand.
+if [ -f "${APP_DIR}/scripts/labwc-rc.sh" ]; then
+  if [ -f "${LABWC_RC}" ] && grep -q '<libinput>' "${LABWC_RC}" 2>/dev/null; then
+    bash "${APP_DIR}/scripts/labwc-rc.sh" > /dev/null 2>&1 || true
+  else
+    bash "${APP_DIR}/scripts/labwc-rc.sh" --create > /dev/null 2>&1 || true
+  fi
+fi
+
 labwc_at_least() {
   local have major minor patch wmajor wminor wpatch
   have="${LABWC_VER:-$(labwc --version 2>/dev/null)}"
