@@ -40,13 +40,22 @@ const shopping = (): TodoList => ({
 
 describe('groceryExtrasItems', () => {
   it("keeps what is still to get and this week's ticks, not last month's", () => {
-    expect(groceryExtrasItems(shopping(), '2026-11-16').map((it) => it.id)).toEqual(['towels', 'food']);
+    expect(groceryExtrasItems(shopping(), '2026-11-16', 'UTC').map((it) => it.id)).toEqual(['towels', 'food']);
+  });
+
+  it("reads the day a tick fell on in the household's time zone, not in UTC", () => {
+    // Monday 8 AM in Sydney is still Sunday in UTC; Sunday 9 PM in Chicago is already Monday there.
+    const ticked = (completedAt: string): TodoList => ({
+      ...shopping(), items: [{ id: 'food', text: 'Dog food', completed: true, createdAt: NOW, completedAt }],
+    });
+    expect(groceryExtrasItems(ticked('2026-11-15T21:00:00.000Z'), '2026-11-16', 'Australia/Sydney')).toHaveLength(1);
+    expect(groceryExtrasItems(ticked('2026-11-16T03:00:00.000Z'), '2026-11-16', 'America/Chicago')).toHaveLength(0);
   });
 });
 
 describe('wallGroceryFromTodoList', () => {
   it('is a group named after the list, in its colour, with rows that name the to-do item', () => {
-    const group = wallGroceryFromTodoList(shopping(), '2026-11-16');
+    const group = wallGroceryFromTodoList(shopping(), '2026-11-16', 'UTC');
     expect(group).toMatchObject({ extrasList: 'Shopping', color: '#22c55e', label: null });
     expect(group.items.map((it) => [it.text, it.checked])).toEqual([['Paper towels', false], ['Dog food', true]]);
     expect(todoItemOfGroceryRow(group.items[0].id)).toBe('towels');
@@ -54,7 +63,7 @@ describe('wallGroceryFromTodoList', () => {
   });
 
   it('counts its ticks into the list and carries its dot onto the first row', () => {
-    const rows = wallGroceryRows([wallGroceryFromTodoList(shopping(), '2026-11-16')], new Map(), new Set());
+    const rows = wallGroceryRows([wallGroceryFromTodoList(shopping(), '2026-11-16', 'UTC')], new Map(), new Set());
     expect(rows).toMatchObject({ left: 1, got: 1 });
     const flat = wallGroceryFlatRows(rows.groups, (g) => (g.extrasList ? `Also on ${g.extrasList}` : null));
     expect(flat.map((r) => [r.item.text, r.heading, r.dot])).toEqual([['Paper towels', 'Also on Shopping', '#22c55e']]);

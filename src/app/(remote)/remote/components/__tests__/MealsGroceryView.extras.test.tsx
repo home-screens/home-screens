@@ -3,6 +3,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { I18nProvider } from '@/i18n/provider';
+import { isoDateInTZ } from '@/lib/timezone';
 import core from '@/translations/en-US/core.json';
 import remote from '@/translations/en-US/remote.json';
 import type { GroceryList } from '@/lib/grocery-utils';
@@ -24,6 +25,7 @@ const shareOrCopyText = vi.fn(async (_text: string) => 'copied' as const);
 vi.mock('../share-text', () => ({ shareOrCopyText: (text: string) => shareOrCopyText(text) }));
 
 import MealsGroceryView from '../MealsGroceryView';
+import { HouseholdClockProvider } from '../../household-clock';
 
 const groceryList: GroceryList = new Map([
   ['dairy', { items: [{ name: 'Eggs', amount: '4', checked: false }, { name: 'Milk', amount: '2 cups', checked: true }] }],
@@ -32,15 +34,17 @@ const groceryList: GroceryList = new Map([
 function view(extras: { listId: string; since: string } | null) {
   return render(
     <I18nProvider locale="en-US" blob={{ core, remote }}>
-      <MealsGroceryView
-        groceryList={groceryList}
-        groceryStats={{ total: 2, checked: 1 }}
-        withoutIngredients={[]}
-        toggleGroceryItem={async () => {}}
-        week={{ thisWeek: true, range: '' }}
-        extras={extras}
-        onOpenList={() => {}}
-      />
+      <HouseholdClockProvider timezone="UTC" today={isoDateInTZ(new Date(), 'UTC')} timeFormat="12h">
+        <MealsGroceryView
+          groceryList={groceryList}
+          groceryStats={{ total: 2, checked: 1 }}
+          withoutIngredients={[]}
+          toggleGroceryItem={async () => {}}
+          week={{ thisWeek: true, range: '' }}
+          extras={extras}
+          onOpenList={() => {}}
+        />
+      </HouseholdClockProvider>
     </I18nProvider>,
   );
 }

@@ -2,7 +2,7 @@ import { NextResponse } from 'next/server';
 import type { NextRequest } from 'next/server';
 import { readMealData, updateMealData } from '@/lib/meal-data';
 import { withDisplayAuth, parseJsonBody, isValidISODate, SMALL_BODY_BYTES } from '@/lib/api-utils';
-import { householdToday } from '@/lib/household-day';
+import { householdTimezone, householdToday } from '@/lib/household-day';
 import {
   groceryChecksForWeek,
   groceryWeekKey,
@@ -109,7 +109,7 @@ export const POST = withDisplayAuth(async (req: NextRequest) => {
     }
     return NextResponse.json({ changed, matched, source: 'mealie' });
   }
-  const today = await householdToday();
+  const [today, timezone] = await Promise.all([householdToday(), householdTimezone()]);
   const day = typeof week === 'string' ? week : today;
 
   // Both lists are read and written inside one data transaction, so the
@@ -138,7 +138,7 @@ export const POST = withDisplayAuth(async (req: NextRequest) => {
       if (extras) {
         const { start, end } = getWeekRange(fromISODate(key), weekStartDay);
         const meals = weekGroceryList(filterPlanToWeek(current.plan, start, end), current.savedMeals, groceryChecksForWeek(kept, key)).list;
-        tick = groceryTickByName(meals, groceryExtrasItems(extras, key), item, direction);
+        tick = groceryTickByName(meals, groceryExtrasItems(extras, key, timezone), item, direction);
       }
       outcome.todo = extras && tick.todo ? { ...tick.todo, listId: extras.id } : null;
       const next = tick.meal ? setGroceryCheck(kept, key, item, tick.meal.direction) : kept;

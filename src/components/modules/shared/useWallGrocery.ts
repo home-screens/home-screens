@@ -89,6 +89,7 @@ export function useWallGrocery(
   source: 'local' | 'mealie' | 'off',
   local: LocalGroceryData | null,
   todayISO: string,
+  timezone: string | undefined,
   mealieProblem: MealieProblem = 'unreachable',
 ): WallGrocery {
   const [wire, wireError] = useFetchData<MealieShoppingAnswer>(source === 'mealie' ? WALL_SHOPPING_URL : '', WALL_SHOPPING_TTL_MS);
@@ -110,8 +111,8 @@ export function useWallGrocery(
     const weekPlan = filterPlanToWeek(local.plan, week.start, week.end);
     const checked = groceryChecksForWeek(local.groceryChecked ?? {}, week.start);
     const meals = wallGroceryFromLocal(weekGroceryList(weekPlan, local.savedMeals, checked).list);
-    return extras ? [...meals, wallGroceryFromTodoList(extras, week.start)] : meals;
-  }, [source, wire, local, week, extras]);
+    return extras ? [...meals, wallGroceryFromTodoList(extras, week.start, timezone)] : meals;
+  }, [source, wire, local, week, extras, timezone]);
 
   // This wall's ticks over the list last read; an entry goes once the list
   // read back says the same (a read that left before the write keeps it).

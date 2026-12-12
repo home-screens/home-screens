@@ -115,7 +115,7 @@ export function useWallMeals({ moduleType, view, timezone, theme, config, screen
     [data],
   );
   const grocery = useWallGrocery(
-    grocerySource, localGrocery, todayISO,
+    grocerySource, localGrocery, todayISO, timezone,
     mealie.state === 'stale' || mealie.state === 'unreachable' ? mealie.problem : 'unreachable',
   );
 

@@ -13,6 +13,7 @@ import type { ShownWeek } from '@/lib/meal-plan-words';
 import { shareOrCopyText } from './share-text';
 import TickRow from './TickRow';
 import EmptyState from './EmptyState';
+import { useHouseholdTimezone } from '../household-clock';
 
 interface MealsGroceryViewProps {
   groceryList: GroceryList;
@@ -103,7 +104,8 @@ function GroceryWithExtras(props: MealsGroceryViewProps & { extras: { listId: st
   const { listId, since } = props.extras;
   const { lists, toggleItem } = useTodoLists({ selectedListId: listId, onSelectList: KEEP_SELECTION });
   const list = lists.find((l) => l.id === listId) ?? null;
-  const items = useMemo(() => (list ? groceryExtrasItems(list, since) : []), [list, since]);
+  const timezone = useHouseholdTimezone();
+  const items = useMemo(() => (list ? groceryExtrasItems(list, since, timezone) : []), [list, since, timezone]);
   const group = list && items.length > 0 ? { list, items, toggle: (itemId: string) => toggleItem(listId, itemId) } : null;
   return <GroceryBody {...props} group={group} />;
 }

@@ -40,6 +40,7 @@ vi.mock('@/lib/todo-data', () => ({
 // Wednesday of the Sunday-start week Sep 27 - Oct 3.
 vi.mock('@/lib/household-day', () => ({
   householdToday: vi.fn(async () => '2026-09-30'),
+  householdTimezone: vi.fn(async () => 'UTC'),
 }));
 
 import { NextRequest } from 'next/server';

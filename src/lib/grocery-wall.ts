@@ -2,6 +2,7 @@ import type { ShoppingList } from './shopping-list';
 import type { TodoList, TodoListItem } from '@/types/todos';
 import { GROCERY_CATEGORY_ICONS, groceryListNeedsHeadings, type GroceryList } from './grocery-utils';
 import { groceryItemKey } from './grocery-checks';
+import { isoDateInTZ } from './timezone';
 
 /**
  * The grocery list as the wall draws it, from either list the family keeps:
@@ -78,19 +79,28 @@ export function todoItemOfGroceryRow(id: string): string | null {
  * `since` (the week's first day, `YYYY-MM-DD`), so the "got" count is this
  * week's and an item ticked a month ago is not counted. The wall and the
  * phone's Grocery tab both read it.
+ *
+ * `completedAt` is an instant, so the day it fell on is read in the
+ * household's `timezone`, the zone `since` is a day in. Comparing the two as
+ * text read the tick's day in UTC: east of it, something ticked on the week's
+ * first morning left the list at once.
  */
-export function groceryExtrasItems(list: TodoList, since: string): TodoListItem[] {
-  return list.items.filter((it) => !it.completed || (it.completedAt ?? '') >= since);
+export function groceryExtrasItems(list: TodoList, since: string, timezone: string | undefined): TodoListItem[] {
+  return list.items.filter((it) => {
+    if (!it.completed) return true;
+    const at = it.completedAt ? new Date(it.completedAt) : null;
+    return !!at && !isNaN(at.getTime()) && isoDateInTZ(at, timezone) >= since;
+  });
 }
 
 /** That list as the grocery list's last group on the wall ("Also on Shopping"). */
-export function wallGroceryFromTodoList(list: TodoList, since: string): WallGroceryGroup {
+export function wallGroceryFromTodoList(list: TodoList, since: string, timezone: string | undefined): WallGroceryGroup {
   return {
     key: `todo-${list.id}`,
     label: null,
     extrasList: list.name,
     ...(list.color ? { color: list.color } : {}),
-    items: groceryExtrasItems(list, since).map((it) => ({ id: `${TODO_GROCERY_PREFIX}${it.id}`, text: it.text, checked: it.completed })),
+    items: groceryExtrasItems(list, since, timezone).map((it) => ({ id: `${TODO_GROCERY_PREFIX}${it.id}`, text: it.text, checked: it.completed })),
   };
 }
 

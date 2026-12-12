@@ -2,7 +2,7 @@ import { NextResponse } from 'next/server';
 import { withDisplayAuth } from '@/lib/api-utils';
 import { readMealData } from '@/lib/meal-data';
 import { getWeekRange, filterPlanToWeek, fromISODate } from '@/lib/meal-constants';
-import { householdToday } from '@/lib/household-day';
+import { householdTimezone, householdToday } from '@/lib/household-day';
 import { weekGroceryList } from '@/lib/grocery-utils';
 import { groceryChecksForWeek } from '@/lib/grocery-checks';
 import { readMealieShopping } from '@/lib/mealie-shopping';
@@ -68,7 +68,7 @@ export const GET = withDisplayAuth(async () => {
   let checked = counts.checked;
   const extrasId = groceryAddListId(data.settings);
   const extras = extrasId ? (await readTodoData()).lists.find((l) => l.id === extrasId) : undefined;
-  const extraItems = extras ? groceryExtrasItems(extras, start) : [];
+  const extraItems = extras ? groceryExtrasItems(extras, start, await householdTimezone()) : [];
   if (extras && extraItems.length > 0) {
     categories.push({ category: extras.name, items: extraItems.map((it) => ({ name: it.text, amount: '', checked: it.completed })) });
     total += extraItems.length;
