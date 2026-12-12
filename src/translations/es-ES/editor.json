@@ -884,6 +884,36 @@
         "lastBackup": "Última copia: {date}",
         "noBackups": "Aún no hay copias registradas"
       },
+      "earlierSaves": {
+        "title": "Versiones anteriores",
+        "description": "Cada vez que guardas en el editor, Home Screens conserva tus pantallas y ajustes tal como estaban justo antes. Se conservan las últimas {count}, para que puedas deshacer un cambio días después.",
+        "empty": "Todavía no hay nada. La lista empieza la próxima vez que guardes en el editor.",
+        "scope": "Solo pantallas y ajustes. Las tareas, las listas, las comidas y las imágenes no forman parte; para eso usa una copia de seguridad.",
+        "now": "ahora",
+        "goBack": "Volver a esta",
+        "showMore": "Mostrar {count} más",
+        "screens": {
+          "one": "{count} pantalla",
+          "other": "{count} pantallas"
+        },
+        "modules": {
+          "one": "{count} módulo",
+          "other": "{count} módulos"
+        },
+        "when": {
+          "today": "Hoy, {time}",
+          "yesterday": "Ayer, {time}"
+        },
+        "dialog": {
+          "title": "¿Volver a {when}?",
+          "message": "Tus pantallas y ajustes quedarán como estaban entonces: {contents}.\n\nLas tareas, las listas, las comidas y las imágenes se quedan como están ahora. Lo que hay ahora se guarda en la lista, así que puedes regresar.",
+          "confirm": "Volver"
+        },
+        "done": "De vuelta a {when}. La pared se actualiza en unos segundos.",
+        "failed": "No ha funcionado. Inténtalo de nuevo.",
+        "gone": "Esa versión ya no se conserva. Elige otra.",
+        "loadFailed": "No se han podido leer las versiones anteriores. Inténtalo de nuevo."
+      },
       "configBackups": {
         "heading": "Instantáneas antes de actualizar",
         "description": "Home Screens guarda una instantánea de tus ajustes antes de cada actualización, para poder deshacer una actualización fallida. No hay que configurar nada.",

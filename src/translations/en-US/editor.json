@@ -884,6 +884,36 @@
         "lastBackup": "Last backup: {date}",
         "noBackups": "No backups recorded yet"
       },
+      "earlierSaves": {
+        "title": "Earlier saves",
+        "description": "Each time you save in the editor, Home Screens keeps your screens and settings as they were just before. The last {count} are kept, so a change you regret can be undone days later.",
+        "empty": "Nothing here yet. Your next save in the editor starts the list.",
+        "scope": "Only screens and settings. Chores, lists, meals and pictures are not part of a save; use a backup for those.",
+        "now": "now",
+        "goBack": "Go back to this",
+        "showMore": "Show {count} more",
+        "screens": {
+          "one": "{count} screen",
+          "other": "{count} screens"
+        },
+        "modules": {
+          "one": "{count} module",
+          "other": "{count} modules"
+        },
+        "when": {
+          "today": "Today, {time}",
+          "yesterday": "Yesterday, {time}"
+        },
+        "dialog": {
+          "title": "Go back to {when}?",
+          "message": "Your screens and settings will look the way they did then: {contents}.\n\nChores, lists, meals and pictures stay as they are now. How things are now is kept in the list, so you can come back.",
+          "confirm": "Go back"
+        },
+        "done": "Back to {when}. The wall updates in a few seconds.",
+        "failed": "Couldn't go back to that save. Try again.",
+        "gone": "That save is no longer kept. Pick another one.",
+        "loadFailed": "Couldn't read the earlier saves. Try again."
+      },
       "configBackups": {
         "heading": "Snapshots before updates",
         "description": "Home Screens saves a snapshot of your settings before every update, so a bad update can be undone. Nothing to set up.",

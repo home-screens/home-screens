@@ -13,7 +13,8 @@ import { settleFamilyMigration } from '@/lib/family-data';
 import { withFamilyData, validateMemberReferences } from '@/lib/family-api';
 import { getAllScreens } from '@/lib/display-filter';
 import { answersFor, wallBody, wallEtag } from '@/lib/wall-config';
-import { syncKioskConf, applyDisplaySettings, applyLabwcRc, resolveHubPanel } from '@/lib/kiosk';
+import { putHubPanelOnScreen } from '@/lib/hub-panel-sync';
+import { currentConfigSavedAt, keepEarlierSave } from '@/lib/earlier-saves';
 import { withAuth, withDisplayAuth, parseJsonBody } from '@/lib/api-utils';
 import { maybeSendBeacon } from '@/lib/telemetry';
 import { validateConfigForWrite } from '@/lib/config-validation';
@@ -22,7 +23,7 @@ import { getLatestSchemaVersion, migrateUp } from '@/lib/migrations';
 import type { ScreenConfiguration } from '@/types/config';
 import { logger } from '@/lib/logger';
 
-const log = logger('kiosk');
+const log = logger('config');
 
 export const dynamic = 'force-dynamic';
 
@@ -112,6 +113,7 @@ async function saveConfig(request: NextRequest, config: ScreenConfiguration): Pr
     // The revision check and the write happen inside the store's queue, so a
     // save that lands between our read and our write is seen, not clobbered.
     const expected = request.headers.get(CONFIG_REVISION_HEADER);
+    const replacedAt = await currentConfigSavedAt();
     const seen: { prev: ScreenConfiguration | null; conflict: ScreenConfiguration | null } = { prev: null, conflict: null };
     // A validated editor copy can repair syntactically broken config data.
     // Only the replaced config may be corrupt: lock/recovery/permission errors
@@ -165,29 +167,14 @@ async function saveConfig(request: NextRequest, config: ScreenConfiguration): Pr
       );
     }
 
-    // Put a changed rotation or resolution on the screen now (no reboot
-    // needed). Compared as the hub's resolved screen, not the raw globals: in
-    // a multi-display config the rotation is edited on the main display's node.
-    const before = seen.prev ? resolveHubPanel(seen.prev) : null;
-    const after = resolveHubPanel(saved);
-    const displayChanged = !before
-      || before.transform !== after.transform
-      || before.width !== after.width
-      || before.height !== after.height;
+    // What this save replaced becomes an earlier save, dated when it was
+    // itself saved. Losing one must not fail the save it rides on.
+    if (seen.prev && configRevision(seen.prev) !== configRevision(saved)) {
+      await keepEarlierSave(seen.prev, replacedAt ?? new Date())
+        .catch((e) => log.error('Could not keep the earlier save:', e));
+    }
 
-    // In order: kiosk.conf first, because applying the screen settings reads
-    // it (and the launcher reads it at the next boot); then the screen; then,
-    // when the file changed, labwc's touch matrix to match the new rotation.
-    // The screen follows the file as well as the config: rotate-display.sh
-    // changes the file and the screen without the config knowing, and a save
-    // that put the file back while leaving the screen alone turned touch one
-    // way and the picture the other.
-    syncKioskConf(saved)
-      .then(async (wrote) => {
-        if (wrote || displayChanged) await applyDisplaySettings();
-        if (wrote) await applyLabwcRc();
-      })
-      .catch((e) => log.error('kiosk.conf sync failed:', e));
+    putHubPanelOnScreen(seen.prev, saved);
 
     return NextResponse.json(saved, { headers: withRevision(saved) });
   });

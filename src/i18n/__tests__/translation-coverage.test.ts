@@ -645,6 +645,8 @@ const LOCALE_UNTRANSLATABLE: Readonly<Record<string, ReadonlySet<string>>> = {
     'editor|settings.statsSection.displayTitle',
   ]),
   'fr-FR': new Set([
+    // "module" and "modules" are the French words too (how much is in an earlier save).
+    'editor|settings.dataPage.earlierSaves.modules',
     // "Orange" is the same word in French (a pen colour on the drawing sheet).
     'modules|notes.draw.inks.orange',
     // Standings column abbreviations, the 7D chart caption and "Final": the
@@ -849,6 +851,8 @@ const LOCALE_UNTRANSLATABLE: Readonly<Record<string, ReadonlySet<string>>> = {
     'core|meal.tags.meal-prep',
   ]),
   'nl-NL': new Set([
+    // "module" and "modules" are the Dutch words too (how much is in an earlier save).
+    'editor|settings.dataPage.earlierSaves.modules',
     // "Pen" is the same word in Dutch (the label over the drawing sheet's two pens).
     'modules|notes.draw.pen',
     // "Letters" is the Dutch word too: what the wall keyboard's abc key goes back to.

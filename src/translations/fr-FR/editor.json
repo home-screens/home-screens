@@ -884,6 +884,36 @@
         "lastBackup": "Dernière sauvegarde : {date}",
         "noBackups": "Aucune sauvegarde enregistrée pour l'instant"
       },
+      "earlierSaves": {
+        "title": "Versions précédentes",
+        "description": "À chaque enregistrement dans l’éditeur, Home Screens garde les écrans et les réglages tels qu’ils étaient juste avant. Les {count} dernières versions sont gardées, pour pouvoir annuler un changement plusieurs jours après.",
+        "empty": "Rien pour l’instant. La liste commence au prochain enregistrement dans l’éditeur.",
+        "scope": "Seulement les écrans et les réglages. Les tâches, les listes, les repas et les images n’en font pas partie ; pour cela, il y a la sauvegarde.",
+        "now": "maintenant",
+        "goBack": "Revenir à cette version",
+        "showMore": "Afficher {count} de plus",
+        "screens": {
+          "one": "{count} écran",
+          "other": "{count} écrans"
+        },
+        "modules": {
+          "one": "{count} module",
+          "other": "{count} modules"
+        },
+        "when": {
+          "today": "Aujourd’hui, {time}",
+          "yesterday": "Hier, {time}"
+        },
+        "dialog": {
+          "title": "Revenir à {when} ?",
+          "message": "Les écrans et les réglages redeviennent comme à ce moment-là : {contents}.\n\nLes tâches, les listes, les repas et les images restent comme maintenant. La version actuelle est gardée dans la liste, pour pouvoir y revenir.",
+          "confirm": "Revenir"
+        },
+        "done": "Retour à {when}. Le mur se met à jour dans quelques secondes.",
+        "failed": "Cela n’a pas fonctionné. Réessayer.",
+        "gone": "Cette version n’est plus gardée. Choisir une autre.",
+        "loadFailed": "Impossible de lire les versions précédentes. Réessayer."
+      },
       "configBackups": {
         "heading": "Instantanés avant mise à jour",
         "description": "Home Screens enregistre un instantané de vos réglages avant chaque mise à jour, pour pouvoir annuler une mise à jour ratée. Rien à configurer.",

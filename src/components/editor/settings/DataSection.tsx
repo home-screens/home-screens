@@ -18,6 +18,7 @@ import TemplateFlow from '@/components/editor/TemplateFlow';
 import BackupPasswordModal from '@/components/editor/settings/BackupPasswordModal';
 import { useBackupRestore } from '@/components/editor/settings/useBackupRestore';
 import AutoBackupSection from '@/components/editor/settings/AutoBackupSection';
+import EarlierSavesSection from '@/components/editor/settings/EarlierSavesSection';
 import { SettingsPanel, SettingsPanelPart } from '@/components/editor/settings/shared/SettingsPanel';
 import { useFormattingLocale, useTranslate } from '@/i18n';
 import { BACKUP_REMINDER_DEFAULTS, resolveBackupReminder } from '@/lib/backup-reminder';
@@ -540,6 +541,8 @@ export default function DataSection({ onSettingsImported }: DataSectionProps) {
           restoreBusy={busy}
           onRestoreCopy={restore.restoreAutoCopy}
         />
+
+        <EarlierSavesSection />
 
         {/* Undo an update: the snapshots the upgrade pipeline takes before each update */}
         <SettingsPanel

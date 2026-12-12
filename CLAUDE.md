@@ -92,6 +92,7 @@ The Settings split into Defaults and Per display pages is described in `src/comp
 ### Data files (`data/`)
 Most files have a store in `src/lib/` named after them (`family.json` is `family-data.ts`, `chores.json` is `chore-data.ts`). What the names do not tell you:
 - `config.json` (`src/lib/config.ts`): queued read-modify-write through `updateConfigAtomic`; the editor edits a copy in `src/stores/editor-store.ts` and saves with `PUT /api/config`.
+- `earlier-saves/` (`src/lib/earlier-saves.ts`): the config as it was before each of the editor's last 20 saves (`PUT /api/config` only), one file each, named for when it was saved and how much is in it. In no backup; `/api/config/saves` lists them and goes back to one.
 - `chore-completions.json` also holds bonus-chore grabs and put-backs; `rewards.json` holds rewards, balances and redemptions.
 - `meals.json`: one meal plan and its settings for `/remote` and every module instance, plus the family's meal ratings, one vote per person and recipe (rules in `src/lib/meal-ratings.ts`).
 - `todos.json`: a `todo` module points at a `listId` and never carries items; the only door is `/api/todo/lists*`.

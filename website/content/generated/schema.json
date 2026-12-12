@@ -11911,6 +11911,19 @@
       ]
     },
     {
+      "path": "/api/config/saves",
+      "methods": [
+        {
+          "method": "GET",
+          "access": "session"
+        },
+        {
+          "method": "POST",
+          "access": "session"
+        }
+      ]
+    },
+    {
       "path": "/api/crypto",
       "methods": [
         {

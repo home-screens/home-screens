@@ -884,6 +884,36 @@
         "lastBackup": "Laatste back-up: {date}",
         "noBackups": "Nog geen back-ups vastgelegd"
       },
+      "earlierSaves": {
+        "title": "Eerdere versies",
+        "description": "Elke keer dat je in de editor opslaat, bewaart Home Screens je schermen en instellingen zoals ze net daarvoor waren. De laatste {count} blijven bewaard, zodat je een wijziging dagen later nog kunt terugdraaien.",
+        "empty": "Hier staat nog niets. De lijst begint zodra je weer opslaat in de editor.",
+        "scope": "Alleen schermen en instellingen. Klusjes, lijsten, maaltijden en afbeeldingen horen er niet bij; gebruik daarvoor een back-up.",
+        "now": "nu",
+        "goBack": "Hiernaar terug",
+        "showMore": "Nog {count} tonen",
+        "screens": {
+          "one": "{count} scherm",
+          "other": "{count} schermen"
+        },
+        "modules": {
+          "one": "{count} module",
+          "other": "{count} modules"
+        },
+        "when": {
+          "today": "Vandaag, {time}",
+          "yesterday": "Gisteren, {time}"
+        },
+        "dialog": {
+          "title": "Terug naar {when}?",
+          "message": "Je schermen en instellingen zien er dan weer uit zoals toen: {contents}.\n\nKlusjes, lijsten, maaltijden en afbeeldingen blijven zoals ze nu zijn. Hoe het nu is, blijft in de lijst staan, dus je kunt weer terug.",
+          "confirm": "Teruggaan"
+        },
+        "done": "Terug naar {when}. De wand werkt over een paar seconden bij.",
+        "failed": "Dat is niet gelukt. Probeer het opnieuw.",
+        "gone": "Die versie wordt niet meer bewaard. Kies een andere.",
+        "loadFailed": "De eerdere versies konden niet worden gelezen. Probeer het opnieuw."
+      },
       "configBackups": {
         "heading": "Momentopnamen vóór updates",
         "description": "Home Screens bewaart voor elke update een momentopname van je instellingen, zodat een mislukte update ongedaan kan worden gemaakt. Niets in te stellen.",

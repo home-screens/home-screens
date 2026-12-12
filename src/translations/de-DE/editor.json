@@ -884,6 +884,36 @@
         "lastBackup": "Letztes Backup: {date}",
         "noBackups": "Noch keine Backups erfasst"
       },
+      "earlierSaves": {
+        "title": "Frühere Stände",
+        "description": "Bei jedem Speichern im Editor behält Home Screens deine Bildschirme und Einstellungen so, wie sie kurz davor waren. Die letzten {count} bleiben erhalten, damit du eine Änderung auch Tage später zurücknehmen kannst.",
+        "empty": "Noch nichts da. Mit dem nächsten Speichern im Editor beginnt die Liste.",
+        "scope": "Nur Bildschirme und Einstellungen. Aufgaben, Listen, Mahlzeiten und Bilder gehören nicht dazu; dafür gibt es das Backup.",
+        "now": "jetzt",
+        "goBack": "Hierhin zurück",
+        "showMore": "{count} weitere anzeigen",
+        "screens": {
+          "one": "{count} Bildschirm",
+          "other": "{count} Bildschirme"
+        },
+        "modules": {
+          "one": "{count} Modul",
+          "other": "{count} Module"
+        },
+        "when": {
+          "today": "Heute, {time}",
+          "yesterday": "Gestern, {time}"
+        },
+        "dialog": {
+          "title": "Zurück zu {when}?",
+          "message": "Bildschirme und Einstellungen sehen dann wieder so aus wie damals: {contents}.\n\nAufgaben, Listen, Mahlzeiten und Bilder bleiben, wie sie jetzt sind. Der jetzige Stand bleibt in der Liste, du kannst also wieder zurück.",
+          "confirm": "Zurückgehen"
+        },
+        "done": "Zurück bei {when}. Die Wand zeigt es in ein paar Sekunden.",
+        "failed": "Das hat nicht geklappt. Versuch es noch einmal.",
+        "gone": "Dieser Stand ist nicht mehr da. Wähle einen anderen.",
+        "loadFailed": "Die früheren Stände ließen sich nicht lesen. Versuch es noch einmal."
+      },
       "configBackups": {
         "heading": "Schnappschüsse vor Updates",
         "description": "Home Screens sichert vor jedem Update einen Schnappschuss deiner Einstellungen, damit ein misslungenes Update rückgängig gemacht werden kann. Nichts einzurichten.",

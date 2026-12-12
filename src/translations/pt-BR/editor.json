@@ -884,6 +884,36 @@
         "lastBackup": "Último backup: {date}",
         "noBackups": "Nenhum backup registrado ainda"
       },
+      "earlierSaves": {
+        "title": "Versões anteriores",
+        "description": "Cada vez que você salva no editor, o Home Screens guarda suas telas e configurações como estavam logo antes. As últimas {count} ficam guardadas, para você desfazer uma mudança dias depois.",
+        "empty": "Ainda não há nada aqui. A lista começa na próxima vez que você salvar no editor.",
+        "scope": "Só telas e configurações. Tarefas, listas, refeições e imagens não fazem parte; para isso, use um backup.",
+        "now": "agora",
+        "goBack": "Voltar para esta",
+        "showMore": "Mostrar mais {count}",
+        "screens": {
+          "one": "{count} tela",
+          "other": "{count} telas"
+        },
+        "modules": {
+          "one": "{count} módulo",
+          "other": "{count} módulos"
+        },
+        "when": {
+          "today": "Hoje, {time}",
+          "yesterday": "Ontem, {time}"
+        },
+        "dialog": {
+          "title": "Voltar para {when}?",
+          "message": "Suas telas e configurações vão ficar como estavam naquele momento: {contents}.\n\nTarefas, listas, refeições e imagens ficam como estão agora. O que existe agora fica guardado na lista, então dá para voltar.",
+          "confirm": "Voltar"
+        },
+        "done": "De volta a {when}. A parede atualiza em alguns segundos.",
+        "failed": "Não deu certo. Tente de novo.",
+        "gone": "Essa versão não está mais guardada. Escolha outra.",
+        "loadFailed": "Não foi possível ler as versões anteriores. Tente de novo."
+      },
       "configBackups": {
         "heading": "Instantâneos antes de atualizar",
         "description": "O Home Screens guarda um instantâneo dos seus ajustes antes de cada atualização, para desfazer uma atualização ruim. Nada para configurar.",

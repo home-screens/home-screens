@@ -168,6 +168,8 @@ const PROTECTED_GET_ROUTES = [
   // What a wall is showing, for the phone's "On the wall now" card.
   '/api/art',
   '/api/system/backups',
+  // The earlier saves list: when the screens were saved and how much is in each.
+  '/api/config/saves',
   '/api/system/changelog',
   '/api/system/version',
   '/api/system/status',

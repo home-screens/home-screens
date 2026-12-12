@@ -884,6 +884,36 @@
         "lastBackup": "Seneste sikkerhedskopi: {date}",
         "noBackups": "Der er ikke registreret sikkerhedskopier endnu"
       },
+      "earlierSaves": {
+        "title": "Tidligere gemte udgaver",
+        "description": "Hver gang du gemmer i editoren, beholder Home Screens dine skærme og indstillinger, som de var lige før. De seneste {count} bliver gemt, så du kan fortryde en ændring flere dage senere.",
+        "empty": "Der er ikke noget endnu. Listen begynder, næste gang du gemmer i editoren.",
+        "scope": "Kun skærme og indstillinger. Pligter, lister, måltider og billeder er ikke med; brug en backup til dem.",
+        "now": "nu",
+        "goBack": "Gå tilbage til denne",
+        "showMore": "Vis {count} flere",
+        "screens": {
+          "one": "{count} skærm",
+          "other": "{count} skærme"
+        },
+        "modules": {
+          "one": "{count} modul",
+          "other": "{count} moduler"
+        },
+        "when": {
+          "today": "I dag, {time}",
+          "yesterday": "I går, {time}"
+        },
+        "dialog": {
+          "title": "Gå tilbage til {when}?",
+          "message": "Dine skærme og indstillinger kommer til at se ud, som de gjorde dengang: {contents}.\n\nPligter, lister, måltider og billeder bliver, som de er nu. Sådan som det er nu, bliver gemt på listen, så du kan komme tilbage.",
+          "confirm": "Gå tilbage"
+        },
+        "done": "Tilbage til {when}. Væggen opdateres om få sekunder.",
+        "failed": "Det lykkedes ikke. Prøv igen.",
+        "gone": "Den udgave er ikke gemt længere. Vælg en anden.",
+        "loadFailed": "De tidligere udgaver kunne ikke læses. Prøv igen."
+      },
       "configBackups": {
         "heading": "Øjebliksbilleder før opdateringer",
         "description": "Home Screens gemmer et øjebliksbillede af dine indstillinger før hver opdatering, så en dårlig opdatering kan fortrydes. Der er intet at sætte op.",
