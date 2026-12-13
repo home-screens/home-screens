@@ -1,8 +1,8 @@
 import { spawn } from 'child_process';
 import { createServer } from 'net';
-import { existsSync, rmSync } from 'fs';
+import { existsSync } from 'fs';
 import path from 'path';
-import { createSandbox } from './sandbox';
+import { createSandbox, removeSandbox } from './sandbox';
 
 const REPO_ROOT = path.resolve(__dirname, '..', '..');
 
@@ -66,6 +66,7 @@ export async function launchServer(
   const deadline = Date.now() + 30_000;
   for (;;) {
     if (child.exitCode !== null) {
+      removeSandbox(sandboxDir);
       throw new Error(`next start exited with code ${child.exitCode}:\n${stderr}`);
     }
     try {
@@ -74,6 +75,7 @@ export async function launchServer(
     } catch { /* not up yet */ }
     if (Date.now() > deadline) {
       child.kill();
+      removeSandbox(sandboxDir);
       throw new Error(`Server on ${baseURL} not ready after 30s:\n${stderr}`);
     }
     await new Promise((r) => setTimeout(r, 250));
@@ -85,7 +87,7 @@ export async function launchServer(
     async stop() {
       child.kill();
       await new Promise((r) => setTimeout(r, 300));
-      rmSync(sandboxDir, { recursive: true, force: true });
+      removeSandbox(sandboxDir);
     },
   };
 }

@@ -12,6 +12,9 @@ export default defineConfig({
     // Sandbox every test file's cwd so nothing can write to the real data/
     // directory (see vitest.setup.ts for why per-test overrides fall short).
     setupFiles: ['./vitest.setup.ts'],
+    // Gives the run one temp folder for those sandboxes and removes it when
+    // the run ends, so they do not pile up until the next restart.
+    globalSetup: ['./vitest.global-setup.ts'],
     // `**/e2e/**` catches both the source e2e/ dir and the copy that `next build`
     // places under .next/standalone/; `.next/**` keeps all build output out.
     // `.claude/**` is a local scratch directory that can hold Playwright specs

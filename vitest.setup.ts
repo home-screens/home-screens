@@ -16,7 +16,7 @@
  * their own tmpDir keep working unchanged on top of this.
  */
 import { vi } from 'vitest';
-import { mkdtempSync, mkdirSync, readdirSync, symlinkSync } from 'fs';
+import { existsSync, mkdtempSync, mkdirSync, readdirSync, symlinkSync } from 'fs';
 import os from 'os';
 import path from 'path';
 import { fileURLToPath } from 'url';
@@ -31,7 +31,13 @@ delete process.env.HOME_SCREENS_DIR;
 // worker process is reused across test files, cwd is already a sandbox.
 const repoRoot = path.dirname(fileURLToPath(import.meta.url));
 
-const sandbox = mkdtempSync(path.join(os.tmpdir(), 'hs-vitest-'));
+// Sandboxes go inside the run's own folder, which vitest.global-setup.ts
+// makes and removes when the run ends. Nothing here removes a sandbox: the
+// worker cannot be trusted to (see that file). Without the run's folder (a
+// runner that skips global setup) they fall back to the temp folder itself.
+const runRoot = process.env.HS_VITEST_SANDBOX_ROOT;
+const sandboxParent = runRoot && existsSync(runRoot) ? runRoot : os.tmpdir();
+const sandbox = mkdtempSync(path.join(sandboxParent, 'hs-vitest-'));
 for (const entry of readdirSync(repoRoot)) {
   if (entry === 'data' || entry === 'public') continue;
   symlinkSync(path.join(repoRoot, entry), path.join(sandbox, entry));

@@ -1,4 +1,4 @@
-import { mkdtempSync, mkdirSync, readdirSync, symlinkSync, writeFileSync } from 'fs';
+import { mkdtempSync, mkdirSync, readdirSync, rmSync, symlinkSync, writeFileSync } from 'fs';
 import os from 'os';
 import path from 'path';
 
@@ -17,6 +17,11 @@ const REPO_ROOT = path.resolve(__dirname, '..', '..');
  */
 export function createSandbox(dataFiles: Record<string, unknown> = {}): string {
   const sandbox = mkdtempSync(path.join(os.tmpdir(), 'hs-e2e-'));
+  // A server that is stopped removes its own sandbox. This catches the ones
+  // that are not: a worker that ends without stopping its server would leave
+  // the folder until the next restart, and macOS empties the temp folder only
+  // then. Removing a sandbox unlinks its symlinks and never follows them.
+  process.once('exit', () => removeSandbox(sandbox));
   for (const entry of readdirSync(REPO_ROOT)) {
     if (entry === 'data' || entry === 'public') continue;
     symlinkSync(path.join(REPO_ROOT, entry), path.join(sandbox, entry));
@@ -46,6 +51,13 @@ export function createSandbox(dataFiles: Record<string, unknown> = {}): string {
     writeSandboxFile(sandbox, name, value);
   }
   return sandbox;
+}
+
+/** Remove a sandbox and everything written into it. Safe to call twice. */
+export function removeSandbox(sandbox: string): void {
+  try {
+    rmSync(sandbox, { recursive: true, force: true });
+  } catch { /* the next startup clears what is left */ }
 }
 
 /** Write a single data file into an existing sandbox, creating parent dirs. */
