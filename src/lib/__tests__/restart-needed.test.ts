@@ -20,7 +20,7 @@ const NO_NOTICE = [
   // `packages` is any install at all; the ones a session runs are reported
   // again as `session-packages`.
   // setup-system puts a changed kiosk.conf on the screen itself.
-  'packages', 'kiosk-conf', 'labwc-rc', 'fontconfig', 'emoji-font', 'sysctl-inotify', 'journald', 'fd-limits', 'service', 'reporter',
+  'packages', 'kiosk-conf', 'labwc-rc', 'fontconfig', 'emoji-font', 'sysctl-inotify', 'journald', 'journal-group', 'fd-limits', 'service', 'reporter',
   'wifi-connection', 'wifi-dispatcher', 'wifi-memory', 'wifi-nm-conf', 'wifi-watchdog', 'wifi-watchdog-service',
   'wifi-watchdog-timer', 'kiosk-check', 'kiosk-check-service', 'kiosk-check-timer', 'mask-services', 'mask-suspend', 'disable-services', 'disable-dhcpcd',
   'cloud-init-hostname', 'cloud-init-network',

@@ -679,15 +679,6 @@ info "Display settings saved to config.json."
 info "Configuring system..."
 bash "${APP_DIR}/scripts/upgrade.sh" setup-system
 
-# Grant the home-screens service user access to the systemd journal so the
-# diagnostics endpoint can shell out to `journalctl -u home-screens` without
-# sudo. This is idempotent and a no-op if the user is already in the group.
-if getent group systemd-journal >/dev/null 2>&1 \
-   && ! id -nG "${USER}" 2>/dev/null | grep -qw systemd-journal; then
-  sudo usermod -aG systemd-journal "${USER}"
-  info "Added ${USER} to systemd-journal group (requires re-login to take effect)."
-fi
-
 # --- Done ---
 echo ""
 echo -e "${GREEN}============================================${NC}"

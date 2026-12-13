@@ -149,7 +149,8 @@ function journalctl(args: string[]): Promise<string> {
         resolve(
           `journalctl unavailable (exit ${code}).\n` +
             `stderr: ${stderr}\n\n` +
-            `Fix: sudo usermod -aG systemd-journal home-screens && sudo systemctl restart home-screens`,
+            'Fix: update Home Screens, which lets the service read the system log, or run this as the account ' +
+            'Home Screens runs as: sudo usermod -aG systemd-journal "$USER" && sudo systemctl restart home-screens',
         );
       }
     });

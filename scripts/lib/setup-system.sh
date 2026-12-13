@@ -105,6 +105,17 @@ hs_step_gpu_groups() {
   done
 }
 
+# Lets the service read the system log without sudo, which is how the
+# diagnostics download gets its log files. Here and not in install.sh so a Pi
+# made from the image gets it too, and an older install gets it on its next
+# update. The service picks the group up when it next starts.
+hs_step_journal_group() {
+  if getent group systemd-journal >/dev/null 2>&1 && ! id -nG "${USER}" | grep -qw systemd-journal; then
+    sudo usermod -aG systemd-journal "${USER}"
+    changed="${changed}journal-group,"
+  fi
+}
+
 # Stop cloud-init from undoing settings on every boot. Raspberry Pi OS ships
 # it enabled. Without the hostname drop-in, /etc/hostname is rewritten on
 # each boot from /boot/firmware/user-data, silently undoing any hostnamectl
@@ -612,6 +623,7 @@ hs_setup_system() {
   hs_step_newer_packages
   hs_step_font_aliases
   hs_step_gpu_groups
+  hs_step_journal_group
   hs_step_cloud_init
   hs_step_emoji_font
   hs_step_service

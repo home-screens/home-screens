@@ -74,6 +74,8 @@ beforeAll(() => {
   stub('systemctl', 'case "$1" in get-default) echo graphical.target ;; is-enabled) echo enabled ;; *) exit 0 ;; esac');
   stub('getent', 'exit 0');
   stub('usermod', 'exit 0');
+  // The groups of whoever runs the tests differ by machine; say none of the ones asked about.
+  stub('id', 'if [ "$1" = "-nG" ]; then echo tester; else exec /usr/bin/id "$@"; fi');
   stub('nmcli', 'exit 0');
   stub('fc-cache', 'exit 0');
   // An SD card.
@@ -126,7 +128,7 @@ describe('upgrade.sh setup-system', () => {
   it('runs every step and reports what changed on one JSON line', () => {
     expect(output.status, output.stderr).toBe(0);
     expect(reported()).toEqual([
-      'packages', 'session-packages', 'fontconfig', 'emoji-font', 'service', 'reporter', 'boot-target',
+      'packages', 'session-packages', 'fontconfig', 'journal-group', 'emoji-font', 'service', 'reporter', 'boot-target',
       'lightdm', 'gdm3', 'sddm', 'legacy-kiosk', 'autologin', 'kiosk-conf', 'launcher', 'labwc-rc', 'bash-profile',
       'plymouth-packages', 'plymouth-delay', 'brcmfmac-modprobe', 'wifi-memory', 'wifi-nm-conf', 'mask-suspend',
       'wifi-watchdog', 'wifi-watchdog-service', 'wifi-watchdog-timer',
@@ -167,6 +169,10 @@ describe('upgrade.sh setup-system', () => {
         .replaceAll('{{PORT}}', '3000'),
     );
     expect(sudoCalls).toContain('sudo systemctl enable home-screens.service');
+  });
+
+  it('lets the service read the system log, so the diagnostics download has its log files', () => {
+    expect(sudoCalls).toContain('sudo usermod -aG systemd-journal hs');
   });
 
   it('fills the account into autologin and the descriptor limits', () => {
