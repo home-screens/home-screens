@@ -351,6 +351,31 @@ hs_upgrade_system_packages() {
   return 0
 }
 
+# hs_ready_failed <port>
+# Asks GET /api/system/ready what this hub cannot read of its own data.
+# Prints the failing check names, one per line (nothing when all pass), and
+# returns 0. Returns 1 when there is no answer to go by: nothing listening,
+# or a release from before the route existed, which answers 404.
+hs_ready_failed() {
+  local port="$1" body http_code
+  body=$(curl -s --max-time 10 -w '\n%{http_code}' \
+    "http://localhost:${port}/api/system/ready" 2>/dev/null || true)
+  http_code="${body##*$'\n'}"
+  body="${body%$'\n'*}"
+  case "${http_code}" in
+    200) return 0 ;;
+    503)
+      # {"ok":false,"failed":["config","data-files"]}
+      case "${body}" in *'"failed":['*) ;; *) return 1 ;; esac
+      body="${body#*\"failed\":[}"
+      body="${body%%]*}"
+      printf '%s\n' "${body}" | tr ',' '\n' | tr -d '" ' | grep -E '^[a-z][a-z-]*$' || true
+      return 0
+      ;;
+    *) return 1 ;;
+  esac
+}
+
 # hs_scheduled_install_owes_restart
 # True while data/auto-update-state.json records a pending automatic install
 # of this tree's version and data/restart-needed.json names a change the
@@ -602,6 +627,17 @@ case "${action}" in
     # A tree finalize-deploy set aside after a failed start is kept for
     # diagnosis until the next attempt, which is now.
     rm -rf "${APP_DIR}.failed"
+    # What the running release cannot read of its own data, noted before the
+    # swap so finalize-deploy can tell what the new release broke from what
+    # was already wrong. Asked here and not in `deploy`, where the app holds
+    # its data still and would not answer. The note rides in the staged tree,
+    # which is the app directory by the time finalize reads it. No answer (a
+    # stopped service, an older release) leaves no note, and finalize then
+    # goes by /api/health alone, as it always has.
+    rm -f "${staging_dir}/.ready-before"
+    if ready_before=$(hs_ready_failed "${PORT:-3000}"); then
+      printf '%s\n' "${ready_before}" > "${staging_dir}/.ready-before"
+    fi
     echo '{"ok":true}'
     ;;
 
@@ -698,6 +734,10 @@ case "${action}" in
     # to start on data it cannot read still lands the device back where
     # it was, with that data untouched.
     #
+    # Once it answers, GET /api/system/ready says whether it can read the
+    # household's data, and a release that cannot read what the previous one
+    # could is put back the same way.
+    #
     # The probe is GET /api/health, which needs no login, is exempt from the
     # IP allowlist, and answers 200 only once the app is routing requests.
     # A 401 or 403 from a guarded route used to count as healthy here; a
@@ -721,9 +761,26 @@ case "${action}" in
       http_code=$(curl -s -o /dev/null --max-time 5 -w "%{http_code}" \
         "http://localhost:${port}/api/health" 2>/dev/null || true)
       if [ "${http_code}" = "200" ]; then
-        rm -rf "${rollback_dir}" 2>/dev/null || true
-        echo "{\"ok\":true,\"healthy\":true,\"attempts\":${attempt},\"status\":${http_code}}"
-        exit 0
+        # Up. Now: can it read what the household saved? Only what the
+        # previous release could read and this one cannot counts, so data
+        # that was already unreadable never holds a device on an old version.
+        # With no note from before the swap, or no usable answer now, being
+        # up is enough.
+        ready_note="${APP_DIR}/.ready-before"
+        cannot_read=""
+        if [ -f "${ready_note}" ] && ready_now=$(hs_ready_failed "${port}"); then
+          for check in ${ready_now}; do
+            grep -qx -- "${check}" "${ready_note}" || cannot_read="${cannot_read:+${cannot_read},}${check}"
+          done
+        fi
+        if [ -z "${cannot_read}" ]; then
+          rm -f "${ready_note}"
+          rm -rf "${rollback_dir}" 2>/dev/null || true
+          echo "{\"ok\":true,\"healthy\":true,\"attempts\":${attempt},\"status\":${http_code}}"
+          exit 0
+        fi
+        # Asked again until the time is up: a release still settling in may
+        # answer differently a moment later.
       fi
       sleep "${HS_FINALIZE_SLEEP:-2}"
       attempt=$(( attempt + 1 ))
@@ -737,7 +794,15 @@ case "${action}" in
     failed_dir="${APP_DIR}.failed"
     failed_version=$(sed -n 's/^ *"version": *"\([^"]*\)".*/\1/p' "${APP_DIR}/package.json" 2>/dev/null | head -n 1)
     [ -n "${failed_version}" ] || failed_version="unknown"
-    echo "New release v${failed_version} did not become healthy within ${max_attempts} attempts; going back to the previous version" >&2
+    failed_reason="did-not-start"
+    failed_error="New release did not become healthy"
+    if [ -n "${cannot_read:-}" ]; then
+      failed_reason="could-not-read"
+      failed_error="New release could not read saved data the previous version could (${cannot_read})"
+      echo "New release v${failed_version} started but cannot read what the previous version could (${cannot_read}); going back to the previous version" >&2
+    else
+      echo "New release v${failed_version} did not become healthy within ${max_attempts} attempts; going back to the previous version" >&2
+    fi
     sudo systemctl stop "${SERVICE_NAME}" 2>/dev/null || true
     rm -rf "${failed_dir}"
     # Two renames, same filesystem. If the process dies between them the
@@ -745,10 +810,10 @@ case "${action}" in
     mv "${APP_DIR}" "${failed_dir}"
     mv "${rollback_dir}" "${APP_DIR}"
     mkdir -p "${APP_DIR}/data" 2>/dev/null || true
-    printf '{"tag":"v%s","reason":"did-not-start","at":"%s"}\n' \
-      "${failed_version}" "$(date -u +%Y-%m-%dT%H:%M:%SZ)" > "${APP_DIR}/data/upgrade-failed.json"
+    printf '{"tag":"v%s","reason":"%s","at":"%s"}\n' \
+      "${failed_version}" "${failed_reason}" "$(date -u +%Y-%m-%dT%H:%M:%SZ)" > "${APP_DIR}/data/upgrade-failed.json"
     sudo systemctl start "${SERVICE_NAME}" 2>/dev/null || true
-    echo "{\"ok\":false,\"rolledBack\":true,\"failedVersion\":\"${failed_version}\",\"error\":\"New release did not become healthy; the previous version was put back and the failed tree kept at ${failed_dir}\"}"
+    echo "{\"ok\":false,\"rolledBack\":true,\"failedVersion\":\"${failed_version}\",\"reason\":\"${failed_reason}\",\"error\":\"${failed_error}; the previous version was put back and the failed tree kept at ${failed_dir}\"}"
     exit 1
     ;;
 

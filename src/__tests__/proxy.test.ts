@@ -1038,6 +1038,16 @@ describe('proxy: IP access restriction (exempt paths)', () => {
     expect(isPassThrough(proxy(makeRequest('/api/health', { clientIp: '10.0.0.99' })))).toBe(true);
   });
 
+  it('/api/system/ready is exempt even for blocked IPs, and passes with a password set and no session', () => {
+    expect(isPassThrough(proxy(makeRequest('/api/system/ready', { clientIp: '127.0.0.1' })))).toBe(true);
+    expect(isPassThrough(proxy(makeRequest('/api/system/ready', { clientIp: '10.0.0.99' })))).toBe(true);
+  });
+
+  it('/api/system/ready/anything is NOT exempt', async () => {
+    const result = proxy(makeRequest('/api/system/ready/evil', { clientIp: '10.0.0.99' }));
+    expect(await is403IpRestricted(result)).toBe(true);
+  });
+
   it('/api/health/anything is NOT exempt, the exemption is an exact match', async () => {
     const result = proxy(makeRequest('/api/health/evil', { clientIp: '10.0.0.99' }));
     expect(await is403IpRestricted(result)).toBe(true);

@@ -49,6 +49,23 @@ function fakeCurl(httpCode: string) {
   writeFileSync(path.join(bin, 'curl'), `#!/bin/sh\nprintf '%s' '${httpCode}'\nexit ${exit}\n`, { mode: 0o755 });
 }
 
+/**
+ * A curl that tells the two probes apart: /api/health answers `health`, and
+ * /api/system/ready answers `ready` as "<status> <body>". Like upgrade.sh's
+ * own calls, the status goes last, after a newline, when a body was asked for.
+ */
+function fakeCurlWithReady(health: string, ready: { status: string; body?: string }) {
+  writeFileSync(path.join(bin, 'curl'), [
+    '#!/bin/sh',
+    'for a in "$@"; do url="$a"; done',
+    'case "$url" in',
+    `  */api/system/ready) printf '%s\n%s' '${ready.body ?? ''}' '${ready.status}'; ${ready.status === '000' ? 'exit 7' : 'exit 0'} ;;`,
+    `  *) printf '%s' '${health}' ;;`,
+    'esac',
+    '',
+  ].join('\n'), { mode: 0o755 });
+}
+
 function finalize() {
   return spawnSync('bash', [path.join(current, 'scripts/upgrade.sh'), 'finalize-deploy', '3000'], {
     cwd: directory,
@@ -104,6 +121,62 @@ describe('finalize-deploy', () => {
     expect(marker.at).toMatch(/^\d{4}-\d{2}-\d{2}T/);
 
     expect(systemctlLog()).toBe('stop home-screens\nstart home-screens\n');
+  });
+
+  // What the previous release could read is noted before the swap. A new
+  // release that is up but cannot read something from that list goes back.
+  const noteBefore = (failedBefore: string) => writeFileSync(path.join(current, '.ready-before'), `${failedBefore}\n`);
+
+  it('keeps a release that is up and can read everything the previous one could', () => {
+    noteBefore('');
+    fakeCurlWithReady('200', { status: '200', body: '{"ok":true}' });
+    const result = finalize();
+    expect(result.status, result.stderr).toBe(0);
+    expect(existsSync(`${current}.rollback`)).toBe(false);
+    expect(existsSync(path.join(current, '.ready-before'))).toBe(false);
+    expect(readFileSync(path.join(current, 'release'), 'utf8')).toBe('new');
+  });
+
+  it('puts the previous tree back when the new release is up but cannot read the settings it could before', () => {
+    noteBefore('');
+    fakeCurlWithReady('200', { status: '503', body: '{"ok":false,"failed":["config","data-files"]}' });
+    const result = finalize();
+    expect(result.status).toBe(1);
+    expect(JSON.parse(result.stdout)).toMatchObject({ ok: false, rolledBack: true, failedVersion: '2.0.0' });
+    expect(result.stderr).toContain('cannot read what the previous version could (config,data-files)');
+    expect(readFileSync(path.join(current, 'release'), 'utf8')).toBe('old');
+    expect(JSON.parse(readFileSync(path.join(current, 'data/upgrade-failed.json'), 'utf8')).reason).toBe('could-not-read');
+    expect(systemctlLog()).toBe('stop home-screens\nstart home-screens\n');
+  });
+
+  it('keeps a release whose only unreadable data was unreadable before the update too', () => {
+    noteBefore('data-files');
+    fakeCurlWithReady('200', { status: '503', body: '{"ok":false,"failed":["data-files"]}' });
+    const result = finalize();
+    expect(result.status, result.stderr).toBe(0);
+    expect(readFileSync(path.join(current, 'release'), 'utf8')).toBe('new');
+  });
+
+  it('goes back for the one check that is new, even when another failed before', () => {
+    noteBefore('data-files');
+    fakeCurlWithReady('200', { status: '503', body: '{"ok":false,"failed":["config","data-files"]}' });
+    const result = finalize();
+    expect(result.status).toBe(1);
+    expect(result.stderr).toContain('(config)');
+  });
+
+  it.each([
+    ['no note from before the swap', false, { status: '503', body: '{"ok":false,"failed":["config"]}' }],
+    ['a 500 from the ready route', true, { status: '500', body: 'Internal Server Error' }],
+    ['a 503 that names no checks', true, { status: '503', body: '<html>busy</html>' }],
+    ['no answer from the ready route', true, { status: '000' }],
+  ])('goes by /api/health alone with %s', (_name, note, ready) => {
+    if (note) noteBefore('');
+    fakeCurlWithReady('200', ready);
+    const result = finalize();
+    expect(result.status, result.stderr).toBe(0);
+    expect(readFileSync(path.join(current, 'release'), 'utf8')).toBe('new');
+    expect(existsSync(`${current}.rollback`)).toBe(false);
   });
 
   it('does nothing when there is no rollback tree to go back to', () => {
@@ -269,9 +342,39 @@ describe('finalize-deploy', () => {
     expect(run.noteKept).toBe(true);
   });
 
+  function prepareDeploy() {
+    return spawnSync('bash', [path.join(current, 'scripts/upgrade.sh'), 'prepare-deploy'], {
+      cwd: directory, encoding: 'utf8', timeout: 20_000,
+      env: { ...process.env, PATH: `${bin}:${process.env.PATH}`, PORT: '3000' },
+    });
+  }
+
+  it.each([
+    ['everything reads', { status: '200', body: '{"ok":true}' }, '\n'],
+    ['one check already fails', { status: '503', body: '{"ok":false,"failed":["data-files"]}' }, 'data-files\n'],
+    ['two checks already fail', { status: '503', body: '{"ok":false,"failed":["config","data-files"]}' }, 'config\ndata-files\n'],
+  ])('prepare-deploy notes in the staged tree what the running release cannot read: %s', (_name, ready, note) => {
+    mkdirSync(`${current}.staging`);
+    fakeCurlWithReady('200', ready);
+    expect(prepareDeploy().status).toBe(0);
+    expect(readFileSync(path.join(`${current}.staging`, '.ready-before'), 'utf8')).toBe(note);
+  });
+
+  it.each([
+    ['a release from before the route, which answers 404', { status: '404', body: 'Not Found' }],
+    ['a stopped service', { status: '000' }],
+  ])('prepare-deploy leaves no note with %s, and clears a stale one', (_name, ready) => {
+    mkdirSync(`${current}.staging`);
+    writeFileSync(path.join(`${current}.staging`, '.ready-before'), 'config\n');
+    fakeCurlWithReady('200', ready);
+    expect(prepareDeploy().status).toBe(0);
+    expect(existsSync(path.join(`${current}.staging`, '.ready-before'))).toBe(false);
+  });
+
   it('prepare-deploy clears a failed tree left by an earlier attempt', () => {
     mkdirSync(`${current}.failed`);
     mkdirSync(`${current}.staging`);
+    fakeCurl('000');
     const result = spawnSync('bash', [path.join(current, 'scripts/upgrade.sh'), 'prepare-deploy'], {
       cwd: directory,
       encoding: 'utf8',

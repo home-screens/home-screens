@@ -13128,6 +13128,15 @@
       ]
     },
     {
+      "path": "/api/system/ready",
+      "methods": [
+        {
+          "method": "GET",
+          "access": "open"
+        }
+      ]
+    },
+    {
       "path": "/api/system/rollback",
       "methods": [
         {

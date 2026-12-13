@@ -214,8 +214,8 @@ const allowedOrigins = parseAllowedOrigins(process.env.HS_ALLOWED_ORIGINS);
  *
  * Three responsibilities:
  * 1. IP access restriction: blocks non-allowlisted IPs from all routes
- *    except /login, /api/auth/status and /api/health (when enabled via
- *    settings).
+ *    except /login, /api/auth/status, /api/health and /api/system/ready
+ *    (when enabled via settings).
  * 2. Cross-origin write rejection on /api/*: the one gate that runs even
  *    with auth disabled, because it defends against attackers who are not on
  *    the LAN at all and so are not covered by the trusted-network assumption.
@@ -235,9 +235,11 @@ export function proxy(request: NextRequest) {
   // login page can render its "IP restricted" note. /api/health is exempt
   // because the upgrade pipeline probes it from the Pi's own loopback address,
   // which an allowlist rarely names, to decide whether a new release booted;
-  // it answers only the version, build, schema and uptime.
+  // it answers only the version, build, schema and uptime. /api/system/ready
+  // is exempt for the same caller: it answers whether the saved data can be
+  // read, as check names only.
   if (config.ipRestrictAccess && config.ipAllowlist.length > 0) {
-    if (pathname !== '/login' && pathname !== '/api/auth/status' && pathname !== '/api/health') {
+    if (pathname !== '/login' && pathname !== '/api/auth/status' && pathname !== '/api/health' && pathname !== '/api/system/ready') {
       const clientIp = extractIp(request);
       if (!isIpAllowed(clientIp, config.ipAllowlist)) {
         if (pathname.startsWith('/api/')) {

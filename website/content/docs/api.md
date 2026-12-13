@@ -26,17 +26,29 @@ Endpoints below that say "requires a valid session" are the first level. Endpoin
 
 A display's own browser never holds the display key. Once it has been [let in](/docs/networking#which-displays-are-let-in) the hub gives it an `hs-display` cookie that page code cannot read, and that cookie is what its requests carry. It opens the display level only: a display can never read the key, the secrets or the editor's routes. The key is for your own scripts.
 
-A few endpoints are open at every level on purpose, and each one says so where it appears: `POST /api/display/claim` (a wall page with no cookie asking to be let in; see below), `GET`/`POST /api/chores`, `POST /api/chores/grab`, `GET`/`POST /api/rewards`, `POST /api/rewards/goal`, `GET /api/rewards/ledger`, `GET /api/grown-up-code` and `POST /api/grown-up-code/unlock` (so the kid-facing `/chores` page keeps working when a password is set), `POST /api/auth/login`, `POST /api/auth/logout` and `GET /api/auth/status` (so anyone can sign in), `GET /api/plugins/registry`, `GET /api/system/build-id`, `GET /api/health`, `GET /api/i18n/<locale>` (the UI's words, needed before anyone signs in), and `GET /api/plugins/auth/callback`.
+A few endpoints are open at every level on purpose, and each one says so where it appears: `POST /api/display/claim` (a wall page with no cookie asking to be let in; see below), `GET`/`POST /api/chores`, `POST /api/chores/grab`, `GET`/`POST /api/rewards`, `POST /api/rewards/goal`, `GET /api/rewards/ledger`, `GET /api/grown-up-code` and `POST /api/grown-up-code/unlock` (so the kid-facing `/chores` page keeps working when a password is set), `POST /api/auth/login`, `POST /api/auth/logout` and `GET /api/auth/status` (so anyone can sign in), `GET /api/plugins/registry`, `GET /api/system/build-id`, `GET /api/health`, `GET /api/system/ready`, `GET /api/i18n/<locale>` (the UI's words, needed before anyone signs in), and `GET /api/plugins/auth/callback`.
 
 ### Is the hub up?
 
-`GET /api/health` answers from any device on your network, with or without a password, and the [IP allowlist](/docs/networking#restrict-access-by-ip) never blocks it (the only other endpoint it always lets through is `GET /api/auth/status`, which the login page needs). It says what is running and whether it can save, and nothing about your household:
+`GET /api/health` answers from any device on your network, with or without a password, and the [IP allowlist](/docs/networking#restrict-access-by-ip) never blocks it (the only other endpoints it always lets through are `GET /api/auth/status`, which the login page needs, and `GET /api/system/ready` below). It says what is running and whether it can save, and nothing about your household:
 
 ```json
 {"ok":true,"version":"1.15.0","build":"Xb2kQ7pL0sR4","schema":23,"uptime":864,"install":"device","storage":"ok"}
 ```
 
 `uptime` is seconds since the hub started, `schema` is the newest settings format this release can read, `install` is `docker` when the hub runs from the Docker image and `device` otherwise, and `storage` is `ok` unless something is wrong with where the hub keeps its data: `cannot-write` when its data folder refuses, `full` when there is no room left, `newer-data` when the settings were saved by a newer version than this one (it shows them but will not change them), and `not-kept` when a Docker container was started without a data folder. Home Screens uses this route itself: an update is only kept once the new version answers here, and a display-only Pi checks it before showing the connecting screen. It is also the first thing to try when a display is blank, see [Troubleshooting](/docs/troubleshooting#is-the-hub-running).
+
+### Can the hub read its data?
+
+`GET /api/system/ready` is open the same way and answers one more question: can this version read what your household has saved. It answers `200` with `{"ok":true}` when it can, and `503` naming what it cannot when something is wrong:
+
+```json
+{"ok":false,"failed":["config","data-files"]}
+```
+
+`config` means the saved settings (`data/config.json`) cannot be opened, are not valid JSON, or could not be brought up to this version. `data-files` means something else in the `data` folder cannot be opened by the account Home Screens runs as, which is usually a file left owned by `root` after a command run with `sudo`. The answer never names a file; the names are in the service log (`journalctl -u home-screens`) and in the diagnostics download. Whether the hub can save is not part of this answer; that is `storage` on `/api/health`.
+
+An update uses it: it asks before it swaps versions and again once the new version is up, and if the new version cannot read something the old one could, it puts the old version back. Something that was already unreadable before the update never holds an update back.
 
 ### Using the display key
 

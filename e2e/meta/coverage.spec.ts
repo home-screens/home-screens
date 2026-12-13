@@ -1230,6 +1230,7 @@ const PUBLIC_ROUTES: Record<string, string> = {
   '/api/rewards/goal': 'the /chores kid view picks what a child is saving for with no session, exactly as it redeems through /api/rewards. It moves no tickets.',
   '/api/rewards/ledger': 'the /chores kid view reads a child\'s own ticket history with no session, the same chores, rewards and reasons GET /api/rewards and the chore list already hand it.',
   '/api/system/build-id': 'the running build string, which the client polls to notice a deploy. It carries nothing about the household.',
+  '/api/system/ready': 'the update pipeline asks it from the Pi itself, before and after it swaps releases, whether the hub can read what the household saved. It answers the names of the checks that fail ("config", "data-files") and nothing else; file names go to the server log only.',
 };
 
 /** Wrapper and guard identifiers that authenticate a handler. */
