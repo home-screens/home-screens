@@ -16,7 +16,8 @@ import { useLookAheadStore } from '@/stores/look-ahead-store';
 import { buildCalendarUrl, googleCalendarIdList, hasCalendarFeedSources } from '@/lib/calendar-sources';
 import type { WeatherStatePayload } from '@/lib/weather-state';
 import { useHostStatePublisher } from '@/hooks/useHostStatePublisher';
-import { notesUrl, FETCH_KEY_REGISTRY } from '@/lib/fetch-keys';
+import { notesUrl, systemHealthUrl, FETCH_KEY_REGISTRY } from '@/lib/fetch-keys';
+import { HEALTH_REFRESH_MS, type HealthAnswer } from '@/lib/system-health';
 import type { Note } from '@/types/notes';
 import { createTZDate } from '@/lib/timezone';
 import { useFormattingLocale } from '@/i18n';
@@ -39,7 +40,7 @@ function pausesWhileAsleep(calendarData: unknown): boolean {
 export function useSharedDisplayData(
   screens: Screen[],
   settings: DisplaySettings,
-  { asleep = false }: { asleep?: boolean } = {},
+  { asleep = false, displayId }: { asleep?: boolean; displayId?: string } = {},
 ): SharedDisplayData {
   const { members: familyMembers, groups: familyGroups, revision: familyRevision, error: familyError } = useFamilyData();
   const familyState = familyRevision ? undefined : familyError ? 'failed' as const : 'loading' as const;
@@ -207,11 +208,20 @@ export function useSharedDisplayData(
     () => extractCalendarEvents(calendarData) as CalendarEvent[] | null,
     [calendarData],
   );
+  // The wall's own computer, for the `system.*` keys: the read a System
+  // Health card set to this display makes, so the two share one request.
+  // Rests while the wall sleeps, as nothing is shown.
+  const [healthData] = useFetchData<HealthAnswer>(
+    systemHealthUrl({ computer: 'self', display: displayId, history: 0, all: false }),
+    HEALTH_REFRESH_MS,
+    { paused: asleep },
+  );
   useHostStatePublisher({
     weather: (globalWeatherData as WeatherStatePayload | null | undefined) || null,
     weatherUnits: settings.weather.units as 'imperial' | 'metric',
     calendarEvents,
     notes: Array.isArray(notesData?.notes) ? notesData.notes : null,
+    system: healthData?.computer ?? null,
     timezone: settings.timezone,
     timeFormat: householdTimeFormat(settings.timeFormat, locale),
     locale,

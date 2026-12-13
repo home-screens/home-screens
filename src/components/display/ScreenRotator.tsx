@@ -525,7 +525,7 @@ export default function ScreenRotator({ screens: initialScreens, settings: initi
   // Shared data needs all screens (for weather provider detection), not just
   // active profile screens. After useDisplayControl because an asleep wall
   // may rest its calendar polling.
-  const sharedData = useSharedDisplayData(allScreens, settings, { asleep: displayState === 'asleep' });
+  const sharedData = useSharedDisplayData(allScreens, settings, { asleep: displayState === 'asleep', displayId });
 
   /**
    * Whether the wall is showing live content a finger may act on.

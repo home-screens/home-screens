@@ -75,6 +75,13 @@ else
   LOAD1=0; LOAD5=0; LOAD15=0
 fi
 
+# --- Time on ----------------------------------------------------------------
+# Whole seconds since boot, the first field of /proc/uptime ("1234567.89 ...").
+UPTIME_S=""
+if [ -r /proc/uptime ]; then
+  UPTIME_S=$(LC_ALL=C awk '{ printf "%d", $1 }' /proc/uptime 2>/dev/null || echo "")
+fi
+
 # --- Throttled (Pi-only) ----------------------------------------------------
 THROTTLED_JSON="null"
 if command -v vcgencmd >/dev/null 2>&1; then
@@ -176,6 +183,7 @@ HW_JSON=$(jq -n \
   --argjson throttled "${THROTTLED_JSON}" \
   --argjson memoryTotal "${MEM_TOTAL}" --argjson memoryFree "${MEM_FREE}" \
   --argjson diskTotal "${DISK_TOTAL}" --argjson diskFree "${DISK_FREE}" \
+  --arg uptimeSeconds "${UPTIME_S}" \
   --arg kioskVersion "${KIOSK_VERSION}" \
   --argjson kioskUpdater "${KIOSK_UPDATER}" \
   --argjson packages "${PACKAGES_JSON}" \
@@ -190,6 +198,7 @@ HW_JSON=$(jq -n \
      throttled: $throttled,
      memoryTotal: $memoryTotal, memoryFree: $memoryFree,
      diskTotal: $diskTotal, diskFree: $diskFree,
+     uptimeSeconds: (if $uptimeSeconds == "" then null else ($uptimeSeconds | tonumber) end),
      kioskUpdater: $kioskUpdater,
      kioskVersion: (if $kioskVersion == "" then null else $kioskVersion end),
      packages: $packages,

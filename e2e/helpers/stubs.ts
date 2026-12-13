@@ -44,6 +44,10 @@ const STUBS: Record<string, { glob: string; file: string }> = {
   quote:        { glob: '**/api/quote*',        file: 'quote' },
   'dad-joke':   { glob: '**/api/jokes*',        file: 'dad-joke' },
   'air-quality':{ glob: '**/api/air-quality*',  file: 'air-quality' },
+  // A System Health card's readings. The hub answers its own, so a sandbox
+  // would show the test machine's: the stub keeps every run the same. Its
+  // history is moved up to now as it is served (`healthAtNow`).
+  'system-health': { glob: '**/api/display/health*', file: 'system-health' },
   backgrounds:  { glob: '**/api/backgrounds*',  file: 'backgrounds' },
   // Typed video list for the video module. Registered after `backgrounds` so
   // this more specific glob wins for the media=videos query (page.route
@@ -155,7 +159,9 @@ export async function stubModuleData(page: Page, opts: StubOptions = {}): Promis
         });
       }
       const whole = override !== undefined ? override : fixture(file);
-      const body = key === 'calendar' && calendarWindow ? insideCalendarWindow(whole, route.request().url()) : whole;
+      const body = key === 'calendar' && calendarWindow
+        ? insideCalendarWindow(whole, route.request().url())
+        : key === 'system-health' ? healthAtNow(whole) : whole;
       return route.fulfill({
         status: 200,
         contentType: 'application/json',
@@ -189,6 +195,28 @@ export async function stubModuleData(page: Page, opts: StubOptions = {}): Promis
   });
 
   return handle;
+}
+
+/**
+ * A health answer as if read now: the trend's last sample lands on the
+ * current five minutes and every report says it was sent just now, so a
+ * fixture written once keeps drawing a full line and never reads as a
+ * display that stopped answering.
+ */
+function healthAtNow(body: unknown): unknown {
+  if (!body || typeof body !== 'object') return body;
+  const answer = body as { computer?: { reportedAt?: string | null }; history?: Array<{ t: number }>; displays?: Array<{ reportedAt?: string | null }> };
+  const now = Date.now();
+  const nowIso = new Date(now).toISOString();
+  const history = answer.history ?? [];
+  const shift = history.length > 0 ? Math.floor(now / 300_000) * 300_000 - history[history.length - 1].t : 0;
+  const fresh = <T extends { reportedAt?: string | null }>(c: T): T => (c.reportedAt ? { ...c, reportedAt: nowIso } : c);
+  return {
+    ...answer,
+    ...(answer.computer ? { computer: fresh(answer.computer) } : {}),
+    ...(answer.history ? { history: history.map((s) => ({ ...s, t: s.t + shift })) } : {}),
+    ...(answer.displays ? { displays: answer.displays.map(fresh) } : {}),
+  };
 }
 
 /**

@@ -4,6 +4,7 @@ import { collectProvidedStateKeys, isStateProducerType } from '../provided-state
 import { CALENDAR_STATE_KEYS } from '../calendar-state';
 import { WEATHER_STATE_KEYS } from '../weather-state';
 import { NOTES_STATE_KEYS } from '../notes-state';
+import { SYSTEM_STATE_KEY_LIST, systemProvidedStateKeys } from '../system-state';
 
 // Definitions are controlled per-test; malformed shapes must be testable
 // here even though registerPluginModule filters them on the real path
@@ -164,8 +165,9 @@ describe('collectProvidedStateKeys host keys', () => {
     ...over,
   } as GlobalSettings);
   const located = { latitude: 44.7, longitude: -93.4 };
-  // The notes board needs no setting, so its keys close every host list.
-  const NOTES_KEYS = Object.values(NOTES_STATE_KEYS);
+  // The notes board and the computer's own readings need no setting, so their
+  // keys close every host list.
+  const ALWAYS_KEYS = [...Object.values(NOTES_STATE_KEYS), ...SYSTEM_STATE_KEY_LIST];
   const hostKeys = (...args: Parameters<typeof collectProvidedStateKeys>) => collectProvidedStateKeys(...args).map((k) => k.key);
 
   it('offers the calendar keys when a calendar source is configured', () => {
@@ -173,7 +175,7 @@ describe('collectProvidedStateKeys host keys', () => {
       t,
       settings: settings({ calendar: calendar({ googleCalendarIds: ['family@example.com'] }) }),
     });
-    expect(keys.map((k) => k.key)).toEqual([...Object.values(CALENDAR_STATE_KEYS), ...NOTES_KEYS]);
+    expect(keys.map((k) => k.key)).toEqual([...Object.values(CALENDAR_STATE_KEYS), ...ALWAYS_KEYS]);
   });
 
   it('recognizes every source type, not just Google', () => {
@@ -188,22 +190,24 @@ describe('collectProvidedStateKeys host keys', () => {
     }
   });
 
-  it('withholds them when nothing would ever be fetched, leaving only the notes board', () => {
-    expect(hostKeys([], { t, settings: settings() })).toEqual(NOTES_KEYS);
-    expect(hostKeys([], { t })).toEqual(NOTES_KEYS);
+  it('withholds them when nothing would ever be fetched, leaving only the notes board and system keys', () => {
+    expect(hostKeys([], { t, settings: settings() })).toEqual(ALWAYS_KEYS);
+    expect(hostKeys([], { t })).toEqual(ALWAYS_KEYS);
     // A disabled feed is not a source.
     expect(hostKeys([], {
       t,
       settings: settings({ calendar: calendar({ icalSources: [{ id: 'i1', type: 'ical', name: 'School', url: 'https://x/y.ics', color: '#fff', enabled: false }] }) }),
-    })).toEqual(NOTES_KEYS);
+    })).toEqual(ALWAYS_KEYS);
   });
 
-  it('always offers the notes board keys, labelled through the dictionary', () => {
+  it('always offers the notes board and system keys, labelled through the dictionary', () => {
     expect(collectProvidedStateKeys([], { t })).toEqual([
       { key: 'notes.count', label: 't:stateKeys.notes.count', sampleValues: ['3'] },
       { key: 'notes.important', label: 't:stateKeys.notes.important', sampleValues: ['1'] },
       { key: 'notes.pinned', label: 't:stateKeys.notes.pinned', sampleValues: ['1'] },
+      ...systemProvidedStateKeys(t),
     ]);
+    expect(collectProvidedStateKeys([], { t }).find((k) => k.key === 'system.temperature')?.label).toBe('t:stateKeys.system.temperature');
   });
 
   it('omits them entirely when no host context is passed', () => {
@@ -221,22 +225,22 @@ describe('collectProvidedStateKeys host keys', () => {
 
   it('offers the weather chance keys when a location is configured', () => {
     const keys = collectProvidedStateKeys([], { t, settings: settings({ ...located, weather: weather('open-meteo') }) });
-    expect(keys.map((k) => k.key)).toEqual([...CHANCE_KEYS, ...NOTES_KEYS]);
+    expect(keys.map((k) => k.key)).toEqual([...CHANCE_KEYS, ...ALWAYS_KEYS]);
   });
 
   it('adds the warning keys only when the default provider sends warnings', () => {
     for (const provider of ['pirateweather', 'noaa']) {
       const keys = collectProvidedStateKeys([], { t, settings: settings({ ...located, weather: weather(provider) }) });
-      expect(keys.map((k) => k.key)).toEqual([...CHANCE_KEYS, ...ALERT_KEYS, ...NOTES_KEYS]);
+      expect(keys.map((k) => k.key)).toEqual([...CHANCE_KEYS, ...ALERT_KEYS, ...ALWAYS_KEYS]);
     }
     for (const provider of ['openweathermap', 'weatherapi', 'yr', 'smhi', 'metoffice', 'envcanada']) {
       const keys = collectProvidedStateKeys([], { t, settings: settings({ ...located, weather: weather(provider) }) });
-      expect(keys.map((k) => k.key)).toEqual([...CHANCE_KEYS, ...NOTES_KEYS]);
+      expect(keys.map((k) => k.key)).toEqual([...CHANCE_KEYS, ...ALWAYS_KEYS]);
     }
   });
 
   it('withholds the warning keys without a location even on a warning provider', () => {
-    expect(hostKeys([], { t, settings: settings({ weather: weather('noaa') }) })).toEqual(NOTES_KEYS);
+    expect(hostKeys([], { t, settings: settings({ weather: weather('noaa') }) })).toEqual(ALWAYS_KEYS);
   });
 
   it('lists calendar keys, then weather keys, then the notes board, when both are configured', () => {
@@ -247,7 +251,7 @@ describe('collectProvidedStateKeys host keys', () => {
     expect(keys.map((k) => k.key)).toEqual([
       ...Object.values(CALENDAR_STATE_KEYS),
       ...Object.values(WEATHER_STATE_KEYS),
-      ...NOTES_KEYS,
+      ...ALWAYS_KEYS,
     ]);
   });
 

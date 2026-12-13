@@ -44,6 +44,7 @@ const builtinComponentEntries = {
   date: dynamic(() => import('@/components/modules/date/DateModule')),
   'display-control': dynamic(() => import('@/components/modules/DisplayControlModule')),
   'quick-timer': dynamic(() => import('@/components/modules/QuickTimerModule')),
+  'system-health': dynamic(() => import('@/components/modules/system-health/SystemHealthModule')),
   'meal-planner': dynamic(() => import('@/components/modules/meal-planner/MealPlannerModule')),
   iframe: dynamic(() => import('@/components/modules/IframeModule')),
   icon: dynamic(() => import('@/components/modules/IconModule')),

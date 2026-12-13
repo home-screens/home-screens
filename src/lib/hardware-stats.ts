@@ -33,6 +33,11 @@ export interface HardwareStats {
   diskTotal: number;
   diskFree: number;
   /**
+   * Seconds since the computer started (/proc/uptime, os.uptime() on the
+   * hub). Null from a reporter that predates the field.
+   */
+  uptimeSeconds: number | null;
+  /**
    * Whether this Pi is on the self-updating path for its shell layer (kiosk
    * launcher, splash, reporter, systemd units). False both for a Pi flashed
    * before self-update existed and for a reporter old enough not to send the
@@ -166,6 +171,8 @@ export function validateHardwareStats(input: unknown): HardwareStats | null {
     load1, load5, load15,
     throttled: validateThrottled(o.throttled),
     memoryTotal, memoryFree, diskTotal, diskFree,
+    // Lenient: an older reporter omits it, and its payload must still count.
+    uptimeSeconds: o.uptimeSeconds === null || o.uptimeSeconds === undefined ? null : asNonNegativeFinite(o.uptimeSeconds),
     // Both are lenient by design: a reporter predating self-update omits
     // them, and that payload must still be accepted; rejecting it would
     // knock the Stats page offline for exactly the Pis that most need the

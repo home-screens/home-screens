@@ -102,6 +102,7 @@ import {
   WordOfDayConfigSection,
   DisplayControlConfigSection,
   QuickTimerConfigSection,
+  SystemHealthConfigSection,
   TimetableConfigSection,
 } from '@/components/editor/config-sections';
 
@@ -546,6 +547,7 @@ export const CONFIG_SECTIONS: Record<BuiltinModuleType, ConfigSectionFC> = {
   'fullscreen-weather': FullscreenWeatherConfigSection,
   'display-control': DisplayControlConfigSection,
   'quick-timer': QuickTimerConfigSection,
+  'system-health': SystemHealthConfigSection,
 };
 
 /**

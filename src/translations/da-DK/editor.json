@@ -441,7 +441,8 @@
       "display-control": "Displaystyring",
       "traffic": "Trafik / pendling",
       "notes": "Opslagstavle",
-      "quick-timer": "Hurtig timer"
+      "quick-timer": "Hurtig timer",
+      "system-health": "Systemstatus"
     },
     "descriptions": {
       "fullscreen-calendar": "Hele ugen eller måneden, så den fylder skærmen",
@@ -490,7 +491,8 @@
       "display-control": "Knapper til at vække, slukke eller skifte skærm med et tryk",
       "traffic": "Hvor lang tid turen til arbejde eller skole tager",
       "notes": "Noter, som familien skriver på telefonen, og som hænger på væggen, til tiden er gået",
-      "quick-timer": "Tryk på et antal minutter for at starte en køkkentimer på væggen"
+      "quick-timer": "Tryk på et antal minutter for at starte en køkkentimer på væggen",
+      "system-health": "Hvor varm computeren bag væggen er, og hvor travlt den har"
     },
     "keywords": {
       "fullscreen-calendar": "kalender aftaler begivenheder uge måned familie",
@@ -539,7 +541,8 @@
       "display-control": "tryk knapper tænd sluk vække lysstyrke skærm",
       "traffic": "pendling køretur rute trafik arbejde skole",
       "notes": "noter opslagstavle beskeder familie køleskab seddel sedler huskeseddel",
-      "quick-timer": "timer nedtælling minutter køkken madlavning hurtig start"
+      "quick-timer": "timer nedtælling minutter køkken madlavning hurtig start",
+      "system-health": "temperatur cpu raspberry pi varme varm køling blæser belastning travlhed processor hukommelse ram lagerplads disk strøm strømforsyning oppetid status sundhed statistik"
     },
     "viewDescriptions": {
       "fullscreen-meal-planner": {
@@ -6012,6 +6015,64 @@
       "target-all": "Alle displays",
       "target-this": "Dette display",
       "sound": "Lyd"
+    },
+    "system-health": {
+      "views": {
+        "gauge": "Måler",
+        "compact": "Kompakt",
+        "tiles": "Fliser",
+        "chart": "Graf",
+        "displays": "Alle displays",
+        "thermometer": "Termometer",
+        "list": "Liste",
+        "face": "Ansigt",
+        "hours": "Time for time",
+        "number": "Stort tal"
+      },
+      "displaysHint": "Temperatur og travlhed for hvert display, med dem, der skal tjekkes, først. Et display, der ikke kan dele sine målinger, som fx browseren på et smart-tv, står sidst.",
+      "faceHint": "Ét venligt ansigt opsummerer alle målinger, med det mest alvorlige først.",
+      "numberHint": "Vil du have store tal direkte på væggen, så slå baggrund og kant fra under Stil.",
+      "sections": {
+        "shows": "Hvad den viser",
+        "details": "Detaljer"
+      },
+      "computer": "Hvilken computer",
+      "computers": {
+        "self": "Dette display",
+        "hub": "Home Screens (hubben)"
+      },
+      "computerHintHub": "På {name} er det selve hubben.",
+      "computerHintOwn": "På {name} er det displayets egen computer. Til et smart-tv, som ikke kan dele sine målinger, skal du vælge Home Screens.",
+      "reading": "Vigtigste måling",
+      "readings": {
+        "temperature": "Temperatur",
+        "busy": "Travlhed",
+        "memory": "Hukommelse",
+        "storage": "Lagerplads",
+        "power": "Strøm",
+        "uptime": "Oppetid"
+      },
+      "alsoShow": "Vis også",
+      "alsoShowHints": {
+        "gauge": "Måleren viser en besked under sig, når en af disse skal tjekkes.",
+        "compact": "Ved siden af den vigtigste måling, så mange som der er plads til i modulet.",
+        "tiles": "En ring for hver måling. Strøm og oppetid står nedenunder.",
+        "list": "En linje for hver, i denne rækkefølge."
+      },
+      "temperatureUnit": "Temperatur i",
+      "units": {
+        "auto": "Samme som vejret ({unit})",
+        "celsius": "Grader celsius (°C)",
+        "fahrenheit": "Grader fahrenheit (°F)"
+      },
+      "trend": "Kurve",
+      "trends": {
+        "6h": "6 timer",
+        "24h": "24 timer",
+        "off": "Fra"
+      },
+      "onlyWhenAttention": "Kun når noget skal tjekkes",
+      "onlyWhenAttentionHint": "Skjult, så længe alt er i orden. Vises, når computeren bliver for varm, strømforsyningen er for svag eller hukommelsen eller lagerpladsen er næsten fuld."
     }
   },
   "modals": {
@@ -6265,6 +6326,16 @@
       "count": "Noter på tavlen",
       "important": "Vigtige noter på tavlen",
       "pinned": "Fastgjorte noter på tavlen"
+    },
+    "system": {
+      "temperature": "Denne computers temperatur",
+      "temperatureBand": "Hvor varm denne computer er",
+      "busy": "Hvor travlt denne computer har",
+      "memoryUsed": "Brugt hukommelse på denne computer",
+      "storageFree": "Ledig lagerplads på denne computer",
+      "powerOk": "Denne computers strømforsyning er i orden",
+      "attention": "Denne computer skal tjekkes",
+      "uptimeDays": "Dage siden denne computer blev tændt"
     }
   },
   "phoneSurfaces": {

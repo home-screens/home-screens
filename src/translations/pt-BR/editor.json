@@ -441,7 +441,8 @@
       "display-control": "Controle do display",
       "traffic": "Trânsito / Trajeto",
       "notes": "Recados",
-      "quick-timer": "Timer rápido"
+      "quick-timer": "Timer rápido",
+      "system-health": "Saúde do sistema"
     },
     "descriptions": {
       "fullscreen-calendar": "Sua semana ou seu mês, ocupando a tela toda",
@@ -490,7 +491,8 @@
       "display-control": "Botões para acordar, dormir ou trocar de tela com um toque",
       "traffic": "Quanto tempo leva para chegar ao trabalho ou à escola",
       "notes": "Recados que a família escreve no celular e que ficam no painel pelo tempo escolhido",
-      "quick-timer": "Toque em uma duração para começar um timer de cozinha no painel"
+      "quick-timer": "Toque em uma duração para começar um timer de cozinha no painel",
+      "system-health": "Quanto o computador por trás do painel esquenta e trabalha"
     },
     "keywords": {
       "fullscreen-calendar": "agenda calendario compromissos eventos semana mes familia",
@@ -539,7 +541,8 @@
       "display-control": "toque botoes dormir acordar brilho trocar tela",
       "traffic": "transito trajeto rota caminho trabalho escola",
       "notes": "recados mural bilhete mensagem familia geladeira notas aviso lembrete quadro",
-      "quick-timer": "timer temporizador contagem regressiva minutos cozinha cozinhar rápido começar"
+      "quick-timer": "timer temporizador contagem regressiva minutos cozinha cozinhar rápido começar",
+      "system-health": "temperatura cpu raspberry pi calor quente esquentando resfriamento ventilador cooler processador carga uso memoria ram armazenamento disco cartao sd energia fonte ligado uptime saude sistema estatisticas"
     },
     "viewDescriptions": {
       "fullscreen-meal-planner": {
@@ -6012,6 +6015,64 @@
       "target-all": "Todos os displays",
       "target-this": "Este display",
       "sound": "Som"
+    },
+    "system-health": {
+      "views": {
+        "gauge": "Medidor",
+        "compact": "Compacta",
+        "tiles": "Blocos",
+        "chart": "Gráfico",
+        "displays": "Todos os displays",
+        "thermometer": "Termômetro",
+        "list": "Lista",
+        "face": "Carinha",
+        "hours": "Hora a hora",
+        "number": "Número grande"
+      },
+      "displaysHint": "A temperatura e a ocupação de cada display, com os que precisam de atenção primeiro. Um display que não consegue informar as medições, como o navegador de uma smart TV, fica por último.",
+      "faceHint": "Uma carinha simpática resume todas as medições, e o problema mais sério vem primeiro.",
+      "numberHint": "Para um número grande solto no painel, desligue o fundo e a borda em Estilo.",
+      "sections": {
+        "shows": "O que mostra",
+        "details": "Detalhes"
+      },
+      "computer": "Computador",
+      "computers": {
+        "self": "Este display",
+        "hub": "Home Screens (o hub)"
+      },
+      "computerHintHub": "No display {name}, este é o próprio hub.",
+      "computerHintOwn": "No display {name}, é o computador do próprio display. Para uma smart TV, que não consegue informar as medições, escolha o Home Screens.",
+      "reading": "Medição principal",
+      "readings": {
+        "temperature": "Temperatura",
+        "busy": "Ocupação",
+        "memory": "Memória",
+        "storage": "Armazenamento",
+        "power": "Energia",
+        "uptime": "Tempo ligado"
+      },
+      "alsoShow": "Mostrar também",
+      "alsoShowHints": {
+        "gauge": "O medidor mostra um aviso embaixo dele quando uma destas medições precisar de atenção.",
+        "compact": "Ao lado da medição principal, quantas couberem no cartão.",
+        "tiles": "Um anel para cada medição; energia e tempo ligado ficam embaixo.",
+        "list": "Uma linha para cada uma, nesta ordem."
+      },
+      "temperatureUnit": "Temperatura em",
+      "units": {
+        "auto": "Igual à previsão do tempo ({unit})",
+        "celsius": "Celsius (°C)",
+        "fahrenheit": "Fahrenheit (°F)"
+      },
+      "trend": "Tendência",
+      "trends": {
+        "6h": "6 horas",
+        "24h": "24 horas",
+        "off": "Desligada"
+      },
+      "onlyWhenAttention": "Só quando algo precisar de atenção",
+      "onlyWhenAttentionHint": "Fica oculto enquanto tudo está bem. Aparece quando o computador esquenta demais, a fonte de energia está fraca demais ou a memória ou o armazenamento estão quase cheios."
     }
   },
   "modals": {
@@ -6265,6 +6326,16 @@
       "count": "Recados no mural",
       "important": "Recados importantes no mural",
       "pinned": "Recados fixados no mural"
+    },
+    "system": {
+      "temperature": "Temperatura deste computador",
+      "temperatureBand": "Faixa de temperatura deste computador",
+      "busy": "Ocupação deste computador",
+      "memoryUsed": "Memória usada neste computador",
+      "storageFree": "Armazenamento livre neste computador",
+      "powerOk": "A fonte de energia deste computador está OK",
+      "attention": "Este computador precisa de atenção",
+      "uptimeDays": "Há quantos dias este computador está ligado"
     }
   },
   "phoneSurfaces": {

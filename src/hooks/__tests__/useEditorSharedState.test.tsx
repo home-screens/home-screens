@@ -66,6 +66,19 @@ describe('useEditorSharedState', () => {
     expect(result.current.states?.get('notes.count')?.value).toBe('0');
   });
 
+  // The computer's own readings are on every editor's bus too (the preview
+  // reads the selected display's health), so they count for no more.
+  it('stays neutral while the local bus holds only the notes counts and the computer\'s readings', () => {
+    const { result } = renderHook(() => useEditorSharedState('main'));
+    act(() => {
+      sharedStateStore.publish('notes.count', '0');
+      sharedStateStore.publish('system.temperature', '131');
+      sharedStateStore.publish('system.attention', 'false');
+    });
+    expect(result.current.source).toBeNull();
+    expect(result.current.states).toBeNull();
+  });
+
   it('falls back to the editor bus when the display has not reported', () => {
     const { result } = renderHook(() => useEditorSharedState('main'));
     act(() => {

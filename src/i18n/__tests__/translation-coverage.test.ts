@@ -340,6 +340,13 @@ const SHARED_UNTRANSLATABLE: ReadonlySet<string> = new Set([
   'editor|photoSources.art.picker.ideas.rijksmuseum',
   'editor|photoSources.art.picker.ideas.vanGogh',
   'editor|photoSources.art.picker.matchItem',
+  // System Health: the product name, a pure "{name}: {concern}" pattern, the
+  // "OK" a power column shows (as throttleOk), and the two unit names.
+  'modules|system-health.homeScreens',
+  'modules|system-health.displays.nameConcern',
+  'modules|system-health.power.okShort',
+  'editor|configSections.system-health.units.celsius',
+  'editor|configSections.system-health.units.fahrenheit',
 ]);
 
 /**
@@ -352,6 +359,8 @@ const SHARED_UNTRANSLATABLE: ReadonlySet<string> = new Set([
  */
 const LOCALE_UNTRANSLATABLE: Readonly<Record<string, ReadonlySet<string>>> = {
   'da-DK': new Set([
+    // System Health's "Normal" is the Danish word too.
+    'modules|system-health.temperature.normal',
     // Danish calls the device "display" in the editor; "skærm" is a rotating screen.
     'editor|settings.sharedStatePage.displayPicker.label',
     'editor|settings.statsSection.displayTitle',
@@ -427,6 +436,11 @@ const LOCALE_UNTRANSLATABLE: Readonly<Record<string, ReadonlySet<string>>> = {
     'editor|configSections.video.uploadVideo',
   ]),
   'de-DE': new Set([
+    // System Health: Normal, Warm, Thermometer and Computer are German words too.
+    'modules|system-health.temperature.normal',
+    'modules|system-health.temperature.warm',
+    'editor|configSections.system-health.views.thermometer',
+    'editor|configSections.system-health.computer',
     // "Orange" is the same word in German (a pen colour on the drawing sheet).
     'modules|notes.draw.inks.orange',
     // The calendar apps by their own names, as this language already writes them.
@@ -546,6 +560,8 @@ const LOCALE_UNTRANSLATABLE: Readonly<Record<string, ReadonlySet<string>>> = {
     'editor|configSections.date.viewBanner',
   ]),
   'es-ES': new Set([
+    // System Health's "Normal" is the Spanish word too.
+    'modules|system-health.temperature.normal',
     // "Color" is the same word in Spanish (the label over the drawing sheet's pens).
     'modules|notes.draw.color',
     // The calendar apps by their own names, as this language already writes them.
@@ -645,6 +661,11 @@ const LOCALE_UNTRANSLATABLE: Readonly<Record<string, ReadonlySet<string>>> = {
     'editor|settings.statsSection.displayTitle',
   ]),
   'fr-FR': new Set([
+    // System Health: Normal, minute(s) and Compact are French words too.
+    'modules|system-health.temperature.normal',
+    'modules|system-health.uptimeUnit.minutes.one',
+    'modules|system-health.uptimeUnit.minutes.other',
+    'editor|configSections.system-health.views.compact',
     // "module" and "modules" are the French words too (how much is in an earlier save).
     'editor|settings.dataPage.earlierSaves.modules',
     // "Orange" is the same word in French (a pen colour on the drawing sheet).
@@ -851,6 +872,12 @@ const LOCALE_UNTRANSLATABLE: Readonly<Record<string, ReadonlySet<string>>> = {
     'core|meal.tags.meal-prep',
   ]),
   'nl-NL': new Set([
+    // System Health: Warm, Compact, Thermometer, Details and Computer are Dutch words too.
+    'modules|system-health.temperature.warm',
+    'editor|configSections.system-health.views.compact',
+    'editor|configSections.system-health.views.thermometer',
+    'editor|configSections.system-health.sections.details',
+    'editor|configSections.system-health.computer',
     // "module" and "modules" are the Dutch words too (how much is in an earlier save).
     'editor|settings.dataPage.earlierSaves.modules',
     // "Pen" is the same word in Dutch (the label over the drawing sheet's two pens).
@@ -1043,6 +1070,8 @@ const LOCALE_UNTRANSLATABLE: Readonly<Record<string, ReadonlySet<string>>> = {
     'editor|photoSources.nasa.ideas.jupiter',
   ]),
   'pt-BR': new Set([
+    // System Health's "Normal" is the Portuguese word too.
+    'modules|system-health.temperature.normal',
     // Standings column abbreviations, the 7D chart caption and "Final": the
     // short form this language uses is the English one.
     'modules|crypto.chartLabels.week',

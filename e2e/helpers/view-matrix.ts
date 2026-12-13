@@ -153,6 +153,46 @@ async function expectNotesView(mod: Locator, view: string): Promise<void> {
   }
 }
 
+const SYSTEM_HEALTH_VIEW_SIZES: Partial<Record<string, { w: number; h: number }>> = {
+  compact: { w: 620, h: 110 },
+  tiles: { w: 620, h: 230 },
+  chart: { w: 540, h: 330 },
+  displays: { w: 440, h: 420 },
+  thermometer: { w: 300, h: 380 },
+  list: { w: 420, h: 440 },
+  face: { w: 300, h: 360 },
+  hours: { w: 540, h: 260 },
+  number: { w: 300, h: 260 },
+};
+
+/** What each System Health view draws from the stub: its own frame, and the reading or rows that make it that view. */
+async function expectSystemHealthView(mod: Locator, view: string): Promise<void> {
+  await expect(mod.getByTestId(`system-health-${view}`)).toBeVisible();
+  switch (view) {
+    case 'tiles':
+      for (const tile of ['temperature', 'busy', 'memory', 'storage']) await expect(mod.getByTestId(`system-health-tile-${tile}`)).toBeVisible();
+      return;
+    case 'displays':
+      await expect(mod.getByTestId('system-health-headline')).toContainText('Hallway needs a look');
+      await expect(mod.getByTestId('system-health-display-office')).toBeVisible();
+      return;
+    case 'list':
+      for (const row of ['temperature', 'busy', 'memory', 'storage', 'power', 'uptime']) await expect(mod.getByTestId(`system-health-row-${row}`)).toBeVisible();
+      return;
+    case 'face':
+      await expect(mod.getByTestId('system-health-face-ok')).toBeVisible();
+      await expect(mod).toContainText('Feeling great');
+      return;
+    case 'hours':
+      await expect(mod.getByTestId('system-health-hour')).toHaveCount(24);
+      await expect(mod.getByTestId('system-health-value')).toHaveText('131');
+      return;
+    default:
+      await expect(mod.getByTestId('system-health-value')).toHaveText('131');
+      await expect(mod.getByTestId('system-health-word')).toHaveText('Normal');
+  }
+}
+
 export const VIEW_MATRIX: ViewSpec[] = [
   { type: 'clock', key: 'view', kind: 'network-free', views: [
     'classic', 'digital', 'analog', 'minimal', 'flip', 'word', 'binary', 'vertical', 'split',
@@ -201,4 +241,11 @@ export const VIEW_MATRIX: ViewSpec[] = [
     'chalkboard', 'letterboard', 'whiteboard', 'fridge', 'notebook', 'receipt', 'neon', 'headline'],
     sizes: NOTES_VIEW_SIZES,
     expect: expectNotesView },
+  // Each view at the size it was designed for. The stub's hub is at 55.2 °C,
+  // 131 °F in the imperial matrix household; its Every display list has the
+  // Hallway Pi on weak power.
+  { type: 'system-health', key: 'view', kind: 'networked', stubKey: 'system-health', views: [
+    'gauge', 'compact', 'tiles', 'chart', 'displays', 'thermometer', 'list', 'face', 'hours', 'number'],
+    sizes: SYSTEM_HEALTH_VIEW_SIZES,
+    expect: expectSystemHealthView },
 ];

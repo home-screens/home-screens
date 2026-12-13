@@ -441,7 +441,8 @@
       "display-control": "Contrôle de l'affichage",
       "traffic": "Trafic / trajet",
       "notes": "Notes",
-      "quick-timer": "Minuteur rapide"
+      "quick-timer": "Minuteur rapide",
+      "system-health": "Santé du système"
     },
     "descriptions": {
       "fullscreen-calendar": "Toute votre semaine ou votre mois, en plein écran",
@@ -490,7 +491,8 @@
       "display-control": "Des boutons tactiles pour réveiller, mettre en veille ou changer d'écran",
       "traffic": "Le temps de trajet jusqu'au travail ou à l'école",
       "notes": "Des notes que la famille écrit sur le téléphone, affichées sur le mur pendant la durée choisie",
-      "quick-timer": "Touchez une durée pour lancer un minuteur de cuisine sur le mur"
+      "quick-timer": "Touchez une durée pour lancer un minuteur de cuisine sur le mur",
+      "system-health": "La température et l'activité de l'ordinateur qui fait tourner le mur"
     },
     "keywords": {
       "fullscreen-calendar": "agenda calendrier evenements rendez-vous semaine mois famille",
@@ -539,7 +541,8 @@
       "display-control": "tactile boutons veille reveil luminosite ecran suivant",
       "traffic": "trajet route circulation embouteillage bouchons travail ecole",
       "notes": "notes tableau message messages mot memo pense-bete rappel frigo post-it famille",
-      "quick-timer": "minuteur compte à rebours minutes cuisine rapide départ"
+      "quick-timer": "minuteur compte à rebours minutes cuisine rapide départ",
+      "system-health": "temperature cpu raspberry pi processeur chaleur chaud surchauffe refroidissement ventilateur ventilo charge activite memoire ram stockage disque carte sd alimentation allume uptime sante systeme ordinateur stats statistiques"
     },
     "viewDescriptions": {
       "fullscreen-meal-planner": {
@@ -6012,6 +6015,64 @@
       "target-all": "Tous les affichages",
       "target-this": "Cet affichage",
       "sound": "Son"
+    },
+    "system-health": {
+      "views": {
+        "gauge": "Jauge",
+        "compact": "Compact",
+        "tiles": "Tuiles",
+        "chart": "Graphique",
+        "displays": "Tous les affichages",
+        "thermometer": "Thermomètre",
+        "list": "Liste",
+        "face": "Frimousse",
+        "hours": "Heure par heure",
+        "number": "Grand chiffre"
+      },
+      "displaysHint": "La température et l'activité de chaque affichage, ceux à vérifier en premier. Un affichage qui ne peut pas partager ses mesures, comme le navigateur d'un téléviseur connecté, apparaît en dernier.",
+      "faceHint": "Une frimousse sympathique résume toutes les mesures, en commençant par le souci le plus sérieux.",
+      "numberHint": "Pour un grand chiffre posé directement sur le mur, désactivez l'arrière-plan et la bordure dans Style.",
+      "sections": {
+        "shows": "Ce qui s'affiche",
+        "details": "Détails"
+      },
+      "computer": "Ordinateur",
+      "computers": {
+        "self": "Cet affichage",
+        "hub": "Home Screens (le hub)"
+      },
+      "computerHintHub": "Pour l'affichage {name}, il s'agit du hub lui-même.",
+      "computerHintOwn": "Pour l'affichage {name}, il s'agit de son propre ordinateur. Un téléviseur connecté ne peut pas partager ses mesures : pour lui, choisissez Home Screens.",
+      "reading": "Mesure principale",
+      "readings": {
+        "temperature": "Température",
+        "busy": "Activité",
+        "memory": "Mémoire",
+        "storage": "Stockage",
+        "power": "Alimentation",
+        "uptime": "Durée d'allumage"
+      },
+      "alsoShow": "Afficher aussi",
+      "alsoShowHints": {
+        "gauge": "La jauge affiche un avertissement en dessous quand l'une de ces mesures est à vérifier.",
+        "compact": "À côté de la mesure principale, autant qu'il en tient dans le cadre.",
+        "tiles": "Un anneau par mesure ; l'alimentation et la durée d'allumage s'affichent en dessous.",
+        "list": "Une ligne pour chacune, dans cet ordre."
+      },
+      "temperatureUnit": "Température en",
+      "units": {
+        "auto": "Comme la météo ({unit})",
+        "celsius": "Celsius (°C)",
+        "fahrenheit": "Fahrenheit (°F)"
+      },
+      "trend": "Courbe",
+      "trends": {
+        "6h": "6 heures",
+        "24h": "24 heures",
+        "off": "Désactivée"
+      },
+      "onlyWhenAttention": "Seulement quand quelque chose est à vérifier",
+      "onlyWhenAttentionHint": "Masqué tant que tout va bien. Apparaît quand l'ordinateur chauffe trop, que son alimentation est trop faible ou que sa mémoire ou son stockage est presque plein."
     }
   },
   "modals": {
@@ -6265,6 +6326,16 @@
       "count": "Notes sur le tableau",
       "important": "Notes importantes sur le tableau",
       "pinned": "Notes épinglées sur le tableau"
+    },
+    "system": {
+      "temperature": "Température de cet ordinateur",
+      "temperatureBand": "Niveau de chaleur de cet ordinateur",
+      "busy": "Activité de cet ordinateur",
+      "memoryUsed": "Mémoire utilisée sur cet ordinateur",
+      "storageFree": "Stockage libre sur cet ordinateur",
+      "powerOk": "L'alimentation de cet ordinateur est suffisante",
+      "attention": "Cet ordinateur est à vérifier",
+      "uptimeDays": "Jours depuis que cet ordinateur est allumé"
     }
   },
   "phoneSurfaces": {

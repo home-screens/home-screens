@@ -428,6 +428,213 @@
     "riseShort": "↑ sale",
     "setShort": "se pone ↓"
   },
+  "system-health": {
+    "loading": "Comprobando cómo está Home Screens…",
+    "homeScreens": "Home Screens",
+    "readings": {
+      "temperature": "Temperatura",
+      "busy": "Actividad",
+      "memory": "Memoria",
+      "storage": "Almacenamiento",
+      "power": "Corriente",
+      "uptime": "En marcha"
+    },
+    "temperature": {
+      "cool": "Fresco",
+      "normal": "Normal",
+      "warm": "Algo caliente",
+      "hot": "Muy caliente"
+    },
+    "busy": {
+      "resting": "En reposo",
+      "working": "Trabajando",
+      "veryBusy": "Mucho trabajo"
+    },
+    "memory": {
+      "plenty": "De sobra",
+      "gettingFull": "Se va llenando",
+      "almostFull": "Casi llena"
+    },
+    "storage": {
+      "plenty": "Espacio de sobra",
+      "gettingFull": "Se va llenando",
+      "almostFull": "Casi lleno"
+    },
+    "free": "libres",
+    "storageFree": "{size} libres",
+    "usedOf": "{used} de {total} en uso",
+    "amountOf": "{used} de {total}",
+    "percentUsed": "% en uso",
+    "power": {
+      "ok": "Corriente correcta",
+      "okShort": "Bien",
+      "weakShort": "Débil",
+      "steady": "Estable"
+    },
+    "onFor": {
+      "days": {
+        "one": "Lleva {count} día en marcha",
+        "other": "Lleva {count} días en marcha",
+        "many": "Lleva {count} días en marcha"
+      },
+      "hours": {
+        "one": "Lleva {count} hora en marcha",
+        "other": "Lleva {count} horas en marcha",
+        "many": "Lleva {count} horas en marcha"
+      },
+      "minutes": {
+        "one": "Lleva {count} minuto en marcha",
+        "other": "Lleva {count} minutos en marcha",
+        "many": "Lleva {count} minutos en marcha"
+      }
+    },
+    "uptimeUnit": {
+      "days": {
+        "one": "día",
+        "other": "días",
+        "many": "días"
+      },
+      "hours": {
+        "one": "hora",
+        "other": "horas",
+        "many": "horas"
+      },
+      "minutes": {
+        "one": "minuto",
+        "other": "minutos",
+        "many": "minutos"
+      }
+    },
+    "since": "Desde el {date}",
+    "notices": {
+      "slowedForHeat": "Va más despacio para enfriarse. Dale un poco de aire o ponle un ventilador.",
+      "hot": "Está demasiado caliente. Dale un poco de aire o ponle un ventilador.",
+      "powerWeak": "El cargador no da suficiente corriente. Usa el oficial de esta Pi.",
+      "storageAlmostFull": "Casi no queda espacio de almacenamiento.",
+      "storageGettingFull": "El almacenamiento se está llenando.",
+      "memoryAlmostFull": "Casi no queda memoria.",
+      "memoryGettingFull": "La memoria se está llenando."
+    },
+    "lastHeard": "Última conexión {ago}",
+    "noReadingsSelf": "Este monitor no puede enviar sus datos. Elige Home Screens en el editor para verlos aquí.",
+    "noReadingsNamed": "{name} no puede enviar sus datos.",
+    "noTemperature": "Este ordenador no da su temperatura. Elige otro dato en el editor.",
+    "trend": {
+      "hours": {
+        "one": "Última hora",
+        "other": "Últimas {count} horas",
+        "many": "Últimas {count} horas"
+      },
+      "since": "Desde las {time}",
+      "range": "De {low} a {high}",
+      "filling": "El historial se irá completando en unos minutos"
+    },
+    "chart": {
+      "high": "Máx.",
+      "low": "Mín.",
+      "at": "a las {time}",
+      "warmAbove": "Algo caliente desde {temp}",
+      "hotAt": "Muy caliente desde {temp}",
+      "now": "Ahora"
+    },
+    "displays": {
+      "title": "Todos los monitores",
+      "allFine": {
+        "one": "Todo bien",
+        "other": "Los {count} están bien",
+        "many": "Los {count} están bien"
+      },
+      "noReadings": "Aún no hay datos",
+      "oneNeedsLook": "{name} necesita atención",
+      "nameConcern": "{name}: {concern}",
+      "needLook": {
+        "one": "{count} necesita atención",
+        "other": "{count} necesitan atención",
+        "many": "{count} necesitan atención"
+      },
+      "othersFine": {
+        "one": "El otro está bien",
+        "other": "Los otros {count} están bien",
+        "many": "Los otros {count} están bien"
+      },
+      "fine": {
+        "one": "{count} está bien",
+        "other": "{count} están bien",
+        "many": "{count} están bien"
+      },
+      "quiet": {
+        "one": "{count} no envía datos",
+        "other": "{count} no envían datos",
+        "many": "{count} no envían datos"
+      },
+      "doesntShare": "No envía sus datos",
+      "notHeardSince": "Sin conexión desde las {time}",
+      "columns": {
+        "temperature": "Temperatura",
+        "busy": "Uso"
+      },
+      "more": {
+        "one": "y {count} más",
+        "other": "y {count} más",
+        "many": "y {count} más"
+      }
+    },
+    "concerns": {
+      "notAnswering": "No responde",
+      "hot": "Muy caliente",
+      "slowedForHeat": "Va más despacio",
+      "powerWeak": "Poca corriente",
+      "storageAlmostFull": "Casi sin espacio",
+      "memoryAlmostFull": "Casi sin memoria",
+      "storageGettingFull": "Queda poco espacio",
+      "memoryGettingFull": "Queda poca memoria",
+      "warm": "Algo caliente",
+      "veryBusy": "Mucho trabajo"
+    },
+    "face": {
+      "says": {
+        "ok": "En plena forma",
+        "cool": "En plena forma",
+        "warm": "Un poco de calor",
+        "hot": "¡Qué calor!",
+        "power": "Sin fuerzas",
+        "full": "Casi sin sitio",
+        "sleep": "No responde",
+        "quiet": "Sin datos"
+      },
+      "subs": {
+        "ok": "Todo bien",
+        "cool": "Fresco y tranquilo",
+        "warm": "Aún va bien",
+        "hot": "Va más despacio para enfriarse",
+        "power": "Su cargador no da suficiente corriente",
+        "fullStorage": "Quedan {size} de espacio",
+        "fullMemory": "Casi no queda memoria",
+        "quiet": "No puede enviar sus datos"
+      }
+    },
+    "hours": {
+      "title": "Temperatura, hora a hora",
+      "allCool": "Fresco todo el día",
+      "allNormal": "Normal todo el día",
+      "warmFor": {
+        "one": "Algo caliente {count} hora de las últimas 24",
+        "other": "Algo caliente {count} horas de las últimas 24",
+        "many": "Algo caliente {count} horas de las últimas 24"
+      },
+      "hotFor": {
+        "one": "Muy caliente {count} hora de las últimas 24",
+        "other": "Muy caliente {count} horas de las últimas 24",
+        "many": "Muy caliente {count} horas de las últimas 24"
+      }
+    },
+    "thermometer": {
+      "warmFrom": "Algo caliente desde {temp}",
+      "hotFrom": "Muy caliente desde {temp}",
+      "high": "Máxima de hoy: {temp}"
+    },
+    "hiddenWhileWell": "Oculto en el monitor mientras todo va bien"
+  },
   "rain-map": {
     "loading": "Cargando mapa de lluvia…",
     "noRadarData": "No hay datos de radar disponibles",

@@ -237,6 +237,29 @@ export function dayNotesUrl(): string {
   return '/api/day-notes';
 }
 
+/**
+ * A System Health card's readings. `display` is the wall asking, for a card
+ * set to its own computer; `history` the hours of trend it draws; `all` adds
+ * every display for the Every display view. Not in the prefetch registry: the
+ * wall asking is not in the module's config.
+ */
+export function systemHealthUrl({ computer, id, display, history, all }: {
+  computer: 'self' | 'hub' | 'display';
+  id?: string;
+  display?: string;
+  history: 0 | 6 | 24;
+  all: boolean;
+}): string {
+  const params = new URLSearchParams();
+  if (computer !== 'self') params.set('computer', computer);
+  if (computer === 'display' && id) params.set('id', id);
+  if (computer === 'self' && display) params.set('display', display);
+  if (history > 0) params.set('history', String(history));
+  if (all) params.set('all', '1');
+  const query = params.toString();
+  return query ? `/api/display/health?${query}` : '/api/display/health';
+}
+
 /** What a URL builder may know beyond the module's config. */
 export interface FetchKeyContext {
   /** The household's calendar day, `YYYY-MM-DD`. */

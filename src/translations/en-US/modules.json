@@ -428,6 +428,198 @@
     "riseShort": "↑ rise",
     "setShort": "set ↓"
   },
+  "system-health": {
+    "loading": "Checking on Home Screens…",
+    "homeScreens": "Home Screens",
+    "readings": {
+      "temperature": "Temperature",
+      "busy": "How busy",
+      "memory": "Memory",
+      "storage": "Storage",
+      "power": "Power",
+      "uptime": "Time on"
+    },
+    "temperature": {
+      "cool": "Cool",
+      "normal": "Normal",
+      "warm": "Warm",
+      "hot": "Too hot"
+    },
+    "busy": {
+      "resting": "Resting",
+      "working": "Working",
+      "veryBusy": "Very busy"
+    },
+    "memory": {
+      "plenty": "Plenty free",
+      "gettingFull": "Getting full",
+      "almostFull": "Almost full"
+    },
+    "storage": {
+      "plenty": "Plenty of room",
+      "gettingFull": "Getting full",
+      "almostFull": "Almost full"
+    },
+    "free": "free",
+    "storageFree": "{size} free",
+    "usedOf": "{used} of {total} used",
+    "amountOf": "{used} of {total}",
+    "percentUsed": "% used",
+    "power": {
+      "ok": "Power OK",
+      "okShort": "OK",
+      "weakShort": "Too weak",
+      "steady": "Steady"
+    },
+    "onFor": {
+      "days": {
+        "one": "On for {count} day",
+        "other": "On for {count} days"
+      },
+      "hours": {
+        "one": "On for {count} hour",
+        "other": "On for {count} hours"
+      },
+      "minutes": {
+        "one": "On for {count} minute",
+        "other": "On for {count} minutes"
+      }
+    },
+    "uptimeUnit": {
+      "days": {
+        "one": "day",
+        "other": "days"
+      },
+      "hours": {
+        "one": "hour",
+        "other": "hours"
+      },
+      "minutes": {
+        "one": "minute",
+        "other": "minutes"
+      }
+    },
+    "since": "Since {date}",
+    "notices": {
+      "slowedForHeat": "Slowing down to cool off. Give it some air, or a fan.",
+      "hot": "Running too hot. Give it some air, or a fan.",
+      "powerWeak": "Power supply too weak. Use the one made for this Pi.",
+      "storageAlmostFull": "Almost out of storage space.",
+      "storageGettingFull": "Storage is getting full.",
+      "memoryAlmostFull": "Almost out of memory.",
+      "memoryGettingFull": "Memory is getting full."
+    },
+    "lastHeard": "Last heard {ago}",
+    "noReadingsSelf": "This wall can't share its readings. Choose Home Screens in the editor to show them here.",
+    "noReadingsNamed": "{name} doesn't share its readings.",
+    "noTemperature": "This computer has no temperature reading. Pick another reading in the editor.",
+    "trend": {
+      "hours": {
+        "one": "Last hour",
+        "other": "Last {count} hours"
+      },
+      "since": "Since {time}",
+      "range": "{low} to {high}",
+      "filling": "The history fills in over the next few minutes"
+    },
+    "chart": {
+      "high": "High",
+      "low": "Low",
+      "at": "at {time}",
+      "warmAbove": "Warm above {temp}",
+      "hotAt": "Too hot at {temp}",
+      "now": "Now"
+    },
+    "displays": {
+      "title": "Every wall",
+      "allFine": {
+        "one": "All fine",
+        "other": "All {count} are fine"
+      },
+      "noReadings": "No readings yet",
+      "oneNeedsLook": "{name} needs a look",
+      "nameConcern": "{name}: {concern}",
+      "needLook": {
+        "one": "{count} needs a look",
+        "other": "{count} need a look"
+      },
+      "othersFine": {
+        "one": "The other one is fine",
+        "other": "The other {count} are fine"
+      },
+      "fine": {
+        "one": "{count} is fine",
+        "other": "{count} are fine"
+      },
+      "quiet": {
+        "one": "{count} doesn't share readings",
+        "other": "{count} don't share readings"
+      },
+      "doesntShare": "Doesn't share its readings",
+      "notHeardSince": "Not heard from since {time}",
+      "columns": {
+        "temperature": "Temperature",
+        "busy": "Busy"
+      },
+      "more": {
+        "one": "and {count} more",
+        "other": "and {count} more"
+      }
+    },
+    "concerns": {
+      "notAnswering": "Not answering",
+      "hot": "Too hot",
+      "slowedForHeat": "Slowing down",
+      "powerWeak": "Power too weak",
+      "storageAlmostFull": "Storage almost full",
+      "memoryAlmostFull": "Memory almost full",
+      "storageGettingFull": "Storage getting full",
+      "memoryGettingFull": "Memory getting full",
+      "warm": "Running warm",
+      "veryBusy": "Very busy"
+    },
+    "face": {
+      "says": {
+        "ok": "Feeling great",
+        "cool": "Feeling great",
+        "warm": "A little warm",
+        "hot": "Too hot!",
+        "power": "Feeling weak",
+        "full": "Running out of room",
+        "sleep": "Not answering",
+        "quiet": "No readings"
+      },
+      "subs": {
+        "ok": "All good",
+        "cool": "Cool and quiet",
+        "warm": "Still fine",
+        "hot": "Slowing down to cool off",
+        "power": "Its power supply is too weak",
+        "fullStorage": "{size} of storage left",
+        "fullMemory": "Almost out of memory",
+        "quiet": "It can't share its readings"
+      }
+    },
+    "hours": {
+      "title": "Temperature, hour by hour",
+      "allCool": "Cool all day",
+      "allNormal": "Normal all day",
+      "warmFor": {
+        "one": "Warm for {count} hour in the last day",
+        "other": "Warm for {count} hours in the last day"
+      },
+      "hotFor": {
+        "one": "Too hot for {count} hour in the last day",
+        "other": "Too hot for {count} hours in the last day"
+      }
+    },
+    "thermometer": {
+      "warmFrom": "Warm from {temp}",
+      "hotFrom": "Too hot from {temp}",
+      "high": "High today {temp}"
+    },
+    "hiddenWhileWell": "Hidden on the wall while all is well"
+  },
   "rain-map": {
     "loading": "Loading rain map…",
     "noRadarData": "No radar data available",

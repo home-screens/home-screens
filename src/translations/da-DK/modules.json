@@ -428,6 +428,198 @@
     "riseShort": "↑ op",
     "setShort": "ned ↓"
   },
+  "system-health": {
+    "loading": "Kigger til Home Screens…",
+    "homeScreens": "Home Screens",
+    "readings": {
+      "temperature": "Temperatur",
+      "busy": "Travlhed",
+      "memory": "Hukommelse",
+      "storage": "Lagerplads",
+      "power": "Strøm",
+      "uptime": "Tændt"
+    },
+    "temperature": {
+      "cool": "Kølig",
+      "normal": "Normal",
+      "warm": "Varm",
+      "hot": "For varm"
+    },
+    "busy": {
+      "resting": "Hviler",
+      "working": "Arbejder",
+      "veryBusy": "Har meget travlt"
+    },
+    "memory": {
+      "plenty": "God plads",
+      "gettingFull": "Fyldes op",
+      "almostFull": "Næsten fuld"
+    },
+    "storage": {
+      "plenty": "Masser af plads",
+      "gettingFull": "Fyldes op",
+      "almostFull": "Næsten fuld"
+    },
+    "free": "ledig",
+    "storageFree": "{size} ledig",
+    "usedOf": "{used} af {total} brugt",
+    "amountOf": "{used} af {total}",
+    "percentUsed": "% brugt",
+    "power": {
+      "ok": "Strøm i orden",
+      "okShort": "I orden",
+      "weakShort": "For svag",
+      "steady": "Stabil"
+    },
+    "onFor": {
+      "days": {
+        "one": "Tændt i {count} dag",
+        "other": "Tændt i {count} dage"
+      },
+      "hours": {
+        "one": "Tændt i {count} time",
+        "other": "Tændt i {count} timer"
+      },
+      "minutes": {
+        "one": "Tændt i {count} minut",
+        "other": "Tændt i {count} minutter"
+      }
+    },
+    "uptimeUnit": {
+      "days": {
+        "one": "dag",
+        "other": "dage"
+      },
+      "hours": {
+        "one": "time",
+        "other": "timer"
+      },
+      "minutes": {
+        "one": "minut",
+        "other": "minutter"
+      }
+    },
+    "since": "Siden {date}",
+    "notices": {
+      "slowedForHeat": "Den sætter farten ned for at køle af. Giv den mere luft eller en blæser.",
+      "hot": "Den er for varm. Giv den mere luft eller en blæser.",
+      "powerWeak": "Strømforsyningen er for svag. Brug den, der er lavet til denne Pi.",
+      "storageAlmostFull": "Lagerpladsen er næsten brugt op.",
+      "storageGettingFull": "Lagerpladsen er ved at blive fyldt op.",
+      "memoryAlmostFull": "Hukommelsen er næsten brugt op.",
+      "memoryGettingFull": "Hukommelsen er ved at blive fyldt op."
+    },
+    "lastHeard": "Svarede sidst {ago}",
+    "noReadingsSelf": "Denne væg kan ikke dele sine målinger. Vælg Home Screens i editoren, så vises de her.",
+    "noReadingsNamed": "{name} deler ikke sine målinger.",
+    "noTemperature": "Denne computer kan ikke måle sin temperatur. Vælg en anden måling i editoren.",
+    "trend": {
+      "hours": {
+        "one": "Seneste time",
+        "other": "Seneste {count} timer"
+      },
+      "since": "Siden kl. {time}",
+      "range": "{low} til {high}",
+      "filling": "Historikken bygges op i løbet af de næste par minutter"
+    },
+    "chart": {
+      "high": "Højeste",
+      "low": "Laveste",
+      "at": "kl. {time}",
+      "warmAbove": "Varm over {temp}",
+      "hotAt": "For varm ved {temp}",
+      "now": "Nu"
+    },
+    "displays": {
+      "title": "Alle vægge",
+      "allFine": {
+        "one": "Alt er fint",
+        "other": "Alle {count} har det fint"
+      },
+      "noReadings": "Ingen målinger endnu",
+      "oneNeedsLook": "{name} skal lige tjekkes",
+      "nameConcern": "{name}: {concern}",
+      "needLook": {
+        "one": "{count} skal lige tjekkes",
+        "other": "{count} skal lige tjekkes"
+      },
+      "othersFine": {
+        "one": "Den anden har det fint",
+        "other": "De andre {count} har det fint"
+      },
+      "fine": {
+        "one": "{count} har det fint",
+        "other": "{count} har det fint"
+      },
+      "quiet": {
+        "one": "{count} deler ikke målinger",
+        "other": "{count} deler ikke målinger"
+      },
+      "doesntShare": "Deler ikke sine målinger",
+      "notHeardSince": "Har ikke svaret siden kl. {time}",
+      "columns": {
+        "temperature": "Temperatur",
+        "busy": "Travlhed"
+      },
+      "more": {
+        "one": "og {count} mere",
+        "other": "og {count} mere"
+      }
+    },
+    "concerns": {
+      "notAnswering": "Svarer ikke",
+      "hot": "For varm",
+      "slowedForHeat": "Sætter farten ned",
+      "powerWeak": "For svag strøm",
+      "storageAlmostFull": "Lagerpladsen er næsten fuld",
+      "memoryAlmostFull": "Hukommelsen er næsten fuld",
+      "storageGettingFull": "Lagerpladsen fyldes op",
+      "memoryGettingFull": "Hukommelsen fyldes op",
+      "warm": "Lidt varm",
+      "veryBusy": "Har meget travlt"
+    },
+    "face": {
+      "says": {
+        "ok": "Har det godt",
+        "cool": "Har det godt",
+        "warm": "Lidt varm",
+        "hot": "Alt for varm!",
+        "power": "Mangler kræfter",
+        "full": "Løber tør for plads",
+        "sleep": "Svarer ikke",
+        "quiet": "Ingen målinger"
+      },
+      "subs": {
+        "ok": "Alt i orden",
+        "cool": "Kølig og rolig",
+        "warm": "Stadig fint",
+        "hot": "Sætter farten ned for at køle af",
+        "power": "Strømforsyningen er for svag",
+        "fullStorage": "{size} lagerplads tilbage",
+        "fullMemory": "Hukommelsen er næsten brugt op",
+        "quiet": "Kan ikke dele sine målinger"
+      }
+    },
+    "hours": {
+      "title": "Temperatur time for time",
+      "allCool": "Kølig hele døgnet",
+      "allNormal": "Normal hele døgnet",
+      "warmFor": {
+        "one": "Varm i {count} time det seneste døgn",
+        "other": "Varm i {count} timer det seneste døgn"
+      },
+      "hotFor": {
+        "one": "For varm i {count} time det seneste døgn",
+        "other": "For varm i {count} timer det seneste døgn"
+      }
+    },
+    "thermometer": {
+      "warmFrom": "Varm fra {temp}",
+      "hotFrom": "For varm fra {temp}",
+      "high": "Dagens højeste {temp}"
+    },
+    "hiddenWhileWell": "Skjult på væggen, så længe alt er i orden"
+  },
   "rain-map": {
     "loading": "Indlæser regnkort…",
     "noRadarData": "Ingen radardata tilgængelige",

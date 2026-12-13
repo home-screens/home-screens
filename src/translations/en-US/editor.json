@@ -441,7 +441,8 @@
       "display-control": "Display Control",
       "traffic": "Traffic / Commute",
       "notes": "Notes",
-      "quick-timer": "Quick Timer"
+      "quick-timer": "Quick Timer",
+      "system-health": "System Health"
     },
     "descriptions": {
       "fullscreen-calendar": "Your whole week or month, filling the screen",
@@ -490,7 +491,8 @@
       "display-control": "Buttons to wake, sleep or change screens by touch",
       "traffic": "How long the drive to work or school takes",
       "notes": "Notes the family writes on the phone, shown on the wall until they expire",
-      "quick-timer": "Tap a length to start a kitchen timer on the wall"
+      "quick-timer": "Tap a length to start a kitchen timer on the wall",
+      "system-health": "How warm and how busy the computer behind the wall is"
     },
     "keywords": {
       "fullscreen-calendar": "agenda schedule events week month family",
@@ -539,7 +541,8 @@
       "display-control": "touch buttons sleep wake brightness next screen",
       "traffic": "commute drive route traffic school work",
       "notes": "notes board message family fridge post",
-      "quick-timer": "timer countdown minutes kitchen cooking quick start"
+      "quick-timer": "timer countdown minutes kitchen cooking quick start",
+      "system-health": "temperature cpu raspberry pi heat hot cooling fan load memory storage disk power uptime health stats"
     },
     "viewDescriptions": {
       "fullscreen-meal-planner": {
@@ -6012,6 +6015,64 @@
       "target-all": "All displays",
       "target-this": "This display",
       "sound": "Sound"
+    },
+    "system-health": {
+      "views": {
+        "gauge": "Gauge",
+        "compact": "Compact",
+        "tiles": "Tiles",
+        "chart": "Chart",
+        "displays": "Every display",
+        "thermometer": "Thermometer",
+        "list": "List",
+        "face": "Face",
+        "hours": "Hour by hour",
+        "number": "Big number"
+      },
+      "displaysHint": "Every display's temperature and how busy it is, the ones that need a look first. A display that can't share its readings, such as a smart TV's browser, is listed last.",
+      "faceHint": "One friendly face sums up every reading, the most serious first.",
+      "numberHint": "For big type on a plain wall, turn the background and border off in Style.",
+      "sections": {
+        "shows": "What it shows",
+        "details": "Details"
+      },
+      "computer": "Computer",
+      "computers": {
+        "self": "This display",
+        "hub": "Home Screens (the hub)"
+      },
+      "computerHintHub": "On {name}, that is the hub itself.",
+      "computerHintOwn": "On {name}, that is its own computer. For a smart TV, which can't share its readings, pick Home Screens.",
+      "reading": "Main reading",
+      "readings": {
+        "temperature": "Temperature",
+        "busy": "How busy",
+        "memory": "Memory",
+        "storage": "Storage",
+        "power": "Power",
+        "uptime": "Time on"
+      },
+      "alsoShow": "Also show",
+      "alsoShowHints": {
+        "gauge": "The gauge raises a notice under it when one of these needs a look.",
+        "compact": "Beside the main reading, as many as fit the card.",
+        "tiles": "A ring for each reading; power and time on go underneath.",
+        "list": "A row for each, in this order."
+      },
+      "temperatureUnit": "Temperature in",
+      "units": {
+        "auto": "Same as the weather ({unit})",
+        "celsius": "Celsius (°C)",
+        "fahrenheit": "Fahrenheit (°F)"
+      },
+      "trend": "Trend",
+      "trends": {
+        "6h": "6 hours",
+        "24h": "24 hours",
+        "off": "Off"
+      },
+      "onlyWhenAttention": "Only when something needs a look",
+      "onlyWhenAttentionHint": "Hidden while all is well. Shows up when the computer runs too hot, its power supply is too weak, or its memory or storage is nearly full."
     }
   },
   "modals": {
@@ -6265,6 +6326,16 @@
       "count": "Notes on the board",
       "important": "Important notes on the board",
       "pinned": "Pinned notes on the board"
+    },
+    "system": {
+      "temperature": "This computer's temperature",
+      "temperatureBand": "How warm this computer is",
+      "busy": "How busy this computer is",
+      "memoryUsed": "Memory used on this computer",
+      "storageFree": "Storage free on this computer",
+      "powerOk": "This computer's power supply is fine",
+      "attention": "This computer needs a look",
+      "uptimeDays": "Days this computer has been on"
     }
   },
   "phoneSurfaces": {

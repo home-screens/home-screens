@@ -3,7 +3,7 @@ title: Module Reference
 nextjs:
   metadata:
     title: Module Reference
-    description: Every configuration option for all 47 built-in Home Screens modules, clocks, weather, calendars, sports, news, chore charts, meal planners, and more.
+    description: Every configuration option for all 48 built-in Home Screens modules, clocks, weather, calendars, sports, news, chore charts, meal planners, and more.
     alternates:
       canonical: /docs/module-reference
 ---
@@ -647,6 +647,20 @@ Touch-friendly on-screen controls for putting a display to sleep or waking it, a
 The `nav` layout puts its two buttons side by side, and stacks them with up and down arrows when the widget is much taller than it is wide. Sleep requires a 1-second hold to confirm; a shorter tap flashes "Keep holding to sleep" over the button. Prev/next buttons are debounced at 200ms to collapse rapid taps. The brightness slider starts at the brightness the target display last reported (a dash until it has reported, or when "All displays" disagree) and commits on release so dragging doesn't spam the hub.
 
 `defaultTarget` is resolved when the module mounts. A display id that doesn't match anything in the registry **silently falls back to `self`**: there's no error, so a typo here looks like the buttons are controlling the wrong screen rather than a broken setting.
+{% /module %}
+
+{% module type="system-health" %}
+How the computer behind the wall is doing: its temperature, how busy it is, its memory and storage, whether its power supply is strong enough, and how long it has been on. Ten views: `gauge` (one reading on a coloured arc, with its trend), `compact` (a small chip that adds the other readings as room allows), `tiles` (a ring per reading), `chart` (the last 6 or 24 hours as a line), `displays` (every display, the ones that need a look first), `thermometer`, `list` (a row per reading, each with its own trend), `face` (one friendly face that sums everything up, for the kids), `hours` (the last day as 24 coloured hours) and `number` (big type, for a plain wall with the card's background turned off).
+
+{% fields /%}
+
+**Which computer:** `self` is the computer the wall runs on. A display-only Pi reports its own readings every 30 seconds; the hub's own screen shows the hub's. A display that is a browser on something else, such as a smart TV, cannot share readings, so its card says so; set `computer` to `hub` there, or to `display` with a `displayId` to show one particular display. With no displays set up there is only one computer, and the setting is not offered.
+
+**Temperature bands** follow what a Raspberry Pi can take: **Cool** under 50 °C (122 °F), **Normal** to 70 °C (158 °F), **Warm** to 80 °C (176 °F), and **Too hot** from 80 °C, where a Pi 4 or 5 starts slowing itself down to cool off. A Pi that reports it is already slowing down for heat counts as too hot at any temperature (an older Pi 3 B+ does that from 60 °C). The Stats page in Settings uses the same bands.
+
+**Something needs a look** when the computer is too hot or slowing down for heat, its power supply is too weak, memory is 85% used or more, storage is down to 15% free, or a display that used to report has gone quiet for two minutes. `onlyWhenAttention` hides the card on the wall until then; the editor keeps drawing it, faded.
+
+`temperatureUnit` follows Settings > Weather when unset. The trend lines come from readings the hub keeps for the last 24 hours, in memory: after the hub restarts they start over, and the card says since when.
 {% /module %}
 
 {% module type="traffic" %}

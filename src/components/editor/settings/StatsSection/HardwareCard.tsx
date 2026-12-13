@@ -11,6 +11,7 @@ import type { HardwareStats } from '@/lib/hardware-stats';
 import { SectionHeading } from './shared/SectionHeading';
 import StatusPill from '@/components/ui/StatusPill';
 import type { SemanticColor } from './shared/types';
+import { temperatureBand } from '@/lib/system-health';
 
 export function HardwareCard({
   displayStatus,
@@ -45,11 +46,12 @@ export function HardwareCard({
       .join(' · ')
     : null;
 
-  // Temperature semantic color: ≤60 ok, 60–75 warn, >75 danger.
+  // The System Health bands a wall card uses: Warm amber, Too hot red.
   let tempColor: SemanticColor = 'success';
   if (hwStats?.cpuTempC != null) {
-    if (hwStats.cpuTempC > 75) tempColor = 'danger';
-    else if (hwStats.cpuTempC > 60) tempColor = 'warning';
+    const band = temperatureBand(hwStats.cpuTempC);
+    if (band === 'hot') tempColor = 'danger';
+    else if (band === 'warm') tempColor = 'warning';
   }
 
   return (

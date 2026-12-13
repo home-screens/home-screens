@@ -441,7 +441,8 @@
       "display-control": "Control del display",
       "traffic": "Tráfico / trayecto",
       "notes": "Notas",
-      "quick-timer": "Temporizador rápido"
+      "quick-timer": "Temporizador rápido",
+      "system-health": "Estado del sistema"
     },
     "descriptions": {
       "fullscreen-calendar": "Toda tu semana o tu mes, a pantalla completa",
@@ -490,7 +491,8 @@
       "display-control": "Botones táctiles para encender, apagar o cambiar de pantalla",
       "traffic": "Cuánto se tarda en llegar al trabajo o al cole",
       "notes": "Notas que la familia escribe en el móvil y que se ven en el monitor durante el tiempo elegido",
-      "quick-timer": "Toca una duración para poner un temporizador de cocina en el monitor"
+      "quick-timer": "Toca una duración para poner un temporizador de cocina en el monitor",
+      "system-health": "Cuánto se calienta y cuánto trabaja el ordenador del monitor"
     },
     "keywords": {
       "fullscreen-calendar": "agenda calendario eventos semana mes familia",
@@ -539,7 +541,8 @@
       "display-control": "tactil táctil botones encender apagar brillo pantalla",
       "traffic": "trafico tráfico trayecto ruta coche trabajo cole",
       "notes": "notas tablón corcho mensaje familia nevera frigorífico pósit recado aviso",
-      "quick-timer": "temporizador cuenta atrás minutos cocina rápido empezar"
+      "quick-timer": "temporizador cuenta atrás minutos cocina rápido empezar",
+      "system-health": "temperatura cpu raspberry pi calor caliente refrigeracion refrigeración ventilador carga actividad procesador memoria ram almacenamiento disco espacio corriente alimentacion alimentación cargador encendido estado sistema salud estadisticas estadísticas uptime"
     },
     "viewDescriptions": {
       "fullscreen-meal-planner": {
@@ -6012,6 +6015,64 @@
       "target-all": "Todos los displays",
       "target-this": "Este display",
       "sound": "Sonido"
+    },
+    "system-health": {
+      "views": {
+        "gauge": "Medidor",
+        "compact": "Compacta",
+        "tiles": "Mosaico",
+        "chart": "Gráfico",
+        "displays": "Todos los displays",
+        "thermometer": "Termómetro",
+        "list": "Lista",
+        "face": "Carita",
+        "hours": "Hora a hora",
+        "number": "Número grande"
+      },
+      "displaysHint": "La temperatura y la actividad de cada display, primero los que necesitan atención. Un display que no puede enviar sus datos, como el navegador de una smart TV, aparece al final.",
+      "faceHint": "Una carita simpática lo resume todo, empezando por lo más grave.",
+      "numberHint": "Para que el número se vea grande y limpio sobre el monitor, desactiva el fondo y el borde en Estilo.",
+      "sections": {
+        "shows": "Qué muestra",
+        "details": "Detalles"
+      },
+      "computer": "Ordenador",
+      "computers": {
+        "self": "Este display",
+        "hub": "Home Screens (el hub)"
+      },
+      "computerHintHub": "En {name}, es el propio hub.",
+      "computerHintOwn": "En {name}, es su propio ordenador. Una smart TV no puede enviar sus datos, así que en ese caso elige Home Screens.",
+      "reading": "Dato principal",
+      "readings": {
+        "temperature": "Temperatura",
+        "busy": "Actividad",
+        "memory": "Memoria",
+        "storage": "Almacenamiento",
+        "power": "Corriente",
+        "uptime": "Tiempo en marcha"
+      },
+      "alsoShow": "Mostrar también",
+      "alsoShowHints": {
+        "gauge": "El medidor muestra un aviso debajo cuando alguno de estos necesita atención.",
+        "compact": "Junto al dato principal, tantos como quepan en la tarjeta.",
+        "tiles": "Un anillo por cada dato; la corriente y el tiempo en marcha van debajo.",
+        "list": "Una fila para cada uno, en este orden."
+      },
+      "temperatureUnit": "Temperatura en",
+      "units": {
+        "auto": "Igual que el tiempo ({unit})",
+        "celsius": "Grados Celsius (°C)",
+        "fahrenheit": "Grados Fahrenheit (°F)"
+      },
+      "trend": "Tendencia",
+      "trends": {
+        "6h": "6 horas",
+        "24h": "24 horas",
+        "off": "No"
+      },
+      "onlyWhenAttention": "Solo cuando algo necesite atención",
+      "onlyWhenAttentionHint": "Oculto mientras todo va bien. Aparece cuando el ordenador se calienta demasiado, su fuente de alimentación no da suficiente corriente o su memoria o su almacenamiento están casi llenos."
     }
   },
   "modals": {
@@ -6265,6 +6326,16 @@
       "count": "Notas en el tablón",
       "important": "Notas importantes en el tablón",
       "pinned": "Notas fijadas en el tablón"
+    },
+    "system": {
+      "temperature": "Temperatura de este ordenador",
+      "temperatureBand": "Cómo de caliente está este ordenador",
+      "busy": "Actividad de este ordenador",
+      "memoryUsed": "Memoria en uso en este ordenador",
+      "storageFree": "Espacio libre en este ordenador",
+      "powerOk": "La fuente de alimentación de este ordenador va bien",
+      "attention": "Este ordenador necesita atención",
+      "uptimeDays": "Días que lleva encendido este ordenador"
     }
   },
   "phoneSurfaces": {

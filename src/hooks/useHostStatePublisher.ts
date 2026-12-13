@@ -11,6 +11,8 @@ import { deriveWeatherConditions, deriveWeatherAlerts } from '@/lib/weather/deri
 import { WEATHER_STATE_KEY_LIST, deriveWeatherState, type WeatherStatePayload } from '@/lib/weather-state';
 import { CALENDAR_STATE_KEY_LIST, deriveCalendarState } from '@/lib/calendar-state';
 import { NOTES_STATE_KEYS, deriveNotesState } from '@/lib/notes-state';
+import { SYSTEM_STATE_KEY_LIST, deriveSystemState } from '@/lib/system-state';
+import type { HealthComputer } from '@/lib/system-health';
 
 const NOTES_STATE_KEY_LIST: readonly string[] = Object.values(NOTES_STATE_KEYS);
 
@@ -62,6 +64,11 @@ export interface HostStateInput {
   calendarEvents: readonly CalendarEvent[] | null | undefined;
   /** The notes board's live notes, or nothing before they are read. */
   notes: readonly Note[] | null | undefined;
+  /**
+   * The wall's own computer, or nothing before it is read and for a display
+   * that cannot share readings (a smart TV's browser).
+   */
+  system: HealthComputer | null | undefined;
   /** The household's zone, already resolved: never the browser's own. */
   timezone: string | undefined;
   timeFormat: TimeFormat;
@@ -70,7 +77,8 @@ export interface HostStateInput {
 }
 
 /**
- * Publishes the host's own facts (weather, calendar, notes board) for one
+ * Publishes the host's own facts (weather, calendar, notes board, the wall's
+ * computer) for one
  * tab: the weather events on the event bus and the keys on the shared-state
  * bus. The wall calls it once at its root, so the values survive screen
  * rotation and exist on a display that shows no weather, calendar or notes
@@ -78,7 +86,7 @@ export interface HostStateInput {
  * looks preview with the values the wall will have.
  */
 export function useHostStatePublisher({
-  weather, weatherUnits, calendarEvents, notes, timezone, timeFormat, locale,
+  weather, weatherUnits, calendarEvents, notes, system, timezone, timeFormat, locale,
 }: HostStateInput): void {
   useEffect(() => {
     if (!weather) return;
@@ -105,4 +113,11 @@ export function useHostStatePublisher({
   );
 
   usePublishedFacts(notes, NOTES_STATE_KEY_LIST, deriveNotesState, []);
+
+  usePublishedFacts(
+    system?.readings ? system : null,
+    SYSTEM_STATE_KEY_LIST,
+    (computer) => deriveSystemState(computer, weatherUnits),
+    [weatherUnits],
+  );
 }

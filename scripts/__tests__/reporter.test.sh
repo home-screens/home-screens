@@ -20,6 +20,15 @@ echo "$out" | jq -e '.hwStats | has("cpuCores")'   >/dev/null || { echo "FAIL: m
 echo "$out" | jq -e '.hwStats | has("reportedAt")' >/dev/null || { echo "FAIL: missing reportedAt"; exit 1; }
 echo "$out" | jq -e '.hwStats.cpuCores | type == "number"' >/dev/null || { echo "FAIL: cpuCores not a number"; exit 1; }
 
+echo "Test 1b: uptimeSeconds is a whole number where /proc/uptime exists, null elsewhere"
+if [[ -r /proc/uptime ]]; then
+  echo "$out" | jq -e '.hwStats.uptimeSeconds | type == "number" and . >= 0 and . == floor' >/dev/null || {
+    echo "FAIL: expected a whole number of seconds for uptimeSeconds"; exit 1; }
+else
+  echo "$out" | jq -e '.hwStats.uptimeSeconds == null' >/dev/null || {
+    echo "FAIL: expected uptimeSeconds=null without /proc/uptime"; exit 1; }
+fi
+
 echo "Test 2: cpuTempC is null on non-Pi hosts (no /sys/class/thermal)"
 # On macOS and non-Pi Linux, /sys/class/thermal does not exist. Assert the
 # reporter emits null instead of crashing or emitting "".

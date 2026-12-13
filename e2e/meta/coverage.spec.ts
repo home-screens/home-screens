@@ -83,7 +83,7 @@ test('every built-in module type has an E2E fixture, and no fixture is stale', (
   expect(stale, `Fixtures reference unknown module types: ${stale.join(', ')}`).toEqual([]);
 
   // Guards against a silent registry shrink (e.g. a bad merge dropping types).
-  expect(builtin.length).toBe(47);
+  expect(builtin.length).toBe(48);
 });
 
 /**
@@ -678,6 +678,8 @@ const EXTRA_DISCRIMINATORS: Array<{ type: string; key: string; union?: string; m
   { type: 'timetable', key: 'layout', union: 'TimetableLayout' },
   { type: 'timetable', key: 'detail', union: 'TimetableDetail' },
   { type: 'notes', key: 'filter', union: 'NotesFilter' },
+  { type: 'system-health', key: 'reading', union: 'SystemHealthReading' },
+  { type: 'system-health', key: 'computer', union: 'SystemHealthComputer' },
 ];
 
 /**
@@ -709,6 +711,7 @@ const DISCRIMINATOR_UNION_DECISIONS: Record<string, string> = {
   ShapeArrowDirection: 'rotation transform of one arrow renderer; field-level row suffices',
   ShapeLineStyle: 'stroke dash pattern; field-level row (dashed) suffices',
   ShapeOrientation: 'axis transform of the same line renderer; field-level row (vertical) suffices',
+  SystemHealthExtra: 'the members of one list, not render modes; the extras-all row draws every one and extras-power-only proves the rest leave',
   SlideshowMediaTypes: 'source-mix selection, not a render mode; the media-videos variant rows prove the video pipeline and photos is the default matrix render',
   LivePhotoMotion: 'the live-photos-once-plays and live-photos-still-holds variant rows prove both ends of the union on both photo modules; twice and loop differ only in when the same element replays, which LivePhotoMotion.test.tsx drives with fake timers',
   StandingsGrouping: 'grouping strategies share the table renderer; field-level rows suffice',

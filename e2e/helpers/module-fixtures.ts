@@ -242,6 +242,16 @@ export const MODULE_FIXTURES: Record<ModuleType, ModuleFixture> = {
   // aqi 2 in air-quality.json maps to the 'fair' label ("Fair"), so assert the
   // derived category rather than the bare index digit.
   'air-quality': { type: 'air-quality', kind: 'networked', stubKey: 'air-quality', expect: containsText('Fair') },
+  // The gauge: 55.2 °C is 131 °F (the matrix household is imperial), Normal,
+  // with its trend line drawn from the stub's history.
+  'system-health': {
+    type: 'system-health', kind: 'networked', stubKey: 'system-health',
+    expect: async (mod) => {
+      await expect(mod.getByTestId('system-health-value')).toHaveText('131');
+      await expect(mod.getByTestId('system-health-word')).toHaveText('Normal');
+      await expect(mod.getByTestId('system-health-trend')).toBeVisible();
+    },
+  },
   // Radar tiles go through the module's rate-bounded tile store: URLs from
   // the fetched radar server host (rain-map.json) are fetched to blobs, so a
   // blob-src radar tile proves the full payload → fetch → render round trip,

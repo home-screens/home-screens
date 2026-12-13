@@ -740,6 +740,27 @@ test('rain-map: adjusting Zoom persists', async ({ page, request }) => {
   expect((await moduleConfig(request, 'rain-map')).zoom).toBe(7);
 });
 
+test('system-health: main reading, extras and only-when-attention persist', async ({ page, request }) => {
+  await selectModule(page, request, buildModuleInstance('system-health'));
+
+  await autosaved(page, async () => {
+    await page.getByLabel('Main reading').selectOption('busy');
+  });
+  // How busy is now the main reading, so it leaves the Also show list and Temperature joins it.
+  await expect(page.getByTestId('system-health-extra-busy')).toHaveCount(0);
+  await autosaved(page, async () => {
+    await page.getByTestId('system-health-extra-uptime').uncheck();
+  });
+  await autosaved(page, async () => {
+    await page.getByRole('switch', { name: 'Only when something needs a look' }).click();
+  });
+
+  const config = await moduleConfig(request, 'system-health');
+  expect(config.reading).toBe('busy');
+  expect(config.extras).not.toContain('uptime');
+  expect(config.onlyWhenAttention).toBe(true);
+});
+
 // ── Task 2: News & Finance + Travel ────────────────────────────────────────
 // Covers news, stock-ticker, crypto, sports, standings, traffic.
 

@@ -43,4 +43,5 @@ export { FullscreenWeatherConfigSection } from './FullscreenWeatherConfigSection
 export { WordOfDayConfigSection } from './WordOfDayConfigSection';
 export { DisplayControlConfigSection } from './DisplayControlConfigSection';
 export { QuickTimerConfigSection } from './QuickTimerConfigSection';
+export { SystemHealthConfigSection } from './SystemHealthConfigSection';
 export { TimetableConfigSection } from './TimetableConfigSection';

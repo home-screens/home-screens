@@ -356,8 +356,9 @@ export default function EditorCanvas({ onScaleChange, canvasRef }: { onScaleChan
       // TargetPicker footprint matters for sizing; empty here would hide the
       // picker behind isLegacyMode even when allowRetargeting is on.
       displayDescriptors(displaysForPicker),
+      selectedDisplayId,
     ),
-    [previewSettings, previewData, displaysForPicker],
+    [previewSettings, previewData, displaysForPicker, selectedDisplayId],
   );
   const activeScreens = useMemo(
     () => (config ? getActiveScreens(config, selectedDisplayId) : []),

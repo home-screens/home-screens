@@ -7590,6 +7590,148 @@
       ]
     },
     {
+      "type": "system-health",
+      "label": "System Health",
+      "category": "Media & Display",
+      "anchor": "system-health",
+      "configInterface": "SystemHealthConfig",
+      "defaultSize": {
+        "w": 340,
+        "h": 360
+      },
+      "fillsCanvas": false,
+      "fields": [
+        {
+          "name": "view",
+          "optional": false,
+          "type": {
+            "kind": "string",
+            "text": "SystemHealthView",
+            "values": [
+              "gauge",
+              "compact",
+              "tiles",
+              "chart",
+              "displays",
+              "thermometer",
+              "list",
+              "face",
+              "hours",
+              "number"
+            ]
+          },
+          "description": "How it looks: `gauge`, `compact`, `tiles`, `chart`, `displays` (every display, one line each), `thermometer`, `list`, `face`, `hours` or `number`",
+          "default": "gauge"
+        },
+        {
+          "name": "computer",
+          "optional": false,
+          "type": {
+            "kind": "string",
+            "text": "SystemHealthComputer",
+            "values": [
+              "self",
+              "hub",
+              "display"
+            ]
+          },
+          "description": "Which computer: `self` (the one this wall runs on), `hub` (Home Screens itself) or `display` (the one in `displayId`)",
+          "default": "self"
+        },
+        {
+          "name": "displayId",
+          "optional": true,
+          "type": {
+            "kind": "string",
+            "text": "string"
+          },
+          "description": "The display to read when `computer` is `display`"
+        },
+        {
+          "name": "reading",
+          "optional": false,
+          "type": {
+            "kind": "string",
+            "text": "SystemHealthReading",
+            "values": [
+              "temperature",
+              "busy",
+              "memory",
+              "storage"
+            ]
+          },
+          "description": "The main reading for the Gauge, Compact, Chart and Big number views: `temperature`, `busy`, `memory` or `storage`",
+          "default": "temperature"
+        },
+        {
+          "name": "extras",
+          "optional": false,
+          "type": {
+            "kind": "array",
+            "text": "SystemHealthExtra[]"
+          },
+          "description": "Readings shown beside the main one, in this order: `temperature`, `busy`, `memory`, `storage`, `power`, `uptime`",
+          "default": [
+            "busy",
+            "memory",
+            "storage",
+            "power",
+            "uptime"
+          ]
+        },
+        {
+          "name": "temperatureUnit",
+          "optional": true,
+          "type": {
+            "kind": "string",
+            "text": "\"celsius\" | \"fahrenheit\"",
+            "values": [
+              "celsius",
+              "fahrenheit"
+            ]
+          },
+          "description": "Show temperatures in `celsius` or `fahrenheit`. Leave it unset to follow Settings > Weather"
+        },
+        {
+          "name": "trend",
+          "optional": false,
+          "type": {
+            "kind": "string",
+            "text": "\"off\" | \"24h\" | \"6h\"",
+            "values": [
+              "off",
+              "6h",
+              "24h"
+            ]
+          },
+          "description": "How much history the trend lines and the Chart cover: `off`, `6h` or `24h`",
+          "default": "6h"
+        },
+        {
+          "name": "onlyWhenAttention",
+          "optional": false,
+          "type": {
+            "kind": "boolean",
+            "text": "boolean"
+          },
+          "description": "Show the card only when something needs a look: too hot, slowing down, weak power, storage or memory running out, or not answering",
+          "default": false
+        }
+      ],
+      "views": [
+        "gauge",
+        "compact",
+        "tiles",
+        "chart",
+        "displays",
+        "thermometer",
+        "list",
+        "face",
+        "hours",
+        "number"
+      ]
+    },
+    {
       "type": "quick-timer",
       "label": "Quick Timer",
       "category": "Time & Date",
@@ -7631,7 +7773,7 @@
           "optional": false,
           "type": {
             "kind": "string",
-            "text": "\"ring\" | \"face\" | \"cascade\" | \"path\"",
+            "text": "\"face\" | \"ring\" | \"cascade\" | \"path\"",
             "values": [
               "ring",
               "face",
@@ -9430,6 +9572,7 @@
               "history",
               "moon-phase",
               "sunrise-sunset",
+              "system-health",
               "photo-slideshow",
               "qr-code",
               "year-progress",
@@ -10338,6 +10481,7 @@
         "history",
         "moon-phase",
         "sunrise-sunset",
+        "system-health",
         "photo-slideshow",
         "qr-code",
         "year-progress",
@@ -12020,6 +12164,15 @@
       "methods": [
         {
           "method": "POST",
+          "access": "display"
+        }
+      ]
+    },
+    {
+      "path": "/api/display/health",
+      "methods": [
+        {
+          "method": "GET",
           "access": "display"
         }
       ]

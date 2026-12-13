@@ -64,6 +64,8 @@ const ALLOWED: Array<{ reason: string; exports: string[] }> = [
       'src/lib/server-log-tail.ts#__resetServerLogTailForTests',
       'src/lib/service-outcomes.ts#__resetServiceOutcomesForTests',
       'src/lib/storage-health.ts#resetStorageHealthForTests',
+      'src/lib/system-health-history.ts#__resetHealthHistoryForTests',
+      'src/lib/system-health-server.ts#__resetHealthSamplerForTests',
       'src/lib/sudo-grant.ts#resetSudoCache',
       'src/lib/timer-presence.ts#__resetTimerPresenceForTests',
       'src/lib/timetable-sync.ts#_resetSyncState',

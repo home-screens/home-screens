@@ -25,6 +25,7 @@ import { setDisplayStatus } from '@/lib/display-commands';
 import { isValidDisplayId } from '@/lib/display-filter';
 import { requireAdoptedDisplay } from '@/lib/adopted-display-gate';
 import { validateHardwareStats } from '@/lib/hardware-stats';
+import { recordReporterSample } from '@/lib/system-health-server';
 
 export const dynamic = 'force-dynamic';
 
@@ -68,6 +69,8 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
     },
     displayId,
   );
+  // The System Health trend line for this Pi.
+  recordReporterSample(displayId, hwStats);
 
   return NextResponse.json({ ok: true });
 }

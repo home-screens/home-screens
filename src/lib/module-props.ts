@@ -159,6 +159,12 @@ export interface ModuleDataSource {
    */
   renderDisplayId?: string;
   screenId?: string;
+  /**
+   * The display the editor is editing, for a module that reads about the
+   * computer it is shown on (`followsItsDisplay`). Never set on a wall, where
+   * `renderDisplayId` says it; null in single-display mode.
+   */
+  editedDisplayId?: string | null;
 }
 
 /**
@@ -303,6 +309,13 @@ export function buildModuleProps(
   if (def?.needsBoxSize && mod.size) {
     props.boxSize = { w: mod.size.w, h: mod.size.h };
   }
+  // A weather module already has these above; this is for one that shows a
+  // temperature of its own in the household's degrees.
+  if (def?.needsUnits) props.units = source.weather.units;
+  if (def?.followsItsDisplay) {
+    const own = source.surface === 'editor' ? source.editedDisplayId : source.renderDisplayId;
+    if (own) props.ownDisplayId = own;
+  }
 
   // Editor preview of a location-dependent module with no location: the
   // empty state becomes a link to the Location page. The display never gets
@@ -405,6 +418,8 @@ export function toEditorSource(
   settings: PreviewSettings | null,
   previewData: PreviewData,
   displays: DisplayDescriptor[] = [],
+  /** The display being edited; null in single-display mode. */
+  editedDisplayId: string | null = null,
 ): ModuleDataSource {
   const globalProvider = settings?.globalProvider ?? DEFAULT_WEATHER_PROVIDER;
   return {
@@ -444,5 +459,6 @@ export function toEditorSource(
     // household has no calendars: never flash the setup card over that.
     calendarConfigured: settings ? settings.calendarConfigured : true,
     availableDisplays: displays,
+    editedDisplayId,
   };
 }

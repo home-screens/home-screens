@@ -56,6 +56,7 @@ export const MODULE_SHOWCASE: Record<string, string[]> = {
     'Icon',
     'Shape & Divider',
     'Display Control',
+    'System Health',
   ],
   Travel: ['Traffic'],
 };

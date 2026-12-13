@@ -105,6 +105,7 @@ beforeEach(() => {
     memoryFree: 2_000_000_000,
     diskTotal: 32_000_000_000,
     diskFree: 16_000_000_000,
+    uptimeSeconds: 86_400,
     kioskUpdater: false,
     kioskVersion: null,
     packages: null,

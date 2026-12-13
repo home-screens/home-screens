@@ -428,6 +428,198 @@
     "riseShort": "↑ op",
     "setShort": "onder ↓"
   },
+  "system-health": {
+    "loading": "Even kijken bij Home Screens…",
+    "homeScreens": "Home Screens",
+    "readings": {
+      "temperature": "Temperatuur",
+      "busy": "Hoe druk",
+      "memory": "Geheugen",
+      "storage": "Opslag",
+      "power": "Stroom",
+      "uptime": "Hoe lang aan"
+    },
+    "temperature": {
+      "cool": "Koel",
+      "normal": "Normaal",
+      "warm": "Warm",
+      "hot": "Te heet"
+    },
+    "busy": {
+      "resting": "Rustig",
+      "working": "Aan het werk",
+      "veryBusy": "Heel druk"
+    },
+    "memory": {
+      "plenty": "Genoeg vrij",
+      "gettingFull": "Raakt vol",
+      "almostFull": "Bijna vol"
+    },
+    "storage": {
+      "plenty": "Ruimte genoeg",
+      "gettingFull": "Raakt vol",
+      "almostFull": "Bijna vol"
+    },
+    "free": "vrij",
+    "storageFree": "{size} vrij",
+    "usedOf": "{used} van {total} gebruikt",
+    "amountOf": "{used} van {total}",
+    "percentUsed": "% gebruikt",
+    "power": {
+      "ok": "Stroom in orde",
+      "okShort": "Goed",
+      "weakShort": "Te zwak",
+      "steady": "Stabiel"
+    },
+    "onFor": {
+      "days": {
+        "one": "Al {count} dag aan",
+        "other": "Al {count} dagen aan"
+      },
+      "hours": {
+        "one": "Al {count} uur aan",
+        "other": "Al {count} uur aan"
+      },
+      "minutes": {
+        "one": "Al {count} minuut aan",
+        "other": "Al {count} minuten aan"
+      }
+    },
+    "uptimeUnit": {
+      "days": {
+        "one": "dag",
+        "other": "dagen"
+      },
+      "hours": {
+        "one": "uur",
+        "other": "uur"
+      },
+      "minutes": {
+        "one": "minuut",
+        "other": "minuten"
+      }
+    },
+    "since": "Sinds {date}",
+    "notices": {
+      "slowedForHeat": "Doet rustiger aan om af te koelen. Zorg voor meer lucht of een ventilator.",
+      "hot": "Het wordt te heet. Zorg voor meer lucht of een ventilator.",
+      "powerWeak": "De stroomadapter is te zwak. Gebruik de adapter die bij deze Pi hoort.",
+      "storageAlmostFull": "De opslag is bijna vol.",
+      "storageGettingFull": "De opslag raakt vol.",
+      "memoryAlmostFull": "Het geheugen is bijna vol.",
+      "memoryGettingFull": "Het geheugen raakt vol."
+    },
+    "lastHeard": "Laatst gehoord {ago}",
+    "noReadingsSelf": "Deze muur kan zijn metingen niet delen. Kies in de editor voor Home Screens, dan zie je ze hier.",
+    "noReadingsNamed": "{name} deelt geen metingen.",
+    "noTemperature": "Deze computer meet geen temperatuur. Kies in de editor een andere meting.",
+    "trend": {
+      "hours": {
+        "one": "Afgelopen uur",
+        "other": "Afgelopen {count} uur"
+      },
+      "since": "Sinds {time}",
+      "range": "{low} tot {high}",
+      "filling": "Het verloop verschijnt in de komende minuten"
+    },
+    "chart": {
+      "high": "Max",
+      "low": "Min",
+      "at": "om {time}",
+      "warmAbove": "Warm boven {temp}",
+      "hotAt": "Te heet bij {temp}",
+      "now": "Nu"
+    },
+    "displays": {
+      "title": "Elke muur",
+      "allFine": {
+        "one": "Alles in orde",
+        "other": "Alle {count} zijn in orde"
+      },
+      "noReadings": "Nog geen metingen",
+      "oneNeedsLook": "{name} vraagt aandacht",
+      "nameConcern": "{name}: {concern}",
+      "needLook": {
+        "one": "{count} vraagt aandacht",
+        "other": "{count} vragen aandacht"
+      },
+      "othersFine": {
+        "one": "De andere is in orde",
+        "other": "De andere {count} zijn in orde"
+      },
+      "fine": {
+        "one": "{count} is in orde",
+        "other": "{count} zijn in orde"
+      },
+      "quiet": {
+        "one": "{count} deelt geen metingen",
+        "other": "{count} delen geen metingen"
+      },
+      "doesntShare": "Deelt geen metingen",
+      "notHeardSince": "Niets meer gehoord sinds {time}",
+      "columns": {
+        "temperature": "Temperatuur",
+        "busy": "Druk"
+      },
+      "more": {
+        "one": "en nog {count}",
+        "other": "en nog {count}"
+      }
+    },
+    "concerns": {
+      "notAnswering": "Reageert niet",
+      "hot": "Te heet",
+      "slowedForHeat": "Doet rustiger aan",
+      "powerWeak": "Stroom te zwak",
+      "storageAlmostFull": "Opslag bijna vol",
+      "memoryAlmostFull": "Geheugen bijna vol",
+      "storageGettingFull": "Opslag raakt vol",
+      "memoryGettingFull": "Geheugen raakt vol",
+      "warm": "Wordt warm",
+      "veryBusy": "Heel druk"
+    },
+    "face": {
+      "says": {
+        "ok": "Voelt zich top",
+        "cool": "Voelt zich top",
+        "warm": "Een beetje warm",
+        "hot": "Te heet!",
+        "power": "Voelt zich slap",
+        "full": "Ruimte raakt op",
+        "sleep": "Reageert niet",
+        "quiet": "Geen metingen"
+      },
+      "subs": {
+        "ok": "Alles goed",
+        "cool": "Koel en rustig",
+        "warm": "Nog prima",
+        "hot": "Doet rustiger aan om af te koelen",
+        "power": "De stroomadapter is te zwak",
+        "fullStorage": "Nog {size} opslag over",
+        "fullMemory": "Bijna geen geheugen meer",
+        "quiet": "Kan geen metingen delen"
+      }
+    },
+    "hours": {
+      "title": "Temperatuur, uur voor uur",
+      "allCool": "De hele dag koel",
+      "allNormal": "De hele dag normaal",
+      "warmFor": {
+        "one": "De afgelopen dag {count} uur warm",
+        "other": "De afgelopen dag {count} uur warm"
+      },
+      "hotFor": {
+        "one": "De afgelopen dag {count} uur te heet",
+        "other": "De afgelopen dag {count} uur te heet"
+      }
+    },
+    "thermometer": {
+      "warmFrom": "Warm vanaf {temp}",
+      "hotFrom": "Te heet vanaf {temp}",
+      "high": "Vandaag max {temp}"
+    },
+    "hiddenWhileWell": "Verborgen op de muur zolang alles goed is"
+  },
   "rain-map": {
     "loading": "Regenkaart laden…",
     "noRadarData": "Geen radargegevens beschikbaar",

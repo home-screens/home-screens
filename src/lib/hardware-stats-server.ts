@@ -201,6 +201,7 @@ export async function getLocalHardwareStats(): Promise<HardwareStats> {
         memoryFree,
         diskTotal: disk.total,
         diskFree: disk.free,
+        uptimeSeconds: Math.floor(os.uptime()),
         // These describe a display-only Pi's locally-installed shell layer.
         // This collector runs on the hub itself, which has no such layer to
         // update; the hub updates through the normal Updates page.
@@ -220,8 +221,67 @@ export async function getLocalHardwareStats(): Promise<HardwareStats> {
   return pending;
 }
 
+/** The readings a System Health card shows, without the slower package lookups. */
+export type HealthSource = Pick<HardwareStats,
+  'piModel' | 'cpuCores' | 'cpuTempC' | 'load1' | 'throttled'
+  | 'memoryTotal' | 'memoryFree' | 'diskTotal' | 'diskFree' | 'uptimeSeconds' | 'reportedAt'>;
+
+/**
+ * Longer than the Stats page's 5 s: every wall asks for these (the
+ * shared-state bus publishes them), and none needs them fresher than the
+ * 30 s a display-only Pi reports at.
+ */
+const HEALTH_CACHE_TTL_MS = 15_000;
+
+let healthCached: { at: number; stats: HealthSource } | null = null;
+let healthPending: Promise<HealthSource> | null = null;
+
+/**
+ * The hub's own System Health readings: temperature, load, memory, storage,
+ * power and time on. The same readers as `getLocalHardwareStats`, minus the
+ * dpkg lookup and the packages file, which a wall polling every 30 s has no
+ * use for. Concurrent callers share one collection, as there.
+ */
+export async function getLocalHealthStats(): Promise<HealthSource> {
+  if (healthCached && Date.now() - healthCached.at < HEALTH_CACHE_TTL_MS) {
+    return healthCached.stats;
+  }
+  if (healthPending) return healthPending;
+
+  healthPending = (async () => {
+    try {
+      const [piModel, cpuTempC, throttled, disk] = await Promise.all([
+        readPiModel(),
+        readCpuTempC(),
+        readThrottled(),
+        readDiskRoot(),
+      ]);
+      const stats: HealthSource = {
+        piModel,
+        cpuCores: os.cpus().length || 1,
+        cpuTempC,
+        load1: os.loadavg()[0],
+        throttled,
+        memoryTotal: os.totalmem(),
+        memoryFree: os.freemem(),
+        diskTotal: disk.total,
+        diskFree: disk.free,
+        uptimeSeconds: Math.floor(os.uptime()),
+        reportedAt: new Date().toISOString(),
+      };
+      healthCached = { at: Date.now(), stats };
+      return stats;
+    } finally {
+      healthPending = null;
+    }
+  })();
+  return healthPending;
+}
+
 /** Test-only cache reset. */
 export function __resetHardwareStatsCacheForTests(): void {
   cached = null;
   pending = null;
+  healthCached = null;
+  healthPending = null;
 }

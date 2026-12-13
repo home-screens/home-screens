@@ -428,6 +428,213 @@
     "riseShort": "↑ lever",
     "setShort": "coucher ↓"
   },
+  "system-health": {
+    "loading": "On prend des nouvelles de Home Screens…",
+    "homeScreens": "Home Screens",
+    "readings": {
+      "temperature": "Température",
+      "busy": "Activité",
+      "memory": "Mémoire",
+      "storage": "Stockage",
+      "power": "Alimentation",
+      "uptime": "Allumé"
+    },
+    "temperature": {
+      "cool": "Frais",
+      "normal": "Normal",
+      "warm": "Chaud",
+      "hot": "Trop chaud"
+    },
+    "busy": {
+      "resting": "Au repos",
+      "working": "Au travail",
+      "veryBusy": "Très occupé"
+    },
+    "memory": {
+      "plenty": "À l'aise",
+      "gettingFull": "Se remplit",
+      "almostFull": "Presque pleine"
+    },
+    "storage": {
+      "plenty": "Beaucoup de place",
+      "gettingFull": "Se remplit",
+      "almostFull": "Presque plein"
+    },
+    "free": "libres",
+    "storageFree": "{size} libres",
+    "usedOf": "{used} sur {total} utilisés",
+    "amountOf": "{used} sur {total}",
+    "percentUsed": "% utilisé",
+    "power": {
+      "ok": "Alimentation OK",
+      "okShort": "OK",
+      "weakShort": "Trop faible",
+      "steady": "Stable"
+    },
+    "onFor": {
+      "days": {
+        "one": "Allumé depuis {count} jour",
+        "many": "Allumé depuis {count} jours",
+        "other": "Allumé depuis {count} jours"
+      },
+      "hours": {
+        "one": "Allumé depuis {count} heure",
+        "many": "Allumé depuis {count} heures",
+        "other": "Allumé depuis {count} heures"
+      },
+      "minutes": {
+        "one": "Allumé depuis {count} minute",
+        "many": "Allumé depuis {count} minutes",
+        "other": "Allumé depuis {count} minutes"
+      }
+    },
+    "uptimeUnit": {
+      "days": {
+        "one": "jour",
+        "many": "jours",
+        "other": "jours"
+      },
+      "hours": {
+        "one": "heure",
+        "many": "heures",
+        "other": "heures"
+      },
+      "minutes": {
+        "one": "minute",
+        "many": "minutes",
+        "other": "minutes"
+      }
+    },
+    "since": "Depuis le {date}",
+    "notices": {
+      "slowedForHeat": "Il ralentit pour refroidir. Donne-lui de l'air ou ajoute un ventilateur.",
+      "hot": "Il chauffe trop. Donne-lui de l'air ou ajoute un ventilateur.",
+      "powerWeak": "L'alimentation est trop faible. Utilise celle prévue pour ce Pi.",
+      "storageAlmostFull": "Il ne reste presque plus de place de stockage.",
+      "storageGettingFull": "Le stockage se remplit.",
+      "memoryAlmostFull": "Il ne reste presque plus de mémoire.",
+      "memoryGettingFull": "La mémoire se remplit."
+    },
+    "lastHeard": "Dernières nouvelles {ago}",
+    "noReadingsSelf": "Ce mur ne peut pas partager ses mesures. Choisis Home Screens dans l'éditeur pour les afficher ici.",
+    "noReadingsNamed": "{name} : aucune mesure partagée.",
+    "noTemperature": "Cet ordinateur ne donne pas sa température. Choisis une autre mesure dans l'éditeur.",
+    "trend": {
+      "hours": {
+        "one": "Dernière heure",
+        "many": "{count} dernières heures",
+        "other": "{count} dernières heures"
+      },
+      "since": "Depuis {time}",
+      "range": "De {low} à {high}",
+      "filling": "L'historique se remplit au fil des prochaines minutes"
+    },
+    "chart": {
+      "high": "Max",
+      "low": "Min",
+      "at": "à {time}",
+      "warmAbove": "Chaud au-dessus de {temp}",
+      "hotAt": "Trop chaud à {temp}",
+      "now": "Maintenant"
+    },
+    "displays": {
+      "title": "Tous les murs",
+      "allFine": {
+        "one": "Tout va bien",
+        "many": "Tous les {count} vont bien",
+        "other": "Tous les {count} vont bien"
+      },
+      "noReadings": "Pas encore de mesures",
+      "oneNeedsLook": "À vérifier : {name}",
+      "nameConcern": "{name} : {concern}",
+      "needLook": {
+        "one": "{count} à vérifier",
+        "many": "{count} à vérifier",
+        "other": "{count} à vérifier"
+      },
+      "othersFine": {
+        "one": "L'autre va bien",
+        "many": "Les {count} autres vont bien",
+        "other": "Les {count} autres vont bien"
+      },
+      "fine": {
+        "one": "{count} va bien",
+        "many": "{count} vont bien",
+        "other": "{count} vont bien"
+      },
+      "quiet": {
+        "one": "{count} ne partage pas ses mesures",
+        "many": "{count} ne partagent pas leurs mesures",
+        "other": "{count} ne partagent pas leurs mesures"
+      },
+      "doesntShare": "Aucune mesure partagée",
+      "notHeardSince": "Pas de nouvelles depuis {time}",
+      "columns": {
+        "temperature": "Température",
+        "busy": "Activité"
+      },
+      "more": {
+        "one": "et {count} autre",
+        "many": "et {count} autres",
+        "other": "et {count} autres"
+      }
+    },
+    "concerns": {
+      "notAnswering": "Ne répond pas",
+      "hot": "Trop chaud",
+      "slowedForHeat": "Au ralenti",
+      "powerWeak": "Alimentation trop faible",
+      "storageAlmostFull": "Stockage presque plein",
+      "memoryAlmostFull": "Mémoire presque pleine",
+      "storageGettingFull": "Le stockage se remplit",
+      "memoryGettingFull": "La mémoire se remplit",
+      "warm": "Un peu chaud",
+      "veryBusy": "Très occupé"
+    },
+    "face": {
+      "says": {
+        "ok": "En pleine forme",
+        "cool": "En pleine forme",
+        "warm": "Un peu chaud",
+        "hot": "Trop chaud !",
+        "power": "Manque d'énergie",
+        "full": "Plus beaucoup de place",
+        "sleep": "Ne répond pas",
+        "quiet": "Pas de mesures"
+      },
+      "subs": {
+        "ok": "Tout va bien",
+        "cool": "Frais et tranquille",
+        "warm": "Ça va encore",
+        "hot": "Il ralentit pour refroidir",
+        "power": "Son alimentation est trop faible",
+        "fullStorage": "Plus que {size} de stockage",
+        "fullMemory": "Presque plus de mémoire",
+        "quiet": "Il ne peut pas partager ses mesures"
+      }
+    },
+    "hours": {
+      "title": "Température, heure par heure",
+      "allCool": "Frais toute la journée",
+      "allNormal": "Normal toute la journée",
+      "warmFor": {
+        "one": "Chaud {count} heure sur 24",
+        "many": "Chaud {count} heures sur 24",
+        "other": "Chaud {count} heures sur 24"
+      },
+      "hotFor": {
+        "one": "Trop chaud {count} heure sur 24",
+        "many": "Trop chaud {count} heures sur 24",
+        "other": "Trop chaud {count} heures sur 24"
+      }
+    },
+    "thermometer": {
+      "warmFrom": "Chaud dès {temp}",
+      "hotFrom": "Trop chaud dès {temp}",
+      "high": "Max du jour {temp}"
+    },
+    "hiddenWhileWell": "Masqué sur le mur tant que tout va bien"
+  },
   "rain-map": {
     "loading": "Chargement de la carte des pluies…",
     "noRadarData": "Aucune donnée radar disponible",

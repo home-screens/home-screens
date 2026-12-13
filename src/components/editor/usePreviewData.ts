@@ -10,7 +10,8 @@ import { hasAnyCalendarSource } from '@/lib/calendar-sources';
 import type { WeatherStatePayload } from '@/lib/weather-state';
 import { useHostStatePublisher } from '@/hooks/useHostStatePublisher';
 import { useFetchData } from '@/hooks/useFetchData';
-import { notesUrl, FETCH_KEY_REGISTRY } from '@/lib/fetch-keys';
+import { notesUrl, systemHealthUrl, FETCH_KEY_REGISTRY } from '@/lib/fetch-keys';
+import { HEALTH_REFRESH_MS, type HealthAnswer } from '@/lib/system-health';
 import { householdTimeFormat } from '@/lib/clock-time';
 import { useFormattingLocale } from '@/i18n';
 import { selectHouseholdTimezone } from './useEditorHouseholdClock';
@@ -200,11 +201,18 @@ export function usePreviewData(): PreviewData {
   const locale = useFormattingLocale();
   // The notes board, read the way a Notes module on the canvas reads it.
   const [notesData] = useFetchData<{ notes: Note[] }>(notesUrl(), FETCH_KEY_REGISTRY.notes.ttlMs);
+  // The computer of the display being edited, read as its wall reads it.
+  const editedDisplayId = useEditorStore((s) => s.selectedDisplayId);
+  const [healthData] = useFetchData<HealthAnswer>(
+    systemHealthUrl({ computer: 'self', display: editedDisplayId ?? undefined, history: 0, all: false }),
+    HEALTH_REFRESH_MS,
+  );
   useHostStatePublisher({
     weather: (previewData.weatherByProvider[globalProvider] as WeatherStatePayload | undefined) ?? null,
     weatherUnits: (units as 'imperial' | 'metric') ?? 'imperial',
     calendarEvents: previewData.calendarEvents as CalendarEvent[] | null,
     notes: Array.isArray(notesData?.notes) ? notesData.notes : null,
+    system: healthData?.computer ?? null,
     timezone,
     timeFormat: householdTimeFormat(savedTimeFormat, locale),
     locale,

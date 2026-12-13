@@ -58,6 +58,7 @@ export const MODULE_DOCS_ANCHOR: Record<BuiltinModuleType, string> = {
   shape: 'shape-and-divider',
   'display-control': 'display-control',
   'quick-timer': 'quick-timer',
+  'system-health': 'system-health',
   traffic: 'traffic-commute',
 };
 

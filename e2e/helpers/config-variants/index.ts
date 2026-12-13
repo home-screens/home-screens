@@ -11,6 +11,7 @@ import { MEDIA_FULLSCREEN_VARIANTS } from './media-fullscreen';
 import { FULLSCREEN_FAMILY_VARIANTS } from './fullscreen-family';
 import { FULLSCREEN_WEATHER_VARIANTS, FULLSCREEN_WEATHER_FORECAST_VARIANTS } from './fullscreen-weather';
 import { TITLE_VARIANTS, TITLE_VIEW_VARIANTS } from './titles';
+import { SYSTEM_HEALTH_VARIANTS } from './system-health';
 
 export type { ConfigVariant } from './types';
 
@@ -35,4 +36,5 @@ export const CONFIG_VARIANTS: ConfigVariant[] = [
   ...FULLSCREEN_WEATHER_FORECAST_VARIANTS,
   ...TITLE_VARIANTS,
   ...TITLE_VIEW_VARIANTS,
+  ...SYSTEM_HEALTH_VARIANTS,
 ];

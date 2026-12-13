@@ -196,7 +196,7 @@ Controls when a module (or profile) is active based on day of week and time wind
 
 ### ModuleVisibility
 
-Shows or hides a module based on values published to the shared state bus. Most values come from plugins, via the SDK's `publishState`. Marking a plugin instance `backgroundProvider` keeps it publishing across screen rotation; the flag has no state-publishing effect on built-in modules, which do not publish anything of their own. Home Screens itself publishes two small sets of built-in values that need no module on screen and survive rotation. `calendar.*` comes from the display's shared calendar fetch (next event, how many events today, whether something is on right now) whenever a calendar source is configured. `weather.*` comes from the default weather provider whenever a location is set:
+Shows or hides a module based on values published to the shared state bus. Most values come from plugins, via the SDK's `publishState`. Marking a plugin instance `backgroundProvider` keeps it publishing across screen rotation; the flag has no state-publishing effect on built-in modules, which do not publish anything of their own. Home Screens itself publishes small sets of built-in values that need no module on screen and survive rotation. `calendar.*` comes from the display's shared calendar fetch (next event, how many events today, whether something is on right now) whenever a calendar source is configured. `weather.*` comes from the default weather provider whenever a location is set:
 
 - `weather.condition`: `clear`, `clouds`, `rain`, `drizzle`, `snow`, `thunderstorm`, `fog` or `wind`, read from the current hour
 - `weather.temperature`: the current reading in the household's unit, whole degrees
@@ -208,6 +208,19 @@ Shows or hides a module based on values published to the shared state bus. Most 
 - `weather.alert_title`: that warning's name, such as "Winter Storm Warning", blank when there is none
 
 A chance key is blank when the provider does not report one, which a numeric condition treats as not met. Only Pirate Weather and NOAA send warnings, so the three warning keys appear in the key picker only while the household's default weather provider is one of those; on every other provider they are still published, with `weather.alert_active` at `false`, so a condition saved earlier keeps evaluating. Conditions follow Home Assistant-style semantics.
+
+`system.*` says how the computer the display runs on is doing: Home Screens itself on its own screen (and on every screen while no displays are set up), or a display's own Raspberry Pi when it sends its readings. Every key is a whole number or a plain word, the same figures a [System Health](/docs/module-reference#system-health) card shows:
+
+- `system.temperature`: the processor's temperature in the household's unit (Settings > Weather)
+- `system.temperature_band`: `cool` (under 50 °C), `normal`, `warm` (from 70 °C) or `hot` (from 80 °C)
+- `system.busy`: how hard the processor is working, 0 to 100
+- `system.memory_used`: memory in use, 0 to 100
+- `system.storage_free`: storage left, 0 to 100
+- `system.power_ok`: `false` while the Pi says its power supply is too weak
+- `system.attention`: `true` while something needs a look: too hot, slowing down for heat, weak power, or memory or storage nearly full
+- `system.uptime_days`: whole days since the computer last started
+
+A display that cannot share readings, such as a smart TV's browser, publishes none of them, and a computer without a temperature sensor leaves the two temperature keys out.
 
 {% type-reference name="ModuleVisibility" /%}
 

@@ -21,6 +21,7 @@ describe('validateHardwareStats', () => {
       memoryFree: 2_000_000_000,
       diskTotal: 32_000_000_000,
       diskFree: 20_000_000_000,
+      uptimeSeconds: 86_400,
       kioskUpdater: false,
       kioskVersion: null,
       packages: null,
@@ -54,6 +55,20 @@ describe('validateHardwareStats', () => {
     });
   });
 
+  // Time on feeds the System Health card. A reporter from before the field
+  // sends nothing, which reads as "not reported", never as a rejected payload.
+  it('keeps time on, and reads a report without it as not reported', () => {
+    const base = {
+      cpuCores: 4, load1: 0, load5: 0, load15: 0,
+      memoryTotal: 1, memoryFree: 1, diskTotal: 1, diskFree: 1,
+      reportedAt: '2026-10-10T04:00:00.000Z',
+    };
+    expect(validateHardwareStats(base)?.uptimeSeconds).toBeNull();
+    expect(validateHardwareStats({ ...base, uptimeSeconds: 1_209_600 })?.uptimeSeconds).toBe(1_209_600);
+    expect(validateHardwareStats({ ...base, uptimeSeconds: -5 })?.uptimeSeconds).toBeNull();
+    expect(validateHardwareStats({ ...base, uptimeSeconds: 'a while' })?.uptimeSeconds).toBeNull();
+  });
+
   it('returns null when required numeric fields are missing', () => {
     expect(validateHardwareStats({ cpuCores: 'four' })).toBeNull();
     expect(validateHardwareStats(null)).toBeNull();
@@ -85,8 +100,9 @@ describe('validateHardwareStats', () => {
       ...payload,
       kioskUpdater: false,
       kioskVersion: null,
-    packages: null,
-    packagesCheckedAt: null,
+      packages: null,
+      packagesCheckedAt: null,
+      uptimeSeconds: null,
     });
   });
 
@@ -99,6 +115,7 @@ describe('validateHardwareStats', () => {
       kioskVersion: '1.9.0',
       packages: null,
       packagesCheckedAt: null,
+      uptimeSeconds: 3600,
       reportedAt: new Date().toISOString(),
     };
     expect(validateHardwareStats(payload)).toEqual(payload);

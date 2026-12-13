@@ -44,11 +44,16 @@ vi.mock('@/hooks/useStateKeySearch', () => ({
   useStateKeySearch: () => mocks.searchResult,
 }));
 
-// The notes board's keys are offered on every household with no setting
-// behind them. These cases are about the plugin branches of the tab, so the
-// host's always-present keys are kept out of the counts.
+// The notes board's keys and the computer's own readings are offered on every
+// household with no setting behind them. These cases are about the plugin
+// branches of the tab, so the host's always-present keys are kept out of the
+// counts.
 vi.mock('@/lib/notes-state', () => ({
   notesProvidedStateKeys: () => [],
+}));
+vi.mock('@/lib/system-state', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/lib/system-state')>()),
+  systemProvidedStateKeys: () => [],
 }));
 
 // Import after mocks are registered so the module sees the mocked deps.

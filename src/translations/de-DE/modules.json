@@ -428,6 +428,198 @@
     "riseShort": "↑ Aufg.",
     "setShort": "Unt. ↓"
   },
+  "system-health": {
+    "loading": "Messwerte werden geladen…",
+    "homeScreens": "Home Screens",
+    "readings": {
+      "temperature": "Temperatur",
+      "busy": "Auslastung",
+      "memory": "Arbeitsspeicher",
+      "storage": "Speicher",
+      "power": "Strom",
+      "uptime": "Laufzeit"
+    },
+    "temperature": {
+      "cool": "Kühl",
+      "normal": "Normal",
+      "warm": "Warm",
+      "hot": "Zu heiß"
+    },
+    "busy": {
+      "resting": "Ruhig",
+      "working": "Arbeitet",
+      "veryBusy": "Viel zu tun"
+    },
+    "memory": {
+      "plenty": "Viel frei",
+      "gettingFull": "Wird voll",
+      "almostFull": "Fast voll"
+    },
+    "storage": {
+      "plenty": "Viel Platz",
+      "gettingFull": "Wird voll",
+      "almostFull": "Fast voll"
+    },
+    "free": "frei",
+    "storageFree": "{size} frei",
+    "usedOf": "{used} von {total} belegt",
+    "amountOf": "{used} von {total}",
+    "percentUsed": "% belegt",
+    "power": {
+      "ok": "Strom OK",
+      "okShort": "OK",
+      "weakShort": "Zu schwach",
+      "steady": "Stabil"
+    },
+    "onFor": {
+      "days": {
+        "one": "Läuft seit {count} Tag",
+        "other": "Läuft seit {count} Tagen"
+      },
+      "hours": {
+        "one": "Läuft seit {count} Stunde",
+        "other": "Läuft seit {count} Stunden"
+      },
+      "minutes": {
+        "one": "Läuft seit {count} Minute",
+        "other": "Läuft seit {count} Minuten"
+      }
+    },
+    "uptimeUnit": {
+      "days": {
+        "one": "Tag",
+        "other": "Tage"
+      },
+      "hours": {
+        "one": "Stunde",
+        "other": "Stunden"
+      },
+      "minutes": {
+        "one": "Minute",
+        "other": "Minuten"
+      }
+    },
+    "since": "Seit dem {date}",
+    "notices": {
+      "slowedForHeat": "Wird langsamer, um abzukühlen. Gib ihm etwas Luft oder einen Lüfter.",
+      "hot": "Läuft zu heiß. Gib ihm etwas Luft oder einen Lüfter.",
+      "powerWeak": "Das Netzteil ist zu schwach. Nimm das passende Netzteil für diesen Pi.",
+      "storageAlmostFull": "Der Speicher ist fast voll.",
+      "storageGettingFull": "Der Speicher wird langsam voll.",
+      "memoryAlmostFull": "Der Arbeitsspeicher ist fast voll.",
+      "memoryGettingFull": "Der Arbeitsspeicher wird langsam voll."
+    },
+    "lastHeard": "Letzte Meldung {ago}",
+    "noReadingsSelf": "Dieses Display kann keine Messwerte teilen. Wähle im Editor stattdessen Home Screens, dann erscheinen die Werte hier.",
+    "noReadingsNamed": "Von {name} kommen keine Messwerte.",
+    "noTemperature": "Dieser Computer meldet keine Temperatur. Wähle im Editor einen anderen Messwert.",
+    "trend": {
+      "hours": {
+        "one": "Letzte Stunde",
+        "other": "Letzte {count} Stunden"
+      },
+      "since": "Seit {time}",
+      "range": "{low} bis {high}",
+      "filling": "Der Verlauf füllt sich in den nächsten Minuten"
+    },
+    "chart": {
+      "high": "Höchstwert",
+      "low": "Tiefstwert",
+      "at": "um {time}",
+      "warmAbove": "Warm ab {temp}",
+      "hotAt": "Zu heiß ab {temp}",
+      "now": "Jetzt"
+    },
+    "displays": {
+      "title": "Alle Displays",
+      "allFine": {
+        "one": "Alles in Ordnung",
+        "other": "Alle {count} sind in Ordnung"
+      },
+      "noReadings": "Noch keine Messwerte",
+      "oneNeedsLook": "{name}: bitte nachsehen",
+      "nameConcern": "{name}: {concern}",
+      "needLook": {
+        "one": "{count} braucht Aufmerksamkeit",
+        "other": "{count} brauchen Aufmerksamkeit"
+      },
+      "othersFine": {
+        "one": "Das andere Display ist in Ordnung",
+        "other": "Die anderen {count} sind in Ordnung"
+      },
+      "fine": {
+        "one": "{count} ist in Ordnung",
+        "other": "{count} sind in Ordnung"
+      },
+      "quiet": {
+        "one": "{count} teilt keine Messwerte",
+        "other": "{count} teilen keine Messwerte"
+      },
+      "doesntShare": "Teilt keine Messwerte",
+      "notHeardSince": "Seit {time} keine Meldung",
+      "columns": {
+        "temperature": "Temperatur",
+        "busy": "Last"
+      },
+      "more": {
+        "one": "und {count} weiteres",
+        "other": "und {count} weitere"
+      }
+    },
+    "concerns": {
+      "notAnswering": "Antwortet nicht",
+      "hot": "Zu heiß",
+      "slowedForHeat": "Wird langsamer",
+      "powerWeak": "Strom zu schwach",
+      "storageAlmostFull": "Speicher fast voll",
+      "memoryAlmostFull": "Arbeitsspeicher fast voll",
+      "storageGettingFull": "Speicher wird voll",
+      "memoryGettingFull": "Arbeitsspeicher wird voll",
+      "warm": "Etwas warm",
+      "veryBusy": "Viel zu tun"
+    },
+    "face": {
+      "says": {
+        "ok": "Mir geht's super",
+        "cool": "Mir geht's super",
+        "warm": "Ein bisschen warm",
+        "hot": "Zu heiß!",
+        "power": "Ganz schlapp",
+        "full": "Kaum noch Platz",
+        "sleep": "Antwortet nicht",
+        "quiet": "Keine Messwerte"
+      },
+      "subs": {
+        "ok": "Alles gut",
+        "cool": "Kühl und ruhig",
+        "warm": "Noch in Ordnung",
+        "hot": "Wird langsamer, um abzukühlen",
+        "power": "Das Netzteil ist zu schwach",
+        "fullStorage": "Noch {size} Speicher frei",
+        "fullMemory": "Arbeitsspeicher fast voll",
+        "quiet": "Kann keine Messwerte teilen"
+      }
+    },
+    "hours": {
+      "title": "Temperatur, Stunde für Stunde",
+      "allCool": "Den ganzen Tag kühl",
+      "allNormal": "Den ganzen Tag normal",
+      "warmFor": {
+        "one": "{count} der letzten 24 Stunden warm",
+        "other": "{count} der letzten 24 Stunden warm"
+      },
+      "hotFor": {
+        "one": "{count} der letzten 24 Stunden zu heiß",
+        "other": "{count} der letzten 24 Stunden zu heiß"
+      }
+    },
+    "thermometer": {
+      "warmFrom": "Warm ab {temp}",
+      "hotFrom": "Zu heiß ab {temp}",
+      "high": "Höchstwert heute {temp}"
+    },
+    "hiddenWhileWell": "Auf dem Display ausgeblendet, solange alles in Ordnung ist"
+  },
   "rain-map": {
     "loading": "Regenkarte wird geladen…",
     "noRadarData": "Keine Radardaten verfügbar",

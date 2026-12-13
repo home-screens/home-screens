@@ -441,7 +441,8 @@
       "display-control": "Anzeigesteuerung",
       "traffic": "Verkehr & Pendelwege",
       "notes": "Pinnwand",
-      "quick-timer": "Schnell-Timer"
+      "quick-timer": "Schnell-Timer",
+      "system-health": "Systemzustand"
     },
     "descriptions": {
       "fullscreen-calendar": "Deine ganze Woche oder der ganze Monat, bildschirmfüllend",
@@ -490,7 +491,8 @@
       "display-control": "Per Fingertipp aufwecken, schlafen legen oder Bildschirme wechseln",
       "traffic": "Wie lange die Fahrt zur Arbeit oder zur Schule dauert",
       "notes": "Familiennotizen vom Handy, die an der Wand hängen, bis ihre Zeit um ist",
-      "quick-timer": "Eine Dauer antippen und ein Küchentimer läuft an der Wand"
+      "quick-timer": "Eine Dauer antippen und ein Küchentimer läuft an der Wand",
+      "system-health": "Wie warm und wie ausgelastet der Computer hinter dem Display ist"
     },
     "keywords": {
       "fullscreen-calendar": "kalender termine agenda woche monat familie",
@@ -539,7 +541,8 @@
       "display-control": "touch tippen knoepfe knöpfe aufwecken schlafen helligkeit bildschirm",
       "traffic": "verkehr pendeln fahrt route stau arbeit schule",
       "notes": "notizen pinnwand nachricht mitteilung familie kühlschrank kuehlschrank zettel",
-      "quick-timer": "timer countdown minuten küche kueche kochen schnell start küchentimer kuechentimer küchenwecker kuechenwecker eieruhr"
+      "quick-timer": "timer countdown minuten küche kueche kochen schnell start küchentimer kuechentimer küchenwecker kuechenwecker eieruhr",
+      "system-health": "temperatur cpu prozessor raspberry pi hitze heiß heiss kühlung kuehlung lüfter luefter auslastung last arbeitsspeicher ram speicher speicherplatz festplatte sd-karte strom netzteil laufzeit betriebszeit zustand status statistik system temperature memory storage uptime health stats"
     },
     "viewDescriptions": {
       "fullscreen-meal-planner": {
@@ -6012,6 +6015,64 @@
       "target-all": "Alle Displays",
       "target-this": "Dieses Display",
       "sound": "Ton"
+    },
+    "system-health": {
+      "views": {
+        "gauge": "Rundanzeige",
+        "compact": "Kompakt",
+        "tiles": "Kacheln",
+        "chart": "Diagramm",
+        "displays": "Alle Displays",
+        "thermometer": "Thermometer",
+        "list": "Liste",
+        "face": "Gesicht",
+        "hours": "Stunde für Stunde",
+        "number": "Große Zahl"
+      },
+      "displaysHint": "Temperatur und Auslastung jedes Displays. Displays, die Aufmerksamkeit brauchen, stehen oben. Ein Display, das keine Messwerte teilen kann, etwa der eingebaute Browser eines Fernsehers, steht ganz unten.",
+      "faceHint": "Ein freundliches Gesicht fasst alle Messwerte zusammen und zeigt zuerst das Dringendste.",
+      "numberHint": "Für große Schrift ohne Kasten schalte Hintergrund und Rahmen unter Stil aus.",
+      "sections": {
+        "shows": "Was angezeigt wird",
+        "details": "Einzelheiten"
+      },
+      "computer": "Computer",
+      "computers": {
+        "self": "Dieses Display",
+        "hub": "Home Screens (der Hub)"
+      },
+      "computerHintHub": "Auf dem Display „{name}“ ist das der Hub selbst.",
+      "computerHintOwn": "Auf dem Display „{name}“ ist das sein eigener Computer. Für einen Fernseher, der seine Messwerte nicht teilen kann, wähle Home Screens.",
+      "reading": "Hauptwert",
+      "readings": {
+        "temperature": "Temperatur",
+        "busy": "Auslastung",
+        "memory": "Arbeitsspeicher",
+        "storage": "Speicher",
+        "power": "Strom",
+        "uptime": "Laufzeit"
+      },
+      "alsoShow": "Auch zeigen",
+      "alsoShowHints": {
+        "gauge": "Unter der Rundanzeige erscheint ein Hinweis, wenn einer dieser Werte Aufmerksamkeit braucht.",
+        "compact": "Neben dem Hauptwert, so viele, wie auf die Karte passen.",
+        "tiles": "Ein Ring für jeden Wert; Strom und Laufzeit stehen darunter.",
+        "list": "Eine Zeile pro Wert, in dieser Reihenfolge."
+      },
+      "temperatureUnit": "Temperatur in",
+      "units": {
+        "auto": "Wie beim Wetter ({unit})",
+        "celsius": "Celsius (°C)",
+        "fahrenheit": "Fahrenheit (°F)"
+      },
+      "trend": "Verlauf",
+      "trends": {
+        "6h": "6 Stunden",
+        "24h": "24 Stunden",
+        "off": "Aus"
+      },
+      "onlyWhenAttention": "Nur wenn etwas Aufmerksamkeit braucht",
+      "onlyWhenAttentionHint": "Ausgeblendet, solange alles in Ordnung ist. Erscheint, wenn der Computer zu heiß wird, sein Netzteil zu schwach ist oder sein Arbeitsspeicher oder Speicher fast voll ist."
     }
   },
   "modals": {
@@ -6265,6 +6326,16 @@
       "count": "Notizen an der Pinnwand",
       "important": "Wichtige Notizen an der Pinnwand",
       "pinned": "Angepinnte Notizen an der Pinnwand"
+    },
+    "system": {
+      "temperature": "Temperatur dieses Computers",
+      "temperatureBand": "Wie warm dieser Computer ist",
+      "busy": "Wie ausgelastet dieser Computer ist",
+      "memoryUsed": "Belegter Arbeitsspeicher auf diesem Computer",
+      "storageFree": "Freier Speicher auf diesem Computer",
+      "powerOk": "Das Netzteil dieses Computers reicht aus",
+      "attention": "Dieser Computer braucht Aufmerksamkeit",
+      "uptimeDays": "Tage, die dieser Computer schon läuft"
     }
   },
   "phoneSurfaces": {

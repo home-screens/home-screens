@@ -23,6 +23,7 @@ export type BuiltinModuleType =
   | 'history'
   | 'moon-phase'
   | 'sunrise-sunset'
+  | 'system-health'
   | 'photo-slideshow'
   | 'qr-code'
   | 'year-progress'
@@ -3842,6 +3843,74 @@ export interface SunriseSunsetConfig {
    * always shows the astro-dark times.
    */
   theme?: SunriseSunsetTheme;
+}
+
+// System Health module config
+/**
+ * How a System Health card draws. `displays` lists every display; `thermometer`
+ * and `hours` are about temperature only; `number` has no card of its own.
+ */
+export type SystemHealthView =
+  | 'gauge' | 'compact' | 'tiles' | 'chart' | 'displays'
+  | 'thermometer' | 'list' | 'face' | 'hours' | 'number';
+
+/** A reading a System Health card can make its main one. */
+export type SystemHealthReading = 'temperature' | 'busy' | 'memory' | 'storage';
+
+/** A reading a System Health card can list beside its main one. */
+export type SystemHealthExtra = 'temperature' | 'busy' | 'memory' | 'storage' | 'power' | 'uptime';
+
+/**
+ * Which computer a System Health card reads. `self` is the computer the wall
+ * runs on; `display` is the one named by `displayId`.
+ */
+export type SystemHealthComputer = 'self' | 'hub' | 'display';
+
+export interface SystemHealthConfig {
+  /**
+   * How it looks: `gauge`, `compact`, `tiles`, `chart`, `displays` (every display, one line each),
+   * `thermometer`, `list`, `face`, `hours` or `number`
+   */
+  view: SystemHealthView;
+  /**
+   * Which computer: `self` (the one this wall runs on), `hub` (Home Screens itself) or `display` (the
+   * one in `displayId`)
+   */
+  computer: SystemHealthComputer;
+  /**
+   * The display to read when `computer` is `display`
+   *
+   * A display id from `displays`. A display that has since been deleted reads
+   * as having no readings rather than falling back to another computer.
+   */
+  displayId?: string;
+  /**
+   * The main reading for the Gauge, Compact, Chart and Big number views: `temperature`, `busy`,
+   * `memory` or `storage`
+   *
+   * The Chart has no storage history; set to `storage` it charts temperature.
+   */
+  reading: SystemHealthReading;
+  /**
+   * Readings shown beside the main one, in this order: `temperature`, `busy`, `memory`, `storage`,
+   * `power`, `uptime`
+   *
+   * Tiles and List show these; Compact shows them after its main reading; the
+   * Gauge shows `power`, `storage` and `memory` only as a notice when one
+   * needs a look.
+   */
+  extras: SystemHealthExtra[];
+  /**
+   * Show temperatures in `celsius` or `fahrenheit`. Leave it unset to follow Settings > Weather
+   */
+  temperatureUnit?: 'celsius' | 'fahrenheit';
+  /** How much history the trend lines and the Chart cover: `off`, `6h` or `24h` */
+  trend: 'off' | '6h' | '24h';
+  /**
+   * Show the card only when something needs a look: too hot, slowing down, weak power, storage or
+   * memory running out, or not answering
+   */
+  onlyWhenAttention: boolean;
 }
 
 // Photo slideshow module config

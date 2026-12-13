@@ -130,6 +130,7 @@ All of these use the location under **Settings > Location & language**; see [Wea
 - **Web Embed** ([reference](/docs/module-reference#web-embed-i-frame)): any web page in a tile: a Home Assistant dashboard, a Grafana chart, a Google Sheet. Needs a page that allows being embedded.
 - **Icon** ([reference](/docs/module-reference#icon)): a single icon, an emoji or one of your own pictures, with rotation and a spin, beat, bounce or shake. **Shape & Divider** ([reference](/docs/module-reference#shape-and-divider)): {% $stats.shapeViewCount %} views of lines, waves, dots, frames, glows and gradients for tidying a layout.
 - **Display Control** ([reference](/docs/module-reference#display-control)): touch buttons for sleep, brightness and moving between screens, aimed at this display, another one by name, or all of them. Five layouts: **Bar**, **Pad**, **Panel**, **Arrows** (just Previous and Next, filling the whole module) and **Dock** (one button per screen, with Sleep and Brightness if you like). Dock and Panel can also show a Timers button that starts a routine or a quick timer. For touchscreens.
+- **System Health** ([reference](/docs/module-reference#system-health)): how warm and how busy the computer behind the wall is, with its memory, storage, power supply and how long it has been on. Ten views, from a gauge with a trend line to a friendly face for the kids, plus one that sums up every display. It can stay hidden until something needs a look. Needs nothing.
 
 ### Travel
 

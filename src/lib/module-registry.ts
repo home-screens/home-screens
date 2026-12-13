@@ -2,7 +2,7 @@ import { DEFAULT_MODULE_STYLE, type ModuleInstance, type ModuleType } from '@/ty
 import { defaultPresetForLocale } from './news-presets';
 import type { LucideIcon } from 'lucide-react';
 import {
-  BarChart3, Bitcoin, BookOpen, Calendar, CalendarDays, CalendarRange, Car, ClipboardList, Clock, CloudRain, CloudSun, CloudSunRain, Columns3, Globe, HandMetal, History, Hourglass, Image, ImageIcon, Laugh, LayoutGrid, ListChecks, ListTodo, Medal, MessageSquareText, Moon, Newspaper, QrCode, Quote, School, Shapes, Sparkles, Star, StickyNote, Sunrise, Timer, Trash2, TrendingUp, Trophy, Type, UtensilsCrossed, Video, Wind,
+  BarChart3, Bitcoin, BookOpen, Calendar, CalendarDays, CalendarRange, Car, ClipboardList, Clock, CloudRain, CloudSun, CloudSunRain, Columns3, Gauge, Globe, HandMetal, History, Hourglass, Image, ImageIcon, Laugh, LayoutGrid, ListChecks, ListTodo, Medal, MessageSquareText, Moon, Newspaper, QrCode, Quote, School, Shapes, Sparkles, Star, StickyNote, Sunrise, Timer, Trash2, TrendingUp, Trophy, Type, UtensilsCrossed, Video, Wind,
 } from 'lucide-react';
 import { DEFAULT_ACCENT_COLOR } from './meal-constants';
 import { FETCH_KEY_REGISTRY } from './fetch-keys';
@@ -168,6 +168,20 @@ export interface ModuleDefinition {
    * of a library picture sized to cover it instead of the camera original.
    */
   needsBoxSize?: boolean;
+  /**
+   * True for modules that show a temperature without being weather modules.
+   * They receive `units`, the household's weather units, so a card that
+   * follows them reads in the same degrees as the forecast beside it.
+   */
+  needsUnits?: boolean;
+  /**
+   * True for modules that read about the computer they are shown on. They
+   * receive `ownDisplayId`: the wall's own display, or in the editor the
+   * display being edited, so the preview shows what that wall will. Unlike
+   * `rendersAsDisplay`, the editor does supply it: reading is safe from a
+   * preview, acting is not.
+   */
+  followsItsDisplay?: boolean;
   /**
    * True for modules that render a built-in title of their own (a fixed
    * header like "Traffic", or a configurable one like todo's). The editor shows
@@ -1580,6 +1594,24 @@ const MODULE_DEFINITIONS: ModuleDefinition[] = [
     // its type and spacing to whatever box it is given, so this is a
     // comfortable starting box rather than a floor.
     defaultSize: { w: 440, h: 320 },
+  },
+  {
+    type: 'system-health',
+    label: 'System Health',
+    icon: Gauge,
+    category: 'Media & Display',
+    needsUnits: true,
+    followsItsDisplay: true,
+    defaultConfig: {
+      view: 'gauge',
+      computer: 'self',
+      reading: 'temperature',
+      extras: ['busy', 'memory', 'storage', 'power', 'uptime'],
+      trend: '6h',
+      onlyWhenAttention: false,
+    },
+    // Room for the gauge, the trend tucked into it and a notice under it.
+    defaultSize: { w: 340, h: 360 },
   },
 
   {
