@@ -10,8 +10,11 @@ type WorkerFixtures = { server: HsServer };
 // drop files (e.g. a fixture plugin) into it before navigating.
 export const test = base.extend<{ baseURL: string; sandboxDir: string; resetFamily: void; isolateFamily: boolean }, WorkerFixtures>({
   server: [
-    async ({}, use) => {
-      const server = await launchServer({ 'config.json': baseConfig() });
+    async ({}, use, workerInfo) => {
+      // A project can start its servers with settings of its own (the
+      // `timezones` project gives the hub a time zone the browser is not in).
+      const serverEnv = (workerInfo.project.metadata as { serverEnv?: Record<string, string> }).serverEnv ?? {};
+      const server = await launchServer({ 'config.json': baseConfig() }, serverEnv);
       await use(server);
       await server.stop();
     },

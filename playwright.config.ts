@@ -49,6 +49,16 @@ export default defineConfig({
     { name: 'remote',  testDir: './e2e/remote',  use: { viewport: { width: 390, height: 844 } } },
     { name: 'chores',  testDir: './e2e/chores',  use: { viewport: { width: 390, height: 844 } } },
     { name: 'auth',    testDir: './e2e/auth',    use: { viewport: { width: 1280, height: 800 } } },
+    // The browser in Chicago and the hub in Kiritimati, twenty hours apart,
+    // so the two disagree about the date for most of every day. A day drawn
+    // from the wrong machine's clock is a box in the wrong place, which no
+    // unit test sees.
+    {
+      name: 'timezones',
+      testDir: './e2e/timezones',
+      metadata: { serverEnv: { TZ: 'Pacific/Kiritimati' } },
+      use: { viewport: { width: 1080, height: 1920 }, timezoneId: 'America/Chicago' },
+    },
     // The wall in a smart TV's own browser. `npm run test:e2e:old-browser`
     // fetches a Chromium 85 build (a 2022 Samsung TV, the oldest the wall is
     // built for) and sets HS_OLD_BROWSER to it. Every view of every module
