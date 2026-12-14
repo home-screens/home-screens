@@ -85,6 +85,16 @@ describe('scanMediaUsage', () => {
     const usage = scanMediaUsage(config, known);
     expect(usage.get('waves.svg')).toEqual([{ kind: 'module', name: 'Den', configPath: 'screens[0].modules[0].config.file', screenId: 's1' }]);
   });
+  it('names the screen for a picture on a countdown event, never the event', () => {
+    const config = { displays: [{ id: 'main', name: 'Main wall', screens: [{ id: 's1', name: 'Countdown', modules: [{
+      id: 'm1', type: 'countdown', config: { events: [{ id: 'e1', name: 'Party', date: '2027-01-01', backgroundImage: '/api/backgrounds/serve?file=waves.svg' }] },
+    }] }] }] };
+    const usage = scanMediaUsage(config, known);
+    expect(usage.get('waves.svg')).toEqual([{
+      kind: 'module', name: 'Countdown', configPath: 'displays[0].screens[0].modules[0].config.events[0].backgroundImage',
+      displayId: 'main', screenId: 's1', moduleId: 'm1',
+    }]);
+  });
   it('finds nested library paths (folders two deep) used by a video module', () => {
     const nested = new Set(['themes/christmas/clip.mp4']);
     const usage = scanMediaUsage(
@@ -236,6 +246,22 @@ describe('scanMissingMedia', () => {
   it('ignores bare strings that do not end like a media file', () => {
     const config = { settings: { greeting: 'hello there', locale: 'en-US', theme: 'dark/blue' } };
     expect(scanMissingMedia(config, existing, folders)).toEqual([]);
+  });
+  it('never reads a name or a line of text that ends like a file as one', () => {
+    const config = { screens: [{ id: 's1', name: 'BG photo-jpeg.jpg', backgroundImage: 'have.jpg', modules: [
+      { id: 'm1', type: 'text', config: { text: 'beach.jpg' } },
+      { id: 'm2', type: 'countdown', config: { events: [{ name: 'trip.png', date: '2027-01-01' }] } },
+    ] }] };
+    expect(scanMissingMedia(config, existing, folders)).toEqual([]);
+  });
+  it('reads every field that holds a file, and a serve URL wherever it sits', () => {
+    const config = { screens: [{ id: 's1', name: 'Hall', backgroundImage: '', modules: [
+      { id: 'm1', type: 'video', config: { file: 'gone.mp4' } },
+      { id: 'm2', type: 'image', config: { src: 'gone.png' } },
+      { id: 'm3', type: 'fullscreen-photo', config: { photoSource: { kind: 'library', folder: 'nature', pictures: ['nature/gone.jpg'] } } },
+      { id: 'm4', type: 'plugin:frame', config: { photo: '/api/backgrounds/serve?file=gone.webp' } },
+    ], backgroundRotation: { sources: [] } }] };
+    expect(scanMissingMedia(config, existing, folders).map((m) => m.path)).toEqual(['gone.mp4', 'gone.png', 'nature/gone.jpg', 'gone.webp']);
   });
   it('reports a slideshow folder that is not on disk, and never the top level', () => {
     const config = { screens: [{ id: 's1', name: 'Hall', modules: [

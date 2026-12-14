@@ -1,7 +1,7 @@
 'use client';
 
 import { Monitor } from 'lucide-react';
-import { useTranslate } from '@/i18n';
+import { formatNumber, useFormattingLocale, useTranslate } from '@/i18n';
 import type { DisplayNode } from '@/types/config';
 import type { DisplayStatus } from '@/lib/display-commands';
 import { SectionHeading } from './shared/SectionHeading';
@@ -14,6 +14,7 @@ export function DisplayHardwareCard({
   activeDisplay: DisplayNode | null;
 }) {
   const t = useTranslate('editor');
+  const locale = useFormattingLocale();
   return (
     <section>
       <SectionHeading icon={Monitor} title={t('settings.statsSection.displayHardwareTitle')} />
@@ -36,7 +37,7 @@ export function DisplayHardwareCard({
             <div className="text-[10px] text-hs-text-faint uppercase tracking-wider">{t('settings.statsSection.deviceMemoryLabel')}</div>
             <div className="text-xs text-hs-text-secondary mt-0.5 font-mono tabular-nums">
               {displayStatus.browserStats.deviceMemory !== null
-                ? t('settings.statsSection.deviceMemoryGb', { gb: displayStatus.browserStats.deviceMemory })
+                ? t('settings.statsSection.deviceMemoryGb', { gb: formatNumber(displayStatus.browserStats.deviceMemory, { locale }) })
                 : t('settings.statsSection.unknown')}
             </div>
           </div>

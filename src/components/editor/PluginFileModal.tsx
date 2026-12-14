@@ -14,12 +14,16 @@ import { readJson, refusalSentence, HubUnreachableError } from '@/lib/hub-reques
 import { formatBytes } from '@/lib/format-bytes';
 import { compareSemver } from '@/lib/semver';
 import { MAX_PLUGIN_TARBALL_BYTES } from '@/lib/plugin-limits';
-import { useTranslate } from '@/i18n';
+import { usedPluginModuleTypes } from '@/lib/plugin-modules';
+import { useEditorStore } from '@/stores/editor-store';
+import { useFormattingLocale, useTranslate } from '@/i18n';
 import type { InstalledPlugin, PluginPermission, PluginSecretDeclaration } from '@/types/plugins';
 
 interface PluginFileModalProps {
   /** The plugin being updated; leave out to install a new one from a file. */
   plugin?: InstalledPlugin;
+  /** What the person calls the plugin being updated, as its row in the list does (`pluginName`). */
+  name?: string;
   onClose: () => void;
   /** Called after a successful install or update so the parent can refresh. */
   onDone: () => void;
@@ -35,6 +39,8 @@ interface Checked {
   plugin: {
     id: string;
     name: string;
+    /** The manifest's card type, without `plugin:`. */
+    moduleType: string;
     description: string;
     author: string;
     version: string;
@@ -47,7 +53,7 @@ interface Checked {
 
 interface Problem {
   text: string;
-  /** The hub's own reason (what is missing from the file), for the plugin's author. */
+  /** The hub's own reason (what is missing from the file), for the plugin's author: shown with advanced options on. */
   detail?: string;
 }
 
@@ -61,9 +67,10 @@ const isPluginFileName = (name: string) => /\.(tgz|tar\.gz)$/i.test(name);
  * A file the hub turns away leaves the window on the choose step with the
  * reason, ready for another file.
  */
-export default function PluginFileModal({ plugin, onClose, onDone }: PluginFileModalProps) {
+export default function PluginFileModal({ plugin, name, onClose, onDone }: PluginFileModalProps) {
   const t = useTranslate('editor');
   const tCore = useTranslate('core');
+  const locale = useFormattingLocale();
   const updating = plugin !== undefined;
   const inputRef = useRef<HTMLInputElement>(null);
 
@@ -76,6 +83,10 @@ export default function PluginFileModal({ plugin, onClose, onDone }: PluginFileM
 
   const busy = step === 'checking' || step === 'installing';
   const failed = t(updating ? 'externalUpdateModal.updateFailed' : 'installFromUrlModal.installFailed');
+  // The hub's own reason for turning a file away ("manifest.json is missing")
+  // is for the plugin's author and stays in English, like the rest of what
+  // plugin developer mode shows. A household gets the plain sentence alone.
+  const showsAuthorDetail = useEditorStore((s) => s.config?.settings?.advancedMode ?? false);
 
   /** Send the file to the hub. `check` only looks inside it. */
   async function send(file: File, query: Record<string, string>): Promise<Record<string, unknown>> {
@@ -158,10 +169,16 @@ export default function PluginFileModal({ plugin, onClose, onDone }: PluginFileM
     };
   }
 
-  const title = updating ? t('externalUpdateModal.title', { id: plugin.id }) : t('installFromFileModal.title');
+  const title = updating ? t('externalUpdateModal.title', { name: name ?? plugin.id }) : t('installFromFileModal.title');
   const versions = checked ? versionLine(checked) : null;
   // A file that replaces a plugin already here is an update, whichever door it came in by.
   const replaces = updating || checked?.installedVersion != null;
+  // A plugin a restore was waiting for: its cards stayed on the screens and
+  // draw again on their own, so there is nothing to add.
+  const cardsOnScreens = useEditorStore((s) => {
+    const moduleType = checked?.plugin.moduleType;
+    return Boolean(moduleType && s.config && usedPluginModuleTypes(s.config).includes(moduleType));
+  });
 
   return (
     <ModalFrame
@@ -180,7 +197,7 @@ export default function PluginFileModal({ plugin, onClose, onDone }: PluginFileM
               {problem && (
                 <Notice tone="danger" icon={AlertTriangle} role="alert">
                   {problem.text}
-                  {problem.detail && (
+                  {problem.detail && showsAuthorDetail && (
                     <span className="block mt-1 text-xs text-hs-text-muted break-words">{problem.detail}</span>
                   )}
                 </Notice>
@@ -261,7 +278,7 @@ export default function PluginFileModal({ plugin, onClose, onDone }: PluginFileM
               <div className="flex items-center gap-2.5 px-3 py-2 rounded-lg bg-hs-input border border-hs-border-strong">
                 <FileArchive className="w-4 h-4 text-hs-text-muted shrink-0" />
                 <span className="min-w-0 truncate font-mono text-xs text-hs-text-body" title={checked.file.name}>{checked.file.name}</span>
-                <span className="ml-auto shrink-0 text-[11px] text-hs-text-faint">{formatBytes(checked.file.size)}</span>
+                <span className="ml-auto shrink-0 text-[11px] text-hs-text-faint">{formatBytes(checked.file.size, locale)}</span>
                 <button
                   type="button"
                   onClick={() => { setChecked(null); setStep('choose'); }}
@@ -297,7 +314,7 @@ export default function PluginFileModal({ plugin, onClose, onDone }: PluginFileM
             <Notice tone="success" icon={CheckCircle2} role="status">
               {replaces
                 ? t('externalUpdateModal.updatedToVersion', { version: installedVersion })
-                : t('installFromFileModal.installedMessage', { name: checked.plugin.name, version: installedVersion })}
+                : t(cardsOnScreens ? 'installFromFileModal.backOnScreensMessage' : 'installFromFileModal.installedMessage', { name: checked.plugin.name, version: installedVersion })}
             </Notice>
           )}
         </ModalBody>

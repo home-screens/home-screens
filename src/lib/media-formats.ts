@@ -312,6 +312,61 @@ export function sniffImageContentType(head: Uint8Array): string | null {
   return null;
 }
 
+/** How much of a file's start `contentMatchesName` reads: room for an SVG's XML prologue. */
+export const MEDIA_HEAD_BYTES = 16 * 1024;
+
+const ascii = (head: Uint8Array, at: number, length: number) =>
+  String.fromCharCode(...head.subarray(at, at + length));
+
+/** HEIF stills (an iPhone's HEIC photos): a picture format the wall cannot show. */
+const HEIF_BRANDS = new Set(['heic', 'heix', 'hevc', 'hevx', 'heim', 'heis', 'mif1', 'msf1', 'mif2']);
+
+/** Top-level QuickTime atoms an older `.mov` can open with instead of `ftyp`. */
+const QUICKTIME_ATOMS = new Set(['moov', 'mdat', 'wide', 'free', 'skip', 'pnot']);
+
+/**
+ * The XML that may stand before an SVG's root element (byte order mark,
+ * declaration, comments, doctype), then the root itself.
+ */
+const SVG_START_RE = /^﻿?\s*(?:<\?[\s\S]*?\?>\s*|<!--[\s\S]*?-->\s*|<!DOCTYPE[^[>]*(?:\[[\s\S]*?\])?\s*>\s*)*<svg[\s>/]/i;
+
+/**
+ * What a file is by its own first bytes: a raster picture, an SVG drawing, a
+ * video, or null for anything else (text, a document, a HEIC photo).
+ */
+function mediaKindOfContent(head: Uint8Array): 'image' | 'svg' | 'video' | null {
+  if (head.length >= 12 && ascii(head, 4, 4) === 'ftyp') {
+    // An ISO media file: an AVIF picture, a HEIF photo or an MP4 or QuickTime
+    // video, told apart by the brands its first box lists.
+    const boxEnd = Math.min(head.length, new DataView(head.buffer, head.byteOffset).getUint32(0));
+    const brands = [ascii(head, 8, 4)];
+    for (let at = 16; at + 4 <= boxEnd; at += 4) brands.push(ascii(head, at, 4));
+    if (brands.some((brand) => brand === 'avif' || brand === 'avis')) return 'image';
+    if (brands.some((brand) => HEIF_BRANDS.has(brand))) return null;
+    return 'video';
+  }
+  if (head.length >= 8 && QUICKTIME_ATOMS.has(ascii(head, 4, 4))) return 'video';
+  if (head[0] === 0x1a && head[1] === 0x45 && head[2] === 0xdf && head[3] === 0xa3) return 'video';
+  if (sniffImageContentType(head)) return 'image';
+  if (SVG_START_RE.test(new TextDecoder().decode(head))) return 'svg';
+  return null;
+}
+
+/**
+ * Whether a file's first bytes are the kind of thing its name says. A file
+ * that is not a picture or video at all (a text file renamed `.jpg`) would
+ * be kept, then show as a broken tile and a blank wall.
+ *
+ * The kind has to match, not the exact format: browsers read a picture's or
+ * a video's own bytes to draw it, so a WebP a website saved as `.jpg` shows
+ * and is let in. An SVG is the exception, drawn only when the browser is
+ * told it is one, so an `.svg` must be an SVG and nothing else may claim to be.
+ */
+export function contentMatchesName(fileName: string, head: Uint8Array): boolean {
+  const named = /\.svg$/i.test(fileName) ? 'svg' : mediaKindOf(fileName);
+  return named !== null && mediaKindOfContent(head) === named;
+}
+
 /**
  * The media type of a picture the display can show: the one its server
  * declared when that names such a picture, otherwise what its first bytes

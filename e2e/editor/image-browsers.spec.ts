@@ -379,7 +379,7 @@ test.describe('the Image Library in its library-only modes', () => {
     await expect(page.getByRole('heading', { name: 'Pick a folder' })).toBeVisible();
     await expect(page.getByRole('dialog').getByRole('button', { name: 'Delete' })).toHaveCount(0);
     await expect(page.getByRole('tab')).toHaveCount(0);
-    await expect(page.getByText('All pictures & videos').first()).toBeVisible();
+    await expect(page.getByText('Main folder').first()).toBeVisible();
     await expect(page.getByRole('button', { name: 'Upload', exact: true })).toBeVisible();
     await expect(page.locator('img[src*="beach.jpg"]')).toBeVisible();
     await expect(page.locator('[data-media-type="video"]')).toHaveCount(1);

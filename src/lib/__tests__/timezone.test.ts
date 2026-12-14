@@ -217,6 +217,34 @@ describe('formatTimeOfDay', () => {
     expect(bare('nl-NL', '12h', true)).toBe('3');
   });
 
+  it('adds the seconds when asked, in every language, read in the zone', () => {
+    // 15:30:09 in Chicago (UTC-5 in December), saved at 21:30:09 UTC.
+    const at = new Date('2026-12-13T21:30:09Z');
+    const clock = { timezone: 'America/Chicago', seconds: true };
+    const READ: Record<string, [string, string]> = {
+      'en-US': ['15:30:09', '3:30:09 PM'],
+      'de-DE': ['15:30:09', '3:30:09 PM'],
+      'fr-FR': ['15:30:09', '3:30:09 PM'],
+      'es-ES': ['15:30:09', '3:30:09 p. m.'],
+      'nl-NL': ['15:30:09', '3:30:09 p.m.'],
+      'pt-BR': ['15:30:09', '3:30:09 PM'],
+      'da-DK': ['15.30.09', '3.30.09 PM'],
+    };
+    expect(new Set(Object.keys(READ))).toEqual(new Set(LOCALES));
+    for (const [locale, [h24, h12]] of Object.entries(READ)) {
+      expect(formatTimeOfDay(at, { ...clock, locale, timeFormat: '24h' }), locale).toBe(h24);
+      expect(formatTimeOfDay(at, { ...clock, locale, timeFormat: '12h' }), locale).toBe(h12);
+    }
+    // Spanish writes no leading zero on a 24-hour hour, with or without seconds.
+    expect(formatTimeOfDay(new Date('2026-06-08T08:05:09Z'), { timeFormat: '24h', locale: 'es-ES', timezone: 'UTC', seconds: true })).toBe('8:05:09');
+    expect(formatTimeOfDay(at, { ...clock, locale: 'en-US', timeFormat: '12h', pad: true })).toBe('03:30:09 PM');
+    expect(formatTimeOfDay(at, { ...clock, locale: 'en-US', timeFormat: '12h', bare: true })).toBe('3:30:09');
+    // The hour alone stays the hour alone.
+    expect(formatTimeOfDay(at, { ...clock, locale: 'de-DE', timeFormat: '24h', hourOnly: true })).toBe('15 Uhr');
+    // And without the option, the same instant reads to the minute.
+    expect(formatTimeOfDay(at, { timezone: 'America/Chicago', locale: 'en-US', timeFormat: '12h' })).toBe('3:30 PM');
+  });
+
   it('closes up only a two-letter day period in a tight label', () => {
     // A day period longer than two letters keeps its space, since `8vorm.` reads as a typo.
     const at = new Date('2026-06-08T08:05:00Z');

@@ -30,7 +30,7 @@ const ACCEPT_BY_MODE = {
  * library.
  */
 export default function LocalTab({ mode, lib }: { mode: PickerMode; lib: ReturnType<typeof useImageLibrary> }) {
-  const t = useTranslate('editor');
+  const tCore = useTranslate('core');
   const google = useGooglePhotosImport({ folder: lib.selectedDir, onImported: () => lib.refresh() });
   const currentDirInfo = lib.directories.find((d) => d.path === lib.selectedDir);
 
@@ -39,13 +39,9 @@ export default function LocalTab({ mode, lib }: { mode: PickerMode; lib: ReturnT
     : mode === 'pick-video' ? lib.items.filter((i) => i.type === 'video')
       : lib.items;
 
-  // Mode-specific wording: the image picker stays photo-branded, the video
-  // picker video-branded, and the mixed management view says "media".
-  const rootLabel = mode === 'pick-video'
-    ? t('imageBrowserModal.allVideos')
-    : mode === 'manage-directory'
-      ? t('settings.mediaPage.allFolders')
-      : t('imageBrowserModal.allPhotos');
+  // The library's top level, called what the media page and the phone call
+  // it. It holds only the files outside every folder, so it is not "all".
+  const rootLabel = tCore('library.mainFolder');
 
   const rootDirs = lib.directories.filter((d) => d.path !== '' && !d.path.includes('/'));
   const getSubDirs = (parentPath: string) =>
@@ -91,9 +87,8 @@ export default function LocalTab({ mode, lib }: { mode: PickerMode; lib: ReturnT
           loadingImages={lib.loadingImages}
           deletingImage={lib.deletingImage}
           onDeleteItem={lib.handleDeleteImage}
-          // The directories endpoint names the root "All Photos"; override
-          // with the mode label rather than echo its image-centric name.
-          // A folder that doesn't exist yet (calendar-art before its first
+          // The directories endpoint names the root in English; this names
+          // it in the household's words. A folder that doesn't exist yet (calendar-art before its first
           // picture) is still where an upload lands, so it is named, not
           // shown as the top level.
           currentDirName={lib.selectedDir === '' ? rootLabel : currentDirInfo?.name || lib.selectedDir.split('/').pop() || rootLabel}
@@ -155,7 +150,7 @@ function DirectorySidebar({
           <p className="text-xs text-hs-text-faint p-2">{tCore('loading')}</p>
         ) : (
           <>
-            {/* Root (All pictures / All videos / All pictures & videos) */}
+            {/* The top level: the files outside every folder */}
             <DirectoryButton
               name={rootLabel}
               imageCount={showCounts ? directories.find((d) => d.path === '')?.imageCount ?? 0 : null}

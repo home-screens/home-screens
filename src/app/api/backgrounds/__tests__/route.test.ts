@@ -89,6 +89,21 @@ function makePostRequest(
   });
 }
 
+/** A file body that opens the way a real file of `format` does, then carries `marker`. */
+function media(format: 'jpeg' | 'png' | 'gif' | 'webp' | 'avif' | 'mp4' | 'mov' | 'webm', marker = ''): Buffer {
+  const heads = {
+    jpeg: Buffer.from([0xff, 0xd8, 0xff, 0xe0]),
+    png: Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]),
+    gif: Buffer.from('GIF89a'),
+    webp: Buffer.from('RIFF\0\0\0\0WEBPVP8 '),
+    avif: Buffer.from('\0\0\0\x14ftypavif\0\0\0\0mif1'),
+    mp4: Buffer.from('\0\0\0\x14ftypisom\0\0\0\0mp41'),
+    mov: Buffer.from('\0\0\0\x14ftypqt  \0\0\0\0qt  '),
+    webm: Buffer.from([0x1a, 0x45, 0xdf, 0xa3]),
+  };
+  return Buffer.concat([heads[format], Buffer.from(marker)]);
+}
+
 function makeDeleteRequest(body: Record<string, unknown>): NextRequest {
   return new NextRequest('http://localhost/api/backgrounds', {
     method: 'DELETE',
@@ -370,7 +385,7 @@ describe('GET /api/backgrounds library revision', () => {
     // The same library, the same revision.
     expect((await GET(makeGetRequest({ directory: 'trip', media: 'both' }))).headers.get('X-Library-Revision')).toBe(before);
 
-    const upload = await POST(makePostRequest([{ name: 'a.png', type: 'image/png', content: Buffer.from('png') }], 'trip'));
+    const upload = await POST(makePostRequest([{ name: 'a.png', type: 'image/png', content: media('png') }], 'trip'));
     expect(upload.status).toBe(201);
     expect((await GET(makeGetRequest({ directory: 'trip' }))).headers.get('X-Library-Revision')).not.toBe(before);
   });
@@ -596,7 +611,7 @@ describe('POST /api/backgrounds', () => {
         {
           name: 'my photo (1) [final].jpg',
           type: 'image/jpeg',
-          content: Buffer.from('img'),
+          content: media('jpeg'),
         },
       ]),
     );
@@ -613,7 +628,7 @@ describe('POST /api/backgrounds', () => {
 
     const res = await POST(
       makePostRequest([
-        { name: 'sunset.png', type: 'image/png', content: Buffer.from('png-data') },
+        { name: 'sunset.png', type: 'image/png', content: media('png', 'png-data') },
       ]),
     );
     expect(res.status).toBe(201);
@@ -628,8 +643,8 @@ describe('POST /api/backgrounds', () => {
 
     const res = await POST(
       makePostRequest([
-        { name: 'one.jpg', type: 'image/jpeg', content: Buffer.from('a') },
-        { name: 'two.png', type: 'image/png', content: Buffer.from('b') },
+        { name: 'one.jpg', type: 'image/jpeg', content: media('jpeg', 'a') },
+        { name: 'two.png', type: 'image/png', content: media('png', 'b') },
       ]),
     );
     expect(res.status).toBe(201);
@@ -656,7 +671,7 @@ describe('POST /api/backgrounds', () => {
 
   it('actually writes file contents to disk', async () => {
     const { POST } = await getHandlers();
-    const content = Buffer.from('real-jpeg-binary-data');
+    const content = media('jpeg', 'real-jpeg-binary-data');
 
     await POST(
       makePostRequest([
@@ -674,7 +689,7 @@ describe('POST /api/backgrounds', () => {
 
     const res = await POST(
       makePostRequest([
-        { name: 'test.jpg', type: 'image/jpeg', content: Buffer.from('x') },
+        { name: 'test.jpg', type: 'image/jpeg', content: media('jpeg') },
       ]),
     );
     expect(res.status).toBe(201);
@@ -694,10 +709,10 @@ describe('POST /api/backgrounds', () => {
     ];
 
     for (const type of allowedTypes) {
-      const ext = type.split('/')[1];
+      const ext = type.split('/')[1] as 'jpeg' | 'png' | 'webp' | 'gif' | 'avif';
       const res = await POST(
         makePostRequest([
-          { name: `test-${ext}.${ext}`, type, content: Buffer.from('img') },
+          { name: `test-${ext}.${ext}`, type, content: media(ext) },
         ]),
       );
       expect(res.status).toBe(201);
@@ -707,13 +722,13 @@ describe('POST /api/backgrounds', () => {
   it('accepts video MIME types (mp4, webm, quicktime)', async () => {
     const { POST } = await getHandlers();
     const videos = [
-      { name: 'clip.mp4', type: 'video/mp4' },
-      { name: 'clip.webm', type: 'video/webm' },
-      { name: 'clip.mov', type: 'video/quicktime' },
-    ];
+      { name: 'clip.mp4', type: 'video/mp4', format: 'mp4' },
+      { name: 'clip.webm', type: 'video/webm', format: 'webm' },
+      { name: 'clip.mov', type: 'video/quicktime', format: 'mov' },
+    ] as const;
     for (const v of videos) {
       const res = await POST(
-        makePostRequest([{ name: v.name, type: v.type, content: Buffer.from('vid') }]),
+        makePostRequest([{ name: v.name, type: v.type, content: media(v.format) }]),
       );
       expect(res.status).toBe(201);
     }
@@ -723,7 +738,7 @@ describe('POST /api/backgrounds', () => {
     const { POST } = await getHandlers();
     const res = await POST(
       makePostRequest([
-        { name: 'big.mp4', type: 'video/mp4', content: Buffer.alloc(11 * 1024 * 1024) },
+        { name: 'big.mp4', type: 'video/mp4', content: Buffer.concat([media('mp4'), Buffer.alloc(11 * 1024 * 1024)]) },
       ]),
     );
     expect(res.status).toBe(201);
@@ -734,7 +749,7 @@ describe('POST /api/backgrounds', () => {
 
     const res = await POST(
       makePostRequest(
-        [{ name: 'sub.jpg', type: 'image/jpeg', content: Buffer.from('img') }],
+        [{ name: 'sub.jpg', type: 'image/jpeg', content: media('jpeg') }],
         'seasonal',
       ),
     );
@@ -751,7 +766,7 @@ describe('POST /api/backgrounds', () => {
 
     const res = await POST(
       makePostRequest([
-        { name: 'good.jpg', type: 'image/jpeg', content: Buffer.from('ok') },
+        { name: 'good.jpg', type: 'image/jpeg', content: media('jpeg', 'ok') },
         {
           name: 'toobig.jpg',
           type: 'image/jpeg',
@@ -764,6 +779,30 @@ describe('POST /api/backgrounds', () => {
     const files = await fs.readdir(bgsDir);
     expect(files).not.toContain('good.jpg');
   });
+
+  it('refuses a file that is not a picture though it is named and sent as one, keeping nothing', async () => {
+    const { POST } = await getHandlers();
+    const fakes = [
+      { name: 'fake.jpg', type: 'image/jpeg', content: Buffer.from('this is only a text file\n') },
+      // An iPhone photo renamed: a picture, but one the wall cannot show.
+      { name: 'IMG_0001.jpg', type: 'image/jpeg', content: Buffer.from('\0\0\0\x18ftypheic\0\0\0\0mif1heic') },
+      { name: 'drawing.svg', type: 'image/svg+xml', content: Buffer.from('<html><body>not a drawing</body></html>') },
+      { name: 'still.mp4', type: 'video/mp4', content: media('jpeg') },
+    ];
+    for (const fake of fakes) {
+      const res = await POST(makePostRequest([fake]));
+      expect(res.status, fake.name).toBe(400);
+      expect(await res.json(), fake.name).toMatchObject({ code: 'library.badType', params: { name: fake.name } });
+    }
+    expect(await fs.readdir(bgsDir)).toEqual([]);
+  });
+
+  it('takes a picture whose ending names another picture format', async () => {
+    // A WebP a website saved as .jpg: the browser reads the bytes and shows it.
+    const { POST } = await getHandlers();
+    const res = await POST(makePostRequest([{ name: 'saved.jpg', type: 'image/jpeg', content: media('webp') }]));
+    expect(res.status).toBe(201);
+  });
 });
 
 // ─── DELETE endpoint ────────────────────────────────────────────
@@ -771,12 +810,12 @@ describe('POST /api/backgrounds', () => {
 describe('POST /api/backgrounds reserved names', () => {
   it('refuses a top-level upload named like a rotation file, but allows it in a folder', async () => {
     const { POST } = await getHandlers();
-    const rejected = await POST(makePostRequest([{ name: 'rotation-mine.png', type: 'image/png', content: Buffer.from('img') }]));
+    const rejected = await POST(makePostRequest([{ name: 'rotation-mine.png', type: 'image/png', content: media('png') }]));
     expect(rejected.status).toBe(400);
     expect((await rejected.json()).error).toContain('rotation-');
     await expect(fs.access(path.join(bgsDir, 'rotation-mine.png'))).rejects.toThrow();
 
-    const allowed = await POST(makePostRequest([{ name: 'rotation-mine.png', type: 'image/png', content: Buffer.from('img') }], 'trips'));
+    const allowed = await POST(makePostRequest([{ name: 'rotation-mine.png', type: 'image/png', content: media('png') }], 'trips'));
     expect(allowed.status).toBe(201);
   });
 });
@@ -784,24 +823,24 @@ describe('POST /api/backgrounds reserved names', () => {
 describe('POST /api/backgrounds same name', () => {
   it('keeps the file already there and stores the new one under the next free name', async () => {
     const { POST } = await getHandlers();
-    const first = await POST(makePostRequest([{ name: 'red.jpg', type: 'image/jpeg', content: Buffer.from('one') }], 'family'));
+    const first = await POST(makePostRequest([{ name: 'red.jpg', type: 'image/jpeg', content: media('jpeg', 'one') }], 'family'));
     expect(first.status).toBe(201);
-    const second = await POST(makePostRequest([{ name: 'red.jpg', type: 'image/jpeg', content: Buffer.from('two') }], 'family'));
+    const second = await POST(makePostRequest([{ name: 'red.jpg', type: 'image/jpeg', content: media('jpeg', 'two') }], 'family'));
     expect(second.status).toBe(201);
     expect((await second.json()).path).toBe('/api/backgrounds/serve?file=family%2Fred-2.jpg');
-    const third = await POST(makePostRequest([{ name: 'red.jpg', type: 'image/jpeg', content: Buffer.from('three') }], 'family'));
+    const third = await POST(makePostRequest([{ name: 'red.jpg', type: 'image/jpeg', content: media('jpeg', 'three') }], 'family'));
     expect((await third.json()).path).toContain('red-3.jpg');
 
     const folder = path.join(bgsDir, 'family');
-    expect(await fs.readFile(path.join(folder, 'red.jpg'), 'utf8')).toBe('one');
-    expect(await fs.readFile(path.join(folder, 'red-2.jpg'), 'utf8')).toBe('two');
+    expect(await fs.readFile(path.join(folder, 'red.jpg'))).toEqual(media('jpeg', 'one'));
+    expect(await fs.readFile(path.join(folder, 'red-2.jpg'))).toEqual(media('jpeg', 'two'));
   });
 
   it('keeps two same-named files in one batch apart', async () => {
     const { POST } = await getHandlers();
     const res = await POST(makePostRequest([
-      { name: 'a.png', type: 'image/png', content: Buffer.from('1') },
-      { name: 'a.png', type: 'image/png', content: Buffer.from('2') },
+      { name: 'a.png', type: 'image/png', content: media('png', '1') },
+      { name: 'a.png', type: 'image/png', content: media('png', '2') },
     ], 'batch'));
     expect(res.status).toBe(201);
     expect((await fs.readdir(path.join(bgsDir, 'batch'))).sort()).toEqual(['a-2.png', 'a.png']);
@@ -812,8 +851,8 @@ describe('POST /api/backgrounds same name', () => {
     // pairs with the IMG_1234-2.jpg its picture landed as.
     const { POST } = await getHandlers();
     for (let n = 0; n < 2; n++) {
-      await POST(makePostRequest([{ name: 'IMG_1234.jpg', type: 'image/jpeg', content: Buffer.from('still') }], 'live'));
-      await POST(makePostRequest([{ name: 'IMG_1234.live.mov', type: 'video/quicktime', content: Buffer.from('clip') }], 'live'));
+      await POST(makePostRequest([{ name: 'IMG_1234.jpg', type: 'image/jpeg', content: media('jpeg', 'still') }], 'live'));
+      await POST(makePostRequest([{ name: 'IMG_1234.live.mov', type: 'video/quicktime', content: media('mov', 'clip') }], 'live'));
     }
     expect((await fs.readdir(path.join(bgsDir, 'live'))).sort())
       .toEqual(['IMG_1234-2.jpg', 'IMG_1234-2.live.mov', 'IMG_1234.jpg', 'IMG_1234.live.mov']);
@@ -834,10 +873,10 @@ describe('POST /api/backgrounds replace', () => {
     await fs.mkdir(natureDir, { recursive: true });
     await fs.writeFile(path.join(natureDir, 'a.jpg'), 'old');
 
-    const res = await POST(makeReplaceRequest('nature/a.jpg', { name: 'whatever name.JPG', type: 'image/jpeg', content: Buffer.from('new bytes') }));
+    const res = await POST(makeReplaceRequest('nature/a.jpg', { name: 'whatever name.JPG', type: 'image/jpeg', content: media('jpeg', 'new bytes') }));
     expect(res.status).toBe(200);
     expect((await res.json()).path).toBe('/api/backgrounds/serve?file=nature%2Fa.jpg');
-    expect(await fs.readFile(path.join(natureDir, 'a.jpg'), 'utf8')).toBe('new bytes');
+    expect(await fs.readFile(path.join(natureDir, 'a.jpg'))).toEqual(media('jpeg', 'new bytes'));
     // No stray upload under the picked file's name, no temp file left behind.
     expect(await fs.readdir(natureDir)).toEqual(['a.jpg']);
   });
@@ -862,6 +901,9 @@ describe('POST /api/backgrounds replace', () => {
     expect(badType.status).toBe(400);
     const traversal = await POST(makeReplaceRequest('../a.jpg', { name: 'b.jpg', type: 'image/jpeg', content: Buffer.from('new') }));
     expect([400, 404]).toContain(traversal.status);
+    const notAPicture = await POST(makeReplaceRequest('a.jpg', { name: 'b.jpg', type: 'image/jpeg', content: Buffer.from('new') }));
+    expect(notAPicture.status).toBe(400);
+    expect((await notAPicture.json()).code).toBe('library.badType');
     expect(await fs.readFile(path.join(bgsDir, 'a.jpg'), 'utf8')).toBe('old');
   });
 });

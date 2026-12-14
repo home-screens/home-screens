@@ -126,9 +126,9 @@ export function PhotoControls({ controls, position, album, box, enabled, ownSwip
 }
 
 /** The name a photo source gives its pictures on the wall's album line, when it has one. */
-export function photoAlbumName(source: { kind: string; folder?: string; pictures?: string[] } | null | undefined, allPictures: string): string | null {
+export function photoAlbumName(source: { kind: string; folder?: string; pictures?: string[] } | null | undefined, mainFolder: string): string | null {
   if (!source || source.kind !== 'library') return null;
   if (source.pictures?.length) return null;
   const folder = (source.folder ?? '').replace(/\/+$/, '');
-  return folder ? folder.split('/').pop() ?? folder : allPictures;
+  return folder ? folder.split('/').pop() ?? folder : mainFolder;
 }

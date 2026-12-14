@@ -129,6 +129,26 @@ function autoCopy(over: Partial<AutoCopyRestore['summary']> = {}, hasSavedPasswo
   };
 }
 
+/** The next alert stays open until the answer it returns is called. */
+function holdNextAlert(): () => void {
+  let answer: () => void = () => {};
+  mocks.alert.mockImplementationOnce(() => new Promise<void>((resolve) => { answer = resolve; }));
+  return () => answer();
+}
+
+/**
+ * Start `run` and come back once an alert is open, with `run` still waiting
+ * on it. Boxed, since an async function returning the promise would wait for it.
+ */
+async function whileAlertOpen(run: () => Promise<void>): Promise<{ running: Promise<void> }> {
+  let running: Promise<void> = Promise.resolve();
+  await act(async () => {
+    running = run();
+    await vi.waitFor(() => expect(mocks.alert).toHaveBeenCalled());
+  });
+  return { running };
+}
+
 beforeEach(() => {
   vi.clearAllMocks();
   mocks.confirm.mockResolvedValue(true);
@@ -199,6 +219,28 @@ describe('a JSON file', () => {
     expect(posted[1]).toEqual({ ...LOCKED, _passphrase: 'right' });
     expect(result.current.passwordPrompt).toBeNull();
     expect(result.current.finished).toBe(true);
+  });
+
+  it('closes the password window before "Restore finished" opens, after a wrong password then the right one', async () => {
+    const dismiss = holdNextAlert();
+    hub(
+      json({ error: 'wrong', code: 'bad_passphrase' }, 400),
+      json({ restored: { config: true }, credentials: { applied: ['auth'], skipped: [] } }),
+    );
+    await withStubbedLocation(async (assign) => {
+      const { result } = mount();
+      await act(async () => { await result.current.restoreFile(jsonFile(LOCKED)); });
+      await act(async () => { await result.current.submitPassword('guess'); });
+      expect(result.current.passwordPrompt?.error).toBe(restoreWords.wrongPassword);
+
+      const { running } = await whileAlertOpen(() => result.current.submitPassword('right'));
+      // "Restore finished" is open and not yet answered: the window is already gone.
+      expect(mocks.alert).toHaveBeenCalledWith(restoreWords.signInAgain, restoreWords.completeTitle);
+      expect(result.current.passwordPrompt).toBeNull();
+
+      await act(async () => { dismiss(); await running; });
+      expect(assign).toHaveBeenCalledWith('/login');
+    });
   });
 
   it('opens the password window when the hub asks for a password the browser did not expect', async () => {
@@ -378,6 +420,22 @@ describe('a zip staged on the hub', () => {
     await act(async () => { await result.current.restoreWithoutKeys(); });
 
     expect(posted).toEqual([{ _archive: 'staged-1', _withoutKeys: true }]);
+  });
+
+  it('closes the password window before saying what did not come back, with the right password first time', async () => {
+    mocks.stageZipBackup.mockResolvedValue(staged({ hasCredentials: true, credentialsEncrypted: true }));
+    const dismiss = holdNextAlert();
+    hub(json({ restored: { config: true }, missingPictures: 2 }));
+    const { result } = mount();
+    await act(async () => { await result.current.restoreFile(zipFile()); });
+    expect(result.current.passwordPrompt).toEqual({ error: null, canUseSaved: false });
+
+    const { running } = await whileAlertOpen(() => result.current.submitPassword('right'));
+    expect(mocks.alert).toHaveBeenCalledWith(enUSCore.pictureBackup.restoreMissing, restoreWords.completeTitle);
+    expect(result.current.passwordPrompt).toBeNull();
+
+    await act(async () => { dismiss(); await running; });
+    expect(result.current.finished).toBe(true);
   });
 
   it('says the hub out of reach when the file cannot be put there', async () => {

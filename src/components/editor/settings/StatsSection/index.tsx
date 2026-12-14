@@ -17,6 +17,7 @@ import { HardwareCard } from './HardwareCard';
 import { DataDirCard } from './DataDirCard';
 import { ConfigurationCard } from './ConfigurationCard';
 import { ServerCard } from './ServerCard';
+import { DiagnosticsCard } from './DiagnosticsCard';
 import { TelemetryCard } from './TelemetryCard';
 
 export default function StatsSection() {
@@ -108,7 +109,11 @@ export default function StatsSection() {
 
   /* ─── Derived values ──────────────────────── */
 
-  const statusAge = displayStatus ? Date.now() - displayStatus.timestamp : null;
+  // When the hub last heard from the display's browser, on the hub's clock.
+  // A status the hub put together from its Pi's hardware reporter alone has
+  // none: the display has not checked in yet, which is not the same as long
+  // ago.
+  const statusAge = displayStatus?.browserSeen ? Date.now() - displayStatus.browserSeen : null;
   const displayConnected = statusAge !== null && statusAge < 60_000;
   const displayState = displayStatus?.displayState;
 
@@ -165,15 +170,12 @@ export default function StatsSection() {
         <HardwareCard displayStatus={displayStatus} hubHardware={stats.hardware ?? null} />
         <DataDirCard stats={stats} />
         <ConfigurationCard stats={stats} />
-        {advancedMode && (
-          <ServerCard
-            stats={stats}
-            bundleState={bundleState}
-            bundleError={bundleError}
-            onGenerateBundle={runGenerateBundle}
-            onRefresh={loadStats}
-          />
-        )}
+        {advancedMode && <ServerCard stats={stats} onRefresh={loadStats} />}
+        <DiagnosticsCard
+          bundleState={bundleState}
+          bundleError={bundleError}
+          onGenerateBundle={runGenerateBundle}
+        />
         <TelemetryCard
           stats={stats}
           telemetryOn={telemetryOn}

@@ -14,11 +14,12 @@ const PANEL_CLASS = 'mb-4 flex flex-col gap-2.5 rounded-[10px] border border-hs-
 /** The "Save into" folder control both panels share with the upload panel. */
 function SaveInto({ value, onChange, directories }: { value: string; onChange: (folder: string) => void; directories: readonly { path: string }[] }) {
   const t = useTranslate('editor');
+  const tCore = useTranslate('core');
   return (
     <label className="flex items-center gap-2 text-xs text-hs-text-muted">
       {t('settings.mediaPage.saveInto')}
       <select value={value} onChange={(e) => onChange(e.target.value)} className={INPUT_CLASS} data-testid="media-import-folder">
-        <option value="">{t('settings.mediaPage.topLevel')}</option>
+        <option value="">{tCore('library.mainFolder')}</option>
         {directories.map((d) => (
           <option key={d.path} value={d.path}>{d.path}</option>
         ))}
@@ -95,6 +96,7 @@ export function GooglePhotosImportSheet({ initialFolder, directories, onImported
   onImported: () => void;
 }) {
   const t = useTranslate('editor');
+  const tCore = useTranslate('core');
   const [folder, setFolder] = useState(initialFolder);
   const google = useGooglePhotosImport({ folder, onImported });
   return (
@@ -105,7 +107,7 @@ export function GooglePhotosImportSheet({ initialFolder, directories, onImported
       </FieldHint>
       {google.connected && <SaveInto value={folder} onChange={setFolder} directories={directories} />}
       <div><GooglePhotosAction google={google} label={t('photoSources.import.openGoogle')} /></div>
-      <GooglePhotosProgress google={google} folderLabel={folder || t('settings.mediaPage.topLevel')} />
+      <GooglePhotosProgress google={google} folderLabel={folder || tCore('library.mainFolder')} />
       {google.disconnectNote && (
         <p className="text-[11px] leading-relaxed text-hs-text-faint" data-testid="google-still-used">{google.disconnectNote}</p>
       )}

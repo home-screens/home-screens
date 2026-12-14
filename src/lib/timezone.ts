@@ -78,9 +78,82 @@ const CURATED_ZONE_LABELS = new Map(COMMON_TIMEZONES.map((tz) => [tz.value, tz.l
  * A zone in the words the picker shows it: the curated label for common zones
  * ("Mumbai" for Asia/Kolkata), otherwise the id's last segment with spaces
  * ("Los Angeles", "Kiritimati", "UTC" for Etc/UTC).
+ *
+ * With a `locale` other than English, a city the platform names in that
+ * language is used instead ("Sídney", "Nueva York", "Moscou"; see
+ * `localCityName`). The picker and the sentences that name a zone pass the
+ * same locale, so they agree.
  */
-export function timezoneLabel(zone: string): string {
-  return CURATED_ZONE_LABELS.get(zone) ?? zone.split('/').pop()!.replace(/_/g, ' ');
+export function timezoneLabel(zone: string, locale?: string): string {
+  const label = CURATED_ZONE_LABELS.get(zone) ?? zone.split('/').pop()!.replace(/_/g, ' ');
+  if (!locale || /^en\b/i.test(locale) || !isPlaceTimezone(zone)) return label;
+  return localCityName(zone, locale, label) ?? label;
+}
+
+/** A fixed day to read zone names on, so a name never changes with the season. */
+const ZONE_NAME_DAY = Date.UTC(2025, 0, 15);
+/** A zone whose city is written the same in every shipped language, to read the pattern around a city from. */
+const PATTERN_ZONE = 'Australia/Melbourne';
+const PATTERN_CITY = 'Melbourne';
+/** English that names a zone by its city where its country has several zones ("Chicago Time"); en-US says "CT". */
+const CITY_CHECK_LOCALE = 'en-GB';
+
+const cityPatterns = new Map<string, readonly [string, string] | null>();
+const localCities = new Map<string, string | null>();
+
+function genericZoneName(zone: string, locale: string): string | null {
+  try {
+    return new Intl.DateTimeFormat(locale, { timeZone: zone, timeZoneName: 'shortGeneric' })
+      .formatToParts(ZONE_NAME_DAY)
+      .find((part) => part.type === 'timeZoneName')?.value ?? null;
+  } catch {
+    // An unknown zone id, or a browser without `shortGeneric` (older than Chromium 95).
+    return null;
+  }
+}
+
+/** The words a language puts around a city in a zone name: ["hora de ", ""], ["", " (Ortszeit)"]. */
+function cityPattern(locale: string): readonly [string, string] | null {
+  if (!cityPatterns.has(locale)) {
+    const name = genericZoneName(PATTERN_ZONE, locale);
+    const at = name?.indexOf(PATTERN_CITY) ?? -1;
+    cityPatterns.set(locale, name && at >= 0 ? [name.slice(0, at), name.slice(at + PATTERN_CITY.length)] : null);
+  }
+  return cityPatterns.get(locale) ?? null;
+}
+
+/** The place inside a zone's name in `locale` ("Sídney" from "hora de Sídney"), or null when the name is not built around one. */
+function placeInZoneName(zone: string, locale: string): string | null {
+  const pattern = cityPattern(locale);
+  const name = pattern && genericZoneName(zone, locale);
+  if (!pattern || !name) return null;
+  const [before, after] = pattern;
+  if (name.length <= before.length + after.length || !name.startsWith(before) || !name.endsWith(after)) return null;
+  return name.slice(before.length, name.length - after.length).trim() || null;
+}
+
+const foldName = (name: string) => name.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase();
+
+/**
+ * The zone's city in `locale`, where the platform (CLDR through Intl) names
+ * it there; null where it does not.
+ *
+ * Intl has no list of city names. It names a zone after its city only where
+ * the city's country has several zones ("hora de Chicago", "heure : Sydney");
+ * a country with one zone is named after the country ("heure : Royaume-Uni"
+ * for London), and that cannot stand where a sentence puts a city ("l'heure
+ * de {place}"). So a name counts as a city only when the English one is the
+ * city `label` already says; London keeps its label.
+ */
+function localCityName(zone: string, locale: string, label: string): string | null {
+  const key = `${locale}|${zone}`;
+  if (!localCities.has(key)) {
+    const english = placeInZoneName(zone, CITY_CHECK_LOCALE);
+    const idCity = zone.split('/').pop()!.replace(/_/g, ' ');
+    const isCity = english !== null && (foldName(english) === foldName(idCity) || foldName(english) === foldName(label));
+    localCities.set(key, isCity ? placeInZoneName(zone, locale) : null);
+  }
+  return localCities.get(key) ?? null;
 }
 
 /**
@@ -434,9 +507,15 @@ export interface TimeOfDayFormat {
    * caller adds its own short day period.
    */
   bare?: boolean;
+  /**
+   * With the seconds (`8:05:09 AM`, `08:05:09`, Danish `08.05.09`), for two
+   * moments in one list that would otherwise read the same, such as two
+   * backups saved in one minute. Not with `hourOnly`, which it is ignored beside.
+   */
+  seconds?: boolean;
 }
 
-type TimeOfDayShape = '24h' | '12h' | '12h-pad' | '24h-hour' | '12h-hour' | '12h-pad-hour';
+type TimeOfDayShape = '24h' | '12h' | '12h-pad' | '24h-hour' | '12h-hour' | '12h-pad-hour' | '24h-sec' | '12h-sec' | '12h-pad-sec';
 
 /**
  * The Intl options for each way `formatTimeOfDay` writes a time. They read a
@@ -458,6 +537,10 @@ const TIME_OF_DAY_OPTIONS: Record<TimeOfDayShape, Intl.DateTimeFormatOptions> = 
   '24h-hour': { hour: 'numeric', hourCycle: 'h23' },
   '12h-hour': { hour: 'numeric', hour12: true },
   '12h-pad-hour': { hour: '2-digit', hour12: true },
+  // The medium style is the short one with the seconds added, in every language.
+  '24h-sec': { timeStyle: 'medium', hourCycle: 'h23' },
+  '12h-sec': { hour: 'numeric', minute: '2-digit', second: '2-digit', hour12: true },
+  '12h-pad-sec': { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: true },
 };
 
 // Building a formatter is the slow half of Intl, and a wall formats times
@@ -505,23 +588,26 @@ function timeOfDayFormatter(shape: TimeOfDayShape, locale: string): Intl.DateTim
  */
 export function formatTimeOfDay(
   instant: Date,
-  { timeFormat, locale, timezone, pad = false, hourOnly = false, bare = false }: TimeOfDayFormat,
+  { timeFormat, locale, timezone, pad = false, hourOnly = false, bare = false, seconds = false }: TimeOfDayFormat,
 ): string {
   if (isNaN(instant.getTime())) return NO_VALUE;
   const { minuteOfDay } = wallClockParts(instant, timezone);
-  const probe = new Date(minuteOfDay * 60_000);
+  const withSeconds = seconds && !hourOnly;
+  // Every zone's offset is whole minutes, so the seconds are the instant's own.
+  const probe = new Date(minuteOfDay * 60_000 + (withSeconds ? instant.getUTCSeconds() * 1000 : 0));
+  const tail = hourOnly ? '-hour' : withSeconds ? '-sec' : '';
   const shape: TimeOfDayShape = timeFormat === '24h'
-    ? (hourOnly ? '24h-hour' : '24h')
-    : `12h${pad ? '-pad' : ''}${hourOnly ? '-hour' : ''}` as TimeOfDayShape;
+    ? `24h${tail}` as TimeOfDayShape
+    : `12h${pad ? '-pad' : ''}${tail}` as TimeOfDayShape;
   const formatter = timeOfDayFormatter(shape, locale);
   const text = bare ? numbersOnly(formatter.formatToParts(probe)) : formatter.format(probe);
   return text.replace(/[\u00a0\u202f]/g, ' ');
 }
 
-/** The hour through the minute, with whatever the language puts between them (`8:05`, `8.05`, `8 h 05`). */
+/** The hour through the minute (or second), with whatever the language puts between them (`8:05`, `8.05`, `8 h 05`). */
 function numbersOnly(parts: Intl.DateTimeFormatPart[]): string {
   const first = parts.findIndex((part) => part.type === 'hour');
-  const last = parts.findLastIndex((part) => part.type === 'hour' || part.type === 'minute');
+  const last = parts.findLastIndex((part) => part.type === 'hour' || part.type === 'minute' || part.type === 'second');
   return parts.slice(first, last + 1).map((part) => part.value).join('');
 }
 

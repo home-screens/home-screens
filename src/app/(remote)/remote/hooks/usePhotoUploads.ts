@@ -179,7 +179,10 @@ export function usePhotoUploads(onAdded: () => void) {
           } else {
             failures.push({
               name,
-              problem: result.status === 413 ? (kind === 'video' ? 'tooBigVideo' : 'tooBigPhoto') : 'failed',
+              problem: result.status === 413 ? (kind === 'video' ? 'tooBigVideo' : 'tooBigPhoto')
+                // Named like a photo, but its own bytes say it is not one.
+                : result.code === 'library.badType' ? 'notMedia'
+                  : 'failed',
             });
           }
         } catch (err) {

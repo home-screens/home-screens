@@ -9,8 +9,11 @@
  * request, streamed to disk), its central directory is read once to pull out
  * the bundle and list the picture entries, and the restore then streams each
  * picture out of it. The staged file is removed when the restore finishes,
- * whatever the outcome, and anything older than a quarter of an hour is
- * swept on the next upload (a phone that lost Wi-Fi between the two calls).
+ * whatever the outcome, except a refusal about its saved keys, which the
+ * editor answers by posting it again (`keepStagedArchive`). Anything older
+ * than a quarter of an hour is swept on the next upload, or once it has gone
+ * stale if no upload comes (a phone that lost Wi-Fi between the two calls, a
+ * password window closed and walked away from).
  */
 
 import { ZipArchive } from 'archiver';
@@ -93,6 +96,29 @@ export async function sweepStagedArchives(keep?: string): Promise<void> {
   }));
 }
 
+let staleSweep: ReturnType<typeof setTimeout> | null = null;
+
+/** Sweep once the newest staged archive would be stale, so none waits for another upload to go. */
+function sweepWhenStale(): void {
+  if (staleSweep) clearTimeout(staleSweep);
+  staleSweep = setTimeout(() => {
+    staleSweep = null;
+    void sweepStagedArchives().catch(() => {});
+  }, STAGED_ARCHIVE_TTL_MS + 60_000);
+  staleSweep.unref?.();
+}
+
+/**
+ * Keep a staged archive for another try after a refusal about its saved
+ * keys: its quarter of an hour starts again from now, and it is swept after
+ * that if nobody comes back for it.
+ */
+export async function keepStagedArchive(file: string): Promise<void> {
+  const now = new Date();
+  await fs.utimes(file, now, now).catch(() => {});
+  sweepWhenStale();
+}
+
 /**
  * Stream a request body to a new staged archive, capped at `maxBytes`, and
  * answer its id. The bytes land under a `.part` name and take the `.zip`
@@ -119,6 +145,7 @@ export async function stageRestoreArchive(body: ReadableStream<Uint8Array> | nul
     await fs.rm(part, { force: true }).catch(() => {});
     throw err;
   }
+  sweepWhenStale();
   return id;
 }
 

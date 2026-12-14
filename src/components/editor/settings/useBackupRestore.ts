@@ -186,6 +186,10 @@ export function useBackupRestore({ onRestored }: Options): BackupRestore {
     } finally {
       setBusy(false);
     }
+    // The hub has restored it, so the password window has done its job: it
+    // closes now, before "Restore finished" or the sign-in message opens,
+    // rather than staying behind them with its buttons live.
+    setPending(null);
 
     // Deliberately outside the block above. Everything past this point has
     // already been committed on the server, so a failure here is a reload

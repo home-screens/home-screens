@@ -6,6 +6,7 @@ import { useTranslate } from '@/i18n';
 import Button from '@/components/ui/Button';
 import { refusalKey } from '@/lib/hub-request';
 import { useRemoteConfigWatch } from '@/hooks/useRemoteConfigWatch';
+import { isOneWallHome } from '@/lib/one-wall-home';
 
 /**
  * The two buttons that settle a save conflict. Shared by the editor toolbar
@@ -47,12 +48,13 @@ export default function SaveStatus() {
   const saveConfig = useEditorStore((s) => s.saveConfig);
   const loadConfig = useEditorStore((s) => s.loadConfig);
   const remoteChanged = useRemoteConfigWatch();
-  // With more than one display registered, "Saved" alone never said which
-  // display the edit landed on: the two displays' screens are both called
-  // "Screen 1".
+  // A home with displays of its own names the one the edit landed on:
+  // "Saved" alone never said which, and two displays' screens are both
+  // called "Screen 1". Settings speaks the same way (`isOneWallHome`), so
+  // a home whose list keeps only Main display hears about it here too.
   const displayName = useEditorStore((s) => {
-    const displays = s.config?.displays ?? [];
-    if (displays.length < 2) return null;
+    const displays = s.config?.displays;
+    if (isOneWallHome(displays) || !displays) return null;
     return (displays.find((d) => d.id === s.selectedDisplayId) ?? displays[0]).name;
   });
 
@@ -114,7 +116,8 @@ export default function SaveStatus() {
           </>
         ) : (
           // One wall: say the change is on its way there, so nobody learns
-          // from the family that a half-made card is already showing.
+          // from the family that a half-made card is already showing. The
+          // editor does not know whether the wall is on, so it says "if".
           <>
             <span className="hidden whitespace-nowrap text-xs text-hs-success 2xl:inline">
               {t('page.toolbar.savedOnWall')}

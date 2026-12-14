@@ -28,7 +28,8 @@ export const PATCH = withAuth(async (request: NextRequest, ctx: RouteContext) =>
 /** DELETE /api/todo/lists/[listId]: remove the list and everything on it. */
 export const DELETE = withAuth(async (_request: NextRequest, ctx: RouteContext) => {
   const { listId } = await ctx.params;
+  const remove = () => todoWrite((data) => deleteList(data, listId));
   // Everything on the list goes with it, so the hub keeps a copy first.
-  if ((await readTodoData()).lists.some((list) => list.id === listId)) await saveCopyBeforeRemoval('list');
-  return todoWrite((data) => deleteList(data, listId));
+  if ((await readTodoData()).lists.some((list) => list.id === listId)) return saveCopyBeforeRemoval('list', remove);
+  return remove();
 }, 'Failed to delete the list');

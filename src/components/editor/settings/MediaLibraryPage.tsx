@@ -8,7 +8,7 @@ import { editorFetch } from '@/lib/editor-fetch';
 import { useEditorStore } from '@/stores/editor-store';
 import Button from '@/components/ui/Button';
 import SegmentedControl from '@/components/ui/SegmentedControl';
-import { useTranslate } from '@/i18n';
+import { useFormattingLocale, useTranslate } from '@/i18n';
 import { MEDIA_SORTERS, type MediaInventory, type MediaInventoryItem, type MediaSortKey } from '@/lib/media-inventory';
 import { isRotatingBackgroundUse, removalBlocksByFile, type MediaUse, type MediaUseKind } from '@/lib/media-usage';
 import { TILE_THUMBNAIL_WIDTH, extensionOf, fileNameOf, folderOf, serveUrlFor, typeTagOf } from '@/lib/media-paths';
@@ -70,6 +70,7 @@ export default function MediaLibraryPage() {
   const t = useTranslate('editor');
   // The hub's reasons for refusing a move or a folder change, shared with the phone.
   const tCore = useTranslate('core');
+  const locale = useFormattingLocale();
   const router = useRouter();
   const [inventory, setInventory] = useState<MediaInventory | null>(null);
   const [loadFailed, setLoadFailed] = useState(false);
@@ -257,8 +258,8 @@ export default function MediaLibraryPage() {
 
   const storageLine = storage
     ? (storage.freeBytes != null
-      ? t('settings.mediaPage.storage', { size: formatBytes(storage.bytes), free: formatBytes(storage.freeBytes) })
-      : t('settings.mediaPage.storageNoFree', { size: formatBytes(storage.bytes) }))
+      ? t('settings.mediaPage.storage', { size: formatBytes(storage.bytes, locale), free: formatBytes(storage.freeBytes, locale) })
+      : t('settings.mediaPage.storageNoFree', { size: formatBytes(storage.bytes, locale) }))
     : '';
 
   return (
@@ -309,7 +310,7 @@ export default function MediaLibraryPage() {
           className={clsx(SETTINGS_INPUT_SM_CLASS, 'disabled:opacity-50')}
         >
           <option value="">{t('settings.mediaPage.moveTo')}</option>
-          <option value={TOP_LEVEL_OPTION}>{t('settings.mediaPage.topLevel')}</option>
+          <option value={TOP_LEVEL_OPTION}>{tCore('library.mainFolder')}</option>
           {directories.map((d) => (
             <option key={d.path} value={d.path}>{d.path}</option>
           ))}
@@ -411,7 +412,7 @@ export default function MediaLibraryPage() {
               data-upload-directory=""
               className={SETTINGS_INPUT_SM_CLASS}
             >
-              <option value="">{t('settings.mediaPage.topLevel')}</option>
+              <option value="">{tCore('library.mainFolder')}</option>
               {directories.map((d) => (
                 <option key={d.path} value={d.path}>{d.path}</option>
               ))}
@@ -454,7 +455,7 @@ export default function MediaLibraryPage() {
             aria-pressed={folder === 'all'}
             onClick={() => setFolder('all')}
             data-testid="media-chip-all"
-            title={formatBytes(bytesIn('all'))}
+            title={formatBytes(bytesIn('all'), locale)}
             className={chipClass(folder === 'all')}
           >
             {t('settings.mediaPage.allFolders')}
@@ -465,10 +466,10 @@ export default function MediaLibraryPage() {
             aria-pressed={folder === ''}
             onClick={() => setFolder('')}
             data-testid="media-chip-root"
-            title={formatBytes(bytesIn(''))}
+            title={formatBytes(bytesIn(''), locale)}
             className={chipClass(folder === '')}
           >
-            {t('settings.mediaPage.topLevel')}
+            {tCore('library.mainFolder')}
             <span className="ml-1 font-medium text-hs-text-faint" data-count="">{countIn('')}</span>
           </button>
           {directories.map((d) => (
@@ -478,7 +479,7 @@ export default function MediaLibraryPage() {
               aria-pressed={folder === d.path}
               onClick={() => setFolder(d.path)}
               data-testid={`media-chip-${d.path}`}
-              title={formatBytes(bytesIn(d.path))}
+              title={formatBytes(bytesIn(d.path), locale)}
               className={chipClass(folder === d.path)}
             >
               {d.path}
@@ -714,7 +715,7 @@ export default function MediaLibraryPage() {
                   <span className="flex items-center gap-1.5 text-[10.5px] text-hs-text-muted">
                     <span className="truncate">
                       {item.width != null && item.height != null && `${item.width}×${item.height} · `}
-                      <span className="font-semibold">{formatBytes(item.bytes)}</span>
+                      <span className="font-semibold">{formatBytes(item.bytes, locale)}</span>
                     </span>
                     <span
                       className="ml-auto shrink-0 rounded border border-hs-border-strong px-1 font-mono text-[9px] font-bold tracking-wide text-hs-text-faint"

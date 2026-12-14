@@ -6,7 +6,7 @@ import { formatUptime } from '@/lib/time-format';
 import { editorFetch } from '@/lib/editor-fetch';
 import { HubUnreachableError, refusalSentence } from '@/lib/hub-request';
 import { settingsPlaceText } from '@/lib/settings-route';
-import { useTranslate } from '@/i18n';
+import { useFormattingLocale, useTranslate } from '@/i18n';
 import type { SystemStats } from '@/lib/system-stats-types';
 import ConfirmSheet from './ConfirmSheet';
 import FormOverlay from './FormOverlay';
@@ -121,6 +121,7 @@ function PowerRow({
 export default function SettingsSheet({ open, onClose, onBackup, backupBusy, backupIconsLeftOut = false, backupPicturesLeftOut = false, backupPluginsLeftOut = [], onPowerAction }: SettingsSheetProps) {
   const t = useTranslate('remote');
   const tCore = useTranslate('core');
+  const locale = useFormattingLocale();
   const [familyOpen, setFamilyOpen] = useState(false);
   const [iconsOpen, setIconsOpen] = useState(false);
   const { icons } = useCustomIcons();
@@ -389,10 +390,15 @@ export default function SettingsSheet({ open, onClose, onBackup, backupBusy, bac
             <p className="text-sm text-hs-danger text-center py-4">{error}</p>
           ) : stats ? (
             <div className="space-y-0">
-              <div className="flex justify-between text-[13px] py-1.5">
-                <span className="text-hs-text-muted">{t('settingsSheet.system.hostLabel')}</span>
-                <span className="text-hs-text-primary font-medium">{stats.os.hostname}</span>
-              </div>
+              {/* An install that does not own its computer's name (a container)
+                  sees only a name of its own, like a random container id,
+                  which is not what the home network calls the computer. */}
+              {stats.capabilities?.systemSettings !== false && (
+                <div className="flex justify-between text-[13px] py-1.5">
+                  <span className="text-hs-text-muted">{t('settingsSheet.system.hostLabel')}</span>
+                  <span className="text-hs-text-primary font-medium">{stats.os.hostname}</span>
+                </div>
+              )}
               <div className="flex justify-between text-[13px] py-1.5 mb-2">
                 <span className="text-hs-text-muted">{t('settingsSheet.system.uptimeLabel')}</span>
                 <span className="text-hs-text-primary font-medium">{formatUptime(stats.os.uptime)}</span>
@@ -457,7 +463,7 @@ export default function SettingsSheet({ open, onClose, onBackup, backupBusy, bac
               onChange={(next) => { setIncludeIcons(next); setIncludeCustomIcons(next); }}
               label={tCore('customIcons.backup.include')}
               description={includeIcons
-                ? tCore('customIcons.backup.adds', { size: formatIconBytes(iconSummary.bytes) })
+                ? tCore('customIcons.backup.adds', { size: formatIconBytes(iconSummary.bytes, locale) })
                 : tCore('customIcons.backup.leftOutWhenOff')}
               // In line with the rows' words, past the space their icons take.
               style={{ minHeight: 52, padding: '12px 0 12px 48px' }}
@@ -479,7 +485,7 @@ export default function SettingsSheet({ open, onClose, onBackup, backupBusy, bac
                 <div className={`text-xs mt-0.5 ${pictureChoice === 'off' ? 'text-hs-text-faint' : 'text-hs-accent-hover'}`}>
                   {pictureChoice === 'off'
                     ? tCore('pictureBackup.phoneOff')
-                    : `${tCore(pictureChoice === 'used' ? 'pictureBackup.phoneUsed' : 'pictureBackup.phoneAll')} · ${formatIconBytes(pictureSummary[pictureChoice].bytes)}`}
+                    : `${tCore(pictureChoice === 'used' ? 'pictureBackup.phoneUsed' : 'pictureBackup.phoneAll')} · ${formatIconBytes(pictureSummary[pictureChoice].bytes, locale)}`}
                 </div>
               </div>
               <ChevronRight className="w-4 h-4 text-hs-text-faint shrink-0" strokeWidth={2} aria-hidden="true" />
@@ -643,7 +649,7 @@ export default function SettingsSheet({ open, onClose, onBackup, backupBusy, bac
           description={[
             t('settingsSheet.data.restore.confirmingDescription'),
             restoreLacksIconsRef.current && tCore('customIcons.backup.restoreNoIcons'),
-            restorePicturesRef.current && tCore('pictureBackup.restoreConfirm', { count: restorePicturesRef.current.count, size: formatIconBytes(restorePicturesRef.current.bytes) }),
+            restorePicturesRef.current && tCore('pictureBackup.restoreConfirm', { count: restorePicturesRef.current.count, size: formatIconBytes(restorePicturesRef.current.bytes, locale) }),
           ].filter(Boolean).join(' ')}
           confirmLabel={t('settingsSheet.data.restore.confirmButton')}
           onConfirm={() => void handleRestoreConfirm()}

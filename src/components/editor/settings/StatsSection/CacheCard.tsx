@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { Database } from 'lucide-react';
-import { useTranslate } from '@/i18n';
+import { formatNumber, useFormattingLocale, useTranslate } from '@/i18n';
 import { formatAge } from '@/lib/time-format';
 import type { CacheStats } from '@/lib/display-cache';
 import type { DisplayNode } from '@/types/config';
@@ -25,6 +25,7 @@ export function CacheCard({
   activeDisplay: DisplayNode | null;
 }) {
   const t = useTranslate('editor');
+  const locale = useFormattingLocale();
   const [showCacheDetails, setShowCacheDetails] = useState(false);
 
   // Guard against malformed cacheStats from older display clients.
@@ -65,11 +66,11 @@ export function CacheCard({
                 hitRateColor === 'success' ? 'text-hs-success' :
                 hitRateColor === 'warning' ? 'text-hs-warning-ink' : 'text-hs-danger'
               }`}>
-                {hitRate > 0 ? hitRate.toFixed(1) : NO_VALUE}
+                {hitRate > 0 ? formatNumber(hitRate, { locale, minimumFractionDigits: 1, maximumFractionDigits: 1 }) : NO_VALUE}
                 {hitRate > 0 && <span className="text-hs-text-faint text-lg">%</span>}
               </div>
               <div className="text-[11px] text-hs-text-faint mt-1.5 font-mono tabular-nums">
-                {cacheStats.hits.toLocaleString()} / {(cacheStats.hits + cacheStats.misses).toLocaleString()}
+                {formatNumber(cacheStats.hits, { locale })} / {formatNumber(cacheStats.hits + cacheStats.misses, { locale })}
               </div>
             </div>
             {/* Mini stats: 1 col on phones, 2 cols once there's room. gap-x-2

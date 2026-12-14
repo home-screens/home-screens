@@ -8,9 +8,30 @@ import {
   type SettingsState,
 } from '@/lib/settings-form';
 import type { GlobalSettings } from '@/types/config';
+import type { SaveErrorKind } from '@/stores/editor-slices/types';
+import { refusalKey } from '@/lib/hub-request';
+import { useTranslate } from '@/i18n';
 import { logger } from '@/lib/logger';
 
 const log = logger('useSettingsAutosave');
+
+/**
+ * The `core` dictionary key for a Settings page's "that didn't save" line,
+ * from the store's last save failure. A storage refusal (the hub cannot write
+ * at all, or the settings were saved by a newer version) is not fixed by
+ * trying again, so it names the problem in the same words as the editor's
+ * toolbar and the storage notice; anything else asks for another try.
+ */
+function settingsSaveFailedKey(kind: SaveErrorKind | null, error: string | null): string {
+  return kind === 'storage' && error ? refusalKey(error) : 'refusals.saveFailed';
+}
+
+/** `settingsSaveFailedKey` for the store's last failure, in the household's language. */
+export function useSettingsSaveFailedText(): string {
+  const tCore = useTranslate('core');
+  const key = useEditorStore((s) => settingsSaveFailedKey(s.saveErrorKind, s.saveError));
+  return tCore(key);
+}
 
 /** Stable empty set so the "nothing just saved" state keeps one identity. */
 const EMPTY_FIELD_IDS: ReadonlySet<string> = new Set<string>();

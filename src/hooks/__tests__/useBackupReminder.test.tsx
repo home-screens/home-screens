@@ -188,6 +188,40 @@ describe('useBackupReminder with automatic backups', () => {
   });
 });
 
+describe('useBackupReminder on a hub with no backup yet', () => {
+  /** A hub that answers the reminder's posts the way the route does. */
+  function freshHub(state: Record<string, unknown>) {
+    return vi.fn((url: string, init?: RequestInit) => {
+      if (url === '/api/backup/reminder' && init?.method === 'POST') {
+        const { action } = JSON.parse(String(init.body));
+        if (action === 'start-counting' && !state.lastBackupDate && !state.reminderStartedDate) {
+          state = { ...state, reminderStartedDate: new Date().toISOString() };
+        }
+        return Promise.resolve(new Response(JSON.stringify(state)));
+      }
+      return Promise.resolve(new Response(JSON.stringify(state)));
+    });
+  }
+
+  it('starts counting rather than recording a backup, and stays quiet', async () => {
+    const fetchFn = freshHub({ lastBackupDate: null, lastDismissedDate: null });
+    const { result } = renderHook(() => useBackupReminder({ enabled: true, intervalDays: 7, fetchFn }));
+    await waitFor(() => expect(fetchFn).toHaveBeenCalledWith('/api/backup/reminder', expect.objectContaining({ method: 'POST' })));
+    const posted = fetchFn.mock.calls.filter(([, init]) => init?.method === 'POST').map(([, init]) => JSON.parse(String(init!.body)).action);
+    expect(posted).toEqual(['start-counting']);
+    await act(async () => {});
+    expect(result.current.shouldShow).toBe(false);
+  });
+
+  it('reminds once the interval has passed since it began counting', async () => {
+    const fetchFn = freshHub({ lastBackupDate: null, lastDismissedDate: null, reminderStartedDate: staleBackupDate() });
+    const { result } = renderHook(() => useBackupReminder({ enabled: true, intervalDays: 7, fetchFn }));
+    await waitFor(() => expect(result.current.shouldShow).toBe(true));
+    expect(result.current.daysSinceBackup).toBe(30);
+    expect(fetchFn.mock.calls.some(([, init]) => init?.method === 'POST')).toBe(false);
+  });
+});
+
 describe('useBackupReminder when a backup is saved elsewhere on the page', () => {
   it('goes at once, rather than at its next hourly look', async () => {
     let last = staleBackupDate();

@@ -1,7 +1,7 @@
 'use client';
 
 import { Monitor } from 'lucide-react';
-import { useTranslate } from '@/i18n';
+import { formatNumber, useFormattingLocale, useTranslate } from '@/i18n';
 import { formatAge } from '@/lib/time-format';
 import type { DisplayNode } from '@/types/config';
 import type { DisplayStatus } from '@/lib/display-commands';
@@ -44,6 +44,7 @@ export function DisplayCard({
   activeDisplay,
 }: DisplayCardProps) {
   const t = useTranslate('editor');
+  const locale = useFormattingLocale();
   return (
     <div className="md:col-span-2 rounded-xl bg-hs-panel border border-hs-border-strong p-4 min-w-0 overflow-hidden">
       {/* flex-wrap so the status pill can drop to its own line instead of
@@ -82,10 +83,16 @@ export function DisplayCard({
         <div className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-5 gap-y-1.5 text-xs">
           <div className="text-hs-text-faint">{t('settings.statsSection.screen')}</div>
           <div className="text-hs-text-body truncate">
-            {displayStatus.currentScreen.name}
-            <span className="text-hs-text-faint ml-1">
-              {t('settings.statsSection.indexOf', { index: displayStatus.currentScreen.index + 1, total: displayStatus.screenCount })}
-            </span>
+            {displayStatus.screenCount > 0 ? (
+              <>
+                {displayStatus.currentScreen.name}
+                <span className="text-hs-text-faint ml-1">
+                  {t('settings.statsSection.indexOf', { index: displayStatus.currentScreen.index + 1, total: displayStatus.screenCount })}
+                </span>
+              </>
+            ) : (
+              <span className="text-hs-text-faint">{t('settings.statsSection.noScreensYet')}</span>
+            )}
           </div>
 
           {displayStatus.activeProfile && (
@@ -99,7 +106,7 @@ export function DisplayCard({
             <>
               <div className="text-hs-text-faint">{t('settings.statsSection.viewport')}</div>
               <div className="text-hs-text-secondary font-mono tabular-nums whitespace-nowrap truncate">
-                {displayStatus.browserStats.viewportWidth}×{displayStatus.browserStats.viewportHeight} @ {displayStatus.browserStats.devicePixelRatio}×
+                {displayStatus.browserStats.viewportWidth}×{displayStatus.browserStats.viewportHeight} @ {formatNumber(displayStatus.browserStats.devicePixelRatio, { locale })}×
               </div>
 
               <div className="text-hs-text-faint">{t('settings.statsSection.browser')}</div>
@@ -125,7 +132,15 @@ export function DisplayCard({
         // The hub has heard from this wall, just not lately: when it was last
         // here and what to check, rather than first-setup advice.
         <p className="text-xs text-hs-text-muted" data-testid="display-last-seen">
-          {t('settings.statsSection.lastSeenAway', { age: formatAge(statusAge), screen: displayStatus.currentScreen.name })}
+          {displayStatus.currentScreen.name
+            ? t('settings.statsSection.lastSeenAway', { age: formatAge(statusAge), screen: displayStatus.currentScreen.name })
+            : t('settings.statsSection.lastSeenAwayNoScreen', { age: formatAge(statusAge) })}
+        </p>
+      ) : displayStatus ? (
+        // Something under this display's name reports (its Pi's hardware
+        // reporter, say), but the wall itself never has.
+        <p className="text-xs text-hs-text-muted" data-testid="display-not-heard">
+          {t('settings.statsSection.notHeardYet')}
         </p>
       ) : (
         <p className="text-xs text-hs-text-faint">

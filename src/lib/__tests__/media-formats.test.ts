@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { LIVE_COMPANION_RE, clipIndex, companionsLast, liveUploadPairing, picturesWithClips, unpairedLiveClips, extensionForContentType, liveCompanionsFor, mediaKindOf, pictureContentType, sniffImageContentType } from '@/lib/media-formats';
+import { LIVE_COMPANION_RE, MEDIA_HEAD_BYTES, clipIndex, companionsLast, contentMatchesName, liveUploadPairing, picturesWithClips, unpairedLiveClips, extensionForContentType, liveCompanionsFor, mediaKindOf, pictureContentType, sniffImageContentType } from '@/lib/media-formats';
 
 describe('extensionForContentType', () => {
   it.each([
@@ -60,6 +60,95 @@ describe('sniffImageContentType', () => {
     expect(sniffImageContentType(bytes('<svg xmlns='))).toBeNull();
     expect(sniffImageContentType(bytes([0xff, 0xd8]))).toBeNull();
     expect(sniffImageContentType(new Uint8Array())).toBeNull();
+  });
+});
+
+describe('contentMatchesName', () => {
+  const bytes = (...parts: Array<number[] | string>) => new Uint8Array(
+    parts.flatMap((part) => (typeof part === 'string' ? [...part].map((char) => char.charCodeAt(0)) : part)),
+  );
+  const JPEG = bytes([0xff, 0xd8, 0xff, 0xe0, 0, 0x10], 'JFIF');
+  const PNG = bytes([0x89], 'PNG', [0x0d, 0x0a, 0x1a, 0x0a, 0, 0, 0, 0x0d]);
+  const WEBP = bytes('RIFF', [0x24, 0, 0, 0], 'WEBPVP8 ');
+  const GIF = bytes('GIF89a', [1, 0, 1, 0]);
+  // A brand list as AVIF encoders write it, the major brand first.
+  const AVIF = bytes([0, 0, 0, 0x1c], 'ftypavif', [0, 0, 0, 0], 'avifmif1miaf');
+  // Some encoders lead with the general HEIF brand and list AVIF after it.
+  const AVIF_MIF1 = bytes([0, 0, 0, 0x18], 'ftypmif1', [0, 0, 0, 0], 'avif');
+  const HEIC = bytes([0, 0, 0, 0x18], 'ftypheic', [0, 0, 0, 0], 'mif1heic');
+  const MP4 = bytes([0, 0, 0, 0x18], 'ftypisom', [0, 0, 2, 0], 'isomiso2');
+  const MOV = bytes([0, 0, 0, 0x14], 'ftypqt  ', [0, 0, 2, 0], 'qt  ');
+  const OLD_MOV = bytes([0, 0, 0, 0x08], 'wide', [0, 0, 0, 0], 'mdat');
+  const WEBM = bytes([0x1a, 0x45, 0xdf, 0xa3, 0x9f, 0x42, 0x86, 0x81]);
+  const SVG = bytes('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 8 8"/>');
+  const SVG_WITH_PROLOGUE = bytes(
+    [0xef, 0xbb, 0xbf],
+    '<?xml version="1.0" encoding="UTF-8"?>\n<!-- Made in a drawing app -->\n',
+    '<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN" "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd" [\n<!ENTITY ns "x">\n]>\n',
+    '<svg\n  width="8" height="8">',
+  );
+  const TEXT = bytes('this is only a text file\n');
+  const HTML = bytes('<!DOCTYPE html><html><body><svg viewBox="0 0 1 1"></svg></body></html>');
+
+  it.each([
+    ['a JPEG', JPEG, 'image'],
+    ['a PNG', PNG, 'image'],
+    ['a WebP', WEBP, 'image'],
+    ['a GIF', GIF, 'image'],
+    ['an AVIF', AVIF, 'image'],
+    ['an AVIF that leads with the HEIF brand', AVIF_MIF1, 'image'],
+    ['an MP4', MP4, 'video'],
+    ['a QuickTime movie', MOV, 'video'],
+    ['an older QuickTime movie with no brand box', OLD_MOV, 'video'],
+    ['a WebM', WEBM, 'video'],
+    ['an SVG', SVG, 'svg'],
+    ['an SVG with a declaration, a comment and a doctype first', SVG_WITH_PROLOGUE, 'svg'],
+    ['a HEIC photo', HEIC, null],
+    ['a text file', TEXT, null],
+    ['a web page with a drawing inside', HTML, null],
+    ['nothing', new Uint8Array(), null],
+  ] as const)('reads %s as %s', (_, head, kind) => {
+    // The one name of each kind these bytes would be let in under.
+    const fits = (['image', 'svg', 'video'] as const).filter((k) =>
+      contentMatchesName({ image: 'x.jpg', svg: 'x.svg', video: 'x.mp4' }[k], head));
+    expect(fits).toEqual(kind ? [kind] : []);
+  });
+
+  it('takes a file whose bytes are the kind its name says', () => {
+    expect(contentMatchesName('beach.jpg', JPEG)).toBe(true);
+    expect(contentMatchesName('BEACH.JPEG', JPEG)).toBe(true);
+    expect(contentMatchesName('beach.avif', AVIF)).toBe(true);
+    expect(contentMatchesName('party.mp4', MP4)).toBe(true);
+    expect(contentMatchesName('IMG_1.live.mov', MOV)).toBe(true);
+    expect(contentMatchesName('clip.webm', WEBM)).toBe(true);
+    expect(contentMatchesName('star.svg', SVG_WITH_PROLOGUE)).toBe(true);
+  });
+
+  it('takes a picture whose ending names another picture format, and a video likewise', () => {
+    // Browsers draw a picture from its own bytes, so these show.
+    expect(contentMatchesName('saved-from-a-site.jpg', WEBP)).toBe(true);
+    expect(contentMatchesName('photo.png', JPEG)).toBe(true);
+    expect(contentMatchesName('IMG_1.live.mp4', MOV)).toBe(true);
+  });
+
+  it('refuses a file that is not what its name says', () => {
+    expect(contentMatchesName('fake.jpg', TEXT)).toBe(false);
+    expect(contentMatchesName('IMG_0001.jpg', HEIC)).toBe(false);
+    expect(contentMatchesName('page.svg', HTML)).toBe(false);
+    expect(contentMatchesName('page.svg', TEXT)).toBe(false);
+    // An SVG is drawn only when the browser is told it is one.
+    expect(contentMatchesName('star.png', SVG)).toBe(false);
+    expect(contentMatchesName('star.svg', PNG)).toBe(false);
+    expect(contentMatchesName('still.mp4', JPEG)).toBe(false);
+    expect(contentMatchesName('clip.jpg', MP4)).toBe(false);
+    expect(contentMatchesName('notes.txt', TEXT)).toBe(false);
+    expect(contentMatchesName('empty.jpg', new Uint8Array())).toBe(false);
+  });
+
+  it('reads far enough for a long SVG prologue', () => {
+    const long = bytes(`<!-- ${'licence text '.repeat(400)}-->\n`, '<svg viewBox="0 0 1 1"/>');
+    expect(long.length).toBeLessThan(MEDIA_HEAD_BYTES);
+    expect(contentMatchesName('logo.svg', long)).toBe(true);
   });
 });
 

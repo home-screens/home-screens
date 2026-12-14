@@ -9,8 +9,9 @@ import { autoBackupReminder } from '@/lib/backup-reminder-auto';
 export const dynamic = 'force-dynamic';
 
 /**
- * The manual backup's dates, plus `auto`: whether automatic backups are
- * working, and when a copy last left the hub (see `backup-reminder-auto.ts`).
+ * The manual backup's dates and when the reminder began counting, plus
+ * `auto`: whether automatic backups are working, and when a copy last left
+ * the hub (see `backup-reminder-auto.ts`).
  */
 export const GET = withDisplayAuth(async () => {
   const [state, config, autoState] = await Promise.all([readBackupState(), readConfigCached(), readAutoBackupState()]);
@@ -20,8 +21,8 @@ export const GET = withDisplayAuth(async () => {
   });
 }, 'Failed to read backup state');
 
-// Only the editor and the phone dismiss the reminder or record a backup, so a
-// wall's display token must not be able to silence it.
+// Only the editor and the phone dismiss the reminder or start it counting, so
+// a wall's display token must not be able to silence it.
 export const POST = withAuth(async (request: NextRequest) => {
   const body = await parseJsonBody<{ action?: unknown }>(request, { maxBytes: SMALL_BODY_BYTES });
   if (body instanceof NextResponse) return body;
@@ -34,9 +35,11 @@ export const POST = withAuth(async (request: NextRequest) => {
     return NextResponse.json(state);
   }
 
-  if (action === 'backed-up') {
-    state.lastBackupDate = new Date().toISOString();
-    state.lastDismissedDate = null;
+  // The reminder starts counting on a hub with no backup yet; a date it
+  // already has, from a backup or an earlier start, stands.
+  if (action === 'start-counting') {
+    if (state.lastBackupDate || state.reminderStartedDate) return NextResponse.json(state);
+    state.reminderStartedDate = new Date().toISOString();
     await writeBackupState(state);
     return NextResponse.json(state);
   }

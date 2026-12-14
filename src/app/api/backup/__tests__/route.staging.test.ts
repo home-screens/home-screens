@@ -35,6 +35,10 @@ import { installPluginFromFile, stagePluginRestore } from '@/lib/plugins';
 import { runAutoBackup } from '@/lib/auto-backup-run';
 import { autoBackupRoot, listAutoBackups } from '@/lib/auto-backup-files';
 import { updateAutoBackupState, EMPTY_AUTO_BACKUP_STATE } from '@/lib/auto-backup-state';
+import { composeBackupArchive, stageRestoreArchive, stagedArchivePath } from '@/lib/backup-archive';
+import { encryptCredentials } from '@/lib/backup-crypto';
+import { readSecrets, writeSecrets } from '@/lib/secrets';
+import { Readable } from 'node:stream';
 import { seedDataFile } from '@/test-utils';
 import type { ScreenConfiguration } from '@/types/config';
 
@@ -176,5 +180,71 @@ describe('a restore that fails before its commit', () => {
     expect(vi.mocked(stagePluginRestore)).toHaveBeenCalledTimes(2);
     expect((await names(pluginsRoot())).filter((name) => name.startsWith('.tmp-restore-'))).toEqual([]);
     expect((await readConfig()).screens[0].name).toBe('Changed since');
+  });
+});
+
+describe('a zip with locked keys, staged from a computer', () => {
+  const PASSWORD = 'a good long password';
+
+  /** Stage a zip of today's backup with its keys locked, as `POST /api/backup/upload` does; answers its id. */
+  async function stageLockedZip(extra: Record<string, unknown> = {}): Promise<string> {
+    const bundle = await (await GET(new NextRequest('http://localhost/api/backup'))).json();
+    bundle.credentials = await encryptCredentials({ secrets: { openweathermap_key: 'from-backup' } }, PASSWORD);
+    Object.assign(bundle, extra);
+    const zip = composeBackupArchive(bundle, []);
+    return stageRestoreArchive(Readable.toWeb(zip) as ReadableStream<Uint8Array>, 64 * 1024 * 1024);
+  }
+
+  const staged = async (id: string) => fs.access(stagedArchivePath(id)!).then(() => true, () => false);
+
+  beforeEach(async () => {
+    await writeSecrets({ openweathermap_key: 'on-the-hub' });
+    await writeConfig(config('Kitchen'));
+  });
+
+  it('keeps the zip after a wrong password, and restores it with the right one', async () => {
+    const id = await stageLockedZip();
+    await writeConfig(config('Changed since'));
+
+    const wrong = await POST(post({ _archive: id, _passphrase: 'not the password' }));
+    expect(wrong.status).toBe(400);
+    expect((await wrong.json()).code).toBe('bad_passphrase');
+    expect(await staged(id)).toBe(true);
+    expect((await readConfig()).screens[0].name).toBe('Changed since');
+
+    const right = await POST(post({ _archive: id, _passphrase: PASSWORD }));
+    expect(right.status).toBe(200);
+    expect((await right.json()).credentials.applied).toContain('secrets');
+    expect((await readConfig()).screens[0].name).toBe('Kitchen');
+    expect(await readSecrets()).toMatchObject({ openweathermap_key: 'from-backup' });
+    expect(await staged(id)).toBe(false);
+  });
+
+  it('keeps the zip after a wrong password, and restores the rest without the keys', async () => {
+    const id = await stageLockedZip();
+    await writeConfig(config('Changed since'));
+
+    expect((await POST(post({ _archive: id, _passphrase: 'not the password' }))).status).toBe(400);
+    const without = await POST(post({ _archive: id, _withoutKeys: true }));
+
+    expect(without.status).toBe(200);
+    expect(await without.json()).not.toHaveProperty('credentials');
+    expect((await readConfig()).screens[0].name).toBe('Kitchen');
+    expect(await readSecrets()).toMatchObject({ openweathermap_key: 'on-the-hub' });
+    expect(await staged(id)).toBe(false);
+  });
+
+  it('keeps the zip when the password was not given yet', async () => {
+    const id = await stageLockedZip();
+    const res = await POST(post({ _archive: id }));
+    expect((await res.json()).code).toBe('passphrase_required');
+    expect(await staged(id)).toBe(true);
+  });
+
+  it('removes the zip after a refusal that is not about the keys', async () => {
+    const id = await stageLockedZip({ family: 'not a family' });
+    const res = await POST(post({ _archive: id, _passphrase: PASSWORD }));
+    expect(res.status).toBe(400);
+    expect(await staged(id)).toBe(false);
   });
 });

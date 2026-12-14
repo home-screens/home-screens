@@ -27,6 +27,7 @@ interface PhotoSlideshowModuleProps {
 
 export default function PhotoSlideshowModule({ config, style, screenId, moduleId, boxSize }: PhotoSlideshowModuleProps) {
   const t = useTranslate('modules');
+  const tCore = useTranslate('core');
   const playVideos = !!(screenId && moduleId);
 
   const { data, error, items, batch, advance, controls, position, sources, activeLayer, layerReady, layerFailed } = usePhotoList('photo-slideshow', config, { moduleId, playVideos });
@@ -85,7 +86,7 @@ export default function PhotoSlideshowModule({ config, style, screenId, moduleId
         <PhotoControls
           controls={controls}
           position={position}
-          album={photoAlbumName(normalizePhotoSource(config.photoSource), t('photoControls.allPictures'))}
+          album={photoAlbumName(normalizePhotoSource(config.photoSource), tCore('library.mainFolder'))}
           box={boxSize ?? { w: 500, h: 400 }}
           enabled={playVideos && config.interactive !== false}
           ownSwipe

@@ -7,7 +7,7 @@ import { saveImportedConfig } from '@/lib/family-import';
 import { newerSchemaProblem, validateConfigForWrite } from '@/lib/config-validation';
 import { putHubPanelOnScreen } from '@/lib/hub-panel-sync';
 import {
-  countScreensAndModules, currentConfigSavedAt, keepEarlierSave, listEarlierSaves, readEarlierSave, removeEarlierSave,
+  countScreensAndModules, currentConfigSavedAt, keepWhatGoingBackLeaves, listEarlierSaves, readEarlierSave, removeEarlierSave,
 } from '@/lib/earlier-saves';
 import type { ScreenConfiguration } from '@/types/config';
 
@@ -27,7 +27,8 @@ export const GET = withAuth(async () => {
 /**
  * Go back to an earlier save. The config in use becomes an earlier save
  * itself (`undoId`), so going back can be undone, and the one gone back to
- * leaves the list: it is the config in use now.
+ * leaves the list: it is the config in use now, kept again by the editor's
+ * next change.
  */
 export const POST = withAuth(async (request: NextRequest) => {
   const body = await parseJsonBody<{ id?: unknown }>(request, { maxBytes: SMALL_BODY_BYTES });
@@ -42,7 +43,7 @@ export const POST = withAuth(async (request: NextRequest) => {
 
     const [before, replacedAt] = await Promise.all([readConfig(), currentConfigSavedAt()]);
     const saved = await saveImportedConfig(stored as ScreenConfiguration);
-    const undoId = await keepEarlierSave(before, replacedAt ?? new Date());
+    const undoId = await keepWhatGoingBackLeaves(before, replacedAt ?? new Date());
     if (undoId !== id) await removeEarlierSave(id);
     putHubPanelOnScreen(before, saved);
     return NextResponse.json({ ok: true, undoId });

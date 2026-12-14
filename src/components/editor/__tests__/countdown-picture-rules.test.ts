@@ -4,9 +4,11 @@ import {
   DEFAULT_PICTURE_DAYS_BEFORE,
   carryHolidayPicture,
   fillsAllYear,
+  pictureCanFillScreen,
   pictureChosen,
   pictureRemoved,
   pictureWindowDays,
+  placedPicture,
   slidersMatter,
   withYearly,
 } from '../countdown-picture-rules';
@@ -110,5 +112,26 @@ describe('countdown picture rules', () => {
     expect(slidersMatter({ ...base, backgroundImage: ART, backgroundFullscreenFromDays: DEFAULT_PICTURE_DAYS_BEFORE })).toBe(true);
     // A stored 0 is no window on the wall, so the panel must not offer sliders that cannot matter.
     expect(slidersMatter({ ...base, backgroundImage: ART, backgroundFullscreenFromDays: 0 })).toBe(false);
+  });
+
+  it('a countdown on every screen cannot fill the screen with its picture; any other one can', () => {
+    expect(pictureCanFillScreen({})).toBe(true);
+    expect(pictureCanFillScreen({ showOnEveryScreen: true })).toBe(false);
+    // A hidden background copy is never drawn on every screen.
+    expect(pictureCanFillScreen({ showOnEveryScreen: true, backgroundProvider: true })).toBe(true);
+    expect(pictureCanFillScreen({ backgroundProvider: true })).toBe(true);
+  });
+
+  it('a picture that cannot fill the screen is placed behind the countdown, and the saved event is left alone', () => {
+    const fills: CountdownEvent = { ...base, backgroundImage: ART, backgroundFullscreenFromDays: 14 };
+    const behind = placedPicture(fills, false);
+    expect(behind).toEqual({ ...fills, backgroundFullscreen: false });
+    expect(fills.backgroundFullscreen).toBeUndefined();
+    expect(placedPicture(fills, true)).toBe(fills);
+    const card: CountdownEvent = { ...base, backgroundImage: ART, backgroundFullscreen: false };
+    expect(placedPicture(card, false)).toBe(card);
+    // What follows from the placement follows it too.
+    expect(fillsAllYear(placedPicture({ ...fills, recurring: 'yearly', backgroundFullscreenFromDays: undefined }, false))).toBe(false);
+    expect(slidersMatter(placedPicture({ ...base, backgroundImage: ART }, false))).toBe(true);
   });
 });

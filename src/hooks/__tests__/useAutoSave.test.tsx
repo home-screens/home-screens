@@ -147,3 +147,116 @@ describe('useAutoSave validity gate', () => {
     expect(fetchMock).toHaveBeenCalledOnce();
   });
 });
+
+describe('useAutoSave after the hub refuses because it cannot save', () => {
+  // What the hub answers: its health line, and the refusal a save meets (null saves).
+  let storage: string;
+  let refusal: string | null;
+  let fetchMock: ReturnType<typeof vi.fn>;
+
+  const answer = (status: number, body: unknown) => ({ ok: status < 400, status, json: async () => body, headers: new Headers() });
+  const calls = (match: (url: string, init?: RequestInit) => boolean) =>
+    fetchMock.mock.calls.filter(([url, init]) => match(String(url), init as RequestInit | undefined)).length;
+  const saves = () => calls((_url, init) => init?.method === 'PUT');
+  const healthAsks = () => calls((url) => url.includes('/api/health'));
+  const advance = (ms: number) => act(() => vi.advanceTimersByTimeAsync(ms));
+
+  beforeEach(() => {
+    vi.useFakeTimers();
+    storage = 'cannot-write';
+    refusal = 'storage.cannotWrite';
+    fetchMock = vi.fn(async (url: string, init?: RequestInit) => {
+      if (String(url).includes('/api/health')) return answer(200, { status: 'ok', storage });
+      if (init?.method === 'PUT' && refusal) return answer(refusal === 'storage.newerData' ? 409 : 507, { error: 'Nothing can be saved.', code: refusal });
+      return answer(200, {});
+    });
+    vi.stubGlobal('fetch', fetchMock);
+    useEditorStore.setState({ config: makeConfig(), isDirty: true, isSaving: false, saveError: null, saveErrorKind: null });
+  });
+
+  afterEach(() => {
+    cleanup();
+    vi.useRealTimers();
+    vi.unstubAllGlobals();
+    useEditorStore.setState({ config: null, isDirty: false, isSaving: false, saveError: null, saveErrorKind: null, saveConflict: null, saveHeld: false });
+  });
+
+  it('stops sending while the hub cannot save, and keeps the edits and the reason', async () => {
+    renderHook(() => useAutoSave());
+    await advance(2_000);
+    expect(saves()).toBe(1);
+
+    await advance(10 * 60_000);
+
+    expect(saves()).toBe(1);
+    expect(useEditorStore.getState()).toMatchObject({ isDirty: true, saveErrorKind: 'storage', saveError: 'storage.cannotWrite' });
+    // It asks the hub how its storage is, about as often as the notice does.
+    expect(healthAsks()).toBeGreaterThanOrEqual(9);
+    expect(healthAsks()).toBeLessThanOrEqual(10);
+  });
+
+  it('tries once more on the next change', async () => {
+    renderHook(() => useAutoSave());
+    await advance(2_000);
+    expect(saves()).toBe(1);
+
+    act(() => { useEditorStore.getState().updateScreen('screen-1', { name: 'Kitchen' }); });
+    await advance(2_000);
+    expect(saves()).toBe(2);
+
+    await advance(5 * 60_000);
+    expect(saves()).toBe(2);
+  });
+
+  it('sends the edits once the hub says it can save again', async () => {
+    renderHook(() => useAutoSave());
+    await advance(2_000);
+    expect(saves()).toBe(1);
+
+    // The folder is fixed.
+    storage = 'ok';
+    refusal = null;
+    await advance(60_000);
+
+    expect(saves()).toBe(2);
+    expect(useEditorStore.getState()).toMatchObject({ isDirty: false, saveError: null, saveErrorKind: null });
+  });
+
+  it('waits twice as long each time a hub that says it can save refuses again', async () => {
+    storage = 'ok';
+    renderHook(() => useAutoSave());
+    await advance(2_000);
+    expect(saves()).toBe(1);
+
+    await advance(60_000);
+    expect(saves()).toBe(2);
+
+    await advance(115_000);
+    expect(saves()).toBe(2);
+    await advance(10_000);
+    expect(saves()).toBe(3);
+
+    await advance(225_000);
+    expect(saves()).toBe(3);
+    await advance(10_000);
+    expect(saves()).toBe(4);
+  });
+
+  it('never tries again on a timer when newer settings are on the hub', async () => {
+    storage = 'newer-data';
+    refusal = 'storage.newerData';
+    renderHook(() => useAutoSave());
+    await advance(2_000);
+    expect(saves()).toBe(1);
+    expect(useEditorStore.getState().saveErrorKind).toBe('storage');
+
+    await advance(30 * 60_000);
+    expect(saves()).toBe(1);
+    expect(healthAsks()).toBe(0);
+    expect(useEditorStore.getState().isDirty).toBe(true);
+
+    act(() => { useEditorStore.getState().updateScreen('screen-1', { name: 'Kitchen' }); });
+    await advance(2_000);
+    expect(saves()).toBe(2);
+  });
+});

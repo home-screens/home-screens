@@ -79,6 +79,17 @@ describe('PicturePicker tabs', () => {
     }
   });
 
+  it('calls the top level "Main folder" whatever it picks, never a name that promises every picture', async () => {
+    // The top level holds only the files outside every folder.
+    for (const mode of ['pick-image', 'pick-video', 'manage-directory'] as const) {
+      const view = render(wrap(<PicturePicker mode={mode} onClose={() => {}} />));
+      await settle();
+      expect(screen.getAllByText('Main folder').length, mode).toBeGreaterThan(0);
+      expect(screen.queryByText(/^All (pictures|videos)/), mode).toBeNull();
+      view.unmount();
+    }
+  });
+
   it('opens on the library tab when the spot holds a library picture', async () => {
     render(wrap(<PicturePicker mode="pick-image" builtIn="day-art" currentValue="/api/backgrounds/serve?file=calendar-art%2Fparty.png" onClose={() => {}} />));
     await settle();

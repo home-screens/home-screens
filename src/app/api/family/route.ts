@@ -17,7 +17,8 @@ export const GET = withDisplayAuth(async () => {
 export const PUT = withAuth(async (request: NextRequest) => {
   const body = await parseJsonBody<Parameters<typeof replaceFamilyMembers>[0]>(request, { maxBytes: FAMILY_BODY_BYTES });
   if (body instanceof NextResponse) return body;
+  const save = () => replaceFamilyMembers(body);
   // Removing someone clears their chores, tickets and history for good, so the hub keeps a copy first.
-  if (Array.isArray(body?.removedIds) && body.removedIds.length > 0) await saveCopyBeforeRemoval('person');
-  return NextResponse.json(await replaceFamilyMembers(body));
+  const removing = Array.isArray(body?.removedIds) && body.removedIds.length > 0;
+  return NextResponse.json(await (removing ? saveCopyBeforeRemoval('person', save) : save()));
 }, 'Your family could not be saved. Try again in a moment.');

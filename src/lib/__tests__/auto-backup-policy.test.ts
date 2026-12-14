@@ -4,6 +4,7 @@ import {
   autoBackupFileName,
   autoBackupSettingsProblem,
   backupDue,
+  copiesSharingAMinute,
   copiesToRemove,
   countFailedTry,
   describeAutoBackupName,
@@ -207,9 +208,20 @@ describe('file names', () => {
   });
 
   it('reads what a name says about the copy', () => {
-    expect(describeAutoBackupName('home-screens-auto-backup-with-keys-2026-11-16-0300.zip')).toEqual({ withKeys: true, withPictures: true });
-    expect(describeAutoBackupName('home-screens-auto-backup-2026-11-16-0300-2.json')).toEqual({ withKeys: false, withPictures: false });
+    expect(describeAutoBackupName('home-screens-auto-backup-with-keys-2026-11-16-0300.zip')).toEqual({ withKeys: true, withPictures: true, beforeRemoval: false });
+    expect(describeAutoBackupName('home-screens-auto-backup-2026-11-16-0300-2.json')).toEqual({ withKeys: false, withPictures: false, beforeRemoval: false });
+    expect(describeAutoBackupName('home-screens-auto-backup-before-removal-with-keys-2026-11-16-1431-2.json')).toEqual({ withKeys: true, withPictures: false, beforeRemoval: true });
     expect(describeAutoBackupName('home-screens-backup-2026-11-16.json')).toBeNull();
+  });
+
+  it('marks a copy saved before a removal in its name, apart from the others in the same minute', () => {
+    const scheduled = autoBackupFileName(wall('2026-11-16 14:31'), { withKeys: false, extension: 'json' });
+    const removal = autoBackupFileName(wall('2026-11-16 14:31'), { withKeys: true, extension: 'json', beforeRemoval: true }, new Set([scheduled]));
+    expect(removal).toBe('home-screens-auto-backup-before-removal-with-keys-2026-11-16-1431.json');
+    expect(isAutoBackupName(removal)).toBe(true);
+    // The longest name there can be still fits the name check.
+    expect(isAutoBackupName('home-screens-auto-backup-before-removal-with-keys-2026-11-16-1431-99.json')).toBe(true);
+    expect(isAutoBackupName('home-screens-auto-backup-with-keys-before-removal-2026-11-16-1431.json')).toBe(false);
   });
 
   it.each([
@@ -233,9 +245,78 @@ describe('file names', () => {
 });
 
 describe('copiesToRemove', () => {
-  it('removes everything past the newest keep', () => {
-    expect(copiesToRemove(['d', 'c', 'b', 'a'], 2)).toEqual(['b', 'a']);
-    expect(copiesToRemove(['a'], 7)).toEqual([]);
-    expect(copiesToRemove(['b', 'a'], 0)).toEqual(['b', 'a']);
+  /** How long, and how many, copies saved before a removal are kept past keep. */
+  const REMOVAL_COPIES_KEPT_DAYS = 7;
+  const MAX_REMOVAL_COPIES = 30;
+  const NOW = new Date('2026-11-16T20:00:00Z');
+  const HOUR = 60 * 60_000;
+  const DAY = 24 * HOUR;
+  /** A copy saved `ago` ms before NOW, labelled for the assertions. */
+  const copy = (label: string, ago: number, beforeRemoval = false) =>
+    ({ label, savedAt: new Date(NOW.getTime() - ago).toISOString(), beforeRemoval });
+  const labels = (copies: { label: string }[]) => copies.map((c) => c.label);
+
+  it('removes every scheduled copy past the newest keep', () => {
+    const copies = [copy('d', 0), copy('c', DAY), copy('b', 2 * DAY), copy('a', 3 * DAY)];
+    expect(labels(copiesToRemove(copies, 2, NOW))).toEqual(['b', 'a']);
+    expect(labels(copiesToRemove(copies.slice(3), 7, NOW))).toEqual([]);
+    expect(labels(copiesToRemove(copies.slice(2), 0, NOW))).toEqual(['b', 'a']);
+  });
+
+  it('never lets an evening of removals push a daily backup out', () => {
+    const removals = Array.from({ length: 9 }, (_, i) => copy(`removal-${i}`, i * 5 * 60_000, true));
+    const daily = Array.from({ length: 7 }, (_, i) => copy(`daily-${i}`, 17 * HOUR + i * DAY));
+    expect(copiesToRemove([...removals, ...daily], 7, NOW)).toEqual([]);
+  });
+
+  it('keeps every copy saved before a removal for a week, past keep', () => {
+    // Seven removal copies in seven minutes, with "keep the last 2": the
+    // first one is the only copy of what was removed right after it.
+    const removals = Array.from({ length: 7 }, (_, i) => copy(`removal-${i}`, i * 60_000, true));
+    expect(copiesToRemove(removals, 2, NOW)).toEqual([]);
+  });
+
+  it('lets a copy saved before a removal go after a week, once there are more than keep', () => {
+    const justInside = (REMOVAL_COPIES_KEPT_DAYS * DAY) - HOUR;
+    const justOutside = (REMOVAL_COPIES_KEPT_DAYS * DAY) + HOUR;
+    const copies = [
+      copy('new', HOUR, true),
+      copy('inside', justInside, true),
+      copy('outside-1', justOutside, true),
+      copy('outside-2', justOutside + DAY, true),
+      copy('daily', HOUR),
+    ];
+    expect(labels(copiesToRemove(copies, 3, NOW))).toEqual(['outside-2']);
+    // "inside" is past keep too, but still inside the week.
+    expect(labels(copiesToRemove(copies, 1, NOW))).toEqual(['outside-1', 'outside-2']);
+  });
+
+  it('keeps the newest keep copies saved before a removal however old, as a hub with backups off always did', () => {
+    const copies = [copy('a', 20 * DAY, true), copy('b', 40 * DAY, true), copy('c', 60 * DAY, true)];
+    expect(labels(copiesToRemove(copies, 2, NOW))).toEqual(['c']);
+    expect(copiesToRemove(copies, 7, NOW)).toEqual([]);
+  });
+
+  it('keeps at most MAX_REMOVAL_COPIES copies saved before a removal, however recent', () => {
+    const removals = Array.from({ length: MAX_REMOVAL_COPIES + 2 }, (_, i) => copy(`removal-${i}`, i * 60_000, true));
+    expect(labels(copiesToRemove(removals, 7, NOW))).toEqual([`removal-${MAX_REMOVAL_COPIES}`, `removal-${MAX_REMOVAL_COPIES + 1}`]);
+  });
+});
+
+describe('copiesSharingAMinute', () => {
+  it('names every copy saved in a minute another copy was saved in, and no other', () => {
+    const copies = [
+      { name: 'd', savedAt: '2026-12-13T21:39:02.000Z' },
+      { name: 'c', savedAt: '2026-12-13T21:38:41.000Z' },
+      { name: 'b', savedAt: '2026-12-13T21:38:05.000Z' },
+      { name: 'a', savedAt: '2026-12-13T21:37:59.000Z' },
+      { name: 'x', savedAt: '2026-12-12T09:00:00.000Z' },
+    ];
+    expect(copiesSharingAMinute(copies)).toEqual(new Set(['c', 'b']));
+  });
+
+  it('names none when every copy has a minute of its own', () => {
+    expect(copiesSharingAMinute([{ name: 'a', savedAt: '2026-12-13T21:38:00.000Z' }, { name: 'b', savedAt: '2026-12-13T21:39:00.000Z' }]).size).toBe(0);
+    expect(copiesSharingAMinute([]).size).toBe(0);
   });
 });

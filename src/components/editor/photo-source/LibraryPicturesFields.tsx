@@ -26,6 +26,7 @@ export default function LibraryPicturesFields({ pictures, initialDirectory = '',
   onChange: (pictures: string[]) => void;
 }) {
   const t = useTranslate('editor');
+  const tCore = useTranslate('core');
   const library = useImageLibrary({ initialDirectory });
   const chosen = new Set(pictures);
   const full = pictures.length >= MAX_PICKED_PICTURES;
@@ -45,7 +46,7 @@ export default function LibraryPicturesFields({ pictures, initialDirectory = '',
         value={library.selectedDir}
         onChange={library.setSelectedDir}
         options={[
-          { value: '', label: t('settings.mediaPage.topLevel') },
+          { value: '', label: tCore('library.mainFolder') },
           ...library.directories.filter((dir) => dir.path !== '').map((dir) => ({ value: dir.path, label: dir.path })),
         ]}
         hint={<>{pictures.length === 0 ? t('photoSources.picked.none') : t('photoSources.picked.count', { count: pictures.length })}{' '}{t('photoSources.picked.help')}</>}

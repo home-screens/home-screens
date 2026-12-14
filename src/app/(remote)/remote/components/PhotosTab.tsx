@@ -165,7 +165,7 @@ export default function PhotosTab({ directory }: { directory: string }) {
   );
 
   const unnamedWall = t('photosTab.unnamedWall');
-  const mainFolder = t('photosTab.mainFolderTab');
+  const mainFolder = tCore('library.mainFolder');
   const folderLabel = useCallback((path: string) => path || mainFolder, [mainFolder]);
   const wallsOf = useCallback(
     (path: string, kinds?: PhotoKind[]) => wallsShowing(path, slideshows, multiDisplay, unnamedWall, kinds),

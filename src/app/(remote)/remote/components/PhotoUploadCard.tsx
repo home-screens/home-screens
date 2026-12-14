@@ -142,12 +142,13 @@ function CloseButton({ onClose, label }: { onClose: () => void; label: string })
 
 function FailureLine({ failure }: { failure: UploadFailure }) {
   const t = useTranslate('remote');
+  const locale = useFormattingLocale();
   const name = <b style={{ color: 'var(--hs-text-body)', fontWeight: 600 }}>{failure.name}</b>;
   const MARK = '\u0001';
   const template = failure.problem === 'tooBigPhoto'
-    ? t('photosTab.upload.tooBig', { name: MARK, size: formatBytes(MAX_IMAGE_BYTES) })
+    ? t('photosTab.upload.tooBig', { name: MARK, size: formatBytes(MAX_IMAGE_BYTES, locale) })
     : failure.problem === 'tooBigVideo'
-      ? t('photosTab.upload.tooBig', { name: MARK, size: formatBytes(PHONE_VIDEO_MAX_BYTES) })
+      ? t('photosTab.upload.tooBig', { name: MARK, size: formatBytes(PHONE_VIDEO_MAX_BYTES, locale) })
       : failure.problem === 'notMedia'
         ? t('photosTab.upload.notMedia', { name: MARK })
         : failure.problem === 'wontPlay'

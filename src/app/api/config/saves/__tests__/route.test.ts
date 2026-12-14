@@ -21,7 +21,8 @@ import { PUT } from '../../route';
 import { GET, POST } from '../route';
 import { DEFAULT_CONFIG, readConfig, writeConfig } from '@/lib/config';
 import { getDataRoot } from '@/lib/data-transaction';
-import type { EarlierSave } from '@/lib/earlier-saves-list';
+import { readEarlierSave } from '@/lib/earlier-saves';
+import { EARLIER_SAVES_STRETCH_GAP_MS, type EarlierSave } from '@/lib/earlier-saves-list';
 import type { ScreenConfiguration } from '@/types/config';
 
 const EARLIER_SAVES_DIR = 'data/earlier-saves';
@@ -55,11 +56,47 @@ describe('earlier saves', () => {
     expect(body.current.at).not.toBeNull();
   });
 
-  it('keeps what each save in the editor replaced, and nothing for a save that changes nothing', async () => {
+  it('keeps what the first save of a stretch of editing replaced, and nothing for the rest of it', async () => {
     expect((await save(named(start, 'Second'))).status).toBe(200);
     expect((await list()).saves).toHaveLength(1);
     expect((await save(await readConfig())).status).toBe(200);
-    expect((await list()).saves).toHaveLength(1);
+    for (const name of ['Third', 'Fourth', 'Fifth']) expect((await save(named(start, name))).status).toBe(200);
+    const saves = (await list()).saves;
+    expect(saves).toHaveLength(1);
+    expect(((await readEarlierSave(saves[0]!.id)) as ScreenConfiguration).screens[0]!.name).toBe('Start');
+  });
+
+  it('starts a new stretch once the editor has saved nothing for the gap', async () => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    try {
+      vi.setSystemTime(new Date('2026-12-12T20:00:00Z'));
+      await save(named(start, 'Second'));
+      vi.setSystemTime(new Date('2026-12-12T20:09:00Z'));
+      await save(named(start, 'Third'));
+      expect((await list()).saves).toHaveLength(1);
+      vi.setSystemTime(new Date(Date.parse('2026-12-12T20:09:00Z') + EARLIER_SAVES_STRETCH_GAP_MS));
+      await save(named(start, 'Fourth'));
+      const saves = (await list()).saves;
+      expect(saves).toHaveLength(2);
+      expect(((await readEarlierSave(saves[0]!.id)) as ScreenConfiguration).screens[0]!.name).toBe('Third');
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('keeps the save gone back to once it is changed again, however soon', async () => {
+    await save(named(start, 'Second'));
+    const [kept] = (await list()).saves;
+    const { undoId } = (await (await goBack(kept!.id)).json()) as { undoId: string };
+
+    await save(named(start, 'Tweaked'));
+    const saves = (await list()).saves;
+    expect(saves).toHaveLength(2);
+    expect(saves[1]!.id).toBe(undoId);
+    expect(((await readEarlierSave(saves[0]!.id)) as ScreenConfiguration).screens[0]!.name).toBe('Start');
+
+    await save(named(start, 'Tweaked again'));
+    expect((await list()).saves).toHaveLength(2);
   });
 
   it('goes back, keeps what it replaced for Undo, and drops the row gone back to', async () => {

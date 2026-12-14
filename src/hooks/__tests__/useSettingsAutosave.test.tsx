@@ -4,7 +4,9 @@ import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { renderHook, cleanup, act } from '@testing-library/react';
 import type { ScreenConfiguration } from '@/types/config';
 import { useEditorStore } from '@/stores/editor-store';
-import { useSettingsAutosave } from '../useSettingsAutosave';
+import { useSettingsAutosave, useSettingsSaveFailedText } from '../useSettingsAutosave';
+import { I18nProvider } from '@/i18n/provider';
+import enUSCore from '@/translations/en-US/core.json';
 
 function makeConfig(rotationIntervalMs = 30_000): ScreenConfiguration {
   return {
@@ -128,5 +130,51 @@ describe('useSettingsAutosave', () => {
     const { result } = mount();
     act(() => { result.current.flushPendingEdits(); });
     expect(useEditorStore.getState().isDirty).toBe(false);
+  });
+
+  it('a save the hub cannot store names the storage problem instead of asking to try again', async () => {
+    fetchMock.mockResolvedValue({
+      ok: false,
+      status: 507,
+      headers: new Headers(),
+      json: async () => ({ error: 'Cannot write', code: 'storage.cannotWrite' }),
+    });
+    const { result } = mount();
+    act(() => { result.current.updateGroup('display', { rotationInterval: 60 }); });
+    await act(async () => { await vi.advanceTimersByTimeAsync(600); });
+
+    expect(result.current.saveMessage).toBe('failed');
+    expect(failedText()).toBe(enUSCore.refusals.storage.cannotWrite);
+  });
+});
+
+/** The Settings pages' "that didn't save" words for the store's last failure. */
+function failedText(): string {
+  const wrapper = ({ children }: { children: React.ReactNode }) => (
+    <I18nProvider locale="en-US" blob={{ core: enUSCore }}>{children}</I18nProvider>
+  );
+  const { result, unmount } = renderHook(() => useSettingsSaveFailedText(), { wrapper });
+  const text = result.current;
+  unmount();
+  return text;
+}
+
+describe('useSettingsSaveFailedText', () => {
+  afterEach(() => cleanup());
+
+  it('names each storage problem, which trying again does not fix', () => {
+    for (const code of ['cannotWrite', 'full', 'newerData'] as const) {
+      useEditorStore.setState({ saveErrorKind: 'storage', saveError: `storage.${code}` });
+      expect(failedText()).toBe(enUSCore.refusals.storage[code]);
+    }
+  });
+
+  it('asks for another try for anything else', () => {
+    useEditorStore.setState({ saveErrorKind: 'network', saveError: 'Network error' });
+    expect(failedText()).toBe(enUSCore.refusals.saveFailed);
+    useEditorStore.setState({ saveErrorKind: 'server', saveError: 'Save failed: 500' });
+    expect(failedText()).toBe(enUSCore.refusals.saveFailed);
+    useEditorStore.setState({ saveErrorKind: null, saveError: null });
+    expect(failedText()).toBe(enUSCore.refusals.saveFailed);
   });
 });

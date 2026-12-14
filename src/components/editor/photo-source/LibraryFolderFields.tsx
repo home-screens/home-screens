@@ -26,11 +26,12 @@ export function LibraryFolderFields({ source, onChange, use }: {
   use: PhotoSourceUse;
 }) {
   const t = useTranslate('editor');
+  const tCore = useTranslate('core');
   const [browsing, setBrowsing] = useState(false);
   // The same list the wall plays (pictures only), so the count is the wall's.
   const { data, refetch } = useEditorData<MediaListItem[]>(`${PHOTO_SOURCE_MEDIA_PATH}?${photoSourceParams(source)}`);
   const pictures = data ?? [];
-  const folderName = source.folder || t('settings.mediaPage.topLevel');
+  const folderName = source.folder || tCore('library.mainFolder');
   // Asked only for a background's folder with no pictures in it: is it empty, or all videos?
   const { data: videos } = useEditorData<MediaListItem[]>(
     use === 'background' && data !== null && pictures.length === 0 ? `${PHOTO_SOURCE_MEDIA_PATH}?${photoSourceParams(source)}&media=videos` : null,

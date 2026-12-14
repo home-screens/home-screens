@@ -55,6 +55,8 @@ import { readConfig, writeConfig } from '../config';
 import { decryptCredentials } from '../backup-crypto';
 import { inspectRestoreArchive } from '../backup-archive';
 import { getLatestSchemaVersion } from '../migrations';
+import { readTodoData, updateTodoData } from '../todo-data';
+import { createList, deleteList } from '../todo-actions';
 import type { AutoBackupSettings, ScreenConfiguration } from '@/types/config';
 
 const GB = 1024 ** 3;
@@ -306,6 +308,31 @@ describe('sending a copy to the storage folder', () => {
     expect((await readAutoBackupState()).offsite).toMatchObject({ pendingFile: null, lastError: null, lastOkAt: '2026-11-16T10:00:00.000Z' });
   });
 
+  it('sends a scheduled copy again, never a newer one saved before a removal', async () => {
+    mocks.uploadFile.mockResolvedValueOnce({ ok: false, code: 'unreachable', detail: 'ECONNREFUSED' });
+    await runAutoBackup({ reason: 'schedule', now: new Date('2026-11-16T09:00:00Z') });
+    const [scheduled] = await folderNames();
+    const earlier = new Date(Date.now() - 60_000);
+    await fs.utimes(path.join(autoBackupRoot(), scheduled), earlier, earlier);
+    await saveCopyBeforeRemoval('list', removeNothing, { now: new Date('2026-11-16T09:30:00Z') });
+    expect((await listAutoBackups())[0]).toMatchObject({ beforeRemoval: true });
+    await retryPendingUpload(new Date('2026-11-16T10:00:00Z'));
+    expect(mocks.uploadFile).toHaveBeenCalledTimes(2);
+    expect(mocks.uploadFile.mock.calls[1][2]).toBe(scheduled);
+    expect((await readAutoBackupState()).offsite).toMatchObject({ pendingFile: null, lastError: null, remoteFiles: [scheduled] });
+  });
+
+  it('stops trying when only copies saved before a removal are left', async () => {
+    mocks.uploadFile.mockResolvedValueOnce({ ok: false, code: 'unreachable', detail: 'ECONNREFUSED' });
+    await runAutoBackup({ reason: 'schedule', now: new Date('2026-11-16T09:00:00Z') });
+    const [scheduled] = await folderNames();
+    await fs.rm(path.join(autoBackupRoot(), scheduled));
+    await saveCopyBeforeRemoval('list', removeNothing, { now: new Date('2026-11-16T09:30:00Z') });
+    await retryPendingUpload(new Date('2026-11-16T10:00:00Z'));
+    expect(mocks.uploadFile).toHaveBeenCalledTimes(1);
+    expect((await readAutoBackupState()).offsite.pendingFile).toBeNull();
+  });
+
   it('drops a send\'s result when the storage folder changed while it was being sent', async () => {
     let finish: (outcome: unknown) => void = () => {};
     mocks.uploadFile.mockImplementationOnce(() => new Promise((resolve) => { finish = resolve; }));
@@ -353,7 +380,7 @@ describe('sending a copy to the storage folder', () => {
     mocks.uploadFile.mockImplementationOnce(() => new Promise((resolve) => { finish = resolve; }));
     const retry = retryPendingUpload(new Date('2026-11-16T10:00:00Z'));
     await vi.waitFor(() => expect(mocks.uploadFile).toHaveBeenCalledTimes(2));
-    await expect(saveCopyBeforeRemoval('person', { waitMs: 300 })).resolves.toBeUndefined();
+    await expect(saveCopyBeforeRemoval('person', removeNothing, { waitMs: 300 })).resolves.toBeUndefined();
     expect(await folderNames()).toHaveLength(1);
     finish({ ok: true });
     await retry;
@@ -376,6 +403,9 @@ describe('sending a copy to the storage folder', () => {
   });
 });
 
+/** A removal that finds nothing to remove. */
+async function removeNothing(): Promise<void> {}
+
 describe('saveCopyBeforeRemoval', () => {
   /** Make every copy on the hub look `ms` old. */
   async function age(ms: number): Promise<void> {
@@ -385,7 +415,7 @@ describe('saveCopyBeforeRemoval', () => {
 
   it('saves a copy with automatic backups off, and leaves the schedule record alone', async () => {
     await configure({ enabled: false, pictures: 'all' });
-    await saveCopyBeforeRemoval('person');
+    await saveCopyBeforeRemoval('person', removeNothing);
     const names = await folderNames();
     expect(names).toHaveLength(1);
     expect(names[0]).toMatch(/\.json$/);
@@ -396,25 +426,149 @@ describe('saveCopyBeforeRemoval', () => {
   });
 
   it('lets a second removal a moment later share the first copy', async () => {
-    await saveCopyBeforeRemoval('list');
-    await saveCopyBeforeRemoval('list');
+    await saveCopyBeforeRemoval('list', removeNothing);
+    await saveCopyBeforeRemoval('list', removeNothing);
     expect(await folderNames()).toHaveLength(1);
   });
 
-  it('saves another once the last copy is older than the window, inside "Keep the last"', async () => {
+  it('runs the removal and answers what it answers, copy or not', async () => {
+    await expect(saveCopyBeforeRemoval('list', async () => 'removed')).resolves.toBe('removed');
+    mocks.freeBytes.mockResolvedValue(1024);
+    await expect(saveCopyBeforeRemoval('list', async () => 'removed anyway')).resolves.toBe('removed anyway');
+    await expect(saveCopyBeforeRemoval('list', async () => { throw new Error('no such list'); })).rejects.toThrow('no such list');
+  });
+
+  describe('sharing a recent copy', () => {
+    async function addList(name: string): Promise<string> {
+      let id = '';
+      await updateTodoData((data) => {
+        const made = createList(data, { name });
+        id = made.list.id;
+        return made.data;
+      });
+      return id;
+    }
+    const removeList = (id: string) => () => updateTodoData((data) => deleteList(data, id));
+    const listNames = async (name: string) => ((await readCopy(name)).todos as { lists: { name: string }[] }).lists.map((list) => list.name).sort();
+
+    beforeEach(async () => {
+      await updateTodoData(() => ({ lists: [], migratedFromConfig: true }));
+    });
+
+    it('lets removals that follow one another share the copy the first one saved', async () => {
+      const camping = await addList('Camping');
+      const party = await addList('Party');
+      await saveCopyBeforeRemoval('list', removeList(camping));
+      await saveCopyBeforeRemoval('list', removeList(party));
+      const names = await folderNames();
+      expect(names).toHaveLength(1);
+      expect(await listNames(names[0])).toEqual(['Camping', 'Party']);
+      expect((await readTodoData()).lists).toEqual([]);
+    });
+
+    it('saves a fresh copy when something was added after the recent one, so the copy holds what goes', async () => {
+      await saveCopyBeforeRemoval('person', removeNothing);
+      const [first] = await folderNames();
+      const camping = await addList('Camping trip');
+      await saveCopyBeforeRemoval('list', removeList(camping));
+      const names = await folderNames();
+      expect(names).toHaveLength(2);
+      const fresh = names.find((name) => name !== first)!;
+      expect(await listNames(fresh)).toEqual(['Camping trip']);
+      expect(await listNames(first)).toEqual([]);
+    });
+
+    it('saves a fresh copy when a scheduled backup is followed by a change', async () => {
+      await runAutoBackup({ reason: 'schedule' });
+      const tent = await addList('Tent');
+      await saveCopyBeforeRemoval('list', removeList(tent));
+      expect(await folderNames()).toHaveLength(2);
+    });
+
+    it('keeps the copy holding an earlier removal while later removals save their own, and never pushes the daily ones out', async () => {
+      await configure({ keep: 3 });
+      for (const day of ['2026-11-13', '2026-11-14', '2026-11-15']) {
+        await runAutoBackup({ reason: 'schedule', now: new Date(`${day}T09:00:00Z`) });
+        await new Promise((resolve) => setTimeout(resolve, 15));
+      }
+      const daily = await folderNames();
+      const theo = await addList('Theo');
+      await saveCopyBeforeRemoval('list', removeList(theo));
+      const first = (await listAutoBackups())[0];
+      expect(first.beforeRemoval).toBe(true);
+      // An evening of tidying: change something, remove something, seven times.
+      for (let i = 0; i < 7; i++) {
+        const id = await addList(`Garage ${i}`);
+        await saveCopyBeforeRemoval('list', removeList(id));
+      }
+      const copies = await listAutoBackups();
+      expect(copies.filter((copy) => copy.beforeRemoval)).toHaveLength(8);
+      expect(copies.map((copy) => copy.name)).toEqual(expect.arrayContaining([...daily, first.name]));
+      expect(await listNames(first.name)).toEqual(['Theo']);
+      // The next scheduled backup still keeps three of its own.
+      await runAutoBackup({ reason: 'schedule', now: new Date('2026-11-16T09:00:00Z') });
+      const after = await listAutoBackups();
+      expect(after.filter((copy) => !copy.beforeRemoval)).toHaveLength(3);
+      expect(after.filter((copy) => copy.beforeRemoval)).toHaveLength(8);
+    });
+
+    it('saves a fresh copy for a copy it did not see written, as after a restart', async () => {
+      await saveCopyBeforeRemoval('person', removeNothing);
+      const [first] = await folderNames();
+      // The same copy, as a hub that has just started finds it.
+      const renamed = first.replace('.json', '-2.json');
+      await fs.rename(path.join(autoBackupRoot(), first), path.join(autoBackupRoot(), renamed));
+      expect((await listAutoBackups())[0].name).toBe(renamed);
+      await saveCopyBeforeRemoval('person', removeNothing);
+      expect(await folderNames()).toHaveLength(2);
+    });
+  });
+
+  it('saves another once the last copy is older than the window, and keeps both even past "Keep the last"', async () => {
     await configure({ keep: 1 });
-    await saveCopyBeforeRemoval('group', { now: new Date('2026-11-16T09:00:00Z') });
+    await saveCopyBeforeRemoval('group', removeNothing, { now: new Date('2026-11-16T09:00:00Z') });
     const [first] = await folderNames();
     await age(REMOVAL_COPY_WINDOW_MS + 60_000);
-    await saveCopyBeforeRemoval('group');
+    await saveCopyBeforeRemoval('group', removeNothing);
+    const names = await folderNames();
+    expect(names).toHaveLength(2);
+    expect(names).toContain(first);
+  });
+
+  it('names its copy as one saved before a removal', async () => {
+    await saveCopyBeforeRemoval('person', removeNothing, { now: new Date('2026-11-16T20:31:00Z') });
+    expect(await folderNames()).toEqual(['home-screens-auto-backup-before-removal-2026-11-16-1431.json']);
+    expect((await listAutoBackups())[0]).toMatchObject({ beforeRemoval: true, withPictures: false });
+  });
+
+  it('lets a copy saved before a removal go after a week, once there are more than "Keep the last"', async () => {
+    await configure({ keep: 1 });
+    await saveCopyBeforeRemoval('person', removeNothing);
+    const [old] = await folderNames();
+    await age(8 * 24 * 60 * 60_000);
+    await saveCopyBeforeRemoval('person', removeNothing);
     const names = await folderNames();
     expect(names).toHaveLength(1);
-    expect(names[0]).not.toBe(first);
+    expect(names[0]).not.toBe(old);
+  });
+
+  it('never makes room for itself by deleting a scheduled backup', async () => {
+    await configure({ keep: 2 });
+    const daily = ['home-screens-auto-backup-2026-11-14-0300.json', 'home-screens-auto-backup-2026-11-15-0300.json'];
+    await fs.mkdir(autoBackupRoot(), { recursive: true });
+    for (const name of daily) {
+      await fs.writeFile(path.join(autoBackupRoot(), name), Buffer.alloc(5 * 1024 * 1024, 32));
+      await new Promise((resolve) => setTimeout(resolve, 15));
+    }
+    // Room for the removal copy only if the older daily one went first.
+    mocks.freeBytes.mockResolvedValue(JSON_FREE_SPACE_MARGIN + 1024);
+    await saveCopyBeforeRemoval('person', removeNothing);
+    expect(await folderNames()).toEqual(daily);
   });
 
   it('never throws when there is no room, so the removal still happens', async () => {
     mocks.freeBytes.mockResolvedValue(1024);
-    await expect(saveCopyBeforeRemoval('person')).resolves.toBeUndefined();
+    await expect(saveCopyBeforeRemoval('person', removeNothing)).resolves.toBeUndefined();
     expect(await folderNames()).toEqual([]);
     expect((await readAutoBackupState()).lastError).toBeNull();
     expect(isAutoBackupRunning()).toBe(false);
@@ -422,7 +576,7 @@ describe('saveCopyBeforeRemoval', () => {
 
   it('still saves a copy while an update is being installed', async () => {
     mocks.isUpgradeRunning.mockReturnValue(true);
-    await saveCopyBeforeRemoval('person');
+    await saveCopyBeforeRemoval('person', removeNothing);
     expect(await folderNames()).toHaveLength(1);
     expect(isAutoBackupRunning()).toBe(false);
   });
@@ -431,7 +585,7 @@ describe('saveCopyBeforeRemoval', () => {
     await configure({ pictures: 'off' });
     const run = runAutoBackup({ reason: 'manual' });
     expect(isAutoBackupRunning()).toBe(true);
-    await saveCopyBeforeRemoval('person');
+    await saveCopyBeforeRemoval('person', removeNothing);
     expect(await folderNames()).toHaveLength(1);
     expect(await run).toMatchObject({ ran: true, ok: true });
     expect(await folderNames()).toHaveLength(1);
@@ -440,7 +594,7 @@ describe('saveCopyBeforeRemoval', () => {
   it('saves its own copy when the backup it waited for wrote none', async () => {
     mocks.freeBytes.mockResolvedValueOnce(1024);
     const run = runAutoBackup({ reason: 'manual' });
-    await saveCopyBeforeRemoval('list');
+    await saveCopyBeforeRemoval('list', removeNothing);
     expect(await run).toMatchObject({ ran: true, ok: false });
     expect(await folderNames()).toHaveLength(1);
   });

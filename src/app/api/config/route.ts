@@ -14,7 +14,7 @@ import { withFamilyData, validateMemberReferences } from '@/lib/family-api';
 import { getAllScreens } from '@/lib/display-filter';
 import { answersFor, wallBody, wallEtag } from '@/lib/wall-config';
 import { putHubPanelOnScreen } from '@/lib/hub-panel-sync';
-import { currentConfigSavedAt, keepEarlierSave } from '@/lib/earlier-saves';
+import { currentConfigSavedAt, keepWhatTheEditorReplaced } from '@/lib/earlier-saves';
 import { withAuth, withDisplayAuth, parseJsonBody } from '@/lib/api-utils';
 import { maybeSendBeacon } from '@/lib/telemetry';
 import { validateConfigForWrite } from '@/lib/config-validation';
@@ -167,10 +167,11 @@ async function saveConfig(request: NextRequest, config: ScreenConfiguration): Pr
       );
     }
 
-    // What this save replaced becomes an earlier save, dated when it was
-    // itself saved. Losing one must not fail the save it rides on.
+    // What the first save of a stretch of editing replaced becomes an
+    // earlier save, dated when it was itself saved. Losing one must not fail
+    // the save it rides on.
     if (seen.prev && configRevision(seen.prev) !== configRevision(saved)) {
-      await keepEarlierSave(seen.prev, replacedAt ?? new Date())
+      await keepWhatTheEditorReplaced(seen.prev, replacedAt ?? new Date(), new Date())
         .catch((e) => log.error('Could not keep the earlier save:', e));
     }
 

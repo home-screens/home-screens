@@ -1,11 +1,34 @@
 /**
  * The parts of earlier saves that touch no file, so the editor's page can
  * share them with the hub's store (`earlier-saves.ts`): what a save is, how
- * its name is written and read, and which ones go when the list is full.
+ * its name is written and read, which editor saves keep one, and which ones
+ * go when the list is full.
  */
 
 /** How many are kept; the oldest goes when a new one arrives. */
 export const EARLIER_SAVES_KEPT = 20;
+
+/**
+ * How long the editor has to save nothing before its next save starts a new
+ * stretch of editing. It saves by itself a moment after every change, so one
+ * evening's rearranging is dozens of saves; counted one by one they would
+ * push every earlier day out of the list.
+ */
+export const EARLIER_SAVES_STRETCH_GAP_MS = 10 * 60_000;
+
+/**
+ * Whether an editor save keeps the config it replaces: only the first save of
+ * a stretch of editing does, so the list holds how things were before each
+ * stretch began. `lastEditorSave` is when the editor last saved a change, or
+ * null when no stretch is running (none yet, or one ended by going back). A
+ * last save that reads as later than now (the clock was set back) keeps too,
+ * so a wrong clock can never stop the list for good.
+ */
+export function startsEditingStretch(lastEditorSave: Date | null, now: Date): boolean {
+  if (!lastEditorSave) return true;
+  const since = now.getTime() - lastEditorSave.getTime();
+  return !(since >= 0 && since < EARLIER_SAVES_STRETCH_GAP_MS);
+}
 
 export interface EarlierSave {
   /** The file's name without `.json`; the only thing a route accepts back. */

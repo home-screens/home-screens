@@ -169,20 +169,22 @@ describe('usePhotoUploads', () => {
     expect(mocks.uploadLibraryFile).not.toHaveBeenCalled();
   });
 
-  it('names a refusal for size by kind, and any other refusal as failed', async () => {
+  it('names a refusal for size by kind, a file that is not a photo as such, and any other refusal as failed', async () => {
     mocks.uploadLibraryFile
       .mockResolvedValueOnce({ ok: false, status: 413, error: 'Too big' })
       .mockResolvedValueOnce({ ok: false, status: 413 })
       .mockResolvedValueOnce({ ok: false, status: 500, error: 'Disk full' })
-      .mockResolvedValueOnce({ ok: true, status: 201 }); // stored, but the answer names no file
+      .mockResolvedValueOnce({ ok: true, status: 201 }) // stored, but the answer names no file
+      .mockResolvedValueOnce({ ok: false, status: 400, error: 'Invalid file type: e.jpg', code: 'library.badType' });
     const { result, run, onAdded } = setup();
-    await run([pick('a.jpg', 'image/jpeg'), pick('b.mp4', 'video/mp4'), pick('c.jpg', 'image/jpeg'), pick('d.jpg', 'image/jpeg')]);
+    await run([pick('a.jpg', 'image/jpeg'), pick('b.mp4', 'video/mp4'), pick('c.jpg', 'image/jpeg'), pick('d.jpg', 'image/jpeg'), pick('e.jpg', 'image/jpeg')]);
 
     expect(result.current.run?.failures).toEqual([
       { name: 'a.jpg', problem: 'tooBigPhoto' },
       { name: 'b.mp4', problem: 'tooBigVideo' },
       { name: 'c.jpg', problem: 'failed' },
       { name: 'd.jpg', problem: 'failed' },
+      { name: 'e.jpg', problem: 'notMedia' },
     ]);
     expect(result.current.run?.added).toEqual([]);
     expect(onAdded).not.toHaveBeenCalled();

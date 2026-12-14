@@ -1,7 +1,7 @@
 'use client';
 
 import { Thermometer } from 'lucide-react';
-import { useFormattingLocale, useTranslate } from '@/i18n';
+import { formatNumber, useFormattingLocale, useTranslate } from '@/i18n';
 import { useHouseholdTimeFormat } from '@/hooks/useHouseholdTimeFormat';
 import { formatDateInTZ, formatTimeOfDay } from '@/lib/timezone';
 import { useEditorStore } from '@/stores/editor-store';
@@ -34,6 +34,9 @@ export function HardwareCard({
   // they go, and the card says whose numbers these are.
   const dockerHub = useEditorStore((s) => s.hostCapabilities.install === 'docker') && hwSource === 'hub';
 
+  // Load and temperature in the household's number style ("0,52" in German).
+  const decimal = (n: number, digits: number) =>
+    formatNumber(n, { locale: formattingLocale, minimumFractionDigits: digits, maximumFractionDigits: digits });
   // On the household's clock and in its date style, like every other time the
   // editor shows, not the laptop's zone and browser language.
   const checkedAtText = (at: Date) =>
@@ -81,12 +84,13 @@ export function HardwareCard({
 
             <div className="text-hs-text-faint">CPU</div>
             <div className="text-hs-text-secondary text-right truncate">
-              {hwStats.cpuModel ?? t('settings.statsSection.unknown')} · {t('settings.statsSection.cores', { count: hwStats.cpuCores })}
+              {/* Only the cores when the model is not known, rather than a word that says so. */}
+              {hwStats.cpuModel ? `${hwStats.cpuModel} · ` : ''}{t('settings.statsSection.cores', { count: hwStats.cpuCores })}
             </div>
 
             <div className="text-hs-text-faint">{t('settings.statsSection.loadLabel')}</div>
             <div className="text-hs-text-secondary text-right font-mono tabular-nums">
-              {hwStats.load1.toFixed(2)} / {hwStats.load5.toFixed(2)} / {hwStats.load15.toFixed(2)}
+              {decimal(hwStats.load1, 2)} / {decimal(hwStats.load5, 2)} / {decimal(hwStats.load15, 2)}
             </div>
 
             {(!dockerHub || hwStats.throttled) && (
@@ -126,7 +130,7 @@ export function HardwareCard({
                           ? 'text-hs-warning-ink bg-hs-warning/12 border-hs-warning/25'
                           : 'text-hs-success bg-hs-success/12 border-hs-success/25'
                     }`}>
-                      <span>{hwStats.cpuTempC.toFixed(1)}</span>
+                      <span>{decimal(hwStats.cpuTempC, 1)}</span>
                       <span className="text-[11px] font-normal">°C</span>
                     </span>
                   ) : (

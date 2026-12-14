@@ -1,7 +1,27 @@
-import type { CountdownEvent } from '@/types/config';
+import type { CountdownEvent, ModuleInstance } from '@/types/config';
+import { isPinnedModule } from '@/lib/pinned-modules';
 
 /** Days before the event that Only near the event starts at when it is switched on. */
 export const DEFAULT_PICTURE_DAYS_BEFORE = 14;
+
+/**
+ * Whether this countdown's picture may fill the screen. One shown on every
+ * screen is drawn above whichever screen is up, and that screen keeps its
+ * own background, so the picture stays behind the countdown. The wall, the
+ * editor canvas and the panel all ask this, so they cannot disagree.
+ */
+export function pictureCanFillScreen(mod: Pick<ModuleInstance, 'showOnEveryScreen' | 'backgroundProvider'>): boolean {
+  return !isPinnedModule(mod);
+}
+
+/**
+ * The event with its picture where it really goes: behind the countdown when
+ * it cannot fill the screen. The saved switch is left alone, so the picture
+ * fills the screen again once the countdown is back on one screen.
+ */
+export function placedPicture<E extends CountdownEvent>(event: E, canFillScreen: boolean): E {
+  return canFillScreen || event.backgroundFullscreen === false ? event : { ...event, backgroundFullscreen: false };
+}
 
 /**
  * What choosing a picture writes. A first picture on a yearly event starts

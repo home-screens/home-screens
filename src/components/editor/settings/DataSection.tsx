@@ -364,7 +364,7 @@ export default function DataSection({ onSettingsImported }: DataSectionProps) {
                   />
                   <span>
                     <span className="block text-xs text-hs-text-body">
-                      {tCore('customIcons.backup.includeWithSize', { size: formatIconBytes(iconSummary.bytes) })}
+                      {tCore('customIcons.backup.includeWithSize', { size: formatIconBytes(iconSummary.bytes, formattingLocale) })}
                     </span>
                     <span className="block text-xs text-hs-text-faint">{tCore('customIcons.backup.help')}</span>
                   </span>

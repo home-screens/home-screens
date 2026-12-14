@@ -26,7 +26,7 @@ import {
 import { audit } from '@/lib/audit';
 import { planCustomIconRestore, readCustomIcons, sweepCustomIconFiles, verifyCustomIconBackup } from '@/lib/custom-icon-data';
 import { missingCustomIconIds } from '@/lib/custom-icon-usage';
-import { inspectRestoreArchive, openArchiveEntry, readArchiveEntryText, stagedArchivePath, type ArchivePictureEntry } from '@/lib/backup-archive';
+import { inspectRestoreArchive, keepStagedArchive, openArchiveEntry, readArchiveEntryText, stagedArchivePath, type ArchivePictureEntry } from '@/lib/backup-archive';
 import { autoBackupPath } from '@/lib/auto-backup-files';
 import { readAutoBackupSecrets } from '@/lib/auto-backup-secrets';
 import { buildBackupBundle } from '@/lib/backup-compose';
@@ -127,8 +127,17 @@ const CREDENTIAL_ERRORS = {
   invalid_credentials: 'The saved keys in this backup are damaged and cannot be read.',
 } as const;
 
+/**
+ * The refusals about the backup's saved keys. The editor answers each by
+ * posting the same backup again, with a password or without the keys, so a
+ * staged zip has to outlive them.
+ */
+const credentialRefusals = new WeakSet<NextResponse>();
+
 function credentialError(code: keyof typeof CREDENTIAL_ERRORS): NextResponse {
-  return NextResponse.json({ error: CREDENTIAL_ERRORS[code], code }, { status: 400 });
+  const response = NextResponse.json({ error: CREDENTIAL_ERRORS[code], code }, { status: 400 });
+  credentialRefusals.add(response);
+  return response;
 }
 
 /**
@@ -310,7 +319,9 @@ export const POST = withAuth(async (request: NextRequest) => {
 
   // A zip, staged from a computer or kept on the hub: the bundle comes out of
   // the archive, the pictures with it. A staged zip is removed once the
-  // restore is over, whatever the outcome; a kept copy never is.
+  // restore is over, whatever the outcome, except a refusal about its saved
+  // keys: the editor then posts it again, with a password or without the
+  // keys, and the sweep takes it if nobody does. A kept copy is never removed.
   let hubFile: { file: string; removeAfter: boolean } | null = null;
   if (posted._archive !== undefined) {
     const staged = stagedArchivePath(posted._archive);
@@ -322,6 +333,7 @@ export const POST = withAuth(async (request: NextRequest) => {
     hubFile = { file: kept, removeAfter: false };
   }
 
+  let answer: NextResponse | undefined;
   try {
     let source: RestoreSource = { bundle: posted, archive: null };
     if (hubFile) {
@@ -340,9 +352,13 @@ export const POST = withAuth(async (request: NextRequest) => {
       }
       if (posted._withoutKeys === true) delete body.credentials;
     }
-    return await restore(request, source);
+    answer = await restore(request, source);
+    return answer;
   } finally {
-    if (hubFile?.removeAfter) await fs.rm(hubFile.file, { force: true }).catch(() => {});
+    if (hubFile?.removeAfter) {
+      if (answer && credentialRefusals.has(answer)) await keepStagedArchive(hubFile.file);
+      else await fs.rm(hubFile.file, { force: true }).catch(() => {});
+    }
   }
 }, 'Failed to restore backup');
 

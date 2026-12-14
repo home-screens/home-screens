@@ -15,6 +15,8 @@ export interface AutoBackupCopyInfo {
   savedAt: string;
   withKeys: boolean;
   withPictures: boolean;
+  /** Saved just before a person, a group or a list was removed. */
+  beforeRemoval: boolean;
 }
 
 export interface AutoBackupStatus {

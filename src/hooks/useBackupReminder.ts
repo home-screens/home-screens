@@ -80,10 +80,12 @@ export function useBackupReminder({
       .catch(() => {});
   }), [fetchFn]);
 
-  // Seed lastBackupDate on first encounter when null (avoids nagging new users)
+  // A hub with no backup yet starts the reminder counting on first sight, so
+  // a new household is not reminded at once. The hub keeps that date apart
+  // from a backup's, so nothing ever shows it as one.
+  const needsStart = !!backupState && backupState.lastBackupDate === null && !backupState.reminderStartedDate;
   useEffect(() => {
-    if (!enabled || !backupState) return;
-    if (backupState.lastBackupDate !== null) return;
+    if (!enabled || !needsStart) return;
     if (seedingRef.current) return;
     seedingRef.current = true;
 
@@ -91,13 +93,16 @@ export function useBackupReminder({
     fetchFn('/api/backup/reminder', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ action: 'backed-up' }),
+      body: JSON.stringify({ action: 'start-counting' }),
     }).then(async (res) => {
-      if (res.ok && mounted) setBackupState(await res.json());
+      if (!res.ok) return;
+      const dates: BackupState = await res.json();
+      // The answer has the dates only; the automatic backups' block stays.
+      if (mounted) setBackupState((prev) => ({ ...prev, ...dates }));
     }).catch(() => {}).finally(() => { seedingRef.current = false; });
 
     return () => { mounted = false; };
-  }, [enabled, backupState?.lastBackupDate, fetchFn]); // eslint-disable-line react-hooks/exhaustive-deps -- only re-run when lastBackupDate changes, not the full object
+  }, [enabled, needsStart, fetchFn]);
 
   const auto = autoBackupEnabled && backupState?.auto?.enabled ? backupState.auto : null;
   /** The automatic backup, or sending it on, stopped working, and nobody has dismissed that since. */
@@ -107,8 +112,12 @@ export function useBackupReminder({
     if (seen && seen >= auto.failedAt) return null;
     return auto.failed;
   }, [auto, dismissedAt, backupState?.lastDismissedDate]);
-  /** The last time a copy left the hub: a download, or a copy sent or fetched by itself. */
-  const lastCopyAway = latestDate(backupState?.lastBackupDate, auto?.offsiteAt);
+  /**
+   * What the reminder counts from: the last time a copy left the hub (a
+   * download, or a copy sent or fetched by itself), or when it began counting
+   * on a hub that had none.
+   */
+  const countingFrom = latestDate(backupState?.lastBackupDate, auto?.offsiteAt, backupState?.reminderStartedDate);
 
   const shouldShow = useMemo(() => {
     if (!backupState) return false;
@@ -121,11 +130,9 @@ export function useBackupReminder({
     const intervalMs = intervalDays * 86_400_000;
     const now = Date.now();
 
-    const lastBackup = lastCopyAway ? new Date(lastCopyAway).getTime() : 0;
-    if (lastBackup && now - lastBackup <= intervalMs) return false;
-
-    // First-run: no backup date yet: seed it instead of nagging
-    if (!backupState.lastBackupDate) return false;
+    // First run: quiet until the hub has started counting (above).
+    if (needsStart || !countingFrom) return false;
+    if (now - new Date(countingFrom).getTime() <= intervalMs) return false;
 
     const lastDismissed = backupState.lastDismissedDate
       ? new Date(backupState.lastDismissedDate).getTime()
@@ -133,7 +140,7 @@ export function useBackupReminder({
     if (lastDismissed && now - lastDismissed <= intervalMs) return false;
 
     return true;
-  }, [enabled, intervalDays, backupState, dismissed, iconsLeftOut, picturesLeftOut, pluginsLeftOut, autoFailed, lastCopyAway]);
+  }, [enabled, intervalDays, backupState, dismissed, iconsLeftOut, picturesLeftOut, pluginsLeftOut, autoFailed, needsStart, countingFrom]);
 
   /**
    * Automatic backups are on but none of their copies has left the hub in
@@ -143,10 +150,10 @@ export function useBackupReminder({
   const autoLocalOnly = shouldShow && !autoFailed && !iconsLeftOut && !picturesLeftOut && pluginsLeftOut.length === 0 && !!auto;
 
   const daysSinceBackup = useMemo(() => {
-    if (!lastCopyAway) return null;
-    const ms = Date.now() - new Date(lastCopyAway).getTime();
+    if (!countingFrom) return null;
+    const ms = Date.now() - new Date(countingFrom).getTime();
     return Math.floor(ms / 86_400_000);
-  }, [lastCopyAway]);
+  }, [countingFrom]);
 
   /** Download a full backup. Returns true when a file was saved (then
    *  `iconsLeftOut` and `picturesLeftOut` say what it lacks), false on failure. */

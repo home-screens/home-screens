@@ -192,6 +192,7 @@ const DEFAULT_CANVAS: PictureBox = { w: 1080, h: 1920 };
 
 export default function FullscreenPhotoModule({ config, style, timezone, fullscreenTheme, timeFormat, screenId, moduleId, boxSize }: FullscreenPhotoModuleProps) {
   const t = useTranslate('modules');
+  const tCore = useTranslate('core');
   const containerRef = useRef<HTMLDivElement>(null);
   const setupSentence = useSetupSentence();
   const surface = useModuleSurface();
@@ -349,7 +350,7 @@ export default function FullscreenPhotoModule({ config, style, timezone, fullscr
       <PhotoControls
         controls={controls}
         position={position}
-        album={photoAlbumName(normalizePhotoSource(config.photoSource), t('photoControls.allPictures'))}
+        album={photoAlbumName(normalizePhotoSource(config.photoSource), tCore('library.mainFolder'))}
         box={boxSize ?? { w: 1080, h: 1920 }}
         enabled={playVideos && config.interactive !== false}
         ownSwipe={false}

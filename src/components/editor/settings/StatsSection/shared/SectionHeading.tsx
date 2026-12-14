@@ -9,8 +9,8 @@ export function SectionHeading({ icon, title, trailing }: {
   trailing?: React.ReactNode;
 }) {
   return (
-    // Column on narrow viewports so wide trailing buttons (e.g. the Server
-    // section's "Diagnostics bundle" + "Refresh" pair) don't crash into the
+    // Column on narrow viewports so wide trailing buttons (e.g. the
+    // "Diagnostics bundle" button) don't crash into the
     // heading or force their labels to wrap internally. Side-by-side once
     // there's room.
     <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between mb-3 gap-2 sm:gap-3">

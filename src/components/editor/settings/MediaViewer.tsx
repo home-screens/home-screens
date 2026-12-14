@@ -8,7 +8,7 @@ import { formatBytes } from '@/lib/format-bytes';
 import { extensionOf, fileNameOf, folderOf, serveUrlFor, typeTagOf } from '@/lib/media-paths';
 import type { MediaInventoryItem } from '@/lib/media-inventory';
 import type { MediaUse } from '@/lib/media-usage';
-import type { useTranslate } from '@/i18n';
+import { useFormattingLocale, useTranslate } from '@/i18n';
 
 /** One translated where-used line, with the use behind it for the jump link. */
 export interface UsedByLine {
@@ -69,6 +69,8 @@ export default function MediaViewer({
   onOpenUse,
   busy,
 }: MediaViewerProps) {
+  const tCore = useTranslate('core');
+  const locale = useFormattingLocale();
   const replaceInputRef = useRef<HTMLInputElement>(null);
   useEffect(() => {
     const handler = (e: KeyboardEvent) => {
@@ -160,13 +162,13 @@ export default function MediaViewer({
           onClick={(e) => e.stopPropagation()}
         >
           <Fact label={t('settings.mediaPage.viewer.folder')}>
-            {folder || t('settings.mediaPage.topLevel')}
+            {folder || tCore('library.mainFolder')}
           </Fact>
           <Fact label={t('settings.mediaPage.viewer.type')}>{typeTagOf(item.path)}</Fact>
           {item.width != null && item.height != null && (
             <Fact label={t('settings.mediaPage.viewer.dimensions')}>{item.width} × {item.height}</Fact>
           )}
-          <Fact label={t('settings.mediaPage.viewer.size')}>{formatBytes(item.bytes)}</Fact>
+          <Fact label={t('settings.mediaPage.viewer.size')}>{formatBytes(item.bytes, locale)}</Fact>
           <div className="min-w-[160px] flex-1" data-testid="media-viewer-used-by">
             <div className="mb-0.5 text-[10px] font-bold uppercase tracking-wide text-hs-text-faint">
               {t('settings.mediaPage.usedBy')}

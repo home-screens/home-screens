@@ -174,6 +174,8 @@ export interface UploadLibraryResult {
   /** Serve URL of the stored file. */
   path?: string;
   error?: string;
+  /** The hub's refusal code (`library.badType` for a file that is not a picture or video). */
+  code?: string;
 }
 
 /**
@@ -199,7 +201,7 @@ export function uploadLibraryFile(
         reject(sessionExpired());
         return;
       }
-      let body: { path?: unknown; error?: unknown } = {};
+      let body: { path?: unknown; error?: unknown; code?: unknown } = {};
       try {
         body = JSON.parse(xhr.responseText) as typeof body;
       } catch {
@@ -211,6 +213,7 @@ export function uploadLibraryFile(
         status: xhr.status,
         ...(ok && typeof body.path === 'string' ? { path: body.path } : {}),
         ...(!ok && typeof body.error === 'string' ? { error: body.error } : {}),
+        ...(!ok && typeof body.code === 'string' ? { code: body.code } : {}),
       });
     };
     xhr.onerror = () => reject(new Error('Upload failed'));

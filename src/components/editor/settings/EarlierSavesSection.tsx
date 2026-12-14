@@ -8,7 +8,9 @@ import { useHouseholdTimeFormat } from '@/hooks/useHouseholdTimeFormat';
 import { editorFetch } from '@/lib/editor-fetch';
 import { formatDateInTZ, formatTimeInTZ, isoDateInTZ } from '@/lib/timezone';
 import { UNDO_WINDOW_MS } from '@/lib/undo-window';
-import { EARLIER_SAVES_KEPT, earlierSaveDayGap, type EarlierSave } from '@/lib/earlier-saves-list';
+import {
+  EARLIER_SAVES_KEPT, EARLIER_SAVES_STRETCH_GAP_MS, earlierSaveDayGap, type EarlierSave,
+} from '@/lib/earlier-saves-list';
 import Button from '@/components/ui/Button';
 import FieldHint from '@/components/ui/FieldHint';
 import StatusPill from '@/components/ui/StatusPill';
@@ -65,15 +67,28 @@ export default function EarlierSavesSection() {
 
   const words = useMemo(() => {
     const today = isoDateInTZ(new Date(), timezone);
+    const partsOf = (iso: string) => {
+      const at = new Date(iso);
+      return {
+        time: formatTimeInTZ(at, { timezone, locale, hour12: timeFormat === '12h' }),
+        gap: earlierSaveDayGap(isoDateInTZ(at, timezone), today),
+        date: () => formatDateInTZ(at, timezone, { weekday: 'short', month: 'short', day: 'numeric' }, locale),
+      };
+    };
     return {
-      /** "Today, 4:12 PM", "Yesterday, 8:41 PM", "Tue, Dec 8, 7:15 PM". */
+      /** A row's label: "Today, 4:12 PM", "Yesterday, 8:41 PM", "Tue, Dec 8, 7:15 PM". */
       when(iso: string): string {
-        const at = new Date(iso);
-        const time = formatTimeInTZ(at, { timezone, locale, hour12: timeFormat === '12h' });
-        const gap = earlierSaveDayGap(isoDateInTZ(at, timezone), today);
+        const { time, gap, date } = partsOf(iso);
         if (gap === 0) return t(`${K}.when.today`, { time });
         if (gap === 1) return t(`${K}.when.yesterday`, { time });
-        return `${formatDateInTZ(at, timezone, { weekday: 'short', month: 'short', day: 'numeric' }, locale)}, ${time}`;
+        return `${date()}, ${time}`;
+      },
+      /** The same time inside a sentence: "from today at 4:12 PM", "from Tue, Dec 8 at 7:15 PM". */
+      from(iso: string): string {
+        const { time, gap, date } = partsOf(iso);
+        if (gap === 0) return t(`${K}.from.today`, { time });
+        if (gap === 1) return t(`${K}.from.yesterday`, { time });
+        return t(`${K}.from.day`, { date: date(), time });
       },
       contents(of: { screens: number; modules: number }): string {
         return `${t(`${K}.screens`, { count: of.screens })}, ${t(`${K}.modules`, { count: of.modules })}`;
@@ -105,7 +120,7 @@ export default function EarlierSavesSection() {
       // Undo goes back to what was just replaced, now the list's newest row.
       const replaced = next?.saves.find((s) => s.id === undoId);
       if (toastTimer.current) clearTimeout(toastTimer.current);
-      setToast({ message: t(`${K}.done`, { when }), undo: replaced ? { id: replaced.id, when: words.when(replaced.at) } : null });
+      setToast({ message: t(`${K}.done`, { when }), undo: replaced ? { id: replaced.id, when: words.from(replaced.at) } : null });
       toastTimer.current = setTimeout(() => setToast(null), UNDO_WINDOW_MS);
     } catch {
       setProblem(t(`${K}.failed`));
@@ -115,7 +130,7 @@ export default function EarlierSavesSection() {
   }, [t, read, words]);
 
   const ask = useCallback(async (save: EarlierSave) => {
-    const when = words.when(save.at);
+    const when = words.from(save.at);
     const ok = await useConfirmStore.getState().confirm({
       title: t(`${K}.dialog.title`, { when }),
       message: t(`${K}.dialog.message`, { contents: words.contents(save) }),
@@ -132,7 +147,7 @@ export default function EarlierSavesSection() {
   return (
     <SettingsPanel
       title={t(`${K}.title`)}
-      description={t(`${K}.description`, { count: EARLIER_SAVES_KEPT })}
+      description={t(`${K}.description`, { count: EARLIER_SAVES_KEPT, minutes: EARLIER_SAVES_STRETCH_GAP_MS / 60_000 })}
       data-field-id="data.earlierSaves"
     >
       <div>

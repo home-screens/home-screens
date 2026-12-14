@@ -180,6 +180,7 @@ export function isoToWall(iso: string | null | undefined, timezone: string | und
 // ── File names ───────────────────────────────────────────────────────
 
 const NAME_PREFIX = 'home-screens-auto-backup-';
+const REMOVAL_MARK = 'before-removal-';
 const KEYS_MARK = 'with-keys-';
 
 /**
@@ -187,7 +188,7 @@ const KEYS_MARK = 'with-keys-';
  * a request checks it here before it touches the folder, so nothing outside
  * `data/auto-backups/` can be named.
  */
-export const AUTO_BACKUP_NAME_RE = /^home-screens-auto-backup-(with-keys-)?(\d{4}-\d{2}-\d{2})-(\d{4})(?:-(\d{1,2}))?\.(json|zip)$/;
+export const AUTO_BACKUP_NAME_RE = /^home-screens-auto-backup-(before-removal-)?(with-keys-)?(\d{4}-\d{2}-\d{2})-(\d{4})(?:-(\d{1,2}))?\.(json|zip)$/;
 
 export function isAutoBackupName(name: unknown): name is string {
   return typeof name === 'string' && name.length <= 80 && AUTO_BACKUP_NAME_RE.test(name);
@@ -197,15 +198,16 @@ export function isAutoBackupName(name: unknown): name is string {
  * The name a backup made at `wallNow` is saved under, dated and timed on the
  * household's clock. Two runs in one minute (Back up now, twice) get `-2`,
  * `-3` from `taken`. A backup holding keys says so in its name, so it stands
- * out in a storage folder the way a downloaded one does.
+ * out in a storage folder the way a downloaded one does, and so does one
+ * saved just before a removal, which retention counts on its own.
  */
 export function autoBackupFileName(
   wallNow: number,
-  { withKeys, extension }: { withKeys: boolean; extension: 'json' | 'zip' },
+  { withKeys, extension, beforeRemoval = false }: { withKeys: boolean; extension: 'json' | 'zip'; beforeRemoval?: boolean },
   taken: ReadonlySet<string> = new Set(),
 ): string {
   const { date, time } = wallMoment(wallNow);
-  const stem = `${NAME_PREFIX}${withKeys ? KEYS_MARK : ''}${date}-${time.replace(':', '')}`;
+  const stem = `${NAME_PREFIX}${beforeRemoval ? REMOVAL_MARK : ''}${withKeys ? KEYS_MARK : ''}${date}-${time.replace(':', '')}`;
   let name = `${stem}.${extension}`;
   for (let n = 2; taken.has(name) && n < 100; n++) name = `${stem}-${n}.${extension}`;
   return name;
@@ -214,18 +216,63 @@ export function autoBackupFileName(
 export interface AutoBackupNameInfo {
   withKeys: boolean;
   withPictures: boolean;
+  /** Saved just before a person, a group or a list was removed. */
+  beforeRemoval: boolean;
 }
 
 export function describeAutoBackupName(name: string): AutoBackupNameInfo | null {
   const m = AUTO_BACKUP_NAME_RE.exec(name);
   if (!m) return null;
-  return { withKeys: !!m[1], withPictures: m[5] === 'zip' };
+  return { withKeys: !!m[2], withPictures: m[6] === 'zip', beforeRemoval: !!m[1] };
+}
+
+/**
+ * Copies saved just before a removal are counted apart from the schedule's
+ * and Back up now's, so an evening of tidying never pushes the daily ones out
+ * of "Keep the last". Each one is the only copy of what was removed right
+ * after it, so none goes for this long, however many there are...
+ */
+const REMOVAL_COPIES_KEPT_DAYS = 7;
+/** ...up to this many, so a day of removals cannot fill the card. */
+const MAX_REMOVAL_COPIES = 30;
+
+const DAY_MS = 24 * 60 * 60_000;
+
+/** What retention reads from a copy. */
+export interface RetainedCopy {
+  /** ISO. */
+  savedAt: string;
+  beforeRemoval: boolean;
 }
 
 /**
  * Which of `copies` (newest first) retention removes once a new copy is in
- * place: everything past the newest `keep`.
+ * place. Scheduled and Back up now copies: everything past the newest `keep`.
+ * Copies saved before a removal: those past the newest `MAX_REMOVAL_COPIES`,
+ * and those older than `REMOVAL_COPIES_KEPT_DAYS` past the newest `keep`, so
+ * a hub with automatic backups off keeps as many as it always did.
  */
-export function copiesToRemove<T>(copies: readonly T[], keep: number): T[] {
-  return copies.slice(Math.max(keep, 0));
+export function copiesToRemove<T extends RetainedCopy>(copies: readonly T[], keep: number, now: Date): T[] {
+  const keptSince = now.getTime() - REMOVAL_COPIES_KEPT_DAYS * DAY_MS;
+  let regular = 0;
+  let removal = 0;
+  return copies.filter((copy) => {
+    if (!copy.beforeRemoval) return regular++ >= keep;
+    const index = removal++;
+    if (index >= MAX_REMOVAL_COPIES) return true;
+    return index >= keep && !(Date.parse(copy.savedAt) >= keptSince);
+  });
+}
+
+/**
+ * The names of copies saved in the same minute as another copy, which the
+ * list writes with their seconds so the rows can be told apart. Every zone's
+ * offset is whole minutes, so one minute here is one minute on the
+ * household's clock too.
+ */
+export function copiesSharingAMinute(copies: readonly { name: string; savedAt: string }[]): Set<string> {
+  const minuteOf = (copy: { savedAt: string }) => Math.floor(Date.parse(copy.savedAt) / 60_000);
+  const count = new Map<number, number>();
+  for (const copy of copies) count.set(minuteOf(copy), (count.get(minuteOf(copy)) ?? 0) + 1);
+  return new Set(copies.filter((copy) => (count.get(minuteOf(copy)) ?? 0) > 1).map((copy) => copy.name));
 }

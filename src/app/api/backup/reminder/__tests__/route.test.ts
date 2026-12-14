@@ -125,30 +125,30 @@ describe('POST /api/backup/reminder', () => {
     expect(await readBackupState()).toEqual(state);
   });
 
-  it('advances lastBackupDate and clears the dismissal on backed-up', async () => {
-    await writeBackupState({
-      lastBackupDate: null,
-      lastDismissedDate: '2026-01-01T00:00:00.000Z',
-    });
-
-    const res = await POST(postReq({ action: 'backed-up' }));
+  it('starts the reminder counting on a hub with no backup, without making up a backup date', async () => {
+    const res = await POST(postReq({ action: 'start-counting' }));
     expect(res.status).toBe(200);
     const state = await res.json();
 
-    expect(isIso(state.lastBackupDate)).toBe(true);
-    // A fresh backup supersedes any outstanding dismissal.
-    expect(state.lastDismissedDate).toBeNull();
+    expect(isIso(state.reminderStartedDate)).toBe(true);
+    expect(state.lastBackupDate).toBeNull();
     expect(await readBackupState()).toEqual(state);
+    expect((await (await GET(getReq())).json()).lastBackupDate).toBeNull();
   });
 
-  it('clears a prior dismissal when a backup follows it', async () => {
-    await POST(postReq({ action: 'dismiss' }));
-    expect((await readBackupState()).lastDismissedDate).not.toBeNull();
+  it('leaves a date it already has when asked to start again', async () => {
+    await writeBackupState({ lastBackupDate: null, lastDismissedDate: null, reminderStartedDate: '2026-01-01T00:00:00.000Z' });
+    expect((await (await POST(postReq({ action: 'start-counting' }))).json()).reminderStartedDate).toBe('2026-01-01T00:00:00.000Z');
 
-    await POST(postReq({ action: 'backed-up' }));
-    const state = await readBackupState();
-    expect(state.lastDismissedDate).toBeNull();
-    expect(isIso(state.lastBackupDate)).toBe(true);
+    await writeBackupState({ lastBackupDate: '2026-02-01T00:00:00.000Z', lastDismissedDate: null });
+    const state = await (await POST(postReq({ action: 'start-counting' }))).json();
+    expect(state).toEqual({ lastBackupDate: '2026-02-01T00:00:00.000Z', lastDismissedDate: null });
+  });
+
+  it('takes a backup date only from a real backup, never from a post', async () => {
+    const res = await POST(postReq({ action: 'backed-up' }));
+    expect(res.status).toBe(400);
+    expect((await readBackupState()).lastBackupDate).toBeNull();
   });
 
   it('rejects an unknown action without mutating state', async () => {

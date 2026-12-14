@@ -13,11 +13,11 @@ import { useConfirmStore } from '@/stores/confirm-store';
 import { useEditorHouseholdTimezone } from '@/components/editor/useEditorHouseholdClock';
 import { useHouseholdTimeFormat } from '@/hooks/useHouseholdTimeFormat';
 import { useFormattingLocale, useTranslate } from '@/i18n';
-import { formatDateInTZ, formatTimeInTZ, isoDateInTZ, type ClockFormat } from '@/lib/timezone';
+import { formatDateInTZ, formatTimeInTZ, formatTimeOfDay, isoDateInTZ, type ClockFormat } from '@/lib/timezone';
 import { formatIconBytes } from '@/lib/custom-icons';
 import { settingsHref } from '@/lib/settings-route';
 import { copyText } from '@/lib/clipboard';
-import { AUTO_BACKUP_FREQUENCIES, AUTO_BACKUP_KEEP_CHOICES, resolveAutoBackupSettings } from '@/lib/auto-backup-policy';
+import { AUTO_BACKUP_FREQUENCIES, AUTO_BACKUP_KEEP_CHOICES, copiesSharingAMinute, resolveAutoBackupSettings } from '@/lib/auto-backup-policy';
 import { folderHostLabel, warnsPlainHttp } from '@/lib/webdav-url';
 import { addressKind, formatShareAddress, parseShareAddress, splitAccountName, warnsOutsideHome, withShare } from '@/lib/share-address';
 import { sameServer, type DestinationSummary, type StorageKind } from '@/lib/storage-destination';
@@ -84,17 +84,20 @@ function useWhen(today: string | undefined) {
         if (gap === -1) return t(`${K}.when.tomorrow`, { time });
         return t(`${K}.when.day`, { day: formatDateInTZ(at, 'UTC', { weekday: 'long', month: 'short', day: 'numeric' }, locale), time });
       },
-      /** A copy's date inside a sentence: "Sunday, Nov 15 at 3:00 AM". */
-      full(iso: string): string {
+      /**
+       * A copy's date inside a sentence: "Sunday, Nov 15 at 3:00 AM". With
+       * `seconds`, "at 3:00:12 AM", for a copy that shares its minute with another.
+       */
+      full(iso: string, seconds = false): string {
         const at = new Date(iso);
         return t(`${K}.when.day`, {
           day: formatDateInTZ(at, timezone, { weekday: 'long', month: 'short', day: 'numeric' }, locale),
-          time: formatTimeInTZ(at, fmt),
+          time: formatTimeOfDay(at, { timeFormat, locale, timezone, seconds }),
         });
       },
       /** The same, starting a line: several languages write weekdays in lower case. */
-      title(iso: string): string {
-        const label = this.full(iso);
+      title(iso: string, seconds = false): string {
+        const label = this.full(iso, seconds);
         return label.charAt(0).toLocaleUpperCase(locale) + label.slice(1);
       },
     };
@@ -854,6 +857,10 @@ function CopiesList({ status, when, restoreBusy, onRestore, backup }: {
   const [showAll, setShowAll] = useState(false);
   const [working, setWorking] = useState<string | null>(null);
   const copies = showAll ? status.copies : status.copies.slice(0, COPIES_SHOWN);
+  // Two copies saved in one minute would read the same, so both get their
+  // seconds. Counted over every copy, so a row reads the same after Show all.
+  const sharingAMinute = useMemo(() => copiesSharingAMinute(status.copies), [status.copies]);
+  const needsSeconds = (copy: AutoBackupCopyInfo) => sharingAMinute.has(copy.name);
 
   const restore = async (copy: AutoBackupCopyInfo) => {
     setWorking(copy.name);
@@ -865,7 +872,7 @@ function CopiesList({ status, when, restoreBusy, onRestore, backup }: {
         return;
       }
       const lines = [
-        t(`${K}.copies.restoreConfirm.saved`, { when: when.full(copy.savedAt) }),
+        t(`${K}.copies.restoreConfirm.saved`, { when: when.full(copy.savedAt, needsSeconds(copy)) }),
         t(`${K}.copies.restoreConfirm.message`),
       ];
       if (summary.pictures.count > 0) {
@@ -889,7 +896,7 @@ function CopiesList({ status, when, restoreBusy, onRestore, backup }: {
     const ok = await useConfirmStore.getState().confirm(buildDeleteConfirm({
       verb: 'delete',
       question: t(`${K}.copies.removeConfirm.title`),
-      consequence: t(`${K}.copies.removeConfirm.message`, { when: when.full(copy.savedAt) }),
+      consequence: t(`${K}.copies.removeConfirm.message`, { when: when.full(copy.savedAt, needsSeconds(copy)) }),
     }, tCore));
     if (!ok) return;
     setWorking(copy.name);
@@ -910,12 +917,13 @@ function CopiesList({ status, when, restoreBusy, onRestore, backup }: {
               <div key={copy.name} data-testid="auto-backup-copy" className="flex items-center gap-3 rounded-lg px-3.5 py-2.5 bg-hs-card border border-hs-border">
                 <div className="min-w-0 flex-1">
                   <p className="text-sm text-hs-text-primary">
-                    {when.title(copy.savedAt)}
+                    {when.title(copy.savedAt, needsSeconds(copy))}
                     {copy.withKeys && <Badge>{t(`${K}.copies.keys`)}</Badge>}
                     {copy.withPictures && <Badge>{t(`${K}.copies.pictures`)}</Badge>}
+                    {copy.beforeRemoval && <Badge>{t(`${K}.copies.beforeRemoval`)}</Badge>}
                   </p>
                   <p className="text-xs text-hs-text-muted">{formatIconBytes(copy.bytes, locale)}</p>
-                  <p className="text-[11px] text-hs-text-faint font-mono truncate mt-0.5">{copy.name}</p>
+                  <p className="text-[11px] text-hs-text-faint font-mono truncate mt-0.5" title={copy.name}>{copy.name}</p>
                 </div>
                 <div className="flex items-center gap-3.5 shrink-0">
                   <a href={`/api/backup/auto/files/${encodeURIComponent(copy.name)}`} download={copy.name} className={linkButton}>
@@ -944,7 +952,7 @@ function CopiesList({ status, when, restoreBusy, onRestore, backup }: {
 
 function Badge({ children }: { children: React.ReactNode }) {
   return (
-    <span className="ml-1.5 rounded-full border border-hs-border-strong px-1.5 text-[10.5px] text-hs-text-muted align-[1px]">
+    <span className="ml-1.5 inline-block whitespace-nowrap rounded-full border border-hs-border-strong px-1.5 text-[10.5px] text-hs-text-muted align-[1px]">
       {children}
     </span>
   );

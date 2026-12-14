@@ -1,17 +1,19 @@
 'use client';
 
 import { HardDrive } from 'lucide-react';
-import { useTranslate } from '@/i18n';
+import { useFormattingLocale, useTranslate } from '@/i18n';
 import { SectionIcon } from './shared/SectionIcon';
 import { RingProgress } from './shared/RingProgress';
-import { formatBytes } from '@/lib/format-bytes';
-import { splitBytes, percentColor } from './shared/formatters';
+import { bytesOfTotalParts, formatBytes } from '@/lib/format-bytes';
+import { percentColor } from './shared/formatters';
 import type { SystemStats } from '@/lib/system-stats-types';
 
 export function StorageCard({ stats }: { stats: SystemStats }) {
   const t = useTranslate('editor');
+  const locale = useFormattingLocale();
   const diskPercent = stats.disk.total > 0 ? (stats.disk.used / stats.disk.total) * 100 : 0;
   const diskColor = percentColor(diskPercent);
+  const pair = bytesOfTotalParts(stats.disk.used, stats.disk.total, locale);
 
   return (
     <div className="rounded-xl bg-hs-panel border border-hs-border-strong p-4 min-w-0 overflow-hidden">
@@ -34,9 +36,11 @@ export function StorageCard({ stats }: { stats: SystemStats }) {
                 The "value / value" pair stays nowrap to never split. */}
             <div className="text-sm text-hs-text-body font-mono tabular-nums flex flex-wrap items-baseline gap-x-1">
               <span className="whitespace-nowrap">
-                {splitBytes(stats.disk.used).value} / {splitBytes(stats.disk.total).value}
+                {pair.used}
+                {pair.usedUnit && <span className="text-hs-text-faint"> {pair.usedUnit}</span>}
+                {' / '}{pair.total}
               </span>
-              <span className="text-hs-text-faint">{splitBytes(stats.disk.total).unit}</span>
+              <span className="text-hs-text-faint">{pair.unit}</span>
             </div>
             <div className="text-[11px] text-hs-text-faint mt-1.5 flex flex-wrap items-baseline gap-x-1.5">
               <span className={`w-1 h-1 rounded-full self-center ${
@@ -44,7 +48,7 @@ export function StorageCard({ stats }: { stats: SystemStats }) {
                 diskColor === 'warning' ? 'bg-hs-warning' : 'bg-hs-danger'
               }`} />
               <span className="font-mono tabular-nums text-hs-text-muted whitespace-nowrap">
-                {formatBytes(stats.disk.free)}
+                {formatBytes(stats.disk.free, locale)}
               </span>
               <span>{t('settings.statsSection.free')}</span>
             </div>

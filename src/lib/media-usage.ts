@@ -56,6 +56,14 @@ const LEGACY_STATIC_PREFIX = '/backgrounds/';
 /** Bare strings only count as a *missing* file when they end like a media
  *  file; anything else that is not in the library is just text. */
 const MEDIA_EXT_RE = /\.(jpe?g|jfif|pjpeg|pjp|png|webp|gif|avif|svg|mp4|webm|mov)$/i;
+/**
+ * The fields that hold a library file as a bare path: a screen's, a day
+ * rule's or a countdown event's `backgroundImage`, the video and
+ * single-photo modules' `file`, the image module's `src`, and a photo
+ * source's chosen `pictures`. A bare string anywhere else (a screen named
+ * "Beach.jpg", a line of text) is words, so it is never reported missing.
+ */
+const FILE_FIELDS: ReadonlySet<string> = new Set(['backgroundImage', 'file', 'src', 'pictures']);
 
 /** Modules that show a whole folder rather than one file. */
 const FOLDER_MODULE_TYPES: ReadonlySet<string> = new Set(['photo-slideshow', 'fullscreen-photo']);
@@ -160,6 +168,7 @@ export function slideshowCanShow(shows: SlideshowMediaTypes, libraryPath: string
 }
 
 interface Ancestry {
+  /** The nearest display's or screen's name. */
   name?: string;
   displayId?: string;
   /** The display's own name; `name` is overwritten by the screen's below it. */
@@ -178,18 +187,19 @@ interface FolderUse {
 }
 
 /** Walk every string in a JSON-derived config. `onRef` fires for each string
- *  that reads as a library reference, `onFolder` for each slideshow folder.
- *  `skipKey` leaves one top-level key out of the walk entirely. */
+ *  that reads as a library reference, with the key it sits under (an array's
+ *  key for its items), `onFolder` for each slideshow folder. `skipKey` leaves
+ *  one top-level key out of the walk entirely. */
 function walkConfig(
   config: unknown,
-  onRef: (ref: MediaRef, use: MediaUse) => void,
+  onRef: (ref: MediaRef, use: MediaUse, key: string) => void,
   onFolder: (folderUse: FolderUse) => void,
   skipKey?: string,
 ): void {
   const walk = (node: unknown, path: string, key: string, ancestry: Ancestry) => {
     if (typeof node === 'string') {
       const ref = classifyMediaRef(node);
-      if (ref) onRef(ref, { kind: kindFor(path), name: ancestry.name, configPath: path, ...ids(ancestry) });
+      if (ref) onRef(ref, { kind: kindFor(path), name: ancestry.name, configPath: path, ...ids(ancestry) }, key);
       return;
     }
     if (Array.isArray(node)) {
@@ -199,7 +209,10 @@ function walkConfig(
     if (node && typeof node === 'object') {
       const obj = node as Record<string, unknown>;
       const next: Ancestry = { ...ancestry };
-      if (typeof obj.name === 'string') next.name = obj.name;
+      // Only a display or a screen names a use. Other things in a screen
+      // carry names of their own (a countdown's events), which are not
+      // where the use sits.
+      if (typeof obj.name === 'string' && (key === 'displays' || key === 'screens')) next.name = obj.name;
       if (typeof obj.id === 'string') {
         if (key === 'displays') {
           next.displayId = obj.id;
@@ -414,10 +427,12 @@ export function removalBlocksByFile(usage: MediaUsageMap, mode: RemovalMode): Ma
 
 /**
  * References to files or folders the library no longer holds. A bare string
- * only counts when it ends like a media file, so prose never shows up here;
- * serve URLs and legacy static paths always count. `existingPaths` must hold
- * every file on disk, including ones the inventory hides, and
- * `existingFolders` every folder (the top level is always present).
+ * only counts when it sits in a field that holds a file (`FILE_FIELDS`) and
+ * ends like a media file, so a name or a line of text never shows up here;
+ * serve URLs and legacy static paths can only ever mean a library file, so
+ * they count wherever they sit. `existingPaths` must hold every file on
+ * disk, including ones the inventory hides, and `existingFolders` every
+ * folder (the top level is always present).
  */
 export function scanMissingMedia(
   config: unknown,
@@ -432,9 +447,9 @@ export function scanMissingMedia(
   };
   walkConfig(
     config,
-    (ref, use) => {
+    (ref, use, key) => {
       if (existingPaths.has(ref.path)) return;
-      if (ref.explicit || MEDIA_EXT_RE.test(ref.path)) record(ref.path, 'file', use);
+      if (ref.explicit || (FILE_FIELDS.has(key) && MEDIA_EXT_RE.test(ref.path))) record(ref.path, 'file', use);
     },
     ({ folder, use }) => {
       if (folder !== '' && !existingFolders.has(folder)) record(folder, 'folder', use);

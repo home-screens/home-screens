@@ -10,8 +10,10 @@ import {
   LIVE_COMPANION_RE,
   MAX_IMAGE_BYTES,
   MAX_VIDEO_BYTES,
+  MEDIA_HEAD_BYTES,
   VIDEO_FILE_RE,
   VIDEO_MIME_TYPES,
+  contentMatchesName,
 } from '@/lib/media-formats';
 import { mintMediaToken } from '@/lib/media-token';
 import { updateConfigAtomic } from '@/lib/config';
@@ -101,21 +103,24 @@ async function svgSizeProblem(file: File): Promise<NextResponse | null> {
   );
 }
 
-/** A file the library does not take, with the refusal code the editor phrases. */
-function refuseFile(file: File, isVideo: boolean): NextResponse | null {
+/** A file the library does not take, with the refusal code the editor and the phone phrase. */
+async function refuseFile(file: File, isVideo: boolean): Promise<NextResponse | null> {
+  const badType = () => NextResponse.json({ error: `Invalid file type: ${file.name}`, code: 'library.badType', params: { name: file.name } }, { status: 400 });
   // The name's ending decides how the file is later handed out, so it has to
   // be a picture or video ending too. The type alone is only what the
   // sender says it is: `page.html` sent as a PNG would be kept as a web page.
   const knownEnding = (isVideo ? VIDEO_FILE_RE : IMAGE_FILE_RE).test(file.name);
-  if ((!isVideo && !IMAGE_MIME_TYPES.includes(file.type)) || !knownEnding) {
-    return NextResponse.json({ error: `Invalid file type: ${file.name}`, code: 'library.badType', params: { name: file.name } }, { status: 400 });
-  }
+  if ((!isVideo && !IMAGE_MIME_TYPES.includes(file.type)) || !knownEnding) return badType();
   if (file.size > (isVideo ? MAX_VIDEO_BYTES : MAX_IMAGE_BYTES)) {
     return NextResponse.json(
       { error: `File too large: ${file.name} (max ${isVideo ? '200 MB' : '10 MB'})`, code: 'library.tooBig', params: { name: file.name } },
       { status: 413 },
     );
   }
+  // The type and the name are both labels; the file's own first bytes say
+  // whether it really is a picture or a video.
+  const head = new Uint8Array(await file.slice(0, MEDIA_HEAD_BYTES).arrayBuffer());
+  if (!contentMatchesName(file.name, head)) return badType();
   return null;
 }
 
@@ -149,7 +154,7 @@ async function replaceLibraryFile(target: string, files: File[]): Promise<NextRe
     );
   }
   const isVideo = VIDEO_MIME_TYPES.includes(file.type);
-  const refused = refuseFile(file, isVideo) ?? await svgSizeProblem(file);
+  const refused = (await refuseFile(file, isVideo)) ?? await svgSizeProblem(file);
   if (refused) return refused;
   const maxSize = isVideo ? MAX_VIDEO_BYTES : MAX_IMAGE_BYTES;
   // Lands under the final name only once whole, so a replaced picture
@@ -204,7 +209,7 @@ export const POST = withAuth(async (request: NextRequest) => {
 
   // Validate all files first
   for (const file of files) {
-    const refused = refuseFile(file, VIDEO_MIME_TYPES.includes(file.type)) ?? await svgSizeProblem(file);
+    const refused = (await refuseFile(file, VIDEO_MIME_TYPES.includes(file.type))) ?? await svgSizeProblem(file);
     if (refused) return refused;
   }
 
