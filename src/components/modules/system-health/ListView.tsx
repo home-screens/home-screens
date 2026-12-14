@@ -7,7 +7,7 @@ import { useElementBox } from '@/hooks/useElementBox';
 import { formatDateInTZ } from '@/lib/timezone';
 import type { SystemHealthExtra } from '@/types/config';
 import { Sparkline, colorAt } from './health-draw';
-import { HealthHeader, READING_ICON, seriesOf, toneColor, useCardFit, windowLabel, wordsBesideNotice } from './parts';
+import { HealthHeader, READING_ICON, ViewParts, seriesOf, toneColor, useCardFit, windowLabel, wordsBesideNotice } from './parts';
 import { SILENT_FADE, noticeFor, orderedReadings, trendable, type HealthViewProps } from './view-support';
 import { LIST_TOP_EM, listRowsFit } from './fit';
 import { useFitCount } from '../shared/useFitCount';
@@ -97,6 +97,9 @@ export function ListView({ computer, readings, history, settings, model, clock, 
     fontPx,
     width: root.width,
     height: root.height - LIST_TOP_EM * fontPx,
+    title: LIST_TOP_EM * fontPx,
+    icon: READING_ICON[settings.reading],
+    fade: computer.freshness === 'stale' ? SILENT_FADE : 1,
     body: listRowsFit(root.width, fontPx),
   });
   const showViz = root.width === 0 || root.width >= ROW_VIZ_FROM_EM * fontPx;
@@ -109,34 +112,37 @@ export function ListView({ computer, readings, history, settings, model, clock, 
 
   return (
     <div ref={rootRef} className="relative flex flex-col h-full w-full" data-testid="system-health-list">
-      <HealthHeader icon={Cpu} title={model.nameOf(computer)} aside={aside} />
-      <div ref={rowsRef} className="flex-1 min-h-0 flex flex-col justify-around overflow-hidden" style={{ marginTop: '0.4em', opacity: computer.freshness === 'stale' ? SILENT_FADE : 1 }}>
-        {fit.words('system-health-list-words')}
-        {shown.map((row, i) => {
-          const Icon = READING_ICON[row.key];
-          return (
-            <div
-              key={row.key}
-              data-testid={`system-health-row-${row.key}`}
-              data-fit
-              className="flex items-center"
-              style={{ gap: '0.65em', padding: '0.45em 0', borderTop: i === 0 ? undefined : `1px solid ${ink(0.07)}` }}
-            >
-              <Icon size="1.25em" aria-hidden="true" style={{ opacity: TEXT_OPACITY.dim, flexShrink: 0 }} />
-              <div className="flex-1 min-w-0">
-                <div className="truncate" style={{ fontSize: '0.85em', lineHeight: 1.5, fontWeight: 500 }}>{row.label}</div>
-                <div className="truncate" style={{ fontSize: '0.68em', lineHeight: 1.5, fontWeight: 500, marginTop: '0.1em', color: row.wordColor, opacity: row.wordColor ? 1 : TEXT_OPACITY.dim }}>{row.word}</div>
+      <ViewParts hidden={fit.bare}>
+        <HealthHeader icon={Cpu} title={model.nameOf(computer)} aside={aside} />
+        <div ref={rowsRef} className="flex-1 min-h-0 flex flex-col justify-around overflow-hidden" style={{ marginTop: '0.4em', opacity: computer.freshness === 'stale' ? SILENT_FADE : 1 }}>
+          {fit.words('system-health-list-words')}
+          {shown.map((row, i) => {
+            const Icon = READING_ICON[row.key];
+            return (
+              <div
+                key={row.key}
+                data-testid={`system-health-row-${row.key}`}
+                data-fit
+                className="flex items-center"
+                style={{ gap: '0.65em', padding: '0.45em 0', borderTop: i === 0 ? undefined : `1px solid ${ink(0.07)}` }}
+              >
+                <Icon size="1.25em" aria-hidden="true" style={{ opacity: TEXT_OPACITY.dim, flexShrink: 0 }} />
+                <div className="flex-1 min-w-0">
+                  <div className="truncate" style={{ fontSize: '0.85em', lineHeight: 1.5, fontWeight: 500 }}>{row.label}</div>
+                  <div className="truncate" style={{ fontSize: '0.68em', lineHeight: 1.5, fontWeight: 500, marginTop: '0.1em', color: row.wordColor, opacity: row.wordColor ? 1 : TEXT_OPACITY.dim }}>{row.word}</div>
+                </div>
+                {showViz && <RowViz row={row} history={history} model={model} />}
+                <div className="tabular-nums shrink-0 text-right" style={{ minWidth: '3.6em', fontSize: '1.05em' }}>
+                  {row.value}
+                  <span style={{ fontSize: '0.62em', opacity: TEXT_OPACITY.secondary, marginLeft: '0.05em' }}>{row.unit}</span>
+                </div>
               </div>
-              {showViz && <RowViz row={row} history={history} model={model} />}
-              <div className="tabular-nums shrink-0 text-right" style={{ minWidth: '3.6em', fontSize: '1.05em' }}>
-                {row.value}
-                <span style={{ fontSize: '0.62em', opacity: TEXT_OPACITY.secondary, marginLeft: '0.05em' }}>{row.unit}</span>
-              </div>
-            </div>
-          );
-        })}
-      </div>
-      {fit.notice}
+            );
+          })}
+        </div>
+        {fit.notice}
+      </ViewParts>
+      {fit.overlay}
       {fit.measures}
     </div>
   );

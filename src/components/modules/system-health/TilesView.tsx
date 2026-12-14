@@ -5,7 +5,7 @@ import { TEXT_OPACITY, ink } from '@/lib/constants';
 import { useElementBox } from '@/hooks/useElementBox';
 import type { SystemHealthReading } from '@/types/config';
 import { ArcGauge } from './health-draw';
-import { HealthHeader, toneColor, useCardFit, useFitLine, useTypeWidth, wordsBesideNotice } from './parts';
+import { HealthHeader, READING_ICON, ViewParts, toneColor, useCardFit, useFitLine, useTypeWidth, wordsBesideNotice } from './parts';
 import type { ReadingFace } from './health-model';
 import { SILENT_FADE, noticeFor, orderedReadings, type HealthViewProps } from './view-support';
 import { POWER_LINE_EM, TILES_HEADER_EM, TILE_GAP, planTiles } from './fit';
@@ -144,6 +144,9 @@ export function TilesView({ computer, readings, settings, model, clock, fontPx }
     fontPx,
     width: root.width,
     height: root.height - TILES_HEADER_EM * fontPx,
+    title: TILES_HEADER_EM * fontPx,
+    icon: faces[0] ? READING_ICON[faces[0].reading] : Cpu,
+    fade,
     body: (px) => tilesIn(px) !== null,
   });
   // Worked out from the card's own height less the header and the notice,
@@ -158,80 +161,83 @@ export function TilesView({ computer, readings, settings, model, clock, fontPx }
 
   return (
     <div ref={rootRef} className="relative flex flex-col h-full w-full" data-testid="system-health-tiles">
-      <HealthHeader icon={Cpu} title={model.nameOf(computer)} aside={readings.model ?? undefined} />
-      <div
-        className="flex-1 min-h-0 grid"
-        style={{
-          gap: TILE_GAP,
-          marginTop: '0.85em',
-          opacity: fade,
-          gridTemplateColumns: `repeat(${plan?.cols ?? 1}, minmax(0, 1fr))`,
-          gridTemplateRows: `repeat(${plan?.rows ?? 1}, minmax(0, 1fr))`,
-        }}
-      >
-        {words}
-        {plan && faces.slice(0, plan.count).map((face) => {
-          // Storage shows how full it is here, and how much is free underneath.
-          const value = face.reading === 'storage' ? model.whole(face.fraction * 100) : face.value;
-          const unit = face.reading === 'storage' ? '%' : face.unit;
-          const name = (
-            <div className="truncate max-w-full" style={{ fontSize: '0.75em', lineHeight: 1.4, fontWeight: 500, opacity: TEXT_OPACITY.heading, marginTop: sideways ? 0 : '0.55em' }}>{face.label}</div>
-          );
-          return (
-            <div
-              key={face.reading}
-              data-testid={`system-health-tile-${face.reading}`}
-              className={`min-w-0 min-h-0 flex flex-col rounded-xl ${sideways ? 'justify-center' : 'items-center justify-center'}`}
-              style={{ background: ink(0.07), borderTop: `1px solid ${ink(0.06)}`, padding: layout === 'text' ? '0.35em 0.6em' : sideways ? '0.45em 0.6em' : '0.6em 0.3em' }}
-            >
-              {layout === 'text' ? (
-                <>
-                  {name}
-                  <div className="flex items-baseline min-w-0" style={{ gap: '0.45em', marginTop: '0.15em' }}>
-                    <TileNumber value={value} unit={unit} />
-                    <TileLine face={face} fontPx={fontPx} spareHeight={spare} beside />
-                  </div>
-                </>
-              ) : layout === 'sideways' ? (
-                <>
-                  {name}
-                  {/* A ring this small has no room for the number inside: it goes beside, over the word. */}
-                  <div className="flex items-center min-w-0" style={{ gap: '0.6em', marginTop: '0.3em' }}>
-                    <TileRing face={face} ring={ring} />
-                    <div className="flex-1 min-w-0">
+      <ViewParts hidden={fit.bare}>
+        <HealthHeader icon={Cpu} title={model.nameOf(computer)} aside={readings.model ?? undefined} />
+        <div
+          className="flex-1 min-h-0 grid"
+          style={{
+            gap: TILE_GAP,
+            marginTop: '0.85em',
+            opacity: fade,
+            gridTemplateColumns: `repeat(${plan?.cols ?? 1}, minmax(0, 1fr))`,
+            gridTemplateRows: `repeat(${plan?.rows ?? 1}, minmax(0, 1fr))`,
+          }}
+        >
+          {words}
+          {plan && faces.slice(0, plan.count).map((face) => {
+            // Storage shows how full it is here, and how much is free underneath.
+            const value = face.reading === 'storage' ? model.whole(face.fraction * 100) : face.value;
+            const unit = face.reading === 'storage' ? '%' : face.unit;
+            const name = (
+              <div className="truncate max-w-full" style={{ fontSize: '0.75em', lineHeight: 1.4, fontWeight: 500, opacity: TEXT_OPACITY.heading, marginTop: sideways ? 0 : '0.55em' }}>{face.label}</div>
+            );
+            return (
+              <div
+                key={face.reading}
+                data-testid={`system-health-tile-${face.reading}`}
+                className={`min-w-0 min-h-0 flex flex-col rounded-xl ${sideways ? 'justify-center' : 'items-center justify-center'}`}
+                style={{ background: ink(0.07), borderTop: `1px solid ${ink(0.06)}`, padding: layout === 'text' ? '0.35em 0.6em' : sideways ? '0.45em 0.6em' : '0.6em 0.3em' }}
+              >
+                {layout === 'text' ? (
+                  <>
+                    {name}
+                    <div className="flex items-baseline min-w-0" style={{ gap: '0.45em', marginTop: '0.15em' }}>
                       <TileNumber value={value} unit={unit} />
-                      <TileLine face={face} fontPx={fontPx} spareHeight={spare} />
+                      <TileLine face={face} fontPx={fontPx} spareHeight={spare} beside />
                     </div>
-                  </div>
-                </>
-              ) : (
-                <>
-                  <TileRing face={face} ring={ring} value={value} unit={unit} />
-                  {name}
-                  <TileLine face={face} fontPx={fontPx} spareHeight={spare} center />
-                </>
-              )}
-            </div>
-          );
-        })}
-      </div>
-      {powerShown && (
-        <div className="flex items-center shrink-0 whitespace-nowrap overflow-hidden" style={{ gap: '1.2em', fontSize: '0.72em', lineHeight: 1.5, marginTop: '0.8em', opacity: TEXT_OPACITY.secondary * fade }}>
-          {showPower && (
-            <span className="flex items-center" style={{ gap: '0.35em' }}>
-              <Zap size="1.1em" aria-hidden="true" style={{ color: toneColor(readings.powerWeak ? 'warm' : 'ok') }} />
-              {readings.powerWeak ? model.t('system-health.concerns.powerWeak') : model.t('system-health.power.ok')}
-            </span>
-          )}
-          {showUptime && (
-            <span className="flex items-center" style={{ gap: '0.35em' }}>
-              <Clock size="1.1em" aria-hidden="true" />
-              {model.onFor(readings.uptimeSeconds as number)}
-            </span>
-          )}
+                  </>
+                ) : layout === 'sideways' ? (
+                  <>
+                    {name}
+                    {/* A ring this small has no room for the number inside: it goes beside, over the word. */}
+                    <div className="flex items-center min-w-0" style={{ gap: '0.6em', marginTop: '0.3em' }}>
+                      <TileRing face={face} ring={ring} />
+                      <div className="flex-1 min-w-0">
+                        <TileNumber value={value} unit={unit} />
+                        <TileLine face={face} fontPx={fontPx} spareHeight={spare} />
+                      </div>
+                    </div>
+                  </>
+                ) : (
+                  <>
+                    <TileRing face={face} ring={ring} value={value} unit={unit} />
+                    {name}
+                    <TileLine face={face} fontPx={fontPx} spareHeight={spare} center />
+                  </>
+                )}
+              </div>
+            );
+          })}
         </div>
-      )}
-      {fit.notice}
+        {powerShown && (
+          <div className="flex items-center shrink-0 whitespace-nowrap overflow-hidden" style={{ gap: '1.2em', fontSize: '0.72em', lineHeight: 1.5, marginTop: '0.8em', opacity: TEXT_OPACITY.secondary * fade }}>
+            {showPower && (
+              <span className="flex items-center" style={{ gap: '0.35em' }}>
+                <Zap size="1.1em" aria-hidden="true" style={{ color: toneColor(readings.powerWeak ? 'warm' : 'ok') }} />
+                {readings.powerWeak ? model.t('system-health.concerns.powerWeak') : model.t('system-health.power.ok')}
+              </span>
+            )}
+            {showUptime && (
+              <span className="flex items-center" style={{ gap: '0.35em' }}>
+                <Clock size="1.1em" aria-hidden="true" />
+                {model.onFor(readings.uptimeSeconds as number)}
+              </span>
+            )}
+          </div>
+        )}
+        {fit.notice}
+      </ViewParts>
+      {fit.overlay}
       {fit.measures}
     </div>
   );

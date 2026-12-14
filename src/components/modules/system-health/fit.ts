@@ -108,59 +108,85 @@ export interface NoticeHeights {
 }
 
 /**
- * The reading in words (the number over its word), measured at the card's
- * width: its height with the number at its own size, with the number at its
- * least, and its word alone. `Infinity` where its word, or the number, is
+ * The reading in words, measured at the card's width: the number over its
+ * word with the number at its own size and at its least; the number beside
+ * its word on one line, for a card wide enough and too short for the two
+ * lines; and its word alone. `Infinity` where its word, or the number, is
  * wider than the card even at its least size.
  */
 export interface WordsHeights {
   own: number;
   least: number;
+  row: number;
   word: number;
 }
 
-/** What a card with a notice under it draws. */
+/** How the reading in words is drawn: see `WordsHeights`; `shrunk` is the number over its word at less than its own size. */
+export type WordsForm = 'own' | 'shrunk' | 'row' | 'word';
+
+/** What a card draws. */
 export interface CardPlan {
+  /**
+   * Whether the title across the top (an icon and a name) keeps its place.
+   * It is the first thing to give way: on a card with no room for it and any
+   * of the reading, the reading takes the whole card.
+   */
+  title: boolean;
   /** The view's own picture: a gauge's ring, a thermometer, the rows of a List, the tiles, the chart, the strip of hours. */
   body: boolean;
   /**
    * The reading in words in the body's place: at its own size, or with the
    * number smaller to fit the room, which only a card with no room for its
-   * notice either gets; or, on a card too small even for that, the word
-   * naming the trouble with no number. Null with the body, or on a card too
-   * small for any of them.
+   * notice either gets; then the number beside its word on one line; or, on
+   * a card too small even for that, the word naming the trouble with no
+   * number. Null with the body, or on a card too small for any of them.
    */
-  words: 'own' | 'shrunk' | 'word' | null;
+  words: WordsForm | null;
   /**
    * The notice whole or in its few words. Null with no notice, or on a card
    * with room only for the reading in words, where the word under the number
    * names what needs a look (`wordInPlaceOfNotice`).
    */
   notice: NoticeForm | null;
+  /** On a card too small for any words, a whole icon in the colour of the trouble (or of the reading), as a Compact chip draws it. */
+  icon: boolean;
 }
 
+/** The smallest icon a card too small for words draws, in pixels; smaller, the card is left empty rather than show a speck. */
+export const ICON_LEAST_PX = 18;
+
 /**
- * The one order in which every System Health card with a notice gives way,
- * whatever its view:
+ * The one order in which every System Health card gives way, whatever its
+ * view:
  * 1. its picture with the whole notice, then with the notice in a few words;
  * 2. the reading in words in the picture's place, with the whole notice, then
  *    with the few words;
  * 3. the reading in words alone, its word naming the trouble ("181 °F Too
- *    hot", "Power too weak"), at its own size and then with the number
- *    smaller: on a card this small the number and its word matter more than
- *    the advice;
+ *    hot", "Power too weak"), at its own size, then with the number smaller,
+ *    then with the number beside the word on one line: on a card this small
+ *    the number and its word matter more than the advice;
  * 4. only where even that does not fit, the word naming the trouble alone
  *    ("Power too weak", or "Not answering" for a computer gone quiet), then
  *    the notice in a few words alone, each only if it fits whole;
- * 5. else nothing under the header.
+ * 5. the title gives way wherever the whole card holds more of the reading
+ *    than the room under it does: the number where only its word fitted
+ *    under the title, the word where only the notice did, anything where
+ *    nothing did (steps 2 to 4 tried in the whole card);
+ * 6. else a whole icon in the trouble's colour (`iconFits`), with no title;
+ * 7. else nothing at all.
  * A notice is never cut at the card's foot or broken into pieces of words:
  * a form that would be is `Infinity` high, so it never fits. With no notice
- * the picture, then the words, then nothing.
- * `height` is the room under the header for the body (or the words) and the
- * notice; `body` says whether the picture fits a given height.
+ * the picture, then the words, then the icon. A title is kept only above
+ * something of the reading, so a card never shows its name and nothing else.
+ * `height` is the room under the title for the body (or the words) and the
+ * notice, and `title` the height the title takes with the gap under it (0
+ * for a view with none); `body` says whether the picture fits a given height.
  */
-export function planCard({ height, body, words, wordsAlone, notice, named = notice != null }: {
+export function planCard({ height, title = 0, iconFits = false, body, words, wordsAlone, notice, named = notice != null }: {
   height: number;
+  title?: number;
+  /** Whether a whole icon of at least `ICON_LEAST_PX` fits the card. */
+  iconFits?: boolean;
   body: (px: number) => boolean;
   /** The reading in words beside a notice, with its own word. */
   words: WordsHeights;
@@ -169,22 +195,35 @@ export function planCard({ height, body, words, wordsAlone, notice, named = noti
   notice: NoticeHeights | null;
   /**
    * Whether the word alone names a trouble, so it says something without its
-   * number: with a notice, or for a computer gone quiet. A plain "Normal" alone does not.
+   * number: with a notice, a hot or warm word, or for a computer gone quiet.
+   * A plain "Normal" alone does not.
    */
   named?: boolean;
 }): CardPlan {
-  const alone = (): CardPlan => {
-    if (height >= wordsAlone.own) return { body: false, words: 'own', notice: null };
-    if (height >= wordsAlone.least) return { body: false, words: 'shrunk', notice: null };
-    if (named && height >= wordsAlone.word) return { body: false, words: 'word', notice: null };
-    if (notice && notice.short <= height) return { body: false, words: null, notice: 'short' };
-    return { body: false, words: null, notice: null };
+  type Under = Pick<CardPlan, 'body' | 'words' | 'notice'>;
+  const under = (room: number, picture: (px: number) => boolean): Under => {
+    const alone = (): Under => {
+      if (room >= wordsAlone.own) return { body: false, words: 'own', notice: null };
+      if (room >= wordsAlone.least) return { body: false, words: 'shrunk', notice: null };
+      if (room >= wordsAlone.row) return { body: false, words: 'row', notice: null };
+      if (named && room >= wordsAlone.word) return { body: false, words: 'word', notice: null };
+      if (notice && notice.short <= room) return { body: false, words: null, notice: 'short' };
+      return { body: false, words: null, notice: null };
+    };
+    if (!notice) return picture(room) ? { body: true, words: null, notice: null } : alone();
+    const forms: NoticeForm[] = ['full', 'short'];
+    for (const form of forms) if (notice[form] <= room && picture(room - notice[form])) return { body: true, words: null, notice: form };
+    for (const form of forms) if (room - notice[form] >= words.own) return { body: false, words: 'own', notice: form };
+    return alone();
   };
-  if (!notice) return body(height) ? { body: true, words: null, notice: null } : alone();
-  const forms: NoticeForm[] = ['full', 'short'];
-  for (const form of forms) if (notice[form] <= height && body(height - notice[form])) return { body: true, words: null, notice: form };
-  for (const form of forms) if (height - notice[form] >= words.own) return { body: false, words: 'own', notice: form };
-  return alone();
+  /** How much of the reading a plan shows: the picture, the number, its word alone, the few words of the notice, nothing. */
+  const shows = (p: Under) => (p.body ? 4 : p.words && p.words !== 'word' ? 3 : p.words ? 2 : p.notice ? 1 : 0);
+  const titled = under(height, body);
+  // The picture never goes without its title; the words may.
+  const bare = title > 0 ? under(height + title, () => false) : titled;
+  if (shows(titled) === 0 && shows(bare) === 0) return { title: false, body: false, words: null, notice: null, icon: iconFits };
+  if (shows(titled) >= shows(bare)) return { title: title > 0, ...titled, icon: false };
+  return { title: false, ...bare, icon: false };
 }
 
 /** Whether a gauge's ring fits a card this wide and `px` tall: it keeps at least its least size. */
@@ -328,26 +367,46 @@ const HOURS_EM = {
  * strip of hours is the view and always stays. The hour labels give way
  * first, then the line saying how the day went, then the reading above the
  * strip. A notice in the bottom line's place (a computer that has gone quiet)
- * never gives way; its height is passed in, since it can wrap.
+ * never gives way; its height is passed in, since it can wrap. The hour
+ * labels and the line under the strip are left out whole on a card too
+ * narrow for them on one line (`wide`), as measured, rather than run
+ * together or cut.
  */
-export function planHours(heightPx: number, fontPx: number, noticePx: number | null): { value: boolean; axis: boolean; bottom: boolean } {
+export function planHours(heightPx: number, fontPx: number, noticePx: number | null, wide: { axis: boolean; summary: boolean } = { axis: true, summary: true }): { value: boolean; axis: boolean; bottom: boolean } {
   const em = (n: number) => n * fontPx;
-  const show = { value: true, axis: true, bottom: true };
-  let used = em(HOURS_EM.header + HOURS_EM.bars + HOURS_EM.value + HOURS_EM.axis) + (noticePx ?? em(HOURS_EM.summary));
-  if (used > heightPx) { show.axis = false; used -= em(HOURS_EM.axis); }
-  if (used > heightPx && noticePx == null) { show.bottom = false; used -= em(HOURS_EM.summary); }
+  const show = { value: true, axis: wide.axis, bottom: noticePx != null || wide.summary };
+  let used = em(HOURS_EM.header + HOURS_EM.bars + HOURS_EM.value) + (show.axis ? em(HOURS_EM.axis) : 0) + (noticePx ?? (show.bottom ? em(HOURS_EM.summary) : 0));
+  if (used > heightPx && show.axis) { show.axis = false; used -= em(HOURS_EM.axis); }
+  if (used > heightPx && noticePx == null && show.bottom) { show.bottom = false; used -= em(HOURS_EM.summary); }
   if (used > heightPx) show.value = false;
   return show;
 }
 
-/** The Hour by hour card's header, in the card's ems. */
-export const HOURS_TOP_EM = HOURS_EM.header;
-/** The strip of hours at its least, with the room above it, in the card's ems: below this it is not a strip. */
-const HOURS_STRIP_LEAST_EM = 0.7 + 1;
+/** The Hour by hour card's header and the gap under it, in the card's ems. */
+export const HOURS_TOP_EM = HOURS_EM.header + 0.5;
+/**
+ * The strip of hours at its least, with the room above it past the gap under
+ * the header, in the card's ems: below this it is not a strip.
+ */
+const HOURS_STRIP_LEAST_EM = 0.7 + 1 - 0.5;
+/** The strip's 24 cells: the narrowest each may be, and the gap between them at its most and its least, in pixels. */
+const HOURS_CELL = { leastPx: 3, gapPx: { most: 4, least: 1 } } as const;
 
-/** Whether the strip of hours fits `px` of height under the header. */
-export function hoursStripFits(fontPx: number): (px: number) => boolean {
-  return (px) => px >= HOURS_STRIP_LEAST_EM * fontPx;
+/** The gap between the strip's cells on a strip this wide: 4 px where there is room, closing up to 1 px on a narrow card. */
+export function hoursGap(width: number): number {
+  const room = Math.floor((width - 24 * HOURS_CELL.leastPx) / 23);
+  return Math.max(HOURS_CELL.gapPx.least, Math.min(HOURS_CELL.gapPx.most, room));
+}
+
+/**
+ * Whether the strip of hours fits `px` of height under the header on a card
+ * this wide: its 24 cells each at least 3 px with a gap between them, and
+ * the reading over it (the number and its word, `valueWidth` as measured) on
+ * one line. On a narrower card the reading in words takes its place.
+ */
+export function hoursStripFits({ width, valueWidth, fontPx }: { width: number; valueWidth: number; fontPx: number }): (px: number) => boolean {
+  const stripLeast = 24 * HOURS_CELL.leastPx + 23 * HOURS_CELL.gapPx.least;
+  return (px) => width >= stripLeast && valueWidth <= width && px >= HOURS_STRIP_LEAST_EM * fontPx;
 }
 
 /** The Chart's header and the gap under it, in the card's ems. */
@@ -379,28 +438,120 @@ export function chartFits({ width, readingWidth, topPx, bottomPx, fontPx }: {
  * temperature bar so the display's name keeps room beside the numbers.
  */
 export const DISPLAYS_BAR_FROM_EM = 20;
+/**
+ * The narrowest card that lists the displays, in its ems: a row without its
+ * bar takes about eleven and a half for its dot, numbers, bolt, gaps and
+ * padding, and the name needs some left. Narrower, the headline alone says
+ * how they are.
+ */
+const DISPLAYS_ROWS_FROM_EM = 15;
 
-/** Heights of the view's parts, in the card's ems, each with the room above it. */
+/** The Every display header and the gap under it, over the headline, in the card's ems. */
+export const DISPLAYS_TOP_EM = 0.78 * 1.4 + 0.65;
+
+/** Heights of the view's parts under the headline, in the card's ems, each with the room above it. */
 const DISPLAYS_EM = {
-  header: 0.78 * 1.4,
-  /** The headline's icon, and its title line with the room under it for the summary. */
-  icon: 0.65 + 2.3,
-  title: 0.65 + 1.2 * 1.5 + 0.72 * 0.15,
   columns: 0.6 + 0.66 * 1.5,
   row: 0.35 + 0.55 * 2 + 0.86 * 1.5 + 0.67 * 0.1 + 0.67 * 1.5,
   more: 0.72 * 1.5 + 0.72 * 0.3,
 };
 
 /**
- * What a card this tall keeps above its rows so that at least one row fits:
- * the column labels give way first, then the summary under the headline.
+ * What a card keeps above its rows so that at least one row fits under the
+ * headline, in `px` under the header: the column labels give way first, then
+ * the summary under the headline. Null on a card too narrow for a row
+ * (`DISPLAYS_ROWS_FROM_EM`) or too short for one, where the headline takes
+ * the card. `headline` is its height as measured, with its summary and without.
  */
-export function planDisplays(heightPx: number, fontPx: number, summaryPx: number, displays: number): { columns: boolean; summary: boolean } {
+export function planDisplays({ px, width, fontPx, headline, displays }: {
+  px: number;
+  width: number;
+  fontPx: number;
+  headline: { summary: number; bare: number };
+  displays: number;
+}): { columns: boolean; summary: boolean } | null {
+  if (width < DISPLAYS_ROWS_FROM_EM * fontPx) return null;
   const em = (n: number) => n * fontPx;
-  const headlineWith = (summary: boolean) => Math.max(em(DISPLAYS_EM.icon), summary && summaryPx > 0 ? em(DISPLAYS_EM.title) + summaryPx : 0);
   const need = em(DISPLAYS_EM.row + (displays > 1 ? DISPLAYS_EM.more : 0));
-  const room = (summary: boolean, columns: boolean) => heightPx - em(DISPLAYS_EM.header) - headlineWith(summary) - (columns ? em(DISPLAYS_EM.columns) : 0);
+  const room = (summary: boolean, columns: boolean) => px - (summary ? headline.summary : headline.bare) - (columns ? em(DISPLAYS_EM.columns) : 0);
   if (room(true, true) >= need) return { columns: true, summary: true };
   if (room(true, false) >= need) return { columns: false, summary: true };
-  return { columns: false, summary: false };
+  if (room(false, false) >= need) return { columns: false, summary: false };
+  return null;
+}
+
+/**
+ * Whether a Compact chip (its icon in a circle, the number over its word
+ * beside it) fits a card this wide, as measured with no further readings:
+ * narrower, the reading in words takes its place rather than be cut at the
+ * card's edge. A chip is a strip, so on a short card it may reach into the
+ * card's padding, as it always has; only its width is asked.
+ */
+export function compactChipFits(width: number, chipWidth: number): (px: number) => boolean {
+  return () => chipWidth > 0 && chipWidth <= width;
+}
+
+/** The Big number view's number: its line height, and the least it is drawn, in pixels. */
+export const NUMBER_LINE_HEIGHT = 0.95;
+export const NUMBER_LEAST_PX = 18;
+
+/** The size of the Big number view's number in `px` of height left by its word, on a card this wide: as tall as it can be, as wide as the card lets it. */
+export function bigNumberPx(px: number, width: number, widthPerPx: number): number {
+  return Math.min(px / NUMBER_LINE_HEIGHT - 2, (width * 0.97) / widthPerPx);
+}
+
+/**
+ * Whether the Big number view's number and its word fit `px` of height under
+ * its name on a card this wide: the word whole (on as many lines as it needs,
+ * each word whole, `wordPx` as measured) and the number at least its least
+ * size in what is left, in both directions.
+ */
+export function bigNumberFits({ width, widthPerPx, wordPx }: { width: number; widthPerPx: number | null; wordPx: number }): (px: number) => boolean {
+  return (px) => widthPerPx != null && wordPx < Infinity && bigNumberPx(px - wordPx, width, widthPerPx) >= NUMBER_LEAST_PX;
+}
+
+/** The Face's header and the gap under it, in the card's ems. */
+export const FACE_TOP_EM = 0.78 * 1.4 + 0.4;
+
+/** What a Face card draws: the face this many pixels across (0 for none), the word, the line under it, and the title over them. */
+export interface FacePlan {
+  title: boolean;
+  face: number;
+  word: boolean;
+  sub: boolean;
+  icon: boolean;
+}
+
+/**
+ * The Face's order, the shared one in its own parts: under the title, the
+ * face with the word and the line under it, then without the line, then the
+ * word and the line with no face, then the word alone. Where not even the
+ * word fits under the title, the title gives way and the word (with its line
+ * if there is room) takes the whole card; then a whole icon in the face's
+ * colour; then nothing. `word` and `sub` are their heights as measured at
+ * the card's width (`Infinity` where they cannot be drawn whole), `gap` the
+ * room between the face and the word, `faceIn` the face's size in a height.
+ */
+export function planFace({ height, title, width, word, sub, gap, faceIn, leastFace }: {
+  height: number;
+  title: number;
+  width: number;
+  word: number;
+  sub: number;
+  gap: number;
+  faceIn: (px: number) => number;
+  leastFace: number;
+}): FacePlan {
+  const under = (h: number, faces: boolean): Omit<FacePlan, 'title' | 'icon'> | null => {
+    if (faces && faceIn(h - word - gap - sub) >= leastFace) return { face: faceIn(h - word - gap - sub), word: true, sub: true };
+    if (faces && faceIn(h - word - gap) >= leastFace) return { face: faceIn(h - word - gap), word: true, sub: false };
+    if (h >= word + sub) return { face: 0, word: true, sub: true };
+    if (h >= word) return { face: 0, word: true, sub: false };
+    return null;
+  };
+  const titled = under(height, true);
+  if (titled) return { title: true, ...titled, icon: false };
+  const bare = under(height + title, false);
+  if (bare) return { title: false, ...bare, icon: false };
+  return { title: false, face: 0, word: false, sub: false, icon: Math.min(width, height + title) >= ICON_LEAST_PX };
 }

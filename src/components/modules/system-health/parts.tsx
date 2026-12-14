@@ -11,7 +11,7 @@ import type { SystemHealthExtra, TimeFormat } from '@/types/config';
 import { clampLines } from '../shared/clampLines';
 import { Sparkline, TONE_COLOR } from './health-draw';
 import type { HealthModel, ReadingFace } from './health-model';
-import { planCard, type CardPlan, type NoticeForm, type NoticeHeights, type WordsHeights } from './fit';
+import { ICON_LEAST_PX, planCard, type CardPlan, type NoticeForm, type NoticeHeights, type WordsForm, type WordsHeights } from './fit';
 import { wordInPlaceOfNotice, type HealthNoticeText } from './view-support';
 
 export const READING_ICON: Record<SystemHealthExtra, LucideIcon> = {
@@ -108,16 +108,79 @@ export function useTypeWidth<T extends HTMLElement = HTMLElement>(): [(el: T | n
  * The small line across the top of a card: an icon and a name on the left, a
  * quieter label on the right. On a card too narrow for both the label wraps
  * onto a second line the header's height hides, so it drops out whole rather
- * than cutting the title short.
+ * than cutting the title short. A name with less room than its first letter
+ * and an ellipsis is left out, never clipped to a sliver of a letter; the
+ * card's plan (`planCard`) drops the whole header where the reading needs it.
  */
 export function HealthHeader({ icon: Icon, title, aside }: { icon: LucideIcon; title: string; aside?: string }) {
+  const [titleRef, titleBox] = useElementBox<HTMLSpanElement>();
+  const [leastRef, least] = useElementBox<HTMLSpanElement>('border');
+  const tooNarrow = least.width > 0 && titleBox.width < least.width - 0.5;
   return (
     <div className="flex flex-wrap items-center justify-between shrink-0 overflow-hidden" style={{ fontSize: '0.78em', columnGap: '0.6em', height: '1.4em', lineHeight: '1.4em' }}>
       <span className="flex items-center min-w-0 max-w-full" style={{ gap: '0.45em', opacity: TEXT_OPACITY.heading, fontWeight: 500 }}>
         <Icon size="1.15em" aria-hidden="true" style={{ flexShrink: 0 }} />
-        <span className="truncate">{title}</span>
+        {/* Kept in its place while left out, so the room it is measured in never changes. */}
+        <span ref={titleRef} className="truncate" style={tooNarrow ? { visibility: 'hidden' } : undefined} aria-hidden={tooNarrow || undefined}>{title}</span>
+        <span ref={leastRef} aria-hidden="true" className="absolute whitespace-nowrap" style={{ left: 0, top: 0, visibility: 'hidden' }}>{`${Array.from(title)[0] ?? ''}…`}</span>
       </span>
       {aside && <span className="whitespace-nowrap" style={{ opacity: TEXT_OPACITY.dim }}>{aside}</span>}
+    </div>
+  );
+}
+
+/**
+ * A view's own parts (its title, picture and notice), laid out as always but
+ * out of sight while the card shows only its reading with no title
+ * (`CardFit.overlay`): what they measure never changes with the plan, so
+ * dropping the title never brings it back on the next layout.
+ */
+export function ViewParts({ hidden, children }: { hidden: boolean; children: ReactNode }) {
+  return (
+    <div style={{ display: 'contents', visibility: hidden ? 'hidden' : undefined }} aria-hidden={hidden || undefined}>
+      {children}
+    </div>
+  );
+}
+
+/** The size of the icon a card too small for words shows, in the card's ems, as a Compact chip draws it. */
+const ICON_EM = 2.5;
+
+/** How large that icon is drawn in a box this size: as a Compact chip draws it, or as large as the box where that is less. */
+export function troubleIconPx(width: number, height: number, fontPx: number): number {
+  return Math.min(width, height, ICON_EM * fontPx);
+}
+
+/**
+ * A whole icon in a tinted circle, for a card too small for any words: what
+ * the trouble is about (a thermometer for heat, a bolt for power, a cut
+ * connection for a computer gone quiet) in its colour, or the view's own
+ * icon in the reading's colour.
+ */
+export function TroubleIcon({ icon: Icon, color, size }: { icon: LucideIcon; color: string; size: number }) {
+  return (
+    <div className="h-full w-full flex items-center justify-center">
+      <div
+        data-testid="system-health-icon"
+        className="flex items-center justify-center rounded-full shrink-0"
+        style={{ width: size, height: size, background: withAlpha(color, 0.16) }}
+      >
+        <Icon size={Math.round(size * 0.56)} style={{ color }} aria-hidden="true" />
+      </div>
+    </div>
+  );
+}
+
+/**
+ * The card with no title, over the view's own parts (kept out of sight in
+ * `ViewParts`): what is left of the reading filling it (faded for a computer
+ * gone quiet), and a notice at its foot. The view's root must be positioned.
+ */
+export function BareCard({ children, notice = null, fade = 1 }: { children: ReactNode; notice?: ReactNode; fade?: number }) {
+  return (
+    <div className="absolute flex flex-col" style={{ top: 0, left: 0, right: 0, bottom: 0 }} data-testid="system-health-bare">
+      <div className="flex-1 min-h-0" style={{ opacity: fade }}>{children}</div>
+      {notice}
     </div>
   );
 }
@@ -154,21 +217,6 @@ export function useFitLine({ text, room, fontPx, em, leastEm, style }: FitLineOp
     </span>
   );
   return { px: Math.max(leastEm * fontPx, Math.min(em * fontPx, fitPx)), wraps: fitPx < leastEm * fontPx, measure };
-}
-
-/** One line of words sized by `useFitLine`; only past its least size is it cut with an ellipsis. */
-export function FitLine({ lineRef, className = '', testId, ...options }: FitLineOptions & {
-  lineRef?: (el: HTMLDivElement | null) => void;
-  className?: string;
-  testId?: string;
-}) {
-  const { px, measure } = useFitLine(options);
-  return (
-    <>
-      <div ref={lineRef} className={`truncate ${className}`} style={{ ...options.style, fontSize: px }} data-testid={testId}>{options.text}</div>
-      {measure}
-    </>
-  );
 }
 
 /** The least share of its own size a notice's words shrink to, so that their longest word fits the box whole. */
@@ -226,6 +274,8 @@ function HealthNotice({ text, tone, testId = 'system-health-notice', onWhole }: 
 /** The reading in words: its number's own size and the least it shrinks to, and its word's, in the card's ems. */
 const READING_NUMBER_EM = { own: 1.55, least: 1 };
 const READING_WORD_EM = { own: 0.72, least: 0.56 };
+/** The gap between the number and its word on one line, in the card's ems. */
+const READING_ROW_GAP_EM = 0.4;
 
 /** Out of sight across the top of a positioned box, as wide as it is, to be measured. */
 const OUT_OF_SIGHT: React.CSSProperties = { position: 'absolute', left: 0, right: 0, top: 0, visibility: 'hidden' };
@@ -242,10 +292,11 @@ interface ReadingWordsFit {
   /** The out-of-sight copies that measure it, for a positioned box as wide as the card. */
   measure: ReactNode;
   /**
-   * The reading in words filling a box `roomPx` tall, its number at its own
-   * size or smaller to fit, never below its least; with `bare`, its word alone.
+   * The reading in words filling a box `roomPx` tall in the form the plan
+   * chose: the number over its word, the number at its own size or smaller
+   * to fit, never below its least; the number beside its word; its word alone.
    */
-  node: (roomPx: number, testId: string, bare?: boolean) => ReactNode;
+  node: (roomPx: number, testId: string, form: WordsForm) => ReactNode;
 }
 
 /**
@@ -253,54 +304,81 @@ interface ReadingWordsFit {
  * room for it (a gauge's ring, a thermometer, a List's rows, the tiles): the
  * number over its word. A long word ("Strom zu schwach") gets smaller on a
  * narrow card, and past its least size takes a second line, broken only
- * between words. Measured out of sight at the card's `width`, so a view can
- * ask whether it fits before it draws it; a word wider than the card even at
- * its least size makes it not fit at all (`Infinity`).
+ * between words. On a card wide enough but too short for the two lines (a
+ * strip 60 px tall), the number stands beside its word on one line.
+ * Measured out of sight at the card's `width`, so a view can ask whether it
+ * fits before it draws it; a word wider than the card even at its least size
+ * makes it not fit at all (`Infinity`).
  */
 function useReadingWords({ face, word, color, fontPx, width }: { face: ReadingFace | null; word: string; color: string; fontPx: number; width: number }): ReadingWordsFit {
   const fit = useFitLine({ text: word, room: width, fontPx, em: READING_WORD_EM.own, leastEm: READING_WORD_EM.least, style: { fontWeight: 600 } });
   const [blockRef, block] = useElementBox('border');
   const [widestRef, widestPerPx] = useTypeWidth<HTMLDivElement>();
   const [numberRef, numberPerPx] = useTypeWidth<HTMLDivElement>();
+  const [rowRef, row] = useElementBox('border');
   const own = READING_NUMBER_EM.own * fontPx;
   const least = READING_NUMBER_EM.least * fontPx;
   // A long value ("1.1 GB free") gets smaller to keep inside the card's width.
   const numberCap = Math.min(own, numberPerPx && width > 0 ? (width - 1) / numberPerPx : Infinity);
-  const wordWhole = widestPerPx == null || widestPerPx * fit.px <= width - 1;
+  // On one line it is sized to fit; on more, each word must fit whole at the least size.
+  const wordWhole = !fit.wraps || widestPerPx == null || widestPerPx * fit.px <= width - 1;
   const whole = face != null && wordWhole && numberCap >= least;
+  // On one line, the number at its least and the word at its own size: measured, never guessed.
+  const rowFits = face != null && row.width > 0 && row.width <= width - 1;
   const heights: WordsHeights = {
     own: whole ? numberCap + block.height : Infinity,
     least: whole ? least + block.height : Infinity,
+    row: rowFits ? row.height : Infinity,
     word: face != null && wordWhole ? block.height : Infinity,
   };
   // Its room above it is padding, so the measured block includes it.
   const wordStyle: React.CSSProperties = { color, fontWeight: 600, fontSize: fit.px, lineHeight: 1.15, paddingTop: '0.2em', ...(fit.wraps ? {} : { whiteSpace: 'nowrap' }) };
+  const rowWordStyle: React.CSSProperties = { color, fontWeight: 600, fontSize: READING_WORD_EM.own * fontPx, lineHeight: 1.15 };
+  const rowStyle: React.CSSProperties = { gap: `${READING_ROW_GAP_EM}em` };
   const numberStyle = (px: number): React.CSSProperties => ({ fontSize: px, fontWeight: 300, lineHeight: 1, letterSpacing: '-0.02em' });
-  const number = face && (
-    <>
-      <span>{face.value}</span>
-      <span style={{ fontSize: '0.45em', fontWeight: 400, opacity: TEXT_OPACITY.secondary, marginLeft: '0.08em', letterSpacing: 0 }}>{face.unit}</span>
-    </>
+  const unit = (value: string) => (
+    <span style={{ fontSize: '0.45em', fontWeight: 400, opacity: TEXT_OPACITY.secondary, marginLeft: '0.08em', letterSpacing: 0 }}>{value}</span>
   );
+  const number = face && <><span>{face.value}</span>{unit(face.unit)}</>;
   const measure = (
     <div aria-hidden="true" style={OUT_OF_SIGHT}>
       <div ref={blockRef} className="text-center" style={wordStyle}>{word}</div>
       <div ref={widestRef} className="absolute w-max" style={{ left: 0, top: 0, fontWeight: 600, fontSize: fit.px }}>{wordPerLine(word)}</div>
       <div ref={numberRef} className="absolute w-max tabular-nums whitespace-nowrap" style={{ left: 0, top: 0, ...numberStyle(own) }}>{number}</div>
+      <div ref={rowRef} className="absolute w-max flex items-baseline whitespace-nowrap" style={{ left: 0, top: 0, ...rowStyle }}>
+        <div className="tabular-nums" style={numberStyle(least)}>{number}</div>
+        <div style={rowWordStyle}>{word}</div>
+      </div>
       {fit.measure}
     </div>
   );
-  const node = (roomPx: number, testId: string, bare = false) => face && (
-    <div className="h-full w-full flex flex-col items-center justify-center text-center" data-testid={testId}>
-      {!bare && (
-        <div className="tabular-nums whitespace-nowrap" style={numberStyle(Math.max(least, Math.min(numberCap, roomPx - block.height)))}>
-          <span data-testid="system-health-value">{face.value}</span>
-          <span style={{ fontSize: '0.45em', fontWeight: 400, opacity: TEXT_OPACITY.secondary, marginLeft: '0.08em', letterSpacing: 0 }}>{face.unit}</span>
+  const node = (roomPx: number, testId: string, form: WordsForm) => {
+    if (!face) return null;
+    const value = (px: number) => (
+      <div className="tabular-nums whitespace-nowrap" style={numberStyle(px)}>
+        <span data-testid="system-health-value">{face.value}</span>
+        {unit(face.unit)}
+      </div>
+    );
+    if (form === 'row') {
+      // As large as the room's height and the card's width leave it, from its least size.
+      const grow = Math.min(roomPx - row.height, numberPerPx ? (width - 1 - row.width) / numberPerPx : 0);
+      return (
+        <div className="h-full w-full flex items-center justify-center" data-testid={testId}>
+          <div className="flex items-baseline whitespace-nowrap" style={rowStyle}>
+            {value(Math.max(least, Math.min(own, least + Math.max(0, grow))))}
+            <div style={rowWordStyle} data-testid="system-health-word">{word}</div>
+          </div>
         </div>
-      )}
-      <div className="max-w-full" style={wordStyle} data-testid="system-health-word">{word}</div>
-    </div>
-  );
+      );
+    }
+    return (
+      <div className="h-full w-full flex flex-col items-center justify-center text-center" data-testid={testId}>
+        {form !== 'word' && value(Math.max(least, Math.min(numberCap, roomPx - block.height)))}
+        <div className="max-w-full" style={wordStyle} data-testid="system-health-word">{word}</div>
+      </div>
+    );
+  };
   return { heights, measure, node };
 }
 
@@ -336,21 +414,39 @@ export interface CardFit {
   measures: ReactNode;
   /** The notice in the form the plan chose, with every form kept in the page to be measured; for the foot of the view. */
   notice: ReactNode;
-  /** The reading in words, where the plan puts them in the body's place; null otherwise. */
+  /** The reading in words, where the plan puts them in the body's place under the title; null otherwise. */
   words: (testId: string) => ReactNode;
+  /**
+   * Whether the title gave way with the picture, so the card shows only
+   * `overlay`: the view keeps its own parts in `ViewParts`, out of sight.
+   */
+  bare: boolean;
+  /** The card with no title, over the view's own parts: the reading in words, a notice, or a whole icon. Null otherwise. */
+  overlay: ReactNode;
+}
+
+/** Whether a word in this tone says something on its own, without its number. A plain "Normal" or "Cool" does not. */
+function troubled(tone: HealthTone): boolean {
+  return tone === 'warm' || tone === 'hot' || tone === 'quiet';
+}
+
+/** The icon for a card too small for words: what its trouble is about, else the view's own. */
+function troubleIcon(own: LucideIcon, notice: HealthNoticeText | null, tone: HealthTone): LucideIcon {
+  if (tone === 'quiet') return WifiOff;
+  return notice?.about ? READING_ICON[notice.about] : own;
 }
 
 /**
- * The one way every System Health view with a notice under it fits a small
- * card: both forms of the notice and the reading in words are measured out of
- * sight at the card's width, and `planCard` decides what keeps its place. A
- * view says only whether its own picture fits a given height (`body`), and
- * which word goes under the number beside a notice and with none (the second
- * names the trouble: `wordInPlaceOfNotice`).
+ * The one way every System Health view fits a small card: both forms of the
+ * notice and the reading in words are measured out of sight at the card's
+ * width, and `planCard` decides what keeps its place, the title included. A
+ * view says only whether its own picture fits a given height (`body`), how
+ * tall its title is, and which word goes under the number beside a notice
+ * and with none (the second names the trouble: `wordInPlaceOfNotice`).
  */
-export function useCardFit({ notice, named = notice != null, face, beside, alone, fontPx, width, height, body }: {
+export function useCardFit({ notice, named, face, beside, alone, fontPx, width, height, title = 0, icon, fade = 1, body }: {
   notice: HealthNoticeText | null;
-  /** Whether the word alone names a trouble (`planCard`): with a notice, unless said otherwise. */
+  /** Whether the word alone names a trouble (`planCard`): with a notice, or a word in a hot, warm or quiet tone, unless said otherwise. */
   named?: boolean;
   face: ReadingFace | null;
   beside: { word: string; tone: HealthTone };
@@ -358,27 +454,58 @@ export function useCardFit({ notice, named = notice != null, face, beside, alone
   fontPx: number;
   /** The card's width inside its padding, or 0 before it is measured. */
   width: number;
-  /** The room under the header for the body, or the words, and the notice. */
+  /** The room under the title for the body, or the words, and the notice. */
   height: number;
+  /** The title's height with the gap under it, in pixels; 0 for a view with none. */
+  title?: number;
+  /** The view's own icon, for a card too small for words where no trouble names another. */
+  icon: LucideIcon;
+  /** How strongly the reading is drawn with no title: faded for a computer gone quiet, as the view draws it. */
+  fade?: number;
   body: (px: number) => boolean;
 }): CardFit {
   const forms = useNoticeForms(notice);
   const withNotice = useReadingWords({ face, word: beside.word, color: TONE_COLOR[beside.tone], fontPx, width });
   const withoutNotice = useReadingWords({ face, word: alone.word, color: TONE_COLOR[alone.tone], fontPx, width });
-  // Before the card is measured it assumes its picture and its whole notice.
+  const full = height + title;
+  // Before the card is measured it assumes its title, its picture and its whole notice.
   const plan: CardPlan = width > 0
-    ? planCard({ height, body, words: withNotice.heights, wordsAlone: withoutNotice.heights, notice: forms.heights, named })
-    : { body: true, words: null, notice: notice ? 'full' : null };
+    ? planCard({
+      height, title, iconFits: Math.min(width, full) >= ICON_LEAST_PX, body,
+      words: withNotice.heights, wordsAlone: withoutNotice.heights, notice: forms.heights,
+      named: named ?? (notice != null || troubled(alone.tone)),
+    })
+    : { title: title > 0, body: true, words: null, notice: notice ? 'full' : null, icon: false };
+  const bare = !plan.title && !plan.body;
   const noticePx = plan.notice && forms.heights ? forms.heights[plan.notice] : 0;
-  const bodyPx = height - noticePx;
+  const bodyPx = (bare ? full : height) - noticePx;
   const shown = plan.notice ? withNotice : withoutNotice;
+  const words = (testId: string) => (plan.words ? shown.node(bodyPx, testId, plan.words) : null);
+  const overlay = bare && (
+    <BareCard
+      // The icon names the silence itself, so only a reading is faded.
+      fade={plan.icon ? 1 : fade}
+      notice={plan.notice && notice && (
+        // A copy of the form the plan chose, as wide as the one measured, so as tall.
+        <div className="shrink-0" style={{ display: 'flow-root' }}>
+          <HealthNotice text={plan.notice === 'full' ? notice.text : notice.short} tone={notice.tone} />
+        </div>
+      )}
+    >
+      {plan.icon
+        ? <TroubleIcon icon={troubleIcon(icon, notice, alone.tone)} color={TONE_COLOR[alone.tone]} size={troubleIconPx(width, full, fontPx)} />
+        : words('system-health-words')}
+    </BareCard>
+  );
   return {
     plan,
     bodyPx,
     noticePx,
     measures: <>{withNotice.measure}{withoutNotice.measure}</>,
-    notice: forms.node(plan.notice),
-    words: (testId) => (plan.words ? shown.node(bodyPx, testId, plan.words === 'word') : null),
+    notice: forms.node(bare ? null : plan.notice),
+    words: (testId) => (bare ? null : words(testId)),
+    bare,
+    overlay: overlay || null,
   };
 }
 

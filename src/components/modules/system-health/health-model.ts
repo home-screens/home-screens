@@ -2,7 +2,7 @@
 
 import { useMemo } from 'react';
 import { useFormattingLocale, useTranslate, formatNumber, formatRelativeTime } from '@/i18n';
-import { formatBytes } from '@/lib/format-bytes';
+import { bytesOfTotalParts, formatBytes } from '@/lib/format-bytes';
 import {
   TEMP_HOT_FROM_C,
   TEMP_SCALE_C,
@@ -84,22 +84,16 @@ export function useHealthModel(unit: TemperatureUnit) {
     const tempDeg = (tempC: number) => `${temp(tempC)}°`;
     const bytes = (n: number) => formatBytes(n, locale);
     /**
-     * An amount and the whole it is part of, sharing a unit when they can:
-     * "1.3 of 4 GB" rather than "1.3 GB of 4.0 GB". A whole number total
+     * An amount and the whole it is part of, by the shared "used / total"
+     * rule (`bytesOfTotalParts`): "1.3 of 4 GB" rather than "1.3 GB of 4.0 GB",
+     * and "900 MB of 2 GB" where they differ. Here a whole number total also
      * drops its ".0".
      */
     const pair = (used: number, total: number): { used: string; total: string } => {
-      const split = (text: string) => {
-        const at = text.lastIndexOf(' ');
-        return { number: text.slice(0, at), unit: text.slice(at + 1) };
-      };
-      const u = split(bytes(used));
-      const tt = split(bytes(total));
-      const value = Number(tt.number.replace(',', '.'));
-      const totalNumber = Number.isFinite(value) && Math.abs(value - Math.round(value)) < 0.05 ? whole(value) : tt.number;
-      return u.unit === tt.unit
-        ? { used: u.number, total: `${totalNumber} ${tt.unit}` }
-        : { used: bytes(used), total: `${totalNumber} ${tt.unit}` };
+      const parts = bytesOfTotalParts(used, total, locale);
+      const value = Number(parts.total.replace(',', '.'));
+      const totalNumber = Number.isFinite(value) && Math.abs(value - Math.round(value)) < 0.05 ? whole(value) : parts.total;
+      return { used: parts.usedUnit ? `${parts.used} ${parts.usedUnit}` : parts.used, total: `${totalNumber} ${parts.unit}` };
     };
 
     function onFor(seconds: number): string {

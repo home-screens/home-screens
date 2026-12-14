@@ -13,9 +13,9 @@ import {
   type HealthSample,
 } from '@/lib/system-health';
 import { TEMP_STOPS, colorAt, smoothPath, TONE_COLOR } from './health-draw';
-import { HealthHeader, HealthMessage, READING_ICON, atText, hourStartOf, hourText, toneColor, useCardFit, wallHourOf, windowLabel, wordsBesideNotice, type HealthClock } from './parts';
+import { HealthHeader, HealthMessage, READING_ICON, ViewParts, atText, hourStartOf, hourText, toneColor, useCardFit, wallHourOf, windowLabel, wordsBesideNotice, type HealthClock } from './parts';
 import { SILENT_FADE, silenceOf, type HealthNoticeText, type HealthViewProps, type Silence } from './view-support';
-import { CHART_TOP_EM, HOURS_TOP_EM, chartFits, hoursStripFits, planHours } from './fit';
+import { CHART_TOP_EM, HOURS_TOP_EM, chartFits, hoursGap, hoursStripFits, planHours } from './fit';
 
 type Charted = 'temperature' | 'busy' | 'memory';
 
@@ -92,6 +92,9 @@ export function ChartView({ computer, readings, history, settings, model, clock,
     fontPx,
     width: root.width,
     height: root.height - CHART_TOP_EM * fontPx,
+    title: CHART_TOP_EM * fontPx,
+    icon: READING_ICON[reading],
+    fade,
     body: chartFits({ width: root.width, readingWidth: reading0.width, topPx: top.height, bottomPx, fontPx }),
   });
   // The high and low give way whole on a card narrower than they are.
@@ -208,60 +211,63 @@ export function ChartView({ computer, readings, history, settings, model, clock,
   const body = card.plan.body;
   return (
     <div ref={rootRef} className="relative flex flex-col h-full w-full" data-testid="system-health-chart">
-      <HealthHeader icon={READING_ICON[reading]} title={model.t(`system-health.readings.${reading}`)} aside={model.nameOf(computer)} />
-      {/* Measured whatever the plan, so dropping it never changes what is measured. */}
-      <div
-        ref={topRef}
-        className="flex flex-wrap items-end justify-between shrink-0"
-        style={{ marginTop: '0.5em', columnGap: '1em', rowGap: '0.35em', opacity: fade, ...(body ? {} : MEASURED_ONLY) }}
-        aria-hidden={!body || undefined}
-      >
-        {face && (
-          <div ref={readingRef} className="flex items-baseline whitespace-nowrap" style={{ gap: '0.6em' }}>
-            <span className="tabular-nums" style={{ fontSize: '2.6em', fontWeight: 300, lineHeight: 1, letterSpacing: '-0.03em' }}>
-              <span data-testid={body ? 'system-health-value' : undefined}>{face.value}</span>
-              <span style={{ fontSize: '0.4em', opacity: TEXT_OPACITY.secondary, verticalAlign: '0.95em', marginLeft: '0.08em' }}>{face.unit}</span>
-            </span>
-            <span style={{ color, fontWeight: 600, fontSize: '0.85em' }} data-testid={body ? 'system-health-word' : undefined}>{face.word}</span>
-          </div>
-        )}
-        {ext && (
-          <div
-            ref={extremesRef}
-            className="tabular-nums whitespace-nowrap"
-            style={{ fontSize: '0.72em', lineHeight: 1.5, textAlign: 'right', ...(extremesFit ? {} : { position: 'absolute', visibility: 'hidden' }) }}
-            aria-hidden={!extremesFit || undefined}
-            data-testid="system-health-extremes"
-          >
-            <div>
-              <span style={{ opacity: TEXT_OPACITY.tertiary }}>{model.t('system-health.chart.high')}</span> {fmt(ext.hi.v)}{' '}
-              <span style={{ opacity: TEXT_OPACITY.tertiary }}>{atText(ext.hi.at, clock, model)}</span>
+      <ViewParts hidden={card.bare}>
+        <HealthHeader icon={READING_ICON[reading]} title={model.t(`system-health.readings.${reading}`)} aside={model.nameOf(computer)} />
+        {/* Measured whatever the plan, so dropping it never changes what is measured. */}
+        <div
+          ref={topRef}
+          className="flex flex-wrap items-end justify-between shrink-0"
+          style={{ marginTop: '0.5em', columnGap: '1em', rowGap: '0.35em', opacity: fade, ...(body ? {} : MEASURED_ONLY) }}
+          aria-hidden={!body || undefined}
+        >
+          {face && (
+            <div ref={readingRef} className="flex items-baseline whitespace-nowrap" style={{ gap: '0.6em' }}>
+              <span className="tabular-nums" style={{ fontSize: '2.6em', fontWeight: 300, lineHeight: 1, letterSpacing: '-0.03em' }}>
+                <span data-testid={body ? 'system-health-value' : undefined}>{face.value}</span>
+                <span style={{ fontSize: '0.4em', opacity: TEXT_OPACITY.secondary, verticalAlign: '0.95em', marginLeft: '0.08em' }}>{face.unit}</span>
+              </span>
+              <span style={{ color, fontWeight: 600, fontSize: '0.85em' }} data-testid={body ? 'system-health-word' : undefined}>{face.word}</span>
             </div>
-            <div>
-              <span style={{ opacity: TEXT_OPACITY.tertiary }}>{model.t('system-health.chart.low')}</span> {fmt(ext.lo.v)}{' '}
-              <span style={{ opacity: TEXT_OPACITY.tertiary }}>{atText(ext.lo.at, clock, model)}</span>
+          )}
+          {ext && (
+            <div
+              ref={extremesRef}
+              className="tabular-nums whitespace-nowrap"
+              style={{ fontSize: '0.72em', lineHeight: 1.5, textAlign: 'right', ...(extremesFit ? {} : { position: 'absolute', visibility: 'hidden' }) }}
+              aria-hidden={!extremesFit || undefined}
+              data-testid="system-health-extremes"
+            >
+              <div>
+                <span style={{ opacity: TEXT_OPACITY.tertiary }}>{model.t('system-health.chart.high')}</span> {fmt(ext.hi.v)}{' '}
+                <span style={{ opacity: TEXT_OPACITY.tertiary }}>{atText(ext.hi.at, clock, model)}</span>
+              </div>
+              <div>
+                <span style={{ opacity: TEXT_OPACITY.tertiary }}>{model.t('system-health.chart.low')}</span> {fmt(ext.lo.v)}{' '}
+                <span style={{ opacity: TEXT_OPACITY.tertiary }}>{atText(ext.lo.at, clock, model)}</span>
+              </div>
             </div>
-          </div>
-        )}
-      </div>
-      {!body && <div className="flex-1 min-h-0" style={{ marginTop: '0.5em', opacity: fade }}>{card.words('system-health-chart-words')}</div>}
-      {body && (
-      <div ref={areaRef} className="flex-1 min-h-0" style={{ marginTop: '0.6em', opacity: fade }}>
-        {points.length < 2 && (
-          <div className="h-full flex items-center justify-center" style={{ fontSize: '0.75em', opacity: TEXT_OPACITY.tertiary }}>
-            {/* The line fills in only while the computer keeps reporting. */}
-            {silence ? silence.word : model.t('system-health.trend.filling')}
-          </div>
-        )}
-        {chart}
-      </div>
-      )}
-      {body && !silence && points.length >= 2 && (
-        <div className="shrink-0" style={{ fontSize: '0.66em', lineHeight: 1.5, opacity: TEXT_OPACITY.tertiary, marginTop: '0.2em' }}>
-          {windowLabel(history, hours, model, clock)}
+          )}
         </div>
-      )}
-      {card.notice}
+        {!body && <div className="flex-1 min-h-0" style={{ marginTop: '0.5em', opacity: fade }}>{card.words('system-health-chart-words')}</div>}
+        {body && (
+        <div ref={areaRef} className="flex-1 min-h-0" style={{ marginTop: '0.6em', opacity: fade }}>
+          {points.length < 2 && (
+            <div className="h-full flex items-center justify-center" style={{ fontSize: '0.75em', opacity: TEXT_OPACITY.tertiary }}>
+              {/* The line fills in only while the computer keeps reporting. */}
+              {silence ? silence.word : model.t('system-health.trend.filling')}
+            </div>
+          )}
+          {chart}
+        </div>
+        )}
+        {body && !silence && points.length >= 2 && (
+          <div className="shrink-0" style={{ fontSize: '0.66em', lineHeight: 1.5, opacity: TEXT_OPACITY.tertiary, marginTop: '0.2em' }}>
+            {windowLabel(history, hours, model, clock)}
+          </div>
+        )}
+        {card.notice}
+      </ViewParts>
+      {card.overlay}
       {card.measures}
     </div>
   );
@@ -301,9 +307,15 @@ function hourPeaks(history: readonly HealthSample[], clock: HealthClock): Array<
  */
 export function HoursView({ computer, readings, history, model, clock, fontPx }: HealthViewProps) {
   const [rootRef, root] = useElementBox();
+  // The number with its word, the hour labels and the line under the strip,
+  // each on one line, measured out of sight: what the card's width can hold.
+  const [valueRef, valueBox] = useElementBox('border');
+  const [axisRef, axisBox] = useElementBox('border');
+  const [summaryRef, summaryBox] = useElementBox('border');
   const face = model.face('temperature', readings);
   const silence = silenceOf(computer, model, clock);
   const notice = silenceNotice(silence);
+  const fade = silence ? SILENT_FADE : 1;
   const card = useCardFit({
     notice,
     face,
@@ -311,7 +323,10 @@ export function HoursView({ computer, readings, history, model, clock, fontPx }:
     fontPx,
     width: root.width,
     height: root.height - HOURS_TOP_EM * fontPx,
-    body: hoursStripFits(fontPx),
+    title: HOURS_TOP_EM * fontPx,
+    icon: Thermometer,
+    fade,
+    body: hoursStripFits({ width: root.width, valueWidth: valueBox.width, fontPx }),
   });
   const header = <HealthHeader icon={Thermometer} title={model.t('system-health.hours.title')} aside={model.nameOf(computer)} />;
   if (!face) {
@@ -322,9 +337,9 @@ export function HoursView({ computer, readings, history, model, clock, fontPx }:
       </div>
     );
   }
-  const fade = silence ? SILENT_FADE : 1;
   // Measured before the first layout is known, so a box not yet measured shows everything.
-  const fit = root.height > 0 ? planHours(root.height, fontPx, card.plan.notice ? card.noticePx : null) : { value: true, axis: true, bottom: true };
+  const wide = { axis: axisBox.width <= root.width, summary: summaryBox.width <= root.width };
+  const fit = root.height > 0 ? planHours(root.height, fontPx, card.plan.notice ? card.noticePx : null, wide) : { value: true, axis: true, bottom: true };
   const body = card.plan.body;
   const slots = hourPeaks(history, clock);
   const known = slots.filter((s): s is { start: number; peakC: number } => s.peakC != null);
@@ -342,69 +357,88 @@ export function HoursView({ computer, readings, history, model, clock, fontPx }:
   const peaks = known.map((s) => ({ t: s.start, v: s.peakC }));
   const ext = peaks.length > 0 ? extremes(peaks) : null;
   const color = toneColor(face.tone);
+  // The number and its word, in the row over the strip and, the same, measured out of sight.
+  const reading = (shown: boolean) => (
+    <>
+      <span className="tabular-nums" style={{ fontSize: '2.2em', fontWeight: 300, lineHeight: 1, letterSpacing: '-0.03em' }}>
+        <span data-testid={shown ? 'system-health-value' : undefined}>{face.value}</span>
+        <span style={{ fontSize: '0.4em', opacity: TEXT_OPACITY.secondary, verticalAlign: '0.95em', marginLeft: '0.08em' }}>{face.unit}</span>
+      </span>
+      <span style={{ color, fontWeight: 600, fontSize: '0.85em' }} data-testid={shown ? 'system-health-word' : undefined}>{face.word}</span>
+    </>
+  );
+  const axisLabels = (
+    <>
+      {[0, 6, 12, 18].map((i) => <span key={i}>{hourText(slots[i].start, clock)}</span>)}
+      <span>{model.t('system-health.chart.now')}</span>
+    </>
+  );
+  const axisStyle: React.CSSProperties = { fontSize: '0.66em', lineHeight: 1.5, opacity: TEXT_OPACITY.tertiary };
+  const summaryStyle: React.CSSProperties = { gap: '0.45em', fontSize: '0.8em', lineHeight: 1.5, opacity: 0.8 };
+  const summaryLine = (
+    <>
+      <Thermometer size="1.1em" aria-hidden="true" style={{ color: toneColor(summaryTone), flexShrink: 0 }} />
+      <span>{summary}</span>
+    </>
+  );
 
   return (
     <div ref={rootRef} className="relative flex flex-col h-full w-full" data-testid="system-health-hours">
-      {header}
-      {/* One line high: on a narrow card the High and Low wrap below it and out of sight rather than pushing the strip down. */}
-      {body && fit.value && (
-      <div className="flex flex-wrap items-end justify-between shrink-0 overflow-hidden" style={{ marginTop: '0.5em', height: '2.2em', columnGap: '1em', opacity: fade }}>
-        <div className="flex items-baseline whitespace-nowrap" style={{ gap: '0.6em' }}>
-          <span className="tabular-nums" style={{ fontSize: '2.2em', fontWeight: 300, lineHeight: 1, letterSpacing: '-0.03em' }}>
-            <span data-testid="system-health-value">{face.value}</span>
-            <span style={{ fontSize: '0.4em', opacity: TEXT_OPACITY.secondary, verticalAlign: '0.95em', marginLeft: '0.08em' }}>{face.unit}</span>
-          </span>
-          <span style={{ color, fontWeight: 600, fontSize: '0.85em' }} data-testid="system-health-word">{face.word}</span>
-        </div>
-        {ext && (
-          <div className="tabular-nums whitespace-nowrap" style={{ fontSize: '0.72em', lineHeight: 1.5, textAlign: 'right' }}>
-            <div>
-              <span style={{ opacity: TEXT_OPACITY.tertiary }}>{model.t('system-health.chart.high')}</span> {model.tempDeg(ext.hi.v)}{' '}
-              <span style={{ opacity: TEXT_OPACITY.tertiary }}>{atText(ext.hi.t, clock, model, true)}</span>
-            </div>
-            <div>
-              <span style={{ opacity: TEXT_OPACITY.tertiary }}>{model.t('system-health.chart.low')}</span> {model.tempDeg(ext.lo.v)}{' '}
-              <span style={{ opacity: TEXT_OPACITY.tertiary }}>{atText(ext.lo.t, clock, model, true)}</span>
-            </div>
+      <ViewParts hidden={card.bare}>
+        {header}
+        {/* One line high: on a narrow card the High and Low wrap below it and out of sight rather than pushing the strip down. */}
+        {body && fit.value && (
+          <div className="flex flex-wrap items-end justify-between shrink-0 overflow-hidden" style={{ marginTop: '0.5em', height: '2.2em', columnGap: '1em', opacity: fade }}>
+            <div className="flex items-baseline whitespace-nowrap" style={{ gap: '0.6em' }}>{reading(true)}</div>
+            {ext && (
+              <div className="tabular-nums whitespace-nowrap" style={{ fontSize: '0.72em', lineHeight: 1.5, textAlign: 'right' }}>
+                <div>
+                  <span style={{ opacity: TEXT_OPACITY.tertiary }}>{model.t('system-health.chart.high')}</span> {model.tempDeg(ext.hi.v)}{' '}
+                  <span style={{ opacity: TEXT_OPACITY.tertiary }}>{atText(ext.hi.t, clock, model, true)}</span>
+                </div>
+                <div>
+                  <span style={{ opacity: TEXT_OPACITY.tertiary }}>{model.t('system-health.chart.low')}</span> {model.tempDeg(ext.lo.v)}{' '}
+                  <span style={{ opacity: TEXT_OPACITY.tertiary }}>{atText(ext.lo.t, clock, model, true)}</span>
+                </div>
+              </div>
+            )}
           </div>
         )}
-      </div>
-      )}
-      {!body && <div className="flex-1 min-h-0" style={{ marginTop: '0.5em', opacity: fade }}>{card.words('system-health-hours-words')}</div>}
-      {body && (
-      <div className="flex-1 min-h-0 flex flex-col justify-center" style={{ marginTop: '0.7em', opacity: fade }}>
-        {/* The bars grow with a taller card, up to a size that still reads as a strip. */}
-        <div className="flex" style={{ gap: 4, flex: '1 1 auto', minHeight: '1em', maxHeight: '6.5em' }}>
-          {slots.map((s, i) => (
-            <div
-              key={s.start}
-              data-testid="system-health-hour"
-              className="flex-1 rounded-md"
-              style={{
-                background: s.peakC == null ? ink(0.06) : colorAt(TEMP_STOPS, temperatureFraction(s.peakC)),
-                opacity: s.peakC == null ? 1 : 0.88,
-                boxShadow: i === 23 ? '0 0 0 2px currentColor' : undefined,
-              }}
-            />
-          ))}
-        </div>
-        {fit.axis && (
-          <div className="flex justify-between shrink-0" style={{ fontSize: '0.66em', lineHeight: 1.5, opacity: TEXT_OPACITY.tertiary, marginTop: '0.45em' }}>
-            {[0, 6, 12, 18].map((i) => <span key={i}>{hourText(slots[i].start, clock)}</span>)}
-            <span>{model.t('system-health.chart.now')}</span>
+        {!body && <div className="flex-1 min-h-0" style={{ marginTop: '0.5em', opacity: fade }}>{card.words('system-health-hours-words')}</div>}
+        {body && (
+          <div className="flex-1 min-h-0 flex flex-col justify-center" style={{ marginTop: '0.7em', opacity: fade }}>
+            {/* The bars grow with a taller card, up to a size that still reads as a strip; on a narrow one the gaps close up. */}
+            <div className="flex" style={{ gap: hoursGap(root.width), flex: '1 1 auto', minHeight: '1em', maxHeight: '6.5em' }}>
+              {slots.map((s, i) => (
+                <div
+                  key={s.start}
+                  data-testid="system-health-hour"
+                  className="flex-1 rounded-md"
+                  style={{
+                    background: s.peakC == null ? ink(0.06) : colorAt(TEMP_STOPS, temperatureFraction(s.peakC)),
+                    opacity: s.peakC == null ? 1 : 0.88,
+                    boxShadow: i === 23 ? '0 0 0 2px currentColor' : undefined,
+                  }}
+                />
+              ))}
+            </div>
+            {fit.axis && <div className="flex justify-between shrink-0" style={{ ...axisStyle, marginTop: '0.45em' }}>{axisLabels}</div>}
           </div>
         )}
-      </div>
-      )}
-      {/* A computer that has gone quiet says when it was last heard where the day's summary goes. */}
-      {card.notice}
+        {/* A computer that has gone quiet says when it was last heard where the day's summary goes. */}
+        {card.notice}
+        {body && !silence && fit.bottom && (
+          <div className="flex items-center shrink-0 whitespace-nowrap" style={{ ...summaryStyle, marginTop: '0.6em' }}>{summaryLine}</div>
+        )}
+      </ViewParts>
+      {card.overlay}
       {card.measures}
-      {body && !silence && fit.bottom && (
-        <div className="flex items-center shrink-0" style={{ gap: '0.45em', fontSize: '0.8em', lineHeight: 1.5, opacity: 0.8, marginTop: '0.6em' }}>
-          <Thermometer size="1.1em" aria-hidden="true" style={{ color: toneColor(summaryTone), flexShrink: 0 }} />
-          <span className="truncate">{summary}</span>
-        </div>
-      )}
+      <div aria-hidden="true" style={MEASURED_ONLY}>
+        <div ref={valueRef} className="absolute w-max flex items-baseline whitespace-nowrap" style={{ left: 0, top: 0, gap: '0.6em' }}>{reading(false)}</div>
+        {/* The labels with at least half a label's gap between them. */}
+        <div ref={axisRef} className="absolute w-max flex whitespace-nowrap" style={{ ...axisStyle, left: 0, top: 0, gap: '0.5em' }}>{axisLabels}</div>
+        <div ref={summaryRef} className="absolute w-max flex items-center whitespace-nowrap" style={{ ...summaryStyle, left: 0, top: 0 }}>{summaryLine}</div>
+      </div>
     </div>
   );
 }

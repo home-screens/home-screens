@@ -20,9 +20,9 @@ import {
 } from '@/lib/system-health';
 import { clampLines } from '../shared/clampLines';
 import { TEMP_STOPS } from './health-draw';
-import { HealthHeader, HealthMessage, toneColor, useCardFit, useFitLine, useTypeWidth, wordsBesideNotice } from './parts';
+import { BareCard, HealthHeader, HealthMessage, TroubleIcon, ViewParts, toneColor, troubleIconPx, useCardFit, useFitLine, useTypeWidth, wordsBesideNotice } from './parts';
 import { SILENT_FADE, noticeFor, silenceOf, type HealthViewProps } from './view-support';
-import { THERMO_LABELS_PX, THERMO_LEAST_PX, THERMO_TOP_EM, planThermometer, thermometerFits } from './fit';
+import { FACE_TOP_EM, THERMO_LABELS_PX, THERMO_LEAST_PX, THERMO_TOP_EM, planFace, planThermometer, thermometerFits } from './fit';
 
 /**
  * A soft wash of the card's tone behind a view, a radial gradient rather than a
@@ -78,6 +78,7 @@ export function ThermometerView({ computer, readings, history, model, settings, 
       detailsPx: (detailsPerPx ?? 0) * 0.72 * fontPx,
     });
   };
+  const silent = silenceOf(computer, model, clock) != null;
   const card = useCardFit({
     notice,
     face,
@@ -85,6 +86,9 @@ export function ThermometerView({ computer, readings, history, model, settings, 
     fontPx,
     width: root.width,
     height: root.height - THERMO_TOP_EM * fontPx,
+    title: THERMO_TOP_EM * fontPx,
+    icon: Thermometer,
+    fade: silent ? SILENT_FADE : 1,
     body: thermometerFits((height) => besideAt(root.width, height).column),
   });
   if (!face || readings.tempC == null) {
@@ -97,7 +101,7 @@ export function ThermometerView({ computer, readings, history, model, settings, 
   }
   const tempC = readings.tempC;
   const color = toneColor(face.tone);
-  const fade = silenceOf(computer, model, clock) ? SILENT_FADE : 1;
+  const fade = silent ? SILENT_FADE : 1;
   // Today's high, from the household's midnight: the card asks for the whole last day.
   const midnight = parseDateInTZ(isoDateInTZ(new Date(clock.nowMs), clock.timezone), clock.timezone).getTime();
   const highC = history.reduce<number | null>(
@@ -127,65 +131,68 @@ export function ThermometerView({ computer, readings, history, model, settings, 
 
   return (
     <div ref={rootRef} className="flex flex-col h-full w-full relative" data-testid="system-health-thermometer" data-drawing={drawn ? 'shown' : 'hidden'}>
-      <Wash color={color} at="20% 85%" />
-      {header}
-      <div ref={areaRef} className="flex-1 min-h-0 flex items-center relative overflow-hidden" style={{ gap: '1.1em', marginTop: '0.75em', opacity: fade }}>
-        {card.words('system-health-thermometer-words')}
-        {drawn && (
-          <svg width={W} height={H} viewBox={`0 0 ${W} ${H}`} style={{ display: 'block', flexShrink: 0 }} aria-hidden="true">
-            <defs>
-              <linearGradient id={`${id}g`} x1="0" y1={yOf(TEMP_SCALE_C.min)} x2="0" y2={yOf(TEMP_SCALE_C.max)} gradientUnits="userSpaceOnUse">
-                {TEMP_STOPS.map(([at, c]) => <stop key={at} offset={at} stopColor={c} />)}
-              </linearGradient>
-              <linearGradient id={`${id}s`} x1="0" x2="1">
-                <stop offset="0" stopColor="#fff" stopOpacity={0} />
-                <stop offset="0.35" stopColor="#fff" stopOpacity={0.22} />
-                <stop offset="0.6" stopColor="#fff" stopOpacity={0} />
-              </linearGradient>
-            </defs>
-            <rect x={cx - tubeW / 2} y={tubeTop - tubeW / 2} width={tubeW} height={tubeBot - tubeTop + tubeW} rx={tubeW / 2} fill="currentColor" fillOpacity={0.08} stroke="currentColor" strokeOpacity={0.18} />
-            <circle cx={cx} cy={bulbY} r={bulbR} fill="currentColor" fillOpacity={0.08} stroke="currentColor" strokeOpacity={0.18} />
-            {/* A halo the colour of the reading: a wider, faint column instead of a blur. */}
-            <g opacity={0.25}>
-              <rect x={cx - colW} y={fillY - 2} width={colW * 2} height={bulbY - fillY + 2} rx={colW} fill={color} />
-              <circle cx={cx} cy={bulbY} r={bulbR - 1} fill={color} />
-            </g>
-            <rect x={cx - colW / 2} y={fillY} width={colW} height={tubeBot - fillY + colW} rx={colW / 2} fill={`url(#${id}g)`} />
-            <circle cx={cx} cy={bulbY} r={bulbR - tubeW * 0.35} fill={TEMP_STOPS[0][1]} />
-            <circle cx={cx} cy={bulbY} r={bulbR - tubeW * 0.35} fill={color} opacity={0.6} />
-            <rect x={cx - tubeW / 2 + 2} y={tubeTop - tubeW / 2 + 3} width={tubeW - 4} height={tubeBot - tubeTop} rx={tubeW / 2 - 2} fill={`url(#${id}s)`} />
-            <circle cx={cx - bulbR * 0.3} cy={bulbY - bulbR * 0.33} r={bulbR * 0.17} fill="#fff" opacity={0.35} />
-            {minor.map((c) => (
-              <line key={c} x1={cx + tubeW / 2 + 5} x2={cx + tubeW / 2 + 9} y1={yOf(c)} y2={yOf(c)} stroke="currentColor" strokeOpacity={0.18} strokeWidth={1.2} />
-            ))}
-            {marks.map(([c, label]) => (
-              <g key={c}>
-                <line x1={cx + tubeW / 2 + 5} x2={cx + tubeW / 2 + 13} y1={yOf(c)} y2={yOf(c)} stroke="currentColor" strokeOpacity={0.4} strokeWidth={1.5} strokeLinecap="round" />
-                {fit.labels && <text x={cx + tubeW / 2 + 18} y={yOf(c) + 4} fill="currentColor" fillOpacity={0.45} fontSize={11.5}>{label}</text>}
+      <ViewParts hidden={card.bare}>
+        <Wash color={color} at="20% 85%" />
+        {header}
+        <div ref={areaRef} className="flex-1 min-h-0 flex items-center relative overflow-hidden" style={{ gap: '1.1em', marginTop: '0.75em', opacity: fade }}>
+          {card.words('system-health-thermometer-words')}
+          {drawn && (
+            <svg width={W} height={H} viewBox={`0 0 ${W} ${H}`} style={{ display: 'block', flexShrink: 0 }} aria-hidden="true">
+              <defs>
+                <linearGradient id={`${id}g`} x1="0" y1={yOf(TEMP_SCALE_C.min)} x2="0" y2={yOf(TEMP_SCALE_C.max)} gradientUnits="userSpaceOnUse">
+                  {TEMP_STOPS.map(([at, c]) => <stop key={at} offset={at} stopColor={c} />)}
+                </linearGradient>
+                <linearGradient id={`${id}s`} x1="0" x2="1">
+                  <stop offset="0" stopColor="#fff" stopOpacity={0} />
+                  <stop offset="0.35" stopColor="#fff" stopOpacity={0.22} />
+                  <stop offset="0.6" stopColor="#fff" stopOpacity={0} />
+                </linearGradient>
+              </defs>
+              <rect x={cx - tubeW / 2} y={tubeTop - tubeW / 2} width={tubeW} height={tubeBot - tubeTop + tubeW} rx={tubeW / 2} fill="currentColor" fillOpacity={0.08} stroke="currentColor" strokeOpacity={0.18} />
+              <circle cx={cx} cy={bulbY} r={bulbR} fill="currentColor" fillOpacity={0.08} stroke="currentColor" strokeOpacity={0.18} />
+              {/* A halo the colour of the reading: a wider, faint column instead of a blur. */}
+              <g opacity={0.25}>
+                <rect x={cx - colW} y={fillY - 2} width={colW * 2} height={bulbY - fillY + 2} rx={colW} fill={color} />
+                <circle cx={cx} cy={bulbY} r={bulbR - 1} fill={color} />
               </g>
-            ))}
-          </svg>
-        )}
-        {/* Every line keeps to one line: on a narrow card what does not fit gives way whole (planThermometer).
-            Out of sight it is still measured, for the plan to know whether it would fit. */}
-        <div className="min-w-0 whitespace-nowrap" style={beside ? undefined : { position: 'absolute', visibility: 'hidden' }} aria-hidden={!beside || undefined}>
-          <div ref={numberRef} className="tabular-nums w-max" style={{ fontSize: fit.numberPx, fontWeight: 300, lineHeight: 1, letterSpacing: '-0.03em' }}>
-            <span data-testid={beside ? 'system-health-value' : undefined}>{face.value}</span>
-            <span style={{ fontSize: '0.36em', opacity: TEXT_OPACITY.secondary, verticalAlign: '1.05em', marginLeft: '0.06em' }}>{face.unit}</span>
-          </div>
-          <div ref={wordRef} className="w-max" style={{ color, fontWeight: 600, fontSize: '0.95em', marginTop: '0.4em' }} data-testid={beside ? 'system-health-word' : undefined}>{face.word}</div>
-          <div
-            ref={detailsRef}
-            className="w-max"
-            style={{ fontSize: '0.72em', opacity: TEXT_OPACITY.dim, marginTop: '0.9em', lineHeight: 1.5, ...(fit.details ? {} : { position: 'absolute', visibility: 'hidden' }) }}
-          >
-            <div>{model.t('system-health.thermometer.warmFrom', { temp: model.tempDeg(TEMP_WARM_FROM_C) })}</div>
-            <div>{model.t('system-health.thermometer.hotFrom', { temp: model.tempDeg(TEMP_HOT_FROM_C) })}</div>
-            {highC != null && <div>{model.t('system-health.thermometer.high', { temp: model.tempDeg(highC) })}</div>}
+              <rect x={cx - colW / 2} y={fillY} width={colW} height={tubeBot - fillY + colW} rx={colW / 2} fill={`url(#${id}g)`} />
+              <circle cx={cx} cy={bulbY} r={bulbR - tubeW * 0.35} fill={TEMP_STOPS[0][1]} />
+              <circle cx={cx} cy={bulbY} r={bulbR - tubeW * 0.35} fill={color} opacity={0.6} />
+              <rect x={cx - tubeW / 2 + 2} y={tubeTop - tubeW / 2 + 3} width={tubeW - 4} height={tubeBot - tubeTop} rx={tubeW / 2 - 2} fill={`url(#${id}s)`} />
+              <circle cx={cx - bulbR * 0.3} cy={bulbY - bulbR * 0.33} r={bulbR * 0.17} fill="#fff" opacity={0.35} />
+              {minor.map((c) => (
+                <line key={c} x1={cx + tubeW / 2 + 5} x2={cx + tubeW / 2 + 9} y1={yOf(c)} y2={yOf(c)} stroke="currentColor" strokeOpacity={0.18} strokeWidth={1.2} />
+              ))}
+              {marks.map(([c, label]) => (
+                <g key={c}>
+                  <line x1={cx + tubeW / 2 + 5} x2={cx + tubeW / 2 + 13} y1={yOf(c)} y2={yOf(c)} stroke="currentColor" strokeOpacity={0.4} strokeWidth={1.5} strokeLinecap="round" />
+                  {fit.labels && <text x={cx + tubeW / 2 + 18} y={yOf(c) + 4} fill="currentColor" fillOpacity={0.45} fontSize={11.5}>{label}</text>}
+                </g>
+              ))}
+            </svg>
+          )}
+          {/* Every line keeps to one line: on a narrow card what does not fit gives way whole (planThermometer).
+              Out of sight it is still measured, for the plan to know whether it would fit. */}
+          <div className="min-w-0 whitespace-nowrap" style={beside ? undefined : { position: 'absolute', visibility: 'hidden' }} aria-hidden={!beside || undefined}>
+            <div ref={numberRef} className="tabular-nums w-max" style={{ fontSize: fit.numberPx, fontWeight: 300, lineHeight: 1, letterSpacing: '-0.03em' }}>
+              <span data-testid={beside ? 'system-health-value' : undefined}>{face.value}</span>
+              <span style={{ fontSize: '0.36em', opacity: TEXT_OPACITY.secondary, verticalAlign: '1.05em', marginLeft: '0.06em' }}>{face.unit}</span>
+            </div>
+            <div ref={wordRef} className="w-max" style={{ color, fontWeight: 600, fontSize: '0.95em', marginTop: '0.4em' }} data-testid={beside ? 'system-health-word' : undefined}>{face.word}</div>
+            <div
+              ref={detailsRef}
+              className="w-max"
+              style={{ fontSize: '0.72em', opacity: TEXT_OPACITY.dim, marginTop: '0.9em', lineHeight: 1.5, ...(fit.details ? {} : { position: 'absolute', visibility: 'hidden' }) }}
+            >
+              <div>{model.t('system-health.thermometer.warmFrom', { temp: model.tempDeg(TEMP_WARM_FROM_C) })}</div>
+              <div>{model.t('system-health.thermometer.hotFrom', { temp: model.tempDeg(TEMP_HOT_FROM_C) })}</div>
+              {highC != null && <div>{model.t('system-health.thermometer.high', { temp: model.tempDeg(highC) })}</div>}
+            </div>
           </div>
         </div>
-      </div>
-      {card.notice}
+        {card.notice}
+      </ViewParts>
+      {card.overlay}
       {card.measures}
     </div>
   );
@@ -316,9 +323,11 @@ const FACE_SUB_LINES = 2;
  * serious thing first, with a line saying how it feels. The face takes the
  * height the words under it leave, so it never reaches up over the header
  * (its steam included); on a short card the line under the word gives way
- * first, then the face, then the word.
+ * first, then the face, then the title over the word, then the word for a
+ * whole icon in the face's colour (`planFace`).
  */
 export function FaceView({ computer, readings, model, clock, fontPx }: HealthViewProps) {
+  const [rootRef, root] = useElementBox();
   const [areaRef, area] = useElementBox();
   const [wordRef, wordBox] = useElementBox('border');
   const [subRef, subBox] = useElementBox('border');
@@ -352,51 +361,65 @@ export function FaceView({ computer, readings, model, clock, fontPx }: HealthVie
   // Heights with the room above each, measured at the card's width, so what gives way never changes them.
   // A word wider than the card even at the least size is left out whole, never broken.
   const wordWhole = widestPerPx == null || widestPerPx * FACE_WORD_EM.least * fontPx <= area.width - 1;
-  const wordPx = wordWhole ? wordBox.height + 0.55 * wordFit.px : Infinity;
+  const wordPx = wordWhole ? wordBox.height : Infinity;
   const subLines = subFit.px > 0 ? Math.round(subBox.height / (subFit.px * FACE_SUB_LINE)) : 0;
   const subPx = subLines <= FACE_SUB_LINES ? subBox.height + 0.2 * subFit.px : Infinity;
   // The face takes what is left after the lines under it, and never all of
   // it: the glow needs room round it.
   const faceIn = (px: number) => Math.min(area.width * 0.72, px * 0.9);
-  const h = area.height;
-  const layout = faceIn(h - wordPx - subPx) >= FACE_LEAST_PX ? { face: faceIn(h - wordPx - subPx), sub: true, word: true }
-    : faceIn(h - wordPx) >= FACE_LEAST_PX ? { face: faceIn(h - wordPx), sub: false, word: true }
-      : h >= wordPx + subPx ? { face: 0, sub: true, word: true }
-        : { face: 0, sub: false, word: h >= wordPx };
+  // Before the card is measured: its title and its words, with no face yet.
+  const plan = area.width > 0
+    ? planFace({ height: area.height, title: FACE_TOP_EM * fontPx, width: root.width, word: wordPx, sub: subPx, gap: 0.55 * wordFit.px, faceIn, leastFace: FACE_LEAST_PX })
+    : { title: true, face: 0, word: true, sub: true, icon: false };
+  // Under the title, or in the card's place with none.
+  const shown = plan.title ? plan : { face: 0, word: false, sub: false };
+  const wordStyle: React.CSSProperties = { ...FACE_WORD_STYLE, fontSize: wordFit.px, lineHeight: 1.5, color, ...(wordFit.wraps ? {} : { whiteSpace: 'nowrap' }) };
+  const subLine = (
+    <div className="text-center max-w-full" style={{ ...subStyle, opacity: TEXT_OPACITY.secondary, marginTop: '0.2em', ...(subFit.wraps ? clampLines(FACE_SUB_LINES) : {}) }} data-testid="system-health-face-line">
+      {sub}
+    </div>
+  );
 
   return (
-    <div className="flex flex-col h-full w-full relative" data-testid="system-health-face">
-      <Wash color={color} at="50% 35%" />
-      <HealthHeader icon={Cpu} title={model.nameOf(computer)} />
-      <div ref={areaRef} className="flex-1 min-h-0 flex flex-col items-center justify-center relative" style={{ marginTop: '0.4em' }}>
-        {h > 0 && layout.face > 0 && <ChipFace mood={mood} color={color} size={layout.face} />}
-        <div
-          ref={wordRef}
-          className="text-center max-w-full"
-          style={{
-            ...FACE_WORD_STYLE, fontSize: wordFit.px, lineHeight: 1.5, marginTop: layout.face > 0 ? '0.55em' : 0, color,
-            ...(wordFit.wraps ? {} : { whiteSpace: 'nowrap' }),
-            ...(layout.word ? {} : { position: 'absolute', left: 0, right: 0, top: 0, visibility: 'hidden' }),
-          }}
-          aria-hidden={!layout.word || undefined}
-          data-testid={layout.word ? 'system-health-word' : undefined}
-        >
-          {says}
-        </div>
-        {layout.sub && (
-          <div className="text-center max-w-full" style={{ ...subStyle, opacity: TEXT_OPACITY.secondary, marginTop: '0.2em', ...(subFit.wraps ? clampLines(FACE_SUB_LINES) : {}) }} data-testid="system-health-face-line">
-            {sub}
+    <div ref={rootRef} className="flex flex-col h-full w-full relative" data-testid="system-health-face">
+      <ViewParts hidden={!plan.title}>
+        <Wash color={color} at="50% 35%" />
+        <HealthHeader icon={Cpu} title={model.nameOf(computer)} />
+        <div ref={areaRef} className="flex-1 min-h-0 flex flex-col items-center justify-center relative" style={{ marginTop: '0.4em' }}>
+          {area.height > 0 && shown.face > 0 && <ChipFace mood={mood} color={color} size={shown.face} />}
+          <div
+            ref={wordRef}
+            className="text-center max-w-full"
+            style={{
+              ...wordStyle, marginTop: shown.face > 0 ? '0.55em' : 0,
+              ...(shown.word ? {} : { position: 'absolute', left: 0, right: 0, top: 0, visibility: 'hidden' }),
+            }}
+            aria-hidden={!shown.word || undefined}
+            data-testid={shown.word ? 'system-health-word' : undefined}
+          >
+            {says}
           </div>
-        )}
-        {/* The line under the word as it would wrap at the card's width, to count its lines. */}
-        <div ref={subRef} aria-hidden="true" className="absolute text-center" style={{ ...subStyle, left: 0, right: 0, top: 0, visibility: 'hidden' }}>{sub}</div>
-        {/* The word's longest word, to know it fits whole. */}
-        <div ref={widestRef} aria-hidden="true" className="absolute w-max" style={{ ...FACE_WORD_STYLE, left: 0, top: 0, fontSize: FACE_WORD_EM.least * fontPx, visibility: 'hidden' }}>
-          {says.split(/\s+/).map((word, i) => <div key={i} className="whitespace-nowrap">{word}</div>)}
+          {shown.sub && subLine}
+          {/* The line under the word as it would wrap at the card's width, to count its lines. */}
+          <div ref={subRef} aria-hidden="true" className="absolute text-center" style={{ ...subStyle, left: 0, right: 0, top: 0, visibility: 'hidden' }}>{sub}</div>
+          {/* The word's longest word, to know it fits whole. */}
+          <div ref={widestRef} aria-hidden="true" className="absolute w-max" style={{ ...FACE_WORD_STYLE, left: 0, top: 0, fontSize: FACE_WORD_EM.least * fontPx, visibility: 'hidden' }}>
+            {says.split(/\s+/).map((word, i) => <div key={i} className="whitespace-nowrap">{word}</div>)}
+          </div>
+          {wordFit.measure}
+          {subFit.measure}
         </div>
-        {wordFit.measure}
-        {subFit.measure}
-      </div>
+      </ViewParts>
+      {!plan.title && (plan.word || plan.icon) && (
+        <BareCard>
+          {plan.icon ? <TroubleIcon icon={Cpu} color={color} size={troubleIconPx(root.width, root.height, fontPx)} /> : (
+            <div className="h-full flex flex-col items-center justify-center">
+              <div className="text-center max-w-full" style={wordStyle} data-testid="system-health-word">{says}</div>
+              {plan.sub && subLine}
+            </div>
+          )}
+        </BareCard>
+      )}
     </div>
   );
 }

@@ -339,8 +339,8 @@ describe('every view on a card too small for its notice', () => {
     expect(screen.queryByTestId('system-health-notice')).toBeNull();
   });
 
-  it('a 90 x 90 Gauge with a weak power supply says "Power too weak" alone, not a short notice it has no room for', () => {
-    // 56 x 33.7 under the header: the word alone takes 22.3, the number over it 38 at least, the short notice 39.
+  it('a 90 x 90 Gauge with a weak power supply gives up its title for the number and "Power too weak", never a short notice it has no room for', () => {
+    // 56 x 56 inside the padding: under the header only the word fits (33.7 of 38 for the number over it), the whole card holds both.
     layOut((el) => {
       if (el.dataset.testid === 'system-health-gauge') return { w: 56, h: 56 };
       if (el.style.paddingTop === '0.2em' && el.textContent === 'Power too weak') return { w: 56, h: 22.3 };
@@ -348,21 +348,25 @@ describe('every view on a card too small for its notice', () => {
       return noticeBox(el, 56);
     });
     show({ view: 'gauge', trend: 'off', extras: ['power'] }, { computer: hallway });
-    const words = screen.getByTestId('system-health-gauge-words');
+    const words = screen.getByTestId('system-health-words');
     expect(within(words).getByTestId('system-health-word').textContent).toBe('Power too weak');
-    expect(within(words).queryByTestId('system-health-value')).toBeNull();
+    expect(within(words).getByTestId('system-health-value')).toBeTruthy();
     expect(screen.queryByTestId('system-health-notice')).toBeNull();
+    expect(screen.getByText('Temperature').closest('[aria-hidden="true"]')).toBeTruthy();
   });
 
-  it('a 90 x 90 Gauge for a computer gone quiet says "Not answering" alone where nothing else fits', () => {
+  it('a 90 x 90 Gauge for a computer gone quiet says "Not answering" alone where nothing else fits, even without its title', () => {
+    // 56 x 30: the number over the word needs 38, the word alone 22.3, the header 22.3 over it.
     layOut((el) => {
-      if (el.dataset.testid === 'system-health-gauge') return { w: 56, h: 56 };
+      if (el.dataset.testid === 'system-health-gauge') return { w: 56, h: 30 };
       if (el.style.paddingTop === '0.2em' && el.textContent === 'Not answering') return { w: 56, h: 22.3 };
       if (el.classList.contains('tabular-nums') && el.style.fontSize === '24.8px') return { w: 59, h: 25 };
       return undefined;
     });
     show({ view: 'gauge', trend: 'off' }, { computer: quiet('basement') });
-    expect(within(screen.getByTestId('system-health-gauge-words')).getByTestId('system-health-word').textContent).toBe('Not answering');
+    const words = screen.getByTestId('system-health-words');
+    expect(within(words).getByTestId('system-health-word').textContent).toBe('Not answering');
+    expect(within(words).queryByTestId('system-health-value')).toBeNull();
   });
 
   it('a tile word too long for one line beside its number takes two, in the number\'s own height', () => {
@@ -393,7 +397,7 @@ describe('the Face', () => {
   /** The Face's area under the header, `h` high, its word 27.6 and the line under it two lines of 14.9. */
   function face(h: number) {
     layOut((el) => {
-      if (el.parentElement?.dataset.testid === 'system-health-face' && el.classList.contains('flex-1')) return { w: 76, h };
+      if (el.closest('[data-testid="system-health-face"]') && el.classList.contains('flex-1') && el.classList.contains('items-center')) return { w: 76, h };
       if (el.tagName === 'DIV' && el.textContent === 'Too hot!') return { w: 76, h: 27.6 };
       if (el.tagName === 'DIV' && el.style.visibility === 'hidden' && el.textContent?.startsWith('Slowing down')) return { w: 76, h: 29.8 };
       return undefined;
@@ -416,9 +420,197 @@ describe('the Face', () => {
     expect(screen.getByTestId('system-health-word').textContent).toBe('Too hot!');
   });
 
+  it('keeps its word under the title on a 160 x 90 card, where only the header used to show', () => {
+    // 32 px under the header: the word's 27.6 fits; the gap a face would need under it does not count without one.
+    expect(face(32)).toBeNull();
+    expect(screen.getByTestId('system-health-word').textContent).toBe('Too hot!');
+    expect(screen.getByText('Garage').closest('[aria-hidden="true"]')).toBeNull();
+  });
+
   it('keeps everything on a card with room for it', () => {
     expect(face(260)).toBeTruthy();
     expect(screen.getByTestId('system-health-face-line').textContent).toContain('Slowing down to cool off');
+  });
+});
+
+describe('how much memory is used', () => {
+  /** The memory tile's line on a card with room for it. */
+  function line(r: Partial<HealthReadings>) {
+    layOut((el) => {
+      if (el.dataset.testid === 'system-health-tiles') return { w: 526, h: 222 };
+      if (el.getAttribute('aria-hidden') === 'true' && el.textContent?.includes(' of ')) return { w: 60, h: 14 };
+      if (el.querySelector(':scope > [aria-hidden="true"]')?.textContent?.includes(' of ')) return { w: 120, h: 14 };
+      return undefined;
+    });
+    show({ view: 'tiles' }, { computer: computer('kitchen', {}, r) });
+    return screen.getByTestId('system-health-tile-line-memory').textContent;
+  }
+
+  it('writes the unit once where both amounts read in it, and a whole total without its ".0"', () => {
+    expect(line({ memoryUsed: 1.4 * GB, memoryTotal: 4 * GB })).toBe('1.4 of 4 GB');
+  });
+
+  it('keeps the smaller amount\'s own unit where it differs, so it never reads as gigabytes', () => {
+    expect(line({ memoryUsed: 900 * 1024 ** 2, memoryTotal: 1.9 * GB })).toBe('900 MB of 1.9 GB');
+  });
+});
+
+describe('a card at or near the editor\'s 60 px floor', () => {
+  const hot = computer('garage', {}, { tempC: 82.6 });
+  const weak = computer('hallway', {}, { tempC: 73.1, powerWeak: true });
+  /** The reading in words as measured: "83 °C" 59 px wide at its own 24.8 px, "Too hot" in `word` px of height, on one line beside the number 107 px. */
+  function reading(el: HTMLElement, word: { text: string; h: number }) {
+    if (el.style.paddingTop === '0.2em' && el.textContent === word.text) return { w: 26, h: word.h };
+    if (el.classList.contains('tabular-nums') && el.style.fontSize === '24.8px') return { w: 59, h: 25 };
+    if (el.classList.contains('w-max') && el.classList.contains('items-baseline')) return { w: 107, h: 17 };
+    return undefined;
+  }
+  /** The view's parts (title, picture, notice) laid out but out of sight. */
+  const partsHidden = (text: string) => screen.getByText(text).closest('[aria-hidden="true"]') !== null;
+
+  it.each([
+    ['gauge', 'system-health-gauge', 'Temperature'],
+    ['thermometer', 'system-health-thermometer', 'Temperature'],
+    ['list', 'system-health-list', 'Garage'],
+    ['tiles', 'system-health-tiles', 'Garage'],
+    ['chart', 'system-health-chart', 'Temperature'],
+    ['hours', 'system-health-hours', 'Temperature, hour by hour'],
+  ] as const)('a 60 x 60 %s gives up its title for the whole word naming the trouble, never a title and half a letter', (view, root, title) => {
+    // 26 x 26 inside the padding: "Too / hot" on two lines takes 22.5; no number fits 26 px across.
+    layOut((el) => (el.dataset.testid === root ? { w: 26, h: 26 } : reading(el, { text: 'Too hot', h: 22.5 })));
+    show({ view, trend: '24h' }, { computer: hot, history: history(60) });
+    const words = within(screen.getByTestId('system-health-bare')).getByTestId('system-health-words');
+    expect(within(words).getByTestId('system-health-word').textContent).toBe('Too hot');
+    expect(within(words).queryByTestId('system-health-value')).toBeNull();
+    expect(partsHidden(title)).toBe(true);
+  });
+
+  it('a 60 x 60 card with no room even for the word shows a whole icon in the colour of the trouble, and nothing else', () => {
+    // "Power too weak" is 40 px high on three lines: taller than the card.
+    layOut((el) => (el.dataset.testid === 'system-health-gauge' ? { w: 26, h: 26 } : reading(el, { text: 'Power too weak', h: 40 }) ?? noticeBox(el, 26)));
+    const { container } = show({ view: 'gauge', trend: 'off', extras: ['power'] }, { computer: weak });
+    const icon = within(screen.getByTestId('system-health-bare')).getByTestId('system-health-icon');
+    expect(Number.parseFloat(icon.style.width)).toBe(26);
+    expect(icon.querySelector('svg')?.getAttribute('class')).toContain('lucide-zap');
+    expect(screen.queryByTestId('system-health-words')).toBeNull();
+    expect(partsHidden('Temperature')).toBe(true);
+    expect(within(container).queryAllByText('Power too weak').filter((el) => !el.closest('[aria-hidden="true"]'))).toHaveLength(0);
+  });
+
+  it('a card too small even for an 18 px icon is left empty rather than show a speck', () => {
+    layOut((el) => (el.dataset.testid === 'system-health-gauge' ? { w: 16, h: 16 } : reading(el, { text: 'Power too weak', h: 40 }) ?? noticeBox(el, 16)));
+    show({ view: 'gauge', trend: 'off', extras: ['power'] }, { computer: weak });
+    expect(screen.queryByTestId('system-health-icon')).toBeNull();
+    expect(screen.queryByTestId('system-health-words')).toBeNull();
+  });
+
+  it('a 200 x 60 strip puts the number beside its word on one line, with no title', () => {
+    // 166 x 26: the two lines need 31.5 at least, the one line 17.
+    layOut((el) => (el.dataset.testid === 'system-health-gauge' ? { w: 166, h: 26 } : reading(el, { text: 'Too hot', h: 15.5 })));
+    show({ view: 'gauge', trend: 'off' }, { computer: hot });
+    const words = within(screen.getByTestId('system-health-bare')).getByTestId('system-health-words');
+    expect(within(words).getByTestId('system-health-value').textContent).toBe('83');
+    expect(within(words).getByTestId('system-health-word').textContent).toBe('Too hot');
+    expect(within(words).getByTestId('system-health-word').parentElement?.classList.contains('items-baseline')).toBe(true);
+  });
+
+  it('a 160 x 90 Chart of a computer too hot with no advice keeps its title over the number and its word, not the title alone', () => {
+    // 126 x 56: 30.5 under the header, where the one line of 17 fits.
+    layOut((el) => (el.dataset.testid === 'system-health-chart' ? { w: 126, h: 56 } : reading(el, { text: 'Too hot', h: 15.5 })));
+    show({ view: 'chart', trend: '24h' }, { computer: hot, history: history(60) });
+    const words = screen.getByTestId('system-health-chart-words');
+    expect(within(words).getByTestId('system-health-value').textContent).toBe('83');
+    expect(within(words).getByTestId('system-health-word').textContent).toBe('Too hot');
+    expect(partsHidden('Temperature')).toBe(false);
+  });
+
+  it('a header with less room than its name\'s first letter leaves the name out whole, keeping its place', () => {
+    layOut((el) => {
+      if (el.dataset.testid === 'system-health-gauge') return { w: 26, h: 166 };
+      if (el.textContent === 'T\u2026') return { w: 18, h: 17 };
+      if (el.classList.contains('truncate') && el.textContent === 'Temperature') return { w: 6, h: 17 };
+      return reading(el, { text: 'Too hot', h: 22.5 });
+    });
+    show({ view: 'gauge', trend: 'off' }, { computer: hot });
+    const name = screen.getAllByText('Temperature').find((el) => el.classList.contains('truncate'))!;
+    expect(name.style.visibility).toBe('hidden');
+  });
+});
+
+describe('a narrow card', () => {
+  const hot = computer('garage', {}, { tempC: 82.6 });
+
+  it('an Hour by hour card too narrow for 24 cells shows the reading in words in the strip\'s place', () => {
+    // 90 x 200: 56 px across, where the cells were not drawn and the number was cut sideways.
+    layOut((el) => (el.dataset.testid === 'system-health-hours' ? { w: 56, h: 166 } : undefined));
+    show({ view: 'hours' }, { computer: hot, history: history(289) });
+    expect(screen.queryAllByTestId('system-health-hour')).toHaveLength(0);
+    expect(within(screen.getByTestId('system-health-hours-words')).getByTestId('system-health-word').textContent).toBe('Too hot');
+  });
+
+  it('an Hour by hour card too narrow for the number beside its word shows the words, not a reading cut at the edge', () => {
+    layOut((el) => {
+      if (el.dataset.testid === 'system-health-hours') return { w: 126, h: 166 };
+      if (el.classList.contains('w-max') && el.style.gap === '0.6em') return { w: 135, h: 35 };
+      return undefined;
+    });
+    show({ view: 'hours' }, { computer: hot, history: history(289) });
+    expect(screen.queryAllByTestId('system-health-hour')).toHaveLength(0);
+  });
+
+  it('an Hour by hour card just wide enough draws its 24 cells with the gaps closed up, and leaves out labels that do not fit', () => {
+    layOut((el) => {
+      if (el.dataset.testid === 'system-health-hours') return { w: 126, h: 166 };
+      if (el.classList.contains('w-max') && el.style.gap === '0.6em') return { w: 110, h: 35 };
+      if (el.classList.contains('w-max') && el.style.gap === '0.5em') return { w: 180, h: 14 };
+      return undefined;
+    });
+    show({ view: 'hours' }, { computer: hot, history: history(289) });
+    const cells = screen.getAllByTestId('system-health-hour');
+    expect(cells).toHaveLength(24);
+    expect(cells[0].parentElement?.style.gap).toBe('2px');
+    // The hour labels, 180 px on one line, are measured out of sight and left out.
+    expect(screen.getAllByText('Now').filter((el) => !el.closest('[aria-hidden="true"]'))).toHaveLength(0);
+  });
+
+  it('a Compact chip too wide for its card gives way to the reading in words, never cut at the edge', () => {
+    // 120 x 200: 86 px across for a chip 150 px wide.
+    layOut((el) => {
+      if (el.dataset.testid === 'system-health-compact') return { w: 86, h: 166 };
+      if (el.classList.contains('w-max') && el.classList.contains('items-center') && el.style.gap === '0.9em') return { w: 150, h: 40 };
+      return undefined;
+    });
+    show({ view: 'compact', extras: [] }, { computer: hot });
+    const words = within(screen.getByTestId('system-health-bare')).getByTestId('system-health-words');
+    expect(within(words).getByTestId('system-health-word').textContent).toBe('Too hot');
+  });
+
+  it('a Big number word too long for its line takes two, broken only between words and never shortened', () => {
+    layOut((el) => {
+      if (el.dataset.testid === 'system-health-number') return { w: 76, h: 96 };
+      // "Too hot" at its own size is wider than the card: past its least size it wraps.
+      if (el.tagName === 'SPAN' && el.getAttribute('aria-hidden') === 'true' && el.textContent === 'Too hot') return { w: 140, h: 20 };
+      // The number measured at 64 px.
+      if (el.classList.contains('inline-block') && el.parentElement?.style.fontSize === '64px') return { w: 120, h: 60 };
+      return undefined;
+    });
+    show({ view: 'number' }, { computer: hot });
+    const word = screen.getByTestId('system-health-word');
+    expect(word.textContent).toBe('Too hot');
+    expect(word.className).not.toContain('truncate');
+    expect(word.style.whiteSpace).not.toBe('nowrap');
+  });
+
+  it('Every display on a card too narrow for a row shows its headline alone, with no icon squeezing it', () => {
+    // 120 x 200: "181°" used to be cut at the right edge of the first row.
+    const hotOne = (id: string) => computer(id, {}, { tempC: 83, slowedForHeat: true });
+    layOut((el) => (el.dataset.testid === 'system-health-displays' ? { w: 86, h: 166 } : undefined));
+    show({ view: 'displays' }, { computer: hotOne('garage'), displays: sortForAttention([hotOne('garage'), hotOne('den'), computer('kitchen')]) });
+    expect(screen.queryAllByTestId(/^system-health-display-/)).toHaveLength(0);
+    const headline = screen.getByTestId('system-health-headline');
+    expect(headline.textContent).toBe('2 need a look');
+    // The title alone, in the colour of the trouble, where the icon would leave it a word per line.
+    expect(headline.style.color).not.toBe('');
   });
 });
 
