@@ -65,13 +65,16 @@ export function formatScheduleTime(
   // A one-sided window that stays inside its own day reads best open-ended:
   // "from 6:00 PM" already says it runs to midnight, and "until 9:00 AM" that
   // it starts there.
+  // A sun end has sentences of its own: French, Spanish and Portuguese fold
+  // the preposition into the sun word's article ("du coucher du soleil",
+  // "al amanecer", "ao pôr do sol"), which a clock time never needs.
   if (span === 0 && !end) {
-    return t('scheduleEditor.summary.fromOnly', {
+    return t(isSunTime(start) ? 'scheduleEditor.sun.summary.fromOnly' : 'scheduleEditor.summary.fromOnly', {
       start: formatClock(start as string, t, formattingLocale, timeFormat),
     });
   }
   if (span === 0 && !start) {
-    return t('scheduleEditor.summary.untilOnly', {
+    return t(isSunTime(end) ? 'scheduleEditor.sun.summary.untilOnly' : 'scheduleEditor.summary.untilOnly', {
       end: formatClock(end as string, t, formattingLocale, timeFormat),
     });
   }
@@ -80,13 +83,24 @@ export function formatScheduleTime(
   // tell which midnight it closes on. A missing end is the end of its day,
   // which is the next day's midnight, so it counts one more day than the
   // stored span.
-  const parts = {
+  const parts: Record<string, string | number> = {
     start: formatClock(start ?? '00:00', t, formattingLocale, timeFormat),
     end: formatClock(end ?? '00:00', t, formattingLocale, timeFormat),
   };
+  const sun = isSunTime(start)
+    ? (isSunTime(end) ? 'sunBoth' : 'sunStart')
+    : (isSunTime(end) ? 'sunEnd' : null);
+  // Beside a sun word, Spanish puts an article before the clock time that
+  // agrees with its hour ("a la 1:00", "a las 16:00"): its sentences are
+  // plural forms picked by `count`, the hour the clock end is read out at.
+  const clockEnd = sun === 'sunStart' ? end ?? '00:00' : sun === 'sunEnd' ? start ?? '00:00' : null;
+  const hour = clockEnd === null ? null : spokenHour(clockEnd, formattingLocale, timeFormat);
+  if (hour !== null) parts.count = hour;
   const spanDays = end ? span : span + 1;
-  if (spanDays === 0) return t('scheduleEditor.summary.window', parts);
-  return t('scheduleEditor.summary.windowSpanned', {
+  if (spanDays === 0) {
+    return t(sun ? `scheduleEditor.sun.summary.window.${sun}` : 'scheduleEditor.summary.window', parts);
+  }
+  return t(sun ? `scheduleEditor.sun.summary.windowSpanned.${sun}` : 'scheduleEditor.summary.windowSpanned', {
     ...parts,
     span:
       spanDays === 1
@@ -103,13 +117,22 @@ export function formatScheduleTime(
  * for free.
  */
 function formatClock(hhmm: string, t: TranslateFn, formattingLocale: string, timeFormat: TimeFormat | undefined): string {
-  // A sun time is said by name: the clock time it stands for moves every day.
+  // A sun time is said by name, with no article: the clock time it stands for
+  // moves every day, and the sun sentences carry the article themselves.
   if (isSunTime(hhmm)) return t(`scheduleEditor.sun.words.${hhmm}`);
   // The same reading the wall gives the window, so the words match what runs.
   const minutes = parseLooseTimeToMinutes(hhmm);
   if (minutes === null) return hhmm;
   const anchor = new Date(2024, 0, 7, 0, minutes);
   return formatEventTime(anchor, householdTimeFormat(timeFormat, formattingLocale), formattingLocale);
+}
+
+/** The hour a clock time is read out at: 1 for 1:00 AM and for 13:00 under a 12-hour clock, 13 under a 24-hour one. */
+function spokenHour(hhmm: string, formattingLocale: string, timeFormat: TimeFormat | undefined): number | null {
+  const minutes = parseLooseTimeToMinutes(hhmm);
+  if (minutes === null) return null;
+  const hour = Math.floor(minutes / 60) % 24;
+  return householdTimeFormat(timeFormat, formattingLocale) === '12h' ? hour % 12 || 12 : hour;
 }
 
 export interface ScheduleSummary {

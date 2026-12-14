@@ -110,3 +110,16 @@ describe('ConditionTreeEditor verdicts with no display reporting', () => {
     expect(chips[0].getAttribute('title')).toBe('visibilityConditions.verdicts.metTitleEditor');
   });
 });
+
+describe("a condition's kind", () => {
+  // A select cannot wrap, so "Le nombre est dans la plage" was cut to "Le
+  // nombre est dans" inside a group. The name is text that wraps, under the
+  // select that still makes the pick.
+  it('is shown whole as text, and the select under it still changes the kind', () => {
+    const onChange = vi.fn();
+    const { getAllByTestId, getByLabelText } = renderTree([leaf()], onChange);
+    expect(getAllByTestId('condition-kind-name').map((n) => n.textContent)).toEqual(['visibilityConditions.kinds.state']);
+    fireEvent.change(getByLabelText('visibilityConditions.kindLabel'), { target: { value: 'numeric' } });
+    expect(onChange).toHaveBeenCalledExactlyOnceWith([{ kind: 'numeric', sourceKey: '' }]);
+  });
+});

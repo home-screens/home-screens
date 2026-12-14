@@ -17,6 +17,7 @@
 import { Fragment, useId, useMemo, useRef, useState } from 'react';
 import { Plus, X } from 'lucide-react';
 import { INPUT_CLASS, CHECKBOX_CLASS } from '@/components/ui/input-classes';
+import WrappingSelect from '@/components/ui/WrappingSelect';
 import ScheduleWindowFields from '@/components/editor/ScheduleWindowFields';
 import { useFormattingLocale, formatRelativeTime, type TranslateFn } from '@/i18n';
 import type { EditorSharedState, SharedStateSource } from '@/hooks/useEditorSharedState';
@@ -706,6 +707,35 @@ function TimeConditionEditor({
   );
 }
 
+type ConditionKind = VisibilityCondition['kind'];
+
+/**
+ * The pick of a condition's kind. Its names are long in several languages
+ * and the panel is narrow, so the chosen one wraps (`WrappingSelect`).
+ */
+function KindPicker({
+  value,
+  kinds,
+  onChange,
+  t,
+}: {
+  value: ConditionKind;
+  kinds: readonly ConditionKind[];
+  onChange: (kind: ConditionKind) => void;
+  t: TranslateFn;
+}) {
+  return (
+    <WrappingSelect
+      value={value}
+      options={kinds.map((k) => ({ value: k, label: t(`visibilityConditions.kinds.${k}`) }))}
+      onChange={onChange}
+      boxClassName={INPUT_CLASS}
+      aria-label={t('visibilityConditions.kindLabel')}
+      nameTestId="condition-kind-name"
+    />
+  );
+}
+
 function ConditionEditor({
   condition,
   onChange,
@@ -744,26 +774,16 @@ function ConditionEditor({
 
   return (
     <div className="rounded border border-hs-border-strong bg-hs-card p-2 space-y-2">
-      <div className="flex items-center gap-2">
-        <select
+      {/* The kind gets the whole row beside the remove button and the verdict
+          goes under it: in the narrow panel, and more so inside a group, a
+          chip beside the select cut the kind's name off mid-word. */}
+      <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-2 gap-y-1">
+        <KindPicker
           value={condition.kind}
-          onChange={(e) =>
-            onChange(convertConditionKind(condition, e.target.value as VisibilityCondition['kind'], ''))
-          }
-          className={`${INPUT_CLASS} flex-1`}
-          aria-label={t('visibilityConditions.kindLabel')}
-        >
-          {CONDITION_KINDS.filter((k) => allowGroups || k === 'state' || k === 'numeric' || k === 'time').map((k) => (
-            <option key={k} value={k}>{t(`visibilityConditions.kinds.${k}`)}</option>
-          ))}
-        </select>
-        {nodeStates && (
-          <ConditionVerdictChip
-            verdict={conditionVerdict(condition, nodeStates, now)}
-            source={verdictStates ? liveState?.source : 'editor'}
-            t={t}
-          />
-        )}
+          kinds={CONDITION_KINDS.filter((k) => allowGroups || k === 'state' || k === 'numeric' || k === 'time')}
+          onChange={(kind) => onChange(convertConditionKind(condition, kind, ''))}
+          t={t}
+        />
         <button
           type="button"
           onClick={onRemove}
@@ -772,6 +792,15 @@ function ConditionEditor({
         >
           <X size={14} />
         </button>
+        {nodeStates && (
+          <div className="col-start-1">
+            <ConditionVerdictChip
+              verdict={conditionVerdict(condition, nodeStates, now)}
+              source={verdictStates ? liveState?.source : 'editor'}
+              t={t}
+            />
+          </div>
+        )}
       </div>
 
       {condition.kind === 'state' && (
@@ -785,8 +814,11 @@ function ConditionEditor({
             unknownKeyHint={unknownKeyHint}
             t={t}
           />
-          <div className="grid grid-cols-2 gap-2">
-            <label className="flex flex-col gap-0.5">
+          {/* Side by side while both labels fit, one under the other when
+              they do not: "Correspondance" or "Correspondência" is one word
+              wider than half a group's row, and ran into "Valeur". */}
+          <div className="flex flex-wrap gap-2">
+            <label className="flex flex-1 flex-col gap-0.5">
               <span className="text-xs text-hs-text-muted">{t('visibilityConditions.matchLabel')}</span>
               <select
                 value={condition.notEquals !== undefined ? 'notEquals' : 'equals'}
@@ -804,7 +836,7 @@ function ConditionEditor({
                 <option value="notEquals">{t('visibilityConditions.matchNotEquals')}</option>
               </select>
             </label>
-            <label className="flex flex-col gap-0.5">
+            <label className="flex flex-1 flex-col gap-0.5">
               <span className="text-xs text-hs-text-muted">{t('visibilityConditions.valueLabel')}</span>
               <ConditionValueControl
                 value={formatValueList(condition.equals ?? condition.notEquals)}

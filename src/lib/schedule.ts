@@ -9,7 +9,7 @@ import type {
 import type { SharedStateEntry } from '@/lib/shared-state-types';
 import { parseLooseTimeToMinutes } from '@/lib/clock-time';
 import { wallClockParts, type WallClock } from '@/lib/timezone';
-import { isSunTime, sunMinutesToday } from '@/lib/sun-clock';
+import { isSunTime, sunMinutesToday, sunThroughTheYear, sunToday, type SunDay, type SunTime } from '@/lib/sun-clock';
 
 /**
  * The clock a schedule or `time` condition is judged against. Live callers pass
@@ -69,11 +69,13 @@ export function isModuleVisible(schedule: ModuleSchedule | undefined, now: Sched
 }
 
 /**
- * THE reading of a window's From or Until, in minutes from midnight: a clock
- * time as written, `sunrise` or `sunset` as that moment today at home
- * (`sun-clock.ts`). Null for an end left empty, one that cannot be read, and
- * a sun time nobody can work out (no location, or a day with no sunrise);
- * every caller then treats the end as open, as it always has for an empty one.
+ * Where a window's From or Until falls on today's clock, in minutes from
+ * midnight: a clock time as written, `sunrise` or `sunset` as that moment
+ * today at home (`sun-clock.ts`). Null for an end left empty, one that cannot
+ * be read, and a sun time nobody can work out (no location, or a day with no
+ * sunrise); every caller then treats the end as open, as it always has for an
+ * empty one. Whether the window runs overnight is `resolveWindow`'s answer,
+ * not a comparison of these two numbers.
  */
 export function scheduleTimeMinutes(time: string | undefined | null): number | null {
   return isSunTime(time) ? sunMinutesToday(time) : parseLooseTimeToMinutes(time);
@@ -94,9 +96,9 @@ export const EVERY_DAY: readonly number[] = [0, 1, 2, 3, 4, 5, 6];
  *
  * Every selected day opens one window on a minutes-since-Sunday-midnight line:
  * it opens at `day * 1440 + start` and closes at `(day + span) * 1440 + end`,
- * end exclusive. `span` comes from `resolveSpan` below: `endDayOffset` when
- * it is a usable value above zero, otherwise 1 for a window whose end is not
- * after its start and 0 for an ordinary one.
+ * end exclusive. `start`, `end` and `span` come from `resolveWindow` below. A
+ * window that closes before it opens (a sun end that has crossed the other
+ * end today) is empty that day.
  *
  * Testing `now + one week` as well as `now` is what lets a window opened late
  * on Saturday reach into Sunday: Sunday is minute 0 of the line, so it only
@@ -109,9 +111,7 @@ function matchesTimeWindow(
   now: ScheduleClock,
   endDayOffset?: number,
 ): boolean {
-  const start = scheduleTimeMinutes(startTime) ?? 0;
-  const end = scheduleTimeMinutes(endTime) ?? MINUTES_PER_DAY;
-  const span = resolveSpan(start, end, endDayOffset);
+  const { start, end, span } = resolveWindow(startTime, endTime, endDayOffset);
 
   const days = daysOfWeek && daysOfWeek.length > 0 ? daysOfWeek : EVERY_DAY;
   const { dayOfWeek, minuteOfDay } = readScheduleClock(now);
@@ -138,31 +138,115 @@ function clampSpan(endDayOffset: number | undefined): number | null {
 }
 
 /**
- * THE definition of the span, shared by the predicate above, the editor's
+ * One end of a window as the window math reads it: `minutes` from its day's
+ * midnight, and `sun` when the end follows the sun and that day's moment is
+ * known. A sun time nobody can work out reads as the empty end it counts as.
+ */
+interface WindowEnd {
+  minutes: number;
+  sun: SunTime | null;
+}
+
+function readWindowEnd(time: string | undefined, empty: number, sun: SunDay | null): WindowEnd {
+  if (!isSunTime(time)) return { minutes: parseLooseTimeToMinutes(time) ?? empty, sun: null };
+  const minutes = sun?.[time] ?? null;
+  return minutes === null ? { minutes: empty, sun: null } : { minutes, sun: time };
+}
+
+/**
+ * Midnight up to 4:00 AM: the small hours, which a household counts as the
+ * end of the night before, never as a morning the sun can rise into.
+ */
+const SMALL_HOURS_END = 4 * 60;
+
+/**
+ * Whether a window with no usable `endDayOffset` closes the next day.
+ *
+ * Two clock times: when the end is at or before the start. "At" matters:
+ * equal times are the only way to store a full 24-hour repeating window (the
+ * strip's end drag lands there at its cap), and a zero-length window is of no
+ * use to anyone.
+ *
+ * With a sun end, the household wrote an order that has to mean the same in
+ * June as in December, so today's sun cannot decide it. The window runs
+ * overnight when the clock rule would say so on every day of the year at
+ * home; where the days disagree, it keeps the written order:
+ * - "sunset until 12:00 AM / 1:00 AM / 6:00 AM / 12:00 PM" and "10:00 PM /
+ *   1:00 PM until sunrise" run overnight: the clock time is before the
+ *   year's earliest sunset, or after its latest sunrise.
+ * - "sunset until 10:00 PM" in Oslo, "6:00 AM until sunrise": the sun falls
+ *   on both sides of the clock time through the year, so the window does not
+ *   run overnight and is empty on a day the sun passes the clock time, rather
+ *   than nearly a whole day. Such a window always shows on some day.
+ * - A clock time in the small hours after sunrise is that night ("sunrise
+ *   until 12:00 AM / 1:00 AM"), even where the sun rises before it in the
+ *   days either side of the midnight sun.
+ * - Sunrise until sunset is the day and sunset until sunrise the night; the
+ *   same sun word at both ends is a full day, as equal clock times are.
+ * A sun end whose moment is unknown today has already been read as the empty
+ * end it counts as, so the clock rule decides.
+ */
+function runsOvernight(start: WindowEnd, end: WindowEnd): boolean {
+  if (!start.sun && !end.sun) return start.minutes >= end.minutes;
+  if (start.sun && end.sun) return start.sun === end.sun || start.sun === 'sunset';
+  const sun = (start.sun ?? end.sun) as SunTime;
+  // Today's sun is known, so the year at home is too; today alone is the fallback.
+  const today = (start.sun ? start : end).minutes;
+  const stretch = sunThroughTheYear()?.[sun] ?? { earliest: today, latest: today };
+  if (start.sun) {
+    if (sun === 'sunrise' && end.minutes < SMALL_HOURS_END) return true;
+    return end.minutes <= stretch.earliest;
+  }
+  return start.minutes >= stretch.latest;
+}
+
+/**
+ * THE reading of a stored window, shared by the predicate above, the editor's
  * controls, the summary text and the week strip, so they cannot disagree
- * about what a stored schedule currently means.
+ * about what a stored schedule currently means: where it opens and closes in
+ * minutes from its start day's midnight, and how many days after its start
+ * day it closes. `sun` is the day whose sunrise and sunset stand in for the
+ * sun words: today's, except when the editor asks about another day.
  *
  * An explicit `endDayOffset` above zero wins. Zero means the same as omitted:
  * the span editor's "Ends on" select writes it when the start day is picked,
  * and the type promises it is a plain window, so an overnight pair must still
- * wrap. Without a usable offset, an end at or before the start closes the
- * next day. "At" matters: equal times are the only way to store a full
- * 24-hour repeating window (the strip's end drag lands there at its cap), and
- * a zero-length window is of no use to anyone.
+ * wrap. Without a usable offset, `runsOvernight` decides.
  */
-function resolveSpan(start: number, end: number, endDayOffset: number | undefined): number {
+export function resolveWindow(
+  startTime: string | undefined,
+  endTime: string | undefined,
+  endDayOffset: number | undefined,
+  sun: SunDay | null = sunToday(),
+): { start: number; end: number; span: number } {
+  const start = readWindowEnd(startTime, 0, sun);
+  const end = readWindowEnd(endTime, MINUTES_PER_DAY, sun);
   const explicit = clampSpan(endDayOffset);
-  if (explicit) return explicit;
-  return start >= end ? 1 : 0;
+  const span = explicit || (runsOvernight(start, end) ? 1 : 0);
+  return { start: start.minutes, end: end.minutes, span };
 }
 
 /**
- * How many days after its start day a window closes. See `resolveSpan`.
+ * How many days after its start day a window closes. See `resolveWindow`.
  */
 export function resolveSpanDays(schedule: ModuleSchedule | undefined): number {
-  const start = scheduleTimeMinutes(schedule?.startTime) ?? 0;
-  const end = scheduleTimeMinutes(schedule?.endTime) ?? MINUTES_PER_DAY;
-  return resolveSpan(start, end, schedule?.endDayOffset);
+  return resolveWindow(schedule?.startTime, schedule?.endTime, schedule?.endDayOffset).span;
+}
+
+/**
+ * Whether a schedule leaves any time in the week with the sun where it stands
+ * on `sun`'s day: the question `isModuleVisible` answers minute by minute,
+ * answered from the window's length, so the editor can put it to every day of
+ * the year. Shown during the window, any length will do. Hidden during it,
+ * time is left unless each picked day's window reaches the next picked day's.
+ */
+export function scheduleLeavesTime(schedule: ModuleSchedule, sun: SunDay | null): boolean {
+  const { start, end, span } = resolveWindow(schedule.startTime, schedule.endTime, schedule.endDayOffset, sun);
+  const length = span * MINUTES_PER_DAY + end - start;
+  if (!schedule.invert) return length > 0;
+  const days = [...new Set(schedule.daysOfWeek?.length ? schedule.daysOfWeek : EVERY_DAY)].sort((a, b) => a - b);
+  const longestGap = Math.max(...days.map((day, i) => ((days[(i + 1) % days.length] - day + 6) % 7) + 1));
+  return length < longestGap * MINUTES_PER_DAY;
 }
 
 /**

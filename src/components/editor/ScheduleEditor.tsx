@@ -6,7 +6,7 @@ import ScheduleWindowFields from './ScheduleWindowFields';
 import { useMemo } from 'react';
 import { useTranslate } from '@/i18n';
 import { EVERY_DAY } from '@/lib/schedule';
-import { computeWeekSegments } from '@/lib/schedule-timeline';
+import { emptyScheduleReason } from '@/lib/schedule-timeline';
 import type { ModuleSchedule } from '@/types/config';
 
 interface ScheduleEditorProps {
@@ -47,10 +47,7 @@ export function ScheduleEditor({ schedule, onChange, statusTitle, wording = 'sho
 
   // Invert with nothing narrowing the week hides the module always. The toggle
   // stays usable so the user can undo it; this only says what has happened.
-  const neverShows = useMemo(
-    () => !!schedule && computeWeekSegments(schedule).length === 0,
-    [schedule],
-  );
+  const empty = useMemo(() => emptyScheduleReason(schedule), [schedule]);
 
   return (
     <div className="space-y-3">
@@ -75,12 +72,17 @@ export function ScheduleEditor({ schedule, onChange, statusTitle, wording = 'sho
               checked={!!schedule?.invert}
               onChange={(v) => setSchedule({ invert: v || undefined })}
             />
-            {neverShows && (
+            {empty === 'never' && (
               <p
                 data-testid="schedule-never-shows"
                 className="mt-1.5 text-[10px] text-hs-warning-ink leading-relaxed"
               >
                 {t(wording === 'opened' ? 'scheduleEditor.opened.neverShows' : 'scheduleEditor.neverShows')}
+              </p>
+            )}
+            {empty === 'today' && (
+              <p data-testid="schedule-empty-today" className="mt-1.5 text-[10px] text-hs-text-muted leading-relaxed">
+                {t('scheduleEditor.sun.emptyToday')}
               </p>
             )}
           </PropertyGroup>

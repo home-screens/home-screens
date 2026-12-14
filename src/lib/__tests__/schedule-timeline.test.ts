@@ -1,5 +1,13 @@
-import { describe, it, expect } from 'vitest';
-import { computeWeekSegments, subtractRanges, MINUTES_PER_DAY } from '../schedule-timeline';
+import { afterEach, beforeEach, describe, it, expect, vi } from 'vitest';
+import {
+  computeWeekSegments,
+  dragScheduleEdge,
+  emptyScheduleReason,
+  subtractRanges,
+  MINUTES_PER_DAY,
+  type EdgeDrag,
+} from '../schedule-timeline';
+import { rememberHouseholdPlace, sunThroughTheYear, sunToday } from '@/lib/sun-clock';
 import type { ModuleSchedule } from '@/types/config';
 
 const SUN = 0, MON = 1, TUE = 2, WED = 3, THU = 4, FRI = 5, SAT = 6;
@@ -146,6 +154,19 @@ describe('computeWeekSegments', () => {
     expect(plain.map((s) => s.closingAnchorDay)).toEqual([MON, TUE]);
   });
 
+  it('anchors an end at midnight to the day it closes on, not the day before', () => {
+    // Monday 18:00 until 12:00 AM closes at the end of Monday's row. Reading
+    // the anchor as "the row minus the span" said Sunday, so nudging the end
+    // left a little made the window 24 hours long.
+    const segs = computeWeekSegments({ daysOfWeek: [MON], startTime: '18:00', endTime: '00:00' });
+    expect(segs.map((s) => [s.day, s.endMin, s.closingAnchorDay])).toEqual([[MON, MINUTES_PER_DAY, MON]]);
+    expect(dragScheduleEdge(
+      { daysOfWeek: [MON], startTime: '18:00', endTime: '00:00' },
+      { edge: 'end', anchorDay: segs[0].closingAnchorDay!, shape: 'repeat' },
+      { day: MON, minute: 23 * 60 },
+    )).toEqual({ patch: { endTime: '23:00', endDayOffset: undefined }, heldBack: false });
+  });
+
   it('wraps a multi-day span past Saturday into Sunday', () => {
     // Friday 18:00 until Monday 08:00, as one stretch this time.
     const segs = shape({ daysOfWeek: [FRI], startTime: '18:00', endTime: '08:00', endDayOffset: 3 });
@@ -176,5 +197,206 @@ describe('subtractRanges', () => {
 
   it('removes the range entirely when fully covered', () => {
     expect(subtractRanges(r(100, 200), [r(50, 250)])).toEqual([]);
+  });
+});
+
+describe('emptyScheduleReason', () => {
+  it('is null for a window that gives some time', () => {
+    expect(emptyScheduleReason({ startTime: '09:00', endTime: '17:00' })).toBeNull();
+    expect(emptyScheduleReason(undefined)).toBeNull();
+  });
+
+  it('says never for a clock window that can never show', () => {
+    expect(emptyScheduleReason({ daysOfWeek: [0, 1, 2, 3, 4, 5, 6], invert: true })).toBe('never');
+  });
+});
+
+describe('dragScheduleEdge', () => {
+  const OSLO = { latitude: 59.91, longitude: 10.75, timezone: 'Europe/Oslo' };
+  const TROMSO = { latitude: 69.65, longitude: 18.96, timezone: 'Europe/Oslo' };
+  const endOf = (anchorDay: number, shape: EdgeDrag['shape'] = 'repeat'): EdgeDrag => ({ edge: 'end', anchorDay, shape });
+  const startOf = (anchorDay: number): EdgeDrag => ({ edge: 'start', anchorDay, shape: 'repeat' });
+  const clock = (hhmm: string) => Number(hhmm.slice(0, 2)) * 60 + Number(hhmm.slice(3));
+  /** The window after a patch, and the lit minutes on a row. */
+  const lit = (schedule: ModuleSchedule, day: number) =>
+    computeWeekSegments(schedule).filter((s) => s.day === day).map((s) => [s.startMin, s.endMin]);
+
+  beforeEach(() => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+  });
+  afterEach(() => {
+    vi.useRealTimers();
+    rememberHouseholdPlace(null);
+  });
+
+  describe('plain clock windows land where they are dropped, as before', () => {
+    it('drags an end onto the next morning, and back onto its own day', () => {
+      const schedule = { daysOfWeek: [MON], startTime: '09:00', endTime: '17:00' };
+      expect(dragScheduleEdge(schedule, endOf(MON), { day: TUE, minute: 360 }))
+        .toEqual({ patch: { endTime: '06:00', endDayOffset: undefined }, heldBack: false });
+      expect(dragScheduleEdge(schedule, endOf(MON), { day: MON, minute: 1200 }))
+        .toEqual({ patch: { endTime: '20:00', endDayOffset: undefined }, heldBack: false });
+      // Behind its own start: the shortest window, never a wrap to a full day.
+      expect(dragScheduleEdge(schedule, endOf(MON), { day: MON, minute: 480 }).patch?.endTime).toBe('09:15');
+      // Days on: capped at 24 hours, stored as equal times.
+      expect(dragScheduleEdge(schedule, endOf(MON), { day: THU, minute: 600 }).patch?.endTime).toBe('09:00');
+    });
+
+    it('moves a start along its row', () => {
+      expect(dragScheduleEdge({ startTime: '09:00', endTime: '17:00' }, startOf(MON), { day: TUE, minute: 18 * 60 }))
+        .toEqual({ patch: { startTime: '18:00' }, heldBack: false });
+    });
+
+    it('drags a span to the day it should end on', () => {
+      const span = { daysOfWeek: [MON], startTime: '08:00', endTime: '20:00', endDayOffset: 1 };
+      expect(dragScheduleEdge(span, endOf(MON, 'span'), { day: THU, minute: 1200 }))
+        .toEqual({ patch: { endTime: '20:00', endDayOffset: 3 }, heldBack: false });
+    });
+
+    it('stops a span at the end of its last day rather than wrapping to its own start day', () => {
+      // Sunday 08:00, dragged to the far end of Saturday. "00:00" on day 7 has
+      // no offset to be stored under; it used to save as a 16-hour window.
+      const span = { daysOfWeek: [SUN], startTime: '08:00', endTime: '20:00', endDayOffset: 2 };
+      const { patch, heldBack } = dragScheduleEdge(span, endOf(SUN, 'span'), { day: SAT, minute: MINUTES_PER_DAY });
+      expect(patch).toEqual({ endTime: '23:59', endDayOffset: 6 });
+      expect(heldBack).toBe(false);
+    });
+  });
+
+  describe('a sunrise start in Oslo in December', () => {
+    // Monday 20 December 2027: sunrise about 9:18 AM. The year's earliest
+    // sunrise is 3:54 AM, so a next-morning end reads as "that night" only
+    // before 4:00 AM; from 4:00 AM it is the same morning, before sunrise.
+    beforeEach(() => {
+      rememberHouseholdPlace(OSLO);
+      vi.setSystemTime(new Date('2027-12-20T11:00:00Z'));
+    });
+    const schedule: ModuleSchedule = { daysOfWeek: [MON], startTime: 'sunrise', endTime: '22:00' };
+
+    it('lets the end onto the small hours of the next morning', () => {
+      for (const [minute, endTime] of [[MINUTES_PER_DAY, '00:00'], [60, '01:00'], [225, '03:45']] as const) {
+        const row = minute === MINUTES_PER_DAY ? MON : TUE;
+        const { patch, heldBack } = dragScheduleEdge(schedule, endOf(MON), { day: row, minute });
+        expect(patch).toEqual({ endTime, endDayOffset: undefined });
+        expect(heldBack).toBe(false);
+      }
+    });
+
+    it('stops at 3:45 AM rather than storing a 6:00 AM that would vanish', () => {
+      // The reported drag: onto Tuesday 6:00 AM. "Sunrise until 6:00 AM" is
+      // the same morning in Oslo, empty all winter.
+      const { patch, heldBack } = dragScheduleEdge(schedule, endOf(MON), { day: TUE, minute: 360 });
+      expect(patch).toEqual({ endTime: '03:45', endDayOffset: undefined });
+      expect(heldBack).toBe(true);
+      const after = { ...schedule, ...patch };
+      expect(lit(after, MON)).toEqual([[sunToday()!.sunrise!, MINUTES_PER_DAY]]);
+      expect(lit(after, TUE)).toEqual([[0, 225]]);
+      expect(emptyScheduleReason(after)).toBeNull();
+    });
+
+    it('stops short of 24 hours too, which would be stored as the same clock time as sunrise', () => {
+      const { patch, heldBack } = dragScheduleEdge(schedule, endOf(MON), { day: WED, minute: 600 });
+      expect(patch?.endTime).toBe('03:45');
+      expect(heldBack).toBe(true);
+    });
+
+    it('leaves the same day alone', () => {
+      expect(dragScheduleEdge(schedule, endOf(MON), { day: MON, minute: 900 }))
+        .toEqual({ patch: { endTime: '15:00', endDayOffset: undefined }, heldBack: false });
+    });
+
+    it('never stores a window that does not run where it was dropped', () => {
+      // Every slot of the week, from the grip of Monday's window: whatever it
+      // stores runs from today's sunrise for exactly the length it was given.
+      const sunrise = sunToday()!.sunrise!;
+      for (let day = 0; day < 7; day++) {
+        for (let minute = 0; minute <= MINUTES_PER_DAY; minute += 15) {
+          const { patch, heldBack } = dragScheduleEdge(schedule, endOf(MON), { day, minute });
+          expect(patch, `${day} ${minute}`).toBeDefined();
+          const after = { ...schedule, ...patch };
+          const end = clock(patch!.endTime!);
+          const closesOnTuesday = end < sunrise;
+          const expected = closesOnTuesday
+            ? { mon: [[sunrise, MINUTES_PER_DAY]], tue: end === 0 ? [] : [[0, end]] }
+            : { mon: [[sunrise, end]], tue: [] };
+          // "00:00" closes at the end of Monday's row.
+          if (end === 0) expected.mon = [[sunrise, MINUTES_PER_DAY]];
+          expect(lit(after, MON), `${day} ${minute}`).toEqual(expected.mon);
+          expect(lit(after, TUE), `${day} ${minute}`).toEqual(expected.tue);
+          if (!heldBack) {
+            const dropped = (((day - MON + 7) % 7) * MINUTES_PER_DAY + minute) % (7 * MINUTES_PER_DAY);
+            const reached = closesOnTuesday ? MINUTES_PER_DAY + end : end;
+            // Not held back: it is where the pointer is, or at one of the
+            // caps (a quarter hour after the start, 24 hours).
+            if (dropped >= sunrise + 15 && dropped < sunrise + MINUTES_PER_DAY) expect(reached).toBe(dropped);
+          } else {
+            // Held back: at the latest the strip can store, 3:45 AM.
+            expect(patch!.endTime).toBe('03:45');
+          }
+        }
+      }
+    });
+  });
+
+  describe('a sunset after midnight in Tromsø', () => {
+    // Tuesday 18 May 2027: the sun sets at 00:22 on Wednesday.
+    beforeEach(() => {
+      rememberHouseholdPlace(TROMSO);
+      vi.setSystemTime(new Date('2027-05-18T10:00:00Z'));
+    });
+
+    it('anchors the end of "sunrise until sunset" to the day it opened', () => {
+      const segs = computeWeekSegments({ daysOfWeek: [MON], startTime: 'sunrise', endTime: 'sunset' });
+      const closing = segs.find((s) => !s.continuesToNext)!;
+      expect([closing.day, closing.startMin, closing.endMin]).toEqual([TUE, 0, 22]);
+      expect(closing.closingAnchorDay).toBe(MON);
+    });
+
+    it('drags that end to the clock time under the pointer', () => {
+      // It used to anchor on Tuesday, so 00:30 Tuesday read as before the
+      // start and stored a quarter hour after sunrise.
+      const schedule = { daysOfWeek: [MON], startTime: 'sunrise', endTime: 'sunset' };
+      const { patch, heldBack } = dragScheduleEdge(schedule, endOf(MON), { day: TUE, minute: 30 });
+      expect(patch).toEqual({ endTime: '00:30', endDayOffset: undefined });
+      expect(heldBack).toBe(false);
+      expect(lit({ ...schedule, ...patch }, TUE)).toEqual([[0, 30]]);
+    });
+
+    it('measures from a sunset start after midnight, not from the minutes after it', () => {
+      // "Sunset until 6:00 AM" from Monday opens at 00:22 on Tuesday.
+      const schedule = { daysOfWeek: [MON], startTime: 'sunset', endTime: '06:00' };
+      expect(lit(schedule, TUE)).toEqual([[22, 360]]);
+      const segs = computeWeekSegments(schedule);
+      expect(segs[0].closingAnchorDay).toBe(MON);
+      const { patch, heldBack } = dragScheduleEdge(schedule, endOf(MON), { day: TUE, minute: 420 });
+      expect(patch).toEqual({ endTime: '07:00', endDayOffset: undefined });
+      expect(heldBack).toBe(false);
+      expect(lit({ ...schedule, ...patch }, TUE)).toEqual([[22, 420]]);
+    });
+
+    it('will not move a sunset start after midnight to a set time, which would open a day earlier', () => {
+      const schedule = { daysOfWeek: [MON], startTime: 'sunset', endTime: '06:00' };
+      expect(dragScheduleEdge(schedule, startOf(MON), { day: TUE, minute: 60 })).toEqual({ heldBack: true });
+    });
+  });
+
+  describe('a sunrise end, dragging the start', () => {
+    it('stops the start where "a set time until sunrise" still runs overnight', () => {
+      // Tromsø on 15 March 2027, sunrise about 6 AM. The year's latest
+      // sunrise is 11:24 AM, so "10:00 AM until sunrise" is the same morning:
+      // empty today. 11:30 AM is the nearest start that still runs to
+      // tomorrow's sunrise.
+      rememberHouseholdPlace(TROMSO);
+      vi.setSystemTime(new Date('2027-03-15T11:00:00Z'));
+      const latest = sunThroughTheYear()!.sunrise!.latest;
+      expect(latest).toBeGreaterThan(600);
+      const schedule = { daysOfWeek: [MON], startTime: '15:00', endTime: 'sunrise' };
+      const { patch, heldBack } = dragScheduleEdge(schedule, startOf(MON), { day: MON, minute: 600 });
+      expect(heldBack).toBe(true);
+      expect(patch?.startTime).toBe('11:30');
+      const after = { ...schedule, ...patch };
+      expect(lit(after, MON)).toEqual([[690, MINUTES_PER_DAY]]);
+      expect(lit(after, TUE)).toEqual([[0, sunToday()!.sunrise!]]);
+    });
   });
 });

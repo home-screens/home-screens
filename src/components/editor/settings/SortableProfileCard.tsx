@@ -24,7 +24,7 @@ import ScheduleWindowFields from '@/components/editor/ScheduleWindowFields';
 import { useFormattingLocale, useTranslate, type TranslateFn } from '@/i18n';
 import { describeSchedule } from '@/lib/schedule-summary';
 import { EVERY_DAY } from '@/lib/schedule';
-import { computeWeekSegments } from '@/lib/schedule-timeline';
+import { emptyScheduleReason } from '@/lib/schedule-timeline';
 import type { ModuleSchedule, Profile } from '@/types/config';
 import { SETTINGS_INPUT_SM_CLASS } from '@/components/ui/input-classes';
 import FieldHint from '@/components/ui/FieldHint';
@@ -236,7 +236,7 @@ export default function SortableProfileCard({
 
   // Hiding during the window with nothing narrowing the week leaves no time
   // at all. The switch stays usable so it can be undone; this only says so.
-  const neverActive = !!profile.schedule && computeWeekSegments(profile.schedule).length === 0;
+  const emptySchedule = emptyScheduleReason(profile.schedule);
 
   return (
     <div
@@ -470,9 +470,14 @@ export default function SortableProfileCard({
                   checked={!!profile.schedule.invert}
                   onChange={(checked) => setSchedule({ invert: checked || undefined })}
                 />
-                {neverActive && (
+                {emptySchedule === 'never' && (
                   <p data-testid="profile-schedule-never" className="-mt-1.5 text-[11px] text-hs-warning-ink">
                     {t('scheduleEditor.neverShows')}
+                  </p>
+                )}
+                {emptySchedule === 'today' && (
+                  <p data-testid="profile-schedule-empty-today" className="-mt-1.5 text-[11px] text-hs-text-muted">
+                    {t('scheduleEditor.sun.emptyToday')}
                   </p>
                 )}
               </>

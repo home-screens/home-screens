@@ -42,16 +42,26 @@ export function isNightHour(hour: number, sun: SunTimes): boolean {
 }
 
 /**
+ * The sunrise and sunset of the day `now` falls in, as instants: both null on
+ * a day the sun never crosses the horizon (polar day or night). The bare
+ * moments, for callers that place them on a clock themselves.
+ */
+export function sunriseAndSunset(now: Date, latitude: number, longitude: number): { sunrise: Date | null; sunset: Date | null } {
+  const times = SunCalc.getTimes(now, latitude, longitude);
+  const valid = (d: Date | undefined) => (d && !Number.isNaN(d.getTime()) ? d : null);
+  const sunrise = valid(times.sunrise);
+  const sunset = valid(times.sunset);
+  return sunrise && sunset ? { sunrise, sunset } : { sunrise: null, sunset: null };
+}
+
+/**
  * The daylight window on the day `now` falls in, at the given coordinates.
  * `now` is the real instant (SunCalc takes true UTC instants); `timezone` is
  * only used to place the hours on the display's clock.
  */
 export function sunTimesFor(now: Date, latitude?: number, longitude?: number, timezone?: string): SunTimes {
   if (latitude == null || longitude == null) return ALWAYS_DAY;
-  const times = SunCalc.getTimes(now, latitude, longitude);
-  const valid = (d: Date | undefined) => (d && !Number.isNaN(d.getTime()) ? d : null);
-  const sunrise = valid(times.sunrise);
-  const sunset = valid(times.sunset);
+  const { sunrise, sunset } = sunriseAndSunset(now, latitude, longitude);
   if (!sunrise || !sunset) {
     // Polar day or night: the sun never crosses the horizon today, so its
     // altitude right now settles which one, for the whole day.

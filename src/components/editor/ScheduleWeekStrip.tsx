@@ -4,14 +4,18 @@ import { useCallback, useMemo, useRef, useState, type PointerEvent as ReactPoint
 import { useFormattingLocale, useTranslate } from '@/i18n';
 import { getLocalizedDayNames } from '@/lib/meal-constants';
 import { describeSchedule } from '@/lib/schedule-summary';
-import { EVERY_DAY, scheduleTimeMinutes } from '@/lib/schedule';
+import { EVERY_DAY } from '@/lib/schedule';
 import { isSunTime } from '@/lib/sun-clock';
 import { formatClockMinutes, householdTimeFormat } from '@/lib/clock-time';
+import FieldHint from '@/components/ui/FieldHint';
 
 import {
   computeWeekSegments,
+  dragScheduleEdge,
   subtractRanges,
+  DRAG_SNAP_MINUTES,
   MINUTES_PER_DAY,
+  type EdgeDrag,
   type WeekSegment,
 } from '@/lib/schedule-timeline';
 import type { ModuleSchedule, TimeFormat } from '@/types/config';
@@ -19,19 +23,8 @@ import type { ModuleSchedule, TimeFormat } from '@/types/config';
 const HOUR_TICKS = [0, 6, 12, 18, 0];
 /** Row height plus its bottom margin, used to map a drag's Y to a day row. */
 const ROW_PITCH = 21;
-const SNAP_MINUTES = 15;
-const WEEK_MINUTES = 7 * MINUTES_PER_DAY;
 
-/** Positive modulo; `%` keeps the sign of the dividend, which wraps wrongly. */
-const mod = (n: number, m: number) => ((n % m) + m) % m;
-
-type Edge = 'start' | 'end';
-
-interface DragState {
-  edge: Edge;
-  anchorDay: number;
-  shape: 'repeat' | 'span';
-}
+type Edge = EdgeDrag['edge'];
 
 interface ScheduleWeekStripProps {
   /** `opened`: the sentence says when the screen can be opened, not when it shows. */
@@ -51,13 +44,6 @@ interface ScheduleWeekStripProps {
 
 const pct = (min: number) => `${(min / MINUTES_PER_DAY) * 100}%`;
 
-const toClock = (min: number) => {
-  const clamped = Math.max(0, Math.min(MINUTES_PER_DAY - 1, min));
-  const h = Math.floor(clamped / 60);
-  const m = clamped % 60;
-  return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`;
-};
-
 /**
  * The week as a picture: seven 24-hour tracks with the module's lit stretches
  * drawn on them, each day's chip in the gutter of the row it controls, and a
@@ -76,7 +62,9 @@ const toClock = (min: number) => {
  *  - Dragging an end sets the stretch's length, capped at 24 hours for a
  *    repeating window and just short of a week for a span, so a repeating
  *    schedule can never be dragged far enough for two picked days to light the
- *    same hour.
+ *    same hour. A grip stops where the time it would store means another day
+ *    because of the sun at the other end (`dragScheduleEdge`), and a line
+ *    under the strip says why while it is held there.
  *
  * The bands come from the display's own `isModuleVisible` (see
  * `computeWeekSegments`), so the picture cannot disagree with the wall.
@@ -92,7 +80,9 @@ export default function ScheduleWeekStrip({
   const t = useTranslate('editor');
   const formattingLocale = useFormattingLocale();
   const [hoverDay, setHoverDay] = useState<number | null>(null);
-  const [dragging, setDragging] = useState<DragState | null>(null);
+  const [dragging, setDragging] = useState<EdgeDrag | null>(null);
+  /** The grip being dragged has stopped short of the pointer; see `dragScheduleEdge`. */
+  const [heldBack, setHeldBack] = useState(false);
   const rowsRef = useRef<HTMLDivElement | null>(null);
 
   // date-fns backed; re-deriving on every unrelated parent render is wasted work.
@@ -180,61 +170,18 @@ export default function ScheduleWeekStrip({
     }
     if (!track || track.width === 0) return null;
     const ratio = Math.max(0, Math.min(1, (clientX - track.left) / track.width));
-    const minute = Math.round((ratio * MINUTES_PER_DAY) / SNAP_MINUTES) * SNAP_MINUTES;
+    const minute = Math.round((ratio * MINUTES_PER_DAY) / DRAG_SNAP_MINUTES) * DRAG_SNAP_MINUTES;
     return { day, minute };
   }, []);
 
   const applyDrag = useCallback(
-    (state: DragState, clientX: number, clientY: number) => {
+    (state: EdgeDrag, clientX: number, clientY: number) => {
       const slot = pointToSlot(clientX, clientY);
       if (!slot) return;
-
-      if (state.edge === 'start') {
-        // The start edge only moves along its own row. Letting it change rows
-        // would silently repick the day, which is the chips' job.
-        onDragEdge({ startTime: toClock(slot.minute) });
-        return;
-      }
-
       // Read through a ref: the listeners below outlive several renders.
-      const live = scheduleRef.current;
-      const start = scheduleTimeMinutes(live.startTime) ?? 0;
-
-      // Drag the end as a length, not as a position, so it can never land
-      // before its own start and the wrap past Saturday needs no special case.
-      // A repeating window tops out at 24 hours, which is what stops two picked
-      // days ever lighting the same hour; it is stored as equal times, which
-      // the predicate reads as a full day. A span stops one step short of a
-      // week: a whole week is "always on", which is what no schedule already
-      // means, and it has no offset (0-6) to be stored under.
-      //
-      // Rows disambiguate direction. Measured purely as a distance around the
-      // week, "a little before the start" and "days after it" both come out
-      // large, and a small leftward nudge would snap to a full day.
-      const startAbs = state.anchorDay * MINUTES_PER_DAY + start;
-      const dayDelta = mod(slot.day - state.anchorDay, 7);
-      const minuteDelta = slot.minute - start;
-      const ceiling = state.shape === 'span' ? WEEK_MINUTES - SNAP_MINUTES : MINUTES_PER_DAY;
-      const length = Math.min(
-        Math.max(
-          dayDelta === 0 && minuteDelta <= 0
-            ? SNAP_MINUTES // dragged back onto or behind its own start
-            : dayDelta * MINUTES_PER_DAY + minuteDelta,
-          SNAP_MINUTES,
-        ),
-        ceiling,
-      );
-
-      const endAbs = startAbs + length;
-      onDragEdge({
-        endTime: toClock(endAbs % MINUTES_PER_DAY),
-        // A repeating window carries no explicit offset: an end earlier than
-        // its start already means the next morning, everywhere.
-        endDayOffset:
-          state.shape === 'span'
-            ? mod(Math.floor(endAbs / MINUTES_PER_DAY) - state.anchorDay, 7)
-            : undefined,
-      });
+      const { patch, heldBack: stopped } = dragScheduleEdge(scheduleRef.current, state, slot);
+      setHeldBack(stopped);
+      if (patch) onDragEdge(patch);
     },
     [onDragEdge, pointToSlot],
   );
@@ -248,11 +195,12 @@ export default function ScheduleWeekStrip({
   const startDrag = (edge: Edge, seg: WeekSegment) => (e: ReactPointerEvent<HTMLSpanElement>) => {
     e.preventDefault();
     e.stopPropagation();
-    const state: DragState = { edge, anchorDay: seg.closingAnchorDay ?? seg.day, shape };
+    const state: EdgeDrag = { edge, anchorDay: seg.closingAnchorDay ?? seg.day, shape };
     setDragging(state);
     const move = (ev: PointerEvent) => applyDrag(state, ev.clientX, ev.clientY);
     const up = () => {
       setDragging(null);
+      setHeldBack(false);
       window.removeEventListener('pointermove', move);
       window.removeEventListener('pointerup', up);
       window.removeEventListener('pointercancel', up);
@@ -389,6 +337,12 @@ export default function ScheduleWeekStrip({
           <span key={i}>{label}</span>
         ))}
       </div>
+
+      {dragging && heldBack && (
+        <FieldHint role="status" data-testid="schedule-drag-held" className="mt-1">
+          {t('scheduleEditor.sun.dragHeld')}
+        </FieldHint>
+      )}
     </div>
   );
 }

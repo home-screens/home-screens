@@ -6,6 +6,7 @@ import ScheduleWeekStrip from './ScheduleWeekStrip';
 import HomeTimeHint from './HomeTimeHint';
 import SunTimesHint from './SunTimesHint';
 import FieldHint from '@/components/ui/FieldHint';
+import WrappingSelect from '@/components/ui/WrappingSelect';
 import { INPUT_CLASS, SETTINGS_INPUT_CLASS } from '@/components/ui/input-classes';
 import { useEditorStore } from '@/stores/editor-store';
 import { useFormattingLocale, useTranslate } from '@/i18n';
@@ -23,12 +24,19 @@ import type { ModuleSchedule } from '@/types/config';
  */
 type Skin = 'groups' | 'condition' | 'settings';
 
-/** `hint` is spacing only: the hint's size comes from the surface (`FieldHint`). */
-const SKIN: Record<Skin, { input: string; hint: string | undefined; homeHint: string | undefined }> = {
-  groups: { input: INPUT_CLASS, hint: 'mt-1.5', homeHint: undefined },
-  condition: { input: INPUT_CLASS, hint: undefined, homeHint: '' },
+/**
+ * `input` is a select's or box's whole class; `box` and `boxGap` are the same
+ * split into the box and the space above it, for the shape choice, whose
+ * real select lies over its drawn words. `hint` is spacing only: the hint's
+ * size comes from the surface (`FieldHint`).
+ */
+const SKIN: Record<Skin, { input: string; box: string; boxGap: string | undefined; hint: string | undefined; homeHint: string | undefined }> = {
+  groups: { input: INPUT_CLASS, box: INPUT_CLASS, boxGap: undefined, hint: 'mt-1.5', homeHint: undefined },
+  condition: { input: INPUT_CLASS, box: INPUT_CLASS, boxGap: undefined, hint: undefined, homeHint: '' },
   settings: {
     input: `mt-1 block w-full ${SETTINGS_INPUT_CLASS}`,
+    box: `w-full ${SETTINGS_INPUT_CLASS}`,
+    boxGap: 'mt-1',
     hint: undefined,
     homeHint: '-mt-1.5',
   },
@@ -73,21 +81,23 @@ export default function ScheduleWindowFields({
   const grouped = skin === 'groups';
   const labelGap = skin === 'settings' ? 'block' : 'flex flex-col gap-0.5';
 
+  /* The whole meaning of this choice is in its words, a sentence in every
+     language, and the column is narrow (a condition inside a group is
+     narrower still), so the chosen one wraps rather than being cut off. */
   const shapeSelect = (
-    <select
-      aria-label={grouped ? t('scheduleEditor.repeatTitle') : undefined}
-      data-testid={testIds.shape}
+    <WrappingSelect
       value={shape}
-      /* A narrow panel cuts a long option off mid-word with no ellipsis, so
-         the full wording is only recoverable on hover.
-         `shape-options.test.ts` keeps the strings inside the width that fits. */
-      title={t(shape === 'span' ? 'scheduleEditor.shapeSpan' : 'scheduleEditor.shapeRepeat')}
-      onChange={(e) => setShape(e.target.value as 'repeat' | 'span')}
-      className={look.input}
-    >
-      <option value="repeat">{t('scheduleEditor.shapeRepeat')}</option>
-      <option value="span">{t('scheduleEditor.shapeSpan')}</option>
-    </select>
+      options={[
+        { value: 'repeat', label: t('scheduleEditor.shapeRepeat') },
+        { value: 'span', label: t('scheduleEditor.shapeSpan') },
+      ]}
+      onChange={setShape}
+      boxClassName={look.box}
+      className={look.boxGap}
+      aria-label={t('scheduleEditor.repeatTitle')}
+      data-testid={testIds.shape}
+      nameTestId={`${testIds.shape}-name`}
+    />
   );
 
   /* One click for the three sets of days nearly every schedule uses; picking
@@ -165,29 +175,34 @@ export default function ScheduleWindowFields({
     );
   };
 
+  /* From and Until sit side by side only where each column can show its
+     longest choice ("Sonnenuntergang", "Coucher du soleil", "Et fast
+     tidspunkt"); in the property panel and a condition they stack. */
   const times = (
-    <div className="grid grid-cols-2 gap-2">
-      {end('startTime', labels.from)}
-      <div className={skin === 'settings' ? undefined : 'flex flex-col gap-0.5'}>
-        {end('endTime', labels.until)}
-        {/* A span has one start day, so its end can be named outright rather
-            than counted in days. The keyboard path to the same thing
-            dragging the strip's end does. */}
-        {shape === 'span' && (
-          <select
-            aria-label={t('scheduleEditor.endsOnLabel')}
-            data-testid={testIds.endDay}
-            value={String(spanDays)}
-            onChange={(e) => onPatch({ endDayOffset: Number(e.target.value) })}
-            className={`${look.input} mt-1`}
-          >
-            {[0, 1, 2, 3, 4, 5, 6].map((n) => (
-              <option key={n} value={n}>
-                {dayNames[(startDay + n) % 7]}
-              </option>
-            ))}
-          </select>
-        )}
+    <div className="@container">
+      <div className="grid grid-cols-1 gap-2 @sm:grid-cols-2">
+        {end('startTime', labels.from)}
+        <div className={skin === 'settings' ? undefined : 'flex flex-col gap-0.5'}>
+          {end('endTime', labels.until)}
+          {/* A span has one start day, so its end can be named outright rather
+              than counted in days. The keyboard path to the same thing
+              dragging the strip's end does. */}
+          {shape === 'span' && (
+            <select
+              aria-label={t('scheduleEditor.endsOnLabel')}
+              data-testid={testIds.endDay}
+              value={String(spanDays)}
+              onChange={(e) => onPatch({ endDayOffset: Number(e.target.value) })}
+              className={`${look.input} mt-1`}
+            >
+              {[0, 1, 2, 3, 4, 5, 6].map((n) => (
+                <option key={n} value={n}>
+                  {dayNames[(startDay + n) % 7]}
+                </option>
+              ))}
+            </select>
+          )}
+        </div>
       </div>
     </div>
   );

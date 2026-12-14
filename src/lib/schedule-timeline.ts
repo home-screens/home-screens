@@ -12,10 +12,17 @@
  * settings' 24-hour bar), one axis wider.
  */
 
-import { isModuleVisible, resolveSpanDays, scheduleTimeMinutes } from '@/lib/schedule';
+import { isModuleVisible, resolveWindow, scheduleLeavesTime, scheduleTimeMinutes } from '@/lib/schedule';
+import { isSunTime, sunThroughTheYear, sunToday } from '@/lib/sun-clock';
 import type { ModuleSchedule } from '@/types/config';
 
 export const MINUTES_PER_DAY = 1440;
+const WEEK_MINUTES = 7 * MINUTES_PER_DAY;
+/** The strip's grips move in quarter hours. */
+export const DRAG_SNAP_MINUTES = 15;
+
+/** Positive modulo; `%` keeps the sign of the dividend, which wraps wrongly. */
+const mod = (n: number, m: number) => ((n % m) + m) % m;
 
 export interface WeekSegment {
   /** 0=Sun … 6=Sat, matching `ModuleSchedule.daysOfWeek`. */
@@ -101,8 +108,11 @@ export function computeWeekSegments(schedule: ModuleSchedule | undefined): WeekS
   const startsAtMidnight = new Set(raw.filter((s) => s.startMin === 0).map((s) => s.day));
   const runsToMidnight = new Set(raw.filter((s) => s.endMin === MINUTES_PER_DAY).map((s) => s.day));
 
-  // A window that closes on day D opened on D minus the span.
-  const span = resolveSpanDays(schedule);
+  // How far past its start day's midnight a window closes. Not "the span"
+  // alone: a close at midnight is drawn at the end of the row before it, and
+  // a sunset after midnight closes on the row after its own day.
+  const { end, span } = resolveWindow(schedule?.startTime, schedule?.endTime, schedule?.endDayOffset);
+  const closes = span * MINUTES_PER_DAY + end;
 
   return raw.map((s) => {
     const continuesToNext = s.endMin === MINUTES_PER_DAY && startsAtMidnight.has((s.day + 1) % 7);
@@ -110,9 +120,166 @@ export function computeWeekSegments(schedule: ModuleSchedule | undefined): WeekS
       ...s,
       continuesFromPrev: s.startMin === 0 && runsToMidnight.has((s.day + 6) % 7),
       continuesToNext,
-      closingAnchorDay: continuesToNext ? undefined : (s.day - span + 7) % 7,
+      closingAnchorDay: continuesToNext
+        ? undefined
+        : mod(Math.round((s.day * MINUTES_PER_DAY + s.endMin - closes) / MINUTES_PER_DAY), 7),
     };
   });
+}
+
+/** A clock time as a schedule stores it, for a minute of one day. */
+function toClock(min: number): string {
+  const clamped = Math.max(0, Math.min(MINUTES_PER_DAY - 1, min));
+  return `${String(Math.floor(clamped / 60)).padStart(2, '0')}:${String(clamped % 60).padStart(2, '0')}`;
+}
+
+export interface EdgeDrag {
+  edge: 'start' | 'end';
+  /** For an end, the picked day whose window closes at the grip (`closingAnchorDay`). */
+  anchorDay: number;
+  shape: 'repeat' | 'span';
+}
+
+export interface EdgeDragResult {
+  /** What to store, or nothing when the grip cannot move at all. */
+  patch?: { startTime?: string; endTime?: string; endDayOffset?: number };
+  /**
+   * The pointer is somewhere the window cannot be stored to show, because a
+   * sun end would read the time as a different day for part of the year, so
+   * the grip stopped at the nearest place it can.
+   */
+  heldBack: boolean;
+}
+
+/**
+ * `target` if it `fits`, or else the nearest value inside `lo..hi` that does
+ * and that lands on the strip's quarter hours (`value + offset` a whole
+ * number of them), the lower one on a tie; null when none does. A target off
+ * the quarter hours is a cap (24 hours from a sunrise at 9:18), and a grip
+ * held back from it should still stop on a time the strip could have shown.
+ */
+function nearestFit(
+  target: number,
+  lo: number,
+  hi: number,
+  fits: (value: number) => boolean,
+  offset = 0,
+): number | null {
+  if (fits(target)) return target;
+  const onGrid = target - mod(target + offset, DRAG_SNAP_MINUTES);
+  let down = onGrid === target ? target - DRAG_SNAP_MINUTES : onGrid;
+  let up = onGrid + DRAG_SNAP_MINUTES;
+  while (down >= lo || up <= hi) {
+    if (down >= lo && (up > hi || target - down <= up - target)) {
+      if (fits(down)) return down;
+      down -= DRAG_SNAP_MINUTES;
+    } else {
+      if (fits(up)) return up;
+      up += DRAG_SNAP_MINUTES;
+    }
+  }
+  return null;
+}
+
+/**
+ * Where a grip dragged in the week strip lands, given the day row and the
+ * snapped minute under the pointer.
+ *
+ * The end is dragged as a length from the start, so it can never land
+ * before its own start and the wrap past Saturday needs no special case. A
+ * repeating window tops out at 24 hours, which is what stops two picked days
+ * ever lighting the same hour; it is stored as equal times, which the
+ * predicate reads as a full day. A span stops one step short of a week: a
+ * whole week is "always on", which is what no schedule already means, and it
+ * has no offset (0-6) to be stored under. Rows disambiguate direction:
+ * measured as a distance around the week, "a little before the start" and
+ * "days after it" both come out large.
+ *
+ * The start moves along its own row only. Letting it change rows would
+ * silently repick the day, which is the day chips' job.
+ *
+ * Either way the result is read back through `resolveWindow`, the rule the
+ * wall uses, and kept only if the window it stores runs exactly where the
+ * grip was dropped. A repeating window stores no day for its end, and with a
+ * sun at the other end a clock time can mean this day or the next depending
+ * on the year at home: "sunrise until 6:00 AM" in Oslo is the same morning,
+ * so a band dragged to 6:00 AM tomorrow would vanish. Where the stored window
+ * would run anywhere else, the grip stops at the nearest point that stores
+ * what is drawn, and `heldBack` says so.
+ */
+export function dragScheduleEdge(
+  schedule: ModuleSchedule,
+  drag: EdgeDrag,
+  slot: { day: number; minute: number },
+): EdgeDragResult {
+  const sun = sunToday();
+  const current = resolveWindow(schedule.startTime, schedule.endTime, schedule.endDayOffset, sun);
+  const length = (startTime: string | undefined, endTime: string | undefined, endDayOffset: number | undefined) => {
+    const w = resolveWindow(startTime, endTime, endDayOffset, sun);
+    return { opens: w.start, length: w.span * MINUTES_PER_DAY + w.end - w.start };
+  };
+
+  if (drag.edge === 'start') {
+    // Tonight's sunset after midnight: the start is drawn on the row after
+    // its own day, and no clock time opens a window there.
+    if (current.start >= MINUTES_PER_DAY) return { heldBack: true };
+    const fits = (minute: number) =>
+      length(toClock(minute), schedule.endTime, schedule.endDayOffset).length > 0;
+    const minute = nearestFit(slot.minute, 0, MINUTES_PER_DAY, fits);
+    if (minute === null) return { heldBack: true };
+    return { patch: { startTime: toClock(minute) }, heldBack: minute !== slot.minute };
+  }
+
+  const start = current.start;
+  const dayDelta = mod(slot.day - drag.anchorDay, 7);
+  const minuteDelta = slot.minute - start;
+  // A span closes on Saturday at the latest: its offset counts at most six days.
+  const ceiling = drag.shape === 'span'
+    ? Math.min(WEEK_MINUTES - DRAG_SNAP_MINUTES, WEEK_MINUTES - 1 - start)
+    : MINUTES_PER_DAY;
+  const wanted = Math.min(
+    Math.max(
+      dayDelta === 0 && minuteDelta <= 0
+        ? DRAG_SNAP_MINUTES // dragged back onto or behind its own start
+        : dayDelta * MINUTES_PER_DAY + minuteDelta,
+      DRAG_SNAP_MINUTES,
+    ),
+    ceiling,
+  );
+
+  const patchFor = (len: number) => {
+    const closes = start + len;
+    return {
+      endTime: toClock(closes % MINUTES_PER_DAY),
+      // A repeating window carries no day for its end; the rule reads one.
+      endDayOffset: drag.shape === 'span' ? Math.floor(closes / MINUTES_PER_DAY) : undefined,
+    };
+  };
+  const fits = (len: number) => {
+    const p = patchFor(len);
+    const stored = length(schedule.startTime, p.endTime, p.endDayOffset);
+    return stored.opens === start && stored.length === len;
+  };
+  const len = nearestFit(wanted, DRAG_SNAP_MINUTES, ceiling, fits, start);
+  if (len === null) return { heldBack: true };
+  return { patch: patchFor(len), heldBack: len !== wanted };
+}
+
+/**
+ * Why a schedule leaves the week empty, or null when it gives some time.
+ *
+ * `today`: it names the sun, and today's sunrise or sunset leaves it no time
+ * ("sunset until 10:00 PM" on a June evening in Oslo), but some other day of
+ * the year at home does. The strip is drawn from today's sun, and calling
+ * that "never" would send a parent to change a schedule that is right.
+ * `never`: no day of the year has any time, such as hiding during a window
+ * that covers the whole week, or a sun window with no location to follow.
+ */
+export function emptyScheduleReason(schedule: ModuleSchedule | undefined): 'never' | 'today' | null {
+  if (!schedule || computeWeekSegments(schedule).length > 0) return null;
+  if (!isSunTime(schedule.startTime) && !isSunTime(schedule.endTime)) return 'never';
+  const year = sunThroughTheYear();
+  return year?.days.some((sun) => scheduleLeavesTime(schedule, sun)) ? 'today' : 'never';
 }
 
 type Range = { startMin: number; endMin: number };
