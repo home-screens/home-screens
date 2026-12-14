@@ -587,10 +587,16 @@ html[data-pinned-apart] [data-pinned-layer] {
   view-transition-name: pinned-modules;
 }
 
-::view-transition-old(pinned-modules),
 ::view-transition-new(pinned-modules),
 ::view-transition-group(pinned-modules) {
   animation: none;
+}
+
+/* Only the layer's live picture shows. With the old one fading out over it, a
+   clock that ticked during the change showed both seconds stacked. */
+::view-transition-old(pinned-modules) {
+  animation: none;
+  opacity: 0;
 }
 
 ::view-transition-old(sleep-overlay),

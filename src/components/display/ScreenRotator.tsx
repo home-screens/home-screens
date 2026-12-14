@@ -42,6 +42,7 @@ import { useBootWarmup } from './useBootWarmup';
 import { useScreenRotationTimer } from './useScreenRotationTimer';
 import { usePauseRotation } from './usePauseRotation';
 import { useScreenTransition } from './useScreenTransition';
+import type { TransitionDirection } from '@/lib/transitions';
 import { useSwipeNavigation } from './useSwipeNavigation';
 import { useKeyNavigation } from './useKeyNavigation';
 import { steppedWallBrightness } from '@/lib/wall-keys';
@@ -317,28 +318,40 @@ export default function ScreenRotator({ screens: initialScreens, settings: initi
     setOpened(null);
   }, [setOpened]);
 
-  const goToScreen = useCallback((index: number) => {
+  // Everything a move changes on the page happens inside its transition: the
+  // takeover or the pinned or opened screen it lets go of as much as the
+  // index. Let go of beforehand, the screen in front was already gone when
+  // the browser took the old picture, and the move from an opened screen
+  // back to Home slid Home in over Home.
+  const leaveScreenInFront = useCallback(() => {
     releaseActiveTakeover();
     forgetStartScreen();
-    const direction = index < safeIndexRef.current ? 'backward' : 'forward';
-    transition(() => { setCurrentIndex(index); }, direction);
-  }, [releaseActiveTakeover, forgetStartScreen, transition]);
+  }, [releaseActiveTakeover, forgetStartScreen]);
+
+  const goToScreen = useCallback((index: number, direction: TransitionDirection = index < safeIndexRef.current ? 'backward' : 'forward') => {
+    transition(() => {
+      leaveScreenInFront();
+      setCurrentIndex(index);
+    }, direction);
+  }, [leaveScreenInFront, transition]);
 
   const nextScreen = useCallback(() => {
-    releaseActiveTakeover();
-    forgetStartScreen();
     const count = screenCountRef.current;
-    if (count <= 1) return;
-    transition(() => { setCurrentIndex((prev) => (prev + 1) % count); });
-  }, [releaseActiveTakeover, forgetStartScreen, transition]);
+    if (count <= 1) { leaveScreenInFront(); return; }
+    transition(() => {
+      leaveScreenInFront();
+      setCurrentIndex((prev) => (prev + 1) % count);
+    });
+  }, [leaveScreenInFront, transition]);
 
   const prevScreen = useCallback(() => {
-    releaseActiveTakeover();
-    forgetStartScreen();
     const count = screenCountRef.current;
-    if (count <= 1) return;
-    transition(() => { setCurrentIndex((prev) => (prev - 1 + count) % count); }, 'backward');
-  }, [releaseActiveTakeover, forgetStartScreen, transition]);
+    if (count <= 1) { leaveScreenInFront(); return; }
+    transition(() => {
+      leaveScreenInFront();
+      setCurrentIndex((prev) => (prev - 1 + count) % count);
+    }, 'backward');
+  }, [leaveScreenInFront, transition]);
 
   const resetRotation = useCallback(() => {
     setRotationEpoch((e) => e + 1);
@@ -427,8 +440,8 @@ export default function ScreenRotator({ screens: initialScreens, settings: initi
         // can take the display back there. A pause someone set by hand is
         // left alone: the rotation is held while the screen is up anyway, and
         // the pause is still there on the way back.
-        releaseActiveTakeover();
         transition(() => {
+          releaseActiveTakeover();
           setPinnedScreenId(plan.screenId);
           setOpened({ screenId: plan.screenId, returnTo: plan.returnTo, goBackAfterMs: plan.goBackAfterMs });
         });
@@ -438,8 +451,10 @@ export default function ScreenRotator({ screens: initialScreens, settings: initi
         // a dock button for it still works. Pin it the way a requested start
         // screen is pinned, with a fresh dwell; the next move, timed or by hand,
         // releases it (forgetStartScreen), and with rotation off it stays.
-        releaseActiveTakeover();
-        transition(() => { setPinnedScreenId(plan.screenId); });
+        transition(() => {
+          releaseActiveTakeover();
+          setPinnedScreenId(plan.screenId);
+        });
         setRotationEpoch((e) => e + 1);
         clearPause();
         return;
@@ -458,8 +473,10 @@ export default function ScreenRotator({ screens: initialScreens, settings: initi
   // Where the display goes when an opened screen's quiet time runs out or
   // its back chip is tapped: the screen it left, if that still rotates
   // (with a fresh dwell), or pinned for a dwell if it is switched on but out
-  // of the rotation; otherwise the rotation resumes where it stood.
-  const returnFromOpened = useCallback(() => {
+  // of the rotation; otherwise the rotation resumes where it stood. It moves
+  // backward, as a way back does, unless a flick or the next-screen key asked
+  // for the other way: then it moves the way it was asked.
+  const returnFromOpenedWay = useCallback((direction: TransitionDirection) => {
     // A flick on the book's list or a tap on the chip earned a hold on the
     // screen being left; the screen coming back gets its own dwell, and the
     // tap on the chip does not land again on what the screen shows there.
@@ -468,17 +485,19 @@ export default function ScreenRotator({ screens: initialScreens, settings: initi
     const plan = planReturnFromOpened({ screens, enabledScreens, returnTo: opened?.returnTo ?? null });
     switch (plan.kind) {
       case 'goto':
-        goToScreen(plan.index);
+        goToScreen(plan.index, direction);
         break;
       case 'pin':
-        transition(() => { setPinnedScreenId(plan.screenId); setOpened(null); });
+        transition(() => { setPinnedScreenId(plan.screenId); setOpened(null); }, direction);
         break;
       case 'resume':
-        transition(() => { forgetStartScreen(); });
+        transition(() => { forgetStartScreen(); }, direction);
         break;
     }
     setRotationEpoch((e) => e + 1);
   }, [opened, screens, enabledScreens, goToScreen, transition, forgetStartScreen, setOpened]);
+  // The back chip, Escape or Back, and the quiet time running out.
+  const returnFromOpened = useCallback(() => { returnFromOpenedWay('backward'); }, [returnFromOpenedWay]);
 
   // The opened screen's quiet time and its back chip, which keeps clear of
   // the modules shown on every screen (a dock along the bottom).
@@ -598,7 +617,7 @@ export default function ScreenRotator({ screens: initialScreens, settings: initi
   // goes: the screen has no neighbours in the rotation to flick to.
   useSwipeNavigation({
     enabled: (settings.swipeEnabled ?? true) && contentIsLive && !interactionHeld,
-    onSwipeLeft: () => { if (opened) { returnFromOpened(); return; } navigate('next'); },
+    onSwipeLeft: () => { if (opened) { returnFromOpenedWay('forward'); return; } navigate('next'); },
     onSwipeRight: () => { if (opened) { returnFromOpened(); return; } navigate('prev'); },
   });
 
@@ -791,7 +810,7 @@ export default function ScreenRotator({ screens: initialScreens, settings: initi
       switch (action) {
         case 'next-screen':
         case 'prev-screen':
-          if (opened) { returnFromOpened(); return; }
+          if (opened) { returnFromOpenedWay(action === 'next-screen' ? 'forward' : 'backward'); return; }
           navigate(action === 'next-screen' ? 'next' : 'prev');
           return;
         case 'brightness-up':

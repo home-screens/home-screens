@@ -20,6 +20,9 @@ import { wallTakesTouch } from '@/lib/wall-touch-gate';
  *   opened screen behind the layer.
  * - Enter or Space with no control picked is a tap on the layer, where the
  *   layer says what a tap does (`onActivate`).
+ * - The up and down arrows, Page Up, Page Down, Home and End that no control
+ *   takes move a part of the layer that scrolls by itself (a recipe's steps,
+ *   a long list), as a finger would. Nothing in such a part need take Tab.
  * - The wall's own keys wait (`useKeyNavigation` asks `wallLayerIsOpen`).
  *
  * Like a touch, a key on a sleeping or dimmed wall only wakes it
@@ -95,6 +98,87 @@ function scrollsItself(box: HTMLElement): boolean {
   const scrollable = (overflow: string) => overflow === 'auto' || overflow === 'scroll';
   return (scrollable(overflowY) && box.scrollHeight > box.clientHeight)
     || (scrollable(overflowX) && box.scrollWidth > box.clientWidth);
+}
+
+/** A part that scrolls by itself up and down, with more in it than shows. */
+function scrollsUpAndDown(box: HTMLElement): boolean {
+  if (box.scrollHeight <= box.clientHeight) return false;
+  const { overflowY } = getComputedStyle(box);
+  return overflowY === 'auto' || overflowY === 'scroll';
+}
+
+/** Room left to scroll that way, in the box's own pixels. */
+function roomToScroll(box: HTMLElement, down: boolean): number {
+  return down ? box.scrollHeight - box.clientHeight - box.scrollTop : box.scrollTop;
+}
+
+/** How far a key moves a part: `line` for an arrow, `page` for Page Up and Page Down, `end` for Home and End. */
+type ScrollReach = 'line' | 'page' | 'end';
+
+const SCROLL_KEYS: Record<string, { down: boolean; reach: ScrollReach }> = {
+  ArrowDown: { down: true, reach: 'line' },
+  ArrowUp: { down: false, reach: 'line' },
+  PageDown: { down: true, reach: 'page' },
+  PageUp: { down: false, reach: 'page' },
+  End: { down: true, reach: 'end' },
+  Home: { down: false, reach: 'end' },
+};
+
+/**
+ * The fewest pixels an arrow moves a part. An arrow moves a fifth of what
+ * shows, so a remote reads a tall box in a few presses; a page is what shows
+ * less one arrow's worth, which stays in sight to read on from.
+ */
+const SCROLL_LINE_MIN_PX = 40;
+
+/**
+ * The part a scroll key moves: the nearest one round the picked control that
+ * can still go that way, or else the first in the layer that can (the last,
+ * going up), so the keys alone read every part from top to bottom.
+ */
+function scrollPartFor(root: HTMLElement, from: Element | null, down: boolean): HTMLElement | null {
+  const canGo = (box: HTMLElement) => scrollsUpAndDown(box) && roomToScroll(box, down) >= 1;
+  if (from && root.contains(from)) {
+    for (let box = from instanceof HTMLElement ? from : from.parentElement; box; box = box.parentElement) {
+      if (canGo(box)) return box;
+      if (box === root) break;
+    }
+  }
+  const parts: HTMLElement[] = canGo(root) ? [root] : [];
+  const walker = document.createTreeWalker(root, NodeFilter.SHOW_ELEMENT);
+  for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+    if (node instanceof HTMLElement && canGo(node)) parts.push(node);
+  }
+  return (down ? parts[0] : parts[parts.length - 1]) ?? null;
+}
+
+/** Whether the key was typed into something that keeps arrows for itself. */
+function typingInto(target: EventTarget | null): boolean {
+  return target instanceof Element
+    && target.closest('input, textarea, select, [contenteditable=""], [contenteditable="true"]') !== null;
+}
+
+/**
+ * A scroll key that nothing on the layer took (a control that means
+ * something by it stops its default): move the part `scrollPartFor` picks.
+ * Heard after the page's own handlers, which is why it is its own listener.
+ */
+function onScrollKey(e: KeyboardEvent): void {
+  const key = SCROLL_KEYS[e.key];
+  if (!key || e.defaultPrevented || e.ctrlKey || e.altKey || e.metaKey || e.shiftKey) return;
+  const el = topLayer()?.element();
+  if (!el || typingInto(e.target)) return;
+  const box = scrollPartFor(el, document.activeElement, key.down);
+  if (!box) return;
+  e.preventDefault();
+  if (!wallTakesTouch()) return;
+  const line = Math.max(SCROLL_LINE_MIN_PX, box.clientHeight / 5);
+  const step = key.reach === 'end' ? Infinity : key.reach === 'page' ? Math.max(line, box.clientHeight - line) : line;
+  const room = roomToScroll(box, key.down);
+  const top = box.scrollTop + (key.down ? 1 : -1) * Math.min(step, room);
+  // A held key steps at once; a single press glides, as a browser's own does.
+  if (typeof box.scrollTo === 'function') box.scrollTo({ top, behavior: e.repeat ? 'auto' : 'smooth' });
+  else box.scrollTop = top;
 }
 
 /** How far `from` to `to` must move to hold `[from, to]` inside `[lo, hi]`, the nearest way. */
@@ -197,11 +281,13 @@ function listen(on: boolean): void {
   // can stop them; the wall's own keys are gated on `wallLayerIsOpen`.
   if (on) {
     window.addEventListener('keydown', onKeyDown, true);
+    window.addEventListener('keydown', onScrollKey);
     window.addEventListener('keyup', onKeyUp, true);
     window.addEventListener('blur', onBlur);
     document.addEventListener('focusin', onFocusIn, true);
   } else {
     window.removeEventListener('keydown', onKeyDown, true);
+    window.removeEventListener('keydown', onScrollKey);
     window.removeEventListener('keyup', onKeyUp, true);
     window.removeEventListener('blur', onBlur);
     document.removeEventListener('focusin', onFocusIn, true);

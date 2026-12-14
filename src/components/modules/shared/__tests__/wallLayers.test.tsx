@@ -333,4 +333,134 @@ describe('wall layers', () => {
       expect(canvas.scrollTop).toBe(0);
     });
   });
+
+  describe('keys that scroll a part nothing in it can be picked in', () => {
+    /**
+     * A recipe's steps: a box that shows 300 px of 1000, with nothing in it
+     * that takes Tab. jsdom lays nothing out, so the sizes are given by hand,
+     * and `scrollTo` records how each move was asked for.
+     */
+    function layOut(box: HTMLElement, { shown = 300, all = 1000 }: { shown?: number; all?: number } = {}) {
+      Object.defineProperty(box, 'clientHeight', { configurable: true, get: () => shown });
+      Object.defineProperty(box, 'scrollHeight', { configurable: true, get: () => all });
+      const moves: string[] = [];
+      box.scrollTo = ((options: ScrollToOptions) => {
+        box.scrollTop = options.top ?? box.scrollTop;
+        moves.push(options.behavior ?? 'auto');
+      }) as typeof box.scrollTo;
+      return moves;
+    }
+
+    function Recipe({ notes = 1, onChipKey }: { notes?: number; onChipKey?: (e: React.KeyboardEvent) => void }) {
+      return (
+        <Layer testId="sheet">
+          <button type="button">Close</button>
+          <button type="button" onKeyDown={onChipKey}>Rate meal</button>
+          <input aria-label="Search" />
+          {Array.from({ length: notes }, (_, i) => (
+            <div key={i} data-testid="steps" style={{ overflowY: 'auto' }}><p>Step one</p></div>
+          ))}
+          <div data-testid="clipped" style={{ overflow: 'hidden' }}><p>Ingredients</p></div>
+        </Layer>
+      );
+    }
+
+    it('moves the steps by arrows, pages and to either end with focus on a button outside them', () => {
+      render(<Recipe />);
+      const steps = screen.getByTestId('steps');
+      layOut(steps);
+      press('Tab');
+      expect(focused()).toBe('Close');
+      // An arrow moves a fifth of what shows; a page what shows less one arrow.
+      press('ArrowDown');
+      expect(steps.scrollTop).toBe(60);
+      press('PageDown');
+      expect(steps.scrollTop).toBe(300);
+      press('End');
+      expect(steps.scrollTop).toBe(700);
+      press('ArrowUp');
+      expect(steps.scrollTop).toBe(640);
+      press('PageUp');
+      expect(steps.scrollTop).toBe(400);
+      press('Home');
+      expect(steps.scrollTop).toBe(0);
+    });
+
+    it('stops at the ends and leaves the key alone there', () => {
+      render(<Recipe />);
+      const steps = screen.getByTestId('steps');
+      layOut(steps, { shown: 300, all: 340 });
+      const down = new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true, cancelable: true });
+      document.activeElement!.dispatchEvent(down);
+      expect(steps.scrollTop).toBe(40);
+      expect(down.defaultPrevented).toBe(true);
+      const again = new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true, cancelable: true });
+      document.activeElement!.dispatchEvent(again);
+      expect(steps.scrollTop).toBe(40);
+      expect(again.defaultPrevented).toBe(false);
+    });
+
+    it('glides on a single press and steps at once while a key is held', () => {
+      render(<Recipe />);
+      const moves = layOut(screen.getByTestId('steps'));
+      press('ArrowDown');
+      press('ArrowDown', { repeat: true });
+      expect(moves).toEqual(['smooth', 'auto']);
+    });
+
+    it('reads every part in turn: down through the first, then the next, and up from the last', () => {
+      render(<Recipe notes={2} />);
+      const [first, second] = screen.getAllByTestId('steps');
+      layOut(first, { shown: 300, all: 400 });
+      layOut(second, { shown: 300, all: 400 });
+      press('PageDown');
+      press('PageDown');
+      expect([first.scrollTop, second.scrollTop]).toEqual([100, 100]);
+      press('ArrowUp');
+      expect([first.scrollTop, second.scrollTop]).toEqual([100, 40]);
+    });
+
+    it('leaves the keys to a control that takes them, and to a box being typed in', () => {
+      const chip = vi.fn((e: React.KeyboardEvent) => { e.preventDefault(); });
+      render(<Recipe onChipKey={chip} />);
+      const steps = screen.getByTestId('steps');
+      layOut(steps);
+      press('Tab');
+      press('Tab');
+      expect(focused()).toBe('Rate meal');
+      press('ArrowDown');
+      expect(chip).toHaveBeenCalledTimes(1);
+      expect(steps.scrollTop).toBe(0);
+      screen.getByRole('textbox', { name: 'Search' }).focus();
+      press('ArrowDown');
+      press('End');
+      expect(steps.scrollTop).toBe(0);
+    });
+
+    it('never moves a box that only clips', () => {
+      render(<Recipe notes={0} />);
+      const clipped = screen.getByTestId('clipped');
+      layOut(clipped);
+      press('ArrowDown');
+      expect(clipped.scrollTop).toBe(0);
+    });
+
+    it('on a sleeping or dimmed wall a key only wakes it', () => {
+      setWallTouchGate(() => false);
+      render(<Recipe />);
+      const steps = screen.getByTestId('steps');
+      layOut(steps);
+      press('ArrowDown');
+      expect(steps.scrollTop).toBe(0);
+    });
+
+    it('does nothing with no layer open', () => {
+      render(<div data-testid="steps" style={{ overflowY: 'auto' }}><button type="button">Tick</button></div>);
+      const steps = screen.getByTestId('steps');
+      layOut(steps);
+      screen.getByText('Tick').focus();
+      press('ArrowDown');
+      expect(steps.scrollTop).toBe(0);
+    });
+  });
 });

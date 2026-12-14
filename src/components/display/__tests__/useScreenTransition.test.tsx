@@ -119,4 +119,10 @@ describe('useScreenTransition and the layer of modules shown on every screen', (
     const named = css.split('\n').filter((line) => /view-transition-name:\s*pinned-modules/.test(line));
     expect(named).toHaveLength(1);
   });
+
+  it('shows only the live picture of the layer, so a ticking clock never shows two seconds', () => {
+    const css = readFileSync(join(process.cwd(), 'src/app/globals.css'), 'utf8');
+    expect(css).toMatch(/::view-transition-old\(pinned-modules\) \{\s*animation: none;\s*opacity: 0;\s*\}/);
+    expect(css).toMatch(/::view-transition-new\(pinned-modules\),\s*::view-transition-group\(pinned-modules\) \{\s*animation: none;\s*\}/);
+  });
 });

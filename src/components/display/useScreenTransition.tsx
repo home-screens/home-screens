@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useRef } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
 import type { GlobalSettings, TransitionEffect } from '@/types/config';
 import { getTransitionConfig, getViewTransitionKeyframes, transitionMovesScreen, type TransitionDirection } from '@/lib/transitions';
@@ -37,6 +37,22 @@ function holdPinnedApart(): () => void {
 
 const noRelease = () => {};
 
+/** How a change inside a transition waits for React to draw it (see useScreenTransition). */
+interface ScreenDrawing {
+  /** Runs the update and counts it as a change; returns its number. */
+  run: (updateFn: () => void) => number;
+  /** Nothing once React has drawn change `n`, or a promise that settles when it has. */
+  drawn: (n: number) => Promise<void> | undefined;
+}
+
+/**
+ * The longest a change waits for its new screen to be drawn before the new
+ * picture is taken anyway (the browser gives up by itself a little later).
+ * Far above the time a module's code takes to arrive from the hub, which is
+ * what it waits for.
+ */
+const SCREEN_DRAWN_WAIT_MS = 2_000;
+
 /**
  * Wraps a DOM update in the View Transitions API for smooth compositor-driven
  * animation. Falls back to a direct update when the API isn't available.
@@ -44,9 +60,13 @@ const noRelease = () => {};
  * View Transitions capture GPU-backed screenshots of the old and new states,
  * then animate between them as flat textures on the compositor thread. This is
  * dramatically cheaper than animating live DOM layers.
+ *
+ * Inside a transition the update goes through `drawing`, which counts it and
+ * hands the browser what to wait for before it takes the new picture.
  */
 function startScreenTransition(
   updateFn: () => void,
+  drawing: ScreenDrawing,
   effect: TransitionEffect,
   durationMs: number,
   easing: string,
@@ -62,7 +82,9 @@ function startScreenTransition(
   // A fade leaves the layer in the page's capture, glass and all.
   const release = transitionMovesScreen(effect) ? holdPinnedApart() : noRelease;
   const vt = document.startViewTransition(() => {
-    flushSync(updateFn);
+    let change = 0;
+    flushSync(() => { change = drawing.run(updateFn); });
+    return drawing.drawn(change);
   });
   vt.finished.then(release, release);
 
@@ -102,6 +124,15 @@ function startScreenTransition(
  * navigation callbacks list honest dependency arrays: previously each one
  * carried an `eslint-disable react-hooks/exhaustive-deps` to account for the
  * refs being read but not declared.
+ *
+ * The new picture is taken of the new screen. A screen whose modules' code
+ * has not reached the wall yet (the first visit of each screen after a load,
+ * a screen that shows only when opened) cannot be drawn at once: React keeps
+ * the old screen up until the code arrives. So every change also counts
+ * itself in this hook's own state, and the update waits until React has drawn
+ * that count (`SCREEN_DRAWN_WAIT_MS` at most). Without the wait the browser
+ * took the old screen twice, animated it over itself, and the new screen
+ * appeared a moment later with no effect at all.
  */
 export function useScreenTransition(
   settings: GlobalSettings,
@@ -118,9 +149,42 @@ export function useScreenTransition(
     easingRef.current = tc.easing;
   }, [settings.transitionEffect, tc.duration, tc.easing]);
 
+  // Changes asked for, and the last one React has put on the page. The
+  // layout effect runs in the same commit as the screen the change brings.
+  const [changesAsked, setChangesAsked] = useState(0);
+  const askedRef = useRef(0);
+  const drawnRef = useRef(0);
+  const waitersRef = useRef(new Set<() => void>());
+  useLayoutEffect(() => {
+    drawnRef.current = changesAsked;
+    waitersRef.current.forEach((check) => check());
+  }, [changesAsked]);
+
   // Direction is a per-call argument (not a ref): backward mirrors the
   // directional effects so prev navigation animates the way it moves.
   return useCallback((updateFn: () => void, direction: TransitionDirection = 'forward') => {
-    startScreenTransition(updateFn, effectRef.current, durationMsRef.current, easingRef.current, direction);
+    const drawing: ScreenDrawing = {
+      run: (update) => {
+        const change = askedRef.current += 1;
+        update();
+        setChangesAsked(change);
+        return change;
+      },
+      drawn: (change) => {
+        if (drawnRef.current >= change) return undefined;
+        return new Promise<void>((resolve) => {
+          const waiters = waitersRef.current;
+          const done = () => {
+            clearTimeout(timer);
+            waiters.delete(check);
+            resolve();
+          };
+          const check = () => { if (drawnRef.current >= change) done(); };
+          const timer = setTimeout(done, SCREEN_DRAWN_WAIT_MS);
+          waiters.add(check);
+        });
+      },
+    };
+    startScreenTransition(updateFn, drawing, effectRef.current, durationMsRef.current, easingRef.current, direction);
   }, []);
 }
