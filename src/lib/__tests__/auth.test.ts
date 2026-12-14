@@ -67,6 +67,31 @@ describe('readAuthState', () => {
     await expect(readAuthState()).rejects.toThrow();
   });
 
+  it('refuses a file it cannot open, and every check that reads it, without saying where it sits', async () => {
+    const file = path.join(tmpCwd, 'data', 'auth.json');
+    await fs.writeFile(file, JSON.stringify({ passwordHash: 'hash', salt: 'salt', cookieSecret: 'secret', displayToken: 'key' }));
+    await fs.chmod(file, 0o000);
+    try {
+      const refusal = { status: 503, code: 'auth.passwordUnreadable' };
+      await expect(readAuthState()).rejects.toMatchObject(refusal);
+      await expect(readAuthState()).rejects.toThrow(/data\/auth\.json \(EACCES\)/);
+      await expect(readAuthState()).rejects.not.toThrow(tmpCwd);
+      // Fail closed: nothing that reads it lets anyone through.
+      await expect(isAuthEnabled()).rejects.toMatchObject(refusal);
+      await expect(verifyPassword('anything')).rejects.toMatchObject(refusal);
+      await expect(requireSession(new Request('http://localhost/api/config'))).rejects.toMatchObject(refusal);
+      await expect(requireDisplayAuth(new Request('http://localhost/api/config'), '192.168.1.40')).rejects.toMatchObject(refusal);
+    } finally {
+      await fs.chmod(file, 0o600);
+    }
+  });
+
+  it('names a damaged file as damaged', async () => {
+    await fs.writeFile(path.join(tmpCwd, 'data', 'auth.json'), '{"passwordHash": "h", "sa');
+    await expect(readAuthState()).rejects.toMatchObject({ status: 503, code: 'auth.passwordUnreadable' });
+    await expect(readAuthState()).rejects.toThrow('(damaged)');
+  });
+
   it('returns empty allowlist fields on default state', async () => {
     const state = await readAuthState();
     expect(state.ipAllowlist).toBeUndefined();

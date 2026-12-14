@@ -1,5 +1,14 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { HUB_REQUEST_TIMEOUT_MS, HubUnreachableError, publicFetch, readJson, sendJsonWrite, sendRevisionedSave } from '../hub-request';
+import {
+  HUB_REQUEST_TIMEOUT_MS,
+  HubUnreachableError,
+  publicFetch,
+  readJson,
+  sendJsonWrite,
+  sendRevisionedSave,
+  STORAGE_REFUSED_EVENT,
+  STORAGE_REFUSED_STATUS,
+} from '../hub-request';
 import { RefusalError } from '../refusal';
 
 /** An answer whose headers arrived and whose body then fails with `reason`. */
@@ -142,6 +151,20 @@ describe('publicFetch', () => {
   it('hands a 401 back as an answer and sends the page nowhere', async () => {
     vi.stubGlobal('fetch', vi.fn(async () => new Response('{}', { status: 401 })));
     expect((await publicFetch('/api/auth/login', { method: 'POST' })).status).toBe(401);
+  });
+
+  it('tells the page when the hub could not save, and only then', async () => {
+    const page = new EventTarget();
+    vi.stubGlobal('window', page);
+    const heard = vi.fn();
+    page.addEventListener(STORAGE_REFUSED_EVENT, heard);
+    vi.stubGlobal('fetch', vi.fn(async () => new Response('{"code":"storage.cannotWrite"}', { status: STORAGE_REFUSED_STATUS })));
+    expect((await publicFetch('/api/chores', { method: 'POST' })).status).toBe(507);
+    expect(heard).toHaveBeenCalledTimes(1);
+
+    vi.stubGlobal('fetch', vi.fn(async () => new Response('{}', { status: 400 })));
+    await publicFetch('/api/chores', { method: 'POST' });
+    expect(heard).toHaveBeenCalledTimes(1);
   });
 
   it("rejects with the caller's own cancel untouched", async () => {

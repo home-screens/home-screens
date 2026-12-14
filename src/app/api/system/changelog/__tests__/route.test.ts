@@ -8,16 +8,18 @@
  * `requireSession`; `withAuth` / `fetchWithTimeout` come from a partial mock.
  */
 
-import { describe, it, expect, beforeEach, vi } from 'vitest';
+import { describe, it, expect, beforeEach, afterAll, vi } from 'vitest';
 
 vi.mock('@/lib/auth', () => ({
   requireSession: vi.fn(async () => {}),
   requireDisplayAuth: vi.fn(async () => {}),
 }));
 
-const { fetchWithTimeoutMock } = vi.hoisted(() => ({
-  fetchWithTimeoutMock: vi.fn(),
-}));
+const { fetchWithTimeoutMock } = vi.hoisted(() => {
+  // A rig standing in for GitHub, read when version.ts is first imported.
+  process.env.HS_GITHUB_API_BASE = 'http://github.test/api/';
+  return { fetchWithTimeoutMock: vi.fn() };
+});
 
 vi.mock('@/lib/api-utils', async () => {
   const actual = await vi.importActual<typeof import('@/lib/api-utils')>('@/lib/api-utils');
@@ -46,6 +48,10 @@ function jsonResponse(ok: boolean, data: unknown) {
 describe('GET /api/system/changelog', () => {
   beforeEach(() => {
     vi.clearAllMocks();
+  });
+
+  afterAll(() => {
+    delete process.env.HS_GITHUB_API_BASE;
   });
 
   it('maps the channel release feed and scopes it to the requested channel', async () => {
@@ -89,6 +95,8 @@ describe('GET /api/system/changelog', () => {
     expect(res.status).toBe(200);
     const body = await res.json();
     expect(body.releases.map((r: { tag: string }) => r.tag)).toEqual(['v2.0.0', 'v2.0.0-rc.1']);
+    // The tags come from the same GitHub as the releases, a stand-in included.
+    expect(fetchWithTimeoutMock.mock.calls[0][0]).toBe('http://github.test/api/repos/home-screens/home-screens/tags?per_page=30');
     // Tags carry no notes or dates; the canonical tag page is synthesized.
     expect(body.releases[0].published).toBeNull();
     expect(body.releases[0].url).toBe('https://github.com/home-screens/home-screens/releases/tag/v2.0.0');

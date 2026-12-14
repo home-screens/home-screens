@@ -2,7 +2,6 @@ import { describe, it, expect, vi } from 'vitest';
 import {
   assertUpgradePathAllowed,
   isDowngradeBlocked,
-  lowestUnmetFloor,
   parseReleaseMarkers,
   resolveInstallTarget,
   UpgradePathError,
@@ -62,21 +61,31 @@ describe('versionOfTag', () => {
   });
 });
 
-describe('lowestUnmetFloor', () => {
-  it('is null without floors or when every floor is met', () => {
-    expect(lowestUnmetFloor(tag('2.0.0'), '1.43.0')).toBeNull();
-    expect(lowestUnmetFloor(tag('2.0.0', { requires: ['1.43.0'] }), '1.43.0')).toBeNull();
-    expect(lowestUnmetFloor(tag('2.0.0', { requires: ['1.43.0'] }), '1.44.0')).toBeNull();
+describe('the floor an update needs first', () => {
+  /** The floor named when installing `target` from `current` is refused, or null when it is allowed. */
+  function unmetFloor(target: Tag, current: string): string | null {
+    try {
+      assertUpgradePathAllowed(current, null, target);
+      return null;
+    } catch (error) {
+      return /needs v(\S+) installed first/.exec((error as Error).message)?.[1] ?? null;
+    }
+  }
+
+  it('is none without floors or when every floor is met', () => {
+    expect(unmetFloor(tag('2.0.0'), '1.43.0')).toBeNull();
+    expect(unmetFloor(tag('2.0.0', { requires: ['1.43.0'] }), '1.43.0')).toBeNull();
+    expect(unmetFloor(tag('2.0.0', { requires: ['1.43.0'] }), '1.44.0')).toBeNull();
   });
 
   it('names the lowest floor the device has not reached', () => {
-    expect(lowestUnmetFloor(tag('2.0.0', { requires: ['1.43.0', '1.50.0'] }), '1.32.0')).toBe('1.43.0');
-    expect(lowestUnmetFloor(tag('2.0.0', { requires: ['1.43.0', '1.50.0'] }), '1.45.0')).toBe('1.50.0');
+    expect(unmetFloor(tag('2.0.0', { requires: ['1.43.0', '1.50.0'] }), '1.32.0')).toBe('1.43.0');
+    expect(unmetFloor(tag('2.0.0', { requires: ['1.43.0', '1.50.0'] }), '1.45.0')).toBe('1.50.0');
   });
 
   it('treats a nightly below the floor as unmet', () => {
-    expect(lowestUnmetFloor(tag('2.0.0', { requires: ['1.43.0'] }), '1.43.0-dev.20260908')).toBe('1.43.0');
-    expect(lowestUnmetFloor(tag('2.0.0', { requires: ['1.43.0'] }), '1.44.0-dev.20260908')).toBeNull();
+    expect(unmetFloor(tag('2.0.0', { requires: ['1.43.0'] }), '1.43.0-dev.20260908')).toBe('1.43.0');
+    expect(unmetFloor(tag('2.0.0', { requires: ['1.43.0'] }), '1.44.0-dev.20260908')).toBeNull();
   });
 });
 

@@ -118,6 +118,8 @@ describe('finalize-deploy', () => {
     const marker = JSON.parse(readFileSync(path.join(current, 'data/upgrade-failed.json'), 'utf8'));
     expect(marker.tag).toBe('v2.0.0');
     expect(marker.reason).toBe('did-not-start');
+    // The version put back, so a later update can tell the marker is history.
+    expect(marker.wentBackTo).toBe('1.43.0');
     expect(marker.at).toMatch(/^\d{4}-\d{2}-\d{2}T/);
 
     expect(systemctlLog()).toBe('stop home-screens\nstart home-screens\n');

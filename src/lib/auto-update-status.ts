@@ -11,6 +11,7 @@ export type AutoUpdateStatusKey =
   | 'installed'
   | 'upToDate'
   | 'didNotStart'
+  | 'couldNotRead'
   | 'failedBefore'
   | 'needsPassword'
   | 'failed'
@@ -45,11 +46,12 @@ const SKIPPED: Record<Exclude<AutoUpdateSkipReason, 'off'>, AutoUpdateStatusKey>
 const FAILED: Record<AutoUpdateFailure, AutoUpdateStatusKey> = {
   'needs-password': 'needsPassword',
   'did-not-start': 'didNotStart',
+  'could-not-read': 'couldNotRead',
   interrupted: 'interrupted',
   error: 'failed',
 };
 
-const NEEDS_THE_OWNER = new Set<AutoUpdateStatusKey>(['didNotStart', 'needsPassword', 'failed', 'missingStep', 'interrupted']);
+const NEEDS_THE_OWNER = new Set<AutoUpdateStatusKey>(['didNotStart', 'couldNotRead', 'needsPassword', 'failed', 'missingStep', 'interrupted']);
 
 /** The sentence for the last run, or null when nothing has run yet. */
 export function lastRunStatus(lastRun: AutoUpdateInfo['lastRun']): AutoUpdateStatusLine | null {

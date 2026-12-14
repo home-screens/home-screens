@@ -11,7 +11,9 @@ import { useFormattingLocale, useTranslate } from '@/i18n';
 import { formatDateInTZ } from '@/lib/timezone';
 import { useEditorHouseholdTimezone } from '@/components/editor/useEditorHouseholdClock';
 import { UPDATE_CHANNELS, classifyVersion, compareSemver, type UpdateChannel } from '@/lib/semver';
-import { isDowngradeBlocked, lowestUnmetFloor } from '@/lib/update-policy';
+import { isDowngradeBlocked, versionOfTag } from '@/lib/update-policy';
+import { blockedTags, failedBefore, rollbackFailure, rollbackStillShown } from '@/lib/auto-update-policy';
+import { dockerTagToSwitchTo } from '@/lib/docker-image-tag';
 import SudoPasswordPrompt from '@/components/editor/SudoPasswordPrompt';
 import { useSystemActions, type PowerSource, type PowerState } from './useSystemActions';
 import { SettingsSectionHeading } from '@/components/editor/settings/shared/SettingsPanel';
@@ -89,7 +91,11 @@ export default function SystemSection({ onUpgrade, onRollback }: Props) {
   const canRestartDevice = versionInfo?.capabilities?.restartDevice ?? true;
   const inDocker = versionInfo?.capabilities?.install === 'docker';
 
-  const allTags = versionInfo?.tags ?? [];
+  // Going back means this version or an older one. A newer one is an update,
+  // which the notice above offers when the channel has one.
+  const allTags = versionInfo
+    ? versionInfo.tags.filter((tagInfo) => compareSemver(tagInfo.version, versionInfo.current) <= 0)
+    : [];
   const visibleTags = showAllTags ? allTags : allTags.slice(0, VISIBLE_ROLLBACK_TAGS);
   const hiddenTagCount = allTags.length - visibleTags.length;
 
@@ -158,11 +164,44 @@ export default function SystemSection({ onUpgrade, onRollback }: Props) {
   // The schema stamped on the saved config is what the running build reads,
   // so a history row's declared schema is judged against the current build's.
   const localSchema = versionInfo.localSchema;
+  // A Docker image follows one tag, and each tag moves only within its own
+  // kind of version, so the next kind (a release after the betas) needs the
+  // tag changed before a pull brings it.
+  const dockerSwitchTag = !canSelfUpdate && versionInfo.latest
+    ? dockerTagToSwitchTo(versionInfo.current, versionInfo.latest)
+    : null;
   const bannerButton = bannerTone === 'downgrade'
     ? t('settings.systemPage.updateAvailable.switchButton')
     : bannerTone === 'update'
       ? t('settings.systemPage.updateAvailable.updateButton')
       : t('settings.systemPage.updateAvailable.installButton');
+  // An update that was put back, told while it is still true of the version
+  // running: a later update moves on from it.
+  const failedUpdate = versionInfo.lastFailedUpdate && rollbackStillShown(versionInfo.lastFailedUpdate, versionInfo.current)
+    ? versionInfo.lastFailedUpdate
+    : null;
+  const failedUpdateLine = failedUpdate
+    ? t(rollbackFailure(failedUpdate.reason) === 'could-not-read'
+      ? 'settings.systemPage.failedUpdate.couldNotRead'
+      : failedUpdate.wentBackTo
+        ? 'settings.systemPage.failedUpdate.line'
+        : 'settings.systemPage.failedUpdate.lineEarlierVersion', {
+      tag: failedUpdate.tag,
+      version: failedUpdate.wentBackTo ?? versionInfo.current,
+    })
+    : null;
+  // A version this device already had to put back is not offered as a plain
+  // update: the notice says it did not work here, and trying it again is a
+  // choice of its own. The same versions the automatic update leaves alone.
+  const offerFailedHere = versionInfo.latest !== null
+    && failedBefore(versionInfo.latest, blockedTags(versionInfo.lastFailedUpdate, versionInfo.autoUpdate?.lastRun ?? null));
+  // When the rollback is about the version on offer, that notice tells it,
+  // rather than a second box under it saying the same.
+  const failedUpdateInOffer = failedUpdate !== null
+    && offerFailedHere
+    && versionInfo.updateAvailable
+    && canSelfUpdate
+    && versionOfTag(failedUpdate.tag) === versionInfo.latest;
 
   return (
     <div className="space-y-0 divide-y divide-hs-border-strong [&>section]:py-5 [&>section:first-child]:pt-0 [&>section:last-child]:pb-0">
@@ -238,7 +277,11 @@ export default function SystemSection({ onUpgrade, onRollback }: Props) {
             className="mt-3"
             title={t('settings.systemPage.updateElsewhere.title', { version: versionInfo.latest })}
           >
-            <p>{t('settings.systemPage.updateElsewhere.line')}</p>
+            <p>
+              {dockerSwitchTag
+                ? tCore('dockerUpdate.switchTagLine', { tag: dockerSwitchTag })
+                : tCore('dockerUpdate.line')}
+            </p>
             <p className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1">
               <a
                 href={DOCKER_UPDATE_HELP_URL}
@@ -259,7 +302,30 @@ export default function SystemSection({ onUpgrade, onRollback }: Props) {
           </Notice>
         )}
 
-        {versionInfo.updateAvailable && versionInfo.latest && canSelfUpdate && (
+        {versionInfo.updateAvailable && versionInfo.latest && canSelfUpdate && offerFailedHere && (
+          <Notice
+            tone="warning"
+            testId="system-update-failed-before"
+            className="mt-3"
+            title={t('settings.systemPage.updateAvailable.failedBeforeTitle', { version: versionInfo.latest })}
+            action={
+              <Button
+                variant="secondary"
+                size="sm"
+                onClick={() => handleUpgrade(`v${versionInfo.latest}`)}
+                disabled={versionInfo.upgradeRunning}
+              >
+                {t('settings.systemPage.updateAvailable.tryAgainButton')}
+              </Button>
+            }
+          >
+            {failedUpdateInOffer
+              ? failedUpdateLine
+              : t('settings.systemPage.updateAvailable.failedBeforeLine', { version: versionInfo.latest })}
+          </Notice>
+        )}
+
+        {versionInfo.updateAvailable && versionInfo.latest && canSelfUpdate && !offerFailedHere && (
           <Notice
             tone={bannerIsWarning ? 'warning' : 'info'}
             testId="system-update-banner"
@@ -302,16 +368,13 @@ export default function SystemSection({ onUpgrade, onRollback }: Props) {
           </p>
         )}
 
-        {versionInfo.lastFailedUpdate && (
+        {failedUpdate && !failedUpdateInOffer && (
           <div
             data-testid="system-failed-update"
             className="mt-3 rounded-lg border p-3 bg-hs-input border-hs-border flex items-start justify-between gap-3"
           >
             <p className="text-xs text-hs-text-secondary">
-              {t('settings.systemPage.failedUpdate.line', {
-                tag: versionInfo.lastFailedUpdate.tag,
-                version: versionInfo.current,
-              })}
+              {failedUpdateLine}
             </p>
             <button
               type="button"
@@ -484,7 +547,7 @@ export default function SystemSection({ onUpgrade, onRollback }: Props) {
       </section>
 
       {/* Version History / Rollback */}
-      {canSelfUpdate && versionInfo.tags.length > 0 && (
+      {canSelfUpdate && allTags.length > 0 && (
         <section data-field-id="system.rollback">
           <SettingsSectionHeading>
             {t('settings.systemPage.history.heading')}
@@ -497,14 +560,9 @@ export default function SystemSection({ onUpgrade, onRollback }: Props) {
               const isCurrent = tagInfo.version === versionInfo.current;
               // Rows the pipeline would refuse (see update-policy.ts) say why
               // instead of offering a button that fails on the first step.
-              const above = compareSemver(tagInfo.version, versionInfo.current) > 0;
-              const unmetFloor = above ? lowestUnmetFloor(tagInfo, versionInfo.current) : null;
-              const cannotRead = !above && isDowngradeBlocked(tagInfo, localSchema);
-              const blockedText = unmetFloor
-                ? t('settings.systemPage.history.needsFirst', { version: unmetFloor })
-                : cannotRead
-                  ? t('settings.systemPage.history.cannotRead')
-                  : null;
+              const blockedText = isDowngradeBlocked(tagInfo, localSchema)
+                ? t('settings.systemPage.history.cannotRead')
+                : null;
               return (
                 <div
                   key={tagInfo.tag}
@@ -546,7 +604,7 @@ export default function SystemSection({ onUpgrade, onRollback }: Props) {
               onClick={() => setShowAllTags(true)}
               className="mt-2 text-xs text-hs-accent hover:underline"
             >
-              {t('settings.systemPage.history.showAll', { count: versionInfo.tags.length })}
+              {t('settings.systemPage.history.showAll', { count: allTags.length })}
             </button>
           )}
           {showAllTags && (

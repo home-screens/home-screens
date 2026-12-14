@@ -5,9 +5,16 @@ import { useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import { useTranslate } from '@/i18n';
 import HomeScreensLogo from '@/components/brand/HomeScreensLogo';
-import { RESET_COMMAND, AUTH_FILE, DOCKER_RESET_COMMAND } from '@/lib/password-reset';
+import {
+  RESET_COMMAND,
+  AUTH_FILE,
+  DOCKER_RESET_COMMAND,
+  RESET_COMMAND_AS_ROOT,
+  DOCKER_RESET_COMMAND_AS_ROOT,
+} from '@/lib/password-reset';
 import { settingsPlaceText } from '@/lib/settings-route';
 import { publicFetch } from '@/lib/hub-request';
+import { isWallPagePath } from '@/lib/wall-page-path';
 
 /**
  * Turn a login failure into a sentence in the reader's language.
@@ -66,6 +73,10 @@ function LoginForm() {
   const t = useTranslate('core');
   const searchParams = useSearchParams();
   const from = safeReturnPath(searchParams.get('from'));
+  // Only a wall sent here goes back to the wall. Offered to a phone that came
+  // to sign in for /remote, the link turned that phone into a wall waiting
+  // to be let in.
+  const fromWall = isWallPagePath(from.split(/[?#]/)[0]);
 
   const [password, setPassword] = useState('');
   const [rememberMe, setRememberMe] = useState(false);
@@ -73,6 +84,9 @@ function LoginForm() {
   const [loading, setLoading] = useState(false);
   const [checking, setChecking] = useState(true);
   const [ipRestricted, setIpRestricted] = useState(false);
+  // Home Screens answered that it cannot open its own password file, so
+  // nobody can sign in until someone fixes it on the computer it runs on.
+  const [authUnreadable, setAuthUnreadable] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
 
   // If already authenticated or auth is disabled, redirect immediately.
@@ -92,12 +106,22 @@ function LoginForm() {
     async function checkStatus() {
       try {
         const res = await publicFetch('/api/auth/status', { timeoutMs: STATUS_TIMEOUT_MS });
-        const data = await res.json();
-        if (data.ipRestricted) {
-          setIpRestricted(true);
-        } else if (!data.authEnabled || data.authenticated) {
-          window.location.href = from;
-          return;
+        if (!res.ok) {
+          // The route reads only the password file, so its own refusal (a
+          // JSON body with an error) means that file cannot be opened: owned
+          // by another account, or damaged. Going on to `from` would only be
+          // sent back here, round and round. A page from something in front
+          // of the hub is not JSON, and the form shows as if unreachable.
+          const body: unknown = await res.json().catch(() => null);
+          if (body && typeof (body as { error?: unknown }).error === 'string') setAuthUnreadable(true);
+        } else {
+          const data = await res.json();
+          if (data.ipRestricted) {
+            setIpRestricted(true);
+          } else if (!data.authEnabled || data.authenticated) {
+            window.location.href = from;
+            return;
+          }
         }
       } catch {
         // If status check fails, show the login form
@@ -123,6 +147,21 @@ function LoginForm() {
     }, RESTRICTED_RECHECK_MS);
     return () => clearInterval(timer);
   }, [ipRestricted, from]);
+
+  // Once the file is fixed, carry on by itself: the person who fixed it is
+  // at the other computer, and this page may be a wall nobody is touching.
+  useEffect(() => {
+    if (!authUnreadable) return;
+    const timer = setInterval(async () => {
+      try {
+        const res = await publicFetch('/api/auth/status', { timeoutMs: STATUS_TIMEOUT_MS });
+        if (res.ok) window.location.reload();
+      } catch {
+        // The hub is restarting or unreachable; ask again next time.
+      }
+    }, RESTRICTED_RECHECK_MS);
+    return () => clearInterval(timer);
+  }, [authUnreadable]);
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -168,9 +207,11 @@ function LoginForm() {
       <div className="w-full max-w-sm">
         <div className="flex flex-col items-center mb-8">
           <HomeScreensLogo className="mb-4" />
-          <p className="text-sm text-hs-text-faint">
-            {ipRestricted ? t('login.ipBlocked') : t('login.enterPasswordToContinue')}
-          </p>
+          {!authUnreadable && (
+            <p className="text-sm text-hs-text-faint">
+              {ipRestricted ? t('login.ipBlocked') : t('login.enterPasswordToContinue')}
+            </p>
+          )}
         </div>
 
         {ipRestricted && (
@@ -182,7 +223,26 @@ function LoginForm() {
           </div>
         )}
 
-        {!ipRestricted && <form onSubmit={handleSubmit} className="space-y-4">
+        {/* Signing in reads the same file, so the form would only fail too. */}
+        {authUnreadable && (
+          <div
+            data-testid="login-auth-unreadable"
+            className="rounded-lg bg-hs-danger/10 border border-hs-danger/30 px-4 py-3 mb-4 space-y-2"
+          >
+            <p className="text-sm font-medium text-hs-danger">{t('login.unreadable.title')}</p>
+            <p className="text-xs text-hs-text-muted">
+              {inDocker ? t('login.unreadable.dockerBody') : t('login.unreadable.body')}
+            </p>
+            <code className="block text-xs text-hs-text-body bg-hs-input rounded px-2 py-1.5 break-all">
+              {inDocker ? DOCKER_RESET_COMMAND_AS_ROOT : RESET_COMMAND_AS_ROOT}
+            </code>
+            <p className="text-xs text-hs-text-faint">
+              {t('login.unreadable.after', { place: settingsPlaceText(t, 'security') })}
+            </p>
+          </div>
+        )}
+
+        {!ipRestricted && !authUnreadable && <form onSubmit={handleSubmit} className="space-y-4">
           <div>
             <input
               ref={inputRef}
@@ -220,7 +280,7 @@ function LoginForm() {
 
         {/* Recovery lives here rather than only on the Security page, which is
             behind the very password this explains how to clear. */}
-        {!ipRestricted && (
+        {!ipRestricted && !authUnreadable && (
           <details className="mt-6">
             <summary className="text-xs text-hs-text-secondary hover:text-hs-text-muted transition-colors cursor-pointer text-center">
               {t('login.forgotPassword.link')}
@@ -256,14 +316,16 @@ function LoginForm() {
           </details>
         )}
 
-        <div className="text-center mt-6">
-          <Link
-            href="/display"
-            className="text-xs text-hs-text-secondary hover:text-hs-text-muted transition-colors"
-          >
-            {t('login.backToDisplay')}
-          </Link>
-        </div>
+        {fromWall && (
+          <div className="text-center mt-6">
+            <Link
+              href={from}
+              className="text-xs text-hs-text-secondary hover:text-hs-text-muted transition-colors"
+            >
+              {t('login.backToDisplay')}
+            </Link>
+          </div>
+        )}
       </div>
     </div>
   );

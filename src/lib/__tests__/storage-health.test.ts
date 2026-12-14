@@ -21,6 +21,7 @@ beforeEach(async () => {
 
 afterEach(async () => {
   await fs.chmod(path.join(root, 'data'), 0o755).catch(() => {});
+  await fs.chmod(path.join(root, 'data/auth.json'), 0o600).catch(() => {});
   await fs.rm(root, { recursive: true, force: true });
 });
 
@@ -59,6 +60,38 @@ describe('storage health', () => {
     expect(await getStorageStatus()).toBe('full');
   });
 
+  it('counts a permission error only when the folder will not take a new file', async () => {
+    await fs.mkdir(path.join(root, 'data'));
+    const reading = fsError('EACCES', path.join(root, 'data/auth.json'));
+    // One file another account owns: the folder still takes every save.
+    expect(classifyWriteError(reading)).toBeNull();
+    expect(classifyWriteError(fsError('EPERM', path.join(root, 'data/auth.json')))).toBeNull();
+    expect(storageRefusal(reading)).toBeNull();
+    expect(await getStorageStatus()).toBe('ok');
+
+    await fs.chmod(path.join(root, 'data'), 0o555);
+    expect(classifyWriteError(fsError('EACCES', path.join(root, 'data/config.json.1.tmp')))).toBe('cannot-write');
+    expect(classifyWriteError(fsError('EPERM', path.join(root, 'data/config.json.1.tmp')))).toBe('cannot-write');
+  });
+
+  it('always counts a read-only card', async () => {
+    await fs.mkdir(path.join(root, 'data'));
+    expect(classifyWriteError(fsError('EROFS', path.join(root, 'data/config.json.1.tmp')))).toBe('cannot-write');
+  });
+
+  it('says when the password file cannot be opened, and clears once it can', async () => {
+    await fs.mkdir(path.join(root, 'data'));
+    const auth = path.join(root, 'data/auth.json');
+    await fs.writeFile(auth, JSON.stringify({ passwordHash: 'h', salt: 's', cookieSecret: 'c', displayToken: 'd' }));
+    await fs.chmod(auth, 0o000);
+    expect(await getStorageStatus()).toBe('password-unreadable');
+    await fs.chmod(auth, 0o600);
+    expect(await getStorageStatus()).toBe('ok');
+    // A damaged copy cannot be opened either.
+    await fs.writeFile(auth, '{"passwordHash": "h", "sa');
+    expect(await getStorageStatus()).toBe('password-unreadable');
+  });
+
   it('leaves alone an error that is not about its own folders', () => {
     expect(classifyWriteError(fsError('EACCES', '/usr/bin/sudo'))).toBeNull();
     expect(classifyWriteError(fsError('ENOENT', path.join(root, 'data/x.json')))).toBeNull();
@@ -77,6 +110,27 @@ describe('a failed save, as a route answers it', () => {
       const body = await res.json();
       expect(body.code).toBe('storage.cannotWrite');
       expect(JSON.stringify(body)).not.toContain(root);
+    }
+  });
+
+  it('logs one short line per refusal, not a stack trace', async () => {
+    const { errorResponse, publicErrorResponse } = await import('../api-utils');
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const error = vi.spyOn(console, 'error').mockImplementation(() => {});
+    try {
+      const failed = fsError('EACCES', path.join(root, 'data/config.json.tmp'));
+      errorResponse(failed, 'Failed to write config');
+      publicErrorResponse(failed, 'Failed to save');
+      expect(error).not.toHaveBeenCalled();
+      expect(warn).toHaveBeenCalledTimes(2);
+      for (const args of warn.mock.calls) {
+        expect(args.every((arg) => typeof arg === 'string')).toBe(true);
+        expect(args.join(' ')).not.toContain('\n');
+        expect(args.join(' ')).toContain('EACCES');
+      }
+    } finally {
+      warn.mockRestore();
+      error.mockRestore();
     }
   });
 });

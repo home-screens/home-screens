@@ -17,7 +17,7 @@ import FieldHint from '@/components/ui/FieldHint';
 
 interface Props {
   info: AutoUpdateInfo;
-  /** The running version, for "went back to v…". */
+  /** The running version, for "went back to v…" in a record that does not name it. */
   currentVersion: string;
   enabled: boolean;
   /** `HH:MM`, already resolved to the default when unset. */
@@ -61,7 +61,7 @@ export default function AutoUpdateSection({ info, currentVersion, enabled, time,
       when,
       tag: info.lastRun.tag ?? '',
       step: info.lastRun.step ?? '',
-      version: currentVersion,
+      version: info.lastRun.wentBackTo ?? currentVersion,
     });
   }
   const nextLine = info.nextRun && !status?.standsAlone

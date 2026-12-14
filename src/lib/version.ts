@@ -27,7 +27,7 @@ export const GITHUB_REPO = 'home-screens/home-screens';
  * matching `HS_GITHUB_DOWNLOAD_BASE` for the tarball itself. Never set on a
  * real install.
  */
-const GITHUB_API_BASE = (process.env.HS_GITHUB_API_BASE ?? 'https://api.github.com').replace(/\/$/, '');
+export const GITHUB_API_BASE = (process.env.HS_GITHUB_API_BASE ?? 'https://api.github.com').replace(/\/$/, '');
 
 export interface VersionInfo {
   current: string;

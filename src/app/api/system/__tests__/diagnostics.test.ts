@@ -39,6 +39,17 @@ vi.mock('@/app/api/system/stats/route', () => ({
   ),
 }));
 
+vi.mock('@/lib/version', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/lib/version')>()),
+  getPackageVersion: vi.fn(),
+}));
+
+// The real composer, watched so a test can read the meta it was handed.
+vi.mock('@/lib/diagnostics-bundle', async (importOriginal) => {
+  const real = await importOriginal<typeof import('@/lib/diagnostics-bundle')>();
+  return { ...real, composeDiagnosticsBundle: vi.fn(real.composeDiagnosticsBundle) };
+});
+
 // Stub journalctl: child_process.spawn returns a fake emitter that exits
 // with code 1 so the route's fallback message is used (no real systemd).
 vi.mock('child_process', async () => {
@@ -63,6 +74,8 @@ import { getSecretStatus, readSecrets } from '@/lib/secrets';
 import { readTelemetryData } from '@/lib/telemetry';
 import { getInstalledPlugins } from '@/lib/plugins';
 import { getLocalHardwareStats } from '@/lib/hardware-stats-server';
+import { getPackageVersion } from '@/lib/version';
+import { composeDiagnosticsBundle } from '@/lib/diagnostics-bundle';
 import { __resetForTests, setConsoleLog, setDisplayStatus } from '@/lib/display-commands';
 
 function makeRequest(): NextRequest {
@@ -77,6 +90,8 @@ beforeEach(() => {
   __resetForTests();
 
   vi.mocked(requireSession).mockResolvedValue(undefined as never);
+  vi.mocked(getPackageVersion).mockResolvedValue('1.17.0');
+  vi.unstubAllEnvs();
 
   vi.mocked(readConfig).mockResolvedValue({
     version: 1,
@@ -260,5 +275,56 @@ describe('GET /api/system/diagnostics', () => {
     // would still leak a missed value; see config-redactor.test.ts for the
     // authoritative field-level redaction coverage.
     expect(buf.indexOf('SECRET_VALUE_ABC123')).toBe(-1);
+  }, 10_000);
+
+  it('names the channel the update check looks in, not a setting the install does not follow', async () => {
+    // A Docker beta image with "stable" saved (a backup restored from a Pi):
+    // the image checks for betas, as Settings shows, and cannot update itself.
+    vi.stubEnv('HS_INSTALL_TYPE', 'docker');
+    vi.mocked(getPackageVersion).mockResolvedValue('1.17.0-beta.0');
+    vi.mocked(readConfig).mockResolvedValue({
+      version: 1,
+      settings: { rotationIntervalMs: 30000, weather: {}, calendar: {}, updateChannel: 'stable' },
+      screens: [],
+      profiles: [],
+    } as never);
+    const uploadTimer = setTimeout(() => {
+      setConsoleLog('main', [{ timestamp: Date.now(), level: 'log', message: 'hi' }] as never);
+    }, 100);
+
+    const { GET } = await import('../diagnostics/route');
+    const res = await GET(makeRequest());
+    clearTimeout(uploadTimer);
+    expect(res.status).toBe(200);
+    expect(vi.mocked(composeDiagnosticsBundle).mock.calls[0][0].meta).toMatchObject({
+      buildChannel: 'beta',
+      updateChannel: 'beta',
+      install: 'docker',
+      selfUpdate: false,
+    });
+  }, 10_000);
+
+  it('keeps the household\'s choice on an install that updates itself', async () => {
+    vi.mocked(getPackageVersion).mockResolvedValue('1.17.0');
+    vi.mocked(readConfig).mockResolvedValue({
+      version: 1,
+      settings: { rotationIntervalMs: 30000, weather: {}, calendar: {}, updateChannel: 'beta' },
+      screens: [],
+      profiles: [],
+    } as never);
+    const uploadTimer = setTimeout(() => {
+      setConsoleLog('main', [{ timestamp: Date.now(), level: 'log', message: 'hi' }] as never);
+    }, 100);
+
+    const { GET } = await import('../diagnostics/route');
+    const res = await GET(makeRequest());
+    clearTimeout(uploadTimer);
+    expect(res.status).toBe(200);
+    expect(vi.mocked(composeDiagnosticsBundle).mock.calls[0][0].meta).toMatchObject({
+      buildChannel: 'stable',
+      updateChannel: 'beta',
+      install: 'device',
+      selfUpdate: true,
+    });
   }, 10_000);
 });

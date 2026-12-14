@@ -67,9 +67,10 @@ export default async function RemotePage() {
   const hasMeals = allScreens.some((s) =>
     s.modules.some((m) => MEAL_MODULE_TYPES.includes(m.type)),
   );
-  const hasLists = allScreens.some((s) => s.modules.some((m) => m.type === 'todo'));
-  // Which lists a wall shows, so the Lists tab can say when one is only on phones.
-  const listsOnWall = hasLists ? listsOnTheWall(config, (await readMealData()).settings) : { all: false, ids: [] };
+  // Which lists a wall shows, so the Lists tab can say when one is only on
+  // phones. The tab itself is always there: lists live on the hub, not on a
+  // card, and a family with no list card still keeps its shopping list here.
+  const listsOnWall = listsOnTheWall(config, (await readMealData()).settings);
   const hasNotes = allScreens.some((s) => s.modules.some((m) => m.type === 'notes'));
   // A calendar that shows day notes, so a note written on the Notes tab's
   // Calendar page shows up on a wall.
@@ -115,7 +116,7 @@ export default async function RemotePage() {
 
   return (
     <RemoteClient
-      initialData={{ screens, displayScreens, profiles, activeProfile, choreConfig, choreData, hasLists, listsOnWall, hasNotes, hasDayNoteCalendar, hasMeals, hasPhotos, photoDirectory, slideshowScreens, backupReminder, alertDefaultMs, displays, displayProfiles, updateNotification, updateChannel }}
+      initialData={{ screens, displayScreens, profiles, activeProfile, choreConfig, choreData, listsOnWall, hasNotes, hasDayNoteCalendar, hasMeals, hasPhotos, photoDirectory, slideshowScreens, backupReminder, alertDefaultMs, displays, displayProfiles, updateNotification, updateChannel }}
     />
   );
 }

@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { Readable } from 'stream';
+import { inflateRawSync } from 'zlib';
 import { composeDiagnosticsBundle, type BundleInput } from '@/lib/diagnostics-bundle';
 
 async function collectZipEntries(stream: Readable): Promise<Set<string>> {
@@ -22,9 +23,31 @@ async function collectZipEntries(stream: Readable): Promise<Set<string>> {
   return entries;
 }
 
+/** One file's text out of the archive, through the central directory (sizes in local headers may be zero). */
+async function readZipEntry(stream: Readable, wanted: string): Promise<string | null> {
+  const chunks: Buffer[] = [];
+  for await (const c of stream) chunks.push(c as Buffer);
+  const buf = Buffer.concat(chunks);
+  for (let i = 0; i < buf.length - 4; i++) {
+    if (buf.readUInt32LE(i) !== 0x02014b50) continue;
+    const method = buf.readUInt16LE(i + 10);
+    const compressed = buf.readUInt32LE(i + 20);
+    const nameLen = buf.readUInt16LE(i + 28);
+    const name = buf.slice(i + 46, i + 46 + nameLen).toString('utf8');
+    if (name === wanted) {
+      const local = buf.readUInt32LE(i + 42);
+      const start = local + 30 + buf.readUInt16LE(local + 26) + buf.readUInt16LE(local + 28);
+      const data = buf.slice(start, start + compressed);
+      return (method === 8 ? inflateRawSync(data) : data).toString('utf8');
+    }
+    i += 45 + nameLen;
+  }
+  return null;
+}
+
 function minimalInput(): BundleInput {
   return {
-    meta: { version: '1.2.0', buildChannel: 'stable', updateChannel: 'stable', build: null, generatedAt: '2026-04-17T12:00:00Z', node: 'v22.0.0', timeZoneData: '2026e', platform: 'darwin' },
+    meta: { version: '1.2.0', buildChannel: 'stable', updateChannel: 'stable', install: 'device', selfUpdate: true, build: null, generatedAt: '2026-04-17T12:00:00Z', node: 'v22.0.0', timeZoneData: '2026e', platform: 'darwin' },
     redactedConfig: { version: 1, settings: {}, screens: [] } as never,
     secretsStatus: { openweathermap_key: true, weatherapi_key: false },
     systemStats: { disk: {}, os: {}, memory: {}, app: {} } as never,
@@ -86,5 +109,21 @@ describe('composeDiagnosticsBundle', () => {
     expect(entries).toContain('displays/main/console.log');
     expect(entries).toContain('displays/kitchen/status.json');
     expect(entries).toContain('displays/kitchen/console.log');
+  });
+
+  it('names the channel a self-updating install follows, and its journal', async () => {
+    const readme = await readZipEntry(composeDiagnosticsBundle(minimalInput()), 'README.md');
+    expect(readme).toContain('Version:   1.2.0 (stable build, updates from the stable channel)');
+    expect(readme).toContain('`logs/journalctl-home-screens.log`: last 500 systemd journal lines');
+  });
+
+  it('says a Docker image does not update itself, which channel it checks, and where its log comes from', async () => {
+    const input = minimalInput();
+    input.meta = { ...input.meta, version: '1.17.0-beta.0', buildChannel: 'beta', updateChannel: 'beta', install: 'docker', selfUpdate: false };
+    const readme = await readZipEntry(composeDiagnosticsBundle(input), 'README.md');
+    expect(readme).toContain('Version:   1.17.0-beta.0 (beta build, does not update itself, checks the beta channel)');
+    expect(readme).not.toContain('updates from the');
+    expect(readme).toContain('Docker keeps no journal');
+    expect(readme).not.toContain('systemd journal lines');
   });
 });

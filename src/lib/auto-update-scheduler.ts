@@ -152,7 +152,7 @@ async function settlePendingRun(): Promise<void> {
       getPackageVersion(),
       readFailedUpdate(),
     ]);
-    const settled = settleAfterRestart(state, current, marker?.tag ?? null);
+    const settled = settleAfterRestart(state, current, marker);
     if (settled) await writeAutoUpdateState(settled);
   } catch (err) {
     log.warn('Could not settle the last automatic update:', err);

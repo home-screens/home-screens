@@ -26,6 +26,8 @@ interface UseUpdateNotificationResult {
   latestVersion: string | null;  // e.g. "1.6.0" (no v prefix)
   latestTag: string | null;       // e.g. "v1.6.0", what we persist on dismiss
   currentVersion: string | null;
+  /** The hub can install the update itself; false where it is updated on another computer (a container). */
+  canSelfUpdate: boolean;
   handleDismiss: () => void;      // optimistic; POSTs in the background
 }
 
@@ -74,6 +76,7 @@ export function useUpdateNotification({
   // dismissing that offer has to stick to the step, not to the tag behind it.
   const latestTag = latestVersion ? `v${latestVersion}` : null;
   const currentVersion = versionInfo?.current ?? null;
+  const canSelfUpdate = versionInfo?.capabilities?.selfUpdate ?? true;
 
   const shouldShow = useMemo(() => {
     if (!enabled) return false;
@@ -124,5 +127,5 @@ export function useUpdateNotification({
     }).catch(() => {});
   }, [fetchFn, latestTag]);
 
-  return { shouldShow, latestVersion, latestTag, currentVersion, handleDismiss };
+  return { shouldShow, latestVersion, latestTag, currentVersion, canSelfUpdate, handleDismiss };
 }

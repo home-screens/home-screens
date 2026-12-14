@@ -14,6 +14,7 @@
  * writes a test file after boot.
  */
 import fs from 'fs/promises';
+import { accessSync, constants as fsConstants } from 'fs';
 import path from 'path';
 import { randomUUID } from 'crypto';
 import { BACKGROUNDS_DIR } from './constants';
@@ -35,7 +36,14 @@ export type StorageProblem = 'cannot-write' | 'full';
  * everything lives in a volume Docker made up and nobody will find again.
  */
 export type StorageNotice = 'newer-data' | 'not-kept';
-export type StorageStatus = 'ok' | StorageProblem | StorageNotice;
+/**
+ * `password-unreadable`: the file that keeps the password cannot be opened
+ * (a copy owned by another account, or a damaged one). The folder still
+ * takes files, but nobody can sign in, and nothing behind a sign-in can be
+ * read or saved. `/login` names the same problem and the same fix.
+ */
+export type PasswordFileProblem = 'password-unreadable';
+export type StorageStatus = 'ok' | StorageProblem | PasswordFileProblem | StorageNotice;
 
 const RECHECK_MS = 30_000;
 
@@ -54,6 +62,9 @@ const state: StorageState = globals[key] ??= { problem: null, checkedAt: 0, chec
 const CANNOT_WRITE = new Set(['EACCES', 'EPERM', 'EROFS']);
 const FULL = new Set(['ENOSPC', 'EDQUOT']);
 
+/** The codes a save refused for storage carries; Node's message, as logged, starts with one. */
+export const STORAGE_ERROR_CODES: readonly string[] = [...CANNOT_WRITE, ...FULL];
+
 function storageFolders(): string[] {
   const root = getDataRoot();
   return [path.join(root, 'data'), path.join(root, BACKGROUNDS_DIR)];
@@ -62,7 +73,10 @@ function storageFolders(): string[] {
 /**
  * What a thrown error says about storage, or null when it is about something
  * else. Only a file under the hub's own folders counts: a command that could
- * not be run answers EACCES too.
+ * not be run answers EACCES too. And a permission code counts only when the
+ * folder will not take a new file: the same codes come from opening one file
+ * that belongs to another account, to read it or to change it in place,
+ * while every save that writes a new file and renames it still works.
  */
 export function classifyWriteError(error: unknown): StorageProblem | null {
   if (!error || typeof error !== 'object') return null;
@@ -71,7 +85,22 @@ export function classifyWriteError(error: unknown): StorageProblem | null {
   const problem: StorageProblem | null = CANNOT_WRITE.has(code) ? 'cannot-write' : FULL.has(code) ? 'full' : null;
   if (!problem) return null;
   const resolved = path.resolve(failedPath);
-  return storageFolders().some((folder) => resolved === folder || resolved.startsWith(folder + path.sep)) ? problem : null;
+  if (!storageFolders().some((folder) => resolved === folder || resolved.startsWith(folder + path.sep))) return null;
+  if (code !== 'EROFS' && problem === 'cannot-write' && folderTakesFiles(path.dirname(resolved))) return null;
+  return problem;
+}
+
+/**
+ * Whether this process may make a file in `folder`. Asked only after a
+ * failure, so the one synchronous call costs nothing on a healthy hub.
+ */
+function folderTakesFiles(folder: string): boolean {
+  try {
+    accessSync(folder, fsConstants.W_OK | fsConstants.X_OK);
+    return true;
+  } catch {
+    return false;
+  }
 }
 
 async function testFolder(folder: string): Promise<StorageProblem | null> {
@@ -137,6 +166,21 @@ export async function checkDataIsKept(): Promise<void> {
   }
 }
 
+/**
+ * Whether the file that keeps the password opens. It is read for real each
+ * time: a sign-in reads it the same way, and a file put right is seen on the
+ * next look.
+ */
+async function passwordFileOpens(): Promise<boolean> {
+  try {
+    const { readAuthState } = await import('./auth');
+    await readAuthState();
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 /** Whether the saved settings come from a newer Home Screens than this one. */
 async function dataIsNewer(): Promise<boolean> {
   try {
@@ -151,6 +195,7 @@ async function dataIsNewer(): Promise<boolean> {
 export async function getStorageStatus(): Promise<StorageStatus> {
   if (state.problem && Date.now() - state.checkedAt >= RECHECK_MS) await checkStorage();
   if (state.problem) return state.problem;
+  if (!(await passwordFileOpens())) return 'password-unreadable';
   if (await dataIsNewer()) return 'newer-data';
   return state.notKept ? 'not-kept' : 'ok';
 }

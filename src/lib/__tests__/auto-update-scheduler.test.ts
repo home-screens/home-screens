@@ -156,7 +156,7 @@ describe('autoUpdateTick', () => {
 
   it('does not retry a build that did not start here', async () => {
     enable();
-    mockFailed.mockResolvedValue({ tag: 'v1.13.0-dev.20260922', reason: 'did-not-start', at: '2026-09-21T09:10:00Z' });
+    mockFailed.mockResolvedValue({ tag: 'v1.13.0-dev.20260922', reason: 'did-not-start', wentBackTo: '1.12.0', at: '2026-09-21T09:10:00Z' });
     await autoUpdateTick(DUE);
     expect(mockRunUpgrade).not.toHaveBeenCalled();
     expect(store.state).toMatchObject({ result: 'skipped', reason: 'failed-before', tag: 'v1.13.0-dev.20260922' });
@@ -309,6 +309,23 @@ describe('startAutoUpdateScheduler', () => {
     expect(mockRunUpgrade).not.toHaveBeenCalled();
     expect(describeAutoUpdateSchedule(resolveAutoUpdateSettings({ enabled: true }), 'UTC', '2026-09-22').nextRun)
       .toEqual({ date: '2026-09-23', time: '04:00' });
+  });
+
+  it('settles an install that was put back because it could not read the saved data', async () => {
+    vi.useFakeTimers({ now: new Date('2026-09-22T09:12:00Z') });
+    vi.stubEnv('NODE_ENV', 'production');
+    store.state = { runDate: '2026-09-22', at: '2026-09-22T09:07:00Z', result: 'installed', tag: 'v1.13.0-dev.20260922', pending: true };
+    mockFailed.mockResolvedValue({ tag: 'v1.13.0-dev.20260922', reason: 'could-not-read', wentBackTo: '1.12.0', at: '2026-09-22T09:10:00Z' });
+    enable();
+    startAutoUpdateScheduler();
+    await vi.advanceTimersByTimeAsync(0);
+    expect(store.writes[0]).toMatchObject({
+      result: 'failed',
+      failure: 'could-not-read',
+      tag: 'v1.13.0-dev.20260922',
+      failedTags: ['v1.13.0-dev.20260922'],
+      wentBackTo: '1.12.0',
+    });
   });
 });
 

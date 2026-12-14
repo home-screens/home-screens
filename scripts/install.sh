@@ -121,9 +121,6 @@ NODE_MAJOR=22
 # --- Shared functions ---
 source "$(dirname "$0")/lib/common.sh"
 
-# --- Install log ---
-setup_logging
-
 # --- Parse flags ---
 PI_VARIANT="lite"
 REQUESTED_VERSION=""
@@ -152,6 +149,11 @@ while [[ $# -gt 0 ]]; do
     *)      error "Unknown option: $1" ;;
   esac
 done
+
+# --- Install log ---
+# Started only once the options are understood: it empties the last
+# install's log, which a mistyped retry after a failed install must keep.
+setup_logging
 
 # --- Reporter helper (display-only Pis only) ---
 # Installs /usr/local/bin/home-screens-reporter.sh + systemd unit files +

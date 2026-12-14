@@ -8,6 +8,7 @@ import { statSignature } from './stat-signature';
 import { safeEqual, signPayload, verifySignedPayload } from './signed-payload';
 import { findWall, touchWall, type WallEntry } from './display-walls';
 import { noteRefusedKey } from './display-key-refusals';
+import { RefusalError } from './refusal';
 
 /* ─── Types ──────────────────────────────────── */
 
@@ -52,7 +53,24 @@ const authStore = createJsonStore<AuthState>({
   errorHandling: 'throw-corrupt',
 });
 
-export const readAuthState = authStore.read;
+/**
+ * The password file as saved. One that cannot be opened (a copy owned by
+ * another account, a damaged one) refuses every sign-in and every check
+ * that reads it, in words that name the file but not where it sits: the
+ * answer also reaches callers that have not signed in.
+ */
+export async function readAuthState(): Promise<AuthState> {
+  try {
+    return await authStore.read();
+  } catch (error) {
+    const code = (error as NodeJS.ErrnoException | null)?.code;
+    throw new RefusalError(
+      503,
+      'auth.passwordUnreadable',
+      `Home Screens cannot open ${AUTH_FILE} (${typeof code === 'string' ? code : 'damaged'}), the file that keeps its password, so nobody can sign in.`,
+    );
+  }
+}
 
 async function writeAuthState(state: AuthState): Promise<void> {
   await authStore.write(state);

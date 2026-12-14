@@ -810,8 +810,12 @@ case "${action}" in
     mv "${APP_DIR}" "${failed_dir}"
     mv "${rollback_dir}" "${APP_DIR}"
     mkdir -p "${APP_DIR}/data" 2>/dev/null || true
-    printf '{"tag":"v%s","reason":"%s","at":"%s"}\n' \
-      "${failed_version}" "${failed_reason}" "$(date -u +%Y-%m-%dT%H:%M:%SZ)" > "${APP_DIR}/data/upgrade-failed.json"
+    # The marker is copied into every later release's data, so it names the
+    # version it put back: the System page stops telling the story once the
+    # device runs anything else.
+    went_back_to=$(sed -n 's/^ *"version": *"\([^"]*\)".*/\1/p' "${APP_DIR}/package.json" 2>/dev/null | head -n 1)
+    printf '{"tag":"v%s","reason":"%s","wentBackTo":"%s","at":"%s"}\n' \
+      "${failed_version}" "${failed_reason}" "${went_back_to}" "$(date -u +%Y-%m-%dT%H:%M:%SZ)" > "${APP_DIR}/data/upgrade-failed.json"
     sudo systemctl start "${SERVICE_NAME}" 2>/dev/null || true
     echo "{\"ok\":false,\"rolledBack\":true,\"failedVersion\":\"${failed_version}\",\"reason\":\"${failed_reason}\",\"error\":\"${failed_error}; the previous version was put back and the failed tree kept at ${failed_dir}\"}"
     exit 1

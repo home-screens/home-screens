@@ -22,3 +22,12 @@ export const AUTH_FILE = 'data/auth.json';
  * `home-screens` is the service name in `compose.example.yaml`.
  */
 export const DOCKER_RESET_COMMAND = 'docker compose exec home-screens bash scripts/reset-password.sh';
+
+/**
+ * The same two, run as root, for a password file Home Screens cannot open
+ * (owned by another account, or damaged), which `/login` says when the hub
+ * answers that it cannot read it. The script hands the file it writes to the
+ * data folder's owner, so as root it repairs the file as well as clearing it.
+ */
+export const RESET_COMMAND_AS_ROOT = `sudo ${RESET_COMMAND}`;
+export const DOCKER_RESET_COMMAND_AS_ROOT = 'docker compose exec -u root home-screens bash scripts/reset-password.sh';

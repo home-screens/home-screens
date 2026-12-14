@@ -61,8 +61,6 @@ interface RemoteInitialData {
   choreConfig: PhoneChoreConfig | null;
   /** Household members and chores from `data/chores.json`, not module config. */
   choreData: ChoreSnapshot;
-  /** A To-Do module exists on some screen, so the Lists tab has somewhere to show. */
-  hasLists: boolean;
   /** The lists some wall shows, as they stood when the page loaded. */
   listsOnWall: ListsOnTheWall;
   /** A Notes module exists on some screen, so a note posted here shows up on a wall. */
@@ -180,7 +178,6 @@ export default function RemoteClient({ initialData }: { initialData: RemoteIniti
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [alertOpen, setAlertOpen] = useState(false);
   const hasChores = initialData.choreConfig !== null;
-  const hasLists = initialData.hasLists;
   const hasNotes = initialData.hasNotes;
   const hasDayNoteCalendar = initialData.hasDayNoteCalendar;
   // The Notes tab's page, held here like the Lists tab's list: switching tabs
@@ -416,6 +413,8 @@ export default function RemoteClient({ initialData }: { initialData: RemoteIniti
               <UpdateAvailableBanner
                 shouldShow={updateNotif.shouldShow}
                 latestVersion={updateNotif.latestVersion}
+                currentVersion={updateNotif.currentVersion}
+                canSelfUpdate={updateNotif.canSelfUpdate}
                 onDismiss={updateNotif.handleDismiss}
               />
               <BackupReminderBanner
@@ -517,9 +516,8 @@ export default function RemoteClient({ initialData }: { initialData: RemoteIniti
           ) : activeTab === 'lists' ? (
             <>
               <div className="px-4 pb-8 pt-4">
-                {hasLists
-                  ? <ListsTab selectedListId={selectedListId} onSelectList={setSelectedListId} listsOnWall={initialData.listsOnWall} />
-                  : <TabNotSetUp kind="lists" />}
+                {/* Lists live on the hub, not on a card: the tab stays whether or not a wall shows one. */}
+                <ListsTab selectedListId={selectedListId} onSelectList={setSelectedListId} listsOnWall={initialData.listsOnWall} />
               </div>
               <div className="h-20" />
             </>
@@ -562,7 +560,7 @@ export default function RemoteClient({ initialData }: { initialData: RemoteIniti
         </div>
 
         <RemoteToast
-          raisedBy={(activeTab === 'lists' && hasLists) || (activeTab === 'notes' && hasNotes && notesPage === 'board') ? ADD_BAR_HEIGHT : 0}
+          raisedBy={activeTab === 'lists' || (activeTab === 'notes' && hasNotes && notesPage === 'board') ? ADD_BAR_HEIGHT : 0}
         />
         <BottomTabBar activeTab={activeTab} onChange={setActiveTab} />
       </div>

@@ -11,12 +11,35 @@
 # does in the editor, so a household running "no password, but LAN-only"
 # keeps that setting.
 #
+# Safe to run with sudo: the new auth.json is handed to the account that owns
+# the data folder, which is the account Home Screens runs as.
+#
 # Configuration (env):
 #   HS_DATA_DIR: data directory to operate on. Defaults to the standard
 #                 install path, then ./data, so it also works from a checkout.
 set -euo pipefail
 
 DEFAULT_DATA_DIR="/opt/home-screens/current/data"
+
+# hs_owner_of <path>
+# Prints the numeric owner and group of <path> as uid:gid. Through node,
+# which this script needs anyway, because stat takes different flags on
+# Linux and macOS.
+hs_owner_of() {
+  node -e 'const s = require("fs").statSync(process.argv[1]); process.stdout.write(`${s.uid}:${s.gid}`)' "$1"
+}
+
+# hs_give_to_data_owner <file> <data-dir>
+# Hands <file> to the owner and group of <data-dir>. Home Screens reads
+# auth.json as that account, and a file this script wrote under sudo would
+# otherwise belong to root with mode 600: Home Screens could not read it, and
+# nobody could sign in at all. Run as the owner it changes nothing. Run as
+# anyone else without sudo it fails, and auth.json is left as it was.
+hs_give_to_data_owner() {
+  local file="$1" data_dir="$2" owner
+  owner=$(hs_owner_of "${data_dir}") || return 1
+  chown "${owner}" "${file}" 2>/dev/null
+}
 
 DATA_DIR="${HS_DATA_DIR:-}"
 if [ -z "${DATA_DIR}" ]; then
@@ -55,11 +78,13 @@ fi
 # Rewrite in place through a temp file in the same directory, so an
 # interrupted write can never leave a half-written auth.json behind (the
 # server treats a corrupt one as fatal rather than as "no password").
-node - "${AUTH_FILE}" <<'NODE'
-const fs = require('fs');
-const path = require('path');
+RESET_TMP="${DATA_DIR}/.auth.json.reset.$$"
+trap 'rm -f "${RESET_TMP}"' EXIT
 
-const file = process.argv[2];
+node - "${AUTH_FILE}" "${RESET_TMP}" <<'NODE'
+const fs = require('fs');
+
+const [file, tmp] = process.argv.slice(2);
 let state;
 try {
   state = JSON.parse(fs.readFileSync(file, 'utf8'));
@@ -80,10 +105,15 @@ for (const key of ['displayToken', 'ipAllowlist', 'ipBypassAuth', 'ipRestrictAcc
   if (state[key] !== undefined) next[key] = state[key];
 }
 
-const tmp = path.join(path.dirname(file), `.auth.json.reset.${process.pid}`);
 fs.writeFileSync(tmp, JSON.stringify(next, null, 2) + '\n', { mode: 0o600 });
-fs.renameSync(tmp, file);
 NODE
+
+if ! hs_give_to_data_owner "${RESET_TMP}" "${DATA_DIR}"; then
+  echo "Could not give the new ${AUTH_FILE} to the account that owns ${DATA_DIR}, so nothing was changed." >&2
+  echo "Run this again with sudo, or as the user that installed Home Screens." >&2
+  exit 1
+fi
+mv -f "${RESET_TMP}" "${AUTH_FILE}"
 
 echo "Done. Home Screens no longer asks for a password."
 echo "Open it in a browser, then set a new password in Settings > Security."

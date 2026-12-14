@@ -81,7 +81,7 @@ export function parseReleaseMarkers(body: string | null | undefined): ReleaseMar
 }
 
 /** The lowest floor of `tag` the running version has not reached, if any. */
-export function lowestUnmetFloor(tag: PolicyTag, current: string): string | null {
+function lowestUnmetFloor(tag: PolicyTag, current: string): string | null {
   const unmet = (tag.requires ?? []).filter((floor) => compareSemver(floor, current) > 0);
   if (unmet.length === 0) return null;
   return unmet.reduce((lowest, floor) => (compareSemver(floor, lowest) < 0 ? floor : lowest));

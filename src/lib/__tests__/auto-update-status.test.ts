@@ -18,6 +18,7 @@ describe('lastRunStatus', () => {
     expect(lastRunStatus(RUN)?.key).toBe('upToDate');
     expect(lastRunStatus({ ...RUN, reason: 'no-download' })?.key).toBe('noDownload');
     expect(lastRunStatus({ ...RUN, result: 'failed', failure: 'did-not-start' })?.key).toBe('didNotStart');
+    expect(lastRunStatus({ ...RUN, result: 'failed', failure: 'could-not-read' })).toMatchObject({ key: 'couldNotRead', warning: true });
     expect(lastRunStatus({ ...RUN, result: 'failed' })?.key).toBe('failed');
   });
 
@@ -55,7 +56,7 @@ describe('autoUpdateWillInstall', () => {
   });
 
   it('is false when someone has to act', () => {
-    for (const failure of ['needs-password', 'did-not-start', 'interrupted', 'error'] as const) {
+    for (const failure of ['needs-password', 'did-not-start', 'could-not-read', 'interrupted', 'error'] as const) {
       expect(autoUpdateWillInstall(info({ ...RUN, result: 'failed', failure, tag: 'v1.6.0' }), 'v1.6.0', null), failure).toBe(false);
     }
     expect(autoUpdateWillInstall(info({ ...RUN, reason: 'not-installed-build' }), 'v1.6.0', null)).toBe(false);

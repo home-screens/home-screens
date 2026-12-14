@@ -5,8 +5,11 @@ import {
   decideAutoUpdate,
   dueSlot,
   blockedTags,
+  failedBefore,
   jitterMinutesFor,
   resolveAutoUpdateSettings,
+  rollbackFailure,
+  rollbackStillShown,
   settleAfterRestart,
   slotsAround,
   upcomingSlot,
@@ -325,6 +328,45 @@ describe('blockedTags', () => {
   });
 });
 
+describe('rollbackFailure', () => {
+  it('tells a version that could not read the saved data from one that did not start', () => {
+    expect(rollbackFailure('could-not-read')).toBe('could-not-read');
+    expect(rollbackFailure('did-not-start')).toBe('did-not-start');
+    // An older script's marker, or a damaged one, said only that it was put back.
+    expect(rollbackFailure('unknown')).toBe('did-not-start');
+    expect(rollbackFailure(undefined)).toBe('did-not-start');
+  });
+});
+
+describe('failedBefore', () => {
+  it('matches a version against remembered tags, with or without the v', () => {
+    expect(failedBefore('1.17.1', ['v1.17.2', 'v1.17.1'])).toBe(true);
+    expect(failedBefore('1.17.1', ['1.17.1'])).toBe(true);
+    expect(failedBefore('1.17.3', ['v1.17.2', 'v1.17.1'])).toBe(false);
+    expect(failedBefore('1.17.1', [])).toBe(false);
+  });
+});
+
+describe('rollbackStillShown', () => {
+  it('stands while the version it went back to is the one running', () => {
+    expect(rollbackStillShown({ tag: 'v1.17.2', wentBackTo: '1.17.0-beta.0' }, '1.17.0-beta.0')).toBe(true);
+  });
+
+  it('is history once a later update runs another version', () => {
+    expect(rollbackStillShown({ tag: 'v1.17.2', wentBackTo: '1.17.0-beta.0' }, '1.17.1')).toBe(false);
+    expect(rollbackStillShown({ tag: 'v1.17.2', wentBackTo: '1.17.0-beta.0' }, '1.17.2')).toBe(false);
+  });
+
+  it('keeps a marker from an older script until the version it could not install runs', () => {
+    expect(rollbackStillShown({ tag: 'v1.17.2' }, '1.17.1')).toBe(true);
+    expect(rollbackStillShown({ tag: 'v1.17.2', wentBackTo: null }, '1.17.2')).toBe(false);
+  });
+
+  it('has nothing to show without a marker', () => {
+    expect(rollbackStillShown(null, '1.17.1')).toBe(false);
+  });
+});
+
 describe('settleAfterRestart', () => {
   const pending: AutoUpdateState = {
     runDate: '2026-09-22',
@@ -341,15 +383,37 @@ describe('settleAfterRestart', () => {
   });
 
   it('records a version that never started and was put back, and remembers it', () => {
-    expect(settleAfterRestart(pending, '1.12.2', 'v1.13.0')).toMatchObject({
+    expect(settleAfterRestart(pending, '1.12.2', { tag: 'v1.13.0', reason: 'did-not-start' })).toMatchObject({
       result: 'failed', failure: 'did-not-start', failedTags: ['v1.13.0'],
+    });
+  });
+
+  it('records a version that started but could not read the saved data, and remembers it', () => {
+    expect(settleAfterRestart(pending, '1.12.2', { tag: 'v1.13.0', reason: 'could-not-read' })).toMatchObject({
+      result: 'failed', failure: 'could-not-read', failedTags: ['v1.13.0'],
+    });
+  });
+
+  it('keeps the version it went back to, which later updates must not change', () => {
+    expect(settleAfterRestart(pending, '1.12.2', { tag: 'v1.13.0', reason: 'did-not-start', wentBackTo: '1.12.2' }))
+      .toMatchObject({ wentBackTo: '1.12.2' });
+    // An older script's marker does not name it; the process settling it is the one put back.
+    expect(settleAfterRestart(pending, '1.12.2', { tag: 'v1.13.0', reason: 'did-not-start' }))
+      .toMatchObject({ wentBackTo: '1.12.2' });
+    expect(settleAfterRestart(pending, '1.12.2', null)?.wentBackTo).toBeUndefined();
+  });
+
+  it('reads a marker with an unknown reason as a version that did not start', () => {
+    expect(settleAfterRestart(pending, '1.12.2', { tag: 'v1.13.0', reason: 'unknown' })).toMatchObject({
+      result: 'failed', failure: 'did-not-start',
     });
   });
 
   it('records an install that was cut off, which is worth another try', () => {
     expect(settleAfterRestart(pending, '1.12.2', null)).toMatchObject({ result: 'failed', failure: 'interrupted' });
     expect(settleAfterRestart(pending, '1.12.2', null)?.failedTags).toBeUndefined();
-    expect(settleAfterRestart(pending, '1.12.2', 'v1.12.9')).toMatchObject({ result: 'failed', failure: 'interrupted' });
+    expect(settleAfterRestart(pending, '1.12.2', { tag: 'v1.12.9', reason: 'could-not-read' }))
+      .toMatchObject({ result: 'failed', failure: 'interrupted' });
   });
 
   it('leaves a settled record alone', () => {

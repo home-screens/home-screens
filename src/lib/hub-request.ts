@@ -50,15 +50,33 @@ export interface PublicFetchInit extends RequestInit {
  */
 export async function publicFetch(url: string, options?: PublicFetchInit): Promise<Response> {
   const { timeoutMs = HUB_REQUEST_TIMEOUT_MS, ...init } = options ?? {};
+  let res: Response;
   try {
-    return await fetch(url, timeoutMs === null
+    res = await fetch(url, timeoutMs === null
       ? init
       : { ...init, signal: timeoutSignal(timeoutMs, init.signal, () => new HubUnreachableError()) });
   } catch (err) {
     if (init.signal?.aborted) throw err;
     throw new HubUnreachableError();
   }
+  if (res.status === STORAGE_REFUSED_STATUS && typeof window !== 'undefined') {
+    window.dispatchEvent(new Event(STORAGE_REFUSED_EVENT));
+  }
+  return res;
 }
+
+/**
+ * The status a write answers with when the hub cannot save anything at all
+ * (`storageRefusal`: no permission to write, or no room left).
+ */
+export const STORAGE_REFUSED_STATUS = 507;
+
+/**
+ * Sent on the window when a request comes back with `STORAGE_REFUSED_STATUS`,
+ * so the page's storage notice asks the hub again now, beside the refused
+ * write, instead of at its next poll a minute later.
+ */
+export const STORAGE_REFUSED_EVENT = 'hs:storage-refused';
 
 /**
  * What a surface shows for a request that failed: its own sentence for a hub

@@ -21,7 +21,7 @@ import { spawn } from 'child_process';
 import os from 'os';
 import { promises as fs } from 'fs';
 import { withAuth } from '@/lib/api-utils';
-import { getInstallType } from '@/lib/host-capabilities';
+import { getHostCapabilities, getInstallType } from '@/lib/host-capabilities';
 import { serverLogTail } from '@/lib/server-log-tail';
 import { toWebStream } from '@/lib/web-stream';
 import { readConfig } from '@/lib/config';
@@ -37,7 +37,9 @@ import { readAutoUpdateState } from '@/lib/auto-update-state';
 import { readAutoBackupState } from '@/lib/auto-backup-state';
 import { readAutoBackupSecrets } from '@/lib/auto-backup-secrets';
 import { readFailedUpdate } from '@/lib/upgrade-failed-state';
-import { classifyVersion, parseUpdateChannel } from '@/lib/semver';
+import { getStorageStatus, type StorageStatus } from '@/lib/storage-health';
+import { summarizeLogErrors } from '@/lib/diagnostics-errors';
+import { checkedUpdateChannel, classifyVersion, parseUpdateChannel } from '@/lib/semver';
 import {
   clearConsoleLog,
   enqueueCommand,
@@ -155,16 +157,6 @@ function journalctl(args: string[]): Promise<string> {
       }
     });
   });
-}
-
-/** Scrape ERROR/WARN/uncaught/unhandled lines from the journal text. */
-function grepErrors(journal: string): string {
-  const lines = journal.split('\n');
-  const matches = lines.filter((l) => /\b(ERROR|WARN|uncaught|unhandled)\b/i.test(l));
-  if (matches.length === 0) {
-    return `No ERROR/WARN lines in last ${JOURNAL_LINES} journal entries.\n`;
-  }
-  return matches.slice(-200).join('\n') + '\n';
 }
 
 /**
@@ -342,13 +334,25 @@ export const GET = withAuth(async (request) => {
     ? journal.slice(-JOURNAL_MAX_BYTES)
     : journal;
 
+  const capabilities = getHostCapabilities();
+  // Stated in the summary whatever the log kept: the same check /api/health makes.
+  const storage = await getStorageStatus().catch((): StorageStatus => 'ok');
   const stream = composeDiagnosticsBundle({
     meta: {
       version: packageVersion,
       // A report from a test build reads differently from one on a release,
       // and the reporter's channel says whether they chose to be there.
       buildChannel: classifyVersion(packageVersion),
-      updateChannel: parseUpdateChannel(config.settings?.updateChannel),
+      // The channel the update check really looks in, as Settings shows it:
+      // an install that cannot update itself follows its image's own kind,
+      // whatever a restored setting says.
+      updateChannel: checkedUpdateChannel(
+        parseUpdateChannel(config.settings?.updateChannel),
+        packageVersion,
+        capabilities.selfUpdate,
+      ),
+      install: capabilities.install,
+      selfUpdate: capabilities.selfUpdate,
       build: buildInfo,
       generatedAt: new Date().toISOString(),
       node: process.version,
@@ -368,7 +372,7 @@ export const GET = withAuth(async (request) => {
     // "Why did my wall not update overnight" is answered here.
     // "Why did my backup not run" too. The record holds no password.
     updates: { autoUpdate, failedUpdate, autoBackup, autoBackupDestination },
-    errorsSummary: grepErrors(journalText),
+    errorsSummary: summarizeLogErrors(journalText, storage, JOURNAL_LINES),
   });
 
   const ts = new Date().toISOString().replace(/[:.]/g, '-');

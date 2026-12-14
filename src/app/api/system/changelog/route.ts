@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import type { NextRequest } from 'next/server';
-import { getChannelReleases, GITHUB_REPO, releasePageUrl } from '@/lib/version';
+import { getChannelReleases, GITHUB_API_BASE, GITHUB_REPO, releasePageUrl } from '@/lib/version';
 import type { ChangelogRelease } from '@/lib/version';
 import { channelIncludes, parseUpdateChannel } from '@/lib/semver';
 import { fetchWithTimeout, withAuth } from '@/lib/api-utils';
@@ -34,9 +34,11 @@ export const GET = withAuth(async (request: NextRequest) => {
     // Fall through to the tags listing
   }
 
-  // Fallback: bare tags, which exist even when no release was ever published
+  // Fallback: bare tags, which exist even when no release was ever published.
+  // Asked of the same GitHub as the releases, so a rig standing in for it
+  // answers this too.
   const tagsRes = await fetchWithTimeout(
-    `https://api.github.com/repos/${GITHUB_REPO}/tags?per_page=30`,
+    `${GITHUB_API_BASE}/repos/${GITHUB_REPO}/tags?per_page=30`,
     {
       headers: { Accept: 'application/vnd.github.v3+json' },
       next: { revalidate: 3600 },

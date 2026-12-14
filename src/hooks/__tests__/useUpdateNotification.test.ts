@@ -442,4 +442,27 @@ describe('useUpdateNotification', () => {
     // latestTag has "v" prefix
     expect(result.current.latestTag).toBe('v1.6.0');
   });
+
+  it('says whether the hub can install the update itself', async () => {
+    const docker = makeFetchMock({
+      '/api/system/version': {
+        ...VERSION_UPDATE_AVAILABLE,
+        capabilities: { install: 'docker', selfUpdate: false, restartApp: true, restartDevice: false, systemSettings: false, hubScreen: false },
+      },
+      '/api/system/update-notification': { lastDismissedVersion: null },
+    });
+    const inDocker = renderHook(() => useUpdateNotification({ enabled: true, fetchFn: docker }));
+    await waitFor(() => expect(inDocker.result.current.shouldShow).toBe(true));
+    expect(inDocker.result.current.canSelfUpdate).toBe(false);
+    expect(inDocker.result.current.currentVersion).toBe('1.5.0');
+
+    // A hub that does not say is a device, which installs its own updates.
+    const device = makeFetchMock({
+      '/api/system/version': VERSION_UPDATE_AVAILABLE,
+      '/api/system/update-notification': { lastDismissedVersion: null },
+    });
+    const onDevice = renderHook(() => useUpdateNotification({ enabled: true, fetchFn: device }));
+    await waitFor(() => expect(onDevice.result.current.shouldShow).toBe(true));
+    expect(onDevice.result.current.canSelfUpdate).toBe(true);
+  });
 });

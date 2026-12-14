@@ -142,7 +142,7 @@ const VERSION_RESTART_NEEDED = {
 /** finalize-deploy put the previous tree back after a release never started. */
 const VERSION_AFTER_FAILED_UPDATE = {
   ...VERSION_UP_TO_DATE,
-  lastFailedUpdate: { tag: 'v2.0.0', reason: 'did-not-start', at: '2026-09-18T10:00:00Z' },
+  lastFailedUpdate: { tag: 'v2.0.0', reason: 'did-not-start', wentBackTo: '1.2.3', at: '2026-09-18T10:00:00Z' },
 };
 
 const VERSION_UPDATE_AVAILABLE = {
@@ -853,7 +853,7 @@ test.describe('Defaults › System', () => {
     assertNoRealSystemCall(stubs);
   });
 
-  test('a required step is offered in place of the newest release, and blocked history rows say why', async ({ page, request }) => {
+  test('a required step is offered in place of the newest release, and history lists only older versions', async ({ page, request }) => {
     await putConfig(request, baseConfig());
     const stubs = await setupSystemStubs(page, { version: VERSION_STEP_REQUIRED });
 
@@ -870,17 +870,15 @@ test.describe('Defaults › System', () => {
     await expect(dialog.getByText('Update to v1.2.5?')).toBeVisible();
     await dialog.getByRole('button', { name: 'Cancel' }).click();
 
-    // The history list: the newest needs the step first, the old release
-    // cannot read the current settings, the step itself is installable.
-    await page.getByRole('button', { name: /Show all/ }).click();
+    // The history list goes back only: the step and the newest release are
+    // the banner's to offer, and the old release cannot read the current
+    // settings.
     const rows = page.locator('[data-field-id="system.rollback"] .font-mono');
-    await expect(rows).toHaveCount(4);
+    await expect(rows).toHaveText(['v1.2.3', 'v1.1.0']);
     const rowFor = (tag: string) => page.locator('[data-field-id="system.rollback"] > div > div', { hasText: tag });
-    await expect(rowFor('v2.0.0').getByText('Needs v1.2.5 first')).toBeVisible();
-    await expect(rowFor('v2.0.0').getByRole('button')).toHaveCount(0);
     await expect(rowFor('v1.1.0').getByText("Can't read your current settings")).toBeVisible();
     await expect(rowFor('v1.1.0').getByRole('button')).toHaveCount(0);
-    await expect(rowFor('v1.2.5').getByRole('button', { name: 'Go back to this' })).toBeVisible();
+    await expect(page.locator('[data-field-id="system.rollback"]').getByRole('button', { name: 'Go back to this' })).toHaveCount(0);
 
     assertNoRealSystemCall(stubs);
   });

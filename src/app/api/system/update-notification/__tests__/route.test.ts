@@ -143,10 +143,10 @@ describe('POST /api/system/update-notification', () => {
   it('clears the failed-update marker on clearFailedUpdate', async () => {
     const marker = path.join(tmpDir, 'data', 'upgrade-failed.json');
     await fs.mkdir(path.dirname(marker), { recursive: true });
-    await fs.writeFile(marker, JSON.stringify({ tag: 'v2.0.0', reason: 'did-not-start', at: '2026-09-18T10:00:00Z' }));
+    await fs.writeFile(marker, JSON.stringify({ tag: 'v2.0.0', reason: 'did-not-start', wentBackTo: '1.9.0', at: '2026-09-18T10:00:00Z' }));
 
     const { readFailedUpdate } = await import('@/lib/upgrade-failed-state');
-    expect(await readFailedUpdate()).toEqual({ tag: 'v2.0.0', reason: 'did-not-start', at: '2026-09-18T10:00:00Z' });
+    expect(await readFailedUpdate()).toEqual({ tag: 'v2.0.0', reason: 'did-not-start', wentBackTo: '1.9.0', at: '2026-09-18T10:00:00Z' });
 
     const res = await POST(makePostRequest({ action: 'clearFailedUpdate' }));
     expect(res.status).toBe(200);

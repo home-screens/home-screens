@@ -12,6 +12,7 @@ import type { ScreenConfiguration } from '@/types/config';
 import type { DisplayStatus } from '@/lib/display-commands';
 import type { HardwareStats, BrowserStats, ConsoleLogEntry } from '@/lib/hardware-stats';
 import type { UpdateChannel } from '@/lib/semver';
+import type { InstallType } from '@/lib/host-capabilities';
 import type { BuildInfo } from '@/lib/build-info';
 import type { AutoUpdateState } from '@/lib/auto-update-policy';
 import type { AutoBackupState } from './auto-backup-state';
@@ -21,8 +22,12 @@ export interface BundleMeta {
   version: string;
   /** Which channel the running build belongs to, by version shape. */
   buildChannel: UpdateChannel;
-  /** The channel the user has chosen for updates. */
+  /** The channel the update check looks in (`checkedUpdateChannel`). */
   updateChannel: UpdateChannel;
+  /** A Pi (or other device install) or the Docker image. */
+  install: InstallType;
+  /** False when updates are done outside the app (a Docker image is pulled anew). */
+  selfUpdate: boolean;
   /** Provenance stamped into the tarball by CI; null on git checkouts. */
   build: BuildInfo | null;
   generatedAt: string;
@@ -82,10 +87,17 @@ export interface BundleInput {
 
 function renderReadme(input: BundleInput): string {
   const displays = input.displays.map((d) => `- **${d.id}**`).join('\n');
+  const { buildChannel, updateChannel } = input.meta;
+  const updates = input.meta.selfUpdate
+    ? `updates from the ${updateChannel} channel`
+    : `does not update itself, checks the ${updateChannel} channel`;
+  const appLog = input.meta.install === 'docker'
+    ? 'the last 500 lines Home Screens printed since it started (Docker keeps no journal; the full log is `docker compose logs`)'
+    : 'last 500 systemd journal lines';
   return `# Home Screens diagnostics bundle
 
 Generated: ${input.meta.generatedAt}
-Version:   ${input.meta.version} (${input.meta.buildChannel} build, updates from the ${input.meta.updateChannel} channel)
+Version:   ${input.meta.version} (${buildChannel} build, ${updates})
 Build:     ${input.meta.build ? `${input.meta.build.sha.slice(0, 12)} at ${input.meta.build.builtAt}` : 'no build-info.json (git checkout or pre-stamp tarball)'}
 Platform:  ${input.meta.platform} (node ${input.meta.node}${input.meta.timeZoneData ? `, time zone data ${input.meta.timeZoneData}` : ''})
 
@@ -96,13 +108,13 @@ Platform:  ${input.meta.platform} (node ${input.meta.node}${input.meta.timeZoneD
 - \`secrets-status.json\`: which integration keys are configured (booleans only)
 - \`system-stats.json\`: snapshot from GET /api/system/stats
 - \`displays/<id>/\`: per-display status, hw stats, browser stats, console log
-- \`logs/journalctl-home-screens.log\`: last 500 systemd journal lines
+- \`logs/journalctl-home-screens.log\`: ${appLog}
 - \`logs/kiosk-check.txt\`: whether this computer's own screen is showing Home Screens, and which part is missing when it is not. Read this first for a black screen: the service can be healthy while the screen shows nothing
 - \`logs/journalctl-kiosk.log\`: what the screen's own scripts logged (screen settings, panel power, display updates, the kiosk check)
 - \`plugins.json\`: installed plugin manifests
 - \`telemetry-recent.json\`: recent anonymous telemetry
 - \`updates.json\`: last automatic update run, the last update that was undone, the automatic backup record, and the kind of storage folder it sends to (never its address or sign-in)
-- \`errors-summary.txt\`: ERROR/WARN grep of journalctl
+- \`errors-summary.txt\`: any storage problem first (a data folder that refuses, a full disk, a password file that will not open), then the ERROR/WARN lines and refused saves from \`logs/journalctl-home-screens.log\`
 
 Displays included:
 ${displays}

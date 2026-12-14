@@ -63,13 +63,23 @@ export function errorResponse(
   // so, in words the surface can translate, instead of "try again".
   const storage = storageRefusal(error);
   if (storage) {
-    log.error(fallbackMessage, error);
+    logStorageRefusal(fallbackMessage, error);
     return refusalResponse(storage);
   }
   // A failed command's stderr says more than Node's "Command failed: ..." line.
   const detail = execStderr(error) ?? (error instanceof Error ? error.message : undefined);
   log.error(fallbackMessage, error);
   return NextResponse.json({ error: fallbackMessage, detail }, { status });
+}
+
+/**
+ * A folder that refuses or a full disk lasts until someone fixes it, and
+ * every write meets it on the way: one line each (Node's message names the
+ * code and the file), so a stack trace per refused save does not push what
+ * is wrong out of the log the diagnostics bundle carries.
+ */
+function logStorageRefusal(fallbackMessage: string, error: unknown): void {
+  log.warn(fallbackMessage, error instanceof Error ? error.message : String(error));
 }
 
 /**
@@ -123,7 +133,9 @@ export function publicErrorResponse(
   fallbackMessage: string,
   status = 500,
 ): NextResponse {
-  log.error(fallbackMessage, error);
+  const storage = storageRefusal(error);
+  if (storage) logStorageRefusal(fallbackMessage, error);
+  else log.error(fallbackMessage, error);
   if (isFamilyDataError(error)) {
     // The family error's own sentence can name a file, and a refusal's extra
     // fields can carry the roster, so an anonymous caller gets neither.
@@ -137,7 +149,6 @@ export function publicErrorResponse(
     return NextResponse.json({ error: error.message, code: error.code, ...(error.params ? { params: error.params } : {}) }, { status: error.status });
   }
   // The refusal's own sentence names no path, so it is safe here too.
-  const storage = storageRefusal(error);
   if (storage) return NextResponse.json({ error: storage.message, code: storage.code }, { status: storage.status });
   return NextResponse.json({ error: fallbackMessage }, { status });
 }

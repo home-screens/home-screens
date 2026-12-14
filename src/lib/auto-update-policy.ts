@@ -52,6 +52,11 @@ export type AutoUpdateFailure =
   | 'needs-password'
   /** The new version never answered and `finalize-deploy` put the old one back. */
   | 'did-not-start'
+  /**
+   * The new version answered but could not read something of the saved data
+   * the old one could, and `finalize-deploy` put the old one back.
+   */
+  | 'could-not-read'
   /** The process stopped mid-install (power cut, manual restart). */
   | 'interrupted'
   /** Anything else before the restart: download, disk, checksum. */
@@ -78,7 +83,8 @@ export interface AutoUpdateState {
   /** The raw error, for the diagnostics bundle. Never shown as is. */
   error?: string;
   /**
-   * Versions that did not start on this device, newest first. Kept apart from
+   * Versions that were put back on this device (they did not start, or could
+   * not read the saved data), newest first. Kept apart from
    * the run above and carried into every later record, because the run itself
    * is replaced nightly: one offline night used to be enough to forget a
    * broken release and install it all over again. The rollback marker says
@@ -91,6 +97,12 @@ export interface AutoUpdateState {
    * (see `settleAfterRestart`).
    */
   pending?: boolean;
+  /**
+   * For an install that was put back: the version it went back to, without
+   * a "v". The record outlives a later update, so "went back to" cannot be
+   * read off whatever runs by then.
+   */
+  wentBackTo?: string;
 }
 
 /** How many failed versions a device remembers. Older ones are off its channel. */
@@ -237,7 +249,7 @@ export function decideAutoUpdate(input: AutoUpdateDecisionInput): AutoUpdateDeci
   if (!info.updateAvailable) return { action: 'skip', reason: 'up-to-date' };
   const tag = `v${info.latest}`;
   if (info.isDowngrade) return { action: 'skip', reason: 'step-back', tag };
-  if (input.failedTags.some((failed) => versionOfTag(failed) === info.latest)) {
+  if (failedBefore(info.latest, input.failedTags)) {
     return { action: 'skip', reason: 'failed-before', tag };
   }
   if (!input.hasTarball) return { action: 'skip', reason: 'no-download', tag };
@@ -254,35 +266,73 @@ export function blockedTags(marker: { tag: string } | null, state: AutoUpdateSta
   return rememberFailedTag(state?.failedTags, marker?.tag);
 }
 
+/**
+ * Whether `version` (no "v") is one this device had to put back, going by
+ * `blockedTags`: what the automatic update leaves alone, and what the System
+ * page does not offer as a plain update.
+ */
+export function failedBefore(version: string, failedTags: readonly string[]): boolean {
+  return failedTags.some((failed) => versionOfTag(failed) === version);
+}
+
 /** `tags` with `tag` in front, deduplicated by version and capped. */
 function rememberFailedTag(tags: readonly string[] | undefined, tag: string | undefined): string[] {
   const kept = (tags ?? []).filter((known) => !tag || versionOfTag(known) !== versionOfTag(tag));
   return [...(tag ? [tag] : []), ...kept].slice(0, REMEMBERED_FAILURES);
 }
 
+/** Why `finalize-deploy` put the previous version back. */
+export type RollbackFailure = Extract<AutoUpdateFailure, 'did-not-start' | 'could-not-read'>;
+
+/**
+ * What the rollback marker's `reason` says went wrong. A reason this release
+ * does not know, an older script's included, reads as the version not
+ * starting, which is all a rollback used to mean.
+ */
+export function rollbackFailure(reason: string | null | undefined): RollbackFailure {
+  return reason === 'could-not-read' ? 'could-not-read' : 'did-not-start';
+}
+
+/**
+ * Whether the rollback marker still describes the version running now. It
+ * outlives a later update (it is copied with the data, and it is how the
+ * automatic update knows to leave that version alone), but "went back to"
+ * is only true on the version it put back. A marker from an older script
+ * does not name that version, so it stands until the version it could not
+ * install is the one running.
+ */
+export function rollbackStillShown(
+  marker: { tag: string; wentBackTo?: string | null } | null,
+  currentVersion: string,
+): boolean {
+  if (!marker) return false;
+  if (marker.wentBackTo) return marker.wentBackTo === currentVersion;
+  return versionOfTag(marker.tag) !== currentVersion;
+}
+
 /**
  * Settle a record left `pending` by an install, from the process that starts
  * next. Running the version it installed means it worked. Anything else means
- * it did not: the rollback's marker naming the same version says the new one
- * never started; no marker means the install was cut off. Null when there is
- * nothing to settle.
+ * it did not: the rollback's marker naming the same version says why the new
+ * one was put back; no marker means the install was cut off. Null when there
+ * is nothing to settle.
  */
 export function settleAfterRestart(
   state: AutoUpdateState | null,
   currentVersion: string,
-  markerTag: string | null,
+  marker: { tag: string; reason?: string; wentBackTo?: string | null } | null,
 ): AutoUpdateState | null {
   if (!state?.pending || !state.tag) return null;
   const { pending: _pending, ...rest } = state;
   if (versionOfTag(state.tag) === currentVersion) return { ...rest, result: 'installed' };
-  const failure: AutoUpdateFailure = markerTag !== null && versionOfTag(markerTag) === versionOfTag(state.tag)
-    ? 'did-not-start'
+  const failure: AutoUpdateFailure = marker !== null && versionOfTag(marker.tag) === versionOfTag(state.tag)
+    ? rollbackFailure(marker.reason)
     : 'interrupted';
-  // A version that never started is remembered for good; one that was cut off
+  // A version that was put back is remembered for good; one that was cut off
   // (a power cut mid-install) is worth another try tomorrow.
-  const remembered = failure === 'did-not-start'
-    ? { failedTags: rememberFailedTag(state.failedTags, state.tag) }
-    : {};
+  const remembered = failure === 'interrupted'
+    ? {}
+    : { failedTags: rememberFailedTag(state.failedTags, state.tag), wentBackTo: marker?.wentBackTo || currentVersion };
   return { ...rest, ...remembered, result: 'failed', failure };
 }
 
