@@ -98,7 +98,7 @@
   "settings-automation": {
     "width": 1600,
     "height": 1000,
-    "alt": "The Automation page with its Profiles, Rules and Shared state tabs.",
+    "alt": "The Automation page with its Profiles, Rules and Live values tabs.",
     "viewport": "1440x900"
   },
   "settings-security": {

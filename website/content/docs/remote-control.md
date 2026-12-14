@@ -40,7 +40,7 @@ Until you set one, anyone on your Wi-Fi can open the family remote and the edito
 
 ## The family remote
 
-Eight tabs along the bottom: **Control**, **Timers**, **Chores**, **Lists**, **Calendar**, **Notes**, **Meals** and **Photos**. Chores, Lists, Notes, Meals and Photos come alive once the matching module is on a screen; until then they explain what to add. Calendar works from the start.
+Eight tabs along the bottom: **Control**, **Timers**, **Chores**, **Lists**, **Calendar**, **Notes**, **Meals** and **Photos**. Chores, Notes, Meals and Photos come alive once the matching module is on a screen; until then they explain what to add. Calendar and Lists work from the start: a list made on the phone says **Only on phones** until a To-Do List module shows it.
 
 ### Control the wall
 
@@ -98,7 +98,7 @@ Two banners can appear above the Control tab: a reminder when you have not backe
 
 The kids' page shows the same **Today** list, with the family's names across the top, and a trimmed **Rewards** view with just **Redeem** and **History**. It remembers which name was picked last time on that device, otherwise it opens on the first person with chores today. A **Yesterday** toggle lets a child look back a day, but yesterday cannot be changed from here. Un-checking takes a press-and-hold, so a stray tap cannot undo a sibling's work.
 
-It stays open even when a password is set, so a bookmark on a tablet just works. That also means anyone on your Wi-Fi could open it, which is worth knowing before you hand out the Wi-Fi password.
+It stays open even when a password is set, so a bookmark on a tablet just works. That also means anyone on your Wi-Fi could open it, which is worth knowing before you hand out the Wi-Fi password. Nothing on it leads to the family remote or the editor, and added to a child's home screen it stays on the kids' page. If the hub can't save anything (a full card, say), a line at the top tells the child their ticks can't be saved and to ask a grown-up.
 
 ---
 

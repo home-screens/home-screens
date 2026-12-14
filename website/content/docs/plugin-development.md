@@ -233,7 +233,7 @@ If you want off a beta, the **Updates** tab shows a **Go back to stable** row fo
 If the tarball is already on your computer, click **Install from file…** in the plugin browser's Browse tab and choose it (or drop it on the window). Nothing needs to be hosted anywhere.
 
 - The hub opens the file first and shows the plugin's name, version, permissions, required keys and SHA-256. Nothing is installed until you press **Install**.
-- It accepts a `.tgz` or `.tar.gz` of at most 50 MB and runs the same extract and validate checks as every other install. A file that fails them is refused with the reason (a missing `manifest.json`, a missing `dist/bundle.js`, an invalid manifest).
+- It accepts a `.tgz` or `.tar.gz` of at most 50 MB and runs the same extract and validate checks as every other install. A file that fails them is refused. With **Show advanced options** on (Settings > System & updates), the refusal also gives the hub's reason in English (a missing `manifest.json`, a missing `dist/bundle.js`, an invalid manifest); without it, only the plain sentence in the household's language shows.
 - The plugin shows an **External** pill in the Installed tab. Its **Upload a newer file** button takes the next build; settings, saved keys and connected accounts are kept.
 - An update can be the same version again, which is the quick way to test a rebuilt bundle on a real kiosk without bumping the version. A file that holds a different plugin is refused.
 - A plugin installed from a URL can be updated from a file too (**Use a file instead** in its update window); the stored URL is kept.
@@ -675,6 +675,14 @@ The `secretInjections` object supports two targets:
 
 For example, if a plugin declares a secret with key `api_key` and the user has configured it to `"sk-abc123"`, then `"Bearer {{api_key}}"` resolves to `"Bearer sk-abc123"` on the server. The raw secret value never reaches the client.
 
+A placeholder whose secret is not saved yet (a fresh install, or a backup restored without its keys) is not sent upstream. The proxy answers HTTP 409 and names the key:
+
+```json
+{ "error": "secret_missing", "key": "api_key", "message": "A key this plugin needs isn't saved yet. Add it in the plugin's settings in the editor." }
+```
+
+Show this as "add the key in the editor" rather than as a connection error; asking again changes nothing until the key is saved.
+
 ### Proxy Constraints
 
 - **Domain allowlist**: the proxy only forwards requests to domains declared in the manifest's `allowedDomains`. Wildcard prefixes are supported (e.g., `*.example.com` matches `api.example.com`).
@@ -1023,7 +1031,7 @@ Only `http` and `https` schemes are permitted, and every address the hostname re
 }
 ```
 
-The `"*"` wildcard in `allowedDomains` is treated as "any LAN host" and **requires** the `localNetwork` permission, the proxy returns HTTP 403 otherwise. Plugins without `localNetwork` can still use specific public-domain entries in `allowedDomains` as before; the strict SSRF check applies to those.
+The `"*"` wildcard in `allowedDomains` is treated as "any LAN host" and **requires** the `localNetwork` permission, the proxy returns HTTP 403 otherwise. Plugins without `localNetwork` can still use specific public-domain entries in `allowedDomains` as before; the strict SSRF check applies to those. Listing a home-network address in `allowedDomains` does not stand in for the permission: without `localNetwork` the request is refused with HTTP 403 and a message saying the address is on the home network and needs the `localNetwork` permission.
 
 ### Secret Isolation
 

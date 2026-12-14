@@ -245,7 +245,7 @@ It takes the [Home Assistant plugin](/docs/plugins) running on your displays, pl
 2. In the editor, select a module, open its **Conditions** section, and turn on **Show only when conditions match**.
 3. Add a condition on the key `plugin:home-assistant:input_select.display_mode` and pick what each mode should show or hide.
 
-You don't need to configure the plugin to publish the mode. The moment a condition anywhere references that key, the plugin starts sending it along, and the condition shows what the display sees right now next to **On the display now**. **Settings > Automation > Shared state** lists every value.
+You don't need to configure the plugin to publish the mode. The moment a condition anywhere references that key, the plugin starts sending it along, and the condition shows what the display sees right now next to **On the display now**. **Settings > Automation > Live values** lists every value.
 
 Some starting recipes:
 

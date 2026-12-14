@@ -115,7 +115,7 @@ If something on a screen points at a file that is no longer in the library, the 
 
 A file that is in use cannot be deleted, but it can be **replaced**: the swap button on its tile (or Replace in the viewer) takes a new file of the same type and puts it in place under the same name, so every screen and module that shows it keeps working and picks up the new picture on its next paint.
 
-Folders are managed here too: **New folder** makes one (inside the folder you are looking at, or at the top level), and a folder you have opened offers **Rename** and **Delete folder**. Only an empty folder can be deleted. Tick files and pick **Move to** to move them into another folder. Renaming a folder or moving files updates every screen, day rule, module and slideshow that pointed at them, so nothing on the wall goes blank. Use the search box to find a file by name, the sort menu to order by name, newest or largest, **Select all** to tick everything in view, and shift-click to tick a range.
+Folders are managed here too: **New folder** makes one (inside the folder you are looking at, or in the **Main folder**), and a folder you have opened offers **Rename** and **Delete folder**. Only an empty folder can be deleted. Tick files and pick **Move to** to move them into another folder. Renaming a folder or moving files updates every screen, day rule, module and slideshow that pointed at them, so nothing on the wall goes blank. Use the search box to find a file by name, the sort menu to order by name, newest or largest, **Select all** to tick everything in view, and shift-click to tick a range.
 
 Deleting happens here, one file at a time from the trash button on its tile, or many at once by ticking their boxes. The Pictures & videos window's **Pictures & videos** tab and the phone's **Photos** tab answer to the same rule: files a screen depends on stay put, and so does a slideshow's last picture, and they say why.
 
@@ -397,6 +397,8 @@ While a rotation is on it replaces whatever fixed picture the screen had; that p
 | GIF | `.gif` | `image/gif` |
 | AVIF | `.avif` | `image/avif` |
 | SVG | `.svg` (needs a `viewBox`, or a width and height) | `image/svg+xml` |
+
+The hub looks inside each file as well as at its name. A file named `.jpg` that is really something else, such as a HEIC photo renamed by hand or a web page saved as a picture, is turned away with the reason. A picture saved under another picture format's ending, such as a WebP named `.jpg`, is still taken, because the wall shows it all the same.
 
 ### Recommended dimensions
 

@@ -36,7 +36,7 @@ A few endpoints are open at every level on purpose, and each one says so where i
 {"ok":true,"version":"1.15.0","build":"Xb2kQ7pL0sR4","schema":23,"uptime":864,"install":"device","storage":"ok"}
 ```
 
-`uptime` is seconds since the hub started, `schema` is the newest settings format this release can read, `install` is `docker` when the hub runs from the Docker image and `device` otherwise, and `storage` is `ok` unless something is wrong with where the hub keeps its data: `cannot-write` when its data folder refuses, `full` when there is no room left, `newer-data` when the settings were saved by a newer version than this one (it shows them but will not change them), and `not-kept` when a Docker container was started without a data folder. Home Screens uses this route itself: an update is only kept once the new version answers here, and a display-only Pi checks it before showing the connecting screen. It is also the first thing to try when a display is blank, see [Troubleshooting](/docs/troubleshooting#is-the-hub-running).
+`uptime` is seconds since the hub started, `schema` is the newest settings format this release can read, `install` is `docker` when the hub runs from the Docker image and `device` otherwise, and `storage` is `ok` unless something is wrong with where the hub keeps its data: `cannot-write` when its data folder refuses, `full` when there is no room left, `password-unreadable` when it cannot open the file that keeps its password (nobody can sign in until the password reset command puts it right, see [Security](/docs/editor#security)), `newer-data` when the settings were saved by a newer version than this one (it shows them but will not change them), and `not-kept` when a Docker container was started without a data folder. Home Screens uses this route itself: an update is only kept once the new version answers here, and a display-only Pi checks it before showing the connecting screen. It is also the first thing to try when a display is blank, see [Troubleshooting](/docs/troubleshooting#is-the-hub-running).
 
 ### Can the hub read its data?
 
@@ -720,6 +720,8 @@ Every list, with any due repeat applied. Display access.
 
 `repeat` is `never`, `daily` or `weekly`: a repeating list unticks every item at the start of each day, or each week on `repeatDay` (`0` is Sunday, `6` Saturday), in the household's time zone. A ticked item is dropped 30 days after it was ticked.
 
+`?onWall=1` adds `"onWall": { "all": false, "ids": ["3f0c…"] }`, the lists a wall shows: `all` is true while a Board view is on some screen, and `ids` names the lists a To-Do List module shows and the one a meal planner's grocery list shows for **Other things to buy**. The phone's **On the wall** line reads it.
+
 ### POST /api/todo/lists
 
 Creates a list. Requires a valid session. **Body:** `{ "name": "Shopping", "color": "#22c55e", "repeat": "weekly", "repeatDay": 6 }`; only `name` is required. **Response:** `{ "lists": [...], "created": { ... } }`, `created` being the new list.
@@ -730,7 +732,7 @@ Renames, recolours or changes the repeat (`name`, `color`, `repeat`, `repeatDay`
 
 ### DELETE /api/todo/lists/:listId
 
-Removes the list and everything on it. First the hub saves a backup among its automatic backups (no pictures, not sent to the storage folder), whether or not automatic backups are on, unless one was saved in the last ten minutes. When another backup is running, the hub waits up to a minute for it and lets its copy count. The delete goes ahead even if no backup can be saved. `PUT /api/family` with a non-empty `removedIds`, and a `PUT /api/family/groups` that drops a group, do the same. Requires a valid session.
+Removes the list and everything on it. First the hub saves a backup among its automatic backups (no pictures, not sent to the storage folder), whether or not automatic backups are on, unless one was saved in the last ten minutes and nothing but removals has been saved since. When another backup is running, the hub waits up to a minute for it and lets its copy count. The delete goes ahead even if no backup can be saved. `PUT /api/family` with a non-empty `removedIds`, and a `PUT /api/family/groups` that drops a group, do the same. Requires a valid session.
 
 ### POST /api/todo/lists/:listId/items
 
@@ -1258,7 +1260,7 @@ A restore body is capped at 100 MB, room for a full icon library. The config ins
 
 To restore a backup the hub saved by itself, post `{ "_auto": "<name>" }` instead of a bundle, with a name from `GET /api/backup/auto`. A JSON copy and a zip copy (pictures included) restore exactly as an uploaded one does, and the copy is never removed afterwards. Add `"_useSavedPassword": true` to unlock its keys with the backup password saved on the hub, which never leaves it; `"_passphrase"` and `"_withoutKeys": true` work as they do for a bundle. A name that is not an automatic backup's returns `400` and touches nothing.
 
-A zip backup from a computer goes up first through [`POST /api/backup/upload`](#post-api-backup-upload), then restores with `{ "_archive": "<id>" }` in place of a bundle; `_passphrase` and `_withoutKeys` work the same way. An id that is no longer staged returns `400` ("That backup is no longer on the hub. Pick the file again."). The staged zip is removed once the restore is over, whatever the outcome. A zip restore's answer also carries `pictures`: `{ "added", "replaced", "kept", "skipped", "failed" }`, where `skipped` counts zip entries that are not library pictures, and `failed` ones written but not moved into place. A picture already on the hub with the same name is kept when it is the same size and replaced when it is not; nothing is removed.
+A zip backup from a computer goes up first through [`POST /api/backup/upload`](#post-api-backup-upload), then restores with `{ "_archive": "<id>" }` in place of a bundle; `_passphrase` and `_withoutKeys` work the same way. An id that is no longer staged returns `400` ("That backup is no longer on the hub. Pick the file again."). The staged zip is removed once the restore is over, whatever the outcome, except a refusal about its saved keys (`passphrase_required`, `bad_passphrase`, `invalid_credentials`): the same id can then be posted again with the password or with `_withoutKeys`, and a zip nobody comes back for is removed after 15 minutes. A zip restore's answer also carries `pictures`: `{ "added", "replaced", "kept", "skipped", "failed" }`, where `skipped` counts zip entries that are not library pictures, and `failed` ones written but not moved into place. A picture already on the hub with the same name is kept when it is the same size and replaced when it is not; nothing is removed.
 
 ### POST /api/backup/upload
 
@@ -1291,17 +1293,18 @@ Returns when you last took a backup and when you last dismissed the reminder abo
 {
   "lastBackupDate": "2026-03-08T12:00:00.000Z",
   "lastDismissedDate": null,
+  "reminderStartedDate": "2026-03-01T10:00:00.000Z",
   "auto": { "enabled": true, "failed": null, "failedAt": null, "offsiteAt": "2026-03-08T09:00:04.000Z" }
 }
 ```
 
-The two dates are `null` until the corresponding thing has happened. `auto.failed` is `"backup"` when the last automatic backup did not work, `"offsite"` when it was saved but could not be sent to the storage folder, and `null` otherwise; `failedAt` is when. `offsiteAt` is the last time a copy left the hub, sent to the storage folder or fetched through the download link. A copy that never leaves the hub does not count as a backup for the reminder.
+`lastBackupDate` is set only by downloading a backup (`GET /api/backup`), and both it and `lastDismissedDate` are `null` until that has happened. `reminderStartedDate`, present once the reminder has started counting on a hub with no backup yet, is what it counts from until there is one; it is never a backup. `auto.failed` is `"backup"` when the last automatic backup did not work, `"offsite"` when it was saved but could not be sent to the storage folder, and `null` otherwise; `failedAt` is when. `offsiteAt` is the last time a copy left the hub, sent to the storage folder or fetched through the download link. A copy that never leaves the hub does not count as a backup for the reminder.
 
 ### POST /api/backup/reminder
 
-Updates that state. Display access.
+Updates that state. Requires a valid session, so a wall cannot put the reminder off.
 
-**Body:** `{ "action": "dismiss" }` to put the reminder off, or `{ "action": "backed-up" }` to record that a backup was taken (which also clears the dismissal). Any other `action` returns `400 { "error": "Invalid action" }`.
+**Body:** `{ "action": "dismiss" }` to put the reminder off, or `{ "action": "start-counting" }` to start it counting on a hub with no backup yet (a date it already has stands). Any other `action` returns `400 { "error": "Invalid action" }`.
 
 **Response:** the updated state, the same shape the `GET` returns.
 
@@ -1309,11 +1312,11 @@ Updates that state. Display access.
 
 Automatic backups (the `settings.autoBackup` setting decides when they run). Session required.
 
-GET answers the status: `lastOkAt`, `lastAttemptAt` and `lastError` (`"no-room"` or `"failed"`), `keysLeftOut` (`"no-backup-password"` or `"no-editor-password"`), `picturesLeftOut` (`{ "neededBytes": …, "freeBytes": … }`), `pluginsLeftOut` (names of plugins the last backup listed without their files because they did not fit or could not be read, or `null`), `offsite` (`lastOkAt`, `lastAttemptAt`, `lastError`, `pending`), `lastPulledAt`, `nextRun` (`{ "date": "2026-11-17", "time": "03:00" }` on the household's clock, `null` when off), `copies` (newest first: `name`, `bytes`, `savedAt`, `withKeys`, `withPictures`), and what is set up: `hasBackupPassword`, `destination` (`{ "kind": "webdav", "url": …, "username": … }` or `{ "kind": "smb", "host": …, "port"?: …, "share": …, "folder": …, "username": …, "domain"?: … }`), `hasLink`, `editorPasswordSet`. No password or link secret is ever in it.
+GET answers the status: `lastOkAt`, `lastAttemptAt` and `lastError` (`"no-room"` or `"failed"`), `keysLeftOut` (`"no-backup-password"` or `"no-editor-password"`), `picturesLeftOut` (`{ "neededBytes": …, "freeBytes": … }`), `pluginsLeftOut` (names of plugins the last backup listed without their files because they did not fit or could not be read, or `null`), `offsite` (`lastOkAt`, `lastAttemptAt`, `lastError`, `pending`), `lastPulledAt`, `nextRun` (`{ "date": "2026-11-17", "time": "03:00" }` on the household's clock, `null` when off), `copies` (newest first: `name`, `bytes`, `savedAt`, `withKeys`, `withPictures`, `beforeRemoval`), and what is set up: `hasBackupPassword`, `destination` (`{ "kind": "webdav", "url": …, "username": … }` or `{ "kind": "smb", "host": …, "port"?: …, "share": …, "folder": …, "username": …, "domain"?: … }`), `hasLink`, `editorPasswordSet`. No password or link secret is ever in it.
 
 POST saves one now and answers the same status once it has finished. A run already in flight, or an update being installed, returns `409` with `code` `"busy"` or `"updating"`. A run that fails is still a `200`; the status says why.
 
-Copies are named `home-screens-auto-backup-<date>-<time>.json` (`.zip` with pictures, `with-keys-` before the date when they carry keys) and kept in `data/auto-backups/`. Keys in a copy are always locked with the saved backup password.
+Copies are named `home-screens-auto-backup-<date>-<time>.json` (`.zip` with pictures, `with-keys-` before the date when they carry keys, and `before-removal-` before that for the copy saved just before a removal) and kept in `data/auto-backups/`. **Keep the last** counts only the scheduled and **Back up now** copies; a copy saved before a removal is kept for at least seven days, at most 30 of them, and after that while it is among the newest **Keep the last** of its kind. Keys in a copy are always locked with the saved backup password.
 
 ### PUT /api/backup/auto/secrets
 

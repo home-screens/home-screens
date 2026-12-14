@@ -599,7 +599,7 @@ const SHOTS: Shot[] = [
   },
   {
     name: 'settings-automation', scenario: 'family', viewport: DESKTOP, maxWidth: 1600,
-    alt: 'The Automation page with its Profiles, Rules and Shared state tabs.',
+    alt: 'The Automation page with its Profiles, Rules and Live values tabs.',
     run: async (page) => { await openSettings(page, 'automation'); },
   },
   {

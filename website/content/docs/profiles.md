@@ -93,7 +93,7 @@ Time windows use 24-hour format (`HH:mm`). You can specify:
 - **Until only**: active from midnight until that time
 - **Neither**: active all day on the selected days
 
-Either end can follow the sun in place of a clock time: pick **Sunrise** or **Sunset** under **From** or **Until** and the display works out that moment each day from the household's location (**Settings > Location & language**). Sunset to 22:00 shows something only after dark; sunset to sunrise covers the whole night. Without a location, or on a day the sun does not rise or set, a sun time counts as left empty. This works the same in a module's schedule, a screen's schedule and a time condition.
+Either end can follow the sun in place of a clock time: pick **Sunrise** or **Sunset** under **From** or **Until** and the display works out that moment each day from the household's location (**Settings > Location & language**). Sunset to 22:00 shows something only after dark; sunset to sunrise covers the whole night. A window like that means the same thing all year: it runs past midnight only if it would on every day of the year at home. So sunset to 06:00, sunset to 00:00 and 22:00 to sunrise run overnight, and so does sunrise to a time between 00:00 and 04:00, which means that night: sunrise to 01:00 shows until 01:00 the next morning. When the sun passes the clock time on some days of the year, the window keeps the order you wrote and does not show on those days: on a summer day when the sun sets after 22:00, sunset to 22:00 does not show at all, and 06:00 to sunrise does not show on a day the sun is up before 06:00. On such a day the schedule says "Not today" under **Hide during these hours instead**, and it warns you only when a window can never show. Without a location, or on a day the sun does not rise or set, a sun time counts as left empty. This works the same in a module's schedule, a screen's schedule and a time condition.
 
 Overnight windows are supported. If the start time is later than the end time (e.g. 22:00 to 06:00), the window wraps past midnight. The post-midnight portion uses the previous day's day-of-week for matching, so a Friday 22:00 to 06:00 schedule stays active through Saturday 06:00.
 
@@ -285,10 +285,13 @@ A display without a touchscreen can be worked from a small keyboard, a programma
 | **Up arrow**, **+** or the brightness-up key | A step brighter |
 | **Down arrow**, **-** or the brightness-down key | A step dimmer (it stops one step above black) |
 | **S** | Sleep |
-| **Escape** or the browser's Back key | Back from a screen that was opened |
+| **Escape** or the browser's Back key | Back from a screen that was opened, or closes a sheet |
+| **Tab**, then **Enter** or **Space** | Picks a button on the wall and presses it |
 | Any key | Wakes a sleeping or dimmed display |
 
-The key that wakes the display only wakes it; press again to do something. Holding an arrow down changes the screen once, and holding a brightness key keeps stepping. While a screen that was opened is up, the left and right keys go back, as a sideways flick does. Keys do nothing while a recipe card or another sheet is open on the wall, and a key typed into a box on the wall goes to the box.
+The key that wakes the display only wakes it; press again to do something. Holding an arrow down changes the screen once, and holding a brightness key keeps stepping. While a screen that was opened is up, the left and right keys go back, as a sideways flick does.
+
+While a recipe card, another sheet or the full-screen timer is open, the keys above wait, and Tab goes only round that sheet's own buttons. Escape or Back closes the sheet, or the "Time's up!" screen, and Enter or Space with no button picked closes "Time's up!" too. A button that has to be held down, such as a timer's Stop, is held with **Enter** or **Space** for as long as a finger would hold it, and a key still held when it acts presses nothing else. When a sheet has a box to type in, typing on the keyboard goes into the box, Backspace takes a letter off, and Enter does what the wall keyboard's Add or Done key does. Typing also lets go of a button picked with Tab, so Enter after typing always does that; to press a button with Enter or Space, pick it with Tab once you have finished typing. If a sheet for adding to a list closes before its words are added (Space on a picked Close, say), the words are back in the box when it opens again within ten minutes.
 
 A button pad that can be programmed (most three-button pads can) only needs each button set to one of the keys above. A remote may send keys of its own that are not in the table: its volume buttons, for example, do nothing here. The keys are fixed and cannot be changed in the editor.
 

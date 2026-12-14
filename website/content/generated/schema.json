@@ -4973,7 +4973,7 @@
             "text": "string"
           },
           "description": "Note text content",
-          "default": "Write something here..."
+          "default": "Write something here"
         },
         {
           "name": "noteColor",
@@ -5006,7 +5006,7 @@
             "kind": "string",
             "text": "string"
           },
-          "description": "Name to greet (e.g. \"Good morning, Taylor\")",
+          "description": "Name to greet (e.g. \"Good morning, Taylor\"). Leave it empty for the greeting alone (\"Good morning\").",
           "default": "Friend"
         },
         {
@@ -5370,7 +5370,7 @@
             "text": "string"
           },
           "description": "Label for the custom collection type",
-          "default": "Yard Waste"
+          "default": "Yard waste"
         },
         {
           "name": "highlightMode",
@@ -5928,7 +5928,7 @@
             "text": "string"
           },
           "description": "Text content (supports markdown when enabled)",
-          "default": "Hello, World!"
+          "default": "Hello, world!"
         },
         {
           "name": "alignment",

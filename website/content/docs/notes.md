@@ -31,7 +31,7 @@ You can write a note from a phone, or [from the editor](#4-write-notes-from-the-
 The **Write a note** bar sits above the tab bar. For a quick one, type it and press return: it goes straight on the wall, from whoever you last picked on this phone, for 1 day. For anything more, tap the **+** beside the bar. It opens the note sheet with what you typed already in it.
 
 - **Note**: up to 500 characters of plain text. The counter shows how many you have used.
-- **From**: who wrote it. Pick a person from your family under **Settings > Family**, or **Nobody** for a note from the whole house. Your phone remembers the last pick, so your next note is already from you, and so is a quick note from the bar. A note from nobody shows on the wall as from "Someone".
+- **From**: who wrote it. Pick a person from your family under **Settings > Family**, or **Someone** for a note from the whole house, which the wall shows as from "Someone" too. Your phone remembers the last pick, so your next note is already from you, and so is a quick note from the bar.
 - **Show for**: how long it stays on the wall. **12 hours**, **1 day** (the default), **3 days**, **1 week**, or **Keep**, which stays until you take it down. Good for the Wi-Fi password or the babysitter's number.
 - **Pin to top**: keeps the note above all the others, with a pin, in every view that has an order.
 - **Important**: shows the note in red on the wall, for the things nobody can miss.
@@ -65,7 +65,7 @@ On a touchscreen wall, a Notes module with **Draw on the wall** switched on has 
 
 1. Tap **Draw a note**. A page opens with six colours, a thin pen and a thick pen. Draw with a finger. Two people can draw at once, each finger makes its own line.
 2. **Undo** takes back one line at a time. **Start over** empties the page, and **Undo** brings it back if that was a mistake.
-3. Tap **Next**, tap who drew it (or **Nobody**), and pick how long it stays: **12 hours**, **1 day**, **3 days** or **1 week**.
+3. Tap **Next**, tap who drew it (or **Someone**), and pick how long it stays: **12 hours**, **1 day**, **3 days** or **1 week**.
 4. Tap **Put it on the board**. The wall says it is up and offers **Undo** for a few seconds. Undo takes it off the board and hands the page back: the button reads **Finish your drawing**, so you can fix it and put it up again.
 
 If the module has **Write on the wall** on too, the button reads **Leave a note** and the page has a **Draw / Write** switch at the top. See the next section.
@@ -87,7 +87,7 @@ On a touchscreen wall, a Notes module with **Write on the wall** switched on has
 
 1. Tap **Write a note** (or **Leave a note**, then **Write**). A box and the wall's keyboard open.
 2. Type the note, up to 200 letters. The first letter of a sentence is a capital by itself, and **123** has numbers and marks. Hold the delete key to take back several letters.
-3. Tap **Next**, tap who it is from (or **Nobody**), and pick how long it stays.
+3. Tap **Next**, tap who it is from (or **Someone**), and pick how long it stays.
 4. Tap **Put it on the board**. **Undo** takes it off again and keeps the words: the button reads **Finish your note**.
 
 Good to know:

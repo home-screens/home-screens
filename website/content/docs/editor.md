@@ -109,7 +109,7 @@ Select a module to open its settings in the **Property Panel** on the right. Rel
 The panel has two operating states:
 
 - **Module selected**: collapsible sections in this order: **Position & size**, **Style**, **Module settings** (the module's own options), then for plugins **Connection** and **Secrets**, then **Open a screen**, and finally **Visibility**, **Schedule**, and **Conditions**. A **Delete module** button sits at the bottom. The Background picker is hidden while a module is selected, so the panel stays focused on the module's own fields.
-- **No module selected**: the panel shows **Screen settings** (the screen's name and module count, then **On the wall now** or why it isn't on the wall right now, such as its schedule or the profile that is showing, then a rotation-duration override, and a schedule and conditions for the screen itself), followed by the Background picker for the current screen and **Background effects** (the shade and the picture adjustments, see the [Backgrounds guide](/docs/backgrounds#shading-a-background)). You can set rotation, screen schedules and conditions, and backgrounds without first dropping a module on the canvas.
+- **No module selected**: the panel shows **Screen settings** (the screen's name and module count, then **In the wall's rotation now** or why it isn't on the wall right now, such as its schedule or the profile that is showing, then a rotation-duration override, and a schedule and conditions for the screen itself), followed by the Background picker for the current screen and **Background effects** (the shade and the picture adjustments, see the [Backgrounds guide](/docs/backgrounds#shading-a-background)). You can set rotation, screen schedules and conditions, and backgrounds without first dropping a module on the canvas.
 
 The six full-screen modules (full-screen calendar, weather, news, chore chart, meal planner, and photo) always fill the whole screen, so they have no Position & size or Style sections at all. They sit in their own palette group, **Full-screen views**, and are framed on the canvas with a tinted border and their name.
 
@@ -258,7 +258,7 @@ Open the **Settings Panel** to configure system-wide options. Pages are grouped 
 
 - **Screen**: Screen (rotation, appearance, sleep, and alerts) and Location & language
 - **Content**: Weather, Calendar, Family, Meals, On your phone, API keys, Pictures & videos, and Your icons
-- **Automation**: Profiles, Rules, and Shared state (three tabs on one page)
+- **Automation**: Profiles, Rules, and Live values (three tabs on one page)
 - **Maintenance**: Security, Network, System & updates, Backups & data, and Status
 
 {% screenshot name="settings-screen" caption="Settings, with the four groups in the sidebar. The search box at the top finds any field by name." /%}
@@ -372,15 +372,15 @@ The page is in four parts:
 
 - **Save or restore a file**: **Save a backup** downloads everything, chores and meals included. Tick **Include my keys and connected accounts** to add them, and **Protect them with a password** to lock them inside the file ([details](/docs/configuration#backing-up-your-keys)). **Include your icons** adds the pictures your family added as icons; each computer and phone remembers the choice. **Pictures** picks **Leave them out**, **Only the ones your screens use** or **Everything in Pictures & videos**; a backup with pictures is saved as a zip file. **Restore from a file** puts a backup back; a locked backup asks for its password and offers **Restore without my keys**. **Backup reminder** is here too: **Remind me if I haven't backed up**, with **Remind after** a number of days.
 - **Automatic backups**: **Back up by itself** saves a backup on the hub every day, week or month at the **Time** you pick, keeps the last few (**Keep the last**), and can carry **Pictures** and your keys (locked with a backup password the hub keeps). **Back up now** saves one straight away. **Send a copy somewhere else** sends each one to a **Storage folder** (a network share on a NAS, Windows PC or Mac, or Nextcloud and other WebDAV storage) or offers a **Private download link** for a home server to fetch. **Backups on this hub** lists them with **Download**, **Restore** and **Delete** ([details](/docs/configuration#automatic-backups)).
-- **Earlier saves** keeps your screens and settings as they were before each of your last 20 saves in the editor. Press **Go back to this** beside one to return to it. Chores, lists, meals and pictures are not touched, and how things were is added to the list, so you can come back.
+- **Earlier saves** keeps your screens and settings as they were each time you start changing them in the editor. Changes less than ten minutes apart count as one, and the last 20 are kept, so a change can be undone days later. Press **Go back to this** beside one to return to it. Chores, lists, meals and pictures are not touched, and how things were is added to the list, so you can come back.
 - **Undo an update** lists the snapshots taken before every update, each with **Download** and **Restore**. Nothing to set up.
 - **Layouts and templates**: **Export layout** writes only screens and modules, with no personal data, and is the safe one to hand to someone else. **Import layout** brings one in as new screens. **Browse templates** starts a screen from a ready-made layout while keeping your settings.
 
 ### Status
 
-A live page: the display's state, current screen, browser (with a note when that browser is too old for the wall) and last check-in (a display that has gone quiet shows **Offline**, when it was last seen and on which screen, and what to check); **Storage** and **Memory**; **CPU & thermal** (Pi model, load, throttling and temperature, from the hub itself or a display's reporter); **Home Screens Data**; **Configuration** counts with a **Module breakdown**; **Integrations**, where a service that needs attention is marked and explained under the list, with a link to **Settings > API keys**; and **Saved data**, the display's cache, behind **Show details**. **CPU & thermal** is the first place to look if the display feels sluggish; it says whether the Pi is throttled by heat or a weak power supply. It also lists **Display programs**, the versions of the programs the wall runs, and under **Programs checked**, when Home Screens last looked for newer ones.
+A live page: the display's state, current screen, browser (with a note when that browser is too old for the wall) and last check-in (a display that has gone quiet shows **Offline**, when it was last seen and on which screen, and what to check; one whose wall has not checked in yet says so); **Storage** and **Memory**; **CPU & thermal** (Pi model, load, throttling and temperature, from the hub itself or a display's reporter); **Home Screens Data**; **Configuration** counts with a **Module breakdown**; and **Integrations**, where a service that needs attention is marked and explained under the list, with a link to **Settings > API keys**. **CPU & thermal** is the first place to look if the display feels sluggish; it says whether the Pi is throttled by heat or a weak power supply. It also lists **Display programs**, the versions of the programs the wall runs, and under **Programs checked**, when Home Screens last looked for newer ones.
 
-**Diagnostics bundle** exports a redacted archive for bug reports. **Anonymous telemetry** holds the **Send anonymous usage data** switch and **What we collect**, the list of exactly what is sent.
+Under **Getting help**, **Diagnostics bundle** saves the logs and settings in one file, with passwords and keys left out, for whoever is helping you or for a bug report. With **Show advanced options** on (under **System & updates**), the page also shows the technical readings: **Display hardware**, **Saved data** (the display's cache, behind **Show details**) and **Server** (the device's name, platform, Node.js version and uptime). **Anonymous telemetry** holds the **Send anonymous usage data** switch and **What we collect**, the list of exactly what is sent.
 
 ### System & updates
 
@@ -392,7 +392,7 @@ A live page: the display's state, current screen, browser (with a note when that
 - **Changelog**: **View changelog** for each release's notes.
 - **If an update caused trouble** lists earlier versions with **Go back to this** on each. Going back downloads that release again, so it needs an internet connection; older versions may not understand newer settings.
 - **If something seems stuck**: **Restart Home Screens** (a few seconds) and **Restart the whole device** (a minute or two).
-- **Advanced**: **Show advanced options** reveals the **Test builds** choice and the commit and branch under the version here, and the Developer tab in the Plugins panel.
+- **Advanced**: **Show advanced options** reveals the **Test builds** choice and the commit and branch under the version here, the Developer tab in the Plugins panel, and the hub's own reason when it refuses a plugin file.
 - **In Docker** the version carries a **Docker** tag, and a new version shows a notice with **How to update in Docker** instead of **Update now**. **Which updates to get**, **Automatic updates**, **If an update caused trouble** and **Restart the whole device** are left out; see [Running in Docker](/docs/docker).
 
 ### Automation
@@ -401,7 +401,7 @@ Three tabs on one page:
 
 - **Profiles**: named groups of screens that activate on a schedule or manually. See [Profiles](#profiles) below.
 - **Rules**: make a display react to live conditions instead of just the clock, for example jumping to a camera screen when a doorbell sensor fires. See the [Display Rules guide](/docs/profiles#display-rules).
-- **Shared state**: the values your installed plugins are publishing. **Watching** lists what this display is actively using; **Available** is a searchable catalogue of everything your plugins could share, grouped by plugin, whether or not anything uses it yet.
+- **Live values**: the values your installed plugins are publishing. **Watching** lists what this display is actively using; **Available** is a searchable catalogue of everything your plugins could share, grouped by plugin, whether or not anything uses it yet.
 
 ### Help & docs
 

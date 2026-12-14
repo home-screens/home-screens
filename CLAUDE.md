@@ -92,7 +92,7 @@ The Settings split into Defaults and Per display pages is described in `src/comp
 ### Data files (`data/`)
 Most files have a store in `src/lib/` named after them (`family.json` is `family-data.ts`, `chores.json` is `chore-data.ts`). What the names do not tell you:
 - `config.json` (`src/lib/config.ts`): queued read-modify-write through `updateConfigAtomic`; the editor edits a copy in `src/stores/editor-store.ts` and saves with `PUT /api/config`.
-- `earlier-saves/` (`src/lib/earlier-saves.ts`): the config as it was before each of the editor's last 20 saves (`PUT /api/config` only), one file each, named for when it was saved and how much is in it. In no backup; `/api/config/saves` lists them and goes back to one.
+- `earlier-saves/` (`src/lib/earlier-saves.ts`): the config as it was before each of the editor's last 20 stretches of editing (`PUT /api/config` only; saves less than ten minutes apart are one stretch, timed by `last-editor-save` beside them, and going back always keeps what it leaves), one file each, named for when it was saved and how much is in it. In no backup; `/api/config/saves` lists them and goes back to one.
 - `chore-completions.json` also holds bonus-chore grabs and put-backs; `rewards.json` holds rewards, balances and redemptions.
 - `meals.json`: one meal plan and its settings for `/remote` and every module instance, plus the family's meal ratings, one vote per person and recipe (rules in `src/lib/meal-ratings.ts`).
 - `todos.json`: a `todo` module points at a `listId` and never carries items; the only door is `/api/todo/lists*`.
@@ -112,7 +112,7 @@ Most files have a store in `src/lib/` named after them (`family.json` is `family
 
 Stores that take part in family changes or backup restore go through `src/lib/data-transaction.ts`, a reentrant per-root coordinator with a durable journal. Keep reference checks and their writes inside it, and make any new multi-file write path participate. The app is one process that serializes its own writes; there is no cross-process lock.
 
-A route that removes a person, a group or a list calls `saveCopyBeforeRemoval` (`src/lib/auto-backup-run.ts`) first, whether or not automatic backups are on; a new removal of family data does the same.
+A route that removes a person, a group or a list runs the removal through `saveCopyBeforeRemoval` (`src/lib/auto-backup-run.ts`), which saves a copy first whether or not automatic backups are on; a new removal of family data does the same.
 
 Every file that names a family member by id registers a `MemberReferenceDomain` in `src/lib/member-references/`: pure rules for what removing a person and restoring a backup mean for that file. Family deletion and restore walk that registry and nothing else, and `registry.test.ts` refuses a domain without a row exercising its policies. A new member-based store is added there before it ships.
 

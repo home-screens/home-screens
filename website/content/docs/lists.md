@@ -62,7 +62,7 @@ A **List** or **Compact** view that holds more than fits shows what fits and say
 
 **Add on the wall** is on for new To-Do modules (it sits under **Tap on the wall** in the module's settings). The **List**, **Compact** and **Board** views get an Add row under the list, named for the list (**Add to Shopping** on a list called Shopping, or just **Add** when the card's heading is hidden); on the Board each column has its own **Add**.
 
-Tap it and a sheet rises with the wall's own keyboard. Type one thing, tap **Add**, and the box empties for the next one; each thing added shows as a chip with **Undo** until you close the sheet. The first letter is a capital by itself, and **123** has numbers and the marks a list needs, for "Batteries (AA)".
+Tap it and a sheet rises with the wall's own keyboard. Type one thing, tap **Add**, and the box empties for the next one; each thing added shows as a chip with **Undo** until you close the sheet. The first letter is a capital by itself, and **123** has numbers and the marks a list needs, for "Batteries (AA)". Words still in the box when the sheet closes are not thrown away: for ten minutes they are back in the box the next time anyone opens Add for that list.
 
 A list keeps one of each thing, on the wall and on the phone alike. Typing something that is already on the list adds nothing and says so; typing something that was ticked off puts it back. Capitals and accents don't count, so "creme fraiche" finds "Crème fraîche" and the item keeps its own spelling. Danish æ, ø and å are letters of their own, so "Al" is not "Ål".
 

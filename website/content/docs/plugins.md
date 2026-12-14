@@ -71,7 +71,7 @@ Every backup from **Settings > Backups & data** carries your plugins and their s
 
 ## Values plugins share
 
-Some plugins publish live values, such as a door sensor or the current house mode from Home Assistant. Any module can hide or show itself based on those values through **Conditions** in its settings, and the **Shared state** tab under Settings > Automation lists everything your plugins are sharing. See [Conditions](/docs/editor#conditions).
+Some plugins publish live values, such as a door sensor or the current house mode from Home Assistant. Any module can hide or show itself based on those values through **Conditions** in its settings, and the **Live values** tab under Settings > Automation lists everything your plugins are sharing. See [Conditions](/docs/editor#conditions).
 
 ## Writing your own
 

@@ -354,13 +354,17 @@ Someone typed the wrong [grown-up code](/docs/chores#what-kids-can-and-cannot-do
    ```bash
    cd /opt/home-screens/current
    bash scripts/upgrade.sh preflight
+   bash scripts/upgrade.sh backup v1.8.0
    bash scripts/upgrade.sh download v1.8.0
+   bash scripts/upgrade.sh prepare-deploy
    sudo systemctl stop home-screens
    bash scripts/upgrade.sh deploy
+   cd /opt/home-screens/current
+   bash scripts/upgrade.sh setup-system
    sudo systemctl start home-screens
    bash scripts/upgrade.sh finalize-deploy
    ```
-   Replace `v1.8.0` with the version you want. As a last resort, re-run the installer with `--version <tag>`.
+   Replace `v1.8.0` with the version you want. Each `upgrade.sh` step ends with a line starting `{"ok":true`; if one says `"ok":false`, stop there and read its error. `prepare-deploy` runs while Home Screens is still on, to note what the running version can read. `deploy` swaps the new version into place, so the second `cd` steps into it: without it, the last commands would run the old version's copy. `finalize-deploy` waits up to 90 seconds for the new version to start and read your data, and if it does not, puts the previous version back and says so. As a last resort, re-run the installer with `--version <tag>`.
 6. Read the log: `journalctl -u home-screens -n 100 --no-pager`.
 7. Put a saved copy of the settings back, even if the server cannot start. Run this as the Home Screens account, without putting `sudo` before the restore command. The command refuses root or a different account before changing files and shows how to run it as the data owner. The names include the version they came from, and `restore-backup` validates the snapshot and restores settings, family identities and inline lists together under the same lock and recovery journal as the app:
    ```bash
