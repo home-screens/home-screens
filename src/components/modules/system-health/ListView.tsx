@@ -7,9 +7,17 @@ import { useElementBox } from '@/hooks/useElementBox';
 import { formatDateInTZ } from '@/lib/timezone';
 import type { SystemHealthExtra } from '@/types/config';
 import { Sparkline, colorAt } from './health-draw';
-import { HealthHeader, HealthNotice, READING_ICON, seriesOf, toneColor, windowLabel } from './parts';
-import { noticeFor, orderedReadings, trendable, type HealthViewProps } from './view-support';
+import { HealthHeader, READING_ICON, seriesOf, toneColor, useCardFit, windowLabel, wordsBesideNotice } from './parts';
+import { SILENT_FADE, noticeFor, orderedReadings, trendable, type HealthViewProps } from './view-support';
+import { LIST_TOP_EM, listRowsFit } from './fit';
 import { useFitCount } from '../shared/useFitCount';
+
+/**
+ * Below this width, in the card's ems, a row's small trend line or bar gives
+ * way so the reading's name keeps its room: a row needs about 13 ems for its
+ * icon, the line and the number before the name gets any.
+ */
+const ROW_VIZ_FROM_EM = 20;
 
 interface Row {
   key: SystemHealthExtra;
@@ -24,7 +32,12 @@ interface Row {
   fraction: number;
 }
 
-/** Every ticked reading as a row: its word, a small trend line, and the number on the right. */
+/**
+ * Every ticked reading as a row: its word, a small trend line, and the number
+ * on the right. On a card too narrow or short for a row beside its notice,
+ * `planCard` decides what gives way, as on every view: the main reading in
+ * words takes the rows' place.
+ */
 export function ListView({ computer, readings, history, settings, model, clock, fontPx }: HealthViewProps) {
   const rows: Row[] = [];
   for (const key of orderedReadings(settings)) {
@@ -74,18 +87,31 @@ export function ListView({ computer, readings, history, settings, model, clock, 
       fraction: face.fraction,
     });
   }
-  const notice = noticeFor(computer, settings.extras, model);
+  const notice = noticeFor(computer, settings.extras, model, clock);
+  const [rootRef, root] = useElementBox();
+  const face = model.face(settings.reading, readings);
+  const fit = useCardFit({
+    notice,
+    face,
+    ...wordsBesideNotice(face, notice),
+    fontPx,
+    width: root.width,
+    height: root.height - LIST_TOP_EM * fontPx,
+    body: listRowsFit(root.width, fontPx),
+  });
+  const showViz = root.width === 0 || root.width >= ROW_VIZ_FROM_EM * fontPx;
   const aside = settings.trendHours > 0 ? windowLabel(history, settings.trendHours, model, clock) : (readings.model ?? undefined);
   // A card too short for every row keeps the first ones whole and drops the
   // rest, in the order the card lists them, rather than cutting one in half.
   const rowsRef = useRef<HTMLDivElement>(null);
-  const visible = useFitCount(rowsRef, `${rows.map((r) => r.key).join(',')}|${notice ? 1 : 0}|${fontPx}`, 0);
-  const shown = visible == null ? rows : rows.slice(0, Math.max(1, visible));
+  const visible = useFitCount(rowsRef, `${rows.map((r) => r.key).join(',')}|${fit.plan.notice ?? ''}|${fit.plan.body}|${fontPx}`, 0);
+  const shown = !fit.plan.body ? [] : visible == null ? rows : rows.slice(0, visible);
 
   return (
-    <div className="flex flex-col h-full w-full" data-testid="system-health-list" style={{ opacity: computer.freshness === 'stale' ? 0.6 : 1 }}>
+    <div ref={rootRef} className="relative flex flex-col h-full w-full" data-testid="system-health-list">
       <HealthHeader icon={Cpu} title={model.nameOf(computer)} aside={aside} />
-      <div ref={rowsRef} className="flex-1 min-h-0 flex flex-col justify-around overflow-hidden" style={{ marginTop: '0.4em' }}>
+      <div ref={rowsRef} className="flex-1 min-h-0 flex flex-col justify-around overflow-hidden" style={{ marginTop: '0.4em', opacity: computer.freshness === 'stale' ? SILENT_FADE : 1 }}>
+        {fit.words('system-health-list-words')}
         {shown.map((row, i) => {
           const Icon = READING_ICON[row.key];
           return (
@@ -98,10 +124,10 @@ export function ListView({ computer, readings, history, settings, model, clock, 
             >
               <Icon size="1.25em" aria-hidden="true" style={{ opacity: TEXT_OPACITY.dim, flexShrink: 0 }} />
               <div className="flex-1 min-w-0">
-                <div className="truncate" style={{ fontSize: '0.85em', fontWeight: 500 }}>{row.label}</div>
-                <div className="truncate" style={{ fontSize: '0.68em', fontWeight: 500, marginTop: '0.1em', color: row.wordColor, opacity: row.wordColor ? 1 : TEXT_OPACITY.dim }}>{row.word}</div>
+                <div className="truncate" style={{ fontSize: '0.85em', lineHeight: 1.5, fontWeight: 500 }}>{row.label}</div>
+                <div className="truncate" style={{ fontSize: '0.68em', lineHeight: 1.5, fontWeight: 500, marginTop: '0.1em', color: row.wordColor, opacity: row.wordColor ? 1 : TEXT_OPACITY.dim }}>{row.word}</div>
               </div>
-              <RowViz row={row} history={history} model={model} />
+              {showViz && <RowViz row={row} history={history} model={model} />}
               <div className="tabular-nums shrink-0 text-right" style={{ minWidth: '3.6em', fontSize: '1.05em' }}>
                 {row.value}
                 <span style={{ fontSize: '0.62em', opacity: TEXT_OPACITY.secondary, marginLeft: '0.05em' }}>{row.unit}</span>
@@ -110,7 +136,8 @@ export function ListView({ computer, readings, history, settings, model, clock, 
           );
         })}
       </div>
-      {notice && <HealthNotice text={notice.text} tone={notice.tone} />}
+      {fit.notice}
+      {fit.measures}
     </div>
   );
 }

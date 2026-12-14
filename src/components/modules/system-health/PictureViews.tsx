@@ -18,9 +18,11 @@ import {
   type HealthConcern,
   type HealthMood,
 } from '@/lib/system-health';
+import { clampLines } from '../shared/clampLines';
 import { TEMP_STOPS } from './health-draw';
-import { HealthHeader, HealthMessage, HealthNotice, toneColor } from './parts';
-import { noticeFor, type HealthViewProps } from './view-support';
+import { HealthHeader, HealthMessage, toneColor, useCardFit, useFitLine, useTypeWidth, wordsBesideNotice } from './parts';
+import { SILENT_FADE, noticeFor, silenceOf, type HealthViewProps } from './view-support';
+import { THERMO_LABELS_PX, THERMO_LEAST_PX, THERMO_TOP_EM, planThermometer, thermometerFits } from './fit';
 
 /**
  * A soft wash of the card's tone behind a view, a radial gradient rather than a
@@ -38,27 +40,64 @@ function Wash({ color, at }: { color: string; at: string }) {
   );
 }
 
+/** The thermometer drawn `height` tall: its bulb, its tube, the tube's centre, and how far its right side reaches before the scale. */
+function drawingOf(height: number) {
+  const bulbR = Math.max(14, height * 0.08);
+  const tubeW = bulbR * 0.75;
+  const cx = bulbR + 4;
+  return { bulbR, tubeW, cx, left: cx + tubeW / 2 };
+}
+
 /**
  * A glass thermometer: the column rises along the temperature scale with the
  * Normal, Warm and Too hot marks beside it, and the reading and its word to
- * the right.
+ * the right. On a card too short for the drawing, the reading in words takes
+ * its place; `planCard` decides, as on every view.
  */
-export function ThermometerView({ computer, readings, history, model, settings, clock }: HealthViewProps) {
+export function ThermometerView({ computer, readings, history, model, settings, clock, fontPx }: HealthViewProps) {
+  const [rootRef, root] = useElementBox();
   const [areaRef, area] = useElementBox();
+  const [numberRef, numberPerPx] = useTypeWidth<HTMLDivElement>();
+  const [wordRef, wordPerPx] = useTypeWidth<HTMLDivElement>();
+  const [detailsRef, detailsPerPx] = useTypeWidth<HTMLDivElement>();
   const id = `hs-th-${useId().replace(/:/g, '')}`;
   const header = <HealthHeader icon={Thermometer} title={model.t('system-health.readings.temperature')} aside={model.nameOf(computer)} />;
   const face = model.face('temperature', readings);
+  const notice = noticeFor(computer, settings.extras, model, clock);
+  // The reading beside a drawing `height` tall, as the browser measured its words.
+  const besideAt = (width: number, height: number) => {
+    const drawing = drawingOf(height);
+    return planThermometer({
+      width,
+      height,
+      svgWidth: { labels: drawing.left + THERMO_LABELS_PX.with, bare: drawing.left + THERMO_LABELS_PX.without },
+      gapPx: 1.1 * fontPx,
+      fontPx,
+      numberPerPx: width > 0 ? numberPerPx : null,
+      wordPx: (wordPerPx ?? 0) * 0.95 * fontPx,
+      detailsPx: (detailsPerPx ?? 0) * 0.72 * fontPx,
+    });
+  };
+  const card = useCardFit({
+    notice,
+    face,
+    ...wordsBesideNotice(face, notice),
+    fontPx,
+    width: root.width,
+    height: root.height - THERMO_TOP_EM * fontPx,
+    body: thermometerFits((height) => besideAt(root.width, height).column),
+  });
   if (!face || readings.tempC == null) {
     return (
       <div className="flex flex-col h-full w-full" data-testid="system-health-thermometer">
         {header}
-        <HealthMessage>{model.t('system-health.noTemperature')}</HealthMessage>
+        <HealthMessage>{model.t('system-health.noTemperatureView')}</HealthMessage>
       </div>
     );
   }
   const tempC = readings.tempC;
   const color = toneColor(face.tone);
-  const notice = noticeFor(computer, settings.extras, model);
+  const fade = silenceOf(computer, model, clock) ? SILENT_FADE : 1;
   // Today's high, from the household's midnight: the card asks for the whole last day.
   const midnight = parseDateInTZ(isoDateInTZ(new Date(clock.nowMs), clock.timezone), clock.timezone).getTime();
   const highC = history.reduce<number | null>(
@@ -67,13 +106,16 @@ export function ThermometerView({ computer, readings, history, model, settings, 
   );
 
   // The drawing fills the area's height; its width follows from it.
-  const H = Math.max(120, area.height);
-  const bulbR = Math.max(14, H * 0.08);
-  const tubeW = bulbR * 0.75;
-  const cx = bulbR + 4;
+  const H = area.height;
+  const { bulbR, tubeW, cx } = drawingOf(H);
   const tubeTop = tubeW / 2 + 4;
   const tubeBot = H - bulbR * 2 + 4;
-  const W = cx + tubeW / 2 + 52;
+  // Only once the area measures what the plan gave it: before the first
+  // measurement the plan assumes the drawing, and the area may be far shorter.
+  const drawn = card.plan.body && H >= THERMO_LEAST_PX;
+  const fit = besideAt(area.width, H);
+  const beside = fit.column && drawn;
+  const W = cx + tubeW / 2 + (fit.labels ? THERMO_LABELS_PX.with : THERMO_LABELS_PX.without);
   const span = TEMP_SCALE_C.max - TEMP_SCALE_C.min;
   const yOf = (c: number) => tubeBot - ((tubeBot - tubeTop) * (Math.max(TEMP_SCALE_C.min, Math.min(TEMP_SCALE_C.max, c)) - TEMP_SCALE_C.min)) / span;
   const fillY = yOf(tempC);
@@ -84,11 +126,12 @@ export function ThermometerView({ computer, readings, history, model, settings, 
   for (let c = TEMP_SCALE_C.min + 5; c < TEMP_SCALE_C.max; c += 5) if (!marks.some(([m]) => m === c)) minor.push(c);
 
   return (
-    <div className="flex flex-col h-full w-full relative" data-testid="system-health-thermometer" style={{ opacity: computer.freshness === 'stale' ? 0.6 : 1 }}>
+    <div ref={rootRef} className="flex flex-col h-full w-full relative" data-testid="system-health-thermometer" data-drawing={drawn ? 'shown' : 'hidden'}>
       <Wash color={color} at="20% 85%" />
       {header}
-      <div ref={areaRef} className="flex-1 min-h-0 flex items-center relative" style={{ gap: '1.1em', marginTop: '0.75em' }}>
-        {area.height > 0 && (
+      <div ref={areaRef} className="flex-1 min-h-0 flex items-center relative overflow-hidden" style={{ gap: '1.1em', marginTop: '0.75em', opacity: fade }}>
+        {card.words('system-health-thermometer-words')}
+        {drawn && (
           <svg width={W} height={H} viewBox={`0 0 ${W} ${H}`} style={{ display: 'block', flexShrink: 0 }} aria-hidden="true">
             <defs>
               <linearGradient id={`${id}g`} x1="0" y1={yOf(TEMP_SCALE_C.min)} x2="0" y2={yOf(TEMP_SCALE_C.max)} gradientUnits="userSpaceOnUse">
@@ -118,25 +161,32 @@ export function ThermometerView({ computer, readings, history, model, settings, 
             {marks.map(([c, label]) => (
               <g key={c}>
                 <line x1={cx + tubeW / 2 + 5} x2={cx + tubeW / 2 + 13} y1={yOf(c)} y2={yOf(c)} stroke="currentColor" strokeOpacity={0.4} strokeWidth={1.5} strokeLinecap="round" />
-                <text x={cx + tubeW / 2 + 18} y={yOf(c) + 4} fill="currentColor" fillOpacity={0.45} fontSize={11.5}>{label}</text>
+                {fit.labels && <text x={cx + tubeW / 2 + 18} y={yOf(c) + 4} fill="currentColor" fillOpacity={0.45} fontSize={11.5}>{label}</text>}
               </g>
             ))}
           </svg>
         )}
-        <div className="min-w-0">
-          <div className="tabular-nums" style={{ fontSize: '3.2em', fontWeight: 300, lineHeight: 1, letterSpacing: '-0.03em' }}>
-            <span data-testid="system-health-value">{face.value}</span>
+        {/* Every line keeps to one line: on a narrow card what does not fit gives way whole (planThermometer).
+            Out of sight it is still measured, for the plan to know whether it would fit. */}
+        <div className="min-w-0 whitespace-nowrap" style={beside ? undefined : { position: 'absolute', visibility: 'hidden' }} aria-hidden={!beside || undefined}>
+          <div ref={numberRef} className="tabular-nums w-max" style={{ fontSize: fit.numberPx, fontWeight: 300, lineHeight: 1, letterSpacing: '-0.03em' }}>
+            <span data-testid={beside ? 'system-health-value' : undefined}>{face.value}</span>
             <span style={{ fontSize: '0.36em', opacity: TEXT_OPACITY.secondary, verticalAlign: '1.05em', marginLeft: '0.06em' }}>{face.unit}</span>
           </div>
-          <div style={{ color, fontWeight: 600, fontSize: '0.95em', marginTop: '0.4em' }} data-testid="system-health-word">{face.word}</div>
-          <div style={{ fontSize: '0.72em', opacity: TEXT_OPACITY.dim, marginTop: '0.9em', lineHeight: 1.5 }}>
+          <div ref={wordRef} className="w-max" style={{ color, fontWeight: 600, fontSize: '0.95em', marginTop: '0.4em' }} data-testid={beside ? 'system-health-word' : undefined}>{face.word}</div>
+          <div
+            ref={detailsRef}
+            className="w-max"
+            style={{ fontSize: '0.72em', opacity: TEXT_OPACITY.dim, marginTop: '0.9em', lineHeight: 1.5, ...(fit.details ? {} : { position: 'absolute', visibility: 'hidden' }) }}
+          >
             <div>{model.t('system-health.thermometer.warmFrom', { temp: model.tempDeg(TEMP_WARM_FROM_C) })}</div>
             <div>{model.t('system-health.thermometer.hotFrom', { temp: model.tempDeg(TEMP_HOT_FROM_C) })}</div>
             {highC != null && <div>{model.t('system-health.thermometer.high', { temp: model.tempDeg(highC) })}</div>}
           </div>
         </div>
       </div>
-      {notice && <HealthNotice text={notice.text} tone={notice.tone} />}
+      {card.notice}
+      {card.measures}
     </div>
   );
 }
@@ -252,12 +302,27 @@ function ChipFace({ mood, color, size }: { mood: HealthMood; color: string; size
   );
 }
 
+/** The least a face is drawn, in pixels: smaller it reads as a blob, and the word under it speaks alone. */
+const FACE_LEAST_PX = 28;
+/** The face's word ("Too hot!") at its own size and the least it shrinks to, in the card's ems, and its weight and spacing. */
+const FACE_WORD_EM = { own: 1.15, least: 0.85 };
+const FACE_WORD_STYLE: React.CSSProperties = { fontWeight: 500, letterSpacing: '-0.01em' };
+/** The line under the word: its line height, and the most lines it takes. */
+const FACE_SUB_LINE = 1.5;
+const FACE_SUB_LINES = 2;
+
 /**
  * For the kids: one friendly face that sums up every reading, the most
- * serious thing first, with a line saying how it feels.
+ * serious thing first, with a line saying how it feels. The face takes the
+ * height the words under it leave, so it never reaches up over the header
+ * (its steam included); on a short card the line under the word gives way
+ * first, then the face, then the word.
  */
 export function FaceView({ computer, readings, model, clock, fontPx }: HealthViewProps) {
   const [areaRef, area] = useElementBox();
+  const [wordRef, wordBox] = useElementBox('border');
+  const [subRef, subBox] = useElementBox('border');
+  const [widestRef, widestPerPx] = useTypeWidth<HTMLDivElement>();
   const mood = healthMood(computer);
   const concerns = healthConcerns(computer);
   const filling = FILLING.find((c) => concerns.includes(c));
@@ -265,7 +330,7 @@ export function FaceView({ computer, readings, model, clock, fontPx }: HealthVie
   const temp = readings.tempC != null ? ` · ${model.tempDeg(readings.tempC)}${model.unitSymbol.slice(1)}` : '';
   let sub: string;
   switch (mood) {
-    case 'sleep': sub = model.lastHeard(computer.reportedAt, clock.nowMs); break;
+    case 'sleep': sub = silenceOf(computer, model, clock)?.line ?? ''; break;
     case 'full':
       sub = filling === 'storageAlmostFull' || filling === 'storageGettingFull'
         ? model.t('system-health.face.subs.fullStorage', { size: model.bytes(readings.storageFree) })
@@ -275,20 +340,62 @@ export function FaceView({ computer, readings, model, clock, fontPx }: HealthVie
     case 'hot': sub = `${model.t('system-health.face.subs.hot')}${temp}`; break;
     default: sub = `${model.t(`system-health.face.subs.${mood}`)}${temp}`;
   }
-  // The face takes what is left after the two lines under it (about four
-  // of the card's ems), and never all of it: the glow needs room round it.
-  const size = Math.max(56, Math.min(area.width * 0.72, (area.height - fontPx * 4.4) * 0.9));
+  // The word shrinks to fit a narrow card ("Em plena forma"), and past its
+  // least size takes the lines it needs, broken only between words.
+  const says = model.t(`system-health.face.says.${mood}`);
+  const wordFit = useFitLine({ text: says, room: area.width, fontPx, em: FACE_WORD_EM.own, leastEm: FACE_WORD_EM.least, style: FACE_WORD_STYLE });
+  // The line under the word shrinks to fit a narrow card, and past its least
+  // size takes two lines ("Dernier signe de vie il y a 24 minutes"), never
+  // more: a line that needs three gives way whole.
+  const subFit = useFitLine({ text: sub, room: area.width, fontPx, em: 0.75, leastEm: 0.62 });
+  const subStyle: React.CSSProperties = { fontSize: subFit.px, lineHeight: FACE_SUB_LINE, ...(subFit.wraps ? {} : { whiteSpace: 'nowrap' }) };
+  // Heights with the room above each, measured at the card's width, so what gives way never changes them.
+  // A word wider than the card even at the least size is left out whole, never broken.
+  const wordWhole = widestPerPx == null || widestPerPx * FACE_WORD_EM.least * fontPx <= area.width - 1;
+  const wordPx = wordWhole ? wordBox.height + 0.55 * wordFit.px : Infinity;
+  const subLines = subFit.px > 0 ? Math.round(subBox.height / (subFit.px * FACE_SUB_LINE)) : 0;
+  const subPx = subLines <= FACE_SUB_LINES ? subBox.height + 0.2 * subFit.px : Infinity;
+  // The face takes what is left after the lines under it, and never all of
+  // it: the glow needs room round it.
+  const faceIn = (px: number) => Math.min(area.width * 0.72, px * 0.9);
+  const h = area.height;
+  const layout = faceIn(h - wordPx - subPx) >= FACE_LEAST_PX ? { face: faceIn(h - wordPx - subPx), sub: true, word: true }
+    : faceIn(h - wordPx) >= FACE_LEAST_PX ? { face: faceIn(h - wordPx), sub: false, word: true }
+      : h >= wordPx + subPx ? { face: 0, sub: true, word: true }
+        : { face: 0, sub: false, word: h >= wordPx };
 
   return (
     <div className="flex flex-col h-full w-full relative" data-testid="system-health-face">
       <Wash color={color} at="50% 35%" />
       <HealthHeader icon={Cpu} title={model.nameOf(computer)} />
       <div ref={areaRef} className="flex-1 min-h-0 flex flex-col items-center justify-center relative" style={{ marginTop: '0.4em' }}>
-        {area.height > 0 && <ChipFace mood={mood} color={color} size={size} />}
-        <div className="text-center" style={{ fontSize: '1.15em', fontWeight: 500, marginTop: '0.55em', letterSpacing: '-0.01em', color }} data-testid="system-health-word">
-          {model.t(`system-health.face.says.${mood}`)}
+        {h > 0 && layout.face > 0 && <ChipFace mood={mood} color={color} size={layout.face} />}
+        <div
+          ref={wordRef}
+          className="text-center max-w-full"
+          style={{
+            ...FACE_WORD_STYLE, fontSize: wordFit.px, lineHeight: 1.5, marginTop: layout.face > 0 ? '0.55em' : 0, color,
+            ...(wordFit.wraps ? {} : { whiteSpace: 'nowrap' }),
+            ...(layout.word ? {} : { position: 'absolute', left: 0, right: 0, top: 0, visibility: 'hidden' }),
+          }}
+          aria-hidden={!layout.word || undefined}
+          data-testid={layout.word ? 'system-health-word' : undefined}
+        >
+          {says}
         </div>
-        <div className="text-center truncate max-w-full" style={{ fontSize: '0.75em', opacity: TEXT_OPACITY.secondary, marginTop: '0.2em' }}>{sub}</div>
+        {layout.sub && (
+          <div className="text-center max-w-full" style={{ ...subStyle, opacity: TEXT_OPACITY.secondary, marginTop: '0.2em', ...(subFit.wraps ? clampLines(FACE_SUB_LINES) : {}) }} data-testid="system-health-face-line">
+            {sub}
+          </div>
+        )}
+        {/* The line under the word as it would wrap at the card's width, to count its lines. */}
+        <div ref={subRef} aria-hidden="true" className="absolute text-center" style={{ ...subStyle, left: 0, right: 0, top: 0, visibility: 'hidden' }}>{sub}</div>
+        {/* The word's longest word, to know it fits whole. */}
+        <div ref={widestRef} aria-hidden="true" className="absolute w-max" style={{ ...FACE_WORD_STYLE, left: 0, top: 0, fontSize: FACE_WORD_EM.least * fontPx, visibility: 'hidden' }}>
+          {says.split(/\s+/).map((word, i) => <div key={i} className="whitespace-nowrap">{word}</div>)}
+        </div>
+        {wordFit.measure}
+        {subFit.measure}
       </div>
     </div>
   );

@@ -1,15 +1,18 @@
 'use client';
 
-import { useCallback, useRef, useState, type ReactNode } from 'react';
-import { AlertTriangle, Clock, Cpu, HardDrive, MemoryStick, Thermometer, Zap, type LucideIcon } from 'lucide-react';
+import { useCallback, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
+import { AlertTriangle, Clock, Cpu, HardDrive, MemoryStick, Thermometer, WifiOff, Zap, type LucideIcon } from 'lucide-react';
 import { TEXT_OPACITY } from '@/lib/constants';
 import { withAlpha } from '@/lib/hex-color';
-import { formatTimeOfDay, wallClockParts } from '@/lib/timezone';
+import { formatDateInTZ, formatTimeOfDay, isoDateInTZ, wallClockParts } from '@/lib/timezone';
 import { useElementBox } from '@/hooks/useElementBox';
 import { HEALTH_SAMPLE_MS, toUnit, type HealthSample, type HealthTone } from '@/lib/system-health';
 import type { SystemHealthExtra, TimeFormat } from '@/types/config';
+import { clampLines } from '../shared/clampLines';
 import { Sparkline, TONE_COLOR } from './health-draw';
-import type { HealthModel } from './health-model';
+import type { HealthModel, ReadingFace } from './health-model';
+import { planCard, type CardPlan, type NoticeForm, type NoticeHeights, type WordsHeights } from './fit';
+import { wordInPlaceOfNotice, type HealthNoticeText } from './view-support';
 
 export const READING_ICON: Record<SystemHealthExtra, LucideIcon> = {
   temperature: Thermometer,
@@ -28,8 +31,29 @@ export interface HealthClock {
   nowMs: number;
 }
 
-export function timeText(ms: number, clock: HealthClock): string {
+function timeText(ms: number, clock: HealthClock): string {
   return formatTimeOfDay(new Date(ms), { timeFormat: clock.timeFormat, locale: clock.locale, timezone: clock.timezone });
+}
+
+/** How many of the household's days before today `ms` falls: 0 today, 1 yesterday. */
+function daysAgo(ms: number, clock: HealthClock): number {
+  const day = (t: number) => Date.parse(`${isoDateInTZ(new Date(t), clock.timezone)}T00:00:00Z`);
+  return Math.round((day(clock.nowMs) - day(ms)) / 86_400_000);
+}
+
+/**
+ * When a moment on a chart came, for its High and Low: "at 5:30 PM" today,
+ * "yesterday at 5:30 PM", and the day's name before that ("Fri at 11:50 PM"),
+ * so a point from almost a day ago never reads as a few minutes ago.
+ * `hourOnly` names a whole hour ("at 6 PM"), as the Hour by hour card does.
+ */
+export function atText(ms: number, clock: HealthClock, model: Pick<HealthModel, 't'>, hourOnly = false): string {
+  const time = hourOnly ? hourText(ms, clock) : timeText(ms, clock);
+  const days = daysAgo(ms, clock);
+  if (days <= 0) return model.t('system-health.chart.at', { time });
+  if (days === 1) return model.t('system-health.chart.atYesterday', { time });
+  const day = formatDateInTZ(new Date(ms), clock.timezone, { weekday: 'short' }, clock.locale);
+  return model.t('system-health.chart.atDay', { day, time });
 }
 
 /** A whole hour for an axis: "6 PM" on a 12-hour clock, "18:00" on a 24-hour one (a bare "18" reads as a number). */
@@ -98,15 +122,86 @@ export function HealthHeader({ icon: Icon, title, aside }: { icon: LucideIcon; t
   );
 }
 
-/** A tinted line under a card for its most serious concern. */
-export function HealthNotice({ text, tone, testId = 'system-health-notice' }: { text: string; tone: HealthTone; testId?: string }) {
+interface FitLineOptions {
+  text: string;
+  /** The width the line may take, in pixels. */
+  room: number;
+  fontPx: number;
+  em: number;
+  leastEm: number;
+  /** The line's weight and spacing, which its width depends on. */
+  style?: React.CSSProperties;
+}
+
+/**
+ * The type size for one line of words: its own size, or smaller on a card
+ * too narrow for it, down to `leastEm` of the card's type. `wraps` says it
+ * does not fit even then. The words are measured out of sight by `measure`,
+ * which the caller places in a positioned parent, so the size chosen never
+ * changes what is measured.
+ */
+export function useFitLine({ text, room, fontPx, em, leastEm, style }: FitLineOptions): { px: number; wraps: boolean; measure: ReactNode } {
+  const [measureRef, perPx] = useTypeWidth<HTMLSpanElement>();
+  const fitPx = perPx && room > 0 ? (room - 1) / perPx : em * fontPx;
+  const measure = (
+    <span
+      ref={measureRef}
+      aria-hidden="true"
+      className="absolute whitespace-nowrap"
+      style={{ left: 0, top: 0, visibility: 'hidden', fontSize: em * fontPx, fontWeight: style?.fontWeight, letterSpacing: style?.letterSpacing }}
+    >
+      {text}
+    </span>
+  );
+  return { px: Math.max(leastEm * fontPx, Math.min(em * fontPx, fitPx)), wraps: fitPx < leastEm * fontPx, measure };
+}
+
+/** One line of words sized by `useFitLine`; only past its least size is it cut with an ellipsis. */
+export function FitLine({ lineRef, className = '', testId, ...options }: FitLineOptions & {
+  lineRef?: (el: HTMLDivElement | null) => void;
+  className?: string;
+  testId?: string;
+}) {
+  const { px, measure } = useFitLine(options);
+  return (
+    <>
+      <div ref={lineRef} className={`truncate ${className}`} style={{ ...options.style, fontSize: px }} data-testid={testId}>{options.text}</div>
+      {measure}
+    </>
+  );
+}
+
+/** The least share of its own size a notice's words shrink to, so that their longest word fits the box whole. */
+const NOTICE_LEAST_SCALE = 0.8;
+
+/**
+ * A tinted line under a card for its most serious concern, or for a computer
+ * that has gone quiet. On a card too narrow for its longest word
+ * ("Desacelerando") the words get smaller until that word fits. Past that
+ * the notice is not whole: `onWhole` says so, and every view then shows its
+ * few words or none (`planCard`), so a word is never broken into pieces. The
+ * longest word is measured out of sight at the notice's own size, so the
+ * size chosen never changes what is measured.
+ */
+function HealthNotice({ text, tone, testId = 'system-health-notice', onWhole }: {
+  text: string;
+  tone: HealthTone;
+  testId?: string;
+  /** Whether its longest word fits the box at its least size. */
+  onWhole?: (whole: boolean) => void;
+}) {
   const color = TONE_COLOR[tone];
-  const Icon = tone === 'hot' ? AlertTriangle : Zap;
+  const Icon = tone === 'hot' ? AlertTriangle : tone === 'quiet' ? WifiOff : Zap;
+  const [roomRef, room] = useElementBox<HTMLSpanElement>();
+  const [widestRef, widest] = useElementBox<HTMLSpanElement>('border');
+  const scale = room.width > 0 && widest.width > room.width ? Math.max(NOTICE_LEAST_SCALE, (room.width - 1) / widest.width) : 1;
+  const whole = room.width === 0 || widest.width * NOTICE_LEAST_SCALE <= room.width - 1;
+  useLayoutEffect(() => onWhole?.(whole), [whole, onWhole]);
   return (
     <div
       data-testid={testId}
       role="status"
-      className="flex items-start shrink-0 rounded-lg"
+      className="relative flex items-start shrink-0 rounded-lg"
       style={{
         gap: '0.5em',
         marginTop: '0.75em',
@@ -118,9 +213,182 @@ export function HealthNotice({ text, tone, testId = 'system-health-notice' }: { 
       }}
     >
       <Icon size="1.15em" aria-hidden="true" style={{ color, flexShrink: 0, marginTop: '0.05em' }} />
-      <span>{text}</span>
+      {/* All the room beside the icon, whatever the words, so its width is the room they have. */}
+      <span ref={roomRef} data-testid={`${testId}-text`} style={{ flex: '1 1 0%', minWidth: 0, overflowWrap: 'anywhere', fontSize: scale < 1 ? `${scale}em` : undefined }}>{text}</span>
+      {/* One word to a line, so this is as wide as the longest. */}
+      <span ref={widestRef} aria-hidden="true" className="absolute" style={{ left: 0, top: 0, visibility: 'hidden' }}>
+        {text.split(/\s+/).map((word, i) => <span key={i} className="block whitespace-nowrap">{word}</span>)}
+      </span>
     </div>
   );
+}
+
+/** The reading in words: its number's own size and the least it shrinks to, and its word's, in the card's ems. */
+const READING_NUMBER_EM = { own: 1.55, least: 1 };
+const READING_WORD_EM = { own: 0.72, least: 0.56 };
+
+/** Out of sight across the top of a positioned box, as wide as it is, to be measured. */
+const OUT_OF_SIGHT: React.CSSProperties = { position: 'absolute', left: 0, right: 0, top: 0, visibility: 'hidden' };
+/** Out of sight at the foot of a positioned box, for the form of a notice not shown. */
+const OUT_OF_SIGHT_BELOW: React.CSSProperties = { position: 'absolute', left: 0, right: 0, bottom: 0, visibility: 'hidden' };
+
+/** One line per word, each kept whole: as wide as the longest word. */
+function wordPerLine(text: string) {
+  return text.split(/\s+/).map((word, i) => <span key={i} className="block whitespace-nowrap">{word}</span>);
+}
+
+interface ReadingWordsFit {
+  heights: WordsHeights;
+  /** The out-of-sight copies that measure it, for a positioned box as wide as the card. */
+  measure: ReactNode;
+  /**
+   * The reading in words filling a box `roomPx` tall, its number at its own
+   * size or smaller to fit, never below its least; with `bare`, its word alone.
+   */
+  node: (roomPx: number, testId: string, bare?: boolean) => ReactNode;
+}
+
+/**
+ * A reading in words, which takes a card's picture's place where there is no
+ * room for it (a gauge's ring, a thermometer, a List's rows, the tiles): the
+ * number over its word. A long word ("Strom zu schwach") gets smaller on a
+ * narrow card, and past its least size takes a second line, broken only
+ * between words. Measured out of sight at the card's `width`, so a view can
+ * ask whether it fits before it draws it; a word wider than the card even at
+ * its least size makes it not fit at all (`Infinity`).
+ */
+function useReadingWords({ face, word, color, fontPx, width }: { face: ReadingFace | null; word: string; color: string; fontPx: number; width: number }): ReadingWordsFit {
+  const fit = useFitLine({ text: word, room: width, fontPx, em: READING_WORD_EM.own, leastEm: READING_WORD_EM.least, style: { fontWeight: 600 } });
+  const [blockRef, block] = useElementBox('border');
+  const [widestRef, widestPerPx] = useTypeWidth<HTMLDivElement>();
+  const [numberRef, numberPerPx] = useTypeWidth<HTMLDivElement>();
+  const own = READING_NUMBER_EM.own * fontPx;
+  const least = READING_NUMBER_EM.least * fontPx;
+  // A long value ("1.1 GB free") gets smaller to keep inside the card's width.
+  const numberCap = Math.min(own, numberPerPx && width > 0 ? (width - 1) / numberPerPx : Infinity);
+  const wordWhole = widestPerPx == null || widestPerPx * fit.px <= width - 1;
+  const whole = face != null && wordWhole && numberCap >= least;
+  const heights: WordsHeights = {
+    own: whole ? numberCap + block.height : Infinity,
+    least: whole ? least + block.height : Infinity,
+    word: face != null && wordWhole ? block.height : Infinity,
+  };
+  // Its room above it is padding, so the measured block includes it.
+  const wordStyle: React.CSSProperties = { color, fontWeight: 600, fontSize: fit.px, lineHeight: 1.15, paddingTop: '0.2em', ...(fit.wraps ? {} : { whiteSpace: 'nowrap' }) };
+  const numberStyle = (px: number): React.CSSProperties => ({ fontSize: px, fontWeight: 300, lineHeight: 1, letterSpacing: '-0.02em' });
+  const number = face && (
+    <>
+      <span>{face.value}</span>
+      <span style={{ fontSize: '0.45em', fontWeight: 400, opacity: TEXT_OPACITY.secondary, marginLeft: '0.08em', letterSpacing: 0 }}>{face.unit}</span>
+    </>
+  );
+  const measure = (
+    <div aria-hidden="true" style={OUT_OF_SIGHT}>
+      <div ref={blockRef} className="text-center" style={wordStyle}>{word}</div>
+      <div ref={widestRef} className="absolute w-max" style={{ left: 0, top: 0, fontWeight: 600, fontSize: fit.px }}>{wordPerLine(word)}</div>
+      <div ref={numberRef} className="absolute w-max tabular-nums whitespace-nowrap" style={{ left: 0, top: 0, ...numberStyle(own) }}>{number}</div>
+      {fit.measure}
+    </div>
+  );
+  const node = (roomPx: number, testId: string, bare = false) => face && (
+    <div className="h-full w-full flex flex-col items-center justify-center text-center" data-testid={testId}>
+      {!bare && (
+        <div className="tabular-nums whitespace-nowrap" style={numberStyle(Math.max(least, Math.min(numberCap, roomPx - block.height)))}>
+          <span data-testid="system-health-value">{face.value}</span>
+          <span style={{ fontSize: '0.45em', fontWeight: 400, opacity: TEXT_OPACITY.secondary, marginLeft: '0.08em', letterSpacing: 0 }}>{face.unit}</span>
+        </div>
+      )}
+      <div className="max-w-full" style={wordStyle} data-testid="system-health-word">{word}</div>
+    </div>
+  );
+  return { heights, measure, node };
+}
+
+/** Both forms of a notice, the one not shown kept in the page out of sight, so choosing between them never changes what is measured. */
+function useNoticeForms(notice: HealthNoticeText | null): { heights: NoticeHeights | null; node: (form: NoticeForm | null) => ReactNode } {
+  const [fullRef, fullBox] = useElementBox('border');
+  const [shortRef, shortBox] = useElementBox('border');
+  const [whole, setWhole] = useState({ full: true, short: true });
+  const onFull = useCallback((w: boolean) => setWhole((was) => (was.full === w ? was : { ...was, full: w })), []);
+  const onShort = useCallback((w: boolean) => setWhole((was) => (was.short === w ? was : { ...was, short: w })), []);
+  const heights = notice ? { full: whole.full ? fullBox.height : Infinity, short: whole.short ? shortBox.height : Infinity } : null;
+  const node = (form: NoticeForm | null) => notice && (
+    <>
+      {/* Measured with its margin, which a flow-root keeps inside the box. */}
+      <div ref={fullRef} className="shrink-0" style={{ display: 'flow-root', ...(form === 'full' ? {} : OUT_OF_SIGHT_BELOW) }} aria-hidden={form !== 'full' || undefined}>
+        <HealthNotice text={notice.text} tone={notice.tone} testId={form === 'full' ? undefined : 'system-health-notice-measure'} onWhole={onFull} />
+      </div>
+      <div ref={shortRef} className="shrink-0" style={{ display: 'flow-root', ...(form === 'short' ? {} : OUT_OF_SIGHT_BELOW) }} aria-hidden={form !== 'short' || undefined}>
+        <HealthNotice text={notice.short} tone={notice.tone} testId={form === 'short' ? undefined : 'system-health-notice-measure'} onWhole={onShort} />
+      </div>
+    </>
+  );
+  return { heights, node };
+}
+
+/** A card's fit to its size by `planCard`, and the parts it draws. */
+export interface CardFit {
+  plan: CardPlan;
+  /** The height left for the body under the notice the plan chose, and that notice's height (0 with none). */
+  bodyPx: number;
+  noticePx: number;
+  /** The out-of-sight copies the plan measures; the view's root must be positioned and as wide as the card. */
+  measures: ReactNode;
+  /** The notice in the form the plan chose, with every form kept in the page to be measured; for the foot of the view. */
+  notice: ReactNode;
+  /** The reading in words, where the plan puts them in the body's place; null otherwise. */
+  words: (testId: string) => ReactNode;
+}
+
+/**
+ * The one way every System Health view with a notice under it fits a small
+ * card: both forms of the notice and the reading in words are measured out of
+ * sight at the card's width, and `planCard` decides what keeps its place. A
+ * view says only whether its own picture fits a given height (`body`), and
+ * which word goes under the number beside a notice and with none (the second
+ * names the trouble: `wordInPlaceOfNotice`).
+ */
+export function useCardFit({ notice, named = notice != null, face, beside, alone, fontPx, width, height, body }: {
+  notice: HealthNoticeText | null;
+  /** Whether the word alone names a trouble (`planCard`): with a notice, unless said otherwise. */
+  named?: boolean;
+  face: ReadingFace | null;
+  beside: { word: string; tone: HealthTone };
+  alone: { word: string; tone: HealthTone };
+  fontPx: number;
+  /** The card's width inside its padding, or 0 before it is measured. */
+  width: number;
+  /** The room under the header for the body, or the words, and the notice. */
+  height: number;
+  body: (px: number) => boolean;
+}): CardFit {
+  const forms = useNoticeForms(notice);
+  const withNotice = useReadingWords({ face, word: beside.word, color: TONE_COLOR[beside.tone], fontPx, width });
+  const withoutNotice = useReadingWords({ face, word: alone.word, color: TONE_COLOR[alone.tone], fontPx, width });
+  // Before the card is measured it assumes its picture and its whole notice.
+  const plan: CardPlan = width > 0
+    ? planCard({ height, body, words: withNotice.heights, wordsAlone: withoutNotice.heights, notice: forms.heights, named })
+    : { body: true, words: null, notice: notice ? 'full' : null };
+  const noticePx = plan.notice && forms.heights ? forms.heights[plan.notice] : 0;
+  const bodyPx = height - noticePx;
+  const shown = plan.notice ? withNotice : withoutNotice;
+  return {
+    plan,
+    bodyPx,
+    noticePx,
+    measures: <>{withNotice.measure}{withoutNotice.measure}</>,
+    notice: forms.node(plan.notice),
+    words: (testId) => (plan.words ? shown.node(bodyPx, testId, plan.words === 'word') : null),
+  };
+}
+
+/**
+ * The word under the number beside a notice (the reading's own), and with
+ * none, which names the trouble the notice would have.
+ */
+export function wordsBesideNotice(face: ReadingFace | null, notice: HealthNoticeText | null): { beside: { word: string; tone: HealthTone }; alone: { word: string; tone: HealthTone } } {
+  if (!face) return { beside: { word: '', tone: 'ok' }, alone: { word: '', tone: 'ok' } };
+  return { beside: { word: face.word, tone: face.tone }, alone: wordInPlaceOfNotice(face, notice) };
 }
 
 /** The values of one reading along the history, in the card's units; nulls dropped. */
@@ -182,11 +450,84 @@ export function TrendLine({
   );
 }
 
-/** A plain centred message inside a card: no readings, or no reading of the chosen kind. */
-export function HealthMessage({ children, testId = 'system-health-message' }: { children: ReactNode; testId?: string }) {
+const MESSAGE_EM = 0.85;
+const MESSAGE_STYLE: React.CSSProperties = { fontSize: `${MESSAGE_EM}em`, lineHeight: 1.4, opacity: TEXT_OPACITY.secondary, maxWidth: '18em' };
+/** The box's side padding, in a copy's own ems, for a copy measured out of sight at `em` of the card's type. */
+const sideAt = (em: number) => `${(1 / em).toFixed(4)}em`;
+/** The sizes the short form tries, largest first, in the card's ems. */
+const SHORT_EM = [MESSAGE_EM, 0.76, 0.68] as const;
+/** The few words with their icon never get smaller than this share of the message's size. */
+const TINY_LEAST_SCALE = 0.6;
+
+/**
+ * A copy of a message out of sight, to measure its height: at `em` of the
+ * card's type, and as wide as it is when shown (the whole message keeps its
+ * cap, the short form takes the box's whole width).
+ */
+function hiddenCopy(em: number, capped: boolean): React.CSSProperties {
+  return {
+    ...MESSAGE_STYLE, fontSize: `${em}em`, maxWidth: capped ? MESSAGE_STYLE.maxWidth : 'none',
+    position: 'absolute', left: sideAt(em), right: sideAt(em), top: 0, margin: '0 auto', visibility: 'hidden',
+  };
+}
+
+/**
+ * A plain centred message inside a card: no readings, or no reading of the
+ * chosen kind. On a card too short for the whole message (a Compact chip),
+ * `short` takes its place, at the largest of a few sizes it fits whole; on
+ * one too small even for that, `tiny` (two words) beside an icon, on one line.
+ * A sentence is never cut. Every form is measured out of sight at the box's
+ * width, so the choice never changes what is measured. `bleedPx` is how far,
+ * top and bottom together, a message that fills the whole card may reach into
+ * the card's padding, which is empty and inside its border.
+ */
+export function HealthMessage({ children, short, tiny, bleedPx = 0, testId = 'system-health-message' }: {
+  children: ReactNode;
+  short?: string;
+  tiny?: string;
+  bleedPx?: number;
+  testId?: string;
+}) {
+  const [boxRef, box] = useElementBox();
+  const [wholeRef, whole] = useElementBox('border');
+  const [short0Ref, short0] = useElementBox<HTMLParagraphElement>('border');
+  const [short1Ref, short1] = useElementBox<HTMLParagraphElement>('border');
+  const [short2Ref, short2] = useElementBox<HTMLParagraphElement>('border');
+  const [tinyRef, tinyBox] = useElementBox('border');
+  const roomPx = box.height + bleedPx;
+  const useShort = short != null && box.height > 0 && whole.height > roomPx;
+  const shortAt = useShort ? [short0, short1, short2].findIndex((copy) => copy.height <= roomPx) : -1;
+  const useTiny = useShort && shortAt < 0 && tiny != null;
+  // Past the last size with no few words to fall back on, the smallest, held to two lines.
+  const shortEm = SHORT_EM[shortAt < 0 ? SHORT_EM.length - 1 : shortAt];
+  const tinyScale = tinyBox.width > box.width && box.width > 0 ? Math.max(TINY_LEAST_SCALE, (box.width - 1) / tinyBox.width) : 1;
+  // Narrower even than that: the two words take a line each rather than being cut.
+  const tinyWraps = box.width > 0 && tinyBox.width * TINY_LEAST_SCALE > box.width;
+  const shortRefs = [short0Ref, short1Ref, short2Ref];
+  const tinyRow = (style: React.CSSProperties) => (
+    <span className="inline-flex items-center" style={{ gap: '0.5em', ...style }}>
+      <Cpu size="1.15em" aria-hidden="true" style={{ color: TONE_COLOR.quiet, flexShrink: 0 }} />
+      <span>{tiny}</span>
+    </span>
+  );
   return (
-    <div data-testid={testId} className="flex-1 flex items-center justify-center text-center" style={{ padding: '0 1em' }}>
-      <p style={{ fontSize: '0.85em', lineHeight: 1.4, opacity: TEXT_OPACITY.secondary, maxWidth: '18em' }}>{children}</p>
+    <div ref={boxRef} data-testid={testId} className="relative flex-1 min-h-0 flex items-center justify-center text-center" style={{ padding: '0 1em' }}>
+      <p ref={wholeRef} aria-hidden={useShort || undefined} style={useShort ? hiddenCopy(MESSAGE_EM, true) : MESSAGE_STYLE}>{children}</p>
+      {useShort && SHORT_EM.map((em, i) => <p key={em} ref={shortRefs[i]} aria-hidden="true" style={hiddenCopy(em, false)}>{short}</p>)}
+      {/* At the message's own size and on one line, to measure how far the few words must shrink. */}
+      {useShort && tiny != null && (
+        <div ref={tinyRef} aria-hidden="true" className="absolute whitespace-nowrap" style={{ left: 0, top: 0, visibility: 'hidden', fontSize: `${MESSAGE_EM}em`, opacity: TEXT_OPACITY.secondary }}>
+          {tinyRow({})}
+        </div>
+      )}
+      {useTiny ? (
+        <p data-testid="system-health-message-tiny" className={tinyWraps ? undefined : 'whitespace-nowrap'} style={{ ...MESSAGE_STYLE, fontSize: `${MESSAGE_EM * tinyScale}em`, maxWidth: 'none' }}>
+          {tinyRow({})}
+        </p>
+      ) : useShort && (
+        // The whole width, so it takes as few lines as it can.
+        <p style={{ ...MESSAGE_STYLE, fontSize: `${shortEm}em`, maxWidth: 'none', ...(shortAt < 0 ? clampLines(2) : {}) }}>{short}</p>
+      )}
     </div>
   );
 }

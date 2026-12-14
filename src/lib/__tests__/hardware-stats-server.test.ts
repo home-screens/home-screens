@@ -1,4 +1,5 @@
-import { describe, it, expect, beforeEach } from 'vitest';
+import os from 'os';
+import { describe, it, expect, beforeEach, vi } from 'vitest';
 import {
   getLocalHardwareStats,
   __resetHardwareStatsCacheForTests,
@@ -45,6 +46,21 @@ describe('getLocalHardwareStats', () => {
       expect(stats.piModel === null || typeof stats.piModel === 'string').toBe(true);
       expect(stats.cpuTempC === null || (typeof stats.cpuTempC === 'number' && Number.isFinite(stats.cpuTempC))).toBe(true);
       expect(stats.throttled === null || typeof stats.throttled === 'object').toBe(true);
+    }
+  });
+
+  it('never passes on Node\'s "unknown" as the CPU model', async () => {
+    // What Node reports for an arm64 computer that is not a Pi, such as a
+    // Docker host. Where /proc/cpuinfo names the model, that name wins.
+    const spy = vi.spyOn(os, 'cpus').mockReturnValue(
+      Array.from({ length: 5 }, () => ({ model: 'unknown', speed: 0, times: { user: 0, nice: 0, sys: 0, idle: 0, irq: 0 } })),
+    );
+    try {
+      const stats = await getLocalHardwareStats();
+      expect(stats.cpuModel).not.toBe('unknown');
+      expect(stats.cpuCores).toBe(5);
+    } finally {
+      spy.mockRestore();
     }
   });
 

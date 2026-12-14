@@ -50,6 +50,11 @@ async function readCpuModel(): Promise<string | null> {
   return null;
 }
 
+function knownModel(model: string | undefined): string | null {
+  const name = model?.trim();
+  return name && name.toLowerCase() !== 'unknown' ? name : null;
+}
+
 async function readCpuTempC(): Promise<number | null> {
   const raw = await readText('/sys/class/thermal/thermal_zone0/temp');
   if (!raw) return null;
@@ -190,7 +195,9 @@ export async function getLocalHardwareStats(): Promise<HardwareStats> {
 
       const stats: HardwareStats = {
         piModel,
-        cpuModel: cpuModel ?? os.cpus()[0]?.model ?? null,
+        // Node names an ARM core it cannot identify "unknown" (an arm64
+        // computer that is not a Pi, a Docker host): no model, not a name.
+        cpuModel: cpuModel ?? knownModel(os.cpus()[0]?.model),
         cpuCores,
         cpuTempC,
         load1,

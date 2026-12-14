@@ -19,6 +19,7 @@ import {
 import type { ModuleStyle, SystemHealthConfig, SystemHealthExtra, SystemHealthReading, SystemHealthView, TimeFormat } from '@/types/config';
 import ModuleWrapper from '../ModuleWrapper';
 import { moduleGate } from '../ModuleStates';
+import { clampLines } from '../shared/clampLines';
 import { useModuleSurface } from '../module-surface';
 import { useHealthModel } from './health-model';
 import { HealthMessage, toneColor, type HealthClock } from './parts';
@@ -103,18 +104,23 @@ export default function SystemHealthModule({ config, style, units, ownDisplayId,
   if (config.onlyWhenAttention && allWell && !inEditor) return null;
 
   let body: ReactNode;
-  let wash: string | null = null;
+  let edge: string | null = null;
   if (settings.view === 'displays') {
     body = <DisplaysView displays={data.displays ?? [data.computer]} model={model} clock={clock} fontPx={fontPx} />;
   } else if (data.computer.freshness === 'none' || !data.computer.readings) {
     const message = computer === 'self' ? t('system-health.noReadingsSelf') : t('system-health.noReadingsNamed', { name: model.nameOf(data.computer) });
+    // A Compact chip has room for a line or two: what to do, without the why
+    // (a named computer's message is short already, and only gets smaller);
+    // a smaller chip still, two words.
+    const short = computer === 'self' ? t('system-health.noReadingsSelfShort') : message;
     body = settings.view === 'gauge'
       ? <GaugeMessage reading={settings.reading} aside={model.nameOf(data.computer)} message={message} model={model} />
-      : <HealthMessage testId="system-health-no-readings">{message}</HealthMessage>;
+      // It fills the card, so it may use half the card's padding above and below.
+      : <HealthMessage testId="system-health-no-readings" short={short} tiny={t('system-health.noReadingsTiny')} bleedPx={style.padding}>{message}</HealthMessage>;
   } else {
     const props = { computer: data.computer, readings: data.computer.readings, history: data.history ?? [], settings, model, clock, fontPx };
-    const notice = noticeFor(data.computer, settings.extras, model);
-    if (notice?.tone === 'hot') wash = toneColor('hot');
+    const notice = noticeFor(data.computer, settings.extras, model, clock);
+    if (notice?.tone === 'hot') edge = toneColor('hot');
     switch (settings.view) {
       case 'compact': body = <CompactView {...props} />; break;
       case 'tiles': body = <TilesView {...props} />; break;
@@ -129,23 +135,35 @@ export default function SystemHealthModule({ config, style, units, ownDisplayId,
   }
 
   const fadedInEditor = config.onlyWhenAttention && allWell && inEditor;
+  // A card with something to see to now is edged in red with a soft glow
+  // inside it, as the mockup draws a too-hot gauge. The card's own border
+  // stays (it is the grown-up's style, and the card clips anything drawn past
+  // its padding), so the red line sits just inside it, on its inner curve.
+  const edgeRadius = Math.max(0, style.borderRadius - (style.borderWidth ?? 0));
   return (
     <ModuleWrapper
       style={style}
-      underlay={wash ? (
-        <div aria-hidden="true" className="pointer-events-none absolute inset-0" style={{ zIndex: -1, background: `radial-gradient(90% 55% at 50% 100%, ${withAlpha(wash, 0.16)}, transparent 70%)` }} />
+      underlay={edge ? (
+        <div
+          aria-hidden="true"
+          data-testid="system-health-edge"
+          className="pointer-events-none absolute inset-0"
+          style={{ zIndex: -1, borderRadius: edgeRadius, boxShadow: `inset 0 0 0 1px ${withAlpha(edge, 0.55)}, inset 0 0 1.75em ${withAlpha(edge, 0.16)}` }}
+        />
       ) : undefined}
     >
       <div className="relative h-full w-full flex flex-col" data-testid="system-health" data-view={settings.view}>
         <div className="flex-1 min-h-0 flex flex-col" style={{ opacity: fadedInEditor ? 0.4 : 1 }}>{body}</div>
+        {/* A line of its own under the view, which gives it the room, rather
+            than over the view's own bottom line; two in a language that needs them. */}
         {fadedInEditor && (
           <div
             data-testid="system-health-hidden-note"
-            className="absolute flex items-center justify-center"
-            style={{ left: 0, right: 0, bottom: 0, gap: '0.4em', fontSize: '0.72em', opacity: TEXT_OPACITY.heading }}
+            className="flex items-center justify-center shrink-0"
+            style={{ gap: '0.4em', fontSize: '0.72em', marginTop: '0.5em', opacity: TEXT_OPACITY.heading }}
           >
-            <EyeOff size="1.1em" aria-hidden="true" />
-            {t('system-health.hiddenWhileWell')}
+            <EyeOff size="1.1em" aria-hidden="true" className="shrink-0" />
+            <span className="min-w-0" style={{ ...clampLines(2), lineHeight: 1.35, textAlign: 'center' }}>{t('system-health.hiddenWhileWell')}</span>
           </div>
         )}
       </div>

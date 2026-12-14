@@ -244,9 +244,11 @@ export function temperatureFraction(tempC: number): number {
 /* ─── What needs a look ─────────────────────────────── */
 
 /**
- * Something about a computer worth saying, most serious first. Everything up
- * to and including `memoryGettingFull` needs a look; `warm` and `veryBusy`
- * are only worth knowing.
+ * Something about a computer worth saying, most serious first for that one
+ * computer: one that has gone quiet says so before anything its last
+ * readings said. Everything up to and including `memoryGettingFull` needs a
+ * look; `warm` and `veryBusy` are only worth knowing. Across displays the
+ * order is `ALL_CONCERNS`, where a problem happening now comes first.
  */
 export type HealthConcern =
   | 'notAnswering'
@@ -317,9 +319,16 @@ export function sortForAttention(computers: readonly HealthComputer[]): HealthCo
   return [...computers].sort((a, b) => rank(a) - rank(b) || (a.name ?? '').localeCompare(b.name ?? ''));
 }
 
+/**
+ * How serious each concern is across displays, most serious first. A
+ * problem happening now (too hot, slowing down, weak power, almost out of
+ * room) comes before a display that has gone quiet, which may only be
+ * switched off: one unplugged months ago must never keep a hot Pi off the
+ * card. A disk or memory slowly filling up can wait behind the quiet one.
+ */
 const ALL_CONCERNS: readonly HealthConcern[] = [
-  'notAnswering', 'hot', 'slowedForHeat', 'powerWeak', 'storageAlmostFull',
-  'memoryAlmostFull', 'storageGettingFull', 'memoryGettingFull', 'warm', 'veryBusy',
+  'hot', 'slowedForHeat', 'powerWeak', 'storageAlmostFull', 'memoryAlmostFull',
+  'notAnswering', 'storageGettingFull', 'memoryGettingFull', 'warm', 'veryBusy',
 ];
 
 /* ─── Units ─────────────────────────────────────────── */

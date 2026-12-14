@@ -1,5 +1,6 @@
 'use client';
 
+import { useLayoutEffect, useRef, useState, type RefObject } from 'react';
 import Toggle from '@/components/ui/Toggle';
 import LabeledSelect from '@/components/ui/LabeledSelect';
 import LabeledField from '@/components/ui/LabeledField';
@@ -43,6 +44,36 @@ const USES: Record<SystemHealthView, { computer: boolean; reading: readonly Syst
   number: { computer: true, reading: ['temperature', 'busy', 'memory', 'storage'], extras: false, trend: null },
 };
 
+/**
+ * Two columns of checkboxes while every label fits in one, else a single
+ * column, so a long word ("Arbeitsspeicher") is never cut by the panel's
+ * edge. Each label is measured at its own width, which the number of columns
+ * does not change, so the choice never undoes itself. `labels` changes with
+ * the words (and is blank while the grid is not drawn), which measures again.
+ */
+function useTwoColumnsIfTheyFit(labels: string): [RefObject<HTMLDivElement | null>, boolean] {
+  const ref = useRef<HTMLDivElement>(null);
+  const [two, setTwo] = useState(true);
+  useLayoutEffect(() => {
+    const grid = ref.current;
+    if (!grid) return;
+    const measure = () => {
+      const gap = parseFloat(getComputedStyle(grid).columnGap) || 0;
+      const column = (grid.clientWidth - gap) / 2;
+      const widest = Math.max(0, ...Array.from(grid.children, (el) => (el as HTMLElement).offsetWidth));
+      setTwo(grid.clientWidth === 0 || widest <= column);
+    };
+    measure();
+    if (typeof ResizeObserver === 'undefined') return;
+    // A late font changes a label's width without changing the grid's.
+    const observer = new ResizeObserver(measure);
+    observer.observe(grid);
+    for (const el of Array.from(grid.children)) observer.observe(el);
+    return () => observer.disconnect();
+  }, [labels]);
+  return [ref, two];
+}
+
 export function SystemHealthConfigSection({ mod, screenId }: { mod: ModuleInstance; screenId: string }) {
   const { config: c, set } = useModuleConfig<Partial<SystemHealthConfig>>(mod, screenId);
   const t = useTranslate('editor');
@@ -74,6 +105,10 @@ export function SystemHealthConfigSection({ mod, screenId }: { mod: ModuleInstan
   // A reading the view cannot draw falls back to its first; show that one picked.
   const readingChoices = uses.reading ?? [];
   const shownReading = readingChoices.includes(reading) ? reading : readingChoices[0];
+
+  const extraChoices = EXTRAS.filter((x) => x !== shownReading);
+  // Blank while the view has no extras, so the grid is measured when it appears.
+  const [extrasRef, extrasInTwo] = useTwoColumnsIfTheyFit(uses.extras ? extraChoices.map((x) => t(k(`readings.${x}`))).join('|') : '');
 
   const toggleExtra = (extra: SystemHealthExtra) => {
     const next = extras.includes(extra) ? extras.filter((x) => x !== extra) : EXTRAS.filter((x) => x === extra || extras.includes(x));
@@ -117,9 +152,9 @@ export function SystemHealthConfigSection({ mod, screenId }: { mod: ModuleInstan
       {uses.extras && (
         <div className="flex flex-col gap-1">
           <span className="text-xs text-hs-text-muted">{t(k('alsoShow'))}</span>
-          <div className="grid grid-cols-2 gap-x-3 gap-y-1.5 mt-0.5">
-            {EXTRAS.filter((x) => x !== shownReading).map((extra) => (
-              <label key={extra} className="flex items-center gap-2 cursor-pointer text-sm text-hs-text-body">
+          <div ref={extrasRef} className={`grid ${extrasInTwo ? 'grid-cols-2' : 'grid-cols-1'} gap-x-3 gap-y-1.5 mt-0.5`}>
+            {extraChoices.map((extra) => (
+              <label key={extra} className="flex items-center gap-2 w-max cursor-pointer text-sm text-hs-text-body">
                 <input
                   type="checkbox"
                   className={CHECKBOX_CLASS}

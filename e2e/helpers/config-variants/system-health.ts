@@ -80,7 +80,7 @@ export const SYSTEM_HEALTH_VARIANTS: ConfigVariant[] = [
     stubBody: silent('hub', null, true),
     config: { computer: 'self' },
     expect: async (mod, page) => {
-      await has("This wall can't share its readings.")(mod);
+      await has("This wall can't share its readings, but Home Screens can.")(mod);
       await expect.poll(async () => (await cardRequests(page)).length).toBeGreaterThan(0);
       expect((await cardRequests(page)).some((url) => url.includes('computer='))).toBe(false);
     },

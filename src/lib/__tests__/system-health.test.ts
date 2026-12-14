@@ -189,6 +189,19 @@ describe('what needs a look', () => {
     ]);
     expect(sorted.map((c) => c.id)).toEqual(['attic', 'hall', 'den', 'office', 'tv']);
   });
+
+  it('lists a display with a problem now before one that has gone quiet, and a quiet one before a disk slowly filling', () => {
+    const sorted = sortForAttention([
+      computer({ id: 'basement', name: 'Basement', freshness: 'stale' }),
+      computer({ id: 'old', name: 'Attic', freshness: 'stale' }, { tempC: 84 }),
+      computer({ id: 'filling', name: 'Den' }, { storageFree: 0.1 * 58 * GB }),
+      computer({ id: 'full', name: 'Loft' }, { storageFree: 0.5 * GB }),
+      computer({ id: 'hall', name: 'Hallway' }, { powerWeak: true }),
+      computer({ id: 'garage', name: 'Garage' }, { tempC: 82.6, slowedForHeat: true }),
+    ]);
+    // A quiet display ranks by its silence, never by the heat its last report spoke of.
+    expect(sorted.map((c) => c.id)).toEqual(['garage', 'hall', 'full', 'old', 'basement', 'filling']);
+  });
 });
 
 describe('units', () => {
