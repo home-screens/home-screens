@@ -15,7 +15,7 @@
  * land in the sandbox. Tests that additionally override process.cwd with
  * their own tmpDir keep working unchanged on top of this.
  */
-import { vi } from 'vitest';
+import { afterEach, vi } from 'vitest';
 import { existsSync, mkdtempSync, mkdirSync, readdirSync, symlinkSync } from 'fs';
 import os from 'os';
 import path from 'path';
@@ -92,3 +92,31 @@ vi.mock('@/lib/pinned-fetch', () => ({
   addressCheckedFetch: () => (input: RequestInfo | URL, init?: RequestInit) => fetch(input, init),
   __closePinnedFetchForTests: async () => {},
 }));
+
+/**
+ * No test leaves a React tree mounted, or React work queued, behind it.
+ *
+ * Testing Library unmounts by itself only when the runner's `afterEach` is a
+ * global, and this suite imports its hooks. So a tree stayed mounted until
+ * the next test in the file called `cleanup()`, and the last one in a file
+ * stayed mounted for good: a mocked answer landing after it queued a render
+ * on React's scheduler, the DOM was taken down first, and the render threw
+ * "window is not defined", failing a run in which every test had passed.
+ *
+ * Unmounting is half of it. A commit made just before the test ended has
+ * already queued its effects on the scheduler, and that task reads `window`
+ * whether or not anything is left to do, so the scheduler gets one turn of
+ * the event loop to run it while the DOM is still there.
+ *
+ * Runs after a file's own `afterEach`, so a test that unmounts for itself
+ * is left alone. Files with no DOM skip it. The timer is the one from before
+ * any test could swap in fake timers, or a test that leaves them on would
+ * wait here for a turn that never comes.
+ */
+const realSetImmediate = setImmediate;
+afterEach(async () => {
+  if (typeof document === 'undefined') return;
+  const { cleanup } = await import('@testing-library/react');
+  cleanup();
+  await new Promise<void>((resolve) => { realSetImmediate(resolve); });
+});
