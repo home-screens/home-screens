@@ -560,7 +560,8 @@ async function loadSinglePlugin(
   } catch (err) {
     const message = err instanceof Error ? err.message : String(err);
     log.error(`Failed to load plugin ${plugin.id}:`, message);
-    usePluginStore.getState().setError(plugin.id, { message, phase: 'load' });
+    // Installed and switched on, yet it did not start: its cards say so.
+    usePluginStore.getState().setError(plugin.id, { message, phase: 'load', moduleType });
   }
 }
 
@@ -585,8 +586,23 @@ function executeBundle(
     // Create and inject script element (inline scripts execute synchronously)
     const script = document.createElement('script');
     script.textContent = bundleText;
-    document.head.appendChild(script);
-    document.head.removeChild(script);
+    // A bundle that throws while it runs does not throw here: the browser
+    // hands its error to the window's error event and carries on. Listening
+    // for the run's length lets the failure name the bundle's own error, not
+    // only the missing exports it leaves behind.
+    const thrown: unknown[] = [];
+    const onError = (event: ErrorEvent) => { thrown.push(event.error ?? event.message); };
+    window.addEventListener('error', onError);
+    try {
+      document.head.appendChild(script);
+      document.head.removeChild(script);
+    } finally {
+      window.removeEventListener('error', onError);
+    }
+    if (thrown.length > 0) {
+      const message = (thrown[0] as { message?: unknown } | null)?.message;
+      throw new Error(typeof message === 'string' ? message : String(thrown[0]));
+    }
 
     // Read the plugin exports from the global (script injection above sets this as a side effect)
     const pluginExports = window.__HS_PLUGIN__ as Record<string, unknown> | undefined;

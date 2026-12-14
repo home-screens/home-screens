@@ -18,6 +18,7 @@ import {
   setPluginSettings,
   getPluginSettings,
   getInstalledPlugins,
+  listInstalledPlugins,
   getInstalledRevision,
   getPluginHash,
 } from '@/lib/plugins';
@@ -462,6 +463,21 @@ describe('installExternalPlugin', () => {
       expect(entry).not.toHaveProperty('externalUrl');
     });
 
+    it('is listed by the name its own manifest gives it, and the record on disk stays as it was', async () => {
+      await installPluginFromFile(await makePluginTarball(baseManifest));
+      const listed = (await listInstalledPlugins()).plugins;
+      expect(listed).toEqual([expect.objectContaining({ id: 'ext-test', name: 'Ext Test' })]);
+      expect((await readInstalled())[0]).not.toHaveProperty('name');
+    });
+
+    it('is listed without a name when its manifest cannot be read', async () => {
+      await installPluginFromFile(await makePluginTarball(baseManifest));
+      await fs.rm(path.join(tmpCwd, 'data', 'plugins', 'ext-test', 'manifest.json'));
+      const [listed] = (await listInstalledPlugins()).plugins;
+      expect(listed.id).toBe('ext-test');
+      expect(listed).not.toHaveProperty('name');
+    });
+
     it('a newer file replaces the plugin and records the version it replaced', async () => {
       await installPluginFromFile(await makePluginTarball(baseManifest));
       await installPluginFromFile(await makePluginTarball({ ...baseManifest, version: '1.1.0' }), { expectId: 'ext-test' });
@@ -525,6 +541,17 @@ describe('installExternalPlugin', () => {
       const bad = await makePluginTarball({ ...baseManifest, id: '../evil' });
       await expect(inspectPluginTarball(bad)).rejects.toThrow(/manifest is invalid/i);
       expect(await leftovers()).toEqual([]);
+    });
+
+    it('looking inside tells a manifest that is not JSON from one that is missing', async () => {
+      const stageRoot = await fs.mkdtemp(path.join(os.tmpdir(), 'hs-ext-test-'));
+      await fs.mkdir(path.join(stageRoot, 'pkg', 'dist'), { recursive: true });
+      await fs.writeFile(path.join(stageRoot, 'pkg', 'manifest.json'), '{ "id": "ext-test", ');
+      await fs.writeFile(path.join(stageRoot, 'pkg', 'dist', 'bundle.js'), '');
+      execFileSync('tar', ['-czf', path.join(stageRoot, 'out.tar.gz'), '-C', stageRoot, 'pkg']);
+      const tarball = await fs.readFile(path.join(stageRoot, 'out.tar.gz'));
+      await fs.rm(stageRoot, { recursive: true, force: true });
+      await expect(inspectPluginTarball(tarball)).rejects.toThrow('manifest.json is there, but it is not valid JSON.');
     });
   });
 });

@@ -2,14 +2,14 @@ import { create } from 'zustand';
 import type { ComponentType } from 'react';
 import type { PluginManifest, LoadedPlugin, PluginError, PluginConfigSectionProps, StateProviderProps, SearchStateKeys } from '@/types/plugins';
 import type { PluginSurface } from '@/lib/plugin-loader';
-import { unregisterModule } from '@/lib/module-registry';
+import { setListedPluginNames, unregisterModule } from '@/lib/module-registry';
 import { deregisterFetchKey } from '@/lib/fetch-keys';
 import { sharedStateStore } from '@/lib/shared-state-store';
 import { pluginStatePrefix } from '@/lib/plugin-state-keys';
 import { providerHealthStore } from '@/lib/provider-health-store';
 import type { ModuleType } from '@/types/config';
 import { logger } from '@/lib/logger';
-import { awaitingPluginNames, switchedOffPluginTypes } from '@/lib/plugin-awaiting';
+import { awaitingPluginNames, pluginListingNames, switchedOffPluginTypes } from '@/lib/plugin-awaiting';
 
 const log = logger('plugin-store');
 
@@ -150,6 +150,8 @@ export const usePluginStore = create<PluginState>((set, get) => ({
   },
 
   setUnloadedPlugins: (installed) => {
+    // Read by resolveModuleLabel, so a card whose plugin did not load keeps its name.
+    setListedPluginNames(pluginListingNames(installed));
     const awaiting = awaitingPluginNames(installed.awaiting);
     const switchedOff = switchedOffPluginTypes(installed.plugins);
     const { awaitingPlugins, switchedOffPlugins } = get();

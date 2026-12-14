@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import { fetchWithTimeout } from '@/lib/api-utils';
 import { addressCheckedFetch } from '@/lib/pinned-fetch';
-import { isAddressBlockedError, isAllowedDomain, isSafeExternalUrl, isSafeLocalOrExternalUrl } from '@/lib/url-safety';
+import { isAddressBlockedError, isAllowedDomain, isSafeExternalUrl, isSafeLocalOrExternalUrl, matchesAllowedHost } from '@/lib/url-safety';
 import { getPluginSecret } from '@/lib/plugin-secrets';
 import type { PluginManifest } from '@/types/plugins';
 import { auditProxyDenied } from './audit';
@@ -68,25 +68,46 @@ export async function checkProxyTarget(
   if (allowedDomains.includes('*') && !allowLan) {
     return { ok: false, status: 403, error: 'Wildcard allowedDomains requires the "localNetwork" permission' };
   }
-  if (!isAllowedDomain(body.url, allowedDomains, allowLan)) {
+  if (!matchesAllowedHost(body.url, allowedDomains)) {
     return { ok: false, status: 403, error: 'Upstream domain not in plugin allowedDomains', audit: 'domain_not_allowed' };
+  }
+  // A listed host can still be an address the plugin may not reach. The
+  // refusal names that rule, so an author who listed a home-network address
+  // learns it needs the permission rather than a different list.
+  if (!isAllowedDomain(body.url, allowedDomains, allowLan)) {
+    return { ok: false, status: 403, error: await blockedAddressReason(body.url, allowLan), audit: 'ssrf_blocked' };
   }
   // SSRF defense-in-depth: always DNS-resolve and re-check. With localNetwork,
   // allow loopback (a service on the hub itself), RFC1918, mDNS and link-local,
   // but still block cloud-metadata IPs and the unspecified address.
   const safeCheck = allowLan ? isSafeLocalOrExternalUrl : isSafeExternalUrl;
   if (!(await safeCheck(body.url))) {
-    return { ok: false, status: 403, error: 'Upstream URL resolves to a blocked address', audit: 'ssrf_blocked' };
+    return { ok: false, status: 403, error: await blockedAddressReason(body.url, allowLan), audit: 'ssrf_blocked' };
   }
   return { ok: true, allowedDomains, allowLan, safeCheck };
 }
 
+/**
+ * Why a target the address rule refused was refused. Only words: the request
+ * is refused either way. An address the home-network rule would take is
+ * refused for want of the `localNetwork` permission; anything else (cloud
+ * metadata, the unspecified address, a name that does not resolve) is blocked
+ * whatever the plugin declares.
+ */
+async function blockedAddressReason(url: string, allowLan: boolean): Promise<string> {
+  if (!allowLan && (await isSafeLocalOrExternalUrl(url))) {
+    return 'Upstream URL is on the home network, which needs the "localNetwork" permission';
+  }
+  return 'Upstream URL resolves to a blocked address';
+}
+
 // --- Secret placeholder resolution ---
 
+/** The placeholders filled in with the plugin's saved keys, or the first key it names that is not saved. */
 async function resolveSecrets(
   pluginId: string,
   template: Record<string, string>,
-): Promise<Record<string, string>> {
+): Promise<{ resolved: Record<string, string> } | { missingKey: string }> {
   const resolved: Record<string, string> = {};
   for (const [key, value] of Object.entries(template)) {
     let result = value;
@@ -95,14 +116,12 @@ async function resolveSecrets(
     for (const match of matches) {
       const secretKey = match[1];
       const secretValue = await getPluginSecret(pluginId, secretKey);
-      if (secretValue === null || secretValue === '') {
-        throw new Error(`Secret "${secretKey}" is not configured for plugin "${pluginId}"`);
-      }
+      if (secretValue === null || secretValue === '') return { missingKey: secretKey };
       result = result.replaceAll(match[0], secretValue);
     }
     resolved[key] = result;
   }
-  return resolved;
+  return { resolved };
 }
 
 export interface ResolvedInjections {
@@ -116,33 +135,40 @@ export interface ResolvedInjections {
   secretInQuery: boolean;
 }
 
-/** The request as it goes upstream once the plugin's saved keys are filled in. Throws when a key it names is not saved. */
+/**
+ * The request as it goes upstream once the plugin's saved keys are filled in,
+ * or `missingKey` when it names a key that is not saved: a household that has
+ * not finished setting the plugin up, which the route answers as a refusal
+ * and not as a failure of the hub.
+ */
 export async function resolveInjections(
   pluginId: string,
   body: Pick<ProxyRequestBody, 'url' | 'headers' | 'secretInjections'>,
-): Promise<ResolvedInjections> {
+): Promise<({ ok: true } & ResolvedInjections) | { ok: false; missingKey: string }> {
   let upstreamUrl = body.url;
   const upstreamHeaders: Record<string, string> = { ...body.headers };
   const secretHeaderNames: string[] = [];
   let secretInQuery = false;
 
   if (body.secretInjections?.header) {
-    const resolved = await resolveSecrets(pluginId, body.secretInjections.header);
-    Object.assign(upstreamHeaders, resolved);
-    secretHeaderNames.push(...Object.keys(resolved));
+    const filled = await resolveSecrets(pluginId, body.secretInjections.header);
+    if ('missingKey' in filled) return { ok: false, missingKey: filled.missingKey };
+    Object.assign(upstreamHeaders, filled.resolved);
+    secretHeaderNames.push(...Object.keys(filled.resolved));
   }
 
   if (body.secretInjections?.query) {
-    const resolved = await resolveSecrets(pluginId, body.secretInjections.query);
-    secretInQuery = Object.keys(resolved).length > 0;
+    const filled = await resolveSecrets(pluginId, body.secretInjections.query);
+    if ('missingKey' in filled) return { ok: false, missingKey: filled.missingKey };
+    secretInQuery = Object.keys(filled.resolved).length > 0;
     const url = new URL(upstreamUrl);
-    for (const [key, value] of Object.entries(resolved)) {
+    for (const [key, value] of Object.entries(filled.resolved)) {
       url.searchParams.set(key, value);
     }
     upstreamUrl = url.toString();
   }
 
-  return { url: upstreamUrl, headers: upstreamHeaders, secretHeaderNames, secretInQuery };
+  return { ok: true, url: upstreamUrl, headers: upstreamHeaders, secretHeaderNames, secretInQuery };
 }
 
 // --- Redirect following with per-hop SSRF re-validation ---

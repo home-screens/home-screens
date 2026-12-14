@@ -68,6 +68,14 @@ export interface ModuleDefinition {
   icon: LucideIcon;
   category: ModuleCategory | string; // built-in or custom plugin category
   defaultConfig: Record<string, unknown>;
+  /**
+   * The `defaultConfig` settings someone reads (a greeting's name, a note's
+   * text), each with the editor key that says it in the household's
+   * language. `buildDefaultModule` writes them in that language when the
+   * editor adds the module; the English in `defaultConfig` is only for a
+   * caller with no words to hand.
+   */
+  defaultWords?: Readonly<Record<string, string>>;
   defaultSize: { w: number; h: number };
   defaultStyle?: Partial<import('@/types/config').ModuleStyle>;
   /** When true, the module snaps to full canvas size (position 0,0) on add. */
@@ -182,6 +190,13 @@ export interface ModuleDefinition {
    * preview, acting is not.
    */
   followsItsDisplay?: boolean;
+  /**
+   * True for modules that can put a picture behind their whole screen (the
+   * countdown's event picture, through PageBackgroundContext). They receive
+   * `onEveryScreen` while shown on every screen, where whichever screen is
+   * up keeps its own background, so the picture has to stay in the card.
+   */
+  paintsScreenBackground?: boolean;
   /**
    * True for modules that render a built-in title of their own (a fixed
    * header like "Traffic", or a configurable one like todo's). The editor shows
@@ -401,6 +416,8 @@ export function buildDefaultModule(
     dims: { width: number; height: number };
     /** The household's language, for defaults that are written in one. */
     locale?: string;
+    /** The editor dictionary in that language, for the definition's `defaultWords`. */
+    t?: TranslateFn;
     position: { x: number; y: number };
     configOverrides?: Record<string, unknown>;
   },
@@ -415,6 +432,14 @@ export function buildDefaultModule(
     delete style.titleFontSize;
   }
   const config: Record<string, unknown> = { ...def.defaultConfig, ...(opts.configOverrides ?? {}) };
+  // The words a new module starts with are said in the household's language,
+  // as a starter template's are (`localizeTemplate`). A setting the caller
+  // passed keeps its own value.
+  if (opts.t) {
+    for (const [field, key] of Object.entries(def.defaultWords ?? {})) {
+      if (!opts.configOverrides || !(field in opts.configOverrides)) config[field] = opts.t(key);
+    }
+  }
   // The registry's default news feed is English; a household on another
   // locale should start on a feed written in its own language.
   if (type === 'news' || type === 'fullscreen-news') {
@@ -425,16 +450,30 @@ export function buildDefaultModule(
 }
 
 /**
+ * The names of plugins that may have cards on a screen without being loaded
+ * (one that will not start, one switched off, one a restore still awaits),
+ * by module type. Kept from the hub's installed list by the plugin store.
+ */
+let listedPluginNames: ReadonlyMap<string, string> = new Map();
+
+/** Replace the plugin names `resolveModuleLabel` falls back on (`pluginListingNames`). */
+export function setListedPluginNames(names: ReadonlyMap<string, string>): void {
+  listedPluginNames = names;
+}
+
+/**
  * The user-facing name of a module type, the same everywhere it is shown
  * (palette, canvas, property panel, templates, search). Built-ins resolve
  * through the `editor.registry.types.*` dictionary; plugin modules keep their
  * manifest label verbatim (translated by the plugin author or intentionally
- * English). Anything unregistered (a plugin that failed to load) falls back
- * to the raw type so it is still identifiable.
+ * English). A plugin that is not loaded (it will not start, is switched off
+ * or is still awaited after a restore) keeps the name the installed list
+ * gives it, then its type without the `plugin:` prefix. Anything else
+ * unregistered falls back to the raw type so it is still identifiable.
  */
 export function resolveModuleLabel(type: ModuleType, t: TranslateFn): string {
   const def = registry.get(type);
-  if (type.startsWith('plugin:')) return def?.label || type;
+  if (type.startsWith('plugin:')) return def?.label || listedPluginNames.get(type) || type.slice('plugin:'.length);
   return def ? t(`registry.types.${type}`) : type;
 }
 
@@ -827,6 +866,7 @@ const MODULE_DEFINITIONS: ModuleDefinition[] = [
   {
     type: 'countdown',
     autoSizesText: true,
+    paintsScreenBackground: true,
     label: 'Countdown',
     icon: Hourglass,
     category: 'Time & Date',
@@ -1225,9 +1265,10 @@ const MODULE_DEFINITIONS: ModuleDefinition[] = [
     icon: StickyNote,
     category: 'Personal',
     defaultConfig: {
-      content: 'Write something here...',
+      content: 'Write something here',
       noteColor: '#fef08a',
     },
+    defaultWords: { content: 'registry.defaultWords.sticky-note.content' },
     defaultSize: { w: 300, h: 250 },
   },
   {
@@ -1240,6 +1281,7 @@ const MODULE_DEFINITIONS: ModuleDefinition[] = [
       name: 'Friend',
       accentColor: '#000000',
     },
+    defaultWords: { name: 'configSections.greeting.defaultName' },
     defaultSize: { w: 500, h: 150 },
   },
   {
@@ -1287,10 +1329,11 @@ const MODULE_DEFINITIONS: ModuleDefinition[] = [
       customFrequency: 'weekly',
       customStartDate: '',
       customColor: '#fbbf24',
-      customLabel: 'Yard Waste',
+      customLabel: 'Yard waste',
       highlightMode: 'day-before',
       showTitle: true,
     },
+    defaultWords: { customLabel: 'configSections.garbage-day.defaultCustomLabel' },
     defaultSize: { w: 350, h: 320 },
   },
   {
@@ -1393,8 +1436,9 @@ const MODULE_DEFINITIONS: ModuleDefinition[] = [
     label: 'Text',
     icon: Type,
     category: 'Media & Display',
+    defaultWords: { content: 'registry.defaultWords.text.content' },
     defaultConfig: {
-      content: 'Hello, World!',
+      content: 'Hello, world!',
       alignment: 'center',
       orientation: 'horizontal',
       verticalAlign: 'center',

@@ -253,6 +253,16 @@ export interface InstalledPlugin {
 }
 
 /**
+ * One plugin as `/api/plugins/installed` lists it: its installed.json record
+ * and the name its own manifest gives it, so a plugin the marketplace does
+ * not list (from a file or a link) is still called by its name.
+ */
+export interface InstalledPluginListing extends InstalledPlugin {
+  /** Absent when the plugin's manifest cannot be read. */
+  name?: string;
+}
+
+/**
  * A plugin a restored backup expected that this hub does not hold: the
  * backup listed it without its files, its files could not be used, or (a
  * backup from before plugins were listed) a screen has one of its cards.
@@ -364,8 +374,16 @@ export interface StateProviderProps {
 
 /** Error state for a plugin that failed to load */
 export interface PluginError {
+  /** The loader's own account, for the log and the plugin's author. */
   message: string;
   phase: 'load' | 'execute' | 'register';
+  /**
+   * Set when an installed plugin would not start, to the type its cards use
+   * ("plugin:<type>"): those cards say the plugin is not working, and the
+   * plugin manager says so in plain words. A note about a dev version leaves
+   * it out and is shown as written.
+   */
+  moduleType?: string;
 }
 
 /**

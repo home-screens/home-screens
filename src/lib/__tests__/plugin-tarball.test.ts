@@ -3,7 +3,8 @@ import { execFileSync } from 'child_process';
 import { promises as fs } from 'fs';
 import os from 'os';
 import path from 'path';
-import { extractPluginTarball } from '../plugins';
+import { gzipSync } from 'zlib';
+import { extractPluginTarball, NotAPluginArchiveError } from '../plugins';
 
 let work: string;
 
@@ -53,5 +54,13 @@ describe('extractPluginTarball', () => {
   it('refuses a link even when it points at a file inside the plugin', async () => {
     const tarball = await pack((pkg) => fs.symlink('manifest.json', path.join(pkg, 'copy.json')));
     await expect(extractPluginTarball(tarball, path.join(work, 'out'))).rejects.toThrow(/link or special file/);
+  });
+
+  it('refuses gzip around something that is not an archive without naming the command or the path', async () => {
+    const file = path.join(work, 'notes.tgz');
+    await fs.writeFile(file, gzipSync(Buffer.from('just some text, not a tar archive\n'.repeat(40))));
+    const err = await extractPluginTarball(file, path.join(work, 'out')).catch((e: unknown) => e);
+    expect(err).toBeInstanceOf(NotAPluginArchiveError);
+    expect((err as Error).message).not.toMatch(/tar|Command|\//);
   });
 });

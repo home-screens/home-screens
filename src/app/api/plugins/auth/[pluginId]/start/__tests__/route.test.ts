@@ -98,3 +98,33 @@ describe('POST /api/plugins/auth/[pluginId]/start (garmin)', () => {
     expect(await loadPendingAuth('garmin')).toMatchObject({ kind: 'garmin_mfa' });
   });
 });
+
+describe('POST /api/plugins/auth/[pluginId]/start (oauth2)', () => {
+  async function seedInstalledOAuth(id: string) {
+    const dir = path.join(tmpDir, 'data', 'plugins', id);
+    await fs.mkdir(dir, { recursive: true });
+    await fs.writeFile(path.join(dir, 'manifest.json'), JSON.stringify({
+      id, name: id, version: '1.0.0', moduleType: 'w', category: 'c',
+      allowedDomains: ['api.example.com'],
+      secrets: [{ key: 'client_id', label: 'Client ID', required: true }, { key: 'client_secret', label: 'Client Secret', required: true }],
+      auth: {
+        type: 'oauth2', flow: 'authorization_code',
+        authorizationUrl: 'https://example.com/oauth/authorize', tokenUrl: 'https://example.com/oauth/token',
+        scopes: ['read'], tokenPlacement: 'header', tokenTargetDomains: ['api.example.com'],
+        secrets: { clientId: 'client_id', clientSecret: 'client_secret' },
+      },
+    }));
+    await fs.writeFile(path.join(tmpDir, 'data', 'plugins', 'installed.json'), JSON.stringify({
+      schemaVersion: 1,
+      plugins: [{ id, version: '1.0.0', installedAt: 'x', enabled: true, moduleType: 'w' }],
+    }));
+  }
+
+  it('says the keys are not saved yet when Connect is pressed before they are', async () => {
+    await seedInstalledOAuth('strava');
+    const { POST } = await import('../route');
+    const res = await POST(postReq('strava'), ctx('strava'));
+    expect(res.status).toBe(400);
+    expect((await res.json()).code).toBe('pluginAuth.keysNeeded');
+  });
+});

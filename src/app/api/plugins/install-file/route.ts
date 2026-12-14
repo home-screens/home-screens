@@ -6,6 +6,7 @@ import {
   inspectPluginTarball,
   installPluginFromFile,
   MAX_PLUGIN_TARBALL_BYTES,
+  NotAPluginArchiveError,
 } from '@/lib/plugins';
 import { withAuth } from '@/lib/api-utils';
 import { audit } from '@/lib/audit';
@@ -71,9 +72,8 @@ export const POST = withAuth(async (request: NextRequest) => {
   if (buffer === 'too-big') return tooBig();
   // Every gzip file starts with these two bytes. A zip, a picture or an empty
   // upload stops here, before anything is written to the hub's disk.
-  if (buffer.length < 3 || buffer[0] !== 0x1f || buffer[1] !== 0x8b) {
-    return refuse(400, 'That file is not a .tgz or .tar.gz plugin file.', 'plugins.notAPluginFile');
-  }
+  const notAPluginFile = () => refuse(400, 'That file is not a .tgz or .tar.gz plugin file.', 'plugins.notAPluginFile');
+  if (buffer.length < 3 || buffer[0] !== 0x1f || buffer[1] !== 0x8b) return notAPluginFile();
 
   const sha256 = crypto.createHash('sha256').update(buffer).digest('hex');
 
@@ -81,11 +81,14 @@ export const POST = withAuth(async (request: NextRequest) => {
     if (err instanceof DifferentPluginError) {
       return refuse(409, err.message, 'plugins.differentPlugin', { found: err.foundName, expected: expectId ?? '' });
     }
+    // Gzip around something that is not an archive: the same file as one that is not gzip at all.
+    if (err instanceof NotAPluginArchiveError) return notAPluginFile();
     const msg = err instanceof Error ? err.message : 'Install failed';
     if (/already installed/i.test(msg)) return refuse(409, msg, 'plugins.alreadyInstalled');
     if (/needs Home Screens/i.test(msg)) return refuse(400, msg, 'plugins.needsNewerHost');
-    // `detail` is the hub's own reason (what is missing from the file), shown
-    // under the plain sentence: the person uploading is usually the author.
+    // `detail` is the hub's own reason (what is missing from the file), in
+    // English for the plugin's author: the editor shows it under the plain
+    // sentence only with advanced options (plugin developer mode) on.
     return NextResponse.json({ error: msg, code: 'plugins.notAPluginFile', detail: msg }, { status: 400 });
   };
 
@@ -108,6 +111,7 @@ export const POST = withAuth(async (request: NextRequest) => {
         plugin: {
           id: manifest.id,
           name: manifest.name,
+          moduleType: manifest.moduleType,
           description: manifest.description,
           author: manifest.author,
           version: manifest.version,

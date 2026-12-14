@@ -14,9 +14,11 @@ import type { PluginManifest, PluginError } from '@/types/plugins';
 // scrub a shared global registry between runs.
 const mockUnregisterModule = vi.fn();
 const mockDeregisterFetchKey = vi.fn();
+const mockSetListedPluginNames = vi.fn();
 
 vi.mock('@/lib/module-registry', () => ({
   unregisterModule: (type: string) => mockUnregisterModule(type),
+  setListedPluginNames: (names: ReadonlyMap<string, string>) => mockSetListedPluginNames(names),
 }));
 
 vi.mock('@/lib/fetch-keys', () => ({
@@ -307,6 +309,23 @@ describe('plugin-store setUnloadedPlugins', () => {
     usePluginStore.getState().setUnloadedPlugins({ ...installed, plugins: [{ id: 'radar', moduleType: 'radar', enabled: true }] });
     expect(usePluginStore.getState().switchedOffPlugins.size).toBe(0);
     expect(usePluginStore.getState().awaitingPlugins).toBe(awaiting);
+  });
+
+  it("hands the registry every plugin's name, so a card whose plugin did not load is not called by its type", () => {
+    usePluginStore.getState().setUnloadedPlugins({
+      plugins: [
+        { id: 'radar', moduleType: 'radar', enabled: false, name: 'Rain Radar' },
+        { id: 'tp-lan', moduleType: 'tp-lan', enabled: true, name: 'Test LAN' },
+        // A manifest the hub could not read lists no name.
+        { id: 'broken', moduleType: 'broken', enabled: true },
+      ],
+      awaiting: [{ moduleType: 'tides', name: 'Tide Times' }, { moduleType: 'nameless' }],
+    });
+    expect([...mockSetListedPluginNames.mock.lastCall![0]]).toEqual([
+      ['plugin:tides', 'Tide Times'],
+      ['plugin:radar', 'Rain Radar'],
+      ['plugin:tp-lan', 'Test LAN'],
+    ]);
   });
 
   it('reads a malformed answer as nothing unloaded', () => {

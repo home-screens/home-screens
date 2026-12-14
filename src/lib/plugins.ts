@@ -3,7 +3,7 @@ import path from 'path';
 import crypto from 'crypto';
 import { execFile } from 'child_process';
 import { promisify } from 'util';
-import type { AwaitingPlugin, InstalledPluginsFile, InstalledPlugin, PluginManifest, RegistryPlugin, PluginRegistry } from '@/types/plugins';
+import type { AwaitingPlugin, InstalledPluginsFile, InstalledPlugin, InstalledPluginListing, PluginManifest, RegistryPlugin, PluginRegistry } from '@/types/plugins';
 import { deleteAllPluginSecrets } from '@/lib/plugin-secrets';
 import { deletePluginTokens, deletePendingAuth } from '@/lib/plugin-auth';
 import { fetchWithTimeout } from '@/lib/api-utils';
@@ -57,6 +57,20 @@ export async function getInstalledPlugins(): Promise<InstalledPluginsFile> {
   }
 }
 
+/**
+ * The installed list as the plugin manager and the walls read it: each
+ * plugin with the name its own manifest gives it. The marketplace list only
+ * names the plugins it offers, and may not be reachable at all.
+ */
+export async function listInstalledPlugins(): Promise<Omit<InstalledPluginsFile, 'plugins'> & { plugins: InstalledPluginListing[] }> {
+  const installed = await getInstalledPlugins();
+  const plugins = await Promise.all(installed.plugins.map(async (plugin): Promise<InstalledPluginListing> => {
+    const name = (await getPluginManifest(plugin.id))?.name;
+    return typeof name === 'string' && name ? { ...plugin, name } : plugin;
+  }));
+  return { ...installed, plugins };
+}
+
 /** Atomic read-modify-write on installed.json. The mutator gets the freshest
  *  on-disk state (prior queued writes have landed) and must return a NEW
  *  object to persist changes, or its input unchanged to skip the write. */
@@ -80,6 +94,30 @@ export function getPluginBundlePath(pluginId: string): string {
 // --- Install/uninstall ---
 
 /**
+ * A file tar could not open as an archive: gzip around something that is not
+ * a tar, or an archive cut short. Its message names nothing on the hub; tar's
+ * own failure carries the command line and the temporary path.
+ */
+export class NotAPluginArchiveError extends Error {
+  constructor() {
+    super('This file is not a plugin archive.');
+    this.name = 'NotAPluginArchiveError';
+  }
+}
+
+/** Run tar; an archive it refuses (a non-zero exit) is a `NotAPluginArchiveError`. */
+async function runTar(args: string[]): Promise<string> {
+  try {
+    return (await execFileAsync('tar', args)).stdout;
+  } catch (err) {
+    // A number is tar's exit status. Anything else (no tar on this machine)
+    // is the hub's own trouble and keeps its real cause.
+    if (typeof (err as { code?: unknown }).code === 'number') throw new NotAPluginArchiveError();
+    throw err;
+  }
+}
+
+/**
  * Extract a plugin tarball into a temp directory with safety checks.
  * - Rejects tarballs containing `..` path entries (path traversal).
  * - Uses `--strip-components=1` to unwrap the top-level directory.
@@ -87,13 +125,13 @@ export function getPluginBundlePath(pluginId: string): string {
  * Caller owns cleanup of both the tarball file and the tmp directory.
  */
 export async function extractPluginTarball(tarPath: string, tmpDir: string): Promise<void> {
-  const { stdout } = await execFileAsync('tar', ['-tzf', tarPath]);
-  if (stdout.split('\n').some((entry) => entry.split('/').includes('..'))) {
+  const listing = await runTar(['-tzf', tarPath]);
+  if (listing.split('\n').some((entry) => entry.split('/').includes('..'))) {
     throw new Error('Tarball contains path traversal entries');
   }
   await fs.rm(tmpDir, { recursive: true, force: true });
   await fs.mkdir(tmpDir, { recursive: true });
-  await execFileAsync('tar', ['-xzf', tarPath, '-C', tmpDir, '--strip-components=1']);
+  await runTar(['-xzf', tarPath, '-C', tmpDir, '--strip-components=1']);
   await assertOnlyPlainFiles(tmpDir);
 }
 
@@ -134,14 +172,19 @@ async function validateExtractedPlugin(tmpDir: string): Promise<PluginManifest> 
   const manifestPath = path.join(tmpDir, 'manifest.json');
   const bundlePath = path.join(tmpDir, 'dist', 'bundle.js');
 
-  let manifest: PluginManifest;
+  let raw: string;
   try {
-    const raw = await fs.readFile(manifestPath, 'utf-8');
-    manifest = JSON.parse(raw);
+    raw = await fs.readFile(manifestPath, 'utf-8');
   } catch {
     throw new Error(
       'manifest.json is missing. The file must hold one folder with manifest.json and dist/bundle.js inside it.',
     );
+  }
+  let manifest: PluginManifest;
+  try {
+    manifest = JSON.parse(raw);
+  } catch {
+    throw new Error('manifest.json is there, but it is not valid JSON.');
   }
   const manifestError = validateManifest(manifest);
   if (manifestError) {

@@ -21,7 +21,7 @@ import { usePluginStore } from '@/stores/plugin-store';
 import { useEditorStore } from '@/stores/editor-store';
 import { removePluginModules } from '@/lib/plugin-modules';
 import Button from '@/components/ui/Button';
-import type { AwaitingPlugin, RegistryPlugin, RegistryPluginVersion, InstalledPlugin, PluginRegistry, PluginPermission, PluginSecretDeclaration } from '@/types/plugins';
+import type { AwaitingPlugin, RegistryPlugin, RegistryPluginVersion, InstalledPlugin, InstalledPluginListing, PluginError, PluginRegistry, PluginPermission, PluginSecretDeclaration } from '@/types/plugins';
 import type { DevPlugin } from '@/lib/plugin-loader';
 import { useTranslate, type TranslateFn } from '@/i18n';
 import { logger } from '@/lib/logger';
@@ -57,7 +57,9 @@ export default function PluginStorePanel({ onClose }: PluginStorePanelProps) {
   const tCore = useTranslate('core');
   const [tab, setTab] = useState<Tab>('browse');
   const [registry, setRegistry] = useState<RegistryPlugin[]>([]);
-  const [installed, setInstalled] = useState<InstalledPlugin[]>([]);
+  /** The marketplace list could not be fetched on the last try. */
+  const [registryUnreachable, setRegistryUnreachable] = useState(false);
+  const [installed, setInstalled] = useState<InstalledPluginListing[]>([]);
   /** Plugins a restored backup expected that are not on this hub yet. */
   const [awaiting, setAwaiting] = useState<AwaitingPlugin[]>([]);
   const openedOnAwaiting = useRef(false);
@@ -67,9 +69,9 @@ export default function PluginStorePanel({ onClose }: PluginStorePanelProps) {
   const [search, setSearch] = useState('');
   const [confirmPlugin, setConfirmPlugin] = useState<RegistryPlugin | null>(null);
   const [installFromUrlOpen, setInstallFromUrlOpen] = useState(false);
-  const [updatingExternal, setUpdatingExternal] = useState<InstalledPlugin | null>(null);
+  const [updatingExternal, setUpdatingExternal] = useState<InstalledPluginListing | null>(null);
   const [installFromFileOpen, setInstallFromFileOpen] = useState(false);
-  const [updatingFromFile, setUpdatingFromFile] = useState<InstalledPlugin | null>(null);
+  const [updatingFromFile, setUpdatingFromFile] = useState<InstalledPluginListing | null>(null);
   const [releaseNotesPlugin, setReleaseNotesPlugin] = useState<RegistryPlugin | null>(null);
   const [showBeta, setShowBeta] = useState(() => localStorage.getItem(SHOW_BETA_KEY) === 'true');
   const pluginErrors = usePluginStore((s) => s.errors);
@@ -91,10 +93,9 @@ export default function PluginStorePanel({ onClose }: PluginStorePanelProps) {
         editorFetch('/api/plugins/registry').catch(() => null),
         editorFetch('/api/plugins/installed').catch(() => null),
       ]);
-      if (regRes?.ok) {
-        const data: PluginRegistry = await regRes.json();
-        setRegistry(data.plugins ?? []);
-      }
+      const data: PluginRegistry | null = regRes?.ok ? await regRes.json().catch(() => null) : null;
+      if (data) setRegistry(data.plugins ?? []);
+      setRegistryUnreachable(!data);
       if (instRes?.ok) {
         const data = await instRes.json();
         setInstalled(data.plugins ?? []);
@@ -161,7 +162,8 @@ export default function PluginStorePanel({ onClose }: PluginStorePanelProps) {
   // Asked first, like deleting a module or a screen: uninstalling takes the
   // plugin off every screen and deletes its saved settings and sign-in.
   const handleUninstall = async (pluginId: string) => {
-    const name = registry.find((r) => r.id === pluginId)?.name ?? pluginId;
+    const listed = installed.find((p) => p.id === pluginId);
+    const name = listed ? pluginName(listed, registry) : pluginId;
     const confirmed = await useConfirmStore.getState().confirm({
       title: t('settings.pluginStorePanel.installed.uninstallConfirm.title', { name }),
       message: t('settings.pluginStorePanel.installed.uninstallConfirm.message'),
@@ -255,6 +257,10 @@ export default function PluginStorePanel({ onClose }: PluginStorePanelProps) {
     return !!stable && compareSemver(stable.version, inst.version) < 0;
   });
 
+  // With no list to go by, Browse has nothing to offer and Updates cannot
+  // know what is out of date: both say why instead of looking empty.
+  const listMissing = registryUnreachable && registry.length === 0;
+
   return (
     // Escape and the backdrop are suspended while an install or removal is in
     // flight, so a stray keypress can't orphan a half-written plugin.
@@ -323,6 +329,8 @@ export default function PluginStorePanel({ onClose }: PluginStorePanelProps) {
           ) : tab === 'browse' ? (
             <BrowseTab
               plugins={filteredRegistry}
+              listMissing={listMissing}
+              onRetry={fetchData}
               installedVersions={installedVersions}
               search={search}
               onSearchChange={setSearch}
@@ -352,6 +360,8 @@ export default function PluginStorePanel({ onClose }: PluginStorePanelProps) {
             />
           ) : tab === 'updates' ? (
             <UpdatesTab
+              listMissing={listMissing}
+              onRetry={fetchData}
               registry={registry}
               updatable={updatable}
               betaUpgradable={betaUpgradable}
@@ -392,6 +402,7 @@ export default function PluginStorePanel({ onClose }: PluginStorePanelProps) {
       {updatingExternal && (
         <PluginTarballModal
           plugin={updatingExternal}
+          name={pluginName(updatingExternal, registry)}
           onClose={() => setUpdatingExternal(null)}
           onUseFile={() => {
             setUpdatingFromFile(updatingExternal);
@@ -408,6 +419,7 @@ export default function PluginStorePanel({ onClose }: PluginStorePanelProps) {
       {(installFromFileOpen || updatingFromFile) && (
         <PluginFileModal
           plugin={updatingFromFile ?? undefined}
+          name={updatingFromFile ? pluginName(updatingFromFile, registry) : undefined}
           onClose={() => {
             setInstallFromFileOpen(false);
             setUpdatingFromFile(null);
@@ -437,6 +449,8 @@ export default function PluginStorePanel({ onClose }: PluginStorePanelProps) {
 
 function BrowseTab({
   plugins,
+  listMissing,
+  onRetry,
   installedVersions,
   search,
   onSearchChange,
@@ -449,6 +463,8 @@ function BrowseTab({
   onShowBetaChange,
 }: {
   plugins: RegistryPlugin[];
+  listMissing: boolean;
+  onRetry: () => void;
   installedVersions: Map<string, string>;
   search: string;
   onSearchChange: (s: string) => void;
@@ -487,7 +503,9 @@ function BrowseTab({
         />
         {t('settings.pluginStorePanel.beta.showToggleLabel')}
       </label>
-      {plugins.length === 0 ? (
+      {listMissing ? (
+        <ListUnreachable text={t('settings.pluginStorePanel.listUnreachable.browse')} onRetry={onRetry} />
+      ) : plugins.length === 0 ? (
         <div className="flex flex-col items-center gap-3 py-10 text-hs-text-faint">
           <PackageSearch size={32} strokeWidth={1.5} className="opacity-30" />
           <p className="text-sm text-center">
@@ -580,6 +598,30 @@ function BrowseTab({
 // ---------------------------------------------------------------------------
 // Installed Tab
 // ---------------------------------------------------------------------------
+
+/**
+ * What an installed plugin is called: the marketplace's name for it, else
+ * the one in its own manifest (a plugin from a file or a link, or any plugin
+ * while the marketplace list cannot be reached), and its id only when neither
+ * can be read.
+ */
+function pluginName(plugin: InstalledPluginListing, registry: RegistryPlugin[]): string {
+  return registry.find((r) => r.id === plugin.id)?.name ?? plugin.name ?? plugin.id;
+}
+
+/** Browse and Updates when the marketplace list could not be fetched. */
+function ListUnreachable({ text, onRetry }: { text: string; onRetry: () => void }) {
+  const t = useTranslate('editor');
+  return (
+    <div className="flex flex-col items-center gap-3 py-10 text-hs-text-faint" data-testid="plugin-list-unreachable">
+      <PackageSearch size={32} strokeWidth={1.5} className="opacity-30" />
+      <p className="text-sm text-center max-w-sm">{text}</p>
+      <Button variant="secondary" size="sm" onClick={onRetry}>
+        {t('settings.pluginStorePanel.listUnreachable.retry')}
+      </Button>
+    </div>
+  );
+}
 
 /** The id an action on a waiting row is tracked under while it runs. */
 function awaitingKey(row: AwaitingPlugin): string {
@@ -674,16 +716,16 @@ function InstalledTab({
   onUpdateExternal,
   onShowReleaseNotes,
 }: {
-  installed: InstalledPlugin[];
+  installed: InstalledPluginListing[];
   awaiting: AwaitingPlugin[];
   onInstallAwaiting: (row: AwaitingPlugin) => void;
   onForgetAwaiting: (row: AwaitingPlugin) => void;
   registry: RegistryPlugin[];
-  errors: Map<string, { message: string }>;
+  errors: Map<string, PluginError>;
   onUninstall: (id: string) => void;
   onToggle: (id: string, enabled: boolean) => void;
   actionInProgress: string | null;
-  onUpdateExternal: (plugin: InstalledPlugin) => void;
+  onUpdateExternal: (plugin: InstalledPluginListing) => void;
   onShowReleaseNotes: (plugin: RegistryPlugin) => void;
 }) {
   const t = useTranslate('editor');
@@ -727,12 +769,13 @@ function InstalledTab({
         const matchingVersion = matchingRegistryEntry?.versions.find((v) => v.version === plugin.version);
         const isBeta = plugin.channel === 'beta'
           || (!!matchingRegistryEntry && resolveChannel(matchingRegistryEntry, matchingVersion) === 'beta');
+        const name = pluginName(plugin, registry);
         return (
           <div key={plugin.id} className="rounded-lg border border-hs-border-strong bg-hs-hover">
           <div className="flex items-center gap-3 p-3">
             <div className="flex-1 min-w-0">
               <div className="flex items-center gap-2">
-                <span className="text-sm font-medium text-hs-text-primary" title={plugin.id}>{matchingRegistryEntry?.name ?? plugin.id}</span>
+                <span className="text-sm font-medium text-hs-text-primary" title={plugin.id}>{name}</span>
                 <span className="text-xs text-hs-text-muted">v{plugin.version}</span>
                 {plugin.source === 'external' && (
                   <StatusPill tone="warning" size="sm">
@@ -746,7 +789,14 @@ function InstalledTab({
               {error && (
                 <div className="flex items-center gap-1 mt-1">
                   <AlertTriangle className="w-3 h-3 text-hs-warning-ink" />
-                  <span className="text-xs text-hs-warning-ink">{error.message}</span>
+                  {/* The loader's own words are for the plugin's author: in the console and on hover. */}
+                  <span className="text-xs text-hs-warning-ink" title={error.moduleType ? error.message : undefined}>
+                    {!error.moduleType
+                      ? error.message
+                      : plugin.source === 'external'
+                        ? t('settings.pluginStorePanel.installed.wontStartExternal')
+                        : t('settings.pluginStorePanel.installed.wontStartMarketplace')}
+                  </span>
                 </div>
               )}
             </div>
@@ -756,7 +806,7 @@ function InstalledTab({
                 target="_blank"
                 rel="noopener noreferrer"
                 title={t('settings.pluginStorePanel.repoLink.title')}
-                aria-label={t('settings.pluginStorePanel.repoLink.ariaLabel', { name: plugin.id })}
+                aria-label={t('settings.pluginStorePanel.repoLink.ariaLabel', { name })}
                 className="p-1 text-hs-text-muted hover:text-hs-accent-hover"
               >
                 <ExternalLink className="w-4 h-4" />
@@ -767,7 +817,7 @@ function InstalledTab({
                 type="button"
                 onClick={() => onShowReleaseNotes(matchingRegistryEntry)}
                 title={t('settings.pluginStorePanel.releaseNotes.buttonTitle')}
-                aria-label={t('settings.pluginStorePanel.releaseNotes.buttonAriaLabel', { name: plugin.id })}
+                aria-label={t('settings.pluginStorePanel.releaseNotes.buttonAriaLabel', { name })}
                 className="p-1 text-hs-text-muted hover:text-hs-accent-hover"
               >
                 <FileText className="w-4 h-4" />
@@ -779,7 +829,7 @@ function InstalledTab({
                 onClick={() => setSettingsOpenFor(settingsOpen ? null : plugin.id)}
                 className={`p-1 ${settingsOpen ? 'text-hs-accent-hover' : 'text-hs-text-muted hover:text-hs-text-body'}`}
                 title={t('settings.pluginSettings.toggleTitle')}
-                aria-label={t('settings.pluginSettings.toggleAriaLabel', { id: plugin.id })}
+                aria-label={t('settings.pluginSettings.toggleAriaLabel', { name })}
                 aria-expanded={settingsOpen}
               >
                 <Settings2 className="w-4 h-4" />
@@ -796,7 +846,7 @@ function InstalledTab({
                   : 'settings.pluginStorePanel.installed.uploadNewerTitle')}
                 aria-label={t(plugin.externalUrl
                   ? 'settings.pluginStorePanel.installed.checkUpdateAriaLabel'
-                  : 'settings.pluginStorePanel.installed.uploadNewerAriaLabel', { id: plugin.id })}
+                  : 'settings.pluginStorePanel.installed.uploadNewerAriaLabel', { name })}
               >
                 {plugin.externalUrl ? <Download className="w-4 h-4" /> : <Upload className="w-4 h-4" />}
               </button>
@@ -810,8 +860,8 @@ function InstalledTab({
                 ? t('settings.pluginStorePanel.installed.disableTitle')
                 : t('settings.pluginStorePanel.installed.enableTitle')}
               aria-label={plugin.enabled
-                ? t('settings.pluginStorePanel.installed.disableAriaLabel', { id: plugin.id })
-                : t('settings.pluginStorePanel.installed.enableAriaLabel', { id: plugin.id })}
+                ? t('settings.pluginStorePanel.installed.disableAriaLabel', { name })
+                : t('settings.pluginStorePanel.installed.enableAriaLabel', { name })}
             >
               {plugin.enabled ? (
                 <ToggleRight className="w-5 h-5 text-hs-success" />
@@ -825,7 +875,7 @@ function InstalledTab({
               disabled={actionInProgress === plugin.id}
               className="p-1 text-hs-text-muted hover:text-hs-danger"
               title={t('settings.pluginStorePanel.installed.uninstallTitle')}
-              aria-label={t('settings.pluginStorePanel.installed.uninstallAriaLabel', { id: plugin.id })}
+              aria-label={t('settings.pluginStorePanel.installed.uninstallAriaLabel', { name })}
             >
               <Trash2 className="w-4 h-4" />
             </button>
@@ -877,6 +927,8 @@ function ReleaseNotesButton({
 }
 
 function UpdatesTab({
+  listMissing,
+  onRetry,
   registry,
   updatable,
   betaUpgradable,
@@ -885,6 +937,8 @@ function UpdatesTab({
   onShowReleaseNotes,
   actionInProgress,
 }: {
+  listMissing: boolean;
+  onRetry: () => void;
   registry: RegistryPlugin[];
   updatable: InstalledPlugin[];
   betaUpgradable: InstalledPlugin[];
@@ -894,6 +948,9 @@ function UpdatesTab({
   actionInProgress: string | null;
 }) {
   const t = useTranslate('editor');
+  if (listMissing) {
+    return <ListUnreachable text={t('settings.pluginStorePanel.listUnreachable.updates')} onRetry={onRetry} />;
+  }
   if (updatable.length === 0 && betaUpgradable.length === 0 && betaDowngradable.length === 0) {
     return <p className="text-sm text-hs-text-faint text-center py-8">{t('settings.pluginStorePanel.updates.allUpToDate')}</p>;
   }

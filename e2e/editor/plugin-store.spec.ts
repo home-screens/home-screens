@@ -288,7 +288,7 @@ test('installing from a URL downloads a real tarball and lists it as an installe
     await expect(modal).toBeHidden();
 
     await selectInstalledTab(dialog);
-    await expect(dialog.getByText(FIXTURE_PLUGIN_ID)).toBeVisible();
+    await expect(dialog.getByText('E2E Fixture Plugin')).toBeVisible();
     await expect(dialog.getByText('External')).toBeVisible();
 
     // Persisted to disk under the sandbox, tagged as an external source.
@@ -325,12 +325,12 @@ test('disabling an installed plugin unregisters its module and enabling restores
 
   // Disable → loadPlugins drops the disabled plugin from the registered set, so
   // its module component unregisters and the canvas marker leaves the DOM.
-  await dialog.getByRole('button', { name: `Disable ${FIXTURE_PLUGIN_ID}` }).click();
+  await dialog.getByRole('button', { name: `Disable ${MANIFEST.name}` }).click();
   await expect(marker).toBeHidden();
 
   // The reload remounts the panel on Browse; go back to Installed to re-enable.
   await selectInstalledTab(dialog);
-  await dialog.getByRole('button', { name: `Enable ${FIXTURE_PLUGIN_ID}` }).click();
+  await dialog.getByRole('button', { name: `Enable ${MANIFEST.name}` }).click();
   await expect(marker).toBeVisible();
 });
 
@@ -351,7 +351,7 @@ test('uninstalling removes the plugin files, its installed entry, and its palett
   const del = page.waitForResponse(
     (r) => r.url().includes('/api/plugins/install') && r.request().method() === 'DELETE' && r.ok(),
   );
-  await dialog.getByRole('button', { name: `Uninstall ${FIXTURE_PLUGIN_ID}` }).click();
+  await dialog.getByRole('button', { name: `Uninstall ${MANIFEST.name}` }).click();
   // Uninstalling deletes the plugin's settings and sign-in, so it asks first.
   await page.getByRole('button', { name: 'Uninstall', exact: true }).click();
   await del;
@@ -395,7 +395,7 @@ test('the plugin settings section round-trips plugin-level settings from the Ins
 
   // The gear affordance renders only for plugins whose loaded manifest
   // declares a settingsSchema; it toggles the schema-rendered form open.
-  await dialog.getByRole('button', { name: `Plugin settings for ${FIXTURE_PLUGIN_ID}` }).click();
+  await dialog.getByRole('button', { name: `Plugin settings for ${MANIFEST.name}` }).click();
   const section = dialog.getByTestId(`plugin-settings-${FIXTURE_PLUGIN_ID}`);
   await expect(section).toBeVisible();
 
@@ -420,9 +420,9 @@ test('the plugin settings section round-trips plugin-level settings from the Ins
 
   // The section survived the save (no remount): toggle it closed, then
   // reopen: the persisted value round-trips back through the GET.
-  await dialog.getByRole('button', { name: `Plugin settings for ${FIXTURE_PLUGIN_ID}` }).click();
+  await dialog.getByRole('button', { name: `Plugin settings for ${MANIFEST.name}` }).click();
   await expect(section).toBeHidden();
-  await dialog.getByRole('button', { name: `Plugin settings for ${FIXTURE_PLUGIN_ID}` }).click();
+  await dialog.getByRole('button', { name: `Plugin settings for ${MANIFEST.name}` }).click();
   await expect(dialog.getByTestId(`plugin-settings-${FIXTURE_PLUGIN_ID}`).getByLabel('Publish value')).toHaveValue('after');
 });
 
@@ -443,7 +443,7 @@ test('the installed card shows settings and secrets as one block', async ({ page
   await stubRegistry(page);
   const dialog = await openPanel(page);
   await dialog.getByRole('button', { name: 'Installed' }).click();
-  await dialog.getByRole('button', { name: `Plugin settings for ${FIXTURE_PLUGIN_ID}` }).click();
+  await dialog.getByRole('button', { name: `Plugin settings for ${MANIFEST.name}` }).click();
 
   // Settings form and secret field are siblings in the same expanded block.
   await expect(dialog.getByTestId(`plugin-settings-${FIXTURE_PLUGIN_ID}`).getByLabel('Server address')).toBeVisible();
@@ -560,9 +560,9 @@ test('the external update modal swaps an external plugin to a newer bundle versi
     // Point the loopback at v2, then run the update (URL is pre-filled from the
     // stored externalUrl, so the same path now serves the newer bundle).
     current = v2;
-    await dialog.getByRole('button', { name: `Check for update to ${FIXTURE_PLUGIN_ID}` }).click();
+    await dialog.getByRole('button', { name: `Check for update to ${MANIFEST.name}` }).click();
 
-    const updateModal = page.getByRole('dialog', { name: `Update ${FIXTURE_PLUGIN_ID}` });
+    const updateModal = page.getByRole('dialog', { name: `Update ${MANIFEST.name}` });
     await expect(updateModal).toBeVisible();
 
     const updateResponse = page.waitForResponse(
@@ -628,7 +628,7 @@ test('installing from a file shows the plugin before anything is installed, then
   await selectInstalledTab(dialog);
   await expect(dialog.getByText('External')).toBeVisible();
   // No saved link, so its update button asks for a newer file.
-  await expect(dialog.getByRole('button', { name: `Upload a newer file for ${FIXTURE_PLUGIN_ID}` })).toBeVisible();
+  await expect(dialog.getByRole('button', { name: `Upload a newer file for ${MANIFEST.name}` })).toBeVisible();
 
   const entry = (await readInstalled(sandboxDir)).plugins.find((p) => p.id === FIXTURE_PLUGIN_ID);
   expect(entry).toMatchObject({ version: '1.0.0', source: 'external' });
@@ -648,9 +648,9 @@ test('a newer file from the Installed tab updates the plugin, and a different pl
 
   const dialog = await openPanel(page);
   await dialog.getByRole('button', { name: 'Installed' }).click();
-  await dialog.getByRole('button', { name: `Upload a newer file for ${FIXTURE_PLUGIN_ID}` }).click();
+  await dialog.getByRole('button', { name: `Upload a newer file for ${MANIFEST.name}` }).click();
 
-  const modal = page.getByRole('dialog', { name: `Update ${FIXTURE_PLUGIN_ID}` });
+  const modal = page.getByRole('dialog', { name: `Update ${MANIFEST.name}` });
   await expect(modal.getByText('Current version:')).toBeVisible();
 
   // A file holding some other plugin never becomes this plugin's update.
@@ -1127,10 +1127,10 @@ test('installed plugins link to their registry repo', async ({ page, request, sa
   const dialog = await openPanel(page);
   await dialog.getByRole('button', { name: 'Installed', exact: true }).click();
 
-  // Installed rows have no registry `name` to show, so they label the link with
-  // the plugin id, and the URL comes from the matching registry entry, since
-  // an installed manifest carries no repo field.
-  const link = dialog.getByRole('link', { name: `Open the project page for ${FIXTURE_PLUGIN_ID}` });
+  // The link is labelled with the plugin's name, like its row, and the URL
+  // comes from the matching registry entry, since an installed manifest
+  // carries no repo field.
+  const link = dialog.getByRole('link', { name: `Open the project page for ${MANIFEST.name}` });
   await expect(link).toHaveAttribute('href', 'https://github.com/home-screens/e2e-fixture');
   await expect(link).toHaveAttribute('rel', 'noopener noreferrer');
 });

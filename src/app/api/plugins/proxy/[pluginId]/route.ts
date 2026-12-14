@@ -118,6 +118,19 @@ function renewalUnavailable(): NextResponse {
   );
 }
 
+/**
+ * The request names a saved key (`{{key}}`) that is not saved: the plugin is
+ * not set up yet, as on a fresh install or after a restore without keys. A
+ * refusal the plugin can recognise and turn into "add the key in the editor",
+ * not a failure of the hub.
+ */
+function keyNotSaved(key: string): NextResponse {
+  return NextResponse.json(
+    { error: 'secret_missing', key, message: "A key this plugin needs isn't saved yet. Add it in the plugin's settings in the editor." },
+    { status: 409 },
+  );
+}
+
 export const POST = withDisplayAuth<RouteContext>(async (request, ctx) => {
   const { pluginId } = await ctx.params;
   // sanitizePluginId validates and strips unsafe chars (throws on empty)
@@ -178,12 +191,14 @@ export const POST = withDisplayAuth<RouteContext>(async (request, ctx) => {
   const { allowedDomains, allowLan, safeCheck } = target;
 
   // Resolve secret injections
+  const injections = await resolveInjections(safeId, body);
+  if (!injections.ok) return keyNotSaved(injections.missingKey);
   const {
     url: upstreamUrl,
     headers: upstreamHeaders,
     secretHeaderNames,
     secretInQuery,
-  } = await resolveInjections(safeId, body);
+  } = injections;
 
   // Check cache (GET-only, keyed on resolved URL + headers hash)
   const cacheTtl = Math.min(Math.max(body.cacheTtlMs ?? 60_000, 0), 3600_000);

@@ -15,7 +15,7 @@ vi.mock('@/lib/audit', () => ({ audit: vi.fn() }));
 import crypto from 'crypto';
 import { NextRequest } from 'next/server';
 import { POST } from '../route';
-import { DifferentPluginError, inspectPluginTarball, installPluginFromFile, MAX_PLUGIN_TARBALL_BYTES } from '@/lib/plugins';
+import { DifferentPluginError, inspectPluginTarball, installPluginFromFile, MAX_PLUGIN_TARBALL_BYTES, NotAPluginArchiveError } from '@/lib/plugins';
 import { audit } from '@/lib/audit';
 
 const mockInstall = vi.mocked(installPluginFromFile);
@@ -28,6 +28,7 @@ const GZIP_SHA = crypto.createHash('sha256').update(GZIP).digest('hex');
 const manifest = {
   id: 'weather-radar',
   name: 'Weather Radar',
+  moduleType: 'weather-radar',
   version: '1.2.0',
   description: 'Rain radar',
   author: 'Someone',
@@ -153,5 +154,19 @@ describe('POST /api/plugins/install-file', () => {
     expect(broken.status).toBe(400);
     expect(await broken.json()).toMatchObject({ code: 'plugins.notAPluginFile', detail: 'dist/bundle.js is missing.' });
     expect(audit).not.toHaveBeenCalled();
+  });
+
+  it('refuses gzip that holds no archive like any other file that is not a plugin, with no detail', async () => {
+    mockInspect.mockRejectedValueOnce(new NotAPluginArchiveError());
+    const res = await POST(upload('?check=1'));
+    expect(res.status).toBe(400);
+    const data = await res.json();
+    expect(data.code).toBe('plugins.notAPluginFile');
+    expect(data).not.toHaveProperty('detail');
+  });
+
+  it('check=1 names the card type, so the editor can tell whether its cards are already on a screen', async () => {
+    const data = await (await POST(upload('?check=1'))).json();
+    expect(data.plugin.moduleType).toBe('weather-radar');
   });
 });

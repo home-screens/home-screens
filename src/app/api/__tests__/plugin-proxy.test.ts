@@ -474,9 +474,10 @@ describe('POST /api/plugins/proxy/[pluginId]: secret injection', () => {
     );
   });
 
-  it('returns error when a required secret is not configured', async () => {
+  it('refuses with secret_missing when a required secret is not saved', async () => {
     setupPlugin();
     vi.mocked(getPluginSecret).mockResolvedValue(null);
+    global.fetch = vi.fn();
 
     const [req, ctx] = makeProxyRequest('test-plugin', {
       url: uniqueUrl(),
@@ -487,13 +488,15 @@ describe('POST /api/plugins/proxy/[pluginId]: secret injection', () => {
     const res = await POST(req, ctx);
     const json = await res.json();
 
-    expect(res.status).toBe(500);
-    expect(json.error).toMatch(/Plugin proxy request failed/);
+    expect(res.status).toBe(409);
+    expect(json).toMatchObject({ error: 'secret_missing', key: 'api_key' });
+    expect(global.fetch).not.toHaveBeenCalled();
   });
 
-  it('returns error when a required secret is empty string', async () => {
+  it('refuses with secret_missing when a required secret is an empty string', async () => {
     setupPlugin();
     vi.mocked(getPluginSecret).mockResolvedValue('');
+    global.fetch = vi.fn();
 
     const [req, ctx] = makeProxyRequest('test-plugin', {
       url: uniqueUrl(),
@@ -504,8 +507,9 @@ describe('POST /api/plugins/proxy/[pluginId]: secret injection', () => {
     const res = await POST(req, ctx);
     const json = await res.json();
 
-    expect(res.status).toBe(500);
-    expect(json.error).toMatch(/Plugin proxy request failed/);
+    expect(res.status).toBe(409);
+    expect(json).toMatchObject({ error: 'secret_missing', key: 'api_key' });
+    expect(global.fetch).not.toHaveBeenCalled();
   });
 
   it('passes headers through without modification when no secret injections', async () => {

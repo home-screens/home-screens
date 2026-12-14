@@ -9,6 +9,7 @@ import {
   runClientCredentialsFlow,
   savePluginTokens,
   savePendingAuth,
+  PluginKeysMissingError,
 } from '@/lib/plugin-auth';
 import { garminLogin } from '@/lib/plugin-auth-garmin';
 
@@ -78,6 +79,8 @@ export const POST = withAuth<RouteContext>(async (request, ctx) => {
   } catch (err) {
     const message = err instanceof Error ? err.message : 'Sign-in failed';
     audit({ action: 'plugin_auth_failure', pluginId, error: message });
-    return NextResponse.json({ error: message }, { status: 400 });
+    // Nothing was typed wrong: the keys the connection signs in with are not saved yet.
+    const code = err instanceof PluginKeysMissingError ? 'pluginAuth.keysNeeded' : undefined;
+    return NextResponse.json({ error: message, ...(code ? { code } : {}) }, { status: 400 });
   }
 }, 'Failed to start plugin authentication');

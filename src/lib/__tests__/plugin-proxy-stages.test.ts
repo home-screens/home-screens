@@ -1,5 +1,11 @@
 import { describe, it, expect, vi } from 'vitest';
-import { checkProxyTarget, requestWithTokenRetry, type FollowRedirectsResult, type TokenRetryOptions } from '../plugin-proxy';
+
+// One key saved, `api_key`; every other key the plugin names is not.
+vi.mock('@/lib/plugin-secrets', () => ({
+  getPluginSecret: vi.fn(async (_pluginId: string, key: string) => (key === 'api_key' ? 'KEY' : null)),
+}));
+
+import { checkProxyTarget, requestWithTokenRetry, resolveInjections, type FollowRedirectsResult, type TokenRetryOptions } from '../plugin-proxy';
 import { TokenRenewalUnavailableError } from '../oauth-token-store';
 import type { PluginManifest } from '@/types/plugins';
 
@@ -211,5 +217,46 @@ describe('checkProxyTarget', () => {
     const lan = manifest({ allowedDomains: ['*'], permissions: ['localNetwork'] as PluginManifest['permissions'] });
     expect(await checkProxyTarget(lan, { url: 'http://192.168.1.20:8123/api' })).toMatchObject({ ok: true, allowLan: true, allowedDomains: ['*'] });
     expect(await checkProxyTarget(manifest({ allowedDomains: ['192.168.1.20'] }), { url: 'http://192.168.1.20:8123/api' })).toMatchObject({ ok: false, status: 403 });
+  });
+
+  it('refuses a listed home-network address without localNetwork for that reason, not for the list', async () => {
+    const listed = manifest({ allowedDomains: ['192.168.1.20', '127.0.0.1', 'localhost'] });
+    for (const url of ['http://192.168.1.20:8123/api', 'http://127.0.0.1:47209/', 'http://localhost:47209/']) {
+      expect(await checkProxyTarget(listed, { url })).toEqual({
+        ok: false, status: 403, audit: 'ssrf_blocked',
+        error: 'Upstream URL is on the home network, which needs the "localNetwork" permission',
+      });
+    }
+  });
+
+  it('calls a listed cloud-metadata address blocked, with or without localNetwork', async () => {
+    for (const permissions of [undefined, ['localNetwork'] as PluginManifest['permissions']]) {
+      const listed = manifest({ allowedDomains: ['169.254.169.254'], ...(permissions ? { permissions } : {}) });
+      expect(await checkProxyTarget(listed, { url: 'http://169.254.169.254/latest/meta-data/' })).toEqual({
+        ok: false, status: 403, audit: 'ssrf_blocked', error: 'Upstream URL resolves to a blocked address',
+      });
+    }
+  });
+});
+
+describe('resolveInjections', () => {
+  it('fills in the saved keys the request names', async () => {
+    const result = await resolveInjections('p', {
+      url: 'https://api.example.com/x',
+      secretInjections: { header: { 'X-Api-Key': '{{api_key}}' }, query: { key: '{{api_key}}' } },
+    });
+    expect(result).toEqual({
+      ok: true,
+      url: 'https://api.example.com/x?key=KEY',
+      headers: { 'X-Api-Key': 'KEY' },
+      secretHeaderNames: ['X-Api-Key'],
+      secretInQuery: true,
+    });
+  });
+
+  it('names a key that is not saved instead of throwing', async () => {
+    for (const secretInjections of [{ header: { Authorization: 'Bearer {{ha_token}}' } }, { query: { token: '{{ha_token}}' } }]) {
+      expect(await resolveInjections('p', { url: 'https://api.example.com/x', secretInjections })).toEqual({ ok: false, missingKey: 'ha_token' });
+    }
   });
 });

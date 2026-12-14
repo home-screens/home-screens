@@ -168,8 +168,8 @@ test('a plugin the backup could not bring back is named, and its link installs i
 
     await row.getByRole('button', { name: 'Install from its link' }).click();
     await expect(waiting).toBeHidden();
-    // A plugin from a link is listed by its id, as after any install from a link.
-    await expect(dialog.getByText(FIXTURE_PLUGIN_ID, { exact: true })).toBeVisible();
+    // A plugin from a link is listed by its own name, as after any install.
+    await expect(dialog.getByText('E2E Fixture Plugin', { exact: true })).toBeVisible();
 
     expect(existsSync(path.join(pluginsDir(sandboxDir), FIXTURE_PLUGIN_ID, 'dist', 'bundle.js'))).toBe(true);
     const listed = await (await request.get('/api/plugins/installed')).json();

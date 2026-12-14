@@ -253,14 +253,20 @@ export function getPluginAuthRedirectUri(request: Request): string {
   return `${requestOrigin(request)}/api/plugins/auth/callback`;
 }
 
+/** A connection was started before the keys it signs in with were saved. */
+export class PluginKeysMissingError extends Error {
+  constructor() {
+    super('Add the connection credentials in the module settings first.');
+    this.name = 'PluginKeysMissingError';
+  }
+}
+
 async function getOAuthClientCredentials(
   pluginId: string,
   auth: OAuth2Auth,
 ): Promise<{ clientId: string; clientSecret: string | null }> {
   const clientId = await getPluginSecret(pluginId, auth.secrets.clientId);
-  if (!clientId) {
-    throw new Error('Add the connection credentials in the module settings first.');
-  }
+  if (!clientId) throw new PluginKeysMissingError();
   const clientSecret = auth.secrets.clientSecret
     ? await getPluginSecret(pluginId, auth.secrets.clientSecret)
     : null;

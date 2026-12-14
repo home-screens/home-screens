@@ -130,6 +130,18 @@ describe('plugin proxy: auth token injection', () => {
     expect(upstreamCall().headers.Authorization).toBeUndefined();
   });
 
+  it('refuses a request naming a key that is not saved, and asks nothing upstream', async () => {
+    await seedPlugin('ha', { allowedDomains: ['api.example.com'] });
+    const { POST } = await import('../route');
+    const res = await POST(proxyReq('ha', {
+      url: 'https://api.example.com/api/states',
+      secretInjections: { header: { Authorization: 'Bearer {{ha_token}}' } },
+    }), ctx('ha'));
+    expect(res.status).toBe(409);
+    expect(await res.json()).toMatchObject({ error: 'secret_missing', key: 'ha_token' });
+    expect(mocks.followRedirects).not.toHaveBeenCalled();
+  });
+
   it('names what it added, so a redirect to another site can go on without it', async () => {
     await seedPlugin('o', { auth: OAUTH_HEADER_AUTH, allowedDomains: ['api.example.com'] });
     await fs.mkdir(path.join(tmpDir, 'data', 'plugin-secrets'), { recursive: true });

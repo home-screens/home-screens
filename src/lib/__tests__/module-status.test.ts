@@ -53,6 +53,9 @@ describe('describeModuleStatus', () => {
 
     const [weekend] = describeModuleStatus(mod({ schedule: { daysOfWeek: [0, 6] } }), ctx);
     expect(weekend.tone).toBe('active');
+    // The editor knows the hours, not what any wall has up: its screen may be
+    // out of the rotation, or no wall may be on at all.
+    expect(weekend.detail).toBe('Shows Sat and Sun, all day. It would show right now.');
   });
 
   it('names the state key a condition is waiting on', () => {
@@ -161,7 +164,7 @@ describe('describeModuleStatus', () => {
     it('is judged on the household clock with no display reporting', () => {
       const [shown] = describeModuleStatus(morning, ctx);
       expect(shown.tone).toBe('active');
-      expect(shown.label).toBe('Showing at this time');
+      expect(shown.label).toBe('Shows at this time');
       expect(shown.detail).toBe(en.draggableModule.conditionMetTitleEditor);
       const [hidden] = describeModuleStatus(evening, ctx);
       expect(hidden.tone).toBe('waiting');
@@ -170,7 +173,7 @@ describe('describeModuleStatus', () => {
 
     it('never says it is waiting for a live value, even with a display reporting', () => {
       const [status] = describeModuleStatus(morning, { ...ctx, verdictStates: new Map(), source: 'display' });
-      expect(status.label).toBe('Showing at this time');
+      expect(status.label).toBe('Shows at this time');
       expect(status.detail).toBe(en.draggableModule.conditionMetTitle);
     });
 
@@ -207,7 +210,7 @@ describe('a condition chip once the display has reported', () => {
     // Three testers read "Waiting for weather.precip_chance_today" as "nothing
     // has arrived" while the panel beside it said the value and the verdict.
     const [met] = describeModuleStatus(gated, { ...ctx, verdictStates: reported('rain'), source: 'display' });
-    expect(met.label).toBe('Showing now');
+    expect(met.label).toBe('Would show now');
     expect(met.tone).toBe('active');
     const [unmet] = describeModuleStatus(gated, { ...ctx, verdictStates: reported('clear'), source: 'display' });
     expect(unmet.label).toBe('Hidden now');

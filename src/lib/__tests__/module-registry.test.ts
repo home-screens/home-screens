@@ -9,6 +9,7 @@ import {
   registerPluginModule,
   unregisterModule,
   resolveModuleLabel,
+  setListedPluginNames,
   styleReachesModule,
   addedModuleSize,
   addsAtOrigin,
@@ -371,7 +372,7 @@ describe('Data correctness spot checks', () => {
 
   it('sticky-note defaultConfig: noteColor yellow', () => {
     const config = getModuleDefinition('sticky-note')!.defaultConfig;
-    expect(config.content).toBe('Write something here...');
+    expect(config.content).toBe('Write something here');
     expect(config.noteColor).toBe('#fef08a');
   });
 
@@ -649,8 +650,18 @@ describe('resolveModuleLabel', () => {
     }
   });
 
-  it('falls back to the raw type for anything unregistered', () => {
-    expect(resolveModuleLabel('plugin:acme:missing' as ModuleType, t)).toBe('plugin:acme:missing');
+  it("calls a plugin that did not load by the installed list's name for it", () => {
+    // A plugin that will not start registers nothing, but the hub still read its manifest.
+    setListedPluginNames(new Map([['plugin:tp-lan', 'Test LAN']]));
+    try {
+      expect(resolveModuleLabel('plugin:tp-lan' as ModuleType, t)).toBe('Test LAN');
+    } finally {
+      setListedPluginNames(new Map());
+    }
+  });
+
+  it('falls back to the type, without its plugin: prefix, for anything unregistered and unnamed', () => {
+    expect(resolveModuleLabel('plugin:acme:missing' as ModuleType, t)).toBe('acme:missing');
     expect(resolveModuleLabel('not-a-module' as ModuleType, t)).toBe('not-a-module');
   });
 });

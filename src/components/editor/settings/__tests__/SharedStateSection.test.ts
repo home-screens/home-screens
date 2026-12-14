@@ -74,9 +74,9 @@ describe('referenceLabel', () => {
     expect(referenceLabel(moduleRef('text'), t)).toBe('registry.types.text · Home');
   });
 
-  it('falls back to the raw type for an unregistered plugin module', () => {
+  it('names an unregistered plugin module by its type without the plugin prefix', () => {
     expect(referenceLabel(moduleRef('plugin:ha:card', 'Kitchen'), t)).toBe(
-      'plugin:ha:card · Kitchen',
+      'ha:card · Kitchen',
     );
   });
 });

@@ -16,6 +16,8 @@ import { refusalSentence } from '@/lib/hub-request';
 interface PluginTarballModalProps {
   /** The plugin being updated; leave out to install a new one from an address. */
   plugin?: InstalledPlugin;
+  /** What the person calls the plugin being updated, as its row in the list does (`pluginName`). */
+  name?: string;
   onClose: () => void;
   /** Called after a successful install or update so the parent can refresh. */
   onDone: () => void;
@@ -40,7 +42,7 @@ interface Result {
  * installed; a new install warns about plugins from outside the store and
  * ends on the plugin's summary.
  */
-export default function PluginTarballModal({ plugin, onClose, onDone, onUseFile }: PluginTarballModalProps) {
+export default function PluginTarballModal({ plugin, name, onClose, onDone, onUseFile }: PluginTarballModalProps) {
   const t = useTranslate('editor');
   const tCore = useTranslate('core');
   const updating = plugin !== undefined;
@@ -96,7 +98,7 @@ export default function PluginTarballModal({ plugin, onClose, onDone, onUseFile 
 
   return (
     <ModalFrame
-      label={updating ? t('externalUpdateModal.dialogAriaLabel', { id: plugin.id }) : t('installFromUrlModal.dialogAriaLabel')}
+      label={updating ? t('externalUpdateModal.dialogAriaLabel', { name: name ?? plugin.id }) : t('installFromUrlModal.dialogAriaLabel')}
       onClose={onClose}
       // Closing mid-download would leave the install running with nothing showing it.
       closable={step !== 'working'}
@@ -105,7 +107,7 @@ export default function PluginTarballModal({ plugin, onClose, onDone, onUseFile 
       <ModalPanel>
         <ModalHeader
           titleId="plugin-tarball-title"
-          title={updating ? t('externalUpdateModal.title', { id: plugin.id }) : t('installFromUrlModal.title')}
+          title={updating ? t('externalUpdateModal.title', { name: name ?? plugin.id }) : t('installFromUrlModal.title')}
           onClose={onClose}
           closable={step !== 'working'}
         />
