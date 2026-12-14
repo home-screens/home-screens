@@ -223,6 +223,11 @@ export function todoListsUrl(): string {
   return '/api/todo/lists';
 }
 
+/** The phone's read of the lists, which also says which of them a wall shows. */
+export function phoneTodoListsUrl(): string {
+  return `${todoListsUrl()}?onWall=1`;
+}
+
 export function timetablesUrl(): string {
   return '/api/timetables';
 }

@@ -5,7 +5,7 @@ import { cleanup, render } from '@testing-library/react';
 import { I18nProvider } from '@/i18n/provider';
 import enUSModules from '@/translations/en-US/modules.json';
 import { eventBus, type WeatherCondition } from '@/lib/event-bus';
-import { DEFAULT_MODULE_STYLE } from '@/types/config';
+import { DEFAULT_MODULE_STYLE, type GreetingConfig } from '@/types/config';
 import GreetingModule from '../GreetingModule';
 
 class NoopResizeObserver {
@@ -48,5 +48,33 @@ describe('greeting weather line', () => {
     expect(greetingAt('2026-09-25T04:59:00Z', 'clear')).toBe('Good night, TaylorClear skies tonight');
     expect(greetingAt('2026-09-25T08:00:00Z', 'clear')).toBe('Good night, TaylorClear skies tonight');
     expect(greetingAt('2026-09-25T08:00:00Z', 'snow')).toBe('Good night, TaylorSnow tonight');
+  });
+});
+
+describe('greeting name', () => {
+  /** The greeting line at 2 PM in Chicago with `config`, and nothing outside. The type asks for a name, but a saved module can lack one. */
+  function lineWith(config: { name?: string }): string {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(new Date('2026-09-24T19:00:00Z'));
+    const { container } = render(
+      <I18nProvider locale="en-US" blob={{ modules: enUSModules }}>
+        <GreetingModule config={{ ...config, weatherAware: false } as GreetingConfig} style={{ ...DEFAULT_MODULE_STYLE }} timezone="America/Chicago" />
+      </I18nProvider>,
+    );
+    return container.querySelector('p')?.textContent ?? '';
+  }
+
+  it('greets the default friend when no name was ever saved', () => {
+    expect(lineWith({})).toBe('Good afternoon, Friend');
+  });
+
+  // The Morning Dashboard template saves `name: ""`: it read "Good afternoon,".
+  it('greets nobody, with no comma left hanging, when the saved name is empty', () => {
+    expect(lineWith({ name: '' })).toBe('Good afternoon');
+    expect(lineWith({ name: '   ' })).toBe('Good afternoon');
+  });
+
+  it('trims a name typed with spaces around it', () => {
+    expect(lineWith({ name: ' Taylor ' })).toBe('Good afternoon, Taylor');
   });
 });

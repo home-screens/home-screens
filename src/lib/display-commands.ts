@@ -650,9 +650,13 @@ function makeEmptyStatus(): DisplayStatus {
  * === 0` signature and avoid clobbering a previously-stored real status,
  * which could otherwise flash blank in the editor's Displays tab if an
  * adopted display transiently falls back to DisplayNotFound.
+ *
+ * A wall running its screens always says how bright it is, and a stub never
+ * does, so a wall with no screens yet (the same empty signature) still counts
+ * as real: its sleep state and the timer it shows reach the phone.
  */
 function isStubHeartbeat(status: DisplayStatus): boolean {
-  return status.currentScreen?.id === '' && status.screenCount === 0;
+  return status.currentScreen?.id === '' && status.screenCount === 0 && status.brightness === undefined;
 }
 
 /**

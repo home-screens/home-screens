@@ -28,12 +28,13 @@ export function StoryOverlay({
   onClose: () => void;
   t: TranslateFn;
 }) {
-  const { touched, settled } = useWallSheet({ onClose, autoCloseMs: OVERLAY_AUTO_CLOSE_MS, restartKey: item.id });
+  const { touched, settled, sheetRef } = useWallSheet({ onClose, autoCloseMs: OVERLAY_AUTO_CLOSE_MS, restartKey: item.id });
 
   const link = item.link;
 
   return (
     <div
+      ref={sheetRef}
       data-news-overlay={mode}
       role="dialog"
       aria-label={item.title}

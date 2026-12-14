@@ -7,7 +7,7 @@ import { formatHourMark } from '@/lib/clock-time';
 import type { TimedEventLayout } from '@/lib/calendar-event-layout';
 import { eventOwner, type EventOwner } from '@/lib/calendar-people';
 import { eventGlyph } from '@/lib/calendar-rules';
-import { eventEndLabel, formatEventTime, parseEventWallTime } from '@/lib/calendar-utils';
+import { classifyTimedSpan, eventEndLabel, eventRowTimeLabel, formatEventTime, parseEventWallTime } from '@/lib/calendar-utils';
 import type { CalendarEvent, TimeFormat } from '@/types/config';
 import { eventAriaLabel } from './list-view-bits';
 import type { openDayProps } from '../shared/useDaySheet';
@@ -45,6 +45,10 @@ function hourLabelShift(index: number, lastIndex: number): string {
  * type sizes, what it lists under the title) and its own idea of "past".
  */
 export function timedBlockModel(ev: CalendarEvent, grid: Pick<TimedEventLayout, 'hourSpans' | 'overlapLayout'> & {
+  /** The day the block is drawn on: an event over several days says what it does on this one. */
+  day: Date;
+  /** The time line of an event within one day: its start alone, or start to end. */
+  single: 'start' | 'range';
   hourStart: number;
   hourHeight: number;
   /** The least a block is drawn at, px, so a short event keeps its title. */
@@ -62,8 +66,10 @@ export function timedBlockModel(ev: CalendarEvent, grid: Pick<TimedEventLayout, 
   const layout = grid.overlapLayout.get(ev.id);
   if (!layout || layout.width === 0) return null; // behind the "+N"
   const startAt = parseEventWallTime(ev.start, grid.timezone);
+  const endAt = parseEventWallTime(ev.end, grid.timezone);
   const startLabel = formatEventTime(startAt, grid.timeFormat, grid.locale);
-  const endLabel = eventEndLabel(startAt, parseEventWallTime(ev.end, grid.timezone), grid.timeFormat, grid.locale);
+  const endLabel = eventEndLabel(startAt, endAt, grid.timeFormat, grid.locale);
+  const segment = classifyTimedSpan(startAt, endAt, grid.day);
   return {
     layout,
     top: (span.startHour - grid.hourStart) * grid.hourHeight,
@@ -73,8 +79,14 @@ export function timedBlockModel(ev: CalendarEvent, grid: Pick<TimedEventLayout, 
     color: ev.calendarColor ?? DEFAULT_EVENT_COLOR,
     glyph: eventGlyph(ev),
     owner: eventOwner(ev, grid.owners),
-    startLabel,
-    endLabel,
+    /**
+     * The block's time line, as the list views word it: "From 10:00 AM" on the
+     * first of several days, "Until 2:00 PM" on the last, and none on a day in
+     * between, which the block fills from top to bottom.
+     */
+    timeLabel: segment === 'middle'
+      ? null
+      : eventRowTimeLabel({ segment, startLabel, endLabel, t: grid.t, ns: 'fullscreen-calendar', single: grid.single }),
     ariaLabel: eventAriaLabel(grid.t, ev, { startLabel, endLabel }),
   };
 }

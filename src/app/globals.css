@@ -319,6 +319,9 @@ body {
 /* Where the next letter typed on the wall's keyboard goes (`WallCaret`). */
 @keyframes wall-caret { 50% { opacity: 0; } }
 .wall-sheet-panel::-webkit-scrollbar { display: none; }
+/* A sheet or takeover holds focus itself when no control in it has it
+   (`wallLayers`); the whole layer is not a control, so it draws no ring. */
+[data-wall-layer]:focus { outline: none; }
 /* The bar of big buttons a tap brings up (`WallControlBar`) rises a little as
    its shade fades in. `translate`, not `transform`, which centres the bar. */
 @keyframes wall-bar-in { from { translate: 0 18%; opacity: 0; } to { translate: 0 0; opacity: 1; } }
@@ -389,36 +392,41 @@ body {
      self-retires in any Safari that ships working scrollbar-color.
    Surfaces that opt out (.scrollbar-none, the fullscreen kiosk modules)
    still win: a display:none scrollbar ignores width/background, and class
-   specificity beats the * selector.
+   specificity beats the * selector. They sit in Tailwind's base layer so they
+   keep that weight when the build flattens the layers for old browsers
+   (postcss.config.mjs); outside a layer, `*` would outweigh any class rule
+   the build never sees, such as a module's own <style> block or a plugin's.
    ============================================================================ */
 
-@supports (scrollbar-color: auto) {
-  * {
-    scrollbar-width: thin;
-    scrollbar-color: var(--hs-border-strong) transparent;
+@layer base {
+  @supports (scrollbar-color: auto) {
+    * {
+      scrollbar-width: thin;
+      scrollbar-color: var(--hs-border-strong) transparent;
+    }
   }
-}
 
-@supports not (scrollbar-color: auto) {
-  * {
-    &::-webkit-scrollbar {
-      width: 10px;
-      height: 10px;
-    }
-    &::-webkit-scrollbar-track {
-      background: transparent;
-    }
-    &::-webkit-scrollbar-thumb {
-      background-color: var(--hs-border-strong);
-      border-radius: 9999px;
-      border: 2px solid transparent;
-      background-clip: padding-box;
-    }
-    &::-webkit-scrollbar-thumb:hover {
-      background-color: color-mix(in srgb, var(--hs-border-strong) 70%, var(--hs-text-body));
-    }
-    &::-webkit-scrollbar-corner {
-      background: transparent;
+  @supports not (scrollbar-color: auto) {
+    * {
+      &::-webkit-scrollbar {
+        width: 10px;
+        height: 10px;
+      }
+      &::-webkit-scrollbar-track {
+        background: transparent;
+      }
+      &::-webkit-scrollbar-thumb {
+        background-color: var(--hs-border-strong);
+        border-radius: 9999px;
+        border: 2px solid transparent;
+        background-clip: padding-box;
+      }
+      &::-webkit-scrollbar-thumb:hover {
+        background-color: color-mix(in srgb, var(--hs-border-strong) 70%, var(--hs-text-body));
+      }
+      &::-webkit-scrollbar-corner {
+        background: transparent;
+      }
     }
   }
 }
@@ -568,7 +576,17 @@ body {
   animation: none;
 }
 
-/* Modules shown on every screen hold still while the canvas changes. */
+/* Modules shown on every screen hold still while the canvas slides, zooms,
+   turns or blurs: their layer is captured apart from the page, but only while
+   such a change runs (`data-pinned-apart`, set by useScreenTransition; a fade
+   leaves the layer in the page's own capture). A named element is a backdrop
+   root, so at rest the name would keep a pinned card's frosted glass from
+   blurring the screen under it. During the change the glass rests and the
+   screen shows through clear, as a card's does while its list moves. */
+html[data-pinned-apart] [data-pinned-layer] {
+  view-transition-name: pinned-modules;
+}
+
 ::view-transition-old(pinned-modules),
 ::view-transition-new(pinned-modules),
 ::view-transition-group(pinned-modules) {

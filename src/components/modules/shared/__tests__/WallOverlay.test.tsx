@@ -83,4 +83,31 @@ describe('WallOverlay', () => {
     act(() => { vi.advanceTimersByTime(10_000); });
     expect(onClose).toHaveBeenCalledTimes(1);
   });
+
+  it('takes focus from what opened it, closes on Escape or Back, and gives focus back', () => {
+    const onClose = vi.fn();
+    const opener = render(<button type="button">Add to Groceries</button>);
+    const button = opener.getByText('Add to Groceries');
+    button.focus();
+    const { unmount } = render(sheet(onClose));
+    expect(document.activeElement).toBe(screen.getByRole('dialog'));
+    fireEvent.keyDown(document.activeElement!, { key: 'Escape' });
+    expect(onClose).toHaveBeenCalledTimes(1);
+    fireEvent.keyDown(document.activeElement!, { key: 'BrowserBack' });
+    expect(onClose).toHaveBeenCalledTimes(2);
+    unmount();
+    expect(document.activeElement).toBe(button);
+  });
+
+  it('counts a key as a touch, so typing on a keyboard keeps it open', () => {
+    vi.useFakeTimers();
+    const onClose = vi.fn();
+    render(sheet(onClose));
+    act(() => { vi.advanceTimersByTime(8_000); });
+    fireEvent.keyDown(document.activeElement!, { key: 'e' });
+    act(() => { vi.advanceTimersByTime(8_000); });
+    expect(onClose).not.toHaveBeenCalled();
+    act(() => { vi.advanceTimersByTime(2_000); });
+    expect(onClose).toHaveBeenCalledTimes(1);
+  });
 });

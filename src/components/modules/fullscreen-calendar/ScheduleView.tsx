@@ -233,9 +233,9 @@ export function ScheduleView({ events, timezone, config, scale, today, anchor = 
 
                   {/* Events with overlap layout */}
                   {dayEvents.map((ev) => {
-                    const block = timedBlockModel(ev, { hourSpans, overlapLayout, hourStart, hourHeight, minHeight: fontSize * 1.5, owners, timezone, timeFormat, locale, t });
+                    const block = timedBlockModel(ev, { day, single: 'start', hourSpans, overlapLayout, hourStart, hourHeight, minHeight: fontSize * 1.5, owners, timezone, timeFormat, locale, t });
                     if (!block) return null;
-                    const { layout, top, height, color, glyph, owner, startLabel: evStartLabel, ariaLabel: evAriaLabel } = block;
+                    const { layout, top, height, color, glyph, owner, timeLabel, ariaLabel: evAriaLabel } = block;
                     const isPastEvent = isToday && block.endHour <= nowHour;
 
                     return (
@@ -276,13 +276,13 @@ export function ScheduleView({ events, timezone, config, scale, today, anchor = 
                         }}>
                           <TagPrefix glyph={glyph} owner={owner} color={color} />{ev.title}
                         </div>
-                        {height >= fontSize * 2 && (
+                        {timeLabel && height >= fontSize * 2 && (
                           <div style={{
                             fontSize: fontSize * 0.7,
                             color: 'var(--cal-text-secondary)',
                             lineHeight: 1.3,
                           }}>
-                            {evStartLabel}
+                            {timeLabel}
                           </div>
                         )}
                         {config.scheduleShowDescription && height >= fontSize * 4 && (() => {

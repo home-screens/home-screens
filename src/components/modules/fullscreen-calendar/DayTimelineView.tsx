@@ -33,59 +33,87 @@ const ZONES = [
   { start: 17, end: 24, tint: 'rgba(139,92,246,0.03)', labelKey: 'fullscreen-calendar.zones.evening' },
 ] as const;
 
-function ZoneBand({
-  zone,
-  hourStart,
-  hourEnd,
-  hourHeight,
-  scale,
-  fontSize,
-  label,
-}: {
-  zone: (typeof ZONES)[number];
+/** The zone tag's place and type, in the grid's base units and the view's font size. */
+const ZONE_TAG_OFFSET_BU = 0.3;
+const ZONE_TAG_FONT = 0.55;
+const ZONE_TAG_LINE_HEIGHT = 1.2;
+const ZONE_TAG_PAD_Y_BU = 0.12;
+
+interface ZoneGeometry {
   hourStart: number;
   hourEnd: number;
   hourHeight: number;
   scale: CalendarScale;
   fontSize: number;
-  label: string;
-}) {
+}
+
+/** The zone's band, px down the grid, or null when none of it is in the visible hours. */
+function zoneBand(zone: (typeof ZONES)[number], { hourStart, hourEnd, hourHeight }: ZoneGeometry): { top: number; height: number } | null {
   const clampedStart = Math.max(zone.start, hourStart);
   const clampedEnd = Math.min(zone.end, hourEnd);
   if (clampedStart >= clampedEnd) return null;
-  const top = (clampedStart - hourStart) * hourHeight;
+  return { top: (clampedStart - hourStart) * hourHeight, height: (clampedEnd - clampedStart) * hourHeight };
+}
+
+/** Where the zone's tag ("MORNING") sits, px down the grid: at the top left of its band. */
+function zoneTagSpan(zone: (typeof ZONES)[number], geometry: ZoneGeometry): { top: number; bottom: number } | null {
+  const band = zoneBand(zone, geometry);
+  if (!band) return null;
+  const { scale, fontSize } = geometry;
+  const top = band.top + scale.bu * ZONE_TAG_OFFSET_BU;
+  return { top, bottom: top + fontSize * ZONE_TAG_FONT * ZONE_TAG_LINE_HEIGHT + scale.bu * ZONE_TAG_PAD_Y_BU * 2 };
+}
+
+function ZoneBand({
+  zone,
+  geometry,
+  label,
+  showTag,
+}: {
+  zone: (typeof ZONES)[number];
+  geometry: ZoneGeometry;
+  label: string;
+  /** False when an event block sits where the tag would go (see DayTimelineView). */
+  showTag: boolean;
+}) {
+  const band = zoneBand(zone, geometry);
+  if (!band) return null;
+  const { scale, fontSize } = geometry;
   return (
     <>
       <div style={{
         position: 'absolute',
-        top,
+        top: band.top,
         left: 0,
         right: 0,
-        height: (clampedEnd - clampedStart) * hourHeight,
+        height: band.height,
         background: zone.tint,
         pointerEvents: 'none',
       }} />
-      {/* Above the event blocks (zIndex 2..9), below the now line (10). At
-          zIndex 1 any event crossing the zone boundary painted straight over
-          this, leaving "EVENING" rendering as "ENING"; the chip background
-          keeps it legible wherever it lands. */}
-      <div style={{
-        position: 'absolute',
-        top: top + scale.bu * 0.3,
-        left: scale.bu * 0.5,
-        fontSize: fontSize * 0.55,
-        fontWeight: 500,
-        textTransform: 'uppercase',
-        letterSpacing: '0.08em',
-        color: 'var(--cal-text-tertiary)',
-        background: 'var(--cal-bg)',
-        borderRadius: scale.bu * 0.3,
-        padding: `${scale.bu * 0.12}px ${scale.bu * 0.35}px`,
-        pointerEvents: 'none',
-        zIndex: 9,
-      }}>
-        {label}
-      </div>
+      {/* Drawn only where no event block sits, so a tag never covers an
+          event's title and an event never cuts a tag short ("EVENING" read
+          as "ENING" under one that crossed into the evening). Above the
+          blocks all the same, below the now line (10). */}
+      {showTag && (
+        <div data-testid="day-zone-tag" style={{
+          position: 'absolute',
+          top: band.top + scale.bu * ZONE_TAG_OFFSET_BU,
+          left: scale.bu * 0.5,
+          fontSize: fontSize * ZONE_TAG_FONT,
+          lineHeight: ZONE_TAG_LINE_HEIGHT,
+          fontWeight: 500,
+          textTransform: 'uppercase',
+          letterSpacing: '0.08em',
+          color: 'var(--cal-text-tertiary)',
+          background: 'var(--cal-bg)',
+          borderRadius: scale.bu * 0.3,
+          padding: `${scale.bu * ZONE_TAG_PAD_Y_BU}px ${scale.bu * 0.35}px`,
+          pointerEvents: 'none',
+          zIndex: 9,
+        }}>
+          {label}
+        </div>
+      )}
     </>
   );
 }
@@ -143,6 +171,12 @@ export function DayTimelineView({ events, timezone, config, scale, today, anchor
   const hiddenEarlier = rolling
     ? timedEvs.filter(ev => eventHoursOnDay(ev, day, timezone).endHour <= hourStart).length
     : 0;
+  // Each timed event's block, worked out once: the zone tags keep clear of them.
+  const blocks = timedEvs.flatMap(ev => {
+    const block = timedBlockModel(ev, { day, single: 'range', hourSpans, overlapLayout, hourStart, hourHeight, minHeight: fontSize * 2.5, owners, timezone, timeFormat, locale, t });
+    return block ? [{ ev, block }] : [];
+  });
+  const zoneGeometry: ZoneGeometry = { hourStart, hourEnd, hourHeight, scale, fontSize };
 
   return (
     <div style={mergeCellDecor({ display: 'flex', flexDirection: 'column', height: '100%' }, decor)}>
@@ -246,27 +280,25 @@ export function DayTimelineView({ events, timezone, config, scale, today, anchor
             borderLeft: '1px solid var(--cal-border-subtle)',
           }}>
             {/* Zone tints + labels */}
-            {ZONES.map(zone => (
-              <ZoneBand
-                key={zone.labelKey}
-                zone={zone}
-                hourStart={hourStart}
-                hourEnd={hourEnd}
-                hourHeight={hourHeight}
-                scale={scale}
-                fontSize={fontSize}
-                label={t(zone.labelKey)}
-              />
-            ))}
+            {ZONES.map(zone => {
+              const tag = zoneTagSpan(zone, zoneGeometry);
+              return (
+                <ZoneBand
+                  key={zone.labelKey}
+                  zone={zone}
+                  geometry={zoneGeometry}
+                  label={t(zone.labelKey)}
+                  showTag={!!tag && !blocks.some(({ block }) => block.top < tag.bottom && block.top + block.height > tag.top)}
+                />
+              );
+            })}
 
             {/* Hour lines */}
             <HourLines totalHours={totalHours} hourHeight={hourHeight} hourStart={hourStart} />
 
             {/* Events with overlap layout */}
-            {timedEvs.map(ev => {
-              const block = timedBlockModel(ev, { hourSpans, overlapLayout, hourStart, hourHeight, minHeight: fontSize * 2.5, owners, timezone, timeFormat, locale, t });
-              if (!block) return null;
-              const { layout, top, height, color, glyph, owner, startLabel: evStartLabel, endLabel: evEndLabel, ariaLabel: evAriaLabel } = block;
+            {blocks.map(({ ev, block }) => {
+              const { layout, top, height, color, glyph, owner, timeLabel, ariaLabel: evAriaLabel } = block;
               const isPast = dayIsPast || (isToday && block.endHour <= nowHour);
 
               return (
@@ -305,13 +337,15 @@ export function DayTimelineView({ events, timezone, config, scale, today, anchor
                   }}>
                     <TagPrefix glyph={glyph} owner={owner} color={color} />{ev.title}
                   </div>
-                  <div style={{
-                    fontSize: fontSize * 0.8,
-                    color: 'var(--cal-text-secondary)',
-                    marginTop: 1,
-                  }}>
-                    {evEndLabel === null ? evStartLabel : <>{evStartLabel} &ndash; {evEndLabel}</>}
-                  </div>
+                  {timeLabel && (
+                    <div style={{
+                      fontSize: fontSize * 0.8,
+                      color: 'var(--cal-text-secondary)',
+                      marginTop: 1,
+                    }}>
+                      {timeLabel}
+                    </div>
+                  )}
                   {config.showLocation !== false && ev.location && (
                     <div style={{
                       fontSize: fontSize * 0.7,

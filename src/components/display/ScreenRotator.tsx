@@ -5,7 +5,8 @@ import { useState, useEffect, useLayoutEffect, useCallback, useRef, useMemo } fr
 import type { Screen, GlobalSettings, Profile, DisplayRule } from '@/types/config';
 import ScreenRenderer from './ScreenRenderer';
 import BackgroundProviderLayer from './BackgroundProviderLayer';
-import PinnedModuleLayer from './PinnedModuleLayer';
+import PinnedModuleLayer, { useShowingPinnedModules } from './PinnedModuleLayer';
+import { backChipPlace } from '@/lib/back-chip-place';
 import EmptyDisplayHint from './EmptyDisplayHint';
 import { isScreenEmpty } from '@/lib/display-filter';
 import { selectRotatingScreens } from '@/lib/rotating-screens';
@@ -479,9 +480,15 @@ export default function ScreenRotator({ screens: initialScreens, settings: initi
     setRotationEpoch((e) => e + 1);
   }, [opened, screens, enabledScreens, goToScreen, transition, forgetStartScreen, setOpened]);
 
-  // The opened screen's quiet time, its Escape key and its back chip.
+  // The opened screen's quiet time and its back chip, which keeps clear of
+  // the modules shown on every screen (a dock along the bottom).
   const returnScreenName = opened?.returnTo ? allScreens.find((s) => s.id === opened.returnTo)?.name ?? null : null;
   const openedBack = useOpenedScreenBack({ opened, openedRestarts, renderedScreenId, returnScreenName, returnFromOpened });
+  const pinnedShowing = useShowingPinnedModules(allScreens, now);
+  const backChip = useMemo(
+    () => backChipPlace(pinnedShowing.map(({ mod }) => ({ x: mod.position.x, y: mod.position.y, w: mod.size.w, h: mod.size.h })), { w: displayW, h: displayH }),
+    [pinnedShowing, displayW, displayH],
+  );
 
   const rotationState = useMemo<RotationState>(
     () => ({
@@ -746,6 +753,12 @@ export default function ScreenRotator({ screens: initialScreens, settings: initi
   // ref and drops the pin). Keyed by the last screenKey handled: React Strict
   // Mode (dev) runs mount effects twice, and a second run for the same key
   // must not treat the just-consumed start screen as "gone".
+  //
+  // A preview never consumes it: it shows the screen being edited for as
+  // long as it is open. A screen that shows while its condition is unknown
+  // joins the first set and leaves it once the value arrives and the
+  // condition is unmet; the kept request pins it again instead of moving on
+  // to the next screen. A navigation still forgets it (forgetStartScreen).
   const handledScreenKeyRef = useRef<string | null>(null);
   useEffect(() => {
     if (handledScreenKeyRef.current === screenKey) return;
@@ -754,9 +767,10 @@ export default function ScreenRotator({ screens: initialScreens, settings: initi
     if (!start) return;
     const index = screens.findIndex((s) => s.id === start);
     if (index === -1) return;
+    setCurrentIndex(index);
+    if (preview) return;
     startScreenRef.current = null;
     setPinnedScreenId(null);
-    setCurrentIndex(index);
     // eslint-disable-next-line react-hooks/exhaustive-deps -- screenKey is the id list of `screens`; the effect runs once per set change, by design
   }, [screenKey]);
 
@@ -928,7 +942,7 @@ export default function ScreenRotator({ screens: initialScreens, settings: initi
                 transition: 'transform 300ms ease',
               }}
             >
-              <ScreenRenderer screen={renderedScreen} settings={settings} rotatingBackground={rotatingBackgrounds[renderedScreen.id]} sharedData={sharedData} displayW={displayW} displayH={displayH} scale={scale} availableDisplays={displays} displayId={displayId} openedBack={openedBack} />
+              <ScreenRenderer screen={renderedScreen} settings={settings} rotatingBackground={rotatingBackgrounds[renderedScreen.id]} sharedData={sharedData} displayW={displayW} displayH={displayH} scale={scale} availableDisplays={displays} displayId={displayId} openedBack={openedBack} backChipPlace={backChip} />
             </div>
           )}
           {/* Modules flagged "Show on every screen", drawn once above the

@@ -1,5 +1,6 @@
 import { useSyncExternalStore } from 'react';
 import type { NoteDrawingLine } from '@/types/notes';
+import { UNFINISHED_WAIT_MS } from '../shared/keptWords';
 
 /**
  * A note somebody left unfinished: the sheet closed itself with lines on
@@ -9,8 +10,8 @@ import type { NoteDrawingLine } from '@/types/notes';
  * and a reload forgets it.
  */
 
-/** How long an unfinished note waits to be picked up again. */
-export const KEPT_NOTE_MS = 10 * 60_000;
+/** How long an unfinished note waits to be picked up again: as long as unfinished words in a list's Add sheet. */
+export const KEPT_NOTE_MS = UNFINISHED_WAIT_MS;
 
 /** What the sheet held when it closed: the page, the words, and which of the two was showing. */
 export interface KeptNote {

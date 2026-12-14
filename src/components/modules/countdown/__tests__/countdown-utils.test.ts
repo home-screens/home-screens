@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, afterEach } from 'vitest';
-import { countdownEventsThatFit, countdownPicturePlacement, getTimeRemaining, pad, resolveEventDate, processEvents, selectCountdownUnits } from '../countdown-utils';
+import { countdownEventsThatFit, countdownListCrowded, countdownPicturePlacement, getTimeRemaining, pad, resolveEventDate, processEvents, selectCountdownUnits } from '../countdown-utils';
 import type { TimeRemaining } from '../types';
 import type { CountdownEvent } from '@/types/config';
 
@@ -348,6 +348,26 @@ describe('countdownEventsThatFit', () => {
   it('never hides the last event', () => {
     expect(countdownEventsThatFit(bottoms, 50, 4)).toBe(1);
     expect(countdownEventsThatFit([100], 50, 1)).toBe(1);
+  });
+});
+
+describe('countdownListCrowded', () => {
+  // The first event is 112px tall with a picture's room around its timer.
+  const bottoms = [112, 232, 352];
+
+  it('closes the list up when the one event left still runs into the "+N more" line', () => {
+    expect(countdownListCrowded(bottoms, 100, 1, false)).toBe(true);
+  });
+
+  it('leaves it open while the one event left fits above the line, or more than one is kept', () => {
+    expect(countdownListCrowded(bottoms, 112, 1, false)).toBe(false);
+    expect(countdownListCrowded(bottoms, 240, 2, false)).toBe(false);
+    expect(countdownListCrowded([], 100, 1, false)).toBe(false);
+  });
+
+  it('stays closed up once it has been, so the line is never pushed out again', () => {
+    // Closed up, the event fits above the line; opening it would undo that.
+    expect(countdownListCrowded([100], 100, 1, true)).toBe(true);
   });
 });
 

@@ -47,6 +47,19 @@ export function getTransitionConfig(
 }
 
 /**
+ * Whether an effect moves, scales, turns or blurs the screen rather than only
+ * fading it. While one of these runs, the modules shown on every screen are
+ * captured apart from the page so they hold still over it
+ * (`useScreenTransition`), and their frosted glass rests until it ends. A
+ * fade changes nothing but opacity, so they stay in the page's own capture:
+ * their glass keeps blurring the screen all the way through, and they dim
+ * with it at the middle of the fade.
+ */
+export function transitionMovesScreen(effect: TransitionEffect): boolean {
+  return effect === 'slide' || effect === 'slide-up' || effect === 'zoom' || effect === 'flip' || effect === 'blur';
+}
+
+/**
  * Which way a navigation is headed, used to mirror directional transition
  * effects. Forward (next screen, auto-rotation) keeps each effect's natural
  * direction; backward (previous screen) mirrors `slide`, `slide-up`, and

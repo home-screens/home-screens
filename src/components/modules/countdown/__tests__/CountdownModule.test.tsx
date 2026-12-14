@@ -12,7 +12,7 @@ import { I18nProvider } from '@/i18n/provider';
 import { PageBackgroundProvider, usePageBackground } from '@/contexts/PageBackgroundContext';
 import { __resetAuthImageCacheForTests } from '@/components/display/useAuthImage';
 import enUSModules from '@/translations/en-US/modules.json';
-import { DEFAULT_MODULE_STYLE, type CountdownConfig, type CountdownEvent } from '@/types/config';
+import { DEFAULT_MODULE_STYLE, type CountdownConfig, type CountdownEvent, type ModuleStyle } from '@/types/config';
 import CountdownModule from '../CountdownModule';
 
 // The module reads the current instant through useRealClock. Pin it so the
@@ -33,13 +33,17 @@ function Probe() {
   return <output data-testid="page-bg">{overrideBackground ?? 'none'}</output>;
 }
 
-function renderModule(events: CountdownEvent[], overrides: Partial<CountdownConfig> = {}) {
+function renderModule(
+  events: CountdownEvent[],
+  overrides: Partial<CountdownConfig> = {},
+  { onEveryScreen, style }: { onEveryScreen?: boolean; style?: Partial<ModuleStyle> } = {},
+) {
   const config = { events, showPastEvents: false, scale: 1, view: 'next', format: 'flip', precision: 'auto', ...overrides } as CountdownConfig;
   return render(
     <I18nProvider locale="en-US" blob={{ modules: enUSModules }}>
       <PageBackgroundProvider>
         <Probe />
-        <CountdownModule config={config} style={{ ...DEFAULT_MODULE_STYLE }} timezone="UTC" />
+        <CountdownModule config={config} style={{ ...DEFAULT_MODULE_STYLE, ...style }} timezone="UTC" onEveryScreen={onEveryScreen} />
       </PageBackgroundProvider>
     </I18nProvider>,
   );
@@ -145,6 +149,42 @@ describe('CountdownModule picture placement', () => {
     await act(async () => {});
     expect(getByTestId('page-bg').textContent).toBe(ART);
     expect(container.querySelector('[data-day-art]')).toBeNull();
+  });
+
+  it('on every screen a picture that would fill the screen sits behind the card, in either view', async () => {
+    const next = renderModule([{ id: 'e1', name: 'Trip', date: at(3), backgroundImage: ART }], {}, { onEveryScreen: true });
+    await act(async () => {});
+    expect(next.getByTestId('page-bg').textContent).toBe('none');
+    expect(next.container.querySelector('[data-module-card] > [data-day-art]')).not.toBeNull();
+    next.unmount();
+
+    const all = renderModule([
+      { id: 'e1', name: 'Trip', date: at(3), backgroundImage: ART, backgroundFullscreenFromDays: 14 },
+      { id: 'e2', name: 'Later', date: at(9) },
+    ], { view: 'all' }, { onEveryScreen: true });
+    await act(async () => {});
+    expect(all.getByTestId('page-bg').textContent).toBe('none');
+    const layer = all.container.querySelector('[data-day-art]') as HTMLElement;
+    expect((layer.parentElement as HTMLElement).textContent).toContain('Trip');
+  });
+
+  it('the picture behind the card meets the inside of its border, rounded less by the border width', async () => {
+    const thick = renderModule(
+      [{ id: 'e1', name: 'Trip', date: at(3), backgroundImage: ART, backgroundFullscreen: false }],
+      {},
+      { style: { borderRadius: 80, borderWidth: 20 } },
+    );
+    await act(async () => {});
+    expect((thick.container.querySelector('[data-day-art]') as HTMLElement).style.borderRadius).toBe('60px');
+    thick.unmount();
+
+    const thin = renderModule(
+      [{ id: 'e1', name: 'Trip', date: at(3), backgroundImage: ART, backgroundFullscreen: false }],
+      {},
+      { style: { borderRadius: 4, borderWidth: 12 } },
+    );
+    await act(async () => {});
+    expect((thin.container.querySelector('[data-day-art]') as HTMLElement).style.borderRadius).toBe('0px');
   });
 
   it('a picture the wall cannot fetch paints nothing in the card', async () => {

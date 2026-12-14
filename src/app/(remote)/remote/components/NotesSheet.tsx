@@ -69,7 +69,7 @@ function toggleStyle(on: boolean, tone: 'plain' | 'danger'): CSSProperties {
   };
 }
 
-/** "Nobody" has no face of their own: an empty dashed ring where one would be. */
+/** "Someone" has no face of their own: an empty dashed ring where one would be. */
 const NOBODY_FACE: CSSProperties = { width: 18, height: 18, borderRadius: '50%', display: 'block', border: '1.5px dashed var(--hs-text-faint)', boxSizing: 'border-box' };
 
 /**
@@ -96,7 +96,7 @@ export default function NotesSheet(props: NotesSheetProps) {
   const clean = text.trim();
   // A note drawn on the wall: the picture stands where the words would be and cannot be changed here.
   const drawing = editing?.drawing;
-  // An author since removed from the family reads as Nobody here, and saving
+  // An author since removed from the family reads as Someone here, and saving
   // clears it, the way removing a person does.
   const knownAuthor = authorId !== null && members.some((m) => m.id === authorId) ? authorId : null;
 
@@ -202,7 +202,8 @@ export default function NotesSheet(props: NotesSheetProps) {
             />
           ))}
           <PersonChip
-            member={{ name: t('notes.nobody'), color: 'var(--hs-text-muted)' }}
+            // The board's own word for a note from nobody in particular, so the choice and the card agree.
+            member={{ name: t('notes.someone'), color: 'var(--hs-text-muted)' }}
             selected={knownAuthor === null}
             face={<i aria-hidden="true" style={NOBODY_FACE} />}
             aria-pressed={knownAuthor === null}

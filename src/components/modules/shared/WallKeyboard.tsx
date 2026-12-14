@@ -4,6 +4,7 @@ import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNod
 import { useLocale, useTranslate } from '@/i18n';
 import { useInteractionHold } from '@/lib/interaction-hold';
 import { wallTakesTouch } from '@/lib/wall-touch-gate';
+import { wallLayerOnTop } from './wallLayers';
 import {
   WALL_KEYBOARD_NUMBER_ROWS,
   shiftLetter,
@@ -138,6 +139,14 @@ function DeleteKey({ onPress, ...rest }: Omit<WallButtonProps, 'onClick'> & { on
  * (`wallTypingVars`) its opener sets. While it is open the screen holds still
  * and a sideways flick does not change screens; a minute without a key
  * closes it (`onIdle`), unless the sheet it sits in does its own closing.
+ *
+ * A real keyboard plugged into the wall types here too, while this keyboard
+ * is in the sheet on top: letters, digits and marks as typed (Shift lit here
+ * makes a capital, as it does on screen), Backspace deletes, and Enter is the
+ * action key. Enter and Space on a button picked with Tab press that button
+ * until something is typed: a letter, digit, mark or Backspace takes the
+ * pick off (focus goes back to the sheet), so Enter after typing always does
+ * what the action key does.
  */
 export function WallKeyboard({
   onKey, onDelete, onAction, onIdle, kind = 'search', shift = false, onShift, actionLabel, actionIcon, actionDisabled = false,
@@ -154,6 +163,51 @@ export function WallKeyboard({
   const setPage = (next: 'letters' | 'numbers') => setPages({ page: next, round });
   useInteractionHold();
   const pressed = useAutoClose(onIdle ?? noIdle, WALL_KEYBOARD_IDLE_MS, { paused: paused || !onIdle });
+  const text = kind === 'text';
+  const numbers = text && page === 'numbers';
+
+  const rootRef = useRef<HTMLDivElement>(null);
+  const live = useRef({ onKey, onDelete, onAction, actionDisabled, paused, pressed, capital: text && !numbers && shift, locale });
+  useEffect(() => {
+    live.current = { onKey, onDelete, onAction, actionDisabled, paused, pressed, capital: text && !numbers && shift, locale };
+  });
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      const k = live.current;
+      if (e.defaultPrevented || e.ctrlKey || e.altKey || e.metaKey || k.paused) return;
+      // Another sheet over this one has the keys; on a sleeping wall a key only wakes it.
+      if (!wallLayerOnTop(rootRef.current) || !wallTakesTouch()) return;
+      const active = document.activeElement;
+      const picked = active instanceof HTMLElement && active.closest('button, a[href], [role="button"]') !== null ? active : null;
+      // Typing takes the pick off a button picked with Tab, so the Enter
+      // that ends the words adds them rather than pressing that button.
+      const unpick = () => {
+        if (!picked) return;
+        const layer = rootRef.current?.closest<HTMLElement>('[data-wall-layer]');
+        if (layer) layer.focus({ preventScroll: true });
+        else picked.blur();
+      };
+      if (e.key === 'Backspace') {
+        e.preventDefault();
+        unpick();
+        k.pressed();
+        k.onDelete();
+      } else if (e.key === 'Enter') {
+        if (picked) return;
+        e.preventDefault();
+        k.pressed();
+        if (!k.actionDisabled) k.onAction();
+      } else if ([...e.key].length === 1) {
+        if (e.key === ' ' && picked) return;
+        e.preventDefault();
+        unpick();
+        k.pressed();
+        k.onKey(k.capital ? shiftLetter(e.key, k.locale) : e.key);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, []);
 
   const gap = P(12);
   // One key's width; percentages resolve against each row, which spans the keyboard.
@@ -170,9 +224,7 @@ export function WallKeyboard({
     keyStyle(keys, { background: 'var(--wt-bg)', color: 'var(--wt-text-2)', fontSize: P(28), fontWeight: 600, ...extra });
   const press = (fn: () => void) => () => { pressed(); fn(); };
   const row: CSSProperties = { display: 'flex', justifyContent: 'center', gap };
-  const text = kind === 'text';
   const actionWords = actionLabel ?? t('wallKeyboard.doneKey');
-  const numbers = text && page === 'numbers';
 
   const charKeys = (chars: string) => [...chars].map((char) => {
     const shown = text && !numbers && shift ? shiftLetter(char, locale) : char;
@@ -214,6 +266,7 @@ export function WallKeyboard({
 
   return (
     <div
+      ref={rootRef}
       data-testid="wall-keyboard"
       data-kind={kind}
       data-page={text ? page : undefined}

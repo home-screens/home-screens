@@ -19,6 +19,7 @@ import { DEFAULT_EVENT_COLOR } from '@/lib/calendar-color';
 import { eventGlyph, eventOpacity, mergeCellDecor } from '@/lib/calendar-rules';
 import { DayBadges } from '../shared/DayBadges';
 import { DayArtLayer } from '../shared/DayArtLayer';
+import { innerRadius } from '@/lib/inner-radius';
 import { CountdownPill, EventProgressBar, EVENT_TIME_TEXT, eventAriaLabel } from './list-view-bits';
 import { formatMealTime, getMealSlotLabelKey, resolveMealTimeFormat, toISODate } from '@/lib/meal-constants';
 import { EVERYONE_COLOR, eventOwner } from '@/lib/calendar-people';
@@ -79,6 +80,8 @@ export function WeekListView({ events, timezone, config, scale, today, anchor = 
     // With taps on, the day's heading opens the whole day: the rows that do
     // not fit the column are still in it.
     const dayTap = openDayProps(openDay, day, dayEvents.map(({ ev }) => ev), t, locale);
+    const todayBarPx = isToday && showTodayMarker ? 3 : 0;
+    const rounding = dayFill || decor.background || decor.backgroundImage || decor.borderColor ? scale.bu * 0.5 : undefined;
 
     return (
       <div
@@ -88,17 +91,20 @@ export function WeekListView({ events, timezone, config, scale, today, anchor = 
           marginBottom: scale.bu * 0.4,
           opacity: isPast && config.dimPastEvents ? 0.5 : 1,
           background: dayFill,
-          borderLeft: isToday && showTodayMarker ? `3px solid var(--cal-accent)` : undefined,
+          borderLeft: todayBarPx ? `${todayBarPx}px solid var(--cal-accent)` : undefined,
           // Today already insets itself for its accent bar; a weekend-only
           // fill gets its own breathing room instead. No negative margins:
           // the landscape layout puts these groups in columns.
           paddingLeft: isToday && showTodayMarker ? scale.bu * 1.2 : dayFill ? scale.bu * 0.8 : undefined,
           paddingRight: dayFill ? scale.bu * 0.8 : undefined,
           marginLeft: isToday && showTodayMarker ? -scale.bu * 1.5 : undefined,
-          borderRadius: dayFill || decor.background || decor.backgroundImage || decor.borderColor ? scale.bu * 0.5 : undefined,
+          borderRadius: rounding,
         }, decor)}
       >
-        {decor.backgroundImage != null && <DayArtLayer decor={decor} />}
+        {/* Inside today's accent bar, so its left corners are rounded less. */}
+        {decor.backgroundImage != null && (
+          <DayArtLayer decor={decor} radius={todayBarPx && rounding ? innerRadius(rounding, { left: todayBarPx }) : undefined} />
+        )}
         {/* Day header */}
         <div {...dayTap} role={dayTap ? 'button' : undefined} style={{
           cursor: dayTap ? 'pointer' : undefined,

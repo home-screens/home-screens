@@ -6,6 +6,7 @@
 import { CLIENT_IP_HEADER, FORWARDED_HEADER } from './client-ip';
 import { isOwnHost, parseAllowedOrigins } from './same-origin';
 import { WALL_PAGE_HEADER } from './wall-request-header';
+import { isWallPagePath } from './wall-page-path';
 import { getHostCapabilities } from './host-capabilities';
 
 const allowedOrigins = parseAllowedOrigins(process.env.HS_ALLOWED_ORIGINS);
@@ -37,7 +38,7 @@ export function isWallPageRequest(request: Request): boolean {
   } catch {
     return false;
   }
-  if (url.pathname !== '/display' && !url.pathname.startsWith('/display/')) return false;
+  if (!isWallPagePath(url.pathname)) return false;
   return isOwnHost(url.host, {
     host: request.headers.get('host'),
     forwardedHost: request.headers.get('x-forwarded-host'),

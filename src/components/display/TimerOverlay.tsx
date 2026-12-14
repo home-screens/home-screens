@@ -14,6 +14,7 @@ import {
 } from '@/lib/timer-presence';
 import { useTimerSession } from '@/hooks/useTimerSession';
 import { useTouchReveal } from '@/components/modules/shared/useTouchReveal';
+import { useWallLayer } from '@/components/modules/shared/wallLayers';
 import type { TimerSession } from '@/types/timers';
 import { NUDGE_FRACTION, TIMER_CANVAS_H, TIMER_CANVAS_W, formatQuickName } from './timer-views/shared';
 import { playTimerSound } from './timer-views/timer-sounds';
@@ -50,7 +51,11 @@ interface TimerOverlayProps {
  * stop) show for `TIMER_CONTROLS_IDLE_MS` when a timer starts and after every
  * tap, and stay up while paused. A step waiting for its "Done!" keeps the
  * whole screen as that button. "Time's up!" stays until a tap closes it on
- * this display (or `TIMES_UP_HOLD_MS` passes). Fetches the session when the heartbeat names a new revision (a
+ * this display (or `TIMES_UP_HOLD_MS` passes). Worked from a keyboard or a
+ * remote it is a layer over the wall (`useWallLayer`): focus moves into it,
+ * Tab goes round its buttons (any key brings them up, as a tap does), Enter
+ * or Space with no button picked is a tap on the screen, and Escape or Back
+ * closes "Time's up!". Fetches the session when the heartbeat names a new revision (a
  * start, skip, pause or cancel was saved) and derives the live countdown,
  * step advances and expiry locally from the session's epoch timestamps via
  * `materializeSession`, so beat latency affects only how fast a takeover
@@ -145,16 +150,29 @@ export default function TimerOverlay({ displayId, viewport }: TimerOverlayProps)
     })();
   }, [refresh]);
 
-  if (!live || !matches || live.status === 'cancelled' || dismissed) return null;
+  const takeover = live && matches && live.status !== 'cancelled' && !dismissed ? live : null;
 
   // What a tap on the screen means: "Done!" on a step waiting for it, close on
   // "Time's up!", and otherwise bring the buttons up (or keep them up). A tap
   // on one of the buttons lands here too, which keeps them up a while longer.
-  const onTap = live.awaitingTap
-    ? () => act('step-done', live)
-    : live.status === 'done'
-      ? () => dismissTimesUp(live.id)
-      : controls.poke;
+  const onTap = !takeover
+    ? undefined
+    : takeover.awaitingTap
+      ? () => act('step-done', takeover)
+      : takeover.status === 'done'
+        ? () => dismissTimesUp(takeover.id)
+        : controls.poke;
+
+  const layerRef = useWallLayer<HTMLDivElement>({
+    open: !!takeover,
+    // Escape or Back close "Time's up!" as a tap does. A running timer is
+    // stopped only by holding Stop, so for it they do nothing.
+    onDismiss: takeover?.status === 'done' ? onTap : undefined,
+    onActivate: onTap,
+    onKey: controls.poke,
+  });
+
+  if (!takeover || !live) return null;
 
   // 0 until the rotator has measured the viewport, same invisible-first-frame
   // convention as the screen renderer, preventing an unscaled flash.
@@ -164,6 +182,7 @@ export default function TimerOverlay({ displayId, viewport }: TimerOverlayProps)
 
   return (
     <div
+      ref={layerRef}
       data-testid="timer-overlay"
       style={{
         position: 'absolute',

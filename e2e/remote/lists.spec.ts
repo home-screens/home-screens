@@ -11,8 +11,8 @@ import { buildModuleInstance } from '../helpers/module-fixtures';
  * schedules, the fold-in) are covered in src/lib/__tests__/todo-data.test.ts;
  * these specs prove each phone gesture reaches the store the wall reads.
  *
- * The tab is gated on a `todo` module existing on some screen, the way
- * Chores gates on a chore chart.
+ * Lists live on the hub, not on a card: the tab is there whether or not a
+ * `todo` module is on some screen, and says which lists a wall shows.
  */
 
 interface ListShape {
@@ -210,8 +210,15 @@ test('dragging a row reorders the open items and persists the order', async ({ p
   await expect.poll(async () => (await seededList(request)).items.map((i) => i.id)).toEqual(['c', 'a', 'b']);
 });
 
-test('without a todo module the tab explains what to add', async ({ page, request }) => {
+test('without a todo module the lists stay, each only on phones', async ({ page, request }) => {
   await putConfig(request, baseConfig({ screens: [makeScreen('s1', 'S1', [])] }));
   await openLists(page);
-  await expect(page.getByText('No to-do list yet')).toBeVisible();
+  await expect(page.getByTestId('todo-list-chip').filter({ hasText: 'E2E TODO' })).toBeVisible();
+  await expect(page.getByTestId('list-on-wall')).toHaveText('Only on phones');
+
+  // A card saved while the tab is open shows up in the line without a reload.
+  await putConfig(request, baseConfig({
+    screens: [makeScreen('s1', 'S1', [buildModuleInstance('todo', { listId: E2E_TODO_LIST_ID })])],
+  }));
+  await expect(page.getByTestId('list-on-wall')).toHaveText('On the wall', { timeout: 15_000 });
 });

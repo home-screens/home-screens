@@ -129,6 +129,14 @@ describe('PinnedModuleLayer', () => {
     expect(box.dataset.pinned).toBe('true');
   });
 
+  it('carries no view-transition name of its own, so a pinned card\'s glass blurs the screen under it', () => {
+    const { getByTestId } = render(layer([makeTestScreen('a', [makeModule({})])]));
+    const inner = getByTestId('pinned-layer').firstElementChild as HTMLElement;
+    // Named only while a screen change runs, by the rule on [data-pinned-layer] (useScreenTransition).
+    expect(inner.hasAttribute('data-pinned-layer')).toBe(true);
+    expect(inner.getAttribute('style') ?? '').not.toMatch(/view-transition-name/);
+  });
+
   it('keeps the module mounted when the screens prop changes under it', () => {
     const mod = makeModule({});
     const screensA = [makeTestScreen('a', [mod]), makeTestScreen('b', [])];

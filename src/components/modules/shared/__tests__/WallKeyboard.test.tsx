@@ -171,3 +171,81 @@ describe('WallKeyboard delete', () => {
     expect(onDelete).toHaveBeenCalledTimes(taken);
   });
 });
+
+describe('WallKeyboard with a real keyboard plugged in', () => {
+  /** A key pressed wherever focus is, the way a real one arrives. */
+  const type = (key: string, init: Partial<KeyboardEventInit> = {}) => {
+    fireEvent.keyDown(document.activeElement ?? document.body, { key, ...init });
+  };
+
+  it('types letters, digits and marks, deletes with Backspace and acts on Enter', () => {
+    const onDelete = vi.fn();
+    const onAction = vi.fn();
+    const { onKey } = keyboard('en-US', { kind: 'text', onDelete, onAction });
+    for (const key of ['E', 'g', '2', '!', ' ']) type(key);
+    expect(onKey.mock.calls.map(([key]) => key)).toEqual(['E', 'g', '2', '!', ' ']);
+    type('Backspace');
+    expect(onDelete).toHaveBeenCalledTimes(1);
+    type('Enter');
+    expect(onAction).toHaveBeenCalledTimes(1);
+  });
+
+  it('makes a capital while Shift is lit here, as the keys on screen do', () => {
+    const { onKey } = keyboard('en-US', { kind: 'text', shift: true });
+    type('e');
+    expect(onKey).toHaveBeenCalledWith('E');
+  });
+
+  it('does nothing on Enter while there is nothing to act on', () => {
+    const onAction = vi.fn();
+    keyboard('en-US', { kind: 'text', onAction, actionDisabled: true });
+    type('Enter');
+    expect(onAction).not.toHaveBeenCalled();
+  });
+
+  it('leaves the browser its shortcuts, and named keys that type nothing', () => {
+    const { onKey } = keyboard('en-US', { kind: 'text' });
+    type('c', { ctrlKey: true });
+    type('ArrowLeft');
+    type('Shift');
+    expect(onKey).not.toHaveBeenCalled();
+  });
+
+  it('leaves Enter and Space to a button picked with Tab, and still types letters', () => {
+    const onAction = vi.fn();
+    const { onKey, key } = keyboard('en-US', { kind: 'text', onAction });
+    key('space')!.focus();
+    type('Enter');
+    type(' ');
+    expect(onAction).not.toHaveBeenCalled();
+    expect(onKey).not.toHaveBeenCalled();
+    type('a');
+    expect(onKey).toHaveBeenCalledWith('a');
+  });
+
+  it('takes the pick off a button once something is typed, so Enter then acts', () => {
+    const onAction = vi.fn();
+    const onDelete = vi.fn();
+    const { onKey, key } = keyboard('en-US', { kind: 'text', onAction, onDelete });
+    key('w')!.focus();
+    type('E');
+    expect(onKey).toHaveBeenCalledWith('E');
+    expect(document.activeElement).not.toBe(key('w'));
+    // A space now types, and Enter is the action key.
+    type(' ');
+    expect(onKey).toHaveBeenLastCalledWith(' ');
+    type('Enter');
+    expect(onAction).toHaveBeenCalledTimes(1);
+    // Backspace does the same.
+    key('w')!.focus();
+    type('Backspace');
+    expect(onDelete).toHaveBeenCalledTimes(1);
+    expect(document.activeElement).not.toBe(key('w'));
+  });
+
+  it('types nothing while something is open over it', () => {
+    const { onKey } = keyboard('en-US', { kind: 'text', paused: true });
+    type('a');
+    expect(onKey).not.toHaveBeenCalled();
+  });
+});

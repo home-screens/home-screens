@@ -6,7 +6,7 @@ import { useTranslate } from '@/i18n';
 import { useFitFontSize } from '@/hooks/useFitFontSize';
 import { DayArtLayer } from '@/components/modules/shared/DayArtLayer';
 import CountdownTimer from './CountdownTimer';
-import { countdownEventsThatFit } from './countdown-utils';
+import { countdownEventsThatFit, countdownListCrowded } from './countdown-utils';
 import type { CountdownViewProps } from './types';
 
 /** Where the timers stop shrinking: flip labels are 0.3em, so below this they cannot be read. */
@@ -31,9 +31,12 @@ export default function CountdownAllView({ events, config, scale, basePx, textPx
   // Everything in the list follows the fitted timer size.
   const fit = fontSize / basePx;
   const namePx = Math.max(12, 14 * scale * fit);
-  // How many events fit at the smallest size, for the list and box it was counted in.
-  const [limit, setLimit] = useState<{ key: string; box: string; count: number } | null>(null);
-  const shown = limit && limit.key === listKey ? Math.min(limit.count, events.length) : events.length;
+  // How many events fit at the smallest size, and whether the list had to
+  // close up around the one left, for the list and box it was counted in.
+  const [limit, setLimit] = useState<{ key: string; box: string; count: number; crowded: boolean } | null>(null);
+  const current = limit && limit.key === listKey ? limit : null;
+  const shown = current ? Math.min(current.count, events.length) : events.length;
+  const crowded = !!current?.crowded;
 
   useLayoutEffect(() => {
     const box = boxRef.current;
@@ -47,13 +50,18 @@ export default function CountdownAllView({ events, config, scale, basePx, textPx
     }
     if (fontSize > floor * 1.001 || content.offsetHeight <= box.clientHeight) return;
     // At the smallest size and still too tall: keep the events that fit whole
-    // above a line for "+N more" (its gap and its 1.5 line height).
-    const top = content.getBoundingClientRect().top;
-    const bottoms = [...content.querySelectorAll('[data-countdown-event]')].map((row) => row.getBoundingClientRect().bottom - top);
+    // above a line for "+N more" (its gap and its 1.5 line height). Rects are
+    // on-screen pixels and the box's height is a layout one; the editor
+    // canvas zooms its previews, so the rows are converted back.
+    const rect = content.getBoundingClientRect();
+    const zoom = content.offsetHeight > 0 ? rect.height / content.offsetHeight : 1;
+    const bottoms = [...content.querySelectorAll('[data-countdown-event]')].map((row) => (row.getBoundingClientRect().bottom - rect.top) / zoom);
     const moreLine = (parseFloat(getComputedStyle(content).rowGap) || 0) + 1.5 * namePx;
-    const count = countdownEventsThatFit(bottoms, box.clientHeight - moreLine, shown);
-    if (count !== shown) setLimit({ key: listKey, box: boxKey, count });
-  }, [boxRef, contentRef, limit, listKey, fontSize, floor, namePx, shown]);
+    const room = box.clientHeight - moreLine;
+    const count = countdownEventsThatFit(bottoms, room, shown);
+    const nowCrowded = countdownListCrowded(bottoms, room, count, crowded);
+    if (count !== shown || nowCrowded !== crowded) setLimit({ key: listKey, box: boxKey, count, crowded: nowCrowded });
+  }, [boxRef, contentRef, limit, listKey, fontSize, floor, namePx, shown, crowded]);
 
   if (events.length === 0) {
     return <p style={{ fontSize: '0.875em', opacity: TEXT_OPACITY.dim }}>{t('countdown.noUpcoming')}</p>;
@@ -61,12 +69,14 @@ export default function CountdownAllView({ events, config, scale, basePx, textPx
 
   return (
     <div ref={boxRef} className="flex-1 min-h-0 overflow-hidden">
-      <div ref={contentRef} className="flex flex-col" style={{ gap: `${1.2 * scale * fit}em` }}>
+      {/* Crowded, only one event is left, so the gap closed is the one above "+N more". */}
+      <div ref={contentRef} className="flex flex-col" style={{ gap: crowded ? 0 : `${1.2 * scale * fit}em` }}>
         {events.slice(0, shown).map((event, index) => {
           // The picture is the next event's, so it sits behind that event's
           // rows and no one else's. The row is its positioned anchor and
           // stacking context, as a calendar cell is, with a little room
-          // around the timer so the picture reads as a panel.
+          // around the timer so the picture reads as a panel, unless that
+          // room would cost the line saying how many more there are.
           const withArt = index === 0 && !!art;
           return (
             <div
@@ -75,7 +85,7 @@ export default function CountdownAllView({ events, config, scale, basePx, textPx
               className={`flex flex-col items-center${withArt ? ' relative isolate overflow-hidden' : ''}`}
               style={{
                 gap: `${0.3 * scale * fit}em`,
-                ...(withArt ? { padding: `${0.5 * scale * fit}em 0`, borderRadius: `${0.5 * scale * fit}em` } : {}),
+                ...(withArt ? { padding: crowded ? 0 : `${0.5 * scale * fit}em 0`, borderRadius: `${0.5 * scale * fit}em` } : {}),
               }}
             >
               {withArt && <DayArtLayer decor={art} />}

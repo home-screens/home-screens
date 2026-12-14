@@ -6,7 +6,7 @@ import type { InstalledPlugin } from '@/types/plugins';
 import type { PluginSurface } from '@/lib/plugin-loader';
 import { displayCache } from '@/lib/display-cache';
 import { displayFetch } from '@/lib/display-fetch';
-import { displayDescriptors, filterConfigForDisplay, LEGACY_DISPLAY_ID, type DisplayDescriptor } from '@/lib/display-filter';
+import { displayDescriptors, filterConfigForDisplay, LEGACY_DISPLAY_ID, unnamedWallNeedsReload, type DisplayDescriptor } from '@/lib/display-filter';
 import { dataFingerprintOfParts } from '@/lib/config-data-fingerprint';
 import { stableStringify } from '@/lib/stable-stringify';
 import { usePluginStore } from '@/stores/plugin-store';
@@ -113,7 +113,8 @@ export function useLiveConfig({
   // Self-heal on display deletion: once the first config fetch has landed,
   // if a later one finds the display missing from the config we hard-reload.
   // The server-side per-display page then either renders DisplayNotFound
-  // (display gone) or remounts the rotator (display came back).
+  // (display gone) or remounts the rotator (display came back). The same
+  // guard covers the reload of an unnamed wall once the first display exists.
   const displayReloadingRef = useRef(false);
   // Read once, when the effect starts: it describes the server render only.
   const initialConfigEtagRef = useRef(initialConfigEtag);
@@ -199,6 +200,17 @@ export function useLiveConfig({
           configJsonRef.current = seen;
           hubTimezoneRef.current = hubZone;
           if (cfg.screens && cfg.settings) {
+            // The home's first display was just added while this wall ran
+            // under no name. Loading `/display` again makes it the main
+            // display, the same as a fresh load; the next render names it,
+            // so this cannot repeat.
+            if (unnamedWallNeedsReload(displayId, cfg.displays)) {
+              if (!displayReloadingRef.current) {
+                displayReloadingRef.current = true;
+                window.location.reload();
+              }
+              return true;
+            }
             // Update the displays registry for any module that needs it (e.g. display-control)
             setDisplays(displayDescriptors(cfg.displays));
             // What this display runs. Multi-display mode filters through the

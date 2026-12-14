@@ -114,6 +114,22 @@ export function findMainDisplay(displays: DisplayNode[] | undefined): DisplayNod
 }
 
 /**
+ * Whether a wall page running under no display name has to load again to
+ * run what the hub now has. The bare `/display` page picks its display when
+ * the hub renders it: none (the whole config) before the home has a display
+ * registry, `findMainDisplay` after. A wall rendered before the first display
+ * was added would otherwise keep showing the old screens and polling the
+ * unnamed command queue, while the hub sends that display's commands to, and
+ * reads its status from, the main display.
+ */
+export function unnamedWallNeedsReload(
+  displayId: string | undefined,
+  displays: DisplayNode[] | undefined,
+): boolean {
+  return displayId === undefined && findMainDisplay(displays) !== undefined;
+}
+
+/**
  * A screen with nothing to show: no modules AND no background of its own.
  * A wallpaper-only screen (a background image or an enabled background
  * rotation, zero modules) is deliberate content, not an empty screen, so it

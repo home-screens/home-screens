@@ -46,7 +46,15 @@ export interface HoldConfirmButtonProps {
  * action on the wall that a passing tap must not set off (sleep the display,
  * stop a routine). Renders a red sweep that fills left-to-right during the
  * hold, turns its border red while held, and flashes `hint` after a tap that
- * let go too early.
+ * let go too early. Enter or Space held on it is the same hold, for a wall
+ * worked from a keyboard or a remote. A finger that drags away from where it
+ * landed stops the hold (`useHoldConfirm`).
+ *
+ * It sets no `touch-action` of its own: the wall's `pan-y` (`ScreenRotator`)
+ * lets a sideways flick that starts here change screens and a vertical drag
+ * scroll what is under it, and a stricter value would beat that rule (the
+ * build weights every Tailwind class above it) and leave a drag that starts
+ * here as a hold.
  */
 export function HoldConfirmButton({
   onConfirm,
@@ -64,7 +72,7 @@ export function HoldConfirmButton({
   style,
   holdingStyle,
 }: HoldConfirmButtonProps) {
-  const { progress, isHolding, releasedEarly, onPointerDown, onPointerUp, onPointerCancel } = useHoldConfirm({
+  const { progress, isHolding, releasedEarly, onPointerDown, onPointerMove, onPointerUp, onPointerCancel, onKeyDown, onKeyUp, onBlur } = useHoldConfirm({
     durationMs,
     onConfirm,
   });
@@ -85,10 +93,14 @@ export function HoldConfirmButton({
       onContextMenu={(e) => e.preventDefault()}
       onDragStart={(e) => e.preventDefault()}
       onPointerDown={disabled ? undefined : onPointerDown}
+      onPointerMove={disabled ? undefined : onPointerMove}
       onPointerUp={disabled ? undefined : onPointerUp}
       onPointerCancel={disabled ? undefined : onPointerCancel}
       onPointerLeave={disabled ? undefined : onPointerUp}
-      className={`relative select-none touch-none ${isHolding ? 'border-red-400' : ''} ${className}`}
+      onKeyDown={disabled ? undefined : onKeyDown}
+      onKeyUp={disabled ? undefined : onKeyUp}
+      onBlur={disabled ? undefined : onBlur}
+      className={`relative select-none ${isHolding ? 'border-red-400' : ''} ${className}`}
       style={{ WebkitTouchCallout: 'none', WebkitUserSelect: 'none', ...style, ...(isHolding ? holdingStyle : undefined) }}
     >
       {/* The sweep clips to the button's own corners; the button itself does

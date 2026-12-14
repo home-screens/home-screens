@@ -13,9 +13,9 @@ afterEach(() => {
 
 /** A sheet drawn inside a module's box: its own scrim and panel, the shared behaviour. */
 function InBoxSheet(props: WallSheetOptions) {
-  const { touched, settled } = useWallSheet(props);
+  const { touched, settled, sheetRef } = useWallSheet(props);
   return (
-    <div data-testid="scrim" onClick={settled(props.onClose)} onPointerDown={touched}>
+    <div ref={sheetRef} data-testid="scrim" onClick={settled(props.onClose)} onPointerDown={touched}>
       <div role="dialog" onClick={(e) => e.stopPropagation()}>Spend your tickets?</div>
     </div>
   );
@@ -60,6 +60,22 @@ describe('useWallSheet', () => {
     expect(onClose).not.toHaveBeenCalled();
     rerender(<InBoxSheet onClose={onClose} autoCloseMs={10_000} />);
     act(() => { vi.advanceTimersByTime(10_000); });
+    expect(onClose).toHaveBeenCalledTimes(1);
+  });
+
+  it('is a layer over the wall for a keyboard: focus moves in, Tab stays in, Escape closes', () => {
+    const onClose = vi.fn();
+    render(
+      <>
+        <button type="button">Start a 1 minute timer</button>
+        <InBoxSheet onClose={onClose} autoCloseMs={10_000} />
+      </>,
+    );
+    const scrim = screen.getByTestId('scrim');
+    expect(document.activeElement).toBe(scrim);
+    fireEvent.keyDown(scrim, { key: 'Tab' });
+    expect(document.activeElement).toBe(scrim);
+    fireEvent.keyDown(scrim, { key: 'Escape' });
     expect(onClose).toHaveBeenCalledTimes(1);
   });
 });

@@ -49,6 +49,7 @@ vi.mock('@/lib/display-cache', () => ({
 }));
 
 import TodoModule, { arrangeItems, describeDue } from '../TodoModule';
+import { UNDO_WINDOW_MS } from '@/lib/undo-window';
 import { toTZWallTime } from '@/lib/timezone';
 
 const style: ModuleStyle = { ...DEFAULT_MODULE_STYLE };
@@ -125,6 +126,14 @@ describe('arrangeItems', () => {
   });
   it('drops done items when hidden', () => {
     expect(arrangeItems(items, 'hidden').map((i) => i.id)).toEqual(['b', 'd']);
+  });
+  it('places a held row by the done-ness it is held at, not its own', () => {
+    // b was just ticked and a unticked: both keep the places they had.
+    const now = [item('a', 'A'), item('b', 'B', true), item('c', 'C', true), item('d', 'D')];
+    const held = { a: true, b: false };
+    expect(arrangeItems(now, 'bottom', held).map((i) => i.id)).toEqual(['b', 'd', 'a', 'c']);
+    expect(arrangeItems(now, 'hidden', held).map((i) => i.id)).toEqual(['b', 'd']);
+    expect(arrangeItems(now, 'inline', held).map((i) => i.id)).toEqual(['a', 'b', 'c', 'd']);
   });
 });
 
@@ -286,15 +295,58 @@ describe('TodoModule tap to check off', () => {
     expect(pressed(container, 'Feed the cat')).toBe('true');
   });
 
-  it('optimistically flips on tap, PATCHes the item, and sinks the row', () => {
-    displayFetch.mockReturnValue(new Promise(() => {})); // never resolves
-    const { container } = renderInteractive();
-    fireEvent.click(row(container, 'Take out trash'));
-    expect(pressed(container, 'Take out trash')).toBe('true');
-    // Done items keep store order below the open ones.
-    expect(itemTexts(container)).toEqual(['Buy oat milk', 'Take out trash', 'Feed the cat']);
-    expect(displayFetch).toHaveBeenCalledWith(itemUrl, expect.objectContaining({ method: 'PATCH' }));
-    expect(JSON.parse(displayFetch.mock.calls[0][1].body)).toEqual({ completed: true });
+  it('optimistically flips on tap, PATCHes the item, and sinks the row once the card is left alone', () => {
+    vi.useFakeTimers();
+    try {
+      displayFetch.mockReturnValue(new Promise(() => {})); // never resolves
+      const { container } = renderInteractive();
+      fireEvent.click(row(container, 'Take out trash'));
+      expect(pressed(container, 'Take out trash')).toBe('true');
+      expect(displayFetch).toHaveBeenCalledWith(itemUrl, expect.objectContaining({ method: 'PATCH' }));
+      expect(JSON.parse(displayFetch.mock.calls[0][1].body)).toEqual({ completed: true });
+      // The ticked row keeps its place for a while, then sinks: done items
+      // keep store order below the open ones.
+      expect(itemTexts(container)).toEqual(['Take out trash', 'Buy oat milk', 'Feed the cat']);
+      act(() => { vi.advanceTimersByTime(UNDO_WINDOW_MS); });
+      expect(itemTexts(container)).toEqual(['Buy oat milk', 'Take out trash', 'Feed the cat']);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('a quick second tap lands on the row just ticked, not on the one below it', () => {
+    vi.useFakeTimers();
+    try {
+      displayFetch.mockReturnValue(new Promise(() => {}));
+      const { container } = renderInteractive();
+      const firstRow = () => container.querySelector<HTMLButtonElement>('button[data-testid="todo-item"]')!;
+      fireEvent.click(firstRow());
+      act(() => { vi.advanceTimersByTime(90); });
+      fireEvent.click(firstRow());
+      expect(displayFetch).toHaveBeenCalledTimes(1);
+      expect(displayFetch).toHaveBeenCalledWith(itemUrl, expect.anything());
+      expect(pressed(container, 'Buy oat milk')).toBe('false');
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('every tick starts the wait over, and the rows then settle together', () => {
+    vi.useFakeTimers();
+    try {
+      displayFetch.mockReturnValue(new Promise(() => {}));
+      const { container } = renderInteractive();
+      fireEvent.click(row(container, 'Take out trash'));
+      act(() => { vi.advanceTimersByTime(UNDO_WINDOW_MS - 1_000); });
+      fireEvent.click(row(container, 'Buy oat milk'));
+      act(() => { vi.advanceTimersByTime(UNDO_WINDOW_MS - 1_000); });
+      expect(itemTexts(container)).toEqual(['Take out trash', 'Buy oat milk', 'Feed the cat']);
+      act(() => { vi.advanceTimersByTime(1_000); });
+      // All three done now, in store order.
+      expect(itemTexts(container)).toEqual(['Take out trash', 'Feed the cat', 'Buy oat milk']);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it('unchecks a done item with completed: false', () => {

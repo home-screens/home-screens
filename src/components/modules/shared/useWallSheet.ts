@@ -1,8 +1,10 @@
 'use client';
 
+import type { RefObject } from 'react';
 import { useInteractionHold } from '@/lib/interaction-hold';
 import { useSettledTap } from '@/hooks/useSheetTapGuard';
 import { useAutoClose } from './useAutoClose';
+import { useWallLayer } from './wallLayers';
 
 export interface WallSheetOptions {
   /** Closes the sheet: a settled scrim tap, or nobody touching it for `autoCloseMs`. */
@@ -21,17 +23,23 @@ export interface WallSheetOptions {
  * confirm, a bonus chore's sheet): it holds rotation and flick navigation, it
  * closes itself after `autoCloseMs` with nobody touching it, so a kiosk nobody
  * stands at never shows a sheet forever, and a scrim tap within a double tap
- * of opening is ignored, since that is the second tap on what opened it.
+ * of opening is ignored, since that is the second tap on what opened it. For
+ * a keyboard or remote it is a layer over the wall (`useWallLayer`): focus
+ * moves into it and stays there, Escape or Back closes it, and every key
+ * counts as a touch.
  *
- * `touched` goes on the sheet's `onPointerDown`, so every touch starts the
- * wait over; `settled(action)` wraps the scrim's close.
+ * `sheetRef` goes on the sheet's outermost element (its scrim), `touched` on
+ * its `onPointerDown`, so every touch starts the wait over; `settled(action)`
+ * wraps the scrim's close.
  */
 export function useWallSheet({ onClose, autoCloseMs, paused = false, restartKey }: WallSheetOptions): {
   touched: () => void;
   settled: (action: () => void) => () => void;
+  sheetRef: RefObject<HTMLDivElement | null>;
 } {
   useInteractionHold();
   const touched = useAutoClose(onClose, autoCloseMs, { restartKey, paused });
   const settled = useSettledTap();
-  return { touched, settled };
+  const sheetRef = useWallLayer<HTMLDivElement>({ onDismiss: onClose, onKey: touched });
+  return { touched, settled, sheetRef };
 }

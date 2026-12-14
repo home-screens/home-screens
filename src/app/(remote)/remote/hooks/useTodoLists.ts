@@ -1,9 +1,10 @@
 'use client';
 
-import { useCallback, useMemo } from 'react';
+import { useCallback, useMemo, useRef, useState } from 'react';
 import { editorFetch } from '@/lib/editor-fetch';
 import { refusalText } from '@/lib/hub-request';
-import { todoListsUrl } from '@/lib/fetch-keys';
+import { phoneTodoListsUrl } from '@/lib/fetch-keys';
+import { readListsOnTheWall, type ListsOnTheWall } from '@/lib/todo-wall';
 import { useTranslate } from '@/i18n';
 import { useWriteSession } from '@/hooks/useWriteSession';
 import { sameId, tempId, type ResolveId } from '@/lib/write-session';
@@ -48,15 +49,20 @@ interface Options {
   /** The list the tab is showing. Held by the caller so it survives a tab switch. */
   selectedListId: string | null;
   onSelectList: (id: string | null) => void;
+  /** Which lists a wall showed when the page was drawn, until the first read says again. */
+  initialOnWall?: ListsOnTheWall;
 }
 
 /** The hub's own refusal, raised by the list rules on what the phone shows now. */
 const tolerated = (e: unknown) => e instanceof TodoError;
 
-async function loadLists(): Promise<TodoList[] | null> {
-  const res = await editorFetch(todoListsUrl());
+/** Every list, and hands `onWall` which of them a wall shows, read in the same answer. */
+async function loadLists(onWall: (found: ListsOnTheWall) => void): Promise<TodoList[] | null> {
+  const res = await editorFetch(phoneTodoListsUrl());
   if (!res.ok) return null;
-  const json = (await res.json()) as { lists?: TodoList[] };
+  const json = (await res.json()) as { lists?: TodoList[]; onWall?: unknown };
+  const found = readListsOnTheWall(json.onWall);
+  if (found) onWall(found);
   return Array.isArray(json.lists) ? json.lists : [];
 }
 
@@ -73,12 +79,23 @@ async function loadLists(): Promise<TodoList[] | null> {
  * family's language (`refusals.lists` in the `core` dictionary, shared with
  * the editor's list window).
  */
-export function useTodoLists({ selectedListId, onSelectList }: Options) {
+export function useTodoLists({ selectedListId, onSelectList, initialOnWall }: Options) {
   const tCore = useTranslate('core');
+
+  // Which lists a wall shows, read with every poll of the lists, so the tab's
+  // "On the wall" line follows a layout saved after the page opened.
+  const [onWall, setOnWall] = useState(initialOnWall);
+  const onWallKeyRef = useRef(initialOnWall ? JSON.stringify(initialOnWall) : '');
+  const takeOnWall = useCallback((found: ListsOnTheWall) => {
+    const key = JSON.stringify(found);
+    if (key === onWallKeyRef.current) return;
+    onWallKeyRef.current = key;
+    setOnWall(found);
+  }, []);
 
   const { data: lists, loaded, loadError, retry, write, mapId, resolveId, session } = useWriteSession<TodoList[], TodoWriteRequest, { id: string }>({
     initial: [],
-    load: loadLists,
+    load: () => loadLists(takeOnWall),
     send: async (request) => {
       const { lists, created } = await sendTodoWrite(editorFetch, request, tCore('refusals.failed'));
       return { data: lists, created };
@@ -308,6 +325,8 @@ export function useTodoLists({ selectedListId, onSelectList }: Options) {
     loaded,
     loadError,
     retry,
+    /** The lists some wall shows, as of the last read; undefined until anything said. */
+    onWall,
     selectedList,
     selectList: onSelectList,
     toggleItem,

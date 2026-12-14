@@ -7,7 +7,7 @@ import { getLocation } from '@/lib/location';
 import { toDisplaySource, type SharedDisplayData } from '@/lib/module-props';
 import ModuleMount from './ModuleMount';
 import { collectConditionSourceKeys, passesModuleGates, type ScheduleClock } from '@/lib/schedule';
-import { collectPinnedModules } from '@/lib/pinned-modules';
+import { collectPinnedModules, type PinnedModule } from '@/lib/pinned-modules';
 import { useSharedStateKeys } from '@/hooks/useSharedStateKeys';
 import { usePluginStore } from '@/stores/plugin-store';
 interface PinnedModuleLayerProps {
@@ -28,6 +28,21 @@ interface PinnedModuleLayerProps {
   hidden?: boolean;
   availableDisplays?: Array<{ id: string; name: string }>;
   displayId?: string;
+}
+
+/**
+ * The modules flagged "Show on every screen" that show right now (their
+ * schedules and conditions pass). The layer draws these, and the back chip
+ * of an opened screen keeps clear of them.
+ */
+export function useShowingPinnedModules(screens: Screen[], now: ScheduleClock): PinnedModule[] {
+  const pinned = useMemo(() => collectPinnedModules(screens), [screens]);
+  const conditionKeys = useMemo(() => collectConditionSourceKeys(pinned.map((p) => p.mod)), [pinned]);
+  const states = useSharedStateKeys(conditionKeys);
+  return useMemo(
+    () => pinned.filter((p) => passesModuleGates(p.mod, now, states)),
+    [pinned, now, states],
+  );
 }
 
 /**
@@ -52,13 +67,7 @@ const PinnedModuleLayer = memo(function PinnedModuleLayer({
   // knows a plugin once its bundle has registered. The memo would otherwise
   // leave the placeholder up until something else re-rendered the layer.
   usePluginStore((s) => s.plugins.size);
-  const pinned = useMemo(() => collectPinnedModules(screens), [screens]);
-  const conditionKeys = useMemo(() => collectConditionSourceKeys(pinned.map((p) => p.mod)), [pinned]);
-  const states = useSharedStateKeys(conditionKeys);
-  const showing = useMemo(
-    () => pinned.filter((p) => passesModuleGates(p.mod, now, states)),
-    [pinned, now, states],
-  );
+  const showing = useShowingPinnedModules(screens, now);
   const location = getLocation(settings);
 
   if (showing.length === 0) return null;
@@ -79,6 +88,13 @@ const PinnedModuleLayer = memo(function PinnedModuleLayer({
   return (
     <div data-testid="pinned-layer" data-asleep={hidden ? '' : undefined} style={outer}>
       <div
+        // Captured apart from `root` by the View Transitions API while the
+        // screen slides, zooms, turns or blurs (`[data-pinned-layer]` in
+        // globals.css), so that runs under this layer while it holds still.
+        // Only then: a named layer would keep a pinned card's frosted glass
+        // from blurring the screen under it. A fade needs no name, since
+        // nothing under the layer moves.
+        data-pinned-layer=""
         style={{
           width: displayW,
           height: displayH,
@@ -87,10 +103,6 @@ const PinnedModuleLayer = memo(function PinnedModuleLayer({
           // reason as ScreenRenderer.
           zoom: scale,
           isolation: 'isolate',
-          // Captured apart from `root` by the View Transitions API, so the
-          // screen transition's fade or slide runs under this layer while
-          // it holds still.
-          viewTransitionName: 'pinned-modules',
         }}
       >
         {showing.map(({ mod, screenId }) => (

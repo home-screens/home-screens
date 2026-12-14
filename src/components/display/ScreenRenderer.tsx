@@ -3,7 +3,8 @@
 import { useMemo, useEffect } from 'react';
 import type { Screen, ModuleInstance } from '@/types/config';
 import type { DisplayDescriptor } from '@/lib/display-filter';
-import OpenedScreenBackChip, { CHIP_CLEAR_PX } from './OpenedScreenBackChip';
+import OpenedScreenBackChip from './OpenedScreenBackChip';
+import { CHIP_CLEAR_PX, type BackChipPlace } from '@/lib/back-chip-place';
 import { toDisplaySource, type SharedDisplayData } from '@/lib/module-props';
 import ModuleMount from './ModuleMount';
 import { passesModuleGates, collectConditionSourceKeys, type ScheduleClock } from '@/lib/schedule';
@@ -66,6 +67,8 @@ interface ScreenRendererProps {
    * the wall. `hidden` while an overlay holds the display.
    */
   openedBack?: { name: string | null; onBack: () => void; hidden: boolean; goesBackAt: number | null };
+  /** Where the back chip sits clear of the modules shown on every screen (`backChipPlace`). */
+  backChipPlace?: BackChipPlace;
 }
 
 export default function ScreenRenderer(props: ScreenRendererProps) {
@@ -76,7 +79,7 @@ export default function ScreenRenderer(props: ScreenRendererProps) {
   );
 }
 
-function ScreenRendererInner({ screen, settings, rotatingBackground, sharedData, displayW, displayH, scale, availableDisplays = [], displayId, openedBack }: ScreenRendererProps) {
+function ScreenRendererInner({ screen, settings, rotatingBackground, sharedData, displayW, displayH, scale, availableDisplays = [], displayId, openedBack, backChipPlace }: ScreenRendererProps) {
   const { overrideBackground } = usePageBackground();
 
   // Minute-resolution wall clock for module scheduling. The zone is the one
@@ -173,7 +176,7 @@ function ScreenRendererInner({ screen, settings, rotatingBackground, sharedData,
         // While the back chip is drawn, a module that reaches the frame's
         // bottom gives up the strip the chip sits on, so a full-screen book
         // ends above the chip instead of under it.
-        const clearBottom = openedBack ? displayH - CHIP_CLEAR_PX : displayH;
+        const clearBottom = openedBack ? displayH - CHIP_CLEAR_PX - (backChipPlace?.lift ?? 0) : displayH;
         const height = mod.position.y + mod.size.h > clearBottom
           ? Math.max(0, clearBottom - mod.position.y)
           : mod.size.h;
@@ -203,6 +206,7 @@ function ScreenRendererInner({ screen, settings, rotatingBackground, sharedData,
           onBack={openedBack.onBack}
           chipHidden={openedBack.hidden}
           goesBackAt={openedBack.goesBackAt}
+          place={backChipPlace}
         />
       )}
     </div>

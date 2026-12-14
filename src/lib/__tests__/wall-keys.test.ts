@@ -17,6 +17,7 @@ describe('wallKeyAction', () => {
     ['BrightnessDown', 'brightness-down'],
     ['s', 'sleep'],
     ['S', 'sleep'],
+    ['Escape', 'back'],
     ['BrowserBack', 'back'],
   ])('%s asks for %s', (key, action) => {
     expect(wallKeyAction({ key })).toBe(action);

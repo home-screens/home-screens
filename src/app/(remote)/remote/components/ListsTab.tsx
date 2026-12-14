@@ -53,7 +53,7 @@ interface ListsTabProps {
   /** Held by RemoteClient so the choice survives a detour through another tab. */
   selectedListId: string | null;
   onSelectList: (id: string | null) => void;
-  /** The lists some wall shows. Left out, every list is taken to be on the wall. */
+  /** The lists some wall showed when the page was drawn; each read of the lists says again. */
   listsOnWall?: ListsOnTheWall;
 }
 
@@ -67,8 +67,8 @@ export default function ListsTab({ selectedListId, onSelectList, listsOnWall }: 
   const t = useTranslate('remote');
   const tCore = useTranslate('core');
   const locale = useFormattingLocale();
-  const api = useTodoLists({ selectedListId, onSelectList });
-  const { lists, loaded, loadError, selectedList } = api;
+  const api = useTodoLists({ selectedListId, onSelectList, initialOnWall: listsOnWall });
+  const { lists, loaded, loadError, selectedList, onWall: wallLists } = api;
   // The shared roster: a save on the Family screen publishes to this hook,
   // so the Who row and the row initials update without a reload.
   const { members } = useFamilyData();
@@ -96,8 +96,8 @@ export default function ListsTab({ selectedListId, onSelectList, listsOnWall }: 
   const doneItems = useMemo(() => selectedList?.items.filter((it) => it.completed) ?? [], [selectedList]);
   const total = openItems.length + doneItems.length;
   const allDone = total > 0 && openItems.length === 0;
-  // Whether some wall shows this list, as the config stood when the page loaded.
-  const onWall = !selectedList || !listsOnWall || isListOnTheWall(listsOnWall, selectedList.id);
+  // Whether some wall shows this list. Unknown, it is taken to be on the wall.
+  const onWall = !selectedList || !wallLists || isListOnTheWall(wallLists, selectedList.id);
   const doneCollapsed = selectedList ? collapsed[selectedList.id] === true : false;
 
   const toggleDoneGroup = useCallback(() => {

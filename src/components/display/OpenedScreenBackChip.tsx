@@ -6,6 +6,7 @@ import { useTranslate } from '@/i18n';
 import { getThemeTokens } from '@/lib/fullscreen-themes';
 import { openedScreenTheme } from '@/lib/on-demand-screen';
 import { wallPressProps } from '@/components/modules/shared/wallPress';
+import { BACK_CHIP_HOME, CHIP_CLEAR_PX, CHIP_HEIGHT, CHIP_INSET, type BackChipPlace } from '@/lib/back-chip-place';
 
 import { mixSafe } from '@/lib/color-mix-safe';
 interface OpenedScreenBackChipProps {
@@ -23,15 +24,10 @@ interface OpenedScreenBackChipProps {
   goesBackAt?: number | null;
   /** Hover words for the editor's drawn copy. */
   title?: string;
+  /** Clear of the modules shown on every screen (`backChipPlace`); bottom left when not given. */
+  place?: BackChipPlace;
 }
 
-/** Sizes in the wall's own pixels (the frame is 1080 wide and zooms as one). */
-const CHIP_HEIGHT = 72;
-const CHIP_INSET = 44;
-/** The strip at the bottom of the frame the chip occupies, which the screen's content keeps clear. */
-export const CHIP_CLEAR_PX = CHIP_HEIGHT + CHIP_INSET * 2;
-/** The chip grows into the strip before it shortens a long name. */
-const CHIP_MAX_WIDTH = 900;
 /** How long before going back the chip starts draining, so a touch can keep the screen. */
 export const LEAVING_WARNING_MS = 15_000;
 /** The fade at the top of the strip, so a row cut by it reads as "more below". */
@@ -47,7 +43,7 @@ const FADE_PX = 36;
  * fifteen seconds a thin line along its top edge empties, the only warning
  * that the screen is about to go back, and any touch refills it.
  */
-export default function OpenedScreenBackChip({ screen, returnName, settings, onBack, inert = false, chipHidden = false, goesBackAt = null, title }: OpenedScreenBackChipProps) {
+export default function OpenedScreenBackChip({ screen, returnName, settings, onBack, inert = false, chipHidden = false, goesBackAt = null, title, place = BACK_CHIP_HOME }: OpenedScreenBackChipProps) {
   const t = useTranslate('core');
   const tokens = getThemeTokens(openedScreenTheme(screen, settings.fullscreenTheme));
   const label = returnName ? t('openedScreen.backTo', { name: returnName }) : t('openedScreen.back');
@@ -68,11 +64,14 @@ export default function OpenedScreenBackChip({ screen, returnName, settings, onB
         left: 0,
         right: 0,
         bottom: 0,
-        height: CHIP_CLEAR_PX,
+        // A raised chip takes the strip up with it, and centres in its top part.
+        height: CHIP_CLEAR_PX + place.lift,
+        paddingBottom: place.lift,
+        boxSizing: 'border-box',
         zIndex: 100,
         display: 'flex',
         alignItems: 'center',
-        paddingLeft: CHIP_INSET,
+        paddingLeft: place.left,
         paddingRight: CHIP_INSET,
         background: tokens.bg,
         backgroundImage: tokens.bgImage,
@@ -119,7 +118,7 @@ export default function OpenedScreenBackChip({ screen, returnName, settings, onB
             cursor: inert ? 'default' : 'pointer',
             touchAction: 'manipulation',
             whiteSpace: 'nowrap',
-            maxWidth: CHIP_MAX_WIDTH,
+            maxWidth: place.maxWidth,
           }}
         >
           <svg viewBox="0 0 24 24" width={34} height={34} fill="none" stroke="currentColor" strokeWidth={2.6} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={{ flexShrink: 0 }}>

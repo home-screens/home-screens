@@ -53,7 +53,10 @@ export default function GreetingModule({ config, style, timezone }: GreetingModu
   const weather = useEventBus('weather.conditions');
   const { containerRef, scaledFontSize } = useScaledFontSize(style, 0.12);
 
-  const name = config.name ?? t('greeting.defaultName');
+  // No name saved greets the default; a name saved empty (the Morning
+  // Dashboard template's, or one cleared in the editor) greets nobody, with
+  // no comma left hanging.
+  const name = (config.name ?? t('greeting.defaultName')).trim();
   const part = dayPartFor(now.getHours());
   const greeting = t(`greeting.${part}`);
   const accent = hasAccentColor(config.accentColor) ? config.accentColor : TIME_ACCENTS[part];
@@ -68,7 +71,7 @@ export default function GreetingModule({ config, style, timezone }: GreetingModu
         style={{ fontSize: `${scaledFontSize}px` }}
       >
         <p className="text-center font-light" style={{ fontSize: '2em', color: accent }}>
-          {greeting}, {name}
+          {name ? `${greeting}, ${name}` : greeting}
         </p>
         {suffix && (
           <p className="text-center font-light mt-1" style={{ fontSize: '0.8em', opacity: 0.5 }}>

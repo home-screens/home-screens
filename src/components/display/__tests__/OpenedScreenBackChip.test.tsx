@@ -40,3 +40,27 @@ describe('OpenedScreenBackChip leaving line', () => {
     expect(animation()).toContain(`${5_000 - LEAVING_WARNING_MS}ms`);
   });
 });
+
+describe('OpenedScreenBackChip place', () => {
+  afterEach(cleanup);
+
+  it('sits bottom left as usual, and where it is told clear of a module on every screen', () => {
+    const chip = (place?: Parameters<typeof OpenedScreenBackChip>[0]['place']) => (
+      <OpenedScreenBackChip screen={null} returnName="Kitchen" settings={settings} onBack={() => {}} place={place} />
+    );
+    const { rerender } = render(chip());
+    const strip = () => screen.getByTestId('opened-screen-back');
+    const button = () => screen.getByRole('button');
+    expect(strip().style.paddingLeft).toBe('44px');
+    expect(strip().style.height).toBe('160px');
+    expect(button().style.maxWidth).toBe('900px');
+
+    rerender(chip({ left: 44, maxWidth: 520, lift: 0 }));
+    expect(button().style.maxWidth).toBe('520px');
+
+    // Raised over a dock: the strip grows by as much, and the chip centres in its top part.
+    rerender(chip({ left: 44, maxWidth: 900, lift: 100 }));
+    expect(strip().style.height).toBe('260px');
+    expect(strip().style.paddingBottom).toBe('100px');
+  });
+});

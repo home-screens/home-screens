@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { useState } from 'react';
 import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { I18nProvider } from '@/i18n/provider';
 import core from '@/translations/en-US/core.json';
@@ -8,10 +9,13 @@ import modules from '@/translations/en-US/modules.json';
 import { WallAddSheet, type WallAddResult } from '../WallAddSheet';
 import { WALL_KEYBOARD_IDLE_MS } from '../WallKeyboard';
 import { WALL_UNDO_MARGIN_MS, WALL_UNDO_MS } from '@/lib/undo-window';
+import { UNFINISHED_WAIT_MS, keepWords } from '../keptWords';
 
 afterEach(() => {
   cleanup();
   vi.useRealTimers();
+  // Nothing waits from one test to the next.
+  for (const key of ['todo:shopping', 'todo:Shopping', 'todo:Chores']) keepWords(key, '');
 });
 
 /** An Add the test answers when it chooses, like a hub taking its time. */
@@ -28,7 +32,7 @@ function slowAdd() {
 function open(onAdd: (text: string) => Promise<WallAddResult>, onClose: () => void = vi.fn()) {
   render(
     <I18nProvider locale="en-US" blob={{ core, modules }}>
-      <WallAddSheet listName="Shopping" accent="#3b82f6" onAdd={onAdd} onClose={onClose} />
+      <WallAddSheet listName="Shopping" accent="#3b82f6" onAdd={onAdd} keepKey="todo:shopping" onClose={onClose} />
     </I18nProvider>,
   );
   const keyboard = screen.getByTestId('wall-keyboard');
@@ -128,5 +132,90 @@ describe('WallAddSheet', () => {
     expect(screen.getByTestId('wall-add-chip').textContent).toContain('Pop');
     expect(screen.queryByTestId('wall-add-undo')).toBeNull();
   });
-});
 
+  describe('words left in the box when it closes', () => {
+    /** A list card: its Add row opens the sheet, and the sheet goes away when it closes. */
+    function Card({ list, onAdd }: { list: string; onAdd: (text: string) => Promise<WallAddResult> }) {
+      const [adding, setAdding] = useState(false);
+      return adding
+        ? <WallAddSheet listName={list} accent="#3b82f6" onAdd={onAdd} keepKey={`todo:${list}`} onClose={() => setAdding(false)} />
+        : <button type="button" onClick={() => setAdding(true)}>{`Add to ${list}`}</button>;
+    }
+    function wall(onAdd: (text: string) => Promise<WallAddResult> = async (text) => ({ outcome: 'added', text })) {
+      render(
+        <I18nProvider locale="en-US" blob={{ core, modules }}>
+          <Card list="Shopping" onAdd={onAdd} />
+          <Card list="Chores" onAdd={onAdd} />
+        </I18nProvider>,
+      );
+      const openSheet = (list: string) => fireEvent.click(screen.getByText(`Add to ${list}`));
+      const tap = (key: string) => fireEvent.click(within(screen.getByTestId('wall-keyboard')).getByText((_, el) => el?.getAttribute('data-key') === key));
+      const type = (keys: string[]) => { for (const key of keys) tap(key); };
+      const words = () => screen.getByTestId('wall-text-field-words').textContent?.replace(modules.wallAdd.placeholder, '') ?? '';
+      const close = () => fireEvent.click(screen.getByTestId('wall-add-sheet-close'));
+      return { openSheet, tap, type, words, close };
+    }
+
+    it('are back in the box when the sheet opens again for the same list, and Add then sends them', async () => {
+      const onAdd = vi.fn(async (text: string): Promise<WallAddResult> => ({ outcome: 'added', text }));
+      const { openSheet, tap, type, words, close } = wall(onAdd);
+      openSheet('Shopping');
+      type(['E', 'g', 'g', 's']);
+      close();
+      expect(screen.queryByTestId('wall-add-sheet')).toBeNull();
+
+      // Another list's sheet starts empty.
+      openSheet('Chores');
+      expect(words()).toBe('');
+      close();
+
+      openSheet('Shopping');
+      expect(words()).toBe('Eggs');
+      type(['space', 'p', 'l', 'e', 'a', 's', 'e']);
+      expect(words()).toBe('Eggs please');
+      await act(async () => { tap('action'); });
+      expect(onAdd).toHaveBeenCalledWith('Eggs please');
+
+      // Added, so the box was empty when it closed: nothing waits.
+      close();
+      openSheet('Shopping');
+      expect(words()).toBe('');
+    });
+
+    it('are kept when Escape closes the sheet, and changed words replace them', () => {
+      const { openSheet, tap, type, words, close } = wall();
+      openSheet('Shopping');
+      type(['M', 'i', 'l', 'k']);
+      fireEvent.keyDown(document.activeElement ?? document.body, { key: 'Escape' });
+      expect(screen.queryByTestId('wall-add-sheet')).toBeNull();
+      openSheet('Shopping');
+      expect(words()).toBe('Milk');
+
+      tap('delete');
+      close();
+      openSheet('Shopping');
+      expect(words()).toBe('Mil');
+
+      // Emptied by hand: nothing waits.
+      type(['delete', 'delete', 'delete']);
+      close();
+      openSheet('Shopping');
+      expect(words()).toBe('');
+    });
+
+    it('wait ten minutes, then the sheet opens empty', () => {
+      vi.useFakeTimers();
+      const { openSheet, type, words, close } = wall();
+      openSheet('Shopping');
+      type(['J', 'a', 'm']);
+      close();
+      act(() => { vi.advanceTimersByTime(UNFINISHED_WAIT_MS - 1_000); });
+      openSheet('Shopping');
+      expect(words()).toBe('Jam');
+      close();
+      act(() => { vi.advanceTimersByTime(UNFINISHED_WAIT_MS + 1_000); });
+      openSheet('Shopping');
+      expect(words()).toBe('');
+    });
+  });
+});

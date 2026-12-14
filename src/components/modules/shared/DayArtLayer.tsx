@@ -42,8 +42,12 @@ export type DayArtFields = Pick<
  *
  * The countdown module's card paints one too. Whatever hosts this layer must
  * be its positioned anchor and stacking context, as the calendar cell is.
+ *
+ * The layer fills the inside of the host's border, so it takes the host's
+ * own rounding only while the host has no border. A host with one passes
+ * `radius`, the rounding of the border's inside edge (`innerRadius`).
  */
-export function DayArtLayer({ decor }: { decor: DayArtFields }) {
+export function DayArtLayer({ decor, radius }: { decor: DayArtFields; radius?: string }) {
   const src = useAuthImage(decor.backgroundImage);
   if (!src) return null;
   const scale = decor.backgroundScale ?? 100;
@@ -56,9 +60,9 @@ export function DayArtLayer({ decor }: { decor: DayArtFields }) {
       className="pointer-events-none absolute inset-0"
       style={{
         zIndex: -1,
-        // Inherit the cell's rounding so cover art cannot poke out square
+        // Follow the cell's rounding so cover art cannot poke out square
         // corners (no border-radius = inherit 0).
-        borderRadius: 'inherit',
+        borderRadius: radius ?? 'inherit',
         // Slider values step by 5%, so rounding away float dust (1 - 0.7)
         // is lossless and keeps the emitted style readable.
         opacity: Math.round((1 - (decor.backgroundDim ?? 0.4)) * 100) / 100,

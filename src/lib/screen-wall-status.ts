@@ -3,15 +3,17 @@ import { isModuleVisible, type ScheduleClock } from './schedule';
 import { showsOnlyWhenOpened } from './on-demand-screen';
 
 /**
- * Whether a screen is on the wall at this minute, for the line that opens its
- * settings in the editor:
+ * Whether a screen is in the wall's rotation at this minute, for the line that
+ * opens its settings in the editor. Only what the layout says: which screen a
+ * wall is showing, and whether any wall is on, are not known here, so `on`
+ * is worded as being in the rotation, never as showing now:
  *  - `off`: switched off.
  *  - `opened`: shows only when something opens it, so it has no turn to be in.
  *  - `otherProfile`: the profile on the wall now leaves it out.
  *  - `outOfHours`: its own schedule keeps it off right now.
  *  - `conditional`: in its hours, with conditions the editor cannot judge
  *    without the wall's live values.
- *  - `on`: taking its turn.
+ *  - `on`: in the rotation, taking its turn with the others.
  */
 export type ScreenWallStatus = 'off' | 'opened' | 'otherProfile' | 'outOfHours' | 'conditional' | 'on';
 

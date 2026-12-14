@@ -261,9 +261,10 @@ function Sheet({ s, title, subtitle, points, onClose, children, testId, wide = f
   // a sheet never sits over the chart all day. Every touch inside it starts
   // the wait again, and the second tap of the double tap that opened it does
   // not close it.
-  const { touched, settled } = useWallSheet({ onClose, autoCloseMs: CHORE_SHEET_IDLE_MS });
+  const { touched, settled, sheetRef } = useWallSheet({ onClose, autoCloseMs: CHORE_SHEET_IDLE_MS });
   return (
     <div
+      ref={sheetRef}
       onClick={settled(onClose)}
       onPointerDown={touched}
       style={{ position: 'absolute', top: 0, right: 0, bottom: 0, left: 0, zIndex: 40, display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'rgba(10, 8, 7, 0.74)' }}

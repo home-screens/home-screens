@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from 'react';
 import { wallKeyAction, type WallKeyAction } from '@/lib/wall-keys';
+import { wallLayerIsOpen } from '@/components/modules/shared/wallLayers';
 
 interface UseKeyNavigationOptions {
   /** False in an editor preview window, which no keyboard should steer. */
@@ -18,8 +19,10 @@ interface UseKeyNavigationOptions {
 
 /**
  * Keys for a wall with no touchscreen: arrows and Page Up / Page Down change
- * screens, up and down change the brightness, S sleeps. The table and its
- * rules are `src/lib/wall-keys.ts`.
+ * screens, up and down change the brightness, S sleeps, Escape and Back go
+ * back from an opened screen. The table and its rules are
+ * `src/lib/wall-keys.ts`. While a sheet or the full-screen timer is open over
+ * the wall, every key is that layer's (`wallLayers`), and none acts here.
  *
  * Capture phase, so the gate is asked before the sleep manager's own keydown
  * listener (bubble phase on the same window) wakes the display: the key that
@@ -46,7 +49,7 @@ export function useKeyNavigation({ enabled, mayAct, onAction }: UseKeyNavigation
         return;
       }
       if (action === 'back') e.preventDefault();
-      if (!mayActRef.current()) return;
+      if (!mayActRef.current() || wallLayerIsOpen()) return;
       // Arrows and Page keys would otherwise also scroll a list under them.
       e.preventDefault();
       // The sleep manager counts every keydown as someone at the wall and

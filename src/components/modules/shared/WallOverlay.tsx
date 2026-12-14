@@ -40,7 +40,8 @@ export interface WallOverlayProps {
  * and alert overlays so those still take the screen, holds rotation and
  * flick navigation while open, and closes itself after `autoCloseMs` with
  * nobody touching it, so a kiosk nobody stands at never shows a sheet
- * forever. A tap on the scrim closes it, except within a double tap of
+ * forever. Worked from a keyboard, focus moves into it and stays there, and
+ * Escape or Back closes it (`useWallSheet`). A tap on the scrim closes it, except within a double tap of
  * opening: the second tap of a double tap on what opened the sheet lands on
  * the scrim, and must not close what it just opened. For the same moment its
  * buttons take no taps either.
@@ -53,7 +54,7 @@ export function WallOverlay({
   label, onClose, autoCloseMs, paused = false, restartKey, closeOnScrim = true, scrim = 'rgba(0,0,0,0.62)',
   freshPressesOnly = false, testId, className, style, children,
 }: WallOverlayProps) {
-  const { touched, settled } = useWallSheet({ onClose, autoCloseMs, paused, restartKey });
+  const { touched, settled, sheetRef } = useWallSheet({ onClose, autoCloseMs, paused, restartKey });
   const fresh = useFreshPressesOnly();
   // The second tap of a double tap on what opened it lands on whatever of the
   // sheet is now under the finger (an event row, Change, Remove): its buttons
@@ -62,7 +63,9 @@ export function WallOverlay({
   if (typeof document === 'undefined') return null;
   return createPortal(
     <div
+      ref={sheetRef}
       role="dialog"
+      aria-modal="true"
       aria-label={label}
       data-testid={testId}
       className={className ? `wall-overlay ${className}` : 'wall-overlay'}

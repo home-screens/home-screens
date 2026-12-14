@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { addItemIfNew, itemTextKey, orderWithItemAt, sameItemText } from '../todo-actions';
-import { groceryAddListId, groceryCardAdds, isListOnTheWall, listsOnTheWall, todoCardAdds, wallMayAddToList, wallMayAddToMealie } from '../todo-wall';
+import { groceryAddListId, groceryCardAdds, isListOnTheWall, listsOnTheWall, readListsOnTheWall, todoCardAdds, wallMayAddToList, wallMayAddToMealie } from '../todo-wall';
 import type { ScreenConfiguration } from '@/types/config';
 import type { TodoData } from '@/types/todos';
 
@@ -251,6 +251,13 @@ describe('listsOnTheWall', () => {
     expect(onWall).toEqual({ all: false, ids: ['jobs', 'packing'] });
     expect(isListOnTheWall(onWall, 'jobs')).toBe(true);
     expect(isListOnTheWall(onWall, 'camping')).toBe(false);
+  });
+
+  it('reads an answer\'s onWall only when it has the right shape', () => {
+    expect(readListsOnTheWall({ all: false, ids: ['jobs'] })).toEqual({ all: false, ids: ['jobs'] });
+    expect(readListsOnTheWall(undefined)).toBeNull();
+    expect(readListsOnTheWall({ all: 'yes', ids: [] })).toBeNull();
+    expect(readListsOnTheWall({ all: false, ids: [3] })).toBeNull();
   });
 
   it('counts every list once a Board card is on a wall', () => {

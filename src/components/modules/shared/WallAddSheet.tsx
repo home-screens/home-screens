@@ -8,6 +8,7 @@ import { refusalSentence } from '@/lib/hub-request';
 import { RefusalError } from '@/lib/refusal';
 import { WALL_ITEM_MAX_LENGTH } from '@/lib/todo-wall';
 import { WALL_UNDO_MARGIN_MS, WALL_UNDO_MS } from '@/lib/undo-window';
+import { keepWords, keptWords } from './keptWords';
 import { useWallOverlayScale } from './useWallOverlayScale';
 import { useWallTyping, type WallTyping } from './useWallTyping';
 import { WallNotice } from './WallNotice';
@@ -55,6 +56,12 @@ export interface WallAddSheetProps {
   onAdd: (text: string) => Promise<WallAddResult>;
   /** The line for a refusal that has no sentence of its own ("Mealie isn't answering"). */
   failedText?: string;
+  /**
+   * The list the words go on, as `todo:<id>` or `mealie:<id>`: words left in
+   * the box when the sheet closes wait under it (`keepWords`), so every card
+   * that adds to that list opens on them.
+   */
+  keepKey: string;
   onClose: () => void;
 }
 
@@ -66,13 +73,20 @@ export interface WallAddSheetProps {
  * already on the list adds nothing and says so; something ticked off is put
  * back rather than added twice (the hub decides, `addItemIfNew`). A failed
  * add keeps the words and says what happened. The keys wait while an Add is
- * on its way.
+ * on its way. Words still in the box when the sheet closes, however it
+ * closes, are back in the box when it next opens for the same list, for ten
+ * minutes (`keepWords`): Close never throws away what someone typed.
  */
-export function WallAddSheet({ listName, aside, source, accent, theme = SHEET_THEME, onAdd, failedText, onClose }: WallAddSheetProps) {
+export function WallAddSheet({ listName, aside, source, accent, theme = SHEET_THEME, onAdd, failedText, keepKey, onClose }: WallAddSheetProps) {
   const t = useTranslate('modules');
   const tCore = useTranslate('core');
   const { P } = useWallOverlayScale();
-  const typing = useWallTyping({ maxLength: WALL_ITEM_MAX_LENGTH, capitalize: true });
+  const [startWith] = useState(() => keptWords(keepKey));
+  const typing = useWallTyping({ maxLength: WALL_ITEM_MAX_LENGTH, capitalize: true, initial: startWith });
+  // The sheet goes away when it closes: whatever is in the box then waits for the next open.
+  const wordsRef = useRef(startWith);
+  useEffect(() => { wordsRef.current = typing.text; }, [typing.text]);
+  useEffect(() => () => keepWords(keepKey, wordsRef.current), [keepKey]);
   const [chips, setChips] = useState<Chip[]>([]);
   // What went wrong, and the words it went wrong with: the line goes as soon
   // as the words change, and the chips (with their Undo) come back.

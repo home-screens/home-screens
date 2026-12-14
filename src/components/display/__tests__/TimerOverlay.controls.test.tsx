@@ -293,6 +293,111 @@ describe('TimerOverlay buttons', () => {
     expect(posted).toEqual([]);
   });
 
+  describe('from a keyboard or a remote', () => {
+    /** A key pressed wherever focus is, the way a real one arrives. */
+    const press = (key: string, init: Partial<KeyboardEventInit> = {}) => {
+      fireEvent.keyDown(document.activeElement ?? document.body, { key, ...init });
+    };
+
+    it.each(['Escape', 'Enter', ' ', 'BrowserBack'])('%j closes "Time\'s up!" as a tap does', async (key) => {
+      render(<TimerOverlay />);
+      await showSession(quick(5), 't1');
+      await settle(6000);
+      expect(screen.getByTestId('celebration')).toBeTruthy();
+      press(key);
+      await settle();
+      expect(screen.queryByTestId('timer-overlay')).toBeNull();
+      expect(posted).toEqual([]);
+    });
+
+    it('takes focus, and Tab goes round its own buttons, never the wall behind it', async () => {
+      render(
+        <>
+          <button type="button">Start a 1 minute timer</button>
+          <TimerOverlay />
+        </>,
+      );
+      await showSession(quick(600), 't1');
+      const overlay = screen.getByTestId('timer-overlay');
+      expect(document.activeElement).toBe(overlay);
+      const seen: string[] = [];
+      for (let i = 0; i < 6; i += 1) {
+        press('Tab');
+        seen.push((document.activeElement as HTMLElement).getAttribute('data-testid') ?? document.activeElement!.getAttribute('aria-label') ?? '');
+      }
+      expect(seen).toEqual(['timer-pause', 'timer-subtract-minute', 'timer-add-minute', 'timer-sound', 'timer.stopHoldHint', 'timer-pause']);
+    });
+
+    it('any key brings the buttons back once they have gone, and Escape does not stop a running timer', async () => {
+      render(<TimerOverlay />);
+      await showSession(quick(600), 't1');
+      await settle(TIMER_CONTROLS_IDLE_MS);
+      expect(controls()).toBeNull();
+      press('Escape');
+      await settle();
+      expect(controls()).not.toBeNull();
+      expect(posted).toEqual([]);
+      expect(screen.getByTestId('timer-overlay')).toBeTruthy();
+    });
+
+    it('Stop is held with Enter, and letting go early stops nothing', async () => {
+      render(<TimerOverlay />);
+      await showSession(quick(600), 't1');
+      const stop = screen.getByLabelText('timer.stopHoldHint');
+      stop.focus();
+      press('Enter');
+      await settle(300);
+      fireEvent.keyUp(stop, { key: 'Enter' });
+      await settle();
+      expect(posted).toEqual([]);
+      expect(screen.getByRole('status').textContent).toBe('timer.keepHoldingToStop');
+
+      press('Enter');
+      await settle(500);
+      press('Enter', { repeat: true });
+      await settle(500);
+      await settle();
+      expect(posted).toEqual(['cancel']);
+      expect(screen.queryByTestId('timer-overlay')).toBeNull();
+    });
+
+    it.each(['Enter', ' '])('Stop held with %j stops the timer and nothing else: the button focus goes back to is not pressed', async (key) => {
+      const onTimersKey = vi.fn();
+      render(
+        <>
+          <button type="button" onKeyDown={onTimersKey} onKeyUp={onTimersKey}>Timers</button>
+          <TimerOverlay />
+        </>,
+      );
+      screen.getByText('Timers').focus();
+      await showSession(quick(600), 't1');
+      screen.getByLabelText('timer.stopHoldHint').focus();
+      press(key);
+      await settle(1000);
+      await settle();
+      expect(posted).toEqual(['cancel']);
+      expect(screen.queryByTestId('timer-overlay')).toBeNull();
+      expect(document.activeElement).toBe(screen.getByText('Timers'));
+      // The key is still down: its repeats (Enter) and its release (Space) reach the Timers button now.
+      const repeat = new KeyboardEvent('keydown', { key, repeat: true, bubbles: true, cancelable: true });
+      document.activeElement!.dispatchEvent(repeat);
+      const up = new KeyboardEvent('keyup', { key, bubbles: true, cancelable: true });
+      document.activeElement!.dispatchEvent(up);
+      expect(repeat.defaultPrevented).toBe(true);
+      expect(up.defaultPrevented).toBe(true);
+      expect(onTimersKey).not.toHaveBeenCalled();
+    });
+
+    it('Enter is the "Done!" a step is waiting for', async () => {
+      render(<TimerOverlay />);
+      await showSession(startSession({ kind: 'routine', routine: TAP_ROUTINE, targets: 'all' }, Date.now()), 't1');
+      await settle(6000);
+      press('Enter');
+      await settle();
+      expect(posted).toEqual(['step-done']);
+    });
+  });
+
   it('reads the session at once when this display asks (the Timers sheet started one)', async () => {
     render(<TimerOverlay />);
     session = quick(600);

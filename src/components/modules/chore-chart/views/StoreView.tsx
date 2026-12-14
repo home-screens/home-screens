@@ -531,9 +531,10 @@ function StoreSheet({ testId, roomy, sheet, buttons, children }: {
   buttons: ReactNode;
   children: ReactNode;
 }) {
-  const { touched, settled } = useWallSheet(sheet);
+  const { touched, settled, sheetRef } = useWallSheet(sheet);
   return (
     <div
+      ref={sheetRef}
       data-testid={testId}
       onClick={settled(sheet.onClose)}
       onPointerDown={touched}

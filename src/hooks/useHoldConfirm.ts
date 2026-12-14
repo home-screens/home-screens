@@ -1,4 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { spendHeldKey, type KeyPressLike } from '@/lib/spent-keys';
+import { TAP_SLOP_PX } from '@/lib/swipe-gesture';
 
 export interface UseHoldConfirmOptions {
   durationMs: number;
@@ -17,10 +19,43 @@ export interface UseHoldConfirmResult {
    * the button can say "keep holding" instead of silently doing nothing.
    */
   releasedEarly: boolean;
-  onPointerDown: () => void;
+  /** Given the event, it notes where the finger landed, for `onPointerMove`. */
+  onPointerDown: (e?: HoldPointerEvent) => void;
+  /**
+   * A finger (or a held mouse button) that moves further than a tap's slop
+   * from where it landed is dragging, not holding: the hold stops, says
+   * nothing, and stays stopped until the next press. Needed on the wall,
+   * where a drag that starts on the button must not sleep the display.
+   */
+  onPointerMove: (e: HoldPointerEvent) => void;
   onPointerUp: () => void;
   onPointerCancel: () => void;
+  /**
+   * Enter or Space held on the focused button: the same hold as a finger's,
+   * for a wall worked from a keyboard or a remote. Letting go early is a
+   * short tap (the hint shows); repeats of the held key do nothing.
+   */
+  onKeyDown: (e: HoldKeyEvent) => void;
+  onKeyUp: (e: HoldKeyEvent) => void;
+  /** Focus left in the middle of a key hold: it stops, like a finger sliding off. */
+  onBlur: () => void;
 }
+
+/** What the key handlers read from a keyboard event. */
+interface HoldKeyEvent extends KeyPressLike {
+  repeat: boolean;
+  preventDefault: () => void;
+}
+
+/** What the pointer handlers read from a pointer event. */
+interface HoldPointerEvent {
+  clientX: number;
+  clientY: number;
+  pointerId?: number;
+}
+
+/** The keys that press a button. */
+const HOLD_KEYS = new Set(['Enter', ' ']);
 
 // ─── Testable timing core ────────────────────────────────────────────────────
 
@@ -129,6 +164,11 @@ export function useHoldConfirm(options: UseHoldConfirmOptions): UseHoldConfirmRe
   }, [onConfirm]);
 
   const timerRef = useRef<HoldTimer | null>(null);
+  // The key holding the button down, so its own release ends the hold and
+  // its repeats (a held key repeats) do not start it again.
+  const heldKeyRef = useRef<KeyPressLike | null>(null);
+  // Where the finger holding the button landed, so a drag can stop the hold.
+  const startRef = useRef<{ x: number; y: number; pointerId?: number } | null>(null);
 
   // (Re-)create timer when durationMs changes
   useEffect(() => {
@@ -136,6 +176,13 @@ export function useHoldConfirm(options: UseHoldConfirmOptions): UseHoldConfirmRe
       durationMs,
       onConfirm: () => {
         setIsHolding(false);
+        startRef.current = null;
+        // The key is still down as the hold acts. Its repeats and release
+        // must press nothing else: the button that gets focus once a
+        // takeover closes, or the wall that Sleep just put to sleep.
+        const key = heldKeyRef.current;
+        heldKeyRef.current = null;
+        if (key) spendHeldKey(key);
         onConfirmRef.current();
       },
       onProgress: (p) => {
@@ -148,12 +195,17 @@ export function useHoldConfirm(options: UseHoldConfirmOptions): UseHoldConfirmRe
     };
   }, [durationMs]);
 
-  const onPointerDown = useCallback(() => {
+  const onPointerDown = useCallback((e?: HoldPointerEvent) => {
+    // A second finger on the button does not move where the hold began.
+    if (!startRef.current && e && Number.isFinite(e.clientX) && Number.isFinite(e.clientY)) {
+      startRef.current = { x: e.clientX, y: e.clientY, pointerId: e.pointerId };
+    }
     setIsHolding(true);
     timerRef.current?.start();
   }, []);
 
   const onPointerUp = useCallback(() => {
+    startRef.current = null;
     if (!timerRef.current?.stop()) return;
     setReleasedEarly(true);
     if (hintTimerRef.current) clearTimeout(hintTimerRef.current);
@@ -164,10 +216,41 @@ export function useHoldConfirm(options: UseHoldConfirmOptions): UseHoldConfirmRe
   }, [earlyHintMs]);
 
   const onPointerCancel = useCallback(() => {
+    startRef.current = null;
     timerRef.current?.cancel();
   }, []);
 
-  return { progress, isHolding, releasedEarly, onPointerDown, onPointerUp, onPointerCancel };
+  const onPointerMove = useCallback((e: HoldPointerEvent) => {
+    const start = startRef.current;
+    if (!start || (start.pointerId !== undefined && e.pointerId !== undefined && e.pointerId !== start.pointerId)) return;
+    if (Math.hypot(e.clientX - start.x, e.clientY - start.y) <= TAP_SLOP_PX) return;
+    // Dragged away: as if the browser took the finger, with no "keep holding".
+    onPointerCancel();
+  }, [onPointerCancel]);
+
+  const onKeyDown = useCallback((e: HoldKeyEvent) => {
+    if (!HOLD_KEYS.has(e.key)) return;
+    // The browser would press the button at once (Enter) or scroll (Space).
+    e.preventDefault();
+    if (e.repeat || heldKeyRef.current !== null) return;
+    heldKeyRef.current = { key: e.key, code: e.code };
+    onPointerDown();
+  }, [onPointerDown]);
+
+  const onKeyUp = useCallback((e: HoldKeyEvent) => {
+    if (e.key !== heldKeyRef.current?.key) return;
+    e.preventDefault();
+    heldKeyRef.current = null;
+    onPointerUp();
+  }, [onPointerUp]);
+
+  const onBlur = useCallback(() => {
+    if (heldKeyRef.current === null) return;
+    heldKeyRef.current = null;
+    onPointerCancel();
+  }, [onPointerCancel]);
+
+  return { progress, isHolding, releasedEarly, onPointerDown, onPointerMove, onPointerUp, onPointerCancel, onKeyDown, onKeyUp, onBlur };
 }
 
 // Expose timing core for unit tests (node env, no React renderer available)

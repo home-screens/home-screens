@@ -21,8 +21,6 @@ function mountBack(initial: { opened: OpenedScreen | null; renderedScreenId: str
   return { ...rendered, returnFromOpened };
 }
 
-const pressEscape = () => act(() => { window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' })); });
-
 describe('useOpenedScreenState', () => {
   afterEach(cleanup);
 
@@ -54,7 +52,6 @@ describe('useOpenedScreenBack', () => {
   it('offers no way back while nothing is opened', () => {
     const { result, returnFromOpened } = mountBack({ opened: null, renderedScreenId: 'home' });
     expect(result.current).toBeUndefined();
-    pressEscape();
     expect(returnFromOpened).not.toHaveBeenCalled();
   });
 
@@ -81,17 +78,10 @@ describe('useOpenedScreenBack', () => {
     expect(returnFromOpened).toHaveBeenCalledTimes(1);
   });
 
-  it('goes back on Escape', () => {
-    const { returnFromOpened } = mountBack({ opened: BOOK, renderedScreenId: 'book' });
-    pressEscape();
-    expect(returnFromOpened).toHaveBeenCalledTimes(1);
-  });
-
   it('holds everything while another screen is in front of the opened one', () => {
     // A rule takeover over the opened screen.
     const { result, returnFromOpened } = mountBack({ opened: BOOK, renderedScreenId: 'alert' });
     expect(result.current).toBeUndefined();
-    pressEscape();
     act(() => { vi.advanceTimersByTime(120_000); });
     expect(returnFromOpened).not.toHaveBeenCalled();
   });
@@ -101,7 +91,6 @@ describe('useOpenedScreenBack', () => {
     // What an open recipe card does for as long as it is mounted.
     const overlay = renderHook(() => useInteractionHold());
     expect(result.current).toMatchObject({ hidden: true, goesBackAt: null });
-    pressEscape();
     act(() => { vi.advanceTimersByTime(120_000); });
     expect(returnFromOpened).not.toHaveBeenCalled();
     overlay.unmount();

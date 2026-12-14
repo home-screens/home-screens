@@ -26,7 +26,7 @@ const list: TodoList = {
 vi.mock('../../hooks/useTodoLists', () => ({
   useTodoLists: () =>
     new Proxy(
-      { lists: [list], loaded: true, loadError: null, selectedList: list },
+      { lists: [list], loaded: true, loadError: null, selectedList: list, onWall: undefined },
       { get: (target, key) => (key in target ? target[key as keyof typeof target] : vi.fn()) },
     ),
 }));
@@ -35,6 +35,8 @@ vi.mock('@/hooks/useFamilyData', () => ({
 }));
 
 const { default: ListsTab } = await import('../ListsTab');
+const { default: ColorSwatchRow } = await import('../ColorSwatchRow');
+const { MEMBER_COLORS } = await import('@/components/modules/chore-chart/types');
 
 const ZONE = 'America/Chicago';
 function wrapper({ children }: { children: ReactNode }) {
@@ -76,5 +78,15 @@ describe('Lists tab tap targets', () => {
     const pencil = screen.getByRole('button', { name: remote.lists.item.edit.replace('{text}', 'Permission slip') });
     expect(size(pencil).width).toBeGreaterThanOrEqual(44);
     expect(size(pencil).height).toBeGreaterThanOrEqual(44);
+  });
+
+  it('reserves 44 px for each colour dot in a list\'s settings', () => {
+    render(<ColorSwatchRow value={MEMBER_COLORS[0]} onChange={() => {}} labelledBy="colour" />, { wrapper });
+    const dots = screen.getAllByRole('button', { name: /^Color \d+$/ });
+    expect(dots).toHaveLength(MEMBER_COLORS.length);
+    for (const dot of dots) {
+      expect(size(dot).width).toBeGreaterThanOrEqual(44);
+      expect(size(dot).height).toBeGreaterThanOrEqual(44);
+    }
   });
 });

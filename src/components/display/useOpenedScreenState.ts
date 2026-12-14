@@ -1,7 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { interactionIsHeld, useInteractionHeld } from '@/lib/interaction-hold';
+import { useInteractionHeld } from '@/lib/interaction-hold';
 import { useOpenedScreen } from './useOpenedScreen';
 
 /**
@@ -45,8 +45,9 @@ interface OpenedScreenBackOptions {
 
 /**
  * The way back from an opened screen: its quiet time (any touch starts it
- * again, and when it runs out the display goes back), the Escape key, and
- * what the back chip needs to draw itself. Only while the opened screen is
+ * again, and when it runs out the display goes back) and what the back chip
+ * needs to draw itself. Escape and Back are wall keys (`useKeyNavigation`),
+ * so the key that wakes a sleeping wall only wakes it. Only while the opened screen is
  * really the one in front (a rule takeover over it holds the clock), and not
  * while an overlay such as a recipe card holds the display: the card's own
  * close rule wins, and the chip steps aside with the page under it.
@@ -61,17 +62,6 @@ export function useOpenedScreenBack({ opened, openedRestarts, renderedScreenId, 
     () => (openedInFront ? { name: returnScreenName, onBack: returnFromOpened, hidden: overlayHeld, goesBackAt } : undefined),
     [openedInFront, returnScreenName, returnFromOpened, overlayHeld, goesBackAt],
   );
-
-  // Escape on a keyboard (a laptop showing the wall) does what the chip does.
-  useEffect(() => {
-    if (!openedInFront) return;
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key !== 'Escape' || interactionIsHeld()) return;
-      returnFromOpened();
-    };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [openedInFront, returnFromOpened]);
 
   return openedBack;
 }

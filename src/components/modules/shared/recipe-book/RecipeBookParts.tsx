@@ -384,9 +384,10 @@ function ChipSheet({ chips, activeId, P, size, onChoose, onClose }: {
 }) {
   const t = useTranslate('modules');
   const label = useChipLabel();
-  const { touched, settled } = useWallSheet({ onClose, autoCloseMs: CHIP_SHEET_AUTO_CLOSE_MS });
+  const { touched, settled, sheetRef } = useWallSheet({ onClose, autoCloseMs: CHIP_SHEET_AUTO_CLOSE_MS });
   return (
     <div
+      ref={sheetRef}
       data-testid="recipe-book-chip-sheet"
       onClick={settled(onClose)}
       onPointerDown={touched}

@@ -123,3 +123,11 @@ export function listsOnTheWall(config: ScreenConfiguration, meals: GroceryAddSet
 export function isListOnTheWall(onWall: ListsOnTheWall, listId: string): boolean {
   return onWall.all || onWall.ids.includes(listId);
 }
+
+/** The `onWall` an answer carries, or null when it has none or not in this shape. */
+export function readListsOnTheWall(value: unknown): ListsOnTheWall | null {
+  if (!value || typeof value !== 'object') return null;
+  const { all, ids } = value as { all?: unknown; ids?: unknown };
+  if (typeof all !== 'boolean' || !Array.isArray(ids) || !ids.every((id) => typeof id === 'string')) return null;
+  return { all, ids };
+}

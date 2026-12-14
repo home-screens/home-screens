@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { getTransitionConfig, getViewTransitionKeyframes } from '../transitions';
+import { TRANSITION_OPTIONS, getTransitionConfig, getViewTransitionKeyframes, transitionMovesScreen } from '../transitions';
 import type { TransitionEffect } from '@/types/config';
 
 describe('getTransitionConfig', () => {
@@ -180,5 +180,19 @@ describe('getViewTransitionKeyframes', () => {
         expect(explicit.exit, `exit for ${effect}`).toEqual(implicit.exit);
       }
     });
+  });
+});
+
+describe('transitionMovesScreen', () => {
+  // The modules shown on every screen are held apart from the page for these
+  // (useScreenTransition), so it must name exactly the effects whose frames
+  // do more than change opacity: anything else would carry them along.
+  const still = (frame: Keyframe) =>
+    (frame.transform === undefined || frame.transform === 'translate3d(0,0,0)') && frame.filter === undefined;
+
+  it.each(TRANSITION_OPTIONS.map((o) => o.value).filter((e) => e !== 'none'))('%s: true exactly when its frames move, scale, turn or blur', (effect) => {
+    const { enter, exit } = getViewTransitionKeyframes(effect, 'forward');
+    const onlyFades = [...enter, ...exit].every(still);
+    expect(transitionMovesScreen(effect)).toBe(!onlyFades);
   });
 });

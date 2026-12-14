@@ -26,6 +26,9 @@ let store: TodoData;
 let refuseNext: Record<string, unknown> | null;
 let writes: Array<{ method: string; url: string; body?: Record<string, unknown> }>;
 let held: Array<() => void> | null;
+/** Which lists a wall shows, as the hub answers a read that asks for it. */
+let onWall: { all: boolean; ids: string[] };
+let reads: string[];
 
 function answer(url: string, method: string, body: Record<string, unknown> | undefined) {
   if (refuseNext) {
@@ -59,7 +62,10 @@ function answer(url: string, method: string, body: Record<string, unknown> | und
 
 function fakeHub(url: string, init?: RequestInit) {
   const method = init?.method ?? 'GET';
-  if (method === 'GET') return Promise.resolve(reply(200, { lists: store.lists }));
+  if (method === 'GET') {
+    reads.push(url);
+    return Promise.resolve(reply(200, url.endsWith('?onWall=1') ? { lists: store.lists, onWall } : { lists: store.lists }));
+  }
   const body = typeof init?.body === 'string' ? JSON.parse(init.body) as Record<string, unknown> : undefined;
   writes.push({ method, url, body });
   if (held) return new Promise((resolve) => { held!.push(() => resolve(answer(url, method, body))); });
@@ -87,6 +93,8 @@ beforeEach(() => {
   refuseNext = null;
   writes = [];
   held = null;
+  onWall = { all: false, ids: [] };
+  reads = [];
 });
 afterEach(() => {
   cleanup();
@@ -265,5 +273,19 @@ describe('useTodoLists', () => {
     expect(view.result.current.lists[0].items.map((i) => i.text)).toEqual(['Milk', 'Eggs', 'Bread']);
     await waitFor(() => expect(store.lists[0].items.map((i) => i.text)).toEqual(['Milk', 'Eggs', 'Bread']));
     expect(showToast).not.toHaveBeenCalledWith(expect.anything(), 'error');
+  });
+
+  it('reads which lists a wall shows with the lists, so a layout saved later reaches the phone', async () => {
+    onWall = { all: false, ids: ['groceries'] };
+    const view = renderHook(() => useTodoLists({ selectedListId: null, onSelectList: vi.fn(), initialOnWall: { all: false, ids: [] } }));
+    // The page's own answer stands until the first read.
+    expect(view.result.current.onWall).toEqual({ all: false, ids: [] });
+    await waitFor(() => expect(view.result.current.onWall).toEqual({ all: false, ids: ['groceries'] }));
+    expect(reads[0]).toBe('/api/todo/lists?onWall=1');
+
+    // The card comes off the wall; the next read says so.
+    onWall = { all: false, ids: [] };
+    act(() => { view.result.current.retry(); });
+    await waitFor(() => expect(view.result.current.onWall).toEqual({ all: false, ids: [] }));
   });
 });

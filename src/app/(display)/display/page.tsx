@@ -16,7 +16,10 @@ export const dynamic = 'force-dynamic';
  *
  * - **No `displays` array** → Renders the rotator with the full unfiltered
  *   config. This is the original behavior: single Pi, all screens, no
- *   display IDs anywhere. Zero migration cost for existing users.
+ *   display IDs anywhere. Zero migration cost for existing users. Once the
+ *   first display is added, a wall rendered this way loads the page again
+ *   (`unnamedWallNeedsReload` in `useLiveConfig`) and lands in the branch
+ *   below.
  *
  * - **`displays` configured** → Renders the main display (or first display)
  *   inline, passing the `displayId` so command polling targets the correct

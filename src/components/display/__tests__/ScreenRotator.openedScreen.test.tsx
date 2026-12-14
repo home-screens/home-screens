@@ -295,4 +295,18 @@ describe('ScreenRotator: a screen that shows only when opened', () => {
     act(() => { fireEvent.keyDown(window, { key: 'Escape' }); });
     expect(shown()).toBe('home');
   });
+
+  it('Escape on a sleeping wall only wakes it, and the next one goes back', () => {
+    renderRotator(makeSettings());
+    tick(0);
+    show('recipes');
+    act(() => { fireEvent.keyDown(window, { key: 's' }); });
+    act(() => { fireEvent.keyDown(window, { key: 'Escape' }); });
+    expect(shown()).toBe('recipes');
+    expect(dom.getByTestId('opened-screen-back')).toBeTruthy();
+    // Past the moment after a wake that keeps a second press from acting.
+    tick(800);
+    act(() => { fireEvent.keyDown(window, { key: 'Escape' }); });
+    expect(shown()).toBe('home');
+  });
 });

@@ -3,10 +3,39 @@
 import { useCallback, useEffect, useRef } from 'react';
 import { flushSync } from 'react-dom';
 import type { GlobalSettings, TransitionEffect } from '@/types/config';
-import { getTransitionConfig, getViewTransitionKeyframes, type TransitionDirection } from '@/lib/transitions';
+import { getTransitionConfig, getViewTransitionKeyframes, transitionMovesScreen, type TransitionDirection } from '@/lib/transitions';
 
 const supportsViewTransitions =
   typeof document !== 'undefined' && 'startViewTransition' in document;
+
+/**
+ * On `<html>` while a screen change that moves the screen runs
+ * (`transitionMovesScreen`): the modules shown on every screen are captured
+ * apart from the page then, so they hold still over it (globals.css).
+ */
+const PINNED_APART_ATTRIBUTE = 'data-pinned-apart';
+
+let pinnedApartChanges = 0;
+
+/**
+ * Hold the pinned layer apart for the length of one screen change. Counted,
+ * because a change started over a running one skips that one, whose end then
+ * lands while the new one still needs the mark. Returns the release, safe to
+ * call twice.
+ */
+function holdPinnedApart(): () => void {
+  pinnedApartChanges += 1;
+  document.documentElement.setAttribute(PINNED_APART_ATTRIBUTE, '');
+  let released = false;
+  return () => {
+    if (released) return;
+    released = true;
+    pinnedApartChanges -= 1;
+    if (pinnedApartChanges === 0) document.documentElement.removeAttribute(PINNED_APART_ATTRIBUTE);
+  };
+}
+
+const noRelease = () => {};
 
 /**
  * Wraps a DOM update in the View Transitions API for smooth compositor-driven
@@ -28,9 +57,14 @@ function startScreenTransition(
     return;
   }
 
+  // Set before the old screen is captured, so the pinned layer is in that
+  // capture under its own name; lifted once the change is over or skipped.
+  // A fade leaves the layer in the page's capture, glass and all.
+  const release = transitionMovesScreen(effect) ? holdPinnedApart() : noRelease;
   const vt = document.startViewTransition(() => {
     flushSync(updateFn);
   });
+  vt.finished.then(release, release);
 
   const kf = getViewTransitionKeyframes(effect, direction);
 

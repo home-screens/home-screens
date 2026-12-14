@@ -1,15 +1,44 @@
 'use client';
 
 import type { CSSProperties } from 'react';
+import { CalendarX } from 'lucide-react';
 import { dayMonthPattern, formatDateSync } from '@/i18n';
 import type { TranslateFn } from '@/i18n';
 import type { CalendarScale } from './view-support';
 
 /**
  * Small shared pieces for the fullscreen list views: the status slot
- * (countdown pill / progress bar), the agenda boundary separators, and the
- * event-row aria label.
+ * (countdown pill / progress bar), the agenda boundary separators, the
+ * event-row aria label, and the words a view with nothing in it shows.
  */
+
+/**
+ * A window with nothing in it: an ordinary quiet week, never an outage (that
+ * is the not-updating state). The module shows it when the feed is empty,
+ * and the agenda when every day it would list is hidden as empty.
+ */
+export function ViewEmptyState({ scale, label }: { scale: CalendarScale; label: string }) {
+  return (
+    <div style={{
+      display: 'flex',
+      flexDirection: 'column',
+      alignItems: 'center',
+      justifyContent: 'center',
+      height: '100%',
+      gap: scale.bu * 1.5,
+      color: 'var(--cal-text-tertiary)',
+    }}>
+      <CalendarX size={scale.bu * 6} strokeWidth={1.2} aria-hidden="true" />
+      <span style={{
+        fontFamily: 'var(--font-inter), Inter, system-ui, sans-serif',
+        fontSize: scale.bu * 1.5 * scale.typoMul,
+        fontWeight: 400,
+      }}>
+        {label}
+      </span>
+    </div>
+  );
+}
 
 /**
  * An event's time on the list views (Agenda, Week list, Up next), and the

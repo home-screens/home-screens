@@ -21,7 +21,8 @@ import { DayBadges } from '../shared/DayBadges';
 import { DayArtLayer } from '../shared/DayArtLayer';
 import type { CalendarEvent, CalendarViewProps } from './view-support';
 import { DayWeatherBadge, EventWeatherLine } from './WeatherInline';
-import { CountdownPill, EventProgressBar, WeekSeparator, MonthSeparator, EVENT_TIME_TEXT, eventAriaLabel } from './list-view-bits';
+import { CountdownPill, EventProgressBar, WeekSeparator, MonthSeparator, EVENT_TIME_TEXT, eventAriaLabel, ViewEmptyState } from './list-view-bits';
+import { VIEW_TRAITS } from './view-traits';
 import Glyph from '@/components/ui/Glyph';
 import { DayNoteLines } from '../shared/DayNoteLine';
 import { dayNotesFor } from '@/lib/day-notes';
@@ -352,6 +353,10 @@ export function AgendaView({ events, timezone, config, scale, today, anchor = to
   function renderColumn(groups: typeof dayGroups) {
     return groups.map(renderDayGroup);
   }
+
+  // Hide empty days on and nothing in the whole window: the words an empty
+  // calendar shows, not a blank board that looks broken.
+  if (dayGroups.length === 0) return <ViewEmptyState scale={scale} label={t(VIEW_TRAITS.agenda.emptyKey)} />;
 
   // Every day in the window is drawn; the box shows what fits from today
   // down (the fade says there is more), and on a touch wall a finger reads

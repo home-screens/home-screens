@@ -4,7 +4,6 @@ import { PAGINATION_BOTTOM_PX, PAGINATION_HIT_PX } from '@/lib/constants';
 import { memo, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { startOfWeek, addDays, startOfDay } from 'date-fns';
 import { AnimatePresence, motion } from 'framer-motion';
-import { CalendarX } from 'lucide-react';
 import { useFullscreenDims } from '@/hooks/useFullscreenDims';
 import { useTZClock } from '@/hooks/useTZClock';
 import { getOrientation } from '@/lib/orientation';
@@ -19,9 +18,9 @@ import type { FamilyGroup } from '@/types/family';
 import { effectiveWeatherPlacement, viewTraits, VIEW_TRAITS } from './view-traits';
 import { scheduleColumnCount, type CalendarScale, type CalendarViewProps, type CalendarWeather } from './view-support';
 import { buildHourlyIndex } from './event-weather';
+import { ViewEmptyState } from './list-view-bits';
 import { getWeatherIcon } from '@/lib/weather-icons';
 import { useTranslate, useFormattingLocale } from '@/i18n';
-import type { TranslateFn } from '@/i18n';
 import type { CalendarFetchStatus, CalendarPerson, CalendarSourceStatus, CalendarTitleFilter, CalendarEventRule, FullscreenCalendarConfig, ModuleStyle, CalendarEvent, TimeFormat } from '@/types/config';
 import { hasExtras } from '@/lib/calendar-extras';
 import { toISODate } from '@/lib/meal-constants';
@@ -137,33 +136,6 @@ export function selectVisibleEvents(
     now,
     upcomingCutoff: view === 'agenda' ? opts.from ?? listViewCutoff(now, opts.showFinishedToday === true) : undefined,
   });
-}
-
-// ─── Empty state ───
-
-/** A window with nothing in it: an ordinary quiet week, never an outage (that is the not-updating state). */
-function EmptyState({ scale, emptyKey, t }: { scale: CalendarScale; emptyKey: string; t: TranslateFn }) {
-  const label = t(emptyKey);
-  return (
-    <div style={{
-      display: 'flex',
-      flexDirection: 'column',
-      alignItems: 'center',
-      justifyContent: 'center',
-      height: '100%',
-      gap: scale.bu * 1.5,
-      color: 'var(--cal-text-tertiary)',
-    }}>
-      <CalendarX size={scale.bu * 6} strokeWidth={1.2} aria-hidden="true" />
-      <span style={{
-        fontFamily: 'var(--font-inter), Inter, system-ui, sans-serif',
-        fontSize: scale.bu * 1.5 * scale.typoMul,
-        fontWeight: 400,
-      }}>
-        {label}
-      </span>
-    </div>
-  );
 }
 
 // ─── Main Component ───
@@ -698,7 +670,7 @@ export default function FullscreenCalendarModule({
             <ModuleNotUpdatingState style={fullscreenStateStyle(style, theme, dims)} />
           </FullscreenStateContext.Provider>
         ) : !hasContent ? (
-          <EmptyState scale={scale} emptyKey={traits.emptyKey} t={t} />
+          <ViewEmptyState scale={scale} label={t(traits.emptyKey)} />
         ) : (
           <DaySheetContext.Provider value={daySheet.opener}>
             <AnimatePresence mode="wait">

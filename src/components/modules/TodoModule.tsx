@@ -9,6 +9,7 @@ import { ModuleEmptyState, ModuleNotUpdatingState } from './ModuleStates';
 import { useFitCount } from './shared/useFitCount';
 import { MoreLine as SharedMoreLine } from './shared/MoreLine';
 import { TEXT_OPACITY, DIVIDER, ink, hasAccentColor } from '@/lib/constants';
+import { UNDO_WINDOW_MS } from '@/lib/undo-window';
 import { TapCheckbox, TAP_CHECKBOX_ACCENT } from './shared/TapCheckbox';
 import { wallRowPress } from './shared/wallPress';
 import { usePressedKey } from './shared/usePressedKey';
@@ -102,12 +103,22 @@ interface TodoModuleProps {
 
 // ─── Pure helpers ───
 
-/** Order items for the wall: done items sink, stay put, or leave. */
-export function arrangeItems(items: TodoListItem[], placement: TodoCompletedPlacement | undefined): TodoListItem[] {
-  if (placement === 'hidden') return items.filter((it) => !it.completed);
+/**
+ * Order items for the wall: done items sink, stay put, or leave. `held` keeps
+ * rows just ticked or unticked on the wall where they were (item id to the
+ * done-ness they are placed by), so the row under a finger does not change
+ * between two quick taps.
+ */
+export function arrangeItems(
+  items: TodoListItem[],
+  placement: TodoCompletedPlacement | undefined,
+  held: Readonly<Record<string, boolean>> = {},
+): TodoListItem[] {
+  const placedDone = (it: TodoListItem) => (Object.prototype.hasOwnProperty.call(held, it.id) ? held[it.id] : it.completed);
+  if (placement === 'hidden') return items.filter((it) => !placedDone(it));
   if (placement === 'inline') return items;
   // `bottom` (the default): open first, then done, each group in store order.
-  return [...items.filter((it) => !it.completed), ...items.filter((it) => it.completed)];
+  return [...items.filter((it) => !placedDone(it)), ...items.filter((it) => placedDone(it))];
 }
 
 type DueTone = 'overdue' | 'today' | 'neutral';
@@ -325,6 +336,8 @@ interface RowContext {
   locale: string;
   t: TranslateFn;
   fresh: Fresh | null;
+  /** Rows ticked or unticked here a moment ago, kept in place (`arrangeItems`). */
+  held: Readonly<Record<string, boolean>>;
 }
 
 /** Row contents: the box, the text, then any due chip and initials. */
@@ -531,11 +544,23 @@ export default function TodoModule({ config, style, screenId, moduleId, timezone
     [membersData],
   );
 
+  // A ticked row would sink at once, and a second tap a moment later would
+  // land on the row that moved up into its place. Rows ticked or unticked on
+  // this card keep their places until the card has been left alone for as
+  // long as an Undo is on offer, then all settle together.
+  const [held, setHeld] = useState<Record<string, boolean>>({});
+  useEffect(() => {
+    if (Object.keys(held).length === 0) return;
+    const timer = setTimeout(() => setHeld({}), UNDO_WINDOW_MS);
+    return () => clearTimeout(timer);
+  }, [held]);
+
   const toggle = useCallback(
     (listId: string, item: TodoListItem) => {
       tapHint.dismiss();
       const before = item.completed;
       const next = !before;
+      setHeld((prev) => (item.id in prev ? { ...prev } : { ...prev, [item.id]: before }));
       void press(item.id, () => runToggle(item.id, {
         apply: () => setOverrides((prev) => ({ ...prev, [item.id]: next })),
         request: async () => {
@@ -608,7 +633,7 @@ export default function TodoModule({ config, style, screenId, moduleId, timezone
   // unchanged poll no longer re-renders the card: "Due today" turns into
   // "Overdue" at midnight without anyone touching the list.
   const now = useTZClock(timezone);
-  const ctx: RowContext = { accentColor, showDueDates, showAssignees, members, now, locale, t, fresh };
+  const ctx: RowContext = { accentColor, showDueDates, showAssignees, members, now, locale, t, fresh, held };
 
   // First fetch still in flight: a plain card, never a crash.
   if (!fetched && !fetchError) {
@@ -635,6 +660,7 @@ export default function TodoModule({ config, style, screenId, moduleId, timezone
       aside={t('todo.nLeft', { n: sheetList.items.filter((it) => !it.completed).length })}
       accent={accentColor}
       onAdd={(text) => addTo(sheetList.id, text)}
+      keepKey={`todo:${sheetList.id}`}
       onClose={() => setAddingTo(null)}
     />
   );
@@ -810,7 +836,7 @@ function Rows({ fitRef, scroll, accentColor, t, testId, children, rest, more }: 
 
 function ListView({ list, title, showTitle, placement, accentColor, ctx, tappable, pressedId, onToggle, fontPx, scroll, addRow }: TappableViewProps & FittedListProps) {
   const { done, total } = countDone(list.items);
-  const items = arrangeItems(list.items, placement);
+  const items = arrangeItems(list.items, placement, ctx.held);
   const allDone = total > 0 && done === total;
   const fitRef = useRef<HTMLElement>(null);
   const visible = useFitCount(fitRef, rowsKeyOf(items), fontPx * 1.3, { itemSelector: scroll ? SCROLL_ROW_SELECTOR : ROW_SELECTOR });
@@ -1035,7 +1061,7 @@ function BoardColumn({ list, placement, ctx, tappable, pressedId, onToggle, font
 }) {
   const { done, total } = countDone(list.items);
   const allDone = total > 0 && done === total;
-  const items = arrangeItems(list.items, placement);
+  const items = arrangeItems(list.items, placement, ctx.held);
   const ulRef = useRef<HTMLUListElement>(null);
   // Room for the column's own "and N more": 0.62em type and its 0.24em gap.
   const visible = useFitCount(ulRef, `${rowsKeyOf(items)}#${tappable}`, fontPx * 1.1, { itemSelector: ROW_SELECTOR });

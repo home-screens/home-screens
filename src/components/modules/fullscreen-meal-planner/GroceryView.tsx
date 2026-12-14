@@ -135,6 +135,7 @@ export default function GroceryView({ grocery, tappable, accent, theme, config, 
       onAdd={async (text) => target.kind === 'mealie'
         ? addToMealieFromWall(target.listId, text, WALL_SHOPPING_TTL_MS)
         : addToTodoListFromWall(target.listId, text, t('wallAdd.failed'))}
+      keepKey={`${target.kind}:${target.listId}`}
       onClose={() => setAdding(false)}
     />
   );

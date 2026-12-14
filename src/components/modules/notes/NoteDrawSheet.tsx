@@ -12,6 +12,7 @@ import { WALL_NOTE_MAX_LENGTH, type NotesWallDoor } from '@/lib/notes-wall';
 import { DEFAULT_NOTE_LIFE, NOTE_INKS, type NoteDrawing, type NoteDrawingLine, type NoteInk, type NoteLife } from '@/types/notes';
 import type { FamilyMember } from '@/types/family';
 import { NoteDrawingArt } from '@/components/notes/NoteDrawingArt';
+import { clampLines } from '../shared/clampLines';
 import { useFingerTap } from '../shared/useFingerTap';
 import { useWallOverlayScale } from '../shared/useWallOverlayScale';
 import { useWallTyping } from '../shared/useWallTyping';
@@ -41,6 +42,8 @@ const WALL_DRAWING_ATTRIBUTE = 'data-wall-drawing';
 /** The sheet as authored, in 1080-wide pixels: portrait rises from the bottom, landscape sits in the middle. */
 const PORTRAIT = { width: 1000, height: 1210, page: 912 } as const;
 const LANDSCAPE = { width: 1540, height: 960, page: 1000 } as const;
+/** The most faces across "Who drew it?" puts in a row, past which a name no longer reads beside the sheet's picture. */
+const WHO_MAX_COLUMNS = 6;
 
 export interface NoteDrawPost {
   /** The page, for a drawn note. */
@@ -578,19 +581,44 @@ export function NoteDrawSheet({ surface, accent, members, door, startWith, onPos
       </>
     );
   } else {
-    // The face over the name, so the name has the tile's whole width: "Nobody" and a long name both fit.
+    // Every face and "Nobody" in the two rows the sheet has room for: more
+    // across as the household grows, up to six (eleven people and Nobody), so
+    // a big family never pushes a choice out of sight. Past that the grid
+    // scrolls, and shows its bar.
+    const tiles = members.length + 1;
+    const columns = Math.min(WHO_MAX_COLUMNS, Math.max(4, Math.ceil(tiles / 2)));
+    // The face over the name, so the name has the tile's whole width, and two
+    // lines for it, so "Grandpa Lou" fits five across. Six across, the type
+    // and the tile's sides step down so a name like "Someone" still fits a
+    // line; only a single word longer than the tile breaks. Faces sit at the
+    // top, in line along a row whatever the names below them.
+    const crowded = columns > 5;
     const faceSize = Q(56);
-    const name: CSSProperties = { maxWidth: '100%', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' };
+    const name: CSSProperties = { maxWidth: '100%', ...clampLines(2), lineHeight: 1.12, overflowWrap: 'break-word' };
+    // A single long word ("Christopher") would break inside itself with a
+    // letter or two left over, so its type steps down until the word fits a
+    // line, to a floor below which it may still break.
+    // Five across on a sideways wall the tile is narrower than nine wide
+    // letters ("Bartholomew" at 9 came out 6 px too wide), so count 8.5.
+    const wordFits = crowded ? 8 : 8.5;
+    const nameFor = (text: string): CSSProperties => {
+      const longest = text.split(/\s+/).reduce((most, word) => Math.max(most, word.length), 0);
+      return longest > wordFits ? { ...name, fontSize: `${Math.max(0.7, wordFits / longest).toFixed(3)}em` } : name;
+    };
     const tile = (on: boolean): CSSProperties => ({
-      display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: Q(8), height: Q(124), padding: `0 ${Q(12)}px`,
-      borderRadius: Q(24), minWidth: 0, font: 'inherit', fontSize: Q(27), fontWeight: 600, color: 'var(--wt-text)', cursor: 'pointer', textAlign: 'center',
+      display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'flex-start', gap: Q(6), height: Q(140),
+      padding: `${Q(12)}px ${Q(crowded ? 6 : 10)}px 0`, boxSizing: 'border-box',
+      borderRadius: Q(24), minWidth: 0, font: 'inherit', fontSize: Q(crowded ? 24 : 27), fontWeight: 600, color: 'var(--wt-text)', cursor: 'pointer', textAlign: 'center',
       background: on ? mixSafe('color-mix(in srgb, var(--wt-accent) 20%, var(--wt-bg))') : 'var(--wt-bg)',
       border: `${Q(2)}px solid ${on ? 'var(--wt-accent)' : 'var(--wt-border)'}`,
     });
     const who = (
       <div
         data-testid="note-draw-faces"
-        style={{ display: 'grid', gridTemplateColumns: 'repeat(4, minmax(0, 1fr))', gap: Q(14), overflowY: 'auto', scrollbarWidth: 'none', minHeight: 0, touchAction: 'pan-y' }}
+        style={{
+          display: 'grid', gridTemplateColumns: `repeat(${columns}, minmax(0, 1fr))`, gap: Q(14), overflowY: 'auto',
+          scrollbarWidth: tiles > columns * 2 ? 'thin' : 'none', minHeight: 0, touchAction: 'pan-y',
+        }}
       >
         {members.map((member) => (
           <SheetButton key={member.id} data-testid="note-draw-face" data-member={member.id} aria-pressed={picked === member.id} onPress={() => setAuthorId(member.id)} style={tile(picked === member.id)}>
@@ -603,12 +631,13 @@ export function NoteDrawSheet({ surface, accent, members, door, startWith, onPos
             >
               <MemberGlyph member={member} size={Math.round(faceSize * 0.57)} />
             </span>
-            <span style={name}>{member.name}</span>
+            <span style={nameFor(member.name)}>{member.name}</span>
           </SheetButton>
         ))}
         <SheetButton data-testid="note-draw-face" data-member="" aria-pressed={picked === null} onPress={() => setAuthorId(null)} style={tile(picked === null)}>
           <span aria-hidden="true" style={{ width: faceSize, height: faceSize, borderRadius: '50%', flexShrink: 0, border: `${Q(3)}px dashed var(--wt-border)` }} />
-          <span style={name}>{t('notes.draw.nobody')}</span>
+          {/* The board's own word for a note from nobody in particular, so the choice and the card agree. */}
+          <span style={nameFor(t('notes.someone'))}>{t('notes.someone')}</span>
         </SheetButton>
       </div>
     );
@@ -640,8 +669,8 @@ export function NoteDrawSheet({ surface, accent, members, door, startWith, onPos
       </div>
     );
     const previewBox: CSSProperties = {
-      // Small enough on a portrait wall that a two-line problem under eight faces still leaves both rows whole.
-      width: Q(landscape ? 560 : 320), ...aspectBox(4, 3), flexShrink: 0, borderRadius: Q(22), background: look.background, color: look.ink,
+      // Small enough on a portrait wall that a two-line problem under two rows of faces, with names on two lines, still leaves both rows whole.
+      width: Q(landscape ? 560 : 270), ...aspectBox(4, 3), flexShrink: 0, borderRadius: Q(22), background: look.background, color: look.ink,
       boxShadow: `0 0 0 ${Q(2)}px var(--wt-border)`,
     };
     const preview = writing ? <WordsPreview text={words} Q={Q} style={previewBox} /> : (
@@ -724,11 +753,19 @@ export function NoteDrawSheet({ surface, accent, members, door, startWith, onPos
       >
         {!landscape && <div aria-hidden="true" style={{ width: Q(96), height: Q(10), borderRadius: Q(5), background: 'var(--wt-border)', margin: `${Q(18)}px auto ${Q(10)}px`, flexShrink: 0 }} />}
         <div aria-hidden="true" style={{ height: Q(10), background: 'var(--wt-accent)', flexShrink: 0 }} />
-        <fieldset
-          disabled={settling}
-          style={{ flex: 1, minHeight: 0, minWidth: 0, margin: 0, border: 0, display: 'flex', flexDirection: 'column', padding: `${Q(landscape ? 26 : 30)}px ${Q(44)}px ${Q(landscape ? 34 : 44)}px` }}
-        >
-          {body}
+        {/* The column is a box filling the fieldset, not the fieldset itself:
+            Chromium 85 (a 2022 TV) lays a fieldset out as a block whatever its
+            display, so the buttons floated up off the bottom and a third row
+            of faces pushed them out of the sheet. */}
+        <fieldset disabled={settling} style={{ flex: 1, minHeight: 0, minWidth: 0, margin: 0, border: 0, padding: 0, position: 'relative' }}>
+          <div
+            style={{
+              position: 'absolute', top: 0, right: 0, bottom: 0, left: 0, boxSizing: 'border-box', display: 'flex', flexDirection: 'column',
+              padding: `${Q(landscape ? 26 : 30)}px ${Q(44)}px ${Q(landscape ? 34 : 44)}px`,
+            }}
+          >
+            {body}
+          </div>
         </fieldset>
       </div>
     </WallOverlay>

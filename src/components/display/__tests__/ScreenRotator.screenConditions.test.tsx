@@ -186,6 +186,42 @@ describe('ScreenRotator screen conditions', () => {
     expect(rendered()).toBe('weather');
   });
 
+  it('a preview of a screen shown while unknown keeps showing it once the condition turns false', () => {
+    // The editor's Preview button for a screen whose condition is unmet but
+    // shows while the value is unknown: it is in the first set, then leaves.
+    const whileUnknown = { conditions: eventSoon.conditions, whenUnknown: 'show' as const };
+    const screens = [screenOf('home'), screenOf('warning', { visibility: whileUnknown }), screenOf('weather')];
+    render(
+      <ScreenRotator hubTimezone="UTC" screens={screens} settings={makeSettings()} profiles={[]} initialScreenId="warning" preview />,
+    );
+    act(() => { vi.advanceTimersByTime(0); });
+    expect(rendered()).toBe('warning');
+
+    publish(SOON, '180');
+    expect(rendered()).toBe('warning');
+    tick(5000);
+    expect(rendered()).toBe('warning');
+
+    // Back in the set: still the same screen, at its place in the rotation.
+    publish(SOON, '45');
+    expect(rendered()).toBe('warning');
+  });
+
+  it('a wall started on a screen shown while unknown moves on once the condition turns false', () => {
+    // Not a preview: the start screen is used up by the first set it is in,
+    // as before, so the wall rotates on its own.
+    const whileUnknown = { conditions: eventSoon.conditions, whenUnknown: 'show' as const };
+    const screens = [screenOf('home'), screenOf('warning', { visibility: whileUnknown }), screenOf('weather')];
+    render(
+      <ScreenRotator hubTimezone="UTC" screens={screens} settings={makeSettings()} profiles={[]} initialScreenId="warning" />,
+    );
+    act(() => { vi.advanceTimersByTime(0); });
+    expect(rendered()).toBe('warning');
+
+    publish(SOON, '180');
+    expect(rendered()).toBe('weather');
+  });
+
   it('rotates every enabled screen when the conditions leave nothing', () => {
     const allGated = [
       screenOf('a', { visibility: eventSoon }),

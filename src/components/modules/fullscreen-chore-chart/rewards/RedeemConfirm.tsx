@@ -38,7 +38,7 @@ interface RedeemConfirmProps {
  * of opening is the tap that opened it.
  */
 export default function RedeemConfirm({ reward, memberName, balance, goal = null, error, busy, asksGrownUp = false, onConfirm, sheet, k, t, d, onAccent }: RedeemConfirmProps) {
-  const { touched, settled } = useWallSheet(sheet);
+  const { touched, settled, sheetRef } = useWallSheet(sheet);
   const tr = useTranslate('modules');
   const trCore = useTranslate('core');
   const left = ticketsAfterRedeeming(balance, reward);
@@ -62,6 +62,7 @@ export default function RedeemConfirm({ reward, memberName, balance, goal = null
 
   return (
     <div
+      ref={sheetRef}
       data-testid="fcc-redeem-confirm"
       onClick={settled(sheet.onClose)}
       onPointerDown={touched}

@@ -13,7 +13,10 @@ export type WallKeyAction =
   | 'brightness-up'
   | 'brightness-down'
   | 'sleep'
-  /** The browser's own Back key: goes back from an opened screen, and never leaves the wall's page. */
+  /**
+   * Escape, or the browser's own Back key: goes back from an opened screen.
+   * Back never leaves the wall's page.
+   */
   | 'back';
 
 /** What a keydown carries that the table reads. A `KeyboardEvent` fits. */
@@ -41,6 +44,7 @@ const KEY_ACTIONS: Record<string, WallKeyAction> = {
   BrightnessDown: 'brightness-down',
   s: 'sleep',
   S: 'sleep',
+  Escape: 'back',
   BrowserBack: 'back',
 };
 

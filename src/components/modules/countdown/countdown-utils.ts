@@ -182,6 +182,18 @@ export function countdownEventsThatFit(rowBottoms: readonly number[], room: numb
   return Math.max(1, Math.min(fit, shown - 1));
 }
 
+/**
+ * Whether the All view, cut to its one remaining event, still runs that
+ * event into the line for "+N more" (its bottom edge past `room`). The list
+ * closes up then so the line stays readable: a picture behind the event
+ * gives up the room it keeps around the timer, and the line its gap. Once
+ * closed up for a list and box it stays closed up: opening it again would
+ * push the line out again.
+ */
+export function countdownListCrowded(rowBottoms: readonly number[], room: number, count: number, wasCrowded: boolean): boolean {
+  return wasCrowded || (count === 1 && rowBottoms.length > 0 && rowBottoms[0] > room);
+}
+
 export type CountdownPicturePlacement = 'none' | 'card' | 'screen';
 
 /**

@@ -48,6 +48,14 @@ describe('DayArtLayer', () => {
     expect(displayFetch).not.toHaveBeenCalled();
   });
 
+  it('takes the rounding of a bordered host\'s inside edge when given one', () => {
+    const { container } = render(<DayArtLayer decor={art({})} radius="2px 8px 8px 2px / 8px 8px 8px 8px" />);
+    const el = container.querySelector('[data-day-art]') as HTMLElement;
+    expect(el.style.borderRadius).toBe('2px 8px 8px 2px / 8px 8px 8px 8px');
+    // The painter follows the layer, not the host.
+    expect((el.querySelector('[data-day-art-image]') as HTMLElement).style.borderRadius).toBe('inherit');
+  });
+
   it('positions by percentage: given values land inline, default is centered', () => {
     const { container } = render(
       <>

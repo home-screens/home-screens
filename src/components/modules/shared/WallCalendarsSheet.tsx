@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
+import { useCallback, useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
 import { Palette } from 'lucide-react';
 import { useTranslate } from '@/i18n';
 import { resolveSwatches } from '@/lib/calendar-color';
@@ -61,15 +61,6 @@ export function WallCalendarsSheet({ rows, hidden, counts, swatches, theme, acce
   const [openId, setOpenId] = useState<string | null>(null);
   const openRow = rows.find((row) => row.id === openId && recolorable(row));
   const listed = openRow ? [openRow] : rows;
-
-  // A keyboard is rare on a wall, but Escape closes this like any dialog.
-  const closeRef = useRef(onClose);
-  closeRef.current = onClose;
-  useEffect(() => {
-    const onKey = (event: KeyboardEvent) => { if (event.key === 'Escape') closeRef.current(); };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, []);
 
   // Which edges of the list have more beyond them, for the fades.
   const listRef = useRef<HTMLDivElement>(null);

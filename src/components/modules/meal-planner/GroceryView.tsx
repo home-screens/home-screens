@@ -89,6 +89,7 @@ export function GroceryView({ config, grocery, tappable }: GroceryViewProps) {
       onAdd={async (text) => target.kind === 'mealie'
         ? addToMealieFromWall(target.listId, text, WALL_SHOPPING_TTL_MS)
         : addToTodoListFromWall(target.listId, text, t('wallAdd.failed'))}
+      keepKey={`${target.kind}:${target.listId}`}
       onClose={() => setAdding(false)}
     />
   );

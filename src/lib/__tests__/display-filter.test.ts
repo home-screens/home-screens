@@ -13,6 +13,7 @@ import {
   getAllScreens,
   getAllProfiles,
   findMainDisplay,
+  unnamedWallNeedsReload,
   isMainDisplay,
   pruneDanglingScreenRefs,
   withoutDanglingScreenRefs,
@@ -1019,6 +1020,30 @@ describe('findMainDisplay', () => {
       { id: 'bedroom', name: 'Bedroom', screens: [] },
     ];
     expect(findMainDisplay(displays)?.id).toBe('kitchen');
+  });
+});
+
+describe('unnamedWallNeedsReload', () => {
+  const registry: DisplayNode[] = [
+    { id: MAIN_DISPLAY_ID, name: 'Main', screens: [] },
+    { id: 'kitchen', name: 'Kitchen', screens: [] },
+  ];
+
+  it('reloads a wall with no display name once the home has a display registry', () => {
+    expect(unnamedWallNeedsReload(undefined, registry)).toBe(true);
+    // A registry of one (the last extra display removed) still names main.
+    expect(unnamedWallNeedsReload(undefined, [registry[0]])).toBe(true);
+  });
+
+  it('leaves an unnamed wall alone while the home has no registry', () => {
+    expect(unnamedWallNeedsReload(undefined, undefined)).toBe(false);
+    expect(unnamedWallNeedsReload(undefined, [])).toBe(false);
+  });
+
+  it('never reloads a wall that already runs a named display', () => {
+    expect(unnamedWallNeedsReload(MAIN_DISPLAY_ID, registry)).toBe(false);
+    expect(unnamedWallNeedsReload('kitchen', registry)).toBe(false);
+    expect(unnamedWallNeedsReload(MAIN_DISPLAY_ID, undefined)).toBe(false);
   });
 });
 

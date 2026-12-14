@@ -249,6 +249,53 @@ describe('setDisplayStatus / getDisplayStatus', () => {
     expect(got?.currentScreen.id).toBe('b');
     expect(got?.displayState).toBe('asleep');
   });
+
+  /** What the wall's own heartbeat says before any screen is added to it. */
+  const noScreensYet = (over: Partial<DisplayStatus> = {}): DisplayStatus => ({
+    currentScreen: { index: -1, id: '', name: '' },
+    screenCount: 0,
+    activeProfile: null,
+    displayState: 'active',
+    timestamp: 5,
+    brightness: 100,
+    timerSessionId: 'timer-1',
+    ...over,
+  });
+  /** What the hardware reporter and the not-yet-adopted page post: the heartbeat and nothing it knows about screens. */
+  const stub = (over: Partial<DisplayStatus> = {}): DisplayStatus => ({
+    currentScreen: { index: 0, id: '', name: '' },
+    screenCount: 0,
+    activeProfile: null,
+    displayState: 'active',
+    timestamp: 9,
+    ...over,
+  });
+
+  it('keeps what a wall with no screens yet reports, its timer included', () => {
+    setDisplayStatus(noScreensYet({ displayState: 'asleep' }), 'kitchen');
+    const got = getDisplayStatus('kitchen');
+    expect(got?.timerSessionId).toBe('timer-1');
+    expect(got?.displayState).toBe('asleep');
+    expect(got?.screenCount).toBe(0);
+    expect(got?.browserSeen).toBeTypeOf('number');
+  });
+
+  it('lets a stub refresh the heartbeat without wiping what that wall said', () => {
+    setDisplayStatus(noScreensYet(), 'kitchen');
+    setDisplayStatus(stub({ displayState: 'asleep' }), 'kitchen');
+    const got = getDisplayStatus('kitchen');
+    expect(got?.timerSessionId).toBe('timer-1');
+    expect(got?.displayState).toBe('active');
+    expect(got?.brightness).toBe(100);
+  });
+
+  it('stores only the heartbeat for a stub with nothing reported before it', () => {
+    setDisplayStatus(stub({ displayState: 'asleep' }), 'kitchen');
+    const got = getDisplayStatus('kitchen');
+    expect(got?.timestamp).toBe(0);
+    expect(got?.displayState).toBe('active');
+    expect(got?.lastSeen).toBeTypeOf('number');
+  });
 });
 
 describe('getAllDisplayStatuses', () => {

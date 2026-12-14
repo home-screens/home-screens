@@ -130,4 +130,145 @@ describe('HoldConfirmButton placement and holding look', () => {
     act(() => void fireEvent.pointerUp(btn));
     expect(btn.style.borderColor).toBe('white');
   });
+
+  describe('from a keyboard or a remote', () => {
+    it.each(['Enter', ' '])('fires once %j has been held for the full duration, its repeats doing nothing', (key) => {
+      const onConfirm = vi.fn();
+      render(<HoldConfirmButton durationMs={1000} onConfirm={onConfirm}>Stop</HoldConfirmButton>);
+      const btn = screen.getByRole('button');
+      act(() => void fireEvent.keyDown(btn, { key }));
+      act(() => vi.advanceTimersByTime(500));
+      // A held key repeats; that is still the one hold.
+      act(() => void fireEvent.keyDown(btn, { key, repeat: true }));
+      act(() => vi.advanceTimersByTime(500));
+      expect(onConfirm).toHaveBeenCalledTimes(1);
+      act(() => void fireEvent.keyDown(btn, { key, repeat: true }));
+      act(() => vi.advanceTimersByTime(1000));
+      expect(onConfirm).toHaveBeenCalledTimes(1);
+      act(() => void fireEvent.keyUp(btn, { key }));
+      expect(screen.queryByRole('status')).toBeNull();
+    });
+
+    it('a key let go early does nothing and says to keep holding', () => {
+      const onConfirm = vi.fn();
+      render(<HoldConfirmButton durationMs={1000} onConfirm={onConfirm} hint="Keep holding to stop">Stop</HoldConfirmButton>);
+      const btn = screen.getByRole('button');
+      act(() => void fireEvent.keyDown(btn, { key: 'Enter' }));
+      act(() => vi.advanceTimersByTime(400));
+      act(() => void fireEvent.keyUp(btn, { key: 'Enter' }));
+      act(() => vi.advanceTimersByTime(1000));
+      expect(onConfirm).not.toHaveBeenCalled();
+      expect(screen.getByRole('status').textContent).toBe('Keep holding to stop');
+    });
+
+    it('stops the hold when focus leaves the button, and leaves other keys alone', () => {
+      const onConfirm = vi.fn();
+      render(<HoldConfirmButton durationMs={1000} onConfirm={onConfirm} hint="Keep holding">Stop</HoldConfirmButton>);
+      const btn = screen.getByRole('button');
+      act(() => void fireEvent.keyDown(btn, { key: 'a' }));
+      act(() => vi.advanceTimersByTime(1000));
+      expect(onConfirm).not.toHaveBeenCalled();
+      act(() => void fireEvent.keyDown(btn, { key: ' ' }));
+      act(() => vi.advanceTimersByTime(500));
+      act(() => void fireEvent.blur(btn));
+      act(() => vi.advanceTimersByTime(1000));
+      expect(onConfirm).not.toHaveBeenCalled();
+      expect(screen.queryByRole('status')).toBeNull();
+    });
+
+    it.each(['Enter', ' '])('once the hold acts, the %j still held down presses nothing else', (key) => {
+      const onConfirm = vi.fn();
+      render(<HoldConfirmButton durationMs={1000} onConfirm={onConfirm}>Sleep</HoldConfirmButton>);
+      const btn = screen.getByRole('button');
+      act(() => void fireEvent.keyDown(btn, { key }));
+      act(() => vi.advanceTimersByTime(1000));
+      expect(onConfirm).toHaveBeenCalledTimes(1);
+      // What would hear it next: the sleep manager wakes the wall on any key,
+      // and the button focus goes back to when a takeover closes.
+      const page = vi.fn();
+      window.addEventListener('keydown', page);
+      window.addEventListener('keyup', page);
+      try {
+        const repeat = new KeyboardEvent('keydown', { key, repeat: true, bubbles: true, cancelable: true });
+        act(() => void btn.dispatchEvent(repeat));
+        expect(repeat.defaultPrevented).toBe(true);
+        const up = new KeyboardEvent('keyup', { key, bubbles: true, cancelable: true });
+        act(() => void btn.dispatchEvent(up));
+        expect(up.defaultPrevented).toBe(true);
+        expect(page).not.toHaveBeenCalled();
+        // A fresh press is heard, and holds again.
+        act(() => void fireEvent.keyDown(btn, { key }));
+        expect(page).toHaveBeenCalledTimes(1);
+        act(() => vi.advanceTimersByTime(1000));
+        expect(onConfirm).toHaveBeenCalledTimes(2);
+        act(() => void fireEvent.keyUp(btn, { key }));
+      } finally {
+        window.removeEventListener('keydown', page);
+        window.removeEventListener('keyup', page);
+      }
+    });
+
+    it('keeps the browser from pressing the button on Enter or scrolling on Space', () => {
+      render(<HoldConfirmButton onConfirm={() => {}}>Stop</HoldConfirmButton>);
+      const btn = screen.getByRole('button');
+      for (const key of ['Enter', ' ']) {
+        const down = new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true });
+        act(() => void btn.dispatchEvent(down));
+        expect(down.defaultPrevented).toBe(true);
+        const up = new KeyboardEvent('keyup', { key, bubbles: true, cancelable: true });
+        act(() => void btn.dispatchEvent(up));
+        expect(up.defaultPrevented).toBe(true);
+      }
+    });
+  });
+});
+
+describe('HoldConfirmButton under a finger that moves', () => {
+  beforeEach(() => vi.useFakeTimers());
+  afterEach(() => {
+    cleanup();
+    vi.useRealTimers();
+  });
+
+  function sleepButton() {
+    const onConfirm = vi.fn();
+    render(<HoldConfirmButton durationMs={1000} onConfirm={onConfirm} hint="Keep holding to sleep">Sleep</HoldConfirmButton>);
+    return { onConfirm, btn: screen.getByRole('button') };
+  }
+
+  it.each(['touch', 'mouse'])('a %s dragged away stops the hold, says nothing, and it stays stopped', (pointerType) => {
+    const { onConfirm, btn } = sleepButton();
+    act(() => void fireEvent.pointerDown(btn, { pointerId: 1, pointerType, clientX: 100, clientY: 100 }));
+    act(() => vi.advanceTimersByTime(300));
+    act(() => void fireEvent.pointerMove(btn, { pointerId: 1, pointerType, clientX: 100, clientY: 70 }));
+    expect(screen.getByTestId('hold-sweep').style.width).toBe('0%');
+    // Back over where it started: still a drag, not a hold.
+    act(() => void fireEvent.pointerMove(btn, { pointerId: 1, pointerType, clientX: 100, clientY: 100 }));
+    act(() => vi.advanceTimersByTime(1500));
+    act(() => void fireEvent.pointerUp(btn, { pointerId: 1, pointerType, clientX: 100, clientY: 100 }));
+    expect(onConfirm).not.toHaveBeenCalled();
+    expect(screen.queryByRole('status')).toBeNull();
+  });
+
+  it('lets a finger that only trembles finish the hold', () => {
+    const { onConfirm, btn } = sleepButton();
+    act(() => void fireEvent.pointerDown(btn, { pointerId: 1, pointerType: 'touch', clientX: 100, clientY: 100 }));
+    act(() => void fireEvent.pointerMove(btn, { pointerId: 1, pointerType: 'touch', clientX: 106, clientY: 92 }));
+    act(() => vi.advanceTimersByTime(1000));
+    expect(onConfirm).toHaveBeenCalledTimes(1);
+  });
+
+  it('pays no mind to another finger moving', () => {
+    const { onConfirm, btn } = sleepButton();
+    act(() => void fireEvent.pointerDown(btn, { pointerId: 1, pointerType: 'touch', clientX: 100, clientY: 100 }));
+    act(() => void fireEvent.pointerMove(btn, { pointerId: 2, pointerType: 'touch', clientX: 400, clientY: 100 }));
+    act(() => vi.advanceTimersByTime(1000));
+    expect(onConfirm).toHaveBeenCalledTimes(1);
+  });
+
+  it('sets no touch-action of its own, so the wall\'s pan-y lets a drag that starts here be taken', () => {
+    const { btn } = sleepButton();
+    expect(btn.className).not.toMatch(/\btouch-/);
+    expect(btn.style.touchAction).toBe('');
+  });
 });

@@ -64,7 +64,7 @@ export default function DayCompleteOverlay({ event, kind, k, tc, sound, onDone }
   // It holds the chart while it is up and goes when its time runs out, the
   // wait starting over when a kid joins the card. A tap clears it, except the
   // second tap of the double tap that ticked the last chore.
-  const { settled } = useWallSheet({ onClose: () => onDone(false), autoCloseMs: CELEBRATION_MS, restartKey: `${event.id}:${memberIds}` });
+  const { settled, sheetRef } = useWallSheet({ onClose: () => onDone(false), autoCloseMs: CELEBRATION_MS, restartKey: `${event.id}:${memberIds}` });
 
   // A chime only when the setting says so: the kitchen wall is quiet by default.
   // Once per card: a kid joining the card already up does not ring it again.
@@ -107,6 +107,7 @@ export default function DayCompleteOverlay({ event, kind, k, tc, sound, onDone }
   );
 
   const shared = {
+    ref: sheetRef,
     'data-testid': 'fcc-day-complete',
     'data-celebration': kind,
     'data-member': memberIds,
