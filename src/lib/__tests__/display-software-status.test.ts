@@ -2,6 +2,7 @@ import { describe, it, expect } from 'vitest';
 import {
   buildDisplaySoftwareSetupCommand,
   buildDisplaySshCommand,
+  displaySetupOrigin,
   resolveDisplaySoftwareState,
 } from '@/lib/display-software-status';
 
@@ -61,6 +62,24 @@ describe('buildDisplaySoftwareSetupCommand', () => {
     expect(buildDisplaySoftwareSetupCommand('http://hub:3000/', 'den')).toContain(
       'http://hub:3000/api/display/kiosk-bootstrap?display=den',
     );
+  });
+});
+
+describe('displaySetupOrigin', () => {
+  it('keeps an address on the home network', () => {
+    expect(displaySetupOrigin('http://192.168.1.20:3000')).toBe('http://192.168.1.20:3000');
+    expect(displaySetupOrigin('http://homescreens.local:3000')).toBe('http://homescreens.local:3000');
+  });
+
+  it('gives nothing for this computer\'s own address, which on the display\'s Pi means that Pi', () => {
+    expect(displaySetupOrigin('http://localhost:3000')).toBeNull();
+    expect(displaySetupOrigin('http://127.0.0.1:3000')).toBeNull();
+    expect(displaySetupOrigin('http://[::1]:3000')).toBeNull();
+  });
+
+  it('gives nothing before the address is known', () => {
+    expect(displaySetupOrigin('')).toBeNull();
+    expect(displaySetupOrigin('not a url')).toBeNull();
   });
 });
 

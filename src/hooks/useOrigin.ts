@@ -42,12 +42,20 @@ export interface OriginStatus {
    * the hub is not connected instead of printing it.
    */
   offNetwork: boolean;
+  /**
+   * This page is on the hub's own computer (a loopback origin) and the hub
+   * cannot tell what the rest of the home calls it: it runs in a container
+   * that was never given `HS_PUBLIC_URL`. `origin` is then the loopback one,
+   * which works on this computer only, so a phone link or code made from it
+   * has to say so.
+   */
+  addressUnknown: boolean;
 }
 
 /** How often a hub with no LAN address is asked again. */
 export const OFF_NETWORK_RECHECK_MS = 15_000;
 
-const UNKNOWN: OriginStatus = { origin: '', offNetwork: false };
+const UNKNOWN: OriginStatus = { origin: '', offNetwork: false, addressUnknown: false };
 
 /** `useOrigin`, plus whether the hub is on the home network at all. */
 export function useOriginStatus(): OriginStatus {
@@ -58,7 +66,11 @@ export function useOriginStatus(): OriginStatus {
     const ask = () => {
       void resolveOrigin().then((next) => {
         if (cancelled) return;
-        setStatus((current) => (current.origin === next.origin && current.offNetwork === next.offNetwork ? current : next));
+        setStatus((current) => (
+          current.origin === next.origin && current.offNetwork === next.offNetwork && current.addressUnknown === next.addressUnknown
+            ? current
+            : next
+        ));
         if (next.offNetwork) timer = setTimeout(ask, OFF_NETWORK_RECHECK_MS);
       });
     };
@@ -72,19 +84,20 @@ let pending: Promise<OriginStatus> | null = null;
 
 function resolveOrigin(): Promise<OriginStatus> {
   const own = window.location.origin;
-  if (!isLoopbackHost(window.location.hostname)) return Promise.resolve({ origin: own, offNetwork: false });
+  if (!isLoopbackHost(window.location.hostname)) return Promise.resolve({ origin: own, offNetwork: false, addressUnknown: false });
   if (!pending) {
     const lookup: Promise<OriginStatus> = displayFetch('/api/system/address')
       .then((r) => (r.ok ? (r.json() as Promise<HubAddressResponse>) : null))
       .then((body) => {
-        if (body?.origin) return { origin: body.origin, offNetwork: false };
+        if (body?.origin) return { origin: body.origin, offNetwork: false, addressUnknown: false };
         // Only a hub that answered "none" is off the network; a lookup that
         // failed says nothing either way.
         // A hub in a container that was never told its address is not off
         // the network either; it just cannot say.
-        return { origin: own, offNetwork: body !== null && body.origin === null && body.unknown !== true };
+        const addressUnknown = body?.unknown === true;
+        return { origin: own, offNetwork: body !== null && body.origin === null && !addressUnknown, addressUnknown };
       })
-      .catch(() => ({ origin: own, offNetwork: false }))
+      .catch(() => ({ origin: own, offNetwork: false, addressUnknown: false }))
       .then((result) => {
         // "No address yet" is not kept: the next caller, or the recheck, asks again.
         if (result.offNetwork && pending === lookup) pending = null;

@@ -7,6 +7,7 @@ import WeatherProviderCard from './weather/WeatherProviderCard';
 import LabeledInput from '@/components/ui/LabeledInput';
 import { DEFAULT_RADAR_SERVER_URL, normalizeRadarServerUrl } from '@/lib/radar-server';
 import { useTranslate } from '@/i18n';
+import { settingsPlaceText } from '@/lib/settings-route';
 import { SettingsSectionHeading } from '@/components/editor/settings/shared/SettingsPanel';
 import FieldHint from '@/components/ui/FieldHint';
 import Notice from '@/components/ui/Notice';
@@ -29,6 +30,7 @@ interface Props {
 export default function WeatherSection({ values, onChange }: Props) {
   const { provider, units, lat, lon, radarServerUrl } = values;
   const t = useTranslate('editor');
+  const tCore = useTranslate('core');
   // Blank means the public server; anything else must be a full http(s)
   // address or the hub silently falls back to the default, so say so here.
   const radarServerInvalid = radarServerUrl.trim() !== '' && normalizeRadarServerUrl(radarServerUrl) === null;
@@ -65,7 +67,9 @@ export default function WeatherSection({ values, onChange }: Props) {
 
       {/* Location warning */}
       {!hasLocation && (
-        <Notice tone="warning" className="mb-6">{t('settings.weatherPage.locationWarning')}</Notice>
+        <Notice tone="warning" className="mb-6" testId="weather-location-warning">
+          {t('settings.weatherPage.locationWarning', { place: settingsPlaceText(tCore, 'location') })}
+        </Notice>
       )}
 
       {/* Default provider has no key: weather modules are blank until fixed */}

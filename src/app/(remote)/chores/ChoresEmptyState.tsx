@@ -5,8 +5,8 @@ import { useTranslate } from '@/i18n';
 
 /**
  * What /chores shows when no display has a chore chart yet. A kid opens this
- * page from a fridge QR code, so it speaks to the kid first and points the
- * grown-up at the phone surface where chores actually get set up.
+ * page from a fridge QR code or a home-screen icon, so it speaks to the kid
+ * and offers no way into the grown-ups' pages.
  */
 export default function ChoresEmptyState() {
   const t = useTranslate('remote');
@@ -17,12 +17,6 @@ export default function ChoresEmptyState() {
     >
       <ListChecks size={44} className="mb-4 text-hs-border-strong" aria-hidden="true" />
       <p className="max-w-xs text-base text-hs-text-body">{t('choresKidView.notConfigured')}</p>
-      <a
-        href="/remote"
-        className="mt-6 text-sm font-medium text-hs-text-faint underline decoration-hs-border-strong underline-offset-4"
-      >
-        {t('choresKidView.grownUpsLink')}
-      </a>
     </div>
   );
 }

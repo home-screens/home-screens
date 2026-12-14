@@ -16,6 +16,7 @@ import { settingsPlaceText } from '@/lib/settings-route';
 import { formatDuration, type UnitValue } from '@/lib/duration-format';
 import { formatTimeInTZ, isKnownTimezone, isPlaceTimezone, sameTimezone, timezoneLabel } from '@/lib/timezone';
 import { suggestHouseholdZone, zoneGapMinutes, type ZoneSuggestion } from '@/lib/zone-suggestion';
+import { townDifferences, type FoundTown } from '@/lib/town-differences';
 import { SETTINGS_INPUT_CLASS } from '@/components/ui/input-classes';
 import { SettingsSectionHeading } from '@/components/editor/settings/shared/SettingsPanel';
 import FieldHint from '@/components/ui/FieldHint';
@@ -51,6 +52,13 @@ interface LocationStatus {
   filledZone?: ZoneSuggestion | null;
   /** The units a first town changed, so the page can say so. Absent when it left them alone. */
   filledUnits?: WeatherUnits | null;
+  /**
+   * What the lookup said about the town it found, so the page can say where
+   * it disagrees with the saved zone and units (`townDifferences`). Tagged
+   * with the coordinates it was found for, like `PlaceZone`, and dropped when
+   * the parent keeps what they have.
+   */
+  town?: FoundTown & { lat: string; lon: string };
 }
 
 /**
@@ -83,6 +91,11 @@ const PLACE_ZONE_DEBOUNCE_MS = 400;
 function shortPlaceName(locationName: string | null): string | null {
   const first = locationName?.split(',')[0].trim();
   return first ? first : null;
+}
+
+/** The temperature sign a units setting reads in: "°C" for metric, "°F" for imperial. */
+function unitSymbol(units: string): string {
+  return units === 'metric' ? '°C' : '°F';
 }
 
 /** A zone gap as words in the page's language: "5 hours", "5 hours, 45 minutes". */
@@ -159,12 +172,19 @@ export default function LocationSection({ values, onChange, units, onUnitsChange
     ? suggestHouseholdZone(placeZoneKnown ? placeZone.timezone : null, browserZone)
     : null;
   const hubZone = serverInfo?.timezone ?? loadedHubZone ?? null;
-  /** A zone the way a parent says it: "Chicago time", but "UTC" as it is. */
+  /**
+   * A zone the way a parent says it: "Chicago time", but "UTC" as it is. The
+   * city is in the editor's language where the platform names it there
+   * ("la hora de Sídney"), as the zone picker shows it.
+   */
   const zoneWords = (zone: string) =>
-    isPlaceTimezone(zone) ? t('settings.locationPage.zoneTime', { place: timezoneLabel(zone) }) : timezoneLabel(zone);
+    isPlaceTimezone(zone) ? t('settings.locationPage.zoneTime', { place: timezoneLabel(zone, uiLocale) }) : timezoneLabel(zone, uiLocale);
 
+  // The saved town's zone is asked for whether or not a zone is saved: the
+  // unset notice offers it, and the help under a saved zone says when the
+  // two keep different clocks.
   useEffect(() => {
-    if (!zoneUnset || !hasPlace || placeZoneKnown) return;
+    if (!hasPlace || placeZoneKnown) return;
     let cancelled = false;
     const timer = setTimeout(async () => {
       let zone: string | null = null;
@@ -183,15 +203,17 @@ export default function LocationSection({ values, onChange, units, onUnitsChange
       cancelled = true;
       clearTimeout(timer);
     };
-  }, [zoneUnset, hasPlace, placeZoneKnown, lat, lon]);
+  }, [hasPlace, placeZoneKnown, lat, lon]);
 
   /**
    * Recording a location is where setup ends, so it fills an empty zone too,
    * but only with the place's own zone. When the lookup cannot name one, the
    * zone stays unset and the notice offers this browser's instead, so a
    * laptop's zone is never saved for a town without the parent choosing it.
-   * Also remembers the place's zone for the notice. Returns the updates to
-   * save and what was filled (null when nothing was).
+   * A zone already saved is never replaced; a town on another clock is
+   * offered under the result instead (`townDifferences`). Also remembers the
+   * place's zone for the notice and the help under the picker. Returns the
+   * updates to save and what was filled (null when nothing was).
    */
   function fillUnsetZone(
     newLat: string,
@@ -208,7 +230,8 @@ export default function LocationSection({ values, onChange, units, onUnitsChange
   /**
    * A home's first town brings its country's units with it: a new install
    * starts on °F and mph, which is wrong nearly everywhere outside the US.
-   * A home that already had a town keeps whatever it chose. `hadPlace` is
+   * A home that already had a town keeps whatever it chose, and a later town
+   * whose country reads differently is offered instead. `hadPlace` is
    * what was saved before this lookup began. Returns the units it changed,
    * or null when it left them alone.
    */
@@ -294,6 +317,7 @@ export default function LocationSection({ values, onChange, units, onUnitsChange
           kind: 'success',
           filledZone: filled,
           filledUnits: fillUnitsForFirstTown(hadPlace, data.countryCode),
+          town: { lat: newLat, lon: newLon, timezone: data.timezone, countryCode: data.countryCode },
         });
       } else {
         const err = await res.json();
@@ -326,6 +350,7 @@ export default function LocationSection({ values, onChange, units, onUnitsChange
       kind: 'success',
       filledZone: filled,
       filledUnits: fillUnitsForFirstTown(hadPlace, data.countryCode),
+      town: { lat: newLat, lon: newLon, timezone: data.timezone, countryCode: data.countryCode },
     });
   }
 
@@ -376,6 +401,7 @@ export default function LocationSection({ values, onChange, units, onUnitsChange
           kind: 'success',
           filledZone: filled,
           filledUnits: fillUnitsForFirstTown(hadPlace, lookedUpCountry),
+          town: { lat: newLat, lon: newLon, timezone: lookedUpZone, countryCode: lookedUpCountry },
         });
       },
       () => {
@@ -394,6 +420,38 @@ export default function LocationSection({ values, onChange, units, onUnitsChange
   /** The zone the screens run in: the saved one, or the hub's while none is. */
   const screensZone = timezone.trim() !== '' ? timezone : hubZone;
   const clockText = (instant: Date, zone: string) => formatTimeInTZ(instant, { timezone: zone, locale, hour12 });
+
+  /**
+   * Where the town a lookup just found disagrees with the saved zone and
+   * units, offered under the result until they match or the parent keeps
+   * theirs. Only while the coordinates are still that town's, and units only
+   * when this page can change them.
+   */
+  const foundTown = locationStatus?.town;
+  const townDiff = foundTown && foundTown.lat === lat && foundTown.lon === lon
+    ? townDifferences(foundTown, { timezone, units: units ?? '' }, browserTime)
+    : null;
+  const offerZone = townDiff?.timezone ?? null;
+  const offerUnits = onUnitsChange && units !== undefined ? townDiff?.units ?? null : null;
+
+  /** The saved town's own zone, when it keeps a different clock from the saved zone. */
+  const townZoneDiffers = placeZoneKnown && placeZone.timezone
+    ? townDifferences({ timezone: placeZone.timezone, countryCode: null }, { timezone, units: units ?? '' }, browserTime).timezone
+    : null;
+
+  function townDiffersSentence(): string {
+    const savedUnits = unitSymbol(units ?? '');
+    if (offerZone && offerUnits) {
+      return t('settings.locationPage.townDiffers.both', {
+        zone: zoneWords(offerZone),
+        units: unitSymbol(offerUnits),
+        savedZone: zoneWords(timezone),
+        savedUnits,
+      });
+    }
+    if (offerZone) return t('settings.locationPage.townDiffers.zone', { zone: zoneWords(offerZone), saved: zoneWords(timezone) });
+    return t('settings.locationPage.townDiffers.units', { units: unitSymbol(offerUnits ?? ''), saved: savedUnits });
+  }
 
   /**
    * Why an unset zone matters, in this household's terms: which clock the
@@ -483,6 +541,34 @@ export default function LocationSection({ values, onChange, units, onUnitsChange
               </span>
             )}
           </p>
+          {/* A later town never changes the zone or units by itself: a
+              corrected town would otherwise keep the wrong one's clock. */}
+          {(offerZone || offerUnits) && (
+            <Notice
+              tone="warning"
+              role="status"
+              testId="location-town-differs"
+              action={
+                <>
+                  {offerZone && (
+                    <Button variant="warning" size="sm" onClick={() => onChange({ timezone: offerZone })}>
+                      {t('settings.locationPage.townDiffers.useZone', { zone: zoneWords(offerZone) })}
+                    </Button>
+                  )}
+                  {offerUnits && (
+                    <Button variant="warning" size="sm" onClick={() => onUnitsChange?.(offerUnits)}>
+                      {t('settings.locationPage.townDiffers.useUnits', { units: unitSymbol(offerUnits) })}
+                    </Button>
+                  )}
+                  <Button size="sm" onClick={() => setLocationStatus((s) => s && { ...s, town: undefined })}>
+                    {t('settings.locationPage.townDiffers.keep')}
+                  </Button>
+                </>
+              }
+            >
+              <span className="text-hs-text-body">{townDiffersSentence()}</span>
+            </Notice>
+          )}
           {lat.trim() !== '' && lon.trim() !== '' && hasValidLocation(Number(lat), Number(lon)) && (
             <FieldHint>
               {locationName ? `${locationName}: ` : ''}
@@ -526,8 +612,10 @@ export default function LocationSection({ values, onChange, units, onUnitsChange
               <p id={tzHelpId}>{unsetExplanation()}</p>
             </Notice>
           ) : (
-            <FieldHint id={tzHelpId} className="mt-1">
-              {t('settings.locationPage.timezoneHelp')}
+            <FieldHint id={tzHelpId} className="mt-1" tone={townZoneDiffers ? 'warning' : undefined} data-testid="timezone-help">
+              {townZoneDiffers
+                ? t('settings.locationPage.timezoneHelpTownDiffers', { zone: zoneWords(townZoneDiffers) })
+                : t('settings.locationPage.timezoneHelp')}
             </FieldHint>
           )}
         </div>

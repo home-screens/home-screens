@@ -4,7 +4,7 @@ import { useMemo } from 'react';
 import Combobox from '@/components/ui/Combobox';
 import { listTimezoneValues, timezoneLabel } from '@/lib/timezone';
 import type { ComboboxOption } from '@/lib/combobox-filter';
-import { useTranslate } from '@/i18n';
+import { useLocale, useTranslate } from '@/i18n';
 
 interface TimezoneSelectProps {
   value: string;
@@ -23,25 +23,26 @@ interface TimezoneSelectProps {
 }
 
 /**
- * Timezone picker over the generic Combobox: each zone by `timezoneLabel`,
- * with the IANA id riding as the description so search matches "kolkata" as
- * well as "mumbai".
+ * Timezone picker over the generic Combobox: each zone by `timezoneLabel` in
+ * the editor's language, with the IANA id riding as the description so search
+ * matches "kolkata" as well as "mumbai", and "sydney" as well as "sídney".
  */
 export default function TimezoneSelect({
   value, onChange, defaultOptionLabel, ariaLabel, id, ariaDescribedBy, inputClassName,
 }: TimezoneSelectProps) {
   const t = useTranslate('editor');
+  const locale = useLocale();
   const options = useMemo<ComboboxOption[]>(
     () => [
       { value: '', label: defaultOptionLabel, pinned: true },
       ...listTimezoneValues().map((zone): ComboboxOption => ({
         value: zone,
-        label: timezoneLabel(zone),
+        label: timezoneLabel(zone, locale),
         // Zone-less ids like "UTC" would render as "UTC (UTC)" when closed.
         description: zone.includes('/') ? zone : undefined,
       })),
     ],
-    [defaultOptionLabel],
+    [defaultOptionLabel, locale],
   );
 
   return (

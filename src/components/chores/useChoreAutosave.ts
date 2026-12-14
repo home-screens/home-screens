@@ -4,7 +4,8 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { useDebouncedSave } from '@/hooks/useDebouncedSave';
 import { editorFetch, isSessionExpired } from '@/lib/editor-fetch';
 import { ChoreSession, type ChoreSnapshot } from '@/lib/chore-client';
-import { requestFailureText } from '@/lib/hub-request';
+import { refusalSentence, requestFailureText } from '@/lib/hub-request';
+import type { TranslateFn } from '@/i18n/types';
 import type { ChoreDefinition } from '@/types/config';
 
 /** How often a chore save that failed is sent again. */
@@ -29,8 +30,12 @@ export interface ChoreAutosaveOptions {
   enabled?: boolean;
   /** Send a pending save when the surface unmounts. Default false. */
   flushOnUnmount?: boolean;
-  /** This surface's words for a failed save: a refusal without a sentence of its own, and a hub out of reach. */
-  words: { refused: string; unreachable: string };
+  /**
+   * The `core` dictionary, for a failed save's words: the family's own
+   * sentence for a refusal the hub named (it cannot save anything), the
+   * route's sentence for any other, and a hub out of reach as that.
+   */
+  tCore: TranslateFn;
 }
 
 /**
@@ -54,13 +59,13 @@ export interface ChoreAutosaveOptions {
 export function useChoreAutosave(
   chores: ChoreDefinition[],
   surface: ChoreAutosaveSurface,
-  { initial, enabled = true, flushOnUnmount = false, words }: ChoreAutosaveOptions,
+  { initial, enabled = true, flushOnUnmount = false, tCore }: ChoreAutosaveOptions,
 ) {
   // Read when an answer lands, so the surface's latest words and state are used.
   const surfaceRef = useRef(surface);
   surfaceRef.current = surface;
-  const wordsRef = useRef(words);
-  wordsRef.current = words;
+  const tCoreRef = useRef(tCore);
+  tCoreRef.current = tCore;
   const [session] = useState(() => new ChoreSession(editorFetch, initial));
   // The list the hub holds, as this surface last received or saved it. The
   // list on screen differing from it is an edit not yet saved.
@@ -96,7 +101,7 @@ export function useChoreAutosave(
     flushOnUnmount,
     save: async () => {
       if (chores === savedRef.current) return;
-      const outcome = await session.save(chores, chores.length === 0, wordsRef.current.refused);
+      const outcome = await session.save(chores, chores.length === 0, tCoreRef.current('refusals.saveFailed'));
       if (outcome.kind === 'conflict') {
         adopt(outcome.snapshot);
         setUnsaved(false);
@@ -113,7 +118,9 @@ export function useChoreAutosave(
     onError: (err) => {
       if (isSessionExpired(err)) return;
       setUnsaved(true);
-      surfaceRef.current.failed(requestFailureText(err, { unreachable: wordsRef.current.unreachable, fallback: wordsRef.current.refused }));
+      const t = tCoreRef.current;
+      surfaceRef.current.failed(refusalSentence(err, t)
+        ?? requestFailureText(err, { unreachable: t('refusals.hubUnreachable'), fallback: t('refusals.saveFailed') }));
     },
   });
 

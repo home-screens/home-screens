@@ -2,6 +2,7 @@ import type { ChoreCompletion, ChoreDefinition, ChoreGrab, ChoreSettings, ChoreT
 import { readChoreSettings, type BonusRefusal } from './chore-bonus';
 import { choreGrabUrl, choreToggleUrl } from './fetch-keys';
 import { readJson } from './hub-request';
+import { refusalFromBody, type RefusalError } from './refusal';
 import { choresDataUrl } from './fetch-keys';
 import { RevisionSession } from './revision-session';
 
@@ -93,9 +94,11 @@ export type ChoreWriteOutcome =
    * Nothing was saved: the hub could not be reached, answered with an error,
    * or with a body no screen can show. `error` is what the fetcher threw, so
    * the phone can tell an expired session (already on its way to sign-in)
-   * from a hub out of reach.
+   * from a hub out of reach. `hubRefusal` is the refusal the hub named, when
+   * it named one (it cannot save anything), for the surface to say in the
+   * family's words.
    */
-  | { ok: false; refused: false; refusal?: undefined; memberId?: undefined; error?: unknown };
+  | { ok: false; refused: false; refusal?: undefined; memberId?: undefined; error?: unknown; hubRefusal?: RefusalError };
 
 /** A write to the lists besides a tick: grab or let go, "not today" for some people, put a bonus chore back. */
 export type ChoreMarksWrite =
@@ -123,7 +126,10 @@ async function sendChoreWrite(fetcher: ChoreFetch, url: string, body: unknown): 
       return { ok: false, refused: true, refusal: json?.reason, memberId: json?.memberId, marks: choreMarksOf(json) };
     }
     const marks = res.ok ? choreMarksOf(json) : null;
-    if (!marks) return { ok: false, refused: false };
+    if (!marks) {
+      const hubRefusal = res.ok ? null : refusalFromBody(json, res.status, '');
+      return hubRefusal ? { ok: false, refused: false, hubRefusal } : { ok: false, refused: false };
+    }
     return { ok: true, changed: json?.changed !== false, answer: { ...json, ...marks } as ChoreToggleResponse };
   } catch (error) {
     return { ok: false, refused: false, error };

@@ -4,8 +4,10 @@ import { useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { ChevronDown, ChevronRight } from 'lucide-react';
 import { useEditorStore } from '@/stores/editor-store';
-import { useTranslate, revalidateLoaderCache, resolveShippedLocale } from '@/i18n';
+import { useTranslate, revalidateLoaderCache, resolveShippedLocale, lookupKey } from '@/i18n';
+import { loadNamespace } from '@/i18n/loader';
 import { LOCALES, DEFAULT_LOCALE } from '@/i18n/manifest';
+import { NEW_SCREEN_NAME_KEY } from '@/lib/first-screen-name';
 import { reloadPluginTranslations, clearActiveLocaleCache } from '@/lib/plugin-loader';
 import { SettingsSectionHeading } from '@/components/editor/settings/shared/SettingsPanel';
 import { SETTINGS_INPUT_CLASS } from '@/components/ui/input-classes';
@@ -29,7 +31,7 @@ import FieldHint from '@/components/ui/FieldHint';
 export default function LanguageFields() {
   const t = useTranslate('editor');
   const router = useRouter();
-  const { config, updateSettings, saveConfig } = useEditorStore();
+  const { config, updateSettings, setLocale, saveConfig } = useEditorStore();
   const settings = config?.settings;
   // The language the editor is actually in: a locale that is not shipped (from an imported layout) shows as the one it falls back to, not the list's first entry.
   const currentLocale = resolveShippedLocale(settings?.locale ?? DEFAULT_LOCALE);
@@ -53,11 +55,15 @@ export default function LanguageFields() {
   const [advancedOpen, setAdvancedOpen] = useState(currentFormattingLocale !== '');
 
   async function handleLocaleChange(next: string) {
-    updateSettings({ locale: next });
+    // A new hub names its first screen before anyone picks a language. Until
+    // someone renames it, it takes the new language's name for it too; `t`
+    // still reads the language being left.
+    const nextName = await firstScreenNameIn(next);
+    setLocale(next, nextName ? { previousName: t(NEW_SCREEN_NAME_KEY, { number: 1 }), nextName } : undefined);
     // Persist immediately rather than relying on the parent settings
     // page's debounced auto-save. The parent's auto-save only watches
-    // its own local React state; direct `updateSettings(...)` calls on
-    // the store bypass it, so we must explicitly flush. `await` matters:
+    // its own local React state; direct store calls bypass it, so we
+    // must explicitly flush. `await` matters:
     // `router.refresh()` below re-fetches server-side config, and a
     // refresh that lands before the save would render stale data and
     // make the picker appear not to save.
@@ -182,4 +188,11 @@ export default function LanguageFields() {
       </div>
     </>
   );
+}
+
+/** What a language calls a hub's first screen, or null when its words cannot be read. */
+async function firstScreenNameIn(locale: string): Promise<string | null> {
+  const tag = resolveShippedLocale(locale);
+  const dictionary = await loadNamespace(tag, 'editor');
+  return lookupKey(dictionary, NEW_SCREEN_NAME_KEY, { number: 1 }, tag) ?? null;
 }

@@ -42,14 +42,36 @@ describe('the "set up the other Pi" sentence', () => {
     expect(parts.filter((p) => 'name' in p && p.name === 'label')).toHaveLength(1);
   });
 
-  it('carries both slots in every shipped locale', () => {
+  it('carries both slots in every shipped locale, for a hub with a screen and one without', () => {
     for (const locale of Object.keys(LOCALES)) {
       const dict = loadDict(locale, 'editor') as { settings: { displaysIndex: Record<string, string> } };
-      const template = dict.settings.displaysIndex.emptyBullet2;
-      const parts = splitPlaceholders(template, ['command', 'label']);
-      expect(parts.filter((p) => 'name' in p).map((p) => ('name' in p ? p.name : '')).sort(), locale)
-        .toEqual(['command', 'label']);
+      for (const key of ['emptyBullet2', 'emptyBullet2NoHubScreen']) {
+        const template = dict.settings.displaysIndex[key];
+        const parts = splitPlaceholders(template, ['command', 'label']);
+        expect(parts.filter((p) => 'name' in p).map((p) => ('name' in p ? p.name : '')).sort(), `${locale} ${key}`)
+          .toEqual(['command', 'label']);
+      }
     }
+  });
+
+  it('calls a hub with no screen of its own neither "this Pi" nor "the other Pi"', () => {
+    const di = en.settings.displaysIndex;
+    for (const text of [
+      di.emptyParagraphPart1,
+      di.otherPiSummaryNoHubScreen,
+      di.otherPiHubNoHubScreen,
+      di.emptyBullet2NoHubScreen,
+      en.settings.perDisplayPage.identity.dangerZoneMainHelpNoHubScreen,
+      // Shown on every hub, so it names the hub rather than its computer.
+      en.backgroundPicker.missing.note,
+    ]) {
+      expect(text).not.toMatch(/this Pi|other (Raspberry )?Pi|Pi you have/);
+    }
+  });
+
+  it('calls the display a home adds to its first one another, not its first', () => {
+    // What the home has already counts as one display, so the one added is the second.
+    expect(en.settings.displaysIndex.emptyParagraphPart1).not.toMatch(/\bfirst\b/);
   });
 });
 

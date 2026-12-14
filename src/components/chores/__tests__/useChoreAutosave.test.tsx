@@ -22,7 +22,13 @@ function reply(status: number, body: unknown): Response {
   return { ok: status >= 200 && status < 300, status, json: async () => body } as Response;
 }
 
-const WORDS = { refused: 'Could not save.', unreachable: 'The hub is out of reach.' };
+/** The `core` dictionary in miniature: a failed save, a hub out of reach, and one refusal the hub names. */
+const CORE: Record<string, string> = {
+  'refusals.saveFailed': 'Could not save.',
+  'refusals.hubUnreachable': 'The hub is out of reach.',
+  'refusals.storage.cannotWrite': 'Home Screens cannot save anything right now.',
+};
+const tCore = (key: string) => CORE[key] ?? key;
 
 /** Every PUT's body, and a hub whose answers are scripted per call. */
 let puts: Array<{ chores: ChoreDefinition[]; force: boolean; revision: string | null }>;
@@ -63,7 +69,7 @@ async function debounce() {
 
 function mount(initial: ChoreSnapshot) {
   return renderHook(
-    ({ chores }: { chores: ChoreDefinition[] }) => useChoreAutosave(chores, surface, { initial, words: WORDS }),
+    ({ chores }: { chores: ChoreDefinition[] }) => useChoreAutosave(chores, surface, { initial, tCore }),
     { initialProps: { chores: initial.chores } },
   );
 }
@@ -91,11 +97,18 @@ describe('useChoreAutosave', () => {
     expect(surface.failed).toHaveBeenLastCalledWith('Could not save.');
     expect(surface.saved).not.toHaveBeenCalled();
 
+    // A hub that cannot save anything says so in the family's words, not the hub's English.
+    answers.push(() => reply(507, { error: 'Nothing can be saved.', code: 'storage.cannotWrite' }));
+    await act(async () => { vi.advanceTimersByTime(CHORE_SAVE_RETRY_MS); });
+    await debounce();
+    expect(puts).toHaveLength(3);
+    expect(surface.failed).toHaveBeenLastCalledWith('Home Screens cannot save anything right now.');
+
     // Back on the network: sent at once, and this time it lands.
     await act(async () => { window.dispatchEvent(new Event('online')); });
     await debounce();
-    expect(puts).toHaveLength(3);
-    expect(puts[2].chores.map((c) => c.id)).toEqual(['dishes', 'bins']);
+    expect(puts).toHaveLength(4);
+    expect(puts[3].chores.map((c) => c.id)).toEqual(['dishes', 'bins']);
     expect(surface.saved).toHaveBeenCalledTimes(1);
     expect(result.current.unsaved).toBe(false);
     expect(result.current.clean()).toBe(true);
@@ -103,7 +116,7 @@ describe('useChoreAutosave', () => {
     // Landed: the timer sends nothing more.
     await act(async () => { vi.advanceTimersByTime(CHORE_SAVE_RETRY_MS * 2); });
     await debounce();
-    expect(puts).toHaveLength(3);
+    expect(puts).toHaveLength(4);
   });
 
   it('never sends an adopted list back, and forces only an empty list that was edited to empty', async () => {

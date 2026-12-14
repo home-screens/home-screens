@@ -2,6 +2,7 @@ import type { DisplayNodeSettings } from '@/types/config';
 import { COALESCE_KEYS } from '@/stores/editor-save';
 import { pruneCalendarSourceRefs } from '@/lib/calendar-source-refs';
 import { applyTouchChanges, type TouchChange } from '@/lib/touch-all';
+import { renameUntouchedFirstScreen } from '@/lib/first-screen-name';
 import type { MutateConfig, SettingsActions } from './types';
 
 /**
@@ -18,6 +19,13 @@ export function createSettingsSlice(mutateConfig: MutateConfig): SettingsActions
       mutateConfig((config) => {
         const next = { ...config, settings: { ...config.settings, ...settings } };
         return { config: pruneCalendarSourceRefs(next, config.settings.calendar) };
+      }, { coalesce: COALESCE_KEYS.settings });
+    },
+
+    setLocale: (locale, firstScreen) => {
+      mutateConfig((config) => {
+        const next = { ...config, settings: { ...config.settings, locale } };
+        return { config: firstScreen ? renameUntouchedFirstScreen(next, firstScreen.previousName, firstScreen.nextName) : next };
       }, { coalesce: COALESCE_KEYS.settings });
     },
 

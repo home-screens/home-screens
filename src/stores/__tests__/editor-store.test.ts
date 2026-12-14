@@ -807,6 +807,42 @@ describe('editor store', () => {
     });
   });
 
+  describe('setLocale', () => {
+    it('names the first screen in the new language in the same undo step', () => {
+      const store = useEditorStore;
+      store.setState({ config: makeConfig({ screens: [{ id: 'default', name: 'Screen 1', backgroundImage: '', modules: [] }] }) });
+
+      store.getState().setLocale('de-DE', { previousName: 'Screen 1', nextName: 'Bildschirm 1' });
+
+      expect(store.getState().config!.settings.locale).toBe('de-DE');
+      expect(store.getState().config!.screens[0].name).toBe('Bildschirm 1');
+      store.getState().undo();
+      expect(store.getState().config!.settings.locale).toBeUndefined();
+      expect(store.getState().config!.screens[0].name).toBe('Screen 1');
+    });
+
+    it('leaves a renamed first screen alone', () => {
+      const store = useEditorStore;
+      store.setState({ config: makeConfig({ screens: [{ id: 'default', name: 'Kitchen', backgroundImage: '', modules: [] }] }) });
+
+      store.getState().setLocale('fr-FR', { previousName: 'Screen 1', nextName: 'Écran 1' });
+
+      expect(store.getState().config!.screens[0].name).toBe('Kitchen');
+    });
+  });
+
+  describe('addModule words', () => {
+    it("writes a new module's words in the language of the dictionary it is given", () => {
+      const store = useEditorStore;
+      store.setState({ config: makeConfig() });
+      const t = (key: string) => (key === 'configSections.greeting.defaultName' ? 'Freund' : key);
+
+      store.getState().addModule('screen-1', 'greeting', undefined, t);
+
+      expect(store.getState().config!.screens[0].modules[0].config.name).toBe('Freund');
+    });
+  });
+
   describe('importConfig', () => {
     it('imports valid config JSON', () => {
       const store = useEditorStore;

@@ -13,7 +13,17 @@ import {
 } from '@/lib/templates';
 import type { TemplateMeta } from '@/lib/templates';
 import { getAllModuleDefinitions } from '@/lib/module-registry';
+import { LOCALES } from '@/i18n/manifest';
+import { lookupKey } from '@/i18n/fallback';
+import type { Dictionary } from '@/i18n/types';
+import { loadDict } from '@/i18n/__tests__/helpers/dict';
 import editorWords from '@/translations/en-US/editor.json';
+
+/** The editor dictionary of one locale, as the template picker reads it. */
+function editorTranslator(locale: string) {
+  const dict = loadDict(locale, 'editor') as Dictionary;
+  return (key: string, vars?: Record<string, string | number>) => lookupKey(dict, key, vars, locale) ?? key;
+}
 
 // ---------------------------------------------------------------------------
 // getDisplayOrientation
@@ -60,6 +70,8 @@ describe('loadTemplate', () => {
     screens: [],
   };
 
+  const t = (key: string) => `<${key}>`;
+
   beforeEach(() => {
     vi.restoreAllMocks();
   });
@@ -67,7 +79,7 @@ describe('loadTemplate', () => {
   it('selects portrait filename when orientation is portrait', async () => {
     mockFetch(fakeLayoutExport);
 
-    await loadTemplate(template, 'portrait');
+    await loadTemplate(template, 'portrait', t);
 
     expect(global.fetch).toHaveBeenCalledWith('/templates/test-portrait.json', expect.objectContaining({ signal: expect.any(AbortSignal) }));
   });
@@ -75,23 +87,30 @@ describe('loadTemplate', () => {
   it('selects landscape filename when orientation is landscape', async () => {
     mockFetch(fakeLayoutExport);
 
-    await loadTemplate(template, 'landscape');
+    await loadTemplate(template, 'landscape', t);
 
     expect(global.fetch).toHaveBeenCalledWith('/templates/test-landscape.json', expect.objectContaining({ signal: expect.any(AbortSignal) }));
   });
 
-  it('returns parsed JSON on success', async () => {
+  it('returns the layout in the household\'s words', async () => {
     mockFetch(fakeLayoutExport);
 
-    const result = await loadTemplate(template, 'portrait');
+    const result = await loadTemplate(template, 'portrait', t);
 
-    expect(result).toEqual(fakeLayoutExport);
+    expect(result).toEqual({
+      ...fakeLayoutExport,
+      metadata: {
+        ...fakeLayoutExport.metadata,
+        name: '<templatePicker.templates.test-template.name>',
+        description: '<templatePicker.templates.test-template.description>',
+      },
+    });
   });
 
   it('throws on fetch failure with status code in message', async () => {
     mockFetchError(404);
 
-    await expect(loadTemplate(template, 'portrait')).rejects.toThrow(
+    await expect(loadTemplate(template, 'portrait', t)).rejects.toThrow(
       'Failed to load template: 404',
     );
   });
@@ -99,7 +118,7 @@ describe('loadTemplate', () => {
   it('throws on fetch failure with 500 status', async () => {
     mockFetchError(500);
 
-    await expect(loadTemplate(template, 'landscape')).rejects.toThrow(
+    await expect(loadTemplate(template, 'landscape', t)).rejects.toThrow(
       'Failed to load template: 500',
     );
   });
@@ -248,6 +267,147 @@ describe('bundled template files', () => {
       const { config } = migrateUp(synthetic);
       expect(config.screens, `${filename} is behind the current schema`).toEqual(layout.screens);
       expect(JSON.stringify(layout), `${filename} still uses the retired news feedUrl`).not.toContain('"feedUrl"');
+    }
+  });
+});
+
+// ---------------------------------------------------------------------------
+// Template words: what a household reads of a template is in its language
+// ---------------------------------------------------------------------------
+describe('template words', () => {
+  const TEMPLATES_DIR = path.join(__dirname, '..', '..', '..', 'public', 'templates');
+
+  async function readTemplate(filename: string): Promise<LayoutExport> {
+    return JSON.parse(await fs.readFile(path.join(TEMPLATES_DIR, filename), 'utf-8'));
+  }
+
+  const variants = TEMPLATE_CATALOG.flatMap((template) =>
+    [template.portrait, template.landscape].map((filename) => ({ template, filename })),
+  );
+
+  /** A template file as the picker hands it to the import window, said with `t`. */
+  async function picked(template: TemplateMeta, filename: string, t: (key: string) => string): Promise<LayoutExport> {
+    mockFetch(await readTemplate(filename));
+    return loadTemplate(template, filename === template.landscape ? 'landscape' : 'portrait', t);
+  }
+
+  /** Every string in a layout, with the path that leads to it. */
+  function stringLeaves(value: unknown, at: string, out: Array<[string, string]> = []): Array<[string, string]> {
+    if (typeof value === 'string') out.push([at, value]);
+    else if (Array.isArray(value)) value.forEach((v, i) => stringLeaves(v, `${at}.${i}`, out));
+    else if (value && typeof value === 'object') {
+      for (const [k, v] of Object.entries(value)) stringLeaves(v, at ? `${at}.${k}` : k, out);
+    }
+    return out;
+  }
+
+  /** Settings whose values nobody reads as words: ids, colours, choices, addresses and dates. */
+  const MACHINE_VALUE = [
+    /^$/,
+    /^[a-z0-9]+([-_][a-z0-9]+)*$/,
+    /^#[0-9a-f]{3,8}$/i,
+    /^rgba?\(/,
+    /^https?:\/\//,
+    /^\d{4}-\d{2}-\d{2}/,
+  ];
+
+  /** Settings that hold letters but are not words to translate, each with its reason. */
+  const NOT_WORDS: Array<[RegExp, string]> = [
+    [/\.config\.dateFormat$/, 'a date pattern the clock fills in the household\'s language'],
+    [/\.config\.symbols$/, 'stock symbols'],
+    [/\.config\.ids$/, 'coin ids the price service knows'],
+    [/\.config\.feeds\.\d+\.label$/, 'the news source\'s own name'],
+  ];
+
+  it('leaves no word in any template untranslated', async () => {
+    // Localized with a translator that marks what it said, every string left
+    // unmarked must be a value nobody reads. A new greeting, note or title in
+    // a template file fails here until its catalog entry lists it in `words`.
+    const marked = (key: string) => `⟦${key}⟧`;
+    const offenders: string[] = [];
+    for (const { template, filename } of variants) {
+      const layout = await picked(template, filename, marked);
+      for (const [at, value] of stringLeaves(layout, '')) {
+        if (value.startsWith('⟦')) continue;
+        if (MACHINE_VALUE.some((r) => r.test(value))) continue;
+        if (NOT_WORDS.some(([r]) => r.test(at))) continue;
+        offenders.push(`${filename} ${at}: "${value}"`);
+      }
+    }
+    expect(offenders).toEqual([]);
+  });
+
+  it('names only settings each template really has', async () => {
+    // A word listed for a module the template no longer carries is a stale entry.
+    for (const { template, filename } of variants) {
+      const layout = await readTemplate(filename);
+      const modules = layout.screens.flatMap((s) => s.modules);
+      for (const word of template.words ?? []) {
+        const owner = modules.find((m) => m.type === word.module);
+        expect(owner, `${filename}: no ${word.module} module`).toBeTruthy();
+        expect(typeof owner!.config[word.field], `${filename}: ${word.module}.${word.field}`).toBe('string');
+      }
+    }
+  });
+
+  it('is one screen per template, named after the template', async () => {
+    for (const { filename } of variants) {
+      expect((await readTemplate(filename)).screens, filename).toHaveLength(1);
+    }
+  });
+
+  it.each(Object.keys(LOCALES))('says every template in %s', async (locale) => {
+    const t = editorTranslator(locale);
+    const dict = loadDict(locale, 'editor') as Dictionary;
+    const say = (key: string) => {
+      const value = lookupKey(dict, key, undefined, locale);
+      expect(value?.trim(), `${locale} editor ${key}`).toBeTruthy();
+      return value!;
+    };
+    for (const { template, filename } of variants) {
+      const layout = await picked(template, filename, t);
+      const base = `templatePicker.templates.${template.id}`;
+      expect(layout.metadata.name, filename).toBe(say(`${base}.name`));
+      expect(layout.metadata.description, filename).toBe(say(`${base}.description`));
+      for (const screen of layout.screens) {
+        expect(screen.name, filename).toBe(say(`${base}.name`));
+        for (const word of template.words ?? []) {
+          for (const m of screen.modules.filter((mod) => mod.type === word.module)) {
+            expect(m.config[word.field], `${filename} ${word.module}.${word.field}`).toBe(say(word.key));
+          }
+        }
+      }
+    }
+  });
+
+  it('greets a German family as "Familie" on a screen called "Familien-Übersicht"', async () => {
+    const template = TEMPLATE_CATALOG.find((t) => t.id === 'family-dashboard')!;
+    const layout = await picked(template, template.portrait, editorTranslator('de-DE'));
+    expect(layout.screens[0].name).toBe('Familien-Übersicht');
+    expect(layout.screens[0].modules.find((m) => m.type === 'greeting')!.config.name).toBe('Familie');
+  });
+
+  it('changes nothing but the words', async () => {
+    for (const { template, filename } of variants) {
+      const original = await readTemplate(filename);
+      mockFetch(original);
+      const layout = await loadTemplate(template, filename === template.landscape ? 'landscape' : 'portrait', editorTranslator('fr-FR'));
+      const written = new Set([
+        'metadata.name', 'metadata.description',
+        ...layout.screens.map((_, i) => `screens.${i}.name`),
+      ]);
+      layout.screens.forEach((screen, i) => screen.modules.forEach((m, j) => {
+        for (const word of template.words ?? []) {
+          if (word.module === m.type) written.add(`screens.${i}.modules.${j}.config.${word.field}`);
+        }
+      }));
+      const before = new Map(stringLeaves(original, ''));
+      for (const [at, value] of stringLeaves(layout, '')) {
+        if (!written.has(at)) expect(value, `${filename} ${at}`).toBe(before.get(at));
+      }
+      expect(stringLeaves(layout, '').length, filename).toBe(before.size);
+      // The fetched copy itself is left as it came.
+      expect(JSON.stringify(original), filename).toBe(JSON.stringify(await readTemplate(filename)));
     }
   });
 });

@@ -55,7 +55,7 @@ export default function ScreenSettingsSection() {
     return getActiveScreens(config, selectedDisplayId).find((s) => s.id === selectedScreenId) ?? null;
   }, [config, selectedDisplayId, selectedScreenId]);
 
-  // Whether this screen is on the wall this minute, by the wall's own clock
+  // Whether this screen is in the wall's rotation this minute, by the wall's own clock
   // and the profile it is showing, so a weekend-only screen opened on a
   // Wednesday says so instead of leaving the family to find out.
   const now = useWallClock(useEditorHouseholdTimezone());

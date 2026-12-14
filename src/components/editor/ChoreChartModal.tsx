@@ -1023,7 +1023,7 @@ export default function ChoreChartModal({
     failed: setSaveError,
   }, {
     enabled: loaded,
-    words: { refused: tCore('refusals.saveFailed'), unreachable: tCore('refusals.hubUnreachable') },
+    tCore,
   });
   const [showAddChore, setShowAddChore] = useState(false);
   const [editingChoreId, setEditingChoreId] = useState<string | null>(null);

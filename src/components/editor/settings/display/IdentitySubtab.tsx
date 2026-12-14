@@ -37,6 +37,9 @@ export default function IdentitySubtab({ display }: IdentitySubtabProps) {
   const tCore = useTranslate('core');
   const router = useRouter();
   const { updateDisplay, removeDisplay, saveConfig } = useEditorStore();
+  // The main display is the hub's own screen only where the hub has one; a
+  // container or a hub with no screen plugged in just started with it.
+  const hubHasScreen = useEditorStore((s) => s.hostCapabilities.hubScreen);
   const [name, setName] = useState(display.name);
   const [saving, setSaving] = useState(false);
   const isMain = isMainDisplay(display.id);
@@ -130,7 +133,7 @@ export default function IdentitySubtab({ display }: IdentitySubtabProps) {
         }
       >
         {isMain
-          ? t('settings.perDisplayPage.identity.dangerZoneMainHelp')
+          ? t(hubHasScreen ? 'settings.perDisplayPage.identity.dangerZoneMainHelp' : 'settings.perDisplayPage.identity.dangerZoneMainHelpNoHubScreen')
           : t('settings.perDisplayPage.identity.dangerZoneRemovableHelp')}
       </Notice>
     </>

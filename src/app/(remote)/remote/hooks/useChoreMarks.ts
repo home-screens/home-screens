@@ -9,6 +9,7 @@ import { planChoreToggle } from '@/lib/chore-toggle';
 import { countsSinceReset, resetViewDay, type BonusMarks, type BonusRefusal } from '@/lib/chore-bonus';
 import { completionKey } from '@/lib/chore-assignments';
 import { usePolledFetch } from '@/hooks/usePolledFetch';
+import type { RefusalError } from '@/lib/refusal';
 
 /** How often the phone and the kids' page read the chores. */
 export const CHORES_POLL_MS = 15_000;
@@ -43,8 +44,11 @@ export interface ChoresReadAnswer extends Partial<ChoreMarks> {
 }
 
 export interface ChoreMarksWords {
-  /** Under the row: a write that did not save. */
-  failed: string;
+  /**
+   * Under the row: a write that did not save. `hubRefusal` is the refusal the
+   * hub named, when it named one (it cannot save anything right now).
+   */
+  failed: (hubRefusal?: RefusalError) => string;
   /** Under the row: what a refusal means, or null to say nothing (the lists it carries say it on their own). */
   refusal: (refused: { reason: BonusRefusal; memberId?: string }) => string | null;
   /** What the grown-up code is for, when unticking this row needs it. */
@@ -170,7 +174,7 @@ export function useChoreMarks<Before = unknown>(options: UseChoreMarksOptions<Be
 
   const sayRefusal = useCallback((row: ChoreRowRef, outcome: ChoreWriteOutcome & { ok: false; refused: true }) => {
     const { words } = optionsRef.current;
-    const text = outcome.refusal ? words.refusal({ reason: outcome.refusal, memberId: outcome.memberId }) : words.failed;
+    const text = outcome.refusal ? words.refusal({ reason: outcome.refusal, memberId: outcome.memberId }) : words.failed();
     if (text) setRowNotice({ ...row, text });
   }, []);
 
@@ -217,7 +221,7 @@ export function useChoreMarks<Before = unknown>(options: UseChoreMarksOptions<Be
       // with no network, stayed looking done) and then quietly was not.
       restore(plan.completions, before);
       // Nobody gave the grown-up code: the tick stays on, and nothing failed.
-      if (!isSessionExpired(outcome.error) && !isGrownUpCancelled(outcome.error)) setRowNotice({ ...row, text: optionsRef.current.words.failed });
+      if (!isSessionExpired(outcome.error) && !isGrownUpCancelled(outcome.error)) setRowNotice({ ...row, text: optionsRef.current.words.failed(outcome.hubRefusal) });
     }
     setRowBusy(key, false);
     return outcome;
@@ -239,7 +243,7 @@ export function useChoreMarks<Before = unknown>(options: UseChoreMarksOptions<Be
       if (outcome.marks) applyMarks(outcome.marks);
       sayRefusal(row, outcome);
     } else if (outcome.refused || !isSessionExpired(outcome.error)) {
-      optionsRef.current.onWarning(optionsRef.current.words.failed);
+      optionsRef.current.onWarning(optionsRef.current.words.failed(outcome.refused ? undefined : outcome.hubRefusal));
     }
     setRowBusy(key, false);
     return outcome;

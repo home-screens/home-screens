@@ -4,6 +4,7 @@ import { useTranslate } from '@/i18n';
 import type { TranslateFn } from '@/i18n';
 import { useEditorStore } from '@/stores/editor-store';
 import { placeText, settingsPlaceText, type DefaultPageId } from '@/lib/settings-route';
+import { isOneWallHome } from '@/lib/one-wall-home';
 
 /**
  * Docs target for each Defaults page's "Learn more" link. A page with no
@@ -62,9 +63,9 @@ export interface DefaultsPageHeader {
  * than its nav row: "Screen defaults", which has to distinguish itself from
  * the per-display screen settings it seeds.
  *
- * A home with one wall (no `config.displays`, the default) has nothing these
- * values could be the default of, so it is never told about defaults: the
- * breadcrumb is "Settings > Screen" and the heading is the page's own name.
+ * A home with one wall (`isOneWallHome`) has nothing these values could be
+ * the default of, so it is never told about defaults: the breadcrumb is
+ * "Settings > Screen" and the heading is the page's own name.
  */
 export function useDefaultsPageHeader(
   page: DefaultPageId,
@@ -73,7 +74,7 @@ export function useDefaultsPageHeader(
   const t = useTranslate('editor');
   const tCore = useTranslate('core');
   const label = tCore(`settingsPages.${page}`);
-  const isMultiDisplay = useEditorStore((s) => (s.config?.displays?.length ?? 0) > 0);
+  const isMultiDisplay = useEditorStore((s) => !isOneWallHome(s.config?.displays));
   return {
     breadcrumb: isMultiDisplay ? defaultsPlaceText(t, tCore, page) : settingsPlaceText(tCore, page),
     heading: isMultiDisplay ? headingOverride ?? label : label,

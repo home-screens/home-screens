@@ -3,7 +3,8 @@
 /**
  * A new install starts on °F and mph. A home's first town brings its
  * country's units with it and says so; a home that already has a town keeps
- * the units it chose, and a lookup that names no country changes nothing.
+ * the units it chose (`LocationSection.laterTown.test.tsx` covers what it is
+ * offered instead), and a lookup that names no country changes nothing.
  */
 
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';

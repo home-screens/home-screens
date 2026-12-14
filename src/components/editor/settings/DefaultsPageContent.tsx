@@ -34,6 +34,7 @@ import {
 } from '@/lib/settings-form';
 import type { UpdateSettingsGroup } from '@/hooks/useSettingsAutosave';
 import type { ScreenConfiguration } from '@/types/config';
+import { isOneWallHome } from '@/lib/one-wall-home';
 
 interface DefaultsPageContentProps {
   page: DefaultPageId;
@@ -232,7 +233,7 @@ export default function DefaultsPageContent({
       {chrome ? (
         <DefaultsPageShell
           {...header}
-          description={t((config?.displays?.length ?? 0) > 0 ? chrome.descriptionKey : chrome.oneWallDescriptionKey ?? chrome.descriptionKey)}
+          description={t(isOneWallHome(config?.displays) ? chrome.oneWallDescriptionKey ?? chrome.descriptionKey : chrome.descriptionKey)}
           savesAutomatically={chrome.savesAutomatically}
         >
           {PAGE_CONTENT[page]}

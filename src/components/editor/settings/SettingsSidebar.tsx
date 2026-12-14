@@ -80,6 +80,7 @@ import {
   type SettingsFieldVisibilityContext,
 } from '@/lib/settings-search-index';
 import type { DisplayNode } from '@/types/config';
+import { isOneWallHome } from '@/lib/one-wall-home';
 
 /**
  * The settings sidebar.
@@ -214,7 +215,7 @@ function statusDotTone(lastSeen: number | null): 'success' | 'warning' | 'neutra
 export default function SettingsSidebar({ onAddDisplay }: SettingsSidebarProps) {
   const { config } = useEditorStore();
   const displays = useMemo(() => config?.displays ?? [], [config?.displays]);
-  const isMultiDisplay = displays.length > 0;
+  const isMultiDisplay = !isOneWallHome(displays);
 
   const t = useTranslate('editor');
   const tCore = useTranslate('core');

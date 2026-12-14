@@ -21,7 +21,7 @@ export function MemberFace({ member, size, initialsSize, color }: { member: Face
 interface PersonChipProps extends Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'children'> {
   member: ChipPerson;
   selected: boolean;
-  /** Drawn in place of the person's own icon or initials (the dashed ring of "Nobody"). */
+  /** Drawn in place of the person's own icon or initials (the dashed ring of "Someone"). */
   face?: ReactNode;
   /** After the name: a ticket balance, the tick for a finished day. */
   trailing?: ReactNode;

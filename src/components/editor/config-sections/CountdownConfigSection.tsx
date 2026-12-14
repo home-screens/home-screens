@@ -24,9 +24,11 @@ import {
   carryHolidayPicture,
   daysBeforeFromInput,
   fillsAllYear,
+  pictureCanFillScreen,
   pictureChosen,
   pictureRemoved,
   pictureWindowDays,
+  placedPicture,
   slidersMatter,
   withYearly,
 } from '@/components/editor/countdown-picture-rules';
@@ -69,6 +71,9 @@ export function CountdownConfigSection({ mod, screenId }: { mod: ModuleInstance;
   const { config: c, set } = useModuleConfig<CountdownConfig>(mod, screenId);
   const events = c.events ?? [];
   const view = c.view ?? 'all';
+  // What the panel shows for an event's picture is where the wall puts it.
+  const canFillScreen = pictureCanFillScreen(mod);
+  const placed = (ev: CountdownEvent) => placedPicture(ev, canFillScreen);
 
   const VIEWS: { value: CountdownView; label: string }[] = [
     { value: 'all', label: t('configSections.countdown.viewAll') },
@@ -256,18 +261,21 @@ export function CountdownConfigSection({ mod, screenId }: { mod: ModuleInstance;
               />
               {ev.backgroundImage && (
                 <>
+                  {/* Off and fixed while the countdown is on every screen; the saved choice comes back with one screen. */}
                   <Toggle
                     label={t('configSections.countdown.pictureFullscreen')}
-                    checked={ev.backgroundFullscreen !== false}
-                    description={t('configSections.countdown.pictureFullscreenHelp')}
+                    checked={placed(ev).backgroundFullscreen !== false}
+                    disabled={!canFillScreen}
+                    description={t(canFillScreen ? 'configSections.countdown.pictureFullscreenHelp' : 'configSections.countdown.pictureOnEveryScreen')}
+                    descriptionTestId="countdown-picture-fullscreen-help"
                     onChange={(on) => updateEvent(ev.id, { backgroundFullscreen: on })}
                   />
-                  {fillsAllYear(ev) && (
+                  {fillsAllYear(placed(ev)) && (
                     <FieldHint tone="warning" data-testid="countdown-picture-all-year">
                       {t('configSections.countdown.pictureFillsAllYear')}
                     </FieldHint>
                   )}
-                  {ev.backgroundFullscreen !== false && (
+                  {placed(ev).backgroundFullscreen !== false && (
                     <>
                       <Toggle
                         label={t('configSections.countdown.pictureOnlyNear')}
@@ -284,9 +292,9 @@ export function CountdownConfigSection({ mod, screenId }: { mod: ModuleInstance;
                       )}
                     </>
                   )}
-                  {slidersMatter(ev) && (
+                  {slidersMatter(placed(ev)) && (
                     <>
-                      {ev.backgroundFullscreen !== false && (
+                      {placed(ev).backgroundFullscreen !== false && (
                         <FieldHint>{t('configSections.countdown.pictureSlidersHelp')}</FieldHint>
                       )}
                       <Slider

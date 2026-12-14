@@ -1,4 +1,5 @@
 import type { DisplaySoftwareInfo } from '@/lib/displays-api-types';
+import { isLoopbackHost } from '@/lib/loopback-host';
 
 /**
  * Which of the five things we can say about a display's local software.
@@ -33,10 +34,26 @@ export function resolveDisplaySoftwareState(
 }
 
 /**
+ * The hub address a display's setup command can carry, from `useOrigin`:
+ * null while this page knows only one the display cannot use, either none yet
+ * or this computer's own (`localhost`), which on the display's Pi would mean
+ * that Pi. `useOrigin` already swaps a loopback page for the hub's address on
+ * the home network when the hub knows it.
+ */
+export function displaySetupOrigin(origin: string): string | null {
+  if (!origin) return null;
+  try {
+    return isLoopbackHost(new URL(origin).hostname) ? null : origin;
+  } catch {
+    return null;
+  }
+}
+
+/**
  * The copy-paste command that puts a pre-automatic-updates Pi onto the
- * self-updating path. Built from the browser's own origin: whatever address
- * the user reached the editor at is by definition one that resolves on this
- * network, which a stored hub hostname may not be.
+ * self-updating path. Built from the address the editor was reached at
+ * (through `displaySetupOrigin`): one that resolves on this network, which a
+ * stored hub hostname may not be.
  */
 export function buildDisplaySoftwareSetupCommand(origin: string, displayId: string): string {
   return `curl -fsS "${origin.replace(/\/$/, '')}/api/display/kiosk-bootstrap?display=${displayId}" | bash`;

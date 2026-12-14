@@ -47,12 +47,12 @@ function Wrapper({ children }: { children: ReactNode }) {
   return <I18nProvider locale="en-US" blob={{ editor: enUSEditor }}>{children}</I18nProvider>;
 }
 
-function renderSection(config: Partial<CountdownConfig>) {
+function renderSection(config: Partial<CountdownConfig>, mod: Partial<ModuleInstance> = {}) {
   moduleState.set.mockReset();
   moduleState.config = config;
   return render(
     <Wrapper>
-      <CountdownConfigSection mod={{ id: 'm1', type: 'countdown' } as ModuleInstance} screenId="s1" />
+      <CountdownConfigSection mod={{ id: 'm1', type: 'countdown', ...mod } as ModuleInstance} screenId="s1" />
     </Wrapper>,
   );
 }
@@ -180,6 +180,26 @@ describe('CountdownConfigSection picture controls', () => {
     cleanup();
     renderSection({ events: [ev({ backgroundImage: ART, backgroundFullscreen: false })] });
     expect(screen.queryByText(/These only apply while the picture is behind the countdown/)).toBeNull();
+  });
+
+  it('on every screen the picture stays behind the countdown: the switch is off and fixed, says why, and the sliders show', () => {
+    renderSection({ events: [ev({ backgroundImage: ART, recurring: 'yearly', backgroundFullscreenFromDays: 14 })] }, { showOnEveryScreen: true });
+    const fill = switchFor('Fill the whole screen');
+    expect(fill.getAttribute('aria-checked')).toBe('false');
+    expect((fill as HTMLButtonElement).disabled).toBe(true);
+    expect(screen.getByTestId('countdown-picture-fullscreen-help').textContent).toMatch(/shows on every screen/);
+    expect(screen.queryByText(/On, the picture goes behind every module/)).toBeNull();
+    expect(screen.queryByTestId('countdown-picture-all-year')).toBeNull();
+    expect(screen.queryByRole('switch', { name: 'Only near the event' })).toBeNull();
+    expect(screen.queryByText(/These only apply while the picture is behind the countdown/)).toBeNull();
+    expect(screen.getByText('Picture dimming')).toBeTruthy();
+    fireEvent.click(fill);
+    expect(moduleState.set).not.toHaveBeenCalled();
+    cleanup();
+    // Back on one screen, the saved choice is what the panel shows again.
+    renderSection({ events: [ev({ backgroundImage: ART })] });
+    expect(switchFor('Fill the whole screen').getAttribute('aria-checked')).toBe('true');
+    expect((switchFor('Fill the whole screen') as HTMLButtonElement).disabled).toBe(false);
   });
 
   it('choosing a first picture on a yearly event writes the switch off; on a one-off event it writes no switch', () => {

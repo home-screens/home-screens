@@ -64,7 +64,7 @@ export function createModuleSlice(
   mutateConfig: MutateConfig,
 ): ModuleActions {
   return {
-    addModule: (screenId, type, position) => {
+    addModule: (screenId, type, position, t) => {
       const def = getModuleDefinition(type);
       if (!def) return;
       if (refusedByLock(get, screenId)) return;
@@ -88,7 +88,7 @@ export function createModuleSlice(
           );
       // zIndex is assigned by appendOnTop against the target screen's modules
       // inside the mutation, so it is computed from the same list it lands in.
-      const built = buildDefaultModule(def, type, { dims, locale: cfg?.settings?.locale, position: resolvedPosition });
+      const built = buildDefaultModule(def, type, { dims, locale: cfg?.settings?.locale, t, position: resolvedPosition });
       // After "All off" in Settings > Screen > Touch, a new card starts with touch off too.
       const startsTouchOff = !!cfg && newCardsStartTouchOff(cfg, state.selectedDisplayId);
       const newModule: Omit<ModuleInstance, 'zIndex'> = {

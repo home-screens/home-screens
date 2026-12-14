@@ -35,7 +35,7 @@ function PaletteItem({ definition, displayLabel, description }: { definition: Mo
   // onKeyDown to clash with this.
   const addFromKeyboard = () => {
     const { selectedScreenId, addModule } = useEditorStore.getState();
-    if (selectedScreenId) addModule(selectedScreenId, definition.type);
+    if (selectedScreenId) addModule(selectedScreenId, definition.type, undefined, t);
   };
 
   return (

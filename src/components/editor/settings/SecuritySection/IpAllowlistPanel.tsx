@@ -335,7 +335,7 @@ export default function IpAllowlistPanel({ initial }: IpAllowlistPanelProps) {
           <code className="text-hs-text-faint">
             {t('settings.securityPage.ipAllowlist.lockedOutHintCode')}
           </code>
-          {t('settings.securityPage.ipAllowlist.lockedOutHintPart2')}
+          {t(inDocker ? 'settings.securityPage.ipAllowlist.lockedOutHintPart2Docker' : 'settings.securityPage.ipAllowlist.lockedOutHintPart2')}
         </FieldHint>
         <FieldHint>
           <strong className="text-hs-warning-ink">

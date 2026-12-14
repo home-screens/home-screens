@@ -141,4 +141,23 @@ describe('the display key panel', () => {
     expect(example.textContent).toContain('display=main');
     expect(queryByText(/points at/)).toBeNull();
   });
+
+  it('says the link only works on this computer when the hub cannot tell its home address', async () => {
+    mocks.displayFetch.mockResolvedValue({ ok: true, json: async () => ({ origin: null, unknown: true }) });
+    const { findByTestId, getByTestId } = renderPanel();
+
+    const notice = await findByTestId('hub-address-unknown');
+    expect(notice.textContent).toContain(enUSEditor.phoneSurfaces.addressUnknown.title);
+    expect(notice.textContent).toContain(enUSEditor.phoneSurfaces.addressUnknown.body.replace('{address}', 'localhost:3000'));
+    expect(notice.textContent).toContain('HS_PUBLIC_URL');
+    // No scan codes in this panel, so nothing is said about them.
+    expect(notice.textContent).not.toContain(enUSEditor.phoneSurfaces.addressUnknown.codes);
+    expect(getByTestId('display-key-bookmark-url').textContent).toBe('http://localhost:3000/api/display/sleep?token=YOUR-KEY');
+  });
+
+  it('says nothing about the address when the hub knows it', async () => {
+    const { findByText, queryByTestId } = renderPanel();
+    await findByText(/home-screens\.local:3000\/api\/display\/sleep\?/);
+    expect(queryByTestId('hub-address-unknown')).toBeNull();
+  });
 });

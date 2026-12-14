@@ -208,6 +208,17 @@ describe('buildModuleProps', () => {
     ]));
     expect(props).not.toHaveProperty('availableDisplays');
   });
+
+  it('tells a countdown it is on every screen, on the wall and in the editor alike, and nothing else', () => {
+    for (const source of [displaySource(), editorSource()]) {
+      expect(buildModuleProps({ ...instance('countdown'), showOnEveryScreen: true }, source).onEveryScreen).toBe(true);
+      expect(buildModuleProps(instance('countdown'), source)).not.toHaveProperty('onEveryScreen');
+      // A hidden background copy is never drawn on every screen.
+      expect(buildModuleProps({ ...instance('countdown'), showOnEveryScreen: true, backgroundProvider: true }, source)).not.toHaveProperty('onEveryScreen');
+      // A module that never paints behind its screen has no use for it.
+      expect(buildModuleProps({ ...instance('clock'), showOnEveryScreen: true }, source)).not.toHaveProperty('onEveryScreen');
+    }
+  });
 });
 
 describe('toDisplaySource', () => {

@@ -37,6 +37,11 @@ const STATE_KEYS = {
 
 type BadgeState = keyof typeof STATE_BADGE;
 
+/** A wall with nothing to show yet: no screens, and none opened on it. */
+function hasNoScreens(status: Pick<DisplayStatus, 'screenCount' | 'currentScreen'>): boolean {
+  return status.screenCount === 0 && !status.currentScreen.id;
+}
+
 function StateBadge({ state, label }: { state: BadgeState; label: string }) {
   return (
     <span className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold uppercase tracking-wide border ${STATE_BADGE[state]}`}>
@@ -70,12 +75,14 @@ export default function DisplayHero({ status, isConnected, lastUpdated, neverCon
                         ? t('displayHero.lastSeenTimeAgo', {
                             ago: formatTimeAgoLocalized(new Date(entry.lastSeen ?? 0), tCore),
                           })
-                        : entry.status.currentScreen.index < 0
-                          ? entry.status.currentScreen.name
-                          : `${entry.status.currentScreen.name} · ${t('displayHero.screenIndex', {
-                            current: entry.status.currentScreen.index + 1,
-                            total: entry.status.screenCount,
-                          })}`
+                        : hasNoScreens(entry.status)
+                          ? t('displayHero.noScreens')
+                          : entry.status.currentScreen.index < 0
+                            ? entry.status.currentScreen.name
+                            : `${entry.status.currentScreen.name} · ${t('displayHero.screenIndex', {
+                              current: entry.status.currentScreen.index + 1,
+                              total: entry.status.screenCount,
+                            })}`
                       : entry.neverConnected
                         ? t('displayHero.rowNotConnected')
                         : t('displayHero.waiting')}
@@ -130,11 +137,15 @@ export default function DisplayHero({ status, isConnected, lastUpdated, neverCon
 
       {status ? (
         <>
-          <div className="text-[26px] font-bold tracking-tight text-hs-text-primary mb-1">
-            {status.currentScreen.name}
-          </div>
+          {hasNoScreens(status) ? (
+            <div className="text-lg font-semibold text-hs-text-faint">{t('displayHero.noScreens')}</div>
+          ) : (
+            <div className="text-[26px] font-bold tracking-tight text-hs-text-primary mb-1">
+              {status.currentScreen.name}
+            </div>
+          )}
           {/* A screen that shows only when opened has no place in the rotation (index -1). */}
-          {status.currentScreen.index >= 0 && (
+          {status.currentScreen.index >= 0 && !hasNoScreens(status) && (
             <div className="text-[13px] text-hs-text-faint">
               {t('displayHero.screenIndex', { current: status.currentScreen.index + 1, total: status.screenCount })}
             </div>

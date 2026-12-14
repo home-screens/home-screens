@@ -158,7 +158,7 @@ export default function EditorPage() {
         const rawY = (pointerY - canvasRect.top) / scale - defaultSize.h / 2;
         const dropX = align(Math.max(0, Math.min(displayW - defaultSize.w, rawX)));
         const dropY = align(Math.max(0, Math.min(displayH - defaultSize.h, rawY)));
-        addModule(selectedScreenId, data.moduleType as ModuleType, { x: dropX, y: dropY });
+        addModule(selectedScreenId, data.moduleType as ModuleType, { x: dropX, y: dropY }, t);
       } else if (data?.source === 'canvas') {
         // No `over` check: a module dragged far enough that its own box is
         // wholly off the canvas has nothing under it, and the position below
@@ -196,7 +196,7 @@ export default function EditorPage() {
         moveModule(selectedScreenId, moduleId, { x, y }, { raiseOnOverlap: true });
       }
     },
-    [selectedScreenId, selectedDisplayId, config, addModule, moveModule],
+    [selectedScreenId, selectedDisplayId, config, addModule, moveModule, t],
   );
 
   // Side panels are 512px of a 1280px window; on a small laptop that is most

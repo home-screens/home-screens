@@ -4,7 +4,7 @@ import { useCallback, useState } from 'react';
 import { ChevronRight, Copy, ListChecks, ListTodo, Check, Images, MessageSquareText, Smartphone, UtensilsCrossed } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import { useTranslate } from '@/i18n';
-import { useOrigin } from '@/hooks/useOrigin';
+import { useOrigin, useOriginStatus } from '@/hooks/useOrigin';
 import ModalFrame, { ModalBody, ModalHeader, ModalPanel } from '@/components/ui/ModalFrame';
 import { useCopyFlash } from '@/hooks/useCopyFlash';
 import {
@@ -16,6 +16,7 @@ import {
 } from '@/lib/phone-surfaces';
 import PhoneSurfaceQrCode from './PhoneSurfaceQrCode';
 import FieldHint from '@/components/ui/FieldHint';
+import HubAddressUnknownNotice from '@/components/editor/HubAddressUnknownNotice';
 import { settingsPlaceText } from '@/lib/settings-route';
 
 /** Icon per context+surface pairing, so the chip reads as its feature. */
@@ -105,7 +106,7 @@ export default function PhoneSurfaceLinks({ context }: PhoneSurfaceLinksProps) {
 function PhoneSurfaceDialog({ context, onClose }: { context: PhoneContext; onClose: () => void }) {
   const t = useTranslate('editor');
   const tCore = useTranslate('core');
-  const origin = useOrigin();
+  const { origin, addressUnknown } = useOriginStatus();
   const surfaces = SURFACES_BY_CONTEXT[context];
 
   return (
@@ -120,10 +121,11 @@ function PhoneSurfaceDialog({ context, onClose }: { context: PhoneContext; onClo
         <ModalHeader titleId="phone-surface-dialog-title" title={t(`phoneSurfaces.dialog.title.${context}`)} onClose={onClose} />
         <ModalBody>
           <p className="mb-3 text-xs text-hs-text-muted">{t('phoneSurfaces.dialog.lede')}</p>
+          {addressUnknown && <HubAddressUnknownNotice origin={origin} codesHidden size="sm" className="mb-3" />}
 
           <div className={`grid gap-2.5 ${surfaces.length > 1 ? 'grid-cols-2' : 'grid-cols-1'}`}>
             {surfaces.map((surface) => (
-              <PhoneSurfaceDialogCard key={surface} surface={surface} context={context} origin={origin} />
+              <PhoneSurfaceDialogCard key={surface} surface={surface} context={context} origin={origin} codeOrigin={addressUnknown ? '' : origin} />
             ))}
           </div>
 
@@ -136,7 +138,8 @@ function PhoneSurfaceDialog({ context, onClose }: { context: PhoneContext; onClo
   );
 }
 
-function PhoneSurfaceDialogCard({ surface, context, origin }: { surface: PhoneSurface; context: PhoneContext; origin: string }) {
+/** `codeOrigin` is `''` when no scan code should be drawn: a code made from this computer's own address scans to nothing on a phone. */
+function PhoneSurfaceDialogCard({ surface, context, origin, codeOrigin }: { surface: PhoneSurface; context: PhoneContext; origin: string; codeOrigin: string }) {
   const t = useTranslate('editor');
   const tCore = useTranslate('core');
   const isKid = surface === 'chores';
@@ -154,7 +157,7 @@ function PhoneSurfaceDialogCard({ surface, context, origin }: { surface: PhoneSu
         {t(`phoneSurfaces.surfaces.${surface}.audience`)}
       </p>
       <div className="flex justify-center">
-        <PhoneSurfaceQrCode surface={surface} context={context} origin={origin} size={112} />
+        <PhoneSurfaceQrCode surface={surface} context={context} origin={codeOrigin} size={112} />
       </div>
       <p className={`mt-2 font-mono text-[10px] ${isKid ? 'text-hs-kid' : 'text-hs-accent-hover'}`}>
         {phoneSurfaceLabel(surface, origin, context)}

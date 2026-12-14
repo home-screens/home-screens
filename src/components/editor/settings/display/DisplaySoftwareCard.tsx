@@ -1,17 +1,19 @@
 'use client';
 
-import { useEffect, useState } from 'react';
 import { AlertTriangle, Check, Copy } from 'lucide-react';
 import { useTranslate } from '@/i18n';
 import { useCopyFlash } from '@/hooks/useCopyFlash';
+import { useOriginStatus } from '@/hooks/useOrigin';
 import {
   buildDisplaySoftwareSetupCommand,
   buildDisplaySshCommand,
   DEFAULT_PI_SSH_USER,
+  displaySetupOrigin,
   resolveDisplaySoftwareState,
 } from '@/lib/display-software-status';
 import type { DisplaySoftwareInfo } from '@/lib/displays-api-types';
 import { SettingsSectionHeading } from '@/components/editor/settings/shared/SettingsPanel';
+import HubAddressUnknownNotice from '@/components/editor/HubAddressUnknownNotice';
 import StatusDot from '@/components/ui/StatusDot';
 
 interface DisplaySoftwareCardProps {
@@ -44,14 +46,13 @@ export default function DisplaySoftwareCard({
   reporterIp,
 }: DisplaySoftwareCardProps) {
   const t = useTranslate('editor');
-  const [origin, setOrigin] = useState('');
-
-  // Read the origin after mount: it is browser-only, and reading it during
-  // render would make the server and client markup disagree.
-  useEffect(() => setOrigin(window.location.origin), []);
+  // The address the display's Pi has to fetch from: the page's own, or the
+  // hub's address on the home network when the editor is open at localhost.
+  const { origin, addressUnknown } = useOriginStatus();
+  const hubOrigin = displaySetupOrigin(origin);
 
   const state = resolveDisplaySoftwareState(displaySoftware, hubVersion);
-  const setupCommand = buildDisplaySoftwareSetupCommand(origin, displayId);
+  const setupCommand = hubOrigin ? buildDisplaySoftwareSetupCommand(hubOrigin, displayId) : null;
   const sshCommand = buildDisplaySshCommand(reporterIp);
 
   if (state.kind === 'needs-setup') {
@@ -87,12 +88,18 @@ export default function DisplaySoftwareCard({
           </div>
         )}
 
-        <CommandRow
-          label={t('settings.perDisplayPage.displaySoftware.runLabel')}
-          command={setupCommand}
-          testId="display-software-command"
-          t={t}
-        />
+        {setupCommand ? (
+          <CommandRow
+            label={t('settings.perDisplayPage.displaySoftware.runLabel')}
+            command={setupCommand}
+            testId="display-software-command"
+            t={t}
+          />
+        ) : addressUnknown ? (
+          // A hub in a container that was never told its address: a command
+          // made from localhost would make the display's Pi fetch from itself.
+          <HubAddressUnknownNotice origin={origin} audience="display" size="sm" />
+        ) : null}
       </div>
     );
   }

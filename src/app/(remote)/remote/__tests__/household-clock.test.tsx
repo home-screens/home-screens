@@ -27,7 +27,7 @@ let list: TodoList;
 vi.mock('../hooks/useTodoLists', () => ({
   useTodoLists: () =>
     new Proxy(
-      { lists: [list], loaded: true, loadError: null, selectedList: list },
+      { lists: [list], loaded: true, loadError: null, selectedList: list, onWall: undefined },
       { get: (target, key) => (key in target ? target[key as keyof typeof target] : vi.fn()) },
     ),
 }));

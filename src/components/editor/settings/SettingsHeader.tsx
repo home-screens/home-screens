@@ -5,7 +5,7 @@ import { ArrowLeft, Sun, Moon, Monitor } from 'lucide-react';
 import { useTranslate } from '@/i18n';
 import HomeScreensLogo from '@/components/brand/HomeScreensLogo';
 import { getThemeChoice, setThemeChoice, type ThemeChoice } from '@/lib/theme';
-import type { SaveStatus } from '@/hooks/useSettingsAutosave';
+import { useSettingsSaveFailedText, type SaveStatus } from '@/hooks/useSettingsAutosave';
 import { useEditorStore } from '@/stores/editor-store';
 import { SaveConflictNotice } from '@/components/editor/SaveStatus';
 import Spinner from '@/components/ui/Spinner';
@@ -45,6 +45,7 @@ export default function SettingsHeader({
   const isActivelySaving = saving || storeIsSaving;
   const hasFailure = saveMessage === 'failed' || !!storeSaveError;
   const hasConflict = useEditorStore((s) => s.saveConflict !== null);
+  const failedText = useSettingsSaveFailedText();
   const statusIndicator = hasConflict ? (
     <SaveConflictNotice />
   ) : isActivelySaving ? (
@@ -53,9 +54,9 @@ export default function SettingsHeader({
       {tCore('status.saving')}
     </span>
   ) : hasFailure ? (
-    <span className="text-xs text-hs-danger flex items-center gap-1.5">
+    <span className="min-w-0 text-xs text-hs-danger flex items-center gap-1.5" data-testid="settings-save-failed">
       <StatusDot tone="danger" size="sm" />
-      {tCore('refusals.saveFailed')}
+      <span className="max-w-md truncate" title={failedText}>{failedText}</span>
     </span>
   ) : saveMessage === 'saved' ? (
     <span className="text-xs text-hs-success flex items-center gap-1.5">

@@ -8,7 +8,8 @@
  * plugin dictionaries all flip to the new locale without a hard
  * reload:
  *
- *   1. `updateSettings({ locale })`: stage the change in store
+ *   1. `setLocale(locale, firstScreen)`: stage the change in store, with
+ *      the first screen's name in the new language
  *   2. `await saveConfig()`: flush to disk
  *   3. `revalidateLoaderCache(next)`: drop loader's negative
  *                                                cache for the new tag
@@ -41,6 +42,10 @@ import React from 'react';
 // mocks.
 const mocks = vi.hoisted(() => ({
   updateSettings: vi.fn(),
+  setLocale: vi.fn(),
+  loadNamespace: vi.fn(async (locale: string) => (
+    locale === 'de-DE' ? { screenTabs: { newScreenName: 'Bildschirm {number}' } } : {}
+  )),
   saveConfig: vi.fn(async () => {}),
   refresh: vi.fn(),
   revalidateLoaderCache: vi.fn(),
@@ -58,9 +63,15 @@ vi.mock('@/stores/editor-store', () => ({
   useEditorStore: () => ({
     ...mocks.storeState,
     updateSettings: mocks.updateSettings,
+    setLocale: mocks.setLocale,
     saveConfig: mocks.saveConfig,
   }),
 }));
+
+vi.mock('@/i18n/loader', async () => {
+  const actual = await vi.importActual<typeof import('@/i18n/loader')>('@/i18n/loader');
+  return { ...actual, loadNamespace: mocks.loadNamespace };
+});
 
 vi.mock('next/navigation', () => ({
   useRouter: () => ({ refresh: mocks.refresh }),
@@ -88,6 +99,11 @@ import LanguageFields from '../LanguageFields';
 import { I18nProvider } from '@/i18n/provider';
 import enUSEditor from '@/translations/en-US/editor.json';
 
+/** Let the handler's awaits (the new language's words, then the save) settle. */
+async function settle() {
+  for (let i = 0; i < 10; i++) await Promise.resolve();
+}
+
 function renderField() {
   return render(
     <I18nProvider locale="en-US" blob={{ editor: enUSEditor }}>
@@ -99,6 +115,7 @@ function renderField() {
 describe('LanguageFields save flow', () => {
   beforeEach(() => {
     mocks.updateSettings.mockClear();
+    mocks.setLocale.mockClear();
     mocks.saveConfig.mockClear();
     mocks.refresh.mockClear();
     mocks.revalidateLoaderCache.mockClear();
@@ -119,15 +136,16 @@ describe('LanguageFields save flow', () => {
     const select = getByLabelText('Language') as HTMLSelectElement;
     await act(async () => {
       fireEvent.change(select, { target: { value: 'de-DE' } });
-      // Drain the chained promise sequence: updateSettings → saveConfig
-      // resolves → cache invalidations + plugin reload + router.refresh.
-      // Two microtask flushes is enough since the handler `await`s exactly
-      // one promise before the synchronous helpers fire.
-      await Promise.resolve();
-      await Promise.resolve();
+      // Drain the chained promise sequence: the new language's words →
+      // setLocale → saveConfig resolves → cache invalidations + plugin
+      // reload + router.refresh.
+      await settle();
     });
 
-    expect(mocks.updateSettings).toHaveBeenCalledWith({ locale: 'de-DE' });
+    // The first screen a new hub made is named in the new language, unless
+    // it no longer has the name it was given in the one being left.
+    expect(mocks.setLocale).toHaveBeenCalledWith('de-DE', { previousName: 'Screen 1', nextName: 'Bildschirm 1' });
+    expect(mocks.updateSettings).not.toHaveBeenCalled();
     expect(mocks.saveConfig).toHaveBeenCalledTimes(1);
     expect(mocks.revalidateLoaderCache).toHaveBeenCalledWith('de-DE');
     // B2: without this call, the plugin-loader's 5s active-locale memo
@@ -152,8 +170,7 @@ describe('LanguageFields save flow', () => {
     const select = getByLabelText('Language') as HTMLSelectElement;
     await act(async () => {
       fireEvent.change(select, { target: { value: 'fr-FR' } });
-      await Promise.resolve();
-      await Promise.resolve();
+      await settle();
     });
 
     expect(order).toEqual([
@@ -163,6 +180,18 @@ describe('LanguageFields save flow', () => {
       'reloadPlugins',
       'refresh',
     ]);
+  });
+
+  it('still changes the language when the new words cannot be read', async () => {
+    const { getByLabelText } = renderField();
+    const select = getByLabelText('Language') as HTMLSelectElement;
+    await act(async () => {
+      fireEvent.change(select, { target: { value: 'fr-FR' } });
+      await settle();
+    });
+
+    expect(mocks.setLocale).toHaveBeenCalledWith('fr-FR', undefined);
+    expect(mocks.saveConfig).toHaveBeenCalledTimes(1);
   });
 
   it('does not invoke plugin-loader helpers on formatting-locale change', async () => {

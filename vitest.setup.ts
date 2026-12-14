@@ -108,15 +108,23 @@ vi.mock('@/lib/pinned-fetch', () => ({
  * whether or not anything is left to do, so the scheduler gets one turn of
  * the event loop to run it while the DOM is still there.
  *
+ * The wait ends on a timer, not on the turn itself, so the next test begins
+ * where tests always did. Testing Library's `findBy*` waits on a zero timer
+ * for React to render what arrived meanwhile, and React renders on the
+ * loop's next "immediate" turn. A test begun from inside that turn has the
+ * timer come round first on a slow machine, and reads the page from before
+ * the render.
+ *
  * Runs after a file's own `afterEach`, so a test that unmounts for itself
- * is left alone. Files with no DOM skip it. The timer is the one from before
- * any test could swap in fake timers, or a test that leaves them on would
- * wait here for a turn that never comes.
+ * is left alone. Files with no DOM skip it. The timers are the ones from
+ * before any test could swap in fake timers, or a test that leaves them on
+ * would wait here for a turn that never comes.
  */
 const realSetImmediate = setImmediate;
+const realSetTimeout = setTimeout;
 afterEach(async () => {
   if (typeof document === 'undefined') return;
   const { cleanup } = await import('@testing-library/react');
   cleanup();
-  await new Promise<void>((resolve) => { realSetImmediate(resolve); });
+  await new Promise<void>((resolve) => { realSetImmediate(() => { realSetTimeout(resolve, 0); }); });
 });

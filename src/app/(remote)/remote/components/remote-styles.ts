@@ -274,18 +274,16 @@ export const DANGER_BUTTON: React.CSSProperties = {
   fontWeight: 600,
 };
 
+/** One colour dot, drawn 30 across inside its 44 px `HIT_TARGET` button. */
 export function swatchStyle(color: string, on: boolean): React.CSSProperties {
   return {
+    display: 'block',
     width: 30,
     height: 30,
     borderRadius: '50%',
     background: color,
-    border: 'none',
-    padding: 0,
-    cursor: 'pointer',
     outline: on ? '3px solid var(--hs-text-primary)' : 'none',
     outlineOffset: 2,
-    flex: 'none',
   };
 }
 

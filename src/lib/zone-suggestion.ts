@@ -1,4 +1,5 @@
-import { isKnownTimezone, wallClockMinutes } from './timezone';
+import { DAY_MS } from './iso-date';
+import { isKnownTimezone, sameTimezone, wallClockMinutes } from './timezone';
 
 /**
  * A zone to offer, or fill in, while the household has none saved, and where
@@ -35,5 +36,24 @@ export function suggestHouseholdZone(
  */
 export function zoneGapMinutes(zone: string, reference: string, at: Date = new Date()): number {
   return wallClockMinutes(at, zone) - wallClockMinutes(at, reference);
+}
+
+/** How often `zonesKeepSameClock` compares the two clocks across the year. */
+const SAME_CLOCK_STEP_DAYS = 14;
+
+/**
+ * Do two zones read the same wall clock all year from `from` on? Two names
+ * for one clock agree (Paris and Berlin, an alias spelling); zones that match
+ * only part of the year do not (Phoenix and Denver part ways every summer).
+ * The clocks are compared every two weeks for a year, which no daylight-saving
+ * season slips between. A zone this runtime does not know never agrees.
+ */
+export function zonesKeepSameClock(a: string, b: string, from: Date = new Date()): boolean {
+  if (!isKnownTimezone(a) || !isKnownTimezone(b)) return false;
+  if (sameTimezone(a, b)) return true;
+  for (let day = 0; day <= 365; day += SAME_CLOCK_STEP_DAYS) {
+    if (zoneGapMinutes(a, b, new Date(from.getTime() + day * DAY_MS)) !== 0) return false;
+  }
+  return true;
 }
 

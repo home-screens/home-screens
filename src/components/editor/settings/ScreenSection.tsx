@@ -27,6 +27,7 @@ import type { DisplayState } from '@/lib/settings-form';
 import { useTranslate, type TranslateFn } from '@/i18n';
 import SettingsTabBar from './shared/SettingsTabBar';
 import FieldHint from '@/components/ui/FieldHint';
+import { isOneWallHome } from '@/lib/one-wall-home';
 
 /**
  * The Screen page's tab set, mirroring AutomationSection's URL-driven
@@ -147,7 +148,7 @@ export default function ScreenSection({
     () => findDisplaysOverridingFields(config, PANEL_OVERRIDE_FIELDS[panel]),
     [config, panel],
   );
-  const isMultiDisplay = (config.displays?.length ?? 0) > 0;
+  const isMultiDisplay = !isOneWallHome(config.displays);
 
   // Lives here, not in CanvasCard: the card only mounts on the appearance
   // tab, so state it owned would reset on every tab switch and the

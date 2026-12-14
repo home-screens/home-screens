@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { editorFetch } from '@/lib/editor-fetch';
 import Button from '@/components/ui/Button';
 import { formatRelativeTime, useFormattingLocale, useTranslate } from '@/i18n';
-import { useOrigin } from '@/hooks/useOrigin';
+import { useOriginStatus } from '@/hooks/useOrigin';
 import { useCopyFlash } from '@/hooks/useCopyFlash';
 import { useEditorStore } from '@/stores/editor-store';
 import { findMainDisplay } from '@/lib/display-filter';
@@ -15,6 +15,7 @@ import { useWalls } from '@/hooks/useWalls';
 import type { DisplayNode } from '@/types/config';
 import FieldHint from '@/components/ui/FieldHint';
 import Notice from '@/components/ui/Notice';
+import HubAddressUnknownNotice from '@/components/editor/HubAddressUnknownNotice';
 import type { RefusedKey } from '@/lib/display-key-refusals';
 import { SettingsSubHeading } from '@/components/editor/settings/shared/SettingsPanel';
 import { wallsShowing } from '@/components/editor/settings/display/WallsPanels';
@@ -63,7 +64,7 @@ export default function DisplayTokenPanel({ token, onTokenChange, passwordOn, la
   const t = useTranslate('editor');
   const tCore = useTranslate('core');
   const locale = useFormattingLocale();
-  const origin = useOrigin();
+  const { origin, addressUnknown } = useOriginStatus();
   const displays = useEditorStore((s) => s.config?.displays);
   const exampleTarget = findMainDisplay(displays);
 
@@ -223,6 +224,7 @@ export default function DisplayTokenPanel({ token, onTokenChange, passwordOn, la
         >
           {displayCommandExample(origin, tokenRevealed ? token : KEY_PLACEHOLDER, displays)}
         </code>
+        {addressUnknown && <HubAddressUnknownNotice origin={origin} size="sm" />}
         <FieldHint>
           {t('settings.securityPage.displayToken.phoneHintOutro')}
         </FieldHint>

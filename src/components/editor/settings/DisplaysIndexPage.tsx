@@ -37,7 +37,9 @@ import FieldHint from '@/components/ui/FieldHint';
 import { formatClientAddress } from '@/lib/client-address';
 import Notice from '@/components/ui/Notice';
 import { useOrigin } from '@/hooks/useOrigin';
+import { useSettingsSaveFailedText } from '@/hooks/useSettingsAutosave';
 import { isLoopbackHost } from '@/lib/loopback-host';
+import { isOneWallHome } from '@/lib/one-wall-home';
 import StatusPill from '@/components/ui/StatusPill';
 
 // Lives in `src/lib/client-address.ts`; re-exported for the callers and tests that import it from here.
@@ -421,7 +423,11 @@ export default function DisplaysIndexPage() {
   // network, with the port it is really on: the one the editor was opened at,
   // unless that is this computer's own name for itself.
   const origin = useOrigin();
-  const hubAddress = origin && !isLoopbackHost(new URL(origin).hostname) ? origin : 'http://<this-pi>:3000';
+  const hubAddress = origin && !isLoopbackHost(new URL(origin).hostname) ? origin : 'http://<hub-address>:3000';
+  // A hub that shows a display itself becomes the hub when a second Pi is
+  // added; one with no screen of its own (a container, a Pi in a cupboard)
+  // already is, and every display is a Pi of its own.
+  const hubHasScreen = useEditorStore((s) => s.hostCapabilities.hubScreen);
   const locale = useLocale();
   const tCore = useTranslate('core');
   const router = useRouter();
@@ -439,6 +445,7 @@ export default function DisplaysIndexPage() {
   const [adoptingId, setAdoptingId] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
   const [saveMessage, setSaveMessage] = useState<'saved' | 'failed' | null>(null);
+  const failedText = useSettingsSaveFailedText();
 
   if (!config) return null;
 
@@ -503,7 +510,7 @@ export default function DisplaysIndexPage() {
   // a new user will ask the moment they land here: "what is this?", "why would
   // I want it?", and "is it safe to click Add?". The populated version assumes
   // the user already knows the answers and gets out of the way.
-  const isEmpty = displays.length === 0;
+  const isEmpty = isOneWallHome(displays);
 
   return (
     <section>
@@ -572,10 +579,10 @@ export default function DisplaysIndexPage() {
         />
       )}
       {/* A hub with one display has no card to open, so its walls are listed here. */}
-      {displays.length === 0 && <WallsBlock walls={walls} displayId={null} onRemove={removeWall} className="mb-5" />}
+      {isEmpty && <WallsBlock walls={walls} displayId={null} onRemove={removeWall} className="mb-5" />}
 
       {/* Registered displays: 2-column card grid, or first-visit explainer */}
-      {displays.length > 0 ? (
+      {!isEmpty ? (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-3 mb-5">
           {displays.map((display) => (
             <DisplayCard
@@ -619,12 +626,12 @@ export default function DisplaysIndexPage() {
                 command and the word "hub" on its first visit. */}
             <details className="text-[13px] text-hs-text-muted" data-testid="other-pi-setup">
               <summary className="cursor-pointer text-hs-text-faint hover:text-hs-text-muted">
-                {t('settings.displaysIndex.otherPiSummary')}
+                {t(hubHasScreen ? 'settings.displaysIndex.otherPiSummary' : 'settings.displaysIndex.otherPiSummaryNoHubScreen')}
               </summary>
               <div className="mt-2 space-y-1.5 leading-relaxed">
-                <p>{t('settings.displaysIndex.otherPiHub')}</p>
+                <p>{t(hubHasScreen ? 'settings.displaysIndex.otherPiHub' : 'settings.displaysIndex.otherPiHubNoHubScreen')}</p>
                 <p>
-                  {splitPlaceholders(t('settings.displaysIndex.emptyBullet2'), ['command', 'label']).map((part, i) => {
+                  {splitPlaceholders(t(hubHasScreen ? 'settings.displaysIndex.emptyBullet2' : 'settings.displaysIndex.emptyBullet2NoHubScreen'), ['command', 'label']).map((part, i) => {
                     if ('text' in part) return <span key={i}>{part.text}</span>;
                     if (part.name === 'command') {
                       return (
@@ -755,7 +762,7 @@ export default function DisplaysIndexPage() {
             <span className={saveMessage === 'saved' ? 'text-hs-success' : 'text-hs-danger'}>
               {saveMessage === 'saved'
                 ? t('common.saved')
-                : tCore('refusals.saveFailed')}
+                : failedText}
             </span>
           )}
         </div>

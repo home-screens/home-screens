@@ -1,6 +1,6 @@
 'use client';
 
-import { useFormattingLocale, useTranslate } from '@/i18n';
+import { useFormattingLocale, useLocale, useTranslate } from '@/i18n';
 import { useEditorStore } from '@/stores/editor-store';
 import { useEditorHouseholdZone } from '@/components/editor/useEditorHouseholdClock';
 import { useHouseholdTimeFormat } from '@/hooks/useHouseholdTimeFormat';
@@ -22,6 +22,7 @@ export default function HomeTimeHint({ className = 'mt-1.5' }: { className?: str
   const away = viewerAwayFromHome(useViewerTimezone(), home?.timezone);
   const now = useRealClock(15_000, away);
   const locale = useFormattingLocale();
+  const uiLocale = useLocale();
   const timeFormat = useHouseholdTimeFormat(useEditorStore((s) => s.config?.settings?.timeFormat));
 
   if (!away || !home) return null;
@@ -29,7 +30,7 @@ export default function HomeTimeHint({ className = 'mt-1.5' }: { className?: str
   return (
     <FieldHint data-testid="home-time-hint" className={`${className} flex items-start gap-1.5`}>
       <span aria-hidden="true" className="text-hs-accent">&#9719;</span>
-      <span>{t('homeTime.hint', { city: timezoneLabel(home.timezone), time })}</span>
+      <span>{t('homeTime.hint', { city: timezoneLabel(home.timezone, uiLocale), time })}</span>
     </FieldHint>
   );
 }

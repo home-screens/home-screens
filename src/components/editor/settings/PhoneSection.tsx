@@ -5,7 +5,7 @@ import { useRouter } from 'next/navigation';
 import { Info, ListChecks, Printer, Smartphone } from 'lucide-react';
 import { useTranslate } from '@/i18n';
 import { useEditorStore } from '@/stores/editor-store';
-import { useOrigin } from '@/hooks/useOrigin';
+import { useOriginStatus } from '@/hooks/useOrigin';
 import { editorFetch } from '@/lib/editor-fetch';
 import { logger } from '@/lib/logger';
 import { UI_MONO_STACK } from '@/lib/font-registry';
@@ -17,6 +17,7 @@ import PhoneSurfaceQrCode from '@/components/editor/PhoneSurfaceQrCode';
 import PasswordModal from '@/components/editor/settings/SecuritySection/PasswordModal';
 import { CopyLinkButton } from '@/components/editor/PhoneSurfaceLinks';
 import FieldHint from '@/components/ui/FieldHint';
+import HubAddressUnknownNotice from '@/components/editor/HubAddressUnknownNotice';
 
 const log = logger('phone-settings');
 
@@ -31,7 +32,10 @@ const log = logger('phone-settings');
 export default function PhoneSection() {
   const t = useTranslate('editor');
   const router = useRouter();
-  const origin = useOrigin();
+  const { origin, addressUnknown } = useOriginStatus();
+  // A code made from this computer's own address scans to nothing on a
+  // phone, so none is drawn while the hub cannot tell its home address.
+  const codeOrigin = addressUnknown ? '' : origin;
   const config = useEditorStore((s) => s.config);
   const [authEnabled, setAuthEnabled] = useState<boolean | null>(null);
   const [showPasswordModal, setShowPasswordModal] = useState(false);
@@ -55,10 +59,12 @@ export default function PhoneSection() {
 
   return (
     <>
+      {addressUnknown && <HubAddressUnknownNotice origin={origin} codesHidden className="mb-3" />}
       <div className="rounded-lg border border-hs-border bg-hs-panel p-3.5">
         <SurfaceRow
           surface="chores"
           origin={origin}
+          codeOrigin={codeOrigin}
           // The kids' page falls back to ChoresEmptyState until a chore module
           // exists somewhere, so its card greys out rather than disappearing.
           // Hiding it would recreate the discoverability problem this page is
@@ -66,7 +72,7 @@ export default function PhoneSection() {
           disabled={!hasChoreChart}
           disabledNote={t('settings.phonePage.chores.needsChoreChart')}
         />
-        <SurfaceRow surface="remote" origin={origin} />
+        <SurfaceRow surface="remote" origin={origin} codeOrigin={codeOrigin} />
 
         <div className="mt-1 flex items-center justify-between gap-4 border-t border-hs-border pt-3">
           <div>
@@ -105,14 +111,14 @@ export default function PhoneSection() {
             <div className="text-[12.5px] text-hs-text-body">{t('settings.phonePage.print.label')}</div>
             <FieldHint className="mt-0.5">{t('settings.phonePage.print.description')}</FieldHint>
           </div>
-          <Button size="sm" disabled={!origin} onClick={() => window.print()}>
+          <Button size="sm" disabled={!codeOrigin} onClick={() => window.print()}>
             <Printer className="mr-1.5 inline h-3 w-3" aria-hidden="true" />
             {t('settings.phonePage.print.action')}
           </Button>
         </div>
       </div>
 
-      <PrintableCodes origin={origin} includeChores={hasChoreChart} />
+      <PrintableCodes origin={codeOrigin} includeChores={hasChoreChart} />
 
       {showPasswordModal && (
         <PasswordModal
@@ -132,11 +138,14 @@ export default function PhoneSection() {
 function SurfaceRow({
   surface,
   origin,
+  codeOrigin,
   disabled = false,
   disabledNote,
 }: {
   surface: PhoneSurface;
   origin: string;
+  /** The origin to draw the scan code from, or `''` for no code. */
+  codeOrigin: string;
   disabled?: boolean;
   disabledNote?: string;
 }) {
@@ -164,7 +173,7 @@ function SurfaceRow({
           <Icon className="h-6 w-6" />
         </div>
       ) : (
-        <PhoneSurfaceQrCode surface={surface} origin={origin} size={104} />
+        <PhoneSurfaceQrCode surface={surface} origin={codeOrigin} size={104} />
       )}
 
       <div className="min-w-0 flex-1">

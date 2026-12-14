@@ -3,20 +3,21 @@
 import type { FamilyMember } from '@/types/family';
 
 import { useState } from 'react';
+import { Users } from 'lucide-react';
 
 import type { RewardDefinition } from '@/lib/reward-data';
 import { uuid } from '@/lib/uuid';
 import { useFormattingLocale, useTranslate, formatList } from '@/i18n';
-import { FIELD, FIELD_LABEL, REMOTE_ACCENT, REMOTE_ACCENT_INK } from './remote-styles';
+import { FIELD, FIELD_LABEL, REMOTE_ACCENT } from './remote-styles';
 import { REWARD_ICONS } from '@/lib/chore-constants';
 import PhoneIconPicker from '@/components/custom-icons/PhoneIconPicker';
 import { DEFAULT_REWARD_ICON } from '@/lib/chore-constants';
 import FormOverlay from './FormOverlay';
+import PersonChip from './PersonChip';
 import PhoneSwitch from './PhoneSwitch';
 import SaveDeleteFooter from './SaveDeleteFooter';
 import { useFormDirty } from '@/hooks/useFormDirty';
 import ConfirmSheet from './ConfirmSheet';
-import { withAlpha } from '@/lib/hex-color';
 import { buildDeleteConfirm, sheetQuestion } from '@/lib/delete-confirmations';
 
 interface RewardFormOverlayProps {
@@ -160,46 +161,25 @@ export default function RewardFormOverlay({
         </div>
 
         <div style={{ marginBottom: 24 }}>
-          <div style={FIELD_LABEL}>{t('rewardForm.availableToLabel')}</div>
-          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
-            <button
-              className="press-scale-xs"
+          <div style={FIELD_LABEL} id="reward-available-to">{t('rewardForm.availableToLabel')}</div>
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }} role="group" aria-labelledby="reward-available-to">
+            <PersonChip
+              member={{ name: t('rewardForm.everyone'), color: REMOTE_ACCENT }}
+              selected={isEveryone}
+              face={<Users size={18} />}
+              aria-pressed={isEveryone}
               onClick={() => setMemberIds([])}
-              style={{
-                padding: '8px 14px',
-                borderRadius: 999,
-                fontSize: 13,
-                fontWeight: 500,
-                cursor: 'pointer',
-                border: isEveryone ? `1px solid ${withAlpha(REMOTE_ACCENT, 0.3)}` : '1px solid transparent',
-                background: isEveryone ? withAlpha(REMOTE_ACCENT, 0.15) : 'var(--hs-bg-card)',
-                color: isEveryone ? REMOTE_ACCENT_INK : 'var(--hs-text-faint)',
-                transition: 'all 0.15s',
-              }}
-            >
-              {t('rewardForm.everyone')}
-            </button>
+            />
             {members.map((m) => {
               const isSelected = memberIds.includes(m.id);
               return (
-                <button
+                <PersonChip
                   key={m.id}
-                  className="press-scale-xs"
+                  member={m}
+                  selected={isSelected}
+                  aria-pressed={isSelected}
                   onClick={() => toggleMember(m.id)}
-                  style={{
-                    padding: '8px 14px',
-                    borderRadius: 999,
-                    fontSize: 13,
-                    fontWeight: 500,
-                    cursor: 'pointer',
-                    border: isSelected ? `1px solid ${withAlpha(m.color, 0.25)}` : '1px solid transparent',
-                    background: isSelected ? `color-mix(in srgb, ${m.color} 15%, transparent)` : 'var(--hs-bg-card)',
-                    color: isSelected ? m.color : 'var(--hs-text-faint)',
-                    transition: 'all 0.15s',
-                  }}
-                >
-                  {m.name}
-                </button>
+                />
               );
             })}
           </div>

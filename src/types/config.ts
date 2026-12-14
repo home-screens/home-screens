@@ -3444,7 +3444,7 @@ export interface StickyNoteConfig {
 
 // Greeting module config
 export interface GreetingConfig {
-  /** Name to greet (e.g. "Good morning, Taylor") */
+  /** Name to greet (e.g. "Good morning, Taylor"). Leave it empty for the greeting alone ("Good morning"). */
   name: string;
   /** Accent color for the greeting text */
   accentColor?: string;

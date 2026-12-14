@@ -23,7 +23,9 @@ export function GreetingConfigSection({ mod, screenId }: { mod: ModuleInstance; 
     <>
       <LabeledInput
         label={t('configSections.greeting.name')}
-        value={(c.name as string) || t('configSections.greeting.defaultName')}
+        // An empty name is a greeting with no name on the wall, so the field
+        // shows it empty; only a module with no name saved greets the default.
+        value={c.name ?? t('configSections.greeting.defaultName')}
         onChange={(v) => set({ name: v })}
       />
       <ColorPicker

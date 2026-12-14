@@ -37,8 +37,18 @@ export async function pageMetadata(page: NamedPage): Promise<Metadata> {
   return { title: await pageTitle(page) };
 }
 
-/** The phone pages a person can add to their home screen, and the address each opens. */
-const INSTALLABLE_PAGES = { remote: '/remote', chores: '/chores' } as const;
+/**
+ * The phone pages a person can add to their home screen: the address each
+ * opens, and how far the installed app reaches. The remote reaches the whole
+ * hub, since its sign-in page lies outside `/remote`. The kids' app reaches
+ * only `/chores`, so a link anywhere else opens in the browser instead and a
+ * child's icon never turns into the grown-ups' remote or a wall. The reach
+ * limits where the app goes, not what the page fetches: `/api/*` still works.
+ */
+const INSTALLABLE_PAGES = {
+  remote: { start: '/remote', scope: '/' },
+  chores: { start: '/chores', scope: '/chores' },
+} as const;
 
 export type InstallablePage = keyof typeof INSTALLABLE_PAGES;
 
@@ -69,13 +79,13 @@ export async function installablePageMetadata(page: InstallablePage): Promise<Me
 /** The manifest itself, served by `/manifest/[page]`. */
 export async function installManifest(page: InstallablePage): Promise<MetadataRoute.Manifest> {
   const name = await pageTitle(page);
-  const start = INSTALLABLE_PAGES[page];
+  const { start, scope } = INSTALLABLE_PAGES[page];
   return {
     name,
     short_name: name,
     id: start,
     start_url: start,
-    scope: '/',
+    scope,
     display: 'standalone',
     background_color: PHONE_THEME_COLOR,
     theme_color: PHONE_THEME_COLOR,

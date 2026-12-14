@@ -46,6 +46,11 @@ describe('adding a phone page to the home screen', () => {
     expect((await installablePageMetadata('chores')).manifest).toBe('/manifest/chores');
   });
 
+  it('keeps the installed kids\' app on the kids\' page, and lets the remote reach its sign-in', async () => {
+    expect((await installManifest('chores')).scope).toBe('/chores');
+    expect((await installManifest('remote')).scope).toBe('/');
+  });
+
   it('names the icon in the saved language', async () => {
     readConfig.mockResolvedValue({ settings: { locale: 'de-DE' } });
     const { name } = await installManifest('remote');

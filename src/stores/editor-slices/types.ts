@@ -19,6 +19,7 @@ import type {
 } from '@/types/config';
 import type { LayoutExport } from '@/types/layout-export';
 import type { TouchChange } from '@/lib/touch-all';
+import type { TranslateFn } from '@/i18n/types';
 import type { CoalesceKey, EditorSelection, HistoryEntry, PendingResave } from '@/stores/editor-save';
 
 /**
@@ -161,7 +162,8 @@ export interface SelectionActions {
 }
 
 export interface ModuleActions {
-  addModule: (screenId: string, type: ModuleType, position?: ModulePosition) => void;
+  /** `t` is the editor dictionary, so the module's starting words are in the household's language (`defaultWords`). */
+  addModule: (screenId: string, type: ModuleType, position?: ModulePosition, t?: TranslateFn) => void;
   removeModule: (screenId: string, moduleId: string) => void;
   /** Clone a module onto the same screen, one grid step down-right, selected. */
   duplicateModule: (screenId: string, moduleId: string) => void;
@@ -222,6 +224,12 @@ export interface ScreenActions {
 
 export interface SettingsActions {
   updateSettings: (settings: Partial<GlobalSettings>) => void;
+  /**
+   * Change the household's language. With `firstScreen`, the hub's first
+   * screen takes `nextName` while it still has the name the hub gave it
+   * (`renameUntouchedFirstScreen`). One undo step.
+   */
+  setLocale: (locale: string, firstScreen?: { previousName: string; nextName: string }) => void;
   updateDisplaySettings: (displayId: string, partial: Partial<DisplayNodeSettings>) => void;
   /** Make the changes of an All on / All off press (`src/lib/touch-all.ts`), or with `back` take them out again. One undo step. */
   applyTouchChanges: (changes: readonly TouchChange[], direction?: 'forward' | 'back') => void;

@@ -10,6 +10,7 @@ import { RefusalError } from './refusal';
 import { repairConfigShape } from './config-repair';
 import { bumpCalendarRevision } from './calendar-revision';
 import { googleAppPreference } from './google-app-choice';
+import { FIRST_SCREEN_ID, FIRST_SCREEN_NAME } from './first-screen-name';
 // Circular with config-cache (it reads via readConfig, we invalidate it on
 // write), safe because both sides only touch the other at call time, never
 // during module init.
@@ -52,8 +53,10 @@ export const DEFAULT_CONFIG: ScreenConfiguration = {
   },
   screens: [
     {
-      id: 'default',
-      name: 'Screen 1',
+      // Named before any language is picked; the editor renames it when the
+      // language changes, until someone names it themselves.
+      id: FIRST_SCREEN_ID,
+      name: FIRST_SCREEN_NAME,
       backgroundImage: '',
       modules: [],
     },

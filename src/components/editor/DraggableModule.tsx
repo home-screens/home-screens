@@ -207,9 +207,11 @@ export default function DraggableModule({
           <ModulePreview mod={mod} source={dataSource} />
         </div>
       </div>
-      {/* Type label overlay */}
+      {/* Type label overlay. It lies over the drag surface and lets every
+          press through to it, so the name tag moves the module like the
+          rest of it does. */}
       <div
-        className="absolute top-0 left-0 px-1.5 py-0.5 bg-black/50 rounded-br text-white"
+        className="pointer-events-none absolute top-0 left-0 px-1.5 py-0.5 bg-black/50 rounded-br text-white"
         style={{ fontSize: Math.max(7, 9 * scale), borderTopLeftRadius: mod.style.borderRadius * scale }}
       >
         {labelText}

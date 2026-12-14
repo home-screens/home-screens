@@ -18,6 +18,8 @@ import { TIME_OF_DAY_META, computeStreak, countWeekAssignments, getCurrentTimeOf
 import { atGrabLimit, readChoreSettings, resolveBonusFor, type BonusRefusal } from '@/lib/chore-bonus';
 import { choreDayMenu, choreDayMenuKey, type ChoreDayMenuAction } from '@/lib/chore-day-menu';
 import { editorFetch } from '@/lib/editor-fetch';
+import { refusalSentence } from '@/lib/hub-request';
+import { isCannotSaveRefusal } from '@/hooks/useStorageProblem';
 import { readRemembered, remember } from '@/lib/device-memory';
 import { useTranslate, useFormattingLocale } from '@/i18n';
 import ChoreActionSheet, { type ChoreAction } from './ChoreActionSheet';
@@ -125,7 +127,7 @@ export default function ChoresTab({ config, choreData, isAdmin = false, family }
   }, {
     initial: choreData,
     flushOnUnmount: true,
-    words: { refused: tCore('refusals.saveFailed'), unreachable: tCore('refusals.hubUnreachable') },
+    tCore,
   });
   const [subView, setSubView] = useState<'today' | 'manage' | 'rewards'>('today');
   // The chart's own accent when the family picked one. Otherwise the phone's
@@ -232,7 +234,12 @@ export default function ChoresTab({ config, choreData, isAdmin = false, family }
     onOnline: refreshFamily,
     onWarning: setLastWarning,
     words: {
-      failed: tCore('refusals.saveFailed'),
+      // A hub that cannot save says so, rather than asking to try again. The
+      // kids' page says it in the kids' notice's words: the grown-up sentence
+      // is about the hub's data folder and what to restart.
+      failed: (hubRefusal) => (isAdmin
+        ? refusalSentence(hubRefusal, tCore) ?? tCore('refusals.saveFailed')
+        : isCannotSaveRefusal(hubRefusal) ? t('choresKidView.cannotSave') : tCore('refusals.saveFailed')),
       refusal: refusalWords,
       untickWhy: ({ choreId, memberId }) => tCore('grownUp.why.untick', {
         chore: chores.find((c) => c.id === choreId)?.name ?? '',
@@ -460,6 +467,10 @@ export default function ChoresTab({ config, choreData, isAdmin = false, family }
   // Morning, afternoon or evening at home: a phone left on another zone
   // must not light up the evening chores after lunch.
   const currentTimeOfDay = getCurrentTimeOfDay(householdNow.getHours());
+  // The Today view draws the names to tap only with people and chores to show.
+  const familyFailed = !familyLoaded && !!familyError;
+  const todayHasNames = !familyFailed && members.length > 0 && chores.length > 0;
+  const showSwitchHint = subView === 'today' && !!selectedMember && members.length > 1 && todayHasNames;
 
   return (
     <div>
@@ -473,9 +484,9 @@ export default function ChoresTab({ config, choreData, isAdmin = false, family }
         title={subView === 'today' && selectedMember
           ? t('choresTab.headerFor', { name: selectedMember.name })
           : t('choresTab.header')}
-        style={subView === 'today' && selectedMember && members.length > 1 ? { paddingBottom: 0 } : undefined}
+        style={showSwitchHint ? { paddingBottom: 0 } : undefined}
       />
-      {subView === 'today' && selectedMember && members.length > 1 && (
+      {showSwitchHint && (
         <p style={{ fontSize: 12, color: 'var(--hs-text-faint)', margin: '4px 0 0', lineHeight: 1.4 }}>
           {t('choresTab.switchHint', { name: selectedMember.name })}
         </p>
@@ -556,16 +567,17 @@ export default function ChoresTab({ config, choreData, isAdmin = false, family }
           onChoresChange={setChores}
           onOpenSettings={() => setShowSettings(true)}
         />
-      ) : !familyLoaded && familyError ? (
+      ) : familyFailed ? (
         /* The family could not be read (a Wi-Fi blip as the tab opened). Said
            as that: "no chores set up yet" would send a grown-up off to set up
            chores that are all still there. */
         <LoadFailed testId="chores-load-error" message={t('choresTab.loadError')} onRetry={refreshFamily} />
-      ) : members.length === 0 || chores.length === 0 ? (
+      ) : !todayHasNames ? (
         <EmptyState
           icon={ListChecks}
           title={t(isAdmin ? 'choresTab.empty.title' : 'choresTab.empty.kidTitle')}
-          body={t(isAdmin ? 'choresTab.empty.description' : 'choresTab.empty.kidDescription')}
+          // With the family already in, only the chores are left to add.
+          body={t(!isAdmin ? 'choresTab.empty.kidDescription' : members.length > 0 ? 'choresTab.empty.addChores' : 'choresTab.empty.description')}
           style={{ paddingTop: 48 }}
           action={isAdmin && (
             <PrimaryButton compact onClick={() => setSubView('manage')}>

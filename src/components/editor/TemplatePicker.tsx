@@ -45,7 +45,7 @@ export default function TemplatePicker({ onSelect, onClose }: TemplatePickerProp
     setLoading(template.id);
     setError(null);
     try {
-      const layout = await loadTemplate(template, orientation);
+      const layout = await loadTemplate(template, orientation, tEditor);
       onSelect(layout);
     } catch {
       setError(tEditor('templatePicker.loadFailed', { name: nameOf(template) }));

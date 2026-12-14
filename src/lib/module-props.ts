@@ -4,6 +4,7 @@ import { getModuleDefinition } from '@/lib/module-registry';
 import { hasAnyCalendarSource } from '@/lib/calendar-sources';
 import { hasCalendarOwners, livePersonSources } from '@/lib/calendar-source-refs';
 import { settingsPath } from './settings-route';
+import { isPinnedModule } from './pinned-modules';
 import type { FetchError } from './fetch-error';
 import type { DisplayDescriptor } from './display-filter';
 import { DEFAULT_WEATHER_PROVIDER, isWeatherProviderId, type WeatherProviderId } from './weather-providers';
@@ -192,7 +193,14 @@ export function resolveProvider(
  * same props wherever it renders.
  */
 export function buildModuleProps(
-  mod: { id?: string; type: ModuleType; config: Record<string, unknown>; size?: { w: number; h: number } },
+  mod: {
+    id?: string;
+    type: ModuleType;
+    config: Record<string, unknown>;
+    size?: { w: number; h: number };
+    showOnEveryScreen?: boolean;
+    backgroundProvider?: boolean;
+  },
   source: ModuleDataSource,
 ): Record<string, unknown> {
   const props: Record<string, unknown> = {
@@ -316,6 +324,9 @@ export function buildModuleProps(
     const own = source.surface === 'editor' ? source.editedDisplayId : source.renderDisplayId;
     if (own) props.ownDisplayId = own;
   }
+  // Presence semantic: attached only while the module is drawn on every
+  // screen, on the wall and on the editor canvas alike.
+  if (def?.paintsScreenBackground && isPinnedModule(mod)) props.onEveryScreen = true;
 
   // Editor preview of a location-dependent module with no location: the
   // empty state becomes a link to the Location page. The display never gets

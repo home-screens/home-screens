@@ -56,10 +56,10 @@ describe('useOrigin', () => {
       const fetchMock = vi.fn(async () => ({ ok: true, json: async () => body }) as Response);
       vi.stubGlobal('fetch', fetchMock);
       const { result } = renderHook(() => useOriginStatus());
-      await waitFor(() => expect(result.current).toEqual({ origin: 'http://localhost:3000', offNetwork: true }));
+      await waitFor(() => expect(result.current).toEqual({ origin: 'http://localhost:3000', offNetwork: true, addressUnknown: false }));
       body = { origin: 'http://192.168.1.20:3000' };
       await vi.advanceTimersByTimeAsync(OFF_NETWORK_RECHECK_MS);
-      await waitFor(() => expect(result.current).toEqual({ origin: 'http://192.168.1.20:3000', offNetwork: false }));
+      await waitFor(() => expect(result.current).toEqual({ origin: 'http://192.168.1.20:3000', offNetwork: false, addressUnknown: false }));
       const calls = fetchMock.mock.calls.length;
       await vi.advanceTimersByTimeAsync(OFF_NETWORK_RECHECK_MS * 3);
       expect(fetchMock.mock.calls.length).toBe(calls);
@@ -71,6 +71,19 @@ describe('useOrigin', () => {
   it('does not call a failed lookup "off the network"', async () => {
     mockAddress({}, false);
     const { result } = renderHook(() => useOriginStatus());
-    await waitFor(() => expect(result.current).toEqual({ origin: 'http://localhost:3000', offNetwork: false }));
+    await waitFor(() => expect(result.current).toEqual({ origin: 'http://localhost:3000', offNetwork: false, addressUnknown: false }));
+  });
+
+  it('says when a hub cannot tell its own address, without calling it off the network or asking again', async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    try {
+      const fetchMock = mockAddress({ origin: null, unknown: true });
+      const { result } = renderHook(() => useOriginStatus());
+      await waitFor(() => expect(result.current).toEqual({ origin: 'http://localhost:3000', offNetwork: false, addressUnknown: true }));
+      await vi.advanceTimersByTimeAsync(OFF_NETWORK_RECHECK_MS * 2);
+      expect(fetchMock).toHaveBeenCalledTimes(1);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });

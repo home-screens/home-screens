@@ -142,3 +142,22 @@ describe('SettingsSheet: the grown-up code wait', () => {
   });
 });
 
+
+describe('SettingsSheet: name on the network', () => {
+  const DOCKER = { install: 'docker', selfUpdate: false, restartApp: true, restartDevice: false, systemSettings: false, hubScreen: false };
+  const DEVICE = { install: 'device', selfUpdate: true, restartApp: true, restartDevice: true, systemSettings: true, hubScreen: true };
+
+  it("shows the computer's name where Home Screens owns it", async () => {
+    mocks.stats = { ...statsPayload(null), capabilities: DEVICE };
+    await renderSheet();
+    expect(screen.getByText(enUSRemote.settingsSheet.system.hostLabel)).toBeTruthy();
+    expect(screen.getByText('home-screens')).toBeTruthy();
+  });
+
+  it("leaves out a container's own name, which is not what the home network calls the computer", async () => {
+    mocks.stats = { ...statsPayload(null), os: { ...statsPayload(null).os, hostname: '3ca1742baa04' }, capabilities: DOCKER };
+    await renderSheet();
+    expect(screen.queryByText(enUSRemote.settingsSheet.system.hostLabel)).toBeNull();
+    expect(screen.queryByText('3ca1742baa04')).toBeNull();
+  });
+});

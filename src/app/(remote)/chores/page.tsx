@@ -6,6 +6,7 @@ import ChoresTab from '../remote/components/ChoresTab';
 import ChoresEmptyState from './ChoresEmptyState';
 import CustomIconSeed from '@/components/custom-icons/CustomIconSeed';
 import RemoteToast from '../remote/components/RemoteToast';
+import StorageProblemBanner from '../remote/components/StorageProblemBanner';
 import { readCustomIcons } from '@/lib/custom-icon-data';
 import { withUrls } from '@/lib/custom-icon-http';
 import { installablePageMetadata } from '@/lib/page-title';
@@ -49,6 +50,7 @@ export default async function ChoresPage() {
     >
       <div className="mx-auto max-w-3xl">
         <CustomIconSeed icons={customIcons} />
+        <StorageProblemBanner forKids />
         <ChoresTab config={choreConfig} choreData={choreData} family={family} />
         <RemoteToast />
       </div>

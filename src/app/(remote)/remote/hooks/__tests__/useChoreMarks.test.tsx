@@ -42,7 +42,8 @@ const ticked: ChoreCompletion[] = [{ choreId: 'dishes', memberId: 'ada', date: D
 const onWarning = vi.fn();
 const onPoll = vi.fn();
 const words = {
-  failed: "That didn't save",
+  // A refusal the hub named is said as the family's sentence for its code.
+  failed: (hubRefusal?: { code: string }) => (hubRefusal ? `Can't save: ${hubRefusal.code}` : "That didn't save"),
   refusal: vi.fn((refused: { reason: string; memberId?: string }) => (refused.reason === 'limit' ? null : `${refused.memberId} has it`)),
 };
 
@@ -159,6 +160,16 @@ describe('a tick', () => {
     expect(result.current.busy.size).toBe(0);
   });
 
+  it('says what the hub named when it cannot save at all, rather than asking to try again', async () => {
+    const { result } = mount();
+    await act(async () => {});
+    nextWrite = async () => reply(507, { error: 'Nothing can be saved.', code: 'storage.cannotWrite' });
+
+    await act(async () => { await result.current.toggle(row); });
+    expect(result.current.completions).toEqual([]);
+    expect(result.current.rowNotice).toEqual({ ...row, text: "Can't save: storage.cannotWrite" });
+  });
+
   it('an expired session takes the tick off without a word: sign-in is on its way', async () => {
     const { result } = mount();
     await act(async () => {});
@@ -224,6 +235,10 @@ describe('the other writes', () => {
     expect(onWarning).toHaveBeenCalledTimes(2);
     expect(onWarning).toHaveBeenCalledWith("That didn't save");
     expect(result.current.rowNotice).toBeNull();
+
+    nextWrite = async () => reply(507, { error: 'Nothing can be saved.', code: 'storage.full' });
+    await act(async () => { await result.current.write({ kind: 'put-back', choreId: 'garage' }, garageRow); });
+    expect(onWarning).toHaveBeenLastCalledWith("Can't save: storage.full");
   });
 
   it('marks the person\'s own row busy for a "not today"', async () => {

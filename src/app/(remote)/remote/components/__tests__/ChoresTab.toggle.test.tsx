@@ -26,11 +26,17 @@ import { HouseholdClockProvider } from '../../household-clock';
 
 const posted: Array<Record<string, unknown>> = [];
 let seededCompletions: ChoreCompletion[] = [];
+/** The refusal a tick gets instead of being saved, or null to save it. */
+let refusal: { status: number; body: Record<string, unknown> } | null = null;
 
 vi.mock('@/lib/editor-fetch', () => ({
   editorFetch: vi.fn(async (url: string, init?: RequestInit) => {
     if (init?.method === 'POST') {
       posted.push(JSON.parse(String(init.body ?? '{}')));
+      if (refusal) {
+        const { status, body } = refusal;
+        return { ok: false, status, json: async () => body } as unknown as Response;
+      }
       return { ok: true, status: 200, json: async () => ({ completions: seededCompletions, changed: true }) } as unknown as Response;
     }
     if (url.startsWith('/api/rewards')) {
@@ -87,6 +93,7 @@ async function openTab(isAdmin: boolean) {
 beforeEach(() => {
   posted.length = 0;
   seededCompletions = [];
+  refusal = null;
   householdZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
 });
 afterEach(() => { vi.useRealTimers(); cleanup(); });
@@ -137,6 +144,33 @@ describe('the kid view still guards un-checking', () => {
 
     await waitFor(() => expect(posted).toHaveLength(1));
     expect(posted[0]).toMatchObject({ direction: 'uncomplete' });
+  });
+});
+
+describe('a tick the hub could not save', () => {
+  const cannotWrite = { status: 507, body: { error: 'Home Screens is not allowed to write to its data folder, so nothing can be saved.', code: 'storage.cannotWrite' } };
+
+  /** Tap the row and read the line that comes up under it. */
+  async function tickAndRead(isAdmin: boolean): Promise<string> {
+    const row = await openTab(isAdmin);
+    fireEvent.click(row, { detail: 1 });
+    await waitFor(() => expect(posted).toHaveLength(1));
+    return (await screen.findByTestId('chore-notice-chore-1')).textContent ?? '';
+  }
+
+  it("tells a kid on the kids' page in the kids' words, not about the data folder", async () => {
+    refusal = cannotWrite;
+    expect(await tickAndRead(false)).toBe(remote.choresKidView.cannotSave);
+  });
+
+  it('tells a grown-up on the phone what is wrong with the hub', async () => {
+    refusal = cannotWrite;
+    expect(await tickAndRead(true)).toBe(core.refusals.storage.cannotWrite);
+  });
+
+  it("gives the kids' page the plain didn't-save line for any other refusal", async () => {
+    refusal = { status: 400, body: { error: 'Bad request', code: 'chores.badDate' } };
+    expect(await tickAndRead(false)).toBe(core.refusals.saveFailed);
   });
 });
 

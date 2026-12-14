@@ -137,12 +137,12 @@ test('/chores shows the empty state when no chore module is configured', async (
 
   // With no chore module the page renders ChoresEmptyState. Pin the verbatim
   // string (remote.choresKidView.notConfigured): a kid opens this page from a
-  // fridge QR code, so it has to speak to the kid and point the grown-up at
-  // the phone surface, not at "modules" and "the editor".
+  // fridge QR code, so it has to speak to the kid, not about "modules" and
+  // "the editor", and it offers no way into the grown-ups' pages.
   await expect(
     page.getByText('No chores yet. Ask a grown-up to add a chore chart to the wall.'),
   ).toBeVisible();
-  await expect(page.getByRole('link', { name: 'Grown-ups: open the family remote' })).toHaveAttribute('href', '/remote');
+  await expect(page.getByRole('link')).toHaveCount(0);
 });
 
 // ── Rewards on the kid surface ────────────────────────────────────────
@@ -183,7 +183,8 @@ test('kid redeems a reward and the balance decrements with a history entry', asy
 
   // The redemption also shows up in the kid-facing History tab.
   await page.getByRole('tab', { name: 'History', exact: true }).click();
-  await expect(page.getByText('Movie Night')).toBeVisible();
+  // In the feed, not the toast that may still be up naming the same reward.
+  await expect(page.getByTestId('tickets-feed').getByText('Movie Night')).toBeVisible();
 });
 
 test('an unaffordable reward is shown disabled in the kid view', async ({ page, request, sandboxDir }) => {
