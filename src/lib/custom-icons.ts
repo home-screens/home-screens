@@ -9,6 +9,8 @@
  * validate against the constants here, so there is one rule.
  */
 
+import { byteUnit } from '@/lib/format-bytes';
+
 const CUSTOM_ICON_PREFIX = 'custom:';
 
 /** 12 lowercase base32 characters. Short enough that `custom:<id>` fits the
@@ -180,14 +182,15 @@ export function libraryBytes(icons: readonly Pick<CustomIcon, 'bytes' | 'hash'>[
 }
 
 /**
- * "2.3 MB", "180 KB": the size shown on the backup switch and budget bar,
- * with the household's decimal mark (pass `useFormattingLocale()`; left out,
- * the browser's own language would write it).
+ * "2.3 MB", "180 kB": the size shown on the backup switch and budget bar,
+ * with the household's decimal mark and the language's unit ("2,3 Mo" in
+ * French; pass `useFormattingLocale()`; left out, the browser's own language
+ * would write it).
  */
 export function formatIconBytes(bytes: number, locale: string): string {
   const mb = bytes / (1024 * 1024);
   if (mb >= 0.1) {
-    return `${mb.toLocaleString(locale, { maximumFractionDigits: 1, minimumFractionDigits: mb < 10 ? 1 : 0 })} MB`;
+    return `${mb.toLocaleString(locale, { maximumFractionDigits: 1, minimumFractionDigits: mb < 10 ? 1 : 0 })} ${byteUnit('megabyte', locale)}`;
   }
-  return `${(bytes > 0 ? Math.max(1, Math.round(bytes / 1024)) : 0).toLocaleString(locale)} KB`;
+  return `${(bytes > 0 ? Math.max(1, Math.round(bytes / 1024)) : 0).toLocaleString(locale)} ${byteUnit('kilobyte', locale)}`;
 }

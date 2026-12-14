@@ -974,7 +974,6 @@
         "heading": "Instantâneos antes de atualizar",
         "description": "O Home Screens guarda um instantâneo dos seus ajustes antes de cada atualização, para desfazer uma atualização ruim. Nada para configurar.",
         "empty": "Nenhum backup ainda. Backups são criados automaticamente antes de cada atualização.",
-        "sizeKb": "{size} KB",
         "download": "Baixar",
         "restore": "Restaurar",
         "restoreDialog": {
@@ -2989,6 +2988,8 @@
       "otherPiSummaryNoHubScreen": "Como preparar um Raspberry Pi como display",
       "otherPiHubNoHubScreen": "O computador onde o Home Screens roda é o hub: ele serve todos os displays. Um Raspberry Pi que mostra um display só precisa mostrar uma página, então um pequeno e barato já basta.",
       "emptyBullet2NoHubScreen": "Prepare o Pi com {command}. Quando ele iniciar, aparecerá abaixo como um {label}, e basta um clique para adicioná-lo.",
+      "emptyBullet2NoAddress": "Prepare o outro Pi com um comando que aparece aqui assim que o Home Screens souber o próprio endereço na sua rede doméstica. Quando o Pi iniciar, ele aparecerá abaixo como um {label}, e basta um clique para adicioná-lo.",
+      "emptyBullet2NoAddressNoHubScreen": "Prepare o Pi com um comando que aparece aqui assim que o Home Screens souber o próprio endereço na sua rede doméstica. Quando o Pi iniciar, ele aparecerá abaixo como um {label}, e basta um clique para adicioná-lo.",
       "unadoptedLabel": "display aguardando ser adicionado",
       "unadoptedWaiting": {
         "one": "{count} display aguardando ser adicionado",

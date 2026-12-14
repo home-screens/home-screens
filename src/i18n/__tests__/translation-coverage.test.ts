@@ -188,7 +188,6 @@ const SHARED_UNTRANSLATABLE: ReadonlySet<string> = new Set([
   'editor|settings.dataPage.autoBackup.copies.download',
   // The radio label is the name storage boxes print in their own settings ("WebDAV"), the same in every language.
   'editor|settings.dataPage.autoBackup.folder.kindWebdav',
-  'editor|settings.dataPage.configBackups.sizeKb',
   'editor|settings.defaultDisplayPage.fields.cursorHideValue',
   'editor|settings.defaultDisplayPage.fields.pauseTimeoutSeconds',
   'editor|settings.defaultDisplayPage.fields.transitionDurationValue',

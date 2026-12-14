@@ -974,7 +974,6 @@
         "heading": "Instantanés avant mise à jour",
         "description": "Home Screens enregistre un instantané de vos réglages avant chaque mise à jour, pour pouvoir annuler une mise à jour ratée. Rien à configurer.",
         "empty": "Aucune sauvegarde pour l'instant. Les sauvegardes sont créées automatiquement avant chaque mise à niveau.",
-        "sizeKb": "{size} KB",
         "download": "Télécharger",
         "restore": "Restaurer",
         "restoreDialog": {
@@ -2989,6 +2988,8 @@
       "otherPiSummaryNoHubScreen": "Installer un Raspberry Pi comme affichage",
       "otherPiHubNoHubScreen": "L’ordinateur sur lequel tourne Home Screens est le hub : il pilote tous les affichages. Un Raspberry Pi qui montre un affichage n’a qu’une page à afficher, un petit modèle bon marché suffit donc.",
       "emptyBullet2NoHubScreen": "Installez le Pi avec {command}. Une fois démarré, il apparaîtra ci-dessous comme un {label}, et un clic l’ajoute.",
+      "emptyBullet2NoAddress": "Installez l’autre Pi avec une commande qui apparaîtra ici dès que Home Screens connaîtra sa propre adresse sur votre réseau domestique. Une fois le Pi démarré, il apparaîtra ci-dessous comme un {label}, et un clic l’ajoute.",
+      "emptyBullet2NoAddressNoHubScreen": "Installez le Pi avec une commande qui apparaîtra ici dès que Home Screens connaîtra sa propre adresse sur votre réseau domestique. Une fois le Pi démarré, il apparaîtra ci-dessous comme un {label}, et un clic l’ajoute.",
       "unadoptedLabel": "affichage en attente d’ajout",
       "unadoptedWaiting": {
         "one": "{count} affichage en attente d’ajout",

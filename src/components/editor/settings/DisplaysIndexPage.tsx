@@ -30,15 +30,15 @@ import { useDisplayHeartbeats } from '@/hooks/useDisplayHeartbeats';
 import { useWalls } from '@/hooks/useWalls';
 import { WaitingWallsNotice, WallsBlock, WindowWallsNotice, wallsShowing } from '@/components/editor/settings/display/WallsPanels';
 import { wallsLetInByThemselves } from '@/lib/walls-api-types';
-import { resolveDisplaySoftwareState } from '@/lib/display-software-status';
+import { displaySetupOrigin, resolveDisplaySoftwareState } from '@/lib/display-software-status';
 import { dashSlug } from '@/lib/slug';
 import { SETTINGS_INPUT_CLASS } from '@/components/ui/input-classes';
 import FieldHint from '@/components/ui/FieldHint';
 import { formatClientAddress } from '@/lib/client-address';
 import Notice from '@/components/ui/Notice';
-import { useOrigin } from '@/hooks/useOrigin';
+import { useOriginStatus } from '@/hooks/useOrigin';
+import HubAddressUnknownNotice from '@/components/editor/HubAddressUnknownNotice';
 import { useSettingsSaveFailedText } from '@/hooks/useSettingsAutosave';
-import { isLoopbackHost } from '@/lib/loopback-host';
 import { isOneWallHome } from '@/lib/one-wall-home';
 import StatusPill from '@/components/ui/StatusPill';
 
@@ -421,9 +421,11 @@ export default function DisplaysIndexPage() {
   const t = useTranslate('editor');
   // The other Pi has to reach this hub at an address that works from the
   // network, with the port it is really on: the one the editor was opened at,
-  // unless that is this computer's own name for itself.
-  const origin = useOrigin();
-  const hubAddress = origin && !isLoopbackHost(new URL(origin).hostname) ? origin : 'http://<hub-address>:3000';
+  // or the hub's address on the home network when that is this computer's own
+  // name for itself. Until one is known there is no command to give, and a
+  // made-up address in one copies cleanly and then fails.
+  const { origin, addressUnknown } = useOriginStatus();
+  const hubOrigin = displaySetupOrigin(origin);
   // A hub that shows a display itself becomes the hub when a second Pi is
   // added; one with no screen of its own (a container, a Pi in a cupboard)
   // already is, and every display is a Pi of its own.
@@ -630,13 +632,18 @@ export default function DisplaysIndexPage() {
               </summary>
               <div className="mt-2 space-y-1.5 leading-relaxed">
                 <p>{t(hubHasScreen ? 'settings.displaysIndex.otherPiHub' : 'settings.displaysIndex.otherPiHubNoHubScreen')}</p>
-                <p>
-                  {splitPlaceholders(t(hubHasScreen ? 'settings.displaysIndex.emptyBullet2' : 'settings.displaysIndex.emptyBullet2NoHubScreen'), ['command', 'label']).map((part, i) => {
+                <p data-testid="other-pi-command">
+                  {splitPlaceholders(
+                    t(hubOrigin
+                      ? (hubHasScreen ? 'settings.displaysIndex.emptyBullet2' : 'settings.displaysIndex.emptyBullet2NoHubScreen')
+                      : (hubHasScreen ? 'settings.displaysIndex.emptyBullet2NoAddress' : 'settings.displaysIndex.emptyBullet2NoAddressNoHubScreen')),
+                    ['command', 'label'],
+                  ).map((part, i) => {
                     if ('text' in part) return <span key={i}>{part.text}</span>;
                     if (part.name === 'command') {
                       return (
                         <code key={i} className="text-[12px] px-1 py-0.5 rounded bg-hs-card text-hs-text-secondary">
-                          {`install.sh --display-only --backend ${hubAddress}`}
+                          {`install.sh --display-only --backend ${hubOrigin}`}
                         </code>
                       );
                     }
@@ -647,6 +654,11 @@ export default function DisplaysIndexPage() {
                     );
                   })}
                 </p>
+                {/* A hub in a container that was never told its address: say
+                    why there is no command and how to give it one. */}
+                {!hubOrigin && addressUnknown && (
+                  <HubAddressUnknownNotice origin={origin} audience="display" size="sm" />
+                )}
               </div>
             </details>
           </div>

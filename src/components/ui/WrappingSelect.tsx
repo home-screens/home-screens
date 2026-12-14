@@ -15,6 +15,14 @@ interface WrappingSelectProps<T extends string> {
   'data-testid'?: string;
   /** On the drawn words. */
   nameTestId?: string;
+  /**
+   * Options are single long words ("Sonnenuntergang", "Zonsondergang"): one
+   * too long for the box breaks at a syllable with a hyphen, in the page's
+   * language, rather than at whichever letter reaches the edge. Words under
+   * ten letters still wrap whole, so "Feste Uhrzeit" never becomes "Feste
+   * Uhr-zeit".
+   */
+  hyphenate?: boolean;
 }
 
 /**
@@ -38,6 +46,7 @@ export default function WrappingSelect<T extends string>({
   'aria-label': ariaLabel,
   'data-testid': testId,
   nameTestId,
+  hyphenate = false,
 }: WrappingSelectProps<T>) {
   const chosen = options.find((option) => option.value === value)?.label ?? '';
   // Spans, not divs: it often sits inside a <label> beside its caption.
@@ -59,7 +68,7 @@ export default function WrappingSelect<T extends string>({
         data-testid={nameTestId}
         className={`${boxClassName} pointer-events-none flex items-center gap-1 peer-focus:border-hs-accent`}
       >
-        <span className="min-w-0 flex-1 break-words">{chosen}</span>
+        <span className={`min-w-0 flex-1 break-words ${hyphenate ? 'hyphens-auto [hyphenate-limit-chars:10_4_4]' : ''}`}>{chosen}</span>
         <ChevronDown size={12} className="shrink-0 text-hs-text-faint" />
       </span>
     </span>

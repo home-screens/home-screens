@@ -974,7 +974,6 @@
         "heading": "Øjebliksbilleder før opdateringer",
         "description": "Home Screens gemmer et øjebliksbillede af dine indstillinger før hver opdatering, så en dårlig opdatering kan fortrydes. Der er intet at sætte op.",
         "empty": "Ingen sikkerhedskopier endnu. De oprettes automatisk før hver opdatering.",
-        "sizeKb": "{size} KB",
         "download": "Download",
         "restore": "Gendan",
         "restoreDialog": {
@@ -2989,6 +2988,8 @@
       "otherPiSummaryNoHubScreen": "Sådan sætter du en Raspberry Pi op som display",
       "otherPiHubNoHubScreen": "Den computer, Home Screens kører på, er hub: den betjener alle displays. En Raspberry Pi, der viser et display, skal kun vise en side, så en lille, billig model er nok.",
       "emptyBullet2NoHubScreen": "Sæt Pi'en op med {command}. Når den er startet, dukker den op herunder som et {label}, og så tilføjer du den med ét klik.",
+      "emptyBullet2NoAddress": "Sæt den anden Pi op med en kommando, der dukker op her, så snart Home Screens kender sin egen adresse på dit hjemmenetværk. Når Pi'en er startet, dukker den op herunder som et {label}, og så tilføjer du den med ét klik.",
+      "emptyBullet2NoAddressNoHubScreen": "Sæt Pi'en op med en kommando, der dukker op her, så snart Home Screens kender sin egen adresse på dit hjemmenetværk. Når Pi'en er startet, dukker den op herunder som et {label}, og så tilføjer du den med ét klik.",
       "unadoptedLabel": "display, der venter på at blive tilføjet",
       "unadoptedWaiting": {
         "one": "{count} display venter på at blive tilføjet",

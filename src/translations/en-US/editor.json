@@ -974,7 +974,6 @@
         "heading": "Snapshots before updates",
         "description": "Home Screens saves a snapshot of your settings before every update, so a bad update can be undone. Nothing to set up.",
         "empty": "No backups yet. Backups are created automatically before each upgrade.",
-        "sizeKb": "{size} KB",
         "download": "Download",
         "restore": "Restore",
         "restoreDialog": {
@@ -2989,6 +2988,8 @@
       "otherPiSummaryNoHubScreen": "Setting up a Raspberry Pi as a display",
       "otherPiHubNoHubScreen": "The computer Home Screens runs on is the hub: it serves every display. A Raspberry Pi that shows a display only has to show a page, so a small, cheap one is enough.",
       "emptyBullet2NoHubScreen": "Set up the Pi with {command}. Once it boots it will appear below as a {label}, and one click adds it.",
+      "emptyBullet2NoAddress": "Set up the other Pi with a command that shows up here once Home Screens knows its own address on your home network. Once the Pi boots it will appear below as a {label}, and one click adds it.",
+      "emptyBullet2NoAddressNoHubScreen": "Set up the Pi with a command that shows up here once Home Screens knows its own address on your home network. Once the Pi boots it will appear below as a {label}, and one click adds it.",
       "unadoptedLabel": "display waiting to be added",
       "unadoptedWaiting": {
         "one": "{count} display waiting to be added",

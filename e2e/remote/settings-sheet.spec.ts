@@ -147,7 +147,7 @@ test('the Pictures row cycles the remembered choice and shows its size', async (
     const row = page.getByTestId('remote-backup-pictures');
     await expect(row).toContainText('Only the ones on screen');
     await row.click();
-    await expect(row).toContainText(/All your photos and videos · \d+ KB/);
+    await expect(row).toContainText(/All your photos and videos · \d+ kB/);
     await row.click();
     await expect(row).toContainText('Left out');
     expect(await page.evaluate(() => localStorage.getItem('hs-backup-pictures'))).toBe('off');

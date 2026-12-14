@@ -62,9 +62,16 @@ describe('formatIconBytes', () => {
   it('shows megabytes with one decimal and small files in kilobytes', () => {
     expect(formatIconBytes(2.34 * 1024 * 1024, 'en-US')).toBe('2.3 MB');
     expect(formatIconBytes(60 * 1024 * 1024, 'en-US')).toBe('60 MB');
-    expect(formatIconBytes(23 * 1024, 'en-US')).toBe('23 KB');
-    expect(formatIconBytes(10, 'en-US')).toBe('1 KB');
-    expect(formatIconBytes(0, 'en-US')).toBe('0 KB');
+    expect(formatIconBytes(23 * 1024, 'en-US')).toBe('23 kB');
+    expect(formatIconBytes(10, 'en-US')).toBe('1 kB');
+    expect(formatIconBytes(0, 'en-US')).toBe('0 kB');
+  });
+
+  it("writes the language's own units, ko and Mo in French", () => {
+    expect(formatIconBytes(2.34 * 1024 * 1024, 'fr-FR')).toBe('2,3 Mo');
+    expect(formatIconBytes(2 * 1024, 'fr-FR')).toBe('2 ko');
+    expect(formatIconBytes(2.34 * 1024 * 1024, 'de-DE')).toBe('2,3 MB');
+    expect(formatIconBytes(2 * 1024, 'de-DE')).toBe('2 kB');
   });
 
   it('counts a picture shared by several icons once', () => {

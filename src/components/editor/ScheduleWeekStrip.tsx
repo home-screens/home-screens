@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react';
+import { useCallback, useLayoutEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react';
 import { useFormattingLocale, useTranslate } from '@/i18n';
 import { getLocalizedDayNames } from '@/lib/meal-constants';
 import { describeSchedule } from '@/lib/schedule-summary';
@@ -12,15 +12,16 @@ import FieldHint from '@/components/ui/FieldHint';
 import {
   computeWeekSegments,
   dragScheduleEdge,
+  fittingHourTicks,
   subtractRanges,
   DRAG_SNAP_MINUTES,
+  HOUR_TICKS,
   MINUTES_PER_DAY,
   type EdgeDrag,
   type WeekSegment,
 } from '@/lib/schedule-timeline';
 import type { ModuleSchedule, TimeFormat } from '@/types/config';
 
-const HOUR_TICKS = [0, 6, 12, 18, 0];
 /** Row height plus its bottom margin, used to map a drag's Y to a day row. */
 const ROW_PITCH = 21;
 
@@ -60,10 +61,11 @@ const pct = (min: number) => `${(min / MINUTES_PER_DAY) * 100}%`;
  *    add, including the spill onto the following morning, so the start-day rule
  *    is demonstrated before the click rather than explained after it.
  *  - Dragging an end sets the stretch's length, capped at 24 hours for a
- *    repeating window and just short of a week for a span, so a repeating
- *    schedule can never be dragged far enough for two picked days to light the
- *    same hour. A grip stops where the time it would store means another day
- *    because of the sun at the other end (`dragScheduleEdge`), and a line
+ *    repeating window and at the end of the last day its offset can name for
+ *    a span, so a repeating schedule can never be dragged far enough for two
+ *    picked days to light the same hour. A grip stops where the time it
+ *    would store means another day because of the sun at the other end, or
+ *    short of 24 hours from a sun start (`dragScheduleEdge`), and a line
  *    under the strip says why while it is held there.
  *
  * The bands come from the display's own `isModuleVisible` (see
@@ -212,13 +214,39 @@ export default function ScheduleWeekStrip({
 
   // The hours as the language writes them alone, on the household's clock:
   // 12 AM / 6 AM / 12 PM / 6 PM / 12 AM, or 00 / 06 / 12 / 18 / 00 (German
-  // "00 Uhr", French "00 h"). The final tick reuses hour 0, meaning midnight
-  // of the next day.
+  // "00 Uhr", French "00 h"). The final tick is midnight of the next day.
   const clock = householdTimeFormat(timeFormat, formattingLocale);
   const hourLabels = useMemo(
-    () => HOUR_TICKS.map((h) => formatClockMinutes(h * 60, clock, formattingLocale, { hourOnly: true })),
+    () => HOUR_TICKS.map((h) => formatClockMinutes((h % 24) * 60, clock, formattingLocale, { hourOnly: true })),
     [clock, formattingLocale],
   );
+
+  // A label never wraps ("00" over "Uhr"): where the track is too narrow for
+  // all five, as in a condition several groups deep, the in-between hours are
+  // left out (`fittingHourTicks`). The widths come from a hidden copy of all
+  // five, read again when the panel or the font changes.
+  const ticksRef = useRef<HTMLDivElement | null>(null);
+  const measureRef = useRef<HTMLSpanElement | null>(null);
+  const [shownHours, setShownHours] = useState<readonly number[]>(HOUR_TICKS);
+  useLayoutEffect(() => {
+    const row = ticksRef.current;
+    const measure = measureRef.current;
+    if (!row || !measure) return;
+    const fit = () => {
+      const widths: Record<number, number> = {};
+      for (const label of measure.children as HTMLCollectionOf<HTMLElement>) {
+        widths[Number(label.dataset.hour)] = label.offsetWidth;
+      }
+      const next = fittingHourTicks(widths, row.clientWidth);
+      setShownHours((current) => (current.join() === next.join() ? current : next));
+    };
+    fit();
+    if (typeof ResizeObserver === 'undefined') return;
+    const observer = new ResizeObserver(fit);
+    observer.observe(row);
+    observer.observe(measure);
+    return () => observer.disconnect();
+  }, [hourLabels]);
 
   // The strip is the only description of the schedule on screen, and a bar
   // chart says nothing to a screen reader. `describeSchedule` already produces
@@ -330,12 +358,22 @@ export default function ScheduleWeekStrip({
       </div>
 
       <div
-        className="flex justify-between text-[9px] text-hs-text-faint mt-1 ml-[42px]"
+        ref={ticksRef}
+        data-testid="schedule-hour-ticks"
+        className="relative flex justify-between text-[9px] text-hs-text-faint mt-1 ml-[42px]"
         aria-hidden="true"
       >
-        {hourLabels.map((label, i) => (
-          <span key={i}>{label}</span>
+        {HOUR_TICKS.map((hour, i) => (
+          shownHours.includes(hour) && (
+            <span key={hour} className="whitespace-nowrap">{hourLabels[i]}</span>
+          )
         ))}
+        {/* No width of its own, so it never widens the panel it sits in. */}
+        <span ref={measureRef} className="invisible absolute left-0 top-0 flex w-0 overflow-hidden">
+          {HOUR_TICKS.map((hour, i) => (
+            <span key={hour} data-hour={hour} className="shrink-0 whitespace-nowrap">{hourLabels[i]}</span>
+          ))}
+        </span>
       </div>
 
       {dragging && heldBack && (

@@ -24,6 +24,7 @@ import { useFormattingLocale, useTranslate } from '@/i18n';
 import { BACKUP_REMINDER_DEFAULTS, resolveBackupReminder } from '@/lib/backup-reminder';
 import { attachCustomIcons, fetchCustomIconBackupSummary, getIncludeCustomIcons, setIncludeCustomIcons } from '@/lib/custom-icon-backup';
 import { formatIconBytes } from '@/lib/custom-icons';
+import { formatBytes } from '@/lib/format-bytes';
 import {
   fetchPictureBackupSummary,
   getPictureBackupChoice,
@@ -560,9 +561,7 @@ export default function DataSection({ onSettingsImported }: DataSectionProps) {
                 {configBackups.map((b) => {
                   const what = backupLabel(b.name);
                   const when = backupWrittenAt(b.modified);
-                  const size = t('settings.dataPage.configBackups.sizeKb', {
-                    size: (b.size / 1024).toLocaleString(formattingLocale, { minimumFractionDigits: 1, maximumFractionDigits: 1 }),
-                  });
+                  const size = formatBytes(b.size, formattingLocale);
                   return (
                     <div
                       key={b.name}

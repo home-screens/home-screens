@@ -974,7 +974,6 @@
         "heading": "Schnappschüsse vor Updates",
         "description": "Home Screens sichert vor jedem Update einen Schnappschuss deiner Einstellungen, damit ein misslungenes Update rückgängig gemacht werden kann. Nichts einzurichten.",
         "empty": "Noch keine Backups. Backups werden automatisch vor jeder Aktualisierung erstellt.",
-        "sizeKb": "{size} KB",
         "download": "Herunterladen",
         "restore": "Wiederherstellen",
         "restoreDialog": {
@@ -2989,6 +2988,8 @@
       "otherPiSummaryNoHubScreen": "Einen Raspberry Pi als Display einrichten",
       "otherPiHubNoHubScreen": "Der Computer, auf dem Home Screens läuft, ist der Hub: Er bedient alle Displays. Ein Raspberry Pi, der ein Display zeigt, muss nur eine Seite anzeigen, ein kleiner, günstiger reicht also.",
       "emptyBullet2NoHubScreen": "Richte den Pi mit {command} ein. Sobald er bootet, erscheint er unten als {label}, und ein Klick fügt ihn hinzu.",
+      "emptyBullet2NoAddress": "Richte den anderen Pi mit einem Befehl ein, der hier erscheint, sobald Home Screens seine eigene Adresse in deinem Heimnetzwerk kennt. Sobald der Pi bootet, erscheint er unten als {label}, und ein Klick fügt ihn hinzu.",
+      "emptyBullet2NoAddressNoHubScreen": "Richte den Pi mit einem Befehl ein, der hier erscheint, sobald Home Screens seine eigene Adresse in deinem Heimnetzwerk kennt. Sobald der Pi bootet, erscheint er unten als {label}, und ein Klick fügt ihn hinzu.",
       "unadoptedLabel": "Display, das auf das Hinzufügen wartet",
       "unadoptedWaiting": {
         "one": "{count} Display wartet auf das Hinzufügen",

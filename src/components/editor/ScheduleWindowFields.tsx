@@ -140,35 +140,42 @@ export default function ScheduleWindowFields({
     />
   );
 
-  /* One end of the window: what kind of time it is, and a clock box only
-     for a set time. Sunrise and sunset need no box: the wall works them out
-     each day from the household's location. The controls sit beside their
-     caption, not inside a label: a label wrapping two controls folds the
-     chosen option's words into the time box's name. */
+  /* One end of the window: its caption above, what kind of time it is, and a
+     clock box only for a set time. Sunrise and sunset need no box: the wall
+     works them out each day from the household's location. The controls
+     follow their caption rather than sitting inside a label: a label
+     wrapping two controls folds the chosen option's words into the time
+     box's name. The kind wraps rather than being cut off, as the shape
+     choice does: a condition four groups deep leaves it about 70 px, less
+     than "Sonnenuntergang" or "Coucher du soleil" needs. */
   const end = (field: 'startTime' | 'endTime', label: string) => {
     const value = window[field];
-    const kind = isSunTime(value) ? value : 'set';
+    const kind: 'set' | 'sunrise' | 'sunset' = isSunTime(value) ? value : 'set';
+    const testId = `schedule-${field === 'startTime' ? 'from' : 'until'}-kind`;
     return (
-      <div className={skin === 'settings' ? 'space-y-1' : 'flex flex-col gap-1'}>
+      <div className="flex min-w-0 flex-col gap-1">
         <span className="text-xs text-hs-text-muted">{label}</span>
-        <select
-          aria-label={t('scheduleEditor.sun.kindLabel', { end: label })}
-          data-testid={`schedule-${field === 'startTime' ? 'from' : 'until'}-kind`}
+        <WrappingSelect
           value={kind}
-          onChange={(e) => onPatch({ [field]: e.target.value === 'set' ? undefined : e.target.value })}
-          className={skin === 'settings' ? SETTINGS_INPUT_CLASS : look.input}
-        >
-          <option value="set">{t('scheduleEditor.sun.kinds.set')}</option>
-          <option value="sunrise">{t('scheduleEditor.sun.kinds.sunrise')}</option>
-          <option value="sunset">{t('scheduleEditor.sun.kinds.sunset')}</option>
-        </select>
+          options={[
+            { value: 'set', label: t('scheduleEditor.sun.kinds.set') },
+            { value: 'sunrise', label: t('scheduleEditor.sun.kinds.sunrise') },
+            { value: 'sunset', label: t('scheduleEditor.sun.kinds.sunset') },
+          ]}
+          onChange={(next) => onPatch({ [field]: next === 'set' ? undefined : next })}
+          boxClassName={look.box}
+          aria-label={t('scheduleEditor.sun.kindLabel', { end: label })}
+          data-testid={testId}
+          nameTestId={`${testId}-name`}
+          hyphenate
+        />
         {kind === 'set' && (
           <input
             type="time"
             value={value ?? ''}
             aria-label={label}
             onChange={(e) => onPatch({ [field]: e.target.value || undefined })}
-            className={skin === 'settings' ? SETTINGS_INPUT_CLASS : look.input}
+            className={look.box}
           />
         )}
       </div>

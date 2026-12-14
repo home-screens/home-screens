@@ -974,7 +974,6 @@
         "heading": "Momentopnamen vóór updates",
         "description": "Home Screens bewaart voor elke update een momentopname van je instellingen, zodat een mislukte update ongedaan kan worden gemaakt. Niets in te stellen.",
         "empty": "Nog geen back-ups. Back-ups worden automatisch gemaakt voor elke upgrade.",
-        "sizeKb": "{size} KB",
         "download": "Downloaden",
         "restore": "Terugzetten",
         "restoreDialog": {
@@ -2989,6 +2988,8 @@
       "otherPiSummaryNoHubScreen": "Een Raspberry Pi als display instellen",
       "otherPiHubNoHubScreen": "De computer waarop Home Screens draait is de hub: hij bedient alle displays. Een Raspberry Pi die een display toont, hoeft alleen een pagina te tonen, dus een kleine, goedkope is genoeg.",
       "emptyBullet2NoHubScreen": "Stel de Pi in met {command}. Zodra hij start, verschijnt hij hieronder als een {label}, en met één klik voeg je hem toe.",
+      "emptyBullet2NoAddress": "Stel de andere Pi in met een opdracht die hier verschijnt zodra Home Screens zijn eigen adres in je thuisnetwerk kent. Zodra de Pi start, verschijnt hij hieronder als een {label}, en met één klik voeg je hem toe.",
+      "emptyBullet2NoAddressNoHubScreen": "Stel de Pi in met een opdracht die hier verschijnt zodra Home Screens zijn eigen adres in je thuisnetwerk kent. Zodra de Pi start, verschijnt hij hieronder als een {label}, en met één klik voeg je hem toe.",
       "unadoptedLabel": "display dat wacht om toegevoegd te worden",
       "unadoptedWaiting": {
         "one": "{count} display wacht om toegevoegd te worden",

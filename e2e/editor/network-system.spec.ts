@@ -705,7 +705,7 @@ test.describe('Defaults › System', () => {
     const rows = page.getByTestId('config-backup-row');
     await expect(rows.nth(0)).toContainText('Before updating from 1.2.2');
     await expect(rows.nth(0)).toContainText('Wednesday, Jul 1, 2026, 7:00 AM');
-    await expect(rows.nth(0)).toContainText('4.0 KB');
+    await expect(rows.nth(0)).toContainText('4.0 kB');
     await expect(page.getByText('config-v1.2.2-20260701-120000.json')).toBeVisible();
     await expect(page.getByRole('link', { name: 'Download' }).first()).toBeVisible();
     // exact: the Full Backup section's "Restore Backup" button lives on the

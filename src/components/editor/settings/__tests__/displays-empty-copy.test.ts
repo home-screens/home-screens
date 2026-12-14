@@ -54,6 +54,18 @@ describe('the "set up the other Pi" sentence', () => {
     }
   });
 
+  it('carries the label and no command in every shipped locale while the address is unknown', () => {
+    for (const locale of Object.keys(LOCALES)) {
+      const dict = loadDict(locale, 'editor') as { settings: { displaysIndex: Record<string, string> } };
+      for (const key of ['emptyBullet2NoAddress', 'emptyBullet2NoAddressNoHubScreen']) {
+        const template = dict.settings.displaysIndex[key];
+        const parts = splitPlaceholders(template, ['command', 'label']);
+        expect(parts.filter((p) => 'name' in p).map((p) => ('name' in p ? p.name : '')), `${locale} ${key}`)
+          .toEqual(['label']);
+      }
+    }
+  });
+
   it('calls a hub with no screen of its own neither "this Pi" nor "the other Pi"', () => {
     const di = en.settings.displaysIndex;
     for (const text of [
@@ -61,6 +73,7 @@ describe('the "set up the other Pi" sentence', () => {
       di.otherPiSummaryNoHubScreen,
       di.otherPiHubNoHubScreen,
       di.emptyBullet2NoHubScreen,
+      di.emptyBullet2NoAddressNoHubScreen,
       en.settings.perDisplayPage.identity.dangerZoneMainHelpNoHubScreen,
       // Shown on every hub, so it names the hub rather than its computer.
       en.backgroundPicker.missing.note,

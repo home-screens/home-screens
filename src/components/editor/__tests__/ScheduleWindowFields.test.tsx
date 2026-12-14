@@ -90,3 +90,74 @@ describe('how a window repeats', () => {
     expect(select.parentElement!.className).toMatch(/\bmt-1\b/);
   });
 });
+
+describe('From and Until', () => {
+  for (const skin of ['groups', 'condition', 'settings'] as const) {
+    it(`puts each caption above its own full-width box (${skin})`, () => {
+      // On a Settings card the caption used to sit inline beside a select
+      // only as wide as its words: "Von [Sonnenuntergang]".
+      renderFields(skin, { startTime: 'sunset', endTime: '22:00' });
+      for (const [testId, caption, chosen] of [['schedule-from-kind', 'From', 'Sunset'], ['schedule-until-kind', 'Until', 'A set time']]) {
+        const name = screen.getByTestId(`${testId}-name`);
+        const column = name.closest('.flex-col')!;
+        expect(column.firstElementChild?.textContent).toBe(caption);
+        expect(name.className).toMatch(/\bw-full\b/);
+        expect(name.textContent).toBe(chosen);
+      }
+      expect(screen.getByLabelText('Until').className).toMatch(/\bw-full\b/);
+    });
+  }
+
+  it('draws the kind as words that wrap, and a long one breaks at a syllable', () => {
+    // Four groups deep a condition leaves about 70 px: "Sonnenuntergang"
+    // was cut to "Sonnenunte" by the plain select.
+    renderFields('condition', { startTime: 'sunset', endTime: 'sunrise' }, vi.fn(), true);
+    const words = screen.getByTestId('schedule-from-kind-name').querySelector('.break-words')!;
+    expect(words.textContent).toBe('Sonnenuntergang');
+    expect(words.className).toMatch(/\bhyphens-auto\b/);
+    const select = screen.getByTestId('schedule-from-kind') as HTMLSelectElement;
+    expect(select.className).toMatch(/\bopacity-0\b/);
+    expect(select.getAttribute('aria-label')).toBe('From: Art der Uhrzeit');
+  });
+
+  it('turns a sun end into a set time through the select under the words', () => {
+    const onPatch = renderFields('condition', { startTime: 'sunset', endTime: '22:00' });
+    fireEvent.change(screen.getByTestId('schedule-from-kind'), { target: { value: 'set' } });
+    expect(onPatch).toHaveBeenCalledWith({ startTime: undefined });
+    fireEvent.change(screen.getByTestId('schedule-until-kind'), { target: { value: 'sunrise' } });
+    expect(onPatch).toHaveBeenCalledWith({ endTime: 'sunrise' });
+  });
+});
+
+describe('the hour labels under the week', () => {
+  /** Lays the labels out as a browser would: each `width` px, the row `room` px. */
+  function layOut(width: number, room: number) {
+    const offset = vi.spyOn(HTMLElement.prototype, 'offsetWidth', 'get').mockImplementation(function (this: HTMLElement) {
+      return this.dataset.hour !== undefined ? width : 0;
+    });
+    const client = vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockImplementation(function (this: HTMLElement) {
+      return this.dataset.testid === 'schedule-hour-ticks' ? room : 0;
+    });
+    return () => { offset.mockRestore(); client.mockRestore(); };
+  }
+  const shown = () => [...screen.getByTestId('schedule-hour-ticks').children]
+    .filter((el) => !el.classList.contains('invisible'))
+    .map((el) => el.textContent);
+
+  it('labels every six hours where they fit', () => {
+    const restore = layOut(29, 169);
+    renderFields('condition', { startTime: '07:00', endTime: '09:00' }, vi.fn(), true);
+    expect(shown()).toEqual(['00 Uhr', '06 Uhr', '12 Uhr', '18 Uhr', '00 Uhr']);
+    restore();
+  });
+
+  it('leaves hours out rather than wrap "00 Uhr" into "00" over "Uhr" deep in a condition', () => {
+    const restore = layOut(29, 115);
+    renderFields('condition', { startTime: '07:00', endTime: '09:00' }, vi.fn(), true);
+    expect(shown()).toEqual(['00 Uhr', '12 Uhr', '00 Uhr']);
+    for (const label of screen.getByTestId('schedule-hour-ticks').children) {
+      expect(label.className).toMatch(/\bwhitespace-nowrap\b|\binvisible\b/);
+    }
+    restore();
+  });
+});

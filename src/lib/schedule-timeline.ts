@@ -189,11 +189,11 @@ function nearestFit(
  * before its own start and the wrap past Saturday needs no special case. A
  * repeating window tops out at 24 hours, which is what stops two picked days
  * ever lighting the same hour; it is stored as equal times, which the
- * predicate reads as a full day. A span stops one step short of a week: a
- * whole week is "always on", which is what no schedule already means, and it
- * has no offset (0-6) to be stored under. Rows disambiguate direction:
- * measured as a distance around the week, "a little before the start" and
- * "days after it" both come out large.
+ * predicate reads as a full day (from a sunrise or sunset start, the last
+ * quarter hour before 24 hours). A span runs to the end of the sixth day
+ * after its start day at the most, the last its offset (0-6) can name. Rows
+ * disambiguate direction: measured as a distance around the week, "a little
+ * before the start" and "days after it" both come out large.
  *
  * The start moves along its own row only. Letting it change rows would
  * silently repick the day, which is the day chips' job.
@@ -205,7 +205,8 @@ function nearestFit(
  * on the year at home: "sunrise until 6:00 AM" in Oslo is the same morning,
  * so a band dragged to 6:00 AM tomorrow would vanish. Where the stored window
  * would run anywhere else, the grip stops at the nearest point that stores
- * what is drawn, and `heldBack` says so.
+ * what is drawn, and `heldBack` says so; it says so too when the pointer is
+ * past 24 hours from a sun start, the one cap the sun decides.
  */
 export function dragScheduleEdge(
   schedule: ModuleSchedule,
@@ -233,22 +234,34 @@ export function dragScheduleEdge(
   const start = current.start;
   const dayDelta = mod(slot.day - drag.anchorDay, 7);
   const minuteDelta = slot.minute - start;
-  // A span closes on Saturday at the latest: its offset counts at most six days.
+  // A start at today's sunrise or sunset sits between the strip's quarter
+  // hours, and so would its shortest window and its 24-hour mark. The end
+  // lands on the quarter hours all the same: its shortest is the first one at
+  // least a quarter hour after the start, its longest the last one before 24
+  // hours. 24 hours itself is the sun's: a clock end at today's 3:54 AM
+  // sunrise runs past 24 hours on a day the sun rises earlier.
+  const sunStart = isSunTime(schedule.startTime) && (sun?.[schedule.startTime] ?? null) !== null;
+  const offGrid = mod(start, DRAG_SNAP_MINUTES);
+  const floor = sunStart ? DRAG_SNAP_MINUTES + mod(-offGrid, DRAG_SNAP_MINUTES) : DRAG_SNAP_MINUTES;
+  // A span closes at the end of the sixth day after its start day at the
+  // latest (Saturday, for a Sunday start): its offset counts at most six days.
+  // A span from midnight stops a quarter hour short, since a whole week is
+  // "always on", which is what no schedule already means.
   const ceiling = drag.shape === 'span'
-    ? Math.min(WEEK_MINUTES - DRAG_SNAP_MINUTES, WEEK_MINUTES - 1 - start)
-    : MINUTES_PER_DAY;
-  const wanted = Math.min(
-    Math.max(
-      dayDelta === 0 && minuteDelta <= 0
-        ? DRAG_SNAP_MINUTES // dragged back onto or behind its own start
-        : dayDelta * MINUTES_PER_DAY + minuteDelta,
-      DRAG_SNAP_MINUTES,
-    ),
-    ceiling,
-  );
+    ? (start > 0 ? WEEK_MINUTES - start : WEEK_MINUTES - DRAG_SNAP_MINUTES)
+    : MINUTES_PER_DAY - (sunStart ? offGrid || DRAG_SNAP_MINUTES : 0);
+  const pointed = dayDelta === 0 && minuteDelta <= 0
+    ? floor // dragged back onto or behind its own start
+    : dayDelta * MINUTES_PER_DAY + minuteDelta;
+  const wanted = Math.min(Math.max(pointed, floor), ceiling);
 
   const patchFor = (len: number) => {
     const closes = start + len;
+    // The end of the sixth day has no clock time under an offset of 0-6
+    // ("00:00" seven days on), so it is stored as an empty end, which the
+    // rule reads as the end of its day: the strip and the summary then say
+    // midnight, not 11:59 PM.
+    if (drag.shape === 'span' && closes === WEEK_MINUTES) return { endTime: undefined, endDayOffset: 6 };
     return {
       endTime: toClock(closes % MINUTES_PER_DAY),
       // A repeating window carries no day for its end; the rule reads one.
@@ -260,9 +273,12 @@ export function dragScheduleEdge(
     const stored = length(schedule.startTime, p.endTime, p.endDayOffset);
     return stored.opens === start && stored.length === len;
   };
-  const len = nearestFit(wanted, DRAG_SNAP_MINUTES, ceiling, fits, start);
+  const len = nearestFit(wanted, floor, ceiling, fits, start);
   if (len === null) return { heldBack: true };
-  return { patch: patchFor(len), heldBack: len !== wanted };
+  // Past the 24-hour mark from a sun start, the grip stops short of the
+  // pointer because of the sun, wherever that turns out to be.
+  const sunCapped = drag.shape === 'repeat' && sunStart && pointed > ceiling;
+  return { patch: patchFor(len), heldBack: len !== wanted || sunCapped };
 }
 
 /**
@@ -280,6 +296,31 @@ export function emptyScheduleReason(schedule: ModuleSchedule | undefined): 'neve
   if (!isSunTime(schedule.startTime) && !isSunTime(schedule.endTime)) return 'never';
   const year = sunThroughTheYear();
   return year?.days.some((sun) => scheduleLeavesTime(schedule, sun)) ? 'today' : 'never';
+}
+
+/** The hours the strip can label under its rows; 24 is the next midnight. */
+export const HOUR_TICKS = [0, 6, 12, 18, 24] as const;
+
+/** Fuller sets first: what is dropped when the labels do not fit beside each other. */
+const HOUR_TICK_SETS: readonly (readonly number[])[] = [HOUR_TICKS, [0, 12, 24], [0, 24], [0]];
+
+/** The least room between two labels, in px. */
+const HOUR_TICK_GAP = 6;
+
+/**
+ * Which hours to label along a track `width` px wide, given each label's own
+ * width by hour. The labels are spread from edge to edge (the first at the
+ * left, the last at the right) and never wrap, so the fullest set whose
+ * labels fit side by side with room between them is kept: "00 Uhr" under a
+ * condition four groups deep keeps 00 and 00, rather than breaking every
+ * label into "00" over "Uhr". At least the first hour is always kept.
+ */
+export function fittingHourTicks(widths: Readonly<Record<number, number>>, width: number): readonly number[] {
+  for (const set of HOUR_TICK_SETS) {
+    const needed = set.reduce((sum, hour) => sum + (widths[hour] ?? 0), 0) + (set.length - 1) * HOUR_TICK_GAP;
+    if (needed <= width) return set;
+  }
+  return HOUR_TICK_SETS[HOUR_TICK_SETS.length - 1];
 }
 
 type Range = { startMin: number; endMin: number };

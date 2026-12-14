@@ -3,14 +3,26 @@ import {
   computeWeekSegments,
   dragScheduleEdge,
   emptyScheduleReason,
+  fittingHourTicks,
   subtractRanges,
   MINUTES_PER_DAY,
   type EdgeDrag,
 } from '../schedule-timeline';
 import { rememberHouseholdPlace, sunThroughTheYear, sunToday } from '@/lib/sun-clock';
+import { describeSchedule } from '@/lib/schedule-summary';
+import type { TranslateFn } from '@/i18n/types';
+import en from '@/translations/en-US/editor.json';
 import type { ModuleSchedule } from '@/types/config';
 
 const SUN = 0, MON = 1, TUE = 2, WED = 3, THU = 4, FRI = 5, SAT = 6;
+
+/** The English dictionary with plural forms picked by `count`, as the summary tests read it. */
+const t: TranslateFn = (key: string, vars?: Record<string, string | number>): string => {
+  const value = key.split('.').reduce<unknown>((acc, part) => (acc as Record<string, unknown>)?.[part], en);
+  const forms = value as { one?: string; other?: string } | undefined;
+  const template = typeof value === 'string' ? value : (vars?.count === 1 ? forms?.one : forms?.other) ?? key;
+  return template.replace(/\{(\w+)\}/g, (_, name) => String(vars?.[name] ?? `{${name}}`));
+};
 
 /** Compact shape for assertions: [day, startMin, endMin, fromPrev, toNext]. */
 const shape = (schedule: ModuleSchedule) =>
@@ -255,11 +267,40 @@ describe('dragScheduleEdge', () => {
 
     it('stops a span at the end of its last day rather than wrapping to its own start day', () => {
       // Sunday 08:00, dragged to the far end of Saturday. "00:00" on day 7 has
-      // no offset to be stored under; it used to save as a 16-hour window.
+      // no offset to be stored under; it used to save as a 16-hour window,
+      // and then as 11:59 PM. An empty end is the end of its day: midnight.
       const span = { daysOfWeek: [SUN], startTime: '08:00', endTime: '20:00', endDayOffset: 2 };
       const { patch, heldBack } = dragScheduleEdge(span, endOf(SUN, 'span'), { day: SAT, minute: MINUTES_PER_DAY });
-      expect(patch).toEqual({ endTime: '23:59', endDayOffset: 6 });
+      expect(patch).toEqual({ endTime: undefined, endDayOffset: 6 });
       expect(heldBack).toBe(false);
+      const after = { ...span, ...patch };
+      expect(lit(after, SUN)).toEqual([[480, MINUTES_PER_DAY]]);
+      expect(lit(after, SAT)).toEqual([[0, MINUTES_PER_DAY]]);
+      // The grip on Saturday's end still knows which window it closes.
+      expect(computeWeekSegments(after).find((s) => s.day === SAT)?.closingAnchorDay).toBe(SUN);
+      expect(describeSchedule(after, t, 'en-US', '12h').short).toBe('Sun, 8:00 AM until 12:00 AM 7 days later');
+    });
+
+    it('takes a span from that midnight back to a set time', () => {
+      const span = { daysOfWeek: [SUN], startTime: '08:00', endDayOffset: 6 };
+      expect(dragScheduleEdge(span, endOf(SUN, 'span'), { day: SAT, minute: 22 * 60 }))
+        .toEqual({ patch: { endTime: '22:00', endDayOffset: 6 }, heldBack: false });
+    });
+
+    it('stops a span from midnight a quarter hour short of the whole week', () => {
+      // A whole week is "always on", which is what no schedule already means.
+      const span = { daysOfWeek: [SUN], startTime: '00:00', endTime: '20:00', endDayOffset: 2 };
+      expect(dragScheduleEdge(span, endOf(SUN, 'span'), { day: SAT, minute: MINUTES_PER_DAY }).patch)
+        .toEqual({ endTime: '23:45', endDayOffset: 6 });
+    });
+
+    it('runs a span that starts midweek to the end of the sixth day after it', () => {
+      const span = { daysOfWeek: [WED], startTime: '18:00', endTime: '20:00', endDayOffset: 1 };
+      // Tuesday is the sixth day after Wednesday; the pointer at its end.
+      const { patch } = dragScheduleEdge(span, endOf(WED, 'span'), { day: TUE, minute: MINUTES_PER_DAY });
+      expect(patch).toEqual({ endTime: undefined, endDayOffset: 6 });
+      expect(lit({ ...span, ...patch }, TUE)).toEqual([[0, MINUTES_PER_DAY]]);
+      expect(lit({ ...span, ...patch }, WED)).toEqual([[1080, MINUTES_PER_DAY]]);
     });
   });
 
@@ -300,6 +341,13 @@ describe('dragScheduleEdge', () => {
       expect(heldBack).toBe(true);
     });
 
+    it('keeps the shortest window on the quarter hours too', () => {
+      // Dragged back behind a 9:18 AM sunrise: the first quarter hour at least
+      // fifteen minutes on, not 9:33 AM.
+      expect(dragScheduleEdge(schedule, endOf(MON), { day: MON, minute: 480 }))
+        .toEqual({ patch: { endTime: '09:45', endDayOffset: undefined }, heldBack: false });
+    });
+
     it('leaves the same day alone', () => {
       expect(dragScheduleEdge(schedule, endOf(MON), { day: MON, minute: 900 }))
         .toEqual({ patch: { endTime: '15:00', endDayOffset: undefined }, heldBack: false });
@@ -335,6 +383,44 @@ describe('dragScheduleEdge', () => {
           }
         }
       }
+    });
+  });
+
+  describe('a sunrise start in Oslo in June', () => {
+    // Monday 21 June 2027: sunrise at 3:54 AM, the earliest of the year, so a
+    // 24-hour window from it would end at 3:54 AM, which as a clock time
+    // reads as "that night" (before 4:00 AM) and fits today.
+    beforeEach(() => {
+      rememberHouseholdPlace(OSLO);
+      vi.setSystemTime(new Date('2027-06-21T10:00:00Z'));
+    });
+    const schedule: ModuleSchedule = { daysOfWeek: [0, 1, 2, 3, 4, 5, 6], startTime: 'sunrise', endTime: '22:00' };
+
+    it('stops on the last quarter hour before 24 hours, and says why', () => {
+      const sunrise = sunToday()!.sunrise!;
+      expect(sunrise % 15).not.toBe(0);
+      // Onto Tuesday 6:00 AM, past the 24-hour mark: it used to store today's
+      // sunrise, 3:54 AM, with no line under the strip.
+      const { patch, heldBack } = dragScheduleEdge(schedule, endOf(MON), { day: TUE, minute: 360 });
+      expect(patch).toEqual({ endTime: '03:45', endDayOffset: undefined });
+      expect(heldBack).toBe(true);
+    });
+
+    it('lets the grip rest on 3:45 AM itself without the line', () => {
+      expect(dragScheduleEdge(schedule, endOf(MON), { day: TUE, minute: 225 }))
+        .toEqual({ patch: { endTime: '03:45', endDayOffset: undefined }, heldBack: false });
+    });
+
+    it('lands the same as in December, so the drag does not depend on the season', () => {
+      for (const minute of [240, 360, 600]) {
+        expect(dragScheduleEdge(schedule, endOf(MON), { day: TUE, minute }).patch?.endTime).toBe('03:45');
+      }
+    });
+
+    it('still stores the full 24 hours of a set-time start as equal times, with no line', () => {
+      const clockWindow = { ...schedule, startTime: '09:10' };
+      expect(dragScheduleEdge(clockWindow, endOf(MON), { day: TUE, minute: 600 }))
+        .toEqual({ patch: { endTime: '09:10', endDayOffset: undefined }, heldBack: false });
     });
   });
 
@@ -398,5 +484,30 @@ describe('dragScheduleEdge', () => {
       expect(lit(after, MON)).toEqual([[690, MINUTES_PER_DAY]]);
       expect(lit(after, TUE)).toEqual([[0, sunToday()!.sunrise!]]);
     });
+  });
+});
+
+describe('fittingHourTicks', () => {
+  const widths = (w: number) => ({ 0: w, 6: w, 12: w, 18: w, 24: w });
+
+  it('labels every six hours where there is room', () => {
+    expect(fittingHourTicks(widths(26), 169)).toEqual([0, 6, 12, 18, 24]);
+  });
+
+  it('leaves out the in-between hours rather than let a label wrap or touch its neighbour', () => {
+    // "00 Uhr" is about 26 px at the strip's size. Four groups deep the track
+    // is 61 px: five labels would not fit, nor would three.
+    expect(fittingHourTicks(widths(26), 115)).toEqual([0, 12, 24]);
+    expect(fittingHourTicks(widths(26), 61)).toEqual([0, 24]);
+  });
+
+  it('keeps at least the first hour', () => {
+    expect(fittingHourTicks(widths(40), 61)).toEqual([0]);
+    expect(fittingHourTicks(widths(80), 61)).toEqual([0]);
+  });
+
+  it('leaves 6 px between labels', () => {
+    expect(fittingHourTicks(widths(20), 124)).toEqual([0, 6, 12, 18, 24]);
+    expect(fittingHourTicks(widths(20), 123)).toEqual([0, 12, 24]);
   });
 });
