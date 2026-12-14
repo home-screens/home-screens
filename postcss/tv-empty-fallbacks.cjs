@@ -43,8 +43,8 @@ module.exports = () => ({
       rule.after(guard);
     }
 
-    // Lowest of all, in Tailwind's own `properties` layer, so a utility that
-    // sets a part still wins over this starting value.
+    // In Tailwind's own `properties` layer, below every utility, so a utility
+    // that sets a part still wins over this starting value.
     const start = new Rule({ selector: '*, ::before, ::after, ::backdrop' });
     for (const name of [...names].sort()) start.append(new Declaration({ prop: name, value: ' ', raws: { between: ':', value: { value: ' ', raw: ' ' } } }));
     const guard = new AtRule({ name: 'supports', params: OLD_ONLY });

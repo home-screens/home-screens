@@ -76,3 +76,72 @@ test('the wall page gives an old browser its styles, colours, shapes and functio
   });
   expect(pageErrors).toEqual([]);
 });
+
+/**
+ * The build flattens Tailwind's layers for these browsers, so every rule it
+ * processed carries its layer's weight. A class rule it never saw (a module's
+ * own `<style>` block, like the full-screen calendar's header, or a plugin's
+ * stylesheet) carries none, and must still beat Tailwind's reset and element
+ * defaults, as it does where the browser keeps the layers.
+ */
+test('a style block the build never saw keeps its spacing and borders over Tailwind\'s reset', async ({ page, request }) => {
+  await stubModuleData(page);
+  await putConfig(request, baseConfig({
+    screens: [makeScreen('s1', 'S1', [buildModuleInstance('fullscreen-calendar')])],
+    settings: matrixSettings(),
+  }));
+  await page.goto('/display');
+  const header = page.locator('.fsc-header');
+  await expect(header).toBeVisible();
+  // The weather pill comes with the stubbed weather; the view's name shows when its buttons do not.
+  await expect(header.locator('.fsc-weather-pill, .fsc-view-badge').first()).toBeVisible();
+
+  const calendar = await header.evaluate((el) => {
+    const style = getComputedStyle(el);
+    const pills = Array.from(el.querySelectorAll('.fsc-weather-pill, .fsc-stale-pill, .fsc-view-badge'))
+      .map((pill) => parseFloat(getComputedStyle(pill).paddingLeft));
+    return {
+      // `padding: 0 1.5%` of the module's width, and `border-bottom: 1px`.
+      paddingShare: Math.round((parseFloat(style.paddingLeft) / (el as HTMLElement).offsetWidth) * 1000) / 10,
+      borderBottom: style.borderBottomWidth,
+      pills: pills.length,
+      unpaddedPills: pills.filter((px) => px === 0).length,
+    };
+  });
+  expect(calendar.paddingShare).toBeCloseTo(1.5, 0);
+  expect(calendar.borderBottom).toBe('1px');
+  expect(calendar.pills).toBeGreaterThan(0);
+  expect(calendar.unpaddedPills).toBe(0);
+
+  // A plugin's own rules, added the way a plugin bundle adds them.
+  const plugin = await page.evaluate(() => {
+    const sheet = document.createElement('style');
+    sheet.textContent = [
+      '.floor-own { padding: 6px; margin: 4px; border: 2px solid rgb(1, 2, 3); }',
+      '.floor-own-button { background-color: rgb(4, 5, 6); padding: 3px; }',
+      '.floor-own-list { list-style-type: disc; }',
+    ].join('\n');
+    document.head.appendChild(sheet);
+    const host = document.createElement('div');
+    host.innerHTML = '<div class="floor-own"></div><button class="floor-own-button">Go</button><ul class="floor-own-list"><li>x</li></ul>';
+    document.body.appendChild(host);
+    const box = getComputedStyle(host.querySelector('.floor-own')!);
+    const button = getComputedStyle(host.querySelector('.floor-own-button')!);
+    return {
+      padding: box.paddingLeft,
+      margin: box.marginTop,
+      border: box.borderTopWidth,
+      buttonBackground: button.backgroundColor,
+      buttonPadding: button.paddingLeft,
+      list: getComputedStyle(host.querySelector('.floor-own-list')!).listStyleType,
+    };
+  });
+  expect(plugin).toEqual({
+    padding: '6px',
+    margin: '4px',
+    border: '2px',
+    buttonBackground: 'rgb(4, 5, 6)',
+    buttonPadding: '3px',
+    list: 'disc',
+  });
+});
