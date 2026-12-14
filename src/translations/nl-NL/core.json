@@ -55,7 +55,7 @@
       "fileGone": "{name} bestaat niet meer.",
       "fileExists": "{name} staat al in die map.",
       "nameClash": "Twee van de bestanden heten {name}; er kan er maar één naartoe.",
-      "reservedName": "Namen die met \"rotation-\" beginnen zijn op het bovenste niveau gereserveerd voor wisselende achtergronden. Geef {name} eerst een andere naam.",
+      "reservedName": "Namen die met \"rotation-\" beginnen zijn in de hoofdmap gereserveerd voor wisselende achtergronden. Geef {name} eerst een andere naam.",
       "badName": "Die mapnaam kan niet worden gebruikt. Probeer er een met letters en cijfers.",
       "tooDeep": "Mappen kunnen maar {max} niveaus diep gaan.",
       "folderExists": "Er is hier al een map met de naam {name}.",
@@ -144,7 +144,8 @@
       "codeNeeded": "Vul de code in die je hebt gekregen.",
       "wrongCode": "Die code werkte niet. Controleer hem en probeer het opnieuw.",
       "expired": "Deze aanmelding is verlopen. Begin opnieuw.",
-      "notApproved": "De aanmelding is niet goedgekeurd. Begin opnieuw als je toch wilt koppelen."
+      "notApproved": "De aanmelding is niet goedgekeurd. Begin opnieuw als je toch wilt koppelen.",
+      "keysNeeded": "Vul eerst de sleutels in bij Verbinding instellen en klik dan op Verbinden."
     },
     "backup": {
       "notABackup": "Dat bestand is geen back-up van Home Screens.",
@@ -257,6 +258,12 @@
     "backToDisplay": "Terug naar de muur",
     "loginFailed": "Aanmelden is niet gelukt. Probeer het opnieuw.",
     "unreachable": "Home Screens is niet bereikbaar",
+    "unreadable": {
+      "title": "Niemand kan nu inloggen",
+      "body": "Home Screens kan het bestand met zijn wachtwoord niet openen. Wie Home Screens heeft ingesteld, kan dat oplossen op de computer waarop Home Screens draait (sluit er een toetsenbord op aan), of vanaf een andere computer in een terminal. Voer dit uit:",
+      "dockerBody": "Home Screens kan het bestand met zijn wachtwoord niet openen. Wie Home Screens heeft ingesteld, kan dat oplossen op de computer waarop Docker draait. Voer dit uit in de map met je compose-bestand:",
+      "after": "Daarmee gaat het wachtwoord uit en kan Home Screens het bestand weer openen. Deze pagina gaat vanzelf verder zodra dat lukt, en je kunt een nieuw wachtwoord kiezen bij {place}."
+    },
     "errors": {
       "wrongPassword": "Dat wachtwoord klopt niet.",
       "tooManyTries": {
@@ -272,6 +279,10 @@
       "after": "Home Screens opent daarna zonder wachtwoord en je kunt een nieuw wachtwoord kiezen bij {place}.",
       "dockerBody": "Wie Home Screens heeft ingesteld, kan het wachtwoord wissen. Voer dit uit op de computer waarop Docker draait, in de map met je compose-bestand:"
     }
+  },
+  "dockerUpdate": {
+    "line": "Deze kopie van Home Screens draait in Docker en wordt daarom bijgewerkt op de computer waarop Docker draait: haal de nieuwe image op en start de container weer. Je instellingen blijven bewaard.",
+    "switchTagLine": "Deze kopie van Home Screens draait in Docker en wordt daarom bijgewerkt op de computer waarop Docker draait. Met de image-tag die je nu gebruikt krijg je deze versie niet: zet de tag in je compose-bestand op {tag}, haal daarna de nieuwe image op en start de container weer. Je instellingen blijven bewaard."
   },
   "errors": {
     "fetchFailed": "Kon geen verbinding maken om deze gegevens te laden",
@@ -561,19 +572,19 @@
     "settingsRow": {
       "description": {
         "zero": "Voeg je eigen foto's toe",
-        "one": "{count} eigen foto toegevoegd",
-        "other": "{count} eigen foto's toegevoegd"
+        "one": "{count} eigen pictogram toegevoegd",
+        "other": "{count} eigen pictogrammen toegevoegd"
       }
     },
     "backup": {
       "include": "Eigen pictogrammen meenemen",
       "includeWithSize": "Eigen pictogrammen meenemen ({size})",
       "adds": "Maakt het bestand {size} groter",
-      "help": "De foto's die je hebt toegevoegd voor maaltijden, klusjes, beloningen, personen en routines. Laat dit uit om het bestand klein te houden.",
+      "help": "De pictogrammen die je hebt toegevoegd voor maaltijden, klusjes, beloningen, personen en routines. Laat dit uit om het bestand klein te houden.",
       "missing": "Sommige maaltijden en klusjes gebruikten eigen pictogrammen die niet in deze back-up zaten. Daar komt nu het gewone pictogram.",
       "leftOut": "Opgeslagen, maar de eigen pictogrammen konden niet mee. Probeer het nog eens om ze mee te nemen.",
-      "leftOutWhenOff": "Je eigen foto's gaan niet mee",
-      "restoreNoIcons": "Je eigen foto's zitten niet in deze back-up. Maaltijden en klusjes die ze gebruikten, krijgen een standaardpictogram."
+      "leftOutWhenOff": "Je eigen pictogrammen gaan niet mee",
+      "restoreNoIcons": "Je eigen pictogrammen zitten niet in deze back-up. Maaltijden en klusjes die ze gebruikten, krijgen een standaardpictogram."
     },
     "addShort": "Nieuw",
     "addYourOwnLink": "Eigen foto toevoegen",
@@ -886,6 +897,9 @@
     "cantUndo": "Dit kan niet ongedaan worden gemaakt.",
     "backupFirst": "Home Screens bewaart eerst een back-up. Bedenk je je, dan kun je die op een computer terugzetten via {place}."
   },
+  "library": {
+    "mainFolder": "Hoofdmap"
+  },
   "lists": {
     "removeDoneTitle": {
       "one": "1 gedaan item uit “{name}” weghalen?",
@@ -921,6 +935,8 @@
     "deviceFix": "Start het apparaat opnieuw. Als het blijft gebeuren, is de geheugenkaart misschien versleten.",
     "newerDataDockerFix": "Haal de nieuwere image op (docker compose pull, daarna docker compose up -d) of zet de eerdere kopie van je gegevensmap terug.",
     "newerDataDeviceFix": "Werk Home Screens bij via {place}.",
-    "notKept": "Niets van wat je hier instelt blijft bewaard. Deze container is gestart zonder gegevensmap, dus alles gaat verloren wanneer de container wordt vervangen. Voeg de mappen data en backgrounds uit het compose-voorbeeldbestand toe."
+    "notKept": "Niets van wat je hier instelt blijft bewaard. Deze container is gestart zonder gegevensmap, dus alles gaat verloren wanneer de container wordt vervangen. Voeg de mappen data en backgrounds uit het compose-voorbeeldbestand toe.",
+    "passwordUnreadable": "Home Screens kan het bestand met zijn wachtwoord niet openen, dus niemand kan inloggen. Wie Home Screens heeft ingesteld, kan dat oplossen door {command} uit te voeren op de computer waarop Home Screens draait. Daarmee gaat het wachtwoord uit, en je kunt een nieuw kiezen bij {place}.",
+    "passwordUnreadableDocker": "Home Screens kan het bestand met zijn wachtwoord niet openen, dus niemand kan inloggen. Wie Home Screens heeft ingesteld, kan dat oplossen door {command} uit te voeren in de map met je compose-bestand, op de computer waarop Docker draait. Daarmee gaat het wachtwoord uit, en je kunt een nieuw kiezen bij {place}."
   }
 }

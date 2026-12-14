@@ -66,6 +66,7 @@
     "updatedTimeAgo": "Opdateret {ago}",
     "lastSeenTimeAgo": "Sidst set {ago}",
     "screenIndex": "Skærm {current} af {total}",
+    "noScreens": "Ingen skærme endnu",
     "waiting": "Venter på væggen…",
     "unreachable": "Kan ikke nå væggen",
     "notConnectedTitle": "Denne væg har ikke oprettet forbindelse endnu",
@@ -120,6 +121,7 @@
     "empty": {
       "title": "Der er ikke tilføjet pligter endnu",
       "description": "Skift til Administrér for at tilføje familiemedlemmer og pligter.",
+      "addChores": "Skift til Administrér for at tilføje pligter.",
       "kidTitle": "Ingen pligter endnu",
       "kidDescription": "Bed en voksen tilføje pligter fra sin telefon.",
       "setUpButton": "Tilføj pligter"
@@ -788,7 +790,6 @@
     "selectAll": "Vælg alle",
     "selectNone": "Fravælg alle",
     "foldersLabel": "Mapper",
-    "mainFolderTab": "Hovedmappe",
     "onWall": "På væggen",
     "newFolder": "Ny mappe",
     "showingOn": "Vises på {walls}",
@@ -1016,7 +1017,7 @@
   },
   "choresKidView": {
     "notConfigured": "Ingen pligter endnu. Bed en voksen om at sætte et pligtskema op på væggen.",
-    "grownUpsLink": "Voksne: åbn familiefjernbetjeningen"
+    "cannotSave": "Lige nu kan intet gemmes, så flueben bliver ikke stående. Bed en voksen om at kigge på det."
   },
   "timers": {
     "title": "Timere",
@@ -1198,10 +1199,6 @@
       "title": "Der er ikke noget pligtskema endnu",
       "body": "Pligter dukker op her, så snart der er et pligtskema på en af dine skærme."
     },
-    "lists": {
-      "title": "Ingen liste endnu",
-      "body": "Lister dukker op her, når en huskeliste vises på en af dine skærme."
-    },
     "meals": {
       "title": "Der er ikke nogen madplan endnu",
       "body": "Måltider dukker op her, så snart der er en madplanlægger på en af dine skærme."
@@ -1248,7 +1245,6 @@
     "noteLabel": "Din note",
     "counter": "{used} / {max}",
     "fromLabel": "Fra",
-    "nobody": "Ingen",
     "someone": "Nogen",
     "lifeLabel": "Hvor længe",
     "life": {

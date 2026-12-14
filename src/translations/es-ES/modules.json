@@ -516,9 +516,12 @@
       "memoryGettingFull": "La memoria se está llenando."
     },
     "lastHeard": "Última conexión {ago}",
-    "noReadingsSelf": "Este monitor no puede enviar sus datos. Elige Home Screens en el editor para verlos aquí.",
+    "noReadingsSelf": "Este monitor no puede enviar sus datos, pero Home Screens sí. Elige Home Screens en el editor.",
+    "noReadingsSelfShort": "Elige Home Screens en el editor para ver los datos",
+    "noReadingsTiny": "Sin datos",
     "noReadingsNamed": "{name} no puede enviar sus datos.",
     "noTemperature": "Este ordenador no da su temperatura. Elige otro dato en el editor.",
+    "noTemperatureView": "Este ordenador no da su temperatura. Elige otra vista en el editor.",
     "trend": {
       "hours": {
         "one": "Última hora",
@@ -533,6 +536,8 @@
       "high": "Máx.",
       "low": "Mín.",
       "at": "a las {time}",
+      "atYesterday": "ayer a las {time}",
+      "atDay": "el {day} a las {time}",
       "warmAbove": "Algo caliente desde {temp}",
       "hotAt": "Muy caliente desde {temp}",
       "now": "Ahora"
@@ -552,6 +557,11 @@
         "other": "{count} necesitan atención",
         "many": "{count} necesitan atención"
       },
+      "moreNeedLook": {
+        "one": "{count} más necesita atención",
+        "other": "{count} más necesitan atención",
+        "many": "{count} más necesitan atención"
+      },
       "othersFine": {
         "one": "El otro está bien",
         "other": "Los otros {count} están bien",
@@ -568,7 +578,6 @@
         "many": "{count} no envían datos"
       },
       "doesntShare": "No envía sus datos",
-      "notHeardSince": "Sin conexión desde las {time}",
       "columns": {
         "temperature": "Temperatura",
         "busy": "Uso"
@@ -1881,6 +1890,7 @@
     "pluginNeeded": "A esta tarjeta le falta su plugin. Pide a una persona mayor que lo vuelva a instalar en el editor.",
     "pluginNeededNamed": "A esta tarjeta le falta su plugin: {name}. Pide a una persona mayor que lo vuelva a instalar en el editor.",
     "pluginSwitchedOff": "El plugin de esta tarjeta está desactivado. Pide a una persona mayor que lo active en el editor.",
+    "pluginNotWorking": "El plugin de esta tarjeta no funciona. Pide a una persona mayor que lo revise en el editor.",
     "moduleFailed": "No se pudo mostrar este elemento.",
     "setLocationLink": "Indicar tu ubicación",
     "setLocationInEditor": "Indica tu ubicación en el editor",
@@ -2132,7 +2142,6 @@
       "askThrow": "Tirarlo",
       "whoTitle": "¿Quién lo ha dibujado?",
       "from": "De parte de",
-      "nobody": "Nadie",
       "staysFor": "Se queda durante",
       "lives": {
         "12h": "12 horas",
@@ -2186,8 +2195,7 @@
     "next": "Siguiente",
     "pause": "Pausa",
     "play": "Reproducir",
-    "position": "{at} de {count}",
-    "allPictures": "Todas las fotos"
+    "position": "{at} de {count}"
   },
   "quick-timer": {
     "title": "Temporizador rápido",

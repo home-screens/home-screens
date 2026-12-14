@@ -66,6 +66,7 @@
     "updatedTimeAgo": "Mis à jour {ago}",
     "lastSeenTimeAgo": "Vu pour la dernière fois {ago}",
     "screenIndex": "Écran {current} sur {total}",
+    "noScreens": "Pas encore d'écran",
     "waiting": "En attente du mur…",
     "unreachable": "Impossible de joindre le mur",
     "notConnectedTitle": "Ce mur ne s’est pas encore connecté",
@@ -120,6 +121,7 @@
     "empty": {
       "title": "Aucune tâche pour l'instant",
       "description": "Va dans « Gérer » pour ajouter des membres de la famille et des tâches.",
+      "addChores": "Va dans « Gérer » pour ajouter des tâches.",
       "kidTitle": "Aucune tâche pour l’instant",
       "kidDescription": "Demande à un grand d’ajouter des tâches depuis son téléphone.",
       "setUpButton": "Configurer les tâches"
@@ -788,7 +790,6 @@
     "selectAll": "Tout sélectionner",
     "selectNone": "Tout désélectionner",
     "foldersLabel": "Dossiers",
-    "mainFolderTab": "Dossier principal",
     "onWall": "Sur le mur",
     "newFolder": "Nouveau dossier",
     "showingOn": "Visible sur {walls}",
@@ -1016,7 +1017,7 @@
   },
   "choresKidView": {
     "notConfigured": "Aucune tâche pour l'instant. Demande à un grand d'ajouter un tableau de tâches au mur.",
-    "grownUpsLink": "Pour les grands : ouvrir la télécommande famille"
+    "cannotSave": "Rien ne peut être enregistré pour l'instant, donc les coches ne restent pas. Demande à un grand de regarder."
   },
   "timers": {
     "title": "Minuteurs",
@@ -1198,10 +1199,6 @@
       "title": "Pas encore de tableau de tâches",
       "body": "Les tâches apparaîtront ici dès qu'un tableau de tâches sera sur l'un de tes écrans."
     },
-    "lists": {
-      "title": "Pas encore de liste",
-      "body": "Les listes apparaîtront ici dès qu'une liste de tâches sera sur l'un de tes écrans."
-    },
     "meals": {
       "title": "Pas encore de planificateur de repas",
       "body": "Les repas apparaîtront ici dès qu'un planificateur de repas sera sur l'un de tes écrans."
@@ -1248,7 +1245,6 @@
     "noteLabel": "Message",
     "counter": "{used} / {max}",
     "fromLabel": "De la part de",
-    "nobody": "Personne",
     "someone": "Quelqu'un",
     "lifeLabel": "Durée sur le mur",
     "life": {

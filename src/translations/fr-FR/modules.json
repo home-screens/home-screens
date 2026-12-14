@@ -515,10 +515,13 @@
       "memoryAlmostFull": "Il ne reste presque plus de mémoire.",
       "memoryGettingFull": "La mémoire se remplit."
     },
-    "lastHeard": "Dernières nouvelles {ago}",
-    "noReadingsSelf": "Ce mur ne peut pas partager ses mesures. Choisis Home Screens dans l'éditeur pour les afficher ici.",
+    "lastHeard": "Dernier signe de vie {ago}",
+    "noReadingsSelf": "Ce mur ne peut pas partager ses mesures, mais Home Screens le peut. Choisis Home Screens dans l'éditeur.",
+    "noReadingsSelfShort": "Choisis Home Screens dans l'éditeur pour voir les mesures",
+    "noReadingsTiny": "Pas de mesures",
     "noReadingsNamed": "{name} : aucune mesure partagée.",
     "noTemperature": "Cet ordinateur ne donne pas sa température. Choisis une autre mesure dans l'éditeur.",
+    "noTemperatureView": "Cet ordinateur ne donne pas sa température. Choisis une autre vue dans l'éditeur.",
     "trend": {
       "hours": {
         "one": "Dernière heure",
@@ -533,8 +536,10 @@
       "high": "Max",
       "low": "Min",
       "at": "à {time}",
+      "atYesterday": "hier à {time}",
+      "atDay": "{day} à {time}",
       "warmAbove": "Chaud au-dessus de {temp}",
-      "hotAt": "Trop chaud à {temp}",
+      "hotAt": "Trop chaud dès {temp}",
       "now": "Maintenant"
     },
     "displays": {
@@ -552,6 +557,11 @@
         "many": "{count} à vérifier",
         "other": "{count} à vérifier"
       },
+      "moreNeedLook": {
+        "one": "{count} autre à vérifier",
+        "many": "{count} autres à vérifier",
+        "other": "{count} autres à vérifier"
+      },
       "othersFine": {
         "one": "L'autre va bien",
         "many": "Les {count} autres vont bien",
@@ -568,7 +578,6 @@
         "other": "{count} ne partagent pas leurs mesures"
       },
       "doesntShare": "Aucune mesure partagée",
-      "notHeardSince": "Pas de nouvelles depuis {time}",
       "columns": {
         "temperature": "Température",
         "busy": "Activité"
@@ -1881,6 +1890,7 @@
     "pluginNeeded": "Il manque le plugin de cette carte. Demande à un adulte de le remettre dans l'éditeur.",
     "pluginNeededNamed": "Il manque le plugin de cette carte : {name}. Demande à un adulte de le remettre dans l'éditeur.",
     "pluginSwitchedOff": "Le plugin de cette carte est désactivé. Demande à un adulte de l'activer dans l'éditeur.",
+    "pluginNotWorking": "Le plugin de cette carte ne fonctionne pas. Demande à un adulte de le vérifier dans l'éditeur.",
     "moduleFailed": "Cet élément n’a pas pu être affiché.",
     "setLocationLink": "Indique ton lieu",
     "setLocationInEditor": "Définis ton lieu dans l'éditeur",
@@ -2135,7 +2145,6 @@
       "askThrow": "Le jeter",
       "whoTitle": "Qui l'a dessiné ?",
       "from": "De la part de",
-      "nobody": "Personne",
       "staysFor": "Reste sur le tableau pendant",
       "lives": {
         "12h": "12 heures",
@@ -2189,8 +2198,7 @@
     "next": "Suivante",
     "pause": "Pause",
     "play": "Lecture",
-    "position": "{at} sur {count}",
-    "allPictures": "Toutes les images"
+    "position": "{at} sur {count}"
   },
   "quick-timer": {
     "title": "Minuteur rapide",

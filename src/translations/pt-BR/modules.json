@@ -516,9 +516,12 @@
       "memoryGettingFull": "A memória está ficando cheia."
     },
     "lastHeard": "Último sinal {ago}",
-    "noReadingsSelf": "Este painel não consegue informar as próprias medições. Escolha o Home Screens no editor para ver as medições dele aqui.",
+    "noReadingsSelf": "Este painel não consegue informar as próprias medições, mas o Home Screens consegue. Escolha o Home Screens no editor.",
+    "noReadingsSelfShort": "Escolha o Home Screens no editor para ver as medições",
+    "noReadingsTiny": "Sem medições",
     "noReadingsNamed": "{name} não informa medições.",
     "noTemperature": "Este computador não informa a temperatura. Escolha outra medição no editor.",
+    "noTemperatureView": "Este computador não informa a temperatura. Escolha outra exibição no editor.",
     "trend": {
       "hours": {
         "one": "Última hora",
@@ -533,6 +536,8 @@
       "high": "Máx",
       "low": "Mín",
       "at": "às {time}",
+      "atYesterday": "ontem às {time}",
+      "atDay": "{day} às {time}",
       "warmAbove": "Quente acima de {temp}",
       "hotAt": "Quente demais a partir de {temp}",
       "now": "Agora"
@@ -552,6 +557,11 @@
         "other": "{count} precisam de atenção",
         "many": "{count} precisam de atenção"
       },
+      "moreNeedLook": {
+        "one": "Mais {count} precisa de atenção",
+        "other": "Mais {count} precisam de atenção",
+        "many": "Mais {count} precisam de atenção"
+      },
       "othersFine": {
         "one": "O outro está bem",
         "other": "Os outros {count} estão bem",
@@ -568,7 +578,6 @@
         "many": "{count} não informam medições"
       },
       "doesntShare": "Não informa medições",
-      "notHeardSince": "Sem sinal desde {time}",
       "columns": {
         "temperature": "Temperatura",
         "busy": "Uso"
@@ -1881,6 +1890,7 @@
     "pluginNeeded": "Este cartão precisa do plugin dele de novo. Peça a um adulto para trazê-lo de volta no editor.",
     "pluginNeededNamed": "Este cartão precisa do plugin dele de novo: {name}. Peça a um adulto para trazê-lo de volta no editor.",
     "pluginSwitchedOff": "O plugin deste cartão está desativado. Peça a um adulto para ativá-lo no editor.",
+    "pluginNotWorking": "O plugin deste cartão não está funcionando. Peça a um adulto para verificá-lo no editor.",
     "moduleFailed": "Não foi possível mostrar este item.",
     "setLocationLink": "Definir sua localização",
     "setLocationInEditor": "Defina sua localização no editor",
@@ -2135,7 +2145,6 @@
       "askThrow": "Jogar fora",
       "whoTitle": "Quem desenhou?",
       "from": "De",
-      "nobody": "Ninguém",
       "staysFor": "Quanto tempo fica",
       "lives": {
         "12h": "12 horas",
@@ -2189,8 +2198,7 @@
     "next": "Próxima",
     "pause": "Pausar",
     "play": "Reproduzir",
-    "position": "{at} de {count}",
-    "allPictures": "Todas as fotos"
+    "position": "{at} de {count}"
   },
   "quick-timer": {
     "title": "Timer rápido",

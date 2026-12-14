@@ -510,9 +510,12 @@
       "memoryGettingFull": "Hukommelsen er ved at blive fyldt op."
     },
     "lastHeard": "Svarede sidst {ago}",
-    "noReadingsSelf": "Denne væg kan ikke dele sine målinger. Vælg Home Screens i editoren, så vises de her.",
+    "noReadingsSelf": "Denne væg kan ikke dele sine målinger, men det kan Home Screens. Vælg Home Screens i editoren.",
+    "noReadingsSelfShort": "Vælg Home Screens i editoren for at se målinger",
+    "noReadingsTiny": "Ingen målinger",
     "noReadingsNamed": "{name} deler ikke sine målinger.",
     "noTemperature": "Denne computer kan ikke måle sin temperatur. Vælg en anden måling i editoren.",
+    "noTemperatureView": "Denne computer kan ikke måle sin temperatur. Vælg en anden visning i editoren.",
     "trend": {
       "hours": {
         "one": "Seneste time",
@@ -526,6 +529,8 @@
       "high": "Højeste",
       "low": "Laveste",
       "at": "kl. {time}",
+      "atYesterday": "i går kl. {time}",
+      "atDay": "{day} kl. {time}",
       "warmAbove": "Varm over {temp}",
       "hotAt": "For varm ved {temp}",
       "now": "Nu"
@@ -543,6 +548,10 @@
         "one": "{count} skal lige tjekkes",
         "other": "{count} skal lige tjekkes"
       },
+      "moreNeedLook": {
+        "one": "{count} mere skal lige tjekkes",
+        "other": "{count} mere skal lige tjekkes"
+      },
       "othersFine": {
         "one": "Den anden har det fint",
         "other": "De andre {count} har det fint"
@@ -556,7 +565,6 @@
         "other": "{count} deler ikke målinger"
       },
       "doesntShare": "Deler ikke sine målinger",
-      "notHeardSince": "Har ikke svaret siden kl. {time}",
       "columns": {
         "temperature": "Temperatur",
         "busy": "Travlhed"
@@ -1858,6 +1866,7 @@
     "pluginNeeded": "Dette kort mangler sit plugin. Bed en voksen om at få det tilbage i editoren.",
     "pluginNeededNamed": "Dette kort mangler sit plugin: {name}. Bed en voksen om at få det tilbage i editoren.",
     "pluginSwitchedOff": "Dette korts plugin er slået fra. Bed en voksen om at slå det til i editoren.",
+    "pluginNotWorking": "Dette korts plugin virker ikke. Bed en voksen om at tjekke det i editoren.",
     "moduleFailed": "Dette element kunne ikke vises.",
     "setLocationLink": "Angiv din placering",
     "setLocationInEditor": "Angiv din placering i editoren",
@@ -2109,7 +2118,6 @@
       "askThrow": "Smid den ud",
       "whoTitle": "Hvem har tegnet den?",
       "from": "Fra",
-      "nobody": "Ingen",
       "staysFor": "Hænger oppe i",
       "lives": {
         "12h": "12 timer",
@@ -2163,8 +2171,7 @@
     "next": "Næste",
     "pause": "Pause",
     "play": "Afspil",
-    "position": "{at} af {count}",
-    "allPictures": "Alle billeder"
+    "position": "{at} af {count}"
   },
   "quick-timer": {
     "title": "Hurtig timer",

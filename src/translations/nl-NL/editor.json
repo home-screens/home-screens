@@ -94,7 +94,7 @@
         "keepMine": "De mijne houden"
       },
       "savedToDisplay": "Opgeslagen op {name}",
-      "savedOnWall": "Opgeslagen. Over een paar seconden op de muur."
+      "savedOnWall": "Opgeslagen. Over een paar seconden op de muur, als die aan staat."
     },
     "loadError": {
       "title": "Home Screens kon je opgeslagen instellingen niet openen",
@@ -168,18 +168,18 @@
     "conditionGatedTitle": "Wordt alleen getoond als aan de voorwaarden is voldaan",
     "backgroundProviderTitle": "Draait verborgen op de achtergrond, wordt nooit op het display getoond",
     "everyScreenTitle": "Staat op elk scherm van dit display, bovenop de modules van dat scherm",
-    "conditionMetTitle": "Voorwaarden voldaan, nu zichtbaar op het scherm",
+    "conditionMetTitle": "Voorwaarden voldaan op het scherm, zou nu zichtbaar zijn",
     "conditionUnmetTitle": "Voorwaarden niet voldaan, nu verborgen op het scherm",
     "conditionMetTitleEditor": "Voorwaarden voldaan, zou nu zichtbaar zijn",
     "conditionUnmetTitleEditor": "Voorwaarden niet voldaan, zou nu verborgen zijn",
     "status": {
       "hidden": "Verborgen",
       "hiddenDetail": "Uitgezet, dus dit komt nooit op het display. Zet het weer aan bij Zichtbaarheid.",
-      "scheduledActiveDetail": "{summary} Nu te zien op het display.",
+      "scheduledActiveDetail": "{summary} Het zou nu te zien zijn.",
       "scheduledInactiveDetail": "{summary} Nu niet te zien op de muur.",
       "conditionOnKey": "Wacht op {key}",
       "conditionNoKey": "Wacht op een live-waarde",
-      "conditionMet": "Nu zichtbaar",
+      "conditionMet": "Zou nu zichtbaar zijn",
       "conditionUnmet": "Nu verborgen",
       "conditionTimeMet": "Zichtbaar op dit tijdstip",
       "conditionTimeUnmet": "Verborgen op dit tijdstip",
@@ -302,10 +302,10 @@
     "switchedOff": "Dit scherm staat uit, dus niets toont het.",
     "switchOn": "Aanzetten",
     "wallStatus": {
-      "on": "Nu op de muur",
+      "on": "Draait nu mee op de muur",
       "notNow": "Nu niet op de muur.",
       "otherProfile": "Het profiel dat nu actief is, slaat dit scherm over.",
-      "conditional": "Nu op de muur zolang de voorwaarden kloppen."
+      "conditional": "Draait mee op de muur zolang de voorwaarden kloppen."
     },
     "openedOnlyWhen": "De open-knoppen verschijnen alleen {when}.",
     "openedOnlyConditions": "De open-knoppen verschijnen alleen zolang de voorwaarden hieronder kloppen.",
@@ -361,15 +361,31 @@
       "kindLabel": "{end}: soort tijd",
       "kinds": {
         "set": "Een vaste tijd",
-        "sunrise": "Zonsopkomst",
+        "sunrise": "Zonsopgang",
         "sunset": "Zonsondergang"
       },
       "words": {
-        "sunrise": "zonsopkomst",
+        "sunrise": "zonsopgang",
         "sunset": "zonsondergang"
       },
-      "today": "Vandaag komt de zon op om {sunrise} en gaat ze onder om {sunset}. De wand volgt dat elke dag.",
+      "summary": {
+        "fromOnly": "vanaf {start}",
+        "untilOnly": "tot {end}",
+        "window": {
+          "sunStart": "van {start} tot {end}",
+          "sunEnd": "van {start} tot {end}",
+          "sunBoth": "van {start} tot {end}"
+        },
+        "windowSpanned": {
+          "sunStart": "van {start} tot {end} {span}",
+          "sunEnd": "van {start} tot {end} {span}",
+          "sunBoth": "van {start} tot {end} {span}"
+        }
+      },
+      "today": "Vandaag komt de zon op om {sunrise} en gaat ze onder om {sunset}. De muur volgt dat elke dag.",
       "noneToday": "De zon komt thuis vandaag niet op of gaat niet onder, dus een zonnetijd telt als leeg.",
+      "emptyToday": "Vandaag niet: de zonsopgang of zonsondergang van vandaag valt buiten deze tijden.",
+      "dragHeld": "Zonsopgang en zonsondergang verschuiven door het jaar, dus dit uiteinde stopt hier.",
       "noPlace": "Home Screens heeft je locatie nodig om de zon te volgen. Stel die in bij {place}. Tot dan telt een zonnetijd als leeg."
     },
     "allDayHint": "Laat ze allebei leeg om de hele dag te tonen.",
@@ -383,6 +399,14 @@
     }
   },
   "registry": {
+    "defaultWords": {
+      "sticky-note": {
+        "content": "Schrijf hier iets"
+      },
+      "text": {
+        "content": "Hallo, wereld!"
+      }
+    },
     "categories": {
       "fullScreen": "Schermvullende weergaven",
       "timeAndDate": "Tijd & datum",
@@ -607,6 +631,7 @@
       "description": "Wordt gebruikt door modules voor weer, maanfase, zonsopgang/-ondergang en luchtkwaliteit.",
       "timezoneLabel": "Tijdzone",
       "timezoneHelp": "Meestal dezelfde als die van je plaats. Verander dit alleen als jullie thuis een andere tijd aanhouden.",
+      "timezoneHelpTownDiffers": "Je plaats gebruikt {zone}, niet de tijdzone hierboven. Verander dit, tenzij jullie thuis bewust een andere tijd aanhouden.",
       "timezoneSearchWords": "tijdzone tijd klok klokken uur",
       "timezoneUnset": {
         "title": "Kies je tijdzone",
@@ -645,14 +670,22 @@
         "unitsSetImperial": "Temperaturen in °F. Je kunt dit wijzigen onder {place}.",
         "notFound": "Geen plaats met die naam gevonden. Probeer een plaats in de buurt."
       },
+      "townDiffers": {
+        "zone": "Deze plaats gebruikt {zone}, maar je schermen staan op {saved}.",
+        "units": "Deze plaats gebruikt meestal {units}, maar je weerbericht staat op {saved}.",
+        "both": "Deze plaats gebruikt {zone} en meestal {units}, maar je schermen staan op {savedZone} en je weerbericht op {savedUnits}.",
+        "useZone": "{zone} gebruiken",
+        "useUnits": "{units} gebruiken",
+        "keep": "Zo laten"
+      },
       "queryLabel": "Je plaats of postcode",
       "clockCheck": {
         "summary": "Klokken vergelijken",
         "screens": "Je schermen",
         "computer": "Deze computer",
         "hub": "De hub",
-        "advice": "Je schermen volgen altijd de tijdzone hierboven. Deze computer kan een andere tijd tonen als je niet thuis bent; dat is prima.",
-        "adviceUnset": "Zolang er geen tijdzone gekozen is, volgen je schermen de klok van de hub. Deze computer kan een andere tijd tonen als je niet thuis bent; dat is prima."
+        "advice": "Je schermen volgen altijd de tijdzone hierboven. Deze computer kan een andere tijd tonen als je niet thuis bent, maar thuis horen ze dezelfde tijd te tonen.",
+        "adviceUnset": "Zolang er geen tijdzone gekozen is, volgen je schermen de klok van de hub. Deze computer kan een andere tijd tonen als je niet thuis bent, maar thuis horen ze dezelfde tijd te tonen."
       },
       "timezoneNotPicked": "Nog niet gekozen",
       "zoneTime": "{place}-tijd",
@@ -904,7 +937,7 @@
       },
       "earlierSaves": {
         "title": "Eerdere versies",
-        "description": "Elke keer dat je in de editor opslaat, bewaart Home Screens je schermen en instellingen zoals ze net daarvoor waren. De laatste {count} blijven bewaard, zodat je een wijziging dagen later nog kunt terugdraaien.",
+        "description": "Zodra je in de editor iets begint te veranderen, bewaart Home Screens je schermen en instellingen zoals ze net daarvoor waren. Wijzigingen die minder dan {minutes} minuten uit elkaar liggen, tellen als één. De laatste {count} blijven bewaard, zodat je een wijziging dagen later nog kunt terugdraaien.",
         "empty": "Hier staat nog niets. De lijst begint zodra je weer opslaat in de editor.",
         "scope": "Alleen schermen en instellingen. Klusjes, lijsten, maaltijden en afbeeldingen horen er niet bij; gebruik daarvoor een back-up.",
         "now": "nu",
@@ -922,12 +955,17 @@
           "today": "Vandaag, {time}",
           "yesterday": "Gisteren, {time}"
         },
+        "from": {
+          "today": "van vandaag om {time}",
+          "yesterday": "van gisteren om {time}",
+          "day": "van {date} om {time}"
+        },
         "dialog": {
-          "title": "Terug naar {when}?",
+          "title": "Terug naar de versie {when}?",
           "message": "Je schermen en instellingen zien er dan weer uit zoals toen: {contents}.\n\nKlusjes, lijsten, maaltijden en afbeeldingen blijven zoals ze nu zijn. Hoe het nu is, blijft in de lijst staan, dus je kunt weer terug.",
           "confirm": "Teruggaan"
         },
-        "done": "Terug naar {when}. De wand werkt over een paar seconden bij.",
+        "done": "Terug naar de versie {when}. De muur werkt over een paar seconden bij.",
         "failed": "Dat is niet gelukt. Probeer het opnieuw.",
         "gone": "Die versie wordt niet meer bewaard. Kies een andere.",
         "loadFailed": "De eerdere versies konden niet worden gelezen. Probeer het opnieuw."
@@ -1030,7 +1068,7 @@
           "one": "back-up",
           "other": "back-ups"
         },
-        "keepHelp": "Oudere back-ups worden verwijderd om ruimte te maken.",
+        "keepHelp": "Oudere back-ups worden verwijderd om ruimte te maken. Back-ups die vlak voor het verwijderen van iets worden bewaard, tellen apart en blijven minstens een week staan, maximaal 30.",
         "picturesHelp": "Afbeeldingen maken elke back-up veel groter. Voor de meeste gezinnen is één keer per week ruim genoeg.",
         "keys": {
           "label": "Mijn sleutels en gekoppelde accounts meenemen",
@@ -1175,6 +1213,7 @@
           "emptyNext": "Nog geen back-ups. De eerste wordt {when} gemaakt.",
           "keys": "Sleutels",
           "pictures": "Afbeeldingen",
+          "beforeRemoval": "Vóór het verwijderen",
           "download": "Downloaden",
           "restore": "Terugzetten",
           "remove": "Verwijderen",
@@ -1203,7 +1242,7 @@
       "unitsLabel": "Eenheden",
       "imperialOption": "Imperiaal (°F, mph)",
       "metricOption": "Metriek (°C, km/u)",
-      "locationWarning": "Stel je locatie in om het weer te laten werken. Voer een postcode of plaatsnaam in, of gebruik Detecteren.",
+      "locationWarning": "Voor het weer moet bekend zijn waar je woont. Stel je plaats in onder {place}.",
       "providersLabel": "Aanbieders",
       "loadingProviderStatus": "Status van aanbieder laden…",
       "radar": {
@@ -1440,6 +1479,7 @@
         "displayIdHelpPart2": ". Kan niet worden gewijzigd zonder de Pi opnieuw te configureren.",
         "dangerZoneHeading": "Gevarenzone",
         "dangerZoneMainHelp": "Het hoofddisplay is wat deze Pi zelf laat zien, dus het kan niet worden verwijderd. Dan zouden de schermen ervan nergens meer heen kunnen.",
+        "dangerZoneMainHelpNoHubScreen": "Het hoofddisplay is het display waarmee Home Screens begon, dus het kan niet worden verwijderd. Dan zouden de schermen ervan nergens meer heen kunnen.",
         "dangerZoneRemovableHelp": "Als je een display verwijdert, wordt het niet meer bediend en worden de schermen ervan verwijderd. Die Pi kan hier opnieuw verschijnen, wachtend om te worden toegevoegd.",
         "removeButton": "{name} verwijderen",
         "removeConfirmMessage": "Hiermee worden de schermen ervan verwijderd. Die Pi kan hier opnieuw verschijnen, wachtend om te worden toegevoegd.",
@@ -1594,7 +1634,6 @@
       "loadFailed": "Je afbeeldingen en video's konden niet worden geladen",
       "tryAgain": "Opnieuw proberen",
       "allFolders": "Alle afbeeldingen & video's",
-      "topLevel": "Bovenste niveau (geen map)",
       "allKinds": "Alle soorten",
       "images": "Afbeeldingen",
       "videos": "Video's",
@@ -1664,7 +1703,7 @@
         "size": "Bestandsgrootte",
         "notUsed": "Nog nergens in gebruik",
         "lastPictureHint": "De laatste afbeelding van een diavoorstelling kan niet worden verwijderd. Voeg eerst nog een afbeelding toe aan {folder}.",
-        "lastPictureHintTop": "De laatste afbeelding van een diavoorstelling kan niet worden verwijderd. Voeg eerst nog een afbeelding toe aan het bovenste niveau van de bibliotheek."
+        "lastPictureHintTop": "De laatste afbeelding van een diavoorstelling kan niet worden verwijderd. Voeg eerst nog een afbeelding toe aan de hoofdmap."
       },
       "unusedOnly": "Alleen ongebruikt",
       "storage": "De bibliotheek gebruikt {size}, {free} vrij op deze hub",
@@ -2182,10 +2221,15 @@
         "stepMissingTitle": "v{next} heeft eerst een andere update nodig",
         "stepMissingLine": "v{next} heeft eerst v{version} nodig, en die versie is niet gevonden. Probeer het later opnieuw.",
         "blockedDowngradeTitle": "Kan niet overstappen naar v{version}",
-        "blockedDowngradeLine": "Teruggaan naar v{version} zou instellingen achterlaten die deze versie niet kan lezen."
+        "blockedDowngradeLine": "Teruggaan naar v{version} zou instellingen achterlaten die deze versie niet kan lezen.",
+        "failedBeforeTitle": "v{version} werkte hier niet",
+        "failedBeforeLine": "Dit display heeft v{version} al eens geprobeerd en moest teruggaan. Blijf deze versie gebruiken en installeer de volgende update zodra die uitkomt.",
+        "tryAgainButton": "Toch opnieuw proberen"
       },
       "failedUpdate": {
         "line": "De update naar {tag} is niet gestart, dus dit display is teruggegaan naar v{version}.",
+        "lineEarlierVersion": "De update naar {tag} is niet gestart, dus dit display is teruggegaan naar de versie die het daarvoor had.",
+        "couldNotRead": "De update naar {tag} is gestart, maar kon een deel van wat je hebt opgeslagen niet lezen, dus dit display is teruggegaan naar v{version}. Er is niets verloren gegaan. Blijf deze versie gebruiken en installeer de volgende update zodra die uitkomt.",
         "dismiss": "Begrepen"
       },
       "restartNeeded": {
@@ -2234,8 +2278,9 @@
         "status": {
           "installed": "{when}. {tag} geïnstalleerd.",
           "upToDate": "{when}. Geen nieuwe versie gevonden.",
-          "didNotStart": "{when}. {tag} is niet gestart, dus dit scherm is teruggegaan naar v{version} en slaat {tag} voortaan over.",
-          "failedBefore": "{when}. {tag} overgeslagen, omdat die de vorige keer niet startte.",
+          "didNotStart": "{when}. {tag} is niet gestart, dus dit display is teruggegaan naar v{version} en slaat {tag} voortaan over.",
+          "couldNotRead": "{when}. {tag} kon een deel van wat je hebt opgeslagen niet lezen, dus dit display is teruggegaan naar v{version}. Er is niets verloren gegaan. {tag} wordt voortaan overgeslagen, de volgende update wordt gewoon geïnstalleerd.",
+          "failedBefore": "{when}. {tag} overgeslagen, omdat die de vorige keer hier niet werkte.",
           "needsPassword": "{when}. Bijwerken lukte niet: je moet het apparaatwachtwoord één keer invoeren. Dat kan door de update via het vak hierboven te installeren.",
           "failed": "{when}. {tag} kon niet worden geïnstalleerd. Probeer het opnieuw via het vak hierboven, dan zie je ook wat er misging.",
           "unreachable": "{when}. De updateserver was niet bereikbaar. Morgen wordt het opnieuw geprobeerd.",
@@ -2269,7 +2314,6 @@
         "help": "Ga terug naar de versie waar je op zat. Wil je juist een instelling terugdraaien, zet dan een momentopname terug via de pagina Back-ups en gegevens.",
         "showAll": "Alle {count} versies tonen",
         "olderWarning": "Oudere versies begrijpen je huidige instellingen mogelijk niet.",
-        "needsFirst": "Heeft eerst v{version} nodig",
         "cannotRead": "Kan je huidige instellingen niet lezen"
       },
       "upgradeDialog": {
@@ -2313,7 +2357,6 @@
       "description": "Houd Home Screens up-to-date en ga terug als een update problemen geeft.",
       "updateElsewhere": {
         "title": "Versie {version} staat klaar",
-        "line": "Deze kopie van Home Screens draait in Docker en wordt daarom bijgewerkt op de computer waarop Docker draait: haal de nieuwe image op en start de container weer. Je instellingen blijven bewaard.",
         "howLink": "Zo werk je bij in Docker",
         "whatsNew": "Wat is er nieuw"
       }
@@ -2415,7 +2458,7 @@
       }
     },
     "sharedStatePage": {
-      "heading": "Gedeelde waarden",
+      "heading": "Live waarden",
       "description": "Alle waarden die dit scherm publiceert voor voorwaarden, regels en tekstplekken, plus alles wat wordt gebruikt maar nooit aankomt.",
       "intro": {
         "heading": "Zo werkt het",
@@ -2553,6 +2596,7 @@
         "lockedOutHintPart1": "Als je jezelf buitensluit, bewerk ",
         "lockedOutHintCode": "data/auth.json",
         "lockedOutHintPart2": " op het apparaat om dit uit te zetten.",
+        "lockedOutHintPart2Docker": " op de computer waarop Docker draait om dit uit te zetten.",
         "ipv4Warning": {
           "strong": "Adressen met dubbele punten passen niet.",
           "part1": " Deze lijst begrijpt alleen adressen zoals 192.168.1.20. Een apparaat dat zich meldt als ",
@@ -2668,7 +2712,7 @@
       "saveButton": "Opslaan",
       "savedSuccess": "Succesvol opgeslagen",
       "toggleTitle": "Plugin-instellingen",
-      "toggleAriaLabel": "Plugin-instellingen voor {id}"
+      "toggleAriaLabel": "Plugin-instellingen voor {name}"
     },
     "pluginAuth": {
       "loading": "Verbinding controleren…",
@@ -2722,20 +2766,27 @@
         "empty": "Geen plugins geïnstalleerd",
         "externalBadge": "Extern",
         "checkUpdateTitle": "Controleren op update",
-        "checkUpdateAriaLabel": "Controleren op update voor {id}",
+        "checkUpdateAriaLabel": "Controleren op update voor {name}",
         "uploadNewerTitle": "Nieuwer bestand uploaden",
-        "uploadNewerAriaLabel": "Nieuwer bestand uploaden voor {id}",
+        "uploadNewerAriaLabel": "Nieuwer bestand uploaden voor {name}",
         "enableTitle": "Inschakelen",
         "disableTitle": "Uitschakelen",
-        "enableAriaLabel": "{id} inschakelen",
-        "disableAriaLabel": "{id} uitschakelen",
+        "enableAriaLabel": "{name} inschakelen",
+        "disableAriaLabel": "{name} uitschakelen",
         "uninstallTitle": "Verwijderen",
-        "uninstallAriaLabel": "{id} verwijderen",
+        "uninstallAriaLabel": "{name} verwijderen",
+        "wontStartExternal": "Deze versie start niet. Installeer de versie die je eerst had opnieuw, of verwijder de plugin.",
+        "wontStartMarketplace": "Deze versie start niet. Kijk op het tabblad Updates of er een nieuwere is, of verwijder de plugin.",
         "uninstallConfirm": {
           "title": "{name} verwijderen?",
           "message": "Het verdwijnt van elk scherm waarop het staat. De opgeslagen instellingen en de aanmelding worden ook verwijderd.",
           "confirmLabel": "Verwijderen"
         }
+      },
+      "listUnreachable": {
+        "browse": "De pluginlijst is niet bereikbaar. Controleer of Home Screens verbinding heeft met internet en probeer het opnieuw.",
+        "updates": "Kon niet op updates controleren, omdat de pluginlijst niet bereikbaar is. Controleer of Home Screens verbinding heeft met internet en probeer het opnieuw.",
+        "retry": "Opnieuw proberen"
       },
       "awaiting": {
         "heading": "Plugins om opnieuw te installeren",
@@ -2907,7 +2958,12 @@
       "noBrowserStats": "Browserinformatie komt van het display zelf. Er is nu geen display verbonden.",
       "noBrowserStatsForName": "Browserinformatie komt van het display zelf. {name} is nu niet verbonden.",
       "description": "Hoe het nu met je schermen en dit apparaat gaat.",
-      "lastSeenAway": "Laatst gezien {age} geleden, op {screen}. Controleer of de muur aanstaat en op de wifi thuis zit."
+      "lastSeenAway": "Laatst gezien {age} geleden, op {screen}. Controleer of de muur aanstaat en op de wifi thuis zit.",
+      "helpTitle": "Hulp krijgen",
+      "bundleDescription": "Vraagt iemand die je helpt om een diagnostiekbundel? Hiermee bewaar je de logboeken en instellingen in één bestand dat je kunt doorsturen. Wachtwoorden en sleutels zitten er niet in.",
+      "notHeardYet": "Dit display heeft zich nog niet gemeld. Controleer of de muur aanstaat en Home Screens laat zien.",
+      "lastSeenAwayNoScreen": "Laatst gezien {age} geleden. Controleer of de muur aanstaat en op de wifi thuis zit.",
+      "noScreensYet": "Nog geen"
     },
     "displaysIndex": {
       "breadcrumb": "Displays",
@@ -2923,13 +2979,16 @@
       "refreshHeartbeatsTitle": "Heartbeats vernieuwen",
       "addDisplay": "Display toevoegen",
       "emptyTitle": "Je hebt thuis nog maar één display",
-      "emptyParagraphPart1": "Wat je nu hebt, telt als één display, maar het staat hier nog niet in de lijst. Er verandert niets tot je zelf een display toevoegt. Zodra je het eerste display toevoegt, wordt wat deze Pi vandaag laat zien een display met de naam ",
+      "emptyParagraphPart1": "Wat je nu hebt, telt als één display, maar het staat hier nog niet in de lijst. Er verandert niets tot je zelf een display toevoegt. Zodra je nog een display toevoegt, wordt alles wat je tot nu toe hebt ingesteld een display met de naam ",
       "emptyParagraphPart2": " en blijft alles precies werken zoals nu.",
       "emptyBullet1Prefix": "Klik hierboven op ",
       "emptyBullet1Suffix": " om een nieuw display toe te voegen. Geef het een naam, resolutie en rotatie, en ontwerp dan zijn eigen lay-out in de editor.",
       "otherPiSummary": "De andere Raspberry Pi instellen",
       "otherPiHub": "De Pi die je nu hebt wordt de hub: daarop draait Home Screens en hij bedient alle displays. De andere Pi hoeft alleen een pagina te tonen, dus een kleine, goedkope is genoeg.",
       "emptyBullet2": "Stel de andere Pi in met {command}. Zodra hij start, verschijnt hij hieronder als een {label}, en met één klik voeg je hem toe.",
+      "otherPiSummaryNoHubScreen": "Een Raspberry Pi als display instellen",
+      "otherPiHubNoHubScreen": "De computer waarop Home Screens draait is de hub: hij bedient alle displays. Een Raspberry Pi die een display toont, hoeft alleen een pagina te tonen, dus een kleine, goedkope is genoeg.",
+      "emptyBullet2NoHubScreen": "Stel de Pi in met {command}. Zodra hij start, verschijnt hij hieronder als een {label}, en met één klik voeg je hem toe.",
       "unadoptedLabel": "display dat wacht om toegevoegd te worden",
       "unadoptedWaiting": {
         "one": "{count} display wacht om toegevoegd te worden",
@@ -3226,7 +3285,7 @@
   "backgroundPicker": {
     "missing": {
       "label": "Achtergrondafbeelding",
-      "note": "Deze afbeelding staat niet meer op deze Pi, dus het scherm toont in plaats daarvan de effen kleur. Kies een andere of haal hem weg.",
+      "note": "Home Screens heeft deze afbeelding niet meer, dus het scherm toont in plaats daarvan de effen kleur. Kies een andere of haal hem weg.",
       "pickAnother": "Kies een afbeelding",
       "useSolid": "Effen kleur gebruiken"
     },
@@ -3324,7 +3383,6 @@
     "eveningSunsetHint": "Voor zonsondergang moet je woonplaats bij {place} staan. Zonder begint de avond om 20.00 uur."
   },
   "imageBrowserModal": {
-    "allPhotos": "Alle afbeeldingen",
     "newFolderPlaceholder": "Mapnaam",
     "newFolderConfirm": "Toevoegen",
     "newFolderButton": "Nieuwe map",
@@ -3341,7 +3399,6 @@
     "videoCountSingular": "{count} video",
     "videoCountPlural": "{count} video's",
     "uploadVideosButton": "Video's uploaden",
-    "allVideos": "Alle video's",
     "titleFolder": "Kies een map",
     "uploadMediaButton": "Uploaden"
   },
@@ -4291,11 +4348,12 @@
     "settingsKept": "Je instellingen en opgeslagen sleutels blijven bewaard.",
     "sameVersion": "Dit bestand heeft dezelfde versie als je al hebt (v{version}). Als je bijwerkt, wordt die vervangen door de versie uit dit bestand.",
     "olderVersion": "Dit bestand is ouder (v{file}) dan de geïnstalleerde versie (v{installed}).",
-    "installedMessage": "Geïnstalleerd: {name} v{version}. Voeg de plugin toe aan een scherm via de modulelijst."
+    "installedMessage": "Geïnstalleerd: {name} v{version}. Voeg de plugin toe aan een scherm via de modulelijst.",
+    "backOnScreensMessage": "Geïnstalleerd: {name} v{version}. De kaarten van de plugin staan weer op je schermen."
   },
   "externalUpdateModal": {
-    "title": "{id} bijwerken",
-    "dialogAriaLabel": "{id} bijwerken",
+    "title": "{name} bijwerken",
+    "dialogAriaLabel": "{name} bijwerken",
     "currentVersionLabel": "Huidige versie:",
     "tarballUrlLabel": "Downloadlink",
     "tarballUrlHelpPart1": "Pas de link aan zodat hij naar de nieuwe versie wijst, of zet ",
@@ -4567,6 +4625,7 @@
       "holidaysButton": "Feestdagen…",
       "pictureFullscreen": "Het hele scherm vullen",
       "pictureFullscreenHelp": "Aan: de afbeelding staat achter elke module op dit scherm. Uit: hij blijft alleen achter deze aftelling.",
+      "pictureOnEveryScreen": "Deze aftelling staat op elk scherm, en elk scherm houdt zijn eigen achtergrond. Daarom blijft de afbeelding achter de aftelling.",
       "pictureFillsAllYear": "Dit evenement komt elk jaar terug, dus de afbeelding kan het hele jaar het scherm vullen. Zet ‘Alleen vlak voor het evenement’ aan, dan vult hij het scherm pas in de dagen ervoor.",
       "pictureOnlyNear": "Alleen vlak voor het evenement",
       "pictureOnlyNearHelp": "De afbeelding vult het scherm vanaf dit aantal dagen voor het evenement. Tot die tijd blijft hij achter deze aftelling.",
@@ -5606,7 +5665,7 @@
       "showFeaturedDay": "Eerste dag groot tonen",
       "showRelativeDayLabels": "Vandaag en morgen gebruiken",
       "uvIndex": "UV-index",
-      "sunTimes": "Zonsopkomst en -ondergang",
+      "sunTimes": "Zonsopgang en -ondergang",
       "feelsLike": "Gevoelstemperatuur",
       "highLow": "Hoog / laag",
       "precipitation": "Neerslag",
@@ -5859,7 +5918,7 @@
       "cardsHintConditions": "Omstandigheden toont elke ingeschakelde kaart, in deze volgorde. Sleep een kaart om hem te verplaatsen. Een kaart verbergt zichzelf ook als je weerbron niet stuurt wat erop staat.",
       "cardsHintForecast": "Verwachting toont de eerste twee ingeschakelde kaarten onder de regenkaart. Sleep kaarten omhoog om te kiezen welke twee; op een breed scherm vult de volgorde het raster. Een kaart verbergt zichzelf ook als je weerbron niet stuurt wat erop staat.",
       "cardWind": "Wind",
-      "cardSun": "Zonsopkomst en -ondergang",
+      "cardSun": "Zonsopgang en -ondergang",
       "cardMoon": "Maan",
       "cardAirQuality": "Luchtkwaliteit",
       "cardAirQualityNote": "OpenWeatherMap-sleutel nodig",
@@ -6138,11 +6197,12 @@
     "templates": {
       "family-dashboard": {
         "name": "Gezinsoverzicht",
-        "description": "Klok, agenda, weer, de klusjes van vandaag, aftelling en begroeting: alles voor het gezin op één plek."
+        "description": "Klok, agenda, weer, de klusjes van vandaag, aftelling en begroeting: alles voor het gezin op één plek.",
+        "greetingName": "familie"
       },
       "weather-station": {
         "name": "Weerstation",
-        "description": "Meerdere weerweergaven, regenkaart, zonsopkomst en zonsondergang, luchtkwaliteit en maanfase."
+        "description": "Meerdere weerweergaven, regenkaart, zonsopgang en zonsondergang, luchtkwaliteit en maanfase."
       },
       "minimal-clock": {
         "name": "Eenvoudige klok",
@@ -6162,7 +6222,8 @@
       },
       "productivity": {
         "name": "Productiviteit",
-        "description": "Todoist-taken, agenda, aftelling en voortgang van het jaar."
+        "description": "Todoist-taken, agenda, aftelling en voortgang van het jaar.",
+        "tasksTitle": "Taken"
       },
       "morning-dashboard": {
         "name": "Ochtendoverzicht",
@@ -6170,7 +6231,8 @@
       },
       "kitchen-display": {
         "name": "Keukenscherm",
-        "description": "Maaltijdplanner, klok, agenda, afvaldag en plakbriefjes voor de keuken."
+        "description": "Maaltijdplanner, klok, agenda, afvaldag en plakbriefjes voor de keuken.",
+        "noteText": "Boodschappenlijst\n- Melk\n- Brood\n- Eieren"
       },
       "news-finance": {
         "name": "Nieuws en financiën",
@@ -6379,6 +6441,13 @@
       "lede": "Scan met de camera van je telefoon of typ het adres in. Werkt op elke telefoon of tablet op je wifi thuis.",
       "passwordHint": "Je kunt om een wachtwoord laten vragen bij {place}.",
       "copyLink": "Link kopiëren"
+    },
+    "addressUnknown": {
+      "title": "Telefoons kunnen deze links nog niet openen",
+      "body": "De editor is geopend op {address}, een adres dat alleen op deze computer werkt, en Home Screens kan niet zien welk adres je telefoon in plaats daarvan zou gebruiken. Open de editor op dat adres, of zet het als HS_PUBLIC_URL in je compose-bestand (bijvoorbeeld http://192.168.1.20:3000).",
+      "codes": "De codes om te scannen verschijnen hier zodra Home Screens dat adres kent.",
+      "displayTitle": "Het display kan dit adres niet gebruiken",
+      "displayBody": "De editor is geopend op {address}, een adres dat alleen op deze computer werkt, en Home Screens kan niet zien welk adres het display in plaats daarvan zou gebruiken. Open de editor op dat adres, of zet het als HS_PUBLIC_URL in je compose-bestand (bijvoorbeeld http://192.168.1.20:3000), dan verschijnt de opdracht hier."
     }
   },
   "firstRun": {

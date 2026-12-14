@@ -55,7 +55,7 @@
       "fileGone": "{name} não existe mais.",
       "fileExists": "{name} já está nessa pasta.",
       "nameClash": "Dois dos arquivos se chamam {name}; só um pode ir para lá.",
-      "reservedName": "Nomes que começam com \"rotation-\" são reservados para fundos rotativos no nível de cima. Renomeie {name} primeiro.",
+      "reservedName": "Nomes que começam com \"rotation-\" são reservados para fundos rotativos na pasta principal. Renomeie {name} primeiro.",
       "badName": "Esse nome de pasta não pode ser usado. Tente um com letras e números.",
       "tooDeep": "As pastas só podem ter {max} níveis.",
       "folderExists": "Já existe uma pasta chamada {name} aqui.",
@@ -144,7 +144,8 @@
       "codeNeeded": "Digite o código que você recebeu.",
       "wrongCode": "Esse código não funcionou. Confira e tente de novo.",
       "expired": "Este login expirou. Comece de novo.",
-      "notApproved": "O login não foi aprovado. Comece de novo se quiser conectar."
+      "notApproved": "O login não foi aprovado. Comece de novo se quiser conectar.",
+      "keysNeeded": "Preencha primeiro as chaves em Configuração da conexão e depois clique em Conectar."
     },
     "backup": {
       "notABackup": "Esse arquivo não é um backup do Home Screens.",
@@ -257,6 +258,12 @@
     "backToDisplay": "Voltar para o painel",
     "loginFailed": "Não foi possível entrar. Tente de novo.",
     "unreachable": "Não foi possível conectar ao Home Screens",
+    "unreadable": {
+      "title": "Ninguém consegue entrar agora",
+      "body": "O Home Screens não consegue abrir o arquivo que guarda a senha dele. Quem configurou o Home Screens pode resolver isso no computador em que o Home Screens roda (ligue um teclado) ou de outro computador pelo terminal. Rode:",
+      "dockerBody": "O Home Screens não consegue abrir o arquivo que guarda a senha dele. Quem configurou o Home Screens pode resolver isso no computador que roda o Docker. Na pasta do seu arquivo compose, rode:",
+      "after": "Isso desliga a senha e deixa o Home Screens abrir o arquivo de novo. Esta página continua sozinha assim que der certo, e você pode definir uma nova senha em {place}."
+    },
     "errors": {
       "wrongPassword": "Essa senha não está certa.",
       "tooManyTries": {
@@ -272,6 +279,10 @@
       "after": "Depois o Home Screens abre sem senha, e você pode definir uma nova em {place}.",
       "dockerBody": "Quem configurou o Home Screens pode apagar a senha. No computador que roda o Docker, na pasta do seu arquivo compose, rode:"
     }
+  },
+  "dockerUpdate": {
+    "line": "Esta instalação do Home Screens roda no Docker, então é atualizada pelo computador que roda o Docker: baixe a imagem nova e inicie o contêiner de novo. Suas configurações são mantidas.",
+    "switchTagLine": "Esta instalação do Home Screens roda no Docker, então é atualizada pelo computador que roda o Docker. A tag de imagem que você usa agora não traz esta versão: no seu arquivo compose, troque a tag para {tag}, depois baixe a imagem nova e inicie o contêiner de novo. Suas configurações são mantidas."
   },
   "errors": {
     "fetchFailed": "Não foi possível conectar para carregar estes dados",
@@ -563,19 +574,19 @@
     "settingsRow": {
       "description": {
         "zero": "Adicione suas próprias fotos",
-        "one": "{count} foto que você adicionou",
-        "other": "{count} fotos que você adicionou"
+        "one": "{count} ícone que você adicionou",
+        "other": "{count} ícones que você adicionou"
       }
     },
     "backup": {
       "include": "Incluir seus ícones",
       "includeWithSize": "Incluir seus ícones ({size})",
       "adds": "Adiciona {size} ao arquivo",
-      "help": "As fotos que você adicionou para refeições, tarefas, recompensas, pessoas e rotinas. Deixe desligado para o arquivo ficar pequeno.",
+      "help": "Os ícones que você adicionou para refeições, tarefas, recompensas, pessoas e rotinas. Deixe desligado para o arquivo ficar pequeno.",
       "missing": "Algumas refeições e tarefas usavam seus próprios ícones, que não estavam neste backup. Elas vão voltar a mostrar a imagem de sempre.",
       "leftOut": "Backup salvo, mas não deu para incluir seus ícones. Tente de novo para incluí-los.",
-      "leftOutWhenOff": "Suas fotos vão ficar de fora",
-      "restoreNoIcons": "Este backup não inclui suas fotos. As refeições e tarefas que usavam alguma delas vão mostrar a imagem de sempre."
+      "leftOutWhenOff": "Seus ícones vão ficar de fora",
+      "restoreNoIcons": "Este backup não inclui seus ícones. As refeições e tarefas que usavam algum deles vão mostrar o ícone de sempre."
     },
     "addShort": "Adicionar",
     "addYourOwnLink": "Adicionar uma foto sua",
@@ -888,6 +899,9 @@
     "cantUndo": "Não dá para desfazer.",
     "backupFirst": "Antes, o Home Screens salva um backup. Se mudar de ideia, restaure-o num computador, em {place}."
   },
+  "library": {
+    "mainFolder": "Pasta principal"
+  },
   "lists": {
     "removeDoneTitle": {
       "one": "Remover {count} item feito de “{name}”?",
@@ -923,6 +937,8 @@
     "deviceFix": "Reinicie o dispositivo. Se continuar acontecendo, o cartão de memória pode estar se desgastando.",
     "newerDataDockerFix": "Baixe a imagem mais nova (docker compose pull e depois docker compose up -d) ou coloque de volta a cópia anterior da sua pasta de dados.",
     "newerDataDeviceFix": "Atualize o Home Screens em {place}.",
-    "notKept": "Nada do que você configurar aqui será mantido. Este contêiner foi iniciado sem pasta de dados, então tudo se perde quando o contêiner for substituído. Adicione as pastas data e backgrounds do arquivo compose de exemplo."
+    "notKept": "Nada do que você configurar aqui será mantido. Este contêiner foi iniciado sem pasta de dados, então tudo se perde quando o contêiner for substituído. Adicione as pastas data e backgrounds do arquivo compose de exemplo.",
+    "passwordUnreadable": "O Home Screens não consegue abrir o arquivo que guarda a senha dele, então ninguém consegue entrar. Quem configurou o Home Screens pode resolver isso rodando {command} no computador em que o Home Screens roda. Isso desliga a senha, e você pode definir uma nova em {place}.",
+    "passwordUnreadableDocker": "O Home Screens não consegue abrir o arquivo que guarda a senha dele, então ninguém consegue entrar. Quem configurou o Home Screens pode resolver isso rodando {command} na pasta do seu arquivo compose, no computador que roda o Docker. Isso desliga a senha, e você pode definir uma nova em {place}."
   }
 }

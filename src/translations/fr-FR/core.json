@@ -55,7 +55,7 @@
       "fileGone": "{name} n'existe plus.",
       "fileExists": "{name} est déjà dans ce dossier.",
       "nameClash": "Deux des fichiers s'appellent {name} ; un seul peut y aller.",
-      "reservedName": "Les noms commençant par « rotation- » sont réservés aux fonds tournants au premier niveau. Il faut d'abord renommer {name}.",
+      "reservedName": "Les noms commençant par « rotation- » sont réservés aux fonds tournants dans le dossier principal. Il faut d'abord renommer {name}.",
       "badName": "Ce nom de dossier ne peut pas être utilisé. Il faut des lettres et des chiffres.",
       "tooDeep": "Les dossiers ne peuvent avoir que {max} niveaux.",
       "folderExists": "Il y a déjà un dossier appelé {name} ici.",
@@ -144,7 +144,8 @@
       "codeNeeded": "Saisissez le code que vous avez reçu.",
       "wrongCode": "Ce code n'a pas fonctionné. Vérifiez-le et réessayez.",
       "expired": "Cette connexion a expiré. Recommencez-la.",
-      "notApproved": "La connexion n'a pas été approuvée. Recommencez si vous voulez vous connecter."
+      "notApproved": "La connexion n'a pas été approuvée. Recommencez si vous voulez vous connecter.",
+      "keysNeeded": "Renseignez d'abord les clés dans Configuration de la connexion, puis cliquez sur Connecter."
     },
     "backup": {
       "notABackup": "Ce fichier n'est pas une sauvegarde Home Screens.",
@@ -257,6 +258,12 @@
     "backToDisplay": "Retour au mur",
     "loginFailed": "La connexion n'a pas fonctionné. Réessaie.",
     "unreachable": "Impossible de joindre Home Screens",
+    "unreadable": {
+      "title": "Personne ne peut se connecter pour l'instant",
+      "body": "Home Screens n'arrive pas à ouvrir le fichier qui garde son mot de passe. La personne qui a installé Home Screens peut régler ça sur l'ordinateur où tourne Home Screens (avec un clavier branché) ou depuis un autre ordinateur dans un terminal. Lance :",
+      "dockerBody": "Home Screens n'arrive pas à ouvrir le fichier qui garde son mot de passe. La personne qui a installé Home Screens peut régler ça sur l'ordinateur qui fait tourner Docker. Dans le dossier où se trouve le fichier compose, lance :",
+      "after": "Cela enlève le mot de passe et permet à Home Screens de rouvrir le fichier. Cette page continue toute seule dès que c'est réglé, et tu peux définir un nouveau mot de passe dans {place}."
+    },
     "errors": {
       "wrongPassword": "Ce mot de passe n'est pas le bon.",
       "tooManyTries": {
@@ -272,6 +279,10 @@
       "after": "Home Screens s'ouvre ensuite sans mot de passe, et tu peux en définir un nouveau dans {place}.",
       "dockerBody": "La personne qui a installé Home Screens peut effacer le mot de passe. Sur l'ordinateur qui fait tourner Docker, dans le dossier où se trouve le fichier compose, lance :"
     }
+  },
+  "dockerUpdate": {
+    "line": "Cette installation de Home Screens fonctionne dans Docker, elle se met donc à jour depuis l'ordinateur qui fait tourner Docker : récupérez la nouvelle image et relancez le conteneur. Vos réglages sont conservés.",
+    "switchTagLine": "Cette installation de Home Screens fonctionne dans Docker, elle se met donc à jour depuis l'ordinateur qui fait tourner Docker. Le tag d'image que vous utilisez ne donne pas cette version : dans votre fichier compose, remplacez le tag par {tag}, puis récupérez la nouvelle image et relancez le conteneur. Vos réglages sont conservés."
   },
   "errors": {
     "fetchFailed": "Impossible de se connecter pour charger ces données",
@@ -561,19 +572,19 @@
     "settingsRow": {
       "description": {
         "zero": "Ajoute tes propres images",
-        "one": "{count} image ajoutée",
-        "other": "{count} images ajoutées"
+        "one": "{count} icône ajoutée",
+        "other": "{count} icônes ajoutées"
       }
     },
     "backup": {
-      "include": "Inclure tes icônes",
+      "include": "Inclure vos icônes",
       "includeWithSize": "Inclure vos icônes ({size})",
       "adds": "Ajoute {size} au fichier",
-      "help": "Les images que vous avez ajoutées pour les repas, les tâches, les récompenses, les personnes et les routines. Laissez désactivé pour garder un fichier léger.",
+      "help": "Les icônes que vous avez ajoutées pour les repas, les tâches, les récompenses, les personnes et les routines. Laissez désactivé pour garder un fichier léger.",
       "missing": "Certains repas et tâches utilisaient des icônes de la famille absentes de cette sauvegarde. Ils afficheront l'image habituelle à la place.",
       "leftOut": "Sauvegarde faite, mais les icônes de la famille n'ont pas pu y être ajoutées. Il suffit de réessayer pour les inclure.",
-      "leftOutWhenOff": "Tes images ne seront pas incluses",
-      "restoreNoIcons": "Cette sauvegarde ne contient pas les images ajoutées par la famille. Les repas et les tâches qui les utilisaient afficheront une image standard."
+      "leftOutWhenOff": "Les icônes de la famille ne seront pas incluses",
+      "restoreNoIcons": "Cette sauvegarde ne contient pas les icônes de la famille. Les repas et les tâches qui les utilisaient afficheront une icône standard."
     },
     "addShort": "Ajouter",
     "addYourOwnLink": "Ajouter ta propre image",
@@ -886,6 +897,9 @@
     "cantUndo": "Impossible de revenir en arrière.",
     "backupFirst": "Home Screens enregistre d'abord une sauvegarde. En cas de changement d'avis, il suffit de la restaurer dans {place} sur un ordinateur."
   },
+  "library": {
+    "mainFolder": "Dossier principal"
+  },
   "lists": {
     "removeDoneTitle": {
       "one": "Retirer {count} élément fait de « {name} » ?",
@@ -921,6 +935,8 @@
     "deviceFix": "Il faut redémarrer l'appareil. Si le problème persiste, la carte mémoire est peut-être usée.",
     "newerDataDockerFix": "Il faut récupérer l'image plus récente (docker compose pull, puis docker compose up -d), ou remettre l'ancienne copie du dossier de données.",
     "newerDataDeviceFix": "Il faut mettre Home Screens à jour dans {place}.",
-    "notKept": "Rien de ce qui est configuré ici ne sera conservé. Ce conteneur a été démarré sans dossier de données : tout sera perdu quand il sera remplacé. Il faut ajouter les dossiers data et backgrounds, comme dans le fichier compose d'exemple."
+    "notKept": "Rien de ce qui est configuré ici ne sera conservé. Ce conteneur a été démarré sans dossier de données : tout sera perdu quand il sera remplacé. Il faut ajouter les dossiers data et backgrounds, comme dans le fichier compose d'exemple.",
+    "passwordUnreadable": "Home Screens n'arrive pas à ouvrir le fichier qui garde son mot de passe, donc personne ne peut se connecter. La personne qui a installé Home Screens peut régler ça en lançant {command} sur l'ordinateur où tourne Home Screens. Cela enlève le mot de passe, et il est possible d'en définir un nouveau dans {place}.",
+    "passwordUnreadableDocker": "Home Screens n'arrive pas à ouvrir le fichier qui garde son mot de passe, donc personne ne peut se connecter. La personne qui a installé Home Screens peut régler ça en lançant {command} dans le dossier du fichier compose, sur l'ordinateur qui fait tourner Docker. Cela enlève le mot de passe, et il est possible d'en définir un nouveau dans {place}."
   }
 }

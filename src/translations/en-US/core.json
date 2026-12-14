@@ -55,7 +55,7 @@
       "fileGone": "{name} isn't there any more.",
       "fileExists": "{name} is already in that folder.",
       "nameClash": "Two of the files are called {name}; only one can go there.",
-      "reservedName": "Names starting with \"rotation-\" are kept for rotating backgrounds at the top level. Rename {name} first.",
+      "reservedName": "Names starting with \"rotation-\" are kept for rotating backgrounds in the main folder. Rename {name} first.",
       "badName": "That folder name can't be used. Try one made of letters and numbers.",
       "tooDeep": "Folders can only go {max} levels deep.",
       "folderExists": "There's already a folder called {name} here.",
@@ -144,7 +144,8 @@
       "codeNeeded": "Enter the code you were sent.",
       "wrongCode": "That code didn't work. Check it and try again.",
       "expired": "This sign-in ran out. Start it again.",
-      "notApproved": "The sign-in wasn't approved. Start it again if you want to connect."
+      "notApproved": "The sign-in wasn't approved. Start it again if you want to connect.",
+      "keysNeeded": "Fill in the keys under Connection setup first, then click Connect."
     },
     "backup": {
       "notABackup": "That file isn't a Home Screens backup.",
@@ -257,6 +258,12 @@
     "backToDisplay": "Back to the wall",
     "loginFailed": "That didn't sign you in. Try again.",
     "unreachable": "Can't reach Home Screens",
+    "unreadable": {
+      "title": "Nobody can sign in right now",
+      "body": "Home Screens can't open the file that keeps its password. Whoever set up Home Screens can fix that on the computer Home Screens runs on (plug in a keyboard), or from another computer using a terminal. Run:",
+      "dockerBody": "Home Screens can't open the file that keeps its password. Whoever set up Home Screens can fix that on the computer running Docker. In the folder with your compose file, run:",
+      "after": "That turns the password off and lets Home Screens open the file again. This page carries on by itself once it can, and you can set a new password in {place}."
+    },
     "errors": {
       "wrongPassword": "That password isn't right.",
       "tooManyTries": {
@@ -272,6 +279,10 @@
       "after": "Home Screens then opens without a password, and you can set a new one in {place}.",
       "dockerBody": "Whoever set up Home Screens can clear the password. On the computer running Docker, in the folder with your compose file, run:"
     }
+  },
+  "dockerUpdate": {
+    "line": "This copy of Home Screens runs in Docker, so it is updated from the computer running Docker: get the new image and start the container again. Your settings come along.",
+    "switchTagLine": "This copy of Home Screens runs in Docker, so it is updated from the computer running Docker. The image tag you use now won't bring this version: in your compose file, change the tag to {tag}, then get the new image and start the container again. Your settings come along."
   },
   "errors": {
     "fetchFailed": "Couldn't connect to load this data",
@@ -561,19 +572,19 @@
     "settingsRow": {
       "description": {
         "zero": "Add your own pictures",
-        "one": "{count} picture you added",
-        "other": "{count} pictures you added"
+        "one": "{count} icon you added",
+        "other": "{count} icons you added"
       }
     },
     "backup": {
       "include": "Include your icons",
       "includeWithSize": "Include your icons ({size})",
       "adds": "Adds {size} to the file",
-      "help": "The pictures you added for meals, chores, rewards, people and routines. Leave this off to keep the file small.",
+      "help": "The icons you added for meals, chores, rewards, people and routines. Leave this off to keep the file small.",
       "missing": "Some meals and chores used your own icons, which were not in this backup. They will show the usual picture instead.",
       "leftOut": "Saved, but your icons could not be added. Try again to include them.",
-      "leftOutWhenOff": "Your pictures will be left out",
-      "restoreNoIcons": "This backup doesn't include your pictures. Meals and chores that used them will show a standard picture."
+      "leftOutWhenOff": "Your icons will be left out",
+      "restoreNoIcons": "This backup doesn't include your icons. Meals and chores that used them will show a standard icon instead."
     },
     "addShort": "Add",
     "addYourOwnLink": "Add your own picture",
@@ -886,6 +897,9 @@
     "cantUndo": "This can't be undone.",
     "backupFirst": "Home Screens saves a backup first. If you change your mind, restore it under {place} on a computer."
   },
+  "library": {
+    "mainFolder": "Main folder"
+  },
   "lists": {
     "removeDoneTitle": {
       "one": "Remove 1 done item from “{name}”?",
@@ -921,6 +935,8 @@
     "deviceFix": "Restart the device. If it keeps happening, the memory card may be wearing out.",
     "newerDataDockerFix": "Get the newer image (docker compose pull, then docker compose up -d), or put back the copy of your data folder from before.",
     "newerDataDeviceFix": "Update Home Screens from {place}.",
-    "notKept": "Nothing you set up here will be kept. This container was started without a data folder, so everything is lost when the container is replaced. Add the data and backgrounds folders from the example compose file."
+    "notKept": "Nothing you set up here will be kept. This container was started without a data folder, so everything is lost when the container is replaced. Add the data and backgrounds folders from the example compose file.",
+    "passwordUnreadable": "Home Screens can't open the file that keeps its password, so nobody can sign in. Whoever set up Home Screens can fix that by running {command} on the computer Home Screens runs on. That turns the password off, and you can set a new one in {place}.",
+    "passwordUnreadableDocker": "Home Screens can't open the file that keeps its password, so nobody can sign in. Whoever set up Home Screens can fix that by running {command} in the folder with your compose file, on the computer running Docker. That turns the password off, and you can set a new one in {place}."
   }
 }

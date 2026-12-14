@@ -55,7 +55,7 @@
       "fileGone": "{name} ya no existe.",
       "fileExists": "{name} ya está en esa carpeta.",
       "nameClash": "Dos de los archivos se llaman {name}; solo uno puede ir ahí.",
-      "reservedName": "Los nombres que empiezan por \"rotation-\" están reservados para los fondos rotativos del nivel superior. Cambia el nombre de {name} primero.",
+      "reservedName": "Los nombres que empiezan por \"rotation-\" están reservados para los fondos rotativos de la carpeta principal. Cambia el nombre de {name} primero.",
       "badName": "Ese nombre de carpeta no se puede usar. Prueba con letras y números.",
       "tooDeep": "Las carpetas solo pueden tener {max} niveles.",
       "folderExists": "Ya hay una carpeta llamada {name} aquí.",
@@ -144,7 +144,8 @@
       "codeNeeded": "Escribe el código que te han enviado.",
       "wrongCode": "Ese código no ha funcionado. Revísalo e inténtalo de nuevo.",
       "expired": "Se acabó el tiempo para iniciar sesión. Vuelve a empezar.",
-      "notApproved": "No se aprobó el inicio de sesión. Vuelve a empezar si quieres conectarte."
+      "notApproved": "No se aprobó el inicio de sesión. Vuelve a empezar si quieres conectarte.",
+      "keysNeeded": "Rellena primero las claves en Configuración de conexión y luego haz clic en Conectar."
     },
     "backup": {
       "notABackup": "Ese archivo no es una copia de seguridad de Home Screens.",
@@ -257,6 +258,12 @@
     "backToDisplay": "Volver al monitor",
     "loginFailed": "No se pudo iniciar sesión. Inténtalo de nuevo.",
     "unreachable": "No se puede conectar con Home Screens",
+    "unreadable": {
+      "title": "Ahora mismo nadie puede iniciar sesión",
+      "body": "Home Screens no puede abrir el archivo donde guarda su contraseña. Quien configuró Home Screens puede arreglarlo en el ordenador donde funciona Home Screens (con un teclado conectado) o desde otro ordenador con un terminal. Ejecuta:",
+      "dockerBody": "Home Screens no puede abrir el archivo donde guarda su contraseña. Quien configuró Home Screens puede arreglarlo en el ordenador donde funciona Docker. Desde la carpeta donde está tu archivo compose, ejecuta:",
+      "after": "Eso quita la contraseña y deja que Home Screens vuelva a abrir el archivo. Esta página sigue sola en cuanto pueda, y puedes poner una contraseña nueva en {place}."
+    },
     "errors": {
       "wrongPassword": "Esa contraseña no es correcta.",
       "tooManyTries": {
@@ -272,6 +279,10 @@
       "after": "Después Home Screens se abre sin contraseña y puedes poner una nueva en {place}.",
       "dockerBody": "Quien configuró Home Screens puede borrar la contraseña. En el ordenador donde funciona Docker, desde la carpeta donde está tu archivo compose, ejecuta:"
     }
+  },
+  "dockerUpdate": {
+    "line": "Esta instalación de Home Screens funciona en Docker, así que se actualiza desde el ordenador donde está Docker: descarga la nueva imagen e inicia el contenedor otra vez. Tus ajustes se conservan.",
+    "switchTagLine": "Esta instalación de Home Screens funciona en Docker, así que se actualiza desde el ordenador donde está Docker. La etiqueta de imagen que usas ahora no trae esta versión: en tu archivo compose, cambia la etiqueta a {tag}, luego descarga la nueva imagen e inicia el contenedor otra vez. Tus ajustes se conservan."
   },
   "errors": {
     "fetchFailed": "No se pudo conectar para cargar estos datos",
@@ -561,19 +572,19 @@
     "settingsRow": {
       "description": {
         "zero": "Añade tus propias imágenes",
-        "one": "{count} imagen que has añadido",
-        "other": "{count} imágenes que has añadido"
+        "one": "{count} icono que has añadido",
+        "other": "{count} iconos que has añadido"
       }
     },
     "backup": {
       "include": "Incluir tus iconos",
       "includeWithSize": "Incluir tus iconos ({size})",
       "adds": "Añade {size} al archivo",
-      "help": "Las imágenes que has añadido para comidas, tareas, premios, personas y rutinas. Déjalo desactivado para que el archivo ocupe poco.",
+      "help": "Los iconos que has añadido para comidas, tareas, premios, personas y rutinas. Déjalo desactivado para que el archivo ocupe poco.",
       "missing": "Algunas comidas y tareas usaban tus propios iconos, que no estaban en esta copia. Se verá la imagen de siempre en su lugar.",
       "leftOut": "Copia guardada, pero no se pudieron añadir tus iconos. Vuelve a intentarlo para incluirlos.",
-      "leftOutWhenOff": "Tus imágenes no se incluirán",
-      "restoreNoIcons": "Esta copia no incluye tus imágenes. Las comidas y tareas que las usaban mostrarán la imagen de siempre."
+      "leftOutWhenOff": "Tus iconos no se incluirán",
+      "restoreNoIcons": "Esta copia no incluye tus iconos. Las comidas y tareas que los usaban mostrarán el icono de siempre."
     },
     "addShort": "Añadir",
     "addYourOwnLink": "Añadir una imagen tuya",
@@ -886,6 +897,9 @@
     "cantUndo": "No se puede deshacer.",
     "backupFirst": "Antes se guarda una copia de seguridad en Home Screens. Si cambias de idea, restáurala en {place} desde un ordenador."
   },
+  "library": {
+    "mainFolder": "Carpeta principal"
+  },
   "lists": {
     "removeDoneTitle": {
       "one": "¿Quitar 1 elemento hecho de «{name}»?",
@@ -921,6 +935,8 @@
     "deviceFix": "Reinicia el dispositivo. Si sigue pasando, puede que la tarjeta de memoria se esté desgastando.",
     "newerDataDockerFix": "Descarga la imagen más reciente (docker compose pull y luego docker compose up -d) o vuelve a poner la copia anterior de tu carpeta de datos.",
     "newerDataDeviceFix": "Actualiza Home Screens desde {place}.",
-    "notKept": "Nada de lo que configures aquí se conservará. Este contenedor se inició sin carpeta de datos, así que todo se pierde cuando se sustituye el contenedor. Añade las carpetas data y backgrounds del archivo compose de ejemplo."
+    "notKept": "Nada de lo que configures aquí se conservará. Este contenedor se inició sin carpeta de datos, así que todo se pierde cuando se sustituye el contenedor. Añade las carpetas data y backgrounds del archivo compose de ejemplo.",
+    "passwordUnreadable": "Home Screens no puede abrir el archivo donde guarda su contraseña, así que nadie puede iniciar sesión. Quien configuró Home Screens puede arreglarlo ejecutando {command} en el ordenador donde funciona Home Screens. Eso quita la contraseña, y puedes poner una nueva en {place}.",
+    "passwordUnreadableDocker": "Home Screens no puede abrir el archivo donde guarda su contraseña, así que nadie puede iniciar sesión. Quien configuró Home Screens puede arreglarlo ejecutando {command} en la carpeta de tu archivo compose, en el ordenador donde funciona Docker. Eso quita la contraseña, y puedes poner una nueva en {place}."
   }
 }

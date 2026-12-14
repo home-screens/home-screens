@@ -55,7 +55,7 @@
       "fileGone": "{name} gibt es nicht mehr.",
       "fileExists": "{name} ist schon in diesem Ordner.",
       "nameClash": "Zwei der Dateien heißen {name}; nur eine kann dorthin.",
-      "reservedName": "Namen, die mit „rotation-“ beginnen, sind auf der obersten Ebene für wechselnde Hintergründe reserviert. Benenne {name} zuerst um.",
+      "reservedName": "Namen, die mit „rotation-“ beginnen, sind im Hauptordner für wechselnde Hintergründe reserviert. Benenne {name} zuerst um.",
       "badName": "Dieser Ordnername kann nicht verwendet werden. Versuche einen aus Buchstaben und Zahlen.",
       "tooDeep": "Ordner können nur {max} Ebenen tief sein.",
       "folderExists": "Hier gibt es schon einen Ordner namens {name}.",
@@ -144,7 +144,8 @@
       "codeNeeded": "Gib den Code ein, den du bekommen hast.",
       "wrongCode": "Dieser Code hat nicht funktioniert. Prüf ihn und versuch es noch einmal.",
       "expired": "Diese Anmeldung ist abgelaufen. Starte sie noch einmal.",
-      "notApproved": "Die Anmeldung wurde nicht bestätigt. Starte sie noch einmal, wenn du verbinden möchtest."
+      "notApproved": "Die Anmeldung wurde nicht bestätigt. Starte sie noch einmal, wenn du verbinden möchtest.",
+      "keysNeeded": "Trag zuerst die Schlüssel unter Verbindungseinrichtung ein und klick dann auf Verbinden."
     },
     "backup": {
       "notABackup": "Diese Datei ist kein Home-Screens-Backup.",
@@ -257,6 +258,12 @@
     "backToDisplay": "Zurück zum Display",
     "loginFailed": "Die Anmeldung hat nicht geklappt. Versuch es noch einmal.",
     "unreachable": "Home Screens ist nicht erreichbar",
+    "unreadable": {
+      "title": "Gerade kann sich niemand anmelden",
+      "body": "Home Screens kann die Datei mit seinem Passwort nicht öffnen. Wer Home Screens eingerichtet hat, kann das beheben: direkt an dem Computer, auf dem Home Screens läuft (mit angeschlossener Tastatur), oder von einem anderen Computer im Terminal. Führe das aus:",
+      "dockerBody": "Home Screens kann die Datei mit seinem Passwort nicht öffnen. Wer Home Screens eingerichtet hat, kann das auf dem Computer beheben, auf dem Docker läuft. Führe das im Ordner mit deiner Compose-Datei aus:",
+      "after": "Damit ist das Passwort aus, und Home Screens kann die Datei wieder öffnen. Diese Seite macht von selbst weiter, sobald das klappt, und du kannst unter {place} ein neues Passwort festlegen."
+    },
     "errors": {
       "wrongPassword": "Dieses Passwort stimmt nicht.",
       "tooManyTries": {
@@ -272,6 +279,10 @@
       "after": "Home Screens öffnet sich danach ohne Passwort, und du kannst unter {place} ein neues festlegen.",
       "dockerBody": "Wer Home Screens eingerichtet hat, kann das Passwort löschen. Führe das auf dem Computer, auf dem Docker läuft, im Ordner mit deiner Compose-Datei aus:"
     }
+  },
+  "dockerUpdate": {
+    "line": "Home Screens läuft hier in Docker und wird deshalb auf dem Computer aktualisiert, auf dem Docker läuft: Hole das neue Image und starte den Container wieder. Deine Einstellungen bleiben erhalten.",
+    "switchTagLine": "Home Screens läuft hier in Docker und wird deshalb auf dem Computer aktualisiert, auf dem Docker läuft. Mit dem Image-Tag, den du jetzt nutzt, bekommst du diese Version nicht: Ändere in deiner Compose-Datei den Tag auf {tag}, hole dann das neue Image und starte den Container wieder. Deine Einstellungen bleiben erhalten."
   },
   "errors": {
     "fetchFailed": "Verbindung zum Laden der Daten fehlgeschlagen",
@@ -563,8 +574,8 @@
     "settingsRow": {
       "description": {
         "zero": "Eigene Bilder hinzufügen",
-        "one": "{count} eigenes Bild",
-        "other": "{count} eigene Bilder"
+        "one": "{count} eigenes Icon",
+        "other": "{count} eigene Icons"
       }
     },
     "photosPrompt": "Möchtest du eigene Bilder für Mahlzeiten und Aufgaben?",
@@ -573,10 +584,10 @@
       "include": "Eigene Icons mitsichern",
       "includeWithSize": "Eigene Icons mitsichern ({size})",
       "adds": "Macht die Datei {size} größer",
-      "help": "Die Bilder, die du für Mahlzeiten, Aufgaben, Belohnungen, Personen und Routinen hinzugefügt hast. Lass das aus, damit die Datei klein bleibt.",
-      "leftOutWhenOff": "Deine eigenen Bilder werden nicht mitgesichert",
+      "help": "Die Icons, die du für Mahlzeiten, Aufgaben, Belohnungen, Personen und Routinen hinzugefügt hast. Lass das aus, damit die Datei klein bleibt.",
+      "leftOutWhenOff": "Deine eigenen Icons werden nicht mitgesichert",
       "missing": "Einige Mahlzeiten und Aufgaben hatten eigene Icons, die nicht in diesem Backup waren. Dort erscheint jetzt das übliche Bild.",
-      "restoreNoIcons": "Deine eigenen Bilder sind in diesem Backup nicht dabei. Mahlzeiten und Aufgaben, die sie verwendet haben, zeigen dann ein Standard-Icon.",
+      "restoreNoIcons": "Deine eigenen Icons sind in diesem Backup nicht dabei. Mahlzeiten und Aufgaben, die sie verwendet haben, zeigen dann ein Standard-Icon.",
       "leftOut": "Gesichert, aber die eigenen Icons fehlen. Versuch es noch einmal, damit sie mitgesichert werden."
     }
   },
@@ -886,6 +897,9 @@
     "cantUndo": "Das lässt sich nicht rückgängig machen.",
     "backupFirst": "Vorher speichert Home Screens ein Backup. Wenn du es dir anders überlegst, stelle es am Computer unter {place} wieder her."
   },
+  "library": {
+    "mainFolder": "Hauptordner"
+  },
   "lists": {
     "removeDoneTitle": {
       "one": "{count} erledigten Eintrag aus „{name}“ entfernen?",
@@ -921,6 +935,8 @@
     "deviceFix": "Starte das Gerät neu. Wenn es immer wieder passiert, ist die Speicherkarte vielleicht abgenutzt.",
     "newerDataDockerFix": "Hol dir das neuere Image (docker compose pull, dann docker compose up -d) oder spiele die frühere Kopie deines Datenordners zurück.",
     "newerDataDeviceFix": "Aktualisiere Home Screens unter {place}.",
-    "notKept": "Nichts, was du hier einrichtest, bleibt erhalten. Dieser Container wurde ohne Datenordner gestartet, deshalb geht alles verloren, wenn der Container ersetzt wird. Füge die Ordner data und backgrounds aus der Beispiel-Compose-Datei hinzu."
+    "notKept": "Nichts, was du hier einrichtest, bleibt erhalten. Dieser Container wurde ohne Datenordner gestartet, deshalb geht alles verloren, wenn der Container ersetzt wird. Füge die Ordner data und backgrounds aus der Beispiel-Compose-Datei hinzu.",
+    "passwordUnreadable": "Home Screens kann die Datei mit seinem Passwort nicht öffnen, deshalb kann sich niemand anmelden. Wer Home Screens eingerichtet hat, kann das beheben: auf dem Computer, auf dem Home Screens läuft, {command} ausführen. Damit ist das Passwort aus, und du kannst unter {place} ein neues festlegen.",
+    "passwordUnreadableDocker": "Home Screens kann die Datei mit seinem Passwort nicht öffnen, deshalb kann sich niemand anmelden. Wer Home Screens eingerichtet hat, kann das beheben: auf dem Computer, auf dem Docker läuft, im Ordner mit der Compose-Datei {command} ausführen. Damit ist das Passwort aus, und du kannst unter {place} ein neues festlegen."
   }
 }

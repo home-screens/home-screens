@@ -66,6 +66,7 @@
     "updatedTimeAgo": "Atualizado {ago}",
     "lastSeenTimeAgo": "Visto pela última vez {ago}",
     "screenIndex": "Tela {current} de {total}",
+    "noScreens": "Nenhuma tela ainda",
     "waiting": "Aguardando o painel…",
     "unreachable": "Não foi possível conectar ao painel",
     "notConnectedTitle": "Este painel ainda não se conectou",
@@ -120,6 +121,7 @@
     "empty": {
       "title": "Nenhuma tarefa configurada ainda",
       "description": "Vá em Gerenciar para adicionar membros da família e tarefas.",
+      "addChores": "Vá em Gerenciar para adicionar tarefas.",
       "kidTitle": "Nenhuma tarefa ainda",
       "kidDescription": "Peça a um adulto para adicionar tarefas pelo celular.",
       "setUpButton": "Configurar tarefas"
@@ -789,7 +791,6 @@
     "selectAll": "Selecionar tudo",
     "selectNone": "Desmarcar tudo",
     "foldersLabel": "Pastas",
-    "mainFolderTab": "Pasta principal",
     "onWall": "No painel",
     "newFolder": "Nova pasta",
     "showingOn": "Aparece em {walls}",
@@ -1017,7 +1018,7 @@
   },
   "choresKidView": {
     "notConfigured": "Nenhuma tarefa ainda. Peça a um adulto para colocar um quadro de tarefas no painel.",
-    "grownUpsLink": "Adultos: abrir o controle da família"
+    "cannotSave": "Nada pode ser salvo agora, então as marcações não ficam. Peça a um adulto para dar uma olhada."
   },
   "timers": {
     "title": "Timers",
@@ -1199,10 +1200,6 @@
       "title": "Ainda não há quadro de tarefas",
       "body": "As tarefas aparecem aqui assim que houver um quadro de tarefas em alguma das suas telas."
     },
-    "lists": {
-      "title": "Nenhuma lista ainda",
-      "body": "As listas aparecem aqui assim que houver uma lista de tarefas em alguma das suas telas."
-    },
     "meals": {
       "title": "Ainda não há planejador de refeições",
       "body": "As refeições aparecem aqui assim que houver um planejador de refeições em alguma das suas telas."
@@ -1249,7 +1246,6 @@
     "noteLabel": "Recado",
     "counter": "{used} / {max}",
     "fromLabel": "De",
-    "nobody": "Ninguém",
     "someone": "Alguém",
     "lifeLabel": "Quanto tempo fica",
     "life": {

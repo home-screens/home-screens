@@ -94,7 +94,7 @@
         "keepMine": "Keep mine"
       },
       "savedToDisplay": "Saved to {name}",
-      "savedOnWall": "Saved. On the wall in a few seconds."
+      "savedOnWall": "Saved. The wall shows it in a few seconds if it's on."
     },
     "loadError": {
       "title": "Home Screens couldn't open your saved setup",
@@ -168,20 +168,20 @@
     "conditionGatedTitle": "Shows only when its conditions are met",
     "backgroundProviderTitle": "Runs hidden in the background and never shown on the display",
     "everyScreenTitle": "Shows on every screen of this display, on top of that screen's modules",
-    "conditionMetTitle": "Conditions met, showing on the display now",
+    "conditionMetTitle": "Conditions met on the display, would show right now",
     "conditionUnmetTitle": "Conditions not met, hidden on the display now",
     "conditionMetTitleEditor": "Conditions met, would show right now",
     "conditionUnmetTitleEditor": "Conditions not met, would hide right now",
     "status": {
       "hidden": "Hidden",
       "hiddenDetail": "Turned off, so it never appears on the display. Turn it back on under Visibility.",
-      "scheduledActiveDetail": "{summary} It is showing right now.",
+      "scheduledActiveDetail": "{summary} It would show right now.",
       "scheduledInactiveDetail": "{summary} It is off the wall right now.",
       "conditionOnKey": "Waiting for {key}",
       "conditionNoKey": "Waiting for a live value",
-      "conditionMet": "Showing now",
+      "conditionMet": "Would show now",
       "conditionUnmet": "Hidden now",
-      "conditionTimeMet": "Showing at this time",
+      "conditionTimeMet": "Shows at this time",
       "conditionTimeUnmet": "Hidden at this time",
       "background": "Runs in the background",
       "everyScreen": "On every screen",
@@ -302,10 +302,10 @@
     "switchedOff": "This screen is switched off, so nothing shows it.",
     "switchOn": "Switch on",
     "wallStatus": {
-      "on": "On the wall now",
+      "on": "In the wall's rotation now",
       "notNow": "Not on the wall right now.",
       "otherProfile": "The profile showing now leaves it out.",
-      "conditional": "On the wall now while its conditions match."
+      "conditional": "In the wall's rotation while its conditions match."
     },
     "openedOnlyWhen": "Its open buttons only show {when}.",
     "openedOnlyConditions": "Its open buttons only show while the conditions below match.",
@@ -368,8 +368,24 @@
         "sunrise": "sunrise",
         "sunset": "sunset"
       },
+      "summary": {
+        "fromOnly": "from {start}",
+        "untilOnly": "until {end}",
+        "window": {
+          "sunStart": "{start} to {end}",
+          "sunEnd": "{start} to {end}",
+          "sunBoth": "{start} to {end}"
+        },
+        "windowSpanned": {
+          "sunStart": "{start} until {end} {span}",
+          "sunEnd": "{start} until {end} {span}",
+          "sunBoth": "{start} until {end} {span}"
+        }
+      },
       "today": "Today the sun rises at {sunrise} and sets at {sunset}. The wall follows it each day.",
       "noneToday": "The sun does not rise or set at home today, so a sun time counts as left empty.",
+      "emptyToday": "Not today: today's sunrise or sunset falls outside these hours.",
+      "dragHeld": "Sunrise and sunset move through the year, so this end stops here.",
       "noPlace": "Home Screens needs your location to follow the sun. Set it in {place}. Until then a sun time counts as left empty."
     },
     "allDayHint": "Leave both empty to show all day.",
@@ -383,6 +399,14 @@
     }
   },
   "registry": {
+    "defaultWords": {
+      "sticky-note": {
+        "content": "Write something here"
+      },
+      "text": {
+        "content": "Hello, world!"
+      }
+    },
     "categories": {
       "fullScreen": "Full-screen views",
       "timeAndDate": "Time & date",
@@ -607,6 +631,7 @@
       "description": "Used by weather, moon phase, sunrise/sunset, and air quality modules.",
       "timezoneLabel": "Time zone",
       "timezoneHelp": "Usually the same as your town. Change it only if your home keeps a different time.",
+      "timezoneHelpTownDiffers": "Your town is on {zone}, not the time zone above. Change it unless your home keeps a different time on purpose.",
       "timezoneSearchWords": "time zone timezone clock clocks hour",
       "timezoneUnset": {
         "title": "Pick your time zone",
@@ -645,14 +670,22 @@
         "unitsSetImperial": "Temperatures in °F. Change it under {place}.",
         "notFound": "No place by that name was found. Try a nearby town."
       },
+      "townDiffers": {
+        "zone": "This town is on {zone}, but your screens are on {saved}.",
+        "units": "This town usually uses {units}, but your weather shows {saved}.",
+        "both": "This town is on {zone} and usually uses {units}, but your screens are on {savedZone} and your weather shows {savedUnits}.",
+        "useZone": "Use {zone}",
+        "useUnits": "Use {units}",
+        "keep": "Keep as it is"
+      },
       "queryLabel": "Your town or zip code",
       "clockCheck": {
         "summary": "Clock check",
         "screens": "Your screens",
         "computer": "This computer",
         "hub": "The hub",
-        "advice": "Your screens always follow the time zone above. This computer can show a different time when you are away from home; that is fine.",
-        "adviceUnset": "Until a time zone is picked, your screens follow the hub's clock. This computer can show a different time when you are away from home; that is fine."
+        "advice": "Your screens always follow the time zone above. This computer can show a different time when you are away from home, but at home they should show the same time.",
+        "adviceUnset": "Until a time zone is picked, your screens follow the hub's clock. This computer can show a different time when you are away from home, but at home they should show the same time."
       },
       "timezoneNotPicked": "Not picked yet",
       "zoneTime": "{place} time",
@@ -904,7 +937,7 @@
       },
       "earlierSaves": {
         "title": "Earlier saves",
-        "description": "Each time you save in the editor, Home Screens keeps your screens and settings as they were just before. The last {count} are kept, so a change you regret can be undone days later.",
+        "description": "When you start changing things in the editor, Home Screens keeps your screens and settings as they were just before. Changes less than {minutes} minutes apart count as one. The last {count} are kept, so a change you regret can be undone days later.",
         "empty": "Nothing here yet. Your next save in the editor starts the list.",
         "scope": "Only screens and settings. Chores, lists, meals and pictures are not part of a save; use a backup for those.",
         "now": "now",
@@ -922,12 +955,17 @@
           "today": "Today, {time}",
           "yesterday": "Yesterday, {time}"
         },
+        "from": {
+          "today": "from today at {time}",
+          "yesterday": "from yesterday at {time}",
+          "day": "from {date} at {time}"
+        },
         "dialog": {
-          "title": "Go back to {when}?",
+          "title": "Go back to the save {when}?",
           "message": "Your screens and settings will look the way they did then: {contents}.\n\nChores, lists, meals and pictures stay as they are now. How things are now is kept in the list, so you can come back.",
           "confirm": "Go back"
         },
-        "done": "Back to {when}. The wall updates in a few seconds.",
+        "done": "Back to the save {when}. The wall updates in a few seconds.",
         "failed": "Couldn't go back to that save. Try again.",
         "gone": "That save is no longer kept. Pick another one.",
         "loadFailed": "Couldn't read the earlier saves. Try again."
@@ -1030,7 +1068,7 @@
           "one": "backup",
           "other": "backups"
         },
-        "keepHelp": "Older backups are removed to make room.",
+        "keepHelp": "Older backups are removed to make room. Backups saved just before something is removed are counted separately and kept for at least a week, up to 30 of them.",
         "picturesHelp": "Pictures make every backup much bigger. Once a week is plenty for most homes.",
         "keys": {
           "label": "Include my keys and connected accounts",
@@ -1175,6 +1213,7 @@
           "emptyNext": "No backups yet. The first one is saved {when}.",
           "keys": "Keys",
           "pictures": "Pictures",
+          "beforeRemoval": "Before a removal",
           "download": "Download",
           "restore": "Restore",
           "remove": "Delete",
@@ -1203,7 +1242,7 @@
       "unitsLabel": "Units",
       "imperialOption": "Imperial (°F, mph)",
       "metricOption": "Metric (°C, km/h)",
-      "locationWarning": "Set your location for weather to work. Enter a zip code or city name, or use Detect.",
+      "locationWarning": "Weather needs to know where you live. Set your town under {place}.",
       "providersLabel": "Providers",
       "loadingProviderStatus": "Loading provider status…",
       "radar": {
@@ -1440,6 +1479,7 @@
         "displayIdHelpPart2": ". Cannot be changed without reconfiguring the Pi.",
         "dangerZoneHeading": "Danger zone",
         "dangerZoneMainHelp": "The main display is the one this Pi shows itself, so it can't be deleted. Deleting it would leave its screens with nowhere to go.",
+        "dangerZoneMainHelpNoHubScreen": "The main display is the one Home Screens started with, so it can't be deleted. Deleting it would leave its screens with nowhere to go.",
         "dangerZoneRemovableHelp": "Deleting a display stops serving it and deletes its screens. That Pi can show up here again, waiting to be added.",
         "removeButton": "Delete {name}",
         "removeConfirmMessage": "This deletes its screens. That Pi can show up here again, waiting to be added.",
@@ -1594,7 +1634,6 @@
       "loadFailed": "Couldn't load your pictures and videos",
       "tryAgain": "Try again",
       "allFolders": "All pictures & videos",
-      "topLevel": "Top level (no folder)",
       "allKinds": "All kinds",
       "images": "Images",
       "videos": "Videos",
@@ -1664,7 +1703,7 @@
         "size": "File size",
         "notUsed": "Not used anywhere yet",
         "lastPictureHint": "The last picture a slideshow shows can't be deleted. Add another one to {folder} first.",
-        "lastPictureHintTop": "The last picture a slideshow shows can't be deleted. Add another one to the top level of the library first."
+        "lastPictureHintTop": "The last picture a slideshow shows can't be deleted. Add another one to the main folder first."
       },
       "unusedOnly": "Unused only",
       "storage": "Library uses {size}, {free} free on this hub",
@@ -2182,10 +2221,15 @@
         "stepMissingTitle": "v{next} needs another update first",
         "stepMissingLine": "v{next} needs v{version} installed first, and that version could not be found. Check back later.",
         "blockedDowngradeTitle": "Can't switch to v{version}",
-        "blockedDowngradeLine": "Going back to v{version} would leave settings that version can't read."
+        "blockedDowngradeLine": "Going back to v{version} would leave settings that version can't read.",
+        "failedBeforeTitle": "v{version} did not work here",
+        "failedBeforeLine": "This display tried v{version} before and had to go back. Keep using this version and install the next update when it comes out.",
+        "tryAgainButton": "Try it again anyway"
       },
       "failedUpdate": {
         "line": "The update to {tag} did not start, so this display went back to v{version}.",
+        "lineEarlierVersion": "The update to {tag} did not start, so this display went back to the version it had before.",
+        "couldNotRead": "The update to {tag} started but could not read some of what you have saved, so this display went back to v{version}. Nothing was lost. Keep using this version and install the next update when it comes out.",
         "dismiss": "Got it"
       },
       "restartNeeded": {
@@ -2235,7 +2279,8 @@
           "installed": "{when}. Installed {tag}.",
           "upToDate": "{when}. Already up to date.",
           "didNotStart": "{when}. {tag} did not start, so this display went back to v{version}. It won't try {tag} again.",
-          "failedBefore": "{when}. Skipped {tag}, which did not start last time.",
+          "couldNotRead": "{when}. {tag} could not read some of what you have saved, so this display went back to v{version}. Nothing was lost. It won't try {tag} again, and it will install the next update as usual.",
+          "failedBefore": "{when}. Skipped {tag}, which did not work here last time.",
           "needsPassword": "{when}. Couldn't update: this device needs its password entered once. Install the update from the box above to enter it.",
           "failed": "{when}. Couldn't install {tag}. Install it from the box above to try again and see what went wrong.",
           "unreachable": "{when}. Couldn't reach the update server. It will try again tomorrow.",
@@ -2269,7 +2314,6 @@
         "help": "Go back to the version you were on before. To undo a settings change instead, restore a snapshot from the Backups & data page.",
         "showAll": "Show all {count} versions",
         "olderWarning": "Older versions may not understand your current settings.",
-        "needsFirst": "Needs v{version} first",
         "cannotRead": "Can't read your current settings"
       },
       "upgradeDialog": {
@@ -2313,7 +2357,6 @@
       "description": "Keep Home Screens up to date, and go back if an update causes trouble.",
       "updateElsewhere": {
         "title": "Version {version} is ready",
-        "line": "This copy of Home Screens runs in Docker, so it is updated from the computer running Docker: get the new image and start the container again. Your settings come along.",
         "howLink": "How to update in Docker",
         "whatsNew": "What's new"
       }
@@ -2415,7 +2458,7 @@
       }
     },
     "sharedStatePage": {
-      "heading": "Shared state",
+      "heading": "Live values",
       "description": "Every value this display publishes for conditions, rules, and text placeholders, plus anything referenced that never arrives.",
       "intro": {
         "heading": "How this works",
@@ -2553,6 +2596,7 @@
         "lockedOutHintPart1": "If you do get locked out, edit ",
         "lockedOutHintCode": "data/auth.json",
         "lockedOutHintPart2": " on the device to turn this off.",
+        "lockedOutHintPart2Docker": " on the computer running Docker to turn this off.",
         "ipv4Warning": {
           "strong": "Addresses with colons won't match.",
           "part1": " This list only understands addresses like 192.168.1.20. A device that reports ",
@@ -2668,7 +2712,7 @@
       "saveButton": "Save",
       "savedSuccess": "Saved successfully",
       "toggleTitle": "Plugin settings",
-      "toggleAriaLabel": "Plugin settings for {id}"
+      "toggleAriaLabel": "Plugin settings for {name}"
     },
     "pluginAuth": {
       "loading": "Checking connection…",
@@ -2722,20 +2766,27 @@
         "empty": "No plugins installed",
         "externalBadge": "External",
         "checkUpdateTitle": "Check for update",
-        "checkUpdateAriaLabel": "Check for update to {id}",
+        "checkUpdateAriaLabel": "Check for update to {name}",
         "uploadNewerTitle": "Upload a newer file",
-        "uploadNewerAriaLabel": "Upload a newer file for {id}",
+        "uploadNewerAriaLabel": "Upload a newer file for {name}",
         "enableTitle": "Enable",
         "disableTitle": "Disable",
-        "enableAriaLabel": "Enable {id}",
-        "disableAriaLabel": "Disable {id}",
+        "enableAriaLabel": "Enable {name}",
+        "disableAriaLabel": "Disable {name}",
         "uninstallTitle": "Uninstall",
-        "uninstallAriaLabel": "Uninstall {id}",
+        "uninstallAriaLabel": "Uninstall {name}",
+        "wontStartExternal": "This version won't start. Install the version you had before again, or uninstall it.",
+        "wontStartMarketplace": "This version won't start. Look on the Updates tab for a newer one, or uninstall it.",
         "uninstallConfirm": {
           "title": "Uninstall {name}?",
           "message": "It comes off every screen that shows it. Its saved settings and sign-in are deleted too.",
           "confirmLabel": "Uninstall"
         }
+      },
+      "listUnreachable": {
+        "browse": "Couldn't reach the plugin list. Check that Home Screens is connected to the internet, then try again.",
+        "updates": "Couldn't check for updates, because the plugin list couldn't be reached. Check that Home Screens is connected to the internet, then try again.",
+        "retry": "Try again"
       },
       "awaiting": {
         "heading": "Plugins to install again",
@@ -2907,7 +2958,12 @@
       "noBrowserStats": "Browser info comes from the display itself. No display is connected right now.",
       "noBrowserStatsForName": "Browser info comes from the display itself. {name} isn't connected right now.",
       "description": "How your displays and this device are doing right now.",
-      "lastSeenAway": "Last seen {age} ago, on {screen}. Check that the wall is switched on and on the home Wi-Fi."
+      "lastSeenAway": "Last seen {age} ago, on {screen}. Check that the wall is switched on and on the home Wi-Fi.",
+      "helpTitle": "Getting help",
+      "bundleDescription": "If someone helping you asks for a diagnostics bundle, this saves the logs and settings in one file you can send them. Passwords and keys are left out.",
+      "notHeardYet": "This display hasn't checked in yet. Check that the wall is switched on and showing Home Screens.",
+      "lastSeenAwayNoScreen": "Last seen {age} ago. Check that the wall is switched on and on the home Wi-Fi.",
+      "noScreensYet": "None yet"
     },
     "displaysIndex": {
       "breadcrumb": "Displays",
@@ -2923,13 +2979,16 @@
       "refreshHeartbeatsTitle": "Refresh heartbeats",
       "addDisplay": "Add display",
       "emptyTitle": "Your home has one display so far",
-      "emptyParagraphPart1": "What you have now counts as one display, but it isn't listed here yet. Nothing changes until you add a display yourself. When you add your first one, what this Pi shows today becomes a display called ",
+      "emptyParagraphPart1": "What you have now counts as one display, but it isn't listed here yet. Nothing changes until you add a display yourself. When you add another one, everything you have set up so far becomes a display called ",
       "emptyParagraphPart2": " and keeps running exactly as it does today.",
       "emptyBullet1Prefix": "Click ",
       "emptyBullet1Suffix": " above to add a new display. Give it a name, resolution, and rotation, then design its own layout in the editor.",
       "otherPiSummary": "Setting up the other Raspberry Pi",
       "otherPiHub": "The Pi you have now becomes the hub: it runs Home Screens and serves every display. The other Pi only has to show a page, so a small, cheap one is enough.",
       "emptyBullet2": "Set up the other Pi with {command}. Once it boots it will appear below as a {label}, and one click adds it.",
+      "otherPiSummaryNoHubScreen": "Setting up a Raspberry Pi as a display",
+      "otherPiHubNoHubScreen": "The computer Home Screens runs on is the hub: it serves every display. A Raspberry Pi that shows a display only has to show a page, so a small, cheap one is enough.",
+      "emptyBullet2NoHubScreen": "Set up the Pi with {command}. Once it boots it will appear below as a {label}, and one click adds it.",
       "unadoptedLabel": "display waiting to be added",
       "unadoptedWaiting": {
         "one": "{count} display waiting to be added",
@@ -3226,7 +3285,7 @@
   "backgroundPicker": {
     "missing": {
       "label": "Background image",
-      "note": "This picture isn't on this Pi anymore, so the screen shows the solid color instead. Pick another one or remove it.",
+      "note": "Home Screens doesn't have this picture anymore, so the screen shows the solid color instead. Pick another one or remove it.",
       "pickAnother": "Pick a picture",
       "useSolid": "Use the solid color"
     },
@@ -3324,7 +3383,6 @@
     "eveningSunsetHint": "Sunset needs your town in {place}. Without it, evening starts at 8 PM."
   },
   "imageBrowserModal": {
-    "allPhotos": "All pictures",
     "newFolderPlaceholder": "Folder name",
     "newFolderConfirm": "Add",
     "newFolderButton": "New folder",
@@ -3341,7 +3399,6 @@
     "videoCountSingular": "{count} video",
     "videoCountPlural": "{count} videos",
     "uploadVideosButton": "Upload videos",
-    "allVideos": "All videos",
     "titleFolder": "Pick a folder",
     "uploadMediaButton": "Upload"
   },
@@ -4291,11 +4348,12 @@
     "settingsKept": "Your settings and saved keys are kept.",
     "sameVersion": "This file is the version you already have (v{version}). Updating swaps in this build.",
     "olderVersion": "This file is older (v{file}) than the one installed (v{installed}).",
-    "installedMessage": "{name} v{version} is installed. Add it to a screen from the module list."
+    "installedMessage": "{name} v{version} is installed. Add it to a screen from the module list.",
+    "backOnScreensMessage": "{name} v{version} is installed. Its cards are back on your screens."
   },
   "externalUpdateModal": {
-    "title": "Update {id}",
-    "dialogAriaLabel": "Update {id}",
+    "title": "Update {name}",
+    "dialogAriaLabel": "Update {name}",
     "currentVersionLabel": "Current version:",
     "tarballUrlLabel": "Download link",
     "tarballUrlHelpPart1": "Change the link to point at the new version, or put ",
@@ -4567,6 +4625,7 @@
       "holidaysButton": "Holidays…",
       "pictureFullscreen": "Fill the whole screen",
       "pictureFullscreenHelp": "On, the picture goes behind every module on this screen. Off, it stays behind this countdown only.",
+      "pictureOnEveryScreen": "This countdown shows on every screen, and each screen keeps its own background, so the picture stays behind the countdown.",
       "pictureFillsAllYear": "This event repeats every year, so its picture can fill the screen all year. Turn on Only near the event so it fills the screen only just before the day.",
       "pictureOnlyNear": "Only near the event",
       "pictureOnlyNearHelp": "The picture fills the screen starting this many days before. Until then it stays behind this countdown.",
@@ -6138,7 +6197,8 @@
     "templates": {
       "family-dashboard": {
         "name": "Family Dashboard",
-        "description": "Clock, calendar, weather, today's chores, countdown, and greeting: a complete family hub."
+        "description": "Clock, calendar, weather, today's chores, countdown, and greeting: a complete family hub.",
+        "greetingName": "Family"
       },
       "weather-station": {
         "name": "Weather Station",
@@ -6162,7 +6222,8 @@
       },
       "productivity": {
         "name": "Productivity",
-        "description": "Todoist tasks, calendar, countdown timer, and year progress."
+        "description": "Todoist tasks, calendar, countdown timer, and year progress.",
+        "tasksTitle": "Tasks"
       },
       "morning-dashboard": {
         "name": "Morning Dashboard",
@@ -6170,7 +6231,8 @@
       },
       "kitchen-display": {
         "name": "Kitchen Display",
-        "description": "Meal planner, clock, calendar, garbage day, and sticky notes for the kitchen."
+        "description": "Meal planner, clock, calendar, garbage day, and sticky notes for the kitchen.",
+        "noteText": "Shopping list\n- Milk\n- Bread\n- Eggs"
       },
       "news-finance": {
         "name": "News & Finance",
@@ -6379,6 +6441,13 @@
       "lede": "Scan with a phone camera, or type the address in. Works on any phone or tablet on your home Wi-Fi.",
       "passwordHint": "You can ask for a password in {place}.",
       "copyLink": "Copy link"
+    },
+    "addressUnknown": {
+      "title": "Phones can't open these links yet",
+      "body": "The editor is open at {address}, an address only this computer can use, and Home Screens can't tell which address your phone would use instead. Open the editor at that address, or set HS_PUBLIC_URL in your compose file to it (for example http://192.168.1.20:3000).",
+      "codes": "The codes to scan show up here once Home Screens knows that address.",
+      "displayTitle": "The display can't use this address",
+      "displayBody": "The editor is open at {address}, an address only this computer can use, and Home Screens can't tell which address the display would use instead. Open the editor at that address, or set HS_PUBLIC_URL in your compose file to it (for example http://192.168.1.20:3000), and the command to run shows up here."
     }
   },
   "firstRun": {

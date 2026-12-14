@@ -372,7 +372,7 @@
     "loading": "Voorspelling ophalen…",
     "notAvailableForSource": "Niet beschikbaar bij jouw weerbron",
     "rightNow": "Op dit moment",
-    "sunrise": "Zonsopkomst"
+    "sunrise": "Zonsopgang"
   },
   "air-quality": {
     "loading": "Luchtkwaliteit laden…",
@@ -509,10 +509,13 @@
       "memoryAlmostFull": "Het geheugen is bijna vol.",
       "memoryGettingFull": "Het geheugen raakt vol."
     },
-    "lastHeard": "Laatst gehoord {ago}",
-    "noReadingsSelf": "Deze muur kan zijn metingen niet delen. Kies in de editor voor Home Screens, dan zie je ze hier.",
+    "lastHeard": "Laatste contact {ago}",
+    "noReadingsSelf": "Deze muur kan zijn metingen niet delen, maar Home Screens wel. Kies in de editor voor Home Screens.",
+    "noReadingsSelfShort": "Kies in de editor voor Home Screens om metingen te zien",
+    "noReadingsTiny": "Geen metingen",
     "noReadingsNamed": "{name} deelt geen metingen.",
     "noTemperature": "Deze computer meet geen temperatuur. Kies in de editor een andere meting.",
+    "noTemperatureView": "Deze computer meet geen temperatuur. Kies in de editor een andere weergave.",
     "trend": {
       "hours": {
         "one": "Afgelopen uur",
@@ -526,6 +529,8 @@
       "high": "Max",
       "low": "Min",
       "at": "om {time}",
+      "atYesterday": "gisteren om {time}",
+      "atDay": "{day} om {time}",
       "warmAbove": "Warm boven {temp}",
       "hotAt": "Te heet bij {temp}",
       "now": "Nu"
@@ -543,6 +548,10 @@
         "one": "{count} vraagt aandacht",
         "other": "{count} vragen aandacht"
       },
+      "moreNeedLook": {
+        "one": "Nog {count} vraagt aandacht",
+        "other": "Nog {count} vragen aandacht"
+      },
       "othersFine": {
         "one": "De andere is in orde",
         "other": "De andere {count} zijn in orde"
@@ -556,7 +565,6 @@
         "other": "{count} delen geen metingen"
       },
       "doesntShare": "Deelt geen metingen",
-      "notHeardSince": "Niets meer gehoord sinds {time}",
       "columns": {
         "temperature": "Temperatuur",
         "busy": "Druk"
@@ -1858,6 +1866,7 @@
     "pluginNeeded": "Deze kaart mist zijn plugin. Vraag een volwassene om die in de editor terug te zetten.",
     "pluginNeededNamed": "Deze kaart mist zijn plugin: {name}. Vraag een volwassene om die in de editor terug te zetten.",
     "pluginSwitchedOff": "De plugin van deze kaart is uitgeschakeld. Vraag een volwassene om die in de editor in te schakelen.",
+    "pluginNotWorking": "De plugin van deze kaart werkt niet. Vraag een volwassene om die in de editor te bekijken.",
     "moduleFailed": "Dit onderdeel kon niet worden getoond.",
     "setLocationLink": "Locatie instellen",
     "setLocationInEditor": "Stel in de editor je locatie in",
@@ -1969,8 +1978,8 @@
       "gusts": "Windstoten: {speed} {unit} {dir}",
       "windFrom": "Uit het {dir}",
       "sunset": "Zonsondergang",
-      "sunrise": "Zonsopkomst",
-      "sunriseAt": "Zonsopkomst: {time}",
+      "sunrise": "Zonsopgang",
+      "sunriseAt": "Zonsopgang: {time}",
       "sunsetAt": "Zonsondergang: {time}",
       "moonrise": "Maansopkomst: {time}",
       "moonset": "Maansondergang: {time}",
@@ -2109,7 +2118,6 @@
       "askThrow": "Weggooien",
       "whoTitle": "Wie heeft dit getekend?",
       "from": "Van",
-      "nobody": "Niemand",
       "staysFor": "Hoe lang blijft hij hangen?",
       "lives": {
         "12h": "12 uur",
@@ -2163,8 +2171,7 @@
     "next": "Volgende",
     "pause": "Pauze",
     "play": "Afspelen",
-    "position": "{at} van {count}",
-    "allPictures": "Alle foto's"
+    "position": "{at} van {count}"
   },
   "quick-timer": {
     "title": "Snelle timer",

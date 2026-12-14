@@ -55,7 +55,7 @@
       "fileGone": "{name} findes ikke længere.",
       "fileExists": "{name} ligger allerede i den mappe.",
       "nameClash": "To af filerne hedder {name}; kun én kan komme derhen.",
-      "reservedName": "Navne, der begynder med \"rotation-\", er reserveret til skiftende baggrunde på øverste niveau. Omdøb {name} først.",
+      "reservedName": "Navne, der begynder med \"rotation-\", er reserveret til skiftende baggrunde i hovedmappen. Omdøb {name} først.",
       "badName": "Det mappenavn kan ikke bruges. Prøv et med bogstaver og tal.",
       "tooDeep": "Mapper kan kun gå {max} niveauer ned.",
       "folderExists": "Der er allerede en mappe, der hedder {name}, her.",
@@ -144,7 +144,8 @@
       "codeNeeded": "Indtast den kode, du har fået.",
       "wrongCode": "Den kode virkede ikke. Tjek den, og prøv igen.",
       "expired": "Dette login er udløbet. Start det igen.",
-      "notApproved": "Login blev ikke godkendt. Start det igen, hvis du vil oprette forbindelse."
+      "notApproved": "Login blev ikke godkendt. Start det igen, hvis du vil oprette forbindelse.",
+      "keysNeeded": "Udfyld først nøglerne under Opsætning af forbindelse, og klik så på Forbind."
     },
     "backup": {
       "notABackup": "Den fil er ikke en sikkerhedskopi fra Home Screens.",
@@ -257,6 +258,12 @@
     "backToDisplay": "Tilbage til væggen",
     "loginFailed": "Du blev ikke logget ind. Prøv igen.",
     "unreachable": "Kan ikke nå Home Screens",
+    "unreadable": {
+      "title": "Ingen kan logge ind lige nu",
+      "body": "Home Screens kan ikke åbne den fil, der gemmer adgangskoden. Den, der satte Home Screens op, kan rette det på den computer, Home Screens kører på (sæt et tastatur i), eller fra en anden computer i en terminal. Kør:",
+      "dockerBody": "Home Screens kan ikke åbne den fil, der gemmer adgangskoden. Den, der satte Home Screens op, kan rette det på den computer, der kører Docker. Kør denne kommando i mappen med din compose-fil:",
+      "after": "Det slår adgangskoden fra og lader Home Screens åbne filen igen. Siden fortsætter af sig selv, så snart det virker, og du kan vælge en ny adgangskode under {place}."
+    },
     "errors": {
       "wrongPassword": "Den adgangskode passer ikke.",
       "tooManyTries": {
@@ -272,6 +279,10 @@
       "after": "Derefter åbner Home Screens uden adgangskode, og du kan vælge en ny under {place}.",
       "dockerBody": "Den, der satte Home Screens op, kan fjerne adgangskoden. Kør denne kommando i mappen med din compose-fil på den computer, der kører Docker:"
     }
+  },
+  "dockerUpdate": {
+    "line": "Denne kopi af Home Screens kører i Docker, så den opdateres fra den computer, der kører Docker: hent det nye image, og start containeren igen. Dine indstillinger følger med.",
+    "switchTagLine": "Denne kopi af Home Screens kører i Docker, så den opdateres fra den computer, der kører Docker. Det image-tag, du bruger nu, giver dig ikke denne version: skift tagget til {tag} i din compose-fil, hent så det nye image, og start containeren igen. Dine indstillinger følger med."
   },
   "errors": {
     "fetchFailed": "Kunne ikke oprette forbindelse for at hente disse data",
@@ -563,18 +574,18 @@
     "settingsRow": {
       "description": {
         "zero": "Tilføj dine egne billeder",
-        "one": "{count} billede, du har tilføjet",
-        "other": "{count} billeder, du har tilføjet"
+        "one": "{count} ikon, du har tilføjet",
+        "other": "{count} ikoner, du har tilføjet"
       }
     },
     "backup": {
       "include": "Tag dine ikoner med",
       "includeWithSize": "Tag dine ikoner med ({size})",
       "adds": "Gør filen {size} større",
-      "help": "De billeder, du har tilføjet til måltider, pligter, belønninger, personer og rutiner. Lad den være slået fra for at holde filen lille.",
-      "leftOutWhenOff": "Dine billeder kommer ikke med",
+      "help": "De ikoner, du har tilføjet til måltider, pligter, belønninger, personer og rutiner. Lad den være slået fra for at holde filen lille.",
+      "leftOutWhenOff": "Dine ikoner kommer ikke med",
       "missing": "Nogle måltider og pligter brugte dine egne ikoner, som ikke var med i denne sikkerhedskopi. Der vises det sædvanlige billede i stedet.",
-      "restoreNoIcons": "Denne sikkerhedskopi har ikke dine billeder med. Måltider og pligter, der brugte dem, får et standardbillede i stedet.",
+      "restoreNoIcons": "Denne sikkerhedskopi har ikke dine ikoner med. Måltider og pligter, der brugte dem, får et standardikon i stedet.",
       "leftOut": "Gemt, men dine ikoner kunne ikke komme med. Prøv igen for at tage dem med."
     },
     "photosPrompt": "Vil du have dine egne billeder til måltider og pligter?",
@@ -886,6 +897,9 @@
     "cantUndo": "Det kan ikke fortrydes.",
     "backupFirst": "Home Screens gemmer først en sikkerhedskopi. Fortryder du, kan du gendanne den under {place} på en computer."
   },
+  "library": {
+    "mainFolder": "Hovedmappe"
+  },
   "lists": {
     "removeDoneTitle": {
       "one": "Fjern 1 færdigt punkt fra “{name}”?",
@@ -921,6 +935,8 @@
     "deviceFix": "Genstart enheden. Hvis det bliver ved, er hukommelseskortet måske ved at være slidt.",
     "newerDataDockerFix": "Hent det nyere image (docker compose pull og derefter docker compose up -d), eller læg den tidligere kopi af din datamappe tilbage.",
     "newerDataDeviceFix": "Opdater Home Screens under {place}.",
-    "notKept": "Intet af det, du sætter op her, bliver gemt. Denne container blev startet uden en datamappe, så alt går tabt, når containeren bliver udskiftet. Tilføj mapperne data og backgrounds fra eksempel-compose-filen."
+    "notKept": "Intet af det, du sætter op her, bliver gemt. Denne container blev startet uden en datamappe, så alt går tabt, når containeren bliver udskiftet. Tilføj mapperne data og backgrounds fra eksempel-compose-filen.",
+    "passwordUnreadable": "Home Screens kan ikke åbne den fil, der gemmer adgangskoden, så ingen kan logge ind. Den, der satte Home Screens op, kan rette det ved at køre {command} på den computer, Home Screens kører på. Det slår adgangskoden fra, og du kan vælge en ny under {place}.",
+    "passwordUnreadableDocker": "Home Screens kan ikke åbne den fil, der gemmer adgangskoden, så ingen kan logge ind. Den, der satte Home Screens op, kan rette det ved at køre {command} i mappen med din compose-fil på den computer, der kører Docker. Det slår adgangskoden fra, og du kan vælge en ny under {place}."
   }
 }

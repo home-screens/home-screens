@@ -66,6 +66,7 @@
     "updatedTimeAgo": "Updated {ago}",
     "lastSeenTimeAgo": "Last seen {ago}",
     "screenIndex": "Screen {current} of {total}",
+    "noScreens": "No screens yet",
     "waiting": "Waiting for the wall…",
     "unreachable": "Can't reach the wall",
     "notConnectedTitle": "This wall hasn't connected yet",
@@ -120,6 +121,7 @@
     "empty": {
       "title": "No chores set up yet",
       "description": "Switch to Manage to add family members and chores.",
+      "addChores": "Switch to Manage to add chores.",
       "kidTitle": "No chores yet",
       "kidDescription": "Ask a grown-up to add chores from their phone.",
       "setUpButton": "Set up chores"
@@ -788,7 +790,6 @@
     "selectAll": "Select all",
     "selectNone": "Select none",
     "foldersLabel": "Folders",
-    "mainFolderTab": "Main folder",
     "onWall": "On the wall",
     "newFolder": "New folder",
     "showingOn": "Showing on {walls}",
@@ -1016,7 +1017,7 @@
   },
   "choresKidView": {
     "notConfigured": "No chores yet. Ask a grown-up to add a chore chart to the wall.",
-    "grownUpsLink": "Grown-ups: open the family remote"
+    "cannotSave": "Nothing can be saved right now, so ticks won't stay. Ask a grown-up to take a look."
   },
   "timers": {
     "title": "Timers",
@@ -1198,10 +1199,6 @@
       "title": "No chore chart yet",
       "body": "Chores show up here once a chore chart is on one of your screens."
     },
-    "lists": {
-      "title": "No to-do list yet",
-      "body": "Lists show up here once a to-do list is on one of your screens."
-    },
     "meals": {
       "title": "No meal planner yet",
       "body": "Meal plans show up here once a meal planner is on one of your screens."
@@ -1248,7 +1245,6 @@
     "noteLabel": "Note",
     "counter": "{used} / {max}",
     "fromLabel": "From",
-    "nobody": "Nobody",
     "someone": "Someone",
     "lifeLabel": "Show for",
     "life": {

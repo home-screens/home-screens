@@ -66,6 +66,7 @@
     "updatedTimeAgo": "Aktualisiert {ago}",
     "lastSeenTimeAgo": "Zuletzt gesehen {ago}",
     "screenIndex": "Bildschirm {current} von {total}",
+    "noScreens": "Noch keine Bildschirme",
     "waiting": "Warte auf das Display…",
     "unreachable": "Display nicht erreichbar",
     "notConnectedTitle": "Dieses Display hat sich noch nicht verbunden",
@@ -120,6 +121,7 @@
     "empty": {
       "title": "Noch keine Aufgaben",
       "description": "Wechsle zu „Verwalten“, um Familienmitglieder und Aufgaben hinzuzufügen.",
+      "addChores": "Wechsle zu „Verwalten“, um Aufgaben hinzuzufügen.",
       "kidTitle": "Noch keine Aufgaben",
       "kidDescription": "Bitte einen Erwachsenen, Aufgaben am Handy hinzuzufügen.",
       "setUpButton": "Aufgaben einrichten"
@@ -788,7 +790,6 @@
     "selectAll": "Alle auswählen",
     "selectNone": "Alle abwählen",
     "foldersLabel": "Ordner",
-    "mainFolderTab": "Hauptordner",
     "onWall": "An der Wand",
     "newFolder": "Neuer Ordner",
     "showingOn": "An der Wand: {walls}",
@@ -1016,7 +1017,7 @@
   },
   "choresKidView": {
     "notConfigured": "Noch keine Aufgaben. Bitte einen Erwachsenen, eine Aufgabentafel an der Wand einzurichten.",
-    "grownUpsLink": "Für Erwachsene: Familien-Fernbedienung öffnen"
+    "cannotSave": "Gerade kann nichts gespeichert werden, deine Häkchen bleiben also nicht. Bitte einen Erwachsenen, nachzusehen."
   },
   "timers": {
     "title": "Timer",
@@ -1198,10 +1199,6 @@
       "title": "Noch keine Aufgabentafel",
       "body": "Aufgaben erscheinen hier, sobald eine Aufgabentafel auf einem deiner Bildschirme liegt."
     },
-    "lists": {
-      "title": "Noch keine Aufgabenliste",
-      "body": "Listen erscheinen hier, sobald eine Aufgabenliste auf einem deiner Bildschirme liegt."
-    },
     "meals": {
       "title": "Noch kein Essensplan",
       "body": "Essenspläne erscheinen hier, sobald ein Essensplaner auf einem deiner Bildschirme liegt."
@@ -1248,7 +1245,6 @@
     "noteLabel": "Notiz",
     "counter": "{used} / {max}",
     "fromLabel": "Von",
-    "nobody": "Niemand",
     "someone": "Jemand",
     "lifeLabel": "Wie lange sichtbar",
     "life": {

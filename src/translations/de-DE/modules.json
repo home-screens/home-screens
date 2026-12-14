@@ -510,9 +510,12 @@
       "memoryGettingFull": "Der Arbeitsspeicher wird langsam voll."
     },
     "lastHeard": "Letzte Meldung {ago}",
-    "noReadingsSelf": "Dieses Display kann keine Messwerte teilen. Wähle im Editor stattdessen Home Screens, dann erscheinen die Werte hier.",
+    "noReadingsSelf": "Dieses Display kann keine Messwerte teilen, Home Screens aber schon. Wähle im Editor Home Screens.",
+    "noReadingsSelfShort": "Wähle im Editor Home Screens, um Messwerte zu sehen",
+    "noReadingsTiny": "Keine Messwerte",
     "noReadingsNamed": "Von {name} kommen keine Messwerte.",
     "noTemperature": "Dieser Computer meldet keine Temperatur. Wähle im Editor einen anderen Messwert.",
+    "noTemperatureView": "Dieser Computer meldet keine Temperatur. Wähle im Editor eine andere Ansicht.",
     "trend": {
       "hours": {
         "one": "Letzte Stunde",
@@ -526,6 +529,8 @@
       "high": "Höchstwert",
       "low": "Tiefstwert",
       "at": "um {time}",
+      "atYesterday": "gestern um {time}",
+      "atDay": "{day} um {time}",
       "warmAbove": "Warm ab {temp}",
       "hotAt": "Zu heiß ab {temp}",
       "now": "Jetzt"
@@ -540,8 +545,12 @@
       "oneNeedsLook": "{name}: bitte nachsehen",
       "nameConcern": "{name}: {concern}",
       "needLook": {
-        "one": "{count} braucht Aufmerksamkeit",
-        "other": "{count} brauchen Aufmerksamkeit"
+        "one": "Bei {count} nachsehen",
+        "other": "Bei {count} nachsehen"
+      },
+      "moreNeedLook": {
+        "one": "Bei {count} weiteren nachsehen",
+        "other": "Bei {count} weiteren nachsehen"
       },
       "othersFine": {
         "one": "Das andere Display ist in Ordnung",
@@ -556,7 +565,6 @@
         "other": "{count} teilen keine Messwerte"
       },
       "doesntShare": "Teilt keine Messwerte",
-      "notHeardSince": "Seit {time} keine Meldung",
       "columns": {
         "temperature": "Temperatur",
         "busy": "Last"
@@ -1858,6 +1866,7 @@
     "pluginNeeded": "Diese Karte braucht ihr Plugin wieder. Frag einen Erwachsenen, ob er es im Editor zurückholt.",
     "pluginNeededNamed": "Diese Karte braucht ihr Plugin wieder: {name}. Frag einen Erwachsenen, ob er es im Editor zurückholt.",
     "pluginSwitchedOff": "Das Plugin dieser Karte ist deaktiviert. Frag einen Erwachsenen, ob er es im Editor aktiviert.",
+    "pluginNotWorking": "Das Plugin dieser Karte funktioniert nicht. Frag einen Erwachsenen, ob er es im Editor prüft.",
     "moduleFailed": "Dieses Element konnte nicht angezeigt werden.",
     "setLocationLink": "Standort festlegen",
     "setLocationInEditor": "Lege im Editor deinen Standort fest",
@@ -2109,7 +2118,6 @@
       "askThrow": "Wegwerfen",
       "whoTitle": "Wer hat das gemalt?",
       "from": "Von",
-      "nobody": "Niemand",
       "staysFor": "Wie lange soll es hängen?",
       "lives": {
         "12h": "12 Std.",
@@ -2163,8 +2171,7 @@
     "next": "Weiter",
     "pause": "Pause",
     "play": "Abspielen",
-    "position": "{at} von {count}",
-    "allPictures": "Alle Bilder"
+    "position": "{at} von {count}"
   },
   "quick-timer": {
     "title": "Schnell-Timer",

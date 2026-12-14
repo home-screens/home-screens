@@ -100,6 +100,7 @@ const CAPITALS_KEPT: Record<string, string> = {
   'modules:notes.masthead': "the notes board's newspaper name",
   'remote:choresTab.goalLine.ariaLabel': 'names the Rewards view',
   'remote:mealsGrocery.openInLists': 'names the Lists tab',
+  'remote:choresTab.empty.addChores': 'names the Manage view',
   'remote:timers.waitForTap': 'names the Done button',
 };
 

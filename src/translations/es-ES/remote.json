@@ -66,6 +66,7 @@
     "updatedTimeAgo": "Actualizado {ago}",
     "lastSeenTimeAgo": "Visto por última vez {ago}",
     "screenIndex": "Pantalla {current} de {total}",
+    "noScreens": "Aún no hay pantallas",
     "waiting": "Esperando al monitor…",
     "unreachable": "No se puede conectar con el monitor",
     "notConnectedTitle": "Este monitor aún no se ha conectado",
@@ -120,6 +121,7 @@
     "empty": {
       "title": "Aún no hay tareas",
       "description": "Cambia a Gestionar para añadir miembros y tareas.",
+      "addChores": "Cambia a Gestionar para añadir tareas.",
       "kidTitle": "Aún no hay tareas",
       "kidDescription": "Pídele a una persona mayor que añada tareas desde su teléfono.",
       "setUpButton": "Configurar tareas"
@@ -788,7 +790,6 @@
     "selectAll": "Seleccionar todo",
     "selectNone": "Deseleccionar todo",
     "foldersLabel": "Carpetas",
-    "mainFolderTab": "Carpeta principal",
     "onWall": "En el monitor",
     "newFolder": "Nueva carpeta",
     "showingOn": "Se muestra en {walls}",
@@ -1016,7 +1017,7 @@
   },
   "choresKidView": {
     "notConfigured": "Aún no hay tareas. Pídele a una persona mayor que añada una tabla de tareas al monitor.",
-    "grownUpsLink": "Personas mayores: abrir el mando familiar"
+    "cannotSave": "Ahora mismo no se puede guardar nada, así que las marcas no se quedan. Pídele a una persona mayor que lo mire."
   },
   "timers": {
     "title": "Temporizadores",
@@ -1198,10 +1199,6 @@
       "title": "Aún no hay tabla de tareas",
       "body": "Las tareas aparecerán aquí en cuanto haya una tabla de tareas en alguna de tus pantallas."
     },
-    "lists": {
-      "title": "Aún no hay lista",
-      "body": "Las listas aparecen aquí cuando hay una lista de tareas en una de tus pantallas."
-    },
     "meals": {
       "title": "Aún no hay planificador de comidas",
       "body": "Las comidas aparecerán aquí en cuanto haya un planificador de comidas en alguna de tus pantallas."
@@ -1248,7 +1245,6 @@
     "noteLabel": "Nota",
     "counter": "{used} / {max}",
     "fromLabel": "De parte de",
-    "nobody": "Nadie",
     "someone": "Alguien",
     "lifeLabel": "Mostrar durante",
     "life": {

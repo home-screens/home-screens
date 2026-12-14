@@ -94,7 +94,7 @@
         "keepMine": "Behold mine"
       },
       "savedToDisplay": "Gemt til {name}",
-      "savedOnWall": "Gemt. På væggen om et par sekunder."
+      "savedOnWall": "Gemt. På væggen om et par sekunder, hvis den er tændt."
     },
     "loadError": {
       "title": "Home Screens kunne ikke åbne din gemte opsætning",
@@ -168,18 +168,18 @@
     "conditionGatedTitle": "Vises kun, når betingelserne er opfyldt",
     "backgroundProviderTitle": "Kører skjult i baggrunden, vises aldrig på displayet",
     "everyScreenTitle": "Vises på alle skærme på dette display, oven på skærmens egne moduler",
-    "conditionMetTitle": "Betingelser opfyldt, vises på displayet nu",
+    "conditionMetTitle": "Betingelser opfyldt på displayet, ville vises nu",
     "conditionUnmetTitle": "Betingelser ikke opfyldt, skjult på displayet nu",
     "conditionMetTitleEditor": "Betingelser opfyldt, ville vises nu",
     "conditionUnmetTitleEditor": "Betingelser ikke opfyldt, ville skjules nu",
     "status": {
       "hidden": "Skjult",
       "hiddenDetail": "Slået fra, så det aldrig vises på displayet. Slå det til igen under Synlighed.",
-      "scheduledActiveDetail": "{summary} Det vises lige nu.",
+      "scheduledActiveDetail": "{summary} Det ville vises lige nu.",
       "scheduledInactiveDetail": "{summary} Det vises ikke på væggen lige nu.",
       "conditionOnKey": "Venter på {key}",
       "conditionNoKey": "Venter på en live-værdi",
-      "conditionMet": "Vises nu",
+      "conditionMet": "Ville vises nu",
       "conditionUnmet": "Skjult nu",
       "conditionTimeMet": "Vises på dette tidspunkt",
       "conditionTimeUnmet": "Skjult på dette tidspunkt",
@@ -302,10 +302,10 @@
     "switchedOff": "Denne skærm er slukket, så intet viser den.",
     "switchOn": "Tænd",
     "wallStatus": {
-      "on": "På væggen nu",
+      "on": "Med i rotationen på væggen nu",
       "notNow": "Ikke på væggen lige nu.",
       "otherProfile": "Profilen, der vises nu, har den ikke med.",
-      "conditional": "På væggen nu, mens betingelserne passer."
+      "conditional": "Med i rotationen på væggen, mens betingelserne passer."
     },
     "openedOnlyWhen": "Dens åbn-knapper vises kun {when}.",
     "openedOnlyConditions": "Dens åbn-knapper vises kun, mens betingelserne herunder passer.",
@@ -368,8 +368,24 @@
         "sunrise": "solopgang",
         "sunset": "solnedgang"
       },
+      "summary": {
+        "fromOnly": "fra {start}",
+        "untilOnly": "til {end}",
+        "window": {
+          "sunStart": "fra {start} til {end}",
+          "sunEnd": "fra {start} til {end}",
+          "sunBoth": "fra {start} til {end}"
+        },
+        "windowSpanned": {
+          "sunStart": "fra {start} til {end} {span}",
+          "sunEnd": "fra {start} til {end} {span}",
+          "sunBoth": "fra {start} til {end} {span}"
+        }
+      },
       "today": "I dag står solen op kl. {sunrise} og går ned kl. {sunset}. Væggen følger den hver dag.",
       "noneToday": "Solen står ikke op eller går ikke ned derhjemme i dag, så et soltidspunkt tæller som tomt.",
+      "emptyToday": "Ikke i dag: dagens solopgang eller solnedgang falder uden for disse tider.",
+      "dragHeld": "Solopgang og solnedgang flytter sig hen over året, så denne ende stopper her.",
       "noPlace": "Home Screens skal kende din placering for at følge solen. Vælg den under {place}. Indtil da tæller et soltidspunkt som tomt."
     },
     "allDayHint": "Lad dem begge stå tomme for at vise hele dagen.",
@@ -383,6 +399,14 @@
     }
   },
   "registry": {
+    "defaultWords": {
+      "sticky-note": {
+        "content": "Skriv noget her"
+      },
+      "text": {
+        "content": "Hej, verden!"
+      }
+    },
     "categories": {
       "fullScreen": "Fuldskærmsvisninger",
       "timeAndDate": "Tid og dato",
@@ -607,6 +631,7 @@
       "description": "Bruges af modulerne vejr, månefase, solopgang/solnedgang og luftkvalitet.",
       "timezoneLabel": "Tidszone",
       "timezoneHelp": "Normalt den samme som din by. Ret den kun, hvis I bruger en anden tid derhjemme.",
+      "timezoneHelpTownDiffers": "Din by har {zone}, ikke tidszonen ovenfor. Ret den, medmindre I med vilje bruger en anden tid derhjemme.",
       "timezoneSearchWords": "tidszone tid ur ure klokken time",
       "timezoneUnset": {
         "title": "Vælg din tidszone",
@@ -645,14 +670,22 @@
         "unitsSetImperial": "Temperaturer vises i °F. Du kan ændre det under {place}.",
         "notFound": "Der blev ikke fundet noget sted med det navn. Prøv en by i nærheden."
       },
+      "townDiffers": {
+        "zone": "Denne by har {zone}, men dine skærme står på {saved}.",
+        "units": "Denne by bruger normalt {units}, men dit vejr vises i {saved}.",
+        "both": "Denne by har {zone} og bruger normalt {units}, men dine skærme står på {savedZone}, og dit vejr vises i {savedUnits}.",
+        "useZone": "Brug {zone}",
+        "useUnits": "Brug {units}",
+        "keep": "Behold som nu"
+      },
       "queryLabel": "Din by eller dit postnummer",
       "clockCheck": {
         "summary": "Tjek urene",
         "screens": "Dine skærme",
         "computer": "Denne computer",
         "hub": "Hubben",
-        "advice": "Dine skærme følger altid tidszonen ovenfor. Denne computer kan vise en anden tid, når du er væk hjemmefra. Det er helt fint.",
-        "adviceUnset": "Indtil der er valgt en tidszone, følger dine skærme hubbens ur. Denne computer kan vise en anden tid, når du er væk hjemmefra. Det er helt fint."
+        "advice": "Dine skærme følger altid tidszonen ovenfor. Denne computer kan vise en anden tid, når du er væk hjemmefra, men derhjemme bør de vise det samme klokkeslæt.",
+        "adviceUnset": "Indtil der er valgt en tidszone, følger dine skærme hubbens ur. Denne computer kan vise en anden tid, når du er væk hjemmefra, men derhjemme bør de vise det samme klokkeslæt."
       },
       "timezoneNotPicked": "Ikke valgt endnu",
       "zoneTime": "{place}-tid",
@@ -904,7 +937,7 @@
       },
       "earlierSaves": {
         "title": "Tidligere gemte udgaver",
-        "description": "Hver gang du gemmer i editoren, beholder Home Screens dine skærme og indstillinger, som de var lige før. De seneste {count} bliver gemt, så du kan fortryde en ændring flere dage senere.",
+        "description": "Når du begynder at ændre noget i editoren, beholder Home Screens dine skærme og indstillinger, som de var lige før. Ændringer med mindre end {minutes} minutter imellem tæller som én. De seneste {count} bliver gemt, så du kan fortryde en ændring flere dage senere.",
         "empty": "Der er ikke noget endnu. Listen begynder, næste gang du gemmer i editoren.",
         "scope": "Kun skærme og indstillinger. Pligter, lister, måltider og billeder er ikke med; brug en backup til dem.",
         "now": "nu",
@@ -922,12 +955,17 @@
           "today": "I dag, {time}",
           "yesterday": "I går, {time}"
         },
+        "from": {
+          "today": "fra i dag kl. {time}",
+          "yesterday": "fra i går kl. {time}",
+          "day": "fra {date} kl. {time}"
+        },
         "dialog": {
-          "title": "Gå tilbage til {when}?",
+          "title": "Gå tilbage til udgaven {when}?",
           "message": "Dine skærme og indstillinger kommer til at se ud, som de gjorde dengang: {contents}.\n\nPligter, lister, måltider og billeder bliver, som de er nu. Sådan som det er nu, bliver gemt på listen, så du kan komme tilbage.",
           "confirm": "Gå tilbage"
         },
-        "done": "Tilbage til {when}. Væggen opdateres om få sekunder.",
+        "done": "Tilbage til udgaven {when}. Væggen opdateres om få sekunder.",
         "failed": "Det lykkedes ikke. Prøv igen.",
         "gone": "Den udgave er ikke gemt længere. Vælg en anden.",
         "loadFailed": "De tidligere udgaver kunne ikke læses. Prøv igen."
@@ -1030,7 +1068,7 @@
           "one": "sikkerhedskopi",
           "other": "sikkerhedskopier"
         },
-        "keepHelp": "Ældre sikkerhedskopier bliver slettet for at gøre plads.",
+        "keepHelp": "Ældre sikkerhedskopier bliver slettet for at gøre plads. Sikkerhedskopier, der gemmes lige før noget fjernes, tælles for sig og beholdes i mindst en uge, dog højst 30.",
         "picturesHelp": "Billeder gør hver sikkerhedskopi meget større. Én gang om ugen er rigeligt i de fleste hjem.",
         "keys": {
           "label": "Tag mine nøgler og tilknyttede konti med",
@@ -1175,6 +1213,7 @@
           "emptyNext": "Ingen sikkerhedskopier endnu. Den første bliver gemt {when}.",
           "keys": "Nøgler",
           "pictures": "Billeder",
+          "beforeRemoval": "Før noget blev fjernet",
           "download": "Download",
           "restore": "Gendan",
           "remove": "Slet",
@@ -1203,7 +1242,7 @@
       "unitsLabel": "Enheder",
       "imperialOption": "Imperiale (°F, mph)",
       "metricOption": "Metriske (°C, km/t)",
-      "locationWarning": "Angiv din placering, for at vejret virker. Indtast et postnummer eller bynavn, eller brug Find.",
+      "locationWarning": "Vejret skal vide, hvor I bor. Angiv jeres by under {place}.",
       "providersLabel": "Udbydere",
       "loadingProviderStatus": "Indlæser status for udbydere…",
       "radar": {
@@ -1440,6 +1479,7 @@
         "displayIdHelpPart2": ". Kan ikke ændres, uden at Pi'en sættes op igen.",
         "dangerZoneHeading": "Pas på her",
         "dangerZoneMainHelp": "Hoveddisplayet er det, denne Pi selv viser, og kan derfor ikke slettes. Slettede du det, ville dets skærme ikke have nogen steder at være.",
+        "dangerZoneMainHelpNoHubScreen": "Hoveddisplayet er det, Home Screens startede med, og kan derfor ikke slettes. Slettede du det, ville dets skærme ikke have nogen steder at være.",
         "dangerZoneRemovableHelp": "Sletter du et display, holder det op med at blive vist, og dets skærme slettes. Den Pi kan dukke op her igen og vente på at blive tilføjet.",
         "removeButton": "Slet {name}",
         "removeConfirmMessage": "Det sletter dets skærme. Den Pi kan dukke op her igen og vente på at blive tilføjet.",
@@ -1594,7 +1634,6 @@
       "loadFailed": "Dine billeder og videoer kunne ikke indlæses",
       "tryAgain": "Prøv igen",
       "allFolders": "Alle billeder & videoer",
-      "topLevel": "Øverste niveau (ingen mappe)",
       "allKinds": "Alle typer",
       "images": "Billeder",
       "videos": "Videoer",
@@ -1664,7 +1703,7 @@
         "size": "Filstørrelse",
         "notUsed": "Bruges ikke nogen steder endnu",
         "lastPictureHint": "Det sidste billede, et billedshow viser, kan ikke slettes. Tilføj først et billede mere til {folder}.",
-        "lastPictureHintTop": "Det sidste billede, et billedshow viser, kan ikke slettes. Tilføj først et billede mere til bibliotekets øverste niveau."
+        "lastPictureHintTop": "Det sidste billede, et billedshow viser, kan ikke slettes. Tilføj først et billede mere til hovedmappen."
       },
       "unusedOnly": "Kun ubrugte",
       "storage": "Biblioteket fylder {size}, {free} ledigt på denne hub",
@@ -2182,10 +2221,15 @@
         "stepMissingTitle": "v{next} kræver først en anden opdatering",
         "stepMissingLine": "v{next} kræver først v{version}, og den version blev ikke fundet. Prøv igen senere.",
         "blockedDowngradeTitle": "Kan ikke skifte til v{version}",
-        "blockedDowngradeLine": "At gå tilbage til v{version} ville efterlade indstillinger, som den version ikke kan læse."
+        "blockedDowngradeLine": "At gå tilbage til v{version} ville efterlade indstillinger, som den version ikke kan læse.",
+        "failedBeforeTitle": "v{version} virkede ikke her",
+        "failedBeforeLine": "Dette display har prøvet v{version} før og måtte gå tilbage. Bliv på denne version, og installér den næste opdatering, når den kommer.",
+        "tryAgainButton": "Prøv igen alligevel"
       },
       "failedUpdate": {
         "line": "Opdateringen til {tag} startede ikke, så dette display gik tilbage til v{version}.",
+        "lineEarlierVersion": "Opdateringen til {tag} startede ikke, så dette display gik tilbage til den version, det havde før.",
+        "couldNotRead": "Opdateringen til {tag} startede, men kunne ikke læse noget af det, du har gemt, så dette display gik tilbage til v{version}. Intet gik tabt. Bliv på denne version, og installér den næste opdatering, når den kommer.",
         "dismiss": "Forstået"
       },
       "restartNeeded": {
@@ -2235,7 +2279,8 @@
           "installed": "{when}. {tag} er installeret.",
           "upToDate": "{when}. Du kører allerede den nyeste version.",
           "didNotStart": "{when}. Opdateringen til {tag} startede ikke, så dette display gik tilbage til v{version}. {tag} bliver ikke prøvet igen.",
-          "failedBefore": "{when}. {tag} blev sprunget over, fordi den ikke startede sidste gang.",
+          "couldNotRead": "{when}. {tag} kunne ikke læse noget af det, du har gemt, så dette display gik tilbage til v{version}. Intet gik tabt. {tag} bliver ikke prøvet igen, og den næste opdatering installeres som normalt.",
+          "failedBefore": "{when}. {tag} blev sprunget over, fordi den ikke virkede her sidste gang.",
           "needsPassword": "{when}. Kunne ikke opdatere: Enhedens adgangskode skal indtastes én gang. Installér opdateringen fra boksen ovenfor for at indtaste den.",
           "failed": "{when}. {tag} kunne ikke installeres. Installér den fra boksen ovenfor for at prøve igen og se, hvad der gik galt.",
           "unreachable": "{when}. Kunne ikke få forbindelse til opdateringsserveren. Home Screens prøver igen i morgen.",
@@ -2269,7 +2314,6 @@
         "help": "Gå tilbage til den version, du var på før. Vil du i stedet fortryde en indstilling, så gendan et øjebliksbillede fra siden Sikkerhedskopier og data.",
         "showAll": "Vis alle {count} versioner",
         "olderWarning": "Ældre versioner forstår måske ikke dine nuværende indstillinger.",
-        "needsFirst": "Kræver først v{version}",
         "cannotRead": "Kan ikke læse dine nuværende indstillinger"
       },
       "upgradeDialog": {
@@ -2313,7 +2357,6 @@
       "description": "Hold Home Screens opdateret, og gå tilbage hvis en opdatering giver problemer.",
       "updateElsewhere": {
         "title": "Version {version} er klar",
-        "line": "Denne kopi af Home Screens kører i Docker, så den opdateres fra den computer, der kører Docker: hent det nye image, og start containeren igen. Dine indstillinger følger med.",
         "howLink": "Sådan opdaterer du i Docker",
         "whatsNew": "Nyheder"
       }
@@ -2415,7 +2458,7 @@
       }
     },
     "sharedStatePage": {
-      "heading": "Delte værdier",
+      "heading": "Live-værdier",
       "description": "Alle værdier dette display udgiver til betingelser, regler og tekstpladsholdere, samt alt der refereres, men aldrig ankommer.",
       "intro": {
         "heading": "Sådan fungerer det",
@@ -2553,6 +2596,7 @@
         "lockedOutHintPart1": "Låser du dig selv ude, så redigér ",
         "lockedOutHintCode": "data/auth.json",
         "lockedOutHintPart2": " på enheden for at slå det fra.",
+        "lockedOutHintPart2Docker": " på den computer, der kører Docker, for at slå det fra.",
         "ipv4Warning": {
           "strong": "Adresser med kolon passer ikke.",
           "part1": " Denne liste forstår kun adresser som 192.168.1.20. En enhed, der melder sig som ",
@@ -2668,7 +2712,7 @@
       "saveButton": "Gem",
       "savedSuccess": "Gemt",
       "toggleTitle": "Plugin-indstillinger",
-      "toggleAriaLabel": "Plugin-indstillinger for {id}"
+      "toggleAriaLabel": "Plugin-indstillinger for {name}"
     },
     "pluginAuth": {
       "loading": "Kontrollerer forbindelse…",
@@ -2722,20 +2766,27 @@
         "empty": "Der er ikke installeret nogen plugins",
         "externalBadge": "Ekstern",
         "checkUpdateTitle": "Søg efter opdatering",
-        "checkUpdateAriaLabel": "Søg efter opdatering til {id}",
+        "checkUpdateAriaLabel": "Søg efter opdatering til {name}",
         "uploadNewerTitle": "Upload en nyere fil",
-        "uploadNewerAriaLabel": "Upload en nyere fil til {id}",
+        "uploadNewerAriaLabel": "Upload en nyere fil til {name}",
         "enableTitle": "Slå til",
         "disableTitle": "Slå fra",
-        "enableAriaLabel": "Slå {id} til",
-        "disableAriaLabel": "Slå {id} fra",
+        "enableAriaLabel": "Slå {name} til",
+        "disableAriaLabel": "Slå {name} fra",
         "uninstallTitle": "Afinstallér",
-        "uninstallAriaLabel": "Afinstallér {id}",
+        "uninstallAriaLabel": "Afinstallér {name}",
+        "wontStartExternal": "Denne version vil ikke starte. Installér den version, du havde før, igen, eller afinstallér pluginnet.",
+        "wontStartMarketplace": "Denne version vil ikke starte. Se under Opdateringer efter en nyere, eller afinstallér pluginnet.",
         "uninstallConfirm": {
           "title": "Afinstallér {name}?",
           "message": "Den forsvinder fra alle skærme, der viser den. Dens gemte indstillinger og login slettes også.",
           "confirmLabel": "Afinstallér"
         }
+      },
+      "listUnreachable": {
+        "browse": "Kunne ikke hente listen over plugins. Tjek, at Home Screens har forbindelse til internettet, og prøv igen.",
+        "updates": "Kunne ikke søge efter opdateringer, fordi listen over plugins ikke kunne hentes. Tjek, at Home Screens har forbindelse til internettet, og prøv igen.",
+        "retry": "Prøv igen"
       },
       "awaiting": {
         "heading": "Plugins, der skal installeres igen",
@@ -2907,7 +2958,12 @@
       "noBrowserStats": "Browseroplysninger kommer fra selve displayet. Der er ikke noget display forbundet lige nu.",
       "noBrowserStatsForName": "Browseroplysninger kommer fra selve displayet. {name} er ikke forbundet lige nu.",
       "description": "Hvordan dine displays og denne enhed har det lige nu.",
-      "lastSeenAway": "Sidst set for {age} siden, på {screen}. Tjek, at væggen er tændt og på jeres Wi-Fi derhjemme."
+      "lastSeenAway": "Sidst set for {age} siden, på {screen}. Tjek, at væggen er tændt og på jeres Wi-Fi derhjemme.",
+      "helpTitle": "Få hjælp",
+      "bundleDescription": "Hvis en, der hjælper dig, beder om en fejlsøgningspakke, gemmer du her logfiler og indstillinger i én fil, du kan sende. Adgangskoder og nøgler er ikke med.",
+      "notHeardYet": "Dette display har ikke meldt sig endnu. Tjek, at væggen er tændt og viser Home Screens.",
+      "lastSeenAwayNoScreen": "Sidst set for {age} siden. Tjek, at væggen er tændt og på jeres Wi-Fi derhjemme.",
+      "noScreensYet": "Ingen endnu"
     },
     "displaysIndex": {
       "breadcrumb": "Displays",
@@ -2923,13 +2979,16 @@
       "refreshHeartbeatsTitle": "Opdatér livstegn",
       "addDisplay": "Tilføj display",
       "emptyTitle": "Dit hjem har indtil videre ét display",
-      "emptyParagraphPart1": "Det, du har nu, tæller som ét display, men det står ikke på listen her endnu. Intet ændrer sig, før du selv tilføjer et display. Når du tilføjer dit første, bliver det, denne Pi viser i dag, til et display, der hedder ",
+      "emptyParagraphPart1": "Det, du har nu, tæller som ét display, men det står ikke på listen her endnu. Intet ændrer sig, før du selv tilføjer et display. Når du tilføjer endnu et, bliver alt, hvad du har sat op indtil nu, til et display, der hedder ",
       "emptyParagraphPart2": ", og det kører præcis som i dag.",
       "emptyBullet1Prefix": "Klik på ",
       "emptyBullet1Suffix": " ovenfor for at tilføje et nyt display. Giv det et navn, en opløsning og en retning, og design så dets eget layout i editoren.",
       "otherPiSummary": "Sådan sætter du den anden Raspberry Pi op",
       "otherPiHub": "Den Pi, du har nu, bliver hub: den kører Home Screens og betjener alle displays. Den anden Pi skal kun vise en side, så en lille, billig model er nok.",
       "emptyBullet2": "Sæt den anden Pi op med {command}. Når den er startet, dukker den op herunder som et {label}, og så tilføjer du den med ét klik.",
+      "otherPiSummaryNoHubScreen": "Sådan sætter du en Raspberry Pi op som display",
+      "otherPiHubNoHubScreen": "Den computer, Home Screens kører på, er hub: den betjener alle displays. En Raspberry Pi, der viser et display, skal kun vise en side, så en lille, billig model er nok.",
+      "emptyBullet2NoHubScreen": "Sæt Pi'en op med {command}. Når den er startet, dukker den op herunder som et {label}, og så tilføjer du den med ét klik.",
       "unadoptedLabel": "display, der venter på at blive tilføjet",
       "unadoptedWaiting": {
         "one": "{count} display venter på at blive tilføjet",
@@ -3226,7 +3285,7 @@
   "backgroundPicker": {
     "missing": {
       "label": "Baggrundsbillede",
-      "note": "Dette billede er ikke på denne Pi længere, så skærmen viser den ensfarvede baggrund i stedet. Vælg et andet, eller fjern det.",
+      "note": "Home Screens har ikke dette billede længere, så skærmen viser den ensfarvede baggrund i stedet. Vælg et andet, eller fjern det.",
       "pickAnother": "Vælg et billede",
       "useSolid": "Brug den ensfarvede baggrund"
     },
@@ -3324,7 +3383,6 @@
     "eveningSunsetHint": "Solnedgang kræver din by under {place}. Uden den begynder aftenen kl. 20."
   },
   "imageBrowserModal": {
-    "allPhotos": "Alle billeder",
     "newFolderPlaceholder": "Mappenavn",
     "newFolderConfirm": "Tilføj",
     "newFolderButton": "Ny mappe",
@@ -3341,7 +3399,6 @@
     "videoCountSingular": "{count} video",
     "videoCountPlural": "{count} videoer",
     "uploadVideosButton": "Upload videoer",
-    "allVideos": "Alle videoer",
     "titleFolder": "Vælg en mappe",
     "uploadMediaButton": "Upload"
   },
@@ -4291,11 +4348,12 @@
     "settingsKept": "Dine indstillinger og gemte nøgler bliver bevaret.",
     "sameVersion": "Denne fil er samme version som den, du allerede har (v{version}). Hvis du opdaterer, bliver den installerede udgave erstattet af denne fil.",
     "olderVersion": "Denne fil er ældre (v{file}) end den installerede version (v{installed}).",
-    "installedMessage": "Installeret: {name} v{version}. Tilføj pluginnet til en skærm fra modullisten."
+    "installedMessage": "Installeret: {name} v{version}. Tilføj pluginnet til en skærm fra modullisten.",
+    "backOnScreensMessage": "Installeret: {name} v{version}. Pluginnets kort er tilbage på dine skærme."
   },
   "externalUpdateModal": {
-    "title": "Opdatér {id}",
-    "dialogAriaLabel": "Opdatér {id}",
+    "title": "Opdatér {name}",
+    "dialogAriaLabel": "Opdatér {name}",
     "currentVersionLabel": "Nuværende version:",
     "tarballUrlLabel": "Downloadlink",
     "tarballUrlHelpPart1": "Ret linket, så det peger på den nye version, eller skriv ",
@@ -4567,6 +4625,7 @@
       "holidaysButton": "Helligdage…",
       "pictureFullscreen": "Udfyld hele skærmen",
       "pictureFullscreenHelp": "Til: Billedet ligger bag hvert modul på denne skærm. Fra: Det bliver kun bag denne nedtælling.",
+      "pictureOnEveryScreen": "Denne nedtælling vises på alle skærme, og hver skærm beholder sin egen baggrund, så billedet bliver bag nedtællingen.",
       "pictureFillsAllYear": "Denne begivenhed gentages hvert år, så billedet kan fylde skærmen hele året. Slå “Kun tæt på begivenheden” til, hvis det først skal fylde skærmen kort før dagen.",
       "pictureOnlyNear": "Kun tæt på begivenheden",
       "pictureOnlyNearHelp": "Billedet fylder skærmen fra dette antal dage før begivenheden. Indtil da bliver det bag denne nedtælling.",
@@ -6138,7 +6197,8 @@
     "templates": {
       "family-dashboard": {
         "name": "Familieoverblik",
-        "description": "Ur, kalender, vejr, dagens pligter, nedtælling og hilsen: alt til familien samlet ét sted."
+        "description": "Ur, kalender, vejr, dagens pligter, nedtælling og hilsen: alt til familien samlet ét sted.",
+        "greetingName": "familie"
       },
       "weather-station": {
         "name": "Vejrstation",
@@ -6162,7 +6222,8 @@
       },
       "productivity": {
         "name": "Produktivitet",
-        "description": "Todoist-opgaver, kalender, nedtælling og årets forløb."
+        "description": "Todoist-opgaver, kalender, nedtælling og årets forløb.",
+        "tasksTitle": "Opgaver"
       },
       "morning-dashboard": {
         "name": "Morgenoverblik",
@@ -6170,7 +6231,8 @@
       },
       "kitchen-display": {
         "name": "Køkkendisplay",
-        "description": "Madplan, ur, kalender, affaldsdag og huskesedler til køkkenet."
+        "description": "Madplan, ur, kalender, affaldsdag og huskesedler til køkkenet.",
+        "noteText": "Indkøbsliste\n- Mælk\n- Brød\n- Æg"
       },
       "news-finance": {
         "name": "Nyheder og økonomi",
@@ -6379,6 +6441,13 @@
       "lede": "Scan med telefonens kamera, eller skriv adressen. Virker på alle telefoner og tablets på jeres Wi-Fi derhjemme.",
       "passwordHint": "I kan bede om en adgangskode under {place}.",
       "copyLink": "Kopiér link"
+    },
+    "addressUnknown": {
+      "title": "Telefoner kan ikke åbne disse links endnu",
+      "body": "Editoren er åbnet på {address}, en adresse kun denne computer kan bruge, og Home Screens kan ikke se, hvilken adresse din telefon skal bruge i stedet. Åbn editoren på den adresse, eller sæt HS_PUBLIC_URL i din compose-fil til den (for eksempel http://192.168.1.20:3000).",
+      "codes": "Koderne til at scanne dukker op her, når Home Screens kender den adresse.",
+      "displayTitle": "Displayet kan ikke bruge denne adresse",
+      "displayBody": "Editoren er åbnet på {address}, en adresse kun denne computer kan bruge, og Home Screens kan ikke se, hvilken adresse displayet skal bruge i stedet. Åbn editoren på den adresse, eller sæt HS_PUBLIC_URL i din compose-fil til den (for eksempel http://192.168.1.20:3000), så dukker kommandoen op her."
     }
   },
   "firstRun": {

@@ -510,9 +510,12 @@
       "memoryGettingFull": "Memory is getting full."
     },
     "lastHeard": "Last heard {ago}",
-    "noReadingsSelf": "This wall can't share its readings. Choose Home Screens in the editor to show them here.",
+    "noReadingsSelf": "This wall can't share its readings, but Home Screens can. Choose it in the editor.",
+    "noReadingsSelfShort": "Choose Home Screens in the editor to see readings",
+    "noReadingsTiny": "No readings",
     "noReadingsNamed": "{name} doesn't share its readings.",
     "noTemperature": "This computer has no temperature reading. Pick another reading in the editor.",
+    "noTemperatureView": "This computer has no temperature reading. Pick another view in the editor.",
     "trend": {
       "hours": {
         "one": "Last hour",
@@ -526,6 +529,8 @@
       "high": "High",
       "low": "Low",
       "at": "at {time}",
+      "atYesterday": "yesterday at {time}",
+      "atDay": "{day} at {time}",
       "warmAbove": "Warm above {temp}",
       "hotAt": "Too hot at {temp}",
       "now": "Now"
@@ -543,6 +548,10 @@
         "one": "{count} needs a look",
         "other": "{count} need a look"
       },
+      "moreNeedLook": {
+        "one": "{count} more needs a look",
+        "other": "{count} more need a look"
+      },
       "othersFine": {
         "one": "The other one is fine",
         "other": "The other {count} are fine"
@@ -556,7 +565,6 @@
         "other": "{count} don't share readings"
       },
       "doesntShare": "Doesn't share its readings",
-      "notHeardSince": "Not heard from since {time}",
       "columns": {
         "temperature": "Temperature",
         "busy": "Busy"
@@ -1858,6 +1866,7 @@
     "pluginNeeded": "This card needs its plugin again. Ask a grown-up to put it back in the editor.",
     "pluginNeededNamed": "This card needs its plugin again: {name}. Ask a grown-up to put it back in the editor.",
     "pluginSwitchedOff": "This card's plugin is turned off. Ask a grown-up to turn it on in the editor.",
+    "pluginNotWorking": "This card's plugin isn't working. Ask a grown-up to check it in the editor.",
     "moduleFailed": "This item could not be shown.",
     "setLocationLink": "Set your location",
     "setLocationInEditor": "Set your location in the editor",
@@ -2109,7 +2118,6 @@
       "askThrow": "Throw it away",
       "whoTitle": "Who drew it?",
       "from": "From",
-      "nobody": "Nobody",
       "staysFor": "Stays up for",
       "lives": {
         "12h": "12 hours",
@@ -2163,8 +2171,7 @@
     "next": "Next",
     "pause": "Pause",
     "play": "Play",
-    "position": "{at} of {count}",
-    "allPictures": "All pictures"
+    "position": "{at} of {count}"
   },
   "quick-timer": {
     "title": "Quick Timer",

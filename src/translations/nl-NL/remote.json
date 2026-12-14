@@ -66,6 +66,7 @@
     "updatedTimeAgo": "Bijgewerkt {ago}",
     "lastSeenTimeAgo": "Laatst gezien {ago}",
     "screenIndex": "Scherm {current} van {total}",
+    "noScreens": "Nog geen schermen",
     "waiting": "Wachten op de muur…",
     "unreachable": "De muur is niet bereikbaar",
     "notConnectedTitle": "Deze muur heeft nog geen verbinding gemaakt",
@@ -120,6 +121,7 @@
     "empty": {
       "title": "Nog geen klusjes ingesteld",
       "description": "Ga naar Beheren om gezinsleden en klusjes toe te voegen.",
+      "addChores": "Ga naar Beheren om klusjes toe te voegen.",
       "kidTitle": "Nog geen klusjes",
       "kidDescription": "Vraag een volwassene om klusjes toe te voegen via de telefoon.",
       "setUpButton": "Klusjes instellen"
@@ -788,7 +790,6 @@
     "selectAll": "Alles selecteren",
     "selectNone": "Niets selecteren",
     "foldersLabel": "Mappen",
-    "mainFolderTab": "Hoofdmap",
     "onWall": "Op de muur",
     "newFolder": "Nieuwe map",
     "showingOn": "Te zien op {walls}",
@@ -1016,7 +1017,7 @@
   },
   "choresKidView": {
     "notConfigured": "Nog geen klusjes. Vraag een volwassene om een klusjeskaart op de muur te zetten.",
-    "grownUpsLink": "Volwassenen: open de gezinsafstandsbediening"
+    "cannotSave": "Er kan nu niets worden bewaard, dus vinkjes blijven niet staan. Vraag een volwassene om even te kijken."
   },
   "timers": {
     "title": "Timers",
@@ -1198,10 +1199,6 @@
       "title": "Nog geen klusjeskaart",
       "body": "Klusjes verschijnen hier zodra er een klusjeskaart op een van je schermen staat."
     },
-    "lists": {
-      "title": "Nog geen takenlijst",
-      "body": "Lijsten verschijnen hier zodra er een takenlijst op een van je schermen staat."
-    },
     "meals": {
       "title": "Nog geen maaltijdplanner",
       "body": "Maaltijden verschijnen hier zodra er een maaltijdplanner op een van je schermen staat."
@@ -1248,7 +1245,6 @@
     "noteLabel": "Notitie",
     "counter": "{used} / {max}",
     "fromLabel": "Van",
-    "nobody": "Niemand",
     "someone": "Iemand",
     "lifeLabel": "Hoe lang zichtbaar",
     "life": {
