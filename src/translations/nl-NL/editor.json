@@ -2743,6 +2743,10 @@
     },
     "pluginStorePanel": {
       "title": "Plugins",
+      "community": {
+        "label": "Community",
+        "tooltip": "Gemaakt door iemand uit de community. Het Home Screens-team heeft deze niet beoordeeld."
+      },
       "dismissErrorAriaLabel": "Fout sluiten",
       "tabs": {
         "browse": "Bladeren",

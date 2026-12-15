@@ -2,7 +2,7 @@
 
 import { useConfirmStore } from '@/stores/confirm-store';
 import { useState, useEffect, useCallback, useRef } from 'react';
-import { Trash2, ToggleLeft, ToggleRight, AlertTriangle, CheckCircle, Code2, ExternalLink, FileText, PackageSearch, Download, Settings2, Upload } from 'lucide-react';
+import { Trash2, ToggleLeft, ToggleRight, AlertTriangle, CheckCircle, Code2, Users, ExternalLink, FileText, PackageSearch, Download, Settings2, Upload } from 'lucide-react';
 import ModalFrame, { ModalBody, ModalFooter, ModalHeader, ModalPanel } from '@/components/ui/ModalFrame';
 import Notice from '@/components/ui/Notice';
 import IconButton from '@/components/ui/IconButton';
@@ -535,6 +535,15 @@ function BrowseTab({
                   {plugin.verified && (
                     <span title={t('settings.pluginInstallPreview.verifiedTitle')}>
                       <CheckCircle className="w-3.5 h-3.5 text-hs-accent-hover" />
+                    </span>
+                  )}
+                  {!plugin.verified && (
+                    <span
+                      className="flex shrink-0 items-center gap-1 px-1.5 py-0.5 rounded bg-hs-group-accent-4/10 border border-hs-group-accent-4/20"
+                      title={t('settings.pluginStorePanel.community.tooltip')}
+                    >
+                      <Users className="w-3 h-3 text-hs-group-accent-4" />
+                      <span className="text-[10px] text-hs-group-accent-4 font-medium">{t('settings.pluginStorePanel.community.label')}</span>
                     </span>
                   )}
                   {isBeta && <StatusPill tone="info" size="sm">{t('settings.pluginStorePanel.beta.badge')}</StatusPill>}

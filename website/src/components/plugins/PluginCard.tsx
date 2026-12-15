@@ -1,7 +1,7 @@
 import clsx from 'clsx'
 import Link from 'next/link'
 import type { ReactNode } from 'react'
-import { BadgeCheck } from 'lucide-react'
+import { BadgeCheck, Users } from 'lucide-react'
 
 import { Badge } from '@/components/ui/badge'
 import { PermissionIcon } from '@/components/plugins/PermissionIcon'
@@ -9,6 +9,19 @@ import { formatShortDate, type DirectoryCard } from '@/lib/plugin-directory'
 import { NO_PERMISSIONS_LABEL, orderedPermissions } from '@/lib/plugin-permissions'
 
 export const VERIFIED_TITLE = 'Verified by the Home Screens team'
+
+/**
+ * The label on every listed plugin the team has not verified, drawn wherever
+ * a plugin is shown so a missing check mark is never the only sign.
+ */
+export function CommunityBadge() {
+  return (
+    <Badge color="violet">
+      <Users className="h-3 w-3" aria-hidden="true" />
+      Community
+    </Badge>
+  )
+}
 
 const CARD_CLASS = 'relative flex min-h-[230px] min-w-0 flex-col rounded-2xl border border-[#222] bg-[#161616] p-[22px]'
 
@@ -75,7 +88,10 @@ export function PluginCard({
       </div>
       <p className="mt-3.5 line-clamp-3 text-sm leading-[22px] text-neutral-400">{plugin.description}</p>
       <div className="mt-auto flex items-center justify-between gap-2.5 whitespace-nowrap pt-[18px] text-xs text-neutral-500">
-        <Badge color="zinc">{plugin.category}</Badge>
+        <div className="flex min-w-0 gap-1.5">
+          {!plugin.verified && <CommunityBadge />}
+          <Badge color="zinc">{plugin.category}</Badge>
+        </div>
         {permissions.length ? (
           <div className="flex gap-1">
             {permissions.map((permission) => (

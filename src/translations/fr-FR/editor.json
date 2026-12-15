@@ -2743,6 +2743,10 @@
     },
     "pluginStorePanel": {
       "title": "Plugins",
+      "community": {
+        "label": "Communauté",
+        "tooltip": "Créé par un membre de la communauté. L'équipe Home Screens ne l'a pas examiné."
+      },
       "dismissErrorAriaLabel": "Fermer l'erreur",
       "tabs": {
         "browse": "Parcourir",

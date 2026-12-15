@@ -5,6 +5,7 @@ const colorStyles = {
   zinc: 'bg-zinc-500/10 text-zinc-300 border-zinc-500/20',
   green: 'bg-green-500/10 text-green-300 border-green-500/20',
   orange: 'bg-orange-500/10 text-orange-300 border-orange-500/20',
+  violet: 'bg-violet-400/10 text-violet-300 border-violet-400/30',
 };
 
 type BadgeProps = {

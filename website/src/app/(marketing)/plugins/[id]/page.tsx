@@ -1,13 +1,14 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
-import { BadgeCheck, ChevronRight } from 'lucide-react'
+import { BadgeCheck, ChevronRight, Users } from 'lucide-react'
 
 import { Container } from '@/components/Container'
 import { GithubIcon } from '@/components/GithubIcon'
 import { JsonLd } from '@/components/JsonLd'
 import { CopyButton } from '@/components/plugins/CopyButton'
 import { PermissionIcon } from '@/components/plugins/PermissionIcon'
+import { CommunityBadge } from '@/components/plugins/PluginCard'
 import { PluginIcon } from '@/components/plugins/PluginIcon'
 import { PluginScreenshots } from '@/components/plugins/PluginScreenshots'
 import { PluginVersions } from '@/components/plugins/PluginVersions'
@@ -93,6 +94,7 @@ export default async function PluginPage({ params }: { params: Promise<{ id: str
                   Verified
                 </Badge>
               )}
+              {!plugin.verified && <CommunityBadge />}
               {plugin.isBeta && <Badge color="orange">Beta</Badge>}
               <span className="text-[#333]">·</span>
               <Badge color="zinc">{plugin.category}</Badge>
@@ -110,6 +112,25 @@ export default async function PluginPage({ params }: { params: Promise<{ id: str
               )}
             </div>
             <p className="mt-4 max-w-[720px] text-base leading-7 text-neutral-400 sm:text-[17px]">{plugin.description}</p>
+            {!plugin.verified && (
+              <div className="mt-5 flex max-w-[720px] items-start gap-3 rounded-xl border border-violet-400/20 bg-violet-400/[0.06] px-4 py-3.5 text-sm leading-[22px] text-neutral-300">
+                <Users className="mt-0.5 h-[18px] w-[18px] shrink-0 text-violet-400" aria-hidden="true" />
+                <p>
+                  <strong className="font-semibold text-white">A community plugin.</strong> It is made and looked after by{' '}
+                  {plugin.author}, not by the Home Screens team, and the team has not verified it. For help or to report a
+                  problem, go to{' '}
+                  <a
+                    href={repoUrl(plugin.repo)}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-violet-300 underline underline-offset-2 hover:text-violet-200"
+                  >
+                    the plugin&apos;s own page on GitHub
+                  </a>
+                  .
+                </p>
+              </div>
+            )}
           </div>
         </div>
         <div className="flex shrink-0 flex-wrap gap-2.5 lg:pt-1.5">

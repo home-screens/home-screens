@@ -2743,6 +2743,10 @@
     },
     "pluginStorePanel": {
       "title": "Plugins",
+      "community": {
+        "label": "Community",
+        "tooltip": "Made by someone in the community. The Home Screens team has not verified it."
+      },
       "dismissErrorAriaLabel": "Dismiss error",
       "tabs": {
         "browse": "Browse",

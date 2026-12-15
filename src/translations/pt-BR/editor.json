@@ -2743,6 +2743,10 @@
     },
     "pluginStorePanel": {
       "title": "Plugins",
+      "community": {
+        "label": "Comunidade",
+        "tooltip": "Criado por alguém da comunidade. A equipe do Home Screens não o revisou."
+      },
       "dismissErrorAriaLabel": "Dispensar erro",
       "tabs": {
         "browse": "Explorar",

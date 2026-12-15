@@ -2743,6 +2743,10 @@
     },
     "pluginStorePanel": {
       "title": "Plugins",
+      "community": {
+        "label": "Community",
+        "tooltip": "Von jemandem aus der Community erstellt. Das Home-Screens-Team hat es nicht geprüft."
+      },
       "dismissErrorAriaLabel": "Fehler ausblenden",
       "tabs": {
         "browse": "Entdecken",

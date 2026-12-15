@@ -2743,6 +2743,10 @@
     },
     "pluginStorePanel": {
       "title": "Plugins",
+      "community": {
+        "label": "Fællesskab",
+        "tooltip": "Lavet af en fra fællesskabet. Home Screens-teamet har ikke gennemgået det."
+      },
       "dismissErrorAriaLabel": "Afvis fejl",
       "tabs": {
         "browse": "Gennemse",
