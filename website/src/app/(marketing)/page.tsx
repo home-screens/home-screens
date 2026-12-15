@@ -7,6 +7,10 @@ import { ModuleShowcase } from '@/components/ModuleShowcase';
 import { FeaturedPlugin } from '@/components/FeaturedPlugin';
 import { FitnessPlugins } from '@/components/FitnessPlugins';
 import { EditorExperience } from '@/components/EditorExperience';
+import { TourSection } from '@/components/TourSection';
+import { TourDialog } from '@/components/TourPlayer';
+import { JsonLd } from '@/components/JsonLd';
+import { TOUR } from '@/lib/tour';
 import { RemoteShowcase } from '@/components/RemoteShowcase';
 import { TemplatesGallery } from '@/components/TemplatesGallery';
 import { getGalleryTemplates } from '@/lib/templates';
@@ -41,12 +45,26 @@ export default function Home() {
         <ModuleShowcase />
         <FeaturedPlugin />
         <FitnessPlugins />
+        <TourSection />
         <EditorExperience />
         <RemoteShowcase />
         <TemplatesGallery templates={getGalleryTemplates()} />
         <HowItWorks />
         <OpenSourceCTA version={version} />
       </main>
+      <TourDialog />
+      <JsonLd
+        schema={{
+          '@context': 'https://schema.org',
+          '@type': 'VideoObject',
+          name: 'Home Screens tour',
+          description: 'A two-minute tour of Home Screens: full-screen weather, the calendar, chores, news and the editor.',
+          thumbnailUrl: `https://homescreens.dev${TOUR.poster}`,
+          contentUrl: `https://homescreens.dev${TOUR.src}`,
+          uploadDate: '2026-12-15',
+          duration: TOUR.duration,
+        }}
+      />
       <Footer />
     </>
   );

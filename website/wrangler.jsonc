@@ -11,7 +11,15 @@
       "custom_domain": true
     }
   ],
+  // Runs before every deploy and stops it when the tour video is not in ./out.
+  "build": {
+    "command": "node scripts/check-tour-video.mjs"
+  },
+  // The Worker runs for /videos/* only, to answer partial requests; see the file.
+  "main": "worker/video-ranges.js",
   "assets": {
-    "directory": "./out"
+    "directory": "./out",
+    "binding": "ASSETS",
+    "run_worker_first": ["/videos/*"]
   }
 }

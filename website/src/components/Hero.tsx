@@ -5,6 +5,7 @@ import { Container } from '@/components/Container';
 import { DashboardShowcase } from '@/components/DashboardShowcase';
 import { GithubIcon } from '@/components/GithubIcon';
 import { Reveal } from '@/components/Reveal';
+import { TourButton } from '@/components/TourPlayer';
 import { MODULE_COUNT } from '@/lib/stats';
 
 const facts = [
@@ -61,6 +62,7 @@ export function Hero({ version }: { version: string }) {
 
             <div className="mt-8 flex flex-wrap items-center gap-4">
               <Button href="/docs/getting-started">Get Started</Button>
+              <TourButton />
               <Button
                 href="https://github.com/home-screens/home-screens"
                 variant="outline"

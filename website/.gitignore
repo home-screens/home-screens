@@ -4,3 +4,5 @@ out/
 node_modules/
 *.tsbuildinfo
 next-env.d.ts
+# The tour video: too big for git. See scripts/check-tour-video.mjs.
+public/videos/
