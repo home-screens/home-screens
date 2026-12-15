@@ -1,7 +1,8 @@
 // @vitest-environment jsdom
 
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { renderHook, act, cleanup } from '@testing-library/react';
+import { Activity } from 'react';
+import { render, renderHook, act, cleanup } from '@testing-library/react';
 import { renderToString } from 'react-dom/server';
 
 vi.mock('@/lib/display-fetch', () => ({
@@ -14,6 +15,7 @@ import {
   useAuthImage,
   useAuthImageState,
   preloadAuthImage,
+  type AuthImageState,
   __resetAuthImageCacheForTests,
 } from '../useAuthImage';
 
@@ -170,6 +172,36 @@ describe('the shared picture cache', () => {
     expect(mockDisplayFetch).toHaveBeenCalledTimes(1);
     expect(URL.createObjectURL).toHaveBeenCalledTimes(1);
     expect(URL.revokeObjectURL).not.toHaveBeenCalled();
+  });
+
+  it('shows a picture that lands between a render and that render\'s claim on it', async () => {
+    // A slideshow asks for the next photo, moves on before it lands (the
+    // download is still out, nobody shows it), then comes back to it: that
+    // slide renders it as still on its way, and the download lands before
+    // the slide's effect claims the picture. Landing told nobody, so the
+    // slide waited, photo missing, until the next slide change.
+    const resolve = deferredResponse();
+    const moved = renderHook(() => useAuthImageState(BG, { holdPrevious: false }));
+    moved.unmount();
+
+    const seen: AuthImageState[] = [];
+    function Slide() {
+      seen.push(useAuthImageState(BG, { holdPrevious: false }));
+      return null;
+    }
+    // A hidden Activity renders the slide and holds back its effects until it
+    // is shown: the gap between a commit and its effects, made as long as the
+    // download needs.
+    const slide = <Slide />;
+    const view = render(<Activity mode="hidden">{slide}</Activity>);
+    await act(async () => {});
+    expect(seen.at(-1)).toEqual({ url: undefined, status: 'loading' });
+
+    await act(async () => { resolve(); });
+    view.rerender(<Activity mode="visible">{slide}</Activity>);
+    await act(async () => {});
+    expect(seen.at(-1)).toEqual({ url: 'blob:mock-1', status: 'ready' });
+    expect(mockDisplayFetch).toHaveBeenCalledTimes(1);
   });
 
   it('shares one download between two hooks showing the same picture', async () => {

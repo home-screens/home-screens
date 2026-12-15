@@ -369,17 +369,28 @@ export function useAuthImageState(src: string | undefined, options?: AuthImageOp
   // The last URL this hook rendered as ready: what `holdPrevious` keeps up.
   const shownRef = useRef<string | undefined>(undefined);
 
-  useEffect(() => {
-    if (!src || !isHubImage(src)) return;
-    const entry = acquire(src, rerender);
-    return () => release(entry, rerender);
-  }, [src]);
+  const hubSrc = src && isHubImage(src) ? src : undefined;
+  const entry = hubSrc ? cache.get(hubSrc) : undefined;
+  // What this render found, for its effect to compare with.
+  const renderedUrl = entry?.url;
+  const renderedFailed = entry?.failed ?? false;
 
-  if (!src || !isHubImage(src)) {
+  useEffect(() => {
+    if (!hubSrc) return;
+    const claimed = acquire(hubSrc, rerender);
+    // A download that landed (or failed) after this render and before this
+    // claim told nobody: the picture had no hook to tell then. Draw again
+    // now, or the picture waits for something else to redraw this hook (a
+    // slideshow's next slide, a whole interval later).
+    if (claimed.url !== renderedUrl || claimed.failed !== renderedFailed) rerender();
+    return () => release(claimed, rerender);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- compared with the render that claimed the picture; a later render of the same src is redrawn by `notify`
+  }, [hubSrc]);
+
+  if (!hubSrc) {
     shownRef.current = undefined;
     return src ? { url: src, status: 'ready' } : { url: undefined, status: 'idle' };
   }
-  const entry = cache.get(src);
   if (entry?.url) {
     entry.lastUsed = Date.now();
     shownRef.current = entry.url;
