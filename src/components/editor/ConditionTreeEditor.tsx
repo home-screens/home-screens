@@ -711,7 +711,8 @@ type ConditionKind = VisibilityCondition['kind'];
 
 /**
  * The pick of a condition's kind. Its names are long in several languages
- * and the panel is narrow, so the chosen one wraps (`WrappingSelect`).
+ * and the panel is narrow, so the chosen one wraps (`WrappingSelect`); four
+ * groups deep even "Uhrzeit" is wider than the box and breaks at a syllable.
  */
 function KindPicker({
   value,

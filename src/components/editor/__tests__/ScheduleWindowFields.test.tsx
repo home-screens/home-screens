@@ -18,7 +18,10 @@ import { I18nProvider } from '@/i18n/provider';
 import ScheduleWindowFields from '../ScheduleWindowFields';
 import type { ModuleSchedule } from '@/types/config';
 
-afterEach(cleanup);
+afterEach(() => {
+  cleanup();
+  vi.restoreAllMocks();
+});
 
 function Wrapper({ children, german = false }: { children: ReactNode; german?: boolean }) {
   return (
@@ -110,7 +113,13 @@ describe('From and Until', () => {
 
   it('draws the kind as words that wrap, and a long one breaks at a syllable', () => {
     // Four groups deep a condition leaves about 70 px: "Sonnenuntergang"
-    // was cut to "Sonnenunte" by the plain select.
+    // was cut to "Sonnenunte" by the plain select. It is about 98 px wide.
+    vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockImplementation(function (this: HTMLElement) {
+      return this.classList.contains('break-words') ? 70 : 0;
+    });
+    vi.spyOn(HTMLElement.prototype, 'offsetWidth', 'get').mockImplementation(function (this: HTMLElement) {
+      return this.dataset.words === 'Sonnenuntergang' ? 98 : 0;
+    });
     renderFields('condition', { startTime: 'sunset', endTime: 'sunrise' }, vi.fn(), true);
     const words = screen.getByTestId('schedule-from-kind-name').querySelector('.break-words')!;
     expect(words.textContent).toBe('Sonnenuntergang');

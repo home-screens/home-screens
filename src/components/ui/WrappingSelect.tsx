@@ -1,6 +1,7 @@
 'use client';
 
 import { ChevronDown } from 'lucide-react';
+import { useElementBox } from '@/hooks/useElementBox';
 
 interface WrappingSelectProps<T extends string> {
   value: T;
@@ -15,14 +16,6 @@ interface WrappingSelectProps<T extends string> {
   'data-testid'?: string;
   /** On the drawn words. */
   nameTestId?: string;
-  /**
-   * Options are single long words ("Sonnenuntergang", "Zonsondergang"): one
-   * too long for the box breaks at a syllable with a hyphen, in the page's
-   * language, rather than at whichever letter reaches the edge. Words under
-   * ten letters still wrap whole, so "Feste Uhrzeit" never becomes "Feste
-   * Uhr-zeit".
-   */
-  hyphenate?: boolean;
 }
 
 /**
@@ -33,6 +26,12 @@ interface WrappingSelectProps<T extends string> {
  * different sentence. The chosen option is drawn as text that wraps, and the
  * real select lies over it, invisible, for the pick itself: the browser's
  * own list, keyboard and screen reader all work as for any other select.
+ *
+ * Words wrap whole. Only where one word is wider than the box ("Uhrzeit"
+ * four groups deep, "Sonnenuntergang") does it break, at a syllable with a
+ * hyphen in the page's language rather than at whichever letter reaches the
+ * edge; while every word fits, nothing is hyphenated, so "Feste Uhrzeit"
+ * never becomes "Feste Uhr-zeit".
  *
  * Use it where a choice's meaning lives in a sentence-long option; a select
  * of short words (days, units) needs none of this.
@@ -46,9 +45,11 @@ export default function WrappingSelect<T extends string>({
   'aria-label': ariaLabel,
   'data-testid': testId,
   nameTestId,
-  hyphenate = false,
 }: WrappingSelectProps<T>) {
   const chosen = options.find((option) => option.value === value)?.label ?? '';
+  const [roomRef, room] = useElementBox<HTMLSpanElement>();
+  const [widestRef, widest] = useElementBox<HTMLSpanElement>('border');
+  const hyphenate = room.width > 0 && widest.width > room.width;
   // Spans, not divs: it often sits inside a <label> beside its caption.
   return (
     <span className={`relative block min-w-0 ${className ?? ''}`}>
@@ -68,8 +69,14 @@ export default function WrappingSelect<T extends string>({
         data-testid={nameTestId}
         className={`${boxClassName} pointer-events-none flex items-center gap-1 peer-focus:border-hs-accent`}
       >
-        <span className={`min-w-0 flex-1 break-words ${hyphenate ? 'hyphens-auto [hyphenate-limit-chars:10_4_4]' : ''}`}>{chosen}</span>
+        <span ref={roomRef} className={`min-w-0 flex-1 break-words ${hyphenate ? 'hyphens-auto' : ''}`}>{chosen}</span>
         <ChevronDown size={12} className="shrink-0 text-hs-text-faint" />
+        {/* The chosen words at their narrowest, out of sight in a box with no
+            size: as wide as the longest word. Written by CSS from an
+            attribute, so the box's own text stays the chosen option alone. */}
+        <span className="invisible absolute left-0 top-0 h-0 w-0 overflow-hidden">
+          <span ref={widestRef} data-words={chosen} className="block w-min whitespace-normal hyphens-manual before:content-[attr(data-words)]" />
+        </span>
       </span>
     </span>
   );

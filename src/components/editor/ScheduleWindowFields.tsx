@@ -167,7 +167,6 @@ export default function ScheduleWindowFields({
           aria-label={t('scheduleEditor.sun.kindLabel', { end: label })}
           data-testid={testId}
           nameTestId={`${testId}-name`}
-          hyphenate
         />
         {kind === 'set' && (
           <input
