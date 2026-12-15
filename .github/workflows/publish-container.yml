@@ -191,3 +191,27 @@ jobs:
             echo
             for tag in ${TAGS}; do echo "- \`${IMAGE}:${tag}\`"; done
           } >> "$GITHUB_STEP_SUMMARY"
+
+      # GitHub makes a new package private and offers nothing a workflow can
+      # call to change that: Public is a one-time switch on the package's
+      # settings page, and it stays public from then on. So the job asks the
+      # registry the way a household's computer would, with no sign-in, and
+      # fails while the answer is no. The image is already pushed by then, so
+      # flipping the switch is the whole repair; nothing needs to run again.
+      - name: Check anyone can pull it
+        env:
+          TAGS: ${{ steps.tags.outputs.tags }}
+          SETTINGS: ${{ github.server_url }}/orgs/${{ github.repository_owner }}/packages/container/${{ github.event.repository.name }}/settings
+        run: |
+          first="${TAGS%% *}"
+          name="${IMAGE#ghcr.io/}"
+          token="$(curl -fsS "https://ghcr.io/token?scope=repository:${name}:pull" | jq -r '.token // empty' || true)"
+          status="$(curl -sS -o /dev/null -w '%{http_code}' \
+            -H "Authorization: Bearer ${token}" \
+            -H 'Accept: application/vnd.oci.image.index.v1+json' \
+            "https://ghcr.io/v2/${name}/manifests/${first}")"
+          if [ "${status}" != "200" ]; then
+            echo "::error::${IMAGE}:${first} was published but cannot be pulled without signing in (the registry answered ${status}). Set the package to Public once, under Danger Zone at ${SETTINGS}"
+            exit 1
+          fi
+          echo "Anyone can pull ${IMAGE}:${first}"

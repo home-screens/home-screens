@@ -80,7 +80,7 @@ jobs:
           node -p "'package.json version: ' + require('./package.json').version"
 
       # HS_STANDALONE is what makes next.config.mjs emit .next/standalone;
-      # every other build of this tree (release.sh, a Pi, a laptop) serves
+      # every other build of this tree (CI and E2E, a Pi, a laptop) serves
       # with `next start` and never needs the copy.
       - run: npm run build
         env:

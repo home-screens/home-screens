@@ -46,9 +46,29 @@ jobs:
     with:
       version: ${{ github.event_name == 'workflow_dispatch' && inputs.version || github.ref_name }}
 
+  # Nothing is published until the release commit's own CI run has passed.
+  # release.sh would not tag unless CI and E2E were green for the commit under
+  # it, and the release commit adds only the version and the notes, so this
+  # is the last check. The tarball builds meanwhile.
+  ci:
+    name: Require green CI
+    if: ${{ startsWith(github.ref, 'refs/tags/') && !contains(github.ref_name, '-dev.') }}
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Wait for CI on the release commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: bash scripts/dev/require-green-run.sh ci.yml "$(git rev-parse HEAD)" 45
+
   publish:
     name: Publish release
-    needs: build
+    needs: [build, ci]
     if: ${{ startsWith(github.ref, 'refs/tags/') && !contains(github.ref_name, '-dev.') }}
     runs-on: ubuntu-24.04
     steps:
@@ -97,13 +117,14 @@ jobs:
 
   image:
     name: Build Pi image
-    needs: [build, publish]
-    # `always()` so a rebuild still runs with the build and publish jobs
-    # skipped. Guard on both results explicitly: a genuinely failed build
-    # must not be imaged, and a failed release publish must not spend two
-    # hours producing an image, and a checklist telling someone to promote
-    # it, for a release that does not exist.
-    if: ${{ always() && (needs.build.result == 'success' || needs.build.result == 'skipped') && (needs.publish.result == 'success' || needs.publish.result == 'skipped') && !contains(github.ref_name, '-dev.') }}
+    needs: [build, ci, publish]
+    # `always()` so a rebuild still runs with the build, CI and publish jobs
+    # skipped. Guard on every result explicitly: a genuinely failed build
+    # must not be imaged, and a red CI run or a failed release publish must
+    # not spend two hours producing an image for a release that does not
+    # exist. A red CI run leaves publish skipped, not failed, so the CI
+    # result is checked on its own.
+    if: ${{ always() && (needs.build.result == 'success' || needs.build.result == 'skipped') && (needs.ci.result == 'success' || needs.ci.result == 'skipped') && (needs.publish.result == 'success' || needs.publish.result == 'skipped') && !contains(github.ref_name, '-dev.') }}
     runs-on: ubuntu-24.04-arm
     timeout-minutes: 120
     steps:
@@ -180,13 +201,8 @@ jobs:
             --tarball "${TARBALL}" \
             --tarball-sha256 "${SHA}"
 
-      # The image is held here, not attached to the release. A green build
-      # proves the filesystem, not the device: two images shipped with a kiosk
-      # that never started and a sudo grant that was missing, and every finalize
-      # check had passed. Publication is the promote-image workflow, run by a
-      # person after the checklist in the job summary passes on real hardware,
-      # against this exact artifact. 30 days is long enough to test and short
-      # enough that an untested image cannot linger and get promoted by mistake.
+      # Kept on the run as well as on the release: a manual run has no release
+      # to attach to, and this is where its image is picked up.
       - name: Upload image artifact
         uses: actions/upload-artifact@v4
         with:
@@ -197,15 +213,39 @@ jobs:
           retention-days: 30
           if-no-files-found: error
 
-      - name: Publish the acceptance checklist
+      # A release gets its image as soon as it is built, with nobody in
+      # between. The publish job has already made the release by now.
+      - name: Attach image to the release
+        id: attach
+        if: ${{ startsWith(github.ref, 'refs/tags/') && (inputs.rebuild_from_tag || '') == '' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release upload "${GITHUB_REF_NAME}" \
+            image-creation/out/*.img.xz \
+            image-creation/out/*.img.xz.sha256 \
+            --repo "${{ github.repository }}" --clobber
+
+      # A green build proves the filesystem, not the device: two images shipped
+      # with a kiosk that never started and a sudo grant that was missing, and
+      # every finalize check had passed. Nothing waits on this list any more,
+      # so it is the reminder to try the image on a real Pi after it is out.
+      - name: List what to try on a real Pi
         if: ${{ (inputs.rebuild_from_tag || '') == '' }}
         env:
           VERSION: ${{ steps.version.outputs.version }}
+          ATTACHED: ${{ steps.attach.outcome == 'success' }}
         run: |
           {
-            echo "## Pi image built, not published"
-            echo
-            echo "Download the \`pi-image\` artifact from this run, flash it, and run every line below on a real Pi with a screen attached. Then publish it with the **Promote Pi image** workflow using run id \`${GITHUB_RUN_ID}\` and tag \`${VERSION}\`."
+            if [ "${ATTACHED}" = "true" ]; then
+              echo "## Pi image published to ${VERSION}"
+              echo
+              echo "The image is on the release now. Flash it and run every line below on a real Pi with a screen attached. If one fails, fix it and put a new image on the release with \`rebuild_from_tag\` and \`attach\`."
+            else
+              echo "## Pi image built"
+              echo
+              echo "This run has no release, so the image is only the \`pi-image\` artifact on this run. Flash it and run every line below on a real Pi with a screen attached."
+            fi
             echo
             echo "- [ ] First boot reaches the kiosk on HDMI (no black screen, no login prompt)"
             echo "- [ ] Second boot: nothing re-runs, the wall comes back on its own"
@@ -217,11 +257,10 @@ jobs:
             echo "- [ ] Pull power during the install step of an update; the wall comes back on the next boot"
           } >> "$GITHUB_STEP_SUMMARY"
 
-      # A rebuild may attach directly with `attach`, because its payload is a
-      # release that already shipped and the operator asked for it by name.
-      # --clobber because the whole point is replacing an image that shipped
-      # broken. Leave `attach` off to run the checklist first and promote
-      # through the promote-image workflow like any other build.
+      # A rebuild attaches only when asked with `attach`, to the release named
+      # in `rebuild_from_tag`. --clobber because the whole point is replacing
+      # an image that shipped broken. Leave `attach` off to try the rebuilt
+      # image from the run's artifact first.
       - name: Attach rebuilt image to its release
         if: ${{ (inputs.rebuild_from_tag || '') != '' && inputs.attach }}
         env:

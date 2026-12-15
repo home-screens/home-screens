@@ -59,22 +59,22 @@ Output lands in `image-creation/out/` as `home-screens-<version>.img.xz` plus a 
 
 ### Publishing an image
 
+The release workflow attaches the image to its release as soon as it is built, so
+a tagged release (a beta and a release candidate included) has its `.img.xz` and
+checksum without anyone stepping in. The image is also kept as the `pi-image`
+artifact on the run for 30 days, which is the only place a manual run's image lands.
+
 A green build proves the filesystem, not the device: two images shipped with every
 finalize check passing, one with a kiosk that never started and one with no sudo
-grant. So the release workflow never attaches an image to a release. It keeps the
-image as the `pi-image` artifact for 30 days and prints an acceptance checklist in
-the job summary.
+grant. So the job summary lists what to try on a real Pi with a screen once the
+image is out: first and second boot, WiFi from the editor, from `wifi.txt` and typed
+into Raspberry Pi Imager, a settings save across reboot, SSH and `sudo -k -n true`,
+an update to the previous release and back, and a power pull during an update.
 
-1. Download the artifact from the release run, flash it, and run the checklist on a
-   real Pi with a screen: first and second boot, WiFi from the editor, from
-   `wifi.txt` and typed into Raspberry Pi Imager, a settings save across reboot, SSH and `sudo -k -n true`, an update
-   to the previous release and back, and a power pull during an update.
-2. Run the **Promote Pi image** workflow with that run's id and the release tag, and
-   tick the checklist box. It downloads the exact artifact you tested, checks the
-   checksum and that the filename matches the tag, and attaches it to the release.
-
-`rebuild_from_tag` with `attach` still attaches directly, for re-cutting an image
-that already shipped; leave `attach` off to go through the checklist instead.
+If the image turns out broken, fix the stage scripts and run the Release workflow
+by hand with `rebuild_from_tag` and `attach`: it re-cuts the image from the
+release's own tarball and replaces the one on the release. Leave `attach` off to
+try the rebuilt image from the run's artifact first.
 
 ### Bumping the base OS
 

@@ -8,7 +8,7 @@ const projectRoot = dirname(fileURLToPath(import.meta.url));
 /** @type {import("next").NextConfig} */
 const nextConfig = {
   // Standalone output only where something ships it: the tarball workflow
-  // and the Dockerfile set HS_STANDALONE=1. Everywhere else (release.sh,
+  // and the Dockerfile set HS_STANDALONE=1. Everywhere else (CI and E2E,
   // deploy.sh, the git-path upgrade and start-display.sh on a Pi, a plain
   // `npm run build`) the tree is served with `next start`, and the
   // standalone copy was pure cost: Turbopack's tracer cannot fold the

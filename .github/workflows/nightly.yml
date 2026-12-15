@@ -62,25 +62,12 @@ jobs:
 
       # A late scheduled start can land while CI for a fresh push is still
       # running (or not yet queued), so that run is waited on for up to 30
-      # minutes rather than failing the nightly. CI takes about 6.
+      # minutes rather than failing the nightly. CI takes about 13.
       - name: Require a green CI run for this commit
         env:
           GH_TOKEN: ${{ github.token }}
-        run: |
-          SHA="$(git rev-parse HEAD)"
-          ci_runs() {
-            gh run list --repo "${{ github.repository }}" --workflow ci.yml \
-              --branch main --commit "${SHA}" --json conclusion,status --jq "$1"
-          }
-          for _ in $(seq 60); do
-            [ "$(ci_runs '.[0].status // ""')" = "completed" ] && break
-            sleep 30
-          done
-          CONCLUSION="$(ci_runs 'map(select(.status == "completed")) | .[0].conclusion // ""')"
-          if [ "${CONCLUSION}" != "success" ]; then
-            echo "::error::CI for ${SHA} on main is '${CONCLUSION:-not finished}', not success. No nightly from a red main."
-            exit 1
-          fi
+          GH_REPO: ${{ github.repository }}
+        run: bash scripts/dev/require-green-run.sh ci.yml "$(git rev-parse HEAD)" 30
 
       - name: Decide version
         id: decide

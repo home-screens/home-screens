@@ -2,7 +2,8 @@
 set -euo pipefail
 
 # Release a new version: bumps package.json, generates release notes,
-# commits, tags, and pushes.
+# commits, tags, and pushes. Refuses unless GitHub's CI and E2E runs passed
+# for the commit being released.
 #
 # Usage:
 #   ./scripts/release.sh patch       # 0.3.0 → 0.3.1
@@ -40,46 +41,6 @@ if [[ -z "$BUMP" || ! "$BUMP" =~ ^(patch|minor|major|prepatch|preminor|premajor|
   exit 1
 fi
 
-# Ensure working tree is clean
-if ! git diff --quiet || ! git diff --cached --quiet; then
-  echo "Error: uncommitted changes. Commit or stash first."
-  exit 1
-fi
-
-# Run lint and tests alongside the typecheck and then the production build; abort if any fail
-echo "Running pre-release checks..."
-# Each check runs in its own subshell that exits with the check's status, not
-# sed's: macOS bash 3.2 forgets a background pipeline's pipefail status once the
-# job is reaped, and `wait` on the bare pipeline then reports sed's 0.
-FAILED=""
-( npm run lint     2>&1 | sed 's/^/  [lint] /';  exit "${PIPESTATUS[0]}" ) &  PID_LINT=$!
-( npm test         2>&1 | sed 's/^/  [test] /';  exit "${PIPESTATUS[0]}" ) &  PID_TEST=$!
-( npx tsc --noEmit 2>&1 | sed 's/^/  [types] /'; exit "${PIPESTATUS[0]}" ) &  PID_TYPES=$!
-
-# The build starts only once the type check is done: tsconfig includes
-# .next/types, which next build deletes and rewrites as it starts, and tsc
-# fails with TS6053 when a file it already listed disappears before it reads it.
-wait $PID_TYPES || FAILED="$FAILED types"
-( npm run build    2>&1 | sed 's/^/  [build] /'; exit "${PIPESTATUS[0]}" ) &  PID_BUILD=$!
-
-wait $PID_LINT  || FAILED="$FAILED lint"
-wait $PID_TEST  || FAILED="$FAILED test"
-wait $PID_BUILD || FAILED="$FAILED build"
-
-if [[ -n "$FAILED" ]]; then
-  echo "Pre-release checks failed:$FAILED"
-  echo "Look for the lines prefixed with$(printf ' [%s]' $FAILED) above, or rerun that check on its own."
-  exit 1
-fi
-
-# E2E suite runs against the build we just produced
-echo "Running E2E suite..."
-if ! npm run test:e2e 2>&1 | sed 's/^/  [e2e] /'; then
-  echo "E2E tests failed. Fix the failures above before releasing."
-  exit 1
-fi
-echo "All checks passed."
-
 # Pre-release bumps carry the channel id (e.g., 0.4.0-rc.0 or 0.4.0-beta.0)
 PRE_ARGS=()
 if [[ "$BUMP" == pre* ]]; then
@@ -88,6 +49,58 @@ elif [[ "$PREID" != "rc" ]]; then
   echo "Error: --beta only applies to a pre* bump."
   exit 1
 fi
+
+# Ensure working tree is clean
+if ! git diff --quiet || ! git diff --cached --quiet; then
+  echo "Error: uncommitted changes. Commit or stash first."
+  exit 1
+fi
+
+BRANCH=$(git rev-parse --abbrev-ref HEAD)
+if [ "$BRANCH" != "main" ]; then
+  echo "Error: releases are cut from main (this is '$BRANCH'). CI and E2E vouch only for commits on main."
+  exit 1
+fi
+
+if ! command -v gh &>/dev/null || ! gh auth status &>/dev/null; then
+  echo "Error: the GitHub CLI (gh) must be installed and signed in. The release is checked against GitHub's CI and E2E runs."
+  exit 1
+fi
+
+# GitHub's runs are the gate, not a local copy of them: Linux with the Node in
+# .node-version, three time zones, the shell tests, the secret scan, the
+# website build and the wall in Chromium 85 run only there. So the commit
+# being released must be on GitHub with green CI and E2E. E2E starts by itself
+# only nightly and for pull requests, so a commit pushed since the last
+# nightly gets a run started here. The release commit on top changes only the
+# version and the notes, and the Release workflow waits for its own CI run
+# before it publishes anything.
+git fetch --quiet origin main
+SHA=$(git rev-parse HEAD)
+if [ "$SHA" != "$(git rev-parse origin/main)" ]; then
+  echo "Error: HEAD is not what origin/main has. Push (or pull) first, so CI and E2E run on what is being released."
+  exit 1
+fi
+
+echo "Checking CI and E2E on GitHub for ${SHA:0:8}..."
+# Each check runs in its own subshell that exits with the check's status, not
+# sed's: macOS bash 3.2 forgets a background pipeline's pipefail status once the
+# job is reaped, and `wait` on the bare pipeline then reports sed's 0.
+# A script's background jobs ignore Ctrl-C, so the trap takes them down too.
+trap 'kill 0' INT
+FAILED=""
+( bash scripts/dev/require-green-run.sh ci.yml "$SHA" 30 2>&1 | sed 's/^/  [ci] /'; exit "${PIPESTATUS[0]}" ) &  PID_CI=$!
+( bash scripts/dev/require-green-run.sh --start-if-none e2e.yml "$SHA" 60 2>&1 | sed 's/^/  [e2e] /'; exit "${PIPESTATUS[0]}" ) &  PID_E2E=$!
+wait $PID_CI  || FAILED="$FAILED CI"
+wait $PID_E2E || FAILED="$FAILED E2E"
+trap - INT
+
+if [[ -n "$FAILED" ]]; then
+  FAILED="${FAILED# }"
+  echo "Not released: ${FAILED// / and } did not pass for ${SHA:0:8}. The lines above say why."
+  exit 1
+fi
+echo "All checks passed."
 
 # Bump version in package.json without committing or tagging
 npm version "$BUMP" --no-git-tag-version ${PRE_ARGS[@]+"${PRE_ARGS[@]}"}
@@ -167,12 +180,6 @@ git tag -a "v${NEXT_VERSION}" -m "release v${NEXT_VERSION}"
 
 TAG="v${NEXT_VERSION}"
 
-BRANCH=$(git rev-parse --abbrev-ref HEAD)
-if [ "$BRANCH" = "HEAD" ]; then
-  echo "Error: detached HEAD; check out a branch before releasing."
-  exit 1
-fi
-
 if $NO_PUSH; then
   echo ""
   echo "Created ${TAG} (not pushed)."
@@ -191,8 +198,9 @@ else
     echo "Released ${TAG}."
     echo ""
     echo "  Devices on the stable update channel will see this release in the"
-    echo "  editor's Updates page once GitHub Actions finishes building the"
-    echo "  release tarball (a few minutes). Upgrade from there."
+    echo "  editor's Updates page once the release commit's CI run passes and"
+    echo "  GitHub Actions publishes the tarball (about a quarter of an hour)."
+    echo "  Upgrade from there."
     echo ""
     echo "  For a workstation/dev SSH push (not the production path):"
     echo "    ./scripts/deploy.sh"

@@ -3,16 +3,16 @@ name: E2E
 on:
   # The suite is too heavy for every push to main (8 shards, full
   # production build per shard), so it runs on PRs, nightly against main,
-  # and at release time instead of on direct pushes.
+  # and on demand. A release needs no run of its own: release.sh will not
+  # tag a commit without a green run here, and the release commit adds
+  # only the version and the notes.
   schedule:
     - cron: '17 2 * * *' # 2:17am Central, an hour after the nightly build
       timezone: America/Chicago
-  # Runs alongside the Release workflow when a version tag is pushed.
-  push:
-    tags: ['v*']
   pull_request:
     branches: [main]
-  # Manual runs for pre-merge confidence on demand.
+  # Manual runs, including the one release.sh starts for a commit pushed
+  # since the last nightly.
   workflow_dispatch:
 
 concurrency:

@@ -29,7 +29,7 @@ export default defineConfig({
     // The shell-script tests run real bash against stub commands written fresh
     // into a temp folder per test. Each new executable is scanned by macOS on
     // its first run, so a test that takes 1-3s alone ran past the 5s default
-    // while release.sh ran lint, types and the production build beside it.
+    // with lint, types and the production build running beside it.
     // They get the time their own spawn timeouts already allow; unit tests
     // keep the default, so a slow one still shows up.
     projects: [
