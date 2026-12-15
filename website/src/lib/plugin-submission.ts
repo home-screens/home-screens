@@ -155,7 +155,8 @@ export interface ReleaseInfo {
   tag: string
   publishedAt: string | null
   htmlUrl: string
-  asset: { name: string; size: number; url: string } | null
+  /** `sha256` is GitHub's own digest of the file, null for a release old enough to have none. */
+  asset: { name: string; size: number; url: string; sha256: string | null } | null
 }
 
 /** The manifest fields the checks read; everything else is passed through the schema. */
@@ -187,7 +188,7 @@ export interface SubmissionFacts {
   listedIds: string[]
   /** The newest Home Screens release, so a manifest cannot ask for a version nobody has. */
   currentAppVersion: string
-  /** What the author pasted. */
+  /** What the author pasted, asked for only when GitHub has no digest for the file. */
   sha256: string
 }
 
@@ -204,6 +205,34 @@ export const SHA256_RE = /^[a-f0-9]{64}$/
 
 export function normalizeSha256(input: string): string {
   return input.trim().toLowerCase().replace(/^sha256[:\s]+/, '').split(/\s+/)[0] ?? ''
+}
+
+/** GitHub's digest of the release file, or null when it has none to give. */
+export function releaseDigest(facts: Pick<SubmissionFacts, 'release'>): string | null {
+  const digest = normalizeSha256(facts.release?.asset?.sha256 ?? '')
+  return SHA256_RE.test(digest) ? digest : null
+}
+
+/**
+ * The hash the entry carries. GitHub's digest wins whenever there is one: a
+ * hash typed by hand can belong to an older build of the same file name.
+ */
+export function submissionSha256(facts: Pick<SubmissionFacts, 'release' | 'sha256'>): string {
+  return releaseDigest(facts) ?? normalizeSha256(facts.sha256)
+}
+
+/** The author placeholder the plugin template ships with. */
+const TEMPLATE_AUTHOR = 'your-github-username'
+
+/**
+ * Who the entry names as author: the manifest's own word, unless it is
+ * empty, the template's placeholder or the plugin's id repeated, none of
+ * which is a person. Then it is whoever owns the repo.
+ */
+export function entryAuthor(manifest: ManifestLike, repo: RepoRef): string {
+  const author = manifest.author?.trim() ?? ''
+  if (!author || author === TEMPLATE_AUTHOR || author === manifest.id) return repo.owner
+  return author
 }
 
 /** "v1.2.3" and "1.2.3" both mean 1.2.3, the same rule as the app's `src/lib/update-policy.ts`. */
@@ -314,15 +343,22 @@ export function buildChecks(facts: SubmissionFacts): CheckRow[] {
   }
 
   // Hash
-  const sha = normalizeSha256(facts.sha256)
+  const sha = submissionSha256(facts)
   if (!release?.asset) {
     // Nothing to hash yet; the release row already says so.
+  } else if (releaseDigest(facts)) {
+    rows.push({
+      key: 'sha256',
+      status: 'ok',
+      title: 'SHA-256 read from the release',
+      detail: `${sha.slice(0, 4)}…${sha.slice(-4)} · checked against the download during review`,
+    })
   } else if (!sha) {
     rows.push({
       key: 'sha256',
       status: 'bad',
       title: 'Paste the SHA-256 of the download',
-      detail: `GitHub does not let a web page read release files, so run shasum -a 256 ${TARBALL_NAME} and paste the result below. The registry refuses an entry without it.`,
+      detail: `GitHub has no hash on record for this release, so run shasum -a 256 ${TARBALL_NAME} and paste the result below. The registry refuses an entry without it.`,
     })
   } else if (!SHA256_RE.test(sha)) {
     rows.push({
@@ -454,13 +490,13 @@ export function parseTags(input: string): string[] {
 export function buildEntry(facts: SubmissionFacts, overrides: EntryOverrides): RegistryPlugin | null {
   const { manifest, release, repo } = facts
   if (!manifest || facts.manifestErrors.length > 0 || !release?.asset || !manifest.id || !manifest.name) return null
-  const sha = normalizeSha256(facts.sha256)
+  const sha = submissionSha256(facts)
   const permissions = declaredPermissions(manifest)
   return {
     id: manifest.id,
     name: manifest.name,
     description: overrides.description.trim() || manifest.description || '',
-    author: manifest.author || repo.owner,
+    author: entryAuthor(manifest, repo),
     repo: `${repo.owner}/${repo.repo}`,
     license: facts.repoInfo?.license ?? manifest.license ?? 'UNLICENSED',
     category: manifest.category ?? '',

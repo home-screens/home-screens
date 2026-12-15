@@ -4,12 +4,15 @@ import {
   buildChecks,
   buildEntry,
   checksPass,
+  entryAuthor,
   impliedPermissions,
   normalizeSha256,
   parseRepoUrl,
   parseTags,
+  releaseDigest,
   submissionIssueUrl,
   submissionReadiness,
+  submissionSha256,
   validateSchema,
   type ManifestLike,
   type SubmissionFacts,
@@ -105,7 +108,7 @@ function facts(overrides: Partial<SubmissionFacts> = {}): SubmissionFacts {
       tag: 'v1.0.0',
       publishedAt: '2026-09-29T10:00:00Z',
       htmlUrl: 'https://github.com/mara-dev/home-screens-plugin-transit/releases/tag/v1.0.0',
-      asset: { name: 'plugin.tar.gz', size: 188_416, url: 'https://github.com/mara-dev/home-screens-plugin-transit/releases/download/v1.0.0/plugin.tar.gz' },
+      asset: { name: 'plugin.tar.gz', size: 188_416, url: 'https://github.com/mara-dev/home-screens-plugin-transit/releases/download/v1.0.0/plugin.tar.gz', sha256: null },
     },
     listedIds: ['garmin', 'strava'],
     currentAppVersion: '1.13.0',
@@ -218,6 +221,47 @@ describe('buildEntry', () => {
     expect(url.searchParams.get('title')).toBe('Add Transit Departures v1.0.0')
     expect(url.searchParams.get('repo')).toBe('mara-dev/home-screens-plugin-transit')
     expect(JSON.parse(url.searchParams.get('entry')!)).toEqual(entry)
+  })
+})
+
+describe('the hash GitHub reports', () => {
+  const digest = 'a100'.repeat(16)
+  const withDigest = (sha256: string) => {
+    const base = facts({ sha256 })
+    return { ...base, release: { ...base.release!, asset: { ...base.release!.asset!, sha256: `sha256:${digest}` } } }
+  }
+
+  it('fills the entry in with nothing pasted', () => {
+    const f = withDigest('')
+    expect(statuses(f).sha256).toBe('ok')
+    expect(submissionReadiness(buildChecks(f))).toBe('ready')
+    expect(buildEntry(f, { description: '', tags: [] })!.versions[0].sha256).toBe(digest)
+  })
+
+  it('wins over a hash typed for an older build', () => {
+    const f = withDigest('9f3a'.repeat(16))
+    expect(submissionSha256(f)).toBe(digest)
+    expect(buildEntry(f, { description: '', tags: [] })!.versions[0].sha256).toBe(digest)
+  })
+
+  it('is left for the author to paste when the release has none', () => {
+    expect(releaseDigest(facts())).toBeNull()
+    expect(submissionSha256(facts())).toBe('9f3a'.repeat(16))
+  })
+})
+
+describe('entryAuthor', () => {
+  const repo = { owner: 'mara-dev', repo: 'home-screens-plugin-transit' }
+
+  it('keeps a name the manifest gives', () => {
+    expect(entryAuthor({ ...manifest, author: 'Mara' }, repo)).toBe('Mara')
+  })
+
+  it('names the repo owner when the manifest names nobody', () => {
+    expect(entryAuthor({ ...manifest, author: undefined }, repo)).toBe('mara-dev')
+    expect(entryAuthor({ ...manifest, author: '  ' }, repo)).toBe('mara-dev')
+    expect(entryAuthor({ ...manifest, author: 'your-github-username' }, repo)).toBe('mara-dev')
+    expect(entryAuthor({ ...manifest, author: 'transit-departures' }, repo)).toBe('mara-dev')
   })
 })
 

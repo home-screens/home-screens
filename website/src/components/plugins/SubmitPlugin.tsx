@@ -19,6 +19,7 @@ import {
   entryJson,
   parseRepoUrl,
   parseTags,
+  releaseDigest,
   submissionIssueUrl,
   submissionReadiness,
   TARBALL_NAME,
@@ -35,8 +36,9 @@ import {
 /**
  * /plugins/submit, running entirely in the browser. GitHub's API and raw
  * file host both answer unauthenticated cross-origin reads, so the page can
- * look at a public repo without a backend. Release downloads do not, which
- * is why the author pastes the hash. The hand-off is a prefilled issue in
+ * look at a public repo without a backend. Release downloads do not, so the
+ * hash is the digest GitHub reports for the file, and the author pastes one
+ * only for a release with no digest. The hand-off is a prefilled issue in
  * the registry repo that a workflow there turns into a pull request.
  */
 type Step = 'repo' | 'check' | 'open'
@@ -110,14 +112,16 @@ async function gather(repo: RepoRef): Promise<Gathered> {
       tag_name: string
       published_at: string | null
       html_url: string
-      assets?: Array<{ name: string; size: number; browser_download_url: string }>
+      assets?: Array<{ name: string; size: number; browser_download_url: string; digest?: string | null }>
     }
     const asset = rel.assets?.find((a) => a.name === TARBALL_NAME) ?? null
     release = {
       tag: rel.tag_name,
       publishedAt: rel.published_at,
       htmlUrl: rel.html_url,
-      asset: asset ? { name: asset.name, size: asset.size, url: asset.browser_download_url } : null,
+      asset: asset
+        ? { name: asset.name, size: asset.size, url: asset.browser_download_url, sha256: asset.digest ?? null }
+        : null,
     }
   }
 
@@ -264,7 +268,7 @@ export function SubmitPlugin({ currentAppVersion }: { currentAppVersion: string 
         </div>
       )}
 
-      {gathered?.release?.asset && (
+      {gathered?.release?.asset && !releaseDigest(gathered) && (
         <Field
           label={`SHA-256 of ${TARBALL_NAME}`}
           hint={
@@ -305,7 +309,18 @@ export function SubmitPlugin({ currentAppVersion }: { currentAppVersion: string 
               className="w-full resize-y rounded-lg border border-[#333] bg-[#161616] px-3.5 py-2.5 text-[15px] leading-[22px] text-white outline-none focus:border-cyan-400/50"
             />
           </Field>
-          <Field label="Tags" hint="Comma separated. These are what search matches on.">
+          <Field
+            label="Tags"
+            hint={
+              parseTags(tagsInput).length === 0 ? (
+                <span className="text-amber-300">
+                  No tags yet. Search matches on these, so add a few, separated by commas.
+                </span>
+              ) : (
+                'Comma separated. These are what search matches on.'
+              )
+            }
+          >
             <input
               type="text"
               value={tagsInput}
