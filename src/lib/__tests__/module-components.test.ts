@@ -14,6 +14,14 @@ import type { PluginManifest } from '@/types/plugins';
  * into later ones).
  */
 
+// Next gives the app's client code next/dynamic's app-router build (an alias
+// for the app folder); without this, vitest would load the pages-router one,
+// which is not what draws a module on the wall.
+vi.mock('next/dynamic', async () => {
+  const appDynamic = await vi.importActual<{ default?: unknown }>('next/dist/shared/lib/app-dynamic');
+  return { default: appDynamic.default ?? appDynamic };
+});
+
 let getModuleComponent: typeof import('@/lib/module-components').getModuleComponent;
 let usePluginStore: typeof import('@/stores/plugin-store').usePluginStore;
 
@@ -117,5 +125,45 @@ describe('getModuleComponent', () => {
     const resolved = getModuleComponent('weather');
     expect(resolved).not.toBe(FakeComponent);
     expect(resolved).toBeTruthy();
+  });
+});
+
+describe('loadScreenCode', () => {
+  const mod = (type: string, extra: Record<string, unknown> = {}) => ({ type, ...extra }) as unknown as import('@/types/config').ModuleInstance;
+
+  it('reaches the code of every built-in type through the component that draws it', async () => {
+    // loadScreenCode starts the same lazy component React draws, found inside
+    // next/dynamic's wrapper. A Next.js that wraps it differently would leave
+    // every screen change waiting inside its transition again.
+    const { loadScreenCode, BUILTIN_COMPONENT_TYPES } = await import('@/lib/module-components');
+    const asked = BUILTIN_COMPONENT_TYPES.map((type) => [type, loadScreenCode({ modules: [mod(type)] })] as const);
+    expect(asked.filter(([, arriving]) => !(arriving instanceof Promise)).map(([type]) => type)).toEqual([]);
+    expect(await Promise.all(asked.map(([, arriving]) => arriving))).toEqual(asked.map(() => true));
+    // React draws each of them at once now.
+    expect(loadScreenCode({ modules: BUILTIN_COMPONENT_TYPES.map((type) => mod(type)) })).toBeNull();
+  }, 60_000);
+
+  it('answers at once for a screen with nothing to fetch', async () => {
+    const { loadScreenCode } = await import('@/lib/module-components');
+    expect(loadScreenCode({ modules: [] })).toBeNull();
+    // Plugins, modules shown on every screen, background providers and switched-off modules are not asked for.
+    expect(loadScreenCode({ modules: [
+      mod('plugin:anything'),
+      mod('clock', { showOnEveryScreen: true }),
+      mod('clock', { backgroundProvider: true }),
+      mod('clock', { enabled: false }),
+    ] })).toBeNull();
+  });
+
+  it('waits for the code once, then answers at once', async () => {
+    const { loadScreenCode } = await import('@/lib/module-components');
+    const screen = { modules: [mod('text'), mod('text')] };
+    const arriving = loadScreenCode(screen);
+    const askedAgain = loadScreenCode(screen);
+    expect(arriving).toBeInstanceOf(Promise);
+    expect(askedAgain).toBeInstanceOf(Promise);
+    await expect(arriving).resolves.toBe(true);
+    await expect(askedAgain).resolves.toBe(true);
+    expect(loadScreenCode(screen)).toBeNull();
   });
 });

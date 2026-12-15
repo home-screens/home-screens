@@ -1,6 +1,7 @@
 import dynamic from 'next/dynamic';
 import type { ComponentType } from 'react';
-import type { BuiltinModuleType, ModuleType } from '@/types/config';
+import type { BuiltinModuleType, ModuleType, Screen } from '@/types/config';
+import { isModuleEnabled } from '@/lib/schedule';
 import { usePluginStore } from '@/stores/plugin-store';
 
 // Module components have heterogeneous props (each module has its own config
@@ -76,3 +77,100 @@ export function getModuleComponent(type: ModuleType): ComponentType<Record<strin
   return undefined;
 }
 
+/**
+ * React's lazy component inside a module's `dynamic()` wrapper, found once
+ * per type. next/dynamic's wrapper is a plain function, no hooks, that
+ * returns `<Lazy {...props} />` (inside fragments); calling it outside a
+ * render hands back that element. `module-components.test.ts` checks this for
+ * every built-in type, so a Next.js that builds the wrapper differently fails
+ * there rather than on a wall.
+ *
+ * Why not import the module's file a second time instead: the bundler gives
+ * each `import()` written in the source its own set of files, so the code
+ * fetched that way was not the code the screen then drew, and the screen
+ * still waited for its own. And `dynamic` must keep its import written inside
+ * its own call: that is how the server knows which files to preload for the
+ * first screen.
+ */
+interface LazyComponent {
+  $$typeof: symbol;
+  _payload: unknown;
+  _init: (payload: unknown) => unknown;
+}
+
+const REACT_LAZY = Symbol.for('react.lazy');
+const lazyOfType = new Map<string, LazyComponent | null>();
+
+function findLazy(node: unknown, depth: number): LazyComponent | null {
+  if (depth > 6 || node === null || typeof node !== 'object') return null;
+  if (Array.isArray(node)) {
+    for (const child of node) {
+      const found = findLazy(child, depth + 1);
+      if (found) return found;
+    }
+    return null;
+  }
+  const element = node as { type?: { $$typeof?: symbol }; props?: { children?: unknown } };
+  if (element.type?.$$typeof === REACT_LAZY) return element.type as LazyComponent;
+  return findLazy(element.props?.children, depth + 1);
+}
+
+function lazyInside(type: BuiltinModuleType): LazyComponent | null {
+  if (!lazyOfType.has(type)) {
+    let found: LazyComponent | null = null;
+    try {
+      found = findLazy((builtinComponents[type] as unknown as (props: object) => unknown)({}), 0);
+    } catch {
+      found = null;
+    }
+    lazyOfType.set(type, found);
+  }
+  return lazyOfType.get(type) ?? null;
+}
+
+/**
+ * Starts a module type's code on its way, the way drawing it would, and
+ * answers null once React can draw it at once, or a promise that settles
+ * when it can (true) or cannot (false: the hub did not send it, and drawing
+ * the module shows the box a module that failed shows).
+ */
+function loadModuleCode(type: ModuleType): Promise<boolean> | null {
+  if (!(type in builtinComponents)) return null;
+  const lazy = lazyInside(type as BuiltinModuleType);
+  if (!lazy) return null;
+  try {
+    // React's own first step in drawing a lazy component: it fetches the
+    // code, and throws the promise of it until it has arrived.
+    lazy._init(lazy._payload);
+    return null;
+  } catch (pending) {
+    if (pending !== null && typeof (pending as PromiseLike<unknown>).then === 'function') {
+      return Promise.resolve(pending as PromiseLike<unknown>).then(() => true, () => false);
+    }
+    return Promise.resolve(false);
+  }
+}
+
+/**
+ * Asks for the code of every module a screen draws that has not reached the
+ * page yet. Null when all of it is here, so React draws the screen in one
+ * go; otherwise a promise that settles once it has: true when it all came,
+ * false when any of it could not be loaded.
+ *
+ * A screen change waits on this before it starts (useScreenTransition), and
+ * the wall asks it ahead for the screens it may show next
+ * (useWarmScreenCode). Plugins are not asked: their bundles load when the
+ * wall starts, and one still loading draws its stand-in instead of holding
+ * the screen. Modules shown on every screen and background providers are
+ * drawn from the first frame, so theirs is here already.
+ */
+export function loadScreenCode(screen: Pick<Screen, 'modules'>): Promise<boolean> | null {
+  const waits: Promise<boolean>[] = [];
+  for (const mod of screen.modules) {
+    if (mod.showOnEveryScreen || mod.backgroundProvider || !isModuleEnabled(mod)) continue;
+    const wait = loadModuleCode(mod.type);
+    if (wait) waits.push(wait);
+  }
+  if (waits.length === 0) return null;
+  return Promise.all(waits).then((arrived) => arrived.every(Boolean));
+}

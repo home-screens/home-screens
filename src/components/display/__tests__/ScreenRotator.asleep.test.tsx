@@ -43,6 +43,7 @@ vi.mock('../useLiveConfig', () => ({
 vi.mock('../useSharedDisplayData', () => ({ useSharedDisplayData: () => ({}) }));
 vi.mock('../usePrefetchNextScreen', () => ({ usePrefetchNextScreen: () => {} }));
 vi.mock('../useBootWarmup', () => ({ useBootWarmup: () => {} }));
+vi.mock('../useWarmScreenCode', () => ({ useWarmScreenCode: () => {} }));
 // PaginationDots names its dots through the dictionary: read them in English.
 vi.mock('@/i18n', async () => {
   const { lookupKey } = await import('@/i18n/fallback');

@@ -48,6 +48,7 @@ vi.mock('../useLiveConfig', () => ({
 vi.mock('../useSharedDisplayData', () => ({ useSharedDisplayData: () => ({}) }));
 vi.mock('../usePrefetchNextScreen', () => ({ usePrefetchNextScreen: () => {} }));
 vi.mock('../useBootWarmup', () => ({ useBootWarmup: () => {} }));
+vi.mock('../useWarmScreenCode', () => ({ useWarmScreenCode: () => {} }));
 vi.mock('@/i18n', () => ({ useTranslate: () => (key: string) => key }));
 vi.mock('../useBackgroundRotation', () => ({ useBackgroundRotation: () => ({}) }));
 vi.mock('@/hooks/useDisplayCommands', () => ({

@@ -1,4 +1,4 @@
-import type { Screen } from '@/types/config';
+import type { ModuleInstance, Screen } from '@/types/config';
 import { resolveGoBackAfterMs, showsOnlyWhenOpened } from '@/lib/on-demand-screen';
 
 /**
@@ -103,6 +103,42 @@ export function planReturnFromOpened(facts: ReturnFromOpenedFacts): ReturnFromOp
     return { kind: 'pin', screenId: returnTo };
   }
   return { kind: 'resume' };
+}
+
+export interface NearbyScreenFacts {
+  /** The rotation, in order. */
+  screens: Screen[];
+  /** The rotation's place. */
+  index: number;
+  /** The screen the wall is drawing. */
+  shown: Screen | null;
+  openableScreens: Screen[];
+  /** The modules shown on every screen that show right now: their open buttons are on every screen. */
+  pinnedModules: Pick<ModuleInstance, 'openButtonScreen'>[];
+}
+
+/**
+ * The screens one tap or one tick away from the one the wall is drawing: the
+ * next and the previous in the rotation, and every screen an open button on
+ * it, or on a module shown on every screen, opens. The wall loads their
+ * modules' code while this one shows (useWarmScreenCode), so a move to one of
+ * them rarely waits for it. Not every screen: on a Pi the first load is the
+ * slowest moment of the day, and most screens are many moves away.
+ */
+export function screensNearby(facts: NearbyScreenFacts): Screen[] {
+  const { screens, index, shown, openableScreens, pinnedModules } = facts;
+  const near: Screen[] = [];
+  const add = (screen: Screen | undefined) => {
+    if (screen && screen.id !== shown?.id && !near.some((s) => s.id === screen.id)) near.push(screen);
+  };
+  if (screens.length > 1) {
+    add(screens[(index + 1) % screens.length]);
+    add(screens[(index - 1 + screens.length) % screens.length]);
+  }
+  for (const mod of [...(shown?.modules ?? []), ...pinnedModules]) {
+    if (mod.openButtonScreen) add(openableScreens.find((s) => s.id === mod.openButtonScreen));
+  }
+  return near;
 }
 
 export interface RotationFacts {

@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 
-import { describe, it, expect, afterEach, vi } from 'vitest';
-import { lazy } from 'react';
+import { describe, it, expect, afterEach, beforeEach, vi } from 'vitest';
+import { lazy, type ComponentType } from 'react';
 import { makeTestSettings } from '@/test-utils';
 import { render, screen as dom, cleanup, act, fireEvent, waitFor } from '@testing-library/react';
 import type { DisplayRule, GlobalSettings, Screen } from '@/types/config';
@@ -19,6 +19,11 @@ import { useRotation } from '../rotation-context';
  * - A screen whose modules' code had not arrived (the first open, the first
  *   visit of each screen) was not drawn by the update: React kept the old
  *   screen up until the code came, after the new picture was taken.
+ *
+ * And nothing may wait between the two pictures: the browser paints nothing
+ * then, so a change that waited there for the code froze the whole wall. The
+ * change waits for the code before it starts, with the old screen live, and
+ * a key or a tap meanwhile acts on where the wall is headed.
  */
 
 const browser = vi.hoisted(() => {
@@ -37,32 +42,67 @@ const browser = vi.hoisted(() => {
           void Promise.resolve(update()).then(() => {
             change.after = shownNow();
             resolve();
-            finish();
+            // The move itself runs until the test lets it end, when it holds it.
+            if (running.held) running.finishes.push(finish); else finish();
           });
         }, 0);
       });
       return { ready: Promise.resolve(), finished, updateCallbackDone, skipTransition: () => {} };
     },
   });
+  const running = { held: false, finishes: [] as Array<() => void> };
   const animate = vi.fn();
   document.documentElement.animate = animate as unknown as typeof document.documentElement.animate;
-  return { changes, animate };
+  return { changes, animate, running };
 });
 
+/**
+ * The code of the opened screen's module, and of Weather's and Notes', on its
+ * way to the wall: it arrives 40 ms after it is first asked for, as a
+ * module's chunk does, whether the change asks first (`loadScreenCode`) or
+ * React does by drawing the screen.
+ */
+const code = vi.hoisted(() => {
+  const slow = new Set(['recipes', 'weather', 'notes']);
+  const arriving = new Map<string, Promise<boolean>>();
+  const arrived = new Set<string>();
+  const ask = (id: string): Promise<boolean> | null => {
+    if (!slow.has(id) || arrived.has(id)) return null;
+    let on = arriving.get(id);
+    if (!on) {
+      on = new Promise<boolean>((resolve) => { setTimeout(() => { arrived.add(id); resolve(true); }, 40); });
+      arriving.set(id, on);
+    }
+    return on;
+  };
+  // Each module's drawing, as next/dynamic gives it: once per page.
+  const drawings = new Map<string, unknown>();
+  return { ask, drawings, reset: () => { arriving.clear(); arrived.clear(); drawings.clear(); } };
+});
+vi.mock('@/lib/module-components', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/lib/module-components')>()),
+  loadScreenCode: (screen: Screen) => code.ask(screen.id),
+}));
+vi.mock('../useWarmScreenCode', () => ({ useWarmScreenCode: () => {} }));
+
 vi.mock('../ScreenRenderer', () => {
-  // The code of the opened screen's module, and of Weather's, arrives a
-  // moment after it is first asked for, as a module's chunk does on a wall.
-  const arrives = (words: string) => lazy(() => new Promise<{ default: () => React.JSX.Element }>((resolve) => {
-    setTimeout(() => resolve({ default: () => <span>{words}</span> }), 40);
-  }));
-  const RecipesBody = arrives('the recipe book');
-  const WeatherBody = arrives('the forecast');
+  // As next/dynamic draws a module: the first draw asks for the code, and even
+  // code that is here already is taken up a few microtasks later.
+  const body = (id: string, words: string) => {
+    if (!code.drawings.has(id)) {
+      code.drawings.set(id, lazy(() => (code.ask(id) ?? Promise.resolve(true))
+        .then(() => ({ default: (() => <span>{words}</span>) as ComponentType }))));
+    }
+    const Body = code.drawings.get(id) as ComponentType;
+    return <Body />;
+  };
   function ScreenProbe({ screen, openedBack }: { screen: Screen; openedBack?: { onBack: () => void; hidden: boolean } }) {
     const rotation = useRotation();
     return (
       <div data-testid="screen" data-screen={screen.id}>
-        {screen.id === 'recipes' && <RecipesBody />}
-        {screen.id === 'weather' && <WeatherBody />}
+        {screen.id === 'recipes' && body('recipes', 'the recipe book')}
+        {screen.id === 'weather' && body('weather', 'the forecast')}
+        {screen.id === 'notes' && body('notes', 'the notes board')}
         {openedBack && !openedBack.hidden && <button type="button" onClick={openedBack.onBack}>back</button>}
         {rotation?.allScreens.map((s) => (
           <button key={s.id} type="button" onClick={() => rotation.showScreen(s.id)}>show:{s.id}</button>
@@ -118,6 +158,7 @@ function screenOf(id: string, extra: Partial<Screen> = {}): Screen {
 const SCREENS: Screen[] = [
   screenOf('home'),
   screenOf('weather'),
+  screenOf('notes'),
   screenOf('recipes', { rotation: 'opened', goBackAfterMs: 1_500 }),
 ];
 
@@ -133,6 +174,8 @@ function renderRotator() {
 }
 
 const wait = (ms: number) => act(() => new Promise<void>((resolve) => { setTimeout(resolve, ms); }));
+const press = (key: string) => act(() => { fireEvent.keyDown(window, { key }); });
+const shownNow = () => dom.getByTestId('screen').getAttribute('data-screen');
 const click = (name: string) => act(() => { fireEvent.click(dom.getByRole('button', { name })); });
 /** The last change once the browser has taken its new picture. */
 async function lastChange() {
@@ -148,7 +191,11 @@ const cameIn = () => {
 };
 
 describe('ScreenRotator: the pictures a screen change takes', () => {
+  // A fresh page each time: no module's code has reached it yet.
+  beforeEach(() => { code.reset(); });
   afterEach(() => {
+    browser.running.held = false;
+    browser.running.finishes.splice(0).forEach((finish) => finish());
     cleanup();
     browser.changes.length = 0;
     browser.animate.mockClear();
@@ -194,5 +241,69 @@ describe('ScreenRotator: the pictures a screen change takes', () => {
     click('show:weather');
     expect(await lastChange()).toEqual({ before: 'home', after: 'weather' });
     expect(dom.getByText('the forecast')).toBeTruthy();
+  });
+
+  it("starts no change while the new screen's code is on the way, and keeps the old screen up", async () => {
+    renderRotator();
+    await wait(50);
+    click('show:weather');
+    await wait(10);
+    // The browser paints nothing while a change's update is pending, so no
+    // change may start before the code is here: the wall would stand still.
+    expect(browser.changes).toHaveLength(0);
+    expect(shownNow()).toBe('home');
+    expect(await lastChange()).toEqual({ before: 'home', after: 'weather' });
+    expect(browser.changes).toHaveLength(1);
+  });
+
+  it("goes back by Escape pressed while the opened screen's code is on the way, without leaving Home", async () => {
+    renderRotator();
+    await wait(50);
+    click('show:recipes');
+    await wait(10);
+    press('Escape');
+    await wait(200);
+    expect(shownNow()).toBe('home');
+    expect(browser.changes).toHaveLength(0);
+    expect(dom.queryByText('the recipe book')).toBeNull();
+    // The way back was taken, so the quiet time has nothing to take back.
+    await wait(1_700);
+    expect(shownNow()).toBe('home');
+    expect(browser.changes).toHaveLength(0);
+  });
+
+  it('counts every arrow pressed while the code is on the way, and moves once to where they lead', async () => {
+    renderRotator();
+    await wait(50);
+    press('ArrowRight');
+    await wait(10);
+    press('ArrowRight');
+    expect(await lastChange()).toEqual({ before: 'home', after: 'notes' });
+    expect(browser.changes).toHaveLength(1);
+    expect(cameIn()).toBe('forward');
+    expect(dom.getByText('the notes board')).toBeTruthy();
+  });
+
+  it('takes a tap on a dot made while the screen moves to that screen once the move is over', async () => {
+    const elementFromPoint = document.elementFromPoint;
+    try {
+      renderRotator();
+      await wait(50);
+      browser.running.held = true;
+      press('ArrowRight');
+      expect(await lastChange()).toEqual({ before: 'home', after: 'weather' });
+      // While a view transition runs the browser hands the tap to the page
+      // itself; under the finger is the dot for Notes, which holds still.
+      const notesDot = dom.getByTestId('pagination-dots').querySelectorAll('button')[2];
+      document.elementFromPoint = () => notesDot;
+      act(() => { document.documentElement.dispatchEvent(new MouseEvent('click', { bubbles: true, clientX: 540, clientY: 1880 })); });
+      expect(shownNow()).toBe('weather');
+      browser.running.held = false;
+      act(() => { browser.running.finishes.splice(0).forEach((finish) => finish()); });
+      expect(await lastChange()).toEqual({ before: 'weather', after: 'notes' });
+      expect(browser.changes).toHaveLength(2);
+    } finally {
+      document.elementFromPoint = elementFromPoint;
+    }
   });
 });

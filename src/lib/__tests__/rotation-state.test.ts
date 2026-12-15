@@ -4,6 +4,7 @@ import {
   planReturnFromOpened,
   planShowScreen,
   rotationBlockedBy,
+  screensNearby,
   type RotationFacts,
 } from '@/lib/rotation-state';
 import { DEFAULT_GO_BACK_AFTER_MS } from '@/lib/on-demand-screen';
@@ -148,5 +149,34 @@ describe('rotationBlockedBy', () => {
       };
       expect(rotationBlockedBy(facts) === null).toBe(bits === 0);
     }
+  });
+});
+
+describe('screensNearby', () => {
+  const opener = (target: string) => ({ id: `open-${target}`, type: 'text' as const, position: { x: 0, y: 0 }, size: { w: 10, h: 10 }, zIndex: 1, config: {}, style: {} as Screen['modules'][number]['style'], openButtonScreen: target });
+  const rotation = s(['home', 'family', 'weather', 'notes']);
+  const recipes = screen('recipes', { rotation: 'opened' });
+  const openable = [...rotation, recipes];
+  const ids = (list: Screen[]) => list.map((x) => x.id);
+
+  it('names the next and the previous screen in the rotation', () => {
+    expect(ids(screensNearby({ screens: rotation, index: 0, shown: rotation[0], openableScreens: openable, pinnedModules: [] }))).toEqual(['family', 'notes']);
+  });
+
+  it('names what an open button on the screen, or on a module shown on every screen, opens', () => {
+    const home = screen('home', { modules: [opener('recipes')] });
+    const near = screensNearby({ screens: [home, ...rotation.slice(1)], index: 0, shown: home, openableScreens: openable, pinnedModules: [{ openButtonScreen: 'weather' }] });
+    expect(ids(near)).toEqual(['family', 'notes', 'recipes', 'weather']);
+  });
+
+  it('counts from the rotation\'s place while an opened screen is drawn, and never names the screen drawn', () => {
+    const shownRecipes = screen('recipes', { rotation: 'opened', modules: [opener('recipes')] });
+    expect(ids(screensNearby({ screens: rotation, index: 1, shown: shownRecipes, openableScreens: openable, pinnedModules: [] }))).toEqual(['weather', 'home']);
+  });
+
+  it('names each screen once, skips a target nothing may show now, and has no neighbours with one screen', () => {
+    const home = screen('home', { modules: [opener('family'), opener('gone')] });
+    expect(ids(screensNearby({ screens: [home, rotation[1]], index: 0, shown: home, openableScreens: openable, pinnedModules: [] }))).toEqual(['family']);
+    expect(screensNearby({ screens: [home], index: 0, shown: home, openableScreens: [home], pinnedModules: [] })).toEqual([]);
   });
 });

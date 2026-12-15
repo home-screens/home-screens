@@ -28,7 +28,7 @@ import { useOpenedScreenState, useOpenedScreenBack } from './useOpenedScreenStat
 import { useWallTapGuards, startScreenChangeGuard } from './useWallTapGuards';
 import { useSetupHintMemory } from './useSetupHintMemory';
 import { showsOnlyWhenOpened } from '@/lib/on-demand-screen';
-import { placeAfterSetChange, planReturnFromOpened, planShowScreen, rotationBlockedBy } from '@/lib/rotation-state';
+import { placeAfterSetChange, planReturnFromOpened, planShowScreen, rotationBlockedBy, screensNearby } from '@/lib/rotation-state';
 import { useDisplayControl } from './useDisplayControl';
 import { useCalendarRefresh, useLibraryRefresh, useMealsRefresh } from '@/hooks/useRevisionRefresh';
 import { useDisplayRules } from './useDisplayRules';
@@ -42,6 +42,7 @@ import { useBootWarmup } from './useBootWarmup';
 import { useScreenRotationTimer } from './useScreenRotationTimer';
 import { usePauseRotation } from './usePauseRotation';
 import { useScreenTransition } from './useScreenTransition';
+import { useWarmScreenCode } from './useWarmScreenCode';
 import type { TransitionDirection } from '@/lib/transitions';
 import { useSwipeNavigation } from './useSwipeNavigation';
 import { useKeyNavigation } from './useKeyNavigation';
@@ -270,23 +271,27 @@ export default function ScreenRotator({ screens: initialScreens, settings: initi
     : null;
   const renderedScreen = takeoverScreen ?? pinnedScreen ?? currentScreen;
 
+  // renderedScreen is where the wall is headed; shownScreen is what it draws,
+  // which stays on the screen being left while a move waits for the new
+  // one's module code. `move` asks for a move with the chosen effect.
+  const { shown: shownScreen, move } = useScreenTransition(settings, renderedScreen ?? null, allScreens);
+  const shownScreenId = shownScreen?.id ?? null;
+
   // Poll background rotation for the profile-visible screens plus, while a
   // takeover pins a screen excluded from normal rotation (the feature's
   // primary alert-screen shape), that screen: its rotating background must
   // keep cycling for the takeover's duration. Not allScreens: that would
   // poll every off-rotation screen's background around the clock.
+  // The screen still drawn while a move waits keeps its rotating background too.
   const backgroundScreens = useMemo(() => {
-    const extra = [takeoverScreen, pinnedScreen].filter((s, i, list): s is Screen =>
+    const extra = [takeoverScreen, pinnedScreen, shownScreen].filter((s, i, list): s is Screen =>
       !!s && !screens.some((r) => r.id === s.id) && list.findIndex((o) => o?.id === s.id) === i);
     if (extra.length === 0) return screens;
     return [...screens, ...extra];
-  }, [screens, takeoverScreen, pinnedScreen]);
+  }, [screens, takeoverScreen, pinnedScreen, shownScreen]);
   const rotatingBackgrounds = useBackgroundRotation(backgroundScreens);
 
-  // Stable `transition(fn)` that reads the live transition settings internally.
-  const transition = useScreenTransition(settings);
-
-  // Navigation wrapped in View Transitions.
+  // Navigation moves with the chosen effect (useScreenTransition).
   // Timer reset is handled by the `[safeIndex]` effect below, no explicit
   // epoch bump needed here (would otherwise fire twice per nav).
   // Every navigation releases an active rule takeover (human wins): the
@@ -318,40 +323,40 @@ export default function ScreenRotator({ screens: initialScreens, settings: initi
     setOpened(null);
   }, [setOpened]);
 
-  // Everything a move changes on the page happens inside its transition: the
-  // takeover or the pinned or opened screen it lets go of as much as the
-  // index. Let go of beforehand, the screen in front was already gone when
-  // the browser took the old picture, and the move from an opened screen
-  // back to Home slid Home in over Home.
+  // Everything a move changes about where the wall is headed goes in its
+  // update: the takeover or the pinned or opened screen it lets go of as much
+  // as the index. The screen drawn then follows in one go, so the move from
+  // an opened screen back to Home leaves the opened screen, and does not
+  // slide Home in over Home.
   const leaveScreenInFront = useCallback(() => {
     releaseActiveTakeover();
     forgetStartScreen();
   }, [releaseActiveTakeover, forgetStartScreen]);
 
   const goToScreen = useCallback((index: number, direction: TransitionDirection = index < safeIndexRef.current ? 'backward' : 'forward') => {
-    transition(() => {
+    move(() => {
       leaveScreenInFront();
       setCurrentIndex(index);
     }, direction);
-  }, [leaveScreenInFront, transition]);
+  }, [leaveScreenInFront, move]);
 
   const nextScreen = useCallback(() => {
     const count = screenCountRef.current;
     if (count <= 1) { leaveScreenInFront(); return; }
-    transition(() => {
+    move(() => {
       leaveScreenInFront();
       setCurrentIndex((prev) => (prev + 1) % count);
     });
-  }, [leaveScreenInFront, transition]);
+  }, [leaveScreenInFront, move]);
 
   const prevScreen = useCallback(() => {
     const count = screenCountRef.current;
     if (count <= 1) { leaveScreenInFront(); return; }
-    transition(() => {
+    move(() => {
       leaveScreenInFront();
       setCurrentIndex((prev) => (prev - 1 + count) % count);
     }, 'backward');
-  }, [leaveScreenInFront, transition]);
+  }, [leaveScreenInFront, move]);
 
   const resetRotation = useCallback(() => {
     setRotationEpoch((e) => e + 1);
@@ -440,7 +445,7 @@ export default function ScreenRotator({ screens: initialScreens, settings: initi
         // can take the display back there. A pause someone set by hand is
         // left alone: the rotation is held while the screen is up anyway, and
         // the pause is still there on the way back.
-        transition(() => {
+        move(() => {
           releaseActiveTakeover();
           setPinnedScreenId(plan.screenId);
           setOpened({ screenId: plan.screenId, returnTo: plan.returnTo, goBackAfterMs: plan.goBackAfterMs });
@@ -451,7 +456,7 @@ export default function ScreenRotator({ screens: initialScreens, settings: initi
         // a dock button for it still works. Pin it the way a requested start
         // screen is pinned, with a fresh dwell; the next move, timed or by hand,
         // releases it (forgetStartScreen), and with rotation off it stays.
-        transition(() => {
+        move(() => {
           releaseActiveTakeover();
           setPinnedScreenId(plan.screenId);
         });
@@ -459,7 +464,7 @@ export default function ScreenRotator({ screens: initialScreens, settings: initi
         clearPause();
         return;
     }
-  }, [screens, openableScreens, openedRef, goToScreen, clearPause, releaseActiveTakeover, restartOpened, setOpened, transition]);
+  }, [screens, openableScreens, openedRef, goToScreen, clearPause, releaseActiveTakeover, restartOpened, setOpened, move]);
 
   const gotoScreenByTarget = useCallback((target: string) => {
     const index = resolveScreenTargetIndex(enabledScreens, target);
@@ -488,22 +493,34 @@ export default function ScreenRotator({ screens: initialScreens, settings: initi
         goToScreen(plan.index, direction);
         break;
       case 'pin':
-        transition(() => { setPinnedScreenId(plan.screenId); setOpened(null); }, direction);
+        move(() => { setPinnedScreenId(plan.screenId); setOpened(null); }, direction);
         break;
       case 'resume':
-        transition(() => { forgetStartScreen(); }, direction);
+        move(() => { forgetStartScreen(); }, direction);
         break;
     }
     setRotationEpoch((e) => e + 1);
-  }, [opened, screens, enabledScreens, goToScreen, transition, forgetStartScreen, setOpened]);
+  }, [opened, screens, enabledScreens, goToScreen, move, forgetStartScreen, setOpened]);
   // The back chip, Escape or Back, and the quiet time running out.
   const returnFromOpened = useCallback(() => { returnFromOpenedWay('backward'); }, [returnFromOpenedWay]);
 
   // The opened screen's quiet time and its back chip, which keeps clear of
   // the modules shown on every screen (a dock along the bottom).
   const returnScreenName = opened?.returnTo ? allScreens.find((s) => s.id === opened.returnTo)?.name ?? null : null;
-  const openedBack = useOpenedScreenBack({ opened, openedRestarts, renderedScreenId, returnScreenName, returnFromOpened });
+  // Its quiet time and its chip start when the opened screen is drawn.
+  const openedBack = useOpenedScreenBack({ opened, openedRestarts, renderedScreenId: shownScreenId, returnScreenName, returnFromOpened });
   const pinnedShowing = useShowingPinnedModules(allScreens, now);
+  // The dots step aside while an opened screen is up. While an open waits
+  // for its screen's code they stay, under the screen still drawn.
+  const openedUp = opened !== null && shownScreenId === renderedScreenId;
+
+  // The module code of the screens one move away is loaded while this one
+  // shows, so a move to one of them seldom waits for it.
+  const nearbyScreens = useMemo(
+    () => screensNearby({ screens, index: safeIndex, shown: shownScreen, openableScreens, pinnedModules: pinnedShowing.map(({ mod }) => mod) }),
+    [screens, safeIndex, shownScreen, openableScreens, pinnedShowing],
+  );
+  useWarmScreenCode(shownScreen, nearbyScreens, !preview);
   const backChip = useMemo(
     () => backChipPlace(pinnedShowing.map(({ mod }) => ({ x: mod.position.x, y: mod.position.y, w: mod.size.w, h: mod.size.h })), { w: displayW, h: displayH }),
     [pinnedShowing, displayW, displayH],
@@ -856,10 +873,12 @@ export default function ScreenRotator({ screens: initialScreens, settings: initi
   // Keyed on the screen's id, not its index: when another screen leaves the
   // rotation the index of the one showing can shift while the screen itself
   // stays, and that is not a screen change.
+  // And again when the screen is drawn: a move that waited for its screen's
+  // code gives the screen its full dwell from when it appears.
   const currentScreenId = currentScreen?.id ?? null;
   useEffect(() => {
     setRotationEpoch((e) => e + 1);
-  }, [currentScreenId]);
+  }, [currentScreenId, shownScreenId]);
 
   // Nothing to show: no screens resolve (none configured, or every one
   // disabled), or every resolved screen is empty (no modules and no
@@ -961,7 +980,7 @@ export default function ScreenRotator({ screens: initialScreens, settings: initi
                 transition: 'transform 300ms ease',
               }}
             >
-              <ScreenRenderer screen={renderedScreen} settings={settings} rotatingBackground={rotatingBackgrounds[renderedScreen.id]} sharedData={sharedData} displayW={displayW} displayH={displayH} scale={scale} availableDisplays={displays} displayId={displayId} openedBack={openedBack} backChipPlace={backChip} />
+              <ScreenRenderer screen={shownScreen ?? renderedScreen} settings={settings} rotatingBackground={rotatingBackgrounds[(shownScreen ?? renderedScreen).id]} sharedData={sharedData} displayW={displayW} displayH={displayH} scale={scale} availableDisplays={displays} displayId={displayId} openedBack={openedBack} backChipPlace={backChip} />
             </div>
           )}
           {/* Modules flagged "Show on every screen", drawn once above the
@@ -981,7 +1000,7 @@ export default function ScreenRotator({ screens: initialScreens, settings: initi
             offsetTop={canvasOffsetTop}
             offsetLeft={canvasOffsetLeft}
             transform={canvasPush}
-            hidden={canvasAsleep || (!!renderedScreen && artModeActive(renderedScreen, now.minuteOfDay))}
+            hidden={canvasAsleep || (!!shownScreen && artModeActive(shownScreen, now.minuteOfDay))}
             availableDisplays={displays}
             displayId={displayId}
           />
@@ -1002,7 +1021,7 @@ export default function ScreenRotator({ screens: initialScreens, settings: initi
           allScreens: demand must survive profile filtering. */}
       <PluginServiceLayer screens={allScreens} rules={rules} />
 
-      {showDots && !opened && (
+      {showDots && !openedUp && (
         <PaginationDots
           screens={screens}
           activeIndex={safeIndex}
@@ -1011,7 +1030,7 @@ export default function ScreenRotator({ screens: initialScreens, settings: initi
           onResume={preview ? undefined : clearPause}
           pausedUntil={pausedUntil}
           progress={preview ? null : rotationProgress}
-          hidden={canvasAsleep || (!!renderedScreen && artModeHidesDots(renderedScreen, now.minuteOfDay))}
+          hidden={canvasAsleep || (!!shownScreen && artModeHidesDots(shownScreen, now.minuteOfDay))}
           showPausePill={!preview}
         />
       )}

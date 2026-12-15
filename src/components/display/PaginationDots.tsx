@@ -180,6 +180,9 @@ export default function PaginationDots({
         // Tapping a dot is navigation, and the double-tap on the active dot is
         // the explicit pause; neither wants the brief tap hold underneath it.
         data-rotation-hold="off"
+        // Holds still while the screen moves, so a tap here during a change
+        // is made again once it is over (useScreenTransition).
+        data-pagination=""
         style={{
           position: 'absolute',
           bottom: PAGINATION_BOTTOM_PX,
