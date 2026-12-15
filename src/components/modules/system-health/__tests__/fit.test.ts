@@ -515,23 +515,52 @@ describe('every view at every size from the editor\'s 60 px floor up', () => {
   }
 
   it('the face view keeps its face, word and line only where they fit, and never its title alone', () => {
-    const word = 27.6;
-    for (const width of SIZES) {
-      for (const height of SIZES) {
-        const title = FACE_TOP_EM * FONT;
-        const sub = width < 90 ? Infinity : 2 * 14.9;
-        const gap = 0.55 * 1.15 * FONT;
-        const faceIn = (px: number) => Math.min(width * 0.72, px * 0.9);
-        const plan = planFace({ height: height - title, title, width, word, sub, gap, faceIn, leastFace: 28 });
-        const at = `face ${width + 34} x ${height + 34}`;
-        const room = plan.title ? height - title : height;
-        const used = (plan.face > 0 ? plan.face / 0.9 + gap : 0) + (plan.word ? word : 0) + (plan.sub ? sub : 0);
-        expect(used, at).toBeLessThanOrEqual(room + 0.01);
-        if (plan.face > 0) expect(plan.face, at).toBeGreaterThanOrEqual(28);
-        if (plan.title) expect(plan.word, at).toBe(true);
-        if (!plan.word) expect(height < word, at).toBe(true);
-        if (plan.icon) expect(Math.min(width, height), at).toBeGreaterThanOrEqual(ICON_LEAST_PX);
+    // The face's word whole, or wider than the card; the word naming the trouble on one line, on two, or none (all is well).
+    for (const word of [27.6, Infinity]) {
+      for (const short of [15.5, 22.5, Infinity]) {
+        for (const width of SIZES) {
+          for (const height of SIZES) {
+            const title = FACE_TOP_EM * FONT;
+            const sub = width < 90 ? Infinity : 2 * 14.9;
+            const gap = 0.55 * 1.15 * FONT;
+            const faceIn = (px: number) => Math.min(width * 0.72, px * 0.9);
+            const plan = planFace({ height: height - title, title, width, word, sub, short, gap, faceIn, leastFace: 28 });
+            const at = `face ${width + 34} x ${height + 34}, word ${word}, short ${short}`;
+            const room = plan.title ? height - title : height;
+            const used = (plan.face > 0 ? plan.face / 0.9 + gap : 0) + (plan.word ? word : 0) + (plan.sub ? sub : 0) + (plan.short ? short : 0);
+            expect(used, at).toBeLessThanOrEqual(room + 0.01);
+            if (plan.face > 0) expect(plan.face, at).toBeGreaterThanOrEqual(28);
+            if (plan.title) expect(plan.word || plan.short, at).toBe(true);
+            if (!plan.word) expect(height < word, at).toBe(true);
+            // The face's own word first; the word naming the trouble only in its place.
+            if (plan.short) expect(plan.word, at).toBe(false);
+            if (!plan.word && !plan.short) expect(height < short, at).toBe(true);
+            if (plan.icon) expect([plan.word, plan.short], at).toEqual([false, false]);
+            if (plan.icon) expect(Math.min(width, height), at).toBeGreaterThanOrEqual(ICON_LEAST_PX);
+          }
+        }
       }
     }
+  });
+
+  /** A Face card `w` x `h` inside its padding, its word ("Too hot!") 27.6 high unless said, with no room for its line. */
+  function face(w: number, h: number, short: number, word = 27.6) {
+    const title = FACE_TOP_EM * FONT;
+    return planFace({ height: h - title, title, width: w, word, sub: Infinity, short, gap: 0.55 * 1.15 * FONT, faceIn: (px) => Math.min(w * 0.72, px * 0.9), leastFace: 28 });
+  }
+
+  it('a 200 x 60 face too short for its own word says the trouble\'s word on one line, as every other view does, not an icon', () => {
+    // 166 x 26: "Too hot!" needs 27.6; "Too hot" at the reading's size 15.5.
+    expect(face(166, 26, 15.5)).toEqual({ title: false, face: 0, word: false, sub: false, short: true, icon: false });
+  });
+
+  it('a 90 x 90 face whose own word is too wide keeps its title over the trouble\'s word where that fits under it', () => {
+    // 56 x 56: "Not answering" cannot be drawn whole at the face's least size; at the reading's it takes two lines, 22.5.
+    expect(face(56, 56, 22.5, Infinity)).toEqual({ title: true, face: 0, word: false, sub: false, short: true, icon: false });
+  });
+
+  it('a face with no trouble to name, or no room for its word, falls back to the icon', () => {
+    expect(face(26, 26, Infinity, Infinity)).toMatchObject({ short: false, icon: true });
+    expect(face(26, 26, 40, Infinity)).toMatchObject({ short: false, icon: true });
   });
 });

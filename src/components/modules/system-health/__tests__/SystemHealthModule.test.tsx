@@ -433,6 +433,75 @@ describe('the Face', () => {
   });
 });
 
+describe('a Face too small for its own words says what every other view says there', () => {
+  const garage = computer('garage', {}, { tempC: 82.6, slowedForHeat: true });
+  const hallway = computer('hallway', {}, { tempC: 73.1, powerWeak: true });
+  const basement = quiet('basement', { tempC: 59.4 });
+  const kitchen = computer('kitchen', {}, { tempC: 55 });
+
+  /**
+   * A Face `w` x `h` inside its padding. Its own word is one line of 27.6,
+   * and its longest word, at the least size of 13.6 px, fits the card only
+   * when `ownFits`. The word naming the trouble, at the reading's size and
+   * the card's width, is `shortH` high.
+   */
+  function faceAt(w: number, h: number, { said, shortH, ownFits }: { said: string; shortH: number; ownFits: boolean }) {
+    layOut((el) => {
+      if (el.dataset.testid === 'system-health-face') return { w, h };
+      if (el.closest('[data-testid="system-health-face"]') && el.classList.contains('flex-1') && el.classList.contains('items-center')) return { w, h: h - FACE_TOP_PX };
+      if (el.style.paddingTop === '0.2em' && el.textContent === said) return { w, h: shortH };
+      if (el.style.lineHeight === '1.5' && el.classList.contains('text-center') && !el.style.paddingTop) return { w, h: 27.6 };
+      if (el.classList.contains('w-max') && el.style.fontSize === '13.6px') return { w: ownFits ? 10 : 2 * w, h: 20 };
+      return undefined;
+    });
+  }
+  /** The Face's header and the gap under it at 16 px type (`FACE_TOP_EM`). */
+  const FACE_TOP_PX = (0.78 * 1.4 + 0.4) * 16;
+  const iconClass = () => within(screen.getByTestId('system-health-bare')).getByTestId('system-health-icon').querySelector('svg')?.getAttribute('class');
+
+  it('a 200 x 60 strip too short for "Too hot!" says "Too hot" on one line, with no icon', () => {
+    // 166 x 26: the face's word needs 27.6, the trouble's word 15.5.
+    faceAt(166, 26, { said: 'Too hot', shortH: 15.5, ownFits: true });
+    show({ view: 'face' }, { computer: garage });
+    const words = within(screen.getByTestId('system-health-bare')).getByTestId('system-health-words');
+    expect(within(words).getByTestId('system-health-word').textContent).toBe('Too hot');
+    expect(screen.queryByTestId('system-health-icon')).toBeNull();
+  });
+
+  it.each([
+    ['hallway', 'Power too weak', hallway],
+    ['basement', 'Not answering', basement],
+  ] as const)('a 90 x 90 card of the %s keeps its title over "%s" where the face\'s own word is too wide', (name, said, who) => {
+    // 56 x 56: 32 under the header, where the trouble's word on two lines, 22.5, fits.
+    faceAt(56, 56, { said, shortH: 22.5, ownFits: false });
+    show({ view: 'face' }, { computer: who });
+    const word = screen.getAllByTestId('system-health-word').filter((el) => !el.closest('[aria-hidden="true"]'));
+    expect(word.map((el) => el.textContent)).toEqual([said]);
+    expect(screen.queryByTestId('system-health-bare')).toBeNull();
+    expect(screen.getByText(name[0].toUpperCase() + name.slice(1)).closest('[aria-hidden="true"]')).toBeNull();
+    expect(screen.queryByTestId('system-health-icon')).toBeNull();
+  });
+
+  it.each([
+    ['too hot', garage, 'Too hot', 'lucide-thermometer'],
+    ['with power too weak', hallway, 'Power too weak', 'lucide-zap'],
+    ['gone quiet', basement, 'Not answering', 'lucide-wifi-off'],
+  ] as const)('a 60 x 60 card of a computer %s shows the trouble\'s own icon, as the other views do', (_, who, said, icon) => {
+    // 26 x 26: even the trouble's word, 40 high on three lines, is taller than the card.
+    faceAt(26, 26, { said, shortH: 40, ownFits: false });
+    show({ view: 'face' }, { computer: who });
+    expect(iconClass()).toContain(icon);
+    expect(screen.queryByTestId('system-health-words')).toBeNull();
+  });
+
+  it('a 60 x 60 card of a computer that is fine keeps the chip, with no trouble to name', () => {
+    faceAt(26, 26, { said: 'Normal', shortH: 15.5, ownFits: false });
+    show({ view: 'face' }, { computer: kitchen });
+    expect(iconClass()).toContain('lucide-cpu');
+    expect(screen.queryByTestId('system-health-words')).toBeNull();
+  });
+});
+
 describe('how much memory is used', () => {
   /** The memory tile's line on a card with room for it. */
   function line(r: Partial<HealthReadings>) {

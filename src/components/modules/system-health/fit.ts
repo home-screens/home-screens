@@ -513,12 +513,17 @@ export function bigNumberFits({ width, widthPerPx, wordPx }: { width: number; wi
 /** The Face's header and the gap under it, in the card's ems. */
 export const FACE_TOP_EM = 0.78 * 1.4 + 0.4;
 
-/** What a Face card draws: the face this many pixels across (0 for none), the word, the line under it, and the title over them. */
+/**
+ * What a Face card draws: the face this many pixels across (0 for none), its
+ * word, the line under it, the word naming the trouble in their place
+ * (`short`), and the title over them.
+ */
 export interface FacePlan {
   title: boolean;
   face: number;
   word: boolean;
   sub: boolean;
+  short: boolean;
   icon: boolean;
 }
 
@@ -527,22 +532,27 @@ export interface FacePlan {
  * face with the word and the line under it, then without the line, then the
  * word and the line with no face, then the word alone. Where not even the
  * word fits under the title, the title gives way and the word (with its line
- * if there is room) takes the whole card; then a whole icon in the face's
- * colour; then nothing. `word` and `sub` are their heights as measured at
- * the card's width (`Infinity` where they cannot be drawn whole), `gap` the
- * room between the face and the word, `faceIn` the face's size in a height.
+ * if there is room) takes the whole card. Where the face's word does not fit
+ * at all, the word naming the trouble ("Too hot", "Power too weak", "Not
+ * answering"), as every other view says it on a card this small, under the
+ * title where it fits there and else alone; then a whole icon; then nothing.
+ * `word`, `sub` and `short` are their heights as measured at the card's
+ * width (`Infinity` where they cannot be drawn whole, and `short` where all
+ * is well), `gap` the room between the face and the word, `faceIn` the
+ * face's size in a height.
  */
-export function planFace({ height, title, width, word, sub, gap, faceIn, leastFace }: {
+export function planFace({ height, title, width, word, sub, short, gap, faceIn, leastFace }: {
   height: number;
   title: number;
   width: number;
   word: number;
   sub: number;
+  short: number;
   gap: number;
   faceIn: (px: number) => number;
   leastFace: number;
 }): FacePlan {
-  const under = (h: number, faces: boolean): Omit<FacePlan, 'title' | 'icon'> | null => {
+  const under = (h: number, faces: boolean): Pick<FacePlan, 'face' | 'word' | 'sub'> | null => {
     if (faces && faceIn(h - word - gap - sub) >= leastFace) return { face: faceIn(h - word - gap - sub), word: true, sub: true };
     if (faces && faceIn(h - word - gap) >= leastFace) return { face: faceIn(h - word - gap), word: true, sub: false };
     if (h >= word + sub) return { face: 0, word: true, sub: true };
@@ -550,8 +560,11 @@ export function planFace({ height, title, width, word, sub, gap, faceIn, leastFa
     return null;
   };
   const titled = under(height, true);
-  if (titled) return { title: true, ...titled, icon: false };
+  if (titled) return { title: true, ...titled, short: false, icon: false };
   const bare = under(height + title, false);
-  if (bare) return { title: false, ...bare, icon: false };
-  return { title: false, face: 0, word: false, sub: false, icon: Math.min(width, height + title) >= ICON_LEAST_PX };
+  if (bare) return { title: false, ...bare, short: false, icon: false };
+  const none = { face: 0, word: false, sub: false };
+  if (height >= short) return { title: true, ...none, short: true, icon: false };
+  if (height + title >= short) return { title: false, ...none, short: true, icon: false };
+  return { title: false, ...none, short: false, icon: Math.min(width, height + title) >= ICON_LEAST_PX };
 }

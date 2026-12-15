@@ -287,6 +287,48 @@ function wordPerLine(text: string) {
   return text.split(/\s+/).map((word, i) => <span key={i} className="block whitespace-nowrap">{word}</span>);
 }
 
+/** A reading's word ("Too hot", "Power too weak"), as the reading in words draws it under its number or alone. */
+export interface ReadingWord {
+  /** Its height with the room above it, measured at the card's width, on as many lines as it takes. */
+  height: number;
+  /** Whether each of its words fits the card whole: on one line sized to fit, or past its least size, each at that size. */
+  whole: boolean;
+  /** The out-of-sight copies that measure it, for a positioned box as wide as the card. */
+  measure: ReactNode;
+  /** The word as drawn under its number. */
+  line: ReactNode;
+  /** The word alone, filling its box, for a card with room for nothing more. */
+  alone: (testId: string) => ReactNode;
+}
+
+/**
+ * A reading's word as the reading in words draws it: smaller on a narrow card
+ * ("Strom zu schwach"), and past its least size on more lines, broken only
+ * between words. Every view's word alone on its smallest cards is this one,
+ * the Face's included, so the same card says the same words in every view.
+ */
+export function useReadingWord({ word, color, fontPx, width }: { word: string; color: string; fontPx: number; width: number }): ReadingWord {
+  const fit = useFitLine({ text: word, room: width, fontPx, em: READING_WORD_EM.own, leastEm: READING_WORD_EM.least, style: { fontWeight: 600 } });
+  const [blockRef, block] = useElementBox('border');
+  const [widestRef, widestPerPx] = useTypeWidth<HTMLDivElement>();
+  // On one line it is sized to fit; on more, each word must fit whole at the least size.
+  const whole = !fit.wraps || widestPerPx == null || widestPerPx * fit.px <= width - 1;
+  // Its room above it is padding, so the measured block includes it.
+  const style: React.CSSProperties = { color, fontWeight: 600, fontSize: fit.px, lineHeight: 1.15, paddingTop: '0.2em', ...(fit.wraps ? {} : { whiteSpace: 'nowrap' }) };
+  const line = <div className="max-w-full" style={style} data-testid="system-health-word">{word}</div>;
+  const measure = (
+    <div aria-hidden="true" style={OUT_OF_SIGHT}>
+      <div ref={blockRef} className="text-center" style={style}>{word}</div>
+      <div ref={widestRef} className="absolute w-max" style={{ left: 0, top: 0, fontWeight: 600, fontSize: fit.px }}>{wordPerLine(word)}</div>
+      {fit.measure}
+    </div>
+  );
+  const alone = (testId: string) => (
+    <div className="h-full w-full flex flex-col items-center justify-center text-center" data-testid={testId}>{line}</div>
+  );
+  return { height: block.height, whole, measure, line, alone };
+}
+
 interface ReadingWordsFit {
   heights: WordsHeights;
   /** The out-of-sight copies that measure it, for a positioned box as wide as the card. */
@@ -311,28 +353,22 @@ interface ReadingWordsFit {
  * makes it not fit at all (`Infinity`).
  */
 function useReadingWords({ face, word, color, fontPx, width }: { face: ReadingFace | null; word: string; color: string; fontPx: number; width: number }): ReadingWordsFit {
-  const fit = useFitLine({ text: word, room: width, fontPx, em: READING_WORD_EM.own, leastEm: READING_WORD_EM.least, style: { fontWeight: 600 } });
-  const [blockRef, block] = useElementBox('border');
-  const [widestRef, widestPerPx] = useTypeWidth<HTMLDivElement>();
+  const said = useReadingWord({ word, color, fontPx, width });
   const [numberRef, numberPerPx] = useTypeWidth<HTMLDivElement>();
   const [rowRef, row] = useElementBox('border');
   const own = READING_NUMBER_EM.own * fontPx;
   const least = READING_NUMBER_EM.least * fontPx;
   // A long value ("1.1 GB free") gets smaller to keep inside the card's width.
   const numberCap = Math.min(own, numberPerPx && width > 0 ? (width - 1) / numberPerPx : Infinity);
-  // On one line it is sized to fit; on more, each word must fit whole at the least size.
-  const wordWhole = !fit.wraps || widestPerPx == null || widestPerPx * fit.px <= width - 1;
-  const whole = face != null && wordWhole && numberCap >= least;
+  const whole = face != null && said.whole && numberCap >= least;
   // On one line, the number at its least and the word at its own size: measured, never guessed.
   const rowFits = face != null && row.width > 0 && row.width <= width - 1;
   const heights: WordsHeights = {
-    own: whole ? numberCap + block.height : Infinity,
-    least: whole ? least + block.height : Infinity,
+    own: whole ? numberCap + said.height : Infinity,
+    least: whole ? least + said.height : Infinity,
     row: rowFits ? row.height : Infinity,
-    word: face != null && wordWhole ? block.height : Infinity,
+    word: face != null && said.whole ? said.height : Infinity,
   };
-  // Its room above it is padding, so the measured block includes it.
-  const wordStyle: React.CSSProperties = { color, fontWeight: 600, fontSize: fit.px, lineHeight: 1.15, paddingTop: '0.2em', ...(fit.wraps ? {} : { whiteSpace: 'nowrap' }) };
   const rowWordStyle: React.CSSProperties = { color, fontWeight: 600, fontSize: READING_WORD_EM.own * fontPx, lineHeight: 1.15 };
   const rowStyle: React.CSSProperties = { gap: `${READING_ROW_GAP_EM}em` };
   const numberStyle = (px: number): React.CSSProperties => ({ fontSize: px, fontWeight: 300, lineHeight: 1, letterSpacing: '-0.02em' });
@@ -341,16 +377,16 @@ function useReadingWords({ face, word, color, fontPx, width }: { face: ReadingFa
   );
   const number = face && <><span>{face.value}</span>{unit(face.unit)}</>;
   const measure = (
-    <div aria-hidden="true" style={OUT_OF_SIGHT}>
-      <div ref={blockRef} className="text-center" style={wordStyle}>{word}</div>
-      <div ref={widestRef} className="absolute w-max" style={{ left: 0, top: 0, fontWeight: 600, fontSize: fit.px }}>{wordPerLine(word)}</div>
-      <div ref={numberRef} className="absolute w-max tabular-nums whitespace-nowrap" style={{ left: 0, top: 0, ...numberStyle(own) }}>{number}</div>
-      <div ref={rowRef} className="absolute w-max flex items-baseline whitespace-nowrap" style={{ left: 0, top: 0, ...rowStyle }}>
-        <div className="tabular-nums" style={numberStyle(least)}>{number}</div>
-        <div style={rowWordStyle}>{word}</div>
+    <>
+      {said.measure}
+      <div aria-hidden="true" style={OUT_OF_SIGHT}>
+        <div ref={numberRef} className="absolute w-max tabular-nums whitespace-nowrap" style={{ left: 0, top: 0, ...numberStyle(own) }}>{number}</div>
+        <div ref={rowRef} className="absolute w-max flex items-baseline whitespace-nowrap" style={{ left: 0, top: 0, ...rowStyle }}>
+          <div className="tabular-nums" style={numberStyle(least)}>{number}</div>
+          <div style={rowWordStyle}>{word}</div>
+        </div>
       </div>
-      {fit.measure}
-    </div>
+    </>
   );
   const node = (roomPx: number, testId: string, form: WordsForm) => {
     if (!face) return null;
@@ -372,10 +408,11 @@ function useReadingWords({ face, word, color, fontPx, width }: { face: ReadingFa
         </div>
       );
     }
+    if (form === 'word') return said.alone(testId);
     return (
       <div className="h-full w-full flex flex-col items-center justify-center text-center" data-testid={testId}>
-        {form !== 'word' && value(Math.max(least, Math.min(numberCap, roomPx - block.height)))}
-        <div className="max-w-full" style={wordStyle} data-testid="system-health-word">{word}</div>
+        {value(Math.max(least, Math.min(numberCap, roomPx - said.height)))}
+        {said.line}
       </div>
     );
   };
@@ -426,12 +463,12 @@ export interface CardFit {
 }
 
 /** Whether a word in this tone says something on its own, without its number. A plain "Normal" or "Cool" does not. */
-function troubled(tone: HealthTone): boolean {
+export function troubled(tone: HealthTone): boolean {
   return tone === 'warm' || tone === 'hot' || tone === 'quiet';
 }
 
 /** The icon for a card too small for words: what its trouble is about, else the view's own. */
-function troubleIcon(own: LucideIcon, notice: HealthNoticeText | null, tone: HealthTone): LucideIcon {
+export function troubleIcon(own: LucideIcon, notice: HealthNoticeText | null, tone: HealthTone): LucideIcon {
   if (tone === 'quiet') return WifiOff;
   return notice?.about ? READING_ICON[notice.about] : own;
 }

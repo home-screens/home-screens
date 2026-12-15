@@ -20,8 +20,12 @@ import {
 } from '@/lib/system-health';
 import { clampLines } from '../shared/clampLines';
 import { TEMP_STOPS } from './health-draw';
-import { BareCard, HealthHeader, HealthMessage, TroubleIcon, ViewParts, toneColor, troubleIconPx, useCardFit, useFitLine, useTypeWidth, wordsBesideNotice } from './parts';
-import { SILENT_FADE, noticeFor, silenceOf, type HealthViewProps } from './view-support';
+import type { SystemHealthExtra } from '@/types/config';
+import {
+  BareCard, HealthHeader, HealthMessage, READING_ICON, TroubleIcon, ViewParts, toneColor, troubleIcon, troubleIconPx, troubled,
+  useCardFit, useFitLine, useReadingWord, useTypeWidth, wordsBesideNotice,
+} from './parts';
+import { SILENT_FADE, noticeFor, silenceOf, wordInPlaceOfNotice, type HealthViewProps } from './view-support';
 import { FACE_TOP_EM, THERMO_LABELS_PX, THERMO_LEAST_PX, THERMO_TOP_EM, planFace, planThermometer, thermometerFits } from './fit';
 
 /**
@@ -318,13 +322,17 @@ const FACE_WORD_STYLE: React.CSSProperties = { fontWeight: 500, letterSpacing: '
 const FACE_SUB_LINE = 1.5;
 const FACE_SUB_LINES = 2;
 
+/** Every reading the Face sums up, ticked under "Also show" or not. */
+const EVERY_READING = Object.keys(READING_ICON) as SystemHealthExtra[];
+
 /**
  * For the kids: one friendly face that sums up every reading, the most
  * serious thing first, with a line saying how it feels. The face takes the
  * height the words under it leave, so it never reaches up over the header
  * (its steam included); on a short card the line under the word gives way
- * first, then the face, then the title over the word, then the word for a
- * whole icon in the face's colour (`planFace`).
+ * first, then the face, then the title over the word. Past that the Face
+ * names the trouble as every other view does on a card this small ("Too
+ * hot"), then shows the trouble's own icon (`planFace`).
  */
 export function FaceView({ computer, readings, model, clock, fontPx }: HealthViewProps) {
   const [rootRef, root] = useElementBox();
@@ -336,6 +344,19 @@ export function FaceView({ computer, readings, model, clock, fontPx }: HealthVie
   const concerns = healthConcerns(computer);
   const filling = FILLING.find((c) => concerns.includes(c));
   const color = moodColor(mood, readings.tempC, filling);
+  // On a card too small for its own words, the Face says what every other
+  // view of this computer says there ("Too hot", "Power too weak", "Not
+  // answering"), and past that shows the same icon. Null while all is well,
+  // where a plain "Normal" alone says nothing and the chip stands for it.
+  const notice = noticeFor(computer, EVERY_READING, model, clock);
+  const temperature = model.face('temperature', readings);
+  const alone = temperature ? wordInPlaceOfNotice(temperature, notice) : notice && { word: notice.short, tone: notice.tone };
+  const trouble = alone && (notice != null || troubled(alone.tone)) ? alone : null;
+  const said = useReadingWord({ word: trouble?.word ?? '', color: toneColor(trouble?.tone ?? 'ok'), fontPx, width: root.width });
+  // With no notice the word is the temperature's own ("Warm"), so its icon is the thermometer.
+  const bareIcon = trouble
+    ? { icon: troubleIcon(Thermometer, notice, trouble.tone), color: toneColor(trouble.tone) }
+    : { icon: Cpu, color };
   const temp = readings.tempC != null ? ` · ${model.tempDeg(readings.tempC)}${model.unitSymbol.slice(1)}` : '';
   let sub: string;
   switch (mood) {
@@ -367,12 +388,13 @@ export function FaceView({ computer, readings, model, clock, fontPx }: HealthVie
   // The face takes what is left after the lines under it, and never all of
   // it: the glow needs room round it.
   const faceIn = (px: number) => Math.min(area.width * 0.72, px * 0.9);
+  const shortPx = trouble && said.whole && said.height > 0 ? said.height : Infinity;
   // Before the card is measured: its title and its words, with no face yet.
   const plan = area.width > 0
-    ? planFace({ height: area.height, title: FACE_TOP_EM * fontPx, width: root.width, word: wordPx, sub: subPx, gap: 0.55 * wordFit.px, faceIn, leastFace: FACE_LEAST_PX })
-    : { title: true, face: 0, word: true, sub: true, icon: false };
+    ? planFace({ height: area.height, title: FACE_TOP_EM * fontPx, width: root.width, word: wordPx, sub: subPx, short: shortPx, gap: 0.55 * wordFit.px, faceIn, leastFace: FACE_LEAST_PX })
+    : { title: true, face: 0, word: true, sub: true, short: false, icon: false };
   // Under the title, or in the card's place with none.
-  const shown = plan.title ? plan : { face: 0, word: false, sub: false };
+  const shown = plan.title ? plan : { face: 0, word: false, sub: false, short: false };
   const wordStyle: React.CSSProperties = { ...FACE_WORD_STYLE, fontSize: wordFit.px, lineHeight: 1.5, color, ...(wordFit.wraps ? {} : { whiteSpace: 'nowrap' }) };
   const subLine = (
     <div className="text-center max-w-full" style={{ ...subStyle, opacity: TEXT_OPACITY.secondary, marginTop: '0.2em', ...(subFit.wraps ? clampLines(FACE_SUB_LINES) : {}) }} data-testid="system-health-face-line">
@@ -400,6 +422,7 @@ export function FaceView({ computer, readings, model, clock, fontPx }: HealthVie
             {says}
           </div>
           {shown.sub && subLine}
+          {shown.short && said.alone('system-health-words')}
           {/* The line under the word as it would wrap at the card's width, to count its lines. */}
           <div ref={subRef} aria-hidden="true" className="absolute text-center" style={{ ...subStyle, left: 0, right: 0, top: 0, visibility: 'hidden' }}>{sub}</div>
           {/* The word's longest word, to know it fits whole. */}
@@ -410,9 +433,9 @@ export function FaceView({ computer, readings, model, clock, fontPx }: HealthVie
           {subFit.measure}
         </div>
       </ViewParts>
-      {!plan.title && (plan.word || plan.icon) && (
+      {!plan.title && (plan.word || plan.short || plan.icon) && (
         <BareCard>
-          {plan.icon ? <TroubleIcon icon={Cpu} color={color} size={troubleIconPx(root.width, root.height, fontPx)} /> : (
+          {plan.icon ? <TroubleIcon icon={bareIcon.icon} color={bareIcon.color} size={troubleIconPx(root.width, root.height, fontPx)} /> : plan.short ? said.alone('system-health-words') : (
             <div className="h-full flex flex-col items-center justify-center">
               <div className="text-center max-w-full" style={wordStyle} data-testid="system-health-word">{says}</div>
               {plan.sub && subLine}
@@ -420,6 +443,8 @@ export function FaceView({ computer, readings, model, clock, fontPx }: HealthVie
           )}
         </BareCard>
       )}
+      {/* The word naming the trouble at the card's width, as every view measures it. */}
+      {trouble && said.measure}
     </div>
   );
 }
