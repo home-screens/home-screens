@@ -102,7 +102,9 @@ interface EventDetailOverlayProps {
  * size here is viewport-relative (clamp/vmin) rather than raw px: the
  * calendar behind it scales with the configured display, the overlay scales
  * with the actual viewport. The scrim keeps the tapped view visible
- * underneath for context.
+ * underneath for context. The description shows whole: a long one scrolls
+ * with the rest of the details while Change, Remove and Close stay at the
+ * foot of the panel.
  */
 export function EventDetailOverlay({ event, variant, theme, accentColor, timeFormat, timezone, now, actions, onClose }: EventDetailOverlayProps) {
   const t = useTranslate('modules');
@@ -144,15 +146,14 @@ export function EventDetailOverlay({ event, variant, theme, accentColor, timeFor
     </div>
   );
 
-  const body = (
-    <div
-      onClick={(e) => e.stopPropagation()}
-      style={{
-        padding: 'clamp(20px, 3.7vmin, 40px) clamp(24px, 5.9vmin, 64px) clamp(28px, 5.6vmin, 60px)',
-        borderTop: `12px solid ${accentColor}`,
-        cursor: 'default',
-      }}
-    >
+  const sidePadding = 'clamp(24px, 5.9vmin, 64px)';
+  // The first button's distance from what is above it. With the details' own
+  // foot it adds up to the gap the buttons have always had, so an event that
+  // fits looks as it always did.
+  const footerGap = 'clamp(20px, 3.3vmin, 36px)';
+
+  const details = (
+    <div style={{ padding: `clamp(20px, 3.7vmin, 40px) ${sidePadding} clamp(4px, 0.7vmin, 8px)` }}>
       <div style={{
         fontSize: secondaryFont,
         letterSpacing: '0.14em',
@@ -199,8 +200,9 @@ export function EventDetailOverlay({ event, variant, theme, accentColor, timeFor
         </div>
       )}
 
+      {/* All of it: this is the one place a description can be read in full. */}
       {description && (
-        <div style={{
+        <div data-testid="event-detail-description" style={{
           borderTop: `1px solid ${theme.borderSubtle}`,
           marginTop: 12,
           paddingTop: 'clamp(16px, 2.8vmin, 30px)',
@@ -209,17 +211,17 @@ export function EventDetailOverlay({ event, variant, theme, accentColor, timeFor
           color: theme.textSecondary,
           whiteSpace: 'pre-line',
           wordBreak: 'break-word',
-          display: '-webkit-box',
-          WebkitLineClamp: 6,
-          WebkitBoxOrient: 'vertical',
-          overflow: 'hidden',
         }}>
           {description}
         </div>
       )}
 
       {event.repeats && infoRow(<Repeat strokeWidth={2.2} style={iconStyle} aria-hidden="true" />, t('event-detail.repeats'))}
+    </div>
+  );
 
+  const buttons = (
+    <div style={{ padding: `0 ${sidePadding} clamp(28px, 5.6vmin, 60px)` }}>
       {actions && asking && (
         <WallAskInSheet
           testId="event-detail-remove-ask"
@@ -254,7 +256,7 @@ export function EventDetailOverlay({ event, variant, theme, accentColor, timeFor
       )}
 
       {actions && !asking && (
-        <div style={{ display: 'flex', gap: 16, marginTop: 'clamp(24px, 4vmin, 44px)' }}>
+        <div style={{ display: 'flex', gap: 16, marginTop: footerGap }}>
           {[
             { id: 'change', label: t('event-detail.change'), icon: <Pencil strokeWidth={2.4} aria-hidden="true" style={{ width: 'clamp(18px, 3vmin, 32px)', height: 'clamp(18px, 3vmin, 32px)' }} />, onClick: actions.onChange, danger: false },
             { id: 'remove', label: t('event-detail.remove'), icon: <Trash2 strokeWidth={2.4} aria-hidden="true" style={{ width: 'clamp(18px, 3vmin, 32px)', height: 'clamp(18px, 3vmin, 32px)' }} />, onClick: () => setAsking(true), danger: true },
@@ -289,7 +291,7 @@ export function EventDetailOverlay({ event, variant, theme, accentColor, timeFor
         style={{
           display: 'block',
           width: '100%',
-          marginTop: actions ? 16 : 'clamp(24px, 4vmin, 44px)',
+          marginTop: actions ? 16 : footerGap,
           background: theme.surfaceAlt,
           border: `1px solid ${theme.border}`,
           color: theme.text,
@@ -319,8 +321,8 @@ export function EventDetailOverlay({ event, variant, theme, accentColor, timeFor
       scrim={theme.isDark ? 'rgba(0,0,0,0.62)' : 'rgba(0,0,0,0.52)'}
       style={{ fontFamily: 'var(--font-inter), Inter, system-ui, sans-serif' }}
     >
-      <WallSheetPanel variant={variant} theme={theme} data-detail-style={variant}>
-        {body}
+      <WallSheetPanel variant={variant} theme={theme} data-detail-style={variant} edge={accentColor} footer={buttons}>
+        {details}
       </WallSheetPanel>
     </WallOverlay>
   );

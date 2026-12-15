@@ -1,6 +1,6 @@
 'use client';
 
-import type { CSSProperties, ReactNode } from 'react';
+import { useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode, type RefObject } from 'react';
 import { createPortal } from 'react-dom';
 import { DISPLAY_LAYERS } from '@/lib/display-layers';
 import type { FullscreenThemeTokens } from '@/lib/fullscreen-themes';
@@ -12,7 +12,7 @@ export interface WallOverlayProps {
   /** What the dialog is called (the event, the meal, the day). */
   label: string;
   onClose: () => void;
-  /** How long it stays with nobody touching it; every touch starts the wait over. */
+  /** How long it stays with nobody touching it; every touch, key or turn of a mouse wheel starts the wait over. */
   autoCloseMs: number;
   /** Something is open on top (an event's detail, a recipe card): the wait stops until it closes. */
   paused?: boolean;
@@ -71,6 +71,8 @@ export function WallOverlay({
       className={className ? `wall-overlay ${className}` : 'wall-overlay'}
       onClick={closeOnScrim ? settled(onClose) : undefined}
       onPointerDown={touched}
+      // Reading a long sheet with a mouse wheel is someone at it too.
+      onWheel={touched}
       {...(freshPressesOnly ? fresh : {})}
       style={{
         position: 'fixed',
@@ -91,13 +93,62 @@ export function WallOverlay({
   );
 }
 
-interface WallSheetPanelProps {
+type WallSheetPanelProps = {
   /** A sheet rising from the bottom, or a card in the middle. */
   variant: EventTapStyle;
   theme: FullscreenThemeTokens;
   children: ReactNode;
   /** The caller's own marks for its tests. */
   [attr: `data-${string}`]: string | undefined;
+} & (
+  | { footer?: undefined; edge?: undefined }
+  | {
+      /**
+       * What stays at the foot of the panel while everything above it
+       * scrolls (an event's Change, Remove and Close), so a long read never
+       * pushes the buttons out of sight. Unset, the whole panel scrolls.
+       */
+      footer: ReactNode;
+      /** The colour of a band across the top, under the grabber, that stays put while what is under it scrolls. */
+      edge?: string;
+    }
+);
+
+/** How tall the fade is at the foot of a part with more below it. */
+const MORE_BELOW_FADE = 'clamp(56px, 10vmin, 120px)';
+/** The last of it, where the content is gone entirely, so a line cut by the edge never shows half drawn. */
+const MORE_BELOW_CLEAR = 'clamp(8px, 1.5vmin, 18px)';
+/**
+ * The fade itself: the content goes clear rather than under a colour, so it
+ * works on a see-through theme surface the same as on a solid one.
+ */
+const MORE_BELOW_MASK = `linear-gradient(to bottom, #000 calc(100% - ${MORE_BELOW_FADE}), transparent calc(100% - ${MORE_BELOW_CLEAR}))`;
+
+/**
+ * The footer can hold a question with big buttons (Remove: just this day or
+ * every time?). On a short screen that could outgrow the panel, and a cut
+ * footer would hide its last button, so past this it scrolls itself.
+ */
+const FOOTER_MAX_HEIGHT = '70vh';
+
+/** Whether a scrolling box has more below what shows, kept up as it scrolls and as what is in it changes size. */
+function useMoreBelow(box: RefObject<HTMLDivElement | null>, content: RefObject<HTMLDivElement | null>, on: boolean): boolean {
+  const [more, setMore] = useState(false);
+  useLayoutEffect(() => {
+    const el = box.current;
+    if (!on || !el) return;
+    const read = () => setMore(el.scrollHeight - el.clientHeight - el.scrollTop > 1);
+    read();
+    el.addEventListener('scroll', read, { passive: true });
+    const observer = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(read);
+    observer?.observe(el);
+    if (content.current) observer?.observe(content.current);
+    return () => {
+      el.removeEventListener('scroll', read);
+      observer?.disconnect();
+    };
+  }, [box, content, on]);
+  return on && more;
 }
 
 /**
@@ -105,8 +156,14 @@ interface WallSheetPanelProps {
  * scrolling surface in the theme at most 900 px wide, as a bottom sheet with
  * a grabber or a centred card, that rises or grows into place. Taps inside
  * it never reach the scrim.
+ *
+ * Given a `footer`, only what is above the footer scrolls, and a fade at the
+ * foot of that part says there is more until the end is reached.
  */
-export function WallSheetPanel({ variant, theme, children, ...attrs }: WallSheetPanelProps) {
+export function WallSheetPanel({ variant, theme, children, footer, edge, ...attrs }: WallSheetPanelProps) {
+  const boxRef = useRef<HTMLDivElement>(null);
+  const contentRef = useRef<HTMLDivElement>(null);
+  const moreBelow = useMoreBelow(boxRef, contentRef, footer !== undefined);
   const shape: CSSProperties = variant === 'sheet'
     ? {
         left: '50%',
@@ -126,6 +183,35 @@ export function WallSheetPanel({ variant, theme, children, ...attrs }: WallSheet
         boxShadow: '0 24px 80px rgba(0,0,0,0.35)',
         animation: 'wall-card-in 250ms ease-out',
       };
+  const grabber = variant === 'sheet' && (
+    <div style={{ padding: 'clamp(12px, 2vmin, 22px) 0 6px', flex: 'none' }}>
+      <div style={{ width: 'min(96px, 12vmin)', height: 10, borderRadius: 5, background: theme.border, margin: '0 auto' }} />
+    </div>
+  );
+
+  if (footer === undefined) {
+    return (
+      <div
+        {...attrs}
+        className="wall-sheet-panel"
+        onClick={(e) => e.stopPropagation()}
+        style={{
+          position: 'absolute',
+          maxHeight: '88vh',
+          overflowY: 'auto',
+          overflowX: 'hidden',
+          scrollbarWidth: 'none',
+          background: theme.surface,
+          cursor: 'default',
+          ...shape,
+        }}
+      >
+        {grabber}
+        {children}
+      </div>
+    );
+  }
+
   return (
     <div
       {...attrs}
@@ -134,20 +220,41 @@ export function WallSheetPanel({ variant, theme, children, ...attrs }: WallSheet
       style={{
         position: 'absolute',
         maxHeight: '88vh',
-        overflowY: 'auto',
-        overflowX: 'hidden',
-        scrollbarWidth: 'none',
+        display: 'flex',
+        flexDirection: 'column',
+        overflow: 'hidden',
         background: theme.surface,
         cursor: 'default',
         ...shape,
       }}
     >
-      {variant === 'sheet' && (
-        <div style={{ padding: 'clamp(12px, 2vmin, 22px) 0 6px' }}>
-          <div style={{ width: 'min(96px, 12vmin)', height: 10, borderRadius: 5, background: theme.border, margin: '0 auto' }} />
-        </div>
-      )}
-      {children}
+      {grabber}
+      {edge && <div style={{ flex: 'none', height: 12, background: edge }} />}
+      <div
+        ref={boxRef}
+        data-sheet-scroll=""
+        data-more-below={moreBelow ? '' : undefined}
+        className="wall-sheet-panel"
+        style={{
+          flex: '1 1 auto',
+          minHeight: 0,
+          overflowY: 'auto',
+          overflowX: 'hidden',
+          // A pull past either end moves nothing behind it (on Android, not the page's own pull-to-reload).
+          overscrollBehavior: 'contain',
+          scrollbarWidth: 'none',
+          ...(moreBelow ? { WebkitMaskImage: MORE_BELOW_MASK, maskImage: MORE_BELOW_MASK } : null),
+        }}
+      >
+        <div ref={contentRef}>{children}</div>
+      </div>
+      <div
+        data-sheet-footer=""
+        className="wall-sheet-panel"
+        style={{ flex: 'none', maxHeight: FOOTER_MAX_HEIGHT, overflowY: 'auto', overflowX: 'hidden', overscrollBehavior: 'contain', scrollbarWidth: 'none' }}
+      >
+        {footer}
+      </div>
     </div>
   );
 }

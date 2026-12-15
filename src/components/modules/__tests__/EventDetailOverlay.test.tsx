@@ -154,6 +154,37 @@ describe('EventDetailOverlay', () => {
     expect(dialog.textContent).toContain('Close');
   });
 
+  it('shows the whole of a long description, with Change, Remove and Close kept out of the part that scrolls', () => {
+    const lines = Array.from({ length: 30 }, (_, i) => `Set ${i + 1}: 3 x 10`);
+    render(
+      <EventDetailOverlay
+        event={timedEvent({ description: lines.join('\n') })}
+        variant="card"
+        theme={theme}
+        accentColor="#10b981"
+        now={NOW}
+        actions={{ onChange: () => {}, onRemove: async () => ({ ok: true }) }}
+        onClose={() => {}}
+      />,
+      { wrapper: Wrapper },
+    );
+    const description = screen.getByTestId('event-detail-description');
+    expect(description.textContent).toBe(lines.join('\n'));
+    // Nothing cuts it short: no line clamp and nothing clipping its own box.
+    expect(description.style.overflow).toBe('');
+    expect(description.style.display).toBe('');
+    expect(description.closest('[data-sheet-scroll]')).not.toBeNull();
+
+    const footer = screen.getByRole('button', { name: 'Close' }).closest('[data-sheet-footer]') as HTMLElement;
+    expect(footer).not.toBeNull();
+    expect(footer.contains(screen.getByTestId('event-detail-change'))).toBe(true);
+    expect(footer.contains(screen.getByTestId('event-detail-remove'))).toBe(true);
+
+    // The question Remove asks takes the buttons' place, in the footer too.
+    fireEvent.click(screen.getByTestId('event-detail-remove'));
+    expect(footer.contains(screen.getByTestId('event-detail-remove-ask'))).toBe(true);
+  });
+
   it('renders kind-aware chrome for a birthday instead of the generic all-day text', () => {
     const birthday: CalendarEvent = {
       id: 'bday-1', title: 'Ava', start: '2026-08-05', end: '2026-08-06', allDay: true,
