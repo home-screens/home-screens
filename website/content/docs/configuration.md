@@ -19,6 +19,7 @@ Home Screens stores all configuration as JSON files on disk. The main config fil
 | File | Purpose | API |
 |---|---|---|
 | `data/config.json` | Screens, modules, profiles, global settings, multi-display registry | `/api/config` |
+| `data/earlier-saves/` | The config as it was before each of the editor's last 20 stretches of editing, one file each, named for when it was saved. In no backup | `/api/config/saves` |
 | `data/secrets.json` | API keys for external integrations (weather, calendar, photos, etc.) | `/api/secrets` |
 | `data/auth.json` | Password hash and session secret for editor authentication | (internal) |
 | `data/display-walls.json` | The wall browsers this hub has let in (a SHA-256 of each one's `hs-display` cookie secret, the display it last showed and how it was let in), the ids of removed walls, when the changeover window began and how many walls it has let in per display. Mode 600. A file that is there but cannot be read fails closed: no wall is known and no window is open. In no backup, and a restore leaves it alone | `/api/display/walls` |

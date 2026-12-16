@@ -22,7 +22,7 @@ An open-source smart display system built with Next.js. Runs on a Raspberry Pi i
 
 ## Features
 
-- **47 built-in modules**: clock (18 views), calendar (6 views), weather (14 views), countdown, dad jokes, text (rich with gradient/marquee), image, video (library file, direct URL, or YouTube link), quote, to-do list (5 views), family notes board (22 views, including chalkboard, letterboard, neon and newspaper looks), sticky note, greeting, news, stock ticker, crypto, word of the day, this day in history, moon phase, sunrise/sunset, photo slideshow (photos, videos, or both), QR code (custom + Wi-Fi), year progress, traffic/commute, sports scores (15 leagues, your teams first), air quality, todoist, rain map, multi-month calendar, garbage day, standings (15 leagues), affirmations (4 views), date (5 views), display control (touch widget for wake/sleep/brightness/navigation and timers), quick timer (one-tap kitchen timer for the wall), meal planner (7 views), chore chart (7 views), school timetable (2 views), iframe, icon (Font Awesome, emoji or your own picture), shape & divider (15 views), and 6 fullscreen modules: fullscreen calendar (9 views), fullscreen weather (8 views), fullscreen news (2 views), fullscreen chore chart (5 views), fullscreen meal planner (7 views), and fullscreen photo viewer
+- **48 built-in modules**: clock (18 views), calendar (6 views), weather (14 views), countdown, dad jokes, text (rich with gradient/marquee), image, video (library file, direct URL, or YouTube link), quote, to-do list (5 views), family notes board (22 views, including chalkboard, letterboard, neon and newspaper looks), sticky note, greeting, news, stock ticker, crypto, word of the day, this day in history, moon phase, sunrise/sunset, photo slideshow (photos, videos, or both), QR code (custom + Wi-Fi), year progress, traffic/commute, sports scores (15 leagues, your teams first), air quality, todoist, rain map, multi-month calendar, garbage day, standings (15 leagues), affirmations (4 views), date (5 views), display control (touch widget for wake/sleep/brightness/navigation and timers), quick timer (one-tap kitchen timer for the wall), meal planner (7 views), chore chart (7 views), school timetable (2 views), system health (10 views of the Pi's temperature, memory, storage and power), iframe, icon (Font Awesome, emoji or your own picture), shape & divider (15 views), and 6 fullscreen modules: fullscreen calendar (9 views), fullscreen weather (8 views), fullscreen news (2 views), fullscreen chore chart (5 views), fullscreen meal planner (7 views), and fullscreen photo viewer
 - **Drag-and-drop editor**: visually arrange modules on a configurable canvas, and lock a module or a whole screen so it can't be nudged by accident
 - **Multi-screen rotation**: cycle through screens with 7 transition effects, or none
 - **Multi-display hub-and-spoke**: one hub Pi can drive several physical displays, each with its own screens, dimensions, rotation, and active profile; spoke Pis are adopted from the editor and can be targeted individually from `/remote`
@@ -52,7 +52,7 @@ An open-source smart display system built with Next.js. Runs on a Raspberry Pi i
 
 The fastest path. Flash the latest `.img.xz` from [Releases](https://github.com/home-screens/home-screens/releases) with Raspberry Pi Imager, drop a `wifi.txt` on the boot partition if you are not on Ethernet, and power on. About 10 minutes of hands-on work and no terminal. Step-by-step in [Getting Started](https://homescreens.dev/docs/getting-started).
 
-Images ship for major and minor releases. For a patch release, or an existing Pi OS install, use the script below.
+Every release comes with an image. For an existing Pi OS install, use the script below.
 
 ### Raspberry Pi: install script
 
@@ -287,7 +287,7 @@ Full documentation at **[homescreens.dev/docs](https://homescreens.dev/docs)**
 - [What to Buy](https://homescreens.dev/docs/what-to-buy): the Pi, power supply, memory card and cable, about $90 plus a screen you may already own
 - [Your First Screen](https://homescreens.dev/docs/first-screen): a template, your location, a calendar and a chore chart in about ten minutes
 - [Editor Guide](https://homescreens.dev/docs/editor): visual editor walkthrough
-- [Modules](https://homescreens.dev/docs/modules): overview of the 47 built-in modules
+- [Modules](https://homescreens.dev/docs/modules): overview of the 48 built-in modules
 - [Module Reference](https://homescreens.dev/docs/module-reference): every setting, default value, and allowed option for each module
 - [Weather](https://homescreens.dev/docs/weather): nine weather services, five free with no account, one location for every module
 - [Calendars](https://homescreens.dev/docs/calendars): Google, iCloud, Outlook and any calendar link, with the right colors

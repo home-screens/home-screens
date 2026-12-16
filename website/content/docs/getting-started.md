@@ -23,7 +23,7 @@ Need the hardware first? See [What to buy](/docs/what-to-buy). Want to try it on
 
 Download a ready-to-boot SD card image, flash it, and power on. The image contains Raspberry Pi OS Lite with Home Screens already installed and set to start on its own.
 
-Images are published for major and minor releases (v1.0.0, v1.1.0, and so on). Patch releases arrive through the built-in updater once you are running.
+Every release has an image. Once you are running, new versions arrive through the built-in updater.
 
 ### Requirements
 
@@ -115,7 +115,7 @@ You will not need it for everyday use; everything is done in the editor. If you 
 
 ## Install script {% .lead %}
 
-If you already have a Pi running Raspberry Pi OS, or you need a patch release that has no image, the install script sets everything up: Node.js, the app, Chromium in kiosk mode, and a service that starts on boot.
+If you already have a Pi running Raspberry Pi OS, the install script sets everything up: Node.js, the app, Chromium in kiosk mode, and a service that starts on boot.
 
 ### Requirements
 

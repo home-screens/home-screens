@@ -27,7 +27,7 @@ for (const extra of ['displays', 'all displays', 'per display', 'defaults']) pag
 /** Tabs and named sections a "Settings > Page > X" path may point at. */
 const TABS = {
   screen: ['rotation & appearance', 'sleep & dimming', 'alerts'],
-  automation: ['profiles', 'rules', 'shared state'],
+  automation: ['profiles', 'rules', 'live values'],
   calendar: ['ical / ics feeds', 'ical feeds', 'sign in with google', 'icloud calendar', 'people', 'public holidays', 'source status', 'adding events', 'calendar order', 'colors', 'whose calendars?'],
   security: ['display key', 'allowed networks', 'set a password', 'advanced network access'],
   'system & updates': ['check for updates', 'if an update caused trouble', 'if something seems stuck', 'restart the whole device', 'show advanced options', 'advanced'],
