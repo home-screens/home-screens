@@ -97,7 +97,8 @@ describe('pointers to working notes in committed text', () => {
       `Plans, audits and mockups are not committed, so nobody can follow these. Say what the rule is in plain words, or drop the pointer.\n${describeHits(offenders)}`,
     ).toEqual([]);
     expect(stale, 'These allowances no longer allow anything; remove them.').toEqual([]);
-  });
+    // Reads every text file in the repo, which a busy CI runner cannot always do in the default 5 s.
+  }, 30_000);
 
   it('still reads every kind of committed text', () => {
     expect(files.length).toBeGreaterThan(2000);
