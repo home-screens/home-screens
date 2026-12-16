@@ -113,6 +113,9 @@ export function runBash(args: string[], options: { cwd?: string; env?: Record<st
     child.stdout.on('data', (chunk) => { stdout += chunk; });
     child.stderr.on('data', (chunk) => { stderr += chunk; });
     child.on('close', (code) => resolve({ code, stdout, stderr }));
+    // A bash that exits before its input is written closes the pipe; the exit
+    // code already says how the run went, so the failed write is not an error.
+    child.stdin.on('error', () => {});
     child.stdin.end(options.input ?? '');
   });
 }
