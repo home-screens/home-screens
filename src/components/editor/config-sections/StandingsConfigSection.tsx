@@ -7,6 +7,11 @@ import RefreshIntervalSlider from './RefreshIntervalSlider';
 import ViewSelect from '@/components/editor/ViewSelect';
 import { useModuleConfig } from '@/hooks/useModuleConfig';
 import { INPUT_CLASS } from '@/components/editor/PropertyPanel';
+import { CHECKBOX_CLASS } from '@/components/ui/input-classes';
+import FieldHint from '@/components/ui/FieldHint';
+import { useEditorData } from '@/hooks/useEditorData';
+import { standingsUrl } from '@/lib/fetch-keys';
+import { toggleStandingsGroup } from '@/lib/standings-groups';
 import { SPORTS_LEAGUES } from '@/lib/espn';
 import { FavoriteTeamsPicker } from './FavoriteTeamsPicker';
 import type { ModuleInstance, StandingsView, StandingsGrouping } from '@/types/config';
@@ -17,6 +22,7 @@ export function StandingsConfigSection({ mod, screenId }: { mod: ModuleInstance;
     view?: StandingsView;
     league?: string;
     grouping?: StandingsGrouping;
+    onlyGroups?: string[];
     favoriteTeams?: string[];
     teamsToShow?: number;
     showPlayoffLine?: boolean;
@@ -36,6 +42,15 @@ export function StandingsConfigSection({ mod, screenId }: { mod: ModuleInstance;
     { value: 'league', label: t('configSections.standings.groupingLeague') },
   ];
 
+  const grouping = c.grouping ?? 'conference';
+  const picked = c.onlyGroups ?? [];
+  // The league's own divisions or conferences, from the same address the wall reads.
+  const { data: standings } = useEditorData<{ groups: { name: string }[] }>(
+    grouping === 'league' ? null : standingsUrl(c),
+  );
+  const groupNames = (standings?.groups ?? []).map((g) => g.name);
+  const canPick = grouping !== 'league' && groupNames.length > 1;
+
   return (
     <>
       <ViewSelect
@@ -47,7 +62,7 @@ export function StandingsConfigSection({ mod, screenId }: { mod: ModuleInstance;
         <span className="text-xs text-hs-text-muted">{t('configSections.standings.league')}</span>
         <select
           value={c.league ?? 'nba'}
-          onChange={(e) => set({ league: e.target.value })}
+          onChange={(e) => set({ league: e.target.value, onlyGroups: [] })}
           className={INPUT_CLASS}
         >
           {SPORTS_LEAGUES.map((l) => (
@@ -58,8 +73,8 @@ export function StandingsConfigSection({ mod, screenId }: { mod: ModuleInstance;
       <div className="space-y-1">
         <span className="text-xs text-hs-text-muted">{t('configSections.standings.grouping')}</span>
         <select
-          value={c.grouping ?? 'conference'}
-          onChange={(e) => set({ grouping: e.target.value as StandingsGrouping })}
+          value={grouping}
+          onChange={(e) => set({ grouping: e.target.value as StandingsGrouping, onlyGroups: [] })}
           className={INPUT_CLASS}
         >
           {STANDINGS_GROUPINGS.map((g) => (
@@ -67,6 +82,38 @@ export function StandingsConfigSection({ mod, screenId }: { mod: ModuleInstance;
           ))}
         </select>
       </div>
+      {canPick && (
+        <div className="space-y-1" data-field-id="onlyGroups">
+          <span className="text-xs text-hs-text-muted">{t('configSections.standings.showOnly')}</span>
+          <div
+            role="group"
+            aria-label={t('configSections.standings.showOnly')}
+            className="grid grid-flow-col grid-cols-2 gap-x-2 gap-y-0.5"
+            // Read down each column, so a league's two halves sit side by side.
+            style={{ gridTemplateRows: `repeat(${Math.ceil(groupNames.length / 2)}, auto)` }}
+          >
+            {groupNames.map((name) => (
+              <label
+                key={name}
+                className="flex items-center gap-1.5 rounded px-1 py-0.5 text-xs text-hs-text-body cursor-pointer hover:bg-hs-hover"
+              >
+                <input
+                  type="checkbox"
+                  className={CHECKBOX_CLASS}
+                  checked={picked.some((p) => p.trim().toLowerCase() === name.trim().toLowerCase())}
+                  onChange={() => set({ onlyGroups: toggleStandingsGroup(picked, name, groupNames) })}
+                />
+                <span className="min-w-0 break-words">{name}</span>
+              </label>
+            ))}
+          </div>
+          <FieldHint>
+            {grouping === 'division'
+              ? t('configSections.standings.showOnlyHintDivision')
+              : t('configSections.standings.showOnlyHintConference')}
+          </FieldHint>
+        </div>
+      )}
       <FavoriteTeamsPicker
         leagues={[c.league ?? 'nba']}
         value={c.favoriteTeams ?? []}

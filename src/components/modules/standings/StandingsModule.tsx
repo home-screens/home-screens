@@ -10,6 +10,7 @@ import { TableView } from './TableView';
 import { CompactView } from './CompactView';
 import { ConferenceView } from './ConferenceView';
 import type { StandingsGroup } from '@/lib/espn-standings';
+import { pickStandingsGroups } from '@/lib/standings-groups';
 
 interface StandingsModuleProps {
   config: StandingsConfig;
@@ -28,7 +29,7 @@ export default function StandingsModule({ config, style }: StandingsModuleProps)
     config.refreshIntervalMs ?? DEFAULT_REFRESH_MS,
   );
 
-  const groups = data?.groups ?? [];
+  const groups = pickStandingsGroups(data?.groups ?? [], config.onlyGroups);
 
   const gate = moduleGate({
     style, data, error,

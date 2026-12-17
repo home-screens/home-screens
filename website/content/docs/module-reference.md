@@ -305,7 +305,7 @@ Live and recent scores from ESPN for the leagues you turn on. College teams in t
 {% /module %}
 
 {% module type="standings" %}
-League standings from the ESPN standings API with team logos and colors. Supports automatic rotation through division/conference groups, and a group with more teams than fit turns pages before the next group comes up. Column headings follow the hub's language. A team listed in `favoriteTeams` (same `league:abbreviation` form as Sports Scores, picked with the **My teams** search) gets its row tinted in the team's color, and college teams in the AP top 25 show their rank after the name.
+League standings from the ESPN standings API with team logos and colors. Supports automatic rotation through division/conference groups, and a group with more teams than fit turns pages before the next group comes up. Column headings follow the hub's language. A team listed in `favoriteTeams` (same `league:abbreviation` form as Sports Scores, picked with the **My teams** search) gets its row tinted in the team's color, and college teams in the AP top 25 show their rank after the name. To show only some divisions or conferences, tick them under **Show only** (saved as `onlyGroups`): one ticked gives a table that stays put, several turn through just those, and none shows every one.
 
 {% fields /%}
 

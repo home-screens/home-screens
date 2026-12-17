@@ -4391,6 +4391,16 @@
           "default": "conference"
         },
         {
+          "name": "onlyGroups",
+          "optional": true,
+          "type": {
+            "kind": "array",
+            "text": "string[]"
+          },
+          "description": "Names of the divisions or conferences to show (for example `NFC North`). Empty shows every one, turning through them",
+          "defaultText": "[]"
+        },
+        {
           "name": "favoriteTeams",
           "optional": true,
           "type": {

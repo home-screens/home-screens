@@ -148,6 +148,33 @@ const STANDINGS_2_GROUPS = {
   })),
 };
 
+/** Three divisions, one team each, named so a row can tell which division is showing. */
+const STANDINGS_3_GROUPS = {
+  groups: ['ALPHA', 'BRAVO', 'CHARLIE'].map((name) => ({
+    name: `GROUP ${name}`,
+    league: 'NFL',
+    entries: [{
+      rank: 1, team: `${name} Team`, teamAbbr: `${name}1`, teamShort: `${name}1`, teamLogo: '', teamColor: '888888',
+      wins: 5, losses: 1, winPct: 0.833, streak: 'W1', pointsFor: 200, pointsAgainst: 150, differential: 50,
+    }],
+  })),
+};
+
+/**
+ * Every team in `shown` comes up, and across several turns of the card no team
+ * in `hidden` ever does. One look is not enough: an unpicked division would
+ * only be on screen for one turn in three.
+ */
+const onlyTeams = (shown: string[], hidden: string[]) => async (mod: Locator): Promise<void> => {
+  const seen = new Set<string>();
+  for (let i = 0; i < 16; i++) {
+    const text = (await mod.textContent()) ?? '';
+    for (const team of [...shown, ...hidden]) if (text.includes(team)) seen.add(team);
+    await mod.page().waitForTimeout(150);
+  }
+  expect([...seen].sort()).toEqual([...shown].sort());
+};
+
 /**
  * Two coins up on the day; Ethereum ends its seven-day line lower than it
  * began. The coin's line is that week, so it is red beside a green number.
@@ -783,6 +810,24 @@ export const NEWS_FINANCE_VARIANTS: ConfigVariant[] = [
     type: 'standings', name: 'rotation-interval', kind: 'networked', stubKey: 'standings', stubBody: STANDINGS_2_GROUPS,
     config: { view: 'table', league: 'nfl', grouping: 'division', rotationIntervalMs: 400 },
     expect: has('GROUP BRAVO'),
+  },
+  // One picked division stays put in every view; the two others never come up.
+  ...(['table', 'compact', 'conference'] as const).map((view): ConfigVariant => ({
+    type: 'standings', name: `only-one-group-${view}`, kind: 'networked', stubKey: 'standings', stubBody: STANDINGS_3_GROUPS,
+    config: { view, league: 'nfl', grouping: 'division', onlyGroups: ['GROUP BRAVO'], rotationIntervalMs: 500 },
+    expect: async (mod) => { await has('BRAVO1')(mod); await onlyTeams(['BRAVO1'], ['ALPHA1', 'CHARLIE1'])(mod); },
+  })),
+  {
+    // Two picked divisions take turns; the one left out never comes up.
+    type: 'standings', name: 'only-two-groups', kind: 'networked', stubKey: 'standings', stubBody: STANDINGS_3_GROUPS,
+    config: { view: 'table', league: 'nfl', grouping: 'division', onlyGroups: ['GROUP ALPHA', 'GROUP CHARLIE'], rotationIntervalMs: 500 },
+    expect: async (mod) => { await has('ALPHA1')(mod); await onlyTeams(['ALPHA1', 'CHARLIE1'], ['BRAVO1'])(mod); },
+  },
+  {
+    // A picked name the league no longer sends shows every division, never a blank card.
+    type: 'standings', name: 'only-groups-gone', kind: 'networked', stubKey: 'standings', stubBody: STANDINGS_3_GROUPS,
+    config: { view: 'table', league: 'nfl', grouping: 'division', onlyGroups: ['GROUP ZULU'], rotationIntervalMs: 500 },
+    expect: async (mod) => { await has('ALPHA1')(mod); await onlyTeams(['ALPHA1', 'BRAVO1', 'CHARLIE1'], [])(mod); },
   },
   {
     // The wire carries the upper-cased league id; the header prints the league's code.

@@ -2225,6 +2225,56 @@ test('standings: switching the Grouping persists', async ({ page, request }) => 
   expect((await moduleConfig(request, 'standings')).grouping).toBe('league');
 });
 
+/** The editor asks the hub for the league's divisions; answer with two of them. */
+async function stubDivisions(page: Page): Promise<void> {
+  const team = (abbr: string) => ({
+    rank: 1, team: abbr, teamAbbr: abbr, teamShort: abbr, teamLogo: '', teamColor: '888888',
+    wins: 5, losses: 1, winPct: 0.833, streak: 'W1', pointsFor: 200, pointsAgainst: 150, differential: 50,
+  });
+  await page.route('**/api/standings*', (route) => route.fulfill({
+    status: 200, contentType: 'application/json',
+    body: JSON.stringify({ groups: [
+      { name: 'NFC North', league: 'NFL', entries: [team('MIN')] },
+      { name: 'AFC East', league: 'NFL', entries: [team('BUF')] },
+    ] }),
+  }));
+}
+
+test('standings: ticking a division under Show only persists and narrows the preview', async ({ page, request }) => {
+  await stubDivisions(page);
+  await selectModule(page, request, buildModuleInstance('standings', { league: 'nfl', grouping: 'division' }));
+
+  const showOnly = page.getByRole('group', { name: 'Show only' });
+  await expect(showOnly.getByRole('checkbox')).toHaveCount(2);
+  await expect(page.getByText('Tick none to show every division, one after another.')).toBeVisible();
+
+  await autosaved(page, async () => {
+    await showOnly.getByLabel('AFC East').check();
+  });
+  expect((await moduleConfig(request, 'standings')).onlyGroups).toEqual(['AFC East']);
+  await expect(page.locator('[data-module-id="standings-1"]')).toContainText('BUF');
+
+  // A second tick is saved in the league's order, whichever was ticked first.
+  await autosaved(page, async () => {
+    await showOnly.getByLabel('NFC North').check();
+  });
+  expect((await moduleConfig(request, 'standings')).onlyGroups).toEqual(['NFC North', 'AFC East']);
+});
+
+test('standings: changing the Grouping clears the ticked divisions', async ({ page, request }) => {
+  await stubDivisions(page);
+  await selectModule(page, request, buildModuleInstance('standings', { league: 'nfl', grouping: 'division', onlyGroups: ['AFC East'] }));
+  await expect(page.getByRole('group', { name: 'Show only' }).getByLabel('AFC East')).toBeChecked();
+
+  await autosaved(page, async () => {
+    await standingsSelectByOption(page, 'Full league').selectOption('league');
+  });
+
+  expect((await moduleConfig(request, 'standings')).onlyGroups).toEqual([]);
+  // One table for the whole league leaves nothing to pick from.
+  await expect(page.getByRole('group', { name: 'Show only' })).toHaveCount(0);
+});
+
 test('standings: toggling the Playoff Cutoff Line off persists', async ({ page, request }) => {
   await selectModule(page, request, buildModuleInstance('standings'));
 

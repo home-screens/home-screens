@@ -98,7 +98,7 @@ All of these use the location under **Settings > Location & language**; see [Wea
 - **Stock Ticker** ([reference](/docs/module-reference#stock-ticker)): prices for the symbols you list. Views: **Cards**, **Ticker**, **Table**, **Compact** and **Single**. Needs nothing.
 - **Crypto Price** ([reference](/docs/module-reference#crypto-price)): the same for coins. Views: **Cards**, **Ticker**, **Table** and **Compact**. Needs nothing.
 - **Sports Scores** ([reference](/docs/module-reference#sports-scores)): live and recent scores from {% $stats.standingsLeagueCount %} leagues, college football and basketball included, with AP rankings on college teams. Pick your teams and their games come first, or show only theirs. Views: **Scoreboard**, **Cards**, **List**, **Ticker** and **Team** (one team's record, next game and last result). Cards and List turn pages when the games do not all fit, so a sixty-game college Saturday comes around in full; Scoreboard, Team, Cards and List share one **Next page every** setting. Needs nothing.
-- **Sports Standings** ([reference](/docs/module-reference#sports-standings)): league tables for {% $stats.standingsLeagueCount %} leagues, with your teams highlighted. Views: **Table**, **Compact** and **Conference**. A table too long for its box turns pages, so the teams at the bottom come around too. Needs nothing.
+- **Sports Standings** ([reference](/docs/module-reference#sports-standings)): league tables for {% $stats.standingsLeagueCount %} leagues, with your teams highlighted. Views: **Table**, **Compact** and **Conference**. It turns through every division or conference, or only the ones you tick. A table too long for its box turns pages, so the teams at the bottom come around too. Needs nothing.
 
 ### Knowledge & fun
 

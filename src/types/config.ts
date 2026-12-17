@@ -4381,6 +4381,13 @@ export interface StandingsConfig {
   /** How to group teams: `division`, `conference`, or `league` */
   grouping: StandingsGrouping;
   /**
+   * Names of the divisions or conferences to show (for example `NFC North`). Empty shows
+   * every one, turning through them
+   *
+   * @default []
+   */
+  onlyGroups?: string[];
+  /**
    * Teams whose rows stand out, as `<league>:<abbreviation>` (for example `nfl:MIN`)
    *
    * @default []
