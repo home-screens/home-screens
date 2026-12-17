@@ -437,7 +437,15 @@
     "openEditor": "Editor öffnen"
   },
   "alerts": {
-    "dismiss": "Schließen"
+    "dismiss": "Schließen",
+    "seen": {
+      "motion": "Bewegung",
+      "person": "Person",
+      "vehicle": "Fahrzeug",
+      "animal": "Tier",
+      "package": "Paket",
+      "ring": "Türklingel"
+    }
   },
   "family": {
     "title": "Familie",

@@ -437,7 +437,15 @@
     "openEditor": "Ouvrir l'éditeur"
   },
   "alerts": {
-    "dismiss": "Fermer"
+    "dismiss": "Fermer",
+    "seen": {
+      "motion": "Mouvement",
+      "person": "Personne",
+      "vehicle": "Véhicule",
+      "animal": "Animal",
+      "package": "Colis",
+      "ring": "Sonnette"
+    }
   },
   "family": {
     "title": "Famille",

@@ -1,6 +1,7 @@
 import { create } from 'zustand';
 import type { AlertType } from '@/types/config';
 import { defaultAlertDurationMs } from '@/lib/alert-defaults';
+import type { AlertSeenKind } from '@/lib/alert-request';
 
 export interface DisplayAlert {
   id: string;
@@ -15,6 +16,10 @@ export interface DisplayAlert {
    * Urgent alerts always wake; see useDisplayControl.showAlert.
    */
   wake?: boolean;
+  /** A picture to show with the alert, as a `data:image/...` address. */
+  image?: string;
+  /** What a camera saw; the overlay says it in words when there is no message. */
+  seen?: AlertSeenKind[];
 }
 
 interface AlertState {

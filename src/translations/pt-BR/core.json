@@ -437,7 +437,15 @@
     "openEditor": "Abrir o editor"
   },
   "alerts": {
-    "dismiss": "Dispensar"
+    "dismiss": "Dispensar",
+    "seen": {
+      "motion": "Movimento",
+      "person": "Pessoa",
+      "vehicle": "Veículo",
+      "animal": "Animal",
+      "package": "Pacote",
+      "ring": "Campainha"
+    }
   },
   "family": {
     "title": "Família",

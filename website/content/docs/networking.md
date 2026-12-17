@@ -289,6 +289,55 @@ Alert types: `info`, `warning`, `urgent`. The `duration` field is in millisecond
 
 The colored symbol beside an alert is chosen by its `type` and cannot be replaced. Setting `icon` to an icon name such as `"AlertTriangle"` prints those letters in front of your title rather than drawing anything.
 
+Some things can call an address but cannot write the body: a camera system, a doorbell, a button, a bookmark. For those, put the words in the address instead. This works as a plain link (a `GET`) or as a `POST`:
+
+```
+http://<ip>:3000/api/display/alert?title=Dinner+is+ready&message=Come+to+the+kitchen&type=info
+```
+
+Use `+` or `%20` where a space goes. `duration`, `icon`, `dismissible`, `wake` and `display` can go in the address the same way.
+
+### Camera alerts from UniFi Protect
+
+UniFi Protect can put an alert on your screen whenever one of its alarms goes off, for example when a camera sees a person or someone rings the doorbell. Nothing else is needed in between.
+
+1. In UniFi Protect, open **Alarm Manager** and pick an alarm, or make a new one. Give it a name you would like to read on the screen, such as "Someone is at the front door".
+2. Under **Action**, add an action, choose **Webhook**, then **Custom Webhook**.
+3. For the address, enter this, with your Home Screens address in place of `<ip>`:
+
+   ```
+   http://<ip>:3000/api/display/alert
+   ```
+
+4. Open **Advanced Settings** and switch the method to **POST**. Save.
+
+That is all. Protect sends the alarm's name along with a `POST`, and Home Screens shows it as the alert. Under the name it says what the camera saw, such as "Person" or "Vehicle", or the name of someone Protect recognised.
+
+**To see a picture too**, turn on **Use Thumbnails** in the same **Advanced Settings**. The alert then shows the picture the camera took.
+
+To choose the words or the look yourself, add them to the address. This one shows a yellow warning for 20 seconds:
+
+```
+http://<ip>:3000/api/display/alert?title=Someone+is+at+the+front+door&type=warning&duration=20000
+```
+
+An address that carries its own `title` works with either method, so you can leave Protect on its default (`GET`). Only `POST` brings what the camera saw and the picture.
+
+**If you have set a password**, Protect needs your display key (see [If you have set a password](#if-you-have-set-a-password)). The simplest way is to add it to the end of the address:
+
+```
+http://<ip>:3000/api/display/alert?token=<your display key>
+```
+
+With the `GET` method, Protect can instead send it as a custom header named `Authorization` with the value `Bearer <your display key>`, which keeps the key out of the address. Protect only offers custom headers for `GET`, so that way needs a `title` in the address.
+
+**If nothing shows up:**
+
+- Use the number address of your Home Screens computer (like `192.168.1.50`), not a name ending in `.local`.
+- Protect's **Test** button may not send the same thing a real alarm does. Walk in front of the camera to try it for real.
+- If your cameras are on their own network, your router has to let the Protect console reach Home Screens on port `3000`.
+- Paste the address with a `title` into a web browser on your phone or computer. If the alert appears on the screen, Home Screens is fine and the problem is between Protect and Home Screens.
+
 ### Querying display status
 
 The display reports its status to the server every 30 seconds and on any state change. Query it with:

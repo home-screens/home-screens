@@ -437,7 +437,15 @@
     "openEditor": "Åbn editoren"
   },
   "alerts": {
-    "dismiss": "Afvis"
+    "dismiss": "Afvis",
+    "seen": {
+      "motion": "Bevægelse",
+      "person": "Person",
+      "vehicle": "Køretøj",
+      "animal": "Dyr",
+      "package": "Pakke",
+      "ring": "Dørklokke"
+    }
   },
   "family": {
     "title": "Familie",

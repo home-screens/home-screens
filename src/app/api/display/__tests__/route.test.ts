@@ -1271,6 +1271,80 @@ describe('POST /api/display/alert', () => {
   });
 });
 
+describe('an alert described in the address', () => {
+  const alertUrl = (search: string) => `http://localhost/api/display/alert${search}`;
+
+  it('queues an alert from a GET with its words in the address', async () => {
+    const res = await GET(
+      new NextRequest(alertUrl('?title=Front+door&type=warning&display=kitchen'), { method: 'GET' }),
+      makeParams('alert'),
+    );
+    expect(res.status).toBe(200);
+    expect(await res.json()).toEqual({ ok: true, command: 'alert' });
+    expect(enqueueCommand).toHaveBeenCalledWith('kitchen', 'alert', expect.objectContaining({
+      type: 'warning',
+      title: 'Front door',
+      message: '',
+    }));
+  });
+
+  it('broadcasts a GET alert to every display', async () => {
+    const res = await GET(
+      new NextRequest(alertUrl('?title=Dinner&display=all'), { method: 'GET' }),
+      makeParams('alert'),
+    );
+    expect(res.status).toBe(200);
+    expect(enqueueCommand).toHaveBeenCalledWith('all', 'alert', expect.any(Object));
+  });
+
+  it('refuses a GET alert with no words, and queues nothing', async () => {
+    const res = await GET(new NextRequest(alertUrl('?type=warning'), { method: 'GET' }), makeParams('alert'));
+    expect(res.status).toBe(400);
+    expect(enqueueCommand).not.toHaveBeenCalled();
+  });
+
+  it("refuses a GET alert made by another site's page", async () => {
+    const res = await GET(
+      new NextRequest(alertUrl('?title=Hello'), { method: 'GET', headers: { 'Sec-Fetch-Site': 'cross-site' } }),
+      makeParams('alert'),
+    );
+    expect(res.status).toBe(403);
+    expect(enqueueCommand).not.toHaveBeenCalled();
+  });
+
+  it('titles a UniFi Protect POST with the name of its alarm', async () => {
+    const res = await POST(
+      makeRequest({ alarm: { name: 'Person in the driveway', triggers: [] }, timestamp: 1722526793954 }),
+      makeParams('alert'),
+    );
+    expect(res.status).toBe(200);
+    expect(enqueueCommand).toHaveBeenCalledWith(undefined, 'alert', expect.objectContaining({
+      title: 'Person in the driveway',
+    }));
+  });
+
+  it('shows the address alert when the POST body cannot be read', async () => {
+    for (const body of ['not json', JSON.stringify({ thumbnail: 'x'.repeat(1024 * 1024 + 1) })]) {
+      vi.mocked(enqueueCommand).mockClear();
+      const res = await POST(
+        new NextRequest(alertUrl('?title=Back+gate'), { method: 'POST', body }),
+        makeParams('alert'),
+      );
+      expect(res.status).toBe(200);
+      expect(enqueueCommand).toHaveBeenCalledWith(undefined, 'alert', expect.objectContaining({ title: 'Back gate' }));
+    }
+  });
+
+  it('still refuses an unreadable POST body when the address says nothing', async () => {
+    const res = await POST(
+      new NextRequest(alertUrl('?type=warning'), { method: 'POST', body: 'not json' }),
+      makeParams('alert'),
+    );
+    expect(res.status).toBe(400);
+    expect(enqueueCommand).not.toHaveBeenCalled();
+  });
+});
+
 describe('POST /api/display/status', () => {
   it('accepts valid status body', async () => {
     const res = await POST(

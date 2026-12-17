@@ -437,7 +437,15 @@
     "openEditor": "Editor openen"
   },
   "alerts": {
-    "dismiss": "Sluiten"
+    "dismiss": "Sluiten",
+    "seen": {
+      "motion": "Beweging",
+      "person": "Persoon",
+      "vehicle": "Voertuig",
+      "animal": "Dier",
+      "package": "Pakket",
+      "ring": "Deurbel"
+    }
   },
   "family": {
     "title": "Gezin",

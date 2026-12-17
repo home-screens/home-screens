@@ -39,7 +39,8 @@ import { mealHasRecipe } from '@/lib/meal-recipe';
 import { getMealieContext, getMealieRecipe, MealieError } from '@/lib/mealie';
 import { claimsMealieId, mealieRecipeToMeal, parseMealieMealId } from '@/lib/mealie-map';
 import { mealieErrorResponse } from '@/lib/mealie-api';
-import type { AlertType, ModuleInstance, SavedMeal, Screen, ScreenConfiguration } from '@/types/config';
+import { addressDescribesAlert, readAlertRequest } from '@/lib/alert-request';
+import type { ModuleInstance, SavedMeal, Screen, ScreenConfiguration } from '@/types/config';
 
 export const dynamic = 'force-dynamic';
 
@@ -136,6 +137,8 @@ function getDisplayIdFromQuery(
  * - /api/display/shared-state?display=<id>  → read last-reported shared-state snapshot
  * - /api/display/wake?display=<id>          → simple commands via GET (bookmarkable)
  * - /api/display/wake?display=all           → broadcast simple command to all displays
+ * - /api/display/alert?title=...            → an alert described in the address, for a
+ *                                             sender that cannot write a body (a camera's webhook)
  */
 export const GET = withDisplayAuth<RouteContext>(async (request, { params }) => {
   const { action } = await params;
@@ -143,7 +146,7 @@ export const GET = withDisplayAuth<RouteContext>(async (request, { params }) => 
   // Drain, status, shared-state and revisions are read-only and have no
   // broadcast meaning. Simple commands and broadcast (`?display=all`) are
   // only valid through the command-enqueue path below.
-  const isCommandAction = isSimpleCommand(action);
+  const isCommandAction = isSimpleCommand(action) || action === 'alert';
   const validated = getDisplayIdFromQuery(request, { allowBroadcast: isCommandAction });
   if (validated instanceof NextResponse) return validated;
   const displayId = validated;
@@ -204,6 +207,8 @@ export const GET = withDisplayAuth<RouteContext>(async (request, { params }) => 
           : base,
       );
     }
+    case 'alert':
+      return handleAlert(request, displayId);
     default:
       // Allow GET for simple commands (bookmarkable from phones)
       if (isSimpleCommand(action)) {
@@ -748,43 +753,39 @@ function setModuleEnabled(
   return { config: next, enabled };
 }
 
-const ALERT_TYPES: readonly AlertType[] = ['info', 'warning', 'urgent'];
-
+/**
+ * An alert, described by a JSON body, by the address, or by both (the rules
+ * are `readAlertRequest`). A GET has only the address.
+ */
 async function handleAlert(
   request: NextRequest,
   queryDisplayId: string | undefined,
 ): Promise<NextResponse> {
-  const body = await readBody(request, ALERT_BODY_BYTES);
-  if (body instanceof NextResponse) return body;
-  if (!body?.title && !body?.message) {
-    return NextResponse.json(
-      { error: 'title or message required' },
-      { status: 400 },
-    );
-  }
-  // The wall draws both as text. Anything else (an object, a list) used to be
-  // queued as it came and crash the wall that tried to draw it.
-  for (const field of ['title', 'message'] as const) {
-    const value = body[field];
-    if (value !== undefined && value !== null && typeof value !== 'string') {
-      return NextResponse.json({ error: `${field} must be text` }, { status: 400 });
+  const query = request.nextUrl.searchParams;
+  let body: Record<string, unknown> | null = null;
+  if (request.method === 'GET') {
+    // A GET that puts words of the sender's choosing on the wall. A browser
+    // says when another site's page made the request (an image tag is
+    // enough to make one); a camera, a script or a bookmark never says so.
+    if (request.headers.get('sec-fetch-site') === 'cross-site') {
+      return NextResponse.json({ error: 'Access denied', reason: 'cross_origin' }, { status: 403 });
     }
+  } else {
+    const read = await readBody(request, ALERT_BODY_BYTES);
+    if (!(read instanceof NextResponse)) {
+      body = read;
+    } else if (!addressDescribesAlert(query)) {
+      return read;
+    }
+    // Otherwise the address already says what to show, and the body is
+    // whatever the sender attaches to every call and could not be read (too
+    // large, or not JSON). The alert goes up without it.
   }
-  const alertType = ALERT_TYPES.find((type) => type === body.type) ?? 'info';
-  const text = (value: unknown) => (typeof value === 'string' ? value : '');
+  const result = readAlertRequest(query, body);
+  if (!result.ok) return NextResponse.json({ error: result.error }, { status: 400 });
   const displayId = pickDisplayId(body, queryDisplayId, { allowBroadcast: true });
   if (displayId instanceof NextResponse) return displayId;
-  await enqueueForTarget(displayId, 'alert', {
-    type: alertType,
-    title: text(body.title),
-    message: text(body.message),
-    // The wall takes each of these only in its own kind, and drops any other.
-    duration: typeof body.duration === 'number' ? body.duration : undefined,
-    icon: typeof body.icon === 'string' ? body.icon : undefined,
-    dismissible: typeof body.dismissible === 'boolean' ? body.dismissible : undefined,
-    // Wake a sleeping display for a non-urgent alert (urgent always wakes).
-    wake: typeof body.wake === 'boolean' ? body.wake : undefined,
-  });
+  await enqueueForTarget(displayId, 'alert', result.alert);
   return NextResponse.json({ ok: true, command: 'alert' });
 }
 
@@ -1023,10 +1024,11 @@ function pickDisplayId(
 }
 
 /**
- * An alert's title and message are free text an automation writes, so they
- * get more room than a command's few short fields.
+ * An alert's title and message are free text an automation writes, and a
+ * camera system's webhook can carry a picture of what it saw in the same
+ * body, so an alert gets far more room than a command's few short fields.
  */
-const ALERT_BODY_BYTES = 64 * 1024;
+const ALERT_BODY_BYTES = 1024 * 1024;
 
 /**
  * A heartbeat carries the wall's shared-state snapshot for the editor: up to

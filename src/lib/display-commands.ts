@@ -35,6 +35,7 @@ import { PROVIDER_HEALTH_LIMITS } from './provider-health-limits';
 import type { ProviderHealthEntry } from './provider-health-store';
 import type { HardwareStats, BrowserStats, ConsoleLogEntry } from './hardware-stats';
 import type { AlertType, SavedMeal } from '@/types/config';
+import type { AlertSeenKind } from '@/lib/alert-request';
 
 /**
  * What each command carries from the hub to the wall. `undefined` is a command
@@ -61,6 +62,8 @@ export interface DisplayCommandPayloads {
     icon?: string;
     dismissible?: boolean;
     wake?: boolean;
+    image?: string;
+    seen?: AlertSeenKind[];
   };
   'clear-alerts': undefined;
   'dump-console-log': undefined;

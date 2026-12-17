@@ -379,6 +379,18 @@ Shows an alert overlay on the display.
 
 The `type` field accepts `info`, `warning`, or `urgent`; anything else quietly becomes `info` rather than failing. The `icon`, `duration`, and `dismissible` fields are optional. `duration` is in milliseconds; send `0` and the alert stays up until it is dismissed, whatever its type. Omit it and the display's default duration from **Settings > Screen > Alerts** applies; if that isn't set either, the per-type defaults kick in, 10 seconds for `info`, 30 seconds for `warning`, and `urgent` stays up until dismissed. At least one of `title` or `message` is required; send neither and you get `400 { "error": "title or message required" }`.
 
+**In the address instead.** Every field except `displayId` can also be written into the address, for a sender that can call a URL but cannot write the body, such as a camera system's webhook: `title`, `message`, `type`, `duration`, `icon`, `dismissible` and `wake` (`true` or `false` for the last two), with `display` for the target. That form works as a `GET` too:
+
+```
+GET /api/display/alert?title=Someone+is+at+the+front+door&type=warning
+```
+
+When both are sent, a value in the body wins over the same one in the address. When the address carries a `title` or `message`, a body that is too large or is not JSON is ignored rather than refused, so a sender that attaches its own body to every call still gets its alert shown. A `GET` made by a page on another website is refused with `403`.
+
+**A picture.** `image` in the body shows a picture with the alert: under the words on a tall screen, beside them on a wide one. It has to be the picture itself as a `data:image/jpeg;base64,...` address (`png` and `webp` work too), never a web address, and the whole body can be up to 1 MB. A picture that is anything else is left out and the alert is still shown.
+
+**UniFi Protect.** A body shaped like Protect's webhook, `{ "alarm": { "name": "...", "triggers": [...] }, "timestamp": ... }`, is read for whatever the request does not say itself. With no title or message anywhere, the alarm's name is the title. With no message, the line under the title is the name or number plate Protect recognised (a trigger's `value`), or else what it saw, in the household's language, for the triggers `motion`, `person`, `vehicle`, `animal`, `package` and `ring`. `alarm.thumbnail`, which Protect sends when **Use Thumbnails** is on, is shown as the picture. See [Camera alerts from UniFi Protect](/docs/networking#camera-alerts-from-unifi-protect).
+
 **Response:** `{ "ok": true, "command": "alert" }`
 
 ### POST /api/display/status

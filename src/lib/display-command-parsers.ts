@@ -13,6 +13,7 @@ import type { DisplayCommandType } from './display-commands';
 import type { DisplayAlert } from '@/stores/alert-store';
 import type { ShownPhoto } from '@/stores/photo-show-store';
 import type { AlertType, SavedMeal } from '@/types/config';
+import { ALERT_SEEN_KINDS, type AlertSeenKind } from './alert-request';
 
 /** A command that is only its name. */
 type Nothing = Record<string, never>;
@@ -67,6 +68,13 @@ const ALERT_TYPES: readonly AlertType[] = ['info', 'warning', 'urgent'];
 
 function alertType(raw: unknown): AlertType {
   return ALERT_TYPES.indexOf(raw as AlertType) === -1 ? 'info' : (raw as AlertType);
+}
+
+/** The kinds a camera alert names that this wall has a word for. */
+function seenKinds(raw: unknown): AlertSeenKind[] | undefined {
+  if (!Array.isArray(raw)) return undefined;
+  const kinds = ALERT_SEEN_KINDS.filter((kind) => raw.indexOf(kind) !== -1);
+  return kinds.length > 0 ? kinds : undefined;
 }
 
 /**
@@ -127,6 +135,10 @@ export const COMMAND_PARSERS: { [T in DisplayCommandType]: CommandParser<T> } = 
       icon: typeof p.icon === 'string' ? p.icon : undefined,
       dismissible: typeof p.dismissible === 'boolean' ? p.dismissible : undefined,
       wake: typeof p.wake === 'boolean' ? p.wake : undefined,
+      // The hub has already checked the picture is a picture; the wall only
+      // makes sure it is one carried in the alert and not an address to fetch.
+      image: typeof p.image === 'string' && p.image.startsWith('data:image/') ? p.image : undefined,
+      seen: seenKinds(p.seen),
     };
   },
 

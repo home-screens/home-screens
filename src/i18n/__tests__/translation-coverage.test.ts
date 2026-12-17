@@ -358,6 +358,8 @@ const SHARED_UNTRANSLATABLE: ReadonlySet<string> = new Set([
  */
 const LOCALE_UNTRANSLATABLE: Readonly<Record<string, ReadonlySet<string>>> = {
   'da-DK': new Set([
+    // "Person" is the same word in this language (what a camera alert says it saw).
+    'core|alerts.seen.person',
     // System Health's "Normal" is the Danish word too.
     'modules|system-health.temperature.normal',
     // Danish calls the device "display" in the editor; "skærm" is a rotating screen.
@@ -435,6 +437,8 @@ const LOCALE_UNTRANSLATABLE: Readonly<Record<string, ReadonlySet<string>>> = {
     'editor|configSections.video.uploadVideo',
   ]),
   'de-DE': new Set([
+    // "Person" is the same word in this language (what a camera alert says it saw).
+    'core|alerts.seen.person',
     // System Health: Normal, Warm, Thermometer and Computer are German words too.
     'modules|system-health.temperature.normal',
     'modules|system-health.temperature.warm',
@@ -560,6 +564,8 @@ const LOCALE_UNTRANSLATABLE: Readonly<Record<string, ReadonlySet<string>>> = {
     'editor|configSections.date.viewBanner',
   ]),
   'es-ES': new Set([
+    // "Animal" is the same word in this language (what a camera alert says it saw).
+    'core|alerts.seen.animal',
     // System Health's "Normal" is the Spanish word too.
     'modules|system-health.temperature.normal',
     // "Color" is the same word in Spanish (the label over the drawing sheet's pens).
@@ -661,6 +667,8 @@ const LOCALE_UNTRANSLATABLE: Readonly<Record<string, ReadonlySet<string>>> = {
     'editor|settings.statsSection.displayTitle',
   ]),
   'fr-FR': new Set([
+    // "Animal" is the same word in this language (what a camera alert says it saw).
+    'core|alerts.seen.animal',
     // System Health: Normal, minute(s) and Compact are French words too.
     'modules|system-health.temperature.normal',
     'modules|system-health.uptimeUnit.minutes.one',
@@ -1071,6 +1079,8 @@ const LOCALE_UNTRANSLATABLE: Readonly<Record<string, ReadonlySet<string>>> = {
     'editor|photoSources.nasa.ideas.jupiter',
   ]),
   'pt-BR': new Set([
+    // "Animal" is the same word in this language (what a camera alert says it saw).
+    'core|alerts.seen.animal',
     // System Health's "Normal" is the Portuguese word too.
     'modules|system-health.temperature.normal',
     // Standings column abbreviations, the 7D chart caption and "Final": the

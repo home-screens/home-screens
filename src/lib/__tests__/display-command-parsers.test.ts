@@ -51,6 +51,12 @@ describe('COMMAND_PARSERS', () => {
     ['an alert drops the parts that are the wrong kind', 'alert',
       { type: 'warning', title: 'Dinner', message: { text: 'is ready' }, duration: '5', icon: 7, dismissible: 'no', wake: 1 },
       { type: 'warning', title: 'Dinner', message: '' }],
+    ['a camera alert keeps its picture and the kinds it has a word for', 'alert',
+      { title: 'Front door', image: 'data:image/jpeg;base64,/9j/4A==', seen: ['person', 'line_crossed', 7] },
+      { type: 'info', title: 'Front door', message: '', image: 'data:image/jpeg;base64,/9j/4A==', seen: ['person'] }],
+    ['an alert drops a picture that is an address, and kinds that are not a list', 'alert',
+      { title: 'Front door', image: 'https://example.com/cam.jpg', seen: 'person' },
+      { type: 'info', title: 'Front door', message: '' }],
     ['an alert with no words is dropped', 'alert', { type: 'urgent', title: { a: 1 }, message: ['now'] }, null],
     ['an alert with no payload is dropped', 'alert', undefined, null],
 

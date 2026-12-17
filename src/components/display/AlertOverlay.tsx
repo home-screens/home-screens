@@ -54,15 +54,59 @@ function bannerStyle(type: DisplayAlert['type']) {
   return type === 'warning' ? TYPE_COLORS.warning : TYPE_COLORS.info;
 }
 
-function BannerItem({ alert, onDismiss, s, label }: { alert: DisplayAlert; onDismiss: (id: string) => void; s: number; label: string }) {
+/**
+ * The line under the title: the sender's own words, or, for a camera alert
+ * that sent none, what the camera saw in the household's language.
+ */
+function useAlertMessage(alert: DisplayAlert): string {
+  const t = useTranslate('core');
+  if (alert.message) return alert.message;
+  return (alert.seen ?? []).map((kind) => t(`alerts.seen.${kind}`)).join(', ');
+}
+
+/** Share of a wide banner's width the picture takes, beside the words. */
+const WIDE_PICTURE_FRACTION = 0.42;
+
+/**
+ * The picture a camera sent with its alert. No `aspect-ratio`: the oldest TV
+ * browsers the wall runs in do not have it, so the picture keeps its own
+ * shape up to a height cap and is cropped past it.
+ */
+function AlertPicture({ src, s, style }: { src: string; s: number; style?: React.CSSProperties }) {
+  return (
+    <img
+      data-testid="alert-picture"
+      src={src}
+      alt=""
+      style={{
+        display: 'block',
+        width: '100%',
+        height: 'auto',
+        maxHeight: 620 * s,
+        objectFit: 'cover',
+        borderRadius: 14 * s,
+        backgroundColor: '#222',
+        flexShrink: 0,
+        ...style,
+      }}
+    />
+  );
+}
+
+function BannerItem({ alert, onDismiss, s, label, wide }: { alert: DisplayAlert; onDismiss: (id: string) => void; s: number; label: string; wide: boolean }) {
   const colors = bannerStyle(alert.type);
   const Icon = alert.type === 'warning' ? TYPE_ICONS.warning : TYPE_ICONS.info;
+  const message = useAlertMessage(alert);
+  // With a picture: under the words on a tall screen, where the banner has
+  // height to spare, and beside them on a wide one, where it does not.
+  const pictureBelow = Boolean(alert.image) && !wide;
 
   return (
     <div
       data-testid="alert-item"
       style={{
         display: 'flex',
+        flexWrap: pictureBelow ? 'wrap' : 'nowrap',
         alignItems: 'flex-start',
         gap: 22 * s,
         padding: `${26 * s}px ${30 * s}px`,
@@ -78,6 +122,9 @@ function BannerItem({ alert, onDismiss, s, label }: { alert: DisplayAlert; onDis
         pointerEvents: 'auto',
       }}
     >
+      {alert.image && wide && (
+        <AlertPicture src={alert.image} s={s} style={{ width: `${WIDE_PICTURE_FRACTION * 100}%`, maxHeight: 340 * s }} />
+      )}
       <Icon
         style={{ width: 44 * s, height: 44 * s, color: colors.icon, flexShrink: 0, marginTop: 2 * s }}
         strokeWidth={2.5}
@@ -88,14 +135,14 @@ function BannerItem({ alert, onDismiss, s, label }: { alert: DisplayAlert; onDis
             {alert.icon ? `${alert.icon} ` : ''}{alert.title}
           </div>
         )}
-        {alert.message && (
-          <div style={{
+        {message && (
+          <div data-testid="alert-message" style={{
             fontSize: 26 * s,
             lineHeight: 1.3,
             opacity: 0.85,
             marginTop: alert.title ? 6 * s : 0,
           }}>
-            {alert.message}
+            {message}
           </div>
         )}
       </div>
@@ -129,6 +176,7 @@ function BannerItem({ alert, onDismiss, s, label }: { alert: DisplayAlert; onDis
           <X style={{ width: 28 * s, height: 28 * s }} strokeWidth={2.5} />
         </WallButton>
       )}
+      {alert.image && pictureBelow && <AlertPicture src={alert.image} s={s} />}
     </div>
   );
 }
@@ -141,6 +189,7 @@ function BannerItem({ alert, onDismiss, s, label }: { alert: DisplayAlert; onDis
 function UrgentBar({ alert, onDismiss, s, label }: { alert: DisplayAlert; onDismiss: (id: string) => void; s: number; label: string }) {
   const ref = useRef<HTMLDivElement>(null);
   const setUrgentInset = useAlertStore((st) => st.setUrgentInset);
+  const message = useAlertMessage(alert);
 
   useEffect(() => {
     const el = ref.current;
@@ -182,16 +231,25 @@ function UrgentBar({ alert, onDismiss, s, label }: { alert: DisplayAlert; onDism
         position: 'absolute', left: 0, right: 0, top: 0, height: 10 * s, opacity: 0.55,
         background: `repeating-linear-gradient(90deg, #fff 0 ${40 * s}px, transparent ${40 * s}px ${80 * s}px)`,
       }} />
-      <AlertCircle style={{ width: 84 * s, height: 84 * s, flexShrink: 0 }} strokeWidth={2.4} />
+      {/* The bar pushes the whole layout down, so its picture stays small. */}
+      {alert.image ? (
+        <AlertPicture
+          src={alert.image}
+          s={s}
+          style={{ width: 300 * s, maxHeight: 200 * s, border: `${3 * s}px solid rgba(255,255,255,0.7)` }}
+        />
+      ) : (
+        <AlertCircle style={{ width: 84 * s, height: 84 * s, flexShrink: 0 }} strokeWidth={2.4} />
+      )}
       <div style={{ flex: 1, minWidth: 0 }}>
         {alert.title && (
           <div data-testid="alert-title" style={{ fontWeight: 800, fontSize: 46 * s, lineHeight: 1.15, letterSpacing: '-0.01em' }}>
             {alert.icon ? `${alert.icon} ` : ''}{alert.title}
           </div>
         )}
-        {alert.message && (
-          <div style={{ fontSize: 32 * s, lineHeight: 1.3, opacity: 0.95, marginTop: alert.title ? 8 * s : 0 }}>
-            {alert.message}
+        {message && (
+          <div data-testid="alert-message" style={{ fontSize: 32 * s, lineHeight: 1.3, opacity: 0.95, marginTop: alert.title ? 8 * s : 0 }}>
+            {message}
           </div>
         )}
       </div>
@@ -293,7 +351,14 @@ export default function AlertOverlay({ alertSettings, displayState = 'active', v
           } as React.CSSProperties}
         >
           {banners.map((alert) => (
-            <BannerItem key={alert.id} alert={alert} onDismiss={dismissAlert} s={s} label={t('alerts.dismiss')} />
+            <BannerItem
+              key={alert.id}
+              alert={alert}
+              onDismiss={dismissAlert}
+              s={s}
+              label={t('alerts.dismiss')}
+              wide={viewport.w > viewport.h}
+            />
           ))}
         </div>
       )}
