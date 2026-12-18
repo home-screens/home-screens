@@ -250,4 +250,45 @@ test.describe('Full-screen calendar look-ahead', () => {
     const header = await page.locator('.fsc-header').boundingBox();
     expect(header?.height).toBeCloseTo(54, 0);
   });
+
+  /* A wall nobody can touch: the family plans ahead from the phone or Home Assistant. */
+  test('a command steps a wall with taps off: the tag, the dates and that week\'s events, with no arrows', async ({ page, request }) => {
+    const asked = await weekList(page, request, { eventTapDetails: false });
+    const step = (action: string, extra: Record<string, unknown> = {}) =>
+      request.post('/api/display/module-command', { data: { module: 'calendar', action, ...extra } });
+
+    expect((await step('next')).ok()).toBe(true);
+    await expect(page.getByTestId('look-ahead-words')).toHaveText('Next week', { timeout: 10_000 });
+    await expect(page.locator('.fsc-header-title')).toHaveText(weekTitle(1));
+    await expect(page.locator('[data-event-id="la-next"]')).toBeVisible();
+    await expect(page.getByTestId('look-ahead-bar')).toHaveCount(0);
+    await expect(page.getByTestId('look-ahead-forward')).toHaveCount(0);
+    await expect(page.getByTestId('look-ahead-home')).toHaveCount(0);
+    const header = await page.locator('.fsc-header').boundingBox();
+    expect(header?.height).toBeCloseTo(54, 0);
+
+    // Two sent together are two steps, and the week past the usual window has its events.
+    await Promise.all([step('next'), step('next')]);
+    await expect(page.getByTestId('look-ahead-words')).toHaveText('In 3 weeks', { timeout: 10_000 });
+    await expect(page.locator('[data-event-id="la-far"]')).toBeVisible();
+    expect(asked.some((search) => search.includes('timeMax'))).toBe(true);
+
+    // A command naming another calendar is not for this one; its own name and its own id are.
+    await step('today', { value: 'another-calendar' });
+    await request.post('/api/display/module-command', { data: { module: 'fullscreen-calendar', action: 'prev', value: 'fsc' } });
+    await expect(page.getByTestId('look-ahead-words')).toHaveText('In 2 weeks', { timeout: 10_000 });
+
+    await step('today');
+    await expect(page.getByTestId('look-ahead-words')).toHaveCount(0, { timeout: 10_000 });
+    await expect(page.locator('.fsc-header-title')).toHaveText(weekTitle(0));
+  });
+
+  test('a wall stepped by a command slides back to this week after a minute', async ({ page, request }) => {
+    await weekList(page, request, { eventTapDetails: false });
+    await request.post('/api/display/module-command', { data: { module: 'calendar', action: 'next' } });
+    await expect(page.getByTestId('look-ahead-words')).toHaveText('Next week', { timeout: 10_000 });
+    await page.clock.fastForward(WALL_SCROLL_IDLE_MS + 1_000);
+    await expect(page.getByTestId('look-ahead-words')).toHaveCount(0);
+    await expect(page.locator('.fsc-header-title')).toHaveText(weekTitle(0));
+  });
 });

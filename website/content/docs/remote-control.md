@@ -52,6 +52,7 @@ Eight tabs along the bottom: **Control**, **Timers**, **Chores**, **Lists**, **C
 - **Send alert** puts a message on the wall: an info, warning or urgent banner, with a title and how long it stays. **Persistent** keeps it up until someone dismisses it.
 - **Brightness** dims the wall from full down to off. The wall keeps that level until someone picks another: after dimming, sleeping or an alert it comes back to it, and tapping the wall never turns it up.
 - **Slideshow** appears while the screen on show has a photo slideshow: go back a photo, pause on one, or skip ahead. A screen that rotates away and back starts playing again.
+- **Calendar** appears while the screen on show has a calendar: turn the wall's calendar to next week or next month, go back, or tap **Today**. Handy for planning ahead on a wall nobody can touch. The wall goes back to today by itself a minute after the last press. [More about looking ahead](/docs/calendars#look-ahead-from-phone).
 - With more than one display, a **Send to** row at the top picks which wall these controls talk to, or **Every wall** at once. Screen navigation works one wall at a time.
 
 ### Timers

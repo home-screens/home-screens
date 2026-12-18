@@ -1016,6 +1016,12 @@
     "pause": "Pausar a apresentação",
     "play": "Continuar a apresentação"
   },
+  "calendarControls": {
+    "title": "Calendário",
+    "earlier": "Anterior",
+    "later": "Próximo",
+    "today": "Hoje"
+  },
   "choresKidView": {
     "notConfigured": "Nenhuma tarefa ainda. Peça a um adulto para colocar um quadro de tarefas no painel.",
     "cannotSave": "Nada pode ser salvo agora, então as marcações não ficam. Peça a um adulto para dar uma olhada."

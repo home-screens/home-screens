@@ -5,11 +5,11 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, cleanup, renderHook } from '@testing-library/react';
 import { addDays } from 'date-fns';
 import type { PointerEvent as ReactPointerEvent } from 'react';
-import { LOOK_AHEAD_LIMIT_NOTICE_MS, useLookAhead } from '../useLookAhead';
+import { LOOK_AHEAD_LIMIT_NOTICE_MS, useLookAhead, useLookAheadCommands } from '../useLookAhead';
 import { SWIPE_OWNER_ATTR } from '../useOwnedSwipe';
 import { calendarLookAhead, daySteps } from '@/lib/look-ahead';
 import { WALL_SCROLL_IDLE_MS } from '@/lib/wall-scroll';
-import { rotationIsHeld } from '@/lib/interaction-hold';
+import { releaseRotationHold, rotationIsHeld } from '@/lib/interaction-hold';
 import { RotationProvider, type RotationState } from '@/components/display/rotation-context';
 import { useLookAheadStore } from '@/stores/look-ahead-store';
 
@@ -128,6 +128,86 @@ describe('useLookAhead', () => {
     expect(off.result.current).toMatchObject({ on: false, offset: 0, anchor: TODAY, canForward: false });
     const none = renderHook(() => useLookAhead({ step: null, enabled: true, today: TODAY }));
     expect(none.result.current.on).toBe(false);
+  });
+
+  describe('stepped from the phone or an automation', () => {
+    const command = (module: string, action: string, value?: string) => act(() => {
+      window.dispatchEvent(new CustomEvent('hs:module-command', { detail: { module, action, value } }));
+    });
+    const stepped = (opts: { enabled: boolean; remote: boolean; moduleId?: string }) => renderHook(() => {
+      const look = useLookAhead({ step: WEEK, today: TODAY, ...opts });
+      useLookAheadCommands('calendar', look, opts.moduleId);
+      return look;
+    });
+
+    /* A wall with no touchscreen has taps off, and that is the wall that needs this. */
+    it('moves with taps off, with no arrows, and today comes straight back', () => {
+      const { result } = stepped({ enabled: false, remote: true });
+      command('calendar', 'next');
+      command('calendar', 'next');
+      expect(result.current).toMatchObject({ on: false, away: true, offset: 2, canBack: false, canForward: false });
+      expect(result.current.anchor).toEqual(new Date(2026, 10, 16));
+      expect(result.current.rootProps[SWIPE_OWNER_ATTR]).toBeUndefined();
+      command('calendar', 'prev');
+      expect(result.current.offset).toBe(1);
+      command('calendar', 'today');
+      expect(result.current).toMatchObject({ away: false, offset: 0, anchor: TODAY });
+    });
+
+    it('holds the screen, slides back after the minute, and each command starts the minute again', () => {
+      const { result } = stepped({ enabled: false, remote: true });
+      command('calendar', 'next');
+      expect(rotationIsHeld()).toBe(true);
+      act(() => { vi.advanceTimersByTime(WALL_SCROLL_IDLE_MS - 5_000); });
+      command('calendar', 'next');
+      act(() => { vi.advanceTimersByTime(WALL_SCROLL_IDLE_MS - 5_000); });
+      expect(result.current.offset).toBe(2);
+      act(() => { vi.advanceTimersByTime(5_001); });
+      expect(result.current.offset).toBe(0);
+    });
+
+    it('says how far the wall goes past the end, with the arrows off too', () => {
+      const { result } = stepped({ enabled: false, remote: true });
+      for (let i = 0; i < 9; i++) command('calendar', 'next');
+      expect(result.current).toMatchObject({ offset: 8, limit: 'forward' });
+    });
+
+    /* The wall picks commands up every three seconds, so two quick presses land together. */
+    it('counts every command of a batch that arrives at once', () => {
+      const { result } = stepped({ enabled: false, remote: true });
+      act(() => {
+        for (const action of ['next', 'next', 'next', 'prev']) {
+          window.dispatchEvent(new CustomEvent('hs:module-command', { detail: { module: 'calendar', action } }));
+        }
+      });
+      expect(result.current.offset).toBe(2);
+    });
+
+    it('agrees with the arrows on a touch wall', () => {
+      const { result } = stepped({ enabled: true, remote: true });
+      act(() => result.current.forward());
+      command('calendar', 'next');
+      expect(result.current).toMatchObject({ on: true, offset: 2 });
+    });
+
+    it('leaves alone a command for another module, another kind of module, or with a word it does not know', () => {
+      const { result } = stepped({ enabled: false, remote: true, moduleId: 'cal-1' });
+      command('calendar', 'next', 'cal-2');
+      command('news', 'next');
+      command('calendar', 'pause');
+      expect(result.current.offset).toBe(0);
+      command('calendar', 'next', 'cal-1');
+      expect(result.current.offset).toBe(1);
+    });
+
+    /* The editor preview and a module mounted hidden have no screen: they stay at now. */
+    it('does not move where no command should reach, and holds nothing', () => {
+      const { result } = stepped({ enabled: false, remote: false });
+      releaseRotationHold();
+      command('calendar', 'next');
+      expect(result.current).toMatchObject({ offset: 0, away: false });
+      expect(rotationIsHeld()).toBe(false);
+    });
   });
 
   it('comes back to now when taps are switched off or the view changes', () => {

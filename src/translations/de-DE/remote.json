@@ -1015,6 +1015,12 @@
     "pause": "Diashow pausieren",
     "play": "Diashow abspielen"
   },
+  "calendarControls": {
+    "title": "Kalender",
+    "earlier": "Früher",
+    "later": "Später",
+    "today": "Heute"
+  },
   "choresKidView": {
     "notConfigured": "Noch keine Aufgaben. Bitte einen Erwachsenen, eine Aufgabentafel an der Wand einzurichten.",
     "cannotSave": "Gerade kann nichts gespeichert werden, deine Häkchen bleiben also nicht. Bitte einen Erwachsenen, nachzusehen."

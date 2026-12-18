@@ -1015,6 +1015,12 @@
     "pause": "Pause the slideshow",
     "play": "Play the slideshow"
   },
+  "calendarControls": {
+    "title": "Calendar",
+    "earlier": "Earlier",
+    "later": "Later",
+    "today": "Today"
+  },
   "choresKidView": {
     "notConfigured": "No chores yet. Ask a grown-up to add a chore chart to the wall.",
     "cannotSave": "Nothing can be saved right now, so ticks won't stay. Ask a grown-up to take a look."

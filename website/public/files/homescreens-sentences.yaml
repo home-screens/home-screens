@@ -39,6 +39,29 @@ intents:
           - "previous screen on the {display} display"
           - "go back a screen [on the {display}]"
 
+  # Turns the calendar on the screen to another week (or month, as its view
+  # goes). It slides back to today by itself after a minute.
+  HomeScreensCalendarNext:
+    data:
+      - sentences:
+          - "calendar (forward|ahead)"
+          - "(move|turn) the calendar (forward|ahead)"
+          - "(move|turn) the calendar (forward|ahead) on the {display} [display]"
+
+  HomeScreensCalendarPrev:
+    data:
+      - sentences:
+          - "calendar back"
+          - "(move|turn) the calendar back"
+          - "(move|turn) the calendar back on the {display} [display]"
+
+  HomeScreensCalendarToday:
+    data:
+      - sentences:
+          - "calendar [back] to today"
+          - "(move|turn) the calendar [back] to today"
+          - "(move|turn) the calendar [back] to today on the {display} [display]"
+
   # {screen} is a wildcard matched by NAME against the target display's
   # screens (case-insensitive), screens need speakable names in the editor
   # for this to feel natural. On a multi-display install, say the display

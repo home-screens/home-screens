@@ -1015,6 +1015,12 @@
     "pause": "Diavoorstelling pauzeren",
     "play": "Diavoorstelling afspelen"
   },
+  "calendarControls": {
+    "title": "Kalender",
+    "earlier": "Eerder",
+    "later": "Later",
+    "today": "Vandaag"
+  },
   "choresKidView": {
     "notConfigured": "Nog geen klusjes. Vraag een volwassene om een klusjeskaart op de muur te zetten.",
     "cannotSave": "Er kan nu niets worden bewaard, dus vinkjes blijven niet staan. Vraag een volwassene om even te kijken."

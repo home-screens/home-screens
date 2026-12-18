@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { addDays, startOfWeek } from 'date-fns';
 import {
   calendarLookAhead, clampLookAhead, daySteps, fullscreenCalendarLookAhead, lookAheadAnchor, lookAheadHeading,
-  lookAheadHomeKey, lookAheadLimit, lookAheadReach, mealLookAhead, LOOK_AHEAD_DAYS, LOOK_AHEAD_MONTHS,
+  lookAheadCommand, lookAheadHomeKey, lookAheadLimit, lookAheadReach, mealLookAhead, screenHasSteppedCalendar, LOOK_AHEAD_DAYS, LOOK_AHEAD_MONTHS,
 } from '@/lib/look-ahead';
 import { MEALIE_WINDOW_WEEKS_AFTER, MEALIE_WINDOW_WEEKS_BEFORE } from '@/lib/meal-sources';
 
@@ -139,5 +139,44 @@ describe('lookAheadReach', () => {
       start: new Date(2026, 8, 6), // the week of September 6, eight weeks before November 1
       end: new Date(2027, 0, 3), // the end of the week of December 27
     });
+  });
+});
+
+describe('lookAheadCommand', () => {
+  it('reads next, prev and today as the arrows and the way back', () => {
+    expect(lookAheadCommand('next', undefined, 'cal-1')).toBe('forward');
+    expect(lookAheadCommand('prev', undefined, 'cal-1')).toBe('back');
+    expect(lookAheadCommand('today', undefined, 'cal-1')).toBe('home');
+  });
+
+  it('leaves a word it does not know alone', () => {
+    expect(lookAheadCommand('pause', undefined, 'cal-1')).toBeNull();
+    expect(lookAheadCommand('', undefined, 'cal-1')).toBeNull();
+  });
+
+  /* Two calendars on one screen: a value picks one, and nothing picked moves both. */
+  it('moves only the module a value names', () => {
+    expect(lookAheadCommand('next', 'cal-1', 'cal-1')).toBe('forward');
+    expect(lookAheadCommand('next', 'cal-2', 'cal-1')).toBeNull();
+    expect(lookAheadCommand('next', 'cal-2', undefined)).toBeNull();
+    expect(lookAheadCommand('next', '', 'cal-1')).toBe('forward');
+    // A number names no module.
+    expect(lookAheadCommand('next', 3, 'cal-1')).toBe('forward');
+  });
+});
+
+describe('screenHasSteppedCalendar', () => {
+  it('counts a calendar of either kind in a view that moves', () => {
+    expect(screenHasSteppedCalendar([{ type: 'clock' }, { type: 'calendar', config: { viewMode: 'month' } }])).toBe(true);
+    expect(screenHasSteppedCalendar([{ type: 'fullscreen-calendar', config: { view: 'week-list' } }])).toBe(true);
+    // A small calendar saved before it had views is a daily one.
+    expect(screenHasSteppedCalendar([{ type: 'calendar' }])).toBe(true);
+  });
+
+  it('does not count the views about right now, a calendar switched off, or a screen without one', () => {
+    expect(screenHasSteppedCalendar([{ type: 'fullscreen-calendar', config: { view: 'up-next' } }])).toBe(false);
+    expect(screenHasSteppedCalendar([{ type: 'fullscreen-calendar', config: { view: 'free-time' } }])).toBe(false);
+    expect(screenHasSteppedCalendar([{ type: 'calendar', enabled: false, config: { viewMode: 'week' } }])).toBe(false);
+    expect(screenHasSteppedCalendar([{ type: 'multi-month' }, { type: 'news' }])).toBe(false);
   });
 });

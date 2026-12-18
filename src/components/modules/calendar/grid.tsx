@@ -360,8 +360,9 @@ function useResolvedGrid(config: CalendarConfig, from: Date, today: Date, locale
 function GridTitle({ children }: { children: string }) {
   const lookAhead = useLookAheadContext();
   const title = <p className="text-center font-semibold" style={{ fontSize: '0.85em' }}>{children}</p>;
-  // On a touch wall the look-ahead arrows sit at the title's ends.
-  if (!lookAhead?.look.on) return title;
+  // On a touch wall the look-ahead arrows sit at the title's ends. With the
+  // arrows off the title stands alone, but for the note past the end of the reach.
+  if (!lookAhead || (!lookAhead.look.on && !lookAhead.look.limit)) return title;
   return <LookAheadTitle look={lookAhead.look} accent={lookAhead.accent}>{title}</LookAheadTitle>;
 }
 

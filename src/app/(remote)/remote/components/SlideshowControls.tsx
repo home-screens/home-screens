@@ -17,7 +17,8 @@ interface SlideshowControlsProps {
   disabled: boolean;
 }
 
-const ROUND = 'w-12 h-12 rounded-full bg-hs-card border border-hs-border-strong text-hs-text-muted flex items-center justify-center shrink-0 transition-colors active:bg-hs-hover active:scale-95 disabled:opacity-40';
+/** The round back and next buttons of a Control tab card (the slideshow's, the calendar's). */
+export const CONTROL_ROUND_BUTTON = 'w-12 h-12 rounded-full bg-hs-card border border-hs-border-strong text-hs-text-muted flex items-center justify-center shrink-0 transition-colors active:bg-hs-hover active:scale-95 disabled:opacity-40';
 
 /**
  * Back, pause and next for the slideshow on the wall right now, shown only
@@ -50,7 +51,7 @@ export default function SlideshowControls({ moduleTypes, screenKey, disabled }: 
           type="button"
           onClick={() => send('prev')}
           disabled={disabled}
-          className={ROUND}
+          className={CONTROL_ROUND_BUTTON}
           aria-label={t('slideshowControls.back')}
           data-testid="slideshow-back"
         >
@@ -76,7 +77,7 @@ export default function SlideshowControls({ moduleTypes, screenKey, disabled }: 
           type="button"
           onClick={() => send('next')}
           disabled={disabled}
-          className={ROUND}
+          className={CONTROL_ROUND_BUTTON}
           aria-label={t('slideshowControls.next')}
           data-testid="slideshow-next"
         >

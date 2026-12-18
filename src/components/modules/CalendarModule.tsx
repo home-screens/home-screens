@@ -33,10 +33,10 @@ import { householdTimeFormat } from '@/lib/clock-time';
 import { useDayNotes } from '@/hooks/useDayNotes';
 import { hasDayNoteInWindow, type DayNotes } from '@/lib/day-notes';
 import { wallScrollOn } from '@/lib/wall-scroll-views';
-import { calendarLookAhead, lookAheadReach } from '@/lib/look-ahead';
+import { CALENDAR_COMMAND_MODULE, calendarLookAhead, lookAheadReach } from '@/lib/look-ahead';
 import { borrowedViewReach } from '@/lib/calendar-window';
 import { formatDayRange } from '@/i18n/formatters';
-import { useLookAhead } from './shared/useLookAhead';
+import { useLookAhead, useLookAheadCommands } from './shared/useLookAhead';
 import { LookAheadBar, LookAheadContext } from './shared/LookAhead';
 import { useElementBox } from '@/hooks/useElementBox';
 import { CARD_VIEW_BUTTONS } from './calendar/view-buttons';
@@ -192,10 +192,11 @@ export default function CalendarModule({ config: savedConfig, style, events, tim
     [wall.borrowed, config, today],
   );
   const look = useLookAhead({
-    step: lookStep, enabled: scroll, today, moduleId,
+    step: lookStep, enabled: scroll, remote: wallScrollOn(true, screenId, moduleId), today, moduleId,
     reach: (step) => lookAheadReach(today, step, windowAt),
     reachNow: borrowedReach,
   });
+  useLookAheadCommands(CALENDAR_COMMAND_MODULE, look, moduleId);
   const anchor = look.anchor;
   // A stepped list starts at its first day (the agenda: the first day of that
   // week), past or future, instead of at what is still upcoming now.
@@ -303,8 +304,8 @@ export default function CalendarModule({ config: savedConfig, style, events, tim
     || (viewMode === 'rolling' && clampRollingWeeks(config.weeksToShow) > 1);
   const lookContext = useMemo(() => ({ look, accent: config.accentColor ?? DEFAULT_CALENDAR_ACCENT }), [look, config.accentColor]);
   const barWindow = viewWindow ?? windowAt(anchor);
-  const lookDates = look.on ? formatDayRange(barWindow.start, addDays(barWindow.end, -1), locale, { year: false }) : '';
-  const lookShortDates = look.on ? formatDayRange(barWindow.start, addDays(barWindow.end, -1), locale, { month: 'short', year: false }) : '';
+  const lookDates = look.on || look.away ? formatDayRange(barWindow.start, addDays(barWindow.end, -1), locale, { year: false }) : '';
+  const lookShortDates = look.on || look.away ? formatDayRange(barWindow.start, addDays(barWindow.end, -1), locale, { month: 'short', year: false }) : '';
 
   // Failure ≠ empty: while the shared calendar fetch is failing, kept
   // events get a "not updating since" badge (loud after a day); per-source

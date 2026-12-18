@@ -4,7 +4,8 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { holdRotationFor } from '@/lib/interaction-hold';
 import { useOwnedSwipe, type OwnedSwipeProps } from './useOwnedSwipe';
 import { WALL_SCROLL_IDLE_MS } from '@/lib/wall-scroll';
-import { clampLookAhead, lookAheadAnchor, type LookAheadStep } from '@/lib/look-ahead';
+import { clampLookAhead, lookAheadAnchor, lookAheadCommand, type LookAheadStep } from '@/lib/look-ahead';
+import { useModuleCommand } from '@/hooks/useModuleCommand';
 import { BROWSE_ROTATION_HOLD_MS } from '@/components/display/useTapRotationHold';
 import { useRotation } from '@/components/display/rotation-context';
 import { useLookAheadStore } from '@/stores/look-ahead-store';
@@ -19,8 +20,12 @@ export interface LookAhead {
   /** The arrows show: taps on, on a real display, in a view that steps. */
   on: boolean;
   step: LookAheadStep | null;
-  /** Taps away from now; 0 at rest. */
+  /** Steps away from now; 0 at rest. */
   offset: number;
+  /**
+   * Showing another week. True with the arrows off too, on a wall the phone
+   * or an automation stepped, so the heading still says which week it is.
+   */
   away: boolean;
   canBack: boolean;
   canForward: boolean;
@@ -54,10 +59,15 @@ export interface LookAhead {
  * are passed, whether or not the view steps and wherever the arrows are. The
  * shared fetch only knows the saved view, so without it a borrowed Month
  * would draw with the saved view's week of events.
+ *
+ * `remote` is for a module the phone or an automation can step
+ * (`useLookAheadCommands`): on a real display it moves with taps off too,
+ * with no arrows and no swipe, and comes back to now the same way.
  */
-export function useLookAhead({ step: stepIn, enabled, today, moduleId, reach, reachNow = null }: {
+export function useLookAhead({ step: stepIn, enabled, remote = false, today, moduleId, reach, reachNow = null }: {
   step: LookAheadStep | null;
   enabled: boolean;
+  remote?: boolean;
   today: Date;
   moduleId?: string;
   reach?: (step: LookAheadStep) => { start: Date; end: Date };
@@ -69,9 +79,16 @@ export function useLookAhead({ step: stepIn, enabled, today, moduleId, reach, re
   if ((stepRef.current ? `${stepRef.current.unit}:${stepRef.current.count}:${stepRef.current.back}:${stepRef.current.forward}` : '') !== stepKey) stepRef.current = stepIn;
   const step = stepRef.current;
   const on = enabled && step !== null;
-  const [offset, setOffset] = useState(0);
+  // May move at all: the arrows show, or a command can reach it.
+  const steppable = step !== null && (enabled || remote);
+  const [offset, setOffsetState] = useState(0);
+  // The ref moves with every step, not with the next render: two commands
+  // that arrive in one beat (two quick presses on the phone) are two steps.
   const offsetRef = useRef(0);
-  offsetRef.current = offset;
+  const setOffset = useCallback((next: number) => {
+    offsetRef.current = next;
+    setOffsetState(next);
+  }, []);
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [limit, setLimit] = useState<'back' | 'forward' | null>(null);
   const limitTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -89,7 +106,7 @@ export function useLookAhead({ step: stepIn, enabled, today, moduleId, reach, re
     clearTimer();
     showLimit(null);
     setOffset(0);
-  }, [clearTimer, showLimit]);
+  }, [clearTimer, showLimit, setOffset]);
   const keepAway = useCallback(() => {
     holdRotationFor(BROWSE_ROTATION_HOLD_MS);
     clearTimer();
@@ -97,10 +114,10 @@ export function useLookAhead({ step: stepIn, enabled, today, moduleId, reach, re
       timerRef.current = null;
       setOffset(0);
     }, WALL_SCROLL_IDLE_MS);
-  }, [clearTimer]);
+  }, [clearTimer, setOffset]);
 
   const move = useCallback((by: 1 | -1) => {
-    if (!step) return;
+    if (!step || !steppable) return;
     const next = clampLookAhead(offsetRef.current + by, step);
     if (next === offsetRef.current) {
       // Past the end: say how far the wall goes rather than doing nothing.
@@ -112,7 +129,7 @@ export function useLookAhead({ step: stepIn, enabled, today, moduleId, reach, re
     setOffset(next);
     if (next === 0) clearTimer();
     else keepAway();
-  }, [step, keepAway, clearTimer, showLimit]);
+  }, [step, steppable, keepAway, clearTimer, showLimit, setOffset]);
   const back = useCallback(() => move(-1), [move]);
   const forward = useCallback(() => move(1), [move]);
   const touched = useCallback(() => {
@@ -120,7 +137,7 @@ export function useLookAhead({ step: stepIn, enabled, today, moduleId, reach, re
   }, [keepAway]);
 
   // Taps switched off or another view picked: back to now.
-  useEffect(() => { home(); }, [on, stepKey, home]);
+  useEffect(() => { home(); }, [on, steppable, stepKey, home]);
   // A module shown on every screen stays mounted through a screen change.
   const screenId = useRotation()?.activeScreenId ?? null;
   useEffect(() => { home(); }, [screenId, home]);
@@ -132,7 +149,7 @@ export function useLookAhead({ step: stepIn, enabled, today, moduleId, reach, re
   // While away, a touch anywhere on the screen means someone is at the wall
   // (reading this, or using the meal plan beside it), so the minute starts
   // again for every stepped module on it, not only the one touched.
-  const away = on && offset !== 0;
+  const away = steppable && offset !== 0;
   useEffect(() => {
     if (!away) return;
     const opts: AddEventListenerOptions = { capture: true, passive: true };
@@ -160,7 +177,7 @@ export function useLookAhead({ step: stepIn, enabled, today, moduleId, reach, re
     return () => useLookAheadStore.getState().setReach(moduleId, null);
   }, [moduleId]);
 
-  const shown = on ? offset : 0;
+  const shown = steppable ? offset : 0;
   const todayMs = today.getTime();
   const stepped = useMemo(() => (step && shown !== 0 ? lookAheadAnchor(new Date(todayMs), shown, step) : null), [step, shown, todayMs]);
   return {
@@ -175,7 +192,21 @@ export function useLookAhead({ step: stepIn, enabled, today, moduleId, reach, re
     home,
     touched,
     anchor: stepped ?? today,
-    limit: on ? limit : null,
+    limit: steppable ? limit : null,
     rootProps,
   };
+}
+
+/**
+ * Lets the phone or an automation step this module: a `module-command`
+ * addressed to `module` with `next`, `prev` or `today` moves it as an arrow
+ * would. A command whose `value` names another module's id is not for this one.
+ */
+export function useLookAheadCommands(module: string, look: LookAhead, moduleId: string | undefined): void {
+  useModuleCommand(module, (action, value) => {
+    const move = lookAheadCommand(action, value, moduleId);
+    if (move === 'forward') look.forward();
+    else if (move === 'back') look.back();
+    else if (move === 'home') look.home();
+  });
 }

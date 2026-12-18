@@ -913,6 +913,8 @@ const LOCALE_UNTRANSLATABLE: Readonly<Record<string, ReadonlySet<string>>> = {
     'editor|backgroundPicker.effectsContrastLabel',
     'modules|meal-planner.recipeBook.filters.comfort',
     'modules|lookAhead.later',
+    // Later is the Dutch word too (the phone's calendar card).
+    'remote|calendarControls.later',
     // Contrast is the Dutch word too (the background effect).
     // Half is the Dutch word too (a half batch).
     'modules|meal-planner.recipe.batchHalf',

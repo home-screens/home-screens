@@ -1015,6 +1015,12 @@
     "pause": "Sæt billedshowet på pause",
     "play": "Afspil billedshowet"
   },
+  "calendarControls": {
+    "title": "Kalender",
+    "earlier": "Tidligere",
+    "later": "Senere",
+    "today": "I dag"
+  },
   "choresKidView": {
     "notConfigured": "Ingen pligter endnu. Bed en voksen om at sætte et pligtskema op på væggen.",
     "cannotSave": "Lige nu kan intet gemmes, så flueben bliver ikke stående. Bed en voksen om at kigge på det."

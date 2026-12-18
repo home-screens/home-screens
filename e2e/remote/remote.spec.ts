@@ -2,6 +2,7 @@ import { test, expect } from '../fixtures';
 import { postHeartbeat, putConfig } from '../helpers/api';
 import { baseConfig, choreChartModule, makeScreen, textModule } from '../helpers/config-fixtures';
 import { drainCommands, postDisplayStatus } from '../helpers/display';
+import { buildModuleInstance } from '../helpers/module-fixtures';
 import { NO_VALUE } from '@/lib/constants';
 
 /** Two named displays with distinct screen sets, for per-display targeting tests. */
@@ -125,6 +126,35 @@ test('the wake button appears for an asleep display and dispatches a wake comman
   await expect
     .poll(async () => (await drainCommands(request, 'wakekit')).map((c) => c.type), { timeout: 5000 })
     .toContain('wake');
+});
+
+/* A wall nobody can touch: the phone turns its calendar to another week while the family plans. */
+test('the Calendar card shows only while the screen on show has a calendar that moves, and steps it', async ({ page, request }) => {
+  const calendar = buildModuleInstance('calendar', { viewMode: 'week' });
+  const upNext = buildModuleInstance('fullscreen-calendar', { view: 'up-next' });
+  await putConfig(request, baseConfig({ screens: [
+    makeScreen('screen-0', 'Week', [calendar]),
+    makeScreen('screen-1', 'Up next', [upNext]),
+  ] }));
+  await postHeartbeat(request, { screenCount: 2, currentIndex: 0 });
+  await page.goto('/remote');
+
+  const card = page.getByTestId('calendar-controls');
+  await expect(card).toBeVisible();
+  await expect(card).toContainText('Calendar');
+  await card.getByTestId('calendar-later').click();
+  await card.getByRole('button', { name: 'Today' }).click();
+  await card.getByRole('button', { name: 'Earlier' }).click();
+  const sent = (await drainCommands(request)).filter((c) => c.type === 'module-command').map((c) => c.payload);
+  expect(sent).toEqual([
+    { module: 'calendar', action: 'next' },
+    { module: 'calendar', action: 'today' },
+    { module: 'calendar', action: 'prev' },
+  ]);
+
+  // A view about right now has nothing to step, so the card goes.
+  await postHeartbeat(request, { screenCount: 2, currentIndex: 1 });
+  await expect(card).toHaveCount(0, { timeout: 15_000 });
 });
 
 test('previous-screen button enqueues a prev command', async ({ page, request }) => {

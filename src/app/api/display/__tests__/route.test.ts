@@ -512,6 +512,16 @@ describe('POST /api/display/module-command', () => {
     expect(enqueueCommand).toHaveBeenCalledWith(undefined, 'module-command', { module: 'news', action: 'next' });
   });
 
+  /* The calendar's commands ride the same route; the id of one calendar must arrive as it was sent. */
+  it('passes a calendar step on, with the one module it names', async () => {
+    const res = await POST(
+      makeRequest({ module: 'calendar', action: 'next', value: 'Cal-Module_1', displayId: 'kitchen' }),
+      makeParams('module-command'),
+    );
+    expect(res.status).toBe(200);
+    expect(enqueueCommand).toHaveBeenCalledWith('kitchen', 'module-command', { module: 'calendar', action: 'next', value: 'Cal-Module_1' });
+  });
+
   it('targets a specific display via the body displayId', async () => {
     const res = await POST(
       makeRequest({ module: 'news', action: 'prev', displayId: 'kitchen' }),

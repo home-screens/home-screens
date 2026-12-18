@@ -231,6 +231,16 @@ rest_command:
       Authorization: !secret homescreens_auth
 
   # value: 0-100 (percent)
+  # action: next | prev | today. Moves the calendar on the screen to another
+  # week or month; it slides back to today by itself after a minute.
+  homescreens_calendar:
+    url: "http://{{ states('input_text.homescreens_host') }}/api/display/module-command?display={{ display | default('all') }}"
+    method: post
+    content_type: "application/json"
+    payload: '{"module": "calendar", "action": "{{ action }}"}'
+    headers:
+      Authorization: !secret homescreens_auth
+
   homescreens_brightness:
     url: "http://{{ states('input_text.homescreens_host') }}/api/display/brightness?display={{ display | default('all') }}"
     method: post
@@ -355,6 +365,33 @@ intent_script:
     action:
       - action: rest_command.homescreens_prev_screen
         data:
+          display: "{{ display | default('all') }}"
+    speech:
+      text: "Done"
+
+  HomeScreensCalendarNext:
+    action:
+      - action: rest_command.homescreens_calendar
+        data:
+          action: next
+          display: "{{ display | default('all') }}"
+    speech:
+      text: "Done"
+
+  HomeScreensCalendarPrev:
+    action:
+      - action: rest_command.homescreens_calendar
+        data:
+          action: prev
+          display: "{{ display | default('all') }}"
+    speech:
+      text: "Done"
+
+  HomeScreensCalendarToday:
+    action:
+      - action: rest_command.homescreens_calendar
+        data:
+          action: today
           display: "{{ display | default('all') }}"
     speech:
       text: "Done"

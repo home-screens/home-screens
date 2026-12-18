@@ -23,6 +23,7 @@ import ScreenNav from './components/ScreenControls';
 import QuickActions from './components/QuickActions';
 import BrightnessCard from './components/BrightnessCard';
 import SlideshowControls from './components/SlideshowControls';
+import CalendarControls from './components/CalendarControls';
 import ProfileSwitcher from './components/ProfileSwitcher';
 import DisplayPicker from './components/DisplayPicker';
 import AlertSender from './components/AlertSender';
@@ -73,6 +74,8 @@ interface RemoteInitialData {
   photoDirectory: string;
   /** Screen ids with a photo slideshow, and the module types to address there. */
   slideshowScreens: Record<string, string[]>;
+  /** Ids of the screens with a calendar that can be moved to another week or month. */
+  calendarScreens: string[];
   backupReminder: { enabled: boolean; intervalDays: number; autoBackup: boolean };
   /** The household's default alert length in ms (0 = each type its own), and the displays that set their own. */
   alertDefaultMs: { shared: number; byDisplay: Record<string, number> };
@@ -346,6 +349,14 @@ export default function RemoteClient({ initialData }: { initialData: RemoteIniti
     }
     return [...types];
   }, [onlineTargets, initialData.slideshowScreens]);
+  // A calendar that can be moved is on a screen some target is showing right now.
+  const calendarOnScreen = useMemo(
+    () => onlineTargets.some((entry) => {
+      const screenId = entry.status?.currentScreen.id;
+      return !!screenId && initialData.calendarScreens.includes(screenId);
+    }),
+    [onlineTargets, initialData.calendarScreens],
+  );
   const slideshowScreenKey = onlineTargets.map((e) => e.status?.currentScreen.id ?? '').join('|');
 
   const activeAlerts = useMemo(() => {
@@ -455,6 +466,7 @@ export default function RemoteClient({ initialData }: { initialData: RemoteIniti
                   disabled={controlsDisabled}
                 />
               )}
+              {calendarOnScreen && <CalendarControls disabled={controlsDisabled} />}
               <BrightnessCard
                 reported={reportedBrightness}
                 disabled={controlsDisabled}

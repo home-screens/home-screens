@@ -1,3 +1,4 @@
+import { screenHasSteppedCalendar } from '@/lib/look-ahead';
 import { readConfig } from '@/lib/config';
 import { readChoreSnapshot } from '@/lib/chore-data';
 import { getAllScreens, getDisplayProfiles } from '@/lib/display-filter';
@@ -93,6 +94,9 @@ export default async function RemotePage() {
     if (types.length > 0) slideshowScreens[screen.id] = types;
   }
 
+  // Screens with a calendar the Control tab can move to another week or month.
+  const calendarScreens = allScreens.filter((screen) => screenHasSteppedCalendar(screen.modules)).map((screen) => screen.id);
+
   // What an alert lasts when nobody says, so the Send alert sheet can start
   // on it. A display with its own alert settings replaces the shared ones
   // whole, as `filterConfigForDisplay` does for the wall.
@@ -116,7 +120,7 @@ export default async function RemotePage() {
 
   return (
     <RemoteClient
-      initialData={{ screens, displayScreens, profiles, activeProfile, choreConfig, choreData, listsOnWall, hasNotes, hasDayNoteCalendar, hasMeals, hasPhotos, photoDirectory, slideshowScreens, backupReminder, alertDefaultMs, displays, displayProfiles, updateNotification, updateChannel }}
+      initialData={{ screens, displayScreens, profiles, activeProfile, choreConfig, choreData, listsOnWall, hasNotes, hasDayNoteCalendar, hasMeals, hasPhotos, photoDirectory, slideshowScreens, calendarScreens, backupReminder, alertDefaultMs, displays, displayProfiles, updateNotification, updateChannel }}
     />
   );
 }

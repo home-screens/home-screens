@@ -181,13 +181,15 @@ export function LookAheadBar({ look, dates, shortDates, accent, datesOnly = fals
     if (!el || !shortDates || useShort || limitWords) return;
     if (el.scrollWidth > el.clientWidth + 1) setShortFor(dates);
   }, [dates, shortDates, useShort, limitWords, tight]);
-  if (!look.on) return null;
+  // With the arrows off the row shows only while away (stepped from the phone).
+  if (!look.on && !look.away && !limitWords) return null;
   const strong: CSSProperties = { fontWeight: 700, fontSize: '1.1em', ...lookAheadWordsStyle(look, accent) };
   return (
     <div
       data-testid="look-ahead-bar"
       data-offset={look.offset}
-      style={{ display: 'flex', alignItems: 'center', gap: '0.5em', height: LOOK_AHEAD_BUTTON, marginBottom: '0.5em', flexShrink: 0, ...style }}
+      // The row is as tall as its buttons; with none (arrows off) only as tall as its words.
+      style={{ display: 'flex', alignItems: 'center', gap: '0.5em', height: look.on ? LOOK_AHEAD_BUTTON : undefined, marginBottom: '0.5em', flexShrink: 0, ...style }}
     >
       <div style={{ flex: 1, minWidth: 0, display: 'flex', alignItems: 'baseline', gap: '0.6em', whiteSpace: 'nowrap', overflow: 'hidden' }}>
         {!datesOnly && <span data-testid="look-ahead-words" style={{ ...strong, flexShrink: 0 }}>{words}</span>}
@@ -217,7 +219,8 @@ export function LookAheadBar({ look, dates, shortDates, accent, datesOnly = fals
  */
 export function LookAheadTitle({ look, accent, children, style }: { look: LookAhead; accent: string; children: ReactNode; style?: CSSProperties }) {
   const limitWords = useLookAheadLimitWords(look);
-  if (!look.on) return <>{children}</>;
+  // Arrows off: the title names the month by itself, and gives way only to the note past the end.
+  if (!look.on) return limitWords ? <span data-testid="look-ahead-limit" role="status" style={{ fontSize: '0.85em' }}>{limitWords}</span> : <>{children}</>;
   return (
     <div
       data-testid="look-ahead-bar"

@@ -51,9 +51,9 @@ import { CalendarSetupCard } from '../shared/CalendarSetupCard';
 import { useEventTapDetail } from '../shared/useEventTapDetail';
 import { DaySheetContext, useDaySheet } from '../shared/useDaySheet';
 import { wallScrollOn } from '@/lib/wall-scroll-views';
-import { fullscreenCalendarLookAhead, lookAheadReach } from '@/lib/look-ahead';
+import { CALENDAR_COMMAND_MODULE, fullscreenCalendarLookAhead, lookAheadReach } from '@/lib/look-ahead';
 import { borrowedViewReach } from '@/lib/calendar-window';
-import { useLookAhead, type LookAhead } from '../shared/useLookAhead';
+import { useLookAhead, useLookAheadCommands, type LookAhead } from '../shared/useLookAhead';
 import { useWallCalendarSwitch } from '../shared/useWallCalendarSwitch';
 import { CalendarSwitchBar } from '../shared/CalendarSwitchBar';
 import { WallPersonSheet } from '../shared/WallPersonSheet';
@@ -307,10 +307,13 @@ export default function FullscreenCalendarModule({
     [wall.borrowed, config, today],
   );
   const look = useLookAhead({
-    step: lookStep, enabled: scroll, today, moduleId,
+    step: lookStep, enabled: scroll, remote: wallScrollOn(true, screenId, moduleId), today, moduleId,
     reach: (step) => lookAheadReach(today, step, (at) => traits.legendWindow({ today, anchor: at, weekStartsOn, config, scaleWidth: scale.width })),
     reachNow: borrowedReach,
   });
+  // "calendar" moves every calendar on the screen; its own name only this kind.
+  useLookAheadCommands(CALENDAR_COMMAND_MODULE, look, moduleId);
+  useLookAheadCommands('fullscreen-calendar', look, moduleId);
   // The first day the view draws: `today` at rest, so taps off and the
   // editor preview draw exactly what they always have.
   const anchor = look.anchor;
@@ -548,7 +551,7 @@ export default function FullscreenCalendarModule({
         >
           {headerTitle}
         </h1>
-        {look.on && <HeaderLookAheadTag look={look} scale={scale} tagged={!(config.view === 'rolling' && clampRollingWeeks(config.rollingWeeksToShow) > 1)} />}
+        {(look.on || look.away || look.limit !== null) && <HeaderLookAheadTag look={look} scale={scale} tagged={!(config.view === 'rolling' && clampRollingWeeks(config.rollingWeeksToShow) > 1)} />}
         {titleNote && (
           <DayNoteLine
             text={titleNote}

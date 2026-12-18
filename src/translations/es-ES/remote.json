@@ -1015,6 +1015,12 @@
     "pause": "Pausar el pase de fotos",
     "play": "Reanudar el pase de fotos"
   },
+  "calendarControls": {
+    "title": "Calendario",
+    "earlier": "Anterior",
+    "later": "Siguiente",
+    "today": "Hoy"
+  },
   "choresKidView": {
     "notConfigured": "Aún no hay tareas. Pídele a una persona mayor que añada una tabla de tareas al monitor.",
     "cannotSave": "Ahora mismo no se puede guardar nada, así que las marcas no se quedan. Pídele a una persona mayor que lo mire."

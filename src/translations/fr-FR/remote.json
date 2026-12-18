@@ -1015,6 +1015,12 @@
     "pause": "Mettre le diaporama en pause",
     "play": "Reprendre le diaporama"
   },
+  "calendarControls": {
+    "title": "Calendrier",
+    "earlier": "Précédent",
+    "later": "Suivant",
+    "today": "Aujourd'hui"
+  },
   "choresKidView": {
     "notConfigured": "Aucune tâche pour l'instant. Demande à un grand d'ajouter un tableau de tâches au mur.",
     "cannotSave": "Rien ne peut être enregistré pour l'instant, donc les coches ne restent pas. Demande à un grand de regarder."

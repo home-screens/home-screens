@@ -178,3 +178,43 @@ export function lookAheadReach(
     end: windowAt(lookAheadAnchor(today, step.forward, step)).end,
   };
 }
+
+/** The name both calendars answer a command under, so a sender need not know which kind is on the wall. */
+export const CALENDAR_COMMAND_MODULE = 'calendar';
+
+/** What a command from the phone or an automation does to a stepped view. */
+export type LookAheadMove = 'forward' | 'back' | 'home';
+
+/** The words a sender uses for them. */
+export type LookAheadCommandAction = 'next' | 'prev' | 'today';
+
+/**
+ * The move a `module-command` asks of one module, or null when it is not a
+ * move or not for this module: `next` and `prev` step as the arrows do and
+ * `today` comes straight back. A `value` names one module by its id, for a
+ * screen with two calendars; without one every module of the type moves.
+ */
+export function lookAheadCommand(action: string, value: string | number | undefined, moduleId: string | undefined): LookAheadMove | null {
+  if (typeof value === 'string' && value !== '' && value !== moduleId) return null;
+  switch (action) {
+    case 'next': return 'forward';
+    case 'prev': return 'back';
+    case 'today': return 'home';
+    default: return null;
+  }
+}
+
+/**
+ * Whether a screen has a calendar the phone can step: a Calendar or a
+ * full-screen Calendar that is switched on, in a view that moves (Up next
+ * and Free time are about right now and do not).
+ */
+export function screenHasSteppedCalendar(modules: readonly { type: string; enabled?: boolean; config?: unknown }[]): boolean {
+  return modules.some((m) => {
+    if (m.enabled === false) return false;
+    const config = (m.config ?? {}) as Record<string, unknown>;
+    if (m.type === 'calendar') return calendarLookAhead(config as Partial<CalendarConfig>) !== null;
+    if (m.type === 'fullscreen-calendar') return fullscreenCalendarLookAhead(config as Partial<FullscreenCalendarConfig>) !== null;
+    return false;
+  });
+}

@@ -86,6 +86,7 @@ Square brackets are optional words; where a display isn't named, the command goe
 | "put the display[s] to sleep" / "turn off the kitchen display" | Sleeps (black screen) |
 | "next screen [on the kitchen display]" | Advances one screen |
 | "previous screen" / "go back a screen" | Back one screen |
+| "move the calendar forward" / "calendar back" / "calendar to today" | Turns the calendar on the screen to the next or the last week (or month), or back to today |
 | "show the calendar [screen]" / "jump to the photos screen on the kitchen display" | Jumps straight to a screen by its name |
 | "keep the displays on [tonight]" | Holds off sleep, dimming, and idle for 8 hours |
 | "keep the kitchen display on for 2 hours" | Same, for the time you say (up to 24 hours) |

@@ -124,6 +124,14 @@ The **Multi-Month Calendar** can do the same for a whole season. Its **Mark days
 
 The same setting puts two arrows at the top of the calendar to look ahead: **›** shows next week (next month on a month, the next few days on a view that shows a few days), and **‹** goes back. A sideways swipe on the calendar does the same, instead of changing screens. While you look, the top says which week it is ("Next week, November 8 – 14") and **Back to this week** comes straight back. A minute after the last touch anywhere on the screen, the calendar slides back to this week on its own, and the screen does not move on while someone is looking. A week you step back to is shown whole, not faded. The arrows reach eight weeks either way, or two months back and six ahead on a month; tap past the end and the calendar says how far it goes. The views about right now, Up next and Free time, have no arrows.
 
+## Look ahead without touching the wall {% #look-ahead-from-phone %}
+
+A wall with no touchscreen can look ahead too. Open the [phone remote](/docs/remote-control) while the wall shows a screen with a calendar on it, and the Control tab has a **Calendar** card: **›** turns the wall's calendar to next week (or next month, or the next few days, as the arrows above do), **‹** goes back, and **Today** comes straight back. The wall says which week it is showing, and a minute after the last press it slides back to today by itself. Nothing in your layout changes, and it works whether **Tap an event to see details** is on or off.
+
+It reaches as far as the arrows do: eight weeks either way, or two months back and six ahead on a month view. So to look months ahead, use a calendar in a month view.
+
+Home Assistant, a button or any other automation can do the same through the hub. See [moving a calendar](/docs/api#calendar-commands) in the API reference, and the [Voice Control guide](/docs/voice-control) for "move the calendar forward".
+
 ### Hide a calendar or change its colour {% #calendars-sheet %}
 
 When a calendar shows its **Color key** as a list of calendars, the key is a button on the wall, marked **Calendars**. Tap it to open the list:

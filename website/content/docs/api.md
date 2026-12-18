@@ -74,7 +74,7 @@ If you call the API from a page served somewhere else on purpose (a dashboard on
 
 Remote control endpoints for the kiosk display. The display polls for pending commands; the editor or any HTTP client can enqueue commands.
 
-If you're scripting a display, a Home Assistant automation, a bookmark on your phone, the endpoints you want are [`/api/display/:command`](#get-api-display-command) (wake, sleep, next-screen, prev-screen), [goto-screen](#post-api-display-goto-screen), [brightness](#post-api-display-brightness), [sleep-override](#post-api-display-sleep-override), [profile](#post-api-display-profile), [module-enabled](#post-api-display-module-enabled) (show or hide one module), [alert](#post-api-display-alert), [module-command](#post-api-display-module-command) (next story on a news module), [show-photo](#post-api-display-show-photo) (put a picture or video from the library on the screen), [show-recipe](#post-api-display-show-recipe) (open a recipe on the screen), and [hide-recipe](#post-api-display-hide-recipe) (take that recipe down again). For a ready-made Home Assistant package built on them, voice sentences included, see the [Voice Control guide](/docs/voice-control). The rest of this section documents the protocol the kiosk itself speaks and is marked **Client protocol** where it applies; you only need it if you're writing your own display client.
+If you're scripting a display, a Home Assistant automation, a bookmark on your phone, the endpoints you want are [`/api/display/:command`](#get-api-display-command) (wake, sleep, next-screen, prev-screen), [goto-screen](#post-api-display-goto-screen), [brightness](#post-api-display-brightness), [sleep-override](#post-api-display-sleep-override), [profile](#post-api-display-profile), [module-enabled](#post-api-display-module-enabled) (show or hide one module), [alert](#post-api-display-alert), [module-command](#post-api-display-module-command) (next story on a news module, or [another week or month on a calendar](#calendar-commands)), [show-photo](#post-api-display-show-photo) (put a picture or video from the library on the screen), [show-recipe](#post-api-display-show-recipe) (open a recipe on the screen), and [hide-recipe](#post-api-display-hide-recipe) (take that recipe down again). For a ready-made Home Assistant package built on them, voice sentences included, see the [Voice Control guide](/docs/voice-control). The rest of this section documents the protocol the kiosk itself speaks and is marked **Client protocol** where it applies; you only need it if you're writing your own display client.
 
 ### Targeting a display (multi-display)
 
@@ -293,9 +293,25 @@ Jumps the display straight to a specific screen, the command behind "show the ca
 
 ### POST /api/display/module-command
 
-Pokes every module of one type on the display. The hub just relays it; the module decides what the action means. Today the news modules understand `next`, `prev` (move to the next or previous story or page), `details` (open the current story's summary), and `dismiss` (close it), so "next story" can be a voice command or a button. Broadcast with `?display=all` is allowed.
+Pokes every module of one type on the display. The hub just relays it; the module decides what the action means. The news modules understand `next`, `prev` (move to the next or previous story or page), `details` (open the current story's summary), and `dismiss` (close it), so "next story" can be a voice command or a button. The calendars understand `next`, `prev` and `today`, described below. Broadcast with `?display=all` is allowed.
 
-**Body:** `{ "module": "news", "action": "next", "displayId": "kitchen" }` (`displayId` optional; `module` is `news` or `fullscreen-news`; an optional `value` string or number is passed through)
+**Body:** `{ "module": "news", "action": "next", "displayId": "kitchen" }` (`displayId` optional; `module` is `news`, `fullscreen-news`, `calendar` or `fullscreen-calendar`; an optional `value` string or number is passed through)
+
+**Moving a calendar to another week or month** {% #calendar-commands %}
+
+`{ "module": "calendar", "action": "next" }` moves the calendar on the screen forward, `prev` moves it back and `today` brings it straight back. It works on a display with no touchscreen and whether or not **Tap an event to see details** is on, and it changes nothing that is saved.
+
+- **How far one step goes** follows the view: a month on a month view, a week on a week view or an agenda, and the days it shows on a view of a few days.
+- **Which calendars move:** `calendar` moves every Calendar and full-screen Calendar on the screen the display is showing. `fullscreen-calendar` moves only the full-screen ones. To move one calendar of several, put its module id in `value` (the `id` of the module in a layout you export from the editor).
+- **It goes back to today on its own** a minute after the last command or touch, and the display does not move on to another screen in that minute. While it is away the calendar says which week it is showing.
+- **How far it reaches:** eight weeks either way, or two months back and six ahead on a month view. A step past the end leaves the calendar where it is and it says how far it goes.
+- **Views that do not move:** Up next and Free time are about right now and ignore these. So does the Multi-Month Calendar.
+
+```bash
+curl -X POST http://homescreens.local:3000/api/display/module-command \
+  -H "Authorization: Bearer YOUR_DISPLAY_KEY" -H "Content-Type: application/json" \
+  -d '{ "module": "calendar", "action": "next", "displayId": "kitchen" }'
+```
 
 `module` and `action` must be short lowercase names (letters, digits, `-`, `_`, `:`); anything else returns `400`.
 
