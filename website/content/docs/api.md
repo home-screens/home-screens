@@ -1144,6 +1144,54 @@ Any other `action` is answered with `400`, and an unknown `noteId` with `404`. *
 
 Removes the note for good. Requires a valid session, except that display access (a display that has been let in, or the display key) may remove a drawing or typed note the hub posted for a wall in the last five minutes (the wall's **Undo**). An unknown `noteId` is answered with `404`. **Response:** `{ "notes": [...] }`.
 
+A copy in [Saved notes](#saved-notes) stays. The one exception is `?undo=1`, which the wall's **Undo** sends: when the note was posted in the last five minutes, the copy the hub made of its drawing goes with it. A copy saved by hand is never removed this way.
+
+---
+
+## Saved notes
+
+The notes and drawings a family keeps after they leave the board, in `data/saved-notes/`. Every route here requires a valid session; a wall never reads them.
+
+A saved note is `{ id, kind, text, authorId?, authorName?, postedAt, savedAt, how, bytes }`. `id` is the board note's id. `kind` is `drawing` or `text`. `authorName` is the person's name when it was saved, kept after the person is removed. `how` is `auto` for a drawing the hub copied as it was posted and `hand` for one a person chose to keep. `bytes` is how much room it takes.
+
+`POST /api/notes` answers a drawing with `saved: true` when the hub copied it. It does so unless **Keep every drawing** is off or Saved is full; the post succeeds either way.
+
+### GET /api/saved-notes
+
+Returns one page of saved notes, newest first, with how full Saved is: `{ keepDrawings, count, usedBytes, maxBytes, fullness, room, months, notes, next? }`. `fullness` is `ok`, `nearly` (four fifths full) or `full`; `room` is about how many more drawings fit; `months` is `[{ "month": "2026-12", "count": 9 }]` in the household's time zone. Each drawing in `notes` carries its `drawing`. `?cursor=<n>` starts at the n-th note and `?limit=` sets the page size (48 unless given); `next` is the cursor for the page after, absent on the last.
+
+### PATCH /api/saved-notes
+
+**Body:** `{ "keepDrawings": false }`. Turns **Keep every drawing** off or on. **Response:** the summary fields above.
+
+### POST /api/saved-notes
+
+**Body:** `{ "noteId": "..." }`. Saves a note from the board, live or gone, as it is now; saving again replaces the copy. An unknown note is answered with `404`, and a full store with `409` (`savedNotes.full`). **Response:** the summary fields and `saved`, the copy.
+
+### GET /api/saved-notes/summary
+
+What the Board page needs to label its buttons: `{ keepDrawings, count, fullness, onBoard }`, where `onBoard` lists each board note that has a copy as `{ id, state }`. `state` is `saved` when the copy matches and `changed` when the words were edited since.
+
+### POST /api/saved-notes/remove
+
+**Body:** `{ "ids": ["..."] }`, or `{ "before": "2026-03" }` to delete everything posted before that month in the household's time zone. Deleting more than one note saves a backup copy on the hub first. **Response:** the summary fields and `removed`, how many went.
+
+### GET /api/saved-notes/export
+
+The download: a zip with a PNG of every drawing under `drawings/` and `Our notes.html`, one page of all of them.
+
+| Query | Meaning |
+|---|---|
+| `what` | `all`, `year` (with `year=2026`), `before` (with `month=2026-03`) or `ids` (with `ids=a,b,c`) |
+| `look` | The page the drawings are drawn on: `paper` (when left out), `chalk`, `marker` or `card` |
+| `estimate=1` | Answer `{ notes, drawings, bytes, name }` instead of the zip, for "about 14 MB" |
+
+The zip answers with `Content-Disposition: attachment` and `X-Saved-Notes-Bytes`, the same guess at its size. Nothing to download is answered with `404`. The pictures are made one at a time as the zip is sent, so a large download takes a while to finish.
+
+### GET /api/saved-notes/:id/picture
+
+One drawing as a PNG, 2240 by 1740, with the day it was drawn written into the file. `?look=` as above; `?download=1` names the file for saving. A typed note or an unknown id is answered with `404`.
+
 ---
 
 ## Calendar events

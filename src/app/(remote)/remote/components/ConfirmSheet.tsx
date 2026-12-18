@@ -107,7 +107,7 @@ export default function ConfirmSheet({
       <div style={{ fontSize: 17, fontWeight: 700, color: 'var(--hs-text-primary)', marginBottom: 8 }}>
         {title}
       </div>
-      <div style={{ fontSize: 14, color: 'var(--hs-text-faint)', lineHeight: 1.5, marginBottom: 24 }}>
+      <div style={{ fontSize: 14, color: 'var(--hs-text-faint)', lineHeight: 1.5, marginBottom: 24, whiteSpace: 'pre-line' }}>
         {description}
       </div>
       <button

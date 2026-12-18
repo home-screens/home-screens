@@ -1227,7 +1227,11 @@
               "one": "Traz de volta {count} foto ou vídeo ({size}).",
               "other": "Traz de volta {count} fotos e vídeos ({size})."
             },
-            "confirm": "Restaurar"
+            "confirm": "Restaurar",
+            "savedNotes": {
+              "one": "Adiciona {count} nota guardada. As que você tem agora ficam.",
+              "other": "Adiciona {count} notas guardadas. As que você tem agora ficam."
+            }
           },
           "removeConfirm": {
             "title": "Excluir este backup?",
@@ -1762,6 +1766,14 @@
       "description": "Fotos que sua família adicionou. Use-as em refeições, tarefas, recompensas, pessoas, rotinas e ícones de tela.",
       "addPictures": "Adicionar suas próprias fotos",
       "searchWords": "emoji emojis personalizado enviar upload figurinha adesivo foto imagem ícone icone"
+    },
+    "savedNotesPage": {
+      "description": "Os recados e desenhos que sua família guarda. Baixe como imagens e uma página para imprimir, e limpe os antigos quando quiser.",
+      "keepDrawings": "Guardar todos os desenhos",
+      "download": "Baixar recados guardados",
+      "clear": "Limpar recados antigos",
+      "searchWords": "lembrança desenho crianças arte rabisco álbum arquivo memórias",
+      "downloadWords": "exportar zip png imprimir imagens fotos"
     },
     "integrationsPage": {
       "description": "Chaves e acessos que liberam conteúdo extra: calendários, fotos, trânsito, notícias. Ficam neste aparelho. Um login do Google com o app do Home Screens é renovado pelo ajudante de login, que não guarda nada.",

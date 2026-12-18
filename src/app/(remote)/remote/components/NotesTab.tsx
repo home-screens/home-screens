@@ -1,13 +1,14 @@
 'use client';
 
 import { useId, useMemo, useState, type CSSProperties } from 'react';
-import { CalendarDays, ChevronDown, ChevronRight, ChevronUp, Pin, RotateCcw, TriangleAlert } from 'lucide-react';
+import { BookHeart, CalendarDays, Check, ChevronDown, ChevronRight, ChevronUp, Pin, RotateCcw, TriangleAlert } from 'lucide-react';
 import { useFormattingLocale, useTranslate } from '@/i18n';
 import { useFamilyData } from '@/hooks/useFamilyData';
 import { arrangeNotes, formatNoteAge, goneNotes, timeLeftParts } from '@/lib/notes-rules';
 import { DEFAULT_NOTE_LIFE, NOTES_LIMITS, type Note } from '@/types/notes';
 import type { FamilyMember } from '@/types/family';
 import { useNotes } from '../hooks/useNotes';
+import { useSavedOnBoard } from '../hooks/useSavedOnBoard';
 import { useHouseholdTimezone } from '../household-clock';
 import AddBar, { ADD_BAR_HEIGHT } from './AddBar';
 import ConfirmSheet from './ConfirmSheet';
@@ -17,6 +18,7 @@ import { DANGER_BUTTON, GHOST_BUTTON } from './remote-styles';
 import { NoteIcon } from '@/components/notes/NoteGlyph';
 import { NoteDrawingArt } from '@/components/notes/NoteDrawingArt';
 import DayNotesPage from './DayNotesPage';
+import SavedNotesPage from './SavedNotesPage';
 import TabNotSetUp from './TabNotSetUp';
 import TabHeader from './TabHeader';
 import SegmentedTabs from './SegmentedTabs';
@@ -109,18 +111,20 @@ function AuthorBubble({ member }: { member: FamilyMember | undefined }) {
   );
 }
 
-export type NotesPage = 'board' | 'calendar';
+export type NotesPage = 'board' | 'calendar' | 'saved';
 
 const PAGE_ICONS: Record<NotesPage, React.ReactNode> = {
   board: <NoteIcon size={16} strokeWidth={1.8} />,
   calendar: <CalendarDays size={16} strokeWidth={1.8} />,
+  saved: <BookHeart size={16} strokeWidth={1.8} />,
 };
 
 /**
- * The /remote Notes tab: two pages under one title. Board is the family notes
- * board; Calendar is the day notes every calendar on the wall draws. A page
- * with nowhere to show yet (no Notes card, no calendar with Day notes on)
- * explains that instead, so the switch never hides a page.
+ * The /remote Notes tab: three pages under one title. Board is the family
+ * notes board; Calendar is the day notes every calendar on the wall draws;
+ * Saved is the notes and drawings the family keeps. A page with nowhere to
+ * show yet (no Notes card, no calendar with Day notes on) explains that
+ * instead, so the switch never hides a page. Saved needs no card.
  */
 export default function NotesTab({ page, onPageChange, boardReady, calendarReady }: {
   page: NotesPage;
@@ -129,6 +133,7 @@ export default function NotesTab({ page, onPageChange, boardReady, calendarReady
   calendarReady: boolean;
 }) {
   const t = useTranslate('remote');
+  const tCore = useTranslate('core');
   return (
     <div>
       <TabHeader title={t('notes.title')} />
@@ -137,16 +142,18 @@ export default function NotesTab({ page, onPageChange, boardReady, calendarReady
         value={page}
         onChange={onPageChange}
         style={{ marginBottom: 14 }}
-        tabs={(['board', 'calendar'] as const).map((p) => ({
+        tabs={(['board', 'calendar', 'saved'] as const).map((p) => ({
           id: p,
-          label: t(`notes.pages.${p}`),
+          label: p === 'saved' ? tCore('savedNotes.title') : t(`notes.pages.${p}`),
           icon: PAGE_ICONS[p],
           testId: `notes-page-${p}`,
         }))}
       />
-      {page === 'board'
-        ? (boardReady ? <NotesBoard onOpenCalendar={calendarReady ? () => onPageChange('calendar') : undefined} /> : <TabNotSetUp kind="notes" />)
-        : (calendarReady ? <DayNotesPage /> : <TabNotSetUp kind="dayNotes" />)}
+      {page === 'saved'
+        ? <SavedNotesPage />
+        : page === 'board'
+          ? (boardReady ? <NotesBoard onOpenCalendar={calendarReady ? () => onPageChange('calendar') : undefined} /> : <TabNotSetUp kind="notes" />)
+          : (calendarReady ? <DayNotesPage /> : <TabNotSetUp kind="dayNotes" />)}
     </div>
   );
 }
@@ -165,6 +172,7 @@ function NotesBoard({ onOpenCalendar }: {
   onOpenCalendar?: () => void;
 }) {
   const t = useTranslate('remote');
+  const tCore = useTranslate('core');
   const locale = useFormattingLocale();
   const timezone = useHouseholdTimezone();
   const api = useNotes();
@@ -174,6 +182,9 @@ function NotesBoard({ onOpenCalendar }: {
 
   const live = useMemo(() => arrangeNotes(notes, now).shown, [notes, now]);
   const gone = useMemo(() => goneNotes(notes, now), [notes, now]);
+
+  // Which notes have a copy in Saved; asked again when a note arrives, goes or has its words changed.
+  const saved = useSavedOnBoard(useMemo(() => notes.map((n) => `${n.id}:${n.text.length}:${n.updatedAt ?? ''}`).join('|'), [notes]));
 
   const [barText, setBarText] = useState('');
   const [sheet, setSheet] = useState<SheetState | null>(null);
@@ -328,6 +339,12 @@ function NotesBoard({ onOpenCalendar }: {
                             <AuthorBubble member={author} />
                             <b style={{ color: 'var(--hs-text-body)', fontWeight: 600 }}>{nameOf(note)}</b>
                             <span>{ageOf(note)}</span>
+                            {saved.stateOf(note.id) === 'saved' && (
+                              <span data-testid="notes-gone-saved" style={{ ...MARK, marginLeft: 'auto', background: 'var(--hs-bg-hover)', color: 'var(--hs-text-body)' }}>
+                                <Check size={12} strokeWidth={2.6} aria-hidden="true" />
+                                {tCore('savedNotes.board.inSaved')}
+                              </span>
+                            )}
                           </span>
                           {note.drawing ? (
                             <span style={{ ...DRAWING_BOX, width: 120 }}>
@@ -337,6 +354,18 @@ function NotesBoard({ onOpenCalendar }: {
                             <span style={NOTE_TEXT}>{note.text}</span>
                           )}
                         </div>
+                        {saved.stateOf(note.id) !== 'saved' && (
+                          <button
+                            type="button"
+                            className="press-scale"
+                            data-testid="notes-gone-keep"
+                            onClick={() => void saved.keep(note.id)}
+                            style={{ ...GHOST_BUTTON, marginTop: 2, minHeight: 44, gap: 6 }}
+                          >
+                            <BookHeart size={16} aria-hidden="true" />
+                            {tCore(saved.stateOf(note.id) === 'changed' ? 'savedNotes.board.saveAgain' : 'savedNotes.board.keep')}
+                          </button>
+                        )}
                         <div style={{ display: 'flex', gap: 8, marginTop: 2 }}>
                           <button
                             type="button"
@@ -414,6 +443,8 @@ function NotesBoard({ onOpenCalendar }: {
           now={now}
           onSave={(patch) => api.update(editingNote.id, patch)}
           onTakeDown={() => api.takeDown(editingNote.id)}
+          saved={saved.stateOf(editingNote.id)}
+          onKeep={() => void saved.keep(editingNote.id)}
           onClose={() => setSheet(null)}
         />
       )}
@@ -421,7 +452,9 @@ function NotesBoard({ onOpenCalendar }: {
       {deletingNote && (
         <ConfirmSheet
           title={t('notes.deleteConfirm')}
-          description={deletingNote.drawing ? t('notes.drawing') : deletingNote.text}
+          description={saved.stateOf(deletingNote.id) === 'none'
+            ? (deletingNote.drawing ? t('notes.drawing') : deletingNote.text)
+            : `${deletingNote.drawing ? t('notes.drawing') : deletingNote.text}\n\n${tCore('savedNotes.board.copyStays')}`}
           confirmLabel={t('notes.delete')}
           onConfirm={() => {
             api.remove(deletingNote.id);

@@ -1227,7 +1227,11 @@
               "one": "Lægger {count} billede tilbage ({size}).",
               "other": "Lægger {count} billeder og videoer tilbage ({size})."
             },
-            "confirm": "Gendan"
+            "confirm": "Gendan",
+            "savedNotes": {
+              "one": "Tilføjer {count} gemt note. Dem, du har nu, bliver.",
+              "other": "Tilføjer {count} gemte noter. Dem, du har nu, bliver."
+            }
           },
           "removeConfirm": {
             "title": "Slet denne sikkerhedskopi?",
@@ -1762,6 +1766,14 @@
       "description": "Billeder, som familien har tilføjet. Brug dem til måltider, pligter, belønninger, personer, rutiner og skærmikoner.",
       "addPictures": "Tilføj dine egne billeder",
       "searchWords": "emoji ikon ikoner billede billeder foto upload uploade klistermærke sticker egne eget"
+    },
+    "savedNotesPage": {
+      "description": "De noter og tegninger, familien gemmer. Hent dem som billeder og en side, du kan udskrive, og ryd op i de gamle, når du vil.",
+      "keepDrawings": "Gem alle tegninger",
+      "download": "Hent gemte noter",
+      "clear": "Ryd op i ældre noter",
+      "searchWords": "minder tegning børn kunst kruseduller scrapbog arkiv",
+      "downloadWords": "eksport zip png udskriv billeder fotos"
     },
     "integrationsPage": {
       "description": "Nøgler og logins, der låser op for ekstra indhold: kalendere, billeder, trafik, nyheder. De bliver på denne enhed. Et Google-login med Home Screens' app fornyes gennem dets login-hjælper, som ikke gemmer noget.",

@@ -98,6 +98,7 @@ Most files have a store in `src/lib/` named after them (`family.json` is `family
 - `todos.json`: a `todo` module points at a `listId` and never carries items; the only door is `/api/todo/lists*`.
 - `day-notes.json`: `{ id, date, text }`, up to three per day, rules in `src/lib/day-notes.ts`, swept six weeks after the day on the next write.
 - `notes.json`: the wall reads `/api/notes?live=1`; expired notes are kept a week for the phone's Gone group, then swept on the next write. A note drawn on the wall keeps its lines here in place of words (`drawing`, rules in `src/lib/note-drawing.ts`), never a picture file.
+- `saved-notes/` (`src/lib/saved-notes-data.ts`): the keepsakes. `index.json` goes through the data transaction; each drawing's lines sit beside it as `<note id>.json`, written before the index names them and kept out of the journal, like the custom icons. `keepDrawings` absent means on: every drawing posted on the wall is copied in as it is posted, and nothing is ever dropped to make room (a full store stops taking copies). A saved note keeps `authorName` after its person is removed, the one store that keeps a name. In every backup as the `savedNotes` section, which a restore merges in and never replaces. A wall never reads it.
 - `routines.json` (authored) and `timer-session.json` (the running session) share `src/lib/timer-data.ts`; displays derive countdowns from timestamps.
 - `timetables.json` is revision-checked (409 on a stale save).
 - `school-holidays.json` is a last-good OpenHolidays cache; only DE, FR, NL have data.

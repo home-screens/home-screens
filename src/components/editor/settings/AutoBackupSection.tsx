@@ -878,6 +878,7 @@ function CopiesList({ status, when, restoreBusy, onRestore, backup }: {
       if (summary.pictures.count > 0) {
         lines.push(t(`${K}.copies.restoreConfirm.pictures`, { count: summary.pictures.count, size: formatIconBytes(summary.pictures.bytes, locale) }));
       }
+      if (summary.savedNotes) lines.push(t(`${K}.copies.restoreConfirm.savedNotes`, { count: summary.savedNotes }));
       const ok = await useConfirmStore.getState().confirm({
         title: t(`${K}.copies.restoreConfirm.title`),
         message: lines.join('\n\n'),

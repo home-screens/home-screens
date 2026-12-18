@@ -1577,5 +1577,20 @@
     "saved": "Código de los mayores guardado",
     "nudge": "Los peques pueden gastar tickets en el monitor sin preguntar. Un código de los mayores lo evita.",
     "dismiss": "No volver a mostrar"
+  },
+  "savedNotes": {
+    "scrapbook": {
+      "title": "Nuestras notas",
+      "fileName": "Nuestras notas",
+      "hint": "Abre esta página en cualquier navegador. Para imprimirla, usa Imprimir en tu navegador.",
+      "count": {
+        "one": "{count} nota",
+        "other": "{count} notas"
+      },
+      "missing": {
+        "one": "No se encontró {count} dibujo y no se ha incluido.",
+        "other": "No se encontraron {count} dibujos y no se han incluido."
+      }
+    }
   }
 }

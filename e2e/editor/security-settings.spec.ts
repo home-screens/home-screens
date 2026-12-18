@@ -129,8 +129,9 @@ test('the IP allowlist accepts an entry and saves', async ({ page }) => {
   const saved = page.waitForResponse(
     (r) => r.url().includes('/api/auth/ip-allowlist') && r.request().method() === 'PUT',
   );
-  // Save button appears only once the list is dirty; label is "Save".
-  await page.getByRole('button', { name: /^Save/ }).click();
+  // Save button appears only once the list is dirty; label is "Save". Exact:
+  // the sidebar's "Saved notes" starts with the same letters.
+  await page.getByRole('button', { name: 'Save', exact: true }).click();
   const res = await saved;
   expect(res.ok()).toBe(true);
 });

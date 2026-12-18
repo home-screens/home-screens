@@ -253,6 +253,7 @@ describe('POST /api/backup: restore', () => {
       notes: true,
       dayNotes: true,
       customIcons: false,
+      savedNotes: false,
     });
     expect(json.missingIcons).toBe(0);
 
@@ -420,11 +421,11 @@ describe('POST /api/backup: restore', () => {
   });
 
   it('rejects an oversized body with 413 and writes nothing to disk', async () => {
-    // Build a syntactically valid but oversized (>100 MB) JSON body. The size
+    // Build a syntactically valid but oversized (>160 MB) JSON body. The size
     // cap must trip before the body is parsed or any write is attempted.
     const oversized =
       '{"_type":"home-screens-backup","junk":"' +
-      'x'.repeat(101 * 1024 * 1024) +
+      'x'.repeat(161 * 1024 * 1024) +
       '"}';
 
     const res = await POST(postReq(oversized));

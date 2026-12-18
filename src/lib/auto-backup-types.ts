@@ -55,4 +55,6 @@ export interface BackupContentsSummary {
   hasCustomIcons: boolean;
   usesCustomIcons: boolean;
   pictures: { count: number; bytes: number; skipped: number };
+  /** How many saved notes the copy carries. A restore adds them to the hub's; absent when it carries none. */
+  savedNotes?: number;
 }

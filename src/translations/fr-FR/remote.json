@@ -1577,5 +1577,20 @@
     "saved": "Code parental enregistré",
     "nudge": "Les enfants peuvent dépenser des tickets sur le mur sans demander. Un code parental l'empêche.",
     "dismiss": "Ne plus afficher"
+  },
+  "savedNotes": {
+    "scrapbook": {
+      "title": "Nos notes",
+      "fileName": "Nos notes",
+      "hint": "Ouvrez cette page dans n'importe quel navigateur. Pour l'imprimer, utilisez Imprimer dans votre navigateur.",
+      "count": {
+        "one": "{count} note",
+        "other": "{count} notes"
+      },
+      "missing": {
+        "one": "{count} dessin est introuvable et n'a pas été inclus.",
+        "other": "{count} dessins sont introuvables et n'ont pas été inclus."
+      }
+    }
   }
 }

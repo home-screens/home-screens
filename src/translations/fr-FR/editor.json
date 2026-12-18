@@ -1227,7 +1227,11 @@
               "one": "Remet en place {count} photo ({size}).",
               "other": "Remet en place {count} photos et vidéos ({size})."
             },
-            "confirm": "Restaurer"
+            "confirm": "Restaurer",
+            "savedNotes": {
+              "one": "Ajoute {count} note enregistrée. Celles que vous avez déjà restent.",
+              "other": "Ajoute {count} notes enregistrées. Celles que vous avez déjà restent."
+            }
           },
           "removeConfirm": {
             "title": "Supprimer cette sauvegarde ?",
@@ -1762,6 +1766,14 @@
       "description": "Les images ajoutées par votre famille. Utilisez-les pour les repas, les tâches, les récompenses, les personnes, les routines et les icônes d'écran.",
       "addPictures": "Ajouter vos propres images",
       "searchWords": "emoji émoji émoticône personnalisé importer ajouter autocollant sticker photo image icône icone"
+    },
+    "savedNotesPage": {
+      "description": "Les notes et dessins que ta famille garde. Télécharge-les en images et en page à imprimer, et fais le tri quand tu veux.",
+      "keepDrawings": "Garder tous les dessins",
+      "download": "Télécharger les notes gardées",
+      "clear": "Faire le tri des anciennes notes",
+      "searchWords": "souvenir dessin enfants art gribouillage album archives",
+      "downloadWords": "exporter zip png imprimer images photos"
     },
     "integrationsPage": {
       "description": "Clés et identifiants qui débloquent du contenu supplémentaire : agendas, photos, trafic, actualités. Ils restent sur cet appareil. Une connexion Google avec l'appli de Home Screens se renouvelle via son assistant de connexion, qui ne conserve rien.",

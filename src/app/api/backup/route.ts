@@ -26,6 +26,7 @@ import {
 import { audit } from '@/lib/audit';
 import { planCustomIconRestore, readCustomIcons, sweepCustomIconFiles, verifyCustomIconBackup } from '@/lib/custom-icon-data';
 import { missingCustomIconIds } from '@/lib/custom-icon-usage';
+import { SAVED_NOTES_INDEX_PATH, planSavedNotesRestore, sweepSavedNoteFiles, validateSavedNotesSection } from '@/lib/saved-notes-data';
 import { inspectRestoreArchive, keepStagedArchive, openArchiveEntry, readArchiveEntryText, stagedArchivePath, type ArchivePictureEntry } from '@/lib/backup-archive';
 import { autoBackupPath } from '@/lib/auto-backup-files';
 import { readAutoBackupSecrets } from '@/lib/auto-backup-secrets';
@@ -102,6 +103,11 @@ interface RestoreBundle extends BackupContent {
    * they are exported from.
    */
   customIcons?: unknown;
+  /**
+   * Optional: the saved notes and their drawings. Not a content section: a
+   * restore adds them to what the hub already has and never takes one away.
+   */
+  savedNotes?: unknown;
   /**
    * Optional: the installed plugins and their files. Not a content section:
    * the files are checked the way an install checks them and placed after
@@ -466,6 +472,8 @@ interface CommittedRestore {
   bringsFirstPassword: boolean;
   /** The backup carried the family's own icons and they were restored. */
   withIcons: boolean;
+  /** The backup carried saved notes and they were added to the hub's. */
+  withSavedNotes: boolean;
 }
 
 /**
@@ -505,6 +513,7 @@ async function settleRestore(body: RestoreBundle, staged: StagedRestore, committ
     await attempt('wallsWindow', undefined, async () => { await startWindowAfterRestoredPassword(); });
   }
   if (committed.withIcons) await sweepCustomIconFiles().catch(() => {});
+  if (committed.withSavedNotes) await sweepSavedNoteFiles().catch(() => {});
   // Restored meals, chores and screens that point at icons this device does
   // not have show a standard picture; the family is told why. Only a backup
   // made without its icons is to blame: one that carried them restores the
@@ -519,6 +528,7 @@ async function settleRestore(body: RestoreBundle, staged: StagedRestore, committ
     restored: {
       ...Object.fromEntries(BACKUP_SECTIONS.map((section) => [section.key, body[section.key] !== undefined])),
       customIcons: committed.withIcons,
+      savedNotes: committed.withSavedNotes,
     },
     missingIcons,
     // Screens, day rules and slideshows that point at library files this
@@ -575,6 +585,11 @@ async function restore(request: NextRequest, source: RestoreSource): Promise<Nex
     const icons = body.customIcons === undefined ? null : await verifyCustomIconBackup(body.customIcons);
     if (typeof icons === 'string') return NextResponse.json({ error: icons }, { status: 400 });
 
+    // A bundle without the section (every backup from before saved notes)
+    // leaves Saved exactly as it is.
+    const savedNotes = body.savedNotes === undefined ? null : validateSavedNotesSection(body.savedNotes);
+    if (typeof savedNotes === 'string') return NextResponse.json({ error: savedNotes }, { status: 400 });
+
     const staged = await stageRestore(source);
     if (staged instanceof NextResponse) return staged;
 
@@ -582,7 +597,11 @@ async function restore(request: NextRequest, source: RestoreSource): Promise<Nex
     let committed: CommittedRestore;
     try {
       committed = await withDataTransaction(async () => {
-        const planned = await planFamilyRestore(body);
+        // Saved notes are merged, not replaced: the hub's own stay, the
+        // backup's are added. The merged list goes through the plan with
+        // the rest, so its authors are checked against the restored family.
+        const extraFiles = savedNotes ? new Map([[SAVED_NOTES_INDEX_PATH, await planSavedNotesRestore(savedNotes)]]) : undefined;
+        const planned = await planFamilyRestore(body, extraFiles);
         let result: CredentialApplyResult | null = null;
         let bringsFirstPassword = false;
         if (credentialPayload) {
@@ -596,10 +615,12 @@ async function restore(request: NextRequest, source: RestoreSource): Promise<Nex
           if (change) planned.changes.push(change);
         }
         await commitDataTransaction({ kind: 'backup-restore', changes: planned.changes, evidence: planned.evidence, rollbackOnError: true });
-        return { credentials: result, bringsFirstPassword, withIcons: !!icons };
+        return { credentials: result, bringsFirstPassword, withIcons: !!icons, withSavedNotes: !!savedNotes };
       });
     } catch (err) {
       await staged.discard();
+      // Drawings written ahead of an index that never landed.
+      if (savedNotes) await sweepSavedNoteFiles().catch(() => {});
       throw err;
     }
     return NextResponse.json(await settleRestore(body, staged, committed));

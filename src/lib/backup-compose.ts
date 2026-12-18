@@ -13,6 +13,7 @@ import { libraryBytes } from './custom-icons';
 import { PLUGIN_BACKUP_MARGIN_BYTES, archiveTextBytes, collectPluginBackup } from './backup-plugins';
 import { MAX_RESTORE_BYTES } from './backup-limits';
 import { collectCredentials } from './backup-credentials';
+import { readSavedNotesBackup } from './saved-notes-data';
 import { encryptCredentials } from './backup-crypto';
 import type { EncryptedCredentialEnvelope } from './backup-credentials-types';
 
@@ -22,6 +23,8 @@ export interface BackupBundle {
   _createdAt: string;
   config?: unknown;
   customIcons?: unknown;
+  /** The saved notes and each drawing's lines (`saved-notes-data.ts`). In every bundle, with no switch. */
+  savedNotes?: unknown;
   /** The installed plugins and their files (`backup-plugins.ts`). */
   plugins?: unknown;
   credentials?: EncryptedCredentialEnvelope;
@@ -59,6 +62,10 @@ export async function buildBackupBundle(options: BuildBundleOptions = {}): Promi
       ...Object.fromEntries(sections.filter(([, value]) => value !== null)),
     } as BackupBundle;
   });
+  // The keepsakes, always: a backup that lost the kids' drawings is not one
+  // anyone meant to make. Before the plugins, so they get the room it leaves.
+  const savedNotes = await readSavedNotesBackup();
+  if (savedNotes) bundle.savedNotes = savedNotes;
   if (options.customIcons) {
     const icons = await readCustomIconBackup();
     if (icons.icons.length > 0) bundle.customIcons = icons;

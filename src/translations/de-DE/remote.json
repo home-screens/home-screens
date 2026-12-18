@@ -1577,5 +1577,20 @@
     "saved": "Erwachsenen-Code gespeichert",
     "nudge": "Kinder können am Display Tickets ausgeben, ohne zu fragen. Ein Erwachsenen-Code verhindert das.",
     "dismiss": "Nicht mehr anzeigen"
+  },
+  "savedNotes": {
+    "scrapbook": {
+      "title": "Unsere Notizen",
+      "fileName": "Unsere Notizen",
+      "hint": "Öffne diese Seite in einem beliebigen Browser. Zum Drucken nimm die Druckfunktion deines Browsers.",
+      "count": {
+        "one": "{count} Notiz",
+        "other": "{count} Notizen"
+      },
+      "missing": {
+        "one": "{count} Zeichnung wurde nicht gefunden und fehlt hier.",
+        "other": "{count} Zeichnungen wurden nicht gefunden und fehlen hier."
+      }
+    }
   }
 }

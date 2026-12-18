@@ -8,6 +8,9 @@ import { takeMadeRoom } from '@/lib/notes-made-room';
 import { notesWrite } from '@/lib/notes-api';
 import { NotesError } from '@/lib/notes-errors';
 import { asObject } from '@/lib/todo-api';
+import { removeAutoCopy } from '@/lib/saved-notes-data';
+import { withDataTransaction } from '@/lib/data-transaction';
+import { WALL_UNDO_MS } from '@/lib/undo-window';
 
 export const dynamic = 'force-dynamic';
 
@@ -41,13 +44,29 @@ export const PATCH = withAuth(async (request: NextRequest, ctx: RouteContext) =>
  * editor, with a session; or a wall's Undo, with the display token, for a
  * drawing or typed note the hub posted for a wall in the last few minutes
  * (`wall-added.ts`). Anything else from a wall needs a session.
+ *
+ * `?undo=1` is the wall taking back what was just made there: the copy Keep
+ * every drawing made goes with it, because Undo means it never happened.
+ * Only for a note still inside the Undo window, and never a copy somebody
+ * saved by hand. Every other delete leaves Saved alone, so tidying the board
+ * never loses a keepsake.
  */
 export const DELETE = withDisplayAuth(async (request: NextRequest, ctx: RouteContext) => {
   const { noteId } = await ctx.params;
   const fromWall = !(await hasEditorSession(request));
   if (fromWall && !wallMayUndo(noteId)) await requireSession(request);
-  // A drawing that took others down to make room puts them back as it goes.
-  const response = await notesWrite((data) => putBackTakenDown(deleteNote(data, noteId), takeMadeRoom(noteId)));
+  const undo = request.nextUrl.searchParams.get('undo') === '1';
+  const response = await withDataTransaction(async () => {
+    let fresh = false;
+    // A drawing that took others down to make room puts them back as it goes.
+    const answer = await notesWrite((data) => {
+      const note = data.notes.find((n) => n.id === noteId);
+      fresh = !!note && Date.now() - Date.parse(note.createdAt) <= WALL_UNDO_MS;
+      return putBackTakenDown(deleteNote(data, noteId), takeMadeRoom(noteId));
+    });
+    if (answer.ok && undo && fresh) await removeAutoCopy(noteId).catch(() => {});
+    return answer;
+  });
   if (fromWall && response.ok) forgetWallAdded(noteId);
   return response;
 }, 'Failed to delete the note');

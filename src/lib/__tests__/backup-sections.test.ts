@@ -19,6 +19,7 @@ const NOT_IN_A_BACKUP: Record<string, string> = {
   'data/google-picker-tokens.json': 'the credentials section',
   'data/onedrive-tokens.json': 'the credentials section',
   'data/restart-needed.json': 'whether this device is waiting on a restart',
+  'data/saved-notes/index.json': 'the savedNotes section, in every bundle: a restore adds its notes to the ones the hub has and never replaces the file',
   'data/custom-icons/index.json': 'the customIcons section, which carries pictures and is checked by the icon store',
   'data/timer-session.json': 'the running timer, hot state that is only right on the device it runs on',
   'data/backup-state.json': 'when this device last made a backup',
@@ -75,7 +76,8 @@ describe('backup sections', () => {
   });
 
   it('restores every file that names a family member', () => {
-    const restored = new Set(BACKUP_SECTIONS.map((section) => section.path));
+    // Saved notes come back through their own section, merged by the restore.
+    const restored = new Set<string>([...BACKUP_SECTIONS.map((section) => section.path), 'data/saved-notes/index.json']);
     for (const domain of MEMBER_REFERENCE_DOMAINS) expect(restored, domain.path).toContain(domain.path);
   });
 

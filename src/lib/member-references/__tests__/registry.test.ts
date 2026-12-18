@@ -108,6 +108,22 @@ const CASES: Record<string, { doc: Doc; afterRemoval: Doc; restore: { missing: n
     ] },
     restore: { missing: 1 },
   },
+  'data/saved-notes/index.json': {
+    doc: { keepDrawings: true, notes: [
+      { id: 's1', kind: 'drawing', text: '', authorId: 'gone', authorName: 'Mia', postedAt: now, savedAt: now, how: 'auto', bytes: 40 },
+      { id: 's2', kind: 'text', text: 'Tacos Friday?', authorId: 'kept', authorName: 'Dad', postedAt: now, savedAt: now, how: 'hand', bytes: 13 },
+    ] },
+    // The id goes and the name stays: a keepsake still says who made it.
+    afterRemoval: { keepDrawings: true, notes: [
+      { id: 's1', kind: 'drawing', text: '', authorName: 'Mia', postedAt: now, savedAt: now, how: 'auto', bytes: 40 },
+      { id: 's2', kind: 'text', text: 'Tacos Friday?', authorId: 'kept', authorName: 'Dad', postedAt: now, savedAt: now, how: 'hand', bytes: 13 },
+    ] },
+    // A keepsake never stops a restore: the missing author's id is taken off instead.
+    restore: { missing: 0, doc: { keepDrawings: true, notes: [
+      { id: 's1', kind: 'drawing', text: '', authorName: 'Mia', postedAt: now, savedAt: now, how: 'auto', bytes: 40 },
+      { id: 's2', kind: 'text', text: 'Tacos Friday?', authorId: 'kept', authorName: 'Dad', postedAt: now, savedAt: now, how: 'hand', bytes: 13 },
+    ] } },
+  },
   'data/meals.json': {
     doc: { savedMeals: [{ id: 'recipe', name: 'Soup', rating: 3 }], plan: [], familyRatings: [
       { mealId: 'recipe', memberId: 'gone', rating: 2, updatedAt: now },
@@ -237,7 +253,7 @@ describe('member reference registry', () => {
   it('names each file once, under the data root', () => {
     const paths = MEMBER_REFERENCE_DOMAINS.map((domain) => domain.path);
     expect(new Set(paths).size).toBe(paths.length);
-    for (const path of paths) expect(path).toMatch(/^data\/[a-z-]+\.json$/);
+    for (const path of paths) expect(path).toMatch(/^data\/[a-z-]+(\/[a-z-]+)?\.json$/);
   });
 
   describe.each(MEMBER_REFERENCE_DOMAINS.map((domain) => [domain.path, domain] as const))('%s', (path, domain) => {

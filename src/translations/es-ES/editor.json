@@ -1239,7 +1239,11 @@
               "one": "Recupera {count} imagen ({size}).",
               "other": "Recupera {count} imágenes y vídeos ({size})."
             },
-            "confirm": "Restaurar"
+            "confirm": "Restaurar",
+            "savedNotes": {
+              "one": "Añade {count} nota guardada. Las que tienes ahora se quedan.",
+              "other": "Añade {count} notas guardadas. Las que tienes ahora se quedan."
+            }
           },
           "removeConfirm": {
             "title": "¿Eliminar esta copia?",
@@ -1774,6 +1778,14 @@
       "description": "Imágenes que ha añadido tu familia. Úsalas en comidas, tareas, premios, personas, rutinas e iconos de pantalla.",
       "addPictures": "Añadir tus propias imágenes",
       "searchWords": "emoji emojis personalizado propio subir pegatina foto imagen dibujo icono iconos"
+    },
+    "savedNotesPage": {
+      "description": "Las notas y los dibujos que guarda tu familia. Descárgalos como imágenes y una página para imprimir, y quita los antiguos cuando quieras.",
+      "keepDrawings": "Guardar todos los dibujos",
+      "download": "Descargar notas guardadas",
+      "clear": "Quitar notas antiguas",
+      "searchWords": "recuerdo dibujo niños arte garabato álbum archivo",
+      "downloadWords": "exportar zip png imprimir imágenes fotos"
     },
     "integrationsPage": {
       "description": "Claves y accesos que desbloquean contenido extra: calendarios, fotos, tráfico, noticias. Se quedan en este dispositivo. Un inicio de sesión de Google con la app de Home Screens se renueva a través de su asistente de acceso, que no guarda nada.",

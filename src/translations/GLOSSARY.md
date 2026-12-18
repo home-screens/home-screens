@@ -12,6 +12,7 @@ The words every dictionary uses for the same thing, for anyone writing English k
 - **Wi-Fi**: always this spelling, never "wifi" or "WiFi".
 - **recipe link**: the web address of a recipe ("Recipe link"), not "Recipe URL".
 - **Tap on the wall**: the one name of the switch that lets the wall react to a tap, on every module that has it.
+- **Saved** and **Saved notes**: the page of the phone's Notes tab that keeps notes and drawings until somebody deletes them is "Saved"; in a sentence, a page title or the download it is "Saved notes". Not "archive", "keepsakes" or "memories". The switch is "Keep every drawing".
 - **Delete**: gone for good ("Delete chore", "Delete folder", "Delete display").
 - **Remove**: taken off something, and the thing itself still exists (a person taken off a chore, an event taken off a calendar, "Remove done items" from a list).
 - **Clear**: empty a slot, the slot stays ("Clear week", "Clear alerts").

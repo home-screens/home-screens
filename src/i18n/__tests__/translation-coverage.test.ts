@@ -30,6 +30,8 @@ import { getAllModuleDefinitions } from '@/lib/module-registry';
 
 /** Correctly identical in every locale: brand names, tokens, units, pure interpolation. */
 const SHARED_UNTRANSLATABLE: ReadonlySet<string> = new Set([
+  // "note" and "notes" are the French and Danish words too.
+  'remote|savedNotes.scrapbook.count',
   // Docker is a product name.
   'editor|settings.systemPage.version.dockerBadge',
   // Standings column headings that stay the US abbreviations everywhere:
@@ -427,6 +429,8 @@ const LOCALE_UNTRANSLATABLE: Readonly<Record<string, ReadonlySet<string>>> = {
     'remote|photosTab.viewer.videoDetails',
     // "Whiteboard" and "Layouts" are the everyday Danish words too (the notes views and their picker heading).
     'editor|configSections.notes.viewWhiteboard',
+    // The same word again, as a look for downloaded drawings.
+    'core|savedNotes.looks.marker',
     'editor|configSections.notes.groupLayouts',
     // Photo sources: the same words in this language.
     'editor|photoSources.immich.album',
@@ -553,6 +557,8 @@ const LOCALE_UNTRANSLATABLE: Readonly<Record<string, ReadonlySet<string>>> = {
     'remote|photosTab.viewer.videoDetails',
     // "Whiteboard", "Letterboard" and "Layouts" are the everyday German words too (the notes views and their picker heading).
     'editor|configSections.notes.viewWhiteboard',
+    // The same word again, as a look for downloaded drawings.
+    'core|savedNotes.looks.marker',
     'editor|configSections.notes.viewLetterboard',
     'editor|configSections.notes.groupLayouts',
     // Photo sources: the same words in this language.
@@ -1071,6 +1077,8 @@ const LOCALE_UNTRANSLATABLE: Readonly<Record<string, ReadonlySet<string>>> = {
     'editor|configSections.notes.viewCompact',
     // "Whiteboard" is the everyday Dutch word too (the notes Whiteboard view).
     'editor|configSections.notes.viewWhiteboard',
+    // The same word again, as a look for downloaded drawings.
+    'core|savedNotes.looks.marker',
     // Photo sources: the same words in this language.
     'editor|photoSources.immich.album',
     'editor|photoSources.immich.albums',

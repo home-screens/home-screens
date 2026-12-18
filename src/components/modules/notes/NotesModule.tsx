@@ -13,7 +13,7 @@ import { useFormattingLocale, useTranslate } from '@/i18n';
 import { FETCH_KEY_REGISTRY, notesUrl } from '@/lib/fetch-keys';
 import { arrangeNotes, isLive, isMaterialView, NOTES_TITLE_ROW_VIEWS } from '@/lib/notes-rules';
 import { notesCardDoor } from '@/lib/notes-wall';
-import { createDrawingRequest, createWallNoteRequest, deleteNoteRequest, sendNotesWrite } from '@/lib/notes-client';
+import { createDrawingRequest, createWallNoteRequest, sendNotesWrite, undoNoteRequest } from '@/lib/notes-client';
 import { displayCache } from '@/lib/display-cache';
 import { displayFetch } from '@/lib/display-fetch';
 import type { NoteSurface } from '@/lib/note-drawing';
@@ -212,7 +212,7 @@ export default function NotesModule({ config, style, timezone, timeFormat: saved
     }
   }, [t, roster, showAnswer]);
   const undoPost = useCallback(async (id: string, sent: KeptNote) => {
-    const { notes } = await sendNotesWrite(displayFetch, deleteNoteRequest(id), t('notes.wallPost.undoFailed'));
+    const { notes } = await sendNotesWrite(displayFetch, undoNoteRequest(id), t('notes.wallPost.undoFailed'));
     showAnswer(notes);
     // Off the board, not thrown away: a child who taps Undo wants the page
     // or the words back, the way Undo works while drawing. The button reads

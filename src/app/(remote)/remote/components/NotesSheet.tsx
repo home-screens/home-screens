@@ -1,10 +1,11 @@
 'use client';
 
 import { useId, useState, type CSSProperties } from 'react';
-import { Pin, TriangleAlert } from 'lucide-react';
+import { BookHeart, Check, Pin, TriangleAlert } from 'lucide-react';
 import { useFormattingLocale, useTranslate } from '@/i18n';
 import { timeLeftParts } from '@/lib/notes-rules';
 import type { CreateNoteInput, NotePatch } from '@/lib/notes-actions';
+import type { SavedState } from '@/lib/saved-notes-rules';
 import { DEFAULT_NOTE_LIFE, NOTE_LIVES, NOTES_LIMITS, type Note, type NoteLife } from '@/types/notes';
 import type { FamilyMember } from '@/types/family';
 import BottomSheet from './BottomSheet';
@@ -34,6 +35,10 @@ type NotesSheetProps = {
       now: Date;
       onSave: (patch: NotePatch) => void;
       onTakeDown: () => void;
+      /** Whether Saved holds a copy of this note, and whether the copy still has today's words. */
+      saved: SavedState;
+      /** Keep a copy of the note, as the board holds it, in Saved. */
+      onKeep: () => void;
     }
 );
 
@@ -75,11 +80,14 @@ const NOBODY_FACE: CSSProperties = { width: 18, height: 18, borderRadius: '50%',
 /**
  * One sheet for writing a note and for changing one: the text, who it is
  * from, how long it stays, and the two flags. Editing adds "Take it down
- * now", which ends the note's time on the wall without deleting it.
+ * now", which ends the note's time on the wall without deleting it, and
+ * "Keep in Saved", which copies the note into Saved. That button never reads
+ * a bare "Save": the sheet's own save button sits beside it.
  */
 export default function NotesSheet(props: NotesSheetProps) {
   const { members, onClose } = props;
   const t = useTranslate('remote');
+  const tCore = useTranslate('core');
   const locale = useFormattingLocale();
   const ids = useId();
   const editing = props.mode === 'edit' ? props.note : null;
@@ -255,9 +263,28 @@ export default function NotesSheet(props: NotesSheetProps) {
           </button>
         </div>
 
-        <PrimaryButton type="submit" data-testid="notes-sheet-submit" disabled={!clean && !drawing} style={{ marginTop: 18 }}>
-          {props.mode === 'new' ? t('notes.post') : t('notes.save')}
-        </PrimaryButton>
+        {props.mode === 'edit' && props.saved === 'changed' && (
+          <div data-testid="notes-sheet-keep-note" style={{ ...HELPER_TEXT, marginTop: 14 }}>{tCore('savedNotes.board.oldWords')}</div>
+        )}
+        <div style={{ display: 'flex', gap: 10, marginTop: props.mode === 'edit' && props.saved === 'changed' ? 8 : 18 }}>
+          {props.mode === 'edit' && (
+            <button
+              type="button"
+              className="press-scale"
+              data-testid="notes-sheet-keep"
+              data-saved={props.saved}
+              disabled={props.saved === 'saved'}
+              onClick={props.onKeep}
+              style={{ ...GHOST_BUTTON, marginTop: 0, flex: 1, gap: 6, padding: '0 8px', cursor: props.saved === 'saved' ? 'default' : 'pointer' }}
+            >
+              {props.saved === 'saved' ? <Check size={16} strokeWidth={2.6} aria-hidden="true" /> : <BookHeart size={16} aria-hidden="true" />}
+              {tCore(props.saved === 'saved' ? 'savedNotes.board.inSaved' : props.saved === 'changed' ? 'savedNotes.board.saveAgain' : 'savedNotes.board.keep')}
+            </button>
+          )}
+          <PrimaryButton type="submit" data-testid="notes-sheet-submit" disabled={!clean && !drawing} style={{ marginTop: 0, flex: 1, width: 'auto' }}>
+            {props.mode === 'new' ? t('notes.post') : t('notes.save')}
+          </PrimaryButton>
+        </div>
         {props.mode === 'edit' && (
           <button
             type="button"

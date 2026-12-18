@@ -256,6 +256,9 @@ export const SETTINGS_FIELD_INDEX: SettingsFieldEntry[] = [
   { pageId: 'data', fieldId: 'data.fullBackupIncludeIcons', labelKey: 'settings.dataPage.fullBackup.includeIconsLabel', keywordKeys: ['settings.iconsPage.searchWords'] },
   // The family asked for "custom emoji"; the page is called Your icons.
   { pageId: 'icons', fieldId: 'icons.add', labelKey: 'settings.iconsPage.addPictures', keywordKeys: ['settings.iconsPage.searchWords', 'settings.iconsPage.description'] },
+  { pageId: 'savedNotes', fieldId: 'savedNotes.keepDrawings', labelKey: 'settings.savedNotesPage.keepDrawings', keywordKeys: ['settings.savedNotesPage.searchWords', 'settings.savedNotesPage.description'] },
+  { pageId: 'savedNotes', fieldId: 'savedNotes.download', labelKey: 'settings.savedNotesPage.download', keywordKeys: ['settings.savedNotesPage.downloadWords'] },
+  { pageId: 'savedNotes', fieldId: 'savedNotes.clear', labelKey: 'settings.savedNotesPage.clear' },
   { pageId: 'data', fieldId: 'data.fullBackupPictures', labelKey: 'settings.dataPage.fullBackup.picturesLabel', keywordKeys: ['settings.dataPage.fullBackup.picturesSearchWords'] },
   { pageId: 'data', fieldId: 'data.fullBackupRestore', labelKey: 'settings.dataPage.fullBackup.restoreButton' },
   { pageId: 'data', fieldId: 'data.fullBackupIncludeCredentials', labelKey: 'settings.dataPage.fullBackup.includeCredentialsLabel', keywordKeys: ['settings.dataPage.fullBackup.includeCredentialsHelp'] },

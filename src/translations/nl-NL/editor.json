@@ -1227,7 +1227,11 @@
               "one": "Zet {count} afbeelding terug ({size}).",
               "other": "Zet {count} afbeeldingen en video's terug ({size})."
             },
-            "confirm": "Terugzetten"
+            "confirm": "Terugzetten",
+            "savedNotes": {
+              "one": "Voegt {count} bewaarde notitie toe. Wat je nu hebt, blijft.",
+              "other": "Voegt {count} bewaarde notities toe. Wat je nu hebt, blijft."
+            }
           },
           "removeConfirm": {
             "title": "Deze back-up verwijderen?",
@@ -1762,6 +1766,14 @@
       "description": "Foto's die je gezin heeft toegevoegd. Gebruik ze voor maaltijden, klusjes, beloningen, personen, routines en schermpictogrammen.",
       "addPictures": "Eigen foto's toevoegen",
       "searchWords": "emoji eigen uploaden sticker foto afbeelding plaatje pictogram icoon"
+    },
+    "savedNotesPage": {
+      "description": "De notities en tekeningen die je gezin bewaart. Download ze als afbeeldingen en een pagina om af te drukken, en ruim oude op wanneer je wilt.",
+      "keepDrawings": "Elke tekening bewaren",
+      "download": "Bewaarde notities downloaden",
+      "clear": "Oudere notities opruimen",
+      "searchWords": "aandenken tekening kinderen kunst krabbel plakboek archief herinneringen",
+      "downloadWords": "export zip png afdrukken afbeeldingen foto’s"
     },
     "integrationsPage": {
       "description": "Sleutels en logins die extra inhoud vrijgeven: agenda’s, foto’s, verkeer, nieuws. Ze blijven op dit apparaat. Een Google-aanmelding met de app van Home Screens wordt vernieuwd via de aanmeldhulp, die niets bewaart.",

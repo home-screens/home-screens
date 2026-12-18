@@ -17,6 +17,16 @@ import { DEAD_EXPORT_BASELINE } from './dead-export-baseline';
 /** Exports kept for a reason that is not a caller. Each is `file#name`. */
 const ALLOWED: Array<{ reason: string; exports: string[] }> = [
   {
+    reason: 'the steps of the saved-notes download, each tested by itself because the whole is a zip of pictures',
+    exports: [
+      'src/lib/saved-notes-data.ts#savedNoteLinesPath',
+      'src/lib/saved-notes-export.ts#chooseNotes',
+      'src/lib/saved-notes-export.ts#estimateExport',
+      'src/lib/saved-notes-export.ts#exportZipName',
+      'src/lib/saved-notes-picture.ts#exifDateTime',
+    ],
+  },
+  {
     reason: 'empties what a module remembers (a cache, a queue, a timer) so one test cannot leak into the next',
     exports: [
       'src/components/display/useAuthImage.ts#__resetAuthImageCacheForTests',

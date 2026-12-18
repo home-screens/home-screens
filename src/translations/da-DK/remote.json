@@ -1577,5 +1577,20 @@
     "saved": "Voksenkoden er gemt",
     "nudge": "Børn kan bruge billetter på væggen uden at spørge. En voksenkode forhindrer det.",
     "dismiss": "Vis ikke igen"
+  },
+  "savedNotes": {
+    "scrapbook": {
+      "title": "Vores noter",
+      "fileName": "Vores noter",
+      "hint": "Åbn siden i en hvilken som helst browser. Brug browserens Udskriv for at printe den.",
+      "count": {
+        "one": "{count} note",
+        "other": "{count} noter"
+      },
+      "missing": {
+        "one": "{count} tegning kunne ikke findes og er ikke med.",
+        "other": "{count} tegninger kunne ikke findes og er ikke med."
+      }
+    }
   }
 }

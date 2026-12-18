@@ -156,6 +156,11 @@
       "cannotWrite": "Home Screens no puede guardar nada ahora mismo porque no tiene permiso para escribir en su carpeta de datos.",
       "full": "Home Screens no puede guardar nada ahora mismo porque su almacenamiento está lleno. Libera algo de espacio y volverá a guardar.",
       "newerData": "Estos ajustes los guardó una versión más reciente de Home Screens, así que esta versión no puede cambiarlos."
+    },
+    "savedNotes": {
+      "full": "Las notas guardadas están llenas. Descarga las más antiguas y luego bórralas para hacer sitio.",
+      "notFound": "Esa nota guardada ya no está aquí.",
+      "badRequest": "Eso no ha funcionado con las notas guardadas. Recarga la página e inténtalo de nuevo."
     }
   },
   "today": "Hoy",
@@ -887,6 +892,7 @@
     "integrations": "Claves de API",
     "media": "Imágenes y vídeos",
     "icons": "Tus iconos",
+    "savedNotes": "Notas guardadas",
     "meals": "Comidas",
     "network": "Red",
     "security": "Seguridad",
@@ -946,5 +952,107 @@
     "notKept": "Nada de lo que configures aquí se conservará. Este contenedor se inició sin carpeta de datos, así que todo se pierde cuando se sustituye el contenedor. Añade las carpetas data y backgrounds del archivo compose de ejemplo.",
     "passwordUnreadable": "Home Screens no puede abrir el archivo donde guarda su contraseña, así que nadie puede iniciar sesión. Quien configuró Home Screens puede arreglarlo ejecutando {command} en el ordenador donde funciona Home Screens. Eso quita la contraseña, y puedes poner una nueva en {place}.",
     "passwordUnreadableDocker": "Home Screens no puede abrir el archivo donde guarda su contraseña, así que nadie puede iniciar sesión. Quien configuró Home Screens puede arreglarlo ejecutando {command} en la carpeta de tu archivo compose, en el ordenador donde funciona Docker. Eso quita la contraseña, y puedes poner una nueva en {place}."
+  },
+  "savedNotes": {
+    "title": "Guardadas",
+    "count": "{count} guardadas",
+    "picked": "{count} elegidas",
+    "room": "caben unas {count} más",
+    "used": "{used} de {max}",
+    "select": "Elegir",
+    "selectHint": "Haz clic en una nota para elegirla. Mantén Mayús y haz clic en otra para elegir todas las que hay en medio.",
+    "more": "Más",
+    "nearlyFull": "Guardadas está casi llena. Descarga las notas más antiguas y luego quítalas.",
+    "full": "Guardadas está llena, así que los dibujos nuevos no se guardan. Quita notas antiguas para hacer sitio.",
+    "keep": {
+      "label": "Guardar todos los dibujos",
+      "note": "Los peques dibujan cosas preciosas. Cada dibujo hecho en la pared se guarda aquí, incluso cuando ya no está en la pared."
+    },
+    "empty": {
+      "title": "Aún no hay nada guardado",
+      "body": "Los dibujos hechos en la pared aparecen aquí, y puedes guardar cualquier nota del Tablón."
+    },
+    "someone": "Alguien",
+    "drawing": "Dibujo",
+    "loadError": "No se pudieron cargar tus notas guardadas. Comprueba que Home Screens está encendido y vuelve a intentarlo.",
+    "deleted": {
+      "one": "1 nota guardada eliminada",
+      "other": "{count} notas guardadas eliminadas"
+    },
+    "downloadCount": "Descargar {count}",
+    "deleteCount": "Eliminar {count}",
+    "deleteConfirm": {
+      "question": {
+        "one": "¿Eliminar esta nota guardada?",
+        "other": "¿Eliminar {count} notas guardadas?"
+      },
+      "consequence": {
+        "one": "Desaparece para siempre.",
+        "other": "Desaparecen para siempre."
+      }
+    },
+    "clear": {
+      "title": "Quitar notas antiguas",
+      "titleMore": "Quitar notas antiguas…",
+      "before": "Eliminar todo lo guardado antes de",
+      "summary": {
+        "one": "Esto elimina 1 nota, de {from} a {to}. Desaparece para siempre.",
+        "other": "Esto elimina {count} notas, de {from} a {to}. Desaparecen para siempre."
+      },
+      "summaryOne": {
+        "one": "Esto elimina 1 nota de {month}. Desaparece para siempre.",
+        "other": "Esto elimina {count} notas de {month}. Desaparecen para siempre."
+      },
+      "nothingOlder": "Todo lo guardado es del mismo mes, así que no hay nada más antiguo que quitar. Usa Elegir para eliminar notas una a una.",
+      "downloadFirst": "Descargarlas primero"
+    },
+    "download": {
+      "title": "Descargar notas guardadas",
+      "action": "Descargar",
+      "actionMore": "Descargar…",
+      "what": "Qué",
+      "everything": "Todo",
+      "look": "Aspecto de los dibujos",
+      "explain": "Recibes un archivo zip con una imagen de cada dibujo y una página con todas tus notas que puedes abrir o imprimir.",
+      "size": {
+        "one": "1 nota, unos {size}.",
+        "other": "{count} notas, unos {size}."
+      },
+      "working": {
+        "one": "Preparando 1 nota…",
+        "other": "Preparando {count} notas…"
+      },
+      "workingPlain": "Preparando tus notas…",
+      "keepOpen": "Deja esta página abierta hasta que termine.",
+      "done": "Descargado",
+      "lookFor": "Busca {name} en tus descargas.",
+      "makeRoom": {
+        "one": "Hacer sitio: eliminar esta",
+        "other": "Hacer sitio: eliminar estas {count}"
+      },
+      "failed": "La descarga no terminó. Vuelve a intentarlo.",
+      "unreachable": "No se pudo conectar con Home Screens, así que no se descargó nada. Comprueba la conexión y vuelve a intentarlo."
+    },
+    "looks": {
+      "paper": "Papel",
+      "chalk": "Pizarra",
+      "marker": "Pizarra blanca",
+      "card": "Noche"
+    },
+    "viewer": {
+      "position": "{index} de {count}",
+      "downloadPicture": "Descargar imagen",
+      "previous": "Nota anterior",
+      "next": "Nota siguiente",
+      "holdHint": "Mantén pulsada la imagen para guardarla en tus fotos."
+    },
+    "board": {
+      "keep": "Poner en Guardadas",
+      "inSaved": "En Guardadas",
+      "saveAgain": "Guardar otra vez",
+      "oldWords": "La copia en Guardadas tiene el texto antiguo.",
+      "copyStays": "Queda una copia en Guardadas.",
+      "kept": "Puesta en Guardadas"
+    }
   }
 }

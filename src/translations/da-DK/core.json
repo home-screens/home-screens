@@ -156,6 +156,11 @@
       "cannotWrite": "Home Screens kan ikke gemme noget lige nu, fordi det ikke må skrive i sin datamappe.",
       "full": "Home Screens kan ikke gemme noget lige nu, fordi lageret er fyldt. Ryd lidt plads, så gemmer det igen.",
       "newerData": "Disse indstillinger er gemt af en nyere version af Home Screens, så denne version kan ikke ændre dem."
+    },
+    "savedNotes": {
+      "full": "Gemte noter er fyldt op. Hent de ældste ned, og ryd så ud i dem for at få plads.",
+      "notFound": "Den gemte note findes ikke længere.",
+      "badRequest": "Det virkede ikke for gemte noter. Genindlæs siden, og prøv igen."
     }
   },
   "today": "I dag",
@@ -887,6 +892,7 @@
     "integrations": "API-nøgler",
     "media": "Billeder & videoer",
     "icons": "Dine ikoner",
+    "savedNotes": "Gemte noter",
     "meals": "Måltider",
     "network": "Netværk",
     "security": "Sikkerhed",
@@ -946,5 +952,107 @@
     "notKept": "Intet af det, du sætter op her, bliver gemt. Denne container blev startet uden en datamappe, så alt går tabt, når containeren bliver udskiftet. Tilføj mapperne data og backgrounds fra eksempel-compose-filen.",
     "passwordUnreadable": "Home Screens kan ikke åbne den fil, der gemmer adgangskoden, så ingen kan logge ind. Den, der satte Home Screens op, kan rette det ved at køre {command} på den computer, Home Screens kører på. Det slår adgangskoden fra, og du kan vælge en ny under {place}.",
     "passwordUnreadableDocker": "Home Screens kan ikke åbne den fil, der gemmer adgangskoden, så ingen kan logge ind. Den, der satte Home Screens op, kan rette det ved at køre {command} i mappen med din compose-fil på den computer, der kører Docker. Det slår adgangskoden fra, og du kan vælge en ny under {place}."
+  },
+  "savedNotes": {
+    "title": "Gemt",
+    "count": "{count} gemt",
+    "picked": "{count} valgt",
+    "room": "plads til cirka {count} mere",
+    "used": "{used} af {max}",
+    "select": "Vælg",
+    "selectHint": "Klik på en note for at vælge den. Hold Shift nede, og klik på en anden for at vælge alle imellem.",
+    "more": "Mere",
+    "nearlyFull": "Gemt er næsten fyldt. Hent de ældre noter, og ryd så op i dem.",
+    "full": "Gemt er fyldt, så nye tegninger bliver ikke gemt. Ryd op i ældre noter for at få plads.",
+    "keep": {
+      "label": "Gem alle tegninger",
+      "note": "Børn tegner søde ting. Alle tegninger lavet på væggen bliver gemt her, også når de er væk fra væggen."
+    },
+    "empty": {
+      "title": "Intet gemt endnu",
+      "body": "Tegninger lavet på væggen dukker op her, og du kan gemme enhver note fra Tavlen."
+    },
+    "someone": "Nogen",
+    "drawing": "Tegning",
+    "loadError": "Kunne ikke hente dine gemte noter. Tjek at Home Screens er tændt, og prøv igen.",
+    "deleted": {
+      "one": "1 gemt note slettet",
+      "other": "{count} gemte noter slettet"
+    },
+    "downloadCount": "Hent {count}",
+    "deleteCount": "Slet {count}",
+    "deleteConfirm": {
+      "question": {
+        "one": "Slet denne gemte note?",
+        "other": "Slet {count} gemte noter?"
+      },
+      "consequence": {
+        "one": "Den er væk for altid.",
+        "other": "De er væk for altid."
+      }
+    },
+    "clear": {
+      "title": "Ryd op i ældre noter",
+      "titleMore": "Ryd op i ældre noter…",
+      "before": "Slet alt gemt før",
+      "summary": {
+        "one": "Det sletter 1 note, fra {from} til {to}. Den er væk for altid.",
+        "other": "Det sletter {count} noter, fra {from} til {to}. De er væk for altid."
+      },
+      "summaryOne": {
+        "one": "Det sletter 1 note fra {month}. Den er væk for altid.",
+        "other": "Det sletter {count} noter fra {month}. De er væk for altid."
+      },
+      "nothingOlder": "Alt det gemte er fra samme måned, så der er ikke noget ældre at rydde op i. Brug Vælg til at slette noter en ad gangen.",
+      "downloadFirst": "Hent dem først"
+    },
+    "download": {
+      "title": "Hent gemte noter",
+      "action": "Hent",
+      "actionMore": "Hent…",
+      "what": "Hvad",
+      "everything": "Alt",
+      "look": "Udseende til tegninger",
+      "explain": "Du får en zip-fil med et billede af hver tegning og én side med alle dine noter, som du kan åbne eller udskrive.",
+      "size": {
+        "one": "1 note, cirka {size}.",
+        "other": "{count} noter, cirka {size}."
+      },
+      "working": {
+        "one": "Gør 1 note klar…",
+        "other": "Gør {count} noter klar…"
+      },
+      "workingPlain": "Gør dine noter klar…",
+      "keepOpen": "Hold siden åben, indtil det er færdigt.",
+      "done": "Hentet",
+      "lookFor": "Find {name} blandt dine hentede filer.",
+      "makeRoom": {
+        "one": "Giv plads: slet denne ene",
+        "other": "Giv plads: slet disse {count}"
+      },
+      "failed": "Hentningen blev ikke færdig. Prøv igen.",
+      "unreachable": "Kunne ikke få fat i Home Screens, så intet blev hentet. Tjek forbindelsen, og prøv igen."
+    },
+    "looks": {
+      "paper": "Papir",
+      "chalk": "Kridttavle",
+      "marker": "Whiteboard",
+      "card": "Nat"
+    },
+    "viewer": {
+      "position": "{index} af {count}",
+      "downloadPicture": "Hent billede",
+      "previous": "Forrige note",
+      "next": "Næste note",
+      "holdHint": "Tryk og hold på billedet for at gemme det i dine billeder."
+    },
+    "board": {
+      "keep": "Læg i Gemt",
+      "inSaved": "I Gemt",
+      "saveAgain": "Gem igen",
+      "oldWords": "Kopien i Gemt har de gamle ord.",
+      "copyStays": "En kopi bliver i Gemt.",
+      "kept": "Lagt i Gemt"
+    }
   }
 }

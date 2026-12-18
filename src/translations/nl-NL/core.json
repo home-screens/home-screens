@@ -156,6 +156,11 @@
       "cannotWrite": "Home Screens kan nu niets opslaan, omdat het niet in zijn gegevensmap mag schrijven.",
       "full": "Home Screens kan nu niets opslaan, omdat de opslag vol is. Maak wat ruimte vrij, dan kan Home Screens weer opslaan.",
       "newerData": "Deze instellingen zijn opgeslagen door een nieuwere versie van Home Screens, dus deze versie kan ze niet wijzigen."
+    },
+    "savedNotes": {
+      "full": "Bewaarde notities zit vol. Download oudere notities en ruim ze daarna op om ruimte te maken.",
+      "notFound": "Die bewaarde notitie is er niet meer.",
+      "badRequest": "Dat lukte niet bij de bewaarde notities. Laad de pagina opnieuw en probeer het nog eens."
     }
   },
   "today": "Vandaag",
@@ -887,6 +892,7 @@
     "integrations": "API-sleutels",
     "media": "Afbeeldingen & video's",
     "icons": "Eigen pictogrammen",
+    "savedNotes": "Bewaarde notities",
     "meals": "Maaltijden",
     "network": "Netwerk",
     "security": "Beveiliging",
@@ -946,5 +952,107 @@
     "notKept": "Niets van wat je hier instelt blijft bewaard. Deze container is gestart zonder gegevensmap, dus alles gaat verloren wanneer de container wordt vervangen. Voeg de mappen data en backgrounds uit het compose-voorbeeldbestand toe.",
     "passwordUnreadable": "Home Screens kan het bestand met zijn wachtwoord niet openen, dus niemand kan inloggen. Wie Home Screens heeft ingesteld, kan dat oplossen door {command} uit te voeren op de computer waarop Home Screens draait. Daarmee gaat het wachtwoord uit, en je kunt een nieuw kiezen bij {place}.",
     "passwordUnreadableDocker": "Home Screens kan het bestand met zijn wachtwoord niet openen, dus niemand kan inloggen. Wie Home Screens heeft ingesteld, kan dat oplossen door {command} uit te voeren in de map met je compose-bestand, op de computer waarop Docker draait. Daarmee gaat het wachtwoord uit, en je kunt een nieuw kiezen bij {place}."
+  },
+  "savedNotes": {
+    "title": "Bewaard",
+    "count": "{count} bewaard",
+    "picked": "{count} gekozen",
+    "room": "ruimte voor ongeveer {count} meer",
+    "used": "{used} van {max}",
+    "select": "Kiezen",
+    "selectHint": "Klik op een notitie om die te kiezen. Houd Shift ingedrukt en klik op een andere om alles ertussen te kiezen.",
+    "more": "Meer",
+    "nearlyFull": "Bewaard is bijna vol. Download de oudere notities en ruim ze daarna op.",
+    "full": "Bewaard is vol, dus nieuwe tekeningen worden niet bewaard. Ruim oudere notities op om plaats te maken.",
+    "keep": {
+      "label": "Elke tekening bewaren",
+      "note": "Kinderen tekenen leuke dingen. Elke tekening die op de muur is gemaakt, blijft hier bewaard, ook als die van de muur af is."
+    },
+    "empty": {
+      "title": "Nog niets bewaard",
+      "body": "Tekeningen die op de muur zijn gemaakt, komen hier te staan, en je kunt elke notitie van het Bord bewaren."
+    },
+    "someone": "Iemand",
+    "drawing": "Tekening",
+    "loadError": "Je bewaarde notities konden niet worden geladen. Controleer of Home Screens aan staat en probeer het opnieuw.",
+    "deleted": {
+      "one": "1 bewaarde notitie verwijderd",
+      "other": "{count} bewaarde notities verwijderd"
+    },
+    "downloadCount": "{count} downloaden",
+    "deleteCount": "{count} verwijderen",
+    "deleteConfirm": {
+      "question": {
+        "one": "Deze bewaarde notitie verwijderen?",
+        "other": "{count} bewaarde notities verwijderen?"
+      },
+      "consequence": {
+        "one": "Die is dan voorgoed weg.",
+        "other": "Die zijn dan voorgoed weg."
+      }
+    },
+    "clear": {
+      "title": "Oudere notities opruimen",
+      "titleMore": "Oudere notities opruimen…",
+      "before": "Alles verwijderen dat is bewaard vóór",
+      "summary": {
+        "one": "Dit verwijdert 1 notitie, van {from} tot en met {to}. Die is dan voorgoed weg.",
+        "other": "Dit verwijdert {count} notities, van {from} tot en met {to}. Die zijn dan voorgoed weg."
+      },
+      "summaryOne": {
+        "one": "Dit verwijdert 1 notitie uit {month}. Die is dan voorgoed weg.",
+        "other": "Dit verwijdert {count} notities uit {month}. Die zijn dan voorgoed weg."
+      },
+      "nothingOlder": "Alles wat bewaard is, komt uit dezelfde maand, dus er valt niets ouders op te ruimen. Gebruik Kiezen om notities een voor een te verwijderen.",
+      "downloadFirst": "Eerst downloaden"
+    },
+    "download": {
+      "title": "Bewaarde notities downloaden",
+      "action": "Downloaden",
+      "actionMore": "Downloaden…",
+      "what": "Wat",
+      "everything": "Alles",
+      "look": "Uiterlijk van tekeningen",
+      "explain": "Je krijgt een zipbestand met een afbeelding van elke tekening en één pagina met al je notities om te openen of af te drukken.",
+      "size": {
+        "one": "1 notitie, ongeveer {size}.",
+        "other": "{count} notities, ongeveer {size}."
+      },
+      "working": {
+        "one": "1 notitie wordt klaargezet…",
+        "other": "{count} notities worden klaargezet…"
+      },
+      "workingPlain": "Je notities worden klaargezet…",
+      "keepOpen": "Houd deze pagina open tot het klaar is.",
+      "done": "Gedownload",
+      "lookFor": "Zoek {name} bij je downloads.",
+      "makeRoom": {
+        "one": "Plaats maken: deze ene verwijderen",
+        "other": "Plaats maken: deze {count} verwijderen"
+      },
+      "failed": "De download is niet afgemaakt. Probeer het opnieuw.",
+      "unreachable": "Home Screens was niet bereikbaar, dus er is niets gedownload. Controleer de verbinding en probeer het opnieuw."
+    },
+    "looks": {
+      "paper": "Papier",
+      "chalk": "Krijtbord",
+      "marker": "Whiteboard",
+      "card": "Nacht"
+    },
+    "viewer": {
+      "position": "{index} van {count}",
+      "downloadPicture": "Afbeelding downloaden",
+      "previous": "Vorige notitie",
+      "next": "Volgende notitie",
+      "holdHint": "Houd de afbeelding ingedrukt om die bij je foto’s te bewaren."
+    },
+    "board": {
+      "keep": "In Bewaard zetten",
+      "inSaved": "In Bewaard",
+      "saveAgain": "Opnieuw bewaren",
+      "oldWords": "De kopie in Bewaard heeft de oude tekst.",
+      "copyStays": "Er blijft een kopie in Bewaard.",
+      "kept": "In Bewaard gezet"
+    }
   }
 }

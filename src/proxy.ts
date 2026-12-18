@@ -154,6 +154,9 @@ function isPublicAuthRoute(pathname: string): boolean {
  * kid-view POSTs above), so only GET routes need explicit listing here.
  */
 const PROTECTED_GET_ROUTES = [
+  // Saved notes are the family's keepsakes: a phone or the editor reads
+  // them, a wall never does.
+  '/api/saved-notes',
   '/api/secrets',
   '/api/calendars',
   '/api/backgrounds/directories',

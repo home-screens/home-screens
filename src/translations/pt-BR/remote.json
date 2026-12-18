@@ -1578,5 +1578,20 @@
     "saved": "Código dos adultos salvo",
     "nudge": "As crianças podem gastar tickets no painel sem perguntar. Um código dos adultos impede isso.",
     "dismiss": "Não mostrar de novo"
+  },
+  "savedNotes": {
+    "scrapbook": {
+      "title": "Nossas notas",
+      "fileName": "Nossas notas",
+      "hint": "Abra esta página em qualquer navegador. Para imprimir, use Imprimir no navegador.",
+      "count": {
+        "one": "{count} nota",
+        "other": "{count} notas"
+      },
+      "missing": {
+        "one": "{count} desenho não foi encontrado e ficou de fora.",
+        "other": "{count} desenhos não foram encontrados e ficaram de fora."
+      }
+    }
   }
 }

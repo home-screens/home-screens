@@ -68,6 +68,10 @@ const PROPER_WORDS = new Set([
 /** Kept capitalised on purpose, each for the reason given. */
 const CAPITALS_KEPT: Record<string, string> = {
   'editor:settings.dataPage.autoBackup.keys.setEditorPassword': 'names the Security page',
+  'core:savedNotes.board.keep': 'names the Saved page',
+  'core:savedNotes.board.inSaved': 'names the Saved page',
+  'core:savedNotes.board.copyStays': 'names the Saved page',
+  'core:savedNotes.board.kept': 'names the Saved page',
   'editor:settings.securityPage.grownUpPointerSuffix': 'names the Family page',
   'editor:timetableModal.rail.footerLink': 'names the Family page',
   'editor:timetableModal.fromFamily': 'names the Family page',

@@ -1227,7 +1227,11 @@
               "one": "Puts back {count} picture ({size}).",
               "other": "Puts back {count} pictures and videos ({size})."
             },
-            "confirm": "Restore"
+            "confirm": "Restore",
+            "savedNotes": {
+              "one": "Adds {count} saved note. The ones you have now stay.",
+              "other": "Adds {count} saved notes. The ones you have now stay."
+            }
           },
           "removeConfirm": {
             "title": "Delete this backup?",
@@ -1762,6 +1766,14 @@
       "description": "Pictures your family added. Use them for meals, chores, rewards, people, routines and screen icons.",
       "addPictures": "Add your own pictures",
       "searchWords": "emoji custom upload sticker photo picture icon"
+    },
+    "savedNotesPage": {
+      "description": "The notes and drawings your family keeps. Download them as pictures and a page you can print, and clear out old ones when you like.",
+      "keepDrawings": "Keep every drawing",
+      "download": "Download saved notes",
+      "clear": "Clear out older notes",
+      "searchWords": "keepsake drawing kids art doodle scrapbook archive memories",
+      "downloadWords": "export zip png print pictures photos"
     },
     "integrationsPage": {
       "description": "Keys and logins that unlock extra content: calendars, photos, traffic, news. They stay on this device. A Google sign-in with Home Screens' app renews through its sign-in helper, which keeps nothing.",

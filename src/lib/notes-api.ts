@@ -13,8 +13,11 @@ import type { NotesData } from '@/types/notes';
  */
 export async function notesWrite(
   mutate: (data: NotesData) => NotesData | Promise<NotesData>,
-  /** Extra fields for the response, read after the write (a create names what it made). */
-  extra?: () => Record<string, unknown>,
+  /**
+   * Extra fields for the response, read after the write and inside its
+   * transaction (a create names what it made, and keeps a drawing's copy).
+   */
+  extra?: () => Record<string, unknown> | Promise<Record<string, unknown>>,
   /**
    * An author the body names. Checked against the family inside the same
    * transaction as the write (the coordinator is reentrant), so a removal
@@ -27,7 +30,7 @@ export async function notesWrite(
     const bad = await authorProblem(opts.authorId);
     if (bad) return bad;
     const data = await updateNotesData(mutate);
-    return NextResponse.json({ notes: data.notes, ...(extra ? extra() : {}) });
+    return NextResponse.json({ notes: data.notes, ...(extra ? await extra() : {}) });
   });
 }
 

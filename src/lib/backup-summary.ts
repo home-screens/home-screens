@@ -11,7 +11,9 @@ import type { InspectedArchive } from './backup-archive';
 import type { BackupContentsSummary } from './auto-backup-types';
 
 export function summarizeBundle(bundle: Record<string, unknown>, inspected: Pick<InspectedArchive, 'pictures' | 'skipped'> | null): BackupContentsSummary {
+  const saved = (bundle.savedNotes as { index?: { notes?: unknown } } | undefined)?.index?.notes;
   return {
+    ...(Array.isArray(saved) && saved.length > 0 ? { savedNotes: saved.length } : {}),
     hasCredentials: bundle.credentials !== undefined,
     credentialsEncrypted: bundle.credentials !== undefined && isEncryptedEnvelope(bundle.credentials),
     hasCustomIcons: bundle.customIcons !== undefined,

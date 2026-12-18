@@ -30,8 +30,13 @@ const json = (value: unknown) => JSON.stringify(value, null, 2);
 const hasLegacy = (config: ScreenConfiguration) =>
   someConfigModule(config, (mod) => mod.type === 'todo' && Array.isArray((mod.config as { items?: unknown }).items));
 
-/** Build every content image before touching disk. Caller holds the coordinator. */
-export async function planFamilyRestore(body: BackupContent): Promise<{ changes: TransactionChange[]; config: ScreenConfiguration; evidence?: { path: string; contents: string } }> {
+/**
+ * Build every content image before touching disk. Caller holds the coordinator.
+ * `extraFiles` are after-images the caller has already worked out for files
+ * that are not whole-file sections (saved notes, which a restore merges);
+ * they join the reference check and the plan like the rest.
+ */
+export async function planFamilyRestore(body: BackupContent, extraFiles?: ReadonlyMap<string, unknown>): Promise<{ changes: TransactionChange[]; config: ScreenConfiguration; evidence?: { path: string; contents: string } }> {
   const [familyBefore, configBefore, choresBefore] = await Promise.all([
     readTransactionFile(FAMILY_FILE_PATH), readTransactionFile(CONFIG_FILE_PATH), readTransactionFile(CHORES_FILE),
   ]);
@@ -55,6 +60,7 @@ export async function planFamilyRestore(body: BackupContent): Promise<{ changes:
     now: new Date(),
   });
   const { files, config: nextConfig } = await planRestoredFiles(body, config, chores, merged);
+  for (const [path, value] of extraFiles ?? []) files.set(path, value);
   const configTransformed = sourceConfig !== json(nextConfig);
   if (configTransformed) files.set(CONFIG_FILE_PATH, nextConfig);
   const referenceEvidence = await validateRestoredReferences(files, new Set(merged.family.members.map((member) => member.id)), new Set((merged.family.groups ?? []).map((group) => group.id)));

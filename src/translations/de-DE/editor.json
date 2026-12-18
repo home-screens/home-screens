@@ -1227,7 +1227,11 @@
               "one": "Außerdem kommt {count} Bild zurück ({size}).",
               "other": "Außerdem kommen {count} Bilder und Videos zurück ({size})."
             },
-            "confirm": "Wiederherstellen"
+            "confirm": "Wiederherstellen",
+            "savedNotes": {
+              "one": "Fügt {count} gespeicherte Notiz hinzu. Die jetzigen bleiben.",
+              "other": "Fügt {count} gespeicherte Notizen hinzu. Die jetzigen bleiben."
+            }
           },
           "removeConfirm": {
             "title": "Dieses Backup löschen?",
@@ -1762,6 +1766,14 @@
       "description": "Bilder, die deine Familie hinzugefügt hat. Verwende sie für Mahlzeiten, Aufgaben, Belohnungen, Personen, Routinen und Bildschirm-Icons.",
       "addPictures": "Eigene Bilder hinzufügen",
       "searchWords": "emoji eigene eigenes hochladen sticker aufkleber foto bild bilder icon symbol"
+    },
+    "savedNotesPage": {
+      "description": "Die Notizen und Zeichnungen, die deine Familie aufbewahrt. Lade sie als Bilder und als druckbare Seite herunter und räume alte aus, wann du möchtest.",
+      "keepDrawings": "Jede Zeichnung aufbewahren",
+      "download": "Aufbewahrte Notizen herunterladen",
+      "clear": "Ältere Notizen ausräumen",
+      "searchWords": "andenken zeichnung kinder kunst gekritzel album archiv erinnerungen",
+      "downloadWords": "export zip png drucken bilder fotos"
     },
     "integrationsPage": {
       "description": "Schlüssel und Anmeldungen, die zusätzliche Inhalte freischalten: Kalender, Fotos, Verkehr, Nachrichten. Sie bleiben auf diesem Gerät. Eine Google-Anmeldung über die App von Home Screens wird über deren Anmeldehelfer erneuert, der nichts speichert.",

@@ -156,6 +156,11 @@
       "cannotWrite": "O Home Screens não consegue salvar nada agora porque não pode gravar na pasta de dados dele.",
       "full": "O Home Screens não consegue salvar nada agora porque o armazenamento está cheio. Libere um pouco de espaço e ele volta a salvar.",
       "newerData": "Estas configurações foram salvas por uma versão mais nova do Home Screens, então esta versão não pode alterá-las."
+    },
+    "savedNotes": {
+      "full": "As notas guardadas estão cheias. Baixe as mais antigas e depois limpe-as para abrir espaço.",
+      "notFound": "Essa nota guardada não está mais aqui.",
+      "badRequest": "Isso não funcionou nas notas guardadas. Recarregue a página e tente de novo."
     }
   },
   "today": "Hoje",
@@ -889,6 +894,7 @@
     "integrations": "Chaves de API",
     "media": "Fotos e vídeos",
     "icons": "Seus ícones",
+    "savedNotes": "Recados guardados",
     "meals": "Refeições",
     "network": "Rede",
     "security": "Segurança",
@@ -948,5 +954,107 @@
     "notKept": "Nada do que você configurar aqui será mantido. Este contêiner foi iniciado sem pasta de dados, então tudo se perde quando o contêiner for substituído. Adicione as pastas data e backgrounds do arquivo compose de exemplo.",
     "passwordUnreadable": "O Home Screens não consegue abrir o arquivo que guarda a senha dele, então ninguém consegue entrar. Quem configurou o Home Screens pode resolver isso rodando {command} no computador em que o Home Screens roda. Isso desliga a senha, e você pode definir uma nova em {place}.",
     "passwordUnreadableDocker": "O Home Screens não consegue abrir o arquivo que guarda a senha dele, então ninguém consegue entrar. Quem configurou o Home Screens pode resolver isso rodando {command} na pasta do seu arquivo compose, no computador que roda o Docker. Isso desliga a senha, e você pode definir uma nova em {place}."
+  },
+  "savedNotes": {
+    "title": "Guardados",
+    "count": "{count} guardados",
+    "picked": "{count} escolhidos",
+    "room": "cabem mais uns {count}",
+    "used": "{used} de {max}",
+    "select": "Escolher",
+    "selectHint": "Clique em um recado para escolher. Segure Shift e clique em outro para escolher todos os que estão no meio.",
+    "more": "Mais",
+    "nearlyFull": "Guardados está quase cheio. Baixe os recados mais antigos e depois limpe.",
+    "full": "Guardados está cheio, então os desenhos novos não estão sendo guardados. Limpe recados antigos para abrir espaço.",
+    "keep": {
+      "label": "Guardar todos os desenhos",
+      "note": "Crianças desenham coisas fofas. Todo desenho feito na parede fica guardado aqui, mesmo depois de sair da parede."
+    },
+    "empty": {
+      "title": "Nada guardado ainda",
+      "body": "Os desenhos feitos na parede aparecem aqui, e você pode guardar qualquer recado do Mural."
+    },
+    "someone": "Alguém",
+    "drawing": "Desenho",
+    "loadError": "Não foi possível carregar seus recados guardados. Veja se o Home Screens está ligado e tente de novo.",
+    "deleted": {
+      "one": "{count} recado guardado excluído",
+      "other": "{count} recados guardados excluídos"
+    },
+    "downloadCount": "Baixar {count}",
+    "deleteCount": "Excluir {count}",
+    "deleteConfirm": {
+      "question": {
+        "one": "Excluir este recado guardado?",
+        "other": "Excluir {count} recados guardados?"
+      },
+      "consequence": {
+        "one": "Ele some de vez.",
+        "other": "Eles somem de vez."
+      }
+    },
+    "clear": {
+      "title": "Limpar recados antigos",
+      "titleMore": "Limpar recados antigos…",
+      "before": "Excluir tudo o que foi guardado antes de",
+      "summary": {
+        "one": "Isso exclui {count} recado, de {from} a {to}. Ele some de vez.",
+        "other": "Isso exclui {count} recados, de {from} a {to}. Eles somem de vez."
+      },
+      "summaryOne": {
+        "one": "Isso exclui {count} recado de {month}. Ele some de vez.",
+        "other": "Isso exclui {count} recados de {month}. Eles somem de vez."
+      },
+      "nothingOlder": "Tudo o que está guardado é do mesmo mês, então não há nada mais antigo para limpar. Use Escolher para excluir recados um por um.",
+      "downloadFirst": "Baixar primeiro"
+    },
+    "download": {
+      "title": "Baixar recados guardados",
+      "action": "Baixar",
+      "actionMore": "Baixar…",
+      "what": "O quê",
+      "everything": "Tudo",
+      "look": "Visual dos desenhos",
+      "explain": "Você recebe um arquivo zip com uma imagem de cada desenho e uma página com todos os seus recados para abrir ou imprimir.",
+      "size": {
+        "one": "{count} recado, cerca de {size}.",
+        "other": "{count} recados, cerca de {size}."
+      },
+      "working": {
+        "one": "Preparando {count} recado…",
+        "other": "Preparando {count} recados…"
+      },
+      "workingPlain": "Preparando seus recados…",
+      "keepOpen": "Deixe esta página aberta até terminar.",
+      "done": "Baixado",
+      "lookFor": "Procure {name} nos seus downloads.",
+      "makeRoom": {
+        "one": "Abrir espaço: excluir este",
+        "other": "Abrir espaço: excluir estes {count}"
+      },
+      "failed": "O download não terminou. Tente de novo.",
+      "unreachable": "Não foi possível falar com o Home Screens, então nada foi baixado. Confira a conexão e tente de novo."
+    },
+    "looks": {
+      "paper": "Papel",
+      "chalk": "Lousa",
+      "marker": "Quadro branco",
+      "card": "Noite"
+    },
+    "viewer": {
+      "position": "{index} de {count}",
+      "downloadPicture": "Baixar imagem",
+      "previous": "Recado anterior",
+      "next": "Próximo recado",
+      "holdHint": "Toque e segure a imagem para salvar nas suas fotos."
+    },
+    "board": {
+      "keep": "Pôr em Guardados",
+      "inSaved": "Em Guardados",
+      "saveAgain": "Guardar de novo",
+      "oldWords": "A cópia em Guardados está com o texto antigo.",
+      "copyStays": "Uma cópia fica em Guardados.",
+      "kept": "Posto em Guardados"
+    }
   }
 }

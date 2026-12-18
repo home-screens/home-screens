@@ -40,6 +40,7 @@ export const DEFAULT_PAGE_IDS = [
   'integrations',
   'media',
   'icons',
+  'savedNotes',
   'automation',
   'security',
   'network',

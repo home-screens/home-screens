@@ -182,7 +182,7 @@ export default function RemoteClient({ initialData }: { initialData: RemoteIniti
   const hasDayNoteCalendar = initialData.hasDayNoteCalendar;
   // The Notes tab's page, held here like the Lists tab's list: switching tabs
   // unmounts NotesTab, and the add bar's raise below follows the page.
-  const [notesPage, setNotesPage] = useState<NotesPage>(hasNotes ? 'board' : 'calendar');
+  const [notesPage, setNotesPage] = useState<NotesPage>(hasNotes || !hasDayNoteCalendar ? 'board' : 'calendar');
   const hasMeals = initialData.hasMeals;
   const hasPhotos = initialData.hasPhotos;
 
@@ -531,9 +531,8 @@ export default function RemoteClient({ initialData }: { initialData: RemoteIniti
           ) : activeTab === 'notes' ? (
             <>
               <div className="px-4 pb-8 pt-4">
-                {hasNotes || hasDayNoteCalendar
-                  ? <NotesTab page={notesPage} onPageChange={setNotesPage} boardReady={hasNotes} calendarReady={hasDayNoteCalendar} />
-                  : <TabNotSetUp kind="notes" />}
+                {/* Always the tab itself: Saved needs no card on the wall, and each other page says what it is missing. */}
+                <NotesTab page={notesPage} onPageChange={setNotesPage} boardReady={hasNotes} calendarReady={hasDayNoteCalendar} />
               </div>
               <div className="h-20" />
             </>

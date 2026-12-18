@@ -31,6 +31,7 @@ import { useWriteSession } from '@/hooks/useWriteSession';
 import Button from '@/components/ui/Button';
 import LabeledField from '@/components/ui/LabeledField';
 import Toggle from '@/components/ui/Toggle';
+import { settingsPath } from '@/lib/settings-route';
 import CRUDModalShell from '@/components/editor/CRUDModalShell';
 import { useEditorHouseholdTimezone } from '@/components/editor/useEditorHouseholdClock';
 import { MODAL_INPUT_CLASS } from '@/components/ui/input-classes';
@@ -433,6 +434,11 @@ export default function NotesBoardModal({ onClose }: { onClose: () => void }) {
       icon={<MessageSquareText className="h-4 w-4 text-hs-accent-hover" aria-hidden="true" />}
       subtitle={loaded ? t('notesBoardModal.subtitle', { count: live.length, gone: gone.length }) : undefined}
       maxWidth="max-w-2xl"
+      headerActions={(
+        <a href={settingsPath({ kind: 'defaults', page: 'savedNotes' })} data-testid="notes-modal-saved" className="text-xs text-hs-accent-hover hover:underline">
+          {tCore('settingsPages.savedNotes')}
+        </a>
+      )}
       onClose={onClose}
     >
       <div data-testid="notes-modal" className="flex min-h-0 flex-1 flex-col">

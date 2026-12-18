@@ -13,6 +13,7 @@ import {
   Database,
   Images,
   ImagePlus,
+  BookHeart,
   KeyRound,
   LayoutGrid,
   MapPin,
@@ -157,6 +158,8 @@ const PAGE_META: Record<DefaultPageId, { icon: LucideIcon; group: SidebarGroup }
   media: { icon: Images, group: 'content' },
   // The household's own icons, uploaded here or from any icon picker.
   icons: { icon: ImagePlus, group: 'content' },
+  // The notes and drawings the family keeps; the phone's Saved page shows the same ones.
+  savedNotes: { icon: BookHeart, group: 'content' },
   automation: { icon: Zap, group: 'automation' },
   security: { icon: Shield, group: 'admin' },
   network: { icon: Wifi, group: 'admin' },

@@ -156,6 +156,11 @@
       "cannotWrite": "Home Screens ne peut rien enregistrer pour l'instant, car il n'a pas le droit d'écrire dans son dossier de données.",
       "full": "Home Screens ne peut rien enregistrer pour l'instant, car son espace de stockage est plein. Dès qu'un peu de place sera libérée, il recommencera à enregistrer.",
       "newerData": "Ces réglages ont été enregistrés par une version plus récente de Home Screens, cette version ne peut donc pas les modifier."
+    },
+    "savedNotes": {
+      "full": "Les notes enregistrées sont pleines. Téléchargez les plus anciennes, puis faites le tri pour libérer de la place.",
+      "notFound": "Cette note enregistrée n'est plus là.",
+      "badRequest": "Cela n'a pas fonctionné pour les notes enregistrées. Rechargez la page et réessayez."
     }
   },
   "today": "Aujourd'hui",
@@ -887,6 +892,7 @@
     "integrations": "Clés API",
     "media": "Photos et vidéos",
     "icons": "Vos icônes",
+    "savedNotes": "Notes gardées",
     "meals": "Repas",
     "network": "Réseau",
     "security": "Sécurité",
@@ -946,5 +952,107 @@
     "notKept": "Rien de ce qui est configuré ici ne sera conservé. Ce conteneur a été démarré sans dossier de données : tout sera perdu quand il sera remplacé. Il faut ajouter les dossiers data et backgrounds, comme dans le fichier compose d'exemple.",
     "passwordUnreadable": "Home Screens n'arrive pas à ouvrir le fichier qui garde son mot de passe, donc personne ne peut se connecter. La personne qui a installé Home Screens peut régler ça en lançant {command} sur l'ordinateur où tourne Home Screens. Cela enlève le mot de passe, et il est possible d'en définir un nouveau dans {place}.",
     "passwordUnreadableDocker": "Home Screens n'arrive pas à ouvrir le fichier qui garde son mot de passe, donc personne ne peut se connecter. La personne qui a installé Home Screens peut régler ça en lançant {command} dans le dossier du fichier compose, sur l'ordinateur qui fait tourner Docker. Cela enlève le mot de passe, et il est possible d'en définir un nouveau dans {place}."
+  },
+  "savedNotes": {
+    "title": "Gardées",
+    "count": "{count} gardées",
+    "picked": "{count} choisies",
+    "room": "encore environ {count} de place",
+    "used": "{used} sur {max}",
+    "select": "Choisir",
+    "selectHint": "Clique sur une note pour la choisir. Maintiens Maj et clique sur une autre pour choisir toutes celles entre les deux.",
+    "more": "Plus",
+    "nearlyFull": "Gardées est presque pleine. Télécharge les anciennes notes, puis fais le tri.",
+    "full": "Gardées est pleine, donc les nouveaux dessins ne sont pas gardés. Fais le tri dans les anciennes notes pour libérer de la place.",
+    "keep": {
+      "label": "Garder tous les dessins",
+      "note": "Les enfants dessinent de jolies choses. Chaque dessin fait sur le mur est gardé ici, même une fois retiré du mur."
+    },
+    "empty": {
+      "title": "Rien de gardé pour l’instant",
+      "body": "Les dessins faits sur le mur arrivent ici, et tu peux garder n’importe quelle note du Tableau."
+    },
+    "someone": "Quelqu’un",
+    "drawing": "Dessin",
+    "loadError": "Impossible de charger tes notes gardées. Vérifie que Home Screens est allumé et réessaie.",
+    "deleted": {
+      "one": "{count} note gardée supprimée",
+      "other": "{count} notes gardées supprimées"
+    },
+    "downloadCount": "Télécharger {count}",
+    "deleteCount": "Supprimer {count}",
+    "deleteConfirm": {
+      "question": {
+        "one": "Supprimer cette note gardée ?",
+        "other": "Supprimer {count} notes gardées ?"
+      },
+      "consequence": {
+        "one": "Elle disparaît pour de bon.",
+        "other": "Elles disparaissent pour de bon."
+      }
+    },
+    "clear": {
+      "title": "Faire le tri des anciennes notes",
+      "titleMore": "Faire le tri des anciennes notes…",
+      "before": "Supprimer tout ce qui a été gardé avant",
+      "summary": {
+        "one": "Cela supprime {count} note, de {from} à {to}. Elle disparaît pour de bon.",
+        "other": "Cela supprime {count} notes, de {from} à {to}. Elles disparaissent pour de bon."
+      },
+      "summaryOne": {
+        "one": "Cela supprime {count} note de {month}. Elle disparaît pour de bon.",
+        "other": "Cela supprime {count} notes de {month}. Elles disparaissent pour de bon."
+      },
+      "nothingOlder": "Tout ce qui est gardé date du même mois, il n’y a donc rien de plus ancien à trier. Utilise Choisir pour supprimer des notes une par une.",
+      "downloadFirst": "Les télécharger d’abord"
+    },
+    "download": {
+      "title": "Télécharger les notes gardées",
+      "action": "Télécharger",
+      "actionMore": "Télécharger…",
+      "what": "Quoi",
+      "everything": "Tout",
+      "look": "Style des dessins",
+      "explain": "Tu reçois un fichier zip avec une image de chaque dessin et une page de toutes tes notes à ouvrir ou imprimer.",
+      "size": {
+        "one": "{count} note, environ {size}.",
+        "other": "{count} notes, environ {size}."
+      },
+      "working": {
+        "one": "Préparation de {count} note…",
+        "other": "Préparation de {count} notes…"
+      },
+      "workingPlain": "Préparation de tes notes…",
+      "keepOpen": "Garde cette page ouverte jusqu’à la fin.",
+      "done": "Téléchargé",
+      "lookFor": "Cherche {name} dans tes téléchargements.",
+      "makeRoom": {
+        "one": "Libérer de la place : supprimer celle-ci",
+        "other": "Libérer de la place : supprimer ces {count}"
+      },
+      "failed": "Le téléchargement ne s’est pas terminé. Réessaie.",
+      "unreachable": "Impossible de joindre Home Screens, donc rien n’a été téléchargé. Vérifie la connexion et réessaie."
+    },
+    "looks": {
+      "paper": "Papier",
+      "chalk": "Tableau noir",
+      "marker": "Tableau blanc",
+      "card": "Nuit"
+    },
+    "viewer": {
+      "position": "{index} sur {count}",
+      "downloadPicture": "Télécharger l’image",
+      "previous": "Note précédente",
+      "next": "Note suivante",
+      "holdHint": "Appuie longuement sur l’image pour l’enregistrer dans tes photos."
+    },
+    "board": {
+      "keep": "Mettre dans Gardées",
+      "inSaved": "Dans Gardées",
+      "saveAgain": "Garder à nouveau",
+      "oldWords": "La copie dans Gardées a l’ancien texte.",
+      "copyStays": "Une copie reste dans Gardées.",
+      "kept": "Mise dans Gardées"
+    }
   }
 }

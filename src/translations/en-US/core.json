@@ -156,6 +156,11 @@
       "cannotWrite": "Home Screens can't save anything right now because it isn't allowed to write to its data folder.",
       "full": "Home Screens can't save anything right now because its storage is full. Free up some space and it will start saving again.",
       "newerData": "These settings were saved by a newer version of Home Screens, so this version can't change them."
+    },
+    "savedNotes": {
+      "full": "Saved notes is full. Download older ones, then clear them out to make room.",
+      "notFound": "That saved note is no longer here.",
+      "badRequest": "That didn't work for saved notes. Reload the page and try again."
     }
   },
   "today": "Today",
@@ -887,6 +892,7 @@
     "integrations": "API keys",
     "media": "Pictures & videos",
     "icons": "Your icons",
+    "savedNotes": "Saved notes",
     "meals": "Meals",
     "network": "Network",
     "security": "Security",
@@ -946,5 +952,107 @@
     "notKept": "Nothing you set up here will be kept. This container was started without a data folder, so everything is lost when the container is replaced. Add the data and backgrounds folders from the example compose file.",
     "passwordUnreadable": "Home Screens can't open the file that keeps its password, so nobody can sign in. Whoever set up Home Screens can fix that by running {command} on the computer Home Screens runs on. That turns the password off, and you can set a new one in {place}.",
     "passwordUnreadableDocker": "Home Screens can't open the file that keeps its password, so nobody can sign in. Whoever set up Home Screens can fix that by running {command} in the folder with your compose file, on the computer running Docker. That turns the password off, and you can set a new one in {place}."
+  },
+  "savedNotes": {
+    "title": "Saved",
+    "count": "{count} saved",
+    "picked": "{count} picked",
+    "room": "room for about {count} more",
+    "used": "{used} of {max}",
+    "select": "Select",
+    "selectHint": "Click a note to pick it. Hold Shift and click another to pick everything in between.",
+    "more": "More",
+    "nearlyFull": "Saved is nearly full. Download the older notes, then clear them out.",
+    "full": "Saved is full, so new drawings are not being kept. Clear out older notes to make room.",
+    "keep": {
+      "label": "Keep every drawing",
+      "note": "Kids draw cute things. Every drawing made on the wall is kept here, even after it comes off the wall."
+    },
+    "empty": {
+      "title": "Nothing saved yet",
+      "body": "Drawings made on the wall show up here, and you can keep any note from the Board."
+    },
+    "someone": "Someone",
+    "drawing": "Drawing",
+    "loadError": "Couldn't load your saved notes. Check that Home Screens is on and try again.",
+    "deleted": {
+      "one": "Deleted 1 saved note",
+      "other": "Deleted {count} saved notes"
+    },
+    "downloadCount": "Download {count}",
+    "deleteCount": "Delete {count}",
+    "deleteConfirm": {
+      "question": {
+        "one": "Delete this saved note?",
+        "other": "Delete {count} saved notes?"
+      },
+      "consequence": {
+        "one": "It is gone for good.",
+        "other": "They are gone for good."
+      }
+    },
+    "clear": {
+      "title": "Clear out older notes",
+      "titleMore": "Clear out older notes…",
+      "before": "Delete everything saved before",
+      "summary": {
+        "one": "This deletes 1 note, from {from} to {to}. It is gone for good.",
+        "other": "This deletes {count} notes, from {from} to {to}. They are gone for good."
+      },
+      "summaryOne": {
+        "one": "This deletes 1 note from {month}. It is gone for good.",
+        "other": "This deletes {count} notes from {month}. They are gone for good."
+      },
+      "nothingOlder": "Everything saved is from the same month, so there is nothing older to clear out. Use Select to delete notes one by one.",
+      "downloadFirst": "Download them first"
+    },
+    "download": {
+      "title": "Download saved notes",
+      "action": "Download",
+      "actionMore": "Download…",
+      "what": "What",
+      "everything": "Everything",
+      "look": "Look for drawings",
+      "explain": "You get a zip file with a picture of every drawing and one page of all your notes that you can open or print.",
+      "size": {
+        "one": "1 note, about {size}.",
+        "other": "{count} notes, about {size}."
+      },
+      "working": {
+        "one": "Getting 1 note ready…",
+        "other": "Getting {count} notes ready…"
+      },
+      "workingPlain": "Getting your notes ready…",
+      "keepOpen": "Keep this page open until it finishes.",
+      "done": "Downloaded",
+      "lookFor": "Look for {name} in your downloads.",
+      "makeRoom": {
+        "one": "Make room: delete this 1",
+        "other": "Make room: delete these {count}"
+      },
+      "failed": "The download didn't finish. Try again.",
+      "unreachable": "Couldn't reach Home Screens, so nothing was downloaded. Check the connection and try again."
+    },
+    "looks": {
+      "paper": "Paper",
+      "chalk": "Chalkboard",
+      "marker": "Whiteboard",
+      "card": "Night"
+    },
+    "viewer": {
+      "position": "{index} of {count}",
+      "downloadPicture": "Download picture",
+      "previous": "Previous note",
+      "next": "Next note",
+      "holdHint": "Press and hold the picture to save it to your photos."
+    },
+    "board": {
+      "keep": "Keep in Saved",
+      "inSaved": "In Saved",
+      "saveAgain": "Save again",
+      "oldWords": "The copy in Saved has the old words.",
+      "copyStays": "A copy stays in Saved.",
+      "kept": "Kept in Saved"
+    }
   }
 }

@@ -156,6 +156,11 @@
       "cannotWrite": "Home Screens kann gerade nichts speichern, weil es nicht in seinen Datenordner schreiben darf.",
       "full": "Home Screens kann gerade nichts speichern, weil der Speicher voll ist. Schaffe etwas Platz, dann speichert es wieder.",
       "newerData": "Diese Einstellungen wurden von einer neueren Version von Home Screens gespeichert, deshalb kann diese Version sie nicht ändern."
+    },
+    "savedNotes": {
+      "full": "Die gespeicherten Notizen sind voll. Lade ältere herunter und räume sie dann aus, um Platz zu schaffen.",
+      "notFound": "Diese gespeicherte Notiz gibt es nicht mehr.",
+      "badRequest": "Das hat bei den gespeicherten Notizen nicht geklappt. Lade die Seite neu und versuche es noch einmal."
     }
   },
   "today": "Heute",
@@ -887,6 +892,7 @@
     "integrations": "API-Schlüssel",
     "media": "Bilder & Videos",
     "icons": "Eigene Icons",
+    "savedNotes": "Aufbewahrte Notizen",
     "meals": "Mahlzeiten",
     "network": "Netzwerk",
     "security": "Sicherheit",
@@ -946,5 +952,107 @@
     "notKept": "Nichts, was du hier einrichtest, bleibt erhalten. Dieser Container wurde ohne Datenordner gestartet, deshalb geht alles verloren, wenn der Container ersetzt wird. Füge die Ordner data und backgrounds aus der Beispiel-Compose-Datei hinzu.",
     "passwordUnreadable": "Home Screens kann die Datei mit seinem Passwort nicht öffnen, deshalb kann sich niemand anmelden. Wer Home Screens eingerichtet hat, kann das beheben: auf dem Computer, auf dem Home Screens läuft, {command} ausführen. Damit ist das Passwort aus, und du kannst unter {place} ein neues festlegen.",
     "passwordUnreadableDocker": "Home Screens kann die Datei mit seinem Passwort nicht öffnen, deshalb kann sich niemand anmelden. Wer Home Screens eingerichtet hat, kann das beheben: auf dem Computer, auf dem Docker läuft, im Ordner mit der Compose-Datei {command} ausführen. Damit ist das Passwort aus, und du kannst unter {place} ein neues festlegen."
+  },
+  "savedNotes": {
+    "title": "Aufbewahrt",
+    "count": "{count} aufbewahrt",
+    "picked": "{count} ausgewählt",
+    "room": "Platz für etwa {count} weitere",
+    "used": "{used} von {max}",
+    "select": "Auswählen",
+    "selectHint": "Klicke auf eine Notiz, um sie auszuwählen. Halte Umschalt gedrückt und klicke auf eine zweite, um alle dazwischen auszuwählen.",
+    "more": "Mehr",
+    "nearlyFull": "Aufbewahrt ist fast voll. Lade die älteren Notizen herunter und räume sie dann aus.",
+    "full": "Aufbewahrt ist voll, deshalb werden neue Zeichnungen nicht aufbewahrt. Räume ältere Notizen aus, um Platz zu schaffen.",
+    "keep": {
+      "label": "Jede Zeichnung aufbewahren",
+      "note": "Kinder malen süße Sachen. Jede Zeichnung von der Wand wird hier aufbewahrt, auch wenn sie von der Wand verschwunden ist."
+    },
+    "empty": {
+      "title": "Noch nichts aufbewahrt",
+      "body": "Zeichnungen von der Wand erscheinen hier, und du kannst jede Notiz von der Pinnwand aufbewahren."
+    },
+    "someone": "Jemand",
+    "drawing": "Zeichnung",
+    "loadError": "Deine aufbewahrten Notizen konnten nicht geladen werden. Prüfe, ob Home Screens läuft, und versuche es noch einmal.",
+    "deleted": {
+      "one": "1 aufbewahrte Notiz gelöscht",
+      "other": "{count} aufbewahrte Notizen gelöscht"
+    },
+    "downloadCount": "{count} herunterladen",
+    "deleteCount": "{count} löschen",
+    "deleteConfirm": {
+      "question": {
+        "one": "Diese aufbewahrte Notiz löschen?",
+        "other": "{count} aufbewahrte Notizen löschen?"
+      },
+      "consequence": {
+        "one": "Sie ist dann für immer weg.",
+        "other": "Sie sind dann für immer weg."
+      }
+    },
+    "clear": {
+      "title": "Ältere Notizen ausräumen",
+      "titleMore": "Ältere Notizen ausräumen…",
+      "before": "Alles löschen, was aufbewahrt wurde vor",
+      "summary": {
+        "one": "Das löscht 1 Notiz, von {from} bis {to}. Sie ist dann für immer weg.",
+        "other": "Das löscht {count} Notizen, von {from} bis {to}. Sie sind dann für immer weg."
+      },
+      "summaryOne": {
+        "one": "Das löscht 1 Notiz aus {month}. Sie ist dann für immer weg.",
+        "other": "Das löscht {count} Notizen aus {month}. Sie sind dann für immer weg."
+      },
+      "nothingOlder": "Alles Aufbewahrte stammt aus demselben Monat, es gibt also nichts Älteres auszuräumen. Mit Auswählen kannst du einzelne Notizen löschen.",
+      "downloadFirst": "Erst herunterladen"
+    },
+    "download": {
+      "title": "Aufbewahrte Notizen herunterladen",
+      "action": "Herunterladen",
+      "actionMore": "Herunterladen…",
+      "what": "Was",
+      "everything": "Alles",
+      "look": "Aussehen der Zeichnungen",
+      "explain": "Du bekommst eine Zip-Datei mit einem Bild von jeder Zeichnung und einer Seite mit all deinen Notizen zum Öffnen oder Drucken.",
+      "size": {
+        "one": "1 Notiz, etwa {size}.",
+        "other": "{count} Notizen, etwa {size}."
+      },
+      "working": {
+        "one": "1 Notiz wird vorbereitet…",
+        "other": "{count} Notizen werden vorbereitet…"
+      },
+      "workingPlain": "Deine Notizen werden vorbereitet…",
+      "keepOpen": "Lass diese Seite offen, bis es fertig ist.",
+      "done": "Heruntergeladen",
+      "lookFor": "Suche {name} in deinen Downloads.",
+      "makeRoom": {
+        "one": "Platz schaffen: diese eine löschen",
+        "other": "Platz schaffen: diese {count} löschen"
+      },
+      "failed": "Der Download wurde nicht fertig. Versuche es noch einmal.",
+      "unreachable": "Home Screens war nicht erreichbar, deshalb wurde nichts heruntergeladen. Prüfe die Verbindung und versuche es noch einmal."
+    },
+    "looks": {
+      "paper": "Papier",
+      "chalk": "Kreidetafel",
+      "marker": "Whiteboard",
+      "card": "Nacht"
+    },
+    "viewer": {
+      "position": "{index} von {count}",
+      "downloadPicture": "Bild herunterladen",
+      "previous": "Vorherige Notiz",
+      "next": "Nächste Notiz",
+      "holdHint": "Halte das Bild gedrückt, um es in deinen Fotos zu sichern."
+    },
+    "board": {
+      "keep": "In Aufbewahrt legen",
+      "inSaved": "In Aufbewahrt",
+      "saveAgain": "Neu aufbewahren",
+      "oldWords": "Die Kopie in Aufbewahrt hat noch den alten Text.",
+      "copyStays": "Eine Kopie bleibt in Aufbewahrt.",
+      "kept": "In Aufbewahrt gelegt"
+    }
   }
 }

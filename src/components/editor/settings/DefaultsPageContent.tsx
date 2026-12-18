@@ -11,6 +11,7 @@ import WeatherSection from '@/components/editor/settings/WeatherSection';
 import IntegrationsSection from '@/components/editor/settings/IntegrationsSection';
 import MediaLibraryPage from '@/components/editor/settings/MediaLibraryPage';
 import CustomIconsPage from '@/components/editor/settings/CustomIconsPage';
+import SavedNotesPage from '@/components/editor/settings/SavedNotesPage';
 import CalendarSection from '@/components/editor/settings/CalendarSection';
 import FamilyManager from '@/components/family/FamilyManager';
 import ChoreSettingsSection from './ChoreSettingsSection';
@@ -78,6 +79,7 @@ const PAGE_HEADERS: Record<
   integrations: { descriptionKey: 'settings.integrationsPage.description' },
   media: { descriptionKey: 'settings.mediaPage.description' },
   icons: { descriptionKey: 'settings.iconsPage.description' },
+  savedNotes: { descriptionKey: 'settings.savedNotesPage.description' },
   automation: {
     descriptionKey: 'settings.automationPage.description',
     // "For each display" reads as if there were several.
@@ -197,6 +199,8 @@ export default function DefaultsPageContent({
 
     icons: <CustomIconsPage />,
 
+    savedNotes: <SavedNotesPage />,
+
     security: <SecuritySection />,
 
     data: (
@@ -221,7 +225,7 @@ export default function DefaultsPageContent({
     <div className={`mx-auto px-6 py-6 ${
       page === 'stats'
         ? 'max-w-6xl'
-        : page === 'integrations' || page === 'media' || page === 'icons'
+        : page === 'integrations' || page === 'media' || page === 'icons' || page === 'savedNotes'
           ? 'max-w-4xl'
           : 'max-w-2xl'
     }`}>

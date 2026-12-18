@@ -54,6 +54,15 @@ export function deleteNoteRequest(id: string): NotesWriteRequest {
   return { url: `/api/notes/${encodeURIComponent(id)}`, method: 'DELETE' };
 }
 
+/**
+ * The wall taking back what was just drawn or typed there. Unlike a plain
+ * delete, the copy Keep every drawing made goes too: Undo means it never
+ * happened.
+ */
+export function undoNoteRequest(id: string): NotesWriteRequest {
+  return { url: `/api/notes/${encodeURIComponent(id)}?undo=1`, method: 'DELETE' };
+}
+
 export type NotesFetch = (url: string, init?: RequestInit) => Promise<Response>;
 
 export interface NotesWriteResult extends NotesPayload {

@@ -1577,5 +1577,20 @@
     "saved": "Grown-up code saved",
     "nudge": "Kids can spend tickets on the wall without asking. A grown-up code stops that.",
     "dismiss": "Don't show this again"
+  },
+  "savedNotes": {
+    "scrapbook": {
+      "title": "Our notes",
+      "fileName": "Our notes",
+      "hint": "Open this page in any browser. To print it, use your browser's Print.",
+      "count": {
+        "one": "{count} note",
+        "other": "{count} notes"
+      },
+      "missing": {
+        "one": "{count} drawing could not be found and was left out.",
+        "other": "{count} drawings could not be found and were left out."
+      }
+    }
   }
 }

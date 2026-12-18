@@ -1577,5 +1577,20 @@
     "saved": "Volwassenencode opgeslagen",
     "nudge": "Kinderen kunnen op de muur tickets uitgeven zonder te vragen. Een volwassenencode voorkomt dat.",
     "dismiss": "Niet meer tonen"
+  },
+  "savedNotes": {
+    "scrapbook": {
+      "title": "Onze notities",
+      "fileName": "Onze notities",
+      "hint": "Open deze pagina in een browser naar keuze. Gebruik Afdrukken in je browser om hem te printen.",
+      "count": {
+        "one": "{count} notitie",
+        "other": "{count} notities"
+      },
+      "missing": {
+        "one": "{count} tekening is niet gevonden en ontbreekt.",
+        "other": "{count} tekeningen zijn niet gevonden en ontbreken."
+      }
+    }
   }
 }

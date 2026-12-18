@@ -16,6 +16,7 @@ import { asObject } from '@/lib/todo-api';
 import { notesEtag } from '@/lib/notes-revision';
 import { holdsEtag, revalidatedHeaders } from '@/lib/file-etag';
 import { isLive } from '@/lib/notes-rules';
+import { keepPostedDrawing } from '@/lib/saved-notes-data';
 import type { Note } from '@/types/notes';
 
 export const dynamic = 'force-dynamic';
@@ -59,7 +60,8 @@ const WALL_FIELDS: ReadonlySet<string> = new Set(['drawing', 'text', 'authorId',
  * posts them, so one more takes down the oldest that is not pinned
  * (`makeRoomForDrawing`); the answer's `madeRoom` says how many, and taking
  * the new drawing off again within a few minutes puts them back
- * (`notes-made-room.ts`). The hub
+ * (`notes-made-room.ts`). A drawing is also copied into Saved as it is posted
+ * (`saved-notes-data.ts`); the answer's `saved` says whether it was. The hub
  * remembers what it posted for a wall for a few minutes, so the wall's Undo
  * can take it off again (`wall-added.ts`).
  */
@@ -105,7 +107,14 @@ export const POST = withDisplayAuth(async (request: NextRequest) => {
       created = result.note;
       return result.data;
     },
-    () => ({ created, ...(drawn ? { madeRoom: taken.length } : {}) }),
+    // A drawing is copied into Saved in the same transaction that posts it
+    // (while Keep every drawing is on), so the copy is there the moment the
+    // drawing is. `saved` says whether one was made; a full Saved skips the
+    // copy and the post stands.
+    async () => ({
+      created,
+      ...(drawn ? { madeRoom: taken.length, saved: created ? await keepPostedDrawing(created) : false } : {}),
+    }),
     { authorId: fields.authorId },
   );
   if (response.ok && created) {

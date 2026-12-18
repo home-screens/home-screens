@@ -13073,6 +13073,59 @@
       ]
     },
     {
+      "path": "/api/saved-notes",
+      "methods": [
+        {
+          "method": "GET",
+          "access": "session"
+        },
+        {
+          "method": "POST",
+          "access": "session"
+        },
+        {
+          "method": "PATCH",
+          "access": "session"
+        }
+      ]
+    },
+    {
+      "path": "/api/saved-notes/{id}/picture",
+      "methods": [
+        {
+          "method": "GET",
+          "access": "session"
+        }
+      ]
+    },
+    {
+      "path": "/api/saved-notes/export",
+      "methods": [
+        {
+          "method": "GET",
+          "access": "session"
+        }
+      ]
+    },
+    {
+      "path": "/api/saved-notes/remove",
+      "methods": [
+        {
+          "method": "POST",
+          "access": "session"
+        }
+      ]
+    },
+    {
+      "path": "/api/saved-notes/summary",
+      "methods": [
+        {
+          "method": "GET",
+          "access": "session"
+        }
+      ]
+    },
+    {
       "path": "/api/secrets",
       "methods": [
         {

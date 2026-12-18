@@ -47,7 +47,7 @@ Tap a note on the Notes tab to open the same sheet with that note in it. Change 
 - **Post again**: puts it back on the wall as if it had just been posted, for the same length of time as before.
 - **Delete**: removes it for good, after asking.
 
-Notes stay in Gone for a week, then they are cleared away for you.
+Notes stay in Gone for a week, then they are cleared away for you. To keep one for good, tap **Keep in Saved** first. See [Saved notes](#saved-notes).
 
 ## 4. Write notes from the editor
 
@@ -77,6 +77,7 @@ Good to know:
 - When a card has more notes than it has room for, tap **and 3 more** (the number is however many are left) to see every note in one list, scrolled with a finger. Tap a note there to see it large; **Close** goes back to the list.
 - **Close** with something on the page asks before throwing it away. If nobody touches the page for two minutes it closes by itself and keeps the drawing for ten minutes: the button then reads **Finish your drawing**.
 - On the phone and in the editor a drawing shows as a small picture. You can change who it is from, how long it stays, pin it, mark it important, take it down and post it again. The picture itself cannot be changed, and the phone cannot draw.
+- Every drawing is also kept in [Saved notes](#saved-notes), so it is still there after it comes off the wall. **Undo** takes that copy away too.
 - The board keeps at most 12 drawings up at once. One more takes down the oldest drawing that is not pinned, and the wall says so. It goes to **Gone** on the phone, where you can post it again for a week. Undo on the new drawing puts the old one back.
 - The views with no room for the button are Strip, Ticker, Compact, Count, Spotlight, Latest, Neon and Letterboard. Put a second Notes module in another view on the screen if you want to draw from there. A module set to show **Pinned only** or **Important only** has no button either, because a new drawing would never show on it.
 
@@ -156,6 +157,36 @@ An empty board is wasted space, so every display shares how many notes are up as
 
 The same values work in [display rules](/docs/profiles#display-rules), for example to jump to a notes screen when **Important notes on the board** goes above 0. A [Text module](/docs/module-reference#text) can show them too: type `Notes on the board: {notes.count}`, or use `{notes.important}` and `{notes.pinned}`.
 
+## Saved notes
+
+The board clears itself, which is the point of it. Saved is where the keepers go: the drawing of the cat, the note about the first lost tooth. It is the third page of the Notes tab on the phone, and **Settings > Saved notes** in the editor shows the same notes.
+
+**What gets saved**
+
+- **Every drawing made on the wall**, as it is posted, while **Keep every drawing** is on. It is on unless you switch it off, at the top of the Saved page. The first time a hub starts after this was added, the drawings already on the board are copied in too.
+- **Any note you choose.** Open a note on the Board and tap **Keep in Saved**, or use the same button on a note in Gone. The button reads **In Saved** once a copy is there, and **Save again** if you have changed the words since.
+
+A saved note is a copy. Taking the note off the wall, letting it run out or deleting it from the board leaves the copy alone, and the board says so when you delete: "A copy stays in Saved." A saved note also keeps the name of whoever made it, even after that person is removed from the family.
+
+**Looking through them**
+
+Saved shows the notes by month, newest first. Tap one to see it large and step through with the arrows or by swiping. A drawing opens as a real picture, so pressing and holding it on a phone offers to save it to your photos, and **Download picture** saves that one drawing.
+
+**Downloading**
+
+**Download** (under the **···** button on the phone) gives you one zip file with:
+
+- a picture of every drawing, named for the day it was drawn and who drew it, and dated that day so a photo app files it in the right place
+- **Our notes.html**, one page of every note and drawing by month, that opens in any browser and prints well
+
+Choose everything or one year, and the look the drawings are drawn in: **Paper**, **Chalkboard**, **Whiteboard** or **Night**. To download only some, tap **Select**, pick them, and tap **Download**.
+
+**Making room**
+
+Nothing in Saved is ever removed for you. Delete one from its large view, or tap **Select** to delete several. **Clear out older notes** deletes everything saved before a month you pick, and says how many notes that is before it does. **Download them first** saves those notes to your phone or computer and then offers to delete them.
+
+Saved has room for a couple of thousand drawings (40 MB of them). Once it is past half full it says how much room is left, and it warns when it is nearly full. When it is full, new drawings are no longer copied in until you clear some out; the board itself keeps working, and nothing already saved is lost.
+
 ## Who can post
 
 Notes with every choice (up to 500 letters, pinned, important, or kept for good) are written on the family remote or in the editor. Once you [set a password](/docs/remote-control#ask-for-a-password), that means a phone or computer that is signed in. The kids' page at `/chores` cannot post notes.
@@ -168,11 +199,11 @@ Removing a person under **Settings > Family** keeps every note they wrote. Their
 
 ## Notes for a day on the calendar
 
-The Notes tab on the phone has two pages, switched at the top: **Board** is this notes board, and **Calendar** holds day notes, short lines for a day ("Picture day", "No school") that every calendar on the wall shows on that day. Under the Board's write bar, **Something for a day? Put it on the calendar** opens the Calendar page. See [Day notes](/docs/calendars#day-notes).
+The Notes tab on the phone has three pages, switched at the top: **Board** is this notes board, **Saved** is [Saved notes](#saved-notes), and **Calendar** holds day notes, short lines for a day ("Picture day", "No school") that every calendar on the wall shows on that day. Under the Board's write bar, **Something for a day? Put it on the calendar** opens the Calendar page. See [Day notes](/docs/calendars#day-notes).
 
 ## Where the data lives
 
-Notes are kept on the hub, next to lists, chores and meals, and are included in backups. They are not part of the layout, so editing a screen in the editor never touches a note.
+Notes and saved notes are kept on the hub, next to lists, chores and meals, and are included in backups. Restoring a backup adds its saved notes to the ones already on the hub and never removes any. They are not part of the layout, so editing a screen in the editor never touches a note.
 
 ## Next steps
 

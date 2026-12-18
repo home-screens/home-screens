@@ -257,7 +257,7 @@ Each screen can have its own background image. Select a screen tab, deselect any
 Open the **Settings Panel** to configure system-wide options. Pages are grouped under four headers:
 
 - **Screen**: Screen (rotation, appearance, sleep, and alerts) and Location & language
-- **Content**: Weather, Calendar, Family, Meals, On your phone, API keys, Pictures & videos, and Your icons
+- **Content**: Weather, Calendar, Family, Meals, On your phone, API keys, Pictures & videos, Your icons, and Saved notes
 - **Automation**: Profiles, Rules, and Live values (three tabs on one page)
 - **Maintenance**: Security, Network, System & updates, Backups & data, and Status
 
@@ -350,6 +350,10 @@ Everything uploaded to this hub, in one place: upload, sort into folders, move a
 ### Your icons
 
 Pictures your family added to use as icons for meals, chores, rewards, people, routines and screens. Add them here, or with **Add your own** in any icon picker in the editor or on the phone: PNG, JPG, WebP or GIF (moving pictures work too), up to 5 MB each and 300 in all. Before a picture is kept you see it on a light and a dark background, and a very wide or tall one can be cut down with **Crop to a square**. The page shows how much space the icons use and where each one is used. Renaming one is safe; removing one puts everything that used it back to a standard icon. Backups carry them when **Include your icons** is on.
+
+### Saved notes
+
+The notes and drawings your family keeps, by month: the same ones the phone's Saved page shows. Switch **Keep every drawing** on or off, click a note to see it large, download them as pictures and a page you can print, and clear out old ones. While selecting, hold Shift and click to pick everything in between. See [Saved notes](/docs/notes#saved-notes).
 
 ### Security
 

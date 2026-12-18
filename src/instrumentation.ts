@@ -21,6 +21,12 @@ export async function register(): Promise<void> {
     // power cut). Nothing else ever removes them.
     const { sweepStaleTempFiles } = await import('./lib/json-store');
     await sweepStaleTempFiles().catch(() => {});
+    // Saved notes: clear files a crash left unnamed, and once, on the first
+    // start after the update, keep the drawings already on the board. Best
+    // effort, and never in the way of the boot.
+    const { backfillSavedDrawings, sweepSavedNoteFiles } = await import('./lib/saved-notes-data');
+    await sweepSavedNoteFiles().catch(() => {});
+    await backfillSavedDrawings().catch(() => {});
     // Find out now whether anything can be saved, so the editor and phone
     // can say so before the first save fails.
     const { checkStorage, checkDataIsKept } = await import('./lib/storage-health');

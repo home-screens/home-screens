@@ -38,6 +38,7 @@ import {
   resolveAutoBackupSettings,
 } from './auto-backup-policy';
 import { wallClockMinutes } from './timezone';
+import { SAVED_NOTES_INDEX_PATH } from './saved-notes-data';
 import {
   PARTIAL_SUFFIX,
   autoBackupFreeBytes,
@@ -86,9 +87,10 @@ const lock: RunLock = globals[lockKey] ??= { running: false, cover: null };
  */
 async function householdFingerprint(): Promise<string> {
   const root = getDataRoot();
-  const parts = await Promise.all(BACKUP_SECTIONS.map(async (section) => {
+  // Saved notes ride in every bundle beside the sections, so their index counts too.
+  const parts = await Promise.all([...BACKUP_SECTIONS.map((section) => section.path), SAVED_NOTES_INDEX_PATH].map(async (file) => {
     try {
-      const stat = await fs.stat(path.join(root, section.path));
+      const stat = await fs.stat(path.join(root, file));
       return `${stat.ino}:${stat.size}:${stat.mtimeMs}`;
     } catch {
       return '-';
@@ -353,6 +355,9 @@ async function runLocked(reason: RunReason, now: Date): Promise<RunOutcome> {
   return { ran: true, ok: true, state };
 }
 
+/** What a removal that saves a copy first takes away; `notes` is saved notes cleared out. */
+export type RemovalKind = 'person' | 'group' | 'list' | 'notes';
+
 /**
  * A copy this recent, with nothing but removals saved since it was made,
  * already holds what is about to go, so a second removal a moment later does
@@ -384,7 +389,8 @@ async function newestCopyStandsForNow(now: Date): Promise<boolean> {
 }
 
 /**
- * Save one copy on the hub before a person, a group or a list is removed,
+ * Save one copy on the hub before a person, a group or a list is removed
+ * or several saved notes are cleared out,
  * whether or not automatic backups are switched on, so "Removed the wrong
  * one" has a way back, then run `remove`. Settings and family data only: no
  * pictures, and nothing is sent to the storage folder, so the removal does
@@ -409,7 +415,7 @@ async function newestCopyStandsForNow(now: Date): Promise<boolean> {
  * for the thing to go. Throws only what `remove` throws.
  */
 export async function saveCopyBeforeRemoval<T>(
-  what: 'person' | 'group' | 'list',
+  what: RemovalKind,
   remove: () => Promise<T>,
   { now = new Date(), waitMs = REMOVAL_COPY_WAIT_MS }: { now?: Date; waitMs?: number } = {},
 ): Promise<T> {
@@ -423,7 +429,7 @@ export async function saveCopyBeforeRemoval<T>(
   });
 }
 
-async function ensureCopyBeforeRemoval(what: 'person' | 'group' | 'list', now: Date, waitMs: number): Promise<void> {
+async function ensureCopyBeforeRemoval(what: RemovalKind, now: Date, waitMs: number): Promise<void> {
   const giveUpAt = Date.now() + waitMs;
   while (lock.running) {
     if (await newestCopyStandsForNow(now)) return;

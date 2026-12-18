@@ -29,6 +29,9 @@ const ALLOWED: Record<string, string> = {
   // visitor's own browser with none of the app's CSS or bundled fonts loaded.
   // There is no var(--font-*) to reach for, so the platform stack is correct.
   'app/api/plugins/auth/callback/route.ts': 'standalone HTML response, no app stylesheet',
+  // The downloaded notes page: opened from a folder on any computer, years
+  // later. It carries Caveat inside it and names platform faces behind it.
+  'lib/saved-notes-scrapbook.ts': 'standalone downloaded page, carries its own font',
 };
 
 function walk(dir: string, out: string[] = []): string[] {
