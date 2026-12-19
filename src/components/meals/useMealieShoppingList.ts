@@ -9,6 +9,7 @@ import {
   loadMealieShopping,
   mealieClientProblem,
   removeMealieShoppingItem,
+  sendMealieRecipesToList,
   tickMealieShoppingItem,
   type MealFetch,
   type MealieClientProblem,
@@ -76,6 +77,12 @@ export interface MealieShoppingTab {
   /** Resolves true once it is handled (added, already there, or put back); false leaves the words with the caller. */
   add: (text: string) => Promise<boolean>;
   choose: (listId: string) => void;
+  /**
+   * Put recipes' ingredients on the list shown, `times` batches of each (a
+   * week's meals, or one meal's dishes). Says so with Undo, which takes those
+   * batches back off. Resolves true once Mealie took them.
+   */
+  addRecipes: (recipes: readonly { mealId: string; times: number }[]) => Promise<boolean>;
   retry: () => Promise<void>;
 }
 
@@ -379,6 +386,48 @@ export function useMealieShoppingList(
     }
   }, [fetcher, adopt, load, toggle, showAdded, undoAdd]);
 
+  const addRecipes = useCallback(async (recipes: readonly { mealId: string; times: number }[]): Promise<boolean> => {
+    const shown = shownRef.current;
+    if (!shown || recipes.length === 0 || choosingRef.current) return false;
+    showAdded(null);
+    const seq = ++seqRef.current;
+    try {
+      const wire = await sendMealieRecipesToList(fetcher, recipes);
+      if (!mounted.current) return true;
+      adopt(wire, seq, 'write');
+      onSavedRef.current?.();
+      const listName = wire.list?.name ?? shown.name;
+      say({
+        kind: 'recipes',
+        count: recipes.length,
+        list: listName,
+        undo: () => {
+          say(null);
+          const undoSeq = ++seqRef.current;
+          sendMealieRecipesToList(fetcher, recipes, { undo: true }).then(
+            (back) => {
+              if (!mounted.current) return;
+              adopt(back, undoSeq, 'write');
+              say({ kind: 'recipesUndone', list: back.list?.name ?? listName });
+            },
+            (err: unknown) => {
+              if (!mounted.current) return;
+              onErrorRef.current(failureOf(err, 'undo'));
+              void load();
+            },
+          );
+        },
+      });
+      return true;
+    } catch (err) {
+      if (mounted.current) {
+        onErrorRef.current(failureOf(err, 'add'));
+        if (err instanceof MealClientError && err.kind === 'conflict') void load();
+      }
+      return false;
+    }
+  }, [fetcher, adopt, load, say, showAdded]);
+
   const pick = useCallback(function pickList(listId: string, quiet: boolean) {
     const before = answerRef.current?.list;
     if (!before || listId === before.id || choosingRef.current) return;
@@ -438,6 +487,7 @@ export function useMealieShoppingList(
     toggle,
     add,
     choose,
+    addRecipes,
     retry: load,
   };
 }

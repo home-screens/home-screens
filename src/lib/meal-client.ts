@@ -705,6 +705,24 @@ export async function addMealieRecipeToList(fetcher: MealFetch, mealId: string):
   return { wire, listName: wire.list?.name ?? '' };
 }
 
+/**
+ * Put several recipes on the list the family shops from at once, `times`
+ * batches of each (a week's meals), or with `undo` take those batches back
+ * off. A signed-in phone or editor only. Answers the list, read fresh.
+ */
+export async function sendMealieRecipesToList(
+  fetcher: MealFetch,
+  recipes: readonly { mealId: string; times: number }[],
+  { undo = false }: { undo?: boolean } = {},
+): Promise<MealieShoppingAnswer> {
+  const sent = recipes.map((r) => ({ mealId: r.mealId, times: r.times }));
+  return shoppingAnswer(await fetcher(`${SHOPPING_URL}/recipe`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(undo ? { undo: sent } : { recipes: sent }),
+  }), 'save');
+}
+
 // ── Mealie's shopping list ──
 
 const SHOPPING_URL = '/api/mealie/shopping';

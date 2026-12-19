@@ -9,6 +9,7 @@ import {
   removeSavedMeal,
   toggleSavedMealFavorite,
   plannedEntriesOfMeal,
+  planTypedAsMeal,
   restorePlanEntries,
   restoreSavedMeal,
 } from '@/lib/meal-plan-actions';
@@ -62,12 +63,30 @@ export function useMealsLibrary({
   const [searchQuery, setSearchQuery] = useState('');
   const [filterTag, setFilterTag] = useState<LibraryFilter>('all');
 
+  // A meal typed into the plan that the form is saving as a real one: its
+  // words and the days to put the saved meal on in their place.
+  const [typedMeal, setTypedMeal] = useState<{ text: string; dates: string[] } | null>(null);
+
   const openNewMealForm = () => {
+    setTypedMeal(null);
     form.openNew(() => setSaveError(null));
   };
 
   const openEditMealForm = (meal: SavedMeal) => {
+    setTypedMeal(null);
     form.openEdit(meal, () => setSaveError(null));
+  };
+
+  /** Open a saved meal on an empty ingredient row: from the grocery list, to say what it needs. */
+  const openMealIngredients = (meal: SavedMeal) => {
+    setTypedMeal(null);
+    form.openEdit(meal, () => setSaveError(null), { at: 'ingredients' });
+  };
+
+  /** Open the new-meal form for a meal typed into the plan on `dates`; saving puts the saved meal there instead. */
+  const openTypedMealForm = (text: string, dates: string[]) => {
+    setTypedMeal({ text, dates });
+    form.openNew(() => setSaveError(null), { at: 'ingredients', name: text });
   };
 
   const saveMealForm = async () => {
@@ -79,9 +98,16 @@ export function useMealsLibrary({
 
     // Not optimistic: the form stays open until the hub has the meal, and
     // `saveData` adopts the saved library on success.
-    const ok = await saveData((c) => ({ savedMeals: upsertSavedMeal(c.savedMeals, meal) }));
+    const typed = form.editingMeal === 'new' ? typedMeal : null;
+    const ok = await saveData((c) => {
+      const savedMeals = upsertSavedMeal(c.savedMeals, meal);
+      return typed ? { savedMeals, plan: planTypedAsMeal(c.plan, typed.dates, typed.text, meal.id) } : { savedMeals };
+    });
     setSaving(false);
-    if (ok) form.setEditingMeal(null);
+    if (ok) {
+      form.setEditingMeal(null);
+      setTypedMeal(null);
+    }
   };
 
   const deleteMeal = () => {
@@ -136,6 +162,10 @@ export function useMealsLibrary({
     filteredMeals,
     openNewMealForm,
     openEditMealForm,
+    openMealIngredients,
+    openTypedMealForm,
+    /** The typed meal a new-meal form is saving, while that form is open. */
+    typedMeal: form.editingMeal === 'new' ? typedMeal : null,
     saveMealForm,
     deleteMeal,
     toggleFavorite,

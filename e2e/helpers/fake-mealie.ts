@@ -62,6 +62,8 @@ export interface FakeShoppingList {
   name: string;
   createdAt: string;
   items: FakeShoppingItem[];
+  /** Batches of each recipe added whole; a recipe only an item names counts as one. */
+  recipeBatches?: Record<string, number>;
 }
 
 export interface FakeMealie {
@@ -224,9 +226,30 @@ export async function startFakeMealie(entries: FakeEntry[] = defaultFakeEntries(
     listItems: list.items.map((i) => shoppingItem(list, i)),
     labelSettings: [PRODUCE, DAIRY].map((label, position) => ({ position, label })),
     recipeReferences: [...new Set(list.items.flatMap((i) => i.recipeIds ?? []))].map((recipeId) => ({
-      recipeId, recipe: { id: recipeId, name: state.recipes.find((r) => r.id === recipeId)?.name ?? null },
+      recipeId, recipeQuantity: list.recipeBatches?.[recipeId] ?? 1,
+      recipe: { id: recipeId, name: state.recipes.find((r) => r.id === recipeId)?.name ?? null },
     })),
   });
+  /** What a recipe puts on a list: one line per ingredient, in Mealie's own words. */
+  const recipeLines = (recipe: FakeRecipe) => recipe.ingredients ?? ['1 lb ground beef', '2 cans kidney beans', '1 cup rice'];
+  const addRecipe = (list: FakeShoppingList, recipe: FakeRecipe, times: number) => {
+    const had = list.recipeBatches?.[recipe.id] ?? 0;
+    list.recipeBatches = { ...list.recipeBatches, [recipe.id]: had + times };
+    if (had > 0) return;
+    recipeLines(recipe).forEach((note, n) => list.items.push({
+      id: `ffff0001-${recipe.id.slice(0, 4)}-4000-8000-${String(n).padStart(12, '0')}`,
+      checked: false, position: list.items.length, quantity: 0, note, recipeIds: [recipe.id],
+    }));
+  };
+  /** Batches come off; with none left the recipe's own lines go, and nothing else. */
+  const removeRecipe = (list: FakeShoppingList, recipeId: string, times: number) => {
+    const had = list.recipeBatches?.[recipeId] ?? 0;
+    if (had === 0) return;
+    const left = Math.max(0, had - times);
+    const { [recipeId]: _gone, ...rest } = list.recipeBatches ?? {};
+    list.recipeBatches = left > 0 ? { ...rest, [recipeId]: left } : rest;
+    if (left === 0) list.items = list.items.filter((i) => !(i.recipeIds ?? []).includes(recipeId));
+  };
   const findItem = (id: string) => {
     for (const list of state.shoppingLists) {
       const item = list.items.find((i) => i.id === id);
@@ -324,6 +347,25 @@ export async function startFakeMealie(entries: FakeEntry[] = defaultFakeEntries(
       if (listOne && req.method === 'GET') {
         const list = state.shoppingLists.find((l) => l.id === listOne[1]);
         return list ? send(200, fullList(list)) : send(404, { detail: { message: 'Not found.' } });
+      }
+      const listRecipes = /^\/api\/households\/shopping\/lists\/([^/]+)\/recipe$/.exec(path);
+      if (listRecipes && req.method === 'POST') {
+        const list = state.shoppingLists.find((l) => l.id === listRecipes[1]);
+        if (!list) return send(404, { detail: { message: 'Not found.' } });
+        const asked = (body as { recipeId: string; recipeIncrementQuantity?: number }[])
+          .map((r) => ({ recipe: state.recipes.find((x) => x.id === r.recipeId), times: r.recipeIncrementQuantity ?? 1 }));
+        // All or none, as Mealie does it: one recipe it does not have and nothing is added.
+        if (asked.some((a) => !a.recipe)) return send(404, { detail: { message: 'Not found.' } });
+        for (const a of asked) addRecipe(list, a.recipe!, a.times);
+        return send(200, fullList(list));
+      }
+      const listRecipeOff = /^\/api\/households\/shopping\/lists\/([^/]+)\/recipe\/([^/]+)\/delete$/.exec(path);
+      if (listRecipeOff && req.method === 'POST') {
+        const list = state.shoppingLists.find((l) => l.id === listRecipeOff[1]);
+        if (!list) return send(404, { detail: { message: 'Not found.' } });
+        // A recipe no longer on the list is a 200 that changes nothing.
+        removeRecipe(list, listRecipeOff[2], body?.recipeDecrementQuantity ?? 1);
+        return send(200, fullList(list));
       }
       if (path === '/api/households/shopping/items' && req.method === 'POST') {
         const list = state.shoppingLists.find((l) => l.id === body.shoppingListId);

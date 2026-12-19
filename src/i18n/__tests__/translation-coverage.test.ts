@@ -1323,7 +1323,7 @@ describe('registry module labels', () => {
  * than raise it when a new copy appears.
  */
 const REPEATED_SENTENCE_MIN_WORDS = 5;
-const REPEATED_SENTENCE_BASELINE = 59;
+const REPEATED_SENTENCE_BASELINE = 58;
 
 function repeatedSentences(): Map<string, string[]> {
   const entriesByText = new Map<string, Set<string>>();

@@ -17,6 +17,7 @@ import {
 import { courseKindsToAdd, getMealCourseLabelKey, type MealPickTarget } from '@/lib/meal-courses';
 import { mealShownMinutes, mealTagLabel } from '@/lib/meal-dish-rules';
 import { mealHasRecipe } from '@/lib/meal-recipe';
+import { mealShopRecipes } from '@/lib/mealie-week-shop';
 import { guardAfterRowRemoved } from '@/lib/sheet-tap-guard';
 import { useFormattingLocale, useTranslate } from '@/i18n';
 import MealTimeChip from '@/components/meals/MealTimeChip';
@@ -24,6 +25,7 @@ import IconButton from './IconButton';
 import MealThumb from './MealThumb';
 import TallSheet from './TallSheet';
 import RecipeWallButton from './RecipeWallButton';
+import MealShopButton from './MealShopButton';
 import type { WallNotices } from '../hooks/useShowRecipeOnWall';
 import { MealiePausedNotice } from './MealsMealieStatus';
 import { formatShownMinutes } from './meals-shared';
@@ -240,6 +242,8 @@ export default function MealSheet({
           )}
           {/* The main dish's recipe on the wall picked at the top of the remote, as in the Library. */}
           {mealHasRecipe(main) && <RecipeWallButton meal={main} notices={wallNotices} variant="wide" style={{ marginTop: 8 }} />}
+          {/* Mealie does not shop from the plan: this meal's recipes go on the family's list from here. */}
+          {fromMealie && !paused && <MealShopButton key={`${date}|${slot}`} recipes={mealShopRecipes(planned)} style={{ marginTop: 8 }} />}
 
           <div style={{ height: 16 }} />
           <div style={SECTION}>

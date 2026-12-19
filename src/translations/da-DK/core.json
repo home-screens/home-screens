@@ -764,7 +764,12 @@
         "one": "1 mere",
         "other": "{count} mere"
       },
-      "listGone": "Den liste findes ikke længere i Mealie."
+      "listGone": "Den liste findes ikke længere i Mealie.",
+      "recipes": {
+        "one": "1 måltid står på {list}.",
+        "other": "{count} måltider står på {list}."
+      },
+      "recipesUndone": "Taget af {list} igen."
     },
     "suggest": {
       "allPlanned": "Alle aftensmåltider i denne uge er allerede planlagt.",

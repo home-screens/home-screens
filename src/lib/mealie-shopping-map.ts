@@ -1,4 +1,5 @@
 import type { ShoppingItem, ShoppingList, ShoppingListSummary } from './shopping-list';
+import { mealieMealId } from './mealie-map';
 
 /**
  * A Mealie shopping list as the Grocery tab draws it. Pure, and tested
@@ -35,7 +36,7 @@ export interface MealieShoppingListRaw {
   /** The list's own order of labels. */
   labelSettings?: { position: number; label: MealieShoppingLabel }[] | null;
   /** The recipes added to the list, with their names. */
-  recipeReferences?: { recipeId: string; recipe?: { name?: string | null } | null }[] | null;
+  recipeReferences?: { recipeId: string; recipeQuantity?: number | null; recipe?: { name?: string | null } | null }[] | null;
 }
 
 /**
@@ -129,7 +130,11 @@ export function mapMealieShoppingList(raw: MealieShoppingListRaw, knownRecipes?:
   }
   const rank = (key: string) => (key === '' ? -Infinity : labelOrder.get(key) ?? Number.MAX_SAFE_INTEGER);
   const ordered = [...groups.entries()].sort(([a, ga], [b, gb]) => rank(a) - rank(b) || (ga.label ?? '').localeCompare(gb.label ?? ''));
-  return { id: raw.id, name: raw.name, groups: ordered.map(([, g]) => g) };
+  // Mealie itself drops a recipe from these once all its lines are ticked.
+  const recipeBatches = (raw.recipeReferences ?? [])
+    .filter((ref) => typeof ref?.recipeId === 'string' && ref.recipeId)
+    .map((ref) => ({ mealId: mealieMealId(ref.recipeId), times: Number(ref.recipeQuantity) > 0 ? Number(ref.recipeQuantity) : 1 }));
+  return { id: raw.id, name: raw.name, groups: ordered.map(([, g]) => g), ...(recipeBatches.length ? { recipeBatches } : {}) };
 }
 
 export function mealieListSummary(raw: MealieShoppingListRaw): ShoppingListSummary {

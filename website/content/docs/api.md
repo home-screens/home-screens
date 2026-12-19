@@ -1042,6 +1042,8 @@ Puts a typed item on a list, the way Mealie's own box does. Body `{ "list": "<id
 
 Puts a Mealie recipe's ingredients on the list the family shops from, the way Mealie's own "Add to list" does. Body `{ "mealId": "mealie:<recipe id>" }`. Answers like `GET`, with the list read fresh. Only while the plan lives in Mealie. Display access without a session (a display that has been let in, or the display key) works while some Meal Planner module has **Plan meals on the wall** on; `403` with `"code": "meals.wallPlanOff"` otherwise.
 
+With a session, the body can instead name several recipes at once, each with how many batches to shop for: `{ "recipes": [{ "mealId": "mealie:<recipe id>", "times": 2 }] }` (up to 40 recipes; `times` is 1 when left out and at most 20). They go on together or not at all. `{ "undo": [{ "mealId": "mealie:<recipe id>", "times": 2 }] }` takes those batches back off; items the family typed or ticked stay. Both need a session: display access answers `403`.
+
 ### PATCH /api/mealie/shopping/items/:itemId
 
 Ticks an item or puts it back. Body `{ "checked": true }`; nothing else can change. One-way: **Response** `{ "changed": false }` when it was already that way. `404` with `"reason": "gone"` when the item is no longer in Mealie. A session may tick on any of the household's lists. Display access without a session (a display that has been let in, or the display key) may tick only on the list the family shops from; an item on another list answers `404` the same way.

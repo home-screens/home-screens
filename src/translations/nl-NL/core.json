@@ -764,7 +764,12 @@
         "one": "nog 1",
         "other": "nog {count}"
       },
-      "listGone": "Die lijst staat niet meer in Mealie."
+      "listGone": "Die lijst staat niet meer in Mealie.",
+      "recipes": {
+        "one": "1 maaltijd staat op {list}.",
+        "other": "{count} maaltijden staan op {list}."
+      },
+      "recipesUndone": "Weer van {list} gehaald."
     },
     "suggest": {
       "allPlanned": "Elk avondeten van deze week is al gepland.",

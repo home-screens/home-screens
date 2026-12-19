@@ -1,8 +1,11 @@
 'use client';
 
-import { useCallback, useRef, useState, type CSSProperties } from 'react';
+import { useCallback, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { ChevronRight, ExternalLink, ShoppingCart } from 'lucide-react';
+import type { PlannedMeal, SavedMeal } from '@/types/config';
 import { editorFetch } from '@/lib/editor-fetch';
+import { weekRecipesToShop } from '@/lib/mealie-week-shop';
+import type { WeekMeal } from '@/lib/meal-week-meals';
 import { shortNameList } from '@/lib/grocery-utils';
 import {
   mealieShoppingAddedWords,
@@ -23,9 +26,10 @@ import { RetryButton } from './RetryButton';
 import EmptyState from './EmptyState';
 import TickRow from './TickRow';
 import SquareAddButton, { SQUARE_ADD_SIZE } from './SquareAddButton';
+import MealieWeekShopSheet from './MealieWeekShopSheet';
 import { openOutside } from './meals-shared';
 import { shareOrCopyText } from './share-text';
-import { REMOTE_ACCENT, REMOTE_ON_ACCENT, chipCountStyle, toggleChipStyle } from './remote-styles';
+import { REMOTE_ACCENT, REMOTE_ACCENT_INK, REMOTE_ON_ACCENT, chipCountStyle, toggleChipStyle } from './remote-styles';
 
 /** Warning words: the theme's amber ink, deeper in the light theme so it reads on near-white. */
 const WARN_INK = 'var(--hs-warning-ink)';
@@ -40,13 +44,20 @@ const lineButton: CSSProperties = {
  * shopping list, grouped by the labels they set up there, tickable, with a
  * box to add to it. Ticks and new items land in Mealie. A Mealie list is not
  * tied to a week, so the tab shows no week arrows.
+ *
+ * Mealie does not build the list from the plan, so a row under the box offers
+ * this week's planned recipes: a review sheet, then their ingredients go on
+ * the list shown.
  */
 export default function MealsMealieGroceryView({
   baseUrl: planBaseUrl,
   todayISO,
+  week,
   onError,
   onErrorResolved,
 }: {
+  /** This week's plan, its meals with no day chosen, and every dish they name: what "This week's meals" offers. */
+  week: { plan: readonly PlannedMeal[]; weekMeals: readonly WeekMeal[]; meals: readonly SavedMeal[] };
   /** Mealie's address from the plan, for Open Mealie before the list has answered. */
   baseUrl: string | undefined;
   todayISO: string;
@@ -93,6 +104,11 @@ export default function MealsMealieGroceryView({
   const copyTime = useCopyTime(shopping.stale ? shopping.fetchedAt : null, useHomeCopyClock(todayISO));
   const { draft, setDraft, canAdd, submit } = useShoppingAddBox(shopping);
   const [cartOpen, setCartOpen] = useState(false);
+  const [reviewing, setReviewing] = useState(false);
+  const weekShop = useMemo(
+    () => weekRecipesToShop(week.plan, week.weekMeals, week.meals, shopping.list),
+    [week.plan, week.weekMeals, week.meals, shopping.list],
+  );
   const [shared, setShared] = useState(false);
 
   const list = shopping.list;
@@ -186,7 +202,8 @@ export default function MealsMealieGroceryView({
   const headings = groups.length > 1;
   const added = shopping.justAdded;
   const notice = shopping.notice;
-  const lineWords = ({ key, vars }: { key: string; vars: Record<string, string> }) => tCore(`mealie.grocery.${key}`, vars);
+  const lineWords = ({ key, vars }: { key: string; vars: Record<string, string | number> }) => tCore(`mealie.grocery.${key}`, vars);
+  const notOnList = weekShop.recipes.filter((r) => r.onList === 0).length;
 
   const itemRow = (item: ShoppingItem) => {
     const detail = [item.note, item.recipes.length ? forRecipes(item.recipes) : ''].filter(Boolean).join(' · ');
@@ -237,7 +254,7 @@ export default function MealsMealieGroceryView({
         {notice && (
           <>
             <span style={{ minWidth: 0 }}>{lineWords(mealieShoppingNoticeWords(notice))}</span>
-            {notice.kind === 'picked' && (
+            {'undo' in notice && (
               <button type="button" onClick={notice.undo} className="press-scale-sm" style={lineButton}>{tCore('mealie.grocery.undo')}</button>
             )}
           </>
@@ -278,6 +295,32 @@ export default function MealsMealieGroceryView({
             </>
           )}
         </div>
+
+        {weekShop.recipes.length > 0 && (
+          <button
+            type="button"
+            data-testid="mealie-grocery-week"
+            onClick={() => setReviewing(true)}
+            disabled={busy}
+            className="press-scale-sm"
+            style={{
+              display: 'flex', alignItems: 'center', gap: 10, width: '100%', minHeight: 56, padding: '8px 12px', margin: '0 0 12px',
+              borderRadius: 12, border: '1px solid var(--hs-border-strong)', background: 'var(--hs-bg-panel)', color: 'inherit',
+              textAlign: 'left', fontFamily: 'inherit', cursor: 'pointer',
+            }}
+          >
+            <span style={{ flex: 1, minWidth: 0 }}>
+              <span style={{ display: 'block', fontSize: 14, fontWeight: 500, color: 'var(--hs-text-body)' }}>{t('mealie.weekShop.rowTitle')}</span>
+              <span style={{ display: 'block', marginTop: 1, fontSize: 12, lineHeight: 1.35, color: 'var(--hs-text-faint)' }}>
+                {notOnList > 0 ? t('mealie.weekShop.rowSome', { count: notOnList }) : t('mealie.weekShop.rowAll')}
+              </span>
+            </span>
+            <span style={{ flex: 'none', display: 'inline-flex', alignItems: 'center', gap: 2, fontSize: 13, fontWeight: 600, color: notOnList > 0 ? REMOTE_ACCENT_INK : 'var(--hs-text-muted)', whiteSpace: 'nowrap' }}>
+              {t(notOnList > 0 ? 'mealie.weekShop.rowAdd' : 'mealie.weekShop.rowLook')}
+              <ChevronRight size={15} aria-hidden="true" />
+            </span>
+          </button>
+        )}
 
         {total === 0 ? (
           <EmptyState
@@ -385,6 +428,16 @@ export default function MealsMealieGroceryView({
           </>
         )}
       </div>
+
+      {reviewing && (
+        <MealieWeekShopSheet
+          recipes={weekShop.recipes}
+          typed={weekShop.typed}
+          listName={list.name}
+          onAdd={shopping.addRecipes}
+          onClose={() => setReviewing(false)}
+        />
+      )}
     </div>
   );
 }

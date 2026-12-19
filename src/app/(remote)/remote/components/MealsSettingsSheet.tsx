@@ -5,11 +5,13 @@
  *
  * Exposes the *planning* settings that all meal modules share: where the
  * plan lives (Home Screens or Mealie), which slots are enabled, which day
- * starts the week, and optional default serving times per slot. Display-styling settings (view, density, accent color, etc.)
+ * starts the week, which list the other things to buy go on, and optional default serving times per slot. Display-styling settings (view, density, accent color, etc.)
  * stay in the editor; this sheet is purely about meal management.
  */
 
 import type { MealSettings, TimeFormat } from '@/types/config';
+import type { TodoList } from '@/types/todos';
+import { setGroceryExtrasList } from '@/lib/meal-settings';
 import { resolveMealTimeFormat } from '@/lib/meal-constants';
 import { useTranslate } from '@/i18n';
 import { useMealsSettingsDraft } from '../hooks/useMealsSettingsDraft';
@@ -18,6 +20,7 @@ import MealsSettingsWeekStartSection from './MealsSettingsWeekStartSection';
 import MealsSettingsTimeFormatSection from './MealsSettingsTimeFormatSection';
 import MealsSettingsDefaultTimesSection from './MealsSettingsDefaultTimesSection';
 import MealsSettingsPlanSourceSection from './MealsSettingsPlanSourceSection';
+import MealsSettingsExtrasSection from './MealsSettingsExtrasSection';
 import PrimaryButton from './PrimaryButton';
 import TallSheet from './TallSheet';
 
@@ -27,18 +30,22 @@ interface MealsSettingsSheetProps {
   globalTimeFormat: TimeFormat;
   /** Mealie's address and key are saved, so the plan can be switched to it. */
   mealieConnected: boolean;
+  /** The family's lists, for "Other things to buy"; none yet, or still loading, leaves the choice out. */
+  lists?: TodoList[] | null;
+  /** Open with "Other things to buy" in view (from the grocery list's "Pick a list"). */
+  openAt?: 'extras';
   /** Returns true on success, false on failure. Caller is responsible for
    *  reverting state on failure; the sheet stays open so the user can retry. */
   onSave: (next: MealSettings) => Promise<boolean>;
   onClose: () => void;
 }
 
-export default function MealsSettingsSheet({ settings, globalTimeFormat, mealieConnected, onSave, onClose }: MealsSettingsSheetProps) {
+export default function MealsSettingsSheet({ settings, globalTimeFormat, mealieConnected, lists, openAt, onSave, onClose }: MealsSettingsSheetProps) {
   const t = useTranslate('remote');
   const tCore = useTranslate('core');
 
   const {
-    draft, toggleSlot, setDefaultTime, setWeekStartDay, setTimeFormat, setPlanSource,
+    draft, setDraft, toggleSlot, setDefaultTime, setWeekStartDay, setTimeFormat, setPlanSource,
     saving, saveError, handleSave,
   } = useMealsSettingsDraft(settings, onSave, onClose);
 
@@ -61,6 +68,16 @@ export default function MealsSettingsSheet({ settings, globalTimeFormat, mealieC
           weekStartDay={draft.weekStartDay}
           onChange={setWeekStartDay}
         />
+
+        {/* While the plan is kept in Mealie, the Mealie list is the only list. */}
+        {draft.planSource !== 'mealie' && lists && lists.length > 0 && (
+          <MealsSettingsExtrasSection
+            lists={lists}
+            listId={draft.groceryExtrasListId}
+            onChange={(listId) => setDraft(setGroceryExtrasList(draft, listId))}
+            inView={openAt === 'extras'}
+          />
+        )}
 
         <MealsSettingsTimeFormatSection
           timeFormat={draft.timeFormat}

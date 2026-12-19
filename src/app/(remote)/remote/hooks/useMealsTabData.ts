@@ -5,7 +5,7 @@ import type { MealSettings, SavedMeal } from '@/types/config';
 import { groceryWeekKey } from '@/lib/grocery-checks';
 import { canEditMergedPlan, mealieRangeWanted, mealieStatus, mealieWeekHeld } from '@/lib/meal-sources';
 import { weekMealsFor } from '@/lib/meal-week-meals';
-import { currentMealSlot } from '@/lib/meal-constants';
+import { currentMealSlot, filterPlanToWeek, fromISODate, getWeekRange } from '@/lib/meal-constants';
 import type { MealPickTarget } from '@/lib/meal-courses';
 import { usePickedMeals } from '@/components/meals/usePickedMeals';
 import { useMealsData } from './useMealsData';
@@ -129,6 +129,18 @@ export function useMealsTabData(keptWeek: string | null = null) {
     [weekMealsRaw, shownWeek.start, shownWeek.end, meals, settings.enabledSlots],
   );
 
+  // This week's plan and its meals with no day chosen, whatever week the tab
+  // is paged to: what the Mealie grocery list offers to shop for.
+  const today = weekNav.todayISO;
+  const thisWeek = useMemo(() => {
+    const { start, end } = getWeekRange(fromISODate(today), settings.weekStartDay);
+    return {
+      plan: source === 'mealie' ? filterPlanToWeek(plan, start, end) : [],
+      weekMeals: (weekMealsRaw ?? []).filter((m) => m.start <= end && m.end >= start),
+      meals,
+    };
+  }, [today, settings.weekStartDay, source, plan, weekMealsRaw, meals]);
+
   const planActions = useMealsPlanActions({
     savedMeals: meals,
     plan,
@@ -225,6 +237,8 @@ export function useMealsTabData(keptWeek: string | null = null) {
     /** The week shown's meals with no day chosen (Mealie only), ready to list. */
     weekMeals,
     week: planActions.week,
+    /** This week's plan in Mealie, for the grocery list's "This week's meals". */
+    thisWeek,
     settings,
     globalTimeFormat,
     loading,
@@ -269,12 +283,16 @@ export function useMealsTabData(keptWeek: string | null = null) {
     filteredMeals: library.filteredMeals,
     openNewMealForm: library.openNewMealForm,
     openEditMealForm: library.openEditMealForm,
+    openMealIngredients: library.openMealIngredients,
+    openTypedMealForm: library.openTypedMealForm,
+    typedMeal: library.typedMeal,
     saveMealForm: library.saveMealForm,
     deleteMeal: library.deleteMeal,
     toggleFavorite: library.toggleFavorite,
     groceryList: grocery.groceryList,
     groceryStats: grocery.groceryStats,
     groceryWithoutIngredients: grocery.withoutIngredients,
+    groceryTyped: grocery.typed,
     toggleGroceryItem: toggleViewedGroceryItem,
     confirmAction,
     setConfirmAction,

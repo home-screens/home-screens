@@ -41,6 +41,12 @@ export interface ShoppingList {
   name: string;
   /** In the list's own label order, items with no label first, as Mealie shows them. */
   groups: ShoppingGroup[];
+  /**
+   * The recipes the list is shopping for right now, as saved-meal ids, and how
+   * many batches of each. A recipe whose every line is ticked off is no longer
+   * one, so next week's tacos can go on again.
+   */
+  recipeBatches?: { mealId: string; times: number }[];
 }
 
 /** One of the household's lists, for choosing between them. */
@@ -265,7 +271,11 @@ export type MealieShoppingNotice =
   /** Somebody picked `list` on another device. */
   | { kind: 'moved'; list: string }
   /** `from` was deleted in Mealie, so the tab shows `list` now. */
-  | { kind: 'gone'; from: string; list: string };
+  | { kind: 'gone'; from: string; list: string }
+  /** `count` meals' ingredients just went on `list`; Undo takes them back off. */
+  | { kind: 'recipes'; count: number; list: string; undo: () => void }
+  /** Those ingredients were taken back off `list`. */
+  | { kind: 'recipesUndone'; list: string };
 
 /** What the last add did, said under the box. */
 export interface MealieShoppingAdded {
@@ -320,8 +330,8 @@ export function mealieShoppingAddedWords(added: MealieShoppingAdded): { key: str
 }
 
 /** The line under the list chooser, and what fills it in. */
-export function mealieShoppingNoticeWords(notice: MealieShoppingNotice): { key: string; vars: Record<string, string> } {
-  return notice.kind === 'gone'
-    ? { key: 'gone', vars: { from: notice.from, list: notice.list } }
-    : { key: notice.kind, vars: { list: notice.list } };
+export function mealieShoppingNoticeWords(notice: MealieShoppingNotice): { key: string; vars: Record<string, string | number> } {
+  if (notice.kind === 'gone') return { key: 'gone', vars: { from: notice.from, list: notice.list } };
+  if (notice.kind === 'recipes') return { key: 'recipes', vars: { count: notice.count, list: notice.list } };
+  return { key: notice.kind, vars: { list: notice.list } };
 }

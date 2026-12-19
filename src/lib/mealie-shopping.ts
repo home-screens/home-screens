@@ -306,20 +306,50 @@ export async function addMealieShoppingItem(listId: string, text: string): Promi
   return typeof made === 'string' ? { outcome: 'added', item: made } : { outcome: 'merged', item: null };
 }
 
+/** A recipe and how many batches of it to shop for (2 is a double batch). */
+export interface MealieRecipeBatches {
+  recipeId: string;
+  times: number;
+}
+
 /**
- * Put a recipe's ingredients on a list, as Mealie's own "Add to list" does:
- * one batch, every ingredient, merged into lines already there. Mealie keeps
- * which recipe each line is for, so the list still says so.
+ * Put recipes' ingredients on a list, as Mealie's own "Add to list" does:
+ * every ingredient, `times` batches of it, merged into lines already there.
+ * Mealie keeps which recipe each line is for, so the list still says so. One
+ * call for all of them, so a week's meals go on together or not at all.
  */
-export async function addMealieRecipeToShopping(listId: string, recipeId: string): Promise<void> {
+export async function addMealieRecipesToShopping(listId: string, recipes: readonly MealieRecipeBatches[]): Promise<void> {
+  if (recipes.length === 0) return;
   const cfg = await requireMealieConfig();
   // Asked first, as for a typed item: Mealie answers a list it no longer has with a bare 500.
   if (!(await findList(cfg, listId))) throw new MealieShoppingGoneError('list');
   try {
-    await mealieJson(`/api/households/shopping/lists/${encodeURIComponent(listId)}/recipe/${encodeURIComponent(recipeId)}`, {
+    await mealieJson(`/api/households/shopping/lists/${encodeURIComponent(listId)}/recipe`, {
       method: 'POST',
-      json: { recipeIncrementQuantity: 1 },
+      json: recipes.map((r) => ({ recipeId: r.recipeId, recipeIncrementQuantity: r.times })),
     }, cfg);
+  } finally {
+    clearMealieShoppingCache();
+  }
+}
+
+/**
+ * Take recipes back off a list, for Undo right after adding them: `times`
+ * batches of each come off its lines, and a line left needing nothing goes.
+ * Lines the family typed or ticked are not touched. A recipe no longer on the
+ * list is left alone.
+ */
+export async function removeMealieRecipesFromShopping(listId: string, recipes: readonly MealieRecipeBatches[]): Promise<void> {
+  if (recipes.length === 0) return;
+  const cfg = await requireMealieConfig();
+  if (!(await findList(cfg, listId))) throw new MealieShoppingGoneError('list');
+  try {
+    for (const r of recipes) {
+      await mealieJson(`/api/households/shopping/lists/${encodeURIComponent(listId)}/recipe/${encodeURIComponent(r.recipeId)}/delete`, {
+        method: 'POST',
+        json: { recipeDecrementQuantity: r.times },
+      }, cfg);
+    }
   } finally {
     clearMealieShoppingCache();
   }

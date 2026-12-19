@@ -109,6 +109,9 @@ async function openGrocery(page: Page) {
   await page.getByRole('tab', { name: 'Grocery', exact: true }).click();
 }
 
+/** The ids the Groceries list starts with, in order. */
+const defaultFakeShoppingListsIds = () => ['dddd0001-0000-4000-8000-000000000001', 'dddd0001-0000-4000-8000-000000000002', 'dddd0001-0000-4000-8000-000000000003', 'dddd0001-0000-4000-8000-000000000004'];
+
 const groceryItem = (page: Page, text: string) => page.getByTestId('mealie-grocery-item').filter({ hasText: text });
 
 test("the Grocery tab is Mealie's list: a tick lands in Mealie with the item whole, and ticked items fold away", async ({ page, request }) => {
@@ -166,6 +169,75 @@ test('adding to the list, and picking another list for everyone, voice included'
   const res = await request.post('/api/meals/grocery', { data: { item: 'coffee beans', direction: 'check' } });
   expect(await res.json()).toEqual({ changed: true, matched: 1, source: 'mealie' });
   expect(mealie.shoppingLists.find((l) => l.id === FAKE_COSTCO_ID)!.items[0]).toMatchObject({ note: 'Coffee beans', checked: true });
+});
+
+test("this week's meals go on the list from one review, and Undo takes them back off and leaves the rest", async ({ page, request }) => {
+  // Today only, so the week holds the same meals whichever day the run falls on.
+  const today = defaultFakeEntries().filter((e) => e.date === localDate(0));
+  mealie = await startFakeMealie(today);
+  await connectFakeMealie(request, mealie);
+  await openGrocery(page);
+  const groceries = () => mealie!.shoppingLists.find((l) => l.id === FAKE_GROCERIES_ID)!;
+  const id = (slug: string) => FAKE_RECIPES.find((r) => r.slug === slug)!.id;
+
+  // The chili's onions are on the list already; pancakes, cornbread and crumble are not.
+  const row = page.getByTestId('mealie-grocery-week');
+  await expect(row).toContainText('3 planned recipes are not on this list yet');
+  await row.click();
+  const sheet = page.getByTestId('week-shop-sheet');
+  const recipe = (name: string) => sheet.getByTestId('week-shop-recipe').filter({ hasText: name });
+  await expect(sheet.getByTestId('week-shop-recipe')).toHaveCount(4);
+  await expect(recipe('Blueberry Pancakes').getByRole('checkbox')).toBeChecked();
+  await expect(recipe('Harvest Chili').getByRole('checkbox')).not.toBeChecked();
+  // A typed meal has no recipe, and the sheet says so by name.
+  await expect(sheet.getByTestId('week-shop-typed')).toContainText('School lunch');
+
+  // Two batches of pancakes, and no crumble this week.
+  await recipe('Blueberry Pancakes').getByRole('button', { name: 'One more of Blueberry Pancakes' }).click();
+  await recipe('Apple Crumble').getByRole('checkbox').click();
+  await sheet.getByRole('button', { name: 'Add 2 meals to Groceries' }).click();
+
+  await expect.poll(() => groceries().recipeBatches).toEqual({ [id('blueberry-pancakes')]: 2, [id('skillet-cornbread')]: 1 });
+  const notice = page.getByTestId('mealie-grocery-notice');
+  await expect(notice).toContainText('2 meals are on Groceries.');
+  await expect(groceryItem(page, '2 cans kidney beans').first()).toContainText(/for (Blueberry Pancakes|Skillet Cornbread)/);
+  await expect(row).toContainText('1 planned recipe is not on this list yet');
+
+  await notice.getByRole('button', { name: 'Undo' }).click();
+  await expect.poll(() => groceries().recipeBatches).toEqual({});
+  await expect(notice).toContainText('Taken back off Groceries.');
+  // What was there before is still there: the chili's onions and the typed towels.
+  expect(groceries().items.map((i) => i.id)).toEqual(defaultFakeShoppingListsIds());
+  await expect(groceryItem(page, 'Paper towels')).toBeVisible();
+  await expect(row).toContainText('3 planned recipes are not on this list yet');
+});
+
+test("a meal's sheet puts its ingredients on the list, with Undo, and says when they are already there", async ({ page, request }) => {
+  mealie = await startFakeMealie(defaultFakeEntries().filter((e) => e.date === localDate(0)));
+  await connectFakeMealie(request, mealie);
+  await page.goto('/remote');
+  await openMeals(page);
+  const groceries = () => mealie!.shoppingLists.find((l) => l.id === FAKE_GROCERIES_ID)!;
+  const pancakes = FAKE_RECIPES.find((r) => r.slug === 'blueberry-pancakes')!.id;
+
+  await page.getByText('Blueberry Pancakes').first().click();
+  await page.getByTestId('meal-shop-add').click();
+  await expect(page.getByTestId('meal-shop-added')).toContainText('The ingredients are on Groceries.');
+  expect(groceries().recipeBatches).toEqual({ [pancakes]: 1 });
+
+  await page.getByTestId('meal-shop-added').getByRole('button', { name: 'Undo' }).click();
+  await expect.poll(() => groceries().recipeBatches).toEqual({});
+  await expect(page.getByTestId('meal-shop-add')).toBeVisible();
+
+  // Added again and left: the next time the sheet opens it says so and offers one more batch.
+  await page.getByTestId('meal-shop-add').click();
+  await expect(page.getByTestId('meal-shop-added')).toBeVisible();
+  await page.reload();
+  await openMeals(page);
+  await page.getByText('Blueberry Pancakes').first().click();
+  await expect(page.getByTestId('meal-shop-on-list')).toContainText('Its ingredients are on Groceries.');
+  await page.getByTestId('meal-shop-on-list').getByRole('button', { name: 'Add again' }).click();
+  await expect.poll(() => groceries().recipeBatches).toEqual({ [pancakes]: 2 });
 });
 
 test("a tick Mealie doesn't take springs back and says why", async ({ page, request }) => {

@@ -5,6 +5,12 @@ import type { SavedMeal, MealIngredient } from '@/types/config';
 import { uuid } from '@/lib/uuid';
 import { buildSavedMeal, mealFormFields } from '@/lib/meal-dish-rules';
 
+/** Where the meal form opens: on the name (the default) or on a new ingredient row, and a new meal's name. */
+export interface MealFormStart {
+  at?: 'name' | 'ingredients';
+  name?: string;
+}
+
 export function useMealForm() {
   const [editingMeal, setEditingMeal] = useState<SavedMeal | 'new' | null>(null);
   const [formName, setFormName] = useState('');
@@ -21,10 +27,25 @@ export function useMealForm() {
   // What kind of dish it is: "Add a side" lists the sides first.
   const [formCategory, setFormCategory] = useState<NonNullable<SavedMeal['category']>>('main');
   const nameInputRef = useRef<HTMLInputElement>(null);
+  // The ingredient row the form opens on, when it was opened to say what a
+  // meal needs (from the grocery list) rather than to name it.
+  const [focusRow, setFocusRow] = useState<number | null>(null);
 
-  /** Fill the form from a saved meal, or with a new meal's values (`null`); the defaults are `mealFormFields`'. */
-  const fill = (meal: SavedMeal | null) => {
+  /**
+   * Fill the form from a saved meal, or with a new meal's values (`null`); the
+   * defaults are `mealFormFields`'. `start.at: 'ingredients'` opens it on an
+   * empty ingredient row, and `start.name` names a new meal.
+   */
+  const fill = (meal: SavedMeal | null, start?: MealFormStart) => {
     const fields = mealFormFields(meal);
+    if (start?.at === 'ingredients') {
+      const last = fields.ingredients[fields.ingredients.length - 1];
+      if (!last || last.name.trim()) fields.ingredients = [...fields.ingredients, { name: '', amount: '' }];
+      setFocusRow(fields.ingredients.length - 1);
+    } else {
+      setFocusRow(null);
+    }
+    if (start?.name) fields.name = start.name;
     setFormName(fields.name);
     setFormEmoji(fields.emoji);
     setFormPrepTime(fields.prepTime ?? '');
@@ -39,18 +60,18 @@ export function useMealForm() {
     setFormCategory(fields.kind);
   };
 
-  const openNew = (clearError: () => void) => {
-    fill(null);
+  const openNew = (clearError: () => void, start?: MealFormStart) => {
+    fill(null, start);
     clearError();
     setEditingMeal('new');
-    setTimeout(() => nameInputRef.current?.focus(), 350);
+    if (start?.at !== 'ingredients') setTimeout(() => nameInputRef.current?.focus(), 350);
   };
 
-  const openEdit = (meal: SavedMeal, clearError: () => void) => {
-    fill(meal);
+  const openEdit = (meal: SavedMeal, clearError: () => void, start?: MealFormStart) => {
+    fill(meal, start);
     clearError();
     setEditingMeal(meal);
-    setTimeout(() => nameInputRef.current?.focus(), 350);
+    if (start?.at !== 'ingredients') setTimeout(() => nameInputRef.current?.focus(), 350);
   };
 
   /** The meal the form saves; null while it has no name. */
@@ -92,6 +113,7 @@ export function useMealForm() {
     formFavorite,
     setFormFavorite,
     nameInputRef,
+    focusRow,
     openNew,
     openEdit,
     buildMealData,

@@ -1,6 +1,7 @@
 import type { SavedMeal, PlannedMeal, MealSlotType } from '@/types/config';
 import { replaceWeekInPlan, copyWeekEntries } from './meal-constants';
 import { generateRandomPlan } from './meal-shuffle';
+import { typedMealKey } from './grocery-utils';
 import { addPlanCourse, planEntryHasContent, setPlanCourse, type MealPick, type MealPickTarget } from './meal-courses';
 
 /**
@@ -264,6 +265,38 @@ export function copyPlanWeek(
   const restamped = copyWeekEntries(plan, fromDates, toDates);
   if (restamped.length === 0) return plan;
   return replaceWeekInPlan(plan, toDates, restamped);
+}
+
+/**
+ * Make a meal that was typed into the plan a saved one: wherever those words
+ * stand on `dates`, as a main dish or as a course, the saved meal stands
+ * instead, so its ingredients reach the grocery list. The rest of each entry
+ * (its time, its other dishes) is kept.
+ */
+export function planTypedAsMeal(
+  plan: PlannedMeal[],
+  dates: readonly string[],
+  text: string,
+  mealId: string,
+): PlannedMeal[] {
+  const key = typedMealKey(text);
+  const typed = (words: string | undefined, id: string | undefined) => !id && typeof words === 'string' && typedMealKey(words) === key;
+  let changed = false;
+  const next = plan.map((entry) => {
+    if (!dates.includes(entry.date)) return entry;
+    const main = typed(entry.customText, entry.mealId);
+    const courses = entry.courses?.some((c) => typed(c.customText, c.mealId));
+    if (!main && !courses) return entry;
+    changed = true;
+    const out: PlannedMeal = { ...entry };
+    if (main) {
+      out.mealId = mealId;
+      delete out.customText;
+    }
+    if (courses) out.courses = entry.courses!.map((c) => (typed(c.customText, c.mealId) ? { kind: c.kind, mealId } : c));
+    return out;
+  });
+  return changed ? next : plan;
 }
 
 /** Add a meal to the library, or replace the one that already has its id. */

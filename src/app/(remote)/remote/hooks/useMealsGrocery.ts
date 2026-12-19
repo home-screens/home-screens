@@ -18,14 +18,14 @@ interface MealsGroceryParams {
 /**
  * The grocery list derived from the viewed week's plan and ticks, plus its
  * checked/total counts and the planned meals that add nothing to it because
- * they have no ingredients yet. Purely derived: the checkbox writes go through
+ * they have no ingredients yet or were typed straight in. Purely derived: the checkbox writes go through
  * `useMealsData`.
  */
 export function useMealsGrocery({ weekPlan, savedMeals, groceryChecked, week }: MealsGroceryParams) {
   const weekChecked = groceryChecksForWeek(groceryChecked, week);
-  const { list, counts, withoutIngredients } = useMemo(
+  const { list, counts, withoutIngredients, typed } = useMemo(
     () => weekGroceryList(weekPlan, savedMeals, weekChecked),
     [weekPlan, savedMeals, weekChecked],
   );
-  return { groceryList: list, groceryStats: counts, withoutIngredients };
+  return { groceryList: list, groceryStats: counts, withoutIngredients, typed };
 }

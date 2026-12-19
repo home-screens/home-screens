@@ -764,7 +764,12 @@
         "one": "1 more",
         "other": "{count} more"
       },
-      "listGone": "That list isn't in Mealie any more."
+      "listGone": "That list isn't in Mealie any more.",
+      "recipes": {
+        "one": "1 meal is on {list}.",
+        "other": "{count} meals are on {list}."
+      },
+      "recipesUndone": "Taken back off {list}."
     },
     "suggest": {
       "allPlanned": "Every dinner this week is already planned.",

@@ -272,7 +272,6 @@ export const DEAD_EXPORT_BASELINE: readonly string[] = [
   'src/lib/meal-recipe.ts#splitStepLead',
   'src/lib/mealie-map.ts#mealieEntryExtra',
   'src/lib/mealie-map.ts#mealieIngredientText',
-  'src/lib/mealie-map.ts#mealieMealId',
   'src/lib/mealie-map.ts#parseMealieMinutes',
   'src/lib/mealie-map.ts#parseMealieSourceId',
   'src/lib/mealie-shopping.ts#clearMealieShoppingCache',

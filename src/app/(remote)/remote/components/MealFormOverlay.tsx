@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Heart, Plus, X } from 'lucide-react';
 import type { MealIngredient, GroceryCategory } from '@/types/config';
 import { COURSE_KINDS } from '@/lib/meal-courses';
@@ -24,6 +24,8 @@ interface MealFormOverlayProps {
   onDelete: () => void;
   saving: boolean;
   saveError: string | null;
+  /** A line above the name saying what saving will do, when the form was opened for more than a new meal. */
+  note?: string;
 }
 
 /** The kinds of dish a meal can be saved as; "Add a side" lists the sides first. */
@@ -34,6 +36,7 @@ export default function MealFormOverlay({
   onDelete,
   saving,
   saveError,
+  note,
 }: MealFormOverlayProps) {
   const t = useTranslate('remote');
   // Difficulty / tags / ingredient-category labels live in `core.meal.*`
@@ -44,6 +47,18 @@ export default function MealFormOverlay({
   // The row "Add ingredient" just made, which takes the cursor as it appears
   // so the next tap types its name rather than hunting for the box.
   const [addedRow, setAddedRow] = useState<number | null>(null);
+  // Opened to say what the meal needs: the form starts on that ingredient
+  // row, in view, once it has slid in.
+  const startRow = useRef(form.focusRow);
+  const startRowInput = useRef<HTMLInputElement>(null);
+  useEffect(() => {
+    if (startRow.current === null) return;
+    const timer = setTimeout(() => {
+      startRowInput.current?.scrollIntoView({ block: 'center' });
+      startRowInput.current?.focus({ preventScroll: true });
+    }, 350);
+    return () => clearTimeout(timer);
+  }, []);
   const {
     editingMeal,
     setEditingMeal,
@@ -108,7 +123,7 @@ export default function MealFormOverlay({
           onChange={(e) => setFormName(e.target.value)}
           placeholder={t('mealForm.namePlaceholder')}
           style={COMPACT_FIELD}
-          autoFocus
+          autoFocus={startRow.current === null}
         />
       </div>
 
@@ -253,6 +268,12 @@ export default function MealFormOverlay({
         </div>
       </div>
 
+      {/* Beside the ingredients, where a form opened from the grocery list starts. */}
+      {note && (
+        <p data-testid="meal-form-note" style={{ margin: '0 0 16px', padding: '10px 12px', borderRadius: 10, border: '1px solid var(--hs-border)', background: 'var(--hs-bg-panel)', fontSize: 13, lineHeight: 1.45, color: 'var(--hs-text-muted)' }}>
+          {note}
+        </p>
+      )}
       <div style={{ marginBottom: 24 }}>
         <div style={COMPACT_LABEL}>{t('mealForm.ingredientsLabel')}</div>
         {formIngredients.map((ing: MealIngredient, idx: number) => (
@@ -260,6 +281,7 @@ export default function MealFormOverlay({
             <input
               type="text"
               placeholder={t('mealForm.ingredientNamePlaceholder')}
+              ref={idx === startRow.current ? startRowInput : undefined}
               autoFocus={idx === addedRow}
               value={ing.name}
               onChange={(e) => {

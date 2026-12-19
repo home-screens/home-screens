@@ -764,7 +764,12 @@
         "one": "1 weitere Sache",
         "other": "{count} weitere Sachen"
       },
-      "listGone": "Diese Liste gibt es in Mealie nicht mehr."
+      "listGone": "Diese Liste gibt es in Mealie nicht mehr.",
+      "recipes": {
+        "one": "1 Mahlzeit steht auf {list}.",
+        "other": "{count} Mahlzeiten stehen auf {list}."
+      },
+      "recipesUndone": "Wieder von {list} genommen."
     },
     "suggest": {
       "allPlanned": "Jedes Abendessen dieser Woche ist schon geplant.",

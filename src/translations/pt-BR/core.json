@@ -766,7 +766,12 @@
         "one": "mais {count}",
         "other": "mais {count}"
       },
-      "listGone": "Essa lista não existe mais no Mealie."
+      "listGone": "Essa lista não existe mais no Mealie.",
+      "recipes": {
+        "one": "{count} refeição está em {list}.",
+        "other": "{count} refeições estão em {list}."
+      },
+      "recipesUndone": "Retirado de {list}."
     },
     "suggest": {
       "allPlanned": "Todos os jantares desta semana já estão planejados.",

@@ -5,6 +5,7 @@ import { useFormattingLocale, useTranslate } from '@/i18n';
 import { getLocalizedDayNames, getMealSlotLabelKey } from '@/lib/meal-constants';
 import { pickTargetChosen, type MealPickTarget } from '@/lib/meal-courses';
 import { useMealsTabData } from '../hooks/useMealsTabData';
+import { useTodoListChoices } from '../hooks/useTodoListChoices';
 import type { WallNotices } from '../hooks/useShowRecipeOnWall';
 import { readMealsPlace, writeMealsPlace, type MealsSubView } from './meals-shared';
 import MealsTabHeader from './MealsTabHeader';
@@ -18,6 +19,7 @@ import MealsGroceryView from './MealsGroceryView';
 import MealsMealieLibraryView from './MealsMealieLibraryView';
 import MealsMealieGroceryView from './MealsMealieGroceryView';
 import MealsSettingsSheet from './MealsSettingsSheet';
+import MealFormOverlay from './MealFormOverlay';
 import MealSheet from './MealSheet';
 import MealPickerSheet from './MealPickerSheet';
 import ConfirmSheet from './ConfirmSheet';
@@ -48,6 +50,7 @@ export default function MealsTab({ onOpenList }: { onOpenList?: (listId: string)
     weekPlan,
     weekMeals,
     week,
+    thisWeek,
     settings,
     globalTimeFormat,
     loading,
@@ -92,12 +95,16 @@ export default function MealsTab({ onOpenList }: { onOpenList?: (listId: string)
     filteredMeals,
     openNewMealForm,
     openEditMealForm,
+    openMealIngredients,
+    openTypedMealForm,
+    typedMeal,
     saveMealForm,
     deleteMeal,
     toggleFavorite,
     groceryList,
     groceryStats,
     groceryWithoutIngredients,
+    groceryTyped,
     toggleGroceryItem,
     confirmAction,
     setConfirmAction,
@@ -112,7 +119,14 @@ export default function MealsTab({ onOpenList }: { onOpenList?: (listId: string)
     if (view !== subView) dismissToast();
     setSubView(view);
   }, [subView]);
-  const [showSettings, setShowSettings] = useState(false);
+  // Meal settings, opened from the gear or from the grocery list's "Pick a list".
+  const [showSettings, setShowSettings] = useState<false | 'top' | 'extras'>(false);
+  // The family's lists, for "Other things to buy": not asked for while the plan is kept in Mealie.
+  const { lists: listChoices, reload: reloadListChoices } = useTodoListChoices(!loading && source !== 'mealie');
+  const openSettings = useCallback((at: 'top' | 'extras') => {
+    reloadListChoices();
+    setShowSettings(at);
+  }, [reloadListChoices]);
   const dayNamesFull = useMemo(() => getLocalizedDayNames(locale, 'full'), [locale]);
   const closeSheet = useCallback(() => setSheet(null), [setSheet]);
 
@@ -184,7 +198,7 @@ export default function MealsTab({ onOpenList }: { onOpenList?: (listId: string)
   return (
     <MealVotesProvider loaded={familyRatings}>
     <div>
-      <MealsTabHeader todayISO={todayISO} onOpenSettings={() => setShowSettings(true)} onRateDinner={() => setRatingDinner(true)} />
+      <MealsTabHeader todayISO={todayISO} onOpenSettings={() => openSettings('top')} onRateDinner={() => setRatingDinner(true)} />
       <MealsSourcePill status={status} todayISO={todayISO} />
       <AtHomePill style={{ marginTop: 8 }} />
 
@@ -281,6 +295,7 @@ export default function MealsTab({ onOpenList }: { onOpenList?: (listId: string)
         <MealsMealieGroceryView
           baseUrl={baseUrl}
           todayISO={todayISO}
+          week={thisWeek}
           onError={setSaveError}
           onErrorResolved={clearError}
         />
@@ -289,12 +304,30 @@ export default function MealsTab({ onOpenList }: { onOpenList?: (listId: string)
           groceryList={groceryList}
           groceryStats={groceryStats}
           withoutIngredients={groceryWithoutIngredients}
+          typed={groceryTyped}
+          planned={weekPlan.length > 0}
+          onAddIngredients={openMealIngredients}
+          onSaveTyped={(typed) => openTypedMealForm(typed.text, weekDates.map((d) => d.date))}
+          onPlanWeek={() => openView('plan')}
+          onPickExtrasList={isCurrentWeek && !settings.groceryExtrasListId && listChoices && listChoices.length > 0 ? () => openSettings('extras') : undefined}
           toggleGroceryItem={toggleGroceryItem}
           week={week}
           extras={isCurrentWeek && settings.groceryExtrasListId ? { listId: settings.groceryExtrasListId, since: weekDates[0].date } : null}
           onOpenList={onOpenList}
         />
       ))}
+
+      {/* The meal form over the grocery list: what a meal needs, or a typed meal saved as one. The Library draws its own. */}
+      {subView === 'grocery' && !fromMealie && form.editingMeal !== null && (
+        <MealFormOverlay
+          form={form}
+          onSave={saveMealForm}
+          onDelete={deleteMeal}
+          saving={saving}
+          saveError={saveError}
+          note={typedMeal ? t('mealsGrocery.needs.saveNote', { meal: typedMeal.text }) : undefined}
+        />
+      )}
 
       {sheet && (
         <MealSheet
@@ -370,6 +403,8 @@ export default function MealsTab({ onOpenList }: { onOpenList?: (listId: string)
           settings={settings}
           globalTimeFormat={globalTimeFormat}
           mealieConnected={mealieConnected}
+          lists={listChoices}
+          openAt={showSettings === 'extras' ? 'extras' : undefined}
           onSave={saveSettings}
           onClose={() => setShowSettings(false)}
         />

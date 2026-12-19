@@ -1,4 +1,4 @@
-import type { SavedMeal, PlannedMeal, MealIngredient } from '@/types/config';
+import type { SavedMeal, PlannedMeal, MealIngredient, MealSlotType } from '@/types/config';
 import { guessGroceryCategory } from '@/lib/grocery-categories';
 import { planEntryMealIds } from '@/lib/meal-courses';
 import { sumGroceryAmounts } from '@/lib/grocery-amounts';
@@ -62,6 +62,40 @@ export function plannedMealsWithoutIngredients(
     }
   }
   return [...found.values()];
+}
+
+/** A meal typed straight into the week's plan: its words, and the first day and meal it is on. */
+export interface TypedMeal {
+  text: string;
+  date: string;
+  slot: MealSlotType;
+}
+
+/**
+ * The meals typed straight into the week ("Fish sticks"), once each by their
+ * words, in the order they come in the week. A typed meal has no saved meal
+ * behind it, so it has no ingredients and adds nothing to the grocery list:
+ * the list names them and offers to save one as a meal, rather than leaving
+ * the fish sticks off without a word.
+ */
+export function plannedTypedMeals(planArr: readonly PlannedMeal[]): TypedMeal[] {
+  const inOrder = [...planArr].sort(
+    (a, b) => a.date.localeCompare(b.date) || SLOT_ORDER.indexOf(a.slot) - SLOT_ORDER.indexOf(b.slot),
+  );
+  const found = new Map<string, TypedMeal>();
+  for (const entry of inOrder) {
+    const words = [entry.mealId ? undefined : entry.customText, ...(entry.courses ?? []).map((c) => (c.mealId ? undefined : c.customText))];
+    for (const raw of words) {
+      const text = typeof raw === 'string' ? oneLineText(raw) : '';
+      if (text && !found.has(typedMealKey(text))) found.set(typedMealKey(text), { text, date: entry.date, slot: entry.slot });
+    }
+  }
+  return [...found.values()];
+}
+
+/** Two typed meals are one when their words match, whatever their capitals. */
+export function typedMealKey(text: string): string {
+  return oneLineText(text).toLowerCase();
 }
 
 /**
@@ -167,19 +201,21 @@ export function generateGroceryList(
 /**
  * One week's grocery list as every surface shows it: the list
  * (`generateGroceryList`), how much of it is ticked, and the planned meals
- * that add nothing to it because they have no ingredients yet. `plan` is that
+ * that add nothing to it: saved meals with no ingredients yet, and meals typed
+ * straight into the plan. `plan` is that
  * week's entries and `checkedItems` that week's ticks.
  */
 export function weekGroceryList(
   plan: readonly PlannedMeal[],
   meals: readonly SavedMeal[],
   checkedItems: readonly string[],
-): { list: GroceryList; counts: { total: number; checked: number }; withoutIngredients: SavedMeal[] } {
+): { list: GroceryList; counts: { total: number; checked: number }; withoutIngredients: SavedMeal[]; typed: TypedMeal[] } {
   const list = generateGroceryList(plan, meals, checkedItems);
   const items = [...list.values()].flatMap((group) => group.items);
   return {
     list,
     counts: { total: items.length, checked: items.filter((item) => item.checked).length },
     withoutIngredients: plannedMealsWithoutIngredients(plan, meals),
+    typed: plannedTypedMeals(plan),
   };
 }

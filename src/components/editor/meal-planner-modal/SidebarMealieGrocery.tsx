@@ -119,7 +119,7 @@ export function MealieGrocery({
   const headings = groups.length > 1;
   const added = shopping.justAdded;
   const notice = shopping.notice;
-  const lineWords = ({ key, vars }: { key: string; vars: Record<string, string> }) => tCore(`mealie.grocery.${key}`, vars);
+  const lineWords = ({ key, vars }: { key: string; vars: Record<string, string | number> }) => tCore(`mealie.grocery.${key}`, vars);
 
   const itemRow = (item: ShoppingItem) => {
     const detail = [

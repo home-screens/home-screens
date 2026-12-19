@@ -7,7 +7,8 @@ vi.mock('../mealie', async (importOriginal) => {
 
 import { MealieError, getMealieRecipe, mealieFetch, mealieJson, requireMealieConfig } from '../mealie';
 import {
-  addMealieRecipeToShopping,
+  addMealieRecipesToShopping,
+  removeMealieRecipesFromShopping,
   addMealieShoppingItem,
   clearMealieShoppingCache,
   deleteMealieShoppingItem,
@@ -291,15 +292,15 @@ describe('mealie-shopping', () => {
     });
   });
 
-  describe('addMealieRecipeToShopping', () => {
-    it("adds every ingredient in one batch, the way Mealie's own Add to list does", async () => {
+  describe('addMealieRecipesToShopping', () => {
+    it('adds every recipe in one call, with how many batches of each', async () => {
       household({ 'list-g': { name: 'Groceries', items: [] } });
       const lists = json.getMockImplementation()!;
       json.mockImplementation(async (path, init, cfg) => (init?.method === 'POST' ? {} as never : lists(path, init, cfg)));
-      await addMealieRecipeToShopping('list-g', 'recipe-1');
+      await addMealieRecipesToShopping('list-g', [{ recipeId: 'recipe-1', times: 1 }, { recipeId: 'recipe-2', times: 2 }]);
       expect(json).toHaveBeenCalledWith(
-        '/api/households/shopping/lists/list-g/recipe/recipe-1',
-        { method: 'POST', json: { recipeIncrementQuantity: 1 } },
+        '/api/households/shopping/lists/list-g/recipe',
+        { method: 'POST', json: [{ recipeId: 'recipe-1', recipeIncrementQuantity: 1 }, { recipeId: 'recipe-2', recipeIncrementQuantity: 2 }] },
         expect.anything(),
       );
     });
@@ -309,7 +310,7 @@ describe('mealie-shopping', () => {
       await readMealieShopping(undefined);
       const lists = json.getMockImplementation()!;
       json.mockImplementation(async (path, init, cfg) => (init?.method === 'POST' ? {} as never : lists(path, init, cfg)));
-      await addMealieRecipeToShopping('list-g', 'recipe-1');
+      await addMealieRecipesToShopping('list-g', [{ recipeId: 'recipe-1', times: 1 }]);
       const before = listReads();
       await readMealieShopping(undefined);
       expect(listReads()).toBe(before + 1);
@@ -317,8 +318,19 @@ describe('mealie-shopping', () => {
 
     it('refuses a list Mealie no longer has without asking Mealie to add to it', async () => {
       household({ 'list-g': { name: 'Groceries', items: [] } });
-      await expect(addMealieRecipeToShopping('list-gone', 'recipe-1')).rejects.toMatchObject({ name: 'MealieShoppingGoneError', what: 'list' });
+      await expect(addMealieRecipesToShopping('list-gone', [{ recipeId: 'recipe-1', times: 1 }])).rejects.toMatchObject({ name: 'MealieShoppingGoneError', what: 'list' });
       expect(json.mock.calls.some(([, init]) => init?.method === 'POST')).toBe(false);
+    });
+  });
+
+  describe('removeMealieRecipesFromShopping', () => {
+    it('takes each recipe back off by the batches that were added', async () => {
+      household({ 'list-g': { name: 'Groceries', items: [] } });
+      const lists = json.getMockImplementation()!;
+      json.mockImplementation(async (path, init, cfg) => (init?.method === 'POST' ? {} as never : lists(path, init, cfg)));
+      await removeMealieRecipesFromShopping('list-g', [{ recipeId: 'recipe-1', times: 2 }, { recipeId: 'recipe-2', times: 1 }]);
+      expect(json).toHaveBeenCalledWith('/api/households/shopping/lists/list-g/recipe/recipe-1/delete', { method: 'POST', json: { recipeDecrementQuantity: 2 } }, expect.anything());
+      expect(json).toHaveBeenCalledWith('/api/households/shopping/lists/list-g/recipe/recipe-2/delete', { method: 'POST', json: { recipeDecrementQuantity: 1 } }, expect.anything());
     });
   });
 
