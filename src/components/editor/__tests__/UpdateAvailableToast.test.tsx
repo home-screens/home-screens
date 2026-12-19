@@ -6,6 +6,7 @@ import React from 'react';
 
 const mocks = vi.hoisted(() => ({
   shouldShow: false as boolean,
+  updateWaiting: false as boolean,
   latestVersion: null as string | null,
   latestTag: null as string | null,
   currentVersion: '1.5.0' as string,
@@ -16,6 +17,7 @@ const mocks = vi.hoisted(() => ({
 vi.mock('@/hooks/useUpdateNotification', () => ({
   useUpdateNotification: vi.fn(() => ({
     shouldShow: mocks.shouldShow,
+    updateWaiting: mocks.updateWaiting,
     latestVersion: mocks.latestVersion,
     latestTag: mocks.latestTag,
     currentVersion: mocks.currentVersion,
@@ -52,6 +54,7 @@ vi.mock('@/lib/editor-fetch', () => ({
 }));
 
 import UpdateAvailableToast from '../UpdateAvailableToast';
+import { useUpdateBadgesStore } from '@/stores/update-badges-store';
 import { I18nProvider } from '@/i18n/provider';
 import enUSEditor from '@/translations/en-US/editor.json';
 
@@ -67,8 +70,10 @@ describe('UpdateAvailableToast', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     mocks.shouldShow = false;
+    mocks.updateWaiting = false;
     mocks.latestVersion = null;
     mocks.latestTag = null;
+    useUpdateBadgesStore.setState({ hubUpdateVersion: null });
     mocks.currentVersion = '1.5.0';
     mocks.handleDismiss = vi.fn();
     mocks.routerPush = vi.fn();
@@ -84,6 +89,22 @@ describe('UpdateAvailableToast', () => {
     renderToast();
     // "Update now" button should not be present
     expect(screen.queryByText('Update now')).toBeNull();
+  });
+
+  it('keeps the Settings badge after the toast was closed', () => {
+    mocks.shouldShow = false;
+    mocks.updateWaiting = true;
+    mocks.latestVersion = '1.6.0';
+    renderToast();
+    expect(screen.queryByText('Update now')).toBeNull();
+    expect(useUpdateBadgesStore.getState().hubUpdateVersion).toBe('1.6.0');
+  });
+
+  it('clears the Settings badge when nothing is waiting', () => {
+    useUpdateBadgesStore.setState({ hubUpdateVersion: '1.6.0' });
+    mocks.latestVersion = '1.6.0';
+    renderToast();
+    expect(useUpdateBadgesStore.getState().hubUpdateVersion).toBeNull();
   });
 
   it('renders message and buttons when shouldShow is true', () => {

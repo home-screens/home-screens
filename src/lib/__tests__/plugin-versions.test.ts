@@ -2,6 +2,7 @@ import { describe, it, expect } from 'vitest';
 import {
   latestVersion,
   hasUpdate,
+  pluginsWithUpdate,
   isVersionCompatible,
   resolveChannel,
   isBetaHiddenEntry,
@@ -130,6 +131,28 @@ describe('hasUpdate', () => {
     expect(hasUpdate(plugin, '1.2.0-beta.1', undefined, { includeBeta: true })).toBe(true);
     expect(hasUpdate(plugin, '1.2.0-beta.1')).toBe(false);
     expect(hasUpdate(plugin, '1.2.0-beta.1', undefined, { includeBeta: false })).toBe(false);
+  });
+});
+
+describe('pluginsWithUpdate', () => {
+  const registry = [
+    { id: 'strava', versions: [{ version: '1.0.0' }, { version: '1.1.0' }] },
+    { id: 'lights', versions: [{ version: '2.0.0' }, { version: '2.1.0-beta.1', channel: 'beta' as const }] },
+    { id: 'tides', versions: [{ version: '3.0.0' }] },
+  ] as unknown as Parameters<typeof pluginsWithUpdate>[1];
+
+  it('lists only the installed plugins with something newer', () => {
+    const installed = [
+      { id: 'strava', version: '1.0.0' },
+      { id: 'tides', version: '3.0.0' },
+      { id: 'from-a-file', version: '0.1.0' },
+    ];
+    expect(pluginsWithUpdate(installed, registry).map((p) => p.id)).toEqual(['strava']);
+  });
+
+  it('offers a beta only to a plugin installed from beta', () => {
+    expect(pluginsWithUpdate([{ id: 'lights', version: '2.0.0' }], registry)).toEqual([]);
+    expect(pluginsWithUpdate([{ id: 'lights', version: '2.0.0', channel: 'beta' as const }], registry)).toHaveLength(1);
   });
 });
 

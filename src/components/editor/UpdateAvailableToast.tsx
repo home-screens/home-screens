@@ -1,5 +1,6 @@
 'use client';
 
+import { useEffect } from 'react';
 import { useEditorStore } from '@/stores/editor-store';
 import { useRouter } from 'next/navigation';
 import { editorFetch } from '@/lib/editor-fetch';
@@ -8,6 +9,7 @@ import { useUpdateNotification } from '@/hooks/useUpdateNotification';
 import { useTranslate } from '@/i18n';
 import { parseUpdateChannel } from '@/lib/semver';
 import { Download } from 'lucide-react';
+import { useUpdateBadgesStore } from '@/stores/update-badges-store';
 import Toast from '@/components/ui/Toast';
 
 export default function UpdateAvailableToast() {
@@ -18,12 +20,19 @@ export default function UpdateAvailableToast() {
   const channel = useEditorStore((s) => parseUpdateChannel(s.config?.settings?.updateChannel));
   const canSelfUpdate = useEditorStore((s) => s.hostCapabilities.selfUpdate);
 
-  const { shouldShow, latestVersion, handleDismiss } = useUpdateNotification({
+  const { shouldShow, updateWaiting, latestVersion, handleDismiss } = useUpdateNotification({
     enabled,
     fetchFn: editorFetch,
     pollIntervalMs: 3_600_000,
     channel,
   });
+
+  // This is the editor's one check for a new version, so it also feeds the
+  // badges on Settings and the System row. They outlive a closed toast.
+  const setHubUpdateVersion = useUpdateBadgesStore((s) => s.setHubUpdateVersion);
+  useEffect(() => {
+    setHubUpdateVersion(updateWaiting ? latestVersion : null);
+  }, [setHubUpdateVersion, updateWaiting, latestVersion]);
 
   if (!shouldShow || !latestVersion) return null;
 

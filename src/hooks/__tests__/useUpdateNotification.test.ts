@@ -295,6 +295,8 @@ describe('useUpdateNotification', () => {
     await waitFor(() => expect(result.current.latestTag).toBe('v1.6.0'));
 
     expect(result.current.shouldShow).toBe(false);
+    // Closing the notice puts the notice away; the badges stay until it is installed.
+    expect(result.current.updateWaiting).toBe(true);
   });
 
   it('shouldShow is true when a newer version ships after a dismissal', async () => {

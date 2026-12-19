@@ -65,6 +65,23 @@ export function hasUpdate(
 }
 
 /**
+ * The installed plugins the registry has something newer for, each on its own
+ * channel: a plugin installed from beta is offered betas, any other only
+ * stable releases. The plugin window's Updates tab and the count on the
+ * editor's Plugins button both read this list.
+ */
+export function pluginsWithUpdate<T extends { id: string; version: string; channel?: 'stable' | 'beta' }>(
+  installed: readonly T[],
+  registry: readonly Pick<RegistryPlugin, 'id' | 'versions'>[],
+  appVersion?: string,
+): T[] {
+  return installed.filter((inst) => {
+    const reg = registry.find((r) => r.id === inst.id);
+    return !!reg && hasUpdate(reg, inst.version, appVersion, { includeBeta: inst.channel === 'beta' });
+  });
+}
+
+/**
  * Single source of truth for "is this beta": true if EITHER the plugin's own
  * registry-level channel or the specific version's channel is 'beta'. Used by
  * every Browse/Installed/Updates/InstallConfirm badge and by installPlugin's

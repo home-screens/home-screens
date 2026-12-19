@@ -9,13 +9,15 @@ import IconButton from '@/components/ui/IconButton';
 import Spinner, { LoadingLine } from '@/components/ui/Spinner';
 import PluginInstallPreview, { resolveRepoUrl } from '@/components/editor/PluginInstallPreview';
 import PluginReleaseNotesModal from '@/components/editor/PluginReleaseNotesModal';
+import CountBadge from '@/components/ui/CountBadge';
+import { useUpdateBadgesStore } from '@/stores/update-badges-store';
 import StatusPill from '@/components/ui/StatusPill';
 import PluginSettingsSection from '@/components/editor/PluginSettingsSection';
 import PluginSecretsSection from '@/components/editor/PluginSecretsSection';
 import PluginTarballModal from '@/components/editor/PluginTarballModal';
 import PluginFileModal from '@/components/editor/PluginFileModal';
 import { editorFetch } from '@/lib/editor-fetch';
-import { latestVersion, hasUpdate, resolveChannel, isBetaHiddenEntry, isBetaOnlyForNonOptedUser, isVersionCompatible } from '@/lib/plugin-versions';
+import { latestVersion, hasUpdate, pluginsWithUpdate, resolveChannel, isBetaHiddenEntry, isBetaOnlyForNonOptedUser, isVersionCompatible } from '@/lib/plugin-versions';
 import { compareSemver } from '@/lib/semver';
 import { usePluginStore } from '@/stores/plugin-store';
 import { useEditorStore } from '@/stores/editor-store';
@@ -222,10 +224,16 @@ export default function PluginStorePanel({ onClose }: PluginStorePanelProps) {
       || p.tags?.some((tag) => tag.toLowerCase().includes(s));
   });
 
-  const updatable = installed.filter((inst) => {
-    const reg = registry.find((r) => r.id === inst.id);
-    return !!reg && hasUpdate(reg, inst.version, APP_VERSION, { includeBeta: inst.channel === 'beta' });
-  });
+  const updatable = pluginsWithUpdate(installed, registry, APP_VERSION);
+  // The count on the editor's Plugins button follows this window, so a plugin
+  // updated here leaves the button at once and not at the next hourly check.
+  // Only from a list that was read: a failed load knows nothing.
+  const updatableCount = updatable.length;
+  const badgesOn = useEditorStore((s) => s.config?.settings?.updateNotification?.enabled ?? false);
+  useEffect(() => {
+    if (loading || registryUnreachable || !badgesOn) return;
+    useUpdateBadgesStore.getState().setPluginUpdates(updatableCount);
+  }, [loading, registryUnreachable, badgesOn, updatableCount]);
 
   // Gated by the global toggle only for STABLE installs deciding whether to
   // surface a beta offer at all. A plugin already opted into its own beta
@@ -302,9 +310,7 @@ export default function PluginStorePanel({ onClose }: PluginStorePanelProps) {
             >
               {tabLabel(tabId, t)}
               {tabId === 'updates' && updatable.length > 0 && (
-                <span className="ml-1.5 px-1.5 py-0.5 text-[10px] bg-hs-accent text-white rounded-full">
-                  {updatable.length}
-                </span>
+                <CountBadge count={updatable.length} className="ml-1.5 align-middle" />
               )}
             </button>
           ))}

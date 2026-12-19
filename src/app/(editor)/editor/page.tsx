@@ -33,6 +33,8 @@ import { useEditorHouseholdZone } from '@/components/editor/useEditorHouseholdCl
 import PropertyPanel from '@/components/editor/PropertyPanel';
 import HomeScreensLogo from '@/components/brand/HomeScreensLogo';
 import PluginStorePanel from '@/components/editor/PluginStorePanel';
+import CountBadge from '@/components/ui/CountBadge';
+import { useUpdateBadgesStore } from '@/stores/update-badges-store';
 import SaveStatus from '@/components/editor/SaveStatus';
 import PhoneHandoff from '@/components/PhoneHandoff';
 import Button from '@/components/ui/Button';
@@ -56,6 +58,8 @@ export default function EditorPage() {
 
   const [activePaletteType, setActivePaletteType] = useState<string | null>(null);
   const [showPluginStore, setShowPluginStore] = useState(false);
+  const pluginUpdates = useUpdateBadgesStore((s) => s.pluginUpdates);
+  const hubUpdateVersion = useUpdateBadgesStore((s) => s.hubUpdateVersion);
   const [tooNarrow, setTooNarrow] = useState(false);
 
   useEffect(() => {
@@ -263,15 +267,21 @@ export default function EditorPage() {
           <div className="flex shrink-0 items-center gap-2">
             <Button
               variant="secondary"
+              className="inline-flex items-center gap-1.5"
+              title={pluginUpdates > 0 ? t('page.toolbar.pluginUpdates', { count: pluginUpdates }) : undefined}
               onClick={() => setShowPluginStore(true)}
             >
               {t('page.toolbar.pluginsButton')}
+              {pluginUpdates > 0 && <CountBadge count={pluginUpdates} />}
             </Button>
             <Button
               variant="secondary"
+              className="inline-flex items-center gap-1.5"
+              title={hubUpdateVersion ? t('updateAvailable.message', { version: hubUpdateVersion }) : undefined}
               onClick={() => router.push('/editor/settings')}
             >
               {t('page.toolbar.settingsButton')}
+              {hubUpdateVersion && <CountBadge count={1} tone="warning" />}
             </Button>
             <Button
               variant="secondary"

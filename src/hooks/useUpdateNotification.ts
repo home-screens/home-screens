@@ -22,7 +22,14 @@ interface UseUpdateNotificationOptions {
 }
 
 interface UseUpdateNotificationResult {
+  /** A newer version is waiting and nobody has closed the notice for it. */
   shouldShow: boolean;
+  /**
+   * A newer version is waiting, whether or not its notice was closed. The
+   * badges on Settings read this: closing the toast puts the toast away, and
+   * the badge stays until the version is installed.
+   */
+  updateWaiting: boolean;
   latestVersion: string | null;  // e.g. "1.6.0" (no v prefix)
   latestTag: string | null;       // e.g. "v1.6.0", what we persist on dismiss
   currentVersion: string | null;
@@ -78,7 +85,7 @@ export function useUpdateNotification({
   const currentVersion = versionInfo?.current ?? null;
   const canSelfUpdate = versionInfo?.capabilities?.selfUpdate ?? true;
 
-  const shouldShow = useMemo(() => {
+  const updateWaiting = useMemo(() => {
     if (!enabled) return false;
     if (!versionInfo?.updateAvailable) return false;
     // A step back (a nightly owner who picked the normal channel again) is
@@ -98,7 +105,6 @@ export function useUpdateNotification({
     // cannot install on its own, because it needs the device password or did
     // not start here, still is: somebody has to press the button.
     if (autoUpdateWillInstall({ installedVia: versionInfo.installedVia, autoUpdate: versionInfo.autoUpdate }, latestTag, versionInfo.lastFailedUpdate?.tag ?? null)) return false;
-    if (latestTag === lastDismissedVersion) return false;
     return true;
   }, [
     enabled,
@@ -110,8 +116,8 @@ export function useUpdateNotification({
     versionInfo?.lastFailedUpdate?.tag,
     upgradingHere,
     latestTag,
-    lastDismissedVersion,
   ]);
+  const shouldShow = updateWaiting && latestTag !== lastDismissedVersion;
 
   const handleDismiss = useCallback(() => {
     if (latestTag == null) return;
@@ -127,5 +133,5 @@ export function useUpdateNotification({
     }).catch(() => {});
   }, [fetchFn, latestTag]);
 
-  return { shouldShow, latestVersion, latestTag, currentVersion, canSelfUpdate, handleDismiss };
+  return { shouldShow, updateWaiting, latestVersion, latestTag, currentVersion, canSelfUpdate, handleDismiss };
 }

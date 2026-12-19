@@ -30,6 +30,8 @@ import {
   type LucideIcon,
 } from 'lucide-react';
 import StatusDot from '@/components/ui/StatusDot';
+import CountBadge from '@/components/ui/CountBadge';
+import { useUpdateBadgesStore } from '@/stores/update-badges-store';
 
 const DOCS_URL = 'https://homescreens.dev/docs';
 const GITHUB_URL = 'https://github.com/home-screens/home-screens';
@@ -546,12 +548,17 @@ function GroupedPageList({
   onToggleGroup: (group: SidebarGroup) => void;
   t: TranslateFn;
 }) {
+  // A Home Screens update is installed from the System page, so its row
+  // carries the same count as the editor's Settings button.
+  const hubUpdateVersion = useUpdateBadgesStore((s) => s.hubUpdateVersion);
+  const updateNotice = hubUpdateVersion ? t('updateAvailable.message', { version: hubUpdateVersion }) : undefined;
   const renderItems = (items: ReturnType<typeof buildDefaultPages>) =>
     items.map((p) => (
       <SidebarItem
         key={p.id}
         icon={p.icon}
         label={p.label}
+        notice={p.id === 'system' ? updateNotice : undefined}
         // The `parseSettingsRoute` fallback is `{ kind: 'defaults',
         // page: 'screen' }` for any URL that doesn't match another
         // shape, so no params at all naturally highlights `screen`
@@ -587,6 +594,10 @@ function GroupedPageList({
                 aria-hidden="true"
               />
               <span className="flex-1 text-left">{t(`settings.sidebar.groups.${group}`)}</span>
+              {/* A folded group must not hide that an update is waiting inside it. */}
+              {collapsed && updateNotice && groupMembers.some((p) => p.id === 'system') && (
+                <span title={updateNotice} className="inline-flex"><CountBadge count={1} tone="warning" /></span>
+              )}
               {collapsed && (
                 <span className="tabular-nums text-hs-text-faint/70">{groupMembers.length}</span>
               )}
@@ -736,17 +747,21 @@ function SidebarItem({
   active,
   onClick,
   badge,
+  notice,
 }: {
   icon: LucideIcon;
   label: string;
   active: boolean;
   onClick: () => void;
   badge?: string;
+  /** Something on this page wants doing: shown as an amber count, with these words on hover. */
+  notice?: string;
 }) {
   return (
     <button
       type="button"
       onClick={onClick}
+      title={notice}
       className={`w-full flex items-start gap-2.5 px-3.5 py-1.5 text-[13px] transition-colors border-l-2 ${
         active
           ? 'text-hs-text-primary bg-hs-card border-hs-accent'
@@ -758,6 +773,7 @@ function SidebarItem({
           "Sistema y actualizacio…" is a word nobody can finish. */}
       <span className="flex-1 min-w-0 break-words text-left leading-snug">{label}</span>
       {badge && <span className="mt-0.5 text-[10px] text-hs-text-faint tabular-nums">{badge}</span>}
+      {notice && <CountBadge count={1} tone="warning" className="mt-0.5" />}
     </button>
   );
 }

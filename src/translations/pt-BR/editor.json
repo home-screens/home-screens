@@ -77,6 +77,10 @@
     "toolbar": {
       "pluginsButton": "Plugins",
       "settingsButton": "Configurações",
+      "pluginUpdates": {
+        "one": "{count} atualização de plugin",
+        "other": "{count} atualizações de plugins"
+      },
       "previewButton": "Pré-visualizar",
       "retryButton": "Tentar de novo",
       "unsaved": "Alterações não salvas…",
