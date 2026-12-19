@@ -16,6 +16,7 @@ import RecipeWallButton from './RecipeWallButton';
 import Glyph from '@/components/ui/Glyph';
 import { CARD, COMPACT_FIELD, REMOTE_ACCENT, REMOTE_ON_ACCENT } from './remote-styles';
 import { REMOTE_LAYERS } from './remote-layers';
+import { TAB_BAR_HEIGHT } from './remote-tab-layout';
 import ChipButton from './ChipButton';
 import EmptyState from './EmptyState';
 import { withAlpha } from '@/lib/hex-color';
@@ -225,7 +226,7 @@ export default function MealsLibraryView({
         aria-label={t('mealsTab.library.fabAriaLabel')}
         style={{
           position: 'fixed',
-          bottom: 80,
+          bottom: `calc(${TAB_BAR_HEIGHT} + 16px)`,
           right: 20,
           width: 52,
           height: 52,

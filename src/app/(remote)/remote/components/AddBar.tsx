@@ -2,6 +2,7 @@
 
 import { useRef, useState, type Dispatch, type SetStateAction } from 'react';
 import { REMOTE_LAYERS } from './remote-layers';
+import { SIDE_TABS_WIDTH, aboveTabBar } from './remote-tab-layout';
 import SquareAddButton, { SQUARE_ADD_SIZE } from './SquareAddButton';
 
 interface AddBarProps {
@@ -31,7 +32,7 @@ export const ADD_BAR_HEIGHT = 68;
 
 /**
  * The fast path: type, return, type the next one. Pinned above the tab bar
- * (64px plus the safe area) and keeps focus after each add so a whole
+ * (or on the bottom edge, beside the side list, in a wide window) and keeps focus after each add so a whole
  * grocery run can be typed without touching the field again. Options live
  * in the tab's sheet, not here.
  *
@@ -78,9 +79,9 @@ export default function AddBar({
     <div
       style={{
         position: 'fixed',
-        left: 0,
+        left: SIDE_TABS_WIDTH,
         right: 0,
-        bottom: 'calc(64px + env(safe-area-inset-bottom, 0px))',
+        bottom: aboveTabBar(),
         zIndex: REMOTE_LAYERS.pageChrome,
         borderTop: '1px solid var(--hs-border-subtle)',
         background: 'var(--hs-bg-body)',

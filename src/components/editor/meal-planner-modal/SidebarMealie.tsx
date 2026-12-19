@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState } from 'react';
 import { MealRatingControl } from './MealRatingControl';
-import { ExternalLink, Heart, History, Pencil, Search, X } from 'lucide-react';
+import { ExternalLink, Heart, History, Pencil } from 'lucide-react';
 import type { SavedMeal } from '@/types/config';
 import { editorFetch } from '@/lib/editor-fetch';
 import { fetchMealieRecipeDetail, MealClientError } from '@/lib/meal-client';
@@ -13,7 +13,7 @@ import { useMealieLink } from '@/components/meals/useMealieLink';
 import { useMealFavorite } from '@/components/meals/useMealFavorite';
 import MealPicture from '@/components/meals/MealPicture';
 import { FamilyMealSummary, useFamilyMealAverage } from '@/components/meals/meal-votes';
-import { MODAL_INPUT_CLASS } from '@/components/ui/input-classes';
+import SearchInput from '@/components/ui/SearchInput';
 import { useTranslate } from '@/i18n';
 import { useDishTime } from './dish-time';
 import DishPicture from './DishPicture';
@@ -68,27 +68,13 @@ export function MealieLibrary({
     <div className="flex flex-col flex-1 min-h-0">
       <div className="px-4 py-3 border-b border-hs-border-strong space-y-2">
         <FieldHint>{t('mealPlannerModal.mealie.libraryNote')}</FieldHint>
-        <div className="relative">
-          <Search className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-hs-text-faint" aria-hidden />
-          <input
-            type="text"
-            className={`${MODAL_INPUT_CLASS} pl-8 pr-8`}
-            placeholder={tCore('mealie.search.placeholder')}
-            aria-label={tCore('mealie.search.placeholder')}
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-          />
-          {search && (
-            <button
-              type="button"
-              onClick={() => setSearch('')}
-              aria-label={t('mealPlannerModal.picker.clearSearch')}
-              className="absolute right-2 top-1/2 -translate-y-1/2 p-0.5 rounded text-hs-text-faint hover:text-hs-text-body"
-            >
-              <X className="w-3.5 h-3.5" aria-hidden />
-            </button>
-          )}
-        </div>
+        <SearchInput
+          tier="modal"
+          value={search}
+          onChange={setSearch}
+          placeholder={tCore('mealie.search.placeholder')}
+          clearLabel={t('mealPlannerModal.picker.clearSearch')}
+        />
         <div className="flex gap-1.5">
           {(['favorites', 'recent'] as const).map((f) => {
             const on = shortcut.kind === f;

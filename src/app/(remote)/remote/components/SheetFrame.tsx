@@ -9,6 +9,7 @@ import { useFreshPressesOnly, useSettledTap, useSheetTapGuard } from '@/hooks/us
 import { useBackGesture } from '../hooks/useBackGesture';
 import { holdToastAtTop } from '../remote-toast';
 import { REMOTE_LAYERS, type RemoteLayer } from './remote-layers';
+import { SIDE_TABS_WIDTH } from './remote-tab-layout';
 
 export interface SheetFrameProps {
   /** Its rung on the phone's layer scale. */
@@ -144,6 +145,9 @@ function Frame({
       style={{
         position: 'fixed',
         top: 0, right: 0, bottom: 0, left: 0,
+        // Beside a wide window's side list the page is off-centre, and the
+        // sheet centres over the page. The dimming still covers the list.
+        paddingLeft: SIDE_TABS_WIDTH,
         zIndex: REMOTE_LAYERS[layer],
         display: 'flex',
         flexDirection: 'column',

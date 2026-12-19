@@ -36,6 +36,8 @@ import { useHouseholdTimezone } from './household-clock';
 import UpdateAvailableBanner from './components/UpdateAvailableBanner';
 import { useUpdateNotification } from '@/hooks/useUpdateNotification';
 import BottomTabBar from './components/BottomTabBar';
+import SideTabBar from './components/SideTabBar';
+import { SIDE_TABS_WIDTH } from './components/remote-tab-layout';
 import RemoteToast from './components/RemoteToast';
 import ChoresTab from './components/ChoresTab';
 import type { PhoneChoreConfig } from '@/lib/chore-module-config';
@@ -406,10 +408,13 @@ export default function RemoteClient({ initialData }: { initialData: RemoteIniti
 
   return (
     <DisplayTargetContext.Provider value={targetCtx}>
-      <div className="min-h-dvh bg-hs-body text-hs-text-body">
+      <div className="remote-shell min-h-dvh bg-hs-body text-hs-text-body">
         {/* Phone-first layout, but the remote is opened on tablets and laptops
             too; without a cap the cards stretch to a 1400px ribbon. The tab bar
-            stays outside so it still spans the window. */}
+            stays outside so it still spans the window. In a wide window the
+            tabs are a list down the left edge, and the page centres in the
+            room beside it. */}
+        <div style={{ paddingLeft: SIDE_TABS_WIDTH }}>
         <div className="mx-auto w-full max-w-[640px]">
           {reconnecting ? (
             <ConnectionBanner mode={reconnecting} />
@@ -569,11 +574,13 @@ export default function RemoteClient({ initialData }: { initialData: RemoteIniti
             </>
           ) : null}
         </div>
+        </div>
 
         <RemoteToast
           raisedBy={activeTab === 'lists' || (activeTab === 'notes' && hasNotes && notesPage === 'board') ? ADD_BAR_HEIGHT : 0}
         />
         <BottomTabBar activeTab={activeTab} onChange={setActiveTab} />
+        <SideTabBar activeTab={activeTab} onChange={setActiveTab} />
       </div>
     </DisplayTargetContext.Provider>
   );

@@ -2,6 +2,7 @@
 
 import { useSyncExternalStore } from 'react';
 import { UNDO_WINDOW_MS } from '@/lib/undo-window';
+import { SIDE_TABS_WIDTH, aboveTabBar } from './components/remote-tab-layout';
 
 /**
  * One-line confirmations for the family remote ("Alert sent to Kitchen",
@@ -128,16 +129,21 @@ export function useToastHeldAtTop(): boolean {
   return useSyncExternalStore(subscribeTopHold, toastHeldAtTop, () => false);
 }
 
+/** Clear air between the tab bar (or the bar a tab pins above it) and the toast. */
+const TOAST_GAP_PX = 28;
+
 /**
  * The edge the toast is pinned to. The photo viewer's floor comes first: the
  * viewer fills the screen and its panel is where the toast belongs, also
  * when a question is asked over it. Then a sheet's hold, then the tab bar
- * plus whatever bar the tab pins above it (`raisedBy`).
+ * plus whatever bar the tab pins above it (`raisedBy`). Over the page or a
+ * sheet it steps aside for a wide window's side list, to stay centred over
+ * them; the viewer fills the whole window, list included.
  */
 export function toastPlacement(
   { floor, heldAtTop, raisedBy }: { floor: number | null; heldAtTop: boolean; raisedBy: number },
-): { top: string } | { bottom: string } {
+): { top: string; left: string } | { bottom: string; left?: string } {
   if (floor !== null) return { bottom: `${floor + 12}px` };
-  if (heldAtTop) return { top: 'calc(env(safe-area-inset-top, 0px) + 12px)' };
-  return { bottom: `calc(5.75rem + ${raisedBy}px + env(safe-area-inset-bottom))` };
+  if (heldAtTop) return { top: 'calc(env(safe-area-inset-top, 0px) + 12px)', left: SIDE_TABS_WIDTH };
+  return { bottom: aboveTabBar(TOAST_GAP_PX + raisedBy), left: SIDE_TABS_WIDTH };
 }

@@ -7,6 +7,7 @@ import { useSheetDialog } from '@/hooks/useSheetDialog';
 import ConfirmSheet from './ConfirmSheet';
 import { useBackGesture } from '../hooks/useBackGesture';
 import { REMOTE_LAYERS, type RemoteLayer } from './remote-layers';
+import { SIDE_TABS_WIDTH } from './remote-tab-layout';
 import { holdToastAtTop } from '../remote-toast';
 
 export default function FormOverlay({
@@ -110,6 +111,8 @@ export default function FormOverlay({
         outline: 'none',
         position: 'fixed',
         top: 0, right: 0, bottom: 0, left: 0,
+        // Centred over the page, which a wide window's side list pushes right.
+        paddingLeft: SIDE_TABS_WIDTH,
         zIndex: REMOTE_LAYERS[layer],
         backgroundColor: 'var(--hs-bg-body)',
         display: 'flex',

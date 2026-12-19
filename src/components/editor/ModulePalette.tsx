@@ -10,6 +10,7 @@ import { usePluginStore } from '@/stores/plugin-store';
 import { useEditorStore } from '@/stores/editor-store';
 import { useTranslate } from '@/i18n';
 import FieldHint from '@/components/ui/FieldHint';
+import SearchInput from '@/components/ui/SearchInput';
 
 /**
  * Lowercase and strip accents, so "cumpleanos" finds "cumpleaños" and a French
@@ -279,16 +280,7 @@ export default function ModulePalette({
             </button>
           )}
         </div>
-        <div className="relative">
-          <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-hs-text-faint" />
-          <input
-            type="text"
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            placeholder={t('modulePalette.searchPlaceholder')}
-            className="w-full pl-8 pr-3 py-1.5 text-sm bg-hs-card border border-hs-border-strong rounded-lg text-hs-text-body placeholder:text-hs-text-faint focus:outline-none focus:border-hs-accent"
-          />
-        </div>
+        <SearchInput value={search} onChange={setSearch} placeholder={t('modulePalette.searchPlaceholder')} />
       </div>
       <div className="flex-1 overflow-y-auto px-3 pb-3 flex flex-col gap-1">
         {filteredGroups.length === 0 ? (

@@ -7,18 +7,22 @@ import { holdToastAtTop, toastHeldAtTop, toastPlacement } from '../remote-toast'
  * takes the tap meant for the row under it.
  */
 describe('toastPlacement', () => {
-  it('sits above the tab bar while nothing is over the page', () => {
+  // 64px of tab bar on a phone and none beside a wide window's side list,
+  // which takes the left edge instead: both come from the page's shell.
+  const side = 'var(--remote-tabs-side, 0px)';
+
+  it('sits above the tab bar while nothing is over the page, centred beside a side list', () => {
     expect(toastPlacement({ floor: null, heldAtTop: false, raisedBy: 0 }))
-      .toEqual({ bottom: 'calc(5.75rem + 0px + env(safe-area-inset-bottom))' });
+      .toEqual({ bottom: 'calc(var(--remote-tabs-bottom, 64px) + 28px + env(safe-area-inset-bottom, 0px))', left: side });
   });
 
   it('rises with a tab’s own pinned bar', () => {
     expect(toastPlacement({ floor: null, heldAtTop: false, raisedBy: 64 }))
-      .toEqual({ bottom: 'calc(5.75rem + 64px + env(safe-area-inset-bottom))' });
+      .toEqual({ bottom: 'calc(var(--remote-tabs-bottom, 64px) + 92px + env(safe-area-inset-bottom, 0px))', left: side });
   });
 
   it('goes to the top of the screen while a sheet holds it there, whatever bar the tab pins', () => {
-    const top = { top: 'calc(env(safe-area-inset-top, 0px) + 12px)' };
+    const top = { top: 'calc(env(safe-area-inset-top, 0px) + 12px)', left: side };
     expect(toastPlacement({ floor: null, heldAtTop: true, raisedBy: 0 })).toEqual(top);
     expect(toastPlacement({ floor: null, heldAtTop: true, raisedBy: 64 })).toEqual(top);
   });

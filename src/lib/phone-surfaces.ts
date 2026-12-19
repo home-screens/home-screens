@@ -42,7 +42,7 @@ export const SURFACES_BY_CONTEXT: Record<PhoneContext, readonly PhoneSurface[]> 
   notes: ['remote'],
 };
 
-/** The `/remote` tab each context belongs to (see `BottomTabBar`). */
+/** The `/remote` tab each context belongs to (see `REMOTE_TABS`). */
 const CONTEXT_TABS: Record<PhoneContext, string> = {
   chores: 'chores',
   meals: 'meals',

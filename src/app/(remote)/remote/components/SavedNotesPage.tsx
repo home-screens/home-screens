@@ -25,6 +25,7 @@ import { LoadFailed } from './RetryButton';
 import SavedNoteViewer from './SavedNoteViewer';
 import { SavedNotesClearSheet, SavedNotesDownloadSheet, type SavedDownloadScope } from './SavedNotesSheets';
 import { REMOTE_LAYERS } from './remote-layers';
+import { SIDE_TABS_WIDTH, aboveTabBar } from './remote-tab-layout';
 import { DANGER_BUTTON, GHOST_BUTTON, REMOTE_ACCENT, REMOTE_ACCENT_INK } from './remote-styles';
 import { withAlpha } from '@/lib/hex-color';
 
@@ -265,7 +266,7 @@ export default function SavedNotesPage() {
         <div
           data-testid="saved-select-bar"
           style={{
-            position: 'fixed', left: 0, right: 0, bottom: 'calc(64px + env(safe-area-inset-bottom, 0px))', zIndex: REMOTE_LAYERS.pageChrome,
+            position: 'fixed', left: SIDE_TABS_WIDTH, right: 0, bottom: aboveTabBar(), zIndex: REMOTE_LAYERS.pageChrome,
             display: 'flex', justifyContent: 'center', background: 'var(--hs-bg-body)', borderTop: '1px solid var(--hs-border)',
           }}
         >

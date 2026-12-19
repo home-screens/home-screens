@@ -1,14 +1,14 @@
 'use client';
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { BookOpen, Heart, History, Pencil, Search, Tag, X } from 'lucide-react';
+import { BookOpen, Heart, History, Pencil, Tag } from 'lucide-react';
 import type { SavedMeal } from '@/types/config';
 import { getLocalizedDayNames, getMealSlotLabelKey } from '@/lib/meal-constants';
 import type { MealPickTarget } from '@/lib/meal-courses';
 import { pickerEnterChoice, pickerMealGroups, searchSavedMeals } from '@/lib/meal-dish-rules';
 import { editorFetch } from '@/lib/editor-fetch';
 import { useMealieRecipeBrowser, type RecipeShortcutChoice } from '@/components/meals/useMealieRecipeBrowser';
-import { MODAL_INPUT_CLASS } from '@/components/ui/input-classes';
+import SearchInput from '@/components/ui/SearchInput';
 import { useTranslate, useFormattingLocale } from '@/i18n';
 import { useReturnFocus } from '@/hooks/useReturnFocus';
 import ModalFrame from '@/components/ui/ModalFrame';
@@ -217,29 +217,16 @@ export default function MealPickerPopover({
 
       {/* Search */}
       <div className="px-3 py-2 border-b border-hs-border-strong/50">
-        <div className="relative">
-          <Search className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-hs-text-faint" aria-hidden />
-          <input
-            ref={inputRef}
-            type="text"
-            className={`${MODAL_INPUT_CLASS} pl-8 pr-8`}
-            placeholder={onMealie ? tCore('mealie.search.placeholder') : t('mealPlannerModal.picker.searchPlaceholder')}
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            onKeyDown={onInputKeyDown}
-            aria-label={onMealie ? tCore('mealie.search.placeholder') : t('mealPlannerModal.picker.searchPlaceholder')}
-          />
-          {search && (
-            <button
-              type="button"
-              onClick={() => { setSearch(''); inputRef.current?.focus(); }}
-              aria-label={t('mealPlannerModal.picker.clearSearch')}
-              className="absolute right-2 top-1/2 -translate-y-1/2 p-0.5 rounded text-hs-text-faint hover:text-hs-text-body"
-            >
-              <X className="w-3.5 h-3.5" aria-hidden />
-            </button>
-          )}
-        </div>
+        <SearchInput
+          ref={inputRef}
+          tier="modal"
+          value={search}
+          onChange={setSearch}
+          onKeyDown={onInputKeyDown}
+          placeholder={onMealie ? tCore('mealie.search.placeholder') : t('mealPlannerModal.picker.searchPlaceholder')}
+          clearLabel={t('mealPlannerModal.picker.clearSearch')}
+          onClear={() => inputRef.current?.focus()}
+        />
         {onMealie && (
           <div className="flex flex-wrap gap-1.5 mt-2">
             {(['favorites', 'recent'] as const).map((f) => {

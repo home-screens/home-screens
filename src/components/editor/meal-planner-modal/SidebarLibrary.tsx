@@ -6,7 +6,7 @@ import { FamilyMealSummary } from '@/components/meals/meal-votes';
 import type { SavedMeal } from '@/types/config';
 import { LIBRARY_FILTERS, type LibraryFilter, DEFAULT_MEAL_EMOJI } from '@/lib/meal-constants';
 import { filterLibraryMeals } from '@/lib/meal-dish-rules';
-import { MODAL_INPUT_CLASS } from '@/components/ui/input-classes';
+import SearchInput from '@/components/ui/SearchInput';
 import { useTranslate } from '@/i18n';
 import Glyph from '@/components/ui/Glyph';
 import { useDishTime } from './dish-time';
@@ -61,28 +61,7 @@ export default function SidebarLibrary({
     <div className="flex flex-col flex-1 min-h-0">
       {/* Search */}
       <div className="px-4 py-3 border-b border-hs-border-strong">
-        <div className="relative">
-          <svg
-            className="absolute left-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-hs-text-faint"
-            fill="none"
-            viewBox="0 0 24 24"
-            stroke="currentColor"
-            strokeWidth={2}
-          >
-            <path
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z"
-            />
-          </svg>
-          <input
-            type="text"
-            className={`${MODAL_INPUT_CLASS} pl-8`}
-            placeholder={t('mealPlannerModal.library.searchPlaceholder')}
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-          />
-        </div>
+        <SearchInput tier="modal" value={search} onChange={setSearch} placeholder={t('mealPlannerModal.library.searchPlaceholder')} />
       </div>
 
       {/* Filter pills. They wrap: the kinds of dish pushed the tags out of a

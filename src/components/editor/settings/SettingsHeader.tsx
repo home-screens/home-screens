@@ -69,6 +69,7 @@ export default function SettingsHeader({
     <div className="flex items-center justify-between border-b border-hs-border-strong bg-hs-panel px-4 py-2.5">
       <div className="flex items-center gap-4">
         <button
+          type="button"
           onClick={onBack}
           className="flex items-center gap-1.5 text-sm text-hs-text-muted hover:text-hs-text-body transition-colors"
         >
@@ -76,9 +77,7 @@ export default function SettingsHeader({
           {t('settings.header.backToEditor')}
         </button>
         <div className="h-6 w-px bg-hs-card" />
-        <button onClick={onBack}>
-          <HomeScreensLogo contextLabel={t('settings.header.contextLabel')} />
-        </button>
+        <HomeScreensLogo contextLabel={t('settings.header.contextLabel')} />
       </div>
       <div className="flex items-center gap-2">
         {statusIndicator}

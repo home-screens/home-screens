@@ -40,6 +40,7 @@ import { PhotoGoogleSheet, PhotoICloudSheet } from './PhotoImportSheets';
 import { usePhotoWords, type PhotoKind } from './photo-words';
 import { HIT_TARGET, chipCountStyle, selectedPillStyle } from './remote-styles';
 import { REMOTE_LAYERS } from './remote-layers';
+import { SIDE_TABS_WIDTH } from './remote-tab-layout';
 
 /** Free space on the hub below which the space line turns into a warning. */
 const LOW_SPACE_BYTES = 1024 ** 3;
@@ -814,7 +815,7 @@ export default function PhotosTab({ directory }: { directory: string }) {
           data-testid="photos-action-bar"
           style={{
             position: 'fixed',
-            left: 0,
+            left: SIDE_TABS_WIDTH,
             right: 0,
             bottom: 0,
             // One above the tab bar, which it stands in for while picking.

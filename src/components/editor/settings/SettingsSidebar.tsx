@@ -19,7 +19,6 @@ import {
   MapPin,
   Monitor,
   Plus,
-  Search,
   Server,
   Shield,
   Smartphone,
@@ -31,6 +30,7 @@ import {
 } from 'lucide-react';
 import StatusDot from '@/components/ui/StatusDot';
 import CountBadge from '@/components/ui/CountBadge';
+import SearchInput from '@/components/ui/SearchInput';
 import { useUpdateBadgesStore } from '@/stores/update-badges-store';
 
 const DOCS_URL = 'https://homescreens.dev/docs';
@@ -388,7 +388,7 @@ export default function SettingsSidebar({ onAddDisplay }: SettingsSidebarProps) 
     return (
       <nav className="w-52 shrink-0 border-r border-hs-border bg-hs-panel/40 flex flex-col">
         <div className="px-3.5 pt-3 pb-2">
-          <SidebarSearchBox value={search} onChange={setSearch} placeholder={t('settings.sidebar.searchPlaceholder')} />
+          <SearchInput value={search} onChange={setSearch} placeholder={t('settings.sidebar.searchPlaceholder')} />
         </div>
         <div className="settings-sidebar-scroll flex-1 overflow-y-auto pb-3">
           {noResults ? (
@@ -434,7 +434,7 @@ export default function SettingsSidebar({ onAddDisplay }: SettingsSidebarProps) 
   return (
     <nav className="w-60 shrink-0 border-r border-hs-border bg-hs-panel/40 flex flex-col">
       <div className="px-3.5 pt-3 pb-2">
-        <SidebarSearchBox value={search} onChange={setSearch} placeholder={t('settings.sidebar.searchPlaceholder')} />
+        <SearchInput value={search} onChange={setSearch} placeholder={t('settings.sidebar.searchPlaceholder')} />
       </div>
       <div className="settings-sidebar-scroll flex-1 overflow-y-auto pb-3">
       {noResults ? (
@@ -655,35 +655,6 @@ function SidebarFooter() {
         <span className="flex-1 text-left">{t('settings.sidebar.discord')}</span>
         <ExternalLink className="w-3 h-3 shrink-0 text-hs-text-faint" aria-hidden="true" />
       </a>
-    </div>
-  );
-}
-
-/**
- * Live-filter search box pinned above the scrollable nav list. Mirrors
- * ModulePalette's search input (same icon placement, sizing, and border
- * classes) so the two "filter a list of labeled items" affordances in the
- * editor look and behave identically.
- */
-function SidebarSearchBox({
-  value,
-  onChange,
-  placeholder,
-}: {
-  value: string;
-  onChange: (value: string) => void;
-  placeholder: string;
-}) {
-  return (
-    <div className="relative">
-      <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-hs-text-faint" />
-      <input
-        type="text"
-        value={value}
-        onChange={(e) => onChange(e.target.value)}
-        placeholder={placeholder}
-        className="w-full pl-8 pr-3 py-1.5 text-sm bg-hs-card border border-hs-border-strong rounded-lg text-hs-text-body placeholder:text-hs-text-faint focus:outline-none focus:border-hs-accent"
-      />
     </div>
   );
 }
