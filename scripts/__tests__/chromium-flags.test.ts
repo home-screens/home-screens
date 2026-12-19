@@ -5,7 +5,7 @@ import path from 'path';
 /**
  * Chromium kiosk flag parity.
  *
- * The kiosk browser is launched from four places, and only one of them can
+ * The kiosk browser is launched from three places, and only one of them can
  * source lib/common.sh at runtime: kiosk-launcher-display.sh ships to spokes
  * on its own (see KIOSK_BUNDLE_FILES), and kiosk-launcher-hub.sh is installed
  * as a file of its own by setup-system, so both carry literal flag lists.
@@ -105,16 +105,6 @@ describe('scripts that can source common.sh use the arrays, not copies', () => {
     expect(read('start-display.sh')).toContain('clear_chromium_crash_state');
     expect(read('start-display.sh')).not.toContain('exited_cleanly');
   });
-
-  it('upgrade.sh relaunches with both arrays and hardcodes nothing', () => {
-    const source = read('upgrade.sh');
-    expect(source).toContain('RELAUNCH_FLAGS=("${CHROMIUM_KIOSK_FLAGS[@]}" "${CHROMIUM_KIOSK_PI_FLAGS[@]}")');
-    expect(source).toContain('\nsource "${SCRIPT_DIR}/lib/common.sh"\n');
-    // The relaunch itself: from the array to the end of its arm.
-    const relaunch = source.slice(source.indexOf('RELAUNCH_FLAGS=('), source.indexOf('\n  health-check)'));
-    expect(relaunch).toContain('"${RELAUNCH_FLAGS[@]}"');
-    expect(kioskFlagsOf(relaunch)).toEqual([]);
-  });
 });
 
 describe('prefs-cleanup copies match clear_chromium_crash_state', () => {
@@ -152,14 +142,6 @@ describe('labwc fullscreen-rule heal is identical in every launcher path', () =>
     const source = read(file);
     expect(source).toContain(HEAL);
     expect(source.indexOf(HEAL)).toBeLessThan(source.indexOf('exec chromium \\'));
-  });
-
-  it('upgrade.sh carries it in the relaunch fallback', () => {
-    // The relaunch fallback is nested inside a case arm, so compare with all
-    // leading indentation removed from both sides.
-    const flat = (text: string) => text.replace(/^ +/gm, '');
-    const source = flat(read('upgrade.sh'));
-    expect(source.split(flat(HEAL)).length - 1).toBe(1);
   });
 
   it('no rc.xml template still fires ToggleFullscreen', () => {

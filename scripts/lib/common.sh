@@ -325,10 +325,10 @@ SYSTEM_PACKAGE_HOLDS=""
 
 # --- Chromium kiosk flags ---
 #
-# The kiosk browser invocation is emitted or executed from four places: the
+# The kiosk browser invocation is emitted or executed from three places: the
 # display-only launcher (kiosk-launcher-display.sh), the hub launcher
-# (kiosk-launcher-hub.sh, installed by setup-system), upgrade.sh's
-# reload-browser relaunch fallback, and start-display.sh. They drift: --remote-debugging-port
+# (kiosk-launcher-hub.sh, installed by setup-system) and start-display.sh.
+# They drift: --remote-debugging-port
 # went missing from the display-only launcher, and that is the flag letting a
 # deploy reload the page over CDP instead of killing and relaunching Chromium.
 #
@@ -341,9 +341,7 @@ CHROMIUM_KIOSK_FLAGS=(
   --noerrdialogs
   --disable-infobars
   --no-first-run
-  --disable-session-crashed-bubble
   --autoplay-policy=no-user-gesture-required
-  --overscroll-history-navigation=0
   --remote-debugging-port=9222
   --ignore-gpu-blocklist
   --enable-zero-copy

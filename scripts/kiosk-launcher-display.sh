@@ -235,9 +235,7 @@ exec chromium \
   --noerrdialogs \
   --disable-infobars \
   --no-first-run \
-  --disable-session-crashed-bubble \
   --autoplay-policy=no-user-gesture-required \
-  --overscroll-history-navigation=0 \
   --kiosk \
   --check-for-update-interval=31536000 \
   --password-store=basic \

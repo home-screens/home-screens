@@ -10,6 +10,8 @@ import {
   defaultFakeEntries,
   disconnectFakeMealie,
   FAKE_RECIPES,
+  FAKE_WEEK_NOTE,
+  fakeEntriesWithWeekMeals,
   startFakeMealie,
   type FakeEntry,
   type FakeMealie,
@@ -38,6 +40,19 @@ test.describe('meal plan from Mealie on the wall', () => {
     await disconnectFakeMealie(request);
     await mealie?.close();
     mealie = null;
+  });
+
+  test('meals with no day chosen show on an "Any day this week" line', async ({ page, request }) => {
+    await page.clock.setFixedTime(dinnerTimeToday());
+    mealie = await startFakeMealie(fakeEntriesWithWeekMeals());
+    await connectFakeMealie(request, mealie);
+    await showModule(request, 'meal-planner', 'today');
+    await page.goto('/display');
+
+    const line = page.locator('[data-module-id="meals"]').getByTestId('week-meals');
+    await expect(line).toContainText('Any day this week');
+    await expect(line).toContainText(FAKE_WEEK_NOTE);
+    await expect(line).toContainText('Mac and Cheese');
   });
 
   test('Today lists the dinner with its courses and draws the recipe photo', async ({ page, request }) => {

@@ -46,6 +46,7 @@ import {
   mealieWeekHeld,
   type MealieWireBlock,
 } from '@/lib/meal-sources';
+import { weekMealsFor } from '@/lib/meal-week-meals';
 import { groceryChecksForWeek, groceryWeekKey, type GroceryChecked } from '@/lib/grocery-checks';
 import { useEditorStore } from '@/stores/editor-store';
 import { useEditorHouseholdToday, useEditorHouseholdTimezone } from '@/components/editor/useEditorHouseholdClock';
@@ -62,6 +63,7 @@ import SidebarGrocery from './SidebarGrocery';
 import { MealieDetail, MealieLibrary } from './SidebarMealie';
 import { MealieGrocery } from './SidebarMealieGrocery';
 import WeekGrid from './WeekGrid';
+import WeekMealsBand from './WeekMealsBand';
 import MealPickerPopover from './MealPickerPopover';
 import MealPopover from './MealPopover';
 import type { SavedMeal, PlannedMeal, MealSlotType, MealSettings, MealCourseKind } from '@/types/config';
@@ -259,6 +261,14 @@ export default function MealPlannerModal({
   }, [wantedStart, wantedEnd, onShowMealieRange]);
 
   const editable = loaded && canEditMergedPlan({ source, mealie }) && weekHeld;
+
+  // Meals Mealie holds for the week shown with no day chosen: a band above
+  // the days, never part of the plan the planner edits.
+  const weekMealsRaw = onMealie ? mealie?.weekMeals : undefined;
+  const weekMeals = useMemo(
+    () => weekMealsFor(weekMealsRaw, { start: viewedWeekDates[0], end: viewedWeekDates[6] }, savedMeals, slots),
+    [weekMealsRaw, viewedWeekDates, savedMeals, slots],
+  );
 
   // Ticks belong to the list they were made on: the viewed week's.
   const groceryWeek = groceryWeekKey(viewedWeekDates[0], weekStartDay);
@@ -785,7 +795,7 @@ export default function MealPlannerModal({
           onClearWeek={clearWeek}
           onNavigateWeek={navigateWeek}
           onJumpToToday={jumpToToday}
-          notice={gridNotice}
+          notice={<>{gridNotice}{!gridReplacement && <WeekMealsBand meals={weekMeals} thisWeek={week.thisWeek} />}</>}
           replacement={gridReplacement}
         />
       </div>

@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
-import { cachedProxyRoute, fetchWithTimeout, parseCommaList } from '@/lib/api-utils';
+import { cachedProxyRoute, parseCommaList } from '@/lib/api-utils';
 import { ESPN_SITE_API, LEAGUE_MAP, parseESPNEvent } from '@/lib/espn';
+import { fetchEspn } from '@/lib/espn-fetch';
 import type { Game, TeamCard } from '@/lib/espn';
 import { findRosterTeam } from '@/lib/espn-rosters';
 import { fetchScoreboard } from '@/lib/espn-scoreboard';
@@ -15,7 +16,7 @@ export const dynamic = 'force-dynamic';
 const ESPN = `${ESPN_SITE_API}/site/v2/sports`;
 
 async function fetchJson(url: string): Promise<Record<string, unknown>> {
-  const res = await fetchWithTimeout(url);
+  const res = await fetchEspn(url);
   if (!res.ok) throw new Error(`${res.status} for ${url}`);
   return res.json();
 }

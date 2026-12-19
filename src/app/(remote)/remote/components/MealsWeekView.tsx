@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useMemo, useRef } from 'react';
+import { useEffect, useMemo, useRef, type ReactNode } from 'react';
 import { CalendarDays, Plus } from 'lucide-react';
 import type { MealSlotType, TimeFormat } from '@/types/config';
 import {
@@ -34,6 +34,12 @@ interface MealsWeekViewProps extends MealsViewProps {
   onOpenMeal: (date: string, slot: MealSlotType) => void;
   /** Open the picker on an empty slot. Left out while the plan cannot be changed. */
   onPick?: (target: MealPickTarget) => void;
+  /**
+   * The week's meals with no day chosen. Drawn above the days, or right above
+   * today when the page opens there, so opening late in the week never leaves
+   * it off screen.
+   */
+  weekMeals?: ReactNode;
 }
 
 /** The bar, the photo and the gaps between them: where a course line starts. */
@@ -51,6 +57,7 @@ export default function MealsWeekView({
   setSubView,
   onOpenMeal,
   onPick,
+  weekMeals,
 }: MealsWeekViewProps) {
   const t = useTranslate('remote');
   const tModules = useTranslate('modules');
@@ -73,14 +80,16 @@ export default function MealsWeekView({
   // dinner was four finished days down the page.
   const todayRef = useRef<HTMLDivElement>(null);
   const showsToday = weekDates.some(({ date }) => date === todayISO);
+  const opensOnToday = showsToday && weekDates[0]?.date !== todayISO;
   useEffect(() => {
-    if (showsToday && weekDates[0]?.date !== todayISO) todayRef.current?.scrollIntoView({ block: 'start' });
+    if (opensOnToday) todayRef.current?.scrollIntoView({ block: 'start' });
     // Once per week shown: a later poll must not pull the page back.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [showsToday, weekDates[0]?.date]);
 
   return (
     <div style={{ paddingBottom: 80 }}>
+      {!opensOnToday && weekMeals}
       {weekDates.map(({ date, dayIndex }) => {
         const isToday = date === todayISO;
         const isPast = date < todayISO;
@@ -88,6 +97,7 @@ export default function MealsWeekView({
 
         return (
           <div key={date} ref={isToday ? todayRef : undefined} style={{ marginBottom: 16, scrollMarginTop: 12 }}>
+            {isToday && opensOnToday && weekMeals}
             <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 8 }}>
               <span style={{ fontSize: 15, fontWeight: 600, color: isToday ? 'var(--hs-text-primary)' : 'var(--hs-text-muted)' }}>
                 {dayLabel}

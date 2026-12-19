@@ -794,6 +794,7 @@
       "label": "Fra Mealie"
     },
     "openMealie": "Åbn Mealie",
+    "pickDayHint": "Vælg dagen i Mealie.",
     "unreachable": {
       "title": "Kan ikke nå Mealie lige nu",
       "description": "Jeres måltider ligger i Mealie, og Home Screens kan ikke nå dem. Tjek, at Mealie kører, og prøv igen."

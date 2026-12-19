@@ -3,7 +3,7 @@
  * and /api/sports/team, which takes a live game's score from here when the
  * team schedule leaves it out.
  */
-import { fetchWithTimeout } from './api-utils';
+import { fetchEspn } from './espn-fetch';
 import { parseESPNEvent, scoreboardUrl } from './espn';
 import type { Game } from './espn';
 
@@ -12,7 +12,7 @@ export async function fetchScoreboard(league: string): Promise<Game[]> {
   const url = scoreboardUrl(league);
   if (!url) return [];
 
-  const res = await fetchWithTimeout(url);
+  const res = await fetchEspn(url);
   if (!res.ok) throw new Error(`Failed to fetch ${league} scores`);
 
   const data = await res.json();

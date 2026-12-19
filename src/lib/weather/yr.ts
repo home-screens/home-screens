@@ -11,6 +11,8 @@ import pkg from '../../../package.json';
 
 interface YrInstantDetails {
   air_temperature?: number;
+  /** Feels-like, in Celsius. Only the `complete` endpoint carries it. */
+  apparent_air_temperature?: number;
   relative_humidity?: number;
   wind_speed?: number;
   /** Degrees the wind blows from. */
@@ -238,7 +240,8 @@ export class YrProvider implements WeatherProvider {
     const key = `${latStr},${lonStr}`;
 
     // `complete` rather than `compact`: the compact feed stops at wind speed
-    // and direction, and only the complete one carries wind_speed_of_gust.
+    // and direction, and only the complete one carries wind_speed_of_gust and
+    // apparent_air_temperature.
     // Same structure, same terms, roughly twice the bytes per call.
     return YrProvider.cache.get(
       key,
@@ -267,6 +270,9 @@ export class YrProvider implements WeatherProvider {
         return {
           time: entry.time,
           temp: celsiusToUnit(inst.air_temperature as number, isMetric),
+          feelsLike: inst.apparent_air_temperature != null
+            ? celsiusToUnit(inst.apparent_air_temperature, isMetric)
+            : undefined,
           humidity: inst.relative_humidity,
           icon: symbolToIcon(symbol),
           description: symbolDescription(symbol),

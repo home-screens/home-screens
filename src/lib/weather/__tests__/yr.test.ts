@@ -66,7 +66,7 @@ describe('YrProvider', () => {
       {
         time: '2026-04-18T12:00:00Z',
         data: {
-          instant: { details: { air_temperature: 11, relative_humidity: 62, wind_speed: 5, wind_from_direction: 247.3, wind_speed_of_gust: 9, air_pressure_at_sea_level: 1012.6 } },
+          instant: { details: { air_temperature: 11, apparent_air_temperature: 8.5, relative_humidity: 62, wind_speed: 5, wind_from_direction: 247.3, wind_speed_of_gust: 9, air_pressure_at_sea_level: 1012.6 } },
           next_1_hours: { summary: { symbol_code: 'partlycloudy_day' }, details: { probability_of_precipitation: 20 } },
         },
       },
@@ -81,6 +81,7 @@ describe('YrProvider', () => {
     expect(out[0]).toMatchObject({
       time: '2026-04-18T12:00:00Z',
       temp: 11,
+      feelsLike: 8.5,
       humidity: 62,
       icon: 'cloud-sun',
       description: 'Partly cloudy',

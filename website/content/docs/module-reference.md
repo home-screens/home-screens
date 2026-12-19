@@ -121,7 +121,7 @@ Some panels depend on what your weather source provides, and hide themselves whe
 
 - **Next-hour rain** needs minute-by-minute data, which only Pirate Weather offers today.
 - **Weather warnings** need alerts, available from Pirate Weather and NOAA.
-- **Feels like** comes from every source except Yr.no, SMHI and Environment Canada.
+- **Feels like** comes from every source except SMHI and Environment Canada.
 - **Pressure** comes from every source except WeatherAPI and Environment Canada.
 - **Dew point** comes from Pirate Weather, NOAA, Open-Meteo, and the UK Met Office.
 - **UV index** comes from Pirate Weather, the UK Met Office, WeatherAPI, and Open-Meteo.
@@ -218,7 +218,7 @@ Five providers work with no API key at all: **Open-Meteo**, **NOAA** (US only), 
 
 {% fields /%}
 
-**Switches that follow the source:** **Feels like**, **Precipitation amount**, **Pressure**, **Visibility**, **Dew point** and **UV index** appear in the module's settings only while its weather source sends that figure. Feels like comes from every source except Yr.no, SMHI and Environment Canada, and the precipitation amount from every source except NOAA and Environment Canada; the others follow the list under [Full-Screen Weather](#full-screen-weather).
+**Switches that follow the source:** **Feels like**, **Precipitation amount**, **Pressure**, **Visibility**, **Dew point** and **UV index** appear in the module's settings only while its weather source sends that figure. Feels like comes from every source except SMHI and Environment Canada, and the precipitation amount from every source except NOAA and Environment Canada; the others follow the list under [Full-Screen Weather](#full-screen-weather).
 
 **View details:**
 

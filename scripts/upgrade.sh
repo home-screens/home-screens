@@ -941,68 +941,6 @@ EOF_JOB
     fi
     ;;
 
-  reload-browser)
-    # Reload the kiosk browser page via Chrome DevTools Protocol.
-    # Requires Chromium to be started with --remote-debugging-port=9222.
-    # Falls back to killing and relaunching Chromium if CDP is not available.
-    CDP_URL="http://localhost:9222"
-    reloaded=false
-
-    # Try CDP reload first (no flicker, instant)
-    if tab_id=$(curl -sf "${CDP_URL}/json" 2>/dev/null \
-        | python3 -c "import sys,json; tabs=json.load(sys.stdin); [print(t['id']) for t in tabs if '/display' in t.get('url','')]" 2>/dev/null \
-        | head -1) && [ -n "${tab_id}" ]; then
-      curl -sf "${CDP_URL}/json/reload/${tab_id}" > /dev/null 2>&1
-      reloaded=true
-      echo "{\"ok\":true,\"method\":\"cdp\"}"
-    fi
-
-    # Fallback: kill and relaunch Chromium
-    if [ "${reloaded}" = false ]; then
-      # Find the Wayland display for the running Chromium
-      WAYLAND_DISPLAY=""
-      CHROMIUM_PID=$(pgrep -x chromium | head -1)
-      if [ -n "${CHROMIUM_PID}" ]; then
-        WAYLAND_DISPLAY=$(tr '\0' '\n' < "/proc/${CHROMIUM_PID}/environ" 2>/dev/null | grep '^WAYLAND_DISPLAY=' | cut -d= -f2)
-      fi
-      WAYLAND_DISPLAY="${WAYLAND_DISPLAY:-wayland-0}"
-
-      pkill chromium 2>/dev/null || true
-      sleep 2
-      # Chromium's --kiosk flag requests fullscreen itself. labwc configs written
-      # before that flag fired ToggleFullscreen on every new window, which flipped
-      # Chromium's fullscreen straight back off and left its app title strip on
-      # screen. labwc has no non-toggle fullscreen action, so the rule has to go:
-      # strip it from an older rc.xml and reload labwc before Chromium maps.
-      LABWC_RC="${HOME}/.config/labwc/rc.xml"
-      if [ -f "${LABWC_RC}" ] && grep -q 'ToggleFullscreen' "${LABWC_RC}"; then
-        sed -i '/ToggleFullscreen/d' "${LABWC_RC}"
-        pkill -HUP -x labwc 2>/dev/null || true
-      fi
-      # Detect whether dbus-run-session is needed at runtime rather than
-      # relying solely on kiosk.conf: self-healing if the config is missing.
-      NEED_DBUS=false
-      if [ "${PI_VARIANT}" = "lite" ] || [ -z "${DBUS_SESSION_BUS_ADDRESS:-}" ]; then
-        command -v dbus-run-session &>/dev/null && NEED_DBUS=true
-      fi
-
-      RELAUNCH_FLAGS=("${CHROMIUM_KIOSK_FLAGS[@]}" "${CHROMIUM_KIOSK_PI_FLAGS[@]}")
-
-      # One invocation; dbus-run-session is a prefix, not a second copy.
-      if [ "${NEED_DBUS}" = true ]; then
-        DBUS_PREFIX=(dbus-run-session --)
-      else
-        DBUS_PREFIX=()
-      fi
-
-      WAYLAND_DISPLAY="${WAYLAND_DISPLAY}" XDG_RUNTIME_DIR="/run/user/$(id -u)" \
-        nohup "${DBUS_PREFIX[@]}" chromium --app=http://localhost:${PORT}/display \
-          "${RELAUNCH_FLAGS[@]}" \
-          > /dev/null 2>&1 &
-      echo "{\"ok\":true,\"method\":\"relaunch\"}"
-    fi
-    ;;
-
   health-check)
     # Wait for GET /api/health to answer 200: the app is up and routing
     # requests. The route needs no login and ignores the IP allowlist, so

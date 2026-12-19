@@ -6620,7 +6620,7 @@
     },
     "icloud": {
       "albumLink": "Album-Link",
-      "albumHelp": "Öffne das Album auf deinem iPhone, aktiviere „Öffentliche Website“ und füge den Link hier ein.",
+      "albumHelp": "Öffne das Album auf deinem iPhone, aktiviere „Öffentliche Website“ und füge den Link hier ein. Wurde das Album unter iOS 27 auf die neue Version umgestellt, kommen über den alten Link keine neuen Fotos mehr an. Füge dann den neuen ein.",
       "noItemsFound": "Noch nichts gefunden. Prüfe den Link und stelle sicher, dass „Öffentliche Website“ für das Album aktiviert ist.",
       "photoLinkDetected": "Das ist ein Fotolink, kein Link zu einem geteilten Album. Fotolinks funktionieren nach etwa einem Monat nicht mehr. Deshalb speichern wir Kopien in deiner Mediathek und zeigen diese an.",
       "photoLinkAction": "In Mediathek speichern",

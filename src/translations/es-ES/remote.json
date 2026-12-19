@@ -331,8 +331,7 @@
     },
     "weekMeals": {
       "thisWeek": "Cualquier día de esta semana",
-      "thatWeek": "Cualquier día de esa semana",
-      "pickDayHint": "Elige el día en Mealie."
+      "thatWeek": "Cualquier día de esa semana"
     },
     "weekView": {
       "todayBadge": "Hoy",

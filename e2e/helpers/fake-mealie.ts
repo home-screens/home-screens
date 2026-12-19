@@ -39,6 +39,8 @@ export interface FakeEntry {
   recipeId: string | null;
   /** Batches; Mealie answers 1 for an entry made or updated without one. */
   recipeScale?: number;
+  /** Set on a meal planned for a week with no day chosen (Mealie 3.30 on): the last of its days, `date` being the first. */
+  endDate?: string;
 }
 
 /** One item on a shopping list, as Mealie keeps it. */
@@ -133,6 +135,18 @@ export function defaultFakeEntries(): FakeEntry[] {
     { id: 15, date: today, entryType: 'dessert', title: '', text: '', recipeId: r('apple-crumble') },
     { id: 16, date: today, entryType: 'drink', title: 'Lemonade', text: '', recipeId: null },
     { id: 17, date: localDate(1), entryType: 'dinner', title: '', text: '', recipeId: r('mac-and-cheese') },
+  ];
+}
+
+export const FAKE_WEEK_NOTE = 'Leftovers night';
+
+/** The default entries plus two meals for the week around today with no day chosen: mac and cheese for dinner, and a typed lunch. */
+export function fakeEntriesWithWeekMeals(): FakeEntry[] {
+  const mac = FAKE_RECIPES.find((x) => x.slug === 'mac-and-cheese')!.id;
+  return [
+    ...defaultFakeEntries(),
+    { id: 31, date: localDate(-3), endDate: localDate(3), entryType: 'dinner', title: '', text: '', recipeId: mac },
+    { id: 32, date: localDate(-3), endDate: localDate(3), entryType: 'lunch', title: FAKE_WEEK_NOTE, text: '', recipeId: null },
   ];
 }
 
@@ -261,7 +275,11 @@ export async function startFakeMealie(entries: FakeEntry[] = defaultFakeEntries(
       if (path === '/api/households/mealplans' && req.method === 'GET') {
         const start = url.searchParams.get('start_date') ?? '0000-00-00';
         const end = url.searchParams.get('end_date') ?? '9999-99-99';
-        const items = state.entries.filter((e) => e.date >= start && e.date <= end).map(withRecipe);
+        // As Mealie 3.30 does: a week meal comes only when asked for, for every range its days touch.
+        const weekToo = url.searchParams.get('include_week_entries') === 'true';
+        const items = state.entries
+          .filter((e) => (e.endDate ? weekToo && e.date <= end && e.endDate >= start : e.date >= start && e.date <= end))
+          .map(withRecipe);
         return send(200, { page: 1, per_page: -1, total: items.length, total_pages: 1, items, next: null, previous: null });
       }
       if (path === '/api/households/mealplans' && req.method === 'POST') {

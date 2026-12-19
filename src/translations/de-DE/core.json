@@ -794,6 +794,7 @@
       "label": "Aus Mealie"
     },
     "openMealie": "Mealie öffnen",
+    "pickDayHint": "Den Tag wählst du in Mealie.",
     "unreachable": {
       "title": "Mealie ist gerade nicht erreichbar",
       "description": "Deine Mahlzeiten sind in Mealie, und Home Screens kommt gerade nicht daran. Prüfe, ob Mealie läuft, und versuch es noch einmal."

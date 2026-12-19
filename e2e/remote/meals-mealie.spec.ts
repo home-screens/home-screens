@@ -13,6 +13,8 @@ import {
   FAKE_COSTCO_ID,
   FAKE_GROCERIES_ID,
   FAKE_RECIPES,
+  FAKE_WEEK_NOTE,
+  fakeEntriesWithWeekMeals,
   startFakeMealie,
   type FakeMealie,
 } from '../helpers/fake-mealie';
@@ -61,6 +63,44 @@ test('the week from Mealie shows its courses, and a typed dessert lands in Meali
   await expect
     .poll(() => mealie!.entries.filter((e) => e.date === localDate(0) && e.entryType === 'dessert').map((e) => e.title))
     .toContain('Ice cream sundae');
+});
+
+test("meals Mealie holds for the week with no day chosen sit beside today, open their recipe, and are never changed", async ({ page, request }) => {
+  mealie = await startFakeMealie(fakeEntriesWithWeekMeals());
+  await connectFakeMealie(request, mealie);
+  // Today is never the week's first day here, so the page opens part-way down.
+  if (new Date().getDay() === 0) {
+    await request.put('/api/meals/data', { data: { settings: { enabledSlots: ['breakfast', 'lunch', 'dinner'], weekStartDay: 'monday', defaultSlotTimes: { dinner: '18:00' }, planSource: 'mealie' } } });
+  }
+  await page.goto('/remote');
+  await openMeals(page);
+
+  const card = page.getByTestId('meals-week-meals');
+  await expect(card).toContainText('Any day this week');
+  await expect(card).toContainText('Pick the day in Mealie.');
+  const rows = card.getByTestId('meals-week-meal');
+  // The day's order: the typed lunch, then the dinner.
+  await expect(rows).toHaveCount(2);
+  await expect(rows.nth(0)).toContainText(FAKE_WEEK_NOTE);
+  await expect(rows.nth(1)).toContainText('Mac and Cheese');
+  await expect(rows.nth(1)).toHaveAttribute('href', /\/r\/mac-and-cheese$/);
+  // On screen as the page opens on today: below the days gone by, above today.
+  await expect(card).toBeInViewport();
+  const top = async (locator: ReturnType<Page['locator']>) => (await locator.boundingBox())!.y;
+  const cardTop = await top(card);
+  expect(await top(page.getByText('Today', { exact: true }).first())).toBeGreaterThan(cardTop);
+  const firstDay = new Date().getDay() === 0 ? 'Monday' : 'Sunday';
+  expect(await top(page.getByText(firstDay, { exact: true }).first())).toBeLessThan(cardTop);
+
+  // Plan lists them too, above the days; nothing the phone saves touches them.
+  await page.getByRole('tab', { name: 'Plan', exact: true }).click();
+  await expect(page.getByTestId('meals-week-meals').getByTestId('meals-week-meal')).toHaveCount(2);
+  await page.getByRole('button', { name: /Change Harvest Chili/ }).first().click();
+  await page.getByRole('button', { name: 'Add a dessert' }).click();
+  await page.getByRole('searchbox', { name: "Search Mealie's recipes" }).or(page.getByRole('textbox', { name: "Search Mealie's recipes" })).fill('Ice cream sundae');
+  await page.getByRole('button', { name: /Type .Ice cream sundae. instead/ }).click();
+  await expect.poll(() => mealie!.entries.some((e) => e.title === 'Ice cream sundae')).toBe(true);
+  expect(mealie.entries.filter((e) => e.endDate).map((e) => e.id)).toEqual([31, 32]);
 });
 
 async function openGrocery(page: Page) {

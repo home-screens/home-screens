@@ -794,6 +794,7 @@
       "label": "From Mealie"
     },
     "openMealie": "Open Mealie",
+    "pickDayHint": "Pick the day in Mealie.",
     "unreachable": {
       "title": "Can't reach Mealie right now",
       "description": "Your meals are in Mealie, and Home Screens can't get to it. Check that Mealie is running, then try again."

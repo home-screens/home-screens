@@ -285,6 +285,8 @@ iCloud shared albums work without an Apple account or API key, all you need is t
 2. In the album's settings, turn on **Public Website**
 3. Copy the link (it looks like `https://www.icloud.com/sharedalbum/#B0abc...`)
 
+If you upgrade a shared album on iOS 27, its old link stops getting new photos. Copy the album's new link and paste it in place of the old one.
+
 ### Using it
 
 - **As a photo source**: in a Photo Slideshow, a Full-Screen Photo Viewer or a screen's rotating background, choose **iCloud shared album** as the **Photo source** and paste the link. The hub fetches the photos from Apple and passes them to the display. The first time the hub reads an album Apple can take up to a minute to answer, so give a new link a moment; after that the hub keeps the album's list and looks for new photos in the background. A rotating background only uses still photos; any videos in the album are skipped.

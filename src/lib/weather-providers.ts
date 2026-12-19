@@ -109,7 +109,7 @@ export const WEATHER_PROVIDER_CAPS: Record<WeatherProviderId, WeatherProviderCap
   // depends on the station reporting a wind chill or heat index.
   noaa: { alerts: true, feelsLike: true, windDirection: true, pressure: true, visibility: true, dewPoint: true },
   'open-meteo': { feelsLike: true, precipAmount: true, windDirection: true, gust: true, pressure: true, dewPoint: true, uv: true },
-  yr: { precipAmount: true, windDirection: true, gust: true, pressure: true },
+  yr: { feelsLike: true, precipAmount: true, windDirection: true, gust: true, pressure: true },
   smhi: { precipAmount: true, windDirection: true, gust: true, pressure: true },
   metoffice: { feelsLike: true, precipAmount: true, windDirection: true, gust: true, pressure: true, visibility: true, dewPoint: true, uv: true },
   // ECCC's hourly blocks carry a compass direction and a km/h gust, but no

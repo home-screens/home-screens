@@ -975,7 +975,6 @@ set -e
 : > /tmp/kiosk-argv.log
 HS_KIOSK_RELAUNCHED=1 timeout 60 ${APP}/scripts/kiosk-launcher.sh >/dev/null 2>&1 || true
 grep -q 'chromium' /tmp/kiosk-argv.log
-grep -q -- '--overscroll-history-navigation=0' /tmp/kiosk-argv.log
 grep -q -- '--autoplay-policy=no-user-gesture-required' /tmp/kiosk-argv.log
 grep -q -- '--remote-debugging-port=9222' /tmp/kiosk-argv.log
 grep -q -- "--app=${HUB_URL}/display/${SPOKE_DISPLAY_ID}" /tmp/kiosk-argv.log

@@ -331,8 +331,7 @@
     },
     "weekMeals": {
       "thisWeek": "En dag i denne uge",
-      "thatWeek": "En dag i den uge",
-      "pickDayHint": "Vælg dagen i Mealie."
+      "thatWeek": "En dag i den uge"
     },
     "weekView": {
       "todayBadge": "I dag",

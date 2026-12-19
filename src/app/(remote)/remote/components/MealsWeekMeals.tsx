@@ -24,6 +24,7 @@ interface MealsWeekMealsProps {
 export default function MealsWeekMeals({ meals, thisWeek }: MealsWeekMealsProps) {
   const t = useTranslate('remote');
   const tModules = useTranslate('modules');
+  const tCore = useTranslate('core');
   const recipeLink = useRecipeLink();
   if (meals.length === 0) return null;
   return (
@@ -68,7 +69,7 @@ export default function MealsWeekMeals({ meals, thisWeek }: MealsWeekMealsProps)
           <div key={m.key} data-testid="meals-week-meal" style={style}>{row}</div>
         );
       })}
-      <p style={{ margin: '4px 0 2px', fontSize: 12, color: 'var(--hs-text-faint)' }}>{t('mealsTab.weekMeals.pickDayHint')}</p>
+      <p style={{ margin: '4px 0 2px', fontSize: 12, color: 'var(--hs-text-faint)' }}>{tCore('mealie.pickDayHint')}</p>
     </section>
   );
 }

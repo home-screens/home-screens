@@ -6620,7 +6620,7 @@
     },
     "icloud": {
       "albumLink": "Link do álbum",
-      "albumHelp": "No seu iPhone, abra o álbum, ative \"Site público\" e cole o link aqui.",
+      "albumHelp": "No seu iPhone, abra o álbum, ative \"Site público\" e cole o link aqui. Se o álbum passou por um upgrade no iOS 27, o link antigo deixa de receber fotos novas, então cole o novo.",
       "noItemsFound": "Nada encontrado ainda. Verifique o link e confira se o \"Site público\" do álbum está ativado.",
       "photoLinkDetected": "Este é um link de fotos, não um link de Álbum Compartilhado. Links de fotos param de funcionar depois de mais ou menos um mês, então salvamos cópias na sua biblioteca e mostramos elas.",
       "photoLinkAction": "Salvar na biblioteca",

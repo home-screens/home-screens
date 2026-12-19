@@ -7,6 +7,8 @@ import {
   FAKE_COSTCO_ID,
   FAKE_GROCERIES_ID,
   FAKE_MEALIE_TOKEN,
+  FAKE_WEEK_NOTE,
+  fakeEntriesWithWeekMeals,
   startFakeMealie,
   type FakeMealie,
 } from '../helpers/fake-mealie';
@@ -97,6 +99,24 @@ test('Suggest in the planner window fills only the empty dinners in Mealie, and 
   // The toast's Undo, not the editor toolbar's (an icon with the same name).
   await page.getByRole('button', { name: 'Undo', exact: true }).filter({ hasText: 'Undo' }).click();
   await expect.poll(() => mealie!.entries.map((e) => e.id).sort()).toEqual([...before].sort());
+});
+
+test('the planner window lists the meals Mealie holds for the week with no day chosen', async ({ page, request }) => {
+  mealie = await startFakeMealie(fakeEntriesWithWeekMeals());
+  await connectFakeMealie(request, mealie);
+  await selectModule(page, request, buildModuleInstance('meal-planner'));
+  await page.getByRole('button', { name: 'Edit meal plan' }).click();
+  await expect(page.locator('[data-meal-cell]').getByText('Harvest Chili')).toBeVisible();
+
+  const band = page.getByTestId('planner-week-meals');
+  await expect(band).toContainText('Any day this week');
+  await expect(band).toContainText('Pick the day in Mealie.');
+  const meals = band.getByTestId('planner-week-meal');
+  await expect(meals).toHaveCount(2);
+  await expect(meals.nth(0)).toContainText(FAKE_WEEK_NOTE);
+  await expect(meals.nth(1).getByRole('link')).toHaveAttribute('href', /\/r\/mac-and-cheese$/);
+  // Never one of the week's own cells, so no save from here can reach it.
+  await expect(page.locator('[data-meal-cell]').getByText(FAKE_WEEK_NOTE)).toHaveCount(0);
 });
 
 test("the planner window's picker narrows to a Mealie cookbook", async ({ page, request }) => {

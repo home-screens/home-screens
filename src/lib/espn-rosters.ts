@@ -4,7 +4,8 @@
  * numeric team id because soccer endpoints reject abbreviations
  * (`soccer/eng.1/teams/ars` is a 400; `teams/359` is Arsenal).
  */
-import { createTTLCache, fetchWithTimeout } from './api-utils';
+import { createTTLCache } from './api-utils';
+import { fetchEspn } from './espn-fetch';
 import { COLLEGE_LEAGUES, ESPN_SITE_API as ESPN, LEAGUE_MAP } from './espn';
 import type { TeamOption } from './espn';
 
@@ -31,7 +32,7 @@ function teamFromESPN(team: Record<string, unknown>, league: string): TeamOption
 
 /** ESPN's team list for a league. For college football this spans every NCAA division. */
 async function fetchTeamList(league: string, path: string): Promise<TeamOption[]> {
-  const res = await fetchWithTimeout(`${ESPN}/site/v2/sports/${path}/teams?limit=1000`);
+  const res = await fetchEspn(`${ESPN}/site/v2/sports/${path}/teams?limit=1000`);
   if (!res.ok) throw new Error(`ESPN teams ${res.status}`);
   const data = await res.json();
   const rows = (data?.sports?.[0]?.leagues?.[0]?.teams ?? []) as Record<string, unknown>[];
@@ -49,7 +50,7 @@ async function fetchTeamList(league: string, path: string): Promise<TeamOption[]
  */
 async function fetchCollegeTeams(league: string, path: string): Promise<TeamOption[]> {
   const [standingsRes, all] = await Promise.all([
-    fetchWithTimeout(`${ESPN}/v2/sports/${path}/standings`),
+    fetchEspn(`${ESPN}/v2/sports/${path}/standings`),
     fetchTeamList(league, path).catch(() => [] as TeamOption[]),
   ]);
   if (!standingsRes.ok) throw new Error(`ESPN standings ${standingsRes.status}`);

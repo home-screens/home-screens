@@ -794,6 +794,7 @@
       "label": "De Mealie"
     },
     "openMealie": "Abrir Mealie",
+    "pickDayHint": "Elige el día en Mealie.",
     "unreachable": {
       "title": "Ahora mismo no se puede conectar con Mealie",
       "description": "Tus comidas están en Mealie y Home Screens no puede llegar a ellas. Comprueba que Mealie está funcionando y vuelve a intentarlo."

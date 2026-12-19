@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
-import { cachedProxyRoute, fetchWithTimeout } from '@/lib/api-utils';
+import { cachedProxyRoute } from '@/lib/api-utils';
 import { ESPN_SITE_API, LEAGUE_MAP } from '@/lib/espn';
+import { fetchEspn } from '@/lib/espn-fetch';
 import { teamColorsFor } from '@/lib/espn-rosters';
 import {
   type StandingsGroup,
@@ -33,7 +34,7 @@ const { GET, cache } = cachedProxyRoute<{ groups: StandingsGroup[] }>({
     }
 
     const url = `${ESPN_SITE_API}/v2/sports/${path}/standings`;
-    const res = await fetchWithTimeout(url);
+    const res = await fetchEspn(url);
     if (!res.ok) {
       log.error(`ESPN API error for ${league}: ${res.status}`);
       return NextResponse.json(

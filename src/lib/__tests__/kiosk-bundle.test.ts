@@ -81,7 +81,6 @@ describe('buildKioskBundle', () => {
       const launcher = await fs.readFile(path.join(dir, 'kiosk-launcher-display.sh'), 'utf8');
       expect(launcher).toContain('exec chromium');
       // The flags whose absence started all this.
-      expect(launcher).toContain('--overscroll-history-navigation=0');
       expect(launcher).toContain('--autoplay-policy=no-user-gesture-required');
       expect(launcher).toContain('--remote-debugging-port=9222');
     } finally {

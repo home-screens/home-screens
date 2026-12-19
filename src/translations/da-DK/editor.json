@@ -6620,7 +6620,7 @@
     },
     "icloud": {
       "albumLink": "Albumlink",
-      "albumHelp": "Åbn albummet på din iPhone, slå 'Offentligt websted' til, og indsæt linket her.",
+      "albumHelp": "Åbn albummet på din iPhone, slå 'Offentligt websted' til, og indsæt linket her. Hvis albummet er blevet opgraderet i iOS 27, får det gamle link ikke længere nye billeder, så indsæt det nye.",
       "noItemsFound": "Intet fundet endnu. Tjek linket, og sørg for, at 'Offentligt websted' er slået til for albummet.",
       "photoLinkDetected": "Dette er et fotolink, ikke et link til et delt album. Fotolinks holder op med at virke efter cirka en måned, så vi gemmer kopier i dit bibliotek og viser dem i stedet.",
       "photoLinkAction": "Gem i biblioteket",

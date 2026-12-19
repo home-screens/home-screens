@@ -6620,7 +6620,7 @@
     },
     "icloud": {
       "albumLink": "Lien de l'album",
-      "albumHelp": "Sur votre iPhone, ouvrez l'album, activez « Site web public », puis collez le lien ici.",
+      "albumHelp": "Sur votre iPhone, ouvrez l'album, activez « Site web public », puis collez le lien ici. Si l'album a été mis à niveau sous iOS 27, les nouvelles photos n'arrivent plus par l'ancien lien : collez le nouveau.",
       "noItemsFound": "Rien trouvé pour l'instant. Vérifiez le lien et assurez-vous que « Site web public » est activé pour l'album.",
       "photoLinkDetected": "Ceci est un lien de photos, pas un lien d'album partagé. Les liens photos expirent après environ un mois ; nous enregistrons donc des copies dans votre bibliothèque et les affichons à la place.",
       "photoLinkAction": "Enregistrer dans la bibliothèque",

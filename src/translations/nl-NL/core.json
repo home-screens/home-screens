@@ -794,6 +794,7 @@
       "label": "Uit Mealie"
     },
     "openMealie": "Mealie openen",
+    "pickDayHint": "Kies de dag in Mealie.",
     "unreachable": {
       "title": "Mealie is nu niet bereikbaar",
       "description": "Je maaltijden staan in Mealie en Home Screens kan er nu niet bij. Kijk of Mealie aanstaat en probeer het opnieuw."

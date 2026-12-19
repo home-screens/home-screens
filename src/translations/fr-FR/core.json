@@ -794,6 +794,7 @@
       "label": "Depuis Mealie"
     },
     "openMealie": "Ouvrir Mealie",
+    "pickDayHint": "Le jour se choisit dans Mealie.",
     "unreachable": {
       "title": "Impossible de joindre Mealie pour le moment",
       "description": "Tes repas sont dans Mealie, et Home Screens n'arrive pas à y accéder. Vérifie que Mealie fonctionne, puis réessaie."

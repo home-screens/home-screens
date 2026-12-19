@@ -551,9 +551,9 @@ export async function getSchoolHolidays(region: string, schoolYear: number): Pro
 /**
  * The regions a country can be asked about, for the settings picker, what that
  * country calls one of them, and whether it has school holidays at all. All of
- * it comes from live data: of the languages this app ships, only Germany,
- * France and the Netherlands have school holidays, so a hard-coded list would
- * go stale in both directions.
+ * it comes from live data: the countries with school holidays behind them keep
+ * changing as OpenHolidays grows, so a hard-coded list would go stale in both
+ * directions.
  *
  * The three answers are independent, and a surface needs all three to tell the
  * cases apart: regions with school dates behind them, regions with only public

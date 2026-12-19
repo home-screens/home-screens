@@ -6620,7 +6620,7 @@
     },
     "icloud": {
       "albumLink": "Albumlink",
-      "albumHelp": "Open het album op je iPhone, zet 'Openbare website' aan en plak de link hier.",
+      "albumHelp": "Open het album op je iPhone, zet 'Openbare website' aan en plak de link hier. Is het album geüpgraded in iOS 27, dan komen er via de oude link geen nieuwe foto's meer bij. Plak dan de nieuwe.",
       "noItemsFound": "Nog niets gevonden. Controleer de link en zorg dat 'Openbare website' aanstaat voor het album.",
       "photoLinkDetected": "Dit is een fotolink, geen link van een gedeeld album. Fotolinks stoppen na ongeveer een maand, dus we bewaren kopieën in je bibliotheek en tonen die.",
       "photoLinkAction": "Opslaan in bibliotheek",

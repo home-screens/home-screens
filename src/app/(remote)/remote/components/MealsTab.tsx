@@ -204,7 +204,7 @@ export default function MealsTab({ onOpenList }: { onOpenList?: (listId: string)
       )}
       {(subView === 'week' || subView === 'plan') && !unreachable && !weekReady && <MealsWeekLoading />}
 
-      {(subView === 'week' || subView === 'plan') && !unreachable && weekReady && (
+      {subView === 'plan' && !unreachable && weekReady && (
         <MealsWeekMeals meals={weekMeals} thisWeek={isCurrentWeek} />
       )}
 
@@ -221,6 +221,7 @@ export default function MealsTab({ onOpenList }: { onOpenList?: (listId: string)
           setSubView={openView}
           onOpenMeal={(date, slot) => setSheet({ date, slot })}
           onPick={paused ? undefined : setPicker}
+          weekMeals={<MealsWeekMeals meals={weekMeals} thisWeek={isCurrentWeek} />}
         />
       )}
 

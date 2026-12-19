@@ -331,8 +331,7 @@
     },
     "weekMeals": {
       "thisWeek": "Ergens deze week",
-      "thatWeek": "Ergens die week",
-      "pickDayHint": "Kies de dag in Mealie."
+      "thatWeek": "Ergens die week"
     },
     "weekView": {
       "todayBadge": "Vandaag",

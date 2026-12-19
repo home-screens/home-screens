@@ -642,8 +642,7 @@ export default function ScreenRotator({ screens: initialScreens, settings: initi
   // body): on an inner div it cannot suppress the edge-swipe history
   // gesture that would navigate the kiosk away from /display. Set it
   // imperatively so only display surfaces opt out (globals.css is shared
-  // with the editor and /remote). --overscroll-history-navigation=0 in the
-  // kiosk launch flags is the belt-and-suspenders for this.
+  // with the editor and /remote).
   //
   // touch-action: pan-y is what keeps flick navigation alive on a real
   // touchscreen: with a permissive touch-action (auto/manipulation), Chromium
