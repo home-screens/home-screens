@@ -1868,6 +1868,8 @@
     "pluginSwitchedOff": "Dette korts plugin er slået fra. Bed en voksen om at slå det til i editoren.",
     "pluginNotWorking": "Dette korts plugin virker ikke. Bed en voksen om at tjekke det i editoren.",
     "moduleFailed": "Dette element kunne ikke vises.",
+    "pluginFailed": "{name} virker ikke lige nu.",
+    "pluginFailedEditor": "{name} holdt op med at virke. Se efter en opdatering under Plugins, eller fjern det. Sig det til pluginets udvikler, hvis det bliver ved.",
     "setLocationLink": "Angiv din placering",
     "setLocationInEditor": "Angiv din placering i editoren",
     "notUpdating": "Opdaterer ikke lige nu",

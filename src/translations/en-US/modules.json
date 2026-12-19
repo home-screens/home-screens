@@ -1868,6 +1868,8 @@
     "pluginSwitchedOff": "This card's plugin is turned off. Ask a grown-up to turn it on in the editor.",
     "pluginNotWorking": "This card's plugin isn't working. Ask a grown-up to check it in the editor.",
     "moduleFailed": "This item could not be shown.",
+    "pluginFailed": "{name} isn't working right now.",
+    "pluginFailedEditor": "{name} stopped working. Look for an update to it under Plugins, or remove it. If it keeps happening, tell the plugin's author.",
     "setLocationLink": "Set your location",
     "setLocationInEditor": "Set your location in the editor",
     "notUpdating": "Not updating right now",

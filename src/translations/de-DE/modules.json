@@ -1868,6 +1868,8 @@
     "pluginSwitchedOff": "Das Plugin dieser Karte ist deaktiviert. Frag einen Erwachsenen, ob er es im Editor aktiviert.",
     "pluginNotWorking": "Das Plugin dieser Karte funktioniert nicht. Frag einen Erwachsenen, ob er es im Editor prüft.",
     "moduleFailed": "Dieses Element konnte nicht angezeigt werden.",
+    "pluginFailed": "{name} funktioniert gerade nicht.",
+    "pluginFailedEditor": "{name} funktioniert nicht mehr. Schau unter Plugins nach einem Update oder entferne es. Wenn es immer wieder passiert, sag dem Autor des Plugins Bescheid.",
     "setLocationLink": "Standort festlegen",
     "setLocationInEditor": "Lege im Editor deinen Standort fest",
     "notUpdating": "Wird gerade nicht aktualisiert",

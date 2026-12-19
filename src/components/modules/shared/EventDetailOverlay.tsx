@@ -65,7 +65,12 @@ export function describeEventTime(
 
   const startLabel = formatEventTime(start, timeFormat, locale);
   const endLabel = eventEndLabel(start, end, timeFormat, locale);
-  const main = endLabel === null ? startLabel : `${startLabel} – ${endLabel}`;
+  // An event that ends on a later day says which: "6:00 PM – 8:00 PM" read
+  // as two hours for a sleepover that ends the next evening.
+  const endDay = endLabel !== null && !isSameDay(start, end)
+    ? `${end.toLocaleDateString(locale, { weekday: 'short', month: 'short', day: 'numeric' })} · `
+    : '';
+  const main = endLabel === null ? startLabel : `${startLabel} – ${endDay}${endLabel}`;
   if (now >= start && now < end) return { main, sub: labels.happeningNow };
   if (start > now) return { main, sub: formatRelativeTime(now, start, { locale }) };
   return { main, sub: '' };

@@ -171,7 +171,7 @@ describe('the full-screen calendar header arrows', () => {
   });
 
   it('draws no arrows with taps off, or in the editor preview', () => {
-    const { container, unmount } = render(<Calendar config={{ eventTapDetails: false }} />, { wrapper: I18nWrapper });
+    const { container, unmount } = render(<Calendar config={{ eventTapDetails: false, typographySize: 'medium' }} />, { wrapper: I18nWrapper });
     expect(screen.queryByTestId('look-ahead-bar')).toBeNull();
     const header = container.querySelector('header');
     expect(header?.style.height).toBe(`${(1080 / 100) * 5}px`);

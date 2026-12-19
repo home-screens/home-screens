@@ -72,8 +72,10 @@ export default function TimerControls({
   // The bar is centred, so when "-1 min" goes (or comes back after "+1 min")
   // every button slides. For a moment none takes a tap, so a finger already
   // on its way to "-1 min" lands on nothing rather than on its neighbour.
+  // The same when a routine reaches its last step and "Next step" goes: the
+  // second tap of a double tap must not land on Pause.
   // Not on the bar coming up: a tap brings it, and its buttons answer at once.
-  const settling = useSettling(!!onSubtractMinute, STEP_SETTLE_MS, { fromMount: false });
+  const settling = useSettling(`${!!onSubtractMinute}|${!!onStepDone}`, STEP_SETTLE_MS, { fromMount: false });
   return (
     <WallControlBar
       unit={s}

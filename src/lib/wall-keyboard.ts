@@ -38,11 +38,13 @@ const LAYOUTS: Record<string, WallKeyboardLayout> = {
   en: { rows: QWERTY },
   // ê and î for the French words on a Dutch shopping list: crème fraîche, crêpes.
   nl: { rows: QWERTY, accents: 'ëéèêïîöü' },
-  de: { rows: ['qwertzuiopü', 'asdfghjklöä', 'yxcvbnmß'] },
+  // é, è and à for the borrowed words on a German list: Crème, Rosé, Café, à la carte.
+  de: { rows: ['qwertzuiopü', 'asdfghjklöä', 'yxcvbnmß'], accents: 'éèêàç' },
   fr: { rows: ['azertyuiop', 'qsdfghjklm', 'wxcvbnéèçà'], accents: 'âêîôûùëïœ' },
   es: { rows: ['qwertyuiop', 'asdfghjklñ', 'zxcvbnm'], accents: 'áéíóúü' },
   pt: { rows: ['qwertyuiop', 'asdfghjklç', 'zxcvbnm'], accents: 'áâãàéêíóôõú' },
-  da: { rows: ['qwertyuiopå', 'asdfghjklæø', 'zxcvbnm'] },
+  // é for idé, allé, café and the stressed én.
+  da: { rows: ['qwertyuiopå', 'asdfghjklæø', 'zxcvbnm'], accents: 'éèü' },
 };
 
 /**

@@ -75,7 +75,7 @@
             ]
           },
           "description": "Text size: `small`, `medium`, `large`, `extra-large`, `2x-large`, `3x-large`, or `4x-large`",
-          "default": "medium"
+          "default": "large"
         },
         {
           "name": "accentColor",

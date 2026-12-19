@@ -98,11 +98,9 @@ export async function fetchHolidayEvents(
   const minYear = parseInt(minDate.slice(0, 4), 10);
   const maxYear = parseInt(maxDate.slice(0, 4), 10);
 
-  const allHolidays: NagerHoliday[] = [];
-  for (let year = minYear; year <= maxYear; year++) {
-    const holidays = await fetchHolidays(countryCode, year);
-    allHolidays.push(...holidays);
-  }
+  // Together: a range across New Year on a cold cache is one wait, not two.
+  const years = Array.from({ length: maxYear - minYear + 1 }, (_, i) => minYear + i);
+  const allHolidays: NagerHoliday[] = (await Promise.all(years.map((year) => fetchHolidays(countryCode, year)))).flat();
 
   // Pin fixed-date holidays before range filtering so an observance shifted
   // across the range boundary (e.g. New Year's observed Dec 31) lands on the

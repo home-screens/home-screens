@@ -4,7 +4,7 @@ import { memo, useMemo, useRef } from 'react';
 import { Lock } from 'lucide-react';
 import { useDraggable } from '@dnd-kit/core';
 import { usePluginStore } from '@/stores/plugin-store';
-import { getModuleDefinition, resolveModuleLabel } from '@/lib/module-registry';
+import { getModuleDefinition, moduleFailedText, resolveModuleLabel } from '@/lib/module-registry';
 import { getModuleComponent } from '@/lib/module-components';
 import ModuleErrorBoundary from '@/components/ModuleErrorBoundary';
 import { OpenButtonSlot } from '@/components/modules/shared/OpenScreenButton';
@@ -55,7 +55,7 @@ export const ModulePreview = memo(function ModulePreview({ mod, source }: { mod:
   return (
     <ModuleSurfaceProvider value="editor">
       <OpenButtonSlot mod={mod} style={style}>
-        <ModuleErrorBoundary moduleType={mod.type} fallbackText={tModules('common.moduleFailed')}>
+        <ModuleErrorBoundary moduleType={mod.type} fallbackText={moduleFailedText(mod.type, tModules, 'editor')}>
           <Component config={mod.config} style={style} {...extraProps} />
         </ModuleErrorBoundary>
       </OpenButtonSlot>

@@ -1868,6 +1868,8 @@
     "pluginSwitchedOff": "De plugin van deze kaart is uitgeschakeld. Vraag een volwassene om die in de editor in te schakelen.",
     "pluginNotWorking": "De plugin van deze kaart werkt niet. Vraag een volwassene om die in de editor te bekijken.",
     "moduleFailed": "Dit onderdeel kon niet worden getoond.",
+    "pluginFailed": "{name} werkt nu even niet.",
+    "pluginFailedEditor": "{name} werkt niet meer. Kijk bij Plugins of er een update is, of verwijder de plugin. Blijft het gebeuren, laat het dan de maker van de plugin weten.",
     "setLocationLink": "Locatie instellen",
     "setLocationInEditor": "Stel in de editor je locatie in",
     "notUpdating": "Wordt nu niet bijgewerkt",

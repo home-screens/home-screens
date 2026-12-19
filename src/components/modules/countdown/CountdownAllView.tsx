@@ -33,10 +33,13 @@ export default function CountdownAllView({ events, config, scale, basePx, textPx
   const namePx = Math.max(12, 14 * scale * fit);
   // How many events fit at the smallest size, and whether the list had to
   // close up around the one left, for the list and box it was counted in.
-  const [limit, setLimit] = useState<{ key: string; box: string; count: number; crowded: boolean } | null>(null);
+  const [limit, setLimit] = useState<{ key: string; box: string; count: number; crowded: boolean; noMoreLine?: boolean } | null>(null);
   const current = limit && limit.key === listKey ? limit : null;
   const shown = current ? Math.min(current.count, events.length) : events.length;
   const crowded = !!current?.crowded;
+  // Closed up around one event and the line still does not fit: half a line
+  // of "+N more" along the bottom edge reads as a fault, so it is left out.
+  const noMoreLine = !!current?.noMoreLine;
 
   useLayoutEffect(() => {
     const box = boxRef.current;
@@ -49,6 +52,10 @@ export default function CountdownAllView({ events, config, scale, basePx, textPx
       return;
     }
     if (fontSize > floor * 1.001 || content.offsetHeight <= box.clientHeight) return;
+    if (crowded && shown === 1) {
+      if (!noMoreLine && limit) setLimit({ ...limit, noMoreLine: true });
+      return;
+    }
     // At the smallest size and still too tall: keep the events that fit whole
     // above a line for "+N more" (its gap and its 1.5 line height). Rects are
     // on-screen pixels and the box's height is a layout one; the editor
@@ -61,7 +68,7 @@ export default function CountdownAllView({ events, config, scale, basePx, textPx
     const count = countdownEventsThatFit(bottoms, room, shown);
     const nowCrowded = countdownListCrowded(bottoms, room, count, crowded);
     if (count !== shown || nowCrowded !== crowded) setLimit({ key: listKey, box: boxKey, count, crowded: nowCrowded });
-  }, [boxRef, contentRef, limit, listKey, fontSize, floor, namePx, shown, crowded]);
+  }, [boxRef, contentRef, limit, listKey, fontSize, floor, namePx, shown, crowded, noMoreLine]);
 
   if (events.length === 0) {
     return <p style={{ fontSize: '0.875em', opacity: TEXT_OPACITY.dim }}>{t('countdown.noUpcoming')}</p>;
@@ -109,7 +116,7 @@ export default function CountdownAllView({ events, config, scale, basePx, textPx
             </div>
           );
         })}
-        {shown < events.length && (
+        {shown < events.length && !noMoreLine && (
           <p className="text-center" style={{ fontSize: `${namePx}px`, opacity: TEXT_OPACITY.tertiary }}>
             {t('countdown.moreCount', { count: events.length - shown })}
           </p>

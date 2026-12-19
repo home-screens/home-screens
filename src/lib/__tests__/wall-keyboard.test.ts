@@ -68,6 +68,15 @@ describe('the accent row', () => {
     });
   }
 
+  it('gives a German wall the accents of its borrowed words, and a Danish one its é', () => {
+    for (const word of ['crème', 'rosé', 'café']) {
+      expect([...word].filter((ch) => !typeable('de-DE').has(ch)), word).toEqual([]);
+    }
+    for (const word of ['idé', 'allé', 'én']) {
+      expect([...word].filter((ch) => !typeable('da-DK').has(ch)), word).toEqual([]);
+    }
+  });
+
   it('gives a Dutch wall ê and î for the French words on its shopping lists', () => {
     expect(wallKeyboardAccents(wallKeyboardLayout('nl-NL'), 'text')).toBe('ëéèêïîöü');
   });

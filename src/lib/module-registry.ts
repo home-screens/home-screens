@@ -478,6 +478,18 @@ export function resolveModuleLabel(type: ModuleType, t: TranslateFn): string {
 }
 
 /**
+ * What a module's box says when it could not be drawn. A plugin is named,
+ * since its own code is what broke and it is the thing to update or remove:
+ * the wall says so in a line, the editor says what to do about it. `tModules`
+ * reads the `modules` dictionary.
+ */
+export function moduleFailedText(type: ModuleType, tModules: TranslateFn, surface: 'wall' | 'editor'): string {
+  if (!type.startsWith('plugin:')) return tModules('common.moduleFailed');
+  const name = resolveModuleLabel(type, tModules);
+  return tModules(surface === 'editor' ? 'common.pluginFailedEditor' : 'common.pluginFailed', { name });
+}
+
+/**
  * One plain sentence saying what a module is for, shown under the module name
  * in the property panel and as the palette's hover tooltip. Built-ins resolve
  * through `editor.registry.descriptions.*`; plugins use their manifest
@@ -575,7 +587,7 @@ const MODULE_DEFINITIONS: ModuleDefinition[] = [
     defaultConfig: {
       view: 'schedule',
       density: 'cozy',
-      typographySize: 'medium',
+      typographySize: 'large',
       // Empty = follow the theme's own accent (see FullscreenThemeTokens.accent).
       // A hex here would outrank every themed accent, since a set accentColor
       // is treated as a deliberate user choice.

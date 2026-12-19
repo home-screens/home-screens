@@ -1892,6 +1892,8 @@
     "pluginSwitchedOff": "Le plugin de cette carte est désactivé. Demande à un adulte de l'activer dans l'éditeur.",
     "pluginNotWorking": "Le plugin de cette carte ne fonctionne pas. Demande à un adulte de le vérifier dans l'éditeur.",
     "moduleFailed": "Cet élément n’a pas pu être affiché.",
+    "pluginFailed": "{name} ne fonctionne pas pour le moment.",
+    "pluginFailedEditor": "{name} a cessé de fonctionner. Cherchez une mise à jour dans Plugins, ou retirez-le. Si cela continue, prévenez l’auteur du plugin.",
     "setLocationLink": "Indique ton lieu",
     "setLocationInEditor": "Définis ton lieu dans l'éditeur",
     "notUpdating": "Pas de mise à jour pour le moment",

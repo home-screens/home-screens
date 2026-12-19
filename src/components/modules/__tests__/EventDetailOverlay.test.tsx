@@ -50,6 +50,14 @@ describe('describeEventTime', () => {
     expect(out.sub).toBe('in 3 hours');
   });
 
+  it('names the day an event ends on when it is not the day it starts', () => {
+    const out = describeEventTime(
+      timedEvent({ start: '2026-08-05T18:00:00', end: '2026-08-06T20:00:00' }),
+      NOW, 'en-US', LABELS,
+    );
+    expect(out.main).toBe('6:00 PM – Thu, Aug 6 · 8:00 PM');
+  });
+
   it('timed ongoing event: happening-now label', () => {
     const out = describeEventTime(
       timedEvent({ start: '2026-08-05T13:00:00', end: '2026-08-05T15:00:00' }),

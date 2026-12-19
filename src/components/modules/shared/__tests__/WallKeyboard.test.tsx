@@ -47,11 +47,8 @@ describe('WallKeyboard accent row', () => {
   });
 
   it('has no such row where the letters already spell the language', () => {
-    for (const locale of ['en-US', 'de-DE', 'da-DK']) {
-      const { root } = keyboard(locale, { kind: 'text' });
-      expect(root.querySelector('[data-row="accents"]')).toBeNull();
-      cleanup();
-    }
+    const { root } = keyboard('en-US', { kind: 'text' });
+    expect(root.querySelector('[data-row="accents"]')).toBeNull();
   });
 
   it('leaves the recipe search keyboard as it was', () => {

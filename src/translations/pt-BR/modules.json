@@ -1892,6 +1892,8 @@
     "pluginSwitchedOff": "O plugin deste cartão está desativado. Peça a um adulto para ativá-lo no editor.",
     "pluginNotWorking": "O plugin deste cartão não está funcionando. Peça a um adulto para verificá-lo no editor.",
     "moduleFailed": "Não foi possível mostrar este item.",
+    "pluginFailed": "{name} não está funcionando agora.",
+    "pluginFailedEditor": "{name} parou de funcionar. Procure uma atualização em Plugins ou remova-o. Se continuar acontecendo, avise o autor do plugin.",
     "setLocationLink": "Definir sua localização",
     "setLocationInEditor": "Defina sua localização no editor",
     "notUpdating": "Sem atualizar agora",

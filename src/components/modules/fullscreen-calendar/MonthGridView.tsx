@@ -99,7 +99,6 @@ export function MonthGridView({ events, timezone, config, scale, today, anchor =
                   fontWeight: 500,
                   color: 'var(--cal-text-tertiary)',
                   borderBottom: '1px solid var(--cal-border-subtle)',
-                  gridRow: `span 1`,
                 }}>
                   {weekNumberFor(day, config.startDay)}
                 </div>

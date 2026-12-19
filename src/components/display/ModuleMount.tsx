@@ -3,7 +3,8 @@
 import type { CSSProperties, ReactNode } from 'react';
 import type { ModuleInstance } from '@/types/config';
 import { getModuleComponent } from '@/lib/module-components';
-import { getModuleDefinition } from '@/lib/module-registry';
+import { getModuleDefinition, moduleFailedText } from '@/lib/module-registry';
+import type { ModuleType } from '@/types/config';
 import { resolveModuleStyle } from '@/lib/module-style';
 import { buildModuleProps, type ModuleDataSource } from '@/lib/module-props';
 import ModuleErrorBoundary from '@/components/ModuleErrorBoundary';
@@ -71,7 +72,7 @@ function DrawnModuleBoundary({ moduleType, children }: { moduleType: string; chi
   // The `modules` namespace is preloaded by the display layout's I18nProvider.
   const tModules = useTranslate('modules');
   return (
-    <ModuleErrorBoundary moduleType={moduleType} fallbackText={tModules('common.moduleFailed')}>
+    <ModuleErrorBoundary moduleType={moduleType} fallbackText={moduleFailedText(moduleType as ModuleType, tModules, 'wall')}>
       {children}
     </ModuleErrorBoundary>
   );
