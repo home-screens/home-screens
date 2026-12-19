@@ -1,5 +1,6 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { NOAAProvider } from '../noaa';
+import { activeAlerts } from '../derive';
 
 // NOAA/NWS is a multi-hop API: /points → gridpoints forecast(+hourly) and,
 // for observations, observationStations → stations/<id>/observations/latest.
@@ -38,6 +39,8 @@ function mockNoaa(bodies: Record<string, unknown>) {
 function clearGridCache() {
   // @ts-expect-error - private static cache, intentionally reached in tests
   NOAAProvider.gridCache?.clear();
+  // @ts-expect-error - private static cache, intentionally reached in tests
+  NOAAProvider.hourlyFetch?.clear();
 }
 
 describe('NOAAProvider', () => {
@@ -206,7 +209,7 @@ describe('NOAAProvider', () => {
     spy = mockNoaa({
       alerts: {
         features: [
-          { properties: { event: 'Tornado Warning', severity: 'Extreme', description: 'Take cover', expires: '2026-04-18T13:00:00+00:00', uri: 'https://x' } },
+          { properties: { event: 'Tornado Warning', severity: 'Extreme', description: 'Take cover', expires: '2026-04-18T13:00:00+00:00' } },
           { properties: { event: 'Note', severity: 'weird', description: 'n/a', expires: '2026-04-18T14:00:00+00:00' } },
         ],
       },
@@ -217,10 +220,75 @@ describe('NOAAProvider', () => {
     expect(out[0].expires).toBe(Math.floor(Date.parse('2026-04-18T13:00:00+00:00') / 1000));
     expect(out[1].severity).toBe('Unknown');
   });
+
+  // weather.gov keeps a warning on its active list until the event ends,
+  // hours after the message's own `expires`.
+  it('getAlerts keeps a warning until the event ends, not until its message goes stale', async () => {
+    spy = mockNoaa({
+      alerts: {
+        features: [
+          { properties: { event: 'Winter Weather Advisory', severity: 'Moderate', description: 'Snow', expires: '2026-04-18T05:45:00+00:00', ends: '2026-04-18T17:00:00+00:00' } },
+          { properties: { event: 'Flood Warning', severity: 'Severe', description: 'River', expires: '2026-04-19T01:00:00+00:00', ends: null } },
+        ],
+      },
+    });
+
+    const out = await new NOAAProvider().getAlerts(44.71, -93.42, 'metric');
+    expect(out[0].expires).toBe(Date.parse('2026-04-18T17:00:00+00:00') / 1000);
+    expect(out[1].expires).toBe(Date.parse('2026-04-19T01:00:00+00:00') / 1000);
+    // In force at noon, which is after the first one's message went stale.
+    expect(activeAlerts(out, NOW).map((a) => a.title)).toEqual(['Flood Warning', 'Winter Weather Advisory']);
+  });
+
+  // The 12-hour periods as weather.gov sends them now: no humidity at all.
+  const dayPeriod = (startTime: string, isDaytime: boolean) => ({
+    number: 1, name: '', startTime, endTime: '', isDaytime, temperature: 30, temperatureUnit: 'F',
+    probabilityOfPrecipitation: { unitCode: '', value: 0 },
+    windSpeed: '5 mph', windDirection: 'W', shortForecast: 'Sunny', detailedForecast: '',
+  });
+  const hour = (startTime: string, humidity: number | null) => ({
+    ...dayPeriod(startTime, true), relativeHumidity: { unitCode: '', value: humidity },
+  });
+
+  it('getForecast fills each day\'s humidity from the hours of that local day', async () => {
+    spy = mockNoaa({
+      daily: { properties: { periods: [
+        dayPeriod('2026-04-18T06:00:00-05:00', true), dayPeriod('2026-04-18T18:00:00-05:00', false),
+        dayPeriod('2026-04-19T06:00:00-05:00', true), dayPeriod('2026-04-19T18:00:00-05:00', false),
+        dayPeriod('2026-04-20T06:00:00-05:00', true),
+      ] } },
+      hourly: { properties: { periods: [
+        hour('2026-04-18T22:00:00-05:00', 60), hour('2026-04-18T23:00:00-05:00', 71),
+        // 05:00 UTC on the 19th, but still the 19th at home too; the 18th's
+        // last hour above is 04:00 UTC on the 19th and must stay with the 18th.
+        hour('2026-04-19T00:00:00-05:00', 80), hour('2026-04-19T12:00:00-05:00', 40), hour('2026-04-19T13:00:00-05:00', null),
+      ] } },
+    });
+
+    const out = await new NOAAProvider().getForecast(44.71, -93.42, 'imperial');
+    expect(out.map((d) => [d.date, d.humidity])).toEqual([
+      ['2026-04-18', 66], // (60 + 71) / 2, rounded
+      ['2026-04-19', 60],
+      ['2026-04-20', undefined], // past the end of the hours
+    ]);
+  });
+
+  it('getForecast still gives the days when the hourly feed is down', async () => {
+    spy = vi.spyOn(globalThis, 'fetch').mockImplementation(async (input) => {
+      const url = String(input);
+      if (url.endsWith('/forecast/hourly')) return new Response('down', { status: 503 });
+      const body = url.includes('/points/') ? POINT : { properties: { periods: [dayPeriod('2026-04-18T06:00:00-05:00', true)] } };
+      return new Response(JSON.stringify(body), { status: 200 });
+    });
+
+    const out = await new NOAAProvider().getForecast(44.71, -93.42, 'imperial');
+    expect(out).toHaveLength(1);
+    expect(out[0].humidity).toBeUndefined();
+  });
 });
 
 describe('NOAAProvider, one refresh', () => {
-  it('looks the grid point up once when hours and days are asked together', async () => {
+  it('looks the grid point and the hours up once when hours and days are asked together', async () => {
     const nowSpy = vi.spyOn(Date, 'now').mockReturnValue(NOW);
     clearGridCache();
     const spy = mockNoaa({
@@ -235,6 +303,8 @@ describe('NOAAProvider, one refresh', () => {
     ]);
     const pointCalls = spy.mock.calls.filter(([input]) => String(input).includes('/points/'));
     expect(pointCalls).toHaveLength(1);
+    // The days read their humidity from the same hours the hourly view shows.
+    expect(spy.mock.calls.filter(([input]) => String(input).endsWith('/forecast/hourly'))).toHaveLength(1);
     spy.mockRestore();
     nowSpy.mockRestore();
     clearGridCache();

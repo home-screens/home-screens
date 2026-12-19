@@ -31,12 +31,17 @@ const nextConfig = {
     NEXT_PUBLIC_APP_VERSION: pkg.version,
   },
   serverExternalPackages: ['node-ical', '@googleapis/calendar'],
+  // Nothing uses next/image (pictures are plain <img> from the hub's own
+  // routes), so the /_next/image resizer is switched off rather than left
+  // answering requests for a feature the app does not have.
+  images: { unoptimized: true },
   experimental: {
     workerThreads: false,
     cpus: 2,
-    // Nudge coding agents to upgrade Next only when the installed version has
-    // a published security advisory, not for every new release.
-    agentUpgrade: 'security',
+    // From 16.5 on, `next build` and `next dev` otherwise write an AGENTS.md
+    // with upgrade reminders into the project on every machine that builds:
+    // a stray file in the tree on a Pi that updates from git, and in CI.
+    agentUpgrade: false,
     // The proxy (src/proxy.ts) buffers request bodies with a 10MB default cap
     // and silently TRUNCATES anything larger, which made >10MB video uploads
     // die in formData() parsing with a 500. Sized above the 200MB per-video

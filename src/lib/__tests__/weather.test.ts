@@ -1251,7 +1251,6 @@ describe('NOAAProvider: data normalization', () => {
                   severity: 'Severe',
                   description: 'Heavy snow expected.',
                   expires: '2025-12-20T12:00:00-05:00',
-                  uri: 'https://alerts.weather.gov/winterstorm',
                 },
               },
               {
@@ -1274,7 +1273,6 @@ describe('NOAAProvider: data normalization', () => {
       expect(alerts).toHaveLength(2);
       expect(alerts[0].title).toBe('Winter Storm Warning');
       expect(alerts[0].severity).toBe('Severe');
-      expect(alerts[0].uri).toBe('https://alerts.weather.gov/winterstorm');
       // expires is converted to epoch seconds
       expect(typeof alerts[0].expires).toBe('number');
       expect(alerts[1].severity).toBe('Unknown');

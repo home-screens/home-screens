@@ -15,8 +15,10 @@ const eslintConfig = defineConfig([
     // Website build artifacts (separate Next.js app)
     "website/.next/**",
     "website/out/**",
-    // Isolated feature worktrees (gitignored; may contain nested build artifacts)
-    ".worktrees/**",
+    // Working files that are never committed: agent worktrees (whole copies
+    // of the repo, which the e2e override below does not reach), plans,
+    // mockups and test rigs
+    ".claude/**",
     // Installed plugin build artifacts (minified bundles, not source)
     "data/plugins/**",
     // Test coverage reports

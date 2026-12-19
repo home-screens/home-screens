@@ -22,8 +22,9 @@ interface NOAAForecastPeriod {
   temperature: number;
   temperatureUnit: string;
   probabilityOfPrecipitation: { unitCode: string; value: number | null };
-  dewpoint: { unitCode: string; value: number | null };
-  relativeHumidity: { unitCode: string; value: number | null };
+  // The hourly periods carry these two; the 12-hour ones stopped in 2024.
+  dewpoint?: { unitCode: string; value: number | null };
+  relativeHumidity?: { unitCode: string; value: number | null };
   windSpeed: string;
   windDirection: string;
   shortForecast: string;
@@ -51,9 +52,31 @@ interface NOAAAlertFeature {
     event: string;
     severity: string;
     description: string;
+    /** When this message goes stale; NWS sends a newer one before then. */
     expires: string;
-    uri?: string;
+    /** When the event itself is over. Absent on a few (a flood with no end in sight). */
+    ends?: string | null;
   };
+}
+
+/**
+ * Each date's humidity, averaged over the hourly periods that start on it.
+ * The periods carry the place's own UTC offset, so the date in the text is
+ * the local day, the same one the 12-hour periods name.
+ */
+function humidityByDate(periods: NOAAForecastPeriod[]): Map<string, number> {
+  const samples = new Map<string, number[]>();
+  for (const p of periods) {
+    const value = p.relativeHumidity?.value;
+    if (value == null) continue;
+    const date = p.startTime.split('T')[0];
+    const list = samples.get(date);
+    if (list) list.push(value);
+    else samples.set(date, [value]);
+  }
+  const out = new Map<string, number>();
+  samples.forEach((list, date) => out.set(date, Math.round(list.reduce((a, b) => a + b, 0) / list.length)));
+  return out;
 }
 
 /** Enrich an hourly entry with real station observations (pressure, visibility, dewpoint, feels-like). */
@@ -88,6 +111,8 @@ export class NOAAProvider implements WeatherProvider {
   // One refresh asks for hours and days together, and each needs the grid:
   // a cold lookup is shared between them instead of asked twice.
   private static gridCache = createProviderFetch<NOAAPointProperties>({ ttlMs: 24 * 60 * 60 * 1000 });
+  // The hours feed the hourly view and the days' humidity: one request for both.
+  private static hourlyFetch = createProviderFetch<NOAAForecastResponse>();
 
   // No API key needed: NOAA is free and public
   constructor() {}
@@ -126,14 +151,15 @@ export class NOAAProvider implements WeatherProvider {
     }
   }
 
+  private getHourlyPeriods(grid: NOAAPointProperties): Promise<NOAAForecastResponse> {
+    const url = `https://api.weather.gov/gridpoints/${grid.gridId}/${grid.gridX},${grid.gridY}/forecast/hourly`;
+    return NOAAProvider.hourlyFetch(url, () => fetchWeatherJSON<NOAAForecastResponse>(url, 'NOAA', NOAAProvider.fetchInit));
+  }
+
   async getHourly(lat: number, lon: number, units: string): Promise<HourlyWeather[]> {
     const grid = await this.getGridPoint(lat, lon);
     const [forecastData, observation] = await Promise.all([
-      fetchWeatherJSON<NOAAForecastResponse>(
-        `https://api.weather.gov/gridpoints/${grid.gridId}/${grid.gridX},${grid.gridY}/forecast/hourly`,
-        'NOAA',
-        NOAAProvider.fetchInit,
-      ),
+      this.getHourlyPeriods(grid),
       this.getObservation(grid),
     ]);
 
@@ -171,11 +197,19 @@ export class NOAAProvider implements WeatherProvider {
 
   async getForecast(lat: number, lon: number, units: string): Promise<ForecastDay[]> {
     const grid = await this.getGridPoint(lat, lon);
-    const data = await fetchWeatherJSON<NOAAForecastResponse>(
-      `https://api.weather.gov/gridpoints/${grid.gridId}/${grid.gridX},${grid.gridY}/forecast`,
-      'NOAA',
-      NOAAProvider.fetchInit,
-    );
+    // The 12-hour periods have no humidity, so it comes from the hours. The
+    // days still stand without it when the hourly feed is down.
+    const [data, humidity] = await Promise.all([
+      fetchWeatherJSON<NOAAForecastResponse>(
+        `https://api.weather.gov/gridpoints/${grid.gridId}/${grid.gridX},${grid.gridY}/forecast`,
+        'NOAA',
+        NOAAProvider.fetchInit,
+      ),
+      this.getHourlyPeriods(grid).then(
+        (hourly) => humidityByDate(hourly?.properties?.periods ?? []),
+        () => new Map<string, number>(),
+      ),
+    ]);
 
     const isMetric = units === 'metric';
     const periods = data.properties.periods;
@@ -196,7 +230,7 @@ export class NOAAProvider implements WeatherProvider {
         description: tonight.shortForecast,
         detailedForecast: tonight.detailedForecast,
         precipProbability: tonight.probabilityOfPrecipitation?.value ?? 0,
-        humidity: tonight.relativeHumidity?.value ?? undefined,
+        humidity: humidity.get(tonight.startTime.split('T')[0]),
         windSpeed: this.parseWindSpeed(tonight.windSpeed, isMetric),
       });
       startIdx = 1;
@@ -225,7 +259,7 @@ export class NOAAProvider implements WeatherProvider {
           p.probabilityOfPrecipitation?.value ?? 0,
           night?.probabilityOfPrecipitation?.value ?? 0,
         ),
-        humidity: p.relativeHumidity?.value ?? undefined,
+        humidity: humidity.get(p.startTime.split('T')[0]),
         windSpeed: this.parseWindSpeed(p.windSpeed, isMetric),
       });
     }
@@ -246,8 +280,10 @@ export class NOAAProvider implements WeatherProvider {
         ? f.properties.severity
         : 'Unknown') as WeatherAlert['severity'],
       description: f.properties.description,
-      expires: Math.floor(new Date(f.properties.expires).getTime() / 1000),
-      uri: f.properties.uri,
+      // NWS keeps a warning on its active list until the event ends, well
+      // past the message's own `expires`, so the event's end is the one that
+      // says how long it is in force.
+      expires: Math.floor(new Date(f.properties.ends || f.properties.expires).getTime() / 1000),
     }));
   }
 
