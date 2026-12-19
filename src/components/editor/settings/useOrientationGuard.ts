@@ -41,6 +41,11 @@ interface UseCanvasResizeGuardReturn {
   dismiss: () => void;
   switchAnyway: () => void;
   scaleToFit: () => void;
+  /** Switches as it is, then asks for the template catalog in the new shape. */
+  pickTemplate: () => void;
+  /** The shape the template catalog should open for; null while it is closed. */
+  templateSize: CanvasSize | null;
+  closeTemplates: () => void;
 }
 
 /**
@@ -57,6 +62,7 @@ export function useCanvasResizeGuard(displayId: string | null): UseCanvasResizeG
   const scaleAllModules = useEditorStore((s) => s.scaleAllModules);
 
   const [prompt, setPrompt] = useState<OrientationPrompt | null>(null);
+  const [templateSize, setTemplateSize] = useState<CanvasSize | null>(null);
 
   const guardResize = useCallback((resize: CanvasResize) => {
     const screens = config ? getActiveScreens(config, displayId) : [];
@@ -101,7 +107,17 @@ export function useCanvasResizeGuard(displayId: string | null): UseCanvasResizeG
     setPrompt(null);
   };
 
-  return { guardResize, prompt, dismiss, switchAnyway, scaleToFit };
+  // For someone who would sooner start over in the new shape than rescue a
+  // layout made for the old one.
+  const pickTemplate = () => {
+    if (!prompt) return;
+    prompt.pending.apply();
+    setTemplateSize({ width: prompt.newWidth, height: prompt.newHeight });
+    setPrompt(null);
+  };
+  const closeTemplates = () => setTemplateSize(null);
+
+  return { guardResize, prompt, dismiss, switchAnyway, scaleToFit, pickTemplate, templateSize, closeTemplates };
 }
 
 interface UseOrientationGuardParams {

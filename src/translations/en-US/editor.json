@@ -32,10 +32,10 @@
       "cozy": "Roomy (easier from across the room)",
       "snug": "Compact (fits more)"
     },
-    "objectFit": "Object fit",
-    "objectFitCover": "Cover",
-    "objectFitContain": "Contain",
-    "objectFitFill": "Fill",
+    "objectFit": "Fit",
+    "objectFitCover": "Fill the space (may crop)",
+    "objectFitContain": "Show the whole picture",
+    "objectFitFill": "Stretch",
     "showDescription": "Show description",
     "showTitle": "Show title",
     "apiKey": "API key",
@@ -108,6 +108,7 @@
     "noScreenSelected": "No screen selected",
     "ghostCoordinatesAriaLabel": "Drop position {x}, {y}",
     "undoTitle": "Undo (Cmd+Z)",
+    "undoNothingTitle": "Nothing to undo yet. Changes from before you opened the editor can be put back in {place}, under {saves}.",
     "undoAriaLabel": "Undo",
     "redoTitle": "Redo (Cmd+Shift+Z)",
     "redoAriaLabel": "Redo",
@@ -287,6 +288,7 @@
     "inheritsHintValue": "{seconds} seconds",
     "inheritsHintAfter": ", the same as your other screens.",
     "overrideButton": "Use a different time",
+    "changeForAllButton": "Change it for every screen",
     "resetButton": "Back to the usual",
     "rotationTurn": "Takes its turn with the other screens",
     "rotationOpened": "Shows only when opened",
@@ -575,6 +577,13 @@
     }
   },
   "settings": {
+    "searchWords": {
+      "orientation": "portrait landscape sideways turn rotate upright on its side",
+      "rotation": "faster slower how long speed change screens faster seconds",
+      "sleep": "night bedtime turn off at night dark overnight",
+      "pictures": "photos pictures videos upload wallpaper slideshow library",
+      "profiles": "profile morning evening weekend weekday school days"
+    },
     "sidebar": {
       "defaults": "Defaults",
       "defaultsHelp": "Used by every display until overridden.",
@@ -923,7 +932,7 @@
         "savedTo": "Saved {filename} to your downloads.",
         "includeIconsLabel": "Include your icons",
         "picturesLabel": "Pictures in the backup",
-        "picturesSearchWords": "photos videos library slideshow background zip",
+        "picturesSearchWords": "photos videos library zip",
         "notIncluded": "A backup can't hold other programs you run next to Home Screens, such as a service one of your plugins talks to. Save those separately.",
         "pluginsSize": "Your plugins add about {size} to every backup."
       },
@@ -4925,7 +4934,7 @@
       "transitionZoom": "Zoom",
       "transitionNone": "None",
       "shuffleOrder": "Shuffle order",
-      "kenBurnsEffect": "Ken Burns Effect",
+      "kenBurnsEffect": "Slow zoom and pan",
       "showClockOverlay": "Show clock overlay",
       "clockBackground": "Clock background",
       "interactiveHint": "On a touch display, a tap shows back, pause and next, and which album the photo is from. A sideways swipe still changes screens.",
@@ -6182,7 +6191,9 @@
       "scaleToFit": "Scale to fit",
       "scaleToFitDescription": "shrinks all modules proportionally so nothing is cut off.",
       "switchAnyway": "Switch anyway",
-      "switchAnywayDescription": "keeps modules at their current positions. You can reposition them manually."
+      "switchAnywayDescription": "keeps modules at their current positions. You can reposition them manually.",
+      "pickTemplate": "Pick a template for this shape",
+      "pickTemplateDescription": "Would you sooner start over? Switch, then choose a ready-made screen built for the new shape. Your current screens stay until you remove them."
     }
   },
   "viewSelect": {
@@ -6205,6 +6216,10 @@
   "templatePicker": {
     "title": "Templates",
     "loadFailed": "Couldn't load “{name}”. Try again.",
+    "needs": {
+      "traffic": "{module} needs a key from Google or TomTom",
+      "todoist": "{module} needs a key from your Todoist account"
+    },
     "categories": {
       "All": "All",
       "Dashboard": "Dashboard",
@@ -6643,6 +6658,7 @@
         "other": "{count} photos"
       },
       "empty": "No photos in this folder yet",
+      "addPhotos": "Add photos",
       "onlyVideos": "This folder only has videos. A background needs a still picture."
     },
     "unsplash": {

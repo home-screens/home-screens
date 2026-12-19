@@ -1,7 +1,8 @@
 'use client';
 
 import { Undo2, Redo2, ZoomIn, ZoomOut, Maximize, Grid3x3, Lock, LockOpen } from 'lucide-react';
-import type { TranslateFn } from '@/i18n';
+import { useTranslate, type TranslateFn } from '@/i18n';
+import { settingsPlaceText } from '@/lib/settings-route';
 import { MIN_ZOOM, MAX_ZOOM } from '@/hooks/useCanvasZoom';
 
 interface CanvasToolbarProps {
@@ -36,13 +37,18 @@ export default function CanvasToolbar({
   onZoomOut,
   onResetZoom,
 }: CanvasToolbarProps) {
+  const tCore = useTranslate('core');
+  // Undo lives in this tab and starts empty: say where yesterday's screens are.
+  const undoTitle = canUndo
+    ? t('canvas.undoTitle')
+    : t('canvas.undoNothingTitle', { place: settingsPlaceText(tCore, 'data'), saves: t('settings.dataPage.earlierSaves.title') });
   return (
     <div className="absolute bottom-3 left-1/2 z-50 flex -translate-x-1/2 items-center gap-0.5 rounded-lg border border-hs-border-strong bg-hs-panel/90 px-1 py-0.5 backdrop-blur-sm">
       <button
         onClick={onUndo}
         disabled={!canUndo}
         className="rounded p-1.5 text-hs-text-muted transition-colors hover:bg-hs-card hover:text-hs-text-body disabled:opacity-30 disabled:cursor-not-allowed disabled:hover:bg-transparent disabled:hover:text-hs-text-muted"
-        title={t('canvas.undoTitle')}
+        title={undoTitle}
         aria-label={t('canvas.undoAriaLabel')}
       >
         <Undo2 className="h-3.5 w-3.5" />

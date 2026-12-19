@@ -193,7 +193,7 @@ export default function ProfilesSection({ embedded = false }: ProfilesSectionPro
       {/* Sortable profile list */}
       <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleDragEnd}>
         <SortableContext items={profiles.map((p) => p.id)} strategy={verticalListSortingStrategy}>
-          <div className="space-y-2">
+          <div className="space-y-2" data-field-id="profiles.list">
             {profiles.map((profile, index) => (
               <SortableProfileCard
                 key={profile.id}

@@ -1,5 +1,6 @@
 'use client';
 
+import { useState } from 'react';
 import LabeledSelect from '@/components/ui/LabeledSelect';
 import Slider from '@/components/ui/Slider';
 import { useSecretStatus } from '@/hooks/useSecretStatus';
@@ -65,6 +66,10 @@ export default function PhotoSourceFields({ use, value, onChange }: {
     return `${name} (${note})`;
   };
 
+  const offersLivePhotos = use === 'stream' && canPlayLivePhotos(source) && value.mediaTypes !== 'videos';
+  // Reported by the folder row, which reads the list anyway.
+  const [folderHasLivePhoto, setFolderHasLivePhoto] = useState(false);
+
   return (
     <>
       <LabeledSelect
@@ -79,16 +84,17 @@ export default function PhotoSourceFields({ use, value, onChange }: {
         </p>
       )}
 
-      <PhotoSourceEntryFields use={use} source={source} count={count} mediaTypes={value.mediaTypes} onChange={setSource} />
+      <PhotoSourceEntryFields use={use} source={source} count={count} mediaTypes={value.mediaTypes} onChange={setSource} onLivePhotoFound={setFolderHasLivePhoto} />
 
       {use === 'stream' && canPlayVideo(source.kind) && (
         <MediaTypesFields config={value as Record<string, unknown>} set={onChange} />
       )}
 
       {/* Only a library folder hands back a clip, and only while its stills
-          are shown, so the setting is only offered there. Anywhere else it
-          would promise motion that cannot arrive. */}
-      {use === 'stream' && canPlayLivePhotos(source) && value.mediaTypes !== 'videos' && (
+          are shown, so the setting is only offered there, and only once the
+          folder holds a Live Photo. Anywhere else it would promise motion
+          that cannot arrive, and lead an empty folder with file-naming rules. */}
+      {offersLivePhotos && folderHasLivePhoto && (
         <>
           <LabeledSelect
             label={t('common.livePhotos')}

@@ -36,7 +36,7 @@ export function PhotoSlideshowConfigSection({ mod, screenId }: { mod: ModuleInst
         onChange={(v) => set({ intervalMs: v * 1000 })}
       />
 
-      <div className="flex gap-2">
+      <div className="flex flex-col gap-3">
         <LabeledSelect
           label={t('configSections.photo-slideshow.transition')}
           value={c.transition || 'fade'}

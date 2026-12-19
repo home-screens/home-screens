@@ -258,6 +258,7 @@
       "timeOfDayLabel": "Tageszeit",
       "dateLabel": "Datum",
       "daysLabel": "Tage",
+      "daysEveryDay": "Jeden Tag",
       "assignToLabel": "Zuweisen an",
       "weeklyScheduleLabel": "Wochenplan",
       "rotationLabel": "Wer macht's?",

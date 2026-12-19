@@ -20,10 +20,13 @@ export default function TemplateFlow({
   open,
   onClose,
   replaceEmptyScreenId,
+  size,
 }: {
   open: boolean;
   onClose: () => void;
   replaceEmptyScreenId?: string;
+  /** Passed to the catalog: the screen shape to offer templates for. */
+  size?: { width: number; height: number };
 }) {
   const [layout, setLayout] = useState<LayoutExport | null>(null);
 
@@ -41,5 +44,5 @@ export default function TemplateFlow({
       />
     );
   }
-  return <TemplatePicker onSelect={setLayout} onClose={onClose} />;
+  return <TemplatePicker onSelect={setLayout} onClose={onClose} size={size} />;
 }

@@ -33,8 +33,8 @@
       "snug": "Kompakt (der er plads til mere)"
     },
     "objectFit": "Tilpasning",
-    "objectFitCover": "Udfyld",
-    "objectFitContain": "Tilpas",
+    "objectFitCover": "Udfyld pladsen (kan beskære)",
+    "objectFitContain": "Vis hele billedet",
     "objectFitFill": "Stræk",
     "showDescription": "Vis beskrivelse",
     "showTitle": "Vis titel",
@@ -108,6 +108,7 @@
     "noScreenSelected": "Ingen skærm valgt",
     "ghostCoordinatesAriaLabel": "Placering {x}, {y}",
     "undoTitle": "Fortryd (Cmd+Z)",
+    "undoNothingTitle": "Intet at fortryde endnu. Ændringer fra før du åbnede editoren kan hentes tilbage i {place} under {saves}.",
     "undoAriaLabel": "Fortryd",
     "redoTitle": "Gentag (Cmd+Shift+Z)",
     "redoAriaLabel": "Gentag",
@@ -287,6 +288,7 @@
     "inheritsHintValue": "{seconds} sekunder",
     "inheritsHintAfter": ", ligesom dine andre skærme.",
     "overrideButton": "Brug en anden tid",
+    "changeForAllButton": "Skift tiden for alle skærme",
     "resetButton": "Tilbage til det sædvanlige",
     "rotationTurn": "Får sin tur sammen med de andre skærme",
     "rotationOpened": "Vises kun, når den åbnes",
@@ -575,6 +577,13 @@
     }
   },
   "settings": {
+    "searchWords": {
+      "orientation": "portræt landskab stående liggende på siden drej vend",
+      "rotation": "hurtigere langsommere hvor længe hastighed skift skærm hurtigere sekunder",
+      "sleep": "nat sengetid sluk om natten mørk",
+      "pictures": "fotos billeder videoer upload baggrund diasshow bibliotek",
+      "profiles": "profil morgen aften weekend hverdag skoledage"
+    },
     "sidebar": {
       "defaults": "Standarder",
       "defaultsHelp": "Bruges af alle displays, indtil de tilsidesættes.",
@@ -923,7 +932,7 @@
         "needsEditorPassword": "Kræver først en adgangskode, så filen ikke kan læses af enhver, der finder den.",
         "savedTo": "{filename} er gemt i dine downloads.",
         "picturesLabel": "Billeder i sikkerhedskopien",
-        "picturesSearchWords": "fotos videoer bibliotek diasshow baggrund zip",
+        "picturesSearchWords": "fotos videoer bibliotek zip",
         "notIncluded": "En sikkerhedskopi kan ikke rumme andre programmer, du kører ved siden af Home Screens, for eksempel en tjeneste, som et af dine plugins taler med. Sikkerhedskopiér dem for sig.",
         "pluginsSize": "Dine plugins fylder omkring {size} i hver sikkerhedskopi."
       },
@@ -4925,7 +4934,7 @@
       "transitionZoom": "Zoom",
       "transitionNone": "Ingen",
       "shuffleOrder": "Bland rækkefølgen",
-      "kenBurnsEffect": "Ken Burns-effekt",
+      "kenBurnsEffect": "Langsom zoom og panorering",
       "showClockOverlay": "Vis ur ovenpå",
       "clockBackground": "Urets baggrund",
       "interactiveHint": "På en touchskærm viser et tryk Tilbage, Pause og Næste, og hvilket album billedet kommer fra. Et stryg til siden skifter stadig skærm.",
@@ -6182,7 +6191,9 @@
       "scaleToFit": "Skalér så det passer",
       "scaleToFitDescription": "formindsker alle moduler forholdsmæssigt, så intet bliver skåret af.",
       "switchAnyway": "Skift alligevel",
-      "switchAnywayDescription": "beholder modulerne, hvor de er. Du kan selv flytte dem bagefter."
+      "switchAnywayDescription": "beholder modulerne, hvor de er. Du kan selv flytte dem bagefter.",
+      "pickTemplate": "Vælg en skabelon til denne form",
+      "pickTemplateDescription": "Vil du hellere starte forfra? Skift, og vælg så en færdig skærm lavet til den nye form. Dine nuværende skærme bliver, til du fjerner dem."
     }
   },
   "viewSelect": {
@@ -6205,6 +6216,10 @@
   "templatePicker": {
     "title": "Skabeloner",
     "loadFailed": "Kunne ikke indlæse “{name}”. Prøv igen.",
+    "needs": {
+      "traffic": "{module} kræver en nøgle fra Google eller TomTom",
+      "todoist": "{module} kræver en nøgle fra din Todoist-konto"
+    },
     "categories": {
       "All": "Alle",
       "Dashboard": "Overblik",
@@ -6643,6 +6658,7 @@
         "other": "{count} billeder"
       },
       "empty": "Endnu ingen billeder i denne mappe",
+      "addPhotos": "Tilføj fotos",
       "onlyVideos": "Der er kun videoer i denne mappe. En baggrund skal være et stillbillede."
     },
     "unsplash": {

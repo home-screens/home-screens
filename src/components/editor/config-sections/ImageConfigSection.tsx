@@ -103,7 +103,7 @@ export function ImageConfigSection({ mod, screenId }: { mod: ModuleInstance; scr
         </div>
       )}
 
-      <div className="flex gap-2">
+      <div className="flex flex-col gap-3">
         <LabeledSelect
           label={t('common.objectFit')}
           value={((c.objectFit as string) || 'cover') as 'cover' | 'contain' | 'fill'}

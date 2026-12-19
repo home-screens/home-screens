@@ -6,6 +6,7 @@
  * "<1s"): their callers lay a chip out against those widths and add their
  * own words around them.
  */
+import { formatDuration, type UnitValue } from '@/lib/duration-format';
 import { compactRelativeStyle, relativeTimeFormatter } from '@/i18n/formatters';
 
 function lastSeenWith(rtf: Intl.RelativeTimeFormat, diff: number): string {
@@ -56,4 +57,24 @@ export function formatAge(ms: number): string {
   if (m < 60) return `${m}m`;
   const h = Math.floor(m / 60);
   return `${h}h ${m % 60}m`;
+}
+
+/**
+ * An age in the household's own words: "42 seconds", "12 minutes", "1 hour,
+ * 5 minutes", "2 days, 3 hours". For a sentence that reads to a parent
+ * ("Last seen 12 minutes ago"); `formatAge` keeps its letters for the
+ * diagnostic tables.
+ */
+export function formatAgeWords(ms: number, locale: string): string {
+  const totalSeconds = Math.max(0, Math.floor(ms / 1000));
+  const totalMinutes = Math.floor(totalSeconds / 60);
+  const totalHours = Math.floor(totalMinutes / 60);
+  let units: UnitValue[];
+  if (totalMinutes < 1) units = [{ unit: 'seconds', value: totalSeconds }];
+  else if (totalHours < 1) units = [{ unit: 'minutes', value: totalMinutes }];
+  else if (totalHours < 24) units = [{ unit: 'hours', value: totalHours }, { unit: 'minutes', value: totalMinutes % 60 }];
+  else units = [{ unit: 'days', value: Math.floor(totalHours / 24) }, { unit: 'hours', value: totalHours % 24 }];
+  // "1 hour", not "1 hour, 0 minutes".
+  if (units.length > 1 && units[1].value === 0) units = [units[0]];
+  return formatDuration(units, 'words', locale);
 }

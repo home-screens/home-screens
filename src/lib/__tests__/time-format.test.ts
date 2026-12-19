@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { formatLastSeen, formatUptime, formatAge } from '../time-format';
+import { formatLastSeen, formatUptime, formatAge, formatAgeWords } from '../time-format';
 
 /**
  * These formatters render heartbeat freshness, uptime, and per-client age on
@@ -152,5 +152,19 @@ describe('formatAge', () => {
     // polls happen every few seconds and a `1.something` second label
     // would flicker between "1s" and "2s".
     expect(formatAge(1999)).toBe('1s');
+  });
+});
+
+describe('formatAgeWords', () => {
+  it('says the age in words, in the language asked for', () => {
+    expect(formatAgeWords(42_000, 'en-US')).toBe('42 seconds');
+    expect(formatAgeWords(12 * 60_000, 'en-US')).toBe('12 minutes');
+    expect(formatAgeWords(65 * 60_000, 'en-US')).toBe('1 hour, 5 minutes');
+    expect(formatAgeWords(12 * 60_000, 'de-DE')).toBe('12 Minuten');
+  });
+
+  it('leaves a zero second unit off and rolls over to days', () => {
+    expect(formatAgeWords(60 * 60_000, 'en-US')).toBe('1 hour');
+    expect(formatAgeWords(51 * 60 * 60_000, 'en-US')).toBe('2 days, 3 hours');
   });
 });

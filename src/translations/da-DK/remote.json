@@ -258,6 +258,7 @@
       "timeOfDayLabel": "Tid på dagen",
       "dateLabel": "Dato",
       "daysLabel": "Dage",
+      "daysEveryDay": "Hver dag",
       "assignToLabel": "Tildel",
       "weeklyScheduleLabel": "Ugeskema",
       "rotationLabel": "Rotation",

@@ -3,6 +3,10 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { deleteLibraryFile, deleteLibraryFiles, deleteLibraryImage, uploadLibraryFile, uploadFailureText, uploadLibraryFiles, usageNames } from '@/lib/library-client';
 import { isSessionExpired } from '@/lib/editor-fetch';
+import { MAX_IMAGE_BYTES } from '@/lib/media-formats';
+
+const downscaleForUpload = vi.hoisted(() => vi.fn(async (file: File) => file));
+vi.mock('@/lib/image-downscale', () => ({ downscaleForUpload }));
 
 /**
  * Tests for the shared library-delete helper used by the editor's
@@ -279,6 +283,21 @@ describe('uploadLibraryFiles', () => {
     const tCore = ((key: string, vars?: Record<string, string | number>) => `${key}:${vars?.name ?? ''}`) as Parameters<typeof uploadFailureText>[1];
     expect(uploadFailureText(outcome.errors[0], tCore, 'fallback')).toBe('refusals.library.tooBig:big.jpg');
     expect(uploadFailureText({ body: { error: 'Too big' }, status: 413, file: 'big.jpg' }, tCore, 'fallback')).toBe('fallback');
+  });
+});
+
+describe('uploadLibraryFiles with a picture over the limit', () => {
+  it('sends a smaller copy of the big picture and leaves the others alone', async () => {
+    const big = new File([new Uint8Array(MAX_IMAGE_BYTES + 1)], 'IMG_9.heic', { type: 'image/heic' });
+    const small = new File(['a'], 'a.jpg', { type: 'image/jpeg' });
+    downscaleForUpload.mockImplementationOnce(async () => new File(['small'], 'IMG_9.jpg', { type: 'image/jpeg' }));
+    mockFetch.mockResolvedValue(new Response(JSON.stringify({ error: 'no' }), { status: 400 }));
+    const outcome = await uploadLibraryFiles([big, small], '');
+    expect(downscaleForUpload).toHaveBeenCalledTimes(1);
+    const sent = mockFetch.mock.calls.map(([, init]) => ((init as RequestInit).body as FormData).get('file') as File);
+    expect(sent.map((file) => [file.name, file.size])).toEqual([['IMG_9.jpg', 5], ['a.jpg', 1]]);
+    // A refusal still names the file as it was picked.
+    expect(outcome.errors.map((error) => error.file)).toEqual(['IMG_9.heic', 'a.jpg']);
   });
 });
 

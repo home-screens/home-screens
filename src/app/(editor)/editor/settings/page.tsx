@@ -13,6 +13,7 @@ import { settingsHref, type DefaultPageId } from '@/lib/settings-route';
 import { getLocation } from '@/lib/location';
 import DisplaysIndexPage from '@/components/editor/settings/DisplaysIndexPage';
 import OrientationChangeModal from '@/components/editor/settings/OrientationChangeModal';
+import TemplateFlow from '@/components/editor/TemplateFlow';
 import UpgradeModal from '@/components/editor/UpgradeModal';
 import { useSettingsAutosave } from '@/hooks/useSettingsAutosave';
 import { useSettingsRoute } from '@/components/editor/settings/useSettingsRoute';
@@ -237,8 +238,14 @@ function SettingsPageContent() {
           onCancel={orientation.dismiss}
           onSwitchAnyway={orientation.switchAnyway}
           onScaleToFit={orientation.scaleToFit}
+          onPickTemplate={orientation.pickTemplate}
         />
       )}
+      <TemplateFlow
+        open={orientation.templateSize !== null}
+        size={orientation.templateSize ?? undefined}
+        onClose={orientation.closeTemplates}
+      />
     </div>
   );
 }

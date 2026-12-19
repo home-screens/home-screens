@@ -113,7 +113,7 @@ export function FullscreenPhotoConfigSection({ mod, screenId }: { mod: ModuleIns
       )}
 
       {/* Transition & Object fit row */}
-      <div className="flex gap-2">
+      <div className="flex flex-col gap-3">
         {!isSinglePhoto && (
           <LabeledSelect
             label={t('configSections.fullscreen-photo.transition')}

@@ -7,7 +7,8 @@ import { refusalFromBody, type RefusalParams } from '@/lib/refusal';
 import type { MediaUse } from '@/lib/media-usage';
 import { displayCache } from '@/lib/display-cache';
 import { PHOTO_SOURCE_MEDIA_PATH } from '@/lib/photo-source';
-import { companionsLast, isVideoUpload, liveUploadPairing } from '@/lib/media-formats';
+import { MAX_IMAGE_BYTES, companionsLast, isVideoUpload, liveUploadPairing } from '@/lib/media-formats';
+import { downscaleForUpload } from '@/lib/image-downscale';
 import { fileNameOf } from '@/lib/media-paths';
 import { isUnplayableVideo } from '@/lib/video-codec';
 
@@ -279,13 +280,16 @@ export async function uploadLibraryFiles(
   const ordered = replacePath ? Array.from(files) : companionsLast(Array.from(files));
   const pairing = liveUploadPairing();
   for (let i = 0; i < ordered.length; i++) {
-    const sent = ordered[i];
+    const picked = ordered[i];
+    onProgress?.(i, ordered.length);
+    // A picture over the hub's limit is made smaller first, as the phone
+    // does with every photo; anything the hub takes as it is goes untouched.
+    const sent = !isVideoUpload(picked) && picked.size > MAX_IMAGE_BYTES ? await downscaleForUpload(picked) : picked;
     // A Live Photo clip follows its picture to the name it was saved under.
     const pairedName = replacePath ? sent.name : pairing.nameFor(sent.name);
     const file = pairedName === sent.name ? sent : new File([sent], pairedName, { type: sent.type, lastModified: sent.lastModified });
-    onProgress?.(i, ordered.length);
     if (isVideoUpload(file) && await isUnplayableVideo(file)) {
-      outcome.unplayable.push(sent.name);
+      outcome.unplayable.push(picked.name);
       continue;
     }
     const formData = new FormData();
@@ -297,7 +301,7 @@ export async function uploadLibraryFiles(
       const res = await editorFetch('/api/backgrounds', { method: 'POST', body: formData, timeoutMs: null });
       const data = (await res.json().catch(() => null)) as { path?: string; paths?: string[]; error?: string } | null;
       if (!res.ok) {
-        outcome.errors.push({ body: data, status: res.status, file: sent.name });
+        outcome.errors.push({ body: data, status: res.status, file: picked.name });
       } else if (data?.path) {
         outcome.uploaded.push(data.path);
         const saved = libraryFileFromServeUrl(data.path);
@@ -307,7 +311,7 @@ export async function uploadLibraryFiles(
       }
     } catch (err) {
       if (isSessionExpiredError(err)) throw err;
-      outcome.errors.push({ body: null, status: null, file: sent.name });
+      outcome.errors.push({ body: null, status: null, file: picked.name });
     }
   }
   if (outcome.uploaded.length > 0) invalidateLibraryReads();

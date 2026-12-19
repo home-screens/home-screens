@@ -33,9 +33,9 @@
       "snug": "Compacto (cabe más)"
     },
     "objectFit": "Ajuste de imagen",
-    "objectFitCover": "Cubrir",
-    "objectFitContain": "Contener",
-    "objectFitFill": "Rellenar",
+    "objectFitCover": "Llenar el espacio (puede recortar)",
+    "objectFitContain": "Mostrar la imagen entera",
+    "objectFitFill": "Estirar",
     "showDescription": "Mostrar descripción",
     "showTitle": "Mostrar título",
     "apiKey": "Clave de API",
@@ -108,6 +108,7 @@
     "noScreenSelected": "Ninguna pantalla seleccionada",
     "ghostCoordinatesAriaLabel": "Posición de soltado {x}, {y}",
     "undoTitle": "Deshacer (Cmd+Z)",
+    "undoNothingTitle": "Todavía no hay nada que deshacer. Los cambios de antes de abrir el editor se recuperan en {place}, en {saves}.",
     "undoAriaLabel": "Deshacer",
     "redoTitle": "Rehacer (Cmd+Shift+Z)",
     "redoAriaLabel": "Rehacer",
@@ -287,6 +288,7 @@
     "inheritsHintValue": "{seconds} segundos",
     "inheritsHintAfter": ", igual que tus otras pantallas.",
     "overrideButton": "Usar otro tiempo",
+    "changeForAllButton": "Cambiarlo en todas las pantallas",
     "resetButton": "Volver al de siempre",
     "rotationTurn": "Se turna con las otras pantallas",
     "rotationOpened": "Solo aparece cuando se abre",
@@ -587,6 +589,13 @@
     }
   },
   "settings": {
+    "searchWords": {
+      "orientation": "vertical horizontal retrato apaisado de lado girar",
+      "rotation": "más rápido más lento cuánto tiempo velocidad cambiar de pantalla más rápido segundos",
+      "sleep": "noche hora de dormir apagar por la noche oscuro",
+      "pictures": "fotos imágenes vídeos subir fondo presentación biblioteca",
+      "profiles": "perfil mañana tarde noche fin de semana entre semana días de colegio"
+    },
     "sidebar": {
       "defaults": "Valores predeterminados",
       "defaultsHelp": "Los usa cada display hasta que se anulen.",
@@ -935,7 +944,7 @@
         "savedTo": "Se ha guardado {filename} en tus descargas.",
         "includeIconsLabel": "Incluir tus iconos",
         "picturesLabel": "Imágenes en la copia",
-        "picturesSearchWords": "fotos vídeos biblioteca presentación fondo zip",
+        "picturesSearchWords": "fotos vídeos biblioteca zip",
         "notIncluded": "Una copia de seguridad no puede incluir otros programas que uses junto a Home Screens, como un servicio con el que se comunica alguno de tus plugins. Guárdalos aparte.",
         "pluginsSize": "Tus plugins añaden unos {size} a cada copia."
       },
@@ -4937,7 +4946,7 @@
       "transitionZoom": "Zoom",
       "transitionNone": "Ninguna",
       "shuffleOrder": "Orden aleatorio",
-      "kenBurnsEffect": "Efecto Ken Burns",
+      "kenBurnsEffect": "Zoom y desplazamiento lentos",
       "showClockOverlay": "Mostrar reloj superpuesto",
       "clockBackground": "Fondo del reloj",
       "interactiveHint": "En una pantalla táctil, un toque muestra Atrás, Pausa y Siguiente, y de qué álbum es la foto. Deslizar hacia un lado sigue cambiando de pantalla.",
@@ -6194,7 +6203,9 @@
       "scaleToFit": "Escalar para ajustar",
       "scaleToFitDescription": "encoge todos los módulos proporcionalmente para que nada quede cortado.",
       "switchAnyway": "Cambiar igualmente",
-      "switchAnywayDescription": "mantiene los módulos en su posición actual: puedes recolocarlos manualmente."
+      "switchAnywayDescription": "mantiene los módulos en su posición actual: puedes recolocarlos manualmente.",
+      "pickTemplate": "Elegir una plantilla para esta forma",
+      "pickTemplateDescription": "¿Prefieres empezar de nuevo? Cambia y elige una pantalla ya hecha para la nueva forma. Tus pantallas actuales se quedan hasta que las quites."
     }
   },
   "viewSelect": {
@@ -6217,6 +6228,10 @@
   "templatePicker": {
     "title": "Plantillas",
     "loadFailed": "No se pudo cargar «{name}». Inténtalo de nuevo.",
+    "needs": {
+      "traffic": "{module} necesita una clave de Google o TomTom",
+      "todoist": "{module} necesita una clave de tu cuenta de Todoist"
+    },
     "categories": {
       "All": "Todas",
       "Dashboard": "Panel",
@@ -6655,6 +6670,7 @@
         "other": "{count} fotos"
       },
       "empty": "Aún no hay fotos en esta carpeta",
+      "addPhotos": "Añadir fotos",
       "onlyVideos": "En esta carpeta solo hay vídeos. Para el fondo hace falta una foto."
     },
     "unsplash": {

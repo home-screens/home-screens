@@ -2,6 +2,8 @@
 
 import { isRotationOff } from '@/lib/resolve-screen-duration';
 import { useMemo, useState } from 'react';
+import Link from 'next/link';
+import { settingsPath } from '@/lib/settings-route';
 import { useEditorStore } from '@/stores/editor-store';
 import { getActiveScreens } from '@/lib/editor-multi-display';
 import { useFormattingLocale, useTranslate } from '@/i18n';
@@ -245,6 +247,14 @@ export default function ScreenSettingsSection() {
               >
                 {t('screenSettings.overrideButton')}
               </button>
+              {/* The time every screen shares lives in Settings; changing it
+                  here one tab at a time leaves times nobody remembers. */}
+              <Link
+                href={settingsPath({ kind: 'defaults', page: 'screen', panel: 'appearance' }, { highlight: 'display.rotationInterval' })}
+                className="mt-2 ml-2 inline-block text-[11px] font-medium px-2.5 py-1 rounded-md text-hs-text-muted bg-hs-card border border-hs-border-strong hover:text-hs-text-body hover:bg-hs-hover transition-colors"
+              >
+                {t('screenSettings.changeForAllButton')}
+              </Link>
             </>
           ) : (
             <div>

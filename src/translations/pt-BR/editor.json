@@ -33,9 +33,9 @@
       "snug": "Compacto (cabe mais coisa)"
     },
     "objectFit": "Ajuste",
-    "objectFitCover": "Cobrir",
-    "objectFitContain": "Conter",
-    "objectFitFill": "Preencher",
+    "objectFitCover": "Preencher o espaço (pode cortar)",
+    "objectFitContain": "Mostrar a imagem inteira",
+    "objectFitFill": "Esticar",
     "showDescription": "Mostrar descrição",
     "showTitle": "Mostrar título",
     "apiKey": "Chave de API",
@@ -108,6 +108,7 @@
     "noScreenSelected": "Nenhuma tela selecionada",
     "ghostCoordinatesAriaLabel": "Posição de soltar {x}, {y}",
     "undoTitle": "Desfazer (Cmd+Z)",
+    "undoNothingTitle": "Nada para desfazer ainda. Mudanças de antes de abrir o editor podem ser recuperadas em {place}, em {saves}.",
     "undoAriaLabel": "Desfazer",
     "redoTitle": "Refazer (Cmd+Shift+Z)",
     "redoAriaLabel": "Refazer",
@@ -287,6 +288,7 @@
     "inheritsHintValue": "{seconds} segundos",
     "inheritsHintAfter": ", igual às suas outras telas.",
     "overrideButton": "Usar outro tempo",
+    "changeForAllButton": "Mudar em todas as telas",
     "resetButton": "Voltar ao de sempre",
     "rotationTurn": "Reveza com as outras telas",
     "rotationOpened": "Aparece só quando é aberta",
@@ -575,6 +577,13 @@
     }
   },
   "settings": {
+    "searchWords": {
+      "orientation": "retrato paisagem vertical horizontal de lado girar virar",
+      "rotation": "mais rápido mais devagar quanto tempo velocidade trocar de tela mais rápido segundos",
+      "sleep": "noite hora de dormir desligar à noite escuro",
+      "pictures": "fotos imagens vídeos enviar fundo slideshow biblioteca",
+      "profiles": "perfil manhã noite fim de semana dia de semana dias de aula"
+    },
     "sidebar": {
       "defaults": "Padrões",
       "defaultsHelp": "Usado por todos os displays até ser substituído.",
@@ -923,7 +932,7 @@
         "savedTo": "{filename} salvo nos seus downloads.",
         "includeIconsLabel": "Incluir seus ícones",
         "picturesLabel": "Fotos no backup",
-        "picturesSearchWords": "fotos vídeos biblioteca slideshow fundo zip",
+        "picturesSearchWords": "fotos vídeos biblioteca zip",
         "notIncluded": "Um backup não guarda outros programas que você usa junto com o Home Screens, como um serviço com o qual um dos seus plugins conversa. Guarde esses à parte.",
         "pluginsSize": "Seus plugins acrescentam cerca de {size} a cada backup."
       },
@@ -4925,7 +4934,7 @@
       "transitionZoom": "Zoom",
       "transitionNone": "Nenhuma",
       "shuffleOrder": "Ordem aleatória",
-      "kenBurnsEffect": "Efeito Ken Burns",
+      "kenBurnsEffect": "Zoom e movimento lentos",
       "showClockOverlay": "Mostrar relógio sobreposto",
       "clockBackground": "Fundo do relógio",
       "interactiveHint": "Num display sensível ao toque, um toque mostra Voltar, Pausar e Próxima, e de qual álbum é a foto. Deslizar para o lado continua trocando de tela.",
@@ -6182,7 +6191,9 @@
       "scaleToFit": "Escalar para caber",
       "scaleToFitDescription": "reduz todos os módulos proporcionalmente para que nada fique cortado.",
       "switchAnyway": "Trocar mesmo assim",
-      "switchAnywayDescription": "mantém os módulos nas posições atuais. Você pode reposicioná-los manualmente."
+      "switchAnywayDescription": "mantém os módulos nas posições atuais. Você pode reposicioná-los manualmente.",
+      "pickTemplate": "Escolher um modelo para este formato",
+      "pickTemplateDescription": "Prefere começar de novo? Troque e escolha uma tela pronta feita para o novo formato. Suas telas atuais ficam até você removê-las."
     }
   },
   "viewSelect": {
@@ -6205,6 +6216,10 @@
   "templatePicker": {
     "title": "Modelos",
     "loadFailed": "Não foi possível carregar “{name}”. Tente de novo.",
+    "needs": {
+      "traffic": "{module} precisa de uma chave do Google ou da TomTom",
+      "todoist": "{module} precisa de uma chave da sua conta do Todoist"
+    },
     "categories": {
       "All": "Todos",
       "Dashboard": "Painel",
@@ -6643,6 +6658,7 @@
         "other": "{count} fotos"
       },
       "empty": "Ainda não há fotos nesta pasta",
+      "addPhotos": "Adicionar fotos",
       "onlyVideos": "Esta pasta só tem vídeos. O plano de fundo precisa de uma foto."
     },
     "unsplash": {

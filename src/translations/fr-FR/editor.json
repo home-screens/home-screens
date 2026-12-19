@@ -33,9 +33,9 @@
       "snug": "Serré (plus de contenu)"
     },
     "objectFit": "Ajustement",
-    "objectFitCover": "Couvrir",
-    "objectFitContain": "Contenir",
-    "objectFitFill": "Remplir",
+    "objectFitCover": "Remplir l'espace (peut rogner)",
+    "objectFitContain": "Afficher l'image entière",
+    "objectFitFill": "Étirer",
     "showDescription": "Afficher la description",
     "showTitle": "Afficher le titre",
     "apiKey": "Clé API",
@@ -108,6 +108,7 @@
     "noScreenSelected": "Aucun écran sélectionné",
     "ghostCoordinatesAriaLabel": "Position de dépôt {x}, {y}",
     "undoTitle": "Annuler (Cmd+Z)",
+    "undoNothingTitle": "Rien à annuler pour l’instant. Les changements faits avant d’ouvrir l’éditeur se récupèrent dans {place}, sous {saves}.",
     "undoAriaLabel": "Annuler",
     "redoTitle": "Rétablir (Cmd+Shift+Z)",
     "redoAriaLabel": "Rétablir",
@@ -287,6 +288,7 @@
     "inheritsHintValue": "{seconds} secondes",
     "inheritsHintAfter": ", comme vos autres écrans.",
     "overrideButton": "Choisir une autre durée",
+    "changeForAllButton": "Changer pour tous les écrans",
     "resetButton": "Revenir à la durée habituelle",
     "rotationTurn": "Passe à son tour avec les autres écrans",
     "rotationOpened": "N’apparaît que lorsqu’on l’ouvre",
@@ -575,6 +577,13 @@
     }
   },
   "settings": {
+    "searchWords": {
+      "orientation": "portrait paysage de côté vertical horizontal tourner pivoter",
+      "rotation": "plus vite plus lentement combien de temps vitesse changer d'écran plus vite secondes",
+      "sleep": "nuit coucher éteindre la nuit sombre",
+      "pictures": "photos images vidéos importer fond d'écran diaporama photothèque",
+      "profiles": "profil matin soir week-end semaine jours d'école"
+    },
     "sidebar": {
       "defaults": "Valeurs par défaut",
       "defaultsHelp": "Utilisées par tous les affichages tant qu'elles ne sont pas remplacées.",
@@ -923,7 +932,7 @@
         "savedTo": "{filename} enregistré dans vos téléchargements.",
         "includeIconsLabel": "Inclure vos icônes",
         "picturesLabel": "Photos et vidéos dans la sauvegarde",
-        "picturesSearchWords": "photos vidéos photothèque diaporama fond d'écran zip",
+        "picturesSearchWords": "photos vidéos photothèque zip",
         "notIncluded": "Une sauvegarde ne peut pas contenir les autres programmes que vous utilisez à côté de Home Screens, comme un service avec lequel un de vos plugins communique. Sauvegardez-les à part.",
         "pluginsSize": "Vos plugins ajoutent environ {size} à chaque sauvegarde."
       },
@@ -4925,7 +4934,7 @@
       "transitionZoom": "Zoom",
       "transitionNone": "Aucune",
       "shuffleOrder": "Ordre aléatoire",
-      "kenBurnsEffect": "Effet Ken Burns",
+      "kenBurnsEffect": "Zoom et déplacement lents",
       "showClockOverlay": "Afficher l'horloge en superposition",
       "clockBackground": "Fond de l'horloge",
       "interactiveHint": "Sur un écran tactile, un toucher affiche Retour, Pause et Suivante, et l'album de la photo. Glisser sur le côté change toujours d'écran.",
@@ -6182,7 +6191,9 @@
       "scaleToFit": "Ajuster à l'écran",
       "scaleToFitDescription": "réduit tous les modules proportionnellement pour que rien ne soit coupé.",
       "switchAnyway": "Changer quand même",
-      "switchAnywayDescription": "conserve les modules à leur position actuelle. Vous pourrez les repositionner manuellement."
+      "switchAnywayDescription": "conserve les modules à leur position actuelle. Vous pourrez les repositionner manuellement.",
+      "pickTemplate": "Choisir un modèle pour ce format",
+      "pickTemplateDescription": "Vous préférez repartir de zéro ? Changez, puis choisissez un écran tout prêt conçu pour le nouveau format. Vos écrans actuels restent jusqu’à ce que vous les retiriez."
     }
   },
   "viewSelect": {
@@ -6205,6 +6216,10 @@
   "templatePicker": {
     "title": "Modèles",
     "loadFailed": "Impossible de charger « {name} ». Réessayez.",
+    "needs": {
+      "traffic": "{module} a besoin d’une clé Google ou TomTom",
+      "todoist": "{module} a besoin d’une clé de votre compte Todoist"
+    },
     "categories": {
       "All": "Tous",
       "Dashboard": "Tableau de bord",
@@ -6643,6 +6658,7 @@
         "other": "{count} photos"
       },
       "empty": "Pas encore de photos dans ce dossier",
+      "addPhotos": "Ajouter des photos",
       "onlyVideos": "Ce dossier ne contient que des vidéos. Pour l'arrière-plan, il faut une photo."
     },
     "unsplash": {

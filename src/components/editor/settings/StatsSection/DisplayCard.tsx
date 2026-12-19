@@ -2,7 +2,7 @@
 
 import { Monitor } from 'lucide-react';
 import { formatNumber, useFormattingLocale, useTranslate } from '@/i18n';
-import { formatAge } from '@/lib/time-format';
+import { formatAgeWords } from '@/lib/time-format';
 import type { DisplayNode } from '@/types/config';
 import type { DisplayStatus } from '@/lib/display-commands';
 import { SectionIcon } from './shared/SectionIcon';
@@ -126,15 +126,15 @@ export function DisplayCard({
           )}
 
           <div className="text-hs-text-faint">{t('settings.statsSection.lastSeen')}</div>
-          <div className="text-hs-text-secondary">{t('settings.statsSection.timeAgo', { age: formatAge(statusAge!) })}</div>
+          <div className="text-hs-text-secondary">{t('settings.statsSection.timeAgo', { age: formatAgeWords(statusAge!, locale) })}</div>
         </div>
       ) : displayStatus && statusAge !== null ? (
         // The hub has heard from this wall, just not lately: when it was last
         // here and what to check, rather than first-setup advice.
         <p className="text-xs text-hs-text-muted" data-testid="display-last-seen">
           {displayStatus.currentScreen.name
-            ? t('settings.statsSection.lastSeenAway', { age: formatAge(statusAge), screen: displayStatus.currentScreen.name })
-            : t('settings.statsSection.lastSeenAwayNoScreen', { age: formatAge(statusAge) })}
+            ? t('settings.statsSection.lastSeenAway', { age: formatAgeWords(statusAge, locale), screen: displayStatus.currentScreen.name })
+            : t('settings.statsSection.lastSeenAwayNoScreen', { age: formatAgeWords(statusAge, locale) })}
         </p>
       ) : displayStatus ? (
         // Something under this display's name reports (its Pi's hardware

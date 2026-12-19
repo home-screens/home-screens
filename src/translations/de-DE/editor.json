@@ -33,8 +33,8 @@
       "snug": "Kompakt (passt mehr rein)"
     },
     "objectFit": "Bildanpassung",
-    "objectFitCover": "Ausfüllen",
-    "objectFitContain": "Einpassen",
+    "objectFitCover": "Fläche füllen (schneidet evtl. ab)",
+    "objectFitContain": "Ganzes Bild zeigen",
     "objectFitFill": "Strecken",
     "showDescription": "Beschreibung anzeigen",
     "showTitle": "Titel anzeigen",
@@ -108,6 +108,7 @@
     "noScreenSelected": "Kein Bildschirm ausgewählt",
     "ghostCoordinatesAriaLabel": "Ablageposition {x}, {y}",
     "undoTitle": "Rückgängig (Cmd+Z)",
+    "undoNothingTitle": "Noch nichts rückgängig zu machen. Änderungen von vor dem Öffnen des Editors holst du unter {place} bei „{saves}“ zurück.",
     "undoAriaLabel": "Rückgängig",
     "redoTitle": "Wiederholen (Cmd+Shift+Z)",
     "redoAriaLabel": "Wiederholen",
@@ -287,6 +288,7 @@
     "inheritsHintValue": "{seconds} Sekunden",
     "inheritsHintAfter": " lang gezeigt, genau wie deine anderen Bildschirme.",
     "overrideButton": "Eine andere Zeit einstellen",
+    "changeForAllButton": "Für alle Bildschirme ändern",
     "resetButton": "Zurück zur üblichen Zeit",
     "rotationTurn": "Kommt mit den anderen Bildschirmen an die Reihe",
     "rotationOpened": "Erscheint nur, wenn er geöffnet wird",
@@ -575,6 +577,13 @@
     }
   },
   "settings": {
+    "searchWords": {
+      "orientation": "Hochformat Querformat seitlich hochkant quer drehen auf der Seite",
+      "rotation": "schneller langsamer wie lange Tempo Bildschirme schneller wechseln Sekunden",
+      "sleep": "Nacht Schlafenszeit nachts ausschalten dunkel",
+      "pictures": "Fotos Bilder Videos hochladen Hintergrund Diashow Sammlung",
+      "profiles": "Profil morgens abends Wochenende Wochentag Schultage"
+    },
     "sidebar": {
       "defaults": "Standardwerte",
       "defaultsHelp": "Wird von jedem Display verwendet, bis es überschrieben wird.",
@@ -923,7 +932,7 @@
         "needsEditorPassword": "Braucht zuerst ein Passwort, damit die Datei nicht von jedem gelesen werden kann, der sie findet.",
         "savedTo": "{filename} in deine Downloads gespeichert.",
         "picturesLabel": "Bilder in der Sicherung",
-        "picturesSearchWords": "Fotos Videos Sammlung Diashow Hintergrund ZIP",
+        "picturesSearchWords": "Fotos Videos Sammlung ZIP",
         "notIncluded": "Andere Programme, die neben Home Screens laufen, kommen nicht mit ins Backup, zum Beispiel ein Dienst, mit dem sich eines deiner Plugins verbindet. Sichere sie getrennt.",
         "pluginsSize": "Deine Plugins machen jedes Backup etwa {size} größer."
       },
@@ -4925,7 +4934,7 @@
       "transitionZoom": "Zoom",
       "transitionNone": "Keiner",
       "shuffleOrder": "Zufällige Reihenfolge",
-      "kenBurnsEffect": "Ken-Burns-Effekt",
+      "kenBurnsEffect": "Langsames Zoomen und Schwenken",
       "showClockOverlay": "Uhr-Überlagerung anzeigen",
       "clockBackground": "Uhr-Hintergrund",
       "interactiveHint": "Auf einem Touch-Display zeigt ein Tipp Zurück, Pause und Weiter und aus welchem Album das Foto ist. Seitlich wischen wechselt weiter den Bildschirm.",
@@ -6182,7 +6191,9 @@
       "scaleToFit": "Anpassen",
       "scaleToFitDescription": "verkleinert alle Module proportional, damit nichts abgeschnitten wird.",
       "switchAnyway": "Trotzdem wechseln",
-      "switchAnywayDescription": "behält die aktuellen Positionen der Module bei – du kannst sie manuell neu anordnen."
+      "switchAnywayDescription": "behält die aktuellen Positionen der Module bei – du kannst sie manuell neu anordnen.",
+      "pickTemplate": "Vorlage für dieses Format wählen",
+      "pickTemplateDescription": "Lieber neu anfangen? Wechsle und wähle dann einen fertigen Bildschirm, der für das neue Format gemacht ist. Deine jetzigen Bildschirme bleiben, bis du sie entfernst."
     }
   },
   "viewSelect": {
@@ -6205,6 +6216,10 @@
   "templatePicker": {
     "title": "Vorlagen",
     "loadFailed": "„{name}“ konnte nicht geladen werden. Versuch es noch einmal.",
+    "needs": {
+      "traffic": "{module} braucht einen Schlüssel von Google oder TomTom",
+      "todoist": "{module} braucht einen Schlüssel aus deinem Todoist-Konto"
+    },
     "categories": {
       "All": "Alle",
       "Dashboard": "Übersicht",
@@ -6643,6 +6658,7 @@
         "other": "{count} Fotos"
       },
       "empty": "Noch keine Fotos in diesem Ordner",
+      "addPhotos": "Fotos hinzufügen",
       "onlyVideos": "In diesem Ordner sind nur Videos. Ein Hintergrund braucht ein Foto."
     },
     "unsplash": {

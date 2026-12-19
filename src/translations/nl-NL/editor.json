@@ -32,10 +32,10 @@
       "cozy": "Ruim (beter leesbaar van een afstand)",
       "snug": "Krap (er past meer in)"
     },
-    "objectFit": "Objectaanpassing",
-    "objectFitCover": "Bedekken",
-    "objectFitContain": "Passend",
-    "objectFitFill": "Vullen",
+    "objectFit": "Beeldvulling",
+    "objectFitCover": "Ruimte vullen (kan bijsnijden)",
+    "objectFitContain": "Hele beeld tonen",
+    "objectFitFill": "Uitrekken",
     "showDescription": "Beschrijving tonen",
     "showTitle": "Titel tonen",
     "apiKey": "API-sleutel",
@@ -108,6 +108,7 @@
     "noScreenSelected": "Geen scherm geselecteerd",
     "ghostCoordinatesAriaLabel": "Plaatsingspositie {x}, {y}",
     "undoTitle": "Ongedaan maken (Cmd+Z)",
+    "undoNothingTitle": "Nog niets om ongedaan te maken. Wijzigingen van voordat je de editor opende zet je terug via {place}, onder {saves}.",
     "undoAriaLabel": "Ongedaan maken",
     "redoTitle": "Opnieuw (Cmd+Shift+Z)",
     "redoAriaLabel": "Opnieuw",
@@ -287,6 +288,7 @@
     "inheritsHintValue": "{seconds} seconden",
     "inheritsHintAfter": " in beeld, net als je andere schermen.",
     "overrideButton": "Een andere tijd gebruiken",
+    "changeForAllButton": "Voor alle schermen wijzigen",
     "resetButton": "Terug naar de gewone tijd",
     "rotationTurn": "Komt aan de beurt met de andere schermen",
     "rotationOpened": "Verschijnt alleen wanneer het geopend wordt",
@@ -575,6 +577,13 @@
     }
   },
   "settings": {
+    "searchWords": {
+      "orientation": "staand liggend portret landschap op zijn kant draaien",
+      "rotation": "sneller langzamer hoe lang snelheid schermen sneller wisselen seconden",
+      "sleep": "nacht bedtijd 's nachts uitzetten donker",
+      "pictures": "foto's afbeeldingen video's uploaden achtergrond diashow bibliotheek",
+      "profiles": "profiel ochtend avond weekend doordeweeks schooldagen"
+    },
     "sidebar": {
       "defaults": "Standaardwaarden",
       "defaultsHelp": "Wordt door elk display gebruikt totdat het wordt overschreven.",
@@ -923,7 +932,7 @@
         "savedTo": "{filename} opgeslagen in je downloads.",
         "includeIconsLabel": "Eigen pictogrammen meenemen",
         "picturesLabel": "Afbeeldingen in de back-up",
-        "picturesSearchWords": "foto's video's bibliotheek diashow achtergrond zip",
+        "picturesSearchWords": "foto's video's bibliotheek zip",
         "notIncluded": "Een back-up kan geen andere programma's bevatten die je naast Home Screens gebruikt, zoals een dienst waar een van je plugins verbinding mee maakt. Bewaar die apart.",
         "pluginsSize": "Je plugins maken elke back-up ongeveer {size} groter."
       },
@@ -4925,7 +4934,7 @@
       "transitionZoom": "Zoomen",
       "transitionNone": "Geen",
       "shuffleOrder": "Willekeurige volgorde",
-      "kenBurnsEffect": "Ken Burns-effect",
+      "kenBurnsEffect": "Langzaam zoomen en schuiven",
       "showClockOverlay": "Klok-overlay tonen",
       "clockBackground": "Klokachtergrond",
       "interactiveHint": "Op een aanraakscherm laat een tik Terug, Pauze en Volgende zien, en uit welk album de foto komt. Opzij vegen wisselt nog steeds van scherm.",
@@ -6182,7 +6191,9 @@
       "scaleToFit": "Passend schalen",
       "scaleToFitDescription": "verkleint alle modules proportioneel zodat er niets afgesneden wordt.",
       "switchAnyway": "Toch wisselen",
-      "switchAnywayDescription": "houdt modules op hun huidige positie. Je kunt ze handmatig verplaatsen."
+      "switchAnywayDescription": "houdt modules op hun huidige positie. Je kunt ze handmatig verplaatsen.",
+      "pickTemplate": "Sjabloon voor deze vorm kiezen",
+      "pickTemplateDescription": "Liever opnieuw beginnen? Wissel en kies dan een kant-en-klaar scherm dat voor de nieuwe vorm is gemaakt. Je huidige schermen blijven tot je ze verwijdert."
     }
   },
   "viewSelect": {
@@ -6205,6 +6216,10 @@
   "templatePicker": {
     "title": "Sjablonen",
     "loadFailed": "Kon “{name}” niet laden. Probeer het opnieuw.",
+    "needs": {
+      "traffic": "{module} heeft een sleutel van Google of TomTom nodig",
+      "todoist": "{module} heeft een sleutel uit je Todoist-account nodig"
+    },
     "categories": {
       "All": "Alle",
       "Dashboard": "Overzicht",
@@ -6643,6 +6658,7 @@
         "other": "{count} foto's"
       },
       "empty": "Nog geen foto's in deze map",
+      "addPhotos": "Foto's toevoegen",
       "onlyVideos": "In deze map staan alleen video's. Een achtergrond heeft een foto nodig."
     },
     "unsplash": {

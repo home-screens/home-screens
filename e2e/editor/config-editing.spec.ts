@@ -1350,7 +1350,7 @@ test('photo-slideshow: the options it shares with Full-Screen Photo persist', as
     await page.getByRole('switch', { name: 'Shuffle order' }).click();
   });
   await autosaved(page, async () => {
-    await page.getByRole('switch', { name: 'Ken Burns Effect' }).click();
+    await page.getByRole('switch', { name: 'Slow zoom and pan' }).click();
   });
 
   expect(await moduleConfig(request, 'photo-slideshow')).toMatchObject({ transition: 'zoom', shuffle: true, kenBurns: true });

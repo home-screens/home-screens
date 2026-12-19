@@ -470,7 +470,8 @@ export default function ChoresTab({ config, choreData, isAdmin = false, family }
   // The Today view draws the names to tap only with people and chores to show.
   const familyFailed = !familyLoaded && !!familyError;
   const todayHasNames = !familyFailed && members.length > 0 && chores.length > 0;
-  const showSwitchHint = subView === 'today' && !!selectedMember && members.length > 1 && todayHasNames;
+  // For the kids' page only: a grown-up's phone is not handed to the next child.
+  const showSwitchHint = !isAdmin && subView === 'today' && !!selectedMember && members.length > 1 && todayHasNames;
 
   return (
     <div>

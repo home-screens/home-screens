@@ -40,7 +40,7 @@ const DEFAULT_UNSPLASH_WORDS = 'nature landscape';
  * Dropping a list that holds something is asked about first: a mis-click on
  * the switch must not quietly throw away a dozen picks.
  */
-export default function PhotoSourceEntryFields({ use, source, count, mediaTypes, onChange }: {
+export default function PhotoSourceEntryFields({ use, source, count, mediaTypes, onChange, onLivePhotoFound }: {
   use: PhotoSourceUse;
   source: PhotoSource;
   /** Pictures per refresh, for the previews that ask for what the wall asks for. */
@@ -48,6 +48,8 @@ export default function PhotoSourceEntryFields({ use, source, count, mediaTypes,
   /** What a slideshow plays, for the iCloud video hint. */
   mediaTypes?: SlideshowMediaTypes;
   onChange: (source: PhotoSource) => void;
+  /** Told whether the library folder shown holds a Live Photo, each time it is read. */
+  onLivePhotoFound?: (found: boolean) => void;
 }) {
   const t = useTranslate('editor');
   const { status } = useSecretStatus();
@@ -88,7 +90,7 @@ export default function PhotoSourceEntryFields({ use, source, count, mediaTypes,
           />
           {mode === 'pictures'
             ? <LibraryPicturesFields pictures={source.pictures ?? []} initialDirectory={source.folder} use={use} onChange={(pictures) => onChange({ ...source, pictures })} />
-            : <LibraryFolderFields source={source as Library} onChange={onChange} use={use} />}
+            : <LibraryFolderFields source={source as Library} onChange={onChange} use={use} onLivePhotoFound={onLivePhotoFound} />}
         </>
       );
     }

@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import Button from '@/components/ui/Button';
 import { useEditorData } from '@/hooks/useEditorData';
 import { PHOTO_SOURCE_MEDIA_PATH, photoSourceParams, type PhotoSourceUse } from '@/lib/photo-source';
@@ -20,10 +20,12 @@ type LibrarySource = Extract<PhotoSource, { kind: 'library' }>;
  * background shows stills only, so a folder that holds nothing but videos
  * says that instead of reading as empty.
  */
-export function LibraryFolderFields({ source, onChange, use }: {
+export function LibraryFolderFields({ source, onChange, use, onLivePhotoFound }: {
   source: LibrarySource;
   onChange: (source: LibrarySource) => void;
   use: PhotoSourceUse;
+  /** Told whether the folder holds a Live Photo, each time it is read. */
+  onLivePhotoFound?: (found: boolean) => void;
 }) {
   const t = useTranslate('editor');
   const tCore = useTranslate('core');
@@ -31,6 +33,8 @@ export function LibraryFolderFields({ source, onChange, use }: {
   // The same list the wall plays (pictures only), so the count is the wall's.
   const { data, refetch } = useEditorData<MediaListItem[]>(`${PHOTO_SOURCE_MEDIA_PATH}?${photoSourceParams(source)}`);
   const pictures = data ?? [];
+  const hasLivePhoto = pictures.some((item) => !!item.liveUrl);
+  useEffect(() => { onLivePhotoFound?.(hasLivePhoto); }, [hasLivePhoto, onLivePhotoFound]);
   const folderName = source.folder || tCore('library.mainFolder');
   // Asked only for a background's folder with no pictures in it: is it empty, or all videos?
   const { data: videos } = useEditorData<MediaListItem[]>(
@@ -56,9 +60,16 @@ export function LibraryFolderFields({ source, onChange, use }: {
             <PreviewStrip urls={pictures.slice(0, 4).map((item) => item.url)} />
           </div>
         ) : (
-          <FieldHint className="mt-1" data-testid="photo-source-folder-empty">
-            {t(videos && videos.length > 0 ? 'photoSources.library.onlyVideos' : 'photoSources.library.empty')}
-          </FieldHint>
+          <>
+            <FieldHint className="mt-1" data-testid="photo-source-folder-empty">
+              {t(videos && videos.length > 0 ? 'photoSources.library.onlyVideos' : 'photoSources.library.empty')}
+            </FieldHint>
+            {/* The way to fill an empty folder, said in so many words: it was
+                behind "Browse", which reads as picking another folder. */}
+            <Button variant="primary" size="sm" className="mt-1.5" onClick={() => setBrowsing(true)} data-testid="photo-source-add-photos">
+              {t('photoSources.library.addPhotos')}
+            </Button>
+          </>
         ))}
       </div>
 
@@ -79,7 +90,7 @@ export function LibraryFolderFields({ source, onChange, use }: {
             onChange({ kind: 'library', folder });
             refetch();
           }}
-          onClose={() => setBrowsing(false)}
+          onClose={() => { setBrowsing(false); refetch(); }}
         />
       )}
     </>

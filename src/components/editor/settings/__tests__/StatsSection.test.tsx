@@ -140,7 +140,7 @@ describe('Status display line', () => {
     };
     render(<StatsSection />, { wrapper: wrapper() });
     const line = await screen.findByTestId('display-last-seen');
-    expect(line.textContent).toMatch(/^Last seen 5m ago\. Check that the wall/);
+    expect(line.textContent).toMatch(/^Last seen 5 minutes ago\. Check that the wall/);
     expect(line.textContent).not.toContain(', on');
   });
 

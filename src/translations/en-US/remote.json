@@ -258,6 +258,7 @@
       "timeOfDayLabel": "Time of day",
       "dateLabel": "Date",
       "daysLabel": "Days",
+      "daysEveryDay": "Every day",
       "assignToLabel": "Assign to",
       "weeklyScheduleLabel": "Weekly schedule",
       "rotationLabel": "Rotation",

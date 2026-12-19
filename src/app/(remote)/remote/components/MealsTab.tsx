@@ -214,6 +214,7 @@ export default function MealsTab({ onOpenList }: { onOpenList?: (listId: string)
           globalTimeFormat={globalTimeFormat}
           setSubView={openView}
           onOpenMeal={(date, slot) => setSheet({ date, slot })}
+          onPick={paused ? undefined : setPicker}
         />
       )}
 

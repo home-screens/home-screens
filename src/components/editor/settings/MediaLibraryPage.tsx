@@ -264,7 +264,7 @@ export default function MediaLibraryPage() {
 
   return (
     <div>
-      <div className="mb-3.5 flex flex-wrap items-center gap-2.5">
+      <div className="mb-3.5 flex flex-wrap items-center gap-2.5" data-field-id="media.library">
         <Button
           variant="primary"
           size="sm"

@@ -16,7 +16,8 @@ async function expectedEditorAddress(page: Page, request: APIRequestContext): Pr
   const own = new URL(page.url()).origin;
   const res = await request.get('/api/system/address');
   const lan = res.ok() ? ((await res.json()) as { origin: string | null }).origin : null;
-  return `${lan ?? own}/editor`;
+  // Shown the way a person types it: no http:// and no /editor.
+  return (lan ?? own).replace(/^https?:\/\//, '');
 }
 
 test.beforeEach(async ({ request }) => {
@@ -65,7 +66,7 @@ test.describe('the hub root', () => {
       await expect(launcher.getByRole('link', { name: /Kids' chores/ })).toHaveCount(0);
       // The editor is not offered as a link (it would dead-end on this
       // viewport); its address is shown to carry to a laptop instead.
-      await expect(page.getByLabel('Editor address')).toHaveValue(await expectedEditorAddress(page, request));
+      await expect(page.getByLabel('Editor address')).toHaveText(await expectedEditorAddress(page, request));
       // Still the same page: no redirect to the editor happened.
       expect(new URL(page.url()).pathname).toBe('/');
     });
@@ -82,7 +83,7 @@ test.describe('the hub root', () => {
       await expect(narrow).toBeVisible();
       await expect(narrow.getByRole('link', { name: /Family remote/ })).toHaveAttribute('href', '/remote');
       await expect(narrow.getByRole('link', { name: /Kids' chores/ })).toHaveCount(0);
-      await expect(narrow.getByLabel('Editor address')).toHaveValue(await expectedEditorAddress(page, request));
+      await expect(narrow.getByLabel('Editor address')).toHaveText(await expectedEditorAddress(page, request));
     });
 
     test('both offer the kids\' chores page once a chore chart is on a screen', async ({ page, request }) => {

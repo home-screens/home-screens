@@ -19,10 +19,11 @@ import { CHORE_ICONS } from '@/components/modules/chore-chart/ChoreIcon';
 import PhoneIconPicker from '@/components/custom-icons/PhoneIconPicker';
 import { useChoreForm, useChoreLabelMaps } from '@/components/modules/chore-chart/form-hooks';
 import { CHORE_STEPS_MAX_CHARS, comesBackHintKey, describeStepsCount } from '@/components/modules/chore-chart/chore-form-presentation';
-import { FIELD, FIELD_LABEL, FIELD_SELECT, REMOTE_ACCENT, REMOTE_ACCENT_INK, REMOTE_ON_ACCENT } from './remote-styles';
+import { FIELD, FIELD_LABEL, FIELD_SELECT, REMOTE_ACCENT, REMOTE_ACCENT_INK, REMOTE_ON_ACCENT, toggleChipStyle } from './remote-styles';
 import { CHORE_CLAIMS, CHORE_COMES_BACK, CHORE_FREQUENCIES, CHORE_KINDS, CHORE_ROTATIONS } from '@/lib/chore-constants';
 import { CHORE_TIME_ORDER } from '@/lib/chore-rows';
 import { useTranslate, useFormattingLocale } from '@/i18n';
+import { formatList } from '@/i18n/formatters';
 import FormOverlay from './FormOverlay';
 import { MemberFace } from './PersonChip';
 import SaveDeleteFooter from './SaveDeleteFooter';
@@ -655,19 +656,12 @@ export default function ChoreFormOverlay({
                       aria-label={dayNamesShort[d]}
                       onClick={() => toggleDay(d)}
                       style={{
+                        ...toggleChipStyle(isOn),
                         width: 44,
                         height: 44,
+                        padding: 0,
                         borderRadius: '50%',
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'center',
-                        fontSize: 13,
-                        fontWeight: 600,
                         flexShrink: 0,
-                        border: `1px solid ${isOn ? 'var(--hs-border-strong)' : 'var(--hs-border)'}`,
-                        background: isOn ? 'var(--hs-bg-active)' : 'var(--hs-bg-panel)',
-                        color: isOn ? 'var(--hs-text-body)' : 'var(--hs-text-faint)',
-                        cursor: 'pointer',
                         transition: 'all 0.15s',
                       }}
                     >
@@ -675,6 +669,14 @@ export default function ChoreFormOverlay({
                     </button>
                   );
                 })}
+              </div>
+            )}
+            {/* The days in words, so seven lit circles read as "Every day". */}
+            {!(frequency === 'once' && !isBonus) && daysOfWeek.length > 0 && (
+              <div data-testid="chore-days-summary" style={{ marginTop: 8, fontSize: 12, color: 'var(--hs-text-faint)' }}>
+                {daysOfWeek.length === 7
+                  ? t('choresManage.choreForm.daysEveryDay')
+                  : formatList([0, 1, 2, 3, 4, 5, 6].filter((d) => daysOfWeek.includes(d)).map((d) => dayNamesShort[d]), formattingLocale)}
               </div>
             )}
           </div>

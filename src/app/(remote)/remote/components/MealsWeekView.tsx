@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useMemo, useRef } from 'react';
-import { CalendarDays } from 'lucide-react';
+import { CalendarDays, Plus } from 'lucide-react';
 import type { MealSlotType, TimeFormat } from '@/types/config';
 import {
   SLOT_META,
@@ -13,7 +13,7 @@ import {
   getMealSlotLabelKey,
   formatShortDayMonth,
 } from '@/lib/meal-constants';
-import { getMealCourseLabelKey } from '@/lib/meal-courses';
+import { getMealCourseLabelKey, type MealPickTarget } from '@/lib/meal-courses';
 import { mealHasPicture } from '@/components/meals/MealPicture';
 import { mealShownMinutes } from '@/lib/meal-dish-rules';
 import { shownWeek } from '@/lib/meal-plan-words';
@@ -32,6 +32,8 @@ interface MealsWeekViewProps extends MealsViewProps {
   setSubView: (v: 'plan') => void;
   /** Open the meal sheet on a planned meal, where a long name reads in full. */
   onOpenMeal: (date: string, slot: MealSlotType) => void;
+  /** Open the picker on an empty slot. Left out while the plan cannot be changed. */
+  onPick?: (target: MealPickTarget) => void;
 }
 
 /** The bar, the photo and the gaps between them: where a course line starts. */
@@ -48,6 +50,7 @@ export default function MealsWeekView({
   globalTimeFormat,
   setSubView,
   onOpenMeal,
+  onPick,
 }: MealsWeekViewProps) {
   const t = useTranslate('remote');
   const tModules = useTranslate('modules');
@@ -116,17 +119,31 @@ export default function MealsWeekView({
               const slotLabel = tModules(getMealSlotLabelKey(slot));
 
               if (!name) {
+                // An empty slot opens the picker Plan opens for it; it used
+                // to look like a button and do nothing.
                 return (
-                  <div
+                  <button
                     key={slot}
+                    type="button"
+                    data-testid="meals-week-empty-row"
+                    className="press-scale"
+                    disabled={!onPick}
+                    onClick={() => onPick?.({ date, slot, pick: 'main' })}
+                    aria-label={t('mealsPlan.slot.planSlotAriaLabel', { slot: slotLabel, day: dayLabel })}
                     style={{
                       display: 'flex',
                       alignItems: 'center',
                       gap: 10,
-                      padding: '10px 12px',
+                      width: '100%',
+                      minHeight: 44,
+                      padding: '8px 12px',
                       marginBottom: 4,
                       borderRadius: 10,
                       border: '1px dashed var(--hs-border)',
+                      background: 'transparent',
+                      fontFamily: 'inherit',
+                      textAlign: 'start',
+                      cursor: onPick ? 'pointer' : 'default',
                       opacity: isPast ? 0.4 : 0.6,
                     }}
                   >
@@ -134,7 +151,13 @@ export default function MealsWeekView({
                     <span style={{ fontSize: 13, color: 'var(--hs-text-faint)' }}>
                       {t('mealsTab.weekView.notPlanned', { slot: slotLabel })}
                     </span>
-                  </div>
+                    {onPick && (
+                      <span style={{ fontSize: 12, color: 'var(--hs-text-faint)', marginLeft: 'auto', display: 'inline-flex', alignItems: 'center', gap: 3 }}>
+                        <Plus size={12} aria-hidden="true" />
+                        {t('mealsPlan.slot.addMeal')}
+                      </span>
+                    )}
+                  </button>
                 );
               }
 

@@ -151,13 +151,13 @@ const systemSettings = (ctx: SettingsFieldVisibilityContext) => ctx.systemSettin
 const ownScreenOnHub = (ctx: SettingsFieldVisibilityContext) => !ctx.isMultiDisplay && ctx.hubScreen;
 
 export const SETTINGS_FIELD_INDEX: SettingsFieldEntry[] = [
-  { pageId: 'screen', fieldId: 'display.canvasOrientation', labelKey: 'common.orientation', panel: 'appearance', visibleWhen: singleDisplayOnly },
+  { pageId: 'screen', fieldId: 'display.canvasOrientation', labelKey: 'common.orientation', panel: 'appearance', visibleWhen: singleDisplayOnly, keywordKeys: ['settings.searchWords.orientation'] },
   { pageId: 'screen', fieldId: 'display.canvasResolution', labelKey: 'common.resolution', panel: 'appearance', visibleWhen: singleDisplayOnly },
   { pageId: 'screen', fieldId: 'display.canvasFlip', labelKey: 'settings.defaultDisplayPage.canvas.flipLabel', panel: 'appearance', visibleWhen: ownScreenOnHub, keywordKeys: ['settings.defaultDisplayPage.canvas.flipHelp'] },
   { pageId: 'screen', fieldId: 'display.touchAlignment', labelKey: 'settings.touchAlignment.label', panel: 'appearance', visibleWhen: ownScreenOnHub, keywordKeys: ['settings.touchAlignment.help'] },
   { pageId: 'screen', fieldId: 'display.touchAll', labelKey: 'settings.touchAll.title', panel: 'appearance', keywordKeys: ['settings.touchAll.help', 'settings.touchAll.allOn', 'settings.touchAll.allOff'] },
-  { pageId: 'screen', fieldId: 'display.rotateAutomatically', labelKey: 'settings.defaultDisplayPage.fields.rotateLabel', panel: 'appearance', keywordKeys: ['settings.defaultDisplayPage.fields.rotateToggle', 'settings.defaultDisplayPage.fields.rotateHelp'] },
-  { pageId: 'screen', fieldId: 'display.rotationInterval', labelKey: 'settings.defaultDisplayPage.fields.rotationIntervalLabel', panel: 'appearance', visibleWhen: rotationOn, keywordKeys: ['settings.defaultDisplayPage.fields.rotationIntervalHelp'] },
+  { pageId: 'screen', fieldId: 'display.rotateAutomatically', labelKey: 'settings.defaultDisplayPage.fields.rotateLabel', panel: 'appearance', keywordKeys: ['settings.defaultDisplayPage.fields.rotateToggle', 'settings.defaultDisplayPage.fields.rotateHelp', 'settings.searchWords.rotation'] },
+  { pageId: 'screen', fieldId: 'display.rotationInterval', labelKey: 'settings.defaultDisplayPage.fields.rotationIntervalLabel', panel: 'appearance', visibleWhen: rotationOn, keywordKeys: ['settings.defaultDisplayPage.fields.rotationIntervalHelp', 'settings.searchWords.rotation'] },
   { pageId: 'screen', fieldId: 'display.pauseEnabled', labelKey: 'settings.defaultDisplayPage.fields.pauseEnabledLabel', panel: 'appearance', visibleWhen: hasDots, keywordKeys: ['settings.defaultDisplayPage.fields.pauseEnabledHelp'] },
   { pageId: 'screen', fieldId: 'display.swipeEnabled', labelKey: 'settings.defaultDisplayPage.fields.swipeEnabledLabel', panel: 'appearance', keywordKeys: ['settings.defaultDisplayPage.fields.swipeEnabledHelp'] },
   { pageId: 'screen', fieldId: 'display.setupHintEnabled', labelKey: 'settings.defaultDisplayPage.fields.setupHintLabel', panel: 'appearance', keywordKeys: ['settings.defaultDisplayPage.fields.setupHintHelp'] },
@@ -185,7 +185,7 @@ export const SETTINGS_FIELD_INDEX: SettingsFieldEntry[] = [
   { pageId: 'screen', fieldId: 'sleep.dimScheduleEnabled', labelKey: 'settings.sleepFormFields.dimScheduleLabel', panel: 'sleep' },
   { pageId: 'screen', fieldId: 'sleep.dimStartTime', labelKey: 'settings.sleepFormFields.dimAtLabel', panel: 'sleep' },
   { pageId: 'screen', fieldId: 'sleep.dimEndTime', labelKey: 'settings.sleepFormFields.brightenAtLabel', panel: 'sleep' },
-  { pageId: 'screen', fieldId: 'sleep.sleepScheduleEnabled', labelKey: 'settings.sleepFormFields.sleepScheduleLabel', panel: 'sleep', keywordKeys: ['settings.sleepFormFields.sleepScheduleHelp'] },
+  { pageId: 'screen', fieldId: 'sleep.sleepScheduleEnabled', labelKey: 'settings.sleepFormFields.sleepScheduleLabel', panel: 'sleep', keywordKeys: ['settings.sleepFormFields.sleepScheduleHelp', 'settings.searchWords.sleep'] },
   { pageId: 'screen', fieldId: 'sleep.sleepStartTime', labelKey: 'settings.sleepFormFields.sleepAtLabel', panel: 'sleep' },
   { pageId: 'screen', fieldId: 'sleep.sleepEndTime', labelKey: 'settings.sleepFormFields.wakeAtLabel', panel: 'sleep' },
   { pageId: 'screen', fieldId: 'sleep.wakeHoldMinutes', labelKey: 'settings.sleepFormFields.wakeHoldLabel', panel: 'sleep', keywordKeys: ['settings.sleepFormFields.wakeHoldHelp'] },
@@ -236,7 +236,11 @@ export const SETTINGS_FIELD_INDEX: SettingsFieldEntry[] = [
   { pageId: 'meals', fieldId: 'meals.timeFormat', labelKey: 'settings.mealsPage.timeFormat.heading', keywordKeys: ['settings.mealsPage.timeFormat.description', 'settings.mealsPage.timeFormat.twelveHourLabel', 'settings.mealsPage.timeFormat.twentyFourHourLabel'], keywords: ['clock'] },
   { pageId: 'meals', fieldId: 'meals.defaultSlotTimes', labelKey: 'settings.mealsPage.defaultTimes.heading' },
 
+  // Found before a profile exists: the list is where the first one is made.
+  { pageId: 'automation', fieldId: 'profiles.list', labelKey: 'settings.profilesPage.heading', panel: 'profiles', keywordKeys: ['settings.profilesPage.description', 'settings.searchWords.profiles'] },
   { pageId: 'automation', fieldId: 'profiles.activeProfile', labelKey: 'settings.profilesPage.active.label', panel: 'profiles', visibleWhen: hasProfiles },
+
+  { pageId: 'media', fieldId: 'media.library', labelKey: 'photoSources.kinds.library', keywordKeys: ['settings.mediaPage.description', 'settings.searchWords.pictures'] },
 
   { pageId: 'integrations', fieldId: 'integrations.google', labelKey: 'settings.integrationsPage.google.name' },
   { pageId: 'integrations', fieldId: 'integrations.immich', labelKey: 'settings.integrationsPage.immich.name' },

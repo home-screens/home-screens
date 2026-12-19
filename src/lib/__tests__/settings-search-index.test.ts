@@ -341,6 +341,13 @@ describe('what the search text covers', () => {
     ['calendar color', 'calendar.calendarOverrides'],
     ['calendar colour', 'calendar.calendarOverrides'],
     ['rename calendar', 'calendar.calendarOverrides'],
+    ['landscape', 'display.canvasOrientation'],
+    ['sideways', 'display.canvasOrientation'],
+    ['how long', 'display.rotationInterval'],
+    ['turn off at night', 'sleep.sleepScheduleEnabled'],
+    ['photos', 'media.library'],
+    ['wallpaper', 'media.library'],
+    ['weekend', 'profiles.list'],
   ])('finds %s', (query, fieldId) => {
     expect(find(query)).toContain(fieldId);
   });

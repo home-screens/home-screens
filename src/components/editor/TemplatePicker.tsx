@@ -8,26 +8,34 @@ import { getModuleDefinition, resolveModuleLabel } from '@/lib/module-registry';
 import { useEditorStore } from '@/stores/editor-store';
 import { getActiveDimensions } from '@/lib/editor-multi-display';
 import { useTranslate } from '@/i18n';
+import { useSecretStatus } from '@/hooks/useSecretStatus';
+import { templateKeyNeeds } from '@/lib/template-needs';
 import ModalFrame, { ModalBody, ModalFooter, ModalHeader, ModalPanel } from '@/components/ui/ModalFrame';
 import Notice from '@/components/ui/Notice';
 
 interface TemplatePickerProps {
   onSelect: (layout: LayoutExport) => void;
   onClose: () => void;
+  /**
+   * The screen shape to offer templates for, when it is not yet the saved
+   * one: a switch to landscape made a moment ago in Settings.
+   */
+  size?: { width: number; height: number };
 }
 
-export default function TemplatePicker({ onSelect, onClose }: TemplatePickerProps) {
+export default function TemplatePicker({ onSelect, onClose, size }: TemplatePickerProps) {
   const tEditor = useTranslate('editor');
   const tCore = useTranslate('core');
   const config = useEditorStore((s) => s.config);
   const selectedDisplayId = useEditorStore((s) => s.selectedDisplayId);
+  const { status: secretStatus, hasStatus: secretsKnown } = useSecretStatus();
   const [category, setCategory] = useState<string>('All');
   const [loading, setLoading] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
-  const dims = config
+  const dims = size ?? (config
     ? getActiveDimensions(config, selectedDisplayId)
-    : { width: 1080, height: 1920 };
+    : { width: 1080, height: 1920 });
   const displayWidth = dims.width;
   const displayHeight = dims.height;
   const orientation = getDisplayOrientation(displayWidth, displayHeight);
@@ -120,6 +128,13 @@ export default function TemplatePicker({ onSelect, onClose }: TemplatePickerProp
                     </span>
                   )}
                 </div>
+                {/* Said before the template is picked, while the key is still
+                    missing: a card that needs one would otherwise arrive blank. */}
+                {secretsKnown && templateKeyNeeds(template, secretStatus).map((need) => (
+                  <span key={need.module} className="mt-2 block text-[11px] text-hs-warning-ink" data-testid="template-needs-key">
+                    {tEditor(need.textKey, { module: resolveModuleLabel(need.module, tEditor) })}
+                  </span>
+                ))}
                 {loading === template.id && (
                   <span className="text-xs text-hs-accent-hover mt-2 block">{tCore('loading')}</span>
                 )}
