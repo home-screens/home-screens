@@ -13,6 +13,12 @@ vi.mock('@/lib/editor-fetch', () => ({
   isSessionExpired: () => false,
 }));
 
+// The household's time zone, so a date reads the same on any machine.
+vi.mock('@/components/editor/useEditorHouseholdClock', async (original) => ({
+  ...(await original<typeof import('@/components/editor/useEditorHouseholdClock')>()),
+  useEditorHouseholdTimezone: () => 'America/Chicago',
+}));
+
 import { ICloudSourceFields } from '../ICloudSourceFields';
 
 const ALBUM_LINK = 'https://www.icloud.com/sharedalbum/#B125ON9t3mbLNC';
@@ -138,7 +144,8 @@ describe('ICloudSourceFields wrong-link bridge', () => {
   });
 
   it('says when an album has had nothing new for months, with what to do if it was upgraded', async () => {
-    answerAlbum([ONE_PHOTO()], '2026-08-24T18:00:14Z');
+    // Late evening on the 24th in the household's zone, already the 25th in UTC.
+    answerAlbum([ONE_PHOTO()], '2026-08-25T03:00:14Z');
 
     const { view } = renderSection(ALBUM_LINK);
     await act(async () => { await vi.advanceTimersByTimeAsync(0); });
