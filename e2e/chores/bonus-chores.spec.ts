@@ -104,7 +104,7 @@ test('a kid grabs a bonus chore, the other kid sees it taken, and the grab limit
   await settle(page);
   await page.getByTestId('bonus-row-bk-car').getByRole('button', { name: /Wash the car/ }).click();
   await expect(page.getByTestId('bonus-row-bk-car')).toContainText('You got it! +5');
-  await expect(page.getByText('0/1 complete')).toBeVisible();
+  await expect(page.getByText('0 of 1 done')).toBeVisible();
   const after = await marks(request);
   expect(after.completions).toContainEqual(expect.objectContaining({ choreId: 'bk-car', memberId: 'bk-ada' }));
   expect(after.grabs.filter((g) => g.choreId === 'bk-car')).toEqual([]);
@@ -181,7 +181,7 @@ test('a grown-up marks a chore not today and it leaves the count', async ({ page
   await page.goto('/remote');
   await page.getByRole('button', { name: 'Chores', exact: true }).click();
   await page.getByRole('button', { name: 'Bram', exact: true }).click();
-  await expect(page.getByText('0/1 complete')).toBeVisible();
+  await expect(page.getByText('0 of 1 done')).toBeVisible();
 
   // Right-click the row itself (a grown-up's row also has a "More" button).
   await page.getByRole('button', { name: /: Make your bed$/ }).click({ button: 'right' });
@@ -198,7 +198,7 @@ test('a grown-up marks a chore not today and it leaves the count', async ({ page
   // grown-up's deliberate second tap would.
   await page.waitForTimeout(SHEET_TAP_GUARD_MS + 100);
   await page.getByRole('button', { name: /Make your bed, not today/ }).click();
-  await expect(page.getByText('0/1 complete')).toBeVisible();
+  await expect(page.getByText('0 of 1 done')).toBeVisible();
 });
 
 test('the wall grabs through the picker and finishes through the grabbed tile', async ({ page, request }) => {

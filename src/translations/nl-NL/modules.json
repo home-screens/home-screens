@@ -137,7 +137,7 @@
     "sourceNotUpdatingNoTime": "{name} wordt niet bijgewerkt",
     "sourcesNotUpdating": "Sommige agenda's worden niet bijgewerkt",
     "notUpdatingSince": "Niet bijgewerkt sinds {time}",
-    "signInAgain": "De agenda moet opnieuw inloggen",
+    "signInAgain": "Meld je opnieuw aan bij de agenda",
     "signInAgainHint": "Open {place} op een computer en verbind Google Agenda.",
     "noSourcesYet": "Nog geen agenda's gekozen",
     "noSourcesYetHint": "Kies bij {place} welke agenda's je wilt zien",
@@ -1046,7 +1046,7 @@
       "other": "{count} dagen"
     },
     "totalTickets": "Totaal aantal tickets",
-    "bestStreak": "Beste reeks",
+    "bestStreak": "Meeste dagen op rij",
     "bestStreakValue": {
       "one": "{name} ({count} dag)",
       "other": "{name} ({count} dagen)"
@@ -1054,8 +1054,8 @@
     "todaysCompletion": "Vandaag gedaan",
     "rewardBalances": "Tickets over",
     "overspent": {
-      "one": "{name} heeft die tickets al gebruikt, dus het saldo is nu {balance}. Nog 1 ticket verdienen.",
-      "other": "{name} heeft die tickets al gebruikt, dus het saldo is nu {balance}. Nog {count} tickets verdienen."
+      "one": "{name} heeft die tickets al uitgegeven en heeft nu {balance} ticket. Nog 1 ticket verdienen.",
+      "other": "{name} heeft die tickets al uitgegeven en heeft nu {balance} tickets. Nog {count} tickets verdienen."
     },
     "overspentSomeone": "Iemand",
     "ticketsCount": {
@@ -1378,7 +1378,7 @@
       "one": "{count} ticket deze week",
       "other": "{count} tickets deze week"
     },
-    "bestStreakLabel": "Beste reeks:",
+    "bestStreakLabel": "Meeste dagen op rij:",
     "bestStreakValue": {
       "one": "{name}, {count} dag",
       "other": "{name}, {count} dagen"
@@ -1386,10 +1386,9 @@
     "bestStreakNone": "nog geen",
     "ticketCount": "{count} ticket",
     "ticketsCount": "{count} tickets",
-    "verbs": {
-      "completed": "heeft gedaan",
-      "uncompleted": "heeft afgevinkt teruggedraaid",
-      "redeemed": "heeft ingewisseld"
+    "toast": {
+      "did": "{member} is klaar met {chore}!",
+      "got": "{member} krijgt {reward}"
     },
     "ariaLabels": {
       "completeChore": "{chore} afvinken voor {member}",

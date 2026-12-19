@@ -130,7 +130,7 @@ describe('the kid view still guards un-checking', () => {
 
     await act(async () => {});
     expect(posted).toHaveLength(0);
-    expect(screen.getByRole('status').textContent).toBe('Press and hold to un-check');
+    expect(screen.getByRole('status').textContent).toBe('Hold to take the tick off');
   });
 
   it('a press and hold sends direction "uncomplete"', async () => {

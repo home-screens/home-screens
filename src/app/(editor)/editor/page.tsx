@@ -241,7 +241,7 @@ export default function EditorPage() {
       <div className="h-screen overflow-y-auto flex flex-col items-center justify-center gap-3 px-6 py-8 text-center bg-hs-body" data-testid="editor-too-narrow">
         <HomeScreensLogo />
         <p className="text-hs-text-secondary text-sm">
-          {t('page.tooNarrowMessage', { minWidth: MIN_EDITOR_WIDTH })}
+          {t('page.tooNarrowMessage')}
         </p>
         <p className="text-hs-text-faint text-xs">
           {t('page.tooNarrowHint')}

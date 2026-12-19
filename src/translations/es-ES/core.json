@@ -542,7 +542,6 @@
     "formats": "PNG, JPG, WebP o GIF, de hasta 5 MB.",
     "page": {
       "title": "Tus iconos",
-      "description": "Imágenes que ha añadido tu familia. Úsalas en comidas, tareas, premios, personas y rutinas.",
       "count": {
         "one": "{count} icono",
         "other": "{count} iconos"
@@ -663,7 +662,7 @@
     "average": "★ {average} / 5 · Votos familiares: {count}",
     "forMeal": "Valorar {meal}",
     "who": "¿Quién valora?",
-    "choose": "Elige un familiar",
+    "choose": "Toca primero tu nombre",
     "stars": "Elige de 1 a 5 estrellas",
     "star": "{count} estrellas",
     "yourVote": "Tu valoración: {rating} / 5",

@@ -72,7 +72,7 @@
   },
   "page": {
     "loading": "Chargement…",
-    "tooNarrowMessage": "L'éditeur nécessite un écran d'au moins {minWidth} px de large.",
+    "tooNarrowMessage": "L'éditeur a besoin d'un écran plus grand, comme celui d'un ordinateur portable.",
     "tooNarrowHint": "Utilisez un navigateur de bureau ou élargissez votre fenêtre.",
     "toolbar": {
       "pluginsButton": "Plugins",
@@ -1969,7 +1969,7 @@
       "loading": "Chargement des informations réseau…",
       "unavailable": {
         "heading": "Réseau",
-        "message": "Les paramètres réseau ne sont disponibles que sur l'appareil d'affichage."
+        "message": "Home Screens ne peut pas modifier le réseau sur cet ordinateur. Utilisez plutôt les réglages Wi-Fi et réseau de l'ordinateur."
       },
       "interfaces": {
         "heading": "Interfaces",
@@ -2971,7 +2971,7 @@
       "viewport": "Zone d’affichage",
       "browser": "Navigateur",
       "notChromium": "Autre navigateur",
-      "oldBrowserNote": "Le navigateur de cet écran est ancien, donc certaines choses peuvent mal s'afficher. Le navigateur d'un téléviseur ne peut pas être mis à jour.",
+      "oldBrowserNote": "Le navigateur de cet affichage est ancien, donc certaines choses peuvent mal s'afficher. Le navigateur d'un téléviseur ne peut pas être mis à jour.",
       "oldBrowserWhatToDo": "Que faire",
       "lastSeen": "Vu pour la dernière fois",
       "timeAgo": "il y a {age}",
@@ -3004,7 +3004,7 @@
       "populatedDescriptionPrefix": "Cliquez sur un affichage pour modifier ses propres paramètres. Tout le reste utilise les ",
       "populatedDescriptionSuffix": " partagés.",
       "defaultsLink": "Valeurs par défaut",
-      "refreshHeartbeatsTitle": "Actualiser les battements",
+      "refreshHeartbeatsTitle": "Vérifier quels affichages sont allumés",
       "addDisplay": "Ajouter un affichage",
       "emptyTitle": "Pour l’instant, votre maison n’a qu’un seul affichage",
       "emptyParagraphPart1": "Votre installation actuelle compte déjà comme un affichage, même si elle n’apparaît pas encore ici. Rien ne change tant que vous n’ajoutez pas vous-même un affichage. Dès que vous en ajoutez un autre, tout ce que vous avez configuré jusqu’ici devient un affichage appelé ",
@@ -3208,7 +3208,10 @@
       "stateOnDisplay": "Tout est activé sur cet affichage",
       "stateOffDisplay": "Tout est désactivé sur cet affichage",
       "stateNone": "Rien ici n'utilise encore le tactile",
-      "count": "Réglages tactiles activés : {on} sur {total}.",
+      "count": {
+        "one": "{count} réglage tactile sur {total} est activé.",
+        "other": "{count} réglages tactiles sur {total} sont activés."
+      },
       "newCardsOff": "Les nouveaux modules commencent avec le tactile désactivé.",
       "valueOn": "Activé",
       "valueOff": "Désactivé",
@@ -3257,9 +3260,18 @@
       "filterAll": "Tous les écrans {count}",
       "noScreens": "Aucun écran ici.",
       "rowDisplay": "Tout l'affichage : balayer, mettre en pause, ajouter des événements",
-      "rowCount": "{on} sur {total} activés",
-      "displayCountOne": "{on} sur {total} activés, 1 écran",
-      "displayCountOther": "{on} sur {total} activés, {screens} écrans",
+      "rowCount": {
+        "one": "{count} sur {total} activé",
+        "other": "{count} sur {total} activés"
+      },
+      "displayCountOne": {
+        "one": "{count} sur {total} activé, 1 écran",
+        "other": "{count} sur {total} activés, 1 écran"
+      },
+      "displayCountOther": {
+        "one": "{count} sur {total} activé, {screens} écrans",
+        "other": "{count} sur {total} activés, {screens} écrans"
+      },
       "pairLabel": "Tactile pour {name}",
       "needs": "nécessite « {name} »",
       "openInEditor": "Ouvrir cet écran dans l'éditeur"
@@ -6364,31 +6376,31 @@
     "noConditionsHint": "Aucune condition pour l'instant. Le module reste affiché tant que vous n'en ajoutez pas.",
     "sourceKeyInvalid": "Saisissez une clé d'état avec uniquement des lettres minuscules, des chiffres et _ : . -",
     "invalidHint": "Ces conditions ne peuvent pas encore être enregistrées. Corrige les champs signalés.",
-    "liveValueLabel": "Sur le mur en ce moment :",
+    "liveValueLabel": "Sur l'affichage en ce moment :",
     "liveValueLabelEditor": "Valeur actuelle :",
     "liveValueStale": "n’est plus mise à jour",
-    "caseMismatchWarning": "Le mur publie '{value}'. La correspondance est sensible à la casse : la valeur doit correspondre exactement.",
+    "caseMismatchWarning": "L'affichage publie '{value}'. La correspondance est sensible à la casse : la valeur doit correspondre exactement.",
     "verdicts": {
       "met": "Remplie",
       "unmet": "Non remplie",
       "unknown": "En attente",
-      "metTitle": "Cette condition est remplie sur le mur en ce moment.",
-      "unmetTitle": "Cette condition n'est pas remplie sur le mur en ce moment.",
+      "metTitle": "Cette condition est remplie sur l'affichage en ce moment.",
+      "unmetTitle": "Cette condition n'est pas remplie sur l'affichage en ce moment.",
       "unknownTitle": "Une clé utilisée par cette condition n'a pas encore été publiée.",
       "metTitleEditor": "Cette condition correspond en ce moment.",
       "unmetTitleEditor": "Cette condition ne correspond pas en ce moment."
     },
     "outcome": {
-      "noLiveData": "Le mur n'a pas envoyé de rapport récemment, les résultats en direct ne sont donc pas affichés.",
-      "offlineSince": "Le mur n'a rien envoyé depuis {time}, les résultats en direct ne sont donc pas affichés.",
-      "shownNow": "Affiché sur le mur en ce moment",
-      "hiddenNow": "Masqué sur le mur en ce moment",
+      "noLiveData": "L'affichage n'a pas envoyé de rapport récemment, les résultats en direct ne sont donc pas montrés.",
+      "offlineSince": "L'affichage n'a rien envoyé depuis {time}, les résultats en direct ne sont donc pas montrés.",
+      "shownNow": "Visible sur l'affichage en ce moment",
+      "hiddenNow": "Masqué sur l'affichage en ce moment",
       "shownNowEditor": "Serait affiché en ce moment",
       "hiddenNowEditor": "Serait masqué en ce moment",
       "waitingForKeys": "en attente de {keys}",
       "keyNotPicked": "une condition n'a pas encore de clé choisie, elle est donc ignorée",
       "conditionsNotMet": "les conditions ne correspondent pas",
-      "seeLiveValues": "Chaque condition montre ce que voit le mur en ce moment, et toutes les clés sont listées dans {place}."
+      "seeLiveValues": "Chaque condition montre ce que voit l'affichage en ce moment, et toutes les clés sont listées dans {place}."
     },
     "time": {
       "fromLabel": "De",

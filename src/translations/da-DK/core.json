@@ -544,7 +544,6 @@
     "formats": "PNG, JPG, WebP eller GIF, op til 5 MB.",
     "page": {
       "title": "Dine ikoner",
-      "description": "Billeder, som familien har tilføjet. Brug dem til måltider, pligter, belønninger, personer og rutiner.",
       "count": {
         "one": "{count} ikon",
         "other": "{count} ikoner"
@@ -663,7 +662,7 @@
     "average": "★ {average} / 5 · Familiestemmer: {count}",
     "forMeal": "Bedøm {meal}",
     "who": "Hvem bedømmer?",
-    "choose": "Vælg et familiemedlem",
+    "choose": "Tryk på dit navn først",
     "stars": "Vælg 1 til 5 stjerner",
     "star": "{count} stjerner",
     "yourVote": "Din bedømmelse: {rating} / 5",

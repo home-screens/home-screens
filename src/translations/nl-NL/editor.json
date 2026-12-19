@@ -72,7 +72,7 @@
   },
   "page": {
     "loading": "Laden…",
-    "tooNarrowMessage": "De editor heeft een scherm van minstens {minWidth}px breed nodig.",
+    "tooNarrowMessage": "De editor heeft een groter scherm nodig, zoals dat van een laptop.",
     "tooNarrowHint": "Gebruik een desktopbrowser of maak je venster breder.",
     "toolbar": {
       "pluginsButton": "Plugins",
@@ -718,7 +718,7 @@
         "checkingConnection": "Verbinding controleren…",
         "connected": "Verbonden met Google",
         "disconnect": "Verbinding verbreken",
-        "noCalendars": "Geen kalenders gevonden.",
+        "noCalendars": "Geen agenda's gevonden.",
         "notAnswering": "Google reageert nu niet, dus je agenda's kunnen niet worden getoond. Wat je hebt gekozen, blijft gekozen.",
         "primaryBadge": "(primair)",
         "hideDeclinedLabel": "Afspraken die je hebt afgewezen verbergen",
@@ -726,14 +726,14 @@
         "deviceCodeIntro": "Open de onderstaande link op je telefoon of computer en voer dan de code in:",
         "waitingForAuthorization": "Wachten op autorisatie…",
         "usingClientIdLabel": "Client ID in gebruik:",
-        "verifyCredentialsPart1": "Controleer je inloggegevens onder ",
+        "verifyCredentialsPart1": "Controleer je aanmeldgegevens onder ",
         "verifyCredentialsPart2": ", of bekijk je ",
         "googleCloudConsoleLink": "Google Cloud Console",
         "verifyCredentialsPart3": ".",
-        "signInHelp": "Meld je aan om je kalenders automatisch te zien. Vereist een Google OAuth-client van het type \"TVs and Limited Input devices\" in de Cloud Console.",
+        "signInHelp": "Meld je aan om je agenda's automatisch te zien. Vereist een Google OAuth-client van het type \"TVs and Limited Input devices\" in de Cloud Console.",
         "copyCode": "Code kopiëren",
         "googleOnly": "Alleen Google",
-        "pausedExplanation": "Google is nu niet verbonden, dus deze agenda’s worden niet meer bijgewerkt. Log hierboven opnieuw in om ze terug te halen.",
+        "pausedExplanation": "Google is nu niet verbonden, dus deze agenda’s worden niet meer bijgewerkt. Meld je hierboven opnieuw aan om ze terug te halen.",
         "goneExplanation": "Google toont deze agenda's niet meer. Misschien zijn ze verwijderd of worden ze niet meer met je gedeeld. Haal ze hieronder weg.",
         "stillUsedByPhotos": "Op deze hub is de verbinding verbroken. De import uit Google Foto's gebruikt nog dezelfde Google-aanmelding, dus blijft Home Screens in je Google-account staan tot je ook Google Foto's loskoppelt.",
         "pausedBadge": "Gepauzeerd",
@@ -780,7 +780,7 @@
         "orphanedHint": "Ze kunnen pas weer worden getoond als hun iCloud-account opnieuw is toegevoegd. Voeg het hieronder toe om ze terug te krijgen, of haal weg wat je niet meer nodig hebt.",
         "orphanedRemove": "Weghalen",
         "orphanedRemoveLabel": "{name} weghalen",
-        "helpText": "Log in met een app-wachtwoord, niet met je gewone Apple-wachtwoord. Maak er een aan op account.apple.com onder Inloggen en beveiliging > App-specifieke wachtwoorden."
+        "helpText": "Meld je aan met een app-wachtwoord, niet met je gewone Apple-wachtwoord. Maak er een aan op account.apple.com onder Inloggen en beveiliging > App-specifieke wachtwoorden."
       },
       "holidays": {
         "heading": "Officiële feestdagen",
@@ -799,7 +799,7 @@
         "errors": {
           "googleCalendarFailed": "Deze agenda kon niet uit Google worden geladen",
           "googleUnreachable": "Google Agenda is niet bereikbaar",
-          "googleNotSignedIn": "Google Agenda moet opnieuw inloggen",
+          "googleNotSignedIn": "Opnieuw aanmelden bij Google Agenda",
           "holidaysFailed": "De feestdagenlijst kon niet worden geladen",
           "icloudBirthdaysFailed": "Verjaardagen konden niet uit iCloud worden geladen",
           "icloudCalendarFailed": "Deze agenda kon niet uit iCloud worden geladen",
@@ -826,7 +826,7 @@
         "show": "Wat er wordt getoond",
         "showDescription": "Grenzen waar elke agendamodule mee begint. Een module kan met eigen filters verder inperken."
       },
-      "description": "Koppel je agenda's, geef aan van wie ze zijn en stel in hoeveel elke agendamodule toont.",
+      "description": "Koppel je agenda's, geef aan van wie ze zijn en stel in hoeveel elke kalendermodule toont.",
       "adding": {
         "heading": "Afspraken toevoegen",
         "description": "Voeg afspraken toe, wijzig ze of haal ze weg vanaf je telefoon en de muur.",
@@ -1029,7 +1029,7 @@
       },
       "restore": {
         "completeTitle": "Terugzetten voltooid",
-        "signInAgain": "Deze back-up bevatte je editorwachtwoord. Log opnieuw in met het wachtwoord uit die back-up.",
+        "signInAgain": "Deze back-up bevatte je editorwachtwoord. Meld je opnieuw aan met het wachtwoord uit die back-up.",
         "ipRulesNotRestored": "Je netwerkadresregels staan nog uit, omdat dit apparaat niet op de teruggezette lijst staat. Je kunt ze weer aanzetten bij {place}.",
         "loginNotRestored": "Het editorwachtwoord in deze back-up was niet bruikbaar, dus het wachtwoord op dit apparaat blijft hetzelfde.",
         "plaintextTitle": "Deze back-up bevat je sleutels",
@@ -1134,8 +1134,8 @@
           "change": "Wijzigen",
           "check": "Testen",
           "checking": "Testen…",
-          "sendingTo": "Stuurt naar {host}, ingelogd als {user}",
-          "sendingToShare": "Stuurt naar de gedeelde map {share} op {host}, ingelogd als {user}",
+          "sendingTo": "Stuurt naar {host}, aangemeld als {user}",
+          "sendingToShare": "Stuurt naar de gedeelde map {share} op {host}, aangemeld als {user}",
           "lastSent": "laatst verstuurd {when}",
           "notSentYet": "nog niets verstuurd",
           "failing": "De laatste back-up kon niet worden verstuurd.",
@@ -1171,8 +1171,8 @@
             "address_credentials": "Zet de gebruikersnaam en het wachtwoord in hun eigen vakjes, niet in het adres.",
             "address_bad_character": "Het adres bevat een teken dat niet mag in een gedeelde map.",
             "kind_invalid": "Kies een gedeelde netwerkmap of WebDAV.",
-            "username_required": "Typ de gebruikersnaam waarmee je inlogt op je opslag.",
-            "password_required": "Typ het wachtwoord waarmee je inlogt op je opslag.",
+            "username_required": "Typ de gebruikersnaam waarmee je je aanmeldt bij je opslag.",
+            "password_required": "Typ het wachtwoord waarmee je je aanmeldt bij je opslag.",
             "password_too_long": "Dat wachtwoord is te lang.",
             "not_set_up": "Stel eerst een opslagmap in."
           },
@@ -1193,7 +1193,7 @@
           "certificate": "Het beveiligingscertificaat van de opslag kon niet worden gecontroleerd. Gebruik thuis het http-adres, of geef de opslag een geldig certificaat.",
           "refused": "De opslag heeft de back-up niet aangenomen.",
           "share-not-found": "Er is geen gedeelde map met de naam {share} op {host}.",
-          "no-write": "Ingelogd als {user} kan Home Screens geen bestanden opslaan in de gedeelde map {share}. Zorg er op je opslag voor dat {user} daar bestanden mag wijzigen.",
+          "no-write": "Aangemeld als {user} kan Home Screens geen bestanden opslaan in de gedeelde map {share}. Zorg er op je opslag voor dat {user} daar bestanden mag wijzigen.",
           "too-old": "Deze opslag kan alleen op een oude manier delen. Zet in de instellingen van je opslag SMB 2 of nieuwer aan."
         },
         "link": {
@@ -1969,7 +1969,7 @@
       "loading": "Netwerkinformatie laden…",
       "unavailable": {
         "heading": "Netwerk",
-        "message": "Netwerkinstellingen zijn alleen beschikbaar op het displayapparaat."
+        "message": "Home Screens kan het netwerk op deze computer niet aanpassen. Gebruik daarvoor de wifi- en netwerkinstellingen van de computer zelf."
       },
       "interfaces": {
         "heading": "Interfaces",
@@ -2550,7 +2550,7 @@
         "confirmButton": "Iedereen afmelden",
         "revoking": "Afmelden…",
         "cancel": "Annuleren",
-        "success": "Iedereen is afgemeld. Je gaat naar de inlogpagina…",
+        "success": "Iedereen is afgemeld. Je gaat naar de aanmeldpagina…",
         "failed": "Iedereen afmelden is niet gelukt"
       },
       "displayToken": {
@@ -2589,7 +2589,7 @@
         },
         "restrictAccess": {
           "label": "Alleen deze netwerken toestaan",
-          "help": "Al het andere wordt geweigerd, behalve de inlogpagina."
+          "help": "Al het andere wordt geweigerd, behalve de aanmeldpagina."
         },
         "emptyHint": "Voeg minstens één netwerkbereik toe om deze aan te zetten.",
         "removeAriaLabel": "{entry} weghalen",
@@ -2971,7 +2971,7 @@
       "viewport": "Weergavevenster",
       "browser": "Browser",
       "notChromium": "Andere browser",
-      "oldBrowserNote": "De browser van dit scherm is oud, dus sommige dingen zien er misschien verkeerd uit. De eigen browser van een tv kan niet worden bijgewerkt.",
+      "oldBrowserNote": "De browser van dit display is oud, dus sommige dingen zien er misschien verkeerd uit. De eigen browser van een tv kan niet worden bijgewerkt.",
       "oldBrowserWhatToDo": "Wat je kunt doen",
       "lastSeen": "Laatst gezien",
       "timeAgo": "{age} geleden",
@@ -3000,11 +3000,11 @@
         "one": "{count} display in dit huis",
         "other": "{count} displays in dit huis"
       },
-      "emptyLead": "Nog een beeldscherm in een andere kamer? Voeg het hier toe en geef het eigen schermen. Op je huidige muur blijft alles zoals het is.",
+      "emptyLead": "Nog een display in een andere kamer? Voeg het hier toe en geef het eigen schermen. Op je huidige muur blijft alles zoals het is.",
       "populatedDescriptionPrefix": "Klik op een display om zijn eigen instellingen te bewerken. Al het andere gebruikt de gedeelde ",
       "populatedDescriptionSuffix": ".",
       "defaultsLink": "Standaardwaarden",
-      "refreshHeartbeatsTitle": "Heartbeats vernieuwen",
+      "refreshHeartbeatsTitle": "Controleren welke displays aanstaan",
       "addDisplay": "Display toevoegen",
       "emptyTitle": "Je hebt thuis nog maar één display",
       "emptyParagraphPart1": "Wat je nu hebt, telt als één display, maar het staat hier nog niet in de lijst. Er verandert niets tot je zelf een display toevoegt. Zodra je nog een display toevoegt, wordt alles wat je tot nu toe hebt ingesteld een display met de naam ",
@@ -3181,8 +3181,8 @@
         "removeConfirmTitle": "De volwassenencode weghalen?",
         "removeConfirmMessage": "De muur vraagt er dan niet meer om bij de dingen die je hebt aangevinkt. Je kunt altijd een nieuwe code instellen.",
         "lockedBody": {
-          "one": "De volwassenencode werkt nog {count} minuut niet op de muren, de klusjespagina en niet-ingelogde telefoons.",
-          "other": "De volwassenencode werkt nog {count} minuten niet op de muren, de klusjespagina en niet-ingelogde telefoons."
+          "one": "De volwassenencode werkt nog {count} minuut niet op de muren, de klusjespagina en telefoons die niet zijn aangemeld.",
+          "other": "De volwassenencode werkt nog {count} minuten niet op de muren, de klusjespagina en telefoons die niet zijn aangemeld."
         }
       }
     },
@@ -3208,7 +3208,10 @@
       "stateOnDisplay": "Alles staat aan op dit display",
       "stateOffDisplay": "Alles staat uit op dit display",
       "stateNone": "Hier reageert nog niets op aanraking",
-      "count": "{on} van de {total} aanraakschakelaars staan aan.",
+      "count": {
+        "one": "{count} van de {total} aanraakschakelaars staat aan.",
+        "other": "{count} van de {total} aanraakschakelaars staan aan."
+      },
       "newCardsOff": "Bij nieuwe modules staat aanraking uit.",
       "valueOn": "Aan",
       "valueOff": "Uit",
@@ -3257,9 +3260,18 @@
       "filterAll": "Alle schermen {count}",
       "noScreens": "Hier staan geen schermen.",
       "rowDisplay": "Het hele display: vegen, pauzeren, afspraken toevoegen",
-      "rowCount": "{on} van de {total} aan",
-      "displayCountOne": "{on} van de {total} aan, 1 scherm",
-      "displayCountOther": "{on} van de {total} aan, {screens} schermen",
+      "rowCount": {
+        "one": "{count} van de {total} aan",
+        "other": "{count} van de {total} aan"
+      },
+      "displayCountOne": {
+        "one": "{count} van de {total} aan, 1 scherm",
+        "other": "{count} van de {total} aan, 1 scherm"
+      },
+      "displayCountOther": {
+        "one": "{count} van de {total} aan, {screens} schermen",
+        "other": "{count} van de {total} aan, {screens} schermen"
+      },
       "pairLabel": "Aanraking voor {name}",
       "needs": "heeft “{name}” nodig",
       "openInEditor": "Open dit scherm in de editor"
@@ -4129,7 +4141,7 @@
       "config": "Instellingen van de module",
       "settings": "Instellingen",
       "secrets": "Geheimen",
-      "credentials": "Inloggegevens",
+      "credentials": "Aanmeldgegevens",
       "schedule": "Schema",
       "visibility": "Zichtbaarheid",
       "conditions": "Voorwaarden",
@@ -4209,7 +4221,7 @@
       "twinAdded": "{name} toegevoegd. Het verschijnt alleen wanneer het geopend wordt; open hieronder zijn scherminstellingen om het vorm te geven.",
       "twinScreenName": {
         "fullscreen-meal-planner": "Receptenboek",
-        "fullscreen-calendar": "Agenda",
+        "fullscreen-calendar": "Kalender",
         "fullscreen-weather": "Weer",
         "fullscreen-chore-chart": "Klusjes",
         "fullscreen-news": "Nieuws",
@@ -5870,9 +5882,9 @@
       "noChange": "Geen verandering",
       "backgroundAuto": "Automatisch (uit de afspraakkleuren van die dag)",
       "backgroundColor": "Kleur kiezen",
-      "backgroundPicture": "Plaatje",
+      "backgroundPicture": "Afbeelding",
       "artDimming": "Dimmen",
-      "artScale": "Grootte van het plaatje",
+      "artScale": "Grootte van de afbeelding",
       "artPositionX": "Horizontale positie",
       "artPositionY": "Verticale positie",
       "artUploadHint": "Afbeelding of SVG, tot 10 MB",
@@ -5896,8 +5908,8 @@
       "badgeFilled": "Gekleurde badge",
       "matchesEveryEvent": "Deze regel geldt nu voor elke afspraak. Voeg hierboven een woord, agenda of ander detail toe om hem te beperken.",
       "matchesEveryDay": "Deze regel geldt nu voor elke dag. Voeg hierboven een detail toe om hem te beperken.",
-      "artPicture": "Plaatje",
-      "artNone": "Nog geen plaatje",
+      "artPicture": "Afbeelding",
+      "artNone": "Nog geen afbeelding",
       "artRemove": "Weghalen"
     },
     "calendarGroups": {
@@ -6245,7 +6257,7 @@
     "templates": {
       "family-dashboard": {
         "name": "Gezinsoverzicht",
-        "description": "Klok, agenda, weer, de klusjes van vandaag, aftelling en begroeting: alles voor het gezin op één plek.",
+        "description": "Klok, kalender, weer, de klusjes van vandaag, aftelling en begroeting: alles voor het gezin op één plek.",
         "greetingName": "familie"
       },
       "weather-station": {
@@ -6270,16 +6282,16 @@
       },
       "productivity": {
         "name": "Productiviteit",
-        "description": "Todoist-taken, agenda, aftelling en voortgang van het jaar.",
+        "description": "Todoist-taken, kalender, aftelling en voortgang van het jaar.",
         "tasksTitle": "Taken"
       },
       "morning-dashboard": {
         "name": "Ochtendoverzicht",
-        "description": "Weer, agenda, verkeer en een begroeting om de dag te beginnen."
+        "description": "Weer, kalender, verkeer en een begroeting om de dag te beginnen."
       },
       "kitchen-display": {
         "name": "Keukenscherm",
-        "description": "Maaltijdplanner, klok, agenda, afvaldag en plakbriefjes voor de keuken.",
+        "description": "Maaltijdplanner, klok, kalender, afvaldag en plakbriefjes voor de keuken.",
         "noteText": "Boodschappenlijst\n- Melk\n- Brood\n- Eieren"
       },
       "news-finance": {
@@ -6372,17 +6384,17 @@
       "met": "Voldaan",
       "unmet": "Niet voldaan",
       "unknown": "Wachten",
-      "metTitle": "Deze voorwaarde klopt op dit moment op het scherm.",
-      "unmetTitle": "Deze voorwaarde klopt op dit moment niet op het scherm.",
+      "metTitle": "Deze voorwaarde klopt op dit moment op het display.",
+      "unmetTitle": "Deze voorwaarde klopt op dit moment niet op het display.",
       "unknownTitle": "Een sleutel van deze voorwaarde is nog niet gepubliceerd.",
       "metTitleEditor": "Deze voorwaarde klopt op dit moment.",
       "unmetTitleEditor": "Deze voorwaarde klopt op dit moment niet."
     },
     "outcome": {
-      "noLiveData": "Het scherm heeft zich recent niet gemeld, dus live resultaten worden niet getoond.",
-      "offlineSince": "Het scherm heeft sinds {time} niets gemeld, dus live resultaten worden niet getoond.",
-      "shownNow": "Nu zichtbaar op het scherm",
-      "hiddenNow": "Nu verborgen op het scherm",
+      "noLiveData": "Het display heeft zich recent niet gemeld, dus live resultaten worden niet getoond.",
+      "offlineSince": "Het display heeft sinds {time} niets gemeld, dus live resultaten worden niet getoond.",
+      "shownNow": "Nu zichtbaar op het display",
+      "hiddenNow": "Nu verborgen op het display",
       "shownNowEditor": "Zou nu zichtbaar zijn",
       "hiddenNowEditor": "Zou nu verborgen zijn",
       "waitingForKeys": "wacht op {keys}",
@@ -6550,7 +6562,7 @@
     "noneOf": "geen van {n}"
   },
   "deviceSignIn": {
-    "codeExpired": "Die code is verlopen. Start opnieuw met inloggen."
+    "codeExpired": "Die code is verlopen. Begin opnieuw met aanmelden."
   },
   "photoSources": {
     "immich": {
@@ -6623,12 +6635,12 @@
     "onedrive": {
       "checking": "OneDrive-verbinding controleren…",
       "credentialsNeeded": "Voeg eerst je Microsoft Application ID toe bij {place}.",
-      "signIn": "Inloggen met Microsoft",
-      "waiting": "Wachten tot je klaar bent met inloggen",
+      "signIn": "Aanmelden met Microsoft",
+      "waiting": "Wachten tot je klaar bent met aanmelden",
       "enterCode": "Voer deze code in op",
       "cancel": "Annuleren",
-      "signedIn": "Ingelogd",
-      "connectedAs": "Ingelogd als {account}",
+      "signedIn": "Aangemeld",
+      "connectedAs": "Aangemeld als {account}",
       "disconnect": "OneDrive loskoppelen",
       "retry": "Opnieuw proberen",
       "folder": "Map",
@@ -6643,9 +6655,9 @@
       "loadFailed": "Kon je OneDrive-mappen niet laden. Probeer het opnieuw.",
       "folderNotFound": "Map niet gevonden. Kies een andere map.",
       "noPhotos": "Nog geen foto's in deze map",
-      "signInDeclined": "Inloggen is geannuleerd",
-      "signInExpired": "Die code is verlopen. Start opnieuw met inloggen.",
-      "signInFailed": "Inloggen lukte niet. Controleer de Application ID en probeer het opnieuw.",
+      "signInDeclined": "Aanmelden is geannuleerd",
+      "signInExpired": "Die code is verlopen. Begin opnieuw met aanmelden.",
+      "signInFailed": "Aanmelden lukte niet. Controleer de Application ID en probeer het opnieuw.",
       "disconnectFailed": "Kon OneDrive niet loskoppelen. Controleer je internetverbinding en probeer het opnieuw."
     },
     "sourceLabel": "Fotobron",
@@ -6894,7 +6906,7 @@
     },
     "google": {
       "add": "Toevoegen uit Google Foto's",
-      "signInToAdd": "Log in om foto's uit Google Foto's toe te voegen",
+      "signInToAdd": "Meld je aan om foto's uit Google Foto's toe te voegen",
       "needsSetup": "Google Foto's moet nog worden ingesteld bij {place}",
       "openAgain": "Google Foto's opnieuw openen",
       "cancel": "Annuleren",
@@ -6913,7 +6925,7 @@
       "add": "Toevoegen",
       "progress": "Toevoegen: {done} van {total}",
       "googleIntro": "Kies foto's in Google Foto's en kom dan hier terug. Ze worden toegevoegd aan de map hieronder.",
-      "googleSignInIntro": "Log één keer in bij Google Foto's en kies dan foto's om hier toe te voegen.",
+      "googleSignInIntro": "Meld je één keer aan bij Google Foto's en kies dan foto's om hier toe te voegen.",
       "openGoogle": "Google Foto's openen"
     },
     "modes": {

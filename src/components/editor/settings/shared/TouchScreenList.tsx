@@ -217,7 +217,7 @@ export default function TouchScreenList({ switches, showDisplays, onFlip, onAskD
                     <span className="truncate">{group.displayName}</span>
                     <span className="shrink-0 text-[11px] font-normal text-hs-text-faint">
                       {t(`${K}.displayCount${screens === 1 ? 'One' : 'Other'}`, {
-                        on: group.switches.filter((s) => s.on).length,
+                        count: group.switches.filter((s) => s.on).length,
                         total: group.switches.length,
                         screens,
                       })}
@@ -252,7 +252,7 @@ export default function TouchScreenList({ switches, showDisplays, onFlip, onAskD
                         </button>
                         <Meter switches={row.switches} />
                         <span className="w-20 shrink-0 text-right text-[11px] text-hs-text-faint">
-                          {t(`${K}.rowCount`, { on: row.switches.filter((s) => s.on).length, total: row.switches.length })}
+                          {t(`${K}.rowCount`, { count: row.switches.filter((s) => s.on).length, total: row.switches.length })}
                         </span>
                         <OnOffPair
                           switches={row.switches}

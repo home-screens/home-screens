@@ -236,10 +236,10 @@ export default function FullscreenChoreChartModule({
         memberName: r.memberName,
         memberColor: member?.color ?? '#a3a3a3',
         wasCompleted: true,
-        verb: t('fullscreen-chore-chart.verbs.redeemed'),
+        reward: true,
       }]);
     }
-  }, [recentRedemptions, members, t]);
+  }, [recentRedemptions, members]);
 
   // ── Rewards store view switching ──
   const [showRewardsOverride, setShowRewardsOverride] = useState(false);

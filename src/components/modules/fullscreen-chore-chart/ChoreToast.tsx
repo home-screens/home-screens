@@ -14,8 +14,8 @@ export interface ToastItem {
   memberName: string;
   memberColor: string;
   wasCompleted: boolean;
-  /** Override the default "completed"/"uncompleted" verb (e.g. "redeemed"). */
-  verb?: string;
+  /** A reward someone got: `choreName` holds the reward, and there is nothing to undo. */
+  reward?: boolean;
   /**
    * A whole sentence shown in place of name, verb and chore, with no Undo:
    * what an Undo just did ("Make your bed is not done for Mia").
@@ -48,6 +48,24 @@ interface ChoreToastProps {
    * the chore rows, which are what a child is tapping in the evening rush.
    */
   top?: number;
+}
+
+/**
+ * Stand-ins for the name and the chore while the sentence is looked up, so the
+ * two can be drawn bold wherever a language puts them. Private-use characters:
+ * nothing a person types as a name or a chore can be one.
+ */
+const MEMBER_MARK = '\uE000';
+const THING_MARK = '\uE001';
+
+/** One whole sentence per case: the words around a name change with the language. */
+function toastSentenceKey(toast: ToastItem): string {
+  if (toast.reward) return 'fullscreen-chore-chart.toast.got';
+  return toast.wasCompleted ? 'fullscreen-chore-chart.toast.did' : 'fullscreen-chore-chart.undone.notDone';
+}
+
+function sentenceParts(sentence: string): string[] {
+  return sentence.split(/([\uE000\uE001])/).filter(Boolean);
 }
 
 function ToastEntry({
@@ -95,12 +113,12 @@ function ToastEntry({
       {toast.message ? (
         <div data-testid="chore-undone-toast" style={{ flex: 1, minWidth: 0, color: 'var(--fcc-text)' }}>{toast.message}</div>
       ) : (
-        <div style={{ flex: 1, minWidth: 0 }}>
-          <span style={{ fontWeight: 700, color: 'var(--fcc-text)' }}>{toast.memberName}</span>
-          <span style={{ color: 'var(--fcc-text-2)', marginLeft: fontSize * 0.25 }}>
-            {toast.verb ?? t(toast.wasCompleted ? 'fullscreen-chore-chart.verbs.completed' : 'fullscreen-chore-chart.verbs.uncompleted')}
-          </span>
-          <span style={{ fontWeight: 700, color: 'var(--fcc-text)', marginLeft: fontSize * 0.25 }}>{toast.choreName}</span>
+        <div style={{ flex: 1, minWidth: 0, color: 'var(--fcc-text-2)' }}>
+          {sentenceParts(t(toastSentenceKey(toast), { member: MEMBER_MARK, chore: THING_MARK, reward: THING_MARK })).map((part, i) => (
+            part === MEMBER_MARK || part === THING_MARK
+              ? <span key={i} style={{ fontWeight: 700, color: 'var(--fcc-text)' }}>{part === MEMBER_MARK ? toast.memberName : toast.choreName}</span>
+              : part
+          ))}
         </div>
       )}
 

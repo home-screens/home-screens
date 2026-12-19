@@ -584,7 +584,7 @@ test('kid /chores rewards view exposes only redeem and history, not management',
   await page.goto('/chores');
   await page.getByRole('tab', { name: 'Rewards', exact: true }).click();
 
-  await expect(page.getByRole('tab', { name: 'Redeem', exact: true })).toBeVisible();
+  await expect(page.getByRole('tab', { name: 'Get a reward', exact: true })).toBeVisible();
   await expect(page.getByRole('tab', { name: 'History', exact: true })).toBeVisible();
   // Manage-tickets and Balances are admin-only inner tabs.
   await expect(page.getByRole('tab', { name: 'Balances', exact: true })).toHaveCount(0);
@@ -937,8 +937,8 @@ test('admin deletes a reward through the reward form and it round-trips', async 
 // The sentence is built on the phone from its own dictionary; the route only
 // sends the numbers. It used to arrive as English text whatever the language.
 for (const [locale, tab, sentence] of [
-  ['en-US', 'Chores', 'Avery already spent those tickets, so the balance is now -3. 3 more tickets have to be earned before the next reward.'],
-  ['de-DE', 'Aufgaben', 'Avery hat diese Tickets schon ausgegeben, deshalb steht das Ticketkonto jetzt bei -3. Vor der nächsten Belohnung müssen noch 3 Tickets verdient werden.'],
+  ['en-US', 'Chores', 'Avery already spent those tickets and now has -3 tickets. 3 more tickets have to be earned before the next reward.'],
+  ['de-DE', 'Aufgaben', 'Avery hat diese Tickets schon ausgegeben und hat jetzt -3 Tickets. Vor der nächsten Belohnung müssen noch 3 Tickets verdient werden.'],
 ] as const) {
   test(`un-ticking a chore after its tickets were spent warns in ${locale}`, async ({ page, request, sandboxDir }) => {
     await putConfig(request, baseConfig({

@@ -1046,7 +1046,7 @@
       "other": "{count} dage"
     },
     "totalTickets": "Billetter i alt",
-    "bestStreak": "Længste stime",
+    "bestStreak": "Flest dage i træk",
     "bestStreakValue": {
       "one": "{name} ({count} dag)",
       "other": "{name} ({count} dage)"
@@ -1054,8 +1054,8 @@
     "todaysCompletion": "Klaret i dag",
     "rewardBalances": "Billetsaldi",
     "overspent": {
-      "one": "{name} har allerede brugt de billetter, så saldoen er nu {balance}. Der mangler 1 billet.",
-      "other": "{name} har allerede brugt de billetter, så saldoen er nu {balance}. Der mangler {count} billetter."
+      "one": "{name} har allerede brugt de billetter og har nu {balance} billet. Der mangler 1 billet.",
+      "other": "{name} har allerede brugt de billetter og har nu {balance} billetter. Der mangler {count} billetter."
     },
     "overspentSomeone": "Nogen",
     "ticketsCount": {
@@ -1378,7 +1378,7 @@
       "one": "{count} billet denne uge",
       "other": "{count} billetter denne uge"
     },
-    "bestStreakLabel": "Længste stime:",
+    "bestStreakLabel": "Flest dage i træk:",
     "bestStreakValue": {
       "one": "{name}, {count} dag",
       "other": "{name}, {count} dage"
@@ -1386,10 +1386,9 @@
     "bestStreakNone": "ingen endnu",
     "ticketCount": "{count} billet",
     "ticketsCount": "{count} billetter",
-    "verbs": {
-      "completed": "klarede",
-      "uncompleted": "fortrød",
-      "redeemed": "indløste"
+    "toast": {
+      "did": "{member} klarede {chore}!",
+      "got": "{member} fik {reward}"
     },
     "ariaLabels": {
       "completeChore": "Markér {chore} som klaret for {member}",
@@ -1419,7 +1418,7 @@
         "one": "{count} billet",
         "other": "{count} billetter"
       },
-      "redeem": "Indløs",
+      "redeem": "Få den",
       "confirmTitle": "Vil du bruge dine billetter?",
       "confirmBody": {
         "one": "{member} bruger 1 billet på {reward}.",

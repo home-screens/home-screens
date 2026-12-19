@@ -82,7 +82,7 @@ describe('un-ticking past a spent balance on the fullscreen chart', () => {
 
     await waitFor(() => expect(screen.getByTestId('chore-overspent-toast')).not.toBeNull());
     expect(screen.getByTestId('chore-overspent-toast').textContent)
-      .toContain('Noah already spent those tickets, so the balance is now -4. 4 more tickets to earn.');
+      .toContain('Noah already spent those tickets and now has -4 tickets. 4 more tickets to earn.');
   });
 
   it('says nothing when the balance stayed where it was', async () => {

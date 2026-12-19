@@ -1065,7 +1065,7 @@
       "other": "{count} días"
     },
     "totalTickets": "Tickets totales",
-    "bestStreak": "Mejor racha",
+    "bestStreak": "Más días seguidos",
     "bestStreakValue": {
       "one": "{name} ({count} día)",
       "other": "{name} ({count} días)"
@@ -1073,8 +1073,8 @@
     "todaysCompletion": "Completado de hoy",
     "rewardBalances": "Saldos de premios",
     "overspent": {
-      "one": "{name} ya ha gastado esos tickets, así que el saldo es de {balance}. Falta ganar 1 ticket.",
-      "other": "{name} ya ha gastado esos tickets, así que el saldo es de {balance}. Faltan {count} tickets por ganar."
+      "one": "{name} ya ha gastado esos tickets y ahora tiene {balance} ticket. Falta 1 ticket por ganar.",
+      "other": "{name} ya ha gastado esos tickets y ahora tiene {balance} tickets. Faltan {count} tickets por ganar."
     },
     "overspentSomeone": "Alguien",
     "ticketsCount": {
@@ -1397,18 +1397,17 @@
       "one": "{count} ticket esta semana",
       "other": "{count} tickets esta semana"
     },
-    "bestStreakLabel": "Mejor racha:",
+    "bestStreakLabel": "Más días seguidos:",
     "bestStreakValue": {
       "one": "{name}, {count} día",
       "other": "{name}, {count} días"
     },
-    "bestStreakNone": "ninguna todavía",
+    "bestStreakNone": "nadie todavía",
     "ticketCount": "{count} ticket",
     "ticketsCount": "{count} tickets",
-    "verbs": {
-      "completed": "ha hecho",
-      "uncompleted": "ha desmarcado",
-      "redeemed": "ha canjeado"
+    "toast": {
+      "did": "¡{member} ha hecho su tarea: {chore}!",
+      "got": "{member} ha conseguido {reward}"
     },
     "ariaLabels": {
       "completeChore": "Marcar {chore} para {member}",
@@ -1438,7 +1437,7 @@
         "one": "{count} ticket",
         "other": "{count} tickets"
       },
-      "redeem": "Canjear",
+      "redeem": "Lo quiero",
       "confirmTitle": "¿Gastar tus tickets?",
       "confirmBody": {
         "one": "{member} gastará 1 ticket en {reward}.",

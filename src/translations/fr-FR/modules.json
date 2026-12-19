@@ -1065,7 +1065,7 @@
       "other": "{count} jours"
     },
     "totalTickets": "Tickets au total",
-    "bestStreak": "Meilleure série",
+    "bestStreak": "Le plus de jours de suite",
     "bestStreakValue": {
       "one": "{name} ({count} jour)",
       "other": "{name} ({count} jours)"
@@ -1073,8 +1073,8 @@
     "todaysCompletion": "Fait aujourd'hui",
     "rewardBalances": "Tickets restants",
     "overspent": {
-      "one": "{name} a déjà dépensé ces tickets, le solde est donc de {balance}. Encore {count} ticket à gagner.",
-      "other": "{name} a déjà dépensé ces tickets, le solde est donc de {balance}. Encore {count} tickets à gagner."
+      "one": "{name} a déjà dépensé ces tickets et a maintenant {balance} ticket. Encore {count} ticket à gagner.",
+      "other": "{name} a déjà dépensé ces tickets et a maintenant {balance} tickets. Encore {count} tickets à gagner."
     },
     "overspentSomeone": "Quelqu'un",
     "ticketsCount": {
@@ -1397,18 +1397,17 @@
       "one": "{count} ticket cette semaine",
       "other": "{count} tickets cette semaine"
     },
-    "bestStreakLabel": "Meilleure série :",
+    "bestStreakLabel": "Le plus de jours de suite :",
     "bestStreakValue": {
       "one": "{name}, {count} jour",
       "other": "{name}, {count} jours"
     },
-    "bestStreakNone": "aucune pour l’instant",
+    "bestStreakNone": "personne pour l'instant",
     "ticketCount": "{count} ticket",
     "ticketsCount": "{count} tickets",
-    "verbs": {
-      "completed": "a fait",
-      "uncompleted": "a annulé",
-      "redeemed": "a échangé"
+    "toast": {
+      "did": "{member} a fini : {chore} !",
+      "got": "{member} a eu {reward}"
     },
     "ariaLabels": {
       "completeChore": "Cocher {chore} pour {member}",
@@ -1438,7 +1437,7 @@
         "one": "{count} ticket",
         "other": "{count} tickets"
       },
-      "redeem": "Échanger",
+      "redeem": "Prendre",
       "confirmTitle": "Dépenser tes tickets ?",
       "confirmBody": {
         "one": "{member} va dépenser {count} ticket pour {reward}.",

@@ -127,8 +127,8 @@
       "setUpButton": "Aufgaben einrichten"
     },
     "warningDismissAriaLabel": "Hinweis schließen",
-    "overspentOne": "{name} hat diese Tickets schon ausgegeben, deshalb steht das Ticketkonto jetzt bei {balance}. Vor der nächsten Belohnung muss noch 1 Ticket verdient werden.",
-    "overspentMany": "{name} hat diese Tickets schon ausgegeben, deshalb steht das Ticketkonto jetzt bei {balance}. Vor der nächsten Belohnung müssen noch {owed} Tickets verdient werden.",
+    "overspentOne": "{name} hat diese Tickets schon ausgegeben und hat jetzt {balance} Ticket. Vor der nächsten Belohnung muss noch 1 Ticket verdient werden.",
+    "overspentMany": "{name} hat diese Tickets schon ausgegeben und hat jetzt {balance} Tickets. Vor der nächsten Belohnung müssen noch {owed} Tickets verdient werden.",
     "overspentSomeone": "Jemand",
     "memberAriaLabel": "{name}",
     "memberAriaLabelAllDone": "{name} (alles geschafft)",
@@ -139,7 +139,7 @@
       "editingSuffix": ". Tickets zählen trotzdem für heute."
     },
     "progress": {
-      "completion": "{done}/{total} geschafft",
+      "completion": "{done} von {total} geschafft",
       "allDone": "Alles geschafft!"
     },
     "noChoresToday": "Heute keine Aufgaben!",
@@ -579,7 +579,7 @@
     "duration30s": "30 Sek.",
     "duration1Min": "1 Min.",
     "duration5Min": "5 Min.",
-    "durationPersistent": "Dauerhaft",
+    "durationPersistent": "Bis zum Löschen",
     "sendButton": "Hinweis senden",
     "sendingButton": "Sendet…",
     "sentButton": "Gesendet!",
@@ -593,7 +593,7 @@
   "rewardsView": {
     "changedElsewhere": "Jemand anderes hat die Belohnungen geändert. Deine letzte Änderung wurde nicht gespeichert. Bitte versuche es noch einmal.",
     "nav": {
-      "redeem": "Einlösen",
+      "redeem": "Belohnung holen",
       "rewards": "Liste bearbeiten",
       "balances": "Konten",
       "history": "Verlauf"
@@ -602,7 +602,7 @@
     "ticketCountPlural": "{n} Tickets",
     "redeem": {
       "balanceLabel": "Tickets verfügbar",
-      "availableHeading": "Verfügbare Belohnungen",
+      "availableHeading": "Das kannst du dir holen",
       "empty": "Noch keine Belohnungen eingerichtet",
       "memberFallback": "diese Person",
       "confirmTitle": "„{name}“ einlösen?",

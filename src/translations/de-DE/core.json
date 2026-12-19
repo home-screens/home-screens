@@ -422,14 +422,14 @@
     "heading": "Wohin möchtest du?",
     "remote": {
       "title": "Familien-Fernbedienung",
-      "body": "Aufgaben, Mahlzeiten, Timer und das Display"
+      "body": "Aufgaben, Mahlzeiten, Timer und die Wand"
     },
     "chores": {
       "title": "Aufgaben der Kinder",
       "body": "Die heutigen Aufgaben abhaken"
     },
     "display": {
-      "title": "Display",
+      "title": "Die Wand",
       "body": "Zeigt, was an der Wand zu sehen ist"
     },
     "editor": {
@@ -544,7 +544,6 @@
     "formats": "PNG, JPG, WebP oder GIF, bis 5 MB.",
     "page": {
       "title": "Eigene Icons",
-      "description": "Bilder, die deine Familie hinzugefügt hat. Verwende sie für Mahlzeiten, Aufgaben, Belohnungen, Personen und Routinen.",
       "count": {
         "one": "{count} Icon",
         "other": "{count} Icons"
@@ -663,7 +662,7 @@
     "average": "★ {average} / 5 · Familienstimmen: {count}",
     "forMeal": "{meal} bewerten",
     "who": "Wer bewertet?",
-    "choose": "Familienmitglied wählen",
+    "choose": "Tippe zuerst auf deinen Namen",
     "stars": "1 bis 5 Sterne wählen",
     "star": "{count} Sterne",
     "yourVote": "Deine Bewertung: {rating} / 5",

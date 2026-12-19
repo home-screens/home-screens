@@ -72,7 +72,7 @@
   },
   "page": {
     "loading": "Cargando…",
-    "tooNarrowMessage": "El editor necesita una pantalla de al menos {minWidth}px de ancho.",
+    "tooNarrowMessage": "El editor necesita una pantalla más grande, como la de un portátil.",
     "tooNarrowHint": "Usa un navegador de escritorio o ensancha la ventana.",
     "toolbar": {
       "pluginsButton": "Plugins",
@@ -1981,7 +1981,7 @@
       "loading": "Cargando información de red…",
       "unavailable": {
         "heading": "Red",
-        "message": "Los ajustes de red solo están disponibles en el dispositivo del display."
+        "message": "Home Screens no puede cambiar la red de este ordenador. Usa los ajustes de Wi-Fi y de red del propio ordenador."
       },
       "interfaces": {
         "heading": "Interfaces",
@@ -2983,7 +2983,7 @@
       "viewport": "Área visible",
       "browser": "Navegador",
       "notChromium": "Otro navegador",
-      "oldBrowserNote": "El navegador de esta pantalla es antiguo, así que algunas cosas pueden verse mal. El navegador propio de un televisor no se puede actualizar.",
+      "oldBrowserNote": "El navegador de este display es antiguo, así que algunas cosas pueden verse mal. El navegador propio de un televisor no se puede actualizar.",
       "oldBrowserWhatToDo": "Qué hacer",
       "lastSeen": "Visto por última vez",
       "timeAgo": "hace {age}",
@@ -3012,11 +3012,11 @@
         "one": "{count} display en este hogar",
         "other": "{count} displays en este hogar"
       },
-      "emptyLead": "¿Tienes otro monitor en otra habitación? Añádelo aquí y dale sus propias pantallas. Tu monitor actual conserva todo lo que tiene ahora.",
+      "emptyLead": "¿Tienes otro display en otra habitación? Añádelo aquí y dale sus propias pantallas. Tu monitor actual conserva todo lo que tiene ahora.",
       "populatedDescriptionPrefix": "Haz clic en un display para editar sus ajustes. Todo lo demás usa los ",
       "populatedDescriptionSuffix": " compartidos.",
       "defaultsLink": "Valores predeterminados",
-      "refreshHeartbeatsTitle": "Actualizar latidos",
+      "refreshHeartbeatsTitle": "Comprobar qué displays están encendidos",
       "addDisplay": "Añadir display",
       "emptyTitle": "De momento, tu casa tiene un solo display",
       "emptyParagraphPart1": "Lo que tienes ahora cuenta como un display, pero aún no aparece aquí. No cambia nada hasta que añadas tú un display. Cuando añadas otro, todo lo que tienes configurado pasa a ser un display llamado ",
@@ -3220,7 +3220,10 @@
       "stateOnDisplay": "Todo activado en este display",
       "stateOffDisplay": "Todo desactivado en este display",
       "stateNone": "Aquí todavía no hay nada que use el táctil",
-      "count": "{on} de {total} interruptores táctiles están activados.",
+      "count": {
+        "one": "{count} de {total} interruptores táctiles está activado.",
+        "other": "{count} de {total} interruptores táctiles están activados."
+      },
       "newCardsOff": "Los módulos nuevos empiezan con el táctil desactivado.",
       "valueOn": "Activado",
       "valueOff": "Desactivado",
@@ -3269,9 +3272,18 @@
       "filterAll": "Todas las pantallas {count}",
       "noScreens": "Aquí no hay pantallas.",
       "rowDisplay": "Todo el display: deslizar, pausar, añadir eventos",
-      "rowCount": "{on} de {total} activados",
-      "displayCountOne": "{on} de {total} activados, 1 pantalla",
-      "displayCountOther": "{on} de {total} activados, {screens} pantallas",
+      "rowCount": {
+        "one": "{count} de {total} activado",
+        "other": "{count} de {total} activados"
+      },
+      "displayCountOne": {
+        "one": "{count} de {total} activado, 1 pantalla",
+        "other": "{count} de {total} activados, 1 pantalla"
+      },
+      "displayCountOther": {
+        "one": "{count} de {total} activado, {screens} pantallas",
+        "other": "{count} de {total} activados, {screens} pantallas"
+      },
       "pairLabel": "Táctil de {name}",
       "needs": "necesita «{name}»",
       "openInEditor": "Abrir esta pantalla en el editor"
@@ -5883,7 +5895,7 @@
       "backgroundAuto": "Automático (según los colores de los eventos del día)",
       "backgroundColor": "Elegir un color",
       "backgroundPicture": "Imagen",
-      "artDimming": "Oscurecer",
+      "artDimming": "Oscurecimiento de la imagen",
       "artScale": "Tamaño de la imagen",
       "artPositionX": "Posición horizontal",
       "artPositionY": "Posición vertical",

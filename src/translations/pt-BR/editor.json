@@ -72,7 +72,7 @@
   },
   "page": {
     "loading": "Carregando…",
-    "tooNarrowMessage": "O editor precisa de uma tela com pelo menos {minWidth}px de largura.",
+    "tooNarrowMessage": "O editor precisa de uma tela maior, como a de um notebook.",
     "tooNarrowHint": "Use um navegador desktop ou amplie a janela.",
     "toolbar": {
       "pluginsButton": "Plugins",
@@ -1969,7 +1969,7 @@
       "loading": "Carregando informações de rede…",
       "unavailable": {
         "heading": "Rede",
-        "message": "As configurações de rede só estão disponíveis no aparelho do display."
+        "message": "O Home Screens não consegue mudar a rede neste computador. Use as configurações de Wi-Fi e de rede do próprio computador."
       },
       "interfaces": {
         "heading": "Interfaces",
@@ -3004,7 +3004,7 @@
       "populatedDescriptionPrefix": "Clique em um display para editar suas próprias configurações. Todo o resto usa os ",
       "populatedDescriptionSuffix": " compartilhados.",
       "defaultsLink": "Padrões",
-      "refreshHeartbeatsTitle": "Atualizar o status dos displays",
+      "refreshHeartbeatsTitle": "Ver quais displays estão ligados",
       "addDisplay": "Adicionar display",
       "emptyTitle": "Por enquanto, sua casa tem só um display",
       "emptyParagraphPart1": "O que você tem agora conta como um display, mas ainda não aparece aqui. Nada muda sozinho até você adicionar um display. Quando você adicionar outro, tudo o que você configurou até agora vira o ",
@@ -3208,7 +3208,10 @@
       "stateOnDisplay": "Tudo ligado neste display",
       "stateOffDisplay": "Tudo desligado neste display",
       "stateNone": "Nada aqui usa o toque ainda",
-      "count": "{on} de {total} opções de toque estão ligadas.",
+      "count": {
+        "one": "Opções de toque ligadas: {count} de {total}.",
+        "other": "Opções de toque ligadas: {count} de {total}."
+      },
       "newCardsOff": "Módulos novos começam com o toque desligado.",
       "valueOn": "Ligado",
       "valueOff": "Desligado",
@@ -3257,9 +3260,18 @@
       "filterAll": "Todas as telas {count}",
       "noScreens": "Nenhuma tela aqui.",
       "rowDisplay": "Display inteiro: deslizar, pausar, adicionar eventos",
-      "rowCount": "{on} de {total} ligadas",
-      "displayCountOne": "{on} de {total} ligadas, 1 tela",
-      "displayCountOther": "{on} de {total} ligadas, {screens} telas",
+      "rowCount": {
+        "one": "{count} de {total} ligadas",
+        "other": "{count} de {total} ligadas"
+      },
+      "displayCountOne": {
+        "one": "{count} de {total} ligadas, 1 tela",
+        "other": "{count} de {total} ligadas, 1 tela"
+      },
+      "displayCountOther": {
+        "one": "{count} de {total} ligadas, {screens} telas",
+        "other": "{count} de {total} ligadas, {screens} telas"
+      },
       "pairLabel": "Toque de {name}",
       "needs": "precisa de “{name}”",
       "openInEditor": "Abrir esta tela no editor"
@@ -5871,7 +5883,7 @@
       "backgroundAuto": "Automático (pelas cores dos eventos do dia)",
       "backgroundColor": "Escolher uma cor",
       "backgroundPicture": "Imagem",
-      "artDimming": "Escurecer",
+      "artDimming": "Escurecimento da imagem",
       "artScale": "Tamanho da imagem",
       "artPositionX": "Posição horizontal",
       "artPositionY": "Posição vertical",

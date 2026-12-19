@@ -136,7 +136,7 @@ test.describe('phone', () => {
     await page.getByRole('button', { name: /: Make your bed$/ }).click();
     await expect.poll(() => done(request, 'bt-bed')).toHaveLength(1);
     await page.waitForTimeout(3100);
-    // A tap on the finished bed shows "Press and hold to un-check" for a while.
+    // A tap on the finished bed shows "Hold to take the tick off" for a while.
     const bed = page.getByRole('button', { name: /: Make your bed$/ });
     const box = (await bed.boundingBox())!;
     const lower = { x: box.x + box.width / 2, y: box.y + box.height - 6 };

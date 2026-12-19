@@ -49,7 +49,7 @@ Eight tabs along the bottom: **Control**, **Timers**, **Chores**, **Lists**, **C
 - The card at the top says which screen the wall is showing and whether the display is **Active**, **Dimmed**, **Asleep** or **Offline**. It refreshes every few seconds, faster right after you tap something.
 - **Arrows** move to the previous or next screen.
 - **Put the wall to sleep** blacks the wall out (and cuts the screen's power, if that display has **Switch the screen's power off too** turned on); the same button, now **Wake the wall**, wakes it again.
-- **Send alert** puts a message on the wall: an info, warning or urgent banner, with a title and how long it stays. **Persistent** keeps it up until someone dismisses it.
+- **Send alert** puts a message on the wall: an info, warning or urgent banner, with a title and how long it stays. **Until cleared** keeps it up until someone dismisses it.
 - **Brightness** dims the wall from full down to off. The wall keeps that level until someone picks another: after dimming, sleeping or an alert it comes back to it, and tapping the wall never turns it up.
 - **Slideshow** appears while the screen on show has a photo slideshow: go back a photo, pause on one, or skip ahead. A screen that rotates away and back starts playing again.
 - **Calendar** appears while the screen on show has a calendar: turn the wall's calendar to next week or next month, go back, or tap **Today**. Handy for planning ahead on a wall nobody can touch. The wall goes back to today by itself a minute after the last press. [More about looking ahead](/docs/calendars#look-ahead-from-phone).
@@ -97,7 +97,7 @@ Two banners can appear above the Control tab: a reminder when you have not backe
 
 ## The kids' page
 
-The kids' page shows the same **Today** list, with the family's names across the top, and a trimmed **Rewards** view with just **Redeem** and **History**. It remembers which name was picked last time on that device, otherwise it opens on the first person with chores today. A **Yesterday** toggle lets a child look back a day, but yesterday cannot be changed from here. Un-checking takes a press-and-hold, so a stray tap cannot undo a sibling's work.
+The kids' page shows the same **Today** list, with the family's names across the top, and a trimmed **Rewards** view with just **Get a reward** and **History**. It remembers which name was picked last time on that device, otherwise it opens on the first person with chores today. A **Yesterday** toggle lets a child look back a day, but yesterday cannot be changed from here. Un-checking takes a press-and-hold, so a stray tap cannot undo a sibling's work.
 
 It stays open even when a password is set, so a bookmark on a tablet just works. That also means anyone on your Wi-Fi could open it, which is worth knowing before you hand out the Wi-Fi password. Nothing on it leads to the family remote or the editor, and added to a child's home screen it stays on the kids' page. If the hub can't save anything (a full card, say), a line at the top tells the child their ticks can't be saved and to ask a grown-up.
 

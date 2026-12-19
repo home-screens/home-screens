@@ -268,7 +268,7 @@ test('kid unchecks a completed chore and the completion is removed', async ({ pa
   // leaves the completion alone (un-checking a sibling's chore is the number
   // one sibling-war button in a five-kid house).
   await doneBtn.click();
-  await expect(page.getByText('Press and hold to un-check')).toBeVisible();
+  await expect(page.getByText('Hold to take the tick off')).toBeVisible();
   await expect(doneBtn).toBeVisible();
   expect(await completionExists(request, 'c-uc', 'm-uc', today)).toBe(true);
 

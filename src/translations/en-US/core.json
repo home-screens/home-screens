@@ -542,7 +542,6 @@
     "formats": "PNG, JPG, WebP or GIF, up to 5 MB.",
     "page": {
       "title": "Your icons",
-      "description": "Pictures your family added. Use them for meals, chores, rewards, people and routines.",
       "count": {
         "one": "{count} icon",
         "other": "{count} icons"
@@ -663,7 +662,7 @@
     "average": "★ {average} / 5 · Family votes: {count}",
     "forMeal": "Rate {meal}",
     "who": "Who is rating?",
-    "choose": "Choose a family member",
+    "choose": "Tap your name first",
     "stars": "Choose 1 to 5 stars",
     "star": "{count} stars",
     "yourVote": "Your rating: {rating} / 5",
@@ -687,7 +686,7 @@
   "chores": {
     "changedElsewhere": "Someone else changed the chores. Your last change wasn't saved. Please try it again.",
     "coverage": "Coverage: {covered} of 7 days",
-    "holdToUncheck": "Press and hold to un-check",
+    "holdToUncheck": "Hold to take the tick off",
     "deleteBody": "The chore goes away. Tickets the kids have already earned for it stay on their cards."
   },
   "rewards": {

@@ -85,6 +85,6 @@ test.describe('narrow viewport', () => {
   test('editor refuses to render under 768px', async ({ page, request }) => {
     await putConfig(request, baseConfig());
     await page.goto('/editor');
-    await expect(page.getByText(/requires a screen at least/)).toBeVisible();
+    await expect(page.getByText(/needs a bigger screen/)).toBeVisible();
   });
 });

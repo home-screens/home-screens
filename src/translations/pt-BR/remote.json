@@ -127,8 +127,8 @@
       "setUpButton": "Configurar tarefas"
     },
     "warningDismissAriaLabel": "Dispensar aviso",
-    "overspentOne": "{name} já gastou esses tickets, então o saldo agora é {balance}. Falta ganhar 1 ticket antes da próxima recompensa.",
-    "overspentMany": "{name} já gastou esses tickets, então o saldo agora é {balance}. Falta ganhar {owed} tickets antes da próxima recompensa.",
+    "overspentOne": "{name} já gastou esses tickets e agora tem {balance} ticket. Falta ganhar 1 ticket antes da próxima recompensa.",
+    "overspentMany": "{name} já gastou esses tickets e agora tem {balance} tickets. Falta ganhar {owed} tickets antes da próxima recompensa.",
     "overspentSomeone": "Alguém",
     "memberAriaLabel": "{name}",
     "memberAriaLabelAllDone": "{name} (tudo pronto)",
@@ -139,7 +139,7 @@
       "editingSuffix": ". Os tickets continuam contando para hoje."
     },
     "progress": {
-      "completion": "{done}/{total} concluídas",
+      "completion": "{done} de {total} feitas",
       "allDone": "Tudo pronto!"
     },
     "noChoresToday": "Nenhuma tarefa hoje!",
@@ -579,7 +579,7 @@
     "duration30s": "30 s",
     "duration1Min": "1 min",
     "duration5Min": "5 min",
-    "durationPersistent": "Permanente",
+    "durationPersistent": "Até limpar",
     "sendButton": "Enviar aviso",
     "sendingButton": "Enviando…",
     "sentButton": "Enviado!",
@@ -593,7 +593,7 @@
   "rewardsView": {
     "changedElsewhere": "Outra pessoa alterou as recompensas. Sua última alteração não foi salva. Tente de novo.",
     "nav": {
-      "redeem": "Resgatar",
+      "redeem": "Pegar",
       "rewards": "Editar a lista",
       "balances": "Saldos",
       "history": "Histórico"
@@ -602,7 +602,7 @@
     "ticketCountPlural": "{n} tickets",
     "redeem": {
       "balanceLabel": "tickets disponíveis",
-      "availableHeading": "Recompensas disponíveis",
+      "availableHeading": "O que você pode pegar",
       "empty": "Nenhuma recompensa configurada ainda",
       "memberFallback": "esta pessoa",
       "confirmTitle": "Resgatar {name}?",

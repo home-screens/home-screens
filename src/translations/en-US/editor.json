@@ -72,7 +72,7 @@
   },
   "page": {
     "loading": "Loading…",
-    "tooNarrowMessage": "The editor requires a screen at least {minWidth}px wide.",
+    "tooNarrowMessage": "The editor needs a bigger screen, like a laptop.",
     "tooNarrowHint": "Please use a desktop browser or widen your window.",
     "toolbar": {
       "pluginsButton": "Plugins",
@@ -1969,7 +1969,7 @@
       "loading": "Loading network information…",
       "unavailable": {
         "heading": "Network",
-        "message": "Network settings are only available on the display device."
+        "message": "Home Screens can't change the network on this computer. Use the computer's own Wi-Fi and network settings instead."
       },
       "interfaces": {
         "heading": "Interfaces",
@@ -2971,7 +2971,7 @@
       "viewport": "Viewport",
       "browser": "Browser",
       "notChromium": "Another browser",
-      "oldBrowserNote": "This screen's browser is old, so some things may look wrong. A TV's own browser can't be updated.",
+      "oldBrowserNote": "This display's browser is old, so some things may look wrong. A TV's own browser can't be updated.",
       "oldBrowserWhatToDo": "What to do",
       "lastSeen": "Last seen",
       "timeAgo": "{age} ago",
@@ -3000,11 +3000,11 @@
         "one": "{count} display in this home",
         "other": "{count} displays in this home"
       },
-      "emptyLead": "Have another screen in a different room? Add it here and give it its own screens. Your wall keeps everything it has now.",
+      "emptyLead": "Have another display in a different room? Add it here and give it its own screens. Your wall keeps everything it has now.",
       "populatedDescriptionPrefix": "Click a display to edit its own settings. Everything else uses the shared ",
       "populatedDescriptionSuffix": ".",
       "defaultsLink": "Defaults",
-      "refreshHeartbeatsTitle": "Refresh heartbeats",
+      "refreshHeartbeatsTitle": "Check which displays are on",
       "addDisplay": "Add display",
       "emptyTitle": "Your home has one display so far",
       "emptyParagraphPart1": "What you have now counts as one display, but it isn't listed here yet. Nothing changes until you add a display yourself. When you add another one, everything you have set up so far becomes a display called ",
@@ -3208,7 +3208,10 @@
       "stateOnDisplay": "All on for this display",
       "stateOffDisplay": "All off for this display",
       "stateNone": "Nothing here takes touch yet",
-      "count": "{on} of {total} touch switches are on.",
+      "count": {
+        "one": "{count} of {total} touch switches is on.",
+        "other": "{count} of {total} touch switches are on."
+      },
       "newCardsOff": "New modules start with touch off.",
       "valueOn": "On",
       "valueOff": "Off",
@@ -3257,9 +3260,18 @@
       "filterAll": "Every screen {count}",
       "noScreens": "No screens here.",
       "rowDisplay": "Whole display: swiping, pausing, adding events",
-      "rowCount": "{on} of {total} on",
-      "displayCountOne": "{on} of {total} on, 1 screen",
-      "displayCountOther": "{on} of {total} on, {screens} screens",
+      "rowCount": {
+        "one": "{count} of {total} on",
+        "other": "{count} of {total} on"
+      },
+      "displayCountOne": {
+        "one": "{count} of {total} on, 1 screen",
+        "other": "{count} of {total} on, 1 screen"
+      },
+      "displayCountOther": {
+        "one": "{count} of {total} on, {screens} screens",
+        "other": "{count} of {total} on, {screens} screens"
+      },
       "pairLabel": "Touch for {name}",
       "needs": "needs {name}",
       "openInEditor": "Open this screen in the editor"

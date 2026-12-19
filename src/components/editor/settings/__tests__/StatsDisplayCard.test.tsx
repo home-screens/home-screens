@@ -76,7 +76,7 @@ describe('Stats Display card old browser note', () => {
   it('says so, with a way out, when the wall runs an older Chromium than it is built for', () => {
     renderCard(withBrowser('79.0.3945.79'));
     const note = screen.getByTestId('display-old-browser');
-    expect(note.textContent).toContain("This screen's browser is old");
+    expect(note.textContent).toContain("This display's browser is old");
     const link = screen.getByRole('link', { name: 'What to do' });
     expect(link.getAttribute('href')).toContain('/docs/troubleshooting#the-wall-looks-wrong-in-a-tvs-own-browser');
   });

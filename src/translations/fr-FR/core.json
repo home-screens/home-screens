@@ -542,7 +542,6 @@
     "formats": "PNG, JPG, WebP ou GIF, jusqu'à 5 Mo.",
     "page": {
       "title": "Icônes de la famille",
-      "description": "Les images ajoutées par votre famille. Utilisez-les pour les repas, les tâches, les récompenses, les personnes et les routines.",
       "count": {
         "one": "{count} icône",
         "other": "{count} icônes"
@@ -663,7 +662,7 @@
     "average": "★ {average} / 5 · Votes familiaux : {count}",
     "forMeal": "Noter {meal}",
     "who": "Qui donne son avis ?",
-    "choose": "Choisir un membre de la famille",
+    "choose": "Touche d'abord ton prénom",
     "stars": "Choisir de 1 à 5 étoiles",
     "star": "{count} étoiles",
     "yourVote": "Ta note : {rating} / 5",

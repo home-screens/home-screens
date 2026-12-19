@@ -127,8 +127,8 @@
       "setUpButton": "Set up chores"
     },
     "warningDismissAriaLabel": "Dismiss warning",
-    "overspentOne": "{name} already spent those tickets, so the balance is now {balance}. 1 more ticket has to be earned before the next reward.",
-    "overspentMany": "{name} already spent those tickets, so the balance is now {balance}. {owed} more tickets have to be earned before the next reward.",
+    "overspentOne": "{name} already spent those tickets and now has {balance} ticket. 1 more ticket has to be earned before the next reward.",
+    "overspentMany": "{name} already spent those tickets and now has {balance} tickets. {owed} more tickets have to be earned before the next reward.",
     "overspentSomeone": "Someone",
     "memberAriaLabel": "{name}",
     "memberAriaLabelAllDone": "{name} (all done)",
@@ -139,7 +139,7 @@
       "editingSuffix": ". Tickets still count toward today."
     },
     "progress": {
-      "completion": "{done}/{total} complete",
+      "completion": "{done} of {total} done",
       "allDone": "All done!"
     },
     "noChoresToday": "No chores today!",
@@ -579,7 +579,7 @@
     "duration30s": "30 sec",
     "duration1Min": "1 min",
     "duration5Min": "5 min",
-    "durationPersistent": "Persistent",
+    "durationPersistent": "Until cleared",
     "sendButton": "Send alert",
     "sendingButton": "Sending…",
     "sentButton": "Sent!",
@@ -593,7 +593,7 @@
   "rewardsView": {
     "changedElsewhere": "Someone else changed the rewards. Your last change wasn't saved. Please try it again.",
     "nav": {
-      "redeem": "Redeem",
+      "redeem": "Get a reward",
       "rewards": "Edit list",
       "balances": "Balances",
       "history": "History"
@@ -602,7 +602,7 @@
     "ticketCountPlural": "{n} tickets",
     "redeem": {
       "balanceLabel": "tickets available",
-      "availableHeading": "Available rewards",
+      "availableHeading": "Things you can get",
       "empty": "No rewards set up yet",
       "memberFallback": "this person",
       "confirmTitle": "Redeem {name}?",

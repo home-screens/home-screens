@@ -127,8 +127,8 @@
       "setUpButton": "Klusjes instellen"
     },
     "warningDismissAriaLabel": "Waarschuwing sluiten",
-    "overspentOne": "{name} heeft die tickets al gebruikt, dus het saldo is nu {balance}. Er moet nog 1 ticket worden verdiend voor de volgende beloning.",
-    "overspentMany": "{name} heeft die tickets al gebruikt, dus het saldo is nu {balance}. Er moeten nog {owed} tickets worden verdiend voor de volgende beloning.",
+    "overspentOne": "{name} heeft die tickets al uitgegeven en heeft nu {balance} ticket. Er moet nog 1 ticket worden verdiend voor de volgende beloning.",
+    "overspentMany": "{name} heeft die tickets al uitgegeven en heeft nu {balance} tickets. Er moeten nog {owed} tickets worden verdiend voor de volgende beloning.",
     "overspentSomeone": "Iemand",
     "memberAriaLabel": "{name}",
     "memberAriaLabelAllDone": "{name} (alles klaar)",
@@ -139,7 +139,7 @@
       "editingSuffix": ". Tickets tellen nog steeds mee voor vandaag."
     },
     "progress": {
-      "completion": "{done}/{total} klaar",
+      "completion": "{done} van de {total} klaar",
       "allDone": "Alles klaar!"
     },
     "noChoresToday": "Vandaag geen klusjes!",
@@ -579,7 +579,7 @@
     "duration30s": "30 sec",
     "duration1Min": "1 min",
     "duration5Min": "5 min",
-    "durationPersistent": "Blijvend",
+    "durationPersistent": "Tot gewist",
     "sendButton": "Melding sturen",
     "sendingButton": "Versturen…",
     "sentButton": "Verstuurd!",
@@ -602,7 +602,7 @@
     "ticketCountPlural": "{n} tickets",
     "redeem": {
       "balanceLabel": "tickets beschikbaar",
-      "availableHeading": "Beschikbare beloningen",
+      "availableHeading": "Dit kun je krijgen",
       "empty": "Nog geen beloningen ingesteld",
       "memberFallback": "deze persoon",
       "confirmTitle": "{name} inwisselen?",

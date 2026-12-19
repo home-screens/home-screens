@@ -72,7 +72,7 @@
   },
   "page": {
     "loading": "Lädt…",
-    "tooNarrowMessage": "Der Editor benötigt einen Bildschirm von mindestens {minWidth}px Breite.",
+    "tooNarrowMessage": "Der Editor braucht einen größeren Bildschirm, zum Beispiel einen Laptop.",
     "tooNarrowHint": "Bitte verwende einen Desktop-Browser oder verbreitere das Fenster.",
     "toolbar": {
       "pluginsButton": "Plugins",
@@ -1969,7 +1969,7 @@
       "loading": "Netzwerkinformationen werden geladen…",
       "unavailable": {
         "heading": "Netzwerk",
-        "message": "Netzwerkeinstellungen sind nur auf dem Anzeigegerät verfügbar."
+        "message": "Home Screens kann das Netzwerk auf diesem Computer nicht ändern. Nutze stattdessen die WLAN- und Netzwerkeinstellungen des Computers."
       },
       "interfaces": {
         "heading": "Schnittstellen",
@@ -2335,7 +2335,7 @@
         "heading": "Wenn ein Update Ärger gemacht hat",
         "currentBadge": "aktuell",
         "rollback": "Hierhin zurück",
-        "help": "Zurück zu der Version, auf der du vorher warst. Um stattdessen eine Einstellungsänderung rückgängig zu machen, stelle einen Schnappschuss auf der Seite Sicherungen & Daten wieder her.",
+        "help": "Zurück zu der Version, auf der du vorher warst. Um stattdessen eine Einstellungsänderung rückgängig zu machen, stelle einen Schnappschuss auf der Seite Backups & Daten wieder her.",
         "showAll": "Alle {count} Versionen anzeigen",
         "olderWarning": "Ältere Versionen verstehen deine aktuellen Einstellungen möglicherweise nicht.",
         "cannotRead": "Kann deine aktuellen Einstellungen nicht lesen"
@@ -3004,7 +3004,7 @@
       "populatedDescriptionPrefix": "Klick auf ein Display, um seine eigenen Einstellungen zu bearbeiten. Alles andere verwendet die gemeinsamen ",
       "populatedDescriptionSuffix": ".",
       "defaultsLink": "Standardwerte",
-      "refreshHeartbeatsTitle": "Heartbeats aktualisieren",
+      "refreshHeartbeatsTitle": "Prüfen, welche Displays an sind",
       "addDisplay": "Display hinzufügen",
       "emptyTitle": "Dein Zuhause hat bisher ein Display",
       "emptyParagraphPart1": "Was du bisher eingerichtet hast, zählt als ein Display, steht hier aber noch nicht in der Liste. Bis du selbst ein Display hinzufügst, ändert sich nichts. Sobald du ein weiteres hinzufügst, wird all das zu einem Display namens ",
@@ -3208,7 +3208,10 @@
       "stateOnDisplay": "Auf diesem Display ist alles an",
       "stateOffDisplay": "Auf diesem Display ist alles aus",
       "stateNone": "Hier reagiert noch nichts auf Touch",
-      "count": "Eingeschaltet: {on} von {total} Touch-Schaltern.",
+      "count": {
+        "one": "Eingeschaltet: {count} von {total} Touch-Schaltern.",
+        "other": "Eingeschaltet: {count} von {total} Touch-Schaltern."
+      },
       "newCardsOff": "Bei neuen Modulen ist Touch zunächst aus.",
       "valueOn": "An",
       "valueOff": "Aus",
@@ -3257,9 +3260,18 @@
       "filterAll": "Alle Bildschirme {count}",
       "noScreens": "Hier gibt es keine Bildschirme.",
       "rowDisplay": "Ganzes Display: Wischen, Anhalten, Termine hinzufügen",
-      "rowCount": "{on} von {total} an",
-      "displayCountOne": "{on} von {total} an, 1 Bildschirm",
-      "displayCountOther": "{on} von {total} an, {screens} Bildschirme",
+      "rowCount": {
+        "one": "{count} von {total} an",
+        "other": "{count} von {total} an"
+      },
+      "displayCountOne": {
+        "one": "{count} von {total} an, 1 Bildschirm",
+        "other": "{count} von {total} an, 1 Bildschirm"
+      },
+      "displayCountOther": {
+        "one": "{count} von {total} an, {screens} Bildschirme",
+        "other": "{count} von {total} an, {screens} Bildschirme"
+      },
       "pairLabel": "Touch für {name}",
       "needs": "braucht „{name}“",
       "openInEditor": "Diesen Bildschirm im Editor öffnen"

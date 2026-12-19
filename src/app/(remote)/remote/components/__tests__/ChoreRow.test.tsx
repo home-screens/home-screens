@@ -68,7 +68,7 @@ describe('ChoreRow press-and-hold', () => {
     fireEvent.click(button, { detail: 1 });
 
     expect(onToggle).not.toHaveBeenCalled();
-    expect(screen.getByRole('status').textContent).toBe('Press and hold to un-check');
+    expect(screen.getByRole('status').textContent).toBe('Hold to take the tick off');
   });
 
   it('un-checks once on a completed hold, swallowing the click that follows', () => {

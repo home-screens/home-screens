@@ -127,8 +127,8 @@
       "setUpButton": "Tilføj pligter"
     },
     "warningDismissAriaLabel": "Ignorér advarsel",
-    "overspentOne": "{name} har allerede brugt de billetter, så saldoen er nu {balance}. Der skal tjenes 1 billet mere før den næste belønning.",
-    "overspentMany": "{name} har allerede brugt de billetter, så saldoen er nu {balance}. Der skal tjenes {owed} billetter mere før den næste belønning.",
+    "overspentOne": "{name} har allerede brugt de billetter og har nu {balance} billet. Der skal tjenes 1 billet mere før den næste belønning.",
+    "overspentMany": "{name} har allerede brugt de billetter og har nu {balance} billetter. Der skal tjenes {owed} billetter mere før den næste belønning.",
     "overspentSomeone": "Nogen",
     "memberAriaLabel": "{name}",
     "memberAriaLabelAllDone": "{name} (afsluttet)",
@@ -139,7 +139,7 @@
       "editingSuffix": ". Billetter tæller stadig med i dag."
     },
     "progress": {
-      "completion": "{done}/{total} afsluttet",
+      "completion": "{done} af {total} klaret",
       "allDone": "Alle pligter er klaret!"
     },
     "noChoresToday": "Ingen pligter i dag!",
@@ -579,7 +579,7 @@
     "duration30s": "30 sek",
     "duration1Min": "1 min",
     "duration5Min": "5 min",
-    "durationPersistent": "Bliver stående",
+    "durationPersistent": "Til den ryddes",
     "sendButton": "Send besked",
     "sendingButton": "Sender…",
     "sentButton": "Sendt!",
@@ -593,7 +593,7 @@
   "rewardsView": {
     "changedElsewhere": "En anden har ændret belønningerne. Din seneste ændring blev ikke gemt. Prøv igen.",
     "nav": {
-      "redeem": "Indløs",
+      "redeem": "Få en belønning",
       "rewards": "Rediger listen",
       "balances": "Saldi",
       "history": "Historik"
@@ -602,7 +602,7 @@
     "ticketCountPlural": "{n} billetter",
     "redeem": {
       "balanceLabel": "tilgængelige billetter",
-      "availableHeading": "Tilgængelige belønninger",
+      "availableHeading": "Det kan du få",
       "empty": "Der er ikke tilføjet belønninger endnu",
       "memberFallback": "denne person",
       "confirmTitle": "Indløs {name}?",
@@ -1578,12 +1578,12 @@
   "grownUpCode": {
     "setTitle": "Vælg en voksenkode",
     "changeTitle": "Skift voksenkoden",
-    "explain": "Fire tal, som væggen spørger efter, før der bruges billetter, så et barn ikke kan bruge dem alene. Hvad koden ellers beskytter, kan vælges på en computer.",
-    "codeLabel": "Fire tal",
-    "againLabel": "Samme tal igen",
+    "explain": "Fire cifre, som væggen spørger efter, før der bruges billetter, så et barn ikke kan bruge dem alene. Hvad koden ellers beskytter, kan vælges på en computer.",
+    "codeLabel": "Fire cifre",
+    "againLabel": "Samme cifre igen",
     "save": "Gem kode",
     "problem": {
-      "format": "Brug fire tal.",
+      "format": "Brug fire cifre.",
       "mismatch": "Koderne er ikke ens."
     },
     "saved": "Voksenkoden er gemt",

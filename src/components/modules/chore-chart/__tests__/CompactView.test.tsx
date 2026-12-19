@@ -75,7 +75,7 @@ describe('un-ticking a box in the compact grid', () => {
     fireEvent.pointerDown(cell);
     fireEvent.pointerUp(cell);
 
-    expect(screen.getByRole('status').textContent).toBe('Press and hold to un-check');
+    expect(screen.getByRole('status').textContent).toBe('Hold to take the tick off');
   });
 
   it('un-ticks on a press and hold', () => {

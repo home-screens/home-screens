@@ -134,7 +134,7 @@
       "fileChanged": "Dat bestand is veranderd nadat het gecontroleerd was. Kies het opnieuw."
     },
     "icloud": {
-      "signInRefused": "Inloggen bij iCloud lukte niet. Controleer de Apple ID en zorg dat het wachtwoord een app-wachtwoord is dat je op account.apple.com hebt gemaakt; je gewone Apple-wachtwoord werkt hier niet."
+      "signInRefused": "Aanmelden bij iCloud lukte niet. Controleer de Apple ID en zorg dat het wachtwoord een app-wachtwoord is dat je op account.apple.com hebt gemaakt; je gewone Apple-wachtwoord werkt hier niet."
     },
     "secrets": {
       "todoistRefused": "Todoist accepteerde die token niet. Kopieer hem opnieuw uit Todoist en plak hem hier."
@@ -251,12 +251,12 @@
   "login": {
     "checkingAuth": "Authenticatie controleren…",
     "title": "Aanmelden",
-    "ipBlocked": "Dit apparaat mag niet inloggen",
+    "ipBlocked": "Dit apparaat mag zich niet aanmelden",
     "enterPasswordToContinue": "Voer je wachtwoord in om door te gaan",
     "accessRestricted": "Toegang beperkt",
-    "accessRestrictedDescription": "Home Screens accepteert alleen verbindingen van bepaalde apparaten, en dit apparaat staat niet op de lijst. Inloggen helpt niet. Vraag degene die Home Screens heeft ingesteld om dit apparaat toe te voegen, of probeer het op een apparaat dat al is toegestaan.",
+    "accessRestrictedDescription": "Home Screens accepteert alleen verbindingen van bepaalde apparaten, en dit apparaat staat niet op de lijst. Aanmelden helpt niet. Vraag degene die Home Screens heeft ingesteld om dit apparaat toe te voegen, of probeer het op een apparaat dat al is toegestaan.",
     "passwordPlaceholder": "Wachtwoord",
-    "rememberMe": "90 dagen ingelogd blijven",
+    "rememberMe": "90 dagen aangemeld blijven",
     "signingIn": "Aanmelden…",
     "unlock": "Ontgrendelen",
     "loading": "Laden…",
@@ -264,7 +264,7 @@
     "loginFailed": "Aanmelden is niet gelukt. Probeer het opnieuw.",
     "unreachable": "Home Screens is niet bereikbaar",
     "unreadable": {
-      "title": "Niemand kan nu inloggen",
+      "title": "Niemand kan zich nu aanmelden",
       "body": "Home Screens kan het bestand met zijn wachtwoord niet openen. Wie Home Screens heeft ingesteld, kan dat oplossen op de computer waarop Home Screens draait (sluit er een toetsenbord op aan), of vanaf een andere computer in een terminal. Voer dit uit:",
       "dockerBody": "Home Screens kan het bestand met zijn wachtwoord niet openen. Wie Home Screens heeft ingesteld, kan dat oplossen op de computer waarop Docker draait. Voer dit uit in de map met je compose-bestand:",
       "after": "Daarmee gaat het wachtwoord uit en kan Home Screens het bestand weer openen. Deze pagina gaat vanzelf verder zodra dat lukt, en je kunt een nieuw wachtwoord kiezen bij {place}."
@@ -297,7 +297,7 @@
     "createFolderFailed": "Kon die map niet maken. Probeer het opnieuw.",
     "deleteFolderFailed": "Kon die map niet verwijderen. Probeer het opnieuw.",
     "deleteImageFailed": "Kon die foto niet verwijderen. Probeer het opnieuw.",
-    "googleExpired": "Je Google-verbinding is verlopen. Log opnieuw in.",
+    "googleExpired": "Je Google-verbinding is verlopen. Meld je opnieuw aan.",
     "googleDisconnectFailed": "Kon Google niet loskoppelen. Controleer je internetverbinding en probeer het opnieuw.",
     "googleStatusFailed": "Kon je Google-verbinding niet controleren. Vernieuw de pagina en probeer het opnieuw.",
     "deviceFlowFailed": "Kon de aanmelding niet starten. Probeer het opnieuw.",
@@ -542,7 +542,6 @@
     "formats": "PNG, JPG, WebP of GIF, tot 5 MB.",
     "page": {
       "title": "Eigen pictogrammen",
-      "description": "Foto's die je gezin heeft toegevoegd. Gebruik ze voor maaltijden, klusjes, beloningen, personen en routines.",
       "count": {
         "one": "{count} pictogram",
         "other": "{count} pictogrammen"
@@ -663,7 +662,7 @@
     "average": "★ {average} / 5 · Gezinsstemmen: {count}",
     "forMeal": "{meal} beoordelen",
     "who": "Wie beoordeelt er?",
-    "choose": "Kies een gezinslid",
+    "choose": "Tik eerst op je naam",
     "stars": "Kies 1 tot 5 sterren",
     "star": "{count} sterren",
     "yourVote": "Jouw beoordeling: {rating} / 5",
@@ -952,8 +951,8 @@
     "newerDataDockerFix": "Haal de nieuwere image op (docker compose pull, daarna docker compose up -d) of zet de eerdere kopie van je gegevensmap terug.",
     "newerDataDeviceFix": "Werk Home Screens bij via {place}.",
     "notKept": "Niets van wat je hier instelt blijft bewaard. Deze container is gestart zonder gegevensmap, dus alles gaat verloren wanneer de container wordt vervangen. Voeg de mappen data en backgrounds uit het compose-voorbeeldbestand toe.",
-    "passwordUnreadable": "Home Screens kan het bestand met zijn wachtwoord niet openen, dus niemand kan inloggen. Wie Home Screens heeft ingesteld, kan dat oplossen door {command} uit te voeren op de computer waarop Home Screens draait. Daarmee gaat het wachtwoord uit, en je kunt een nieuw kiezen bij {place}.",
-    "passwordUnreadableDocker": "Home Screens kan het bestand met zijn wachtwoord niet openen, dus niemand kan inloggen. Wie Home Screens heeft ingesteld, kan dat oplossen door {command} uit te voeren in de map met je compose-bestand, op de computer waarop Docker draait. Daarmee gaat het wachtwoord uit, en je kunt een nieuw kiezen bij {place}."
+    "passwordUnreadable": "Home Screens kan het bestand met zijn wachtwoord niet openen, dus niemand kan zich aanmelden. Wie Home Screens heeft ingesteld, kan dat oplossen door {command} uit te voeren op de computer waarop Home Screens draait. Daarmee gaat het wachtwoord uit, en je kunt een nieuw kiezen bij {place}.",
+    "passwordUnreadableDocker": "Home Screens kan het bestand met zijn wachtwoord niet openen, dus niemand kan zich aanmelden. Wie Home Screens heeft ingesteld, kan dat oplossen door {command} uit te voeren in de map met je compose-bestand, op de computer waarop Docker draait. Daarmee gaat het wachtwoord uit, en je kunt een nieuw kiezen bij {place}."
   },
   "savedNotes": {
     "title": "Bewaard",

@@ -72,7 +72,7 @@
   },
   "page": {
     "loading": "Indlæser…",
-    "tooNarrowMessage": "Editoren kræver en skærm på mindst {minWidth} px i bredden.",
+    "tooNarrowMessage": "Editoren har brug for en større skærm, for eksempel en bærbar.",
     "tooNarrowHint": "Brug en computer, eller gør vinduet bredere.",
     "toolbar": {
       "pluginsButton": "Plugins",
@@ -1969,7 +1969,7 @@
       "loading": "Indlæser netværksoplysninger…",
       "unavailable": {
         "heading": "Netværk",
-        "message": "Netværksindstillinger er kun tilgængelige på selve displayet."
+        "message": "Home Screens kan ikke ændre netværket på denne computer. Brug i stedet computerens egne Wi-Fi- og netværksindstillinger."
       },
       "interfaces": {
         "heading": "Netværkskort",
@@ -3004,7 +3004,7 @@
       "populatedDescriptionPrefix": "Klik på et display for at redigere dets egne indstillinger. Alt andet bruger de fælles ",
       "populatedDescriptionSuffix": ".",
       "defaultsLink": "Standarder",
-      "refreshHeartbeatsTitle": "Opdatér livstegn",
+      "refreshHeartbeatsTitle": "Tjek, hvilke displays der er tændt",
       "addDisplay": "Tilføj display",
       "emptyTitle": "Dit hjem har indtil videre ét display",
       "emptyParagraphPart1": "Det, du har nu, tæller som ét display, men det står ikke på listen her endnu. Intet ændrer sig, før du selv tilføjer et display. Når du tilføjer endnu et, bliver alt, hvad du har sat op indtil nu, til et display, der hedder ",
@@ -3133,18 +3133,18 @@
       },
       "grownUp": {
         "heading": "Voksenkode til væggen",
-        "description": "Fire tal, som væggen spørger efter, før den gør de ting, du sætter kryds ved herunder, så små fingre ikke selv kan bruge billetter. Den låser ikke dit hjemmenetværk; det gør adgangskoden under Sikkerhed.",
+        "description": "Fire cifre, som væggen spørger efter, før den gør de ting, du sætter kryds ved herunder, så små fingre ikke selv kan bruge billetter. Den låser ikke dit hjemmenetværk; det gør adgangskoden under Sikkerhed.",
         "notSet": "Ingen kode endnu.",
         "isSet": "Der er valgt en kode.",
         "set": "Vælg en kode",
         "change": "Skift",
         "remove": "Fjern",
         "removeConfirm": "Fjern koden",
-        "codeLabel": "Fire tal",
-        "againLabel": "Samme tal igen",
+        "codeLabel": "Fire cifre",
+        "againLabel": "Samme cifre igen",
         "save": "Gem kode",
         "mismatch": "De to koder er ikke ens.",
-        "format": "Brug fire tal.",
+        "format": "Brug fire cifre.",
         "jobsLabel": "Spørg efter koden, før nogen kan",
         "jobs": {
           "redeem": {
@@ -3208,7 +3208,10 @@
       "stateOnDisplay": "Alt er til på dette display",
       "stateOffDisplay": "Alt er fra på dette display",
       "stateNone": "Her er ikke noget, der bruger berøring endnu",
-      "count": "{on} af {total} berøringskontakter er til.",
+      "count": {
+        "one": "{count} af {total} berøringskontakter er til.",
+        "other": "{count} af {total} berøringskontakter er til."
+      },
       "newCardsOff": "Nye moduler starter med berøring slået fra.",
       "valueOn": "Til",
       "valueOff": "Fra",
@@ -3257,9 +3260,18 @@
       "filterAll": "Alle skærme {count}",
       "noScreens": "Ingen skærme her.",
       "rowDisplay": "Hele displayet: stryg, pause, tilføj begivenheder",
-      "rowCount": "{on} af {total} til",
-      "displayCountOne": "{on} af {total} til, 1 skærm",
-      "displayCountOther": "{on} af {total} til, {screens} skærme",
+      "rowCount": {
+        "one": "{count} af {total} til",
+        "other": "{count} af {total} til"
+      },
+      "displayCountOne": {
+        "one": "{count} af {total} til, 1 skærm",
+        "other": "{count} af {total} til, 1 skærm"
+      },
+      "displayCountOther": {
+        "one": "{count} af {total} til, {screens} skærme",
+        "other": "{count} af {total} til, {screens} skærme"
+      },
       "pairLabel": "Berøring for {name}",
       "needs": "kræver {name}",
       "openInEditor": "Åbn denne skærm i editoren"

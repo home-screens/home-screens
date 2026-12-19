@@ -127,8 +127,8 @@
       "setUpButton": "Configurar tareas"
     },
     "warningDismissAriaLabel": "Descartar aviso",
-    "overspentOne": "{name} ya ha gastado esos tickets, así que ahora el saldo es de {balance}. Hay que ganar 1 ticket más antes del próximo premio.",
-    "overspentMany": "{name} ya ha gastado esos tickets, así que ahora el saldo es de {balance}. Hay que ganar {owed} tickets más antes del próximo premio.",
+    "overspentOne": "{name} ya ha gastado esos tickets y ahora tiene {balance} ticket. Hay que ganar 1 ticket más antes del próximo premio.",
+    "overspentMany": "{name} ya ha gastado esos tickets y ahora tiene {balance} tickets. Hay que ganar {owed} tickets más antes del próximo premio.",
     "overspentSomeone": "Alguien",
     "memberAriaLabel": "{name}",
     "memberAriaLabelAllDone": "{name} (todo listo)",
@@ -139,7 +139,7 @@
       "editingSuffix": ". Los tickets cuentan igualmente para hoy."
     },
     "progress": {
-      "completion": "{done}/{total} hechas",
+      "completion": "{done} de {total} hechas",
       "allDone": "¡Todo listo!"
     },
     "noChoresToday": "¡Hoy no hay tareas!",
@@ -579,7 +579,7 @@
     "duration30s": "30 s",
     "duration1Min": "1 min",
     "duration5Min": "5 min",
-    "durationPersistent": "Permanente",
+    "durationPersistent": "Hasta borrarlo",
     "sendButton": "Enviar aviso",
     "sendingButton": "Enviando…",
     "sentButton": "¡Enviado!",
@@ -593,7 +593,7 @@
   "rewardsView": {
     "changedElsewhere": "Otra persona ha cambiado los premios. Tu último cambio no se guardó. Inténtalo de nuevo.",
     "nav": {
-      "redeem": "Canjear",
+      "redeem": "Elegir premio",
       "rewards": "Editar la lista",
       "balances": "Saldos",
       "history": "Historial"
@@ -602,7 +602,7 @@
     "ticketCountPlural": "{n} tickets",
     "redeem": {
       "balanceLabel": "tickets disponibles",
-      "availableHeading": "Premios disponibles",
+      "availableHeading": "Lo que puedes conseguir",
       "empty": "Aún no hay premios configurados",
       "memberFallback": "esta persona",
       "confirmTitle": "¿Canjear {name}?",

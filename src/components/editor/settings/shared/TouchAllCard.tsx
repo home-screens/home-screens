@@ -157,7 +157,7 @@ export default function TouchAllCard({ config, displayId, onApplied }: TouchAllC
             </span>
             {state !== 'none' && (
               <div className="mt-0.5 text-[11px] text-hs-text-faint">
-                {t(`${K}.count`, { on: onCount, total: switches.length })}
+                {t(`${K}.count`, { count: onCount, total: switches.length })}
                 {newCardsStartTouchOff(config, displayId) && ` ${t(`${K}.newCardsOff`)}`}
               </div>
             )}

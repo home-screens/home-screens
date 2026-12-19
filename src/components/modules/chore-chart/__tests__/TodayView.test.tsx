@@ -186,7 +186,7 @@ describe('un-ticking a finished chore on the wall', () => {
     fireEvent.pointerDown(dot);
     fireEvent.pointerUp(dot);
 
-    expect(screen.getByRole('status').textContent).toBe('Press and hold to un-check');
+    expect(screen.getByRole('status').textContent).toBe('Hold to take the tick off');
   });
 
   it('un-ticks on a press and hold', () => {
@@ -323,7 +323,7 @@ describe('two fingers on the wall at once', () => {
     fireEvent.pointerDown(dotB, { pointerId: 2 });
     fireEvent.pointerUp(dotB, { pointerId: 2 });
 
-    expect(screen.getByRole('status').textContent).toBe('Press and hold to un-check');
+    expect(screen.getByRole('status').textContent).toBe('Hold to take the tick off');
   });
 });
 

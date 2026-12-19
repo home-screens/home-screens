@@ -123,7 +123,7 @@ describe('BoardView un-ticking', () => {
     fireEvent.click(card, { detail: 1 });
 
     expect(toggleComplete).not.toHaveBeenCalled();
-    expect(screen.getByRole('status').textContent).toBe('Press and hold to un-check');
+    expect(screen.getByRole('status').textContent).toBe('Hold to take the tick off');
   });
 
   it('un-ticks on a press and hold', () => {

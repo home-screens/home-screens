@@ -127,8 +127,8 @@
       "setUpButton": "Configurer les tâches"
     },
     "warningDismissAriaLabel": "Fermer l'avertissement",
-    "overspentOne": "{name} a déjà dépensé ces tickets, le solde est donc maintenant de {balance}. Il faut encore gagner 1 ticket avant la prochaine récompense.",
-    "overspentMany": "{name} a déjà dépensé ces tickets, le solde est donc maintenant de {balance}. Il faut encore gagner {owed} tickets avant la prochaine récompense.",
+    "overspentOne": "{name} a déjà dépensé ces tickets et a maintenant {balance} ticket. Il faut encore gagner 1 ticket avant la prochaine récompense.",
+    "overspentMany": "{name} a déjà dépensé ces tickets et a maintenant {balance} tickets. Il faut encore gagner {owed} tickets avant la prochaine récompense.",
     "overspentSomeone": "Quelqu'un",
     "memberAriaLabel": "{name}",
     "memberAriaLabelAllDone": "{name} (tout est fait)",
@@ -139,7 +139,7 @@
       "editingSuffix": ". Les tickets comptent quand même pour aujourd'hui."
     },
     "progress": {
-      "completion": "{done}/{total} terminées",
+      "completion": "Fait : {done} sur {total}",
       "allDone": "Tout est fait !"
     },
     "noChoresToday": "Aucune tâche aujourd'hui !",
@@ -579,7 +579,7 @@
     "duration30s": "30 s",
     "duration1Min": "1 min",
     "duration5Min": "5 min",
-    "durationPersistent": "Permanente",
+    "durationPersistent": "Jusqu'à effacement",
     "sendButton": "Envoyer l'alerte",
     "sendingButton": "Envoi…",
     "sentButton": "Envoyée !",
@@ -593,7 +593,7 @@
   "rewardsView": {
     "changedElsewhere": "Quelqu'un d'autre a modifié les récompenses. Ta dernière modification n'a pas été enregistrée. Réessaie, s'il te plaît.",
     "nav": {
-      "redeem": "Échanger",
+      "redeem": "Choisir",
       "rewards": "Modifier la liste",
       "balances": "Soldes",
       "history": "Historique"
@@ -602,7 +602,7 @@
     "ticketCountPlural": "{n} tickets",
     "redeem": {
       "balanceLabel": "tickets disponibles",
-      "availableHeading": "Récompenses disponibles",
+      "availableHeading": "Ce que tu peux avoir",
       "empty": "Aucune récompense configurée pour l'instant",
       "memberFallback": "cette personne",
       "confirmTitle": "Échanger {name} ?",

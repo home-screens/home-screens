@@ -1065,7 +1065,7 @@
       "other": "{count} dias"
     },
     "totalTickets": "Total de tickets",
-    "bestStreak": "Melhor sequência",
+    "bestStreak": "Mais dias seguidos",
     "bestStreakValue": {
       "one": "{name} ({count} dia)",
       "other": "{name} ({count} dias)"
@@ -1073,8 +1073,8 @@
     "todaysCompletion": "Concluído hoje",
     "rewardBalances": "Saldo de recompensas",
     "overspent": {
-      "one": "{name} já gastou esses tickets, então o saldo agora é {balance}. Falta ganhar {count} ticket.",
-      "other": "{name} já gastou esses tickets, então o saldo agora é {balance}. Faltam ganhar {count} tickets."
+      "one": "{name} já gastou esses tickets e agora tem {balance} ticket. Falta ganhar {count} ticket.",
+      "other": "{name} já gastou esses tickets e agora tem {balance} tickets. Falta ganhar {count} tickets."
     },
     "overspentSomeone": "Alguém",
     "ticketsCount": {
@@ -1391,24 +1391,23 @@
   },
   "fullscreen-chore-chart": {
     "rewardsButton": "Recompensas",
-    "complete": "Concluído",
+    "complete": "Feito",
     "noChoresToday": "Sem tarefas hoje",
     "weeklyTicketsValue": {
       "one": "{count} ticket esta semana",
       "other": "{count} tickets esta semana"
     },
-    "bestStreakLabel": "Melhor sequência:",
+    "bestStreakLabel": "Mais dias seguidos:",
     "bestStreakValue": {
       "one": "{name}, {count} dia",
       "other": "{name}, {count} dias"
     },
-    "bestStreakNone": "nenhuma ainda",
+    "bestStreakNone": "ninguém ainda",
     "ticketCount": "{count} ticket",
     "ticketsCount": "{count} tickets",
-    "verbs": {
-      "completed": "concluiu",
-      "uncompleted": "desmarcou",
-      "redeemed": "resgatou"
+    "toast": {
+      "did": "{member} fez a tarefa {chore}!",
+      "got": "{member} ganhou {reward}"
     },
     "ariaLabels": {
       "completeChore": "Concluir {chore} para {member}",
@@ -1438,7 +1437,7 @@
         "one": "{count} ticket",
         "other": "{count} tickets"
       },
-      "redeem": "Resgatar",
+      "redeem": "Pegar",
       "confirmTitle": "Gastar seus tickets?",
       "confirmBody": {
         "one": "{member} vai gastar {count} ticket em {reward}.",
