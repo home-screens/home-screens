@@ -464,13 +464,12 @@ test.describe('per-screen rotation duration', () => {
     await seconds.fill('45');
     await expect(page.getByTestId('screen-duration-short-warning')).toBeHidden();
 
-    // Zero = sticky (manual advance only): the panel shows a Sticky badge and
-    // the tab badge switches to "Stays" (not "0s", which read as a broken
-    // duration in warning colour).
+    // Zero = sticky (manual advance only): the panel's badge and the tab's
+    // badge both say "Stays" (not "0s", which read as a broken duration in
+    // warning colour).
     await seconds.fill('0');
     await pollConfig(request, (c) => c.screens[0].rotationDurationMs).then((p) => p.toBe(0));
-    await expect(page.getByText('Sticky', { exact: true })).toBeVisible();
-    await expect(page.getByText('Stays', { exact: true })).toBeVisible();
+    await expect(page.getByText('Stays', { exact: true })).toHaveCount(2);
 
     // Reset clears the override back to inheriting the default.
     await page.getByRole('button', { name: 'Back to the usual', exact: true }).click();

@@ -194,7 +194,7 @@ The most common cause is a missing location or a missing key. Check the followin
 1. For weather, open the editor and go to **Settings > Weather**. Each provider has its own card there, with its key field inside. Then check **Settings > Location & language**: without a location there is nothing to forecast. Stocks and news need no key at all.
 2. For services that do use a key (Immich, Todoist, traffic, Google Maps), go to **Settings > API keys** and check the key is entered and correct
 3. For calendars, check **Settings > Calendar**. If you're using an iCal feed, confirm the URL loads in a browser (most providers allow anonymous fetch). If you're using Google or an iCloud account, confirm the sign-in has been completed. See [Calendars](/docs/calendars) for all the options.
-4. Check the browser console or server logs for error messages
+4. Open **Settings > Status** in the editor, which says what each service last answered, and see [Modules are not updating](/docs/troubleshooting#modules-not-updating)
 
 Some modules also have a refresh interval, and their data won't update more often than that.
 

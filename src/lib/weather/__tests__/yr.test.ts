@@ -4,8 +4,9 @@ import { YrProvider, symbolToIcon, symbolDescription } from '../yr';
 // Yr.no / MET Norway returns a single timeseries in SI units (°C, m/s, mm). The
 // provider converts to the requested unit, maps symbol_code strings (e.g.
 // "partlycloudy_night") to icons, and aggregates next_6_hours symbols into daily
-// forecasts. Hourly is filtered to time >= now-1h; the provider also has a static
-// 10-min cache that must be cleared between tests.
+// forecasts. Hourly is filtered to time >= now-1h; the provider also keeps each
+// place's forecast until met.no allows the next request, which must be cleared
+// between tests.
 
 const NOW = Date.parse('2026-04-18T12:00:00Z');
 
@@ -210,5 +211,96 @@ describe('YrProvider, one refresh', () => {
     spy.mockRestore();
     nowSpy.mockRestore();
     clearCache();
+  });
+});
+
+// MET Norway's terms: never ask again before Expires, ask again with
+// If-Modified-Since, and for Locationforecast wait at least 30 minutes in the
+// Nordic area and 3 hours elsewhere. Every install sends one User-Agent, so a
+// throttle or a block would hit every household at once.
+describe('YrProvider, MET Norway request rules', () => {
+  const MIN = 60_000;
+  const OSLO = [59.9139, 10.7522] as const;
+  const PRIOR_LAKE = [44.71, -93.42] as const;
+  const LAST_MODIFIED = 'Sat, 18 Apr 2026 12:00:00 GMT';
+  const series = [{ time: '2026-04-18T12:00:00Z', data: { instant: { details: { air_temperature: 9 } } } }];
+  let now = NOW;
+  let nowSpy: ReturnType<typeof vi.spyOn>;
+  let fetchSpy: ReturnType<typeof vi.spyOn>;
+
+  function answer(status: number, expiresInMin = 25) {
+    const headers = { Expires: new Date(now + expiresInMin * MIN).toUTCString(), 'Last-Modified': LAST_MODIFIED };
+    return status === 200
+      ? new Response(JSON.stringify({ properties: { timeseries: series } }), { status, headers })
+      : new Response(null, { status, headers });
+  }
+  function serve(...statuses: number[]) {
+    fetchSpy = vi.spyOn(globalThis, 'fetch').mockImplementation(async () => answer(statuses.shift() ?? 200));
+  }
+  const at = (minutes: number) => { now = NOW + minutes * MIN; };
+  const hours = (place: readonly [number, number]) => new YrProvider().getHourly(place[0], place[1], 'metric');
+
+  beforeEach(() => {
+    now = NOW;
+    nowSpy = vi.spyOn(Date, 'now').mockImplementation(() => now);
+    clearCache();
+  });
+  afterEach(() => {
+    fetchSpy?.mockRestore();
+    nowSpy.mockRestore();
+    clearCache();
+  });
+
+  it('waits 30 minutes inside the Nordic area before asking again', async () => {
+    serve();
+    await hours(OSLO);
+    at(29);
+    await hours(OSLO);
+    expect(fetchSpy).toHaveBeenCalledTimes(1);
+    at(31);
+    await hours(OSLO);
+    expect(fetchSpy).toHaveBeenCalledTimes(2);
+  });
+
+  it('waits 3 hours everywhere else', async () => {
+    serve();
+    await hours(PRIOR_LAKE);
+    at(179);
+    await hours(PRIOR_LAKE);
+    expect(fetchSpy).toHaveBeenCalledTimes(1);
+    at(181);
+    await hours(PRIOR_LAKE);
+    expect(fetchSpy).toHaveBeenCalledTimes(2);
+  });
+
+  it('never asks before the Expires the answer carried', async () => {
+    fetchSpy = vi.spyOn(globalThis, 'fetch').mockImplementation(async () => answer(200, 50));
+    await hours(OSLO);
+    at(45);
+    await hours(OSLO);
+    expect(fetchSpy).toHaveBeenCalledTimes(1);
+  });
+
+  it('asks again with If-Modified-Since and keeps the forecast it has on a 304', async () => {
+    serve(200, 304);
+    await hours(OSLO);
+    at(31);
+    const out = await hours(OSLO);
+    expect(fetchSpy).toHaveBeenCalledTimes(2);
+    const init = fetchSpy.mock.calls[1][1] as RequestInit;
+    expect(new Headers(init.headers).get('If-Modified-Since')).toBe(LAST_MODIFIED);
+    expect(out[0].temp).toBe(9);
+  });
+
+  it('asks once on a 429, keeps the forecast it has and waits before asking again', async () => {
+    serve(200, 429);
+    await hours(OSLO);
+    at(31);
+    const out = await hours(OSLO);
+    expect(fetchSpy).toHaveBeenCalledTimes(2);
+    expect(out[0].temp).toBe(9);
+    at(55);
+    await hours(OSLO);
+    expect(fetchSpy).toHaveBeenCalledTimes(2);
   });
 });

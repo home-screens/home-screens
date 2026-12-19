@@ -54,6 +54,20 @@ describe('findNearestStation', () => {
     expect(result).not.toBeNull();
     expect(result!.distanceKm).toBeGreaterThan(MAX_DISTANCE_KM);
   });
+
+  // ECCC retired these codes on 2026-12-09; a household whose nearest site is
+  // one of them gets "no forecast file found" on every refresh.
+  it.each([
+    ['downtown Sudbury', 46.49, -80.99, 's0000843'],
+    ['Big Trout Lake', 53.82, -89.89, 's0000873'],
+  ])('sends %s to a site ECCC still publishes', (_place, lat, lon, site) => {
+    expect(findNearestStation(lat, lon)!.station.site).toBe(site);
+  });
+
+  it('holds none of the codes ECCC retired on 2026-12-09', () => {
+    const retired = ['s0000021', 's0000031', 's0000178', 's0000263', 's0000288', 's0000292', 's0000341', 's0000459', 's0000532', 's0000536', 's0000576', 's0000613', 's0000655', 's0000680', 's0000697', 's0000792'];
+    expect(ECCC_STATIONS.filter((s) => retired.includes(s.site)).map((s) => s.site)).toEqual([]);
+  });
 });
 
 describe('EnvCanadaProvider coverage guard', () => {

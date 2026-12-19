@@ -284,7 +284,7 @@
     "moduleCountPlural": "{count} moduler",
     "durationLabel": "Hvor længe denne skærm vises",
     "secondsUnit": "sekunder",
-    "stickyBadge": "Fastlåst",
+    "stickyBadge": "Bliver",
     "stickyHint": "Sæt den til 0 for at blive på denne skærm, indtil nogen trykker på den eller bruger fjernbetjeningen.",
     "rotationOffHint": "Automatisk skift er slået fra for dette display, så hver skærm bliver stående, indtil nogen skifter videre.",
     "shortDurationWarning": "Under {seconds} sekunder kan skærmen skifte, før nyheder og vejr er færdige med at indlæse.",

@@ -311,8 +311,9 @@ Full documentation at **[homescreens.dev/docs](https://homescreens.dev/docs)**
 - [Configuration](https://homescreens.dev/docs/configuration): JSON schema reference
 - [Plugins](https://homescreens.dev/docs/plugins): installing Home Assistant, Garmin, Strava and more
 - [Plugin Development](https://homescreens.dev/docs/plugin-development): building your own module
-- [Development](https://homescreens.dev/docs/development): architecture and contributing
+- [Development](https://homescreens.dev/docs/development): architecture and contributing. See also [CONTRIBUTING.md](CONTRIBUTING.md) and [SECURITY.md](SECURITY.md)
 - [FAQ](https://homescreens.dev/docs/faq): frequently asked questions
+- [Credits](https://homescreens.dev/docs/credits): the projects and services Home Screens is built on
 
 ## Architecture
 

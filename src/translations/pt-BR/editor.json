@@ -284,7 +284,7 @@
     "moduleCountPlural": "{count} módulos",
     "durationLabel": "Por quanto tempo esta tela aparece",
     "secondsUnit": "segundos",
-    "stickyBadge": "Fixa",
+    "stickyBadge": "Fica",
     "stickyHint": "Coloque 0 para ficar nesta tela até alguém tocar nela ou usar o controle remoto.",
     "rotationOffHint": "A rotação automática está desativada neste display, então cada tela fica até alguém passar adiante.",
     "shortDurationWarning": "Com menos de {seconds} segundos, a tela pode mudar antes de as notícias e o clima terminarem de carregar.",

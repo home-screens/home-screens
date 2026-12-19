@@ -411,7 +411,7 @@ When both are sent, a value in the body wins over the same one in the address. W
 
 ### POST /api/display/status
 
-**Client protocol.** Reports the current display state. Called by the browser display client every 30 seconds (and on any state change). Goes through `withDisplayAuth`: the kiosk sends a display bearer token on every request.
+**Client protocol.** Reports the current display state. Called by the browser display client every 30 seconds (and on any state change). Goes through `withDisplayAuth`: a wall's browser is known by its `hs-display` cookie and never holds the display key; an automation calling this itself sends the key as a bearer token.
 
 **Body:**
 ```json

@@ -74,14 +74,61 @@ function child(obj: Node, ...names: string[]): Node {
   return undefined;
 }
 
+/**
+ * Month abbreviations in the languages we ship, folded to lower case without
+ * accents ("Mär" is "mar", "août" is "aout"), mapped to the English ones Date
+ * reads. Feeds in other languages often write RFC 822 dates with their own
+ * month names ("Sex, 18 Dez 2026" from UOL).
+ */
+const MONTHS: Record<string, string> = {
+  jan: 'Jan', janv: 'Jan', ene: 'Jan',
+  feb: 'Feb', febr: 'Feb', fev: 'Feb', fevr: 'Feb',
+  mar: 'Mar', mrz: 'Mar', marz: 'Mar', mars: 'Mar', mrt: 'Mar', maa: 'Mar',
+  apr: 'Apr', avr: 'Apr', abr: 'Apr',
+  may: 'May', mai: 'May', maj: 'May', mei: 'May',
+  jun: 'Jun', juin: 'Jun',
+  jul: 'Jul', juil: 'Jul',
+  aug: 'Aug', aout: 'Aug', ago: 'Aug',
+  sep: 'Sep', sept: 'Sep', set: 'Sep',
+  oct: 'Oct', okt: 'Oct', out: 'Oct',
+  nov: 'Nov',
+  dec: 'Dec', dez: 'Dec', dic: 'Dec',
+};
+
+/**
+ * Zone names Date cannot read that mean one offset only. IST, BST and the
+ * like are left out on purpose: each names more than one zone, and a guess
+ * would put a story hours off.
+ */
+const ZONE_OFFSETS: Record<string, string> = {
+  UT: '+0000', Z: '+0000', WET: '+0000', WEST: '+0100',
+  CET: '+0100', MEZ: '+0100', CEST: '+0200', MESZ: '+0200',
+  EET: '+0200', EEST: '+0300',
+};
+
+function foldWord(word: string): string {
+  return word.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+}
+
+/** An RFC 822 date in another language, or with a European zone name, in the form Date reads. */
+function englishRfc822(v: string): string {
+  return v
+    .replace(/^[\p{L}.]+,\s*/u, '') // the day name, which is optional anyway
+    .replace(/^(\d{1,2})\s+(\p{L}+)\.?(?=\s+\d{4}\b)/u, (whole, day: string, month: string) => {
+      const english = MONTHS[foldWord(month)];
+      return english ? `${day} ${english}` : whole;
+    })
+    .replace(/\s([A-Za-z]{1,4})$/, (whole, zone: string) => {
+      const offset = ZONE_OFFSETS[zone.toUpperCase()];
+      return offset ? ` ${offset}` : whole;
+    });
+}
+
 function parseDate(s: string): number | null {
   const v = s.trim();
   if (!v) return null;
   let t = new Date(v).getTime(); // RFC 822 and ISO 8601 both parse natively
-  if (Number.isNaN(t)) {
-    // "Mon, 07 Jul 2026 09:00:00 UT" and similar zone spellings
-    t = new Date(v.replace(/\s(UT|Z)$/i, ' UTC')).getTime();
-  }
+  if (Number.isNaN(t)) t = new Date(englishRfc822(v)).getTime();
   return Number.isNaN(t) ? null : t;
 }
 

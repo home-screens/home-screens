@@ -31,7 +31,7 @@ Any device on the same LAN can reach these URLs. The display view is designed fo
 
 ## Remote access to the editor
 
-The editor is a standard web page, open `http://<pi-ip>:3000/editor` from any browser on your network. No app install is needed. The editor works well on phones and tablets in addition to desktops.
+The editor is a standard web page, open `http://<pi-ip>:3000/editor` from any browser on your network. No app install is needed. It works best on a laptop or desktop. On a phone, use the family remote at `/remote` instead.
 
 If password protection is enabled (Settings > Security), you will be prompted to log in before accessing the editor or any write API endpoint. The wall at `/display` never asks for the password: each display's browser is let in once and remembered. See [Which displays are let in](#which-displays-are-let-in).
 

@@ -39,7 +39,7 @@ Profiles are managed in the editor under **Settings > Automation > Profiles**.
 
 ### Selecting and ordering screens
 
-Expand a profile card to see the sortable screen list. Toggle screens on or off to control which ones are included, and drag them to set the order they rotate in on the display. A profile with no screens selected falls back to showing all screens.
+Expand a profile card to see its **Screens** list. Click the **x** on a screen to take it out of the profile; it moves to the **Available** list underneath, where a click on it puts it back. Drag the screens to set the order they rotate in on the display. A profile with no screens selected falls back to showing all screens.
 
 The screen order within a profile determines the rotation sequence, the display cycles through screens in the order you arrange them, not the order they appear in the editor tabs.
 
@@ -111,7 +111,7 @@ Individual screens can be filtered out of the rotation pool based on their own s
 
 1. Select a screen tab in the editor (the horizontal tab strip at the top of the canvas)
 2. Open the **Screen settings** panel (the right-hand property panel when no module is selected)
-3. Scroll down to **Only show at certain times**, below **Rotation**, and turn it on
+3. Scroll down to **Only show at certain times**, below **Rotation** and **Art mode**, and turn it on
 4. Under **How it repeats**, pick **Same hours on each day I pick** and click the days you want in **Your week** (the **Every day**, **Mon to Fri** and **Sat and Sun** buttons above it pick those in one click), or pick **One stretch across several days** (for example Monday 08:00 until Thursday 20:00) and click the day it starts on. Then set **From** and **Until**; for a stretch, also pick the day it ends in the box under **Until**. Leave both times empty to show all day.
 5. Optionally turn on **Hide during these hours instead** to hide the screen during those times rather than show it
 
@@ -245,7 +245,7 @@ Rotation pauses automatically when the display is asleep: no point cycling throu
 
 ### Per-screen override
 
-Any individual screen can override the global rotation interval, useful for dinner-prep displays, guest-mode timers, or a hero screen that needs to linger. In the editor, select a screen tab, open the **Screen settings** panel (the right-hand property panel when no module is selected), and look under **Rotation**. It starts out using the global interval and says what that is (for example "Shows for 30 seconds, the same as your other screens"). Click **Use a different time** to give this screen its own time in **How long this screen shows**, and **Back to the usual** to go back. Set it to **0** to keep the display on this screen until someone taps it or uses the remote (a **Sticky** badge appears next to the field).
+Any individual screen can override the global rotation interval, useful for dinner-prep displays, guest-mode timers, or a hero screen that needs to linger. In the editor, select a screen tab, open the **Screen settings** panel (the right-hand property panel when no module is selected), and look under **Rotation**. It starts out using the global interval and says what that is (for example "Shows for 30 seconds, the same as your other screens"). Click **Use a different time** to give this screen its own time in **How long this screen shows**, and **Back to the usual** to go back. Set it to **0** to keep the display on this screen until someone taps it or uses the remote (a **Stays** badge appears next to the field).
 
 ### Screens that show only when opened
 

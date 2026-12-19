@@ -284,7 +284,7 @@
     "moduleCountPlural": "{count} modules",
     "durationLabel": "Durée d'affichage de cet écran",
     "secondsUnit": "secondes",
-    "stickyBadge": "Épinglé",
+    "stickyBadge": "Fixe",
     "stickyHint": "Mettez 0 pour rester sur cet écran jusqu'à ce que quelqu'un le touche ou utilise la télécommande.",
     "rotationOffHint": "La rotation automatique est désactivée pour cet affichage, chaque écran reste donc jusqu'à ce que quelqu'un passe au suivant.",
     "shortDurationWarning": "En dessous de {seconds} secondes, l'écran risque de changer avant que les actualités et la météo aient fini de charger.",

@@ -42,7 +42,7 @@ The new display shows up on the hub within a few seconds. In the editor, open **
 2. Give it a name, such as "Kitchen" or "Bedroom TV".
 3. Check the size and orientation, which are filled in from what the display reported, and save.
 
-The display switches to its own screens a few seconds later. The first time you add a display, the editor also creates a display called **main** for the hub's own screen, holding everything you had designed so far, so you will see two displays right away. The display's ID (the short lowercase name) is fixed once added; its friendly name can change any time.
+The display switches to its own screens a few seconds later. The first time you add a display, the editor also creates a display called **Main display** (its ID is `main`) for the hub's own screen, holding everything you had designed so far, so you will see two displays right away. The display's ID (the short lowercase name) is fixed once added; its friendly name can change any time.
 
 A new display starts with no screens. Click it, then **Edit screens**, and design for it the same way as your first one; the [templates](/docs/first-screen#2-pick-a-template) all come in portrait and landscape.
 

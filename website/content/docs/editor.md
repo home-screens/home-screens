@@ -109,7 +109,7 @@ Select a module to open its settings in the **Property Panel** on the right. Rel
 The panel has two operating states:
 
 - **Module selected**: collapsible sections in this order: **Position & size**, **Style**, **Module settings** (the module's own options), then for plugins **Connection** and **Secrets**, then **Open a screen**, and finally **Visibility**, **Schedule**, and **Conditions**. A **Delete module** button sits at the bottom. The Background picker is hidden while a module is selected, so the panel stays focused on the module's own fields.
-- **No module selected**: the panel shows **Screen settings** (the screen's name and module count, then **In the wall's rotation now** or why it isn't on the wall right now, such as its schedule or the profile that is showing, then a rotation-duration override, and a schedule and conditions for the screen itself), followed by the Background picker for the current screen and **Background effects** (the shade and the picture adjustments, see the [Backgrounds guide](/docs/backgrounds#shading-a-background)). You can set rotation, screen schedules and conditions, and backgrounds without first dropping a module on the canvas.
+- **No module selected**: the panel shows **Screen settings** (the screen's name and module count, then **In the wall's rotation now** or why it isn't on the wall right now, such as its schedule or the profile that is showing, then **Rotation** with a rotation-duration override, **Art mode**, and a schedule and conditions for the screen itself), followed by the Background picker for the current screen and **Background effects** (the shade and the picture adjustments, see the [Backgrounds guide](/docs/backgrounds#shading-a-background)). You can set rotation, screen schedules and conditions, and backgrounds without first dropping a module on the canvas.
 
 The six full-screen modules (full-screen calendar, weather, news, chore chart, meal planner, and photo) always fill the whole screen, so they have no Position & size or Style sections at all. They sit in their own palette group, **Full-screen views**, and are framed on the canvas with a tinted border and their name.
 
@@ -145,7 +145,7 @@ Every module can be styled except the full-screen ones and Display Control, whic
 
 **Color**
 
-- **Background**: set the module's background (supports transparency via rgba)
+- **Background**: set the module's background colour. The **Color strength** slider under it makes the background see-through
 - **Border color**: the color of the outline set by Border width
 - **Text color**: set the text color
 

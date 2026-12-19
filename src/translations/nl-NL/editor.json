@@ -284,7 +284,7 @@
     "moduleCountPlural": "{count} modules",
     "durationLabel": "Hoe lang dit scherm te zien is",
     "secondsUnit": "seconden",
-    "stickyBadge": "Vast",
+    "stickyBadge": "Blijft",
     "stickyHint": "Zet dit op 0 om op dit scherm te blijven tot iemand erop tikt of de afstandsbediening gebruikt.",
     "rotationOffHint": "Automatisch wisselen staat uit voor dit display, dus elk scherm blijft staan tot iemand verder gaat.",
     "shortDurationWarning": "Korter dan {seconds} seconden en het scherm kan al wisselen voordat nieuws en weer klaar zijn met laden.",

@@ -24,7 +24,9 @@ vi.mock('@/lib/upgrade', () => ({
 }));
 
 import { NextRequest } from 'next/server';
-import { GET } from '../route';
+import * as route from '../route';
+
+const { GET } = route;
 
 type Emit = (event: { type: string; step?: string; [k: string]: unknown }) => void;
 
@@ -43,6 +45,18 @@ describe('GET /api/system/status', () => {
     expect(res.headers.get('Content-Type')).toBe('text/event-stream');
     expect(res.headers.get('Cache-Control')).toMatch(/no-cache/);
     expect(subscribeMock).toHaveBeenCalledOnce();
+  });
+
+  // Next answers a HEAD on a GET-only route by running GET and never reading
+  // the body, so every HEAD would leave a listener and a timer behind.
+  it('answers HEAD with the stream headers and no body, and subscribes to nothing', async () => {
+    expect(route).toHaveProperty('HEAD');
+    const head = (route as unknown as { HEAD: (req: NextRequest) => Promise<Response> }).HEAD;
+    const res = await head(new NextRequest('http://localhost/api/system/status', { method: 'HEAD' }));
+    expect(res.status).toBe(200);
+    expect(res.headers.get('Content-Type')).toBe('text/event-stream');
+    expect(res.body).toBeNull();
+    expect(subscribeMock).not.toHaveBeenCalled();
   });
 
   it('frames an emitted progress event as a named SSE event', async () => {

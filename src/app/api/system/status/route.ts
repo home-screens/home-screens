@@ -13,6 +13,19 @@ export const dynamic = 'force-dynamic';
  */
 const KEEPALIVE_MS = 15_000;
 
+const SSE_HEADERS = {
+  'Content-Type': 'text/event-stream',
+  'Cache-Control': 'no-cache, no-transform',
+  Connection: 'keep-alive',
+};
+
+/**
+ * Headers only. Without its own HEAD, Next answers one by running GET and
+ * never reading the body, so each HEAD would leave a listener and a keepalive
+ * timer behind for good (GHSA-88fg-wmqf-r2vf, fixed in Next 16.5.2).
+ */
+export const HEAD = withAuth(async () => new Response(null, { headers: SSE_HEADERS }), 'Failed to establish SSE connection');
+
 export const GET = withAuth(async () => {
   const encoder = new TextEncoder();
   let unsubscribe: (() => void) | null = null;
@@ -66,11 +79,5 @@ export const GET = withAuth(async () => {
     },
   });
 
-  return new Response(stream, {
-    headers: {
-      'Content-Type': 'text/event-stream',
-      'Cache-Control': 'no-cache, no-transform',
-      Connection: 'keep-alive',
-    },
-  });
+  return new Response(stream, { headers: SSE_HEADERS });
 }, 'Failed to establish SSE connection');

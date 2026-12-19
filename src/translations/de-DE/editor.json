@@ -284,7 +284,7 @@
     "moduleCountPlural": "{count} Module",
     "durationLabel": "Wie lange dieser Bildschirm zu sehen ist",
     "secondsUnit": "Sekunden",
-    "stickyBadge": "Fix",
+    "stickyBadge": "Bleibt",
     "stickyHint": "Stelle das auf 0, damit dieser Bildschirm bleibt, bis jemand ihn antippt oder die Fernbedienung benutzt.",
     "rotationOffHint": "Der automatische Wechsel ist für dieses Display aus, jeder Bildschirm bleibt also, bis jemand weiterschaltet.",
     "shortDurationWarning": "Unter {seconds} Sekunden wechselt der Bildschirm womöglich, bevor Nachrichten und Wetter fertig geladen sind.",

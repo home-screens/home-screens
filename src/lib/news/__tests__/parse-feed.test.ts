@@ -103,6 +103,45 @@ describe('parseFeed: RSS 2.0', () => {
     expect(feed.items[0].timestamp).toBe(Date.UTC(2026, 7, 24, 9));
   });
 
+  // German regional feeds write CET and CEST, which Date cannot read.
+  it.each([
+    ['Thu, 03 Dec 2026 19:48:31 CET', Date.UTC(2026, 11, 3, 18, 48, 31)],
+    ['Mon, 24 Aug 2026 11:00:00 CEST', Date.UTC(2026, 7, 24, 9)],
+    ['Mon, 24 Aug 2026 11:00:00 MESZ', Date.UTC(2026, 7, 24, 9)],
+    ['Thu, 03 Dec 2026 19:48:31 MEZ', Date.UTC(2026, 11, 3, 18, 48, 31)],
+    ['Mon, 24 Aug 2026 10:00:00 WEST', Date.UTC(2026, 7, 24, 9)],
+    ['Thu, 03 Dec 2026 11:00:00 EET', Date.UTC(2026, 11, 3, 9)],
+  ])('reads the European zone in %s', (pubDate, expected) => {
+    const feed = parseFeed(rss(`<item><title>Zone</title><pubDate>${pubDate}</pubDate></item>`));
+    expect(feed.items[0].timestamp).toBe(expected);
+  });
+
+  // UOL, a pt-BR preset, writes "Sex, 18 Dez 2026"; the day name is ignored
+  // by Date but the month is not.
+  it.each([
+    ['Sex, 18 Dez 2026 23:00:00 -0300', Date.UTC(2026, 11, 19, 2)],
+    ['Ter, 03 Fev 2026 08:00:00 -0300', Date.UTC(2026, 1, 3, 11)],
+    ['Sáb, 15 Ago 2026 12:00:00 -0300', Date.UTC(2026, 7, 15, 15)],
+    ['Qui, 01 Out 2026 12:00:00 -0300', Date.UTC(2026, 9, 1, 15)],
+    ['Di, 01 Okt 2026 12:00:00 +0200', Date.UTC(2026, 9, 1, 10)],
+    ['Mo, 02 Mär 2026 12:00:00 +0100', Date.UTC(2026, 2, 2, 11)],
+    ['ven., 01 mai 2026 12:00:00 +0200', Date.UTC(2026, 4, 1, 10)],
+    ['jeu., 23 juil. 2026 12:00:00 +0200', Date.UTC(2026, 6, 23, 10)],
+    ['mar, 15 dic 2026 12:00:00 +0100', Date.UTC(2026, 11, 15, 11)],
+    ['ma, 02 mrt 2026 12:00:00 +0100', Date.UTC(2026, 2, 2, 11)],
+    ['Sex, 18 Dez 2026 23:00:00 CET', Date.UTC(2026, 11, 18, 22)],
+  ])('reads the month name in %s', (pubDate, expected) => {
+    const feed = parseFeed(rss(`<item><title>Month</title><pubDate>${pubDate}</pubDate></item>`));
+    expect(feed.items[0].timestamp).toBe(expected);
+  });
+
+  it('still refuses a zone it cannot be sure of', () => {
+    // IST is India, Ireland or Israel; guessing would put the story hours off.
+    const feed = parseFeed(rss(`
+      <item><title>IST</title><pubDate>Mon, 24 Aug 2026 09:00:00 IST</pubDate></item>`));
+    expect(feed.items[0].timestamp).toBeNull();
+  });
+
   describe('image precedence', () => {
     it('media:content beats media:thumbnail, enclosure and the body image', () => {
       // media:thumbnail is by definition the small copy, so it loses to the

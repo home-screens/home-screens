@@ -22,6 +22,8 @@ Browse every plugin, with pictures and version notes, at [homescreens.dev/plugin
 
 **Show beta plugins** reveals early versions that are still being tested. **Install from URL…** takes a plugin someone shares with you as a link, and **Install from file…** takes one you have as a `.tgz` or `.tar.gz` file on your computer. Either way you see what the plugin is and what it can do; with a file, that comes before anything is installed.
 
+A plugin marked **Community** was made by someone in the community, and the Home Screens team has not checked it itself.
+
 ## Where a plugin's settings live
 
 Click one of the plugin's modules on a screen and its settings open on the right, the same as any module. Two extra blocks can appear there:

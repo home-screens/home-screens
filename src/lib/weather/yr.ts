@@ -1,5 +1,5 @@
 import type { HourlyWeather, ForecastDay, WeatherProvider } from './types';
-import { createProviderFetch, fetchWeatherJSON } from './fetch';
+import { fetchWithTimeout } from '@/lib/api-utils';
 import type { WeatherIconName } from './icons';
 import { FALLBACK_ICON } from './icons';
 import { celsiusToUnit, msToWindUnit } from './units';
@@ -130,6 +130,94 @@ export function symbolDescription(symbolCode: string | undefined): string {
     .replace(/^./, (c) => c.toUpperCase());
 }
 
+// ── MET Norway's request rules ───────────────────────────────────────
+// Their terms (revised 2026-11-05): never repeat a request before the Expires
+// header, ask again with If-Modified-Since, and slow down at once on a 429.
+// Locationforecast adds a minimum wait: 30 minutes inside the Nordic area,
+// 3 hours everywhere else. Every hub sends the same User-Agent, so one that
+// ignores this can get every Home Screens household throttled or blocked.
+// https://docs.api.met.no/doc/TermsOfService.html
+
+const NORDIC_MIN_WAIT_MS = 30 * 60_000;
+const WORLD_MIN_WAIT_MS = 3 * 60 * 60_000;
+const MAX_KEPT_PLACES = 64;
+
+/**
+ * The shortest wait before asking again about one place. The Nordic area is
+ * a tilted box on met.no's data model page; this box sits well inside it, and
+ * anywhere outside gets the longer wait, which is always allowed.
+ */
+function yrMinWaitMs(lat: number, lon: number): number {
+  return lat >= 55.5 && lat <= 70.5 && lon >= 5 && lon <= 25 ? NORDIC_MIN_WAIT_MS : WORLD_MIN_WAIT_MS;
+}
+
+interface KeptForecast {
+  /** Absent after a 429 that came before any answer. */
+  data?: YrResponse;
+  lastModified: string | null;
+  /** No request for this place before this time. */
+  notBefore: number;
+}
+
+/**
+ * One forecast per place, kept until met.no allows the next request. Hours
+ * and days asked for in one refresh share one request.
+ */
+class YrForecastStore {
+  private kept = new Map<string, KeptForecast>();
+  private inFlight = new Map<string, Promise<YrResponse>>();
+
+  get(key: string, url: string, minWaitMs: number, userAgent: string): Promise<YrResponse> {
+    const kept = this.kept.get(key);
+    if (kept && Date.now() < kept.notBefore) {
+      if (kept.data) return Promise.resolve(kept.data);
+      return Promise.reject(new Error('Yr.no API error 429: waiting before asking again'));
+    }
+    const existing = this.inFlight.get(key);
+    if (existing) return existing;
+    const promise = this.load(key, url, minWaitMs, userAgent, kept).finally(() => this.inFlight.delete(key));
+    this.inFlight.set(key, promise);
+    return promise;
+  }
+
+  private async load(key: string, url: string, minWaitMs: number, userAgent: string, kept?: KeptForecast): Promise<YrResponse> {
+    const headers: Record<string, string> = { 'User-Agent': userAgent };
+    if (kept?.data && kept.lastModified) headers['If-Modified-Since'] = kept.lastModified;
+    // No retries: a retry after a 429 is exactly what the terms forbid.
+    const res = await fetchWithTimeout(url, { headers, retries: 0 });
+    const expires = Date.parse(res.headers.get('Expires') ?? '');
+    const notBefore = Math.max(Date.now() + minWaitMs, Number.isNaN(expires) ? 0 : expires);
+
+    if (res.status === 304 && kept?.data) {
+      this.keep(key, { ...kept, notBefore });
+      return kept.data;
+    }
+    if (res.status === 429) {
+      this.keep(key, { data: kept?.data, lastModified: kept?.lastModified ?? null, notBefore });
+      if (kept?.data) return kept.data;
+    }
+    if (!res.ok) {
+      const body = await res.text();
+      throw new Error(`Yr.no API error ${res.status}: ${body}`);
+    }
+    const data = (await res.json()) as YrResponse;
+    this.keep(key, { data, lastModified: res.headers.get('Last-Modified'), notBefore });
+    return data;
+  }
+
+  private keep(key: string, entry: KeptForecast) {
+    this.kept.delete(key);
+    this.kept.set(key, entry);
+    if (this.kept.size > MAX_KEPT_PLACES) this.kept.delete(this.kept.keys().next().value as string);
+  }
+
+  /** Forget everything kept and in flight (tests). */
+  clear() {
+    this.kept.clear();
+    this.inFlight.clear();
+  }
+}
+
 // ── Yr.no provider ───────────────────────────────────────────────────
 
 /** @internal */
@@ -137,11 +225,8 @@ export class YrProvider implements WeatherProvider {
   // MET Norway requires an identifying User-Agent in their documented format
   // (`AppName/version contact-url`). Without one, requests get a 403.
   private static USER_AGENT = `home-screens/${pkg.version} github.com/home-screens/home-screens`;
-  // MET Norway asks clients to throttle to ≥10 minutes per location. The
-  // route-level cache covers most cases, but this guards against accidental
-  // hammering when the route cache is bypassed (cache busts, manual refresh).
-  // One refresh asks for hours and days together; they share the one request.
-  private static cache = createProviderFetch<YrResponse>({ ttlMs: 10 * 60 * 1000 });
+  // Kept per place until met.no allows the next request (see YrForecastStore).
+  private static cache = new YrForecastStore();
 
   // No API key needed
   constructor() {}
@@ -155,11 +240,12 @@ export class YrProvider implements WeatherProvider {
     // `complete` rather than `compact`: the compact feed stops at wind speed
     // and direction, and only the complete one carries wind_speed_of_gust.
     // Same structure, same terms, roughly twice the bytes per call.
-    return YrProvider.cache(key, () => fetchWeatherJSON<YrResponse>(
+    return YrProvider.cache.get(
+      key,
       `https://api.met.no/weatherapi/locationforecast/2.0/complete?lat=${latStr}&lon=${lonStr}`,
-      'Yr.no',
-      { headers: { 'User-Agent': YrProvider.USER_AGENT } },
-    ));
+      yrMinWaitMs(lat, lon),
+      YrProvider.USER_AGENT,
+    );
   }
 
   async getHourly(lat: number, lon: number, units: string): Promise<HourlyWeather[]> {

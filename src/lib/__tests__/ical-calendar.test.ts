@@ -1144,3 +1144,23 @@ describe('parseICSEvents: a changed day that is all day or timed unlike its seri
     expect(events.filter((e) => e.title === 'Soccer').map((e) => e.start)).toEqual(['2026-11-14', '2026-11-28']);
   });
 });
+
+describe('parseICSEvents: one repeating event too busy to expand', () => {
+  const source = { id: 'src', name: 'Club', color: '#000' };
+  const doc = (rule: string, start: string) => [
+    'BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//t//EN',
+    'BEGIN:VEVENT', 'UID:good', 'DTSTAMP:20260101T000000Z', 'DTSTART:20261210T100000Z', 'DTEND:20261210T110000Z', 'SUMMARY:Bake sale', 'END:VEVENT',
+    'BEGIN:VEVENT', 'UID:busy', 'DTSTAMP:20260101T000000Z', `DTSTART:${start}T100000Z`, `DTEND:${start}T100500Z`, `RRULE:${rule}`, 'SUMMARY:Pool sensor', 'END:VEVENT',
+    'END:VCALENDAR',
+  ].join('\r\n');
+  // The feed cache always reads 35 days back and 100 ahead.
+  const window = [new Date('2026-11-13T06:00:00Z'), new Date('2027-03-28T05:00:00Z')] as const;
+
+  it.each([
+    ['every 15 minutes', 'FREQ=MINUTELY;INTERVAL=15', '20261201'],
+    ['12,000 days from 1990', 'FREQ=DAILY;COUNT=12000', '19900101'],
+  ])('keeps the rest of the feed when one series repeats %s', (_label, rule, start) => {
+    const events = parseICSEvents(doc(rule, start), source, ...window, 'America/Chicago');
+    expect(events.map((e) => e.title)).toEqual(['Bake sale']);
+  });
+});

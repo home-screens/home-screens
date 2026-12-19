@@ -284,7 +284,7 @@
     "moduleCountPlural": "{count} modules",
     "durationLabel": "How long this screen shows",
     "secondsUnit": "seconds",
-    "stickyBadge": "Sticky",
+    "stickyBadge": "Stays",
     "stickyHint": "Set this to 0 to stay on this screen until someone taps it or uses the remote.",
     "rotationOffHint": "Automatic rotation is off for this display, so every screen stays up until someone moves it along.",
     "shortDurationWarning": "Shorter than {seconds} seconds and the screen may change before its news and weather finish loading.",

@@ -69,14 +69,23 @@ export function parseICSEvents(
     const vevent = component as VEvent;
 
     if (vevent.rrule) {
-      // Expand recurring event within the time window
-      const instances = ical.expandRecurringEvent(vevent, {
-        from,
-        to,
-        includeOverrides: true,
-        excludeExdates: true,
-        expandOngoing: true,
-      });
+      // Expand recurring event within the time window. The recurrence engine
+      // gives up past 10,000 steps (a rule every 15 minutes, or a long COUNT
+      // from decades ago), and that one series must not cost the rest of the
+      // feed.
+      let instances: ReturnType<typeof ical.expandRecurringEvent>;
+      try {
+        instances = ical.expandRecurringEvent(vevent, {
+          from,
+          to,
+          includeOverrides: true,
+          excludeExdates: true,
+          expandOngoing: true,
+        });
+      } catch (err) {
+        log.warn(`Skipped a repeating event in "${source.name}" (${source.id}) that could not be expanded: ${err instanceof Error ? err.message : String(err)}`);
+        continue;
+      }
       const onlyMonth = yearlyRuleStartMonth(vevent);
 
       for (const instance of instances) {

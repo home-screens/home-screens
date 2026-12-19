@@ -21,12 +21,13 @@ Every answer here starts with what to check in the editor or on the phone, then 
 - [The wall looks wrong in a TV's own browser](#the-wall-looks-wrong-in-a-tvs-own-browser)
 - [A module says Needs setup or Location not set](#a-module-says-needs-setup)
 - [A card says This card needs its plugin again](#a-card-says-this-card-needs-its-plugin-again)
+- [A card says This item could not be shown, or a plugin isn't working right now](#a-card-says-this-item-could-not-be-shown)
 - [Modules are not updating, or a card says Not updating since](#modules-not-updating)
 - [Weather is not loading](#weather-not-loading)
 - [The calendar is not syncing](#calendar-not-syncing)
 - [Settings says Needs attention](#settings-says-needs-attention)
 - [The picture is sideways or upside down](#the-picture-is-sideways-or-upside-down)
-- [The family remote says Waiting for display](#the-remote-says-waiting-for-display)
+- [The family remote says This wall hasn't connected yet, or Offline](#the-remote-says-this-wall-hasnt-connected-yet)
 - [The display shows a Wi-Fi icon](#display-shows-a-wi-fi-icon-at-the-bottom)
 - [The wall says Can't reach Home Screens](#the-wall-says-cant-reach-home-screens)
 - [The mouse cursor is showing on a touchscreen](#cursor-visible-on-touchscreen)
@@ -38,6 +39,7 @@ Every answer here starts with what to check in the editor or on the phone, then 
 - [Home Screens can't save anything](#home-screens-cant-save-anything)
 - [The automatic backup did not work](#the-automatic-backup-did-not-work)
 - [A backup won't restore](#a-backup-wont-restore)
+- [Someone or a list was removed by mistake](#someone-was-removed-by-mistake)
 - [I want to add a second display](#i-want-to-add-a-second-display)
 - [How do I update or roll back?](#how-do-i-update-or-roll-back)
 - [Getting a diagnostics bundle](#getting-a-diagnostics-bundle)
@@ -151,6 +153,13 @@ Some modules cannot show anything until they have one thing from you, and say so
 
 The card comes from a plugin that isn't running on this hub right now. Open **Plugins** in the editor and look on the **Installed** tab. If the plugin is under **Plugins to install again** (after restoring a backup), click the button next to it; its settings from the backup come back with it. If it is in the list but switched off, click the switch on its row to turn it back on. If it is not there at all, install it from **Browse**, or remove the card.
 
+## A card says This item could not be shown {% #a-card-says-this-item-could-not-be-shown %}
+
+The card ran into a problem it could not get past, and the rest of the screen carries on without it. When the card comes from a plugin, the wall names it: "Weather Buddy isn't working right now."
+
+1. **A plugin's card:** open **Plugins** in the editor and look on the **Updates** tab for a newer version of that plugin. If there is none and it keeps happening, remove the card or the plugin, and tell the plugin's author; a plugin often breaks when the service behind it changes.
+2. **One of Home Screens' own cards:** click **Restart Home Screens** under **Settings > System & updates** in the editor, which takes a few seconds. If the card still says it afterwards, [get a diagnostics bundle](#getting-a-diagnostics-bundle) and report it.
+
 ---
 
 ## Modules not updating
@@ -254,9 +263,9 @@ When it cannot reach the screen (no kiosk running for that user) it says the rot
 
 ---
 
-## The remote says Waiting for display
+## The remote says This wall hasn't connected yet {% #the-remote-says-this-wall-hasnt-connected-yet %}
 
-The phone can reach the Pi but the display has not checked in.
+The phone can reach Home Screens but the wall has not checked in. A wall that has never checked in reads **This wall hasn't connected yet**; one that did and then went quiet reads **Offline** with **Last seen** and how long ago.
 
 1. **Is the display on?** The wall itself may be off or asleep; the remote can wake a sleeping display, but not one that is unplugged.
 2. **Did the hub just restart?** Every display shows as waiting for a few seconds after an update or a restart. Give it a minute.
@@ -339,7 +348,7 @@ Someone typed the wrong [grown-up code](/docs/chores#what-kids-can-and-cannot-do
 ## Upgrade failed
 
 1. **Roll back.** **Settings > System & updates**, under **If an update caused trouble**, lists earlier versions. Pick the one you were on. Rolling back downloads that release again, so it needs an internet connection and takes about as long as an update. Your settings are saved before every update, so they come through intact.
-2. **Check the space.** **Settings > Status** shows storage. An update needs a little free space to download and unpack.
+2. **Check the space.** An update needs 400 MB free to download and unpack, and the update window says so when there is less: "There isn't enough room for the update." Remove some pictures or videos under **Settings > Pictures & videos**, then try again. **Settings > Status** shows how much room is left.
 3. **Try again.** A dropped connection during the download is the most common cause. **Check for updates** again.
 
 **If you are comfortable with a terminal**
@@ -387,7 +396,7 @@ On a Raspberry Pi, update Home Screens from **Settings > System & updates**, or 
 
 A red note in the editor and on every tab of the family remote means the hub can't keep changes right now. The note says why:
 
-- **Home Screens can't save anything right now because its storage is full.** Free some space, for example by deleting old backups under **Backups on this hub** on **Settings > Backups & data**, and it starts saving again by itself.
+- **Home Screens can't save anything right now because its storage is full.** Free some space and it starts saving again by itself. The quickest way is to remove pictures or videos under **Settings > Pictures & videos**; old backups under **Backups on this hub** on **Settings > Backups & data** are the next place to look.
 - **Home Screens can't save anything right now because it isn't allowed to write to its data folder.** Restart the device. If it keeps happening, the memory card may be wearing out. In Docker, see [Running in Docker](/docs/docker#when-something-is-wrong).
 
 ---
@@ -421,6 +430,12 @@ A restore from **Settings > Backups & data**, or from **Restore a backup** in th
 - **That file isn't a Home Screens backup.** Pick a file made with **Save a backup**, with **Back up everything** on the phone, or one from **Backups on this hub**. A file from **Share layout** is not a backup: bring it in with **Import layout** instead.
 - **There isn't enough room on Home Screens for this backup** (or for the pictures in it). The hub's memory card is nearly full. Free some space, for example by removing old backups from **Backups on this hub**, or restore a backup made without pictures.
 - **Couldn't reach Home Screens.** Check that the hub is switched on and connected, then try again.
+
+## Someone or a list was removed by mistake {% #someone-was-removed-by-mistake %}
+
+Home Screens saves a backup just before a person or a group is removed from the family or a list is deleted, whether or not automatic backups are on. Open **Settings > Backups & data** in the editor, find the backup marked **Before a removal** under **Backups on this hub**, and restore it. Anything added or changed after that backup was saved goes back to how it was then, so do it soon. See [Automatic backups](/docs/configuration#automatic-backups).
+
+---
 
 ## I want to add a second display
 
