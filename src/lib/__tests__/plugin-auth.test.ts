@@ -632,6 +632,156 @@ describe('plugin-auth client_credentials flow', () => {
   });
 });
 
+const PASSWORD_MANIFEST = {
+  secrets: [
+    { key: 'user', label: 'Username', required: true },
+    { key: 'pass', label: 'Password', required: true },
+  ],
+  allowedDomains: ['api.example.com'],
+  auth: {
+    type: 'oauth2',
+    flow: 'password',
+    tokenUrl: 'https://api.example.com/oauth/token',
+    scopes: ['openid'],
+    tokenPlacement: 'header',
+    tokenTargetDomains: ['api.example.com'],
+    secrets: { username: 'user', password: 'pass' },
+  },
+};
+
+const JSON_LOGIN_MANIFEST = {
+  ...PASSWORD_MANIFEST,
+  auth: {
+    ...PASSWORD_MANIFEST.auth,
+    scopes: [],
+    tokenRequestFormat: 'json',
+    passwordFields: { username: 'userName' },
+    tokenResponseTransform: { accessTokenPath: 'accessToken', expiresInPath: 'expiresIn' },
+  },
+};
+
+/** The fields of the form or JSON body the mocked fetch was called with. */
+function sentBody(fetchMock: ReturnType<typeof vi.fn>, call = 0): Record<string, string> {
+  const body = fetchMock.mock.calls[call][1].body;
+  return typeof body === 'string' ? JSON.parse(body) : Object.fromEntries(body as URLSearchParams);
+}
+
+describe('plugin-auth password flow', () => {
+  it('signs in with the saved username and password as a password grant, with no client', async () => {
+    await seedManifest('p1', PASSWORD_MANIFEST);
+    await seedSecret('p1', { user: 'me@example.com', pass: 'hunter2' });
+    const fetchMock = vi.fn().mockResolvedValue(jsonResponse({ access_token: 'PW', expires_in: 3600 }));
+    vi.stubGlobal('fetch', fetchMock);
+    const { runPasswordFlow, loadPluginTokens } = await import('../plugin-auth');
+    await runPasswordFlow('p1', PASSWORD_MANIFEST.auth as never);
+
+    expect((await loadPluginTokens('p1'))?.access_token).toBe('PW');
+    expect(fetchMock.mock.calls[0][0]).toBe('https://api.example.com/oauth/token');
+    expect(sentBody(fetchMock)).toEqual({ grant_type: 'password', username: 'me@example.com', password: 'hunter2', scope: 'openid' });
+    expect(fetchMock.mock.calls[0][1].headers.Authorization).toBeUndefined();
+  });
+
+  it('sends a JSON login with only the named fields and keeps no refresh token', async () => {
+    await seedManifest('p1', JSON_LOGIN_MANIFEST);
+    await seedSecret('p1', { user: 'me@example.com', pass: 'hunter2' });
+    const fetchMock = vi.fn().mockResolvedValue(jsonResponse({ accessToken: 'JT', refreshToken: 'x', refresh_token: 'y', expiresIn: 600 }));
+    vi.stubGlobal('fetch', fetchMock);
+    const { runPasswordFlow, loadPluginTokens } = await import('../plugin-auth');
+    await runPasswordFlow('p1', JSON_LOGIN_MANIFEST.auth as never);
+
+    expect(fetchMock.mock.calls[0][1].headers['Content-Type']).toBe('application/json');
+    expect(sentBody(fetchMock)).toEqual({ userName: 'me@example.com', password: 'hunter2' });
+    const stored = await loadPluginTokens('p1');
+    expect(stored?.access_token).toBe('JT');
+    expect(stored?.refresh_token).toBeUndefined();
+  });
+
+  it('asks for the keys when the username or password is not saved', async () => {
+    await seedManifest('p1', PASSWORD_MANIFEST);
+    await seedSecret('p1', { user: 'me@example.com' });
+    const fetchMock = vi.fn();
+    vi.stubGlobal('fetch', fetchMock);
+    const { runPasswordFlow, PluginKeysMissingError } = await import('../plugin-auth');
+    await expect(runPasswordFlow('p1', PASSWORD_MANIFEST.auth as never)).rejects.toBeInstanceOf(PluginKeysMissingError);
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it('logs in again when the token expires and there is no refresh token', async () => {
+    await seedManifest('p1', PASSWORD_MANIFEST);
+    await seedSecret('p1', { user: 'me@example.com', pass: 'hunter2' });
+    const { savePluginTokens, getValidAccessToken } = await import('../plugin-auth');
+    await savePluginTokens('p1', { access_token: 'old', token_type: 'Bearer', expiry_date: Date.now() - 1000 });
+    const fetchMock = vi.fn().mockResolvedValue(jsonResponse({ access_token: 'again', expires_in: 3600 }));
+    vi.stubGlobal('fetch', fetchMock);
+
+    expect(await getValidAccessToken('p1')).toBe('again');
+    expect(sentBody(fetchMock).grant_type).toBe('password');
+  });
+
+  it('renews with its refresh token first, and logs in again when that is turned down', async () => {
+    await seedManifest('p1', PASSWORD_MANIFEST);
+    await seedSecret('p1', { user: 'me@example.com', pass: 'hunter2' });
+    const { savePluginTokens, getValidAccessToken, loadPluginTokens } = await import('../plugin-auth');
+    await savePluginTokens('p1', { access_token: 'old', refresh_token: 'rt', token_type: 'Bearer', expiry_date: Date.now() - 1000 });
+    const fetchMock = vi.fn()
+      .mockResolvedValueOnce(jsonResponse({ error: 'invalid_grant' }, { status: 400 }))
+      .mockResolvedValueOnce(jsonResponse({ access_token: 'again', refresh_token: 'rt2', expires_in: 3600 }));
+    vi.stubGlobal('fetch', fetchMock);
+
+    expect(await getValidAccessToken('p1')).toBe('again');
+    expect(sentBody(fetchMock, 0)).toEqual({ grant_type: 'refresh_token', refresh_token: 'rt' });
+    expect(sentBody(fetchMock, 1).grant_type).toBe('password');
+    expect((await loadPluginTokens('p1'))?.refresh_token).toBe('rt2');
+  });
+
+  it.each([
+    ['an OAuth refusal', { error: 'invalid_grant' }, 400],
+    ['a plain 401', { message: 'Wrong password' }, 401],
+  ])('forgets the sign-in after %s, so the same password is not sent again', async (_, body, status) => {
+    await seedManifest('p1', PASSWORD_MANIFEST);
+    await seedSecret('p1', { user: 'me@example.com', pass: 'changed-elsewhere' });
+    const { savePluginTokens, getValidAccessToken, loadPluginTokens } = await import('../plugin-auth');
+    await savePluginTokens('p1', { access_token: 'old', token_type: 'Bearer', expiry_date: Date.now() - 1000 });
+    const fetchMock = vi.fn(async () => jsonResponse(body, { status }));
+    vi.stubGlobal('fetch', fetchMock);
+
+    expect(await getValidAccessToken('p1')).toBeNull();
+    expect(await loadPluginTokens('p1')).toBeNull();
+    expect(await getValidAccessToken('p1')).toBeNull();
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
+
+  it('keeps the sign-in when the service is down', async () => {
+    await seedManifest('p1', PASSWORD_MANIFEST);
+    await seedSecret('p1', { user: 'me@example.com', pass: 'hunter2' });
+    const { savePluginTokens, getValidAccessToken, loadPluginTokens } = await import('../plugin-auth');
+    const { TokenRenewalUnavailableError } = await import('../oauth-token-store');
+    await savePluginTokens('p1', { access_token: 'old', token_type: 'Bearer', expiry_date: Date.now() - 1000 });
+    vi.stubGlobal('fetch', vi.fn(async () => outage(503, { error: 'temporarily_unavailable' })));
+
+    await expect(getValidAccessToken('p1')).rejects.toBeInstanceOf(TokenRenewalUnavailableError);
+    expect((await loadPluginTokens('p1'))?.access_token).toBe('old');
+  });
+});
+
+describe('plugin-auth refresh request', () => {
+  it('repeats extraTokenParams on a refresh and stays a refresh', async () => {
+    const manifest = {
+      ...OAUTH_MANIFEST,
+      auth: { ...OAUTH_MANIFEST.auth, extraTokenParams: { action: 'requesttoken', grant_type: 'authorization_code' } },
+    };
+    await seedManifest('p1', manifest);
+    await seedSecret('p1', 'client_id', 'cid');
+    const { savePluginTokens, getValidAccessToken } = await import('../plugin-auth');
+    await savePluginTokens('p1', { access_token: 'stale', refresh_token: 'rt', token_type: 'Bearer', expiry_date: Date.now() - 1000 });
+    const fetchMock = vi.fn().mockResolvedValue(jsonResponse({ access_token: 'renewed', expires_in: 3600 }));
+    vi.stubGlobal('fetch', fetchMock);
+
+    expect(await getValidAccessToken('p1')).toBe('renewed');
+    expect(sentBody(fetchMock)).toEqual({ action: 'requesttoken', grant_type: 'refresh_token', refresh_token: 'rt', client_id: 'cid' });
+  });
+});
+
 describe('plugin-auth disconnect', () => {
   it('revokes at the provider (with revokeUrl) then clears local state', async () => {
     await seedManifest('p1', {
@@ -677,5 +827,14 @@ describe('plugin-auth tokenInjectionSpec', () => {
       ['api.example.com', 'cdn.example.com'],
     );
     expect(spec).toEqual({ targetDomains: ['api.example.com'], placement: 'query', paramName: 'token' });
+  });
+
+  it('carries a declared header name and prefix', async () => {
+    const { tokenInjectionSpec } = await import('../plugin-auth');
+    const spec = tokenInjectionSpec(
+      { ...OAUTH_MANIFEST.auth, tokenHeaderName: 'X-Auth-Token', tokenPrefix: '' } as never,
+      ['api.example.com'],
+    );
+    expect(spec).toEqual({ targetDomains: ['api.example.com'], placement: 'header', headerName: 'X-Auth-Token', prefix: '' });
   });
 });

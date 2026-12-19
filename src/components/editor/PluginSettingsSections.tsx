@@ -9,13 +9,15 @@ import type { PluginAuth, PluginManifest } from '@/types/plugins';
 
 /**
  * The secret keys the OAuth connection itself needs: its client id and, when
- * the provider issues one, its client secret. They render beside the connect
- * button rather than in the general secrets list. Garmin signs in with a
+ * the provider issues one, its client secret, and for a password sign-in the
+ * username and password. They render beside the connect button rather than
+ * in the general secrets list. Garmin signs in with a
  * typed password and declares none.
  */
 function getAuthSecretKeys(auth: PluginAuth | undefined): string[] {
   if (auth?.type !== 'oauth2') return [];
-  return [auth.secrets.clientId, auth.secrets.clientSecret].filter((k): k is string => Boolean(k));
+  return [auth.secrets.clientId, auth.secrets.clientSecret, auth.secrets.username, auth.secrets.password]
+    .filter((k): k is string => Boolean(k));
 }
 
 /**

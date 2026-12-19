@@ -187,6 +187,76 @@ describe('validateManifest', () => {
       expect(validateManifest(m)).toBeNull();
     });
 
+    describe('password flow', () => {
+      const passwordManifest = {
+        ...validManifest,
+        secrets: [
+          { key: 'user', label: 'Username', required: true },
+          { key: 'pass', label: 'Password', required: true },
+        ],
+        allowedDomains: ['api.example.com'],
+        auth: {
+          type: 'oauth2',
+          flow: 'password',
+          tokenUrl: 'https://api.example.com/oauth/token',
+          scopes: [],
+          tokenPlacement: 'header',
+          tokenTargetDomains: ['api.example.com'],
+          secrets: { username: 'user', password: 'pass' },
+        },
+      };
+      const withAuth = (over: Record<string, unknown>) => ({ ...passwordManifest, auth: { ...passwordManifest.auth, ...over } });
+
+      it('accepts a username and password sign-in with no client, no scopes and no authorizationUrl', () => {
+        expect(validateManifest(passwordManifest)).toBeNull();
+      });
+
+      it('accepts a JSON login with its own field names and token header', () => {
+        expect(validateManifest(withAuth({
+          tokenRequestFormat: 'json',
+          passwordFields: { username: 'userName' },
+          tokenHeaderName: 'X-Auth-Token',
+          tokenPrefix: '',
+        }))).toBeNull();
+      });
+
+      it('needs both keys to be declared secrets', () => {
+        expect(validateManifest(withAuth({ secrets: { username: 'user' } }))).toContain('"auth.secrets.password"');
+        expect(validateManifest(withAuth({ secrets: { username: 'user', password: 'nope' } }))).toContain('"auth.secrets.password"');
+      });
+
+      it('still checks a client id when one is named', () => {
+        expect(validateManifest(withAuth({ secrets: { username: 'user', password: 'pass', clientId: 'nope' } })))
+          .toContain('"auth.secrets.clientId"');
+      });
+
+      it('rejects field names that are not plain', () => {
+        expect(validateManifest(withAuth({ passwordFields: { username: 'a b' } }))).toContain('"auth.passwordFields.username"');
+      });
+    });
+
+    it('keeps the password-only fields out of the other flows', () => {
+      const over = (extra: Record<string, unknown>) => ({ ...oauthManifest, auth: { ...oauthManifest.auth, ...extra } });
+      expect(validateManifest(over({ tokenRequestFormat: 'json' }))).toContain('only applies to the "password" flow');
+      expect(validateManifest(over({ passwordFields: {} }))).toContain('only applies to the "password" flow');
+      expect(validateManifest(over({ secrets: { ...oauthManifest.auth.secrets, username: 'client_id' } })))
+        .toContain('only applies to the "password" flow');
+      expect(validateManifest(over({ scopes: [] }))).toContain('"auth.scopes" must be a non-empty array');
+    });
+
+    it.each([
+      ['a reserved header', { tokenHeaderName: 'Host' }, '"auth.tokenHeaderName"'],
+      ['a header name with a space', { tokenHeaderName: 'X Token' }, '"auth.tokenHeaderName"'],
+      ['a prefix with a line break', { tokenPrefix: 'Bearer\r\nX-Evil: 1' }, '"auth.tokenPrefix"'],
+      ['a header name on query placement', { tokenPlacement: 'query', tokenParamName: 't', tokenHeaderName: 'X-Token' }, 'only applies when'],
+    ])('rejects %s for the token', (_, extra, message) => {
+      expect(validateManifest({ ...oauthManifest, auth: { ...oauthManifest.auth, ...extra } })).toContain(message);
+    });
+
+    it('accepts a custom token header and word', () => {
+      expect(validateManifest({ ...oauthManifest, auth: { ...oauthManifest.auth, tokenHeaderName: 'X-Auth-Token', tokenPrefix: 'Token' } })).toBeNull();
+    });
+
     it('rejects authorization_code / device_code missing an authorizationUrl', () => {
       const m = { ...oauthManifest, auth: { ...oauthManifest.auth, authorizationUrl: undefined } };
       expect(validateManifest(m)).toContain('"auth.authorizationUrl"');

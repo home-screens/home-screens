@@ -254,7 +254,26 @@ describe('resolveInjections', () => {
     });
   });
 
+  it('builds one HTTP Basic header from a username and password', async () => {
+    const result = await resolveInjections('p', {
+      url: 'https://api.example.com/x',
+      headers: { authorization: 'the plugin set this', Accept: 'application/json' },
+      secretInjections: { basic: { username: 'admin', password: '{{api_key}}' } },
+    });
+    expect(result).toEqual({
+      ok: true,
+      url: 'https://api.example.com/x',
+      headers: { Accept: 'application/json', Authorization: `Basic ${Buffer.from('admin:KEY').toString('base64')}` },
+      secretHeaderNames: ['Authorization'],
+      secretInQuery: false,
+    });
+  });
+
   it('names a key that is not saved instead of throwing', async () => {
+    expect(await resolveInjections('p', {
+      url: 'https://api.example.com/x',
+      secretInjections: { basic: { username: '{{user}}', password: '{{api_key}}' } },
+    })).toEqual({ ok: false, missingKey: 'user' });
     for (const secretInjections of [{ header: { Authorization: 'Bearer {{ha_token}}' } }, { query: { token: '{{ha_token}}' } }]) {
       expect(await resolveInjections('p', { url: 'https://api.example.com/x', secretInjections })).toEqual({ ok: false, missingKey: 'ha_token' });
     }

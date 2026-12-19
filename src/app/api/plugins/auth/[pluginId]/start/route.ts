@@ -7,6 +7,7 @@ import {
   startAuthorizationCodeFlow,
   startDeviceFlow,
   runClientCredentialsFlow,
+  runPasswordFlow,
   savePluginTokens,
   savePendingAuth,
   PluginKeysMissingError,
@@ -28,7 +29,7 @@ interface StartBody {
  *   - garmin: `{ email, password }` body → `{ status: 'connected' | 'mfa_required' }`
  *   - oauth2 authorization_code → `{ authUrl, redirectUri }` (open in a popup)
  *   - oauth2 device_code → `{ userCode, verificationUrl, expiresIn, interval }`
- *   - oauth2 client_credentials → `{ status: 'connected' }`
+ *   - oauth2 client_credentials or password → `{ status: 'connected' }`
  */
 export const POST = withAuth<RouteContext>(async (request, ctx) => {
   const { pluginId } = await ctx.params;
@@ -72,8 +73,9 @@ export const POST = withAuth<RouteContext>(async (request, ctx) => {
       const start = await startDeviceFlow(pluginId, auth);
       return NextResponse.json(start);
     }
-    // client_credentials: no user interaction beyond configured secrets
-    await runClientCredentialsFlow(pluginId, auth);
+    // client_credentials and password: no user interaction beyond configured secrets
+    if (auth.flow === 'password') await runPasswordFlow(pluginId, auth);
+    else await runClientCredentialsFlow(pluginId, auth);
     audit({ action: 'plugin_auth_complete', pluginId });
     return NextResponse.json({ status: 'connected' });
   } catch (err) {

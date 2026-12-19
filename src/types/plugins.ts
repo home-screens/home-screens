@@ -159,20 +159,27 @@ export interface GarminAuth {
   type: 'garmin';
 }
 
-/** Declarative OAuth2 configuration covering the three standard grant flows. */
+/**
+ * Declarative OAuth2 configuration: the three standard grant flows, plus
+ * `password` for services that sign in with a username and password from
+ * the plugin's saved keys (the OAuth2 password grant, or with
+ * `tokenRequestFormat: 'json'` a plain JSON login that answers with a token).
+ */
 export interface OAuth2Auth {
   type: 'oauth2';
-  flow: 'authorization_code' | 'device_code' | 'client_credentials';
+  flow: 'authorization_code' | 'device_code' | 'client_credentials' | 'password';
   authorizationUrl?: string;       // required for authorization_code and device_code
   tokenUrl: string;
   revokeUrl?: string;
   revokeTokenType?: 'access_token' | 'refresh_token'; // default 'access_token'
-  scopes: string[];
+  scopes: string[];                // may be empty for the password flow only
   scopeSeparator?: string;         // default ' '
   pkce?: boolean;                  // default true for authorization_code
   clientAuthentication?: 'body' | 'header' | 'none'; // default 'body'
   tokenPlacement: 'header' | 'query';
   tokenParamName?: string;         // required for query placement
+  tokenHeaderName?: string;        // header placement: default "Authorization"
+  tokenPrefix?: string;            // header placement: word before the token, default "Bearer"; "" sends the token alone
   tokenTargetDomains: string[];    // required, non-empty subset of allowedDomains that receive the token
   extraAuthParams?: Record<string, string>;
   extraTokenParams?: Record<string, string>;
@@ -183,9 +190,21 @@ export interface OAuth2Auth {
     expiresInPath?: string;        // default "expires_in"
     expiresInUnit?: 'seconds' | 'milliseconds'; // default 'seconds'
   };
+  /**
+   * Password flow only. `form` (default) is the OAuth2 password grant.
+   * `json` posts a JSON object holding only the username, the password,
+   * the client id when one is declared and `extraTokenParams`, for login
+   * endpoints that are not OAuth2; such a sign-in is renewed by logging in
+   * again, never with a refresh token.
+   */
+  tokenRequestFormat?: 'form' | 'json';
+  /** Password flow only: the request's field names, default "username" and "password". */
+  passwordFields?: { username?: string; password?: string };
   secrets: {
-    clientId: string;              // key name in plugin secrets[]
+    clientId?: string;             // key name in plugin secrets[]; required for every flow but password
     clientSecret?: string;         // optional for public PKCE clients
+    username?: string;             // password flow: required
+    password?: string;             // password flow: required
   };
 }
 

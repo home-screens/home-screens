@@ -105,6 +105,22 @@ describe('plugin proxy: auth token injection', () => {
     expect(upstreamCall().headers.Authorization).toBe('Bearer GTOK');
   });
 
+  it('sends the token under the header name and word the plugin declares', async () => {
+    await seedPlugin('h', {
+      auth: { ...OAUTH_HEADER_AUTH, tokenHeaderName: 'X-Auth-Token', tokenPrefix: '' },
+      allowedDomains: ['api.example.com'],
+    });
+    const { savePluginTokens } = await import('@/lib/plugin-auth');
+    await savePluginTokens('h', { access_token: 'HTOK', token_type: 'Bearer', expiry_date: Date.now() + 3600_000 });
+
+    const { POST } = await import('../route');
+    await POST(proxyReq('h', { url: 'https://api.example.com/x', headers: { 'x-auth-token': 'from the page' } }), ctx('h'));
+    const arg = mocks.followRedirects.mock.calls[0][0];
+    expect(arg.headers).toEqual({ 'X-Auth-Token': 'HTOK' });
+    // Dropped with the token when a redirect leaves the site.
+    expect(arg.injectedHeaders).toEqual(['X-Auth-Token']);
+  });
+
   it('does NOT attach the token to a non-target allowed domain', async () => {
     // The bearer must never leak to an allowed-but-untargeted host (e.g. a CDN).
     await seedPlugin('o', { auth: OAUTH_HEADER_AUTH, allowedDomains: ['api.example.com', 'cdn.example.com'] });

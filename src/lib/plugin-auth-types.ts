@@ -36,4 +36,8 @@ export interface TokenInjectionSpec {
   placement: 'header' | 'query';
   /** Query-param name for `placement: 'query'`. */
   paramName?: string;
+  /** Header for `placement: 'header'`; absent means `Authorization`. */
+  headerName?: string;
+  /** Word before the token in that header; absent means `Bearer`, empty sends the token alone. */
+  prefix?: string;
 }

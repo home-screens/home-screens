@@ -16,10 +16,29 @@ export async function postOAuthForm(
   headers: Record<string, string> = {},
   timeout?: number,
 ): Promise<{ ok: boolean; status: number; data: Record<string, unknown> }> {
+  return postTokenRequest(url, params, headers, 'form', timeout);
+}
+
+/**
+ * The same request with the fields sent as a form or as a JSON object: a
+ * plugin's password sign-in may be a plain JSON login and not an OAuth form.
+ * The answer is read the same way either way.
+ */
+export async function postTokenRequest(
+  url: string,
+  params: Record<string, string>,
+  headers: Record<string, string>,
+  format: 'form' | 'json',
+  timeout?: number,
+): Promise<{ ok: boolean; status: number; data: Record<string, unknown> }> {
   const res = await fetchWithTimeout(url, {
     method: 'POST',
-    headers: { 'Content-Type': 'application/x-www-form-urlencoded', Accept: 'application/json', ...headers },
-    body: new URLSearchParams(params),
+    headers: {
+      'Content-Type': format === 'json' ? 'application/json' : 'application/x-www-form-urlencoded',
+      Accept: 'application/json',
+      ...headers,
+    },
+    body: format === 'json' ? JSON.stringify(params) : new URLSearchParams(params),
     ...(timeout !== undefined ? { timeout } : {}),
   });
   const text = await res.text();

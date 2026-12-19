@@ -23,7 +23,7 @@ import { createJsonStore } from '@/lib/json-store';
 import { sanitizePluginId, getPluginManifest } from '@/lib/plugin-utils';
 import { getPluginSecret } from '@/lib/plugin-secrets';
 import { readAuthState } from '@/lib/auth';
-import { postOAuthForm, requestDeviceCodeGrant } from '@/lib/oauth-form-post';
+import { postOAuthForm, postTokenRequest, requestDeviceCodeGrant } from '@/lib/oauth-form-post';
 import { audit } from '@/lib/audit';
 import { signPayload, verifySignedPayload } from '@/lib/signed-payload';
 import { requestOrigin } from '@/lib/client-ip';
@@ -265,7 +265,7 @@ async function getOAuthClientCredentials(
   pluginId: string,
   auth: OAuth2Auth,
 ): Promise<{ clientId: string; clientSecret: string | null }> {
-  const clientId = await getPluginSecret(pluginId, auth.secrets.clientId);
+  const clientId = auth.secrets.clientId ? await getPluginSecret(pluginId, auth.secrets.clientId) : null;
   if (!clientId) throw new PluginKeysMissingError();
   const clientSecret = auth.secrets.clientSecret
     ? await getPluginSecret(pluginId, auth.secrets.clientSecret)
@@ -554,6 +554,87 @@ async function mintClientCredentials(pluginId: string, auth: OAuth2Auth): Promis
   return parseTokenResponse(auth, result.data);
 }
 
+/* ─── Password flow ──────────────────────────── */
+
+/**
+ * The token endpoint turned a username and password down. Beyond the OAuth
+ * refusals, a plain 400, 401 or 403 counts: login endpoints that are not
+ * OAuth answer a wrong password that way, and trying the same password
+ * again on every poll is how an account gets locked.
+ */
+function isRefusedLogin(result: { status: number; data: Record<string, unknown> }): boolean {
+  return isRefusedGrant(result.data) || result.status === 400 || result.status === 401 || result.status === 403;
+}
+
+/** Whether a password sign-in is renewed by logging in again and never by a refresh token. */
+function renewsByLogin(auth: OAuth2Auth): boolean {
+  return auth.flow === 'password' && auth.tokenRequestFormat === 'json';
+}
+
+export async function runPasswordFlow(pluginId: string, auth: OAuth2Auth): Promise<void> {
+  await savePluginTokens(pluginId, await mintPasswordGrant(pluginId, auth));
+}
+
+/** One sign-in with the saved username and password; the caller decides whether to save. */
+async function mintPasswordGrant(pluginId: string, auth: OAuth2Auth): Promise<PluginTokens> {
+  const username = auth.secrets.username ? await getPluginSecret(pluginId, auth.secrets.username) : null;
+  const password = auth.secrets.password ? await getPluginSecret(pluginId, auth.secrets.password) : null;
+  if (!username || !password) throw new PluginKeysMissingError();
+
+  const json = auth.tokenRequestFormat === 'json';
+  const scope = auth.scopes.join(auth.scopeSeparator ?? ' ');
+  const params: Record<string, string> = {
+    ...(json ? {} : { grant_type: 'password' }),
+    [auth.passwordFields?.username ?? 'username']: username,
+    [auth.passwordFields?.password ?? 'password']: password,
+    ...(!json && scope ? { scope } : {}),
+    ...auth.extraTokenParams,
+  };
+  const headers: Record<string, string> = {};
+  // A client id is optional here: many password sign-ins have no app to name.
+  const clientId = auth.secrets.clientId ? await getPluginSecret(pluginId, auth.secrets.clientId) : null;
+  if (clientId) {
+    const clientSecret = auth.secrets.clientSecret ? await getPluginSecret(pluginId, auth.secrets.clientSecret) : null;
+    applyClientAuth(auth, clientId, clientSecret, params, headers);
+  }
+
+  const result = await postTokenRequest(auth.tokenUrl, params, headers, json ? 'json' : 'form');
+  if (!result.ok) {
+    const failure = tokenEndpointFailure(result, 'Could not sign in');
+    throw isRefusedLogin(result) ? new TokenRenewalRefusedError(failure.message) : failure;
+  }
+  const tokens = parseTokenResponse(auth, result.data);
+  // A JSON login renews by logging in again; a refresh token it happens to
+  // answer with has its own endpoint the hub does not know.
+  return renewsByLogin(auth) ? { ...tokens, refresh_token: undefined } : tokens;
+}
+
+/**
+ * Renew a password sign-in: with its refresh token when it has one, and by
+ * logging in again otherwise or when the refresh token is turned down. A
+ * login the service turns down forgets the sign-in, so the next poll does
+ * not send the same wrong password again; the household presses Connect
+ * once the saved keys are right.
+ */
+async function renewPasswordGrant(pluginId: string, auth: OAuth2Auth, tokens: PluginTokens): Promise<PluginTokens> {
+  if (tokens.refresh_token) {
+    try {
+      return await refreshWithToken(pluginId, auth, tokens);
+    } catch (err) {
+      if (!(err instanceof TokenRenewalRefusedError)) throw err;
+    }
+  }
+  try {
+    return await mintPasswordGrant(pluginId, auth);
+  } catch (err) {
+    if (err instanceof PluginKeysMissingError) {
+      throw new TokenRenewalRefusedError(err.message);
+    }
+    if (err instanceof TokenRenewalRefusedError) await deletePluginTokens(pluginId);
+    throw err;
+  }
+}
+
 /**
  * A token endpoint's refusal as the error to throw: one no retry will fix
  * when the provider turned the grant or the app down, a plain one (an
@@ -595,6 +676,8 @@ export function tokenInjectionSpec(auth: PluginAuth, allowedDomains: string[]): 
     targetDomains: auth.tokenTargetDomains,
     placement: auth.tokenPlacement,
     paramName: auth.tokenParamName,
+    headerName: auth.tokenHeaderName,
+    prefix: auth.tokenPrefix,
   };
 }
 
@@ -615,25 +698,37 @@ async function renewPluginTokens(pluginId: string, auth: PluginAuth, tokens: Plu
     // credential away, and throws plainly when Garmin is down or unreachable.
     return refreshGarminTokens(tokens);
   }
+  if (auth.flow === 'password') return renewPasswordGrant(pluginId, auth, tokens);
   if (!tokens.refresh_token) {
     // Only client_credentials grants reach here without a refresh token
     // (see `renewable` below): there are none in that flow, so mint anew.
     return mintClientCredentials(pluginId, auth);
   }
-  let clientId: string;
-  let clientSecret: string | null;
-  try {
-    ({ clientId, clientSecret } = await getOAuthClientCredentials(pluginId, auth));
-  } catch (err) {
-    // The credentials to renew with are gone: a setup problem, not an outage.
-    throw new TokenRenewalRefusedError(err instanceof Error ? err.message : String(err));
+  return refreshWithToken(pluginId, auth, tokens);
+}
+
+/** One refresh_token round trip. */
+async function refreshWithToken(pluginId: string, auth: OAuth2Auth, tokens: PluginTokens): Promise<PluginTokens> {
+  let clientId: string | null = null;
+  let clientSecret: string | null = null;
+  // A password sign-in may have no app to name; every other flow has one.
+  if (auth.flow !== 'password' || auth.secrets.clientId) {
+    try {
+      ({ clientId, clientSecret } = await getOAuthClientCredentials(pluginId, auth));
+    } catch (err) {
+      // The credentials to renew with are gone: a setup problem, not an outage.
+      throw new TokenRenewalRefusedError(err instanceof Error ? err.message : String(err));
+    }
   }
   const params: Record<string, string> = {
+    // A provider that wants a fixed extra field on its token URL wants it on
+    // a refresh too. Spread first: a refresh is always a refresh.
+    ...auth.extraTokenParams,
     grant_type: 'refresh_token',
-    refresh_token: tokens.refresh_token,
+    refresh_token: tokens.refresh_token!,
   };
   const headers: Record<string, string> = {};
-  applyClientAuth(auth, clientId, clientSecret, params, headers);
+  if (clientId) applyClientAuth(auth, clientId, clientSecret, params, headers);
 
   const result = await postOAuthForm(auth.tokenUrl, params, headers);
   if (!result.ok) throw tokenEndpointFailure(result, 'Token refresh failed');
@@ -664,9 +759,11 @@ export async function getValidAccessToken(
     load: () => loadPluginTokens(pluginId),
     save: (tokens) => savePluginTokens(pluginId, tokens),
     generation: () => tokenGeneration(pluginId),
-    // Garmin re-mints from its stored credential and client_credentials
-    // mints anew; every other grant needs a refresh token to renew.
-    renewable: (tokens) => auth.type === 'garmin' || auth.flow === 'client_credentials' || Boolean(tokens.refresh_token),
+    // Garmin re-mints from its stored credential, and client_credentials and
+    // password sign in anew from the saved keys; every other grant needs a
+    // refresh token to renew.
+    renewable: (tokens) => auth.type === 'garmin' || auth.flow === 'client_credentials'
+      || auth.flow === 'password' || Boolean(tokens.refresh_token),
     renew: (tokens) => renewPluginTokens(pluginId, auth, tokens),
     onRenewed: () => audit({ action: 'plugin_token_refresh', pluginId }),
     force: opts?.force,

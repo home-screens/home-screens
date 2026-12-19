@@ -234,6 +234,7 @@ export default function PluginGlobals() {
           secretInjections?: {
             header?: Record<string, string>;
             query?: Record<string, string>;
+            basic?: { username: string; password: string };
           };
           cacheTtlMs?: number;
           skipAuth?: boolean;

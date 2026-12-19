@@ -668,10 +668,11 @@ const res = await pluginFetch('my-plugin', {
 
 ### Secret Injection
 
-The `secretInjections` object supports two targets:
+The `secretInjections` object supports three targets:
 
 - **`header`**: key-value pairs added to the upstream request headers. Values containing `{{secret_key}}` placeholders are resolved from the plugin's secret store before sending.
 - **`query`**: key-value pairs added as query parameters. Placeholders are resolved the same way.
+- **`basic`**: `{ "username": "...", "password": "..." }` for services that sign in with HTTP Basic. Placeholders are resolved the same way, and the proxy sends `Authorization: Basic` with the pair base64-encoded, replacing any `Authorization` header the request already carried. Either value may be plain text, for example `{ "username": "admin", "password": "{{device_password}}" }`.
 
 For example, if a plugin declares a secret with key `api_key` and the user has configured it to `"sk-abc123"`, then `"Bearer {{api_key}}"` resolves to `"Bearer sk-abc123"` on the server. The raw secret value never reaches the client.
 
@@ -768,23 +769,62 @@ Tokens are stored at `data/plugin-tokens/<pluginId>.json` (owner-only file permi
 
 | Field | Required | Type | Description |
 |---|---|---|---|
-| `flow` | yes | string | `"authorization_code"` (browser redirect, PKCE on by default), `"device_code"` (enter a code on another device, polled until approved), or `"client_credentials"` (no user interaction; runs from configured secrets alone). |
+| `flow` | yes | string | `"authorization_code"` (browser redirect, PKCE on by default), `"device_code"` (enter a code on another device, polled until approved), `"client_credentials"` (no user interaction; runs from configured secrets alone), or `"password"` (signs in with a username and password from configured secrets; see [Username and Password Sign-In](#username-and-password-sign-in)). |
 | `authorizationUrl` | for `authorization_code` and `device_code` | string | Authorization endpoint. |
-| `tokenUrl` | yes | string | Token endpoint. |
+| `tokenUrl` | yes | string | Token endpoint. For the `password` flow, the address the username and password are posted to. |
 | `revokeUrl` | no | string | Revocation endpoint called on disconnect. `revokeTokenType` picks which token to revoke (`"access_token"` default, or `"refresh_token"`). |
-| `scopes` | yes | array | OAuth scopes to request; must contain at least one string, **including for `client_credentials`**, where a provider may genuinely need none. An empty array fails validation and the install is rejected, so pass whatever the provider treats as its default scope. `scopeSeparator` overrides the default space separator. |
+| `scopes` | yes | array | OAuth scopes to request; must contain at least one string, **including for `client_credentials`**, where a provider may genuinely need none. An empty array fails validation and the install is rejected, so pass whatever the provider treats as its default scope. The `password` flow is the one exception and accepts `[]`. `scopeSeparator` overrides the default space separator. |
 | `pkce` | no | boolean | Default `true` for `authorization_code`. |
 | `clientAuthentication` | no | string | How client credentials are sent to the token endpoint: `"body"` (default), `"header"`, or `"none"`. |
 | `tokenPlacement` | yes | string | How the access token rides on proxy requests: exactly `"header"` (`Authorization: Bearer ...`) or `"query"`. `"query"` additionally requires a non-empty `tokenParamName`. |
+| `tokenHeaderName` / `tokenPrefix` | no | string | For `"header"` placement, when the service wants something other than `Authorization: Bearer <token>`. `tokenHeaderName` names the header (for example `"X-Auth-Token"`) and `tokenPrefix` is the word before the token (for example `"Token"`); `""` sends the token alone. |
 | `tokenTargetDomains` | yes | array | The subset of `allowedDomains` that receive the token; must be non-empty. Other allowed domains are proxied without it. |
-| `extraAuthParams` / `extraTokenParams` | no | object | Extra key-value pairs appended to the authorization / token requests, for providers with non-standard parameters. |
+| `extraAuthParams` / `extraTokenParams` | no | object | Extra key-value pairs appended to the authorization / token requests, for providers with non-standard parameters. `extraTokenParams` are sent on token refreshes too. |
 | `tokenResponseTransform` | no | object | Dot paths for non-standard token responses (`accessTokenPath`, `refreshTokenPath`, `expiresInPath`, `expiresInUnit`). |
-| `secrets` | yes | object | Which entries in the manifest's `secrets` array hold the OAuth client credentials: `{ "clientId": "<secret key>", "clientSecret": "<secret key>" }`. `clientId` is required and `clientSecret` is optional for public PKCE clients, but each one you name must match a `key` that actually appears in your `secrets` array. |
+| `secrets` | yes | object | Which entries in the manifest's `secrets` array hold the OAuth client credentials: `{ "clientId": "<secret key>", "clientSecret": "<secret key>" }`. `clientId` is required and `clientSecret` is optional for public PKCE clients, but each one you name must match a `key` that actually appears in your `secrets` array. The `password` flow names `username` and `password` here instead, and its `clientId` is optional. |
 
 Two rules catch people out at install time, because a manifest that breaks either is rejected outright rather than degraded:
 
 - **`tokenTargetDomains` must be a verbatim subset of `allowedDomains`.** The check is an exact string match, so a wildcard entry like `*.example.com` in `allowedDomains` does **not** cover a `tokenTargetDomains` value of `api.example.com`. List the concrete host in both.
-- **`scopes` must be non-empty**, even for `client_credentials`.
+- **`scopes` must be non-empty**, even for `client_credentials`. Only the `password` flow may leave it empty.
+
+### Username and Password Sign-In
+
+For a service whose API signs in with the account's own username and password, declare the `password` flow. The household saves both as secrets and presses Connect; the host signs in, keeps the token, and signs in again by itself when the token runs out. The plugin never sees the password or the token, and needs no helper program beside the hub.
+
+```json
+{
+  "secrets": [
+    { "key": "username", "label": "Email", "required": true },
+    { "key": "password", "label": "Password", "required": true }
+  ],
+  "allowedDomains": ["api.example.com"],
+  "auth": {
+    "type": "oauth2",
+    "flow": "password",
+    "tokenUrl": "https://api.example.com/oauth/token",
+    "scopes": [],
+    "tokenPlacement": "header",
+    "tokenTargetDomains": ["api.example.com"],
+    "secrets": { "username": "username", "password": "password" }
+  }
+}
+```
+
+By default this is the OAuth2 password grant: a form post of `grant_type=password`, `username`, `password` and `scope` (when `scopes` is not empty), plus `extraTokenParams` and the client id and secret when `secrets.clientId` is named.
+
+| Field | Type | Description |
+|---|---|---|
+| `tokenRequestFormat` | string | `"form"` (default) or `"json"`. `"json"` is for login addresses that are not OAuth2: the host posts a JSON object holding only the username, the password, `extraTokenParams` and the client id when one is named. Use `tokenResponseTransform` to say where the token is in the answer. |
+| `passwordFields` | object | The request's field names when they are not `username` and `password`, for example `{ "username": "userName" }`. |
+
+How a sign-in is kept alive:
+
+- With `"form"`, a refresh token in the answer is used first. If the service turns it down, or there is none, the host signs in again with the saved username and password.
+- With `"json"`, the host always signs in again; a refresh token in the answer is not kept.
+- When the service turns the username or password down (an OAuth refusal, or a plain 400, 401 or 403), the host forgets the sign-in and stops trying, so a changed password cannot lock the account. The plugin is then not connected, as before its first sign-in: requests go upstream without a token until the household fixes the saved keys and presses Connect again.
+
+`tokenUrl` is a fixed address in the manifest, so this flow fits cloud services. A service the household runs at its own address cannot use it yet.
 
 ### The Garmin Adapter
 
@@ -828,7 +868,7 @@ Treat that like any other outage: show "not updating" and try again on the next 
 
 | Endpoint | Method | Description |
 |---|---|---|
-| `/api/plugins/auth/<pluginId>/start` | POST | Begins the flow. Returns `{ authUrl, redirectUri }` for `authorization_code`, the device-code details for `device_code`, `{ status: "connected" }` for `client_credentials`, or (Garmin) accepts `{ email, password }` and may return `{ status: "mfa_required" }`. |
+| `/api/plugins/auth/<pluginId>/start` | POST | Begins the flow. Returns `{ authUrl, redirectUri }` for `authorization_code`, the device-code details for `device_code`, `{ status: "connected" }` for `client_credentials` and `password`, or (Garmin) accepts `{ email, password }` and may return `{ status: "mfa_required" }`. |
 | `/api/plugins/auth/callback` | GET | Shared OAuth redirect target. The plugin ID travels in an HMAC-signed `state` parameter, so one callback URL serves every plugin. |
 | `/api/plugins/auth/<pluginId>/poll` | PUT | Advances a pending flow: polls `device_code` approval, or (Garmin) submits `{ mfaCode }`. |
 | `/api/plugins/auth/<pluginId>/status` | GET | Returns `{ connected, expiresAt? }`. Never returns token values. |

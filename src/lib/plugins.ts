@@ -921,7 +921,15 @@ export async function getInstalledRevision(): Promise<string> {
 
 // --- Manifest validation ---
 
-const OAUTH2_FLOWS = new Set(['authorization_code', 'device_code', 'client_credentials']);
+const OAUTH2_FLOWS = new Set(['authorization_code', 'device_code', 'client_credentials', 'password']);
+
+/** A header name the token may ride in: plain token characters, and never one the connection owns. */
+const TOKEN_HEADER_NAME = /^[A-Za-z0-9-]{1,64}$/;
+const RESERVED_TOKEN_HEADERS = new Set(['host', 'content-length', 'content-type', 'transfer-encoding', 'connection', 'cookie']);
+/** The word before the token: short, printable, no spaces at the edges. Empty sends the token alone. */
+const TOKEN_PREFIX = /^(?:[\x21-\x7e](?:[\x20-\x7e]{0,30}[\x21-\x7e])?)?$/;
+/** A request field name for the password flow. */
+const PASSWORD_FIELD_NAME = /^[A-Za-z0-9_.-]{1,64}$/;
 
 function isGarminDomain(domain: string): boolean {
   return domain === 'garmin.com' || domain.endsWith('.garmin.com');
@@ -960,11 +968,15 @@ function validateAuthConfig(m: Record<string, unknown>): string | null {
   if (typeof auth.tokenUrl !== 'string' || !auth.tokenUrl) {
     return '"auth.tokenUrl" is required and must be a non-empty string.';
   }
-  if (auth.flow !== 'client_credentials' && (typeof auth.authorizationUrl !== 'string' || !auth.authorizationUrl)) {
+  const passwordFlow = auth.flow === 'password';
+  if (auth.flow !== 'client_credentials' && !passwordFlow && (typeof auth.authorizationUrl !== 'string' || !auth.authorizationUrl)) {
     return `"auth.authorizationUrl" is required for the "${auth.flow}" flow and must be a non-empty string.`;
   }
-  if (!Array.isArray(auth.scopes) || auth.scopes.length === 0
-    || !auth.scopes.every((s: unknown) => typeof s === 'string')) {
+  if (!Array.isArray(auth.scopes) || !auth.scopes.every((s: unknown) => typeof s === 'string')) {
+    return '"auth.scopes" must be an array of strings.';
+  }
+  // A username and password sign-in often has no scopes at all.
+  if (auth.scopes.length === 0 && !passwordFlow) {
     return '"auth.scopes" must be a non-empty array of strings.';
   }
   if (auth.tokenPlacement !== 'header' && auth.tokenPlacement !== 'query') {
@@ -972,6 +984,42 @@ function validateAuthConfig(m: Record<string, unknown>): string | null {
   }
   if (auth.tokenPlacement === 'query' && (typeof auth.tokenParamName !== 'string' || !auth.tokenParamName)) {
     return '"auth.tokenParamName" is required when "auth.tokenPlacement" is "query".';
+  }
+  if (auth.tokenHeaderName !== undefined) {
+    if (auth.tokenPlacement !== 'header') {
+      return '"auth.tokenHeaderName" only applies when "auth.tokenPlacement" is "header".';
+    }
+    if (typeof auth.tokenHeaderName !== 'string' || !TOKEN_HEADER_NAME.test(auth.tokenHeaderName)
+      || RESERVED_TOKEN_HEADERS.has(auth.tokenHeaderName.toLowerCase())) {
+      return `"auth.tokenHeaderName" must be a header name such as "X-Auth-Token" (got ${JSON.stringify(auth.tokenHeaderName)}).`;
+    }
+  }
+  if (auth.tokenPrefix !== undefined) {
+    if (auth.tokenPlacement !== 'header') {
+      return '"auth.tokenPrefix" only applies when "auth.tokenPlacement" is "header".';
+    }
+    if (typeof auth.tokenPrefix !== 'string' || !TOKEN_PREFIX.test(auth.tokenPrefix)) {
+      return `"auth.tokenPrefix" must be a short word such as "Bearer" or "Token", or "" to send the token alone (got ${JSON.stringify(auth.tokenPrefix)}).`;
+    }
+  }
+  if (auth.tokenRequestFormat !== undefined) {
+    if (!passwordFlow) return '"auth.tokenRequestFormat" only applies to the "password" flow.';
+    if (auth.tokenRequestFormat !== 'form' && auth.tokenRequestFormat !== 'json') {
+      return `"auth.tokenRequestFormat" must be "form" or "json" (got ${JSON.stringify(auth.tokenRequestFormat)}).`;
+    }
+  }
+  if (auth.passwordFields !== undefined) {
+    if (!passwordFlow) return '"auth.passwordFields" only applies to the "password" flow.';
+    const fields = auth.passwordFields as Record<string, unknown> | null;
+    if (!fields || typeof fields !== 'object' || Array.isArray(fields)) {
+      return '"auth.passwordFields" must be an object with "username" and "password" field names.';
+    }
+    for (const name of ['username', 'password']) {
+      const value = fields[name];
+      if (value !== undefined && (typeof value !== 'string' || !PASSWORD_FIELD_NAME.test(value))) {
+        return `"auth.passwordFields.${name}" must be a plain field name (got ${JSON.stringify(value)}).`;
+      }
+    }
   }
 
   // Client credentials must reference keys the plugin actually declares;
@@ -983,7 +1031,17 @@ function validateAuthConfig(m: Record<string, unknown>): string | null {
   if (!authSecrets || typeof authSecrets !== 'object') {
     return '"auth.secrets" is required and must name the secret keys holding the OAuth client credentials.';
   }
-  if (typeof authSecrets.clientId !== 'string' || !secretKeys.has(authSecrets.clientId)) {
+  for (const name of ['username', 'password']) {
+    const key = authSecrets[name];
+    if (passwordFlow ? typeof key !== 'string' || !secretKeys.has(key) : key !== undefined) {
+      return passwordFlow
+        ? `"auth.secrets.${name}" (${JSON.stringify(key)}) must match the "key" of an entry in the manifest's "secrets" array.`
+        : `"auth.secrets.${name}" only applies to the "password" flow.`;
+    }
+  }
+  // A password sign-in may have no app to name; every other flow has one.
+  const clientIdOptional = passwordFlow && authSecrets.clientId === undefined;
+  if (!clientIdOptional && (typeof authSecrets.clientId !== 'string' || !secretKeys.has(authSecrets.clientId))) {
     return `"auth.secrets.clientId" (${JSON.stringify(authSecrets.clientId)}) must match the "key" of an entry in the manifest's "secrets" array.`;
   }
   if (authSecrets.clientSecret !== undefined

@@ -78,7 +78,12 @@ const ALLOWED_METHODS = new Set(['GET', 'POST', 'PUT', 'PATCH']);
 // (Garmin's hosts, an OAuth2 client's declared placement) live in
 // `plugin-auth`, never here.
 
-/** Apply a bearer token to a request per the injection spec.
+/** The header a sign-in token rides in when the spec places it in one. */
+function tokenHeaderName(spec: TokenInjectionSpec): string {
+  return spec.headerName ?? 'Authorization';
+}
+
+/** Apply a sign-in token to a request per the injection spec.
  *  Returns the (possibly rewritten) URL; header injection mutates `headers`. */
 function injectToken(
   spec: TokenInjectionSpec,
@@ -87,7 +92,14 @@ function injectToken(
   token: string,
 ): string {
   if (spec.placement === 'header') {
-    headers.Authorization = `Bearer ${token}`;
+    const prefix = spec.prefix ?? 'Bearer';
+    const name = tokenHeaderName(spec);
+    // Header names are case-blind: a copy the plugin set under another
+    // spelling would otherwise go upstream beside the token.
+    for (const existing of Object.keys(headers)) {
+      if (existing.toLowerCase() === name.toLowerCase()) delete headers[existing];
+    }
+    headers[name] = prefix ? `${prefix} ${token}` : token;
     return url;
   }
   const rewritten = new URL(url);
@@ -250,7 +262,7 @@ export const POST = withDisplayAuth<RouteContext>(async (request, ctx) => {
     const tokenInHeader = injected && injectSpec?.placement === 'header';
     const followed = await followRedirectsWithValidation({
       pluginId: safeId, url, method, payload, headers, allowedDomains, allowLan, safeCheck,
-      injectedHeaders: tokenInHeader ? [...secretHeaderNames, 'Authorization'] : secretHeaderNames,
+      injectedHeaders: tokenInHeader && injectSpec ? [...secretHeaderNames, tokenHeaderName(injectSpec)] : secretHeaderNames,
       injectedQuery: secretInQuery || (injected && !tokenInHeader),
     });
     return { followed, injected };
