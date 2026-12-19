@@ -547,6 +547,7 @@ const LOCALE_UNTRANSLATABLE: Readonly<Record<string, ReadonlySet<string>>> = {
     'remote|displayHero.stateOffline',
     // "Details" is the standard word in German.
     'editor|settings.shared.secretField.detailsToggle',
+    'editor|upgradeModal.errors.details',
     'remote|mealForm.ingredientNamePlaceholder',
     'remote|mealsTab.subNav.plan',
     'remote|rewardForm.nameLabel',
@@ -1050,6 +1051,7 @@ const LOCALE_UNTRANSLATABLE: Readonly<Record<string, ReadonlySet<string>>> = {
     'remote|displayHero.stateOffline',
     // "Details" is the standard word in Dutch.
     'editor|settings.shared.secretField.detailsToggle',
+    'editor|upgradeModal.errors.details',
     'remote|mealsTab.library.filters.comfort',
     'remote|mealsTab.subNav.plan',
     // "Week" is the Dutch word too (the Meals tab's week view).

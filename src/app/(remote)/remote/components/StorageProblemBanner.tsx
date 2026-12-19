@@ -9,13 +9,14 @@ import { cannotSave, storageProblemText, useStorageProblem } from '@/hooks/useSt
  *
  * `forKids` is the kids' page: it speaks only while nothing at all can be
  * saved, and to the child, in words they can read. What to fix, and the
- * warnings that leave saving working, are for the grown-ups' pages.
+ * warnings that leave saving working, are for the grown-ups' pages. Running
+ * low on room is the editor's to say: it is about updating Home Screens.
  */
 export default function StorageProblemBanner({ forKids = false }: { forKids?: boolean }) {
   const t = useTranslate('remote');
   const tCore = useTranslate('core');
   const found = useStorageProblem();
-  if (!found) return null;
+  if (!found || found.problem === 'low-space') return null;
   if (forKids) {
     if (!cannotSave(found)) return null;
     return (

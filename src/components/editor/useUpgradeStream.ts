@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef, type Dispatch, type RefObject, type SetStateAction } from 'react';
 import { editorFetch } from '@/lib/editor-fetch';
 import { UPGRADE_RUNNING_CODE } from '@/lib/upgrade-refusal';
+import { readUpgradeFailure, type UpgradeFailure } from '@/lib/upgrade-failure';
 import { useTranslate } from '@/i18n';
 
 // ---------------------------------------------------------------------------
@@ -14,6 +15,8 @@ export interface ProgressData {
   error?: string;
   /** Set on a failed preflight when the fix is the device password (see SudoPasswordPrompt). */
   needsSudoPassword?: boolean;
+  /** Why the install stopped, when the hub named a reason the window has words for; `error` is then the line for Details. */
+  failure?: UpgradeFailure;
   /**
    * Set once the install has found the device still needs a restart to finish
    * the update: on the restart step's events as well as the finished one,
@@ -174,6 +177,7 @@ function handleProgressEvent(ctx: StreamContext, event: MessageEvent): void {
       message: data.message,
       error: data.error,
       needsSudoPassword: data.needsSudoPassword === true,
+      failure: readUpgradeFailure(data.failure),
       restartNeeded: data.restartNeeded === true,
     });
 

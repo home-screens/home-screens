@@ -11,6 +11,7 @@ import { assertUpgradePathAllowed, parseReleaseMarkers, UpgradePathError, versio
 import { fetchReleaseByTag, getPackageVersion, hasReleaseTarball, GITHUB_REPO, type GitHubRelease } from './version';
 import { parseSetupSystemChanges, restartNeededFor } from './restart-needed';
 import { parseLastLineObject } from './script-output';
+import { readUpgradeFailure, type UpgradeFailure } from './upgrade-failure';
 
 /** Explicit APP_DIR: safe to use after the atomic swap when process.cwd() is stale.
  *  See app-dir.ts for how a non-default install path is found. */
@@ -35,15 +36,27 @@ interface UpgradeProgress {
   error?: string;
   /** The preflight found no passwordless sudo; the editor asks for the device password and retries. */
   needsSudoPassword?: boolean;
+  /** On an error the update window has its own words for; `error` stays the English line. */
+  failure?: UpgradeFailure;
   /** From setup-system on: the install changed something the wall only picks up after a restart. */
   restartNeeded?: boolean;
 }
 
-/** A preflight failure that carries what the editor needs to offer a fix. */
-export class PreflightError extends Error {
-  needsSudoPassword: boolean;
-  constructor(message: string, needsSudoPassword: boolean) {
+/** A step that stopped for a reason the script named with a code (see upgrade-failure.ts). */
+export class UpgradeStepError extends Error {
+  failure?: UpgradeFailure;
+  constructor(message: string, failure?: UpgradeFailure) {
     super(message);
+    this.name = 'UpgradeStepError';
+    this.failure = failure;
+  }
+}
+
+/** A preflight failure that carries what the editor needs to offer a fix. */
+export class PreflightError extends UpgradeStepError {
+  needsSudoPassword: boolean;
+  constructor(message: string, needsSudoPassword: boolean, failure?: UpgradeFailure) {
+    super(message, failure);
     this.name = 'PreflightError';
     this.needsSudoPassword = needsSudoPassword;
   }
@@ -161,7 +174,10 @@ function runUpgradeScript(
           // error text ends up on stdout. Include stdout tail for context.
           const answer = parseLastLineObject(stdout, {});
           const detail = stderr || lastLines(stdout, 10) || `exit code ${code}`;
-          reject(new Error(typeof answer.error === 'string' ? answer.error : `${action} failed: ${detail}`));
+          reject(new UpgradeStepError(
+            typeof answer.error === 'string' ? answer.error : `${action} failed: ${detail}`,
+            readUpgradeFailure(answer),
+          ));
         } else {
           resolve(stdout.trim());
         }
@@ -319,7 +335,7 @@ function preflightStep(progress: number): PipelineStep {
       const preflightOut = await runUpgradeScript('preflight', [], streamTo('preflight'));
       const preflight = parseResult(preflightOut);
       if (!preflight.ok) {
-        throw new PreflightError(preflight.error as string, preflight.needsSudoPassword === true);
+        throw new PreflightError(preflight.error as string, preflight.needsSudoPassword === true, readUpgradeFailure(preflight));
       }
       if (preflight.warning) {
         emitOutput('preflight', `Warning: ${preflight.warning}`);
@@ -464,7 +480,15 @@ async function runGuardedPipeline({ steps, onError }: GuardedPipelineOptions): P
     if (!currentUpgrade.cancelled) {
       const message = error instanceof Error ? error.message : String(error);
       const needsSudoPassword = error instanceof PreflightError && error.needsSudoPassword;
-      emit({ step: 'error', progress: 0, message, error: message, ...(needsSudoPassword ? { needsSudoPassword } : {}) });
+      const failure = error instanceof UpgradeStepError ? error.failure : undefined;
+      emit({
+        step: 'error',
+        progress: 0,
+        message,
+        error: message,
+        ...(needsSudoPassword ? { needsSudoPassword } : {}),
+        ...(failure ? { failure } : {}),
+      });
     }
 
     if (onError) {
@@ -499,6 +523,7 @@ export function cancelUpgrade(): boolean {
     progress: 0,
     message: 'Upgrade cancelled by user',
     error: 'Upgrade cancelled by user',
+    failure: { code: 'cancelled' },
   });
 
   // Don't set running = false here; let the pipeline's finally block
@@ -608,7 +633,7 @@ async function runTarballUpgrade(targetTag: string, scheduled = false): Promise<
         const downloadOut = await runUpgradeScript('download', [targetTag, GITHUB_REPO], streamTo('download'));
         const download = parseResult(downloadOut);
         if (!download.ok) {
-          throw new Error(download.error as string);
+          throw new UpgradeStepError(download.error as string, readUpgradeFailure(download));
         }
         emitOutput('download', `Downloaded and extracted ${targetTag}`);
       },

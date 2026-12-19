@@ -4288,7 +4288,16 @@
       "noStreamHelp": "Reload this page to see how it's going.",
       "startFailed": "The update didn't start",
       "startFailedHelp": "Try again in a moment. If it keeps happening, restart Home Screens first.",
-      "stoppedAt": "Stopped at “{step}”"
+      "stoppedAt": "Stopped at “{step}”",
+      "nothingChanged": "Nothing changed. Home Screens is still on v{version} and keeps working.",
+      "nothingChangedNoVersion": "Nothing changed. Home Screens keeps working as before.",
+      "lowSpace": "There isn't enough room for the update. It needs {need} MB and there are {free} MB free. Remove some pictures or videos in {place}, then try again.",
+      "offline": "Home Screens couldn't reach the internet to get the update. Check its connection, then try again.",
+      "missing": "The download for {tag} isn't there. Try again later, or pick another version.",
+      "download": "The download didn't finish. Try again in a few minutes.",
+      "checksum": "The download arrived damaged, so it wasn't installed. Try again in a few minutes.",
+      "cancelled": "You stopped the update.",
+      "details": "Details"
     }
   },
   "holidayPickerModal": {

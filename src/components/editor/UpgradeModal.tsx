@@ -8,6 +8,9 @@ import ModalFrame, { ModalFooter, ModalHeader, ModalPanel } from '@/components/u
 import SudoPasswordPrompt from './SudoPasswordPrompt';
 import StatusPill from '@/components/ui/StatusPill';
 import { useTranslate } from '@/i18n';
+import type { TranslateFn } from '@/i18n/types';
+import { settingsPlaceText } from '@/lib/settings-route';
+import { stoppedBeforeAnyChange, type UpgradeFailure } from '@/lib/upgrade-failure';
 import {
   useUpgradeStream,
   useWaitForServer,
@@ -94,6 +97,23 @@ function StepDot({ state }: { state: StepState }) {
       );
     default:
       return <span className={`${base} bg-hs-card border border-hs-border-strong`} />;
+  }
+}
+
+/** Why the install stopped, in the household's words, for a reason the hub named. */
+function failureSentence(failure: UpgradeFailure, targetTag: string, t: TranslateFn, tCore: TranslateFn): string {
+  switch (failure.code) {
+    case 'low-space':
+      return t('upgradeModal.errors.lowSpace', {
+        need: failure.needMb ?? 0,
+        free: failure.freeMb ?? 0,
+        place: settingsPlaceText(tCore, 'media'),
+      });
+    case 'offline': return t('upgradeModal.errors.offline');
+    case 'missing': return t('upgradeModal.errors.missing', { tag: targetTag });
+    case 'download': return t('upgradeModal.errors.download');
+    case 'checksum': return t('upgradeModal.errors.checksum');
+    case 'cancelled': return t('upgradeModal.errors.cancelled');
   }
 }
 
@@ -223,10 +243,23 @@ function UpgradeAttempt({
         : notice === 'startFailed' ? t('upgradeModal.errors.startFailed')
           : failed ? t('upgradeModal.errors.stoppedAt', { step: stepLabel(activeStep) })
             : `${stepLabel(activeStep)}…`;
+  // What the box under the steps says. A failure the hub named gets a
+  // sentence, with the hub's own English line kept under Details; any other
+  // failure of the install shows that line as it is.
   const failureDetail = notice === 'connectionLost' ? t('upgradeModal.errors.connectionLostHelp')
     : notice === 'noStream' ? t('upgradeModal.errors.noStreamHelp')
       : notice === 'startFailed' ? t('upgradeModal.errors.startFailedHelp')
-        : progress.error;
+        : progress.failure ? failureSentence(progress.failure, targetTag, t, tCore)
+          : null;
+  const rawError = notice ? null : progress.error || null;
+  // Said first when the install stopped before it touched anything: the
+  // worry on a red window is whether the wall still works. The window's own
+  // troubles (a lost connection) know nothing about how far the install got.
+  const untouchedLine = failed && !notice && stoppedBeforeAnyChange(activeStep)
+    ? currentVersion
+      ? t('upgradeModal.errors.nothingChanged', { version: currentVersion })
+      : t('upgradeModal.errors.nothingChangedNoVersion')
+    : null;
 
   const HeaderIcon = isRollback ? RotateCcw : ArrowUp;
 
@@ -407,10 +440,24 @@ function UpgradeAttempt({
           </div>
         ) : (
           failed &&
-          failureDetail && (
-            <div className="px-6 py-3 border-t border-hs-border bg-hs-danger/10 flex-shrink-0">
-              {/* The window's own words read as a sentence; the hub's error is a log line. */}
-              <p className={`text-xs text-hs-danger ${notice ? '' : 'font-mono break-all'}`}>{failureDetail}</p>
+          (untouchedLine || failureDetail || rawError) && (
+            <div
+              data-testid="upgrade-failure"
+              className="px-6 py-3 border-t border-hs-border bg-hs-danger/10 flex-shrink-0 space-y-1.5"
+            >
+              {untouchedLine && (
+                <p data-testid="upgrade-untouched" className="text-[13px] font-semibold text-hs-text-primary">{untouchedLine}</p>
+              )}
+              {failureDetail && <p className="text-xs text-hs-danger">{failureDetail}</p>}
+              {/* The hub's own error is a log line: shown as one, and tucked away once a sentence has said it. */}
+              {rawError && (failureDetail ? (
+                <details className="text-xs text-hs-text-muted">
+                  <summary className="cursor-pointer select-none">{t('upgradeModal.errors.details')}</summary>
+                  <p className="mt-1 font-mono break-all">{rawError}</p>
+                </details>
+              ) : (
+                <p className="text-xs text-hs-danger font-mono break-all">{rawError}</p>
+              ))}
             </div>
           )
         )}

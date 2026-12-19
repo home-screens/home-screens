@@ -4288,7 +4288,16 @@
       "noStreamHelp": "Rechargez cette page pour voir où elle en est.",
       "startFailed": "La mise à jour n'a pas démarré",
       "startFailedHelp": "Réessayez dans un instant. Si ça recommence, redémarrez d'abord Home Screens.",
-      "stoppedAt": "Arrêt à l'étape « {step} »"
+      "stoppedAt": "Arrêt à l'étape « {step} »",
+      "nothingChanged": "Rien n'a changé. Home Screens est toujours en v{version} et fonctionne comme avant.",
+      "nothingChangedNoVersion": "Rien n'a changé. Home Screens fonctionne comme avant.",
+      "lowSpace": "Il n'y a pas assez de place pour la mise à jour. Il lui faut {need} Mo et il reste {free} Mo. Supprimez quelques photos ou vidéos dans {place}, puis réessayez.",
+      "offline": "Home Screens n'a pas pu se connecter à Internet pour récupérer la mise à jour. Vérifiez la connexion, puis réessayez.",
+      "missing": "Le téléchargement de {tag} est introuvable. Réessayez plus tard ou choisissez une autre version.",
+      "download": "Le téléchargement ne s'est pas terminé. Réessayez dans quelques minutes.",
+      "checksum": "Le téléchargement est arrivé abîmé et n'a donc pas été installé. Réessayez dans quelques minutes.",
+      "cancelled": "Vous avez arrêté la mise à jour.",
+      "details": "Détails"
     }
   },
   "holidayPickerModal": {

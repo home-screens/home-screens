@@ -947,6 +947,8 @@
   "storageProblem": {
     "dockerFix": "Make the data and backgrounds folders belong to user 1000, or set user: in your compose file, then start the container again.",
     "deviceFix": "Restart the device. If it keeps happening, the memory card may be wearing out.",
+    "fullFix": "The quickest way to make room is to remove pictures or videos in {place}.",
+    "lowSpace": "Home Screens is almost out of room. An update needs {need} MB free, and once the room runs out nothing can be saved. Remove some pictures or videos in {place}.",
     "newerDataDockerFix": "Get the newer image (docker compose pull, then docker compose up -d), or put back the copy of your data folder from before.",
     "newerDataDeviceFix": "Update Home Screens from {place}.",
     "notKept": "Nothing you set up here will be kept. This container was started without a data folder, so everything is lost when the container is replaced. Add the data and backgrounds folders from the example compose file.",

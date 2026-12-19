@@ -4288,7 +4288,16 @@
       "noStreamHelp": "Recarregue esta página para ver como está indo.",
       "startFailed": "A atualização não começou",
       "startFailedHelp": "Tente de novo daqui a pouco. Se continuar acontecendo, reinicie o Home Screens primeiro.",
-      "stoppedAt": "Parou em “{step}”"
+      "stoppedAt": "Parou em “{step}”",
+      "nothingChanged": "Nada mudou. O Home Screens continua na v{version} e funciona como antes.",
+      "nothingChangedNoVersion": "Nada mudou. O Home Screens funciona como antes.",
+      "lowSpace": "Não há espaço suficiente para a atualização. Ela precisa de {need} MB e há {free} MB livres. Remova algumas fotos ou vídeos em {place} e tente de novo.",
+      "offline": "O Home Screens não conseguiu acessar a internet para baixar a atualização. Confira a conexão e tente de novo.",
+      "missing": "O download da {tag} não está disponível. Tente mais tarde ou escolha outra versão.",
+      "download": "O download não terminou. Tente de novo em alguns minutos.",
+      "checksum": "O download chegou danificado, então não foi instalado. Tente de novo em alguns minutos.",
+      "cancelled": "Você parou a atualização.",
+      "details": "Detalhes"
     }
   },
   "holidayPickerModal": {

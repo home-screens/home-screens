@@ -947,6 +947,8 @@
   "storageProblem": {
     "dockerFix": "Zorg dat de mappen data en backgrounds van gebruiker 1000 zijn, of zet user: in je compose-bestand, en start daarna de container weer.",
     "deviceFix": "Start het apparaat opnieuw. Als het blijft gebeuren, is de geheugenkaart misschien versleten.",
+    "fullFix": "De snelste manier om ruimte te maken is afbeeldingen of video's verwijderen via {place}.",
+    "lowSpace": "Home Screens heeft bijna geen ruimte meer. Een update heeft {need} MB vrije ruimte nodig, en als de ruimte op is, kan er niets meer worden opgeslagen. Verwijder wat afbeeldingen of video's via {place}.",
     "newerDataDockerFix": "Haal de nieuwere image op (docker compose pull, daarna docker compose up -d) of zet de eerdere kopie van je gegevensmap terug.",
     "newerDataDeviceFix": "Werk Home Screens bij via {place}.",
     "notKept": "Niets van wat je hier instelt blijft bewaard. Deze container is gestart zonder gegevensmap, dus alles gaat verloren wanneer de container wordt vervangen. Voeg de mappen data en backgrounds uit het compose-voorbeeldbestand toe.",

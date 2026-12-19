@@ -4288,7 +4288,16 @@
       "noStreamHelp": "Genindlæs denne side for at se, hvordan det går.",
       "startFailed": "Opdateringen startede ikke",
       "startFailedHelp": "Prøv igen om lidt. Hvis det bliver ved, så genstart Home Screens først.",
-      "stoppedAt": "Stoppede ved “{step}”"
+      "stoppedAt": "Stoppede ved “{step}”",
+      "nothingChanged": "Intet er ændret. Home Screens kører stadig v{version} og virker som før.",
+      "nothingChangedNoVersion": "Intet er ændret. Home Screens virker som før.",
+      "lowSpace": "Der er ikke plads nok til opdateringen. Den skal bruge {need} MB, og der er {free} MB ledig. Fjern nogle billeder eller videoer under {place}, og prøv igen.",
+      "offline": "Home Screens kunne ikke få forbindelse til internettet for at hente opdateringen. Tjek forbindelsen, og prøv igen.",
+      "missing": "Filen til {tag} findes ikke. Prøv igen senere, eller vælg en anden version.",
+      "download": "Opdateringen blev ikke hentet færdig. Prøv igen om et par minutter.",
+      "checksum": "Den hentede fil var beskadiget, så den blev ikke installeret. Prøv igen om et par minutter.",
+      "cancelled": "Du stoppede opdateringen.",
+      "details": "Detaljer"
     }
   },
   "holidayPickerModal": {

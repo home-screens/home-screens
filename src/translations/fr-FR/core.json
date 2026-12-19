@@ -947,6 +947,8 @@
   "storageProblem": {
     "dockerFix": "Il faut attribuer les dossiers data et backgrounds à l'utilisateur 1000, ou indiquer user: dans le fichier compose, puis relancer le conteneur.",
     "deviceFix": "Il faut redémarrer l'appareil. Si le problème persiste, la carte mémoire est peut-être usée.",
+    "fullFix": "Le plus rapide pour faire de la place est de supprimer des photos ou des vidéos dans {place}.",
+    "lowSpace": "Home Screens n'a presque plus de place. Une mise à jour a besoin de {need} Mo libres, et quand il n'y aura plus de place, plus rien ne pourra être enregistré. Supprimez quelques photos ou vidéos dans {place}.",
     "newerDataDockerFix": "Il faut récupérer l'image plus récente (docker compose pull, puis docker compose up -d), ou remettre l'ancienne copie du dossier de données.",
     "newerDataDeviceFix": "Il faut mettre Home Screens à jour dans {place}.",
     "notKept": "Rien de ce qui est configuré ici ne sera conservé. Ce conteneur a été démarré sans dossier de données : tout sera perdu quand il sera remplacé. Il faut ajouter les dossiers data et backgrounds, comme dans le fichier compose d'exemple.",

@@ -25,6 +25,44 @@ afterEach(async () => {
   await fs.rm(root, { recursive: true, force: true });
 });
 
+describe('running low on room', () => {
+  const room = (freeMb: number) =>
+    vi.spyOn(fs, 'statfs').mockResolvedValue({ bsize: 1024 * 1024, bavail: freeMb } as Awaited<ReturnType<typeof fs.statfs>>);
+
+  afterEach(() => {
+    vi.restoreAllMocks();
+    vi.unstubAllEnvs();
+  });
+
+  it('says so when less is free than an update needs, while saving still works', async () => {
+    room(399);
+    await checkStorage();
+    expect(await getStorageStatus()).toBe('low-space');
+  });
+
+  it('says nothing with exactly the room an update needs', async () => {
+    room(400);
+    expect(await getStorageStatus()).toBe('ok');
+  });
+
+  it('says nothing on an install that does not update itself', async () => {
+    room(10);
+    vi.stubEnv('HS_INSTALL_TYPE', 'docker');
+    expect(await getStorageStatus()).toBe('ok');
+  });
+
+  it('says nothing when the room cannot be read', async () => {
+    vi.spyOn(fs, 'statfs').mockRejectedValue(new Error('no such call'));
+    expect(await getStorageStatus()).toBe('ok');
+  });
+
+  it('gives way to a hub that cannot save at all', async () => {
+    room(0);
+    storageRefusal(fsError('ENOSPC', path.join(root, 'data/config.json.tmp')));
+    expect(await getStorageStatus()).toBe('full');
+  });
+});
+
 describe('storage health', () => {
   it('is ok when both folders take a file, and leaves nothing behind', async () => {
     await checkStorage();

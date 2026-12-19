@@ -21,6 +21,7 @@ const STORAGE_STATUS_TEXT: Record<Exclude<StorageStatus, 'ok'>, string> = {
   'password-unreadable': 'data/auth.json, the file that keeps the password, cannot be opened, so nobody can sign in',
   'newer-data': 'the settings were saved by a newer version, which this one reads but will not change',
   'not-kept': 'the container has no data folder of its own, so everything goes when the container is replaced',
+  'low-space': 'less than 400 MB is free, which is what an update needs; saving still works',
 };
 
 const PROBLEM_LINE = new RegExp(`\\b(ERROR|WARN|uncaught|unhandled|${STORAGE_ERROR_CODES.join('|')})\\b|\\[storage\\]`, 'i');

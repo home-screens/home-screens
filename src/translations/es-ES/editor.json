@@ -4300,7 +4300,16 @@
       "noStreamHelp": "Vuelve a cargar esta página para ver cómo va.",
       "startFailed": "La actualización no empezó",
       "startFailedHelp": "Inténtalo de nuevo dentro de un momento. Si sigue pasando, reinicia Home Screens primero.",
-      "stoppedAt": "Se detuvo en «{step}»"
+      "stoppedAt": "Se detuvo en «{step}»",
+      "nothingChanged": "No ha cambiado nada. Home Screens sigue en la v{version} y funciona como antes.",
+      "nothingChangedNoVersion": "No ha cambiado nada. Home Screens funciona como antes.",
+      "lowSpace": "No hay espacio suficiente para la actualización. Necesita {need} MB y hay {free} MB libres. Quita algunas imágenes o vídeos en {place} y vuelve a intentarlo.",
+      "offline": "Home Screens no pudo conectarse a internet para descargar la actualización. Revisa la conexión y vuelve a intentarlo.",
+      "missing": "La descarga de {tag} no está disponible. Inténtalo más tarde o elige otra versión.",
+      "download": "La descarga no terminó. Inténtalo de nuevo dentro de unos minutos.",
+      "checksum": "La descarga llegó dañada, así que no se instaló. Inténtalo de nuevo dentro de unos minutos.",
+      "cancelled": "Has detenido la actualización.",
+      "details": "Detalles"
     }
   },
   "holidayPickerModal": {

@@ -9,6 +9,7 @@ import { settingsPlaceText } from '@/lib/settings-route';
 import type { InstallType } from '@/lib/host-capabilities';
 import type { PasswordFileProblem, StorageNotice, StorageProblem } from '@/lib/storage-health';
 import { DOCKER_RESET_COMMAND_AS_ROOT, RESET_COMMAND_AS_ROOT } from '@/lib/password-reset';
+import { UPDATE_NEEDS_MB } from '@/lib/upgrade-failure';
 
 /** How often an open editor or phone asks whether the hub can still save. */
 const POLL_MS = 60_000;
@@ -18,7 +19,7 @@ export interface StorageProblemState {
   install: InstallType;
 }
 
-const KNOWN: readonly string[] = ['cannot-write', 'full', 'password-unreadable', 'newer-data', 'not-kept'] satisfies StorageProblemState['problem'][];
+const KNOWN: readonly string[] = ['cannot-write', 'full', 'password-unreadable', 'newer-data', 'not-kept', 'low-space'] satisfies StorageProblemState['problem'][];
 
 /** Nothing at all can be saved, as opposed to a warning about where the data lives. */
 export function cannotSave(found: StorageProblemState | null): found is StorageProblemState {
@@ -94,7 +95,8 @@ export function useStorageProblem(): StorageProblemState | null {
  * about it on this kind of install. `tCore` reads the `core` dictionary.
  */
 export function storageProblemText({ problem, install }: StorageProblemState, tCore: TranslateFn): string {
-  if (problem === 'full') return tCore('refusals.storage.full');
+  if (problem === 'full') return `${tCore('refusals.storage.full')} ${tCore('storageProblem.fullFix', { place: settingsPlaceText(tCore, 'media') })}`;
+  if (problem === 'low-space') return tCore('storageProblem.lowSpace', { need: UPDATE_NEEDS_MB, place: settingsPlaceText(tCore, 'media') });
   if (problem === 'not-kept') return tCore('storageProblem.notKept');
   if (problem === 'newer-data') {
     const fix = install === 'docker' ? tCore('storageProblem.newerDataDockerFix') : tCore('storageProblem.newerDataDeviceFix', { place: settingsPlaceText(tCore, 'system') });

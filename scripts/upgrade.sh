@@ -443,16 +443,22 @@ case "${action}" in
 
   preflight)
     errors=""
+    # What went wrong, for the update window to say in the household's own
+    # language: `error` stays the English line for the log. The first
+    # problem found names the failure.
+    failure=""
 
     # Check disk space (~400MB for tarball + staging + rollback)
     available_kb=$(df -k "${APP_DIR}" | tail -1 | awk '{print $4}')
     if [ "${available_kb}" -lt 409600 ]; then
       errors="${errors}Low disk space ($(( available_kb / 1024 ))MB available, need 400MB). "
+      failure=",\"code\":\"low-space\",\"freeMb\":$(( available_kb / 1024 )),\"needMb\":400"
     fi
 
     # Check network connectivity to GitHub (or the rig standing in for it)
     if ! curl -fsSL --head --max-time 10 "${HS_GITHUB_DOWNLOAD_BASE:-https://github.com}" >/dev/null 2>&1; then
       errors="${errors}Cannot reach GitHub (check network connectivity). "
+      [ -n "${failure}" ] || failure=',"code":"offline"'
     fi
 
     # Check passwordless sudo (needed for restart and setup-system). The
@@ -479,7 +485,7 @@ case "${action}" in
     fi
 
     if [ -n "${errors}" ]; then
-      echo "{\"ok\":false,\"error\":\"${errors}\",\"needsSudoPassword\":${needs_sudo_password}}"
+      echo "{\"ok\":false,\"error\":\"${errors}\"${failure},\"needsSudoPassword\":${needs_sudo_password}}"
     else
       warning_field=""
       if [ -n "${node_warning}" ]; then
@@ -594,11 +600,20 @@ case "${action}" in
     download_err=$(mktemp)
     # File descriptor 3 is where the helper sends curl's progress, which
     # belongs on stdout here so the update window can show it.
-    if ! { downloaded=$(hs_download_release "${repo}" "${tag}" "${staging_dir}" 2>"${download_err}"); } 3>&1; then
+    download_status=0
+    { downloaded=$(hs_download_release "${repo}" "${tag}" "${staging_dir}" 2>"${download_err}"); } 3>&1 || download_status=$?
+    if [ "${download_status}" -ne 0 ]; then
       download_reason=$(sed -e 's/\\/\\\\/g' -e 's/"/\\"/g' <"${download_err}")
       rm -f "${download_err}"
       rm -rf "${staging_dir}"
-      echo "{\"ok\":false,\"error\":\"${download_reason}\"}"
+      # The helper's status says which kind of failure this was.
+      case "${download_status}" in
+        2) download_code="offline" ;;
+        3) download_code="missing" ;;
+        4) download_code="checksum" ;;
+        *) download_code="download" ;;
+      esac
+      echo "{\"ok\":false,\"error\":\"${download_reason}\",\"code\":\"${download_code}\"}"
       exit 1
     fi
     rm -f "${download_err}"

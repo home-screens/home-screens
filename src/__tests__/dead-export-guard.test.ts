@@ -70,6 +70,7 @@ const ALLOWED: Array<{ reason: string; exports: string[] }> = [
       'src/lib/place-timezone.ts#__resetPlaceTimezonesForTests',
       'src/lib/plugin-loader.ts#__resetPluginLoaderActiveLocaleCacheForTests',
       'src/lib/plugin-proxy.ts#_resetRefreshCooldowns',
+      'src/lib/plugins.ts#__resetRegistryCacheForTests',
       'src/lib/school-holidays.ts#clearSchoolHolidayCaches',
       'src/lib/server-log-tail.ts#__resetServerLogTailForTests',
       'src/lib/service-outcomes.ts#__resetServiceOutcomesForTests',

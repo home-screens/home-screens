@@ -947,6 +947,8 @@
   "storageProblem": {
     "dockerFix": "Sorge dafür, dass die Ordner data und backgrounds dem Benutzer 1000 gehören, oder setze user: in deiner Compose-Datei. Starte dann den Container wieder.",
     "deviceFix": "Starte das Gerät neu. Wenn es immer wieder passiert, ist die Speicherkarte vielleicht abgenutzt.",
+    "fullFix": "Am schnellsten schaffst du Platz, wenn du Bilder oder Videos unter {place} entfernst.",
+    "lowSpace": "Home Screens hat fast keinen Platz mehr. Ein Update braucht {need} MB freien Platz, und wenn der Platz ausgeht, kann nichts mehr gespeichert werden. Entferne ein paar Bilder oder Videos unter {place}.",
     "newerDataDockerFix": "Hol dir das neuere Image (docker compose pull, dann docker compose up -d) oder spiele die frühere Kopie deines Datenordners zurück.",
     "newerDataDeviceFix": "Aktualisiere Home Screens unter {place}.",
     "notKept": "Nichts, was du hier einrichtest, bleibt erhalten. Dieser Container wurde ohne Datenordner gestartet, deshalb geht alles verloren, wenn der Container ersetzt wird. Füge die Ordner data und backgrounds aus der Beispiel-Compose-Datei hinzu.",

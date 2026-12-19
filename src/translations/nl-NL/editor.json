@@ -4288,7 +4288,16 @@
       "noStreamHelp": "Laad deze pagina opnieuw om te zien hoe het gaat.",
       "startFailed": "De update is niet gestart",
       "startFailedHelp": "Probeer het zo meteen opnieuw. Gebeurt het steeds, start Home Screens dan eerst opnieuw.",
-      "stoppedAt": "Gestopt bij “{step}”"
+      "stoppedAt": "Gestopt bij “{step}”",
+      "nothingChanged": "Er is niets veranderd. Home Screens draait nog op v{version} en werkt zoals voorheen.",
+      "nothingChangedNoVersion": "Er is niets veranderd. Home Screens werkt zoals voorheen.",
+      "lowSpace": "Er is niet genoeg ruimte voor de update. Die heeft {need} MB nodig en er is {free} MB vrij. Verwijder wat afbeeldingen of video's via {place} en probeer het opnieuw.",
+      "offline": "Home Screens kon geen verbinding met internet maken om de update op te halen. Controleer de verbinding en probeer het opnieuw.",
+      "missing": "De download voor {tag} is er niet. Probeer het later opnieuw of kies een andere versie.",
+      "download": "De download is niet afgerond. Probeer het over een paar minuten opnieuw.",
+      "checksum": "De download kwam beschadigd aan en is daarom niet geïnstalleerd. Probeer het over een paar minuten opnieuw.",
+      "cancelled": "Je hebt de update gestopt.",
+      "details": "Details"
     }
   },
   "holidayPickerModal": {

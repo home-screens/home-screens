@@ -156,7 +156,10 @@ ensure_npm_floor() {
 # Downloads the release file for <tag> into <dest_dir> and checks it against
 # the checksum published beside it. Prints the path of the downloaded file on
 # stdout. On failure it prints exactly one plain sentence on stderr, removes
-# what it downloaded and returns 1; the sentence is ready to show to a person.
+# what it downloaded and returns non-zero; the sentence is ready to show to a
+# person. The status says which kind of failure it was, for a caller that has
+# its own words for each: 2 GitHub could not be reached, 3 GitHub does not
+# have the file, 4 the file did not match its checksum, 1 anything else.
 #
 # Every release publishes a checksum, so a download with nothing to check
 # against is refused like one that does not match: it may not be the file
@@ -199,17 +202,20 @@ hs_download_release() (
   head_reason=$(tr '\r\n' '  ' <"${head_err}" | sed -e 's/ *$//')
   rm -f "${head_err}"
   head_error=""
+  head_fail=1
   if [ "${head_exit}" -ne 0 ]; then
+    head_fail=2
     head_error="This device could not reach GitHub to download ${tag}. Check its internet connection and try again."
     [ -z "${head_reason}" ] || head_error="${head_error} (${head_reason})"
   elif [ "${head_status}" = "404" ]; then
+    head_fail=3
     head_error="GitHub does not have the download for ${tag} (${asset_name})."
   elif [[ "${head_status}" != 2?? ]]; then
     head_error="GitHub could not send the download for ${tag} right now (error ${head_status}). Try again in a few minutes."
   fi
   if [ -n "${head_error}" ]; then
     printf '%s\n' "${head_error}" >&2
-    return 1
+    return "${head_fail}"
   fi
 
   # Download, giving up on a stall: under 1 KB/s for 60 seconds.
@@ -230,7 +236,7 @@ hs_download_release() (
   if ! ( cd "${dest_dir}" && sha256sum -c "${checksum_name}" >/dev/null 2>&1 ); then
     rm -f "${dest_dir}/${asset_name}" "${dest_dir}/${checksum_name}"
     printf '%s\n' "Checksum verification failed for ${asset_name}" >&2
-    return 1
+    return 4
   fi
   rm -f "${dest_dir}/${checksum_name}"
   note checksum-ok

@@ -1110,22 +1110,50 @@ export function validateManifest(manifest: unknown): string | null {
 // --- External registry fetch + cache ---
 
 let registryCache: { data: PluginRegistry; fetchedAt: number } | null = null;
+/** After a refresh that failed: when to ask again. Until then the last good list is served without asking. */
+let registryRetryAt = 0;
+/** How long a list that could not be refreshed is served before the next try. */
+const REGISTRY_RETRY_MS = 60 * 1000;
 
 const DEFAULT_REGISTRY_URL = 'https://raw.githubusercontent.com/home-screens/home-screens-plugins/main/plugins.json';
 
+/**
+ * The plugin list, at most five minutes old while it can be fetched.
+ *
+ * When a refresh fails (a DNS blip, a filter that blocks the address) the
+ * last list that loaded is served instead, however old: a panel that was
+ * showing plugins a moment ago must not turn into "couldn't reach the plugin
+ * list" because one request failed. Only a hub that has never had a list
+ * since it started throws, and the panel says so.
+ */
 export async function fetchRegistry(registryUrl?: string): Promise<PluginRegistry> {
   const now = Date.now();
-  if (registryCache && now - registryCache.fetchedAt < REGISTRY_CACHE_TTL_MS) {
+  if (registryCache && (now - registryCache.fetchedAt < REGISTRY_CACHE_TTL_MS || now < registryRetryAt)) {
     return registryCache.data;
   }
 
   const url = registryUrl ?? DEFAULT_REGISTRY_URL;
-  // Fetched over the Pi's WiFi, so a single transient blip would otherwise
-  // surface as "Registry fetch failed" in the Plugin Store. Retry/backoff
-  // comes from the shared wrapper.
-  const res = await fetchWithTimeout(url);
-  if (!res.ok) throw new Error(`Registry fetch failed: ${res.status}`);
-  const data = (await res.json()) as PluginRegistry;
-  registryCache = { data, fetchedAt: now };
-  return data;
+  try {
+    // Fetched over the Pi's WiFi, so a single transient blip would otherwise
+    // surface as "Registry fetch failed" in the Plugin Store. Retry/backoff
+    // comes from the shared wrapper.
+    const res = await fetchWithTimeout(url);
+    if (!res.ok) throw new Error(`Registry fetch failed: ${res.status}`);
+    const data = (await res.json()) as PluginRegistry;
+    registryCache = { data, fetchedAt: now };
+    registryRetryAt = 0;
+    return data;
+  } catch (error) {
+    if (!registryCache) throw error;
+    // Each failed try can take the wrapper's whole retry time, so the next
+    // few asks get the kept list at once.
+    registryRetryAt = Date.now() + REGISTRY_RETRY_MS;
+    return registryCache.data;
+  }
+}
+
+/** Test seam. */
+export function __resetRegistryCacheForTests(): void {
+  registryCache = null;
+  registryRetryAt = 0;
 }

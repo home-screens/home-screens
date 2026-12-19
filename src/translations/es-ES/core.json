@@ -947,6 +947,8 @@
   "storageProblem": {
     "dockerFix": "Haz que las carpetas data y backgrounds pertenezcan al usuario 1000, o indica user: en tu archivo compose, y luego inicia el contenedor otra vez.",
     "deviceFix": "Reinicia el dispositivo. Si sigue pasando, puede que la tarjeta de memoria se esté desgastando.",
+    "fullFix": "La forma más rápida de hacer sitio es quitar imágenes o vídeos en {place}.",
+    "lowSpace": "Home Screens casi no tiene espacio. Una actualización necesita {need} MB libres y, cuando el espacio se acabe, no se podrá guardar nada. Quita algunas imágenes o vídeos en {place}.",
     "newerDataDockerFix": "Descarga la imagen más reciente (docker compose pull y luego docker compose up -d) o vuelve a poner la copia anterior de tu carpeta de datos.",
     "newerDataDeviceFix": "Actualiza Home Screens desde {place}.",
     "notKept": "Nada de lo que configures aquí se conservará. Este contenedor se inició sin carpeta de datos, así que todo se pierde cuando se sustituye el contenedor. Añade las carpetas data y backgrounds del archivo compose de ejemplo.",

@@ -59,17 +59,18 @@ describe('hs_download_release', () => {
     expect(readdirSync(dest)).toEqual([ASSET]);
   });
 
-  it.each<[string, Release | 'unreachable', RegExp]>([
-    ['GitHub cannot be reached', 'unreachable', /^This device could not reach GitHub to download v1\.15\.0-beta\.1\. Check its internet connection and try again\. \(curl: \(7\) [^\n]+\)\n$/],
-    ['GitHub answers 404', 404, /^GitHub does not have the download for v1\.15\.0-beta\.1 \(home-screens-v1\.15\.0-beta\.1\.tar\.gz\)\.\n$/],
-    ['GitHub answers another error', 503, /^GitHub could not send the download for v1\.15\.0-beta\.1 right now \(error 503\)\. Try again in a few minutes\.\n$/],
-    ['the download fails', { download: 'fail' }, /^Failed to download home-screens-v1\.15\.0-beta\.1\.tar\.gz\n$/],
-    ['the download is cut off', { download: 'cut' }, /^Failed to download home-screens-v1\.15\.0-beta\.1\.tar\.gz\n$/],
-    ['the checksum does not match', { checksum: 'wrong' }, /^Checksum verification failed for home-screens-v1\.15\.0-beta\.1\.tar\.gz\n$/],
-    ['the release published no checksum', { checksum: 'none' }, /^The download for v1\.15\.0-beta\.1 could not be checked because its checksum file \(home-screens-v1\.15\.0-beta\.1\.tar\.gz\.sha256\) could not be downloaded\. Try again in a few minutes\.\n$/],
-  ])('says one sentence on stderr and nothing on stdout when %s', async (_name, release, sentence) => {
+  // The status says which kind of failure it was, for upgrade.sh to pass on.
+  it.each<[string, Release | 'unreachable', number, RegExp]>([
+    ['GitHub cannot be reached', 'unreachable', 2, /^This device could not reach GitHub to download v1\.15\.0-beta\.1\. Check its internet connection and try again\. \(curl: \(7\) [^\n]+\)\n$/],
+    ['GitHub answers 404', 404, 3, /^GitHub does not have the download for v1\.15\.0-beta\.1 \(home-screens-v1\.15\.0-beta\.1\.tar\.gz\)\.\n$/],
+    ['GitHub answers another error', 503, 1, /^GitHub could not send the download for v1\.15\.0-beta\.1 right now \(error 503\)\. Try again in a few minutes\.\n$/],
+    ['the download fails', { download: 'fail' }, 1, /^Failed to download home-screens-v1\.15\.0-beta\.1\.tar\.gz\n$/],
+    ['the download is cut off', { download: 'cut' }, 1, /^Failed to download home-screens-v1\.15\.0-beta\.1\.tar\.gz\n$/],
+    ['the checksum does not match', { checksum: 'wrong' }, 4, /^Checksum verification failed for home-screens-v1\.15\.0-beta\.1\.tar\.gz\n$/],
+    ['the release published no checksum', { checksum: 'none' }, 1, /^The download for v1\.15\.0-beta\.1 could not be checked because its checksum file \(home-screens-v1\.15\.0-beta\.1\.tar\.gz\.sha256\) could not be downloaded\. Try again in a few minutes\.\n$/],
+  ])('says one sentence on stderr and nothing on stdout when %s', async (_name, release, status, sentence) => {
     const result = await fetchRelease(release);
-    expect(result.code).toBe(1);
+    expect(result.code).toBe(status);
     expect(result.stdout).toBe('');
     expect(result.stderr).toMatch(sentence);
     // Nothing half-downloaded or unchecked is left for a caller to trip on.

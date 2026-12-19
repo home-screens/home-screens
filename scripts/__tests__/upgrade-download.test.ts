@@ -32,7 +32,7 @@ afterEach(async () => {
   rmSync(`${directory}.staging`, { recursive: true, force: true });
 });
 
-interface Answer { ok: boolean; error?: string; staging?: string }
+interface Answer { ok: boolean; error?: string; code?: string; staging?: string }
 
 async function download(base: string): Promise<{ code: number | null; stdout: string; answer: Answer }> {
   const { code, stdout } = await runBash([path.join(directory, 'scripts/upgrade.sh'), 'download', TAG], {
@@ -59,6 +59,7 @@ describe('upgrade download', () => {
       expect(answer.ok).toBe(false);
       expect(answer.error).toMatch(/^This device could not reach GitHub to download v1\.15\.0-beta\.1\. Check its internet connection and try again\. \(curl: \(7\) .+\)$/);
       expect(answer.error).not.toMatch(/not found|does not have/i);
+      expect(answer.code).toBe('offline');
       expect(existsSync(staging())).toBe(false);
     });
 
@@ -66,6 +67,7 @@ describe('upgrade download', () => {
       const { code, answer } = await downloadFrom(404);
       expect(code).toBe(1);
       expect(answer.error).toBe('GitHub does not have the download for v1.15.0-beta.1 (home-screens-v1.15.0-beta.1.tar.gz).');
+      expect(answer.code).toBe('missing');
       expect(existsSync(staging())).toBe(false);
     });
 
@@ -73,6 +75,7 @@ describe('upgrade download', () => {
       const { code, answer } = await downloadFrom(503);
       expect(code).toBe(1);
       expect(answer.error).toBe('GitHub could not send the download for v1.15.0-beta.1 right now (error 503). Try again in a few minutes.');
+      expect(answer.code).toBe('download');
       expect(existsSync(staging())).toBe(false);
     });
 
@@ -87,7 +90,7 @@ describe('upgrade download', () => {
         env: { PATH: `${bin}:${process.env.PATH}` },
       });
       expect(code).toBe(1);
-      expect(stdout).toBe(`{"ok":false,"error":"This device could not reach GitHub to download ${TAG}. Check its internet connection and try again. (curl: (6) Could not resolve host: \\"git\\\\hub\\")"}\n`);
+      expect(stdout).toBe(`{"ok":false,"error":"This device could not reach GitHub to download ${TAG}. Check its internet connection and try again. (curl: (6) Could not resolve host: \\"git\\\\hub\\")","code":"offline"}\n`);
       expect(JSON.parse(stdout).error).toContain('Could not resolve host: "git\\hub")');
     });
   });
@@ -96,21 +99,21 @@ describe('upgrade download', () => {
     it('answers "Failed to download" when GitHub has the file but the download fails', async () => {
       const { code, answer } = await downloadFrom({ download: 'fail' });
       expect(code).toBe(1);
-      expect(answer).toEqual({ ok: false, error: `Failed to download ${ASSET}` });
+      expect(answer).toEqual({ ok: false, error: `Failed to download ${ASSET}`, code: 'download' });
       expect(existsSync(staging())).toBe(false);
     });
 
     it('answers "Failed to download" when the connection drops partway through', async () => {
       const { code, answer } = await downloadFrom({ download: 'cut' });
       expect(code).toBe(1);
-      expect(answer).toEqual({ ok: false, error: `Failed to download ${ASSET}` });
+      expect(answer).toEqual({ ok: false, error: `Failed to download ${ASSET}`, code: 'download' });
       expect(existsSync(staging())).toBe(false);
     });
 
     it('refuses a download that does not match its published checksum', async () => {
       const { code, answer } = await downloadFrom({ checksum: 'wrong' });
       expect(code).toBe(1);
-      expect(answer).toEqual({ ok: false, error: `Checksum verification failed for ${ASSET}` });
+      expect(answer).toEqual({ ok: false, error: `Checksum verification failed for ${ASSET}`, code: 'checksum' });
       expect(existsSync(staging())).toBe(false);
     });
 
@@ -120,6 +123,7 @@ describe('upgrade download', () => {
       expect(answer).toEqual({
         ok: false,
         error: `The download for ${TAG} could not be checked because its checksum file (${ASSET}.sha256) could not be downloaded. Try again in a few minutes.`,
+        code: 'download',
       });
       expect(existsSync(staging())).toBe(false);
     });

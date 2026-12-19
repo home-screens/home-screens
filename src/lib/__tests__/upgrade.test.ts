@@ -566,6 +566,47 @@ describe('runUpgrade: preflight, backup and migrate', () => {
     expect(errors[0]).not.toHaveProperty('needsSudoPassword');
   });
 
+  it('passes on the reason the script named, beside its English line', async () => {
+    mockSpawn.mockReturnValue(
+      createFakeChild(JSON.stringify({
+        ok: false,
+        error: 'Low disk space (120MB available, need 400MB). ',
+        code: 'low-space',
+        freeMb: 120,
+        needMb: 400,
+        needsSudoPassword: false,
+      })),
+    );
+    const errors: Array<Record<string, unknown>> = [];
+    upgradeModule.subscribeToEvents((e) => {
+      if (e.type === 'progress' && e.step === 'error') errors.push(e as unknown as Record<string, unknown>);
+    });
+
+    await expect(upgradeModule.runUpgrade('v1.2.0')).rejects.toThrow('Low disk space');
+
+    expect(errors[0].failure).toEqual({ code: 'low-space', freeMb: 120, needMb: 400 });
+    expect(errors[0].error).toBe('Low disk space (120MB available, need 400MB). ');
+  });
+
+  it('passes on the reason a step gave as it exited with an error', async () => {
+    // Preflight and backup pass; the download answers and exits 1.
+    mockSpawn.mockImplementation((_cmd: string, args: string[]) => {
+      const action = args[1];
+      if (action === 'download') {
+        return createFakeChild(JSON.stringify({ ok: false, error: 'Checksum verification failed for x.tar.gz', code: 'checksum' }), 1);
+      }
+      return createFakeChild(JSON.stringify({ ok: true }));
+    });
+    const errors: Array<Record<string, unknown>> = [];
+    upgradeModule.subscribeToEvents((e) => {
+      if (e.type === 'progress' && e.step === 'error') errors.push(e as unknown as Record<string, unknown>);
+    });
+
+    await expect(upgradeModule.runUpgrade('v1.2.0')).rejects.toThrow('Checksum verification failed');
+
+    expect(errors[0].failure).toEqual({ code: 'checksum' });
+  });
+
   it('emits preflight warning as output event when warning is present', async () => {
     setupSpawnForSuccess({
       preflight: JSON.stringify({ ok: true, warning: 'Low disk space' }),

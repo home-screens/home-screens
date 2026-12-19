@@ -947,6 +947,8 @@
   "storageProblem": {
     "dockerFix": "Sørg for, at mapperne data og backgrounds tilhører bruger 1000, eller angiv user: i din compose-fil, og start så containeren igen.",
     "deviceFix": "Genstart enheden. Hvis det bliver ved, er hukommelseskortet måske ved at være slidt.",
+    "fullFix": "Den hurtigste måde at få plads på er at fjerne billeder eller videoer under {place}.",
+    "lowSpace": "Home Screens har næsten ikke mere plads. En opdatering skal bruge {need} MB ledig plads, og når pladsen slipper op, kan intet gemmes. Fjern nogle billeder eller videoer under {place}.",
     "newerDataDockerFix": "Hent det nyere image (docker compose pull og derefter docker compose up -d), eller læg den tidligere kopi af din datamappe tilbage.",
     "newerDataDeviceFix": "Opdater Home Screens under {place}.",
     "notKept": "Intet af det, du sætter op her, bliver gemt. Denne container blev startet uden en datamappe, så alt går tabt, når containeren bliver udskiftet. Tilføj mapperne data og backgrounds fra eksempel-compose-filen.",

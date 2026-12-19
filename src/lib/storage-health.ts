@@ -21,7 +21,9 @@ import { BACKGROUNDS_DIR } from './constants';
 import { getDataRoot } from './data-transaction';
 import { RefusalError } from './refusal';
 import { logger } from './logger';
-import { getInstallType } from './host-capabilities';
+import { getHostCapabilities, getInstallType } from './host-capabilities';
+import { getAppDir } from './app-dir';
+import { UPDATE_NEEDS_MB } from './upgrade-failure';
 import { savedByNewerVersion } from './migrations';
 
 const log = logger('storage');
@@ -34,8 +36,10 @@ export type StorageProblem = 'cannot-write' | 'full';
  * (an older Docker image started over the same folder). `not-kept`: the
  * Docker container was started without a data folder of its own, so
  * everything lives in a volume Docker made up and nobody will find again.
+ * `low-space`: less room is left than an update needs, on an install that
+ * updates itself. Saving still works; the next update would not.
  */
-export type StorageNotice = 'newer-data' | 'not-kept';
+export type StorageNotice = 'newer-data' | 'not-kept' | 'low-space';
 /**
  * `password-unreadable`: the file that keeps the password cannot be opened
  * (a copy owned by another account, or a damaged one). The folder still
@@ -191,13 +195,29 @@ async function dataIsNewer(): Promise<boolean> {
   }
 }
 
+/**
+ * Whether less room is left than an update needs, where the app itself is
+ * installed: the place `upgrade.sh preflight` measures. Never true on an
+ * install that does not update itself, and never when the room cannot be read.
+ */
+async function lowOnRoom(): Promise<boolean> {
+  if (!getHostCapabilities().selfUpdate) return false;
+  try {
+    const stats = await fs.statfs(getAppDir());
+    return stats.bsize * stats.bavail < UPDATE_NEEDS_MB * 1024 * 1024;
+  } catch {
+    return false;
+  }
+}
+
 /** The current answer. Tests again only while a problem stands, and not more often than `RECHECK_MS`. */
 export async function getStorageStatus(): Promise<StorageStatus> {
   if (state.problem && Date.now() - state.checkedAt >= RECHECK_MS) await checkStorage();
   if (state.problem) return state.problem;
   if (!(await passwordFileOpens())) return 'password-unreadable';
   if (await dataIsNewer()) return 'newer-data';
-  return state.notKept ? 'not-kept' : 'ok';
+  if (state.notKept) return 'not-kept';
+  return (await lowOnRoom()) ? 'low-space' : 'ok';
 }
 
 const REFUSALS: Record<StorageProblem, { code: string; message: string }> = {
