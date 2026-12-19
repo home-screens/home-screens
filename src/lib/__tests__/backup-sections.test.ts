@@ -61,7 +61,7 @@ describe('backup sections', () => {
     // round fails below.
     const sections: Record<BackupSectionKey, true> = {
       config: true, family: true, chores: true, choreCompletions: true, meals: true, rewards: true,
-      routines: true, todos: true, notes: true, dayNotes: true, timetables: true,
+      routines: true, todos: true, notes: true, dayNotes: true, hiddenEvents: true, timetables: true,
     };
     expect(BACKUP_SECTIONS.map((section) => section.key).sort()).toEqual(Object.keys(sections).sort());
     expect(new Set(BACKUP_SECTIONS.map((section) => section.path)).size).toBe(BACKUP_SECTIONS.length);

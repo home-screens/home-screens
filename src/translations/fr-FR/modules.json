@@ -1943,7 +1943,13 @@
     "removeTitle": "Retirer {title} ?",
     "removeBody": "L'événement disparaît du calendrier {calendar} pour tout le monde : sur le mur, sur les téléphones et dans l'app de calendrier.",
     "justThisDay": "Ce jour-là seulement",
-    "everyTime": "Toutes les fois"
+    "everyTime": "Toutes les fois",
+    "hide": "Masquer",
+    "hideAsk": "Cet événement se répète. Que voulez-vous masquer ?",
+    "hideEveryTimeDetail": "Tous ses jours",
+    "hidden": "{title} est masqué.",
+    "undo": "Annuler",
+    "cancel": "Annuler"
   },
   "fullscreen-weather": {
     "loading": "Chargement des prévisions…",

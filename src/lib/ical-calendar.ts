@@ -125,7 +125,8 @@ export function parseICSEvents(
         if (hidden(instance.event)) continue;
         const [start, end, isAllDay] = changedDayOwnBounds(instance) ?? [instance.start, instance.end, instance.isFullDay];
         const ev = instanceToCalendarEvent(instance.event, start, end, isAllDay, source);
-        if (ev) events.push(ev);
+        // One day of a series: the detail sheets say "Repeats", and hiding can ask "every time".
+        if (ev) events.push({ ...ev, repeats: true });
       }
     } else {
       // Non-recurring event: check if it overlaps the time window

@@ -65,7 +65,7 @@ import { setHostSettings } from '@/lib/plugin-host-settings';
 import { ModuleSurfaceProvider } from '@/components/modules/module-surface';
 import { RotationProvider, type RotationState } from '@/components/display/rotation-context';
 import { BurnInProtectionProvider } from '@/components/display/burn-in-context';
-import { WallCalendarEntryProvider } from '@/components/display/wall-calendar-entry-context';
+import { WallCalendarEntryProvider, WallHideEventsProvider } from '@/components/display/wall-calendar-entry-context';
 import { toDockScreen } from '@/lib/screen-dock';
 import { installConsoleBuffer } from '@/lib/console-buffer';
 import { showsPaginationDots } from '@/lib/pagination-dots';
@@ -959,6 +959,7 @@ export default function ScreenRotator({ screens: initialScreens, settings: initi
       <ModuleSurfaceProvider value={preview ? 'preview' : 'display'}>
         <BurnInProtectionProvider value={burnInProtection}>
         <WallCalendarEntryProvider value={wallCalendarEntry}>
+        <WallHideEventsProvider value={!preview}>
         <RotationProvider value={rotationState}>
           {showHint || !renderedScreen ? (
             settings.setupHintEnabled === false
@@ -1010,6 +1011,7 @@ export default function ScreenRotator({ screens: initialScreens, settings: initi
             displayId={displayId}
           />
         </RotationProvider>
+        </WallHideEventsProvider>
         </WallCalendarEntryProvider>
         </BurnInProtectionProvider>
       </ModuleSurfaceProvider>

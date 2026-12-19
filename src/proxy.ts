@@ -159,6 +159,8 @@ const PROTECTED_GET_ROUTES = [
   '/api/saved-notes',
   '/api/secrets',
   '/api/calendars',
+  // The events a family hid: titles and all, for the phone and the editor's list.
+  '/api/calendar/hidden',
   '/api/backgrounds/directories',
   '/api/backup/pictures',
   // Automatic backups: their status, copies and download link token. The

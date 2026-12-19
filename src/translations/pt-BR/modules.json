@@ -1943,7 +1943,13 @@
     "removeTitle": "Remover {title}?",
     "removeBody": "Ele sai do calendário {calendar} para todos: no painel, nos celulares e no app de calendário.",
     "justThisDay": "Só este dia",
-    "everyTime": "Todas as vezes"
+    "everyTime": "Todas as vezes",
+    "hide": "Ocultar",
+    "hideAsk": "Este evento se repete. O que vocês querem ocultar?",
+    "hideEveryTimeDetail": "Todos os dias dele",
+    "hidden": "{title} está oculto.",
+    "undo": "Desfazer",
+    "cancel": "Cancelar"
   },
   "fullscreen-weather": {
     "loading": "Carregando a previsão…",

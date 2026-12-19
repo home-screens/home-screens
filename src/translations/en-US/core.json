@@ -161,6 +161,9 @@
       "full": "Saved notes is full. Download older ones, then clear them out to make room.",
       "notFound": "That saved note is no longer here.",
       "badRequest": "That didn't work for saved notes. Reload the page and try again."
+    },
+    "hiddenEvents": {
+      "tooMany": "You have {max} hidden events. Show some again first."
     }
   },
   "today": "Today",
@@ -832,6 +835,7 @@
       "untick": "To untick {chore} for {member}",
       "todoistClose": "To close {task}",
       "calendarRemove": "To remove {title}",
+      "calendarHide": "To hide {title}",
       "calendarChangeSeries": "To change {title} every time"
     },
     "wrong": "That's not it. Try again.",

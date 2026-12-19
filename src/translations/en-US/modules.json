@@ -1919,7 +1919,13 @@
     "removeTitle": "Remove {title}?",
     "removeBody": "It comes off the {calendar} calendar for everyone: on the wall, on phones and in the calendar app.",
     "justThisDay": "Just this day",
-    "everyTime": "Every time"
+    "everyTime": "Every time",
+    "hide": "Hide",
+    "hideAsk": "This event repeats. Hide which?",
+    "hideEveryTimeDetail": "All of its days",
+    "hidden": "{title} is hidden.",
+    "undo": "Undo",
+    "cancel": "Cancel"
   },
   "fullscreen-weather": {
     "loading": "Getting the forecast…",

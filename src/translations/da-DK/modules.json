@@ -1919,7 +1919,13 @@
     "removeTitle": "Fjern {title}?",
     "removeBody": "Den bliver fjernet fra kalenderen {calendar} for alle: på væggen, på telefonerne og i kalenderappen.",
     "justThisDay": "Kun denne dag",
-    "everyTime": "Alle gange"
+    "everyTime": "Alle gange",
+    "hide": "Skjul",
+    "hideAsk": "Denne begivenhed gentages. Hvad skal skjules?",
+    "hideEveryTimeDetail": "Alle dens dage",
+    "hidden": "{title} er skjult.",
+    "undo": "Fortryd",
+    "cancel": "Annullér"
   },
   "fullscreen-weather": {
     "loading": "Henter vejrudsigten…",

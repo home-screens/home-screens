@@ -161,6 +161,9 @@
       "full": "Les notes enregistrées sont pleines. Téléchargez les plus anciennes, puis faites le tri pour libérer de la place.",
       "notFound": "Cette note enregistrée n'est plus là.",
       "badRequest": "Cela n'a pas fonctionné pour les notes enregistrées. Rechargez la page et réessayez."
+    },
+    "hiddenEvents": {
+      "tooMany": "Vous avez {max} événements masqués. Affichez-en d'abord quelques-uns à nouveau."
     }
   },
   "today": "Aujourd'hui",
@@ -832,6 +835,7 @@
       "untick": "Pour décocher {chore} pour {member}",
       "todoistClose": "Pour terminer {task}",
       "calendarRemove": "Pour retirer {title}",
+      "calendarHide": "Pour masquer {title}",
       "calendarChangeSeries": "Pour modifier tous les jours de {title}"
     },
     "wrong": "Ce n'est pas le bon code. Réessaie.",

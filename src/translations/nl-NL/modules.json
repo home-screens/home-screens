@@ -1919,7 +1919,13 @@
     "removeTitle": "{title} weghalen?",
     "removeBody": "De afspraak verdwijnt voor iedereen uit de agenda {calendar}: op de muur, op telefoons en in de agenda-app.",
     "justThisDay": "Alleen deze dag",
-    "everyTime": "Elke keer"
+    "everyTime": "Elke keer",
+    "hide": "Verbergen",
+    "hideAsk": "Deze afspraak keert terug. Wat wil je verbergen?",
+    "hideEveryTimeDetail": "Al zijn dagen",
+    "hidden": "{title} is verborgen.",
+    "undo": "Ongedaan maken",
+    "cancel": "Annuleren"
   },
   "fullscreen-weather": {
     "loading": "Weersverwachting laden…",

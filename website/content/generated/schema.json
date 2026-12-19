@@ -11972,6 +11972,28 @@
       ]
     },
     {
+      "path": "/api/calendar/hidden",
+      "methods": [
+        {
+          "method": "GET",
+          "access": "session"
+        },
+        {
+          "method": "POST",
+          "access": "display"
+        }
+      ]
+    },
+    {
+      "path": "/api/calendar/hidden/{id}",
+      "methods": [
+        {
+          "method": "DELETE",
+          "access": "display"
+        }
+      ]
+    },
+    {
       "path": "/api/calendar/status",
       "methods": [
         {

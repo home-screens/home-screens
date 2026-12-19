@@ -161,6 +161,9 @@
       "full": "Bewaarde notities zit vol. Download oudere notities en ruim ze daarna op om ruimte te maken.",
       "notFound": "Die bewaarde notitie is er niet meer.",
       "badRequest": "Dat lukte niet bij de bewaarde notities. Laad de pagina opnieuw en probeer het nog eens."
+    },
+    "hiddenEvents": {
+      "tooMany": "Jullie hebben {max} verborgen afspraken. Laat er eerst een paar weer zien."
     }
   },
   "today": "Vandaag",
@@ -832,6 +835,7 @@
       "untick": "Om {chore} voor {member} uit te vinken",
       "todoistClose": "Om {task} af te ronden",
       "calendarRemove": "Om {title} weg te halen",
+      "calendarHide": "Om {title} te verbergen",
       "calendarChangeSeries": "Om alle keren van {title} te wijzigen"
     },
     "wrong": "Dat klopt niet. Probeer het opnieuw.",

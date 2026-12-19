@@ -1919,7 +1919,13 @@
     "removeTitle": "„{title}“ entfernen?",
     "removeBody": "Der Termin verschwindet für alle aus dem Kalender „{calendar}“: an der Wand, auf den Handys und in der Kalender-App.",
     "justThisDay": "Nur an diesem Tag",
-    "everyTime": "An allen Tagen"
+    "everyTime": "An allen Tagen",
+    "hide": "Ausblenden",
+    "hideAsk": "Dieser Termin wiederholt sich. Was soll ausgeblendet werden?",
+    "hideEveryTimeDetail": "Alle seine Tage",
+    "hidden": "„{title}“ ist ausgeblendet.",
+    "undo": "Rückgängig",
+    "cancel": "Abbrechen"
   },
   "fullscreen-weather": {
     "loading": "Wettervorhersage wird geladen…",

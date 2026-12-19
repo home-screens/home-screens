@@ -714,7 +714,7 @@ A guarded job sent with no session and no live unlock answers `403`:
 { "error": "This needs the grown-up code.", "needsGrownUpCode": true, "action": "untick" }
 ```
 
-The guarded routes: `POST /api/chores` when it would untick (`untick`), `POST /api/rewards` (`redeem`, asked after the balance check, so a redeem that would fail anyway says why first), `POST /api/todoist/close` (`todoist-close`), `DELETE /api/calendar/events/:id` (`calendar-remove`), `PATCH /api/calendar/events/:id` with `scope: "series"` (`calendar-change-series`) and `POST /api/meals/plan/wall` (`menu-change`). With no password set nobody counts as signed in, so the code is asked of every caller, the family remote included.
+The guarded routes: `POST /api/chores` when it would untick (`untick`), `POST /api/rewards` (`redeem`, asked after the balance check, so a redeem that would fail anyway says why first), `POST /api/todoist/close` (`todoist-close`), `DELETE /api/calendar/events/:id` and `POST /api/calendar/hidden` (`calendar-remove`), `PATCH /api/calendar/events/:id` with `scope: "series"` (`calendar-change-series`) and `POST /api/meals/plan/wall` (`menu-change`). With no password set nobody counts as signed in, so the code is asked of every caller, the family remote included.
 
 ---
 
@@ -1242,6 +1242,18 @@ Changes an event. **Body:** `{ "draft", "etag", "scope", "seriesId", "dayWas", "
 
 Removes an event. **Body:** `{ "scope", "seriesId" }`, as for `PATCH`. An event that is already gone counts as removed. The [grown-up code](#grown-up-code) can guard removing: without a session or a live unlock it answers `403` with `needsGrownUpCode: true` and `action: "calendar-remove"`. **Response:** `{ "ok": true }`.
 
+### GET /api/calendar/hidden
+
+The events the family chose not to show (see [Hide an event](/docs/calendars#hide-events)). They live in `data/hidden-events.json`; the calendar each one is on is never touched, and `GET /api/calendar` simply leaves them out. **Response:** `{ "hidden": [...] }`, each `{ "id", "scope", "key", "title", "start", "allDay", "lastDay", "sourceId", "sourceName", "color", "hiddenAt" }`. `scope` is `"event"` for one day or `"series"` for every time; `lastDay` is the day an `"event"` entry ends on, and the entry is dropped six weeks after that day. Requires a valid session.
+
+### POST /api/calendar/hidden
+
+Hides an event. **Body:** `{ "scope": "event" | "series", "event" }`, where `event` is the event as `GET /api/calendar` sent it (`id`, `title`, `start`, `end`, `allDay`, `sourceId` are read, with `sourceName`, `calendarColor`, `seriesId` and `repeats` when it has them). `"series"` needs an event that repeats; anything else answers `400`. Hiding what is already hidden answers the entry that was there. A home holds up to 300 hidden events, after which it answers `409` with `code: "hiddenEvents.tooMany"`. Where the [grown-up code](#grown-up-code) guards removing events it guards hiding too (`action: "calendar-remove"`). **Response:** `{ "hidden": { ... } }`, the entry. Display access (a session, a display that has been let in, the display key, or an allowed network).
+
+### DELETE /api/calendar/hidden/:id
+
+Shows a hidden event again. **Response:** `{ "ok": true }`, also when it was not hidden. A signed-in phone or editor can show any of them again; a wall can only take back a hide made in the last five minutes (its Undo) and gets `403` after that.
+
 ### POST /api/calendar/appearance
 
 Changes a calendar's color from the wall. **Body:** `{ "sourceIds": ["..."], "color": "#rrggbb" }`. Every id must be a calendar that is set up (a Google calendar that is ticked, a calendar link, or an iCloud calendar); one that is not refuses the whole request with `400`. A calendar link's own color changes; a Google or iCloud calendar gets the same color override the pencil in Settings writes. **Response:** `{ "ok": true, "color", "sourceIds" }`. Display access (a session, a display that has been let in, or the display key). A config with no calendar settings at all answers `409` ("This hub has no calendars set up.").
@@ -1324,7 +1336,7 @@ Take and restore a full household backup, the same thing **Settings > Backups & 
 
 ### GET/POST /api/backup
 
-Full household backup bundle, exports `config`, `family`, `chores`, `choreCompletions`, `meals`, `rewards`, `routines`, `todos`, `notes`, `dayNotes` and `timetables` as a single JSON file with a `_type: "home-screens-backup"` envelope and a `_version` marker (currently `2`). POST accepts the same shape (plus a legacy config-only format) to restore everything at once. Session required.
+Full household backup bundle, exports `config`, `family`, `chores`, `choreCompletions`, `meals`, `rewards`, `routines`, `todos`, `notes`, `dayNotes`, `hiddenEvents` and `timetables` as a single JSON file with a `_type: "home-screens-backup"` envelope and a `_version` marker (currently `2`). POST accepts the same shape (plus a legacy config-only format) to restore everything at once. Session required.
 
 GET never returns credentials or icon pictures. A bundle can carry an optional `credentials` section, but only `POST /api/backup/credentials` produces one. It can also carry an optional `customIcons` section, the pictures the family added as icons: the editor and the phone fetch it from `GET /api/backup/custom-icons` (session required; `?summary=1` answers only `{ "count": ..., "bytes": ... }`) and add it when **Include your icons** is on. Restoring a bundle without it keeps the icons already on the hub, and anything pointing at an icon the hub does not have shows a standard icon. This is what **Save or restore a file** in **Settings > Backups & data** uses, and it is distinct from the upgrade-time config-only snapshots under `/api/system/backups`.
 

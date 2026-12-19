@@ -1555,6 +1555,30 @@
     "allDay": "Ganztägig",
     "repeats": "Wiederholt sich",
     "changeAria": "{title} ändern",
+    "peekAria": "„{title}“ öffnen",
+    "hide": {
+      "button": "Diesen Termin ausblenden",
+      "short": "Ausblenden",
+      "explain": "Er bleibt im Kalender „{calendar}“. Home Screens zeigt ihn nur nicht mehr an, weder an der Wand noch hier.",
+      "explainPlain": "Er bleibt in seinem Kalender. Home Screens zeigt ihn nur nicht mehr an, weder an der Wand noch hier.",
+      "askTitle": "„{title}“ ausblenden?",
+      "askBody": "Dieser Termin wiederholt sich. Unter „Ausgeblendete Termine“ holt ihr ihn jederzeit zurück.",
+      "done": "„{title}“ ist ausgeblendet.",
+      "row": {
+        "one": "1 Termin ist ausgeblendet.",
+        "other": "{count} Termine sind ausgeblendet."
+      },
+      "see": "Ansehen"
+    },
+    "hidden": {
+      "title": "Ausgeblendete Termine",
+      "intro": "Termine, die eure Familie nicht anzeigen möchte. Sie stehen weiterhin in ihren Kalendern.",
+      "oneDay": "Ein einzelner Tag",
+      "showAgain": "Wieder anzeigen",
+      "showAgainAria": "„{title}“ wieder anzeigen",
+      "shown": "„{title}“ wird wieder angezeigt.",
+      "passes": "Ein ausgeblendeter Tag verschwindet ein paar Wochen nach dem Termin von selbst aus dieser Liste."
+    },
     "googleCalendar": "Google Kalender",
     "appleCalendar": "Apple Calendar",
     "unreachable": "Home Screens war nicht erreichbar, deshalb hat sich noch nichts geändert. Alles, was du eingegeben hast, ist noch da.",

@@ -2,7 +2,7 @@
 
 import type { ReactNode } from 'react';
 import { useTranslate } from '@/i18n';
-import { DANGER_BUTTON } from './remote-styles';
+import { DANGER_BUTTON, GHOST_BUTTON } from './remote-styles';
 import PrimaryButton from './PrimaryButton';
 
 interface SaveDeleteFooterProps {
@@ -23,6 +23,8 @@ interface SaveDeleteFooterProps {
   onDelete?: () => void;
   saveTestId?: string;
   deleteTestId?: string;
+  /** A quiet second choice beside the delete (the event form's Hide); drawn only with the delete. */
+  beside?: { label: ReactNode; onPress: () => void; testId?: string };
 }
 
 /**
@@ -42,6 +44,7 @@ export default function SaveDeleteFooter({
   onDelete,
   saveTestId,
   deleteTestId,
+  beside,
 }: SaveDeleteFooterProps) {
   const tCore = useTranslate('core');
   return (
@@ -61,20 +64,38 @@ export default function SaveDeleteFooter({
       <PrimaryButton onClick={onSave} disabled={!canSave || deleting} busy={busy} data-testid={saveTestId} style={{ marginTop: 0 }}>
         {saveLabel ?? tCore('actions.save')}
       </PrimaryButton>
-      {deleteLabel && onDelete && (
-        <button
-          type="button"
-          className="press-scale"
-          onClick={onDelete}
-          // Not while either is on its way: the two would race.
-          disabled={busy || deleting}
-          aria-busy={deleting || undefined}
-          data-testid={deleteTestId}
-          style={DANGER_BUTTON}
-        >
-          {deleteLabel}
-        </button>
-      )}
+      {deleteLabel && onDelete && (() => {
+        const remove = (
+          <button
+            type="button"
+            className="press-scale"
+            onClick={onDelete}
+            // Not while either is on its way: the two would race.
+            disabled={busy || deleting}
+            aria-busy={deleting || undefined}
+            data-testid={deleteTestId}
+            style={DANGER_BUTTON}
+          >
+            {deleteLabel}
+          </button>
+        );
+        if (!beside) return remove;
+        return (
+          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
+            <button
+              type="button"
+              className="press-scale"
+              onClick={beside.onPress}
+              disabled={busy || deleting}
+              data-testid={beside.testId}
+              style={{ ...GHOST_BUTTON, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8 }}
+            >
+              {beside.label}
+            </button>
+            {remove}
+          </div>
+        );
+      })()}
     </>
   );
 }

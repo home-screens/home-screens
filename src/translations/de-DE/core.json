@@ -161,6 +161,9 @@
       "full": "Die gespeicherten Notizen sind voll. Lade ältere herunter und räume sie dann aus, um Platz zu schaffen.",
       "notFound": "Diese gespeicherte Notiz gibt es nicht mehr.",
       "badRequest": "Das hat bei den gespeicherten Notizen nicht geklappt. Lade die Seite neu und versuche es noch einmal."
+    },
+    "hiddenEvents": {
+      "tooMany": "Ihr habt {max} ausgeblendete Termine. Zeigt zuerst einige wieder an."
     }
   },
   "today": "Heute",
@@ -832,6 +835,7 @@
       "untick": "Um den Haken bei „{chore}“ für {member} zu entfernen",
       "todoistClose": "Um „{task}“ zu erledigen",
       "calendarRemove": "Um „{title}“ zu entfernen",
+      "calendarHide": "Um „{title}“ auszublenden",
       "calendarChangeSeries": "Um „{title}“ an allen Tagen zu ändern"
     },
     "wrong": "Das stimmt nicht. Versuch es noch einmal.",

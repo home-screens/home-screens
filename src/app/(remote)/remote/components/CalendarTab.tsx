@@ -2,6 +2,8 @@
 
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { CalendarPlus, ChevronRight, Repeat, TriangleAlert } from 'lucide-react';
+import { canHideEveryTime, hideRequestBody } from '@/lib/hidden-events';
+import type { HiddenEvent, HiddenEventScope } from '@/types/hidden-events';
 import { useFormattingLocale, useTranslate } from '@/i18n';
 import { upcomingDays } from '@/lib/day-notes';
 import { capitalize } from '@/lib/meal-constants';
@@ -21,6 +23,9 @@ import { showToast } from '../remote-toast';
 import DayNotesPage from './DayNotesPage';
 import EventFormOverlay, { rememberCalendar, type EventFormSubmit } from './EventFormOverlay';
 import EventChoiceSheet from './EventChoiceSheet';
+import EventPeekSheet from './EventPeekSheet';
+import HiddenEventsSheet from './HiddenEventsSheet';
+import { REMOTE_ACCENT_INK } from './remote-styles';
 import ConfirmSheet from './ConfirmSheet';
 import { dateOfIso } from './DayNoteSheet';
 import TabHeader from './TabHeader';
@@ -41,7 +46,9 @@ type Form =
 
 type Ask =
   | { kind: 'save'; value: EventFormSubmit }
-  | { kind: 'remove' };
+  | { kind: 'remove' }
+  /** "Just this day or every time" for hiding a repeating event. */
+  | { kind: 'hide'; event: CalendarEvent; day: string };
 
 /**
  * The Calendar tab: the coming days with their events
@@ -61,17 +68,21 @@ export default function CalendarTab({ openAdd, onOpenedAdd }: {
   const timeFormat = useHouseholdClockFormat();
   const [page, setPage] = useState(0);
   const days = upcomingDays(today, page);
-  const { entry, events, loadError, trouble, reload, write } = useCalendarTab(days);
+  const { entry, events, hidden, loadError, trouble, reload, write } = useCalendarTab(days);
+  // An event that cannot be changed here, opened from its day.
+  const [peek, setPeek] = useState<{ event: CalendarEvent; day: string } | null>(null);
+  const [showHidden, setShowHidden] = useState(false);
+  const [showingAgain, setShowingAgain] = useState<string | null>(null);
   const [form, setForm] = useState<Form | null>(null);
   const [formKey, setFormKey] = useState(0);
   const [ask, setAsk] = useState<Ask | null>(null);
   // What the hub is doing just now: opening an event, saving the form, or removing the event.
-  const [pending, setPending] = useState<'open' | 'save' | 'remove' | null>(null);
+  const [pending, setPending] = useState<'open' | 'save' | 'remove' | 'hide' | null>(null);
   // One write at a time. A ref, since two presses can land before `pending`
   // has drawn: a second save would carry the same version and come back as
   // "changed somewhere else" over a form that had already saved.
   const writing = useRef(false);
-  const begin = (what: 'save' | 'remove'): boolean => {
+  const begin = (what: 'save' | 'remove' | 'hide'): boolean => {
     if (writing.current) return false;
     writing.current = true;
     setPending(what);
@@ -196,6 +207,37 @@ export default function CalendarTab({ openAdd, onOpenedAdd }: {
     void change(value, scope);
   };
 
+  const showAgain = async (entry: Pick<HiddenEvent, 'id' | 'title'>, quiet = false) => {
+    setShowingAgain(entry.id);
+    const result = await write(`/api/calendar/hidden/${encodeURIComponent(entry.id)}`, 'DELETE');
+    setShowingAgain(null);
+    if (!result.ok) return failed(result);
+    if (!quiet) showToast(t('calendarTab.hidden.shown', { title: entry.title }));
+    await reload();
+  };
+
+  /** Stop showing `event`: this day, or every time it happens. The calendar it is on is not touched. */
+  const hide = async (event: CalendarEvent, scope: HiddenEventScope) => {
+    if (!begin('hide')) return;
+    const result = await write('/api/calendar/hidden', 'POST', hideRequestBody(event, scope), tCore('grownUp.why.calendarHide', { title: event.title }));
+    end();
+    if (!result.ok) return failed(result);
+    const entry = (result.json as { hidden?: HiddenEvent } | null)?.hidden;
+    setAsk(null);
+    setPeek(null);
+    setForm(null);
+    showToast(t('calendarTab.hide.done', { title: event.title }), 'info', entry ? {
+      label: t('notes.dayNotes.undo'),
+      onPress: () => void showAgain(entry, true),
+    } : undefined);
+    await reload();
+  };
+  /** A repeating event asks which first; one that happens once just goes. */
+  const askHide = (event: CalendarEvent, day: string) => {
+    if (canHideEveryTime(event)) setAsk({ kind: 'hide', event, day });
+    else void hide(event, 'event');
+  };
+
   const rows = (date: string) => {
     const dayRows = daySheetRows(events, dateOfIso(date), zone);
     // One width for the day's time column, so the names line up; wider on a
@@ -219,10 +261,9 @@ export default function CalendarTab({ openAdd, onOpenedAdd }: {
               {event.repeats && <><Repeat size={12} aria-hidden="true" />{t('calendarTab.repeats')}</>}
             </span>
           </span>
-          {editable && <ChevronRight size={18} aria-hidden="true" style={{ color: 'var(--hs-text-faint)', flex: 'none' }} />}
+          <ChevronRight size={18} aria-hidden="true" style={{ color: 'var(--hs-text-faint)', flex: 'none' }} />
         </>
       );
-      // An event that cannot be changed here is not a button: no arrow, no fill.
       return editable ? (
         <button
           key={event.id}
@@ -237,9 +278,20 @@ export default function CalendarTab({ openAdd, onOpenedAdd }: {
           {inner}
         </button>
       ) : (
-        <div key={event.id} data-testid="calendar-event" data-event-id={event.id} data-read-only="" style={{ ...ROW, background: 'transparent', border: '1px solid var(--hs-border)' }}>
+        // An event that cannot be changed here opens a small sheet: what it is, and Hide.
+        <button
+          key={event.id}
+          type="button"
+          className="press-scale"
+          data-testid="calendar-event"
+          data-event-id={event.id}
+          data-read-only=""
+          aria-label={t('calendarTab.peekAria', { title: event.title })}
+          onClick={() => setPeek({ event, day: date })}
+          style={{ ...ROW, cursor: 'pointer', background: 'transparent', border: '1px solid var(--hs-border)' }}
+        >
           {inner}
-        </div>
+        </button>
       );
     });
   };
@@ -298,9 +350,51 @@ export default function CalendarTab({ openAdd, onOpenedAdd }: {
           {loadError && <LoadFailed testId="calendar-load-error" message={t('calendarTab.loadError')} onRetry={reload} style={{ marginTop: 0, marginBottom: 16 }} />}
           {card}
         </>}
+        foot={hidden.length > 0 ? (
+          <button
+            type="button"
+            className="press-scale-sm"
+            data-testid="calendar-hidden-row"
+            onClick={() => setShowHidden(true)}
+            style={{
+              display: 'flex', alignItems: 'center', gap: 10, width: '100%', minHeight: 52, padding: '8px 12px', marginTop: 2, marginBottom: 16,
+              borderRadius: 12, border: '1px dashed var(--hs-border-strong)', background: 'transparent', textAlign: 'left', fontFamily: 'inherit', cursor: 'pointer',
+            }}
+          >
+            <span style={{ flex: 1, minWidth: 0, fontSize: 13, lineHeight: 1.35, color: 'var(--hs-text-muted)' }}>{t('calendarTab.hide.row', { count: hidden.length })}</span>
+            <span style={{ flex: 'none', display: 'inline-flex', alignItems: 'center', gap: 2, fontSize: 13, fontWeight: 600, color: REMOTE_ACCENT_INK, whiteSpace: 'nowrap' }}>
+              {t('calendarTab.hide.see')}
+              <ChevronRight size={15} aria-hidden="true" />
+            </span>
+          </button>
+        ) : undefined}
         page={page}
         onPageChange={setPage}
       />
+
+      {peek && !ask && (
+        <EventPeekSheet event={peek.event} day={peek.day} busy={pending === 'hide'} onHide={() => askHide(peek.event, peek.day)} onClose={() => setPeek(null)} />
+      )}
+
+      {showHidden && hidden.length > 0 && (
+        <HiddenEventsSheet hidden={hidden} busyId={showingAgain} onShowAgain={(entry) => void showAgain(entry)} onClose={() => setShowHidden(false)} />
+      )}
+
+      {ask?.kind === 'hide' && (
+        <EventChoiceSheet
+          testId="event-hide-choice"
+          title={t('calendarTab.hide.askTitle', { title: ask.event.title })}
+          description={t('calendarTab.hide.askBody')}
+          cancelLabel={tCore('actions.cancel')}
+          choices={[
+            { id: 'event', label: t('calendarTab.justThisDay'), detail: capitalize(daySheetHeading(dateOfIso(ask.day), locale).full), tone: 'primary' },
+            { id: 'series', label: t('calendarTab.everyTime'), detail: tCore('calendarChange.everyTimePastFuture'), tone: 'plain' },
+          ]}
+          busy={pending === 'hide'}
+          onPick={(id) => void hide(ask.event, id as HiddenEventScope)}
+          onCancel={() => setAsk(null)}
+        />
+      )}
 
       {form && entry && (
         <EventFormOverlay
@@ -309,7 +403,7 @@ export default function CalendarTab({ openAdd, onOpenedAdd }: {
           entry={entry}
           date={form.mode === 'new' ? form.date : form.editable.draft.date}
           {...(form.mode === 'change'
-            ? { initial: form.editable.draft, repeat: form.editable.repeat, calendar: form.calendar, notice: form.notice ?? null, onRemove: () => setAsk({ kind: 'remove' }) }
+            ? { initial: form.editable.draft, repeat: form.editable.repeat, calendar: form.calendar, notice: form.notice ?? null, onRemove: () => setAsk({ kind: 'remove' }), onHide: () => askHide(form.event, form.editable.draft.date) }
             : { fromWall: form.fromWall })}
           saving={pending === 'save'}
           removing={pending === 'remove'}

@@ -161,6 +161,9 @@
       "full": "Gemte noter er fyldt op. Hent de ældste ned, og ryd så ud i dem for at få plads.",
       "notFound": "Den gemte note findes ikke længere.",
       "badRequest": "Det virkede ikke for gemte noter. Genindlæs siden, og prøv igen."
+    },
+    "hiddenEvents": {
+      "tooMany": "I har {max} skjulte begivenheder. Vis nogle af dem igen først."
     }
   },
   "today": "I dag",
@@ -832,6 +835,7 @@
       "untick": "For at fjerne {member}s flueben ved {chore}",
       "todoistClose": "For at markere {task} som klaret",
       "calendarRemove": "For at fjerne {title}",
+      "calendarHide": "For at skjule {title}",
       "calendarChangeSeries": "For at ændre {title} alle gange"
     },
     "wrong": "Det var ikke den. Prøv igen.",

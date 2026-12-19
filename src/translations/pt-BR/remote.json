@@ -1556,6 +1556,30 @@
     "allDay": "Dia inteiro",
     "repeats": "Se repete",
     "changeAria": "Mudar {title}",
+    "peekAria": "Abrir {title}",
+    "hide": {
+      "button": "Ocultar este evento",
+      "short": "Ocultar",
+      "explain": "Ele continua no calendário {calendar}. O Home Screens só deixa de mostrá-lo, no painel e aqui.",
+      "explainPlain": "Ele continua no próprio calendário. O Home Screens só deixa de mostrá-lo, no painel e aqui.",
+      "askTitle": "Ocultar {title}?",
+      "askBody": "Este evento se repete. Vocês podem trazê-lo de volta quando quiserem em Eventos ocultos.",
+      "done": "{title} está oculto.",
+      "row": {
+        "one": "{count} evento está oculto.",
+        "other": "{count} eventos estão ocultos."
+      },
+      "see": "Ver"
+    },
+    "hidden": {
+      "title": "Eventos ocultos",
+      "intro": "Eventos que a família escolheu não mostrar. Eles continuam nos calendários de origem.",
+      "oneDay": "Um dia só",
+      "showAgain": "Mostrar de novo",
+      "showAgainAria": "Mostrar {title} de novo",
+      "shown": "{title} voltou a aparecer.",
+      "passes": "Um dia oculto sai sozinho desta lista algumas semanas depois de passar."
+    },
     "googleCalendar": "Google Agenda",
     "appleCalendar": "Calendário da Apple",
     "unreachable": "Não foi possível conectar ao Home Screens, então nada mudou ainda. Tudo o que você digitou continua aqui.",

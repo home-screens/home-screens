@@ -3,6 +3,7 @@ import type { FamilyData } from '@/types/family';
 import type { TodoData } from '@/types/todos';
 import type { NotesData } from '@/types/notes';
 import type { DayNotesData } from '@/types/day-notes';
+import type { HiddenEventsData } from '@/types/hidden-events';
 import type { TimetableData } from '@/types/timetables';
 import type { LegacyFamilyMember } from './family-merge';
 import { CONFIG_FILE_PATH, FAMILY_FILE_PATH } from './constants';
@@ -18,6 +19,7 @@ import { readRoutinesFile, validateRoutines } from './timer-data';
 import { readTodoData, validateTodoData } from './todo-data';
 import { NOTES_FILE, readNotesData, validateNotesData } from './notes-data';
 import { DAY_NOTES_FILE, readDayNotesData, validateDayNotesData } from './day-notes-data';
+import { HIDDEN_EVENTS_FILE, readHiddenEventsData, validateHiddenEventsData } from './hidden-events-data';
 import { TIMETABLES_FILE_PATH, readSavedTimetables, validateTimetableData } from './timetable-data';
 import { isRecord } from './member-references/contract';
 
@@ -41,6 +43,7 @@ export interface BackupContent {
   todos?: TodoData;
   notes?: NotesData;
   dayNotes?: DayNotesData;
+  hiddenEvents?: HiddenEventsData;
   timetables?: TimetableData;
 }
 
@@ -77,6 +80,7 @@ export const BACKUP_SECTIONS: readonly BackupSection[] = [
   { key: 'todos', path: 'data/todos.json', read: readTodoData, validate: validateTodoData },
   { key: 'notes', path: NOTES_FILE, read: readNotesData, validate: validateNotesData },
   { key: 'dayNotes', path: DAY_NOTES_FILE, read: readDayNotesData, validate: validateDayNotesData },
+  { key: 'hiddenEvents', path: HIDDEN_EVENTS_FILE, read: readHiddenEventsData, validate: validateHiddenEventsData },
   // Left out until a household has saved one: the starting subjects a read
   // hands out are named in that household's language, and a restore must
   // not create the file with another household's words in it. The store

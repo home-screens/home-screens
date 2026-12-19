@@ -403,6 +403,72 @@ describe('EventDetailOverlay', () => {
     });
   });
 
+  describe('Hide', () => {
+    type Hide = NonNullable<Parameters<typeof EventDetailOverlay>[0]['hide']>;
+    type HideAnswer = Awaited<ReturnType<Hide['onHide']>>;
+
+    function withHide(hide: Partial<Hide>, event: CalendarEvent = timedEvent(), onClose: () => void = () => {}) {
+      return (
+        <EventDetailOverlay
+          event={event}
+          variant="sheet"
+          theme={theme}
+          accentColor="#10b981"
+          now={NOW}
+          hide={{ hidden: false, onHide: async () => ({ ok: true, id: 'h1' }), onUndo: async () => true, ...hide }}
+          onClose={onClose}
+        />
+      );
+    }
+
+    it('is not offered where the calendar gives no way to hide', () => {
+      render(overlayElement(() => {}), { wrapper: Wrapper });
+      expect(screen.queryByTestId('event-detail-hide')).toBeNull();
+    });
+
+    it('hides an event that happens once with one press, and stays open', async () => {
+      const onHide = vi.fn(async () => ({ ok: true, id: 'h1' }) as HideAnswer);
+      const onClose = vi.fn();
+      render(withHide({ onHide }, timedEvent(), onClose), { wrapper: Wrapper });
+      await act(async () => { fireEvent.click(screen.getByTestId('event-detail-hide')); });
+      expect(onHide).toHaveBeenCalledWith('event');
+      expect(onClose).not.toHaveBeenCalled();
+    });
+
+    it('asks a repeating event which, and sends the answer', async () => {
+      const onHide = vi.fn(async () => ({ ok: true, id: 'h1' }) as HideAnswer);
+      render(withHide({ onHide }, timedEvent({ id: 'school:pta@x:2026-08-05T22:00:00.000Z', sourceId: 'school', repeats: true })), { wrapper: Wrapper });
+      fireEvent.click(screen.getByTestId('event-detail-hide'));
+      expect(onHide).not.toHaveBeenCalled();
+      const ask = screen.getByTestId('event-detail-hide-ask');
+      expect(ask.textContent).toContain('This event repeats. Hide which?');
+      await act(() => new Promise((resolve) => setTimeout(resolve, STEP_SETTLE_MS + 20)));
+      await act(async () => { fireEvent.click(ask.querySelector('[data-choice="series"]')!); });
+      expect(onHide).toHaveBeenCalledWith('series');
+      expect(screen.queryByTestId('event-detail-hide-ask')).toBeNull();
+    });
+
+    it('says it is hidden and offers Undo in place of Hide', async () => {
+      const onUndo = vi.fn(async () => true);
+      render(withHide({ hidden: true, onUndo }), { wrapper: Wrapper });
+      expect(screen.getByTestId('event-detail-hidden').textContent).toBe('Soccer Practice is hidden.');
+      expect(screen.queryByTestId('event-detail-hide')).toBeNull();
+      await act(async () => { fireEvent.click(screen.getByTestId('event-detail-undo')); });
+      expect(onUndo).toHaveBeenCalledTimes(1);
+    });
+
+    it('says why when the hub turns a hide down, and nothing when nobody gave the code', async () => {
+      const onHide = vi.fn<Hide['onHide']>()
+        .mockResolvedValueOnce({ ok: false, cancelled: true })
+        .mockResolvedValueOnce({ ok: false, body: { code: 'hiddenEvents.tooMany', params: { max: 300 } } });
+      render(withHide({ onHide }), { wrapper: Wrapper });
+      await act(async () => { fireEvent.click(screen.getByTestId('event-detail-hide')); });
+      expect(screen.queryByRole('alert')).toBeNull();
+      await act(async () => { fireEvent.click(screen.getByTestId('event-detail-hide')); });
+      expect(screen.getByRole('alert').textContent).toBe('You have 300 hidden events. Show some again first.');
+    });
+  });
+
   it('holds screen rotation while mounted and releases on unmount', () => {
     function HoldProbe() {
       const held = useInteractionHeld();

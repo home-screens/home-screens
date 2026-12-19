@@ -874,6 +874,15 @@
         "empty": "Zet eerst een agenda aan.",
         "reset": "Terug naar volgorde op tijd"
       },
+      "hidden": {
+        "heading": "Verborgen afspraken",
+        "description": "Afspraken die jullie gezin niet wil laten zien. Ze staan nog steeds in hun eigen agenda. Open een afspraak op de muur of op de telefoon om hem te verbergen.",
+        "empty": "Er is niets verborgen.",
+        "everyTime": "Elke keer",
+        "showAgain": "Weer tonen",
+        "showAgainAria": "{title} weer tonen",
+        "loadFailed": "De verborgen afspraken konden niet worden gelezen. Laad de pagina opnieuw om het nog eens te proberen."
+      },
       "swatches": {
         "heading": "Kleuren om uit te kiezen",
         "help": "De kleuren waaruit je kiest als je op de muur de kleur van een agenda verandert. De muur kan zelf geen nieuwe kleur mengen, dus zet hier de kleuren klaar die je echt gebruikt.",

@@ -874,6 +874,15 @@
         "empty": "Activez d’abord un calendrier.",
         "reset": "Revenir à l’ordre par heure"
       },
+      "hidden": {
+        "heading": "Événements masqués",
+        "description": "Les événements que votre famille a choisi de ne pas afficher. Ils sont toujours dans leurs calendriers. Pour en masquer un, ouvrez-le sur le mur ou sur le téléphone.",
+        "empty": "Rien n'est masqué.",
+        "everyTime": "Toutes les fois",
+        "showAgain": "Afficher à nouveau",
+        "showAgainAria": "Afficher {title} à nouveau",
+        "loadFailed": "Impossible de lire les événements masqués. Rechargez la page pour réessayer."
+      },
       "swatches": {
         "heading": "Couleurs proposées",
         "help": "Les couleurs proposées quand on change la couleur d’un calendrier sur le mur. Le mur ne peut pas créer de nouvelle couleur, alors placez ici celles que vous utilisez vraiment.",

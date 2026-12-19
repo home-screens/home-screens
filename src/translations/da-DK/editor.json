@@ -874,6 +874,15 @@
         "empty": "Slå en kalender til først.",
         "reset": "Tilbage til tidsrækkefølge"
       },
+      "hidden": {
+        "heading": "Skjulte begivenheder",
+        "description": "Begivenheder, jeres familie har valgt ikke at vise. De står stadig i deres egne kalendere. Åbn en begivenhed på væggen eller på telefonen for at skjule den.",
+        "empty": "Intet er skjult.",
+        "everyTime": "Alle gange",
+        "showAgain": "Vis igen",
+        "showAgainAria": "Vis {title} igen",
+        "loadFailed": "De skjulte begivenheder kunne ikke læses. Genindlæs siden for at prøve igen."
+      },
       "swatches": {
         "heading": "Farver at vælge mellem",
         "help": "De farver, du kan vælge, når du skifter en kalenders farve på væggen. Væggen kan ikke blande en ny farve, så vælg her de farver, du faktisk bruger.",

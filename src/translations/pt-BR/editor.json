@@ -874,6 +874,15 @@
         "empty": "Ligue um calendário primeiro.",
         "reset": "Voltar à ordem por horário"
       },
+      "hidden": {
+        "heading": "Eventos ocultos",
+        "description": "Eventos que a família escolheu não mostrar. Eles continuam nos calendários de origem. Para ocultar um, abra-o no painel ou no celular.",
+        "empty": "Nada está oculto.",
+        "everyTime": "Todas as vezes",
+        "showAgain": "Mostrar de novo",
+        "showAgainAria": "Mostrar {title} de novo",
+        "loadFailed": "Não foi possível ler os eventos ocultos. Recarregue a página para tentar de novo."
+      },
       "swatches": {
         "heading": "Cores para escolher",
         "help": "As cores oferecidas ao mudar a cor de um calendário no painel. O painel não cria cores novas, então defina aqui as que você usa.",

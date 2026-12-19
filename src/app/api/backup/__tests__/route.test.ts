@@ -167,6 +167,7 @@ describe('GET /api/backup', () => {
         'family',
         'notes',
         'dayNotes',
+        'hiddenEvents',
       ].sort(),
     );
     // A household that has never saved a timetable exports no timetables
@@ -252,6 +253,7 @@ describe('POST /api/backup: restore', () => {
       timetables: false,
       notes: true,
       dayNotes: true,
+      hiddenEvents: true,
       customIcons: false,
       savedNotes: false,
     });

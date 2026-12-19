@@ -874,6 +874,15 @@
         "empty": "Schalte zuerst einen Kalender ein.",
         "reset": "Zurück zur zeitlichen Reihenfolge"
       },
+      "hidden": {
+        "heading": "Ausgeblendete Termine",
+        "description": "Termine, die eure Familie nicht anzeigen möchte. Sie stehen weiterhin in ihren Kalendern. Zum Ausblenden einen Termin an der Wand oder auf dem Handy öffnen.",
+        "empty": "Nichts ist ausgeblendet.",
+        "everyTime": "An allen Tagen",
+        "showAgain": "Wieder anzeigen",
+        "showAgainAria": "„{title}“ wieder anzeigen",
+        "loadFailed": "Die ausgeblendeten Termine konnten nicht gelesen werden. Lade die Seite neu, um es noch einmal zu versuchen."
+      },
       "swatches": {
         "heading": "Farben zur Auswahl",
         "help": "Die Farben, die zur Wahl stehen, wenn du an der Wand die Farbe eines Kalenders änderst. An der Wand lässt sich keine neue Farbe mischen, leg also hier die Farben bereit, die du wirklich nutzt.",

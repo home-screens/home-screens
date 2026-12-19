@@ -1555,6 +1555,30 @@
     "allDay": "Hele dag",
     "repeats": "Terugkerend",
     "changeAria": "{title} wijzigen",
+    "peekAria": "{title} openen",
+    "hide": {
+      "button": "Deze afspraak verbergen",
+      "short": "Verbergen",
+      "explain": "De afspraak blijft in de agenda {calendar} staan. Home Screens laat hem alleen niet meer zien, op de muur en hier.",
+      "explainPlain": "De afspraak blijft in zijn eigen agenda staan. Home Screens laat hem alleen niet meer zien, op de muur en hier.",
+      "askTitle": "{title} verbergen?",
+      "askBody": "Deze afspraak keert terug. Je haalt hem altijd weer terug bij Verborgen afspraken.",
+      "done": "{title} is verborgen.",
+      "row": {
+        "one": "1 afspraak is verborgen.",
+        "other": "{count} afspraken zijn verborgen."
+      },
+      "see": "Bekijken"
+    },
+    "hidden": {
+      "title": "Verborgen afspraken",
+      "intro": "Afspraken die jullie gezin niet wil laten zien. Ze staan nog steeds in hun eigen agenda.",
+      "oneDay": "Eén dag",
+      "showAgain": "Weer tonen",
+      "showAgainAria": "{title} weer tonen",
+      "shown": "{title} is weer te zien.",
+      "passes": "Een verborgen dag verdwijnt vanzelf uit deze lijst, een paar weken nadat hij voorbij is."
+    },
     "googleCalendar": "Google Agenda",
     "appleCalendar": "Apple Agenda",
     "unreachable": "Home Screens was niet bereikbaar, dus er is nog niets veranderd. Alles wat je hebt getypt, staat er nog.",

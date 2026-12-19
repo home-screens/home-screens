@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { addDays, isSameDay, startOfDay } from 'date-fns';
-import { Clock, MapPin, CalendarDays, Pencil, Repeat, Trash2 } from 'lucide-react';
+import { Clock, MapPin, CalendarDays, EyeOff, Pencil, Repeat, Trash2, Undo2 } from 'lucide-react';
 import { parseEventWallTime, isEventOnDay, formatEventTime, eventEndLabel, eventKindGlyph, eventKindLabel } from '@/lib/calendar-utils';
 import { sanitizeEventDescription } from '@/lib/event-description';
 import { useTranslate, useFormattingLocale, formatDayRange, formatRelativeTime, fullDateHeading } from '@/i18n';
@@ -14,6 +14,9 @@ import { WallOverlay, WallSheetPanel } from './WallOverlay';
 import { wallPressProps } from './wallPress';
 import { WallAskInSheet } from './WallAskInSheet';
 import type { WallRemoveResult } from './useWallCalendarAdding';
+import type { WallHideResult } from './useWallHideEvent';
+import { canHideEveryTime } from '@/lib/hidden-events';
+import type { HiddenEventScope } from '@/types/hidden-events';
 
 import { mixSafe } from '@/lib/color-mix-safe';
 // A kiosk nobody is standing at must not show an event detail forever.
@@ -98,6 +101,16 @@ interface EventDetailOverlayProps {
     onChange: () => void;
     onRemove: (scope: 'instance' | 'series') => Promise<WallRemoveResult>;
   };
+  /**
+   * Hiding this event from every wall and the phone, without touching the
+   * calendar it is on. `hidden` is true once it went through: the sheet then
+   * says so and offers Undo for as long as it stays open.
+   */
+  hide?: {
+    hidden: boolean;
+    onHide: (scope: HiddenEventScope) => Promise<WallHideResult>;
+    onUndo: () => Promise<boolean>;
+  };
   onClose: () => void;
 }
 
@@ -111,14 +124,28 @@ interface EventDetailOverlayProps {
  * with the rest of the details while Change, Remove and Close stay at the
  * foot of the panel.
  */
-export function EventDetailOverlay({ event, variant, theme, accentColor, timeFormat, timezone, now, actions, onClose }: EventDetailOverlayProps) {
+export function EventDetailOverlay({ event, variant, theme, accentColor, timeFormat, timezone, now, actions, hide, onClose }: EventDetailOverlayProps) {
   const t = useTranslate('modules');
   const tCore = useTranslate('core');
   const locale = useFormattingLocale();
-  const [asking, setAsking] = useState(false);
+  const [asking, setAsking] = useState<'remove' | 'hide' | null>(null);
   const [busy, setBusy] = useState(false);
   // Why the last Remove did not go through, said in the ask.
   const [removeProblem, setRemoveProblem] = useState<string | null>(null);
+
+  /** Hide went through when this answers; the sheet stays, saying so, with Undo. */
+  const runHide = async (scope: HiddenEventScope) => {
+    if (!hide) return;
+    setBusy(true);
+    setRemoveProblem(null);
+    const result = await hide.onHide(scope);
+    setBusy(false);
+    if (result.ok) return setAsking(null);
+    // Nobody gave the grown-up code: nothing changed, nothing to say.
+    if ('cancelled' in result) return;
+    setRemoveProblem(('body' in result ? refusalSentence(result.body, tCore) : null) ?? tCore('refusals.failed'));
+  };
+  const hidden = hide?.hidden === true;
 
   const description = sanitizeEventDescription(event.description);
   const start = parseEventWallTime(event.start, timezone);
@@ -227,7 +254,7 @@ export function EventDetailOverlay({ event, variant, theme, accentColor, timeFor
 
   const buttons = (
     <div style={{ padding: `0 ${sidePadding} clamp(28px, 5.6vmin, 60px)` }}>
-      {actions && asking && (
+      {actions && asking === 'remove' && (
         <WallAskInSheet
           testId="event-detail-remove-ask"
           theme={theme}
@@ -254,17 +281,52 @@ export function EventDetailOverlay({ event, variant, theme, accentColor, timeFor
             setRemoveProblem(('body' in result ? refusalSentence(result.body, tCore) : null) ?? tCore('refusals.calendarWrite.unreachable'));
           }}
           onCancel={() => {
-            setAsking(false);
+            setAsking(null);
             setRemoveProblem(null);
           }}
         />
       )}
 
-      {actions && !asking && (
+      {hide && asking === 'hide' && (
+        <WallAskInSheet
+          testId="event-detail-hide-ask"
+          theme={theme}
+          accentColor={accentColor}
+          busy={busy}
+          notice={removeProblem}
+          title={t('event-detail.hideAsk')}
+          cancelLabel={t('event-detail.cancel')}
+          choices={[
+            { id: 'event', label: t('event-detail.justThisDay'), detail: fullDateHeading(start, locale), tone: 'primary' },
+            { id: 'series', label: t('event-detail.everyTime'), detail: t('event-detail.hideEveryTimeDetail'), tone: 'plain' },
+          ]}
+          onPick={(id) => runHide(id === 'series' ? 'series' : 'event')}
+          onCancel={() => {
+            setAsking(null);
+            setRemoveProblem(null);
+          }}
+        />
+      )}
+
+      {/* Hidden: the sheet says so and keeps Undo for as long as it is open. */}
+      {hidden && (
+        <div
+          role="status"
+          data-testid="event-detail-hidden"
+          style={{ marginTop: footerGap, fontSize: 'clamp(16px, 2.8vmin, 30px)', lineHeight: 1.35, color: theme.text, wordBreak: 'break-word' }}
+        >
+          {t('event-detail.hidden', { title: event.title })}
+        </div>
+      )}
+      {!hidden && !asking && removeProblem && (
+        <div role="alert" style={{ marginTop: footerGap, fontSize: secondaryFont, lineHeight: 1.35, color: theme.isDark ? '#f87171' : '#b91c1c' }}>{removeProblem}</div>
+      )}
+
+      {actions && !asking && !hidden && (
         <div style={{ display: 'flex', gap: 16, marginTop: footerGap }}>
           {[
             { id: 'change', label: t('event-detail.change'), icon: <Pencil strokeWidth={2.4} aria-hidden="true" style={{ width: 'clamp(18px, 3vmin, 32px)', height: 'clamp(18px, 3vmin, 32px)' }} />, onClick: actions.onChange, danger: false },
-            { id: 'remove', label: t('event-detail.remove'), icon: <Trash2 strokeWidth={2.4} aria-hidden="true" style={{ width: 'clamp(18px, 3vmin, 32px)', height: 'clamp(18px, 3vmin, 32px)' }} />, onClick: () => setAsking(true), danger: true },
+            { id: 'remove', label: t('event-detail.remove'), icon: <Trash2 strokeWidth={2.4} aria-hidden="true" style={{ width: 'clamp(18px, 3vmin, 32px)', height: 'clamp(18px, 3vmin, 32px)' }} />, onClick: () => setAsking('remove'), danger: true },
           ].map((b) => (
             <button
               key={b.id}
@@ -288,15 +350,15 @@ export function EventDetailOverlay({ event, variant, theme, accentColor, timeFor
       )}
 
       {/* Close keeps its own row under Change and Remove, so a tap meant for
-          Close can never land on Remove. */}
-      {!asking && <button
-        type="button"
-        {...wallPressProps}
-        onClick={onClose}
-        style={{
-          display: 'block',
-          width: '100%',
-          marginTop: actions ? 16 : footerGap,
+          Close can never land on Remove. Hide shares the row: it takes
+          nothing off any calendar, and Undo is right here once it is pressed. */}
+      {!asking && (() => {
+        const rowButton: React.CSSProperties = {
+          flex: 1,
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          gap: 'clamp(8px, 1.3vmin, 14px)',
           background: theme.surfaceAlt,
           border: `1px solid ${theme.border}`,
           color: theme.text,
@@ -308,10 +370,49 @@ export function EventDetailOverlay({ event, variant, theme, accentColor, timeFor
           textAlign: 'center',
           cursor: 'pointer',
           minHeight: 44,
-        }}
-      >
-        {t('event-detail.close')}
-      </button>}
+        };
+        const iconSize = { width: 'clamp(18px, 3vmin, 32px)', height: 'clamp(18px, 3vmin, 32px)' };
+        return (
+          <div style={{ display: 'flex', marginTop: actions && !hidden ? 16 : hidden || removeProblem ? 16 : footerGap }}>
+            {hide && !hidden && (
+              <button
+                type="button"
+                {...wallPressProps}
+                data-testid="event-detail-hide"
+                disabled={busy}
+                onClick={() => {
+                  setRemoveProblem(null);
+                  if (canHideEveryTime(event)) setAsking('hide');
+                  else void runHide('event');
+                }}
+                style={{ ...rowButton, marginRight: 16, ...(busy ? { opacity: 0.6 } : {}) }}
+              >
+                <EyeOff strokeWidth={2.4} aria-hidden="true" style={iconSize} />{t('event-detail.hide')}
+              </button>
+            )}
+            {hide && hidden && (
+              <button
+                type="button"
+                {...wallPressProps}
+                data-testid="event-detail-undo"
+                disabled={busy}
+                onClick={async () => {
+                  setBusy(true);
+                  const ok = await hide.onUndo();
+                  setBusy(false);
+                  if (!ok) setRemoveProblem(tCore('refusals.failed'));
+                }}
+                style={{ ...rowButton, marginRight: 16, ...(busy ? { opacity: 0.6 } : {}) }}
+              >
+                <Undo2 strokeWidth={2.4} aria-hidden="true" style={iconSize} />{t('event-detail.undo')}
+              </button>
+            )}
+            <button type="button" {...wallPressProps} onClick={onClose} style={rowButton}>
+              {t('event-detail.close')}
+            </button>
+          </div>
+        );
+      })()}
     </div>
   );
 

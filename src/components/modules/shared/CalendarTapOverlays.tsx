@@ -10,6 +10,8 @@ import { DaySheetOverlay } from './DaySheetOverlay';
 import { EventDetailOverlay } from './EventDetailOverlay';
 import type { useDaySheet } from './useDaySheet';
 import type { WallCalendarAdding } from './useWallCalendarAdding';
+import { useWallHideEvents } from '@/components/display/wall-calendar-entry-context';
+import { useWallHideEvent } from './useWallHideEvent';
 import { WallEventForm } from './WallEventForm';
 
 /**
@@ -47,6 +49,18 @@ export function CalendarTapOverlays({
   // The add or change form, opened from the day sheet's Add event or an event's Change.
   const tCore = useTranslate('core');
   const [form, setForm] = useState<{ mode: 'new'; date: string } | { mode: 'change'; event: CalendarEvent } | null>(null);
+  // An event hidden from its sheet a moment ago. It has left the calendar,
+  // so the sheet keeps this copy to stay open on, with Undo.
+  const mayHide = useWallHideEvents();
+  const wallHide = useWallHideEvent();
+  const [hiddenNow, setHiddenNow] = useState<{ event: CalendarEvent; id: string } | null>(null);
+  // Undone, or another event opened: the copy has nothing more to say.
+  const shown = hiddenNow && detailEvent && detailEvent.id !== hiddenNow.event.id ? detailEvent : hiddenNow?.event ?? detailEvent;
+  const shownHidden = hiddenNow !== null && shown === hiddenNow.event;
+  const closeShown = () => {
+    setHiddenNow(null);
+    closeDetail();
+  };
   return (
     <>
       {/* Before the event detail, so a detail opened from one of its rows
@@ -69,27 +83,42 @@ export function CalendarTapOverlays({
           onClose={daySheet.close}
         />
       )}
-      {tapDetails && detailEvent && (
+      {tapDetails && shown && (
         <EventDetailOverlay
-          event={detailEvent}
+          event={shown}
           variant={variant}
           theme={theme}
-          accentColor={detailAccentFor(detailEvent)}
+          accentColor={detailAccentFor(shown)}
           timeFormat={timeFormat}
           timezone={timezone}
           now={now}
-          {...(adding && detailEvent.canEdit
+          {...(adding && shown.canEdit
             ? {
               actions: {
                 onChange: () => {
-                  setForm({ mode: 'change', event: detailEvent });
+                  setForm({ mode: 'change', event: shown });
                   closeDetail();
                 },
-                onRemove: (scope: 'instance' | 'series') => adding.remove(detailEvent, scope, tCore('grownUp.why.calendarRemove', { title: detailEvent.title })),
+                onRemove: (scope: 'instance' | 'series') => adding.remove(shown, scope, tCore('grownUp.why.calendarRemove', { title: shown.title })),
               },
             }
             : {})}
-          onClose={closeDetail}
+          {...(mayHide ? { hide: {
+            hidden: shownHidden,
+            onHide: async (scope) => {
+              const result = await wallHide.hide(shown, scope, tCore('grownUp.why.calendarHide', { title: shown.title }));
+              if (result.ok) setHiddenNow({ event: shown, id: result.id });
+              return result;
+            },
+            onUndo: async () => {
+              if (!hiddenNow) return true;
+              const ok = await wallHide.showAgain(hiddenNow.id);
+              // Back in the calendar within a moment: the sheet closes on the day it came from.
+              if (ok) closeShown();
+              return ok;
+            },
+          } } : {})}
+          onClose={closeShown}
         />
       )}
       {adding && form && (

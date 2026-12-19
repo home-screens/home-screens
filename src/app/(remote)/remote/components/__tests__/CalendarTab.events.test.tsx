@@ -28,7 +28,7 @@ let events: CalendarEvent[] = [];
 let loadError = false;
 const write = vi.fn();
 const reload = vi.fn(async () => {});
-vi.mock('../../hooks/useCalendarTab', () => ({ useCalendarTab: () => ({ entry, events, loadError, reload, write }) }));
+vi.mock('../../hooks/useCalendarTab', () => ({ useCalendarTab: () => ({ entry, events, hidden: [], loadError, reload, write }) }));
 vi.mock('../../household-clock', () => ({
   useHouseholdToday: () => '2026-11-21',
   useHouseholdTimezone: () => 'America/Chicago',

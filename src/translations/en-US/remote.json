@@ -1555,6 +1555,30 @@
     "allDay": "All day",
     "repeats": "Repeats",
     "changeAria": "Change {title}",
+    "peekAria": "Open {title}",
+    "hide": {
+      "button": "Hide this event",
+      "short": "Hide",
+      "explain": "It stays on the {calendar} calendar. Home Screens just stops showing it, on the wall and here.",
+      "explainPlain": "It stays on its own calendar. Home Screens just stops showing it, on the wall and here.",
+      "askTitle": "Hide {title}?",
+      "askBody": "This event repeats. You can bring it back any time from Hidden events.",
+      "done": "{title} is hidden.",
+      "row": {
+        "one": "1 event is hidden.",
+        "other": "{count} events are hidden."
+      },
+      "see": "See them"
+    },
+    "hidden": {
+      "title": "Hidden events",
+      "intro": "Events your family chose not to show. They are still on their own calendars.",
+      "oneDay": "One day",
+      "showAgain": "Show again",
+      "showAgainAria": "Show {title} again",
+      "shown": "{title} is showing again.",
+      "passes": "A hidden day leaves this list by itself a few weeks after it has passed."
+    },
     "googleCalendar": "Google Calendar",
     "appleCalendar": "Apple Calendar",
     "unreachable": "Couldn't reach Home Screens, so nothing changed yet. Everything you typed is still here.",

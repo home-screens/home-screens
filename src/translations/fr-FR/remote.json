@@ -1555,6 +1555,30 @@
     "allDay": "Toute la journée",
     "repeats": "Se répète",
     "changeAria": "Modifier {title}",
+    "peekAria": "Ouvrir {title}",
+    "hide": {
+      "button": "Masquer cet événement",
+      "short": "Masquer",
+      "explain": "Il reste dans le calendrier {calendar}. Home Screens arrête simplement de l'afficher, sur le mur et ici.",
+      "explainPlain": "Il reste dans son calendrier. Home Screens arrête simplement de l'afficher, sur le mur et ici.",
+      "askTitle": "Masquer {title} ?",
+      "askBody": "Cet événement se répète. Vous pouvez le faire revenir à tout moment depuis Événements masqués.",
+      "done": "{title} est masqué.",
+      "row": {
+        "one": "{count} événement est masqué.",
+        "other": "{count} événements sont masqués."
+      },
+      "see": "Les voir"
+    },
+    "hidden": {
+      "title": "Événements masqués",
+      "intro": "Les événements que votre famille a choisi de ne pas afficher. Ils sont toujours dans leurs calendriers.",
+      "oneDay": "Un seul jour",
+      "showAgain": "Afficher à nouveau",
+      "showAgainAria": "Afficher {title} à nouveau",
+      "shown": "{title} s'affiche à nouveau.",
+      "passes": "Un jour masqué quitte cette liste tout seul quelques semaines après être passé."
+    },
     "googleCalendar": "Google Agenda",
     "appleCalendar": "Calendrier Apple",
     "unreachable": "Impossible de joindre Home Screens, donc rien n'a encore changé. Tout ce que tu as écrit est toujours là.",

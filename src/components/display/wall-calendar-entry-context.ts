@@ -17,3 +17,17 @@ export const WallCalendarEntryProvider = WallCalendarEntryContext.Provider;
 export function useWallCalendarEntry(): boolean {
   return useContext(WallCalendarEntryContext);
 }
+
+/**
+ * Whether an event's sheet here may offer Hide. True on a real display and
+ * nowhere else: hiding changes what every screen and the phone show, which a
+ * preview window or the editor canvas must never do by a stray click. It
+ * does not follow the adding switches, because hiding writes to no calendar.
+ */
+const WallHideEventsContext = createContext<boolean>(false);
+
+export const WallHideEventsProvider = WallHideEventsContext.Provider;
+
+export function useWallHideEvents(): boolean {
+  return useContext(WallHideEventsContext);
+}

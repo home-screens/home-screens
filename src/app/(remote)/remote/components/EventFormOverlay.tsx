@@ -1,7 +1,7 @@
 'use client';
 
 import { useMemo, useState, type CSSProperties } from 'react';
-import { CalendarDays, ChevronRight, Info, Lock, Repeat, Smartphone } from 'lucide-react';
+import { CalendarDays, ChevronRight, EyeOff, Info, Lock, Repeat, Smartphone } from 'lucide-react';
 import { useFormattingLocale, useTranslate } from '@/i18n';
 import { addIsoDays, localDateFromIso } from '@/lib/iso-date';
 import { parseTimeToMinutes } from '@/lib/clock-time';
@@ -63,7 +63,7 @@ export interface EventFormSubmit {
  * moves an event. An event of a day or more shows its day and times and
  * does not change them: the two time fields cannot say which day it ends.
  */
-export default function EventFormOverlay({ mode, entry, date, initial, repeat, calendar, fromWall, notice, saving, removing, onSubmit, onRemove, onClose }: {
+export default function EventFormOverlay({ mode, entry, date, initial, repeat, calendar, fromWall, notice, saving, removing, onSubmit, onRemove, onHide, onClose }: {
   mode: 'new' | 'change';
   entry: CalendarEntryInfo;
   /** The day tapped (new) or the day the event is on (change). */
@@ -83,6 +83,8 @@ export default function EventFormOverlay({ mode, entry, date, initial, repeat, c
   removing: boolean;
   onSubmit: (value: EventFormSubmit) => void;
   onRemove?: () => void;
+  /** Stop showing this event without touching the calendar it is on; beside Remove. */
+  onHide?: () => void;
   onClose: () => void;
 }) {
   const t = useTranslate('remote');
@@ -148,6 +150,7 @@ export default function EventFormOverlay({ mode, entry, date, initial, repeat, c
       onDelete={onRemove}
       saveTestId="event-form-save"
       deleteTestId="event-form-remove"
+      beside={mode === 'change' && onRemove && onHide ? { label: <><EyeOff size={16} aria-hidden="true" />{t('calendarTab.hide.short')}</>, onPress: onHide, testId: 'event-form-hide' } : undefined}
     />
   );
 

@@ -10,6 +10,7 @@ import { parseDateInTZ } from '@/lib/timezone';
 import type { CalendarEntryInfo } from '@/lib/calendar-event-writes';
 import type { CalendarEvent, CalendarSourceStatus } from '@/types/config';
 import { calendarTrouble, type CalendarTrouble } from '@/lib/calendar-trouble';
+import type { HiddenEvent } from '@/types/hidden-events';
 
 /** What a write to the hub came back with: the JSON either way, or `unreachable` when the hub never answered. */
 export type CalendarWriteResult =
@@ -41,6 +42,8 @@ const CALENDAR_TAB_POLL_MS = 60_000;
 export function useCalendarTab(days: readonly string[]) {
   const [entry, setEntry] = useState<CalendarEntryInfo | null>(null);
   const [events, setEvents] = useState<CalendarEvent[]>([]);
+  // What the family chose not to show: the days above already leave these out.
+  const [hidden, setHidden] = useState<HiddenEvent[]>([]);
   const [loaded, setLoaded] = useState(false);
   const [loadError, setLoadError] = useState(false);
   const [trouble, setTrouble] = useState<CalendarTrouble | null>(null);
@@ -69,9 +72,13 @@ export function useCalendarTab(days: readonly string[]) {
       const timeMax = parseDateInTZ(`${addIsoDays(last, 1)}T00:00:00`, zone).toISOString();
       const res = await editorFetch(`/api/calendar?timeMin=${encodeURIComponent(timeMin)}&timeMax=${encodeURIComponent(timeMax)}`);
       const body = res.ok ? (await readJson(res)) as { events?: CalendarEvent[]; sourceStatus?: CalendarSourceStatus[] } : null;
+      // A list that could not be read keeps the one on screen: it only offers "Show again".
+      const hiddenRes = await editorFetch('/api/calendar/hidden').catch(() => null);
+      const hiddenBody = hiddenRes?.ok ? (await readJson(hiddenRes)) as { hidden?: HiddenEvent[] } | null : null;
       if (mine !== generation.current) return;
       entryRef.current = info;
       setEntry(info);
+      if (Array.isArray(hiddenBody?.hidden)) setHidden(hiddenBody.hidden);
       // A 400 is something to set up, not a failure (no calendar at all answers
       // it), and the tab still shows the days and their notes. In the
       // background an error keeps the events already shown, and whether they
@@ -111,5 +118,5 @@ export function useCalendarTab(days: readonly string[]) {
   }, []);
 
   const reload = useCallback(() => load(), [load]);
-  return { entry, events, loaded, loadError, trouble, reload, write };
+  return { entry, events, hidden, loaded, loadError, trouble, reload, write };
 }

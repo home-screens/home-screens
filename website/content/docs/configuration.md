@@ -34,6 +34,7 @@ Home Screens stores all configuration as JSON files on disk. The main config fil
 | `data/icloud-accounts.json` | iCloud account credentials (app-specific passwords) for calendar sync | `/api/icloud/accounts` |
 | `data/todos.json` | Shared to-do lists (items, due days, people, repeats) | `/api/todo/lists` |
 | `data/notes.json` | The family notes board: each note's text or drawing, who made it, pinned, important and when it comes down | `/api/notes` |
+| `data/hidden-events.json` | Events the family chose not to show on the wall or the phone | `/api/calendar/hidden` |
 | `data/day-notes.json` | Day notes: short lines for a day, up to three per day, drawn on that day in every calendar | `/api/day-notes` |
 | `data/timetables.json` | School timetables: schools and bell times, the shared subject list, one week per person | `/api/timetables` |
 | `data/school-holidays.json` | Last-good copy of the school and public holiday dates looked up for a region | `/api/timetables/holidays` |
@@ -378,6 +379,10 @@ The family notes board (see [Notes](/docs/notes)). Each note has its text, or th
 ### data/day-notes.json
 
 The calendar's day notes (see [Day notes](/docs/calendars#day-notes)): a list of notes, each with its own `id`, its day as `YYYY-MM-DD` and its words, up to three per day. Notes belong to the household, not to a calendar or a person, so every calendar on every screen draws the same ones unless its **Day notes** switch is off. A note is kept for six weeks after its day, then the next change clears it. The phone adds through `POST /api/day-notes` and changes or removes one note through `/api/day-notes/:id`; every calendar reads `/api/day-notes`.
+
+### data/hidden-events.json
+
+The events the family hid (see [Hide an event](/docs/calendars#hide-events)): a list, each entry saying whether it hides one day or every time, with the event's name, day and calendar so the list of hidden events can show them. Nothing is taken off the calendar the event is on. A hidden day is dropped six weeks after its day; one hidden every time stays until someone shows it again.
 
 ## Display Resolution Presets
 

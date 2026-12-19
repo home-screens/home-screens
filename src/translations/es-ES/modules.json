@@ -1943,7 +1943,13 @@
     "removeTitle": "¿Quitar {title}?",
     "removeBody": "Se quita del calendario {calendar} para todos: en el monitor, en los teléfonos y en la app de calendario.",
     "justThisDay": "Solo este día",
-    "everyTime": "Todas las veces"
+    "everyTime": "Todas las veces",
+    "hide": "Ocultar",
+    "hideAsk": "Este evento se repite. ¿Qué queréis ocultar?",
+    "hideEveryTimeDetail": "Todos sus días",
+    "hidden": "{title} está oculto.",
+    "undo": "Deshacer",
+    "cancel": "Cancelar"
   },
   "fullscreen-weather": {
     "loading": "Cargando la previsión…",

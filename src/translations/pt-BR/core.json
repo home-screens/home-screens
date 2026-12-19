@@ -161,6 +161,9 @@
       "full": "As notas guardadas estão cheias. Baixe as mais antigas e depois limpe-as para abrir espaço.",
       "notFound": "Essa nota guardada não está mais aqui.",
       "badRequest": "Isso não funcionou nas notas guardadas. Recarregue a página e tente de novo."
+    },
+    "hiddenEvents": {
+      "tooMany": "Vocês têm {max} eventos ocultos. Mostrem alguns de novo primeiro."
     }
   },
   "today": "Hoje",
@@ -834,6 +837,7 @@
       "untick": "Para desmarcar {chore} de {member}",
       "todoistClose": "Para concluir {task}",
       "calendarRemove": "Para remover {title}",
+      "calendarHide": "Para ocultar {title}",
       "calendarChangeSeries": "Para mudar todos os dias de {title}"
     },
     "wrong": "Não é esse. Tente de novo.",

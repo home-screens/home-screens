@@ -106,6 +106,19 @@ Where the notes go depends on the view: under the date in the daily columns, the
 
 The Calendar and Full-Screen Calendar modules have a **Day notes** switch under **What shows**, on unless you turn it off. On the Multi-Month Calendar it sits under **Events**, appears once **Mark days with events** or **Tap a day to see its events** is on, and starts off. Notes from days that have passed stay on their day for six weeks, then are tidied away. Day notes are included in backups.
 
+## Hide an event {% #hide-events %}
+
+A shared calendar often carries things your family does not need on the wall: a meeting that is only for one person, a class nobody goes to any more. You can hide one without touching the calendar it is on. It stays in Google, iCloud or wherever it lives; Home Screens just stops showing it, on every screen and on the phone.
+
+- **On the phone:** open the Calendar tab and tap the event. Tap **Hide this event** (or **Hide** next to **Remove**, for an event you can change).
+- **On a touchscreen:** tap the event and tap **Hide**. **Undo** is right there until you close it.
+
+For an event that repeats you are asked **Just this day** or **Every time**.
+
+To bring one back, open the Calendar tab on the phone and tap **See them** on the line that says how many events are hidden, or open **Settings > Calendar > Hidden events** on a computer, and tap **Show again**. A hidden day leaves the list by itself a few weeks after the day has passed.
+
+If your home asks for the grown-up code before an event is removed, it asks before one is hidden too.
+
 ## Public holidays
 
 **Public holidays** adds a country's holidays to every calendar module. Pick the country and they appear alongside your own events, styled a little differently so they are easy to tell apart.

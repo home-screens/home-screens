@@ -83,9 +83,9 @@ async function openCalendarTab(page: Page) {
   await expect(page.locator('[data-testid="calendar-event"]').first()).toBeVisible();
 }
 
-test('the phone adds a weekly event to the calendar picked, and lists events it cannot change as plain rows', async ({ page, google }) => {
+test('the phone adds a weekly event to the calendar picked, and marks events it cannot change', async ({ page, google }) => {
   await openCalendarTab(page);
-  await expect(page.locator('div[data-testid="calendar-event"]', { hasText: 'Team game' })).toHaveAttribute('data-read-only', '');
+  await expect(page.locator('button[data-testid="calendar-event"]', { hasText: 'Team game' })).toHaveAttribute('data-read-only', '');
   await page.getByTestId('calendar-add-event').nth(2).click();
   await page.getByTestId('event-form-title').fill('Piano lesson');
   await page.getByTestId('event-form-start').fill('16:00');
@@ -240,7 +240,8 @@ test('with adding off, the phone says so and neither the phone nor the wall offe
   await openCalendarTab(page);
   await expect(page.getByTestId('calendar-adding-card')).toContainText('Adding events is turned off');
   await expect(page.getByTestId('calendar-add-event')).toHaveCount(0);
-  await expect(page.locator('button[data-testid="calendar-event"]')).toHaveCount(0);
+  // Every event opens as one that can only be read.
+  await expect(page.locator('[data-testid="calendar-event"]:not([data-read-only])')).toHaveCount(0);
 
   await page.goto('/display?screen=wall');
   const busyDay = page.locator(`[data-open-day="${localDate(0)}"]`).first();

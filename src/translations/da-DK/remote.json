@@ -1555,6 +1555,30 @@
     "allDay": "Hele dagen",
     "repeats": "Gentages",
     "changeAria": "Ændr {title}",
+    "peekAria": "Åbn {title}",
+    "hide": {
+      "button": "Skjul denne begivenhed",
+      "short": "Skjul",
+      "explain": "Den bliver stående i kalenderen {calendar}. Home Screens holder bare op med at vise den, på væggen og her.",
+      "explainPlain": "Den bliver stående i sin egen kalender. Home Screens holder bare op med at vise den, på væggen og her.",
+      "askTitle": "Skjul {title}?",
+      "askBody": "Denne begivenhed gentages. I kan altid få den frem igen under Skjulte begivenheder.",
+      "done": "{title} er skjult.",
+      "row": {
+        "one": "1 begivenhed er skjult.",
+        "other": "{count} begivenheder er skjult."
+      },
+      "see": "Se dem"
+    },
+    "hidden": {
+      "title": "Skjulte begivenheder",
+      "intro": "Begivenheder, jeres familie har valgt ikke at vise. De står stadig i deres egne kalendere.",
+      "oneDay": "En enkelt dag",
+      "showAgain": "Vis igen",
+      "showAgainAria": "Vis {title} igen",
+      "shown": "{title} bliver vist igen.",
+      "passes": "En skjult dag forsvinder selv fra listen et par uger efter, at dagen er gået."
+    },
     "googleCalendar": "Google Kalender",
     "appleCalendar": "Apple Kalender",
     "unreachable": "Kunne ikke nå Home Screens, så intet er ændret endnu. Alt, hvad du har skrevet, er her stadig.",

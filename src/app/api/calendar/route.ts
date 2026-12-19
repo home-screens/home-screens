@@ -3,6 +3,8 @@ import { readConfig } from '@/lib/config';
 import { hasEditorSession } from '@/lib/auth';
 import { cachedProxyRoute, errorResponse, SetupError } from '@/lib/api-utils';
 import { applyCalendarOverrides, renameSourceStatus } from '@/lib/calendar-overrides';
+import { applyHiddenEvents } from '@/lib/hidden-events';
+import { readHiddenEvents } from '@/lib/hidden-events-data';
 import { compareEventStarts, householdDayStart } from '@/lib/calendar-utils';
 import { CALENDAR_FETCH_MAX_EVENTS, CALENDAR_MAX_WINDOW_MS, CALENDAR_REFRESH_MS, DEFAULT_CALENDAR_DAYS_AHEAD } from '@/lib/constants';
 import { fetchHolidayEvents } from '@/lib/holidays';
@@ -246,10 +248,15 @@ const { GET: cachedGET, cache } = cachedProxyRoute<CalendarPayload, CalendarPara
     // list rather than inside each source's fetch, which keeps the provider
     // clients free of settings they have no other reason to know about. Not
     // part of the cache key: a change bumps the calendar revision, which is.
-    const merged = applyCalendarOverrides(
+    const named = applyCalendarOverrides(
       [...google.events, ...ical.events, ...icloud.events, ...holidays.events],
       calendarOverrides,
-    ).sort((a, b) => compareEventStarts(a.start, b.start, timezone));
+    );
+    // What the family chose not to show is left out here, once, so every
+    // wall, the phone and voice agree. Not part of the cache key: hiding or
+    // showing again bumps the calendar revision, which is.
+    const merged = applyHiddenEvents(named, (await readHiddenEvents()).hidden)
+      .sort((a, b) => compareEventStarts(a.start, b.start, timezone));
     // The safety cap is deliberately not a user setting: a small "max
     // events" once scaled into the grid fetch and silently truncated month
     // grids to the nearest few days. Upcoming-first budgeting only when the

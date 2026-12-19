@@ -90,7 +90,7 @@ export interface DayEventsSlot {
  * a dashed row adds one while the day has room. Past days are not listed,
  * since a note cannot be written for them.
  */
-export default function DayNotesPage({ events, sub, card, page: pageProp, onPageChange }: {
+export default function DayNotesPage({ events, sub, card, foot, page: pageProp, onPageChange }: {
   events?: DayEventsSlot;
   /** The week on screen, when the caller needs it too (the Calendar tab reads that week's events). */
   page?: number;
@@ -99,6 +99,8 @@ export default function DayNotesPage({ events, sub, card, page: pageProp, onPage
   sub?: string;
   /** A card above the days (the Calendar tab's "adding is off"). */
   card?: ReactNode;
+  /** A row under the days (the Calendar tab's "3 events are hidden"). */
+  foot?: ReactNode;
 } = {}) {
   const t = useTranslate('remote');
   const locale = useFormattingLocale();
@@ -242,6 +244,7 @@ export default function DayNotesPage({ events, sub, card, page: pageProp, onPage
           </div>
         );
       })}
+      {foot}
 
       {editing && (editing.id === null || editingNote) && (
         <DayNoteSheet

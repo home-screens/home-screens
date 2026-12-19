@@ -38,6 +38,7 @@ data/                        # All runtime state; never committed
   todos.json                 # Shared to-do lists
   notes.json                 # Family notes board
   day-notes.json             # Day notes drawn on the calendars
+  hidden-events.json         # Events the family chose not to show
   family.json                # Shared household identities and aliases
   chores.json                # Chore definitions (member IDs refer to family.json)
   chore-completions.json     # Completion history

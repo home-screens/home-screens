@@ -21,6 +21,7 @@ import { useCalendarSources } from '@/components/editor/config-sections/Calendar
 import { CalendarLookButton, CalendarLookStrip } from './CalendarLookEditor';
 import CalendarSwatchesManager from './CalendarSwatchesManager';
 import CalendarOrderManager from './CalendarOrderManager';
+import HiddenEventsManager from './HiddenEventsManager';
 import { SettingsArea, SourceBlock, SourceHealthBadge, SourceHealthError, useCalendarSourceHealth } from './calendar-settings-bits';
 import { useLocale, useTranslate } from '@/i18n';
 import { localizedHolidayCountries, type HolidayCountry } from '@/lib/holiday-countries';
@@ -514,6 +515,18 @@ export default function CalendarSection({ values, onChange: stageChange }: Props
             order={calendarOrder}
             onChange={(next) => onChange({ calendarOrder: next })}
           />
+        </div>
+      </SettingsArea>
+
+      {/* The events the family hid from the wall or the phone, and the way
+             back. Family data in its own store, so it is not part of Save. */}
+      <SettingsArea
+        title={t('settings.calendarPage.hidden.heading')}
+        description={t('settings.calendarPage.hidden.description')}
+        testId="calendar-area-hidden"
+      >
+        <div data-field-id="calendar.hiddenEvents">
+          <HiddenEventsManager />
         </div>
       </SettingsArea>
 

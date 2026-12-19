@@ -874,6 +874,15 @@
         "empty": "Turn a calendar on first.",
         "reset": "Back to time order"
       },
+      "hidden": {
+        "heading": "Hidden events",
+        "description": "Events your family chose not to show. They are still on their own calendars. To hide one, open it on the wall or on the phone.",
+        "empty": "Nothing is hidden.",
+        "everyTime": "Every time",
+        "showAgain": "Show again",
+        "showAgainAria": "Show {title} again",
+        "loadFailed": "Couldn't read the hidden events. Reload the page to try again."
+      },
       "swatches": {
         "heading": "Colors to choose from",
         "help": "The colors offered when you change a calendar's color on the wall. The wall cannot mix a new color, so put the ones you actually use within reach here.",

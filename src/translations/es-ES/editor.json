@@ -886,6 +886,15 @@
         "empty": "Activa primero un calendario.",
         "reset": "Volver al orden por hora"
       },
+      "hidden": {
+        "heading": "Eventos ocultos",
+        "description": "Eventos que vuestra familia ha decidido no mostrar. Siguen en sus calendarios. Para ocultar uno, ábrelo en el monitor o en el teléfono.",
+        "empty": "No hay nada oculto.",
+        "everyTime": "Todas las veces",
+        "showAgain": "Mostrar de nuevo",
+        "showAgainAria": "Mostrar {title} de nuevo",
+        "loadFailed": "No se han podido leer los eventos ocultos. Recarga la página para intentarlo otra vez."
+      },
       "swatches": {
         "heading": "Colores disponibles",
         "help": "Los colores que se ofrecen al cambiar el color de un calendario en el monitor. El monitor no puede crear colores nuevos, así que pon aquí los que de verdad uses.",
