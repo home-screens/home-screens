@@ -218,7 +218,8 @@ test.describe('Full-screen calendar look-ahead', () => {
   test('a long stepped title steps down in size so the header stays on the wall', async ({ page, request }) => {
     // Wednesday December 9, 2026: three weeks on is the week that crosses the year.
     // Without the wall's view buttons, so the view's label stays in the header beside the title.
-    await weekList(page, request, { wallViews: [], showOnePerson: false }, new Date(2026, 11, 9, 9, 41));
+    // At the Medium text size, where the title is 37.8 px.
+    await weekList(page, request, { wallViews: [], showOnePerson: false, typographySize: 'medium' }, new Date(2026, 11, 9, 9, 41));
     const title = page.locator('.fsc-header-title');
     await expect(title).toHaveText('December 6 – 12, 2026');
     await expect(title).toHaveCSS('font-size', '37.8px');
@@ -242,7 +243,8 @@ test.describe('Full-screen calendar look-ahead', () => {
   });
 
   test('with taps off the header has no arrows and keeps its height', async ({ page, request }) => {
-    await weekList(page, request, { eventTapDetails: false });
+    // At the Medium text size the bar is 54 px with or without the arrows.
+    await weekList(page, request, { eventTapDetails: false, typographySize: 'medium' });
     await expect(page.locator('.fsc-header-title')).toHaveText(weekTitle(0));
     await expect(page.locator('[data-event-id="la-this"]')).toBeVisible();
     await expect(page.getByTestId('look-ahead-bar')).toHaveCount(0);
@@ -253,7 +255,7 @@ test.describe('Full-screen calendar look-ahead', () => {
 
   /* A wall nobody can touch: the family plans ahead from the phone or Home Assistant. */
   test('a command steps a wall with taps off: the tag, the dates and that week\'s events, with no arrows', async ({ page, request }) => {
-    const asked = await weekList(page, request, { eventTapDetails: false });
+    const asked = await weekList(page, request, { eventTapDetails: false, typographySize: 'medium' });
     const step = (action: string, extra: Record<string, unknown> = {}) =>
       request.post('/api/display/module-command', { data: { module: 'calendar', action, ...extra } });
 

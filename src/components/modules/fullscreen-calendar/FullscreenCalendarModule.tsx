@@ -442,7 +442,10 @@ export default function FullscreenCalendarModule({
   // language) beside them can be wider than a portrait wall. The title then
   // steps down in size just enough to keep the weather and the view's name
   // inside the header, measured before the frame paints. Text width follows
-  // its size, so one measurement at full size gives the scale. At rest the
+  // its size only roughly (a browser that sets each letter on a whole pixel,
+  // as Chromium on Linux does, is a few pixels off over a long title), so the
+  // title is measured again at the size it was given and corrected, or the
+  // arrows end up a few pixels from where the finger left them. At rest the
   // title keeps the size the family chose.
   const titleSize = scale.bu * 3.5 * scale.typoMul;
   const headerRef = useRef<HTMLElement>(null);
@@ -456,10 +459,21 @@ export default function FullscreenCalendarModule({
     const last = header?.lastElementChild;
     if (!fitKey || !header || !title || !last) return;
     const limit = header.getBoundingClientRect().right - parseFloat(getComputedStyle(header).paddingRight);
-    const over = last.getBoundingClientRect().right - limit;
-    const width = title.getBoundingClientRect().width;
-    const fit = over > 0 && width > 0 ? Math.max(0.6, (width - over - 2) / width) : 1;
+    // The key changed, so the title was just drawn at its full size.
+    let fit = 1;
+    for (let pass = 0; pass < 3; pass++) {
+      const over = last.getBoundingClientRect().right - limit;
+      const width = title.getBoundingClientRect().width;
+      if (over <= 0 || width <= 0) break;
+      const next = Math.max(0.6, (fit * (width - over - 2)) / width);
+      if (next === fit) break;
+      fit = next;
+      // The same size the render below gives it, set now so it can be measured.
+      title.style.fontSize = `${titleSize * fit}px`;
+    }
     setTitleFit((prev) => (prev.key === fitKey && prev.scale === fit ? prev : { key: fitKey, scale: fit }));
+  // fitKey names titleSize, the only other thing read here.
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [fitKey]);
 
   // Tap-to-open detail: shared delegated-handler hook (see useEventTapDetail).

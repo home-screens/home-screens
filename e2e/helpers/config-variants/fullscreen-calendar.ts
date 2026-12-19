@@ -287,9 +287,10 @@ export const FULLSCREEN_CALENDAR_VARIANTS: ConfigVariant[] = [
   {
     // The month grid's type follows its cells (dayGridFontSize) and the
     // density moves it: the day-of-week header is 0.7 of the size snug's
-    // densityMul 1.0 gives, about 9% under cozy's 1.2.
+    // densityMul 1.0 gives, about 9% under cozy's 1.2. At the Medium text
+    // size, so the density is the only thing scaling the type.
     type: 'fullscreen-calendar', name: 'density-snug', kind: 'networked', stubKey: 'calendar',
-    config: { view: 'month-grid', density: 'snug' },
+    config: { view: 'month-grid', density: 'snug', typographySize: 'medium' },
     expect: async (mod) => {
       await expect(mod.locator('[role="columnheader"]').first()).toBeVisible();
       const m = await mod.locator('.fsc-root').evaluate((root) => {
