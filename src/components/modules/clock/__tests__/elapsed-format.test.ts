@@ -203,13 +203,20 @@ describe('formatElapsed: wordsTitle format', () => {
   it('falls back to capitalized English words when Intl.DurationFormat is unavailable', () => {
     vi.stubGlobal('Intl', { ...Intl, DurationFormat: undefined });
     const diff = 50 * DAY + 20 * HOUR + 13 * MINUTE;
-    expect(f(diff, 'wordsTitle', 'daysHoursMinutes')).toBe('50 Days 20 Hours 13 Minutes');
+    expect(f(diff, 'wordsTitle', 'daysHoursMinutes')).toBe('50 Days, 20 Hours, 13 Minutes');
   });
 
   it('falls back to English words when Intl.DurationFormat is unavailable', () => {
     vi.stubGlobal('Intl', { ...Intl, DurationFormat: undefined });
     const diff = 50 * DAY + 20 * HOUR + 13 * MINUTE;
-    expect(f(diff, 'words', 'daysHoursMinutes')).toBe('50 days 20 hours 13 minutes');
+    expect(f(diff, 'words', 'daysHoursMinutes')).toBe('50 days, 20 hours, 13 minutes');
+  });
+
+  it('says one of a unit in the singular when Intl.DurationFormat is unavailable', () => {
+    vi.stubGlobal('Intl', { ...Intl, DurationFormat: undefined });
+    const diff = DAY + HOUR + MINUTE;
+    expect(f(diff, 'words', 'daysHoursMinutes')).toBe('1 day, 1 hour, 1 minute');
+    expect(f(DAY, 'wordsTitle', 'daysHoursMinutes')).toBe('1 Day, 0 Hours, 0 Minutes');
   });
 
   it.skipIf(!hasDurationFormat)('renders zeroed units for a diff of exactly 0, never an empty string', () => {

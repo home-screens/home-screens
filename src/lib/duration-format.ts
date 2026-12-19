@@ -70,8 +70,17 @@ function renderColon(units: UnitValue[]): string {
   return units.map(({ value }, i) => (i === 0 ? String(value) : String(value).padStart(2, '0'))).join(':');
 }
 
+// What a runtime without Intl.DurationFormat says (Node 22, a smart TV's
+// Chromium 85). English only, but written the way the real formatter writes
+// English: "1 hour, 5 minutes", never "1 hours 5 minutes".
 function renderWordsFallback(units: UnitValue[], titleCase: boolean): string {
-  return units.map(({ unit, value }) => `${value} ${titleCase ? capitalize(ENGLISH_UNIT_WORD[unit]) : ENGLISH_UNIT_WORD[unit]}`).join(' ');
+  return units
+    .map(({ unit, value }) => {
+      const plural = ENGLISH_UNIT_WORD[unit];
+      const word = value === 1 ? plural.slice(0, -1) : plural;
+      return `${value} ${titleCase ? capitalize(word) : word}`;
+    })
+    .join(', ');
 }
 
 /**
