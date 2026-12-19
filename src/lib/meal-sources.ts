@@ -1,5 +1,6 @@
 import type { MealSettings, MealSlotType, PlannedMeal, SavedMeal, WeekStartDay } from '@/types/config';
 import type { MealieFailure } from './mealie';
+import type { WeekMeal } from './meal-week-meals';
 import { fromISODate, getWeekRange, toISODate } from './meal-constants';
 import { isLoopbackHost } from './loopback-host';
 
@@ -20,8 +21,10 @@ export interface MealieWireBlock {
   status: 'ok' | 'stale' | 'failed';
   failure?: MealieFailure;
   plan: PlannedMeal[];
-  /** The Mealie recipes the plan uses, as saved meals. */
+  /** The Mealie recipes the plan and the week meals use, as saved meals. */
   meals: SavedMeal[];
+  /** The meals planned for a week with no day chosen (`meal-week-meals.ts`); absent for none. */
+  weekMeals?: WeekMeal[];
   /** The days this block covers, inclusive. */
   range: { start: string; end: string };
   /** When Mealie gave this answer (ms since epoch); null when it never has. */
@@ -29,6 +32,9 @@ export interface MealieWireBlock {
   /** Mealie's address, for Open Mealie links. */
   baseUrl?: string;
 }
+
+/** One empty list for every answer without week meals, so a memo keyed on it holds. */
+const NO_WEEK_MEALS: WeekMeal[] = [];
 
 export interface MealSourceSnapshot {
   plan?: PlannedMeal[];
@@ -42,6 +48,8 @@ export interface MergedMeals {
   source: 'local' | 'mealie';
   /** Present in Mealie mode, for status lines and Open Mealie links. */
   mealie: MealieWireBlock | null;
+  /** Meals planned for a week with no day chosen; only Mealie's plan has any. */
+  weekMeals: WeekMeal[];
 }
 
 /**
@@ -56,13 +64,13 @@ export interface MergedMeals {
 export function mergeMealSources(data: MealSourceSnapshot, settings: Pick<MealSettings, 'planSource'>): MergedMeals {
   if (settings.planSource === 'mealie') {
     const mealie = data.mealie ?? null;
-    return { plan: mealie?.plan ?? [], savedMeals: mealie?.meals ?? [], source: 'mealie', mealie };
+    return { plan: mealie?.plan ?? [], savedMeals: mealie?.meals ?? [], source: 'mealie', mealie, weekMeals: mealie?.weekMeals ?? NO_WEEK_MEALS };
   }
-  return { plan: data.plan ?? [], savedMeals: data.savedMeals ?? [], source: 'local', mealie: null };
+  return { plan: data.plan ?? [], savedMeals: data.savedMeals ?? [], source: 'local', mealie: null, weekMeals: NO_WEEK_MEALS };
 }
 
 /** Whether a surface may change the plan right now: Mealie's only while Mealie is answering. */
-export function canEditMergedPlan(merged: MergedMeals): boolean {
+export function canEditMergedPlan(merged: Pick<MergedMeals, 'source' | 'mealie'>): boolean {
   return merged.source === 'local' || merged.mealie?.status === 'ok';
 }
 

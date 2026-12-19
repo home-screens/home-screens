@@ -11,6 +11,7 @@ import MealsTabHeader from './MealsTabHeader';
 import MealsSubNav from './MealsSubNav';
 import MealsWeekNav from './MealsWeekNav';
 import MealsWeekView from './MealsWeekView';
+import MealsWeekMeals from './MealsWeekMeals';
 import MealsPlanView from './MealsPlanView';
 import MealsLibraryView from './MealsLibraryView';
 import MealsGroceryView from './MealsGroceryView';
@@ -45,6 +46,7 @@ export default function MealsTab({ onOpenList }: { onOpenList?: (listId: string)
     nowMinutes,
     plan,
     weekPlan,
+    weekMeals,
     week,
     settings,
     globalTimeFormat,
@@ -201,6 +203,10 @@ export default function MealsTab({ onOpenList }: { onOpenList?: (listId: string)
         <MealieUnreachable problem={status.state === 'unreachable' || status.state === 'stale' ? status.problem : 'unreachable'} onRetry={retryWeek} />
       )}
       {(subView === 'week' || subView === 'plan') && !unreachable && !weekReady && <MealsWeekLoading />}
+
+      {(subView === 'week' || subView === 'plan') && !unreachable && weekReady && (
+        <MealsWeekMeals meals={weekMeals} thisWeek={isCurrentWeek} />
+      )}
 
       {subView === 'week' && !unreachable && weekReady && (
         <MealsWeekView

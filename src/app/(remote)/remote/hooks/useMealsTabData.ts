@@ -4,6 +4,7 @@ import { useState, useEffect, useCallback, useMemo } from 'react';
 import type { MealSettings, SavedMeal } from '@/types/config';
 import { groceryWeekKey } from '@/lib/grocery-checks';
 import { canEditMergedPlan, mealieRangeWanted, mealieStatus, mealieWeekHeld } from '@/lib/meal-sources';
+import { weekMealsFor } from '@/lib/meal-week-meals';
 import { currentMealSlot } from '@/lib/meal-constants';
 import type { MealPickTarget } from '@/lib/meal-courses';
 import { usePickedMeals } from '@/components/meals/usePickedMeals';
@@ -120,6 +121,14 @@ export function useMealsTabData(keptWeek: string | null = null) {
     else void fetchData();
   }, [weekHeld, wantedStart, wantedEnd, showMealieRange, fetchData]);
 
+  // Meals Mealie holds for the week shown with no day chosen: listed above
+  // the days, never part of the plan the phone edits.
+  const weekMealsRaw = source === 'mealie' ? mealie?.weekMeals : undefined;
+  const weekMeals = useMemo(
+    () => weekMealsFor(weekMealsRaw, { start: shownWeek.start, end: shownWeek.end }, meals, settings.enabledSlots),
+    [weekMealsRaw, shownWeek.start, shownWeek.end, meals, settings.enabledSlots],
+  );
+
   const planActions = useMealsPlanActions({
     savedMeals: meals,
     plan,
@@ -213,6 +222,8 @@ export function useMealsTabData(keptWeek: string | null = null) {
     /** The whole plan held, every week of it. */
     plan,
     weekPlan: planActions.weekPlan,
+    /** The week shown's meals with no day chosen (Mealie only), ready to list. */
+    weekMeals,
     week: planActions.week,
     settings,
     globalTimeFormat,

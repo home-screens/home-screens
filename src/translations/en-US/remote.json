@@ -329,6 +329,11 @@
         "confirmLabel": "Replace meals"
       }
     },
+    "weekMeals": {
+      "thisWeek": "Any day this week",
+      "thatWeek": "Any day that week",
+      "pickDayHint": "Pick the day in Mealie."
+    },
     "weekView": {
       "todayBadge": "Today",
       "notPlanned": "{slot} - Not planned",

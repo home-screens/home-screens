@@ -3,6 +3,7 @@ import type { MealCourse, MealCourseKind, MealSlotType, PlannedMeal, SavedMeal }
 // ids), and `mealie.ts` is the hub's client with its secrets.
 import type { MealieEntryType, MealiePlanEntry, MealiePlanEntryWrite, MealieRecipe, MealieRecipeIngredient, MealieRecipeSummary } from './mealie';
 import { normalizeRecipeScale } from './meal-courses';
+import type { WeekMeal } from './meal-week-meals';
 
 /**
  * How Mealie's meal plan reads as a Home Screens plan, and how a change made
@@ -344,6 +345,36 @@ export function mealieEntriesToPlan(
     });
   }
   return { plan: [...cells.values()], meals: [...meals.values()] };
+}
+
+/**
+ * Mealie's meals planned for a week with no day chosen (`endDate` set), as
+ * the line every view lists them on, and the recipes they use. A side,
+ * dessert or drink goes with dinner, as it does on a day the hub has no note
+ * about.
+ */
+export function mealieWeekEntriesToWeekMeals(
+  entries: MealiePlanEntry[],
+  ctx: MealieContext,
+): { weekMeals: WeekMeal[]; meals: SavedMeal[] } {
+  const meals = new Map<string, SavedMeal>();
+  const weekMeals: WeekMeal[] = [];
+  for (const entry of [...entries].sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : a.id - b.id))) {
+    if (!entry.endDate) continue;
+    const dish = entryDish(entry, meals, ctx);
+    if (!dish) continue;
+    const scale = entryScale(entry);
+    weekMeals.push({
+      start: entry.date,
+      end: entry.endDate,
+      slot: SLOT_OF_TYPE[entry.entryType] ?? 'dinner',
+      kind: COURSE_OF_TYPE[entry.entryType] ?? 'main',
+      ...dish,
+      ...(dish.mealId && scale ? { scale } : {}),
+      sourceId: mealieSourceId(entry),
+    });
+  }
+  return { weekMeals, meals: [...meals.values()] };
 }
 
 /** The Mealie entries that make up each meal, keyed `date|slot`, as `mealieEntriesToPlan` groups them. */

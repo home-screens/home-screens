@@ -19,11 +19,15 @@ import { MealPlanPlus, useWallMealPick } from '../shared/WallMealPickSheet';
 import { useWallMenuWords } from '../shared/wallMenu';
 import { wallPressProps } from '../shared/wallPress';
 import { NO_VALUE } from '@/lib/constants';
+import { weekMealsFor, type WeekMeal } from '@/lib/meal-week-meals';
+import { WeekMealsBand } from '../shared/WeekMealsLine';
 
 import { mixSafe } from '@/lib/color-mix-safe';
 interface WeekViewProps extends MealPlannerViewProps {
   /** The seven days drawn: this week, or the week the look-ahead arrows stepped to. `plan` is theirs. */
   weekDates: string[];
+  /** The meals planned for a week with no day chosen; the ones for these seven days head them as a band. */
+  weekMeals: readonly WeekMeal[];
   /** The look-ahead arrows, drawn in the heading on a touch wall. */
   look: LookAhead;
 }
@@ -41,7 +45,7 @@ interface WeekViewProps extends MealPlannerViewProps {
  */
 export default function WeekView({
   settings, timeFormat, savedMeals, plan, now, slots, activeSlot, s, showEmoji, showPrepTime, showTitle, headerFont, bodyFont, recipeTapMode, landscape, interactive, fitFloored,
-  weekDates, look,
+  weekDates, weekMeals, look,
 }: WeekViewProps) {
   const t = useTranslate('modules');
   const mealMinutes = useMealMinutes();
@@ -77,7 +81,14 @@ export default function WeekView({
   // dinners had nowhere to tap for a lunch, and an empty week nothing at all.
   const pick = useWallMealPick();
   const plannable = weekDates.some(pick.canPlan);
-  const drawnSlots = plannable ? slots : usedSlots;
+  const band = useMemo(
+    () => weekMealsFor(weekMeals, { start: weekDates[0], end: weekDates[6] }, savedMeals, slots),
+    [weekMeals, weekDates, savedMeals, slots],
+  );
+  // A week whose only meals have no day yet still draws its days, with the
+  // meals those are for, so the band does not sit over "Nothing planned".
+  const bandSlots = useMemo(() => slots.filter((slot) => band.some((m) => m.slot === slot)), [slots, band]);
+  const drawnSlots = plannable ? slots : usedSlots.length > 0 ? usedSlots : bandSlots;
   const weekEmpty = drawnSlots.length === 0;
   const total = weekDates.length * drawnSlots.length;
   const pct = total > 0 ? Math.round((filled / total) * 100) : 0;
@@ -397,6 +408,8 @@ export default function WeekView({
           </div>
         </div>
       )}
+
+      <WeekMealsBand meals={band} thisWeek={showsToday} recipeTapMode={recipeTapMode} P={P} showEmoji={showEmoji} />
 
       {weekEmpty && interactive && <WallRateDinnerButton size={P(24)} />}
       {weekEmpty && (

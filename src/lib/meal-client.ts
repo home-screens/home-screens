@@ -12,6 +12,7 @@ import type { MealieShoppingAnswer } from '@/lib/mealie-shopping';
 import { normalizeGroceryChecked, withGroceryWeek, type GroceryChecked, type GroceryCheckDirection } from '@/lib/grocery-checks';
 import { MEAL_RATINGS_URL, normalizeFamilyMealRatings } from '@/lib/meal-ratings';
 import type { FamilyMealRating } from '@/types/meal-ratings';
+import type { WeekMeal } from '@/lib/meal-week-meals';
 import type { WallPlanChange, WallPlanOutcome } from '@/lib/meal-plan-wall';
 
 /**
@@ -53,6 +54,8 @@ export interface MealSnapshot {
   source: 'local' | 'mealie';
   /** Mealie's block as the hub sent it, in Mealie mode: status, range, address. */
   mealie: MealieWireBlock | null;
+  /** Meals planned for a week with no day chosen (`meal-week-meals.ts`); only Mealie's plan has any. Never saved. */
+  weekMeals: WeekMeal[];
   /** Mealie's address and key are saved, so the plan can be switched to it. */
   mealieConnected: boolean;
 }
@@ -115,6 +118,7 @@ export function readMealAnswer(json: unknown, fallbackTimeFormat: TimeFormat): M
     globalTimeFormat: d.globalTimeFormat === '24h' || d.globalTimeFormat === '12h' ? d.globalTimeFormat : fallbackTimeFormat,
     source: merged.source,
     mealie: merged.mealie,
+    weekMeals: merged.weekMeals,
     mealieConnected: d.mealieConnected === true,
   };
 }
@@ -328,7 +332,7 @@ export async function loadMealieRange(fetcher: MealFetch, base: MealSnapshot, ra
     throw mealieRefusal('load', json, 'Those weeks could not be loaded from Mealie.');
   }
   if (block.status !== 'ok') throw new MealClientError('load', 'Mealie is not answering.', mealieProblem(block.failure));
-  return { ...base, plan: block.plan, savedMeals: block.meals, mealie: block };
+  return { ...base, plan: block.plan, savedMeals: block.meals, mealie: block, weekMeals: block.weekMeals ?? [] };
 }
 
 /**

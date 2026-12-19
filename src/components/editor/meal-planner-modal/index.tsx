@@ -258,7 +258,7 @@ export default function MealPlannerModal({
     if (wantedStart && wantedEnd) onShowMealieRange?.({ start: wantedStart, end: wantedEnd });
   }, [wantedStart, wantedEnd, onShowMealieRange]);
 
-  const editable = loaded && canEditMergedPlan({ plan, savedMeals, source, mealie }) && weekHeld;
+  const editable = loaded && canEditMergedPlan({ source, mealie }) && weekHeld;
 
   // Ticks belong to the list they were made on: the viewed week's.
   const groceryWeek = groceryWeekKey(viewedWeekDates[0], weekStartDay);

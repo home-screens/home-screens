@@ -329,6 +329,11 @@
         "confirmLabel": "Maaltijden vervangen"
       }
     },
+    "weekMeals": {
+      "thisWeek": "Ergens deze week",
+      "thatWeek": "Ergens die week",
+      "pickDayHint": "Kies de dag in Mealie."
+    },
     "weekView": {
       "todayBadge": "Vandaag",
       "notPlanned": "{slot} - Niet gepland",

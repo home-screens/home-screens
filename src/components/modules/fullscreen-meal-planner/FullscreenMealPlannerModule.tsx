@@ -61,7 +61,7 @@ export default function FullscreenMealPlannerModule({
   // ── Data fetching ──
   const {
     data, error, now, todayISO, nowMinutes, settings, timeFormat, savedMeals, fullPlan, plan,
-    mealie, grocery, interactive, recipeTapMode, recipeContext, familyRatings,
+    mealie, grocery, interactive, recipeTapMode, recipeContext, familyRatings, weekMeals,
   } = useWallMeals({ moduleType: 'fullscreen-meal-planner', view, timezone, theme: config.theme ?? fullscreenTheme, config, screenId, moduleId });
   // The Week view steps a week at a time on a touch wall and draws the week
   // stepped to; today's meal and every other view stay on this week.
@@ -294,7 +294,7 @@ export default function FullscreenMealPlannerModule({
         >
           <MealVotesScope votes={familyRatings}>
           <MealRecipeScope value={recipeContext}>
-          {view === 'week' && <WeekView {...viewProps} plan={shownWeek.plan} weekDates={shownWeek.weekDates} look={look} />}
+          {view === 'week' && <WeekView {...viewProps} plan={shownWeek.plan} weekDates={shownWeek.weekDates} weekMeals={weekMeals} look={look} />}
           {/* The whole plan: late in the evening Today shows tomorrow, which
               can be in next week. */}
           {view === 'today' && <TodayView {...viewProps} plan={fullPlan} />}

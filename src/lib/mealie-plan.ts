@@ -21,6 +21,7 @@ import {
   groupMealieEntries,
   isUnchanged,
   mealieEntriesToPlan,
+  mealieWeekEntriesToWeekMeals,
   mealieRuleCovers,
   mealieSourceId,
   type MealieEntryExtra,
@@ -49,12 +50,16 @@ export async function buildMealieBlock(range: { start: string; end: string }, ex
     return { status: 'failed', failure: result.failure, plan: [], meals: [], range, fetchedAt: null };
   }
   const { read } = result;
-  const { plan, meals } = mealieEntriesToPlan(read.entries, { baseUrl: read.baseUrl, groupSlug: read.groupSlug, extras: extras ?? {} });
+  const ctx = { baseUrl: read.baseUrl, groupSlug: read.groupSlug };
+  const { plan, meals } = mealieEntriesToPlan(read.entries, { ...ctx, extras: extras ?? {} });
+  const week = mealieWeekEntriesToWeekMeals(read.weekEntries ?? [], ctx);
+  const held = new Set(meals.map((m) => m.id));
   return {
     status: result.status,
     ...(result.status === 'stale' ? { failure: result.failure } : {}),
     plan,
-    meals,
+    meals: [...meals, ...week.meals.filter((m) => !held.has(m.id))],
+    ...(week.weekMeals.length > 0 ? { weekMeals: week.weekMeals } : {}),
     range,
     fetchedAt: read.fetchedAt,
     baseUrl: read.baseUrl,

@@ -1,6 +1,6 @@
 'use client';
 
-import type { ReactNode } from 'react';
+import { useMemo, type ReactNode } from 'react';
 import type { MealPlannerConfig, ModuleStyle } from '@/types/config';
 import { DEFAULT_ACCENT_COLOR, fromISODate, planHasDrawnMeal, toISODate, weekPlannedSlots } from '@/lib/meal-constants';
 import { mealLookAhead } from '@/lib/look-ahead';
@@ -26,6 +26,8 @@ import { useLookAhead } from '../shared/useLookAhead';
 import { LookAheadBar, useLookAheadWords } from '../shared/LookAhead';
 import { useWallRecipeBook } from '../shared/recipe-book/useWallRecipeBook';
 import { recipeBookSource } from '@/lib/meal-recipe-book';
+import { weekMealsFor } from '@/lib/meal-week-meals';
+import { WeekMealsLine } from '../shared/WeekMealsLine';
 
 interface MealPlannerModuleProps {
   config: MealPlannerConfig;
@@ -44,7 +46,7 @@ export default function MealPlannerModule({ config, style, timezone, fullscreenT
   const view = config.view ?? 'week';
   const {
     data, error, todayISO, nowMinutes, settings, timeFormat, savedMeals, fullPlan,
-    mealie, grocery, interactive, recipeTapMode, recipeContext, familyRatings, wallPlan,
+    mealie, grocery, interactive, recipeTapMode, recipeContext, familyRatings, wallPlan, weekMeals,
   } = useWallMeals({ moduleType: 'meal-planner', view, timezone, theme: fullscreenTheme, config, screenId, moduleId });
   // The Week and List views step a week at a time on a touch wall (the
   // arrows show where taps are on, as the finger scrolling does). They draw
@@ -58,6 +60,16 @@ export default function MealPlannerModule({ config, style, timezone, fullscreenT
     enabled: view === 'recipes' && data !== null,
   });
 
+  // Meals Mealie holds for a week with no day chosen: the Week and List
+  // views list the ones for the week they show, the rest the ones today is
+  // inside. A line of their own, never a day's meal.
+  const weekView = view === 'week' || view === 'list';
+  const weekLine = useMemo(
+    () => weekMealsFor(weekMeals, weekView ? { start: weekDates[0], end: weekDates[6] } : { start: todayISO, end: todayISO }, savedMeals, settings.enabledSlots),
+    [weekMeals, weekView, weekDates, todayISO, savedMeals, settings.enabledSlots],
+  );
+  const weekLineThisWeek = !weekView || weekDates.includes(todayISO);
+
   // A plan counts by what it draws (`weekPlannedSlots`), as the full-screen
   // Week counts it: an entry for a meal that is switched off (Mealie plans
   // lunch whether or not the wall shows it) is not a meal. Next meal and
@@ -65,6 +77,8 @@ export default function MealPlannerModule({ config, style, timezone, fullscreenT
   const hasMeals = view === 'next-meal' || view === 'compact'
     ? planHasDrawnMeal(fullPlan, settings.enabledSlots, savedMeals)
     : weekPlannedSlots(weekDates, settings.enabledSlots, plan, savedMeals).filled > 0;
+  // A week with only such meals is not an empty one.
+  const hasAnyMeals = hasMeals || weekLine.length > 0;
 
   // Until the first answer the plan is unknown, not empty: "No meals planned
   // yet" flashed on every load of a slow Pi.
@@ -132,6 +146,17 @@ export default function MealPlannerModule({ config, style, timezone, fullscreenT
     );
   };
 
+  // On the Week and List views the line heads the week it belongs to, under the arrows.
+  const withWeekLine = (body: ReactNode) => {
+    if (weekLine.length === 0) return body;
+    return (
+      <div className="h-full flex flex-col">
+        <WeekMealsLine meals={weekLine} thisWeek={weekLineThisWeek} recipeTapMode={recipeTapMode} style={{ paddingBottom: '0.5em' }} />
+        <div className="flex-1 min-h-0">{body}</div>
+      </div>
+    );
+  };
+
   // Rate dinner means the last dinner the family sat down to, which on the
   // first morning of a week nobody has planned yet is last week's: the button
   // stays under the empty state too, as the full-screen Week keeps it.
@@ -142,7 +167,7 @@ export default function MealPlannerModule({ config, style, timezone, fullscreenT
   // each with a plus: the empty state would leave a finger nothing to tap.
   const plansThisWeek = wallPlan && (view === 'week' || view === 'list')
     && weekDates.some((date) => wallPlanDayOpen(date, todayISO, settings.weekStartDay));
-  if (!hasMeals && !plansThisWeek) {
+  if (!hasAnyMeals && !plansThisWeek) {
     // Another week with nothing planned is just that, not a wall waiting
     // to be set up: no "plan from a phone" hint with the hub's address.
     const empty = (
@@ -174,13 +199,14 @@ export default function MealPlannerModule({ config, style, timezone, fullscreenT
       <MealRecipeScope value={recipeContext}>
       <div style={{ height: '100%', display: 'flex', flexDirection: 'column' }}>
       <div style={{ flex: 1, minHeight: 0 }}>
-      {view === 'week' && withArrows(<WeekView config={config} settings={settings} timeFormat={timeFormat} plan={plan} savedMeals={savedMeals} weekDates={weekDates} todayISO={todayISO} recipeTapMode={recipeTapMode} fontSize={style.fontSize} interactive={interactive} />)}
+      {view === 'week' && withArrows(withWeekLine(<WeekView config={config} settings={settings} timeFormat={timeFormat} plan={plan} savedMeals={savedMeals} weekDates={weekDates} todayISO={todayISO} recipeTapMode={recipeTapMode} fontSize={style.fontSize} interactive={interactive} />))}
       {/* The whole plan: late in the evening Today shows tomorrow, which can be in next week. */}
       {view === 'today' && <TodayView config={config} settings={settings} timeFormat={timeFormat} plan={fullPlan} savedMeals={savedMeals} todayISO={todayISO} nowMinutes={nowMinutes} recipeTapMode={recipeTapMode} />}
       {view === 'next-meal' && <NextMealView config={config} settings={settings} timeFormat={timeFormat} plan={fullPlan} savedMeals={savedMeals} todayISO={todayISO} nowMinutes={nowMinutes} recipeTapMode={recipeTapMode} />}
       {view === 'compact' && <CompactView config={config} settings={settings} timeFormat={timeFormat} plan={fullPlan} savedMeals={savedMeals} todayISO={todayISO} recipeTapMode={recipeTapMode} />}
-      {view === 'list' && withArrows(<ListView config={config} settings={settings} timeFormat={timeFormat} plan={plan} savedMeals={savedMeals} weekDates={weekDates} todayISO={todayISO} recipeTapMode={recipeTapMode} interactive={interactive} fontSize={style.fontSize} />)}
+      {view === 'list' && withArrows(withWeekLine(<ListView config={config} settings={settings} timeFormat={timeFormat} plan={plan} savedMeals={savedMeals} weekDates={weekDates} todayISO={todayISO} recipeTapMode={recipeTapMode} interactive={interactive} fontSize={style.fontSize} />))}
       </div>
+      {!weekView && <WeekMealsLine meals={weekLine} thisWeek recipeTapMode={recipeTapMode} style={{ paddingTop: '0.5em' }} />}
       {rateDinner}
       </div>
       </MealRecipeScope>

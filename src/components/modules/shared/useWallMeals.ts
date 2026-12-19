@@ -15,9 +15,11 @@ import type { MealRecipeContextValue } from './MealRecipeContext';
 import { useWallGrocery, type WallGrocery } from './useWallGrocery';
 import { useVotesWithPending } from '@/components/meals/meal-votes';
 import type { FamilyMealRating } from '@/types/meal-ratings';
+import type { WeekMeal } from '@/lib/meal-week-meals';
 
 const NO_MEALS: SavedMeal[] = [];
 const NO_PLAN: PlannedMeal[] = [];
+const NO_WEEK_MEALS: WeekMeal[] = [];
 
 export interface WallMealsOptions {
   /** Which module is reading, for its poll interval. */
@@ -49,6 +51,8 @@ export interface WallMeals {
   weekDates: string[];
   /** This week's plan. */
   plan: PlannedMeal[];
+  /** The meals planned for a week with no day chosen, as the hub sent them (`weekMealsFor` picks a week's). */
+  weekMeals: readonly WeekMeal[];
   /** Where the plan came from, and why there is none when Mealie never answered. */
   mealie: MealieStatus;
   /** The grocery list, read only while the module shows it. */
@@ -142,6 +146,7 @@ export function useWallMeals({ moduleType, view, timezone, theme, config, screen
     fullPlan,
     weekDates,
     plan,
+    weekMeals: data?.weekMeals ?? NO_WEEK_MEALS,
     mealie,
     grocery,
     familyRatings,

@@ -40,6 +40,16 @@ describe('readMealiePlan', () => {
     expect(a).toMatchObject({ status: 'ok', read: { entries: [{ title: 'Tacos' }], baseUrl: 'http://mealie.local', groupSlug: 'home' } });
   });
 
+  it('asks for the meals planned for a week and keeps them apart from the days, where no save can reach them', async () => {
+    plan = [entry(1, 'Tacos'), { ...entry(2, 'Chili'), date: '2026-11-02', endDate: '2026-11-08' }];
+    const result = await readMealiePlan('2026-11-01', '2026-11-07');
+    const url = String(vi.mocked(fetchWithTimeout).mock.calls.find(([u]) => String(u).includes('/mealplans'))?.[0]);
+    expect(url).toContain('include_week_entries=true');
+    expect(result).toMatchObject({ status: 'ok', read: { entries: [{ title: 'Tacos' }], weekEntries: [{ title: 'Chili' }] } });
+    if (result.status !== 'ok') throw new Error('unreachable');
+    expect(result.read.entries).toHaveLength(1);
+  });
+
   it("never answers a save with a wall's read that started before it, nor keeps that read for the next minute", async () => {
     // A wall's poll starts reading, and Mealie's answer to it is slow.
     let release!: () => void;

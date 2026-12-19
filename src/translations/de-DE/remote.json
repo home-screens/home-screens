@@ -329,6 +329,11 @@
         "confirmLabel": "Mahlzeiten ersetzen"
       }
     },
+    "weekMeals": {
+      "thisWeek": "Irgendwann diese Woche",
+      "thatWeek": "Irgendwann in der Woche",
+      "pickDayHint": "Den Tag wählst du in Mealie."
+    },
     "weekView": {
       "todayBadge": "Heute",
       "notPlanned": "{slot} – Nichts geplant",

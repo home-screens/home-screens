@@ -57,6 +57,12 @@ export interface MealieRecipeSummary {
 export interface MealiePlanEntry {
   id: number;
   date: string;
+  /**
+   * Set on a meal planned for a week with no day chosen (Mealie 3.30 on):
+   * the last of its seven days, `date` being the first. Absent or null on an
+   * ordinary entry.
+   */
+  endDate?: string | null;
   entryType: MealieEntryType;
   title: string;
   text: string;
@@ -323,7 +329,10 @@ export async function getMealieContext(cfg?: MealieConfig): Promise<MealieContex
 // ── The meal plan ──
 
 export interface MealiePlanRead {
+  /** The entries planned for a day. Saves read and change only these. */
   entries: MealiePlanEntry[];
+  /** The meals planned for a week with no day chosen, which Home Screens shows and never changes. */
+  weekEntries: MealiePlanEntry[];
   /** When Mealie gave this answer (ms since epoch). */
   fetchedAt: number;
   /** Mealie's address, for links back to it. */
@@ -348,14 +357,23 @@ function sortMealieEntries(entries: MealiePlanEntry[]): MealiePlanEntry[] {
 async function loadPlan(cfg: MealieConfig, start: string, end: string): Promise<MealiePlanRead> {
   const [page, ctx] = await Promise.all([
     mealieJson<{ items?: MealiePlanEntry[] }>(
-      `/api/households/mealplans?start_date=${start}&end_date=${end}&perPage=-1&orderBy=date&orderDirection=asc`,
+      // Mealie 3.30 leaves out meals planned for a week unless asked; an
+      // older Mealie ignores the extra parameter.
+      `/api/households/mealplans?start_date=${start}&end_date=${end}&include_week_entries=true&perPage=-1&orderBy=date&orderDirection=asc`,
       undefined,
       cfg,
     ),
     getMealieContext(cfg),
   ]);
-  const entries = Array.isArray(page?.items) ? page.items : [];
-  return { entries: sortMealieEntries(entries), fetchedAt: Date.now(), ...ctx };
+  const all = sortMealieEntries(Array.isArray(page?.items) ? page.items : []);
+  // Kept apart from the start: everything that groups entries into a day's
+  // meals, and every save, must never meet an entry that has no day.
+  return {
+    entries: all.filter((e) => !e.endDate),
+    weekEntries: all.filter((e) => !!e.endDate),
+    fetchedAt: Date.now(),
+    ...ctx,
+  };
 }
 
 export type MealiePlanResult =

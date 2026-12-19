@@ -741,6 +741,8 @@
     "noMealPlanned": "Aucun repas prévu",
     "nothingPlannedThisWeek": "Rien de prévu cette semaine",
     "nothingPlannedThatWeek": "Rien de prévu pour cette semaine-là",
+    "anyDayThisWeek": "Un jour cette semaine",
+    "anyDayThatWeek": "Un jour de cette semaine-là",
     "todaysMeals": "Repas du jour",
     "tomorrowsMeals": "Repas de demain",
     "now": "Maintenant",
