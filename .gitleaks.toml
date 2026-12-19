@@ -11,5 +11,5 @@ description = "Test files use made-up tokens and ids"
 paths = ['''(^|/)__tests__/''', '''^e2e/''']
 
 [[allowlists]]
-description = "Docs examples use YOUR-... placeholders"
-regexes = ['''YOUR-[A-Z0-9-]+''']
+description = "Docs examples use YOUR-... or YOUR_... placeholders"
+regexes = ['''YOUR[-_][A-Z0-9_-]+''']

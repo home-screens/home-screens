@@ -309,7 +309,7 @@ Pokes every module of one type on the display. The hub just relays it; the modul
 
 ```bash
 curl -X POST http://homescreens.local:3000/api/display/module-command \
-  -H "Authorization: Bearer YOUR_DISPLAY_KEY" -H "Content-Type: application/json" \
+  -H "Authorization: Bearer YOUR-DISPLAY-KEY" -H "Content-Type: application/json" \
   -d '{ "module": "calendar", "action": "next", "displayId": "kitchen" }'
 ```
 
