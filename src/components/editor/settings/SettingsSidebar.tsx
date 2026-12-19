@@ -19,7 +19,6 @@ import {
   MapPin,
   Monitor,
   Plus,
-  Search,
   Server,
   Shield,
   Smartphone,
@@ -31,6 +30,7 @@ import {
 } from 'lucide-react';
 import StatusDot from '@/components/ui/StatusDot';
 import CountBadge from '@/components/ui/CountBadge';
+import { SideNav, SideNavBrand, SideNavSearch } from '@/components/ui/SideNav';
 import { useUpdateBadgesStore } from '@/stores/update-badges-store';
 
 const DOCS_URL = 'https://homescreens.dev/docs';
@@ -386,9 +386,10 @@ export default function SettingsSidebar({ onAddDisplay }: SettingsSidebarProps) 
       query.length > 0 && filteredDefaultPages.length === 0 && !displaysEntryMatches && filteredFields.length === 0;
 
     return (
-      <nav className="w-52 shrink-0 border-r border-hs-border bg-hs-panel/40 flex flex-col">
-        <div className="px-3.5 pt-3 pb-2">
-          <SidebarSearchBox value={search} onChange={setSearch} placeholder={t('settings.sidebar.searchPlaceholder')} />
+      <SideNav>
+        <SideNavBrand title={t('settings.header.contextLabel')} />
+        <div className="px-3 pb-2">
+          <SideNavSearch value={search} onChange={setSearch} placeholder={t('settings.sidebar.searchPlaceholder')} />
         </div>
         <div className="settings-sidebar-scroll flex-1 overflow-y-auto pb-3">
           {noResults ? (
@@ -420,7 +421,7 @@ export default function SettingsSidebar({ onAddDisplay }: SettingsSidebarProps) 
           )}
         </div>
         <SidebarFooter />
-      </nav>
+      </SideNav>
     );
   }
 
@@ -432,9 +433,10 @@ export default function SettingsSidebar({ onAddDisplay }: SettingsSidebarProps) 
     filteredFields.length === 0;
 
   return (
-    <nav className="w-60 shrink-0 border-r border-hs-border bg-hs-panel/40 flex flex-col">
-      <div className="px-3.5 pt-3 pb-2">
-        <SidebarSearchBox value={search} onChange={setSearch} placeholder={t('settings.sidebar.searchPlaceholder')} />
+    <SideNav>
+      <SideNavBrand title={t('settings.header.contextLabel')} />
+      <div className="px-3 pb-2">
+        <SideNavSearch value={search} onChange={setSearch} placeholder={t('settings.sidebar.searchPlaceholder')} />
       </div>
       <div className="settings-sidebar-scroll flex-1 overflow-y-auto pb-3">
       {noResults ? (
@@ -520,7 +522,7 @@ export default function SettingsSidebar({ onAddDisplay }: SettingsSidebarProps) 
       )}
       </div>
       <SidebarFooter />
-    </nav>
+    </SideNav>
   );
 }
 
@@ -629,7 +631,7 @@ function SidebarFooter() {
         href={DOCS_URL}
         target="_blank"
         rel="noopener noreferrer"
-        className="w-full flex items-center gap-2.5 px-3.5 py-1.5 text-[13px] text-hs-text-muted hover:text-hs-text-body hover:bg-hs-hover transition-colors"
+        className="mx-3 mb-0.5 flex items-center gap-3 rounded-md px-3 py-1.5 text-[13px] text-hs-text-muted transition-colors hover:bg-hs-hover hover:text-hs-text-body"
       >
         <BookOpen className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
         <span className="flex-1 text-left">{t('settings.sidebar.helpAndDocs')}</span>
@@ -639,7 +641,7 @@ function SidebarFooter() {
         href={GITHUB_URL}
         target="_blank"
         rel="noopener noreferrer"
-        className="w-full flex items-center gap-2.5 px-3.5 py-1.5 text-[13px] text-hs-text-muted hover:text-hs-text-body hover:bg-hs-hover transition-colors"
+        className="mx-3 mb-0.5 flex items-center gap-3 rounded-md px-3 py-1.5 text-[13px] text-hs-text-muted transition-colors hover:bg-hs-hover hover:text-hs-text-body"
       >
         <GithubIcon className="w-3.5 h-3.5 shrink-0" />
         <span className="flex-1 text-left">{t('settings.sidebar.github')}</span>
@@ -649,41 +651,12 @@ function SidebarFooter() {
         href={DISCORD_URL}
         target="_blank"
         rel="noopener noreferrer"
-        className="w-full flex items-center gap-2.5 px-3.5 py-1.5 text-[13px] text-hs-text-muted hover:text-hs-text-body hover:bg-hs-hover transition-colors"
+        className="mx-3 mb-0.5 flex items-center gap-3 rounded-md px-3 py-1.5 text-[13px] text-hs-text-muted transition-colors hover:bg-hs-hover hover:text-hs-text-body"
       >
         <DiscordIcon className="w-3.5 h-3.5 shrink-0" />
         <span className="flex-1 text-left">{t('settings.sidebar.discord')}</span>
         <ExternalLink className="w-3 h-3 shrink-0 text-hs-text-faint" aria-hidden="true" />
       </a>
-    </div>
-  );
-}
-
-/**
- * Live-filter search box pinned above the scrollable nav list. Mirrors
- * ModulePalette's search input (same icon placement, sizing, and border
- * classes) so the two "filter a list of labeled items" affordances in the
- * editor look and behave identically.
- */
-function SidebarSearchBox({
-  value,
-  onChange,
-  placeholder,
-}: {
-  value: string;
-  onChange: (value: string) => void;
-  placeholder: string;
-}) {
-  return (
-    <div className="relative">
-      <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-hs-text-faint" />
-      <input
-        type="text"
-        value={value}
-        onChange={(e) => onChange(e.target.value)}
-        placeholder={placeholder}
-        className="w-full pl-8 pr-3 py-1.5 text-sm bg-hs-card border border-hs-border-strong rounded-lg text-hs-text-body placeholder:text-hs-text-faint focus:outline-none focus:border-hs-accent"
-      />
     </div>
   );
 }
@@ -762,13 +735,13 @@ function SidebarItem({
       type="button"
       onClick={onClick}
       title={notice}
-      className={`w-full flex items-start gap-2.5 px-3.5 py-1.5 text-[13px] transition-colors border-l-2 ${
+      className={`mx-3 flex w-[calc(100%-1.5rem)] items-start gap-3 rounded-md px-3 py-2 text-sm transition-colors ${
         active
-          ? 'text-hs-text-primary bg-hs-card border-hs-accent'
-          : 'text-hs-text-muted hover:text-hs-text-body hover:bg-hs-hover border-transparent'
+          ? 'bg-hs-active font-semibold text-hs-text-primary'
+          : 'text-hs-text-muted hover:bg-hs-hover hover:text-hs-text-body'
       }`}
     >
-      <Icon className="mt-0.5 w-4 h-4 shrink-0" />
+      <Icon className="mt-0.5 h-[18px] w-[18px] shrink-0" strokeWidth={1.8} />
       {/* A label too long for one line takes a second, never an ellipsis:
           "Sistema y actualizacio…" is a word nobody can finish. */}
       <span className="flex-1 min-w-0 break-words text-left leading-snug">{label}</span>

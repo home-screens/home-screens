@@ -22,19 +22,19 @@ describe('PropertyGroup', () => {
     expect(screen.getByRole('heading', { name: 'Effects', level: 4 })).toBeDefined();
   });
 
-  it('applies accent-1 underline color by default', () => {
+  it('draws the group flat, with no coloured accent underline', () => {
     render(<PropertyGroup title="A"><span /></PropertyGroup>);
     const title = screen.getByText('A');
-    expect(title.className).toContain('border-hs-group-accent-1');
+    expect(title.className).not.toContain('border-hs-group-accent');
+    expect(title.className).not.toContain('border-b');
   });
 
-  it.each([
-    [1, 'border-hs-group-accent-1'],
-    [2, 'border-hs-group-accent-2'],
-    [3, 'border-hs-group-accent-3'],
-    [4, 'border-hs-group-accent-4'],
-  ] as const)('applies accent-%s class when accent=%s', (accent, cls) => {
-    render(<PropertyGroup title="T" accent={accent}><span /></PropertyGroup>);
-    expect(screen.getByText('T').className).toContain(cls);
+  it('renders titleExtra on the title row', () => {
+    render(
+      <PropertyGroup title="T" titleExtra={<button type="button">Refresh</button>}>
+        <span />
+      </PropertyGroup>,
+    );
+    expect(screen.getByRole('button', { name: 'Refresh' })).toBeDefined();
   });
 });

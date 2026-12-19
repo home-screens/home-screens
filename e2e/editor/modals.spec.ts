@@ -85,7 +85,7 @@ test.describe('PropertyPanel empty-state pickers', () => {
 
     // With no module selected the panel shows Screen settings (which embeds the
     // schedule editor) and Background. Both accordions default open.
-    await expect(page.getByText('Select a module to edit')).toBeVisible();
+    await expect(page.getByTestId('property-panel-tab-screen')).toHaveAttribute('aria-checked', 'true');
 
     // Toggle the schedule on, then set a start time. The label reads "From"
     // (not "Start time": the plan draft was wrong), and the input is
@@ -113,7 +113,7 @@ test.describe('PropertyPanel empty-state pickers', () => {
     }));
     await page.goto('/editor');
     await expect(page.getByTestId('editor-canvas')).toBeVisible();
-    await expect(page.getByText('Select a module to edit')).toBeVisible();
+    await expect(page.getByTestId('property-panel-tab-screen')).toHaveAttribute('aria-checked', 'true');
 
     await autosaved(page, async () => {
       await page.getByRole('checkbox', { name: 'Unsplash' }).check();

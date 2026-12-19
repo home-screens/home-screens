@@ -51,7 +51,7 @@ export function ScheduleEditor({ schedule, onChange, statusTitle, wording = 'sho
 
   return (
     <div className="space-y-3">
-      <PropertyGroup title={statusTitle ?? t('scheduleEditor.statusTitle')} accent={1}>
+      <PropertyGroup title={statusTitle ?? t('scheduleEditor.statusTitle')}>
         <Toggle label={t(wording === 'opened' ? 'scheduleEditor.opened.enableLabel' : 'scheduleEditor.enableLabel')} checked={enabled} onChange={toggleEnabled} />
       </PropertyGroup>
 
@@ -66,7 +66,7 @@ export function ScheduleEditor({ schedule, onChange, statusTitle, wording = 'sho
             testIds={{ shape: 'schedule-shape', endDay: 'schedule-end-day-offset' }}
           />
 
-          <PropertyGroup title={t('scheduleEditor.behaviorTitle')} accent={4}>
+          <PropertyGroup title={t('scheduleEditor.behaviorTitle')}>
             <Toggle
               label={t(wording === 'opened' ? 'scheduleEditor.opened.invertLabel' : 'scheduleEditor.invertLabel')}
               checked={!!schedule?.invert}

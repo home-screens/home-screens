@@ -48,9 +48,9 @@ export default function AccordionSection({ title, defaultOpen = true, badge, id,
             open ? 'rotate-90' : ''
           }`}
         />
-        <span className="text-xs font-semibold text-hs-text-faint uppercase">{title}</span>
+        <span className="text-[13px] font-semibold text-hs-text-secondary group-hover:text-hs-text-primary">{title}</span>
         {badge != null && (
-          <span className="ml-auto rounded-full bg-hs-card px-2 py-0.5 text-[10px] text-hs-text-faint">{badge}</span>
+          <span className="ml-auto rounded-full bg-hs-hover px-2 py-0.5 text-[11px] text-hs-text-muted">{badge}</span>
         )}
       </button>
       <AnimatePresence initial={false}>

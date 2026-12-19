@@ -164,7 +164,7 @@ export default function ScreenSettingsSection() {
           </Notice>
         )}
 
-        <PropertyGroup title={t('fields.rotation')} accent={1}>
+        <PropertyGroup title={t('fields.rotation')}>
           <div role="radiogroup" aria-label={t('fields.rotation')} className="space-y-2 mb-3">
             {(['turn', 'opened'] as const).map((mode) => (
               <label key={mode} htmlFor={`screen-rotation-${mode}`} className="flex items-start gap-2 cursor-pointer text-sm">

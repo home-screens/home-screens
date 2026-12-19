@@ -2,44 +2,33 @@
 
 import type { ReactNode } from 'react';
 
-export type PropertyGroupAccent = 1 | 2 | 3 | 4;
-
-const ACCENT_CLASS: Record<PropertyGroupAccent, string> = {
-  1: 'border-hs-group-accent-1',
-  2: 'border-hs-group-accent-2',
-  3: 'border-hs-group-accent-3',
-  4: 'border-hs-group-accent-4',
-};
-
 interface PropertyGroupProps {
   title: string;
-  accent?: PropertyGroupAccent;
   children: ReactNode;
-  /** Optional content rendered right-aligned on the title row (e.g. a refresh
-   *  icon button), while the title itself keeps its underline/accent styling. */
+  /** Optional content rendered right-aligned on the title row. */
   titleExtra?: ReactNode;
 }
 
+/**
+ * One section of the property panel. Sections sit on the panel's own surface
+ * and are separated by a hairline, so the panel reads as one column instead
+ * of a stack of cards. Inside an accordion (a card of its own) the first
+ * hairline is dropped.
+ */
 export default function PropertyGroup({
   title,
-  accent = 1,
   children,
   titleExtra,
 }: PropertyGroupProps) {
   return (
-    <div
-      className="bg-hs-group-card-bg border border-hs-group-card-border rounded-md px-3 py-2.5 mb-2.5"
-      style={{ boxShadow: 'var(--hs-group-card-shadow)' }}
-    >
-      <div className="flex items-center justify-between gap-2">
-        <h4
-          className={`inline-block pb-[3px] mb-[7px] text-[11px] font-semibold text-hs-group-title border-b-[1.5px] ${ACCENT_CLASS[accent]}`}
-        >
+    <section className="border-t border-hs-border-subtle pt-3 mb-3 first:border-t-0 first:pt-0">
+      <div className="flex items-center justify-between gap-2 mb-2">
+        <h4 className="text-[13px] font-semibold text-hs-group-title">
           {title}
         </h4>
         {titleExtra}
       </div>
       <div>{children}</div>
-    </div>
+    </section>
   );
 }

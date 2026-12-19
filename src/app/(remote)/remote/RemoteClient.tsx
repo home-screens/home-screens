@@ -36,6 +36,7 @@ import { useHouseholdTimezone } from './household-clock';
 import UpdateAvailableBanner from './components/UpdateAvailableBanner';
 import { useUpdateNotification } from '@/hooks/useUpdateNotification';
 import BottomTabBar from './components/BottomTabBar';
+import SideTabBar from './components/SideTabBar';
 import RemoteToast from './components/RemoteToast';
 import ChoresTab from './components/ChoresTab';
 import type { PhoneChoreConfig } from '@/lib/chore-module-config';
@@ -407,10 +408,14 @@ export default function RemoteClient({ initialData }: { initialData: RemoteIniti
   return (
     <DisplayTargetContext.Provider value={targetCtx}>
       <div className="min-h-dvh bg-hs-body text-hs-text-body">
+        <div className="flex min-h-dvh">
+          {/* Wide windows get a sidebar instead of the bottom bar. */}
+          <SideTabBar activeTab={activeTab} onChange={setActiveTab} />
+          <div className="min-w-0 flex-1">
         {/* Phone-first layout, but the remote is opened on tablets and laptops
             too; without a cap the cards stretch to a 1400px ribbon. The tab bar
             stays outside so it still spans the window. */}
-        <div className="mx-auto w-full max-w-[640px]">
+        <div className="mx-auto w-full max-w-[640px] lg:max-w-[760px]">
           {reconnecting ? (
             <ConnectionBanner mode={reconnecting} />
           ) : !isConnected ? (
@@ -568,6 +573,8 @@ export default function RemoteClient({ initialData }: { initialData: RemoteIniti
               <div className="h-20" />
             </>
           ) : null}
+        </div>
+          </div>
         </div>
 
         <RemoteToast

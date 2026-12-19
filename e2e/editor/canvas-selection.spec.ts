@@ -11,7 +11,7 @@ import { openEditor } from '../helpers/editor';
  *   - the module right-click menu (layering, select behind, duplicate,
  *     hide on display, delete);
  *   - a click on the grey workspace around the frame deselects, and the
- *     property panel's "Screen settings" link does the same;
+ *     property panel's Screen tab does the same;
  *   - screen tabs: 24px "…" and hover-only "x", "Stays" and "Off" badges,
  *     Rename first in the menu.
  */
@@ -69,27 +69,28 @@ test('the module menu reaches the module behind and reorders the stack', async (
   await expect.poll(async () => (await getConfig(request)).screens[0].modules.find((m) => m.id === 'back')!.enabled).toBe(false);
 });
 
-test('Escape and a click on the grey workspace both deselect; the panel links back to screen settings', async ({ page, request }) => {
+test('Escape and a click on the grey workspace both deselect; the panel Screen tab does the same', async ({ page, request }) => {
   await putConfig(request, baseConfig({ screens: [stackedScreen()] }));
   await openEditor(page);
 
-  const empty = page.getByText('Select a module to edit');
+  const screenTab = page.getByTestId('property-panel-tab-screen');
+  const moduleTab = page.getByTestId('property-panel-tab-module');
   await page.locator('[data-module-id="front"]').click();
-  await expect(empty).toHaveCount(0);
+  await expect(moduleTab).toHaveAttribute('aria-checked', 'true');
 
   // The workspace's top-left corner is padding around the centred frame.
   const workspace = (await page.getByTestId('editor-workspace').boundingBox())!;
   await page.mouse.click(workspace.x + 6, workspace.y + 6);
-  await expect(empty).toBeVisible();
+  await expect(screenTab).toHaveAttribute('aria-checked', 'true');
 
   await page.locator('[data-module-id="front"]').click();
-  await expect(empty).toHaveCount(0);
-  await page.getByRole('button', { name: 'Screen settings' }).click();
-  await expect(empty).toBeVisible();
+  await expect(moduleTab).toHaveAttribute('aria-checked', 'true');
+  await screenTab.click();
+  await expect(screenTab).toHaveAttribute('aria-checked', 'true');
 
   await page.locator('[data-module-id="front"]').click();
   await page.keyboard.press('Escape');
-  await expect(empty).toBeVisible();
+  await expect(screenTab).toHaveAttribute('aria-checked', 'true');
 });
 
 test('screen tabs: "…" opens the menu with Rename first, badges read Stays / Off, delete shows on hover', async ({ page, request }) => {

@@ -220,7 +220,7 @@ export function VisibilityConditionsEditor({
 
   return (
     <div className="space-y-3">
-      <PropertyGroup title={statusTitle ?? t('visibilityConditions.statusTitle')} accent={1}>
+      <PropertyGroup title={statusTitle ?? t('visibilityConditions.statusTitle')}>
         <Toggle
           label={t('visibilityConditions.enableLabel')}
           checked={enabled}
@@ -234,7 +234,7 @@ export function VisibilityConditionsEditor({
 
       {enabled && visibility && (
         <>
-          <PropertyGroup title={t(statusTitle ? 'visibilityConditions.matchTitle' : 'visibilityConditions.conditionsTitle')} accent={2}>
+          <PropertyGroup title={t(statusTitle ? 'visibilityConditions.matchTitle' : 'visibilityConditions.conditionsTitle')}>
             <div className="space-y-2">
               {providedKeys.length === 0 && !searchAvailable && (
                 <p className="text-xs text-hs-warning-ink">{t('visibilityConditions.noProvidersHint')}</p>
@@ -278,7 +278,7 @@ export function VisibilityConditionsEditor({
           {/* Only a key can be missing; a tree that reads nothing but the
               clock never waits for data, so the choice would mean nothing. */}
           {referencesStateKeys(visibility.conditions) && (
-            <PropertyGroup title={t('visibilityConditions.whenUnknownTitle')} accent={3}>
+            <PropertyGroup title={t('visibilityConditions.whenUnknownTitle')}>
               <label className="flex flex-col gap-0.5">
                 <span className="text-xs text-hs-text-muted">{t('visibilityConditions.whenUnknownLabel')}</span>
                 <select

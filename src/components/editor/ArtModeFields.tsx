@@ -19,7 +19,7 @@ export default function ArtModeFields({ screenId, artMode }: { screenId: string;
   const hideDots = artMode?.hideDots ? { hideDots: true as const } : {};
 
   return (
-    <PropertyGroup title={t('screenSettings.artModeGroup')} accent={2}>
+    <PropertyGroup title={t('screenSettings.artModeGroup')}>
       <div className="space-y-2" data-testid="art-mode-fields">
         <Toggle
           label={t('screenSettings.artModeToggle')}

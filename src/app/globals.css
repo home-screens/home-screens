@@ -68,17 +68,8 @@
   /* Text on a solid meal fill. */
   --hs-on-meal:        #1b1200;
 
-  /* Property-panel subgroup card (dark) */
-  --hs-group-card-bg:      #1e2128;
-  --hs-group-card-border:  #24272f;
-  --hs-group-card-shadow:  0 1px 0 rgba(0,0,0,0.4), 0 2px 6px rgba(0,0,0,0.25);
-  --hs-group-title:        #b8bcc5;
-
-  /* Property-panel subgroup accent underlines (dark) */
-  --hs-group-accent-1: #5b7cfa; /* blue */
-  --hs-group-accent-2: #f59e0b; /* amber */
-  --hs-group-accent-3: #10b981; /* green */
-  --hs-group-accent-4: #a78bfa; /* violet */
+  /* Property-panel subgroup title (dark) */
+  --hs-group-title:        #e5e5e5;
 
   --hs-logo-wordmark:    rgba(103, 232, 249, 0.9);
 
@@ -92,28 +83,27 @@
 }
 
 [data-theme="light"] {
-  /* LIGHT: elevation-layered palette for depth and reduced glare.
-     Hierarchy (darkest → lightest): canvas → body → panel → card.
-     Total lightness spread ≈ 9 % (vs ≈ 4 % before). */
+  /* LIGHT: warm paper neutrals, no blue cast. The surfaces step up from
+     canvas to card by lightness alone, the way paper sits on a desk. */
   color-scheme: light;
-  --hs-bg-body:        #eef0f3;
-  --hs-bg-panel:       #f5f6f8;
-  --hs-bg-card:        #f9fafc;
-  --hs-bg-canvas:      #e6e8ed;
-  --hs-bg-input:       #f0f2f5;
-  --hs-bg-input-hover: #e8eaef;
-  --hs-bg-hover:       #e8ebf0;
-  --hs-bg-active:      #dce4f5;
+  --hs-bg-body:        #f4f3f0;
+  --hs-bg-panel:       #faf9f7;
+  --hs-bg-card:        #ffffff;
+  --hs-bg-canvas:      #eae8e3;
+  --hs-bg-input:       #f1f0ec;
+  --hs-bg-input-hover: #e9e7e2;
+  --hs-bg-hover:       #edece7;
+  --hs-bg-active:      #e3e1da;
 
-  --hs-border:         #cdd2db;
-  --hs-border-strong:  #c0c6d1;
-  --hs-border-subtle:  #d8dce4;
+  --hs-border:         #d8d5ce;
+  --hs-border-strong:  #c2beb5;
+  --hs-border-subtle:  #e6e3dc;
 
-  --hs-text-primary:   #0f172a;
-  --hs-text-body:      #1f2937;
-  --hs-text-secondary: #475569;
-  --hs-text-muted:     #64748b;
-  --hs-text-faint:     #94a3b8;
+  --hs-text-primary:   #171614;
+  --hs-text-body:      #2b2926;
+  --hs-text-secondary: #4d4a44;
+  --hs-text-muted:     #726e66;
+  --hs-text-faint:     #9c978d;
 
   --hs-accent:         #2563eb;
   --hs-accent-hover:   #1d4ed8;
@@ -142,17 +132,8 @@
   --hs-meal-hover:     #fde68a;
   --hs-on-meal:        #ffffff;
 
-  /* Property-panel subgroup card (light) */
-  --hs-group-card-bg:      #ffffff;
-  --hs-group-card-border:  #dde1e8;
-  --hs-group-card-shadow:  0 1px 0 rgba(15,23,42,0.04), 0 1px 2px rgba(15,23,42,0.06);
-  --hs-group-title:        #1f2937;
-
-  /* Property-panel subgroup accent underlines (light) */
-  --hs-group-accent-1: #3b62f0; /* blue */
-  --hs-group-accent-2: #b45309; /* amber */
-  --hs-group-accent-3: #047857; /* green */
-  --hs-group-accent-4: #7c3aed; /* violet */
+  /* Property-panel subgroup title (light) */
+  --hs-group-title:        #2b2926;
 
   --hs-logo-wordmark:    #0e7490;
 
@@ -226,14 +207,8 @@
   --color-hs-meal-hover: var(--hs-meal-hover);
   --color-hs-on-meal:    var(--hs-on-meal);
 
-  /* Property-panel subgroup tokens */
-  --color-hs-group-card-bg:     var(--hs-group-card-bg);
-  --color-hs-group-card-border: var(--hs-group-card-border);
-  --color-hs-group-title:       var(--hs-group-title);
-  --color-hs-group-accent-1:    var(--hs-group-accent-1);
-  --color-hs-group-accent-2:    var(--hs-group-accent-2);
-  --color-hs-group-accent-3:    var(--hs-group-accent-3);
-  --color-hs-group-accent-4:    var(--hs-group-accent-4);
+  /* Property-panel subgroup title */
+  --color-hs-group-title: var(--hs-group-title);
 }
 
 body {
@@ -334,6 +309,16 @@ body {
 /* A wrong grown-up code: the dots shake once, red, then empty. */
 @keyframes grown-up-shake { 0%, 100% { translate: 0; } 20%, 60% { translate: -14px; } 40%, 80% { translate: 14px; } }
 .grown-up-dots-wrong { animation: grown-up-shake 360ms ease-in-out; }
+
+/* The phone's add bar sits above the bottom tab bar. On a wide window the
+   tabs live in the left sidebar (SideTabBar), so the bar drops to the bottom
+   edge and centres in the space beside the sidebar. */
+@media (min-width: 1024px) {
+  .remote-add-bar {
+    bottom: 0 !important;
+    left: 14rem !important;
+  }
+}
 
 /* A list moving under a finger inside a frosted card: the card's glass rests
    until the list stops (`WALL_SCROLL_GLASS_REST_MS`). Re-blurring the card

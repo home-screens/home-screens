@@ -254,7 +254,7 @@ export default function BackgroundPicker() {
   return (
     <>
     <AccordionSection title={t('backgroundPicker.title')}>
-      <PropertyGroup title={t('photoSources.background.pictureGroup')} accent={1}>
+      <PropertyGroup title={t('photoSources.background.pictureGroup')}>
         <PictureField
           value={currentScreen.backgroundImage}
           orientation={orientation}
@@ -287,7 +287,6 @@ export default function BackgroundPicker() {
 
       <PropertyGroup
         title={t('backgroundPicker.sourcesGroup')}
-        accent={2}
         titleExtra={
           <button
             type="button"

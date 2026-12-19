@@ -133,7 +133,7 @@ export default function DisplaySwitcher() {
         aria-label={t('displaySwitcher.label')}
         title={t('displaySwitcher.title', { place: placeText([tCore('actions.settings'), t('settings.sidebar.perDisplay')]) })}
         data-testid="display-switcher"
-        className="flex items-center gap-2 rounded-md border border-hs-border-strong bg-hs-card/70 px-2.5 py-1.5 text-xs text-hs-text-body hover:bg-hs-hover transition-colors"
+        className="flex items-center gap-2 rounded-md border border-hs-border bg-hs-card px-2.5 py-1.5 text-xs text-hs-text-body transition-colors hover:border-hs-border-strong hover:bg-hs-hover"
       >
         <Monitor className="w-3.5 h-3.5 text-hs-text-faint shrink-0" />
         <div className="flex flex-col items-start leading-tight">

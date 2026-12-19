@@ -35,7 +35,7 @@ export default function BackgroundEffectsFields({ screenId, effects }: { screenI
   const signed = (value: number) => (value > 0 ? `+${value}` : `${value}`);
 
   return (
-    <PropertyGroup title={t('backgroundPicker.effectsGroup')} accent={2}>
+    <PropertyGroup title={t('backgroundPicker.effectsGroup')}>
       <div className="space-y-2">
         {slider('brightness', t('backgroundPicker.effectsBrightnessLabel'), 0, 200, percent)}
         {slider('contrast', t('backgroundPicker.effectsContrastLabel'), 0, 200, percent)}

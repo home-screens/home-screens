@@ -76,6 +76,7 @@ export default function AddBar({
 
   return (
     <div
+      className="remote-add-bar"
       style={{
         position: 'fixed',
         left: 0,

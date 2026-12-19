@@ -1,36 +1,13 @@
 'use client';
 
-import { Calendar, CircleCheck, Clock, ImageIcon, List, Server, UtensilsCrossed, type LucideIcon } from 'lucide-react';
 import { useTranslate } from '@/i18n';
-import { NoteIcon } from '@/components/notes/NoteGlyph';
+import { REMOTE_TABS } from './remote-tabs';
 import { REMOTE_LAYERS } from './remote-layers';
-
-interface Tab {
-  id: string;
-  labelKey: string;
-  icon: LucideIcon;
-}
-
-const CONTROL_TAB: Tab = { id: 'control', labelKey: 'tabs.control', icon: Server };
-const TIMERS_TAB: Tab = { id: 'timers', labelKey: 'tabs.timers', icon: Clock };
-const CHORES_TAB: Tab = { id: 'chores', labelKey: 'tabs.chores', icon: CircleCheck };
-const LISTS_TAB: Tab = { id: 'lists', labelKey: 'tabs.lists', icon: List };
-const CALENDAR_TAB: Tab = { id: 'calendar', labelKey: 'tabs.calendar', icon: Calendar };
-const NOTES_TAB: Tab = { id: 'notes', labelKey: 'tabs.notes', icon: NoteIcon };
-const MEALS_TAB: Tab = { id: 'meals', labelKey: 'tabs.meals', icon: UtensilsCrossed };
-const PHOTOS_TAB: Tab = { id: 'photos', labelKey: 'tabs.photos', icon: ImageIcon };
 
 interface BottomTabBarProps {
   activeTab: string;
   onChange: (tab: string) => void;
 }
-
-// Every tab, always. Chores/Lists/Notes/Meals/Photos used to be hidden until
-// the matching module existed, which made a fresh install look like those
-// features were not included; Lists now works from the start, and the others
-// open on a TabNotSetUp panel explaining the gap. Lists, Calendar, Notes and Meals sit together: the
-// things the family types.
-const TABS: Tab[] = [CONTROL_TAB, TIMERS_TAB, CHORES_TAB, LISTS_TAB, CALENDAR_TAB, NOTES_TAB, MEALS_TAB, PHOTOS_TAB];
 
 /** Room each tab keeps beside its word, for its padding and the gap to the next word. */
 const TAB_ROOM_PX = 8;
@@ -41,9 +18,13 @@ const TAB_ROOM_PX = 8;
  */
 const LETTER_EM = 0.53;
 
+/**
+ * The tab bar for phones and narrow windows. On a wide window the tabs live
+ * in the left sidebar (`SideTabBar`) instead, so this bar is hidden from `lg`.
+ */
 export default function BottomTabBar({ activeTab, onChange }: BottomTabBarProps) {
   const t = useTranslate('remote');
-  const tabs = TABS;
+  const tabs = REMOTE_TABS;
   const labels = tabs.map((tab) => t(tab.labelKey));
   // 12px on most phones; smaller on a narrow one, and smaller again in a
   // language whose words are long (German, Spanish, Dutch), so all eight fit
@@ -52,7 +33,7 @@ export default function BottomTabBar({ activeTab, onChange }: BottomTabBarProps)
   const fontSize = `clamp(9px, min(3.2vw, (100vw - ${tabs.length * TAB_ROOM_PX}px) / ${(letters * LETTER_EM).toFixed(2)}), 12px)`;
 
   return (
-    <nav style={{ zIndex: REMOTE_LAYERS.pageChrome }} className="fixed bottom-0 left-0 right-0 bg-hs-body/85 backdrop-blur-xl border-t border-hs-border-subtle pb-[env(safe-area-inset-bottom)]">
+    <nav style={{ zIndex: REMOTE_LAYERS.pageChrome }} className="fixed bottom-0 left-0 right-0 border-t border-hs-border-subtle bg-hs-body/85 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl lg:hidden">
       {/* Should the words still not fit (a very narrow phone, a long
           language), the row scrolls sideways rather than cutting off the
           tabs at either end. */}

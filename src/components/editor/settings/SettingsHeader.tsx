@@ -66,25 +66,24 @@ export default function SettingsHeader({
   ) : null;
 
   return (
-    <div className="flex items-center justify-between border-b border-hs-border-strong bg-hs-panel px-4 py-2.5">
-      <div className="flex items-center gap-4">
+    <header className="flex h-14 shrink-0 items-center justify-between border-b border-hs-border bg-hs-panel px-4">
+      <div className="flex min-w-0 items-center gap-3">
         <button
+          type="button"
           onClick={onBack}
-          className="flex items-center gap-1.5 text-sm text-hs-text-muted hover:text-hs-text-body transition-colors"
+          className="flex shrink-0 items-center gap-1.5 rounded-md px-2 py-1.5 text-sm text-hs-text-muted transition-colors hover:bg-hs-hover hover:text-hs-text-body"
         >
-          <ArrowLeft className="w-4 h-4" />
+          <ArrowLeft className="h-4 w-4" aria-hidden="true" />
           {t('settings.header.backToEditor')}
         </button>
-        <div className="h-6 w-px bg-hs-card" />
-        <button onClick={onBack}>
-          <HomeScreensLogo contextLabel={t('settings.header.contextLabel')} />
-        </button>
+        <div className="h-6 w-px shrink-0 bg-hs-border" aria-hidden="true" />
+        <HomeScreensLogo contextLabel={t('settings.header.contextLabel')} markOnlyWhenNarrow />
       </div>
-      <div className="flex items-center gap-2">
+      <div className="flex shrink-0 items-center gap-2">
         {statusIndicator}
         <ThemeToggle />
       </div>
-    </div>
+    </header>
   );
 }
 

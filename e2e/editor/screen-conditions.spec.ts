@@ -17,7 +17,7 @@ test('turning on screen conditions and adding one persists screen.visibility and
   }));
   await page.goto('/editor');
   await expect(page.getByTestId('editor-canvas')).toBeVisible();
-  await expect(page.getByText('Select a module to edit')).toBeVisible();
+  await expect(page.getByTestId('property-panel-tab-screen')).toHaveAttribute('aria-checked', 'true');
 
   // Both editors sit in Screen settings; the schedule one is still there,
   // under its own switch, and the conditions one reads "screen", not "module".

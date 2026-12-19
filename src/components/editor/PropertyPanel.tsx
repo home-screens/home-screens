@@ -46,7 +46,7 @@ import { useFormattingLocale, useTranslate, type TranslateFn } from '@/i18n';
 import PluginConfigRenderer from './PluginConfigRenderer';
 import ModuleErrorBoundary from '@/components/ModuleErrorBoundary';
 import PluginSettingsSections from './PluginSettingsSections';
-import { MousePointerClick, ChevronLeft, HelpCircle, Lock, Monitor, PanelRight, PanelRightClose, Sliders } from 'lucide-react';
+import { HelpCircle, Lock, Monitor, PanelRight, PanelRightClose, Sliders } from 'lucide-react';
 import AccordionSection from './AccordionSection';
 import { PANEL_SECTION_CONDITIONS } from './panel-section-reveal';
 import FontFamilyPicker from '@/components/ui/FontFamilyPicker';
@@ -175,7 +175,7 @@ function PositionSection({ mod, screenId, lock, t }: { mod: ModuleInstance; scre
           />
         </div>
       )}
-      <PropertyGroup title={t('propertyPanel.sections.position')} accent={1}>
+      <PropertyGroup title={t('propertyPanel.sections.position')}>
         <div className="grid grid-cols-2 gap-2">
           {(['x', 'y'] as const).map((key) => (
             <GeometryField
@@ -188,7 +188,7 @@ function PositionSection({ mod, screenId, lock, t }: { mod: ModuleInstance; scre
           ))}
         </div>
       </PropertyGroup>
-      <PropertyGroup title={t('propertyPanel.sections.size')} accent={2}>
+      <PropertyGroup title={t('propertyPanel.sections.size')}>
         <div className="grid grid-cols-2 gap-2">
           {(['w', 'h'] as const).map((key) => (
             <GeometryField
@@ -401,7 +401,7 @@ function StyleSection({ mod, screenId, t }: { mod: ModuleInstance; screenId: str
 
   return (
     <>
-      <PropertyGroup title={t('propertyPanel.sections.shape')} accent={1}>
+      <PropertyGroup title={t('propertyPanel.sections.shape')}>
         <div className="space-y-3">
           <Slider label={t('propertyPanel.fields.borderRadius')} value={s.borderRadius} min={0} max={50} onChange={(v) => set({ borderRadius: v })} />
           <Slider label={t('propertyPanel.fields.padding')} value={s.padding} min={0} max={64} onChange={(v) => set({ padding: v })} />
@@ -411,7 +411,7 @@ function StyleSection({ mod, screenId, t }: { mod: ModuleInstance; screenId: str
         </div>
       </PropertyGroup>
 
-      <PropertyGroup title={t('propertyPanel.sections.effects')} accent={2}>
+      <PropertyGroup title={t('propertyPanel.sections.effects')}>
         <div className="space-y-3">
           <Slider label={t('propertyPanel.fields.opacity')} value={s.opacity} min={0} max={1} step={0.05} onChange={(v) => set({ opacity: v })} />
           {!owned.has('backdropBlur') && (
@@ -422,7 +422,7 @@ function StyleSection({ mod, screenId, t }: { mod: ModuleInstance; screenId: str
       </PropertyGroup>
 
       {!(owned.has('backgroundColor') && owned.has('borderColor') && owned.has('textColor')) && (
-      <PropertyGroup title={t('fields.color')} accent={3}>
+      <PropertyGroup title={t('fields.color')}>
         <div className="space-y-3">
           {!owned.has('backgroundColor') && (
             <ColorPicker label={t('propertyPanel.fields.background')} value={s.backgroundColor} onChange={(v) => set({ backgroundColor: v })} showAlpha alphaLabel={t('propertyPanel.fields.colorAlpha')} />
@@ -437,7 +437,7 @@ function StyleSection({ mod, screenId, t }: { mod: ModuleInstance; screenId: str
       </PropertyGroup>
       )}
 
-      <PropertyGroup title={t('propertyPanel.sections.text')} accent={4}>
+      <PropertyGroup title={t('propertyPanel.sections.text')}>
         <div className="space-y-3">
           {/* The title lives in Module settings, next to the module's own
               "show my title" option, so the two can't be set to fight. */}
@@ -573,6 +573,32 @@ function PanelCollapseButton({ onCollapse, t }: { onCollapse?: () => void; t: Tr
   );
 }
 
+/**
+ * The right panel's two views: the selected screen's own settings, or the
+ * module picked on the canvas. The switch stays in one place, so the screen
+ * settings are always one click away and do not hide behind an empty canvas.
+ */
+function PanelTabs({ mode, moduleLabel, onScreen, screenLabel, modulesLabel }: {
+  mode: 'screen' | 'module';
+  moduleLabel: string | null;
+  onScreen: () => void;
+  screenLabel: string;
+  modulesLabel: string;
+}) {
+  return (
+    <div className="mb-4" data-testid="property-panel-tabs">
+      <SegmentedControl
+        value={mode}
+        onChange={(next) => { if (next === 'screen') onScreen(); }}
+        options={[
+          { value: 'screen', label: screenLabel, testId: 'property-panel-tab-screen' },
+          { value: 'module', label: moduleLabel ?? modulesLabel, disabled: moduleLabel === null, testId: 'property-panel-tab-module' },
+        ]}
+      />
+    </div>
+  );
+}
+
 function EditingDisplayRow() {
   const t = useTranslate('editor');
   const { config, selectedDisplayId } = useEditorStore();
@@ -675,13 +701,16 @@ export default function PropertyPanel({
       <div ref={panelScrollRef} className="w-72 flex-shrink-0 bg-hs-panel border-l border-hs-border-strong p-4 overflow-y-auto">
         <PanelCollapseButton onCollapse={onCollapse} t={t} />
         <EditingDisplayRow />
-        <FirstRunChecklist />
         {hasScreen && (
-          <div className="flex flex-col items-center gap-2 py-6 text-hs-text-faint mb-5">
-            <MousePointerClick size={28} strokeWidth={1.5} className="opacity-30" />
-            <p className="text-sm">{t('propertyPanel.emptyState')}</p>
-          </div>
+          <PanelTabs
+            mode="screen"
+            moduleLabel={null}
+            onScreen={() => selectModule(null)}
+            screenLabel={tCore('settingsPages.screen')}
+            modulesLabel={t('modulePalette.modulesHeading')}
+          />
         )}
+        <FirstRunChecklist />
         {hasScreen && (
           <div>
             <ScreenSettingsSection />
@@ -730,18 +759,15 @@ export default function PropertyPanel({
     <div ref={panelScrollRef} className="w-72 flex-shrink-0 bg-hs-panel border-l border-hs-border-strong p-4 overflow-y-auto">
       <PanelCollapseButton onCollapse={onCollapse} t={t} />
       <EditingDisplayRow />
+      <PanelTabs
+        mode="module"
+        moduleLabel={moduleLabel}
+        onScreen={() => selectModule(null)}
+        screenLabel={tCore('settingsPages.screen')}
+        modulesLabel={t('modulePalette.modulesHeading')}
+      />
       <div className="space-y-5">
         <div>
-          {/* The screen's own settings live behind "nothing selected"; this
-              is the way there that doesn't need an empty pixel to click. */}
-          <button
-            type="button"
-            onClick={() => selectModule(null)}
-            className="mb-2 -ml-1 flex items-center gap-0.5 rounded px-1 py-0.5 text-xs text-hs-text-muted hover:bg-hs-hover hover:text-hs-text-body"
-          >
-            <ChevronLeft className="h-3.5 w-3.5" />
-            {t('propertyPanel.screenSettingsLink')}
-          </button>
           <div className="mb-2 flex items-start gap-2">
             <h3 className="text-sm font-semibold text-hs-text-body">
               {t('propertyPanel.moduleHeading', { name: moduleLabel })}
@@ -1115,7 +1141,7 @@ export default function PropertyPanel({
         })()}
 
         <AccordionSection title={t('propertyPanel.sections.visibility')} defaultOpen={false}>
-          <PropertyGroup title={t('propertyPanel.sections.settings')} accent={3}>
+          <PropertyGroup title={t('propertyPanel.sections.settings')}>
             <Toggle
               id={`module-enabled-toggle-${selectedModule.id}`}
               label={t('propertyPanel.visibility.enabledLabel')}

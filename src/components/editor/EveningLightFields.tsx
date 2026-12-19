@@ -27,7 +27,7 @@ export default function EveningLightFields({ screenId, eveningLight }: { screenI
   const save = (next: EveningLight | undefined) => updateScreen(screenId, { eveningLight: next });
 
   return (
-    <PropertyGroup title={t('backgroundPicker.eveningGroup')} accent={3}>
+    <PropertyGroup title={t('backgroundPicker.eveningGroup')}>
       <div className="space-y-2" data-testid="evening-light-fields">
         <Toggle
           label={t('backgroundPicker.eveningToggle')}

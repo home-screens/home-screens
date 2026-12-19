@@ -78,7 +78,7 @@ async function openBackgroundPicker(page: Page, request: APIRequestContext, scre
   }));
   await page.goto('/editor');
   await expect(page.getByTestId('editor-canvas')).toBeVisible();
-  await expect(page.getByText('Select a module to edit')).toBeVisible();
+  await expect(page.getByTestId('property-panel-tab-screen')).toHaveAttribute('aria-checked', 'true');
   await page.getByTestId('background-choose').click();
   const library = page.getByRole('dialog', { name: 'Pictures & videos' });
   await expect(library).toBeVisible();

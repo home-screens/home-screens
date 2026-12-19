@@ -38,6 +38,7 @@ import { useUpdateBadgesStore } from '@/stores/update-badges-store';
 import SaveStatus from '@/components/editor/SaveStatus';
 import PhoneHandoff from '@/components/PhoneHandoff';
 import Button from '@/components/ui/Button';
+import { MonitorPlay, Puzzle, Settings } from 'lucide-react';
 import { useTranslate } from '@/i18n';
 
 export default function EditorPage() {
@@ -256,35 +257,48 @@ export default function EditorPage() {
   return (
     <DndContext sensors={sensors} autoScroll={false} onDragStart={handleDragStart} onDragEnd={handleDragEnd} onDragCancel={() => setActivePaletteType(null)}>
       <div className="h-screen flex flex-col">
-        {/* Toolbar */}
-        <div className="flex items-center gap-4 overflow-hidden border-b border-hs-border-strong bg-hs-panel px-3 py-2">
-          <div className="flex min-w-0 flex-1 items-center gap-4 overflow-hidden">
+        {/* Toolbar: display and screens on the left, save state and actions on the right. */}
+        <header className="flex h-14 shrink-0 items-center gap-3 overflow-hidden border-b border-hs-border bg-hs-panel px-4">
+          <div className="flex min-w-0 flex-1 items-center gap-3 overflow-hidden">
             <HomeScreensLogo markOnlyWhenNarrow />
-            <div className="h-8 w-px bg-hs-card" />
-            <DisplaySwitcher />
+            {/* The switcher renders nothing until displays are registered, so
+                its divider only shows when it does; otherwise two rules sit
+                side by side next to the logo. */}
+            {(config.displays?.length ?? 0) > 0 && (
+              <>
+                <div className="h-6 w-px shrink-0 bg-hs-border" aria-hidden="true" />
+                <DisplaySwitcher />
+              </>
+            )}
+            <div className="h-6 w-px shrink-0 bg-hs-border" aria-hidden="true" />
             <ScreenTabs />
           </div>
-          <div className="flex shrink-0 items-center gap-2">
+          <div className="flex shrink-0 items-center gap-1.5">
+            <SaveStatus />
+            <div className="mx-1 h-6 w-px shrink-0 bg-hs-border" aria-hidden="true" />
             <Button
-              variant="secondary"
+              variant="ghost"
               className="inline-flex items-center gap-1.5"
               title={pluginUpdates > 0 ? t('page.toolbar.pluginUpdates', { count: pluginUpdates }) : undefined}
               onClick={() => setShowPluginStore(true)}
             >
+              <Puzzle className="h-4 w-4" aria-hidden="true" />
               {t('page.toolbar.pluginsButton')}
               {pluginUpdates > 0 && <CountBadge count={pluginUpdates} />}
             </Button>
             <Button
-              variant="secondary"
+              variant="ghost"
               className="inline-flex items-center gap-1.5"
               title={hubUpdateVersion ? t('updateAvailable.message', { version: hubUpdateVersion }) : undefined}
               onClick={() => router.push('/editor/settings')}
             >
+              <Settings className="h-4 w-4" aria-hidden="true" />
               {t('page.toolbar.settingsButton')}
               {hubUpdateVersion && <CountBadge count={1} tone="warning" />}
             </Button>
             <Button
-              variant="secondary"
+              variant="primary"
+              className="ml-1 inline-flex items-center gap-1.5"
               title={t('page.toolbar.previewTitle')}
               onClick={() => {
                 if (!config) return;
@@ -304,11 +318,11 @@ export default function EditorPage() {
                 window.open(`${active ? `/display/${active.id}` : '/display'}?${params}`, '_blank');
               }}
             >
+              <MonitorPlay className="h-4 w-4" aria-hidden="true" />
               {t('page.toolbar.previewButton')}
             </Button>
-            <SaveStatus />
           </div>
-        </div>
+        </header>
 
         {/* Main area */}
         <div className="flex flex-1 overflow-hidden">

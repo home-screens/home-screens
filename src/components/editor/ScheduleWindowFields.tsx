@@ -229,14 +229,14 @@ export default function ScheduleWindowFields({
   if (grouped) {
     return (
       <>
-        <PropertyGroup title={t('scheduleEditor.repeatTitle')} accent={1}>
+        <PropertyGroup title={t('scheduleEditor.repeatTitle')}>
           {shapeSelect}
         </PropertyGroup>
-        <PropertyGroup title={t('scheduleEditor.weekPreviewTitle')} accent={2}>
+        <PropertyGroup title={t('scheduleEditor.weekPreviewTitle')}>
           {dayPresets}
           {strip}
         </PropertyGroup>
-        <PropertyGroup title={t('scheduleEditor.timeWindowTitle')} accent={3}>
+        <PropertyGroup title={t('scheduleEditor.timeWindowTitle')}>
           {times}
           {hints}
         </PropertyGroup>

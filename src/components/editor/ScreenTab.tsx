@@ -121,10 +121,10 @@ export default function ScreenTab({
         if (screen.layoutLocked) parts.push(t('canvas.lock.layoutLocked'));
         return parts.join(' · ');
       })()}
-      className={`group flex shrink-0 items-center gap-1 rounded-t-md py-1 pl-3 pr-1.5 text-sm cursor-pointer transition-colors ${
+      className={`group flex shrink-0 cursor-pointer items-center gap-1 rounded-md py-1.5 pl-3 pr-1.5 text-sm transition-colors ${
         isSelected
           ? 'bg-hs-card text-hs-text-primary'
-          : 'bg-hs-panel text-hs-text-muted hover:text-hs-text-body'
+          : 'text-hs-text-muted hover:bg-hs-hover hover:text-hs-text-body'
       }`}
       onClick={onSelect}
       onDoubleClick={onStartEditing}

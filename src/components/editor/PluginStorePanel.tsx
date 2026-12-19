@@ -545,11 +545,11 @@ function BrowseTab({
                   )}
                   {!plugin.verified && (
                     <span
-                      className="flex shrink-0 items-center gap-1 px-1.5 py-0.5 rounded bg-hs-group-accent-4/10 border border-hs-group-accent-4/20"
+                      className="flex shrink-0 items-center gap-1 rounded border border-hs-border-strong px-1.5 py-0.5 text-hs-text-muted"
                       title={t('settings.pluginStorePanel.community.tooltip')}
                     >
-                      <Users className="w-3 h-3 text-hs-group-accent-4" />
-                      <span className="text-[10px] text-hs-group-accent-4 font-medium">{t('settings.pluginStorePanel.community.label')}</span>
+                      <Users className="w-3 h-3" />
+                      <span className="text-[10px] font-medium">{t('settings.pluginStorePanel.community.label')}</span>
                     </span>
                   )}
                   {isBeta && <StatusPill tone="info" size="sm">{t('settings.pluginStorePanel.beta.badge')}</StatusPill>}

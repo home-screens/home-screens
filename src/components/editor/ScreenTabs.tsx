@@ -213,7 +213,7 @@ export default function ScreenTabs() {
           <button
             ref={addBtnRef}
             aria-label={t('screenTabs.addScreenAriaLabel')}
-            className="flex items-center gap-0.5 rounded-md bg-hs-card px-2 py-1 text-xs font-medium text-hs-text-body transition-colors hover:bg-hs-hover"
+            className="flex items-center gap-0.5 rounded-md px-2 py-1.5 text-hs-text-muted transition-colors hover:bg-hs-hover hover:text-hs-text-body"
             onClick={() => {
               if (addMenuPos) {
                 setAddMenuPos(null);

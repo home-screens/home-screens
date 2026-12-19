@@ -26,7 +26,7 @@ export default function BackgroundShadeFields({ screenId, shade }: { screenId: s
   const updateShade = (updates: Partial<BackgroundShade>) => updateScreenShade(screenId, updates);
 
   return (
-      <PropertyGroup title={t('backgroundPicker.shadeGroup')} accent={1}>
+      <PropertyGroup title={t('backgroundPicker.shadeGroup')}>
         <Toggle
           label={t('backgroundPicker.shadeEnable')}
           checked={shadeEnabled}

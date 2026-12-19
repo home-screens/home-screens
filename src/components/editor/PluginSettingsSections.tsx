@@ -34,13 +34,13 @@ export default function PluginSettingsSections({ manifest }: { manifest: PluginM
       {auth && (
         <AccordionSection title={t('propertyPanel.sections.connection')} defaultOpen>
           {authSecretKeys.length > 0 && (
-            <PropertyGroup title={t('propertyPanel.sections.connectionSetup')} accent={2}>
+            <PropertyGroup title={t('propertyPanel.sections.connectionSetup')}>
               <div className="space-y-3">
                 <PluginSecretsSection pluginId={manifest.id} secrets={declaredSecrets} keyFilter={authSecretKeys} />
               </div>
             </PropertyGroup>
           )}
-          <PropertyGroup title={t('propertyPanel.sections.settings')} accent={1}>
+          <PropertyGroup title={t('propertyPanel.sections.settings')}>
             <PluginAuthSection pluginId={manifest.id} auth={auth} />
           </PropertyGroup>
         </AccordionSection>
@@ -48,7 +48,7 @@ export default function PluginSettingsSections({ manifest }: { manifest: PluginM
 
       {otherKeys.length > 0 && (
         <AccordionSection title={t('propertyPanel.sections.secrets')} defaultOpen={false}>
-          <PropertyGroup title={t('propertyPanel.sections.credentials')} accent={2}>
+          <PropertyGroup title={t('propertyPanel.sections.credentials')}>
             <div className="space-y-3">
               <PluginSecretsSection pluginId={manifest.id} secrets={declaredSecrets} keyFilter={otherKeys} />
             </div>
