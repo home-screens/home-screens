@@ -64,7 +64,9 @@ export default function DisplayNotFound({ displayId }: DisplayNotFoundProps) {
     navigatingRef.current = true;
     // Navigate to the bare /display entry point so the server-side
     // redirect picks the current default (main or first registered).
-    window.location.href = '/display';
+    // `replace`, so the wall keeps no history for a sideways swipe to go
+    // back through.
+    window.location.replace('/display');
   };
 
   useEffect(() => {

@@ -66,13 +66,15 @@ async function serve(config: ScreenConfiguration) {
 describe('useLiveConfig and the display registry', () => {
   const original = window.location;
   let reload: ReturnType<typeof vi.fn<() => void>>;
-  let location: { href: string; reload: () => void };
+  let replace: ReturnType<typeof vi.fn<(url: string) => void>>;
+  let location: { href: string; reload: () => void; replace: (url: string) => void };
 
   beforeEach(() => {
     vi.useFakeTimers();
     fetched.length = 0;
     reload = vi.fn<() => void>();
-    location = { href: '', reload };
+    replace = vi.fn<(url: string) => void>();
+    location = { href: '', reload, replace };
     // jsdom cannot leave the page, so the location only records what was asked.
     Object.defineProperty(window, 'location', { configurable: true, value: location });
   });
@@ -93,7 +95,7 @@ describe('useLiveConfig and the display registry', () => {
     await serve(withDisplays());
     expect(configReads().at(-1)).toBe('/api/config?display=__default__');
     expect(reload).toHaveBeenCalledTimes(1);
-    expect(location.href).toBe('');
+    expect(replace).not.toHaveBeenCalled();
 
     // Another change before the page has gone does not reload it twice.
     await serve({ ...withDisplays(), screens: [] });
@@ -108,7 +110,7 @@ describe('useLiveConfig and the display registry', () => {
     await serve(withDisplays());
     expect(configReads().at(-1)).toBe('/api/config?display=main');
     expect(reload).not.toHaveBeenCalled();
-    expect(location.href).toBe('');
+    expect(replace).not.toHaveBeenCalled();
   });
 
   it('sends a named wall back to /display once the home has no displays again', async () => {
@@ -117,7 +119,10 @@ describe('useLiveConfig and the display registry', () => {
     );
 
     await serve(singleDisplay());
-    expect(location.href).toBe('/display');
+    // Replaced, not pushed: the wall must keep no history to swipe back through.
+    expect(replace).toHaveBeenCalledTimes(1);
+    expect(replace).toHaveBeenCalledWith('/display');
+    expect(location.href).toBe('');
     expect(reload).not.toHaveBeenCalled();
   });
 });

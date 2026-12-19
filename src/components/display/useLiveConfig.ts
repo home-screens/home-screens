@@ -233,9 +233,10 @@ export function useLiveConfig({
               // the server-side redirect land us on whichever display is
               // now the default. The guard prevents a navigation loop if
               // the navigation itself somehow fires the fetch again before
-              // the page unmounts.
+              // the page unmounts. `replace`, so the wall keeps no history
+              // for a sideways swipe to go back through.
               displayReloadingRef.current = true;
-              window.location.href = '/display';
+              window.location.replace('/display');
               return true;
             }
           }

@@ -638,13 +638,19 @@ export default function ScreenRotator({ screens: initialScreens, settings: initi
     onSwipeRight: () => { if (opened) { returnFromOpened(); return; } navigate('prev'); },
   });
 
-  // Chromium only honours overscroll-behavior at the document root (html/
-  // body): on an inner div it cannot suppress the edge-swipe history
-  // gesture that would navigate the kiosk away from /display. Set it
-  // imperatively so only display surfaces opt out (globals.css is shared
-  // with the editor and /remote).
+  // Both are set imperatively so only display surfaces opt out (globals.css
+  // is shared with the editor and /remote).
   //
-  // touch-action: pan-y is what keeps flick navigation alive on a real
+  // overscroll-behavior: none stops the page's own edge effects. It does not
+  // stop Chromium's sideways swipe that goes back in history: seen on a Pi
+  // (Chromium 156), a swipe still went back with it set at the root.
+  // touch-action: pan-y is what stops that gesture, so a swipe that starts
+  // on a `data-swipe-ignore` surface (touch-action: auto, below) can still
+  // go back. The wall is kept safe there by never having history: it leaves
+  // a page with `location.replace` (useLiveConfig, DisplayNotFound), and
+  // anything new that sends the wall to another address must do the same.
+  //
+  // touch-action: pan-y is also what keeps flick navigation alive on a real
   // touchscreen: with a permissive touch-action (auto/manipulation), Chromium
   // claims a horizontal touch pan as a scroll gesture (at the viewport even
   // though /display has nothing to scroll, and at any vertically-scrollable
