@@ -732,7 +732,6 @@
         "verifyCredentialsPart3": ".",
         "signInHelp": "Entre para ver seus calendários automaticamente. Requer um cliente OAuth do Google do tipo \"TVs and Limited Input devices\" no Cloud Console.",
         "copyCode": "Copiar código",
-        "googleOnly": "Somente Google",
         "pausedExplanation": "O Google não está conectado agora, então estes calendários pararam de atualizar. Entre novamente acima para trazê-los de volta.",
         "goneExplanation": "O Google não mostra mais estes calendários. Talvez tenham sido apagados ou deixado de ser compartilhados com você. Remova-os abaixo.",
         "stillUsedByPhotos": "Desconectado neste hub. A importação do Google Fotos ainda usa o mesmo login do Google, então sua conta do Google continua mostrando o Home Screens até você desconectar o Google Fotos também.",
@@ -788,7 +787,8 @@
         "help": "Mostrar os feriados nos módulos de calendário. Dados do Nager.Date."
       },
       "shared": {
-        "daysAheadLabel": "Dias à frente"
+        "daysAheadLabel": "Dias à frente",
+        "hideDeclinedHint": "As agendas do Google e do iCloud sabem quais eventos são seus. Para um feed iCal / ICS, adicione seu e-mail ao feed."
       },
       "health": {
         "heading": "Status das fontes",
@@ -6206,6 +6206,8 @@
       "checkUnavailable": "Não deu para verificar o link agora",
       "homeNetwork": "Rede doméstica",
       "homeNetworkHint": "Permite que o display leia uma agenda de um aparelho da sua rede doméstica, como um servidor de agenda próprio.",
+      "myEmailPlaceholder": "Seu e-mail nesta agenda (opcional)",
+      "myEmailHint": "Usado por \"Ocultar eventos recusados\": os eventos que este endereço recusou não aparecem.",
       "removeFeed": "Remover {name}",
       "removeConfirmMessage": "Os eventos deixam de aparecer. Você pode adicionar o link de novo quando quiser.",
       "removeConfirmButton": "Remover calendário"
@@ -6621,6 +6623,7 @@
     "icloud": {
       "albumLink": "Link do álbum",
       "albumHelp": "No seu iPhone, abra o álbum, ative \"Site público\" e cole o link aqui. Se o álbum passou por um upgrade no iOS 27, o link antigo deixa de receber fotos novas, então cole o novo.",
+      "nothingNewSince": "Nada foi adicionado a este álbum desde {date}. Se ele passou por um upgrade no iOS 27, cole o novo link.",
       "noItemsFound": "Nada encontrado ainda. Verifique o link e confira se o \"Site público\" do álbum está ativado.",
       "photoLinkDetected": "Este é um link de fotos, não um link de Álbum Compartilhado. Links de fotos param de funcionar depois de mais ou menos um mês, então salvamos cópias na sua biblioteca e mostramos elas.",
       "photoLinkAction": "Salvar na biblioteca",

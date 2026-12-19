@@ -8770,7 +8770,7 @@
             "kind": "boolean",
             "text": "boolean"
           },
-          "description": "Google only: skip events the signed-in account declined"
+          "description": "Skip events you said no to. Google and iCloud calendars know who you are; a calendar link needs your email on it (see `ICalSource.myEmail`)"
         },
         {
           "name": "eventEntry",
@@ -8853,6 +8853,15 @@
             "text": "boolean"
           },
           "description": "Let the hub fetch this feed from an address on the home network, for a self-hosted calendar server"
+        },
+        {
+          "name": "myEmail",
+          "optional": true,
+          "type": {
+            "kind": "string",
+            "text": "string"
+          },
+          "description": "Your own email address on this calendar. While **Hide events you declined** is on, events this address said no to are left out. Absent means nothing is hidden from this feed"
         }
       ]
     },

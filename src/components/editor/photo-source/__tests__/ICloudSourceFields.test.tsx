@@ -35,8 +35,21 @@ function jsonResponse(body: unknown, status = 200) {
   return new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } });
 }
 
+/** Answers the list from `lists` in turn, and the album's age from `lastAdded`. */
+function answerAlbum(lists: Response[], lastAdded: string | null = null) {
+  editorFetch.mockImplementation(async (url: string) => (
+    String(url).includes('info=lastAdded') ? jsonResponse({ lastAdded }) : lists.shift() ?? jsonResponse([])
+  ));
+}
+
+/** How many times the album's list was asked for. */
+const listCalls = () => editorFetch.mock.calls.filter(([url]) => !String(url).includes('info=')).length;
+
+const ONE_PHOTO = () => jsonResponse([{ url: 'data:image/gif;base64,AAA', type: 'image' }]);
+
 beforeEach(() => {
   vi.useFakeTimers();
+  vi.setSystemTime(new Date('2026-12-19T12:00:00Z'));
   editorFetch.mockReset();
   displayCache.clear();
 });
@@ -86,17 +99,16 @@ describe('ICloudSourceFields wrong-link bridge', () => {
   });
 
   it('does not blame the link when the hub could not read the album, and offers another try', async () => {
-    editorFetch.mockResolvedValueOnce(jsonResponse({ error: 'Failed to load photos' }, 500));
+    answerAlbum([jsonResponse({ error: 'Failed to load photos' }, 500), ONE_PHOTO()]);
 
     const { view } = renderSection(ALBUM_LINK);
     await act(async () => { await vi.advanceTimersByTimeAsync(0); });
     expect(view.getByTestId('icloud-no-answer').textContent).toContain("iCloud didn't answer just now. Your link may be fine.");
     expect(view.queryByText(/Check the link/)).toBeNull();
 
-    editorFetch.mockResolvedValueOnce(jsonResponse([{ url: 'data:image/gif;base64,AAA', type: 'image' }]));
     await act(async () => { fireEvent.click(view.getByText('Try again')); });
     await act(async () => { await vi.advanceTimersByTimeAsync(0); });
-    expect(editorFetch).toHaveBeenCalledTimes(2);
+    expect(listCalls()).toBe(2);
     expect(view.queryByTestId('icloud-no-answer')).toBeNull();
     expect(view.getByText('Link looks good')).toBeTruthy();
   });
@@ -110,18 +122,44 @@ describe('ICloudSourceFields wrong-link bridge', () => {
   });
 
   it('does not show the last album\'s photos beside a read that failed', async () => {
-    editorFetch.mockResolvedValueOnce(jsonResponse([{ url: 'data:image/gif;base64,AAA', type: 'image' }]));
+    answerAlbum([ONE_PHOTO(), jsonResponse({ error: 'Failed to load photos' }, 500)], '2026-01-05T10:00:00Z');
     const set = vi.fn();
     const view = render(<ICloudSourceFields source={{ kind: 'icloud', albumUrl: ALBUM_LINK }} onChange={set} />, { wrapper: Wrapper });
     await act(async () => { await vi.advanceTimersByTimeAsync(0); });
     expect(view.container.querySelectorAll('img')).toHaveLength(1);
+    expect(view.getByTestId('icloud-quiet-album')).toBeTruthy();
 
-    editorFetch.mockResolvedValueOnce(jsonResponse({ error: 'Failed to load photos' }, 500));
     view.rerender(<ICloudSourceFields source={{ kind: 'icloud', albumUrl: 'https://www.icloud.com/sharedalbum/#B0aG5oqs3qGhrh' }} onChange={set} />);
     await act(async () => { await vi.advanceTimersByTimeAsync(0); });
     expect(view.getByTestId('icloud-no-answer')).toBeTruthy();
     expect(view.container.querySelectorAll('img')).toHaveLength(0);
     expect(view.queryByText('Link looks good')).toBeNull();
+    expect(view.queryByTestId('icloud-quiet-album')).toBeNull();
+  });
+
+  it('says when an album has had nothing new for months, with what to do if it was upgraded', async () => {
+    answerAlbum([ONE_PHOTO()], '2026-08-24T18:00:14Z');
+
+    const { view } = renderSection(ALBUM_LINK);
+    await act(async () => { await vi.advanceTimersByTimeAsync(0); });
+
+    expect(view.getByTestId('icloud-quiet-album').textContent)
+      .toBe('Nothing has been added to this album since August 24, 2026. If it was upgraded on iOS 27, paste its new link.');
+  });
+
+  it('says nothing about an album that got a photo lately, or whose dates are not known', async () => {
+    answerAlbum([ONE_PHOTO()], '2026-11-30T09:00:00Z');
+    const recent = renderSection(ALBUM_LINK);
+    await act(async () => { await vi.advanceTimersByTimeAsync(0); });
+    expect(recent.view.getByText('Link looks good')).toBeTruthy();
+    expect(recent.view.queryByTestId('icloud-quiet-album')).toBeNull();
+    cleanup();
+    displayCache.clear();
+
+    answerAlbum([ONE_PHOTO()], null);
+    const unknown = renderSection(ALBUM_LINK);
+    await act(async () => { await vi.advanceTimersByTimeAsync(0); });
+    expect(unknown.view.queryByTestId('icloud-quiet-album')).toBeNull();
   });
 
   it('offers Save to library instead of silence for a pasted photo link', () => {

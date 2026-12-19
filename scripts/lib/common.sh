@@ -328,9 +328,9 @@ SYSTEM_PACKAGE_HOLDS=""
 # The kiosk browser invocation is emitted or executed from three places: the
 # display-only launcher (kiosk-launcher-display.sh), the hub launcher
 # (kiosk-launcher-hub.sh, installed by setup-system) and start-display.sh.
-# They drift: --remote-debugging-port
-# went missing from the display-only launcher, and that is the flag letting a
-# deploy reload the page over CDP instead of killing and relaunching Chromium.
+# They drift: --remote-debugging-port, the flag that lets the wall's page be
+# inspected from the Pi when troubleshooting, went missing from the
+# display-only launcher.
 #
 # Two lists, because one difference between the copies is legitimate rather than
 # drift. CHROMIUM_KIOSK_FLAGS are safe anywhere, including a developer machine.

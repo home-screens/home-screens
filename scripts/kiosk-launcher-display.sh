@@ -228,8 +228,8 @@ if [ -f "${LABWC_RC}" ] && grep -q 'ToggleFullscreen' "${LABWC_RC}"; then
 fi
 
 # Flag list must stay in step with the hub launcher in upgrade.sh and with
-# start-display.sh. --remote-debugging-port is what lets a deploy reload the
-# page over CDP instead of killing and relaunching the browser.
+# start-display.sh. --remote-debugging-port lets the wall's page be inspected
+# from the Pi itself when troubleshooting; it answers on the Pi only.
 exec chromium \
   --app="${TARGET_URL}" \
   --noerrdialogs \

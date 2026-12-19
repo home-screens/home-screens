@@ -212,3 +212,35 @@ describe('MetOfficeProvider', () => {
     expect(out[0].precipProbability).toBe(55);
   });
 });
+
+describe('MetOfficeProvider: a day with a temperature missing', () => {
+  let spy: ReturnType<typeof vi.spyOn>;
+
+  beforeEach(() => {
+    clearCaches();
+    vi.useFakeTimers({ now: NOW, toFake: ['Date'] });
+  });
+
+  afterEach(() => {
+    spy?.mockRestore();
+    vi.useRealTimers();
+  });
+
+  it('reuses the half it has, and leaves out a day with neither in place of showing 0°', async () => {
+    spy = mockMet({
+      daily: [
+        { time: '2026-04-18T00:00:00Z', nightMinScreenTemperature: 4, nightSignificantWeatherCode: 2 },
+        { time: '2026-04-19T00:00:00Z', daySignificantWeatherCode: 7 },
+        { time: '2026-04-20T00:00:00Z', dayMaxScreenTemperature: 15, nightMinScreenTemperature: 6, daySignificantWeatherCode: 1 },
+      ],
+      hourly: [],
+    });
+
+    const out = await new MetOfficeProvider('key').getForecast(51.5, -0.12, 'metric');
+
+    expect(out.map((day) => [day.date, day.high, day.low])).toEqual([
+      ['2026-04-18', 4, 4],
+      ['2026-04-20', 15, 6],
+    ]);
+  });
+});

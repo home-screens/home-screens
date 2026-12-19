@@ -1,4 +1,4 @@
-import { fetchSharedStreamsAlbumForImport, findSharedStreamsItem, listSharedStreamsAlbum } from './icloud-album';
+import { fetchSharedStreamsAlbumForImport, findSharedStreamsItem, listSharedStreamsAlbum, sharedStreamsLastAdded } from './icloud-album';
 import { fetchCloudKitAlbumForImport, findCloudKitItem, listCloudKitAlbum } from './icloud-link';
 import { parseICloudAlbumToken, parseICloudSharedAlbumUrl } from './icloud-parse';
 import { createPictureBytesCache } from './picture-proxy';
@@ -24,6 +24,18 @@ export async function listICloudAlbum(albumUrlOrToken: string): Promise<ICloudAl
 
   const legacyToken = parseICloudAlbumToken(albumUrlOrToken);
   return legacyToken ? (await listSharedStreamsAlbum(legacyToken)) ?? [] : [];
+}
+
+/**
+ * When an old-style album link (icloud.com/sharedalbum) last had something
+ * put in it, as an ISO instant; null when that is not known. Always null for
+ * a new-style link: only an old link can be left behind by an album upgrade.
+ */
+export async function icloudOldLinkLastAdded(albumUrlOrToken: string): Promise<string | null> {
+  if (parseICloudSharedAlbumUrl(albumUrlOrToken)) return null;
+  const legacyToken = parseICloudAlbumToken(albumUrlOrToken);
+  const at = legacyToken ? await sharedStreamsLastAdded(legacyToken) : null;
+  return at === null ? null : new Date(at).toISOString();
 }
 
 /** One item of an album by its guid, with its current links, or null when

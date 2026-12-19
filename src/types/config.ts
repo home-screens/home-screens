@@ -855,6 +855,11 @@ export interface ICalSource {
    * Let the hub fetch this calendar from a home-network address (self-hosted calendar servers).
    */
   homeNetwork?: boolean;
+  /**
+   * Your own email address on this calendar. While **Hide events you declined** is on, events this
+   * address said no to are left out. Absent means nothing is hidden from this feed
+   */
+  myEmail?: string;
 }
 
 export interface ICloudSource {
@@ -977,9 +982,8 @@ export interface CalendarSettings {
    */
   holidayCountry?: string;
   /**
-   * Google only: skip events the signed-in account declined
-   *
-   * Google only: skip events the signed-in account declined
+   * Skip events you said no to. Google and iCloud calendars know who you are; a calendar link
+   * needs your email on it (see `ICalSource.myEmail`)
    */
   hideDeclined?: boolean;
   /**

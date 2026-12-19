@@ -26,6 +26,31 @@ function paramValue(v: unknown): string {
   return '';
 }
 
+/**
+ * An address as an ATTENDEE line names it, ready to compare: lower case,
+ * without `mailto:`. Empty for anything that is not an email address.
+ */
+export function attendeeAddress(value: string): string {
+  const address = value.trim().toLowerCase().replace(/^mailto:/, '');
+  return address.includes('@') ? address : '';
+}
+
+/**
+ * Whether one of `addresses` (as `attendeeAddress` writes them) answered no
+ * to this event. Apple names an invited person by a `urn:uuid:` and puts
+ * their address in the EMAIL parameter, so both places are read.
+ */
+function declinedByAny(vevent: VEvent, addresses: ReadonlySet<string>): boolean {
+  const attendees = vevent.attendee ? (Array.isArray(vevent.attendee) ? vevent.attendee : [vevent.attendee]) : [];
+  return attendees.some((attendee) => {
+    if (typeof attendee === 'string' || !attendee.params) return false;
+    if (String(attendee.params.PARTSTAT ?? '').toUpperCase() !== 'DECLINED') return false;
+    const email = (attendee.params as { EMAIL?: unknown }).EMAIL;
+    return addresses.has(attendeeAddress(paramValue(attendee)))
+      || (typeof email === 'string' && addresses.has(attendeeAddress(email)));
+  });
+}
+
 /** The slice of a source the ICS parser needs to label events (shared with the CalDAV path). */
 export interface EventSourceMeta {
   id: string;
@@ -45,6 +70,11 @@ export interface EventSourceMeta {
  * date-times. Without it node-ical resolves those against whatever zone the hub
  * process runs in, which puts every event of such a feed at the wrong instant
  * whenever the two differ.
+ *
+ * `declinedBy` holds the household's own addresses on this calendar (see
+ * `attendeeAddress`): an event one of them answered no to is left out. A
+ * changed day of a series carries its own answers, so saying no to one day
+ * hides that day only.
  */
 export function parseICSEvents(
   icsText: string,
@@ -52,7 +82,9 @@ export function parseICSEvents(
   from: Date,
   to: Date,
   timezone?: string,
+  declinedBy?: ReadonlySet<string>,
 ): CalendarEvent[] {
+  const hidden = (vevent: VEvent) => !!declinedBy?.size && declinedByAny(vevent, declinedBy);
   const { text, replacements, anchored } = normalizeIcsTimezones(icsText, { floatingZone: timezone });
   if (replacements.size) {
     const summary = [...replacements].map(([tzid, zone]) => `${tzid} -> ${zone ?? 'local time'}`).join(', ');
@@ -90,13 +122,14 @@ export function parseICSEvents(
 
       for (const instance of instances) {
         if (onlyMonth && !instance.isOverride && wallDate(instance.start, vevent).slice(5, 7) !== onlyMonth) continue;
+        if (hidden(instance.event)) continue;
         const [start, end, isAllDay] = changedDayOwnBounds(instance) ?? [instance.start, instance.end, instance.isFullDay];
         const ev = instanceToCalendarEvent(instance.event, start, end, isAllDay, source);
         if (ev) events.push(ev);
       }
     } else {
       // Non-recurring event: check if it overlaps the time window
-      if (!vevent.start) continue;
+      if (!vevent.start || hidden(vevent)) continue;
 
       const isAllDay = vevent.datetype === 'date';
       const evStart = vevent.start;
@@ -227,6 +260,12 @@ async function downloadFeed(source: ICalSource, validators?: FeedValidators): Pr
   return { kind: 'body', text: icsText, etag: result.responseHeaders.get('etag'), lastModified: result.responseHeaders.get('last-modified') };
 }
 
+/** The address whose "no" hides an event of this feed; empty when the feed has none. */
+function declinedAddresses(source: ICalSource): ReadonlySet<string> {
+  const address = attendeeAddress(source.myEmail ?? '');
+  return new Set(address ? [address] : []);
+}
+
 function failedOutcome(
   source: ICalSource,
   error: string,
@@ -244,9 +283,9 @@ function okOutcome(source: ICalSource, events: CalendarEvent[]): SourceOutcome {
  * Parse a downloaded feed, turning a malformed one into a failing outcome
  * (logged) rather than a rejection.
  */
-function parseFeed(text: string, source: ICalSource, from: Date, to: Date, timezone?: string): SourceOutcome {
+function parseFeed(text: string, source: ICalSource, from: Date, to: Date, timezone?: string, hideDeclined = false): SourceOutcome {
   try {
-    return okOutcome(source, parseICSEvents(text, source, from, to, timezone));
+    return okOutcome(source, parseICSEvents(text, source, from, to, timezone, hideDeclined ? declinedAddresses(source) : undefined));
   } catch (err) {
     log.warn(`Parse failed for source "${source.name}" (${source.id})`, err);
     return failedOutcome(source, "The link didn't return a readable calendar", 'linkUnreadable');
@@ -311,9 +350,10 @@ export function clearICalFeedCache(): void {
   feedInflight.clear();
 }
 
-/** Everything the cached events depend on: where they come from, how they are labelled, and the zone they were read in. */
-function feedCacheKey(source: ICalSource, timezone: string | undefined): string {
-  return [source.url, source.homeNetwork === true, source.id, source.name, source.color, timezone ?? ''].join('\n');
+/** Everything the cached events depend on: where they come from, how they are labelled, the zone they were read in, and whose declined events are left out. */
+function feedCacheKey(source: ICalSource, timezone: string | undefined, hideDeclined: boolean): string {
+  const declinedBy = hideDeclined ? [...declinedAddresses(source)].join(',') : '';
+  return [source.url, source.homeNetwork === true, source.id, source.name, source.color, timezone ?? '', declinedBy].join('\n');
 }
 
 function coversWindow(entry: FeedCacheEntry, from: Date, to: Date): boolean {
@@ -333,9 +373,10 @@ async function fetchCachedICalSource(
   source: ICalSource,
   from: Date,
   to: Date,
-  timezone?: string,
+  timezone: string | undefined,
+  hideDeclined: boolean,
 ): Promise<SourceOutcome> {
-  const key = feedCacheKey(source, timezone);
+  const key = feedCacheKey(source, timezone, hideDeclined);
   for (;;) {
     const entry = feedCache.get(key);
     if (entry && Date.now() - entry.checkedAt < FEED_FRESH_MS && coversWindow(entry, from, to)) {
@@ -349,7 +390,7 @@ async function fetchCachedICalSource(
     const outcome = await pending;
     if (!outcome.results.some((r) => r.ok)) return { events: [], results: outcome.results };
   }
-  const run = refreshFeed(key, source, from, to, timezone).finally(() => feedInflight.delete(key));
+  const run = refreshFeed(key, source, from, to, timezone, hideDeclined).finally(() => feedInflight.delete(key));
   feedInflight.set(key, run);
   return run;
 }
@@ -360,6 +401,7 @@ async function refreshFeed(
   from: Date,
   to: Date,
   timezone: string | undefined,
+  hideDeclined: boolean,
 ): Promise<SourceOutcome> {
   const previous = feedCache.get(key);
   // A 304 only helps when the kept events cover this window; otherwise the
@@ -390,7 +432,7 @@ async function refreshFeed(
   const widen = widenedTo - widenedFrom <= CALENDAR_MAX_WINDOW_MS;
   const expandFrom = widen ? new Date(widenedFrom) : from;
   const expandTo = widen ? new Date(widenedTo) : to;
-  const parsed = parseFeed(download.text, source, expandFrom, expandTo, timezone);
+  const parsed = parseFeed(download.text, source, expandFrom, expandTo, timezone, hideDeclined);
   if (!parsed.results[0]?.ok) return parsed;
   const entry: FeedCacheEntry = {
     checkedAt: now,
@@ -424,6 +466,7 @@ export async function fetchICalEvents(
   timeMin: string,
   timeMax: string,
   timezone?: string,
+  hideDeclined = false,
 ): Promise<{ events: CalendarEvent[]; results: SourceFetchResult[] }> {
   const from = new Date(timeMin);
   const to = new Date(timeMax);
@@ -431,7 +474,7 @@ export async function fetchICalEvents(
   dropIdleFeeds(Date.now());
   const { events, results } = await settleSourceFetches(
     sources,
-    (source) => fetchCachedICalSource(source, from, to, timezone),
+    (source) => fetchCachedICalSource(source, from, to, timezone, hideDeclined),
     (source, reason) => {
       // Unexpected rejections (e.g. fetchWithTimeout network errors)
       log.warn('Source fetch rejected', reason);

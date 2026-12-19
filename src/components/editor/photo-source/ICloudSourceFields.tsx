@@ -7,13 +7,27 @@ import { detectICloudSource } from '@/lib/icloud-parse';
 import { ICloudLinkImportBridge, ICLOUD_IMPORT_FOLDER } from '@/components/editor/config-sections/ICloudLinkImportBridge';
 import { PHOTO_SOURCE_MEDIA_PATH, photoSourceParams } from '@/lib/photo-source';
 import type { MediaListItem, PhotoSource, SlideshowMediaTypes } from '@/types/config';
-import { useTranslate } from '@/i18n';
+import { useTranslate, useFormattingLocale } from '@/i18n';
+import { formatDateInTZ } from '@/lib/timezone';
+import { useEditorHouseholdTimezone } from '@/components/editor/useEditorHouseholdClock';
 import FieldHint from '@/components/ui/FieldHint';
 
 type ICloudSource = Extract<PhotoSource, { kind: 'icloud' }>;
 
 /** How long "Checking the album…" stands before it says a big album takes a while. */
 const SLOW_CHECK_MS = 8_000;
+
+/**
+ * How long an old-style link may go with nothing new before the note about
+ * upgraded albums shows. Long, because plenty of albums are simply finished.
+ */
+const QUIET_ALBUM_MS = 90 * 24 * 60 * 60 * 1000;
+
+/** The day an album last got something, when that is long enough ago to say so. */
+function quietSince(lastAdded: string | null | undefined, now: number): Date | null {
+  const at = lastAdded ? Date.parse(lastAdded) : NaN;
+  return Number.isFinite(at) && now - at > QUIET_ALBUM_MS ? new Date(at) : null;
+}
 
 interface Props {
   source: ICloudSource;
@@ -67,6 +81,18 @@ export function ICloudSourceFields({ source, mediaTypes = 'photos', onChange }: 
   // What the last read that worked found. A failed read keeps the answer
   // before it, which may be another link's, so it is not shown beside one.
   const answered = previewData !== null && !noAnswer;
+
+  // An album upgraded on iOS 27 leaves its old link showing the old photos
+  // for good, with no error. Asked only once the album has read, so it is
+  // answered from the copy the hub already keeps.
+  const formattingLocale = useFormattingLocale();
+  const timezone = useEditorHouseholdTimezone();
+  const lastAddedUrl = previewUrl && answered && previewImages.length > 0
+    ? `${PHOTO_SOURCE_MEDIA_PATH}?${photoSourceParams(source)}&info=lastAdded`
+    : null;
+  const { data: albumAge } = useEditorData<{ lastAdded: string | null }>(lastAddedUrl, null);
+  const [quiet, setQuiet] = useState<Date | null>(null);
+  useEffect(() => { setQuiet(lastAddedUrl ? quietSince(albumAge?.lastAdded, Date.now()) : null); }, [albumAge, lastAddedUrl]);
 
   return (
     <div className="space-y-2">
@@ -144,6 +170,12 @@ export function ICloudSourceFields({ source, mediaTypes = 'photos', onChange }: 
             {t('photoSources.icloud.noItemsFound')}
           </p>
         )
+      )}
+
+      {linkKind === 'album' && answered && previewImages.length > 0 && quiet && (
+        <FieldHint data-testid="icloud-quiet-album">
+          {t('photoSources.icloud.nothingNewSince', { date: formatDateInTZ(quiet, timezone, { dateStyle: 'long' }, formattingLocale) })}
+        </FieldHint>
       )}
 
       {mediaTypes !== 'photos' && (

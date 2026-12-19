@@ -17,6 +17,7 @@ import {
   findSharedStreamsItem,
   getICloudBaseUrl,
   listSharedStreamsAlbum,
+  sharedStreamsLastAdded,
 } from '@/lib/icloud-album';
 import { parseICloudAlbumToken } from '@/lib/icloud-parse';
 
@@ -605,5 +606,30 @@ describe('fetchSharedStreamsAlbumForImport', () => {
     await listSharedStreamsAlbum(TOKEN);
     await fetchSharedStreamsAlbumForImport(TOKEN);
     expect(callsTo('webstream')).toBe(2);
+  });
+});
+
+describe('sharedStreamsLastAdded', () => {
+  it('answers when the album last had something put in it', async () => {
+    routeFetch({ webstream: () => webstreamResponse([
+      { ...photoItem('p1'), batchDateCreated: '2026-03-02T10:00:00Z' },
+      { ...videoItem('v1'), batchDateCreated: '2026-05-20T18:30:00Z' },
+      { ...photoItem('p2'), batchDateCreated: 'not a date' },
+      photoItem('p3'),
+    ]) });
+
+    expect(await sharedStreamsLastAdded(TOKEN)).toBe(Date.parse('2026-05-20T18:30:00Z'));
+    // From the copy the list keeps: Apple is not read a second time.
+    expect(await listSharedStreamsAlbum(TOKEN)).toHaveLength(4);
+    expect(callsTo('webstream')).toBe(1);
+  });
+
+  it('answers null when Apple sent no dates, and for an album that is gone', async () => {
+    routeFetch({ webstream: () => webstreamResponse([photoItem('p1')]) });
+    expect(await sharedStreamsLastAdded(TOKEN)).toBeNull();
+
+    await clearICloudCaches();
+    routeFetch({ webstream: () => new Response('', { status: 404 }) });
+    expect(await sharedStreamsLastAdded(TOKEN)).toBeNull();
   });
 });

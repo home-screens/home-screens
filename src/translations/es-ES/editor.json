@@ -744,7 +744,6 @@
         "verifyCredentialsPart3": ".",
         "signInHelp": "Inicia sesión para ver tus calendarios automáticamente. Requiere un cliente OAuth de Google de tipo «TVs and Limited Input devices» en la Cloud Console.",
         "copyCode": "Copiar código",
-        "googleOnly": "Solo Google",
         "pausedExplanation": "Google no está conectado ahora mismo, así que estos calendarios han dejado de actualizarse. Vuelve a iniciar sesión arriba para recuperarlos.",
         "goneExplanation": "Google ya no muestra estos calendarios. Puede que se hayan eliminado o que ya no se compartan contigo. Quítalos abajo.",
         "stillUsedByPhotos": "Desconectado en este hub. La importación de Google Fotos sigue usando el mismo inicio de sesión de Google, así que Home Screens seguirá apareciendo en tu cuenta de Google hasta que también desconectes Google Fotos.",
@@ -800,7 +799,8 @@
         "help": "Mostrar los festivos en los módulos de calendario. Datos de Nager.Date."
       },
       "shared": {
-        "daysAheadLabel": "Días por delante"
+        "daysAheadLabel": "Días por delante",
+        "hideDeclinedHint": "Los calendarios de Google y de iCloud saben qué eventos son tuyos. Si usas un feed iCal / ICS, añade tu correo al feed."
       },
       "health": {
         "heading": "Estado de las fuentes",
@@ -6218,6 +6218,8 @@
       "checkUnavailable": "No se ha podido comprobar el enlace ahora mismo",
       "homeNetwork": "Red doméstica",
       "homeNetworkHint": "Permite que el display lea un calendario desde un dispositivo de tu red doméstica, como un servidor de calendario propio.",
+      "myEmailPlaceholder": "Tu correo en este calendario (opcional)",
+      "myEmailHint": "Se usa con \"Ocultar eventos que rechazaste\": los eventos que esta dirección rechazó no se muestran.",
       "removeFeed": "Quitar {name}",
       "removeConfirmMessage": "Sus eventos dejan de aparecer. Puedes volver a añadir el enlace cuando quieras.",
       "removeConfirmButton": "Quitar calendario"
@@ -6633,6 +6635,7 @@
     "icloud": {
       "albumLink": "Enlace del álbum",
       "albumHelp": "En tu iPhone, abre el álbum, activa \"Sitio web público\" y pega el enlace aquí. Si el álbum se actualizó en iOS 27, el enlace antiguo deja de recibir fotos nuevas, así que pega el nuevo.",
+      "nothingNewSince": "No se ha añadido nada a este álbum desde el {date}. Si se actualizó en iOS 27, pega su nuevo enlace.",
       "noItemsFound": "Aún no se encontró nada. Revisa el enlace y asegúrate de que el \"Sitio web público\" del álbum esté activado.",
       "photoLinkDetected": "Este es un enlace de fotos, no un enlace de álbum compartido. Los enlaces de fotos dejan de funcionar después de un mes aproximadamente, así que guardamos copias en tu biblioteca y mostramos esas.",
       "photoLinkAction": "Guardar en la biblioteca",

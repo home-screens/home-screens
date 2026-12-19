@@ -703,3 +703,67 @@ describe('writable iCloud calendars', () => {
     for (const key of ['writable', 'etag', 'sourceRef']) expect(birthday).not.toHaveProperty(key);
   });
 });
+
+describe('iCloud events the account said no to', () => {
+  function invited(uid: string, day: string, summary: string, attendee: string): string {
+    return icsEvent(uid, `202607${day}T170000Z`, `202607${day}T180000Z`, summary).replace('END:VEVENT', `${attendee}\r\nEND:VEVENT`);
+  }
+
+  const OBJECTS = [
+    { url: 'a.ics', etag: '"1"', data: invited('a', '10', 'Declined at the Apple ID', 'ATTENDEE;PARTSTAT=DECLINED:mailto:a@icloud.com') },
+    { url: 'b.ics', etag: '"1"', data: invited('b', '11', 'Declined at another address', 'ATTENDEE;PARTSTAT=DECLINED;EMAIL=sam@example.com:urn:uuid:1F0C2B5A-0000-4000-8000-000000000001') },
+    { url: 'c.ics', etag: '"1"', data: invited('c', '12', 'Someone else declined', 'ATTENDEE;PARTSTAT=DECLINED:mailto:alex@example.com') },
+  ];
+
+  /** A client that answers the account lookups the way tsdav parses iCloud's. */
+  function clientWithAddresses(addressSet: unknown) {
+    return mockClient({
+      fetchCalendarObjects: vi.fn().mockResolvedValue(OBJECTS),
+      propfind: vi.fn().mockImplementation(async ({ props }: { props: Record<string, unknown> }) => {
+        if ('d:current-user-principal' in props) return [{ ok: true, props: { currentUserPrincipal: { href: '/123/principal/' } } }];
+        if ('c:calendar-user-address-set' in props) {
+          if (addressSet instanceof Error) throw addressSet;
+          return [{ ok: true, props: { calendarUserAddressSet: addressSet } }];
+        }
+        return privileges('read');
+      }),
+    });
+  }
+
+  const titlesWith = async (hideDeclined: boolean) =>
+    (await fetchICloudEvents([calendarSource()], [ACCOUNT], TIME_MIN, TIME_MAX, 'UTC', hideDeclined)).events.map((e) => e.title);
+
+  it('shows everything and asks nothing about the account while the switch is off', async () => {
+    const caldav = clientWithAddresses({ href: [] });
+    installClients(caldav);
+
+    expect(await titlesWith(false)).toHaveLength(3);
+    expect(caldav.propfind).not.toHaveBeenCalledWith(expect.objectContaining({ props: { 'c:calendar-user-address-set': {} } }));
+  });
+
+  it('hides what any of the account\'s addresses declined', async () => {
+    const caldav = clientWithAddresses({ href: ['mailto:Sam@example.com', '/123/principal/', { _text: 'mailto:a@icloud.com' }] });
+    installClients(caldav);
+
+    expect(await titlesWith(true)).toEqual(['Someone else declined']);
+    expect(caldav.propfind).toHaveBeenCalledWith(expect.objectContaining({
+      url: 'https://caldav.icloud.com/123/principal/',
+      props: { 'c:calendar-user-address-set': {} },
+    }));
+
+    // Kept: a second fetch does not ask who the account is again.
+    const asked = caldav.propfind.mock.calls.length;
+    await titlesWith(true);
+    expect(caldav.propfind.mock.calls.filter(([arg]) => 'c:calendar-user-address-set' in arg.props)).toHaveLength(1);
+    expect(caldav.propfind.mock.calls.length).toBe(asked);
+  });
+
+  it('still matches the Apple ID when the other addresses cannot be read, and asks again next time', async () => {
+    const caldav = clientWithAddresses(new Error('timeout'));
+    installClients(caldav);
+
+    expect(await titlesWith(true)).toEqual(['Declined at another address', 'Someone else declined']);
+    await titlesWith(true);
+    expect(caldav.propfind.mock.calls.filter(([arg]) => 'c:calendar-user-address-set' in arg.props)).toHaveLength(2);
+  });
+});

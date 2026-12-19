@@ -287,6 +287,17 @@ function entryScale(entry: Pick<MealiePlanEntry, 'recipeScale'>): number | undef
 }
 
 /**
+ * Entries in date order, and within a day in the order the family set in
+ * Mealie (`position`, Mealie 3.32 on), so "the first dinner" is the one
+ * Mealie lists first. An older Mealie sends no position, and there the order
+ * they were made in stands.
+ */
+export function compareMealieEntries(a: MealiePlanEntry, b: MealiePlanEntry): number {
+  if (a.date !== b.date) return a.date < b.date ? -1 : 1;
+  return (a.position ?? 0) - (b.position ?? 0) || a.id - b.id;
+}
+
+/**
  * Mealie's entries as Home Screens' plan, and the recipes they use as saved
  * meals. `extras` adds what the hub remembers (serving times, which meal a
  * side belongs to).
@@ -298,7 +309,7 @@ export function mealieEntriesToPlan(
   const meals = new Map<string, SavedMeal>();
   const cells = new Map<string, PlannedMeal>();
   const order = new Map<MealCourse, number | undefined>();
-  const ordered = [...entries].sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : a.id - b.id));
+  const ordered = [...entries].sort(compareMealieEntries);
 
   for (const entry of ordered) {
     const dish = entryDish(entry, meals, ctx);
@@ -359,7 +370,7 @@ export function mealieWeekEntriesToWeekMeals(
 ): { weekMeals: WeekMeal[]; meals: SavedMeal[] } {
   const meals = new Map<string, SavedMeal>();
   const weekMeals: WeekMeal[] = [];
-  for (const entry of [...entries].sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : a.id - b.id))) {
+  for (const entry of [...entries].sort(compareMealieEntries)) {
     if (!entry.endDate) continue;
     const dish = entryDish(entry, meals, ctx);
     if (!dish) continue;

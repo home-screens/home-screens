@@ -368,7 +368,7 @@ export default function CalendarSection({ values, onChange: stageChange }: Props
             label={t('settings.calendarPage.google.hideDeclinedLabel')}
             checked={hideDeclined}
             onChange={(v) => onChange({ hideDeclined: v })}
-            description={t('settings.calendarPage.google.googleOnly')}
+            description={t('settings.calendarPage.shared.hideDeclinedHint')}
           />
         </div>
       </SettingsArea>

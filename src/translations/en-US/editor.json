@@ -732,7 +732,6 @@
         "verifyCredentialsPart3": ".",
         "signInHelp": "Sign in to automatically see your calendars. Requires a Google OAuth client of type \"TVs and Limited Input devices\" in the Cloud Console.",
         "copyCode": "Copy code",
-        "googleOnly": "Google only",
         "pausedExplanation": "Google isn't connected right now, so these calendars have stopped updating. Sign in again above to bring them back.",
         "goneExplanation": "Google doesn't list these calendars any more. They may have been deleted, or stopped being shared with you. Remove them below.",
         "stillUsedByPhotos": "Disconnected on this hub. Google Photos import still uses the same Google sign-in, so your Google account keeps listing Home Screens until you disconnect Google Photos too.",
@@ -788,7 +787,8 @@
         "help": "Show public holidays on calendar modules. Data from Nager.Date."
       },
       "shared": {
-        "daysAheadLabel": "Days ahead"
+        "daysAheadLabel": "Days ahead",
+        "hideDeclinedHint": "Google and iCloud calendars know which events are yours. For an iCal / ICS feed, add your email to the feed."
       },
       "health": {
         "heading": "Source status",
@@ -6206,6 +6206,8 @@
       "checkUnavailable": "Couldn't check the link right now",
       "homeNetwork": "Home network",
       "homeNetworkHint": "Lets the display read a calendar from a device on your home network, like a calendar server you run yourself.",
+      "myEmailPlaceholder": "Your email on this calendar (optional)",
+      "myEmailHint": "Used by \"Hide events you declined\": events this address said no to are left out.",
       "removeFeed": "Remove {name}",
       "removeConfirmMessage": "Its events stop showing. You can add the link again any time.",
       "removeConfirmButton": "Remove calendar"
@@ -6621,6 +6623,7 @@
     "icloud": {
       "albumLink": "Album link",
       "albumHelp": "On your iPhone, open the album, turn on Public Website, then paste the link here. If the album was upgraded on iOS 27, its old link stops getting new photos, so paste the new one.",
+      "nothingNewSince": "Nothing has been added to this album since {date}. If it was upgraded on iOS 27, paste its new link.",
       "noItemsFound": "Nothing found yet. Check the link and make sure the album's Public Website is turned on.",
       "photoLinkDetected": "This is a photo link, not a Shared Album link. Photo links stop working after about a month, so we save copies into your library and show those instead.",
       "photoLinkAction": "Save to library",

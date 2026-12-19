@@ -310,7 +310,7 @@ Which provider to pick, and which need a key, is covered on the [Weather](/docs/
 
 ### Calendar
 
-Three areas. **What to show** has **Days ahead**, the furthest any calendar module looks, and **Hide events you declined** (Google only). **Where events come from** lists the ways in, and every calendar and feed in use shows **Updated** or **Not updating** beside it, so a source that quietly broke is visible here:
+Three areas. **What to show** has **Days ahead**, the furthest any calendar module looks, and **Hide events you declined** (Google and iCloud calendars, and any feed you have added your email to). **Where events come from** lists the ways in, and every calendar and feed in use shows **Updated** or **Not updating** beside it, so a source that quietly broke is visible here:
 
 - **Google Calendar**: **Sign in with Google**, type the short code at google.com/device on your phone or computer, then tick the calendars you want. Nothing has to be set up on the API keys page first.
 - **iCloud Calendar**: **Add iCloud account** with an app-specific password, pick calendars, and optionally **Birthdays** from your contacts.

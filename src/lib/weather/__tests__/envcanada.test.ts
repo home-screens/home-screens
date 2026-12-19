@@ -541,3 +541,83 @@ describe('EnvCanadaProvider.getForecast (parsing)', () => {
     expect(out[1].date).toBe('2026-04-19');
   });
 });
+
+describe('EnvCanadaProvider: a closest site that publishes nothing', () => {
+  let fetchSpy: ReturnType<typeof vi.spyOn>;
+
+  afterEach(() => {
+    fetchSpy?.mockRestore();
+    const caches = EnvCanadaProvider as unknown as Record<string, { clear(): void }>;
+    for (const cache of ['xmlCache', 'stationCache', 'standInCache', 'inFlight']) caches[cache].clear();
+  });
+
+  const byDistance = [...ECCC_STATIONS]
+    .sort((a, b) => haversineKm(TORONTO_LAT, TORONTO_LON, a.lat, a.lon) - haversineKm(TORONTO_LAT, TORONTO_LON, b.lat, b.lon));
+  const NEXT_SITE = byDistance[1].site;
+  const XML = buildXml({ forecasts: [{ name: 'Today', high: 9, iconCode: 1 }, { name: 'Tonight', low: 2 }] });
+
+  /** A hub where each listing names files for `listedSites` only; `down` makes every listing fail. */
+  function installListings(listedSites: string[], down = false) {
+    const asked: string[] = [];
+    fetchSpy = vi.spyOn(globalThis, 'fetch').mockImplementation(async (input) => {
+      const url = typeof input === 'string' ? input : (input as URL | Request).toString();
+      asked.push(url);
+      if (url.endsWith('.xml')) return new Response(XML, { status: 200 });
+      if (down) return new Response('', { status: 503 });
+      return new Response(listedSites.map((site) => directoryHtml(site, ['20260418T120000.000Z'])).join('\n'), { status: 200 });
+    });
+    return asked;
+  }
+
+  it('uses the next closest site, as after a site is retired or renumbered', async () => {
+    expect(byDistance[0].site).toBe(TORONTO_SITE);
+    const asked = installListings([NEXT_SITE]);
+
+    const out = await new EnvCanadaProvider().getForecast(TORONTO_LAT, TORONTO_LON, 'metric');
+
+    expect(out[0]).toMatchObject({ high: 9, low: 2 });
+    expect(asked.filter((url) => url.endsWith('.xml'))).toEqual([expect.stringContaining(`_${NEXT_SITE}_en.xml`)]);
+  });
+
+  it('goes straight to the site that answered on the next refresh', async () => {
+    installListings([NEXT_SITE]);
+    const provider = new EnvCanadaProvider();
+    await provider.getForecast(TORONTO_LAT, TORONTO_LON, 'metric');
+    // @ts-expect-error - private static, intentionally reached in tests
+    EnvCanadaProvider.xmlCache.clear();
+    const asked = installListings([NEXT_SITE]);
+
+    await provider.getForecast(TORONTO_LAT, TORONTO_LON, 'metric');
+
+    // One listing and one document: the closest site is not asked about again.
+    expect(asked).toHaveLength(2);
+  });
+
+  it('does not go round the neighbours when Environment Canada is not answering at all', async () => {
+    const asked = installListings([], true);
+
+    await expect(new EnvCanadaProvider().getForecast(TORONTO_LAT, TORONTO_LON, 'metric')).rejects.toThrow(TORONTO_SITE);
+
+    // The two hourly listings, three tries each, for the closest site only:
+    // going round three sites would have asked eighteen times.
+    expect(asked).toHaveLength(6);
+  });
+
+  it('leaves out a day that has no temperature in place of showing 0°', async () => {
+    const xml = buildXml({ forecasts: [
+      { name: 'Today', high: 9, iconCode: 1 },
+      { name: 'Tonight', low: 2 },
+      { name: 'Sunday', iconCode: 3 },
+      { name: 'Sunday night' },
+      { name: 'Monday', high: 11, iconCode: 1 },
+      { name: 'Monday night', low: 4 },
+    ] });
+    fetchSpy = installFetchMock(xml);
+
+    const out = await new EnvCanadaProvider().getForecast(TORONTO_LAT, TORONTO_LON, 'metric');
+
+    expect(out.map((day) => [day.high, day.low])).toEqual([[9, 2], [11, 4]]);
+    // The day after the gap keeps its own date.
+    expect(Date.parse(out[1].date) - Date.parse(out[0].date)).toBe(2 * 86400000);
+  });
+});

@@ -533,6 +533,7 @@ describe('ICS + Google Calendar merging', () => {
       expect.any(String),
       expect.any(String),
       undefined, // settings.timezone, unset in this fixture
+      false, // hideDeclined, off in this fixture
     );
   });
 });
@@ -586,6 +587,7 @@ describe('iCloud merging', () => {
       expect.any(String),
       expect.any(String),
       undefined, // settings.timezone, unset in this fixture
+      false, // hideDeclined, off in this fixture
     );
   });
 

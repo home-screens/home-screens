@@ -201,6 +201,15 @@ describe('mealieEntriesToPlan', () => {
     expect(plan[0].courses).toEqual([{ kind: 'main', customText: 'Veggie burgers', sourceId: mealieSourceId(later) }]);
   });
 
+  it('reads the dinner Mealie lists first as the main, whichever was made first', () => {
+    // As Mealie 3.33 answers after the family drags the burgers to the top.
+    const burgers = entry(DAY, 'dinner', 'Veggie burgers', { id: 900, position: 0 });
+    const tikka = entry(DAY, 'dinner', recipe('tikka'), { id: 800, position: 1 });
+    const { plan } = mealieEntriesToPlan([tikka, burgers], { ...ctx, extras: {} });
+    expect(plan[0].customText).toBe('Veggie burgers');
+    expect(plan[0].courses).toEqual([{ kind: 'main', mealId: `mealie:${RECIPE_IDS.tikka}`, sourceId: mealieSourceId(tikka) }]);
+  });
+
   it('keeps sides with no dinner as a meal of courses', () => {
     const side = entry(DAY, 'side', 'Big salad');
     const { plan } = mealieEntriesToPlan([side], { ...ctx, extras: {} });

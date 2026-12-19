@@ -732,7 +732,6 @@
         "verifyCredentialsPart3": ".",
         "signInHelp": "Melde dich an, um deine Kalender automatisch anzuzeigen. Erfordert einen Google-OAuth-Client vom Typ „TVs and Limited Input devices“ in der Cloud Console.",
         "copyCode": "Code kopieren",
-        "googleOnly": "Nur Google",
         "pausedExplanation": "Google ist gerade nicht verbunden, deshalb aktualisieren sich diese Kalender nicht mehr. Melde dich oben erneut an, um sie zurückzuholen.",
         "goneExplanation": "Diese Kalender gibt es bei Google nicht mehr. Vielleicht wurden sie gelöscht oder werden nicht mehr mit dir geteilt. Entferne sie unten.",
         "stillUsedByPhotos": "Auf diesem Hub getrennt. Der Google-Fotos-Import nutzt noch dieselbe Google-Anmeldung, deshalb zeigt dein Google-Konto Home Screens weiter als verbundene App an, bis du auch Google Fotos trennst.",
@@ -788,7 +787,8 @@
         "help": "Gesetzliche Feiertage in Kalender-Modulen anzeigen. Daten von Nager.Date."
       },
       "shared": {
-        "daysAheadLabel": "Tage im Voraus"
+        "daysAheadLabel": "Tage im Voraus",
+        "hideDeclinedHint": "Google- und iCloud-Kalender wissen, welche Termine deine sind. Bei einem iCal-/ICS-Feed trägst du deine E-Mail-Adresse beim Feed ein."
       },
       "health": {
         "heading": "Quellenstatus",
@@ -6206,6 +6206,8 @@
       "checkUnavailable": "Der Link konnte gerade nicht geprüft werden",
       "homeNetwork": "Heimnetzwerk",
       "homeNetworkHint": "Erlaubt dem Display, einen Kalender von einem Gerät in deinem Heimnetzwerk zu lesen, zum Beispiel einem selbst betriebenen Kalenderserver.",
+      "myEmailPlaceholder": "Deine E-Mail-Adresse in diesem Kalender (optional)",
+      "myEmailHint": "Wird für „Abgesagte Termine ausblenden“ gebraucht: Termine, bei denen diese Adresse abgesagt hat, werden nicht angezeigt.",
       "removeFeed": "{name} entfernen",
       "removeConfirmMessage": "Die Termine daraus werden nicht mehr angezeigt. Du kannst den Link jederzeit wieder hinzufügen.",
       "removeConfirmButton": "Kalender entfernen"
@@ -6621,6 +6623,7 @@
     "icloud": {
       "albumLink": "Album-Link",
       "albumHelp": "Öffne das Album auf deinem iPhone, aktiviere „Öffentliche Website“ und füge den Link hier ein. Wurde das Album unter iOS 27 auf die neue Version umgestellt, kommen über den alten Link keine neuen Fotos mehr an. Füge dann den neuen ein.",
+      "nothingNewSince": "Seit dem {date} ist in diesem Album nichts Neues dazugekommen. Wurde es unter iOS 27 auf die neue Version umgestellt, füge den neuen Link ein.",
       "noItemsFound": "Noch nichts gefunden. Prüfe den Link und stelle sicher, dass „Öffentliche Website“ für das Album aktiviert ist.",
       "photoLinkDetected": "Das ist ein Fotolink, kein Link zu einem geteilten Album. Fotolinks funktionieren nach etwa einem Monat nicht mehr. Deshalb speichern wir Kopien in deiner Mediathek und zeigen diese an.",
       "photoLinkAction": "In Mediathek speichern",

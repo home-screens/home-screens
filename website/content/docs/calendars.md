@@ -45,7 +45,7 @@ Nothing to set up first: Home Screens brings its own Google app.
 2. Open the link on any phone or computer, enter the code, and approve. Home Screens asks to read your calendars and nothing else.
 3. Tick the calendars you want on the wall.
 
-The sign-in happens on your phone or laptop, so the Pi never needs a keyboard. **Hide events you declined** skips invitations you turned down; it applies to Google calendars only.
+The sign-in happens on your phone or laptop, so the Pi never needs a keyboard. **Hide events you declined** (under **What to show**) skips invitations you turned down. It works by itself for Google and iCloud calendars. A calendar link does not know who you are, so click **edit** on the feed and add your email address; events that address said no to are then left out too.
 
 Your hub fetches events from Google directly. Only the sign-in itself, and the renewal of its keys about once an hour, passes through Home Screens' sign-in helper at auth.homescreens.dev, which adds the app's password on the way and keeps nothing. The [privacy policy](/privacy) has the details.
 

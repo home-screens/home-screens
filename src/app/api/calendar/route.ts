@@ -120,7 +120,7 @@ const { GET: cachedGET, cache } = cachedProxyRoute<CalendarPayload, CalendarPara
     const timeMin = new Date(timeMinMs).toISOString();
     const timeMax = new Date(timeMaxMs).toISOString();
 
-    const icalKey = icalSources.map(s => `${s.id}:${s.color}:${s.url}`).join(',');
+    const icalKey = icalSources.map(s => `${s.id}:${s.color}:${s.url}:${s.myEmail ?? ''}`).join(',');
     const icloudKey = icloudSources.map(s => `${s.id}:${s.color}:${s.kind}:${s.url}`).join(',');
 
     // Without it in the key, the "needs to sign in again" answer from just
@@ -193,7 +193,7 @@ const { GET: cachedGET, cache } = cachedProxyRoute<CalendarPayload, CalendarPara
       ),
       !icalSources.length ? NO_FAMILY : runFamily(
         // Lazy-import so the route still works when node-ical isn't installed
-        async () => (await import('@/lib/ical-calendar')).fetchICalEvents(icalSources, timeMin, timeMax, timezone),
+        async () => (await import('@/lib/ical-calendar')).fetchICalEvents(icalSources, timeMin, timeMax, timezone, hideDeclined),
         () => icalSources.map((s): SourceFetchResult =>
           ({ id: s.id, name: s.name, ok: false, error: 'Could not reach the link', messageKey: 'linkUnreachable' })),
         'ICS calendar fetch failed',
@@ -203,7 +203,7 @@ const { GET: cachedGET, cache } = cachedProxyRoute<CalendarPayload, CalendarPara
         async () => {
           const { fetchICloudEvents } = await import('@/lib/caldav-calendar');
           const { listICloudAccounts } = await import('@/lib/icloud-accounts');
-          return fetchICloudEvents(icloudSources, await listICloudAccounts(), timeMin, timeMax, timezone);
+          return fetchICloudEvents(icloudSources, await listICloudAccounts(), timeMin, timeMax, timezone, hideDeclined);
         },
         () => icloudSources.map((s): SourceFetchResult =>
           ({ id: s.id, name: s.name, ok: false, error: "Couldn't reach iCloud", messageKey: 'icloudUnreachable' })),

@@ -85,7 +85,8 @@ if [ -f "${LABWC_RC}" ] && grep -q 'ToggleFullscreen' "${LABWC_RC}"; then
 fi
 
 # Launch Chromium in app mode. --kiosk makes it fullscreen on its own.
-# --remote-debugging-port enables programmatic page reload after deploys/upgrades
+# --remote-debugging-port lets the wall's page be inspected from the Pi itself
+# when troubleshooting; it answers on the Pi only.
 # GPU flags improve animation/transition smoothness on the Pi
 exec chromium \
   --app=http://localhost:${PORT}/display \

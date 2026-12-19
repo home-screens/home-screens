@@ -42,6 +42,35 @@ test('Defaults › Calendar: adding an iCal feed checks the link, then persists 
   await expect(page.getByTestId('ical-feed-block').locator('[data-source-health="ok"]')).toContainText('Updated');
 });
 
+test('Defaults › Calendar: a feed keeps the email whose declined events are hidden, and it can be changed', async ({ page, request }) => {
+  await putConfig(request, baseConfig());
+  await page.route('**/api/calendar/check', (route) => route.fulfill({ json: { ok: true, eventCount: 3 } }));
+  await page.goto('/editor/settings?section=defaults&page=calendar');
+
+  // The switch says which calendars need nothing and what a feed needs.
+  await expect(page.locator('[data-field-id="calendar.hideDeclined"]'))
+    .toContainText('For an iCal / ICS feed, add your email to the feed.');
+
+  await page.getByRole('button', { name: 'Add feed' }).click();
+  await autosaved(page, async () => {
+    await page.getByPlaceholder('Feed name (e.g. Work, Sports)').fill('Work');
+    await page.getByPlaceholder('https://example.com/calendar.ics').fill('https://example.com/feed.ics');
+    await page.getByPlaceholder('Your email on this calendar (optional)').fill('sam@example.com');
+    await page.getByRole('button', { name: 'Add', exact: true }).click();
+  });
+  const saved = async () => (await getConfig(request)).settings.calendar.icalSources?.[0]?.myEmail;
+  await expect.poll(saved).toBe('sam@example.com');
+
+  // Changing it later is under the feed's own "edit".
+  const block = page.getByTestId('ical-feed-block');
+  await block.getByRole('button', { name: 'edit', exact: true }).click();
+  const email = block.getByPlaceholder('Your email on this calendar (optional)');
+  await expect(email).toHaveValue('sam@example.com');
+  await expect(block).toContainText('events this address said no to are left out');
+  await autosaved(page, async () => { await email.fill(''); });
+  await expect.poll(saved).toBeUndefined();
+});
+
 test('Defaults › Calendar: a slower health fetch cannot wipe the badge the link check just earned', async ({ page, request }) => {
   await putConfig(request, baseConfig());
   await page.route('**/api/calendar/check', (route) => route.fulfill({ json: { ok: true, eventCount: 3 } }));

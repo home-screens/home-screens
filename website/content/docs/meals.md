@@ -85,7 +85,8 @@ From then on:
 - Sides, desserts and drinks in Mealie show up as part of that day's dinner.
 - A meal planned in Mealie for the week, with no day picked (Mealie 3.30 and newer), shows on its own line, **Any day this week**, on the wall's meal planners and above the days on the phone. Tap one to open its recipe. Picking its day is done in Mealie; Home Screens never moves or removes one.
 - **Suggest** fills the week's empty dinners with your Mealie recipes and never replaces a planned meal. A night covered by a meal plan rule in Mealie ("Friday is pizza night") follows the rule; otherwise Home Screens picks from your Dinner or Main category if you have one, or else from anything that isn't in a dessert, drink, side, breakfast or starter category. **Undo** right after takes those picks back out of Mealie.
-- A serving time set for one meal, and the order of a meal's dishes, are kept by Home Screens, because Mealie has no place for them. Mealie will not show them.
+- A serving time set for one meal, and the order of a meal's dishes, are kept by Home Screens. Mealie will not show them.
+- When a day has two dinners, the one Mealie lists first is the main one. Mealie 3.32 and newer let you drag a day's meals into order; with an older Mealie it is the one you added first.
 - Each recipe shows its whole time from Mealie, prep plus cooking.
 - Changes made in Mealie reach the wall within about two minutes.
 - The **Grocery** tab on the phone and in the editor's meal planner shows your Mealie shopping list, sorted by the labels you set up in Mealie. Check things off as you shop and they are checked off in Mealie too; changes made in the Mealie app show up within about half a minute. Things checked off before you opened the tab fold away at the bottom, and anything put back on the list comes back up to its aisle.

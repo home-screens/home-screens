@@ -732,7 +732,6 @@
         "verifyCredentialsPart3": ".",
         "signInHelp": "Meld je aan om je agenda's automatisch te zien. Vereist een Google OAuth-client van het type \"TVs and Limited Input devices\" in de Cloud Console.",
         "copyCode": "Code kopiëren",
-        "googleOnly": "Alleen Google",
         "pausedExplanation": "Google is nu niet verbonden, dus deze agenda’s worden niet meer bijgewerkt. Meld je hierboven opnieuw aan om ze terug te halen.",
         "goneExplanation": "Google toont deze agenda's niet meer. Misschien zijn ze verwijderd of worden ze niet meer met je gedeeld. Haal ze hieronder weg.",
         "stillUsedByPhotos": "Op deze hub is de verbinding verbroken. De import uit Google Foto's gebruikt nog dezelfde Google-aanmelding, dus blijft Home Screens in je Google-account staan tot je ook Google Foto's loskoppelt.",
@@ -788,7 +787,8 @@
         "help": "Toon officiële feestdagen op kalendermodules. Gegevens van Nager.Date."
       },
       "shared": {
-        "daysAheadLabel": "Dagen vooruit"
+        "daysAheadLabel": "Dagen vooruit",
+        "hideDeclinedHint": "Google- en iCloud-agenda's weten welke afspraken van jou zijn. Voeg bij een iCal / ICS-feed je e-mailadres toe aan de feed."
       },
       "health": {
         "heading": "Bronstatus",
@@ -6206,6 +6206,8 @@
       "checkUnavailable": "De link kon nu niet worden gecontroleerd",
       "homeNetwork": "Thuisnetwerk",
       "homeNetworkHint": "Laat het scherm een agenda lezen van een apparaat in je thuisnetwerk, zoals een eigen agendaserver.",
+      "myEmailPlaceholder": "Je e-mailadres in deze agenda (optioneel)",
+      "myEmailHint": "Wordt gebruikt door 'Afspraken die je hebt afgewezen verbergen': afspraken die dit adres heeft afgewezen, worden weggelaten.",
       "removeFeed": "{name} weghalen",
       "removeConfirmMessage": "De afspraken ervan worden niet meer getoond. Je kunt de link altijd opnieuw toevoegen.",
       "removeConfirmButton": "Agenda weghalen"
@@ -6621,6 +6623,7 @@
     "icloud": {
       "albumLink": "Albumlink",
       "albumHelp": "Open het album op je iPhone, zet 'Openbare website' aan en plak de link hier. Is het album geüpgraded in iOS 27, dan komen er via de oude link geen nieuwe foto's meer bij. Plak dan de nieuwe.",
+      "nothingNewSince": "Er is sinds {date} niets aan dit album toegevoegd. Is het geüpgraded in iOS 27, plak dan de nieuwe link.",
       "noItemsFound": "Nog niets gevonden. Controleer de link en zorg dat 'Openbare website' aanstaat voor het album.",
       "photoLinkDetected": "Dit is een fotolink, geen link van een gedeeld album. Fotolinks stoppen na ongeveer een maand, dus we bewaren kopieën in je bibliotheek en tonen die.",
       "photoLinkAction": "Opslaan in bibliotheek",

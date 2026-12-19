@@ -9,9 +9,9 @@ import path from 'path';
  * source lib/common.sh at runtime: kiosk-launcher-display.sh ships to spokes
  * on its own (see KIOSK_BUNDLE_FILES), and kiosk-launcher-hub.sh is installed
  * as a file of its own by setup-system, so both carry literal flag lists.
- * They have drifted before: --remote-debugging-port went missing from the
- * display-only launcher, which is the flag that lets a deploy reload the page
- * over CDP instead of killing and relaunching the browser.
+ * They have drifted before: --remote-debugging-port, the flag that lets the
+ * wall's page be inspected from the Pi when troubleshooting, went missing from
+ * the display-only launcher.
  *
  * This test is what makes that drift loud: the literal lists must match the
  * CHROMIUM_KIOSK_FLAGS / CHROMIUM_KIOSK_PI_FLAGS arrays in common.sh exactly.
@@ -73,7 +73,7 @@ describe('common.sh flag arrays', () => {
     expect(BASE_FLAGS.filter((f) => PI_FLAGS.includes(f))).toEqual([]);
   });
 
-  it('includes the CDP port a deploy needs to reload the page', () => {
+  it('includes the port the wall is inspected through', () => {
     expect(BASE_FLAGS).toContain('--remote-debugging-port=9222');
   });
 });

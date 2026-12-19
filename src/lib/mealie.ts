@@ -2,7 +2,7 @@ import { createHash, randomUUID } from 'crypto';
 import { getSecret } from './secrets';
 import { createLastGoodCache, createTTLCache, type FetchRetryOptions } from './api-utils';
 import { fetchHomeServer } from './home-server-fetch';
-import type { MealieContext } from './mealie-map';
+import { compareMealieEntries, type MealieContext } from './mealie-map';
 import { mealiePlanRevision } from './meals-hub-revision';
 
 /**
@@ -70,6 +70,11 @@ export interface MealiePlanEntry {
   recipe: MealieRecipeSummary | null;
   /** How many times the recipe the meal makes: 2 is a double batch. Absent or 1 is once. */
   recipeScale?: number | null;
+  /**
+   * Where the family put this entry within its day in Mealie, lowest first
+   * (Mealie 3.32 on). Day entries and week entries are numbered apart.
+   */
+  position?: number | null;
   groupId?: string;
   userId?: string;
   householdId?: string;
@@ -349,11 +354,6 @@ const PLAN_TTL_MS = 60_000;
 const PLAN_STALE_MS = 24 * 60 * 60_000;
 const planCache = createLastGoodCache<MealiePlanRead>(PLAN_TTL_MS, PLAN_STALE_MS);
 
-/** Entries in date order, and within a day in the order they were made, so "the first dinner" is stable. */
-function sortMealieEntries(entries: MealiePlanEntry[]): MealiePlanEntry[] {
-  return [...entries].sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : a.id - b.id));
-}
-
 async function loadPlan(cfg: MealieConfig, start: string, end: string): Promise<MealiePlanRead> {
   const [page, ctx] = await Promise.all([
     mealieJson<{ items?: MealiePlanEntry[] }>(
@@ -365,7 +365,7 @@ async function loadPlan(cfg: MealieConfig, start: string, end: string): Promise<
     ),
     getMealieContext(cfg),
   ]);
-  const all = sortMealieEntries(Array.isArray(page?.items) ? page.items : []);
+  const all = [...(Array.isArray(page?.items) ? page.items : [])].sort(compareMealieEntries);
   // Kept apart from the start: everything that groups entries into a day's
   // meals, and every save, must never meet an entry that has no day.
   return {

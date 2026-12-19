@@ -4,6 +4,9 @@ import type { WeatherIconName } from './icons';
 import { FALLBACK_ICON } from './icons';
 import { celsiusToUnit, kmhToWindUnit, compassToDegrees } from './units';
 import { ECCC_STATIONS, type EcccStation } from './eccc-stations';
+import { logger } from '@/lib/logger';
+
+const log = logger('envcanada');
 
 // ── Environment and Climate Change Canada (citypage_weather) ─────────
 // https://eccc-msc.github.io/open-data/msc-datamart/readme_en/
@@ -31,6 +34,10 @@ const XML_CACHE_TTL_MS = 10 * 60 * 1000;
 // (e.g. Paris, Prior Lake MN) get a clear rejection instead of a silent
 // "nearest Canadian station is 4000km away" answer.
 export const MAX_DISTANCE_KM = 200;
+/** How many of the closest sites are tried when the ones before publish nothing. */
+const MAX_STATION_TRIES = 3;
+/** How long a place stays on a site that stood in for a closer one before the closer one is tried again. */
+const STAND_IN_TTL_MS = 60 * 60 * 1000;
 const EARTH_RADIUS_KM = 6371;
 
 // ── ECCC iconCode (0-48) → shared icon vocabulary ────────────────────
@@ -135,6 +142,18 @@ export function findNearestStation(
   return { station: best, distanceKm: bestDist };
 }
 
+/** The sites within range of a place, closest first. */
+function stationsInRange(lat: number, lon: number): EcccStation[] {
+  return ECCC_STATIONS
+    .map((station) => ({ station, distanceKm: haversineKm(lat, lon, station.lat, station.lon) }))
+    .filter((s) => s.distanceKm <= MAX_DISTANCE_KM)
+    .sort((a, b) => a.distanceKm - b.distanceKm)
+    .map((s) => s.station);
+}
+
+/** The site is in the list, but ECCC has published nothing for it in the last two hours. */
+class NoForecastFileError extends Error {}
+
 // ── XML helpers ──────────────────────────────────────────────────────
 // Regex-based. Same approach as MagicMirror's envcanada provider; the
 // schema is narrow and well-known, and pulling in a full XML parser for
@@ -164,6 +183,11 @@ export class EnvCanadaProvider implements WeatherProvider {
   // gridCache: resolve once, reuse for a day.
   private static stationCache = createTTLCache<EcccStation>(STATION_CACHE_TTL_MS);
 
+  // Per-(lat,lon) site that answered when a closer one published nothing.
+  // ECCC retires and renumbers sites between refreshes of our list; kept an
+  // hour, so a site that was only late gets its place back.
+  private static standInCache = createTTLCache<EcccStation>(STAND_IN_TTL_MS);
+
   // Per-siteCode XML cache. ECCC refreshes each site roughly every 10 minutes.
   private static xmlCache = createTTLCache<string>(XML_CACHE_TTL_MS);
 
@@ -174,11 +198,8 @@ export class EnvCanadaProvider implements WeatherProvider {
   // No API key needed: ECCC is free, no key, no registration.
   constructor() {}
 
-  private resolveStation(lat: number, lon: number): EcccStation {
-    const key = `${lat.toFixed(3)},${lon.toFixed(3)}`;
-    const cached = EnvCanadaProvider.stationCache.get(key);
-    if (cached) return cached;
-
+  /** The sites to ask for a place, closest first. Throws when none is in range. */
+  private candidateStations(lat: number, lon: number): EcccStation[] {
     const nearest = findNearestStation(lat, lon);
     if (!nearest) {
       throw new Error('Environment Canada station list is empty');
@@ -191,9 +212,38 @@ export class EnvCanadaProvider implements WeatherProvider {
           `pick a different weather provider.`,
       );
     }
+    return stationsInRange(lat, lon).slice(0, MAX_STATION_TRIES);
+  }
 
-    EnvCanadaProvider.stationCache.set(key, nearest.station);
-    return nearest.station;
+  /**
+   * The forecast document for a place: its closest site's, or the next
+   * closest's when that one publishes nothing. A site ECCC has retired stays
+   * in our list until the list is regenerated, and without this a household
+   * beside one gets no weather at all until the next release.
+   */
+  private async fetchPlaceXml(lat: number, lon: number): Promise<string> {
+    const key = `${lat.toFixed(3)},${lon.toFixed(3)}`;
+    const known = EnvCanadaProvider.standInCache.get(key) ?? EnvCanadaProvider.stationCache.get(key);
+    if (known) return this.fetchSiteXml(known);
+
+    const candidates = this.candidateStations(lat, lon);
+    let nothingPublished: NoForecastFileError | undefined;
+    for (const station of candidates) {
+      try {
+        const xml = await this.fetchSiteXml(station);
+        if (station === candidates[0]) {
+          EnvCanadaProvider.stationCache.set(key, station);
+        } else {
+          log.warn(`Environment Canada publishes nothing for ${candidates[0].site} (${candidates[0].name}); using ${station.site} (${station.name}) instead`);
+          EnvCanadaProvider.standInCache.set(key, station);
+        }
+        return xml;
+      } catch (err) {
+        if (!(err instanceof NoForecastFileError)) throw err;
+        nothingPublished ??= err;
+      }
+    }
+    throw nothingPublished!;
   }
 
   private async fetchText(url: string): Promise<string> {
@@ -254,25 +304,23 @@ export class EnvCanadaProvider implements WeatherProvider {
       // after a UTC hour rolls over (before the crawl lands). Treat a fetch
       // error the same as "no matching file" so the previous-hour fallback
       // still runs; otherwise we surface a spurious error every hour boundary.
-      let filename = await this.findLatestXmlFilename(
-        station.prov,
-        station.site,
-        curHour,
-      ).catch(() => null);
+      // Whether a listing was read at all: a site missing from a listing
+      // that answered is a site ECCC publishes nothing for, which is worth
+      // trying a neighbour over; listings that did not answer are an outage,
+      // and every neighbour would wait on the same one.
+      let listed = false;
+      const latestIn = (dirHour: string) => this.findLatestXmlFilename(station.prov, station.site, dirHour)
+        .then((found) => { listed = true; return found; }, () => null);
+      let filename = await latestIn(curHour);
       let hour = curHour;
       if (!filename) {
-        filename = await this.findLatestXmlFilename(
-          station.prov,
-          station.site,
-          prevHour,
-        ).catch(() => null);
+        filename = await latestIn(prevHour);
         hour = prevHour;
       }
       if (!filename) {
-        throw new Error(
-          `Environment Canada: no forecast file found for ${station.site} ` +
-            `in ${station.prov}/{${curHour},${prevHour}}`,
-        );
+        const message = `Environment Canada: no forecast file found for ${station.site} ` +
+          `in ${station.prov}/{${curHour},${prevHour}}`;
+        throw listed ? new NoForecastFileError(message) : new Error(message);
       }
 
       const xmlUrl = `${ECCC_BASE}/${station.prov}/${hour}/${filename}`;
@@ -288,8 +336,7 @@ export class EnvCanadaProvider implements WeatherProvider {
   }
 
   async getHourly(lat: number, lon: number, units: string): Promise<HourlyWeather[]> {
-    const station = this.resolveStation(lat, lon);
-    const xml = await this.fetchSiteXml(station);
+    const xml = await this.fetchPlaceXml(lat, lon);
     const isMetric = units === 'metric';
 
     // Scope to the <hourlyForecastGroup> block so we never pick up daily
@@ -355,8 +402,7 @@ export class EnvCanadaProvider implements WeatherProvider {
   }
 
   async getForecast(lat: number, lon: number, units: string): Promise<ForecastDay[]> {
-    const station = this.resolveStation(lat, lon);
-    const xml = await this.fetchSiteXml(station);
+    const xml = await this.fetchPlaceXml(lat, lon);
     const isMetric = units === 'metric';
 
     // ECCC's <forecastGroup> interleaves day and night blocks. Pair them by
@@ -458,20 +504,24 @@ export class EnvCanadaProvider implements WeatherProvider {
         .toISOString()
         .slice(0, 10);
 
-      const lowC = nightLow?.value ?? 0;
+      // A night with no temperature is left out: a made-up 0° reads like a
+      // real reading.
+      const lowC = nightLow?.value;
 
-      days.push({
-        date,
-        high: Math.round(celsiusToUnit(lowC, isMetric)),
-        low: Math.round(celsiusToUnit(lowC, isMetric)),
-        icon: iconCodeToIcon(nightBlock.iconCode ?? undefined),
-        description: nightBlock.condition,
-        precipProbability: nightBlock.precipProb ?? undefined,
-        humidity: nightBlock.humidity ?? undefined,
-        windSpeed: nightBlock.windKmh != null
-          ? Math.round(kmhToWindUnit(nightBlock.windKmh, isMetric))
-          : undefined,
-      });
+      if (lowC != null) {
+        days.push({
+          date,
+          high: Math.round(celsiusToUnit(lowC, isMetric)),
+          low: Math.round(celsiusToUnit(lowC, isMetric)),
+          icon: iconCodeToIcon(nightBlock.iconCode ?? undefined),
+          description: nightBlock.condition,
+          precipProbability: nightBlock.precipProb ?? undefined,
+          humidity: nightBlock.humidity ?? undefined,
+          windSpeed: nightBlock.windKmh != null
+            ? Math.round(kmhToWindUnit(nightBlock.windKmh, isMetric))
+            : undefined,
+        });
+      }
       i = 1;
       dayOffset = 1;
     }
@@ -511,22 +561,25 @@ export class EnvCanadaProvider implements WeatherProvider {
 
       // Temperature fallback: if either half is missing, reuse the present
       // one rather than emitting a 0°/32°F that reads like a real reading.
-      // ForecastDay requires numeric high/low, so we can't emit undefined.
+      // ForecastDay requires numeric high/low, so a day with neither is left
+      // out.
       const highC = high?.value ?? low?.value;
       const lowC = low?.value ?? high?.value;
 
-      days.push({
-        date,
-        high: highC != null ? Math.round(celsiusToUnit(highC, isMetric)) : 0,
-        low: lowC != null ? Math.round(celsiusToUnit(lowC, isMetric)) : 0,
-        icon: iconCodeToIcon(dayBlock.iconCode ?? undefined),
-        description: dayBlock.condition,
-        precipProbability: precipProb ?? undefined,
-        humidity: dayBlock.humidity ?? undefined,
-        windSpeed: windKmh != null
-          ? Math.round(kmhToWindUnit(windKmh, isMetric))
-          : undefined,
-      });
+      if (highC != null && lowC != null) {
+        days.push({
+          date,
+          high: Math.round(celsiusToUnit(highC, isMetric)),
+          low: Math.round(celsiusToUnit(lowC, isMetric)),
+          icon: iconCodeToIcon(dayBlock.iconCode ?? undefined),
+          description: dayBlock.condition,
+          precipProbability: precipProb ?? undefined,
+          humidity: dayBlock.humidity ?? undefined,
+          windSpeed: windKmh != null
+            ? Math.round(kmhToWindUnit(windKmh, isMetric))
+            : undefined,
+        });
+      }
 
       i += nightBlock ? 2 : 1;
       dayOffset++;

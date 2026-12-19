@@ -318,7 +318,7 @@ export class MetOfficeProvider implements WeatherProvider {
       .filter((entry) => entry.time.split('T')[0] >= today)
       .slice(0, 7);
 
-    return forecastSeries.map((e) => {
+    return forecastSeries.flatMap((e): ForecastDay[] => {
       // Daily `time` is a calendar-date marker, not an instant to shift into
       // another zone. Hourly rows above are real instants and are bucketed in
       // the configured zone.
@@ -327,8 +327,11 @@ export class MetOfficeProvider implements WeatherProvider {
       // when present (the "what the day looks like" signal), falling back to
       // the night code so we still have something when the day is over.
       const code = e.daySignificantWeatherCode ?? e.nightSignificantWeatherCode;
-      const high = e.dayMaxScreenTemperature;
-      const low = e.nightMinScreenTemperature;
+      // One half missing reuses the other; a day with neither is left out,
+      // since a made-up 0° reads like a real reading.
+      const high = e.dayMaxScreenTemperature ?? e.nightMinScreenTemperature;
+      const low = e.nightMinScreenTemperature ?? e.dayMaxScreenTemperature;
+      if (high == null || low == null) return [];
       const dayProb = e.dayProbabilityOfPrecipitation;
       const nightProb = e.nightProbabilityOfPrecipitation;
       const maxProb = dayProb != null && nightProb != null
@@ -340,10 +343,10 @@ export class MetOfficeProvider implements WeatherProvider {
         ? hourlyBucket.winds.reduce((a, b) => a + b, 0) / hourlyBucket.winds.length
         : undefined;
 
-      return {
+      return [{
         date,
-        high: high != null ? Math.round(celsiusToUnit(high, isMetric)) : 0,
-        low: low != null ? Math.round(celsiusToUnit(low, isMetric)) : 0,
+        high: Math.round(celsiusToUnit(high, isMetric)),
+        low: Math.round(celsiusToUnit(low, isMetric)),
         icon: weatherCodeToIcon(code),
         description: weatherCodeDescription(code),
         precipProbability: maxProb,
@@ -354,7 +357,7 @@ export class MetOfficeProvider implements WeatherProvider {
         windSpeed: avgWindMs != null
           ? Math.round(msToWindUnit(avgWindMs, isMetric))
           : undefined,
-      };
+      }];
     });
   }
 }

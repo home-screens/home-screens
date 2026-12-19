@@ -1164,3 +1164,65 @@ describe('parseICSEvents: one repeating event too busy to expand', () => {
     expect(events.map((e) => e.title)).toEqual(['Bake sale']);
   });
 });
+
+describe('events the household said no to', () => {
+  const FROM = new Date('2026-07-01T00:00:00Z');
+  const TO = new Date('2026-08-01T00:00:00Z');
+  const SOURCE = { id: 'src-1', name: 'Work', color: '#f97316' };
+  const ME = new Set(['sam@example.com']);
+
+  function calendar(...events: string[][]): string {
+    return ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Test//EN', ...events.flat(), 'END:VCALENDAR'].join('\r\n');
+  }
+
+  function event(uid: string, start: string, summary: string, ...lines: string[]): string[] {
+    return ['BEGIN:VEVENT', `UID:${uid}`, 'DTSTAMP:20260701T000000Z', `DTSTART:${start}`, `SUMMARY:${summary}`, ...lines, 'END:VEVENT'];
+  }
+
+  const titles = (ics: string, declinedBy?: ReadonlySet<string>) =>
+    parseICSEvents(ics, SOURCE, FROM, TO, 'UTC', declinedBy).map((e) => `${e.title} ${e.start.slice(0, 10)}`);
+
+  const ICS = calendar(
+    event('a', '20260710T170000Z', 'Declined by me', 'ATTENDEE;CN=Sam;PARTSTAT=DECLINED:mailto:Sam@Example.com'),
+    event('b', '20260711T170000Z', 'Accepted by me', 'ATTENDEE;PARTSTAT=ACCEPTED:mailto:sam@example.com', 'ATTENDEE;PARTSTAT=DECLINED:mailto:alex@example.com'),
+    event('c', '20260712T170000Z', 'Nobody invited'),
+    // As iCloud writes an invited person: a urn for the value, the address in EMAIL.
+    event('d', '20260713T170000Z', 'Declined, Apple style', 'ATTENDEE;CN=Sam;PARTSTAT=DECLINED;EMAIL=sam@example.com:urn:uuid:1F0C2B5A-0000-4000-8000-000000000001'),
+  );
+
+  it('keeps every event when no address is given', () => {
+    expect(titles(ICS)).toHaveLength(4);
+    expect(titles(ICS, new Set())).toHaveLength(4);
+  });
+
+  it('leaves out what one of the addresses declined, whoever else declined', () => {
+    expect(titles(ICS, ME)).toEqual(['Accepted by me 2026-07-11', 'Nobody invited 2026-07-12']);
+  });
+
+  it('hides only the one day of a series that was declined', () => {
+    const series = calendar(
+      event('w', '20260706T170000Z', 'Standup', 'RRULE:FREQ=WEEKLY;COUNT=3', 'ATTENDEE;PARTSTAT=ACCEPTED:mailto:sam@example.com'),
+      event('w', '20260713T170000Z', 'Standup', 'RECURRENCE-ID:20260713T170000Z', 'ATTENDEE;PARTSTAT=DECLINED:mailto:sam@example.com'),
+    );
+    expect(titles(series, ME)).toEqual(['Standup 2026-07-06', 'Standup 2026-07-20']);
+  });
+
+  it('hides a whole series that was declined', () => {
+    const series = calendar(event('w', '20260706T170000Z', 'Book club', 'RRULE:FREQ=WEEKLY;COUNT=3', 'ATTENDEE;PARTSTAT=DECLINED:mailto:sam@example.com'));
+    expect(titles(series, ME)).toEqual([]);
+  });
+
+  it('reads the address from the feed, and only while the switch is on', async () => {
+    const source = makeSource({ myEmail: ' Sam@example.com ' });
+    mockFetch.mockImplementation(async () => new Response(ICS, { status: 200, headers: { 'Content-Type': 'text/calendar' } }));
+
+    const off = await fetchICalEvents([source], FROM.toISOString(), TO.toISOString(), 'UTC');
+    const on = await fetchICalEvents([source], FROM.toISOString(), TO.toISOString(), 'UTC', true);
+    const noAddress = await fetchICalEvents([makeSource()], FROM.toISOString(), TO.toISOString(), 'UTC', true);
+
+    expect(off.events).toHaveLength(4);
+    // Asked a moment later with the switch on: the kept copy of the other answer must not be handed out.
+    expect(on.events.map((e) => e.title)).toEqual(['Accepted by me', 'Nobody invited']);
+    expect(noAddress.events).toHaveLength(4);
+  });
+});

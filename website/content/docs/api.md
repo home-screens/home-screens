@@ -988,7 +988,7 @@ Writes changed meals to Mealie. Requires a valid session, and the plan must live
 }
 ```
 
-Each cell is one meal as it should read now (`after`, or `null` to clear it) and the `sourceId`s it held in the copy the change was made from (`before`). An entry with a `sourceId` from that meal is updated in place, anything else is created, and entries left out are deleted. A typed `customText` becomes a Mealie note. A `mealId` must be a Mealie recipe (`mealie:<recipe id>`); a meal from the Home Screens library is refused with `400`. Mealie has no serving time or order for a day's entries, so Home Screens keeps `time` and the order of courses itself. `range` is optional: the days the sender has on screen, so the answer covers them.
+Each cell is one meal as it should read now (`after`, or `null` to clear it) and the `sourceId`s it held in the copy the change was made from (`before`). An entry with a `sourceId` from that meal is updated in place, anything else is created, and entries left out are deleted. A typed `customText` becomes a Mealie note. A `mealId` must be a Mealie recipe (`mealie:<recipe id>`); a meal from the Home Screens library is refused with `400`. Home Screens keeps `time` and the order of a meal's courses itself; which of two mains comes first follows Mealie's own order for the day (`position`, Mealie 3.32 on). `range` is optional: the days the sender has on screen, so the answer covers them.
 
 If any meal's entries in Mealie are no longer the ones in `before`, nothing is written and the answer is `409` with `"reason": "revision"` and the current plan. If Mealie stops part way, the answer is `502` with `"reason": "partial"` and the plan as Mealie now has it.
 

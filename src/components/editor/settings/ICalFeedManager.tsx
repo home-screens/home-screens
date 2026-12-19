@@ -43,6 +43,7 @@ export default function ICalFeedManager({ icalSources, onChange, health, onSourc
   const [newFeedName, setNewFeedName] = useState('');
   const [newFeedUrl, setNewFeedUrl] = useState('');
   const [newFeedHomeNetwork, setNewFeedHomeNetwork] = useState(false);
+  const [newFeedEmail, setNewFeedEmail] = useState('');
   const [linkCheck, setLinkCheck] = useState<LinkCheck>({ state: 'idle' });
   const [newFeedColor, setNewFeedColor] = useState(() => {
     const usedColors = new Set(icalSources.map(s => s.color));
@@ -54,6 +55,7 @@ export default function ICalFeedManager({ icalSources, onChange, health, onSourc
     setNewFeedName('');
     setNewFeedUrl('');
     setNewFeedHomeNetwork(false);
+    setNewFeedEmail('');
     setLinkCheck({ state: 'idle' });
     setShowAddForm(false);
   }
@@ -69,6 +71,7 @@ export default function ICalFeedManager({ icalSources, onChange, health, onSourc
       color: newFeedColor,
       enabled: true,
       ...(newFeedHomeNetwork ? { homeNetwork: true } : {}),
+      ...(newFeedEmail.trim() ? { myEmail: newFeedEmail.trim() } : {}),
     };
     onChange({ icalSources: [...icalSources, newSource] });
     if (status) onSourceChecked?.({ ...status, id: newSource.id, name: newSource.name });
@@ -192,6 +195,17 @@ export default function ICalFeedManager({ icalSources, onChange, health, onSourc
                       onChange={(v) => updateICalSource(source.id, { homeNetwork: v || undefined })}
                       description={t('modals.icalFeeds.homeNetworkHint')}
                     />
+                    <div>
+                      <input
+                        type="email"
+                        value={source.myEmail ?? ''}
+                        onChange={(e) => updateICalSource(source.id, { myEmail: e.target.value.trim() || undefined })}
+                        className={`w-full ${SETTINGS_INPUT_SM_CLASS}`}
+                        placeholder={t('modals.icalFeeds.myEmailPlaceholder')}
+                        aria-label={t('modals.icalFeeds.myEmailPlaceholder')}
+                      />
+                      <FieldHint>{t('modals.icalFeeds.myEmailHint')}</FieldHint>
+                    </div>
                     <div className="flex items-center gap-2.5">
                       <span className="text-xs text-hs-text-muted">{t('fields.color')}</span>
                       <CalendarColorChoice
@@ -234,6 +248,17 @@ export default function ICalFeedManager({ icalSources, onChange, health, onSourc
               onChange={(v) => { setNewFeedHomeNetwork(v); setLinkCheck({ state: 'idle' }); }}
               description={t('modals.icalFeeds.homeNetworkHint')}
             />
+            <div>
+              <input
+                type="email"
+                value={newFeedEmail}
+                onChange={(e) => setNewFeedEmail(e.target.value)}
+                className={`w-full ${SETTINGS_INPUT_SM_CLASS}`}
+                placeholder={t('modals.icalFeeds.myEmailPlaceholder')}
+                aria-label={t('modals.icalFeeds.myEmailPlaceholder')}
+              />
+              <FieldHint>{t('modals.icalFeeds.myEmailHint')}</FieldHint>
+            </div>
             {linkCheck.state === 'failed' && (
               <Notice tone="warning" testId="ical-link-check" title={linkCheck.message}>
                 {!linkCheck.unverified && <p>{t('modals.icalFeeds.checkFailedHint')}</p>}

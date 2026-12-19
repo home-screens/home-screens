@@ -732,7 +732,6 @@
         "verifyCredentialsPart3": ".",
         "signInHelp": "Log ind for automatisk at se dine kalendere. Kræver en Google OAuth-klient af typen \"TVs and Limited Input devices\" i Cloud Console.",
         "copyCode": "Kopiér kode",
-        "googleOnly": "Kun Google",
         "pausedExplanation": "Google er ikke forbundet lige nu, så disse kalendere opdateres ikke længere. Log ind igen ovenfor for at få dem tilbage.",
         "goneExplanation": "Google viser ikke længere disse kalendere. De er måske slettet eller ikke længere delt med dig. Fjern dem nedenfor.",
         "stillUsedByPhotos": "Forbindelsen er afbrudt på denne hub. Google Fotos-import bruger stadig det samme Google-login, så din Google-konto bliver ved med at vise Home Screens, indtil du også afbryder Google Fotos.",
@@ -788,7 +787,8 @@
         "help": "Vis helligdage i kalendermodulerne. Data fra Nager.Date."
       },
       "shared": {
-        "daysAheadLabel": "Dage frem"
+        "daysAheadLabel": "Dage frem",
+        "hideDeclinedHint": "Google- og iCloud-kalendere ved, hvilke begivenheder der er dine. For et iCal-/ICS-feed skal du tilføje din e-mail til feedet."
       },
       "health": {
         "heading": "Kildestatus",
@@ -6206,6 +6206,8 @@
       "checkUnavailable": "Linket kunne ikke tjekkes lige nu",
       "homeNetwork": "Hjemmenetværk",
       "homeNetworkHint": "Lader displayet læse en kalender fra en enhed på dit hjemmenetværk, for eksempel en kalenderserver, du selv kører.",
+      "myEmailPlaceholder": "Din e-mail i denne kalender (valgfrit)",
+      "myEmailHint": "Bruges af 'Skjul begivenheder du har afvist': Begivenheder, som denne adresse har sagt nej til, bliver ikke vist.",
       "removeFeed": "Fjern {name}",
       "removeConfirmMessage": "Begivenhederne holder op med at blive vist. Du kan tilføje linket igen når som helst.",
       "removeConfirmButton": "Fjern kalender"
@@ -6621,6 +6623,7 @@
     "icloud": {
       "albumLink": "Albumlink",
       "albumHelp": "Åbn albummet på din iPhone, slå 'Offentligt websted' til, og indsæt linket her. Hvis albummet er blevet opgraderet i iOS 27, får det gamle link ikke længere nye billeder, så indsæt det nye.",
+      "nothingNewSince": "Der er ikke føjet noget til dette album siden {date}. Hvis det er blevet opgraderet i iOS 27, så indsæt det nye link.",
       "noItemsFound": "Intet fundet endnu. Tjek linket, og sørg for, at 'Offentligt websted' er slået til for albummet.",
       "photoLinkDetected": "Dette er et fotolink, ikke et link til et delt album. Fotolinks holder op med at virke efter cirka en måned, så vi gemmer kopier i dit bibliotek og viser dem i stedet.",
       "photoLinkAction": "Gem i biblioteket",

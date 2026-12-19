@@ -2,7 +2,7 @@ import { createHash } from 'crypto';
 import { createDAVClient, type DAVCalendar } from 'tsdav';
 import type { CalendarEvent, ICloudSource } from '@/types/config';
 import type { ICloudAccount } from '@/lib/icloud-accounts';
-import { parseICSEvents } from '@/lib/ical-calendar';
+import { attendeeAddress, parseICSEvents } from '@/lib/ical-calendar';
 import { compareEventStarts, parseEventInstant } from '@/lib/calendar-utils';
 import { isoDateInTZ, localISODate } from '@/lib/timezone';
 import { settleSourceFetches, type SourceFetchResult } from '@/lib/calendar-source-status';
@@ -174,6 +174,67 @@ function calendarWritable(client: CalDAVClient, account: ICloudAccount, url: str
   return writable;
 }
 
+// The addresses iCloud knows an account by: the Apple ID it signs in with
+// and its other addresses (an @icloud.com one beside a Gmail Apple ID, say).
+// An invitation names whichever one it was sent to, so "events you declined"
+// has to know them all. They change only when the person changes their
+// account, so the answer is kept a day. A failed lookup is never kept, and
+// the Apple ID alone stands in until the next fetch asks again.
+const OWN_ADDRESSES_TTL_MS = 24 * 60 * 60 * 1000;
+
+const ownAddressCache = new Map<string, { at: number; addresses: Promise<ReadonlySet<string>> }>();
+
+/** Every `mailto:` address inside a PROPFIND value, however tsdav nested it. */
+function mailAddressesIn(value: unknown): string[] {
+  if (typeof value === 'string') {
+    const address = /^mailto:/i.test(value.trim()) ? attendeeAddress(value) : '';
+    return address ? [address] : [];
+  }
+  if (Array.isArray(value)) return value.flatMap(mailAddressesIn);
+  if (value && typeof value === 'object') return Object.values(value).flatMap(mailAddressesIn);
+  return [];
+}
+
+async function lookUpOwnAddresses(client: CalDAVClient): Promise<string[]> {
+  const principal = await withTimeout(
+    (fetchOptions) =>
+      client.propfind({ url: CALDAV_SERVER, props: { 'd:current-user-principal': {} }, depth: '0', fetchOptions }),
+    'iCloud account lookup',
+  );
+  const href = (principal.find((r) => r.ok && r.props?.currentUserPrincipal)?.props?.currentUserPrincipal as { href?: unknown } | undefined)?.href;
+  if (typeof href !== 'string' || !href) throw new Error('iCloud named no account to ask about');
+  const answers = await withTimeout(
+    (fetchOptions) =>
+      client.propfind({
+        url: new URL(href, CALDAV_SERVER).href,
+        props: { 'c:calendar-user-address-set': {} },
+        depth: '0',
+        fetchOptions,
+      }),
+    'iCloud account addresses',
+  );
+  return mailAddressesIn(answers.find((r) => r.ok && r.props?.calendarUserAddressSet)?.props?.calendarUserAddressSet);
+}
+
+/**
+ * The addresses whose "no" hides an event on this account's calendars. Never
+ * rejects: when iCloud cannot be asked, the Apple ID is the whole answer.
+ */
+function ownAddresses(client: CalDAVClient, account: ICloudAccount): Promise<ReadonlySet<string>> {
+  const key = credentialKey(account);
+  const cached = ownAddressCache.get(key);
+  if (cached && Date.now() - cached.at < OWN_ADDRESSES_TTL_MS) return cached.addresses;
+  const appleId = attendeeAddress(account.appleId);
+  const withAppleId = (found: string[]) => new Set([...(appleId ? [appleId] : []), ...found]);
+  const addresses: Promise<ReadonlySet<string>> = lookUpOwnAddresses(client).then(withAppleId, (err) => {
+    log.warn(`Could not list the addresses of ${account.appleId}; only the Apple ID is matched against declined events`, err);
+    if (ownAddressCache.get(key)?.addresses === addresses) ownAddressCache.delete(key);
+    return withAppleId([]);
+  });
+  ownAddressCache.set(key, { at: Date.now(), addresses });
+  return addresses;
+}
+
 /**
  * Whether a calendar object is a repeating event: a VEVENT with an RRULE, or
  * a changed day of a series (RECURRENCE-ID). One object holds one event and
@@ -258,6 +319,7 @@ export async function fetchICloudEvents(
   timeMin: string,
   timeMax: string,
   timezone?: string,
+  hideDeclined = false,
 ): Promise<{ events: CalendarEvent[]; results: SourceFetchResult[] }> {
   const from = new Date(timeMin);
   const to = new Date(timeMax);
@@ -280,7 +342,7 @@ export async function fetchICloudEvents(
             ({ id: s.id, name: s.name, ok: false, error: 'No iCloud account is connected for this calendar', messageKey: 'icloudNoAccount' })),
         };
       }
-      return fetchAccountEvents(account, accountSources, from, to, timezone);
+      return fetchAccountEvents(account, accountSources, from, to, timezone, hideDeclined);
     },
     ([, accountSources], reason) => {
       // Account-level failure (auth or network): every source on it fails.
@@ -299,7 +361,8 @@ async function fetchAccountEvents(
   sources: ICloudSource[],
   from: Date,
   to: Date,
-  timezone?: string,
+  timezone: string | undefined,
+  hideDeclined: boolean,
 ): Promise<{ events: CalendarEvent[]; results: SourceFetchResult[] }> {
   const results: SourceFetchResult[] = [];
   const calendarSources = sources.filter((s) => {
@@ -331,6 +394,7 @@ async function fetchAccountEvents(
   }
   if (client && pendingClient) {
     const caldavClient = client;
+    const declinedBy = hideDeclined ? await ownAddresses(caldavClient, account) : undefined;
     const settled = await settleSourceFetches(
       calendarSources,
       async (source) => {
@@ -350,7 +414,7 @@ async function fetchAccountEvents(
         for (const obj of objects) {
           if (!obj.data) continue;
           try {
-            const parsed = parseICSEvents(obj.data, source, from, to, timezone);
+            const parsed = parseICSEvents(obj.data, source, from, to, timezone, declinedBy);
             const repeats = objectRepeats(obj.data);
             // The object's address and version go back with a change, so
             // only an object that has both can be written.
@@ -407,6 +471,7 @@ export function clearICloudCaches(): void {
   birthdayCache.clear();
   caldavClients.clear();
   privilegeCache.clear();
+  ownAddressCache.clear();
 }
 
 async function loadAccountBirthdays(account: ICloudAccount): Promise<AccountBirthday[]> {

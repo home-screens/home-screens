@@ -732,7 +732,6 @@
         "verifyCredentialsPart3": ".",
         "signInHelp": "Connectez-vous pour voir automatiquement vos calendriers. Nécessite un client OAuth Google de type « TVs and Limited Input devices » dans la console Cloud.",
         "copyCode": "Copier le code",
-        "googleOnly": "Google uniquement",
         "pausedExplanation": "Google n'est pas connecté pour le moment, donc ces agendas ne se mettent plus à jour. Reconnectez-vous ci-dessus pour les retrouver.",
         "goneExplanation": "Google ne liste plus ces calendriers. Ils ont peut-être été supprimés ou ne sont plus partagés avec vous. Retirez-les ci-dessous.",
         "stillUsedByPhotos": "Déconnecté de ce hub. L'import Google Photos utilise toujours la même connexion Google, donc Home Screens restera affiché dans votre compte Google tant que vous n'aurez pas aussi déconnecté Google Photos.",
@@ -788,7 +787,8 @@
         "help": "Affiche les jours fériés sur les modules calendrier. Données fournies par Nager.Date."
       },
       "shared": {
-        "daysAheadLabel": "Jours à l'avance"
+        "daysAheadLabel": "Jours à l'avance",
+        "hideDeclinedHint": "Les calendriers Google et iCloud savent quels événements sont les vôtres. Pour un flux iCal / ICS, ajoutez votre adresse e-mail au flux."
       },
       "health": {
         "heading": "État des sources",
@@ -6206,6 +6206,8 @@
       "checkUnavailable": "Impossible de vérifier le lien pour le moment",
       "homeNetwork": "Réseau domestique",
       "homeNetworkHint": "Permet de lire un calendrier depuis un appareil de votre réseau domestique, comme un serveur de calendrier que vous hébergez.",
+      "myEmailPlaceholder": "Votre adresse e-mail dans ce calendrier (facultatif)",
+      "myEmailHint": "Sert à « Masquer les événements refusés » : les événements que cette adresse a refusés ne sont pas affichés.",
       "removeFeed": "Retirer {name}",
       "removeConfirmMessage": "Ses événements ne s'affichent plus. Vous pouvez rajouter le lien à tout moment.",
       "removeConfirmButton": "Retirer le calendrier"
@@ -6621,6 +6623,7 @@
     "icloud": {
       "albumLink": "Lien de l'album",
       "albumHelp": "Sur votre iPhone, ouvrez l'album, activez « Site web public », puis collez le lien ici. Si l'album a été mis à niveau sous iOS 27, les nouvelles photos n'arrivent plus par l'ancien lien : collez le nouveau.",
+      "nothingNewSince": "Rien n'a été ajouté à cet album depuis le {date}. S'il a été mis à niveau sous iOS 27, collez son nouveau lien.",
       "noItemsFound": "Rien trouvé pour l'instant. Vérifiez le lien et assurez-vous que « Site web public » est activé pour l'album.",
       "photoLinkDetected": "Ceci est un lien de photos, pas un lien d'album partagé. Les liens photos expirent après environ un mois ; nous enregistrons donc des copies dans votre bibliothèque et les affichons à la place.",
       "photoLinkAction": "Enregistrer dans la bibliothèque",

@@ -42,6 +42,8 @@ interface RawDerivative {
 interface RawPhoto {
   photoGuid?: string;
   mediaAssetType?: string;
+  /** When the item was put in the album, as an ISO instant. */
+  batchDateCreated?: string;
   derivatives?: Record<string, RawDerivative>;
 }
 
@@ -57,6 +59,8 @@ interface AlbumEntry {
   type: 'image' | 'video';
   mainChecksum: string;
   posterChecksum?: string;
+  /** When the item was put in the album (ms since epoch), when Apple said. */
+  addedAt?: number;
 }
 
 // Apple's shared-album web client sends these; requests without a browser-ish
@@ -252,6 +256,8 @@ async function readAlbumEntries(token: string): Promise<AlbumEntry[] | null> {
   const entries: AlbumEntry[] = [];
   for (const photo of photos) {
     if (!photo || typeof photo.photoGuid !== 'string' || !photo.derivatives) continue;
+    const added = typeof photo.batchDateCreated === 'string' ? Date.parse(photo.batchDateCreated) : NaN;
+    const addedAt = Number.isFinite(added) ? { addedAt: added } : {};
     if (photo.mediaAssetType === 'video') {
       const video = bestVideoDerivative(photo.derivatives);
       if (!video?.checksum) continue;
@@ -261,11 +267,12 @@ async function readAlbumEntries(token: string): Promise<AlbumEntry[] | null> {
         type: 'video',
         mainChecksum: video.checksum,
         ...(poster?.checksum ? { posterChecksum: poster.checksum } : {}),
+        ...addedAt,
       });
     } else {
       const image = bestImageDerivative(photo.derivatives);
       if (!image?.checksum) continue;
-      entries.push({ guid: photo.photoGuid, type: 'image', mainChecksum: image.checksum });
+      entries.push({ guid: photo.photoGuid, type: 'image', mainChecksum: image.checksum, ...addedAt });
     }
   }
   return entries;
@@ -287,7 +294,8 @@ function isAlbumEntry(value: unknown): value is AlbumEntry {
   return typeof entry === 'object' && entry !== null
     && typeof entry.guid === 'string' && typeof entry.mainChecksum === 'string'
     && (entry.type === 'image' || entry.type === 'video')
-    && (entry.posterChecksum === undefined || typeof entry.posterChecksum === 'string');
+    && (entry.posterChecksum === undefined || typeof entry.posterChecksum === 'string')
+    && (entry.addedAt === undefined || typeof entry.addedAt === 'number');
 }
 
 /**
@@ -359,6 +367,17 @@ export async function listSharedStreamsAlbum(token: string): Promise<ICloudAlbum
     type: entry.type,
     hasPoster: entry.posterChecksum !== undefined,
   }));
+}
+
+/**
+ * When the album last had something put in it (ms since epoch), from the
+ * copy the hub keeps; null when the album is gone, empty, or Apple gave no
+ * dates. An album upgraded on iOS 27 keeps answering here with what it held
+ * at the upgrade and never gets anything new.
+ */
+export async function sharedStreamsLastAdded(token: string): Promise<number | null> {
+  const added = ((await state.albums.entries(token)) ?? []).flatMap((entry) => entry.addedAt ?? []);
+  return added.length > 0 ? added.reduce((latest, at) => Math.max(latest, at)) : null;
 }
 
 /**

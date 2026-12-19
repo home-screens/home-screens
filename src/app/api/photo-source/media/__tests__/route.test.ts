@@ -17,7 +17,13 @@ vi.mock('@/lib/photo-sources/art', async (importOriginal) => {
   return { ...actual, artCount: vi.fn() };
 });
 
+vi.mock('@/lib/icloud-media', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@/lib/icloud-media')>();
+  return { ...actual, icloudOldLinkLastAdded: vi.fn() };
+});
+
 import { listPhotoSource, PhotoSourceError } from '@/lib/photo-sources';
+import { icloudOldLinkLastAdded } from '@/lib/icloud-media';
 import { artCount } from '@/lib/photo-sources/art';
 import { SetupError } from '@/lib/api-utils';
 import { UnsupportedImageFormatError } from '@/lib/library-import';
@@ -119,8 +125,18 @@ describe('GET /api/photo-source/media', () => {
     expect(artCount).toHaveBeenLastCalledWith({ kind: 'art', aspectTolerance: 0.1 }, undefined);
   });
 
+  it('answers when an iCloud album last got a photo for info=lastAdded', async () => {
+    vi.mocked(icloudOldLinkLastAdded).mockResolvedValueOnce('2026-05-20T18:30:00.000Z');
+    const res = await GET(req(`kind=icloud&link=${encodeURIComponent('https://www.icloud.com/sharedalbum/#B125ON9t3mbLNC')}&info=lastAdded`));
+    expect(await res.json()).toEqual({ lastAdded: '2026-05-20T18:30:00.000Z' });
+    expect(icloudOldLinkLastAdded).toHaveBeenCalledWith('https://www.icloud.com/sharedalbum/#B125ON9t3mbLNC');
+    expect(mockList).not.toHaveBeenCalled();
+  });
+
   it('refuses info for other sources and any other kind of info', async () => {
     expect((await GET(req('kind=immich&info=count'))).status).toBe(400);
     expect((await GET(req('kind=art&info=museums'))).status).toBe(400);
+    expect((await GET(req('kind=art&info=lastAdded'))).status).toBe(400);
+    expect((await GET(req('kind=icloud&link=x&info=count'))).status).toBe(400);
   });
 });

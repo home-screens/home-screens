@@ -4,6 +4,7 @@ import { withDisplayAuth } from '@/lib/api-utils';
 import { clampPhotoCount, isMediaTypes, parsePhotoSourceParams } from '@/lib/photo-source';
 import { listPhotoSource, photoSourceErrorResponse } from '@/lib/photo-sources';
 import { artCount } from '@/lib/photo-sources/art';
+import { icloudOldLinkLastAdded } from '@/lib/icloud-media';
 import { LIBRARY_REVISION_HEADER, libraryRevision } from '@/lib/library-revision';
 
 export const dynamic = 'force-dynamic';
@@ -19,6 +20,8 @@ export const dynamic = 'force-dynamic';
  * `info=count` (art) answers `{ count }`, how many paintings match, instead
  * of pictures. With `w` and `h` (a screen's size) the count keeps to the
  * source's screen-shape filter, as a rotating background does.
+ * `info=lastAdded` (icloud) answers `{ lastAdded }`: when an old-style album
+ * link last had something put in it, or null when that is not known.
  *
  * A library list carries the library revision it reflects, taken before the
  * folder is read, so a wall whose heartbeat names a newer one re-reads it.
@@ -29,6 +32,9 @@ export const GET = withDisplayAuth(async (request: NextRequest) => {
   if (!source) return NextResponse.json({ error: 'Unknown photo source' }, { status: 400 });
   const info = params.get('info');
   if (info) {
+    if (source.kind === 'icloud' && info === 'lastAdded') {
+      return NextResponse.json({ lastAdded: await icloudOldLinkLastAdded(source.albumUrl) });
+    }
     if (source.kind !== 'art' || info !== 'count') return NextResponse.json({ error: 'Unknown info' }, { status: 400 });
     const w = Number(params.get('w'));
     const h = Number(params.get('h'));
