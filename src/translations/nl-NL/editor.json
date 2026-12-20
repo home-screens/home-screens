@@ -3083,7 +3083,21 @@
       "formErrorHeight": "Hoogte moet tussen {min} en {max} liggen. Kijk of er een cijfer ontbreekt: de meeste displays zijn 1080 of 1920 hoog.",
       "softwareUpdateWaiting": "Update staat klaar",
       "softwareNeedsSetup": "Instellen nodig",
-      "mainDisplayName": "Hoofddisplay"
+      "mainDisplayName": "Hoofddisplay",
+      "oneWall": {
+        "title": "Nu nog maar één display?",
+        "body": "Instellingen is verdeeld in Standaardwaarden en Per display voor huizen met meer dan één display. Met één display heb je die verdeling niet nodig. De muur blijft tonen wat hij nu toont.",
+        "button": "Terug naar één muur",
+        "confirmTitle": "Terug naar één muur?",
+        "confirmScreens": {
+          "one": "Je {count} scherm blijft zoals het is.",
+          "other": "Je {count} schermen blijven zoals ze zijn."
+        },
+        "confirmRest": "De muur houdt zijn formaat en draaiing. Instellingen wordt weer één lijst, zonder Standaardwaarden en Per display.",
+        "confirmOwn": "Waar {name} een eigen instelling had, blijft die behouden.",
+        "confirmLater": "Je kunt altijd weer een display toevoegen.",
+        "done": "Dit huis heeft weer één muur."
+      }
     },
     "header": {
       "backToEditor": "Editor",

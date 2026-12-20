@@ -3083,7 +3083,21 @@
       "formErrorHeight": "La hauteur doit être comprise entre {min} et {max}. Vérifiez qu'il ne manque pas un chiffre : la plupart des affichages font 1080 ou 1920 de haut.",
       "softwareUpdateWaiting": "Mise à jour en attente",
       "softwareNeedsSetup": "Configuration requise",
-      "mainDisplayName": "Affichage principal"
+      "mainDisplayName": "Affichage principal",
+      "oneWall": {
+        "title": "Plus qu'un seul affichage ?",
+        "body": "Les réglages sont séparés en Valeurs par défaut et Par affichage pour les foyers qui ont plus d'un affichage. Avec un seul, cette séparation ne sert à rien. Le mur continue d'afficher ce qu'il affiche maintenant.",
+        "button": "Revenir à un seul mur",
+        "confirmTitle": "Revenir à un seul mur ?",
+        "confirmScreens": {
+          "one": "Votre {count} écran reste tel quel.",
+          "other": "Vos {count} écrans restent tels quels."
+        },
+        "confirmRest": "Le mur garde sa taille et sa rotation. Les réglages redeviennent une seule liste, sans Valeurs par défaut ni Par affichage.",
+        "confirmOwn": "Là où {name} avait son propre réglage, c'est celui-ci qui est gardé.",
+        "confirmLater": "Vous pouvez rajouter un affichage à tout moment.",
+        "done": "Ce foyer n'a de nouveau qu'un seul mur."
+      }
     },
     "header": {
       "backToEditor": "Éditeur",

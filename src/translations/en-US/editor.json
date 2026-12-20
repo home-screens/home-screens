@@ -3083,7 +3083,21 @@
       "formErrorHeight": "Height must be between {min} and {max}. Check for a missing digit: most displays are 1080 or 1920 tall.",
       "softwareUpdateWaiting": "Update waiting",
       "softwareNeedsSetup": "Needs setup",
-      "mainDisplayName": "Main display"
+      "mainDisplayName": "Main display",
+      "oneWall": {
+        "title": "Only one display now?",
+        "body": "Settings is split into Defaults and Per display for homes with more than one display. With one display you don't need the split. The wall keeps showing what it shows now.",
+        "button": "Go back to one wall",
+        "confirmTitle": "Go back to one wall?",
+        "confirmScreens": {
+          "one": "Your {count} screen stays as it is.",
+          "other": "Your {count} screens stay as they are."
+        },
+        "confirmRest": "The wall keeps its size and rotation. Settings becomes one list again, with no Defaults and Per display.",
+        "confirmOwn": "Where {name} had its own setting, that one is kept.",
+        "confirmLater": "You can add a display again any time.",
+        "done": "This home has one wall again."
+      }
     },
     "header": {
       "backToEditor": "Editor",

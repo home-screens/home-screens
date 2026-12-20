@@ -300,6 +300,97 @@ test.describe('display removal', () => {
   });
 });
 
+/* ─── Going back to one wall ──────────────────────────────────────────────── */
+
+test.describe('going back to one wall', () => {
+  /** A home that added a second display once and deleted it: only main is left, with a setting of its own. */
+  function mainOnlyConfig(): ScreenConfiguration {
+    return baseConfig({
+      displays: [{
+        id: 'main', name: 'Main',
+        displayWidth: 1920, displayHeight: 1080,
+        settings: { rotationIntervalMs: 7000 },
+        screens: [makeScreen('main-screen', 'Main Screen', [textModule('MAIN DISPLAY', { id: 'main-text' })])],
+      }],
+    });
+  }
+
+  test('folds the main display back into the home and puts Settings back together', async ({ page, request }) => {
+    await putConfig(request, mainOnlyConfig());
+    await page.goto('/editor/settings?section=displays');
+
+    const box = page.getByTestId('back-to-one-wall');
+    await expect(box).toBeVisible();
+    await expect(page.getByText('All displays')).toBeVisible();
+    await box.getByRole('button', { name: 'Go back to one wall' }).click();
+
+    const ask = page.getByRole('dialog', { name: 'Go back to one wall?' });
+    await expect(ask).toContainText('Your 1 screen stays as it is.');
+    // Main runs on a rotation time of its own, so the question says it is kept.
+    await expect(ask).toContainText('Where Main had its own setting, that one is kept.');
+    await ask.getByRole('button', { name: 'Go back to one wall' }).click();
+
+    await expect(page.getByTestId('displays-save-status')).toHaveText('This home has one wall again.');
+    await expect(box).toHaveCount(0);
+    await expect(page.getByText('All displays')).toHaveCount(0);
+    await expect(page.getByRole('heading', { name: 'Run Home Screens on multiple displays' })).toBeVisible();
+
+    await expect.poll(async () => {
+      const cfg = await getConfig(request);
+      return {
+        displays: cfg.displays ?? null,
+        screens: cfg.screens.map((s) => s.id),
+        rotation: cfg.settings.rotationIntervalMs,
+        width: cfg.settings.displayWidth,
+        height: cfg.settings.displayHeight,
+      };
+    }).toEqual({ displays: null, screens: ['main-screen'], rotation: 7000, width: 1920, height: 1080 });
+
+    // The editor opens on the same screen, with no display to pick.
+    await page.goto('/editor');
+    await expect(page.locator('[data-module-id="main-text"]')).toBeVisible();
+    await expect(page.getByTestId('display-switcher')).toHaveCount(0);
+  });
+
+  test('cancelling the question changes nothing', async ({ page, request }) => {
+    await putConfig(request, mainOnlyConfig());
+    await page.goto('/editor/settings?section=displays');
+    await page.getByTestId('back-to-one-wall').getByRole('button').click();
+    await page.getByRole('dialog', { name: 'Go back to one wall?' }).getByRole('button', { name: 'Cancel' }).click();
+    await expect(page.getByTestId('back-to-one-wall')).toBeVisible();
+    expect((await readDisplays(request)).map((d) => d.id)).toEqual(['main']);
+  });
+
+  test('is not offered while another display exists', async ({ page, request }) => {
+    await putConfig(request, twoDisplayConfig());
+    await page.goto('/editor/settings?section=displays');
+    await expect(page.getByText('2 displays in this home')).toBeVisible();
+    await expect(page.getByTestId('back-to-one-wall')).toHaveCount(0);
+  });
+
+  test('a wall that was running as the main display keeps showing its screens', async ({ page, request, context }) => {
+    await putConfig(request, mainOnlyConfig());
+    const wall = await context.newPage();
+    await wall.goto('/display');
+    await expect(wall.getByText('MAIN DISPLAY')).toBeVisible();
+
+    await page.goto('/editor/settings?section=displays');
+    await page.getByTestId('back-to-one-wall').getByRole('button').click();
+    await page.getByRole('dialog', { name: 'Go back to one wall?' }).getByRole('button', { name: 'Go back to one wall' }).click();
+    await expect(page.getByTestId('displays-save-status')).toHaveText('This home has one wall again.');
+
+    // The wall now follows the home's own screens: a change to them reaches it.
+    const cfg = await getConfig(request);
+    expect(cfg.displays).toBeUndefined();
+    await putConfig(request, {
+      ...cfg,
+      screens: [makeScreen('main-screen', 'Main Screen', [textModule('ONE WALL AGAIN', { id: 'main-text' })])],
+    });
+    await expect(wall.getByText('ONE WALL AGAIN')).toBeVisible({ timeout: 30_000 });
+    await wall.close();
+  });
+});
+
 /* ─── Orientation change scales module positions ──────────────────────────── */
 
 test.describe('orientation change scaling', () => {

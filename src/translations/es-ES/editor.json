@@ -3095,7 +3095,21 @@
       "formErrorHeight": "El alto tiene que estar entre {min} y {max}. Mira si falta un dígito: la mayoría de los displays tienen 1080 o 1920 píxeles de alto.",
       "softwareUpdateWaiting": "Actualización pendiente",
       "softwareNeedsSetup": "Requiere configuración",
-      "mainDisplayName": "Display principal"
+      "mainDisplayName": "Display principal",
+      "oneWall": {
+        "title": "¿Ahora solo hay un display?",
+        "body": "Los ajustes se dividen en Valores predeterminados y Por display para los hogares con más de un display. Con uno solo no hace falta la división. La pared sigue mostrando lo mismo que ahora.",
+        "button": "Volver a una sola pared",
+        "confirmTitle": "¿Volver a una sola pared?",
+        "confirmScreens": {
+          "one": "Tu {count} pantalla se queda como está.",
+          "other": "Tus {count} pantallas se quedan como están."
+        },
+        "confirmRest": "La pared conserva su tamaño y su rotación. Los ajustes vuelven a ser una sola lista, sin Valores predeterminados ni Por display.",
+        "confirmOwn": "Donde {name} tenía su propio ajuste, se conserva ese.",
+        "confirmLater": "Puedes volver a añadir un display cuando quieras.",
+        "done": "Este hogar vuelve a tener una sola pared."
+      }
     },
     "header": {
       "backToEditor": "Editor",

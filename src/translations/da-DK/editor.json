@@ -3083,7 +3083,21 @@
       "formErrorHeight": "Højden skal være mellem {min} og {max}. Se efter et manglende ciffer: de fleste displays er 1080 eller 1920 høje.",
       "softwareUpdateWaiting": "Opdatering venter",
       "softwareNeedsSetup": "Skal sættes op",
-      "mainDisplayName": "Hoveddisplay"
+      "mainDisplayName": "Hoveddisplay",
+      "oneWall": {
+        "title": "Kun ét display nu?",
+        "body": "Indstillinger er delt i Standarder og Pr. display til hjem med mere end ét display. Med ét display har du ikke brug for opdelingen. Væggen viser fortsat det, den viser nu.",
+        "button": "Gå tilbage til én væg",
+        "confirmTitle": "Gå tilbage til én væg?",
+        "confirmScreens": {
+          "one": "Din {count} skærm bliver, som den er.",
+          "other": "Dine {count} skærme bliver, som de er."
+        },
+        "confirmRest": "Væggen beholder sin størrelse og rotation. Indstillinger bliver én liste igen, uden Standarder og Pr. display.",
+        "confirmOwn": "Hvor {name} havde sin egen indstilling, beholdes den.",
+        "confirmLater": "Du kan altid tilføje et display igen.",
+        "done": "Dette hjem har én væg igen."
+      }
     },
     "header": {
       "backToEditor": "Editor",

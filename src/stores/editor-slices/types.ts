@@ -261,6 +261,8 @@ export interface DisplayActions {
   addDisplay: (display: Omit<DisplayNode, 'screens'> & { screens?: Screen[] }, mainName?: string) => void;
   updateDisplay: (id: string, updates: Partial<DisplayNode>) => void;
   removeDisplay: (id: string) => void;
+  /** Fold the main display back into a home with one wall. Does nothing while another display exists. */
+  goBackToOneWall: () => void;
 }
 
 export interface LayoutActions {

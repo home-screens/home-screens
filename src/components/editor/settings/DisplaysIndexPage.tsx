@@ -39,7 +39,8 @@ import Notice from '@/components/ui/Notice';
 import { useOriginStatus } from '@/hooks/useOrigin';
 import HubAddressUnknownNotice from '@/components/editor/HubAddressUnknownNotice';
 import { useSettingsSaveFailedText } from '@/hooks/useSettingsAutosave';
-import { isOneWallHome } from '@/lib/one-wall-home';
+import { canGoBackToOneWall, isOneWallHome, mainDisplayHasOwnSettings } from '@/lib/one-wall-home';
+import { useConfirmStore } from '@/stores/confirm-store';
 import StatusPill from '@/components/ui/StatusPill';
 
 // Lives in `src/lib/client-address.ts`; re-exported for the callers and tests that import it from here.
@@ -433,7 +434,7 @@ export default function DisplaysIndexPage() {
   const locale = useLocale();
   const tCore = useTranslate('core');
   const router = useRouter();
-  const { config, addDisplay, saveConfig } = useEditorStore();
+  const { config, addDisplay, goBackToOneWall, saveConfig } = useEditorStore();
 
   // Heartbeat poll for the card grid and the unadopted section. Pauses on
   // hidden tabs (previously this page kept polling from a background tab);
@@ -446,7 +447,7 @@ export default function DisplaysIndexPage() {
   const [adding, setAdding] = useState(false);
   const [adoptingId, setAdoptingId] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
-  const [saveMessage, setSaveMessage] = useState<'saved' | 'failed' | null>(null);
+  const [saveMessage, setSaveMessage] = useState<'saved' | 'failed' | 'oneWall' | null>(null);
   const failedText = useSettingsSaveFailedText();
 
   if (!config) return null;
@@ -476,14 +477,14 @@ export default function DisplaysIndexPage() {
    * anything less means a navigation to `/display/<id>` reads stale config
    * from disk and hits DisplayNotFound even though the UI shows success.
    */
-  const mutateAndSave = async (mutate: () => void) => {
+  const mutateAndSave = async (mutate: () => void, done: 'saved' | 'oneWall' = 'saved') => {
     mutate();
     setSaving(true);
     setSaveMessage(null);
     try {
       await saveConfig();
-      setSaveMessage('saved');
-      setTimeout(() => setSaveMessage(null), 2000);
+      setSaveMessage(done);
+      setTimeout(() => setSaveMessage(null), done === 'saved' ? 2000 : 6000);
       refresh();
     } catch {
       setSaveMessage('failed');
@@ -496,6 +497,30 @@ export default function DisplaysIndexPage() {
     setAdding(false);
     setAdoptingId(null);
     await mutateAndSave(() => addDisplay(display, t('settings.displaysIndex.mainDisplayName')));
+  };
+
+  /**
+   * Fold the main display back into a home with one wall. Nothing is thrown
+   * away, so the question has the plain button and not the red one.
+   */
+  const handleGoBack = async () => {
+    const main = displays[0];
+    const ok = await useConfirmStore.getState().confirm({
+      title: t('settings.displaysIndex.oneWall.confirmTitle'),
+      message: [
+        `${t('settings.displaysIndex.oneWall.confirmScreens', { count: displayScreenCount(main) })} ${t('settings.displaysIndex.oneWall.confirmRest')}`,
+        [
+          ...(mainDisplayHasOwnSettings(config) ? [t('settings.displaysIndex.oneWall.confirmOwn', { name: main.name })] : []),
+          t('settings.displaysIndex.oneWall.confirmLater'),
+        ].join(' '),
+      ].join('\n\n'),
+      confirmLabel: t('settings.displaysIndex.oneWall.button'),
+      variant: 'primary',
+    });
+    if (!ok) return;
+    setAdding(false);
+    setAdoptingId(null);
+    await mutateAndSave(goBackToOneWall, 'oneWall');
   };
 
   /**
@@ -665,6 +690,22 @@ export default function DisplaysIndexPage() {
         )
       )}
 
+      {/* The way back for a home whose list holds only the main display. */}
+      {canGoBackToOneWall(displays) && !adding && (
+        <div
+          className="rounded-lg border border-hs-border bg-hs-panel/40 px-5 py-4 mb-5 flex items-center gap-5"
+          data-testid="back-to-one-wall"
+        >
+          <div className="flex-1 min-w-0">
+            <div className="text-sm font-medium text-hs-text-body mb-1">{t('settings.displaysIndex.oneWall.title')}</div>
+            <p className="text-[13px] text-hs-text-muted leading-relaxed">{t('settings.displaysIndex.oneWall.body')}</p>
+          </div>
+          <Button variant="secondary" className="shrink-0" disabled={saving} onClick={handleGoBack}>
+            {t('settings.displaysIndex.oneWall.button')}
+          </Button>
+        </div>
+      )}
+
       {/* Add form */}
       {adding && !adoptingId && (
         <div className="mb-5">
@@ -771,10 +812,12 @@ export default function DisplaysIndexPage() {
         <div className="flex items-center gap-2 mt-6 border-t border-hs-border pt-4 text-xs">
           {saving && <span className="text-hs-text-faint">{tCore('status.saving')}</span>}
           {!saving && saveMessage && (
-            <span className={saveMessage === 'saved' ? 'text-hs-success' : 'text-hs-danger'}>
+            <span className={saveMessage === 'failed' ? 'text-hs-danger' : 'text-hs-success'} data-testid="displays-save-status">
               {saveMessage === 'saved'
                 ? t('common.saved')
-                : failedText}
+                : saveMessage === 'oneWall'
+                  ? t('settings.displaysIndex.oneWall.done')
+                  : failedText}
             </span>
           )}
         </div>

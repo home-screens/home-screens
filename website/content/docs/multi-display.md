@@ -77,6 +77,12 @@ A **Display Control** module on a touchscreen can do the same from the wall, aim
 
 A **Quick Timer** starts its timer on every display unless **Show it on** is set to **This display** in its settings. See [Quick Timer](/docs/module-reference#quick-timer).
 
+## Going back to one display
+
+Delete every display but the main one (each display's own page has a button to delete it), and **Settings > Per display > All displays** shows a box that asks **Only one display now?** Press **Go back to one wall** and Settings becomes one list again, with no Defaults and Per display. The main display's screens, profiles, rules, size and rotation become your home's own, and any setting it had its own value for keeps that value. The wall loads once and carries on showing the same screens.
+
+You can press **Add display** again any time.
+
 ## If something goes wrong
 
 **The new display does not appear under waiting to be added.** Check that it is on and can reach the hub's address (the same one you typed into the installer). It appears within about ten seconds of booting and disappears from the list again if it has not been heard from for two minutes, so restart it and look again. On the display itself, the waiting screen names the hub address it is trying.

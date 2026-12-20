@@ -3083,7 +3083,21 @@
       "formErrorHeight": "Die Höhe muss zwischen {min} und {max} liegen. Prüfe, ob eine Ziffer fehlt: Die meisten Displays sind 1080 oder 1920 Pixel hoch.",
       "softwareUpdateWaiting": "Update steht an",
       "softwareNeedsSetup": "Einrichtung nötig",
-      "mainDisplayName": "Hauptdisplay"
+      "mainDisplayName": "Hauptdisplay",
+      "oneWall": {
+        "title": "Nur noch ein Display?",
+        "body": "Die Einstellungen sind in Standardwerte und Pro Display geteilt, für ein Zuhause mit mehr als einem Display. Mit einem Display brauchst du die Teilung nicht. Die Wand zeigt weiter, was sie jetzt zeigt.",
+        "button": "Zurück zu einer Wand",
+        "confirmTitle": "Zurück zu einer Wand?",
+        "confirmScreens": {
+          "one": "Dein {count} Bildschirm bleibt, wie er ist.",
+          "other": "Deine {count} Bildschirme bleiben, wie sie sind."
+        },
+        "confirmRest": "Die Wand behält Größe und Drehung. Die Einstellungen werden wieder eine Liste, ohne Standardwerte und Pro Display.",
+        "confirmOwn": "Wo {name} eine eigene Einstellung hatte, bleibt diese erhalten.",
+        "confirmLater": "Du kannst jederzeit wieder ein Display hinzufügen.",
+        "done": "Dieses Zuhause hat wieder eine Wand."
+      }
     },
     "header": {
       "backToEditor": "Editor",

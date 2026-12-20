@@ -7,6 +7,7 @@ import {
   buildBootstrapMain,
   buildNewDisplay,
 } from '@/lib/editor-multi-display';
+import { backToOneWall, canGoBackToOneWall } from '@/lib/one-wall-home';
 import { COALESCE_KEYS } from '@/stores/editor-save';
 import type { DisplayActions, EditorGet, MutateConfig } from './types';
 
@@ -119,6 +120,22 @@ export function createDisplaySlice(
           selectedDisplayId: nextSelected,
           selectedScreenId: nextSelectedScreenId,
           selectedModuleId: nextSelected !== selectedDisplayId ? null : get().selectedModuleId,
+        };
+      });
+    },
+
+    goBackToOneWall: () => {
+      const { selectedScreenId } = get();
+      mutateConfig((config) => {
+        if (!canGoBackToOneWall(config.displays)) return {};
+        const next = backToOneWall(config);
+        // The screens keep their ids, so the one being edited stays open.
+        const stillThere = next.screens.some((s) => s.id === selectedScreenId);
+        return {
+          config: next,
+          selectedDisplayId: null,
+          selectedScreenId: stillThere ? selectedScreenId : next.screens[0]?.id ?? null,
+          ...(stillThere ? {} : { selectedModuleId: null }),
         };
       });
     },
