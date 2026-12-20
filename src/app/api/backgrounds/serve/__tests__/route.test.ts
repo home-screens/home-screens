@@ -342,6 +342,36 @@ describe('image revalidation', () => {
     expect(replaced.headers.get('ETag')).not.toBe(etag);
   });
 
+  it('lets the browser keep a picture asked for with its current version, and only that', async () => {
+    await fs.writeFile(path.join(bgsDir, 'pic.jpg'), 'jpeg bytes');
+    const version = String(Math.round((await fs.stat(path.join(bgsDir, 'pic.jpg'))).mtimeMs));
+    const GET = await getGET();
+
+    const kept = await GET(makeRequest({ file: 'pic.jpg', v: version }));
+    expect(kept.status).toBe(200);
+    expect(kept.headers.get('Cache-Control')).toBe('private, max-age=31536000, immutable');
+
+    // An address from before the file was replaced names a picture that is
+    // gone: it is served, but never kept.
+    const stale = await GET(makeRequest({ file: 'pic.jpg', v: String(Number(version) - 5000) }));
+    expect(stale.status).toBe(200);
+    expect(stale.headers.get('Cache-Control')).toBe('no-cache');
+    for (const v of ['', '0', 'abc', `${version}.5`]) {
+      expect((await GET(makeRequest({ file: 'pic.jpg', v }))).headers.get('Cache-Control'), v).toBe('no-cache');
+    }
+  });
+
+  it('lets the browser keep a small copy asked for with the current version too', async () => {
+    await fs.writeFile(path.join(bgsDir, 'wide.png'), await sharp({
+      create: { width: 800, height: 200, channels: 3, background: '#cc2222' },
+    }).png().toBuffer());
+    const version = String(Math.round((await fs.stat(path.join(bgsDir, 'wide.png'))).mtimeMs));
+    const GET = await getGET();
+    const tile = await GET(makeRequest({ file: 'wide.png', w: '480', v: version }));
+    expect(tile.headers.get('Content-Type')).toBe('image/webp');
+    expect(tile.headers.get('Cache-Control')).toBe('private, max-age=31536000, immutable');
+  });
+
   it('gives a thumbnail the same tag as its original', async () => {
     await fs.writeFile(path.join(bgsDir, 'wide.png'), await sharp({
       create: { width: 800, height: 200, channels: 3, background: '#cc2222' },

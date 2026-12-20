@@ -101,7 +101,18 @@ export const GET = withMediaTokenAuth(async (request: NextRequest) => {
     return NextResponse.json({ error: 'Not found' }, { status: 404 });
   }
   const etag = `W/"${stat.size}-${Math.round(stat.mtimeMs)}"`;
-  const cacheHeaders = { 'Cache-Control': 'no-cache', ETag: etag };
+  // A page that knows when the file last changed says so with `v=` (the
+  // phone's Photos and the editor's library do, from the inventory). That
+  // address names this exact picture: replacing the file changes its time
+  // and so its address, and the old address is never asked for again. So the
+  // browser may keep it and not ask at all, which is the difference between a
+  // grid that paints at once and one that checks every tile with the hub.
+  // An address with no `v`, or an old one, still checks every time.
+  const namesThisVersion = request.nextUrl.searchParams.get('v') === String(Math.round(stat.mtimeMs));
+  const cacheHeaders = {
+    'Cache-Control': namesThisVersion ? 'private, max-age=31536000, immutable' : 'no-cache',
+    ETag: etag,
+  };
   if (request.headers.get('if-none-match') === etag) {
     return new NextResponse(null, { status: 304, headers: cacheHeaders });
   }

@@ -10,8 +10,10 @@ export const TILE_THUMBNAIL_WIDTH = 480;
 
 /**
  * `width` asks for the small copy the grid shows; `version` (the file's
- * modified time) is ignored by the server and exists so a replaced file gets
- * a new URL, since an <img> or <video> never re-requests an unchanged one.
+ * modified time, as the inventory reports it) gives a replaced file a new
+ * URL, since an <img> or <video> never re-requests an unchanged one. The
+ * serve route lets a browser keep a picture asked for with its current
+ * version, so pass it wherever the modified time is known.
  */
 export function serveUrlFor(libraryPath: string, options?: { width?: number; version?: number }): string {
   let url = `/api/backgrounds/serve?file=${encodeURIComponent(libraryPath)}`;
