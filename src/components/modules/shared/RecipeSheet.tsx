@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode, type Ref } from 'react';
+import { Fragment, useCallback, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode, type Ref } from 'react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import type { MealSlotType, SavedMeal, TimeFormat } from '@/types/config';
 import { getMealCourseLabelKey, type ResolvedCourse } from '@/lib/meal-courses';
@@ -365,77 +365,92 @@ export function RecipeSheet(props: RecipeSheetProps) {
     // The measuring copy counts as nothing ticked; the header's words never change a row's height.
     const done = m ? 0 : detail.ingredients.filter((_, i) => isTickedAt(i)).length;
     const right = interactive && done > 0 ? t('meal-planner.recipe.ingredientsReady', { done, total }) : String(total);
+    const gapY = P(interactive ? Math.max(4 * k, rowGap - 10 * k) : rowGap);
+    // A list reads down the left column and then the right, as a recipe is written. Each
+    // headed part fills its own columns, so one part never runs on beside another.
+    const parts: { heading?: string; start: number; count: number }[] = [];
+    detail.ingredients.forEach((ing, i) => {
+      if (ing.heading || parts.length === 0) parts.push({ heading: ing.heading, start: i, count: 0 });
+      parts[parts.length - 1].count++;
+    });
+    const line = (ing: (typeof detail.ingredients)[number], i: number) => {
+      const isTicked = !m && isTickedAt(i);
+      const text = (
+        <span style={{
+          color: isTicked ? 'var(--fmp-text-3)' : 'var(--fmp-text)', minWidth: 0, textAlign: 'left',
+          textDecorationLine: isTicked ? 'line-through' : 'none', textDecorationThickness: P(2),
+        }}>
+          {ing.text}
+          {ing.amount && <span style={{ color: 'var(--fmp-text-3)', marginLeft: P(12), whiteSpace: 'nowrap' }}>{ing.amount}</span>}
+        </span>
+      );
+      // On a touch wall each line is a box to tick off while cooking.
+      const row = interactive ? (
+        <>
+          <span aria-hidden="true" style={{
+            width: P(42 * k), height: P(42 * k), borderRadius: '50%', flexShrink: 0, display: 'flex', alignItems: 'center', justifyContent: 'center',
+            boxSizing: 'border-box', border: isTicked ? 0 : `${P(3 * k)}px solid var(--fmp-border)`,
+            background: isTicked ? 'var(--fmp-accent)' : 'transparent', color: 'var(--fmp-on-accent, #fff)',
+          }}>
+            {isTicked && (
+              <svg viewBox="0 0 24 24" fill="none" style={{ width: '62%', height: '62%' }}>
+                <path d="M20 6 9 17l-5-5" stroke="currentColor" strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
+            )}
+          </span>
+          {text}
+        </>
+      ) : (
+        <>
+          <span style={{ width: P(10 * k), height: P(10 * k), borderRadius: '50%', background: 'var(--fmp-accent)', flexShrink: 0, transform: `translateY(-${P(4 * k)}px)` }} />
+          {text}
+        </>
+      );
+      const rowStyle: CSSProperties = interactive
+        ? { display: 'flex', alignItems: 'center', gap: P(18 * k), fontSize: P(size), lineHeight: 1.25, minHeight: P(56 * k) }
+        : { display: 'flex', alignItems: 'baseline', gap: P(16 * k), fontSize: P(size), lineHeight: 1.25 };
+      return interactive && !m ? (
+        <button
+          key={i}
+          type="button"
+          {...wallPressProps}
+          data-testid="recipe-ingredient"
+          data-ticked={isTicked ? '' : undefined}
+          aria-pressed={isTicked}
+          onClick={() => tick(i)}
+          // fontFamily, not the font shorthand: `rowStyle` already sets the size, and a later `font` would reset it.
+          style={{ ...rowStyle, border: 0, background: 'none', padding: 0, fontFamily: 'inherit', color: 'inherit', cursor: 'pointer', width: '100%' }}
+        >
+          {row}
+        </button>
+      ) : (
+        <div key={i} style={rowStyle}>{row}</div>
+      );
+    };
     const grid = (
       <div
         ref={copy === 'shown' ? ingShownRef : copy === 'all' ? ingAllRef : undefined}
         data-testid={tid('recipe-ingredients', m)}
-        style={{
-          display: 'grid', gridTemplateColumns: `repeat(${columns}, minmax(0, 1fr))`, columnGap: P(44 * k),
-          rowGap: P(interactive ? Math.max(4 * k, rowGap - 10 * k) : rowGap),
-        }}
+        style={{ display: 'flex', flexDirection: 'column', gap: gapY }}
       >
-        {detail.ingredients.map((ing, i) => {
-          const isTicked = !m && isTickedAt(i);
-          const text = (
-            <span style={{
-              color: isTicked ? 'var(--fmp-text-3)' : 'var(--fmp-text)', minWidth: 0, textAlign: 'left',
-              textDecorationLine: isTicked ? 'line-through' : 'none', textDecorationThickness: P(2),
-            }}>
-              {ing.text}
-              {ing.amount && <span style={{ color: 'var(--fmp-text-3)', marginLeft: P(12), whiteSpace: 'nowrap' }}>{ing.amount}</span>}
-            </span>
-          );
-          // On a touch wall each line is a box to tick off while cooking.
-          const row = interactive ? (
-            <>
-              <span aria-hidden="true" style={{
-                width: P(42 * k), height: P(42 * k), borderRadius: '50%', flexShrink: 0, display: 'flex', alignItems: 'center', justifyContent: 'center',
-                boxSizing: 'border-box', border: isTicked ? 0 : `${P(3 * k)}px solid var(--fmp-border)`,
-                background: isTicked ? 'var(--fmp-accent)' : 'transparent', color: 'var(--fmp-on-accent, #fff)',
-              }}>
-                {isTicked && (
-                  <svg viewBox="0 0 24 24" fill="none" style={{ width: '62%', height: '62%' }}>
-                    <path d="M20 6 9 17l-5-5" stroke="currentColor" strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round" />
-                  </svg>
-                )}
-              </span>
-              {text}
-            </>
-          ) : (
-            <>
-              <span style={{ width: P(10 * k), height: P(10 * k), borderRadius: '50%', background: 'var(--fmp-accent)', flexShrink: 0, transform: `translateY(-${P(4 * k)}px)` }} />
-              {text}
-            </>
-          );
-          const rowStyle: CSSProperties = interactive
-            ? { display: 'flex', alignItems: 'center', gap: P(18 * k), fontSize: P(size), lineHeight: 1.25, minHeight: P(56 * k) }
-            : { display: 'flex', alignItems: 'baseline', gap: P(16 * k), fontSize: P(size), lineHeight: 1.25 };
-          return (
-            <div key={i} style={{ display: 'contents' }}>
-              {ing.heading && (
-                <div style={{ gridColumn: '1 / -1', ...SECTION_LABEL, fontSize: P(20 * k), color: 'var(--fmp-text-2)', marginTop: i > 0 ? P(8 * k) : 0 }}>
-                  {ing.heading}
-                </div>
-              )}
-              {interactive && !m ? (
-                <button
-                  type="button"
-                  {...wallPressProps}
-                  data-testid="recipe-ingredient"
-                  data-ticked={isTicked ? '' : undefined}
-                  aria-pressed={isTicked}
-                  onClick={() => tick(i)}
-                  // fontFamily, not the font shorthand: `rowStyle` already sets the size, and a later `font` would reset it.
-                  style={{ ...rowStyle, border: 0, background: 'none', padding: 0, fontFamily: 'inherit', color: 'inherit', cursor: 'pointer', width: '100%' }}
-                >
-                  {row}
-                </button>
-              ) : (
-                <div style={rowStyle}>{row}</div>
-              )}
+        {parts.map((part) => (
+          <Fragment key={part.start}>
+            {part.heading && (
+              <div style={{ ...SECTION_LABEL, fontSize: P(20 * k), color: 'var(--fmp-text-2)', marginTop: part.start > 0 ? P(8 * k) : 0 }}>
+                {part.heading}
+              </div>
+            )}
+            <div
+              data-testid={tid('recipe-ingredients-part', m)}
+              style={{
+                display: 'grid', gridAutoFlow: 'column', gridTemplateColumns: `repeat(${columns}, minmax(0, 1fr))`,
+                gridTemplateRows: `repeat(${Math.ceil(part.count / columns)}, auto)`, columnGap: P(44 * k), rowGap: gapY,
+              }}
+            >
+              {detail.ingredients.slice(part.start, part.start + part.count).map((ing, j) => line(ing, part.start + j))}
             </div>
-          );
-        })}
+          </Fragment>
+        ))}
       </div>
     );
     // The card is as tall as its list, or as the room left when that is less: the list then scrolls or clips inside it.

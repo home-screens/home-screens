@@ -28,11 +28,11 @@ const recipe: RecipeDetail = {
 } as RecipeDetail;
 
 const onCook = vi.fn();
-function show(props: { interactive?: boolean; resetKey?: string } = {}) {
+function show(props: { interactive?: boolean; resetKey?: string; recipe?: RecipeDetail } = {}) {
   const sheet = (p: typeof props) => (
     <RecipeSheet
       meal={meal}
-      recipe={{ status: 'ready', recipe }}
+      recipe={{ status: 'ready', recipe: p.recipe ?? recipe }}
       serving={null}
       courses={[]}
       timeFormat="12h"
@@ -154,6 +154,23 @@ describe('RecipeSheet on a touch wall', () => {
     expect(ticked()).toEqual([false, false, false]);
     expect(currentStep()).toBeNull();
     expect(page()).toBe('0');
+  });
+
+  it('fills each headed part of the ingredients down the left column, then the right', () => {
+    const text = (n: number) => ({ text: `Thing ${n}` });
+    show({
+      recipe: {
+        ...recipe,
+        ingredients: [text(1), text(2), text(3), { ...text(4), heading: 'For the sauce' }, text(5), text(6), text(7), text(8)],
+      } as RecipeDetail,
+    });
+    const parts = screen.getAllByTestId('recipe-ingredients-part');
+    // Three lines in two rows, then five in three: the browser fills a column before it starts the next.
+    expect(parts.map((el) => [el.style.gridAutoFlow, el.style.gridTemplateRows, el.children.length])).toEqual([
+      ['column', 'repeat(2, auto)', 3],
+      ['column', 'repeat(3, auto)', 5],
+    ]);
+    expect(screen.getAllByTestId('recipe-ingredient').map((el) => el.textContent)).toEqual([1, 2, 3, 4, 5, 6, 7, 8].map((n) => `Thing ${n}`));
   });
 
   it('a wall nobody can touch has no buttons and just turns its pages', () => {
