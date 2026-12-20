@@ -61,7 +61,7 @@ export default function Home() {
           description: 'A two-minute tour of Home Screens: full-screen weather, the calendar, chores, news and the editor.',
           thumbnailUrl: `https://homescreens.dev${TOUR.poster}`,
           contentUrl: `https://homescreens.dev${TOUR.src}`,
-          uploadDate: '2026-12-15',
+          uploadDate: '2026-12-15T12:00:00-06:00',
           duration: TOUR.duration,
         }}
       />
