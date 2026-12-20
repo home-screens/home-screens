@@ -83,6 +83,9 @@ export default async function PluginPage({ params }: { params: Promise<{ id: str
             <PluginIcon name={plugin.icon} className="h-7 w-7 sm:h-[30px] sm:w-[30px]" />
           </div>
           <div className="min-w-0">
+            <div className="mb-1.5 text-xs font-semibold uppercase tracking-[0.08em] text-cyan-300">
+              Plugin &middot; not built in
+            </div>
             <h1 className="text-3xl font-semibold tracking-tight text-white sm:text-4xl">{plugin.name}</h1>
             <div className="mt-2 flex flex-wrap items-center gap-x-2.5 gap-y-1.5 text-sm text-neutral-400">
               <span>
@@ -112,6 +115,12 @@ export default async function PluginPage({ params }: { params: Promise<{ id: str
               )}
             </div>
             <p className="mt-4 max-w-[720px] text-base leading-7 text-neutral-400 sm:text-[17px]">{plugin.description}</p>
+            <p className="mt-3 max-w-[720px] text-sm leading-[22px] text-neutral-500">
+              This is a plugin: an optional extra you install yourself, not something that comes with Home Screens.{' '}
+              <Link href="/#modules" className="text-cyan-300 hover:text-cyan-200">
+                See what is built in
+              </Link>
+            </p>
             {!plugin.verified && (
               <div className="mt-5 flex max-w-[720px] items-start gap-3 rounded-xl border border-violet-400/20 bg-violet-400/[0.06] px-4 py-3.5 text-sm leading-[22px] text-neutral-300">
                 <Users className="mt-0.5 h-[18px] w-[18px] shrink-0 text-violet-400" aria-hidden="true" />
