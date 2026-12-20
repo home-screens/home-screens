@@ -11,7 +11,9 @@ import { useTranslate } from '@/i18n';
 import { showToast } from '../remote-toast';
 import { GHOST_BUTTON, REMOTE_ACCENT_INK } from './remote-styles';
 
-const LINE: CSSProperties = { display: 'flex', alignItems: 'center', minHeight: 44, fontSize: 13 };
+/** One height for the button, the line that replaces it and the gap held while the list is read. */
+const ROW_HEIGHT = 48;
+const LINE: CSSProperties = { display: 'flex', alignItems: 'center', minHeight: ROW_HEIGHT, fontSize: 13 };
 const LINE_BUTTON: CSSProperties = {
   flex: 'none', minHeight: 44, padding: '0 12px', marginLeft: 'auto', border: 'none', background: 'none',
   color: REMOTE_ACCENT_INK, fontWeight: 700, fontSize: 13, cursor: 'pointer', fontFamily: 'inherit',
@@ -25,7 +27,10 @@ const LINE_BUTTON: CSSProperties = {
  * to a line saying so, with "Add again", so a second tap never doubles the
  * list by accident. Right after an add the line offers Undo.
  *
- * Draws nothing until the list has answered, or when Mealie has no list.
+ * Until the list has answered it holds its place with an empty row of the
+ * same height. The dishes under it have Remove buttons, and a row arriving
+ * a moment after the sheet opened used to slide them down under a finger
+ * already on its way. Draws nothing when Mealie has no list.
  */
 export default function MealShopButton({ recipes, style }: {
   /** The meal's dishes that are Mealie recipes, the main dish first (`mealShopRecipes`). */
@@ -35,6 +40,7 @@ export default function MealShopButton({ recipes, style }: {
   const t = useTranslate('remote');
   const tCore = useTranslate('core');
   const [answer, setAnswer] = useState<MealieShoppingAnswer | null>(null);
+  const [asked, setAsked] = useState(false);
   const [busy, setBusy] = useState(false);
   /** Just added here: the batches Undo takes back, until the window closes. */
   const [added, setAdded] = useState<ShopRecipe[] | null>(null);
@@ -46,7 +52,7 @@ export default function MealShopButton({ recipes, style }: {
     loadMealieShopping(editorFetch).then(
       (next) => { if (live.current) setAnswer(next); },
       () => { /* No list to name: the button is not offered. */ },
-    );
+    ).finally(() => { if (live.current) setAsked(true); });
     return () => {
       live.current = false;
       if (timer.current) clearTimeout(timer.current);
@@ -71,7 +77,9 @@ export default function MealShopButton({ recipes, style }: {
   }, [busy, tCore]);
 
   const list = answer?.list;
-  if (!list || recipes.length === 0) return null;
+  if (recipes.length === 0) return null;
+  if (!asked) return <div aria-hidden="true" data-testid="meal-shop-waiting" style={{ minHeight: ROW_HEIGHT, ...style }} />;
+  if (!list) return null;
   const onList = (list.recipeBatches ?? []).some((r) => r.mealId === recipes[0].mealId);
 
   if (added) {
@@ -98,7 +106,7 @@ export default function MealShopButton({ recipes, style }: {
       aria-busy={busy || undefined}
       onClick={() => void send(false, recipes)}
       className="press-scale"
-      style={{ ...GHOST_BUTTON, width: '100%', minHeight: 48, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, opacity: busy ? 0.6 : 1, ...style }}
+      style={{ ...GHOST_BUTTON, width: '100%', minHeight: ROW_HEIGHT, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, opacity: busy ? 0.6 : 1, ...style }}
     >
       <ShoppingCart size={17} strokeWidth={2} aria-hidden="true" />
       {t('mealSheet.shop.add', { list: list.name })}

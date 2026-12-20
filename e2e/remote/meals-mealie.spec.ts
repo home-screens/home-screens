@@ -327,6 +327,26 @@ test('something put back on the list elsewhere comes out of the fold, and a pick
   expect((await (await request.get('/api/mealie/shopping')).json()).list.id).toBe(FAKE_GROCERIES_ID);
 });
 
+test('the dishes in the meal sheet stay put when the grocery line arrives late', async ({ page, request }) => {
+  mealie = await startFakeMealie();
+  await connectFakeMealie(request, mealie);
+  // A real Mealie names its list a moment after the sheet has opened.
+  await page.route('**/api/mealie/shopping**', async (route) => {
+    await new Promise((done) => setTimeout(done, 500));
+    await route.continue();
+  });
+  await page.goto('/remote');
+  await page.getByRole('button', { name: 'Meals', exact: true }).click();
+  await page.getByRole('tab', { name: 'Plan', exact: true }).click();
+  await page.getByRole('button', { name: /Change Harvest Chili/ }).first().click();
+
+  const remove = page.getByRole('button', { name: 'Remove Apple Crumble' });
+  await expect(page.getByTestId('meal-shop-waiting')).toBeVisible();
+  const before = (await remove.boundingBox())!.y;
+  await expect(page.getByTestId('meal-shop-on-list')).toBeVisible();
+  expect((await remove.boundingBox())!.y).toBe(before);
+});
+
 test.describe('on a touch phone', () => {
   test.use({ hasTouch: true, isMobile: true });
 

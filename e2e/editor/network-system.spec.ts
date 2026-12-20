@@ -499,7 +499,7 @@ test.describe('Defaults › Network', () => {
     await page.goto('/editor/settings?section=defaults&page=network');
 
     await expect(
-      page.getByText('Network settings are only available on the display device.'),
+      page.getByText("Home Screens can't change the network on this computer.", { exact: false }),
     ).toBeVisible();
 
     assertNoRealSystemCall(stubs);
