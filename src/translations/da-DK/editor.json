@@ -5812,7 +5812,7 @@
       "sections": {
         "source": "Vejrdata",
         "look": "Udseende",
-        "show": "Hvad der vises",
+        "show": "Vis også",
         "map": "Regnkort",
         "cards": "Kort",
         "accent": "Accentfarve"
@@ -5936,10 +5936,20 @@
       "artRemove": "Fjern"
     },
     "calendarGroups": {
-      "whatShows": "Hvad der vises",
+      "calendars": "Kalendere",
       "eventRows": "Begivenhedsrækker",
       "look": "Udseende",
       "touch": "Tryk",
+      "views": "Visninger",
+      "viewOnWall": "Knap på væggen",
+      "viewsHint": "Vælg under Tryk, hvilke visninger der får en knap på væggen.",
+      "weeks": "Uger",
+      "weeksUsedBy": "Bruges af {views}.",
+      "weeksSummaryNumbers": "ugenumre",
+      "summaryOn": "Til",
+      "summaryOff": "Fra",
+      "viewButtonsOne": "1 visningsknap",
+      "viewButtonsOther": "{count} visningsknapper",
       "advancedLooks": "Avanceret udseende",
       "ruleCountNone": "ingen",
       "ruleCountOne": "1 regel",

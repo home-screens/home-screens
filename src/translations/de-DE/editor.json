@@ -5812,7 +5812,7 @@
       "sections": {
         "source": "Wetterdaten",
         "look": "Aussehen",
-        "show": "Was angezeigt wird",
+        "show": "Zusätzlich anzeigen",
         "map": "Regenkarte",
         "cards": "Karten",
         "accent": "Akzentfarbe"
@@ -5936,10 +5936,20 @@
       "artRemove": "Entfernen"
     },
     "calendarGroups": {
-      "whatShows": "Was angezeigt wird",
+      "calendars": "Kalender",
       "eventRows": "Terminzeilen",
       "look": "Aussehen",
       "touch": "Tippen",
+      "views": "Ansichten",
+      "viewOnWall": "Knopf an der Wand",
+      "viewsHint": "Welche Ansichten einen Knopf an der Wand bekommen, legst du unter „Tippen“ fest.",
+      "weeks": "Wochen",
+      "weeksUsedBy": "Gilt für {views}.",
+      "weeksSummaryNumbers": "Kalenderwochen",
+      "summaryOn": "An",
+      "summaryOff": "Aus",
+      "viewButtonsOne": "1 Ansichtsknopf",
+      "viewButtonsOther": "{count} Ansichtsknöpfe",
       "advancedLooks": "Erweitertes Aussehen",
       "ruleCountNone": "keine",
       "ruleCountOne": "1 Regel",

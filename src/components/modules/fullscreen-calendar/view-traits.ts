@@ -76,10 +76,25 @@ function withWeekNumber(title: string, weekStart: Date, { config, t }: Pick<View
   return `${t('fullscreen-calendar.weekNumber', { number: weekNumberFor(weekStart, config.startDay) })} · ${title}`;
 }
 
-/** The views whose title can carry a week number: the editor offers the switch for these and the Month grid. */
-export function titleShowsWeekNumber(config: Pick<FullscreenCalendarConfig, 'view' | 'scheduleStartAnchor'>): boolean {
+/** The views whose title can carry a week number. */
+function titleShowsWeekNumber(config: Pick<FullscreenCalendarConfig, 'view' | 'scheduleStartAnchor'>): boolean {
   return config.view === 'week-list' || config.view === 'family-grid'
     || (config.view === 'schedule' && config.scheduleStartAnchor === 'start-of-week');
+}
+
+type WeekShapeConfig = Pick<FullscreenCalendarConfig, 'view' | 'scheduleStartAnchor' | 'agendaSeparators'>;
+
+/** Whether a view can print week numbers: down the side of the Month grid, or in a week-shaped title. */
+export function viewShowsWeekNumbers(config: WeekShapeConfig): boolean {
+  return config.view === 'month-grid' || titleShowsWeekNumber(config);
+}
+
+/**
+ * Whether a view draws from the week's first day: the week and month views,
+ * a Schedule that starts on it, and an Agenda once it separates weeks.
+ */
+export function viewUsesWeekStart(config: WeekShapeConfig): boolean {
+  return viewShowsWeekNumbers(config) || (config.view === 'agenda' && (config.agendaSeparators ?? 'none') !== 'none');
 }
 
 /** "September 11 – October 22, 2026" for the rolling window starting at

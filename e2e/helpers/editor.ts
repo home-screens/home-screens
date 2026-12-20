@@ -28,6 +28,11 @@ export async function selectModule(page: Page, request: APIRequestContext, mod: 
   await page.locator(`[data-module-id="${mod.id}"]`).click();
 }
 
+/** Open one fold of a calendar's settings (Calendars, Event rows, Look, Touch) by its heading. */
+export async function openCalendarFold(page: Page, name: string): Promise<void> {
+  await page.locator('[data-calendar-fold]').getByRole('button', { name: new RegExp(`^${name}`, 'i') }).click();
+}
+
 /** Run `action`, then wait for the debounced autosave PUT (/api/config) to land. */
 export async function autosaved(page: Page, action: () => Promise<void>): Promise<void> {
   const saved = page.waitForResponse(

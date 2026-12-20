@@ -6,7 +6,7 @@ import { useTranslate } from '@/i18n';
 import { dayNotesUrl, FETCH_KEY_REGISTRY } from '@/lib/fetch-keys';
 
 /**
- * "Day notes" in a calendar's What shows group, for the Calendar and the
+ * "Day notes" in a calendar's Calendars group, for the Calendar and the
  * Full-Screen Calendar alike. The notes are written on the phone, so the hint
  * says where; while none exist yet it says so, since a switch that is on with
  * nothing to show otherwise looks broken.

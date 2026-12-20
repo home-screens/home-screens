@@ -40,6 +40,16 @@ export function wallViewChoices<V extends string>(home: V, picked: readonly stri
   return chosen;
 }
 
+/**
+ * Every view a calendar can end up drawing: its own, and the wall's buttons
+ * while a tap opens events (the buttons need that switch). The editor offers
+ * a setting when any of these uses it, since a setting hidden for the own
+ * view still shapes a view a button borrows.
+ */
+export function viewsOnOffer<V extends string>(home: V, picked: readonly string[] | undefined, order: readonly V[], tapOpensEvents: boolean): V[] {
+  return tapOpensEvents ? wallViewChoices(home, picked, order) : [home];
+}
+
 /** Whether the editor may tick one more view: the own view plus three others at most. */
 export function canPickAnotherView(home: string, picked: readonly string[] | undefined, order: readonly string[]): boolean {
   const others = new Set((picked ?? []).filter((view) => view !== home && order.includes(view)));

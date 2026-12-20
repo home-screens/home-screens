@@ -5812,7 +5812,7 @@
       "sections": {
         "source": "Weather data",
         "look": "Look",
-        "show": "What shows",
+        "show": "Also show",
         "map": "Rain map",
         "cards": "Cards",
         "accent": "Accent color"
@@ -5936,10 +5936,20 @@
       "artRemove": "Remove"
     },
     "calendarGroups": {
-      "whatShows": "What shows",
+      "calendars": "Calendars",
       "eventRows": "Event rows",
       "look": "Look",
       "touch": "Touch",
+      "views": "Views",
+      "viewOnWall": "Button on the wall",
+      "viewsHint": "Pick which views get a button on the wall under Touch.",
+      "weeks": "Weeks",
+      "weeksUsedBy": "Used by {views}.",
+      "weeksSummaryNumbers": "week numbers",
+      "summaryOn": "On",
+      "summaryOff": "Off",
+      "viewButtonsOne": "1 view button",
+      "viewButtonsOther": "{count} view buttons",
       "advancedLooks": "Advanced looks",
       "ruleCountNone": "none",
       "ruleCountOne": "1 rule",

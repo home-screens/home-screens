@@ -471,7 +471,7 @@
     "retry": "Opnieuw proberen",
     "saved": "Gezin opgeslagen.",
     "removeTitle": "{name} verwijderen?",
-    "removeDescription": "Als je {name} verwijdert, worden de klusjes, schema’s, geschiedenis, tickets, beoordelingen van gerechten en toegang tot beloningen van deze persoon gewist. Ook de keuze van hun kalenders wordt vergeten. Klusjes waar niemand meer voor is, worden verwijderd. Dit kan niet ongedaan worden gemaakt.",
+    "removeDescription": "Als je {name} verwijdert, worden de klusjes, schema’s, geschiedenis, tickets, beoordelingen van gerechten en toegang tot beloningen van deze persoon gewist. Ook wordt vergeten welke agenda’s van deze persoon zijn. Klusjes waar niemand meer voor is, worden verwijderd. Dit kan niet ongedaan worden gemaakt.",
     "remove": "Persoon verwijderen",
     "editName": "{name} bewerken",
     "moveUp": "{name} omhoog",

@@ -90,7 +90,7 @@ Add your household under **Settings > Family** (see [Family](/docs/family)), the
 
 Removing a calendar link also takes it off whoever it belonged to. Unticking a Google or iCloud calendar, or signing out, keeps who it belongs to, so ticking it again puts it back with its owner, just as it keeps its name and colour. Either way the calendar comes out of the Calendar, Full-Screen Calendar and Multi-Month Calendar modules' own lists, and a module that showed only that calendar goes back to showing them all. Switching a calendar link off with its tick box keeps its owner and its place in those lists.
 
-The same list drives three options on both calendar modules, under **What shows** in the module's settings:
+The same list drives three options on both calendar modules, under **Calendars** in the module's settings:
 
 - **Name tags** puts each person's initials, in their colour, where the calendar dot goes, so two events called "Practice" read as Ella's and Noah's. Calendars nobody owns keep a plain dot.
 - **Color key** can list calendars, people or [groups](/docs/family#groups). With groups, five kids collapse to one "Kids" row drawn as a stack of their avatars, then anyone in no group, then **Everyone** for shared calendars and holidays. Only people and groups with an event in view appear.
@@ -104,7 +104,7 @@ To write one, open the family remote on a phone, tap **Notes**, then **Calendar*
 
 Where the notes go depends on the view: under the date in the daily columns, the week grid, the schedule and the family grid; on their own lines under the day number in the month, multi-week and rolling grids (they take their room before the events are counted, so "+2 more" stays true); as the first rows under the day's heading in the agenda and the week list, where a day with only notes still gets its heading; beside the date on the full-screen calendar's Day timeline and Free time views, with tomorrow's at the top of Free time's Tomorrow list; and under the date and in the Tomorrow list on Up next.
 
-The Calendar and Full-Screen Calendar modules have a **Day notes** switch under **What shows**, on unless you turn it off. On the Multi-Month Calendar it sits under **Events**, appears once **Mark days with events** or **Tap a day to see its events** is on, and starts off. Notes from days that have passed stay on their day for six weeks, then are tidied away. Day notes are included in backups.
+The Calendar and Full-Screen Calendar modules have a **Day notes** switch under **Calendars**, on unless you turn it off. On the Multi-Month Calendar it sits under **Events**, appears once **Mark days with events** or **Tap a day to see its events** is on, and starts off. Notes from days that have passed stay on their day for six weeks, then are tidied away. Day notes are included in backups.
 
 ## Hide an event {% #hide-events %}
 

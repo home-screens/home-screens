@@ -5812,7 +5812,7 @@
       "sections": {
         "source": "Dados do tempo",
         "look": "Aparência",
-        "show": "O que aparece",
+        "show": "Mostrar também",
         "map": "Mapa de chuva",
         "cards": "Cartões",
         "accent": "Cor de destaque"
@@ -5936,10 +5936,20 @@
       "artRemove": "Remover"
     },
     "calendarGroups": {
-      "whatShows": "O que aparece",
+      "calendars": "Calendários",
       "eventRows": "Linhas de evento",
       "look": "Aparência",
       "touch": "Toque",
+      "views": "Visualizações",
+      "viewOnWall": "Botão no painel",
+      "viewsHint": "Escolha em Toque quais visualizações ganham um botão no painel.",
+      "weeks": "Semanas",
+      "weeksUsedBy": "Usado em: {views}.",
+      "weeksSummaryNumbers": "números das semanas",
+      "summaryOn": "Ativado",
+      "summaryOff": "Desativado",
+      "viewButtonsOne": "1 botão de visualização",
+      "viewButtonsOther": "{count} botões de visualização",
       "advancedLooks": "Aparência avançada",
       "ruleCountNone": "nenhuma",
       "ruleCountOne": "1 regra",

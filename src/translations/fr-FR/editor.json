@@ -5812,7 +5812,7 @@
       "sections": {
         "source": "Données météo",
         "look": "Apparence",
-        "show": "Ce qui s'affiche",
+        "show": "Afficher aussi",
         "map": "Carte des pluies",
         "cards": "Cartes",
         "accent": "Couleur d'accent"
@@ -5936,10 +5936,20 @@
       "artRemove": "Retirer"
     },
     "calendarGroups": {
-      "whatShows": "Ce qui s'affiche",
+      "calendars": "Calendriers",
       "eventRows": "Lignes d'événement",
       "look": "Apparence",
       "touch": "Toucher",
+      "views": "Vues",
+      "viewOnWall": "Bouton sur le mur",
+      "viewsHint": "Choisissez sous « Toucher » les vues qui ont un bouton sur le mur.",
+      "weeks": "Semaines",
+      "weeksUsedBy": "Utilisé par : {views}.",
+      "weeksSummaryNumbers": "numéros de semaine",
+      "summaryOn": "Activé",
+      "summaryOff": "Désactivé",
+      "viewButtonsOne": "1 bouton de vue",
+      "viewButtonsOther": "{count} boutons de vue",
       "advancedLooks": "Apparence avancée",
       "ruleCountNone": "aucune",
       "ruleCountOne": "1 règle",

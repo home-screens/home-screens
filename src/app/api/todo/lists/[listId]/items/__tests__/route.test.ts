@@ -25,7 +25,10 @@ import type { ScreenConfiguration } from '@/types/config';
 import type { TodoList } from '@/types/todos';
 const { POST } = await import('../route');
 
-const NOW = '2026-11-20T12:00:00.000Z';
+// The real clock, not a fixed day: the store drops a ticked item 30 days after
+// it was ticked (`COMPLETED_TTL_DAYS`), so a pinned date lets the seeded "Eggs"
+// expire once the calendar passes it.
+const NOW = new Date().toISOString();
 const list = (id: string, items: Array<{ id: string; text: string; completed?: boolean; completedAt?: string }>): TodoList => ({
   id, name: id, slug: id, repeat: 'never', createdAt: NOW, updatedAt: NOW,
   items: items.map((it) => ({ completed: false, createdAt: NOW, ...it })),

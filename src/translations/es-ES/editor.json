@@ -5824,7 +5824,7 @@
       "sections": {
         "source": "Datos del tiempo",
         "look": "Aspecto",
-        "show": "Qué se muestra",
+        "show": "Mostrar también",
         "map": "Mapa de lluvia",
         "cards": "Tarjetas",
         "accent": "Color de acento"
@@ -5948,10 +5948,20 @@
       "artRemove": "Quitar"
     },
     "calendarGroups": {
-      "whatShows": "Qué se muestra",
+      "calendars": "Calendarios",
       "eventRows": "Filas de eventos",
       "look": "Aspecto",
       "touch": "Toque",
+      "views": "Vistas",
+      "viewOnWall": "Botón en el monitor",
+      "viewsHint": "Elige en «Toque» qué vistas tienen un botón en el monitor.",
+      "weeks": "Semanas",
+      "weeksUsedBy": "Se usa en: {views}.",
+      "weeksSummaryNumbers": "números de semana",
+      "summaryOn": "Activado",
+      "summaryOff": "Desactivado",
+      "viewButtonsOne": "1 botón de vista",
+      "viewButtonsOther": "{count} botones de vista",
       "advancedLooks": "Aspecto avanzado",
       "ruleCountNone": "ninguna",
       "ruleCountOne": "1 regla",

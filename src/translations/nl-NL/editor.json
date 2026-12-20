@@ -824,7 +824,7 @@
         "sources": "Waar afspraken vandaan komen",
         "sourcesDescription": "Koppel de agenda's die het scherm moet lezen. Elke agenda laat zien of hij bijgewerkt wordt.",
         "show": "Wat er wordt getoond",
-        "showDescription": "Grenzen waar elke agendamodule mee begint. Een module kan met eigen filters verder inperken."
+        "showDescription": "Grenzen waar elke kalendermodule mee begint. Een module kan met eigen filters verder inperken."
       },
       "description": "Koppel je agenda's, geef aan van wie ze zijn en stel in hoeveel elke kalendermodule toont.",
       "adding": {
@@ -923,13 +923,13 @@
       },
       "shareLayout": {
         "heading": "Lay-out delen",
-        "description": "Exporteer je schermlay-out (schermen, modules, visuele instellingen) zonder persoonlijke gegevens zoals locatie, kalender-ID's of apparaatinstellingen. Veilig om met anderen te delen.",
+        "description": "Exporteer je schermlay-out (schermen, modules, visuele instellingen) zonder persoonlijke gegevens zoals locatie, agenda-ID's of apparaatinstellingen. Veilig om met anderen te delen.",
         "exportButton": "Lay-out exporteren",
         "importButton": "Lay-out importeren"
       },
       "templates": {
         "heading": "Sjablonen",
-        "description": "Begin met een kant-en-klare sjabloon. Je bestaande instellingen (locatie, kalenders, enz.) blijven behouden.",
+        "description": "Begin met een kant-en-klare sjabloon. Je bestaande instellingen (locatie, agenda's, enz.) blijven behouden.",
         "browseButton": "Sjablonen bekijken"
       },
       "fullBackup": {
@@ -5812,7 +5812,7 @@
       "sections": {
         "source": "Weergegevens",
         "look": "Uiterlijk",
-        "show": "Wat er te zien is",
+        "show": "Ook tonen",
         "map": "Regenkaart",
         "cards": "Kaarten",
         "accent": "Accentkleur"
@@ -5936,10 +5936,20 @@
       "artRemove": "Weghalen"
     },
     "calendarGroups": {
-      "whatShows": "Wat er te zien is",
+      "calendars": "Agenda's",
       "eventRows": "Afspraakregels",
       "look": "Uiterlijk",
       "touch": "Tikken",
+      "views": "Weergaven",
+      "viewOnWall": "Knop op de muur",
+      "viewsHint": "Kies onder Tikken welke weergaven een knop op de muur krijgen.",
+      "weeks": "Weken",
+      "weeksUsedBy": "Geldt voor {views}.",
+      "weeksSummaryNumbers": "weeknummers",
+      "summaryOn": "Aan",
+      "summaryOff": "Uit",
+      "viewButtonsOne": "1 weergaveknop",
+      "viewButtonsOther": "{count} weergaveknoppen",
       "advancedLooks": "Geavanceerd uiterlijk",
       "ruleCountNone": "geen",
       "ruleCountOne": "1 regel",
@@ -6027,23 +6037,23 @@
     },
     "calendarPeople": {
       "showNameTags": "Naamlabels",
-      "nameTagsHint": "Zet de initialen van elke persoon bij zijn of haar afspraken. Personen komen uit {familyPlace}, en van wie welke kalender is, stel je in bij {calendarPlace}. Gedeelde kalenders houden een gewone stip.",
-      "nameTagsNoOwners": "Nog niemand heeft een kalender, dus er valt niets te labelen.",
-      "matchCalendars": "Kalenders aan personen koppelen",
+      "nameTagsHint": "Zet de initialen van elke persoon bij zijn of haar afspraken. Personen komen uit {familyPlace}, en van wie welke agenda is, stel je in bij {calendarPlace}. Gedeelde agenda's houden een gewone stip.",
+      "nameTagsNoOwners": "Nog niemand heeft een agenda, dus er valt niets te labelen.",
+      "matchCalendars": "Agenda's aan personen koppelen",
       "legendMode": "Legenda toont",
-      "legendModeCalendars": "Kalenders",
+      "legendModeCalendars": "Agenda's",
       "legendModePeople": "Personen",
       "legendModeGroups": "Groepen",
-      "legendModeNeedsPeople": "Personen en Groepen komen beschikbaar zodra kalenders aan personen zijn gekoppeld.",
+      "legendModeNeedsPeople": "Personen en Groepen komen beschikbaar zodra agenda's aan personen zijn gekoppeld.",
       "peopleFilter": "Alleen deze personen tonen",
       "peopleFilterHint": "Vink niets aan om iedereen te tonen.",
       "peopleFilterGroups": "Groepen",
       "peopleFilterPeople": "Personen",
-      "includeShared": "Ook gedeelde kalenders en feestdagen tonen",
-      "peopleFilterEmpty": "Nog niemand heeft een kalender en het gezin heeft geen groepen. Dit scherm toont elke hierboven gekozen kalender.",
-      "peopleFilterNobody": "In de gekozen groepen zit nog niemand, dus dit scherm toont alleen gedeelde kalenders.",
+      "includeShared": "Ook gedeelde agenda's en feestdagen tonen",
+      "peopleFilterEmpty": "Nog niemand heeft een agenda en het gezin heeft geen groepen. Dit scherm toont elke hierboven gekozen agenda.",
+      "peopleFilterNobody": "In de gekozen groepen zit nog niemand, dus dit scherm toont alleen gedeelde agenda's.",
       "peopleFilterShowing": "Toont {names}.",
-      "peopleFilterShowingShared": "Toont {names}, plus gedeelde kalenders en feestdagen.",
+      "peopleFilterShowingShared": "Toont {names}, plus gedeelde agenda's en feestdagen.",
       "peopleFilterStaleMember": "Iemand die niet meer op de gezinslijst staat",
       "peopleFilterStaleGroup": "Een verwijderde groep",
       "peopleFilterClear": "Iedereen tonen",

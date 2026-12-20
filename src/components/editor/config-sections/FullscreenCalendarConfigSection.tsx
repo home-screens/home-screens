@@ -8,17 +8,19 @@ import LabeledSelect from '@/components/ui/LabeledSelect';
 import Slider from '@/components/ui/Slider';
 import FullscreenThemeSelect from './FullscreenThemeSelect';
 import { useModuleConfig } from '@/hooks/useModuleConfig';
-import { effectiveWeatherPlacement, titleShowsWeekNumber, viewTraits } from '@/components/modules/fullscreen-calendar/view-traits';
+import { effectiveWeatherPlacement, viewShowsWeekNumbers, viewUsesWeekStart, viewTraits } from '@/components/modules/fullscreen-calendar/view-traits';
 import { resolveCalendarAccent } from '@/lib/calendar-event-surface';
 import { useFullscreenThemeTokens } from '@/hooks/useFullscreenThemeTokens';
 import { useTranslate } from '@/i18n';
 import { useCalendarSources } from './CalendarSourceFilter';
 import { CalendarRulesEditor } from './CalendarRulesEditor';
-import { CalendarGroup, CalendarRulesGroup, CalendarTouchGroup, CalendarWhatShowsGroup, useCalendarGroupLabels } from './CalendarSettingsGroups';
+import { CalendarFold, CalendarRulesGroup, CalendarTouchGroup, CalendarViewsFold, CalendarWeeksFold, CalendarWhatShowsGroup, useCalendarGroupLabels } from './CalendarSettingsGroups';
+import { FULLSCREEN_THEMES } from '@/lib/fullscreen-themes';
+import { useEditorStore } from '@/stores/editor-store';
 import type { FullscreenCalendarView, TodayHighlightStyle, EventOverlapMode, WeatherPlacement, AgendaSeparators, ScheduleStartAnchor, HourWindowMode } from '@/types/config';
 import { ROLLING_HOURS_DEFAULT, ROLLING_HOURS_MAX, ROLLING_HOURS_MIN } from '@/lib/calendar-hour-window';
 import { clampRollingWeeks } from '@/lib/calendar-utils';
-import { FULLSCREEN_CALENDAR_VIEW_ORDER } from '@/lib/calendar-wall-switch';
+import { FULLSCREEN_CALENDAR_VIEW_ORDER, viewsOnOffer } from '@/lib/calendar-wall-switch';
 import { useFamilyData } from '@/hooks/useFamilyData';
 import { settingsPath } from '@/lib/settings-route';
 import type { ModuleInstance, FullscreenCalendarConfig } from '@/types/config';
@@ -103,61 +105,46 @@ export function FullscreenCalendarConfigSection({ mod, screenId }: { mod: Module
 
   // View-shape flags come from the shared registry, so the editor's gating
   // can never disagree with what the view actually renders.
-  const { isListView, isPersonView, isSingleDay: isSingleDayView, isTimeGrid, weather: viewWeather } = viewTraits(view);
+  const { weather: viewWeather } = viewTraits(view);
+  // The theme the Default tile stands for, so the Look summary can name it.
+  const defaultThemeId = useEditorStore((st) => st.config?.settings.fullscreenTheme) ?? 'linen';
   const { members } = useFamilyData();
   const peopleCount = members.length;
 
   const { availableSources, googleAuthError } = useCalendarSources('configSections.fullscreen-calendar');
+
+  // Everything below asks about the views on offer, not only the calendar's
+  // own: a setting hidden for the own view still shapes a view a button borrows.
+  const weekShape = (v: FullscreenCalendarView) => ({ view: v, scheduleStartAnchor: c.scheduleStartAnchor, agendaSeparators: c.agendaSeparators });
+  const offered = viewsOnOffer(view, c.wallViews, FULLSCREEN_CALENDAR_VIEW_ORDER, c.eventTapDetails === true);
+  const any = (uses: (v: FullscreenCalendarView) => boolean) => offered.some(uses);
+  const labelFor = (v: FullscreenCalendarView) => VIEW_OPTIONS.find((o) => o.value === v)?.label ?? v;
+  const usesWeekStart = any((v) => viewUsesWeekStart(weekShape(v)));
+  const usesWeekNumbers = any((v) => viewShowsWeekNumbers(weekShape(v)));
   const groups = useCalendarGroupLabels();
 
-  // The "this view" heading names the view itself, so the block that swaps
-  // when the picker changes is labelled with what it belongs to.
-  const viewLabel = VIEW_OPTIONS.find((v) => v.value === view)?.label ?? '';
-  const dimsPast = view !== 'up-next' && view !== 'free-time';
+  // Up next always fades its Earlier rows and Free time draws no past
+  // events, so the fade switch does nothing in either.
+  const dimsPast = any((v) => v !== 'up-next' && v !== 'free-time');
   // The views with room for where an event is.
-  const showsLocation = view === 'day-timeline' || view === 'week-list' || view === 'agenda' || view === 'up-next';
-  const descriptionKey = view in SHOW_DESCRIPTION_KEY ? SHOW_DESCRIPTION_KEY[view as keyof typeof SHOW_DESCRIPTION_KEY] : null;
+  const showsLocation = any((v) => v === 'day-timeline' || v === 'week-list' || v === 'agenda' || v === 'up-next');
+  const showsGridTimes = any((v) => v === 'month-grid' || v === 'rolling');
+  const wrapsTitles = any((v) => v === 'schedule' || v === 'month-grid' || v === 'rolling');
+  const anyListView = any((v) => viewTraits(v).isListView);
+  const anyTimeGrid = any((v) => viewTraits(v).isTimeGrid);
+  const anyManyDays = any((v) => !viewTraits(v).isSingleDay);
 
-  return (
-    <>
-      <LabeledSelect
-        label={t('configSections.fullscreen-calendar.view')}
-        value={view}
-        onChange={(v) => set({ view: v })}
-        options={VIEW_OPTIONS}
-      />
-      <FullscreenThemeSelect
-        value={c.theme}
-        onChange={(theme) => set({ theme })}
-        defaultOptionKey="configSections.fullscreen-calendar.themeDefault"
-      />
-      <LabeledSelect
-        label={t('common.density')}
-        value={c.density ?? 'cozy'}
-        onChange={(v) => set({ density: v })}
-        options={DENSITY_OPTIONS}
-      />
-      <LabeledSelect
-        label={t('configSections.fullscreen-calendar.typographySize')}
-        value={c.typographySize ?? 'medium'}
-        onChange={(v) => set({ typographySize: v })}
-        options={TYPOGRAPHY_OPTIONS}
-      />
+  const themeName = FULLSCREEN_THEMES.find((th) => th.id === (c.theme ?? defaultThemeId))?.name ?? '';
+  // Theme and text size only: the spacing options are whole sentences.
+  const lookSummary = [themeName, TYPOGRAPHY_OPTIONS.find((o) => o.value === (c.typographySize ?? 'medium'))?.label].filter(Boolean).join(' · ');
 
-      {/* ── What shows: the data coming in, before any styling ── */}
-      {/* Name tags are left out of the views whose rows are people already. */}
-      <CalendarWhatShowsGroup
-        keyPrefix="configSections.fullscreen-calendar"
-        config={c}
-        set={set}
-        availableSources={availableSources}
-        googleAuthError={googleAuthError}
-        nameTags={!isPersonView}
-      />
-
-      {/* ── This view: every view-gated field, pooled ── */}
-      <CalendarGroup label={viewLabel} when={viewLabel !== ''}>
-        {isPersonView && (
+  /** One view's own settings: what only that view draws with. */
+  const viewFields = (v: FullscreenCalendarView) => {
+    const traits = viewTraits(v);
+    const descriptionKey = v in SHOW_DESCRIPTION_KEY ? SHOW_DESCRIPTION_KEY[v as keyof typeof SHOW_DESCRIPTION_KEY] : null;
+    return (
+      <>
+        {traits.isPersonView && (
           <FieldHint>
             {peopleCount > 0
               ? t('configSections.fullscreen-calendar.peopleConfigured', { count: peopleCount })
@@ -168,12 +155,12 @@ export function FullscreenCalendarConfigSection({ mod, screenId }: { mod: Module
             </Link>
           </FieldHint>
         )}
-        {isTimeGrid && (
+        {traits.isTimeGrid && (
           <>
             <LabeledSelect
               label={t('configSections.fullscreen-calendar.hourWindow')}
               value={c.hourWindow ?? 'fixed'}
-              onChange={(v) => set({ hourWindow: v })}
+              onChange={(value) => set({ hourWindow: value })}
               options={HOUR_WINDOW_OPTIONS}
             />
             {c.hourWindow === 'rolling' ? (
@@ -183,7 +170,7 @@ export function FullscreenCalendarConfigSection({ mod, screenId }: { mod: Module
                 min={ROLLING_HOURS_MIN}
                 max={ROLLING_HOURS_MAX}
                 value={c.rollingHours ?? ROLLING_HOURS_DEFAULT}
-                onChange={(v) => set({ rollingHours: Number(v) })}
+                onChange={(value) => set({ rollingHours: Number(value) })}
               />
             ) : (
               <>
@@ -192,22 +179,22 @@ export function FullscreenCalendarConfigSection({ mod, screenId }: { mod: Module
                   type="number"
                   min={0}
                   max={23}
-                  value={view === 'schedule' ? (c.scheduleHourStart ?? 6) : (c.dayHourStart ?? 6)}
-                  onChange={(v) => set(view === 'schedule' ? { scheduleHourStart: Number(v) } : { dayHourStart: Number(v) })}
+                  value={v === 'schedule' ? (c.scheduleHourStart ?? 6) : (c.dayHourStart ?? 6)}
+                  onChange={(value) => set(v === 'schedule' ? { scheduleHourStart: Number(value) } : { dayHourStart: Number(value) })}
                 />
                 <LabeledInput
                   label={t('configSections.fullscreen-calendar.endHour')}
                   type="number"
                   min={1}
                   max={24}
-                  value={view === 'schedule' ? (c.scheduleHourEnd ?? 22) : (c.dayHourEnd ?? 22)}
-                  onChange={(v) => set(view === 'schedule' ? { scheduleHourEnd: Number(v) } : { dayHourEnd: Number(v) })}
+                  value={v === 'schedule' ? (c.scheduleHourEnd ?? 22) : (c.dayHourEnd ?? 22)}
+                  onChange={(value) => set(v === 'schedule' ? { scheduleHourEnd: Number(value) } : { dayHourEnd: Number(value) })}
                 />
               </>
             )}
           </>
         )}
-        {view === 'free-time' && (
+        {v === 'free-time' && (
           <>
             <LabeledInput
               label={t('configSections.fullscreen-calendar.startHour')}
@@ -215,7 +202,7 @@ export function FullscreenCalendarConfigSection({ mod, screenId }: { mod: Module
               min={0}
               max={23}
               value={c.freeTimeHourStart ?? 7}
-              onChange={(v) => set({ freeTimeHourStart: Number(v) })}
+              onChange={(value) => set({ freeTimeHourStart: Number(value) })}
             />
             <LabeledInput
               label={t('configSections.fullscreen-calendar.endHour')}
@@ -223,12 +210,12 @@ export function FullscreenCalendarConfigSection({ mod, screenId }: { mod: Module
               min={1}
               max={24}
               value={c.freeTimeHourEnd ?? 22}
-              onChange={(v) => set({ freeTimeHourEnd: Number(v) })}
+              onChange={(value) => set({ freeTimeHourEnd: Number(value) })}
             />
-            <Toggle label={t('configSections.fullscreen-calendar.showTomorrow')} checked={c.freeTimeShowTomorrow !== false} onChange={(v) => set({ freeTimeShowTomorrow: v })} />
+            <Toggle label={t('configSections.fullscreen-calendar.showTomorrow')} checked={c.freeTimeShowTomorrow !== false} onChange={(value) => set({ freeTimeShowTomorrow: value })} />
           </>
         )}
-        {view === 'up-next' && (
+        {v === 'up-next' && (
           <>
             <LabeledInput
               label={t('configSections.fullscreen-calendar.laterCount')}
@@ -236,16 +223,16 @@ export function FullscreenCalendarConfigSection({ mod, screenId }: { mod: Module
               min={0}
               max={6}
               value={c.upNextLaterCount ?? 3}
-              onChange={(v) => set({ upNextLaterCount: Number(v) })}
+              onChange={(value) => set({ upNextLaterCount: Number(value) })}
             />
-            <Toggle label={t('configSections.fullscreen-calendar.showEarlier')} checked={c.upNextShowEarlier !== false} onChange={(v) => set({ upNextShowEarlier: v })} />
-            <Toggle label={t('configSections.fullscreen-calendar.showTomorrow')} checked={c.upNextShowTomorrow !== false} onChange={(v) => set({ upNextShowTomorrow: v })} />
+            <Toggle label={t('configSections.fullscreen-calendar.showEarlier')} checked={c.upNextShowEarlier !== false} onChange={(value) => set({ upNextShowEarlier: value })} />
+            <Toggle label={t('configSections.fullscreen-calendar.showTomorrow')} checked={c.upNextShowTomorrow !== false} onChange={(value) => set({ upNextShowTomorrow: value })} />
           </>
         )}
-        {view === 'family-grid' && (
-          <Toggle label={t('configSections.fullscreen-calendar.showEveryoneRow')} checked={c.familyShowEveryoneRow !== false} onChange={(v) => set({ familyShowEveryoneRow: v })} />
+        {v === 'family-grid' && (
+          <Toggle label={t('configSections.fullscreen-calendar.showEveryoneRow')} checked={c.familyShowEveryoneRow !== false} onChange={(value) => set({ familyShowEveryoneRow: value })} />
         )}
-        {view === 'schedule' && (
+        {v === 'schedule' && (
           <>
             <LabeledInput
               label={t('configSections.fullscreen-calendar.daysToShowAuto')}
@@ -253,54 +240,44 @@ export function FullscreenCalendarConfigSection({ mod, screenId }: { mod: Module
               min={0}
               max={7}
               value={c.scheduleDaysToShow ?? 0}
-              onChange={(v) => set({ scheduleDaysToShow: Number(v) })}
+              onChange={(value) => set({ scheduleDaysToShow: Number(value) })}
             />
             <LabeledSelect
               label={t('configSections.fullscreen-calendar.startAnchor')}
               value={c.scheduleStartAnchor ?? 'today'}
-              onChange={(v) => set({ scheduleStartAnchor: v })}
+              onChange={(value) => set({ scheduleStartAnchor: value })}
               options={START_ANCHOR_OPTIONS}
             />
-            {c.scheduleStartAnchor === 'start-of-week' && (
-              <LabeledSelect
-                label={t('configSections.calendar.weekStartsOn')}
-                value={c.startDay ?? 'sunday'}
-                onChange={(v) => set({ startDay: v })}
-                options={START_DAY_OPTIONS}
-              />
-            )}
           </>
         )}
-        {view === 'week-list' && (
+        {v === 'week-list' && (
           <>
-            <Toggle label={t('configSections.fullscreen-calendar.collapsePastDays')} checked={c.weekCollapsePastDays !== false} onChange={(v) => set({ weekCollapsePastDays: v })} />
-            <Toggle label={t('configSections.fullscreen-calendar.showMeals')} checked={c.showMeals === true} onChange={(v) => set({ showMeals: v })} />
-            <Toggle label={t('configSections.fullscreen-calendar.showChores')} checked={c.showChores === true} onChange={(v) => set({ showChores: v })} />
+            <Toggle label={t('configSections.fullscreen-calendar.collapsePastDays')} checked={c.weekCollapsePastDays !== false} onChange={(value) => set({ weekCollapsePastDays: value })} />
+            <Toggle label={t('configSections.fullscreen-calendar.showMeals')} checked={c.showMeals === true} onChange={(value) => set({ showMeals: value })} />
+            <Toggle label={t('configSections.fullscreen-calendar.showChores')} checked={c.showChores === true} onChange={(value) => set({ showChores: value })} />
           </>
         )}
-        {view === 'month-grid' && (
-          <>
-            <LabeledInput
-              label={t('configSections.fullscreen-calendar.maxEventsPerCellAuto')}
-              type="number"
-              min={0}
-              max={8}
-              value={c.monthMaxEventsPerCell ?? 0}
-              onChange={(v) => set({ monthMaxEventsPerCell: Number(v) })}
-            />
-          </>
+        {v === 'month-grid' && (
+          <LabeledInput
+            label={t('configSections.fullscreen-calendar.maxEventsPerCellAuto')}
+            type="number"
+            min={0}
+            max={8}
+            value={c.monthMaxEventsPerCell ?? 0}
+            onChange={(value) => set({ monthMaxEventsPerCell: Number(value) })}
+          />
         )}
-        {view === 'rolling' && (
+        {v === 'rolling' && (
           <Slider
             label={t('configSections.fullscreen-calendar.rollingWeeks')}
             value={clampRollingWeeks(c.rollingWeeksToShow)}
             min={1}
             max={8}
             step={1}
-            onChange={(v) => set({ rollingWeeksToShow: v })}
+            onChange={(value) => set({ rollingWeeksToShow: value })}
           />
         )}
-        {view === 'agenda' && (
+        {v === 'agenda' && (
           <>
             <LabeledInput
               label={t('configSections.fullscreen-calendar.daysAhead')}
@@ -308,25 +285,59 @@ export function FullscreenCalendarConfigSection({ mod, screenId }: { mod: Module
               min={7}
               max={30}
               value={c.agendaDaysAhead ?? 14}
-              onChange={(v) => set({ agendaDaysAhead: Number(v) })}
+              onChange={(value) => set({ agendaDaysAhead: Number(value) })}
             />
-            <Toggle label={t('configSections.fullscreen-calendar.hideEmptyDays')} checked={!!c.agendaHideEmptyDays} onChange={(v) => set({ agendaHideEmptyDays: v })} />
-            <Toggle label={t('configSections.fullscreen-calendar.showFinishedToday')} checked={c.agendaShowFinishedToday === true} onChange={(v) => set({ agendaShowFinishedToday: v })} />
+            <Toggle label={t('configSections.fullscreen-calendar.hideEmptyDays')} checked={!!c.agendaHideEmptyDays} onChange={(value) => set({ agendaHideEmptyDays: value })} />
+            <Toggle label={t('configSections.fullscreen-calendar.showFinishedToday')} checked={c.agendaShowFinishedToday === true} onChange={(value) => set({ agendaShowFinishedToday: value })} />
             <LabeledSelect
               label={t('configSections.fullscreen-calendar.separators')}
               value={c.agendaSeparators ?? 'none'}
-              onChange={(v) => set({ agendaSeparators: v })}
+              onChange={(value) => set({ agendaSeparators: value })}
               options={SEPARATOR_OPTIONS}
             />
           </>
         )}
-        {/* Down the side of the Month grid; in the title of the views that draw one week. */}
-        {(view === 'month-grid' || titleShowsWeekNumber({ view, scheduleStartAnchor: c.scheduleStartAnchor })) && (
-          <Toggle label={t('configSections.fullscreen-calendar.showWeekNumbers')} checked={c.showWeekNumbers === true} onChange={(v) => set({ showWeekNumbers: v })} />
+        {traits.isTimeGrid && (
+          <LabeledSelect
+            label={t('configSections.fullscreen-calendar.overlappingEvents')}
+            value={c.eventOverlap ?? 'columns'}
+            onChange={(value) => set({ eventOverlap: value })}
+            options={OVERLAP_OPTIONS}
+          />
         )}
-        {/* Agenda week separators label their week start with the same startDay
-            the grids use, so the select follows the separators option there. */}
-        {(view === 'week-list' || view === 'month-grid' || view === 'family-grid' || (view === 'agenda' && (c.agendaSeparators ?? 'none') !== 'none')) && (
+        {traits.isListView && (
+          <LabeledInput
+            label={t('configSections.fullscreen-calendar.emptyDayText')}
+            type="text"
+            value={c.emptyDayText ?? ''}
+            placeholder={t('configSections.fullscreen-calendar.emptyDayTextPlaceholder')}
+            onChange={(value) => set({ emptyDayText: value })}
+          />
+        )}
+        {/* Each view keeps its own answer, so the switch sits with the view. */}
+        {descriptionKey && (
+          <Toggle label={t('common.showDescription')} checked={!!c[descriptionKey]} onChange={(value) => set({ [descriptionKey]: value })} />
+        )}
+      </>
+    );
+  };
+
+  return (
+    <>
+      <LabeledSelect
+        label={t('configSections.fullscreen-calendar.view')}
+        value={view}
+        onChange={(v) => set({ view: v })}
+        options={VIEW_OPTIONS}
+      />
+
+      <CalendarViewsFold home={view} offered={offered} labelFor={labelFor} fieldsFor={viewFields} />
+
+      <CalendarWeeksFold
+        usedBy={offered.filter((v) => viewUsesWeekStart(weekShape(v))).map(labelFor)}
+        startDayLabel={usesWeekStart ? START_DAY_OPTIONS.find((o) => o.value === (c.startDay ?? 'sunday'))?.label ?? '' : ''}
+        numbersOn={usesWeekNumbers && c.showWeekNumbers === true}
+        weekStart={usesWeekStart && (
           <LabeledSelect
             label={t('configSections.calendar.weekStartsOn')}
             value={c.startDay ?? 'sunday'}
@@ -334,51 +345,39 @@ export function FullscreenCalendarConfigSection({ mod, screenId }: { mod: Module
             options={START_DAY_OPTIONS}
           />
         )}
-        {isTimeGrid && (
-          <LabeledSelect
-            label={t('configSections.fullscreen-calendar.overlappingEvents')}
-            value={c.eventOverlap ?? 'columns'}
-            onChange={(v) => set({ eventOverlap: v })}
-            options={OVERLAP_OPTIONS}
-          />
+        // Down the side of the Month grid; in the title of the views that draw one week.
+        weekNumbers={usesWeekNumbers && (
+          <Toggle label={t('configSections.fullscreen-calendar.showWeekNumbers')} checked={c.showWeekNumbers === true} onChange={(v) => set({ showWeekNumbers: v })} />
         )}
-        {isListView && (
-          <LabeledInput
-            label={t('configSections.fullscreen-calendar.emptyDayText')}
-            type="text"
-            value={c.emptyDayText ?? ''}
-            placeholder={t('configSections.fullscreen-calendar.emptyDayTextPlaceholder')}
-            onChange={(v) => set({ emptyDayText: v })}
-          />
-        )}
-      </CalendarGroup>
+      />
+
+      {/* ── Calendars: the data coming in, before any styling ── */}
+      {/* Name tags are left out of the views whose rows are people already. */}
+      <CalendarWhatShowsGroup
+        keyPrefix="configSections.fullscreen-calendar"
+        config={c}
+        set={set}
+        availableSources={availableSources}
+        googleAuthError={googleAuthError}
+        nameTags={any((v) => !viewTraits(v).isPersonView)}
+      />
 
       {/* ── Event rows: how one event reads ── */}
-      {/* Up next always fades its Earlier rows and Free time draws no past
-          events, so the fade switch does nothing in either and is left out.
-          Free time then has no row here at all, hence the guard. */}
-      <CalendarGroup label={groups.eventRows} when={dimsPast || descriptionKey != null || isListView}>
-        {descriptionKey && (
-          <Toggle
-            label={t('common.showDescription')}
-            checked={!!c[descriptionKey]}
-            onChange={(v) => set({ [descriptionKey]: v })}
-          />
-        )}
+      <CalendarFold label={groups.eventRows} when={dimsPast || showsLocation || showsGridTimes || wrapsTitles || anyListView}>
         {showsLocation && (
           <Toggle label={t('configSections.fullscreen-calendar.showLocation')} checked={c.showLocation !== false} onChange={(v) => set({ showLocation: v })} />
         )}
-        {(view === 'month-grid' || view === 'rolling') && (
+        {showsGridTimes && (
           <Toggle label={t('configSections.timetable.showStartTimes')} checked={c.gridShowTimes === true} onChange={(v) => set({ gridShowTimes: v })} />
         )}
-        {(view === 'schedule' || view === 'month-grid' || view === 'rolling') && (
+        {wrapsTitles && (
           <Toggle
             label={t('configSections.fullscreen-calendar.wrapEventTitles')}
             checked={c.wrapEventTitles === true}
             onChange={(v) => set({ wrapEventTitles: v })}
           />
         )}
-        {isListView && (
+        {anyListView && (
           <>
             <Toggle label={t('configSections.fullscreen-calendar.showCountdown')} checked={c.showCountdown === true} onChange={(v) => set({ showCountdown: v })} />
             {c.showCountdown === true && (
@@ -390,13 +389,30 @@ export function FullscreenCalendarConfigSection({ mod, screenId }: { mod: Module
         {dimsPast && (
           <Toggle label={t('configSections.fullscreen-calendar.dimPastEvents')} checked={c.dimPastEvents !== false} onChange={(v) => set({ dimPastEvents: v })} />
         )}
-      </CalendarGroup>
+      </CalendarFold>
 
       {/* ── Look: whole-module styling ── */}
-      <CalendarGroup label={groups.look}>
+      <CalendarFold label={groups.look} summary={lookSummary}>
+        <FullscreenThemeSelect
+          value={c.theme}
+          onChange={(theme) => set({ theme })}
+          defaultOptionKey="configSections.fullscreen-calendar.themeDefault"
+        />
+        <LabeledSelect
+          label={t('common.density')}
+          value={c.density ?? 'cozy'}
+          onChange={(v) => set({ density: v })}
+          options={DENSITY_OPTIONS}
+        />
+        <LabeledSelect
+          label={t('configSections.fullscreen-calendar.typographySize')}
+          value={c.typographySize ?? 'medium'}
+          onChange={(v) => set({ typographySize: v })}
+          options={TYPOGRAPHY_OPTIONS}
+        />
         <FullscreenAccentPicker label={t('configSections.fullscreen-calendar.accentColor')} value={c.accentColor} themeAccent={themeAccent} onChange={(v) => set({ accentColor: v })} />
-        {/* Today highlight: the single-day views have no today to highlight */}
-        {!isSingleDayView && (
+        {/* Today highlight and weekend shade: the single-day views have neither to draw. */}
+        {anyManyDays && (
           <LabeledSelect
             label={t('configSections.fullscreen-calendar.todayHighlight')}
             value={c.todayHighlightStyle ?? 'full'}
@@ -404,12 +420,11 @@ export function FullscreenCalendarConfigSection({ mod, screenId }: { mod: Module
             options={TODAY_HIGHLIGHT_OPTIONS}
           />
         )}
-        {/* The single-day views have no weekend to shade. */}
-        {!isSingleDayView && (
+        {anyManyDays && (
           <Toggle label={t('configSections.fullscreen-calendar.shadeWeekends')} checked={c.shadeWeekends !== false} onChange={(v) => set({ shadeWeekends: v })} />
         )}
         {/* A now-line needs a time axis; the list views and month grid have none. */}
-        {isTimeGrid && (
+        {anyTimeGrid && (
           <Toggle label={t('configSections.fullscreen-calendar.showNowLine')} checked={c.showNowLine !== false} onChange={(v) => set({ showNowLine: v })} />
         )}
         <LabeledSelect
@@ -431,7 +446,7 @@ export function FullscreenCalendarConfigSection({ mod, screenId }: { mod: Module
             })
           }
         />
-      </CalendarGroup>
+      </CalendarFold>
 
       {/* ── Advanced looks: the rule engines, collapsed ── */}
       <CalendarRulesGroup eventRules={c.eventRules} dayRules={c.dayRules}>

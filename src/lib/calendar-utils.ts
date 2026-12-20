@@ -99,6 +99,21 @@ export function isGridView(viewMode: string | undefined): boolean {
   return viewMode === 'week' || viewMode === 'month' || viewMode === 'multi-week' || viewMode === 'rolling';
 }
 
+/**
+ * Whether a Calendar card view draws from the week's first day: the grids
+ * that lay out whole weeks, and the agenda once it separates weeks. The
+ * rolling grid starts on today and the daily list has no weeks.
+ */
+export function cardViewUsesWeekStart(viewMode: string | undefined, agendaSeparators: string | undefined): boolean {
+  if (viewMode === 'agenda') return (agendaSeparators ?? 'none') !== 'none';
+  return viewMode === 'week' || viewMode === 'month' || viewMode === 'multi-week';
+}
+
+/** Whether a Calendar card view can print week numbers: the grids whose rows are whole weeks. */
+export function cardViewShowsWeekNumbers(viewMode: string | undefined): boolean {
+  return viewMode === 'week' || viewMode === 'month' || viewMode === 'multi-week';
+}
+
 /** The month, multi-week and rolling grids share one renderer and one
  * `gridTheme` (the week grid keeps its own single-row layout, styled by
  * gridEventStyle). */

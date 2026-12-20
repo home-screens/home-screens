@@ -3,7 +3,7 @@ import type { APIRequestContext, Page } from '@playwright/test';
 import { clearSecrets, getConfig, putConfig, seedDisplaySharedState, seedNotes, seedTimetables, E2E_NOTE_TEXTS } from '../helpers/api';
 import { baseConfig, makeScreen } from '../helpers/config-fixtures';
 import { buildModuleInstance, matrixSettings } from '../helpers/module-fixtures';
-import { autosaved, moduleConfig, selectModule } from '../helpers/editor';
+import { autosaved, moduleConfig, openCalendarFold, selectModule } from '../helpers/editor';
 import { seedFixturePlugin, FIXTURE_PLUGIN_TYPE } from '../helpers/fixture-plugin';
 import { DEFAULT_MODULE_STYLE, type ModuleInstance } from '@/types/config';
 
@@ -199,6 +199,7 @@ test('calendar: switching View Mode persists', async ({ page, request }) => {
 
 test('calendar: toggling event backgrounds persists', async ({ page, request }) => {
   await selectModule(page, request, buildModuleInstance('calendar'));
+  await openCalendarFold(page, 'Event rows');
 
   const background = page.getByRole('switch', { name: 'Show event backgrounds' });
   await expect(background).toBeChecked();
@@ -211,6 +212,7 @@ test('calendar: toggling event backgrounds persists', async ({ page, request }) 
 
 test('calendar: choosing Title only for all-day events persists', async ({ page, request }) => {
   await selectModule(page, request, buildModuleInstance('calendar'));
+  await openCalendarFold(page, 'Event rows');
 
   const allDay = page.getByLabel('All-day events');
   await expect(allDay).toHaveValue('full');
@@ -223,6 +225,7 @@ test('calendar: choosing Title only for all-day events persists', async ({ page,
 
 test('calendar: the week grid offers Show Time for its classic pills, and it persists', async ({ page, request }) => {
   await selectModule(page, request, buildModuleInstance('calendar', { viewMode: 'week' }));
+  await openCalendarFold(page, 'Event rows');
 
   const showTime = page.getByRole('switch', { name: 'Show time' });
   await expect(showTime).toBeChecked();
@@ -243,6 +246,7 @@ test('calendar: switching Event Style persists', async ({ page, request }) => {
   // multi-week grids show it only under the banner theme (the modern themes
   // own their pill styling), so the theme is pinned explicitly.
   await selectModule(page, request, buildModuleInstance('calendar', { viewMode: 'multi-week', gridTheme: 'banner' }));
+  await openCalendarFold(page, 'Event rows');
 
   // gridEventStyle defaults 'classic'; switch to 'colored'.
   await autosaved(page, async () => {
@@ -295,8 +299,47 @@ test('fullscreen-calendar: rolling Weeks to Show slider persists', async ({ page
   expect((await moduleConfig(request, 'fullscreen-calendar')).rollingWeeksToShow).toBe(7);
 });
 
+test('fullscreen-calendar: a view the wall switches to has its own settings, and the week settings show for it', async ({ page, request }) => {
+  await selectModule(page, request, buildModuleInstance('fullscreen-calendar', { view: 'rolling', eventTapDetails: true, wallViews: ['month-grid'] }));
+
+  // Rolling weeks starts on today and prints no week numbers, yet both
+  // settings are here because the Month button's view uses them.
+  await expect(page.getByText('Used by Month grid.')).toBeVisible();
+  await autosaved(page, async () => {
+    await page.getByLabel('Week starts on').selectOption('monday');
+  });
+  await autosaved(page, async () => {
+    await page.getByRole('switch', { name: 'Show week numbers' }).click();
+  });
+
+  // The own view's block is open; the borrowed view's opens on a click.
+  const month = page.locator('[data-view-block="month-grid"]');
+  await expect(page.locator('[data-view-block="rolling"]').getByRole('slider', { name: 'Weeks to show' })).toBeVisible();
+  await expect(month.getByLabel('Max events per cell (0 = auto)')).toHaveCount(0);
+  await month.getByRole('button', { name: /Month grid/ }).click();
+  await autosaved(page, async () => {
+    await month.getByLabel('Max events per cell (0 = auto)').fill('3');
+  });
+
+  const saved = await moduleConfig(request, 'fullscreen-calendar');
+  expect(saved.startDay).toBe('monday');
+  expect(saved.showWeekNumbers).toBe(true);
+  expect(saved.monthMaxEventsPerCell).toBe(3);
+  expect(saved.view).toBe('rolling');
+});
+
+test('calendar: with no view button that uses weeks, a rolling card has no week settings', async ({ page, request }) => {
+  await selectModule(page, request, buildModuleInstance('calendar', { viewMode: 'rolling', eventTapDetails: true, wallViews: ['daily'] }));
+
+  await expect(page.locator('[data-view-block="rolling"]')).toBeVisible();
+  await expect(page.locator('[data-view-block="daily"]')).toBeVisible();
+  await expect(page.getByLabel('Week starts on')).toHaveCount(0);
+  await expect(page.getByRole('switch', { name: 'Show week numbers' })).toHaveCount(0);
+});
+
 test('calendar: adding a title filter term persists', async ({ page, request }) => {
   await selectModule(page, request, buildModuleInstance('calendar'));
+  await openCalendarFold(page, 'Calendars');
 
   const termInput = page.getByPlaceholder('Type a word, press Enter');
   await autosaved(page, async () => {
@@ -315,6 +358,7 @@ test('calendar: adding a title filter term persists', async ({ page, request }) 
 
 test('calendar: picking a title filter mode before any term survives adding the first term', async ({ page, request }) => {
   await selectModule(page, request, buildModuleInstance('calendar'));
+  await openCalendarFold(page, 'Calendars');
 
   // Picking 'include' with zero terms must not silently revert to the
   // 'exclude' default: it has to stick until (and through) the first term.
@@ -1502,6 +1546,7 @@ test('quick-timer: adding a length and choosing a timer look persists', async ({
 
 test('fullscreen-calendar: switching Today highlight persists', async ({ page, request }) => {
   await selectModule(page, request, buildModuleInstance('fullscreen-calendar'));
+  await openCalendarFold(page, 'Look');
 
   // "Today highlight" is a <select> bound to `todayHighlightStyle` (full /
   // subtle / minimal / off), not a switch. Default full → off.
@@ -1514,6 +1559,7 @@ test('fullscreen-calendar: switching Today highlight persists', async ({ page, r
 
 test('fullscreen-calendar: picking a theme tile persists and the caption does not reset it', async ({ page, request }) => {
   await selectModule(page, request, buildModuleInstance('fullscreen-calendar'));
+  await openCalendarFold(page, 'Look');
 
   // The theme picker is a grid of pressable tiles named "<Theme> <group>".
   await autosaved(page, async () => {

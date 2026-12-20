@@ -118,7 +118,7 @@ export function WeatherConfigSection({ mod, screenId }: { mod: ModuleInstance; s
   const has = (field: Field) => VIEW_FIELDS[view].includes(field);
   // Icon style applies wherever a condition icon is drawn.
   const showsIcons = has('icons');
-  // The "What shows" group only draws its heading when the view has at
+  // The "Also show" group only draws its heading when the view has at
   // least one toggle under it; the capability-gated ones count only when
   // the source sends that field.
   const CAP_GATED: Partial<Record<Field, keyof WeatherProviderCaps>> = {
