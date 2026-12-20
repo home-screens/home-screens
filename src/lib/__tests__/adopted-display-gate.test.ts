@@ -37,8 +37,21 @@ describe('adoptedDisplayFromQuery', () => {
     adopted.mockResolvedValue(['main', 'kitchen']);
     for (const id of ['main', 'kitchen', 'garage']) {
       const viaQuery = await ask(`?display=${id}`);
-      expect(viaQuery.ok).toBe((await requireAdoptedDisplay(id)) === null);
+      expect(viaQuery.ok).toBe((await requireAdoptedDisplay(new Request('http://hub.local/api/display/hw-stats'), id)) === null);
     }
+  });
+});
+
+describe('a request from outside the home', () => {
+  const outside = { headers: { 'x-hs-remote': '1' } };
+
+  it('is refused whatever display it names, without looking at the registry', async () => {
+    adopted.mockResolvedValue(['main', 'kitchen']);
+    expect(await adoptedDisplayFromQuery(new NextRequest('http://hub.local/api/display/kiosk-bundle?display=kitchen', outside))).toEqual({ ok: false, reason: 'remote' });
+    const refused = await requireAdoptedDisplay(new Request('http://hub.local/api/display/hw-stats', outside), 'main');
+    expect(refused?.status).toBe(403);
+    expect(adopted).not.toHaveBeenCalled();
+    expect(adoptedDisplayRefusal({ ok: false, reason: 'remote' }).status).toBe(403);
   });
 });
 

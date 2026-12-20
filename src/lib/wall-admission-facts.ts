@@ -11,6 +11,7 @@ import { MAIN_DISPLAY_ID } from './display-filter';
 import { SINGLE_DISPLAY_KEY, readWalls } from './display-walls';
 import { isIpAllowed } from './ip-allowlist';
 import { isHubOwnScreen } from './wall-request';
+import { isRemoteRequest } from './remote-request';
 
 /**
  * Whether `displayId` names a display this hub has. A hub with one display
@@ -31,9 +32,14 @@ export function onAllowedNetwork(address: string, allow: { allowlist: string[]; 
   return allow.bypassAuth && allow.allowlist.length > 0 && isIpAllowed(address, allow.allowlist);
 }
 
+/**
+ * A request from outside the home is never let in as a wall by itself,
+ * whatever it holds and whatever network it names: every fact that could
+ * let it in is answered false. A grown-up can still let it in by hand.
+ */
 export async function admissionFacts(request: NextRequest, displayId: string | undefined): Promise<AdmissionFacts> {
   const passwordSet = await isAuthEnabled();
-  if (!passwordSet) {
+  if (!passwordSet || isRemoteRequest(request)) {
     return {
       passwordSet,
       holdsKey: false,

@@ -3,6 +3,7 @@ import type { NextRequest } from 'next/server';
 import { isAuthEnabled, readAuthState, verifySession, getDisplayToken, getIpAllowlistConfig } from '@/lib/auth';
 import { publicErrorResponse, getClientIP } from '@/lib/api-utils';
 import { isIpAllowed } from '@/lib/ip-allowlist';
+import { isRemoteRequest } from '@/lib/remote-request';
 
 export const dynamic = 'force-dynamic';
 
@@ -23,7 +24,10 @@ export async function GET(request: NextRequest) {
       }
     }
 
-    const hasDisplayToken = authEnabled ? !!(await getDisplayToken()) : false;
+    // Only the Security page reads this, so someone outside the home who
+    // has not signed in is not told.
+    const mayKnowAboutKey = authenticated || !isRemoteRequest(request);
+    const hasDisplayToken = authEnabled && mayKnowAboutKey ? !!(await getDisplayToken()) : false;
 
     // Check if caller is restricted by IP allowlist
     let ipRestricted = false;

@@ -9,6 +9,7 @@ import { safeEqual, signPayload, verifySignedPayload } from './signed-payload';
 import { findWall, touchWall, type WallEntry } from './display-walls';
 import { noteRefusedKey } from './display-key-refusals';
 import { RefusalError } from './refusal';
+import { isRemoteRequest } from './remote-request';
 
 /* ─── Types ──────────────────────────────────── */
 
@@ -368,8 +369,10 @@ export async function requireDisplayAuth(request: Request, clientIp?: string): P
   const posture = authPosture(state);
   if (!posture.enabled) return; // auth disabled
 
-  // IP bypass: trusted IPs skip display auth entirely
-  if (clientIp && posture.ipBypassAuth && posture.ipAllowlist.length) {
+  // IP bypass: trusted IPs skip display auth entirely. Never for a request
+  // from outside the home: an office address a family put on the list is a
+  // place they sign in from, not a place walls are let in from.
+  if (clientIp && posture.ipBypassAuth && posture.ipAllowlist.length && !isRemoteRequest(request)) {
     const { isIpAllowed } = await import('./ip-allowlist');
     if (isIpAllowed(clientIp, posture.ipAllowlist)) return;
   }
@@ -459,7 +462,9 @@ export function buildSessionCookie(
   request: Request,
   maxAge = SESSION_MAX_AGE,
 ): string {
-  const secure = request.url.startsWith('https://');
+  // A request from outside the home always came over a tunnel's https,
+  // whether or not the tunnel said so in a header.
+  const secure = request.url.startsWith('https://') || isRemoteRequest(request);
   const parts = [
     `hs-session=${token}`,
     'HttpOnly',

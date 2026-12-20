@@ -21,6 +21,7 @@
  * "is this IP allowed?" can never disagree about an edge case like
  * `::ffff:garbage`.
  */
+import net from 'node:net';
 import { normalizeIp } from './ip-allowlist';
 
 /**
@@ -131,4 +132,20 @@ export function resolveClientIp(
     if (!trustedProxies.includes(chain[i])) return chain[i];
   }
   return chain[0] ?? peer;
+}
+
+/**
+ * The visitor's address for a request that came through the remote door.
+ *
+ * Only a tunnel running on the hub talks to that door, and a tunnel adds the
+ * address it saw on the right of whatever `X-Forwarded-For` the visitor sent
+ * (Cloudflare: "will append the IP address ... to the header"). So the
+ * right-most entry is the only one the visitor did not write. Anything that
+ * is not an address answers 'unknown', which never matches an allowlist and
+ * puts the request in one shared rate-limit bucket.
+ */
+export function remoteVisitorIp(forwardedFor: string | null | undefined): string {
+  const chain = (forwardedFor ?? '').split(',').map(normalizeIp).filter(Boolean);
+  const last = chain[chain.length - 1];
+  return last && net.isIP(last) ? last : 'unknown';
 }

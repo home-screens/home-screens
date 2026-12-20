@@ -43,6 +43,7 @@ vi.mock('node:fs/promises', () => ({
 // Import AFTER the mock so the route's `import fs from 'node:fs/promises'`
 // resolves to our stub.
 import { GET } from '../route';
+import fs from 'node:fs/promises';
 
 const TRANSLATIONS_DIR = path.join(process.cwd(), 'src', 'translations');
 
@@ -176,5 +177,23 @@ describe('GET /api/i18n/[locale]', () => {
     } finally {
       vi.unstubAllEnvs();
     }
+  });
+
+  it('reads a name asked for many times only once', async () => {
+    vi.mocked(fs.readFile).mockClear();
+    const { request, ctx } = makeRequest('en-US', `ns=${Array(500).fill('editor').join(',')}`);
+    const res = await GET(request, ctx);
+    expect(res.status).toBe(200);
+    expect(Object.keys(await res.json())).toEqual(['editor']);
+    expect(vi.mocked(fs.readFile)).toHaveBeenCalledTimes(1);
+  });
+
+  it('refuses more names than any page asks for, and reads nothing', async () => {
+    vi.mocked(fs.readFile).mockClear();
+    const names = Array.from({ length: 11 }, (_, i) => `made-up-${i}`).join(',');
+    const { request, ctx } = makeRequest('en-US', `ns=${names}`);
+    const res = await GET(request, ctx);
+    expect(res.status).toBe(400);
+    expect(vi.mocked(fs.readFile)).not.toHaveBeenCalled();
   });
 });

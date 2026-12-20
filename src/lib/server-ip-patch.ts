@@ -2,8 +2,9 @@
  * Stamps the real TCP peer address onto every incoming HTTP request as
  * `x-hs-client-ip`, whether that peer is a trusted proxy as
  * `x-hs-via-trusted-proxy`, whether a forwarding header came with it as
- * `x-hs-forwarded`, and the address the request arrived on as
- * `x-hs-local-ip`, before Next.js (proxy or route handlers) sees it.
+ * `x-hs-forwarded`, the address the request arrived on as `x-hs-local-ip`,
+ * and whether it came in through the remote door as `x-hs-remote`, before
+ * Next.js (proxy or route handlers) sees it.
  *
  * Why a prototype patch: App Router route handlers receive a web-standard
  * Request with no socket access, and the bundled Next server only fills
@@ -25,16 +26,50 @@ import {
   VIA_TRUSTED_PROXY_HEADER,
   isTrustedProxyPeer,
   parseTrustedProxies,
+  remoteVisitorIp,
   resolveClientIp,
 } from './client-ip';
 import { normalizeIp } from './ip-allowlist';
+import { DOOR_SECRET_HEADER, REMOTE_HEADER, getDoorSecret } from './remote-request';
+import { safeEqual } from './signed-payload';
+
+const LOOPBACK_PEERS: ReadonlySet<string> = new Set(['127.0.0.1', '::1']);
+
+/**
+ * Whether the remote door passed this request on. Its secret is the proof,
+ * and it only ever sends from the hub itself. The header is removed either
+ * way, so no route or log ever holds the secret.
+ */
+function cameThroughTheDoor(req: http.IncomingMessage): boolean {
+  const carried = req.headers[DOOR_SECRET_HEADER];
+  delete req.headers[DOOR_SECRET_HEADER];
+  const secret = getDoorSecret();
+  if (!secret || typeof carried !== 'string') return false;
+  const peer = req.socket?.remoteAddress ? normalizeIp(req.socket.remoteAddress) : '';
+  return LOOPBACK_PEERS.has(peer) && safeEqual(carried, secret);
+}
 
 const INSTALLED_FLAG = Symbol.for('home-screens.clientIpPatchInstalled');
 
 type EmitFn = (event: string | symbol, ...args: unknown[]) => boolean;
 
-function stampClientIp(req: http.IncomingMessage, trustedProxies: string[]): void {
+/** @internal Exported for its tests. */
+export function stampClientIp(req: http.IncomingMessage, trustedProxies: string[]): void {
   const xff = req.headers['x-forwarded-for'];
+  // Overwrites any client-supplied value, like the headers below.
+  const local = req.socket?.localAddress;
+  req.headers[LOCAL_IP_HEADER] = local ? normalizeIp(local) : '';
+  if (cameThroughTheDoor(req)) {
+    // The door is the proxy here, whatever HS_TRUSTED_PROXIES says: the
+    // visitor is whoever the tunnel named, and the host and scheme the
+    // tunnel forwarded are the ones the visitor used.
+    req.headers[REMOTE_HEADER] = '1';
+    req.headers[CLIENT_IP_HEADER] = remoteVisitorIp(Array.isArray(xff) ? xff.join(',') : xff);
+    req.headers[FORWARDED_HEADER] = '1';
+    req.headers[VIA_TRUSTED_PROXY_HEADER] = '1';
+    return;
+  }
+  req.headers[REMOTE_HEADER] = '0';
   req.headers[CLIENT_IP_HEADER] = resolveClientIp(
     req.socket?.remoteAddress,
     Array.isArray(xff) ? xff.join(',') : xff,
@@ -42,9 +77,6 @@ function stampClientIp(req: http.IncomingMessage, trustedProxies: string[]): voi
   );
   req.headers[FORWARDED_HEADER] = xff || req.headers['forwarded'] || req.headers['x-real-ip'] ? '1' : '0';
   req.headers[VIA_TRUSTED_PROXY_HEADER] = isTrustedProxyPeer(req.socket?.remoteAddress, trustedProxies) ? '1' : '0';
-  // Overwrites any client-supplied value, like the headers above.
-  const local = req.socket?.localAddress;
-  req.headers[LOCAL_IP_HEADER] = local ? normalizeIp(local) : '';
 }
 
 function wrapEmit(proto: { emit: EmitFn }, trustedProxies: string[]): void {

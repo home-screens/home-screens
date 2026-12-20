@@ -57,6 +57,10 @@ describe('isHubOwnScreen', () => {
     expect(isHubOwnScreen(request({ 'x-hs-client-ip': '127.0.0.1', 'x-hs-forwarded': '1', 'x-hs-via-trusted-proxy': '0' }))).toBe(false);
   });
 
+  it('is false for a request from outside the home, which the remote door passes on from the hub\'s own address', () => {
+    expect(isHubOwnScreen(request({ 'x-hs-client-ip': '127.0.0.1', 'x-hs-forwarded': '0', 'x-hs-via-trusted-proxy': '0', 'x-hs-remote': '1' }))).toBe(false);
+  });
+
   it('is false without the server\'s stamp', () => {
     expect(isHubOwnScreen(request({ 'x-hs-client-ip': '127.0.0.1' }))).toBe(false);
     expect(isHubOwnScreen(request({}))).toBe(false);

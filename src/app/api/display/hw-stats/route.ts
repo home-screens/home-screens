@@ -46,7 +46,7 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
     return NextResponse.json({ error: 'Invalid displayId' }, { status: 400 });
   }
 
-  const authErr = await requireAdoptedDisplay(displayId);
+  const authErr = await requireAdoptedDisplay(request, displayId);
   if (authErr) return authErr;
 
   const hwStats = validateHardwareStats(body.hwStats);

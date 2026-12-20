@@ -39,6 +39,12 @@ export async function GET(request: NextRequest): Promise<NextResponse> {
       headers: { 'Content-Type': 'text/plain; charset=utf-8' },
     });
   }
+  if (!asked.ok && asked.reason === 'remote') {
+    return new NextResponse('echo "This only works on the home network." >&2; exit 1\n', {
+      status: 403,
+      headers: { 'Content-Type': 'text/plain; charset=utf-8' },
+    });
+  }
   if (!asked.ok) {
     return new NextResponse(
       `echo "This display is not adopted on the hub yet. Adopt '${asked.displayId}' first, then run this again." >&2; exit 1\n`,

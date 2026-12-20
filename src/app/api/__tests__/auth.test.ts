@@ -377,6 +377,30 @@ describe('POST /api/auth/login', () => {
 // POST /api/auth/password
 // ═══════════════════════════════════════════════
 
+describe('POST /api/auth/login from outside the home', () => {
+  const outside = (ip: string) => makePostRequest('/api/auth/login', { password: 'wrong' }, { 'x-hs-remote': '1', 'x-hs-client-ip': ip });
+
+  // One test, in order: the count of all outside tries is shared by the
+  // whole file, so the per-address part has to come first.
+  it('gives one address 5 wrong tries and all of them together 10, and never touches sign-in at home', async () => {
+    vi.mocked(verifyPassword).mockResolvedValue(false);
+
+    for (let i = 0; i < 5; i++) expect((await loginRoute.POST(outside('203.0.113.1'))).status).toBe(401);
+    expect((await loginRoute.POST(outside('203.0.113.1'))).status).toBe(429);
+
+    for (let i = 0; i < 5; i++) expect((await loginRoute.POST(outside(`203.0.113.${10 + i}`))).status).toBe(401);
+    // Ten wrong tries in all: an address that has never tried is paused too.
+    const paused = await loginRoute.POST(outside('203.0.113.99'));
+    expect(paused.status).toBe(429);
+    expect(Number(paused.headers.get('Retry-After'))).toBeGreaterThan(0);
+
+    const atHome = await loginRoute.POST(
+      makePostRequest('/api/auth/login', { password: 'wrong' }, { 'x-hs-remote': '0', 'x-hs-client-ip': '192.168.1.77' }),
+    );
+    expect(atHome.status).toBe(401);
+  });
+});
+
 describe('POST /api/auth/password', () => {
   describe('enable auth (set initial password)', () => {
     it('sets password and returns session cookie', async () => {
@@ -645,6 +669,16 @@ describe('POST /api/auth/password', () => {
 // ═══════════════════════════════════════════════
 
 describe('GET /api/auth/status', () => {
+  it('does not tell someone outside the home whether a display key exists', async () => {
+    vi.mocked(isAuthEnabled).mockResolvedValue(true);
+    vi.mocked(getDisplayToken).mockResolvedValue('key');
+
+    const outside = await statusRoute.GET(makeGetRequest('/api/auth/status', { 'x-hs-remote': '1' }));
+    expect((await outside.json()).hasDisplayToken).toBe(false);
+    const atHome = await statusRoute.GET(makeGetRequest('/api/auth/status', { 'x-hs-remote': '0' }));
+    expect((await atHome.json()).hasDisplayToken).toBe(true);
+  });
+
   it('returns authEnabled: false when no password is set', async () => {
     vi.mocked(isAuthEnabled).mockResolvedValue(false);
 

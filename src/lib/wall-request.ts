@@ -8,6 +8,7 @@ import { isOwnHost, parseAllowedOrigins } from './same-origin';
 import { WALL_PAGE_HEADER } from './wall-request-header';
 import { isWallPagePath } from './wall-page-path';
 import { getHostCapabilities } from './host-capabilities';
+import { isRemoteRequest } from './remote-request';
 
 const allowedOrigins = parseAllowedOrigins(process.env.HS_ALLOWED_ORIGINS);
 
@@ -70,9 +71,14 @@ export const LOOPBACK_ADDRESSES: ReadonlySet<string> = new Set(['127.0.0.1', '::
  * Docker hub's port forwarding can present outside callers as local. A
  * missing stamp (tests, a runtime without the
  * instrumentation hook) answers false.
+ *
+ * Never true for a request from outside the home either. The remote door
+ * sits on the hub and passes requests on from the hub's own address, which
+ * is exactly what this rule looks for.
  */
 export function isHubOwnScreen(request: Request): boolean {
   if (!getHostCapabilities().hubScreen) return false;
+  if (isRemoteRequest(request)) return false;
   if (request.headers.get(FORWARDED_HEADER) !== '0') return false;
   return LOOPBACK_ADDRESSES.has(request.headers.get(CLIENT_IP_HEADER) ?? '');
 }

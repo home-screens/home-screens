@@ -29,6 +29,7 @@ import { safeEqual } from './signed-payload';
 import { statSignature } from './stat-signature';
 import { WINDOW_WALLS_PER_DISPLAY, type WallAdmission } from './display-admission';
 import { logger } from './logger';
+import { isRemoteRequest } from './remote-request';
 
 const log = logger('display-walls');
 
@@ -250,7 +251,7 @@ function parseCookieValue(cookieHeader: string): { id: string; secret: string } 
 /** The `Set-Cookie` value that gives a browser its wall cookie. */
 export function buildWallCookie(value: string, request: Request): string {
   const parts = [`${WALL_COOKIE}=${value}`, 'HttpOnly', 'SameSite=Lax', 'Path=/', `Max-Age=${WALL_COOKIE_MAX_AGE}`];
-  if (request.url.startsWith('https://')) parts.push('Secure');
+  if (request.url.startsWith('https://') || isRemoteRequest(request)) parts.push('Secure');
   return parts.join('; ');
 }
 

@@ -8,6 +8,7 @@ import { isValidDisplayId } from '@/lib/display-filter';
 import { WALL_COOKIE, askAgainAs, buildWallCookie, cookieNamesRemovedWall, createWall, letWallIn, touchWall } from '@/lib/display-walls';
 import { admissionFacts } from '@/lib/wall-admission-facts';
 import { isWallPageRequest } from '@/lib/wall-request';
+import { isRemoteRequest } from '@/lib/remote-request';
 
 export const dynamic = 'force-dynamic';
 
@@ -59,6 +60,11 @@ export async function POST(request: NextRequest) {
     const wall = await wallFromCookies(cookieHeader);
     if (wall?.status === 'in') return answer('in');
     if (await hasSignedInSession(request)) return answer('in');
+
+    // Nothing outside the home is made a wall, or left waiting to be one.
+    if (isRemoteRequest(request)) {
+      return NextResponse.json({ error: 'A display can only be set up on the home network' }, { status: 403 });
+    }
 
     if (!isWallPageRequest(request)) {
       return NextResponse.json({ error: 'Only a wall page can ask to be let in' }, { status: 400 });

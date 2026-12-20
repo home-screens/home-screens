@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import type { NextRequest } from 'next/server';
 import { withAuth, createRateLimiter, getClientIP, parseJsonBody } from '@/lib/api-utils';
+import { guessKey } from '@/lib/guess-key';
 import { grantSudo } from '@/lib/sudo-grant';
 import { audit } from '@/lib/audit';
 import { getHostCapabilities, hostUnavailableBody } from '@/lib/host-capabilities';
@@ -25,8 +26,9 @@ export const POST = withAuth(async (request: NextRequest) => {
     return NextResponse.json(hostUnavailableBody(), { status: 409 });
   }
   const ip = getClientIP(request);
-  if (limiter.isLimited(ip)) {
-    const minutes = Math.max(1, Math.ceil(limiter.retryAfterMs(ip) / 60_000));
+  const guesser = guessKey(request);
+  if (limiter.isLimited(guesser)) {
+    const minutes = Math.max(1, Math.ceil(limiter.retryAfterMs(guesser) / 60_000));
     return NextResponse.json(
       { ok: false, error: `Too many tries. Wait ${minutes} minutes and try again.`, retryAfterMinutes: minutes },
       { status: 429 },
@@ -43,7 +45,7 @@ export const POST = withAuth(async (request: NextRequest) => {
 
   const result = await grantSudo(password);
   if (!result.ok) {
-    limiter.recordFailure(ip);
+    limiter.recordFailure(guesser);
     audit({ action: 'sudo_grant_failure', ip });
     // 403, not 401: editorFetch turns every 401 into a login redirect, and a
     // wrong device password is not an expired editor session.
@@ -53,7 +55,7 @@ export const POST = withAuth(async (request: NextRequest) => {
     );
   }
 
-  limiter.clear(ip);
+  limiter.clear(guesser);
   audit({ action: 'sudo_grant_success', ip });
   return NextResponse.json({ ok: true });
 }, 'Could not allow system changes');

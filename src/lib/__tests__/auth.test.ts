@@ -302,6 +302,11 @@ describe('cookie helpers', () => {
     expect(cookie).toContain('Secure');
   });
 
+  it('buildSessionCookie includes Secure for a request from outside the home', () => {
+    const request = new Request('http://localhost/api/test', { headers: { 'x-hs-remote': '1' } });
+    expect(buildSessionCookie('token123', request)).toContain('Secure');
+  });
+
   it('buildClearCookie sets Max-Age=0', () => {
     const request = new Request('http://localhost/api/test');
     const cookie = buildClearCookie(request);

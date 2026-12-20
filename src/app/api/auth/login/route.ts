@@ -10,6 +10,8 @@ import {
 import { publicErrorResponse, createRateLimiter, getClientIP, parseJsonBody, SMALL_BODY_BYTES } from '@/lib/api-utils';
 import { audit } from '@/lib/audit';
 import { createGuessLine } from '@/lib/guess-line';
+import { guessKey } from '@/lib/guess-key';
+import { isRemoteRequest } from '@/lib/remote-request';
 
 export const dynamic = 'force-dynamic';
 
@@ -18,15 +20,26 @@ export const dynamic = 'force-dynamic';
 const LOCKOUT_WINDOW_MS = 15 * 60 * 1000;
 const limiter = createRateLimiter(10, LOCKOUT_WINDOW_MS);
 
+// From outside the home the counts are tighter: nobody there is a parent
+// the hub can see, and the password is all that stands in the way. One
+// address gets 5 wrong tries, and all of them together get 10, whoever made
+// them. Past that, signing in from outside is paused; signing in at home is
+// never touched. The second count is what holds someone with many addresses.
+const remoteAddressLimiter = createRateLimiter(5, LOCKOUT_WINDOW_MS);
+const REMOTE_TRIES = 'remote';
+const remoteLimiter = createRateLimiter(10, LOCKOUT_WINDOW_MS);
+
 // Passwords are checked one at a time (see `createGuessLine` for why). At
 // most 20 tries may wait their turn.
 const { inTurn } = createGuessLine(20);
 
-function limitedResponse(ip: string): NextResponse {
+function limitedResponse(key: string, remote: boolean): NextResponse {
+  const byAddress = remote ? remoteAddressLimiter : limiter;
   // `code` + `retryAfterSeconds` are what the login page renders: the
   // English `error` string is a fallback for non-browser callers, and
   // showing it verbatim left the red line untranslated on a German page.
-  const retryAfterSeconds = Math.max(1, Math.ceil(limiter.retryAfterMs(ip) / 1000));
+  const waitMs = Math.max(byAddress.retryAfterMs(key), remote ? remoteLimiter.retryAfterMs(REMOTE_TRIES) : 0);
+  const retryAfterSeconds = Math.max(1, Math.ceil(waitMs / 1000));
   return NextResponse.json(
     {
       error: 'Too many failed attempts. Try again later.',
@@ -42,7 +55,11 @@ function limitedResponse(ip: string): NextResponse {
 export async function POST(request: NextRequest) {
   try {
     const ip = getClientIP(request);
-    if (limiter.isLimited(ip)) return limitedResponse(ip);
+    const remote = isRemoteRequest(request);
+    const key = guessKey(request);
+    const byAddress = remote ? remoteAddressLimiter : limiter;
+    const limited = () => byAddress.isLimited(key) || (remote && remoteLimiter.isLimited(REMOTE_TRIES));
+    if (limited()) return limitedResponse(key, remote);
 
     const body = await parseJsonBody<{ password?: unknown; rememberMe?: unknown }>(request, { maxBytes: SMALL_BODY_BYTES });
     if (body instanceof NextResponse) return body;
@@ -58,9 +75,12 @@ export async function POST(request: NextRequest) {
     // Checked again inside the line: the tries ahead of this one may have
     // used up this address's guesses while it waited.
     const checked = inTurn(async (): Promise<'limited' | boolean> => {
-      if (limiter.isLimited(ip)) return 'limited';
+      if (limited()) return 'limited';
       const ok = await verifyPassword(password);
-      if (!ok) limiter.recordFailure(ip);
+      if (!ok) {
+        byAddress.recordFailure(key);
+        if (remote) remoteLimiter.recordFailure(REMOTE_TRIES);
+      }
       return ok;
     });
     if (!checked) {
@@ -70,7 +90,7 @@ export async function POST(request: NextRequest) {
       );
     }
     const valid = await checked;
-    if (valid === 'limited') return limitedResponse(ip);
+    if (valid === 'limited') return limitedResponse(key, remote);
     if (!valid) {
       audit({ action: 'login_failure', ip });
       return NextResponse.json(
@@ -79,7 +99,7 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    limiter.clear(ip);
+    byAddress.clear(key);
     audit({ action: 'login_success', ip });
 
     const state = await readAuthState();

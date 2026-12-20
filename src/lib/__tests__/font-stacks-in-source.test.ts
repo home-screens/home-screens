@@ -32,6 +32,10 @@ const ALLOWED: Record<string, string> = {
   // The downloaded notes page: opened from a folder on any computer, years
   // later. It carries Caveat inside it and names platform faces behind it.
   'lib/saved-notes-scrapbook.ts': 'standalone downloaded page, carries its own font',
+  // The page the remote door shows while the hub has no password. It is
+  // answered before the request reaches the app, so nothing of the app's
+  // (stylesheet, bundled fonts) may be fetched for it.
+  'lib/remote-door.ts': 'standalone HTML response, no app stylesheet',
 };
 
 function walk(dir: string, out: string[] = []): string[] {

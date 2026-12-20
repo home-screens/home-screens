@@ -17,6 +17,18 @@ export async function register(): Promise<void> {
     pinDataRoot();
     const { installClientIpStamping } = await import('./lib/server-ip-patch');
     installClientIpStamping();
+    // Requests from outside the home come in through a door of their own,
+    // when the household has switched that on.
+    if (process.env.HS_REMOTE_DOOR === '1') {
+      const { startRemoteDoor, RemoteDoorPortClash } = await import('./lib/remote-door');
+      await startRemoteDoor().catch((error: unknown) => {
+        // Closed is the safe way to fail, but it must not be a silent one.
+        console.error('[remote-door] The remote door could not start. Nothing from outside this home can come in.', error);
+        // Sharing the hub's port is the one failure that is not closed: a
+        // tunnel pointed at that number reaches the hub as if from home.
+        if (error instanceof RemoteDoorPortClash) process.exit(1);
+      });
+    }
     // Clear temp files from a write that died mid-flight (a full card, a
     // power cut). Nothing else ever removes them.
     const { sweepStaleTempFiles } = await import('./lib/json-store');

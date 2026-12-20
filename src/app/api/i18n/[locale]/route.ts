@@ -17,6 +17,9 @@ type RouteContext = { params: Promise<{ locale: string }> };
 // out of the X-Locale response header and documents what a locale segment
 // may look like. Path safety does not depend on it: readNamespaceWithFallback
 // only ever reads registered tags (plus the fallback) from disk.
+/** More names than any page asks for; there are five dictionaries. */
+const MAX_NAMESPACES = 10;
+
 const LOCALE_SHAPE = /^[a-z]{2,3}(-[a-z0-9]{2,8})*$/i;
 
 /**
@@ -39,10 +42,13 @@ export async function GET(request: NextRequest, ctx: RouteContext): Promise<Next
   const locale = LOCALE_SHAPE.test(rawLocale) ? rawLocale : FALLBACK_LOCALE;
 
   const nsParam = request.nextUrl.searchParams.get('ns') ?? 'core';
-  const namespaces = nsParam
-    .split(',')
-    .map((s) => s.trim())
-    .filter(Boolean);
+  // Each name once: every name is a file read and parsed, and the sign-in
+  // page may ask before anyone has signed in, so a name repeated a thousand
+  // times must not be a thousand copies of the largest dictionary in memory.
+  const namespaces = [...new Set(nsParam.split(',').map((s) => s.trim()).filter(Boolean))];
+  if (namespaces.length > MAX_NAMESPACES) {
+    return NextResponse.json({ error: 'Too many namespaces' }, { status: 400 });
+  }
 
   // Reject anything that doesn't look like a safe namespace identifier.
   // Path traversal would let a caller escape the translations dir.

@@ -11,6 +11,7 @@ import {
   clearAuthCache,
 } from '@/lib/auth';
 import { errorResponse, createRateLimiter, getClientIP, parseJsonBody } from '@/lib/api-utils';
+import { guessKey } from '@/lib/guess-key';
 import { audit } from '@/lib/audit';
 import { keepShowingWallsOnFirstPassword } from '@/lib/display-walls';
 
@@ -31,8 +32,9 @@ function wrongCurrentPassword(): NextResponse {
 export async function POST(request: NextRequest) {
   try {
     const ip = getClientIP(request);
-    if (limiter.isLimited(ip)) {
-      const minutes = Math.max(1, Math.ceil(limiter.retryAfterMs(ip) / 60_000));
+    const guesser = guessKey(request);
+    if (limiter.isLimited(guesser)) {
+      const minutes = Math.max(1, Math.ceil(limiter.retryAfterMs(guesser) / 60_000));
       return NextResponse.json(
         { error: 'Too many failed attempts. Try again later.', retryAfterMinutes: minutes },
         { status: 429 },
@@ -64,10 +66,10 @@ export async function POST(request: NextRequest) {
       }
       const valid = await verifyPassword(currentPassword);
       if (!valid) {
-        limiter.recordFailure(ip);
+        limiter.recordFailure(guesser);
         return wrongCurrentPassword();
       }
-      limiter.clear(ip);
+      limiter.clear(guesser);
       await clearPassword();
       clearAuthCache();
       audit({ action: 'password_disable', ip });
@@ -95,10 +97,10 @@ export async function POST(request: NextRequest) {
       }
       const valid = await verifyPassword(currentPassword);
       if (!valid) {
-        limiter.recordFailure(ip);
+        limiter.recordFailure(guesser);
         return wrongCurrentPassword();
       }
-      limiter.clear(ip);
+      limiter.clear(guesser);
     }
 
     // A first password closes the open door. The walls showing right now
