@@ -411,7 +411,7 @@ describe('PUT /api/auth/ip-allowlist: save and audit', () => {
       action: 'ip_allowlist_change',
       ip: '10.0.0.1',
       entryCount: 3,
-    });
+    }, expect.anything());
   });
 
   it('returns 401 when session auth fails', async () => {

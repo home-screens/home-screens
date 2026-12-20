@@ -87,6 +87,7 @@ export type DoorDecision =
   | { action: 'pass'; maxBodyBytes?: number }
   /** The hub has no password, so nothing may come in from outside. */
   | { action: 'no-password' }
+  | { action: 'weak-password' }
   /** A page asked for with no sign-in: send the browser to the sign-in page. */
   | { action: 'sign-in'; location: string }
   /** Anything else asked for with no sign-in. */
@@ -114,15 +115,18 @@ export interface DoorRequest {
   rawUrl: string | undefined;
   /** The `Accept` header, to tell a page from everything else. */
   accept: string | undefined;
-  /** A password is set on the hub. */
-  passwordSet: boolean;
+  /**
+   * The hub's password as the outside sees it: none, one not yet seen to be
+   * long enough (`remote-password.ts`), or one that is.
+   */
+  password: 'none' | 'weak' | 'ok';
   /** The request carries a grown-up's sign-in that checks out. */
   signedIn: boolean;
 }
 
 /**
- * What the door does with one request. Order matters: no password closes
- * everything, a sign-in lets anything through, and with no sign-in only the
+ * What the door does with one request. Order matters: no password, or one
+ * too short for the outside, closes everything, a sign-in lets anything through, and with no sign-in only the
  * open list passes, with a small limit on what it may send.
  *
  * A wall's cookie, the display key and a media token are not asked about on
@@ -131,7 +135,8 @@ export interface DoorRequest {
 export function decideAtDoor(request: DoorRequest): DoorDecision {
   const target = parseTarget(request.rawUrl);
   if (!target) return { action: 'refuse', status: 400 };
-  if (!request.passwordSet) return { action: 'no-password' };
+  if (request.password === 'none') return { action: 'no-password' };
+  if (request.password === 'weak') return { action: 'weak-password' };
   const method = request.method.toUpperCase();
   if (request.signedIn) return { action: 'pass' };
   if (isOpen(method, target)) return { action: 'pass', maxBodyBytes: OPEN_BODY_BYTES };

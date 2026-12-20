@@ -49,7 +49,7 @@ export const PUT = withAuth(async (request: NextRequest) => {
 
   if (isGrownUpCode(body.code)) {
     await setGrownUpCode(body.code);
-    audit({ action: 'grown_up_code_set' });
+    audit({ action: 'grown_up_code_set' }, request);
   }
   if (actions !== undefined || unlockMinutes !== undefined) {
     const status = await updateGrownUpPrefs({ actions, unlockMinutes });
@@ -59,8 +59,8 @@ export const PUT = withAuth(async (request: NextRequest) => {
 }, 'Failed to save the grown-up code');
 
 /** DELETE: a signed-in grown-up removes the code; nothing asks for it any more. */
-export const DELETE = withAuth(async () => {
+export const DELETE = withAuth(async (request) => {
   await removeGrownUpCode();
-  audit({ action: 'grown_up_code_removed' });
+  audit({ action: 'grown_up_code_removed' }, request);
   return NextResponse.json(await readGrownUpStatus());
 }, 'Failed to remove the grown-up code');

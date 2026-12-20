@@ -228,6 +228,8 @@ Report back to the user with a one-paragraph summary: window covered, files touc
 - Generated files (`.next/`, build artifacts).
 - Inline code comments: those are governed by the repo's no-comments style; don't add them as a side effect of doc work.
 - Plans/specs under `.claude/plans/` and `.claude/specs/`: working docs, intentionally uncommitted, out of scope.
+- **Features held back until they are released.** Code can land before a feature is ready to be offered, and a docs page for it would send households to something they cannot use yet. Leave these out of every page, and do not report their absence as drift, until the line is removed from this list:
+  - The remote door (`HS_REMOTE_DOOR`, `HS_REMOTE_PORT`, `HS_REMOTE_TUNNEL`, `src/lib/remote-door*.ts`, the `x-hs-remote` stamp) and anything about reaching a hub from outside the home through it. `networking.md`, `security.md`, `docker.md` and `compose.example.yaml` stay as they are. Held since 2026-12-20; Bryan lifts it when remote access is released.
 
 ## Behavior Notes
 

@@ -56,7 +56,7 @@ export const PUT = withAuth<RouteContext>(async (request, ctx) => {
       }
       await savePluginTokens(pluginId, result.tokens);
       await deletePendingAuth(pluginId);
-      audit({ action: 'plugin_auth_complete', pluginId });
+      audit({ action: 'plugin_auth_complete', pluginId }, request);
       return NextResponse.json({ status: 'connected' });
     }
 
@@ -65,12 +65,12 @@ export const PUT = withAuth<RouteContext>(async (request, ctx) => {
     }
     const result = await pollDeviceFlow(pluginId, auth);
     if (result.status === 'connected') {
-      audit({ action: 'plugin_auth_complete', pluginId });
+      audit({ action: 'plugin_auth_complete', pluginId }, request);
     }
     return NextResponse.json(result);
   } catch (err) {
     const message = err instanceof Error ? err.message : 'Sign-in failed';
-    audit({ action: 'plugin_auth_failure', pluginId, error: message });
+    audit({ action: 'plugin_auth_failure', pluginId, error: message }, request);
     return NextResponse.json({ error: message }, { status: 400 });
   }
 }, 'Failed to advance plugin authentication');

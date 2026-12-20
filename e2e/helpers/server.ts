@@ -6,7 +6,8 @@ import { createSandbox, removeSandbox } from './sandbox';
 
 const REPO_ROOT = path.resolve(__dirname, '..', '..');
 
-function getFreePort(): Promise<number> {
+/** A port nothing is listening on right now. */
+export function getFreePort(): Promise<number> {
   return new Promise((resolve, reject) => {
     const srv = createServer();
     srv.once('error', reject);

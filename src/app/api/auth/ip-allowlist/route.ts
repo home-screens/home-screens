@@ -107,7 +107,7 @@ export const PUT = withAuth(async (request: NextRequest) => {
   await setIpAllowlistConfig({ allowlist, bypassAuth, restrictAccess });
 
   // Audit
-  audit({ action: 'ip_allowlist_change', ip: callerIp, entryCount: allowlist.length });
+  audit({ action: 'ip_allowlist_change', ip: callerIp, entryCount: allowlist.length }, request);
 
   return NextResponse.json({ saved: true });
 }, 'Failed to update IP allowlist');

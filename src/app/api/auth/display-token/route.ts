@@ -17,8 +17,8 @@ export const GET = withAuth(async () => {
 }, 'Failed to read display token');
 
 /** POST: make a new display key (session-only). */
-export const POST = withAuth(async () => {
+export const POST = withAuth(async (request) => {
   const token = await regenerateDisplayToken();
-  audit({ action: 'display_token_regenerate' });
+  audit({ action: 'display_token_regenerate' }, request);
   return NextResponse.json({ displayToken: token, lastRefused: lastRefusedKey() });
 }, 'Failed to regenerate display token');

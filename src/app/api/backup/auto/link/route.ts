@@ -17,21 +17,21 @@ export const GET = withAuth(async () => {
 }, 'Failed to read the download link');
 
 /** Make the link, or a new one: the old one stops working straight away. */
-export const POST = withAuth(async () => {
+export const POST = withAuth(async (request) => {
   const token = randomBytes(32).toString('base64url');
   await updateAutoBackupSecrets((current) => ({ ...current, linkToken: token }));
   await updateAutoBackupState((current) => ({ ...current, lastPulledAt: null }));
-  audit({ action: 'auto_backup_link', change: 'created' });
+  audit({ action: 'auto_backup_link', change: 'created' }, request);
   return NextResponse.json({ token }, { headers: NO_STORE });
 }, 'Failed to make the download link');
 
 /** Remove the link. Anything that fetched with it gets a 404 from now on. */
-export const DELETE = withAuth(async () => {
+export const DELETE = withAuth(async (request) => {
   await updateAutoBackupSecrets((current) => {
     const { linkToken: _removed, ...rest } = current;
     return rest;
   });
   await updateAutoBackupState((current) => ({ ...current, lastPulledAt: null }));
-  audit({ action: 'auto_backup_link', change: 'removed' });
+  audit({ action: 'auto_backup_link', change: 'removed' }, request);
   return NextResponse.json({ ok: true });
 }, 'Failed to remove the download link');

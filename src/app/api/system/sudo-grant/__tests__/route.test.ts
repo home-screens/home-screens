@@ -55,7 +55,7 @@ describe('POST /api/system/sudo-grant', () => {
     expect(res.status).toBe(200);
     expect(await res.json()).toEqual({ ok: true });
     expect(grantSudoMock).toHaveBeenCalledWith('screens');
-    expect(auditMock).toHaveBeenCalledWith({ action: 'sudo_grant_success', ip: '10.0.0.8' });
+    expect(auditMock).toHaveBeenCalledWith({ action: 'sudo_grant_success', ip: '10.0.0.8' }, expect.anything());
     expect(JSON.stringify(auditMock.mock.calls)).not.toContain('screens');
   });
 
@@ -64,7 +64,7 @@ describe('POST /api/system/sudo-grant', () => {
     const res = await POST(post({ password: 'nope' }, '10.0.0.9'));
     expect(res.status).toBe(403);
     expect(await res.json()).toEqual({ ok: false, error: 'That password did not work.', wrongPassword: true });
-    expect(auditMock).toHaveBeenCalledWith({ action: 'sudo_grant_failure', ip: '10.0.0.9' });
+    expect(auditMock).toHaveBeenCalledWith({ action: 'sudo_grant_failure', ip: '10.0.0.9' }, expect.anything());
   });
 
   it('answers 500 when the password worked but the grant could not be written', async () => {

@@ -81,7 +81,7 @@ export const POST = withAuth(async (request: NextRequest) => {
   if (!(await letWallIn(body.id, 'let-in'))) {
     return NextResponse.json({ error: 'That wall is no longer waiting' }, { status: 404 });
   }
-  audit({ action: 'wall_let_in', ip: getClientIP(request) });
+  audit({ action: 'wall_let_in', ip: getClientIP(request) }, request);
   return NextResponse.json({ ok: true });
 }, 'Failed to let the wall in');
 
@@ -97,6 +97,6 @@ export const DELETE = withAuth(async (request: NextRequest) => {
     if (error instanceof WallRemovalNotSavedError) return NextResponse.json({ error: error.message, code: 'not_saved' }, { status: 500 });
     throw error;
   }
-  audit({ action: 'wall_removed', ip: getClientIP(request) });
+  audit({ action: 'wall_removed', ip: getClientIP(request) }, request);
   return NextResponse.json({ ok: true });
 }, 'Failed to remove the wall');

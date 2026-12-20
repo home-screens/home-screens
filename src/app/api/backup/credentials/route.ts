@@ -41,7 +41,7 @@ export const POST = withAuth(async (request: NextRequest) => {
   // There is no way to secure this for an install with no password: nothing
   // distinguishes the owner from anyone else on the LAN, so it requires one.
   if (!(await isAuthEnabled())) {
-    audit({ action: 'credential_backup_denied', ip: getClientIP(request) });
+    audit({ action: 'credential_backup_denied', ip: getClientIP(request) }, request);
     return NextResponse.json(
       { error: 'Set an editor password before saving your keys in a backup.', code: 'editor_password_required' },
       { status: 403 },
@@ -66,7 +66,7 @@ export const POST = withAuth(async (request: NextRequest) => {
     ? await encryptCredentials(payload, passphrase)
     : { encrypted: false, data: payload };
 
-  audit({ action: 'credential_backup_export', encrypted: !!passphrase, sections });
+  audit({ action: 'credential_backup_export', encrypted: !!passphrase, sections }, request);
 
   return NextResponse.json(envelope, {
     headers: { 'Cache-Control': 'no-store' },

@@ -49,6 +49,10 @@ export default defineConfig({
     { name: 'remote',  testDir: './e2e/remote',  use: { viewport: { width: 390, height: 844 } } },
     { name: 'chores',  testDir: './e2e/chores',  use: { viewport: { width: 390, height: 844 } } },
     { name: 'auth',    testDir: './e2e/auth',    use: { viewport: { width: 1280, height: 800 } } },
+    // The hub as someone outside the home reaches it: through the remote
+    // door. The spec starts its own server, since the door needs a port of
+    // its own that no other worker holds.
+    { name: 'remote-door', testDir: './e2e/remote-door', use: { viewport: { width: 1280, height: 800 } } },
     // The browser in Chicago and the hub in Kiritimati, twenty hours apart,
     // so the two disagree about the date for most of every day. A day drawn
     // from the wrong machine's clock is a box in the wrong place, which no

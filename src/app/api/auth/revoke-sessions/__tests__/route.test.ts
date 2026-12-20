@@ -48,6 +48,6 @@ describe('POST /api/auth/revoke-sessions', () => {
     expect(res.status).toBe(200);
     expect(await res.json()).toEqual({ ok: true });
     expect(mockRevoke).toHaveBeenCalledTimes(1);
-    expect(mockAudit).toHaveBeenCalledWith({ action: 'session_revoke_all' });
+    expect(mockAudit).toHaveBeenCalledWith({ action: 'session_revoke_all' }, expect.anything());
   });
 });

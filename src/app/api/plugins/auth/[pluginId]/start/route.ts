@@ -46,7 +46,7 @@ export const POST = withAuth<RouteContext>(async (request, ctx) => {
     return NextResponse.json({ error: 'Plugin does not declare an auth adapter' }, { status: 400 });
   }
 
-  audit({ action: 'plugin_auth_start', pluginId, flow: auth.type === 'garmin' ? 'garmin' : auth.flow });
+  audit({ action: 'plugin_auth_start', pluginId, flow: auth.type === 'garmin' ? 'garmin' : auth.flow }, request);
 
   try {
     if (auth.type === 'garmin') {
@@ -61,7 +61,7 @@ export const POST = withAuth<RouteContext>(async (request, ctx) => {
         return NextResponse.json({ status: 'mfa_required' });
       }
       await savePluginTokens(pluginId, result.tokens);
-      audit({ action: 'plugin_auth_complete', pluginId });
+      audit({ action: 'plugin_auth_complete', pluginId }, request);
       return NextResponse.json({ status: 'connected' });
     }
 
@@ -76,11 +76,11 @@ export const POST = withAuth<RouteContext>(async (request, ctx) => {
     // client_credentials and password: no user interaction beyond configured secrets
     if (auth.flow === 'password') await runPasswordFlow(pluginId, auth);
     else await runClientCredentialsFlow(pluginId, auth);
-    audit({ action: 'plugin_auth_complete', pluginId });
+    audit({ action: 'plugin_auth_complete', pluginId }, request);
     return NextResponse.json({ status: 'connected' });
   } catch (err) {
     const message = err instanceof Error ? err.message : 'Sign-in failed';
-    audit({ action: 'plugin_auth_failure', pluginId, error: message });
+    audit({ action: 'plugin_auth_failure', pluginId, error: message }, request);
     // Nothing was typed wrong: the keys the connection signs in with are not saved yet.
     const code = err instanceof PluginKeysMissingError ? 'pluginAuth.keysNeeded' : undefined;
     return NextResponse.json({ error: message, ...(code ? { code } : {}) }, { status: 400 });

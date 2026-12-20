@@ -24,6 +24,8 @@ import { decideAtDoor, headersForHub, headersForVisitor, parseTarget, type DoorD
 import { setDoorSecret } from './remote-request';
 import { normalizeIp } from './ip-allowlist';
 import { logger } from './logger';
+import { audit } from './audit';
+import { REMOTE_MIN_PASSWORD_LENGTH } from './remote-password';
 
 const log = logger('remote-door');
 
@@ -43,8 +45,8 @@ export interface RemoteDoorOptions {
   appPort: number;
   /** The secret that marks a passed request as remote. */
   secret: string;
-  /** Whether the hub has a password. */
-  passwordSet: () => Promise<boolean>;
+  /** The hub's password as the outside sees it. */
+  password: () => Promise<'none' | 'weak' | 'ok'>;
   /** Whether a `Cookie` header holds a grown-up's sign-in that checks out. */
   signedIn: (cookieHeader: string) => Promise<boolean>;
   /**
@@ -76,6 +78,12 @@ main{max-width:26rem;padding:2rem;line-height:1.5}h1{font-size:1.25rem}</style><
 <p>It needs a password first. At home, open Settings, then Security, and set one.</p></main></body></html>
 `;
 
+const WEAK_PASSWORD_PAGE = NO_PASSWORD_PAGE.replace(
+  /<p>.*<\/p>/,
+  `<p>Its password needs to be harder to guess first. At home, open Settings, then Security, and choose one with ${REMOTE_MIN_PASSWORD_LENGTH} or more characters that is not a common one.</p>`
+  + '<p>If yours already is, sign out and sign in again at home once.</p>',
+);
+
 /** Answers that never reach the hub. Each forbids any copy being kept. */
 function answerAtDoor(res: http.ServerResponse, decision: Exclude<DoorDecision, { action: 'pass' }>): void {
   const common = { 'cache-control': 'private, no-store', connection: 'close' };
@@ -84,9 +92,9 @@ function answerAtDoor(res: http.ServerResponse, decision: Exclude<DoorDecision, 
     res.end();
     return;
   }
-  if (decision.action === 'no-password') {
+  if (decision.action === 'no-password' || decision.action === 'weak-password') {
     res.writeHead(403, { ...common, 'content-type': 'text/html; charset=utf-8' });
-    res.end(NO_PASSWORD_PAGE);
+    res.end(decision.action === 'no-password' ? NO_PASSWORD_PAGE : WEAK_PASSWORD_PAGE);
     return;
   }
   const body = decision.status === 401 ? { error: 'Authentication required' } : { error: 'Bad request' };
@@ -173,13 +181,13 @@ export function createRemoteDoor(options: RemoteDoorOptions): http.Server {
   const server = http.createServer((req, res) => {
     void (async () => {
       const cookie = req.headers.cookie ?? '';
-      const passwordSet = await options.passwordSet();
+      const password = await options.password();
       const decision = decideAtDoor({
         method: req.method ?? 'GET',
         rawUrl: req.url,
         accept: req.headers.accept,
-        passwordSet,
-        signedIn: passwordSet && cookie.includes('hs-session=') ? await options.signedIn(cookie) : false,
+        password,
+        signedIn: password === 'ok' && cookie.includes('hs-session=') ? await options.signedIn(cookie) : false,
       });
       if (decision.action !== 'pass') {
         answerAtDoor(res, decision);
@@ -270,7 +278,7 @@ function portFrom(raw: string | undefined, fallback: number): number {
  */
 export async function startRemoteDoor(env: Record<string, string | undefined> = process.env): Promise<void> {
   if (state.server) return;
-  const [{ cookiesHoldSignIn, isAuthEnabled }, { getInstallType }] = await Promise.all([
+  const [{ cookiesHoldSignIn, passwordForOutside }, { getInstallType }] = await Promise.all([
     import('./auth'),
     import('./host-capabilities'),
   ]);
@@ -281,7 +289,7 @@ export async function startRemoteDoor(env: Record<string, string | undefined> = 
   const server = createRemoteDoor({
     appPort,
     secret,
-    passwordSet: isAuthEnabled,
+    password: passwordForOutside,
     signedIn: cookiesHoldSignIn,
     isTunnel: tunnelCheckFrom(env.HS_REMOTE_TUNNEL),
   });
@@ -295,6 +303,7 @@ export async function startRemoteDoor(env: Record<string, string | undefined> = 
       state.server = server;
       setDoorSecret(secret);
       log.info(`The remote door is open on ${host}:${port}.`);
+      audit({ action: 'remote_door_opened', port });
       resolve();
     });
   });

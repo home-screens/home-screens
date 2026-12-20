@@ -48,7 +48,7 @@ export const POST = withAuth(async (request: NextRequest) => {
       ...(width && height ? { viewport: { width, height } } : {}),
       passwordSet: true,
     });
-    audit({ action: 'wall_kept', ip: getClientIP(request) });
+    audit({ action: 'wall_kept', ip: getClientIP(request) }, request);
     return NextResponse.json({ ok: true }, made ? { headers: { 'Set-Cookie': buildWallCookie(made.cookieValue, request) } } : undefined);
   }
 }, 'Could not keep this as a wall');

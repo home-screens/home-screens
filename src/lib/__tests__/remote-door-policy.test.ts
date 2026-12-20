@@ -13,7 +13,7 @@ const stranger = (over: Partial<DoorRequest>): DoorRequest => ({
   method: 'GET',
   rawUrl: '/',
   accept: 'text/html',
-  passwordSet: true,
+  password: 'ok',
   signedIn: false,
   ...over,
 });
@@ -120,7 +120,15 @@ describe('decideAtDoor', () => {
 
   it('closes everything on a hub with no password, the sign-in page and a signed-in cookie included', () => {
     for (const rawUrl of ['/login', '/_next/static/chunks/app.js', '/api/auth/status', '/editor', '/api/chores']) {
-      expect(decideAtDoor(stranger({ rawUrl, passwordSet: false, signedIn: true })), rawUrl).toEqual({ action: 'no-password' });
+      expect(decideAtDoor(stranger({ rawUrl, password: 'none', signedIn: true })), rawUrl).toEqual({ action: 'no-password' });
+    }
+  });
+
+  it('closes everything the same way while the password is too easy for the outside', () => {
+    for (const rawUrl of ['/login', '/_next/static/chunks/app.js', '/api/auth/status', '/editor', '/api/chores']) {
+      for (const method of ['GET', 'POST']) {
+        expect(decideAtDoor(stranger({ method, rawUrl, password: 'weak', signedIn: true })), rawUrl).toEqual({ action: 'weak-password' });
+      }
     }
   });
 });

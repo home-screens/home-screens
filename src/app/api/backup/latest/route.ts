@@ -41,7 +41,7 @@ export async function GET(request: NextRequest): Promise<Response> {
   const { linkToken } = await readAutoBackupSecrets();
   if (!given || !linkToken || !safeEqual(given, linkToken)) {
     wrongTokens.recordFailure(ip);
-    audit({ action: 'auto_backup_pull_denied', ip });
+    audit({ action: 'auto_backup_pull_denied', ip }, request);
     return NOT_FOUND();
   }
   wrongTokens.clear(ip);
@@ -49,7 +49,7 @@ export async function GET(request: NextRequest): Promise<Response> {
   const file = newest ? autoBackupPath(newest.name) : null;
   const response = file ? await backupFileResponse(file) : null;
   if (!newest || !response) return NOT_FOUND();
-  audit({ action: 'auto_backup_pulled', ip, file: newest.name });
+  audit({ action: 'auto_backup_pulled', ip, file: newest.name }, request);
   await updateAutoBackupState((current) => ({ ...current, lastPulledAt: new Date().toISOString() })).catch(() => {});
   return response;
 }

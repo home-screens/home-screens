@@ -46,7 +46,7 @@ export const POST = withAuth(async (request: NextRequest) => {
   const result = await grantSudo(password);
   if (!result.ok) {
     limiter.recordFailure(guesser);
-    audit({ action: 'sudo_grant_failure', ip });
+    audit({ action: 'sudo_grant_failure', ip }, request);
     // 403, not 401: editorFetch turns every 401 into a login redirect, and a
     // wrong device password is not an expired editor session.
     return NextResponse.json(
@@ -56,6 +56,6 @@ export const POST = withAuth(async (request: NextRequest) => {
   }
 
   limiter.clear(guesser);
-  audit({ action: 'sudo_grant_success', ip });
+  audit({ action: 'sudo_grant_success', ip }, request);
   return NextResponse.json({ ok: true });
 }, 'Could not allow system changes');

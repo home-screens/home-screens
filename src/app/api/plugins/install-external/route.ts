@@ -169,7 +169,7 @@ export const POST = withAuth(async (request: NextRequest) => {
       pluginId,
       version: installedVersion,
       tarballUrl: displayUrl,
-    });
+    }, request);
     return NextResponse.json({ ok: true, pluginId, version: installedVersion, sha256 });
   } catch (err) {
     const msg = err instanceof Error ? err.message : 'Install failed';

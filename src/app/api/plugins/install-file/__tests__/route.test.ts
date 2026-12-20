@@ -96,7 +96,7 @@ describe('POST /api/plugins/install-file', () => {
     expect(res.status).toBe(200);
     expect(await res.json()).toEqual({ ok: true, pluginId: 'weather-radar', version: '1.2.0', sha256: GZIP_SHA });
     expect(mockInstall).toHaveBeenCalledWith(expect.any(Buffer), { expectId: undefined });
-    expect(audit).toHaveBeenCalledWith({ action: 'plugin_install_file', pluginId: 'weather-radar', version: '1.2.0', sha256: GZIP_SHA });
+    expect(audit).toHaveBeenCalledWith({ action: 'plugin_install_file', pluginId: 'weather-radar', version: '1.2.0', sha256: GZIP_SHA }, expect.anything());
   });
 
   it('passes the plugin an update is for', async () => {

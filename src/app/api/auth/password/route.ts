@@ -72,7 +72,7 @@ export async function POST(request: NextRequest) {
       limiter.clear(guesser);
       await clearPassword();
       clearAuthCache();
-      audit({ action: 'password_disable', ip });
+      audit({ action: 'password_disable', ip }, request);
       const cookie = buildClearCookie(request);
       return NextResponse.json({ ok: true, authEnabled: false }, {
         headers: { 'Set-Cookie': cookie },
@@ -110,7 +110,7 @@ export async function POST(request: NextRequest) {
 
     const token = await setPassword(newPassword);
     clearAuthCache();
-    audit({ action: 'password_change', ip });
+    audit({ action: 'password_change', ip }, request);
     const cookie = buildSessionCookie(token, request);
 
     return NextResponse.json({ ok: true, authEnabled: true }, {

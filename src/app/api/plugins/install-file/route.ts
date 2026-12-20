@@ -133,7 +133,7 @@ export const POST = withAuth(async (request: NextRequest) => {
 
   try {
     const { pluginId, version } = await installPluginFromFile(buffer, { expectId });
-    audit({ action: 'plugin_install_file', pluginId, version, sha256 });
+    audit({ action: 'plugin_install_file', pluginId, version, sha256 }, request);
     return NextResponse.json({ ok: true, pluginId, version, sha256 });
   } catch (err) {
     return failure(err);

@@ -10,6 +10,7 @@ import { findWall, touchWall, type WallEntry } from './display-walls';
 import { noteRefusedKey } from './display-key-refusals';
 import { RefusalError } from './refusal';
 import { isRemoteRequest } from './remote-request';
+import { remotePasswordProblem } from './remote-password';
 
 /* ─── Types ──────────────────────────────────── */
 
@@ -26,6 +27,15 @@ export interface AuthState {
   ipBypassAuth?: boolean;
   /** When true, non-allowlisted IPs are blocked (except /login and /api/auth/status). */
   ipRestrictAccess?: boolean;
+  /**
+   * The salt of the password that was seen to be long enough for the hub to
+   * be reached from outside the home (`remote-password.ts`). The password
+   * itself is never kept, so this is noted at the two moments it is in hand:
+   * when it is set and when someone signs in with it. Naming the salt ties
+   * the note to that one password: any other way of changing the password
+   * leaves a note that no longer matches, which reads as "not known".
+   */
+  fitForOutside?: string;
 }
 
 interface SessionPayload {
@@ -130,7 +140,33 @@ export async function verifyPassword(password: string): Promise<boolean> {
   const state = await readAuthState();
   if (!hasPassword(state) || typeof state.passwordHash !== 'string' || !state.salt) return false;
   const hash = await scryptHash(password, state.salt);
-  return safeEqual(hash, state.passwordHash);
+  const ok = safeEqual(hash, state.passwordHash);
+  if (ok && state.fitForOutside !== state.salt && !remotePasswordProblem(password)) await noteFitForOutside(state.salt);
+  return ok;
+}
+
+/**
+ * Remembers that the password in use is fit for the outside. A hub whose
+ * password was set before this was kept learns it the next time a grown-up
+ * signs in at home. Never fails a sign-in: a hub that cannot write stays
+ * closed to the outside and open at home.
+ */
+async function noteFitForOutside(salt: string): Promise<void> {
+  try {
+    // Read again: the check above took a while, and something else may have
+    // been saved since.
+    const now = await readAuthState();
+    if (now.salt === salt) await writeAuthState({ ...now, fitForOutside: salt });
+  } catch {
+    // Left for the next sign-in.
+  }
+}
+
+/** Whether the hub's password lets it be reached from outside the home. */
+export async function passwordForOutside(): Promise<'none' | 'weak' | 'ok'> {
+  const state = await getCachedAuthState();
+  if (!hasPassword(state)) return 'none';
+  return typeof state.salt === 'string' && state.salt !== '' && state.fitForOutside === state.salt ? 'ok' : 'weak';
 }
 
 /* ─── Signed session cookies (HMAC-SHA256) ───── */
@@ -216,6 +252,7 @@ export async function setPassword(newPassword: string): Promise<string> {
     salt,
     cookieSecret,
     displayToken,
+    fitForOutside: remotePasswordProblem(newPassword) ? undefined : salt,
   });
   return createSessionCookie(cookieSecret, false, existing.sessionEpoch);
 }

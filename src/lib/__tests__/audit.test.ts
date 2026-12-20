@@ -53,6 +53,20 @@ describe('audit', () => {
     expect(new Date(entry.ts).toISOString()).toBe(entry.ts);
   });
 
+  it('marks an entry made by a request from outside the home, and only that', async () => {
+    const from = (remote: string | null) => ({ headers: { get: (name: string) => (name === 'x-hs-remote' ? remote : null) } });
+    audit({ action: 'login_success', ip: '203.0.113.9' }, from('1'));
+    audit({ action: 'login_success', ip: '192.168.1.5' }, from('0'));
+    audit({ action: 'login_success', ip: '192.168.1.5' }, from(null));
+    audit({ action: 'login_success', ip: '192.168.1.5' });
+    await writeQueue;
+
+    const lines = (await fs.readFile(AUDIT_PATH, 'utf-8')).trim().split('\n').map((line) => JSON.parse(line));
+    expect(lines.map((line) => line.remote)).toEqual([true, undefined, undefined, undefined]);
+    // An entry made at home reads exactly as it did before remote access existed.
+    expect(Object.keys(lines[1]).sort()).toEqual(['action', 'ip', 'ts']);
+  });
+
   it('appends multiple entries', async () => {
     audit({ action: 'login_failure', ip: '10.0.0.1' });
     audit({ action: 'password_change', ip: '10.0.0.1' });

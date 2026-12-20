@@ -76,7 +76,7 @@ export const POST = withAuth(async (request: NextRequest) => {
   const buffer = Buffer.from(bytes.buffer, bytes.byteOffset, bytes.byteLength);
 
   await installPlugin(entry, version, buffer, versionEntry.sha256);
-  audit({ action: 'plugin_install', pluginId, version });
+  audit({ action: 'plugin_install', pluginId, version }, request);
   return NextResponse.json({ ok: true });
 }, 'Failed to install plugin');
 
@@ -93,7 +93,7 @@ export const DELETE = withAuth(async (request: NextRequest) => {
   // came off them (see removePluginModules and adoptHubRewrite), or its next
   // save would be refused as a conflict and "Keep mine" would put them back.
   const { moduleType, configRevision, previousConfigRevision } = await uninstallPlugin(pluginId);
-  audit({ action: 'plugin_uninstall', pluginId });
+  audit({ action: 'plugin_uninstall', pluginId }, request);
   return NextResponse.json({
     ok: true,
     ...(configRevision ? { moduleType, configRevision, previousConfigRevision } : {}),

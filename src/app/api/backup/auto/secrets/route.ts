@@ -32,7 +32,7 @@ export const PUT = withAuth(async (request: NextRequest) => {
     // route): with no editor password, anyone on the network could switch
     // the keys on and pick where the copies go.
     if (!(await isAuthEnabled())) {
-      audit({ action: 'credential_backup_denied', ip: getClientIP(request) });
+      audit({ action: 'credential_backup_denied', ip: getClientIP(request) }, request);
       return NextResponse.json(
         { error: 'Set an editor password before saving your keys in a backup.', code: 'editor_password_required' },
         { status: 403 },
@@ -70,13 +70,13 @@ export const PUT = withAuth(async (request: NextRequest) => {
   });
   if (refusal) return refusal;
 
-  if (body.backupPassword !== undefined) audit({ action: 'auto_backup_password', change: body.backupPassword === null ? 'removed' : 'set' });
+  if (body.backupPassword !== undefined) audit({ action: 'auto_backup_password', change: body.backupPassword === null ? 'removed' : 'set' }, request);
   if (body.destination !== undefined) {
     audit({
       action: 'auto_backup_destination',
       change: body.destination === null ? 'removed' : 'set',
       ...(secrets.destination && body.destination !== null ? { kind: secrets.destination.kind } : {}),
-    });
+    }, request);
   }
   // A new folder starts with a clean slate: the old one's files are not
   // there to remove, and its last failure is not this folder's.

@@ -211,6 +211,7 @@ const AUTH_STATE_KEYS: readonly (keyof AuthState)[] = [
   'ipAllowlist',
   'ipBypassAuth',
   'ipRestrictAccess',
+  'fitForOutside',
 ];
 
 /**

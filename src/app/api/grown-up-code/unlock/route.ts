@@ -68,7 +68,7 @@ export const POST = async (request: NextRequest) => {
       }
       perAddress.recordFailure(ip);
       perHub.recordFailure(HUB);
-      audit({ action: 'grown_up_code_wrong', ip });
+      audit({ action: 'grown_up_code_wrong', ip }, request);
       if (perAddress.isLimited(ip)) return waitResponse(perAddress.retryAfterMs(ip));
       // 422, never 401: a page's fetcher reads a 401 as an expired sign-in and leaves for the login screen.
       return NextResponse.json({ error: "That's not it.", code: 'wrong_code' }, { status: 422 });
@@ -83,8 +83,8 @@ export const POST = async (request: NextRequest) => {
  * DELETE: a signed-in grown-up clears the hub-wide wait after too many wrong
  * codes, so the walls, `/chores` and signed-out phones take the code again.
  */
-export const DELETE = withAuth(async () => {
+export const DELETE = withAuth(async (request) => {
   clearHubCodeLock();
-  audit({ action: 'grown_up_code_lock_cleared' });
+  audit({ action: 'grown_up_code_lock_cleared' }, request);
   return NextResponse.json({ lockedSeconds: 0 });
 }, 'Failed to clear the grown-up code wait');

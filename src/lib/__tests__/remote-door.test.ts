@@ -14,7 +14,7 @@ interface Seen { method: string; url: string; headers: http.IncomingHttpHeaders;
 let hub: http.Server;
 let door: http.Server;
 let doorPort = 0;
-let passwordSet = true;
+let password: 'none' | 'weak' | 'ok' = 'ok';
 const seen: Seen[] = [];
 
 function listen(server: http.Server): Promise<number> {
@@ -56,7 +56,7 @@ beforeAll(async () => {
   door = createRemoteDoor({
     appPort: hubPort,
     secret: SECRET,
-    passwordSet: async () => passwordSet,
+    password: async () => password,
     signedIn: async (cookie) => /(?:^|;\s*)hs-session=good(?:;|$)/.test(cookie),
   });
   doorPort = await listen(door);
@@ -70,7 +70,7 @@ afterAll(async () => {
 
 afterEach(() => {
   seen.length = 0;
-  passwordSet = true;
+  password = 'ok';
 });
 
 describe('the remote door', () => {
@@ -146,10 +146,21 @@ describe('the remote door', () => {
   });
 
   it('closes everything while the hub has no password', async () => {
-    passwordSet = false;
+    password = 'none';
     const page = await ask('/login', { headers: { accept: 'text/html' } });
     expect(page.status).toBe(403);
     expect(page.body).toContain('needs a password first');
+    expect((await ask('/api/config', { headers: { cookie: 'hs-session=good' } })).status).toBe(403);
+    expect(seen).toEqual([]);
+  });
+
+  it('closes everything while the password is too easy for the outside, and says what to do at home', async () => {
+    password = 'weak';
+    const page = await ask('/login', { headers: { accept: 'text/html' } });
+    expect(page.status).toBe(403);
+    expect(page.body).toContain('12 or more characters');
+    expect(page.body).not.toContain('needs a password first');
+    expect((await ask('/api/auth/login', { method: 'POST', body: Buffer.from('{"password":"guess"}') })).status).toBe(403);
     expect((await ask('/api/config', { headers: { cookie: 'hs-session=good' } })).status).toBe(403);
     expect(seen).toEqual([]);
   });
@@ -169,7 +180,7 @@ describe('the remote door', () => {
   });
 
   it('answers 502 when the hub is not there', async () => {
-    const lonely = createRemoteDoor({ appPort: 1, secret: SECRET, passwordSet: async () => true, signedIn: async () => true });
+    const lonely = createRemoteDoor({ appPort: 1, secret: SECRET, password: async () => 'ok' as const, signedIn: async () => true });
     const port = await listen(lonely);
     const answer = await new Promise<number>((resolve, reject) => {
       http.get({ host: '127.0.0.1', port, path: '/api/config', agent: false, headers: { cookie: 'hs-session=good' } }, (res) => { res.resume(); resolve(res.statusCode ?? 0); }).on('error', reject);
@@ -253,7 +264,7 @@ describe('who connected to the door', () => {
   const options = (isTunnel?: RemoteDoorOptions['isTunnel']): RemoteDoorOptions => ({
     appPort: 0,
     secret: SECRET,
-    passwordSet: async () => true,
+    password: async () => 'ok' as const,
     signedIn: async () => false,
     isTunnel,
   });

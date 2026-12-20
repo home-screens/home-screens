@@ -31,9 +31,9 @@ export const GET = withAuth(async (request: NextRequest, { params }: Params) => 
 }, 'Failed to read the backup');
 
 /** Remove one copy from the hub. Copies already sent somewhere else stay there. */
-export const DELETE = withAuth(async (_request: NextRequest, { params }: Params) => {
+export const DELETE = withAuth(async (request: NextRequest, { params }: Params) => {
   const { name } = await params;
   if (!(await removeAutoBackup(name))) return NextResponse.json(GONE, { status: 404 });
-  audit({ action: 'auto_backup_removed', file: name });
+  audit({ action: 'auto_backup_removed', file: name }, request);
   return NextResponse.json({ ok: true });
 }, 'Failed to remove the backup');

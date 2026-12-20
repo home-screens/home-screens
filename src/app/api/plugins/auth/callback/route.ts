@@ -36,7 +36,7 @@ export async function GET(request: NextRequest): Promise<Response> {
 
   try {
     const pluginId = await handleAuthorizationCodeCallback(code, state);
-    audit({ action: 'plugin_auth_complete', pluginId });
+    audit({ action: 'plugin_auth_complete', pluginId }, request);
     return htmlResponse(await resultPage(true, null, pluginId));
   } catch (err) {
     const message = err instanceof Error ? err.message : 'Sign-in failed';

@@ -11,6 +11,7 @@
 import { promises as fs } from 'fs';
 import path from 'path';
 import { logger } from '@/lib/logger';
+import { isRemoteRequest } from '@/lib/remote-request';
 
 const log = logger('audit');
 
@@ -79,9 +80,17 @@ type AuditEvent =
   | { action: 'grown_up_code_removed' }
   | { action: 'grown_up_code_wrong'; ip: string }
   | { action: 'grown_up_code_lock_cleared' }
-  | { action: 'wall_let_in' | 'wall_removed' | 'wall_kept'; ip: string };
+  | { action: 'wall_let_in' | 'wall_removed' | 'wall_kept'; ip: string }
+  | { action: 'remote_door_opened'; port: number }
+  /** Too many wrong passwords from outside the home; signing in at home goes on. */
+  | { action: 'remote_sign_in_paused'; minutes: number };
 
-type AuditEntry = AuditEvent & { ts: string }; // ISO 8601
+/**
+ * `remote` is on an entry made by a request from outside the home, and left
+ * off everything else, so a line written before remote access existed reads
+ * the same as one written at home today.
+ */
+type AuditEntry = AuditEvent & { ts: string; remote?: true }; // ISO 8601
 
 /* ─── Serialized write queue ─────────────────── */
 
@@ -90,9 +99,13 @@ export let writeQueue: Promise<void> = Promise.resolve();
 
 /**
  * Appends an audit event to the log file. Fire-and-forget: never throws.
+ *
+ * Pass the request the event came from wherever there is one: that is how an
+ * entry says it was made from outside the home. No caller decides that for
+ * itself. Work the hub does by itself (a scheduled backup) passes none.
  */
-export function audit(event: AuditEvent): void {
-  const entry: AuditEntry = { ...event, ts: new Date().toISOString() };
+export function audit(event: AuditEvent, request?: { headers: { get(name: string): string | null } }): void {
+  const entry: AuditEntry = { ...event, ts: new Date().toISOString(), ...(request && isRemoteRequest(request) ? { remote: true as const } : {}) };
   const line = JSON.stringify(entry) + '\n';
 
   writeQueue = writeQueue

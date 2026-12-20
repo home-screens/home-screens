@@ -79,7 +79,15 @@ export async function POST(request: NextRequest) {
       const ok = await verifyPassword(password);
       if (!ok) {
         byAddress.recordFailure(key);
-        if (remote) remoteLimiter.recordFailure(REMOTE_TRIES);
+        if (remote) {
+          const wasPaused = remoteLimiter.isLimited(REMOTE_TRIES);
+          remoteLimiter.recordFailure(REMOTE_TRIES);
+          // Written once, by the try that tips it over, not by every try
+          // turned away while the pause lasts.
+          if (!wasPaused && remoteLimiter.isLimited(REMOTE_TRIES)) {
+            audit({ action: 'remote_sign_in_paused', minutes: LOCKOUT_WINDOW_MS / 60_000 }, request);
+          }
+        }
       }
       return ok;
     });
@@ -92,7 +100,7 @@ export async function POST(request: NextRequest) {
     const valid = await checked;
     if (valid === 'limited') return limitedResponse(key, remote);
     if (!valid) {
-      audit({ action: 'login_failure', ip });
+      audit({ action: 'login_failure', ip }, request);
       return NextResponse.json(
         { error: 'Invalid password', code: 'invalid_password' },
         { status: 401 },
@@ -100,7 +108,7 @@ export async function POST(request: NextRequest) {
     }
 
     byAddress.clear(key);
-    audit({ action: 'login_success', ip });
+    audit({ action: 'login_success', ip }, request);
 
     const state = await readAuthState();
     if (!state.cookieSecret) {

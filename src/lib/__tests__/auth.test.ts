@@ -25,6 +25,7 @@ import {
   carriesDisplayKey,
   hasEditorSession,
   wallFromCookies,
+  passwordForOutside,
 } from '../auth';
 import { __resetWallsForTests, createWall, letWallIn, removeWall } from '../display-walls';
 import { __resetRefusedKeyForTests, lastRefusedKey } from '../display-key-refusals';
@@ -237,6 +238,49 @@ describe('setPassword / clearPassword', () => {
     expect(verifySession(oldToken, newState.cookieSecret!)).toBeNull();
     // New token is valid
     expect(verifySession(newToken, newState.cookieSecret!)).not.toBeNull();
+  });
+});
+
+describe('whether the password lets the hub be reached from outside', () => {
+  it('says none, weak or ok', async () => {
+    expect(await passwordForOutside()).toBe('none');
+    await setPassword('mypassword8');
+    expect(await passwordForOutside()).toBe('weak');
+    await setPassword('the kettle is blue');
+    expect(await passwordForOutside()).toBe('ok');
+    await setPassword('password1234');
+    expect(await passwordForOutside()).toBe('weak');
+    await clearPassword();
+    expect(await passwordForOutside()).toBe('none');
+  });
+
+  it('learns it at the next sign-in when the password was set before this was kept', async () => {
+    await setPassword('the kettle is blue');
+    const { fitForOutside: _dropped, ...before } = await readAuthState();
+    await fs.writeFile(path.join(tmpCwd, 'data', 'auth.json'), JSON.stringify(before));
+    clearAuthCache();
+    expect(await passwordForOutside()).toBe('weak');
+
+    expect(await verifyPassword('not the kettle at all')).toBe(false);
+    clearAuthCache();
+    expect(await passwordForOutside()).toBe('weak');
+
+    expect(await verifyPassword('the kettle is blue')).toBe(true);
+    clearAuthCache();
+    expect(await passwordForOutside()).toBe('ok');
+    // Nothing else in the file moved, so nobody was signed out.
+    const { fitForOutside, ...after } = await readAuthState();
+    expect(after).toEqual(before);
+    expect(fitForOutside).toBe(before.salt);
+  });
+
+  it('does not carry over to a password put in place some other way', async () => {
+    await setPassword('the kettle is blue');
+    const state = await readAuthState();
+    // A hand-edited or restored file with another password's salt and this one's note.
+    await fs.writeFile(path.join(tmpCwd, 'data', 'auth.json'), JSON.stringify({ ...state, salt: 'ab'.repeat(32) }));
+    clearAuthCache();
+    expect(await passwordForOutside()).toBe('weak');
   });
 });
 
