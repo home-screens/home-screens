@@ -10,11 +10,12 @@ import { windUnitLabel } from '@/lib/weather/units';
 import { getWeatherIcon } from '@/lib/weather-icons';
 import { WeatherStat } from '../WeatherStat';
 import { dayLabel } from './day-label';
-import { getLocalizedConditionLabel } from './condition-label';
+import { conditionText, getLocalizedConditionLabel } from './condition-label';
 import { useViewBox } from './chart-parts';
 import { WeatherEmptyState } from './WeatherEmptyState';
 import type { WeatherViewProps } from './types';
 import { ModuleTitleRow } from '../shared/ModuleTitleRow';
+import { useConditionCaseClass } from './useConditionText';
 
 /**
  * A box this many times wider than tall lays the days side by side. The
@@ -38,6 +39,7 @@ export default function WeatherNarrativeView({ config, forecast, units, timezone
   const t = useTranslate('modules');
   const tCore = useTranslate('core');
   const tWeather = useTranslate('weather');
+  const skyCase = useConditionCaseClass();
   const locale = useFormattingLocale();
   const todayISO = localISODate(useTZClock(timezone, 60_000));
   const days = forecast.slice(0, Math.max(1, config.daysToShow || 5));
@@ -83,7 +85,7 @@ export default function WeatherNarrativeView({ config, forecast, units, timezone
                   <p data-testid="weather-narrative-text" style={{ fontSize: '0.85em', lineHeight: 1.4, opacity: TEXT_OPACITY.heading }}>{day.detailedForecast}</p>
                 ) : (
                   <div className="flex items-center gap-[0.8em] flex-wrap" style={{ fontSize: '0.85em', opacity: TEXT_OPACITY.heading }}>
-                    <span className="capitalize">{day.description}</span>
+                    <span className={skyCase}>{conditionText(day, tWeather)}</span>
                     <WeatherStat icon={CloudRain} value={day.precipProbability} unit="%" visible fontSize="0.85em" />
                     <WeatherStat icon={Wind} value={day.windSpeed} unit={` ${windUnitLabel(units)}`} visible={day.windSpeed != null} fontSize="0.85em" />
                   </div>

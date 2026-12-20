@@ -156,6 +156,7 @@ describe('MetOfficeProvider', () => {
       low: 6,
       icon: 'cloud-rain', // day code 15
       description: 'Heavy rain',
+      conditionKey: 'heavyRain',
       precipProbability: 70, // max(70, 40)
       humidity: 65,
       windSpeed: 18, // round(avg(4, 6) m/s * 3.6)

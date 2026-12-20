@@ -85,6 +85,7 @@ describe('YrProvider', () => {
       humidity: 62,
       icon: 'cloud-sun',
       description: 'Partly cloudy',
+      conditionKey: 'partlyCloudy',
       windSpeed: 18, // round(5 m/s * 3.6)
       windDirection: 247.3,
       windGust: 32, // round(9 m/s * 3.6)
@@ -147,6 +148,7 @@ describe('YrProvider', () => {
       low: 6,
       icon: 'cloud-sun',
       description: 'Partly cloudy',
+      conditionKey: 'partlyCloudy',
       precipProbability: 40, // max of the two
       precipAmount: 2, // 0.5 + 1.5 mm
     });

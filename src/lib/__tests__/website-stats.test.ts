@@ -49,6 +49,7 @@ function countWeatherProviderFiles(): number {
     'precipitation.ts',
     'sun-times.ts',
     'condition-sentences.ts',
+    'condition-text.ts',
     'temp-ramp.ts',
     'moon-phase-name.ts',
     'moon-shape.ts',

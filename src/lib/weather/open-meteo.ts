@@ -1,6 +1,7 @@
 import type { HourlyWeather, ForecastDay, WeatherProvider } from './types';
 import { fetchWeatherJSON } from './fetch';
 import { wmoCodeToIcon } from './icons';
+import { worded } from './condition-text';
 
 // ── Open-Meteo API response types ─────────────────────────────────────
 
@@ -31,6 +32,22 @@ interface OMDailyResponse {
   precipitation_probability_max: number[];
   wind_speed_10m_max: number[];
 }
+
+/** The words for each WMO weather code. Each phrase is a `conditionText` key too. */
+export const WMO_DESCRIPTIONS: Record<number, string> = {
+  0: 'Clear sky',
+  1: 'Mainly clear', 2: 'Partly cloudy', 3: 'Overcast',
+  45: 'Fog', 48: 'Depositing rime fog',
+  51: 'Light drizzle', 53: 'Moderate drizzle', 55: 'Dense drizzle',
+  56: 'Light freezing drizzle', 57: 'Dense freezing drizzle',
+  61: 'Slight rain', 63: 'Moderate rain', 65: 'Heavy rain',
+  66: 'Light freezing rain', 67: 'Heavy freezing rain',
+  71: 'Slight snow fall', 73: 'Moderate snow fall', 75: 'Heavy snow fall',
+  77: 'Snow grains',
+  80: 'Slight rain showers', 81: 'Moderate rain showers', 82: 'Violent rain showers',
+  85: 'Slight snow showers', 86: 'Heavy snow showers',
+  95: 'Thunderstorm', 96: 'Thunderstorm with slight hail', 99: 'Thunderstorm with heavy hail',
+};
 
 // ── Open-Meteo provider ───────────────────────────────────────────────
 
@@ -71,7 +88,7 @@ export class OpenMeteoProvider implements WeatherProvider {
         feelsLike: h.apparent_temperature[i],
         humidity: h.relative_humidity_2m[i],
         icon: this.mapWMOCode(h.weather_code[i], h.is_day[i] === 1),
-        description: this.wmoDescription(h.weather_code[i]),
+        ...worded(WMO_DESCRIPTIONS[h.weather_code[i]], 'Unknown'),
         windSpeed: h.wind_speed_10m[i],
         windDirection: h.wind_direction_10m?.[i] ?? undefined,
         windGust: h.wind_gusts_10m?.[i] ?? undefined,
@@ -108,7 +125,7 @@ export class OpenMeteoProvider implements WeatherProvider {
       high: Math.round(d.temperature_2m_max[i]),
       low: Math.round(d.temperature_2m_min[i]),
       icon: this.mapWMOCode(d.weather_code[i], true),
-      description: this.wmoDescription(d.weather_code[i]),
+      ...worded(WMO_DESCRIPTIONS[d.weather_code[i]], 'Unknown'),
       precipProbability: d.precipitation_probability_max[i] ?? 0,
       precipAmount: d.precipitation_sum[i] ?? 0,
       windSpeed: d.wind_speed_10m_max[i] != null ? Math.round(d.wind_speed_10m_max[i]) : undefined,
@@ -117,23 +134,5 @@ export class OpenMeteoProvider implements WeatherProvider {
 
   private mapWMOCode(code: number, isDay: boolean): string {
     return wmoCodeToIcon(code, isDay);
-  }
-
-  private wmoDescription(code: number): string {
-    const descriptions: Record<number, string> = {
-      0: 'Clear sky',
-      1: 'Mainly clear', 2: 'Partly cloudy', 3: 'Overcast',
-      45: 'Fog', 48: 'Depositing rime fog',
-      51: 'Light drizzle', 53: 'Moderate drizzle', 55: 'Dense drizzle',
-      56: 'Light freezing drizzle', 57: 'Dense freezing drizzle',
-      61: 'Slight rain', 63: 'Moderate rain', 65: 'Heavy rain',
-      66: 'Light freezing rain', 67: 'Heavy freezing rain',
-      71: 'Slight snow fall', 73: 'Moderate snow fall', 75: 'Heavy snow fall',
-      77: 'Snow grains',
-      80: 'Slight rain showers', 81: 'Moderate rain showers', 82: 'Violent rain showers',
-      85: 'Slight snow showers', 86: 'Heavy snow showers',
-      95: 'Thunderstorm', 96: 'Thunderstorm with slight hail', 99: 'Thunderstorm with heavy hail',
-    };
-    return descriptions[code] ?? 'Unknown';
   }
 }

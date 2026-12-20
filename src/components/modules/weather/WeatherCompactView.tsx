@@ -6,12 +6,14 @@ import { useFitFontSize } from '@/hooks/useFitFontSize';
 import { useTranslate } from '@/i18n';
 import { CurrentWeatherStats } from './CurrentWeatherStats';
 import { WeatherEmptyState } from './WeatherEmptyState';
-import { getLocalizedConditionLabel } from './condition-label';
+import { conditionText, getLocalizedConditionLabel } from './condition-label';
 import type { WeatherViewProps } from './types';
+import { useConditionCaseClass } from './useConditionText';
 
 export default function WeatherCompactView({ config, hourly, forecast, units, timezone, timeFormat, scaledFontSize, latitude, longitude }: WeatherViewProps) {
   const t = useTranslate('modules');
   const tWeather = useTranslate('weather');
+  const skyCase = useConditionCaseClass();
   const current = hourly[0];
   const today = forecast[0];
   const showFeelsLike = config.showFeelsLike !== false && current?.feelsLike != null;
@@ -24,7 +26,7 @@ export default function WeatherCompactView({ config, hourly, forecast, units, ti
       today != null && config.showHighLow !== false, showFeelsLike,
       config.showPrecipitation !== false, config.showHumidity, config.showWind,
       config.showPressure, config.showVisibility, config.showDewPoint,
-      config.showUV, config.showSunTimes, current?.description,
+      config.showUV, config.showSunTimes, conditionText(current, tWeather),
     ].join('|'),
   );
 
@@ -70,7 +72,7 @@ export default function WeatherCompactView({ config, hourly, forecast, units, ti
               at all. A floor of ~8 characters keeps it legible and makes it push
               back on the width, so the fit scales the row down instead of
               silently deleting it. Anything longer still truncates. */}
-          <span className="capitalize truncate min-w-[4em]" style={{ fontSize: '0.8em', opacity: TEXT_OPACITY.dim }}>{current.description}</span>
+          <span className={`${skyCase} truncate min-w-[4em]`} style={{ fontSize: '0.8em', opacity: TEXT_OPACITY.dim }}>{conditionText(current, tWeather)}</span>
         </div>
         {/* flex-wrap, matching the `current` view: without it six stats squeeze
             into each other and break mid-word. Wrapping makes the row taller,

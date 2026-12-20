@@ -26,7 +26,7 @@
 
 import { WEATHER_PROVIDER_CAPS, WEATHER_PROVIDER_IDS } from '@/lib/weather-providers';
 import type { ForecastDay, HourlyWeather, WeatherAlert } from '@/lib/weather/types';
-import { activeAlerts, mapDescriptionToCondition, mapSeverity, type AlertSeverity } from '@/lib/weather/derive';
+import { activeAlerts, conditionOf, mapSeverity, type AlertSeverity } from '@/lib/weather/derive';
 import type { ProvidedStateKey } from '@/lib/shared-state-types';
 import type { TranslateFn } from '@/i18n';
 import { isoDateInTZ } from '@/lib/timezone';
@@ -139,7 +139,7 @@ export function deriveWeatherState(
   const alert = activeAlert(payload?.alerts, nowMs);
 
   return {
-    [WEATHER_STATE_KEYS.condition]: current ? mapDescriptionToCondition(current.description ?? '') : '',
+    [WEATHER_STATE_KEYS.condition]: current ? conditionOf(current) : '',
     [WEATHER_STATE_KEYS.temperature]: current && Number.isFinite(current.temp) ? String(Math.round(current.temp)) : '',
     [WEATHER_STATE_KEYS.precipChanceNow]: maxPercent([current?.precipProbability]),
     [WEATHER_STATE_KEYS.precipChanceNextHours]: maxPercent(nextHours),

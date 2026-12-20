@@ -4,6 +4,7 @@ import type { WeatherIconName } from './icons';
 import { FALLBACK_ICON } from './icons';
 import { celsiusToUnit, msToWindUnit, mmToPrecipUnit } from './units';
 import { forecastDate } from './daily';
+import { worded } from './condition-text';
 import { createTTLCache, SetupError } from '../api-utils';
 import { logger } from '@/lib/logger';
 
@@ -106,7 +107,8 @@ const WEATHER_CODE_TO_ICON: Record<number, WeatherIconName> = {
   30: 'cloud-lightning', // Thunder
 };
 
-const WEATHER_CODE_DESCRIPTIONS: Record<number, string> = {
+/** Each phrase is a `conditionText` key too. */
+export const WEATHER_CODE_DESCRIPTIONS: Record<number, string> = {
   [-1]: '',
   0: 'Clear',
   1: 'Sunny',
@@ -260,7 +262,7 @@ export class MetOfficeProvider implements WeatherProvider {
           : undefined,
         humidity: e.screenRelativeHumidity,
         icon: weatherCodeToIcon(e.significantWeatherCode),
-        description: weatherCodeDescription(e.significantWeatherCode),
+        ...worded(weatherCodeDescription(e.significantWeatherCode)),
         windSpeed: e.windSpeed10m != null
           ? Math.round(msToWindUnit(e.windSpeed10m, isMetric))
           : undefined,
@@ -348,7 +350,7 @@ export class MetOfficeProvider implements WeatherProvider {
         high: Math.round(celsiusToUnit(high, isMetric)),
         low: Math.round(celsiusToUnit(low, isMetric)),
         icon: weatherCodeToIcon(code),
-        description: weatherCodeDescription(code),
+        ...worded(weatherCodeDescription(code)),
         precipProbability: maxProb,
         precipAmount: hourlyBucket
           ? Math.round(mmToPrecipUnit(hourlyBucket.precipMm, isMetric) * 100) / 100

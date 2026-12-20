@@ -24,6 +24,7 @@ export interface EventWeather {
   temp: number;
   icon?: string;
   description?: string;
+  conditionKey?: string;
 }
 
 /** Hourly entries keyed by rounded hour bucket, with their parsed instant. */
@@ -86,8 +87,8 @@ export function weatherForEvent(
   timezone: string | undefined,
 ): EventWeather | null {
   const h = hourlyForTime(index, parseEventInstant(start, timezone));
-  if (h) return { temp: h.temp, icon: h.icon, description: h.description };
+  if (h) return { temp: h.temp, icon: h.icon, description: h.description, conditionKey: h.conditionKey };
   const d = dailyForDay(forecast, parseEventWallTime(start, timezone));
-  if (d) return { temp: d.high, icon: d.icon, description: d.description };
+  if (d) return { temp: d.high, icon: d.icon, description: d.description, conditionKey: d.conditionKey };
   return null;
 }

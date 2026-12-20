@@ -38,6 +38,10 @@ Open **Settings > Weather**. Each service has its own card with a status pill: *
 
 To switch, open the card, paste the key if it asks for one, click **Test** to check it, then **Set as default**. Weather keys live on the card, not on the API keys page.
 
+## Language
+
+The words for the sky ("Cloudy", "Light rain showers") follow the language you picked under **Settings > Location & language**, like the rest of the display. Two services write their forecasts in English only, so their words stay English in every language: NOAA and Environment Canada.
+
 ## Units
 
 **Imperial** (°F, mph) or **Metric** (°C, km/h), at the top of the Weather page. It applies to every weather module at once.

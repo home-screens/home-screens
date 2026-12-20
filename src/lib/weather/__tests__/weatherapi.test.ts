@@ -249,3 +249,38 @@ describe('WeatherAPIProvider, one refresh', () => {
     nowSpy.mockRestore();
   });
 });
+
+describe('WeatherAPIProvider in the household\'s language', () => {
+  let spy: ReturnType<typeof vi.spyOn>;
+  let nowSpy: ReturnType<typeof vi.spyOn>;
+
+  beforeEach(() => {
+    nowSpy = vi.spyOn(Date, 'now').mockReturnValue(NOW);
+  });
+  afterEach(() => {
+    spy?.mockRestore();
+    nowSpy?.mockRestore();
+  });
+
+  it('asks for the household\'s language and reads the rule word from the icon', async () => {
+    spy = mockWa({
+      forecast: { forecastday: [waDay({ hour: [waHour({ condition: { text: 'Let regn', code: 1183 } })] })] },
+    });
+
+    const out = await new WeatherAPIProvider('key', 'da').getHourly(57.1, 9.9, 'metric');
+
+    expect(String(spy.mock.calls[0][0])).toContain('&lang=da');
+    expect(out[0].description).toBe('Let regn');
+    // "Let regn" cannot be read as English; the code's icon can.
+    expect(['rain', 'drizzle']).toContain(out[0].condition);
+  });
+
+  it('sends no language and no rule word for an English household', async () => {
+    spy = mockWa({ forecast: { forecastday: [waDay({ hour: [waHour()] })] } });
+
+    const out = await new WeatherAPIProvider('key').getHourly(44.71, -93.42, 'metric');
+
+    expect(String(spy.mock.calls[0][0])).not.toContain('lang=');
+    expect(out[0].condition).toBeUndefined();
+  });
+});

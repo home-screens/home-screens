@@ -160,3 +160,33 @@ describe('OpenWeatherMapProvider forecast days', () => {
     expect(out.map((d) => d.date)).toEqual(['2026-09-22', '2026-09-23']);
   });
 });
+
+describe('OpenWeatherMapProvider in the household\'s language', () => {
+  let spy: ReturnType<typeof vi.spyOn>;
+  afterEach(() => spy?.mockRestore());
+  const urls = () => spy.mock.calls.map((call: unknown[]) => String(call[0]));
+
+  it('asks both endpoints for the language and reads the rule word from the untranslated group', async () => {
+    spy = mockOwm({
+      current: owmEntry({ weather: [{ id: 804, main: 'Clouds', description: 'overskyet', icon: '04d' }] }),
+      forecast: { list: [owmEntry({ dt: T0 + 3600, weather: [{ id: 500, main: 'Rain', description: 'let regn', icon: '10d' }] })] },
+    });
+
+    const out = await new OpenWeatherMapProvider('key', 'da').getHourly(57.1, 9.9, 'metric');
+
+    expect(urls().every((url: string) => url.includes('&lang=da'))).toBe(true);
+    // "Overskyet" has no English word in it; `main` still says Clouds.
+    expect(out[0]).toMatchObject({ description: 'Overskyet', condition: 'clouds' });
+    expect(out[1]).toMatchObject({ description: 'Let regn', condition: 'rain' });
+    expect(out[0].conditionKey).toBeUndefined();
+  });
+
+  it('sends no language and no rule word for an English household', async () => {
+    spy = mockOwm({ current: owmEntry(), forecast: { list: [] } });
+
+    const out = await new OpenWeatherMapProvider('key').getHourly(44.71, -93.42, 'metric');
+
+    expect(urls().some((url: string) => url.includes('lang='))).toBe(false);
+    expect(out[0].condition).toBeUndefined();
+  });
+});

@@ -5,6 +5,7 @@ import type { WeatherViewProps, WeekRange } from './weather-view-utils';
 import { weekRange, MIN_BAR_PCT } from './weather-view-utils';
 import { tempColor } from '@/lib/weather/temp-ramp';
 import { Card, Label, TopBar, AlertBand, MiniHero, DayDetails, RangeBar, NowRing, dayName, shortDate } from './weather-parts';
+import { useConditionText } from '../weather/useConditionText';
 
 /**
  * The daily forecast as the whole screen.
@@ -93,6 +94,7 @@ interface DayProps {
 
 /** Portrait: one band per day. */
 function DayBand({ p, day: d, index: i, last, min, range, marks }: DayProps & { min: number }) {
+  const sky = useConditionText();
   const { s, u } = p.scale;
   const today = i === 0;
   const Icon = getWeatherIcon(d.icon, 'outline');
@@ -120,7 +122,7 @@ function DayBand({ p, day: d, index: i, last, min, range, marks }: DayProps & { 
         <div style={{
           fontSize: s * 2.7, fontWeight: 500, letterSpacing: '-.01em', lineHeight: 1.2,
           display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden',
-        }}>{d.description}</div>
+        }}>{sky(d)}</div>
         <div style={{ marginTop: u * .6 }}><DayDetails p={p} day={d} size={1.8} /></div>
       </div>
       <div style={{ width: s * 28, flex: 'none', display: 'flex', alignItems: 'center', gap: u * 1.5, position: 'relative' }}>
@@ -134,6 +136,7 @@ function DayBand({ p, day: d, index: i, last, min, range, marks }: DayProps & { 
 
 /** Landscape: one column per day, range bars standing on a shared scale. */
 function DayColumn({ p, day: d, index: i, last, range, marks }: DayProps) {
+  const sky = useConditionText();
   const { s, u } = p.scale;
   const today = i === 0;
   const Icon = getWeatherIcon(d.icon, 'outline');
@@ -163,7 +166,7 @@ function DayColumn({ p, day: d, index: i, last, range, marks }: DayProps) {
       <div style={{
         position: 'relative', fontSize: s * 1.8, fontWeight: 500, marginTop: u * .8, lineHeight: 1.25, minHeight: '2.5em',
         display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden', maxWidth: '100%',
-      }}>{d.description}</div>
+      }}>{sky(d)}</div>
 
       {/* The bar area takes the column's slack and floors at a height that
           keeps the two labels and a bar readable, in `s`, since the labels

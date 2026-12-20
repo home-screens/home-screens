@@ -2,7 +2,7 @@ import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { createWeatherProvider } from '../weather';
 import { OpenWeatherMapProvider } from '../weather/openweathermap';
 import { WeatherAPIProvider } from '../weather/weatherapi';
-import { OpenMeteoProvider } from '../weather/open-meteo';
+import { OpenMeteoProvider, WMO_DESCRIPTIONS } from '../weather/open-meteo';
 import { YrProvider } from '../weather/yr';
 import { SMHIProvider } from '../weather/smhi';
 import { MetOfficeProvider } from '../weather/metoffice';
@@ -154,8 +154,7 @@ describe('OpenMeteoProvider', () => {
   });
 
   describe('WMO descriptions', () => {
-    const provider = new OpenMeteoProvider();
-    const wmoDesc = (provider as unknown as { wmoDescription: (code: number) => string }).wmoDescription.bind(provider);
+    const wmoDesc = (code: number) => WMO_DESCRIPTIONS[code] ?? 'Unknown';
 
     it('returns human-readable descriptions', () => {
       expect(wmoDesc(0)).toBe('Clear sky');
@@ -1317,7 +1316,7 @@ describe('NOAAProvider: data normalization', () => {
 describe('OpenMeteoProvider: additional WMO coverage', () => {
   const provider = new OpenMeteoProvider();
   const mapWMO = (provider as unknown as { mapWMOCode: (code: number, isDay: boolean) => string }).mapWMOCode.bind(provider);
-  const wmoDesc = (provider as unknown as { wmoDescription: (code: number) => string }).wmoDescription.bind(provider);
+  const wmoDesc = (code: number) => WMO_DESCRIPTIONS[code] ?? 'Unknown';
 
   it('maps freezing drizzle codes (56, 57)', () => {
     expect(mapWMO(56, true)).toBe('cloud-drizzle');

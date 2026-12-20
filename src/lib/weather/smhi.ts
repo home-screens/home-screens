@@ -4,6 +4,7 @@ import type { WeatherIconName } from './icons';
 import { FALLBACK_ICON } from './icons';
 import { celsiusToUnit, msToWindUnit } from './units';
 import { aggregateDaily, forecastDate, toForecastDay } from './daily';
+import { worded } from './condition-text';
 
 // ── SMHI (Swedish Meteorological and Hydrological Institute) ─────────
 // https://opendata.smhi.se/metfcst/snow1gv1
@@ -72,7 +73,8 @@ const WSYMB2_TO_ICON: Record<number, SMHIIntermediate> = {
   27: 'snowflake',      // Heavy snowfall
 };
 
-const WSYMB2_DESCRIPTIONS: Record<number, string> = {
+/** Each phrase is a `conditionText` key too. */
+export const WSYMB2_DESCRIPTIONS: Record<number, string> = {
   1: 'Clear sky',
   2: 'Nearly clear sky',
   3: 'Variable cloudiness',
@@ -153,9 +155,7 @@ export class SMHIProvider implements WeatherProvider {
           temp: celsiusToUnit(d.air_temperature as number, isMetric),
           humidity: d.relative_humidity,
           icon: d.symbol_code != null ? wsymb2ToIcon(d.symbol_code, isDay) : FALLBACK_ICON,
-          description: d.symbol_code != null
-            ? (WSYMB2_DESCRIPTIONS[d.symbol_code] ?? 'Unknown')
-            : 'Unknown',
+          ...worded(d.symbol_code != null ? WSYMB2_DESCRIPTIONS[d.symbol_code] : undefined, 'Unknown'),
           windSpeed: d.wind_speed != null ? Math.round(msToWindUnit(d.wind_speed, isMetric)) : undefined,
           windDirection: d.wind_from_direction,
           windGust: d.wind_speed_of_gust != null ? Math.round(msToWindUnit(d.wind_speed_of_gust, isMetric)) : undefined,
@@ -189,9 +189,7 @@ export class SMHIProvider implements WeatherProvider {
 
     return days.map((day) => toForecastDay(day, isMetric, {
       icon: day.symbol != null ? wsymb2ToIcon(day.symbol, true) : FALLBACK_ICON,
-      description: day.symbol != null
-        ? (WSYMB2_DESCRIPTIONS[day.symbol] ?? 'Unknown')
-        : 'Unknown',
+      ...worded(day.symbol != null ? WSYMB2_DESCRIPTIONS[day.symbol] : undefined, 'Unknown'),
     }));
   }
 }

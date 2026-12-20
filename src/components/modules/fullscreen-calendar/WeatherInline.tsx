@@ -3,6 +3,7 @@
 import { getWeatherIcon } from '@/lib/weather-icons';
 import { dailyForDay, weatherForEvent } from './event-weather';
 import type { CalendarWeather } from './view-support';
+import { useConditionText } from '../weather/useConditionText';
 
 /**
  * Inline weather for the list views (agenda + week-list): the daily
@@ -61,9 +62,11 @@ export function EventWeatherLine({ weather, start, timezone, fontSize, marginTop
   fontSize: number;
   marginTop?: number;
 }) {
+  const sky = useConditionText();
   if (weather.placement !== 'events' && weather.placement !== 'days-and-events') return null;
   const wx = weatherForEvent(weather.hourlyIndex, weather.forecast, start, timezone);
   if (!wx) return null;
+  const words = sky(wx);
   const Icon = wx.icon ? getWeatherIcon(wx.icon, 'outline') : null;
   return (
     <div style={{
@@ -77,14 +80,14 @@ export function EventWeatherLine({ weather, start, timezone, fontSize, marginTop
     }}>
       {Icon && <Icon size={fontSize * 0.8} style={{ flexShrink: 0 }} aria-hidden="true" />}
       <span style={{ flexShrink: 0, fontWeight: 600 }}>{Math.round(wx.temp)}°</span>
-      {wx.description && (
+      {words && (
         <span style={{
           overflow: 'hidden',
           textOverflow: 'ellipsis',
           whiteSpace: 'nowrap',
           minWidth: 0,
         }}>
-          · {wx.description}
+          · {words}
         </span>
       )}
     </div>

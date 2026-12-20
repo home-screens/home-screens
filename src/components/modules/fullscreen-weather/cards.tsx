@@ -28,6 +28,7 @@ import {
 } from './parts';
 import { MoonImage } from './moon';
 import MapCard from './MapCard';
+import { useConditionText } from '../weather/useConditionText';
 
 /**
  * The cards of the phone weather page. Each one decides for itself whether
@@ -177,6 +178,7 @@ const HERO_SKY_LEAD_SHARE = 0.033;
 
 /** The place, the temperature, the condition and today's range, centred, over the sky. */
 export function Hero({ p, compact, land }: { p: WeatherViewProps; compact?: boolean; land?: boolean }) {
+  const sky = useConditionText();
   const { s, u } = p.scale;
   const now = p.hourly[0];
   const today = p.forecast[0];
@@ -218,14 +220,14 @@ export function Hero({ p, compact, land }: { p: WeatherViewProps; compact?: bool
       </div>
       {compact ? (
         <div style={{ fontSize: s * 3.5, fontWeight: 400, opacity: .85, marginTop: u * .4 }}>
-          {temp}°<i style={{ fontStyle: 'normal', opacity: .4, margin: `0 ${s * 1.1}px` }}>|</i>{now?.description ?? ''}
+          {temp}°<i style={{ fontStyle: 'normal', opacity: .4, margin: `0 ${s * 1.1}px` }}>|</i>{sky(now)}
         </div>
       ) : (
         <>
           <div data-testid="fsw-hero-temp" style={{ fontSize: land ? s * 12.6 : s * 20, fontWeight: 200, lineHeight: .95, letterSpacing: '-.04em', margin: land ? 0 : `${u * .4}px 0 ${u * .2}px` }}>
             {temp}<span style={{ fontSize: '.42em', verticalAlign: 'top', fontWeight: 300, marginTop: '.24em', display: 'inline-block', marginLeft: '-.1em', lineHeight: 1 }}>°</span>
           </div>
-          <div style={{ fontSize: land ? s * 3 : s * 4.2, fontWeight: 500, lineHeight: 1.2 }}>{now?.description ?? ''}</div>
+          <div style={{ fontSize: land ? s * 3 : s * 4.2, fontWeight: 500, lineHeight: 1.2 }}>{sky(now)}</div>
           {today && (
             <div style={{ fontSize: land ? s * 2.8 : s * 3.7, fontWeight: 500, marginTop: land ? 0 : u * .4, letterSpacing: '.01em' }}>
               {p.t('weather.highLow', { high: `${Math.round(today.high)}°`, low: `${Math.round(today.low)}°` })}

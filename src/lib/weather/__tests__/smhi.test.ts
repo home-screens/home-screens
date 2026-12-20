@@ -92,6 +92,8 @@ describe('SMHIProvider', () => {
     const out = await new SMHIProvider().getHourly(59.33, 18.06, 'metric');
     expect(out[0].icon).toBe('thermometer');
     expect(out[0].description).toBe('Unknown');
+    // Nothing to translate by: the wall prints the word as it is.
+    expect(out[0].conditionKey).toBeUndefined();
   });
 
   it('getHourly converts temperature to °F and wind to mph in imperial', async () => {
@@ -120,6 +122,7 @@ describe('SMHIProvider', () => {
       low: 5,
       icon: 'cloud', // symbol 5
       description: 'Cloudy sky',
+      conditionKey: 'cloudySky',
       precipProbability: 35, // max
       precipAmount: 1, // 0.4 + 0.6 mm
     });

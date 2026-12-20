@@ -14,7 +14,8 @@ import type { WeekRange } from '../fullscreen-weather/weather-view-utils';
 import { RAIN_COLOR, RAIN_SHOWN_PCT, RangeBar, useViewBox } from './chart-parts';
 import { ModuleTitleRow } from '../shared/ModuleTitleRow';
 import { dayLabel } from './day-label';
-import { getLocalizedConditionLabel } from './condition-label';
+import { conditionText, getLocalizedConditionLabel } from './condition-label';
+import { useConditionCaseClass } from './useConditionText';
 import { WeatherEmptyState } from './WeatherEmptyState';
 import type { WeatherConfig } from '@/types/config';
 import type { WeatherViewProps } from './types';
@@ -44,6 +45,7 @@ export default function WeatherWeekView({ config, hourly, forecast, units, timez
   const t = useTranslate('modules');
   const tCore = useTranslate('core');
   const tWeather = useTranslate('weather');
+  const skyCase = useConditionCaseClass();
   const locale = useFormattingLocale();
   const [outerRef, box] = useViewBox();
   const todayISO = localISODate(useTZClock(timezone, 60_000));
@@ -76,7 +78,7 @@ export default function WeatherWeekView({ config, hourly, forecast, units, timez
   const relative = config.showRelativeDayLabels !== false;
   const name = (d: ForecastDay) => dayLabel(d.date, todayISO, locale, labels, relative);
   const shortDate = (d: ForecastDay) => formatDateSync(new Date(d.date + 'T12:00:00'), dayMonthPattern(locale, 'short'), { locale });
-  const props: DayProps = { config, units, scale, tWeather, name, shortDate };
+  const props: DayProps = { config, units, scale, tWeather, skyCase, name, shortDate };
 
   return (
     <div ref={outerRef} className="w-full h-full">
@@ -113,6 +115,8 @@ interface DayProps {
   units: 'metric' | 'imperial';
   scale: WeekRange;
   tWeather: (key: string) => string;
+  /** `capitalize` for English, nothing for a language that does not title-case. */
+  skyCase: string;
   name: (d: ForecastDay) => string;
   shortDate: (d: ForecastDay) => string;
 }
@@ -147,7 +151,7 @@ function Details({ config, day, mode }: { config: WeatherConfig; day: ForecastDa
   );
 }
 
-function DayColumn({ config, units, scale, tWeather, name, day, today, last }: DayProps & { day: ForecastDay; today: boolean; last: boolean }) {
+function DayColumn({ config, units, scale, tWeather, skyCase, name, day, today, last }: DayProps & { day: ForecastDay; today: boolean; last: boolean }) {
   const Icon = getWeatherIcon(day.icon, config.iconSet);
   const showHighLow = config.showHighLow !== false;
   return (
@@ -161,7 +165,7 @@ function DayColumn({ config, units, scale, tWeather, name, day, today, last }: D
       {/* Two lines at a fixed height, so "Widespread Frost Then Sunny" wraps
           instead of ending in an ellipsis and every column's high sits on
           the same line. The 8em cap still bounds the column's min-width. */}
-      <span className="line-clamp-2 text-center max-w-[8em] capitalize" style={{ fontSize: '0.68em', lineHeight: 1.15, height: '2.3em', opacity: TEXT_OPACITY.dim }}>{day.description}</span>
+      <span className={`line-clamp-2 text-center max-w-[8em] ${skyCase}`} style={{ fontSize: '0.68em', lineHeight: 1.15, height: '2.3em', opacity: TEXT_OPACITY.dim }}>{conditionText(day, tWeather)}</span>
       {showHighLow && <span className="font-medium tabular-nums" style={{ fontSize: '0.95em' }}>{Math.round(day.high)}&deg;</span>}
       <RangeBar day={day} range={scale} today={today} units={units} vertical />
       {showHighLow && <span className="tabular-nums" style={{ fontSize: '0.85em', opacity: TEXT_OPACITY.dim }}>{Math.round(day.low)}&deg;</span>}
@@ -170,7 +174,7 @@ function DayColumn({ config, units, scale, tWeather, name, day, today, last }: D
   );
 }
 
-function DayBand({ config, units, scale, tWeather, name, shortDate, day, today, first }: DayProps & { day: ForecastDay; today: boolean; first: boolean }) {
+function DayBand({ config, units, scale, tWeather, skyCase, name, shortDate, day, today, first }: DayProps & { day: ForecastDay; today: boolean; first: boolean }) {
   const Icon = getWeatherIcon(day.icon, config.iconSet);
   const showHighLow = config.showHighLow !== false;
   return (
@@ -192,7 +196,7 @@ function DayBand({ config, units, scale, tWeather, name, shortDate, day, today, 
       </div>
       <Icon size="1.8em" strokeWidth={1.5} aria-label={getLocalizedConditionLabel(day.icon, tWeather)} role="img" />
       <div className="flex flex-col">
-        <span className="capitalize line-clamp-2 max-w-[11em]" style={{ fontSize: '0.78em', lineHeight: 1.1, opacity: TEXT_OPACITY.secondary }}>{day.description}</span>
+        <span className={`${skyCase} line-clamp-2 max-w-[11em]`} style={{ fontSize: '0.78em', lineHeight: 1.1, opacity: TEXT_OPACITY.secondary }}>{conditionText(day, tWeather)}</span>
         <Details config={config} day={day} mode="bands" />
       </div>
       <span className="text-right tabular-nums" style={{ fontSize: '0.9em', opacity: TEXT_OPACITY.dim, visibility: showHighLow ? 'visible' : 'hidden' }}>{Math.round(day.low)}&deg;</span>

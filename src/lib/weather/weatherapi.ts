@@ -2,6 +2,7 @@ import type { HourlyWeather, ForecastDay, WeatherProvider } from './types';
 import { fetchKeyedWeatherJSON } from './fetch';
 import { SetupError } from '@/lib/api-utils';
 import { weatherApiCodeToIcon } from './icons';
+import { conditionFromIcon } from './condition-text';
 
 // ── WeatherAPI response types ────────────────────────────────────────
 
@@ -72,7 +73,7 @@ function precipChance(rain: number | undefined, snow: number | undefined): numbe
 export class WeatherAPIProvider implements WeatherProvider {
   private apiKey: string;
 
-  constructor(apiKey?: string) {
+  constructor(apiKey?: string, private language?: string) {
     if (!apiKey) throw new SetupError('WeatherAPI.com key is not configured. Add it in Settings > Weather.', 'key', 'WeatherAPI.com', 'weather');
     this.apiKey = apiKey;
   }
@@ -87,7 +88,7 @@ export class WeatherAPIProvider implements WeatherProvider {
     const key = `${lat},${lon}`;
     let pending = this.fetches.get(key);
     if (!pending) {
-      const url = `https://api.weatherapi.com/v1/forecast.json?key=${this.apiKey}&q=${lat},${lon}&days=7&aqi=no`;
+      const url = `https://api.weatherapi.com/v1/forecast.json?key=${this.apiKey}&q=${lat},${lon}&days=7&aqi=no${this.language ? `&lang=${this.language}` : ''}`;
       pending = fetchKeyedWeatherJSON<WAForecastResponse>(url, 'WeatherAPI.com');
       this.fetches.set(key, pending);
     }
@@ -102,7 +103,11 @@ export class WeatherAPIProvider implements WeatherProvider {
     const allHours = data.forecast.forecastday.slice(0, 2).flatMap((d) => d.hour);
     const nowEpoch = Math.floor(Date.now() / 1000);
     const hours = allHours.filter((h) => h.time_epoch >= nowEpoch - 3600);
-    return hours.map((h) => ({
+    return hours.map((h) => {
+      // Each hour carries its own day flag. Reading `current.is_day` once
+      // painted a whole evening with suns when the fetch happened by day.
+      const icon = this.mapConditionToIcon(h.condition.code, h.is_day === 1);
+      return {
       // WeatherAPI's own `time` is the location's wall clock with no zone
       // ("2026-09-23 14:00"). A browser parses that in its own zone, so a Pi
       // on UTC labelled a Chicago 2 PM "9 AM". Send the real instant instead.
@@ -110,16 +115,17 @@ export class WeatherAPIProvider implements WeatherProvider {
       temp: isCelsius ? h.temp_c : h.temp_f,
       feelsLike: isCelsius ? h.feelslike_c : h.feelslike_f,
       humidity: h.humidity,
-      // Each hour carries its own day flag. Reading `current.is_day` once
-      // painted a whole evening with suns when the fetch happened by day.
-      icon: this.mapConditionToIcon(h.condition.code, h.is_day === 1),
+      icon,
       description: h.condition.text ?? '',
+      // Words in another language cannot be read for the rule word.
+      ...(this.language ? { condition: conditionFromIcon(icon) } : {}),
       windSpeed: isCelsius ? h.wind_kph : h.wind_mph,
       windDirection: h.wind_degree,
       windGust: isCelsius ? h.gust_kph : h.gust_mph,
       precipProbability: precipChance(h.chance_of_rain, h.chance_of_snow),
       uvIndex: h.uv != null ? Math.round(h.uv) : undefined,
-    }));
+      };
+    });
   }
 
   async getForecast(lat: number, lon: number, units: string): Promise<ForecastDay[]> {

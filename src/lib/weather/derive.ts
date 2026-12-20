@@ -20,6 +20,14 @@ export function mapDescriptionToCondition(description: string): WeatherCondition
 }
 
 /**
+ * The rule word for an hour: the source's own when it sent one (its words are
+ * not English), read from the English words otherwise.
+ */
+export function conditionOf(hour: Pick<HourlyWeather, 'description' | 'condition'>): WeatherCondition {
+  return hour.condition ?? mapDescriptionToCondition(hour.description ?? '');
+}
+
+/**
  * Today's range, reconciled with what the day has actually done.
  *
  * A provider's day-0 high and low are what its model expected, and after
@@ -75,6 +83,7 @@ export function rebuildTodayRow(
       low: reading,
       icon: now.icon,
       description: now.description,
+      ...(now.conditionKey ? { conditionKey: now.conditionKey } : {}),
       ...(now.precipProbability !== undefined ? { precipProbability: now.precipProbability } : {}),
       ...(now.humidity !== undefined ? { humidity: now.humidity } : {}),
       ...(now.windSpeed !== undefined ? { windSpeed: now.windSpeed } : {}),
@@ -97,7 +106,7 @@ export function deriveWeatherConditions(
   const current = hourly[0];
 
   return {
-    condition: mapDescriptionToCondition(current.description),
+    condition: conditionOf(current),
     temp: current.temp,
     units,
     icon: current.icon,

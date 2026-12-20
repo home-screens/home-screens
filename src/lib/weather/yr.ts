@@ -4,6 +4,7 @@ import type { WeatherIconName } from './icons';
 import { FALLBACK_ICON } from './icons';
 import { celsiusToUnit, msToWindUnit } from './units';
 import { aggregateDaily, forecastDate, toForecastDay } from './daily';
+import { worded } from './condition-text';
 import pkg from '../../../package.json';
 
 // ── Yr.no / MET Norway API response types ────────────────────────────
@@ -53,7 +54,7 @@ interface YrResponse {
 // "snowshowers_polartwilight". We strip the daypart suffix, look up the
 // base, then swap to night variants when needed.
 
-const SYMBOL_TO_ICON: Record<string, WeatherIconName> = {
+export const SYMBOL_TO_ICON: Record<string, WeatherIconName> = {
   clearsky: 'sun',
   fair: 'cloud-sun',
   partlycloudy: 'cloud-sun',
@@ -130,6 +131,16 @@ export function symbolDescription(symbolCode: string | undefined): string {
     .replace(/\s+/g, ' ')
     .trim()
     .replace(/^./, (c) => c.toUpperCase());
+}
+
+/**
+ * A symbol's words and, for a symbol in the list above, the key the wall
+ * translates them by. A symbol MET Norway adds later still gets its English.
+ */
+function symbolWords(symbolCode: string | undefined): { description: string; conditionKey?: string } {
+  const description = symbolDescription(symbolCode);
+  const base = symbolCode?.replace(/_[^_]*$/, '') ?? '';
+  return base in SYMBOL_TO_ICON ? worded(description) : { description };
 }
 
 // ── MET Norway's request rules ───────────────────────────────────────
@@ -275,7 +286,7 @@ export class YrProvider implements WeatherProvider {
             : undefined,
           humidity: inst.relative_humidity,
           icon: symbolToIcon(symbol),
-          description: symbolDescription(symbol),
+          ...symbolWords(symbol),
           windSpeed: inst.wind_speed != null
             ? Math.round(msToWindUnit(inst.wind_speed, isMetric))
             : undefined,
@@ -318,7 +329,7 @@ export class YrProvider implements WeatherProvider {
 
     return days.map((day) => toForecastDay(day, isMetric, {
       icon: symbolToIcon(day.symbol),
-      description: symbolDescription(day.symbol),
+      ...symbolWords(day.symbol),
     }));
   }
 }

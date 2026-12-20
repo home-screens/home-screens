@@ -3,6 +3,7 @@ import { fetchKeyedWeatherJSON } from './fetch';
 import { SetupError } from '@/lib/api-utils';
 import { PIRATE_ICON_MAP, FALLBACK_ICON } from './icons';
 import { forecastDate } from './daily';
+import { mapDescriptionToCondition } from './derive';
 
 // ── Pirate Weather API response types ────────────────────────────────
 
@@ -68,7 +69,7 @@ export class PirateWeatherProvider implements WeatherProvider {
   private apiKey: string;
   private fetchPromise: Promise<PWResponse> | null = null;
 
-  constructor(apiKey?: string) {
+  constructor(apiKey?: string, private language?: string) {
     if (!apiKey) throw new SetupError('Pirate Weather API key is not configured. Add it in Settings > Weather.', 'key', 'Pirate Weather', 'weather');
     this.apiKey = apiKey;
   }
@@ -82,7 +83,7 @@ export class PirateWeatherProvider implements WeatherProvider {
 
   private async _doFetch(lat: number, lon: number, units: string): Promise<PWResponse> {
     const pwUnits = units === 'imperial' ? 'us' : 'ca';
-    const url = `https://api.pirateweather.net/forecast/${this.apiKey}/${lat},${lon}?units=${pwUnits}&version=2`;
+    const url = `https://api.pirateweather.net/forecast/${this.apiKey}/${lat},${lon}?units=${pwUnits}&version=2${this.language ? `&lang=${this.language}` : ''}`;
     return fetchKeyedWeatherJSON<PWResponse>(url, 'Pirate Weather');
   }
 
@@ -105,6 +106,9 @@ export class PirateWeatherProvider implements WeatherProvider {
         humidity: h.humidity != null ? Math.round(h.humidity * 100) : undefined,
         icon: this.mapIcon(h.icon ?? ''),
         description: h.summary ?? '',
+        // A summary in another language cannot be read for the rule word;
+        // the icon name stays English ("partly-cloudy-day", "rain").
+        ...(this.language ? { condition: mapDescriptionToCondition(h.icon ?? '') } : {}),
         windSpeed: h.windSpeed,
         windDirection: h.windBearing,
         // Already km/h (`units=ca`) or mph (`units=us`), like windSpeed.

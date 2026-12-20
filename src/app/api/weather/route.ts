@@ -8,6 +8,7 @@ import { readConfig } from '@/lib/config';
 import { cachedProxyRoute, getLocationFromConfig, requireSecret } from '@/lib/api-utils';
 import { weatherProviderName } from '@/lib/weather-provider-names';
 import { weatherProviderSecret } from '@/lib/weather-providers';
+import { sourceLanguage } from '@/lib/weather/condition-text';
 import { logger } from '@/lib/logger';
 
 export const dynamic = 'force-dynamic';
@@ -20,6 +21,8 @@ interface WeatherParams {
   location: { lat: string; lon: string } | null;
   units: string;
   timezone?: string;
+  /** The language to ask the source for; unset for English or a source that takes none. */
+  language?: string;
 }
 
 /**
@@ -63,15 +66,17 @@ const { GET, cache } = cachedProxyRoute<unknown, WeatherParams>({
     const timezone = config?.settings?.timezone
       ?? Intl.DateTimeFormat().resolvedOptions().timeZone;
 
-    return { type, provider, location, units, timezone };
+    const language = sourceLanguage(provider, config?.settings?.locale);
+
+    return { type, provider, location, units, timezone, language };
   },
-  cacheKey: ({ provider, location, units, type, timezone }) => {
+  cacheKey: ({ provider, location, units, type, timezone, language }) => {
     const lat = location?.lat ?? '_';
     const lon = location?.lon ?? '_';
-    return `${provider}:${lat}:${lon}:${units}:${type}:${timezone ?? '_'}`;
+    return `${provider}:${lat}:${lon}:${units}:${type}:${timezone ?? '_'}:${language ?? '_'}`;
   },
   execute: async (params) => {
-    const { type, provider, location, units, timezone } = params;
+    const { type, provider, location, units, timezone, language } = params;
     if (!location) {
       return NextResponse.json(
         { error: 'Missing required query params: lat, lon' },
@@ -91,7 +96,7 @@ const { GET, cache } = cachedProxyRoute<unknown, WeatherParams>({
       apiKey = result;
     }
 
-    const weatherProvider = createWeatherProvider(provider, apiKey);
+    const weatherProvider = createWeatherProvider(provider, apiKey, { language });
     let result: Record<string, unknown>;
 
     if (type === 'forecast') {

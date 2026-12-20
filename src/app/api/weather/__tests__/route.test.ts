@@ -237,7 +237,7 @@ describe('GET /api/weather', () => {
     const req = makeRequest(); // no provider param
     await GET(req);
 
-    expect(mockCreateWeatherProvider).toHaveBeenCalledWith('openweathermap', 'test-api-key');
+    expect(mockCreateWeatherProvider).toHaveBeenCalledWith('openweathermap', 'test-api-key', { language: undefined });
   });
 
   it('allows provider to be overridden via searchParams', async () => {
@@ -248,7 +248,7 @@ describe('GET /api/weather', () => {
     const req = makeRequest({ provider: 'weatherapi' });
     await GET(req);
 
-    expect(mockCreateWeatherProvider).toHaveBeenCalledWith('weatherapi', expect.any(String));
+    expect(mockCreateWeatherProvider).toHaveBeenCalledWith('weatherapi', expect.any(String), { language: undefined });
   });
 
   it('falls back to config weather.provider when not in searchParams', async () => {
@@ -264,7 +264,35 @@ describe('GET /api/weather', () => {
     const req = makeRequest(); // no provider param
     await GET(req);
 
-    expect(mockCreateWeatherProvider).toHaveBeenCalledWith('pirateweather', 'pirate-key');
+    expect(mockCreateWeatherProvider).toHaveBeenCalledWith('pirateweather', 'pirate-key', { language: undefined });
+  });
+
+  it('asks a source that takes one for the household\'s language, and keeps each language its own answer', async () => {
+    mockGetLocation.mockResolvedValue({ lat: '57.1', lon: '9.9' });
+    mockGetSecret.mockResolvedValue('owm-key');
+    mockCreateWeatherProvider.mockClear();
+    mockCreateWeatherProvider.mockImplementation(() => makeMockProvider() as never);
+
+    mockReadConfig.mockResolvedValue({ screens: [], settings: { locale: 'da-DK', weather: { provider: 'openweathermap' } } } as never);
+    await GET(makeRequest());
+    expect(mockCreateWeatherProvider).toHaveBeenLastCalledWith('openweathermap', 'owm-key', { language: 'da' });
+
+    // The household switches to German inside the five-minute cache: the
+    // Danish answer must not be served for it.
+    mockReadConfig.mockResolvedValue({ screens: [], settings: { locale: 'de-DE', weather: { provider: 'openweathermap' } } } as never);
+    await GET(makeRequest());
+    expect(mockCreateWeatherProvider).toHaveBeenLastCalledWith('openweathermap', 'owm-key', { language: 'de' });
+    expect(mockCreateWeatherProvider).toHaveBeenCalledTimes(2);
+  });
+
+  it('asks a source with its own phrase list for nothing: the wall translates those', async () => {
+    setupDefaults();
+    mockReadConfig.mockResolvedValue({ screens: [], settings: { locale: 'da-DK', weather: { provider: 'open-meteo' } } } as never);
+    mockCreateWeatherProvider.mockReturnValue(makeMockProvider() as never);
+
+    await GET(makeRequest());
+
+    expect(mockCreateWeatherProvider).toHaveBeenCalledWith('open-meteo', undefined, { language: undefined });
   });
 
   it('defaults units to imperial', async () => {
@@ -332,7 +360,7 @@ describe('GET /api/weather', () => {
     await GET(req);
 
     expect(mockGetSecret).not.toHaveBeenCalled();
-    expect(mockCreateWeatherProvider).toHaveBeenCalledWith('open-meteo', undefined);
+    expect(mockCreateWeatherProvider).toHaveBeenCalledWith('open-meteo', undefined, { language: undefined });
   });
 
   it('returns 400 when API key is required but not configured', async () => {

@@ -5,6 +5,7 @@ import type { WeatherViewProps } from './weather-view-utils';
 import { TopBar, AlertBand, weekdayShort } from './weather-parts';
 import { FIT_MEASURE_ATTR } from '@/hooks/useFitScale';
 import { NO_VALUE } from '@/lib/constants';
+import { useConditionText } from '../weather/useConditionText';
 
 /**
  * Read-from-across-the-room minimal. Temperature, condition, one supporting
@@ -16,6 +17,7 @@ import { NO_VALUE } from '@/lib/constants';
  * spends height it has; landscape spends width it has.
  */
 export default function AmbientView(p: WeatherViewProps) {
+  const sky = useConditionText();
   const { s, u } = p.scale;
   const landscape = p.scale.orientation === 'landscape';
   const now = p.hourly[0];
@@ -71,7 +73,7 @@ export default function AmbientView(p: WeatherViewProps) {
             {temp}
           </>
         )}
-        <div style={{ fontSize: landscape ? s * 4.8 : s * 5.2, fontWeight: 400, letterSpacing: '-.02em', marginTop: u * 2.5 }}>{now?.description ?? ''}</div>
+        <div style={{ fontSize: landscape ? s * 4.8 : s * 5.2, fontWeight: 400, letterSpacing: '-.02em', marginTop: u * 2.5 }}>{sky(now)}</div>
         <div style={{ fontSize: s * 2.7, color: 'var(--fsw-text-2)', marginTop: u * 1.9 }}>
           {[
             now?.feelsLike != null ? p.t('fullscreen-weather.feelsLike', { temp: Math.round(now.feelsLike) }) : null,

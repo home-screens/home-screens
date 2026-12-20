@@ -16,6 +16,7 @@ import { isoDateInTZ } from '@/lib/timezone';
 import { NO_VALUE } from '@/lib/constants';
 import { clockTime } from './parts';
 import { withAlpha } from '@/lib/hex-color';
+import { useConditionText } from '../weather/useConditionText';
 
 /** Section label: small, tracked-out, muted. Shared by every card. */
 export function Label({ children, s, style }: { children: React.ReactNode; s: number; style?: React.CSSProperties }) {
@@ -81,6 +82,7 @@ export function TopBar({ p }: { p: WeatherViewProps }) {
  * than 1920, and the body is what has to fit into what is left.
  */
 export function MiniHero({ p }: { p: WeatherViewProps }) {
+  const sky = useConditionText();
   const { s, u } = p.scale;
   const landscape = p.scale.orientation === 'landscape';
   const now = p.hourly[0];
@@ -96,7 +98,7 @@ export function MiniHero({ p }: { p: WeatherViewProps }) {
         <span style={{ fontSize: '.38em', verticalAlign: 'baseline', position: 'relative', top: '-1.02em', marginLeft: '-.04em', opacity: .38 }}>°</span>
       </div>
       <div>
-        <div style={{ fontSize: s * 2.5, fontWeight: 500, letterSpacing: '-.01em' }}>{now?.description ?? ''}</div>
+        <div style={{ fontSize: s * 2.5, fontWeight: 500, letterSpacing: '-.01em' }}>{sky(now)}</div>
         {now?.feelsLike != null && (
           <div style={{ fontSize: s * 1.8, color: 'var(--fsw-text-2)', marginTop: u * .5 }}>
             {p.t('fullscreen-weather.feelsLike', { temp: Math.round(now.feelsLike) })}
@@ -350,6 +352,7 @@ export function DayDetails({ p, day, size = 1.5, align = 'left' }: {
  * box, where the row layout of `DayRangeBars` has no width to run across.
  */
 export function DayTallBands({ p }: { p: WeatherViewProps }) {
+  const sky = useConditionText();
   const { s, u } = p.scale;
   const range = weekRange(p);
   const { days, weekMin, weekMax } = range;
@@ -392,7 +395,7 @@ export function DayTallBands({ p }: { p: WeatherViewProps }) {
               <div style={{
                 position: 'relative', fontSize: s * 2, fontWeight: 500, letterSpacing: '-.01em', lineHeight: 1.2,
                 overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap',
-              }}>{d.description}</div>
+              }}>{sky(d)}</div>
               <div style={{ position: 'relative' }}><DayDetails p={p} day={d} size={1.5} /></div>
               <div style={{ display: 'flex', alignItems: 'center', gap: u * 1.2, position: 'relative' }}>
                 <div style={{ width: s * 4.8, textAlign: 'right', fontSize: s * 2.2, color: 'var(--fsw-text-3)' }}>{Math.round(d.low)}°</div>

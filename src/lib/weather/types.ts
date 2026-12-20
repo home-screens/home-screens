@@ -1,5 +1,7 @@
 // ── Public types ─────────────────────────────────────────────────────
 
+import type { WeatherCondition } from '../event-bus';
+
 export interface HourlyWeather {
   /**
    * The instant this entry is for, as an ISO 8601 timestamp with a zone
@@ -12,7 +14,16 @@ export interface HourlyWeather {
   feelsLike?: number;
   humidity?: number;
   icon: string;
+  /** The sky in words. English, unless the source was asked for the
+   *  household's language (see `condition-text.ts`). Print it through
+   *  `conditionText`, never as it is. */
   description: string;
+  /** `description` as a key under `conditionText` in the weather dictionary,
+   *  from a source whose phrases are a closed list. */
+  conditionKey?: string;
+  /** The sky as a rule word, set by a source whose `description` is not
+   *  English and so cannot be read for it. Read through `conditionOf`. */
+  condition?: WeatherCondition;
   windSpeed?: number;
   /** Where the wind blows from, in degrees of the meteorological convention:
    *  0 is north, 90 is east, 180 is south, 270 is west. */
@@ -35,7 +46,9 @@ export interface ForecastDay {
   high: number;
   low: number;
   icon: string;
+  /** The day's sky in words; the same rules as an hour's `description`. */
   description: string;
+  conditionKey?: string;
   precipProbability?: number;
   precipAmount?: number;
   humidity?: number;
@@ -58,6 +71,12 @@ export interface WeatherAlert {
   description: string;
   expires: number;
   uri?: string;
+}
+
+/** What a source is built with beyond its key. */
+export interface WeatherProviderOptions {
+  /** The language to ask the source for, in its own spelling (`sourceLanguage`). */
+  language?: string;
 }
 
 export interface WeatherProvider {

@@ -4,6 +4,7 @@ import { SetupError } from '@/lib/api-utils';
 import { OWM_ICON_MAP, FALLBACK_ICON } from './icons';
 import { average, forecastDate } from './daily';
 import { mmToPrecipUnit, msToWindUnit } from './units';
+import { mapDescriptionToCondition } from './derive';
 
 /**
  * OpenWeatherMap writes its condition words in lower case ("broken clouds")
@@ -129,9 +130,23 @@ export class OpenWeatherMapProvider implements WeatherProvider {
    *  serves a stale payload across requests. Mirrors PirateWeatherProvider. */
   private forecastPromise?: Promise<OWMForecastResponse>;
 
-  constructor(apiKey?: string) {
+  constructor(apiKey?: string, private language?: string) {
     if (!apiKey) throw new SetupError('OpenWeatherMap API key is not configured. Add it in Settings > Weather.', 'key', 'OpenWeatherMap', 'weather');
     this.apiKey = apiKey;
+  }
+
+  /** The household's language on a request; nothing for English. */
+  private get lang(): string {
+    return this.language ? `&lang=${this.language}` : '';
+  }
+
+  /**
+   * With a language asked for, `description` is no longer English, so the
+   * rule word is read from `main`, the group name OpenWeatherMap never
+   * translates ("Rain", "Clouds").
+   */
+  private condition(weather: OWMWeatherEntry | undefined) {
+    return this.language ? { condition: mapDescriptionToCondition(weather?.main ?? '') } : {};
   }
 
   /**
@@ -143,7 +158,7 @@ export class OpenWeatherMapProvider implements WeatherProvider {
   private fetchForecast(lat: number, lon: number, units: string): Promise<OWMForecastResponse> {
     if (!this.forecastPromise) {
       this.forecastPromise = fetchKeyedWeatherJSON<OWMForecastResponse>(
-        `https://api.openweathermap.org/data/2.5/forecast?lat=${lat}&lon=${lon}&units=${units}&appid=${this.apiKey}`,
+        `https://api.openweathermap.org/data/2.5/forecast?lat=${lat}&lon=${lon}&units=${units}&appid=${this.apiKey}${this.lang}`,
         'OpenWeatherMap',
       );
     }
@@ -153,7 +168,7 @@ export class OpenWeatherMapProvider implements WeatherProvider {
   async getHourly(lat: number, lon: number, units: string): Promise<HourlyWeather[]> {
     const [currentData, forecastData] = await Promise.all([
       fetchKeyedWeatherJSON<OWMCurrentResponse>(
-        `https://api.openweathermap.org/data/2.5/weather?lat=${lat}&lon=${lon}&units=${units}&appid=${this.apiKey}`,
+        `https://api.openweathermap.org/data/2.5/weather?lat=${lat}&lon=${lon}&units=${units}&appid=${this.apiKey}${this.lang}`,
         'OpenWeatherMap',
       ),
       // Previously capped with `cnt=8` (24h), which threw away 96 hours the
@@ -173,6 +188,7 @@ export class OpenWeatherMapProvider implements WeatherProvider {
       humidity: currentData.main.humidity,
       icon: this.mapIcon(currentData.weather[0]?.icon ?? ''),
       description: sentenceCase(currentData.weather[0]?.description ?? ''),
+      ...this.condition(currentData.weather[0]),
       windSpeed: wind(currentData.wind.speed),
       windDirection: currentData.wind?.deg,
       windGust: gust(currentData.wind),
@@ -187,6 +203,7 @@ export class OpenWeatherMapProvider implements WeatherProvider {
       humidity: h.main.humidity,
       icon: this.mapIcon(h.weather[0]?.icon ?? ''),
       description: sentenceCase(h.weather[0]?.description ?? ''),
+      ...this.condition(h.weather[0]),
       windSpeed: wind(h.wind.speed),
       windDirection: h.wind?.deg,
       windGust: gust(h.wind),

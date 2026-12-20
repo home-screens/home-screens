@@ -71,6 +71,8 @@ describe('OpenMeteoProvider', () => {
     });
     expect(out[1].icon).toBe('cloud-rain'); // WMO 61
     expect(out[1].description).toBe('Slight rain');
+    // The key the wall translates the English by.
+    expect(out[1].conditionKey).toBe('slightRain');
     expect(out[1]).toMatchObject({ windDirection: 215, windGust: 36 });
   });
 

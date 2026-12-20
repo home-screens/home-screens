@@ -17,6 +17,7 @@ import { Card, Label, TopBar, AlertBand, DayRangeBars, DayTallBands, PrecipLegen
 import { HourlyRows } from './HourlyView';
 import { FIT_MEASURE_ATTR } from '@/hooks/useFitScale';
 import { NO_VALUE } from '@/lib/constants';
+import { useConditionText } from '../weather/useConditionText';
 
 /**
  * The flagship view, in two arrangements of the same parts.
@@ -195,6 +196,7 @@ function PanoramaLandscape({ p }: { p: WeatherViewProps }) {
  * left column is the only part of the layout with slack.
  */
 function Hero({ p, wide, stacked }: { p: WeatherViewProps; wide?: boolean; stacked?: boolean }) {
+  const sky = useConditionText();
   const { s, u } = p.scale;
   // The strip's hero column is the landscape hero whatever the box's shape;
   // `stacked` is its portrait-strip form, temperature over icon in a column
@@ -227,7 +229,7 @@ function Hero({ p, wide, stacked }: { p: WeatherViewProps; wide?: boolean; stack
   const caption = (
     <div>
       <div style={{ fontSize: landscape ? s * 3.2 : s * 3.6, fontWeight: 500, letterSpacing: '-.02em', marginTop: landscape ? u * 1.2 : u * 2 }}>
-        {now?.description ?? ''}
+        {sky(now)}
       </div>
       <div style={{ fontSize: s * 2.1, color: 'var(--fsw-text-2)', marginTop: u, display: 'flex', gap: stacked ? u * .5 : u * 1.4, flexDirection: stacked ? 'column' : 'row' }}>
         {now?.feelsLike != null && <span>{p.t('fullscreen-weather.feelsLike', { temp: Math.round(now.feelsLike) })}</span>}

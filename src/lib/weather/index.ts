@@ -1,6 +1,6 @@
 export type { HourlyWeather, ForecastDay, MinutelyPrecip, WeatherAlert, WeatherProvider } from './types';
 
-import type { WeatherProvider } from './types';
+import type { WeatherProvider, WeatherProviderOptions } from './types';
 import { OpenWeatherMapProvider } from './openweathermap';
 import { WeatherAPIProvider } from './weatherapi';
 import { PirateWeatherProvider } from './pirateweather';
@@ -11,14 +11,14 @@ import { SMHIProvider } from './smhi';
 import { MetOfficeProvider } from './metoffice';
 import { EnvCanadaProvider } from './envcanada';
 
-export function createWeatherProvider(provider: string, apiKey?: string): WeatherProvider {
+export function createWeatherProvider(provider: string, apiKey?: string, options: WeatherProviderOptions = {}): WeatherProvider {
   switch (provider) {
     case 'openweathermap':
-      return new OpenWeatherMapProvider(apiKey);
+      return new OpenWeatherMapProvider(apiKey, options.language);
     case 'weatherapi':
-      return new WeatherAPIProvider(apiKey);
+      return new WeatherAPIProvider(apiKey, options.language);
     case 'pirateweather':
-      return new PirateWeatherProvider(apiKey);
+      return new PirateWeatherProvider(apiKey, options.language);
     case 'noaa':
       return new NOAAProvider();
     case 'open-meteo':

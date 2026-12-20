@@ -9,6 +9,7 @@ import { HOURLY_RAIN_SHOWN_PCT, hourLabel, smoothPath, spanHours, tzHour } from 
 import { RAIN_COLOR, RainLegend, useSunTimes, useViewBox } from './chart-parts';
 import { WeatherEmptyState } from './WeatherEmptyState';
 import type { WeatherViewProps } from './types';
+import { useConditionCaseClass, useConditionText } from './useConditionText';
 
 /**
  * The most text the view draws per unit of width: the module's starting
@@ -50,6 +51,8 @@ export function hourTickEvery(count: number, step: number, labelPx: number, labe
  */
 export default function WeatherRibbonView({ config, hourly, units, timezone, timeFormat, scaledFontSize, latitude, longitude }: WeatherViewProps) {
   const t = useTranslate('modules');
+  const sky = useConditionText();
+  const skyCase = useConditionCaseClass();
   const sun = useSunTimes(latitude, longitude, timezone);
   const [outerRef, box] = useViewBox();
   const [chartRef, chart] = useViewBox();
@@ -75,7 +78,7 @@ export default function WeatherRibbonView({ config, hourly, units, timezone, tim
           {now ? (
             <div className="flex items-baseline gap-[0.5em] min-w-0">
               <span className="font-light leading-none tabular-nums" style={{ fontSize: '2em' }}>{Math.round(now.temp)}&deg;</span>
-              <span className={`truncate capitalize ${headerEm < 23 ? 'hidden' : ''}`} style={{ fontSize: '0.9em', opacity: TEXT_OPACITY.secondary }}>{now.description}</span>
+              <span className={`truncate ${skyCase} ${headerEm < 23 ? 'hidden' : ''}`} style={{ fontSize: '0.9em', opacity: TEXT_OPACITY.secondary }}>{sky(now)}</span>
             </div>
           ) : <span />}
           <span className={`shrink-0 whitespace-nowrap inline-flex items-center gap-[0.8em] ${headerEm < 10 ? 'hidden' : ''}`} style={{ fontSize: '0.75em', opacity: TEXT_OPACITY.secondary }}>

@@ -17,6 +17,15 @@ import { DEAD_EXPORT_BASELINE } from './dead-export-baseline';
 /** Exports kept for a reason that is not a caller. Each is `file#name`. */
 const ALLOWED: Array<{ reason: string; exports: string[] }> = [
   {
+    reason: 'each weather source\'s own list of condition phrases, read by the test that holds the weather dictionary to them',
+    exports: [
+      'src/lib/weather/metoffice.ts#WEATHER_CODE_DESCRIPTIONS',
+      'src/lib/weather/open-meteo.ts#WMO_DESCRIPTIONS',
+      'src/lib/weather/smhi.ts#WSYMB2_DESCRIPTIONS',
+      'src/lib/weather/yr.ts#SYMBOL_TO_ICON',
+    ],
+  },
+  {
     reason: 'the steps of the saved-notes download, each tested by itself because the whole is a zip of pictures',
     exports: [
       'src/lib/saved-notes-data.ts#savedNoteLinesPath',

@@ -189,3 +189,34 @@ describe('PirateWeatherProvider forecast dates', () => {
     expect(byHousehold.map((d) => d.date)).toEqual(['2026-09-24', '2026-09-25']);
   });
 });
+
+describe('PirateWeatherProvider in the household\'s language', () => {
+  let spy: ReturnType<typeof vi.spyOn>;
+  let nowSpy: ReturnType<typeof vi.spyOn>;
+
+  beforeEach(() => {
+    nowSpy = vi.spyOn(Date, 'now').mockReturnValue(NOW);
+  });
+  afterEach(() => {
+    spy?.mockRestore();
+    nowSpy?.mockRestore();
+  });
+
+  it('asks for the household\'s language and reads the rule word from the icon name', async () => {
+    spy = mockPw({ hourly: { data: [{ time: NOW_EPOCH, summary: 'Delvist skyet', icon: 'partly-cloudy-day', temperature: 9 }] } });
+
+    const out = await new PirateWeatherProvider('key', 'da').getHourly(57.1, 9.9, 'metric');
+
+    expect(String(spy.mock.calls[0][0])).toContain('&lang=da');
+    expect(out[0]).toMatchObject({ description: 'Delvist skyet', condition: 'clouds' });
+  });
+
+  it('sends no language and no rule word for an English household', async () => {
+    spy = mockPw({ hourly: { data: [{ time: NOW_EPOCH, summary: 'Rain', icon: 'rain', temperature: 9 }] } });
+
+    const out = await new PirateWeatherProvider('key').getHourly(44.71, -93.42, 'metric');
+
+    expect(String(spy.mock.calls[0][0])).not.toContain('lang=');
+    expect(out[0].condition).toBeUndefined();
+  });
+});

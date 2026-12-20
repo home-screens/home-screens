@@ -6,12 +6,14 @@ import { useFitFontSize } from '@/hooks/useFitFontSize';
 import { useTranslate } from '@/i18n';
 import { CurrentWeatherStats } from './CurrentWeatherStats';
 import { WeatherEmptyState } from './WeatherEmptyState';
-import { getLocalizedConditionLabel } from './condition-label';
+import { conditionText, getLocalizedConditionLabel } from './condition-label';
 import type { WeatherViewProps } from './types';
+import { useConditionCaseClass } from './useConditionText';
 
 export default function WeatherCurrentView({ config, forecast, hourly, units, timezone, timeFormat, scaledFontSize, latitude, longitude }: WeatherViewProps) {
   const t = useTranslate('modules');
   const tWeather = useTranslate('weather');
+  const skyCase = useConditionCaseClass();
   const current = hourly[0];
   const today = forecast[0];
   const showFeelsLike = config.showFeelsLike !== false && current?.feelsLike != null;
@@ -24,7 +26,7 @@ export default function WeatherCurrentView({ config, forecast, hourly, units, ti
     [
       today != null, showFeelsLike, config.showPrecipitation !== false, config.showHumidity,
       config.showWind, config.showPressure, config.showVisibility, config.showDewPoint,
-      config.showUV, config.showSunTimes, current?.description,
+      config.showUV, config.showSunTimes, conditionText(current, tWeather),
     ].join('|'),
   );
 
@@ -53,7 +55,7 @@ export default function WeatherCurrentView({ config, forecast, hourly, units, ti
               numeral that only ever inks 4em, half the view's height budget. */}
           <span className="font-light leading-none" style={{ fontSize: '4em' }}>{Math.round(current.temp)}&deg;</span>
         </div>
-        <p className="capitalize" style={{ fontSize: '1em', opacity: TEXT_OPACITY.secondary }}>{current.description}</p>
+        <p className={skyCase} style={{ fontSize: '1em', opacity: TEXT_OPACITY.secondary }}>{conditionText(current, tWeather)}</p>
         {today && (
           <span style={{ fontSize: '0.9em', opacity: TEXT_OPACITY.dim }}>
             {t('weather.highLow', { high: `${Math.round(today.high)}°`, low: `${Math.round(today.low)}°` })}

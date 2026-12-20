@@ -156,7 +156,7 @@ export function aggregateDaily<S>(
 export function toForecastDay<S>(
   day: DailyAggregate<S>,
   isMetric: boolean,
-  look: { icon: string; description: string },
+  look: { icon: string; description: string; conditionKey?: string },
 ): ForecastDay {
   return {
     date: day.date,
@@ -164,6 +164,7 @@ export function toForecastDay<S>(
     low: Math.round(celsiusToUnit(day.lowC, isMetric)),
     icon: look.icon,
     description: look.description,
+    ...(look.conditionKey ? { conditionKey: look.conditionKey } : {}),
     precipProbability: Math.round(day.precipProb),
     precipAmount: Math.round(mmToPrecipUnit(day.precipMm, isMetric) * 100) / 100,
     humidity: day.humidity,

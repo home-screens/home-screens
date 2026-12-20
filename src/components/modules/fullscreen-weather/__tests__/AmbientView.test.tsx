@@ -3,6 +3,8 @@
 import { describe, it, expect } from 'vitest';
 import { render, within } from '@testing-library/react';
 import AmbientView from '../AmbientView';
+import { I18nProvider } from '@/i18n/provider';
+import enUSWeather from '@/translations/en-US/weather.json';
 import type { WeatherViewProps } from '../weather-view-utils';
 import type { ForecastDay } from '@/lib/weather';
 
@@ -33,7 +35,7 @@ describe('AmbientView day chips', () => {
     // on a UTC or US Pi is already the next day in Auckland, which used to
     // label Tuesday's chip "Wed".
     for (const tz of ['Pacific/Auckland', 'Pacific/Honolulu', 'UTC']) {
-      const { getByTestId, unmount } = render(<AmbientView {...props(tz)} />);
+      const { getByTestId, unmount } = render(<I18nProvider locale="en-US" blob={{ weather: enUSWeather }}><AmbientView {...props(tz)} /></I18nProvider>);
       const chips = getByTestId('fsw-chips');
       expect(within(chips).getByText('Tue')).toBeTruthy();
       expect(within(chips).getByText('Wed')).toBeTruthy();
