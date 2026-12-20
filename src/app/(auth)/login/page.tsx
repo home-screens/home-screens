@@ -76,7 +76,12 @@ function LoginForm() {
   // Only a wall sent here goes back to the wall. Offered to a phone that came
   // to sign in for /remote, the link turned that phone into a wall waiting
   // to be let in.
-  const fromWall = isWallPagePath(from.split(/[?#]/)[0]);
+  const fromPath = from.split(/[?#]/)[0];
+  const fromWall = isWallPagePath(fromPath);
+  // Someone on their way to the Family remote, often a second grown-up or a
+  // sitter who scanned a code: the page says which door this is, and points
+  // the one who only needs the chores at the page with no password.
+  const fromRemote = fromPath === '/remote' || fromPath.startsWith('/remote/');
 
   const [password, setPassword] = useState('');
   const [rememberMe, setRememberMe] = useState(false);
@@ -207,9 +212,16 @@ function LoginForm() {
       <div className="w-full max-w-sm">
         <div className="flex flex-col items-center mb-8">
           <HomeScreensLogo className="mb-4" />
+          {fromRemote && !authUnreadable && !ipRestricted && (
+            <h1 className="text-xl font-bold text-hs-text-primary mb-1.5" data-testid="login-remote-title">
+              {t('launcher.remote.title')}
+            </h1>
+          )}
           {!authUnreadable && (
-            <p className="text-sm text-hs-text-faint">
-              {ipRestricted ? t('login.ipBlocked') : t('login.enterPasswordToContinue')}
+            <p className="text-sm text-hs-text-faint text-center">
+              {ipRestricted
+                ? t('login.ipBlocked')
+                : t(fromRemote ? 'login.enterHubPassword' : 'login.enterPasswordToContinue')}
             </p>
           )}
         </div>
@@ -314,6 +326,20 @@ function LoginForm() {
               <p className="text-xs text-hs-text-faint">{t('login.forgotPassword.after', { place: settingsPlaceText(t, 'security') })}</p>
             </div>
           </details>
+        )}
+
+        {fromRemote && !ipRestricted && !authUnreadable && (
+          <div className="mt-6 pt-5 border-t border-hs-border text-center" data-testid="login-only-chores">
+            <p className="text-sm text-hs-text-muted">{t('login.onlyChores')}</p>
+            {/* A plain link: Kids' chores is another page, loaded fresh. */}
+            <a
+              href="/chores"
+              className="mt-1.5 flex items-center justify-center min-h-11 rounded-lg border border-hs-border-strong text-sm font-semibold text-hs-text-body hover:bg-hs-hover transition-colors"
+            >
+              {t('login.openChores')}
+            </a>
+            <p className="text-xs text-hs-text-faint mt-2">{t('login.choresNoPassword')}</p>
+          </div>
         )}
 
         {fromWall && (

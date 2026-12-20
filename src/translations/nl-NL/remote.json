@@ -807,6 +807,32 @@
     "grownUpCode": {
       "on": "Aan. De muur vraagt erom voordat er tickets worden uitgegeven.",
       "off": "Uit. Stel er een in, zodat de muur vraagt voordat er tickets worden uitgegeven."
+    },
+    "share": {
+      "rowLabel": "Telefoon van nog een volwassene toevoegen",
+      "rowDescription": "Toon een code om te scannen.",
+      "title": "Nog een telefoon toevoegen",
+      "tabsLabel": "Welke pagina je deelt",
+      "remoteLead": "Voor een volwassene: klusjes, maaltijden, lijsten, foto's en de muur. Richt de camera van de andere telefoon op deze code terwijl die op jullie wifi thuis zit.",
+      "choresLead": "Voor kinderen, of een oppas die alleen de klusjes nodig heeft: de klusjes en beloningen van vandaag, en verder kan er niets worden gewijzigd.",
+      "copyLink": "Link kopiëren",
+      "copied": "Link gekopieerd",
+      "copyFailed": "Kopiëren is niet gelukt. Typ het adres dan over.",
+      "needsPassword": "Het wachtwoord van Home Screens is nodig. Vertel het zelf; het staat nooit in de code.",
+      "noPasswordSet": "Er is geen wachtwoord ingesteld, dus de pagina opent meteen.",
+      "choresNoPassword": "Geen wachtwoord nodig.",
+      "addressUnknown": "Deze pagina is geopend op de computer waarop Home Screens draait, dus er is geen adres dat een telefoon kan gebruiken. Open de Gezinsafstandsbediening op een telefoon en deel die van daaruit."
+    },
+    "thisPhone": {
+      "heading": "Deze telefoon",
+      "signOut": {
+        "label": "Afmelden op deze telefoon",
+        "description": "Andere telefoons blijven aangemeld.",
+        "confirmTitle": "Afmelden op deze telefoon?",
+        "confirmBody": "Je hebt het wachtwoord van Home Screens nodig om weer binnen te komen. Andere telefoons en de muur veranderen niet.",
+        "confirmButton": "Afmelden",
+        "failed": "Afmelden is niet gelukt. Probeer het opnieuw."
+      }
     }
   },
   "photosTab": {

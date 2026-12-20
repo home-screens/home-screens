@@ -807,6 +807,32 @@
     "grownUpCode": {
       "on": "An. Das Display fragt danach, bevor Tickets ausgegeben werden.",
       "off": "Aus. Leg einen fest, damit das Display vor dem Ausgeben von Tickets fragt."
+    },
+    "share": {
+      "rowLabel": "Handy eines weiteren Erwachsenen hinzufügen",
+      "rowDescription": "Zeig einen Code zum Scannen.",
+      "title": "Weiteres Handy hinzufügen",
+      "tabsLabel": "Welche Seite geteilt wird",
+      "remoteLead": "Für Erwachsene: Aufgaben, Mahlzeiten, Listen, Fotos und das Display. Halte die Kamera des anderen Handys auf diesen Code, solange es in eurem WLAN zu Hause ist.",
+      "choresLead": "Für Kinder oder einen Babysitter, der nur die Aufgaben braucht: die heutigen Aufgaben und Belohnungen, sonst lässt sich nichts ändern.",
+      "copyLink": "Link kopieren",
+      "copied": "Link kopiert",
+      "copyFailed": "Das Kopieren hat nicht geklappt. Tipp stattdessen die Adresse ein.",
+      "needsPassword": "Dafür braucht man das Home-Screens-Passwort. Sag es selbst weiter, im Code steht es nie.",
+      "noPasswordSet": "Es ist kein Passwort festgelegt, die Seite öffnet sich also sofort.",
+      "choresNoPassword": "Kein Passwort nötig.",
+      "addressUnknown": "Diese Seite ist auf dem Computer geöffnet, auf dem Home Screens läuft. Deshalb gibt es keine Adresse, die ein Handy nutzen kann. Öffne die Familien-Fernbedienung auf einem Handy und teile sie von dort."
+    },
+    "thisPhone": {
+      "heading": "Dieses Handy",
+      "signOut": {
+        "label": "Auf diesem Handy abmelden",
+        "description": "Andere Handys bleiben angemeldet.",
+        "confirmTitle": "Auf diesem Handy abmelden?",
+        "confirmBody": "Du brauchst das Home-Screens-Passwort, um wieder hineinzukommen. Andere Handys und das Display ändern sich nicht.",
+        "confirmButton": "Abmelden",
+        "failed": "Das Abmelden hat nicht geklappt. Versuch es noch einmal."
+      }
     }
   },
   "photosTab": {

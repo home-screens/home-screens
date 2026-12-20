@@ -220,6 +220,58 @@ test('logging out from the Security page clears the session and re-gates the edi
   await expect(page.locator('input[type="password"]')).toBeVisible();
 });
 
+test('signing in for the Family remote names it and offers Kids\' chores, which opens with no password', async ({ page }) => {
+  await page.goto('/remote');
+  await page.waitForURL('**/login**');
+  await expect(page.getByTestId('login-remote-title')).toHaveText('Family remote');
+  await expect(page.getByText('Enter the Home Screens password to continue')).toBeVisible();
+  // A phone on its way to the Family remote is never offered the wall.
+  await expect(page.getByRole('link', { name: 'Back to the wall' })).toHaveCount(0);
+
+  await page.getByRole('link', { name: "Open Kids' chores" }).click();
+  await page.waitForURL('**/chores');
+  await expect(page.locator('input[type="password"]')).toHaveCount(0);
+});
+
+test('Sign out of this phone asks first, then ends the session and lands on the Family remote sign-in', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.route('**/api/system/stats', (route) => route.fulfill({ json: {
+    os: { hostname: 'e2e-test-pi', platform: 'linux', arch: 'arm64', uptime: 60, nodeVersion: 'v22.0.0', timeZoneData: '2026e' },
+    memory: { total: 8e9, free: 4e9, used: 4e9 },
+    disk: { total: 100e9, used: 25e9, free: 75e9 },
+    app: { screens: 1, modules: 1, profiles: 0 },
+  } }));
+  await page.goto('/login?from=%2Fremote');
+  await page.locator('input[type="password"]').fill(PASSWORD);
+  await page.locator('input[type="password"]').press('Enter');
+  await page.waitForURL('**/remote');
+
+  await page.getByRole('button', { name: 'Settings', exact: true }).click();
+  const row = page.getByTestId('remote-sign-out');
+  await row.scrollIntoViewIfNeeded();
+  await row.click();
+
+  // Cancel keeps the session.
+  const question = page.getByTestId('confirm-sheet');
+  await expect(question).toContainText('Sign out of this phone?');
+  await question.getByRole('button', { name: 'Cancel' }).click();
+  await expect(question).toHaveCount(0);
+  expect((await page.request.get('/api/auth/status').then((r) => r.json())).authenticated).toBe(true);
+
+  await row.click();
+  const loggedOut = page.waitForResponse(
+    (r) => r.url().includes('/api/auth/logout') && r.request().method() === 'POST',
+  );
+  await page.getByTestId('confirm-sheet').getByRole('button', { name: 'Sign out', exact: true }).click();
+  expect((await loggedOut).ok()).toBe(true);
+  await page.waitForURL('**/login?from=%2Fremote');
+  await expect(page.getByTestId('login-remote-title')).toBeVisible();
+
+  // Session gone: the Family remote asks again.
+  await page.goto('/remote');
+  await page.waitForURL('**/login**');
+});
+
 test('login rate limiter returns 429 after repeated failures (must run last)', async ({ playwright, server }) => {
   const ctx = await playwright.request.newContext({ baseURL: server.baseURL });
   // Bucket the failures under a fake X-Forwarded-For IP (TEST-NET-3, reserved).

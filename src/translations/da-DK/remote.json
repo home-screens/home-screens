@@ -807,6 +807,32 @@
     "grownUpCode": {
       "on": "Til. Væggen spørger efter den, før der bruges billetter.",
       "off": "Fra. Vælg en, så væggen spørger, før der bruges billetter."
+    },
+    "share": {
+      "rowLabel": "Tilføj en anden voksens telefon",
+      "rowDescription": "Vis en kode, de kan scanne.",
+      "title": "Tilføj en telefon mere",
+      "tabsLabel": "Hvilken side der deles",
+      "remoteLead": "Til en voksen: pligter, måltider, lister, billeder og væggen. Ret deres kamera mod koden, mens de er på jeres Wi-Fi derhjemme.",
+      "choresLead": "Til børn eller en babysitter, der kun skal bruge pligterne: dagens pligter og belønninger, og intet andet kan ændres.",
+      "copyLink": "Kopiér link",
+      "copied": "Link kopieret",
+      "copyFailed": "Linket blev ikke kopieret. Skriv adressen i stedet.",
+      "needsPassword": "De skal bruge adgangskoden til Home Screens. Sig den selv til dem. Den står aldrig i koden.",
+      "noPasswordSet": "Der er ikke sat en adgangskode, så siden åbner med det samme.",
+      "choresNoPassword": "Ingen adgangskode nødvendig.",
+      "addressUnknown": "Denne side er åben på den computer, Home Screens kører på, så der er ingen adresse, en telefon kan bruge. Åbn Familiefjernbetjening på en telefon, og del den derfra."
+    },
+    "thisPhone": {
+      "heading": "Denne telefon",
+      "signOut": {
+        "label": "Log ud på denne telefon",
+        "description": "Andre telefoner forbliver logget ind.",
+        "confirmTitle": "Log ud på denne telefon?",
+        "confirmBody": "Du skal bruge adgangskoden til Home Screens for at komme ind igen. Andre telefoner og væggen ændres ikke.",
+        "confirmButton": "Log ud",
+        "failed": "Du blev ikke logget ud. Prøv igen."
+      }
     }
   },
   "photosTab": {

@@ -807,6 +807,32 @@
     "grownUpCode": {
       "on": "On. The wall asks for it before tickets are spent.",
       "off": "Off. Set one so the wall asks before tickets are spent."
+    },
+    "share": {
+      "rowLabel": "Add another grown-up's phone",
+      "rowDescription": "Show a code they can scan.",
+      "title": "Add another phone",
+      "tabsLabel": "Which page to share",
+      "remoteLead": "For a grown-up: chores, meals, lists, photos and the wall. Point their camera at this code while they are on your home Wi-Fi.",
+      "choresLead": "For kids, or a sitter who only needs the chores: today's chores and rewards, and nothing else can be changed.",
+      "copyLink": "Copy link",
+      "copied": "Link copied",
+      "copyFailed": "That didn't copy. Type the address in instead.",
+      "needsPassword": "They need the Home Screens password. Tell them yourself; it is never in the code.",
+      "noPasswordSet": "No password is set, so it opens straight away.",
+      "choresNoPassword": "No password needed.",
+      "addressUnknown": "This page is open on the computer Home Screens runs on, so there is no address a phone can use. Open the Family remote on a phone and share it from there."
+    },
+    "thisPhone": {
+      "heading": "This phone",
+      "signOut": {
+        "label": "Sign out of this phone",
+        "description": "Other phones stay signed in.",
+        "confirmTitle": "Sign out of this phone?",
+        "confirmBody": "You'll need the Home Screens password to get back in. Other phones and the wall are not changed.",
+        "confirmButton": "Sign out",
+        "failed": "That didn't sign you out. Try again."
+      }
     }
   },
   "photosTab": {

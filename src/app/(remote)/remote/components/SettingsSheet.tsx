@@ -4,19 +4,20 @@ import { useState, useCallback, useEffect, useRef } from 'react';
 import { getThemeChoice, setThemeChoice, type ThemeChoice } from '@/lib/theme';
 import { formatUptime } from '@/lib/time-format';
 import { editorFetch } from '@/lib/editor-fetch';
-import { HubUnreachableError, refusalSentence } from '@/lib/hub-request';
+import { HubUnreachableError, publicFetch, refusalSentence } from '@/lib/hub-request';
 import { settingsPlaceText } from '@/lib/settings-route';
 import { useFormattingLocale, useTranslate } from '@/i18n';
 import type { SystemStats } from '@/lib/system-stats-types';
 import ConfirmSheet from './ConfirmSheet';
 import FormOverlay from './FormOverlay';
 import PhoneFamilyManager from '@/components/family/PhoneFamilyManager';
-import { ChevronRight, ImagePlus, Lock, Users } from 'lucide-react';
+import { ChevronRight, ImagePlus, Lock, LogOut, QrCode, Users } from 'lucide-react';
 import CustomIconsOverlay from './CustomIconsOverlay';
 import SlideUpSheet from './SlideUpSheet';
 import PhoneSwitch from './PhoneSwitch';
 import PrimaryButton from './PrimaryButton';
 import GrownUpCodeSetSheet from './GrownUpCodeSetSheet';
+import SharePhoneSheet from './SharePhoneSheet';
 import { segmentStyle } from './remote-styles';
 import { showToast } from '../remote-toast';
 import { fetchCustomIconBackupSummary, getIncludeCustomIcons, setIncludeCustomIcons } from '@/lib/custom-icon-backup';
@@ -93,6 +94,7 @@ function PowerRow({
   iconBg,
   iconColor,
   icon,
+  testId,
 }: {
   label: string;
   description: string;
@@ -100,10 +102,12 @@ function PowerRow({
   iconBg: string;
   iconColor: string;
   icon: React.ReactNode;
+  testId?: string;
 }) {
   return (
     <button
       onClick={onClick}
+      data-testid={testId}
       className="flex items-center gap-3.5 py-3.5 w-full text-left transition-opacity active:opacity-70"
     >
       <div className={`w-9 h-9 rounded-[10px] flex items-center justify-center shrink-0 ${iconBg} ${iconColor}`}>
@@ -178,6 +182,29 @@ export default function SettingsSheet({ open, onClose, onBackup, backupBusy, bac
   // Whether a grown-up code is set, for its row; null until the hub answers.
   const [codeSet, setCodeSet] = useState<boolean | null>(null);
   const [codeSheetOpen, setCodeSheetOpen] = useState(false);
+  // Whether Home Screens asks for a password: the share sheet says so, and
+  // only then is there anything to sign out of. Null until it has answered.
+  const [passwordSet, setPasswordSet] = useState<boolean | null>(null);
+  const [shareOpen, setShareOpen] = useState(false);
+  const [signOutState, setSignOutState] = useState<'idle' | 'asking' | 'busy'>('idle');
+  const readPasswordSet = useCallback(() => {
+    publicFetch('/api/auth/status')
+      .then((res) => (res.ok ? res.json() : null))
+      .then((status: { authEnabled?: boolean } | null) => setPasswordSet(status ? status.authEnabled === true : null))
+      .catch(() => setPasswordSet(null));
+  }, []);
+  const signOut = async () => {
+    setSignOutState('busy');
+    try {
+      const res = await editorFetch('/api/auth/logout', { method: 'POST' });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      // A fresh load, so nothing this phone was showing stays on screen.
+      window.location.href = '/login?from=%2Fremote';
+    } catch {
+      setSignOutState('idle');
+      showToast(t('settingsSheet.thisPhone.signOut.failed'), 'error');
+    }
+  };
   const readCodeLock = useCallback(() => {
     editorFetch('/api/grown-up-code')
       .then((res) => (res.ok ? res.json() : null))
@@ -204,7 +231,10 @@ export default function SettingsSheet({ open, onClose, onBackup, backupBusy, bac
     if (open && !loading) fetchStats();
     if (open) {
       readCodeLock();
+      readPasswordSet();
       setLockState('idle');
+      setShareOpen(false);
+      setSignOutState('idle');
       setFamilyOpen(false);
       setIconsOpen(false);
       setBackupDone(false);
@@ -358,7 +388,7 @@ export default function SettingsSheet({ open, onClose, onBackup, backupBusy, bac
         title={t('settingsSheet.title')}
         closeLabel={t('settingsSheet.closeAriaLabel')}
         maxHeight="70dvh"
-        covered={familyOpen || iconsOpen}
+        covered={familyOpen || iconsOpen || shareOpen}
       >
         <div className="px-5 pb-5">
           {lockedMinutes > 0 && (
@@ -435,6 +465,15 @@ export default function SettingsSheet({ open, onClose, onBackup, backupBusy, bac
             iconBg="bg-hs-accent-soft"
             iconColor="text-hs-accent"
             icon={<Users size={18} />}
+          />
+          <PowerRow
+            label={t('settingsSheet.share.rowLabel')}
+            description={t('settingsSheet.share.rowDescription')}
+            onClick={() => setShareOpen(true)}
+            iconBg="bg-hs-accent-soft"
+            iconColor="text-hs-accent"
+            icon={<QrCode size={18} />}
+            testId="remote-share-phone"
           />
           {codeSet !== null && (
             <PowerRow
@@ -635,6 +674,23 @@ export default function SettingsSheet({ open, onClose, onBackup, backupBusy, bac
             )}
           </div>
         </div>
+
+        {/* Below Power, so it is never beside a restart. With no password
+            there is no sign-in to end. */}
+        {passwordSet && (
+          <div className="px-5 pb-6">
+            <h3 className="text-xs font-semibold text-hs-text-faint uppercase tracking-wider mb-1">{t('settingsSheet.thisPhone.heading')}</h3>
+            <PowerRow
+              label={t('settingsSheet.thisPhone.signOut.label')}
+              description={t('settingsSheet.thisPhone.signOut.description')}
+              onClick={() => setSignOutState('asking')}
+              iconBg="bg-hs-card"
+              iconColor="text-hs-text-muted"
+              icon={<LogOut size={18} />}
+              testId="remote-sign-out"
+            />
+          </div>
+        )}
       </SlideUpSheet>
 
       {open && familyOpen && <FamilySettingsView onBack={() => setFamilyOpen(false)} />}
@@ -642,6 +698,19 @@ export default function SettingsSheet({ open, onClose, onBackup, backupBusy, bac
         <GrownUpCodeSetSheet changing={codeSet === true} layer="sheetOverSheet" onClose={() => setCodeSheetOpen(false)} onSaved={readCodeLock} />
       )}
       {open && iconsOpen && <CustomIconsOverlay onBack={() => setIconsOpen(false)} />}
+      {open && shareOpen && <SharePhoneSheet passwordSet={passwordSet} onClose={() => setShareOpen(false)} />}
+
+      {open && signOutState !== 'idle' && (
+        <ConfirmSheet
+          title={t('settingsSheet.thisPhone.signOut.confirmTitle')}
+          description={t('settingsSheet.thisPhone.signOut.confirmBody')}
+          confirmLabel={t('settingsSheet.thisPhone.signOut.confirmButton')}
+          tone="primary"
+          busy={signOutState === 'busy'}
+          onConfirm={() => void signOut()}
+          onCancel={() => setSignOutState('idle')}
+        />
+      )}
 
       {restoreState === 'confirming' && (
         <ConfirmSheet

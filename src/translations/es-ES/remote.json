@@ -807,6 +807,32 @@
     "grownUpCode": {
       "on": "Activado. El monitor lo pide antes de que se gasten tickets.",
       "off": "Desactivado. Pon uno para que el monitor lo pida antes de que se gasten tickets."
+    },
+    "share": {
+      "rowLabel": "Añadir el móvil de otro mayor",
+      "rowDescription": "Muestra un código para escanear.",
+      "title": "Añadir otro móvil",
+      "tabsLabel": "Qué página se comparte",
+      "remoteLead": "Para un mayor: tareas, comidas, listas, fotos y el monitor. Apunta su cámara a este código mientras está en la Wi-Fi de casa.",
+      "choresLead": "Para los niños, o para un canguro que solo necesita las tareas: las tareas y recompensas de hoy, y no se puede cambiar nada más.",
+      "copyLink": "Copiar enlace",
+      "copied": "Enlace copiado",
+      "copyFailed": "No se pudo copiar. Escribe la dirección a mano.",
+      "needsPassword": "Hace falta la contraseña de Home Screens. Dísela tú; nunca va en el código.",
+      "noPasswordSet": "No hay contraseña, así que se abre directamente.",
+      "choresNoPassword": "No hace falta contraseña.",
+      "addressUnknown": "Esta página está abierta en el ordenador donde funciona Home Screens, así que no hay una dirección que un móvil pueda usar. Abre el Mando familiar en un móvil y compártelo desde ahí."
+    },
+    "thisPhone": {
+      "heading": "Este móvil",
+      "signOut": {
+        "label": "Cerrar sesión en este móvil",
+        "description": "Los demás móviles siguen con la sesión iniciada.",
+        "confirmTitle": "¿Cerrar sesión en este móvil?",
+        "confirmBody": "Necesitarás la contraseña de Home Screens para volver a entrar. Los demás móviles y el monitor no cambian.",
+        "confirmButton": "Cerrar sesión",
+        "failed": "No se pudo cerrar la sesión. Inténtalo de nuevo."
+      }
     }
   },
   "photosTab": {

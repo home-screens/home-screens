@@ -13,7 +13,7 @@ import { resolveChoreModuleConfig } from '@/lib/chore-module-config';
 import { settingsHref } from '@/lib/settings-route';
 import { phoneSurfaceLabel, phoneSurfaceUrl, type PhoneSurface } from '@/lib/phone-surfaces';
 import Button from '@/components/ui/Button';
-import PhoneSurfaceQrCode from '@/components/editor/PhoneSurfaceQrCode';
+import PhoneSurfaceQrCode from '@/components/phone-surfaces/PhoneSurfaceQrCode';
 import PasswordModal from '@/components/editor/settings/SecuritySection/PasswordModal';
 import { CopyLinkButton } from '@/components/editor/PhoneSurfaceLinks';
 import FieldHint from '@/components/ui/FieldHint';

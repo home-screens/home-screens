@@ -106,6 +106,7 @@ const CAPITALS_KEPT: Record<string, string> = {
   'remote:mealsGrocery.openInLists': 'names the Lists tab',
   'remote:choresTab.empty.addChores': 'names the Manage view',
   'remote:timers.waitForTap': 'names the Done button',
+  'core:login.openChores': "names the Kids' chores page",
 };
 
 const isAcronym = (word: string) =>

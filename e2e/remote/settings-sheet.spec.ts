@@ -292,3 +292,32 @@ test('reboot asks first and is never sent from a cancelled sheet', async ({ page
   await expect(page.getByText('Restart everything?')).toBeHidden();
   expect(powerPosts.length).toBe(0);
 });
+
+test('Add another grown-up\'s phone shows one code at a time, and no Sign out while there is no password', async ({ page, baseURL }) => {
+  await stubStats(page);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/remote');
+  await openSheet(page);
+
+  // Nothing to sign out of on a hub with no password.
+  await expect(page.getByTestId('remote-share-phone')).toBeVisible();
+  await expect(page.getByTestId('remote-sign-out')).toHaveCount(0);
+
+  await page.getByTestId('remote-share-phone').click();
+  const sheet = page.getByTestId('share-phone-sheet');
+  await expect(sheet.getByRole('tab', { name: 'Family remote' })).toHaveAttribute('aria-selected', 'true');
+  await expect(sheet.getByTestId('share-phone-code')).toHaveCount(1);
+  await expect(sheet.getByTestId('share-phone-code').locator('svg')).toBeVisible();
+  // The address is one another phone can open: the hub's own, never a bare path.
+  await expect(sheet.getByTestId('share-phone-address')).toHaveText(/^[^/\s]+\/remote$/);
+  await expect(sheet.getByTestId('share-phone-password')).toHaveText('No password is set, so it opens straight away.');
+
+  await sheet.getByRole('tab', { name: "Kids' chores" }).click();
+  await expect(sheet.getByTestId('share-phone-code')).toHaveAttribute('data-surface', 'chores');
+  await expect(sheet.getByTestId('share-phone-address')).toHaveText(/^[^/\s]+\/chores$/);
+  await expect(sheet.getByTestId('share-phone-password')).toHaveText('No password needed.');
+
+  // The sheet is short enough for the phone: Copy link is on screen without scrolling.
+  await expect(sheet.getByTestId('share-phone-copy')).toBeInViewport();
+  expect(baseURL).toBeTruthy();
+});

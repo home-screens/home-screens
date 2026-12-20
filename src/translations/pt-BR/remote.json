@@ -807,6 +807,32 @@
     "grownUpCode": {
       "on": "Ligado. O painel pede o código antes de gastar tickets.",
       "off": "Desligado. Defina um para o painel perguntar antes de gastar tickets."
+    },
+    "share": {
+      "rowLabel": "Adicionar o celular de outro adulto",
+      "rowDescription": "Mostre um código para escanear.",
+      "title": "Adicionar outro celular",
+      "tabsLabel": "Qual página compartilhar",
+      "remoteLead": "Para um adulto: tarefas, refeições, listas, fotos e o painel. Aponte a câmera do outro celular para este código enquanto ele estiver no Wi-Fi de casa.",
+      "choresLead": "Para as crianças, ou para uma babá que só precisa das tarefas: as tarefas e recompensas de hoje, e nada mais pode ser alterado.",
+      "copyLink": "Copiar link",
+      "copied": "Link copiado",
+      "copyFailed": "Não foi possível copiar. Digite o endereço.",
+      "needsPassword": "É preciso a senha do Home Screens. Diga você mesmo; ela nunca vai no código.",
+      "noPasswordSet": "Não há senha definida, então abre direto.",
+      "choresNoPassword": "Não precisa de senha.",
+      "addressUnknown": "Esta página está aberta no computador onde o Home Screens funciona, então não há um endereço que um celular possa usar. Abra o Controle da família em um celular e compartilhe de lá."
+    },
+    "thisPhone": {
+      "heading": "Este celular",
+      "signOut": {
+        "label": "Sair neste celular",
+        "description": "Os outros celulares continuam conectados.",
+        "confirmTitle": "Sair neste celular?",
+        "confirmBody": "Você vai precisar da senha do Home Screens para entrar de novo. Os outros celulares e o painel não mudam.",
+        "confirmButton": "Sair",
+        "failed": "Não foi possível sair. Tente de novo."
+      }
     }
   },
   "photosTab": {

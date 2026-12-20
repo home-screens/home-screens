@@ -81,11 +81,13 @@ The gear in the top corner opens a sheet with:
 
 - the Pi's name, uptime, memory and storage
 - **Family**, the same family list as Settings > Family in the editor
+- **Add another grown-up's phone**, which shows a code another phone can scan: the **Family remote** for a grown-up, or **Kids' chores** for a kid or a sitter who only needs the chores. **Copy link** sends the address instead. The other phone has to be on your home Wi-Fi, and the password is never in the code, so tell them yourself
 - **Grown-up code**, to set or change the four numbers the wall asks for before tickets are spent (see [what kids can and cannot do](/docs/chores#what-kids-can-and-cannot-do)). While no code is set, the rewards list shows a reminder, with **Don't show this again**
 - **Your icons**, the pictures your family added as icons, to add, rename or remove
 - **Back up everything** (with an **Include your icons** switch and a **Pictures in the backup** row that cycles between leaving them out, only the ones on screen, and your whole library) and **Restore a backup**
 - a light, dark or system theme for the remote, separate from the editor's
 - **Restart Home Screens** and **Restart everything**, each of which asks you to confirm first (in Docker, only **Restart Home Screens**)
+- **Sign out of this phone**, once a password is set. It signs out this phone only
 
 After an update that needs the Pi restarted to finish, **Restart to finish the update** sits above those two, and its **Restart now** asks the same question as **Restart everything**. Everything on this sheet needs you signed in once a password is set.
 

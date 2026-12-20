@@ -2,7 +2,8 @@
 
 /**
  * The sign-in page when Home Screens cannot open its password file, and the
- * "Back to the wall" link, which only a wall that was sent here is offered.
+ * "Back to the wall" link, which only a wall that was sent here is offered,
+ * and what someone on their way to the Family remote is told.
  */
 
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
@@ -103,5 +104,39 @@ describe('Back to the wall', () => {
     mocks.search = '';
     await renderPage();
     expect(screen.queryByRole('link', { name: copy.backToDisplay })).toBeNull();
+  });
+});
+
+describe('signing in for the Family remote', () => {
+  it('names the page, asks for the Home Screens password and points at Kids\' chores', async () => {
+    for (const from of ['%2Fremote', '%2Fremote%3Ftab%3Dmeals']) {
+      mocks.search = `from=${from}`;
+      await renderPage();
+      expect(screen.getByTestId('login-remote-title').textContent, from).toBe(enUSCore.launcher.remote.title);
+      expect(screen.getByText(copy.enterHubPassword)).toBeTruthy();
+      expect(screen.queryByText(copy.enterPasswordToContinue)).toBeNull();
+      expect(screen.getByText(copy.onlyChores)).toBeTruthy();
+      expect(screen.getByRole('link', { name: copy.openChores }).getAttribute('href')).toBe('/chores');
+      cleanup();
+    }
+  });
+
+  it('leaves the editor\'s and a wall\'s sign-in as they were', async () => {
+    for (const from of ['%2Feditor', '%2Fdisplay%2Fkitchen', '%2Fremotes', '']) {
+      mocks.search = from ? `from=${from}` : '';
+      await renderPage();
+      expect(screen.queryByTestId('login-remote-title'), from).toBeNull();
+      expect(screen.getByText(copy.enterPasswordToContinue)).toBeTruthy();
+      expect(screen.queryByTestId('login-only-chores')).toBeNull();
+      cleanup();
+    }
+  });
+
+  it('offers no way out to a device that is turned away', async () => {
+    mocks.search = 'from=%2Fremote';
+    mocks.status = { status: 200, body: { authEnabled: true, authenticated: false, hasDisplayToken: false, ipRestricted: true } };
+    await renderPage();
+    expect(screen.queryByTestId('login-remote-title')).toBeNull();
+    expect(screen.queryByTestId('login-only-chores')).toBeNull();
   });
 });

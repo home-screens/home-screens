@@ -14,7 +14,7 @@ import {
   type PhoneContext,
   type PhoneSurface,
 } from '@/lib/phone-surfaces';
-import PhoneSurfaceQrCode from './PhoneSurfaceQrCode';
+import PhoneSurfaceQrCode from '@/components/phone-surfaces/PhoneSurfaceQrCode';
 import FieldHint from '@/components/ui/FieldHint';
 import HubAddressUnknownNotice from '@/components/editor/HubAddressUnknownNotice';
 import { settingsPlaceText } from '@/lib/settings-route';

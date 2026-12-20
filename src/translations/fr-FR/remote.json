@@ -807,6 +807,32 @@
     "grownUpCode": {
       "on": "Activé. Le mur le demande avant qu'on dépense des tickets.",
       "off": "Désactivé. Choisis-en un pour que le mur le demande avant qu'on dépense des tickets."
+    },
+    "share": {
+      "rowLabel": "Ajouter le téléphone d'un autre adulte",
+      "rowDescription": "Affiche un code à scanner.",
+      "title": "Ajouter un autre téléphone",
+      "tabsLabel": "Page à partager",
+      "remoteLead": "Pour un adulte : tâches, repas, listes, photos et le mur. Pointe son appareil photo vers ce code pendant qu'il est sur le Wi-Fi de la maison.",
+      "choresLead": "Pour les enfants, ou pour un baby-sitter qui n'a besoin que des tâches : les tâches et récompenses du jour, et rien d'autre ne peut être modifié.",
+      "copyLink": "Copier le lien",
+      "copied": "Lien copié",
+      "copyFailed": "La copie n'a pas fonctionné. Saisis plutôt l'adresse.",
+      "needsPassword": "Il faut le mot de passe de Home Screens. Donne-le toi-même ; il n'est jamais dans le code.",
+      "noPasswordSet": "Aucun mot de passe n'est défini, la page s'ouvre donc tout de suite.",
+      "choresNoPassword": "Aucun mot de passe nécessaire.",
+      "addressUnknown": "Cette page est ouverte sur l'ordinateur où tourne Home Screens, il n'y a donc pas d'adresse qu'un téléphone puisse utiliser. Ouvre la Télécommande familiale sur un téléphone et partage-la depuis là."
+    },
+    "thisPhone": {
+      "heading": "Ce téléphone",
+      "signOut": {
+        "label": "Se déconnecter de ce téléphone",
+        "description": "Les autres téléphones restent connectés.",
+        "confirmTitle": "Se déconnecter de ce téléphone ?",
+        "confirmBody": "Il te faudra le mot de passe de Home Screens pour revenir. Les autres téléphones et le mur ne changent pas.",
+        "confirmButton": "Se déconnecter",
+        "failed": "La déconnexion n'a pas fonctionné. Réessaie."
+      }
     }
   },
   "photosTab": {
