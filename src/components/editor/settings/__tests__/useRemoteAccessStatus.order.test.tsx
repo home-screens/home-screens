@@ -20,7 +20,7 @@ vi.mock('@/lib/editor-fetch', () => ({
 import { useRemoteAccessStatus } from '../useRemoteAccessStatus';
 
 const status = (state: 'off' | 'on'): RemoteAccessStatus => ({
-  password: 'ok', onlyAllowedNetworks: false, fromOutside: false, serviceConfigured: true, helper: 'provided', ended: null, linking: null,
+  password: 'ok', onlyAllowedNetworks: false, fromOutside: false, signInPausedUntil: null, serviceConfigured: true, helper: 'provided', ended: null, linking: null,
   linked: {
     label: 'Kitchen', reachable: true, step: 'ready', address: 'https://smith.example', website: null,
     access: {

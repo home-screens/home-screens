@@ -2772,7 +2772,9 @@
         "on": {
           "title": "Fjernadgang er slået til",
           "body": "Familien kan åbne editoren og familiefjernbetjeningen alle steder fra, når de er logget ind.",
-          "notConnectedTitle": "Fjernadgang er slået til, men jeres adresse kan ikke nås lige nu"
+          "notConnectedTitle": "Fjernadgang er slået til, men jeres adresse kan ikke nås lige nu",
+          "pausedTitle": "Fjernadgang er slået til, men login udefra er sat på pause",
+          "pausedBody": "Det begynder igen kl. {time}. Derhjemme kan I stadig logge ind."
         },
         "stopped": {
           "password": "Home Screens lukkede jeres adresse, fordi adgangskoden ikke længere er stærk nok til brug udefra.",
@@ -2823,6 +2825,10 @@
         "notConnected": {
           "title": "Jeres adresse har ikke forbindelse lige nu",
           "body": "Home Screens prøver igen med få sekunders mellemrum, og jeres adresse kommer tilbage af sig selv, uden at I skal gøre noget her. Alt derhjemme virker stadig. Det er næsten altid internettet derhjemme: se, om andre ting i huset er online."
+        },
+        "signInPaused": {
+          "title": "For mange forkerte adgangskoder udefra",
+          "body": "Der blev skrevet en forkert adgangskode {tries} gange udefra på {minutes} minutter, så Home Screens tager ikke imod adgangskoder udefra før kl. {time}. Ingen af dem kom ind. Derhjemme ændrer intet sig: I logger ind som normalt, og alle, der allerede er logget ind, hjemme eller ude, bliver ved med at være det. Tror I, at nogen gætter, er en længere adgangskode det bedste svar."
         },
         "failed-unreachable": {
           "title": "Kunne ikke spørge fjernadgangstjenesten",
@@ -3003,7 +3009,8 @@
         "subscriptionLabel": "Abonnement",
         "subscriptionActive": "Aktivt",
         "manage": "Administrer på hjemmesiden",
-        "subscriptionUnknown": "Kan ikke tjekkes lige nu"
+        "subscriptionUnknown": "Kan ikke tjekkes lige nu",
+        "signInPaused": "Login udefra er sat på pause til kl. {time}"
       },
       "switch": {
         "label": "Fjernadgang",

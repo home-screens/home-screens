@@ -26,6 +26,12 @@ export interface RemoteAccessStatus {
   onlyAllowedNetworks: boolean;
   /** The page asking is outside the home. Linking and removing happen at home. */
   fromOutside: boolean;
+  /**
+   * Signing in from outside is paused after too many wrong passwords from
+   * there: when it starts again, in milliseconds, or null. The time is all
+   * the page is told.
+   */
+  signInPausedUntil: number | null;
   /** The hub has been told where the service is. */
   serviceConfigured: boolean;
   /**
@@ -80,7 +86,7 @@ export type NoticeAction = 'setPassword' | 'changePassword' | 'signOut' | 'openS
 
 export interface ViewNotice {
   /** Names the notice for tests and for the page's `data-testid`. */
-  id: RemoteAccessBlock | LinkEnding | 'serviceUnreachable' | 'notConnected' | `failed-${ViewProblem}` | `stopped-${AccessStop}`;
+  id: RemoteAccessBlock | LinkEnding | 'serviceUnreachable' | 'notConnected' | 'signInPaused' | `failed-${ViewProblem}` | `stopped-${AccessStop}`;
   tone: Exclude<ViewTone, 'neutral' | 'success'>;
   /** Keys under `settings.remoteAccessPage.notices.<id>`. */
   titleKey: string;
@@ -288,12 +294,18 @@ export function remoteAccessView(status: RemoteAccessStatus): RemoteAccessView {
         const connected = access.link === 'connected' || access.starting;
         // The home internet, nearly always. The helper tries again by itself.
         if (!connected) notices.push(notice('notConnected', 'warning', null));
+        // Too many wrong passwords from outside. The address stays open for everybody already signed in,
+        // and the pause lifts by itself, so there is nothing to press: a longer password is the one thing
+        // that helps, offered as a plain button.
+        const paused = status.signInPausedUntil !== null;
+        if (paused) notices.push(notice('signInPaused', 'warning', 'changePassword', false));
         return {
           body: 'on',
-          lead: connected ? lead('success', 'on.title', 'on.body') : lead('warning', 'on.notConnectedTitle', 'unreachable.body'),
+          lead: !connected ? lead('warning', 'on.notConnectedTitle', 'unreachable.body')
+            : paused ? lead('warning', 'on.pausedTitle', 'on.pausedBody') : lead('success', 'on.title', 'on.body'),
           notices,
           canStart: false, canRemove: atHome, canTurnOn: false, canTurnOff: atHome,
-          needsAttention: !connected,
+          needsAttention: !connected || paused,
         };
       }
       case 'off': {

@@ -2772,7 +2772,9 @@
         "on": {
           "title": "Der Fernzugriff ist an",
           "body": "Eure Familie kann den Editor und die Familien-Fernbedienung von überall öffnen, nach dem Anmelden.",
-          "notConnectedTitle": "Der Fernzugriff ist an, aber eure Adresse ist gerade nicht erreichbar"
+          "notConnectedTitle": "Der Fernzugriff ist an, aber eure Adresse ist gerade nicht erreichbar",
+          "pausedTitle": "Der Fernzugriff ist an, aber das Anmelden von außen pausiert",
+          "pausedBody": "Es geht um {time} weiter. Zu Hause klappt das Anmelden wie immer."
         },
         "stopped": {
           "password": "Home Screens hat eure Adresse geschlossen, weil das Passwort für draußen nicht mehr stark genug ist.",
@@ -2823,6 +2825,10 @@
         "notConnected": {
           "title": "Eure Adresse ist gerade nicht verbunden",
           "body": "Home Screens versucht es alle paar Sekunden wieder, und eure Adresse kommt von selbst zurück. Hier ist nichts zu tun. Zu Hause funktioniert alles weiter. Fast immer liegt es am Internet zu Hause: Schau nach, ob andere Geräte im Haus online sind."
+        },
+        "signInPaused": {
+          "title": "Zu viele falsche Passwörter von außen",
+          "body": "Von außen wurde in {minutes} Minuten {tries}-mal ein falsches Passwort eingegeben. Deshalb nimmt Home Screens bis {time} keine Passwörter von außen mehr an. Keines davon kam durch. Zu Hause ändert sich nichts: Das Anmelden klappt wie immer, und wer schon angemeldet ist, zu Hause oder unterwegs, bleibt angemeldet. Wenn du glaubst, dass jemand rät, hilft ein längeres Passwort am besten."
         },
         "failed-unreachable": {
           "title": "Der Fernzugriffsdienst konnte nicht gefragt werden",
@@ -3003,7 +3009,8 @@
         "subscriptionLabel": "Abo",
         "subscriptionActive": "Aktiv",
         "manage": "Auf der Website verwalten",
-        "subscriptionUnknown": "Lässt sich gerade nicht prüfen"
+        "subscriptionUnknown": "Lässt sich gerade nicht prüfen",
+        "signInPaused": "Anmelden von außen pausiert bis {time}"
       },
       "switch": {
         "label": "Fernzugriff",

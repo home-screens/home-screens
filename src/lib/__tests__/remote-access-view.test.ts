@@ -9,6 +9,7 @@ const OFF: RemoteAccessStatus = {
   password: 'ok',
   onlyAllowedNetworks: false,
   fromOutside: false,
+  signInPausedUntil: null,
   serviceConfigured: true,
   helper: 'fetched',
   ended: null,
@@ -259,6 +260,45 @@ describe('what the page shows once the hub is linked and the website is done', (
     expect(view).toMatchObject({ body: 'on', needsAttention: true, canTurnOff: true });
     expect(view.lead).toMatchObject({ tone: 'warning', titleKey: 'settings.remoteAccessPage.lead.on.notConnectedTitle' });
     expect(view.notices.map((n) => n.id)).toEqual(['notConnected']);
+  });
+
+  it('on, with signing in from outside paused: amber, one notice with a plain way to the password, and a count', () => {
+    const view = remoteAccessView({ ...linked({}, ON), signInPausedUntil: 1_800_000 });
+    // Still on: the switch and everything else are as they were.
+    expect(view).toMatchObject({ body: 'on', needsAttention: true, canTurnOff: true, canTurnOn: false, canRemove: true });
+    expect(view.lead).toEqual({ tone: 'warning', titleKey: 'settings.remoteAccessPage.lead.on.pausedTitle', bodyKey: 'settings.remoteAccessPage.lead.on.pausedBody' });
+    expect(view.notices).toEqual([{
+      id: 'signInPaused', tone: 'warning', action: 'changePassword', actionStrong: false,
+      titleKey: 'settings.remoteAccessPage.notices.signInPaused.title', bodyKey: 'settings.remoteAccessPage.notices.signInPaused.body',
+    }]);
+  });
+
+  it('the pause over: green again, with nothing left to say', () => {
+    const view = remoteAccessView({ ...linked({}, ON), signInPausedUntil: null });
+    expect(view).toMatchObject({ body: 'on', needsAttention: false, notices: [] });
+    expect(view.lead.tone).toBe('success');
+  });
+
+  it('paused and read from outside: the same notice, for somebody who is already signed in', () => {
+    const view = remoteAccessView({ ...linked({}, ON), signInPausedUntil: 1_800_000, fromOutside: true });
+    expect(view.notices.map((n) => n.id)).toEqual(['signInPaused']);
+    expect(view.lead.titleKey).toBe('settings.remoteAccessPage.lead.on.pausedTitle');
+    expect(view).toMatchObject({ needsAttention: true, canTurnOff: false });
+  });
+
+  it('paused while the address cannot be reached: the line comes first, and both are said', () => {
+    const view = remoteAccessView({ ...linked({}, { ...ON, link: 'reconnecting' }), signInPausedUntil: 1_800_000 });
+    expect(view.lead.titleKey).toBe('settings.remoteAccessPage.lead.on.notConnectedTitle');
+    expect(view.notices.map((n) => n.id)).toEqual(['notConnected', 'signInPaused']);
+  });
+
+  it.each([
+    ['off', { ...NEVER_ON, everOn: true }],
+    ['setting up', { ...NEVER_ON, state: 'settingUp', step: 'start' }],
+  ] as const)('a pause is not spoken of while remote access is %s: the address is closed to everybody then', (_name, access) => {
+    const view = remoteAccessView({ ...linked({}, access), signInPausedUntil: 1_800_000 });
+    expect(view.notices.map((n) => n.id)).not.toContain('signInPaused');
+    expect(view.needsAttention).toBe(false);
   });
 
   it('on and only just started: calm, with no notice and no count, since it is on its way', () => {

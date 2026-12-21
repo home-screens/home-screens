@@ -1,3 +1,4 @@
+import { outsideSignInPausedUntil } from './outside-sign-in';
 import { RefusalError } from './refusal';
 import { outsideStanding as standing, remoteAccess } from './remote-access-runtime';
 import { isRemoteRequest } from './remote-request';
@@ -18,7 +19,8 @@ export async function readRemoteAccessStatus(request: Asker): Promise<RemoteAcce
   // off for it. The page never reads the moment in between.
   await remoteAccess().recheck().catch(() => {});
   const [where, facts] = await Promise.all([standing(), remoteAccess().facts()]);
-  return { ...where, fromOutside: isRemoteRequest(request), ...facts };
+  // Only when it ends: how many tried, and from where, is nobody's to read here.
+  return { ...where, fromOutside: isRemoteRequest(request), signInPausedUntil: outsideSignInPausedUntil(), ...facts };
 }
 
 /** Refuses to start linking while the password or the network rule is in the way. */

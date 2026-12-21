@@ -2772,7 +2772,9 @@
         "on": {
           "title": "Toegang op afstand staat aan",
           "body": "Je gezin kan de editor en de gezinsafstandsbediening overal openen, na het inloggen.",
-          "notConnectedTitle": "Toegang op afstand staat aan, maar je adres is nu niet bereikbaar"
+          "notConnectedTitle": "Toegang op afstand staat aan, maar je adres is nu niet bereikbaar",
+          "pausedTitle": "Toegang op afstand staat aan, maar inloggen van buitenaf is gepauzeerd",
+          "pausedBody": "Het kan weer om {time}. Thuis inloggen werkt gewoon."
         },
         "stopped": {
           "password": "Home Screens heeft je adres gesloten omdat het wachtwoord niet meer sterk genoeg is voor buiten.",
@@ -2823,6 +2825,10 @@
         "notConnected": {
           "title": "Je adres is nu niet verbonden",
           "body": "Home Screens probeert het om de paar seconden opnieuw en je adres komt vanzelf terug, je hoeft hier niets te doen. Thuis blijft alles werken. Het ligt bijna altijd aan het internet thuis: kijk of andere dingen in huis online zijn."
+        },
+        "signInPaused": {
+          "title": "Te veel verkeerde wachtwoorden van buitenaf",
+          "body": "Er is van buitenaf {tries} keer in {minutes} minuten een verkeerd wachtwoord ingevuld, dus Home Screens neemt tot {time} geen wachtwoorden van buitenaf meer aan. Geen ervan kwam binnen. Thuis verandert er niets: inloggen werkt zoals altijd, en wie al ingelogd is, thuis of onderweg, blijft ingelogd. Denk je dat iemand aan het raden is, dan helpt een langer wachtwoord het best."
         },
         "failed-unreachable": {
           "title": "De dienst voor toegang op afstand kon niet worden gevraagd",
@@ -3003,7 +3009,8 @@
         "subscriptionLabel": "Abonnement",
         "subscriptionActive": "Actief",
         "manage": "Beheren op de website",
-        "subscriptionUnknown": "Kan nu niet worden nagekeken"
+        "subscriptionUnknown": "Kan nu niet worden nagekeken",
+        "signInPaused": "Inloggen van buitenaf is gepauzeerd tot {time}"
       },
       "switch": {
         "label": "Toegang op afstand",

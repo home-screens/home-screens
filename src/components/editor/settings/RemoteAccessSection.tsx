@@ -7,16 +7,21 @@ import Button from '@/components/ui/Button';
 import FieldHint from '@/components/ui/FieldHint';
 import Notice from '@/components/ui/Notice';
 import Spinner, { LoadingLine } from '@/components/ui/Spinner';
-import { useTranslate, type TranslateFn } from '@/i18n';
+import { useEditorHouseholdTimezone } from '@/components/editor/useEditorHouseholdClock';
+import { useHouseholdTimeFormat } from '@/hooks/useHouseholdTimeFormat';
+import { useFormattingLocale, useTranslate, type TranslateFn } from '@/i18n';
 import { buildDeleteConfirm } from '@/lib/delete-confirmations';
 import { editorFetch, isSessionExpired } from '@/lib/editor-fetch';
 import { HubUnreachableError, refusalSentence } from '@/lib/hub-request';
+import { OUTSIDE_WRONG_TRIES, SIGN_IN_WINDOW_MS } from '@/lib/outside-sign-in';
 import { REMOTE_MIN_PASSWORD_LENGTH } from '@/lib/remote-password';
 import {
   addressWords, minutesLeft, remoteAccessView,
   type NoticeAction, type RemoteAccessBody, type RemoteAccessStatus, type ViewNotice,
 } from '@/lib/remote-access-view';
 import { settingsHref, settingsPlaceText } from '@/lib/settings-route';
+import { formatTimeOfDay } from '@/lib/timezone';
+import { useEditorStore } from '@/stores/editor-store';
 import { useConfirmStore } from '@/stores/confirm-store';
 import { DeviceCodeButton } from '../DeviceCodeParts';
 import { SettingsPanel, SettingsPanelPart, SettingsSectionHeading } from './shared/SettingsPanel';
@@ -87,6 +92,9 @@ export default function RemoteAccessSection() {
   const router = useRouter();
   const confirm = useConfirmStore((s) => s.confirm);
   const { status, loadFailed, actions } = useRemoteAccessStatus();
+  const locale = useFormattingLocale();
+  const timezone = useEditorHouseholdTimezone();
+  const timeFormat = useHouseholdTimeFormat(useEditorStore((s) => s.config?.settings?.timeFormat));
   const [busy, setBusy] = useState<Busy | null>(null);
   // What went wrong with the last press, and the state the page was in then:
   // once the page has moved on the words are about something that is over.
@@ -103,6 +111,10 @@ export default function RemoteAccessSection() {
     min: REMOTE_MIN_PASSWORD_LENGTH,
     switchName: t('settings.securityPage.ipAllowlist.restrictAccess.label'),
     place: settingsPlaceText(tCore, 'security'),
+    // When signing in from outside starts again, on the household's clock.
+    time: status.signInPausedUntil === null ? '' : formatTimeOfDay(new Date(status.signInPausedUntil), { timeFormat, locale, timezone }),
+    tries: OUTSIDE_WRONG_TRIES,
+    minutes: SIGN_IN_WINDOW_MS / 60_000,
   };
 
   // A helper that came with the install is stopped, never removed.
@@ -350,6 +362,7 @@ export default function RemoteAccessSection() {
           tCore={tCore}
           busy={busy !== null}
           homeOnlyHint={status.fromOutside ? t('refusals.remoteAccess.homeOnly') : null}
+          pausedHint={status.signInPausedUntil === null ? null : t(`${PAGE}.rows.signInPaused`, words)}
           blockedHint={view.canTurnOn ? null : t(`${PAGE}.switch.blocked`)}
           onSwitch={(on) => void run(on ? 'on' : 'off', on ? actions.turnOn : actions.turnOff)}
         />

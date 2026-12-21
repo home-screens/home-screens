@@ -2772,7 +2772,9 @@
         "on": {
           "title": "O acesso remoto está ligado",
           "body": "Sua família pode abrir o editor e o controle da família de qualquer lugar, depois de entrar.",
-          "notConnectedTitle": "O acesso remoto está ligado, mas seu endereço não responde agora"
+          "notConnectedTitle": "O acesso remoto está ligado, mas seu endereço não responde agora",
+          "pausedTitle": "O acesso remoto está ligado, mas entrar de fora está em pausa",
+          "pausedBody": "Volta a funcionar às {time}. Em casa dá para entrar normalmente."
         },
         "stopped": {
           "password": "O Home Screens fechou seu endereço porque a senha não é mais forte o bastante para fora de casa.",
@@ -2823,6 +2825,10 @@
         "notConnected": {
           "title": "Seu endereço não está conectado agora",
           "body": "O Home Screens tenta de novo a cada poucos segundos e seu endereço volta sozinho, sem nada para fazer aqui. Tudo em casa continua funcionando. Quase sempre é a internet de casa: veja se outras coisas da casa estão conectadas."
+        },
+        "signInPaused": {
+          "title": "Muitas senhas erradas vindas de fora",
+          "body": "A senha errada foi digitada {tries} vezes de fora em {minutes} minutos, então o Home Screens parou de aceitar senhas de fora até as {time}. Nenhuma delas entrou. Em casa nada muda: entrar funciona como sempre, e quem já entrou, em casa ou fora, continua conectado. Se você acha que alguém está tentando adivinhar, uma senha mais longa é a melhor resposta."
         },
         "failed-unreachable": {
           "title": "Não deu para perguntar ao serviço de acesso remoto",
@@ -3003,7 +3009,8 @@
         "subscriptionLabel": "Assinatura",
         "subscriptionActive": "Ativa",
         "manage": "Gerenciar no site",
-        "subscriptionUnknown": "Não dá para conferir agora"
+        "subscriptionUnknown": "Não dá para conferir agora",
+        "signInPaused": "Entrar de fora está em pausa até as {time}"
       },
       "switch": {
         "label": "Acesso remoto",

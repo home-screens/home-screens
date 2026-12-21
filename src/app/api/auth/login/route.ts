@@ -11,23 +11,29 @@ import { publicErrorResponse, createRateLimiter, getClientIP, parseJsonBody, SMA
 import { audit } from '@/lib/audit';
 import { createGuessLine } from '@/lib/guess-line';
 import { guessKey } from '@/lib/guess-key';
+import { countWrongTryFromOutside, outsideSignInPausedUntil, SIGN_IN_WINDOW_MS as LOCKOUT_WINDOW_MS } from '@/lib/outside-sign-in';
 import { isRemoteRequest } from '@/lib/remote-request';
 
 export const dynamic = 'force-dynamic';
 
 // 10 rather than 5: the password is typed on a phone keyboard, and four
 // typos used to lock a parent out of their own hub for a quarter of an hour.
-const LOCKOUT_WINDOW_MS = 15 * 60 * 1000;
 const limiter = createRateLimiter(10, LOCKOUT_WINDOW_MS);
 
 // From outside the home the counts are tighter: nobody there is a parent
 // the hub can see, and the password is all that stands in the way. One
 // address gets 5 wrong tries, and all of them together get 10, whoever made
 // them. Past that, signing in from outside is paused; signing in at home is
-// never touched. The second count is what holds someone with many addresses.
+// never touched. The second count is what holds someone with many addresses,
+// and it is kept in `outside-sign-in.ts`, where the Remote access page can
+// ask whether the pause is on.
 const remoteAddressLimiter = createRateLimiter(5, LOCKOUT_WINDOW_MS);
-const REMOTE_TRIES = 'remote';
-const remoteLimiter = createRateLimiter(10, LOCKOUT_WINDOW_MS);
+
+/** How long signing in from outside is still paused for, or 0. */
+function outsidePauseMs(): number {
+  const until = outsideSignInPausedUntil();
+  return until === null ? 0 : Math.max(0, until - Date.now());
+}
 
 // Passwords are checked one at a time (see `createGuessLine` for why). At
 // most 20 tries may wait their turn.
@@ -38,7 +44,7 @@ function limitedResponse(key: string, remote: boolean): NextResponse {
   // `code` + `retryAfterSeconds` are what the login page renders: the
   // English `error` string is a fallback for non-browser callers, and
   // showing it verbatim left the red line untranslated on a German page.
-  const waitMs = Math.max(byAddress.retryAfterMs(key), remote ? remoteLimiter.retryAfterMs(REMOTE_TRIES) : 0);
+  const waitMs = Math.max(byAddress.retryAfterMs(key), remote ? outsidePauseMs() : 0);
   const retryAfterSeconds = Math.max(1, Math.ceil(waitMs / 1000));
   return NextResponse.json(
     {
@@ -58,7 +64,7 @@ export async function POST(request: NextRequest) {
     const remote = isRemoteRequest(request);
     const key = guessKey(request);
     const byAddress = remote ? remoteAddressLimiter : limiter;
-    const limited = () => byAddress.isLimited(key) || (remote && remoteLimiter.isLimited(REMOTE_TRIES));
+    const limited = () => byAddress.isLimited(key) || (remote && outsideSignInPausedUntil() !== null);
     if (limited()) return limitedResponse(key, remote);
 
     const body = await parseJsonBody<{ password?: unknown; rememberMe?: unknown }>(request, { maxBytes: SMALL_BODY_BYTES });
@@ -79,14 +85,10 @@ export async function POST(request: NextRequest) {
       const ok = await verifyPassword(password);
       if (!ok) {
         byAddress.recordFailure(key);
-        if (remote) {
-          const wasPaused = remoteLimiter.isLimited(REMOTE_TRIES);
-          remoteLimiter.recordFailure(REMOTE_TRIES);
-          // Written once, by the try that tips it over, not by every try
-          // turned away while the pause lasts.
-          if (!wasPaused && remoteLimiter.isLimited(REMOTE_TRIES)) {
-            audit({ action: 'remote_sign_in_paused', minutes: LOCKOUT_WINDOW_MS / 60_000 }, request);
-          }
+        // Written once, by the try that tips it over, not by every try
+        // turned away while the pause lasts.
+        if (remote && countWrongTryFromOutside()) {
+          audit({ action: 'remote_sign_in_paused', minutes: LOCKOUT_WINDOW_MS / 60_000 }, request);
         }
       }
       return ok;

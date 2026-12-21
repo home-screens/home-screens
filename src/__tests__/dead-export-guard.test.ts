@@ -17,6 +17,14 @@ import { DEAD_EXPORT_BASELINE } from './dead-export-baseline';
 /** Exports kept for a reason that is not a caller. Each is `file#name`. */
 const ALLOWED: Array<{ reason: string; exports: string[] }> = [
   {
+    reason: 'the pause on signing in from outside: its two rules are pure and tested by themselves, with the clock passed in, and the hub\'s one count is started again from none between tests',
+    exports: [
+      'src/lib/outside-sign-in.ts#afterWrongTry',
+      'src/lib/outside-sign-in.ts#pausedUntil',
+      'src/lib/outside-sign-in.ts#forgetOutsideTries',
+    ],
+  },
+  {
     reason: 'the running hub and its helper: finding a helper a dead hub left behind, and telling the helper to stop as the hub exits, are each tested against a real process, which nothing but calling them directly can do',
     exports: [
       'src/lib/remote-access-runtime.ts#stopStrayHelper',

@@ -2772,7 +2772,9 @@
         "on": {
           "title": "L’accès à distance est activé",
           "body": "Votre famille peut ouvrir l’éditeur et la télécommande familiale de partout, après s’être connectée.",
-          "notConnectedTitle": "L’accès à distance est activé, mais votre adresse est injoignable pour le moment"
+          "notConnectedTitle": "L’accès à distance est activé, mais votre adresse est injoignable pour le moment",
+          "pausedTitle": "L’accès à distance est activé, mais la connexion depuis l’extérieur est en pause",
+          "pausedBody": "Elle reprend à {time}. À la maison, la connexion fonctionne toujours."
         },
         "stopped": {
           "password": "Home Screens a fermé votre adresse, car son mot de passe n’est plus assez solide pour l’extérieur.",
@@ -2823,6 +2825,10 @@
         "notConnected": {
           "title": "Votre adresse n’est pas connectée pour le moment",
           "body": "Home Screens réessaie toutes les quelques secondes et votre adresse revient toute seule, sans rien à faire ici. Tout continue de fonctionner à la maison. C’est presque toujours l’internet de la maison : regardez si d’autres appareils de la maison sont en ligne."
+        },
+        "signInPaused": {
+          "title": "Trop de mots de passe incorrects depuis l’extérieur",
+          "body": "Un mot de passe incorrect a été saisi {tries} fois depuis l’extérieur en {minutes} minutes. Home Screens n’accepte donc plus de mot de passe depuis l’extérieur jusqu’à {time}. Aucun n’a permis d’entrer. À la maison, rien ne change : la connexion fonctionne comme d’habitude, et toute personne déjà connectée, à la maison ou ailleurs, le reste. Si vous pensez que quelqu’un essaie de deviner, un mot de passe plus long est la meilleure réponse."
         },
         "failed-unreachable": {
           "title": "Impossible de demander au service d’accès à distance",
@@ -3003,7 +3009,8 @@
         "subscriptionLabel": "Abonnement",
         "subscriptionActive": "Actif",
         "manage": "Gérer sur le site web",
-        "subscriptionUnknown": "Vérification impossible pour le moment"
+        "subscriptionUnknown": "Vérification impossible pour le moment",
+        "signInPaused": "Connexion depuis l’extérieur en pause jusqu’à {time}"
       },
       "switch": {
         "label": "Accès à distance",

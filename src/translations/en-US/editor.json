@@ -2772,7 +2772,9 @@
         "on": {
           "title": "Remote access is on",
           "body": "Your family can open the editor and the family remote from anywhere, after signing in.",
-          "notConnectedTitle": "Remote access is on, but your address can't be reached right now"
+          "notConnectedTitle": "Remote access is on, but your address can't be reached right now",
+          "pausedTitle": "Remote access is on, but signing in from outside is paused",
+          "pausedBody": "It starts again at {time}. Signing in at home still works."
         },
         "stopped": {
           "password": "Home Screens closed your address because its password is no longer strong enough for outside.",
@@ -2823,6 +2825,10 @@
         "notConnected": {
           "title": "Your address is not connected right now",
           "body": "Home Screens tries again every few seconds and your address comes back by itself, with nothing to do here. Everything at home keeps working. This is nearly always the home internet: see whether other things in the house are online."
+        },
+        "signInPaused": {
+          "title": "Too many wrong passwords from outside",
+          "body": "The wrong password was typed {tries} times from outside in {minutes} minutes, so Home Screens has stopped taking passwords from outside until {time}. None of them got in. At home nothing changes: signing in works as usual, and anybody already signed in, at home or away, stays signed in. If you think someone is guessing, a longer password is the best answer."
         },
         "failed-unreachable": {
           "title": "Couldn't ask the remote access service",
@@ -3003,7 +3009,8 @@
         "subscriptionLabel": "Subscription",
         "subscriptionActive": "Active",
         "manage": "Manage on the website",
-        "subscriptionUnknown": "Can't check right now"
+        "subscriptionUnknown": "Can't check right now",
+        "signInPaused": "Signing in from outside is paused until {time}"
       },
       "switch": {
         "label": "Remote access",

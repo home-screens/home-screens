@@ -2784,7 +2784,9 @@
         "on": {
           "title": "El acceso remoto está activado",
           "body": "Tu familia puede abrir el editor y el mando familiar desde cualquier sitio, después de iniciar sesión.",
-          "notConnectedTitle": "El acceso remoto está activado, pero ahora mismo no se puede llegar a tu dirección"
+          "notConnectedTitle": "El acceso remoto está activado, pero ahora mismo no se puede llegar a tu dirección",
+          "pausedTitle": "El acceso remoto está activado, pero iniciar sesión desde fuera está en pausa",
+          "pausedBody": "Vuelve a funcionar a las {time}. En casa se puede iniciar sesión como siempre."
         },
         "stopped": {
           "password": "Home Screens cerró tu dirección porque su contraseña ya no es lo bastante fuerte para fuera de casa.",
@@ -2835,6 +2837,10 @@
         "notConnected": {
           "title": "Tu dirección no está conectada ahora mismo",
           "body": "Home Screens lo vuelve a intentar cada pocos segundos y tu dirección vuelve sola, sin que tengas que hacer nada aquí. En casa todo sigue funcionando. Casi siempre es el internet de casa: mira si otras cosas de la casa tienen conexión."
+        },
+        "signInPaused": {
+          "title": "Demasiadas contraseñas incorrectas desde fuera",
+          "body": "Se escribió una contraseña incorrecta {tries} veces desde fuera en {minutes} minutos, así que Home Screens no acepta contraseñas desde fuera hasta las {time}. Ninguna de ellas entró. En casa no cambia nada: iniciar sesión funciona como siempre, y quien ya tenga la sesión iniciada, en casa o fuera, la conserva. Si crees que alguien está probando contraseñas, lo mejor es una contraseña más larga."
         },
         "failed-unreachable": {
           "title": "No se pudo preguntar al servicio de acceso remoto",
@@ -3015,7 +3021,8 @@
         "subscriptionLabel": "Suscripción",
         "subscriptionActive": "Activa",
         "manage": "Gestionar en el sitio web",
-        "subscriptionUnknown": "Ahora no se puede comprobar"
+        "subscriptionUnknown": "Ahora no se puede comprobar",
+        "signInPaused": "Iniciar sesión desde fuera está en pausa hasta las {time}"
       },
       "switch": {
         "label": "Acceso remoto",

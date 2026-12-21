@@ -105,7 +105,7 @@ function CopyButton({ text, t, tCore, testId }: { text: string; t: TranslateFn; 
  * The page once the address has been open: the address itself, how the line
  * is doing right now, and the switch that closes it for a while.
  */
-export function AddressPanel({ linked, view, t, tCore, busy, homeOnlyHint, blockedHint, onSwitch }: {
+export function AddressPanel({ linked, view, t, tCore, busy, homeOnlyHint, pausedHint, blockedHint, onSwitch }: {
   linked: Linked;
   view: RemoteAccessView;
   t: TranslateFn;
@@ -113,6 +113,8 @@ export function AddressPanel({ linked, view, t, tCore, busy, homeOnlyHint, block
   busy: boolean;
   /** Said under the switch for somebody outside the home, who can read it and not change it. */
   homeOnlyHint: string | null;
+  /** Said beside how the line is doing while signing in from outside is paused. */
+  pausedHint: string | null;
   /** Why the switch cannot be turned on, when something is in the way. */
   blockedHint: string | null;
   onSwitch: (on: boolean) => void;
@@ -166,7 +168,10 @@ export function AddressPanel({ linked, view, t, tCore, busy, homeOnlyHint, block
           {on && (
             <>
               <dt className="text-hs-text-muted">{t(`${PAGE}.rows.rightNowLabel`)}</dt>
-              <dd className="text-hs-text-body" data-testid="remote-access-right-now" data-link={access.link}>{rightNow}</dd>
+              <dd className="text-hs-text-body" data-testid="remote-access-right-now" data-link={access.link}>
+                {rightNow}
+                {pausedHint && <span className="block text-xs text-hs-text-faint" data-testid="remote-access-sign-in-paused">{pausedHint}</span>}
+              </dd>
               <dt className="text-hs-text-muted">{t(`${PAGE}.rows.lastOpenedLabel`)}</dt>
               <dd className="text-hs-text-body" data-testid="remote-access-last-opened">
                 {access.lastOpenedAt !== null ? startOfLine(when(access.lastOpenedAt)) : t(`${PAGE}.rows.notOpenedYet`)}

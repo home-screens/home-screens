@@ -540,6 +540,103 @@ test('a helper that will not stay running is given up on, with nothing left behi
   expect(await doorIsOpen(hub)).toBe(false);
 });
 
+test('ten wrong passwords from outside pause signing in from there, and the page says so until it is over', async ({ playwright, browser, page, service, hub }) => {
+  await linkedAndOn(page.request, hub, service);
+  // Somebody away from home who signed in before any of it.
+  const away = await playwright.request.newContext({ baseURL: hub.door, extraHTTPHeaders: { origin: hub.door } });
+  const login = await away.post('/api/auth/login', { data: { password: PASSWORD } });
+  expect(login.status()).toBe(200);
+  const cookie = (login.headers()['set-cookie'] ?? '').split(';')[0];
+
+  await page.goto(PAGE_URL);
+  await expect(page.getByTestId('remote-access-lead')).toContainText('Remote access is on');
+  await expect(page.getByTestId('remote-access-notice-signInPaused')).toHaveCount(0);
+  await expect(page.locator(NEEDS_A_LOOK)).toHaveCount(0);
+
+  // Wrong passwords from two addresses, five each: neither is held for itself, and together they are ten.
+  const stranger = await playwright.request.newContext({ baseURL: hub.door, extraHTTPHeaders: { origin: hub.door } });
+  try {
+    for (let i = 0; i < 10; i++) {
+      const wrong = await stranger.post('/api/auth/login', {
+        headers: { 'x-forwarded-for': i < 5 ? '198.51.100.7' : '203.0.113.99' },
+        data: { password: `not the password ${i}` },
+      });
+      expect(wrong.status(), `wrong try ${i + 1}`).toBe(401);
+    }
+    // Now even the right password is turned away from outside, from an address that never tried.
+    const right = await stranger.post('/api/auth/login', { headers: { 'x-forwarded-for': '192.0.2.200' }, data: { password: PASSWORD } });
+    expect(right.status()).toBe(429);
+
+    // At home the page says so: still on, amber, when it starts again, and a count on the sidebar row.
+    await page.reload();
+    await expect(pageState(page)).toHaveAttribute('data-state', 'on');
+    const lead = page.getByTestId('remote-access-lead');
+    await expect(lead).toContainText('Remote access is on, but signing in from outside is paused');
+    await expect(lead).toContainText(/It starts again at \d{1,2}:\d{2} [AP]M\. Signing in at home still works\./);
+    const notice = page.getByTestId('remote-access-notice-signInPaused');
+    await expect(notice).toContainText('Too many wrong passwords from outside');
+    await expect(notice).toContainText(/typed 10 times from outside in 15 minutes, so Home Screens has stopped taking passwords from outside until \d{1,2}:\d{2} [AP]M\./);
+    await expect(notice).toContainText('anybody already signed in, at home or away, stays signed in');
+    await expect(notice.getByRole('button', { name: 'Change password' })).toBeVisible();
+    await expect(page.getByTestId('remote-access-sign-in-paused')).toContainText(/Signing in from outside is paused until \d{1,2}:\d{2} [AP]M/);
+    await expect(page.locator(NEEDS_A_LOOK)).toBeVisible();
+    // Remote access itself is untouched.
+    await expect(page.getByRole('switch', { name: 'Remote access' })).toBeChecked();
+    expect(helpersRunning(hub)).toHaveLength(1);
+
+    // What the page is told is the time and nothing of who tried.
+    const told = await (await page.request.get('/api/remote-access')).text();
+    expect(JSON.parse(told).signInPausedUntil).toBeGreaterThan(Date.now());
+    for (const visitor of ['198.51.100', '203.0.113', '192.0.2']) expect(told).not.toContain(visitor);
+
+    // What the notice promises is so: signing in at home works, and the one signed in away still is.
+    const home = await playwright.request.newContext({ baseURL: hub.server.baseURL });
+    expect((await home.post('/api/auth/login', { data: { password: PASSWORD } })).status()).toBe(200);
+    await home.dispose();
+    expect((await away.get('/api/config', { headers: { cookie } })).status()).toBe(200);
+
+    // Read from outside by that person, the page says the same.
+    const awayBrowser = await browser.newContext({ baseURL: hub.door });
+    await awayBrowser.addCookies([{ name: cookie.split('=')[0], value: cookie.slice(cookie.indexOf('=') + 1), url: hub.door }]);
+    const awayPage = await awayBrowser.newPage();
+    await awayPage.goto(PAGE_URL);
+    await expect(awayPage.getByTestId('remote-access-notice-signInPaused')).toContainText('Too many wrong passwords from outside');
+    await awayBrowser.close();
+  } finally {
+    await stranger.dispose();
+    await away.dispose();
+    // The count is kept in memory, so a hub that starts again starts from none. A pause that runs its
+    // quarter of an hour out is held to its rule by the unit tests.
+    await hub.server.restart();
+  }
+
+  await signIn(page.request);
+  await expect.poll(async () => (await readStatus(page.request)).linked?.access.link, { timeout: 40_000 }).toBe('connected');
+  await page.reload();
+  await expect(pageState(page)).toHaveAttribute('data-state', 'on');
+  await expect(page.getByTestId('remote-access-notice-signInPaused')).toHaveCount(0);
+  await expect(page.getByTestId('remote-access-sign-in-paused')).toHaveCount(0);
+  await expect(page.getByTestId('remote-access-lead')).toContainText('Your family can open the editor');
+  await expect(page.locator(NEEDS_A_LOOK)).toHaveCount(0);
+});
+
+test('what went wrong with a press is not left on the page once the page has moved on', async ({ page, service, hub }) => {
+  await linkedAndReady(page.request, hub, service);
+  await page.goto(PAGE_URL);
+  await expect(pageState(page)).toHaveAttribute('data-state', 'ready');
+  // Unlinked from another tab: this page has not heard yet, and still offers the button.
+  expect((await page.request.delete('/api/remote-access')).status()).toBe(200);
+  await page.getByTestId('remote-access-turn-on').click();
+  const failure = page.getByTestId('remote-access-failure');
+  await expect(failure).toContainText('This Home Screens isn\'t linked to an account yet.');
+  await expect(pageState(page)).toHaveAttribute('data-state', 'ready');
+
+  // The page's next read finds the hub not linked, and the words about turning on go with the button they were about.
+  await page.evaluate(() => { document.dispatchEvent(new Event('visibilitychange')); });
+  await expect(pageState(page)).toHaveAttribute('data-state', 'intro');
+  await expect(failure).toHaveCount(0);
+});
+
 test('stop and remove says what it does, stops the helper, deletes its secret and unlinks', async ({ page, service, hub }) => {
   await linkedAndReady(page.request, hub, service);
   await page.goto(PAGE_URL);
