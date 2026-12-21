@@ -238,7 +238,7 @@ Several built-in features help prevent burn-in:
 - **Screen rotation**: cycle through multiple screens at a set interval so no single layout stays on screen indefinitely
 - **Sleep schedule**: configure hours when the display is fully blanked (e.g., overnight) at **Settings > Screen > Sleep & dimming**
 - **Dim schedule**: reduce brightness during certain hours without fully blanking the screen
-- **Screensaver**: when the display dims by itself (after a few quiet minutes or during the evening dim), before it fully sleeps, a minimal clock can drift slowly around the screen so nothing sits in one place. Once the display is fully asleep the screen is blank, which protects it even better
+- **Screensaver**: when the display dims by itself (after a few quiet minutes or during the evening dim), before it fully sleeps, a minimal clock can drift slowly around the screen so nothing sits in one place. It can show one of your screens instead, such as a screen of paintings or family photos (see [Screensaver](/docs/profiles#screensaver)). Once the display is fully asleep the screen is blank, which protects it even better
 - **Background rotation**: change a screen's background every so often, drawn from any mix of the walls that come with Home Screens, your library, Immich, an iCloud shared album, OneDrive, Unsplash, NASA and paintings from museums
 
 ### Can I control the display remotely?

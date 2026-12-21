@@ -123,6 +123,48 @@ test('Defaults › Sleep: editing schedule, dim level, and screensaver persists 
     .toBe(true);
 });
 
+test('Defaults › Sleep: a screen can be the screensaver, and a picture screen is added from here', async ({ page, request }) => {
+  await putConfig(request, baseConfig({
+    screens: [
+      makeScreen('home', 'Home', [textModule('HOME')]),
+      makeScreen('book', 'Book', [textModule('BOOK')], { rotation: 'opened' }),
+      makeScreen('quiet', 'Quiet', [textModule('QUIET')], { enabled: false }),
+    ],
+  }));
+  await page.goto('/editor/settings?section=defaults&page=screen&panel=sleep');
+  await page.locator('label', { hasText: 'Dim or switch off on a schedule' }).getByRole('switch').click();
+
+  const mode = page.locator('[data-field-id="sleep.screensaverMode"] select');
+  await mode.selectOption('screen');
+  // Every screen is offered, a switched-off one included, in three groups.
+  const picker = page.getByTestId('screensaver-screen-select');
+  await expect(picker.locator('optgroup')).toHaveCount(3);
+  await expect(picker.locator('option', { hasText: 'Quiet' })).toHaveCount(1);
+  // With a screen as the screensaver the dimmed brightness can go all the way up.
+  await expect(page.locator('[data-field-id="sleep.dimBrightness"] input[type="range"]')).toHaveAttribute('max', '100');
+
+  await picker.selectOption('quiet');
+  await expect
+    .poll(async () => (await getConfig(request)).settings.screensaver)
+    .toEqual({ mode: 'screen', screenId: 'quiet' });
+
+  // Back to nothing picked, then let the page make a picture screen.
+  await picker.selectOption('');
+  await page.getByTestId('screensaver-screen-none').getByRole('button').click();
+  await expect(page.getByTestId('screensaver-screen-added')).toBeVisible();
+  await expect.poll(async () => {
+    const config = await getConfig(request);
+    const added = config.screens.find((screen) => screen.id === config.settings.screensaver?.screenId);
+    return added && { enabled: added.enabled, sources: added.backgroundRotation?.sources, modules: added.modules.length };
+  }).toEqual({ enabled: false, sources: [{ kind: 'art' }], modules: 0 });
+
+  // Its tab says what it is for, and the note on it leads back here.
+  const config = await getConfig(request);
+  await page.goto(`/editor?screen=${config.settings.screensaver!.screenId}`);
+  await expect(page.getByTestId('screen-tab-screensaver')).toBeVisible();
+  await expect(page.getByTestId('screen-change-screensaver')).toHaveAttribute('href', /panel=sleep/);
+});
+
 test.describe('per-display sleep override', () => {
   // Kitchen's sleep is enabled in the shared defaults so that, after forking,
   // the screensaver select is visible (it lives behind the "Enable display
@@ -186,6 +228,40 @@ test.describe('per-display sleep override', () => {
     await expect
       .poll(async () => (await displaySettings(request, 'kitchen')).screensaver)
       .toBeUndefined();
+  });
+
+  test('a display picks its screensaver from its own screens, on its own page', async ({ page, request }) => {
+    await putConfig(request, multiDisplayConfig());
+
+    // Each display has its own screens, so the shared page does not offer
+    // one: it points at the displays.
+    await page.goto('/editor/settings?section=defaults&page=screen&panel=sleep');
+    await expect(page.getByTestId('screensaver-screen-per-display')).toContainText('Kitchen');
+    await expect(page.locator('[data-field-id="sleep.screensaverMode"] select option[value="screen"]')).toHaveCount(0);
+
+    await page.goto('/editor/settings?section=display&id=kitchen&subtab=overrides');
+    const sleepCard = page.getByTestId('sleep-override-card');
+    await sleepCard.getByRole('button', { name: 'Override for Kitchen' }).click();
+    await sleepCard.locator('[data-field-id="sleep.screensaverMode"] select').selectOption('screen');
+    // Kitchen's own screen is offered, the other display's is not.
+    const picker = sleepCard.getByTestId('screensaver-screen-select');
+    await expect(picker.locator('option', { hasText: 'K1' })).toHaveCount(1);
+    await expect(picker.locator('option', { hasText: 'M1' })).toHaveCount(0);
+    await picker.selectOption('k1');
+    await expect
+      .poll(async () => (await displaySettings(request, 'kitchen')).screensaver)
+      .toEqual({ mode: 'screen', screenId: 'k1' });
+
+    // A picture screen made here lands on this display and nowhere else.
+    await picker.selectOption('');
+    await sleepCard.getByTestId('screensaver-screen-none').getByRole('button').click();
+    await expect(sleepCard.getByTestId('screensaver-screen-added')).toBeVisible();
+    await expect.poll(async () => {
+      const config = await getConfig(request);
+      const displays = (config as unknown as { displays: DisplayNode[] }).displays;
+      const picked = (displays.find((d) => d.id === 'kitchen')?.settings as DisplayNodeSettings | undefined)?.screensaver?.screenId;
+      return displays.map((d) => `${d.id}:${d.screens.length}:${d.screens.some((screen) => screen.id === picked && screen.enabled === false)}`);
+    }).toEqual(['main:1:false', 'kitchen:2:true']);
   });
 
   test('Defaults › Sleep backlink banner names a display that overrides the sleep block', async ({ page, request }) => {

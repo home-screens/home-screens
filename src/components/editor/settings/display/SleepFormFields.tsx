@@ -1,5 +1,6 @@
 'use client';
 
+import { useState } from 'react';
 import Slider from '@/components/ui/Slider';
 import Toggle from '@/components/ui/Toggle';
 import { useTranslate } from '@/i18n';
@@ -8,6 +9,12 @@ import SleepTimelinePreview from './SleepTimelinePreview';
 import { SETTINGS_INPUT_CLASS } from '@/components/ui/input-classes';
 import FieldHint from '@/components/ui/FieldHint';
 import { SettingsSubHeading } from '@/components/editor/settings/shared/SettingsPanel';
+import type { Screen } from '@/types/config';
+import Notice from '@/components/ui/Notice';
+import Button from '@/components/ui/Button';
+import ScreenOptionGroups from '@/components/editor/ScreenOptionGroups';
+import { showsOnlyWhenOpened } from '@/lib/on-demand-screen';
+import { DIM_BRIGHTNESS_MIN, dimBrightnessMax } from '@/lib/screensaver-screen';
 
 export interface SleepFormValues {
   sleepEnabled: boolean;
@@ -24,6 +31,8 @@ export interface SleepFormValues {
   wakeHoldMinutes: number;
   panelPowerOff: boolean;
   screensaverMode: string;
+  /** The screen picked as the screensaver; empty when none is. */
+  screensaverScreenId: string;
 }
 
 interface SleepFormFieldsProps {
@@ -38,6 +47,20 @@ interface SleepFormFieldsProps {
    *     clicks "Override for {display}"
    */
   disabled?: boolean;
+  /**
+   * The screens one of which can be the screensaver: the display's own. Left
+   * out where no one display's screens can be offered (the Defaults page of
+   * a home with several displays), and the choice is then made on each
+   * display's page, named in `displayNames`.
+   */
+  screensaverScreens?: readonly Screen[];
+  /** The displays to send the reader to when `screensaverScreens` is left out. */
+  displayNames?: readonly string[];
+  /**
+   * Makes a screen of pictures and picks it as the screensaver; returns its
+   * name for the confirmation, or null when it could not be made.
+   */
+  onAddPictureScreen?: () => string | null;
 }
 
 const TIME_INPUT_CLASS =
@@ -56,8 +79,10 @@ const TIME_INPUT_CLASS =
  * why they live in their own section instead of under the idle toggle; when
  * neither is on the brightness slider gives way to an explanatory note.
  */
-export default function SleepFormFields({ values, onChange, disabled = false }: SleepFormFieldsProps) {
+export default function SleepFormFields({ values, onChange, disabled = false, screensaverScreens, displayNames, onAddPictureScreen }: SleepFormFieldsProps) {
   const t = useTranslate('editor');
+  // The picture screen just added here, for the line that says where it went.
+  const [addedScreenName, setAddedScreenName] = useState<string | null>(null);
   const {
     sleepEnabled,
     idleDimEnabled,
@@ -73,9 +98,16 @@ export default function SleepFormFields({ values, onChange, disabled = false }: 
     wakeHoldMinutes,
     panelPowerOff,
     screensaverMode,
+    screensaverScreenId,
   } = values;
 
   const somethingDims = idleDimEnabled || dimScheduleEnabled;
+  const screenIsScreensaver = screensaverMode === 'screen';
+  const maxDimBrightness = dimBrightnessMax(screensaverMode);
+  const pickedScreen = screensaverScreens?.find((s) => s.id === screensaverScreenId);
+  // Picked once, on a screen this display no longer has.
+  const pickedScreenGone = screenIsScreensaver && !!screensaverScreens && !!screensaverScreenId && !pickedScreen;
+  const on = (screensaverScreens ?? []).filter((s) => s.enabled !== false);
 
   return (
     <div className={`space-y-3 ${disabled ? 'opacity-60 pointer-events-none' : ''}`}>
@@ -281,9 +313,9 @@ export default function SleepFormFields({ values, onChange, disabled = false }: 
               <div data-field-id="sleep.dimBrightness">
                 <Slider
                   label={t('settings.sleepFormFields.dimBrightnessLabel')}
-                  value={dimBrightness}
-                  min={5}
-                  max={80}
+                  value={Math.min(dimBrightness, maxDimBrightness)}
+                  min={DIM_BRIGHTNESS_MIN}
+                  max={maxDimBrightness}
                   step={5}
                   onChange={(v) => onChange({ dimBrightness: v })}
                   disabled={disabled}
@@ -295,13 +327,89 @@ export default function SleepFormFields({ values, onChange, disabled = false }: 
               <select
                 value={screensaverMode}
                 disabled={disabled}
-                onChange={(e) => onChange({ screensaverMode: e.target.value })}
+                onChange={(e) => {
+                  const mode = e.target.value;
+                  setAddedScreenName(null);
+                  // A clock or a blank screen is capped lower than a screen of pictures.
+                  onChange({ screensaverMode: mode, dimBrightness: Math.min(dimBrightness, dimBrightnessMax(mode)) });
+                }}
                 className={`mt-1 block w-full ${SETTINGS_INPUT_CLASS} disabled:opacity-70`}
               >
                 <option value="clock">{t('settings.sleepFormFields.screensaverClock')}</option>
                 <option value="blank">{t('settings.sleepFormFields.screensaverBlank')}</option>
+                {/* Where no one display's screens can be offered, the choice
+                    is listed only while it is the saved one. */}
+                {(screensaverScreens || screenIsScreensaver) && (
+                  <option value="screen">{t('settings.sleepFormFields.screensaverScreen')}</option>
+                )}
               </select>
             </label>
+            {screenIsScreensaver && screensaverScreens && (
+              <>
+                <label className="block" data-field-id="sleep.screensaverScreenId">
+                  <span className="text-xs text-hs-text-muted">{t('settings.sleepFormFields.screensaverScreenLabel')}</span>
+                  <select
+                    value={pickedScreen ? screensaverScreenId : ''}
+                    disabled={disabled}
+                    data-testid="screensaver-screen-select"
+                    onChange={(e) => {
+                      setAddedScreenName(null);
+                      onChange({ screensaverScreenId: e.target.value });
+                    }}
+                    className={`mt-1 block w-full ${SETTINGS_INPUT_CLASS} disabled:opacity-70`}
+                  >
+                    <option value="">{t('settings.sleepFormFields.screensaverScreenPick')}</option>
+                    <ScreenOptionGroups
+                      groups={[
+                        { label: t('propertyPanel.openButton.groupOpened'), screens: on.filter((s) => showsOnlyWhenOpened(s)) },
+                        { label: t('propertyPanel.openButton.groupRotation'), screens: on.filter((s) => !showsOnlyWhenOpened(s)) },
+                        { label: t('settings.sleepFormFields.screensaverGroupOff'), screens: screensaverScreens.filter((s) => s.enabled === false) },
+                      ]}
+                    />
+                  </select>
+                </label>
+                {pickedScreenGone && (
+                  <Notice tone="warning" testId="screensaver-screen-gone">
+                    {t('settings.sleepFormFields.screensaverScreenGone')}
+                  </Notice>
+                )}
+                {!pickedScreen && !pickedScreenGone && (
+                  <Notice
+                    tone="info"
+                    testId="screensaver-screen-none"
+                    action={onAddPictureScreen && (
+                      <Button size="sm" variant="primary" disabled={disabled} onClick={() => setAddedScreenName(onAddPictureScreen())}>
+                        {t('settings.sleepFormFields.screensaverAddPictureScreen')}
+                      </Button>
+                    )}
+                  >
+                    {t('settings.sleepFormFields.screensaverScreenNone')}
+                  </Notice>
+                )}
+                {pickedScreen && addedScreenName && (
+                  <p className="text-xs text-hs-success" data-testid="screensaver-screen-added">
+                    {t('settings.sleepFormFields.screensaverScreenAdded', { name: addedScreenName })}
+                  </p>
+                )}
+                {pickedScreen && (
+                  <FieldHint>{t('settings.sleepFormFields.screensaverScreenHelp')}</FieldHint>
+                )}
+                {pickedScreen && idleDimEnabled && sleepAfterMinutes > 0 && (
+                  <FieldHint data-testid="screensaver-screen-sleeps">
+                    {t('settings.sleepFormFields.screensaverScreenSleepsHint', {
+                      minutes: sleepAfterMinutes,
+                      field: t('settings.sleepFormFields.sleepAfterLabel'),
+                      off: t('settings.sleepFormFields.sleepAfterOff'),
+                    })}
+                  </FieldHint>
+                )}
+              </>
+            )}
+            {!screensaverScreens && displayNames && displayNames.length > 0 && (
+              <FieldHint data-testid="screensaver-screen-per-display">
+                {t('settings.sleepFormFields.screensaverScreenPerDisplay', { names: displayNames.join(', ') })}
+              </FieldHint>
+            )}
             <FieldHint>{t('settings.sleepFormFields.dimmedSectionHelp')}</FieldHint>
           </div>
 

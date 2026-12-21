@@ -1,5 +1,5 @@
 import { test, expect } from '../fixtures';
-import { baseConfig, makeScreen } from '../helpers/config-fixtures';
+import { baseConfig, makeScreen, textModule } from '../helpers/config-fixtures';
 import { putConfig } from '../helpers/api';
 import { stubModuleData } from '../helpers/stubs';
 import { buildModuleInstance, matrixSettings } from '../helpers/module-fixtures';
@@ -144,4 +144,43 @@ test('a style block the build never saw keeps its spacing and borders over Tailw
     buttonPadding: '3px',
     list: 'disc',
   });
+});
+
+test('a tap opens a screen and a tap goes back, on a card that opens with a tap and on the small back button', async ({ page, request }) => {
+  await putConfig(request, baseConfig({
+    screens: [
+      makeScreen('kitchen', 'Kitchen', [{
+        ...textModule('KITCHEN', { position: { x: 100, y: 100 }, size: { w: 880, h: 400 } }),
+        openButtonScreen: 'recipes',
+        openWith: 'card' as const,
+      }]),
+      makeScreen('recipes', 'Recipe Book', [textModule('RECIPE BOOK')], {
+        rotation: 'opened',
+        goBackAfterMs: 60_000,
+        backButton: { look: 'small', corner: 'top-right' },
+      }),
+    ],
+  }));
+  await page.goto('/display');
+  const kitchen = page.locator('[data-module-id="text-kitchen"]');
+  await expect(kitchen.getByText('KITCHEN', { exact: true })).toBeVisible();
+
+  // The whole card is the target. An older browser does not stretch a button
+  // between its sides, and one left with no width takes no tap at all.
+  const box = (await kitchen.boundingBox())!;
+  const target = (await kitchen.getByTestId('open-screen-card').boundingBox())!;
+  expect(Math.round(target.width)).toBe(Math.round(box.width));
+  expect(Math.round(target.height)).toBe(Math.round(box.height));
+  await page.mouse.click(box.x + 40, box.y + 40);
+  await expect(page.getByText('RECIPE BOOK', { exact: true })).toBeVisible();
+
+  const back = page.getByRole('button', { name: 'Back to Kitchen' });
+  const backBox = (await back.boundingBox())!;
+  expect(Math.round(backBox.width)).toBe(72);
+  expect(Math.round(backBox.x + backBox.width)).toBe(1080 - 44);
+  // A tap straight after a screen change is swallowed on purpose (a child's
+  // double tap), and an old browser has the new screen up well inside that time.
+  await page.waitForTimeout(600);
+  await back.click();
+  await expect(kitchen.getByText('KITCHEN', { exact: true })).toBeVisible();
 });

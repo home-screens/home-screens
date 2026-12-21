@@ -260,6 +260,8 @@
     "copyName": "{name} kopi",
     "opensOnlyBadge": "Når åbnet",
     "opensOnlyTooltip": "vises kun, når den åbnes",
+    "screensaverBadge": "Pauseskærm",
+    "screensaverTooltip": "vises som pauseskærm",
     "deleteConfirmOpeners": {
       "one": "{names} har en knap, der åbner denne skærm. Den knap forsvinder også.",
       "other": "{names} har knapper, der åbner denne skærm. De knapper forsvinder også."
@@ -317,6 +319,8 @@
     "rotationOrphaned": "Intet åbner denne skærm, så den vises aldrig. Giv et modul på en anden skærm en åbn-knap til den, eller lad den få sin tur med de andre.",
     "switchedOff": "Denne skærm er slukket, så intet viser den.",
     "switchOn": "Tænd",
+    "switchedOffScreensaver": "Denne skærm er slukket, så den får ingen tur, og ingen knap åbner den. Den vises stadig som pauseskærm.",
+    "changeScreensaver": "Skift pauseskærm",
     "wallStatus": {
       "on": "Med i rotationen på væggen nu",
       "notNow": "Ikke på væggen lige nu.",
@@ -331,6 +335,18 @@
     "goBackAfterChangedRounded": "{from} ændret til {to}: hele eller halve minutter.",
     "goBackAfterChangedClamped": "{from} ændret til {to} minutter, et helt døgn.",
     "goBackAfterKept": "Det er ikke et antal minutter, så det bliver ved {to}.",
+    "backButtonLabel": "Tilbage-knap på væggen",
+    "backButtonBanner": "Bred bjælke",
+    "backButtonSmall": "Lille knap",
+    "backButtonNone": "Ingen",
+    "backButtonCornerLabel": "Hjørne",
+    "backButtonCornerBottomLeft": "Nederst til venstre",
+    "backButtonCornerBottomRight": "Nederst til højre",
+    "backButtonCornerTopLeft": "Øverst til venstre",
+    "backButtonCornerTopRight": "Øverst til højre",
+    "backButtonSmallHelp": "En pil i et hjørne, oven på det, skærmen viser. Den rykker langs kanten, hvis noget, der vises på alle skærme, er i vejen.",
+    "backButtonNoneHelp": "Der vises ingen knap, og der kommer ingen advarsel, før displayet går tilbage.",
+    "backButtonNoneStuck": "Intet på denne skærm fører væk fra den, så væggen viser stadig den lille knap. Tilføj en Displaystyring med skærmknapper, eller vælg, hvornår skærmen skal gå tilbage af sig selv, så forsvinder knappen.",
     "artModeGroup": "Kunsttilstand",
     "artModeToggle": "Kunsttilstand",
     "artModeHint": "Skjuler skærmens moduler og viser kun billedet og dets skilt.",
@@ -1647,6 +1663,18 @@
       "screensaverLabel": "Pauseskærm",
       "screensaverClock": "Svævende ur",
       "screensaverBlank": "Sort (kun dæmpet)",
+      "screensaverScreen": "En af dine skærme",
+      "screensaverScreenLabel": "Skærm der vises",
+      "screensaverScreenPick": "Vælg en skærm",
+      "screensaverGroupOff": "Slukket",
+      "screensaverScreenHelp": "Displayet hviler på denne skærm, når det dæmpes af sig selv, efter et par stille minutter eller på det tidspunkt, du har valgt. Den første berøring vækker det, og det går tilbage til, hvor det var. En skærm med kun billeder fungerer bedst. En slukket skærm vises her og ingen andre steder.",
+      "screensaverScreenSleepsHint": "Det slukker efter {minutes} stille minutter mere. Vil du have skærmen fremme hele dagen, så sæt \"{field}\" til {off} ovenfor.",
+      "screensaverScreenNone": "Der er ikke valgt en skærm endnu, så det svævende ur vises indtil videre.",
+      "screensaverAddPictureScreen": "Tilføj en billedskærm",
+      "screensaverPictureScreenName": "Kunst",
+      "screensaverScreenAdded": "Skærmen {name} er tilføjet og viser malerier. Den er slukket, så den vises kun som pauseskærm. Åbn den i editoren for at vælge andre billeder.",
+      "screensaverScreenGone": "Den valgte skærm er slettet, så det svævende ur vises i stedet.",
+      "screensaverScreenPerDisplay": "Skal et display hvile på en af sine egne skærme, så vælg den på det displays side: {names}.",
       "dimmedSectionHelp": "Pauseskærmen vises kun, når displayet dæmpes af sig selv, efter et par stille minutter eller på det tidspunkt, du har valgt. Skrues lysstyrken ned fra fjernbetjeningen, bliver displayet bare mørkere.",
       "nothingDimsNote": "Intet dæmper dette display af sig selv lige nu, så pauseskærmen vises ikke, før du slår dæmpning til ovenfor.",
       "legend": {
@@ -3012,6 +3040,12 @@
         "subscriptionUnknown": "Kan ikke tjekkes lige nu",
         "signInPaused": "Login udefra er sat på pause til kl. {time}"
       },
+      "away": {
+        "switch": "I er ikke hjemme lige nu, så denne kontakt er låst. Fjernadgang kan kun slås fra eller til derhjemme, på jeres eget Wi-Fi, så den adresse, I bruger, ikke kan lukkes udefra.",
+        "turnOn": "I er ikke hjemme lige nu, så denne knap er låst. Fjernadgang kan kun slås til derhjemme, på jeres eget Wi-Fi.",
+        "cancel": "I er ikke hjemme lige nu, så denne knap er låst. Opsætningen kan kun stoppes derhjemme, på jeres eget Wi-Fi.",
+        "remove": "I er ikke hjemme lige nu, så denne knap er låst. Fjernadgang kan kun fjernes derhjemme, på jeres eget Wi-Fi."
+      },
       "switch": {
         "label": "Fjernadgang",
         "on": "Slå den fra for at lukke jeres adresse et stykke tid, til en ferie derhjemme eller mens I undersøger noget. Jeres adresse bliver bevaret, og intet derhjemme ændres.",
@@ -3040,12 +3074,6 @@
       },
       "unverified": {
         "heading": "Ikke-godkendt plugin",
-      "away": {
-        "switch": "I er ikke hjemme lige nu, så denne kontakt er låst. Fjernadgang kan kun slås fra eller til derhjemme, på jeres eget Wi-Fi, så den adresse, I bruger, ikke kan lukkes udefra.",
-        "turnOn": "I er ikke hjemme lige nu, så denne knap er låst. Fjernadgang kan kun slås til derhjemme, på jeres eget Wi-Fi.",
-        "cancel": "I er ikke hjemme lige nu, så denne knap er låst. Opsætningen kan kun stoppes derhjemme, på jeres eget Wi-Fi.",
-        "remove": "I er ikke hjemme lige nu, så denne knap er låst. Fjernadgang kan kun fjernes derhjemme, på jeres eget Wi-Fi."
-      },
         "message": "Dette plugin er ikke gennemgået af Home Screens-teamet. Installér det på eget ansvar."
       },
       "permissionsHeading": "Hvad dette plugin må",

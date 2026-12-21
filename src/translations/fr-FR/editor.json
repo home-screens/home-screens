@@ -260,6 +260,8 @@
     "copyName": "{name} (copie)",
     "opensOnlyBadge": "À l’ouverture",
     "opensOnlyTooltip": "n’apparaît que lorsqu’on l’ouvre",
+    "screensaverBadge": "Économiseur",
+    "screensaverTooltip": "affiché comme économiseur d’écran",
     "deleteConfirmOpeners": {
       "one": "{names} a un bouton qui ouvre cet écran. Ce bouton disparaît aussi.",
       "other": "{names} ont des boutons qui ouvrent cet écran. Ces boutons disparaissent aussi."
@@ -317,6 +319,8 @@
     "rotationOrphaned": "Rien n’ouvre cet écran, il n’apparaît donc jamais. Donnez à un module d’un autre écran un bouton d’ouverture vers lui, ou faites-le passer à son tour.",
     "switchedOff": "Cet écran est éteint, rien ne l’affiche donc.",
     "switchOn": "Allumer",
+    "switchedOffScreensaver": "Cet écran est éteint, il ne passe donc pas à son tour et aucun bouton ne l’ouvre. Il s’affiche quand même comme économiseur d’écran.",
+    "changeScreensaver": "Changer l’économiseur d’écran",
     "wallStatus": {
       "on": "Dans la rotation du mur en ce moment",
       "notNow": "Pas sur le mur pour l’instant.",
@@ -331,6 +335,18 @@
     "goBackAfterChangedRounded": "{from} changé en {to} : minutes entières ou demi-minutes.",
     "goBackAfterChangedClamped": "{from} changé en {to} minutes, une journée entière.",
     "goBackAfterKept": "Ce n’est pas un nombre de minutes, la valeur reste à {to}.",
+    "backButtonLabel": "Bouton Retour sur le mur",
+    "backButtonBanner": "Barre large",
+    "backButtonSmall": "Petit bouton",
+    "backButtonNone": "Aucun",
+    "backButtonCornerLabel": "Coin",
+    "backButtonCornerBottomLeft": "En bas à gauche",
+    "backButtonCornerBottomRight": "En bas à droite",
+    "backButtonCornerTopLeft": "En haut à gauche",
+    "backButtonCornerTopRight": "En haut à droite",
+    "backButtonSmallHelp": "Une flèche dans un coin, par-dessus ce que l’écran affiche. Elle se décale le long du bord si quelque chose d’affiché sur tous les écrans gêne.",
+    "backButtonNoneHelp": "Aucun bouton n’est affiché, et rien ne prévient avant que l’affichage revienne en arrière.",
+    "backButtonNoneStuck": "Rien sur cet écran ne mène ailleurs, le mur affiche donc quand même le petit bouton. Ajoutez un Contrôle de l’affichage avec des boutons d’écran, ou réglez un délai de retour, et le bouton disparaît.",
     "artModeGroup": "Mode tableau",
     "artModeToggle": "Mode tableau",
     "artModeHint": "Masque les modules de cet écran et n’affiche que l’image et son cartel.",
@@ -1647,6 +1663,18 @@
       "screensaverLabel": "Économiseur d'écran",
       "screensaverClock": "Horloge flottante",
       "screensaverBlank": "Vide (atténuation seule)",
+      "screensaverScreen": "L’un de vos écrans",
+      "screensaverScreenLabel": "Écran à afficher",
+      "screensaverScreenPick": "Choisir un écran",
+      "screensaverGroupOff": "Éteints",
+      "screensaverScreenHelp": "L’affichage reste sur cet écran lorsqu’il s’atténue tout seul, après quelques minutes de calme ou à l’heure d’atténuation que vous avez choisie. Au premier toucher, il se réveille et revient là où il était. Un écran qui ne contient que des images convient le mieux. Un écran éteint apparaît ici et nulle part ailleurs.",
+      "screensaverScreenSleepsHint": "Il s’éteint après {minutes} minutes de calme de plus. Pour garder l’écran affiché toute la journée, réglez « {field} » sur {off} ci-dessus.",
+      "screensaverScreenNone": "Aucun écran choisi pour l’instant, l’horloge flottante s’affiche donc en attendant.",
+      "screensaverAddPictureScreen": "Ajouter un écran d’images",
+      "screensaverPictureScreenName": "Tableaux",
+      "screensaverScreenAdded": "Écran {name} ajouté, avec des tableaux. Il est éteint, il n’apparaît donc que comme économiseur d’écran. Ouvrez-le dans l’éditeur pour choisir d’autres images.",
+      "screensaverScreenGone": "L’écran choisi a été supprimé, l’horloge flottante s’affiche donc à la place.",
+      "screensaverScreenPerDisplay": "Pour utiliser l’un des écrans propres à un affichage, choisissez-le sur la page de cet affichage : {names}.",
       "dimmedSectionHelp": "L'économiseur d'écran n'apparaît que lorsque l'affichage s'atténue tout seul, après quelques minutes de calme ou à l'heure d'atténuation que vous avez choisie. Baisser la luminosité depuis la télécommande ne fait qu'assombrir l'affichage.",
       "nothingDimsNote": "Cet affichage ne s'atténue pas tout seul pour le moment, donc l'économiseur d'écran n'apparaîtra pas tant que vous n'aurez pas activé l'atténuation ci-dessus.",
       "legend": {
@@ -3012,6 +3040,12 @@
         "subscriptionUnknown": "Vérification impossible pour le moment",
         "signInPaused": "Connexion depuis l’extérieur en pause jusqu’à {time}"
       },
+      "away": {
+        "switch": "Vous n’êtes pas à la maison en ce moment, donc cet interrupteur est verrouillé. L’accès à distance ne peut être désactivé ou activé qu’à la maison, sur votre propre Wi-Fi, pour que l’adresse que vous utilisez ne puisse pas être fermée de l’extérieur.",
+        "turnOn": "Vous n’êtes pas à la maison en ce moment, donc ce bouton est verrouillé. L’accès à distance ne peut être activé qu’à la maison, sur votre propre Wi-Fi.",
+        "cancel": "Vous n’êtes pas à la maison en ce moment, donc ce bouton est verrouillé. La mise en place ne peut être arrêtée qu’à la maison, sur votre propre Wi-Fi.",
+        "remove": "Vous n’êtes pas à la maison en ce moment, donc ce bouton est verrouillé. L’accès à distance ne peut être retiré qu’à la maison, sur votre propre Wi-Fi."
+      },
       "switch": {
         "label": "Accès à distance",
         "on": "Désactivez-le pour fermer votre adresse un moment, pour des vacances à la maison ou le temps de vérifier quelque chose. Votre adresse est conservée et rien ne change à la maison.",
@@ -3040,12 +3074,6 @@
       },
       "unverified": {
         "heading": "Plugin non vérifié",
-      "away": {
-        "switch": "Vous n’êtes pas à la maison en ce moment, donc cet interrupteur est verrouillé. L’accès à distance ne peut être désactivé ou activé qu’à la maison, sur votre propre Wi-Fi, pour que l’adresse que vous utilisez ne puisse pas être fermée de l’extérieur.",
-        "turnOn": "Vous n’êtes pas à la maison en ce moment, donc ce bouton est verrouillé. L’accès à distance ne peut être activé qu’à la maison, sur votre propre Wi-Fi.",
-        "cancel": "Vous n’êtes pas à la maison en ce moment, donc ce bouton est verrouillé. La mise en place ne peut être arrêtée qu’à la maison, sur votre propre Wi-Fi.",
-        "remove": "Vous n’êtes pas à la maison en ce moment, donc ce bouton est verrouillé. L’accès à distance ne peut être retiré qu’à la maison, sur votre propre Wi-Fi."
-      },
         "message": "Ce plugin n'a pas été examiné par l'équipe Home Screens. À installer à votre discrétion."
       },
       "permissionsHeading": "Ce que ce plugin peut faire",

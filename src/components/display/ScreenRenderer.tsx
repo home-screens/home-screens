@@ -4,7 +4,7 @@ import { useMemo, useEffect } from 'react';
 import type { Screen, ModuleInstance } from '@/types/config';
 import type { DisplayDescriptor } from '@/lib/display-filter';
 import OpenedScreenBackChip from './OpenedScreenBackChip';
-import { CHIP_CLEAR_PX, type BackChipPlace } from '@/lib/back-chip-place';
+import { BACK_CHIP_HOME, backChipClearPx, type BackChipPlace } from '@/lib/back-chip-place';
 import { toDisplaySource, type SharedDisplayData } from '@/lib/module-props';
 import ModuleMount from './ModuleMount';
 import { passesModuleGates, collectConditionSourceKeys, type ScheduleClock } from '@/lib/schedule';
@@ -67,8 +67,12 @@ interface ScreenRendererProps {
    * the wall. `hidden` while an overlay holds the display.
    */
   openedBack?: { name: string | null; onBack: () => void; hidden: boolean; goesBackAt: number | null };
-  /** Where the back chip sits clear of the modules shown on every screen (`backChipPlace`). */
-  backChipPlace?: BackChipPlace;
+  /**
+   * Where the back chip sits clear of the modules shown on every screen, and
+   * which look it has (`backChipPlace`). Null draws no chip: the screen asked
+   * for none and has another way out.
+   */
+  backChipPlace?: BackChipPlace | null;
 }
 
 export default function ScreenRenderer(props: ScreenRendererProps) {
@@ -81,6 +85,8 @@ export default function ScreenRenderer(props: ScreenRendererProps) {
 
 function ScreenRendererInner({ screen, settings, rotatingBackground, sharedData, displayW, displayH, scale, availableDisplays = [], displayId, openedBack, backChipPlace }: ScreenRendererProps) {
   const { overrideBackground } = usePageBackground();
+  // Not told: the wide bar in its usual place. Null: no chip at all.
+  const backPlace = backChipPlace === undefined ? BACK_CHIP_HOME : backChipPlace;
 
   // Minute-resolution wall clock for module scheduling. The zone is the one
   // the host settings hand plugins too, so the hour and the zone named in the
@@ -176,7 +182,7 @@ function ScreenRendererInner({ screen, settings, rotatingBackground, sharedData,
         // While the back chip is drawn, a module that reaches the frame's
         // bottom gives up the strip the chip sits on, so a full-screen book
         // ends above the chip instead of under it.
-        const clearBottom = openedBack ? displayH - CHIP_CLEAR_PX - (backChipPlace?.lift ?? 0) : displayH;
+        const clearBottom = openedBack ? displayH - backChipClearPx(backPlace) : displayH;
         const height = mod.position.y + mod.size.h > clearBottom
           ? Math.max(0, clearBottom - mod.position.y)
           : mod.size.h;
@@ -196,7 +202,7 @@ function ScreenRendererInner({ screen, settings, rotatingBackground, sharedData,
           />
         );
       })}
-      {openedBack && (
+      {openedBack && backPlace && (
         // The strip stays while an overlay is up (no black band under a
         // recipe card); only the chip steps aside.
         <OpenedScreenBackChip
@@ -206,7 +212,7 @@ function ScreenRendererInner({ screen, settings, rotatingBackground, sharedData,
           onBack={openedBack.onBack}
           chipHidden={openedBack.hidden}
           goesBackAt={openedBack.goesBackAt}
-          place={backChipPlace}
+          place={backPlace}
         />
       )}
     </div>

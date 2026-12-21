@@ -212,6 +212,88 @@ test('a clock screensaver renders during a dim window', async ({ page, request }
   await expect(screensaver).toHaveText(/\d{1,2}:\d{2}/, { timeout: 5_000 });
 });
 
+test('a screen picked as the screensaver shows while dimmed, and the first touch goes back', async ({ page, request }) => {
+  await putConfig(request, baseConfig({
+    screens: [
+      makeScreen('home', 'Home', [textModule('HOME PAGE')]),
+      // Switched off: it takes no turn and shows only as the screensaver.
+      makeScreen('rest', 'Rest', [textModule('RESTING PAGE')], { enabled: false }),
+    ],
+    settings: {
+      sleep: sleepSettings({ dimSchedule: windowAround(-120, 120) }),
+      screensaver: { mode: 'screen', screenId: 'rest' },
+    },
+  }));
+  await page.clock.install();
+  // Parked before the page loads, as in the flick test above.
+  await page.mouse.move(540, 960);
+  await page.goto('/display');
+
+  // The dim window covers now, so the display may come up already resting.
+  await page.clock.runFor(31_000);
+  await expect(page.getByText('RESTING PAGE')).toBeVisible({ timeout: 5_000 });
+  await expect(page.getByText('HOME PAGE')).toBeHidden();
+  // Dimmed to the set level over the screen, with no drifting clock.
+  await expect
+    .poll(() => overlayOpacity(page), { timeout: 5_000, intervals: [100] })
+    .toBeGreaterThan(0.5);
+  await expect(page.locator('div[style*="z-index: 9997"] div[style*="z-index: 9998"]')).toHaveCount(0);
+  await expect(page.getByTestId('pagination-dots')).toBeHidden();
+
+  // The touch wakes the display, and the wake hold keeps it up.
+  await page.mouse.down();
+  await page.mouse.up();
+  await expect(page.getByText('HOME PAGE')).toBeVisible({ timeout: 5_000 });
+  await expect(page.getByText('RESTING PAGE')).toBeHidden();
+});
+
+test('each display rests on the screen its own settings name', async ({ page, request }) => {
+  await putConfig(request, baseConfig({
+    displays: [
+      { id: 'main', name: 'Main', screens: [makeScreen('m1', 'M1', [textModule('MAIN PAGE')])] },
+      {
+        id: 'kitchen',
+        name: 'Kitchen',
+        screens: [
+          makeScreen('k1', 'K1', [textModule('KITCHEN PAGE')]),
+          makeScreen('k2', 'K2', [textModule('KITCHEN REST')], { enabled: false }),
+        ],
+        settings: {
+          sleep: sleepSettings({ dimSchedule: windowAround(-120, 120) }),
+          screensaver: { mode: 'screen', screenId: 'k2' },
+        },
+      },
+    ],
+  }));
+  await page.clock.install();
+  await page.mouse.move(540, 960);
+  await page.goto('/display/kitchen');
+  await page.clock.runFor(31_000);
+  await expect(page.getByText('KITCHEN REST')).toBeVisible({ timeout: 5_000 });
+  await expect(page.getByText('KITCHEN PAGE')).toBeHidden();
+
+  await page.mouse.down();
+  await page.mouse.up();
+  await expect(page.getByText('KITCHEN PAGE')).toBeVisible({ timeout: 5_000 });
+});
+
+test('a screensaver screen that was deleted falls back to the clock', async ({ page, request }) => {
+  await putConfig(request, baseConfig({
+    screens: [makeScreen('home', 'Home', [textModule('HOME PAGE')])],
+    settings: {
+      sleep: sleepSettings({ dimSchedule: windowAround(-120, 120) }),
+      screensaver: { mode: 'screen', screenId: 'gone' },
+    },
+  }));
+  await page.clock.install();
+  await page.goto('/display');
+  await expect(page.getByText('HOME PAGE')).toBeVisible();
+  await page.clock.runFor(31_000);
+  const screensaver = page.locator('div[style*="z-index: 9997"] div[style*="z-index: 9998"]');
+  await expect(screensaver).toHaveText(/\d{1,2}:\d{2}/, { timeout: 5_000 });
+  await expect(page.getByText('HOME PAGE')).toBeVisible();
+});
+
 test('the offline indicator appears when the network drops and clears when it returns', async ({ page, request }) => {
   await putConfig(request, baseConfig({
     screens: [makeScreen('s', 'S', [textModule('AWAKE CONTENT')])],

@@ -28,6 +28,7 @@ import { useTranslate, type TranslateFn } from '@/i18n';
 import SettingsTabBar from './shared/SettingsTabBar';
 import FieldHint from '@/components/ui/FieldHint';
 import { isOneWallHome } from '@/lib/one-wall-home';
+import { useEditorStore } from '@/stores/editor-store';
 
 /**
  * The Screen page's tab set, mirroring AutomationSection's URL-driven
@@ -228,7 +229,21 @@ export default function ScreenSection({
             {t('settings.defaultSleepPage.description')}
           </FieldHint>
           <div className="rounded-lg border border-hs-border bg-hs-panel/40 p-4">
-            <SleepFormFields values={sleepValues} onChange={onSleepChange} />
+            <SleepFormFields
+              values={sleepValues}
+              onChange={onSleepChange}
+              // A home with one display picks its screensaver screen here;
+              // with several, each display's own page offers its screens.
+              screensaverScreens={isMultiDisplay ? undefined : config.screens}
+              displayNames={isMultiDisplay ? (config.displays ?? []).map((d) => d.name) : undefined}
+              onAddPictureScreen={isMultiDisplay ? undefined : () => {
+                const name = t('settings.sleepFormFields.screensaverPictureScreenName');
+                const id = useEditorStore.getState().addPictureScreen(null, name);
+                if (!id) return null;
+                onSleepChange({ screensaverMode: 'screen', screensaverScreenId: id });
+                return name;
+              }}
+            />
           </div>
         </div>
       )}

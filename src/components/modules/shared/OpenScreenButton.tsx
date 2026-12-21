@@ -288,6 +288,10 @@ function OpenScreenCard({ screenId, name, unavailable, markSize, inset, radius, 
       style={{
         position: 'absolute',
         top: 0, right: 0, bottom: 0, left: 0,
+        // An older browser does not stretch a button between its left and
+        // right sides: without a width it is nothing wide and no tap lands.
+        width: '100%',
+        height: '100%',
         borderRadius: radius,
         border: 0,
         padding: 0,

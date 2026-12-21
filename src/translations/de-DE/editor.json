@@ -260,6 +260,8 @@
     "copyName": "{name} Kopie",
     "opensOnlyBadge": "Beim Öffnen",
     "opensOnlyTooltip": "erscheint nur, wenn er geöffnet wird",
+    "screensaverBadge": "Bildschirmschoner",
+    "screensaverTooltip": "erscheint als Bildschirmschoner",
     "deleteConfirmOpeners": {
       "one": "{names} hat einen Knopf, der diesen Bildschirm öffnet. Der Knopf verschwindet auch.",
       "other": "{names} haben Knöpfe, die diesen Bildschirm öffnen. Die Knöpfe verschwinden auch."
@@ -317,6 +319,8 @@
     "rotationOrphaned": "Nichts öffnet diesen Bildschirm, also erscheint er nie. Gib einem Modul auf einem anderen Bildschirm einen Öffnen-Knopf dafür, oder lass ihn mit den anderen an die Reihe kommen.",
     "switchedOff": "Dieser Bildschirm ist ausgeschaltet, also zeigt ihn nichts.",
     "switchOn": "Einschalten",
+    "switchedOffScreensaver": "Dieser Bildschirm ist ausgeschaltet, also kommt er nicht an die Reihe und kein Knopf öffnet ihn. Als Bildschirmschoner erscheint er weiterhin.",
+    "changeScreensaver": "Bildschirmschoner ändern",
     "wallStatus": {
       "on": "Läuft jetzt im Wechsel an der Wand",
       "notNow": "Gerade nicht an der Wand.",
@@ -331,6 +335,18 @@
     "goBackAfterChangedRounded": "{from} zu {to} geändert: ganze oder halbe Minuten.",
     "goBackAfterChangedClamped": "{from} zu {to} Minuten geändert, ein ganzer Tag.",
     "goBackAfterKept": "Das ist keine Zahl an Minuten, also bleibt es bei {to}.",
+    "backButtonLabel": "Zurück-Knopf an der Wand",
+    "backButtonBanner": "Breite Leiste",
+    "backButtonSmall": "Kleiner Knopf",
+    "backButtonNone": "Keiner",
+    "backButtonCornerLabel": "Ecke",
+    "backButtonCornerBottomLeft": "Unten links",
+    "backButtonCornerBottomRight": "Unten rechts",
+    "backButtonCornerTopLeft": "Oben links",
+    "backButtonCornerTopRight": "Oben rechts",
+    "backButtonSmallHelp": "Ein Pfeil in einer Ecke, über dem, was der Bildschirm zeigt. Er rückt am Rand entlang, wenn etwas im Weg ist, das auf jedem Bildschirm erscheint.",
+    "backButtonNoneHelp": "Es wird kein Knopf gezeigt, und es gibt keine Vorwarnung, bevor das Display zurückgeht.",
+    "backButtonNoneStuck": "Nichts auf diesem Bildschirm führt von ihm weg, also zeigt die Wand weiter den kleinen Knopf. Füge eine Anzeigesteuerung mit Bildschirm-Knöpfen hinzu oder stelle eine Zeit fürs Zurückgehen ein, dann verschwindet der Knopf.",
     "artModeGroup": "Kunstmodus",
     "artModeToggle": "Kunstmodus",
     "artModeHint": "Blendet die Module dieses Bildschirms aus und zeigt nur das Bild und sein Schild.",
@@ -1647,6 +1663,18 @@
       "screensaverLabel": "Bildschirmschoner",
       "screensaverClock": "Treibende Uhr",
       "screensaverBlank": "Schwarz (nur dimmen)",
+      "screensaverScreen": "Einer deiner Bildschirme",
+      "screensaverScreenLabel": "Bildschirm, der erscheint",
+      "screensaverScreenPick": "Bildschirm wählen",
+      "screensaverGroupOff": "Ausgeschaltet",
+      "screensaverScreenHelp": "Das Display zeigt diesen Bildschirm, wenn es sich von selbst dimmt, nach ein paar Minuten Ruhe oder zur eingestellten Zeit. Die erste Berührung weckt es und bringt es dorthin zurück, wo es war. Am besten eignet sich ein Bildschirm nur mit Bildern. Ein ausgeschalteter Bildschirm erscheint hier und sonst nirgends.",
+      "screensaverScreenSleepsHint": "Es schaltet sich nach {minutes} weiteren ruhigen Minuten aus. Soll der Bildschirm den ganzen Tag bleiben, stelle oben „{field}“ auf {off}.",
+      "screensaverScreenNone": "Noch kein Bildschirm gewählt, deshalb erscheint vorerst die treibende Uhr.",
+      "screensaverAddPictureScreen": "Bilder-Bildschirm hinzufügen",
+      "screensaverPictureScreenName": "Kunst",
+      "screensaverScreenAdded": "Bildschirm „{name}“ mit Gemälden hinzugefügt. Er ist ausgeschaltet und erscheint deshalb nur als Bildschirmschoner. Öffne ihn im Editor, um andere Bilder zu wählen.",
+      "screensaverScreenGone": "Der gewählte Bildschirm wurde gelöscht, deshalb erscheint stattdessen die treibende Uhr.",
+      "screensaverScreenPerDisplay": "Soll ein Display einen seiner eigenen Bildschirme als Bildschirmschoner zeigen, wähle ihn auf der Seite dieses Displays: {names}.",
       "dimmedSectionHelp": "Der Bildschirmschoner erscheint nur, wenn sich das Display von selbst dimmt, nach ein paar Minuten Ruhe oder zur eingestellten Zeit. Drehst du die Helligkeit über die Fernbedienung herunter, wird das Display nur dunkler.",
       "nothingDimsNote": "Dieses Display dimmt sich im Moment nicht von selbst, deshalb erscheint der Bildschirmschoner erst, wenn du oben das Dimmen einschaltest.",
       "legend": {
@@ -3012,6 +3040,12 @@
         "subscriptionUnknown": "Lässt sich gerade nicht prüfen",
         "signInPaused": "Anmelden von außen pausiert bis {time}"
       },
+      "away": {
+        "switch": "Du bist gerade nicht zu Hause, deshalb ist dieser Schalter gesperrt. Der Fernzugriff lässt sich nur zu Hause aus- oder einschalten, im eigenen WLAN, damit die Adresse, die du gerade benutzt, nicht von außen geschlossen werden kann.",
+        "turnOn": "Du bist gerade nicht zu Hause, deshalb ist diese Schaltfläche gesperrt. Der Fernzugriff lässt sich nur zu Hause einschalten, im eigenen WLAN.",
+        "cancel": "Du bist gerade nicht zu Hause, deshalb ist diese Schaltfläche gesperrt. Das Einrichten lässt sich nur zu Hause abbrechen, im eigenen WLAN.",
+        "remove": "Du bist gerade nicht zu Hause, deshalb ist diese Schaltfläche gesperrt. Der Fernzugriff lässt sich nur zu Hause entfernen, im eigenen WLAN."
+      },
       "switch": {
         "label": "Fernzugriff",
         "on": "Schalte ihn aus, um eure Adresse eine Weile zu schließen, etwa für Ferien zu Hause oder während du etwas nachprüfst. Eure Adresse bleibt erhalten, und zu Hause ändert sich nichts.",
@@ -3040,12 +3074,6 @@
       },
       "unverified": {
         "heading": "Nicht verifiziertes Plugin",
-      "away": {
-        "switch": "Du bist gerade nicht zu Hause, deshalb ist dieser Schalter gesperrt. Der Fernzugriff lässt sich nur zu Hause aus- oder einschalten, im eigenen WLAN, damit die Adresse, die du gerade benutzt, nicht von außen geschlossen werden kann.",
-        "turnOn": "Du bist gerade nicht zu Hause, deshalb ist diese Schaltfläche gesperrt. Der Fernzugriff lässt sich nur zu Hause einschalten, im eigenen WLAN.",
-        "cancel": "Du bist gerade nicht zu Hause, deshalb ist diese Schaltfläche gesperrt. Das Einrichten lässt sich nur zu Hause abbrechen, im eigenen WLAN.",
-        "remove": "Du bist gerade nicht zu Hause, deshalb ist diese Schaltfläche gesperrt. Der Fernzugriff lässt sich nur zu Hause entfernen, im eigenen WLAN."
-      },
         "message": "Dieses Plugin wurde nicht vom Home-Screens-Team geprüft. Installation auf eigenes Risiko."
       },
       "permissionsHeading": "Was dieses Plugin darf",

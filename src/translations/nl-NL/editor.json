@@ -260,6 +260,8 @@
     "copyName": "{name} kopie",
     "opensOnlyBadge": "Bij openen",
     "opensOnlyTooltip": "verschijnt alleen wanneer geopend",
+    "screensaverBadge": "Screensaver",
+    "screensaverTooltip": "verschijnt als screensaver",
     "deleteConfirmOpeners": {
       "one": "{names} heeft een knop die dit scherm opent. Die knop verdwijnt ook.",
       "other": "{names} hebben knoppen die dit scherm openen. Die knoppen verdwijnen ook."
@@ -317,6 +319,8 @@
     "rotationOrphaned": "Niets opent dit scherm, dus het verschijnt nooit. Geef een module op een ander scherm een open-knop ernaartoe, of laat het aan de beurt komen met de andere.",
     "switchedOff": "Dit scherm staat uit, dus niets toont het.",
     "switchOn": "Aanzetten",
+    "switchedOffScreensaver": "Dit scherm staat uit, dus het komt niet aan de beurt en geen knop opent het. Het verschijnt nog wel als screensaver.",
+    "changeScreensaver": "Screensaver wijzigen",
     "wallStatus": {
       "on": "Draait nu mee op de muur",
       "notNow": "Nu niet op de muur.",
@@ -331,6 +335,18 @@
     "goBackAfterChangedRounded": "{from} gewijzigd in {to}: hele of halve minuten.",
     "goBackAfterChangedClamped": "{from} gewijzigd in {to} minuten, een hele dag.",
     "goBackAfterKept": "Dat is geen aantal minuten, dus het blijft {to}.",
+    "backButtonLabel": "Terugknop op de muur",
+    "backButtonBanner": "Brede balk",
+    "backButtonSmall": "Kleine knop",
+    "backButtonNone": "Geen",
+    "backButtonCornerLabel": "Hoek",
+    "backButtonCornerBottomLeft": "Linksonder",
+    "backButtonCornerBottomRight": "Rechtsonder",
+    "backButtonCornerTopLeft": "Linksboven",
+    "backButtonCornerTopRight": "Rechtsboven",
+    "backButtonSmallHelp": "Een pijl in een hoek, over wat het scherm toont. Hij schuift langs de rand als iets dat op elk scherm staat in de weg zit.",
+    "backButtonNoneHelp": "Er wordt geen knop getoond, en niets waarschuwt voordat het display teruggaat.",
+    "backButtonNoneStuck": "Niets op dit scherm leidt ervan weg, dus de muur toont nog steeds de kleine knop. Voeg een Displaybediening met schermknoppen toe, of stel een tijd in om terug te gaan, en de knop verdwijnt.",
     "artModeGroup": "Kunstmodus",
     "artModeToggle": "Kunstmodus",
     "artModeHint": "Verbergt de modules van dit scherm en toont alleen de afbeelding en het bordje.",
@@ -1647,6 +1663,18 @@
       "screensaverLabel": "Screensaver",
       "screensaverClock": "Bewegende klok",
       "screensaverBlank": "Leeg (alleen dimmen)",
+      "screensaverScreen": "Een van je schermen",
+      "screensaverScreenLabel": "Scherm dat verschijnt",
+      "screensaverScreenPick": "Kies een scherm",
+      "screensaverGroupOff": "Uitgeschakeld",
+      "screensaverScreenHelp": "Het display rust op dit scherm als het vanzelf dimt, na een paar rustige minuten of op de tijd die je voor het dimmen hebt ingesteld. De eerste aanraking wekt het, en dan gaat het terug naar waar het was. Een scherm met alleen afbeeldingen werkt het best. Een uitgeschakeld scherm verschijnt hier en nergens anders.",
+      "screensaverScreenSleepsHint": "Het gaat uit na nog {minutes} rustige minuten. Wil je het scherm de hele dag laten staan, zet dan hierboven '{field}' op {off}.",
+      "screensaverScreenNone": "Nog geen scherm gekozen, dus voorlopig verschijnt de bewegende klok.",
+      "screensaverAddPictureScreen": "Afbeeldingenscherm toevoegen",
+      "screensaverPictureScreenName": "Kunst",
+      "screensaverScreenAdded": "Scherm {name} toegevoegd, met schilderijen. Het staat uit, dus het verschijnt alleen als screensaver. Open het in de editor om andere afbeeldingen te kiezen.",
+      "screensaverScreenGone": "Het gekozen scherm is verwijderd, dus in plaats daarvan verschijnt de bewegende klok.",
+      "screensaverScreenPerDisplay": "Wil je een display op een van zijn eigen schermen laten rusten, kies dat scherm dan op de pagina van dat display: {names}.",
       "dimmedSectionHelp": "De screensaver verschijnt alleen als het display vanzelf dimt, na een paar rustige minuten of op de tijd die je voor het dimmen hebt ingesteld. Zet je de helderheid lager via de afstandsbediening, dan wordt het beeld alleen donkerder.",
       "nothingDimsNote": "Dit display dimt op dit moment niet vanzelf, dus de screensaver verschijnt pas als je hierboven dimmen aanzet.",
       "legend": {
@@ -3012,6 +3040,12 @@
         "subscriptionUnknown": "Kan nu niet worden nagekeken",
         "signInPaused": "Inloggen van buitenaf is gepauzeerd tot {time}"
       },
+      "away": {
+        "switch": "Je bent nu niet thuis, dus deze schakelaar is vergrendeld. Toegang op afstand kan alleen thuis worden uit- of aangezet, op je eigen wifi, zodat het adres dat je nu gebruikt niet van buitenaf kan worden gesloten.",
+        "turnOn": "Je bent nu niet thuis, dus deze knop is vergrendeld. Toegang op afstand kan alleen thuis worden aangezet, op je eigen wifi.",
+        "cancel": "Je bent nu niet thuis, dus deze knop is vergrendeld. Het instellen kan alleen thuis worden gestopt, op je eigen wifi.",
+        "remove": "Je bent nu niet thuis, dus deze knop is vergrendeld. Toegang op afstand kan alleen thuis worden verwijderd, op je eigen wifi."
+      },
       "switch": {
         "label": "Toegang op afstand",
         "on": "Zet het uit om je adres een tijdje te sluiten, voor een vakantie thuis of terwijl je iets uitzoekt. Je adres blijft bewaard en thuis verandert er niets.",
@@ -3040,12 +3074,6 @@
       },
       "unverified": {
         "heading": "Niet-geverifieerde plugin",
-      "away": {
-        "switch": "Je bent nu niet thuis, dus deze schakelaar is vergrendeld. Toegang op afstand kan alleen thuis worden uit- of aangezet, op je eigen wifi, zodat het adres dat je nu gebruikt niet van buitenaf kan worden gesloten.",
-        "turnOn": "Je bent nu niet thuis, dus deze knop is vergrendeld. Toegang op afstand kan alleen thuis worden aangezet, op je eigen wifi.",
-        "cancel": "Je bent nu niet thuis, dus deze knop is vergrendeld. Het instellen kan alleen thuis worden gestopt, op je eigen wifi.",
-        "remove": "Je bent nu niet thuis, dus deze knop is vergrendeld. Toegang op afstand kan alleen thuis worden verwijderd, op je eigen wifi."
-      },
         "message": "Deze plugin is niet beoordeeld door het Home Screens-team. Installeer op eigen risico."
       },
       "permissionsHeading": "Wat deze plugin mag",

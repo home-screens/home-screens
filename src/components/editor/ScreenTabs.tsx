@@ -26,6 +26,7 @@ import { useEscapeKey } from '@/hooks/useEscapeKey';
 import { buildScreenDeleteConfirm } from '@/lib/delete-confirmations';
 import DeletedScreenToast from './DeletedScreenToast';
 import { openerNames as namesOfOpeners, openersOf, screenHasOpener } from '@/lib/on-demand-screen';
+import { isScreensaverScreen, screensaverOfDisplay } from '@/lib/screensaver-screen';
 import { resolveModuleLabel } from '@/lib/module-registry';
 import type { LayoutExport } from '@/types/layout-export';
 import LayoutExportModal from './LayoutExportModal';
@@ -41,6 +42,8 @@ export default function ScreenTabs() {
   const t = useTranslate('editor');
   const tCore = useTranslate('core');
   const { config, selectedDisplayId, selectedScreenId, selectScreen, addScreen, removeScreen, duplicateScreen, reorderScreens, updateScreen } = useEditorStore();
+  // The screen this display rests on while dimmed gets a mark on its tab.
+  const screensaver = config ? screensaverOfDisplay(config, selectedDisplayId) : undefined;
   const displayRules = (selectedDisplayId ? config?.displays?.find((d) => d.id === selectedDisplayId)?.rules : undefined) ?? config?.rules;
   // The screen just deleted, for the toast that offers Undo.
   const [deleted, setDeleted] = useState<{ name: string; history: readonly unknown[] } | null>(null);
@@ -147,6 +150,7 @@ export default function ScreenTabs() {
                     isEditing={editingId === screen.id}
                     editValue={editValue}
                     orphaned={!screenHasOpener(screens, displayRules, screen.id)}
+                    isScreensaver={isScreensaverScreen(screensaver, screen.id)}
                     onSelect={() => selectScreen(screen.id)}
                     onStartEditing={() => beginEditing(screen.id, screen.name)}
                     onEditChange={setEditValue}

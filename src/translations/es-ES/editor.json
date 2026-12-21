@@ -260,6 +260,8 @@
     "copyName": "{name} (copia)",
     "opensOnlyBadge": "Al abrirse",
     "opensOnlyTooltip": "solo aparece cuando se abre",
+    "screensaverBadge": "Salvapantallas",
+    "screensaverTooltip": "aparece como salvapantallas",
     "deleteConfirmOpeners": {
       "one": "{names} tiene un botón que abre esta pantalla. Ese botón también se va.",
       "other": "{names} tienen botones que abren esta pantalla. Esos botones también se van."
@@ -317,6 +319,8 @@
     "rotationOrphaned": "Nada abre esta pantalla, así que nunca aparece. Da a un módulo de otra pantalla un botón de abrir hacia ella, o haz que se turne con las demás.",
     "switchedOff": "Esta pantalla está apagada, así que nada la muestra.",
     "switchOn": "Encender",
+    "switchedOffScreensaver": "Esta pantalla está apagada, así que no tiene turno y ningún botón la abre. Sigue apareciendo como salvapantallas.",
+    "changeScreensaver": "Cambiar el salvapantallas",
     "wallStatus": {
       "on": "Ahora está en la rotación del monitor",
       "notNow": "Ahora mismo no está en el monitor.",
@@ -331,6 +335,18 @@
     "goBackAfterChangedRounded": "{from} cambiado a {to}: minutos enteros o medios.",
     "goBackAfterChangedClamped": "{from} cambiado a {to} minutos, un día entero.",
     "goBackAfterKept": "Eso no es un número de minutos, así que se queda en {to}.",
+    "backButtonLabel": "Botón de volver en el monitor",
+    "backButtonBanner": "Barra ancha",
+    "backButtonSmall": "Botón pequeño",
+    "backButtonNone": "Ninguno",
+    "backButtonCornerLabel": "Esquina",
+    "backButtonCornerBottomLeft": "Abajo a la izquierda",
+    "backButtonCornerBottomRight": "Abajo a la derecha",
+    "backButtonCornerTopLeft": "Arriba a la izquierda",
+    "backButtonCornerTopRight": "Arriba a la derecha",
+    "backButtonSmallHelp": "Una flecha en una esquina, sobre lo que muestra la pantalla. Se mueve por el borde si algo que aparece en todas las pantallas está en medio.",
+    "backButtonNoneHelp": "No se dibuja ningún botón y nada avisa antes de que el display vuelva atrás.",
+    "backButtonNoneStuck": "Nada en esta pantalla lleva a otra, así que el monitor sigue mostrando el botón pequeño. Añade un Control del display con botones de pantalla, o fija un tiempo para volver, y el botón desaparece.",
     "artModeGroup": "Modo arte",
     "artModeToggle": "Modo arte",
     "artModeHint": "Oculta los módulos de esta pantalla y muestra solo la imagen y su cartela.",
@@ -1659,6 +1675,18 @@
       "screensaverLabel": "Salvapantallas",
       "screensaverClock": "Reloj a la deriva",
       "screensaverBlank": "En negro (solo atenuar)",
+      "screensaverScreen": "Una de tus pantallas",
+      "screensaverScreenLabel": "Pantalla que se muestra",
+      "screensaverScreenPick": "Elige una pantalla",
+      "screensaverGroupOff": "Apagadas",
+      "screensaverScreenHelp": "El display descansa en esta pantalla cuando se atenúa solo, tras unos minutos sin uso o a la hora que hayas fijado. El primer toque lo despierta y vuelve a donde estaba. Lo mejor es una pantalla solo con imágenes. Una pantalla apagada aparece aquí y en ningún otro sitio.",
+      "screensaverScreenSleepsHint": "Se apaga tras {minutes} minutos más sin uso. Para dejar la pantalla puesta todo el día, pon «{field}» en {off} arriba.",
+      "screensaverScreenNone": "Aún no has elegido pantalla, así que por ahora aparece el reloj a la deriva.",
+      "screensaverAddPictureScreen": "Añadir una pantalla de imágenes",
+      "screensaverPictureScreenName": "Arte",
+      "screensaverScreenAdded": "Se ha añadido la pantalla {name}, con pinturas. Está apagada, así que solo aparece como salvapantallas. Ábrela en el editor para elegir otras imágenes.",
+      "screensaverScreenGone": "La pantalla elegida se ha eliminado, así que aparece el reloj a la deriva en su lugar.",
+      "screensaverScreenPerDisplay": "Para descansar en una de las pantallas de un display, elígela en la página de ese display: {names}.",
       "dimmedSectionHelp": "El salvapantallas aparece únicamente cuando el display se atenúa solo, tras unos minutos sin uso o a la hora que hayas fijado. Si bajas el brillo desde el mando, se oscurece sin salvapantallas.",
       "nothingDimsNote": "Ahora mismo este display no se atenúa solo, así que el salvapantallas no aparecerá hasta que actives la atenuación arriba.",
       "legend": {
@@ -3024,6 +3052,12 @@
         "subscriptionUnknown": "Ahora no se puede comprobar",
         "signInPaused": "Iniciar sesión desde fuera está en pausa hasta las {time}"
       },
+      "away": {
+        "switch": "Ahora mismo no estás en casa, así que este interruptor está bloqueado. El acceso remoto solo se puede desactivar o activar en casa, con tu propia Wi-Fi, para que la dirección que estás usando no se pueda cerrar desde fuera.",
+        "turnOn": "Ahora mismo no estás en casa, así que este botón está bloqueado. El acceso remoto solo se puede activar en casa, con tu propia Wi-Fi.",
+        "cancel": "Ahora mismo no estás en casa, así que este botón está bloqueado. La configuración solo se puede detener en casa, con tu propia Wi-Fi.",
+        "remove": "Ahora mismo no estás en casa, así que este botón está bloqueado. El acceso remoto solo se puede quitar en casa, con tu propia Wi-Fi."
+      },
       "switch": {
         "label": "Acceso remoto",
         "on": "Desactívalo para cerrar tu dirección un tiempo, por unas vacaciones en casa o mientras revisas algo. Tu dirección se conserva y en casa no cambia nada.",
@@ -3052,12 +3086,6 @@
       },
       "unverified": {
         "heading": "Plugin no verificado",
-      "away": {
-        "switch": "Ahora mismo no estás en casa, así que este interruptor está bloqueado. El acceso remoto solo se puede desactivar o activar en casa, con tu propia Wi-Fi, para que la dirección que estás usando no se pueda cerrar desde fuera.",
-        "turnOn": "Ahora mismo no estás en casa, así que este botón está bloqueado. El acceso remoto solo se puede activar en casa, con tu propia Wi-Fi.",
-        "cancel": "Ahora mismo no estás en casa, así que este botón está bloqueado. La configuración solo se puede detener en casa, con tu propia Wi-Fi.",
-        "remove": "Ahora mismo no estás en casa, así que este botón está bloqueado. El acceso remoto solo se puede quitar en casa, con tu propia Wi-Fi."
-      },
         "message": "Este plugin no ha sido revisado por el equipo de Home Screens. Instálalo bajo tu responsabilidad."
       },
       "permissionsHeading": "Lo que este plugin puede hacer",

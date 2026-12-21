@@ -33,6 +33,7 @@ import { openButtonHidden } from '@/components/modules/shared/OpenScreenButton';
 import { PANEL_SECTION_OPEN_BUTTON, PANEL_SECTION_SCREEN_SETTINGS, revealPanelSection } from './panel-section-reveal';
 import { describeSchedule } from '@/lib/schedule-summary';
 import { GoBackAfterField } from './GoBackAfterField';
+import ScreenOptionGroups from './ScreenOptionGroups';
 import { isRotationOff, resolveScreenDuration } from '@/lib/resolve-screen-duration';
 import type { BuiltinModuleType, ModuleInstance, Screen } from '@/types/config';
 import { usePluginStore } from '@/stores/plugin-store';
@@ -884,7 +885,6 @@ export default function PropertyPanel({
           const openedGroup = openable.filter((s) => showsOnlyWhenOpened(s));
           const rotatingGroup = openable.filter((s) => !showsOnlyWhenOpened(s));
           const optionLabel = (screen: Screen) => (screen.enabled === false ? t('propertyPanel.openButton.offBadge', { name: screen.name }) : screen.name);
-          const bothGroups = openedGroup.length > 0 && rotatingGroup.length > 0;
           // The module's full-screen twin, offered as a one-click screen while
           // no screen of this display holds it yet. The screen is named after
           // what it shows, not after the module type.
@@ -944,18 +944,13 @@ export default function PropertyPanel({
                   className={INPUT_CLASS}
                 >
                   <option value="">{t('propertyPanel.openButton.none')}</option>
-                  {bothGroups ? (
-                    <>
-                      <optgroup label={t('propertyPanel.openButton.groupOpened')}>
-                        {openedGroup.map((screen) => <option key={screen.id} value={screen.id}>{optionLabel(screen)}</option>)}
-                      </optgroup>
-                      <optgroup label={t('propertyPanel.openButton.groupRotation')}>
-                        {rotatingGroup.map((screen) => <option key={screen.id} value={screen.id}>{optionLabel(screen)}</option>)}
-                      </optgroup>
-                    </>
-                  ) : (
-                    [...openedGroup, ...rotatingGroup].map((screen) => <option key={screen.id} value={screen.id}>{optionLabel(screen)}</option>)
-                  )}
+                  <ScreenOptionGroups
+                    groups={[
+                      { label: t('propertyPanel.openButton.groupOpened'), screens: openedGroup },
+                      { label: t('propertyPanel.openButton.groupRotation'), screens: rotatingGroup },
+                    ]}
+                    optionLabel={optionLabel}
+                  />
                 </select>
                 {target && (
                   <div className="space-y-1 pt-1" data-field-id="openWith">

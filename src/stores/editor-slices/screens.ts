@@ -5,7 +5,7 @@ import { buildDefaultModule, getModuleDefinition } from '@/lib/module-registry';
 import { pruneDanglingScreenRefs, screensWithOpenButtonsMoved } from '@/lib/display-filter';
 import { getActiveDimensions, getActiveScreens, updateScreenInConfig, withActiveScreens } from '@/lib/editor-multi-display';
 import { fitModuleToDisplay } from '@/lib/module-utils';
-import { pickedBackground, withRotationUpdate } from '@/lib/screen-background';
+import { DEFAULT_ROTATION_INTERVAL_MINUTES, pickedBackground, withRotationUpdate } from '@/lib/screen-background';
 import { withBackgroundEffects } from '@/lib/background-effects';
 import { COALESCE_KEYS } from '@/stores/editor-save';
 import { syncEditorUrl } from '@/stores/editor-url';
@@ -68,6 +68,24 @@ export function createScreenSlice(
             newScreen,
           ],
         ),
+      }));
+      return newScreen.id;
+    },
+
+    addPictureScreen: (displayId, name) => {
+      if (!get().config) return null;
+      // Switched off: it takes no turn and nothing opens it, so the
+      // screensaver is the only place it shows.
+      const newScreen: Screen = {
+        id: uuid(),
+        name,
+        enabled: false,
+        backgroundImage: '',
+        backgroundRotation: { intervalMinutes: DEFAULT_ROTATION_INTERVAL_MINUTES, sources: [{ kind: 'art' }] },
+        modules: [],
+      };
+      mutateConfig((cfg) => ({
+        config: withActiveScreens(cfg, displayId, [...getActiveScreens(cfg, displayId), newScreen]),
       }));
       return newScreen.id;
     },

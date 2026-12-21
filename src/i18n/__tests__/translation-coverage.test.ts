@@ -983,6 +983,8 @@ const LOCALE_UNTRANSLATABLE: Readonly<Record<string, ReadonlySet<string>>> = {
     'editor|screenSettings.moduleCountPlural',
     'editor|screenSettings.moduleCountSingular',
     'editor|screenSettings.secondsUnit',
+    // "Screensaver" is the Dutch word too, as in the Sleep settings.
+    'editor|screenTabs.screensaverBadge',
     'editor|settings.alertFormFields.apiTypesPart1',
     'editor|settings.defaultDisplayPage.canvas.heading',
     'editor|settings.defaultDisplayPage.multiDisplayNotePerDisplay',

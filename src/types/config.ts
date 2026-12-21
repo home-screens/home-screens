@@ -663,6 +663,36 @@ export interface BackgroundEffects {
  */
 export type ScreenRotationMode = 'turn' | 'opened';
 
+/**
+ * How the way back from an opened screen is drawn: `banner` is a bar across the bottom that the
+ * screen's content stops above, `small` an arrow button in a corner that floats over the content,
+ * `none` nothing at all.
+ */
+export type BackButtonLook = 'banner' | 'small' | 'none';
+
+/** The corner a small back button sits in. */
+export type BackButtonCorner = 'bottom-left' | 'bottom-right' | 'top-left' | 'top-right';
+
+/** The way back from a screen that shows only when opened (see Screen.backButton) */
+export interface ScreenBackButton {
+  /**
+   * `banner` (the default) is a bar across the bottom, `small` an arrow button in a corner, `none`
+   * no button
+   *
+   * `none` is honoured only while the screen has another way out
+   * (`resolveBackLook` in `src/lib/on-demand-screen.ts`); otherwise the wall
+   * draws the small button, so a display cannot be left stuck on a screen.
+   */
+  look?: BackButtonLook;
+  /**
+   * The corner a small button sits in. Unset means bottom left
+   *
+   * It moves along its edge to keep clear of a module shown on every screen
+   * (`backChipPlace`).
+   */
+  corner?: BackButtonCorner;
+}
+
 export interface Screen {
   /** Unique ID */
   id: string;
@@ -670,6 +700,10 @@ export interface Screen {
   name: string;
   /**
    * Whether the screen is in the rotation
+   *
+   * Off hides the screen from the rotation, open buttons, dock buttons, the
+   * rules and the phone. The one exception is the screensaver
+   * (`ScreensaverSettings.screenId`), which may name a switched-off screen.
    *
    * @default true
    */
@@ -722,7 +756,7 @@ export interface Screen {
    *
    * An `opened` screen stays in `enabledScreens` (rules and the dock can
    * reach it) but never in the rotation list. `enabled: false` still means
-   * off for everything. How long it stays once opened is `goBackAfterMs`.
+   * off for everything but the screensaver. How long it stays once opened is `goBackAfterMs`.
    */
   rotation?: ScreenRotationMode;
   /**
@@ -736,6 +770,11 @@ export interface Screen {
    * Read by ScreenRotator through `resolveGoBackAfterMs`.
    */
   goBackAfterMs?: number;
+  /**
+   * For a screen that shows only when opened: how the way back is drawn on the wall (see
+   * ScreenBackButton). Unset means the wide bar along the bottom
+   */
+  backButton?: ScreenBackButton;
   /**
    * Only put this screen in the rotation during these days and times (see ModuleSchedule). When no
    * scheduled screen matches, every enabled screen shows
@@ -1072,11 +1111,25 @@ export interface SleepSettings {
   panelPowerOff?: boolean;
 }
 
-export type ScreensaverMode = 'clock' | 'blank';
+export type ScreensaverMode = 'clock' | 'blank' | 'screen';
 
 export interface ScreensaverSettings {
-  /** What the display shows while it dims by itself: `clock` or `blank` */
+  /**
+   * What the display shows while it dims by itself: `clock` (a drifting clock), `blank`, or
+   * `screen` (one of the display's own screens, named by `screenId`)
+   */
   mode: ScreensaverMode;
+  /**
+   * For `screen`: the ID of the screen to rest on, from the same display. It may be a screen that
+   * is switched off, which then shows as the screensaver and nowhere else. A screen that is not
+   * found shows the clock
+   *
+   * Read through `screensaverScreen` (`src/lib/screensaver-screen.ts`). The
+   * first touch wakes the display and it goes back to the screen it left.
+   * Never cleared when the screen is deleted: the editor says the screen is
+   * gone and offers another, and an undone delete finds it still picked.
+   */
+  screenId?: string;
 }
 
 export type TransitionEffect =

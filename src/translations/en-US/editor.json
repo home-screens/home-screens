@@ -260,6 +260,8 @@
     "copyName": "{name} copy",
     "opensOnlyBadge": "When opened",
     "opensOnlyTooltip": "shows only when opened",
+    "screensaverBadge": "Screensaver",
+    "screensaverTooltip": "shown as the screensaver",
     "deleteConfirmOpeners": {
       "one": "{names} has a button that opens this screen. That button goes with it.",
       "other": "{names} have buttons that open this screen. Those buttons go with it."
@@ -317,6 +319,8 @@
     "rotationOrphaned": "Nothing opens this screen, so it never shows. Give a module on another screen an Open button to it, or set it to take its turn.",
     "switchedOff": "This screen is switched off, so nothing shows it.",
     "switchOn": "Switch on",
+    "switchedOffScreensaver": "This screen is switched off, so it takes no turn and no button opens it. It is still shown as the screensaver.",
+    "changeScreensaver": "Change the screensaver",
     "wallStatus": {
       "on": "In the wall's rotation now",
       "notNow": "Not on the wall right now.",
@@ -331,6 +335,18 @@
     "goBackAfterChangedRounded": "Changed {from} to {to}: whole or half minutes.",
     "goBackAfterChangedClamped": "Changed {from} to {to} minutes, a whole day.",
     "goBackAfterKept": "That is not a number of minutes, so it stays at {to}.",
+    "backButtonLabel": "Back button on the wall",
+    "backButtonBanner": "Wide bar",
+    "backButtonSmall": "Small button",
+    "backButtonNone": "None",
+    "backButtonCornerLabel": "Corner",
+    "backButtonCornerBottomLeft": "Bottom left",
+    "backButtonCornerBottomRight": "Bottom right",
+    "backButtonCornerTopLeft": "Top left",
+    "backButtonCornerTopRight": "Top right",
+    "backButtonSmallHelp": "An arrow in a corner, over what the screen shows. It moves along the edge if something shown on every screen is in the way.",
+    "backButtonNoneHelp": "No button is drawn, and nothing warns before the display goes back.",
+    "backButtonNoneStuck": "Nothing on this screen leads away from it, so the wall still shows the small button. Add a Display Control with screen buttons, or set a go-back time, and the button goes.",
     "artModeGroup": "Art mode",
     "artModeToggle": "Art mode",
     "artModeHint": "Hides this screen's modules and shows only the picture and its label.",
@@ -1647,6 +1663,18 @@
       "screensaverLabel": "Screensaver",
       "screensaverClock": "Drifting clock",
       "screensaverBlank": "Blank (dim only)",
+      "screensaverScreen": "One of your screens",
+      "screensaverScreenLabel": "Screen to show",
+      "screensaverScreenPick": "Pick a screen",
+      "screensaverGroupOff": "Switched off",
+      "screensaverScreenHelp": "The display rests on this screen when it dims by itself, after a few quiet minutes or at the dim time you set. The first touch wakes it and goes back to where it was. A screen with only pictures works best. A switched-off screen shows here and nowhere else.",
+      "screensaverScreenSleepsHint": "It turns off after {minutes} more quiet minutes. To keep the screen up all day, set \"{field}\" to {off} above.",
+      "screensaverScreenNone": "No screen picked yet, so the drifting clock shows for now.",
+      "screensaverAddPictureScreen": "Add a picture screen",
+      "screensaverPictureScreenName": "Art",
+      "screensaverScreenAdded": "Added the screen {name}, showing paintings. It is switched off, so it shows only as the screensaver. Open it in the editor to choose other pictures.",
+      "screensaverScreenGone": "The screen that was picked has been deleted, so the drifting clock shows instead.",
+      "screensaverScreenPerDisplay": "To rest on one of a display's own screens, pick it on that display's page: {names}.",
       "dimmedSectionHelp": "The screensaver shows only when the display dims by itself, after a few quiet minutes or at the dim time you set. Turning the brightness down from the remote just darkens the display.",
       "nothingDimsNote": "Nothing dims this display by itself right now, so the screensaver won't show until you turn on dimming above.",
       "legend": {
@@ -3012,6 +3040,12 @@
         "subscriptionUnknown": "Can't check right now",
         "signInPaused": "Signing in from outside is paused until {time}"
       },
+      "away": {
+        "switch": "You are away from home right now, so this switch is locked. Remote access can only be turned off or on at home, on your own Wi-Fi, so the address you are using can't be closed from outside.",
+        "turnOn": "You are away from home right now, so this button is locked. Remote access can only be turned on at home, on your own Wi-Fi.",
+        "cancel": "You are away from home right now, so this button is locked. Setting up can only be stopped at home, on your own Wi-Fi.",
+        "remove": "You are away from home right now, so this button is locked. Remote access can only be removed at home, on your own Wi-Fi."
+      },
       "switch": {
         "label": "Remote access",
         "on": "Turn it off to close your address for a while, for a holiday at home or while you look into something. Your address is kept and nothing at home changes.",
@@ -3040,12 +3074,6 @@
       },
       "unverified": {
         "heading": "Unverified plugin",
-      "away": {
-        "switch": "You are away from home right now, so this switch is locked. Remote access can only be turned off or on at home, on your own Wi-Fi, so the address you are using can't be closed from outside.",
-        "turnOn": "You are away from home right now, so this button is locked. Remote access can only be turned on at home, on your own Wi-Fi.",
-        "cancel": "You are away from home right now, so this button is locked. Setting up can only be stopped at home, on your own Wi-Fi.",
-        "remove": "You are away from home right now, so this button is locked. Remote access can only be removed at home, on your own Wi-Fi."
-      },
         "message": "This plugin has not been reviewed by the Home Screens team. Install at your own discretion."
       },
       "permissionsHeading": "What this plugin can do",

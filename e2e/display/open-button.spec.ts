@@ -2,6 +2,7 @@ import { test, expect } from '../fixtures';
 import { baseConfig, makeScreen, textModule } from '../helpers/config-fixtures';
 import { buildModuleInstance } from '../helpers/module-fixtures';
 import { renderOnDisplay } from '../helpers/display';
+import type { ScreenBackButton } from '@/types/config';
 
 /**
  * A module's open button and a screen that shows only when opened: the
@@ -10,7 +11,7 @@ import { renderOnDisplay } from '../helpers/display';
  * back where it came from after the screen's quiet time or on the chip.
  */
 
-function config(goBackAfterMs: number) {
+function config(goBackAfterMs: number, backButton?: ScreenBackButton) {
   return baseConfig({
     screens: [
       makeScreen('kitchen', 'Kitchen', [
@@ -27,7 +28,7 @@ function config(goBackAfterMs: number) {
         textModule('RECIPE BOOK', { position: { x: 100, y: 100 } }),
         // Reaches the frame's bottom: it gives up the strip the back chip sits on.
         textModule('LAST ROW', { position: { x: 0, y: 1700 }, size: { w: 1080, h: 220 } }),
-      ], { rotation: 'opened', goBackAfterMs }),
+      ], { rotation: 'opened', goBackAfterMs, backButton }),
     ],
     settings: { rotationIntervalMs: 60_000 },
   });
@@ -128,6 +129,50 @@ test('the chip carries a line that empties over the last seconds', async ({ page
   await renderOnDisplay(page, request, config(60_000));
   await page.getByTestId('open-screen-button').click();
   await expect(page.getByTestId('opened-screen-leaving')).toBeAttached();
+});
+
+test('the small button sits in its corner, has no words, and gives the screen its whole height', async ({ page, request }) => {
+  await renderOnDisplay(page, request, config(60_000, { look: 'small', corner: 'top-right' }));
+  await page.getByTestId('open-screen-button').click();
+  await expect(page.getByText('RECIPE BOOK', { exact: true })).toBeVisible();
+
+  const back = page.getByRole('button', { name: 'Back to Kitchen' });
+  await expect(back).toBeVisible();
+  await expect(back).toHaveText('');
+  await expect(page.getByTestId('opened-screen-back')).toHaveAttribute('data-look', 'small');
+  const box = (await back.boundingBox())!;
+  expect(Math.round(box.width)).toBe(72);
+  expect(Math.round(box.height)).toBe(72);
+  // Top-right of the 1080 wide frame, inset like the wide bar's button.
+  expect(Math.round(box.x + box.width)).toBe(1080 - 44);
+  expect(Math.round(box.y)).toBe(44);
+  // Nothing is given up for it: the last row still reaches the bottom edge.
+  const lastRow = (await page.locator('[data-module-id="text-last-row"]').boundingBox())!;
+  expect(Math.round(lastRow.y + lastRow.height)).toBe(1920);
+  // The warning that the screen is about to leave is on the small button too.
+  await expect(page.getByTestId('opened-screen-leaving')).toBeAttached();
+
+  await back.click();
+  await expect(page.getByText('KITCHEN', { exact: true })).toBeVisible();
+});
+
+test('no back button shows on a screen that goes back by itself', async ({ page, request }) => {
+  await renderOnDisplay(page, request, config(2_000, { look: 'none' }));
+  await page.getByTestId('open-screen-button').click();
+  await expect(page.getByText('RECIPE BOOK', { exact: true })).toBeVisible();
+  await expect(page.getByTestId('opened-screen-back')).toHaveCount(0);
+  const lastRow = (await page.locator('[data-module-id="text-last-row"]').boundingBox())!;
+  expect(Math.round(lastRow.y + lastRow.height)).toBe(1920);
+  await expect(page.getByText('KITCHEN', { exact: true })).toBeVisible({ timeout: 5_000 });
+});
+
+test('a screen with no other way out keeps a small button even when set to none', async ({ page, request }) => {
+  await renderOnDisplay(page, request, config(0, { look: 'none' }));
+  await page.getByTestId('open-screen-button').click();
+  await expect(page.getByText('RECIPE BOOK', { exact: true })).toBeVisible();
+  await expect(page.getByTestId('opened-screen-back')).toHaveAttribute('data-look', 'small');
+  await page.getByRole('button', { name: 'Back to Kitchen' }).click();
+  await expect(page.getByText('KITCHEN', { exact: true })).toBeVisible();
 });
 
 test('a phone command reaches a screen that shows only when opened', async ({ page, request }) => {

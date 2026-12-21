@@ -153,6 +153,8 @@ export interface RotationFacts {
   takeover: boolean;
   /** A screen that shows only when opened is up. */
   opened: boolean;
+  /** The display is dimmed and resting on its screensaver screen. */
+  resting: boolean;
   /** An editor preview window. */
   preview: boolean;
 }
@@ -164,6 +166,7 @@ export type RotationBlock =
   | 'held'
   | 'takeover'
   | 'opened'
+  | 'resting'
   | 'preview';
 
 /**
@@ -182,6 +185,8 @@ export type RotationBlock =
  *     place is untouched, so it resumes exactly where it was on release
  *   - `opened`: a screen that shows only when opened is up; its own quiet
  *     time (useOpenedScreen) takes the display back, not the rotation
+ *   - `resting`: the display dimmed by itself and is showing the screen
+ *     picked as its screensaver; a touch wakes it on the screen it left
  *   - `preview`: an editor preview window (?preview=1); held on purpose
  * Several can hold at once; the first in this order is the one named.
  *
@@ -197,6 +202,7 @@ export function rotationBlockedBy(facts: RotationFacts): RotationBlock | null {
   if (facts.rotationHeld) return 'held';
   if (facts.takeover) return 'takeover';
   if (facts.opened) return 'opened';
+  if (facts.resting) return 'resting';
   if (facts.preview) return 'preview';
   return null;
 }

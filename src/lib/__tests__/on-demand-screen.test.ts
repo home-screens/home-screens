@@ -4,6 +4,8 @@ import {
   MAX_GO_BACK_AFTER_MS,
   goBackAfterFromMinutes,
   goBackAfterMinutesText,
+  hasWayOutWithoutBack,
+  openedScreenBackPlace,
   openersOf,
   resolveGoBackAfterMs,
   openerNames,
@@ -85,5 +87,56 @@ describe('on-demand screens', () => {
     const found = openersOf([kitchen, evening, screen('recipes')], 'recipes');
     expect(found.map((o) => [o.screen.id, o.module.id])).toEqual([['kitchen', 'meals'], ['evening', 'cal']]);
     expect(openersOf([kitchen, evening], 'nowhere')).toEqual([]);
+  });
+});
+
+describe('the way back of an opened screen', () => {
+  const dock = (id: string, to: string[]): Screen['modules'][number] => ({
+    ...mod(id), type: 'display-control', config: { dockButtons: to.map((screenId) => ({ screenId })) },
+  });
+  const stays = { rotation: 'opened' as const, goBackAfterMs: 0 };
+  // The look the wall draws, or null for no button.
+  const resolveBackLook = (s: Screen, everyScreen: Screen['modules']) => openedScreenBackPlace(s, everyScreen, { w: 1920, h: 1080 })?.look ?? null;
+
+  it('is the wide bar unless the screen asks for something else', () => {
+    expect(resolveBackLook(screen('a', stays), [])).toBe('banner');
+    expect(resolveBackLook(screen('a', { ...stays, backButton: {} }), [])).toBe('banner');
+    expect(resolveBackLook(screen('a', { ...stays, backButton: { look: 'banner' } }), [])).toBe('banner');
+    expect(resolveBackLook(screen('a', { ...stays, backButton: { look: 'small' } }), [])).toBe('small');
+  });
+
+  it('draws no button only when something else leads away', () => {
+    const none = { look: 'none' as const };
+    // Stays until Back is tapped and nothing on it leads anywhere: the small button stands in.
+    expect(resolveBackLook(screen('a', { ...stays, backButton: none }), [])).toBe('small');
+    // A quiet time that runs out is a way out.
+    expect(resolveBackLook(screen('a', { rotation: 'opened', backButton: none }), [])).toBeNull();
+    expect(resolveBackLook(screen('a', { rotation: 'opened', goBackAfterMs: 30_000, backButton: none }), [])).toBeNull();
+    // So is a dock shown on every screen, or a button on the screen itself.
+    expect(resolveBackLook(screen('a', { ...stays, backButton: none }), [dock('d', ['home'])])).toBeNull();
+    expect(resolveBackLook(screen('a', { ...stays, backButton: none, modules: [mod('m', 'home')] }), [])).toBeNull();
+  });
+
+  it('does not count a button that leads nowhere else', () => {
+    const base = screen('a', stays);
+    // A dock whose only button is this screen, and one with no buttons.
+    expect(hasWayOutWithoutBack(base, [dock('d', ['a'])])).toBe(false);
+    expect(hasWayOutWithoutBack(base, [dock('d', [])])).toBe(false);
+    // A switched-off module, and one whose taps are off.
+    expect(hasWayOutWithoutBack(base, [{ ...dock('d', ['home']), enabled: false }])).toBe(false);
+    expect(hasWayOutWithoutBack({ ...base, modules: [{ ...mod('m', 'home'), config: { interactive: false } }] }, [])).toBe(false);
+    expect(hasWayOutWithoutBack(base, [dock('d', ['a', 'home'])])).toBe(true);
+  });
+
+  it('places what it draws clear of the modules shown on every screen, in the corner asked for', () => {
+    const frame = { w: 1920, h: 1080 };
+    expect(openedScreenBackPlace(screen('a', stays), [], frame)).toMatchObject({ look: 'banner', left: 44, lift: 0 });
+    expect(openedScreenBackPlace(screen('a', { ...stays, backButton: { look: 'small', corner: 'top-right' } }), [], frame))
+      .toMatchObject({ look: 'small', left: 1804, top: 44 });
+    // A dock in the bottom-left corner pushes the small button along the edge.
+    const corner = { ...dock('d', ['home']), position: { x: 0, y: 940 }, size: { w: 200, h: 140 } };
+    expect(openedScreenBackPlace(screen('a', { ...stays, backButton: { look: 'small' } }), [corner], frame)).toMatchObject({ left: 224, top: 964 });
+    // No button: nothing to place.
+    expect(openedScreenBackPlace(screen('a', { ...stays, backButton: { look: 'none' } }), [corner], frame)).toBeNull();
   });
 });

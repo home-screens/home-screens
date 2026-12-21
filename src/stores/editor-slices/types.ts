@@ -211,6 +211,13 @@ export interface ScreenActions {
    * rotation, with the module's button pointed at it. Selection stays put.
    */
   addScreenOpenedFrom: (fromScreenId: string, moduleId: string, twin: { type: ModuleType; config?: Record<string, unknown> }, name: string) => string | null;
+  /**
+   * One click from the Sleep settings: a new screen named `name` on
+   * `displayId` (null for a home with one display) that shows paintings from
+   * the built-in collection and is switched off, so it shows only as the
+   * screensaver. Returns its id for the caller to pick; selection stays put.
+   */
+  addPictureScreen: (displayId: string | null, name: string) => string | null;
   removeScreen: (id: string) => void;
   /** Clone a screen (fresh screen and module ids) right after the original, selected; `copyName` is the copy's name in the household's language ("Home copy"). */
   duplicateScreen: (id: string, copyName?: string) => void;

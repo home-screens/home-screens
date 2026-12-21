@@ -29,6 +29,8 @@ interface SleepOverlayProps {
  *     level, no overlay content
  *   - idle dim: content dimmed, the clock screensaver unless it is set to blank
  *   - scheduled dim window: content dimmed, the clock screensaver unless it is set to blank
+ *     (a screen picked as the screensaver is drawn by ScreenRotator, under
+ *     this dim, and nothing is drawn over it here)
  *   - sleep: black
  */
 export default function SleepOverlay({

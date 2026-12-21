@@ -17,8 +17,11 @@ import { useWallClock } from '@/hooks/useTZClock';
 import { useEditorHouseholdTimezone } from './useEditorHouseholdClock';
 import { resolveModuleLabel } from '@/lib/module-registry';
 import { GoBackAfterField } from './GoBackAfterField';
+import { BackButtonField } from './BackButtonField';
+import { collectPinnedModules } from '@/lib/pinned-modules';
+import { isScreensaverScreen, screensaverOfDisplay } from '@/lib/screensaver-screen';
 import { PANEL_SECTION_SCREEN_SETTINGS } from './panel-section-reveal';
-import { screenHasOpener } from '@/lib/on-demand-screen';
+import { hasWayOutWithoutBack, screenHasOpener } from '@/lib/on-demand-screen';
 import AccordionSection from './AccordionSection';
 import PropertyGroup from './PropertyGroup';
 import ArtModeFields from './ArtModeFields';
@@ -94,6 +97,14 @@ export default function ScreenSettingsSection() {
   const openerNamesJoined = openers.join(', ');
   const hasOpener = screenHasOpener(getActiveScreens(config, selectedDisplayId), displayNode?.rules ?? config.rules, screen.id);
 
+  // Whether the wall can draw no back button here: the same answer it uses,
+  // from the modules it shows on every screen.
+  const everyScreenModules = collectPinnedModules(getActiveScreens(config, selectedDisplayId)).filter((p) => p.mod.enabled !== false).map((p) => p.mod);
+  const hasWayOut = hasWayOutWithoutBack(screen, everyScreenModules);
+
+  // A switched-off screen that is the screensaver is still shown there.
+  const isScreensaver = isScreensaverScreen(screensaverOfDisplay(config, selectedDisplayId), screen.id);
+
   const handleRotationMode = (mode: 'turn' | 'opened') => {
     // The duration override is kept: switching back brings it back.
     updateScreen(screen.id, { rotation: mode === 'opened' ? 'opened' : undefined });
@@ -160,7 +171,23 @@ export default function ScreenSettingsSection() {
               </Button>
             }
           >
-            {t('screenSettings.switchedOff')}
+            {isScreensaver ? (
+              <>
+                {t('screenSettings.switchedOffScreensaver')}{' '}
+                <Link
+                  href={settingsPath(
+                    selectedDisplayId && displayNode
+                      ? { kind: 'display', displayId: selectedDisplayId, subtab: 'overrides' }
+                      : { kind: 'defaults', page: 'screen', panel: 'sleep' },
+                    { highlight: 'sleep.screensaverMode' },
+                  )}
+                  className="underline decoration-dashed underline-offset-2"
+                  data-testid="screen-change-screensaver"
+                >
+                  {t('screenSettings.changeScreensaver')}
+                </Link>
+              </>
+            ) : t('screenSettings.switchedOff')}
           </Notice>
         )}
 
@@ -205,6 +232,12 @@ export default function ScreenSettingsSection() {
                   onChange={(ms) => updateScreen(screen.id, { goBackAfterMs: ms === DEFAULT_GO_BACK_AFTER_MS ? undefined : ms })}
                 />
               </div>
+              <BackButtonField
+                screen={screen}
+                hasWayOut={hasWayOut}
+                t={t}
+                onChange={(backButton) => updateScreen(screen.id, { backButton })}
+              />
             </div>
           ) : openers.length > 0 ? (
             <FieldHint className="ml-6 mb-3" data-testid="screen-rotation-openers">

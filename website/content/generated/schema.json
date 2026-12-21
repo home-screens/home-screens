@@ -8507,10 +8507,20 @@
             "text": "ScreensaverMode",
             "values": [
               "clock",
-              "blank"
+              "blank",
+              "screen"
             ]
           },
-          "description": "What the display shows while it dims by itself: `clock` or `blank`"
+          "description": "What the display shows while it dims by itself: `clock` (a drifting clock), `blank`, or `screen` (one of the display's own screens, named by `screenId`)"
+        },
+        {
+          "name": "screenId",
+          "optional": true,
+          "type": {
+            "kind": "string",
+            "text": "string"
+          },
+          "description": "For `screen`: the ID of the screen to rest on, from the same display. It may be a screen that is switched off, which then shows as the screensaver and nowhere else. A screen that is not found shows the clock"
         }
       ]
     },
@@ -9089,6 +9099,15 @@
             "text": "number"
           },
           "description": "For a screen that shows only when opened: how long it stays with nobody touching it, in milliseconds, before the display goes back to where it was. Unset means two minutes; `0` stays until someone taps Back"
+        },
+        {
+          "name": "backButton",
+          "optional": true,
+          "type": {
+            "kind": "object",
+            "text": "ScreenBackButton"
+          },
+          "description": "For a screen that shows only when opened: how the way back is drawn on the wall (see ScreenBackButton). Unset means the wide bar along the bottom"
         },
         {
           "name": "schedule",

@@ -6,7 +6,6 @@ import type { Screen, GlobalSettings, Profile, DisplayRule } from '@/types/confi
 import ScreenRenderer from './ScreenRenderer';
 import BackgroundProviderLayer from './BackgroundProviderLayer';
 import PinnedModuleLayer, { useShowingPinnedModules } from './PinnedModuleLayer';
-import { backChipPlace } from '@/lib/back-chip-place';
 import EmptyDisplayHint from './EmptyDisplayHint';
 import { isScreenEmpty } from '@/lib/display-filter';
 import { selectRotatingScreens } from '@/lib/rotating-screens';
@@ -27,7 +26,8 @@ import PaginationDots from './PaginationDots';
 import { useOpenedScreenState, useOpenedScreenBack } from './useOpenedScreenState';
 import { useWallTapGuards, startScreenChangeGuard } from './useWallTapGuards';
 import { useSetupHintMemory } from './useSetupHintMemory';
-import { showsOnlyWhenOpened } from '@/lib/on-demand-screen';
+import { openedScreenBackPlace, showsOnlyWhenOpened } from '@/lib/on-demand-screen';
+import { screensaverModeShown, screensaverScreen } from '@/lib/screensaver-screen';
 import { placeAfterSetChange, planReturnFromOpened, planShowScreen, rotationBlockedBy, screensNearby } from '@/lib/rotation-state';
 import { useDisplayControl } from './useDisplayControl';
 import { useCalendarRefresh, useLibraryRefresh, useMealsRefresh } from '@/hooks/useRevisionRefresh';
@@ -269,7 +269,17 @@ export default function ScreenRotator({ screens: initialScreens, settings: initi
   const pinnedScreen = pinnedScreenId && !screens.some((s) => s.id === pinnedScreenId)
     ? allScreens.find((s) => s.id === pinnedScreenId) ?? null
     : null;
-  const renderedScreen = takeoverScreen ?? pinnedScreen ?? currentScreen;
+  // The screen the display rests on while it dims by itself (a screen picked
+  // as the screensaver). It may be switched off, so it is looked up in every
+  // screen. `resting` follows the sleep state, which is only known further
+  // down (useDisplayControl reads renderedScreen), so an effect there sets it.
+  // A rule's screen still wins: an alert must show. Under it the rotation,
+  // a pinned screen and an opened screen all stay as they are, so the first
+  // touch goes back to exactly where the display was.
+  const screensaverTarget = useMemo(() => screensaverScreen(settings.screensaver, allScreens), [settings.screensaver, allScreens]);
+  const [resting, setResting] = useState(false);
+  const restingScreen = resting ? screensaverTarget : null;
+  const renderedScreen = takeoverScreen ?? restingScreen ?? pinnedScreen ?? currentScreen;
 
   // renderedScreen is where the wall is headed; shownScreen is what it draws,
   // which stays on the screen being left while a move waits for the new
@@ -284,11 +294,14 @@ export default function ScreenRotator({ screens: initialScreens, settings: initi
   // poll every off-rotation screen's background around the clock.
   // The screen still drawn while a move waits keeps its rotating background too.
   const backgroundScreens = useMemo(() => {
-    const extra = [takeoverScreen, pinnedScreen, shownScreen].filter((s, i, list): s is Screen =>
+    // The screensaver's screen is kept ready all the time, not only while
+    // the display rests: it is often in no other list (switched off), and its
+    // first rest must not start on an empty frame.
+    const extra = [takeoverScreen, pinnedScreen, shownScreen, screensaverTarget].filter((s, i, list): s is Screen =>
       !!s && !screens.some((r) => r.id === s.id) && list.findIndex((o) => o?.id === s.id) === i);
     if (extra.length === 0) return screens;
     return [...screens, ...extra];
-  }, [screens, takeoverScreen, pinnedScreen, shownScreen]);
+  }, [screens, takeoverScreen, pinnedScreen, shownScreen, screensaverTarget]);
   const rotatingBackgrounds = useBackgroundRotation(backgroundScreens);
 
   // Navigation moves with the chosen effect (useScreenTransition).
@@ -520,10 +533,23 @@ export default function ScreenRotator({ screens: initialScreens, settings: initi
     () => screensNearby({ screens, index: safeIndex, shown: shownScreen, openableScreens, pinnedModules: pinnedShowing.map(({ mod }) => mod) }),
     [screens, safeIndex, shownScreen, openableScreens, pinnedShowing],
   );
-  useWarmScreenCode(shownScreen, nearbyScreens, !preview);
+  // The screensaver's screen is one rest away, so its code is kept warm too.
+  const warmScreens = useMemo(
+    () => (screensaverTarget && !nearbyScreens.some((n) => n.id === screensaverTarget.id) ? [...nearbyScreens, screensaverTarget] : nearbyScreens),
+    [nearbyScreens, screensaverTarget],
+  );
+  useWarmScreenCode(shownScreen, warmScreens, !preview);
+  // The clock stands in for a screensaver screen this display does not have.
+  const screensaverShown = useMemo(
+    () => ({ mode: screensaverModeShown(settings.screensaver, allScreens) }),
+    [settings.screensaver, allScreens],
+  );
+  // The opened screen's own choice of way back (`Screen.backButton`), settled
+  // against what else leads away from it; null draws no chip.
+  const openedScreen = opened ? allScreens.find((s) => s.id === opened.screenId) ?? null : null;
   const backChip = useMemo(
-    () => backChipPlace(pinnedShowing.map(({ mod }) => ({ x: mod.position.x, y: mod.position.y, w: mod.size.w, h: mod.size.h })), { w: displayW, h: displayH }),
-    [pinnedShowing, displayW, displayH],
+    () => (openedScreen ? openedScreenBackPlace(openedScreen, pinnedShowing.map(({ mod }) => mod), { w: displayW, h: displayH }) : undefined),
+    [openedScreen, pinnedShowing, displayW, displayH],
   );
 
   const rotationState = useMemo<RotationState>(
@@ -558,6 +584,12 @@ export default function ScreenRotator({ screens: initialScreens, settings: initi
     displayId,
     hubTransport: !preview,
   });
+
+  // Rest on the screensaver's screen while the display dims by itself (idle
+  // or the dim schedule). A brightness someone chose is not a rest: the
+  // content stays, as SleepOverlay keeps the clock off it too.
+  const shouldRest = displayState === 'dimmed' && brightnessOverride === null;
+  useEffect(() => { setResting(shouldRest); }, [shouldRest]);
 
   // A photo sent from a phone reaches the slideshows here within a few beats,
   // and a Google Calendar sign-in reaches the calendar the same way.
@@ -868,6 +900,7 @@ export default function ScreenRotator({ screens: initialScreens, settings: initi
       rotationHeld,
       takeover: !!takeoverScreen,
       opened: !!opened,
+      resting: restingScreen !== null,
       preview,
     }) === null,
     resetKey: rotationEpoch,
@@ -1028,7 +1061,7 @@ export default function ScreenRotator({ screens: initialScreens, settings: initi
           allScreens: demand must survive profile filtering. */}
       <PluginServiceLayer screens={allScreens} rules={rules} />
 
-      {showDots && !openedUp && (
+      {showDots && !openedUp && !restingScreen && (
         <PaginationDots
           screens={screens}
           activeIndex={safeIndex}
@@ -1060,7 +1093,7 @@ export default function ScreenRotator({ screens: initialScreens, settings: initi
         displayState={takeoverOverridesSleep ? 'active' : displayState}
         dimOpacity={takeoverOverridesSleep ? 0 : dimOpacity}
         brightnessOverride={brightnessOverride}
-        screensaver={settings.screensaver}
+        screensaver={screensaverShown}
         timezone={settings.timezone}
         timeFormat={settings.timeFormat}
       />

@@ -108,6 +108,7 @@ describe('rotationBlockedBy', () => {
     rotationHeld: false,
     takeover: false,
     opened: false,
+    resting: false,
     preview: false,
   };
 
@@ -125,6 +126,7 @@ describe('rotationBlockedBy', () => {
     [{ rotationHeld: true }, 'held'],
     [{ takeover: true }, 'takeover'],
     [{ opened: true }, 'opened'],
+    [{ resting: true }, 'resting'],
     [{ preview: true }, 'preview'],
   ])('%j alone is %s', (change, cause) => {
     expect(rotationBlockedBy({ ...rotating, ...change })).toBe(cause);
@@ -136,8 +138,8 @@ describe('rotationBlockedBy', () => {
   });
 
   it('is blocked exactly when any one cause holds', () => {
-    // Every combination of the seven causes: only "none of them" rotates.
-    for (let bits = 0; bits < 128; bits++) {
+    // Every combination of the eight causes: only "none of them" rotates.
+    for (let bits = 0; bits < 256; bits++) {
       const facts: RotationFacts = {
         screenCount: bits & 1 ? 1 : 2,
         displayState: bits & 2 ? 'asleep' : 'active',
@@ -146,6 +148,7 @@ describe('rotationBlockedBy', () => {
         takeover: !!(bits & 16),
         opened: !!(bits & 32),
         preview: !!(bits & 64),
+        resting: !!(bits & 128),
       };
       expect(rotationBlockedBy(facts) === null).toBe(bits === 0);
     }

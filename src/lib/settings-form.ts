@@ -83,6 +83,8 @@ export interface SleepState {
   wakeHoldMinutes: number;
   panelPowerOff: boolean;
   screensaverMode: string;
+  /** The screen picked as the screensaver; empty when none is. */
+  screensaverScreenId: string;
 }
 
 export interface AlertState {
@@ -139,6 +141,7 @@ export const FORM_DEFAULTS: SettingsState = {
     wakeHoldMinutes: DEFAULT_WAKE_HOLD_MINUTES,
     panelPowerOff: false,
     screensaverMode: 'clock',
+    screensaverScreenId: '',
   },
   alerts: { alertsEnabled: true, alertsPosition: 'top', alertsMaxVisible: 3, alertsDefaultDuration: 0, alertsScale: 1 },
 };
@@ -170,6 +173,7 @@ export function sleepConfigToForm(
     wakeHoldMinutes: sleep?.wakeHoldMinutes ?? DEFAULT_WAKE_HOLD_MINUTES,
     panelPowerOff: sleep?.panelPowerOff ?? false,
     screensaverMode: screensaver?.mode ?? FORM_DEFAULTS.sleep.screensaverMode,
+    screensaverScreenId: screensaver?.screenId ?? '',
   };
 }
 
@@ -192,6 +196,8 @@ export function sleepFormToConfig(sleep: SleepState): {
     },
     screensaver: {
       mode: sleep.screensaverMode as ScreensaverSettings['mode'],
+      // The screen is kept only while a screen is the screensaver.
+      ...(sleep.screensaverMode === 'screen' && sleep.screensaverScreenId ? { screenId: sleep.screensaverScreenId } : {}),
     },
   };
 }

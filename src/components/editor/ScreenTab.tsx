@@ -39,6 +39,8 @@ interface ScreenTabProps {
   screen: Screen;
   /** True when the screen shows only when opened and nothing opens it. */
   orphaned?: boolean;
+  /** True when the screen is the one the display rests on while dimmed. */
+  isScreensaver?: boolean;
   isSelected: boolean;
   isEditing: boolean;
   editValue: string;
@@ -57,6 +59,7 @@ interface ScreenTabProps {
 export default function ScreenTab({
   screen,
   orphaned = false,
+  isScreensaver = false,
   isSelected,
   isEditing,
   editValue,
@@ -94,7 +97,8 @@ export default function ScreenTab({
     transform: CSS.Transform.toString(clampedTransform),
     transition,
     zIndex: isDragging ? 10 : undefined,
-    opacity: isDragging ? 0.5 : (isDisabled && !isSelected ? 0.45 : undefined),
+    // A switched-off screen is faded as unused, unless the screensaver shows it.
+    opacity: isDragging ? 0.5 : (isDisabled && !isSelected && !isScreensaver ? 0.45 : undefined),
   };
 
   useEffect(() => {
@@ -117,6 +121,7 @@ export default function ScreenTab({
         else if (screen.rotationDurationMs != null) parts.push(t('screenTabs.secondsSuffix', { seconds: Math.round(screen.rotationDurationMs / 1000) }));
         if (screen.schedule) parts.push(t('screenTabs.scheduledTooltip'));
         if (isConditional) parts.push(t('screenTabs.conditionalTooltip'));
+        if (isScreensaver) parts.push(t('screenTabs.screensaverTooltip'));
         if (isDisabled) parts.push(t('screenTabs.disabledTooltip'));
         if (screen.layoutLocked) parts.push(t('canvas.lock.layoutLocked'));
         return parts.join(' · ');
@@ -182,6 +187,11 @@ export default function ScreenTab({
               aria-hidden="true"
               data-testid="screen-tab-conditional"
             />
+          )}
+          {isScreensaver && (
+            <StatusPill tone="info" size="sm" className="ml-1" data-testid="screen-tab-screensaver" aria-hidden>
+              {t('screenTabs.screensaverBadge')}
+            </StatusPill>
           )}
           {isDisabled && (
             <StatusPill

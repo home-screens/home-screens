@@ -42,6 +42,12 @@ describe('SleepOverlay', () => {
     expect(dom.queryByTestId('screensaver')).toBeNull();
   });
 
+  it('draws no clock over a screen that is the screensaver', () => {
+    // The rotator shows the screen itself; the overlay only dims it.
+    render(<SleepOverlay displayState="dimmed" dimOpacity={0.25} brightnessOverride={null} screensaver={{ mode: 'screen', screenId: 'art' }} />);
+    expect(dom.queryByTestId('screensaver')).toBeNull();
+  });
+
   it('is black with no screensaver while asleep', () => {
     render(<SleepOverlay displayState="asleep" dimOpacity={1} brightnessOverride={null} />);
     expect(dom.queryByTestId('screensaver')).toBeNull();

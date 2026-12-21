@@ -260,6 +260,8 @@
     "copyName": "{name} (cópia)",
     "opensOnlyBadge": "Ao abrir",
     "opensOnlyTooltip": "aparece só quando é aberta",
+    "screensaverBadge": "Protetor de tela",
+    "screensaverTooltip": "aparece como protetor de tela",
     "deleteConfirmOpeners": {
       "one": "{names} tem um botão que abre esta tela. Esse botão também vai embora.",
       "other": "{names} têm botões que abrem esta tela. Esses botões também vão embora."
@@ -317,6 +319,8 @@
     "rotationOrphaned": "Nada abre esta tela, então ela nunca aparece. Dê a um módulo de outra tela um botão de abrir para ela, ou faça-a revezar com as outras.",
     "switchedOff": "Esta tela está desligada, então nada a mostra.",
     "switchOn": "Ligar",
+    "switchedOffScreensaver": "Esta tela está desligada, então não entra no revezamento e nenhum botão a abre. Ela ainda aparece como protetor de tela.",
+    "changeScreensaver": "Mudar o protetor de tela",
     "wallStatus": {
       "on": "Está na rotação do painel agora",
       "notNow": "Não está no painel agora.",
@@ -331,6 +335,18 @@
     "goBackAfterChangedRounded": "{from} trocado por {to}: minutos inteiros ou meios.",
     "goBackAfterChangedClamped": "{from} trocado por {to} minutos, um dia inteiro.",
     "goBackAfterKept": "Isso não é um número de minutos, então fica em {to}.",
+    "backButtonLabel": "Botão de voltar no painel",
+    "backButtonBanner": "Barra larga",
+    "backButtonSmall": "Botão pequeno",
+    "backButtonNone": "Nenhum",
+    "backButtonCornerLabel": "Canto",
+    "backButtonCornerBottomLeft": "Embaixo à esquerda",
+    "backButtonCornerBottomRight": "Embaixo à direita",
+    "backButtonCornerTopLeft": "Em cima à esquerda",
+    "backButtonCornerTopRight": "Em cima à direita",
+    "backButtonSmallHelp": "Uma seta em um canto, por cima do que a tela mostra. Ela se move pela borda se algo que aparece em todas as telas estiver no caminho.",
+    "backButtonNoneHelp": "Nenhum botão é mostrado, e nada avisa antes de o display voltar.",
+    "backButtonNoneStuck": "Nada nesta tela leva para outra, então o painel continua mostrando o botão pequeno. Adicione um Controle do display com botões de tela, ou defina um tempo para voltar, e o botão some.",
     "artModeGroup": "Modo arte",
     "artModeToggle": "Modo arte",
     "artModeHint": "Oculta os módulos desta tela e mostra só a imagem e sua etiqueta.",
@@ -1647,6 +1663,18 @@
       "screensaverLabel": "Protetor de tela",
       "screensaverClock": "Relógio flutuante",
       "screensaverBlank": "Em branco (apenas escurecer)",
+      "screensaverScreen": "Uma das suas telas",
+      "screensaverScreenLabel": "Tela a mostrar",
+      "screensaverScreenPick": "Escolha uma tela",
+      "screensaverGroupOff": "Desligadas",
+      "screensaverScreenHelp": "O display descansa nesta tela quando escurece sozinho, depois de alguns minutos sem uso ou no horário que você definiu. O primeiro toque o acorda, e ele volta para onde estava. Uma tela só com imagens funciona melhor. Uma tela desligada aparece aqui e em nenhum outro lugar.",
+      "screensaverScreenSleepsHint": "Ele desliga depois de mais {minutes} minutos sem uso. Para a tela ficar o dia todo, coloque \"{field}\" em {off} acima.",
+      "screensaverScreenNone": "Nenhuma tela escolhida ainda, então por enquanto aparece o relógio flutuante.",
+      "screensaverAddPictureScreen": "Adicionar uma tela de imagens",
+      "screensaverPictureScreenName": "Arte",
+      "screensaverScreenAdded": "Tela {name} adicionada, com pinturas. Ela está desligada, então aparece só como protetor de tela. Abra-a no editor para escolher outras imagens.",
+      "screensaverScreenGone": "A tela escolhida foi excluída, então o relógio flutuante aparece no lugar.",
+      "screensaverScreenPerDisplay": "Para descansar em uma das telas de um display, escolha-a na página desse display: {names}.",
       "dimmedSectionHelp": "O protetor de tela só aparece quando o display escurece sozinho, depois de alguns minutos sem uso ou no horário que você definiu. Baixar o brilho pelo controle remoto só deixa o display mais escuro.",
       "nothingDimsNote": "Este display não escurece sozinho no momento, então o protetor de tela só vai aparecer quando você ligar o escurecimento acima.",
       "legend": {
@@ -3012,6 +3040,12 @@
         "subscriptionUnknown": "Não dá para conferir agora",
         "signInPaused": "Entrar de fora está em pausa até as {time}"
       },
+      "away": {
+        "switch": "Você não está em casa agora, então esta chave está bloqueada. O acesso remoto só pode ser desligado ou ligado em casa, no seu próprio Wi-Fi, para que o endereço que você está usando não possa ser fechado de fora.",
+        "turnOn": "Você não está em casa agora, então este botão está bloqueado. O acesso remoto só pode ser ligado em casa, no seu próprio Wi-Fi.",
+        "cancel": "Você não está em casa agora, então este botão está bloqueado. A configuração só pode ser interrompida em casa, no seu próprio Wi-Fi.",
+        "remove": "Você não está em casa agora, então este botão está bloqueado. O acesso remoto só pode ser removido em casa, no seu próprio Wi-Fi."
+      },
       "switch": {
         "label": "Acesso remoto",
         "on": "Desligue para fechar seu endereço por um tempo, para umas férias em casa ou enquanto você verifica alguma coisa. Seu endereço é mantido e nada muda em casa.",
@@ -3040,12 +3074,6 @@
       },
       "unverified": {
         "heading": "Plugin não verificado",
-      "away": {
-        "switch": "Você não está em casa agora, então esta chave está bloqueada. O acesso remoto só pode ser desligado ou ligado em casa, no seu próprio Wi-Fi, para que o endereço que você está usando não possa ser fechado de fora.",
-        "turnOn": "Você não está em casa agora, então este botão está bloqueado. O acesso remoto só pode ser ligado em casa, no seu próprio Wi-Fi.",
-        "cancel": "Você não está em casa agora, então este botão está bloqueado. A configuração só pode ser interrompida em casa, no seu próprio Wi-Fi.",
-        "remove": "Você não está em casa agora, então este botão está bloqueado. O acesso remoto só pode ser removido em casa, no seu próprio Wi-Fi."
-      },
         "message": "Este plugin não foi revisado pela equipe do Home Screens. Instale por sua conta e risco."
       },
       "permissionsHeading": "O que este plugin pode fazer",

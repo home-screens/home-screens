@@ -90,6 +90,7 @@ describe('settings-form transforms', () => {
         wakeHoldMinutes: 15,
         panelPowerOff: true,
         screensaverMode: 'blank',
+        screensaverScreenId: '',
       },
       alerts: {
         alertsEnabled: false,
@@ -122,6 +123,18 @@ describe('settings-form transforms', () => {
     const on = toConfigSettings({ ...FORM_DEFAULTS, sleep: { ...FORM_DEFAULTS.sleep, sleepEnabled: true, panelPowerOff: true } });
     expect(on.sleep?.panelPowerOff).toBe(true);
     expect(toFormState(on as GlobalSettings).sleep.panelPowerOff).toBe(true);
+  });
+
+  it('keeps the screensaver screen only while a screen is the screensaver', () => {
+    const picked = { ...FORM_DEFAULTS, sleep: { ...FORM_DEFAULTS.sleep, screensaverMode: 'screen', screensaverScreenId: 'art' } };
+    expect(toConfigSettings(picked).screensaver).toEqual({ mode: 'screen', screenId: 'art' });
+    expect(toFormState(toConfigSettings(picked) as GlobalSettings).sleep).toMatchObject({ screensaverMode: 'screen', screensaverScreenId: 'art' });
+    // Back to the clock: the screen is not carried along unread.
+    const clock = { ...picked, sleep: { ...picked.sleep, screensaverMode: 'clock' } };
+    expect(toConfigSettings(clock).screensaver).toEqual({ mode: 'clock' });
+    // "One of your screens" with none picked yet saves the choice alone.
+    const none = { ...picked, sleep: { ...picked.sleep, screensaverScreenId: '' } };
+    expect(toConfigSettings(none).screensaver).toEqual({ mode: 'screen' });
   });
 
   it('schedule disabled in form drops the persisted schedule', () => {

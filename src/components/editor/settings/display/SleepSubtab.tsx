@@ -6,6 +6,7 @@ import { useEditorStore } from '@/stores/editor-store';
 import { useTranslate } from '@/i18n';
 import { settingsHref } from '@/lib/settings-route';
 import { sleepConfigToForm, sleepFormToConfig } from '@/lib/settings-form';
+import { getDisplayScreens } from '@/lib/display-filter';
 import SleepFormFields, {
   type SleepFormValues,
 } from './SleepFormFields';
@@ -35,7 +36,7 @@ interface SleepSubtabProps {
 export default function SleepSubtab({ config, display }: SleepSubtabProps) {
   const t = useTranslate('editor');
   const tCore = useTranslate('core');
-  const { updateDisplaySettings, saveConfig } = useEditorStore();
+  const { updateDisplaySettings, saveConfig, addPictureScreen } = useEditorStore();
   const isForked = !!(display.settings?.sleep || display.settings?.screensaver);
   // Resolve each half independently against the global default. If only one
   // of `sleep` / `screensaver` is overridden, the other half must still
@@ -93,7 +94,19 @@ export default function SleepSubtab({ config, display }: SleepSubtabProps) {
       onReset={handleReset}
       testId="sleep-override-card"
     >
-      <SleepFormFields values={values} onChange={handleChange} disabled={!isForked} />
+      <SleepFormFields
+        values={values}
+        onChange={handleChange}
+        disabled={!isForked}
+        screensaverScreens={getDisplayScreens(display)}
+        onAddPictureScreen={() => {
+          const name = t('settings.sleepFormFields.screensaverPictureScreenName');
+          const id = addPictureScreen(display.id, name);
+          if (!id) return null;
+          void handleChange({ screensaverMode: 'screen', screensaverScreenId: id });
+          return name;
+        }}
+      />
     </WholeBlockOverrideCard>
   );
 }

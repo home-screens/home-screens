@@ -1,4 +1,5 @@
-import type { Screen } from '@/types/config';
+import type { ModuleInstance, Screen } from '@/types/config';
+import { backChipPlace, type BackChipPlace, type DrawnBackLook } from '@/lib/back-chip-place';
 import { dominantModuleType } from '@/lib/screen-dock';
 import { getModuleDefinition } from '@/lib/module-registry';
 
@@ -15,6 +16,64 @@ export const DEFAULT_GO_BACK_AFTER_MS = 2 * 60_000;
 /** True for a screen that waits to be opened instead of taking a turn. */
 export function showsOnlyWhenOpened(screen: Pick<Screen, 'rotation'>): boolean {
   return screen.rotation === 'opened';
+}
+
+/** True when a tap on `mod` can take the display to a screen other than `screenId`. */
+function leadsAway(mod: ModuleInstance, screenId: string): boolean {
+  if (mod.enabled === false) return false;
+  if (typeof mod.openButtonScreen === 'string' && mod.openButtonScreen !== screenId && mod.config?.interactive !== false) return true;
+  if (mod.type !== 'display-control') return false;
+  const buttons = mod.config?.dockButtons as Array<{ screenId?: string }> | undefined;
+  return Array.isArray(buttons) && buttons.some((b) => typeof b?.screenId === 'string' && b.screenId !== screenId);
+}
+
+/**
+ * Whether an opened screen can be left with no back button drawn: its quiet
+ * time runs out by itself, or a module on it (or one shown on every screen,
+ * `everyScreenModules`) has a button to another screen.
+ */
+export function hasWayOutWithoutBack(
+  screen: Pick<Screen, 'id' | 'goBackAfterMs' | 'modules'>,
+  everyScreenModules: readonly ModuleInstance[],
+): boolean {
+  if (resolveGoBackAfterMs(screen) > 0) return true;
+  return [...screen.modules, ...everyScreenModules].some((m) => leadsAway(m, screen.id));
+}
+
+/**
+ * The way back the wall draws on an opened screen: the screen's own choice,
+ * the wide bar when it has none, and the small button in place of "none"
+ * when nothing else leads away, so a display is never left stuck on a screen.
+ * Null means no button. The wall and the editor's note both read this.
+ */
+function resolveBackLook(
+  screen: Pick<Screen, 'id' | 'goBackAfterMs' | 'modules' | 'backButton'>,
+  everyScreenModules: readonly ModuleInstance[],
+): DrawnBackLook | null {
+  const look = screen.backButton?.look;
+  if (look === 'small') return 'small';
+  if (look === 'none') return hasWayOutWithoutBack(screen, everyScreenModules) ? null : 'small';
+  return 'banner';
+}
+
+/**
+ * Where the way back of an opened `screen` is drawn on a `frame`, clear of
+ * the modules shown on every screen, or null for no button. One answer for
+ * the wall and for the editor canvas, which draws the same chip to show its
+ * place.
+ */
+export function openedScreenBackPlace(
+  screen: Pick<Screen, 'id' | 'goBackAfterMs' | 'modules' | 'backButton'>,
+  everyScreenModules: readonly ModuleInstance[],
+  frame: { w: number; h: number },
+): BackChipPlace | null {
+  const look = resolveBackLook(screen, everyScreenModules);
+  if (look === null) return null;
+  return backChipPlace(
+    everyScreenModules.map((m) => ({ x: m.position.x, y: m.position.y, w: m.size.w, h: m.size.h })),
+    frame,
+    { look, corner: screen.backButton?.corner },
+  );
 }
 
 /** The longest quiet time the editor accepts: a whole day. */

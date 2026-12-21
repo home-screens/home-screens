@@ -45,7 +45,7 @@ import { getModuleDefinition } from '@/lib/module-registry';
 import { buildModuleShadow } from '@/lib/module-style';
 import type { ModuleDataSource } from '@/lib/module-props';
 import { RotationProvider, type RotationState } from '@/components/display/rotation-context';
-import { openersOf, showsOnlyWhenOpened } from '@/lib/on-demand-screen';
+import { openedScreenBackPlace, openersOf, showsOnlyWhenOpened } from '@/lib/on-demand-screen';
 import OpenedScreenBackChip from '@/components/display/OpenedScreenBackChip';
 import { toDockScreen } from '@/lib/screen-dock';
 import ModuleContextMenu, { type ModuleMenuState } from './ModuleContextMenu';
@@ -442,6 +442,13 @@ export default function EditorCanvas({ onScaleChange, canvasRef }: { onScaleChan
     () => collectPinnedModules(activeScreens).filter((p) => p.screenId !== selectedScreenId && p.mod.enabled !== false),
     [activeScreens, selectedScreenId],
   );
+  // Where the wall will draw this screen's way back, and with which look:
+  // the wall's own answer, from the modules it shows on every screen.
+  const backPlace = useMemo(() => {
+    if (!currentScreen || !showsOnlyWhenOpened(currentScreen)) return null;
+    const everyScreen = collectPinnedModules(activeScreens).filter((p) => p.mod.enabled !== false).map((p) => p.mod);
+    return openedScreenBackPlace(currentScreen, everyScreen, { w: displayWidth, h: displayHeight });
+  }, [currentScreen, activeScreens, displayWidth, displayHeight]);
   const screenLabel = useCallback((screenId: string) => {
     const index = activeScreens.findIndex((s) => s.id === screenId);
     const name = activeScreens[index]?.name.trim();
@@ -651,7 +658,7 @@ export default function EditorCanvas({ onScaleChange, canvasRef }: { onScaleChan
               {showDotsGuide && !showsOnlyWhenOpened(currentScreen) && (
                 <DotsGuide screenCount={rotatingScreenCount} scale={effectiveScale} t={t} />
               )}
-              {showsOnlyWhenOpened(currentScreen) && config && (
+              {showsOnlyWhenOpened(currentScreen) && config && backPlace && (
                 // Where the wall's back chip and its strip will sit, so what
                 // they take is seen here first, named the way the wall names
                 // it (the screen of the first module that opens this one).
@@ -665,6 +672,7 @@ export default function EditorCanvas({ onScaleChange, canvasRef }: { onScaleChan
                       onBack={() => {}}
                       inert
                       title={t('canvas.backChipTitle')}
+                      place={backPlace}
                     />
                   </div>
                 </div>
