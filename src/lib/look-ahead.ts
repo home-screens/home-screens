@@ -71,6 +71,7 @@ export function fullscreenCalendarLookAhead(
     case 'week-list':
     case 'family-grid':
     case 'agenda':
+    case 'multi-week':
     case 'rolling': return WEEK;
     case 'schedule': return scheduleColumns === 7 ? WEEK : daySteps(scheduleColumns);
     case 'month-grid': return MONTH;

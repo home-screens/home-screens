@@ -19,7 +19,7 @@ import { FULLSCREEN_THEMES } from '@/lib/fullscreen-themes';
 import { useEditorStore } from '@/stores/editor-store';
 import type { FullscreenCalendarView, TodayHighlightStyle, EventOverlapMode, WeatherPlacement, AgendaSeparators, ScheduleStartAnchor, HourWindowMode } from '@/types/config';
 import { ROLLING_HOURS_DEFAULT, ROLLING_HOURS_MAX, ROLLING_HOURS_MIN } from '@/lib/calendar-hour-window';
-import { clampRollingWeeks } from '@/lib/calendar-utils';
+import { clampRollingWeeks, clampWeeksToShow } from '@/lib/calendar-utils';
 import { FULLSCREEN_CALENDAR_VIEW_ORDER, viewsOnOffer } from '@/lib/calendar-wall-switch';
 import { useFamilyData } from '@/hooks/useFamilyData';
 import { settingsPath } from '@/lib/settings-route';
@@ -57,6 +57,7 @@ export function FullscreenCalendarConfigSection({ mod, screenId }: { mod: Module
     { value: 'family-grid', label: t('configSections.fullscreen-calendar.viewFamilyGrid') },
     { value: 'up-next', label: t('configSections.fullscreen-calendar.viewUpNext') },
     { value: 'free-time', label: t('configSections.fullscreen-calendar.viewFreeTime') },
+    { value: 'multi-week', label: t('configSections.fullscreen-calendar.viewMultiWeek') },
     { value: 'rolling', label: t('configSections.fullscreen-calendar.viewRolling') },
   ];
 
@@ -128,8 +129,8 @@ export function FullscreenCalendarConfigSection({ mod, screenId }: { mod: Module
   const dimsPast = any((v) => v !== 'up-next' && v !== 'free-time');
   // The views with room for where an event is.
   const showsLocation = any((v) => v === 'day-timeline' || v === 'week-list' || v === 'agenda' || v === 'up-next');
-  const showsGridTimes = any((v) => v === 'month-grid' || v === 'rolling');
-  const wrapsTitles = any((v) => v === 'schedule' || v === 'month-grid' || v === 'rolling');
+  const showsGridTimes = any((v) => v === 'month-grid' || v === 'multi-week' || v === 'rolling');
+  const wrapsTitles = any((v) => v === 'schedule' || v === 'month-grid' || v === 'multi-week' || v === 'rolling');
   const anyListView = any((v) => viewTraits(v).isListView);
   const anyTimeGrid = any((v) => viewTraits(v).isTimeGrid);
   const anyManyDays = any((v) => !viewTraits(v).isSingleDay);
@@ -265,6 +266,16 @@ export function FullscreenCalendarConfigSection({ mod, screenId }: { mod: Module
             max={8}
             value={c.monthMaxEventsPerCell ?? 0}
             onChange={(value) => set({ monthMaxEventsPerCell: Number(value) })}
+          />
+        )}
+        {v === 'multi-week' && (
+          <Slider
+            label={t('configSections.fullscreen-calendar.rollingWeeks')}
+            value={clampWeeksToShow(c.weeksToShow)}
+            min={2}
+            max={12}
+            step={1}
+            onChange={(value) => set({ weeksToShow: value })}
           />
         )}
         {v === 'rolling' && (

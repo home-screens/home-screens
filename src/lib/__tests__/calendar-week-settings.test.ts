@@ -38,9 +38,9 @@ describe('the Calendar card views that use the week settings', () => {
 });
 
 describe('the full-screen calendar views that use the week settings', () => {
-  it('uses the week start on the week and month views', () => {
+  it('uses the week start on the week, month and multi-week views', () => {
     const using = FULLSCREEN_CALENDAR_VIEW_ORDER.filter((view) => viewUsesWeekStart({ view }));
-    expect(using).toEqual(['week-list', 'month-grid', 'family-grid']);
+    expect(using).toEqual(['week-list', 'month-grid', 'family-grid', 'multi-week']);
   });
 
   it('counts a Schedule that starts on the first day of the week, and an Agenda with week separators', () => {
@@ -51,7 +51,7 @@ describe('the full-screen calendar views that use the week settings', () => {
   });
 
   it('prints week numbers on the same views, the Agenda aside', () => {
-    expect(FULLSCREEN_CALENDAR_VIEW_ORDER.filter((view) => viewShowsWeekNumbers({ view }))).toEqual(['week-list', 'month-grid', 'family-grid']);
+    expect(FULLSCREEN_CALENDAR_VIEW_ORDER.filter((view) => viewShowsWeekNumbers({ view }))).toEqual(['week-list', 'month-grid', 'family-grid', 'multi-week']);
     expect(viewShowsWeekNumbers({ view: 'schedule', scheduleStartAnchor: 'start-of-week' })).toBe(true);
     expect(viewShowsWeekNumbers({ view: 'agenda', agendaSeparators: 'weeks' })).toBe(false);
   });

@@ -38,7 +38,8 @@
               "family-grid",
               "up-next",
               "free-time",
-              "rolling"
+              "rolling",
+              "multi-week"
             ]
           },
           "description": "Display style: `schedule`, `week-list`, `month-grid`, `day-timeline`, `agenda`, `family-grid`, `up-next`, `free-time`, or `rolling`",
@@ -461,6 +462,16 @@
           "defaultText": "6"
         },
         {
+          "name": "weeksToShow",
+          "optional": true,
+          "type": {
+            "kind": "number",
+            "text": "number"
+          },
+          "description": "Multi-week grid view: how many whole weeks to show (2–12), starting with the week today is in",
+          "defaultText": "6"
+        },
+        {
           "name": "upNextLaterCount",
           "optional": true,
           "type": {
@@ -740,7 +751,8 @@
         "family-grid",
         "up-next",
         "free-time",
-        "rolling"
+        "rolling",
+        "multi-week"
       ]
     },
     {

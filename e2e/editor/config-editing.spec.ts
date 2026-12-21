@@ -299,6 +299,27 @@ test('fullscreen-calendar: rolling Weeks to Show slider persists', async ({ page
   expect((await moduleConfig(request, 'fullscreen-calendar')).rollingWeeksToShow).toBe(7);
 });
 
+test('fullscreen-calendar: multi-week grid is offered and its Weeks to Show slider persists', async ({ page, request }) => {
+  await selectModule(page, request, buildModuleInstance('fullscreen-calendar', { view: 'week-list' }));
+
+  await autosaved(page, async () => {
+    await page.getByRole('combobox', { name: 'View', exact: true }).selectOption({ label: 'Multi-week grid' });
+  });
+  expect((await moduleConfig(request, 'fullscreen-calendar')).view).toBe('multi-week');
+
+  // Whole weeks run 2-12, where the rolling weeks run 1-8.
+  const slider = page.getByRole('slider', { name: 'Weeks to show' });
+  await expect(slider).toHaveAttribute('min', '2');
+  await expect(slider).toHaveAttribute('max', '12');
+
+  await autosaved(page, async () => {
+    await slider.focus();
+    await slider.press('ArrowLeft');
+  });
+
+  expect((await moduleConfig(request, 'fullscreen-calendar')).weeksToShow).toBe(5);
+});
+
 test('fullscreen-calendar: a view the wall switches to has its own settings, and the week settings show for it', async ({ page, request }) => {
   await selectModule(page, request, buildModuleInstance('fullscreen-calendar', { view: 'rolling', eventTapDetails: true, wallViews: ['month-grid'] }));
 

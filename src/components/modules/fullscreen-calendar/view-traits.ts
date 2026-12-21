@@ -2,7 +2,7 @@ import { addDays, endOfWeek, startOfDay, startOfWeek } from 'date-fns';
 import { CalendarClock, CalendarRange, Columns3, Grid3X3, Hourglass, List, ScrollText, Users, Zap, type LucideIcon } from 'lucide-react';
 import { formatDateSync, formatDayRange, fullDateHeading } from '@/i18n';
 import type { TranslateFn } from '@/i18n';
-import { clampAgendaDays, clampRollingWeeks, weekStartsOnFor } from '@/lib/calendar-utils';
+import { clampAgendaDays, clampRollingWeeks, clampWeeksToShow, weekStartsOnFor } from '@/lib/calendar-utils';
 import { weekNumberFor } from '@/lib/week-number';
 import { viewDayWindow } from '@/lib/calendar-legend';
 import type { FullscreenCalendarConfig, FullscreenCalendarView, WeatherPlacement } from '@/types/config';
@@ -84,9 +84,9 @@ function titleShowsWeekNumber(config: Pick<FullscreenCalendarConfig, 'view' | 's
 
 type WeekShapeConfig = Pick<FullscreenCalendarConfig, 'view' | 'scheduleStartAnchor' | 'agendaSeparators'>;
 
-/** Whether a view can print week numbers: down the side of the Month grid, or in a week-shaped title. */
+/** Whether a view can print week numbers: down the side of the Month and Multi-week grids, or in a week-shaped title. */
 export function viewShowsWeekNumbers(config: WeekShapeConfig): boolean {
-  return config.view === 'month-grid' || titleShowsWeekNumber(config);
+  return config.view === 'month-grid' || config.view === 'multi-week' || titleShowsWeekNumber(config);
 }
 
 /**
@@ -102,6 +102,14 @@ export function viewUsesWeekStart(config: WeekShapeConfig): boolean {
  *  the view's aria label and the trait share one string. */
 export function rollingRangeTitle(today: Date, weeks: number, locale: string): string {
   const start = startOfDay(today);
+  return formatDayRange(start, addDays(start, weeks * 7 - 1), locale);
+}
+
+/** "December 21, 2026 – January 31, 2027" for the multi-week grid: `weeks`
+ *  whole weeks from the first day of the week `today` is in. Exported so the
+ *  view's aria label and the trait share one string. */
+export function multiWeekRangeTitle(today: Date, weeks: number, weekStartsOn: 0 | 1, locale: string): string {
+  const start = startOfWeek(today, { weekStartsOn });
   return formatDayRange(start, addDays(start, weeks * 7 - 1), locale);
 }
 
@@ -223,6 +231,17 @@ export const VIEW_TRAITS: Record<FullscreenCalendarView, ViewTraits> = {
       rollingRangeTitle(anchor, clampRollingWeeks(config.rollingWeeksToShow), locale),
     legendWindow: ({ today, anchor = today, weekStartsOn, config }) =>
       viewDayWindow({ kind: 'days', today: anchor, weekStartsOn, count: clampRollingWeeks(config.rollingWeeksToShow) * 7 }),
+  },
+  'multi-week': {
+    icon: CalendarRange,
+    labelKey: 'fullscreen-calendar.viewLabels.multiWeek',
+    emptyKey: 'fullscreen-calendar.noUpcomingEvents',
+    isTimeGrid: false, isListView: false, isPersonView: false, isSingleDay: false,
+    weather: { days: false, events: false },
+    headerTitle: ({ today, anchor = today, locale, config }) =>
+      multiWeekRangeTitle(anchor, clampWeeksToShow(config.weeksToShow), weekStartsOnFor(config.startDay), locale),
+    legendWindow: ({ today, anchor = today, weekStartsOn, config }) =>
+      viewDayWindow({ kind: 'weeks', today: anchor, weekStartsOn, count: clampWeeksToShow(config.weeksToShow) }),
   },
 };
 

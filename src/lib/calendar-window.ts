@@ -136,6 +136,9 @@ function getModuleWindow(mod: Pick<ModuleInstance, 'type' | 'config'>, now: Date
     if (view === 'rolling') {
       return gridWindow('days', now, weekStartsOn, clampRollingWeeks((mod.config as Partial<FullscreenCalendarConfig>).rollingWeeksToShow) * 7);
     }
+    if (view === 'multi-week') {
+      return gridWindow('weeks', now, weekStartsOn, clampWeeksToShow((mod.config as Partial<FullscreenCalendarConfig>).weeksToShow));
+    }
     if (view === 'week-list' || view === 'family-grid') return gridWindow('week', now, weekStartsOn);
     // Up next lists today's finished events under "Earlier" and free time
     // draws the whole day's busy blocks, so both need today from midnight.

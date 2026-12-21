@@ -241,7 +241,8 @@
       "agenda": "Agenda",
       "familyGrid": "Family",
       "freeTime": "Free time",
-      "rolling": "Rolling"
+      "rolling": "Rolling",
+      "multiWeek": "Weeks"
     },
     "zones": {
       "morning": "Morning",

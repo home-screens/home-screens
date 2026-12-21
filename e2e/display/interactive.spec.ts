@@ -581,6 +581,7 @@ test.describe('fullscreen-calendar event tap', () => {
     'up-next': 'timed-and-all-day',
     'free-time': 'timed-only',
     'rolling': 'timed-and-all-day',
+    'multi-week': 'timed-and-all-day',
   };
   const VIEWS = Object.keys(VIEW_TAP_COVERED) as FullscreenCalendarView[];
 

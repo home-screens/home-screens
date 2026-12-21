@@ -1297,6 +1297,27 @@ export const FULLSCREEN_CALENDAR_VARIANTS: ConfigVariant[] = [
     expect: lacks('FSC NEAR', 'FSC FARWEEK'),
   },
 
+  // ================= MULTI-WEEK GRID VIEW =================
+
+  {
+    // Whole weeks from the week today is in: at 2 weeks today and a day+7
+    // event (always next week's row) render, a day+14 one (the third week)
+    // does not.
+    type: 'fullscreen-calendar', name: 'multi-week-view', kind: 'networked', stubKey: 'calendar',
+    stubBody: [
+      { id: 'fmw-1', title: 'FSC THISWEEK', start: localIso(0, 9, 0), end: localIso(0, 10, 0), allDay: false },
+      { id: 'fmw-2', title: 'FSC NEXTWEEK', start: localIso(7, 9, 0), end: localIso(7, 10, 0), allDay: false },
+      { id: 'fmw-3', title: 'FSC THIRDWEEK', start: localIso(14, 9, 0), end: localIso(14, 10, 0), allDay: false },
+    ],
+    config: { view: 'multi-week', weeksToShow: 2 },
+    expect: async (mod) => {
+      await expect(mod).toContainText('FSC THISWEEK');
+      await expect(mod).toContainText('FSC NEXTWEEK');
+      await expect(mod).not.toContainText('FSC THIRDWEEK');
+      await expect(mod.getByRole('gridcell')).toHaveCount(14);
+    },
+  },
+
   // ================= NAME TAGS, COLOR KEY MODES, PEOPLE FILTER (both modules) =================
   // Three people on the roster: Alpha owns src-a, Beta owns src-b, Quiet owns
   // nothing; 'src-shared' belongs to nobody. Kids = Alpha only, so a group

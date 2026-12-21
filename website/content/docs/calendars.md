@@ -82,7 +82,7 @@ The first colour is the one the calendar came with: pick it to put that colour b
 
 A day on the wall only has room for so many events. By default the earliest ones keep their rows, so a 7 AM bin collection can push a birthday dinner into "+3 more". Under **Settings > Calendar > Calendar order**, drag your calendars into the order you care about, most wanted first. On a full day the calendars at the top keep their rows and the ones at the bottom drop off first. The events that stay are still listed by time, all-day events first, and the colour key lists calendars in the order you chose. **Back to time order** undoes it.
 
-The order matters wherever a day can run out of room: the month, rolling weeks and family grid views of the Full-Screen Calendar, and the Week grid, Multi-week grid, Month grid and Rolling weeks views of the small Calendar module. Views that show a whole day, like the agenda and the week list, list everything by time.
+The order matters wherever a day can run out of room: the month, multi-week, rolling weeks and family grid views of the Full-Screen Calendar, and the Week grid, Multi-week grid, Month grid and Rolling weeks views of the small Calendar module. Views that show a whole day, like the agenda and the week list, list everything by time.
 
 ## Who is who
 

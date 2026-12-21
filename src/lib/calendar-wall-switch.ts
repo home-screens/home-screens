@@ -11,7 +11,7 @@ import { eventsInWindow } from '@/lib/calendar-legend';
 
 /** The full-screen calendar's views in the editor's order, which the wall's buttons keep. */
 export const FULLSCREEN_CALENDAR_VIEW_ORDER: readonly FullscreenCalendarView[] = [
-  'schedule', 'week-list', 'month-grid', 'day-timeline', 'agenda', 'family-grid', 'up-next', 'free-time', 'rolling',
+  'schedule', 'week-list', 'month-grid', 'day-timeline', 'agenda', 'family-grid', 'up-next', 'free-time', 'multi-week', 'rolling',
 ];
 
 /** The Calendar card's views in the editor's order. */

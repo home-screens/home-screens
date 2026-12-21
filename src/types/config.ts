@@ -1916,7 +1916,7 @@ export interface ClockConfig {
 // Fullscreen calendar module config (Skylight-inspired ambient display)
 export type FullscreenCalendarView =
   | 'schedule' | 'week-list' | 'month-grid' | 'day-timeline' | 'agenda'
-  | 'family-grid' | 'up-next' | 'free-time' | 'rolling';
+  | 'family-grid' | 'up-next' | 'free-time' | 'rolling' | 'multi-week';
 // Time-grid hour range: the configured fixed hours, or a window of
 // `rollingHours` that slides with the clock so what is next stays full size.
 export type HourWindowMode = 'fixed' | 'rolling';
@@ -2308,6 +2308,14 @@ export interface FullscreenCalendarConfig {
    * @default 6
    */
   rollingWeeksToShow?: number;
+
+  // Multi-week grid view: weeks rendered, 2-12 (row 1 is the current week)
+  /**
+   * Multi-week grid view: how many whole weeks to show (2–12), starting with the week today is in
+   *
+   * @default 6
+   */
+  weeksToShow?: number;
 
   // Up next view
   /**

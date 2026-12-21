@@ -43,6 +43,7 @@ import { FamilyGridView } from './FamilyGridView';
 import { UpNextView } from './UpNextView';
 import { FreeTimeView } from './FreeTimeView';
 import { RollingWeeksView } from './RollingWeeksView';
+import { MultiWeekGridView } from './MultiWeekGridView';
 import { CalendarTapOverlays } from '../shared/CalendarTapOverlays';
 import { useWallCalendarAdding } from '../shared/useWallCalendarAdding';
 import { CalendarLegend } from '../shared/CalendarLegend';
@@ -77,6 +78,7 @@ const MemoFamilyGridView = memo(FamilyGridView);
 const MemoUpNextView = memo(UpNextView);
 const MemoFreeTimeView = memo(FreeTimeView);
 const MemoRollingWeeksView = memo(RollingWeeksView);
+const MemoMultiWeekGridView = memo(MultiWeekGridView);
 
 // Shared view types/helpers live in view-support (the views import from
 // there, never from this module, so there is no parent↔view import cycle).
@@ -565,7 +567,7 @@ export default function FullscreenCalendarModule({
         >
           {headerTitle}
         </h1>
-        {(look.on || look.away || look.limit !== null) && <HeaderLookAheadTag look={look} scale={scale} tagged={!(config.view === 'rolling' && clampRollingWeeks(config.rollingWeeksToShow) > 1)} />}
+        {(look.on || look.away || look.limit !== null) && <HeaderLookAheadTag look={look} scale={scale} tagged={!(config.view === 'multi-week' || (config.view === 'rolling' && clampRollingWeeks(config.rollingWeeksToShow) > 1))} />}
         {titleNote && (
           <DayNoteLine
             text={titleNote}
@@ -714,6 +716,7 @@ export default function FullscreenCalendarModule({
                 {config.view === 'up-next' && <MemoUpNextView {...viewProps} />}
                 {config.view === 'free-time' && <MemoFreeTimeView {...viewProps} />}
                 {config.view === 'rolling' && <MemoRollingWeeksView {...viewProps} />}
+                {config.view === 'multi-week' && <MemoMultiWeekGridView {...viewProps} />}
               </motion.div>
             </AnimatePresence>
           </DaySheetContext.Provider>

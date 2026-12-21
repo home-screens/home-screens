@@ -312,6 +312,16 @@ describe('getCalendarFetchWindow', () => {
     expect(fullscreen!.timeMax).toBe(addDays(startOfDay(NOW), 22).toISOString());
   });
 
+  it('fetches the same whole weeks for a multi-week grid on both modules', () => {
+    const windowFor = (type: 'calendar' | 'fullscreen-calendar', config: Record<string, unknown>) =>
+      getCalendarFetchWindow([makeScreen([makeModule(type, config)])], NOW, DAYS_AHEAD)!;
+    const compact = windowFor('calendar', { viewMode: 'multi-week', weeksToShow: 12, startDay: 'monday' });
+    const fullscreen = windowFor('fullscreen-calendar', { view: 'multi-week', weeksToShow: 12, startDay: 'monday' });
+    expect(fullscreen).toEqual(compact);
+    // Twelve weeks reach past the default look-ahead, so the grid asked for them.
+    expect(new Date(fullscreen.timeMax!).getTime()).toBeGreaterThan(addDays(startOfDay(NOW), 77).getTime());
+  });
+
   it('defaults the rolling window to 6 weeks and clamps to 1-8', () => {
     const def = getCalendarFetchWindow(
       [makeScreen([makeModule('calendar', { viewMode: 'rolling' })])], NOW, DAYS_AHEAD,
