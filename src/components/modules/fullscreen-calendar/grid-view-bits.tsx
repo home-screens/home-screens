@@ -1,5 +1,6 @@
 'use client';
 
+import { useLayoutEffect, useRef, useState } from 'react';
 import { keepMostWanted, wantedFirst } from '@/lib/calendar-order';
 import { isSameDay } from 'date-fns';
 import { dayMonthPattern, formatDateSync, useFormattingLocale, useTranslate } from '@/i18n';
@@ -132,8 +133,26 @@ function GridCellBody({ day, notes, dayEvents, maxEvents, showMonthName = false,
   const birthdayEvs = dayEvents.filter(ev => ev.kind === 'birthday');
   const timedEvs = dayEvents.filter(ev => !ev.allDay);
   const hasBirthday = birthdayEvs.length > 0;
-  const maxShow = Math.max(1, maxEvents - allDayEvs.length - birthdayEvs.length);
+  const budget = Math.max(1, maxEvents - allDayEvs.length - birthdayEvs.length);
+  // "+N more" is a row past the budget. A tall row has the slack for it; a
+  // short one (many weeks on a landscape wall) does not, and the pill was cut
+  // off at the cell's edge. So the pill is measured, and a cell it does not
+  // fit in gives up an event row to it. `fitKey` is everything the fit
+  // depends on: when it changes, the count starts from the budget again.
+  const fitKey = `${budget}|${timedEvs.length}|${allDayEvs.length}|${birthdayEvs.length}|${notes?.length ?? 0}|${fontSize}|${wrapTitles}|${showTimes}`;
+  const [fit, setFit] = useState({ key: fitKey, given: 0 });
+  const given = fit.key === fitKey ? fit.given : 0;
+  const maxShow = Math.max(1, budget - given);
   const overflow = timedEvs.length > maxShow ? timedEvs.length - maxShow : 0;
+  const moreRef = useRef<HTMLElement | null>(null);
+  useLayoutEffect(() => {
+    const more = moreRef.current;
+    const cell = more?.closest('[role="gridcell"]');
+    if (!more || !cell || maxShow <= 1) return;
+    if (more.getBoundingClientRect().bottom > cell.getBoundingClientRect().bottom + 0.5) {
+      setFit({ key: fitKey, given: given + 1 });
+    }
+  }, [fitKey, given, maxShow, overflow]);
   // With taps on, the day number row and "+N more" open the whole day: the
   // cell's buttons. The cell around this makes the rest of it open the day
   // for a finger (openDayCellProps). A day with only a note opens too.
@@ -298,11 +317,11 @@ function GridCellBody({ day, notes, dayEvents, maxEvents, showMonthName = false,
       {overflow > 0 && (dayTap ? (
         // At the event titles' size, as the mockup draws it: the line it
         // replaces was a quiet footnote, the pill is something to tap.
-        <WallButton {...dayTap} style={moreButtonStyle(fontSize * 0.55, scale)}>
+        <WallButton {...dayTap} ref={(el) => { moreRef.current = el; }} style={moreButtonStyle(fontSize * 0.55, scale)}>
           {t('fullscreen-calendar.moreCount', { count: overflow })}
         </WallButton>
       ) : (
-        <div style={{
+        <div ref={(el) => { moreRef.current = el; }} style={{
           fontSize: fontSize * 0.5,
           fontWeight: 600,
           color: 'var(--cal-text-tertiary)',
