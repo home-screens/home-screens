@@ -104,3 +104,34 @@ describe('WeatherDailyView day presentation', () => {
     expect(labelOf('2026-03-17')).toBe('Tmrw');
   });
 });
+
+describe('WeatherDailyView precipitation amount', () => {
+  afterEach(cleanup);
+
+  const wetAndDry: ForecastDay[] = [
+    { date: '2026-03-15', high: 78, low: 61, icon: 'clear-day', description: 'Sunny', precipAmount: 0 },
+    { date: '2026-03-16', high: 80, low: 63, icon: 'clear-day', description: 'Sunny', precipAmount: 0 },
+    { date: '2026-03-17', high: 82, low: 64, icon: 'rain', description: 'Rain', precipAmount: 20 },
+  ];
+
+  function amounts(config: Partial<WeatherConfig>, days = wetAndDry) {
+    render(
+      <I18nProvider locale="en-US" blob={{ core: enUSCore, modules: enUSModules, weather: enUSWeather }}>
+        <WeatherDailyView config={{ view: 'daily', iconSet: 'outline', daysToShow: 3, showHighLow: true, showTitle: false, ...config } as WeatherConfig} hourly={[]} forecast={days} units="metric" scaledFontSize={16} timeFormat="24h" />
+      </I18nProvider>,
+    );
+    return screen.queryAllByTestId('weather-precip-amount').map((el) => el.textContent);
+  }
+
+  it('shows an amount under every day, dry ones and today included', () => {
+    expect(amounts({ showPrecipAmount: true })).toEqual(['0 mm', '0 mm', '20 mm']);
+  });
+
+  it('shows none when the setting is off', () => {
+    expect(amounts({ showPrecipAmount: false })).toEqual([]);
+  });
+
+  it('leaves a day out only when the source sent no amount for it', () => {
+    expect(amounts({ showPrecipAmount: true }, [wetAndDry[2], { ...wetAndDry[1], precipAmount: undefined }])).toEqual(['20 mm']);
+  });
+});

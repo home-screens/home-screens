@@ -74,6 +74,9 @@ export default function WeatherDailyView({ config, forecast, units, timezone, sc
                   </div>
                   <div className="flex flex-col items-center gap-[0.05em]">
                     <WeatherStat icon={CloudRain} value={days[0].precipProbability} unit="%" visible={config.showPrecipitation !== false} fontSize="0.85em" />
+                    {config.showPrecipAmount && days[0].precipAmount != null && (
+                      <span className="whitespace-nowrap" style={{ fontSize: '0.7em', opacity: TEXT_OPACITY.dim }} data-testid="weather-precip-amount">{formatPrecipAmount(days[0].precipAmount, units, formattingLocale)}</span>
+                    )}
                     <WeatherStat icon={Droplets} value={days[0].humidity} unit="%" visible={config.showHumidity} fontSize="0.85em" />
                     <WeatherStat icon={Wind} value={days[0].windSpeed} unit={` ${windUnit}`} visible={config.showWind} fontSize="0.85em" />
                   </div>
@@ -97,7 +100,7 @@ export default function WeatherDailyView({ config, forecast, units, timezone, sc
                     </span>
                     <Icon size="1.8em" strokeWidth={1.5} aria-label={getLocalizedConditionLabel(day.icon, tWeather)} role="img" />
                     <WeatherStat icon={CloudRain} value={day.precipProbability} unit="%" visible={config.showPrecipitation !== false} />
-                    {config.showPrecipAmount && day.precipAmount != null && day.precipAmount > 0 && (
+                    {config.showPrecipAmount && day.precipAmount != null && (
                       <span className="whitespace-nowrap" style={{ fontSize: '0.7em', opacity: TEXT_OPACITY.dim }} data-testid="weather-precip-amount">{formatPrecipAmount(day.precipAmount, units, formattingLocale)}</span>
                     )}
                     {showHighLow && (

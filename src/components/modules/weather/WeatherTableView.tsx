@@ -58,7 +58,7 @@ export default function WeatherTableView({ config, forecast, units, timezone, sc
                   </div>
                 )}
                 <WeatherStat icon={CloudRain} value={day.precipProbability} unit="%" visible={config.showPrecipitation !== false} />
-                {config.showPrecipAmount && day.precipAmount != null && day.precipAmount > 0 && (
+                {config.showPrecipAmount && day.precipAmount != null && (
                   <span className="whitespace-nowrap" style={{ fontSize: '0.7em', opacity: TEXT_OPACITY.tertiary }} data-testid="weather-precip-amount">{formatPrecipAmount(day.precipAmount, units, formattingLocale)}</span>
                 )}
                 <WeatherStat icon={Droplets} value={day.humidity} unit="%" visible={config.showHumidity} />
