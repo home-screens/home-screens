@@ -168,6 +168,17 @@ describe('a linked hub', () => {
     });
   });
 
+  it('tells the service the address was closed from here, with its key', async () => {
+    const { service, fetchImpl } = serviceAnswering(() => json({ setUp: false, link: 'none' }));
+    expect(await service.cutOff(HUB_KEY)).toEqual({ ok: true });
+    expect(fetchImpl).toHaveBeenCalledWith('https://api.example/v1/hub/cut-off', {
+      method: 'POST',
+      headers: { Accept: 'application/json', Authorization: `Bearer ${HUB_KEY}` },
+    });
+    const { service: busy } = serviceAnswering(() => json({ error: { code: 'request.tooMany', message: 'Slow down.' } }, 429));
+    expect(await busy.cutOff(HUB_KEY)).toEqual({ ok: false, reason: 'refused', status: 429, code: 'request.tooMany' });
+  });
+
   it('reads whether the service holds a line for it, and takes silence for yes', async () => {
     const held = serviceAnswering(() => json({ ...STANDING, setUp: true, next: null }));
     expect(await held.service.hubStanding(HUB_KEY)).toMatchObject({ setUp: true });

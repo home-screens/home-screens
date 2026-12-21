@@ -1,7 +1,7 @@
 /**
  * The hub's side of the remote access service's API: asking for a code,
  * asking whether the website has said yes, reading where a linked hub
- * stands, and unlinking.
+ * stands, making and closing its line, and unlinking.
  *
  * Every answer is checked before it is believed, since the hub acts on it: a
  * code that does not look like a code or a key that does not look like a key
@@ -88,6 +88,8 @@ export interface RemoteService {
   /** Asks the service to make this hub's line. Refused with `hub.alreadySetUp` when it holds one: ask `rotate`. */
   setUp(hubKey: string): Promise<LineSetUp | ServiceFailure>;
   rotate(hubKey: string): Promise<LineRotated | ServiceFailure>;
+  /** Tells the service this hub closed its address itself, so the line is taken down. The hub stays linked. Safe to repeat. */
+  cutOff(hubKey: string): Promise<{ ok: true } | ServiceFailure>;
 }
 
 const UNREACHABLE: ServiceUnreachable = { ok: false, reason: 'unreachable' };
@@ -229,6 +231,11 @@ export function createRemoteService(baseUrl: string, fetchImpl: ServiceFetch): R
       if (!answer.ok) return answer;
       const secret = helperSecret(answer.json.connector);
       return secret ? { ok: true, secret } : UNREACHABLE;
+    },
+
+    async cutOff(hubKey) {
+      const answer = await ask('POST', '/v1/hub/cut-off', { hubKey });
+      return answer.ok ? { ok: true } : answer;
     },
   };
 }

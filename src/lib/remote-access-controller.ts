@@ -202,7 +202,8 @@ export function createRemoteAccessController(deps: RemoteAccessDeps): RemoteAcce
           hubKey, at: deps.now(), reachable: true,
           step: linkedStepFrom(answer.next), address: answer.address, website: answer.website,
         };
-        await line.heard(hubKey, { subscribed: answer.subscribed, setUp: answer.setUp });
+        const step = linkedStepFrom(answer.next);
+        await line.heard(hubKey, { subscribed: answer.subscribed, setUp: answer.setUp, ready: step === 'ready', address: answer.address });
       } else if (answer && answer.reason === 'refused' && answer.status === 401) {
         // The service no longer knows this key: the hub was unlinked on the
         // website, or another Home Screens took its place. The key is dead,
@@ -343,7 +344,10 @@ export function createRemoteAccessController(deps: RemoteAccessDeps): RemoteAcce
   function turnOff(): Promise<void> {
     return inTurn(async () => {
       const file = await readRemoteAccess();
-      if (file.linked) await line.turnOff(file.linked.hubKey);
+      if (!file.linked) return;
+      await line.turnOff(file.linked.hubKey);
+      // Not waited for: the switch has done its job once the address is closed here.
+      line.letGo(file.linked.hubKey);
     });
   }
 

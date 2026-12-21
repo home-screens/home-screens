@@ -38,6 +38,8 @@ function rig(over: Partial<RemoteAccessDeps> = {}) {
     started: [] as string[],
     standingAsks: 0,
     unlinked: [] as string[],
+    cutOffs: [] as string[],
+    cutOff: { ok: true } as Awaited<ReturnType<RemoteService['cutOff']>>,
     notes: [] as string[],
   };
   const service: RemoteService = {
@@ -69,6 +71,13 @@ function rig(over: Partial<RemoteAccessDeps> = {}) {
     },
     async rotate() {
       return { ok: true, secret: SECRET };
+    },
+    async cutOff(hubKey) {
+      state.cutOffs.push(hubKey);
+      if (!state.cutOff.ok) return state.cutOff;
+      // From here on the service says it holds no line for this hub.
+      if (state.standing.ok) state.standing = { ...state.standing, setUp: false };
+      return state.cutOff;
     },
   };
   const made = madeUpLine();
@@ -437,7 +446,7 @@ describe('opening a linked hub\'s address', () => {
     expect((await none.controller.facts()).helper).toBe('none');
   });
 
-  it('turns off and back on without the service, even when the service is out of reach', async () => {
+  it('tells the service when it is turned off, and makes the line afresh when turned back on', async () => {
     const { controller, state, world } = await linkedRig();
     await controller.turnOn();
     await until(async () => await stateOf(controller) === 'on');
@@ -445,11 +454,45 @@ describe('opening a linked hub\'s address', () => {
     expect(await stateOf(controller)).toBe('off');
     expect(world.process.running).toBe(false);
     expect(world.doorOpen).toBe(false);
-    expect(world.disk).toEqual({ helper: 'real', secret: SECRET });
+    await until(async () => state.cutOffs.length === 1);
+    await until(async () => world.disk.secret === null);
+    expect(world.disk).toEqual({ helper: 'real', secret: null });
+    expect(await controller.turnOn()).toEqual({ ok: true });
+    await until(async () => await stateOf(controller) === 'on');
+    expect(world.disk.secret).toBe(SECRET);
+  });
+
+  it('turns off and back on without the service when the service is out of reach', async () => {
+    const { controller, state, world } = await linkedRig();
+    await controller.turnOn();
+    await until(async () => await stateOf(controller) === 'on');
+    state.cutOff = UNREACHABLE;
     state.standing = UNREACHABLE;
+    await controller.turnOff();
+    expect(await stateOf(controller)).toBe('off');
+    await until(async () => state.cutOffs.length === 1);
+    expect(world.disk).toEqual({ helper: 'real', secret: SECRET });
     expect(await controller.turnOn()).toEqual({ ok: true });
     await until(async () => await stateOf(controller) === 'on');
     expect(world.process.running).toBe(true);
+  });
+
+  it('opens again by itself once an ended subscription is running again', async () => {
+    const { controller, state, world, pass } = await linkedRig();
+    await controller.turnOn();
+    await until(async () => await stateOf(controller) === 'on');
+    const running = state.standing;
+    state.standing = { ...running, subscribed: false, next: 'subscribe', setUp: false } as typeof state.standing;
+    await pass(11);
+    expect(await stateOf(controller)).toBe('off');
+    expect(world.doorOpen).toBe(false);
+    // Nobody opens the page: the hub's own ask, a minute on, finds the subscription running.
+    state.standing = { ...running, setUp: false } as typeof state.standing;
+    const asks = state.standingAsks;
+    await pass(61);
+    expect(state.standingAsks).toBeGreaterThan(asks);
+    await until(async () => world.doorOpen);
+    expect(await stateOf(controller)).toBe('on');
   });
 
   it('comes back on by itself after a restart', async () => {
