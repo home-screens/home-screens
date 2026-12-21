@@ -15,6 +15,43 @@ export const REMOTE_MIN_PASSWORD_LENGTH = 12;
 
 export type RemotePasswordProblem = 'short' | 'common';
 
+/**
+ * How the hub's password stands for the outside, as the Remote access page
+ * says it: no password at all, too short, one lots of people use, set before
+ * the hub kept a note either way (so it finds out at the next sign-in), or
+ * fine.
+ */
+export type OutsidePasswordStanding = 'none' | RemotePasswordProblem | 'unknown' | 'ok';
+
+/**
+ * What a hub keeps about a password that is not fit for the outside: which
+ * of the two reasons, and the salt of the password it was seen on. Nothing
+ * about the password itself: not its length, not a piece of it. "Short" says
+ * only that it is under the length the rule names, and "common" only that it
+ * is on the list in this file, which anybody guessing tries first anyway.
+ */
+export interface OutsidePasswordNote {
+  salt: string;
+  why: RemotePasswordProblem;
+}
+
+/**
+ * The standing of the password whose salt is `salt`, from the two notes the
+ * hub keeps. A note counts only for the password it names, so a password put
+ * in place some other way (a restored file, a hand edit) reads as not known.
+ */
+export function outsidePasswordStanding(
+  password: { set: boolean; salt: unknown; fitForOutside?: unknown; unfitForOutside?: unknown },
+): OutsidePasswordStanding {
+  if (!password.set) return 'none';
+  const { salt } = password;
+  if (typeof salt !== 'string' || salt === '') return 'unknown';
+  if (password.fitForOutside === salt) return 'ok';
+  const note = password.unfitForOutside as Partial<OutsidePasswordNote> | null | undefined;
+  if (note && typeof note === 'object' && note.salt === salt && (note.why === 'short' || note.why === 'common')) return note.why;
+  return 'unknown';
+}
+
 /** Rows of keys and counting orders people type along, forwards and backwards. */
 const ROWS = ['0123456789', 'abcdefghijklmnopqrstuvwxyz', 'qwertyuiopasdfghjklzxcvbnm', 'qwertzuiopasdfghjklyxcvbnm', 'azertyuiopqsdfghjklmwxcvbn']
   .flatMap((row) => [row, [...row].reverse().join('')]);

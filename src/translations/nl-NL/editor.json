@@ -5,6 +5,13 @@
       "corrupt": "De opgeslagen roosters konden niet worden gelezen. Zet het bestand terug of herstel het voordat je iets wijzigt.",
       "reopen": "Open de roosterpagina opnieuw en probeer nog eens op te slaan.",
       "invalid": "Iets in de roosters kon zo niet worden opgeslagen. Laad de pagina opnieuw en maak de wijziging nog eens."
+    },
+    "remoteAccess": {
+      "homeOnly": "Dat kan alleen thuis, op je eigen wifi.",
+      "blocked": "Toegang op afstand kan nog niet worden ingesteld. Op deze pagina staat wat er eerst moet gebeuren.",
+      "serviceUnreachable": "De dienst voor toegang op afstand was niet bereikbaar, dus er is niets veranderd. Probeer het zo nog eens.",
+      "tooMany": "Er zijn te veel codes aangevraagd. Wacht een paar minuten en probeer het opnieuw.",
+      "alreadyLinked": "Deze Home Screens is al gekoppeld."
     }
   },
   "languageAndRegion": {
@@ -2694,6 +2701,149 @@
       "grownUpPointerPrefix": "Wil je dat de muur om een code vraagt voordat kinderen tickets uitgeven? Dat stel je in bij ",
       "grownUpPointerSuffix": " op de pagina Gezin.",
       "forgotPasswordHintDocker": "Wachtwoord vergeten? Ga op de computer waarop Docker draait naar de map met je compose-bestand en voer daar deze opdracht uit: {command}"
+    },
+    "remoteAccessPage": {
+      "description": "Open de editor en de gezinsafstandsbediening als je niet thuis bent.",
+      "loadFailed": "Toegang op afstand kon niet worden gecontroleerd. Laad de pagina opnieuw om het nog eens te proberen.",
+      "needsAttention": "Toegang op afstand vraagt even aandacht",
+      "homeOnly": "Koppelen kan alleen thuis worden gestart, op je eigen wifi.",
+      "actions": {
+        "openSecurity": "Beveiliging openen",
+        "newCode": "Nieuwe code maken"
+      },
+      "lead": {
+        "off": {
+          "title": "Toegang op afstand staat uit",
+          "body": "De editor en de gezinsafstandsbediening gaan alleen open op de wifi thuis."
+        },
+        "blocked": {
+          "title": "Toegang op afstand kan nog niet worden ingesteld",
+          "noPassword": "Home Screens heeft geen wachtwoord.",
+          "shortPassword": "Je wachtwoord is hiervoor te kort.",
+          "commonPassword": "Je wachtwoord is er een dat heel veel mensen gebruiken.",
+          "unknownPassword": "Home Screens heeft je wachtwoord nog niet gezien.",
+          "onlyAllowedNetworks": "“{switchName}” staat aan."
+        },
+        "linking": {
+          "title": "Bezig met koppelen aan je account",
+          "body": "Rond het af op de website. Deze pagina gaat vanzelf verder als je klaar bent."
+        },
+        "linked": {
+          "title": "Gekoppeld aan je account",
+          "chooseAddress": "Er is nog één ding te doen op de website: het adres van je gezin kiezen.",
+          "ready": "Je account en het adres van je gezin zijn klaar."
+        },
+        "unreachable": {
+          "title": "Gekoppeld, maar de dienst voor toegang op afstand is nu niet bereikbaar",
+          "body": "Home Screens probeert het vanzelf opnieuw."
+        },
+        "ended": {
+          "title": "Toegang op afstand is gestopt",
+          "body": "Je abonnement is afgelopen."
+        }
+      },
+      "notices": {
+        "noPassword": {
+          "title": "Stel eerst een wachtwoord in",
+          "body": "Van buiten je huis is het wachtwoord het enige slot op de deur. Zonder wachtwoord kan iedereen die je adres vindt de editor openen. Het moet {min} tekens of meer hebben."
+        },
+        "shortPassword": {
+          "title": "Kies een langer wachtwoord",
+          "body": "Van buiten je huis is het wachtwoord het enige slot op de deur, dus het moet {min} tekens of meer hebben. Drie of vier woorden achter elkaar werken goed en zijn makkelijk te onthouden. Thuis blijft je wachtwoord werken tot je het wijzigt."
+        },
+        "commonPassword": {
+          "title": "Kies een wachtwoord dat alleen van jou is",
+          "body": "Dat van jou staat op de lijst met wachtwoorden die heel veel mensen gebruiken, en die probeert een vreemde het eerst. Kies een ander met {min} tekens of meer. Thuis blijft je wachtwoord werken tot je het wijzigt."
+        },
+        "unknownPassword": {
+          "title": "Meld je één keer af en weer aan",
+          "body": "Je wachtwoord is ingesteld voordat toegang op afstand er was, en Home Screens bewaart nooit een leesbare kopie. Daarom weet het nog niet of dat van jou lang genoeg is. Dat blijkt de volgende keer dat je je thuis aanmeldt. Meld je af, meld je weer aan en kom terug naar deze pagina."
+        },
+        "onlyAllowedNetworks": {
+          "title": "Zet eerst “{switchName}” uit",
+          "body": "Die schakelaar weigert alles wat niet op je lijst met netwerken staat, en iemand die niet thuis is staat daar nooit op. De twee kunnen dus niet tegelijk aan staan. Zet hem uit bij {place} en kom dan terug."
+        },
+        "expired": {
+          "title": "Die code is verlopen",
+          "body": "Er is niets gekoppeld. Maak een nieuwe code en typ de nieuwe op de website. Wat je daar al hebt gedaan, blijft bewaard."
+        },
+        "refused": {
+          "title": "Home Screens is niet gekoppeld",
+          "body": "De website heeft deze code niet bevestigd. Was jij dat, maak dan een nieuwe code en probeer het opnieuw. Zo niet, dan is hier niets veranderd."
+        },
+        "unlinkedElsewhere": {
+          "title": "Deze Home Screens is niet meer gekoppeld",
+          "body": "Hij is op de website losgemaakt van je account, of een andere Home Screens heeft zijn plaats ingenomen. Thuis is er niets veranderd. Koppel hem opnieuw om toegang op afstand hier weer te gebruiken."
+        },
+        "serviceUnreachable": {
+          "title": "De dienst voor toegang op afstand is niet bereikbaar",
+          "body": "Home Screens kon de dienst voor toegang op afstand zojuist niet bereiken. Thuis blijft alles werken. Het ligt bijna altijd aan het internet thuis: kijk of andere dingen in huis online zijn."
+        }
+      },
+      "intro": {
+        "title": "Gebruik Home Screens als je niet thuis bent",
+        "body": "Toegang op afstand geeft je gezin een eigen webadres dat de editor en de gezinsafstandsbediening overal vandaan opent. Home Screens blijft thuis, net als alles wat je gezin erin bewaart.",
+        "get": "Toegang op afstand nemen",
+        "haveAccount": "Ik heb al een account",
+        "paidNote": "Toegang op afstand is een betaalde extra. Je account, de prijs en het betalen staan allemaal op de website van Home Screens, die in een nieuw tabblad opengaat. Home Screens thuis krijgt nooit een kaart te zien.",
+        "worksHeading": "Werkt van buitenaf",
+        "works": {
+          "editor": "De editor en Instellingen",
+          "remote": "De gezinsafstandsbediening",
+          "remoteDetail": "Klusjes, lijsten, kalender, notities, maaltijden, timers en foto's",
+          "kids": "Klusjes van de kinderen, zodra een volwassene is aangemeld",
+          "pictures": "Afbeeldingen toevoegen tot 50 MB per stuk"
+        },
+        "staysHeading": "Blijft thuis",
+        "stays": {
+          "walls": "Displays aan de muur",
+          "wallsDetail": "Een display kan van buitenaf niet worden getoond of toegevoegd",
+          "kids": "Klusjes van de kinderen zonder aanmelden",
+          "big": "Afbeeldingen, video's en back-ups boven 50 MB",
+          "slow": "Alles wat langer duurt dan ongeveer twee minuten",
+          "slowDetail": "Zoals een grote back-up terugzetten"
+        },
+        "howLabel": "Zo werkt het.",
+        "howBody": "Home Screens houdt één lijn open naar de dienst voor toegang op afstand, dus er wordt niets opengezet op je router. Wat je van buitenaf doet, gaat op weg naar je huis via Cloudflare, het bedrijf dat het vervoert."
+      },
+      "code": {
+        "title": "Je eenmalige code",
+        "body": "De website vraagt om deze code, zodat hij weet welke Home Screens van jou is.",
+        "open": "Website openen",
+        "goodFor": {
+          "one": "Nog {count} minuut geldig, en hij werkt één keer.",
+          "other": "Nog {count} minuten geldig, en hij werkt één keer."
+        },
+        "appearsAs": "Deze Home Screens staat op de website als “{name}”.",
+        "waiting": "Wachten tot je klaar bent op de website…",
+        "check": "Op de website meld je je aan en typ je daarna deze code, of hij staat er al ingevuld. Controleer voordat je daar ja zegt of dezelfde code en de naam “{name}” worden getoond.",
+        "cancelling": "Annuleren…"
+      },
+      "chooseAddress": {
+        "title": "Kies het adres van je gezin",
+        "body": "Het adres van je gezin is het enige dat nog gekozen moet worden. Je kiest het op de website, en deze pagina gaat vanzelf verder als dat is gebeurd.",
+        "button": "Je adres kiezen op de website"
+      },
+      "ready": {
+        "title": "Het adres van je gezin",
+        "notYet": "Dit adres gaat nog niet open. De laatste stap is dat Home Screens zichzelf hier instelt, en dat kan deze versie nog niet."
+      },
+      "ended": {
+        "title": "Thuis is er niets veranderd",
+        "body": "Je displays, je klusjes, je afbeeldingen en al het andere dat je gezin in Home Screens bewaart, zijn precies zoals ze waren. Alleen het adres om van buitenaf binnen te komen is dicht.",
+        "addressLabel": "Je adres",
+        "closed": "gesloten",
+        "renewBody": "Verleng op de website en hetzelfde adres gaat binnen een minuut weer open, zonder dat je hier iets hoeft in te stellen.",
+        "renew": "Verlengen op de website"
+      },
+      "remove": {
+        "title": "Stoppen en verwijderen",
+        "body": "Haalt toegang op afstand van deze Home Screens af en maakt hem los van je account. Je account, je abonnement en je adres blijven onaangeroerd, dus je kunt hier of op een nieuwe Home Screens opnieuw koppelen.",
+        "button": "Stoppen en verwijderen…",
+        "removing": "Verwijderen…",
+        "confirmTitle": "Toegang op afstand van deze Home Screens verwijderen?",
+        "confirmBody": "Deze Home Screens wordt losgemaakt van je account. Thuis verandert er niets, en niets van wat je gezin in Home Screens bewaart wordt aangeraakt. Je abonnement wordt niet opgezegd: ga naar je account op de website om te stoppen met betalen."
+      }
     },
     "shared": {
       "secretField": {

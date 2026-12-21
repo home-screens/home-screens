@@ -1,0 +1,383 @@
+'use client';
+
+import { useState } from 'react';
+import { useRouter } from 'next/navigation';
+import { AlertTriangle, Check, ExternalLink, Info, Minus, type LucideIcon } from 'lucide-react';
+import Button from '@/components/ui/Button';
+import FieldHint from '@/components/ui/FieldHint';
+import Notice from '@/components/ui/Notice';
+import Spinner, { LoadingLine } from '@/components/ui/Spinner';
+import { useTranslate, type TranslateFn } from '@/i18n';
+import { buildDeleteConfirm } from '@/lib/delete-confirmations';
+import { editorFetch, isSessionExpired } from '@/lib/editor-fetch';
+import { HubUnreachableError, refusalSentence } from '@/lib/hub-request';
+import { REMOTE_MIN_PASSWORD_LENGTH } from '@/lib/remote-password';
+import {
+  addressWords, minutesLeft, remoteAccessView,
+  type NoticeAction, type RemoteAccessStatus, type ViewNotice,
+} from '@/lib/remote-access-view';
+import { settingsHref, settingsPlaceText } from '@/lib/settings-route';
+import { useConfirmStore } from '@/stores/confirm-store';
+import { DeviceCodeButton } from '../DeviceCodeParts';
+import { SettingsPanel, SettingsPanelPart, SettingsSectionHeading } from './shared/SettingsPanel';
+import StatusLead from './shared/StatusLead';
+import { useRemoteAccessStatus } from './useRemoteAccessStatus';
+
+const PAGE = 'settings.remoteAccessPage';
+
+const NOTICE_ICONS: Record<ViewNotice['tone'], LucideIcon> = { warning: AlertTriangle, danger: AlertTriangle, info: Info };
+
+/** Opens the website in a new tab that cannot reach back into this page. */
+function openWebsite(url: string): void {
+  window.open(url, '_blank', 'noopener,noreferrer');
+}
+
+/** A button that leaves for the website, marked as one. */
+function WebsiteButton({ url, label, testId }: { url: string; label: string; testId?: string }) {
+  return (
+    <Button variant="primary" onClick={() => openWebsite(url)} data-testid={testId} className="inline-flex items-center gap-1.5">
+      {label}
+      <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+    </Button>
+  );
+}
+
+/** One of the two lists of what does and does not work from outside. */
+function OutsideList({ heading, icon: Icon, iconClass, rows }: {
+  heading: string;
+  icon: LucideIcon;
+  iconClass: string;
+  rows: Array<{ text: string; detail?: string }>;
+}) {
+  return (
+    <div>
+      <SettingsSectionHeading>{heading}</SettingsSectionHeading>
+      <ul className="space-y-2">
+        {rows.map((row) => (
+          <li key={row.text} className="flex items-start gap-2 text-[13px] text-hs-text-body">
+            <Icon className={`mt-0.5 h-3.5 w-3.5 shrink-0 ${iconClass}`} aria-hidden="true" />
+            <span>
+              {row.text}
+              {row.detail && <span className="block text-xs text-hs-text-faint">{row.detail}</span>}
+            </span>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+/**
+ * Settings > Remote access, on a hub that offers it. The page links this
+ * Home Screens to an account on the Home Screens website and says where that
+ * stands; the account, the price, paying and choosing the address all happen
+ * on the website and never here.
+ *
+ * What to show is decided by `remoteAccessView` from the status the hub
+ * answers. The page asks the hub; the hub is the one that asks the service,
+ * so the code the service is asked with and the hub's key never reach this
+ * browser.
+ */
+export default function RemoteAccessSection() {
+  const t = useTranslate('editor');
+  const tCore = useTranslate('core');
+  const router = useRouter();
+  const confirm = useConfirmStore((s) => s.confirm);
+  const { status, loadFailed, actions } = useRemoteAccessStatus();
+  const [busy, setBusy] = useState<'start' | 'cancel' | 'remove' | null>(null);
+  const [failure, setFailure] = useState<string | null>(null);
+
+  if (!status) {
+    return loadFailed
+      ? <Notice tone="danger" role="alert" testId="remote-access-load-failed">{t(`${PAGE}.loadFailed`)}</Notice>
+      : <LoadingLine />;
+  }
+
+  const view = remoteAccessView(status);
+  const words = {
+    min: REMOTE_MIN_PASSWORD_LENGTH,
+    switchName: t('settings.securityPage.ipAllowlist.restrictAccess.label'),
+    place: settingsPlaceText(tCore, 'security'),
+  };
+
+  function failureWords(error: unknown): string {
+    if (error instanceof HubUnreachableError) return tCore('refusals.hubUnreachable');
+    return refusalSentence(error, t) ?? tCore('refusals.failed');
+  }
+
+  async function run(kind: 'start' | 'cancel' | 'remove', action: () => Promise<RemoteAccessStatus>): Promise<RemoteAccessStatus | null> {
+    setBusy(kind);
+    setFailure(null);
+    try {
+      return await action();
+    } catch (error) {
+      if (!isSessionExpired(error)) setFailure(failureWords(error));
+      return null;
+    } finally {
+      setBusy(null);
+    }
+  }
+
+  /**
+   * Asks for a code. "Get remote access" also opens the website: the tab is
+   * opened on the press itself, which a browser allows, and sent to the
+   * website once the hub has the code to put in its address.
+   */
+  async function start(alsoOpenWebsite: boolean): Promise<void> {
+    const tab = alsoOpenWebsite ? window.open('about:blank', '_blank') : null;
+    const next = await run('start', actions.startLinking);
+    if (!tab) return;
+    if (next?.linking) {
+      tab.opener = null;
+      tab.location.replace(next.linking.linkUrl);
+    } else {
+      tab.close();
+    }
+  }
+
+  async function remove(): Promise<void> {
+    const sure = await confirm(buildDeleteConfirm({
+      verb: 'remove',
+      question: t(`${PAGE}.remove.confirmTitle`),
+      consequence: t(`${PAGE}.remove.confirmBody`),
+    }, tCore));
+    if (sure) await run('remove', actions.remove);
+  }
+
+  async function signOut(): Promise<void> {
+    try {
+      await editorFetch('/api/auth/logout', { method: 'POST' });
+    } catch {
+      // The sign-in page is where this ends up either way.
+    }
+    // Back to this page once signed in again, which is when the hub learns
+    // what it needed to know.
+    window.location.href = `/login?from=${encodeURIComponent(window.location.pathname + window.location.search)}`;
+  }
+
+  function noticeAction(action: NoticeAction, strong: boolean) {
+    const variant = strong ? 'warning' : 'secondary';
+    switch (action) {
+      case 'setPassword':
+        return (
+          <Button variant={variant} size="sm" onClick={() => router.push(settingsHref({ kind: 'defaults', page: 'security' }))}>
+            {t('settings.securityPage.setup.setPasswordButton')}
+          </Button>
+        );
+      case 'changePassword':
+        return (
+          <Button variant={variant} size="sm" onClick={() => router.push(settingsHref({ kind: 'defaults', page: 'security' }, { highlight: 'security.changePassword' }))}>
+            {t('settings.securityPage.actions.changePassword')}
+          </Button>
+        );
+      case 'openSecurity':
+        return (
+          <Button variant={variant} size="sm" onClick={() => router.push(settingsHref({ kind: 'defaults', page: 'security' }, { highlight: 'security.advancedNetwork' }))}>
+            {t(`${PAGE}.actions.openSecurity`)}
+          </Button>
+        );
+      case 'signOut':
+        return <Button variant={variant} size="sm" onClick={() => void signOut()}>{t('settings.securityPage.actions.logOut')}</Button>;
+      case 'newCode':
+        return (
+          <Button variant={variant} size="sm" disabled={busy !== null} onClick={() => void start(false)} data-testid="remote-access-new-code">
+            {t(`${PAGE}.actions.newCode`)}
+          </Button>
+        );
+    }
+  }
+
+  const removePanel = (
+    <SettingsPanel title={t(`${PAGE}.remove.title`)} description={t(`${PAGE}.remove.body`)}>
+      <SettingsPanelPart>
+        <Button size="sm" disabled={!view.canRemove || busy !== null} onClick={() => void remove()} data-testid="remote-access-remove">
+          {busy === 'remove' ? t(`${PAGE}.remove.removing`) : t(`${PAGE}.remove.button`)}
+        </Button>
+        {status.fromOutside && <FieldHint className="mt-2">{t('refusals.remoteAccess.homeOnly')}</FieldHint>}
+      </SettingsPanelPart>
+    </SettingsPanel>
+  );
+
+  return (
+    <section className="space-y-3" data-testid="remote-access-page" data-state={view.body}>
+      <StatusLead tone={view.lead.tone} title={t(view.lead.titleKey, words)} data-field-id="remoteAccess.status" data-testid="remote-access-lead">
+        {t(view.lead.bodyKey, words)}
+      </StatusLead>
+
+      {view.notices.map((notice) => (
+        <Notice
+          key={notice.id}
+          tone={notice.tone}
+          icon={NOTICE_ICONS[notice.tone]}
+          title={t(notice.titleKey, words)}
+          action={notice.action ? noticeAction(notice.action, notice.actionStrong) : undefined}
+          testId={`remote-access-notice-${notice.id}`}
+        >
+          {t(notice.bodyKey, words)}
+        </Notice>
+      ))}
+
+      {failure && <Notice tone="danger" role="alert" testId="remote-access-failure">{failure}</Notice>}
+
+      {view.body === 'intro' && (
+        <SettingsPanel title={t(`${PAGE}.intro.title`)}>
+          <SettingsPanelPart>
+            <p className="text-[13px] leading-relaxed text-hs-text-body">{t(`${PAGE}.intro.body`)}</p>
+            <div className="mt-3 flex flex-wrap items-center gap-2">
+              <Button
+                variant="primary"
+                disabled={!view.canStart || busy !== null}
+                onClick={() => void start(true)}
+                data-testid="remote-access-get"
+                className="inline-flex items-center gap-1.5"
+              >
+                {t(`${PAGE}.intro.get`)}
+                <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+              </Button>
+              <Button disabled={!view.canStart || busy !== null} onClick={() => void start(false)} data-testid="remote-access-have-account">
+                {t(`${PAGE}.intro.haveAccount`)}
+              </Button>
+              {busy === 'start' && <Spinner className="text-hs-text-muted" />}
+            </div>
+            <FieldHint className="mt-2.5">{t(`${PAGE}.intro.paidNote`)}</FieldHint>
+            {status.fromOutside && <FieldHint className="mt-1.5">{t(`${PAGE}.homeOnly`)}</FieldHint>}
+          </SettingsPanelPart>
+          <SettingsPanelPart className="grid gap-5 sm:grid-cols-2">
+            <OutsideList
+              heading={t(`${PAGE}.intro.worksHeading`)}
+              icon={Check}
+              iconClass="text-hs-success"
+              rows={[
+                { text: t(`${PAGE}.intro.works.editor`) },
+                { text: t(`${PAGE}.intro.works.remote`), detail: t(`${PAGE}.intro.works.remoteDetail`) },
+                { text: t(`${PAGE}.intro.works.kids`) },
+                { text: t(`${PAGE}.intro.works.pictures`) },
+              ]}
+            />
+            <OutsideList
+              heading={t(`${PAGE}.intro.staysHeading`)}
+              icon={Minus}
+              iconClass="text-hs-text-faint"
+              rows={[
+                { text: t(`${PAGE}.intro.stays.walls`), detail: t(`${PAGE}.intro.stays.wallsDetail`) },
+                { text: t(`${PAGE}.intro.stays.kids`) },
+                { text: t(`${PAGE}.intro.stays.big`) },
+                { text: t(`${PAGE}.intro.stays.slow`), detail: t(`${PAGE}.intro.stays.slowDetail`) },
+              ]}
+            />
+          </SettingsPanelPart>
+          <SettingsPanelPart>
+            <FieldHint>
+              <b className="font-semibold text-hs-text-muted">{t(`${PAGE}.intro.howLabel`)}</b> {t(`${PAGE}.intro.howBody`)}
+            </FieldHint>
+          </SettingsPanelPart>
+        </SettingsPanel>
+      )}
+
+      {view.body === 'code' && status.linking && (
+        <>
+          <CodePanel
+            linking={status.linking}
+            t={t}
+            tCore={tCore}
+            cancelling={busy === 'cancel'}
+            canCancel={!status.fromOutside && busy === null}
+            onCancel={() => void run('cancel', actions.cancelLinking)}
+          />
+          <FieldHint>{t(`${PAGE}.homeOnly`)}</FieldHint>
+        </>
+      )}
+
+      {view.body === 'chooseAddress' && status.linked && (
+        <SettingsPanel title={t(`${PAGE}.chooseAddress.title`)} description={t(`${PAGE}.chooseAddress.body`)}>
+          {status.linked.website && (
+            <SettingsPanelPart>
+              <WebsiteButton url={status.linked.website} label={t(`${PAGE}.chooseAddress.button`)} testId="remote-access-choose-address" />
+            </SettingsPanelPart>
+          )}
+        </SettingsPanel>
+      )}
+
+      {view.body === 'ready' && status.linked && (
+        <SettingsPanel title={t(`${PAGE}.ready.title`)}>
+          <SettingsPanelPart>
+            {status.linked.address && (
+              <p className="font-mono text-sm text-hs-text-primary" data-testid="remote-access-address">{addressWords(status.linked.address)}</p>
+            )}
+            <FieldHint className="mt-1.5">{t(`${PAGE}.ready.notYet`)}</FieldHint>
+          </SettingsPanelPart>
+        </SettingsPanel>
+      )}
+
+      {view.body === 'ended' && status.linked && (
+        <SettingsPanel title={t(`${PAGE}.ended.title`)} description={t(`${PAGE}.ended.body`)}>
+          {status.linked.address && (
+            <SettingsPanelPart>
+              <dl className="grid grid-cols-[auto_1fr] gap-x-4 text-[13px]">
+                <dt className="text-hs-text-muted">{t(`${PAGE}.ended.addressLabel`)}</dt>
+                <dd className="text-hs-text-body" data-testid="remote-access-address">
+                  {addressWords(status.linked.address)} <span className="text-xs text-hs-text-faint">{t(`${PAGE}.ended.closed`)}</span>
+                </dd>
+              </dl>
+            </SettingsPanelPart>
+          )}
+          <SettingsPanelPart>
+            <p className="text-[13px] leading-relaxed text-hs-text-body">{t(`${PAGE}.ended.renewBody`)}</p>
+            {status.linked.website && (
+              <div className="mt-3">
+                <WebsiteButton url={status.linked.website} label={t(`${PAGE}.ended.renew`)} testId="remote-access-renew" />
+              </div>
+            )}
+          </SettingsPanelPart>
+        </SettingsPanel>
+      )}
+
+      {status.linked && removePanel}
+    </section>
+  );
+}
+
+/** The code, the way to the website and the wait: the page while a link is under way. */
+function CodePanel({ linking, t, tCore, cancelling, canCancel, onCancel }: {
+  linking: NonNullable<RemoteAccessStatus['linking']>;
+  t: TranslateFn;
+  tCore: TranslateFn;
+  cancelling: boolean;
+  canCancel: boolean;
+  onCancel: () => void;
+}) {
+  return (
+    <SettingsPanel title={t(`${PAGE}.code.title`)} description={t(`${PAGE}.code.body`)} data-testid="remote-access-code-panel">
+      <SettingsPanelPart>
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <DeviceCodeButton
+            code={linking.userCode}
+            testId="remote-access-code"
+            className="group flex flex-wrap items-baseline gap-x-3 gap-y-1 text-left"
+            codeClassName="font-mono text-4xl font-semibold leading-none tracking-[0.12em] text-hs-text-primary"
+            labelClassName="text-xs text-hs-text-faint group-hover:text-hs-text-muted"
+          />
+          <WebsiteButton url={linking.linkUrl} label={t(`${PAGE}.code.open`)} testId="remote-access-open-website" />
+        </div>
+        <FieldHint className="mt-3">
+          {t(`${PAGE}.code.goodFor`, { count: minutesLeft(linking.secondsLeft) })}{' '}
+          {t(`${PAGE}.code.appearsAs`, { name: linking.label })}
+        </FieldHint>
+      </SettingsPanelPart>
+      <SettingsPanelPart>
+        <p role="status" className="flex items-center gap-2 text-[13px] text-hs-text-body">
+          <Spinner className="text-hs-accent" />
+          {t(`${PAGE}.code.waiting`)}
+        </p>
+        <FieldHint className="mt-1.5">
+          {t(`${PAGE}.code.check`, { name: linking.label })}
+        </FieldHint>
+        <div className="mt-3">
+          <Button size="sm" disabled={!canCancel} onClick={onCancel} data-testid="remote-access-cancel">
+            {cancelling ? t(`${PAGE}.code.cancelling`) : tCore('actions.cancel')}
+          </Button>
+        </div>
+      </SettingsPanelPart>
+    </SettingsPanel>
+  );
+}

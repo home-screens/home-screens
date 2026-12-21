@@ -13,6 +13,7 @@ const NOT_IN_A_BACKUP: Record<string, string> = {
   'data/secrets.json': 'the credentials section, exported and encrypted on its own',
   'data/auth.json': 'the credentials section',
   'data/display-walls.json': 'which browsers this hub has let in as walls. It belongs to this hub and those browsers: on the same hub a restore leaves it alone, and on a rebuilt hub the restore that brings back the password starts the changeover window, so the same walls are let back in with no click',
+  'data/remote-access.json': "this hub's link to the remote access service. The key in it names this one hub, so a restored or rebuilt hub links again and a backup never carries a key somebody else could use",
   'data/grown-up-code.json': 'the grown-up code, kept with this hub like the password, so a restore keeps the code the household set here',
   'data/icloud-accounts.json': 'the credentials section',
   'data/google-tokens.json': 'the credentials section',

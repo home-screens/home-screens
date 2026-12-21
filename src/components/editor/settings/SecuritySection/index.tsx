@@ -17,7 +17,7 @@ import { useEditorStore } from '@/stores/editor-store';
 import Link from 'next/link';
 import { settingsPath } from '@/lib/settings-route';
 import FieldHint from '@/components/ui/FieldHint';
-import StatusDot from '@/components/ui/StatusDot';
+import StatusLead from '../shared/StatusLead';
 
 const log = logger('security');
 
@@ -103,27 +103,16 @@ export default function SecuritySection() {
             endpoints", which answers a question nobody in the house asked;
             the one they do ask is whether the kids' chores page still opens
             once a password is on. */}
-        <div
-          className={`rounded-lg border px-3 py-2.5 ${
-            status?.authEnabled
-              ? 'border-hs-success/30 bg-hs-success/10'
-              : 'border-hs-border-strong bg-hs-card/50'
-          }`}
+        <StatusLead
+          tone={status?.authEnabled ? 'success' : 'neutral'}
+          title={status?.authEnabled
+            ? t('settings.securityPage.status.enabled')
+            : t('settings.securityPage.status.disabled')}
         >
-          <div className="flex items-center gap-2">
-            <StatusDot tone={status?.authEnabled ? 'success' : 'neutral'} />
-            <span className={`text-sm font-medium ${status?.authEnabled ? 'text-hs-success' : 'text-hs-text-secondary'}`}>
-              {status?.authEnabled
-                ? t('settings.securityPage.status.enabled')
-                : t('settings.securityPage.status.disabled')}
-            </span>
-          </div>
-          <p className="mt-1 text-xs text-hs-text-muted">
-            {status?.authEnabled
-              ? t('settings.securityPage.status.enabledOutcome')
-              : t('settings.securityPage.status.disabledOutcome')}
-          </p>
-        </div>
+          {status?.authEnabled
+            ? t('settings.securityPage.status.enabledOutcome')
+            : t('settings.securityPage.status.disabledOutcome')}
+        </StatusLead>
 
         {!status?.authEnabled && (
           <div className="space-y-3">

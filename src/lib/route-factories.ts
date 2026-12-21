@@ -2,6 +2,9 @@ import { NextRequest, NextResponse } from 'next/server';
 import { withAuth, parseTagParam } from '@/lib/api-utils';
 import { UPGRADE_RUNNING_CODE } from '@/lib/upgrade-refusal';
 import { getHostCapabilities, hostUnavailableBody } from '@/lib/host-capabilities';
+import { RefusalError } from '@/lib/refusal';
+import { remoteAccessOffered } from '@/lib/remote-access-offer';
+import { isRemoteRequest } from '@/lib/remote-request';
 
 /**
  * Factory for upgrade/rollback POST handlers that share the same
@@ -34,4 +37,31 @@ export function createTagActionRoute(
 
     return NextResponse.json({ ok: true, message: `${opts.verb} to ${tag} started` });
   }, opts.errorMsg);
+}
+
+/**
+ * Every handler under `/api/remote-access`: a signed-in grown-up, and only
+ * on a hub that offers remote access. With the switch off the route answers
+ * as a path that does not exist, before anything else is looked at, so a hub
+ * that does not offer it is the hub it was before.
+ *
+ * `homeOnly` is for the handlers that change the link (start, cancel,
+ * remove): linking is something a grown-up does at home, so a request that
+ * came in through the remote door is refused whoever sent it.
+ */
+export function remoteAccessRoute(
+  handler: (request: NextRequest) => Promise<Response>,
+  errorMsg: string,
+  opts: { homeOnly?: boolean } = {},
+) {
+  const guarded = withAuth(async (request: NextRequest) => {
+    if (opts.homeOnly && isRemoteRequest(request)) {
+      throw new RefusalError(403, 'remoteAccess.homeOnly', 'Remote access can only be linked or removed at home.');
+    }
+    return handler(request);
+  }, errorMsg);
+  return async (request: NextRequest): Promise<Response> => {
+    if (!remoteAccessOffered()) return NextResponse.json({ error: 'Not found' }, { status: 404 });
+    return guarded(request);
+  };
 }

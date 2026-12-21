@@ -12,6 +12,7 @@ import { syncEditorUrl } from '@/stores/editor-url';
 import { CONFIG_REVISION_HEADER } from '@/lib/config-revision';
 import { HUB_TIMEZONE_HEADER } from '@/lib/timezone';
 import { HOST_CAPABILITIES_HEADER, parseHostCapabilities } from '@/lib/host-capabilities';
+import { REMOTE_ACCESS_HEADER, parseRemoteAccessOffered } from '@/lib/remote-access-offer';
 import { logger } from '@/lib/logger';
 import type { ConfigActions, EditorGet, EditorSet, SaveConflict, SaveErrorKind } from './types';
 
@@ -77,6 +78,7 @@ export function createConfigSlice(set: EditorSet, get: EditorGet): ConfigActions
         const configRevision = readRevision(res);
         const hubTimezone = res.headers?.get?.(HUB_TIMEZONE_HEADER) || null;
         const hostCapabilities = parseHostCapabilities(res.headers?.get?.(HOST_CAPABILITIES_HEADER));
+        const remoteAccessOffered = parseRemoteAccessOffered(res.headers?.get?.(REMOTE_ACCESS_HEADER));
 
         // Restore which display the editor was operating on from the URL.
         // Multi-display: default to 'main' when it exists, otherwise the first
@@ -107,6 +109,7 @@ export function createConfigSlice(set: EditorSet, get: EditorGet): ConfigActions
           configRevision,
           hubTimezone,
           hostCapabilities,
+          remoteAccessOffered,
           configGeneration: get().configGeneration + 1,
           loadError: null,
           saveConflict: null,

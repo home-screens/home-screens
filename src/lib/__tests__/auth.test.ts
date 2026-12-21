@@ -26,6 +26,7 @@ import {
   hasEditorSession,
   wallFromCookies,
   passwordForOutside,
+  passwordStandingForOutside,
 } from '../auth';
 import { __resetWallsForTests, createWall, letWallIn, removeWall } from '../display-walls';
 import { __resetRefusedKeyForTests, lastRefusedKey } from '../display-key-refusals';
@@ -272,6 +273,57 @@ describe('whether the password lets the hub be reached from outside', () => {
     const { fitForOutside, ...after } = await readAuthState();
     expect(after).toEqual(before);
     expect(fitForOutside).toBe(before.salt);
+  });
+
+  it('says which of the four ways a password falls short, and keeps nothing of the password to do it', async () => {
+    expect(await passwordStandingForOutside()).toBe('none');
+    await setPassword('mypassword8');
+    expect(await passwordStandingForOutside()).toBe('short');
+    await setPassword('password1234');
+    expect(await passwordStandingForOutside()).toBe('common');
+    // The note is the reason and the salt it was seen on, nothing else.
+    const state = await readAuthState();
+    expect(state.unfitForOutside).toEqual({ salt: state.salt, why: 'common' });
+    expect(state.fitForOutside).toBeUndefined();
+    expect(JSON.stringify(state)).not.toContain('password1234');
+
+    await setPassword('the kettle is blue');
+    expect(await passwordStandingForOutside()).toBe('ok');
+    expect((await readAuthState()).unfitForOutside).toBeUndefined();
+  });
+
+  it('does not know about a password set before either note was kept, and learns why at the next sign-in', async () => {
+    await setPassword('mypassword8');
+    const { unfitForOutside: _dropped, ...before } = await readAuthState();
+    await fs.writeFile(path.join(tmpCwd, 'data', 'auth.json'), JSON.stringify(before));
+    clearAuthCache();
+    expect(await passwordStandingForOutside()).toBe('unknown');
+    // The door reads all three the same way: not open.
+    expect(await passwordForOutside()).toBe('weak');
+
+    expect(await verifyPassword('not the password')).toBe(false);
+    clearAuthCache();
+    expect(await passwordStandingForOutside()).toBe('unknown');
+
+    expect(await verifyPassword('mypassword8')).toBe(true);
+    clearAuthCache();
+    expect(await passwordStandingForOutside()).toBe('short');
+    const { unfitForOutside, ...after } = await readAuthState();
+    expect(after).toEqual(before);
+    expect(unfitForOutside).toEqual({ salt: before.salt, why: 'short' });
+
+    // Signing in again learns nothing new, so nothing is written.
+    const written = (await fs.stat(path.join(tmpCwd, 'data', 'auth.json'))).mtimeMs;
+    expect(await verifyPassword('mypassword8')).toBe(true);
+    expect((await fs.stat(path.join(tmpCwd, 'data', 'auth.json'))).mtimeMs).toBe(written);
+  });
+
+  it('does not carry a reason over to a password put in place some other way', async () => {
+    await setPassword('mypassword8');
+    const state = await readAuthState();
+    await fs.writeFile(path.join(tmpCwd, 'data', 'auth.json'), JSON.stringify({ ...state, salt: 'ab'.repeat(32) }));
+    clearAuthCache();
+    expect(await passwordStandingForOutside()).toBe('unknown');
   });
 
   it('does not carry over to a password put in place some other way', async () => {

@@ -5,6 +5,13 @@
       "corrupt": "De gemte skemaer kunne ikke læses. Gendan eller reparer filen, før du ændrer noget.",
       "reopen": "Åbn skemasiden igen, og prøv at gemme på ny.",
       "invalid": "Noget i skemaerne kunne ikke gemmes, som det er. Genindlæs siden, og lav ændringen igen."
+    },
+    "remoteAccess": {
+      "homeOnly": "Det kan kun gøres derhjemme, på jeres eget Wi-Fi.",
+      "blocked": "Fjernadgang kan ikke sættes op endnu. Denne side fortæller, hvad der skal gøres først.",
+      "serviceUnreachable": "Kunne ikke få fat i fjernadgangstjenesten, så intet blev ændret. Prøv igen om lidt.",
+      "tooMany": "Der er bedt om for mange koder. Vent et par minutter, og prøv igen.",
+      "alreadyLinked": "Denne Home Screens er allerede knyttet til en konto."
     }
   },
   "languageAndRegion": {
@@ -2694,6 +2701,149 @@
       "grownUpPointerPrefix": "Skal væggen spørge, før børnene bruger billetter? Det finder du under ",
       "grownUpPointerSuffix": " på siden Familie.",
       "forgotPasswordHintDocker": "Glemt adgangskoden? Kør denne kommando i mappen med din compose-fil på den computer, der kører Docker: {command}"
+    },
+    "remoteAccessPage": {
+      "description": "Åbn editoren og familiefjernbetjeningen, når I ikke er hjemme.",
+      "loadFailed": "Kunne ikke tjekke fjernadgang. Genindlæs siden for at prøve igen.",
+      "needsAttention": "Fjernadgang skal lige ses efter",
+      "homeOnly": "At knytte Home Screens til en konto kan kun startes derhjemme, på jeres eget Wi-Fi.",
+      "actions": {
+        "openSecurity": "Åbn Sikkerhed",
+        "newCode": "Lav en ny kode"
+      },
+      "lead": {
+        "off": {
+          "title": "Fjernadgang er slået fra",
+          "body": "Editoren og familiefjernbetjeningen kan kun åbnes på jeres Wi-Fi derhjemme."
+        },
+        "blocked": {
+          "title": "Fjernadgang kan ikke sættes op endnu",
+          "noPassword": "Home Screens har ingen adgangskode.",
+          "shortPassword": "Jeres adgangskode er for kort til det.",
+          "commonPassword": "Jeres adgangskode er en, som rigtig mange bruger.",
+          "unknownPassword": "Home Screens har ikke set jeres adgangskode endnu.",
+          "onlyAllowedNetworks": "“{switchName}” er slået til."
+        },
+        "linking": {
+          "title": "Knytter til jeres konto",
+          "body": "Gør det færdigt på hjemmesiden. Denne side går selv videre, når I er færdige."
+        },
+        "linked": {
+          "title": "Knyttet til jeres konto",
+          "chooseAddress": "Der mangler én ting på hjemmesiden: at vælge familiens adresse.",
+          "ready": "Jeres konto og familiens adresse er klar."
+        },
+        "unreachable": {
+          "title": "Knyttet til kontoen, men fjernadgangstjenesten kan ikke nås lige nu",
+          "body": "Home Screens prøver selv igen."
+        },
+        "ended": {
+          "title": "Fjernadgang er stoppet",
+          "body": "Jeres abonnement er udløbet."
+        }
+      },
+      "notices": {
+        "noPassword": {
+          "title": "Vælg en adgangskode først",
+          "body": "Uden for hjemmet er adgangskoden den eneste lås på døren. Uden den kunne enhver, der fandt jeres adresse, åbne editoren. Den skal være på mindst {min} tegn."
+        },
+        "shortPassword": {
+          "title": "Vælg en længere adgangskode",
+          "body": "Uden for hjemmet er adgangskoden den eneste lås på døren, så den skal være på mindst {min} tegn. Tre eller fire ord efter hinanden fungerer godt og er nemme at huske. Jeres adgangskode bliver ved med at virke derhjemme, indtil I skifter den."
+        },
+        "commonPassword": {
+          "title": "Vælg en adgangskode, der kun er jeres",
+          "body": "Jeres står på listen over adgangskoder, som rigtig mange bruger, og dem prøver en fremmed først. Vælg en anden på mindst {min} tegn. Jeres adgangskode bliver ved med at virke derhjemme, indtil I skifter den."
+        },
+        "unknownPassword": {
+          "title": "Log ud, og log ind igen én gang",
+          "body": "Jeres adgangskode blev valgt, før fjernadgang kom til, og Home Screens gemmer aldrig en kopi, den kan læse, så den ved endnu ikke, om jeres er lang nok. Det finder den ud af, næste gang I logger ind derhjemme. Log ud, log ind igen, og kom tilbage til denne side."
+        },
+        "onlyAllowedNetworks": {
+          "title": "Slå “{switchName}” fra først",
+          "body": "Den kontakt afviser alt, der ikke er på jeres liste over netværk, og en, der ikke er hjemme, er aldrig på den, så de to kan ikke være slået til samtidig. Slå den fra under {place}, og kom så tilbage."
+        },
+        "expired": {
+          "title": "Koden er udløbet",
+          "body": "Intet blev knyttet sammen. Lav en ny kode, og skriv den nye på hjemmesiden. Det, I allerede har gjort der, er gemt."
+        },
+        "refused": {
+          "title": "Home Screens blev ikke knyttet til kontoen",
+          "body": "Hjemmesiden bekræftede ikke denne kode. Hvis det var jer, så lav en ny kode og prøv igen. Hvis ikke, er intet ændret her."
+        },
+        "unlinkedElsewhere": {
+          "title": "Denne Home Screens er ikke længere knyttet til kontoen",
+          "body": "Den blev fjernet fra jeres konto på hjemmesiden, eller en anden Home Screens har taget dens plads. Intet derhjemme er ændret. Knyt den til kontoen igen for at bruge fjernadgang her."
+        },
+        "serviceUnreachable": {
+          "title": "Kan ikke få fat i fjernadgangstjenesten",
+          "body": "Home Screens kunne ikke få fat i fjernadgangstjenesten lige nu. Alt derhjemme virker stadig. Det er næsten altid internettet derhjemme: se, om andre ting i huset er online."
+        }
+      },
+      "intro": {
+        "title": "Brug Home Screens, når I ikke er hjemme",
+        "body": "Fjernadgang giver familien sin egen webadresse, som åbner editoren og familiefjernbetjeningen hvor som helst fra. Home Screens bliver derhjemme, og det gør alt det, familien gemmer i den, også.",
+        "get": "Få fjernadgang",
+        "haveAccount": "Jeg har allerede en konto",
+        "paidNote": "Fjernadgang er et tilkøb. Jeres konto, prisen og betalingen ligger alt sammen på Home Screens' hjemmeside, som åbner i en ny fane. Home Screens derhjemme ser aldrig et betalingskort.",
+        "worksHeading": "Virker udefra",
+        "works": {
+          "editor": "Editoren og Indstillinger",
+          "remote": "Familiefjernbetjeningen",
+          "remoteDetail": "Pligter, lister, kalender, noter, måltider, timere og billeder",
+          "kids": "Børnenes pligter, når en voksen er logget ind",
+          "pictures": "At tilføje billeder på op til 50 MB hver"
+        },
+        "staysHeading": "Bliver derhjemme",
+        "stays": {
+          "walls": "Displays på væggen",
+          "wallsDetail": "Et display kan ikke vises eller tilføjes udefra",
+          "kids": "Børnenes pligter uden at logge ind",
+          "big": "Billeder, videoer og sikkerhedskopier over 50 MB",
+          "slow": "Alt, der tager længere end cirka to minutter",
+          "slowDetail": "For eksempel at gendanne en stor sikkerhedskopi"
+        },
+        "howLabel": "Sådan virker det.",
+        "howBody": "Home Screens holder én linje åben til fjernadgangstjenesten, så der ikke skal åbnes noget på jeres router. Det, I gør udefra, går gennem Cloudflare, firmaet der transporterer det, på vej hjem til jer."
+      },
+      "code": {
+        "title": "Jeres engangskode",
+        "body": "Hjemmesiden beder om denne kode, så den ved, hvilken Home Screens der er jeres.",
+        "open": "Åbn hjemmesiden",
+        "goodFor": {
+          "one": "Gælder i {count} minut mere og virker én gang.",
+          "other": "Gælder i {count} minutter mere og virker én gang."
+        },
+        "appearsAs": "Denne Home Screens kommer til at hedde “{name}” på hjemmesiden.",
+        "waiting": "Venter på, at I bliver færdige på hjemmesiden…",
+        "check": "På hjemmesiden logger I ind og skriver så denne kode, eller også står den der allerede. Før I siger ja der, så tjek, at den viser den samme kode og navnet “{name}”.",
+        "cancelling": "Annullerer…"
+      },
+      "chooseAddress": {
+        "title": "Vælg familiens adresse",
+        "body": "Familiens adresse er det eneste, der mangler at blive valgt. I vælger den på hjemmesiden, og denne side går selv videre, når I har gjort det.",
+        "button": "Vælg jeres adresse på hjemmesiden"
+      },
+      "ready": {
+        "title": "Familiens adresse",
+        "notYet": "Adressen åbner ikke endnu. Det sidste trin er, at Home Screens sætter sig selv op her, og det kan denne version ikke endnu."
+      },
+      "ended": {
+        "title": "Intet derhjemme er ændret",
+        "body": "Jeres displays, pligter, billeder og alt andet, familien gemmer i Home Screens, er præcis, som det var. Kun adressen til at komme ind udefra er lukket.",
+        "addressLabel": "Jeres adresse",
+        "closed": "lukket",
+        "renewBody": "Forny på hjemmesiden, så åbner den samme adresse igen inden for et minut, uden at der skal sættes noget op her.",
+        "renew": "Forny på hjemmesiden"
+      },
+      "remove": {
+        "title": "Stop og fjern",
+        "body": "Tager fjernadgang af denne Home Screens og fjerner den fra jeres konto. Jeres konto, abonnement og adresse bliver ikke rørt, så I kan knytte den til igen her eller på en ny Home Screens.",
+        "button": "Stop og fjern…",
+        "removing": "Fjerner…",
+        "confirmTitle": "Vil I fjerne fjernadgang fra denne Home Screens?",
+        "confirmBody": "Denne Home Screens bliver fjernet fra jeres konto. Intet derhjemme ændres, og intet af det, familien gemmer i Home Screens, bliver rørt. Abonnementet bliver ikke opsagt: gå til jeres konto på hjemmesiden for at stoppe betalingen."
+      }
     },
     "shared": {
       "secretField": {

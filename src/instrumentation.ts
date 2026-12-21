@@ -29,6 +29,13 @@ export async function register(): Promise<void> {
         if (error instanceof RemoteDoorPortClash) process.exit(1);
       });
     }
+    // A hub that was waiting on the website when it restarted goes back to
+    // waiting, whether or not anybody opens the Settings page again.
+    const { remoteAccessOffered } = await import('./lib/remote-access-offer');
+    if (remoteAccessOffered()) {
+      const { remoteAccess } = await import('./lib/remote-access-runtime');
+      await remoteAccess().resume().catch(() => {});
+    }
     // Clear temp files from a write that died mid-flight (a full card, a
     // power cut). Nothing else ever removes them.
     const { sweepStaleTempFiles } = await import('./lib/json-store');

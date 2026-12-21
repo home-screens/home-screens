@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { remotePasswordProblem, REMOTE_MIN_PASSWORD_LENGTH } from '../remote-password';
+import { outsidePasswordStanding, remotePasswordProblem, REMOTE_MIN_PASSWORD_LENGTH } from '../remote-password';
 
 describe('the password a hub needs before it opens to the outside', () => {
   it('asks for twelve characters', () => {
@@ -51,5 +51,33 @@ describe('the password a hub needs before it opens to the outside', () => {
     '740293851662',
   ])('takes %s', (password) => {
     expect(remotePasswordProblem(password)).toBeNull();
+  });
+});
+
+describe('how a password stands for the outside, from the notes a hub keeps', () => {
+  const salt = 'ab'.repeat(32);
+
+  it('is none with no password, whatever notes are lying about', () => {
+    expect(outsidePasswordStanding({ set: false, salt: null })).toBe('none');
+    expect(outsidePasswordStanding({ set: false, salt, fitForOutside: salt })).toBe('none');
+  });
+
+  it('is ok, short or common when a note names this password', () => {
+    expect(outsidePasswordStanding({ set: true, salt, fitForOutside: salt })).toBe('ok');
+    expect(outsidePasswordStanding({ set: true, salt, unfitForOutside: { salt, why: 'short' } })).toBe('short');
+    expect(outsidePasswordStanding({ set: true, salt, unfitForOutside: { salt, why: 'common' } })).toBe('common');
+  });
+
+  it('is not known when no note names this password', () => {
+    expect(outsidePasswordStanding({ set: true, salt })).toBe('unknown');
+    expect(outsidePasswordStanding({ set: true, salt, fitForOutside: 'cd'.repeat(32) })).toBe('unknown');
+    expect(outsidePasswordStanding({ set: true, salt, unfitForOutside: { salt: 'cd'.repeat(32), why: 'short' } })).toBe('unknown');
+    expect(outsidePasswordStanding({ set: true, salt: '', fitForOutside: '' })).toBe('unknown');
+  });
+
+  it('reads a note it does not understand as no note', () => {
+    for (const note of [null, 'short', 7, [], { salt }, { salt, why: 'long' }]) {
+      expect(outsidePasswordStanding({ set: true, salt, unfitForOutside: note }), JSON.stringify(note)).toBe('unknown');
+    }
   });
 });

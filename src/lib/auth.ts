@@ -10,7 +10,13 @@ import { findWall, touchWall, type WallEntry } from './display-walls';
 import { noteRefusedKey } from './display-key-refusals';
 import { RefusalError } from './refusal';
 import { isRemoteRequest } from './remote-request';
-import { remotePasswordProblem } from './remote-password';
+import {
+  outsidePasswordStanding,
+  remotePasswordProblem,
+  type OutsidePasswordNote,
+  type OutsidePasswordStanding,
+  type RemotePasswordProblem,
+} from './remote-password';
 
 /* ─── Types ──────────────────────────────────── */
 
@@ -36,6 +42,14 @@ export interface AuthState {
    * leaves a note that no longer matches, which reads as "not known".
    */
   fitForOutside?: string;
+  /**
+   * The other half of that note: the password was seen and is not fit for
+   * the outside, and which of the two reasons it is, so the Remote access
+   * page can say "too short" or "one lots of people use" and not only "not
+   * good enough". Written at the same two moments and tied to the salt the
+   * same way. It keeps the reason and nothing of the password.
+   */
+  unfitForOutside?: OutsidePasswordNote;
 }
 
 interface SessionPayload {
@@ -141,32 +155,52 @@ export async function verifyPassword(password: string): Promise<boolean> {
   if (!hasPassword(state) || typeof state.passwordHash !== 'string' || !state.salt) return false;
   const hash = await scryptHash(password, state.salt);
   const ok = safeEqual(hash, state.passwordHash);
-  if (ok && state.fitForOutside !== state.salt && !remotePasswordProblem(password)) await noteFitForOutside(state.salt);
+  if (ok && state.fitForOutside !== state.salt) {
+    const problem = remotePasswordProblem(password);
+    // Written once for each thing learned, not at every sign-in.
+    const alreadyNoted = problem !== null && state.unfitForOutside?.salt === state.salt && state.unfitForOutside.why === problem;
+    if (!alreadyNoted) await noteStandingForOutside(state.salt, problem);
+  }
   return ok;
 }
 
 /**
- * Remembers that the password in use is fit for the outside. A hub whose
- * password was set before this was kept learns it the next time a grown-up
- * signs in at home. Never fails a sign-in: a hub that cannot write stays
- * closed to the outside and open at home.
+ * Remembers whether the password in use is fit for the outside, and why not
+ * when it is not. A hub whose password was set before this was kept learns
+ * it the next time a grown-up signs in at home. Never fails a sign-in: a hub
+ * that cannot write stays closed to the outside and open at home.
  */
-async function noteFitForOutside(salt: string): Promise<void> {
+async function noteStandingForOutside(salt: string, problem: RemotePasswordProblem | null): Promise<void> {
   try {
     // Read again: the check above took a while, and something else may have
     // been saved since.
     const now = await readAuthState();
-    if (now.salt === salt) await writeAuthState({ ...now, fitForOutside: salt });
+    if (now.salt === salt) await writeAuthState({ ...now, ...standingNotes(salt, problem) });
   } catch {
     // Left for the next sign-in.
   }
 }
 
+/** The two notes for a password just seen: one of them names it, the other is cleared. */
+function standingNotes(salt: string, problem: RemotePasswordProblem | null): Pick<AuthState, 'fitForOutside' | 'unfitForOutside'> {
+  return problem
+    ? { fitForOutside: undefined, unfitForOutside: { salt, why: problem } }
+    : { fitForOutside: salt, unfitForOutside: undefined };
+}
+
+/**
+ * How the password stands for the outside, with the reason when it is not
+ * fit: what the Remote access page words its notice from.
+ */
+export async function passwordStandingForOutside(): Promise<OutsidePasswordStanding> {
+  const state = await getCachedAuthState();
+  return outsidePasswordStanding({ ...state, set: hasPassword(state) });
+}
+
 /** Whether the hub's password lets it be reached from outside the home. */
 export async function passwordForOutside(): Promise<'none' | 'weak' | 'ok'> {
-  const state = await getCachedAuthState();
-  if (!hasPassword(state)) return 'none';
-  return typeof state.salt === 'string' && state.salt !== '' && state.fitForOutside === state.salt ? 'ok' : 'weak';
+  const standing = await passwordStandingForOutside();
+  return standing === 'none' || standing === 'ok' ? standing : 'weak';
 }
 
 /* ─── Signed session cookies (HMAC-SHA256) ───── */
@@ -252,7 +286,7 @@ export async function setPassword(newPassword: string): Promise<string> {
     salt,
     cookieSecret,
     displayToken,
-    fitForOutside: remotePasswordProblem(newPassword) ? undefined : salt,
+    ...standingNotes(salt, remotePasswordProblem(newPassword)),
   });
   return createSessionCookie(cookieSecret, false, existing.sessionEpoch);
 }

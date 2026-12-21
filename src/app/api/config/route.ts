@@ -5,6 +5,7 @@ import { readConfigCached } from '@/lib/config-cache';
 import { CONFIG_REVISION_HEADER } from '@/lib/config-revision';
 import { HUB_TIMEZONE_HEADER } from '@/lib/timezone';
 import { HOST_CAPABILITIES_HEADER, getHostCapabilities } from '@/lib/host-capabilities';
+import { REMOTE_ACCESS_HEADER, remoteAccessOffered } from '@/lib/remote-access-offer';
 import { hubTimezone } from '@/lib/household-day';
 import { settleTodoMigration } from '@/lib/todo-data';
 import { saveImportedConfig } from '@/lib/family-import';
@@ -67,9 +68,15 @@ export const GET = withDisplayAuth(async (request: NextRequest) => {
   // body would never match what PUT compares against.
   // The editor also learns what this install can do to its own computer, so
   // every Settings page can leave out what would only be refused.
+  // And whether remote access is offered here, which adds its Settings
+  // page; a hub that does not offer it sends nothing about it.
   if (!displayId) {
     return NextResponse.json(config, {
-      headers: { ...withRevision(config), [HOST_CAPABILITIES_HEADER]: JSON.stringify(getHostCapabilities()) },
+      headers: {
+        ...withRevision(config),
+        [HOST_CAPABILITIES_HEADER]: JSON.stringify(getHostCapabilities()),
+        ...(remoteAccessOffered() ? { [REMOTE_ACCESS_HEADER]: '1' } : {}),
+      },
     });
   }
 

@@ -71,6 +71,12 @@ export interface EditorCoreState extends EditorSelection {
    */
   hostCapabilities: HostCapabilities;
   /**
+   * Whether this hub offers remote access, from the config response
+   * (`REMOTE_ACCESS_HEADER`). Its Settings page, sidebar row and search
+   * results exist only while this is true. False until the first load.
+   */
+  remoteAccessOffered: boolean;
+  /**
    * Set when a save was refused because the config changed somewhere else
    * (another editor, a phone, a remote profile switch). Auto-save stays off
    * until the user picks a side via `resolveSaveConflict`.

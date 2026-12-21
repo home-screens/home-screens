@@ -5,6 +5,13 @@
       "corrupt": "Les emplois du temps enregistrés n'ont pas pu être lus. Restaurez ou réparez le fichier avant de faire des modifications.",
       "reopen": "Rouvrez la page des emplois du temps et réessayez d'enregistrer.",
       "invalid": "Quelque chose dans les emplois du temps n'a pas pu être enregistré tel quel. Rechargez la page et refaites la modification."
+    },
+    "remoteAccess": {
+      "homeOnly": "Cela ne peut se faire qu’à la maison, sur votre propre Wi-Fi.",
+      "blocked": "L’accès à distance ne peut pas encore être mis en place. Cette page dit quoi faire d’abord.",
+      "serviceUnreachable": "Impossible de joindre le service d’accès à distance, rien n’a donc changé. Réessayez dans un instant.",
+      "tooMany": "Trop de codes ont été demandés. Patientez quelques minutes et réessayez.",
+      "alreadyLinked": "Ce Home Screens est déjà relié à un compte."
     }
   },
   "languageAndRegion": {
@@ -2694,6 +2701,149 @@
       "grownUpPointerPrefix": "Vous voulez que le mur demande un code avant que les enfants dépensent des tickets ? C'est la section « ",
       "grownUpPointerSuffix": " » de la page Famille.",
       "forgotPasswordHintDocker": "Mot de passe oublié ? Sur l'ordinateur qui fait tourner Docker, dans le dossier où se trouve votre fichier compose, lancez cette commande : {command}"
+    },
+    "remoteAccessPage": {
+      "description": "Ouvrez l’éditeur et la télécommande familiale quand vous n’êtes pas à la maison.",
+      "loadFailed": "Impossible de vérifier l’accès à distance. Rechargez la page pour réessayer.",
+      "needsAttention": "L’accès à distance mérite un coup d’œil",
+      "homeOnly": "La liaison ne peut être lancée qu’à la maison, sur votre propre Wi-Fi.",
+      "actions": {
+        "openSecurity": "Ouvrir Sécurité",
+        "newCode": "Créer un nouveau code"
+      },
+      "lead": {
+        "off": {
+          "title": "L’accès à distance est désactivé",
+          "body": "L’éditeur et la télécommande familiale ne s’ouvrent que sur le Wi-Fi de la maison."
+        },
+        "blocked": {
+          "title": "L’accès à distance ne peut pas encore être mis en place",
+          "noPassword": "Home Screens n’a pas de mot de passe.",
+          "shortPassword": "Votre mot de passe est trop court pour cela.",
+          "commonPassword": "Votre mot de passe fait partie de ceux que beaucoup de gens utilisent.",
+          "unknownPassword": "Home Screens n’a pas encore vu votre mot de passe.",
+          "onlyAllowedNetworks": "« {switchName} » est activé."
+        },
+        "linking": {
+          "title": "Liaison avec votre compte en cours",
+          "body": "Terminez sur le site web. Cette page avance toute seule quand c’est fait."
+        },
+        "linked": {
+          "title": "Relié à votre compte",
+          "chooseAddress": "Il reste une chose à faire sur le site web : choisir l’adresse de votre famille.",
+          "ready": "Votre compte et l’adresse de votre famille sont prêts."
+        },
+        "unreachable": {
+          "title": "Relié, mais le service d’accès à distance est injoignable pour le moment",
+          "body": "Home Screens réessaie tout seul."
+        },
+        "ended": {
+          "title": "L’accès à distance est arrêté",
+          "body": "Votre abonnement a pris fin."
+        }
+      },
+      "notices": {
+        "noPassword": {
+          "title": "Définissez d’abord un mot de passe",
+          "body": "Depuis l’extérieur, le mot de passe est la seule serrure de la porte. Sans lui, toute personne qui trouverait votre adresse pourrait ouvrir l’éditeur. Il doit compter {min} caractères ou plus."
+        },
+        "shortPassword": {
+          "title": "Choisissez un mot de passe plus long",
+          "body": "Depuis l’extérieur, le mot de passe est la seule serrure de la porte, il doit donc compter {min} caractères ou plus. Trois ou quatre mots à la suite fonctionnent bien et se retiennent facilement. Votre mot de passe continue de fonctionner à la maison jusqu’à ce que vous le changiez."
+        },
+        "commonPassword": {
+          "title": "Choisissez un mot de passe qui n’appartient qu’à vous",
+          "body": "Le vôtre figure sur la liste des mots de passe que beaucoup de gens utilisent, et ce sont les premiers qu’un inconnu essaie. Choisissez-en un autre de {min} caractères ou plus. Votre mot de passe continue de fonctionner à la maison jusqu’à ce que vous le changiez."
+        },
+        "unknownPassword": {
+          "title": "Déconnectez-vous puis reconnectez-vous une fois",
+          "body": "Votre mot de passe a été défini avant l’arrivée de l’accès à distance, et Home Screens n’en garde jamais de copie lisible : il ne sait donc pas encore si le vôtre est assez long. Il le saura la prochaine fois que vous vous connecterez à la maison. Déconnectez-vous, reconnectez-vous, puis revenez sur cette page."
+        },
+        "onlyAllowedNetworks": {
+          "title": "Désactivez d’abord « {switchName} »",
+          "body": "Cet interrupteur refuse tout ce qui n’est pas dans votre liste de réseaux, et une personne hors de la maison n’y est jamais : les deux ne peuvent donc pas être activés ensemble. Désactivez-le dans {place}, puis revenez ici."
+        },
+        "expired": {
+          "title": "Ce code a expiré",
+          "body": "Rien n’a été relié. Créez un nouveau code et saisissez le nouveau sur le site web. Ce que vous y avez déjà fait est conservé."
+        },
+        "refused": {
+          "title": "Home Screens n’a pas été relié",
+          "body": "Le site web n’a pas confirmé ce code. Si c’était vous, créez un nouveau code et réessayez. Sinon, rien n’a changé ici."
+        },
+        "unlinkedElsewhere": {
+          "title": "Ce Home Screens n’est plus relié",
+          "body": "Il a été détaché de votre compte sur le site web, ou un autre Home Screens a pris sa place. Rien n’a changé à la maison. Pour utiliser de nouveau l’accès à distance ici, reliez-le encore une fois."
+        },
+        "serviceUnreachable": {
+          "title": "Impossible de joindre le service d’accès à distance",
+          "body": "Home Screens n’a pas pu joindre le service d’accès à distance à l’instant. Tout continue de fonctionner à la maison. C’est presque toujours l’internet de la maison : regardez si d’autres appareils de la maison sont en ligne."
+        }
+      },
+      "intro": {
+        "title": "Utilisez Home Screens hors de la maison",
+        "body": "L’accès à distance donne à votre famille sa propre adresse web, qui ouvre l’éditeur et la télécommande familiale de n’importe où. Home Screens reste à la maison, tout comme ce que votre famille y garde.",
+        "get": "Obtenir l’accès à distance",
+        "haveAccount": "J’ai déjà un compte",
+        "paidNote": "L’accès à distance est une option payante. Votre compte, le prix et le paiement se trouvent sur le site web de Home Screens, qui s’ouvre dans un nouvel onglet. Home Screens, à la maison, ne voit jamais de carte.",
+        "worksHeading": "Fonctionne de l’extérieur",
+        "works": {
+          "editor": "L’éditeur et les Réglages",
+          "remote": "La télécommande familiale",
+          "remoteDetail": "Tâches, listes, calendrier, notes, repas, minuteurs et photos",
+          "kids": "Tâches des enfants, une fois qu’un adulte est connecté",
+          "pictures": "L’ajout d’images jusqu’à 50 Mo chacune"
+        },
+        "staysHeading": "Reste à la maison",
+        "stays": {
+          "walls": "Les affichages muraux",
+          "wallsDetail": "Un affichage ne peut être ni montré ni ajouté de l’extérieur",
+          "kids": "Tâches des enfants sans se connecter",
+          "big": "Images, vidéos et sauvegardes de plus de 50 Mo",
+          "slow": "Tout ce qui prend plus de deux minutes environ",
+          "slowDetail": "Par exemple restaurer une grosse sauvegarde"
+        },
+        "howLabel": "Comment ça marche.",
+        "howBody": "Home Screens garde une seule ligne ouverte vers le service d’accès à distance, rien n’est donc ouvert sur votre box. Ce que vous faites de l’extérieur passe par Cloudflare, l’entreprise qui l’achemine, avant d’arriver chez vous."
+      },
+      "code": {
+        "title": "Votre code à usage unique",
+        "body": "Le site web demande ce code pour savoir quel Home Screens est le vôtre.",
+        "open": "Ouvrir le site web",
+        "goodFor": {
+          "one": "Valable encore {count} minute, et il ne sert qu’une fois.",
+          "other": "Valable encore {count} minutes, et il ne sert qu’une fois."
+        },
+        "appearsAs": "Ce Home Screens apparaîtra sur le site web sous le nom « {name} ».",
+        "waiting": "En attente que vous terminiez sur le site web…",
+        "check": "Sur le site web, vous vous connectez, puis vous saisissez ce code ou vous le trouvez déjà rempli. Avant de dire oui là-bas, vérifiez qu’il affiche ce même code et le nom « {name} ».",
+        "cancelling": "Annulation…"
+      },
+      "chooseAddress": {
+        "title": "Choisissez l’adresse de votre famille",
+        "body": "L’adresse de votre famille est la seule chose qu’il reste à choisir. Vous la choisissez sur le site web, et cette page avance toute seule quand c’est fait.",
+        "button": "Choisir votre adresse sur le site web"
+      },
+      "ready": {
+        "title": "L’adresse de votre famille",
+        "notYet": "Cette adresse ne s’ouvre pas encore. La dernière étape consiste pour Home Screens à s’installer tout seul ici, ce que cette version ne sait pas encore faire."
+      },
+      "ended": {
+        "title": "Rien n’a changé à la maison",
+        "body": "Vos affichages, vos tâches, vos images et tout ce que votre famille garde dans Home Screens sont exactement comme avant. Seule l’adresse pour entrer de l’extérieur est fermée.",
+        "addressLabel": "Votre adresse",
+        "closed": "fermée",
+        "renewBody": "Renouvelez sur le site web et la même adresse s’ouvre de nouveau en moins d’une minute, sans rien à mettre en place ici.",
+        "renew": "Renouveler sur le site web"
+      },
+      "remove": {
+        "title": "Arrêter et retirer",
+        "body": "Retire l’accès à distance de ce Home Screens et le détache de votre compte. Votre compte, votre abonnement et votre adresse ne sont pas touchés : vous pouvez donc relier de nouveau ici ou sur un nouveau Home Screens.",
+        "button": "Arrêter et retirer…",
+        "removing": "Retrait…",
+        "confirmTitle": "Retirer l’accès à distance de ce Home Screens ?",
+        "confirmBody": "Ce Home Screens est détaché de votre compte. Rien ne change à la maison, et rien de ce que votre famille garde dans Home Screens n’est touché. Votre abonnement n’est pas résilié : pour arrêter de payer, allez dans votre compte sur le site web."
+      }
     },
     "shared": {
       "secretField": {

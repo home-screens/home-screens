@@ -190,6 +190,7 @@ describe('conditionally-rendered field gating', () => {
     restartDevice: true,
     systemSettings: true,
     hubScreen: true,
+    remoteAccess: false,
   };
 
   it('offers the rotation switch always and the interval only while rotation is on', () => {
@@ -278,9 +279,18 @@ describe('conditionally-rendered field gating', () => {
     expect(
       isSettingsFieldReachable(entry, {
         advancedMode: true, isMultiDisplay: true, profileCount: 5, transitionEffect: 'none', dotDefaultsInUse: false, rotationOn: false,
-        selfUpdate: false, restartDevice: false, systemSettings: false, hubScreen: false,
+        selfUpdate: false, restartDevice: false, systemSettings: false, hubScreen: false, remoteAccess: false,
       }),
     ).toBe(true);
+  });
+
+  it('offers nothing on the Remote access page unless the hub offers remote access', () => {
+    const onPage = SETTINGS_FIELD_INDEX.filter((f) => f.pageId === 'remoteAccess');
+    expect(onPage.length).toBeGreaterThan(0);
+    for (const entry of onPage) {
+      expect(isSettingsFieldReachable(entry, DEFAULT_INSTALL), entry.fieldId).toBe(false);
+      expect(isSettingsFieldReachable(entry, { ...DEFAULT_INSTALL, remoteAccess: true }), entry.fieldId).toBe(true);
+    }
   });
 
   it('leaves out what a Docker hub cannot do to its own computer', () => {

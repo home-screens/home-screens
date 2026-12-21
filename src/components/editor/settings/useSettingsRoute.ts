@@ -3,6 +3,7 @@
 import { useEffect, useMemo } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { resolveSettingsRoute, type DefaultPageId, type SettingsPanelId, type SettingsRoute } from '@/lib/settings-route';
+import { useSettingsPageOffers } from './useSettingsPageOffers';
 
 interface SettingsRouteState {
   /** The resolved route: content branches key off its `kind`. */
@@ -36,9 +37,12 @@ export function useSettingsRoute(landingPage: DefaultPageId = 'screen'): Setting
   // The `redirectedQuery` field tells the effect below whether the URL bar
   // needs to be rewritten to the canonical shape (including the bare-URL
   // landing page, which is rewritten to name the page explicitly).
+  // Pages the hub only has while it offers what they are for. Until the
+  // config has loaded nobody knows, and a link to one is left alone.
+  const { offers, pending: offersPending } = useSettingsPageOffers();
   const { route, redirectedQuery, landingApplied } = useMemo(
-    () => resolveSettingsRoute(searchParams?.toString() ?? '', { landingPage }),
-    [searchParams, landingPage],
+    () => resolveSettingsRoute(searchParams?.toString() ?? '', { landingPage, offers, offersPending }),
+    [searchParams, landingPage, offers, offersPending],
   );
 
   // One-shot URL canonicalization. The pure helper above already
@@ -54,9 +58,9 @@ export function useSettingsRoute(landingPage: DefaultPageId = 'screen'): Setting
   // params added after it was taken.
   useEffect(() => {
     if (!redirectedQuery) return;
-    const { redirectedQuery: fresh } = resolveSettingsRoute(window.location.search, { landingPage });
+    const { redirectedQuery: fresh } = resolveSettingsRoute(window.location.search, { landingPage, offers, offersPending });
     if (fresh) router.replace(`?${fresh}`);
-  }, [redirectedQuery, router, landingPage]);
+  }, [redirectedQuery, router, landingPage, offers, offersPending]);
 
   return {
     route,

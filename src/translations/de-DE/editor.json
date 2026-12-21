@@ -5,6 +5,13 @@
       "corrupt": "Die gespeicherten Stundenpläne konnten nicht gelesen werden. Stelle die Datei wieder her oder repariere sie, bevor du etwas änderst.",
       "reopen": "Öffne die Stundenplanseite neu und versuche noch einmal zu speichern.",
       "invalid": "Etwas in den Stundenplänen konnte so nicht gespeichert werden. Lade die Seite neu und mache die Änderung noch einmal."
+    },
+    "remoteAccess": {
+      "homeOnly": "Das geht nur zu Hause, im eigenen WLAN.",
+      "blocked": "Der Fernzugriff lässt sich noch nicht einrichten. Auf dieser Seite steht, was zuerst zu tun ist.",
+      "serviceUnreachable": "Der Fernzugriffsdienst war nicht erreichbar, es wurde also nichts geändert. Versuch es gleich noch einmal.",
+      "tooMany": "Es wurden zu viele Codes angefordert. Warte ein paar Minuten und versuch es noch einmal.",
+      "alreadyLinked": "Dieses Home Screens ist bereits mit einem Konto verknüpft."
     }
   },
   "languageAndRegion": {
@@ -2694,6 +2701,149 @@
       "grownUpPointerPrefix": "Soll das Display fragen, bevor Kinder Tickets ausgeben? Dafür gibt es den ",
       "grownUpPointerSuffix": " auf der Seite Familie.",
       "forgotPasswordHintDocker": "Passwort vergessen? Führe auf dem Computer, auf dem Docker läuft, im Ordner mit deiner Compose-Datei diesen Befehl aus: {command}"
+    },
+    "remoteAccessPage": {
+      "description": "Öffne den Editor und die Familien-Fernbedienung, wenn du nicht zu Hause bist.",
+      "loadFailed": "Der Fernzugriff konnte nicht geprüft werden. Lade die Seite neu, um es noch einmal zu versuchen.",
+      "needsAttention": "Der Fernzugriff braucht einen Blick",
+      "homeOnly": "Das Verknüpfen lässt sich nur zu Hause starten, im eigenen WLAN.",
+      "actions": {
+        "openSecurity": "Sicherheit öffnen",
+        "newCode": "Neuen Code erstellen"
+      },
+      "lead": {
+        "off": {
+          "title": "Der Fernzugriff ist aus",
+          "body": "Der Editor und die Familien-Fernbedienung lassen sich nur im WLAN zu Hause öffnen."
+        },
+        "blocked": {
+          "title": "Der Fernzugriff lässt sich noch nicht einrichten",
+          "noPassword": "Home Screens hat kein Passwort.",
+          "shortPassword": "Dein Passwort ist dafür zu kurz.",
+          "commonPassword": "Dein Passwort ist eines, das sehr viele Leute benutzen.",
+          "unknownPassword": "Home Screens hat dein Passwort noch nicht gesehen.",
+          "onlyAllowedNetworks": "„{switchName}“ ist eingeschaltet."
+        },
+        "linking": {
+          "title": "Wird mit deinem Konto verknüpft",
+          "body": "Schließ es auf der Website ab. Diese Seite geht von selbst weiter, sobald du fertig bist."
+        },
+        "linked": {
+          "title": "Mit deinem Konto verknüpft",
+          "chooseAddress": "Auf der Website ist noch eines zu tun: die Adresse eurer Familie auswählen.",
+          "ready": "Dein Konto und die Adresse eurer Familie sind bereit."
+        },
+        "unreachable": {
+          "title": "Verknüpft, aber der Fernzugriffsdienst ist gerade nicht erreichbar",
+          "body": "Home Screens versucht es von selbst wieder."
+        },
+        "ended": {
+          "title": "Der Fernzugriff wurde angehalten",
+          "body": "Dein Abo ist abgelaufen."
+        }
+      },
+      "notices": {
+        "noPassword": {
+          "title": "Lege zuerst ein Passwort fest",
+          "body": "Von außerhalb ist das Passwort das einzige Schloss an der Tür. Ohne Passwort könnte jeder, der eure Adresse findet, den Editor öffnen. Es braucht mindestens {min} Zeichen."
+        },
+        "shortPassword": {
+          "title": "Wähle ein längeres Passwort",
+          "body": "Von außerhalb ist das Passwort das einzige Schloss an der Tür, deshalb braucht es mindestens {min} Zeichen. Drei oder vier Wörter hintereinander funktionieren gut und lassen sich leicht merken. Zu Hause funktioniert dein Passwort weiter, bis du es änderst."
+        },
+        "commonPassword": {
+          "title": "Wähle ein Passwort, das nur dir gehört",
+          "body": "Deines steht auf der Liste der Passwörter, die sehr viele Leute benutzen, und genau die probiert ein Fremder zuerst. Wähle ein anderes mit mindestens {min} Zeichen. Zu Hause funktioniert dein Passwort weiter, bis du es änderst."
+        },
+        "unknownPassword": {
+          "title": "Melde dich einmal ab und wieder an",
+          "body": "Dein Passwort wurde festgelegt, bevor es den Fernzugriff gab, und Home Screens bewahrt nie eine lesbare Kopie auf. Deshalb weiß es noch nicht, ob deines lang genug ist. Das erfährt es, wenn du dich das nächste Mal zu Hause anmeldest. Melde dich ab, melde dich wieder an und komm auf diese Seite zurück."
+        },
+        "onlyAllowedNetworks": {
+          "title": "Schalte zuerst „{switchName}“ aus",
+          "body": "Dieser Schalter weist alles ab, was nicht auf deiner Netzwerkliste steht, und wer unterwegs ist, steht nie darauf. Beides zugleich geht also nicht. Schalte ihn unter {place} aus und komm dann zurück."
+        },
+        "expired": {
+          "title": "Dieser Code ist abgelaufen",
+          "body": "Es wurde nichts verknüpft. Erstelle einen neuen Code und gib den neuen auf der Website ein. Was du dort schon erledigt hast, bleibt erhalten."
+        },
+        "refused": {
+          "title": "Home Screens wurde nicht verknüpft",
+          "body": "Die Website hat diesen Code nicht bestätigt. Wenn du das warst, erstelle einen neuen Code und versuch es noch einmal. Wenn nicht, hat sich hier nichts geändert."
+        },
+        "unlinkedElsewhere": {
+          "title": "Dieses Home Screens ist nicht mehr verknüpft",
+          "body": "Es wurde auf der Website von deinem Konto getrennt, oder ein anderes Home Screens hat seinen Platz eingenommen. Zu Hause hat sich nichts geändert. Um den Fernzugriff hier wieder zu nutzen, verknüpfe es erneut."
+        },
+        "serviceUnreachable": {
+          "title": "Der Fernzugriffsdienst ist nicht erreichbar",
+          "body": "Home Screens konnte den Fernzugriffsdienst gerade nicht erreichen. Zu Hause funktioniert alles weiter. Fast immer liegt es am Internet zu Hause: Schau nach, ob andere Geräte im Haus online sind."
+        }
+      },
+      "intro": {
+        "title": "Home Screens auch unterwegs nutzen",
+        "body": "Der Fernzugriff gibt eurer Familie eine eigene Webadresse, die den Editor und die Familien-Fernbedienung von überall öffnet. Home Screens bleibt zu Hause, und alles, was eure Familie darin aufbewahrt, ebenso.",
+        "get": "Fernzugriff holen",
+        "haveAccount": "Ich habe schon ein Konto",
+        "paidNote": "Der Fernzugriff ist ein kostenpflichtiges Extra. Dein Konto, der Preis und das Bezahlen sind alle auf der Website von Home Screens, die in einem neuen Tab aufgeht. Home Screens zu Hause sieht nie eine Karte.",
+        "worksHeading": "Funktioniert von außerhalb",
+        "works": {
+          "editor": "Der Editor und die Einstellungen",
+          "remote": "Die Familien-Fernbedienung",
+          "remoteDetail": "Aufgaben, Listen, Kalender, Notizen, Mahlzeiten, Timer und Fotos",
+          "kids": "Aufgaben der Kinder, sobald ein Erwachsener angemeldet ist",
+          "pictures": "Bilder hinzufügen, je bis zu 50 MB"
+        },
+        "staysHeading": "Bleibt zu Hause",
+        "stays": {
+          "walls": "Wanddisplays",
+          "wallsDetail": "Ein Display lässt sich von außerhalb weder anzeigen noch hinzufügen",
+          "kids": "Aufgaben der Kinder ohne Anmeldung",
+          "big": "Bilder, Videos und Backups über 50 MB",
+          "slow": "Alles, was länger als etwa zwei Minuten dauert",
+          "slowDetail": "Zum Beispiel ein großes Backup wiederherstellen"
+        },
+        "howLabel": "So funktioniert es.",
+        "howBody": "Home Screens hält eine einzige Leitung zum Fernzugriffsdienst offen, an deinem Router wird also nichts geöffnet. Was du von außerhalb tust, läuft auf dem Weg zu dir nach Hause über Cloudflare, das Unternehmen, das es überträgt."
+      },
+      "code": {
+        "title": "Dein Einmalcode",
+        "body": "Die Website fragt nach diesem Code, damit sie weiß, welches Home Screens deines ist.",
+        "open": "Website öffnen",
+        "goodFor": {
+          "one": "Noch {count} Minute gültig, und er funktioniert einmal.",
+          "other": "Noch {count} Minuten gültig, und er funktioniert einmal."
+        },
+        "appearsAs": "Dieses Home Screens erscheint auf der Website als „{name}“.",
+        "waiting": "Warte darauf, dass du auf der Website fertig wirst…",
+        "check": "Auf der Website meldest du dich an und gibst dann diesen Code ein, oder er ist schon ausgefüllt. Bevor du dort Ja sagst, prüfe, ob derselbe Code und der Name „{name}“ angezeigt werden.",
+        "cancelling": "Wird abgebrochen…"
+      },
+      "chooseAddress": {
+        "title": "Wähle die Adresse eurer Familie",
+        "body": "Die Adresse eurer Familie ist das Einzige, was noch fehlt. Du wählst sie auf der Website aus, und diese Seite geht von selbst weiter, sobald das erledigt ist.",
+        "button": "Adresse auf der Website auswählen"
+      },
+      "ready": {
+        "title": "Die Adresse eurer Familie",
+        "notYet": "Diese Adresse lässt sich noch nicht öffnen. Im letzten Schritt richtet sich Home Screens hier selbst ein, und das kann diese Version noch nicht."
+      },
+      "ended": {
+        "title": "Zu Hause hat sich nichts geändert",
+        "body": "Eure Displays, eure Aufgaben, eure Bilder und alles andere, was eure Familie in Home Screens aufbewahrt, sind genau wie vorher. Nur die Adresse für den Zugang von außerhalb ist geschlossen.",
+        "addressLabel": "Deine Adresse",
+        "closed": "geschlossen",
+        "renewBody": "Verlängere auf der Website, und dieselbe Adresse öffnet sich innerhalb einer Minute wieder, ohne dass hier etwas einzurichten ist.",
+        "renew": "Auf der Website verlängern"
+      },
+      "remove": {
+        "title": "Anhalten und entfernen",
+        "body": "Nimmt den Fernzugriff von diesem Home Screens und trennt es von deinem Konto. Dein Konto, dein Abo und deine Adresse bleiben unberührt, du kannst also hier oder auf einem neuen Home Screens wieder verknüpfen.",
+        "button": "Anhalten und entfernen…",
+        "removing": "Wird entfernt…",
+        "confirmTitle": "Fernzugriff von diesem Home Screens entfernen?",
+        "confirmBody": "Dieses Home Screens wird von deinem Konto getrennt. Zu Hause ändert sich nichts, und nichts, was eure Familie in Home Screens aufbewahrt, wird angefasst. Dein Abo wird nicht gekündigt: Um nicht mehr zu zahlen, geh auf der Website zu deinem Konto."
+      }
     },
     "shared": {
       "secretField": {

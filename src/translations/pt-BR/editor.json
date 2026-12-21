@@ -5,6 +5,13 @@
       "corrupt": "Os horários salvos não puderam ser lidos. Restaure ou conserte o arquivo antes de fazer alterações.",
       "reopen": "Reabra a página de horários e tente salvar de novo.",
       "invalid": "Algo nos horários não pôde ser salvo assim. Recarregue a página e faça a alteração de novo."
+    },
+    "remoteAccess": {
+      "homeOnly": "Isso só pode ser feito em casa, no seu próprio Wi-Fi.",
+      "blocked": "O acesso remoto ainda não pode ser configurado. Esta página diz o que fazer primeiro.",
+      "serviceUnreachable": "Não foi possível falar com o serviço de acesso remoto, então nada mudou. Tente de novo daqui a pouco.",
+      "tooMany": "Foram pedidos códigos demais. Espere alguns minutos e tente de novo.",
+      "alreadyLinked": "Este Home Screens já está vinculado."
     }
   },
   "languageAndRegion": {
@@ -2694,6 +2701,149 @@
       "grownUpPointerPrefix": "Quer que o painel peça um código antes que as crianças gastem tickets? É o ",
       "grownUpPointerSuffix": " na página Família.",
       "forgotPasswordHintDocker": "Esqueceu a senha? No computador que roda o Docker, na pasta do seu arquivo compose, rode este comando: {command}"
+    },
+    "remoteAccessPage": {
+      "description": "Abra o editor e o controle da família quando estiver fora de casa.",
+      "loadFailed": "Não foi possível verificar o acesso remoto. Recarregue a página para tentar de novo.",
+      "needsAttention": "O acesso remoto precisa de uma olhada",
+      "homeOnly": "O vínculo só pode ser iniciado em casa, no seu próprio Wi-Fi.",
+      "actions": {
+        "openSecurity": "Abrir Segurança",
+        "newCode": "Criar um código novo"
+      },
+      "lead": {
+        "off": {
+          "title": "O acesso remoto está desligado",
+          "body": "O editor e o controle da família só abrem no Wi-Fi de casa."
+        },
+        "blocked": {
+          "title": "O acesso remoto ainda não pode ser configurado",
+          "noPassword": "O Home Screens não tem senha.",
+          "shortPassword": "Sua senha é curta demais para isso.",
+          "commonPassword": "Sua senha é uma das que muita gente usa.",
+          "unknownPassword": "O Home Screens ainda não viu sua senha.",
+          "onlyAllowedNetworks": "“{switchName}” está ligado."
+        },
+        "linking": {
+          "title": "Vinculando à sua conta",
+          "body": "Termine no site. Esta página segue sozinha quando você terminar."
+        },
+        "linked": {
+          "title": "Vinculado à sua conta",
+          "chooseAddress": "Falta uma coisa a fazer no site: escolher o endereço da sua família.",
+          "ready": "Sua conta e o endereço da sua família estão prontos."
+        },
+        "unreachable": {
+          "title": "Vinculado, mas o serviço de acesso remoto não responde agora",
+          "body": "O Home Screens tenta de novo sozinho."
+        },
+        "ended": {
+          "title": "O acesso remoto parou",
+          "body": "Sua assinatura terminou."
+        }
+      },
+      "notices": {
+        "noPassword": {
+          "title": "Defina uma senha primeiro",
+          "body": "De fora de casa, a senha é a única fechadura da porta. Sem ela, qualquer pessoa que achasse seu endereço poderia abrir o editor. Ela precisa de {min} caracteres ou mais."
+        },
+        "shortPassword": {
+          "title": "Escolha uma senha mais longa",
+          "body": "De fora de casa, a senha é a única fechadura da porta, por isso precisa de {min} caracteres ou mais. Três ou quatro palavras seguidas funcionam bem e são fáceis de lembrar. Sua senha continua valendo em casa até você trocá-la."
+        },
+        "commonPassword": {
+          "title": "Escolha uma senha que seja só sua",
+          "body": "A sua está na lista de senhas que muita gente usa, e essas são as primeiras que um estranho tenta. Escolha outra com {min} caracteres ou mais. Sua senha continua valendo em casa até você trocá-la."
+        },
+        "unknownPassword": {
+          "title": "Saia e entre de novo uma vez",
+          "body": "Sua senha foi definida antes de existir o acesso remoto, e o Home Screens nunca guarda uma cópia que consiga ler, então ainda não sabe se a sua é longa o bastante. Ele descobre na próxima vez que você entrar em casa. Saia, entre de novo e volte para esta página."
+        },
+        "onlyAllowedNetworks": {
+          "title": "Desligue “{switchName}” primeiro",
+          "body": "Essa chave recusa tudo o que não está na sua lista de redes, e quem está fora de casa nunca está nela, então as duas não podem ficar ligadas juntas. Desligue em {place} e depois volte."
+        },
+        "expired": {
+          "title": "Esse código venceu",
+          "body": "Nada foi vinculado. Crie um código novo e digite o novo no site. O que você já fez por lá fica guardado."
+        },
+        "refused": {
+          "title": "O Home Screens não foi vinculado",
+          "body": "O site não confirmou este código. Se foi você, crie um código novo e tente de novo. Se não foi, nada mudou aqui."
+        },
+        "unlinkedElsewhere": {
+          "title": "Este Home Screens não está mais vinculado",
+          "body": "Ele foi desvinculado da sua conta no site, ou outro Home Screens tomou o lugar dele. Nada mudou em casa. Para usar o acesso remoto aqui de novo, vincule outra vez."
+        },
+        "serviceUnreachable": {
+          "title": "Não dá para falar com o serviço de acesso remoto",
+          "body": "O Home Screens não conseguiu falar com o serviço de acesso remoto agora. Tudo em casa continua funcionando. Quase sempre é a internet de casa: veja se outras coisas da casa estão conectadas."
+        }
+      },
+      "intro": {
+        "title": "Use o Home Screens fora de casa",
+        "body": "O acesso remoto dá à sua família um endereço próprio na web, que abre o editor e o controle da família de qualquer lugar. O Home Screens fica em casa, assim como tudo o que sua família guarda nele.",
+        "get": "Obter acesso remoto",
+        "haveAccount": "Já tenho uma conta",
+        "paidNote": "O acesso remoto é um extra pago. Sua conta, o preço e o pagamento ficam no site do Home Screens, que abre em uma nova aba. O Home Screens de casa nunca vê um cartão.",
+        "worksHeading": "Funciona de fora",
+        "works": {
+          "editor": "O editor e as Configurações",
+          "remote": "O controle da família",
+          "remoteDetail": "Tarefas, listas, calendário, recados, refeições, timers e fotos",
+          "kids": "Tarefas das crianças, depois que um adulto entrar",
+          "pictures": "Adicionar imagens de até 50 MB cada"
+        },
+        "staysHeading": "Fica em casa",
+        "stays": {
+          "walls": "Os painéis de parede",
+          "wallsDetail": "Um painel não pode ser mostrado nem adicionado de fora",
+          "kids": "Tarefas das crianças sem entrar",
+          "big": "Imagens, vídeos e backups acima de 50 MB",
+          "slow": "Tudo o que leva mais de uns dois minutos",
+          "slowDetail": "Como restaurar um backup grande"
+        },
+        "howLabel": "Como funciona.",
+        "howBody": "O Home Screens mantém uma única linha aberta com o serviço de acesso remoto, então nada é aberto no seu roteador. O que você faz de fora passa pela Cloudflare, a empresa que faz o transporte, a caminho da sua casa."
+      },
+      "code": {
+        "title": "Seu código de uso único",
+        "body": "O site pede este código para saber qual Home Screens é o seu.",
+        "open": "Abrir o site",
+        "goodFor": {
+          "one": "Vale por mais {count} minuto e funciona uma vez.",
+          "other": "Vale por mais {count} minutos e funciona uma vez."
+        },
+        "appearsAs": "Este Home Screens vai aparecer no site como “{name}”.",
+        "waiting": "Esperando você terminar no site…",
+        "check": "No site você entra e depois digita este código, ou já o encontra preenchido. Antes de dizer sim por lá, confira se aparecem este mesmo código e o nome “{name}”.",
+        "cancelling": "Cancelando…"
+      },
+      "chooseAddress": {
+        "title": "Escolha o endereço da sua família",
+        "body": "O endereço da sua família é a única coisa que falta escolher. Você escolhe no site, e esta página segue sozinha depois disso.",
+        "button": "Escolher seu endereço no site"
+      },
+      "ready": {
+        "title": "O endereço da sua família",
+        "notYet": "Este endereço ainda não abre. O último passo é o Home Screens se configurar sozinho aqui, e esta versão ainda não faz isso."
+      },
+      "ended": {
+        "title": "Nada mudou em casa",
+        "body": "Seus painéis, suas tarefas, suas imagens e tudo o mais que sua família guarda no Home Screens estão exatamente como estavam. Só o endereço para entrar de fora está fechado.",
+        "addressLabel": "Seu endereço",
+        "closed": "fechado",
+        "renewBody": "Renove no site e o mesmo endereço volta a abrir em menos de um minuto, sem nada para configurar aqui.",
+        "renew": "Renovar no site"
+      },
+      "remove": {
+        "title": "Parar e remover",
+        "body": "Tira o acesso remoto deste Home Screens e o desvincula da sua conta. Sua conta, sua assinatura e seu endereço não são tocados, então você pode vincular de novo aqui ou em um Home Screens novo.",
+        "button": "Parar e remover…",
+        "removing": "Removendo…",
+        "confirmTitle": "Remover o acesso remoto deste Home Screens?",
+        "confirmBody": "Este Home Screens é desvinculado da sua conta. Nada muda em casa, e nada do que sua família guarda no Home Screens é tocado. Sua assinatura não é cancelada: para parar de pagar, vá até sua conta no site."
+      }
     },
     "shared": {
       "secretField": {

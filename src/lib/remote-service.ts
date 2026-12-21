@@ -1,0 +1,189 @@
+/**
+ * The hub's side of the remote access service's API: asking for a code,
+ * asking whether the website has said yes, reading where a linked hub
+ * stands, and unlinking.
+ *
+ * Every answer is checked before it is believed, since the hub acts on it: a
+ * code that does not look like a code or a key that does not look like a key
+ * is a service that did not answer. Nothing here logs, and the two secrets
+ * that pass through (the long code and the hub key) leave only as return
+ * values.
+ *
+ * No imports, and the fetch is handed in, so tests stand a made-up service
+ * behind it and the real one adds its own deadline.
+ */
+
+export type ServiceFetch = (url: string, init: { method: string; headers: Record<string, string>; body?: string }) => Promise<Response>;
+
+/** The service could not be asked, or answered something that is not an answer. */
+export interface ServiceUnreachable {
+  ok: false;
+  reason: 'unreachable';
+}
+
+/** The service answered no. `code` is its own name for why (`request.tooMany`, `hub.notRecognised`). */
+export interface ServiceRefused {
+  ok: false;
+  reason: 'refused';
+  status: number;
+  code: string;
+}
+
+export type ServiceFailure = ServiceUnreachable | ServiceRefused;
+
+export interface LinkStarted {
+  ok: true;
+  deviceCode: string;
+  userCode: string;
+  /** The website's own origin, read from the page it names for typing the code; null when it names none. */
+  website: string | null;
+  /** Seconds until the code stops working. */
+  expiresIn: number;
+  /** Seconds to leave between asks. */
+  interval: number;
+}
+
+export type LinkPoll =
+  | { ok: true; status: 'pending'; interval: number }
+  /** Asked again too soon: wait the longer `interval` from now on. */
+  | { ok: true; status: 'slowDown'; interval: number }
+  | { ok: true; status: 'expired' }
+  | { ok: true; status: 'refused' }
+  | { ok: true; status: 'linked'; hubKey: string };
+
+/** The one thing between a linked hub and working, as the service names it. */
+export type ServiceNextStep = 'subscribe' | 'chooseAddress' | 'setUp' | null;
+
+export interface HubStanding {
+  ok: true;
+  subscribed: boolean;
+  /** The family's address, `https://smith.example`, once they have chosen one. */
+  address: string | null;
+  next: ServiceNextStep;
+  /** The website's own origin. */
+  website: string | null;
+}
+
+export interface RemoteService {
+  startLink(label: string): Promise<LinkStarted | ServiceFailure>;
+  pollLink(deviceCode: string): Promise<LinkPoll | ServiceFailure>;
+  hubStanding(hubKey: string): Promise<HubStanding | ServiceFailure>;
+  unlink(hubKey: string): Promise<{ ok: true } | ServiceFailure>;
+}
+
+const UNREACHABLE: ServiceUnreachable = { ok: false, reason: 'unreachable' };
+
+const DEVICE_CODE = /^hsd_[A-Za-z0-9_-]{20,200}$/;
+const HUB_KEY = /^hsk_[A-Za-z0-9_-]{20,200}$/;
+/** Two groups of four from the service's alphabet, as it is shown. */
+const USER_CODE = /^[A-Z2-9]{4}-[A-Z2-9]{4}$/;
+
+/** The shortest and longest wait between asks the hub will take from the service, in seconds. */
+const MIN_INTERVAL = 1;
+const MAX_INTERVAL = 120;
+/** The longest a code may claim to last, in seconds: a day. */
+const MAX_EXPIRES_IN = 86_400;
+
+function wholeSeconds(value: unknown, min: number, max: number): number | null {
+  if (typeof value !== 'number' || !Number.isFinite(value)) return null;
+  return Math.min(max, Math.max(min, Math.round(value)));
+}
+
+/** The origin of an http(s) address, or null for anything else. */
+function webOrigin(value: unknown): string | null {
+  if (typeof value !== 'string') return null;
+  try {
+    const url = new URL(value);
+    return url.protocol === 'https:' || url.protocol === 'http:' ? url.origin : null;
+  } catch {
+    return null;
+  }
+}
+
+type Json = Record<string, unknown>;
+
+async function readObject(res: Response): Promise<Json | null> {
+  try {
+    const value: unknown = await res.json();
+    return value && typeof value === 'object' && !Array.isArray(value) ? (value as Json) : null;
+  } catch {
+    return null;
+  }
+}
+
+export function createRemoteService(baseUrl: string, fetchImpl: ServiceFetch): RemoteService {
+  async function ask(method: 'GET' | 'POST', path: string, options: { body?: Json; hubKey?: string } = {}): Promise<{ ok: true; json: Json } | ServiceFailure> {
+    let res: Response;
+    try {
+      res = await fetchImpl(`${baseUrl}${path}`, {
+        method,
+        headers: {
+          Accept: 'application/json',
+          ...(options.body ? { 'Content-Type': 'application/json' } : {}),
+          ...(options.hubKey ? { Authorization: `Bearer ${options.hubKey}` } : {}),
+        },
+        ...(options.body ? { body: JSON.stringify(options.body) } : {}),
+      });
+    } catch {
+      return UNREACHABLE;
+    }
+    const json = await readObject(res);
+    if (res.ok) return json ? { ok: true, json } : UNREACHABLE;
+    // A refusal is the service speaking: `{ error: { code } }`. Anything
+    // else with a failing status (a gateway's error page, a 500) is the
+    // service not answering.
+    const error = json?.error;
+    const code = error && typeof error === 'object' ? (error as Json).code : null;
+    if (res.status >= 500 || typeof code !== 'string' || code === '') return UNREACHABLE;
+    return { ok: false, reason: 'refused', status: res.status, code };
+  }
+
+  return {
+    async startLink(label) {
+      const answer = await ask('POST', '/v1/link/start', { body: { label } });
+      if (!answer.ok) return answer;
+      const { deviceCode, userCode, verificationUri } = answer.json;
+      const website = webOrigin(verificationUri);
+      const expiresIn = wholeSeconds(answer.json.expiresIn, 1, MAX_EXPIRES_IN);
+      const interval = wholeSeconds(answer.json.interval, MIN_INTERVAL, MAX_INTERVAL);
+      if (typeof deviceCode !== 'string' || !DEVICE_CODE.test(deviceCode)) return UNREACHABLE;
+      if (typeof userCode !== 'string' || !USER_CODE.test(userCode)) return UNREACHABLE;
+      if (expiresIn === null || interval === null) return UNREACHABLE;
+      return { ok: true, deviceCode, userCode, website, expiresIn, interval };
+    },
+
+    async pollLink(deviceCode) {
+      const answer = await ask('POST', '/v1/link/poll', { body: { deviceCode } });
+      if (!answer.ok) return answer;
+      const { status, hubKey } = answer.json;
+      if (status === 'pending' || status === 'slowDown') {
+        const interval = wholeSeconds(answer.json.interval, MIN_INTERVAL, MAX_INTERVAL);
+        return interval === null ? UNREACHABLE : { ok: true, status, interval };
+      }
+      if (status === 'expired' || status === 'refused') return { ok: true, status };
+      if (status === 'linked' && typeof hubKey === 'string' && HUB_KEY.test(hubKey)) return { ok: true, status, hubKey };
+      return UNREACHABLE;
+    },
+
+    async hubStanding(hubKey) {
+      const answer = await ask('GET', '/v1/hub', { hubKey });
+      if (!answer.ok) return answer;
+      const { subscribed, address, next, website } = answer.json;
+      if (typeof subscribed !== 'boolean') return UNREACHABLE;
+      if (next !== null && next !== 'subscribe' && next !== 'chooseAddress' && next !== 'setUp') return UNREACHABLE;
+      return {
+        ok: true,
+        subscribed,
+        // Shown as words and never opened by the hub, but still only an address.
+        address: webOrigin(address) ? (address as string) : null,
+        next,
+        website: webOrigin(website),
+      };
+    },
+
+    async unlink(hubKey) {
+      const answer = await ask('POST', '/v1/hub/unlink', { hubKey });
+      return answer.ok ? { ok: true } : answer;
+    },
+  };
+}

@@ -9,6 +9,7 @@ import {
   ChevronDown,
   ExternalLink,
   Calendar,
+  Globe,
   CloudSun,
   Database,
   Images,
@@ -63,12 +64,15 @@ import { declaredCanvasDimensions } from '@/lib/display-filter';
 import { heartbeatState } from '@/lib/display-liveness';
 import { useDisplayHeartbeats } from '@/hooks/useDisplayHeartbeats';
 import {
-  DEFAULT_PAGE_IDS,
+  offeredSettingsPageIds,
   parseSettingsRoute,
   settingsHref,
   type DefaultPageId,
+  type SettingsPageOffers,
   type SettingsRoute,
 } from '@/lib/settings-route';
+import { useSettingsPageOffers } from './useSettingsPageOffers';
+import { useRemoteAccessAttention } from './useRemoteAccessStatus';
 import { FORM_DEFAULTS } from '@/lib/settings-form';
 import { paginationDotDefaultsInUse } from '@/lib/pagination-dots';
 import { getDisplayProfiles } from '@/lib/display-filter';
@@ -164,6 +168,9 @@ const PAGE_META: Record<DefaultPageId, { icon: LucideIcon; group: SidebarGroup }
   savedNotes: { icon: BookHeart, group: 'content' },
   automation: { icon: Zap, group: 'automation' },
   security: { icon: Shield, group: 'admin' },
+  // Straight under Security: the two lean on each other (the password, and
+  // "Only allow these networks"). Only on a hub that offers it.
+  remoteAccess: { icon: Globe, group: 'admin' },
   network: { icon: Wifi, group: 'admin' },
   system: { icon: Server, group: 'admin' },
   data: { icon: Database, group: 'admin' },
@@ -178,8 +185,9 @@ const PAGE_META: Record<DefaultPageId, { icon: LucideIcon; group: SidebarGroup }
  */
 function buildDefaultPages(
   tCore: TranslateFn,
+  offers: SettingsPageOffers,
 ): { id: DefaultPageId; label: string; icon: LucideIcon; group: SidebarGroup }[] {
-  return DEFAULT_PAGE_IDS.map((id) => ({
+  return offeredSettingsPageIds(offers).map((id) => ({
     id,
     label: tCore(`settingsPages.${id}`),
     icon: PAGE_META[id].icon,
@@ -224,7 +232,8 @@ export default function SettingsSidebar({ onAddDisplay }: SettingsSidebarProps) 
 
   const t = useTranslate('editor');
   const tCore = useTranslate('core');
-  const defaultPages = useMemo(() => buildDefaultPages(tCore), [tCore]);
+  const { offers } = useSettingsPageOffers();
+  const defaultPages = useMemo(() => buildDefaultPages(tCore, offers), [tCore, offers]);
 
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -305,8 +314,9 @@ export default function SettingsSidebar({ onAddDisplay }: SettingsSidebarProps) 
       restartDevice: hostCapabilities.restartDevice,
       systemSettings: hostCapabilities.systemSettings,
       hubScreen: hostCapabilities.hubScreen,
+      remoteAccess: offers.remoteAccess === true,
     }),
-    [hostCapabilities, config?.settings?.advancedMode, config?.settings?.transitionEffect, config?.settings?.showPaginationDots, config?.settings?.rotationIntervalMs, config?.displays, profilesForSelectedDisplay, isMultiDisplay],
+    [offers, hostCapabilities, config?.settings?.advancedMode, config?.settings?.transitionEffect, config?.settings?.showPaginationDots, config?.settings?.rotationIntervalMs, config?.displays, profilesForSelectedDisplay, isMultiDisplay],
   );
   const filteredFields = useMemo(
     () =>
@@ -328,8 +338,8 @@ export default function SettingsSidebar({ onAddDisplay }: SettingsSidebarProps) 
   // `useSearchParams` re-renders on every Next route change (Link click,
   // router.push, back button), so this stays in sync automatically.
   const activeRoute = useMemo(
-    () => parseSettingsRoute(new URLSearchParams(searchParams?.toString() ?? '')),
-    [searchParams],
+    () => parseSettingsRoute(new URLSearchParams(searchParams?.toString() ?? ''), offers),
+    [searchParams, offers],
   );
 
   // Which groups the user has collapsed, remembered per browser. A viewing
@@ -552,13 +562,16 @@ function GroupedPageList({
   // carries the same count as the editor's Settings button.
   const hubUpdateVersion = useUpdateBadgesStore((s) => s.hubUpdateVersion);
   const updateNotice = hubUpdateVersion ? t('updateAvailable.message', { version: hubUpdateVersion }) : undefined;
+  // Remote access that is linked and wants looking at carries a count too.
+  const remoteAccessNotice = useRemoteAccessAttention() ? t('settings.remoteAccessPage.needsAttention') : undefined;
+  const noticeFor = (id: DefaultPageId) => (id === 'system' ? updateNotice : id === 'remoteAccess' ? remoteAccessNotice : undefined);
   const renderItems = (items: ReturnType<typeof buildDefaultPages>) =>
     items.map((p) => (
       <SidebarItem
         key={p.id}
         icon={p.icon}
         label={p.label}
-        notice={p.id === 'system' ? updateNotice : undefined}
+        notice={noticeFor(p.id)}
         // The `parseSettingsRoute` fallback is `{ kind: 'defaults',
         // page: 'screen' }` for any URL that doesn't match another
         // shape, so no params at all naturally highlights `screen`
@@ -595,8 +608,10 @@ function GroupedPageList({
               />
               <span className="flex-1 text-left">{t(`settings.sidebar.groups.${group}`)}</span>
               {/* A folded group must not hide that an update is waiting inside it. */}
-              {collapsed && updateNotice && groupMembers.some((p) => p.id === 'system') && (
-                <span title={updateNotice} className="inline-flex"><CountBadge count={1} tone="warning" /></span>
+              {collapsed && groupMembers.some((p) => noticeFor(p.id)) && (
+                <span title={groupMembers.map((p) => noticeFor(p.id)).filter(Boolean).join(' ')} className="inline-flex">
+                  <CountBadge count={groupMembers.filter((p) => noticeFor(p.id)).length} tone="warning" />
+                </span>
               )}
               {collapsed && (
                 <span className="tabular-nums text-hs-text-faint/70">{groupMembers.length}</span>

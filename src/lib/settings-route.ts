@@ -43,6 +43,7 @@ export const DEFAULT_PAGE_IDS = [
   'savedNotes',
   'automation',
   'security',
+  'remoteAccess',
   'network',
   'system',
   'data',
@@ -50,6 +51,32 @@ export const DEFAULT_PAGE_IDS = [
 ] as const;
 
 export type DefaultPageId = (typeof DEFAULT_PAGE_IDS)[number];
+
+/**
+ * What this hub offers beyond the pages every hub has. A page listed in
+ * `OFFERED_PAGES` exists only while its offer is true: with it false or
+ * unsaid the page has no sidebar row, no search results, and its id in a URL
+ * is an id nobody knows, landing where any unknown page lands.
+ */
+export interface SettingsPageOffers {
+  /** Remote access (`remote-access-offer.ts`). */
+  remoteAccess?: boolean;
+}
+
+const OFFERED_PAGES: Partial<Record<DefaultPageId, keyof SettingsPageOffers>> = {
+  remoteAccess: 'remoteAccess',
+};
+
+/** True for a page every hub has, and for a page behind an offer while the hub makes that offer. */
+function isSettingsPageOffered(page: DefaultPageId, offers: SettingsPageOffers = {}): boolean {
+  const offer = OFFERED_PAGES[page];
+  return !offer || offers[offer] === true;
+}
+
+/** The Defaults pages this hub has, in sidebar order. */
+export function offeredSettingsPageIds(offers: SettingsPageOffers = {}): DefaultPageId[] {
+  return DEFAULT_PAGE_IDS.filter((page) => isSettingsPageOffered(page, offers));
+}
 
 /**
  * Sub-tabs on a per-display drill-down page. Mirrors `PER_DISPLAY_SUBTABS`
@@ -310,8 +337,11 @@ function retiredTabRoute(params: URLSearchParams): SettingsRoute | undefined {
  *      renders the intended page instead of silently losing it.
  *   4. Unknown / missing params land on `defaults/screen`. (A bare URL can
  *      instead land on the caller's `landingPage`; see resolveSettingsRoute.)
+ *
+ * `offers` says which of the pages behind an offer this hub has; one it does
+ * not have is an unknown page.
  */
-export function parseSettingsRoute(params: URLSearchParams): SettingsRoute {
+export function parseSettingsRoute(params: URLSearchParams, offers: SettingsPageOffers = {}): SettingsRoute {
   const section = params.get('section');
   if (section === 'display') {
     const id = params.get('id');
@@ -333,7 +363,7 @@ export function parseSettingsRoute(params: URLSearchParams): SettingsRoute {
     section !== 'defaults' && (params.get('page') !== null || params.get('panel') !== null);
   if (section === 'defaults' || sectionlessDefaults) {
     const rawPage = params.get('page') ?? 'screen';
-    if (DEFAULT_PAGE_ID_SET.has(rawPage)) {
+    if (DEFAULT_PAGE_ID_SET.has(rawPage) && isSettingsPageOffered(rawPage as DefaultPageId, offers)) {
       const page = rawPage as DefaultPageId;
       // An explicit `?panel=` passes through, validated against that page's
       // own panel set so a stray value can't stick. The cast is sound:
@@ -394,6 +424,14 @@ export interface ResolveSettingsRouteOptions {
    * just set the location) cannot yank the page out from under them.
    */
   landingPage?: DefaultPageId;
+  /** Which of the pages behind an offer this hub has (`SettingsPageOffers`). */
+  offers?: SettingsPageOffers;
+  /**
+   * The hub has not said yet what it offers (the config is still loading).
+   * A URL naming a page behind an offer is then left as it is: rewriting it
+   * now would throw away a link to a page the hub turns out to have.
+   */
+  offersPending?: boolean;
 }
 
 /** The params that name a route; `highlight` alone does not. */
@@ -420,7 +458,9 @@ export function resolveSettingsRoute(
     };
   }
 
-  const route = parseSettingsRoute(params);
+  const route = parseSettingsRoute(params, options?.offers);
+  const pageParamRaw = params.get('page');
+  if (options?.offersPending && pageParamRaw !== null && pageParamRaw in OFFERED_PAGES) return { route };
 
   // The rewrite target is built by settingsHref, the one serializer of the
   // URL grammar, so the canonicalizer can never disagree with the builder

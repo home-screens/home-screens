@@ -83,7 +83,13 @@ type AuditEvent =
   | { action: 'wall_let_in' | 'wall_removed' | 'wall_kept'; ip: string }
   | { action: 'remote_door_opened'; port: number }
   /** Too many wrong passwords from outside the home; signing in at home goes on. */
-  | { action: 'remote_sign_in_paused'; minutes: number };
+  | { action: 'remote_sign_in_paused'; minutes: number }
+  /**
+   * This hub's link to a remote access account: a grown-up asked for a code,
+   * the website said yes, a grown-up took the link off here, or the service
+   * stopped knowing this hub (unlinked on the website, or replaced).
+   */
+  | { action: 'remote_access_link_started' | 'remote_access_linked' | 'remote_access_removed' | 'remote_access_unlinked_elsewhere' };
 
 /**
  * `remote` is on an entry made by a request from outside the home, and left

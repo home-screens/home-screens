@@ -5,6 +5,13 @@
       "corrupt": "The saved timetables could not be read. Restore or repair the file before making changes.",
       "reopen": "Reopen the timetables page and try saving again.",
       "invalid": "Something in the timetables couldn't be saved as it is. Reload the page and make the change again."
+    },
+    "remoteAccess": {
+      "homeOnly": "That can only be done at home, on your own Wi-Fi.",
+      "blocked": "Remote access can't be set up yet. This page says what to do first.",
+      "serviceUnreachable": "Couldn't reach the remote access service, so nothing changed. Try again in a moment.",
+      "tooMany": "Too many codes were asked for. Wait a few minutes and try again.",
+      "alreadyLinked": "This Home Screens is already linked."
     }
   },
   "languageAndRegion": {
@@ -2694,6 +2701,149 @@
       "grownUpPointerPrefix": "Want the wall to ask before kids spend tickets? That is the ",
       "grownUpPointerSuffix": " on the Family page.",
       "forgotPasswordHintDocker": "Forgot the password? On the computer running Docker, in the folder with your compose file, run: {command}"
+    },
+    "remoteAccessPage": {
+      "description": "Open the editor and the family remote when you are away from home.",
+      "loadFailed": "Couldn't check remote access. Reload the page to try again.",
+      "needsAttention": "Remote access needs a look",
+      "homeOnly": "Linking can only be started at home, on your own Wi-Fi.",
+      "actions": {
+        "openSecurity": "Open Security",
+        "newCode": "Make a new code"
+      },
+      "lead": {
+        "off": {
+          "title": "Remote access is off",
+          "body": "The editor and the family remote open only on your home Wi-Fi."
+        },
+        "blocked": {
+          "title": "Remote access can't be set up yet",
+          "noPassword": "Home Screens has no password.",
+          "shortPassword": "Your password is too short for it.",
+          "commonPassword": "Your password is one that lots of people use.",
+          "unknownPassword": "Home Screens has not seen your password yet.",
+          "onlyAllowedNetworks": "“{switchName}” is on."
+        },
+        "linking": {
+          "title": "Linking to your account",
+          "body": "Finish on the website. This page moves on by itself when you do."
+        },
+        "linked": {
+          "title": "Linked to your account",
+          "chooseAddress": "One thing is left to do on the website: choosing your family's address.",
+          "ready": "Your account and your family's address are ready."
+        },
+        "unreachable": {
+          "title": "Linked, but the remote access service can't be reached right now",
+          "body": "Home Screens is trying again by itself."
+        },
+        "ended": {
+          "title": "Remote access has stopped",
+          "body": "Your subscription has ended."
+        }
+      },
+      "notices": {
+        "noPassword": {
+          "title": "Set a password first",
+          "body": "From outside your home, the password is the only lock on the door. Without one, anybody who found your address could open the editor. It needs {min} characters or more."
+        },
+        "shortPassword": {
+          "title": "Pick a longer password",
+          "body": "From outside your home, the password is the only lock on the door, so it needs {min} characters or more. Three or four words in a row work well and are easy to remember. Your password keeps working at home until you change it."
+        },
+        "commonPassword": {
+          "title": "Pick a password that is yours alone",
+          "body": "Yours is on the list of passwords that lots of people use, and those are the first ones a stranger tries. Pick a different one with {min} characters or more. Your password keeps working at home until you change it."
+        },
+        "unknownPassword": {
+          "title": "Sign out and sign in again once",
+          "body": "Your password was set before remote access came along, and Home Screens never keeps a copy it can read, so it does not know yet whether yours is long enough. It finds out the next time you sign in at home. Sign out, sign back in, and come back to this page."
+        },
+        "onlyAllowedNetworks": {
+          "title": "Turn off “{switchName}” first",
+          "body": "That switch turns away everything that isn't on your list of networks, and somebody away from home is never on it, so the two can't be on together. Turn it off in {place}, then come back."
+        },
+        "expired": {
+          "title": "That code ran out",
+          "body": "Nothing was linked. Make a new code and type the new one on the website; anything you already did there is kept."
+        },
+        "refused": {
+          "title": "Home Screens wasn't linked",
+          "body": "The website did not confirm this code. If that was you, make a new code and try again. If it was not, nothing has changed here."
+        },
+        "unlinkedElsewhere": {
+          "title": "This Home Screens is no longer linked",
+          "body": "It was unlinked from your account on the website, or another Home Screens took its place. Nothing at home has changed. To use remote access here again, link it again."
+        },
+        "serviceUnreachable": {
+          "title": "Can't reach the remote access service",
+          "body": "Home Screens could not reach the remote access service just now. Everything at home keeps working. This is nearly always the home internet: see whether other things in the house are online."
+        }
+      },
+      "intro": {
+        "title": "Use Home Screens away from home",
+        "body": "Remote access gives your family its own web address that opens the editor and the family remote from anywhere. Home Screens stays at home, and so does everything your family keeps in it.",
+        "get": "Get remote access",
+        "haveAccount": "I already have an account",
+        "paidNote": "Remote access is a paid extra. Your account, the price and paying are all on the Home Screens website, which opens in a new tab. Home Screens at home never sees a card.",
+        "worksHeading": "Works from outside",
+        "works": {
+          "editor": "The editor and Settings",
+          "remote": "The family remote",
+          "remoteDetail": "Chores, lists, calendar, notes, meals, timers and photos",
+          "kids": "Kids' chores, once a grown-up has signed in",
+          "pictures": "Adding pictures up to 50 MB each"
+        },
+        "staysHeading": "Stays at home",
+        "stays": {
+          "walls": "Wall displays",
+          "wallsDetail": "A display can't be shown or added from outside",
+          "kids": "Kids' chores without signing in",
+          "big": "Pictures, videos and backups over 50 MB",
+          "slow": "Anything that takes longer than about two minutes",
+          "slowDetail": "Such as restoring a big backup"
+        },
+        "howLabel": "How it works.",
+        "howBody": "Home Screens keeps one line open to the remote access service, so nothing is opened on your router. What you do from outside passes through Cloudflare, the company that carries it, on its way to your home."
+      },
+      "code": {
+        "title": "Your one-time code",
+        "body": "The website asks for this code, so it knows which Home Screens is yours.",
+        "open": "Open the website",
+        "goodFor": {
+          "one": "Good for {count} more minute, and it works once.",
+          "other": "Good for {count} more minutes, and it works once."
+        },
+        "appearsAs": "This Home Screens will appear on the website as “{name}”.",
+        "waiting": "Waiting for you to finish on the website…",
+        "check": "On the website you sign in, then type this code or find it already filled in. Before you say yes there, check that it shows this same code and the name “{name}”.",
+        "cancelling": "Cancelling…"
+      },
+      "chooseAddress": {
+        "title": "Choose your family's address",
+        "body": "Your family's address is the one thing still to pick. You choose it on the website, and this page moves on by itself when you have.",
+        "button": "Choose your address on the website"
+      },
+      "ready": {
+        "title": "Your family's address",
+        "notYet": "This address does not open yet. The last step is for Home Screens to set itself up here, which this version can't do yet."
+      },
+      "ended": {
+        "title": "Nothing at home has changed",
+        "body": "Your displays, your chores, your pictures and everything else your family keeps in Home Screens are exactly as they were. Only the address for getting in from outside is closed.",
+        "addressLabel": "Your address",
+        "closed": "closed",
+        "renewBody": "Renew on the website and the same address opens again within a minute, with nothing to set up here.",
+        "renew": "Renew on the website"
+      },
+      "remove": {
+        "title": "Stop and remove",
+        "body": "Takes remote access off this Home Screens and unlinks it from your account. Your account, your subscription and your address are not touched, so you can link again here or on a new Home Screens.",
+        "button": "Stop and remove…",
+        "removing": "Removing…",
+        "confirmTitle": "Remove remote access from this Home Screens?",
+        "confirmBody": "This Home Screens is unlinked from your account. Nothing at home changes, and nothing your family keeps in Home Screens is touched. Your subscription is not cancelled: to stop paying, go to your account on the website."
+      }
     },
     "shared": {
       "secretField": {

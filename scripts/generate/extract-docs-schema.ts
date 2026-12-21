@@ -486,8 +486,31 @@ function routeFiles(dir: string): string[] {
   });
 }
 
+/**
+ * Routes the docs leave out: those of a feature that ships switched off and
+ * is not written up yet. Each names the folder under `src/app/api/` and why.
+ * A hub with the feature off answers 404 on them, so listing them would
+ * document endpoints that are not there. An entry that matches no route
+ * fails, so the list cannot outlive what it holds back.
+ */
+const HELD_BACK_ROUTES: Record<string, string> = {
+  'remote-access': 'remote access is offered only with HS_REMOTE_ACCESS=1 and is not documented until it is released',
+};
+
+function isHeldBack(routeFile: string): boolean {
+  const [folder] = path.relative(API_ROOT, routeFile).split(path.sep);
+  return folder in HELD_BACK_ROUTES;
+}
+
 export function extractRoutes(): DocsRoute[] {
-  return routeFiles(API_ROOT)
+  const files = routeFiles(API_ROOT);
+  for (const folder of Object.keys(HELD_BACK_ROUTES)) {
+    if (!files.some((file) => path.relative(API_ROOT, file).split(path.sep)[0] === folder)) {
+      throw new Error(`HELD_BACK_ROUTES lists "${folder}", which has no routes: remove the entry`);
+    }
+  }
+  return files
+    .filter((file) => !isHeldBack(file))
     .map((file) => {
       const source = ts.createSourceFile(file, fs.readFileSync(file, 'utf8'), ts.ScriptTarget.Latest, true);
       const where = path.relative(REPO_ROOT, file);

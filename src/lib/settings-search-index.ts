@@ -50,6 +50,8 @@ export interface SettingsFieldVisibilityContext {
   restartDevice: boolean;
   systemSettings: boolean;
   hubScreen: boolean;
+  /** The hub offers remote access, so its page exists at all. */
+  remoteAccess: boolean;
 }
 
 /**
@@ -148,6 +150,7 @@ const advancedOnly = (ctx: SettingsFieldVisibilityContext) => ctx.advancedMode;
 const selfUpdate = (ctx: SettingsFieldVisibilityContext) => ctx.selfUpdate;
 const restartDevice = (ctx: SettingsFieldVisibilityContext) => ctx.restartDevice;
 const systemSettings = (ctx: SettingsFieldVisibilityContext) => ctx.systemSettings;
+const remoteAccessOffered = (ctx: SettingsFieldVisibilityContext) => ctx.remoteAccess;
 const ownScreenOnHub = (ctx: SettingsFieldVisibilityContext) => !ctx.isMultiDisplay && ctx.hubScreen;
 
 export const SETTINGS_FIELD_INDEX: SettingsFieldEntry[] = [
@@ -309,4 +312,6 @@ export const SETTINGS_FIELD_INDEX: SettingsFieldEntry[] = [
   { pageId: 'security', fieldId: 'security.displayTokenReveal', labelKey: 'settings.securityPage.displayToken.reveal' },
   { pageId: 'security', fieldId: 'security.displayTokenRegenerate', labelKey: 'settings.securityPage.displayToken.regenerateButton' },
   { pageId: 'security', fieldId: 'security.revokeSessions', labelKey: 'settings.securityPage.revokeSessions.button' },
+  // The page's opening box is there in every state, so a hit always has somewhere to land.
+  { pageId: 'remoteAccess', fieldId: 'remoteAccess.status', labelKey: 'settings.remoteAccessPage.intro.title', visibleWhen: remoteAccessOffered, keywordKeys: ['settings.remoteAccessPage.description', 'settings.remoteAccessPage.intro.body'] },
 ];

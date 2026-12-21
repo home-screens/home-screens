@@ -59,6 +59,7 @@ export const useEditorStore = create<EditorState>((set, get) => {
     configRevision: null,
     hubTimezone: null,
     hostCapabilities: DEVICE_HOST_CAPABILITIES,
+    remoteAccessOffered: false,
     saveConflict: null,
     saveHeld: false,
     configGeneration: 0,

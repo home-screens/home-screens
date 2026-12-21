@@ -22,6 +22,7 @@ import AutomationSection from '@/components/editor/settings/AutomationSection';
 import SystemSection from '@/components/editor/settings/SystemSection';
 import NetworkSection from '@/components/editor/settings/NetworkSection';
 import SecuritySection from '@/components/editor/settings/SecuritySection';
+import RemoteAccessSection from '@/components/editor/settings/RemoteAccessSection';
 import StatsSection from '@/components/editor/settings/StatsSection';
 import DataSection from '@/components/editor/settings/DataSection';
 import DefaultsPageShell from '@/components/editor/settings/DefaultsPageShell';
@@ -87,6 +88,7 @@ const PAGE_HEADERS: Record<
     savesAutomatically: true,
   },
   security: { descriptionKey: 'settings.securityPage.description' },
+  remoteAccess: { descriptionKey: 'settings.remoteAccessPage.description' },
   network: { descriptionKey: 'settings.networkPage.description' },
   system: { descriptionKey: 'settings.systemPage.description' },
   data: { descriptionKey: 'settings.dataPage.description' },
@@ -202,6 +204,10 @@ export default function DefaultsPageContent({
     savedNotes: <SavedNotesPage />,
 
     security: <SecuritySection />,
+
+    // Reached only on a hub that offers it: the route parser knows no such
+    // page otherwise.
+    remoteAccess: <RemoteAccessSection />,
 
     data: (
       <DataSection

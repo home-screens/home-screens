@@ -8,6 +8,7 @@ import {
   placeText,
   DEFAULT_PAGE_IDS,
   PER_DISPLAY_SUBTABS,
+  offeredSettingsPageIds,
   type DefaultPageId,
   type SettingsRoute,
 } from '@/lib/settings-route';
@@ -32,10 +33,40 @@ describe('parseSettingsRoute', () => {
   });
 
   it('parses ?section=defaults&page=X for every known DEFAULT_PAGE_IDS entry', () => {
+    // Every page there is, on a hub that offers all of them.
     for (const id of DEFAULT_PAGE_IDS) {
       const params = new URLSearchParams(`section=defaults&page=${id}`);
-      expect(parseSettingsRoute(params)).toEqual({ kind: 'defaults', page: id });
+      expect(parseSettingsRoute(params, { remoteAccess: true })).toEqual({ kind: 'defaults', page: id });
     }
+  });
+
+  it('knows no Remote access page on a hub that does not offer remote access', () => {
+    const params = new URLSearchParams('section=defaults&page=remoteAccess');
+    // Unsaid and said no are the same: the page is not there.
+    expect(parseSettingsRoute(params)).toEqual({ kind: 'defaults', page: 'screen' });
+    expect(parseSettingsRoute(params, { remoteAccess: false })).toEqual({ kind: 'defaults', page: 'screen' });
+    // Exactly where any unknown page lands, with the same rewrite.
+    expect(resolveSettingsRoute('section=defaults&page=remoteAccess'))
+      .toEqual(resolveSettingsRoute('section=defaults&page=banana'));
+    expect(offeredSettingsPageIds()).not.toContain('remoteAccess');
+    expect(offeredSettingsPageIds().length).toBe(DEFAULT_PAGE_IDS.length - 1);
+  });
+
+  it('has the Remote access page, straight under Security, on a hub that offers it', () => {
+    const offers = { remoteAccess: true };
+    expect(resolveSettingsRoute('section=defaults&page=remoteAccess', { offers }))
+      .toEqual({ route: { kind: 'defaults', page: 'remoteAccess' } });
+    const pages = offeredSettingsPageIds(offers);
+    expect(pages[pages.indexOf('security') + 1]).toBe('remoteAccess');
+    expect(offeredSettingsPageIds()).toContain('security');
+  });
+
+  it('leaves a link to the Remote access page alone until the hub has said whether it offers it', () => {
+    const waiting = resolveSettingsRoute('section=defaults&page=remoteAccess', { offersPending: true });
+    expect(waiting.redirectedQuery).toBeUndefined();
+    // Any other stale link is still put right while waiting.
+    expect(resolveSettingsRoute('section=defaults&page=banana', { offersPending: true }).redirectedQuery)
+      .toBe('section=defaults&page=screen');
   });
 
   it('parses ?section=defaults&page=media as the Pictures & videos page', () => {
