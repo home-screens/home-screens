@@ -3040,6 +3040,12 @@
       },
       "unverified": {
         "heading": "Plugin non vérifié",
+      "away": {
+        "switch": "Vous n’êtes pas à la maison en ce moment, donc cet interrupteur est verrouillé. L’accès à distance ne peut être désactivé ou activé qu’à la maison, sur votre propre Wi-Fi, pour que l’adresse que vous utilisez ne puisse pas être fermée de l’extérieur.",
+        "turnOn": "Vous n’êtes pas à la maison en ce moment, donc ce bouton est verrouillé. L’accès à distance ne peut être activé qu’à la maison, sur votre propre Wi-Fi.",
+        "cancel": "Vous n’êtes pas à la maison en ce moment, donc ce bouton est verrouillé. La mise en place ne peut être arrêtée qu’à la maison, sur votre propre Wi-Fi.",
+        "remove": "Vous n’êtes pas à la maison en ce moment, donc ce bouton est verrouillé. L’accès à distance ne peut être retiré qu’à la maison, sur votre propre Wi-Fi."
+      },
         "message": "Ce plugin n'a pas été examiné par l'équipe Home Screens. À installer à votre discrétion."
       },
       "permissionsHeading": "Ce que ce plugin peut faire",

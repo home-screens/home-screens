@@ -306,7 +306,7 @@ test('a save made from outside that closes the address still gets its answer', a
   await awayPage.goto(PAGE_URL);
   await expect(awayPage.getByTestId('remote-access-page')).toHaveAttribute('data-state', 'on');
   await expect(awayPage.getByRole('switch', { name: 'Remote access' })).toBeDisabled();
-  await expect(awayPage.getByTestId('remote-access-switch-hint')).toHaveText('That can only be done at home, on your own Wi-Fi.');
+  await expect(awayPage.getByTestId('remote-access-switch-hint')).toContainText('You are away from home right now, so this switch is locked.');
   await away.close();
 
   const shorter = 'mypassword8';

@@ -3040,6 +3040,12 @@
       },
       "unverified": {
         "heading": "Ikke-godkendt plugin",
+      "away": {
+        "switch": "I er ikke hjemme lige nu, så denne kontakt er låst. Fjernadgang kan kun slås fra eller til derhjemme, på jeres eget Wi-Fi, så den adresse, I bruger, ikke kan lukkes udefra.",
+        "turnOn": "I er ikke hjemme lige nu, så denne knap er låst. Fjernadgang kan kun slås til derhjemme, på jeres eget Wi-Fi.",
+        "cancel": "I er ikke hjemme lige nu, så denne knap er låst. Opsætningen kan kun stoppes derhjemme, på jeres eget Wi-Fi.",
+        "remove": "I er ikke hjemme lige nu, så denne knap er låst. Fjernadgang kan kun fjernes derhjemme, på jeres eget Wi-Fi."
+      },
         "message": "Dette plugin er ikke gennemgået af Home Screens-teamet. Installér det på eget ansvar."
       },
       "permissionsHeading": "Hvad dette plugin må",

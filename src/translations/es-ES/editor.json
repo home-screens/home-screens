@@ -3052,6 +3052,12 @@
       },
       "unverified": {
         "heading": "Plugin no verificado",
+      "away": {
+        "switch": "Ahora mismo no estás en casa, así que este interruptor está bloqueado. El acceso remoto solo se puede desactivar o activar en casa, con tu propia Wi-Fi, para que la dirección que estás usando no se pueda cerrar desde fuera.",
+        "turnOn": "Ahora mismo no estás en casa, así que este botón está bloqueado. El acceso remoto solo se puede activar en casa, con tu propia Wi-Fi.",
+        "cancel": "Ahora mismo no estás en casa, así que este botón está bloqueado. La configuración solo se puede detener en casa, con tu propia Wi-Fi.",
+        "remove": "Ahora mismo no estás en casa, así que este botón está bloqueado. El acceso remoto solo se puede quitar en casa, con tu propia Wi-Fi."
+      },
         "message": "Este plugin no ha sido revisado por el equipo de Home Screens. Instálalo bajo tu responsabilidad."
       },
       "permissionsHeading": "Lo que este plugin puede hacer",

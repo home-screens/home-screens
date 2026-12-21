@@ -3040,6 +3040,12 @@
       },
       "unverified": {
         "heading": "Nicht verifiziertes Plugin",
+      "away": {
+        "switch": "Du bist gerade nicht zu Hause, deshalb ist dieser Schalter gesperrt. Der Fernzugriff lässt sich nur zu Hause aus- oder einschalten, im eigenen WLAN, damit die Adresse, die du gerade benutzt, nicht von außen geschlossen werden kann.",
+        "turnOn": "Du bist gerade nicht zu Hause, deshalb ist diese Schaltfläche gesperrt. Der Fernzugriff lässt sich nur zu Hause einschalten, im eigenen WLAN.",
+        "cancel": "Du bist gerade nicht zu Hause, deshalb ist diese Schaltfläche gesperrt. Das Einrichten lässt sich nur zu Hause abbrechen, im eigenen WLAN.",
+        "remove": "Du bist gerade nicht zu Hause, deshalb ist diese Schaltfläche gesperrt. Der Fernzugriff lässt sich nur zu Hause entfernen, im eigenen WLAN."
+      },
         "message": "Dieses Plugin wurde nicht vom Home-Screens-Team geprüft. Installation auf eigenes Risiko."
       },
       "permissionsHeading": "Was dieses Plugin darf",

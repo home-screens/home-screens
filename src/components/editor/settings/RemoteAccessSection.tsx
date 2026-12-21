@@ -219,7 +219,7 @@ export default function RemoteAccessSection() {
         <Button size="sm" disabled={!view.canRemove || busy !== null} onClick={() => void remove()} data-testid="remote-access-remove">
           {busy === 'remove' ? t(`${PAGE}.remove.removing`) : t(`${PAGE}.remove.button`)}
         </Button>
-        {status.fromOutside && <FieldHint className="mt-2">{t('refusals.remoteAccess.homeOnly')}</FieldHint>}
+        {status.fromOutside && <FieldHint className="mt-2">{t(`${PAGE}.away.remove`)}</FieldHint>}
       </SettingsPanelPart>
     </SettingsPanel>
   );
@@ -337,7 +337,7 @@ export default function RemoteAccessSection() {
               </Button>
               {busy === 'on' && <Spinner className="text-hs-text-muted" />}
             </div>
-            {status.fromOutside && <FieldHint className="mt-2">{t('refusals.remoteAccess.homeOnly')}</FieldHint>}
+            {status.fromOutside && <FieldHint className="mt-2">{t(`${PAGE}.away.turnOn`)}</FieldHint>}
           </SettingsPanelPart>
         </SettingsPanel>
       )}
@@ -361,7 +361,7 @@ export default function RemoteAccessSection() {
           t={t}
           tCore={tCore}
           busy={busy !== null}
-          homeOnlyHint={status.fromOutside ? t('refusals.remoteAccess.homeOnly') : null}
+          homeOnlyHint={status.fromOutside ? t(`${PAGE}.away.switch`) : null}
           pausedHint={status.signInPausedUntil === null ? null : t(`${PAGE}.rows.signInPaused`, words)}
           blockedHint={view.canTurnOn ? null : t(`${PAGE}.switch.blocked`)}
           onSwitch={(on) => void run(on ? 'on' : 'off', on ? actions.turnOn : actions.turnOff)}

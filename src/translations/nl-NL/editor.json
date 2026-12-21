@@ -3040,6 +3040,12 @@
       },
       "unverified": {
         "heading": "Niet-geverifieerde plugin",
+      "away": {
+        "switch": "Je bent nu niet thuis, dus deze schakelaar is vergrendeld. Toegang op afstand kan alleen thuis worden uit- of aangezet, op je eigen wifi, zodat het adres dat je nu gebruikt niet van buitenaf kan worden gesloten.",
+        "turnOn": "Je bent nu niet thuis, dus deze knop is vergrendeld. Toegang op afstand kan alleen thuis worden aangezet, op je eigen wifi.",
+        "cancel": "Je bent nu niet thuis, dus deze knop is vergrendeld. Het instellen kan alleen thuis worden gestopt, op je eigen wifi.",
+        "remove": "Je bent nu niet thuis, dus deze knop is vergrendeld. Toegang op afstand kan alleen thuis worden verwijderd, op je eigen wifi."
+      },
         "message": "Deze plugin is niet beoordeeld door het Home Screens-team. Installeer op eigen risico."
       },
       "permissionsHeading": "Wat deze plugin mag",

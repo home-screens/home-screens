@@ -3040,6 +3040,12 @@
       },
       "unverified": {
         "heading": "Unverified plugin",
+      "away": {
+        "switch": "You are away from home right now, so this switch is locked. Remote access can only be turned off or on at home, on your own Wi-Fi, so the address you are using can't be closed from outside.",
+        "turnOn": "You are away from home right now, so this button is locked. Remote access can only be turned on at home, on your own Wi-Fi.",
+        "cancel": "You are away from home right now, so this button is locked. Setting up can only be stopped at home, on your own Wi-Fi.",
+        "remove": "You are away from home right now, so this button is locked. Remote access can only be removed at home, on your own Wi-Fi."
+      },
         "message": "This plugin has not been reviewed by the Home Screens team. Install at your own discretion."
       },
       "permissionsHeading": "What this plugin can do",

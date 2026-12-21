@@ -86,7 +86,7 @@ export function TurnOnStepsPanel({ status, linked, view, t, tCore, busy, onCance
             {tCore('actions.cancel')}
           </Button>
         </div>
-        {status.fromOutside && <FieldHint className="mt-2">{t('refusals.remoteAccess.homeOnly')}</FieldHint>}
+        {status.fromOutside && <FieldHint className="mt-2">{t(`${PAGE}.away.cancel`)}</FieldHint>}
       </SettingsPanelPart>
     </SettingsPanel>
   );
