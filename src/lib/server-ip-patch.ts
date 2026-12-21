@@ -39,14 +39,21 @@ const LOOPBACK_PEERS: ReadonlySet<string> = new Set(['127.0.0.1', '::1']);
  * Whether the remote door passed this request on. Its secret is the proof,
  * and it only ever sends from the hub itself. The header is removed either
  * way, so no route or log ever holds the secret.
+ *
+ * `unproved` is a request that carries a door secret the hub does not hold:
+ * the door closed while the request was on its way through it, or somebody
+ * made the header up. It is marked as from outside, which only ever takes
+ * trust away, so a visitor is never taken for someone at home because the
+ * door shut behind them. Nothing else it says about itself is believed.
  */
-function cameThroughTheDoor(req: http.IncomingMessage): boolean {
+function cameThroughTheDoor(req: http.IncomingMessage): 'door' | 'unproved' | 'no' {
   const carried = req.headers[DOOR_SECRET_HEADER];
   delete req.headers[DOOR_SECRET_HEADER];
+  if (carried === undefined) return 'no';
   const secret = getDoorSecret();
-  if (!secret || typeof carried !== 'string') return false;
+  if (!secret || typeof carried !== 'string') return 'unproved';
   const peer = req.socket?.remoteAddress ? normalizeIp(req.socket.remoteAddress) : '';
-  return LOOPBACK_PEERS.has(peer) && safeEqual(carried, secret);
+  return LOOPBACK_PEERS.has(peer) && safeEqual(carried, secret) ? 'door' : 'unproved';
 }
 
 const INSTALLED_FLAG = Symbol.for('home-screens.clientIpPatchInstalled');
@@ -59,7 +66,8 @@ export function stampClientIp(req: http.IncomingMessage, trustedProxies: string[
   // Overwrites any client-supplied value, like the headers below.
   const local = req.socket?.localAddress;
   req.headers[LOCAL_IP_HEADER] = local ? normalizeIp(local) : '';
-  if (cameThroughTheDoor(req)) {
+  const through = cameThroughTheDoor(req);
+  if (through === 'door') {
     // The door is the proxy here, whatever HS_TRUSTED_PROXIES says: the
     // visitor is whoever the tunnel named, and the host and scheme the
     // tunnel forwarded are the ones the visitor used.
@@ -69,7 +77,7 @@ export function stampClientIp(req: http.IncomingMessage, trustedProxies: string[
     req.headers[VIA_TRUSTED_PROXY_HEADER] = '1';
     return;
   }
-  req.headers[REMOTE_HEADER] = '0';
+  req.headers[REMOTE_HEADER] = through === 'unproved' ? '1' : '0';
   req.headers[CLIENT_IP_HEADER] = resolveClientIp(
     req.socket?.remoteAddress,
     Array.isArray(xff) ? xff.join(',') : xff,

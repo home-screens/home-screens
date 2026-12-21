@@ -8,6 +8,8 @@ import type { AuthStatus } from './types';
 import { SETTINGS_INPUT_CLASS } from '@/components/ui/input-classes';
 import FieldHint from '@/components/ui/FieldHint';
 import WallsStayLine from './WallsStayLine';
+import { useConfirmStore } from '@/stores/confirm-store';
+import { refreshRemoteAccessStatus } from '../useRemoteAccessStatus';
 
 // Status discriminants: kind drives styling/role explicitly so we never
 // sniff English prefixes from translated messages.
@@ -42,6 +44,39 @@ export default function PasswordModal({ mode, onClose, onStatusChange, onDisplay
     return fallback;
   };
 
+  const confirm = useConfirmStore((state) => state.confirm);
+
+  /**
+   * Sends a password change. When the hub answers that the change would turn
+   * remote access off (no password, or one not fit for outside), the
+   * grown-up is asked first and the change sent again with their yes. Null
+   * when they said no.
+   */
+  async function send(body: Record<string, unknown>): Promise<{ res: Response; data: Record<string, unknown> } | null> {
+    const post = (extra: Record<string, unknown>) => editorFetch('/api/auth/password', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ ...body, ...extra }),
+    });
+    let res = await post({});
+    let data = await res.json() as Record<string, unknown>;
+    if (res.status === 409 && data.code === 'remote_access_would_close') {
+      const removing = data.why === 'none';
+      const sure = await confirm({
+        title: t('settings.securityPage.ipAllowlist.remoteAccessConfirm.title'),
+        message: t(`settings.securityPage.modal.remoteAccess.${removing ? 'remove' : data.why === 'common' ? 'common' : 'short'}`, { min: typeof data.minLength === 'number' ? data.minLength : 12 }),
+        confirmLabel: removing ? t('settings.securityPage.modal.remoteAccess.confirmRemove') : t('settings.securityPage.ipAllowlist.remoteAccessConfirm.confirm'),
+        variant: removing ? 'danger' : 'primary',
+      });
+      if (!sure) return null;
+      res = await post({ closeRemoteAccess: true });
+      data = await res.json() as Record<string, unknown>;
+    }
+    // Whatever was saved may have turned remote access off: its page and the sidebar say so at once.
+    if (res.ok) refreshRemoteAccessStatus();
+    return { res, data };
+  }
+
   const [currentPassword, setCurrentPassword] = useState('');
   const [newPassword, setNewPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
@@ -72,12 +107,9 @@ export default function PasswordModal({ mode, onClose, onStatusChange, onDisplay
     setSubmitting(true);
     setModalStatus(null);
     try {
-      const res = await editorFetch('/api/auth/password', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ newPassword }),
-      });
-      const data = await res.json();
+      const sent = await send({ newPassword });
+      if (!sent) return;
+      const { res, data } = sent;
       if (!res.ok) {
         setModalStatus({
           message: refusal(data, t('settings.securityPage.errors.setFailed')),
@@ -115,12 +147,9 @@ export default function PasswordModal({ mode, onClose, onStatusChange, onDisplay
     setSubmitting(true);
     setModalStatus(null);
     try {
-      const res = await editorFetch('/api/auth/password', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ currentPassword, newPassword }),
-      });
-      const data = await res.json();
+      const sent = await send({ currentPassword, newPassword });
+      if (!sent) return;
+      const { res, data } = sent;
       if (!res.ok) {
         setModalStatus({
           message: refusal(data, t('settings.securityPage.errors.changeFailed')),
@@ -147,12 +176,9 @@ export default function PasswordModal({ mode, onClose, onStatusChange, onDisplay
     setSubmitting(true);
     setModalStatus(null);
     try {
-      const res = await editorFetch('/api/auth/password', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ action: 'disable', currentPassword }),
-      });
-      const data = await res.json();
+      const sent = await send({ action: 'disable', currentPassword });
+      if (!sent) return;
+      const { res, data } = sent;
       if (!res.ok) {
         setModalStatus({
           message: refusal(data, t('settings.securityPage.errors.disableFailed')),

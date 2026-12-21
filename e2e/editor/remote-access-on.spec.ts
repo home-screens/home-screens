@@ -1,0 +1,566 @@
+import { existsSync, readFileSync, statSync, writeFileSync } from 'fs';
+import { createServer, type Server } from 'net';
+import path from 'path';
+import { test as base, expect } from '../fixtures';
+import { startFakeRemoteService, type FakeRemoteService } from '../helpers/fake-remote-service';
+import {
+  REMOTE_ACCESS_PAGE as PAGE_URL, REMOTE_ACCESS_PASSWORD as PASSWORD,
+  doorIsOpen, helperDir, helperNotes, helpersRunning, launchOnHub, linkFile, linkedAndOn, linkedAndReady, readStatus, signIn,
+  turnOnFromPage, watchForSecrets, type OnHub,
+} from '../helpers/remote-access-on';
+
+/**
+ * Settings > Remote access on a linked hub: turning it on for real. The
+ * service is the local stand-in, the helper is a stand-in program the hub
+ * starts, stops and reads as it would the real one, and the family's address
+ * is the hub's own remote door, so every step on the page is a real one.
+ *
+ * Two steps are not here. Fetching the helper and checking it is the real one
+ * only ever download from the one real release address, so they are held to
+ * their rules by the unit tests; the two long waits (a helper that never
+ * connects, an address that never answers) are in remote-access-on-waits.spec.ts.
+ */
+
+const test = base.extend<object, { service: FakeRemoteService; hub: OnHub }>({
+  service: [async ({}, use) => {
+    const service = await startFakeRemoteService();
+    await use(service);
+    await service.close();
+  }, { scope: 'worker' }],
+  hub: [async ({ service }, use) => {
+    const hub = await launchOnHub(service);
+    await use(hub);
+    await hub.server.stop();
+  }, { scope: 'worker' }],
+  baseURL: async ({ hub }, use) => {
+    await use(hub.server.baseURL);
+  },
+});
+
+test.use({ isolateFamily: false });
+// One hub for the whole file, so the cases take turns. Each sets the hub up for itself and leans on none before it.
+// Turning on for real takes a while, and some cases do it more than once.
+test.describe.configure({ mode: 'serial', timeout: 120_000 });
+
+const SWITCH_PART = '[data-field-id="remoteAccess.switch"]';
+const NEEDS_A_LOOK = 'nav [title="Remote access needs a look"]';
+
+const pageState = (page: import('@playwright/test').Page) => page.getByTestId('remote-access-page');
+const setUps = (service: FakeRemoteService) => service.calls.filter((call) => call.includes('/v1/hub/set-up')).length;
+
+test('turning on walks the real steps and ends at "on", with the address, and no secret anywhere', async ({ page, playwright, service, hub }) => {
+  await linkedAndReady(page.request, hub, service);
+  await page.goto(PAGE_URL);
+  const noSecrets = watchForSecrets(page, service);
+  await expect(pageState(page)).toHaveAttribute('data-state', 'ready');
+  // Where the settings search lands for the switch: here it is the button that turns it on.
+  await expect(page.locator(SWITCH_PART)).toContainText('Turn on remote access');
+  // This hub was handed its helper, so nothing is fetched and the page does not say it will be.
+  await expect(page.getByText('Turning remote access on takes about a minute.')).toBeVisible();
+  await expect(page.getByText('about 40 MB')).toHaveCount(0);
+  expect(await doorIsOpen(hub)).toBe(false);
+
+  await page.getByTestId('remote-access-turn-on').click();
+  await expect(pageState(page)).toHaveAttribute('data-state', /settingUp|on/);
+  await expect(pageState(page)).toHaveAttribute('data-state', 'on', { timeout: 30_000 });
+  await expect(page.getByTestId('remote-access-lead')).toContainText('Remote access is on');
+  await expect(page.getByTestId('remote-access-lead')).toContainText('after signing in');
+
+  // The address, with the family remote's beside it.
+  const address = hub.door.replace('http://', '');
+  await expect(page.getByTestId('remote-access-address')).toHaveText(address);
+  const [opened] = await Promise.all([page.waitForEvent('popup'), page.getByTestId('remote-access-open-address').click()]);
+  expect(new URL(opened.url()).origin).toBe(hub.door);
+  await opened.close();
+  await expect(page.getByTestId('remote-access-copy-address')).toHaveText('Copy');
+  await expect(page.getByTestId('remote-access-copy-remote')).toHaveText('Copy');
+  await expect(page.getByTestId('remote-access-remote-address')).toContainText(`${address}/remote`);
+  await expect(page.getByTestId('remote-access-right-now')).toHaveAttribute('data-link', 'connected', { timeout: 15_000 });
+  await expect(page.getByTestId('remote-access-right-now')).toContainText('Connected since today');
+  await expect(page.getByTestId('remote-access-last-opened')).toContainText('Not since Home Screens last started');
+  await expect(page.getByTestId('remote-access-manage')).toContainText('Manage on the website');
+  await expect(page.getByRole('switch', { name: 'Remote access' })).toBeChecked();
+  await expect(page.locator(SWITCH_PART).getByRole('switch')).toBeVisible();
+  await expect(page.getByTestId('remote-access-subscription')).toHaveText('Active');
+
+  // The service was asked to set up once, and the door is open.
+  expect(setUps(service)).toBe(1);
+  expect(await doorIsOpen(hub)).toBe(true);
+
+  // The helper: handed the secret as a file only it and the hub can read, never as words `ps` shows.
+  const secret = service.secrets[0];
+  const secretFile = path.join(helperDir(hub), 'secret');
+  expect(readFileSync(secretFile, 'utf8').trim()).toBe(secret);
+  expect(statSync(secretFile).mode & 0o777).toBe(0o600);
+  expect(statSync(helperDir(hub)).mode & 0o777).toBe(0o700);
+  const running = helpersRunning(hub);
+  expect(running).toHaveLength(1);
+  // (The hub names the file by its real path, which on a Mac has a folder in front.)
+  expect(running[0].endsWith(secretFile)).toBe(true);
+  expect(running[0]).toContain('--token-file ');
+  expect(running[0]).toContain('--no-autoupdate');
+  // No settings file somebody left on this computer is read.
+  expect(running[0]).toContain('--config /dev/null');
+  expect(running[0]).toMatch(/--metrics 127\.0\.0\.1:\d+/);
+  expect(running[0]).not.toContain(secret);
+  const [started] = helperNotes(hub);
+  expect(JSON.stringify(started.env)).not.toContain(secret);
+  expect(Object.keys(started.env ?? {}).filter((name) => !name.startsWith('__CF')).sort()).toEqual(['HOME', 'NO_AUTOUPDATE', 'PATH']);
+  expect(readFileSync(linkFile(hub), 'utf8')).not.toContain(secret);
+
+  // Somebody signs in from outside, through the door: the page says when.
+  const outside = await playwright.request.newContext({ baseURL: hub.door, extraHTTPHeaders: { origin: hub.door } });
+  const login = await outside.post('/api/auth/login', { data: { password: PASSWORD } });
+  expect(login.status()).toBe(200);
+  const cookie = (login.headers()['set-cookie'] ?? '').split(';')[0];
+  expect((await outside.get('/api/config', { headers: { cookie } })).status()).toBe(200);
+  // From outside the page can be read, and nothing can be changed.
+  const seen = await outside.get('/api/remote-access', { headers: { cookie } });
+  expect(seen.status()).toBe(200);
+  expect(await seen.text()).not.toContain(secret);
+  expect((await outside.delete('/api/remote-access/on', { headers: { cookie } })).status()).toBe(403);
+  expect((await outside.post('/api/remote-access/on', { headers: { cookie } })).status()).toBe(403);
+  expect((await outside.delete('/api/remote-access', { headers: { cookie } })).status()).toBe(403);
+  await outside.dispose();
+  await page.reload();
+  await expect(page.getByTestId('remote-access-last-opened')).toContainText(/^Today at /);
+  await expect(pageState(page)).toHaveAttribute('data-state', 'on');
+  noSecrets();
+});
+
+test('the switch closes the address and opens it again, keeping the link and asking the service nothing', async ({ page, service, hub }) => {
+  await linkedAndOn(page.request, hub, service);
+  await page.goto(PAGE_URL);
+  await expect(pageState(page)).toHaveAttribute('data-state', 'on');
+  const before = helperNotes(hub).length;
+
+  await page.getByRole('switch', { name: 'Remote access' }).click();
+  await expect(pageState(page)).toHaveAttribute('data-state', 'off');
+  await expect(page.getByTestId('remote-access-lead')).toContainText('Remote access is off');
+  await expect(page.getByTestId('remote-access-lead')).toContainText('Your address is closed until you turn it back on. It is still yours.');
+  await expect(page.getByTestId('remote-access-switch-hint')).toContainText('opens again a few seconds after you turn this on');
+  await expect(page.locator(SWITCH_PART).getByRole('switch')).toBeVisible();
+  expect(await doorIsOpen(hub)).toBe(false);
+  expect(helpersRunning(hub)).toEqual([]);
+  expect(helperNotes(hub).at(-1)).toMatchObject({ event: 'stopped', signal: 'SIGTERM' });
+  // The link, the secret and the address are all kept.
+  expect(existsSync(path.join(helperDir(hub), 'secret'))).toBe(true);
+  expect(service.hubKeys.size).toBe(1);
+  expect(service.setUp).toBe(true);
+
+  // From the press on, the helper is on its way: the page never calls that a problem.
+  const warned: string[] = [];
+  page.on('response', (response) => {
+    if (!response.url().includes('/api/remote-access')) return;
+    void response.json().then((status: { linked?: { access?: { state: string; link: string; starting: boolean } } }) => {
+      const access = status.linked?.access;
+      if (access?.state === 'on' && access.link !== 'connected' && !access.starting) warned.push(response.url());
+    }, () => {});
+  });
+  await page.getByRole('switch', { name: 'Remote access' }).click();
+  await expect(pageState(page)).toHaveAttribute('data-state', 'on', { timeout: 30_000 });
+  await expect(page.getByTestId('remote-access-right-now')).toHaveAttribute('data-link', 'connected', { timeout: 15_000 });
+  expect(warned, 'answers that said "on, not connected, and not just starting"').toEqual([]);
+  await expect(page.getByTestId('remote-access-notice-notConnected')).toHaveCount(0);
+  expect(await doorIsOpen(hub)).toBe(true);
+  expect(helpersRunning(hub)).toHaveLength(1);
+  expect(helperNotes(hub).length).toBe(before + 2);
+  // The same secret, and no second set-up.
+  expect(setUps(service)).toBe(1);
+  expect(service.secrets).toHaveLength(1);
+});
+
+test('a hub restarted while on stops its helper on the way down and comes back on by itself', async ({ page, service, hub }) => {
+  await linkedAndOn(page.request, hub, service);
+  const [was] = helpersRunning(hub);
+  const before = helperNotes(hub).length;
+
+  await hub.server.restart();
+
+  // Nobody opens the page or presses anything.
+  await expect.poll(() => helperNotes(hub).length, { timeout: 30_000 }).toBe(before + 2);
+  // Stopped by the hub on its way down, not left behind, and started again by the hub that came up.
+  const since = helperNotes(hub).slice(before);
+  expect(since.map((note) => note.event)).toEqual(['stopped', 'started']);
+  expect(since[0].signal).toBe('SIGTERM');
+  await expect.poll(() => helpersRunning(hub).length).toBe(1);
+  expect(helpersRunning(hub)[0]).not.toBe(was);
+  await expect.poll(() => doorIsOpen(hub), { timeout: 15_000 }).toBe(true);
+  expect(setUps(service)).toBe(1);
+
+  await page.goto(PAGE_URL);
+  await expect(pageState(page)).toHaveAttribute('data-state', 'on', { timeout: 15_000 });
+  await expect(page.getByTestId('remote-access-right-now')).toHaveAttribute('data-link', 'connected', { timeout: 15_000 });
+});
+
+test('a password changed to a short one asks first, then turns remote access off, and it stays off until a grown-up turns it on', async ({ page, service, hub }) => {
+  await linkedAndOn(page.request, hub, service);
+  await page.goto(PAGE_URL);
+  await expect(pageState(page)).toHaveAttribute('data-state', 'on');
+
+  const shorter = 'mypassword8';
+  // Without a yes to closing the address, nothing changes at all.
+  const asked = await page.request.post('/api/auth/password', { data: { currentPassword: PASSWORD, newPassword: shorter } });
+  expect([asked.status(), (await asked.json()).code]).toEqual([409, 'remote_access_would_close']);
+  expect(helpersRunning(hub)).toHaveLength(1);
+  const changed = await page.request.post('/api/auth/password', { data: { currentPassword: PASSWORD, newPassword: shorter, closeRemoteAccess: true } });
+  expect(changed.status(), await changed.text()).toBe(200);
+  try {
+    // The save answers first, and the address closes straight after.
+    await expect.poll(() => helpersRunning(hub).length).toBe(0);
+    await expect.poll(() => doorIsOpen(hub)).toBe(false);
+    await signIn(page.request, shorter);
+    await page.reload();
+    await expect(pageState(page)).toHaveAttribute('data-state', 'off');
+    await expect(page.getByTestId('remote-access-lead')).toContainText('its password is no longer strong enough for outside');
+    // While the password is in the way the switch is too.
+    await expect(page.getByRole('switch', { name: 'Remote access' })).toBeDisabled();
+    expect((await page.request.post('/api/remote-access/on')).status()).toBe(409);
+  } finally {
+    const back = await page.request.post('/api/auth/password', { data: { currentPassword: shorter, newPassword: PASSWORD } });
+    expect(back.status(), await back.text()).toBe(200);
+  }
+
+  // A good password again does not turn it back on by itself, and the page stops saying the password is weak.
+  await signIn(page.request);
+  await page.reload();
+  await expect(pageState(page)).toHaveAttribute('data-state', 'off');
+  await expect(page.getByTestId('remote-access-lead')).toContainText('What was in the way has been put right.');
+  await expect(page.getByTestId('remote-access-lead')).not.toContainText('no longer strong enough');
+  const notice = page.getByTestId('remote-access-notice-stopped-password');
+  await expect(notice).toContainText('Remote access turned itself off');
+  await expect(notice).toContainText('Your address, your link and your subscription are all kept');
+  expect(helpersRunning(hub)).toEqual([]);
+  // The link was never touched.
+  expect((await readStatus(page.request)).linked?.step).toBe('ready');
+
+  await page.getByRole('switch', { name: 'Remote access' }).click();
+  await expect(pageState(page)).toHaveAttribute('data-state', 'on', { timeout: 30_000 });
+  await expect(notice).toHaveCount(0);
+});
+
+test('the password window asks before a password that would close the address is saved, and the sidebar says so at once', async ({ page, service, hub }) => {
+  await linkedAndOn(page.request, hub, service);
+  await page.goto('/editor/settings?section=defaults&page=security');
+  await expect(page.locator(NEEDS_A_LOOK)).toHaveCount(0);
+  const shorter = 'mypassword8';
+  const fillAndSave = async () => {
+    await page.getByPlaceholder('Current password').fill(PASSWORD);
+    await page.getByPlaceholder('New password (min 8 characters)').fill(shorter);
+    await page.getByPlaceholder('Confirm new password').fill(shorter);
+    await page.getByRole('dialog').getByRole('button', { name: 'Change password' }).click();
+  };
+  const question = page.getByRole('dialog').filter({ hasText: 'Turn remote access off?' });
+
+  try {
+    await page.getByRole('button', { name: 'Change password' }).first().click();
+    await fillAndSave();
+    await expect(question).toContainText('Remote access needs a password of 12 characters or more, and this one is shorter.');
+    await expect(question).toContainText('saving it closes your family\'s address');
+    // No: the password is not changed and the address stays open.
+    await question.getByRole('button', { name: 'Cancel' }).click();
+    await expect(question).toHaveCount(0);
+    expect((await readStatus(page.request)).linked?.access.state).toBe('on');
+    expect(helpersRunning(hub)).toHaveLength(1);
+
+    // Yes: saved, the address closes, and the sidebar row asks for a look without the page being opened.
+    await fillAndSave();
+    await question.getByRole('button', { name: 'Save and close the address' }).click();
+    await expect(page.getByText('Password changed. Everyone else is signed out.')).toBeVisible();
+    await expect(page.locator(NEEDS_A_LOOK)).toBeVisible({ timeout: 15_000 });
+    await expect.poll(() => helpersRunning(hub).length).toBe(0);
+  } finally {
+    await signIn(page.request, shorter).catch(() => {});
+    await page.request.post('/api/auth/password', { data: { currentPassword: shorter, newPassword: PASSWORD } });
+  }
+});
+
+test('removing the password asks first too', async ({ page, service, hub }) => {
+  await linkedAndOn(page.request, hub, service);
+  const asked = await page.request.post('/api/auth/password', { data: { action: 'disable', currentPassword: PASSWORD } });
+  expect([asked.status(), (await asked.json()).why]).toEqual([409, 'none']);
+  expect((await readStatus(page.request)).linked?.access.state).toBe('on');
+
+  await page.goto('/editor/settings?section=defaults&page=security');
+  await page.getByRole('button', { name: 'Turn the password off' }).first().click();
+  await page.getByPlaceholder('Current password').fill(PASSWORD);
+  await page.getByRole('dialog').getByRole('button', { name: 'Turn it off' }).click();
+  const question = page.getByRole('dialog').filter({ hasText: 'Turn remote access off?' });
+  await expect(question).toContainText('Remote access can\'t be on without a password.');
+  await question.getByRole('button', { name: 'Cancel' }).click();
+  expect((await readStatus(page.request)).linked?.access.state).toBe('on');
+  expect(helpersRunning(hub)).toHaveLength(1);
+});
+
+test('a save made from outside that closes the address still gets its answer', async ({ playwright, browser, page, service, hub }) => {
+  await linkedAndOn(page.request, hub, service);
+  const outside = await playwright.request.newContext({ baseURL: hub.door, extraHTTPHeaders: { origin: hub.door } });
+  const login = await outside.post('/api/auth/login', { data: { password: PASSWORD } });
+  expect(login.status()).toBe(200);
+  const cookie = (login.headers()['set-cookie'] ?? '').split(';')[0];
+
+  // Read from outside, the page shows the switch and says why it cannot be pressed.
+  const away = await browser.newContext({ baseURL: hub.door });
+  await away.addCookies([{ name: cookie.split('=')[0], value: cookie.slice(cookie.indexOf('=') + 1), url: hub.door }]);
+  const awayPage = await away.newPage();
+  await awayPage.goto(PAGE_URL);
+  await expect(awayPage.getByTestId('remote-access-page')).toHaveAttribute('data-state', 'on');
+  await expect(awayPage.getByRole('switch', { name: 'Remote access' })).toBeDisabled();
+  await expect(awayPage.getByTestId('remote-access-switch-hint')).toHaveText('That can only be done at home, on your own Wi-Fi.');
+  await away.close();
+
+  const shorter = 'mypassword8';
+  try {
+    // The answer comes back through the very door the save is about to close.
+    const saved = await outside.post('/api/auth/password', { headers: { cookie }, data: { currentPassword: PASSWORD, newPassword: shorter, closeRemoteAccess: true } });
+    expect(saved.status(), await saved.text()).toBe(200);
+    expect(await saved.json()).toMatchObject({ ok: true });
+    await expect.poll(() => helpersRunning(hub).length).toBe(0);
+    await expect.poll(() => doorIsOpen(hub)).toBe(false);
+  } finally {
+    await outside.dispose();
+    await signIn(page.request, shorter).catch(() => {});
+    await page.request.post('/api/auth/password', { data: { currentPassword: shorter, newPassword: PASSWORD } });
+  }
+});
+
+test('Security asks when a save would close the address, whichever of the switch and the list changed', async ({ page, service, hub }) => {
+  await linkedAndOn(page.request, hub, service);
+  await page.goto('/editor/settings?section=defaults&page=security');
+  await page.getByText('Advanced network access', { exact: true }).click();
+  await page.getByPlaceholder('192.168.1.0/24').fill('127.0.0.0/8');
+  await page.getByRole('button', { name: 'Add', exact: true }).click();
+  const networksSwitch = page.getByRole('switch', { name: 'Only allow these networks' });
+  const save = page.getByRole('button', { name: 'Save', exact: true });
+  const question = page.getByRole('dialog').filter({ hasText: 'Turn remote access off?' });
+
+  try {
+    await networksSwitch.click();
+    await expect(networksSwitch).toBeChecked();
+    // No: nothing is saved and the address stays open.
+    await save.click();
+    await expect(question).toContainText('“Only allow these networks” and remote access can\'t both be on.');
+    await expect(question).toContainText('Saving this closes your family\'s address');
+    await expect(question).toContainText('Your link and your subscription are kept.');
+    await question.getByRole('button', { name: 'Cancel' }).click();
+    expect((await (await page.request.get('/api/auth/ip-allowlist')).json()).restrictAccess).toBe(false);
+    expect(helpersRunning(hub)).toHaveLength(1);
+
+    // Yes: saved, and the address closes.
+    await save.click();
+    const saved = page.waitForResponse((r) => r.url().includes('/api/auth/ip-allowlist') && r.request().method() === 'PUT' && r.status() === 200);
+    await question.getByRole('button', { name: 'Save and close the address' }).click();
+    await saved;
+    await expect.poll(() => helpersRunning(hub).length).toBe(0);
+    await expect.poll(() => doorIsOpen(hub)).toBe(false);
+    await expect(page.locator(NEEDS_A_LOOK)).toBeVisible({ timeout: 15_000 });
+
+    await page.goto(PAGE_URL);
+    await expect(pageState(page)).toHaveAttribute('data-state', 'off');
+    await expect(page.getByTestId('remote-access-lead')).toContainText('“Only allow these networks” was switched on, and the two can\'t be on together.');
+    await expect(page.getByRole('switch', { name: 'Remote access' })).toBeDisabled();
+    // Nothing was unlinked.
+    expect((await readStatus(page.request)).linked?.step).toBe('ready');
+  } finally {
+    await page.request.put('/api/auth/ip-allowlist', { data: { allowlist: [], bypassAuth: false, restrictAccess: false } });
+  }
+
+  // With the switch off again the page says what happened and how to go on.
+  await page.reload();
+  await expect(page.getByTestId('remote-access-notice-stopped-networks')).toContainText('Remote access was turned off by “Only allow these networks”');
+  await page.getByRole('switch', { name: 'Remote access' }).click();
+  await expect(pageState(page)).toHaveAttribute('data-state', 'on', { timeout: 30_000 });
+
+  // The switch already on over an empty list closes nothing. Adding a network later is the save that asks.
+  await page.request.put('/api/auth/ip-allowlist', { data: { allowlist: [], bypassAuth: false, restrictAccess: true } });
+  expect((await readStatus(page.request)).linked?.access.state).toBe('on');
+  try {
+    await page.goto('/editor/settings?section=defaults&page=security');
+    await page.getByText('Advanced network access', { exact: true }).click();
+    await page.getByPlaceholder('192.168.1.0/24').fill('127.0.0.0/8');
+    await page.getByRole('button', { name: 'Add', exact: true }).click();
+    await save.click();
+    await expect(question).toBeVisible();
+    await question.getByRole('button', { name: 'Cancel' }).click();
+    expect((await (await page.request.get('/api/auth/ip-allowlist')).json()).allowlist).toEqual([]);
+    expect(helpersRunning(hub)).toHaveLength(1);
+  } finally {
+    await page.request.put('/api/auth/ip-allowlist', { data: { allowlist: [], bypassAuth: false, restrictAccess: false } });
+  }
+});
+
+test('a helper told to send visitors past the door is stopped at once, and the page says why', async ({ page, service, hub }) => {
+  await linkedAndReady(page.request, hub, service);
+  await page.goto(PAGE_URL);
+  // The service gives the helper routing that leads to the hub's own port, where everyone is taken for someone at home.
+  service.helper = 'elsewhere';
+  await page.getByTestId('remote-access-turn-on').click();
+  await expect(pageState(page)).toHaveAttribute('data-state', 'off', { timeout: 30_000 });
+  await expect(page.getByTestId('remote-access-lead')).toContainText('Home Screens closed your address to keep your home safe.');
+  const notice = page.getByTestId('remote-access-notice-stopped-badRouting');
+  await expect(notice).toContainText('Remote access was closed to keep your home safe');
+  await expect(notice).toContainText('tried to send visitors somewhere other than this Home Screens\' front door for outside');
+  await expect(notice).toContainText('Please let us know before you turn remote access back on.');
+  // Nothing is left running, the door is shut, and the address was never counted as working.
+  expect(helpersRunning(hub)).toEqual([]);
+  expect(await doorIsOpen(hub)).toBe(false);
+  expect(helperNotes(hub).filter((note) => note.event === 'started')).toHaveLength(1);
+  expect(JSON.parse(readFileSync(linkFile(hub), 'utf8')).access).toMatchObject({ wanted: false, proved: false, stopped: 'badRouting' });
+  await expect(page.locator(NEEDS_A_LOOK)).toBeVisible();
+  // It stays off: no helper is started again by itself.
+  await page.waitForTimeout(3_000);
+  expect(helperNotes(hub).filter((note) => note.event === 'started')).toHaveLength(1);
+  await expect(pageState(page)).toHaveAttribute('data-state', 'off');
+});
+
+test('routing that changes while remote access is on closes the address within seconds', async ({ page, service, hub }) => {
+  await linkedAndOn(page.request, hub, service);
+  await page.goto(PAGE_URL);
+  await expect(pageState(page)).toHaveAttribute('data-state', 'on');
+  writeFileSync(path.join(helperDir(hub), 'stand-in-reroute'), '');
+  await expect.poll(() => helpersRunning(hub).length, { timeout: 15_000 }).toBe(0);
+  await expect.poll(() => doorIsOpen(hub)).toBe(false);
+  await expect(pageState(page)).toHaveAttribute('data-state', 'off', { timeout: 30_000 });
+  await expect(page.getByTestId('remote-access-notice-stopped-badRouting')).toBeVisible();
+});
+
+test('an address closed on the website, and a subscription that ends, each stop the helper and say why', async ({ page, service, hub }) => {
+  // The page asks the hub, and the hub the service, at a walk: each change takes up to half a minute to show.
+  test.setTimeout(240_000);
+  await linkedAndOn(page.request, hub, service);
+  await page.goto(PAGE_URL);
+  await expect(pageState(page)).toHaveAttribute('data-state', 'on');
+
+  service.closeAddress();
+  await expect(pageState(page)).toHaveAttribute('data-state', 'off', { timeout: 40_000 });
+  await expect(page.getByTestId('remote-access-notice-stopped-closedByService')).toContainText('Your address was closed on the website');
+  expect(helpersRunning(hub)).toEqual([]);
+  expect(await doorIsOpen(hub)).toBe(false);
+
+  // Turning it on again gets a new line from the service.
+  await page.getByRole('switch', { name: 'Remote access' }).click();
+  await expect(pageState(page)).toHaveAttribute('data-state', 'on', { timeout: 30_000 });
+  expect(setUps(service)).toBe(2);
+
+  service.standing = { subscribed: false, address: hub.door, next: 'subscribe' };
+  await expect(pageState(page)).toHaveAttribute('data-state', 'ended', { timeout: 40_000 });
+  expect(helpersRunning(hub)).toEqual([]);
+  expect(await doorIsOpen(hub)).toBe(false);
+  // Renewed: it says so, and waits to be turned on.
+  service.standing = { subscribed: true, address: hub.door, next: 'setUp' };
+  const stopped = page.getByTestId('remote-access-notice-stopped-subscription');
+  await expect(stopped).toContainText('Remote access stopped with your subscription', { timeout: 40_000 });
+  await expect(stopped).toContainText('Now that you have renewed');
+  await expect(page.getByTestId('remote-access-subscription')).toHaveText('Active');
+  expect(helpersRunning(hub)).toEqual([]);
+
+  // With the service out of reach the hub does not know either of those, and says neither.
+  service.down = true;
+  await expect(stopped).toContainText('doesn\'t know whether your subscription is running again', { timeout: 40_000 });
+  await expect(stopped).not.toContainText('Now that you have renewed');
+  await expect(page.getByTestId('remote-access-subscription')).toHaveText('Can\'t check right now');
+  await expect(page.getByRole('switch', { name: 'Remote access' })).toBeDisabled();
+});
+
+test('a service that cannot be asked stops at the first step, and "Try again" carries on', async ({ page, service, hub }) => {
+  await linkedAndReady(page.request, hub, service);
+  await page.goto(PAGE_URL);
+  service.refuseSetUp = { status: 503, code: 'service.unavailable' };
+  await page.getByTestId('remote-access-turn-on').click();
+  await expect(pageState(page)).toHaveAttribute('data-state', 'failed', { timeout: 30_000 });
+  await expect(page.getByTestId('remote-access-lead')).toContainText('Remote access isn\'t on yet');
+  await expect(page.getByTestId('remote-access-step-setUp')).toHaveAttribute('data-step-state', 'failed');
+  await expect(page.getByTestId('remote-access-step-fetch')).toHaveCount(0);
+  await expect(page.locator(SWITCH_PART)).toContainText('Getting your address ready');
+  const notice = page.getByTestId('remote-access-notice-failed-unreachable');
+  await expect(notice).toContainText('Couldn\'t ask the remote access service');
+  // Nothing half-running.
+  expect(helpersRunning(hub)).toEqual([]);
+  expect(await doorIsOpen(hub)).toBe(false);
+  expect(existsSync(path.join(helperDir(hub), 'secret'))).toBe(false);
+
+  // Too many tries has its own words.
+  service.refuseSetUp = { status: 429, code: 'request.tooMany' };
+  await page.getByTestId('remote-access-try-again').click();
+  await expect(page.getByTestId('remote-access-notice-failed-tooMany')).toContainText('Too many tries in a row', { timeout: 30_000 });
+
+  service.refuseSetUp = null;
+  await page.getByTestId('remote-access-try-again').click();
+  await expect(pageState(page)).toHaveAttribute('data-state', 'on', { timeout: 30_000 });
+});
+
+test('a set-up answer lost on the way is recovered by asking for a new secret', async ({ page, service, hub }) => {
+  await linkedAndReady(page.request, hub, service);
+  await page.goto(PAGE_URL);
+  service.loseNextSetUpAnswer = true;
+  await page.getByTestId('remote-access-turn-on').click();
+  await expect(pageState(page)).toHaveAttribute('data-state', 'failed', { timeout: 30_000 });
+  await expect(page.getByTestId('remote-access-notice-failed-unreachable')).toBeVisible();
+  expect(service.setUp).toBe(true);
+  expect(service.secrets, service.calls.join(' | ')).toEqual([]);
+
+  await page.getByTestId('remote-access-try-again').click();
+  await expect(pageState(page)).toHaveAttribute('data-state', 'on', { timeout: 30_000 });
+  expect(service.calls.filter((call) => call.includes('/v1/hub/rotate'))).toHaveLength(1);
+  expect(readFileSync(path.join(helperDir(hub), 'secret'), 'utf8').trim()).toBe(service.secrets[0]);
+});
+
+test('a door that cannot open is said plainly, and the helper is never started', async ({ page, service, hub }) => {
+  await linkedAndReady(page.request, hub, service);
+  await page.goto(PAGE_URL);
+  const inTheWay: Server = createServer();
+  await new Promise<void>((resolve) => inTheWay.listen(hub.doorPort, '127.0.0.1', resolve));
+  try {
+    await page.getByTestId('remote-access-turn-on').click();
+    await expect(pageState(page)).toHaveAttribute('data-state', 'failed', { timeout: 30_000 });
+    await expect(page.getByTestId('remote-access-step-setUp')).toHaveAttribute('data-step-state', 'done');
+    await expect(page.getByTestId('remote-access-step-start')).toHaveAttribute('data-step-state', 'failed');
+    await expect(page.getByTestId('remote-access-notice-failed-doorTaken')).toContainText('Another program is in the way');
+    await expect(page.getByTestId('remote-access-notice-failed-doorTaken')).not.toContainText(/\bport\b/);
+    expect(helperNotes(hub)).toEqual([]);
+  } finally {
+    await new Promise((resolve) => inTheWay.close(resolve));
+  }
+  await page.getByTestId('remote-access-try-again').click();
+  await expect(pageState(page)).toHaveAttribute('data-state', 'on', { timeout: 30_000 });
+  // The set-up it already had was used: the service was not asked twice.
+  expect(setUps(service)).toBe(1);
+});
+
+test('a helper that will not stay running is given up on, with nothing left behind', async ({ page, service, hub }) => {
+  await linkedAndReady(page.request, hub, service);
+  await page.goto(PAGE_URL);
+  service.helper = 'exit';
+  await page.getByTestId('remote-access-turn-on').click();
+  await expect(pageState(page)).toHaveAttribute('data-state', 'failed', { timeout: 40_000 });
+  await expect(page.getByTestId('remote-access-step-start')).toHaveAttribute('data-step-state', 'failed');
+  await expect(page.getByTestId('remote-access-notice-failed-wontRun')).toContainText('The remote access helper won\'t start');
+  expect(helperNotes(hub).filter((note) => note.event === 'started')).toHaveLength(3);
+  expect(helpersRunning(hub)).toEqual([]);
+  expect(await doorIsOpen(hub)).toBe(false);
+});
+
+test('stop and remove says what it does, stops the helper, deletes its secret and unlinks', async ({ page, service, hub }) => {
+  await linkedAndReady(page.request, hub, service);
+  await page.goto(PAGE_URL);
+  await turnOnFromPage(page);
+  const noSecrets = watchForSecrets(page, service);
+
+  await expect(page.getByText('It closes your address, stops the remote access helper and unlinks this Home Screens from your account.')).toBeVisible();
+  await page.getByTestId('remote-access-remove').click();
+  const dialog = page.getByRole('dialog');
+  await expect(dialog).toContainText('Your address closes straight away, the remote access helper is stopped and this Home Screens is unlinked from your account.');
+  await expect(dialog).toContainText('Your subscription is not cancelled.');
+  await dialog.getByRole('button', { name: 'Cancel' }).click();
+  expect(helpersRunning(hub)).toHaveLength(1);
+
+  await page.getByTestId('remote-access-remove').click();
+  await page.getByRole('dialog').getByRole('button').last().click();
+  await expect(pageState(page)).toHaveAttribute('data-state', 'intro', { timeout: 15_000 });
+  expect(helpersRunning(hub)).toEqual([]);
+  expect(await doorIsOpen(hub)).toBe(false);
+  expect(existsSync(helperDir(hub))).toBe(false);
+  expect(service.hubKeys.size).toBe(0);
+  expect(service.calls.at(-1)).toContain('/v1/hub/unlink');
+  noSecrets();
+});

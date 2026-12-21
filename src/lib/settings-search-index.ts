@@ -314,4 +314,5 @@ export const SETTINGS_FIELD_INDEX: SettingsFieldEntry[] = [
   { pageId: 'security', fieldId: 'security.revokeSessions', labelKey: 'settings.securityPage.revokeSessions.button' },
   // The page's opening box is there in every state, so a hit always has somewhere to land.
   { pageId: 'remoteAccess', fieldId: 'remoteAccess.status', labelKey: 'settings.remoteAccessPage.intro.title', visibleWhen: remoteAccessOffered, keywordKeys: ['settings.remoteAccessPage.description', 'settings.remoteAccessPage.intro.body'] },
+  { pageId: 'remoteAccess', fieldId: 'remoteAccess.switch', labelKey: 'settings.remoteAccessPage.switch.label', visibleWhen: remoteAccessOffered, keywordKeys: ['settings.remoteAccessPage.switch.on'] },
 ];

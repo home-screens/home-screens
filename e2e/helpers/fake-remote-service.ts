@@ -5,10 +5,10 @@ import { randomBytes } from 'node:crypto';
 /**
  * A small remote access service for E2E. The hub asks the service from the
  * server, so the browser-boundary stubs cannot stand in for it. It answers
- * in the shapes the real service gives for the four calls a hub makes (ask
- * for a code, ask whether the website said yes, read where a linked hub
- * stands, unlink), and serves a one-line page at `/link` so "Open the
- * website" has somewhere to land.
+ * in the shapes the real service gives for the calls a hub makes (ask for a
+ * code, ask whether the website said yes, read where a linked hub stands,
+ * set up, ask for a new secret, close the address, unlink), and serves a
+ * one-line page at `/link` so "Open the website" has somewhere to land.
  *
  * A spec plays the grown-up on the website through `approve`, `refuse` and
  * `expire`, and the account's state through `standing`.
@@ -41,6 +41,23 @@ export interface FakeRemoteService {
   standing: FakeStanding;
   /** While true every call fails the way an unreachable service does. */
   down: boolean;
+  /** The service holds a line for the hub: set by set-up, cleared by `closeAddress`, unlink and `reset`. */
+  setUp: boolean;
+  /**
+   * How the helper should behave with the next secret handed out, which
+   * `stand-in-remote-helper.mjs` reads from the secret itself.
+   */
+  helper: 'connect' | 'never' | 'gone' | 'exit' | 'elsewhere' | 'mute';
+  /** The port of the hub's door, where the routing the service gives the helper leads. With none, the helper is given no rule that leads anywhere. */
+  routesTo: number | null;
+  /** Refuses set-up and new secrets with this, until cleared. */
+  refuseSetUp: { status: number; code: string } | null;
+  /** The next set-up is carried out and its answer lost on the way, once. */
+  loseNextSetUpAnswer: boolean;
+  /** Every secret handed out, newest last. None may ever appear in a page or a route answer. */
+  secrets: string[];
+  /** The address was closed from the website. */
+  closeAddress(): void;
   /** The grown-up said yes on the website to the newest code. */
   approve(): void;
   /** The grown-up said no. */
@@ -83,6 +100,13 @@ export async function startFakeRemoteService(): Promise<FakeRemoteService> {
     hubKeys: new Set(),
     standing: { ...READY },
     down: false,
+    setUp: false,
+    helper: 'connect',
+    routesTo: null,
+    refuseSetUp: null,
+    loseNextSetUpAnswer: false,
+    secrets: [],
+    closeAddress: () => { fake.setUp = false; },
     approve: () => { newest().state = 'approved'; },
     refuse: () => { newest().state = 'refused'; },
     expire: () => { newest().state = 'expired'; },
@@ -92,6 +116,12 @@ export async function startFakeRemoteService(): Promise<FakeRemoteService> {
       fake.hubKeys.clear();
       fake.standing = { ...READY };
       fake.down = false;
+      fake.setUp = false;
+      fake.helper = 'connect';
+      fake.routesTo = null;
+      fake.refuseSetUp = null;
+      fake.loseNextSetUpAnswer = false;
+      fake.secrets.length = 0;
     },
     close: () => new Promise((resolve) => {
       server.closeAllConnections();
@@ -103,6 +133,13 @@ export async function startFakeRemoteService(): Promise<FakeRemoteService> {
     const code = fake.codes[fake.codes.length - 1];
     if (!code) throw new Error('The hub has not asked for a code yet');
     return code;
+  }
+
+  /** A new secret, in the letters a real one is made of, that tells the stand-in helper how to behave. */
+  function newSecret(): string {
+    const secret = `standin_${fake.helper}_${fake.routesTo ? `to${fake.routesTo}_` : ''}${randomBytes(48).toString('base64url')}`;
+    fake.secrets.push(secret);
+    return secret;
   }
 
   const server = http.createServer((req, res) => {
@@ -166,7 +203,7 @@ export async function startFakeRemoteService(): Promise<FakeRemoteService> {
       }
 
       const bearer = /^Bearer (.+)$/.exec(req.headers.authorization ?? '')?.[1];
-      if (url.pathname === '/v1/hub' || url.pathname === '/v1/hub/unlink') {
+      if (url.pathname === '/v1/hub' || url.pathname.startsWith('/v1/hub/')) {
         if (!bearer || !fake.hubKeys.has(bearer)) return refuse(401, 'hub.notRecognised');
         if (req.method === 'GET' && url.pathname === '/v1/hub') {
           return send(200, {
@@ -174,15 +211,44 @@ export async function startFakeRemoteService(): Promise<FakeRemoteService> {
             subscribed: fake.standing.subscribed,
             name: fake.standing.address ? new URL(fake.standing.address).hostname.split('.')[0] : null,
             address: fake.standing.address,
-            setUp: false,
-            link: null,
-            next: fake.standing.next,
+            setUp: fake.setUp,
+            link: 'unknown',
+            // Once the line is made nothing is left to do.
+            next: fake.standing.next === 'setUp' && fake.setUp ? null : fake.standing.next,
             website: fake.url,
           });
         }
         if (req.method === 'POST' && url.pathname === '/v1/hub/unlink') {
           fake.hubKeys.delete(bearer);
+          fake.setUp = false;
           return send(200, { linked: false });
+        }
+        if (req.method === 'POST' && url.pathname === '/v1/hub/set-up') {
+          if (fake.refuseSetUp) return refuse(fake.refuseSetUp.status, fake.refuseSetUp.code);
+          if (!fake.standing.subscribed) return refuse(402, 'subscription.needed');
+          if (!fake.standing.address) return refuse(409, 'address.needed');
+          if (fake.setUp) return refuse(409, 'hub.alreadySetUp');
+          fake.setUp = true;
+          if (fake.loseNextSetUpAnswer) {
+            fake.loseNextSetUpAnswer = false;
+            res.destroy();
+            return;
+          }
+          return send(200, {
+            name: new URL(fake.standing.address).hostname.split('.')[0],
+            address: fake.standing.address,
+            connector: { kind: 'cloudflared', token: newSecret() },
+          });
+        }
+        if (req.method === 'POST' && url.pathname === '/v1/hub/rotate') {
+          if (fake.refuseSetUp) return refuse(fake.refuseSetUp.status, fake.refuseSetUp.code);
+          if (!fake.standing.subscribed) return refuse(402, 'subscription.needed');
+          if (!fake.setUp) return refuse(409, 'hub.notSetUp');
+          return send(200, { connector: { kind: 'cloudflared', token: newSecret() } });
+        }
+        if (req.method === 'POST' && url.pathname === '/v1/hub/cut-off') {
+          fake.setUp = false;
+          return send(200, { setUp: false, link: 'none' });
         }
       }
       refuse(404, 'request.notFound');

@@ -55,7 +55,22 @@ export interface RemoteDoorOptions {
    * nothing else is.
    */
   isTunnel?: (peerAddress: string) => Promise<boolean>;
+  /**
+   * Told about every request as it arrives, before anything is decided, with
+   * the one header the hub's own check of its address carries. Left out,
+   * nobody is told.
+   */
+  arrived?: (reachCheck: string | undefined) => void;
+  /** Told each time a request with a sign-in that checks out is let through. */
+  passedSignedIn?: () => void;
 }
+
+/**
+ * The header the hub sends through the family's address to learn whether
+ * the address leads back to this hub (`expectReachCheck`). It carries a
+ * number made for that one try and opens nothing.
+ */
+export const REACH_CHECK_HEADER = 'x-hs-reach-check';
 
 /**
  * Whether the tunnel is what connected to the door. The tunnel is anything
@@ -180,14 +195,17 @@ function passToHub(req: http.IncomingMessage, res: http.ServerResponse, options:
 export function createRemoteDoor(options: RemoteDoorOptions): http.Server {
   const server = http.createServer((req, res) => {
     void (async () => {
+      const reachCheck = req.headers[REACH_CHECK_HEADER];
+      options.arrived?.(typeof reachCheck === 'string' ? reachCheck : undefined);
       const cookie = req.headers.cookie ?? '';
       const password = await options.password();
+      const signedIn = password === 'ok' && cookie.includes('hs-session=') ? await options.signedIn(cookie) : false;
       const decision = decideAtDoor({
         method: req.method ?? 'GET',
         rawUrl: req.url,
         accept: req.headers.accept,
         password,
-        signedIn: password === 'ok' && cookie.includes('hs-session=') ? await options.signedIn(cookie) : false,
+        signedIn,
       });
       if (decision.action !== 'pass') {
         answerAtDoor(res, decision);
@@ -195,6 +213,7 @@ export function createRemoteDoor(options: RemoteDoorOptions): http.Server {
         req.resume();
         return;
       }
+      if (signedIn) options.passedSignedIn?.();
       passToHub(req, res, options, {
         pathname: parseTarget(req.url)?.pathname ?? '',
         fromTunnel: await cameFromTunnel(req, options),
@@ -216,7 +235,22 @@ export function createRemoteDoor(options: RemoteDoorOptions): http.Server {
   return server;
 }
 
-interface DoorState { server?: http.Server }
+/** Who opened the door: the `HS_REMOTE_DOOR` switch at start-up, or remote access when it was turned on. */
+type DoorOpener = 'switch' | 'remoteAccess';
+
+interface DoorState {
+  server?: http.Server;
+  openedBy?: DoorOpener;
+  port?: number;
+  /** When a signed-in request last came through. Kept in memory only. */
+  lastSignedInAt?: number;
+  /** The number the hub's check of its own address is waiting to see arrive. */
+  expecting?: string;
+  /** The number that did arrive. */
+  reached?: string;
+  /** An opening under way, so two callers at once share one door. */
+  opening?: Promise<DoorOpening>;
+}
 const key = Symbol.for('home-screens.remote-door.v1');
 const globals = globalThis as typeof globalThis & { [key]?: DoorState };
 const state: DoorState = globals[key] ??= {};
@@ -263,21 +297,35 @@ function portFrom(raw: string | undefined, fallback: number): number {
   return Number.isInteger(port) && port > 0 && port < 65536 ? port : fallback;
 }
 
+type DoorOpening =
+  | { ok: true; port: number }
+  /** Something else on this computer already has the door's port. */
+  | { ok: false; reason: 'portTaken'; port: number };
+
+function sameText(a: string, b: string): boolean {
+  const left = Buffer.from(a);
+  const right = Buffer.from(b);
+  return left.length === right.length && crypto.timingSafeEqual(left, right);
+}
+
 /**
- * Open the door. Listens on the hub itself only, where a tunnel on the same
- * computer reaches it; inside a container it listens on every address so a
- * tunnel in the container beside it can, and `HS_REMOTE_TUNNEL` names that
- * container. Nothing else that connects there is taken at its word about
- * who the visitor is. A port that is taken is logged and left: the hub must
- * start either way.
+ * Opens the door, or answers that it is open already. Listens on the hub
+ * itself only, where a tunnel on the same computer reaches it; inside a
+ * container it listens on every address so a tunnel in the container beside
+ * it can, and `HS_REMOTE_TUNNEL` names that container. Nothing else that
+ * connects there is taken at its word about who the visitor is.
  *
- * The one thing that stops the hub starting is the door being given the
- * hub's own port (`RemoteDoorPortClash`). The door could not open, and a
- * tunnel pointed at that number would reach the hub itself, where everyone
- * is taken for someone at home.
+ * The door being given the hub's own port throws (`RemoteDoorPortClash`).
+ * It could not open, and a tunnel pointed at that number would reach the
+ * hub itself, where everyone is taken for someone at home.
  */
-export async function startRemoteDoor(env: Record<string, string | undefined> = process.env): Promise<void> {
-  if (state.server) return;
+function openDoor(env: Record<string, string | undefined>, opener: DoorOpener): Promise<DoorOpening> {
+  if (state.server && state.port !== undefined) return Promise.resolve({ ok: true, port: state.port });
+  state.opening ??= listen(env, opener).finally(() => { state.opening = undefined; });
+  return state.opening;
+}
+
+async function listen(env: Record<string, string | undefined>, opener: DoorOpener): Promise<DoorOpening> {
   const [{ cookiesHoldSignIn, passwordForOutside }, { getInstallType }] = await Promise.all([
     import('./auth'),
     import('./host-capabilities'),
@@ -292,19 +340,93 @@ export async function startRemoteDoor(env: Record<string, string | undefined> = 
     password: passwordForOutside,
     signedIn: cookiesHoldSignIn,
     isTunnel: tunnelCheckFrom(env.HS_REMOTE_TUNNEL),
+    arrived: (reachCheck) => {
+      if (reachCheck && state.expecting && sameText(reachCheck, state.expecting)) state.reached = state.expecting;
+    },
+    passedSignedIn: () => { state.lastSignedInAt = Date.now(); },
   });
   const host = getInstallType(env) === 'docker' ? '0.0.0.0' : '127.0.0.1';
-  await new Promise<void>((resolve) => {
+  return new Promise<DoorOpening>((resolve) => {
     server.once('error', (error: NodeJS.ErrnoException) => {
       log.error(`The remote door could not open on port ${port} (${error.code ?? error.message}). Nothing from outside this home can come in.`);
-      resolve();
+      resolve({ ok: false, reason: 'portTaken', port });
     });
     server.listen(port, host, () => {
       state.server = server;
+      state.openedBy = opener;
+      state.port = port;
       setDoorSecret(secret);
       log.info(`The remote door is open on ${host}:${port}.`);
       audit({ action: 'remote_door_opened', port });
-      resolve();
+      resolve({ ok: true, port });
     });
   });
+}
+
+/**
+ * Open the door for the `HS_REMOTE_DOOR` switch, as the hub starts. A port
+ * that is taken is logged and left: the hub must start either way. The one
+ * thing that stops the hub starting is `RemoteDoorPortClash`.
+ */
+export async function startRemoteDoor(env: Record<string, string | undefined> = process.env): Promise<void> {
+  await openDoor(env, 'switch');
+}
+
+/**
+ * Open the door because remote access was turned on. Unlike the switch,
+ * the caller is told when it could not open, so the page can say so and the
+ * helper is never started with nothing to lead to. A door the switch has
+ * already opened is used as it is.
+ */
+export async function openRemoteDoorForAccess(env: Record<string, string | undefined> = process.env): Promise<DoorOpening | { ok: false; reason: 'samePort'; port: number }> {
+  try {
+    return await openDoor(env, 'remoteAccess');
+  } catch (error) {
+    if (error instanceof RemoteDoorPortClash) return { ok: false, reason: 'samePort', port: portFrom(env.HS_REMOTE_PORT, DEFAULT_REMOTE_PORT) };
+    throw error;
+  }
+}
+
+/**
+ * Close the door again when remote access is turned off. A door the
+ * `HS_REMOTE_DOOR` switch opened stays open: whoever set the switch has
+ * their own way in, and it is theirs to close.
+ */
+export async function closeRemoteDoorForAccess(): Promise<void> {
+  const { server } = state;
+  if (!server || state.openedBy !== 'remoteAccess') return;
+  state.server = undefined;
+  state.openedBy = undefined;
+  state.port = undefined;
+  state.expecting = undefined;
+  state.reached = undefined;
+  // No door, no secret: anything still carrying the old one is turned away as a stranger from outside.
+  setDoorSecret(null);
+  await new Promise<void>((resolve) => {
+    server.close(() => resolve());
+    // Visitors part way through are cut off: the address is closed.
+    server.closeAllConnections();
+  });
+  log.info('The remote door is closed.');
+}
+
+/** Whether the door is open and on which port, and when a signed-in request last came through it since the hub started. */
+export function remoteDoorFacts(): { open: boolean; port: number | null; lastSignedInAt: number | null } {
+  return { open: state.server !== undefined, port: state.server ? state.port ?? null : null, lastSignedInAt: state.lastSignedInAt ?? null };
+}
+
+/**
+ * The hub is about to ask for its own address from outside, carrying this
+ * number in `REACH_CHECK_HEADER`. Only the number arriving at this door
+ * proves the address leads to this hub: an answer alone could come from
+ * anywhere.
+ */
+export function expectReachCheck(nonce: string): void {
+  state.expecting = nonce;
+  state.reached = undefined;
+}
+
+/** Whether that number has arrived. */
+export function reachCheckArrived(nonce: string): boolean {
+  return state.reached !== undefined && sameText(state.reached, nonce);
 }

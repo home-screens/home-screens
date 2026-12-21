@@ -4,11 +4,17 @@ import path from 'path';
 import { createRemoteAccessController, type RemoteAccessDeps } from '../remote-access-controller';
 import { readRemoteAccess } from '../remote-access-data';
 import type { LinkPoll, RemoteService, ServiceFailure } from '../remote-service';
+import { madeUpLine } from './helpers/remote-access-rig';
 
 const FILE = () => path.join(process.cwd(), 'data', 'remote-access.json');
 const HUB_KEY = `hsk_${'k'.repeat(40)}`;
 const UNREACHABLE: ServiceFailure = { ok: false, reason: 'unreachable' };
 const NOT_KNOWN: ServiceFailure = { ok: false, reason: 'refused', status: 401, code: 'hub.notRecognised' };
+const SECRET = `eyJ${'s'.repeat(60)}`;
+const NEVER_ON = {
+  state: 'off', step: null, problem: null, stopped: null, everOn: false,
+  link: 'notConnected', starting: false, retrying: false, linkSince: 0, lastConnectedAt: null, lastOpenedAt: null,
+};
 const TOO_MANY: ServiceFailure = { ok: false, reason: 'refused', status: 429, code: 'request.tooMany' };
 
 /**
@@ -24,9 +30,10 @@ function rig(over: Partial<RemoteAccessDeps> = {}) {
     start: null as ServiceFailure | null,
     website: 'https://account.example' as string | null,
     polls: [{ ok: true, status: 'pending', interval: 5 }] as Array<LinkPoll | ServiceFailure>,
-    standing: { ok: true, subscribed: true, address: 'https://smith.example', next: 'setUp', website: 'https://account.example' } as
+    standing: { ok: true, subscribed: true, address: 'https://smith.example', next: 'setUp', setUp: false, website: 'https://account.example' } as
       Awaited<ReturnType<RemoteService['hubStanding']>>,
     unlink: { ok: true } as Awaited<ReturnType<RemoteService['unlink']>>,
+    setUp: { ok: true, address: 'https://smith.example', secret: SECRET } as Awaited<ReturnType<RemoteService['setUp']>>,
     asked: [] as number[],
     started: [] as string[],
     standingAsks: 0,
@@ -55,7 +62,16 @@ function rig(over: Partial<RemoteAccessDeps> = {}) {
       state.unlinked.push(hubKey);
       return state.unlink;
     },
+    async setUp() {
+      // From here on the service says it holds a line for this hub.
+      if (state.setUp.ok && state.standing.ok) state.standing = { ...state.standing, setUp: true };
+      return state.setUp;
+    },
+    async rotate() {
+      return { ok: true, secret: SECRET };
+    },
   };
+  const made = madeUpLine();
   const deps: RemoteAccessDeps = {
     service,
     siteFallback: 'https://fallback.example',
@@ -67,6 +83,7 @@ function rig(over: Partial<RemoteAccessDeps> = {}) {
     },
     label: async () => 'Kitchen',
     note: (event) => { state.notes.push(event); },
+    line: made.line,
     ...over,
   };
   /** Turns the clock on, running what falls due and letting each answer land. */
@@ -81,7 +98,7 @@ function rig(over: Partial<RemoteAccessDeps> = {}) {
     }
     now = until;
   }
-  return { controller: createRemoteAccessController(deps), state, pass, deps, waiting: () => timers.filter((t) => !t.off).length };
+  return { controller: createRemoteAccessController(deps), state, world: made.world, pass, deps, waiting: () => timers.filter((t) => !t.off).length };
 }
 
 beforeEach(async () => {
@@ -96,6 +113,7 @@ describe('linking a hub', () => {
     const facts = await controller.facts();
     expect(facts).toEqual({
       serviceConfigured: true,
+      helper: 'fetched',
       ended: null,
       linked: null,
       linking: { userCode: 'ABCD-2342', linkUrl: 'https://account.example/link?code=ABCD-2342', label: 'Kitchen', secondsLeft: 1800 },
@@ -143,14 +161,14 @@ describe('linking a hub', () => {
     state.polls = [{ ok: true, status: 'pending', interval: 5 }, { ok: true, status: 'linked', hubKey: HUB_KEY }];
     await controller.startLinking();
     await pass(10);
-    expect(await readRemoteAccess()).toEqual({ linking: null, linked: { hubKey: HUB_KEY, label: 'Kitchen', linkedAt: 10_000 }, ended: null });
+    expect(await readRemoteAccess()).toEqual({ linking: null, linked: { hubKey: HUB_KEY, label: 'Kitchen', linkedAt: 10_000 }, ended: null, access: null });
     expect(state.notes).toEqual(['linked']);
     expect(waiting()).toBe(0);
     await pass(60);
     expect(state.asked).toEqual([5, 10]);
 
     const facts = await controller.facts();
-    expect(facts.linked).toEqual({ label: 'Kitchen', reachable: true, step: 'ready', address: 'https://smith.example', website: 'https://account.example' });
+    expect(facts.linked).toEqual({ label: 'Kitchen', reachable: true, step: 'ready', address: 'https://smith.example', website: 'https://account.example', access: NEVER_ON });
     expect(JSON.stringify(facts)).not.toContain(HUB_KEY);
   });
 
@@ -182,7 +200,7 @@ describe('linking a hub', () => {
     await controller.startLinking();
     await pass(5);
     await controller.cancelLinking();
-    expect(await controller.facts()).toEqual({ serviceConfigured: true, ended: null, linking: null, linked: null });
+    expect(await controller.facts()).toEqual({ serviceConfigured: true, helper: 'fetched', ended: null, linking: null, linked: null });
     expect(waiting()).toBe(0);
     await pass(60);
     expect(state.asked).toEqual([5]);
@@ -257,7 +275,7 @@ describe('what stops linking from starting', () => {
   it('no service address', async () => {
     const { controller } = rig({ service: null });
     expect(await controller.startLinking()).toEqual({ ok: false, refusal: 'serviceUnreachable' });
-    expect(await controller.facts()).toEqual({ serviceConfigured: false, ended: null, linking: null, linked: null });
+    expect(await controller.facts()).toEqual({ serviceConfigured: false, helper: 'fetched', ended: null, linking: null, linked: null });
     await expect(fs.stat(FILE())).rejects.toThrow();
   });
 
@@ -292,9 +310,9 @@ describe('a linked hub', () => {
     const { controller, state, pass } = await linkedRig();
     const steps = [['subscribe', 'subscribe'], ['chooseAddress', 'chooseAddress'], ['setUp', 'ready'], [null, 'ready']] as const;
     for (const [next, step] of steps) {
-      state.standing = { ok: true, subscribed: next !== 'subscribe', address: null, next, website: null };
+      state.standing = { ok: true, subscribed: next !== 'subscribe', address: null, next, setUp: false, website: null };
       await pass(11);
-      expect((await controller.facts()).linked).toEqual({ label: 'Kitchen', reachable: true, step, address: null, website: 'https://fallback.example' });
+      expect((await controller.facts()).linked).toEqual({ label: 'Kitchen', reachable: true, step, address: null, website: 'https://fallback.example', access: NEVER_ON });
     }
   });
 
@@ -320,7 +338,7 @@ describe('a linked hub', () => {
   it('forgets a key the service no longer knows, and says why', async () => {
     const { controller, state } = await linkedRig();
     state.standing = NOT_KNOWN;
-    expect(await controller.facts()).toEqual({ serviceConfigured: true, ended: 'unlinkedElsewhere', linking: null, linked: null });
+    expect(await controller.facts()).toEqual({ serviceConfigured: true, helper: 'fetched', ended: 'unlinkedElsewhere', linking: null, linked: null });
     expect(state.notes).toEqual(['linked', 'unlinkedElsewhere']);
     expect(await fs.readFile(FILE(), 'utf8')).not.toContain(HUB_KEY);
   });
@@ -329,7 +347,7 @@ describe('a linked hub', () => {
     const { controller, state } = await linkedRig();
     expect(await controller.remove()).toEqual({ ok: true });
     expect(state.unlinked).toEqual([HUB_KEY]);
-    expect(await controller.facts()).toEqual({ serviceConfigured: true, ended: null, linking: null, linked: null });
+    expect(await controller.facts()).toEqual({ serviceConfigured: true, helper: 'fetched', ended: null, linking: null, linked: null });
     expect(await fs.readFile(FILE(), 'utf8')).not.toContain(HUB_KEY);
   });
 
@@ -354,5 +372,172 @@ describe('a linked hub', () => {
     expect(state.unlinked).toEqual([]);
     expect(waiting()).toBe(0);
     expect((await readRemoteAccess()).linking).toBeNull();
+  });
+});
+
+describe('opening a linked hub\'s address', () => {
+  /** Waits, in real time, for the steps to get as far as they can: they keep the hub's real file. */
+  async function until(what: () => Promise<boolean>): Promise<void> {
+    for (let i = 0; i < 400; i++) {
+      if (await what()) return;
+      await new Promise((resolve) => setTimeout(resolve, 5));
+    }
+    throw new Error('never happened');
+  }
+  const linkedRig = async (over: Partial<RemoteAccessDeps> = {}) => {
+    const made = rig(over);
+    made.state.polls = [{ ok: true, status: 'linked', hubKey: HUB_KEY }];
+    await made.controller.startLinking();
+    await made.pass(5);
+    return made;
+  };
+  const stateOf = async (controller: ReturnType<typeof rig>['controller']) => (await controller.facts()).linked?.access.state;
+
+  it('turns on, and the page is told nothing secret', async () => {
+    const { controller, world } = await linkedRig();
+    expect(await controller.turnOn()).toEqual({ ok: true });
+    await until(async () => await stateOf(controller) === 'on');
+    const facts = await controller.facts();
+    expect(facts.helper).toBe('fetched');
+    expect(facts.linked).toMatchObject({ address: 'https://smith.example', access: { state: 'on', link: 'connected', everOn: true } });
+    expect(world.disk.secret).toBe(SECRET);
+    expect(world.knocks).toEqual(['https://smith.example']);
+    for (const text of [JSON.stringify(facts), await fs.readFile(FILE(), 'utf8')]) {
+      expect(text).not.toContain(SECRET);
+    }
+    expect(JSON.stringify(facts)).not.toContain(HUB_KEY);
+  });
+
+  it('is refused on a hub that is not linked', async () => {
+    const { controller, world } = rig();
+    expect(await controller.turnOn()).toEqual({ ok: false, refusal: 'notLinked' });
+    expect(world.did).toEqual([]);
+  });
+
+  it.each(['subscribe', 'chooseAddress'] as const)('is refused while the website still wants something (%s)', async (next) => {
+    const { controller, state, world } = await linkedRig();
+    state.standing = { ok: true, subscribed: next !== 'subscribe', address: null, next, setUp: false, website: null };
+    expect(await controller.turnOn()).toEqual({ ok: false, refusal: 'notReady' });
+    expect(world.did).toEqual([]);
+  });
+
+  it('is refused the first time when the service cannot be asked', async () => {
+    const { controller, state } = await linkedRig();
+    state.standing = UNREACHABLE;
+    expect(await controller.turnOn()).toEqual({ ok: false, refusal: 'serviceUnreachable' });
+  });
+
+  it('is refused while something is in the way, and on a computer with no helper', async () => {
+    const blocked = await linkedRig();
+    blocked.world.block = 'onlyAllowedNetworks';
+    expect(await blocked.controller.turnOn()).toEqual({ ok: false, refusal: 'blocked' });
+    await fs.rm(FILE(), { force: true });
+    const none = await linkedRig({ line: madeUpLine({ helper: null }).line });
+    expect(await none.controller.turnOn()).toEqual({ ok: false, refusal: 'cannotRun' });
+    expect((await none.controller.facts()).helper).toBe('none');
+  });
+
+  it('turns off and back on without the service, even when the service is out of reach', async () => {
+    const { controller, state, world } = await linkedRig();
+    await controller.turnOn();
+    await until(async () => await stateOf(controller) === 'on');
+    await controller.turnOff();
+    expect(await stateOf(controller)).toBe('off');
+    expect(world.process.running).toBe(false);
+    expect(world.doorOpen).toBe(false);
+    expect(world.disk).toEqual({ helper: 'real', secret: SECRET });
+    state.standing = UNREACHABLE;
+    expect(await controller.turnOn()).toEqual({ ok: true });
+    await until(async () => await stateOf(controller) === 'on');
+    expect(world.process.running).toBe(true);
+  });
+
+  it('comes back on by itself after a restart', async () => {
+    const before = await linkedRig();
+    await before.controller.turnOn();
+    await until(async () => await stateOf(before.controller) === 'on');
+    const after = rig();
+    after.world.disk = before.world.disk;
+    after.state.standing = before.state.standing;
+    await after.controller.resume();
+    await until(async () => after.world.process.link === 'connected');
+    expect(await stateOf(after.controller)).toBe('on');
+    expect(after.world.knocks).toEqual([]);
+  });
+
+  it('comes back on after a restart even when the hub has not been told where the service is', async () => {
+    const before = await linkedRig();
+    await before.controller.turnOn();
+    await until(async () => await stateOf(before.controller) === 'on');
+    // The same hub started again without HS_REMOTE_SERVICE_URL: its helper needs no service to run.
+    const after = rig({ service: null });
+    after.world.disk = before.world.disk;
+    await after.controller.resume();
+    await until(async () => after.world.process.link === 'connected');
+    expect(after.world.doorOpen).toBe(true);
+    expect((await after.controller.facts()).linked?.access.state).toBe('on');
+  });
+
+  it('stop and remove stops the helper and removes it and its secret before unlinking', async () => {
+    const { controller, state, world } = await linkedRig();
+    await controller.turnOn();
+    await until(async () => await stateOf(controller) === 'on');
+    world.did.length = 0;
+    const order: string[] = [];
+    const unlinkedAt = () => { order.push(...world.did, 'unlink'); };
+    const realUnlink = state.unlink;
+    Object.defineProperty(state, 'unlink', { get: () => { unlinkedAt(); return realUnlink; } });
+    expect(await controller.remove()).toEqual({ ok: true });
+    expect(order).toEqual(['helper.stop', 'door.close', 'helper.stop', 'door.close', 'removeAll', 'unlink']);
+    expect(world.disk).toEqual({ helper: 'absent', secret: null });
+    expect(await fs.readFile(FILE(), 'utf8')).not.toContain(HUB_KEY);
+    expect((await controller.facts()).linked).toBeNull();
+  });
+
+  it('stop and remove with the service out of reach leaves nothing running, and the link to try again with', async () => {
+    const { controller, state, world } = await linkedRig();
+    await controller.turnOn();
+    await until(async () => await stateOf(controller) === 'on');
+    state.unlink = UNREACHABLE;
+    expect(await controller.remove()).toEqual({ ok: false, refusal: 'serviceUnreachable' });
+    expect(world.process.running).toBe(false);
+    expect(world.doorOpen).toBe(false);
+    expect(world.disk.secret).toBeNull();
+    expect(await stateOf(controller)).toBe('off');
+    expect((await readRemoteAccess()).linked?.hubKey).toBe(HUB_KEY);
+  });
+
+  it('turns itself off when told the password or the network rule changed', async () => {
+    const { controller, world } = await linkedRig();
+    await controller.turnOn();
+    await until(async () => await stateOf(controller) === 'on');
+    world.block = 'shortPassword';
+    await controller.recheck();
+    expect((await controller.facts()).linked?.access).toMatchObject({ state: 'off', stopped: 'password' });
+    expect(world.process.running).toBe(false);
+    expect((await readRemoteAccess()).linked?.hubKey).toBe(HUB_KEY);
+  });
+
+  it('turns itself off when the service says the subscription ended', async () => {
+    const { controller, state, world, pass } = await linkedRig();
+    await controller.turnOn();
+    await until(async () => await stateOf(controller) === 'on');
+    state.standing = { ok: true, subscribed: false, address: 'https://smith.example', next: 'subscribe', setUp: false, website: null };
+    await pass(11);
+    expect((await controller.facts()).linked).toMatchObject({ step: 'subscribe', access: { state: 'off', stopped: 'subscription' } });
+    expect(world.process.running).toBe(false);
+    expect(world.doorOpen).toBe(false);
+  });
+
+  it('stops the helper and forgets its secret when the hub was unlinked on the website', async () => {
+    const { controller, state, world, pass } = await linkedRig();
+    await controller.turnOn();
+    await until(async () => await stateOf(controller) === 'on');
+    state.standing = NOT_KNOWN;
+    await pass(11);
+    expect(await controller.facts()).toMatchObject({ ended: 'unlinkedElsewhere', linked: null });
+    expect(world.process.running).toBe(false);
+    expect(world.doorOpen).toBe(false);
+    expect(world.disk.secret).toBeNull();
   });
 });

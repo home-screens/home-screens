@@ -1,0 +1,864 @@
+import { describe, it, expect, beforeEach, vi } from 'vitest';
+import { readRemoteAccess, updateAccess, type AccessState, type RemoteAccessFile } from '../remote-access-data';
+import { createRemoteLine, type RemoteLineHooks } from '../remote-access-line';
+import type { RemoteHelper } from '../remote-helper-release';
+import type { RemoteService, ServiceFailure } from '../remote-service';
+import { handClock, madeUpLine } from './helpers/remote-access-rig';
+
+/**
+ * The hub's file kept in memory, so the steps run to their next wait
+ * without the test having to guess how long the disk takes. The file itself
+ * has its own tests.
+ */
+const kept = vi.hoisted(() => ({ file: null as unknown, fullDisk: false }));
+vi.mock('../remote-access-data', async (original) => {
+  const real = await original<typeof import('../remote-access-data')>();
+  const file = () => kept.file as RemoteAccessFile;
+  return {
+    ...real,
+    readRemoteAccess: async () => structuredClone(file()),
+    updateAccess: async (hubKey: string, change: (before: AccessState) => AccessState) => {
+      if (kept.fullDisk) throw new Error('ENOSPC: no space left on device');
+      if (file().linked?.hubKey !== hubKey) return null;
+      file().access = change(file().access ?? real.ACCESS_OFF);
+      return file().access;
+    },
+  };
+});
+
+const HUB_KEY = `hsk_${'k'.repeat(40)}`;
+const SECRET = `eyJ${'s'.repeat(60)}`;
+const ADDRESS = 'https://smith.example';
+const UNREACHABLE: ServiceFailure = { ok: false, reason: 'unreachable' };
+const refused = (status: number, code: string): ServiceFailure => ({ ok: false, reason: 'refused', status, code });
+const STANDING = { ok: true, subscribed: true, address: ADDRESS, next: null, setUp: true, website: null } as const;
+const PROVIDED: RemoteHelper = { kind: 'provided', path: '/usr/local/bin/helper' };
+
+type World = ReturnType<typeof madeUpLine>['world'];
+
+/** A linked hub, a made-up service and made-up parts. `world` may be handed on to stand for the same hub after a restart. */
+function rig(over: { helper?: RemoteHelper | null; world?: World } = {}) {
+  const clock = handClock();
+  const made = madeUpLine({ helper: over.helper });
+  if (over.world) {
+    // The same storage, a new process: what was running is not.
+    made.world.disk = over.world.disk;
+  }
+  const service = {
+    setUp: [{ ok: true, address: ADDRESS, secret: SECRET }] as Array<Awaited<ReturnType<RemoteService['setUp']>>>,
+    rotate: [{ ok: true, secret: `${SECRET}2` }] as Array<Awaited<ReturnType<RemoteService['rotate']>>>,
+    /** What the service says when asked where this hub stands. */
+    standing: UNREACHABLE as Awaited<ReturnType<RemoteService['hubStanding']>>,
+    asked: [] as string[],
+  };
+  const next = <T,>(list: T[]): T => (list.length > 1 ? list.shift()! : list[0]);
+  const hooks = { unlinked: [] as string[], asks: 0 };
+  const lineHooks: RemoteLineHooks = {
+    async unlinkedElsewhere(hubKey) { hooks.unlinked.push(hubKey); },
+    askService() { hooks.asks += 1; },
+  };
+  const line = createRemoteLine({
+    ...made.line,
+    now: clock.now,
+    later: clock.later,
+    service: {
+      startLink: async () => UNREACHABLE,
+      pollLink: async () => UNREACHABLE,
+      async hubStanding() { service.asked.push('standing'); return service.standing; },
+      unlink: async () => ({ ok: true }),
+      async setUp() { service.asked.push('setUp'); return next(service.setUp); },
+      async rotate() { service.asked.push('rotate'); return next(service.rotate); },
+    },
+  }, lineHooks);
+  const access = async () => (await readRemoteAccess()).access;
+  const facts = async () => line.facts(await access());
+  return { line, world: made.world, service, hooks, clock, access, facts };
+}
+
+async function turnedOn(over: Parameters<typeof rig>[0] = {}) {
+  const made = rig(over);
+  expect(await made.line.turnOn(HUB_KEY, ADDRESS)).toEqual({ ok: true });
+  await made.clock.pass(1);
+  expect((await made.facts()).state).toBe('on');
+  made.world.did.length = 0;
+  return made;
+}
+
+beforeEach(() => {
+  kept.fullDisk = false;
+  kept.file = { linking: null, linked: { hubKey: HUB_KEY, label: 'Kitchen', linkedAt: 1 }, ended: null, access: null } satisfies RemoteAccessFile;
+});
+
+describe('turning remote access on', () => {
+  it('works through every step in order and ends on', async () => {
+    const { line, world, service, clock, facts, access } = rig();
+    expect(await line.turnOn(HUB_KEY, ADDRESS)).toEqual({ ok: true });
+    await clock.pass(1);
+    expect(service.asked).toEqual(['setUp']);
+    expect(world.did).toEqual(['saveSecret', 'check', 'fetch', 'check', 'door.open', 'helper.start']);
+    expect(world.knocks).toEqual([ADDRESS]);
+    expect(await facts()).toMatchObject({ state: 'on', step: null, problem: null, link: 'connected', everOn: true });
+    expect(await access()).toEqual({ wanted: true, stopped: null, failed: null, proved: true, address: ADDRESS });
+    expect(world.notes).toEqual(['on']);
+  });
+
+  it('never says the secret in what the page is told, and keeps it out of the hub\'s own file', async () => {
+    const { facts } = await turnedOn();
+    expect(JSON.stringify(await facts())).not.toContain('eyJ');
+    expect(JSON.stringify(kept.file)).not.toContain('eyJ');
+  });
+
+  it('shows each step while it is the one being worked on', async () => {
+    const { line, world, clock, facts } = rig();
+    world.onStart = 'nothing';
+    world.addressWorks = false;
+    await line.turnOn(HUB_KEY, ADDRESS);
+    await clock.pass(1);
+    expect(await facts()).toMatchObject({ state: 'settingUp', step: 'start' });
+    world.process.link = 'connected';
+    await clock.pass(1);
+    expect(await facts()).toMatchObject({ state: 'settingUp', step: 'try' });
+    world.addressWorks = true;
+    await clock.pass(5);
+    expect(await facts()).toMatchObject({ state: 'on', step: null });
+  });
+
+  it('neither fetches nor checks a helper that came with the install', async () => {
+    const { world, service } = await (async () => {
+      const made = rig({ helper: PROVIDED });
+      await made.line.turnOn(HUB_KEY, ADDRESS);
+      await made.clock.pass(1);
+      expect((await made.facts()).state).toBe('on');
+      return made;
+    })();
+    expect(service.asked).toEqual(['setUp']);
+    expect(world.did).toEqual(['saveSecret', 'door.open', 'helper.start']);
+  });
+
+  it('does not fetch a helper that is already there and real', async () => {
+    const made = rig();
+    made.world.disk.helper = 'real';
+    await made.line.turnOn(HUB_KEY, ADDRESS);
+    await made.clock.pass(1);
+    expect(made.world.did).not.toContain('fetch');
+    expect((await made.facts()).state).toBe('on');
+  });
+
+  it('fetches again when the helper on the hub is not the real one', async () => {
+    const made = rig();
+    made.world.disk.helper = 'notReal';
+    await made.line.turnOn(HUB_KEY, ADDRESS);
+    await made.clock.pass(1);
+    expect(made.world.did.slice(0, 4)).toEqual(['saveSecret', 'check', 'fetch', 'check']);
+    expect((await made.facts()).state).toBe('on');
+  });
+
+  it('asks for a new secret when the service made the line and the answer was lost', async () => {
+    const { line, world, service, clock, facts } = rig();
+    service.setUp = [refused(409, 'hub.alreadySetUp')];
+    await line.turnOn(HUB_KEY, ADDRESS);
+    await clock.pass(1);
+    expect(service.asked).toEqual(['setUp', 'rotate']);
+    expect(world.disk.secret).toBe(`${SECRET}2`);
+    expect((await facts()).state).toBe('on');
+  });
+
+  it('makes the line afresh when it was closed between the two asks', async () => {
+    const { line, service, clock, facts } = rig();
+    service.setUp = [refused(409, 'hub.alreadySetUp'), { ok: true, address: ADDRESS, secret: SECRET }];
+    service.rotate = [refused(409, 'hub.notSetUp')];
+    await line.turnOn(HUB_KEY, ADDRESS);
+    await clock.pass(1);
+    expect(service.asked).toEqual(['setUp', 'rotate', 'setUp']);
+    expect((await facts()).state).toBe('on');
+  });
+
+  // The helper's words are a hint: some of what it prints repeats what a
+  // visitor asked for. The service is asked, and only its answer is acted on.
+  it.each([
+    ['says the line is gone', { ...STANDING, setUp: false }],
+    ['says the line is there, so the secret is an old one', STANDING],
+  ] as const)('replaces the secret, once, when the helper hints its line is gone and the service %s', async (_words, standing) => {
+    const { line, world, service, clock, facts } = rig();
+    world.disk.secret = 'stale-secret-from-before';
+    world.disk.helper = 'real';
+    world.onStart = 'lineGone';
+    world.lineGoneOnce = true;
+    service.standing = standing;
+    await line.turnOn(HUB_KEY, ADDRESS);
+    await clock.pass(1);
+    expect(world.did).toEqual(['check', 'check', 'door.open', 'helper.start', 'helper.stop', 'removeSecret', 'saveSecret', 'check', 'check', 'door.open', 'helper.start']);
+    expect(service.asked).toEqual(['standing', 'setUp']);
+    expect(world.disk.secret).toBe(SECRET);
+    expect((await facts()).state).toBe('on');
+  });
+
+  it('gives up, and says the address was closed, when the service says the line it just made is gone too', async () => {
+    const { line, world, service, clock, facts } = rig();
+    world.disk.secret = 'stale-secret-from-before';
+    world.onStart = 'lineGone';
+    service.standing = { ...STANDING, setUp: false };
+    await line.turnOn(HUB_KEY, ADDRESS);
+    await clock.pass(1);
+    expect(await facts()).toMatchObject({ state: 'off', stopped: 'closedByService' });
+    expect(world.process.running).toBe(false);
+    expect(world.doorOpen).toBe(false);
+  });
+
+  it('never closes the address on the helper\'s words alone: with the service out of reach it waits, then says it could not connect', async () => {
+    const { line, world, service, clock, facts } = rig();
+    world.disk.secret = 'a-secret-that-is-fine';
+    world.onStart = 'lineGone';
+    await line.turnOn(HUB_KEY, ADDRESS);
+    await clock.pass(60);
+    expect(await facts()).toMatchObject({ state: 'settingUp', step: 'start' });
+    expect(world.disk.secret).toBe('a-secret-that-is-fine');
+    await clock.pass(40);
+    expect(await facts()).toMatchObject({ state: 'failed', step: 'start', problem: 'notConnected' });
+    expect(world.disk.secret).toBe('a-secret-that-is-fine');
+    expect(service.asked).not.toContain('rotate');
+    expect(service.asked.filter((ask) => ask === 'standing').length).toBeGreaterThan(1);
+  });
+
+  it('unlinks when the service, asked about the hint, no longer knows this hub', async () => {
+    const { line, world, service, hooks, clock } = rig();
+    world.disk.secret = 'stale-secret-from-before';
+    world.onStart = 'lineGone';
+    service.standing = refused(401, 'hub.unknown');
+    await line.turnOn(HUB_KEY, ADDRESS);
+    await clock.pass(1);
+    expect(hooks.unlinked).toEqual([HUB_KEY]);
+  });
+
+  it('is a no-op the second time it is pressed', async () => {
+    const { line, world } = await turnedOn();
+    expect(await line.turnOn(HUB_KEY, ADDRESS)).toEqual({ ok: true });
+    expect(world.did).toEqual([]);
+  });
+
+  it('is refused while something is in the way, and on a computer with no helper', async () => {
+    const blocked = rig();
+    blocked.world.block = 'shortPassword';
+    expect(await blocked.line.turnOn(HUB_KEY, ADDRESS)).toEqual({ ok: false, refusal: 'blocked' });
+    expect(await blocked.access()).toBeNull();
+    const none = rig({ helper: null });
+    expect(await none.line.turnOn(HUB_KEY, ADDRESS)).toEqual({ ok: false, refusal: 'cannotRun' });
+    expect(none.service.asked).toEqual([]);
+  });
+});
+
+describe('a step that fails', () => {
+  /** Nothing is left running and the door is shut. */
+  function nothingRunning(world: World) {
+    expect(world.process.running).toBe(false);
+    expect(world.doorOpen).toBe(false);
+  }
+
+  it.each([
+    ['the service out of reach', UNREACHABLE, 'unreachable'],
+    ['the service asking for a rest', refused(429, 'request.tooMany'), 'tooMany'],
+    ['no address chosen', refused(409, 'address.needed'), 'noAddress'],
+    ['the service busy', refused(409, 'hub.busy'), 'unreachable'],
+  ] as const)('stops at set-up with %s', async (_name, answer, problem) => {
+    const { line, world, service, clock, facts } = rig();
+    service.setUp = [answer];
+    await line.turnOn(HUB_KEY, ADDRESS);
+    await clock.pass(1);
+    expect(await facts()).toMatchObject({ state: 'failed', step: 'setUp', problem });
+    expect(world.did).not.toContain('helper.start');
+    expect(world.disk.secret).toBeNull();
+    nothingRunning(world);
+  });
+
+  it.each(['download', 'notReal', 'storage'] as const)('stops at fetching when the helper %s', async (problem) => {
+    const { line, world, clock, facts } = rig();
+    world.fetch = { ok: false, problem };
+    await line.turnOn(HUB_KEY, ADDRESS);
+    await clock.pass(1);
+    expect(await facts()).toMatchObject({ state: 'failed', step: 'fetch', problem });
+    expect(world.did).not.toContain('helper.start');
+    nothingRunning(world);
+  });
+
+  it('stops at checking when the fetched helper is not the real one after all', async () => {
+    const { line, world, clock, facts } = rig();
+    // It arrives whole and is changed before it is looked at again.
+    const arrived = world.fetch;
+    Object.defineProperty(world, 'fetch', { get: () => { queueMicrotask(() => { world.disk.helper = 'notReal'; }); return arrived; } });
+    await line.turnOn(HUB_KEY, ADDRESS);
+    await clock.pass(1);
+    expect(await facts()).toMatchObject({ state: 'failed', step: 'check', problem: 'notReal' });
+    expect(world.did).not.toContain('helper.start');
+    nothingRunning(world);
+  });
+
+  it('stops at starting when the door cannot open, and never starts the helper', async () => {
+    const { line, world, clock, facts } = rig();
+    world.doorOpens = false;
+    await line.turnOn(HUB_KEY, ADDRESS);
+    await clock.pass(1);
+    expect(await facts()).toMatchObject({ state: 'failed', step: 'start', problem: 'doorTaken' });
+    expect(world.did).not.toContain('helper.start');
+    nothingRunning(world);
+  });
+
+  it('stops at starting when the helper will not run', async () => {
+    const { line, world, clock, facts } = rig();
+    world.onStart = 'wontRun';
+    await line.turnOn(HUB_KEY, ADDRESS);
+    await clock.pass(1);
+    expect(await facts()).toMatchObject({ state: 'failed', step: 'start', problem: 'wontRun' });
+    nothingRunning(world);
+  });
+
+  it('gives a helper that never connects a minute and a half, then stops it', async () => {
+    const { line, world, clock, facts } = rig();
+    world.onStart = 'nothing';
+    await line.turnOn(HUB_KEY, ADDRESS);
+    await clock.pass(80);
+    expect(await facts()).toMatchObject({ state: 'settingUp', step: 'start' });
+    await clock.pass(15);
+    expect(await facts()).toMatchObject({ state: 'failed', step: 'start', problem: 'notConnected' });
+    expect(world.did.slice(-2)).toEqual(['helper.stop', 'door.close']);
+    nothingRunning(world);
+  });
+
+  it('keeps trying the address for a few minutes, then stops everything', async () => {
+    const { line, world, clock, facts } = rig();
+    world.addressWorks = false;
+    await line.turnOn(HUB_KEY, ADDRESS);
+    await clock.pass(170);
+    expect(await facts()).toMatchObject({ state: 'settingUp', step: 'try' });
+    expect(world.knocks.length).toBeGreaterThan(30);
+    await clock.pass(20);
+    expect(await facts()).toMatchObject({ state: 'failed', step: 'try', problem: 'notAnswering' });
+    expect((await readRemoteAccess()).access?.proved).toBe(false);
+    nothingRunning(world);
+  });
+
+  it('carries on from where it stopped on "Try again", without asking for another secret', async () => {
+    const { line, world, service, clock, facts } = rig();
+    world.addressWorks = false;
+    await line.turnOn(HUB_KEY, ADDRESS);
+    await clock.pass(200);
+    expect((await facts()).state).toBe('failed');
+    world.addressWorks = true;
+    world.did.length = 0;
+    await line.turnOn(HUB_KEY, ADDRESS);
+    await clock.pass(1);
+    expect(service.asked).toEqual(['setUp']);
+    expect(world.did).toEqual(['check', 'check', 'door.open', 'helper.start']);
+    expect(await facts()).toMatchObject({ state: 'on', problem: null });
+  });
+
+  it('hands a hub the service no longer knows to the link, and starts nothing', async () => {
+    const { line, world, service, hooks, clock } = rig();
+    service.setUp = [refused(401, 'hub.notRecognised')];
+    await line.turnOn(HUB_KEY, ADDRESS);
+    await clock.pass(1);
+    expect(hooks.unlinked).toEqual([HUB_KEY]);
+    expect(world.did).not.toContain('helper.start');
+  });
+
+  it('turns off, and says why, when the service says the subscription is needed', async () => {
+    const { line, service, clock, facts } = rig();
+    service.setUp = [refused(402, 'subscription.needed')];
+    await line.turnOn(HUB_KEY, ADDRESS);
+    await clock.pass(1);
+    expect(await facts()).toMatchObject({ state: 'off', stopped: 'subscription' });
+  });
+});
+
+describe('a hub that restarts', () => {
+  it.each([
+    ['before the service was asked', { secret: null, helper: 'absent' }, ['setUp'], ['saveSecret', 'check', 'fetch', 'check', 'door.open', 'helper.start']],
+    ['with the secret kept and no helper yet', { secret: SECRET, helper: 'absent' }, [], ['check', 'fetch', 'check', 'door.open', 'helper.start']],
+    ['with the helper fetched', { secret: SECRET, helper: 'real' }, [], ['check', 'check', 'door.open', 'helper.start']],
+  ] as const)('picks turning on back up %s', async (_name, disk, asked, did) => {
+    await updateAccess(HUB_KEY, (access) => ({ ...access, wanted: true, address: ADDRESS }));
+    const { line, world, service, clock, facts, access } = rig();
+    world.disk = { ...disk };
+    await line.resume(HUB_KEY, await access());
+    await clock.pass(1);
+    expect(service.asked).toEqual(asked);
+    expect(world.did).toEqual(did);
+    expect(world.knocks).toEqual([ADDRESS]);
+    expect((await facts()).state).toBe('on');
+  });
+
+  it('comes back on by itself when it was on, without trying the address again', async () => {
+    const before = await turnedOn();
+    const { line, world, service, clock, facts, access } = rig({ world: before.world });
+    expect(await facts()).toMatchObject({ state: 'on', link: 'notConnected' });
+    await line.resume(HUB_KEY, await access());
+    await clock.pass(1);
+    expect(service.asked).toEqual([]);
+    expect(world.did).toEqual(['check', 'check', 'door.open', 'helper.start']);
+    expect(world.knocks).toEqual([]);
+    expect(await facts()).toMatchObject({ state: 'on', link: 'connected' });
+  });
+
+  it('waits as long as it takes for a hub that was on to connect again', async () => {
+    const before = await turnedOn();
+    const { line, world, clock, facts, access } = rig({ world: before.world });
+    world.onStart = 'nothing';
+    await line.resume(HUB_KEY, await access());
+    // For its first half minute it is only starting, which is nothing to warn anybody about.
+    await clock.pass(5);
+    expect(await facts()).toMatchObject({ state: 'on', link: 'reconnecting', starting: true });
+    await clock.pass(595);
+    expect(await facts()).toMatchObject({ state: 'on', link: 'reconnecting', starting: false, problem: null });
+    expect(world.process.running).toBe(true);
+    world.process.link = 'connected';
+    await clock.pass(1);
+    expect(await facts()).toMatchObject({ state: 'on', link: 'connected', starting: false });
+  });
+
+  it('is not started again by a page read that arrives while a step is failing or the hub is stopping itself', async () => {
+    // A page reading where things stand asks the hub to pick up anything left
+    // undone, holding what the file said a moment ago: wanted, nothing failed.
+    const failing = rig();
+    failing.service.setUp = [UNREACHABLE];
+    await failing.line.turnOn(HUB_KEY, ADDRESS);
+    const stale = { wanted: true, stopped: null, failed: null, proved: false, address: ADDRESS };
+    const reads = Array.from({ length: 5 }, () => failing.line.resume(HUB_KEY, stale));
+    await failing.clock.pass(1);
+    await Promise.all(reads);
+    await failing.line.resume(HUB_KEY, stale);
+    await failing.clock.pass(60);
+    expect(await failing.facts()).toMatchObject({ state: 'failed', step: 'setUp', problem: 'unreachable' });
+    expect(failing.service.asked).toEqual(['setUp']);
+    expect(failing.world.process.running).toBe(false);
+
+    const stopping = await turnedOn();
+    stopping.world.block = 'shortPassword';
+    const recheck = stopping.line.recheck();
+    const during = Array.from({ length: 5 }, () => stopping.line.resume(HUB_KEY, { ...stale, proved: true }));
+    await stopping.clock.pass(1);
+    await Promise.all([recheck, ...during]);
+    stopping.world.block = null;
+    await stopping.line.resume(HUB_KEY, { ...stale, proved: true });
+    await stopping.clock.pass(60);
+    expect(await stopping.facts()).toMatchObject({ state: 'off', stopped: 'password' });
+    expect(stopping.world.process.running).toBe(false);
+    expect(stopping.world.doorOpen).toBe(false);
+  });
+
+  it('stays off when it was off, and waits for "Try again" when a step had failed', async () => {
+    const off = rig();
+    await off.line.resume(HUB_KEY, await off.access());
+    await updateAccess(HUB_KEY, (access) => ({ ...access, wanted: true, failed: { step: 'fetch', problem: 'download' } }));
+    await off.line.resume(HUB_KEY, await off.access());
+    await off.clock.pass(60);
+    expect(off.world.did).toEqual([]);
+    expect(off.service.asked).toEqual([]);
+  });
+
+  it('turns itself off instead when the hub is no longer fit to be open', async () => {
+    const before = await turnedOn();
+    const { line, world, clock, facts, access } = rig({ world: before.world });
+    world.block = 'noPassword';
+    await line.resume(HUB_KEY, await access());
+    await clock.pass(1);
+    expect(world.did).not.toContain('helper.start');
+    expect(await facts()).toMatchObject({ state: 'off', stopped: 'password' });
+  });
+});
+
+describe('turning it off', () => {
+  it('stops the helper and shuts the door, and keeps the link, the helper and the secret', async () => {
+    const { line, world, facts, access } = await turnedOn();
+    await line.turnOff(HUB_KEY);
+    expect(world.did).toEqual(['helper.stop', 'door.close']);
+    expect(world.disk).toEqual({ helper: 'real', secret: SECRET });
+    expect(await facts()).toMatchObject({ state: 'off', stopped: null, everOn: true });
+    expect((await access())?.address).toBe(ADDRESS);
+    expect((await readRemoteAccess()).linked?.hubKey).toBe(HUB_KEY);
+    expect(world.notes).toEqual(['on', 'off']);
+  });
+
+  it('comes back on from the switch without the service or the address being asked again', async () => {
+    const { line, world, service, clock, facts } = await turnedOn();
+    await line.turnOff(HUB_KEY);
+    service.asked.length = 0;
+    world.knocks.length = 0;
+    await line.turnOn(HUB_KEY, null);
+    await clock.pass(1);
+    expect(service.asked).toEqual([]);
+    expect(world.knocks).toEqual([]);
+    expect(await facts()).toMatchObject({ state: 'on', link: 'connected' });
+  });
+
+  it('cancels turning on part way, and nothing starts afterwards', async () => {
+    const { line, world, clock, facts } = rig();
+    world.addressWorks = false;
+    await line.turnOn(HUB_KEY, ADDRESS);
+    await clock.pass(20);
+    expect((await facts()).step).toBe('try');
+    await line.turnOff(HUB_KEY);
+    world.did.length = 0;
+    const knocks = world.knocks.length;
+    await clock.pass(600);
+    expect(world.did).toEqual([]);
+    expect(world.knocks.length).toBe(knocks);
+    expect(world.process.running).toBe(false);
+    expect(world.doorOpen).toBe(false);
+    expect((await facts()).state).toBe('off');
+  });
+
+  it('removes the helper and its secret on stop and remove, after stopping it', async () => {
+    const { line, world } = await turnedOn();
+    await line.remove();
+    expect(world.did).toEqual(['helper.stop', 'door.close', 'removeAll']);
+    expect(world.disk).toEqual({ helper: 'absent', secret: null });
+  });
+});
+
+describe('turning itself off', () => {
+  it.each([
+    ['the password is removed', 'noPassword', 'password'],
+    ['the password is changed to a short one', 'shortPassword', 'password'],
+    ['the password is changed to a common one', 'commonPassword', 'password'],
+    ['"Only allow these networks" is switched on', 'onlyAllowedNetworks', 'networks'],
+  ] as const)('when %s', async (_name, block, stopped) => {
+    const { line, world, facts } = await turnedOn();
+    world.block = block;
+    await line.recheck();
+    expect(world.did).toEqual(['helper.stop', 'door.close']);
+    expect(await facts()).toMatchObject({ state: 'off', stopped, everOn: true });
+    expect(world.notes).toContain(stopped);
+    // Nothing unlinked, nothing thrown away.
+    expect((await readRemoteAccess()).linked?.hubKey).toBe(HUB_KEY);
+    expect(world.disk).toEqual({ helper: 'real', secret: SECRET });
+  });
+
+  it('notices by itself within seconds when nobody tells it', async () => {
+    const { world, clock, facts } = await turnedOn();
+    world.block = 'noPassword';
+    await clock.pass(16);
+    expect(await facts()).toMatchObject({ state: 'off', stopped: 'password' });
+    expect(world.process.running).toBe(false);
+  });
+
+  it('stays off once the reason has gone, until a grown-up turns it on', async () => {
+    const { line, world, clock, facts } = await turnedOn();
+    world.block = 'onlyAllowedNetworks';
+    await line.recheck();
+    world.block = null;
+    world.did.length = 0;
+    await clock.pass(120);
+    expect(world.did).toEqual([]);
+    expect(await facts()).toMatchObject({ state: 'off', stopped: 'networks' });
+    await line.turnOn(HUB_KEY, null);
+    await clock.pass(1);
+    expect(await facts()).toMatchObject({ state: 'on', stopped: null });
+  });
+
+  it('when the service says the subscription has ended', async () => {
+    const { line, world, facts } = await turnedOn();
+    await line.heard(HUB_KEY, { subscribed: false, setUp: true });
+    expect(world.did).toEqual(['helper.stop', 'door.close']);
+    expect(await facts()).toMatchObject({ state: 'off', stopped: 'subscription' });
+  });
+
+  it('when the service has closed the address, and forgets the secret that went with it', async () => {
+    const { line, world, facts } = await turnedOn();
+    await line.heard(HUB_KEY, { subscribed: true, setUp: false });
+    expect(world.did).toEqual(['helper.stop', 'door.close', 'removeSecret']);
+    expect(await facts()).toMatchObject({ state: 'off', stopped: 'closedByService', everOn: false });
+  });
+
+  it('when the helper hints its line is gone and the service, asked, says so', async () => {
+    const { line, world, hooks, clock, facts } = await turnedOn();
+    world.process.link = 'reconnecting';
+    world.process.lineGone = true;
+    await clock.pass(16);
+    // The words alone change nothing: the service is asked.
+    expect(await facts()).toMatchObject({ state: 'on', stopped: null });
+    expect(world.disk.secret).toBe(SECRET);
+    expect(hooks.asks).toBe(1);
+    await line.heard(HUB_KEY, { subscribed: true, setUp: true });
+    expect((await facts()).state).toBe('on');
+    await line.heard(HUB_KEY, { subscribed: true, setUp: false });
+    expect(await facts()).toMatchObject({ state: 'off', stopped: 'closedByService' });
+    expect(world.disk.secret).toBeNull();
+  });
+
+  it('the moment the helper is stopped for where it was told to send visitors, and stays off', async () => {
+    const { line, world, clock, facts, access } = await turnedOn();
+    world.process.problem = 'badRouting';
+    world.process.running = false;
+    world.process.link = 'notConnected';
+    world.unsafe.forEach((tell) => tell());
+    // No look has come round: the door is closed now.
+    await clock.settle();
+    expect(world.doorOpen).toBe(false);
+    expect(world.did).toEqual(['helper.stop', 'door.close']);
+    expect(await facts()).toMatchObject({ state: 'off', stopped: 'badRouting', everOn: false });
+    expect(world.notes).toContain('badRouting');
+    // Nothing starts it again but a grown-up.
+    world.did.length = 0;
+    await line.resume(HUB_KEY, await access());
+    await clock.pass(120);
+    expect(world.did).toEqual([]);
+    expect((await facts()).state).toBe('off');
+  });
+
+  it('at the next look, should the helper\'s own word about its routing have been missed', async () => {
+    const { world, clock, facts } = await turnedOn();
+    world.process.problem = 'badRouting';
+    await clock.pass(16);
+    expect(await facts()).toMatchObject({ state: 'off', stopped: 'badRouting' });
+    expect(world.doorOpen).toBe(false);
+  });
+
+  it('does not take the service having no line yet, while turning on, for the address being closed', async () => {
+    const { line, world, clock, facts } = rig();
+    world.addressWorks = false;
+    await line.turnOn(HUB_KEY, ADDRESS);
+    await clock.pass(10);
+    await line.heard(HUB_KEY, { subscribed: true, setUp: false });
+    expect(await facts()).toMatchObject({ state: 'settingUp', step: 'try' });
+  });
+
+  it('asks the service where the hub stands about once a minute while on', async () => {
+    const { hooks, clock } = await turnedOn();
+    await clock.pass(125);
+    expect(hooks.asks).toBe(2);
+  });
+
+  it('stops for "Try again" when the helper on the hub stops being the real one', async () => {
+    const { world, clock, facts } = await turnedOn();
+    world.process.running = false;
+    world.process.link = 'notConnected';
+    world.process.problem = 'notReal';
+    await clock.pass(16);
+    expect(await facts()).toMatchObject({ state: 'failed', step: 'check', problem: 'notReal' });
+    expect(world.doorOpen).toBe(false);
+  });
+});
+
+describe('a helper told to send visitors somewhere other than the door', () => {
+  it('never gets past starting: the address is not tried, and remote access turns off saying why', async () => {
+    const { line, world, clock, facts, access } = rig();
+    world.onStart = 'badRouting';
+    await line.turnOn(HUB_KEY, ADDRESS);
+    await clock.pass(1);
+    expect(world.knocks).toEqual([]);
+    expect(await facts()).toMatchObject({ state: 'off', stopped: 'badRouting', everOn: false });
+    expect(await access()).toMatchObject({ wanted: false, proved: false });
+    expect(world.doorOpen).toBe(false);
+    expect(world.did.slice(-2)).toEqual(['helper.stop', 'door.close']);
+    expect(world.notes).toEqual(['badRouting']);
+  });
+});
+
+describe('a hub that has been open before and is held up', () => {
+  /** A hub that was on and has restarted onto a Home Screens that pins a helper it does not have yet. */
+  async function restartedWithoutHelper() {
+    const before = await turnedOn();
+    const after = rig({ world: before.world });
+    after.world.disk.helper = 'absent';
+    return after;
+  }
+
+  it('keeps trying the helper\'s download by itself, and shows the step while it does', async () => {
+    const { line, world, clock, facts, access } = await restartedWithoutHelper();
+    world.fetches = [{ ok: false, problem: 'download' }, { ok: false, problem: 'download' }];
+    await line.resume(HUB_KEY, await access());
+    await clock.pass(1);
+    expect(await facts()).toMatchObject({ state: 'settingUp', step: 'fetch', retrying: true, problem: null });
+    expect((await access())?.failed).toBeNull();
+    await clock.pass(5);
+    expect(world.did.filter((did) => did === 'fetch')).toHaveLength(2);
+    expect(await facts()).toMatchObject({ state: 'settingUp', step: 'fetch', retrying: true });
+    await clock.pass(15);
+    expect(world.did.filter((did) => did === 'fetch')).toHaveLength(3);
+    expect(await facts()).toMatchObject({ state: 'on', link: 'connected', retrying: false });
+  });
+
+  it('waits longer between tries the longer it goes on, up to five minutes', async () => {
+    const { line, world, clock, access } = await restartedWithoutHelper();
+    world.fetch = { ok: false, problem: 'download' };
+    await line.resume(HUB_KEY, await access());
+    const tries = () => world.did.filter((did) => did === 'fetch').length;
+    await clock.pass(1);
+    expect(tries()).toBe(1);
+    // 5, 15, 30, 60 and 120 seconds, then every 300.
+    await clock.pass(230);
+    expect(tries()).toBe(6);
+    await clock.pass(298);
+    expect(tries()).toBe(6);
+    await clock.pass(3);
+    expect(tries()).toBe(7);
+  });
+
+  it('still stops for good on a helper that is not the real one, or that cannot be kept', async () => {
+    for (const problem of ['notReal', 'storage'] as const) {
+      const { line, world, clock, facts, access } = await restartedWithoutHelper();
+      world.fetch = { ok: false, problem };
+      await line.resume(HUB_KEY, await access());
+      await clock.pass(600);
+      expect(await facts()).toMatchObject({ state: 'failed', step: 'fetch', problem });
+      expect(world.did.filter((did) => did === 'fetch')).toHaveLength(1);
+    }
+  });
+
+  it('keeps asking a service that is not answering for the secret it lost', async () => {
+    const before = await turnedOn();
+    const { line, world, service, clock, facts, access } = rig({ world: before.world });
+    world.disk.secret = null;
+    service.setUp = [UNREACHABLE, refused(429, 'rate.limited'), { ok: true, address: ADDRESS, secret: SECRET }];
+    await line.resume(HUB_KEY, await access());
+    await clock.pass(1);
+    expect(await facts()).toMatchObject({ state: 'settingUp', step: 'setUp', retrying: true });
+    await clock.pass(21);
+    expect(service.asked).toEqual(['setUp', 'setUp', 'setUp']);
+    expect(await facts()).toMatchObject({ state: 'on', link: 'connected' });
+  });
+
+  it('is not kept waiting the first time: a download that stops is "Try again" for a hub never yet open', async () => {
+    const { line, world, clock, facts } = rig();
+    world.fetch = { ok: false, problem: 'download' };
+    await line.turnOn(HUB_KEY, ADDRESS);
+    await clock.pass(600);
+    expect(await facts()).toMatchObject({ state: 'failed', step: 'fetch', problem: 'download', retrying: false });
+    expect(world.did.filter((did) => did === 'fetch')).toHaveLength(1);
+  });
+
+  it('is on its way, not in trouble, from the moment it is turned on', async () => {
+    const { line, clock, facts } = await turnedOn();
+    await line.turnOff(HUB_KEY);
+    await clock.pass(600);
+    await line.turnOn(HUB_KEY, ADDRESS);
+    // Before any step has run: the helper is not started yet, and that is no problem to report.
+    expect(await facts()).toMatchObject({ state: 'on', link: 'notConnected', starting: true });
+  });
+});
+
+describe('a turn-on that is cancelled', () => {
+  it('asks the service for nothing once it is cancelled', async () => {
+    const { line, world, service, clock } = rig();
+    let found!: () => void;
+    world.secretHold = new Promise<void>((resolve) => { found = resolve; });
+    await line.turnOn(HUB_KEY, ADDRESS);
+    await clock.settle();
+    // Cancelled while the hub was still looking at its own storage.
+    await line.turnOff(HUB_KEY);
+    found();
+    await clock.pass(5);
+    expect(service.asked).toEqual([]);
+  });
+
+  it('does not go on to ask for a new secret, which would retire the one a later turn-on has just kept', async () => {
+    const { line, world, service, clock, facts } = rig();
+    let answerFirst!: (answer: ServiceFailure) => void;
+    const first = new Promise<ServiceFailure>((resolve) => { answerFirst = resolve; });
+    service.setUp = [first as never, { ok: true, address: ADDRESS, secret: SECRET }];
+    await line.turnOn(HUB_KEY, ADDRESS);
+    await clock.settle();
+    expect(service.asked).toEqual(['setUp']);
+    await line.turnOff(HUB_KEY);
+    await line.turnOn(HUB_KEY, ADDRESS);
+    await clock.pass(1);
+    expect((await facts()).state).toBe('on');
+    // The first ask is answered late: the service made the line for the second one meanwhile.
+    answerFirst(refused(409, 'hub.alreadySetUp'));
+    await clock.pass(1);
+    expect(service.asked).toEqual(['setUp', 'setUp']);
+    expect(world.disk.secret).toBe(SECRET);
+    expect((await facts()).state).toBe('on');
+  });
+
+  it('ends its download', async () => {
+    const { line, world, clock } = rig();
+    let arrive!: () => void;
+    const arriving = new Promise<void>((resolve) => { arrive = resolve; });
+    const bring = world.fetchStops;
+    world.fetches = [arriving.then(() => ({ ok: false, problem: 'download' })) as never];
+    await line.turnOn(HUB_KEY, ADDRESS);
+    await clock.settle();
+    expect(bring).toHaveLength(1);
+    expect(bring[0].aborted).toBe(false);
+    await line.turnOff(HUB_KEY);
+    expect(bring[0].aborted).toBe(true);
+    arrive();
+    await clock.settle();
+  });
+});
+
+describe('the watch kept while remote access is wanted', () => {
+  it('stays one watch when a look is under way while remote access is turned off and on again', async () => {
+    const { line, world, hooks, clock } = await turnedOn();
+    let letGo!: () => void;
+    world.blockHolds = [new Promise<void>((resolve) => { letGo = resolve; })];
+    const looking = clock.pass(15);
+    await clock.settle();
+    // The look is waiting to hear what is in the way.
+    await line.turnOff(HUB_KEY);
+    await line.turnOn(HUB_KEY, ADDRESS);
+    letGo();
+    await looking;
+    await clock.settle();
+    expect(clock.waiting()).toBe(1);
+    // One ask of the service a minute, not two.
+    hooks.asks = 0;
+    await clock.pass(120);
+    expect(hooks.asks).toBe(2);
+    expect(clock.waiting()).toBe(1);
+  });
+});
+
+describe('a hub whose storage is full', () => {
+  it('still stops everything, says the step failed, and does not start again on every page read', async () => {
+    const { line, world, clock, facts, access } = rig();
+    world.doorOpens = false;
+    await line.turnOn(HUB_KEY, ADDRESS);
+    kept.fullDisk = true;
+    await clock.pass(1);
+    // The file could not be told, and still says wanted with nothing failed.
+    expect(await access()).toMatchObject({ wanted: true, failed: null });
+    expect((await facts()).state).toBe('failed');
+    expect(world.process.running).toBe(false);
+    expect(world.doorOpen).toBe(false);
+    world.did.length = 0;
+    for (let read = 0; read < 3; read++) {
+      await line.resume(HUB_KEY, await access());
+      await clock.pass(1);
+    }
+    expect(world.did).toEqual([]);
+    expect((await facts()).state).toBe('failed');
+
+    // With room again, "Try again" works.
+    kept.fullDisk = false;
+    world.doorOpens = true;
+    expect(await line.turnOn(HUB_KEY, ADDRESS)).toEqual({ ok: true });
+    await clock.pass(1);
+    expect((await facts()).state).toBe('on');
+  });
+
+  it('still closes the address when the hub can no longer be fit to be open, and says why', async () => {
+    const { line, world, clock, facts, access } = await turnedOn();
+    kept.fullDisk = true;
+    world.block = 'noPassword';
+    await line.recheck();
+    expect(world.process.running).toBe(false);
+    expect(world.doorOpen).toBe(false);
+    expect(await facts()).toMatchObject({ state: 'off', stopped: 'password' });
+    world.did.length = 0;
+    world.block = null;
+    await line.resume(HUB_KEY, await access());
+    await clock.pass(1);
+    expect(world.did).toEqual([]);
+  });
+});
+
+describe('stopping everything', () => {
+  it('shuts the door even when stopping the helper goes wrong', async () => {
+    const { line, world } = await turnedOn();
+    world.stopThrows = true;
+    await expect(line.turnOff(HUB_KEY)).rejects.toThrow('would not stop');
+    expect(world.doorOpen).toBe(false);
+    expect(world.did).toEqual(['helper.stop', 'door.close']);
+  });
+});

@@ -45,13 +45,88 @@ export interface HubLink {
  */
 export type LinkEnding = 'expired' | 'refused' | 'unlinkedElsewhere';
 
+/** Why remote access turned itself off. A grown-up turns it back on once the reason is gone. */
+export type AccessStop =
+  /** The password was removed, or changed to one that is not fit for outside. */
+  | 'password'
+  /** "Only allow these networks" was switched on. */
+  | 'networks'
+  /** The subscription ended. */
+  | 'subscription'
+  /** The service closed the address (from the website, or because it had to). */
+  | 'closedByService'
+  /** The helper was told to send visitors somewhere other than this hub's door for outside. */
+  | 'badRouting';
+
+/** The steps of turning on, in order. Each is a state the page shows. */
+export type TurnOnStep = 'setUp' | 'fetch' | 'check' | 'start' | 'try';
+
+export type TurnOnProblem =
+  /** The service could not be asked. */
+  | 'unreachable'
+  /** The service is turning this hub away for asking too often. */
+  | 'tooMany'
+  /** The family has no address yet. */
+  | 'noAddress'
+  /** The helper's download stopped part way. */
+  | 'download'
+  /** The helper that arrived, or the one on the hub, is not the real one. It was deleted. */
+  | 'notReal'
+  /** The hub could not keep a file it needs. */
+  | 'storage'
+  /** Something else on this computer has the door's port. */
+  | 'doorTaken'
+  /** The helper will not start on this computer. */
+  | 'wontRun'
+  /** The helper started and never connected. */
+  | 'notConnected'
+  /** The address did not lead back to this hub. */
+  | 'notAnswering';
+
+/** Whether a linked hub's address is meant to be open, and how the last try at opening it went. */
+export interface AccessState {
+  /** A grown-up turned remote access on and has not turned it off. */
+  wanted: boolean;
+  /** Why the hub turned it off by itself, until it is turned on again. */
+  stopped: AccessStop | null;
+  /** The step turning on stopped at, until "Try again". */
+  failed: { step: TurnOnStep; problem: TurnOnProblem } | null;
+  /** The address has been seen to lead back to this hub at least once. */
+  proved: boolean;
+  /** The family's address as the service last gave it. */
+  address: string | null;
+}
+
+export const ACCESS_OFF: AccessState = { wanted: false, stopped: null, failed: null, proved: false, address: null };
+
 export interface RemoteAccessFile {
   linking: PendingLink | null;
   linked: HubLink | null;
   ended: LinkEnding | null;
+  /** Absent on a hub where remote access was never turned on. */
+  access: AccessState | null;
 }
 
-const EMPTY: RemoteAccessFile = { linking: null, linked: null, ended: null };
+const EMPTY: RemoteAccessFile = { linking: null, linked: null, ended: null, access: null };
+
+const STOPS: readonly AccessStop[] = ['password', 'networks', 'subscription', 'closedByService', 'badRouting'];
+const STEPS: readonly TurnOnStep[] = ['setUp', 'fetch', 'check', 'start', 'try'];
+const PROBLEMS: readonly TurnOnProblem[] = ['unreachable', 'tooMany', 'noAddress', 'download', 'notReal', 'storage', 'doorTaken', 'wontRun', 'notConnected', 'notAnswering'];
+
+function cleanAccess(raw: unknown): AccessState | null {
+  if (!raw || typeof raw !== 'object') return null;
+  const access = raw as { wanted?: unknown; stopped?: unknown; failed?: { step?: unknown; problem?: unknown } | null; proved?: unknown; address?: unknown };
+  const failed = access.failed && STEPS.includes(access.failed.step as TurnOnStep) && PROBLEMS.includes(access.failed.problem as TurnOnProblem)
+    ? { step: access.failed.step as TurnOnStep, problem: access.failed.problem as TurnOnProblem }
+    : null;
+  return {
+    wanted: access.wanted === true,
+    stopped: STOPS.includes(access.stopped as AccessStop) ? (access.stopped as AccessStop) : null,
+    failed,
+    proved: access.proved === true,
+    address: isText(access.address) ? access.address : null,
+  };
+}
 
 const store = createJsonStore<RemoteAccessFile>({
   path: 'data/remote-access.json',
@@ -73,7 +148,7 @@ function isTime(value: unknown): value is number {
 /** What the file says, with anything that is not the shape above read as absent. */
 function clean(raw: unknown): RemoteAccessFile {
   if (!raw || typeof raw !== 'object') return EMPTY;
-  const file = raw as { linking?: Partial<PendingLink> | null; linked?: Partial<HubLink> | null; ended?: unknown };
+  const file = raw as { linking?: Partial<PendingLink> | null; linked?: Partial<HubLink> | null; ended?: unknown; access?: unknown };
   const linking = file.linking && isText(file.linking.deviceCode) && isText(file.linking.userCode)
     && isText(file.linking.linkUrl) && isTime(file.linking.startedAt) && isTime(file.linking.expiresAt)
     ? {
@@ -93,7 +168,8 @@ function clean(raw: unknown): RemoteAccessFile {
       }
     : null;
   const ended = file.ended === 'expired' || file.ended === 'refused' || file.ended === 'unlinkedElsewhere' ? file.ended : null;
-  return { linking, linked, ended };
+  // Only a linked hub has an address to open.
+  return { linking, linked, ended, access: linked ? cleanAccess(file.access) : null };
 }
 
 export async function readRemoteAccess(): Promise<RemoteAccessFile> {
@@ -110,7 +186,7 @@ export async function savePendingLink(linking: PendingLink): Promise<void> {
  * file held, since the service hands it over once and never again.
  */
 export async function saveHubLink(linked: HubLink): Promise<void> {
-  await store.updateAtomic(() => ({ linking: null, linked, ended: null }));
+  await store.updateAtomic(() => ({ linking: null, linked, ended: null, access: null }));
 }
 
 /**
@@ -148,7 +224,23 @@ export async function forgetHubLink(hubKey: string, ended: LinkEnding | null): P
     const file = clean(before);
     if (file.linked?.hubKey !== hubKey) return before;
     was = true;
-    return { ...file, linked: null, ended };
+    return { ...file, linked: null, ended, access: null };
   });
   return was;
+}
+
+/**
+ * Changes whether the address is meant to be open, for the hub linked with
+ * this key. Answers what it is now, or null (and changes nothing) when that
+ * key is no longer the hub's.
+ */
+export async function updateAccess(hubKey: string, change: (before: AccessState) => AccessState): Promise<AccessState | null> {
+  let after: AccessState | null = null;
+  await store.updateAtomic((before) => {
+    const file = clean(before);
+    if (file.linked?.hubKey !== hubKey) return before;
+    after = change(file.access ?? ACCESS_OFF);
+    return { ...file, access: after };
+  });
+  return after;
 }

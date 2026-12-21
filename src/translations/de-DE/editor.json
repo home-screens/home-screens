@@ -11,7 +11,10 @@
       "blocked": "Der Fernzugriff lässt sich noch nicht einrichten. Auf dieser Seite steht, was zuerst zu tun ist.",
       "serviceUnreachable": "Der Fernzugriffsdienst war nicht erreichbar, es wurde also nichts geändert. Versuch es gleich noch einmal.",
       "tooMany": "Es wurden zu viele Codes angefordert. Warte ein paar Minuten und versuch es noch einmal.",
-      "alreadyLinked": "Dieses Home Screens ist bereits mit einem Konto verknüpft."
+      "alreadyLinked": "Dieses Home Screens ist bereits mit einem Konto verknüpft.",
+      "notLinked": "Dieses Home Screens ist noch mit keinem Konto verknüpft.",
+      "notReady": "Auf der Website ist zuerst noch etwas zu erledigen.",
+      "cannotRun": "Der Fernzugriff kann auf diesem Computer nicht laufen."
     }
   },
   "languageAndRegion": {
@@ -2653,7 +2656,12 @@
           "title": "Alle Geräte erscheinen unter derselben Adresse",
           "message": "Docker reicht jeden Besucher als {address} weiter, deshalb kann Home Screens die Geräte nicht auseinanderhalten. Eine Liste hier würde alle hereinlassen oder alle aussperren. Um diese Beschränkungen zu nutzen, lass den Container im eigenen Netzwerk des Computers laufen oder setze einen Proxy davor und trage ihn in HS_TRUSTED_PROXIES ein."
         },
-        "dockerCheck": "Prüfe, ob das wirklich die Adresse deines Geräts ist. Manche Docker-Installationen reichen jeden Besucher unter derselben Adresse weiter, und dann können diese Beschränkungen die Geräte nicht auseinanderhalten."
+        "dockerCheck": "Prüfe, ob das wirklich die Adresse deines Geräts ist. Manche Docker-Installationen reichen jeden Besucher unter derselben Adresse weiter, und dann können diese Beschränkungen die Geräte nicht auseinanderhalten.",
+        "remoteAccessConfirm": {
+          "title": "Fernzugriff ausschalten?",
+          "body": "„{switchName}“ und der Fernzugriff können nicht beide an sein. Wenn du das speicherst, wird die Adresse eurer Familie geschlossen, bis du den Fernzugriff wieder einschaltest. Deine Verknüpfung und dein Abo bleiben erhalten.",
+          "confirm": "Speichern und Adresse schließen"
+        }
       },
       "modal": {
         "setTitle": "Passwort festlegen",
@@ -2677,7 +2685,13 @@
           "other": "Deine Displays müssen nicht noch einmal hereingelassen werden."
         },
         "wallsOff": "Ein Display, das gerade ausgeschaltet ist, bittet darum, hereingelassen zu werden, sobald es wieder da ist.",
-        "wallsSeeList": "Liste ansehen"
+        "wallsSeeList": "Liste ansehen",
+        "remoteAccess": {
+          "short": "Der Fernzugriff braucht ein Passwort mit mindestens {min} Zeichen, und dieses ist kürzer. Zu Hause funktioniert es, aber wenn du es speicherst, wird die Adresse eurer Familie geschlossen, bis du ein längeres wählst und den Fernzugriff wieder einschaltest.",
+          "common": "Dieses Passwort benutzen sehr viele Leute, deshalb ist es für den Fernzugriff nicht sicher. Zu Hause funktioniert es, aber wenn du es speicherst, wird die Adresse eurer Familie geschlossen, bis du ein anderes wählst und den Fernzugriff wieder einschaltest.",
+          "remove": "Ohne Passwort kann der Fernzugriff nicht an sein. Wenn du es entfernst, wird die Adresse eurer Familie geschlossen, bis du ein neues Passwort festlegst und den Fernzugriff wieder einschaltest.",
+          "confirmRemove": "Entfernen und Adresse schließen"
+        }
       },
       "errors": {
         "passwordsDoNotMatch": "Passwörter stimmen nicht überein",
@@ -2709,12 +2723,14 @@
       "homeOnly": "Das Verknüpfen lässt sich nur zu Hause starten, im eigenen WLAN.",
       "actions": {
         "openSecurity": "Sicherheit öffnen",
-        "newCode": "Neuen Code erstellen"
+        "newCode": "Neuen Code erstellen",
+        "tryAgain": "Noch einmal versuchen"
       },
       "lead": {
         "off": {
           "title": "Der Fernzugriff ist aus",
-          "body": "Der Editor und die Familien-Fernbedienung lassen sich nur im WLAN zu Hause öffnen."
+          "body": "Der Editor und die Familien-Fernbedienung lassen sich nur im WLAN zu Hause öffnen.",
+          "paused": "Eure Adresse ist geschlossen, bis du sie wieder einschaltest. Sie gehört weiterhin euch."
         },
         "blocked": {
           "title": "Der Fernzugriff lässt sich noch nicht einrichten",
@@ -2740,6 +2756,31 @@
         "ended": {
           "title": "Der Fernzugriff wurde angehalten",
           "body": "Dein Abo ist abgelaufen."
+        },
+        "cannotRun": {
+          "title": "Der Fernzugriff kann auf diesem Computer nicht laufen",
+          "body": "Den Fernzugriffshelfer gibt es nicht für den Computer, auf dem Home Screens läuft. Hier gibt es also nichts einzurichten."
+        },
+        "settingUp": {
+          "title": "Fernzugriff wird eingerichtet…",
+          "body": "Das dauert etwa eine Minute. Du kannst diese Seite verlassen, es läuft weiter."
+        },
+        "failed": {
+          "title": "Der Fernzugriff ist noch nicht an",
+          "body": "Das Einrichten ist mittendrin stehen geblieben. Zu Hause hat sich nichts geändert, und du bist weiterhin verknüpft."
+        },
+        "on": {
+          "title": "Der Fernzugriff ist an",
+          "body": "Eure Familie kann den Editor und die Familien-Fernbedienung von überall öffnen, nach dem Anmelden.",
+          "notConnectedTitle": "Der Fernzugriff ist an, aber eure Adresse ist gerade nicht erreichbar"
+        },
+        "stopped": {
+          "password": "Home Screens hat eure Adresse geschlossen, weil das Passwort für draußen nicht mehr stark genug ist.",
+          "networks": "„{switchName}“ wurde eingeschaltet, und beides kann nicht zusammen an sein.",
+          "subscription": "Home Screens hat eure Adresse geschlossen, als das Abo abgelaufen ist.",
+          "closedByService": "Eure Adresse wurde über dein Konto auf der Website geschlossen.",
+          "badRouting": "Home Screens hat eure Adresse geschlossen, um euer Zuhause zu schützen.",
+          "sorted": "Home Screens hat eure Adresse vor einer Weile geschlossen. Was im Weg war, ist inzwischen in Ordnung gebracht."
         }
       },
       "notices": {
@@ -2778,6 +2819,67 @@
         "serviceUnreachable": {
           "title": "Der Fernzugriffsdienst ist nicht erreichbar",
           "body": "Home Screens konnte den Fernzugriffsdienst gerade nicht erreichen. Zu Hause funktioniert alles weiter. Fast immer liegt es am Internet zu Hause: Schau nach, ob andere Geräte im Haus online sind."
+        },
+        "notConnected": {
+          "title": "Eure Adresse ist gerade nicht verbunden",
+          "body": "Home Screens versucht es alle paar Sekunden wieder, und eure Adresse kommt von selbst zurück. Hier ist nichts zu tun. Zu Hause funktioniert alles weiter. Fast immer liegt es am Internet zu Hause: Schau nach, ob andere Geräte im Haus online sind."
+        },
+        "failed-unreachable": {
+          "title": "Der Fernzugriffsdienst konnte nicht gefragt werden",
+          "body": "Home Screens hat ihn nicht erreicht, um eure Adresse vorzubereiten. Prüfe, ob Home Screens online ist, und versuch es dann noch einmal."
+        },
+        "failed-tooMany": {
+          "title": "Zu viele Versuche hintereinander",
+          "body": "Nach so vielen Versuchen braucht der Fernzugriffsdienst eine Pause. Warte eine Stunde und versuch es dann noch einmal."
+        },
+        "failed-download": {
+          "title": "Der Fernzugriffshelfer konnte nicht geholt werden",
+          "body": "Der Download ist mittendrin abgebrochen. Prüfe, ob Home Screens online ist, und versuch es dann noch einmal."
+        },
+        "failed-notReal": {
+          "title": "Der Helfer, der ankam, ist nicht der echte",
+          "body": "Home Screens hat ihn weggeworfen, ohne ihn zu starten. Versuch es noch einmal. Wenn es immer wieder passiert, lass den Fernzugriff aus und sag uns Bescheid."
+        },
+        "failed-storage": {
+          "title": "Der Fernzugriffshelfer konnte nicht gespeichert werden",
+          "body": "Home Screens konnte eine Datei nicht speichern, die es braucht, wahrscheinlich weil der Speicher voll ist. Schaffe etwas Platz und versuch es dann noch einmal."
+        },
+        "failed-doorTaken": {
+          "title": "Ein anderes Programm ist im Weg",
+          "body": "Etwas anderes auf diesem Computer benutzt schon das, was der Fernzugriff braucht, um Besucher hereinzulassen. Ein Neustart des Computers behebt das meistens. Versuch es danach noch einmal."
+        },
+        "failed-wontRun": {
+          "title": "Der Fernzugriffshelfer startet nicht",
+          "body": "Er hat sich mehrmals hintereinander gleich nach dem Start wieder beendet. Versuch es noch einmal, und wenn es weiter passiert, starte Home Screens vorher neu."
+        },
+        "failed-notConnected": {
+          "title": "Der Fernzugriffshelfer konnte keine Verbindung aufbauen",
+          "body": "Er ist gestartet, kam aber nie zum Fernzugriffsdienst durch. Schau nach, ob andere Geräte im Haus online sind, und versuch es dann noch einmal. Manche Netzwerke, etwa in einer Schule oder am Arbeitsplatz, lassen ihn nicht durch."
+        },
+        "failed-notAnswering": {
+          "title": "Eure Adresse antwortet von außen noch nicht",
+          "body": "Home Screens hat es ein paar Minuten lang versucht. Eine neue Adresse braucht manchmal etwas, bis sie überall funktioniert. Warte ein paar Minuten und versuch es noch einmal."
+        },
+        "stopped-password": {
+          "title": "Der Fernzugriff hat sich selbst ausgeschaltet",
+          "body": "Das Passwort wurde geändert oder entfernt, und von außen ist es das einzige Schloss an der Tür. Eure Adresse, deine Verknüpfung und dein Abo bleiben erhalten. Schalte den Fernzugriff unten wieder ein."
+        },
+        "stopped-networks": {
+          "title": "„{switchName}“ hat den Fernzugriff ausgeschaltet",
+          "body": "Dieser Schalter ist jetzt wieder aus, du kannst den Fernzugriff also unten wieder einschalten. Eure Adresse und deine Verknüpfung sind noch da."
+        },
+        "stopped-subscription": {
+          "title": "Der Fernzugriff hat mit deinem Abo aufgehört",
+          "body": "Jetzt, wo du verlängert hast, kannst du den Fernzugriff unten wieder einschalten. Eure Adresse ist dieselbe wie vorher.",
+          "unknown": "Home Screens erreicht den Fernzugriffsdienst gerade nicht und weiß deshalb nicht, ob dein Abo wieder läuft. Es fragt von selbst noch einmal nach."
+        },
+        "stopped-closedByService": {
+          "title": "Eure Adresse wurde auf der Website geschlossen",
+          "body": "Sie wurde über dein Konto geschlossen, nicht von hier, und zu Hause hat sich nichts geändert. Schalte den Fernzugriff unten wieder ein, um sie wieder zu öffnen."
+        },
+        "stopped-badRouting": {
+          "title": "Der Fernzugriff wurde geschlossen, um euer Zuhause zu schützen",
+          "body": "Der Fernzugriffsdienst wollte Besucher woandershin schicken als zu der Tür, die dieses Home Screens für draußen hat. Deshalb hat Home Screens eure Adresse sofort geschlossen. Zu Hause hat sich nichts geändert. Sag uns bitte Bescheid, bevor du den Fernzugriff wieder einschaltest."
         }
       },
       "intro": {
@@ -2826,7 +2928,12 @@
       },
       "ready": {
         "title": "Die Adresse eurer Familie",
-        "notYet": "Diese Adresse lässt sich noch nicht öffnen. Im letzten Schritt richtet sich Home Screens hier selbst ein, und das kann diese Version noch nicht."
+        "notOpenYet": "Diese Adresse lässt sich noch nicht öffnen.",
+        "takes": {
+          "fetched": "Beim Einschalten holt Home Screens ein kleines Hilfsprogramm, etwa 40 MB. Das dauert ungefähr eine Minute.",
+          "provided": "Das Einschalten dauert ungefähr eine Minute."
+        },
+        "turnOn": "Fernzugriff einschalten"
       },
       "ended": {
         "title": "Zu Hause hat sich nichts geändert",
@@ -2838,11 +2945,71 @@
       },
       "remove": {
         "title": "Anhalten und entfernen",
-        "body": "Nimmt den Fernzugriff von diesem Home Screens und trennt es von deinem Konto. Dein Konto, dein Abo und deine Adresse bleiben unberührt, du kannst also hier oder auf einem neuen Home Screens wieder verknüpfen.",
+        "body": "Nimmt den Fernzugriff von diesem Home Screens.",
         "button": "Anhalten und entfernen…",
         "removing": "Wird entfernt…",
         "confirmTitle": "Fernzugriff von diesem Home Screens entfernen?",
-        "confirmBody": "Dieses Home Screens wird von deinem Konto getrennt. Zu Hause ändert sich nichts, und nichts, was eure Familie in Home Screens aufbewahrt, wird angefasst. Dein Abo wird nicht gekündigt: Um nicht mehr zu zahlen, geh auf der Website zu deinem Konto."
+        "confirmBody": "Zu Hause ändert sich nichts, und nichts, was eure Familie in Home Screens aufbewahrt, wird angefasst.",
+        "does": {
+          "fetched": "Dabei wird eure Adresse geschlossen, der Fernzugriffshelfer entfernt und dieses Home Screens von deinem Konto getrennt.",
+          "provided": "Dabei wird eure Adresse geschlossen, der Fernzugriffshelfer angehalten und dieses Home Screens von deinem Konto getrennt."
+        },
+        "keeps": "Dein Konto, dein Abo und deine Adresse bleiben unberührt, du kannst also hier oder auf einem neuen Home Screens wieder verknüpfen.",
+        "confirmDoes": {
+          "fetched": "Eure Adresse wird sofort geschlossen, der Fernzugriffshelfer wird entfernt und dieses Home Screens von deinem Konto getrennt.",
+          "provided": "Eure Adresse wird sofort geschlossen, der Fernzugriffshelfer wird angehalten und dieses Home Screens von deinem Konto getrennt."
+        },
+        "confirmSubscription": "Dein Abo wird nicht gekündigt. Um nicht mehr zu zahlen, geh auf der Website zu deinem Konto."
+      },
+      "steps": {
+        "title": "Einrichtung",
+        "setUp": {
+          "name": "Eure Adresse wird vorbereitet",
+          "done": "Eure Adresse ist bereit"
+        },
+        "fetch": {
+          "name": "Der Fernzugriffshelfer wird geholt",
+          "done": "Fernzugriffshelfer geholt",
+          "detail": "Ein kleines Programm, das die Leitung zu eurer Adresse offen hält. Etwa 40 MB."
+        },
+        "check": {
+          "name": "Es wird geprüft, ob er der echte ist",
+          "done": "Geprüft: Er ist der echte"
+        },
+        "start": {
+          "name": "Der Fernzugriffshelfer wird gestartet",
+          "done": "Fernzugriffshelfer gestartet"
+        },
+        "try": {
+          "name": "Eure Adresse wird von außen ausprobiert",
+          "done": "Eure Adresse antwortet von außen",
+          "detail": "Eine neue Adresse braucht manchmal ein, zwei Minuten, bis sie funktioniert."
+        },
+        "retrying": "Das hat gerade nicht geklappt. Home Screens versucht es von selbst weiter, du musst hier nichts tun."
+      },
+      "address": {
+        "open": "Öffnen",
+        "remoteLabel": "Familien-Fernbedienung:",
+        "sameEverywhere": "Dieselbe Adresse funktioniert zu Hause und unterwegs. Sie ist also die, die ihr auf dem Handy speichert.",
+        "copy": "Kopieren"
+      },
+      "rows": {
+        "rightNowLabel": "Im Moment",
+        "connected": "Verbunden seit {when}",
+        "tryingAgain": "Neuer Versuch… zuletzt verbunden {when}",
+        "connecting": "Verbindung wird aufgebaut…",
+        "lastOpenedLabel": "Zuletzt von außen geöffnet",
+        "notOpenedYet": "Nicht mehr, seit Home Screens zuletzt gestartet ist",
+        "subscriptionLabel": "Abo",
+        "subscriptionActive": "Aktiv",
+        "manage": "Auf der Website verwalten",
+        "subscriptionUnknown": "Lässt sich gerade nicht prüfen"
+      },
+      "switch": {
+        "label": "Fernzugriff",
+        "on": "Schalte ihn aus, um eure Adresse eine Weile zu schließen, etwa für Ferien zu Hause oder während du etwas nachprüfst. Eure Adresse bleibt erhalten, und zu Hause ändert sich nichts.",
+        "off": "{address} öffnet sich ein paar Sekunden nach dem Einschalten wieder. Das Ausschalten beendet dein Abo nicht.",
+        "blocked": "Dieser Schalter funktioniert wieder, sobald das Problem oben behoben ist."
       }
     },
     "shared": {

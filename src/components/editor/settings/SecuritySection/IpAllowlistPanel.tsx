@@ -14,6 +14,8 @@ import FieldHint from '@/components/ui/FieldHint';
 import Notice from '@/components/ui/Notice';
 import IconButton from '@/components/ui/IconButton';
 import { refusalSentence } from '@/lib/hub-request';
+import { useConfirmStore } from '@/stores/confirm-store';
+import { refreshRemoteAccessStatus } from '../useRemoteAccessStatus';
 
 const ENTRY_FAULT_KEY: Record<CidrFault, string> = {
   format: 'invalidCidr',
@@ -52,6 +54,7 @@ export default function IpAllowlistPanel({ initial }: IpAllowlistPanelProps) {
   // is the save that hit it (and whether that save had already been told to
   // go ahead without this browser); `leftOut` is a list saved before the
   // question existed, which is blanking that screen now.
+  const confirm = useConfirmStore((state) => state.confirm);
   const [hubScreen, setHubScreen] = useState<{ asking: { force: boolean } | null; leftOut: boolean; address: string }>(
     { asking: null, leftOut: false, address: '' },
   );
@@ -96,7 +99,7 @@ export default function IpAllowlistPanel({ initial }: IpAllowlistPanelProps) {
 
   async function handleSaveIpAllowlist(
     force = false,
-    { forceHubScreen = false, allowlist = ipAllowlist }: { forceHubScreen?: boolean; allowlist?: string[] } = {},
+    { forceHubScreen = false, allowlist = ipAllowlist, closeRemoteAccess = false }: { forceHubScreen?: boolean; allowlist?: string[]; closeRemoteAccess?: boolean } = {},
   ) {
     setIpSaving(true);
     setIpStatus(null);
@@ -112,6 +115,7 @@ export default function IpAllowlistPanel({ initial }: IpAllowlistPanelProps) {
           restrictAccess: ipRestrictAccess,
           force,
           forceHubScreen,
+          closeRemoteAccess,
         }),
       });
       const data = await res.json();
@@ -123,6 +127,20 @@ export default function IpAllowlistPanel({ initial }: IpAllowlistPanelProps) {
       if (res.status === 409 && data.reason === 'hub_screen_not_in_allowlist') {
         setIpLockoutConfirm(false);
         setHubScreen((h) => ({ ...h, asking: { force }, address: data.hubScreenAddress ?? h.address }));
+        return;
+      }
+      // This save and remote access cannot both stand: somebody away from home
+      // is never on the list. The hub asks, whichever of the switch and the
+      // list changed, and saving then turns remote access off. Nothing is unlinked.
+      if (res.status === 409 && data.reason === 'remote_access_would_close') {
+        const switchName = t('settings.securityPage.ipAllowlist.restrictAccess.label');
+        const sure = await confirm({
+          title: t('settings.securityPage.ipAllowlist.remoteAccessConfirm.title'),
+          message: t('settings.securityPage.ipAllowlist.remoteAccessConfirm.body', { switchName }),
+          confirmLabel: t('settings.securityPage.ipAllowlist.remoteAccessConfirm.confirm'),
+          variant: 'primary',
+        });
+        if (sure) await handleSaveIpAllowlist(force, { forceHubScreen, allowlist, closeRemoteAccess: true });
         return;
       }
       if (!res.ok) {
@@ -140,6 +158,7 @@ export default function IpAllowlistPanel({ initial }: IpAllowlistPanelProps) {
         kind: 'success',
       });
       setIpDirty(false);
+      refreshRemoteAccessStatus();
       setTimeout(() => setIpStatus(null), 2000);
     } catch {
       setIpStatus({

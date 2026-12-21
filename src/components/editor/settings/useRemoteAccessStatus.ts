@@ -9,13 +9,16 @@ import { useEditorStore } from '@/stores/editor-store';
 
 const STATUS_URL = '/api/remote-access';
 const LINK_URL = '/api/remote-access/link';
+const ON_URL = '/api/remote-access/on';
 
 /**
  * How often the page asks the hub: often while the grown-up is busy on the
- * website (a code on the screen, or the address still to choose there), so
+ * website (a code on the screen, or the address still to choose there) and
+ * while the hub is working through turning on or trying to connect again, so
  * the page moves on soon after they do, and seldom otherwise.
  */
 const WAITING_POLL_MS = 3_000;
+const WORKING_POLL_MS = 1_500;
 const IDLE_POLL_MS = 20_000;
 
 interface RemoteAccessState {
@@ -35,13 +38,28 @@ const useRemoteAccessStore = create<RemoteAccessState>((set) => ({
   setLoadFailed: () => set({ loadFailed: true }),
 }));
 
+/**
+ * Every ask has a number. A read that set off before the last change was
+ * answered may be carrying how things were before it, so it is dropped: a
+ * slow read must never put the old state back on the page.
+ */
+let asks = 0;
+let newestChange = 0;
+
 /** Asks the hub with `method`, and keeps the status it answers. Throws the hub's refusal. */
 async function ask(url: string, method: 'GET' | 'POST' | 'DELETE'): Promise<RemoteAccessStatus> {
-  const res = await editorFetch(url, { method });
+  const mine = ++asks;
+  const change = method !== 'GET';
+  let res: Response;
+  try {
+    res = await editorFetch(url, { method });
+  } finally {
+    if (change) newestChange = ++asks;
+  }
   const json = await readJson(res);
   if (!res.ok || !json) throw refusalError(json, res.status, 'Remote access request failed');
   const status = json as RemoteAccessStatus;
-  useRemoteAccessStore.getState().setStatus(status);
+  if (change || mine > newestChange) useRemoteAccessStore.getState().setStatus(status);
   return status;
 }
 
@@ -58,12 +76,18 @@ export interface RemoteAccessActions {
   startLinking(): Promise<RemoteAccessStatus>;
   cancelLinking(): Promise<RemoteAccessStatus>;
   remove(): Promise<RemoteAccessStatus>;
+  /** Turns remote access on, or tries again after a step failed. */
+  turnOn(): Promise<RemoteAccessStatus>;
+  /** Turns it off for now, or cancels turning on. */
+  turnOff(): Promise<RemoteAccessStatus>;
 }
 
 const ACTIONS: RemoteAccessActions = {
   startLinking: () => ask(LINK_URL, 'POST'),
   cancelLinking: () => ask(LINK_URL, 'DELETE'),
   remove: () => ask(STATUS_URL, 'DELETE'),
+  turnOn: () => ask(ON_URL, 'POST'),
+  turnOff: () => ask(ON_URL, 'DELETE'),
 };
 
 /**
@@ -73,13 +97,15 @@ const ACTIONS: RemoteAccessActions = {
 export function useRemoteAccessStatus(): { status: RemoteAccessStatus | null; loadFailed: boolean; actions: RemoteAccessActions } {
   const status = useRemoteAccessStore((s) => s.status);
   const loadFailed = useRemoteAccessStore((s) => s.loadFailed);
+  const access = status?.linked?.access;
+  const working = access?.state === 'settingUp' || (access?.state === 'on' && access.link !== 'connected');
   const waiting = status?.linking != null || status?.linked?.step === 'chooseAddress';
 
   useEffect(() => {
     void refresh();
     const timer = setInterval(() => {
       if (document.visibilityState === 'visible') void refresh();
-    }, waiting ? WAITING_POLL_MS : IDLE_POLL_MS);
+    }, working ? WORKING_POLL_MS : waiting ? WAITING_POLL_MS : IDLE_POLL_MS);
     // Coming back from the website's tab is when the answer has most likely changed.
     const onVisible = () => {
       if (document.visibilityState === 'visible') void refresh();
@@ -89,7 +115,7 @@ export function useRemoteAccessStatus(): { status: RemoteAccessStatus | null; lo
       clearInterval(timer);
       document.removeEventListener('visibilitychange', onVisible);
     };
-  }, [waiting]);
+  }, [waiting, working]);
 
   return { status, loadFailed, actions: ACTIONS };
 }
@@ -106,4 +132,9 @@ export function useRemoteAccessAttention(): boolean {
     if (offered && useRemoteAccessStore.getState().status === null) void refresh();
   }, [offered]);
   return offered && status !== null && remoteAccessView(status).needsAttention;
+}
+
+/** Reads the status again after something elsewhere in Settings may have changed it. */
+export function refreshRemoteAccessStatus(): void {
+  if (useEditorStore.getState().remoteAccessOffered) void refresh();
 }

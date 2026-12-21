@@ -11,7 +11,10 @@
       "blocked": "L’accès à distance ne peut pas encore être mis en place. Cette page dit quoi faire d’abord.",
       "serviceUnreachable": "Impossible de joindre le service d’accès à distance, rien n’a donc changé. Réessayez dans un instant.",
       "tooMany": "Trop de codes ont été demandés. Patientez quelques minutes et réessayez.",
-      "alreadyLinked": "Ce Home Screens est déjà relié à un compte."
+      "alreadyLinked": "Ce Home Screens est déjà relié à un compte.",
+      "notLinked": "Ce Home Screens n’est encore relié à aucun compte.",
+      "notReady": "Il reste d’abord quelque chose à terminer sur le site web.",
+      "cannotRun": "L’accès à distance ne peut pas fonctionner sur cet ordinateur."
     }
   },
   "languageAndRegion": {
@@ -2653,7 +2656,12 @@
           "title": "Tous les appareils semblent avoir la même adresse",
           "message": "Docker fait passer chaque visiteur pour {address}, si bien que Home Screens ne peut pas distinguer un appareil d'un autre. Une liste ici laisserait entrer tout le monde ou personne. Pour utiliser ces limites, faites tourner le conteneur sur le réseau de l'ordinateur lui-même, ou placez un proxy devant et indiquez-le dans HS_TRUSTED_PROXIES."
         },
-        "dockerCheck": "Vérifiez que c'est bien l'adresse de votre appareil. Certaines installations Docker font passer tous les visiteurs pour la même adresse, et ces limites ne peuvent alors plus distinguer un appareil d'un autre."
+        "dockerCheck": "Vérifiez que c'est bien l'adresse de votre appareil. Certaines installations Docker font passer tous les visiteurs pour la même adresse, et ces limites ne peuvent alors plus distinguer un appareil d'un autre.",
+        "remoteAccessConfirm": {
+          "title": "Désactiver l’accès à distance ?",
+          "body": "« {switchName} » et l’accès à distance ne peuvent pas être activés en même temps. Enregistrer ferme l’adresse de votre famille jusqu’à ce que vous réactiviez l’accès à distance. Votre lien et votre abonnement sont conservés.",
+          "confirm": "Enregistrer et fermer l’adresse"
+        }
       },
       "modal": {
         "setTitle": "Définir un mot de passe",
@@ -2677,7 +2685,13 @@
           "other": "Vos affichages restent autorisés."
         },
         "wallsOff": "Un affichage éteint en ce moment demandera à entrer quand il sera rallumé.",
-        "wallsSeeList": "Voir la liste"
+        "wallsSeeList": "Voir la liste",
+        "remoteAccess": {
+          "short": "L’accès à distance demande un mot de passe de {min} caractères ou plus, et celui-ci est plus court. Il fonctionne à la maison, mais l’enregistrer ferme l’adresse de votre famille jusqu’à ce que vous en choisissiez un plus long et réactiviez l’accès à distance.",
+          "common": "Ce mot de passe est utilisé par beaucoup de gens, il n’est donc pas sûr pour l’accès à distance. Il fonctionne à la maison, mais l’enregistrer ferme l’adresse de votre famille jusqu’à ce que vous en choisissiez un autre et réactiviez l’accès à distance.",
+          "remove": "L’accès à distance ne peut pas rester activé sans mot de passe. Le supprimer ferme l’adresse de votre famille jusqu’à ce que vous définissiez un nouveau mot de passe et réactiviez l’accès à distance.",
+          "confirmRemove": "Supprimer et fermer l’adresse"
+        }
       },
       "errors": {
         "passwordsDoNotMatch": "Les mots de passe ne correspondent pas",
@@ -2709,12 +2723,14 @@
       "homeOnly": "La liaison ne peut être lancée qu’à la maison, sur votre propre Wi-Fi.",
       "actions": {
         "openSecurity": "Ouvrir Sécurité",
-        "newCode": "Créer un nouveau code"
+        "newCode": "Créer un nouveau code",
+        "tryAgain": "Réessayer"
       },
       "lead": {
         "off": {
           "title": "L’accès à distance est désactivé",
-          "body": "L’éditeur et la télécommande familiale ne s’ouvrent que sur le Wi-Fi de la maison."
+          "body": "L’éditeur et la télécommande familiale ne s’ouvrent que sur le Wi-Fi de la maison.",
+          "paused": "Votre adresse est fermée jusqu’à ce que vous la réactiviez. Elle reste la vôtre."
         },
         "blocked": {
           "title": "L’accès à distance ne peut pas encore être mis en place",
@@ -2740,6 +2756,31 @@
         "ended": {
           "title": "L’accès à distance est arrêté",
           "body": "Votre abonnement a pris fin."
+        },
+        "cannotRun": {
+          "title": "L’accès à distance ne peut pas fonctionner sur cet ordinateur",
+          "body": "L’assistant d’accès à distance n’existe pas pour l’ordinateur sur lequel Home Screens fonctionne. Il n’y a donc rien à mettre en place ici."
+        },
+        "settingUp": {
+          "title": "Mise en place de l’accès à distance…",
+          "body": "Cela prend environ une minute. Vous pouvez quitter cette page, cela continue tout seul."
+        },
+        "failed": {
+          "title": "L’accès à distance n’est pas encore activé",
+          "body": "La mise en place s’est arrêtée en cours de route. Rien n’a changé à la maison, et vous êtes toujours relié."
+        },
+        "on": {
+          "title": "L’accès à distance est activé",
+          "body": "Votre famille peut ouvrir l’éditeur et la télécommande familiale de partout, après s’être connectée.",
+          "notConnectedTitle": "L’accès à distance est activé, mais votre adresse est injoignable pour le moment"
+        },
+        "stopped": {
+          "password": "Home Screens a fermé votre adresse, car son mot de passe n’est plus assez solide pour l’extérieur.",
+          "networks": "« {switchName} » a été activé, et les deux ne peuvent pas l’être en même temps.",
+          "subscription": "Home Screens a fermé votre adresse quand l’abonnement a pris fin.",
+          "closedByService": "Votre adresse a été fermée depuis votre compte sur le site web.",
+          "badRouting": "Home Screens a fermé votre adresse pour protéger votre maison.",
+          "sorted": "Home Screens a fermé votre adresse il y a quelque temps. Ce qui gênait est maintenant réglé."
         }
       },
       "notices": {
@@ -2778,6 +2819,67 @@
         "serviceUnreachable": {
           "title": "Impossible de joindre le service d’accès à distance",
           "body": "Home Screens n’a pas pu joindre le service d’accès à distance à l’instant. Tout continue de fonctionner à la maison. C’est presque toujours l’internet de la maison : regardez si d’autres appareils de la maison sont en ligne."
+        },
+        "notConnected": {
+          "title": "Votre adresse n’est pas connectée pour le moment",
+          "body": "Home Screens réessaie toutes les quelques secondes et votre adresse revient toute seule, sans rien à faire ici. Tout continue de fonctionner à la maison. C’est presque toujours l’internet de la maison : regardez si d’autres appareils de la maison sont en ligne."
+        },
+        "failed-unreachable": {
+          "title": "Impossible de demander au service d’accès à distance",
+          "body": "Home Screens n’a pas pu le joindre pour préparer votre adresse. Vérifiez que Home Screens est en ligne, puis réessayez."
+        },
+        "failed-tooMany": {
+          "title": "Trop d’essais à la suite",
+          "body": "Après autant d’essais, le service d’accès à distance demande une pause. Attendez une heure, puis réessayez."
+        },
+        "failed-download": {
+          "title": "Impossible de récupérer l’assistant d’accès à distance",
+          "body": "Le téléchargement s’est arrêté en cours de route. Vérifiez que Home Screens est en ligne, puis réessayez."
+        },
+        "failed-notReal": {
+          "title": "L’assistant reçu n’est pas le vrai",
+          "body": "Home Screens l’a jeté sans le lancer. Réessayez. Si cela se reproduit, laissez l’accès à distance désactivé et prévenez-nous."
+        },
+        "failed-storage": {
+          "title": "Impossible de garder l’assistant d’accès à distance",
+          "body": "Home Screens n’a pas pu enregistrer un fichier dont il a besoin, sans doute parce que son stockage est plein. Libérez un peu de place, puis réessayez."
+        },
+        "failed-doorTaken": {
+          "title": "Un autre programme gêne",
+          "body": "Autre chose sur cet ordinateur utilise déjà ce dont l’accès à distance a besoin pour laisser entrer les visiteurs. Redémarrer l’ordinateur règle en général le problème. Réessayez ensuite."
+        },
+        "failed-wontRun": {
+          "title": "L’assistant d’accès à distance ne démarre pas",
+          "body": "Il s’est arrêté aussitôt lancé, plusieurs fois de suite. Réessayez, et si cela continue, redémarrez d’abord Home Screens."
+        },
+        "failed-notConnected": {
+          "title": "L’assistant d’accès à distance n’a pas pu se connecter",
+          "body": "Il a démarré mais n’a jamais réussi à joindre le service d’accès à distance. Regardez si d’autres appareils de la maison sont en ligne, puis réessayez. Certains réseaux, comme celui d’une école ou d’un lieu de travail, ne le laissent pas passer."
+        },
+        "failed-notAnswering": {
+          "title": "Votre adresse ne répond pas encore de l’extérieur",
+          "body": "Home Screens a essayé pendant quelques minutes. Une nouvelle adresse peut mettre un peu de temps à fonctionner partout : attendez quelques minutes, puis réessayez."
+        },
+        "stopped-password": {
+          "title": "L’accès à distance s’est désactivé tout seul",
+          "body": "Le mot de passe a été modifié ou supprimé, et depuis l’extérieur c’est la seule serrure de la porte. Votre adresse, votre lien et votre abonnement sont tous conservés. Réactivez l’accès à distance ci-dessous."
+        },
+        "stopped-networks": {
+          "title": "« {switchName} » a désactivé l’accès à distance",
+          "body": "Cette option est de nouveau désactivée, vous pouvez donc réactiver l’accès à distance ci-dessous. Votre adresse et votre lien ont été conservés."
+        },
+        "stopped-subscription": {
+          "title": "L’accès à distance s’est arrêté avec votre abonnement",
+          "body": "Maintenant que vous avez renouvelé, réactivez l’accès à distance ci-dessous. Votre adresse est la même qu’avant.",
+          "unknown": "Home Screens n’arrive pas à joindre le service d’accès à distance pour le moment et ne sait donc pas si votre abonnement a repris. Il revérifie tout seul."
+        },
+        "stopped-closedByService": {
+          "title": "Votre adresse a été fermée sur le site web",
+          "body": "Elle a été fermée depuis votre compte, pas d’ici, et rien n’a changé à la maison. Réactivez l’accès à distance ci-dessous pour la rouvrir."
+        },
+        "stopped-badRouting": {
+          "title": "L’accès à distance a été fermé pour protéger votre maison",
+          "body": "Le service d’accès à distance a voulu envoyer les visiteurs ailleurs que vers la porte que ce Home Screens réserve à l’extérieur. Home Screens a donc fermé votre adresse aussitôt. Rien n’a changé à la maison. Prévenez-nous avant de réactiver l’accès à distance."
         }
       },
       "intro": {
@@ -2826,7 +2928,12 @@
       },
       "ready": {
         "title": "L’adresse de votre famille",
-        "notYet": "Cette adresse ne s’ouvre pas encore. La dernière étape consiste pour Home Screens à s’installer tout seul ici, ce que cette version ne sait pas encore faire."
+        "notOpenYet": "Cette adresse ne s’ouvre pas encore.",
+        "takes": {
+          "fetched": "Activer l’accès à distance récupère un petit programme d’aide, environ 40 Mo, et prend à peu près une minute.",
+          "provided": "Activer l’accès à distance prend à peu près une minute."
+        },
+        "turnOn": "Activer l’accès à distance"
       },
       "ended": {
         "title": "Rien n’a changé à la maison",
@@ -2838,11 +2945,71 @@
       },
       "remove": {
         "title": "Arrêter et retirer",
-        "body": "Retire l’accès à distance de ce Home Screens et le détache de votre compte. Votre compte, votre abonnement et votre adresse ne sont pas touchés : vous pouvez donc relier de nouveau ici ou sur un nouveau Home Screens.",
+        "body": "Retire l’accès à distance de ce Home Screens.",
         "button": "Arrêter et retirer…",
         "removing": "Retrait…",
         "confirmTitle": "Retirer l’accès à distance de ce Home Screens ?",
-        "confirmBody": "Ce Home Screens est détaché de votre compte. Rien ne change à la maison, et rien de ce que votre famille garde dans Home Screens n’est touché. Votre abonnement n’est pas résilié : pour arrêter de payer, allez dans votre compte sur le site web."
+        "confirmBody": "Rien ne change à la maison, et rien de ce que votre famille garde dans Home Screens n’est touché.",
+        "does": {
+          "fetched": "Cela ferme votre adresse, retire l’assistant d’accès à distance et détache ce Home Screens de votre compte.",
+          "provided": "Cela ferme votre adresse, arrête l’assistant d’accès à distance et détache ce Home Screens de votre compte."
+        },
+        "keeps": "Votre compte, votre abonnement et votre adresse ne sont pas touchés : vous pouvez donc relier de nouveau ici ou sur un nouveau Home Screens.",
+        "confirmDoes": {
+          "fetched": "Votre adresse se ferme tout de suite, l’assistant d’accès à distance est retiré et ce Home Screens est détaché de votre compte.",
+          "provided": "Votre adresse se ferme tout de suite, l’assistant d’accès à distance est arrêté et ce Home Screens est détaché de votre compte."
+        },
+        "confirmSubscription": "Votre abonnement n’est pas résilié. Pour arrêter de payer, allez dans votre compte sur le site web."
+      },
+      "steps": {
+        "title": "Mise en place",
+        "setUp": {
+          "name": "Préparation de votre adresse",
+          "done": "Votre adresse est prête"
+        },
+        "fetch": {
+          "name": "Récupération de l’assistant d’accès à distance",
+          "done": "Assistant d’accès à distance récupéré",
+          "detail": "Un petit programme qui garde ouverte la ligne vers votre adresse. Environ 40 Mo."
+        },
+        "check": {
+          "name": "Vérification que c’est bien le vrai",
+          "done": "Vérifié : c’est bien le vrai"
+        },
+        "start": {
+          "name": "Démarrage de l’assistant d’accès à distance",
+          "done": "Assistant d’accès à distance démarré"
+        },
+        "try": {
+          "name": "Essai de votre adresse depuis l’extérieur",
+          "done": "Votre adresse répond de l’extérieur",
+          "detail": "Une nouvelle adresse peut mettre une minute ou deux à fonctionner."
+        },
+        "retrying": "Cela n’a pas fonctionné cette fois. Home Screens continue d’essayer tout seul, il n’y a rien à faire ici."
+      },
+      "address": {
+        "open": "Ouvrir",
+        "remoteLabel": "Télécommande familiale :",
+        "sameEverywhere": "La même adresse fonctionne à la maison et ailleurs : c’est donc celle à enregistrer sur un téléphone.",
+        "copy": "Copier"
+      },
+      "rows": {
+        "rightNowLabel": "En ce moment",
+        "connected": "Connecté depuis {when}",
+        "tryingAgain": "Nouvel essai… dernière connexion {when}",
+        "connecting": "Connexion en cours…",
+        "lastOpenedLabel": "Dernière ouverture depuis l’extérieur",
+        "notOpenedYet": "Aucune depuis le dernier démarrage de Home Screens",
+        "subscriptionLabel": "Abonnement",
+        "subscriptionActive": "Actif",
+        "manage": "Gérer sur le site web",
+        "subscriptionUnknown": "Vérification impossible pour le moment"
+      },
+      "switch": {
+        "label": "Accès à distance",
+        "on": "Désactivez-le pour fermer votre adresse un moment, pour des vacances à la maison ou le temps de vérifier quelque chose. Votre adresse est conservée et rien ne change à la maison.",
+        "off": "{address} s’ouvre de nouveau quelques secondes après l’activation. Le désactiver n’arrête pas votre abonnement.",
+        "blocked": "Cette option fonctionnera de nouveau une fois le problème ci-dessus réglé."
       }
     },
     "shared": {

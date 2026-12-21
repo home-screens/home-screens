@@ -16,6 +16,7 @@
 import {
   cancelPendingLink, endPendingLink, forgetHubLink, readRemoteAccess, saveHubLink, savePendingLink,
 } from './remote-access-data';
+import { createRemoteLine, type RemoteLineDeps } from './remote-access-line';
 import { linkedStepFrom, type LinkedStep, type RemoteAccessStatus } from './remote-access-view';
 import type { RemoteService } from './remote-service';
 
@@ -31,10 +32,12 @@ export interface RemoteAccessDeps {
   label(): Promise<string>;
   /** Told when the link changes without a grown-up pressing anything here, for the hub's record. */
   note?(event: 'linked' | 'unlinkedElsewhere'): void;
+  /** The parts that open a linked hub's address: the helper, its files, the door. */
+  line: Omit<RemoteLineDeps, 'service' | 'now' | 'later'>;
 }
 
 /** The part of the page's status that comes from the link itself. */
-export type RemoteAccessLinkFacts = Pick<RemoteAccessStatus, 'serviceConfigured' | 'ended' | 'linking' | 'linked'>;
+export type RemoteAccessLinkFacts = Pick<RemoteAccessStatus, 'serviceConfigured' | 'helper' | 'ended' | 'linking' | 'linked'>;
 
 export type RemoteAccessRefusal =
   /** The service could not be asked. Nothing changed. */
@@ -42,7 +45,15 @@ export type RemoteAccessRefusal =
   /** The service is turning this hub's network away for asking too often. */
   | 'tooMany'
   /** Linking was asked for on a hub that is linked. */
-  | 'alreadyLinked';
+  | 'alreadyLinked'
+  /** Turning on was asked for on a hub that is not linked. */
+  | 'notLinked'
+  /** Turning on was asked for before the website's part is done: no subscription, or no address chosen. */
+  | 'notReady'
+  /** This computer has no remote access helper. */
+  | 'cannotRun'
+  /** The password or "Only allow these networks" is in the way. */
+  | 'blocked';
 
 export type RemoteAccessOutcome = { ok: true } | { ok: false; refusal: RemoteAccessRefusal };
 
@@ -51,6 +62,12 @@ export interface RemoteAccessController {
   startLinking(): Promise<RemoteAccessOutcome>;
   cancelLinking(): Promise<void>;
   remove(): Promise<RemoteAccessOutcome>;
+  /** Starts opening the address, or tries again after a step failed. The steps carry on after this answers. */
+  turnOn(): Promise<RemoteAccessOutcome>;
+  /** Closes the address for now, or cancels turning on. The link, the helper and the address are kept. */
+  turnOff(): Promise<void>;
+  /** The password or the network rule changed: turns remote access off if the hub is no longer fit to be open. */
+  recheck(): Promise<void>;
   /** Picks the waiting back up after a restart. Safe to call at any time. */
   resume(): Promise<void>;
 }
@@ -77,6 +94,8 @@ interface Standing {
   website: string | null;
 }
 
+const HELPER_KIND = { pinned: 'fetched', provided: 'provided' } as const;
+
 export function createRemoteAccessController(deps: RemoteAccessDeps): RemoteAccessController {
   /** The code being waited on and the way to stop waiting. */
   let watching: { deviceCode: string; stop: () => void } | null = null;
@@ -90,6 +109,19 @@ export function createRemoteAccessController(deps: RemoteAccessDeps): RemoteAcce
     turn = next.catch(() => {});
     return next;
   }
+
+  const line = createRemoteLine({ ...deps.line, service: deps.service, now: deps.now, later: deps.later }, {
+    async unlinkedElsewhere(hubKey) {
+      await line.shutDown();
+      if (await forgetHubLink(hubKey, 'unlinkedElsewhere')) deps.note?.('unlinkedElsewhere');
+      standing = null;
+    },
+    askService(hubKey) {
+      if (standing?.hubKey === hubKey) standing = { ...standing, at: 0 };
+      void standingFor(hubKey).catch(() => {});
+    },
+  });
+  const helper = deps.line.helper ? HELPER_KIND[deps.line.helper.kind] : 'none';
 
   function stopWatching(): void {
     watching?.stop();
@@ -151,11 +183,12 @@ export function createRemoteAccessController(deps: RemoteAccessDeps): RemoteAcce
   }
 
   async function resume(): Promise<void> {
-    if (!deps.service) return;
     const file = await readRemoteAccess();
-    if (file.linking && !file.linked && watching?.deviceCode !== file.linking.deviceCode) {
+    // Waiting on a code needs the service. A hub that was on needs only its helper.
+    if (deps.service && file.linking && !file.linked && watching?.deviceCode !== file.linking.deviceCode) {
       watch(file.linking.deviceCode, DEFAULT_POLL_SECONDS);
     }
+    if (file.linked) await line.resume(file.linked.hubKey, file.access);
   }
 
   /** Where the service says this linked hub stands, asked at most once every few seconds. */
@@ -169,9 +202,12 @@ export function createRemoteAccessController(deps: RemoteAccessDeps): RemoteAcce
           hubKey, at: deps.now(), reachable: true,
           step: linkedStepFrom(answer.next), address: answer.address, website: answer.website,
         };
+        await line.heard(hubKey, { subscribed: answer.subscribed, setUp: answer.setUp });
       } else if (answer && answer.reason === 'refused' && answer.status === 401) {
         // The service no longer knows this key: the hub was unlinked on the
-        // website, or another Home Screens took its place. The key is dead.
+        // website, or another Home Screens took its place. The key is dead,
+        // and so is the line it opened.
+        await line.shutDown();
         if (await forgetHubLink(hubKey, 'unlinkedElsewhere')) deps.note?.('unlinkedElsewhere');
         standing = null;
         return null;
@@ -194,17 +230,21 @@ export function createRemoteAccessController(deps: RemoteAccessDeps): RemoteAcce
     if (file.linked) {
       const now = await standingFor(file.linked.hubKey);
       // The service stopped knowing the key while it was asked: read again.
-      if (!now) return { serviceConfigured, ended: (await readRemoteAccess()).ended, linking: null, linked: null };
+      if (!now) return { serviceConfigured, helper, ended: (await readRemoteAccess()).ended, linking: null, linked: null };
+      // What the service said may have turned remote access off: read that again.
+      const access = (await readRemoteAccess()).access;
       return {
         serviceConfigured,
+        helper,
         ended: null,
         linking: null,
         linked: {
           label: file.linked.label,
           reachable: now.reachable,
           step: now.step,
-          address: now.address,
+          address: now.address ?? access?.address ?? null,
           website: now.website ?? deps.siteFallback,
+          access: line.facts(access),
         },
       };
     }
@@ -212,12 +252,13 @@ export function createRemoteAccessController(deps: RemoteAccessDeps): RemoteAcce
       const { userCode, linkUrl, label, expiresAt } = file.linking;
       return {
         serviceConfigured,
+        helper,
         ended: null,
         linking: { userCode, linkUrl, label, secondsLeft: Math.max(0, Math.round((expiresAt - deps.now()) / 1000)) },
         linked: null,
       };
     }
-    return { serviceConfigured, ended: file.ended, linking: null, linked: null };
+    return { serviceConfigured, helper, ended: file.ended, linking: null, linked: null };
   }
 
   function startLinking(): Promise<RemoteAccessOutcome> {
@@ -267,6 +308,9 @@ export function createRemoteAccessController(deps: RemoteAccessDeps): RemoteAcce
         await cancelPendingLink();
         return { ok: true };
       }
+      // The address closes and the helper goes first, whatever the service says next.
+      await line.turnOff(file.linked.hubKey);
+      await line.remove();
       if (!deps.service) return { ok: false, refusal: 'serviceUnreachable' };
       const answer = await deps.service.unlink(file.linked.hubKey);
       // A key the service no longer knows is already unlinked there.
@@ -278,5 +322,30 @@ export function createRemoteAccessController(deps: RemoteAccessDeps): RemoteAcce
     });
   }
 
-  return { facts, startLinking, cancelLinking, remove, resume };
+  function turnOn(): Promise<RemoteAccessOutcome> {
+    return inTurn(async () => {
+      const file = await readRemoteAccess();
+      if (!file.linked) return { ok: false, refusal: 'notLinked' };
+      const now = await standingFor(file.linked.hubKey);
+      if (!now) return { ok: false, refusal: 'notLinked' };
+      // A hub whose address has worked before needs nothing from the website
+      // to open it again, so the service being out of reach does not stop it.
+      if (!file.access?.proved) {
+        if (!now.reachable && now.step === null) return { ok: false, refusal: 'serviceUnreachable' };
+        if (now.step !== 'ready') return { ok: false, refusal: 'notReady' };
+      } else if (now.step === 'subscribe') {
+        return { ok: false, refusal: 'notReady' };
+      }
+      return line.turnOn(file.linked.hubKey, now.address);
+    });
+  }
+
+  function turnOff(): Promise<void> {
+    return inTurn(async () => {
+      const file = await readRemoteAccess();
+      if (file.linked) await line.turnOff(file.linked.hubKey);
+    });
+  }
+
+  return { facts, startLinking, cancelLinking, remove, turnOn, turnOff, recheck: () => line.recheck(), resume };
 }

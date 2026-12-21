@@ -2,7 +2,10 @@ import { describe, it, expect, beforeAll, afterAll, afterEach } from 'vitest';
 import http from 'node:http';
 import net from 'node:net';
 import type { AddressInfo } from 'node:net';
-import { createRemoteDoor, cameFromTunnel, tunnelCheckFrom, RemoteDoorPortClash, startRemoteDoor, type RemoteDoorOptions } from '../remote-door';
+import {
+  createRemoteDoor, cameFromTunnel, tunnelCheckFrom, RemoteDoorPortClash, startRemoteDoor, type RemoteDoorOptions,
+  closeRemoteDoorForAccess, expectReachCheck, openRemoteDoorForAccess, reachCheckArrived, remoteDoorFacts, REACH_CHECK_HEADER,
+} from '../remote-door';
 import { DOOR_SECRET_HEADER, REMOTE_HEADER, getDoorSecret, isRemoteRequest, setDoorSecret } from '../remote-request';
 import { CLIENT_IP_HEADER, FORWARDED_HEADER, VIA_TRUSTED_PROXY_HEADER, remoteVisitorIp } from '../client-ip';
 import { stampClientIp } from '../server-ip-patch';
@@ -211,29 +214,35 @@ describe('the remote stamp', () => {
     expect(req.headers[DOOR_SECRET_HEADER]).toBeUndefined();
   });
 
-  it('marks nothing remote on a wrong secret, and still removes the header', () => {
+  // A secret that does not prove the door is never trusted for anything: the
+  // request is marked as from outside, which only takes trust away, and what
+  // it says about who the visitor is is not believed.
+  it('believes nothing on a wrong secret but that it is from outside, and still removes the header', () => {
     setDoorSecret(SECRET);
-    const req = request({ [DOOR_SECRET_HEADER]: 'a-guess', [REMOTE_HEADER]: '1' });
+    const req = request({ [DOOR_SECRET_HEADER]: 'a-guess', 'x-forwarded-for': '203.0.113.9' });
     stampClientIp(req, []);
-    expect(req.headers[REMOTE_HEADER]).toBe('0');
+    expect(req.headers[REMOTE_HEADER]).toBe('1');
     expect(req.headers[CLIENT_IP_HEADER]).toBe('127.0.0.1');
+    expect(req.headers[VIA_TRUSTED_PROXY_HEADER]).toBe('0');
     expect(req.headers[DOOR_SECRET_HEADER]).toBeUndefined();
   });
 
   it('does not take the secret from another computer', () => {
     setDoorSecret(SECRET);
-    const req = request({ [DOOR_SECRET_HEADER]: SECRET }, '192.168.1.50');
+    const req = request({ [DOOR_SECRET_HEADER]: SECRET, 'x-forwarded-for': '203.0.113.9' }, '192.168.1.50');
     stampClientIp(req, []);
-    expect(req.headers[REMOTE_HEADER]).toBe('0');
+    expect(req.headers[REMOTE_HEADER]).toBe('1');
     expect(req.headers[CLIENT_IP_HEADER]).toBe('192.168.1.50');
+    expect(req.headers[VIA_TRUSTED_PROXY_HEADER]).toBe('0');
   });
 
-  it('marks nothing remote while no door is open', () => {
+  it('never takes a request the door passed on for one from home because the door closed behind it', () => {
     expect(getDoorSecret()).toBeNull();
-    const req = request({ [DOOR_SECRET_HEADER]: SECRET, [REMOTE_HEADER]: '1' });
+    const req = request({ [DOOR_SECRET_HEADER]: SECRET });
     stampClientIp(req, []);
-    expect(req.headers[REMOTE_HEADER]).toBe('0');
-    expect(isRemoteRequest(asRequest(req))).toBe(false);
+    expect(req.headers[REMOTE_HEADER]).toBe('1');
+    expect(isRemoteRequest(asRequest(req))).toBe(true);
+    expect(req.headers[DOOR_SECRET_HEADER]).toBeUndefined();
   });
 
   it('overwrites a mark the caller sent on an ordinary request', () => {
@@ -323,6 +332,167 @@ describe('starting the door', () => {
   it('refuses to share the hub\'s own port', async () => {
     await expect(startRemoteDoor({ PORT: '3001' })).rejects.toBeInstanceOf(RemoteDoorPortClash);
     await expect(startRemoteDoor({ PORT: '4100', HS_REMOTE_PORT: '4100' })).rejects.toBeInstanceOf(RemoteDoorPortClash);
+  });
+});
+
+describe('what the door tells the hub about who came through', () => {
+  const told = { arrived: [] as Array<string | undefined>, signedIn: 0 };
+  let watched: http.Server;
+  let watchedPort = 0;
+  const askWatched = (path: string, headers: Record<string, string> = {}) => {
+    const before = doorPort;
+    doorPort = watchedPort;
+    return ask(path, { headers }).finally(() => { doorPort = before; });
+  };
+
+  beforeAll(async () => {
+    watched = createRemoteDoor({
+      appPort: (hub.address() as AddressInfo).port,
+      secret: SECRET,
+      password: async () => password,
+      signedIn: async (cookie) => cookie.includes('hs-session=good'),
+      arrived: (reachCheck) => { told.arrived.push(reachCheck); },
+      passedSignedIn: () => { told.signedIn += 1; },
+    });
+    watchedPort = await listen(watched);
+  });
+  afterAll(async () => {
+    watched.closeAllConnections();
+    await new Promise((r) => watched.close(r));
+  });
+  afterEach(() => {
+    told.arrived.length = 0;
+    told.signedIn = 0;
+  });
+
+  it('counts a signed-in request and not one that only reached the sign-in page', async () => {
+    await askWatched('/login', { accept: 'text/html' });
+    await askWatched('/api/auth/status');
+    await askWatched('/api/config');
+    await askWatched('/api/config', { cookie: 'hs-session=bad' });
+    expect(told.signedIn).toBe(0);
+    await askWatched('/api/config', { cookie: 'hs-session=good' });
+    expect(told.signedIn).toBe(1);
+  });
+
+  it('counts nobody while the password is not fit for outside', async () => {
+    password = 'weak';
+    expect((await askWatched('/api/config', { cookie: 'hs-session=good' })).status).toBe(403);
+    expect(told.signedIn).toBe(0);
+  });
+
+  it('hears the number a check of the address carries on every request, refused or not', async () => {
+    await askWatched('/api/auth/status', { [REACH_CHECK_HEADER]: 'abc123' });
+    password = 'none';
+    await askWatched('/api/config', { [REACH_CHECK_HEADER]: 'def456' });
+    await askWatched('/api/config');
+    expect(told.arrived).toEqual(['abc123', 'def456', undefined]);
+  });
+
+  it('lets nothing through on the strength of that number', async () => {
+    expect((await askWatched('/api/config', { [REACH_CHECK_HEADER]: 'abc123' })).status).toBe(401);
+    expect(seen).toHaveLength(0);
+  });
+});
+
+describe('the door opened by remote access', () => {
+  const freePort = async () => {
+    const probe = net.createServer();
+    const port = await new Promise<number>((resolve) => probe.listen(0, '127.0.0.1', () => resolve((probe.address() as AddressInfo).port)));
+    await new Promise((r) => probe.close(r));
+    return port;
+  };
+  const answers = (port: number) => new Promise<boolean>((resolve) => {
+    const req = http.request({ host: '127.0.0.1', port, path: '/api/auth/status', agent: false }, (res) => { res.resume(); resolve(true); });
+    req.on('error', () => resolve(false));
+    req.end();
+  });
+  const knock = (port: number, nonce: string) => new Promise<void>((resolve) => {
+    const req = http.request({ host: '127.0.0.1', port, path: '/api/auth/status', headers: { [REACH_CHECK_HEADER]: nonce }, agent: false }, (res) => { res.resume(); res.on('end', resolve); });
+    req.on('error', () => resolve());
+    req.end();
+  });
+
+  afterEach(async () => {
+    await closeRemoteDoorForAccess();
+  });
+
+  it('opens on the hub itself, says so, and closes again', async () => {
+    const port = await freePort();
+    const env = { PORT: '3000', HS_REMOTE_PORT: String(port) };
+    expect(remoteDoorFacts()).toEqual({ open: false, port: null, lastSignedInAt: null });
+    expect(await openRemoteDoorForAccess(env)).toEqual({ ok: true, port });
+    expect(remoteDoorFacts()).toMatchObject({ open: true, port });
+    expect(getDoorSecret()).toEqual(expect.any(String));
+    expect(await answers(port)).toBe(true);
+    // A second ask, and two at once, find the same door.
+    expect(await Promise.all([openRemoteDoorForAccess(env), openRemoteDoorForAccess(env)])).toEqual([{ ok: true, port }, { ok: true, port }]);
+    await closeRemoteDoorForAccess();
+    expect(remoteDoorFacts()).toMatchObject({ open: false, port: null });
+    // No door, no secret: nothing still carrying the old one can prove it came through a door.
+    expect(getDoorSecret()).toBeNull();
+    expect(await answers(port)).toBe(false);
+    // And it opens again afterwards.
+    expect(await openRemoteDoorForAccess(env)).toEqual({ ok: true, port });
+  });
+
+  it('opens once for two asks that arrive together', async () => {
+    const port = await freePort();
+    const env = { PORT: '3000', HS_REMOTE_PORT: String(port) };
+    expect(await Promise.all([openRemoteDoorForAccess(env), openRemoteDoorForAccess(env)])).toEqual([{ ok: true, port }, { ok: true, port }]);
+  });
+
+  it('says so when something else has its port, and opens nothing', async () => {
+    const squatter = net.createServer();
+    const port = await new Promise<number>((resolve) => squatter.listen(0, '127.0.0.1', () => resolve((squatter.address() as AddressInfo).port)));
+    try {
+      expect(await openRemoteDoorForAccess({ PORT: '3000', HS_REMOTE_PORT: String(port) })).toEqual({ ok: false, reason: 'portTaken', port });
+      expect(remoteDoorFacts().open).toBe(false);
+    } finally {
+      await new Promise((r) => squatter.close(r));
+    }
+  });
+
+  it('answers, where the switch would stop the hub, when it is given the hub\'s own port', async () => {
+    expect(await openRemoteDoorForAccess({ PORT: '4100', HS_REMOTE_PORT: '4100' })).toEqual({ ok: false, reason: 'samePort', port: 4100 });
+    expect(remoteDoorFacts().open).toBe(false);
+  });
+
+  it('knows a check of the address arrived only by the number it was told to expect', async () => {
+    const port = await freePort();
+    await openRemoteDoorForAccess({ PORT: '3000', HS_REMOTE_PORT: String(port) });
+    await knock(port, 'never-expected');
+    expect(reachCheckArrived('never-expected')).toBe(false);
+    expectReachCheck('the-right-number');
+    await knock(port, 'the-wrong-number');
+    expect(reachCheckArrived('the-right-number')).toBe(false);
+    expect(reachCheckArrived('the-wrong-number')).toBe(false);
+    await knock(port, 'the-right-number');
+    expect(reachCheckArrived('the-right-number')).toBe(true);
+    // A new try forgets the old number.
+    expectReachCheck('the-next-number');
+    expect(reachCheckArrived('the-right-number')).toBe(false);
+    expect(reachCheckArrived('the-next-number')).toBe(false);
+  });
+
+  it('leaves a door the switch opened open, and uses it as it is', async () => {
+    const port = await freePort();
+    const env = { PORT: '3000', HS_REMOTE_PORT: String(port) };
+    await startRemoteDoor(env);
+    try {
+      expect(await openRemoteDoorForAccess(env)).toEqual({ ok: true, port });
+      await closeRemoteDoorForAccess();
+      expect(remoteDoorFacts().open).toBe(true);
+      expect(await answers(port)).toBe(true);
+    } finally {
+      // The switch's door has no way to close, so the test reaches in for it.
+      const doorState = (globalThis as unknown as Record<symbol, { server?: http.Server; openedBy?: string; port?: number }>)[Symbol.for('home-screens.remote-door.v1')];
+      doorState.server?.closeAllConnections();
+      await new Promise((r) => doorState.server?.close(r));
+      doorState.server = undefined;
+      doorState.openedBy = undefined;
+      doorState.port = undefined;
+    }
   });
 });
 

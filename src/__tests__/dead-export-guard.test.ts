@@ -17,6 +17,23 @@ import { DEAD_EXPORT_BASELINE } from './dead-export-baseline';
 /** Exports kept for a reason that is not a caller. Each is `file#name`. */
 const ALLOWED: Array<{ reason: string; exports: string[] }> = [
   {
+    reason: 'the running hub and its helper: finding a helper a dead hub left behind, and telling the helper to stop as the hub exits, are each tested against a real process, which nothing but calling them directly can do',
+    exports: [
+      'src/lib/remote-access-runtime.ts#stopStrayHelper',
+      'src/lib/remote-access-runtime.ts#stopHelperAsHubExits',
+    ],
+  },
+  {
+    reason: 'the remote access helper: what it is started with and what its environment holds are tested as lists, so a secret can be shown to be in neither, the scrubbing of its output is tested a line at a time, and the table of pinned files is held to its shape',
+    exports: [
+      'src/lib/remote-helper-process.ts#helperArguments',
+      'src/lib/remote-helper-process.ts#helperEnvironment',
+      'src/lib/remote-helper-process.ts#scrubHelperLine',
+      'src/lib/remote-helper-release.ts#REMOTE_HELPER_VERSION',
+      'src/lib/remote-helper-release.ts#pinnedHelpers',
+    ],
+  },
+  {
     reason: 'the remote door: the server is built apart from its start-up so a test can stand a made-up hub behind it, the stamp that marks a request as remote is tested without patching the real server, and the rule for who counts as the tunnel is tested without a second computer to connect from',
     exports: [
       'src/lib/server-ip-patch.ts#stampClientIp',

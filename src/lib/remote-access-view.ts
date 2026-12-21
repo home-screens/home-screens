@@ -8,7 +8,8 @@
  */
 
 import type { OutsidePasswordStanding } from './remote-password';
-import type { LinkEnding } from './remote-access-data';
+import type { AccessStop, LinkEnding, TurnOnProblem, TurnOnStep } from './remote-access-data';
+import type { AccessFacts } from './remote-access-line';
 
 /** Where a linked hub stands with the service. */
 export type LinkedStep =
@@ -27,6 +28,12 @@ export interface RemoteAccessStatus {
   fromOutside: boolean;
   /** The hub has been told where the service is. */
   serviceConfigured: boolean;
+  /**
+   * The remote access helper on this computer: one the hub fetches for
+   * itself, one that came with the install, or none, when there is no
+   * helper for this kind of computer.
+   */
+  helper: 'fetched' | 'provided' | 'none';
   /** How the last link ended, until the next try. */
   ended: LinkEnding | null;
   /** A code is on the screen and the hub is waiting for the website. */
@@ -46,6 +53,8 @@ export interface RemoteAccessStatus {
     step: LinkedStep | null;
     address: string | null;
     website: string | null;
+    /** Whether the address is open, and how opening it is going. */
+    access: AccessFacts;
   } | null;
 }
 
@@ -67,11 +76,11 @@ export type ViewTone = 'neutral' | 'info' | 'warning' | 'danger' | 'success';
 type LeadTone = Exclude<ViewTone, 'danger'>;
 
 /** What a notice's one button does. */
-export type NoticeAction = 'setPassword' | 'changePassword' | 'signOut' | 'openSecurity' | 'newCode';
+export type NoticeAction = 'setPassword' | 'changePassword' | 'signOut' | 'openSecurity' | 'newCode' | 'tryAgain';
 
 export interface ViewNotice {
   /** Names the notice for tests and for the page's `data-testid`. */
-  id: RemoteAccessBlock | LinkEnding | 'serviceUnreachable';
+  id: RemoteAccessBlock | LinkEnding | 'serviceUnreachable' | 'notConnected' | `failed-${ViewProblem}` | `stopped-${AccessStop}`;
   tone: Exclude<ViewTone, 'neutral' | 'success'>;
   /** Keys under `settings.remoteAccessPage.notices.<id>`. */
   titleKey: string;
@@ -88,12 +97,50 @@ export type RemoteAccessBody =
   | 'code'
   /** Linked; the family still has to choose its address on the website. */
   | 'chooseAddress'
-  /** Linked, with nothing left to do on the website. */
+  /** Linked, with nothing left to do on the website: the button that turns remote access on. */
   | 'ready'
+  /** Turning on: the steps, and the one being worked on. */
+  | 'settingUp'
+  /** Turning on stopped at a step. The steps, and "Try again". */
+  | 'failed'
+  /** The address is open. */
+  | 'on'
+  /** The address is closed for now: a grown-up turned it off, or the hub did and says why. */
+  | 'off'
+  /** Linked, on a computer the remote access helper has no version for. */
+  | 'cannotRun'
   /** Linked, and the subscription has ended. */
   | 'ended'
   /** Linked, and the service has not answered yet, so there is nothing to say about what is next. */
   | 'waiting';
+
+/** The problems the page has words for. The rest are said as one of these. */
+export type ViewProblem = Exclude<TurnOnProblem, 'noAddress'>;
+
+/** One line of the list the page shows while turning on. */
+export interface ViewStep {
+  id: TurnOnStep;
+  state: 'done' | 'doing' | 'failed' | 'waiting';
+}
+
+const STEP_ORDER: readonly TurnOnStep[] = ['setUp', 'fetch', 'check', 'start', 'try'];
+
+/**
+ * The steps of turning on as the page lists them. A helper that came with
+ * the install is neither fetched nor checked, so those two lines are left
+ * out, not shown as done.
+ */
+export function turnOnSteps(helper: RemoteAccessStatus['helper'], access: Pick<AccessFacts, 'state' | 'step'>): ViewStep[] {
+  const shown = STEP_ORDER.filter((step) => helper === 'fetched' || (step !== 'fetch' && step !== 'check'));
+  const at = access.step ? STEP_ORDER.indexOf(access.step) : -1;
+  return shown.map((id) => {
+    const place = STEP_ORDER.indexOf(id);
+    if (access.state === 'on') return { id, state: 'done' };
+    if (place < at) return { id, state: 'done' };
+    if (place > at) return { id, state: 'waiting' };
+    return { id, state: access.state === 'failed' ? 'failed' : 'doing' };
+  });
+}
 
 export interface RemoteAccessView {
   body: RemoteAccessBody;
@@ -108,6 +155,9 @@ export interface RemoteAccessView {
   canStart: boolean;
   /** "Stop and remove" is on the page and works. */
   canRemove: boolean;
+  /** Turning on, turning off and "Try again" work: at home, with nothing in the way. */
+  canTurnOn: boolean;
+  canTurnOff: boolean;
   /** Something here wants doing: the sidebar row carries a count. */
   needsAttention: boolean;
 }
@@ -131,6 +181,23 @@ function lead(tone: LeadTone, title: string, body: string): RemoteAccessView['le
   return { tone, titleKey: `${LEAD}.${title}`, bodyKey: `${LEAD}.${body}` };
 }
 
+/** A problem as the page words it. One the page should never meet is said as the service not answering. */
+function viewProblem(problem: TurnOnProblem | null): ViewProblem {
+  return problem === null || problem === 'noAddress' ? 'unreachable' : problem;
+}
+
+/**
+ * Whether the reason remote access turned itself off for is still so. A
+ * password or "Only allow these networks" can be put right since, and the
+ * page must not go on saying it is wrong. The other reasons are not things
+ * this hub can look at, so they stand until remote access is turned on.
+ */
+function stopStillHolds(stopped: AccessStop, block: RemoteAccessBlock | null): boolean {
+  if (stopped === 'password') return block !== null && block !== 'onlyAllowedNetworks';
+  if (stopped === 'networks') return block === 'onlyAllowedNetworks';
+  return true;
+}
+
 function unreachableNotice(): ViewNotice {
   return notice('serviceUnreachable', 'warning', null);
 }
@@ -149,32 +216,117 @@ export function remoteAccessView(status: RemoteAccessStatus): RemoteAccessView {
       notices: [],
       canStart: false,
       canRemove: false,
+      canTurnOn: false,
+      canTurnOff: false,
       needsAttention: false,
     };
   }
 
   if (status.linked) {
-    const { reachable, step } = status.linked;
+    const { reachable, step, access } = status.linked;
     const notices: ViewNotice[] = [];
-    if (!reachable) notices.push(unreachableNotice());
-    // A password taken off or "Only allow these networks" switched on after
-    // linking: the same one thing to do as before linking.
-    if (block) notices.push(BLOCK_NOTICES[block]);
-    const body: RemoteAccessBody = step === 'subscribe' ? 'ended' : step ?? 'waiting';
-    return {
-      body,
-      lead: !reachable || body === 'waiting'
-        ? lead('warning', 'unreachable.title', 'unreachable.body')
-        : body === 'ended' ? lead('neutral', 'ended.title', 'ended.body')
-          : body === 'chooseAddress' ? lead('info', 'linked.title', 'linked.chooseAddress')
-            // Not green: the account is ready, but the address does not open
-            // until this Home Screens has set itself up, which comes later.
-            : lead('info', 'linked.title', 'linked.ready'),
-      notices,
-      canStart: false,
-      canRemove: atHome,
-      needsAttention: !reachable || block !== null,
-    };
+    // The website's part comes first: a subscription, then an address.
+    const website = step === 'subscribe' || step === 'chooseAddress' || (step === null && access.state === 'off' && !access.everOn && access.stopped === null);
+    if (website) {
+      if (!reachable) notices.push(unreachableNotice());
+      // A password taken off or "Only allow these networks" switched on after
+      // linking: the same one thing to do as before linking.
+      if (block) notices.push(BLOCK_NOTICES[block]);
+      const body: RemoteAccessBody = step === 'subscribe' ? 'ended' : step ?? 'waiting';
+      return {
+        body,
+        lead: !reachable || body === 'waiting'
+          ? lead('warning', 'unreachable.title', 'unreachable.body')
+          : body === 'ended' ? lead('neutral', 'ended.title', 'ended.body')
+            : lead('info', 'linked.title', 'linked.chooseAddress'),
+        notices,
+        canStart: false,
+        canRemove: atHome,
+        canTurnOn: false,
+        canTurnOff: false,
+        needsAttention: !reachable || block !== null,
+      };
+    }
+
+    if (status.helper === 'none') {
+      return {
+        body: 'cannotRun',
+        lead: lead('neutral', 'cannotRun.title', 'cannotRun.body'),
+        notices,
+        canStart: false,
+        canRemove: atHome,
+        canTurnOn: false,
+        canTurnOff: false,
+        needsAttention: false,
+      };
+    }
+
+    const canTurnOn = atHome && block === null;
+    switch (access.state) {
+      case 'settingUp':
+        return {
+          body: 'settingUp',
+          lead: lead('info', 'settingUp.title', 'settingUp.body'),
+          notices,
+          canStart: false, canRemove: atHome, canTurnOn: false, canTurnOff: atHome,
+          needsAttention: false,
+        };
+      case 'failed': {
+        const problem = viewProblem(access.problem);
+        notices.push(notice(`failed-${problem}`, problem === 'notReal' ? 'danger' : 'warning', canTurnOn ? 'tryAgain' : null));
+        if (block) notices.push(BLOCK_NOTICES[block]);
+        return {
+          body: 'failed',
+          lead: lead('warning', 'failed.title', 'failed.body'),
+          notices,
+          canStart: false, canRemove: atHome, canTurnOn, canTurnOff: atHome,
+          needsAttention: true,
+        };
+      }
+      case 'on': {
+        // A helper started a moment ago (the switch, a restart) is on its way, not in trouble.
+        const connected = access.link === 'connected' || access.starting;
+        // The home internet, nearly always. The helper tries again by itself.
+        if (!connected) notices.push(notice('notConnected', 'warning', null));
+        return {
+          body: 'on',
+          lead: connected ? lead('success', 'on.title', 'on.body') : lead('warning', 'on.notConnectedTitle', 'unreachable.body'),
+          notices,
+          canStart: false, canRemove: atHome, canTurnOn: false, canTurnOff: atHome,
+          needsAttention: !connected,
+        };
+      }
+      case 'off': {
+        const { stopped } = access;
+        // Stopped for the password or the network rule: the block's own notice says what to do while
+        // that is still so. Once it is put right the page says so, and if something else is in the
+        // way now, that is what it names.
+        const mendable = stopped === 'password' || stopped === 'networks';
+        const holds = stopped !== null && stopStillHolds(stopped, block);
+        // Whether the family has renewed is the service's to say, and it has to be asked.
+        const renewalUnknown = stopped === 'subscription' && !reachable;
+        if (stopped && !(mendable && (holds || block))) {
+          const said = notice(`stopped-${stopped}`, stopped === 'badRouting' ? 'danger' : 'warning', null);
+          notices.push(renewalUnknown ? { ...said, bodyKey: `${NOTICES}.stopped-subscription.unknown` } : said);
+        }
+        if (block) notices.push(BLOCK_NOTICES[block]);
+        if (!reachable && !access.everOn && !renewalUnknown) notices.push(unreachableNotice());
+        const never = !access.everOn && stopped === null;
+        const words = stopped === null ? 'off.paused'
+          : !mendable || holds ? `stopped.${stopped}`
+            : block ? `blocked.${block}` : 'stopped.sorted';
+        return {
+          body: never ? 'ready' : 'off',
+          lead: never
+            // Not green: the account is ready, but the address does not open until it is turned on here.
+            ? (reachable ? lead('info', 'linked.title', 'linked.ready') : lead('warning', 'unreachable.title', 'unreachable.body'))
+            : lead(stopped || block ? 'warning' : 'neutral', 'off.title', words),
+          notices,
+          canStart: false, canRemove: atHome, canTurnOn: canTurnOn && (reachable || access.everOn) && !renewalUnknown, canTurnOff: false,
+          needsAttention: stopped !== null || block !== null || (!reachable && !access.everOn),
+        };
+      }
+    }
   }
 
   const notices: ViewNotice[] = [];
@@ -188,10 +340,14 @@ export function remoteAccessView(status: RemoteAccessStatus): RemoteAccessView {
   }
   return {
     body: 'intro',
-    lead: block ? lead('warning', 'blocked.title', `blocked.${block}`) : lead('neutral', 'off.title', 'off.body'),
-    notices,
-    canStart: !block && atHome && status.serviceConfigured,
+    // No sending anybody off to pay for something this computer cannot run.
+    lead: status.helper === 'none' ? lead('neutral', 'cannotRun.title', 'cannotRun.body')
+      : block ? lead('warning', 'blocked.title', `blocked.${block}`) : lead('neutral', 'off.title', 'off.body'),
+    notices: status.helper === 'none' ? [] : notices,
+    canStart: !block && atHome && status.serviceConfigured && status.helper !== 'none',
     canRemove: false,
+    canTurnOn: false,
+    canTurnOff: false,
     // Not being able to start is nothing that wants doing: a family that
     // never asked for remote access is not nagged about its password.
     needsAttention: false,

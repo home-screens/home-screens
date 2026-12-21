@@ -1,6 +1,5 @@
-import { getIpAllowlistConfig, passwordStandingForOutside } from './auth';
 import { RefusalError } from './refusal';
-import { remoteAccess } from './remote-access-runtime';
+import { outsideStanding as standing, remoteAccess } from './remote-access-runtime';
 import { isRemoteRequest } from './remote-request';
 import { remoteAccessBlock, type RemoteAccessStatus } from './remote-access-view';
 import type { RemoteAccessOutcome } from './remote-access-controller';
@@ -14,13 +13,10 @@ import type { RemoteAccessOutcome } from './remote-access-controller';
 
 type Asker = { headers: { get(name: string): string | null } };
 
-async function standing(): Promise<Pick<RemoteAccessStatus, 'password' | 'onlyAllowedNetworks'>> {
-  const [password, networks] = await Promise.all([passwordStandingForOutside(), getIpAllowlistConfig()]);
-  // The gate only turns anyone away once the list has a network on it.
-  return { password, onlyAllowedNetworks: networks.restrictAccess && networks.allowlist.length > 0 };
-}
-
 export async function readRemoteAccessStatus(request: Asker): Promise<RemoteAccessStatus> {
+  // A password or network change answers before remote access has been turned
+  // off for it. The page never reads the moment in between.
+  await remoteAccess().recheck().catch(() => {});
   const [where, facts] = await Promise.all([standing(), remoteAccess().facts()]);
   return { ...where, fromOutside: isRemoteRequest(request), ...facts };
 }
@@ -37,6 +33,10 @@ const REFUSALS: Record<Exclude<RemoteAccessOutcome, { ok: true }>['refusal'], { 
   serviceUnreachable: { status: 503, message: 'The remote access service could not be reached. Nothing changed.' },
   tooMany: { status: 429, message: 'Too many codes were asked for. Wait a few minutes and try again.' },
   alreadyLinked: { status: 409, message: 'This Home Screens is already linked.' },
+  notLinked: { status: 409, message: 'This Home Screens is not linked to an account.' },
+  notReady: { status: 409, message: 'Remote access needs a subscription and an address chosen on the website first.' },
+  cannotRun: { status: 409, message: 'The remote access helper has no version for this computer.' },
+  blocked: { status: 409, message: 'Remote access cannot be turned on yet: the password or "Only allow these networks" is in the way.' },
 };
 
 /** Turns a refused change into the hub's refusal; a change that went through passes. */

@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import {
-  addressWords, hubLabel, linkedStepFrom, minutesLeft, remoteAccessBlock, remoteAccessView,
+  addressWords, hubLabel, linkedStepFrom, minutesLeft, remoteAccessBlock, remoteAccessView, turnOnSteps,
   type RemoteAccessStatus,
 } from '../remote-access-view';
 import { flatten, loadDict } from '@/i18n/__tests__/helpers/dict';
@@ -10,6 +10,7 @@ const OFF: RemoteAccessStatus = {
   onlyAllowedNetworks: false,
   fromOutside: false,
   serviceConfigured: true,
+  helper: 'fetched',
   ended: null,
   linking: null,
   linked: null,
@@ -20,10 +21,22 @@ const LINKING: RemoteAccessStatus = {
   linking: { userCode: 'ABCD-2345', linkUrl: 'https://account.example/link?code=ABCD-2345', label: 'Kitchen', secondsLeft: 1620 },
 };
 
-function linked(over: Partial<NonNullable<RemoteAccessStatus['linked']>> = {}): RemoteAccessStatus {
+type Linked = NonNullable<RemoteAccessStatus['linked']>;
+type Access = Linked['access'];
+
+const NEVER_ON: Access = {
+  state: 'off', step: null, problem: null, stopped: null, everOn: false,
+  link: 'notConnected', starting: false, retrying: false, linkSince: 0, lastConnectedAt: null, lastOpenedAt: null,
+};
+const ON: Access = { ...NEVER_ON, state: 'on', everOn: true, link: 'connected', linkSince: 1000 };
+
+function linked(over: Partial<Linked> = {}, access: Partial<Access> = {}): RemoteAccessStatus {
   return {
     ...OFF,
-    linked: { label: 'Kitchen', reachable: true, step: 'ready', address: 'https://smith.example', website: 'https://account.example', ...over },
+    linked: {
+      label: 'Kitchen', reachable: true, step: 'ready', address: 'https://smith.example', website: 'https://account.example',
+      access: { ...NEVER_ON, ...access }, ...over,
+    },
   };
 }
 
@@ -130,8 +143,8 @@ describe('what the Remote access page shows', () => {
 
   it('linked, with nothing left to do on the website', () => {
     const view = remoteAccessView(linked());
-    expect(view).toMatchObject({ body: 'ready', canRemove: true, needsAttention: false, notices: [] });
-    // Blue, not green: the address does not open until the hub has set itself up.
+    expect(view).toMatchObject({ body: 'ready', canRemove: true, canTurnOn: true, canTurnOff: false, needsAttention: false, notices: [] });
+    // Blue, not green: the address does not open until it is turned on here.
     expect(view.lead.tone).toBe('info');
   });
 
@@ -149,6 +162,8 @@ describe('what the Remote access page shows', () => {
     expect(view.notices.map((n) => n.id)).toEqual(['serviceUnreachable']);
     expect(view.needsAttention).toBe(true);
     expect(view.canRemove).toBe(true);
+    // Turning on for the first time needs the service.
+    expect(view.canTurnOn).toBe(false);
   });
 
   it('linked, and the service has not answered since the hub started', () => {
@@ -171,13 +186,189 @@ describe('what the Remote access page shows', () => {
       ...(['none', 'short', 'common', 'unknown'] as const).map((password) => ({ ...OFF, password })),
       { ...OFF, onlyAllowedNetworks: true },
       ...(['expired', 'refused', 'unlinkedElsewhere'] as const).map((ended) => ({ ...OFF, ended })),
+      { ...OFF, helper: 'none' }, { ...linked(), helper: 'none' },
+      linked({}, { state: 'settingUp', step: 'fetch' }),
+      ...PROBLEMS.map((problem) => linked({}, { state: 'failed', step: 'start', problem })),
+      linked({}, ON), linked({}, { ...ON, link: 'reconnecting' }),
+      linked({}, { everOn: true }),
+      ...STOPS.map((stopped) => linked({}, { everOn: true, stopped })),
+      ...STOPS.map((stopped) => ({ ...linked({}, { everOn: true, stopped }), onlyAllowedNetworks: true })),
+      ...STOPS.map((stopped) => ({ ...linked({}, { everOn: true, stopped }), password: 'short' as const })),
+      ...STOPS.map((stopped) => linked({ reachable: false }, { everOn: true, stopped })),
+      ...STOPS.map((stopped) => linked({ reachable: false, step: null }, { stopped })),
     ];
+    expect(words['settings.remoteAccessPage.steps.retrying']).toEqual(expect.any(String));
+    expect(words['settings.remoteAccessPage.rows.subscriptionUnknown']).toEqual(expect.any(String));
+    // Every state a step can be listed in has its words too.
+    for (const step of ['setUp', 'fetch', 'check', 'start', 'try']) {
+      for (const form of ['name', 'done']) expect(words[`settings.remoteAccessPage.steps.${step}.${form}`], `${step}.${form}`).toEqual(expect.any(String));
+    }
     for (const status of statuses) {
       const view = remoteAccessView(status);
       for (const key of [view.lead.titleKey, view.lead.bodyKey, ...view.notices.flatMap((n) => [n.titleKey, n.bodyKey])]) {
         expect(words[key], key).toEqual(expect.any(String));
       }
     }
+  });
+});
+
+const PROBLEMS = ['unreachable', 'tooMany', 'noAddress', 'download', 'notReal', 'storage', 'doorTaken', 'wontRun', 'notConnected', 'notAnswering'] as const;
+const STOPS = ['password', 'networks', 'subscription', 'closedByService', 'badRouting'] as const;
+
+describe('what the page shows once the hub is linked and the website is done', () => {
+  it('a computer with no helper: says so, offers nothing to turn on, and still lets the link be removed', () => {
+    const view = remoteAccessView({ ...linked(), helper: 'none' });
+    expect(view).toMatchObject({ body: 'cannotRun', canTurnOn: false, canTurnOff: false, canRemove: true, needsAttention: false });
+    expect(view.lead.titleKey).toBe('settings.remoteAccessPage.lead.cannotRun.title');
+  });
+
+  it('a computer with no helper, not linked: nobody is sent off to pay for it', () => {
+    const view = remoteAccessView({ ...OFF, helper: 'none' });
+    expect(view).toMatchObject({ body: 'intro', canStart: false, notices: [] });
+    expect(view.lead.titleKey).toBe('settings.remoteAccessPage.lead.cannotRun.title');
+  });
+
+  it('turning on: the steps, with only a way to cancel', () => {
+    const view = remoteAccessView(linked({}, { state: 'settingUp', step: 'check' }));
+    expect(view).toMatchObject({ body: 'settingUp', canTurnOn: false, canTurnOff: true, canRemove: true, needsAttention: false, notices: [] });
+    expect(view.lead).toMatchObject({ tone: 'info', titleKey: 'settings.remoteAccessPage.lead.settingUp.title' });
+  });
+
+  it.each(PROBLEMS)('a step failed (%s): one notice with "Try again", and a count', (problem) => {
+    const view = remoteAccessView(linked({}, { state: 'failed', step: 'fetch', problem }));
+    expect(view).toMatchObject({ body: 'failed', canTurnOn: true, canTurnOff: true, needsAttention: true });
+    expect(view.lead.tone).toBe('warning');
+    const said = problem === 'noAddress' ? 'unreachable' : problem;
+    expect(view.notices).toMatchObject([{ id: `failed-${said}`, action: 'tryAgain', tone: problem === 'notReal' ? 'danger' : 'warning' }]);
+  });
+
+  it('a step failed, read from outside: no "Try again"', () => {
+    const view = remoteAccessView({ ...linked({}, { state: 'failed', step: 'fetch', problem: 'download' }), fromOutside: true });
+    expect(view.notices).toMatchObject([{ id: 'failed-download', action: null }]);
+    expect(view).toMatchObject({ canTurnOn: false, canTurnOff: false, canRemove: false });
+  });
+
+  it('on and connected: green, nothing to do', () => {
+    const view = remoteAccessView(linked({}, ON));
+    expect(view).toMatchObject({ body: 'on', canTurnOn: false, canTurnOff: true, canRemove: true, needsAttention: false, notices: [] });
+    expect(view.lead).toEqual({ tone: 'success', titleKey: 'settings.remoteAccessPage.lead.on.title', bodyKey: 'settings.remoteAccessPage.lead.on.body' });
+  });
+
+  it.each(['reconnecting', 'notConnected'] as const)('on but %s: amber, says it is trying by itself, and a count', (link) => {
+    const view = remoteAccessView(linked({}, { ...ON, link }));
+    expect(view).toMatchObject({ body: 'on', needsAttention: true, canTurnOff: true });
+    expect(view.lead).toMatchObject({ tone: 'warning', titleKey: 'settings.remoteAccessPage.lead.on.notConnectedTitle' });
+    expect(view.notices.map((n) => n.id)).toEqual(['notConnected']);
+  });
+
+  it('on and only just started: calm, with no notice and no count, since it is on its way', () => {
+    const view = remoteAccessView(linked({}, { ...ON, link: 'reconnecting', starting: true }));
+    expect(view).toMatchObject({ body: 'on', needsAttention: false, notices: [] });
+    expect(view.lead).toMatchObject({ tone: 'success', titleKey: 'settings.remoteAccessPage.lead.on.title' });
+  });
+
+  it('on, and the service cannot be asked: nothing to say, since the address works without it', () => {
+    const view = remoteAccessView(linked({ reachable: false }, ON));
+    expect(view).toMatchObject({ body: 'on', needsAttention: false, notices: [] });
+    expect(view.lead.tone).toBe('success');
+  });
+
+  it('turned off by a grown-up: the switch works, with nothing to explain', () => {
+    const view = remoteAccessView(linked({}, { everOn: true }));
+    expect(view).toMatchObject({ body: 'off', canTurnOn: true, canTurnOff: false, needsAttention: false, notices: [] });
+    expect(view.lead).toEqual({ tone: 'neutral', titleKey: 'settings.remoteAccessPage.lead.off.title', bodyKey: 'settings.remoteAccessPage.lead.off.paused' });
+    // The service is not needed to open an address that has worked before.
+    expect(remoteAccessView(linked({ reachable: false }, { everOn: true }))).toMatchObject({ canTurnOn: true, notices: [] });
+  });
+
+  it('turned itself off for "Only allow these networks": says why, sends them to Security, and the switch is greyed out', () => {
+    const view = remoteAccessView({ ...linked({}, { everOn: true, stopped: 'networks' }), onlyAllowedNetworks: true });
+    expect(view).toMatchObject({ body: 'off', canTurnOn: false, needsAttention: true });
+    expect(view.lead).toMatchObject({ tone: 'warning', bodyKey: 'settings.remoteAccessPage.lead.stopped.networks' });
+    // One notice, not two saying the same thing.
+    expect(view.notices).toMatchObject([{ id: 'onlyAllowedNetworks', action: 'openSecurity' }]);
+  });
+
+  it('turned itself off for the password: the password notice, then once it is fixed the note that it is safe to turn back on', () => {
+    const weak = remoteAccessView({ ...linked({}, { everOn: true, stopped: 'password' }), password: 'short' });
+    expect(weak.notices).toMatchObject([{ id: 'shortPassword', action: 'changePassword' }]);
+    expect(weak.canTurnOn).toBe(false);
+    const fixed = remoteAccessView(linked({}, { everOn: true, stopped: 'password' }));
+    expect(fixed.notices).toMatchObject([{ id: 'stopped-password', action: null }]);
+    expect(fixed).toMatchObject({ body: 'off', canTurnOn: true, needsAttention: true });
+  });
+
+  it('stops saying the password is too weak once it has been changed for a good one', () => {
+    const fixed = remoteAccessView(linked({}, { everOn: true, stopped: 'password' }));
+    expect(fixed.lead).toEqual({ tone: 'warning', titleKey: 'settings.remoteAccessPage.lead.off.title', bodyKey: 'settings.remoteAccessPage.lead.stopped.sorted' });
+    // While it is still weak, it goes on saying so.
+    const weak = remoteAccessView({ ...linked({}, { everOn: true, stopped: 'password' }), password: 'common' });
+    expect(weak.lead.bodyKey).toBe('settings.remoteAccessPage.lead.stopped.password');
+  });
+
+  it('names what is in the way now, not what was: stopped for the password, with "Only allow these networks" on since', () => {
+    const view = remoteAccessView({ ...linked({}, { everOn: true, stopped: 'password' }), onlyAllowedNetworks: true });
+    expect(view.lead.bodyKey).toBe('settings.remoteAccessPage.lead.blocked.onlyAllowedNetworks');
+    // One notice, saying the one thing to do. Not the note that it can be turned back on, which it cannot.
+    expect(view.notices).toMatchObject([{ id: 'onlyAllowedNetworks', action: 'openSecurity' }]);
+    expect(view.canTurnOn).toBe(false);
+    // And the other way round: stopped for the networks, the switch off again, the password weak since.
+    const other = remoteAccessView({ ...linked({}, { everOn: true, stopped: 'networks' }), password: 'short' });
+    expect(other.lead.bodyKey).toBe('settings.remoteAccessPage.lead.blocked.shortPassword');
+    expect(other.notices).toMatchObject([{ id: 'shortPassword' }]);
+  });
+
+  it('says "Only allow these networks" is off again only when it is', () => {
+    const fixed = remoteAccessView(linked({}, { everOn: true, stopped: 'networks' }));
+    expect(fixed.lead.bodyKey).toBe('settings.remoteAccessPage.lead.stopped.sorted');
+    expect(fixed.notices).toMatchObject([{ id: 'stopped-networks' }]);
+    expect(fixed.canTurnOn).toBe(true);
+  });
+
+  it('does not say the family has renewed when the service cannot be asked whether they have', () => {
+    const known = remoteAccessView(linked({}, { everOn: true, stopped: 'subscription' }));
+    expect(known.notices).toMatchObject([{ id: 'stopped-subscription', bodyKey: 'settings.remoteAccessPage.notices.stopped-subscription.body' }]);
+    expect(known.canTurnOn).toBe(true);
+    const unknown = remoteAccessView(linked({ reachable: false }, { everOn: true, stopped: 'subscription' }));
+    expect(unknown.notices).toMatchObject([{ id: 'stopped-subscription', bodyKey: 'settings.remoteAccessPage.notices.stopped-subscription.unknown' }]);
+    expect(unknown.canTurnOn).toBe(false);
+  });
+
+  it('closed for where the helper was told to send visitors: says so in red, and it is never lost behind "can\'t reach the service"', () => {
+    const view = remoteAccessView(linked({}, { stopped: 'badRouting' }));
+    expect(view).toMatchObject({ body: 'off', needsAttention: true });
+    expect(view.lead).toEqual({ tone: 'warning', titleKey: 'settings.remoteAccessPage.lead.off.title', bodyKey: 'settings.remoteAccessPage.lead.stopped.badRouting' });
+    expect(view.notices).toMatchObject([{ id: 'stopped-badRouting', tone: 'danger', action: null }]);
+    // A hub restarted since, with the service out of reach: the reason still shows.
+    const later = remoteAccessView(linked({ reachable: false, step: null }, { stopped: 'badRouting' }));
+    expect(later.body).toBe('off');
+    expect(later.notices.map((n) => n.id)).toContain('stopped-badRouting');
+    expect(later.canTurnOn).toBe(false);
+  });
+
+  it('closed by the service: says so and the switch works', () => {
+    const view = remoteAccessView(linked({}, { stopped: 'closedByService' }));
+    expect(view).toMatchObject({ body: 'off', canTurnOn: true });
+    expect(view.notices.map((n) => n.id)).toEqual(['stopped-closedByService']);
+  });
+
+  it('the subscription ended while on: the ended page, as before', () => {
+    expect(remoteAccessView(linked({ step: 'subscribe' }, { everOn: true, stopped: 'subscription' })).body).toBe('ended');
+  });
+
+  it('lists the steps a fetched helper goes through, and marks where it is', () => {
+    expect(turnOnSteps('fetched', { state: 'settingUp', step: 'check' })).toEqual([
+      { id: 'setUp', state: 'done' }, { id: 'fetch', state: 'done' }, { id: 'check', state: 'doing' },
+      { id: 'start', state: 'waiting' }, { id: 'try', state: 'waiting' },
+    ]);
+    expect(turnOnSteps('fetched', { state: 'failed', step: 'fetch' }).map((s) => s.state)).toEqual(['done', 'failed', 'waiting', 'waiting', 'waiting']);
+    expect(turnOnSteps('fetched', { state: 'on', step: null }).every((s) => s.state === 'done')).toBe(true);
+  });
+
+  it('leaves fetching and checking out for a helper that came with the install', () => {
+    expect(turnOnSteps('provided', { state: 'settingUp', step: 'start' })).toEqual([
+      { id: 'setUp', state: 'done' }, { id: 'start', state: 'doing' }, { id: 'try', state: 'waiting' },
+    ]);
   });
 });
 

@@ -11,7 +11,10 @@
       "blocked": "Fjernadgang kan ikke sættes op endnu. Denne side fortæller, hvad der skal gøres først.",
       "serviceUnreachable": "Kunne ikke få fat i fjernadgangstjenesten, så intet blev ændret. Prøv igen om lidt.",
       "tooMany": "Der er bedt om for mange koder. Vent et par minutter, og prøv igen.",
-      "alreadyLinked": "Denne Home Screens er allerede knyttet til en konto."
+      "alreadyLinked": "Denne Home Screens er allerede knyttet til en konto.",
+      "notLinked": "Denne Home Screens er ikke knyttet til en konto endnu.",
+      "notReady": "Der er først noget, der skal gøres færdigt på hjemmesiden.",
+      "cannotRun": "Fjernadgang kan ikke køre på denne computer."
     }
   },
   "languageAndRegion": {
@@ -2653,7 +2656,12 @@
           "title": "Alle enheder ser ud til at have samme adresse",
           "message": "Docker sender alle besøgende videre som {address}, så Home Screens ikke kan kende den ene enhed fra den anden. En liste her ville lukke alle ind eller holde alle ude. Vil du bruge disse grænser, så kør containeren på computerens eget netværk, eller sæt en proxy foran og angiv den i HS_TRUSTED_PROXIES."
         },
-        "dockerCheck": "Tjek, at det virkelig er din enheds adresse. Nogle Docker-opsætninger sender alle besøgende videre som den samme adresse, og så kan disse grænser ikke kende den ene enhed fra den anden."
+        "dockerCheck": "Tjek, at det virkelig er din enheds adresse. Nogle Docker-opsætninger sender alle besøgende videre som den samme adresse, og så kan disse grænser ikke kende den ene enhed fra den anden.",
+        "remoteAccessConfirm": {
+          "title": "Vil I slå fjernadgang fra?",
+          "body": "“{switchName}” og fjernadgang kan ikke være slået til samtidig. Når I gemmer dette, lukkes familiens adresse, indtil I slår fjernadgang til igen. Tilknytningen og abonnementet bliver bevaret.",
+          "confirm": "Gem og luk adressen"
+        }
       },
       "modal": {
         "setTitle": "Vælg en adgangskode",
@@ -2677,7 +2685,13 @@
           "other": "Dine displays forbliver lukket ind."
         },
         "wallsOff": "Et display, der er slukket lige nu, beder om at blive lukket ind, når det kommer tilbage.",
-        "wallsSeeList": "Se listen"
+        "wallsSeeList": "Se listen",
+        "remoteAccess": {
+          "short": "Fjernadgang kræver en adgangskode på mindst {min} tegn, og denne er kortere. Den virker derhjemme, men når I gemmer den, lukkes familiens adresse, indtil I vælger en længere og slår fjernadgang til igen.",
+          "common": "Denne adgangskode er en, som mange bruger, så den er ikke sikker nok til fjernadgang. Den virker derhjemme, men når I gemmer den, lukkes familiens adresse, indtil I vælger en anden og slår fjernadgang til igen.",
+          "remove": "Fjernadgang kan ikke være slået til uden en adgangskode. Når I fjerner den, lukkes familiens adresse, indtil I vælger en ny adgangskode og slår fjernadgang til igen.",
+          "confirmRemove": "Fjern og luk adressen"
+        }
       },
       "errors": {
         "passwordsDoNotMatch": "Adgangskoderne er ikke ens",
@@ -2709,12 +2723,14 @@
       "homeOnly": "At knytte Home Screens til en konto kan kun startes derhjemme, på jeres eget Wi-Fi.",
       "actions": {
         "openSecurity": "Åbn Sikkerhed",
-        "newCode": "Lav en ny kode"
+        "newCode": "Lav en ny kode",
+        "tryAgain": "Prøv igen"
       },
       "lead": {
         "off": {
           "title": "Fjernadgang er slået fra",
-          "body": "Editoren og familiefjernbetjeningen kan kun åbnes på jeres Wi-Fi derhjemme."
+          "body": "Editoren og familiefjernbetjeningen kan kun åbnes på jeres Wi-Fi derhjemme.",
+          "paused": "Jeres adresse er lukket, indtil I slår den til igen. Den er stadig jeres."
         },
         "blocked": {
           "title": "Fjernadgang kan ikke sættes op endnu",
@@ -2740,6 +2756,31 @@
         "ended": {
           "title": "Fjernadgang er stoppet",
           "body": "Jeres abonnement er udløbet."
+        },
+        "cannotRun": {
+          "title": "Fjernadgang kan ikke køre på denne computer",
+          "body": "Fjernadgangshjælperen findes ikke til den computer, Home Screens kører på, så der er ikke noget at sætte op her."
+        },
+        "settingUp": {
+          "title": "Sætter fjernadgang op…",
+          "body": "Det tager cirka et minut. I kan godt forlade siden, det fortsætter af sig selv."
+        },
+        "failed": {
+          "title": "Fjernadgang er ikke slået til endnu",
+          "body": "Opsætningen gik i stå undervejs. Intet derhjemme er ændret, og I er stadig knyttet til kontoen."
+        },
+        "on": {
+          "title": "Fjernadgang er slået til",
+          "body": "Familien kan åbne editoren og familiefjernbetjeningen alle steder fra, når de er logget ind.",
+          "notConnectedTitle": "Fjernadgang er slået til, men jeres adresse kan ikke nås lige nu"
+        },
+        "stopped": {
+          "password": "Home Screens lukkede jeres adresse, fordi adgangskoden ikke længere er stærk nok til brug udefra.",
+          "networks": "“{switchName}” blev slået til, og de to kan ikke være slået til samtidig.",
+          "subscription": "Home Screens lukkede jeres adresse, da abonnementet udløb.",
+          "closedByService": "Jeres adresse blev lukket fra jeres konto på hjemmesiden.",
+          "badRouting": "Home Screens lukkede jeres adresse for at passe på jeres hjem.",
+          "sorted": "Home Screens lukkede jeres adresse for et stykke tid siden. Det, der stod i vejen, er nu bragt i orden."
         }
       },
       "notices": {
@@ -2778,6 +2819,67 @@
         "serviceUnreachable": {
           "title": "Kan ikke få fat i fjernadgangstjenesten",
           "body": "Home Screens kunne ikke få fat i fjernadgangstjenesten lige nu. Alt derhjemme virker stadig. Det er næsten altid internettet derhjemme: se, om andre ting i huset er online."
+        },
+        "notConnected": {
+          "title": "Jeres adresse har ikke forbindelse lige nu",
+          "body": "Home Screens prøver igen med få sekunders mellemrum, og jeres adresse kommer tilbage af sig selv, uden at I skal gøre noget her. Alt derhjemme virker stadig. Det er næsten altid internettet derhjemme: se, om andre ting i huset er online."
+        },
+        "failed-unreachable": {
+          "title": "Kunne ikke spørge fjernadgangstjenesten",
+          "body": "Home Screens kunne ikke få fat i den for at gøre jeres adresse klar. Tjek, at Home Screens er online, og prøv så igen."
+        },
+        "failed-tooMany": {
+          "title": "For mange forsøg i træk",
+          "body": "Efter så mange forsøg beder fjernadgangstjenesten om en pause. Vent en time, og prøv så igen."
+        },
+        "failed-download": {
+          "title": "Kunne ikke hente fjernadgangshjælperen",
+          "body": "Overførslen stoppede undervejs. Tjek, at Home Screens er online, og prøv så igen."
+        },
+        "failed-notReal": {
+          "title": "Hjælperen, der kom frem, er ikke den ægte",
+          "body": "Home Screens smed den væk uden at starte den. Prøv igen. Hvis det bliver ved, så lad fjernadgang være slået fra, og giv os besked."
+        },
+        "failed-storage": {
+          "title": "Kunne ikke gemme fjernadgangshjælperen",
+          "body": "Home Screens kunne ikke gemme en fil, den skal bruge, nok fordi lageret er fyldt. Ryd lidt plads, og prøv så igen."
+        },
+        "failed-doorTaken": {
+          "title": "Et andet program står i vejen",
+          "body": "Noget andet på denne computer bruger allerede det, fjernadgang skal bruge for at lukke besøgende ind. Det hjælper som regel at genstarte computeren. Prøv så igen."
+        },
+        "failed-wontRun": {
+          "title": "Fjernadgangshjælperen vil ikke starte",
+          "body": "Den stoppede, lige så snart den startede, flere gange i træk. Prøv igen, og genstart Home Screens først, hvis det bliver ved."
+        },
+        "failed-notConnected": {
+          "title": "Fjernadgangshjælperen kunne ikke få forbindelse",
+          "body": "Den startede, men kom aldrig igennem til fjernadgangstjenesten. Se, om andre ting i huset er online, og prøv så igen. Nogle netværk, for eksempel på en skole eller en arbejdsplads, lader den ikke komme igennem."
+        },
+        "failed-notAnswering": {
+          "title": "Jeres adresse svarer ikke udefra endnu",
+          "body": "Home Screens blev ved med at prøve i nogle minutter. En ny adresse kan være lidt om at virke alle steder, så vent et par minutter, og prøv igen."
+        },
+        "stopped-password": {
+          "title": "Fjernadgang slog sig selv fra",
+          "body": "Adgangskoden blev ændret eller fjernet, og udefra er den den eneste lås på døren. Jeres adresse, tilknytning og abonnement er alle bevaret. Slå fjernadgang til igen herunder."
+        },
+        "stopped-networks": {
+          "title": "“{switchName}” slog fjernadgang fra",
+          "body": "Den kontakt er slået fra igen nu, så I kan slå fjernadgang til igen herunder. Jeres adresse og tilknytning blev bevaret."
+        },
+        "stopped-subscription": {
+          "title": "Fjernadgang stoppede sammen med abonnementet",
+          "body": "Nu hvor I har fornyet, kan I slå fjernadgang til igen herunder. Jeres adresse er den samme som før.",
+          "unknown": "Home Screens kan ikke nå fjernadgangstjenesten lige nu og ved derfor ikke, om jeres abonnement kører igen. Den tjekker selv igen."
+        },
+        "stopped-closedByService": {
+          "title": "Jeres adresse blev lukket på hjemmesiden",
+          "body": "Den blev lukket fra jeres konto, ikke herfra, og intet derhjemme er ændret. Slå fjernadgang til igen herunder for at åbne den igen."
+        },
+        "stopped-badRouting": {
+          "title": "Fjernadgang blev lukket for at passe på jeres hjem",
+          "body": "Fjernadgangstjenesten prøvede at sende besøgende et andet sted hen end til den dør, som denne Home Screens har til dem, der kommer udefra, så Home Screens lukkede jeres adresse med det samme. Intet derhjemme er ændret. Giv os besked, før I slår fjernadgang til igen."
         }
       },
       "intro": {
@@ -2826,7 +2928,12 @@
       },
       "ready": {
         "title": "Familiens adresse",
-        "notYet": "Adressen åbner ikke endnu. Det sidste trin er, at Home Screens sætter sig selv op her, og det kan denne version ikke endnu."
+        "notOpenYet": "Adressen åbner ikke endnu.",
+        "takes": {
+          "fetched": "Når I slår fjernadgang til, hentes et lille hjælpeprogram på cirka 40 MB. Det tager omkring et minut.",
+          "provided": "Det tager omkring et minut at slå fjernadgang til."
+        },
+        "turnOn": "Slå fjernadgang til"
       },
       "ended": {
         "title": "Intet derhjemme er ændret",
@@ -2838,11 +2945,71 @@
       },
       "remove": {
         "title": "Stop og fjern",
-        "body": "Tager fjernadgang af denne Home Screens og fjerner den fra jeres konto. Jeres konto, abonnement og adresse bliver ikke rørt, så I kan knytte den til igen her eller på en ny Home Screens.",
+        "body": "Tager fjernadgang af denne Home Screens.",
         "button": "Stop og fjern…",
         "removing": "Fjerner…",
         "confirmTitle": "Vil I fjerne fjernadgang fra denne Home Screens?",
-        "confirmBody": "Denne Home Screens bliver fjernet fra jeres konto. Intet derhjemme ændres, og intet af det, familien gemmer i Home Screens, bliver rørt. Abonnementet bliver ikke opsagt: gå til jeres konto på hjemmesiden for at stoppe betalingen."
+        "confirmBody": "Intet derhjemme ændres, og intet af det, familien gemmer i Home Screens, bliver rørt.",
+        "does": {
+          "fetched": "Det lukker jeres adresse, fjerner fjernadgangshjælperen og fjerner denne Home Screens fra jeres konto.",
+          "provided": "Det lukker jeres adresse, stopper fjernadgangshjælperen og fjerner denne Home Screens fra jeres konto."
+        },
+        "keeps": "Jeres konto, abonnement og adresse bliver ikke rørt, så I kan knytte den til igen her eller på en ny Home Screens.",
+        "confirmDoes": {
+          "fetched": "Jeres adresse lukker med det samme, fjernadgangshjælperen bliver fjernet, og denne Home Screens bliver fjernet fra jeres konto.",
+          "provided": "Jeres adresse lukker med det samme, fjernadgangshjælperen bliver stoppet, og denne Home Screens bliver fjernet fra jeres konto."
+        },
+        "confirmSubscription": "Abonnementet bliver ikke opsagt. Gå til jeres konto på hjemmesiden for at stoppe betalingen."
+      },
+      "steps": {
+        "title": "Opsætning",
+        "setUp": {
+          "name": "Gør jeres adresse klar",
+          "done": "Jeres adresse er klar"
+        },
+        "fetch": {
+          "name": "Henter fjernadgangshjælperen",
+          "done": "Fjernadgangshjælperen er hentet",
+          "detail": "Et lille program, der holder linjen til jeres adresse åben. Cirka 40 MB."
+        },
+        "check": {
+          "name": "Tjekker, at det er den ægte",
+          "done": "Tjekket: det er den ægte"
+        },
+        "start": {
+          "name": "Starter fjernadgangshjælperen",
+          "done": "Fjernadgangshjælperen er startet"
+        },
+        "try": {
+          "name": "Prøver jeres adresse udefra",
+          "done": "Jeres adresse svarer udefra",
+          "detail": "En ny adresse kan være et minut eller to om at virke."
+        },
+        "retrying": "Det lykkedes ikke lige nu. Home Screens bliver ved med at prøve selv, så der er ikke noget at gøre her."
+      },
+      "address": {
+        "open": "Åbn",
+        "remoteLabel": "Familiefjernbetjening:",
+        "sameEverywhere": "Den samme adresse virker både hjemme og ude, så det er den, I skal gemme på en telefon.",
+        "copy": "Kopiér"
+      },
+      "rows": {
+        "rightNowLabel": "Lige nu",
+        "connected": "Forbundet siden {when}",
+        "tryingAgain": "Prøver igen… sidst forbundet {when}",
+        "connecting": "Prøver at få forbindelse…",
+        "lastOpenedLabel": "Sidst åbnet udefra",
+        "notOpenedYet": "Ikke siden Home Screens sidst startede",
+        "subscriptionLabel": "Abonnement",
+        "subscriptionActive": "Aktivt",
+        "manage": "Administrer på hjemmesiden",
+        "subscriptionUnknown": "Kan ikke tjekkes lige nu"
+      },
+      "switch": {
+        "label": "Fjernadgang",
+        "on": "Slå den fra for at lukke jeres adresse et stykke tid, til en ferie derhjemme eller mens I undersøger noget. Jeres adresse bliver bevaret, og intet derhjemme ændres.",
+        "off": "{address} åbner igen få sekunder efter, at I slår dette til. Abonnementet stopper ikke, når I slår det fra.",
+        "blocked": "Kontakten virker igen, når problemet ovenfor er løst."
       }
     },
     "shared": {

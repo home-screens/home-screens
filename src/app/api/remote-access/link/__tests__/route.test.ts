@@ -40,8 +40,11 @@ async function request(method: string, opts: { remote?: boolean; signedIn?: bool
 }
 
 function freshController(): void {
-  const state = (globalThis as Record<symbol, { controller?: unknown } | undefined>)[Symbol.for('home-screens.remote-access.v1')];
-  if (state) delete state.controller;
+  const state = (globalThis as Record<symbol, { controller?: unknown; helper?: unknown } | undefined>)[Symbol.for('home-screens.remote-access.v1')];
+  if (state) {
+    delete state.controller;
+    delete state.helper;
+  }
 }
 
 beforeEach(async () => {
@@ -59,6 +62,8 @@ beforeEach(async () => {
   });
   vi.stubEnv('HS_REMOTE_ACCESS', '1');
   vi.stubEnv('HS_REMOTE_SERVICE_URL', SERVICE);
+  // The same answer on every computer the tests run on: a helper that came with the install.
+  vi.stubEnv('HS_REMOTE_HELPER_PATH', '/opt/home-screens/remote-helper');
   vi.stubGlobal('fetch', vi.fn(async (input: string | URL | Request, init?: RequestInit) => {
     const url = new URL(typeof input === 'string' || input instanceof URL ? input : input.url);
     if (url.origin !== SERVICE) throw new Error(`unexpected request to ${url.origin}`);
@@ -195,7 +200,7 @@ describe('DELETE /api/remote-access/link (cancel)', () => {
     const text = await res.text();
     expect(JSON.parse(text)).toMatchObject({ linking: null, linked: null, ended: null });
     expect(text).not.toContain(DEVICE_CODE);
-    expect(await readRemoteAccess()).toEqual({ linking: null, linked: null, ended: null });
+    expect(await readRemoteAccess()).toEqual({ linking: null, linked: null, ended: null, access: null });
     expect(vi.getTimerCount()).toBe(0);
   });
 

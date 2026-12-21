@@ -128,12 +128,19 @@ describe('a linked hub', () => {
   it('asks where it stands with its key as the bearer', async () => {
     const { service, fetchImpl } = serviceAnswering(() => json(STANDING));
     expect(await service.hubStanding(HUB_KEY)).toEqual({
-      ok: true, subscribed: true, address: 'https://smith.example', next: 'setUp', website: 'https://account.example',
+      ok: true, subscribed: true, address: 'https://smith.example', next: 'setUp', setUp: false, website: 'https://account.example',
     });
     expect(fetchImpl).toHaveBeenCalledWith('https://api.example/v1/hub', {
       method: 'GET',
       headers: { Accept: 'application/json', Authorization: `Bearer ${HUB_KEY}` },
     });
+  });
+
+  it('keeps only where an address is, never a path or a question after it', async () => {
+    const { service } = serviceAnswering(() => json({ ...STANDING, address: 'http://192.168.1.1/cgi-bin/reboot?x=#y' }));
+    expect(await service.hubStanding(HUB_KEY)).toMatchObject({ address: 'http://192.168.1.1' });
+    const setUp = serviceAnswering(() => json({ name: 'smith', address: 'https://smith.example/api/system/reboot?now=1', connector: { kind: 'cloudflared', token: `eyJ${'s'.repeat(60)}` } }));
+    expect(await setUp.service.setUp(HUB_KEY)).toMatchObject({ ok: true, address: 'https://smith.example' });
   });
 
   it('reads no address and no website when those are not addresses', async () => {
@@ -159,5 +166,62 @@ describe('a linked hub', () => {
       method: 'POST',
       headers: { Accept: 'application/json', Authorization: `Bearer ${HUB_KEY}` },
     });
+  });
+
+  it('reads whether the service holds a line for it, and takes silence for yes', async () => {
+    const held = serviceAnswering(() => json({ ...STANDING, setUp: true, next: null }));
+    expect(await held.service.hubStanding(HUB_KEY)).toMatchObject({ setUp: true });
+    const { setUp: _setUp, ...silent } = STANDING;
+    expect(await serviceAnswering(() => json(silent)).service.hubStanding(HUB_KEY)).toMatchObject({ setUp: true });
+  });
+});
+
+describe('asking the service to open the address', () => {
+  const SECRET = `eyJhIjoi${'A1b2C3d4'.repeat(12)}`;
+  const SET_UP = { name: 'smith', address: 'https://smith.example', connector: { kind: 'cloudflared', token: SECRET } };
+
+  it('asks with its key and reads the address and the secret', async () => {
+    const { service, fetchImpl } = serviceAnswering(() => json(SET_UP));
+    expect(await service.setUp(HUB_KEY)).toEqual({ ok: true, address: 'https://smith.example', secret: SECRET });
+    expect(fetchImpl).toHaveBeenCalledWith('https://api.example/v1/hub/set-up', {
+      method: 'POST',
+      headers: { Accept: 'application/json', Authorization: `Bearer ${HUB_KEY}` },
+    });
+  });
+
+  it('asks for a new secret the same way', async () => {
+    const { service, fetchImpl } = serviceAnswering(() => json({ connector: { kind: 'cloudflared', token: SECRET } }));
+    expect(await service.rotate(HUB_KEY)).toEqual({ ok: true, secret: SECRET });
+    expect(fetchImpl.mock.calls[0][0]).toBe('https://api.example/v1/hub/rotate');
+  });
+
+  it.each([
+    ['no secret', { ...SET_UP, connector: { kind: 'cloudflared' } }],
+    ['a secret with a space in it, which could be read as two things', { ...SET_UP, connector: { kind: 'cloudflared', token: `${SECRET} --url http://x` } }],
+    ['a secret that starts like an option', { ...SET_UP, connector: { kind: 'cloudflared', token: ' --hello-world' } }],
+    ['a secret with a line break', { ...SET_UP, connector: { kind: 'cloudflared', token: `${SECRET}\nmore` } }],
+    ['a helper it does not run', { ...SET_UP, connector: { kind: 'other', token: SECRET } }],
+    ['no helper named', { name: 'smith', address: 'https://smith.example' }],
+  ])('takes %s for no answer', async (_name, body) => {
+    expect(await serviceAnswering(() => json(body)).service.setUp(HUB_KEY)).toEqual({ ok: false, reason: 'unreachable' });
+    expect(await serviceAnswering(() => json(body)).service.rotate(HUB_KEY)).toEqual({ ok: false, reason: 'unreachable' });
+  });
+
+  it('reads no address when that is not an address, and still keeps the secret', async () => {
+    const { service } = serviceAnswering(() => json({ ...SET_UP, address: 'javascript:alert(1)' }));
+    expect(await service.setUp(HUB_KEY)).toEqual({ ok: true, address: null, secret: SECRET });
+  });
+
+  it.each([
+    [409, 'hub.alreadySetUp'], [409, 'hub.notSetUp'], [409, 'hub.busy'], [402, 'subscription.needed'], [409, 'address.needed'], [429, 'request.tooMany'], [401, 'hub.notRecognised'],
+  ])('hears the service saying no (%i %s)', async (status, code) => {
+    const { service } = serviceAnswering(() => json({ error: { code, message: 'No.' } }, status));
+    expect(await service.setUp(HUB_KEY)).toEqual({ ok: false, reason: 'refused', status, code });
+    expect(await service.rotate(HUB_KEY)).toEqual({ ok: false, reason: 'refused', status, code });
+  });
+
+  it('takes the service being unable just now for not being reached', async () => {
+    const { service } = serviceAnswering(() => json({ error: { code: 'service.unavailable', message: 'Later.' } }, 503));
+    expect(await service.setUp(HUB_KEY)).toEqual({ ok: false, reason: 'unreachable' });
   });
 });

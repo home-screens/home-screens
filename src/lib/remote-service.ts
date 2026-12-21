@@ -60,8 +60,24 @@ export interface HubStanding {
   /** The family's address, `https://smith.example`, once they have chosen one. */
   address: string | null;
   next: ServiceNextStep;
+  /** The service holds a line for this hub. False once it has closed the address. */
+  setUp: boolean;
   /** The website's own origin. */
   website: string | null;
+}
+
+/** The line is made. `secret` is what the helper signs in with, handed over once. */
+export interface LineSetUp {
+  ok: true;
+  /** The family's address, `https://smith.example`. */
+  address: string | null;
+  secret: string;
+}
+
+/** A new secret for the line the service already holds. The old one stops working. */
+export interface LineRotated {
+  ok: true;
+  secret: string;
 }
 
 export interface RemoteService {
@@ -69,6 +85,9 @@ export interface RemoteService {
   pollLink(deviceCode: string): Promise<LinkPoll | ServiceFailure>;
   hubStanding(hubKey: string): Promise<HubStanding | ServiceFailure>;
   unlink(hubKey: string): Promise<{ ok: true } | ServiceFailure>;
+  /** Asks the service to make this hub's line. Refused with `hub.alreadySetUp` when it holds one: ask `rotate`. */
+  setUp(hubKey: string): Promise<LineSetUp | ServiceFailure>;
+  rotate(hubKey: string): Promise<LineRotated | ServiceFailure>;
 }
 
 const UNREACHABLE: ServiceUnreachable = { ok: false, reason: 'unreachable' };
@@ -77,6 +96,15 @@ const DEVICE_CODE = /^hsd_[A-Za-z0-9_-]{20,200}$/;
 const HUB_KEY = /^hsk_[A-Za-z0-9_-]{20,200}$/;
 /** Two groups of four from the service's alphabet, as it is shown. */
 const USER_CODE = /^[A-Z2-9]{4}-[A-Z2-9]{4}$/;
+/** What the helper signs in with: one run of base64, with nothing that could be read as anything else. */
+const HELPER_SECRET = /^[A-Za-z0-9+/_=-]{16,4096}$/;
+
+/** The secret out of `{ connector: { kind: 'cloudflared', token } }`, or null for any other shape. */
+function helperSecret(connector: unknown): string | null {
+  if (!connector || typeof connector !== 'object') return null;
+  const { kind, token } = connector as Json;
+  return kind === 'cloudflared' && typeof token === 'string' && HELPER_SECRET.test(token) ? token : null;
+}
 
 /** The shortest and longest wait between asks the hub will take from the service, in seconds. */
 const MIN_INTERVAL = 1;
@@ -174,9 +202,11 @@ export function createRemoteService(baseUrl: string, fetchImpl: ServiceFetch): R
       return {
         ok: true,
         subscribed,
-        // Shown as words and never opened by the hub, but still only an address.
-        address: webOrigin(address) ? (address as string) : null,
+        // Only where it is, never a path or a question after it: the hub shows it and later asks for it.
+        address: webOrigin(address),
         next,
+        // Older answers did not say; a hub that is on finds out from its helper instead.
+        setUp: answer.json.setUp !== false,
         website: webOrigin(website),
       };
     },
@@ -184,6 +214,21 @@ export function createRemoteService(baseUrl: string, fetchImpl: ServiceFetch): R
     async unlink(hubKey) {
       const answer = await ask('POST', '/v1/hub/unlink', { hubKey });
       return answer.ok ? { ok: true } : answer;
+    },
+
+    async setUp(hubKey) {
+      const answer = await ask('POST', '/v1/hub/set-up', { hubKey });
+      if (!answer.ok) return answer;
+      const secret = helperSecret(answer.json.connector);
+      if (!secret) return UNREACHABLE;
+      return { ok: true, address: webOrigin(answer.json.address), secret };
+    },
+
+    async rotate(hubKey) {
+      const answer = await ask('POST', '/v1/hub/rotate', { hubKey });
+      if (!answer.ok) return answer;
+      const secret = helperSecret(answer.json.connector);
+      return secret ? { ok: true, secret } : UNREACHABLE;
     },
   };
 }

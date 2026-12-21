@@ -14,16 +14,19 @@ import { HubUnreachableError, refusalSentence } from '@/lib/hub-request';
 import { REMOTE_MIN_PASSWORD_LENGTH } from '@/lib/remote-password';
 import {
   addressWords, minutesLeft, remoteAccessView,
-  type NoticeAction, type RemoteAccessStatus, type ViewNotice,
+  type NoticeAction, type RemoteAccessBody, type RemoteAccessStatus, type ViewNotice,
 } from '@/lib/remote-access-view';
 import { settingsHref, settingsPlaceText } from '@/lib/settings-route';
 import { useConfirmStore } from '@/stores/confirm-store';
 import { DeviceCodeButton } from '../DeviceCodeParts';
 import { SettingsPanel, SettingsPanelPart, SettingsSectionHeading } from './shared/SettingsPanel';
 import StatusLead from './shared/StatusLead';
+import { AddressPanel, TurnOnStepsPanel } from './RemoteAccessOnParts';
 import { useRemoteAccessStatus } from './useRemoteAccessStatus';
 
 const PAGE = 'settings.remoteAccessPage';
+
+type Busy = 'start' | 'cancel' | 'remove' | 'on' | 'off';
 
 const NOTICE_ICONS: Record<ViewNotice['tone'], LucideIcon> = { warning: AlertTriangle, danger: AlertTriangle, info: Info };
 
@@ -84,8 +87,10 @@ export default function RemoteAccessSection() {
   const router = useRouter();
   const confirm = useConfirmStore((s) => s.confirm);
   const { status, loadFailed, actions } = useRemoteAccessStatus();
-  const [busy, setBusy] = useState<'start' | 'cancel' | 'remove' | null>(null);
-  const [failure, setFailure] = useState<string | null>(null);
+  const [busy, setBusy] = useState<Busy | null>(null);
+  // What went wrong with the last press, and the state the page was in then:
+  // once the page has moved on the words are about something that is over.
+  const [failure, setFailure] = useState<{ words: string; during: RemoteAccessBody | null } | null>(null);
 
   if (!status) {
     return loadFailed
@@ -100,18 +105,21 @@ export default function RemoteAccessSection() {
     place: settingsPlaceText(tCore, 'security'),
   };
 
+  // A helper that came with the install is stopped, never removed.
+  const helperWords = status.helper === 'provided' ? 'provided' : 'fetched';
+
   function failureWords(error: unknown): string {
     if (error instanceof HubUnreachableError) return tCore('refusals.hubUnreachable');
     return refusalSentence(error, t) ?? tCore('refusals.failed');
   }
 
-  async function run(kind: 'start' | 'cancel' | 'remove', action: () => Promise<RemoteAccessStatus>): Promise<RemoteAccessStatus | null> {
+  async function run(kind: Busy, action: () => Promise<RemoteAccessStatus>): Promise<RemoteAccessStatus | null> {
     setBusy(kind);
     setFailure(null);
     try {
       return await action();
     } catch (error) {
-      if (!isSessionExpired(error)) setFailure(failureWords(error));
+      if (!isSessionExpired(error)) setFailure({ words: failureWords(error), during: view.body });
       return null;
     } finally {
       setBusy(null);
@@ -139,7 +147,7 @@ export default function RemoteAccessSection() {
     const sure = await confirm(buildDeleteConfirm({
       verb: 'remove',
       question: t(`${PAGE}.remove.confirmTitle`),
-      consequence: t(`${PAGE}.remove.confirmBody`),
+      consequence: `${t(`${PAGE}.remove.confirmDoes.${helperWords}`)} ${t(`${PAGE}.remove.confirmBody`)} ${t(`${PAGE}.remove.confirmSubscription`)}`,
     }, tCore));
     if (sure) await run('remove', actions.remove);
   }
@@ -178,6 +186,12 @@ export default function RemoteAccessSection() {
         );
       case 'signOut':
         return <Button variant={variant} size="sm" onClick={() => void signOut()}>{t('settings.securityPage.actions.logOut')}</Button>;
+      case 'tryAgain':
+        return (
+          <Button variant={variant} size="sm" disabled={busy !== null} onClick={() => void run('on', actions.turnOn)} data-testid="remote-access-try-again">
+            {t(`${PAGE}.actions.tryAgain`)}
+          </Button>
+        );
       case 'newCode':
         return (
           <Button variant={variant} size="sm" disabled={busy !== null} onClick={() => void start(false)} data-testid="remote-access-new-code">
@@ -188,7 +202,7 @@ export default function RemoteAccessSection() {
   }
 
   const removePanel = (
-    <SettingsPanel title={t(`${PAGE}.remove.title`)} description={t(`${PAGE}.remove.body`)}>
+    <SettingsPanel title={t(`${PAGE}.remove.title`)} description={`${t(`${PAGE}.remove.body`)} ${t(`${PAGE}.remove.does.${helperWords}`)} ${t(`${PAGE}.remove.keeps`)}`}>
       <SettingsPanelPart>
         <Button size="sm" disabled={!view.canRemove || busy !== null} onClick={() => void remove()} data-testid="remote-access-remove">
           {busy === 'remove' ? t(`${PAGE}.remove.removing`) : t(`${PAGE}.remove.button`)}
@@ -217,7 +231,7 @@ export default function RemoteAccessSection() {
         </Notice>
       ))}
 
-      {failure && <Notice tone="danger" role="alert" testId="remote-access-failure">{failure}</Notice>}
+      {failure && failure.during === view.body && <Notice tone="danger" role="alert" testId="remote-access-failure">{failure.words}</Notice>}
 
       {view.body === 'intro' && (
         <SettingsPanel title={t(`${PAGE}.intro.title`)}>
@@ -300,13 +314,45 @@ export default function RemoteAccessSection() {
 
       {view.body === 'ready' && status.linked && (
         <SettingsPanel title={t(`${PAGE}.ready.title`)}>
-          <SettingsPanelPart>
+          <SettingsPanelPart data-field-id="remoteAccess.switch">
             {status.linked.address && (
               <p className="font-mono text-sm text-hs-text-primary" data-testid="remote-access-address">{addressWords(status.linked.address)}</p>
             )}
-            <FieldHint className="mt-1.5">{t(`${PAGE}.ready.notYet`)}</FieldHint>
+            <FieldHint className="mt-1.5">{t(`${PAGE}.ready.notOpenYet`)} {t(`${PAGE}.ready.takes.${helperWords}`)}</FieldHint>
+            <div className="mt-3 flex items-center gap-2">
+              <Button variant="primary" disabled={!view.canTurnOn || busy !== null} onClick={() => void run('on', actions.turnOn)} data-testid="remote-access-turn-on">
+                {t(`${PAGE}.ready.turnOn`)}
+              </Button>
+              {busy === 'on' && <Spinner className="text-hs-text-muted" />}
+            </div>
+            {status.fromOutside && <FieldHint className="mt-2">{t('refusals.remoteAccess.homeOnly')}</FieldHint>}
           </SettingsPanelPart>
         </SettingsPanel>
+      )}
+
+      {(view.body === 'settingUp' || view.body === 'failed') && status.linked && (
+        <TurnOnStepsPanel
+          status={status}
+          linked={status.linked}
+          view={view}
+          t={t}
+          tCore={tCore}
+          busy={busy !== null}
+          onCancel={() => void run('off', actions.turnOff)}
+        />
+      )}
+
+      {(view.body === 'on' || view.body === 'off') && status.linked && (
+        <AddressPanel
+          linked={status.linked}
+          view={view}
+          t={t}
+          tCore={tCore}
+          busy={busy !== null}
+          homeOnlyHint={status.fromOutside ? t('refusals.remoteAccess.homeOnly') : null}
+          blockedHint={view.canTurnOn ? null : t(`${PAGE}.switch.blocked`)}
+          onSwitch={(on) => void run(on ? 'on' : 'off', on ? actions.turnOn : actions.turnOff)}
+        />
       )}
 
       {view.body === 'ended' && status.linked && (

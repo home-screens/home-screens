@@ -14,11 +14,25 @@ import { errorResponse, createRateLimiter, getClientIP, parseJsonBody } from '@/
 import { guessKey } from '@/lib/guess-key';
 import { audit } from '@/lib/audit';
 import { keepShowingWallsOnFirstPassword } from '@/lib/display-walls';
+import { recheckRemoteAccessOnceAnswered, remoteAccessIsWanted, WOULD_CLOSE_REMOTE_ACCESS } from '@/lib/remote-access-recheck';
+import { REMOTE_MIN_PASSWORD_LENGTH, remotePasswordProblem } from '@/lib/remote-password';
 
 export const dynamic = 'force-dynamic';
 
 const MIN_PASSWORD_LENGTH = 8;
 const limiter = createRateLimiter(5, 15 * 60 * 1000); // 5 attempts / 15 min
+
+/**
+ * The change would turn remote access off: no password, or one that is not
+ * fit for outside. Refused until the grown-up has agreed to that
+ * (`closeRemoteAccess`), so it never happens without a word.
+ */
+function wouldCloseRemoteAccess(why: 'none' | 'short' | 'common'): NextResponse {
+  return NextResponse.json(
+    { error: 'This change turns remote access off', code: WOULD_CLOSE_REMOTE_ACCESS, why, minLength: REMOTE_MIN_PASSWORD_LENGTH },
+    { status: 409 },
+  );
+}
 
 /**
  * 400, not 401: the person is signed in and typed the old password wrong. The
@@ -52,9 +66,10 @@ export async function POST(request: NextRequest) {
       currentPassword?: unknown;
       newPassword?: unknown;
       action?: unknown;
+      closeRemoteAccess?: unknown;
     }>(request);
     if (body instanceof NextResponse) return body;
-    const { currentPassword, newPassword, action } = body;
+    const { currentPassword, newPassword, action, closeRemoteAccess } = body;
 
     // Disable auth
     if (action === 'disable') {
@@ -70,8 +85,11 @@ export async function POST(request: NextRequest) {
         return wrongCurrentPassword();
       }
       limiter.clear(guesser);
+      if (closeRemoteAccess !== true && await remoteAccessIsWanted()) return wouldCloseRemoteAccess('none');
       await clearPassword();
       clearAuthCache();
+      // Nothing may come in from outside with no password.
+      recheckRemoteAccessOnceAnswered();
       audit({ action: 'password_disable', ip }, request);
       const cookie = buildClearCookie(request);
       return NextResponse.json({ ok: true, authEnabled: false }, {
@@ -103,6 +121,9 @@ export async function POST(request: NextRequest) {
       limiter.clear(guesser);
     }
 
+    const unfit = remotePasswordProblem(newPassword);
+    if (unfit && closeRemoteAccess !== true && await remoteAccessIsWanted()) return wouldCloseRemoteAccess(unfit);
+
     // A first password closes the open door. The walls showing right now
     // stay let in; ones that stopped showing are dropped. Done before the
     // password lands so no wall is ever refused in between.
@@ -110,6 +131,8 @@ export async function POST(request: NextRequest) {
 
     const token = await setPassword(newPassword);
     clearAuthCache();
+    // A new password that is not fit for outside closes the family's address.
+    recheckRemoteAccessOnceAnswered();
     audit({ action: 'password_change', ip }, request);
     const cookie = buildSessionCookie(token, request);
 

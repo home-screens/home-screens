@@ -1,0 +1,65 @@
+import { describe, it, expect } from 'vitest';
+import { BACKUP_SECTIONS } from '../backup-sections';
+import { isHelperDownloadAddress, pinnedHelpers, remoteHelperFor, REMOTE_HELPER_VERSION } from '../remote-helper-release';
+
+describe('the pinned remote access helper', () => {
+  it('has one whole row for each computer a hub runs on', () => {
+    const rows = pinnedHelpers();
+    expect(rows.map((row) => row.asset).sort()).toEqual(['cloudflared-linux-amd64', 'cloudflared-linux-arm', 'cloudflared-linux-arm64']);
+    for (const row of rows) {
+      expect(row.version, row.asset).toBe(REMOTE_HELPER_VERSION);
+      expect(row.sha256, row.asset).toMatch(/^[0-9a-f]{64}$/);
+      // Tens of megabytes: a size that is not is a row typed wrong.
+      expect(row.size, row.asset).toBeGreaterThan(20_000_000);
+      expect(row.size, row.asset).toBeLessThan(80_000_000);
+      expect(row.url, row.asset).toBe(`https://github.com/cloudflare/cloudflared/releases/download/${REMOTE_HELPER_VERSION}/${row.asset}`);
+      expect(isHelperDownloadAddress(row.url), row.asset).toBe(true);
+    }
+    expect(new Set(rows.map((row) => row.sha256)).size).toBe(rows.length);
+  });
+
+  it('picks the row for the computer', () => {
+    expect(remoteHelperFor('linux', 'arm64', {})).toMatchObject({ kind: 'pinned', asset: 'cloudflared-linux-arm64' });
+    expect(remoteHelperFor('linux', 'arm', {})).toMatchObject({ kind: 'pinned', asset: 'cloudflared-linux-arm' });
+    expect(remoteHelperFor('linux', 'x64', {})).toMatchObject({ kind: 'pinned', asset: 'cloudflared-linux-amd64' });
+  });
+
+  it('has none for a computer that is not in the table', () => {
+    for (const [platform, arch] of [['darwin', 'arm64'], ['darwin', 'x64'], ['win32', 'x64'], ['linux', 'ia32'], ['linux', 'riscv64'], ['freebsd', 'x64']]) {
+      expect(remoteHelperFor(platform, arch, {}), `${platform}-${arch}`).toBeNull();
+    }
+  });
+
+  it('uses a helper that is already on the computer when it is told of one, on any computer', () => {
+    expect(remoteHelperFor('linux', 'arm64', { HS_REMOTE_HELPER_PATH: ' /usr/local/bin/cloudflared ' })).toEqual({ kind: 'provided', path: '/usr/local/bin/cloudflared' });
+    expect(remoteHelperFor('darwin', 'arm64', { HS_REMOTE_HELPER_PATH: '/opt/helper' })).toEqual({ kind: 'provided', path: '/opt/helper' });
+    expect(remoteHelperFor('linux', 'arm64', { HS_REMOTE_HELPER_PATH: '  ' })).toMatchObject({ kind: 'pinned' });
+  });
+
+  it('will not look a bare name up wherever the hub happens to be standing', () => {
+    expect(remoteHelperFor('linux', 'arm64', { HS_REMOTE_HELPER_PATH: 'cloudflared' })).toBeNull();
+    expect(remoteHelperFor('linux', 'arm64', { HS_REMOTE_HELPER_PATH: './cloudflared' })).toBeNull();
+  });
+
+  it('takes a download from GitHub\'s release addresses and nowhere else', () => {
+    for (const good of [
+      'https://github.com/cloudflare/cloudflared/releases/download/2026.12.2/cloudflared-linux-arm64',
+      'https://release-assets.githubusercontent.com/github-production-release-asset/1/2?sp=r',
+      'https://objects.githubusercontent.com/github-production-release-asset/1/2',
+    ]) expect(isHelperDownloadAddress(good), good).toBe(true);
+    for (const bad of [
+      'http://github.com/cloudflare/cloudflared/releases/download/x/y',
+      'https://github.com.evil.example/cloudflare/cloudflared',
+      'https://evil.example/github.com/x',
+      'https://user@github.com/x',
+      'https://github.com:8443/x',
+      'https://raw.githubusercontent.com/x',
+      'file:///etc/passwd',
+      'not an address',
+    ]) expect(isHelperDownloadAddress(bad), bad).toBe(false);
+  });
+
+  it('is in no backup', () => {
+    expect(BACKUP_SECTIONS.filter((section) => section.path.includes('remote-helper'))).toEqual([]);
+  });
+});

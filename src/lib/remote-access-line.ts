@@ -1,0 +1,602 @@
+/**
+ * Opening a linked hub's address and keeping it open: the steps of turning
+ * remote access on, what stops it, and the watch kept while it is on.
+ *
+ * Turning on is a line of steps, each one a state the page shows and each
+ * one found again from what is on the hub after a restart:
+ *
+ *   1. ask the service to make this hub's line, and keep the secret it
+ *      hands over (once: a secret that was lost is asked for again);
+ *   2. fetch the remote access helper, when this computer has none;
+ *   3. check it is the real one;
+ *   4. open the remote door, start the helper and wait for it to connect;
+ *   5. ask for the family's address from outside and see that request
+ *      arrive at this hub's own door.
+ *
+ * A step that fails stops everything that was started (no helper left
+ * running, no door left open) and waits for "Try again". A hub whose
+ * address has worked before is more patient: the service not answering or
+ * the helper's download stopping is tried again by itself, since nobody may
+ * be home to press anything. Remote access also turns itself off, and says
+ * why, the moment the hub is no longer fit to be open: its password gone or
+ * weak, "Only allow these networks" switched on, the subscription ended,
+ * the service closing the address, or the helper being told to send
+ * visitors somewhere other than this hub's door.
+ *
+ * Everything outside is handed in (`RemoteLineDeps`), so the tests run the
+ * whole thing against made-up parts and a clock they turn by hand.
+ */
+
+import {
+  ACCESS_OFF, readRemoteAccess, updateAccess,
+  type AccessState, type AccessStop, type TurnOnProblem, type TurnOnStep,
+} from './remote-access-data';
+import type { RemoteAccessBlock } from './remote-access-view';
+import type { HelperFileResult } from './remote-helper-file';
+import type { HelperLink, HelperSupervisor } from './remote-helper-process';
+import type { RemoteHelper } from './remote-helper-release';
+import type { RemoteService, ServiceFailure } from './remote-service';
+
+export interface RemoteLineDeps {
+  service: RemoteService | null;
+  now(): number;
+  later(ms: number, run: () => Promise<void>): () => void;
+  /** The helper this computer runs, or null when there is none for it. */
+  helper: RemoteHelper | null;
+  files: {
+    /** Whether the fetched helper on the hub is the real one. Only asked for a helper the hub fetches. */
+    check(): Promise<'real' | 'absent' | 'notReal'>;
+    /** Fetches the helper. Gives up when `stop` says the turn-on it was for is over. */
+    bring(stop: AbortSignal): Promise<HelperFileResult>;
+    hasSecret(): Promise<boolean>;
+    saveSecret(secret: string): Promise<void>;
+    removeSecret(): Promise<void>;
+    /** The helper the hub fetched, its secret and their folder. */
+    removeAll(): Promise<void>;
+  };
+  door: {
+    open(): Promise<{ ok: boolean }>;
+    /** Closes the door if remote access is what opened it. */
+    close(): Promise<void>;
+    /** The hub is about to ask for its address carrying this number. */
+    expect(nonce: string): void;
+    /** Whether a request carrying it has arrived at the door. */
+    arrived(nonce: string): boolean;
+    lastOpenedAt(): number | null;
+  };
+  process: Pick<HelperSupervisor, 'start' | 'stop' | 'state' | 'whenUnsafe'>;
+  /** Asks for the address from outside, carrying the number. Never rejects; the answer is not read. */
+  knock(address: string, nonce: string): Promise<void>;
+  nonce(): string;
+  /** What is in the way of being open from outside right now, or null. */
+  block(): Promise<RemoteAccessBlock | null>;
+  /** For the hub's record. */
+  note?(event: 'on' | 'off' | AccessStop): void;
+}
+
+export interface RemoteLineHooks {
+  /** The service no longer knows this hub's key. */
+  unlinkedElsewhere(hubKey: string): Promise<void>;
+  /** Time to ask the service where this hub stands; the answer comes back through `heard`. */
+  askService(hubKey: string): void;
+}
+
+/** What the page is told about the address being open. Nothing here is secret. */
+export interface AccessFacts {
+  state: 'off' | 'settingUp' | 'failed' | 'on';
+  /** The step being worked on, or the one that failed. */
+  step: TurnOnStep | null;
+  problem: TurnOnProblem | null;
+  stopped: AccessStop | null;
+  /** The address has worked at least once since this hub was linked. */
+  everOn: boolean;
+  link: HelperLink;
+  /** Remote access was started a moment ago and the helper has not connected yet: on its way, not in trouble. */
+  starting: boolean;
+  /** The step being worked on did not go through, and the hub is trying it again by itself. */
+  retrying: boolean;
+  /** When `link` became what it is. */
+  linkSince: number;
+  lastConnectedAt: number | null;
+  /** When somebody signed in last came through from outside, since the hub started. */
+  lastOpenedAt: number | null;
+}
+
+export type TurnOnRefusal = 'cannotRun' | 'blocked';
+
+export interface RemoteLine {
+  facts(access: AccessState | null): AccessFacts;
+  /** Starts turning on, or tries again. The steps carry on after this answers. */
+  turnOn(hubKey: string, address: string | null): Promise<{ ok: true } | { ok: false; refusal: TurnOnRefusal }>;
+  /** A grown-up turned it off, or cancelled turning on. Link, helper and address are kept. */
+  turnOff(hubKey: string): Promise<void>;
+  /** Stops everything and removes the helper and its secret, before the hub is unlinked. */
+  remove(): Promise<void>;
+  /** Stops everything and forgets the secret: the hub is no longer linked. The helper itself is kept for next time. */
+  shutDown(): Promise<void>;
+  /** After a restart: a hub that was on, or part way through turning on, carries on. */
+  resume(hubKey: string, access: AccessState | null): Promise<void>;
+  /** The password or the network rule may have changed: turn off if the hub is no longer fit to be open. */
+  recheck(): Promise<void>;
+  /** What the service just said about this hub. */
+  heard(hubKey: string, standing: { subscribed: boolean; setUp: boolean }): Promise<void>;
+}
+
+/** How long a helper that has never connected is given to. */
+const CONNECT_WAIT_MS = 90_000;
+/** How long, and how often, the hub tries its address from outside. A new address takes a little while to work everywhere. */
+const TRY_FOR_MS = 3 * 60_000;
+const TRY_EVERY_MS = 5_000;
+/** How often the hub looks at whether it is still fit to be open, and every how many looks it asks the service. */
+const WATCH_MS = 15_000;
+const ASK_SERVICE_EVERY = 4;
+const LOOK_MS = 500;
+/** A helper that has stopped this many times in a row without connecting will not run here. */
+const STARTS_BEFORE_GIVING_UP = 3;
+/** How long a helper the hub has just started may take to connect before the page calls it a problem. */
+const STARTING_GRACE_MS = 30_000;
+/** The waits, in seconds, between one try and the next when a hub that has been open before keeps trying by itself. */
+const RETRY_SECONDS = [5, 15, 30, 60, 120, 300];
+
+/** A problem that passes by itself: the service or the internet not answering just now. */
+const passes = (problem: TurnOnProblem) => problem === 'unreachable' || problem === 'tooMany';
+const retryWait = (tries: number) => RETRY_SECONDS[Math.min(tries, RETRY_SECONDS.length - 1)] * 1000;
+
+const STOP_FOR_BLOCK: Record<RemoteAccessBlock, AccessStop> = {
+  noPassword: 'password', shortPassword: 'password', commonPassword: 'password', unknownPassword: 'password', onlyAllowedNetworks: 'networks',
+};
+
+type Secret =
+  | { ok: true; secret: string; address: string | null }
+  | { ok: false; problem: TurnOnProblem }
+  | { ok: false; stop: AccessStop }
+  | { ok: false; unlinked: true };
+
+export function createRemoteLine(deps: RemoteLineDeps, hooks: RemoteLineHooks): RemoteLine {
+  /** Counts every start and stop. Steps under way check it and give up when it has moved on. */
+  let run = 0;
+  /** When this hub last started the helper itself, as opposed to the helper starting again by itself. */
+  let startedAt: number | null = null;
+  let step: TurnOnStep | null = null;
+  /** The door and the helper have been started and not stopped. */
+  let up = false;
+  let watching: { hubKey: string; stop: () => void } | null = null;
+  let looks = 0;
+  /** Ends the download of the turn-on under way. */
+  let download: AbortController | null = null;
+  /** The helper is being fetched, or a step is waiting to be tried again. */
+  let fetching = false;
+  let retrying = false;
+  /**
+   * What the file should say and could not be made to (a full disk): the
+   * turn-on failed, or remote access stopped. Until a grown-up presses
+   * something the page is told this, and nothing is started again.
+   */
+  let unsaved: { failed: NonNullable<AccessState['failed']> } | { stopped: AccessStop } | null = null;
+  /** Starting and stopping the door and the helper happen one at a time, in the order asked. */
+  let order: Promise<unknown> = Promise.resolve();
+
+  function inOrder<T>(job: () => Promise<T>): Promise<T> {
+    const next = order.then(job, job);
+    order = next.catch(() => {});
+    return next;
+  }
+
+  const wait = (ms: number) => new Promise<void>((resolve) => { deps.later(ms, async () => resolve()); });
+
+  function tearDown(): Promise<void> {
+    run += 1;
+    step = null;
+    fetching = false;
+    retrying = false;
+    watching?.stop();
+    watching = null;
+    download?.abort();
+    download = null;
+    return inOrder(async () => {
+      // The door closes whatever became of stopping the helper.
+      try {
+        await deps.process.stop();
+      } finally {
+        try {
+          await deps.door.close();
+        } finally {
+          up = false;
+        }
+      }
+    });
+  }
+
+  /**
+   * Every change of what the hub is doing (on, off, failed, stopped) takes
+   * its turn here. A step that fails, a look that finds the password gone and
+   * a grown-up pressing the switch can all arrive in the same moment, and
+   * each reads the file, stops things and writes the file: two at once could
+   * leave the helper running under a page that says it is off.
+   */
+  let changes: Promise<unknown> = Promise.resolve();
+  function inTurn<T>(change: () => Promise<T>): Promise<T> {
+    const next = changes.then(change, change);
+    changes = next.catch(() => {});
+    return next;
+  }
+
+  async function stopNow(hubKey: string, why: AccessStop): Promise<void> {
+    await tearDown();
+    // A line the service closed is gone, and its secret with it.
+    if (why === 'closedByService') await deps.files.removeSecret().catch(() => {});
+    // After either of these the address has to be seen leading here again before it counts as open.
+    const unproved = why === 'closedByService' || why === 'badRouting';
+    try {
+      await updateAccess(hubKey, (access) => ({ ...access, wanted: false, stopped: why, failed: null, proved: unproved ? false : access.proved }));
+      unsaved = null;
+    } catch {
+      unsaved = { stopped: why };
+    }
+    deps.note?.(why);
+  }
+
+  /** A step of run `mine` failed. Nothing happens if that run has been overtaken since. */
+  function fail(hubKey: string, mine: number, at: TurnOnStep, problem: TurnOnProblem): Promise<void> {
+    return inTurn(async () => {
+      if (mine !== run) return;
+      await tearDown();
+      const failed = { step: at, problem };
+      try {
+        await updateAccess(hubKey, (access) => ({ ...access, failed }));
+        unsaved = null;
+      } catch {
+        unsaved = { failed };
+      }
+    });
+  }
+
+  /** Run `mine`, or a look during it, found a reason to be off. */
+  function stopBecause(hubKey: string, mine: number, why: AccessStop): Promise<void> {
+    return inTurn(async () => {
+      if (mine === run) await stopNow(hubKey, why);
+    });
+  }
+
+  function refusal(failure: ServiceFailure): Exclude<Secret, { ok: true }> {
+    if (failure.reason === 'unreachable') return { ok: false, problem: 'unreachable' };
+    if (failure.status === 401) return { ok: false, unlinked: true };
+    if (failure.status === 429) return { ok: false, problem: 'tooMany' };
+    if (failure.code === 'subscription.needed') return { ok: false, stop: 'subscription' };
+    if (failure.code === 'address.needed') return { ok: false, problem: 'noAddress' };
+    return { ok: false, problem: 'unreachable' };
+  }
+
+  /**
+   * The secret for this hub's line. The service hands one over when it
+   * makes the line; when it says the line is already made (the answer was
+   * lost on the way, or the hub restarted before keeping it), a new secret
+   * for the same line is asked for instead.
+   */
+  async function obtainSecret(hubKey: string, live: () => boolean): Promise<Secret | null> {
+    const service = deps.service;
+    if (!service) return { ok: false, problem: 'unreachable' };
+    for (let again = 0; again < 2; again++) {
+      // A turn-on that was cancelled asks for nothing more: a new secret would retire the one a later turn-on has just kept.
+      if (!live()) return null;
+      const made = await service.setUp(hubKey);
+      if (made.ok) return made;
+      if (made.reason !== 'refused' || made.code !== 'hub.alreadySetUp') return refusal(made);
+      if (!live()) return null;
+      const rotated = await service.rotate(hubKey);
+      if (rotated.ok) return { ok: true, secret: rotated.secret, address: null };
+      // Closed in between the two asks: make it afresh, once.
+      if (rotated.reason !== 'refused' || rotated.code !== 'hub.notSetUp') return refusal(rotated);
+    }
+    return { ok: false, problem: 'unreachable' };
+  }
+
+  /**
+   * What the service says about this hub's line, asked when the helper's
+   * words hint it is gone. The helper's words are never acted on alone.
+   */
+  async function lineStanding(hubKey: string): Promise<'there' | 'gone' | 'unlinked' | 'unknown'> {
+    const answer = deps.service ? await deps.service.hubStanding(hubKey) : null;
+    if (!answer) return 'unknown';
+    if (answer.ok) return answer.setUp ? 'there' : 'gone';
+    return answer.reason === 'refused' && answer.status === 401 ? 'unlinked' : 'unknown';
+  }
+
+  async function advance(hubKey: string, mine: number, stop: AbortSignal): Promise<void> {
+    const live = () => mine === run;
+    const helper = deps.helper;
+    if (!helper) return;
+    try {
+      const before = (await readRemoteAccess()).access ?? ACCESS_OFF;
+      if (!live()) return;
+      // A hub whose address has worked before keeps trying by itself: nobody may be home to press "Try again".
+      const patient = before.proved;
+      for (let attempt = 0; ; attempt++) {
+        step = 'setUp';
+        let freshSecret = false;
+        const hasSecret = await deps.files.hasSecret();
+        if (!live()) return;
+        if (!hasSecret) {
+          let got: Secret;
+          for (let tries = 0; ; tries++) {
+            const answer = await obtainSecret(hubKey, live);
+            if (!answer || !live()) return;
+            got = answer;
+            if (got.ok || !patient || !('problem' in got) || !passes(got.problem)) break;
+            retrying = true;
+            await wait(retryWait(tries));
+            if (!live()) return;
+          }
+          retrying = false;
+          if (!got.ok) {
+            if ('unlinked' in got) {
+              await hooks.unlinkedElsewhere(hubKey);
+            } else if ('stop' in got) {
+              await stopBecause(hubKey, mine, got.stop);
+            } else {
+              await fail(hubKey, mine, 'setUp', got.problem);
+            }
+            return;
+          }
+          await deps.files.saveSecret(got.secret);
+          freshSecret = true;
+          const { address } = got;
+          if (address) await updateAccess(hubKey, (access) => ({ ...access, address }));
+          if (!live()) return;
+        }
+
+        if (helper.kind === 'pinned') {
+          step = 'fetch';
+          const have = await deps.files.check();
+          if (!live()) return;
+          if (have !== 'real') {
+            fetching = true;
+            for (let tries = 0; ; tries++) {
+              const fetched = await deps.files.bring(stop);
+              if (!live()) return;
+              if (fetched.ok) break;
+              // A download that stopped part way may go through next time. A file that is not the real one, or cannot be kept, will not.
+              if (!patient || fetched.problem !== 'download') return await fail(hubKey, mine, 'fetch', fetched.problem);
+              retrying = true;
+              await wait(retryWait(tries));
+              if (!live()) return;
+            }
+            retrying = false;
+            fetching = false;
+          }
+          step = 'check';
+          const now = await deps.files.check();
+          if (!live()) return;
+          if (now !== 'real') return await fail(hubKey, mine, 'check', 'notReal');
+        }
+
+        step = 'start';
+        const started = await inOrder(async () => {
+          if (!live()) return 'gone';
+          if (!(await deps.door.open()).ok) return 'doorTaken';
+          startedAt = deps.now();
+          deps.process.start();
+          up = true;
+          return 'started';
+        });
+        if (started === 'gone') return;
+        if (started === 'doorTaken') return await fail(hubKey, mine, 'start', 'doorTaken');
+
+        // A hub whose address has worked before waits as long as it takes:
+        // the home internet being down at start-up is not a failure. The
+        // helper only counts as connected once the hub has read where it
+        // sends visitors and found that to be this hub's door.
+        const deadline = patient ? null : deps.now() + CONNECT_WAIT_MS;
+        let line: Awaited<ReturnType<typeof lineStanding>> = 'unknown';
+        let askAgainAt = 0;
+        for (;;) {
+          const now = deps.process.state();
+          if (now.link === 'connected' || now.problem) break;
+          if (now.lineGone && deps.now() >= askAgainAt) {
+            askAgainAt = deps.now() + WATCH_MS;
+            line = await lineStanding(hubKey);
+            if (!live()) return;
+            if (line === 'unlinked' || line === 'gone') break;
+            // The line is there, so the secret on the hub may be an old one: a new one is asked for, once.
+            if (line === 'there' && !freshSecret && attempt === 0) break;
+            line = 'unknown';
+          }
+          if (!patient && now.failedStarts >= STARTS_BEFORE_GIVING_UP) break;
+          if (deadline !== null && deps.now() >= deadline) break;
+          await wait(LOOK_MS);
+          if (!live()) return;
+        }
+        const helperNow = deps.process.state();
+        if (helperNow.link === 'connected') break;
+        if (helperNow.problem === 'badRouting') return await stopBecause(hubKey, mine, 'badRouting');
+        if (helperNow.problem === 'notReal') return await fail(hubKey, mine, 'check', 'notReal');
+        if (line === 'unlinked') return await hooks.unlinkedElsewhere(hubKey);
+        // The service made this line a moment ago, or made it again already, and says it is gone.
+        if (line === 'gone' && (freshSecret || attempt > 0)) return await stopBecause(hubKey, mine, 'closedByService');
+        if (line === 'gone' || line === 'there') {
+          const stopped = await inOrder(async () => {
+            if (!live()) return false;
+            await deps.process.stop();
+            return true;
+          });
+          if (!stopped) return;
+          await deps.files.removeSecret();
+          continue;
+        }
+        return await fail(hubKey, mine, 'start', helperNow.problem === 'wontRun' || helperNow.failedStarts >= STARTS_BEFORE_GIVING_UP ? 'wontRun' : 'notConnected');
+      }
+
+      const access = (await readRemoteAccess()).access ?? ACCESS_OFF;
+      if (!live()) return;
+      if (!access.proved) {
+        step = 'try';
+        if (!access.address) return await fail(hubKey, mine, 'try', 'noAddress');
+        const nonce = deps.nonce();
+        deps.door.expect(nonce);
+        const deadline = deps.now() + TRY_FOR_MS;
+        for (;;) {
+          await deps.knock(access.address, nonce);
+          if (!live()) return;
+          if (deps.door.arrived(nonce)) break;
+          if (deps.now() >= deadline) return await fail(hubKey, mine, 'try', 'notAnswering');
+          await wait(TRY_EVERY_MS);
+          if (!live()) return;
+        }
+        await updateAccess(hubKey, (now) => ({ ...now, proved: true }));
+        if (!live()) return;
+      }
+      step = null;
+      deps.note?.('on');
+    } catch {
+      // A file the hub could not read or keep.
+      await fail(hubKey, mine, step ?? 'setUp', 'storage');
+    }
+  }
+
+  async function look(hubKey: string, mine: number): Promise<void> {
+    // A look still under way when remote access was turned off and on again belongs to the watch before.
+    if (mine !== run || watching?.hubKey !== hubKey) return;
+    try {
+      const file = await readRemoteAccess();
+      if (file.linked?.hubKey !== hubKey || !file.access?.wanted || file.access.failed) return;
+      const block = await deps.block();
+      if (mine !== run || watching?.hubKey !== hubKey) return;
+      if (block) return await stopBecause(hubKey, mine, STOP_FOR_BLOCK[block]);
+      // Only once the steps are done: until then they read the helper themselves.
+      if (step === null && up) {
+        const helper = deps.process.state();
+        if (helper.problem === 'badRouting') return await stopBecause(hubKey, mine, 'badRouting');
+        if (helper.problem === 'notReal') return await fail(hubKey, mine, 'check', 'notReal');
+        if (helper.problem === 'wontRun' && helper.failedStarts >= STARTS_BEFORE_GIVING_UP) return await fail(hubKey, mine, 'start', 'wontRun');
+        // A hint, and no more: the service is asked, and its answer comes back through `heard`.
+        if (helper.lineGone && helper.link !== 'connected') hooks.askService(hubKey);
+      }
+      looks += 1;
+      if (looks % ASK_SERVICE_EVERY === 0) hooks.askService(hubKey);
+    } catch {
+      // The file could not be read this once. Look again next time.
+    }
+    if (mine !== run || watching?.hubKey !== hubKey) return;
+    watching.stop();
+    watching = { hubKey, stop: deps.later(WATCH_MS, () => look(hubKey, mine)) };
+  }
+
+  function begin(hubKey: string): void {
+    run += 1;
+    const mine = run;
+    step = 'setUp';
+    // From here the helper is on its way, so the page does not call it a problem while the steps before it run.
+    startedAt = deps.now();
+    watching?.stop();
+    watching = { hubKey, stop: deps.later(WATCH_MS, () => look(hubKey, mine)) };
+    download?.abort();
+    download = new AbortController();
+    // Whatever goes wrong in there has been kept as a failure already.
+    void advance(hubKey, mine, download.signal).catch(() => {});
+  }
+
+  // The helper was stopped for where it was told to send visitors: the door closes now, not at the next look.
+  deps.process.whenUnsafe(() => {
+    const now = watching;
+    if (now) void stopBecause(now.hubKey, run, 'badRouting').catch(() => {});
+  });
+
+  return {
+    facts(access) {
+      const helper = deps.process.state();
+      let now = access ?? ACCESS_OFF;
+      if (unsaved && now.wanted && !now.failed) {
+        now = 'failed' in unsaved ? { ...now, failed: unsaved.failed } : { ...now, wanted: false, stopped: unsaved.stopped };
+      }
+      // A hub that has been open before is "on" while it starts again, unless it is
+      // held up fetching the helper or trying a step again, which the page shows as steps.
+      const heldUp = step !== null && (fetching || retrying);
+      const state: AccessFacts['state'] = !now.wanted ? 'off' : now.failed ? 'failed' : now.proved && !heldUp ? 'on' : 'settingUp';
+      return {
+        state,
+        step: state === 'failed' ? now.failed?.step ?? null : state === 'settingUp' ? step ?? 'setUp' : null,
+        problem: state === 'failed' ? now.failed?.problem ?? null : null,
+        stopped: state === 'off' ? now.stopped : null,
+        everOn: now.proved,
+        link: helper.link,
+        starting: state === 'on' && helper.link !== 'connected' && startedAt !== null && deps.now() - startedAt < STARTING_GRACE_MS,
+        retrying: state === 'settingUp' && retrying,
+        linkSince: helper.since,
+        lastConnectedAt: helper.lastConnectedAt,
+        lastOpenedAt: deps.door.lastOpenedAt(),
+      };
+    },
+
+    turnOn(hubKey, address) {
+      return inTurn<{ ok: true } | { ok: false; refusal: TurnOnRefusal }>(async () => {
+        if (!deps.helper) return { ok: false, refusal: 'cannotRun' };
+        if (await deps.block()) return { ok: false, refusal: 'blocked' };
+        const before = (await readRemoteAccess()).access;
+        // A second press while it is already turning on, or on.
+        if (!unsaved && before?.wanted && !before.failed && (step !== null || up)) return { ok: true };
+        await updateAccess(hubKey, (access) => ({ ...access, wanted: true, stopped: null, failed: null, address: address ?? access.address }));
+        unsaved = null;
+        begin(hubKey);
+        return { ok: true };
+      });
+    },
+
+    turnOff(hubKey) {
+      return inTurn(async () => {
+        await tearDown();
+        const before = (await readRemoteAccess()).access;
+        await updateAccess(hubKey, (access) => ({ ...access, wanted: false, stopped: null, failed: null }));
+        unsaved = null;
+        if (before?.wanted) deps.note?.('off');
+      });
+    },
+
+    remove() {
+      return inTurn(async () => {
+        await tearDown();
+        unsaved = null;
+        await deps.files.removeAll();
+      });
+    },
+
+    shutDown() {
+      return inTurn(async () => {
+        await tearDown();
+        unsaved = null;
+        await deps.files.removeSecret().catch(() => {});
+      });
+    },
+
+    resume(hubKey, access) {
+      // Asked on every read of the page: nothing to wait for when there is nothing to pick up.
+      if (unsaved || !deps.helper || !access?.wanted || access.failed || step !== null || up) return Promise.resolve();
+      return inTurn(async () => {
+        // Whatever went before this turn may have changed what the file says.
+        const now = (await readRemoteAccess()).access;
+        if (unsaved || !now?.wanted || now.failed || step !== null || up) return;
+        const block = await deps.block();
+        if (block) return stopNow(hubKey, STOP_FOR_BLOCK[block]);
+        begin(hubKey);
+      });
+    },
+
+    recheck() {
+      return inTurn(async () => {
+        const file = await readRemoteAccess();
+        if (!file.linked || !file.access?.wanted) return;
+        const block = await deps.block();
+        if (block) await stopNow(file.linked.hubKey, STOP_FOR_BLOCK[block]);
+      });
+    },
+
+    heard(hubKey, standing) {
+      return inTurn(async () => {
+        const file = await readRemoteAccess();
+        if (file.linked?.hubKey !== hubKey || !file.access?.wanted) return;
+        if (!standing.subscribed) return stopNow(hubKey, 'subscription');
+        // While turning on the service has no line yet, and that is expected.
+        if (!standing.setUp && step === null && up && file.access.proved) await stopNow(hubKey, 'closedByService');
+      });
+    },
+  };
+}

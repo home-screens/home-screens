@@ -1,4 +1,4 @@
-import { spawn } from 'child_process';
+import { spawn, type ChildProcess } from 'child_process';
 import { createServer } from 'net';
 import { existsSync } from 'fs';
 import path from 'path';
@@ -22,6 +22,8 @@ export interface HsServer {
   baseURL: string;
   sandboxDir: string;
   stop(): Promise<void>;
+  /** Stops the hub the way a restart does and starts it again on the same data and address. */
+  restart(): Promise<void>;
 }
 
 /**
@@ -54,33 +56,43 @@ export async function launchServer(
   // stray export in the developer's shell would point this worker at the real
   // data/ instead of its sandbox.
   delete childEnv.HOME_SCREENS_DIR;
-  const child = spawn(
-    path.join(REPO_ROOT, 'node_modules', '.bin', 'next'),
-    ['start', '-p', String(port), '-H', '127.0.0.1'],
-    // HS_TRUSTED_PROXIES trusts the loopback peer so specs can bucket rate-limit state under a fake X-Forwarded-For IP without poisoning the shared 127.0.0.1 peer bucket for other files on this worker.
-    { cwd: sandboxDir, env: childEnv, stdio: 'pipe' },
-  );
-  let stderr = '';
-  child.stderr?.on('data', (d) => { stderr += String(d); });
-
   const baseURL = `http://127.0.0.1:${port}`;
-  const deadline = Date.now() + 30_000;
-  for (;;) {
-    if (child.exitCode !== null) {
-      removeSandbox(sandboxDir);
-      throw new Error(`next start exited with code ${child.exitCode}:\n${stderr}`);
+  let stderr = '';
+  const start = async (): Promise<ChildProcess> => {
+    const child = spawn(
+      path.join(REPO_ROOT, 'node_modules', '.bin', 'next'),
+      ['start', '-p', String(port), '-H', '127.0.0.1'],
+      // HS_TRUSTED_PROXIES trusts the loopback peer so specs can bucket rate-limit state under a fake X-Forwarded-For IP without poisoning the shared 127.0.0.1 peer bucket for other files on this worker.
+      { cwd: sandboxDir, env: childEnv, stdio: 'pipe' },
+    );
+    stderr = '';
+    child.stderr?.on('data', (d) => { stderr += String(d); });
+
+    const deadline = Date.now() + 30_000;
+    for (;;) {
+      if (child.exitCode !== null) {
+        removeSandbox(sandboxDir);
+        throw new Error(`next start exited with code ${child.exitCode}:\n${stderr}`);
+      }
+      try {
+        const res = await fetch(`${baseURL}/login`);
+        if (res.ok) break;
+      } catch { /* not up yet */ }
+      if (Date.now() > deadline) {
+        child.kill();
+        removeSandbox(sandboxDir);
+        throw new Error(`Server on ${baseURL} not ready after 30s:\n${stderr}`);
+      }
+      await new Promise((r) => setTimeout(r, 250));
     }
-    try {
-      const res = await fetch(`${baseURL}/login`);
-      if (res.ok) break;
-    } catch { /* not up yet */ }
-    if (Date.now() > deadline) {
-      child.kill();
-      removeSandbox(sandboxDir);
-      throw new Error(`Server on ${baseURL} not ready after 30s:\n${stderr}`);
-    }
-    await new Promise((r) => setTimeout(r, 250));
-  }
+    return child;
+  };
+  const stopped = (child: ChildProcess) => new Promise<void>((resolve) => {
+    if (child.exitCode !== null || child.signalCode !== null) return resolve();
+    child.once('exit', () => resolve());
+    child.kill();
+  });
+  let child = await start();
 
   return {
     baseURL,
@@ -89,6 +101,10 @@ export async function launchServer(
       child.kill();
       await new Promise((r) => setTimeout(r, 300));
       removeSandbox(sandboxDir);
+    },
+    async restart() {
+      await stopped(child);
+      child = await start();
     },
   };
 }

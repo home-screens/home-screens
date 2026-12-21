@@ -31,14 +31,22 @@ test('the settings search knows nothing about it', async ({ page }) => {
   await expect(page.locator('nav').getByText('Use Home Screens away from home')).toHaveCount(0);
   await search.fill('away from home');
   await expect(page.locator('nav').getByText('Use Home Screens away from home')).toHaveCount(0);
+  // Neither of its two entries, by any of the words either is found by on a hub that offers it.
+  for (const words of ['remote access', 'away from home', 'family its own web address', 'close your address', 'holiday at home']) {
+    await search.fill(words);
+    await expect(page.locator('nav').getByText('Use Home Screens away from home'), words).toHaveCount(0);
+    await expect(page.locator('nav').getByText('Remote access', { exact: true }), words).toHaveCount(0);
+  }
 });
 
 test('its routes answer 404, the editor is told nothing, and no file is written', async ({ request, sandboxDir }) => {
-  for (const [method, url] of [['GET', '/api/remote-access'], ['DELETE', '/api/remote-access'], ['POST', '/api/remote-access/link'], ['DELETE', '/api/remote-access/link']] as const) {
+  for (const [method, url] of [['GET', '/api/remote-access'], ['DELETE', '/api/remote-access'], ['POST', '/api/remote-access/link'], ['DELETE', '/api/remote-access/link'],
+    ['POST', '/api/remote-access/on'], ['DELETE', '/api/remote-access/on']] as const) {
     const res = await request.fetch(url, { method });
     expect(res.status(), `${method} ${url}`).toBe(404);
   }
   const config = await request.get('/api/config');
   expect(config.headers()['x-hub-remote-access']).toBeUndefined();
   expect(existsSync(path.join(sandboxDir, 'data', 'remote-access.json'))).toBe(false);
+  expect(existsSync(path.join(sandboxDir, 'data', 'remote-helper'))).toBe(false);
 });

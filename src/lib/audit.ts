@@ -89,7 +89,16 @@ type AuditEvent =
    * the website said yes, a grown-up took the link off here, or the service
    * stopped knowing this hub (unlinked on the website, or replaced).
    */
-  | { action: 'remote_access_link_started' | 'remote_access_linked' | 'remote_access_removed' | 'remote_access_unlinked_elsewhere' };
+  | { action: 'remote_access_link_started' | 'remote_access_linked' | 'remote_access_removed' | 'remote_access_unlinked_elsewhere' }
+  /**
+   * The family's address opened (every step of turning on passed), a
+   * grown-up closed it, or the hub closed it by itself and why: the password
+   * no longer fit for outside, "Only allow these networks" switched on, the
+   * subscription ended, the service closing the address, or the helper being
+   * told to send visitors somewhere other than this hub's door.
+   */
+  | { action: 'remote_access_on' | 'remote_access_off' }
+  | { action: 'remote_access_stopped'; why: 'password' | 'networks' | 'subscription' | 'closedByService' | 'badRouting' };
 
 /**
  * `remote` is on an entry made by a request from outside the home, and left

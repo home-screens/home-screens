@@ -44,8 +44,11 @@ async function request(method: string, url: string, opts: { remote?: boolean; si
 
 /** A fresh hub: the controller a running hub keeps is thrown away with its timers. */
 function freshController(): void {
-  const state = (globalThis as Record<symbol, { controller?: unknown } | undefined>)[Symbol.for('home-screens.remote-access.v1')];
-  if (state) delete state.controller;
+  const state = (globalThis as Record<symbol, { controller?: unknown; helper?: unknown } | undefined>)[Symbol.for('home-screens.remote-access.v1')];
+  if (state) {
+    delete state.controller;
+    delete state.helper;
+  }
 }
 
 beforeEach(async () => {
@@ -62,6 +65,8 @@ beforeEach(async () => {
   };
   vi.stubEnv('HS_REMOTE_ACCESS', '1');
   vi.stubEnv('HS_REMOTE_SERVICE_URL', SERVICE);
+  // The same answer on every computer the tests run on: a helper that came with the install.
+  vi.stubEnv('HS_REMOTE_HELPER_PATH', '/opt/home-screens/remote-helper');
   vi.stubGlobal('fetch', vi.fn(async (input: string | URL | Request, init?: RequestInit) => {
     const url = new URL(typeof input === 'string' || input instanceof URL ? input : input.url);
     if (url.origin !== SERVICE) throw new Error(`unexpected request to ${url.origin}`);
@@ -116,7 +121,7 @@ describe('GET /api/remote-access', () => {
     expect(res.status).toBe(200);
     expect(res.headers.get('cache-control')).toBe('no-store');
     expect(await res.json()).toEqual({
-      password: 'none', onlyAllowedNetworks: false, fromOutside: false, serviceConfigured: true, ended: null, linking: null, linked: null,
+      password: 'none', onlyAllowedNetworks: false, fromOutside: false, serviceConfigured: true, helper: 'provided', ended: null, linking: null, linked: null,
     });
     await expect(fs.stat(FILE())).rejects.toThrow();
   });
@@ -163,6 +168,10 @@ describe('GET /api/remote-access', () => {
     const text = await (await GET(await request('GET', '/api/remote-access'))).text();
     expect(JSON.parse(text).linked).toEqual({
       label: 'Kitchen', reachable: true, step: 'ready', address: 'https://smith.remote.test', website: 'https://account.remote.test',
+      access: {
+        state: 'off', step: null, problem: null, stopped: null, everOn: false,
+        link: 'notConnected', starting: false, retrying: false, linkSince: expect.any(Number), lastConnectedAt: null, lastOpenedAt: null,
+      },
     });
     expect(text).not.toContain(HUB_KEY);
     expect(text).not.toContain('hsk_');

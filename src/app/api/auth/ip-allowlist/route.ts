@@ -7,6 +7,7 @@ import { readWalls } from '@/lib/display-walls';
 import { HUB_SCREEN_ADDRESS, hasHubScreen, leavesOutHubScreen } from '@/lib/hub-screen-allowlist';
 import { cidrFault, type CidrFault } from '@/lib/cidr';
 import { audit } from '@/lib/audit';
+import { recheckRemoteAccessOnceAnswered, remoteAccessIsWanted, WOULD_CLOSE_REMOTE_ACCESS } from '@/lib/remote-access-recheck';
 
 export const dynamic = 'force-dynamic';
 
@@ -53,9 +54,10 @@ export const PUT = withAuth(async (request: NextRequest) => {
     restrictAccess?: unknown;
     force?: unknown;
     forceHubScreen?: unknown;
+    closeRemoteAccess?: unknown;
   }>(request, { maxBytes: ALLOWLIST_BODY_BYTES });
   if (body instanceof NextResponse) return body;
-  const { allowlist, bypassAuth, restrictAccess, force, forceHubScreen } = body;
+  const { allowlist, bypassAuth, restrictAccess, force, forceHubScreen, closeRemoteAccess } = body;
 
   // Validate types
   if (!Array.isArray(allowlist) || typeof bypassAuth !== 'boolean' || typeof restrictAccess !== 'boolean') {
@@ -103,8 +105,18 @@ export const PUT = withAuth(async (request: NextRequest) => {
     );
   }
 
+  // "Only allow these networks" and remote access cannot both be on: somebody
+  // away from home is never on the list. The rule turns people away once the
+  // list has a network on it, so that is the save that closes the family's
+  // address, whichever of the switch and the list changed. Asked here, where
+  // no way of saving can skip it.
+  if (restrictAccess && allowlist.length > 0 && closeRemoteAccess !== true && await remoteAccessIsWanted()) {
+    return NextResponse.json({ error: 'Saving this turns remote access off', reason: WOULD_CLOSE_REMOTE_ACCESS }, { status: 409 });
+  }
+
   // Save
   await setIpAllowlistConfig({ allowlist, bypassAuth, restrictAccess });
+  recheckRemoteAccessOnceAnswered();
 
   // Audit
   audit({ action: 'ip_allowlist_change', ip: callerIp, entryCount: allowlist.length }, request);
