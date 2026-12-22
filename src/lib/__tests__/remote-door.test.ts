@@ -475,6 +475,27 @@ describe('the door opened by remote access', () => {
     expect(reachCheckArrived('the-next-number')).toBe(false);
   });
 
+  it('listens on the hub itself only, in a container too, where only the switch\'s door is for a tunnel beside it', async () => {
+    type DoorState = { server?: http.Server; openedBy?: string; port?: number };
+    const doorState = (globalThis as unknown as Record<symbol, DoorState>)[Symbol.for('home-screens.remote-door.v1')];
+    const listeningOn = () => (doorState.server?.address() as AddressInfo).address;
+    const port = await freePort();
+    const env = { PORT: '3000', HS_REMOTE_PORT: String(port), HS_INSTALL_TYPE: 'docker' };
+    expect(await openRemoteDoorForAccess(env)).toEqual({ ok: true, port });
+    expect(listeningOn()).toBe('127.0.0.1');
+    await closeRemoteDoorForAccess();
+    await startRemoteDoor(env);
+    try {
+      expect(listeningOn()).toBe('0.0.0.0');
+    } finally {
+      doorState.server?.closeAllConnections();
+      await new Promise((r) => doorState.server?.close(r));
+      doorState.server = undefined;
+      doorState.openedBy = undefined;
+      doorState.port = undefined;
+    }
+  });
+
   it('leaves a door the switch opened open, and uses it as it is', async () => {
     const port = await freePort();
     const env = { PORT: '3000', HS_REMOTE_PORT: String(port) };

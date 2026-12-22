@@ -310,10 +310,13 @@ function sameText(a: string, b: string): boolean {
 
 /**
  * Opens the door, or answers that it is open already. Listens on the hub
- * itself only, where a tunnel on the same computer reaches it; inside a
- * container it listens on every address so a tunnel in the container beside
- * it can, and `HS_REMOTE_TUNNEL` names that container. Nothing else that
- * connects there is taken at its word about who the visitor is.
+ * itself only, where a tunnel on the same computer reaches it. The one
+ * exception is the `HS_REMOTE_DOOR` switch inside a container: there it
+ * listens on every address so a tunnel in the container beside it can
+ * reach it, and `HS_REMOTE_TUNNEL` names that container. A door remote
+ * access opens is for the helper the hub runs itself, in the same
+ * container, so it stays on the hub itself there too. Nothing else that
+ * connects is taken at its word about who the visitor is.
  *
  * The door being given the hub's own port throws (`RemoteDoorPortClash`).
  * It could not open, and a tunnel pointed at that number would reach the
@@ -345,7 +348,7 @@ async function listen(env: Record<string, string | undefined>, opener: DoorOpene
     },
     passedSignedIn: () => { state.lastSignedInAt = Date.now(); },
   });
-  const host = getInstallType(env) === 'docker' ? '0.0.0.0' : '127.0.0.1';
+  const host = getInstallType(env) === 'docker' && opener === 'switch' ? '0.0.0.0' : '127.0.0.1';
   return new Promise<DoorOpening>((resolve) => {
     server.once('error', (error: NodeJS.ErrnoException) => {
       log.error(`The remote door could not open on port ${port} (${error.code ?? error.message}). Nothing from outside this home can come in.`);
