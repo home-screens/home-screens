@@ -1,7 +1,8 @@
 import { NextResponse } from 'next/server';
 import { withDisplayAuth } from '@/lib/api-utils';
 import { getPluginManifest } from '@/lib/plugin-utils';
-import { getPluginAuthStatus } from '@/lib/plugin-auth';
+import { getPluginAccountMembers, getPluginAuthStatus } from '@/lib/plugin-auth';
+import { pluginAccountFromQuery } from '@/lib/plugin-account-request';
 
 export const dynamic = 'force-dynamic';
 
@@ -14,12 +15,19 @@ type RouteContext = { params: Promise<{ pluginId: string }> };
  * the admin session cookie: the editor also calls it and is covered by the
  * cookie branch. The response carries no secrets, only connect state + expiry.
  */
-export const GET = withDisplayAuth<RouteContext>(async (_request, ctx) => {
+export const GET = withDisplayAuth<RouteContext>(async (request, ctx) => {
   const { pluginId } = await ctx.params;
   const manifest = await getPluginManifest(pluginId);
   if (!manifest?.auth) {
     return NextResponse.json({ error: 'Plugin does not declare an auth adapter' }, { status: 404 });
   }
-  const status = await getPluginAuthStatus(pluginId);
-  return NextResponse.json(status);
+  const account = pluginAccountFromQuery(manifest, request);
+  if (account instanceof NextResponse) return account;
+  const { memberId } = account;
+  const status = await getPluginAuthStatus(pluginId, memberId);
+  // Asked about nobody in particular, a per-person plugin also hears who is
+  // in the family, so a card can say whose data it shows and a state provider
+  // knows which accounts there are to read.
+  if (memberId !== undefined || !manifest.auth.perPerson) return NextResponse.json(status);
+  return NextResponse.json({ ...status, members: await getPluginAccountMembers(pluginId) });
 }, 'Failed to read plugin authentication status');

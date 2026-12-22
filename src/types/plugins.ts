@@ -148,6 +148,16 @@ export type PluginPermission = 'network' | 'secrets' | 'events' | 'storage' | 'l
 export type PluginAuth = OAuth2Auth | GarminAuth;
 
 /**
+ * `true` lets each family member sign in to their own account beside the one
+ * that belongs to nobody in particular. The editor then asks whose account a
+ * card shows and saves the answer as `config.memberId`, which the plugin
+ * passes to `pluginFetch` and `getAuthStatus`. Only for flows where a person
+ * signs in themselves; the flows that sign in with the plugin's saved keys
+ * have one account by nature.
+ */
+export type PerPersonAuth = boolean;
+
+/**
  * Named proprietary adapter for Garmin Connect's mobile SSO flow
  * (email/password + optional MFA → DI bearer tokens). No URLs, scopes, or
  * client credentials: the flow is fixed and implemented by the host
@@ -157,6 +167,7 @@ export type PluginAuth = OAuth2Auth | GarminAuth;
  */
 export interface GarminAuth {
   type: 'garmin';
+  perPerson?: PerPersonAuth;
 }
 
 /**
@@ -167,6 +178,7 @@ export interface GarminAuth {
  */
 export interface OAuth2Auth {
   type: 'oauth2';
+  perPerson?: PerPersonAuth;       // authorization_code and device_code only
   flow: 'authorization_code' | 'device_code' | 'client_credentials' | 'password';
   authorizationUrl?: string;       // required for authorization_code and device_code
   tokenUrl: string;
@@ -481,9 +493,19 @@ export interface HsSdk {
       };
       cacheTtlMs?: number;
       skipAuth?: boolean;
+      /** Whose sign-in to use, for a plugin with `auth.perPerson`. Left out, the one that belongs to nobody in particular. */
+      memberId?: string;
     },
   ) => Promise<Response>;
-  getAuthStatus: (pluginId: string) => Promise<{ connected: boolean; expiresAt?: number }>;
+  /**
+   * With no `memberId`, a plugin with `auth.perPerson` also gets `members`:
+   * everyone in the family and whether each has signed in.
+   */
+  getAuthStatus: (pluginId: string, memberId?: string) => Promise<{
+    connected: boolean;
+    expiresAt?: number;
+    members?: import('@/lib/plugin-auth-types').PluginAccountMember[];
+  }>;
   /** Editor-only behavior. On the display this resolves to a no-op. */
   startAuth: (pluginId: string) => void;
   /** Editor-only behavior. On the display this rejects with `ok: false`. */

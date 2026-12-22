@@ -41,3 +41,16 @@ export interface TokenInjectionSpec {
   /** Word before the token in that header; absent means `Bearer`, empty sends the token alone. */
   prefix?: string;
 }
+
+export interface PluginAuthStatus {
+  connected: boolean;
+  expiresAt?: number;
+}
+
+/** One family member as a plugin sees them: enough to label a card with, and whether they are signed in. */
+export interface PluginAccountMember extends PluginAuthStatus {
+  id: string;
+  name: string;
+  color: string;
+  emoji?: string;
+}

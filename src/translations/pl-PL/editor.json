@@ -3400,6 +3400,15 @@
       "connectedLabel": "Połączono",
       "disconnectButton": "Odłącz",
       "autoRenewNote": "Połączenie samo podtrzymuje logowanie.",
+      "account": {
+        "label": "Czyje konto?",
+        "shared": "Wspólne dla wszystkich",
+        "notConnected": "{name} (nie połączono)",
+        "sharedHint": "Wybierz osobę, aby pokazać na tej karcie jej własne konto.",
+        "personHint": "Ta karta pokazuje konto osoby: {name}.",
+        "noFamily": "Aby każda osoba miała własne konto, najpierw dodaj ją w {place}.",
+        "gone": "Tej osoby nie ma już w Twojej rodzinie. Wybierz kogoś innego."
+      },
       "connectButton": "Połącz",
       "connecting": "Łączenie…",
       "redirectUriLabel": "Podczas konfigurowania połączenia dodaj ten adres przekierowania:",

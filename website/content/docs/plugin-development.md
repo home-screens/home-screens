@@ -365,7 +365,7 @@ The host exposes a shared SDK on `window.__HS_SDK__` that plugins should use ins
 | `publishState` | function | `publishState(pluginId, key, value)`: publish a named string value other modules can condition their visibility on (see [Shared State and Visibility Conditions](#shared-state-and-visibility-conditions)) |
 | `clearState` | function | `clearState(pluginId, key)`: remove a published value so conditions on it evaluate as unknown again |
 | `reportProviderHealth` | function | `reportProviderHealth(pluginId, status)`: tell the host your upstream service is down or recovered (see [Reporting Service Outages](#reporting-service-outages)) |
-| `getAuthStatus` | function | `getAuthStatus(pluginId)`: returns a **Promise** of `{ connected, expiresAt? }` for a plugin with an [auth adapter](#server-side-auth). Resolves to `{ connected: false }` on any error, so it never rejects. Read-only; connecting happens in the editor. |
+| `getAuthStatus` | function | `getAuthStatus(pluginId, memberId?)`: returns a **Promise** of `{ connected, expiresAt?, members? }` for a plugin with an [auth adapter](#server-side-auth). `memberId` and `members` are for plugins with [a sign-in for each person](#a-sign-in-for-each-person). Resolves to `{ connected: false }` on any error, so it never rejects. Read-only; connecting happens in the editor. |
 | `startAuth` | function | `startAuth(pluginId)`: opens the Connection panel's sign-in flow, so a custom config section can embed its own "Connect" button (see [Server-Side Auth](#server-side-auth)). Real behavior in the editor only. |
 | `locale` | string | The active BCP-47 locale tag, kept up to date as the user changes it |
 | `translate` | function | `translate(key, vars?)`: looks up a translation key under the host's active locale. Plugin-shipped strings live under the namespace `plugin:<pluginId>`. See [Translations](#translations) below. |
@@ -665,6 +665,7 @@ const res = await pluginFetch('my-plugin', {
 | `secretInjections` | object | none | Secret placeholders to resolve (see below). |
 | `cacheTtlMs` | number | `60000` | Cache TTL for GET responses (0 to disable, max 1 hour). |
 | `skipAuth` | boolean | `false` | Skip auth-adapter token injection for this one request. Use it for a public endpoint that lives on a `tokenTargetDomains` host and would reject an `Authorization` header. |
+| `memberId` | string | none | Whose sign-in to use, for a plugin with [a sign-in for each person](#a-sign-in-for-each-person). |
 
 ### Secret Injection
 
@@ -692,7 +693,7 @@ Show this as "add the key in the editor" rather than as a connection error; aski
 - **Response size**: maximum 5 MB per response.
 - **Timeout**: upstream requests time out after 15 seconds on the hub. On the display, `pluginFetch` gives up after 60 seconds and the SDK's `useFetchData` after 15, so a request can never hang a module after a network drop. A timed-out `pluginFetch` rejects like any other network error; `useFetchData` reports it as its error and keeps the last data.
 - **Redirects**: followed manually, up to 5 hops. Every hop is re-checked against `allowedDomains` and the SSRF rules, so an upstream that redirects to a host you did not declare fails rather than being followed. A hop to another origin goes on without the headers the proxy added (the `secretInjections.header` values and the sign-in token), the way a browser drops `Authorization`; headers your plugin set itself ride on. A hop from https down to http is refused with HTTP 403 when the request carries saved keys or a sign-in token. Exceeding the hop limit returns HTTP 502.
-- **Caching**: GET responses with text/JSON/XML content types are cached per URL + headers hash, with the TTL specified by `cacheTtlMs`. The cache holds at most 50 entries across all plugins, so a plugin fetching many distinct URLs will evict its own earlier entries.
+- **Caching**: GET responses with text/JSON/XML content types are cached per sign-in + URL + headers hash, with the TTL specified by `cacheTtlMs`. The cache holds at most 50 entries across all plugins, so a plugin fetching many distinct URLs will evict its own earlier entries.
 
 ---
 
@@ -839,10 +840,48 @@ Garmin Connect has no public OAuth endpoint, so the host ships a named adapter f
 
 No URLs, scopes, or client credentials: the flow is fixed and implemented by the host. Two validation rules apply, and a manifest that breaks either is rejected at install time:
 
-- The `auth` object must contain **only** `type`. Any extra field is treated as a misauthored manifest and fails validation.
+- The `auth` object must contain **only** `type` and, optionally, [`perPerson`](#a-sign-in-for-each-person). Any other field is treated as a misauthored manifest and fails validation.
 - `allowedDomains` must include at least one `garmin.com` host, since token injection only fires on those and a plugin without one could never receive the token it asked for.
 
 Tokens are injected as an `Authorization: Bearer` header on proxy requests to the plugin's `garmin.com` domains.
+
+### A Sign-In for Each Person
+
+Health and fitness accounts belong to a person, and a household often has several. Add `"perPerson": true` to `auth` and each family member can sign in to their own account, beside the shared one that belongs to nobody in particular:
+
+```json
+{ "auth": { "type": "garmin", "perPerson": true } }
+```
+
+It works with the Garmin adapter and with the `authorization_code` and `device_code` flows. The `client_credentials` and `password` flows sign in with the plugin's saved keys, which are the same for everyone, so a manifest that combines them is rejected. A hub from before this field existed rejects a Garmin manifest that has it, so raise `minAppVersion` when you add it.
+
+The editor asks whose account a card shows and saves the answer in the card's config as `memberId`. It is absent when nobody is picked. Your plugin passes it on:
+
+```tsx
+const memberId = config.memberId as string | undefined;
+const { connected } = await getAuthStatus('my-plugin', memberId);
+const res = await pluginFetch('my-plugin', { url, memberId });
+```
+
+To say whose data a card shows, or to publish state for everyone, ask without a `memberId`. The answer then lists the whole family, in the household's order:
+
+```json
+{
+  "connected": true,
+  "members": [
+    { "id": "6f1c...", "name": "Mia", "color": "#f472b6", "emoji": "🦊", "connected": true, "expiresAt": 1767225600000 },
+    { "id": "b20e...", "name": "Dad", "color": "#60a5fa", "connected": false }
+  ]
+}
+```
+
+Three things to get right:
+
+- **Key everything you keep by person.** The host keeps each person's saved answers apart, but `displayCache` keys and module-level variables are yours. A key like `my-plugin:data` shows one person's data on another's card; use `my-plugin:data:${memberId ?? ''}`.
+- **Never fall back to the shared sign-in.** When somebody has not signed in, or has left the family, `getAuthStatus` says `connected: false` for them. Show "not connected" rather than asking again without the `memberId`.
+- **The rate limit is still per plugin**, not per person. Several people's cards share the same 60 requests a minute.
+
+Removing somebody from the family deletes their sign-ins.
 
 ### Connecting and Token Refresh
 
@@ -871,8 +910,10 @@ Treat that like any other outage: show "not updating" and try again on the next 
 | `/api/plugins/auth/<pluginId>/start` | POST | Begins the flow. Returns `{ authUrl, redirectUri }` for `authorization_code`, the device-code details for `device_code`, `{ status: "connected" }` for `client_credentials` and `password`, or (Garmin) accepts `{ email, password }` and may return `{ status: "mfa_required" }`. |
 | `/api/plugins/auth/callback` | GET | Shared OAuth redirect target. The plugin ID travels in an HMAC-signed `state` parameter, so one callback URL serves every plugin. |
 | `/api/plugins/auth/<pluginId>/poll` | PUT | Advances a pending flow: polls `device_code` approval, or (Garmin) submits `{ mfaCode }`. |
-| `/api/plugins/auth/<pluginId>/status` | GET | Returns `{ connected, expiresAt? }`. Never returns token values. |
+| `/api/plugins/auth/<pluginId>/status` | GET | Returns `{ connected, expiresAt? }`, and `members` for a plugin with a sign-in for each person. Never returns token values. |
 | `/api/plugins/auth/<pluginId>/disconnect` | DELETE | Deletes stored tokens (and calls `revokeUrl` when declared). |
+
+For a plugin with [a sign-in for each person](#a-sign-in-for-each-person), `start`, `poll`, `status` and `disconnect` take `?memberId=<id>` to act on that person's sign-in.
 
 All endpoints except `status` require a valid editor session; `status` also accepts display requests so `getAuthStatus` works on the kiosk.
 
@@ -1002,7 +1043,7 @@ PATCH /api/plugins/install
 
 1. Every module instance of the plugin's type is removed from `config.json`, on every screen of every display, in one atomic write. If that write fails, the uninstall stops there and nothing else is touched
 2. All plugin secrets are deleted from `data/plugin-secrets/<pluginId>.json`
-3. Stored auth tokens at `data/plugin-tokens/<pluginId>.json` are deleted, along with any half-finished sign-in flow
+3. Stored auth tokens at `data/plugin-tokens/<pluginId>.json` and each person's in `data/plugin-member-tokens.json` are deleted, along with any half-finished sign-in flow
 4. The plugin directory `data/plugins/<pluginId>/` is removed
 5. The entry is removed from `data/plugins/installed.json`
 6. The module is unregistered from the module registry and Zustand store, and the plugin's shared-state keys are cleared

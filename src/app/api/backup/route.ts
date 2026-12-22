@@ -605,7 +605,7 @@ async function restore(request: NextRequest, source: RestoreSource): Promise<Nex
         let result: CredentialApplyResult | null = null;
         let bringsFirstPassword = false;
         if (credentialPayload) {
-          const credentials = await planCredentialRestore(credentialPayload, clientIp);
+          const credentials = await planCredentialRestore(credentialPayload, clientIp, planned.memberIds);
           planned.changes.push(...credentials.changes);
           result = credentials.result;
           bringsFirstPassword = credentials.bringsFirstPassword;

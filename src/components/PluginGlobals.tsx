@@ -238,6 +238,7 @@ export default function PluginGlobals() {
           };
           cacheTtlMs?: number;
           skipAuth?: boolean;
+          memberId?: string;
         },
       ): Promise<Response> => {
         return displayFetch(`/api/plugins/proxy/${encodeURIComponent(pluginId)}`, {
@@ -252,12 +253,11 @@ export default function PluginGlobals() {
       // Auth adapter status: lets a plugin component show connection-dependent
       // UI (e.g. "Connect your account to see playback"). Read-only; the connect
       // flow itself is editor-only (see __HS_SDK__.startAuth).
-      getAuthStatus: async (
-        pluginId: string,
-      ): Promise<{ connected: boolean; expiresAt?: number }> => {
+      getAuthStatus: async (pluginId: string, memberId?: string) => {
         try {
+          const person = memberId === undefined ? '' : `?memberId=${encodeURIComponent(memberId)}`;
           const res = await displayFetch(
-            `/api/plugins/auth/${encodeURIComponent(pluginId)}/status`,
+            `/api/plugins/auth/${encodeURIComponent(pluginId)}/status${person}`,
           );
           if (!res.ok) return { connected: false };
           return await res.json();

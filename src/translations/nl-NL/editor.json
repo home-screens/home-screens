@@ -3324,6 +3324,15 @@
       "connectedLabel": "Verbonden",
       "disconnectButton": "Verbinding verbreken",
       "autoRenewNote": "Je verbinding blijft automatisch aangemeld.",
+      "account": {
+        "label": "Wiens account?",
+        "shared": "Gedeeld door iedereen",
+        "notConnected": "{name} (niet verbonden)",
+        "sharedHint": "Kies iemand om diens eigen account op deze kaart te tonen.",
+        "personHint": "Deze kaart toont het eigen account van {name}.",
+        "noFamily": "Wil je iedereen een eigen account geven, voeg ze dan eerst toe in {place}.",
+        "gone": "Deze persoon hoort niet meer bij je gezin. Kies iemand anders."
+      },
       "connectButton": "Verbinden",
       "connecting": "Verbinden…",
       "redirectUriLabel": "Voeg deze omleidings-URL toe bij het instellen van de verbinding:",

@@ -3324,6 +3324,15 @@
       "connectedLabel": "Anslutet",
       "disconnectButton": "Koppla från",
       "autoRenewNote": "Anslutningen hålls inloggad automatiskt.",
+      "account": {
+        "label": "Vems konto?",
+        "shared": "Delas av alla",
+        "notConnected": "{name} (inte ansluten)",
+        "sharedHint": "Välj någon för att visa personens eget konto på det här kortet.",
+        "personHint": "Det här kortet visar kontot som tillhör {name}.",
+        "noFamily": "För att varje person ska få ett eget konto lägger du först till dem i {place}.",
+        "gone": "Den här personen finns inte längre i din familj. Välj någon annan."
+      },
       "connectButton": "Anslut",
       "connecting": "Ansluter…",
       "redirectUriLabel": "Lägg till den här omdirigeringsadressen när du ställer in anslutningen:",

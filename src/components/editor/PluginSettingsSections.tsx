@@ -4,6 +4,7 @@ import AccordionSection from './AccordionSection';
 import PropertyGroup from './PropertyGroup';
 import PluginSecretsSection from './PluginSecretsSection';
 import PluginAuthSection from './PluginAuthSection';
+import PluginAccountSection from './PluginAccountSection';
 import { useTranslate } from '@/i18n';
 import type { PluginAuth, PluginManifest } from '@/types/plugins';
 
@@ -24,7 +25,16 @@ function getAuthSecretKeys(auth: PluginAuth | undefined): string[] {
  * The Connection and Secrets accordions of a plugin module: the sign-in with
  * the credentials it needs, then whatever other secrets the manifest declares.
  */
-export default function PluginSettingsSections({ manifest }: { manifest: PluginManifest }) {
+export default function PluginSettingsSections({
+  manifest,
+  memberId,
+  onMemberChange,
+}: {
+  manifest: PluginManifest;
+  /** Whose account this card shows, for a plugin with a sign-in per person. */
+  memberId?: string;
+  onMemberChange: (memberId: string | undefined) => void;
+}) {
   const t = useTranslate('editor');
   const auth = manifest.auth;
   const authSecretKeys = getAuthSecretKeys(auth);
@@ -43,7 +53,9 @@ export default function PluginSettingsSections({ manifest }: { manifest: PluginM
             </PropertyGroup>
           )}
           <PropertyGroup title={t('propertyPanel.sections.settings')} accent={1}>
-            <PluginAuthSection pluginId={manifest.id} auth={auth} />
+            {auth.perPerson
+              ? <PluginAccountSection pluginId={manifest.id} auth={auth} memberId={memberId} onMemberChange={onMemberChange} />
+              : <PluginAuthSection pluginId={manifest.id} auth={auth} />}
           </PropertyGroup>
         </AccordionSection>
       )}

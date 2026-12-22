@@ -54,4 +54,31 @@ describe('GET /api/plugins/auth/[pluginId]/status', () => {
     const res = await GET(req('p1'), ctx('p1'));
     expect(await res.json()).toMatchObject({ connected: true });
   });
+
+  it('lists the family for a per-person plugin, and answers for one person when asked', async () => {
+    await seedManifest('p1', { type: 'garmin', perPerson: true });
+    const now = '2026-01-01T00:00:00.000Z';
+    await fs.writeFile(path.join(tmpDir, 'data', 'family.json'), JSON.stringify({
+      migrated: true,
+      members: [
+        { id: 'mia', name: 'Mia', color: '#f472b6', emoji: '🦊', createdAt: now, updatedAt: now },
+        { id: 'dad', name: 'Dad', color: '#60a5fa', createdAt: now, updatedAt: now },
+      ],
+    }));
+    const { savePluginTokens } = await import('@/lib/plugin-auth');
+    await savePluginTokens('p1', { access_token: 'SECRET', token_type: 'Bearer', expiry_date: 5 }, 'mia');
+    const { GET } = await import('../route');
+    const all = await (await GET(req('p1'), ctx('p1'))).json();
+    expect(all).toEqual({
+      connected: false,
+      members: [
+        { id: 'mia', name: 'Mia', color: '#f472b6', emoji: '🦊', connected: true, expiresAt: 5 },
+        { id: 'dad', name: 'Dad', color: '#60a5fa', connected: false },
+      ],
+    });
+    const one = async (id: string) => (await GET(new NextRequest(`http://localhost/api/plugins/auth/p1/status?memberId=${id}`), ctx('p1'))).json();
+    expect(await one('mia')).toEqual({ connected: true, expiresAt: 5 });
+    expect(await one('dad')).toEqual({ connected: false });
+    expect(await one('somebody-removed')).toEqual({ connected: false });
+  });
 });

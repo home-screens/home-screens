@@ -306,7 +306,16 @@ describe('validateManifest', () => {
 
     it('rejects a garmin manifest carrying extra fields', () => {
       const m = { ...validManifest, allowedDomains: ['connectapi.garmin.com'], auth: { type: 'garmin', tokenUrl: 'x' } };
-      expect(validateManifest(m)).toContain('no other fields');
+      expect(validateManifest(m)).toContain('must contain only');
+    });
+
+    it('takes perPerson where a person signs in, and not where the saved keys do', () => {
+      const garmin = (perPerson: unknown) => ({ ...validManifest, allowedDomains: ['connectapi.garmin.com'], auth: { type: 'garmin', perPerson } });
+      expect(validateManifest(garmin(true))).toBeNull();
+      expect(validateManifest(garmin('yes'))).toContain('"auth.perPerson"');
+      for (const flow of ['client_credentials', 'password']) {
+        expect(validateManifest({ ...validManifest, auth: { type: 'oauth2', flow, tokenUrl: 'https://a.example.com/t', perPerson: true } })).toContain('"auth.perPerson"');
+      }
     });
 
     it('rejects an unknown auth type', () => {

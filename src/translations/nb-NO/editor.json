@@ -3324,6 +3324,15 @@
       "connectedLabel": "Koblet til",
       "disconnectButton": "Koble fra",
       "autoRenewNote": "Tilkoblingen holder seg innlogget automatisk.",
+      "account": {
+        "label": "Hvem sin konto?",
+        "shared": "Felles for alle",
+        "notConnected": "{name} (ikke koblet til)",
+        "sharedHint": "Velg en person for å vise personens egen konto på dette kortet.",
+        "personHint": "Dette kortet viser kontoen til {name}.",
+        "noFamily": "For at hver person skal ha sin egen konto, må du først legge dem til i {place}.",
+        "gone": "Denne personen er ikke lenger i familien din. Velg noen andre."
+      },
       "connectButton": "Koble til",
       "connecting": "Kobler til…",
       "redirectUriLabel": "Legg til denne omdirigeringsadressen når du setter opp tilkoblingen:",

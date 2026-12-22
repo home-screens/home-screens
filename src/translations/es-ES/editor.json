@@ -3336,6 +3336,15 @@
       "connectedLabel": "Conectado",
       "disconnectButton": "Desconectar",
       "autoRenewNote": "Tu conexión permanece iniciada automáticamente.",
+      "account": {
+        "label": "¿De quién es la cuenta?",
+        "shared": "Compartida por todos",
+        "notConnected": "{name} (sin conectar)",
+        "sharedHint": "Elige a alguien para mostrar su propia cuenta en esta tarjeta.",
+        "personHint": "Esta tarjeta muestra la cuenta de {name}.",
+        "noFamily": "Para que cada persona tenga su propia cuenta, añádela primero en {place}.",
+        "gone": "Esta persona ya no está en tu familia. Elige a otra."
+      },
       "connectButton": "Conectar",
       "connecting": "Conectando…",
       "redirectUriLabel": "Añade esta URL de redirección al configurar la conexión:",

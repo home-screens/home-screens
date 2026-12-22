@@ -297,6 +297,6 @@ async function planDeletion(removed: Set<string>, changes: TransactionChange[]) 
     const next = domain.removeMembers(before, removed);
     // The same object back means the domain had nothing to say about this
     // file, and a file it did not touch is not rewritten in its own style.
-    if (next !== before && json(next) !== raw) changes.push({ path: domain.path, before: raw, after: json(next) });
+    if (next !== before && json(next) !== raw) changes.push({ path: domain.path, before: raw, after: json(next), mode: domain.mode });
   }
 }

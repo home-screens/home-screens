@@ -33,6 +33,8 @@ export interface ProxyRequestBody {
   /** Opt out of auth-adapter token injection (for public endpoints on the
    *  same allowed domain that would reject a stale/wrong Authorization). */
   skipAuth?: boolean;
+  /** Whose sign-in to use, for a plugin with `auth.perPerson`. */
+  memberId?: string;
 }
 
 // --- Where a plugin may send a request ---
@@ -364,18 +366,18 @@ export const REFRESH_COOLDOWN_MS = 5 * 60 * 1000;
 
 const refreshCooldowns = new Map<string, number>();
 
-export function inRefreshCooldown(pluginId: string, now: number = Date.now()): boolean {
-  const until = refreshCooldowns.get(pluginId);
+export function inRefreshCooldown(accountKey: string, now: number = Date.now()): boolean {
+  const until = refreshCooldowns.get(accountKey);
   if (until === undefined) return false;
   if (now >= until) {
-    refreshCooldowns.delete(pluginId);
+    refreshCooldowns.delete(accountKey);
     return false;
   }
   return true;
 }
 
-export function startRefreshCooldown(pluginId: string, now: number = Date.now()): void {
-  refreshCooldowns.set(pluginId, now + REFRESH_COOLDOWN_MS);
+export function startRefreshCooldown(accountKey: string, now: number = Date.now()): void {
+  refreshCooldowns.set(accountKey, now + REFRESH_COOLDOWN_MS);
   // Evict expired entries while we're here so the map can't grow unbounded.
   for (const [id, until] of refreshCooldowns) {
     if (now >= until) refreshCooldowns.delete(id);

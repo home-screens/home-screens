@@ -343,6 +343,8 @@ interface SeedFixturePluginOptions {
   settingsSchema?: Record<string, unknown>;
   /** Initial plugin-level settings stored on the installed.json record. */
   settings?: Record<string, unknown>;
+  /** When provided, the seeded manifest declares this sign-in, so the property panel renders its "Connection" section. */
+  auth?: Record<string, unknown>;
 }
 
 /** Seed the fixture plugin (installed.json, manifest, bundle) into a sandbox. */
@@ -351,6 +353,7 @@ export function seedFixturePlugin(sandboxDir: string, opts: SeedFixturePluginOpt
     ...MANIFEST,
     ...(opts.secrets ? { secrets: opts.secrets } : {}),
     ...(opts.settingsSchema ? { settingsSchema: opts.settingsSchema } : {}),
+    ...(opts.auth ? { auth: opts.auth } : {}),
     ...(opts.stateProvider
       ? { exports: { ...MANIFEST.exports, stateProvider: 'StateProvider' } }
       : {}),

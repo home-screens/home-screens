@@ -5,7 +5,7 @@ import { execFile } from 'child_process';
 import { promisify } from 'util';
 import type { AwaitingPlugin, InstalledPluginsFile, InstalledPlugin, InstalledPluginListing, PluginManifest, RegistryPlugin, PluginRegistry } from '@/types/plugins';
 import { deleteAllPluginSecrets } from '@/lib/plugin-secrets';
-import { deletePluginTokens, deletePendingAuth } from '@/lib/plugin-auth';
+import { deleteAllPluginAccounts } from '@/lib/plugin-auth';
 import { fetchWithTimeout } from '@/lib/api-utils';
 import { sanitizePluginId, pluginsDir, pluginDir, getPluginManifest } from '@/lib/plugin-utils';
 import { PLUGIN_ID_PATTERN } from '@/lib/plugin-id';
@@ -707,8 +707,7 @@ export async function uninstallPlugin(pluginId: string): Promise<UninstallResult
   // that dir wholesale), but we still clear them explicitly so an uninstall
   // doesn't leave per-plugin credentials behind.
   await deleteAllPluginSecrets(pluginId);
-  await deletePluginTokens(pluginId);
-  await deletePendingAuth(pluginId);
+  await deleteAllPluginAccounts(pluginId);
 
   const dir = pluginDir(pluginId);
   await fs.rm(dir, { recursive: true, force: true });
@@ -944,12 +943,15 @@ function validateAuthConfig(m: Record<string, unknown>): string | null {
     return '"auth" must be an object.';
   }
   const allowedDomains = Array.isArray(m.allowedDomains) ? (m.allowedDomains as string[]) : [];
+  if (auth.perPerson !== undefined && typeof auth.perPerson !== 'boolean') {
+    return '"auth.perPerson" must be true or false.';
+  }
 
   if (auth.type === 'garmin') {
     // The flow is fixed and host-implemented; extra fields signal a
     // misauthored manifest, so reject rather than silently ignore.
-    if (Object.keys(auth).length !== 1) {
-      return 'Garmin auth is host-implemented: "auth" must contain only { "type": "garmin" }, with no other fields.';
+    if (Object.keys(auth).some((key) => key !== 'type' && key !== 'perPerson')) {
+      return 'Garmin auth is host-implemented: "auth" must contain only { "type": "garmin" } and, optionally, "perPerson".';
     }
     // Token injection only fires on garmin.com hosts; a manifest without one
     // declared could never receive the token it asked for.
@@ -969,6 +971,9 @@ function validateAuthConfig(m: Record<string, unknown>): string | null {
     return '"auth.tokenUrl" is required and must be a non-empty string.';
   }
   const passwordFlow = auth.flow === 'password';
+  if (auth.perPerson && (passwordFlow || auth.flow === 'client_credentials')) {
+    return `"auth.perPerson" does not apply to the "${auth.flow}" flow: it signs in with the plugin's saved keys, which are the same for everyone.`;
+  }
   if (auth.flow !== 'client_credentials' && !passwordFlow && (typeof auth.authorizationUrl !== 'string' || !auth.authorizationUrl)) {
     return `"auth.authorizationUrl" is required for the "${auth.flow}" flow and must be a non-empty string.`;
   }

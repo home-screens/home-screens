@@ -35,6 +35,7 @@ async function readRaw(dir: string, name: string): Promise<unknown | null> {
 async function resetStores(): Promise<void> {
   await writeSecrets({});
   await seedDataFile('data/icloud-accounts.json', { accounts: [] });
+  await seedDataFile('data/plugin-member-tokens.json', { plugins: {} });
   await googleCalendarTokenStore.saveTokens({});
   await googlePickerTokenStore.saveTokens({});
   await seedDataFile('data/auth.json', { passwordHash: null, salt: null, cookieSecret: null });
@@ -44,9 +45,9 @@ async function resetStores(): Promise<void> {
 }
 
 /** Plan and commit a restore the way the backup route does. */
-async function restore(payload: CredentialPayload, clientIp = ''): Promise<CredentialApplyResult> {
+async function restore(payload: CredentialPayload, clientIp = '', memberIds: ReadonlySet<string> = new Set()): Promise<CredentialApplyResult> {
   return withDataTransaction(async () => {
-    const planned = await planCredentialRestore(payload, clientIp);
+    const planned = await planCredentialRestore(payload, clientIp, memberIds);
     await commitDataTransaction({ kind: 'credential-test', changes: planned.changes });
     return planned.result;
   });
@@ -61,7 +62,7 @@ describe('journaled credential restore locations and permissions', () => {
         oauthTokens: { google: { access_token: 'new-calendar' }, googlePicker: { access_token: 'new-picker' } },
         pluginSecrets: { demo: { api_key: 'sample' } },
         pluginTokens: { demo: { access_token: 'sample', token_type: 'Bearer', expiry_date: 0 } },
-      }, '127.0.0.1');
+      }, '127.0.0.1', new Set());
       expect(planned.changes.map((change) => path.join(process.cwd(), change.path))).toEqual(expect.arrayContaining([
         googleCalendarTokenStore.filePath, googlePickerTokenStore.filePath,
       ]));
@@ -76,7 +77,7 @@ describe('journaled credential restore locations and permissions', () => {
 
   it('plans nothing and writes nothing for an empty payload', async () => {
     await writeSecrets({ openweathermap_key: 'keep-me' });
-    const planned = await withDataTransaction(() => planCredentialRestore({}, '127.0.0.1'));
+    const planned = await withDataTransaction(() => planCredentialRestore({}, '127.0.0.1', new Set()));
     expect(planned.changes).toEqual([]);
     expect(planned.result).toEqual({ applied: [], skipped: [] });
     expect(await readSecrets()).toEqual({ openweathermap_key: 'keep-me' });
@@ -84,7 +85,7 @@ describe('journaled credential restore locations and permissions', () => {
 
   it('records what each file held before, so the journal can put it back', async () => {
     await writeSecrets({ openweathermap_key: 'before' });
-    const planned = await withDataTransaction(() => planCredentialRestore({ secrets: { openweathermap_key: 'after' } }, '127.0.0.1'));
+    const planned = await withDataTransaction(() => planCredentialRestore({ secrets: { openweathermap_key: 'after' } }, '127.0.0.1', new Set()));
     expect(planned.changes).toHaveLength(1);
     expect(JSON.parse(planned.changes[0].before!)).toEqual({ openweathermap_key: 'before' });
     expect(JSON.parse(planned.changes[0].after!)).toEqual({ openweathermap_key: 'after' });
@@ -192,6 +193,20 @@ describe('planCredentialRestore', () => {
     const result = await restore(collected);
     expect(result.skipped).toEqual([]);
     expect(await collectCredentials()).toEqual(collected);
+  });
+
+  it('brings back each person\'s own plugin sign-in, for the people in the restored family', async () => {
+    const mia = { access_token: 'm', token_type: 'Bearer', expiry_date: 1 };
+    await seedDataFile('data/plugin-member-tokens.json', { plugins: { garmin: { mia, gone: { ...mia, access_token: 'x' } } } });
+    const collected = await collectCredentials();
+    expect(Object.keys(collected.pluginMemberTokens!.garmin)).toEqual(['mia', 'gone']);
+
+    // A plugin the backup says nothing about keeps what it has.
+    await seedDataFile('data/plugin-member-tokens.json', { plugins: { strava: { mia } } });
+    const result = await restore(collected, '', new Set(['mia']));
+    expect(result.applied).toContain('pluginMemberTokens');
+    expect((await collectCredentials()).pluginMemberTokens).toEqual({ strava: { mia }, garmin: { mia } });
+    expect((await fs.stat(path.join(process.cwd(), 'data/plugin-member-tokens.json'))).mode & 0o777).toBe(0o600);
   });
 
   it('leaves sections absent from the payload untouched', async () => {
@@ -307,7 +322,7 @@ describe('planCredentialRestore', () => {
   });
 
   describe('a restore that brings the first password', () => {
-    const plan = (payload: CredentialPayload) => withDataTransaction(() => planCredentialRestore(payload, '127.0.0.1'));
+    const plan = (payload: CredentialPayload) => withDataTransaction(() => planCredentialRestore(payload, '127.0.0.1', new Set()));
     const withPassword: CredentialPayload = { auth: { passwordHash: 'h', salt: 's', cookieSecret: 'c' } };
 
     it('says so for a hub with no password', async () => {

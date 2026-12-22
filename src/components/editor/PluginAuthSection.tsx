@@ -32,9 +32,15 @@ interface AuthStatus {
 export default function PluginAuthSection({
   pluginId,
   auth,
+  memberId,
+  onStatusChange,
 }: {
   pluginId: string;
   auth: PluginAuth;
+  /** Whose sign-in this is, for a plugin with one per person. The caller keys the panel on it, so nothing typed for one person carries over to the next. */
+  memberId?: string;
+  /** Told after a sign-in or a disconnect, so a list of who is connected can catch up. */
+  onStatusChange?: () => void;
 }) {
   const t = useTranslate('editor');
   const tCore = useTranslate('core');
@@ -66,19 +72,27 @@ export default function PluginAuthSection({
 
   const base = `/api/plugins/auth/${encodeURIComponent(pluginId)}`;
 
-  const fetchStatus = useCallback(async () => {
+  const person = memberId === undefined ? '' : `?memberId=${encodeURIComponent(memberId)}`;
+
+  const readStatus = useCallback(async () => {
     try {
-      const res = await editorFetch(`${base}/status`);
+      const res = await editorFetch(`${base}/status${person}`);
       if (res.ok) setStatus(await res.json());
     } catch (err) {
       log.debug('Failed to fetch plugin auth status:', err);
     }
-  }, [base]);
+  }, [base, person]);
+
+  /** Read it again after something changed it, and say so. */
+  const fetchStatus = useCallback(async () => {
+    await readStatus();
+    onStatusChange?.();
+  }, [readStatus, onStatusChange]);
 
   useEffect(() => {
-    fetchStatus();
+    readStatus();
     return cleanupPopupWatch;
-  }, [fetchStatus, cleanupPopupWatch]);
+  }, [readStatus, cleanupPopupWatch]);
 
   // --- OAuth2 device_code ---
   // A sign-in that ended is said in our words: the hub's refusal code when it
@@ -86,7 +100,7 @@ export default function PluginAuthSection({
   // hub's log.
   const deviceSignIn = useDeviceCodeSignIn({
     start: async () => {
-      const res = await editorFetch(`${base}/start`, { method: 'POST' });
+      const res = await editorFetch(`${base}/start${person}`, { method: 'POST' });
       const data = await res.json();
       if (!res.ok) throw new Error(refusalSentence(data, tCore) ?? t('settings.pluginAuth.errorGeneric'));
       return {
@@ -97,7 +111,7 @@ export default function PluginAuthSection({
       };
     },
     poll: async (): Promise<DeviceCodePoll> => {
-      const res = await editorFetch(`${base}/poll`, { method: 'PUT' });
+      const res = await editorFetch(`${base}/poll${person}`, { method: 'PUT' });
       const data = await res.json();
       if (data.status === 'connected') return { status: 'connected' };
       if (data.status === 'pending') return { status: 'pending', slowDown: data.slowDown === true };
@@ -125,7 +139,7 @@ export default function PluginAuthSection({
     resetTransient();
     setBusy(true);
     try {
-      const res = await editorFetch(`${base}/start`, { method: 'POST' });
+      const res = await editorFetch(`${base}/start${person}`, { method: 'POST' });
       const data = await res.json();
       if (!res.ok) {
         setError(refusalSentence(data, tCore) ?? t('settings.pluginAuth.errorGeneric'));
@@ -171,7 +185,7 @@ export default function PluginAuthSection({
       log.debug('Auth-code connect failed:', err);
       setBusy(false);
     }
-  }, [base, fetchStatus, t, cleanupPopupWatch, resetTransient, tCore]);
+  }, [base, person, fetchStatus, t, cleanupPopupWatch, resetTransient, tCore]);
 
   const startDeviceSignIn = deviceSignIn.start;
   const connectDevice = useCallback(async () => {
@@ -184,7 +198,7 @@ export default function PluginAuthSection({
     resetTransient();
     setBusy(true);
     try {
-      const res = await editorFetch(`${base}/start`, { method: 'POST' });
+      const res = await editorFetch(`${base}/start${person}`, { method: 'POST' });
       const data = await res.json();
       if (!res.ok) setError(refusalSentence(data, tCore) ?? t('settings.pluginAuth.errorGeneric'));
       await fetchStatus();
@@ -193,7 +207,7 @@ export default function PluginAuthSection({
     } finally {
       setBusy(false);
     }
-  }, [base, fetchStatus, t, resetTransient, tCore]);
+  }, [base, person, fetchStatus, t, resetTransient, tCore]);
 
   // --- Garmin sign-in ---
   const signInGarmin = useCallback(async () => {
@@ -201,7 +215,7 @@ export default function PluginAuthSection({
     setError('');
     setBusy(true);
     try {
-      const res = await editorFetch(`${base}/start`, {
+      const res = await editorFetch(`${base}/start${person}`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ email: email.trim(), password }),
@@ -226,14 +240,14 @@ export default function PluginAuthSection({
     } finally {
       setBusy(false);
     }
-  }, [base, email, password, fetchStatus, t, tCore]);
+  }, [base, person, email, password, fetchStatus, t, tCore]);
 
   const submitMfa = useCallback(async () => {
     if (!mfaCode.trim()) return;
     setError('');
     setBusy(true);
     try {
-      const res = await editorFetch(`${base}/poll`, {
+      const res = await editorFetch(`${base}/poll${person}`, {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ mfaCode: mfaCode.trim() }),
@@ -253,13 +267,13 @@ export default function PluginAuthSection({
     } finally {
       setBusy(false);
     }
-  }, [base, mfaCode, fetchStatus, t, tCore]);
+  }, [base, person, mfaCode, fetchStatus, t, tCore]);
 
   const disconnect = useCallback(async () => {
     resetTransient();
     setBusy(true);
     try {
-      await editorFetch(base + '/disconnect', { method: 'DELETE' });
+      await editorFetch(`${base}/disconnect${person}`, { method: 'DELETE' });
       setEmail('');
       setPassword('');
       await fetchStatus();
@@ -268,7 +282,7 @@ export default function PluginAuthSection({
     } finally {
       setBusy(false);
     }
-  }, [base, fetchStatus, resetTransient]);
+  }, [base, person, fetchStatus, resetTransient]);
 
   // Trigger connect from a plugin's own embedded button (__HS_SDK__.startAuth).
   const startConnect = useCallback(() => {

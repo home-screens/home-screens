@@ -3324,6 +3324,15 @@
       "connectedLabel": "Collegato",
       "disconnectButton": "Scollega",
       "autoRenewNote": "Il collegamento si rinnova automaticamente, senza dover accedere di nuovo.",
+      "account": {
+        "label": "Di chi è l'account?",
+        "shared": "Condiviso da tutti",
+        "notConnected": "{name} (non collegato)",
+        "sharedHint": "Scegli una persona per mostrare il suo account su questa scheda.",
+        "personHint": "Questa scheda mostra l'account di {name}.",
+        "noFamily": "Per dare a ogni persona il proprio account, aggiungila prima in {place}.",
+        "gone": "Questa persona non fa più parte della tua famiglia. Scegline un'altra."
+      },
       "connectButton": "Collega",
       "connecting": "Collegamento…",
       "redirectUriLabel": "Quando configuri la connessione, aggiungi questo indirizzo di reindirizzamento:",

@@ -858,7 +858,18 @@ export default function PropertyPanel({
           </AccordionSection>
         )}
 
-        {isPlugin && loadedPlugin && <PluginSettingsSections manifest={loadedPlugin.manifest} />}
+        {isPlugin && loadedPlugin && (
+          <PluginSettingsSections
+            manifest={loadedPlugin.manifest}
+            memberId={typeof selectedModule.config?.memberId === 'string' ? selectedModule.config.memberId : undefined}
+            onMemberChange={(memberId) => {
+              const { memberId: _previous, ...rest } = selectedModule.config ?? {};
+              updateModule(selectedScreenId, selectedModule.id, {
+                config: memberId === undefined ? rest : { ...rest, memberId },
+              });
+            }}
+          />
+        )}
 
         {(() => {
           // The button's own section: where it goes, and for a screen that

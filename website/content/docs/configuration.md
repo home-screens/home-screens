@@ -48,6 +48,7 @@ Home Screens stores all configuration as JSON files on disk. The main config fil
 | `data/port.conf` | Custom server port (preserved across upgrades) | (internal) |
 | `data/plugins/` | Installed plugin bundles and manifests | `/api/plugins/*` |
 | `data/plugin-tokens/` | Per-plugin account tokens from server-side auth adapters | `/api/plugins/auth/*` |
+| `data/plugin-member-tokens.json` | Each family member's own plugin sign-ins, for plugins that keep one per person. Mode 600 | `/api/plugins/auth/*` |
 | `data/plugin-secrets/` | Per-plugin secrets you enter yourself, kept outside `data/plugins/` because a plugin upgrade replaces that folder wholesale | `/api/plugins/secrets` |
 | `data/custom-icons/` | The family's own icons: `index.json` lists them, and each picture sits beside it as a `.webp` named by its content | `/api/custom-icons` |
 

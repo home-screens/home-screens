@@ -36,7 +36,7 @@ const hasLegacy = (config: ScreenConfiguration) =>
  * that are not whole-file sections (saved notes, which a restore merges);
  * they join the reference check and the plan like the rest.
  */
-export async function planFamilyRestore(body: BackupContent, extraFiles?: ReadonlyMap<string, unknown>): Promise<{ changes: TransactionChange[]; config: ScreenConfiguration; evidence?: { path: string; contents: string } }> {
+export async function planFamilyRestore(body: BackupContent, extraFiles?: ReadonlyMap<string, unknown>): Promise<{ changes: TransactionChange[]; config: ScreenConfiguration; memberIds: ReadonlySet<string>; evidence?: { path: string; contents: string } }> {
   const [familyBefore, configBefore, choresBefore] = await Promise.all([
     readTransactionFile(FAMILY_FILE_PATH), readTransactionFile(CONFIG_FILE_PATH), readTransactionFile(CHORES_FILE),
   ]);
@@ -63,7 +63,8 @@ export async function planFamilyRestore(body: BackupContent, extraFiles?: Readon
   for (const [path, value] of extraFiles ?? []) files.set(path, value);
   const configTransformed = sourceConfig !== json(nextConfig);
   if (configTransformed) files.set(CONFIG_FILE_PATH, nextConfig);
-  const referenceEvidence = await validateRestoredReferences(files, new Set(merged.family.members.map((member) => member.id)), new Set((merged.family.groups ?? []).map((group) => group.id)));
+  const memberIds = new Set(merged.family.members.map((member) => member.id));
+  const referenceEvidence = await validateRestoredReferences(files, memberIds, new Set((merged.family.groups ?? []).map((group) => group.id)));
   const changes: TransactionChange[] = configTransformed && sourceConfigRaw !== null ? [planConfigMigrationBackup(sourceConfigRaw)] : [];
   for (const [path, value] of files) {
     const before = await readTransactionFile(path);
@@ -79,7 +80,7 @@ export async function planFamilyRestore(body: BackupContent, extraFiles?: Readon
       ...(replacedConfigWarning ? { replacedConfig: { before: configBefore, warning: replacedConfigWarning } } : {}),
     }),
   } : undefined;
-  return { changes, config: nextConfig, evidence };
+  return { changes, config: nextConfig, memberIds, evidence };
 }
 
 /**

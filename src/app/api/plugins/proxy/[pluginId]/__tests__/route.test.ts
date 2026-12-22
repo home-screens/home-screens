@@ -88,6 +88,11 @@ function proxyReq(id: string, body: Record<string, unknown>) {
   });
 }
 
+/** Change the saved tokens the way a renewal does: the same account, so not `savePluginTokens`, which is a fresh sign-in. */
+async function seedRenewedTokens(id: string, tokens: Record<string, unknown>) {
+  await fs.writeFile(path.join(tmpDir, 'data', 'plugin-tokens', `${id}.json`), JSON.stringify(tokens));
+}
+
 /** Headers the proxy passed to the (mocked) upstream on call `n`. */
 function upstreamCall(n = 0): { url: string; headers: Record<string, string> } {
   const arg = mocks.followRedirects.mock.calls[n][0];
@@ -313,7 +318,7 @@ describe('plugin proxy: auth token injection', () => {
     const body = { url: 'https://api.example.com/data', cacheTtlMs: 60_000 };
     await POST(proxyReq('o', body), ctx('o'));
     // Rotate the stored token; a cache hit must NOT depend on it (same resource).
-    await savePluginTokens('o', { access_token: 'v2', token_type: 'Bearer', expiry_date: Date.now() + 3600_000 });
+    await seedRenewedTokens('o', { access_token: 'v2', token_type: 'Bearer', expiry_date: Date.now() + 3600_000 });
     await POST(proxyReq('o', body), ctx('o'));
     // Second call served from cache: no second upstream request.
     expect(mocks.followRedirects).toHaveBeenCalledTimes(1);
@@ -329,7 +334,7 @@ describe('plugin proxy: auth token injection', () => {
     await POST(proxyReq('o', body), ctx('o'));
     // The grant dies (expired, nothing to renew it with). Asked for a token
     // first, the route would answer auth_expired; the cached answer needs none.
-    await savePluginTokens('o', { access_token: 'stale', token_type: 'Bearer', expiry_date: Date.now() - 1000 });
+    await seedRenewedTokens('o', { access_token: 'stale', token_type: 'Bearer', expiry_date: Date.now() - 1000 });
     const res = await POST(proxyReq('o', body), ctx('o'));
     expect(res.status).toBe(200);
     expect(await res.json()).toEqual({ ok: true });
@@ -415,5 +420,75 @@ describe('plugin proxy: audit', () => {
     }
 
     expect(await auditEntries()).toHaveLength(1);
+  });
+});
+
+/* ─── One sign-in per person ─────────────────────── */
+
+describe('plugin proxy: a person\'s own sign-in', () => {
+  const URL_SAME_FOR_EVERYONE = 'https://connectapi.garmin.com/activities';
+  const token = (access_token: string) => ({ access_token, token_type: 'Bearer', expiry_date: Date.now() + 3600_000 });
+
+  async function seedFamily() {
+    const now = '2026-01-01T00:00:00.000Z';
+    await fs.writeFile(path.join(tmpDir, 'data', 'family.json'), JSON.stringify({
+      migrated: true,
+      members: ['mia', 'dad'].map((id) => ({ id, name: id, color: '#f472b6', createdAt: now, updatedAt: now })),
+    }));
+  }
+  /** Upstream answers with whoever's token it was sent. */
+  function answerPerToken() {
+    mocks.followRedirects.mockImplementation(async ({ headers }: { headers: Record<string, string> }) => ({
+      ok: true,
+      response: new Response(JSON.stringify({ for: headers.Authorization ?? 'nobody' }), { headers: { 'content-type': 'application/json' } }),
+    }));
+  }
+  async function setUp() {
+    await seedPlugin('g', { auth: { type: 'garmin', perPerson: true }, allowedDomains: ['connectapi.garmin.com'] });
+    await seedFamily();
+    answerPerToken();
+    const { savePluginTokens } = await import('@/lib/plugin-auth');
+    const { POST } = await import('../route');
+    const ask = async (memberId?: unknown) => {
+      const res = await POST(proxyReq('g', { url: URL_SAME_FOR_EVERYONE, cacheTtlMs: 60_000, ...(memberId === undefined ? {} : { memberId }) }), ctx('g'));
+      return { status: res.status, body: await res.json() };
+    };
+    return { savePluginTokens, ask };
+  }
+
+  it('never answers one person from another\'s saved answer, though the address is the same', async () => {
+    const { savePluginTokens, ask } = await setUp();
+    await savePluginTokens('g', token('SHARED'));
+    await savePluginTokens('g', token('MIA'), 'mia');
+    await savePluginTokens('g', token('DAD'), 'dad');
+
+    expect((await ask()).body).toEqual({ for: 'Bearer SHARED' });
+    expect((await ask('mia')).body).toEqual({ for: 'Bearer MIA' });
+    expect((await ask('dad')).body).toEqual({ for: 'Bearer DAD' });
+    // And each is still served from its own saved answer.
+    expect((await ask('mia')).body).toEqual({ for: 'Bearer MIA' });
+    expect(mocks.followRedirects).toHaveBeenCalledTimes(3);
+  });
+
+  it('never falls back to the shared sign-in for somebody who has not signed in', async () => {
+    const { savePluginTokens, ask } = await setUp();
+    await savePluginTokens('g', token('SHARED'));
+    expect((await ask('mia')).body).toEqual({ for: 'nobody' });
+  });
+
+  it('forgets the saved answers when a different account signs in on the same person', async () => {
+    const { savePluginTokens, ask } = await setUp();
+    await savePluginTokens('g', token('WRONG'), 'mia');
+    await ask('mia');
+    await savePluginTokens('g', token('MIA'), 'mia');
+    expect((await ask('mia')).body).toEqual({ for: 'Bearer MIA' });
+  });
+
+  it('refuses a person on a plugin that has one sign-in, and an id that is not one', async () => {
+    const { ask } = await setUp();
+    expect((await ask(7)).status).toBe(400);
+    await seedPlugin('g', { auth: GARMIN_AUTH, allowedDomains: ['connectapi.garmin.com'] });
+    expect((await ask('mia')).status).toBe(400);
+    expect(mocks.followRedirects).not.toHaveBeenCalled();
   });
 });

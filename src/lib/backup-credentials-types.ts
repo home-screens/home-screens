@@ -39,6 +39,8 @@ export interface CredentialPayload {
   pluginSecrets?: Record<string, Record<string, string>>;
   /** data/plugin-tokens/<id>.json, keyed by plugin id. */
   pluginTokens?: Record<string, PluginTokens>;
+  /** data/plugin-member-tokens.json: each person's own plugin sign-ins, by plugin id and then member id. */
+  pluginMemberTokens?: Record<string, Record<string, PluginTokens>>;
   /** data/auth.json: login password hash, cookie secret, IP rules. */
   auth?: AuthState;
   /**
@@ -62,6 +64,7 @@ export const CREDENTIAL_SECTIONS = [
   'oauthTokens',
   'pluginSecrets',
   'pluginTokens',
+  'pluginMemberTokens',
   'auth',
   'autoBackup',
 ] as const satisfies readonly (keyof CredentialPayload)[];

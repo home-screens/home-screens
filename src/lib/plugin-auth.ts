@@ -12,6 +12,12 @@ import { durableWriteFile, onDataTransactionCommit } from './data-transaction';
  * allowedDomains stays scoped to the data endpoints it actually reads, and
  * credentials/refresh tokens never transit plugin-visible machinery.
  *
+ * A plugin that declares `auth.perPerson` can also hold one sign-in for each
+ * family member. Every function here that touches a sign-in takes an optional
+ * `memberId`: left out, it means the sign-in that belongs to nobody in
+ * particular, which is the only one other plugins have. Per-person tokens
+ * live in `plugin-member-tokens.ts`.
+ *
  * The proxy stays provider-agnostic: it asks `tokenInjectionSpec` where and
  * how to attach the token and never learns a provider's endpoints or rules.
  */
@@ -23,6 +29,8 @@ import { createJsonStore } from '@/lib/json-store';
 import { sanitizePluginId, getPluginManifest } from '@/lib/plugin-utils';
 import { getPluginSecret } from '@/lib/plugin-secrets';
 import { readAuthState } from '@/lib/auth';
+import { readFamilyData } from '@/lib/family-data';
+import { readMemberTokens, removeMemberTokens, writeMemberTokens } from '@/lib/plugin-member-tokens';
 import { postTokenRequest } from '@/lib/oauth-form-post';
 import { addressCheckedFetch } from '@/lib/pinned-fetch';
 import { addressBlockedError, isBlockedAddress, type AddressRule } from '@/lib/url-safety';
@@ -33,7 +41,7 @@ import { logger } from '@/lib/logger';
 import { refreshGarminTokens, type GarminPendingMfa } from '@/lib/plugin-auth-garmin';
 import { classifyDeviceTokenAnswer, parseDeviceCodeStart, SLOW_DOWN_STEP_MS, type DeviceTokenAnswer } from '@/lib/oauth-device-flow';
 import { isRefusedGrant, resolveAccessToken, TokenRenewalRefusedError } from '@/lib/oauth-token-store';
-import type { PluginTokens, TokenInjectionSpec } from '@/lib/plugin-auth-types';
+import type { PluginAccountMember, PluginAuthStatus, PluginTokens, TokenInjectionSpec } from '@/lib/plugin-auth-types';
 import type { OAuth2Auth, PluginAuth } from '@/types/plugins';
 
 export type { PluginTokens, TokenInjectionSpec } from '@/lib/plugin-auth-types';
@@ -65,8 +73,16 @@ function tokenStoreFor(pluginId: string) {
   return store;
 }
 
-export async function loadPluginTokens(pluginId: string): Promise<PluginTokens | null> {
-  const tokens = await tokenStoreFor(pluginId).read();
+/** One sign-in's name in every in-memory map: the plugin's own, or one person's. */
+export function pluginAccountKey(pluginId: string, memberId?: string): string {
+  const safeId = sanitizePluginId(pluginId);
+  return memberId === undefined ? safeId : `${safeId}:${memberId}`;
+}
+
+export async function loadPluginTokens(pluginId: string, memberId?: string): Promise<PluginTokens | null> {
+  const tokens = memberId === undefined
+    ? await tokenStoreFor(pluginId).read()
+    : await readMemberTokens(sanitizePluginId(pluginId), memberId);
   return tokens?.access_token ? tokens : null;
 }
 
@@ -80,7 +96,7 @@ export async function readPluginTokensRaw(pluginId: string): Promise<PluginToken
   return tokenStoreFor(pluginId).read();
 }
 
-// Per-plugin save generation, bumped by every save or delete. A refresh reads
+// Per-sign-in save generation, bumped by every save or delete. A refresh reads
 // the tokens, spends a network round trip, then saves what it started from
 // plus a new access token. If the grant was replaced in the meantime (a
 // backup restore, a disconnect, a fresh sign-in), that save would put the
@@ -91,6 +107,10 @@ export async function readPluginTokensRaw(pluginId: string): Promise<PluginToken
 // Only a journal that wrote a plugin's own tokens file bumps that plugin: a
 // chore toggle or a list edit commits a journal too, and bumping every plugin
 // on those would throw away a refresh that finished underneath them.
+// The per-person file is left out here for the same reason: it holds
+// everyone's sign-ins, so removing one person would discard another's
+// refresh. `resolveAccessToken` also compares the saved tokens themselves,
+// which is what catches a person's sign-in removed or restored mid-refresh.
 const tokenGenerations = new Map<string, number>();
 const tokensDir = path.normalize(TOKENS_DIR);
 onDataTransactionCommit((paths) => {
@@ -102,23 +122,59 @@ onDataTransactionCommit((paths) => {
   }
 });
 
-function tokenGeneration(pluginId: string): number {
-  return tokenGenerations.get(sanitizePluginId(pluginId)) ?? 0;
+function tokenGeneration(pluginId: string, memberId?: string): number {
+  return tokenGenerations.get(pluginAccountKey(pluginId, memberId)) ?? 0;
 }
 
-function bumpTokenGeneration(pluginId: string): void {
+function bumpTokenGeneration(pluginId: string, memberId?: string): void {
+  const key = pluginAccountKey(pluginId, memberId);
+  tokenGenerations.set(key, (tokenGenerations.get(key) ?? 0) + 1);
+}
+
+// Which account a sign-in is, as a count that moves on a fresh sign-in or a
+// disconnect and stays put on a refresh. The proxy keys saved answers on it,
+// so a different account signed in on the same slot never reads the last
+// one's data, and a routine refresh costs nothing.
+const accountEpochs = new Map<string, number>();
+
+export function pluginAccountEpoch(pluginId: string, memberId?: string): number {
+  return accountEpochs.get(pluginAccountKey(pluginId, memberId)) ?? 0;
+}
+
+function bumpAccountEpoch(pluginId: string, memberId?: string): void {
+  accountEpochs.set(pluginAccountKey(pluginId, memberId), pluginAccountEpoch(pluginId, memberId) + 1);
+}
+
+async function writeTokens(pluginId: string, tokens: PluginTokens, memberId?: string): Promise<void> {
+  bumpTokenGeneration(pluginId, memberId);
+  if (memberId === undefined) await tokenStoreFor(pluginId).write(tokens);
+  else await writeMemberTokens(sanitizePluginId(pluginId), memberId, tokens);
+}
+
+/** Save a fresh sign-in. */
+export async function savePluginTokens(pluginId: string, tokens: PluginTokens, memberId?: string): Promise<void> {
+  await writeTokens(pluginId, tokens, memberId);
+  bumpAccountEpoch(pluginId, memberId);
+}
+
+async function deletePluginTokens(pluginId: string, memberId?: string): Promise<void> {
+  bumpTokenGeneration(pluginId, memberId);
+  if (memberId === undefined) await tokenStoreFor(pluginId).remove().catch(() => {});
+  else await removeMemberTokens(sanitizePluginId(pluginId), memberId);
+  bumpAccountEpoch(pluginId, memberId);
+}
+
+/** Everything a plugin has signed in, for an uninstall: its own sign-in, each person's, and any half-finished ones. */
+export async function deleteAllPluginAccounts(pluginId: string): Promise<void> {
   const safeId = sanitizePluginId(pluginId);
-  tokenGenerations.set(safeId, (tokenGenerations.get(safeId) ?? 0) + 1);
-}
-
-export async function savePluginTokens(pluginId: string, tokens: PluginTokens): Promise<void> {
-  bumpTokenGeneration(pluginId);
-  await tokenStoreFor(pluginId).write(tokens);
-}
-
-export async function deletePluginTokens(pluginId: string): Promise<void> {
-  bumpTokenGeneration(pluginId);
-  await tokenStoreFor(pluginId).remove().catch(() => {});
+  await deletePluginTokens(safeId);
+  await removeMemberTokens(safeId);
+  const dir = path.join(process.cwd(), TOKENS_DIR);
+  const names = await fs.readdir(dir).catch(() => [] as string[]);
+  // A plugin id holds no dot, so the prefix cannot reach another plugin's files.
+  await Promise.all(names
+    .filter((name) => name.startsWith(`${safeId}.`) && name.endsWith('.pending.json'))
+    .map((name) => fs.unlink(path.join(dir, name)).catch(() => {})));
 }
 
 /* ─── Pending flow state ─────────────────────── */
@@ -127,16 +183,20 @@ export async function deletePluginTokens(pluginId: string): Promise<void> {
  * State persisted between the start of a user-interactive flow and its
  * completion. On disk (not in-memory) so a process restart mid-flow doesn't
  * strand the user: auth flows are user-interactive and high-stakes.
- * Lives beside the tokens file as `<safeId>.pending.json`.
+ * Lives beside the tokens file as `<safeId>.pending.json`, or
+ * `<safeId>.<hash of the person's id>.pending.json` for one person's sign-in,
+ * so two people can be part way through at once.
  */
 export type PendingAuthState =
   | { kind: 'authorization_code'; codeVerifier?: string; redirectUri: string; expiresAt: number }
   | { kind: 'device_code'; deviceCode: string; intervalMs: number; nextPollAt: number; expiresAt: number }
   | { kind: 'garmin_mfa'; mfa: GarminPendingMfa; expiresAt: number };
 
-function pendingPath(pluginId: string): string {
+function pendingPath(pluginId: string, memberId?: string): string {
   const safeId = sanitizePluginId(pluginId);
-  return path.join(process.cwd(), TOKENS_DIR, `${safeId}.pending.json`);
+  // Hashed: an older family's ids can hold any character at all.
+  const person = memberId === undefined ? '' : `.${crypto.createHash('sha256').update(memberId).digest('hex').slice(0, 32)}`;
+  return path.join(process.cwd(), TOKENS_DIR, `${safeId}${person}.pending.json`);
 }
 
 // Distributive omit so each union member keeps its own discriminant + fields.
@@ -146,8 +206,9 @@ export async function savePendingAuth(
   pluginId: string,
   state: DistributiveOmit<PendingAuthState, 'expiresAt'>,
   ttlMs: number = PENDING_TTL_MS,
+  memberId?: string,
 ): Promise<void> {
-  const filePath = pendingPath(pluginId);
+  const filePath = pendingPath(pluginId, memberId);
   // durableWriteFile rather than a hand-rolled temp+rename: it fsyncs the file
   // and the directory entry, and its temp name is pid+uuid so two auth starts
   // for the same plugin cannot collide on a shared `.tmp`.
@@ -160,12 +221,12 @@ export async function savePendingAuth(
 }
 
 /** Load pending state; expired or missing state returns null (and is cleaned up). */
-export async function loadPendingAuth(pluginId: string): Promise<PendingAuthState | null> {
+export async function loadPendingAuth(pluginId: string, memberId?: string): Promise<PendingAuthState | null> {
   try {
-    const raw = await fs.readFile(pendingPath(pluginId), 'utf-8');
+    const raw = await fs.readFile(pendingPath(pluginId, memberId), 'utf-8');
     const state = JSON.parse(raw) as PendingAuthState;
     if (typeof state.expiresAt !== 'number' || Date.now() > state.expiresAt) {
-      await deletePendingAuth(pluginId);
+      await deletePendingAuth(pluginId, memberId);
       return null;
     }
     return state;
@@ -174,8 +235,8 @@ export async function loadPendingAuth(pluginId: string): Promise<PendingAuthStat
   }
 }
 
-export async function deletePendingAuth(pluginId: string): Promise<void> {
-  await fs.unlink(pendingPath(pluginId)).catch(() => {});
+export async function deletePendingAuth(pluginId: string, memberId?: string): Promise<void> {
+  await fs.unlink(pendingPath(pluginId, memberId)).catch(() => {});
 }
 
 /* ─── HMAC-signed state parameter ────────────── */
@@ -230,20 +291,21 @@ async function readOrCreateFileSecret(): Promise<string> {
 }
 
 /** @internal exported for tests */
-export async function signAuthFlowState(pluginId: string): Promise<string> {
+export async function signAuthFlowState(pluginId: string, memberId?: string): Promise<string> {
   return signPayload(
-    { p: pluginId, n: crypto.randomBytes(8).toString('hex'), iat: Date.now() },
+    { p: pluginId, ...(memberId === undefined ? {} : { m: memberId }), n: crypto.randomBytes(8).toString('hex'), iat: Date.now() },
     await getStateSigningSecret(),
   );
 }
 
-/** @internal exported for tests. Returns the pluginId, or null on any mismatch. */
-export async function verifyAuthFlowState(state: string): Promise<string | null> {
-  const payload = verifySignedPayload(state, await getStateSigningSecret()) as { p?: unknown; iat?: unknown } | null;
+/** @internal exported for tests. Whose sign-in the state names, or null on any mismatch. */
+export async function verifyAuthFlowState(state: string): Promise<{ pluginId: string; memberId?: string } | null> {
+  const payload = verifySignedPayload(state, await getStateSigningSecret()) as { p?: unknown; m?: unknown; iat?: unknown } | null;
   if (!payload || typeof payload !== 'object') return null;
   if (typeof payload.p !== 'string' || typeof payload.iat !== 'number') return null;
   if (Date.now() - payload.iat > PENDING_TTL_MS) return null;
-  return payload.p;
+  if (payload.m !== undefined && typeof payload.m !== 'string') return null;
+  return { pluginId: payload.p, ...(payload.m === undefined ? {} : { memberId: payload.m }) };
 }
 
 /* ─── OAuth2 helpers ─────────────────────────── */
@@ -357,11 +419,12 @@ export async function startAuthorizationCodeFlow(
   pluginId: string,
   auth: OAuth2Auth,
   request: Request,
+  memberId?: string,
 ): Promise<{ authUrl: string; redirectUri: string }> {
   if (!auth.authorizationUrl) throw new Error('Plugin auth config is missing authorizationUrl');
   const { clientId } = await getOAuthClientCredentials(pluginId, auth);
   const redirectUri = getPluginAuthRedirectUri(request);
-  const state = await signAuthFlowState(pluginId);
+  const state = await signAuthFlowState(pluginId, memberId);
 
   const usePkce = auth.pkce !== false;
   let codeVerifier: string | undefined;
@@ -382,7 +445,7 @@ export async function startAuthorizationCodeFlow(
     url.searchParams.set(key, value);
   }
 
-  await savePendingAuth(pluginId, { kind: 'authorization_code', codeVerifier, redirectUri });
+  await savePendingAuth(pluginId, { kind: 'authorization_code', codeVerifier, redirectUri }, PENDING_TTL_MS, memberId);
   return { authUrl: url.toString(), redirectUri };
 }
 
@@ -391,8 +454,9 @@ export async function startAuthorizationCodeFlow(
  * and persists tokens. Returns the pluginId the flow belongs to.
  */
 export async function handleAuthorizationCodeCallback(code: string, state: string): Promise<string> {
-  const pluginId = await verifyAuthFlowState(state);
-  if (!pluginId) throw new Error('This sign-in link is invalid or has expired. Start again from the editor.');
+  const flow = await verifyAuthFlowState(state);
+  if (!flow) throw new Error('This sign-in link is invalid or has expired. Start again from the editor.');
+  const { pluginId, memberId } = flow;
 
   const manifest = await getPluginManifest(pluginId);
   const auth = manifest?.auth;
@@ -400,7 +464,7 @@ export async function handleAuthorizationCodeCallback(code: string, state: strin
     throw new Error('This plugin does not use a browser sign-in flow.');
   }
 
-  const pending = await loadPendingAuth(pluginId);
+  const pending = await loadPendingAuth(pluginId, memberId);
   if (!pending || pending.kind !== 'authorization_code') {
     throw new Error('This sign-in attempt has expired. Start again from the editor.');
   }
@@ -423,8 +487,8 @@ export async function handleAuthorizationCodeCallback(code: string, state: strin
       : typeof result.data.error === 'string' ? result.data.error : `HTTP ${result.status}`;
     throw new Error(`The sign-in could not be completed: ${detail}`);
   }
-  await savePluginTokens(pluginId, parseTokenResponse(auth, result.data));
-  await deletePendingAuth(pluginId);
+  await savePluginTokens(pluginId, parseTokenResponse(auth, result.data), memberId);
+  await deletePendingAuth(pluginId, memberId);
   return pluginId;
 }
 
@@ -437,7 +501,7 @@ export interface DeviceFlowStart {
   interval: number;
 }
 
-export async function startDeviceFlow(pluginId: string, auth: OAuth2Auth): Promise<DeviceFlowStart> {
+export async function startDeviceFlow(pluginId: string, auth: OAuth2Auth, memberId?: string): Promise<DeviceFlowStart> {
   if (!auth.authorizationUrl) throw new Error('Plugin auth config is missing authorizationUrl');
   const { clientId } = await getOAuthClientCredentials(pluginId, auth);
 
@@ -463,11 +527,11 @@ export async function startDeviceFlow(pluginId: string, auth: OAuth2Auth): Promi
     deviceCode,
     intervalMs: interval * 1000,
     nextPollAt: Date.now() + interval * 1000,
-  }, expiresIn * 1000);
+  }, expiresIn * 1000, memberId);
   return { userCode, verificationUrl, expiresIn, interval };
 }
 
-// Per-plugin serialization of the device-poll read-modify-write. Two proxy
+// Per-sign-in serialization of the device-poll read-modify-write. Two proxy
 // callers polling at once would otherwise both clear the nextPollAt gate and
 // both POST the token endpoint, tripping the provider's slow_down. This holds
 // only within one process; a cross-worker race is self-correcting because
@@ -481,20 +545,21 @@ export type DeviceFlowPoll =
   /** `code` names the refusal the editor phrases (`refusals.pluginAuth.*`); `error` is English for the log. */
   | { status: 'expired' | 'denied'; error: string; code?: 'pluginAuth.expired' | 'pluginAuth.notApproved' };
 
-export function pollDeviceFlow(pluginId: string, auth: OAuth2Auth): Promise<DeviceFlowPoll> {
-  const existing = pollInFlight.get(pluginId);
+export function pollDeviceFlow(pluginId: string, auth: OAuth2Auth, memberId?: string): Promise<DeviceFlowPoll> {
+  const key = pluginAccountKey(pluginId, memberId);
+  const existing = pollInFlight.get(key);
   if (existing) return existing;
-  const promise = pollDeviceFlowInner(pluginId, auth).finally(() => pollInFlight.delete(pluginId));
-  pollInFlight.set(pluginId, promise);
+  const promise = pollDeviceFlowInner(pluginId, auth, memberId).finally(() => pollInFlight.delete(key));
+  pollInFlight.set(key, promise);
   return promise;
 }
 
-async function pollDeviceFlowInner(pluginId: string, auth: OAuth2Auth): Promise<DeviceFlowPoll> {
-  const pending = await loadPendingAuth(pluginId);
+async function pollDeviceFlowInner(pluginId: string, auth: OAuth2Auth, memberId?: string): Promise<DeviceFlowPoll> {
+  const pending = await loadPendingAuth(pluginId, memberId);
   if (!pending || pending.kind !== 'device_code') {
     // The pending file may already be consumed by a concurrent poll that
     // succeeded: report connected if tokens exist.
-    const tokens = await loadPluginTokens(pluginId);
+    const tokens = await loadPluginTokens(pluginId, memberId);
     if (tokens) return { status: 'connected' };
     return { status: 'expired', error: 'The code expired. Start the sign-in again.', code: 'pluginAuth.expired' };
   }
@@ -526,8 +591,8 @@ async function pollDeviceFlowInner(pluginId: string, auth: OAuth2Auth): Promise<
 
   switch (answer.kind) {
     case 'granted':
-      await savePluginTokens(pluginId, parseTokenResponse(auth, answer.tokens));
-      await deletePendingAuth(pluginId);
+      await savePluginTokens(pluginId, parseTokenResponse(auth, answer.tokens), memberId);
+      await deletePendingAuth(pluginId, memberId);
       return { status: 'connected' };
     case 'pending':
     case 'slowDown':
@@ -540,14 +605,14 @@ async function pollDeviceFlowInner(pluginId: string, auth: OAuth2Auth): Promise<
         deviceCode: pending.deviceCode,
         intervalMs,
         nextPollAt: Date.now() + intervalMs,
-      }, Math.max(pending.expiresAt - Date.now(), 0));
+      }, Math.max(pending.expiresAt - Date.now(), 0), memberId);
       return answer.kind === 'slowDown' ? { status: 'pending', slowDown: true } : { status: 'pending' };
     }
     case 'expired':
-      await deletePendingAuth(pluginId);
+      await deletePendingAuth(pluginId, memberId);
       return { status: 'expired', error: 'The code expired. Start the sign-in again.', code: 'pluginAuth.expired' };
     case 'denied':
-      await deletePendingAuth(pluginId);
+      await deletePendingAuth(pluginId, memberId);
       if (!answer.declined) log.error(`Device sign-in for plugin ${pluginId} ended at the provider:`, answer.detail);
       return {
         status: 'denied',
@@ -763,7 +828,7 @@ async function refreshWithToken(pluginId: string, auth: OAuth2Auth, tokens: Plug
 /**
  * The proxy's entry point: a currently valid access token, renewed through
  * the same rule as the host's own grants (`resolveAccessToken`: single
- * flight per plugin, a save that commits only while the grant it started
+ * flight per sign-in, a save that commits only while the grant it started
  * from is still on disk, an outage told apart from a refused grant). Null
  * when there is no usable grant; throws `TokenRenewalUnavailableError` when
  * a renewal could not happen right now and the current token has expired.
@@ -772,18 +837,19 @@ async function refreshWithToken(pluginId: string, auth: OAuth2Auth, tokens: Plug
  */
 export async function getValidAccessToken(
   pluginId: string,
-  opts?: { force?: boolean },
+  opts?: { force?: boolean; memberId?: string },
 ): Promise<string | null> {
   const manifest = await getPluginManifest(pluginId);
   const auth = manifest?.auth;
   if (!auth) return null;
 
+  const memberId = opts?.memberId;
   return resolveAccessToken<PluginTokens>({
-    key: `plugin:${sanitizePluginId(pluginId)}`,
+    key: `plugin:${pluginAccountKey(pluginId, memberId)}`,
     log,
-    load: () => loadPluginTokens(pluginId),
-    save: (tokens) => savePluginTokens(pluginId, tokens),
-    generation: () => tokenGeneration(pluginId),
+    load: () => loadPluginTokens(pluginId, memberId),
+    save: (tokens) => writeTokens(pluginId, tokens, memberId),
+    generation: () => tokenGeneration(pluginId, memberId),
     // Garmin re-mints from its stored credential, and client_credentials and
     // password sign in anew from the saved keys; every other grant needs a
     // refresh token to renew.
@@ -798,12 +864,12 @@ export async function getValidAccessToken(
 /* ─── Disconnect ─────────────────────────────── */
 
 /** Best-effort revocation at the provider, then clear all local state. */
-export async function disconnectPluginAuth(pluginId: string): Promise<void> {
+export async function disconnectPluginAuth(pluginId: string, memberId?: string): Promise<void> {
   const manifest = await getPluginManifest(pluginId);
   const auth = manifest?.auth;
   try {
     if (auth?.type === 'oauth2' && auth.revokeUrl) {
-      const tokens = await loadPluginTokens(pluginId);
+      const tokens = await loadPluginTokens(pluginId, memberId);
       const tokenValue = auth.revokeTokenType === 'refresh_token'
         ? tokens?.refresh_token
         : tokens?.access_token;
@@ -819,21 +885,24 @@ export async function disconnectPluginAuth(pluginId: string): Promise<void> {
     log.warn(`Token revocation failed for plugin ${pluginId} (continuing with local cleanup):`,
       err instanceof Error ? err.message : err);
   }
-  await deletePluginTokens(pluginId);
-  await deletePendingAuth(pluginId);
+  await deletePluginTokens(pluginId, memberId);
+  await deletePendingAuth(pluginId, memberId);
 }
 
 /* ─── Status ─────────────────────────────────── */
 
-export interface PluginAuthStatus {
-  connected: boolean;
-  expiresAt?: number;
-}
-
-export async function getPluginAuthStatus(pluginId: string): Promise<PluginAuthStatus> {
-  const tokens = await loadPluginTokens(pluginId);
+export async function getPluginAuthStatus(pluginId: string, memberId?: string): Promise<PluginAuthStatus> {
+  const tokens = await loadPluginTokens(pluginId, memberId);
   if (tokens) {
     return { connected: true, expiresAt: tokens.expiry_date };
   }
   return { connected: false };
+}
+
+/** Everyone in the family, in family order, with whether each has signed in to this plugin. */
+export async function getPluginAccountMembers(pluginId: string): Promise<PluginAccountMember[]> {
+  const { members } = await readFamilyData();
+  return Promise.all(members.map(async ({ id, name, color, emoji }) => ({
+    id, name, color, ...(emoji ? { emoji } : {}), ...(await getPluginAuthStatus(pluginId, id)),
+  })));
 }

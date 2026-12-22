@@ -99,11 +99,11 @@ const CLIENT_CREDS_MANIFEST = {
 
 describe('plugin-auth token storage', () => {
   it('saves, loads, and deletes tokens round-trip', async () => {
-    const { savePluginTokens, loadPluginTokens, deletePluginTokens } = await import('../plugin-auth');
+    const { savePluginTokens, loadPluginTokens, disconnectPluginAuth } = await import('../plugin-auth');
     const tokens = { access_token: 'a', refresh_token: 'r', token_type: 'Bearer', expiry_date: Date.now() + 100000 };
     await savePluginTokens('p1', tokens);
     expect(await loadPluginTokens('p1')).toMatchObject({ access_token: 'a', refresh_token: 'r' });
-    await deletePluginTokens('p1');
+    await disconnectPluginAuth('p1');
     expect(await loadPluginTokens('p1')).toBeNull();
   });
 
@@ -170,7 +170,7 @@ describe('plugin-auth state signing', () => {
   it('signs and verifies a state parameter round-trip', async () => {
     const { signAuthFlowState, verifyAuthFlowState } = await import('../plugin-auth');
     const state = await signAuthFlowState('spotify');
-    expect(await verifyAuthFlowState(state)).toBe('spotify');
+    expect(await verifyAuthFlowState(state)).toEqual({ pluginId: 'spotify' });
   });
 
   it('rejects a tampered state', async () => {
@@ -196,7 +196,7 @@ describe('plugin-auth state signing', () => {
 
     const { signAuthFlowState, verifyAuthFlowState } = await import('../plugin-auth');
     const state = await signAuthFlowState('spotify');
-    expect(await verifyAuthFlowState(state)).toBe('spotify');
+    expect(await verifyAuthFlowState(state)).toEqual({ pluginId: 'spotify' });
 
     const written = (await fs.readFile(secretPath, 'utf-8')).trim();
     expect(written).toMatch(/^[0-9a-f]{64}$/);
@@ -230,8 +230,8 @@ describe('plugin-auth state signing', () => {
     // actually landed on disk.
     vi.resetModules();
     const fresh = await import('../plugin-auth');
-    expect(await fresh.verifyAuthFlowState(stateA)).toBe('spotify');
-    expect(await fresh.verifyAuthFlowState(stateB)).toBe('garmin');
+    expect(await fresh.verifyAuthFlowState(stateA)).toEqual({ pluginId: 'spotify' });
+    expect(await fresh.verifyAuthFlowState(stateB)).toEqual({ pluginId: 'garmin' });
   });
 });
 

@@ -50,6 +50,7 @@ data/                        # All runtime state; never committed
   plugins/                   # Installed plugin bundles + installed.json
   plugin-secrets/            # Per-plugin secret stores
   plugin-tokens/             # Per-plugin auth tokens
+  plugin-member-tokens.json  # Each person's own plugin sign-ins
 public/
   backgrounds/               # The picture and video library (uploads, imports, starter backgrounds)
 e2e/                         # Playwright suite + fixture registries

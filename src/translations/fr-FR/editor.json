@@ -3324,6 +3324,15 @@
       "connectedLabel": "Connecté",
       "disconnectButton": "Déconnecter",
       "autoRenewNote": "Votre connexion reste active automatiquement.",
+      "account": {
+        "label": "Le compte de qui ?",
+        "shared": "Partagé par tous",
+        "notConnected": "{name} (non connecté)",
+        "sharedHint": "Choisissez une personne pour afficher son propre compte sur cette carte.",
+        "personHint": "Cette carte affiche le compte personnel de {name}.",
+        "noFamily": "Pour que chaque personne ait son propre compte, ajoutez-la d'abord dans {place}.",
+        "gone": "Cette personne ne fait plus partie de votre famille. Choisissez quelqu'un d'autre."
+      },
       "connectButton": "Connecter",
       "connecting": "Connexion…",
       "redirectUriLabel": "Ajoutez cette URL de redirection lors de la configuration de la connexion :",

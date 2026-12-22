@@ -18,6 +18,8 @@ import { googleCalendarTokenStore, googlePickerTokenStore } from './google-token
 import { onedriveTokenStore } from './onedrive';
 import { readAllPluginSecrets, SECRETS_DIR } from './plugin-secrets';
 import { readPluginTokensRaw, TOKENS_DIR } from './plugin-auth';
+import { readAllMemberTokens, type MemberTokensByPlugin } from './plugin-member-tokens';
+import { PLUGIN_MEMBER_TOKENS_PATH, pluginAccountReferences } from './member-references/plugin-accounts';
 import { readAuthState, type AuthState } from './auth';
 import { hasPassword } from './auth-posture';
 import { isIpAllowed } from './ip-allowlist';
@@ -120,6 +122,9 @@ export async function collectCredentials(): Promise<CredentialPayload> {
     if (tokens) pluginTokens[id] = tokens;
   }
   if (isNonEmpty(pluginTokens)) payload.pluginTokens = pluginTokens;
+
+  const memberTokens = await readAllMemberTokens();
+  if (isNonEmpty(memberTokens)) payload.pluginMemberTokens = memberTokens;
 
   const auth = await readAuthState();
   // An install with no password and no IP rules has nothing worth carrying.
@@ -257,6 +262,9 @@ function authStateIsCoherent(auth: AuthState): boolean {
  * allowlist would make this hub unreachable, and on a headless Pi the only
  * way back is SSH.
  *
+ * `memberIds` is the family the restore ends with. Somebody's own plugin
+ * sign-in only comes back when they are in it.
+ *
  * `bringsFirstPassword` is true when the restore gives a hub with no password
  * one: the backup route then starts the walls changeover window once the
  * restore has landed.
@@ -264,6 +272,7 @@ function authStateIsCoherent(auth: AuthState): boolean {
 export async function planCredentialRestore(
   payload: CredentialPayload,
   clientIp: string,
+  memberIds: ReadonlySet<string>,
 ): Promise<{ changes: TransactionChange[]; result: CredentialApplyResult; bringsFirstPassword: boolean }> {
   const changes: TransactionChange[] = [];
   let bringsFirstPassword = false;
@@ -315,6 +324,18 @@ export async function planCredentialRestore(
       await plan(path.join(TOKENS_DIR, `${id}.json`), tokens, 0o700);
     }
     applied.push('pluginTokens');
+  }
+
+  if (payload.pluginMemberTokens !== undefined) {
+    // Per plugin, like the section above: a plugin the backup does not name
+    // keeps the sign-ins it has.
+    let current: MemberTokensByPlugin = {};
+    try {
+      current = sanitizePluginMap(JSON.parse((await readTransactionFile(PLUGIN_MEMBER_TOKENS_PATH)) ?? '{}')?.plugins);
+    } catch { /* unreadable: nothing of this hub's to keep */ }
+    const doc = { plugins: { ...current, ...sanitizePluginMap<Record<string, PluginTokens>>(payload.pluginMemberTokens) } };
+    await plan(PLUGIN_MEMBER_TOKENS_PATH, pluginAccountReferences.planRestore(doc, memberIds, new Set()).doc ?? doc);
+    applied.push('pluginMemberTokens');
   }
 
   if (payload.auth !== undefined) {

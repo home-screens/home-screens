@@ -24,6 +24,8 @@ export interface MemberReferenceDomain {
    * the file exactly as it is, for a store nothing but its own page reads.
    */
   unreadable: 'refuse' | 'skip';
+  /** File permissions for a file holding secrets, so a removal never rewrites it readable to others. */
+  mode?: number;
   /**
    * The document after these people are removed from the household. Throws a
    * `FamilyError` (409) when the document is not the shape this domain saves,

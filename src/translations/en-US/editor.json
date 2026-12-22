@@ -3324,6 +3324,15 @@
       "connectedLabel": "Connected",
       "disconnectButton": "Disconnect",
       "autoRenewNote": "Your connection stays signed in automatically.",
+      "account": {
+        "label": "Whose account?",
+        "shared": "Shared by everyone",
+        "notConnected": "{name} (not connected)",
+        "sharedHint": "Pick someone to show their own account on this card.",
+        "personHint": "This card shows {name}'s own account.",
+        "noFamily": "To give each person their own account, first add them in {place}.",
+        "gone": "This person is no longer in your family. Pick someone else."
+      },
       "connectButton": "Connect",
       "connecting": "Connecting…",
       "redirectUriLabel": "Add this redirect URL when you set up the connection:",

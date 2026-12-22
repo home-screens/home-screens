@@ -16,8 +16,9 @@ import {
   looksLikeExpiredToken,
 } from '@/lib/plugin-proxy';
 import type { ProxyRequestBody } from '@/lib/plugin-proxy';
-import { getValidAccessToken, loadPluginTokens, tokenInjectionSpec } from '@/lib/plugin-auth';
+import { getValidAccessToken, loadPluginTokens, pluginAccountEpoch, pluginAccountKey, tokenInjectionSpec } from '@/lib/plugin-auth';
 import type { TokenInjectionSpec } from '@/lib/plugin-auth';
+import { pluginAccountMember } from '@/lib/plugin-account-request';
 import { TokenRenewalUnavailableError } from '@/lib/oauth-token-store';
 
 export const dynamic = 'force-dynamic';
@@ -179,6 +180,11 @@ export const POST = withDisplayAuth<RouteContext>(async (request, ctx) => {
     return NextResponse.json({ error: 'url is required' }, { status: 400 });
   }
 
+  const account = pluginAccountMember(manifest, body.memberId);
+  if (account instanceof NextResponse) return account;
+  const { memberId } = account;
+  const accountKey = pluginAccountKey(safeId, memberId);
+
   // Enforce request payload size limit (1MB)
   if (body.payload && body.payload.length > 1_048_576) {
     return NextResponse.json({ error: 'Payload too large (max 1MB)' }, { status: 413 });
@@ -212,12 +218,14 @@ export const POST = withDisplayAuth<RouteContext>(async (request, ctx) => {
     secretInQuery,
   } = injections;
 
-  // Check cache (GET-only, keyed on resolved URL + headers hash)
+  // Check cache (GET-only, keyed on whose account it is + resolved URL +
+  // headers hash). The account matters because many services answer one
+  // address ("my latest activities") differently for each person signed in.
   const cacheTtl = Math.min(Math.max(body.cacheTtlMs ?? 60_000, 0), 3600_000);
   const headerHash = crypto.createHash('sha256')
     .update(JSON.stringify(Object.entries(upstreamHeaders).sort()))
     .digest('hex').slice(0, 8);
-  const cacheKey = `${safeId}:${upstreamUrl}:${headerHash}`;
+  const cacheKey = `${JSON.stringify([accountKey, pluginAccountEpoch(safeId, memberId)])}:${upstreamUrl}:${headerHash}`;
   if (method === 'GET' && cacheTtl > 0) {
     const cached = proxyCache.get(cacheKey);
     if (cached) {
@@ -228,9 +236,9 @@ export const POST = withDisplayAuth<RouteContext>(async (request, ctx) => {
   }
 
   // Auth-adapter token injection. The cache key was computed above from the
-  // pre-auth URL + headers, so rotating tokens never fragment the cache (a GET
-  // to the same resource returns the same data regardless of which valid token
-  // authorized it). Injection targets only the adapter's token domains.
+  // account and the pre-auth URL + headers, so rotating tokens never fragment
+  // the cache (one account's GET returns the same data regardless of which
+  // valid token authorized it). Injection targets only the adapter's token domains.
   //
   // Trust model: the proxy is keyed by pluginId, not bound to a calling
   // plugin identity: all plugin bundles share the display page, so any
@@ -271,14 +279,14 @@ export const POST = withDisplayAuth<RouteContext>(async (request, ctx) => {
   const followed = await requestWithTokenRetry({
     send: makeRequest,
     getToken: injectAuth
-      ? ({ force }) => (force ? getValidAccessToken(safeId, { force: true }) : getValidAccessToken(safeId))
+      ? ({ force }) => getValidAccessToken(safeId, { force, memberId })
       : null,
     isRenewalOutage: (err) => err instanceof TokenRenewalUnavailableError,
-    hasStoredGrant: async () => Boolean(await loadPluginTokens(safeId)),
+    hasStoredGrant: async () => Boolean(await loadPluginTokens(safeId, memberId)),
     looksExpired: looksLikeExpiredToken,
     cooldown: {
-      active: () => inRefreshCooldown(safeId),
-      start: () => startRefreshCooldown(safeId),
+      active: () => inRefreshCooldown(accountKey),
+      start: () => startRefreshCooldown(accountKey),
     },
   });
   if (followed === 'renewalUnavailable') return renewalUnavailable();

@@ -3324,6 +3324,15 @@
       "connectedLabel": "Forbundet",
       "disconnectButton": "Afbryd",
       "autoRenewNote": "Din forbindelse forbliver logget ind automatisk.",
+      "account": {
+        "label": "Hvis konto?",
+        "shared": "Fælles for alle",
+        "notConnected": "{name} (ikke forbundet)",
+        "sharedHint": "Vælg en person for at vise personens egen konto på dette kort.",
+        "personHint": "Dette kort viser kontoen, der tilhører {name}.",
+        "noFamily": "Hvis hver person skal have sin egen konto, skal du først tilføje dem under {place}.",
+        "gone": "Denne person er ikke længere i din familie. Vælg en anden."
+      },
       "connectButton": "Forbind",
       "connecting": "Forbinder…",
       "redirectUriLabel": "Tilføj denne omdirigerings-URL, når du opsætter forbindelsen:",

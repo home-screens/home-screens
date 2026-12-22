@@ -621,6 +621,7 @@ data/onedrive-tokens.json        # OneDrive photo sign-in
 data/icloud-accounts.json        # iCloud calendar sign-ins (app-specific passwords)
 data/plugins/                    # Installed plugins themselves
 data/plugin-tokens/              # Plugin account connection tokens
+data/plugin-member-tokens.json   # Each person's own plugin sign-ins
 data/plugin-secrets/             # Plugin credentials
 data/port.conf                   # Custom port (if set)
 data/family.json                 # Family members and groups

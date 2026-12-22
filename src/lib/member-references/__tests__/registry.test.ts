@@ -134,6 +134,15 @@ const CASES: Record<string, { doc: Doc; afterRemoval: Doc; restore: { missing: n
     ] },
     restore: { missing: 1 },
   },
+  'data/plugin-member-tokens.json': {
+    doc: { plugins: {
+      garmin: { gone: { access_token: 'g' }, kept: { access_token: 'k' } },
+      strava: { gone: { access_token: 's' } },
+    } },
+    afterRemoval: { plugins: { garmin: { kept: { access_token: 'k' } } } },
+    // Dropped without evidence: the evidence file is no place for a sign-in.
+    restore: { missing: 0, doc: { plugins: { garmin: { kept: { access_token: 'k' } } } } },
+  },
 };
 
 describe('meal votes with a bad row', () => {
