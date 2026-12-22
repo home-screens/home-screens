@@ -80,7 +80,7 @@ function rig() {
   const service: RemoteService = {
     startLink: async () => UNREACHABLE,
     pollLink: async () => UNREACHABLE,
-    async hubStanding() { asked.push('standing'); return { ok: true, subscribed: true, address: ADDRESS, next: null, setUp: true, website: null }; },
+    async hubStanding() { asked.push('standing'); return { ok: true, subscribed: true, address: ADDRESS, next: null, setUp: true, website: null, helper: null }; },
     unlink: async () => ({ ok: true }),
     async setUp() { asked.push('setUp'); return { ok: true, address: ADDRESS, secret: `eyJ${'s'.repeat(60)}` }; },
     async rotate() { asked.push('rotate'); return { ok: true, secret: `eyJ${'r'.repeat(60)}` }; },

@@ -12,7 +12,7 @@
       "serviceUnreachable": "De dienst voor toegang op afstand was niet bereikbaar, dus er is niets veranderd. Probeer het zo nog eens.",
       "tooMany": "Er zijn te veel codes aangevraagd. Wacht een paar minuten en probeer het opnieuw.",
       "alreadyLinked": "Deze Home Screens is al gekoppeld.",
-      "notLinked": "Deze Home Screens is nog aan geen account gekoppeld.",
+      "notLinked": "Deze Home Screens is nog niet aan een account gekoppeld.",
       "notReady": "Er moet eerst nog iets worden afgemaakt op de website.",
       "cannotRun": "Toegang op afstand kan op deze computer niet draaien."
     }
@@ -2751,6 +2751,7 @@
       "homeOnly": "Koppelen kan alleen thuis worden gestart, op je eigen wifi.",
       "actions": {
         "openSecurity": "Beveiliging openen",
+        "openUpdates": "Home Screens bijwerken",
         "newCode": "Nieuwe code maken",
         "tryAgain": "Opnieuw proberen"
       },
@@ -2758,7 +2759,7 @@
         "off": {
           "title": "Toegang op afstand staat uit",
           "body": "De editor en de gezinsafstandsbediening gaan alleen open op de wifi thuis.",
-          "paused": "Je adres is gesloten totdat je het weer aanzet. Het blijft van jou."
+          "paused": "Je adres is gesloten totdat je toegang op afstand weer aanzet. Het blijft van jou."
         },
         "blocked": {
           "title": "Toegang op afstand kan nog niet worden ingesteld",
@@ -2799,13 +2800,13 @@
         },
         "on": {
           "title": "Toegang op afstand staat aan",
-          "body": "Je gezin kan de editor en de gezinsafstandsbediening overal openen, na het inloggen.",
+          "body": "Je gezin kan de editor en de gezinsafstandsbediening overal vandaan openen, na het aanmelden.",
           "notConnectedTitle": "Toegang op afstand staat aan, maar je adres is nu niet bereikbaar",
-          "pausedTitle": "Toegang op afstand staat aan, maar inloggen van buitenaf is gepauzeerd",
-          "pausedBody": "Het kan weer om {time}. Thuis inloggen werkt gewoon."
+          "pausedTitle": "Toegang op afstand staat aan, maar aanmelden van buitenaf is gepauzeerd",
+          "pausedBody": "Het kan weer om {time}. Thuis aanmelden werkt gewoon."
         },
         "stopped": {
-          "password": "Home Screens heeft je adres gesloten omdat het wachtwoord niet meer sterk genoeg is voor buiten.",
+          "password": "Home Screens heeft je adres gesloten omdat het wachtwoord niet meer sterk genoeg is voor toegang van buitenaf.",
           "networks": "“{switchName}” is aangezet, en die twee kunnen niet samen aan staan.",
           "subscription": "Home Screens heeft je adres gesloten toen het abonnement afliep.",
           "closedByService": "Je adres is gesloten vanuit je account op de website.",
@@ -2816,11 +2817,11 @@
       "notices": {
         "noPassword": {
           "title": "Stel eerst een wachtwoord in",
-          "body": "Van buiten je huis is het wachtwoord het enige slot op de deur. Zonder wachtwoord kan iedereen die je adres vindt de editor openen. Het moet {min} tekens of meer hebben."
+          "body": "Van buitenaf is het wachtwoord het enige slot op de deur. Zonder wachtwoord kan iedereen die je adres vindt de editor openen. Het moet {min} tekens of meer hebben."
         },
         "shortPassword": {
           "title": "Kies een langer wachtwoord",
-          "body": "Van buiten je huis is het wachtwoord het enige slot op de deur, dus het moet {min} tekens of meer hebben. Drie of vier woorden achter elkaar werken goed en zijn makkelijk te onthouden. Thuis blijft je wachtwoord werken tot je het wijzigt."
+          "body": "Van buitenaf is het wachtwoord het enige slot op de deur, dus het moet {min} tekens of meer hebben. Drie of vier woorden achter elkaar werken goed en zijn makkelijk te onthouden. Thuis blijft je wachtwoord werken tot je het wijzigt."
         },
         "commonPassword": {
           "title": "Kies een wachtwoord dat alleen van jou is",
@@ -2850,16 +2851,21 @@
           "title": "De dienst voor toegang op afstand is niet bereikbaar",
           "body": "Home Screens kon de dienst voor toegang op afstand zojuist niet bereiken. Thuis blijft alles werken. Het ligt bijna altijd aan het internet thuis: kijk of andere dingen in huis online zijn."
         },
+        "helperTooOld": {
+          "title": "Werk Home Screens bij om toegang op afstand te houden",
+          "body": "Toegang op afstand heeft een nieuwere Home Screens nodig dan deze. Die van jou werkt nog tot {day}, daarna gaat je adres niet meer open. Bijwerken duurt een paar minuten.",
+          "bodyElsewhere": "Toegang op afstand heeft een nieuwere Home Screens nodig dan deze. Die van jou werkt nog tot {day}, daarna gaat je adres niet meer open. Haal de nieuwste Home Screens op de computer waarop het draait, op dezelfde manier als het is geïnstalleerd."
+        },
         "notConnected": {
           "title": "Je adres is nu niet verbonden",
           "body": "Home Screens probeert het om de paar seconden opnieuw en je adres komt vanzelf terug, je hoeft hier niets te doen. Thuis blijft alles werken. Het ligt bijna altijd aan het internet thuis: kijk of andere dingen in huis online zijn."
         },
         "signInPaused": {
           "title": "Te veel verkeerde wachtwoorden van buitenaf",
-          "body": "Er is van buitenaf {tries} keer in {minutes} minuten een verkeerd wachtwoord ingevuld, dus Home Screens neemt tot {time} geen wachtwoorden van buitenaf meer aan. Geen ervan kwam binnen. Thuis verandert er niets: inloggen werkt zoals altijd, en wie al ingelogd is, thuis of onderweg, blijft ingelogd. Denk je dat iemand aan het raden is, dan helpt een langer wachtwoord het best."
+          "body": "Er is van buitenaf {tries} keer in {minutes} minuten een verkeerd wachtwoord ingevuld, dus Home Screens neemt tot {time} geen wachtwoorden van buitenaf meer aan. Niemand is binnengekomen. Thuis verandert er niets: aanmelden werkt zoals altijd, en wie al aangemeld is, thuis of onderweg, blijft aangemeld. Denk je dat iemand aan het raden is, dan helpt een langer wachtwoord het best."
         },
         "failed-unreachable": {
-          "title": "De dienst voor toegang op afstand kon niet worden gevraagd",
+          "title": "De dienst voor toegang op afstand was niet bereikbaar",
           "body": "Home Screens kon de dienst niet bereiken om je adres klaar te maken. Kijk of Home Screens online is en probeer het dan opnieuw."
         },
         "failed-tooMany": {
@@ -2903,7 +2909,7 @@
           "body": "Die schakelaar staat nu weer uit, dus je kunt toegang op afstand hieronder weer aanzetten. Je adres en je koppeling zijn bewaard."
         },
         "stopped-subscription": {
-          "title": "Toegang op afstand stopte met je abonnement",
+          "title": "Toegang op afstand is gestopt toen je abonnement afliep",
           "body": "Je hebt verlengd, dus Home Screens opent je adres vanzelf weer. Dat duurt ongeveer een minuut, en je adres is hetzelfde als eerst. Is het daarna nog steeds dicht, zet toegang op afstand dan hieronder weer aan.",
           "unknown": "Home Screens kan de dienst voor toegang op afstand nu niet bereiken en weet dus niet of je abonnement weer loopt. Het kijkt vanzelf opnieuw."
         },
@@ -2913,7 +2919,7 @@
         },
         "stopped-badRouting": {
           "title": "Toegang op afstand is gesloten om je huis veilig te houden",
-          "body": "De dienst voor toegang op afstand probeerde bezoekers ergens anders heen te sturen dan naar de deur die deze Home Screens voor buiten heeft. Daarom heeft Home Screens je adres meteen gesloten. Thuis is er niets veranderd. Laat het ons weten voordat je toegang op afstand weer aanzet."
+          "body": "De dienst voor toegang op afstand probeerde bezoekers ergens anders heen te sturen dan naar de deur van deze Home Screens voor bezoekers van buitenaf. Daarom heeft Home Screens je adres meteen gesloten. Thuis is er niets veranderd. Laat het ons weten voordat je toegang op afstand weer aanzet."
         }
       },
       "intro": {
@@ -2921,7 +2927,7 @@
         "body": "Toegang op afstand geeft je gezin een eigen webadres dat de editor en de gezinsafstandsbediening overal vandaan opent. Home Screens blijft thuis, net als alles wat je gezin erin bewaart.",
         "get": "Toegang op afstand nemen",
         "haveAccount": "Ik heb al een account",
-        "paidNote": "Toegang op afstand is een betaalde extra. Je account, de prijs en het betalen staan allemaal op de website van Home Screens, die in een nieuw tabblad opengaat. Home Screens thuis krijgt nooit een kaart te zien.",
+        "paidNote": "Toegang op afstand is een betaalde extra. Je account, de prijs en het betalen staan allemaal op de website van Home Screens, die in een nieuw tabblad opengaat. Home Screens thuis krijgt nooit een betaalkaart te zien.",
         "worksHeading": "Werkt van buitenaf",
         "works": {
           "editor": "De editor en Instellingen",
@@ -2940,7 +2946,7 @@
           "slowDetail": "Zoals een grote back-up terugzetten"
         },
         "howLabel": "Zo werkt het.",
-        "howBody": "Home Screens houdt één lijn open naar de dienst voor toegang op afstand, dus er wordt niets opengezet op je router. Wat je van buitenaf doet, gaat op weg naar je huis via Cloudflare, het bedrijf dat het vervoert."
+        "howBody": "Home Screens houdt één lijn open naar de dienst voor toegang op afstand, dus er wordt niets opengezet op je router. Wat je van buitenaf doet, gaat op weg naar je huis via Cloudflare, het bedrijf dat het doorgeeft."
       },
       "code": {
         "title": "Je eenmalige code",
@@ -2950,7 +2956,7 @@
           "one": "Nog {count} minuut geldig, en hij werkt één keer.",
           "other": "Nog {count} minuten geldig, en hij werkt één keer."
         },
-        "appearsAs": "Deze Home Screens staat op de website als “{name}”.",
+        "appearsAs": "Deze Home Screens komt op de website te staan als “{name}”.",
         "waiting": "Wachten tot je klaar bent op de website…",
         "check": "Op de website meld je je aan en typ je daarna deze code, of hij staat er al ingevuld. Controleer voordat je daar ja zegt of dezelfde code en de naam “{name}” worden getoond.",
         "cancelling": "Annuleren…"
@@ -3007,7 +3013,7 @@
           "detail": "Een klein programma dat de lijn naar je adres openhoudt. Ongeveer 40 MB."
         },
         "check": {
-          "name": "Er wordt gecontroleerd of het het echte is",
+          "name": "Er wordt gecontroleerd of dit het echte is",
           "done": "Gecontroleerd: het is het echte"
         },
         "start": {
@@ -3015,7 +3021,7 @@
           "done": "Hulpprogramma voor toegang op afstand gestart"
         },
         "try": {
-          "name": "Je adres wordt van buitenaf geprobeerd",
+          "name": "Je adres wordt van buitenaf getest",
           "done": "Je adres reageert van buitenaf",
           "detail": "Een nieuw adres heeft soms een minuut of twee nodig voordat het werkt."
         },
@@ -3033,12 +3039,12 @@
         "tryingAgain": "Nieuwe poging… laatst verbonden {when}",
         "connecting": "Bezig met verbinden…",
         "lastOpenedLabel": "Laatst van buitenaf geopend",
-        "notOpenedYet": "Niet meer sinds Home Screens voor het laatst is gestart",
+        "notOpenedYet": "Niet sinds Home Screens voor het laatst is gestart",
         "subscriptionLabel": "Abonnement",
         "subscriptionActive": "Actief",
         "manage": "Beheren op de website",
         "subscriptionUnknown": "Kan nu niet worden nagekeken",
-        "signInPaused": "Inloggen van buitenaf is gepauzeerd tot {time}"
+        "signInPaused": "Aanmelden van buitenaf is gepauzeerd tot {time}"
       },
       "away": {
         "switch": "Je bent nu niet thuis, dus deze schakelaar is vergrendeld. Toegang op afstand kan alleen thuis worden uit- of aangezet, op je eigen wifi, zodat het adres dat je nu gebruikt niet van buitenaf kan worden gesloten.",
@@ -3048,7 +3054,7 @@
       },
       "switch": {
         "label": "Toegang op afstand",
-        "on": "Zet het uit om je adres een tijdje te sluiten, voor een vakantie thuis of terwijl je iets uitzoekt. Je adres blijft bewaard en thuis verandert er niets.",
+        "on": "Zet dit uit om je adres een tijdje te sluiten, als niemand het nodig heeft of terwijl je iets uitzoekt. Je adres blijft bewaard en thuis verandert er niets.",
         "off": "{address} gaat een paar seconden nadat je dit aanzet weer open. Uitzetten stopt je abonnement niet.",
         "blocked": "Deze schakelaar werkt weer zodra het probleem hierboven is opgelost."
       }

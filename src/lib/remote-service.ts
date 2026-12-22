@@ -64,6 +64,11 @@ export interface HubStanding {
   setUp: boolean;
   /** The website's own origin. */
   website: string | null;
+  /**
+   * The oldest helper the service says will keep working and the day older
+   * ones stop (`2027-02-02`), or null when it names none.
+   */
+  helper: { oldest: string; until: string } | null;
 }
 
 /** The line is made. `secret` is what the helper signs in with, handed over once. */
@@ -117,6 +122,15 @@ const MAX_EXPIRES_IN = 86_400;
 function wholeSeconds(value: unknown, min: number, max: number): number | null {
   if (typeof value !== 'number' || !Number.isFinite(value)) return null;
   return Math.min(max, Math.max(min, Math.round(value)));
+}
+
+/** The service's word on old helpers, or null when it says nothing that reads as a version and a day. */
+function helperFloor(value: unknown): { oldest: string; until: string } | null {
+  if (typeof value !== 'object' || value === null) return null;
+  const { oldest, until } = value as Record<string, unknown>;
+  if (typeof oldest !== 'string' || !/^\d{4}\.\d{1,2}\.\d{1,4}$/.test(oldest)) return null;
+  if (typeof until !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(until) || Number.isNaN(Date.parse(until))) return null;
+  return { oldest, until };
 }
 
 /** The origin of an http(s) address, or null for anything else. */
@@ -210,6 +224,7 @@ export function createRemoteService(baseUrl: string, fetchImpl: ServiceFetch): R
         // Older answers did not say; a hub that is on finds out from its helper instead.
         setUp: answer.json.setUp !== false,
         website: webOrigin(website),
+        helper: helperFloor(answer.json.helper),
       };
     },
 

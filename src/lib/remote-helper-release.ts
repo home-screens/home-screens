@@ -56,6 +56,24 @@ const PINNED: Record<string, { asset: string; size: number; sha256: string }> = 
   'linux-x64': { asset: 'cloudflared-linux-amd64', size: 40_733_367, sha256: '758796d8fdea3c095a6899865e50a7a80b99d12d63a6e0e881ac14dcb1da51c2' },
 };
 
+const VERSION = /^\d{4}\.\d{1,2}\.\d{1,4}$/;
+
+/**
+ * Whether the helper this release carries is older than `oldest`, the
+ * oldest one the service says will keep working. Versions are a year, a
+ * month and a count, compared as numbers. A version that does not read as
+ * one is never called too old: a mangled answer must not alarm a family.
+ */
+export function helperIsOlderThan(oldest: string, version: string = REMOTE_HELPER_VERSION): boolean {
+  if (!VERSION.test(oldest) || !VERSION.test(version)) return false;
+  const ours = version.split('.').map(Number);
+  const theirs = oldest.split('.').map(Number);
+  for (let i = 0; i < 3; i += 1) {
+    if (ours[i] !== theirs[i]) return ours[i] < theirs[i];
+  }
+  return false;
+}
+
 /** Every pinned file, for the tests that hold the table to its shape. */
 export function pinnedHelpers(): PinnedHelper[] {
   return Object.values(PINNED).map((row) => ({ kind: 'pinned', version: REMOTE_HELPER_VERSION, url: `${RELEASE_URL}/${row.asset}`, ...row }));

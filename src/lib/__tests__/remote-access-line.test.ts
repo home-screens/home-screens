@@ -31,7 +31,7 @@ const SECRET = `eyJ${'s'.repeat(60)}`;
 const ADDRESS = 'https://smith.example';
 const UNREACHABLE: ServiceFailure = { ok: false, reason: 'unreachable' };
 const refused = (status: number, code: string): ServiceFailure => ({ ok: false, reason: 'refused', status, code });
-const STANDING = { ok: true, subscribed: true, address: ADDRESS, next: null, setUp: true, website: null } as const;
+const STANDING = { ok: true, subscribed: true, address: ADDRESS, next: null, setUp: true, website: null, helper: null } as const;
 const PROVIDED: RemoteHelper = { kind: 'provided', path: '/usr/local/bin/helper' };
 
 type World = ReturnType<typeof madeUpLine>['world'];

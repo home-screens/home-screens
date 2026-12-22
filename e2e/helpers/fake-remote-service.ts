@@ -43,6 +43,8 @@ export interface FakeRemoteService {
   down: boolean;
   /** The service holds a line for the hub: set by set-up, cleared by `closeAddress`, unlink and `reset`. */
   setUp: boolean;
+  /** What the service says about old helpers: the oldest that keeps working and the day older ones stop. */
+  helperFloor: { oldest: string; until: string } | null;
   /**
    * How the helper should behave with the next secret handed out, which
    * `stand-in-remote-helper.mjs` reads from the secret itself.
@@ -101,6 +103,7 @@ export async function startFakeRemoteService(): Promise<FakeRemoteService> {
     standing: { ...READY },
     down: false,
     setUp: false,
+    helperFloor: null,
     helper: 'connect',
     routesTo: null,
     refuseSetUp: null,
@@ -216,6 +219,7 @@ export async function startFakeRemoteService(): Promise<FakeRemoteService> {
             // Once the line is made nothing is left to do.
             next: fake.standing.next === 'setUp' && fake.setUp ? null : fake.standing.next,
             website: fake.url,
+            helper: fake.helperFloor,
           });
         }
         if (req.method === 'POST' && url.pathname === '/v1/hub/unlink') {

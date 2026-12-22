@@ -32,7 +32,7 @@ test('the settings search knows nothing about it', async ({ page }) => {
   await search.fill('away from home');
   await expect(page.locator('nav').getByText('Use Home Screens away from home')).toHaveCount(0);
   // Neither of its two entries, by any of the words either is found by on a hub that offers it.
-  for (const words of ['remote access', 'away from home', 'family its own web address', 'close your address', 'holiday at home']) {
+  for (const words of ['remote access', 'away from home', 'family its own web address', 'close your address', 'when nobody needs it']) {
     await search.fill(words);
     await expect(page.locator('nav').getByText('Use Home Screens away from home'), words).toHaveCount(0);
     await expect(page.locator('nav').getByText('Remote access', { exact: true }), words).toHaveCount(0);

@@ -124,7 +124,7 @@ describe('GET /api/remote-access', () => {
     expect(res.status).toBe(200);
     expect(res.headers.get('cache-control')).toBe('no-store');
     expect(await res.json()).toEqual({
-      password: 'none', onlyAllowedNetworks: false, fromOutside: false, signInPausedUntil: null, serviceConfigured: true, helper: 'provided', ended: null, linking: null, linked: null,
+      password: 'none', onlyAllowedNetworks: false, fromOutside: false, signInPausedUntil: null, canUpdateItself: true, serviceConfigured: true, helper: 'provided', ended: null, linking: null, linked: null,
     });
     await expect(fs.stat(FILE())).rejects.toThrow();
   });
@@ -170,7 +170,7 @@ describe('GET /api/remote-access', () => {
     await saveHubLink({ hubKey: HUB_KEY, label: 'Kitchen', linkedAt: 1 });
     const text = await (await GET(await request('GET', '/api/remote-access'))).text();
     expect(JSON.parse(text).linked).toEqual({
-      label: 'Kitchen', reachable: true, step: 'ready', address: 'https://smith.remote.test', website: 'https://account.remote.test',
+      label: 'Kitchen', reachable: true, step: 'ready', address: 'https://smith.remote.test', website: 'https://account.remote.test', helperStopsOn: null,
       access: {
         state: 'off', step: null, problem: null, stopped: null, everOn: false,
         link: 'notConnected', starting: false, retrying: false, linkSince: expect.any(Number), lastConnectedAt: null, lastOpenedAt: null,
@@ -228,7 +228,7 @@ describe('GET /api/remote-access', () => {
         expect(Object.keys(status.linked.access).sort()).toEqual(Object.keys(before.linked.access).sort());
         // Every field the page is sent, by name: a new one has to be put here, and so looked at.
         expect(Object.keys(status).sort()).toEqual([
-          'ended', 'fromOutside', 'helper', 'linked', 'linking', 'onlyAllowedNetworks', 'password', 'serviceConfigured', 'signInPausedUntil',
+          'canUpdateItself', 'ended', 'fromOutside', 'helper', 'linked', 'linking', 'onlyAllowedNetworks', 'password', 'serviceConfigured', 'signInPausedUntil',
         ]);
         expect(Object.keys(status.linked.access).sort()).toEqual([
           'everOn', 'lastConnectedAt', 'lastOpenedAt', 'link', 'linkSince', 'problem', 'retrying', 'starting', 'state', 'step', 'stopped',

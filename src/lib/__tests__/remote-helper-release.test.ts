@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { describe, it, expect } from 'vitest';
 import { BACKUP_SECTIONS } from '../backup-sections';
-import { isHelperDownloadAddress, pinnedHelpers, remoteHelperFor, REMOTE_HELPER_VERSION } from '../remote-helper-release';
+import { helperIsOlderThan, isHelperDownloadAddress, pinnedHelpers, remoteHelperFor, REMOTE_HELPER_VERSION } from '../remote-helper-release';
 
 describe('the pinned remote access helper', () => {
   it('has one whole row for each computer a hub runs on', () => {
@@ -77,5 +77,26 @@ describe('the pinned remote access helper', () => {
 
   it('is in no backup', () => {
     expect(BACKUP_SECTIONS.filter((section) => section.path.includes('remote-helper'))).toEqual([]);
+  });
+});
+
+describe('a helper the service says is too old', () => {
+  it('compares the year, the month and the count as numbers', () => {
+    expect(helperIsOlderThan('2026.12.3', '2026.12.2')).toBe(true);
+    expect(helperIsOlderThan('2027.1.0', '2026.12.2')).toBe(true);
+    expect(helperIsOlderThan('2026.12.2', '2026.9.10')).toBe(true);
+    expect(helperIsOlderThan('2026.12.2', '2026.12.2')).toBe(false);
+    expect(helperIsOlderThan('2026.9.10', '2026.12.2')).toBe(false);
+    expect(helperIsOlderThan('2026.2.0', '2026.10.0')).toBe(false);
+  });
+
+  it('measures the helper this release carries when not told another', () => {
+    expect(helperIsOlderThan(REMOTE_HELPER_VERSION)).toBe(false);
+    expect(helperIsOlderThan('9999.1.0')).toBe(true);
+  });
+
+  it('never calls a helper too old on a version it cannot read', () => {
+    for (const oldest of ['', 'newest', '2027', '2027.1', 'v2027.1.0', '2027.1.0-rc1']) expect(helperIsOlderThan(oldest, '2026.12.2'), oldest).toBe(false);
+    expect(helperIsOlderThan('2027.1.0', 'unknown')).toBe(false);
   });
 });

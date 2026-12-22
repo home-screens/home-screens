@@ -115,6 +115,10 @@ export default function RemoteAccessSection() {
     time: status.signInPausedUntil === null ? '' : formatTimeOfDay(new Date(status.signInPausedUntil), { timeFormat, locale, timezone }),
     tries: OUTSIDE_WRONG_TRIES,
     minutes: SIGN_IN_WINDOW_MS / 60_000,
+    // The day an old helper stops, written out. It is a date with no time of day, so no clock moves it.
+    day: status.linked?.helperStopsOn
+      ? new Date(`${status.linked.helperStopsOn}T12:00:00Z`).toLocaleDateString(locale, { year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC' })
+      : '',
   };
 
   // A helper that came with the install is stopped, never removed.
@@ -194,6 +198,12 @@ export default function RemoteAccessSection() {
         return (
           <Button variant={variant} size="sm" onClick={() => router.push(settingsHref({ kind: 'defaults', page: 'security' }, { highlight: 'security.advancedNetwork' }))}>
             {t(`${PAGE}.actions.openSecurity`)}
+          </Button>
+        );
+      case 'openUpdates':
+        return (
+          <Button variant={variant} size="sm" onClick={() => router.push(settingsHref({ kind: 'defaults', page: 'system' }))}>
+            {t(`${PAGE}.actions.openUpdates`)}
           </Button>
         );
       case 'signOut':

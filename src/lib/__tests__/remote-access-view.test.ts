@@ -10,6 +10,7 @@ const OFF: RemoteAccessStatus = {
   onlyAllowedNetworks: false,
   fromOutside: false,
   signInPausedUntil: null,
+  canUpdateItself: true,
   serviceConfigured: true,
   helper: 'fetched',
   ended: null,
@@ -35,7 +36,7 @@ function linked(over: Partial<Linked> = {}, access: Partial<Access> = {}): Remot
   return {
     ...OFF,
     linked: {
-      label: 'Kitchen', reachable: true, step: 'ready', address: 'https://smith.example', website: 'https://account.example',
+      label: 'Kitchen', reachable: true, step: 'ready', address: 'https://smith.example', website: 'https://account.example', helperStopsOn: null,
       access: { ...NEVER_ON, ...access }, ...over,
     },
   };
@@ -445,5 +446,34 @@ describe('small rules of the page', () => {
     expect(linkedStepFrom('chooseAddress')).toBe('chooseAddress');
     expect(linkedStepFrom('setUp')).toBe('ready');
     expect(linkedStepFrom(null)).toBe('ready');
+  });
+});
+
+describe('a helper the service says is too old', () => {
+  const OLD = { helperStopsOn: '2027-02-02' };
+
+  it('is said first on every page of a linked hub, with the way to update as its button', () => {
+    for (const status of [linked(OLD), linked(OLD, ON), linked({ ...OLD, step: 'subscribe' }), linked({ ...OLD, reachable: false }, ON)]) {
+      const view = remoteAccessView(status);
+      expect(view.notices[0]).toMatchObject({
+        id: 'helperTooOld', tone: 'warning', action: 'openUpdates',
+        titleKey: 'settings.remoteAccessPage.notices.helperTooOld.title', bodyKey: 'settings.remoteAccessPage.notices.helperTooOld.body',
+      });
+      expect(view.needsAttention).toBe(true);
+      // Nothing else on the page changes: it keeps working until the day named.
+      const { notices, needsAttention: _count, ...rest } = view;
+      const { notices: plain, needsAttention: _plainCount, ...plainRest } = remoteAccessView({ ...status, linked: { ...status.linked!, helperStopsOn: null } });
+      expect(rest).toEqual(plainRest);
+      expect(notices.slice(1)).toEqual(plain);
+    }
+  });
+
+  it('has no button, and other words, on an install that cannot update itself', () => {
+    const view = remoteAccessView({ ...linked(OLD, ON), canUpdateItself: false });
+    expect(view.notices[0]).toMatchObject({ id: 'helperTooOld', action: null, bodyKey: 'settings.remoteAccessPage.notices.helperTooOld.bodyElsewhere' });
+  });
+
+  it('says nothing while the helper is new enough', () => {
+    expect(remoteAccessView(linked({}, ON)).notices).toEqual([]);
   });
 });

@@ -4,6 +4,7 @@ import { outsideStanding as standing, remoteAccess } from './remote-access-runti
 import { isRemoteRequest } from './remote-request';
 import { remoteAccessBlock, type RemoteAccessStatus } from './remote-access-view';
 import type { RemoteAccessOutcome } from './remote-access-controller';
+import { getHostCapabilities } from './host-capabilities';
 
 /**
  * What the routes under `/api/remote-access` answer and refuse with: the
@@ -20,7 +21,10 @@ export async function readRemoteAccessStatus(request: Asker): Promise<RemoteAcce
   await remoteAccess().recheck().catch(() => {});
   const [where, facts] = await Promise.all([standing(), remoteAccess().facts()]);
   // Only when it ends: how many tried, and from where, is nobody's to read here.
-  return { ...where, fromOutside: isRemoteRequest(request), signInPausedUntil: outsideSignInPausedUntil(), ...facts };
+  return {
+    ...where, fromOutside: isRemoteRequest(request), signInPausedUntil: outsideSignInPausedUntil(),
+    canUpdateItself: getHostCapabilities().selfUpdate, ...facts,
+  };
 }
 
 /** Refuses to start linking while the password or the network rule is in the way. */

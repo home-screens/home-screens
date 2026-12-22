@@ -40,6 +40,8 @@ export interface RemoteAccessStatus {
    * helper for this kind of computer.
    */
   helper: 'fetched' | 'provided' | 'none';
+  /** This install can update itself from its own Settings. Elsewhere the newer copy is fetched outside the app. */
+  canUpdateItself: boolean;
   /** How the last link ended, until the next try. */
   ended: LinkEnding | null;
   /** A code is on the screen and the hub is waiting for the website. */
@@ -59,6 +61,8 @@ export interface RemoteAccessStatus {
     step: LinkedStep | null;
     address: string | null;
     website: string | null;
+    /** The day (`2027-02-02`) this hub's helper stops working, when the service says it is too old. */
+    helperStopsOn: string | null;
     /** Whether the address is open, and how opening it is going. */
     access: AccessFacts;
   } | null;
@@ -82,11 +86,11 @@ export type ViewTone = 'neutral' | 'info' | 'warning' | 'danger' | 'success';
 type LeadTone = Exclude<ViewTone, 'danger'>;
 
 /** What a notice's one button does. */
-export type NoticeAction = 'setPassword' | 'changePassword' | 'signOut' | 'openSecurity' | 'newCode' | 'tryAgain';
+export type NoticeAction = 'setPassword' | 'changePassword' | 'signOut' | 'openSecurity' | 'openUpdates' | 'newCode' | 'tryAgain';
 
 export interface ViewNotice {
   /** Names the notice for tests and for the page's `data-testid`. */
-  id: RemoteAccessBlock | LinkEnding | 'serviceUnreachable' | 'notConnected' | 'signInPaused' | `failed-${ViewProblem}` | `stopped-${AccessStop}`;
+  id: RemoteAccessBlock | LinkEnding | 'serviceUnreachable' | 'notConnected' | 'signInPaused' | 'helperTooOld' | `failed-${ViewProblem}` | `stopped-${AccessStop}`;
   tone: Exclude<ViewTone, 'neutral' | 'success'>;
   /** Keys under `settings.remoteAccessPage.notices.<id>`. */
   titleKey: string;
@@ -208,7 +212,23 @@ function unreachableNotice(): ViewNotice {
   return notice('serviceUnreachable', 'warning', null);
 }
 
+/**
+ * The page for this status. A helper the service says is too old is said
+ * on top of whatever else a linked hub's page holds, since remote access
+ * keeps working until the day named and updating is the one thing to do.
+ */
 export function remoteAccessView(status: RemoteAccessStatus): RemoteAccessView {
+  const view = viewOf(status);
+  if (!status.linked?.helperStopsOn) return view;
+  const said = notice('helperTooOld', 'warning', status.canUpdateItself ? 'openUpdates' : null);
+  return {
+    ...view,
+    notices: [status.canUpdateItself ? said : { ...said, bodyKey: `${NOTICES}.helperTooOld.bodyElsewhere` }, ...view.notices],
+    needsAttention: true,
+  };
+}
+
+function viewOf(status: RemoteAccessStatus): RemoteAccessView {
   const block = remoteAccessBlock(status);
   // Somebody outside the home may read the page and change nothing on it.
   const atHome = !status.fromOutside;

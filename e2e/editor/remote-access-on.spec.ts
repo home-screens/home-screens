@@ -137,7 +137,7 @@ test('the switch closes the address and tells the service, and opens it again on
   await page.getByRole('switch', { name: 'Remote access' }).click();
   await expect(pageState(page)).toHaveAttribute('data-state', 'off');
   await expect(page.getByTestId('remote-access-lead')).toContainText('Remote access is off');
-  await expect(page.getByTestId('remote-access-lead')).toContainText('Your address is closed until you turn it back on. It is still yours.');
+  await expect(page.getByTestId('remote-access-lead')).toContainText('Your address is closed until you turn remote access back on. It is still yours.');
   await expect(page.getByTestId('remote-access-switch-hint')).toContainText('opens again a few seconds after you turn this on');
   await expect(page.locator(SWITCH_PART).getByRole('switch')).toBeVisible();
   expect(await doorIsOpen(hub)).toBe(false);
@@ -170,6 +170,29 @@ test('the switch closes the address and tells the service, and opens it again on
   expect(setUps(service)).toBe(2);
   expect(service.secrets).toHaveLength(2);
   expect(existsSync(path.join(helperDir(hub), 'secret'))).toBe(true);
+});
+
+test('a helper the service says is too old: the page says the day and where to update, and the address stays open', async ({ page, service, hub }) => {
+  await linkedAndOn(page.request, hub, service);
+  service.helperFloor = { oldest: '9999.1.0', until: '2027-02-02' };
+  await page.goto(PAGE_URL);
+  const notice = page.getByTestId('remote-access-notice-helperTooOld');
+  await expect(notice).toBeVisible({ timeout: 30_000 });
+  await expect(notice).toContainText('Update Home Screens to keep remote access');
+  await expect(notice).toContainText('Yours keeps working until February 2, 2027, then your address stops opening.');
+  // Nothing is closed for it: it is a warning with a date.
+  await expect(pageState(page)).toHaveAttribute('data-state', 'on');
+  expect(await doorIsOpen(hub)).toBe(true);
+  await expect(page.locator(NEEDS_A_LOOK)).toBeVisible();
+
+  await notice.getByRole('button', { name: 'Update Home Screens' }).click();
+  await expect(page).toHaveURL(/page=system/);
+
+  // The service stops saying so (the family updated, or the day moved): the notice goes by itself.
+  service.helperFloor = null;
+  await page.goto(PAGE_URL);
+  await expect(pageState(page)).toHaveAttribute('data-state', 'on');
+  await expect(notice).toBeHidden({ timeout: 30_000 });
 });
 
 test('a hub restarted while on stops its helper on the way down and comes back on by itself', async ({ page, service, hub }) => {
@@ -467,7 +490,7 @@ test('a service that cannot be asked stops at the first step, and "Try again" ca
   await expect(page.getByTestId('remote-access-step-fetch')).toHaveCount(0);
   await expect(page.locator(SWITCH_PART)).toContainText('Getting your address ready');
   const notice = page.getByTestId('remote-access-notice-failed-unreachable');
-  await expect(notice).toContainText('Couldn\'t ask the remote access service');
+  await expect(notice).toContainText('Couldn\'t reach the remote access service');
   // Nothing half-running.
   expect(helpersRunning(hub)).toEqual([]);
   expect(await doorIsOpen(hub)).toBe(false);

@@ -19,6 +19,7 @@ import {
 import { createRemoteLine, type RemoteLineDeps } from './remote-access-line';
 import { linkedStepFrom, type LinkedStep, type RemoteAccessStatus } from './remote-access-view';
 import type { RemoteService } from './remote-service';
+import { helperIsOlderThan } from './remote-helper-release';
 
 export interface RemoteAccessDeps {
   /** The service, or null when the hub has not been told where it is. */
@@ -92,6 +93,8 @@ interface Standing {
   step: LinkedStep | null;
   address: string | null;
   website: string | null;
+  /** The day this hub's helper stops working, when the service says it is too old. */
+  helperStopsOn: string | null;
 }
 
 const HELPER_KIND = { pinned: 'fetched', provided: 'provided' } as const;
@@ -201,6 +204,8 @@ export function createRemoteAccessController(deps: RemoteAccessDeps): RemoteAcce
         standing = {
           hubKey, at: deps.now(), reachable: true,
           step: linkedStepFrom(answer.next), address: answer.address, website: answer.website,
+          // A helper that came with the install is the one this release pins: the image is built from the same table.
+          helperStopsOn: answer.helper && helperIsOlderThan(answer.helper.oldest) ? answer.helper.until : null,
         };
         const step = linkedStepFrom(answer.next);
         await line.heard(hubKey, { subscribed: answer.subscribed, setUp: answer.setUp, ready: step === 'ready', address: answer.address });
@@ -217,6 +222,7 @@ export function createRemoteAccessController(deps: RemoteAccessDeps): RemoteAcce
         standing = {
           hubKey, at: deps.now(), reachable: false,
           step: last?.step ?? null, address: last?.address ?? null, website: last?.website ?? null,
+          helperStopsOn: last?.helperStopsOn ?? null,
         };
       }
       return standing;
@@ -245,6 +251,7 @@ export function createRemoteAccessController(deps: RemoteAccessDeps): RemoteAcce
           step: now.step,
           address: now.address ?? access?.address ?? null,
           website: now.website ?? deps.siteFallback,
+          helperStopsOn: helper === 'none' ? null : now.helperStopsOn,
           access: line.facts(access),
         },
       };

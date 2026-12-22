@@ -2751,6 +2751,7 @@
       "homeOnly": "O vínculo só pode ser iniciado em casa, no seu próprio Wi-Fi.",
       "actions": {
         "openSecurity": "Abrir Segurança",
+        "openUpdates": "Atualizar o Home Screens",
         "newCode": "Criar um código novo",
         "tryAgain": "Tentar de novo"
       },
@@ -2758,7 +2759,7 @@
         "off": {
           "title": "O acesso remoto está desligado",
           "body": "O editor e o controle da família só abrem no Wi-Fi de casa.",
-          "paused": "Seu endereço fica fechado até você ligar de novo. Ele continua sendo seu."
+          "paused": "Seu endereço fica fechado até você ligar o acesso remoto de novo. Ele continua sendo seu."
         },
         "blocked": {
           "title": "O acesso remoto ainda não pode ser configurado",
@@ -2766,7 +2767,7 @@
           "shortPassword": "Sua senha é curta demais para isso.",
           "commonPassword": "Sua senha é uma das que muita gente usa.",
           "unknownPassword": "O Home Screens ainda não viu sua senha.",
-          "onlyAllowedNetworks": "“{switchName}” está ligado."
+          "onlyAllowedNetworks": "A opção “{switchName}” está ligada."
         },
         "linking": {
           "title": "Vinculando à sua conta",
@@ -2787,11 +2788,11 @@
         },
         "cannotRun": {
           "title": "O acesso remoto não consegue funcionar neste computador",
-          "body": "Não existe ajudante do acesso remoto para o computador onde o Home Screens está funcionando, então não há nada para configurar aqui."
+          "body": "Não existe uma versão do ajudante do acesso remoto para o computador em que o Home Screens está funcionando, então não há nada para configurar aqui."
         },
         "settingUp": {
           "title": "Configurando o acesso remoto…",
-          "body": "Leva mais ou menos um minuto. Você pode sair desta página que ele continua sozinho."
+          "body": "Leva mais ou menos um minuto. Você pode sair desta página que tudo continua sozinho."
         },
         "failed": {
           "title": "O acesso remoto ainda não está ligado",
@@ -2799,18 +2800,18 @@
         },
         "on": {
           "title": "O acesso remoto está ligado",
-          "body": "Sua família pode abrir o editor e o controle da família de qualquer lugar, depois de entrar.",
+          "body": "Sua família pode abrir o editor e o controle da família de qualquer lugar, depois de entrar com a senha.",
           "notConnectedTitle": "O acesso remoto está ligado, mas seu endereço não responde agora",
-          "pausedTitle": "O acesso remoto está ligado, mas entrar de fora está em pausa",
+          "pausedTitle": "O acesso remoto está ligado, mas o login de fora está em pausa",
           "pausedBody": "Volta a funcionar às {time}. Em casa dá para entrar normalmente."
         },
         "stopped": {
           "password": "O Home Screens fechou seu endereço porque a senha não é mais forte o bastante para fora de casa.",
-          "networks": "“{switchName}” foi ligado, e os dois não podem ficar ligados juntos.",
+          "networks": "A opção “{switchName}” foi ligada, e ela e o acesso remoto não podem ficar ligados ao mesmo tempo.",
           "subscription": "O Home Screens fechou seu endereço quando a assinatura terminou.",
           "closedByService": "Seu endereço foi fechado pela sua conta no site.",
           "badRouting": "O Home Screens fechou seu endereço para proteger sua casa.",
-          "sorted": "O Home Screens fechou seu endereço há algum tempo. O que estava no caminho já foi resolvido."
+          "sorted": "O Home Screens fechou seu endereço há algum tempo. O que estava atrapalhando já foi resolvido."
         }
       },
       "notices": {
@@ -2832,7 +2833,7 @@
         },
         "onlyAllowedNetworks": {
           "title": "Desligue “{switchName}” primeiro",
-          "body": "Essa chave recusa tudo o que não está na sua lista de redes, e quem está fora de casa nunca está nela, então as duas não podem ficar ligadas juntas. Desligue em {place} e depois volte."
+          "body": "Essa opção recusa tudo o que não está na sua lista de redes, e quem está fora de casa nunca está nela, então ela e o acesso remoto não podem ficar ligados ao mesmo tempo. Desligue em {place} e depois volte."
         },
         "expired": {
           "title": "Esse código venceu",
@@ -2850,6 +2851,11 @@
           "title": "Não dá para falar com o serviço de acesso remoto",
           "body": "O Home Screens não conseguiu falar com o serviço de acesso remoto agora. Tudo em casa continua funcionando. Quase sempre é a internet de casa: veja se outras coisas da casa estão conectadas."
         },
+        "helperTooOld": {
+          "title": "Atualize o Home Screens para manter o acesso remoto",
+          "body": "O acesso remoto precisa de um Home Screens mais novo que este. O seu continua funcionando até {day}; depois disso seu endereço deixa de abrir. Atualizar leva alguns minutos.",
+          "bodyElsewhere": "O acesso remoto precisa de um Home Screens mais novo que este. O seu continua funcionando até {day}; depois disso seu endereço deixa de abrir. Baixe o Home Screens mais novo no computador em que ele roda, do mesmo jeito que foi instalado."
+        },
         "notConnected": {
           "title": "Seu endereço não está conectado agora",
           "body": "O Home Screens tenta de novo a cada poucos segundos e seu endereço volta sozinho, sem nada para fazer aqui. Tudo em casa continua funcionando. Quase sempre é a internet de casa: veja se outras coisas da casa estão conectadas."
@@ -2859,7 +2865,7 @@
           "body": "A senha errada foi digitada {tries} vezes de fora em {minutes} minutos, então o Home Screens parou de aceitar senhas de fora até as {time}. Nenhuma delas entrou. Em casa nada muda: entrar funciona como sempre, e quem já entrou, em casa ou fora, continua conectado. Se você acha que alguém está tentando adivinhar, uma senha mais longa é a melhor resposta."
         },
         "failed-unreachable": {
-          "title": "Não deu para perguntar ao serviço de acesso remoto",
+          "title": "Não deu para falar com o serviço de acesso remoto",
           "body": "O Home Screens não conseguiu falar com ele para preparar seu endereço. Veja se o Home Screens está conectado e tente de novo."
         },
         "failed-tooMany": {
@@ -2872,14 +2878,14 @@
         },
         "failed-notReal": {
           "title": "O ajudante que chegou não é o verdadeiro",
-          "body": "O Home Screens jogou fora sem abrir. Tente de novo. Se continuar acontecendo, deixe o acesso remoto desligado e avise a gente."
+          "body": "O Home Screens jogou esse ajudante fora sem usar. Tente de novo. Se continuar acontecendo, deixe o acesso remoto desligado e avise a gente."
         },
         "failed-storage": {
           "title": "Não deu para guardar o ajudante do acesso remoto",
           "body": "O Home Screens não conseguiu salvar um arquivo de que precisa, provavelmente porque o armazenamento está cheio. Libere um pouco de espaço e tente de novo."
         },
         "failed-doorTaken": {
-          "title": "Outro programa está no caminho",
+          "title": "Outro programa está atrapalhando",
           "body": "Outra coisa neste computador já está usando o que o acesso remoto precisa para deixar os visitantes entrarem. Reiniciar o computador costuma resolver. Depois, tente de novo."
         },
         "failed-wontRun": {
@@ -2900,10 +2906,10 @@
         },
         "stopped-networks": {
           "title": "“{switchName}” desligou o acesso remoto",
-          "body": "Essa chave já está desligada de novo, então você pode ligar o acesso remoto aqui embaixo. Seu endereço e seu vínculo foram mantidos."
+          "body": "Essa opção já está desligada de novo, então você pode ligar o acesso remoto aqui embaixo. Seu endereço e seu vínculo foram mantidos."
         },
         "stopped-subscription": {
-          "title": "O acesso remoto parou junto com sua assinatura",
+          "title": "O acesso remoto parou quando sua assinatura terminou",
           "body": "Você renovou, então o Home Screens abre seu endereço de novo sozinho. Leva mais ou menos um minuto, e seu endereço é o mesmo de antes. Se depois disso ele continuar fechado, ligue o acesso remoto de novo aqui embaixo.",
           "unknown": "O Home Screens não está conseguindo falar com o serviço de acesso remoto agora, então não sabe se sua assinatura voltou a valer. Ele confere de novo sozinho."
         },
@@ -2927,15 +2933,15 @@
           "editor": "O editor e as Configurações",
           "remote": "O controle da família",
           "remoteDetail": "Tarefas, listas, calendário, recados, refeições, timers e fotos",
-          "kids": "Tarefas das crianças, depois que um adulto entrar",
-          "pictures": "Adicionar imagens de até 50 MB cada"
+          "kids": "Tarefas das crianças, depois que um adulto entrar com a senha",
+          "pictures": "Adicionar fotos de até 50 MB cada"
         },
         "staysHeading": "Fica em casa",
         "stays": {
-          "walls": "Os painéis de parede",
-          "wallsDetail": "Um painel não pode ser mostrado nem adicionado de fora",
-          "kids": "Tarefas das crianças sem entrar",
-          "big": "Imagens, vídeos e backups acima de 50 MB",
+          "walls": "Os displays de parede",
+          "wallsDetail": "Um display não pode ser mostrado nem adicionado de fora",
+          "kids": "Tarefas das crianças sem login",
+          "big": "Fotos, vídeos e backups acima de 50 MB",
           "slow": "Tudo o que leva mais de uns dois minutos",
           "slowDetail": "Como restaurar um backup grande"
         },
@@ -2947,8 +2953,8 @@
         "body": "O site pede este código para saber qual Home Screens é o seu.",
         "open": "Abrir o site",
         "goodFor": {
-          "one": "Vale por mais {count} minuto e funciona uma vez.",
-          "other": "Vale por mais {count} minutos e funciona uma vez."
+          "one": "Vale por mais {count} minuto e só funciona uma vez.",
+          "other": "Vale por mais {count} minutos e só funciona uma vez."
         },
         "appearsAs": "Este Home Screens vai aparecer no site como “{name}”.",
         "waiting": "Esperando você terminar no site…",
@@ -2964,14 +2970,14 @@
         "title": "O endereço da sua família",
         "notOpenYet": "Este endereço ainda não abre.",
         "takes": {
-          "fetched": "Ligar o acesso remoto baixa um pequeno programa de ajuda, de cerca de 40 MB, e leva mais ou menos um minuto.",
+          "fetched": "Ligar o acesso remoto baixa um pequeno programa ajudante, de cerca de 40 MB, e leva mais ou menos um minuto.",
           "provided": "Ligar o acesso remoto leva mais ou menos um minuto."
         },
         "turnOn": "Ligar o acesso remoto"
       },
       "ended": {
         "title": "Nada mudou em casa",
-        "body": "Seus painéis, suas tarefas, suas imagens e tudo o mais que sua família guarda no Home Screens estão exatamente como estavam. Só o endereço para entrar de fora está fechado.",
+        "body": "Seus displays, suas tarefas, suas fotos e tudo o mais que sua família guarda no Home Screens estão exatamente como estavam. Só o endereço para entrar de fora está fechado.",
         "addressLabel": "Seu endereço",
         "closed": "fechado",
         "renewBody": "Renove no site e o mesmo endereço volta a abrir em menos de um minuto, sem nada para configurar aqui.",
@@ -3030,27 +3036,27 @@
       "rows": {
         "rightNowLabel": "Agora",
         "connected": "Conectado desde {when}",
-        "tryingAgain": "Tentando de novo… última conexão {when}",
+        "tryingAgain": "Tentando de novo… conectado pela última vez {when}",
         "connecting": "Tentando conectar…",
-        "lastOpenedLabel": "Última vez aberto de fora",
-        "notOpenedYet": "Nenhuma desde que o Home Screens iniciou pela última vez",
+        "lastOpenedLabel": "Último acesso de fora",
+        "notOpenedYet": "Nenhum desde que o Home Screens iniciou pela última vez",
         "subscriptionLabel": "Assinatura",
         "subscriptionActive": "Ativa",
         "manage": "Gerenciar no site",
         "subscriptionUnknown": "Não dá para conferir agora",
-        "signInPaused": "Entrar de fora está em pausa até as {time}"
+        "signInPaused": "O login de fora está em pausa até as {time}"
       },
       "away": {
-        "switch": "Você não está em casa agora, então esta chave está bloqueada. O acesso remoto só pode ser desligado ou ligado em casa, no seu próprio Wi-Fi, para que o endereço que você está usando não possa ser fechado de fora.",
+        "switch": "Você não está em casa agora, então esta opção está bloqueada. O acesso remoto só pode ser desligado ou ligado em casa, no seu próprio Wi-Fi, para que o endereço que você está usando não possa ser fechado de fora.",
         "turnOn": "Você não está em casa agora, então este botão está bloqueado. O acesso remoto só pode ser ligado em casa, no seu próprio Wi-Fi.",
         "cancel": "Você não está em casa agora, então este botão está bloqueado. A configuração só pode ser interrompida em casa, no seu próprio Wi-Fi.",
         "remove": "Você não está em casa agora, então este botão está bloqueado. O acesso remoto só pode ser removido em casa, no seu próprio Wi-Fi."
       },
       "switch": {
         "label": "Acesso remoto",
-        "on": "Desligue para fechar seu endereço por um tempo, para umas férias em casa ou enquanto você verifica alguma coisa. Seu endereço é mantido e nada muda em casa.",
+        "on": "Desligue para fechar seu endereço por um tempo, quando ninguém precisa dele ou enquanto você verifica alguma coisa. Seu endereço é mantido e nada muda em casa.",
         "off": "{address} volta a abrir alguns segundos depois de você ligar. Desligar não interrompe sua assinatura.",
-        "blocked": "Esta chave volta a funcionar quando o problema acima for resolvido."
+        "blocked": "Esta opção volta a funcionar quando o problema acima for resolvido."
       }
     },
     "shared": {

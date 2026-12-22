@@ -5,6 +5,7 @@ import { createRemoteAccessController, type RemoteAccessDeps } from '../remote-a
 import { readRemoteAccess } from '../remote-access-data';
 import type { LinkPoll, RemoteService, ServiceFailure } from '../remote-service';
 import { madeUpLine } from './helpers/remote-access-rig';
+import { REMOTE_HELPER_VERSION } from '../remote-helper-release';
 
 const FILE = () => path.join(process.cwd(), 'data', 'remote-access.json');
 const HUB_KEY = `hsk_${'k'.repeat(40)}`;
@@ -177,7 +178,7 @@ describe('linking a hub', () => {
     expect(state.asked).toEqual([5, 10]);
 
     const facts = await controller.facts();
-    expect(facts.linked).toEqual({ label: 'Kitchen', reachable: true, step: 'ready', address: 'https://smith.example', website: 'https://account.example', access: NEVER_ON });
+    expect(facts.linked).toEqual({ label: 'Kitchen', reachable: true, step: 'ready', address: 'https://smith.example', website: 'https://account.example', helperStopsOn: null, access: NEVER_ON });
     expect(JSON.stringify(facts)).not.toContain(HUB_KEY);
   });
 
@@ -319,10 +320,28 @@ describe('a linked hub', () => {
     const { controller, state, pass } = await linkedRig();
     const steps = [['subscribe', 'subscribe'], ['chooseAddress', 'chooseAddress'], ['setUp', 'ready'], [null, 'ready']] as const;
     for (const [next, step] of steps) {
-      state.standing = { ok: true, subscribed: next !== 'subscribe', address: null, next, setUp: false, website: null };
+      state.standing = { ok: true, subscribed: next !== 'subscribe', address: null, next, setUp: false, website: null, helper: null };
       await pass(11);
-      expect((await controller.facts()).linked).toEqual({ label: 'Kitchen', reachable: true, step, address: null, website: 'https://fallback.example', access: NEVER_ON });
+      expect((await controller.facts()).linked).toEqual({ label: 'Kitchen', reachable: true, step, address: null, website: 'https://fallback.example', helperStopsOn: null, access: NEVER_ON });
     }
+  });
+
+  it('says the day its helper stops only when the service names a newer one than this release carries', async () => {
+    const { controller, state, pass } = await linkedRig();
+    const standing = { ok: true, subscribed: true, address: null, next: null, setUp: false, website: null } as const;
+    state.standing = { ...standing, helper: { oldest: '9999.1.0', until: '2027-02-02' } };
+    await pass(11);
+    expect((await controller.facts()).linked?.helperStopsOn).toBe('2027-02-02');
+    // The service cannot be asked: what it said last still stands.
+    state.standing = { ok: false, reason: 'unreachable' };
+    await pass(11);
+    expect((await controller.facts()).linked).toMatchObject({ reachable: false, helperStopsOn: '2027-02-02' });
+    state.standing = { ...standing, helper: { oldest: REMOTE_HELPER_VERSION, until: '2027-02-02' } };
+    await pass(11);
+    expect((await controller.facts()).linked?.helperStopsOn).toBeNull();
+    state.standing = { ...standing, helper: null };
+    await pass(11);
+    expect((await controller.facts()).linked?.helperStopsOn).toBeNull();
   });
 
   it('asks the service once for a page that asks often', async () => {
@@ -425,7 +444,7 @@ describe('opening a linked hub\'s address', () => {
 
   it.each(['subscribe', 'chooseAddress'] as const)('is refused while the website still wants something (%s)', async (next) => {
     const { controller, state, world } = await linkedRig();
-    state.standing = { ok: true, subscribed: next !== 'subscribe', address: null, next, setUp: false, website: null };
+    state.standing = { ok: true, subscribed: next !== 'subscribe', address: null, next, setUp: false, website: null, helper: null };
     expect(await controller.turnOn()).toEqual({ ok: false, refusal: 'notReady' });
     expect(world.did).toEqual([]);
   });
@@ -565,7 +584,7 @@ describe('opening a linked hub\'s address', () => {
     const { controller, state, world, pass } = await linkedRig();
     await controller.turnOn();
     await until(async () => await stateOf(controller) === 'on');
-    state.standing = { ok: true, subscribed: false, address: 'https://smith.example', next: 'subscribe', setUp: false, website: null };
+    state.standing = { ok: true, subscribed: false, address: 'https://smith.example', next: 'subscribe', setUp: false, website: null, helper: null };
     await pass(11);
     expect((await controller.facts()).linked).toMatchObject({ step: 'subscribe', access: { state: 'off', stopped: 'subscription' } });
     expect(world.process.running).toBe(false);

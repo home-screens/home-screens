@@ -2751,6 +2751,7 @@
       "homeOnly": "Linking can only be started at home, on your own Wi-Fi.",
       "actions": {
         "openSecurity": "Open Security",
+        "openUpdates": "Update Home Screens",
         "newCode": "Make a new code",
         "tryAgain": "Try again"
       },
@@ -2758,7 +2759,7 @@
         "off": {
           "title": "Remote access is off",
           "body": "The editor and the family remote open only on your home Wi-Fi.",
-          "paused": "Your address is closed until you turn it back on. It is still yours."
+          "paused": "Your address is closed until you turn remote access back on. It is still yours."
         },
         "blocked": {
           "title": "Remote access can't be set up yet",
@@ -2850,6 +2851,11 @@
           "title": "Can't reach the remote access service",
           "body": "Home Screens could not reach the remote access service just now. Everything at home keeps working. This is nearly always the home internet: see whether other things in the house are online."
         },
+        "helperTooOld": {
+          "title": "Update Home Screens to keep remote access",
+          "body": "Remote access needs a newer Home Screens than this one. Yours keeps working until {day}, then your address stops opening. Updating takes a few minutes.",
+          "bodyElsewhere": "Remote access needs a newer Home Screens than this one. Yours keeps working until {day}, then your address stops opening. Get the newest Home Screens on the computer that runs it, the same way it was installed."
+        },
         "notConnected": {
           "title": "Your address is not connected right now",
           "body": "Home Screens tries again every few seconds and your address comes back by itself, with nothing to do here. Everything at home keeps working. This is nearly always the home internet: see whether other things in the house are online."
@@ -2859,7 +2865,7 @@
           "body": "The wrong password was typed {tries} times from outside in {minutes} minutes, so Home Screens has stopped taking passwords from outside until {time}. None of them got in. At home nothing changes: signing in works as usual, and anybody already signed in, at home or away, stays signed in. If you think someone is guessing, a longer password is the best answer."
         },
         "failed-unreachable": {
-          "title": "Couldn't ask the remote access service",
+          "title": "Couldn't reach the remote access service",
           "body": "Home Screens could not reach it to get your address ready. Check that Home Screens is online, then try again."
         },
         "failed-tooMany": {
@@ -2903,7 +2909,7 @@
           "body": "That switch is off again now, so you can turn remote access back on below. Your address and your link were kept."
         },
         "stopped-subscription": {
-          "title": "Remote access stopped with your subscription",
+          "title": "Remote access stopped when your subscription ended",
           "body": "You have renewed, so Home Screens is opening your address again by itself. It takes about a minute, and your address is the same as before. If it is still closed after that, turn remote access back on below.",
           "unknown": "Home Screens can't reach the remote access service right now, so it doesn't know whether your subscription is running again. It checks again by itself."
         },
@@ -3048,7 +3054,7 @@
       },
       "switch": {
         "label": "Remote access",
-        "on": "Turn it off to close your address for a while, for a holiday at home or while you look into something. Your address is kept and nothing at home changes.",
+        "on": "Turn it off to close your address for a while, when nobody needs it or while you look into something. Your address is kept and nothing at home changes.",
         "off": "{address} opens again a few seconds after you turn this on. Turning it off does not stop your subscription.",
         "blocked": "This switch works again once the thing above is sorted out."
       }

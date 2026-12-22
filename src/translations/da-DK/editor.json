@@ -2747,10 +2747,11 @@
     "remoteAccessPage": {
       "description": "Åbn editoren og familiefjernbetjeningen, når I ikke er hjemme.",
       "loadFailed": "Kunne ikke tjekke fjernadgang. Genindlæs siden for at prøve igen.",
-      "needsAttention": "Fjernadgang skal lige ses efter",
-      "homeOnly": "At knytte Home Screens til en konto kan kun startes derhjemme, på jeres eget Wi-Fi.",
+      "needsAttention": "Fjernadgang skal tjekkes",
+      "homeOnly": "Tilknytningen til jeres konto kan kun startes derhjemme, på jeres eget Wi-Fi.",
       "actions": {
         "openSecurity": "Åbn Sikkerhed",
+        "openUpdates": "Opdater Home Screens",
         "newCode": "Lav en ny kode",
         "tryAgain": "Prøv igen"
       },
@@ -2758,7 +2759,7 @@
         "off": {
           "title": "Fjernadgang er slået fra",
           "body": "Editoren og familiefjernbetjeningen kan kun åbnes på jeres Wi-Fi derhjemme.",
-          "paused": "Jeres adresse er lukket, indtil I slår den til igen. Den er stadig jeres."
+          "paused": "Jeres adresse er lukket, indtil I slår fjernadgang til igen. Adressen er stadig jeres."
         },
         "blocked": {
           "title": "Fjernadgang kan ikke sættes op endnu",
@@ -2816,11 +2817,11 @@
       "notices": {
         "noPassword": {
           "title": "Vælg en adgangskode først",
-          "body": "Uden for hjemmet er adgangskoden den eneste lås på døren. Uden den kunne enhver, der fandt jeres adresse, åbne editoren. Den skal være på mindst {min} tegn."
+          "body": "Udefra er adgangskoden den eneste lås på døren. Uden adgangskode kunne enhver, der fandt jeres adresse, åbne editoren. Den skal være på mindst {min} tegn."
         },
         "shortPassword": {
           "title": "Vælg en længere adgangskode",
-          "body": "Uden for hjemmet er adgangskoden den eneste lås på døren, så den skal være på mindst {min} tegn. Tre eller fire ord efter hinanden fungerer godt og er nemme at huske. Jeres adgangskode bliver ved med at virke derhjemme, indtil I skifter den."
+          "body": "Udefra er adgangskoden den eneste lås på døren, så den skal være på mindst {min} tegn. Tre eller fire ord efter hinanden fungerer godt og er nemme at huske. Jeres adgangskode bliver ved med at virke derhjemme, indtil I skifter den."
         },
         "commonPassword": {
           "title": "Vælg en adgangskode, der kun er jeres",
@@ -2848,7 +2849,12 @@
         },
         "serviceUnreachable": {
           "title": "Kan ikke få fat i fjernadgangstjenesten",
-          "body": "Home Screens kunne ikke få fat i fjernadgangstjenesten lige nu. Alt derhjemme virker stadig. Det er næsten altid internettet derhjemme: se, om andre ting i huset er online."
+          "body": "Home Screens kan ikke få fat i fjernadgangstjenesten lige nu. Alt derhjemme virker stadig. Det er næsten altid internettet derhjemme: se, om andre ting i huset er online."
+        },
+        "helperTooOld": {
+          "title": "Opdater Home Screens for at beholde fjernadgang",
+          "body": "Fjernadgang kræver en nyere Home Screens end denne. Jeres virker indtil {day}, derefter kan jeres adresse ikke længere åbnes. Det tager nogle få minutter at opdatere.",
+          "bodyElsewhere": "Fjernadgang kræver en nyere Home Screens end denne. Jeres virker indtil {day}, derefter kan jeres adresse ikke længere åbnes. Hent den nyeste Home Screens på den computer, den kører på, på samme måde som den blev installeret."
         },
         "notConnected": {
           "title": "Jeres adresse har ikke forbindelse lige nu",
@@ -2859,7 +2865,7 @@
           "body": "Der blev skrevet en forkert adgangskode {tries} gange udefra på {minutes} minutter, så Home Screens tager ikke imod adgangskoder udefra før kl. {time}. Ingen af dem kom ind. Derhjemme ændrer intet sig: I logger ind som normalt, og alle, der allerede er logget ind, hjemme eller ude, bliver ved med at være det. Tror I, at nogen gætter, er en længere adgangskode det bedste svar."
         },
         "failed-unreachable": {
-          "title": "Kunne ikke spørge fjernadgangstjenesten",
+          "title": "Kunne ikke få fat i fjernadgangstjenesten",
           "body": "Home Screens kunne ikke få fat i den for at gøre jeres adresse klar. Tjek, at Home Screens er online, og prøv så igen."
         },
         "failed-tooMany": {
@@ -2871,12 +2877,12 @@
           "body": "Overførslen stoppede undervejs. Tjek, at Home Screens er online, og prøv så igen."
         },
         "failed-notReal": {
-          "title": "Hjælperen, der kom frem, er ikke den ægte",
+          "title": "Den hjælper, der blev hentet, er ikke den ægte",
           "body": "Home Screens smed den væk uden at starte den. Prøv igen. Hvis det bliver ved, så lad fjernadgang være slået fra, og giv os besked."
         },
         "failed-storage": {
           "title": "Kunne ikke gemme fjernadgangshjælperen",
-          "body": "Home Screens kunne ikke gemme en fil, den skal bruge, nok fordi lageret er fyldt. Ryd lidt plads, og prøv så igen."
+          "body": "Home Screens kunne ikke gemme en fil, den skal bruge, sandsynligvis fordi lagerpladsen er brugt op. Ryd lidt plads, og prøv så igen."
         },
         "failed-doorTaken": {
           "title": "Et andet program står i vejen",
@@ -2903,7 +2909,7 @@
           "body": "Den kontakt er slået fra igen nu, så I kan slå fjernadgang til igen herunder. Jeres adresse og tilknytning blev bevaret."
         },
         "stopped-subscription": {
-          "title": "Fjernadgang stoppede sammen med abonnementet",
+          "title": "Fjernadgang stoppede, da abonnementet udløb",
           "body": "I har fornyet, så Home Screens åbner selv jeres adresse igen. Det tager cirka et minut, og jeres adresse er den samme som før. Hvis den stadig er lukket bagefter, kan I slå fjernadgang til igen herunder.",
           "unknown": "Home Screens kan ikke nå fjernadgangstjenesten lige nu og ved derfor ikke, om jeres abonnement kører igen. Den tjekker selv igen."
         },
@@ -2979,7 +2985,7 @@
       },
       "remove": {
         "title": "Stop og fjern",
-        "body": "Tager fjernadgang af denne Home Screens.",
+        "body": "Fjerner fjernadgang fra denne Home Screens.",
         "button": "Stop og fjern…",
         "removing": "Fjerner…",
         "confirmTitle": "Vil I fjerne fjernadgang fra denne Home Screens?",
@@ -2988,7 +2994,7 @@
           "fetched": "Det lukker jeres adresse, fjerner fjernadgangshjælperen og fjerner denne Home Screens fra jeres konto.",
           "provided": "Det lukker jeres adresse, stopper fjernadgangshjælperen og fjerner denne Home Screens fra jeres konto."
         },
-        "keeps": "Jeres konto, abonnement og adresse bliver ikke rørt, så I kan knytte den til igen her eller på en ny Home Screens.",
+        "keeps": "Jeres konto, abonnement og adresse bliver ikke rørt, så I kan knytte kontoen til igen, her eller på en ny Home Screens.",
         "confirmDoes": {
           "fetched": "Jeres adresse lukker med det samme, fjernadgangshjælperen bliver fjernet, og denne Home Screens bliver fjernet fra jeres konto.",
           "provided": "Jeres adresse lukker med det samme, fjernadgangshjælperen bliver stoppet, og denne Home Screens bliver fjernet fra jeres konto."
@@ -2998,7 +3004,7 @@
       "steps": {
         "title": "Opsætning",
         "setUp": {
-          "name": "Gør jeres adresse klar",
+          "name": "Jeres adresse gøres klar",
           "done": "Jeres adresse er klar"
         },
         "fetch": {
@@ -3048,7 +3054,7 @@
       },
       "switch": {
         "label": "Fjernadgang",
-        "on": "Slå den fra for at lukke jeres adresse et stykke tid, til en ferie derhjemme eller mens I undersøger noget. Jeres adresse bliver bevaret, og intet derhjemme ændres.",
+        "on": "Slå den fra for at lukke jeres adresse et stykke tid, når ingen har brug for den, eller mens I undersøger noget. Jeres adresse bliver bevaret, og intet derhjemme ændres.",
         "off": "{address} åbner igen få sekunder efter, at I slår dette til. Abonnementet stopper ikke, når I slår det fra.",
         "blocked": "Kontakten virker igen, når problemet ovenfor er løst."
       }

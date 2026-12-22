@@ -128,7 +128,7 @@ describe('a linked hub', () => {
   it('asks where it stands with its key as the bearer', async () => {
     const { service, fetchImpl } = serviceAnswering(() => json(STANDING));
     expect(await service.hubStanding(HUB_KEY)).toEqual({
-      ok: true, subscribed: true, address: 'https://smith.example', next: 'setUp', setUp: false, website: 'https://account.example',
+      ok: true, subscribed: true, address: 'https://smith.example', next: 'setUp', setUp: false, website: 'https://account.example', helper: null,
     });
     expect(fetchImpl).toHaveBeenCalledWith('https://api.example/v1/hub', {
       method: 'GET',
@@ -141,6 +141,23 @@ describe('a linked hub', () => {
     expect(await service.hubStanding(HUB_KEY)).toMatchObject({ address: 'http://192.168.1.1' });
     const setUp = serviceAnswering(() => json({ name: 'smith', address: 'https://smith.example/api/system/reboot?now=1', connector: { kind: 'cloudflared', token: `eyJ${'s'.repeat(60)}` } }));
     expect(await setUp.service.setUp(HUB_KEY)).toMatchObject({ ok: true, address: 'https://smith.example' });
+  });
+
+  it('reads the oldest helper that keeps working and the day older ones stop, and nothing that is not both', async () => {
+    const standingWith = async (helper: unknown) => {
+      const { service } = serviceAnswering(() => json({ ...STANDING, helper }));
+      const answer = await service.hubStanding(HUB_KEY);
+      return answer.ok ? answer.helper : 'failed';
+    };
+    expect(await standingWith({ oldest: '2027.1.0', until: '2027-02-02' })).toEqual({ oldest: '2027.1.0', until: '2027-02-02' });
+    expect(await standingWith(undefined)).toBeNull();
+    expect(await standingWith(null)).toBeNull();
+    expect(await standingWith('2027.1.0')).toBeNull();
+    expect(await standingWith({ oldest: '2027.1.0' })).toBeNull();
+    expect(await standingWith({ oldest: 'newest', until: '2027-02-02' })).toBeNull();
+    expect(await standingWith({ oldest: '2027.1.0', until: 'soon' })).toBeNull();
+    expect(await standingWith({ oldest: '2027.1.0', until: '2027-13-45' })).toBeNull();
+    expect(await standingWith({ oldest: '2027.1.0', until: '<b>2027-02-02</b>' })).toBeNull();
   });
 
   it('reads no address and no website when those are not addresses', async () => {
