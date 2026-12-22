@@ -43,12 +43,15 @@ function BarRow({ label, value, max, accentColor, fontSize }: BarRowProps) {
           backgroundColor: withAlpha(accentColor, 0.1),
         }}
       >
+        {/* A full-length bar slid out from under the left edge. Moving it
+            needs no layout and no repaint, where growing its width needed both
+            on every frame of the day. */}
         <div
-          className="absolute inset-y-0 left-0 rounded-full"
+          className="absolute inset-0 rounded-full"
           style={{
-            width: `${progress * 100}%`,
+            transform: `translateX(${(progress - 1) * 100}%)`,
             backgroundColor: accentColor,
-            transition: 'width 1s linear',
+            transition: 'transform 1s linear',
           }}
         />
       </div>

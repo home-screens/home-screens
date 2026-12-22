@@ -22,6 +22,7 @@ vi.mock('@/lib/plugin-secrets', () => ({
 }));
 
 vi.mock('@/lib/auth', () => ({
+  hasEditorSession: vi.fn().mockResolvedValue(true),
   requireDisplayAuth: vi.fn(),
   requireSession: vi.fn(),
   isAuthEnabled: vi.fn().mockResolvedValue(false),

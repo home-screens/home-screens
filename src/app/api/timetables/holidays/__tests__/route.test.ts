@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { NextRequest } from 'next/server';
 
 vi.mock('@/lib/auth', () => ({
+  hasEditorSession: vi.fn().mockResolvedValue(true),
   requireSession: vi.fn(async () => {}),
   requireDisplayAuth: vi.fn(async () => {}),
 }));

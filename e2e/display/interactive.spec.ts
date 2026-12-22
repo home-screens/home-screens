@@ -2,7 +2,7 @@ import type { APIRequestContext, Page } from '@playwright/test';
 import { test, expect } from '../fixtures';
 import { localDate } from '../helpers/dates';
 import { baseConfig, makeScreen, textModule } from '../helpers/config-fixtures';
-import { drainCommands, renderOnDisplay } from '../helpers/display';
+import { drainCommands, renderOnDisplay, waitForWallListening } from '../helpers/display';
 import { buildModuleInstance, matrixSettings } from '../helpers/module-fixtures';
 import { seedHouseholdChores, seedMeals, seedTodos, E2E_TODO_LIST_ID, seedRewards } from '../helpers/api';
 import { stubModuleData } from '../helpers/stubs';
@@ -83,9 +83,7 @@ test.describe('real touch input', () => {
 
     const row = display.module('todo').getByRole('button', { name: /ACTIVE ITEM/ });
     await expect(row).toHaveAttribute('aria-pressed', 'false');
-    // The touch-action root style lands in ScreenRotator's mount effect; a
-    // touch dispatched before it commits would race the gesture recognizer.
-    await page.waitForFunction(() => document.body.style.touchAction === 'pan-y');
+    await waitForWallListening(page);
 
     const box = await row.boundingBox();
     if (!box) throw new Error('the todo row has no bounding box');

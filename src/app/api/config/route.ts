@@ -2,7 +2,7 @@ import { NextResponse } from 'next/server';
 import type { NextRequest } from 'next/server';
 import { readConfig, updateConfigAtomic, configRevision } from '@/lib/config';
 import { readConfigCached } from '@/lib/config-cache';
-import { CONFIG_REVISION_HEADER } from '@/lib/config-revision';
+import { CONFIG_REVISION_HEADER, wallCopyRevision } from '@/lib/config-revision';
 import { HUB_TIMEZONE_HEADER } from '@/lib/timezone';
 import { HOST_CAPABILITIES_HEADER, getHostCapabilities } from '@/lib/host-capabilities';
 import { REMOTE_ACCESS_HEADER, remoteAccessOffered } from '@/lib/remote-access-offer';
@@ -13,10 +13,11 @@ import { readTransactionFile, withDataTransaction } from '@/lib/data-transaction
 import { settleFamilyMigration } from '@/lib/family-data';
 import { withFamilyData, validateMemberReferences } from '@/lib/family-api';
 import { getAllScreens } from '@/lib/display-filter';
-import { answersFor, wallBody, wallEtag } from '@/lib/wall-config';
+import { answersFor, configForWall, wallBody, wallEtag } from '@/lib/wall-config';
 import { putHubPanelOnScreen } from '@/lib/hub-panel-sync';
 import { currentConfigSavedAt, keepWhatTheEditorReplaced } from '@/lib/earlier-saves';
 import { withAuth, withDisplayAuth, parseJsonBody } from '@/lib/api-utils';
+import { hasEditorSession } from '@/lib/auth';
 import { maybeSendBeacon } from '@/lib/telemetry';
 import { validateConfigForWrite } from '@/lib/config-validation';
 import { repairConfigShape } from '@/lib/config-repair';
@@ -62,6 +63,15 @@ export const GET = withDisplayAuth(async (request: NextRequest) => {
   });
   // Start detached telemetry only after leaving the family transaction.
   maybeSendBeacon(config).catch(() => {});
+
+  // The display key, a wall or an allowed network asking for the whole
+  // document: an automation looking up a module's id. It gets every screen
+  // but no private calendar address, under a revision no save can match.
+  if (!displayId && !(await hasEditorSession(request))) {
+    return NextResponse.json(configForWall(config), {
+      headers: { ...withRevision(config), [CONFIG_REVISION_HEADER]: wallCopyRevision(configRevision(config)) },
+    });
+  }
 
   // The revision is always the WHOLE document's hash, filtered response or
   // not: it is the editor's compare-and-swap token, and a hash over a scoped

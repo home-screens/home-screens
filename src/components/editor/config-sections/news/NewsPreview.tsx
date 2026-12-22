@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import Button from '@/components/ui/Button';
 import { editorFetch, isSessionExpired } from '@/lib/editor-fetch';
+import { EDITOR_PAGE_HEADER } from '@/lib/editor-page-header';
 import { newsEditorUrl } from '@/lib/fetch-keys';
 import { mergeFeeds } from '@/lib/news/merge';
 import type { NewsDisplayItem, NewsResponse } from '@/lib/news/types';
@@ -52,7 +53,7 @@ export function NewsPreview({ config }: NewsPreviewProps) {
     }
     setState({ status: 'loading' });
     try {
-      const res = await editorFetch(url);
+      const res = await editorFetch(url, { headers: { [EDITOR_PAGE_HEADER]: '1' } });
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       const data = (await res.json()) as NewsResponse;
       if (seq !== requestSeq.current) return;

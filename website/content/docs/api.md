@@ -586,6 +586,8 @@ The `date` field must be a real `YYYY-MM-DD` calendar date within the last 90 da
 
 `direction` is optional. Omitted, the call is the flip described above. Set to `"complete"` or `"uncomplete"`, the call only ever moves the chore in that direction and is a no-op when it's already there, so a repeated "mark it done" (a voice assistant, a retried request) can never accidentally un-complete a chore and take the points back. Any other value is rejected with `400`.
 
+Only a chore the household has can be ticked; any other `choreId` returns `404`. A tick already saved for a chore that was removed since can still be taken off.
+
 **Response:**
 ```json
 {

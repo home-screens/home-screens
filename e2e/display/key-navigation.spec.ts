@@ -1,7 +1,7 @@
-import type { Page } from '@playwright/test';
+import type { APIRequestContext, Page } from '@playwright/test';
 import { test, expect } from '../fixtures';
 import { baseConfig, makeScreen, textModule } from '../helpers/config-fixtures';
-import { renderOnDisplay } from '../helpers/display';
+import { renderOnDisplay, waitForWallListening } from '../helpers/display';
 import { SETTLE_MS } from '../helpers/timing';
 
 /**
@@ -32,6 +32,16 @@ function frozenConfig() {
 }
 
 /**
+ * The wall on screen A, listening. Screen A shows before the wall's key
+ * listener is attached, and a key pressed in between is lost.
+ */
+async function openOnA(page: Page, request: APIRequestContext) {
+  await renderOnDisplay(page, request, frozenConfig());
+  await expect(page.getByText(A, { exact: true })).toBeVisible();
+  await waitForWallListening(page);
+}
+
+/**
  * The black layer's target opacity: 0 at full brightness, 1 asleep. Read from
  * the inline style, not the computed one, which is mid-way through the
  * layer's one-second fade.
@@ -44,8 +54,7 @@ async function darkness(page: Page): Promise<number> {
 }
 
 test('the right arrow and Page Down go to the next screen', async ({ page, request }) => {
-  await renderOnDisplay(page, request, frozenConfig());
-  await expect(page.getByText(A, { exact: true })).toBeVisible();
+  await openOnA(page, request);
 
   await page.keyboard.press('ArrowRight');
   await expect(page.getByText(B, { exact: true })).toBeVisible();
@@ -54,8 +63,7 @@ test('the right arrow and Page Down go to the next screen', async ({ page, reque
 });
 
 test('the left arrow and Page Up go to the previous screen, wrapping to the last', async ({ page, request }) => {
-  await renderOnDisplay(page, request, frozenConfig());
-  await expect(page.getByText(A, { exact: true })).toBeVisible();
+  await openOnA(page, request);
 
   await page.keyboard.press('ArrowLeft');
   await expect(page.getByText(C, { exact: true })).toBeVisible();
@@ -64,8 +72,7 @@ test('the left arrow and Page Up go to the previous screen, wrapping to the last
 });
 
 test('a held arrow changes the screen once', async ({ page, request }) => {
-  await renderOnDisplay(page, request, frozenConfig());
-  await expect(page.getByText(A, { exact: true })).toBeVisible();
+  await openOnA(page, request);
 
   // A second down() without an up() is what a held key sends: a repeat.
   await page.keyboard.down('ArrowRight');
@@ -79,8 +86,7 @@ test('a held arrow changes the screen once', async ({ page, request }) => {
 });
 
 test('up and down change the brightness a step at a time and never black the wall out', async ({ page, request }) => {
-  await renderOnDisplay(page, request, frozenConfig());
-  await expect(page.getByText(A, { exact: true })).toBeVisible();
+  await openOnA(page, request);
 
   await page.keyboard.press('ArrowDown');
   await expect.poll(() => darkness(page)).toBeCloseTo(0.1);
@@ -97,8 +103,7 @@ test('up and down change the brightness a step at a time and never black the wal
 });
 
 test('S sleeps, and the key that wakes the wall only wakes it', async ({ page, request }) => {
-  await renderOnDisplay(page, request, frozenConfig());
-  await expect(page.getByText(A, { exact: true })).toBeVisible();
+  await openOnA(page, request);
 
   await page.keyboard.press('s');
   await expect.poll(() => darkness(page)).toBe(1);
@@ -119,8 +124,7 @@ test('S sleeps, and the key that wakes the wall only wakes it', async ({ page, r
 });
 
 test('a key pressed with Alt is left to the browser', async ({ page, request }) => {
-  await renderOnDisplay(page, request, frozenConfig());
-  await expect(page.getByText(A, { exact: true })).toBeVisible();
+  await openOnA(page, request);
 
   await page.keyboard.press('Alt+ArrowRight');
   await page.waitForTimeout(SETTLE_MS);

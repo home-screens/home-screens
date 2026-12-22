@@ -74,23 +74,23 @@ async function stubCalendarWindow(page: Page): Promise<string[]> {
   return asked;
 }
 
-async function show(page: Page, request: APIRequestContext, config: Record<string, unknown>) {
+async function show(page: Page, request: APIRequestContext, config: Record<string, unknown>, extraSettings: Record<string, unknown> = {}) {
   const mod = buildModuleInstance('fullscreen-calendar', config);
   mod.id = 'fsc';
   mod.size = { w: 1080, h: 1920 };
   mod.position = { x: 0, y: 0 };
-  const settings = matrixSettings();
+  const settings = { ...matrixSettings(), ...extraSettings };
   settings.calendar = { ...(settings.calendar as Record<string, unknown>), daysAhead: DAYS_AHEAD };
   await putConfig(request, baseConfig({ screens: [makeScreen('s1', 'S1', [mod])], settings }));
   await page.goto('/display');
   await expect(page.locator('[data-module-id="fsc"] .fsc-header-title')).toBeVisible();
 }
 
-async function weekList(page: Page, request: APIRequestContext, config: Record<string, unknown> = {}, time = NOW) {
+async function weekList(page: Page, request: APIRequestContext, config: Record<string, unknown> = {}, time = NOW, settings: Record<string, unknown> = {}) {
   await page.clock.install({ time });
   await stubModuleData(page);
   const asked = await stubCalendarWindow(page);
-  await show(page, request, { view: 'week-list', eventTapDetails: true, ...config });
+  await show(page, request, { view: 'week-list', eventTapDetails: true, ...config }, settings);
   return asked;
 }
 
@@ -241,6 +241,34 @@ test.describe('Full-screen calendar look-ahead', () => {
     await expect(title).toHaveText('December 6 – 12, 2026');
     await expect(title).toHaveCSS('font-size', '37.8px');
   });
+
+  /* The week that turns the year moved the arrows under the finger on Linux, and in a long language or at a big text size pushed the weather off the wall. */
+  for (const { name, config, locale, cut } of [
+    { name: 'at the usual text size', config: {}, locale: 'en-US', cut: false },
+    { name: 'in Portuguese', config: {}, locale: 'pt-BR', cut: null },
+    { name: 'at the biggest text size', config: { typographySize: '3x-large' }, locale: 'en-US', cut: true },
+  ]) {
+    test(`stepping into the week that turns the year keeps the arrows put and the weather on the wall ${name}`, async ({ page, request }) => {
+      // Wednesday December 9, 2026: three weeks on is the week that crosses the year.
+      await weekList(page, request, config, new Date(2026, 11, 9, 9, 41), { locale });
+      await expect(page.locator('.fsc-weather-pill')).toBeVisible();
+      const forward = page.getByTestId('look-ahead-forward');
+      const back = page.getByTestId('look-ahead-back');
+      const [forwardBox, backBox] = await Promise.all([forward.boundingBox(), back.boundingBox()]);
+      if (!forwardBox || !backBox) throw new Error('the arrows have no boxes');
+      for (let step = 1; step <= 3; step++) {
+        await page.mouse.click(forwardBox.x + forwardBox.width / 2, forwardBox.y + forwardBox.height / 2);
+        await expect(page.getByTestId('look-ahead-bar')).toHaveAttribute('data-offset', String(step));
+        expect(await forward.boundingBox()).toEqual(forwardBox);
+        expect(await back.boundingBox()).toEqual(backBox);
+      }
+      const [header, weather] = await Promise.all([page.locator('.fsc-header').boundingBox(), page.locator('.fsc-weather-pill').boundingBox()]);
+      if (!header || !weather) throw new Error('the header has no boxes');
+      expect(weather.x + weather.width).toBeLessThanOrEqual(header.x + header.width);
+      // Only a title too wide at its smallest is cut short.
+      if (cut !== null) await expect(page.locator('.fsc-header-title')).toHaveCSS('text-overflow', cut ? 'ellipsis' : 'clip');
+    });
+  }
 
   test('with taps off the header has no arrows and keeps its height', async ({ page, request }) => {
     // At the Medium text size the bar is 54 px with or without the arrows.

@@ -1,13 +1,26 @@
 import { NextResponse } from 'next/server';
 import type { NextRequest } from 'next/server';
 import { installPlugin, uninstallPlugin, setPluginEnabled, clearPreviousVersion, fetchRegistry, forgetAwaitingPlugin, MAX_PLUGIN_TARBALL_BYTES } from '@/lib/plugins';
-import { fetchWithTimeout, withAuth, parseJsonBody } from '@/lib/api-utils';
+import { withAuth, parseJsonBody } from '@/lib/api-utils';
 import { isVersionCompatible } from '@/lib/plugin-versions';
 import { getPackageVersion } from '@/lib/version';
 import { audit } from '@/lib/audit';
-import { readBoundedBody } from '@/lib/guarded-fetch';
+import { fetchWithAllowedRedirects, type FetchRedirectFailure } from '@/lib/guarded-fetch';
 
 export const dynamic = 'force-dynamic';
+
+/** Why the hub could not fetch a listed plugin, for the details under the message. */
+function downloadProblem(url: string, reason: FetchRedirectFailure): string {
+  switch (reason) {
+    case 'too-large': return `${url} is too big to be a plugin`;
+    case 'blocked':
+    case 'not-allowed': return `${url} leads to an address the hub does not fetch from`;
+    case 'too-many-redirects':
+    case 'invalid-url': return `${url} does not lead to a file`;
+    case 'timeout': return `${url} took too long to answer`;
+    default: return `Could not reach ${url}`;
+  }
+}
 
 /** Install a plugin from the registry */
 export const POST = withAuth(async (request: NextRequest) => {
@@ -39,41 +52,23 @@ export const POST = withAuth(async (request: NextRequest) => {
     );
   }
 
-  // Download the tarball
-  let res: Response;
-  try {
-    res = await fetchWithTimeout(versionEntry.downloadUrl, { timeout: 60_000 });
-  } catch (err) {
-    const detail = err instanceof Error ? err.message : 'network error';
-    return NextResponse.json(
-      { error: 'Failed to download plugin', code: 'plugins.downloadFailed', detail: `Could not reach ${versionEntry.downloadUrl}: ${detail}` },
-      { status: 502 },
-    );
+  // The list names the address, so it is fetched the way a pasted link is:
+  // every hop checked (GitHub answers a release with a redirect), nothing on
+  // the home network reachable, and read against a cap.
+  const { downloadUrl } = versionEntry;
+  const download = await fetchWithAllowedRedirects(downloadUrl, {
+    allowHosts: ['*'],
+    maxHops: 5,
+    maxBytes: MAX_PLUGIN_TARBALL_BYTES,
+    timeoutMs: 60_000,
+    // A download that fails for a moment is tried again, as before.
+    retries: 2,
+  });
+  if (!download.ok || download.status < 200 || download.status >= 300) {
+    const detail = download.ok ? `${downloadUrl} returned HTTP ${download.status}` : downloadProblem(downloadUrl, download.reason);
+    return NextResponse.json({ error: 'Failed to download plugin', code: 'plugins.downloadFailed', detail }, { status: 502 });
   }
-  if (!res.ok) {
-    return NextResponse.json(
-      { error: 'Failed to download plugin', code: 'plugins.downloadFailed', detail: `${versionEntry.downloadUrl} returned HTTP ${res.status}` },
-      { status: 502 },
-    );
-  }
-  // Read against a cap, so a wrong or swapped download cannot fill memory.
-  let bytes: Uint8Array<ArrayBuffer> | null;
-  try {
-    bytes = await readBoundedBody(res, MAX_PLUGIN_TARBALL_BYTES);
-  } catch (err) {
-    const detail = err instanceof Error ? err.message : 'network error';
-    return NextResponse.json(
-      { error: 'Failed to download plugin', code: 'plugins.downloadFailed', detail: `Could not reach ${versionEntry.downloadUrl}: ${detail}` },
-      { status: 502 },
-    );
-  }
-  if (!bytes) {
-    return NextResponse.json(
-      { error: 'Failed to download plugin', code: 'plugins.downloadFailed', detail: `${versionEntry.downloadUrl} is too big to be a plugin` },
-      { status: 502 },
-    );
-  }
-  const buffer = Buffer.from(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+  const buffer = Buffer.from(download.body.buffer, download.body.byteOffset, download.body.byteLength);
 
   await installPlugin(entry, version, buffer, versionEntry.sha256);
   audit({ action: 'plugin_install', pluginId, version }, request);

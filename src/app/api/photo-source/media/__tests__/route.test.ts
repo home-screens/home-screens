@@ -1,7 +1,8 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { NextRequest } from 'next/server';
 
 vi.mock('@/lib/auth', () => ({
+  hasEditorSession: vi.fn().mockResolvedValue(true),
   requireSession: vi.fn(),
   requireDisplayAuth: vi.fn(),
   isAuthEnabled: vi.fn().mockResolvedValue(false),
@@ -22,6 +23,10 @@ vi.mock('@/lib/icloud-media', async (importOriginal) => {
   return { ...actual, icloudOldLinkLastAdded: vi.fn() };
 });
 
+vi.mock('@/lib/config-cache', () => ({ readConfigCached: vi.fn() }));
+
+import { hasEditorSession } from '@/lib/auth';
+import { readConfigCached } from '@/lib/config-cache';
 import { listPhotoSource, PhotoSourceError } from '@/lib/photo-sources';
 import { icloudOldLinkLastAdded } from '@/lib/icloud-media';
 import { artCount } from '@/lib/photo-sources/art';
@@ -39,6 +44,25 @@ function req(query: string) {
 beforeEach(() => {
   vi.clearAllMocks();
   mockList.mockResolvedValue([{ url: '/a.jpg', type: 'image' }]);
+});
+
+describe('a OneDrive folder asked for by a wall', () => {
+  beforeEach(() => {
+    vi.mocked(readConfigCached).mockResolvedValue({ screens: [{ background: { kind: 'onedrive', folderId: 'holiday' } }] } as never);
+  });
+  afterEach(() => { vi.mocked(hasEditorSession).mockResolvedValue(true); });
+
+  it('is listed when it is on a screen and refused when it is not', async () => {
+    vi.mocked(hasEditorSession).mockResolvedValue(false);
+    expect((await GET(req('kind=onedrive&folderId=holiday'))).status).toBe(200);
+    expect((await GET(req('kind=onedrive&folderId=documents'))).status).toBe(403);
+    expect(mockList).toHaveBeenCalledTimes(1);
+  });
+
+  it('is listed for someone signed in before it is saved', async () => {
+    vi.mocked(hasEditorSession).mockResolvedValue(true);
+    expect((await GET(req('kind=onedrive&folderId=documents'))).status).toBe(200);
+  });
 });
 
 describe('GET /api/photo-source/media', () => {

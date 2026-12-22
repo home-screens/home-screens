@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { NextRequest, NextResponse } from 'next/server';
-import { errorResponse, publicErrorResponse, createTTLCache, createLastGoodCache, createRateLimiter, getLocationFromConfig, fetchWithTimeout, withAuth, withDisplayAuth, cachedProxyRoute, parseTagParam, parseJsonBody, execErrorMessage, isTransientError, parseRetryAfter, fetchWithRetry } from '@/lib/api-utils';
+import { errorResponse, SetupError, publicErrorResponse, createTTLCache, createLastGoodCache, createRateLimiter, getLocationFromConfig, fetchWithTimeout, withAuth, withDisplayAuth, cachedProxyRoute, parseTagParam, parseJsonBody, execErrorMessage, isTransientError, parseRetryAfter, fetchWithRetry } from '@/lib/api-utils';
 import { silenceConsole } from '@/test-utils';
 import { DataTransactionError, FamilyError, FamilyMergeError } from '../family-errors';
 import { RefusalError } from '../refusal';
@@ -10,6 +10,7 @@ vi.mock('@/lib/config', () => ({
 }));
 
 vi.mock('@/lib/auth', () => ({
+  hasEditorSession: vi.fn().mockResolvedValue(true),
   requireSession: vi.fn(),
   requireDisplayAuth: vi.fn(),
 }));
@@ -17,7 +18,7 @@ vi.mock('@/lib/auth', () => ({
 import { readConfig } from '@/lib/config';
 const mockReadConfig = vi.mocked(readConfig);
 
-import { requireSession, requireDisplayAuth } from '@/lib/auth';
+import { requireSession, requireDisplayAuth, hasEditorSession } from '@/lib/auth';
 const mockRequireSession = vi.mocked(requireSession);
 const mockRequireDisplayAuth = vi.mocked(requireDisplayAuth);
 
@@ -1200,6 +1201,25 @@ describe('withDisplayAuth', () => {
 
     expect(response.status).toBe(401);
     expect(handler).not.toHaveBeenCalled();
+  });
+
+  it('tells a wall that something broke, but not the detail, and still names a missing setup', async () => {
+    mockRequireDisplayAuth.mockResolvedValue(undefined as never);
+    vi.mocked(hasEditorSession).mockResolvedValue(false);
+    try {
+      const failing = (error: Error) => withDisplayAuth(async () => { throw error; }, 'Something broke')(new NextRequest('http://localhost/api/test'));
+      const broke = await failing(new Error("ENOENT: open '/home/hs/data/chores.json'"));
+      expect(broke.status).toBe(500);
+      expect(await broke.json()).toEqual({ error: 'Something broke' });
+
+      const setup = new SetupError('Add a key first', 'key', 'Todoist');
+      const answer = await failing(setup);
+      const whole = errorResponse(setup, 'Something broke');
+      expect(answer.status).toBe(whole.status);
+      expect(await answer.json()).toEqual(await whole.json());
+    } finally {
+      vi.mocked(hasEditorSession).mockResolvedValue(true);
+    }
   });
 
   it('returns error response for non-Response errors', async () => {

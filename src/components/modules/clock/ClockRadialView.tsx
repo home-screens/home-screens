@@ -43,9 +43,11 @@ interface ArcProps {
   color: string;
   trackColor: string;
   size: number;
+  /** Jump to each new place. For the seconds ring, which would otherwise never stop redrawing. */
+  steps?: boolean;
 }
 
-function Arc({ radius, strokeWidth, progress, color, trackColor, size }: ArcProps) {
+function Arc({ radius, strokeWidth, progress, color, trackColor, size, steps }: ArcProps) {
   const circumference = 2 * Math.PI * radius;
   const offset = circumference * (1 - progress);
   const center = size / 2;
@@ -71,7 +73,7 @@ function Arc({ radius, strokeWidth, progress, color, trackColor, size }: ArcProp
         strokeDasharray={circumference}
         strokeDashoffset={offset}
         transform={`rotate(-90 ${center} ${center})`}
-        style={{ transition: 'stroke-dashoffset 0.8s ease' }}
+        style={steps ? undefined : { transition: 'stroke-dashoffset 0.8s ease' }}
       />
     </>
   );
@@ -143,6 +145,7 @@ export default function ClockRadialView({ config, format24h, time, scaledFontSiz
               radius={innerRadius}
               strokeWidth={innerStroke}
               progress={secondsProgress}
+              steps
               color={innerColor}
               trackColor={trackColor}
               size={svgSize}

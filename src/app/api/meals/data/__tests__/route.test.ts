@@ -5,6 +5,7 @@ import path from 'path';
 import { getLatestSchemaVersion } from '@/lib/migrations';
 
 vi.mock('@/lib/auth', () => ({
+  hasEditorSession: vi.fn().mockResolvedValue(true),
   requireSession: vi.fn(),
   requireDisplayAuth: vi.fn(),
   isAuthEnabled: vi.fn().mockResolvedValue(false),

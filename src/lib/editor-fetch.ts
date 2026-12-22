@@ -1,3 +1,4 @@
+import { isWallCopy } from './config-revision';
 import { publicFetch, type PublicFetchInit } from './hub-request';
 
 const SESSION_EXPIRED_MESSAGE = 'Session expired';
@@ -24,6 +25,10 @@ export type EditorFetchInit = PublicFetchInit;
 export async function editorFetch(url: string, options?: EditorFetchInit): Promise<Response> {
   const res = await publicFetch(url, options);
   if (res.status === 401) throw sessionExpired();
+  // The sign-in ran out in a browser that is also let in as a wall, so the
+  // hub answered with a wall's copy. Working on it would lose the calendar
+  // addresses that copy leaves out.
+  if (isWallCopy(res)) throw sessionExpired();
   return res;
 }
 

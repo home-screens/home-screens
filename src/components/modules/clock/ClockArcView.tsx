@@ -132,16 +132,7 @@ export default function ClockArcView({ config, format24h, now, time, scaledFontS
             r={sunRadius}
             fill={sunColor}
             opacity={isDaytime ? 1 : 0.35}
-          >
-            {isDaytime && (
-              <animate
-                attributeName="r"
-                values={`${sunRadius};${sunRadius * 1.15};${sunRadius}`}
-                dur="3s"
-                repeatCount="indefinite"
-              />
-            )}
-          </circle>
+          />
 
           {/* Labels */}
           <text

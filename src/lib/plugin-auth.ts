@@ -23,13 +23,15 @@ import { createJsonStore } from '@/lib/json-store';
 import { sanitizePluginId, getPluginManifest } from '@/lib/plugin-utils';
 import { getPluginSecret } from '@/lib/plugin-secrets';
 import { readAuthState } from '@/lib/auth';
-import { postOAuthForm, postTokenRequest, requestDeviceCodeGrant } from '@/lib/oauth-form-post';
+import { postTokenRequest } from '@/lib/oauth-form-post';
+import { addressCheckedFetch } from '@/lib/pinned-fetch';
+import { addressBlockedError, isBlockedAddress, type AddressRule } from '@/lib/url-safety';
 import { audit } from '@/lib/audit';
 import { signPayload, verifySignedPayload } from '@/lib/signed-payload';
 import { requestOrigin } from '@/lib/client-ip';
 import { logger } from '@/lib/logger';
 import { refreshGarminTokens, type GarminPendingMfa } from '@/lib/plugin-auth-garmin';
-import { classifyDeviceTokenAnswer, SLOW_DOWN_STEP_MS, type DeviceTokenAnswer } from '@/lib/oauth-device-flow';
+import { classifyDeviceTokenAnswer, parseDeviceCodeStart, SLOW_DOWN_STEP_MS, type DeviceTokenAnswer } from '@/lib/oauth-device-flow';
 import { isRefusedGrant, resolveAccessToken, TokenRenewalRefusedError } from '@/lib/oauth-token-store';
 import type { PluginTokens, TokenInjectionSpec } from '@/lib/plugin-auth-types';
 import type { OAuth2Auth, PluginAuth } from '@/types/plugins';
@@ -327,6 +329,28 @@ function applyClientAuth(
   }
 }
 
+/**
+ * Post to the plugin's sign-in service. A plugin's maker chose the address
+ * and gets to read one value out of the answer, so the request is held to
+ * the rule the plugin's own requests are: public addresses only, or the home
+ * network too for a plugin that says it talks to something there. A redirect
+ * is not followed; it would carry the household's keys to a second address.
+ */
+async function postToService(
+  pluginId: string,
+  url: string,
+  params: Record<string, string>,
+  headers: Record<string, string>,
+  format: 'form' | 'json' = 'form',
+) {
+  const manifest = await getPluginManifest(pluginId);
+  const rule: AddressRule = manifest?.permissions?.includes('localNetwork') ? 'home-network' : 'public';
+  // A written-out address never reaches the connection's own check.
+  const { hostname } = new URL(url);
+  if (isBlockedAddress(hostname, rule)) throw addressBlockedError(hostname);
+  return postTokenRequest(url, params, headers, format, undefined, { fetchImpl: addressCheckedFetch(rule), redirect: 'manual' });
+}
+
 /* ─── Authorization Code flow ────────────────── */
 
 export async function startAuthorizationCodeFlow(
@@ -392,7 +416,7 @@ export async function handleAuthorizationCodeCallback(code: string, state: strin
   const headers: Record<string, string> = {};
   applyClientAuth(auth, clientId, clientSecret, params, headers);
 
-  const result = await postOAuthForm(auth.tokenUrl, params, headers);
+  const result = await postToService(pluginId, auth.tokenUrl, params, headers);
   if (!result.ok) {
     const detail = typeof result.data.error_description === 'string'
       ? result.data.error_description
@@ -417,11 +441,12 @@ export async function startDeviceFlow(pluginId: string, auth: OAuth2Auth): Promi
   if (!auth.authorizationUrl) throw new Error('Plugin auth config is missing authorizationUrl');
   const { clientId } = await getOAuthClientCredentials(pluginId, auth);
 
-  const start = await requestDeviceCodeGrant(auth.authorizationUrl, {
+  const result = await postToService(pluginId, auth.authorizationUrl, {
     client_id: clientId,
     scope: auth.scopes.join(auth.scopeSeparator ?? ' '),
     ...auth.extraAuthParams,
-  });
+  }, {});
+  const start = parseDeviceCodeStart(result.ok, result.status, result.data);
   if (!start.ok || !start.grant.verificationUrl) {
     const detail = start.ok ? 'HTTP 200' : start.detail ?? `HTTP ${start.status}`;
     throw new Error(`Could not start the sign-in: ${detail}`);
@@ -489,7 +514,7 @@ async function pollDeviceFlowInner(pluginId: string, auth: OAuth2Auth): Promise<
 
   let answer: DeviceTokenAnswer;
   try {
-    const result = await postOAuthForm(auth.tokenUrl, params, headers);
+    const result = await postToService(pluginId, auth.tokenUrl, params, headers);
     answer = classifyDeviceTokenAnswer(result.status, result.data);
   } catch (err) {
     // The provider did not answer at all. The code on screen is still good
@@ -549,7 +574,7 @@ async function mintClientCredentials(pluginId: string, auth: OAuth2Auth): Promis
   const headers: Record<string, string> = {};
   applyClientAuth(auth, clientId, clientSecret, params, headers);
 
-  const result = await postOAuthForm(auth.tokenUrl, params, headers);
+  const result = await postToService(pluginId, auth.tokenUrl, params, headers);
   if (!result.ok) throw tokenEndpointFailure(result, 'Could not connect');
   return parseTokenResponse(auth, result.data);
 }
@@ -598,7 +623,7 @@ async function mintPasswordGrant(pluginId: string, auth: OAuth2Auth): Promise<Pl
     applyClientAuth(auth, clientId, clientSecret, params, headers);
   }
 
-  const result = await postTokenRequest(auth.tokenUrl, params, headers, json ? 'json' : 'form');
+  const result = await postToService(pluginId, auth.tokenUrl, params, headers, json ? 'json' : 'form');
   if (!result.ok) {
     const failure = tokenEndpointFailure(result, 'Could not sign in');
     throw isRefusedLogin(result) ? new TokenRenewalRefusedError(failure.message) : failure;
@@ -730,7 +755,7 @@ async function refreshWithToken(pluginId: string, auth: OAuth2Auth, tokens: Plug
   const headers: Record<string, string> = {};
   if (clientId) applyClientAuth(auth, clientId, clientSecret, params, headers);
 
-  const result = await postOAuthForm(auth.tokenUrl, params, headers);
+  const result = await postToService(pluginId, auth.tokenUrl, params, headers);
   if (!result.ok) throw tokenEndpointFailure(result, 'Token refresh failed');
   return parseTokenResponse(auth, result.data, tokens);
 }
@@ -787,7 +812,7 @@ export async function disconnectPluginAuth(pluginId: string): Promise<void> {
         const params: Record<string, string> = { token: tokenValue };
         const headers: Record<string, string> = {};
         applyClientAuth(auth, clientId, clientSecret, params, headers);
-        await postOAuthForm(auth.revokeUrl, params, headers);
+        await postToService(pluginId, auth.revokeUrl, params, headers);
       }
     }
   } catch (err) {

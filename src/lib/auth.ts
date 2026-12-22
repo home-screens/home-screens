@@ -5,7 +5,8 @@ import { createJsonStore } from './json-store';
 import { getDataRoot } from './data-root';
 import { authPosture, hasPassword } from './auth-posture';
 import { statSignature } from './stat-signature';
-import { safeEqual, signPayload, verifySignedPayload } from './signed-payload';
+import { verifySession, type SessionPayload } from './session-cookie';
+import { safeEqual, signPayload } from './signed-payload';
 import { findWall, touchWall, type WallEntry } from './display-walls';
 import { noteRefusedKey } from './display-key-refusals';
 import { RefusalError } from './refusal';
@@ -50,13 +51,6 @@ export interface AuthState {
    * same way. It keeps the reason and nothing of the password.
    */
   unfitForOutside?: OutsidePasswordNote;
-}
-
-interface SessionPayload {
-  iat: number;
-  exp: number;
-  /** Session epoch at time of issue. Must match or exceed current AuthState.sessionEpoch. */
-  epoch?: number;
 }
 
 /* ─── Constants ──────────────────────────────── */
@@ -210,17 +204,7 @@ export function signSession(payload: SessionPayload, cookieSecret: string): stri
   return signPayload(payload, cookieSecret);
 }
 
-export function verifySession(cookie: string, cookieSecret: string, sessionEpoch?: number): SessionPayload | null {
-  const payload = verifySignedPayload(cookie, cookieSecret) as SessionPayload | null;
-  if (!payload || typeof payload !== 'object') return null;
-
-  if (!payload.exp || Date.now() > payload.exp * 1000) return null;
-
-  // Check session epoch: reject sessions issued before the current epoch
-  if (sessionEpoch != null && (payload.epoch == null || payload.epoch < sessionEpoch)) return null;
-
-  return payload;
-}
+export { verifySession };
 
 /* ─── High-level helpers ─────────────────────── */
 

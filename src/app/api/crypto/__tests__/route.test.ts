@@ -3,6 +3,7 @@ import { NextRequest } from 'next/server';
 import { mockFetch, mockFetchError, silenceConsole } from '@/test-utils';
 
 vi.mock('@/lib/auth', () => ({
+  hasEditorSession: vi.fn().mockResolvedValue(true),
   requireDisplayAuth: vi.fn(),
   requireSession: vi.fn(),
   isAuthEnabled: vi.fn().mockResolvedValue(false),

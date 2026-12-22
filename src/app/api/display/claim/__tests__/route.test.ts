@@ -82,6 +82,7 @@ beforeEach(async () => {
 });
 
 afterEach(async () => {
+  vi.useRealTimers();
   process.chdir(origCwd);
   await fs.rm(tmpCwd, { recursive: true, force: true });
 });
@@ -451,6 +452,33 @@ describe('POST /api/display/claim', () => {
       const late = await ask({ from: '192.168.8.2', body: { displayId: 'attic' } });
       expect(await statusOf(late)).toBe('waiting');
       expect(await statusOf(await ask({ from: '192.168.8.2', cookie: cookieFrom(late), body: { displayId: 'attic' } }))).toBe('waiting');
+    });
+
+    it('lets neither in when two browsers wait under the name that was added, now or later', async () => {
+      hub.displays = ['main', 'kitchen'];
+      const first = await startWaiting({ displayId: 'attic' });
+      const second = cookieFrom(await ask({ from: '192.168.8.2', body: { displayId: 'attic' } }));
+
+      hub.displays = ['main', 'kitchen', 'attic'];
+      for (let i = 0; i < 2; i++) {
+        expect(await statusOf(await ask({ cookie: first, body: { displayId: 'attic' } }))).toBe('waiting');
+        expect(await statusOf(await ask({ from: '192.168.8.2', cookie: second, body: { displayId: 'attic' } }))).toBe('waiting');
+      }
+      const { walls } = await readWalls(true);
+      expect(walls.map((w) => [w.status, w.askedAsNew])).toEqual([['waiting', undefined], ['waiting', undefined]]);
+    });
+
+    it('is let in past a browser that left the name behind, which cannot use the same click later', async () => {
+      hub.displays = ['main', 'kitchen'];
+      const gone = await startWaiting({ displayId: 'attic' });
+      const real = cookieFrom(await ask({ from: '192.168.8.2', body: { displayId: 'attic' } }));
+      // Half a minute and more goes by in which only the second one asks.
+      vi.useFakeTimers({ toFake: ['Date'], now: Date.now() + 60_000 });
+      expect(await statusOf(await ask({ from: '192.168.8.2', cookie: real, body: { displayId: 'attic' } }))).toBe('waiting');
+
+      hub.displays = ['main', 'kitchen', 'attic'];
+      expect(await statusOf(await ask({ from: '192.168.8.2', cookie: real, body: { displayId: 'attic' } }))).toBe('in');
+      expect(await statusOf(await ask({ cookie: gone, body: { displayId: 'attic' } }))).toBe('waiting');
     });
 
     it('is not let in when a wall for a display the hub always had keeps asking', async () => {

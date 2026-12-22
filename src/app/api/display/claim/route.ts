@@ -2,10 +2,11 @@ import { NextResponse } from 'next/server';
 import type { NextRequest } from 'next/server';
 import { hasSignedInSession, isAuthEnabled, wallFromCookies } from '@/lib/auth';
 import { createRateLimiter, publicErrorResponse, getClientIP, parseJsonBody } from '@/lib/api-utils';
-import { admitWithoutAsking } from '@/lib/display-admission';
+import { audit } from '@/lib/audit';
+import { admitWithoutAsking, type WallAdmission } from '@/lib/display-admission';
 import { drainCommands, recordViewportReport } from '@/lib/display-commands';
 import { isValidDisplayId } from '@/lib/display-filter';
-import { WALL_COOKIE, askAgainAs, buildWallCookie, cookieNamesRemovedWall, createWall, letWallIn, touchWall } from '@/lib/display-walls';
+import { WALL_COOKIE, askAgainAs, buildWallCookie, cookieNamesRemovedWall, createWall, letInAsAdded, letWallIn, touchWall } from '@/lib/display-walls';
 import { admissionFacts } from '@/lib/wall-admission-facts';
 import { isWallPageRequest } from '@/lib/wall-request';
 import { isRemoteRequest } from '@/lib/remote-request';
@@ -28,6 +29,15 @@ type ClaimStatus = 'in' | 'waiting' | 'no-cookie';
 
 function answer(status: ClaimStatus, cookie?: string | null): NextResponse {
   return NextResponse.json({ status }, cookie ? { headers: { 'Set-Cookie': cookie } } : undefined);
+}
+
+/**
+ * The changeover window lets a browser in with nobody pressing anything, so
+ * the record says it happened. The other ways in are a rule a grown-up set
+ * or the hub's own screen.
+ */
+function noteWindowAdmission(via: WallAdmission, request: NextRequest): void {
+  if (via === 'window') audit({ action: 'wall_let_in_by_window', ip: getClientIP(request) }, request);
 }
 
 /**
@@ -103,10 +113,16 @@ export async function POST(request: NextRequest) {
       // A window place is checked and taken inside the store, in one step,
       // for the display asked for. When they have all gone, this wall waits.
       if (wall) {
-        if (await letWallIn(wall.id, via, { displayId: asked })) return answer('in');
+        if (await letWallIn(wall.id, via, { displayId: asked })) {
+          noteWindowAdmission(via, request);
+          return answer('in');
+        }
       } else {
         const made = await createWall({ status: 'in', admittedBy: via, displayId: asked, address, userAgent, viewport, hubScreen: facts.hubOwnScreen, passwordSet: true });
-        if (made) return answer('in', buildWallCookie(made.cookieValue, request));
+        if (made) {
+          noteWindowAdmission(via, request);
+          return answer('in', buildWallCookie(made.cookieValue, request));
+        }
       }
     }
 
@@ -118,9 +134,9 @@ export async function POST(request: NextRequest) {
     if (wall && wall.displayId !== asked) await askAgainAs(wall, asked, !facts.displayAdopted);
 
     // A wall that asked under a name the hub did not know is let in once a
-    // grown-up adds that display: the same one click as before.
-    if (wall?.askedAsNew && facts.displayAdopted && wall.displayId === asked) {
-      await letWallIn(wall.id, 'added');
+    // grown-up adds that display: the same one click as before. When another
+    // browser is asking under the same name, both wait to be let in by hand.
+    if (wall?.askedAsNew && facts.displayAdopted && wall.displayId === asked && (await letInAsAdded(wall.id))) {
       return answer('in');
     }
 

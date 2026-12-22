@@ -4,6 +4,7 @@ import { promises as fs } from 'fs';
 import {
   enqueueCommand,
   drainCommands,
+  reserveDisplayPlaces,
   getDisplayStatus,
   setDisplayStatus,
   recordViewportReport,
@@ -17,6 +18,7 @@ import {
   type DisplayCommandType,
   type DisplayStatus,
 } from '@/lib/display-commands';
+import { getAdoptedDisplayIds } from '@/lib/adopted-display-cache';
 import { updateConfigAtomic } from '@/lib/config';
 import { readConfigCached } from '@/lib/config-cache';
 import { readDisplayRevisions } from '@/lib/display-revisions';
@@ -64,6 +66,12 @@ function isSimpleCommand(action: string): action is SimpleCommand {
 }
 
 type RouteContext = { params: Promise<{ action: string }> };
+
+/** Tell the display table which names are real before it records one. With no list (one display, or a config that cannot be read) nothing changes. */
+async function reserveAdoptedPlaces(): Promise<void> {
+  const ids = await getAdoptedDisplayIds();
+  if (ids) reserveDisplayPlaces(ids);
+}
 
 /** Validate a target string. Returns the value or a 400 NextResponse. */
 function validateDisplayTarget(
@@ -164,6 +172,7 @@ export const GET = withDisplayAuth<RouteContext>(async (request, { params }) => 
       // could not be worked out costs the wall nothing it had before.
       const wallCookie = await wallCookieForHeartbeat(request, displayId).catch(() => null);
       const revisions = await readDisplayRevisions();
+      await reserveAdoptedPlaces();
       const commands = drainCommands(displayId);
       // `sharedStateWatched` tells the display whether an editor is
       // currently polling its shared-state snapshot; only then does the
@@ -818,6 +827,58 @@ interface ParsedStatusReport {
   validatedDisplayId: string | undefined;
 }
 
+/** Longest screen or profile id and name kept from a heartbeat. */
+const MAX_STATUS_WORDS = 200;
+/** Cache rows kept from a heartbeat; a wall holds far fewer. */
+const MAX_CACHE_ROWS = 500;
+const MAX_CACHE_URL = 2_000;
+
+const shortText = (value: unknown): string => (typeof value === 'string' ? value.slice(0, MAX_STATUS_WORDS) : '');
+const finite = (value: unknown): number => (typeof value === 'number' && Number.isFinite(value) ? value : 0);
+
+function reportedCacheStats(raw: unknown): DisplayStatus['cacheStats'] {
+  if (!raw || typeof raw !== 'object') return undefined;
+  const stats = raw as Record<string, unknown>;
+  if (!Array.isArray(stats.details)) return undefined;
+  return {
+    entries: finite(stats.entries),
+    maxEntries: finite(stats.maxEntries),
+    fresh: finite(stats.fresh),
+    stale: finite(stats.stale),
+    inflight: finite(stats.inflight),
+    hits: finite(stats.hits),
+    misses: finite(stats.misses),
+    evictions: finite(stats.evictions),
+    details: stats.details
+      .filter((row): row is Record<string, unknown> => !!row && typeof row === 'object')
+      .slice(0, MAX_CACHE_ROWS)
+      .map((row) => ({
+        url: typeof row.url === 'string' ? row.url.slice(0, MAX_CACHE_URL) : '',
+        ageMs: finite(row.ageMs),
+        ttlMs: finite(row.ttlMs),
+        stale: row.stale === true,
+      })),
+  };
+}
+
+/**
+ * The plain fields of a heartbeat, taken by name. Whatever else a caller
+ * puts in the body is dropped, so nothing of its choosing sits in memory.
+ * `parseStatusReport` has already checked the ones it refuses over.
+ */
+function reportedStatus(body: Record<string, unknown>): StatusReportBody {
+  const screen = body.currentScreen as Record<string, unknown>;
+  const cacheStats = reportedCacheStats(body.cacheStats);
+  return {
+    currentScreen: { index: finite(screen.index), id: shortText(screen.id), name: shortText(screen.name) },
+    screenCount: finite(body.screenCount),
+    activeProfile: typeof body.activeProfile === 'string' ? shortText(body.activeProfile) : null,
+    displayState: body.displayState as DisplayStatus['displayState'],
+    timestamp: finite(body.timestamp),
+    ...(cacheStats ? { cacheStats } : {}),
+  };
+}
+
 /**
  * Validate the status heartbeat body and resolve the target display id.
  * Returns a 400/validation NextResponse on failure, otherwise the parsed
@@ -875,7 +936,6 @@ function parseStatusReport(
     activeAlerts: bodyActiveAlerts,
     profileScheduled: bodyProfileScheduled,
     reportedViewport: bodyReportedViewport,
-    ...statusRest
   } = body as Record<string, unknown>;
   void _droppedHwStats;
   const reportedViewport = parseReportedViewport(bodyReportedViewport);
@@ -883,7 +943,7 @@ function parseStatusReport(
   // "unknown" (field absent), never as a bogus number the slider would jump
   // to or a schedule note the phone would show.
   const statusPayload: StatusReportBody = {
-    ...(statusRest as StatusReportBody),
+    ...reportedStatus(body),
     ...(typeof bodyBrightness === 'number' && Number.isFinite(bodyBrightness)
       ? { brightness: Math.max(0, Math.min(100, Math.round(bodyBrightness))) }
       : {}),
@@ -989,6 +1049,7 @@ async function handleStatus(
   const parsed = parseStatusReport(body, queryDisplayId);
   if (parsed instanceof NextResponse) return parsed;
 
+  await reserveAdoptedPlaces();
   applyStatusHeartbeat(parsed);
 
   // Shared-state bus snapshot piggybacking on the heartbeat: stored per

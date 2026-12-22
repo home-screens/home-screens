@@ -6,6 +6,7 @@ import { authPosture } from '@/lib/auth-posture';
 import { CLIENT_IP_HEADER } from '@/lib/client-ip';
 import { getDataRoot } from '@/lib/data-root';
 import { isIpAllowed } from '@/lib/ip-allowlist';
+import { verifySession } from '@/lib/session-cookie';
 import { statSignature } from '@/lib/stat-signature';
 import { isDisallowedCrossOriginWrite, MUTATING_METHODS, parseAllowedOrigins } from '@/lib/same-origin';
 
@@ -13,6 +14,9 @@ import { isDisallowedCrossOriginWrite, MUTATING_METHODS, parseAllowedOrigins } f
 
 interface AuthConfig {
   enabled: boolean;
+  /** What a session cookie is signed with; null when the file holds none, and then no cookie is good. */
+  cookieSecret: string | null;
+  sessionEpoch: number | undefined;
   ipAllowlist: string[];
   ipRestrictAccess: boolean;
 }
@@ -53,12 +57,17 @@ function getAuthConfig(): AuthConfig {
   }
 
   let enabled = false;
+  let cookieSecret: string | null = null;
+  let sessionEpoch: number | undefined;
   let ipAllowlist: string[] = [];
   let ipRestrictAccess = false;
   try {
     // The one rule for "is a password set", shared with the guards in
     // src/lib/auth.ts so the gate and the routes behind it always agree.
-    ({ enabled, ipAllowlist, ipRestrictAccess } = authPosture(JSON.parse(readFileSync(filePath, 'utf-8'))));
+    const state = JSON.parse(readFileSync(filePath, 'utf-8'));
+    ({ enabled, ipAllowlist, ipRestrictAccess } = authPosture(state));
+    if (typeof state?.cookieSecret === 'string' && state.cookieSecret) cookieSecret = state.cookieSecret;
+    if (typeof state?.sessionEpoch === 'number') sessionEpoch = state.sessionEpoch;
   } catch (e: unknown) {
     // ENOENT = file doesn't exist → auth disabled (default state)
     // Any other error (corrupt JSON, permission denied) → fail closed
@@ -69,7 +78,7 @@ function getAuthConfig(): AuthConfig {
     }
   }
 
-  const value: AuthConfig = { enabled, ipAllowlist, ipRestrictAccess };
+  const value: AuthConfig = { enabled, cookieSecret, sessionEpoch, ipAllowlist, ipRestrictAccess };
   authConfigCache = { value, signature };
   return value;
 }
@@ -224,9 +233,9 @@ const allowedOrigins = parseAllowedOrigins(process.env.HS_ALLOWED_ORIGINS);
  * 2. Cross-origin write rejection on /api/*: the one gate that runs even
  *    with auth disabled, because it defends against attackers who are not on
  *    the LAN at all and so are not covered by the trusted-network assumption.
- * 3. Cookie-presence auth gate: enforces session cookie on protected routes
- *    (only when auth is enabled). Real validation happens in requireSession()
- *    inside route handlers.
+ * 3. Sign-in gate (only when auth is enabled): a page needs a valid session
+ *    cookie; an API route needs some credential to be there, and the guard
+ *    inside its handler decides whether it is good.
  */
 export function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
@@ -292,21 +301,23 @@ export function proxy(request: NextRequest) {
 
   if (!isProtectedRoute(pathname, method)) return NextResponse.next();
 
-  // Cheap credential-presence check (no signature validation here: real
-  // validation happens in requireSession / requireDisplayAuth in route handlers).
-  // Accept session cookie, Bearer token, or ?token= query param. A wall's
-  // own cookie counts for API routes only: a wall is not the editor, so it
-  // must never be what gets someone past the gate to /editor or /remote.
-  const session = request.cookies.get('hs-session');
-  if (session?.value) return NextResponse.next();
-  if (pathname.startsWith('/api/') && request.cookies.get('hs-display')?.value) return NextResponse.next();
-  const authHeader = request.headers.get('authorization') ?? '';
-  if (authHeader.startsWith('Bearer ')) return NextResponse.next();
-  if (request.nextUrl.searchParams.has('token')) return NextResponse.next();
-
-  // No cookie on protected route
+  const session = request.cookies.get('hs-session')?.value;
   if (pathname.startsWith('/api/')) {
+    // Only that some credential is there: the route's own guard
+    // (requireSession, requireDisplayAuth) checks whether it is good.
+    const bearer = (request.headers.get('authorization') ?? '').startsWith('Bearer ');
+    if (session || bearer || request.cookies.get('hs-display')?.value || request.nextUrl.searchParams.has('token')) {
+      return NextResponse.next();
+    }
     return Response.json({ error: 'Authentication required' }, { status: 401 });
+  }
+
+  // A page has no guard behind this one, and /remote carries the family's
+  // screens and chores in its HTML, so here the sign-in itself is checked. A
+  // display key or a wall's own cookie is not a sign-in: neither the editor
+  // nor the phone page works with one.
+  if (session && config.cookieSecret && verifySession(session, config.cookieSecret, config.sessionEpoch)) {
+    return NextResponse.next();
   }
 
   // Page route: redirect to login (preserve query string so settings

@@ -62,6 +62,8 @@ export const MAX_OPEN_DOOR_PER_BROWSER = 4;
 const MAX_REMOVED_REMEMBERED = 200;
 /** Last-seen times reach the file at most this often. */
 const LAST_SEEN_FLUSH_MS = 10 * 60 * 1000;
+/** A waiting page asks every 5 s; one silent for this long is no longer there. */
+const STILL_ASKING_MS = 30 * 1000;
 
 const WALLS_FILE = 'data/display-walls.json';
 
@@ -481,6 +483,34 @@ export function letWallIn(id: string, admittedBy: WallAdmission, opts: { passwor
     delete entry.askedAsNew;
     await persist();
     return true;
+  });
+}
+
+/**
+ * A grown-up added the display this wall was waiting under, so let it in,
+ * but only when it is the one browser asking under that name. Adding a
+ * display names no browser: with two asking, nothing says which one the
+ * grown-up was looking at, so neither comes in and both wait for Let in.
+ *
+ * Either way the question is settled for everyone who was waiting under the
+ * name. A browser that kept quiet while the display was added cannot use the
+ * same click later.
+ */
+export function letInAsAdded(id: string): Promise<boolean> {
+  return locked(async () => {
+    const file = await load(true);
+    const entry = file.walls.find((w) => w.id === id);
+    if (!entry || entry.status !== 'waiting' || !entry.askedAsNew) return false;
+    const now = Date.now();
+    const sameName = file.walls.filter((w) => w.status === 'waiting' && w.askedAsNew && w.displayId === entry.displayId);
+    const alone = !sameName.some((w) => w !== entry && now - w.lastSeenAt <= STILL_ASKING_MS);
+    for (const wall of sameName) delete wall.askedAsNew;
+    if (alone) {
+      entry.status = 'in';
+      entry.admittedBy = 'added';
+    }
+    await persist();
+    return alone;
   });
 }
 

@@ -94,10 +94,18 @@ describe('applyChoreToggle', () => {
     expect(repeat.data).toBe(already);
   });
 
-  it('still ticks and un-ticks a chore that no longer exists', () => {
-    const ticked = applyChoreToggle({ completions: [] }, tap('gone'), context([dishes]));
-    expect(ticked).toMatchObject({ outcome: 'changed', direction: 'complete' });
-    const unticked = applyChoreToggle(ticked.data, tap('gone'), context([dishes]));
+  it('ticks no chore the household does not have, asked for outright or as a plain tap', () => {
+    const data: CompletionsData = { completions: [] };
+    for (const direction of [undefined, 'complete' as const]) {
+      const result = applyChoreToggle(data, { ...tap('gone'), direction }, context([dishes]));
+      expect(result.outcome).toBe('unknown');
+      expect(result.data).toBe(data);
+    }
+  });
+
+  it('still takes the tick off a chore that was removed since', () => {
+    const data: CompletionsData = { completions: [done('gone', tap('gone').memberId, TODAY)] };
+    const unticked = applyChoreToggle(data, tap('gone'), context([dishes]));
     expect(unticked).toMatchObject({ outcome: 'changed', direction: 'uncomplete' });
     expect(unticked.data.completions).toEqual([]);
   });

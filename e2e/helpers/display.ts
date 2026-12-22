@@ -42,6 +42,17 @@ export async function renderOnDisplay(
   };
 }
 
+/**
+ * Resolves once the wall is listening for a finger or a key. A module is
+ * visible before ScreenRotator's mount effects have run, and those effects
+ * attach its listeners (keys, swipes, the tap guards) in the same commit as
+ * the root `touch-action: pan-y` they set. A key or a touch sent before then
+ * is lost on a slow machine.
+ */
+export async function waitForWallListening(page: Page): Promise<void> {
+  await page.waitForFunction(() => document.body.style.touchAction === 'pan-y');
+}
+
 export interface DisplayHandle {
   /** Locator for a rendered module by its `type` (first match) or exact `id`. */
   module(typeOrId: string): Locator;

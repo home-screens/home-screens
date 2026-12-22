@@ -2,6 +2,7 @@ import { test, expect } from '../fixtures';
 import type { APIRequestContext, Locator, Page } from '@playwright/test';
 import { baseConfig, makeScreen } from '../helpers/config-fixtures';
 import { putConfig, seedMeals, seedTodos, E2E_TODO_LIST_ID } from '../helpers/api';
+import { waitForWallListening } from '../helpers/display';
 import { stubModuleData } from '../helpers/stubs';
 import { buildModuleInstance, matrixSettings } from '../helpers/module-fixtures';
 import { SETTLE_MS } from '../helpers/timing';
@@ -176,7 +177,7 @@ test.describe('Full-Screen Calendar Agenda', () => {
       await page.clock.install({ time: NOW });
       await stubModuleData(page, { overrides: { calendar: twoWeeksOfEvents() } });
       await show(page, request, 'fullscreen-calendar', { view: 'agenda', eventTapDetails: true }, { w: 1080, h: 1920 });
-      await page.waitForFunction(() => document.body.style.touchAction === 'pan-y');
+      await waitForWallListening(page);
 
       const box = page.getByTestId('fsc-agenda-scroll');
       await expect(page.locator('[data-event-id="ev-0"]')).toBeVisible();

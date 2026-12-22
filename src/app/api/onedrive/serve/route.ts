@@ -1,7 +1,8 @@
 import { NextResponse } from 'next/server';
 import type { NextRequest } from 'next/server';
 import { withDisplayAuth } from '@/lib/api-utils';
-import { fetchThumbnail, onedrivePhotoBytesCache, OneDriveError } from '@/lib/onedrive';
+import { fetchThumbnail, isPictureInFolders, onedrivePhotoBytesCache, OneDriveError } from '@/lib/onedrive';
+import { oneDriveFoldersFor } from '@/lib/onedrive-wall';
 import { isOneDriveItemId } from '@/lib/onedrive-shared';
 import { servePicture } from '@/lib/picture-proxy';
 
@@ -18,6 +19,10 @@ export const GET = withDisplayAuth(async (request: NextRequest) => {
   if (!itemId) return NextResponse.json({ error: 'itemId required' }, { status: 400 });
   if (!isOneDriveItemId(itemId)) {
     return NextResponse.json({ error: 'Invalid itemId' }, { status: 400 });
+  }
+  const folders = await oneDriveFoldersFor(request);
+  if (folders && !(await isPictureInFolders(itemId, folders))) {
+    return NextResponse.json({ error: 'Not a picture on this display' }, { status: 404 });
   }
   const size = params.get('size') === 'thumbnail' ? 'thumbnail' : 'preview';
 

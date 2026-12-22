@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import type { SetupNeed, SetupErrorBody, SetupPage } from '@/lib/fetch-error';
 import { readConfig } from '@/lib/config';
 import { getLocation } from '@/lib/location';
-import { requireSession, requireDisplayAuth, getMediaTokenSecret } from '@/lib/auth';
+import { requireSession, requireDisplayAuth, getMediaTokenSecret, hasEditorSession } from '@/lib/auth';
 import { verifyMediaToken } from '@/lib/media-token';
 import { getSecret, type SecretKey } from '@/lib/secrets';
 import { CLIENT_IP_HEADER, LOCAL_IP_HEADER } from '@/lib/client-ip';
@@ -620,6 +620,19 @@ export function withAuth<C = unknown>(
 }
 
 /**
+ * A failed read or write as the wall tier may see it. Someone signed in gets
+ * `errorResponse` whole; a wall, the display key or an allowed network gets
+ * the same answer without `detail`, which can name files on the hub. The
+ * log has it either way.
+ */
+async function displayErrorResponse(request: Request, error: unknown, errorMsg: string): Promise<NextResponse> {
+  const answer = errorResponse(error, errorMsg);
+  if (answer.status !== 500 || (await hasEditorSession(request))) return answer;
+  const { detail: _dropped, ...body } = (await answer.json()) as Record<string, unknown>;
+  return NextResponse.json(body, { status: answer.status });
+}
+
+/**
  * Like `withAuth`, but accepts either a session cookie OR a display Bearer token.
  * Use this for endpoints the display polls (config, weather, commands, etc.).
  */
@@ -633,7 +646,7 @@ export function withDisplayAuth<C = unknown>(
       return await handler(request, context as C);
     } catch (error) {
       if (error instanceof Response) return error;
-      return errorResponse(error, errorMsg);
+      return displayErrorResponse(request, error, errorMsg);
     }
   };
 }
@@ -667,7 +680,7 @@ export function withMediaTokenAuth<C = unknown>(
       return await handler(request, context as C);
     } catch (error) {
       if (error instanceof Response) return error;
-      return errorResponse(error, errorMsg);
+      return displayErrorResponse(request, error, errorMsg);
     }
   };
 }
@@ -802,7 +815,7 @@ export function cachedProxyRoute<T, P = never>(config: CachedProxyRouteConfig<T,
       });
     } catch (error) {
       if (error instanceof Response) return error;
-      return errorResponse(error, config.errorMessage);
+      return displayErrorResponse(request, error, config.errorMessage);
     }
   };
 

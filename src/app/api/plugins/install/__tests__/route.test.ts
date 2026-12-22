@@ -11,13 +11,12 @@ import type { ScreenConfiguration } from '@/types/config';
 
 // Bypass session auth but PRESERVE the withAuth try/catch → 500 behaviour, so a
 // throw from the real installPlugin (SHA mismatch, path traversal) surfaces as
-// the same 500 + detail the production route would return. `fetchWithTimeout`
+// the same 500 + detail the production route would return. `fetchWithAllowedRedirects`
 // is the tarball download; we stub it per test.
 vi.mock('@/lib/api-utils', async () => {
   const actual = await vi.importActual<typeof import('@/lib/api-utils')>('@/lib/api-utils');
   return {
     ...actual,
-    fetchWithTimeout: vi.fn(),
     withAuth: (
       handler: (req: unknown, ctx: unknown) => Promise<Response>,
       errorMsg: string,
@@ -42,15 +41,26 @@ vi.mock('@/lib/plugins', async () => {
   };
 });
 
+vi.mock('@/lib/guarded-fetch', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/lib/guarded-fetch')>()),
+  fetchWithAllowedRedirects: vi.fn(),
+}));
+
 vi.mock('@/lib/audit', () => ({ audit: vi.fn() }));
 
 import { NextRequest } from 'next/server';
 import { POST, DELETE, PATCH } from '../route';
-import { fetchWithTimeout } from '@/lib/api-utils';
+import { fetchWithAllowedRedirects, type FetchWithAllowedRedirectsResult } from '@/lib/guarded-fetch';
 import { fetchRegistry } from '@/lib/plugins';
 import type { PluginRegistry } from '@/types/plugins';
 
-const mockFetch = vi.mocked(fetchWithTimeout);
+const mockFetch = vi.mocked(fetchWithAllowedRedirects);
+
+/** What the guarded download answers with. */
+function downloaded(body: Uint8Array | string, status = 200): FetchWithAllowedRedirectsResult {
+  const bytes = new Uint8Array(typeof body === 'string' ? new TextEncoder().encode(body) : body);
+  return { ok: true, url: 'https://x/p.tgz', status, contentType: '', responseHeaders: new Headers(), body: bytes };
+}
 const mockRegistry = vi.mocked(fetchRegistry);
 
 let tmpDir: string;
@@ -249,7 +259,7 @@ describe('POST /api/plugins/install: minAppVersion enforcement', () => {
     mockRegistry.mockResolvedValue(
       registryWith('test-plugin', '1.0.0', 'https://x/p.tgz', sha256, '1.7.1'),
     );
-    mockFetch.mockResolvedValue(new Response(new Uint8Array(buffer), { status: 200 }));
+    mockFetch.mockResolvedValue(downloaded(buffer));
     const res = await POST(makeRequest('POST', { pluginId: 'test-plugin', version: '1.0.0' }));
     expect(res.status).toBe(200);
   });
@@ -260,24 +270,36 @@ describe('POST /api/plugins/install: minAppVersion enforcement', () => {
     mockRegistry.mockResolvedValue(
       registryWith('test-plugin', '1.0.0', 'https://x/p.tgz', sha256, '9.9.9'),
     );
-    mockFetch.mockResolvedValue(new Response(new Uint8Array(buffer), { status: 200 }));
+    mockFetch.mockResolvedValue(downloaded(buffer));
     const res = await POST(makeRequest('POST', { pluginId: 'test-plugin', version: '1.0.0' }));
     expect(res.status).toBe(200);
   });
 });
 
 describe('POST /api/plugins/install: download failures', () => {
-  it('returns 502 when the tarball download throws', async () => {
+  it('returns 502 when the tarball cannot be reached', async () => {
     mockRegistry.mockResolvedValue(registryWith('test-plugin', '1.0.0', 'https://x/p.tgz', 'a'.repeat(64)));
-    mockFetch.mockRejectedValue(new Error('ECONNREFUSED'));
+    mockFetch.mockResolvedValue({ ok: false, reason: 'unreachable', url: 'https://x/p.tgz' });
     const res = await POST(makeRequest('POST', { pluginId: 'test-plugin', version: '1.0.0' }));
     expect(res.status).toBe(502);
     expect((await res.json()).error).toMatch(/failed to download/i);
   });
 
+  it('fetches a listed plugin with every hop checked, and says when it led somewhere the hub does not go', async () => {
+    mockRegistry.mockResolvedValue(registryWith('test-plugin', '1.0.0', 'https://x/p.tgz', 'a'.repeat(64)));
+    mockFetch.mockResolvedValue({ ok: false, reason: 'blocked', url: 'http://192.168.1.1/' });
+    const res = await POST(makeRequest('POST', { pluginId: 'test-plugin', version: '1.0.0' }));
+    expect(res.status).toBe(502);
+    expect((await res.json()).detail).toMatch(/does not fetch from/);
+    const [, options] = mockFetch.mock.calls[0];
+    // No home-network allowance and no address check of its own: the strict default applies.
+    expect(options.allowPrivateNetwork).toBeUndefined();
+    expect(options.isSafe).toBeUndefined();
+  });
+
   it('returns 502 when the tarball download is non-2xx', async () => {
     mockRegistry.mockResolvedValue(registryWith('test-plugin', '1.0.0', 'https://x/p.tgz', 'a'.repeat(64)));
-    mockFetch.mockResolvedValue(new Response('nope', { status: 404 }));
+    mockFetch.mockResolvedValue(downloaded('nope', 404));
     const res = await POST(makeRequest('POST', { pluginId: 'test-plugin', version: '1.0.0' }));
     expect(res.status).toBe(502);
   });
@@ -288,7 +310,7 @@ describe('POST /api/plugins/install: signature + tarball guards (real installPlu
     const { buffer } = buildTarball(VALID_MANIFEST);
     // Registry advertises a WRONG digest: the signature guard must reject.
     mockRegistry.mockResolvedValue(registryWith('test-plugin', '1.0.0', 'https://x/p.tgz', 'b'.repeat(64)));
-    mockFetch.mockResolvedValue(new Response(new Uint8Array(buffer), { status: 200 }));
+    mockFetch.mockResolvedValue(downloaded(buffer));
     const res = await POST(makeRequest('POST', { pluginId: 'test-plugin', version: '1.0.0' }));
     expect(res.status).toBe(500);
     expect((await res.json()).detail).toMatch(/sha-256 mismatch/i);
@@ -301,7 +323,7 @@ describe('POST /api/plugins/install: signature + tarball guards (real installPlu
   it('rejects a tarball containing a path-traversal (../) entry', async () => {
     const { buffer, sha256 } = buildTraversalTarball();
     mockRegistry.mockResolvedValue(registryWith('test-plugin', '1.0.0', 'https://x/p.tgz', sha256));
-    mockFetch.mockResolvedValue(new Response(new Uint8Array(buffer), { status: 200 }));
+    mockFetch.mockResolvedValue(downloaded(buffer));
     const res = await POST(makeRequest('POST', { pluginId: 'test-plugin', version: '1.0.0' }));
     expect(res.status).toBe(500);
     expect((await res.json()).detail).toMatch(/path traversal/i);
@@ -312,7 +334,7 @@ describe('POST /api/plugins/install: signature + tarball guards (real installPlu
   it('rejects a flat tarball missing manifest.json after extraction', async () => {
     const { buffer, sha256 } = buildFlatTarball();
     mockRegistry.mockResolvedValue(registryWith('test-plugin', '1.0.0', 'https://x/p.tgz', sha256));
-    mockFetch.mockResolvedValue(new Response(new Uint8Array(buffer), { status: 200 }));
+    mockFetch.mockResolvedValue(downloaded(buffer));
     const res = await POST(makeRequest('POST', { pluginId: 'test-plugin', version: '1.0.0' }));
     expect(res.status).toBe(500);
     expect((await res.json()).detail).toMatch(/manifest\.json is missing/i);
@@ -321,7 +343,7 @@ describe('POST /api/plugins/install: signature + tarball guards (real installPlu
   it('rejects a tarball with a valid manifest but no dist/bundle.js', async () => {
     const { buffer, sha256 } = buildBundlelessTarball(VALID_MANIFEST);
     mockRegistry.mockResolvedValue(registryWith('test-plugin', '1.0.0', 'https://x/p.tgz', sha256));
-    mockFetch.mockResolvedValue(new Response(new Uint8Array(buffer), { status: 200 }));
+    mockFetch.mockResolvedValue(downloaded(buffer));
     const res = await POST(makeRequest('POST', { pluginId: 'test-plugin', version: '1.0.0' }));
     expect(res.status).toBe(500);
     expect((await res.json()).detail).toMatch(/dist\/bundle\.js is missing/i);
@@ -336,7 +358,7 @@ describe('POST /api/plugins/install: signature + tarball guards (real installPlu
     // reject via validateManifest, through the real install pipeline.
     const { buffer, sha256 } = buildTarball({ id: 'test-plugin', name: 'Only a name' });
     mockRegistry.mockResolvedValue(registryWith('test-plugin', '1.0.0', 'https://x/p.tgz', sha256));
-    mockFetch.mockResolvedValue(new Response(new Uint8Array(buffer), { status: 200 }));
+    mockFetch.mockResolvedValue(downloaded(buffer));
     const res = await POST(makeRequest('POST', { pluginId: 'test-plugin', version: '1.0.0' }));
     expect(res.status).toBe(500);
     const detail = (await res.json()).detail as string;
@@ -352,7 +374,7 @@ describe('POST /api/plugins/install: successful install', () => {
   it('lands the plugin files and an installed.json entry for a valid tarball', async () => {
     const { buffer, sha256 } = buildTarball(VALID_MANIFEST);
     mockRegistry.mockResolvedValue(registryWith('test-plugin', '1.0.0', 'https://x/p.tgz', sha256));
-    mockFetch.mockResolvedValue(new Response(new Uint8Array(buffer), { status: 200 }));
+    mockFetch.mockResolvedValue(downloaded(buffer));
 
     const res = await POST(makeRequest('POST', { pluginId: 'test-plugin', version: '1.0.0' }));
     expect(res.status).toBe(200);

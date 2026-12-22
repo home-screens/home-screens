@@ -9,3 +9,19 @@
  * itself stays server-side.
  */
 export const CONFIG_REVISION_HEADER = 'X-Config-Revision';
+
+const WALL_COPY_MARK = '-wall';
+
+/**
+ * The revision sent with a whole config that had its private calendar
+ * addresses taken out, for a caller that is not signed in. It matches no
+ * saved config, so that copy can never be saved over the real one.
+ */
+export function wallCopyRevision(revision: string): string {
+  return `${revision}${WALL_COPY_MARK}`;
+}
+
+/** Whether an answer from the hub is such a copy. */
+export function isWallCopy(res: Response): boolean {
+  return res.headers?.get?.(CONFIG_REVISION_HEADER)?.endsWith(WALL_COPY_MARK) ?? false;
+}

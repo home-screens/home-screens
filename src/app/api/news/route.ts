@@ -1,6 +1,7 @@
 import { NextResponse, type NextRequest } from 'next/server';
 import { createTTLCache, withDisplayAuth } from '@/lib/api-utils';
 import { hasEditorSession } from '@/lib/auth';
+import { EDITOR_PAGE_HEADER } from '@/lib/editor-page-header';
 import { readConfig } from '@/lib/config';
 import { getAllScreens } from '@/lib/display-filter';
 import { fetchWithAllowedRedirects } from '@/lib/guarded-fetch';
@@ -168,7 +169,10 @@ export const GET = withDisplayAuth(async (request: NextRequest) => {
   const claimedLan = new Set(
     request.nextUrl.searchParams.getAll('lan').map((u) => u.trim()).filter((u) => u.length > 0),
   );
-  const allowClaimedLan = claimedLan.size > 0 && (await hasEditorSession(request));
+  // The header says the editor's own page asked: with no password set, any
+  // page open in the house would otherwise count as the editor here.
+  const allowClaimedLan =
+    claimedLan.size > 0 && request.headers.get(EDITOR_PAGE_HEADER) === '1' && (await hasEditorSession(request));
   const isLanFeed = (url: string) => lanFeeds.has(url) || (allowClaimedLan && claimedLan.has(url));
 
   const results = await Promise.all(requested.map(async (url, index): Promise<NewsFeedResult> => {

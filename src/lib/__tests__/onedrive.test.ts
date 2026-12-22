@@ -25,7 +25,7 @@ vi.stubGlobal('fetch', mockFetch);
 
 import {
   startDeviceFlow, pollDeviceFlow, cancelDeviceFlow,
-  listFolders, listPhotos, fetchThumbnail,
+  listFolders, listPhotos, fetchThumbnail, isPictureInFolders,
   onedriveDisconnect, onedrivePhotoListCache, onedrivePhotoBytesCache,
 } from '@/lib/onedrive';
 import { ONEDRIVE_MAX_SAMPLE } from '@/lib/onedrive-shared';
@@ -234,6 +234,36 @@ describe('listFolders', () => {
   });
 });
 
+describe('isPictureInFolders', () => {
+  const folderOf = (ids: string[]) => json({ value: ids.map((id) => ({ id, name: `${id}.jpg`, image: {} })) });
+
+  it('knows the pictures of a folder it listed, all of them and not only the ones handed out', async () => {
+    await onedriveDisconnect();
+    seedConnected();
+    mockFetch.mockImplementation(async () => folderOf(['a', 'b', 'c']));
+    await listPhotos('fld', 1);
+    mockFetch.mockClear();
+    expect(await isPictureInFolders('c', ['fld'])).toBe(true);
+    expect(mockFetch).not.toHaveBeenCalled();
+  });
+
+  it('reads the folder once after a restart, and does not ask again for made-up ids', async () => {
+    await onedriveDisconnect();
+    seedConnected();
+    mockFetch.mockReset();
+    mockFetch.mockImplementation(async () => folderOf(['a']));
+    expect(await Promise.all([isPictureInFolders('a', ['fld']), isPictureInFolders('tax-return', ['fld'])])).toEqual([true, false]);
+    for (let i = 0; i < 5; i++) expect(await isPictureInFolders(`guess-${i}`, ['fld'])).toBe(false);
+    expect(mockFetch).toHaveBeenCalledTimes(1);
+  });
+
+  it('says no with no folder on any screen', async () => {
+    mockFetch.mockReset();
+    expect(await isPictureInFolders('a', [])).toBe(false);
+    expect(mockFetch).not.toHaveBeenCalled();
+  });
+});
+
 describe('listPhotos', () => {
   it('gathers live images from the folder\'s whole subtree via delta', async () => {
     seedConnected();
@@ -342,6 +372,20 @@ describe('fetchThumbnail', () => {
     expect(mockFetch.mock.calls[1][0]).toBe(`${GRAPH}/me/drive/items/img-2/content`);
     expect(result.contentType).toBe('image/heic');
     expect(result.data.byteLength).toBe(2);
+  });
+
+  it.each([
+    ['a document', 'application/pdf', '%PDF-1.7'],
+    ['a web page', 'text/html', '<html>'],
+    ['a drawing a browser would run', 'image/svg+xml', '<svg xmlns="http://www.w3.org/2000/svg"/>'],
+  ])('refuses %s that has no thumbnail', async (_what, type, text) => {
+    seedConnected();
+    mockFetch.mockImplementation(async (url: string) => (
+      url.includes('/thumbnails/')
+        ? new Response(null, { status: 404 })
+        : new Response(text, { status: 200, headers: { 'Content-Type': type } })
+    ));
+    await expect(fetchThumbnail('doc-1', 'preview')).rejects.toMatchObject({ status: 404 });
   });
 
   it('refuses an original too large to buffer on a Pi', async () => {

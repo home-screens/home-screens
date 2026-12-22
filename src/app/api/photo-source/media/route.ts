@@ -5,6 +5,7 @@ import { clampPhotoCount, isMediaTypes, parsePhotoSourceParams } from '@/lib/pho
 import { listPhotoSource, photoSourceErrorResponse } from '@/lib/photo-sources';
 import { artCount } from '@/lib/photo-sources/art';
 import { icloudOldLinkLastAdded } from '@/lib/icloud-media';
+import { oneDriveFoldersFor } from '@/lib/onedrive-wall';
 import { LIBRARY_REVISION_HEADER, libraryRevision } from '@/lib/library-revision';
 
 export const dynamic = 'force-dynamic';
@@ -30,6 +31,12 @@ export const GET = withDisplayAuth(async (request: NextRequest) => {
   const params = request.nextUrl.searchParams;
   const source = parsePhotoSourceParams(params);
   if (!source) return NextResponse.json({ error: 'Unknown photo source' }, { status: 400 });
+  if (source.kind === 'onedrive') {
+    const folders = await oneDriveFoldersFor(request);
+    if (folders && !folders.has(source.folderId)) {
+      return NextResponse.json({ error: 'That folder is not on any screen' }, { status: 403 });
+    }
+  }
   const info = params.get('info');
   if (info) {
     if (source.kind === 'icloud' && info === 'lastAdded') {

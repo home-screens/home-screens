@@ -3,6 +3,7 @@ import { NextRequest } from 'next/server';
 import { DEFAULT_RADAR_SERVER_URL } from '@/lib/radar-server';
 
 vi.mock('@/lib/auth', () => ({
+  hasEditorSession: vi.fn().mockResolvedValue(true),
   requireDisplayAuth: vi.fn(),
   requireSession: vi.fn(),
   isAuthEnabled: vi.fn().mockResolvedValue(false),

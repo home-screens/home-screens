@@ -503,6 +503,29 @@ describe('plugin-auth device_code flow', () => {
     expect(pending?.expiresAt).toBeGreaterThan(Date.now() + 20 * 60 * 1000);
   });
 
+  it('sends no sign-in to an address at home, unless the plugin says it talks to one', async () => {
+    const fetchMock = vi.fn(async (_url: string, _init?: RequestInit) => jsonResponse({
+      device_code: 'DC', user_code: 'WXYZ', verification_uri: 'https://ex/act', expires_in: 1800, interval: 5,
+    }));
+    vi.stubGlobal('fetch', fetchMock);
+    await seedSecret('p1', 'client_id', 'cid');
+    const { startDeviceFlow } = await import('../plugin-auth');
+    const at = (authorizationUrl: string) => ({ ...DEVICE_MANIFEST.auth, authorizationUrl });
+
+    await seedManifest('p1', DEVICE_MANIFEST);
+    for (const url of ['http://192.168.1.1/device', 'http://localhost:3000/device', 'http://169.254.169.254/latest']) {
+      await expect(startDeviceFlow('p1', at(url) as never)).rejects.toThrow();
+    }
+    expect(fetchMock).not.toHaveBeenCalled();
+
+    await seedManifest('p1', { ...DEVICE_MANIFEST, permissions: ['localNetwork'] });
+    await expect(startDeviceFlow('p1', at('http://169.254.169.254/latest') as never)).rejects.toThrow();
+    expect(fetchMock).not.toHaveBeenCalled();
+    expect(await startDeviceFlow('p1', at('http://192.168.1.1/device') as never)).toMatchObject({ userCode: 'WXYZ' });
+    // A redirect would carry the household's keys to a second address.
+    expect(fetchMock.mock.calls[0][1]).toMatchObject({ redirect: 'manual' });
+  });
+
   it('answers "pending" without hitting the provider when polled before the interval', async () => {
     await seedManifest('p1', DEVICE_MANIFEST);
     const { savePendingAuth, pollDeviceFlow } = await import('../plugin-auth');

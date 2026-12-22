@@ -26,11 +26,80 @@ export function httpUrl(s: string | null | undefined): string | null {
 /** How much of one item's markup is read. */
 export const MAX_HTML_CHARS = 10_000;
 
-const FIRST_IMG_RE = /<img\b[^>]*\bsrc\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))/i;
-const BLOCK_TAG_RE = /<\/?(?:p|div|br|li|ul|ol|h[1-6]|tr|blockquote|section|article|figure|figcaption|table)\b[^>]*>/gi;
-const TAG_RE = /<[^>]*>/g;
-const SCRIPT_STYLE_RE = /<(script|style)\b[^>]*>[\s\S]*?<\/\1>/gi;
-const COMMENT_RE = /<!--[\s\S]*?-->/g;
+// Every pattern below is sticky or looks for one fixed word, so none of them
+// walks ahead for a closing mark. The scans do that themselves and remember
+// when there is none left, which is what keeps them to one pass.
+const IMG_START_RE = /<img\b/gi;
+const IMG_SRC_RE = /<img\b[^>]*\bsrc\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))/iy;
+const BLOCK_TAG_RE = /<\/?(?:p|div|br|li|ul|ol|h[1-6]|tr|blockquote|section|article|figure|figcaption|table)\b/iy;
+const SCRIPT_STYLE_RE = /<(script|style)\b/iy;
+const CLOSING_RE = { script: /<\/script>/gi, style: /<\/style>/gi };
+
+/** `pattern` tried at exactly `at` (a sticky pattern) or from it on (a global one). */
+function matchFrom(pattern: RegExp, html: string, at: number): RegExpExecArray | null {
+  pattern.lastIndex = at;
+  return pattern.exec(html);
+}
+
+/** The first `<img>` with a source, wherever it sits. */
+function firstImageSource(html: string): string {
+  let from = 0;
+  for (;;) {
+    const start = matchFrom(IMG_START_RE, html, from);
+    if (!start) return '';
+    const src = matchFrom(IMG_SRC_RE, html, start.index);
+    if (src) return src[1] ?? src[2] ?? src[3] ?? '';
+    // Everything up to the tag's end has been read. Another `<img` inside
+    // that stretch would only read part of it again.
+    const end = html.indexOf('>', start.index);
+    if (end === -1) return '';
+    from = end + 1;
+  }
+}
+
+/** The markup's words: comments, scripts and styles gone, block tags a space, other tags nothing. */
+function stripMarkup(html: string): string {
+  const out: string[] = [];
+  const noneLeft = { comment: false, script: false, style: false };
+  let at = 0;
+  while (at < html.length) {
+    const open = html.indexOf('<', at);
+    if (open === -1) break;
+    out.push(html.slice(at, open));
+
+    if (!noneLeft.comment && html.startsWith('<!--', open)) {
+      const end = html.indexOf('-->', open + 4);
+      if (end !== -1) {
+        out.push(' ');
+        at = end + 3;
+        continue;
+      }
+      noneLeft.comment = true;
+    }
+
+    const end = html.indexOf('>', open);
+    if (end === -1) {
+      at = open;
+      break;
+    }
+
+    const name = matchFrom(SCRIPT_STYLE_RE, html, open)?.[1].toLowerCase() as 'script' | 'style' | undefined;
+    if (name && !noneLeft[name]) {
+      const closing = matchFrom(CLOSING_RE[name], html, end + 1);
+      if (closing) {
+        out.push(' ');
+        at = closing.index + closing[0].length;
+        continue;
+      }
+      noneLeft[name] = true;
+    }
+
+    if (matchFrom(BLOCK_TAG_RE, html, open)) out.push(' ');
+    at = end + 1;
+  }
+  out.push(html.slice(at));
+  return out.join('');
+}
 
 /**
  * HTML fragment -> plain text plus the first image URL. Block-level tags
@@ -40,19 +109,11 @@ const COMMENT_RE = /<!--[\s\S]*?-->/g;
  */
 export function htmlToText(input: string): SanitizedHtml {
   if (!input) return { text: '', firstImage: null };
-  // The patterns above look ahead for a closing mark from every opening one,
-  // so their cost grows with the square of the length when the closing mark
-  // never comes. A headline card needs a few sentences, not the whole
-  // article, so only the start is read.
+  // A headline card needs a few sentences, not the whole article, so only
+  // the start is read.
   const html = input.length > MAX_HTML_CHARS ? input.slice(0, MAX_HTML_CHARS) : input;
-  const img = FIRST_IMG_RE.exec(html);
-  const firstImage = httpUrl(decodeHTML(img?.[1] ?? img?.[2] ?? img?.[3] ?? ''));
-  const stripped = html
-    .replace(COMMENT_RE, ' ')
-    .replace(SCRIPT_STYLE_RE, ' ')
-    .replace(BLOCK_TAG_RE, ' ')
-    .replace(TAG_RE, '');
-  return { text: normalizeWhitespace(decodeHTML(stripped)), firstImage };
+  const firstImage = httpUrl(decodeHTML(firstImageSource(html)));
+  return { text: normalizeWhitespace(decodeHTML(stripMarkup(html))), firstImage };
 }
 
 /**

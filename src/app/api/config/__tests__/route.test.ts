@@ -2,6 +2,7 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { NextRequest } from 'next/server';
 
 vi.mock('@/lib/auth', () => ({
+  hasEditorSession: vi.fn().mockResolvedValue(true),
   requireSession: vi.fn(),
   requireDisplayAuth: vi.fn(),
   isAuthEnabled: vi.fn().mockResolvedValue(false),
@@ -43,6 +44,7 @@ vi.mock('@/lib/telemetry', () => ({
 
 import { GET, PUT } from '@/app/api/config/route';
 import { readConfig, writeConfig, updateConfigAtomic, configRevision } from '@/lib/config';
+import { hasEditorSession } from '@/lib/auth';
 import { readConfigCached } from '@/lib/config-cache';
 import { CONFIG_REVISION_HEADER } from '@/lib/config-revision';
 import { HUB_TIMEZONE_HEADER } from '@/lib/timezone';
@@ -62,6 +64,7 @@ beforeEach(() => {
   vi.clearAllMocks();
   vi.mocked(readConfig).mockResolvedValue(dummyConfig as never);
   vi.mocked(writeConfig).mockResolvedValue(undefined);
+  vi.mocked(hasEditorSession).mockResolvedValue(true);
   // Stand-in for the real queue: read, mutate, write when the mutator
   // returned something other than what it was given.
   vi.mocked(updateConfigAtomic).mockImplementation(async (mutator) => {
@@ -108,6 +111,56 @@ describe('GET /api/config', () => {
     expect(res.status).toBe(500);
     const json = await res.json();
     expect(json.error).toBeDefined();
+  });
+});
+
+describe('private calendar addresses', () => {
+  const withCalendars = {
+    ...dummyConfig,
+    settings: {
+      ...dummyConfig.settings,
+      calendar: {
+        icalSources: [{ id: 'c1', type: 'ical', name: 'School', url: 'https://calendar.example/private-abc/basic.ics', color: '#fff', enabled: true, myEmail: 'someone@example.com' }],
+        icloudSources: [{ id: 'c2', name: 'Home', url: 'https://caldav.example/1234/', color: '#000', enabled: true }],
+      },
+    },
+  };
+  beforeEach(() => {
+    vi.mocked(readConfig).mockResolvedValue(withCalendars as never);
+    vi.mocked(hasEditorSession).mockResolvedValue(false);
+  });
+
+  it('stay on the hub when a wall asks, for its own screens or for everything', async () => {
+    for (const query of ['', '?display=main']) {
+      const res = await GET(new NextRequest(`http://localhost/api/config${query}`));
+      expect(res.status).toBe(200);
+      const text = await res.text();
+      expect(text).not.toMatch(/private-abc|caldav\.example|someone@/);
+      const { screens, settings } = JSON.parse(text);
+      // What an automation looks up, and what a wall counts, is all there.
+      expect(screens).toEqual(dummyConfig.screens);
+      expect(settings.calendar.icalSources).toEqual([{ id: 'c1', type: 'ical', name: 'School', url: '', color: '#fff', enabled: true }]);
+      expect(settings.calendar.icloudSources).toHaveLength(1);
+    }
+  });
+
+  it('cannot be blanked by saving the copy a wall was sent', async () => {
+    const res = await GET(new NextRequest('http://localhost/api/config'));
+    const revision = res.headers.get(CONFIG_REVISION_HEADER)!;
+    expect(revision).not.toBe(configRevision(withCalendars as never));
+    const put = await PUT(new NextRequest('http://localhost/api/config', {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json', [CONFIG_REVISION_HEADER]: revision },
+      body: JSON.stringify(await res.json()),
+    }));
+    expect(put.status).toBe(409);
+    expect(writeConfig).not.toHaveBeenCalled();
+  });
+
+  it('are there for someone signed in', async () => {
+    vi.mocked(hasEditorSession).mockResolvedValue(true);
+    const res = await GET(new NextRequest('http://localhost/api/config'));
+    expect(await res.json()).toEqual(withCalendars);
   });
 });
 

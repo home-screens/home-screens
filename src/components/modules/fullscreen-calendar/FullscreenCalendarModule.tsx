@@ -447,33 +447,39 @@ export default function FullscreenCalendarModule({
   // its size only roughly (a browser that sets each letter on a whole pixel,
   // as Chromium on Linux does, is a few pixels off over a long title), so the
   // title is measured again at the size it was given and corrected, or the
-  // arrows end up a few pixels from where the finger left them. At rest the
-  // title keeps the size the family chose.
+  // arrows end up a few pixels from where the finger left them. The title
+  // never gets smaller than the tag and the weather beside it; where even
+  // that is too wide (a long language, a big text size), it is cut short
+  // with an ellipsis rather than push the arrows and the weather off the
+  // wall. At rest the title keeps the size the family chose.
   const titleSize = scale.bu * 3.5 * scale.typoMul;
   const headerRef = useRef<HTMLElement>(null);
   const titleRef = useRef<HTMLHeadingElement>(null);
   const fitKey = look.away ? `${headerTitle}|${titleNote}|${look.offset}|${titleSize}|${scale.width}|${status.kind}|${currentTemp != null}` : '';
-  const [titleFit, setTitleFit] = useState({ key: '', scale: 1 });
+  const [titleFit, setTitleFit] = useState({ key: '', scale: 1, cut: false });
   const titleScale = titleFit.key === fitKey ? titleFit.scale : 1;
+  const titleCut = titleFit.key === fitKey && titleFit.cut;
   useLayoutEffect(() => {
     const header = headerRef.current;
     const title = titleRef.current;
     const last = header?.lastElementChild;
     if (!fitKey || !header || !title || !last) return;
     const limit = header.getBoundingClientRect().right - parseFloat(getComputedStyle(header).paddingRight);
-    // The key changed, so the title was just drawn at its full size.
+    // The key changed, so the title was just drawn at its full size, uncut.
     let fit = 1;
-    for (let pass = 0; pass < 3; pass++) {
-      const over = last.getBoundingClientRect().right - limit;
+    let over = last.getBoundingClientRect().right - limit;
+    for (let pass = 0; pass < 4 && over > 0; pass++) {
       const width = title.getBoundingClientRect().width;
-      if (over <= 0 || width <= 0) break;
-      const next = Math.max(0.6, (fit * (width - over - 2)) / width);
+      if (width <= 0) break;
+      const next = Math.max(HEADER_TITLE_MIN_FIT, (fit * (width - over - 2)) / width);
       if (next === fit) break;
       fit = next;
       // The same size the render below gives it, set now so it can be measured.
       title.style.fontSize = `${titleSize * fit}px`;
+      over = last.getBoundingClientRect().right - limit;
     }
-    setTitleFit((prev) => (prev.key === fitKey && prev.scale === fit ? prev : { key: fitKey, scale: fit }));
+    const cut = over > 0 && fit === HEADER_TITLE_MIN_FIT;
+    setTitleFit((prev) => (prev.key === fitKey && prev.scale === fit && prev.cut === cut ? prev : { key: fitKey, scale: fit, cut }));
   // fitKey names titleSize, the only other thing read here.
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [fitKey]);
@@ -563,7 +569,12 @@ export default function FullscreenCalendarModule({
           className="fsc-header-title"
           // Explicit line height: the serif's default line box is ~1.45em,
           // which overshoots the bar and paints descenders over the view.
-          style={{ fontSize: `${titleSize * titleScale}px`, lineHeight: 1.15, margin: 0 }}
+          // Cut short, it clips: the padding keeps the letters that reach past
+          // that line box inside the clip, and the margin gives it back.
+          style={{
+            fontSize: `${titleSize * titleScale}px`, lineHeight: 1.15, margin: 0,
+            ...(titleCut ? { minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', padding: '0.2em 0', margin: '-0.2em 0' } : null),
+          }}
         >
           {headerTitle}
         </h1>
@@ -779,6 +790,9 @@ export default function FullscreenCalendarModule({
 
 /** The header's least height with the arrows in it: a 44 px button and a little room. */
 const LOOK_AHEAD_BAR_MIN = 52;
+
+/** The smallest a stepped title gets: the size of the tag and the weather beside it (1.3 of its 3.5). */
+const HEADER_TITLE_MIN_FIT = 1.3 / 3.5;
 
 /**
  * Beside the header title while stepped away: a tag naming the period

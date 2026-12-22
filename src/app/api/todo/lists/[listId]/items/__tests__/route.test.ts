@@ -1,4 +1,4 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { NextRequest } from 'next/server';
 
 vi.mock('@/lib/auth', () => ({
@@ -54,6 +54,10 @@ const itemsOf = async (listId: string) => (await readTodoData()).lists.find((l) 
 
 beforeEach(async () => {
   vi.clearAllMocks();
+  // The same day the items were made: a ticked item is swept 30 days on, and
+  // on the real clock the ticked Eggs would be gone before any test reads it.
+  vi.useFakeTimers({ toFake: ['Date'] });
+  vi.setSystemTime(new Date('2026-11-20T15:00:00.000Z'));
   resetWallAdded();
   vi.mocked(hasEditorSession).mockResolvedValue(false);
   vi.mocked(readConfig).mockResolvedValue(configWith(shoppingCard()));
@@ -65,6 +69,10 @@ beforeEach(async () => {
       list('jobs', [{ id: 'leaves', text: 'Rake the leaves' }]),
     ],
   }));
+});
+
+afterEach(() => {
+  vi.useRealTimers();
 });
 
 describe('POST /api/todo/lists/[listId]/items from a wall', () => {

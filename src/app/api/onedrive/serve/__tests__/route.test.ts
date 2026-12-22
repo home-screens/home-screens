@@ -1,7 +1,8 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { NextRequest } from 'next/server';
 
 vi.mock('@/lib/auth', () => ({
+  hasEditorSession: vi.fn().mockResolvedValue(true),
   requireSession: vi.fn(),
   requireDisplayAuth: vi.fn(),
   isAuthEnabled: vi.fn().mockResolvedValue(false),
@@ -17,11 +18,16 @@ vi.mock('@/lib/onedrive', async (importOriginal) => {
   return {
     ...actual,
     fetchThumbnail: vi.fn(),
+    isPictureInFolders: vi.fn(),
   };
 });
 
+vi.mock('@/lib/config-cache', () => ({ readConfigCached: vi.fn() }));
+
 import { GET } from '@/app/api/onedrive/serve/route';
-import { fetchThumbnail } from '@/lib/onedrive';
+import { fetchThumbnail, isPictureInFolders } from '@/lib/onedrive';
+import { hasEditorSession } from '@/lib/auth';
+import { readConfigCached } from '@/lib/config-cache';
 
 const mockFetchThumbnail = vi.mocked(fetchThumbnail);
 import { requireDisplayAuth } from '@/lib/auth';
@@ -35,6 +41,31 @@ beforeEach(() => {
 function serveReq(query: string) {
   return new NextRequest(`http://localhost/api/onedrive/serve${query}`);
 }
+
+describe('GET /api/onedrive/serve from a wall', () => {
+  beforeEach(() => {
+    vi.mocked(hasEditorSession).mockResolvedValue(false);
+    vi.mocked(readConfigCached).mockResolvedValue({
+      screens: [{ modules: [{ config: { source: { kind: 'onedrive', folderId: 'holiday' } } }], backgroundRotation: { source: { kind: 'onedrive', folderId: 'garden' } } }],
+      settings: { screensaver: { source: { kind: 'icloud', folderId: 'not-onedrive' } } },
+    } as never);
+    mockFetchThumbnail.mockResolvedValue({ data: new ArrayBuffer(1), contentType: 'image/jpeg' });
+  });
+  afterEach(() => { vi.mocked(hasEditorSession).mockResolvedValue(true); });
+
+  it('serves a picture from a folder that is on a screen, wherever the folder is named', async () => {
+    vi.mocked(isPictureInFolders).mockResolvedValue(true);
+    expect((await GET(serveReq('?itemId=img-1'))).status).toBe(200);
+    const [itemId, folders] = vi.mocked(isPictureInFolders).mock.calls[0];
+    expect([itemId, ...folders]).toEqual(['img-1', 'holiday', 'garden']);
+  });
+
+  it('serves nothing else on the drive, and does not ask Microsoft for it', async () => {
+    vi.mocked(isPictureInFolders).mockResolvedValue(false);
+    expect((await GET(serveReq('?itemId=tax-return'))).status).toBe(404);
+    expect(mockFetchThumbnail).not.toHaveBeenCalled();
+  });
+});
 
 describe('GET /api/onedrive/serve', () => {
   it('streams bytes with immutable cache headers', async () => {

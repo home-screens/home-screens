@@ -1226,3 +1226,29 @@ describe('events the household said no to', () => {
     expect(noAddress.events).toHaveLength(4);
   });
 });
+
+describe('a calendar that asks for too much', () => {
+  const window = ['2025-03-01T00:00:00Z', '2025-03-31T00:00:00Z'] as const;
+  const repeating = (uid: string, rule: string) => `BEGIN:VEVENT
+UID:${uid}
+DTSTART:20250310T090000Z
+DTEND:20250310T100000Z
+SUMMARY:${uid}
+RRULE:${rule}
+END:VEVENT
+`;
+  const calendar = (body: string) => `BEGIN:VCALENDAR\nVERSION:2.0\n${body}END:VCALENDAR`;
+
+  it('leaves out an event that repeats every minute or second, and keeps the rest', async () => {
+    mockFetchResponse(calendar(repeating('tick', 'FREQ=SECONDLY') + repeating('tock', 'FREQ=MINUTELY') + repeating('daily', 'FREQ=DAILY;COUNT=3')));
+    const { events } = await fetchICalEvents([makeSource()], ...window);
+    expect(events.map((e) => e.title)).toEqual(['daily', 'daily', 'daily']);
+  });
+
+  it('stops at a fixed number of events', async () => {
+    const one = (i: number) => `BEGIN:VEVENT\nUID:e${i}\nDTSTART:20250310T090000Z\nDTEND:20250310T100000Z\nSUMMARY:e${i}\nEND:VEVENT\n`;
+    mockFetchResponse(calendar(Array.from({ length: 20_050 }, (_, i) => one(i)).join('')));
+    const { events } = await fetchICalEvents([makeSource()], ...window);
+    expect(events).toHaveLength(20_000);
+  }, 30_000);
+});

@@ -5,7 +5,7 @@ import KeepAsWallLine from '@/components/display/KeepAsWallLine';
 import { displayDescriptors, filterConfigForDisplay, findMainDisplay } from '@/lib/display-filter';
 import ScreenRotator from '@/components/display/ScreenRotator';
 import { hubTimezone } from '@/lib/household-day';
-import { wallConfigEtag } from '@/lib/wall-config';
+import { settingsForWall, wallConfigEtag } from '@/lib/wall-config';
 import DisplayNotFound from '@/components/display/DisplayNotFound';
 import { parseDisplaySearchParams, type DisplaySearchParams } from '@/lib/display-search-params';
 
@@ -51,7 +51,7 @@ export default async function DisplayPage({
       <div style={{ width: '100vw', height: '100vh', overflow: 'hidden', backgroundColor: '#000' }}>
         <ScreenRotator
           screens={filtered.screens}
-          settings={filtered.settings}
+          settings={settingsForWall(filtered.settings)}
           profiles={filtered.profiles}
           rules={filtered.rules}
           hubTimezone={hubTimezone()}
@@ -69,7 +69,7 @@ export default async function DisplayPage({
     <div style={{ width: '100vw', height: '100vh', overflow: 'hidden', backgroundColor: '#000' }}>
       <ScreenRotator
         screens={config.screens}
-        settings={config.settings}
+        settings={settingsForWall(config.settings)}
         profiles={config.profiles}
         rules={config.rules}
         hubTimezone={hubTimezone()}

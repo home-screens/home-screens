@@ -14,6 +14,7 @@ import {
   getProviderHealthReport,
   markSharedStateInterest,
   hasSharedStateInterest,
+  reserveDisplayPlaces,
   __resetForTests,
   type DisplayStatus,
 } from '@/lib/display-commands';
@@ -704,5 +705,20 @@ describe('report ingest respects the known-display cap', () => {
   it('accepts an unknown id while there is still room under the cap', () => {
     recordSharedStateReport('newcomer', { 'a.key': { value: 'x', updatedAt: 1 } });
     expect(getSharedStateReport('newcomer')).not.toBeNull();
+  });
+
+  it('makes room for a display in the config by letting the quietest made-up one go', () => {
+    fillKnownDisplays();
+    reserveDisplayPlaces(['kitchen', 'display-1']);
+
+    drainCommands('kitchen');
+    recordSharedStateReport('kitchen', { 'a.key': { value: 'x', updatedAt: 1 } });
+    expect(getSharedStateReport('kitchen')).not.toBeNull();
+    // One made-up name went, not one that is in the config, and a stranger still gets nothing.
+    expect(getUnadoptedDisplays(['kitchen', 'display-1'])).toHaveLength(62);
+    recordSharedStateReport('display-1', { 'a.key': { value: 'x', updatedAt: 1 } });
+    expect(getSharedStateReport('display-1')).not.toBeNull();
+    recordSharedStateReport('stranger', { 'a.key': { value: 'x', updatedAt: 1 } });
+    expect(getSharedStateReport('stranger')).toBeNull();
   });
 });

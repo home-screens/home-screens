@@ -37,6 +37,11 @@ const MAX_PICTURE_CHARS = 1024 * 1024;
 /** A name or number plate a camera recognised. Longer than this is not one. */
 const MAX_RECOGNISED_CHARS = 60;
 
+/** More words than a wall can show. The rest is dropped, so a chatty automation still gets its alert up. */
+const MAX_ALERT_TITLE_CHARS = 300;
+const MAX_ALERT_MESSAGE_CHARS = 4_000;
+const MAX_ALERT_ICON_CHARS = 200;
+
 export interface AlertRequest {
   type: AlertType;
   title: string;
@@ -142,11 +147,11 @@ export function readAlertRequest(
     ok: true,
     alert: {
       type: ALERT_TYPES.find((known) => known === type) ?? 'info',
-      title,
-      message,
+      title: title.slice(0, MAX_ALERT_TITLE_CHARS),
+      message: message.slice(0, MAX_ALERT_MESSAGE_CHARS),
       // The wall takes each of these only in its own kind, and drops any other.
       duration: typeof body?.duration === 'number' ? body.duration : durationFromAddress(query.get('duration')),
-      icon: words('icon'),
+      icon: words('icon')?.slice(0, MAX_ALERT_ICON_CHARS),
       dismissible:
         typeof body?.dismissible === 'boolean' ? body.dismissible : switchFromAddress(query.get('dismissible')),
       // Wake a sleeping display for a non-urgent alert (urgent always wakes).

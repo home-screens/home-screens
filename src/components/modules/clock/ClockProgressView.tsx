@@ -23,7 +23,7 @@ export default function ClockProgressView({ config, format24h, time, scaledFontS
     ? `${hStr}:${mStr}:${sStr}`
     : `${hStr}:${mStr}`;
 
-  // Day progress: fraction of 24h elapsed (include seconds for smooth movement)
+  // Day progress: fraction of 24h elapsed
   const totalSeconds = hours * 3600 + minutes * 60 + seconds;
   const percentage = (totalSeconds / 86400) * 100;
 
@@ -35,7 +35,9 @@ export default function ClockProgressView({ config, format24h, time, scaledFontS
   const strokeWidth = 8;
   const radius = (svgSize - strokeWidth * 2) / 2;
   const circumference = 2 * Math.PI * radius;
-  const dashOffset = circumference * (1 - percentage / 100);
+  // The ring steps once a minute, by less than anyone can see. Moving it with
+  // the seconds redrew it and its glow on every frame of the day.
+  const dashOffset = circumference * (1 - (hours * 60 + minutes) / 1440);
 
   const timeFontSize = scaledFontSize * 1.8;
   const percentFontSize = scaledFontSize * 0.85;
@@ -82,7 +84,6 @@ export default function ClockProgressView({ config, format24h, time, scaledFontS
             strokeDasharray={circumference}
             strokeDashoffset={dashOffset}
             style={{
-              transition: 'stroke-dashoffset 1s ease',
               filter: `drop-shadow(0 0 4px ${withAlpha(accentColor, 0.25)})`,
             }}
           />

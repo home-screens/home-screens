@@ -1,4 +1,4 @@
-import { fetchWithTimeout } from '@/lib/api-utils';
+import { fetchWithTimeout, type FetchRetryOptions } from '@/lib/api-utils';
 import { parseDeviceCodeStart, type DeviceCodeStart } from '@/lib/oauth-device-flow';
 
 /**
@@ -9,20 +9,10 @@ import { parseDeviceCodeStart, type DeviceCodeStart } from '@/lib/oauth-device-f
  * still answer urlencoded. Server only
  * (it reaches `fetchWithTimeout`); the pure answer rules live in
  * `oauth-device-flow.ts`, which the editor imports.
- */
-export async function postOAuthForm(
-  url: string,
-  params: Record<string, string>,
-  headers: Record<string, string> = {},
-  timeout?: number,
-): Promise<{ ok: boolean; status: number; data: Record<string, unknown> }> {
-  return postTokenRequest(url, params, headers, 'form', timeout);
-}
-
-/**
- * The same request with the fields sent as a form or as a JSON object: a
- * plugin's password sign-in may be a plain JSON login and not an OAuth form.
- * The answer is read the same way either way.
+ *
+ * The fields go as a form or as a JSON object: a plugin's password sign-in
+ * may be a plain JSON login and not an OAuth form. The answer is read the
+ * same way either way.
  */
 export async function postTokenRequest(
   url: string,
@@ -30,6 +20,8 @@ export async function postTokenRequest(
   headers: Record<string, string>,
   format: 'form' | 'json',
   timeout?: number,
+  /** How to reach an address the hub did not choose itself (a plugin's own sign-in service). */
+  reach: Pick<FetchRetryOptions, 'fetchImpl' | 'redirect'> = {},
 ): Promise<{ ok: boolean; status: number; data: Record<string, unknown> }> {
   const res = await fetchWithTimeout(url, {
     method: 'POST',
@@ -40,6 +32,7 @@ export async function postTokenRequest(
     },
     body: format === 'json' ? JSON.stringify(params) : new URLSearchParams(params),
     ...(timeout !== undefined ? { timeout } : {}),
+    ...reach,
   });
   const text = await res.text();
   let data: Record<string, unknown> = {};
@@ -65,6 +58,6 @@ export async function requestDeviceCodeGrant(
   params: Record<string, string>,
   timeout?: number,
 ): Promise<DeviceCodeStart> {
-  const result = await postOAuthForm(url, params, {}, timeout);
+  const result = await postTokenRequest(url, params, {}, 'form', timeout);
   return parseDeviceCodeStart(result.ok, result.status, result.data);
 }

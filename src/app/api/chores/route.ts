@@ -186,6 +186,10 @@ export const POST = async (request: NextRequest) => {
     now: new Date().toISOString(),
   });
 
+  if (toggle.outcome === 'unknown') {
+    return NextResponse.json({ error: 'That chore is no longer on the list.' }, { status: 404 });
+  }
+
   if (toggle.outcome === 'refused') {
     const { refusal, memberId: holder } = toggle.refused;
     return NextResponse.json(

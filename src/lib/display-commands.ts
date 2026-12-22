@@ -210,6 +210,52 @@ const statusMap = new Map<string, DisplayStatus>();
 /** Set of displays that have polled at least once; used for broadcast fan-out. */
 const knownDisplays = new Set<string>();
 
+/** The displays in the config. Their places in the table are never given to a stranger. */
+let adoptedDisplays: ReadonlySet<string> = new Set();
+
+/**
+ * Say which displays the config holds. The route layer calls this before a
+ * poll or a heartbeat is recorded: this file never reads the config itself.
+ */
+export function reserveDisplayPlaces(ids: readonly string[]): void {
+  adoptedDisplays = new Set(ids);
+}
+
+/**
+ * Whether the hub has room to keep track of `displayId`. A full table turns
+ * a name it does not know away, except a display in the config: made-up
+ * names must never keep a real wall from being heard, so the made-up one
+ * heard from least recently makes way for it.
+ */
+function hasPlaceFor(displayId: string): boolean {
+  if (knownDisplays.has(displayId) || knownDisplays.size < MAX_KNOWN_DISPLAYS) return true;
+  if (!adoptedDisplays.has(displayId)) return false;
+  let stalest: string | undefined;
+  let stalestSeen = Infinity;
+  for (const id of knownDisplays) {
+    if (adoptedDisplays.has(id)) continue;
+    const seen = statusMap.get(id)?.lastSeen ?? 0;
+    if (seen < stalestSeen) {
+      stalest = id;
+      stalestSeen = seen;
+    }
+  }
+  if (stalest === undefined) return false;
+  forgetDisplay(stalest);
+  return true;
+}
+
+/** Drop everything kept in memory for one display. */
+function forgetDisplay(id: string): void {
+  knownDisplays.delete(id);
+  statusMap.delete(id);
+  viewportReports.delete(id);
+  commandQueues.delete(id);
+  sharedStateReports.delete(id);
+  providerHealthReports.delete(id);
+  sharedStateInterest.delete(id);
+}
+
 /** Per-tab viewport reports keyed by displayId → clientId. */
 export interface ViewportReport {
   width: number;
@@ -614,7 +660,7 @@ export function drainCommands(displayId?: string): DisplayCommand[] {
   const id = displayId ?? DEFAULT_DISPLAY_KEY;
 
   if (displayId) {
-    if (knownDisplays.size < MAX_KNOWN_DISPLAYS || knownDisplays.has(displayId)) {
+    if (hasPlaceFor(displayId)) {
       knownDisplays.add(displayId);
       const existing = statusMap.get(displayId);
       const now = Date.now();
@@ -691,7 +737,7 @@ export function setDisplayStatus(status: DisplayStatus, displayId?: string): voi
 
   const id = displayId ?? DEFAULT_DISPLAY_KEY;
   if (displayId) {
-    if (knownDisplays.size >= MAX_KNOWN_DISPLAYS && !knownDisplays.has(displayId)) {
+    if (!hasPlaceFor(displayId)) {
       // Cap reached: refuse to register a brand-new display, but accept
       // updates for displays we already know about.
       return;
@@ -810,15 +856,7 @@ export function getUnadoptedDisplays(configDisplayIds: string[]): string[] {
 
   // Evict stale unadopted displays from every tracking structure so they
   // disappear from the editor and don't leak memory for abandoned Pis.
-  for (const id of stale) {
-    knownDisplays.delete(id);
-    statusMap.delete(id);
-    viewportReports.delete(id);
-    commandQueues.delete(id);
-    sharedStateReports.delete(id);
-    providerHealthReports.delete(id);
-    sharedStateInterest.delete(id);
-  }
+  for (const id of stale) forgetDisplay(id);
 
   // Also evict queues enqueued for slugs that have never polled at all;
   // they never enter `knownDisplays`, so the loop above can't reach them.
@@ -841,6 +879,7 @@ export function getUnadoptedDisplays(configDisplayIds: string[]): string[] {
  * calls this: the in-memory queues are global by design.
  */
 export function __resetForTests(): void {
+  adoptedDisplays = new Set();
   commandQueues.clear();
   statusMap.clear();
   knownDisplays.clear();

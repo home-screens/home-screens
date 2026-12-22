@@ -146,3 +146,45 @@ describe('htmlToText on hostile markup', () => {
     expect(text).not.toContain('never read');
   });
 });
+
+/**
+ * What the cleaning did when it was a handful of patterns, written the slow
+ * and obvious way. The one-pass version must agree with it on anything.
+ */
+function slowAndObvious(html: string): { text: string; image: string } {
+  const src = /<img\b[^>]*?\bsrc\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))/i.exec(html);
+  const text = html
+    .replace(/<!--[\s\S]*?-->/g, ' ')
+    .replace(/<(script|style)\b[^>]*>[\s\S]*?<\/\1>/gi, ' ')
+    .replace(/<\/?(?:p|div|br|li|ul|ol|h[1-6]|tr|blockquote|section|article|figure|figcaption|table)\b[^>]*>/gi, ' ')
+    .replace(/<[^>]*>/g, '');
+  return { text: normalizeWhitespace(text), image: src?.[1] ?? src?.[2] ?? src?.[3] ?? '' };
+}
+
+describe('cleaning in one pass', () => {
+  it('agrees with the slow way on well-formed markup in any order', () => {
+    const pieces = [
+      'Hello', ' and ', '<p>', '</p>', '<b>bold</b>', '<br/>', '<!-- a <b> note -->', '<style>p > a { color: red }</style>',
+      '<script type="x">if (a < b) go()</script>', '<img alt="x" src="https://a.example/1.jpg">', "<IMG SRC='https://b.example/2.png'/>",
+      '<img src=https://c.example/3.gif>', '<img alt="none">', '<h2 class="t">', '<table><tr>', '<pre>', '5 > 3', '<a href="x">link</a>',
+    ];
+    let seed = 7;
+    const next = (n: number) => (seed = (seed * 48271) % 2147483647) % n;
+    for (let round = 0; round < 3000; round++) {
+      const html = Array.from({ length: 1 + next(12) }, () => pieces[next(pieces.length)]).join('');
+      const expected = slowAndObvious(html);
+      expect({ html, text: htmlToText(html).text }).toEqual({ html, text: expected.text });
+      expect({ html, image: htmlToText(html).firstImage ?? '' }).toEqual({ html, image: expected.image });
+    }
+  });
+
+  it.each([
+    ['open images', '<img '], ['open comments', '<!--'], ['open scripts', '<script>'], ['open styles', '<style '], ['open tags', '<'],
+  ])('is quick with a page of %s', (_what, piece) => {
+    const html = piece.repeat(Math.ceil(MAX_HTML_CHARS / piece.length));
+    const started = performance.now();
+    for (let i = 0; i < 20; i++) htmlToText(html);
+    // The patterns took 12 to 30 ms a page, one pass well under one.
+    expect(performance.now() - started).toBeLessThan(150);
+  });
+});

@@ -19,6 +19,17 @@ const MAX_REDIRECTS = 5;
 const FETCH_RETRIES = 2;
 const MAX_BODY_BYTES = 4 * 1024 * 1024;
 
+/**
+ * How much one document may ask of the hub. A family's busiest calendar is a
+ * few thousand events over the longest window; past this a feed is broken or
+ * hostile, and working through all of it would hold up every wall.
+ */
+const MAX_EVENTS = 20_000;
+/** Time spent opening out repeating events in one document before the rest are left closed. */
+const MAX_EXPAND_MS = 10_000;
+/** Rules that repeat faster than any calendar app offers. */
+const TOO_OFTEN = new Set(['SECONDLY', 'MINUTELY']);
+
 /** Extract the string value from a node-ical ParameterValue (string | {val, params}). */
 function paramValue(v: unknown): string {
   if (typeof v === 'string') return v;
@@ -95,12 +106,23 @@ export function parseICSEvents(
   }
   const components = ical.sync.parseICS(text);
   const events: CalendarEvent[] = [];
+  let expandMs = 0;
+  let leftClosed = 0;
 
   for (const component of Object.values(components)) {
     if (!component || component.type !== 'VEVENT') continue;
+    if (events.length >= MAX_EVENTS) {
+      log.warn(`"${source.name}" (${source.id}) has more than ${MAX_EVENTS} events in this window; the rest are left out`);
+      break;
+    }
     const vevent = component as VEvent;
 
     if (vevent.rrule) {
+      if (expandMs > MAX_EXPAND_MS || TOO_OFTEN.has(ruleFrequency(vevent))) {
+        leftClosed++;
+        continue;
+      }
+      const startedAt = performance.now();
       // Expand recurring event within the time window. The recurrence engine
       // gives up past 10,000 steps (a rule every 15 minutes, or a long COUNT
       // from decades ago), and that one series must not cost the rest of the
@@ -117,6 +139,8 @@ export function parseICSEvents(
       } catch (err) {
         log.warn(`Skipped a repeating event in "${source.name}" (${source.id}) that could not be expanded: ${err instanceof Error ? err.message : String(err)}`);
         continue;
+      } finally {
+        expandMs += performance.now() - startedAt;
       }
       const onlyMonth = yearlyRuleStartMonth(vevent);
 
@@ -151,6 +175,9 @@ export function parseICSEvents(
     }
   }
 
+  if (leftClosed > 0) {
+    log.warn(`Left out ${leftClosed} repeating events in "${source.name}" (${source.id}): they repeat too often, or the calendar took too long to work out`);
+  }
   return events;
 }
 
@@ -595,6 +622,10 @@ function yearlyRuleStartMonth(vevent: VEvent): string | null {
   if (YEARLY_SHAPING_PARTS.some((part) => options[part] != null)) return null;
   const start = wallDate(vevent.start, vevent);
   return Number(start.slice(8, 10)) === Number(monthDays[0]) ? start.slice(5, 7) : null;
+}
+
+function ruleFrequency(vevent: VEvent): string {
+  return String(vevent.rrule?.options?.freq ?? '').toUpperCase();
 }
 
 /** Convert a VEvent (or instance) into our CalendarEvent format. */

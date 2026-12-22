@@ -41,6 +41,7 @@ vi.mock('fs', () => {
 
 // --- auth mock: pass-through (matches reference test pattern) ---------------
 vi.mock('@/lib/auth', () => ({
+  hasEditorSession: vi.fn().mockResolvedValue(true),
   requireSession: vi.fn(),
   requireDisplayAuth: vi.fn(),
   isAuthEnabled: vi.fn().mockResolvedValue(false),
@@ -655,7 +656,7 @@ describe('POST /api/chores', () => {
     expect(planPointsMove).not.toHaveBeenCalled();
   });
 
-  it('OMITS rewards from the response when the chore is not found', async () => {
+  it('does not tick a chore the household does not have', async () => {
     const res = await POST(
       makePostRequest({
         choreId: 'chore-unknown',
@@ -665,8 +666,9 @@ describe('POST /api/chores', () => {
     );
     const json = await res.json();
 
-    expect(res.status).toBe(200);
-    expect(json.rewards).toBeUndefined();
+    expect(res.status).toBe(404);
+    expect(json.completions).toBeUndefined();
+    expect(planPointsMove).not.toHaveBeenCalled();
   });
 
   it('does NOT include a warning when balance stayed non-negative', async () => {

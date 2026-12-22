@@ -14,6 +14,7 @@ vi.mock('@/lib/display-commands', () => {
       queue.push({ displayId, type, payload, timestamp: Date.now() });
     }),
     drainCommands: vi.fn(() => queue.splice(0)),
+    reserveDisplayPlaces: vi.fn(),
     getDisplayStatus: vi.fn(() => status),
     setDisplayStatus: vi.fn((s: Record<string, unknown>) => {
       status = s;
@@ -67,6 +68,7 @@ vi.mock('@/lib/display-revisions', () => ({
 }));
 
 vi.mock('@/lib/auth', () => ({
+  hasEditorSession: vi.fn().mockResolvedValue(true),
   requireSession: vi.fn(),
   requireDisplayAuth: vi.fn(),
   isAuthEnabled: vi.fn().mockResolvedValue(false),
@@ -1482,6 +1484,38 @@ describe('POST /api/display/status', () => {
       makeParams('status'),
     );
     expect(res.status).toBe(400);
+  });
+
+  it('keeps the fields it knows, at a sane length, and nothing else a caller adds', async () => {
+    vi.mocked(readConfig).mockResolvedValue({ displays: [{ id: 'kitchen', name: 'Kitchen', screens: [] }] } as never);
+    const res = await POST(new NextRequest('http://localhost/api/display/status', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        displayId: 'kitchen',
+        currentScreen: { index: 2, id: 's1', name: 'x'.repeat(5000), extra: 'y'.repeat(5000) },
+        screenCount: 3,
+        activeProfile: 'p1',
+        displayState: 'active',
+        timestamp: 123,
+        cacheStats: { entries: 1, maxEntries: 100, fresh: 1, stale: 0, inflight: 0, hits: 4, misses: 1, evictions: 0, junk: 'z',
+          details: [{ url: '/api/chores', ageMs: 5, ttlMs: 10, stale: false, junk: 'z' }, 'not a row'] },
+        junk: 'z'.repeat(5000),
+      }),
+    }), makeParams('status'));
+    expect(res.status).toBe(200);
+    const [status] = vi.mocked(setDisplayStatus).mock.calls[0];
+    expect(status).toMatchObject({
+      currentScreen: { index: 2, id: 's1', name: 'x'.repeat(200) },
+      screenCount: 3,
+      activeProfile: 'p1',
+      displayState: 'active',
+      timestamp: 123,
+    });
+    expect(status.cacheStats).toEqual({ entries: 1, maxEntries: 100, fresh: 1, stale: 0, inflight: 0, hits: 4, misses: 1, evictions: 0,
+      details: [{ url: '/api/chores', ageMs: 5, ttlMs: 10, stale: false }] });
+    expect(JSON.stringify(status)).not.toContain('junk');
+    expect(status.currentScreen).not.toHaveProperty('extra');
   });
 
   it('drops hwStats from a heartbeat so a display token cannot overwrite the reporter\'s stats', async () => {

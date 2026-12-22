@@ -22,6 +22,10 @@ const LOCALE_CHORES_TAB: Record<string, string> = {
   'nl-NL': 'Klusjes',
   'pt-BR': 'Tarefas',
   'da-DK': 'Pligter',
+  'it-IT': 'Faccende',
+  'sv-SE': 'Sysslor',
+  'nb-NO': 'Plikter',
+  'pl-PL': 'Obowiązki',
 };
 
 for (const locale of Object.keys(LOCALES)) {

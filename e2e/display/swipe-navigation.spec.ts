@@ -1,7 +1,7 @@
 import type { Page } from '@playwright/test';
 import { test, expect } from '../fixtures';
 import { baseConfig, makeScreen, textModule } from '../helpers/config-fixtures';
-import { renderOnDisplay } from '../helpers/display';
+import { renderOnDisplay, waitForWallListening } from '../helpers/display';
 import { buildModuleInstance } from '../helpers/module-fixtures';
 import { seedHouseholdChores } from '../helpers/api';
 import { SETTLE_MS } from '../helpers/timing';
@@ -201,18 +201,10 @@ test.describe('real touch input', () => {
     await client.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
   }
 
-  /**
-   * The touch-action root style lands in ScreenRotator's mount effect, after
-   * hydration: a touch dispatched before it commits would race the fix.
-   */
-  async function waitForTouchAction(page: Page) {
-    await page.waitForFunction(() => document.body.style.touchAction === 'pan-y');
-  }
-
   test('a real-touch leftward flick advances to the next screen', async ({ page, request }) => {
     await renderOnDisplay(page, request, frozenConfig());
     await expect(page.getByText(A, { exact: true })).toBeVisible();
-    await waitForTouchAction(page);
+    await waitForWallListening(page);
 
     await touchFlick(page, { x: 800, y: 1400 }, { x: 300, y: 1400 });
     await expect(page.getByText(B, { exact: true })).toBeVisible();
@@ -221,7 +213,7 @@ test.describe('real touch input', () => {
   test('a real-touch rightward flick goes to the previous screen', async ({ page, request }) => {
     await renderOnDisplay(page, request, frozenConfig());
     await expect(page.getByText(A, { exact: true })).toBeVisible();
-    await waitForTouchAction(page);
+    await waitForWallListening(page);
 
     await touchFlick(page, { x: 300, y: 1400 }, { x: 800, y: 1400 });
     await expect(page.getByText(C, { exact: true })).toBeVisible();
@@ -248,7 +240,7 @@ test.describe('real touch input', () => {
     }));
     const chartEl = display.module('fullscreen-chore-chart');
     await expect(chartEl).toBeVisible();
-    await waitForTouchAction(page);
+    await waitForWallListening(page);
 
     // Start the flick dead-center: inside the chore list, the exact spot
     // that used to cancel.

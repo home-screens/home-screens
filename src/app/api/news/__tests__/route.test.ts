@@ -4,6 +4,7 @@ import { hasEditorSession } from '@/lib/auth';
 import { readConfig } from '@/lib/config';
 import { isSafeExternalUrl, isSafeLocalOrExternalUrl } from '@/lib/url-safety';
 import type { ScreenConfiguration } from '@/types/config';
+import { EDITOR_PAGE_HEADER } from '@/lib/editor-page-header';
 
 vi.mock('@/lib/auth', () => ({
   requireDisplayAuth: vi.fn(),
@@ -431,9 +432,18 @@ describe('GET /api/news', () => {
       expect(fetchMock).not.toHaveBeenCalled();
     });
 
+    it('ignores lan= from a page that is not the editor, even where no password makes everyone the editor', async () => {
+      const res = await GET(new NextRequest(
+        `http://localhost/api/news?feed=${encodeURIComponent(LAN_FEED)}&lan=${encodeURIComponent(LAN_FEED)}`,
+      ));
+      expect((await res.json()).feeds[0]).toMatchObject({ ok: false, error: 'blocked-url' });
+      expect(isSafeLocalOrExternalUrl).not.toHaveBeenCalled();
+    });
+
     it('lets an editor session check a feed it has not saved yet', async () => {
       const res = await GET(new NextRequest(
         `http://localhost/api/news?feed=${encodeURIComponent(LAN_FEED)}&lan=${encodeURIComponent(LAN_FEED)}`,
+        { headers: { [EDITOR_PAGE_HEADER]: '1' } },
       ));
       const json = await res.json();
       expect(json.feeds[0]).toMatchObject({ url: LAN_FEED, ok: true });
@@ -453,6 +463,7 @@ describe('GET /api/news', () => {
     it('lan= only covers the URL it names', async () => {
       const res = await GET(new NextRequest(
         `http://localhost/api/news?feed=${encodeURIComponent(LAN_FEED)}&lan=${encodeURIComponent('http://192.168.1.9/other')}`,
+        { headers: { [EDITOR_PAGE_HEADER]: '1' } },
       ));
       const json = await res.json();
       expect(json.feeds[0]).toMatchObject({ ok: false, error: 'blocked-url' });

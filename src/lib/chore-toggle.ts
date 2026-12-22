@@ -80,6 +80,8 @@ export type ChoreToggleResult =
   | { outcome: 'noop'; data: CompletionsData }
   /** The lists changed, `direction` says which way. */
   | { outcome: 'changed'; direction: 'complete' | 'uncomplete'; data: CompletionsData }
+  /** A tick for a chore the household does not have. The lists are as they were. */
+  | { outcome: 'unknown'; data: CompletionsData }
   /** A bonus chore someone else has, or that is not open to this person. The lists are as they were. */
   | { outcome: 'refused'; refused: BonusCheck; data: CompletionsData };
 
@@ -92,9 +94,10 @@ export type ChoreToggleResult =
  * the chore back off or moves tickets twice. A bonus chore can be finished
  * only by someone it is open to, and an up-for-grabs one only once and only by
  * whoever is holding it; an everyone-can chore already done this time round
- * is a no-op, like a repeat tick. A chore that no longer exists is still
- * ticked and un-ticked: the mark is the household's, whatever became of the
- * chore. What a tick does to the chore's grabs is `applyToggleGrabEffects`.
+ * is a no-op, like a repeat tick. A chore the household does not have (it was
+ * removed, or never was) cannot be ticked, or anyone on the network could
+ * fill the saved file with made-up ones; a tick already there can still be
+ * taken off. What a tick does to the chore's grabs is `applyToggleGrabEffects`.
  */
 export function applyChoreToggle(
   data: CompletionsData,
@@ -114,6 +117,8 @@ export function applyChoreToggle(
   const plan = planChoreToggle(data.completions, choreId, memberId, date, counts, now);
 
   if (direction !== undefined && direction !== plan.direction) return { outcome: 'noop', data };
+
+  if (plan.direction === 'complete' && !chore) return { outcome: 'unknown', data };
 
   if (plan.direction === 'complete' && chore && isBonusChore(chore)) {
     const before: BonusMarks = { completions: data.completions, grabs, bonusResets };

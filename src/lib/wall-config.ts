@@ -1,4 +1,4 @@
-import type { ScreenConfiguration, DisplayNode } from '@/types/config';
+import type { GlobalSettings, ScreenConfiguration, DisplayNode } from '@/types/config';
 import { configRevision } from './config';
 import { LEGACY_DISPLAY_ID } from './display-filter';
 import { hubTimezone } from './household-day';
@@ -19,6 +19,33 @@ function scopeToDisplay(config: ScreenConfiguration, displayId: string): ScreenC
     display.id === displayId ? display : { id: display.id, name: display.name, screens: [] },
   );
   return { ...config, displays };
+}
+
+/**
+ * The settings without what only the hub and the editor need. A secret
+ * calendar link works from anywhere and outlives a new password, and the
+ * hub fetches calendars itself, so a wall is told that a calendar exists
+ * (its id, name, color and switch) and never where it is.
+ */
+export function settingsForWall(settings: GlobalSettings): GlobalSettings {
+  const calendar = settings?.calendar;
+  if (!calendar?.icalSources?.length && !calendar?.icloudSources?.length) return settings;
+  return {
+    ...settings,
+    calendar: {
+      ...calendar,
+      ...(calendar.icalSources
+        ? { icalSources: calendar.icalSources.map(({ myEmail: _dropped, ...source }) => ({ ...source, url: '' })) }
+        : {}),
+      ...(calendar.icloudSources ? { icloudSources: calendar.icloudSources.map((source) => ({ ...source, url: '' })) } : {}),
+    },
+  };
+}
+
+/** The whole config as a caller that is not signed in may read it: every screen, no private addresses. */
+export function configForWall(config: ScreenConfiguration): ScreenConfiguration {
+  const settings = settingsForWall(config.settings);
+  return settings === config.settings ? config : { ...config, settings };
 }
 
 /**
@@ -47,7 +74,7 @@ export function wallBody(config: ScreenConfiguration, answers: WallAnswers, disp
   if (kept !== undefined) return kept;
   // An unknown id leaves no matching node, so the client's filter returns null
   // and it self-heals to /display. That is the existing deleted-display path.
-  const body = JSON.stringify(scopeToDisplay(config, displayId));
+  const body = JSON.stringify(scopeToDisplay(configForWall(config), displayId));
   // Only ids the config knows are kept, so made-up ids cannot grow the map.
   if (displayId === LEGACY_DISPLAY_ID || config.displays?.some((display) => display.id === displayId)) {
     answers.bodies.set(displayId, body);

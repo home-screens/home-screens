@@ -1,4 +1,5 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
+import { signPayload } from '@/lib/signed-payload';
 
 /*
  * Testing strategy:
@@ -34,6 +35,12 @@ function fsMock() {
 type ProxyFn = (request: unknown) => unknown;
 
 // ─── Helpers ────────────────────────────────────────
+
+/** A session cookie as the hub makes one, signed with the `cookieSecret` the auth file below holds. */
+function signedIn(over: Record<string, unknown> = {}, secret = 'c'): string {
+  const now = Math.floor(Date.now() / 1000);
+  return `hs-session=${signPayload({ iat: now, exp: now + 3600, ...over }, secret)}`;
+}
 
 /** Create a minimal request object matching what proxy expects from NextRequest */
 function makeRequest(
@@ -339,11 +346,11 @@ describe('proxy: auth enabled: editor pages require authentication', () => {
   });
 
   it('allows GET /editor with a valid session cookie', () => {
-    expect(isPassThrough(proxy(makeRequest('/editor', { cookie: 'hs-session=valid-token' })))).toBe(true);
+    expect(isPassThrough(proxy(makeRequest('/editor', { cookie: signedIn() })))).toBe(true);
   });
 
   it('allows GET /editor/settings with a valid session cookie', () => {
-    expect(isPassThrough(proxy(makeRequest('/editor/settings', { cookie: 'hs-session=tok.en' })))).toBe(true);
+    expect(isPassThrough(proxy(makeRequest('/editor/settings', { cookie: signedIn() })))).toBe(true);
   });
 
   it('redirects GET /remote to /login?from=/remote', () => {
@@ -355,7 +362,7 @@ describe('proxy: auth enabled: editor pages require authentication', () => {
   });
 
   it('allows GET /remote with a valid session cookie', () => {
-    expect(isPassThrough(proxy(makeRequest('/remote', { cookie: 'hs-session=valid' })))).toBe(true);
+    expect(isPassThrough(proxy(makeRequest('/remote', { cookie: signedIn() })))).toBe(true);
   });
 
   it('uses the request origin for the redirect URL', () => {
@@ -552,14 +559,22 @@ describe('proxy: auth enabled: cookie presence check', () => {
   });
 
   it('accepts hs-session alongside other cookies', () => {
-    const result = proxy(makeRequest('/editor', { cookie: 'other=x; hs-session=tok; another=y' }));
+    const result = proxy(makeRequest('/editor', { cookie: `other=x; ${signedIn()}; another=y` }));
     expect(isPassThrough(result)).toBe(true);
   });
 
-  it('does not validate cookie contents (just presence check)', () => {
-    // Even a nonsense cookie value passes the proxy: real validation is in requireSession()
-    const result = proxy(makeRequest('/editor', { cookie: 'hs-session=garbage.not.a.real.token' }));
-    expect(isPassThrough(result)).toBe(true);
+  it.each([
+    ['made up', 'hs-session=garbage.not.a.real.token'],
+    ['signed with another secret', signedIn({}, 'someone-else')],
+    ['out of date', signedIn({ exp: 1 })],
+  ])('sends a page to sign-in when its cookie is %s', (_what, cookie) => {
+    for (const page of ['/editor', '/remote']) {
+      expect(isRedirect(proxy(makeRequest(page, { cookie })))).toMatchObject({ pathname: '/login', from: page });
+    }
+  });
+
+  it('leaves judging the cookie of an API call to its route', () => {
+    expect(isPassThrough(proxy(makeRequest('/api/secrets', { cookie: 'hs-session=garbage' })))).toBe(true);
   });
 });
 
@@ -597,10 +612,11 @@ describe('proxy: auth enabled: Bearer token and query token passthrough', () => 
     expect(await is401(proxy(makeRequest('/api/secrets', { authorization: 'Basic dXNlcjpwYXNz' })))).toBe(true);
   });
 
-  it('redirects /editor even with Bearer token (editor requires cookie)', () => {
-    const result = proxy(makeRequest('/editor', { authorization: 'Bearer tok' }));
-    // Bearer tokens pass through for page routes too.
-    expect(isPassThrough(result)).toBe(true);
+  it('opens no page for a display key, in a header or in the address', () => {
+    for (const page of ['/editor', '/remote']) {
+      expect(isRedirect(proxy(makeRequest(page, { authorization: 'Bearer tok' })))).not.toBeNull();
+      expect(isRedirect(proxy(makeRequest(page, { search: '?token=tok' })))).not.toBeNull();
+    }
   });
 });
 

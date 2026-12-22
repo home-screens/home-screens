@@ -1,5 +1,6 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { editorFetch, isSessionExpired } from '@/lib/editor-fetch';
+import { CONFIG_REVISION_HEADER, wallCopyRevision } from '@/lib/config-revision';
 import { HUB_REQUEST_TIMEOUT_MS, HubUnreachableError, readJson } from '@/lib/hub-request';
 
 /**
@@ -45,6 +46,15 @@ afterEach(() => {
 });
 
 describe('editorFetch', () => {
+  it('goes to sign-in when the hub answered with the copy it gives a wall, which nobody may edit', async () => {
+    mockFetch.mockResolvedValue(new Response('{}', { status: 200, headers: { [CONFIG_REVISION_HEADER]: wallCopyRevision('abc123') } }));
+    await expect(editorFetch('/api/config')).rejects.toSatisfy(isSessionExpired);
+    expect(hrefAssignments).toHaveLength(1);
+
+    mockFetch.mockResolvedValue(new Response('{}', { status: 200, headers: { [CONFIG_REVISION_HEADER]: 'abc123' } }));
+    expect((await editorFetch('/api/config')).status).toBe(200);
+  });
+
   it('passes through a successful response unchanged', async () => {
     const res = new Response('ok', { status: 200 });
     mockFetch.mockResolvedValue(res);

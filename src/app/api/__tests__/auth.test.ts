@@ -1,9 +1,10 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { describe, it, expect, vi, beforeEach, afterAll } from 'vitest';
 import { NextRequest } from 'next/server';
 
 /* ─── Mock @/lib/auth ────────────────────────── */
 
 vi.mock('@/lib/auth', () => ({
+  hasEditorSession: vi.fn().mockResolvedValue(true),
   verifyPassword: vi.fn(),
   readAuthState: vi.fn(),
   createSessionCookie: vi.fn(),
@@ -97,8 +98,17 @@ function makeGetRequest(
   });
 }
 
+// Wrong tries from every address at home share one count that empties after a
+// minute, so each test starts more than a minute after the one before it.
+let testClock = Date.now();
 beforeEach(() => {
   vi.clearAllMocks();
+  testClock += 61_000;
+  vi.useFakeTimers({ toFake: ['Date'], now: testClock });
+});
+
+afterAll(() => {
+  vi.useRealTimers();
 });
 
 // ═══════════════════════════════════════════════
@@ -274,6 +284,26 @@ describe('POST /api/auth/login', () => {
     );
 
     expect(res.status).toBe(200);
+  });
+
+  it('slows guessing spread over many addresses at home, and for a minute at most', async () => {
+    vi.mocked(verifyPassword).mockResolvedValue(false);
+    const from = (ip: string) => loginRoute.POST(
+      makePostRequest('/api/auth/login', { password: 'wrong' }, { 'x-hs-client-ip': ip }),
+    );
+    for (let i = 0; i < 30; i++) expect((await from(`10.1.0.${i}`)).status).toBe(401);
+
+    // An address that never tried waits too, and is told how long.
+    const waiting = await from('10.1.1.1');
+    expect(waiting.status).toBe(429);
+    const seconds = Number(waiting.headers.get('Retry-After'));
+    expect(seconds).toBeGreaterThan(0);
+    expect(seconds).toBeLessThanOrEqual(60);
+
+    vi.setSystemTime(testClock + 60_001);
+    expect((await from('10.1.1.1')).status).toBe(401);
+    // This test moved the clock on itself.
+    testClock += 60_001;
   });
 
   it('successful login clears rate-limit failures for that IP', async () => {

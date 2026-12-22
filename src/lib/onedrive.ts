@@ -6,6 +6,7 @@ import { createOAuthTokenStore } from './oauth-token-store';
 import { classifyDeviceTokenAnswer, type DeviceTokenAnswer } from './oauth-device-flow';
 import { requestDeviceCodeGrant } from './oauth-form-post';
 import { ONEDRIVE_MAX_SAMPLE } from './onedrive-shared';
+import { PICTURE_HEAD_BYTES, sniffImageContentType } from './media-formats';
 import { logger } from './logger';
 import type { MediaListItem } from '@/types/config';
 
@@ -90,7 +91,38 @@ export async function onedriveDisconnect(): Promise<void> {
 export const onedrivePhotoListCache = createTTLCache<MediaListItem[]>(5 * 60_000);
 export const onedrivePhotoBytesCache = createPictureBytesCache();
 
+/** Every picture seen in each folder that was listed, so the wall's route can tell one from any other file. */
+const picturesByFolder = new Map<string, Set<string>>();
+/** When a folder was last read only to answer `isPictureInFolders`, and the read if it is still out. */
+const folderChecks = new Map<string, { at: number; read: Promise<unknown> }>();
+const FOLDER_CHECK_MS = 60_000;
+
+/**
+ * Whether `itemId` is a picture in one of `folderIds`. A wall keeps its list
+ * for a while, so a hub that restarted in between has not listed the folder
+ * yet and reads it once here; at most once a minute, so made-up ids cannot
+ * keep it asking Microsoft.
+ */
+export async function isPictureInFolders(itemId: string, folderIds: Iterable<string>): Promise<boolean> {
+  const folders = [...folderIds];
+  const seen = () => folders.some((id) => picturesByFolder.get(id)?.has(itemId));
+  if (seen()) return true;
+  await Promise.all(folders.map((id) => {
+    let check = folderChecks.get(id);
+    if (!check || Date.now() - check.at > FOLDER_CHECK_MS) {
+      check = { at: Date.now(), read: listPhotos(id, 1).catch((error) => {
+        log.warn('Could not read a folder to check a picture:', error instanceof Error ? error.message : error);
+      }) };
+      folderChecks.set(id, check);
+    }
+    return check.read;
+  }));
+  return seen();
+}
+
 function clearOneDriveCaches(): void {
+  picturesByFolder.clear();
+  folderChecks.clear();
   onedrivePhotoListCache.clear();
   onedrivePhotoBytesCache.clear();
 }
@@ -353,6 +385,11 @@ export async function listPhotos(folderId: string, count: number): Promise<OneDr
     url = (data['@odata.nextLink'] as string | undefined) ?? null;
   }
 
+  // Added to, never replaced: a wall may still be showing the list before this one.
+  const known = picturesByFolder.get(folderId) ?? new Set<string>();
+  for (const image of images) known.add(image.id);
+  picturesByFolder.set(folderId, known);
+
   return shuffleArray(images).slice(0, Math.min(count, ONEDRIVE_MAX_SAMPLE));
 }
 
@@ -404,7 +441,18 @@ async function fetchOriginal(itemId: string): Promise<{ data: ArrayBuffer; conte
     log.error('Photo has no thumbnail and its original is too large to proxy:', itemId);
     throw new OneDriveError('Could not load the photo', 502);
   }
-  return { data, contentType: res.headers.get('Content-Type') || 'image/jpeg' };
+  // No thumbnail also describes a document. Only a picture may leave here:
+  // one by its bytes, or one Microsoft calls a picture (HEIC, TIFF), though
+  // never an SVG, which a browser opened on it would run as a page.
+  const contentType = res.headers.get('Content-Type');
+  const called = contentType?.toLowerCase() ?? '';
+  const isPicture = sniffImageContentType(new Uint8Array(data).subarray(0, PICTURE_HEAD_BYTES)) !== null
+    || (called.startsWith('image/') && !called.startsWith('image/svg'));
+  if (!isPicture) {
+    log.warn('Refused to serve a file that is not a picture:', itemId);
+    throw new OneDriveError('Could not load the photo', 404);
+  }
+  return { data, contentType: contentType || 'image/jpeg' };
 }
 
 /** Whose account is connected, for the status line. Best-effort. */

@@ -21,6 +21,10 @@ const LOCALE_TODAY: Record<string, string> = {
   'nl-NL': 'Vandaag',
   'pt-BR': 'Hoje',
   'da-DK': 'I dag',
+  'it-IT': 'Oggi',
+  'sv-SE': 'I dag',
+  'nb-NO': 'I dag',
+  'pl-PL': 'Dzisiaj',
 };
 
 const CHORE_DATA = {

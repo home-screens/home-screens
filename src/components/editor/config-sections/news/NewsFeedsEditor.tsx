@@ -8,6 +8,7 @@ import LabeledInput from '@/components/ui/LabeledInput';
 import Toggle from '@/components/ui/Toggle';
 import { NESTED_INPUT_CLASS } from '@/components/ui/input-classes';
 import { editorFetch, isSessionExpired } from '@/lib/editor-fetch';
+import { EDITOR_PAGE_HEADER } from '@/lib/editor-page-header';
 import { newsEditorUrl } from '@/lib/fetch-keys';
 import { isVirtualSource } from '@/lib/news/sources';
 import type { NewsResponse } from '@/lib/news/types';
@@ -63,7 +64,7 @@ export function NewsFeedsEditor({ feeds, onChange }: NewsFeedsEditorProps) {
     if (!url) return;
     setChecks((prev) => ({ ...prev, [feed.id]: { status: 'checking' } }));
     try {
-      const res = await editorFetch(url);
+      const res = await editorFetch(url, { headers: { [EDITOR_PAGE_HEADER]: '1' } });
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       const data = (await res.json()) as NewsResponse;
       const result = data.feeds?.[0];

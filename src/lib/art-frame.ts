@@ -93,15 +93,28 @@ function recessSvg(w: number, h: number, u: number): string {
 /** A 4 pixel weave, light and dark threads over grey, laid over the painting in soft light. */
 const WEAVE = Buffer.from('<svg xmlns="http://www.w3.org/2000/svg" width="4" height="4"><rect width="4" height="4" fill="#808080" fill-opacity="0.2"/><path d="M0 0h2v2H0zM2 2h2v2H2z" fill="#a8a8a8" fill-opacity="0.2"/><path d="M2 0h2v2H2zM0 2h2v2H0z" fill="#606060" fill-opacity="0.2"/></svg>');
 
+type Raw = { width: number; height: number; channels: 1 | 2 | 3 | 4 };
+const rawOf = ({ width, height, channels }: Raw): Raw => ({ width, height, channels });
+
+/** Fine noise at a faint opacity, as big as the sheet of paper it goes on. */
+async function paperGrain(width: number, height: number): Promise<{ input: Buffer; raw: Raw }> {
+  const sharp = (await import('sharp')).default;
+  const { data, info } = await sharp({ create: { width, height, channels: 3, background: '#808080', noise: { type: 'gaussian', mean: 128, sigma: 22 } } })
+    .ensureAlpha(0.16).raw().toBuffer({ resolveWithObject: true });
+  return { input: data, raw: rawOf(info) };
+}
+
 /** `layout` is the one the caller already told the wall about, so the label lands where the picture expects it. */
 export async function composeArtWall(image: Buffer, hanging: ArtHanging, canvas: Canvas, layout?: ArtLayout): Promise<ComposedArt | null> {
   const sharp = (await import('sharp')).default;
-  const upright = await sharp(image).rotate().toBuffer({ resolveWithObject: true });
-  const { width, height } = upright.info;
+  // Only the header is read here. Each use below decodes straight to the size
+  // it needs; turning the whole painting upright first meant decoding and
+  // saving it again at full size.
+  const { width, height } = (await sharp(image).metadata()).autoOrient;
   if (!width || !height) return null;
 
   const fromPainting = async () => {
-    const { data } = await sharp(upright.data).resize(8, 8, { fit: 'fill' }).removeAlpha().raw().toBuffer({ resolveWithObject: true });
+    const { data } = await sharp(image).rotate().resize(8, 8, { fit: 'fill' }).removeAlpha().raw().toBuffer({ resolveWithObject: true });
     const sum = [0, 0, 0];
     for (let i = 0; i < data.length; i += 3) { sum[0] += data[i]; sum[1] += data[i + 1]; sum[2] += data[i + 2]; }
     return mutedTone([sum[0] / 64, sum[1] / 64, sum[2] / 64]);
@@ -114,20 +127,21 @@ export async function composeArtWall(image: Buffer, hanging: ArtHanging, canvas:
   const placed = layout ?? artLayout(hanging.fit, width / height, canvas, hanging.mat, matLettering(hanging.mat));
   const { opening } = placed;
 
-  const layers: Array<{ input: Buffer; left: number; top: number; blend?: 'over' | 'soft-light' }> = [];
+  // Layers are handed on as plain pixels: packing each as a PNG only to
+  // unpack it a moment later was most of the work.
+  const layers: Array<{ input: Buffer; raw: Raw; left: number; top: number; blend?: 'over' | 'soft-light' }> = [];
   if (paper) {
     // Paper grain on the mat: fine noise in soft light, too faint to see as dots.
     const sheet = placed.frame ? grow(placed.frame, -placed.moulding) : { x: 0, y: 0, w: canvas.w, h: canvas.h };
-    const grain = await sharp({ create: { width: Math.round(sheet.w), height: Math.round(sheet.h), channels: 3, background: '#808080', noise: { type: 'gaussian', mean: 128, sigma: 22 } } })
-      .ensureAlpha(0.16).png().toBuffer();
-    layers.push({ input: grain, left: Math.round(sheet.x), top: Math.round(sheet.y), blend: 'soft-light' });
+    layers.push({ ...(await paperGrain(Math.round(sheet.w), Math.round(sheet.h))), left: Math.round(sheet.x), top: Math.round(sheet.y), blend: 'soft-light' });
   }
   const overPainting = [
     ...(hanging.texture ? [{ input: WEAVE, tile: true, blend: 'soft-light' as const }] : []),
     { input: Buffer.from(recessSvg(opening.w, opening.h, placed.unit)), left: 0, top: 0 },
   ];
-  const painting = await sharp(upright.data).resize(opening.w, opening.h, { fit: 'cover' }).composite(overPainting).png().toBuffer();
-  layers.push({ input: painting, left: opening.x, top: opening.y });
+  const painting = await sharp(image).rotate().resize(opening.w, opening.h, { fit: 'cover' }).toColourspace('srgb').composite(overPainting)
+    .raw().toBuffer({ resolveWithObject: true });
+  layers.push({ input: painting.data, raw: rawOf(painting.info), left: opening.x, top: opening.y });
 
   const data = await sharp(Buffer.from(wallSvg(canvas, placed, { wall, mat: matColor, frame: ART_FRAME_COLORS[hanging.frame] })))
     .composite(layers).jpeg({ quality: 88 }).toBuffer();

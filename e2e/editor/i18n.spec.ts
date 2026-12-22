@@ -36,7 +36,7 @@ import { buildModuleInstance, matrixSettings } from '../helpers/module-fixtures'
  * One distinctive, translated chrome string per locale: the Location page's
  * `<h1>` (`settings.locationAndLanguagePage.title`), rendered by
  * `src/app/(editor)/editor/settings/page.tsx`. Every locale translates it, so
- * a silent fallback to English fails the assertion for all seven.
+ * a silent fallback to English fails the assertion for each of them.
  *
  * (Historically this note explained that the Language card heading was a worse
  * anchor because some locales, da-DK especially, still rendered it in
@@ -63,6 +63,10 @@ const LOCALE_CHROME: Record<string, string> = {
   'nl-NL': 'Locatie & taal',
   'pt-BR': 'Localização e idioma',
   'da-DK': 'Placering og sprog',
+  'it-IT': 'Posizione e lingua',
+  'sv-SE': 'Plats och språk',
+  'nb-NO': 'Sted og språk',
+  'pl-PL': 'Lokalizacja i język',
 };
 
 for (const locale of Object.keys(LOCALES)) {

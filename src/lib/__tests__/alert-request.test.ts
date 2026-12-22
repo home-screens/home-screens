@@ -66,6 +66,13 @@ describe('readAlertRequest', () => {
     });
   });
 
+  it('cuts words no wall could show, and still shows the alert', () => {
+    const { alert } = readAlertRequest(query(), {
+      title: 't'.repeat(9000), message: 'm'.repeat(9000), icon: 'i'.repeat(9000),
+    }) as { alert: { title: string; message: string; icon: string } };
+    expect([alert.title.length, alert.message.length, alert.icon.length]).toEqual([300, 4000, 200]);
+  });
+
   it('refuses an alert with nothing to say', () => {
     for (const body of [null, {}, { type: 'urgent' }, { alarm: {} }, { alarm: { name: '  ' } }, { alarm: { name: 7 } }]) {
       expect(readAlertRequest(query('type=warning'), body), JSON.stringify(body)).toEqual({

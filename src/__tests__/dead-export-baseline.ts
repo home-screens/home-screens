@@ -281,7 +281,6 @@ export const DEAD_EXPORT_BASELINE: readonly string[] = [
   'src/lib/mealie.ts#normalizeMealieUrl',
   'src/lib/mealie.ts#searchWords',
   'src/lib/media-formats.ts#liveCompanionsFor',
-  'src/lib/media-formats.ts#sniffImageContentType',
   'src/lib/media-paths.ts#DISPLAY_SIZE_STEPS',
   'src/lib/media-token.ts#DEFAULT_MEDIA_TOKEN_TTL_MS',
   'src/lib/media-token.ts#signMediaToken',
