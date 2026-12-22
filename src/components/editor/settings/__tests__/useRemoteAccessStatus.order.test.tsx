@@ -22,7 +22,7 @@ import { useRemoteAccessStatus } from '../useRemoteAccessStatus';
 const status = (state: 'off' | 'on'): RemoteAccessStatus => ({
   password: 'ok', onlyAllowedNetworks: false, fromOutside: false, signInPausedUntil: null, canUpdateItself: true, serviceConfigured: true, helper: 'provided', ended: null, linking: null,
   linked: {
-    label: 'Kitchen', reachable: true, step: 'ready', address: 'https://smith.example', website: null, helperStopsOn: null,
+    label: 'Kitchen', reachable: true, step: 'ready', address: 'https://smith.example', website: null, nextUrl: null, helperStopsOn: null,
     access: {
       state, step: null, problem: null, stopped: null, everOn: true, link: state === 'on' ? 'connected' : 'notConnected',
       starting: false, retrying: false, linkSince: 0, lastConnectedAt: null, lastOpenedAt: null,

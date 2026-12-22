@@ -93,6 +93,7 @@ interface Standing {
   step: LinkedStep | null;
   address: string | null;
   website: string | null;
+  nextUrl: string | null;
   /** The day this hub's helper stops working, when the service says it is too old. */
   helperStopsOn: string | null;
 }
@@ -203,7 +204,7 @@ export function createRemoteAccessController(deps: RemoteAccessDeps): RemoteAcce
       if (answer?.ok) {
         standing = {
           hubKey, at: deps.now(), reachable: true,
-          step: linkedStepFrom(answer.next), address: answer.address, website: answer.website,
+          step: linkedStepFrom(answer.next), address: answer.address, website: answer.website, nextUrl: answer.nextUrl,
           // A helper that came with the install is the one this release pins: the image is built from the same table.
           helperStopsOn: answer.helper && helperIsOlderThan(answer.helper.oldest) ? answer.helper.until : null,
         };
@@ -221,7 +222,7 @@ export function createRemoteAccessController(deps: RemoteAccessDeps): RemoteAcce
         // Not reached. What it said last still shows, marked as not fresh.
         standing = {
           hubKey, at: deps.now(), reachable: false,
-          step: last?.step ?? null, address: last?.address ?? null, website: last?.website ?? null,
+          step: last?.step ?? null, address: last?.address ?? null, website: last?.website ?? null, nextUrl: last?.nextUrl ?? null,
           helperStopsOn: last?.helperStopsOn ?? null,
         };
       }
@@ -251,6 +252,7 @@ export function createRemoteAccessController(deps: RemoteAccessDeps): RemoteAcce
           step: now.step,
           address: now.address ?? access?.address ?? null,
           website: now.website ?? deps.siteFallback,
+          nextUrl: now.nextUrl,
           helperStopsOn: helper === 'none' ? null : now.helperStopsOn,
           access: line.facts(access),
         },
@@ -300,11 +302,16 @@ export function createRemoteAccessController(deps: RemoteAccessDeps): RemoteAcce
     });
   }
 
+  /** Stops waiting on a code and tells the service, so the code on the screen stops working on the website too. Nothing waits on the telling. */
+  async function giveUpCode(): Promise<void> {
+    const code = (await readRemoteAccess()).linking?.deviceCode;
+    stopWatching();
+    await cancelPendingLink();
+    if (code) void deps.service?.cancelLink(code).catch(() => {});
+  }
+
   function cancelLinking(): Promise<void> {
-    return inTurn(async () => {
-      stopWatching();
-      await cancelPendingLink();
-    });
+    return inTurn(giveUpCode);
   }
 
   function remove(): Promise<RemoteAccessOutcome> {
@@ -312,8 +319,7 @@ export function createRemoteAccessController(deps: RemoteAccessDeps): RemoteAcce
       const file = await readRemoteAccess();
       if (!file.linked) {
         // Nothing to unlink. A code still being waited on goes too.
-        stopWatching();
-        await cancelPendingLink();
+        await giveUpCode();
         return { ok: true };
       }
       // The address closes and the helper goes first, whatever the service says next.

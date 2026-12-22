@@ -3055,7 +3055,7 @@
       "switch": {
         "label": "Accès à distance",
         "on": "Désactivez-le pour fermer votre adresse un moment, quand personne n’en a besoin ou le temps de vérifier quelque chose. Votre adresse est conservée et rien ne change à la maison.",
-        "off": "{address} s’ouvre de nouveau quelques secondes après l’activation. Désactiver l’accès à distance n’arrête pas votre abonnement.",
+        "off": "{address} s’ouvre de nouveau quelques secondes après l’activation. Un téléphone qui l’a essayée pendant qu’elle était fermée peut avoir besoin d’une minute ou deux de plus. Désactiver l’accès à distance n’arrête pas votre abonnement.",
         "blocked": "Ce réglage fonctionnera de nouveau une fois le problème ci-dessus réglé."
       }
     },

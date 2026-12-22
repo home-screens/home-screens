@@ -61,6 +61,8 @@ export interface RemoteAccessStatus {
     step: LinkedStep | null;
     address: string | null;
     website: string | null;
+    /** The website's page for what is next there (the plan, the address), or null: the buttons that send a grown-up over land on it. */
+    nextUrl: string | null;
     /** The day (`2027-02-02`) this hub's helper stops working, when the service says it is too old. */
     helperStopsOn: string | null;
     /** Whether the address is open, and how opening it is going. */

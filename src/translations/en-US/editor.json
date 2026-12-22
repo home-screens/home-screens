@@ -3055,7 +3055,7 @@
       "switch": {
         "label": "Remote access",
         "on": "Turn it off to close your address for a while, when nobody needs it or while you look into something. Your address is kept and nothing at home changes.",
-        "off": "{address} opens again a few seconds after you turn this on. Turning it off does not stop your subscription.",
+        "off": "{address} opens again a few seconds after you turn this on. A phone that tried it while it was closed may need a minute or two more. Turning it off does not stop your subscription.",
         "blocked": "This switch works again once the thing above is sorted out."
       }
     },

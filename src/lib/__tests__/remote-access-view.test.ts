@@ -36,7 +36,7 @@ function linked(over: Partial<Linked> = {}, access: Partial<Access> = {}): Remot
   return {
     ...OFF,
     linked: {
-      label: 'Kitchen', reachable: true, step: 'ready', address: 'https://smith.example', website: 'https://account.example', helperStopsOn: null,
+      label: 'Kitchen', reachable: true, step: 'ready', address: 'https://smith.example', website: 'https://account.example', nextUrl: null, helperStopsOn: null,
       access: { ...NEVER_ON, ...access }, ...over,
     },
   };

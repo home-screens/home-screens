@@ -3055,7 +3055,7 @@
       "switch": {
         "label": "Fjernadgang",
         "on": "Slå den fra for at lukke jeres adresse et stykke tid, når ingen har brug for den, eller mens I undersøger noget. Jeres adresse bliver bevaret, og intet derhjemme ændres.",
-        "off": "{address} åbner igen få sekunder efter, at I slår dette til. Abonnementet stopper ikke, når I slår det fra.",
+        "off": "{address} åbner igen få sekunder efter, at I slår dette til. En telefon, der prøvede adressen, mens den var lukket, kan have brug for et minut eller to mere. Abonnementet stopper ikke, når I slår det fra.",
         "blocked": "Kontakten virker igen, når problemet ovenfor er løst."
       }
     },

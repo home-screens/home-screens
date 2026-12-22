@@ -193,6 +193,13 @@ export async function startFakeRemoteService(): Promise<FakeRemoteService> {
         return;
       }
 
+      if (req.method === 'POST' && url.pathname === '/v1/link/cancel') {
+        const code = fake.codes.find((c) => c.deviceCode === body.deviceCode);
+        if (!code || code.state !== 'pending') return send(200, { cancelled: false });
+        code.state = 'expired';
+        return send(200, { cancelled: true });
+      }
+
       if (req.method === 'POST' && url.pathname === '/v1/link/poll') {
         const code = fake.codes.find((c) => c.deviceCode === body.deviceCode);
         if (!code || code.state === 'expired') return send(200, { status: 'expired' });
@@ -220,6 +227,7 @@ export async function startFakeRemoteService(): Promise<FakeRemoteService> {
             next: fake.standing.next === 'setUp' && fake.setUp ? null : fake.standing.next,
             website: fake.url,
             helper: fake.helperFloor,
+            nextUrl: fake.standing.next === 'subscribe' ? `${fake.url}/plan` : fake.standing.next === 'chooseAddress' ? `${fake.url}/address?hub=fake` : null,
           });
         }
         if (req.method === 'POST' && url.pathname === '/v1/hub/unlink') {

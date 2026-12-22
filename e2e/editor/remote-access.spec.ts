@@ -187,7 +187,11 @@ test('a subscription that ended shows as stopped, with the way to renew', async 
   await expect(page.getByTestId('remote-access-lead')).toContainText('Remote access has stopped');
   await expect(page.getByTestId('remote-access-lead')).toContainText('Your subscription has ended.');
   await expect(page.getByText('Nothing at home has changed')).toBeVisible();
+  // The button lands on the website's own page for renewing, not its front page.
   await expect(page.getByTestId('remote-access-renew')).toBeVisible();
+  const [renewing] = await Promise.all([page.context().waitForEvent('page'), page.getByTestId('remote-access-renew').click()]);
+  await expect.poll(() => renewing.url()).toBe(`${service.url}/plan`);
+  await renewing.close();
 });
 
 test('a service that cannot be reached is said plainly, and the link is kept', async ({ page, service, offeringServer }) => {
@@ -247,7 +251,9 @@ test('cancel stops the waiting and leaves the page as it began', async ({ page, 
   await expect(page.getByTestId('remote-access-page')).toHaveAttribute('data-state', 'intro');
   await expect(page.locator('[data-testid^="remote-access-notice-"]')).toHaveCount(0);
 
-  // The hub stopped asking the service about that code.
+  // The hub told the service, so the code stops working on the website too, and stopped asking about it.
+  await expect.poll(() => service.calls.filter((call) => call.endsWith('/v1/link/cancel')).length).toBe(1);
+  expect(service.codes.at(-1)?.state).toBe('expired');
   const asksAfterCancel = service.calls.length;
   await page.waitForTimeout(2_500);
   expect(service.calls.length).toBe(asksAfterCancel);

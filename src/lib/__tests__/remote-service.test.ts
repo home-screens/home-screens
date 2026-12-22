@@ -128,7 +128,7 @@ describe('a linked hub', () => {
   it('asks where it stands with its key as the bearer', async () => {
     const { service, fetchImpl } = serviceAnswering(() => json(STANDING));
     expect(await service.hubStanding(HUB_KEY)).toEqual({
-      ok: true, subscribed: true, address: 'https://smith.example', next: 'setUp', setUp: false, website: 'https://account.example', helper: null,
+      ok: true, subscribed: true, address: 'https://smith.example', next: 'setUp', setUp: false, website: 'https://account.example', nextUrl: null, helper: null,
     });
     expect(fetchImpl).toHaveBeenCalledWith('https://api.example/v1/hub', {
       method: 'GET',
@@ -141,6 +141,35 @@ describe('a linked hub', () => {
     expect(await service.hubStanding(HUB_KEY)).toMatchObject({ address: 'http://192.168.1.1' });
     const setUp = serviceAnswering(() => json({ name: 'smith', address: 'https://smith.example/api/system/reboot?now=1', connector: { kind: 'cloudflared', token: `eyJ${'s'.repeat(60)}` } }));
     expect(await setUp.service.setUp(HUB_KEY)).toMatchObject({ ok: true, address: 'https://smith.example' });
+  });
+
+  it('keeps the page for the next step only when it is on the website itself', async () => {
+    const nextUrlFor = async (nextUrl: unknown, website: unknown = 'https://account.example') => {
+      const { service } = serviceAnswering(() => json({ ...STANDING, website, nextUrl }));
+      const answer = await service.hubStanding(HUB_KEY);
+      return answer.ok ? answer.nextUrl : 'failed';
+    };
+    expect(await nextUrlFor('https://account.example/address?hub=abc')).toBe('https://account.example/address?hub=abc');
+    expect(await nextUrlFor('https://account.example/plan')).toBe('https://account.example/plan');
+    expect(await nextUrlFor(null)).toBeNull();
+    expect(await nextUrlFor(undefined)).toBeNull();
+    expect(await nextUrlFor('/plan')).toBeNull();
+    expect(await nextUrlFor('https://elsewhere.example/plan')).toBeNull();
+    expect(await nextUrlFor('https://account.example.elsewhere.example/plan')).toBeNull();
+    expect(await nextUrlFor('https://account.example@elsewhere.example/plan')).toBeNull();
+    expect(await nextUrlFor('https://user:pw@account.example/plan')).toBeNull();
+    expect(await nextUrlFor('http://account.example/plan')).toBeNull();
+    expect(await nextUrlFor('javascript:alert(1)')).toBeNull();
+    expect(await nextUrlFor(`https://account.example/${'a'.repeat(600)}`)).toBeNull();
+    expect(await nextUrlFor('https://account.example/plan', 'ftp://x')).toBeNull();
+  });
+
+  it('gives a code up, and says whether it was still waiting', async () => {
+    const yes = serviceAnswering(() => json({ cancelled: true }));
+    expect(await yes.service.cancelLink(DEVICE_CODE)).toEqual({ ok: true, cancelled: true });
+    expect(yes.fetchImpl).toHaveBeenCalledWith('https://api.example/v1/link/cancel', expect.objectContaining({ method: 'POST', body: JSON.stringify({ deviceCode: DEVICE_CODE }) }));
+    const no = serviceAnswering(() => json({ cancelled: 'yes' }));
+    expect(await no.service.cancelLink(DEVICE_CODE)).toEqual({ ok: true, cancelled: false });
   });
 
   it('reads the oldest helper that keeps working and the day older ones stop, and nothing that is not both', async () => {

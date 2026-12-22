@@ -3055,7 +3055,7 @@
       "switch": {
         "label": "Toegang op afstand",
         "on": "Zet dit uit om je adres een tijdje te sluiten, als niemand het nodig heeft of terwijl je iets uitzoekt. Je adres blijft bewaard en thuis verandert er niets.",
-        "off": "{address} gaat een paar seconden nadat je dit aanzet weer open. Uitzetten stopt je abonnement niet.",
+        "off": "{address} gaat een paar seconden nadat je dit aanzet weer open. Een telefoon die het adres probeerde terwijl het gesloten was, heeft misschien een minuut of twee langer nodig. Uitzetten stopt je abonnement niet.",
         "blocked": "Deze schakelaar werkt weer zodra het probleem hierboven is opgelost."
       }
     },

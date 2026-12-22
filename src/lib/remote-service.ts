@@ -64,6 +64,8 @@ export interface HubStanding {
   setUp: boolean;
   /** The website's own origin. */
   website: string | null;
+  /** The website's page for what is next (its plan page, its address page), or null. Always on `website`. */
+  nextUrl: string | null;
   /**
    * The oldest helper the service says will keep working and the day older
    * ones stop (`2027-02-02`), or null when it names none.
@@ -88,6 +90,8 @@ export interface LineRotated {
 export interface RemoteService {
   startLink(label: string): Promise<LinkStarted | ServiceFailure>;
   pollLink(deviceCode: string): Promise<LinkPoll | ServiceFailure>;
+  /** Gives a code up, so it stops working on the website. `cancelled` is false when a grown-up had already said yes: that one still links. */
+  cancelLink(deviceCode: string): Promise<{ ok: true; cancelled: boolean } | ServiceFailure>;
   hubStanding(hubKey: string): Promise<HubStanding | ServiceFailure>;
   unlink(hubKey: string): Promise<{ ok: true } | ServiceFailure>;
   /** Asks the service to make this hub's line. Refused with `hub.alreadySetUp` when it holds one: ask `rotate`. */
@@ -131,6 +135,21 @@ function helperFloor(value: unknown): { oldest: string; until: string } | null {
   if (typeof oldest !== 'string' || !/^\d{4}\.\d{1,2}\.\d{1,4}$/.test(oldest)) return null;
   if (typeof until !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(until) || Number.isNaN(Date.parse(until))) return null;
   return { oldest, until };
+}
+
+/**
+ * A page of the website, or null: an address is only kept when it is on
+ * the website's own origin, so an answer can never send a grown-up's
+ * browser anywhere else.
+ */
+function pageOn(website: string | null, value: unknown): string | null {
+  if (!website || typeof value !== 'string' || value.length > 500) return null;
+  try {
+    const url = new URL(value);
+    return url.origin === website && !url.username && !url.password ? url.href : null;
+  } catch {
+    return null;
+  }
 }
 
 /** The origin of an http(s) address, or null for anything else. */
@@ -196,6 +215,12 @@ export function createRemoteService(baseUrl: string, fetchImpl: ServiceFetch): R
       return { ok: true, deviceCode, userCode, website, expiresIn, interval };
     },
 
+    async cancelLink(deviceCode) {
+      const answer = await ask('POST', '/v1/link/cancel', { body: { deviceCode } });
+      if (!answer.ok) return answer;
+      return { ok: true, cancelled: answer.json.cancelled === true };
+    },
+
     async pollLink(deviceCode) {
       const answer = await ask('POST', '/v1/link/poll', { body: { deviceCode } });
       if (!answer.ok) return answer;
@@ -224,6 +249,7 @@ export function createRemoteService(baseUrl: string, fetchImpl: ServiceFetch): R
         // Older answers did not say; a hub that is on finds out from its helper instead.
         setUp: answer.json.setUp !== false,
         website: webOrigin(website),
+        nextUrl: pageOn(webOrigin(website), answer.json.nextUrl),
         helper: helperFloor(answer.json.helper),
       };
     },

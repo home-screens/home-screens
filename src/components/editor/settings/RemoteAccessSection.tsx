@@ -328,7 +328,7 @@ export default function RemoteAccessSection() {
         <SettingsPanel title={t(`${PAGE}.chooseAddress.title`)} description={t(`${PAGE}.chooseAddress.body`)}>
           {status.linked.website && (
             <SettingsPanelPart>
-              <WebsiteButton url={status.linked.website} label={t(`${PAGE}.chooseAddress.button`)} testId="remote-access-choose-address" />
+              <WebsiteButton url={status.linked.nextUrl ?? status.linked.website} label={t(`${PAGE}.chooseAddress.button`)} testId="remote-access-choose-address" />
             </SettingsPanelPart>
           )}
         </SettingsPanel>
@@ -394,7 +394,7 @@ export default function RemoteAccessSection() {
             <p className="text-[13px] leading-relaxed text-hs-text-body">{t(`${PAGE}.ended.renewBody`)}</p>
             {status.linked.website && (
               <div className="mt-3">
-                <WebsiteButton url={status.linked.website} label={t(`${PAGE}.ended.renew`)} testId="remote-access-renew" />
+                <WebsiteButton url={status.linked.nextUrl ?? status.linked.website} label={t(`${PAGE}.ended.renew`)} testId="remote-access-renew" />
               </div>
             )}
           </SettingsPanelPart>

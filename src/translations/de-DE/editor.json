@@ -3055,7 +3055,7 @@
       "switch": {
         "label": "Fernzugriff",
         "on": "Schalte ihn aus, um eure Adresse eine Weile zu schließen, etwa wenn sie niemand braucht oder während du etwas nachprüfst. Eure Adresse bleibt erhalten, und zu Hause ändert sich nichts.",
-        "off": "{address} öffnet sich ein paar Sekunden nach dem Einschalten wieder. Das Ausschalten beendet dein Abo nicht.",
+        "off": "{address} öffnet sich ein paar Sekunden nach dem Einschalten wieder. Ein Handy, das die Adresse probiert hat, während sie geschlossen war, braucht vielleicht noch ein oder zwei Minuten länger. Das Ausschalten beendet dein Abo nicht.",
         "blocked": "Dieser Schalter funktioniert wieder, sobald das Problem oben behoben ist."
       }
     },

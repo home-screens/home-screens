@@ -31,7 +31,7 @@ const SECRET = `eyJ${'s'.repeat(60)}`;
 const ADDRESS = 'https://smith.example';
 const UNREACHABLE: ServiceFailure = { ok: false, reason: 'unreachable' };
 const refused = (status: number, code: string): ServiceFailure => ({ ok: false, reason: 'refused', status, code });
-const STANDING = { ok: true, subscribed: true, address: ADDRESS, next: null, setUp: true, website: null, helper: null } as const;
+const STANDING = { ok: true, subscribed: true, address: ADDRESS, next: null, setUp: true, website: null, nextUrl: null, helper: null } as const;
 const PROVIDED: RemoteHelper = { kind: 'provided', path: '/usr/local/bin/helper' };
 
 type World = ReturnType<typeof madeUpLine>['world'];
@@ -64,7 +64,7 @@ function rig(over: { helper?: RemoteHelper | null; world?: World } = {}) {
     later: clock.later,
     service: {
       startLink: async () => UNREACHABLE,
-      pollLink: async () => UNREACHABLE,
+      pollLink: async () => UNREACHABLE, cancelLink: async () => UNREACHABLE,
       async hubStanding() { service.asked.push('standing'); return service.standing; },
       unlink: async () => ({ ok: true }),
       async setUp() { service.asked.push('setUp'); return next(service.setUp); },

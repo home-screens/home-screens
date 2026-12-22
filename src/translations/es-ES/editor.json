@@ -3067,7 +3067,7 @@
       "switch": {
         "label": "Acceso remoto",
         "on": "Desactívalo para cerrar tu dirección un tiempo, cuando nadie la necesite o mientras revisas algo. Tu dirección se conserva y en casa no cambia nada.",
-        "off": "{address} vuelve a abrirse unos segundos después de activarlo. Desactivarlo no detiene tu suscripción.",
+        "off": "{address} vuelve a abrirse unos segundos después de activarlo. Un móvil que la probó mientras estaba cerrada puede necesitar un minuto o dos más. Desactivarlo no detiene tu suscripción.",
         "blocked": "Este interruptor volverá a funcionar cuando se resuelva lo de arriba."
       }
     },

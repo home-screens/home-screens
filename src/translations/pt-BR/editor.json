@@ -3055,7 +3055,7 @@
       "switch": {
         "label": "Acesso remoto",
         "on": "Desligue para fechar seu endereço por um tempo, quando ninguém precisa dele ou enquanto você verifica alguma coisa. Seu endereço é mantido e nada muda em casa.",
-        "off": "{address} volta a abrir alguns segundos depois de você ligar. Desligar não interrompe sua assinatura.",
+        "off": "{address} volta a abrir alguns segundos depois de você ligar. Um celular que tentou o endereço enquanto ele estava fechado pode precisar de mais um ou dois minutos. Desligar não interrompe sua assinatura.",
         "blocked": "Esta opção volta a funcionar quando o problema acima for resolvido."
       }
     },

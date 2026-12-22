@@ -170,7 +170,7 @@ describe('GET /api/remote-access', () => {
     await saveHubLink({ hubKey: HUB_KEY, label: 'Kitchen', linkedAt: 1 });
     const text = await (await GET(await request('GET', '/api/remote-access'))).text();
     expect(JSON.parse(text).linked).toEqual({
-      label: 'Kitchen', reachable: true, step: 'ready', address: 'https://smith.remote.test', website: 'https://account.remote.test', helperStopsOn: null,
+      label: 'Kitchen', reachable: true, step: 'ready', address: 'https://smith.remote.test', website: 'https://account.remote.test', nextUrl: null, helperStopsOn: null,
       access: {
         state: 'off', step: null, problem: null, stopped: null, everOn: false,
         link: 'notConnected', starting: false, retrying: false, linkSince: expect.any(Number), lastConnectedAt: null, lastOpenedAt: null,
