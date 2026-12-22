@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs';
+import path from 'node:path';
 import { describe, it, expect } from 'vitest';
 import { BACKUP_SECTIONS } from '../backup-sections';
 import { isHelperDownloadAddress, pinnedHelpers, remoteHelperFor, REMOTE_HELPER_VERSION } from '../remote-helper-release';
@@ -16,6 +18,20 @@ describe('the pinned remote access helper', () => {
       expect(isHelperDownloadAddress(row.url), row.asset).toBe(true);
     }
     expect(new Set(rows.map((row) => row.sha256)).size).toBe(rows.length);
+  });
+
+  it('is the same release and the same files the Docker image is built with', () => {
+    const dockerfile = readFileSync(path.join(process.cwd(), 'Dockerfile'), 'utf8');
+    const arg = (name: string) => new RegExp(`^ARG ${name}=(\\S+)$`, 'm').exec(dockerfile)?.[1];
+    const sumOf = (asset: string) => pinnedHelpers().find((row) => row.asset === asset)?.sha256;
+    expect(arg('CLOUDFLARED_VERSION')).toBe(REMOTE_HELPER_VERSION);
+    expect(arg('CLOUDFLARED_SHA256_AMD64')).toBe(sumOf('cloudflared-linux-amd64'));
+    expect(arg('CLOUDFLARED_SHA256_ARM64')).toBe(sumOf('cloudflared-linux-arm64'));
+    // The image names the helper it carries, so the hub runs that one and fetches nothing.
+    const named = /HS_REMOTE_HELPER_PATH=(\S+)/.exec(dockerfile)?.[1];
+    expect(named).toBe('/usr/local/bin/cloudflared');
+    expect(dockerfile).toContain(`/helper/cloudflared ${named}`);
+    expect(remoteHelperFor('linux', 'x64', { HS_REMOTE_HELPER_PATH: named })).toEqual({ kind: 'provided', path: named });
   });
 
   it('picks the row for the computer', () => {

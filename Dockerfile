@@ -11,7 +11,7 @@
 
 # The base image is named by its digest so every build starts from the same
 # files on both platforms. Dependabot moves the digest when the image is
-# rebuilt with fixes (.github/dependabot.yml). Keep the two lines the same.
+# rebuilt with fixes (.github/dependabot.yml). Keep the three lines the same.
 
 FROM node:22-bookworm-slim@sha256:bb1bfa8eeb0ecbb463fc52f1b689d147b73f53cc57ab6cf0d22eb27504e27070 AS build
 
@@ -62,6 +62,40 @@ RUN rm -rf .next/standalone/public .next/standalone/scripts \
     && mkdir -p .next/standalone/data \
     && test -f .next/standalone/server.js
 
+# The remote access helper, so that a hub in a container never has to fetch a
+# program into its data folder, which many home servers will not run things
+# from. It is Cloudflare's cloudflared at the release and checksums pinned in
+# src/lib/remote-helper-release.ts (a test holds the two lists together), with
+# its licence beside it. Nothing starts it until a family turns remote access on.
+FROM node:22-bookworm-slim@sha256:bb1bfa8eeb0ecbb463fc52f1b689d147b73f53cc57ab6cf0d22eb27504e27070 AS helper
+
+ARG TARGETARCH
+ARG CLOUDFLARED_VERSION=2026.12.2
+ARG CLOUDFLARED_SHA256_AMD64=758796d8fdea3c095a6899865e50a7a80b99d12d63a6e0e881ac14dcb1da51c2
+ARG CLOUDFLARED_SHA256_ARM64=4dcab96c353485a9b7f3919c2762f2875560553469460c821a696b6f16e2d947
+ARG CLOUDFLARED_LICENSE_SHA256=58d1e17ffe5109a7ae296caafcadfdbe6a7d176f0bc4ab01e12a689b0499d8bd
+
+RUN apt-get update \
+    && apt-get install --yes --no-install-recommends ca-certificates curl \
+    && rm -rf /var/lib/apt/lists/*
+
+RUN case "${TARGETARCH}" in \
+        amd64) sum="${CLOUDFLARED_SHA256_AMD64}" ;; \
+        arm64) sum="${CLOUDFLARED_SHA256_ARM64}" ;; \
+        *) echo "no remote access helper is pinned for ${TARGETARCH}" >&2; exit 1 ;; \
+    esac \
+    && mkdir -p /helper \
+    && curl --fail --silent --show-error --location --proto '=https' --tlsv1.2 \
+        --output /helper/cloudflared \
+        "https://github.com/cloudflare/cloudflared/releases/download/${CLOUDFLARED_VERSION}/cloudflared-linux-${TARGETARCH}" \
+    && curl --fail --silent --show-error --location --proto '=https' --tlsv1.2 \
+        --output /helper/LICENSE \
+        "https://raw.githubusercontent.com/cloudflare/cloudflared/${CLOUDFLARED_VERSION}/LICENSE" \
+    && echo "${sum}  /helper/cloudflared" | sha256sum --check --strict - \
+    && echo "${CLOUDFLARED_LICENSE_SHA256}  /helper/LICENSE" | sha256sum --check --strict - \
+    && chmod 0755 /helper/cloudflared \
+    && chmod 0644 /helper/LICENSE
+
 FROM node:22-bookworm-slim@sha256:bb1bfa8eeb0ecbb463fc52f1b689d147b73f53cc57ab6cf0d22eb27504e27070 AS runtime
 
 ENV NODE_ENV=production \
@@ -71,7 +105,8 @@ ENV NODE_ENV=production \
     NEXT_TELEMETRY_DISABLED=1 \
     HS_DISABLE_AUTO_UPDATE=1 \
     HS_NO_HUB_SCREEN=1 \
-    HS_INSTALL_TYPE=docker
+    HS_INSTALL_TYPE=docker \
+    HS_REMOTE_HELPER_PATH=/usr/local/bin/cloudflared
 
 RUN apt-get update \
     && apt-get install --yes --no-install-recommends ca-certificates tini \
@@ -80,6 +115,9 @@ RUN apt-get update \
 WORKDIR /app
 
 COPY --from=build --chown=node:node /src/.next/standalone ./
+# Owned by root and not writable by the hub, which only ever runs it.
+COPY --from=helper /helper/cloudflared /usr/local/bin/cloudflared
+COPY --from=helper /helper/LICENSE /usr/share/licenses/cloudflared/LICENSE
 
 RUN mkdir -p data public/backgrounds \
     && chown -R node:node data public/backgrounds

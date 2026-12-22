@@ -35,5 +35,10 @@ Map tiles on the rain map are (c) OpenStreetMap contributors
 
 Software
 --------
+The Docker image carries cloudflared, by Cloudflare, Inc.
+(https://github.com/cloudflare/cloudflared), unchanged, under the Apache
+License 2.0. Its licence is in the image at
+/usr/share/licenses/cloudflared/LICENSE.
+
 The npm packages Home Screens is built from are listed in package.json. Each
 keeps its own licence, which npm installs beside it in node_modules.
