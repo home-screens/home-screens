@@ -129,4 +129,16 @@ describe('resolveShippedLocale', () => {
     expect(resolveShippedLocale('pt-PT')).toBe('pt-BR');
     expect(resolveShippedLocale('ja-JP')).toBe('en-US');
   });
+
+  it('reads every written Norwegian in the Bokmål that ships', () => {
+    expect(resolveShippedLocale('nb-NO')).toBe('nb-NO');
+    expect(resolveShippedLocale('no-NO')).toBe('nb-NO');
+    expect(resolveShippedLocale('nn-NO')).toBe('nb-NO');
+  });
+
+  it('maps a region of each newer language to the one that ships', () => {
+    expect(resolveShippedLocale('it-CH')).toBe('it-IT');
+    expect(resolveShippedLocale('sv-FI')).toBe('sv-SE');
+    expect(resolveShippedLocale('pl-PL')).toBe('pl-PL');
+  });
 });

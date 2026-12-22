@@ -47,6 +47,14 @@ export function googleNewsEdition(locale: string | undefined): { hl: string; gl:
     case 'nl': return { hl: 'nl', gl: 'NL', ceid: 'NL:nl' };
     case 'pt': return { hl: 'pt-BR', gl: 'BR', ceid: 'BR:pt-419' };
     case 'da': return { hl: 'da', gl: 'DK', ceid: 'DK:da' };
+    case 'it': return { hl: 'it', gl: 'IT', ceid: 'IT:it' };
+    case 'sv': return { hl: 'sv', gl: 'SE', ceid: 'SE:sv' };
+    // Google News has one Norwegian edition and calls it "no"; asking for
+    // "nb" is sent on to it.
+    case 'nb':
+    case 'no':
+    case 'nn': return { hl: 'no', gl: 'NO', ceid: 'NO:no' };
+    case 'pl': return { hl: 'pl', gl: 'PL', ceid: 'PL:pl' };
     default: return { hl: 'en-US', gl: 'US', ceid: 'US:en' };
   }
 }

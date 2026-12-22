@@ -19,6 +19,10 @@ describe('wallKeyboardLayout', () => {
     expect(wallKeyboardLayout('es-ES').rows.join('')).toContain('ñ');
     expect(wallKeyboardLayout('pt-BR').rows.join('')).toContain('ç');
     expect(wallKeyboardLayout('da-DK').rows.join('')).toMatch(/[æøå]{2}/);
+    expect(wallKeyboardLayout('sv-SE').rows.join('')).toContain('öä');
+    expect(wallKeyboardLayout('nb-NO').rows.join('')).toContain('øæ');
+    expect(wallKeyboardLayout('it-IT').rows[0]).toBe('qwertyuiop');
+    expect(wallKeyboardLayout('pl-PL').rows[0]).toBe('qwertyuiop');
     expect(wallKeyboardLayout('nl-NL').rows[0]).toBe('qwertyuiop');
   });
 
@@ -52,6 +56,10 @@ describe('the accent row', () => {
     'pt-BR': ['pão', 'feijão', 'açúcar', 'maçã', 'limão', 'café', 'você', 'avô', 'à noite', 'pêssego', 'salsão', 'aniversários', 'baú', 'botões', 'família', 'Água', 'Óleo'],
     'nl-NL': ['één', 'crème', 'reëel', 'patiënt', 'paté', 'coördinatie', 'ruïne', 'reünie', 'Eén', 'crème fraîche', 'crêpes'],
     'da-DK': ['rødkål', 'æg', 'smør', 'Øl', 'Æbler', 'Århus'],
+    'it-IT': ['caffè', 'perché', 'città', 'lunedì', 'però', 'più', 'È tardi', 'tiramisù'],
+    'sv-SE': ['smör', 'ägg', 'bröd', 'Öl', 'Äpplen', 'Åre', 'idé', 'kafé', 'crème fraiche', 'müsli'],
+    'nb-NO': ['rødkål', 'egg', 'smør', 'Øl', 'Epler', 'Ålesund', 'kafé', 'idé', 'én', 'fôr', 'crème fraîche'],
+    'pl-PL': ['żółty ser', 'śmietana', 'jabłka', 'chleb', 'mąka', 'pączki', 'gęś', 'koń', 'źrebię', 'Łódź', 'Święta', 'ćwikła'],
   };
 
   it('has words to spell for every shipped locale', () => {

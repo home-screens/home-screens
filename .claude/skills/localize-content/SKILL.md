@@ -1,15 +1,15 @@
 ---
 name: localize-content
-description: "Localize seed or content data into all seven Home Screens locales with per-locale adversarial review. Triggers on: 'localize this', 'translate the seed content', 'add locales for the new module content', any new content dataset (affirmations, word lists, quotes) that must ship in every language."
+description: "Localize seed or content data into every Home Screens locale with per-locale adversarial review. Triggers on: 'localize this', 'translate the seed content', 'add locales for the new module content', any new content dataset (affirmations, word lists, quotes) that must ship in every language."
 ---
 
 # Localize Content Across All Locales
 
 ## Overview
 
-Ships content in all seven supported locales using the fan-out pattern that has worked before (word-of-day, affirmations): parallel per-locale generation, then a parallel adversarial reviewer per locale, then structural verification. Native quality and cultural adaptation, not literal translation.
+Ships content in every supported locale using the fan-out pattern that has worked before (word-of-day, affirmations): parallel per-locale generation, then a parallel adversarial reviewer per locale, then structural verification. Native quality and cultural adaptation, not literal translation.
 
-Locales (source of truth: `src/i18n/manifest.ts`): `en-US` (source), `de-DE`, `fr-FR`, `es-ES`, `nl-NL`, `pt-BR`, `da-DK`.
+Locales (source of truth: `src/i18n/manifest.ts`): `en-US` (source), `de-DE`, `fr-FR`, `es-ES`, `nl-NL`, `pt-BR`, `da-DK`, `it-IT`, `sv-SE`, `nb-NO`, `pl-PL`.
 
 ## Process
 
@@ -31,7 +31,7 @@ Programmatically verify every locale file: same keys, same item counts, valid JS
 
 ### Step 5: Tests
 
-Run the test suite. If a dataset has count or shape assertions, they must pass for all seven locales.
+Run the test suite. If a dataset has count or shape assertions, they must pass for every locale.
 
 ## Red Flags
 

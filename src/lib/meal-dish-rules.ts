@@ -286,16 +286,17 @@ export function courseKindFromTags(tags: readonly string[] | undefined, localWor
   return (['side', 'dessert', 'drink'] as const).find(named) ?? 'main';
 }
 
-/** Names a household might give its Mealie categories of dinners, in the seven languages Home Screens ships. */
+/** Names a household might give its Mealie categories of dinners, in the languages Home Screens ships. */
 const DINNER_CATEGORY_WORDS = [
   'main', 'main course', 'dinner', 'supper', 'entree', 'entrée',
   'hauptgericht', 'hauptspeise', 'abendessen', 'plat principal', 'dîner', 'plato principal', 'plato fuerte', 'cena',
   'hoofdgerecht', 'avondeten', 'prato principal', 'jantar', 'hovedret', 'aftensmad',
+  'piatto principale', 'secondo', 'secondi', 'huvudrätt', 'middag', 'hovedrett', 'danie główne', 'obiad', 'kolacja',
 ];
 
 /**
  * Names of categories that hold no dinners: desserts, drinks, sides,
- * breakfasts, starters and snacks, in the same seven languages.
+ * breakfasts, starters and snacks, in the same languages.
  */
 const NOT_DINNER_CATEGORY_WORDS = [
   'dessert', 'sweet', 'baking', 'drink', 'beverage', 'cocktail', 'smoothie', 'side', 'breakfast', 'brunch', 'starter', 'appetizer', 'snack',
@@ -305,6 +306,9 @@ const NOT_DINNER_CATEGORY_WORDS = [
   'toetje', 'nagerecht', 'drankje', 'drank', 'bijgerecht', 'ontbijt', 'voorgerecht',
   'sobremesa', 'acompanhamento', 'café da manhã', 'entrada', 'petisco',
   'drik', 'drikkevare', 'tilbehør', 'morgenmad', 'forret',
+  'dolce', 'dolci', 'bevanda', 'contorno', 'colazione', 'antipasto', 'spuntino',
+  'efterrätt', 'dryck', 'frukost', 'förrätt', 'mellanmål', 'drikke', 'frokost', 'forrett', 'mellommåltid',
+  'deser', 'napój', 'napoje', 'dodatek', 'śniadanie', 'przystawka', 'przekąska',
 ];
 
 /** Which of a household's Mealie categories a dinner suggestion may come from (by slug). */

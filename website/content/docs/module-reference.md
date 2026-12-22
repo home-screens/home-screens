@@ -328,7 +328,7 @@ Daily inspirational quote from ZenQuotes.
 {% /module %}
 
 {% module type="word-of-day" %}
-Displays a vocabulary word with its part of speech and definition. Words come from a built-in list in your configured language (all seven shipped languages have their own list), and the word is picked from the date, so every display shows the same word on the same day.
+Displays a vocabulary word with its part of speech and definition. Words come from a built-in list in your configured language (every shipped language has its own list), and the word is picked from the date, so every display shows the same word on the same day.
 {% /module %}
 
 {% module type="history" %}

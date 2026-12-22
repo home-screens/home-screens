@@ -1,0 +1,32 @@
+import type { StarterChoreId } from '../starter-chores-catalog';
+
+/** Starter chore names, it-IT. Short, spoken to the child, no trailing period. */
+export const IT_IT_STARTER_CHORE_NAMES: Record<StarterChoreId, string> = {
+  'make-bed': 'Rifai il letto',
+  'brush-teeth': 'Lavati i denti',
+  'get-dressed': 'Vestiti',
+  'breakfast-plate': 'Fai colazione e metti via la tazza',
+  'pack-school-bag': 'Prepara lo zaino',
+  'feed-pets': 'Dai da mangiare agli animali',
+  'homework': 'Fai i compiti',
+  'read-20-minutes': 'Leggi per 20 minuti',
+  'practice-instrument': 'Esercitati con lo strumento',
+  'shoes-and-coat': 'Metti a posto scarpe e giubbotto',
+  'unpack-lunch-box': 'Svuota il portamerenda',
+  'set-table': 'Apparecchia la tavola',
+  'clear-table': 'Sparecchia la tavola',
+  'load-dishwasher': 'Carica la lavastoviglie',
+  'empty-dishwasher': 'Svuota la lavastoviglie',
+  'tidy-room': 'Riordina la tua camera',
+  'clothes-in-hamper': 'Metti i vestiti sporchi nel cesto',
+  'brush-teeth-bedtime': 'Lavati i denti prima di andare a letto',
+  'screens-off': 'Spegni gli schermi quando è ora di dormire',
+  'take-out-trash': 'Porta fuori la spazzatura',
+  'vacuum-room': "Passa l'aspirapolvere in camera tua",
+  'fold-laundry': 'Piega e metti via i tuoi vestiti',
+  'water-plants': 'Annaffia le piante',
+  'walk-dog': 'Porta fuori il cane',
+  'clean-bathroom-sink': 'Pulisci il lavandino del bagno',
+  'put-groceries-away': 'Aiuta a mettere via la spesa',
+  'recycling-out': 'Porta fuori la differenziata',
+};

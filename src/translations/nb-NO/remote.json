@@ -1,0 +1,1713 @@
+{
+  "loadFailed": {
+    "retry": "Prøv igjen"
+  },
+  "refusals": {
+    "dayNotes": {
+      "textRequired": "Et dagsnotat må ha noen ord.",
+      "textTooLong": "Bruk {max} tegn eller færre.",
+      "badDate": "Det er ikke en dag i kalenderen.",
+      "dayOver": "Den dagen er over. Velg i dag eller en senere dag.",
+      "dayTooFar": "Den dagen er for langt unna. Velg en dag innen et år.",
+      "duplicate": "Det notatet står der allerede.",
+      "dayFull": "En dag har plass til {max} notater. Endre eller fjern ett først.",
+      "tooMany": "Det er for mange dagsnotater. Fjern noen først.",
+      "noteGone": "Det notatet er ikke der lenger."
+    },
+    "timers": {
+      "notRunning": "Ingen timer er i gang.",
+      "routineGone": "Den rutinen er borte. Velg en annen.",
+      "badRequest": "Det gikk ikke. Last inn siden på nytt, og prøv igjen.",
+      "invalid": "Den rutinen kan ikke lagres slik den er. Sjekk navnet og trinnene.",
+      "reload": "Last inn siden på nytt, og prøv igjen.",
+      "revision": "Noen andre endret rutinene. Den siste endringen din ble ikke lagret. Prøv en gang til."
+    }
+  },
+  "tabs": {
+    "control": "Styring",
+    "chores": "Plikter",
+    "lists": "Lister",
+    "calendar": "Kalender",
+    "meals": "Måltider",
+    "photos": "Bilder",
+    "timers": "Timere",
+    "notes": "Notater"
+  },
+  "statusBar": {
+    "title": "Fjernkontroll",
+    "settingsAriaLabel": "Innstillinger",
+    "hubConnected": "Koblet til Home Screens",
+    "hubDisconnected": "Får ikke kontakt med Home Screens"
+  },
+  "connectionBanner": {
+    "unreachable": "Får ikke kontakt med Home Screens. Sjekk at denne telefonen er på Wi-Fi-nettverket hjemme, og at Home Screens er slått på.",
+    "restarting": "Home Screens starter på nytt. Kobler til igjen om cirka 20 sekunder…",
+    "rebooting": "Home Screens starter på nytt. Kobler til igjen om cirka et minutt…"
+  },
+  "backupReminder": {
+    "daysAgoSingular": "Du har ikke sikkerhetskopiert på {n} dag.",
+    "daysAgoPlural": "Du har ikke sikkerhetskopiert på {n} dager.",
+    "backupButton": "Sikkerhetskopier nå",
+    "dismissAriaLabel": "Lukk",
+    "autoFailed": "Den automatiske sikkerhetskopieringen virket ikke. Åpne Innstillinger på en datamaskin for å se hvorfor.",
+    "autoNotSent": "Sikkerhetskopien din ble lagret, men kunne ikke sendes til lagringsmappen din. Åpne Innstillinger på en datamaskin for å se hvorfor."
+  },
+  "updateAvailable": {
+    "message": "Oppdatering tilgjengelig: v{version}",
+    "dismissAriaLabel": "Lukk",
+    "hint": "Installer den fra editoren på en datamaskin, under Vedlikehold > System og oppdateringer.",
+    "openEditor": "Åpne editoren"
+  },
+  "displayHero": {
+    "stateActive": "Aktiv",
+    "stateDimmed": "Dimmet",
+    "stateAsleep": "I hvile",
+    "stateOffline": "Frakoblet",
+    "updatedTimeAgo": "Oppdatert {ago}",
+    "lastSeenTimeAgo": "Sist sett {ago}",
+    "screenIndex": "Skjerm {current} av {total}",
+    "noScreens": "Ingen skjermer ennå",
+    "waiting": "Venter på veggen…",
+    "unreachable": "Får ikke kontakt med veggen",
+    "notConnectedTitle": "Denne veggen har ikke koblet seg til ennå",
+    "notConnectedHint": "Sjekk at den er slått på, eller åpne Home Screens på en datamaskin for å gjøre oppsettet ferdig.",
+    "theDisplay": "Veggen",
+    "allHeading": "Alle vegger",
+    "rowNotConnected": "Har ikke koblet seg til ennå",
+    "pickOneHint": "Velg én vegg for å bytte skjerm eller profil på den.",
+    "controlsPaused": "Styringen er satt på pause til den kobler seg til igjen."
+  },
+  "screenControls": {
+    "prevAriaLabel": "Forrige skjerm",
+    "nextAriaLabel": "Neste skjerm"
+  },
+  "quickActions": {
+    "wakeDisplay": "Vekk veggen",
+    "sleepDisplay": "Sett veggen i hvile",
+    "wakeAll": "Vekk alle vegger",
+    "sleepAll": "Sett alle vegger i hvile",
+    "sendAlert": "Send varsel",
+    "waitingFor": "Venter på {name}…",
+    "waitingForAll": "Venter på veggene…",
+    "waitingForUnnamed": "Venter på veggen…"
+  },
+  "brightnessCard": {
+    "label": "Lysstyrke",
+    "valueAriaLabel": "Lysstyrke {percent} %",
+    "unknownAriaLabel": "Lysstyrke, ikke meldt ennå"
+  },
+  "profileSwitcher": {
+    "heading": "Profiler",
+    "noProfile": "Alle skjermer",
+    "scheduledNote": "{profile} følger en tidsplan akkurat nå. Det du velger her, starter når tidsplanen er over."
+  },
+  "displayPicker": {
+    "targeting": "Send til",
+    "allLabel": "Alle vegger"
+  },
+  "mobileColorPicker": {
+    "colorLabel": "Farge",
+    "customColorTitle": "Egendefinert farge"
+  },
+  "choresTab": {
+    "header": "Plikter",
+    "headerFor": "Pliktene til {name}",
+    "switchHint": "Ikke {name}? Trykk på navnet ditt for å bytte.",
+    "subNav": {
+      "today": "I dag",
+      "manage": "Endre",
+      "rewards": "Belønninger"
+    },
+    "empty": {
+      "title": "Ingen plikter er satt opp ennå",
+      "description": "Gå til Endre for å legge til personer i familien og plikter.",
+      "addChores": "Gå til Endre for å legge til plikter.",
+      "kidTitle": "Ingen plikter ennå",
+      "kidDescription": "Be en voksen legge til plikter fra telefonen sin.",
+      "setUpButton": "Sett opp plikter"
+    },
+    "warningDismissAriaLabel": "Lukk advarselen",
+    "overspentOne": "{name} har allerede brukt de billettene og har nå {balance} billett. Det må tjenes 1 billett til før neste belønning.",
+    "overspentMany": "{name} har allerede brukt de billettene og har nå {balance} billetter. Det må tjenes {owed} billetter til før neste belønning.",
+    "overspentSomeone": "Noen",
+    "memberAriaLabel": "{name}",
+    "memberAriaLabelAllDone": "{name} (alt er ferdig)",
+    "history": {
+      "editingPrefix": "Du huker av for ",
+      "editingNote": "Dette viser dagens pliktliste, så plikter du nylig har lagt til, kan se ut som om de ble glemt.",
+      "lockedMessage": "Be en voksen legge til plikter du gikk glipp av.",
+      "editingSuffix": ". Billettene teller fortsatt for i dag."
+    },
+    "progress": {
+      "completion": "{done} av {total} ferdig",
+      "allDone": "Alt er ferdig!"
+    },
+    "noChoresToday": "Ingen plikter i dag!",
+    "ticketCountSingular": "{n} billett",
+    "ticketCountPlural": "{n} billetter",
+    "choreAriaLabelMarkComplete": "Huk av som ferdig: {chore}",
+    "choreAriaLabelCompleted": "Ferdig: {chore}",
+    "dayToggle": {
+      "ariaLabel": "Hvilken dag som vises",
+      "yesterday": "I går",
+      "today": "I dag"
+    },
+    "notToday": {
+      "chip": "Ikke i dag",
+      "ariaLabel": "{chore}, ikke i dag"
+    },
+    "bonus": {
+      "sectionHint": "Ekstra billetter. Ta en jobb, så er den din, eller gjør en som alle kan gjøre.",
+      "grab": "Ta den",
+      "grabAriaLabel": "Ta {chore} for {tickets}",
+      "letGo": "Slipp den",
+      "onIt": "{name} har tatt den",
+      "didIt": "{name} gjorde den",
+      "youGrabbedIt": "Du tok den. Huk den av når du er ferdig.",
+      "youGotIt": "Du klarte det! +{n}",
+      "refused": {
+        "grabbed": "{name} har allerede tatt den.",
+        "taken": "{name} har allerede gjort den.",
+        "limit": "{name} må gjøre ferdig eller slippe den andre bonusplikten sin først.",
+        "notYours": "Den bonusplikten er ikke for {name}.",
+        "notToday": "Den bonusplikten er ikke med i dag.",
+        "limitMany": "{name} må gjøre ferdig eller slippe en annen bonusplikt først."
+      },
+      "limitLine": "Gjør først ferdig den du har tatt, eller huk av denne hvis den er gjort.",
+      "youDidItOn": "Du gjorde den på {day}",
+      "youDidItOnDate": "Du gjorde den {day}",
+      "didItOn": "{name} gjorde den på {day}",
+      "didItOnDate": "{name} gjorde den {day}",
+      "limitLineMany": "Gjør først ferdig en av dem du har tatt, eller huk av denne hvis den er gjort.",
+      "yours": "Din",
+      "didItToday": "{name} gjorde den i dag",
+      "youDidItToday": "Du gjorde den i dag",
+      "youreOnIt": "Du har tatt den"
+    },
+    "dayMenu": {
+      "didIt": "{name} gjorde den",
+      "notDone": "{name} gjorde den ikke likevel",
+      "notTodayFor": "Ikke i dag for {name}",
+      "notTodayHint": "Ingen billetter, og det går ikke ut over {name}",
+      "notTodayEveryone": "Ikke i dag for alle",
+      "notTodayEveryoneHint": "Alle som ikke har gjort den ennå",
+      "undoNotToday": "Den er med i dag for {name} likevel",
+      "letGoOf": "Slipp den {name} har tatt",
+      "putBack": "Legg den tilbake",
+      "putBackHint": "La noen ta den igjen",
+      "open": "Mer for {chore}",
+      "onTodayEveryone": "Den er med i dag for alle likevel"
+    },
+    "putBackConfirm": {
+      "title": "Legge den tilbake?",
+      "description": "{chore} kan tas på nytt. Billetter som allerede er tjent for den, beholdes."
+    },
+    "loadError": "Kunne ikke laste inn pliktene dine. Sjekk at Home Screens er på, og prøv igjen.",
+    "goalLine": {
+      "moreToGoSingular": "Mangler {n} billett",
+      "moreToGoPlural": "Mangler {n} billetter",
+      "ready": "Nok spart!",
+      "ariaLabel": "Sparer til {name}. Åpne Belønninger",
+      "label": "Sparer til {name}"
+    },
+    "steps": {
+      "show": "Slik gjør du {chore}",
+      "hide": "Skjul trinnene for {chore}"
+    },
+    "dayComplete": {
+      "title": "Alt er ferdig, {name}!",
+      "close": "Bra!",
+      "summaryChores": {
+        "one": "{done} av {count} plikt",
+        "other": "{done} av {count} plikter"
+      },
+      "summaryTickets": {
+        "one": "tjente 1 billett i dag",
+        "other": "tjente {count} billetter i dag"
+      }
+    }
+  },
+  "choreHistoryNav": {
+    "jumpToTodayAriaLabel": "Gå til i dag",
+    "todayButton": "Tilbake til i dag",
+    "tileAriaLabel": "Vis {date}, {earned} av {total} barn gjorde alle pliktene sine",
+    "tileAriaLabelEmpty": "Vis {date}, ingen plikter",
+    "earlierButton": "Tidligere",
+    "captionToday": "Så langt i dag: {earned} av {total} har gjort alle pliktene sine",
+    "captionPast": "{date}: {earned} av {total} gjorde alle pliktene sine",
+    "captionPastNone": "{date}: ingenting ble huket av"
+  },
+  "choresManage": {
+    "tabs": {
+      "chores": "Plikter",
+      "members": "Familie"
+    },
+    "chores": {
+      "editAriaLabel": "Rediger {name}",
+      "addButton": "Legg til plikt"
+    },
+    "choreForm": {
+      "titleNew": "Ny plikt",
+      "titleEdit": "Rediger plikt",
+      "nameLabel": "Navn",
+      "namePlaceholder": "Navn på plikten…",
+      "iconLabel": "Ikon",
+      "ticketsLabel": "Billetter",
+      "ticketsHint": "Hvor mange billetter et barn tjener på å gjøre denne plikten. Billetter kan byttes i belønninger.",
+      "frequencyLabel": "Hvor ofte",
+      "timeOfDayLabel": "Tid på dagen",
+      "dateLabel": "Dato",
+      "daysLabel": "Dager",
+      "daysEveryDay": "Hver dag",
+      "assignToLabel": "Gi til",
+      "weeklyScheduleLabel": "Ukeplan",
+      "rotationLabel": "Rullering",
+      "addSubmit": "Legg til plikt",
+      "deleteButton": "Slett plikt",
+      "grabRulesNote": "Hvor mange én person kan ta, og når en plikt noen har tatt, blir ledig igjen, bestemmes for hele husstanden under Bonus i Endre."
+    },
+    "starter": {
+      "cardTitle": "Kom i gang med startplikter",
+      "cardDescription": "{count} hverdagsplikter, sortert etter tid på dagen. Velg de som passer hjemme hos deg, og endre det du vil senere.",
+      "cardButton": "Velg fra listen",
+      "cardNoMembers": "Legg til personene i huset først, og velg så plikter til dem.",
+      "cardNoMembersButton": "Legg til personer i familien",
+      "writeYourOwn": "Skriv din egen",
+      "link": "Legg til fra startlisten"
+    }
+  },
+  "mealsTab": {
+    "header": "Måltider",
+    "loading": "Laster inn måltider…",
+    "settingsButtonAriaLabel": "Åpne måltidsinnstillinger",
+    "settingsButtonTitle": "Innstillinger",
+    "weekLabel": {
+      "thisWeek": "Denne uken"
+    },
+    "subNav": {
+      "week": "Uke",
+      "plan": "Plan",
+      "library": "Bibliotek",
+      "grocery": "Handleliste"
+    },
+    "weekNav": {
+      "prevAriaLabel": "Forrige uke",
+      "nextAriaLabel": "Neste uke",
+      "todayButton": "I dag"
+    },
+    "confirm": {
+      "clearWeek": {
+        "title": "Tømme planen?",
+        "description": "Dette fjerner alle planlagte måltider denne uken.",
+        "descriptionMealie": "Dette fjerner alle planlagte måltider denne uken, også i Mealie.",
+        "descriptionDates": "Dette fjerner alle planlagte måltider for {range}.",
+        "descriptionMealieDates": "Dette fjerner alle planlagte måltider for {range}, også i Mealie.",
+        "confirmLabel": "Tøm uken"
+      },
+      "deleteMeal": {
+        "description": "Det blir også fjernet fra planen der det er satt opp.",
+        "descriptionPlanned": "Måltidet er planlagt for {days}. Sletter du det, forsvinner det fra planen også.",
+        "moreDays": {
+          "one": "{count} dag til",
+          "other": "{count} dager til"
+        }
+      },
+      "suggestWeek": {
+        "title": "Erstatte ukens måltider?",
+        "description": "«Foreslå» velger nye måltider for hele uken. Måltidene som allerede er planlagt denne uken, blir erstattet.",
+        "titleDates": "Erstatte måltidene for {range}?",
+        "descriptionDates": "«Foreslå» velger nye måltider for hele uken. Måltidene som allerede er planlagt for {range}, blir erstattet.",
+        "confirmLabel": "Erstatt måltidene"
+      },
+      "copyWeek": {
+        "title": "Erstatte denne uken med måltidene fra forrige uke?",
+        "description": "Måltidene som allerede er planlagt denne uken, blir erstattet av måltidene fra forrige uke.",
+        "descriptionMealie": "Måltidene som allerede er planlagt denne uken, blir erstattet av måltidene fra forrige uke, også i Mealie.",
+        "titleDates": "Erstatte {range} med måltidene fra {from}?",
+        "descriptionDates": "Måltidene som allerede er planlagt for {range}, blir erstattet av måltidene fra {from}.",
+        "descriptionMealieDates": "Måltidene som allerede er planlagt for {range}, blir erstattet av måltidene fra {from}, også i Mealie.",
+        "confirmLabel": "Erstatt måltidene"
+      }
+    },
+    "weekMeals": {
+      "thisWeek": "Når som helst denne uken",
+      "thatWeek": "Når som helst den uken"
+    },
+    "weekView": {
+      "todayBadge": "I dag",
+      "notPlanned": "{slot}: ikke planlagt",
+      "activeNowSuffix": " • Nå",
+      "empty": {
+        "title": "Ingen måltider planlagt denne uken",
+        "titleDates": "Ingen måltider planlagt for {range}",
+        "description": "Gå til Plan for å begynne å legge til måltider.",
+        "planButton": "Planlegg måltider"
+      }
+    },
+    "library": {
+      "searchPlaceholder": "Søk i måltider…",
+      "hint": "Trykk på et måltid for å endre det, eller på skjermknappen for å vise det på veggen.",
+      "filterByAriaLabel": "Filtrer på {label}",
+      "empty": {
+        "titleNoMeals": "Ingen måltider ennå",
+        "titleNoMatches": "Ingen treff",
+        "hintNoMeals": "Trykk på +-knappen for å legge til det første måltidet ditt.",
+        "hintNoMatches": "Prøv et annet søk eller filter."
+      },
+      "favoriteAddAriaLabel": "Legg til i favoritter",
+      "favoriteRemoveAriaLabel": "Fjern fra favoritter",
+      "fabAriaLabel": "Legg til nytt måltid",
+      "filters": {
+        "all": "Alle",
+        "favorites": "Favoritter",
+        "side": "Tilbehør",
+        "dessert": "Desserter",
+        "drink": "Drikke",
+        "quick": "Rask",
+        "healthy": "Sunn",
+        "comfort": "Kosemat",
+        "kid-friendly": "Barnevennlig"
+      }
+    },
+    "loadError": "Kunne ikke laste inn måltidene dine. Sjekk at Home Screens er på, og prøv igjen.",
+    "duration": {
+      "minutes": "{minutes} min",
+      "hours": "{hours} t",
+      "hoursMinutes": "{hours} t {minutes} min"
+    },
+    "notice": {
+      "copied": "Måltidene fra forrige uke er kopiert.",
+      "cleared": "Planen for denne uken er tømt.",
+      "removed": "{name} ble tatt av planen.",
+      "clearedDates": "Planen for {range} er tømt.",
+      "copiedDates": "Måltidene fra {from} er kopiert.",
+      "suggested": "Måltider er foreslått for denne uken.",
+      "suggestedDates": "Måltider er foreslått for {range}.",
+      "changed": "Byttet til {name}.",
+      "clearedMeal": {
+        "one": "{name} ble tatt av planen, sammen med retten som hørte til.",
+        "other": "{name} ble tatt av planen, sammen med de {count} rettene som hørte til."
+      },
+      "deleted": "{name} ble slettet.",
+      "undo": "Angre"
+    },
+    "showOnWall": {
+      "button": "Vis på veggen",
+      "ariaLabel": "Vis {meal} på veggen",
+      "sent": "Viser {meal} på {where}.",
+      "takeDown": "Ta den ned",
+      "takenDown": "{meal} ble tatt ned fra {where}.",
+      "pickTitle": "Hvilken vegg?",
+      "pickHint": "Denne telefonen husker valget ditt for oppskrifter. Vil du sende en oppskrift et annet sted, velger du den veggen på fanen Styring.",
+      "everyWall": "alle vegger",
+      "theWall": "veggen",
+      "failed": "Fikk ikke kontakt med veggen. Prøv igjen.",
+      "mealieFailed": "Fikk ikke hentet den oppskriften fra Mealie. Prøv igjen.",
+      "gone": "Den oppskriften er ikke her lenger."
+    }
+  },
+  "mealForm": {
+    "titleNew": "Nytt måltid",
+    "titleEdit": "Rediger måltid",
+    "addSubmit": "Legg til måltid",
+    "deleteButton": "Slett måltid",
+    "nameLabel": "Navn på måltidet",
+    "namePlaceholder": "f.eks. kyllingwok",
+    "prepTimeLabel": "Forberedelsestid",
+    "cookTimeLabel": "Tilberedningstid",
+    "minPlaceholder": "min",
+    "servingsLabel": "Porsjoner",
+    "servingsPlaceholder": "4",
+    "difficultyLabel": "Vanskelighetsgrad",
+    "kindLabel": "Type rett",
+    "tagsLabel": "Merkelapper",
+    "ingredientsLabel": "Ingredienser",
+    "ingredientNamePlaceholder": "Navn",
+    "ingredientAmountPlaceholder": "Mengde",
+    "removeIngredientAriaLabel": "Fjern ingrediens",
+    "addIngredientButton": "Legg til ingrediens",
+    "recipeUrlLabel": "Oppskriftslenke",
+    "recipeUrlPlaceholder": "https://...",
+    "notesLabel": "Notater",
+    "notesPlaceholder": "Notater om dette måltidet…",
+    "favoriteOn": "Favoritt",
+    "favoriteOff": "Legg til i favoritter"
+  },
+  "mealsPlan": {
+    "actions": {
+      "suggest": "Foreslå",
+      "suggestAriaLabel": "Foreslå tilfeldige måltider",
+      "suggestMealieAriaLabel": "Fyll de tomme middagene med oppskrifter fra Mealie",
+      "copyLastWeek": "Kopier forrige uke",
+      "copyLastWeekAriaLabel": "Kopier planen fra forrige uke",
+      "clear": "Tøm",
+      "clearAriaLabel": "Tøm alle planlagte måltider"
+    },
+    "empty": {
+      "title": "Ingen måltider i biblioteket ditt",
+      "description": "Legg til måltider i biblioteket først, og planlegg så uken.",
+      "addMealsButton": "Legg til måltider"
+    },
+    "slot": {
+      "addMeal": "Legg til måltid",
+      "planSlotAriaLabel": "Planlegg {slot} for {day}",
+      "mealFallback": "måltid",
+      "changeMealAriaLabel": "Bytt {meal} for {slot}",
+      "moreCoursesAriaLabel": {
+        "one": "og 1 rett til",
+        "other": "og {count} retter til"
+      }
+    },
+    "picker": {
+      "title": "Velg et måltid",
+      "emptyLibraryTitle": "Ingen lagrede måltider ennå",
+      "emptyLibrary": "Skriv inn ett ovenfor for i kveld, eller lagre måltidene du lager ofte.",
+      "typePlaceholder": "Finn et måltid, eller skriv inn ett",
+      "searchLabel": "Søk i måltidene dine, eller skriv inn ett",
+      "subtitle": "{slot} · {day}"
+    }
+  },
+  "mealsGrocery": {
+    "itemsCountSingular": "{checked} av {total} punkt",
+    "itemsCountPlural": "{checked} av {total} punkter",
+    "shareButton": "Del",
+    "autoGeneratedHint": "Laget automatisk ut fra ukens måltider",
+    "autoGeneratedHintDates": "Laget automatisk ut fra måltidene for {range}",
+    "shareHeading": "Handleliste",
+    "shareCompleteMessage": "Handlelisten er ferdig!",
+    "empty": {
+      "title": "Ingenting å kjøpe ennå",
+      "description": "Listen fylles ut med det de planlagte måltidene dine trenger.",
+      "planThisWeek": "Planlegg denne uken",
+      "planWeek": "Planlegg måltider"
+    },
+    "alsoOn": "Også på {list}",
+    "openInLists": "Åpne i Lister",
+    "needs": {
+      "title": {
+        "one": "1 måltid legger ikke noe på listen ennå",
+        "other": "{count} måltider legger ikke noe på listen ennå"
+      },
+      "titleNothing": "De planlagte måltidene dine legger ikke noe på listen ennå",
+      "hint": "Trykk på ett for å si hva det trenger.",
+      "noIngredients": "Ingen ingredienser ennå",
+      "typed": "Bare skrevet inn på {day}, så ingenting er lagret om det",
+      "addIngredients": "Legg til ingredienser",
+      "saveAsMeal": "Lagre som måltid",
+      "showMore": {
+        "one": "Vis 1 til",
+        "other": "Vis {count} til"
+      },
+      "saveNote": "Når du lagrer, legges {meal} i Bibliotek og blir stående på planen."
+    },
+    "pickList": {
+      "body": "Melk, tørkepapir? Velg en liste for andre ting som skal kjøpes.",
+      "action": "Velg en liste"
+    }
+  },
+  "mealsSettings": {
+    "ariaLabel": "Måltidsinnstillinger",
+    "title": "Måltidsinnstillinger",
+    "slots": {
+      "heading": "Måltider på planen",
+      "description": "Hvilke måltider planlegger du? Dette endrer hva veggen og editoren viser.",
+      "toggleAriaLabelEnabled": "{label}, slått på",
+      "toggleAriaLabelDisabled": "{label}, slått av"
+    },
+    "weekStart": {
+      "heading": "Uken starter på",
+      "sunday": "Søndag",
+      "monday": "Mandag",
+      "hint": "Gjelder bare måltidsplanen. Kalenderne på veggen har sin egen innstilling for første dag."
+    },
+    "timeFormat": {
+      "heading": "Tidsformat",
+      "description": "Brukes overalt der måltider vises.",
+      "twelveHourLabel": "12-timers",
+      "twentyFourHourLabel": "24-timers",
+      "followLabel": "Samme som klokken"
+    },
+    "defaultTimes": {
+      "heading": "Standardserveringstider",
+      "description": "Brukes når et planlagt måltid ikke har sin egen tid. La feltet stå tomt for måltider som varierer.",
+      "clear": "Nullstill",
+      "clearAriaLabel": "Nullstill vanlig tid for {name}",
+      "timeInputAriaLabel": "Vanlig tid for {name}"
+    },
+    "planSource": {
+      "heading": "Måltidsplanen din ligger i",
+      "homeScreens": "Home Screens",
+      "mealie": "Mealie",
+      "notConnectedNote": "Mealie er en egen oppskriftsapp som noen familier bruker. Hvis familien din bruker den, kobler du den til under Innstillinger på datamaskinen. Hvis ikke, trenger du ikke å gjøre noe her.",
+      "connectedNote": "Mealie er koblet til husstanden {household}. Velg Mealie for å planlegge med oppskriftene og planen du har der.",
+      "connectedNoteNoName": "Mealie er koblet til. Velg Mealie for å planlegge med oppskriftene og planen du har der.",
+      "onNote": "Med Mealie kommer måltidene fra Mealie både her og på veggen, og det du planlegger her, lagres i Mealie. Home Screens-planen din blir tatt vare på og kommer tilbake hvis du bytter tilbake.",
+      "switchingToMealieNote": "Når du har lagret, kommer måltidene fra Mealie både her og på veggen, og det du planlegger her, lagres i Mealie. Home Screens-planen din blir tatt vare på og kommer tilbake hvis du bytter tilbake.",
+      "switchingToHomeNote": "Når du har lagret, går telefonen og veggen tilbake til Home Screens-planen du hadde før. Ingenting endres i Mealie."
+    },
+    "extras": {
+      "heading": "Andre ting å kjøpe",
+      "description": "Velg en av listene dine til tingene ingen måltider trenger, som tørkepapir eller hundemat. Det som fortsatt står på den, vises nederst på handlelisten her og på veggen.",
+      "none": "Ingen",
+      "left": {
+        "one": "1 å kjøpe",
+        "other": "{count} å kjøpe"
+      }
+    }
+  },
+  "rewardForm": {
+    "titleNew": "Ny belønning",
+    "titleEdit": "Rediger belønning",
+    "addSubmit": "Legg til belønning",
+    "deleteButton": "Slett belønning",
+    "iconLabel": "Ikon",
+    "nameLabel": "Navn",
+    "namePlaceholder": "f.eks. ekstra skjermtid",
+    "ticketCostLabel": "Pris i billetter",
+    "ticketCostPlaceholder": "10",
+    "enabledLabel": "Slått på",
+    "visible": "Synlig",
+    "hidden": "Skjult",
+    "descriptionLabel": "Beskrivelse (valgfritt)",
+    "descriptionPlaceholder": "Kort beskrivelse…",
+    "availableToLabel": "Tilgjengelig for",
+    "everyone": "Alle",
+    "deleteConfirm": {
+      "description": "Belønninger som allerede er gitt, blir stående i historikken.",
+      "goalClears": {
+        "one": "Det målet blir nullstilt.",
+        "other": "Målene deres blir nullstilt."
+      }
+    },
+    "saverOne": "{names} sparer til denne.",
+    "saverMany": "{names} sparer til denne.",
+    "hiddenWithSavers": {
+      "one": "{names} ser ikke målet sitt mens denne er skjult.",
+      "other": "{names} ser ikke målene sine mens denne er skjult."
+    },
+    "whyNoSave": "Gi belønningen et navn for å lagre."
+  },
+  "alertSender": {
+    "title": "Send varsel",
+    "closeAriaLabel": "Lukk Send varsel",
+    "typeInfo": "Info",
+    "typeWarning": "Advarsel",
+    "typeUrgent": "Haster",
+    "titleLabel": "Tittel",
+    "titlePlaceholder": "Valgfritt",
+    "messageLabel": "Melding",
+    "messagePlaceholder": "Hva skal veggen vise?",
+    "durationLabel": "Varighet",
+    "duration10s": "10 sek",
+    "duration30s": "30 sek",
+    "duration1Min": "1 min",
+    "duration5Min": "5 min",
+    "durationPersistent": "Til det tømmes",
+    "sendButton": "Send varsel",
+    "sendingButton": "Sender…",
+    "sentButton": "Sendt!",
+    "failedButton": "Ble ikke sendt, prøv igjen",
+    "clearOnDisplay": "Tøm varsler på {name}",
+    "clearOnAll": "Tøm varsler på alle vegger",
+    "clearingButton": "Tømmer…",
+    "showingNow": "({count} vises nå)",
+    "clearOnUnnamed": "Tøm varsler på veggen"
+  },
+  "rewardsView": {
+    "changedElsewhere": "Noen andre endret belønningene. Den siste endringen din ble ikke lagret. Prøv en gang til.",
+    "nav": {
+      "redeem": "Få en belønning",
+      "rewards": "Rediger listen",
+      "balances": "Saldoer",
+      "history": "Historikk"
+    },
+    "ticketCountSingular": "{n} billett",
+    "ticketCountPlural": "{n} billetter",
+    "redeem": {
+      "balanceLabel": "billetter å bruke",
+      "availableHeading": "Ting du kan få",
+      "empty": "Ingen belønninger er satt opp ennå",
+      "memberFallback": "denne personen",
+      "confirmTitle": "Løse inn {name}?",
+      "confirmDescriptionSingular": "Dette bruker {cost} billett fra saldoen til {memberName}. Igjen: {remaining}",
+      "confirmDescriptionPlural": "Dette bruker {cost} billetter fra saldoen til {memberName}. Igjen: {remaining}",
+      "confirmLabelSingular": "Løs inn for {cost} billett",
+      "confirmLabelPlural": "Løs inn for {cost} billetter",
+      "emptyKid": "Ingen belønninger ennå. En voksen kan legge til noen fra telefonen sin.",
+      "balanceLabelNamed": {
+        "one": "billett for {name}",
+        "other": "billetter for {name}"
+      },
+      "switchHint": "Ikke {name}? Velg navnet ditt på fanen I dag.",
+      "refused": "Det gikk ikke. Det er ikke nok billetter til den lenger.",
+      "failed": "Det gikk ikke. Prøv igjen.",
+      "goalClears": "Dette er det {name} sparer til. Målet nullstilles når belønningen er løst inn.",
+      "goalFurther": "Billetter som mangler til {goal} etter dette: {n}.",
+      "gotIt": "{name} fikk {reward}.",
+      "gotItKid": "Du fikk {reward}! Vis det til en voksen.",
+      "noTicketsHint": "Gjør pliktene dine på fanen I dag for å tjene billetter.",
+      "alreadyGot": "{name} fikk allerede {reward} for et øyeblikk siden.",
+      "alreadyGotKid": "Du fikk allerede {reward} for et øyeblikk siden!",
+      "changed": "Billettene til {name} ble endret akkurat nå. Se en gang til."
+    },
+    "manage": {
+      "heading": "Belønninger",
+      "countSingular": "{n} belønning",
+      "countPlural": "{n} belønninger",
+      "everyone": "Alle",
+      "disabled": "Slått av",
+      "memberCountSingular": "{n} person",
+      "memberCountPlural": "{n} personer",
+      "addButton": "Legg til belønning"
+    },
+    "balances": {
+      "heading": "Billettsaldoer",
+      "adjustDownAriaLabel": "Trekk en billett fra {name}",
+      "adjustUpAriaLabel": "Gi en billett til {name}"
+    },
+    "goal": {
+      "heading": "Sparer til",
+      "pick": "Velg noe å spare til",
+      "progressSingular": "{have} av {cost} billetter · {n} igjen",
+      "progressPlural": "{have} av {cost} billetter · {n} igjen",
+      "reached": "Nok billetter! Trykk for å løse inn.",
+      "change": "Bytt",
+      "changeAriaLabel": "Sparer til {name}. Bytt hva det spares til",
+      "savingChip": "Sparer",
+      "sheetTitle": "Spar til…",
+      "sheetHint": "Billettene til {name} teller med for å nå dette målet. Når {name} har fått belønningen, velger du noe nytt.",
+      "sheetEmpty": "Ingen belønninger å spare til ennå.",
+      "stop": "Slutt å spare",
+      "headingFor": "{name} sparer til",
+      "pickFor": "Velg noe {name} kan spare til",
+      "sheetTitleFor": "Et mål for {name}",
+      "stopFor": "Avslutt målet til {name}",
+      "redeemAriaLabel": "Nok spart til {name}. Løs inn",
+      "reachedFor": "{name} har nok. Trykk for å gi belønningen."
+    },
+    "adjust": {
+      "button": "Gi eller ta billetter…",
+      "title": "Gi eller ta billetter",
+      "hint": "Velg hvem og hvor mange, og si hvorfor.",
+      "less": "Én færre",
+      "more": "Én til",
+      "ticketsLabel": {
+        "one": "billett",
+        "other": "billetter"
+      },
+      "eachLabel": {
+        "one": "billett hver",
+        "other": "billetter hver"
+      },
+      "reasonPlaceholder": "Hvorfor? (valgfritt)",
+      "reasonHint": "Vises i billetthistorikken.",
+      "pickSomeone": "Velg noen",
+      "chooseHowMany": "Velg hvor mange",
+      "manyPeople": "{count} personer",
+      "give": "Gi {amount} til {names}",
+      "take": "Ta {amount} fra {names}",
+      "shortOne": "{name} har bare {n}, så det er alt som blir tatt.",
+      "shortMany": "{names} har ikke så mange. De går ned til 0.",
+      "nothingToTake": "{names} har ingen billetter å ta",
+      "reasonTrimmed": "Det er bare plass til de første {max} tegnene."
+    },
+    "tickets": {
+      "earned": "tjent",
+      "spent": "brukt",
+      "adjusted": "fra voksne",
+      "window": "Siste 30 dager",
+      "empty": "Ingen billetter er tjent eller brukt ennå.",
+      "failed": "Kunne ikke laste inn billetthistorikken. Sjekk at Home Screens er på, og prøv igjen.",
+      "removedChore": "En plikt som er fjernet",
+      "tookOne": "En voksen tok noen",
+      "gaveSome": "En voksen ga noen",
+      "rewardLine": "Belønning",
+      "bonusLine": "Bonus",
+      "grownUpLine": "Voksen",
+      "bucket": {
+        "today": "I dag",
+        "yesterday": "I går",
+        "thisWeek": "Denne uken",
+        "earlier": "Tidligere"
+      },
+      "gaveAdmin": "Gitt av en voksen",
+      "tookAdmin": "Tatt av en voksen"
+    }
+  },
+  "settingsSheet": {
+    "title": "Innstillinger",
+    "closeAriaLabel": "Lukk innstillinger",
+    "system": {
+      "heading": "System",
+      "errorFailedToLoad": "Kunne ikke laste inn dette. Sjekk at Home Screens er på, og prøv igjen.",
+      "hostLabel": "Navn på nettverket",
+      "uptimeLabel": "Oppetid",
+      "memoryLabel": "Minne",
+      "diskLabel": "Disk"
+    },
+    "theme": {
+      "heading": "Tema",
+      "light": "Lyst",
+      "dark": "Mørkt",
+      "system": "System"
+    },
+    "data": {
+      "heading": "Data",
+      "backup": {
+        "label": "Sikkerhetskopier alt",
+        "savedLabel": "Sikkerhetskopi lagret",
+        "busyLabel": "Laster ned…",
+        "description": "Last ned familiens plikter, måltider, belønninger og bilder"
+      },
+      "restore": {
+        "label": "Gjenopprett en sikkerhetskopi",
+        "busyLabel": "Gjenoppretter…",
+        "doneLabel": "Gjenopprettet",
+        "failedLabel": "Kunne ikke gjenopprette den sikkerhetskopien. Prøv igjen.",
+        "idleDescription": "Last opp en sikkerhetskopi fra denne telefonen",
+        "confirmingDescription": "Alt som ligger på Home Screens nå, blir erstattet med det som er i sikkerhetskopien.",
+        "doneWithoutKeysLabel": "Gjenopprettet, uten nøkler",
+        "doneWithoutKeysDescription": "Nøklene og kontoene dine er som før. Legg dem inn igjen i editoren.",
+        "confirmTitle": "Gjenopprette denne sikkerhetskopien?",
+        "confirmButton": "Gjenopprett"
+      }
+    },
+    "power": {
+      "heading": "Omstart",
+      "restartService": {
+        "label": "Start Home Screens på nytt",
+        "description": "Løser de fleste småproblemer. Ingenting du har satt opp, går tapt.",
+        "confirmTitle": "Starte Home Screens på nytt?",
+        "confirmBody": "Veggen blir svart et øyeblikk, og denne fjernkontrollen kobler seg til igjen om cirka 20 sekunder.",
+        "confirmButton": "Start på nytt",
+        "dockerDescription": "Tar noen sekunder. Docker starter den igjen."
+      },
+      "reboot": {
+        "label": "Start alt på nytt",
+        "description": "Slår alt av og på igjen. Tar omtrent et minutt.",
+        "confirmTitle": "Starte alt på nytt?",
+        "confirmBody": "Alt stopper mens det starter på nytt. Denne fjernkontrollen kobler seg til igjen om cirka et minutt.",
+        "confirmButton": "Start alt på nytt"
+      },
+      "restartNeeded": {
+        "title": "Start på nytt for å fullføre oppdateringen",
+        "description": "En del av den siste oppdateringen begynner ikke å virke før alt er startet på nytt.",
+        "button": "Start på nytt nå"
+      }
+    },
+    "family": {
+      "description": "Endre hvem som er i husstanden."
+    },
+    "grownUpLock": {
+      "body": {
+        "one": "Veggene og pliktsiden tar ikke imot voksenkoden på {count} minutt til.",
+        "other": "Veggene og pliktsiden tar ikke imot voksenkoden på {count} minutter til."
+      }
+    },
+    "grownUpCode": {
+      "on": "På. Veggen spør etter den før billetter brukes.",
+      "off": "Av. Lag en, så spør veggen før billetter brukes."
+    },
+    "share": {
+      "rowLabel": "Legg til telefonen til en annen voksen",
+      "rowDescription": "Vis en kode som kan skannes.",
+      "title": "Legg til en telefon til",
+      "tabsLabel": "Hvilken side som skal deles",
+      "remoteLead": "For en voksen: plikter, måltider, lister, bilder og veggen. Pek kameraet på den andre telefonen mot denne koden mens telefonen er på Wi-Fi-nettverket hjemme.",
+      "choresLead": "For barn, eller en barnevakt som bare trenger pliktene: dagens plikter og belønninger, og ingenting annet kan endres.",
+      "copyLink": "Kopier lenke",
+      "copied": "Lenken er kopiert",
+      "copyFailed": "Det ble ikke kopiert. Skriv inn adressen i stedet.",
+      "needsPassword": "Home Screens-passordet trengs. Si det selv, for det står aldri i koden.",
+      "noPasswordSet": "Det er ikke satt noe passord, så siden åpnes med en gang.",
+      "choresNoPassword": "Det trengs ikke noe passord.",
+      "addressUnknown": "Denne siden er åpen på datamaskinen Home Screens kjører på, så det finnes ingen adresse en telefon kan bruke. Åpne familiefjernkontrollen på en telefon, og del den derfra."
+    },
+    "thisPhone": {
+      "heading": "Denne telefonen",
+      "signOut": {
+        "label": "Logg ut av denne telefonen",
+        "description": "Andre telefoner er fortsatt logget inn.",
+        "confirmTitle": "Logge ut av denne telefonen?",
+        "confirmBody": "Du trenger Home Screens-passordet for å komme inn igjen. Andre telefoner og veggen blir ikke endret.",
+        "confirmButton": "Logg ut",
+        "failed": "Du ble ikke logget ut. Prøv igjen."
+      }
+    }
+  },
+  "photosTab": {
+    "header": "Bilder",
+    "select": "Velg",
+    "selectedCount": {
+      "one": "{count} valgt",
+      "other": "{count} valgt"
+    },
+    "selectAll": "Velg alle",
+    "selectNone": "Velg ingen",
+    "foldersLabel": "Mapper",
+    "onWall": "På veggen",
+    "newFolder": "Ny mappe",
+    "showingOn": "Vises på {walls}",
+    "notOnWall": "Ikke på veggen",
+    "notOnWallHint": "{contents}. For å vise innholdet går du til en datamaskin og velger denne mappen til en bildefremvisning.",
+    "notOnWallShort": "Ikke på veggen · {contents}",
+    "unnamedWall": "Skjerm uten navn",
+    "unnamedScreen": "uten navn",
+    "empty": "Tom",
+    "what": {
+      "photos": {
+        "one": "1 bilde",
+        "other": "{count} bilder"
+      },
+      "videos": {
+        "one": "1 video",
+        "other": "{count} videoer"
+      },
+      "mixed": {
+        "one": "1 bilde eller video",
+        "other": "{count} bilder og videoer"
+      }
+    },
+    "photosAndVideos": "{photos} og {videos}",
+    "photoLabel": "Bilde {n}",
+    "videoLabel": "Video {n}",
+    "addButton": "Legg til bilder og videoer",
+    "addFromGoogle": "Google Photos",
+    "addFromICloud": "iCloud-lenke",
+    "space": "Bilder og videoer bruker {size}. {free} ledig på Home Screens.",
+    "spaceNoFree": "Bilder og videoer bruker {size}.",
+    "spaceLow": "Nesten fullt: {free} igjen på Home Screens. Slett bilder du ikke trenger, for å få plass.",
+    "emptyTitle": "Ingenting i {folder} ennå",
+    "emptyHint": "Legg til bilder eller videoer fra denne telefonen.",
+    "loadFailed": "Kunne ikke laste inn bildene dine. Sjekk at Home Screens er på, og prøv igjen.",
+    "showsOn": {
+      "one": "Vises på {walls}.",
+      "other": "Vises på {walls}."
+    },
+    "folderNotOnWall": "Denne mappen er ikke på veggen ennå.",
+    "slideshowPhotosOnly": "Bildefremvisningen for {folder} viser bare bilder.",
+    "slideshowVideosOnly": "Bildefremvisningen for {folder} spiller bare videoer.",
+    "upload": {
+      "progress": "Legger til {current} av {total}",
+      "left": "{size} igjen",
+      "shrinking": "Store bilder gjøres mindre først, så de sendes raskere.",
+      "added": {
+        "one": "1 lagt til.",
+        "other": "{count} lagt til."
+      },
+      "failedHeading": {
+        "one": "1 kunne ikke legges til",
+        "other": "{count} kunne ikke legges til"
+      },
+      "tooBig": "{name} er større enn {size}.",
+      "notMedia": "{name} er ikke et bilde eller en video som veggen kan vise.",
+      "wontPlay": "{name} er en type video som veggen ikke kan spille av. Hvis den kom fra en iPhone, velger du Mest kompatibelt under Innstillinger > Kamera > Formater.",
+      "failed": "{name} ble ikke sendt. Prøv igjen.",
+      "close": "Lukk",
+      "showNow": "Vis på veggen nå"
+    },
+    "showOnWall": "Vis på veggen",
+    "show": {
+      "sent": "Vises på {where} i et minutt.",
+      "everyWall": "alle vegger",
+      "theWall": "veggen",
+      "failed": "Fikk ikke kontakt med veggen. Prøv igjen.",
+      "gonePhoto": "Det bildet er ikke her lenger.",
+      "goneVideo": "Den videoen er ikke her lenger."
+    },
+    "viewer": {
+      "label": "Bilde",
+      "count": "{n} av {total}",
+      "added": "Lagt til {date}",
+      "videoDetails": "Video · {size}",
+      "alone": {
+        "screen": "Bakgrunn på skjermen {screen}",
+        "dayRule": "Brukes av en dagsregel på skjermen {screen}",
+        "module": "Vises alene på skjermen {screen}",
+        "other": "Brukes i innstillingene"
+      },
+      "aloneNote": {
+        "screen": "Filen kan ikke slettes mens den er en bakgrunn. Bytt bakgrunn fra en datamaskin først.",
+        "dayRule": "Filen kan ikke slettes mens en dagsregel bruker den. Endre regelen fra en datamaskin først.",
+        "module": "Filen kan ikke slettes mens en skjerm viser den. Endre den skjermen fra en datamaskin først.",
+        "other": "Filen kan ikke slettes mens noe bruker den. Endre det fra en datamaskin først."
+      },
+      "onlyPhoto": "Dette er det eneste bildet i bildefremvisningen på {walls}. Legg til et bilde til før du sletter eller flytter det.",
+      "onlyVideo": "Dette er den eneste videoen i bildefremvisningen på {walls}. Legg til en video til før du sletter eller flytter den.",
+      "onlyPhotoAnywhere": "Dette er det eneste bildet en bildefremvisning har igjen. Legg til et bilde til før du sletter eller flytter det.",
+      "onlyVideoAnywhere": "Dette er den eneste videoen en bildefremvisning har igjen. Legg til en video til før du sletter eller flytter den."
+    },
+    "move": "Flytt",
+    "moveSheet": {
+      "title": "Flytt {what} til",
+      "here": "Du er her",
+      "newFolder": "Ny mappe"
+    },
+    "movedTo": {
+      "one": "Flyttet til {folder}.",
+      "other": "{count} flyttet til {folder}."
+    },
+    "moveFailed": "Flyttingen gikk ikke. Prøv igjen.",
+    "deletePhotoTitle": "Slette dette bildet?",
+    "deleteVideoTitle": "Slette denne videoen?",
+    "deleteManyTitle": "Slette {what}?",
+    "deleteManyButton": "Slett {what}",
+    "deletePhotoOnWall": "Det forsvinner fra bildefremvisningen på {walls} og fra bildebiblioteket for godt.",
+    "deleteVideoOnWall": "Den forsvinner fra bildefremvisningen på {walls} og fra bildebiblioteket for godt.",
+    "deletePhotoOffWall": "Det forsvinner fra bildebiblioteket for godt.",
+    "deleteVideoOffWall": "Den forsvinner fra bildebiblioteket for godt.",
+    "deleteManyOnWall": "De forsvinner fra bildefremvisningen på {walls} og fra bildebiblioteket for godt.",
+    "deleteManyOffWall": "De forsvinner fra bildebiblioteket for godt.",
+    "photoDeleted": "Bildet er slettet",
+    "videoDeleted": "Videoen er slettet",
+    "deleteFailed": "Kunne ikke slette. Prøv igjen.",
+    "deleteRefused": "Filen trengs fortsatt på veggen, så den ble ikke slettet.",
+    "deleted": {
+      "one": "1 slettet.",
+      "other": "{count} slettet."
+    },
+    "keptLast": {
+      "one": "1 ble stående, så bildefremvisningen på {walls} ikke blir tom.",
+      "other": "{count} ble stående, så ingen bildefremvisning blir tom."
+    },
+    "keptLastAnywhere": {
+      "one": "1 ble stående, så en bildefremvisning ikke blir tom.",
+      "other": "{count} ble stående, så ingen bildefremvisning blir tom."
+    },
+    "keptAlone": {
+      "one": "1 brukes på en skjerm og ble stående.",
+      "other": "{count} brukes på en skjerm og ble stående."
+    },
+    "staysLast": {
+      "one": "1 blir stående, så bildefremvisningen på {walls} ikke blir tom.",
+      "other": "{count} blir stående, så ingen bildefremvisning blir tom."
+    },
+    "staysLastAnywhere": {
+      "one": "1 blir stående, så en bildefremvisning ikke blir tom.",
+      "other": "{count} blir stående, så ingen bildefremvisning blir tom."
+    },
+    "staysAlone": {
+      "one": "1 brukes på en skjerm og blir stående.",
+      "other": "{count} brukes på en skjerm og blir stående."
+    },
+    "deleteFailedCount": {
+      "one": "1 kunne ikke slettes. Prøv igjen.",
+      "other": "{count} kunne ikke slettes. Prøv igjen."
+    },
+    "folderMenu": {
+      "label": "Valg for mappen",
+      "rename": "Gi nytt navn",
+      "newInside": "Ny mappe i {folder}",
+      "delete": "Slett mappe",
+      "hasFiles": "Mappen inneholder {what}. Flytt eller slett innholdet først.",
+      "hasFolders": "Slett først mappene som ligger i den.",
+      "onWall": "Denne mappen vises på {walls}. Gå til en datamaskin, og velg en annen mappe til bildefremvisningen først."
+    },
+    "nameSheet": {
+      "newTitle": "Ny mappe",
+      "renameTitle": "Gi {folder} nytt navn",
+      "newName": "Nytt navn",
+      "create": "Lag",
+      "startsOffWall": "Den kommer ikke på veggen før en bildefremvisning bruker den.",
+      "wallFollows": "Den fortsetter å vises på {walls} med det nye navnet."
+    },
+    "savedAsHint": "Lagret som {name}",
+    "folderCreated": "Mappen er laget",
+    "failedCreateFolder": "Kunne ikke lage mappen. Prøv igjen.",
+    "renamed": "Nytt navn: {name}",
+    "renameFailed": "Kunne ikke gi mappen nytt navn. Prøv igjen.",
+    "deleteFolderTitle": "Slette mappen {folder}?",
+    "deleteFolderBody": "Den er tom, så ingenting endres på veggen.",
+    "deleteFolderButton": "Slett mappe",
+    "folderDeleted": "Mappen er slettet",
+    "deleteFolderFailed": "Kunne ikke slette mappen. Prøv igjen.",
+    "imports": {
+      "googleTitle": "Legg til fra Google Photos",
+      "googleIntro": "Velg bilder i Google Photos, og kom tilbake hit. De blir lagt til i {folder}.",
+      "googleOpen": "Åpne Google Photos",
+      "googlePreparing": "Gjør Google Photos klar…",
+      "googleExpired": "Google Photos sluttet å vente. Prøv igjen.",
+      "googleFailed": "Fikk ikke kontakt med Google Photos. Prøv igjen.",
+      "icloudIntro": "Lim inn en lenke til et delt album, eller en lenke fra Kopier iCloud-lenke i Bilder-appen. Alt i den blir lagt til i {folder}.",
+      "icloudPlaceholder": "Lim inn lenken her",
+      "icloudAdd": "Legg til",
+      "icloudErrors": {
+        "invalid": "Det ser ikke ut som en iCloud-lenke til bilder.",
+        "expired": "Den lenken har gått ut. Lag en ny i Bilder-appen.",
+        "gone": "Det albumet er ikke delt lenger. Del det på nytt i Bilder-appen, og lim inn den nye lenken.",
+        "busy": "Bilder blir fortsatt lagt til. Prøv igjen om et minutt.",
+        "tooMany": "Det er for mange på én gang. Del færre, og prøv igjen.",
+        "lost": "Home Screens startet på nytt mens bildene ble lagt til. Prøv igjen.",
+        "unreachable": "Fikk ikke kontakt med iCloud. Prøv igjen."
+      },
+      "progress": "Legger til {done} av {total}",
+      "nothingPicked": "Ingenting ble valgt.",
+      "busy": "Bilder blir fortsatt lagt til. Prøv igjen om et minutt.",
+      "tooMany": "Det er for mange på én gang. Velg færre, og prøv igjen.",
+      "lost": "Home Screens startet på nytt mens bildene ble lagt til. Prøv igjen.",
+      "tryAgain": "Prøv igjen",
+      "couldNotAdd": {
+        "one": "1 kunne ikke legges til.",
+        "other": "{count} kunne ikke legges til."
+      }
+    },
+    "art": {
+      "onWall": "På veggen nå",
+      "onWallAt": "På veggen nå · {wall}",
+      "next": "Neste maleri",
+      "hide": "Ikke vis igjen",
+      "about": "Om dette maleriet",
+      "nextSent": "Et nytt maleri er på vei.",
+      "hidden": "Du får ikke se {title} igjen.",
+      "undo": "Angre",
+      "failed": "Det gikk ikke. Prøv igjen."
+    }
+  },
+  "slideshowControls": {
+    "title": "Bildefremvisning",
+    "back": "Forrige bilde",
+    "next": "Neste bilde",
+    "pause": "Sett bildefremvisningen på pause",
+    "play": "Start bildefremvisningen"
+  },
+  "calendarControls": {
+    "title": "Kalender",
+    "earlier": "Tidligere",
+    "later": "Senere",
+    "today": "I dag"
+  },
+  "choresKidView": {
+    "notConfigured": "Ingen plikter ennå. Be en voksen legge en pliktliste på veggen.",
+    "cannotSave": "Ingenting kan lagres akkurat nå, så hakene blir ikke stående. Be en voksen ta en titt."
+  },
+  "timers": {
+    "title": "Timere",
+    "quickTimer": "Hurtigtimer",
+    "quickName": {
+      "one": "Timer på {minutes} minutt",
+      "other": "Timer på {minutes} minutter"
+    },
+    "start": "Start",
+    "sound": "Lyd",
+    "routines": "Rutiner",
+    "newRoutine": "Ny rutine",
+    "editRoutine": "Rediger rutine",
+    "emptyTitle": "Ingen rutiner ennå",
+    "emptyHint": "En rutine er en timer med flere trinn, som en morgenrutine: kle på deg, puss tennene, re opp sengen. Lag en, og start den på veggen.",
+    "stepCount": "Trinn {current} av {total}",
+    "pause": "Pause",
+    "resume": "Fortsett",
+    "skip": "Hopp over",
+    "stop": "Stopp",
+    "addMinute": "+1 min",
+    "done": "Ferdig!",
+    "deleteRoutine": "Slett",
+    "routineName": "Navn",
+    "routineNamePlaceholder": "Morgenrutine",
+    "routineIcon": "Ikon",
+    "viewLabel": "Utseende på timeren",
+    "viewRing": "Glødende ring",
+    "viewFace": "Urskive",
+    "viewCascade": "Fargefall",
+    "viewPath": "Stjernesti",
+    "steps": "Trinn",
+    "stepIcon": "Ikon for trinnet",
+    "stepNamePlaceholder": "Hva som skal gjøres",
+    "stepMinutes": "Minutter",
+    "waitForTap": "Vent på et trykk på Ferdig",
+    "moveUp": "Flytt opp",
+    "moveDown": "Flytt ned",
+    "removeStep": "Fjern trinn",
+    "addStep": "Legg til trinn",
+    "minutesShort": "{minutes} min",
+    "onAllDisplays": "På alle vegger",
+    "onDisplay": "På {name}",
+    "showOn": "Send til",
+    "allDisplays": "Alle vegger",
+    "showOnNext": "Neste timer vises på",
+    "onDisplays": "På {count} vegger",
+    "minUnit": "min",
+    "secUnit": "sek",
+    "stepSeconds": "Sekunder",
+    "quickNameSeconds": {
+      "one": "Timer på {seconds} sekund",
+      "other": "Timer på {seconds} sekunder"
+    },
+    "quickNameClock": "Timer på {time}",
+    "secondsShort": "{seconds} sek",
+    "showingOn": "Vises på {names}",
+    "showingOnDisplay": "Vises på veggen",
+    "waitingForDisplay": "Venter på at en vegg tar imot den…",
+    "notShowing": "Ingen vegg viser denne ennå. Sjekk at veggen er på.",
+    "whyNoSave": {
+      "name": "Gi rutinen et navn for å lagre.",
+      "stepName": "Gi alle trinnene et navn for å lagre.",
+      "stepLength": "Hvert trinn må vare i minst {seconds} sekunder."
+    },
+    "quickTooShort": "En timer må vare i minst {seconds} sekunder.",
+    "stepLimit": "En rutine kan ha opptil {count} trinn.",
+    "deleteConfirm": {
+      "description": "Rutinen og trinnene i den blir borte for godt. Dette kan ikke angres."
+    }
+  },
+  "lists": {
+    "title": "Lister",
+    "chipsLabel": "Listene dine",
+    "settingsButton": "Innstillinger for listen",
+    "onWall": "På veggen",
+    "onlyOnPhones": "Bare på telefoner",
+    "summary": {
+      "progress": "{done} av {total} ferdig",
+      "empty": "Ingenting ennå"
+    },
+    "doneGroup": "Ferdig ({count})",
+    "due": {
+      "today": "I dag",
+      "tomorrow": "I morgen",
+      "overdue": "På overtid"
+    },
+    "item": {
+      "edit": "Rediger {text}",
+      "move": "Flytt {text}"
+    },
+    "addBar": {
+      "placeholder": "Legg til på {list}",
+      "submit": "Legg til"
+    },
+    "empty": {
+      "title": "Ingenting på denne listen ennå",
+      "body": "Skriv inn det første punktet nedenfor. Alt du legger til, dukker opp på veggen noen sekunder senere.",
+      "bodyNotOnWall": "Denne listen er ikke på veggen ennå. For å vise den der går du til en datamaskin og velger den til en huskeliste."
+    },
+    "allDone": {
+      "title": "Alt er ferdig",
+      "daily": "Begynner på nytt hver dag",
+      "weekly": "Begynner på nytt hver {day}"
+    },
+    "firstList": {
+      "title": "Lag den første listen din",
+      "placeholder": "Gi den første listen et navn",
+      "body": "Handleliste, pakkeliste, ting å gjøre før skolen. Når listen finnes, åpner du Home Screens på en datamaskin for å velge den til huskelisten på veggen."
+    },
+    "newList": {
+      "title": "Ny liste",
+      "placeholder": "Listenavn",
+      "submit": "Lag liste"
+    },
+    "colourSwatch": "Farge {number}",
+    "itemSheet": {
+      "title": "Rediger punkt",
+      "textLabel": "Punkt",
+      "dueLabel": "Frist",
+      "dueNone": "Ingen",
+      "duePick": "Velg en dag",
+      "dayLabel": "Dag",
+      "whoLabel": "Hvem",
+      "whoAdd": "Legg til noen",
+      "save": "Lagre",
+      "delete": "Slett punkt"
+    },
+    "listSheet": {
+      "nameLabel": "Listenavn",
+      "colourLabel": "Farge",
+      "repeatLabel": "Begynn på nytt",
+      "repeatNever": "Aldri",
+      "repeatDaily": "Hver dag",
+      "repeatWeekly": "Hver uke",
+      "repeatDayLabel": "Hvilken dag",
+      "repeatHelp": "Fjerner alle hakene etter en fast plan. Fint for en pakkeliste eller en liste for før skolen. La det stå av for handlelisten.",
+      "tidyLabel": "Rydd opp",
+      "uncheckAll": "Fjern alle haker",
+      "removeDone": "Fjern ferdige punkter",
+      "save": "Lagre",
+      "delete": "Slett liste",
+      "confirmDelete": {
+        "description": "Alt på listen forsvinner sammen med den. Dette kan ikke angres."
+      }
+    },
+    "share": {
+      "button": "Del",
+      "nothingOpen": "Alt er ferdig!"
+    },
+    "loadError": "Kunne ikke laste inn listene dine. Sjekk at Home Screens er på, og prøv igjen."
+  },
+  "formOverlay": {
+    "discard": {
+      "title": "Forkaste endringene?",
+      "description": "Endringene dine er ikke lagret.",
+      "confirmLabel": "Forkast",
+      "keepEditing": "Fortsett å redigere"
+    }
+  },
+  "feedback": {
+    "alertSent": "Varsel sendt til {name}",
+    "alertSentAll": "Varsel sendt til alle vegger",
+    "alertsCleared": "Varslene på {name} er tømt",
+    "alertsClearedAll": "Varslene på alle vegger er tømt",
+    "noConfirm": "{name} svarte ikke. Veggen kan være slått av eller frakoblet.",
+    "profileSwitched": "{name} byttet til {profile}",
+    "profileCleared": "{name} viser alle skjermer",
+    "profileAfterSchedule": "{name} bytter til {profile} når {scheduled} er over",
+    "profileClearedAfterSchedule": "{name} viser alle skjermer når {scheduled} er over",
+    "profileKeptAfterSchedule": "{name} fortsetter å vise {profile} etter at tidsplanen er over",
+    "profileFailed": "Kunne ikke bytte profil på {name}",
+    "hubBack": "Home Screens er tilbake",
+    "alertSentUnnamed": "Varsel sendt til veggen",
+    "alertsClearedUnnamed": "Varslene på veggen er tømt"
+  },
+  "tabNotSetUp": {
+    "chores": {
+      "title": "Ingen pliktliste ennå",
+      "body": "Plikter dukker opp her når en pliktliste står på en av skjermene dine."
+    },
+    "meals": {
+      "title": "Ingen måltidsplan ennå",
+      "body": "Måltidene dukker opp her når en måltidsplan står på en av skjermene dine."
+    },
+    "photos": {
+      "title": "Ingen bildefremvisning ennå",
+      "body": "Bilder dukker opp her når en bildefremvisning står på en av skjermene dine."
+    },
+    "howTo": "Legg til en fra en datamaskin: Åpne {url}, og legg den på en skjerm.",
+    "notes": {
+      "title": "Ingen notattavle ennå",
+      "body": "Notater dukker opp her når en notattavle står på en av skjermene dine."
+    },
+    "dayNotes": {
+      "title": "Ingen kalender viser dagsnotater ennå",
+      "body": "Dagsnotater vises i en kalender. Legg en kalender på en av skjermene dine, eller slå på Dagsnotater i innstillingene for kalenderen."
+    }
+  },
+  "choreSettings": {
+    "title": "Innstillinger for plikter",
+    "grabbingHeading": "Ta bonusplikter",
+    "letGoHint": "En voksen kan alltid slippe en plikt noen har tatt: Trykk på ••• ved siden av plikten på fanen I dag.",
+    "changeAriaLabel": "Endre hvordan bonusplikter tas"
+  },
+  "atHome": {
+    "pill": "Hjemme er det {day}, {time}"
+  },
+  "notes": {
+    "title": "Notater",
+    "pages": {
+      "board": "Tavlen",
+      "calendar": "Kalender"
+    },
+    "boardToCalendar": "Noe som gjelder en bestemt dag? Legg det i kalenderen.",
+    "onWall": {
+      "zero": "Ingenting på veggen",
+      "one": "{count} på veggen",
+      "other": "{count} på veggen"
+    },
+    "writeNote": "Skriv et notat",
+    "post": "Heng det på veggen",
+    "newNote": "Nytt notat",
+    "editNote": "Rediger notat",
+    "noteLabel": "Notat",
+    "counter": "{used} / {max}",
+    "fromLabel": "Fra",
+    "someone": "Noen",
+    "lifeLabel": "Hvor lenge",
+    "life": {
+      "12h": "12 timer",
+      "1d": "1 dag",
+      "3d": "3 dager",
+      "7d": "1 uke",
+      "keep": "Alltid"
+    },
+    "lifeHelp": "Regnes fra da notatet ble hengt opp. Velg på nytt for å begynne fra nå.",
+    "pin": "Fest øverst",
+    "pinned": "Festet",
+    "important": "Viktig",
+    "save": "Lagre",
+    "takeDown": "Ta det ned nå",
+    "gone": "Borte ({count})",
+    "goneIn": "Borte om {time}",
+    "postAgain": "Heng opp igjen",
+    "delete": "Slett",
+    "deleteConfirm": "Slette dette notatet for godt?",
+    "keeps": "Blir hengende",
+    "timeLeft": {
+      "minute": {
+        "one": "{count} min igjen",
+        "other": "{count} min igjen"
+      },
+      "hour": {
+        "one": "{count} t igjen",
+        "other": "{count} t igjen"
+      },
+      "day": {
+        "one": "{count} dag igjen",
+        "other": "{count} dager igjen"
+      }
+    },
+    "justNow": "Akkurat nå",
+    "empty": {
+      "title": "Ingenting på tavlen ennå",
+      "body": "Skriv et notat nedenfor, så dukker det opp på veggen noen sekunder senere. Notater tas ned av seg selv etter den tiden du velger."
+    },
+    "loadError": "Kunne ikke laste inn notatene. Sjekk at Home Screens er på, og prøv igjen.",
+    "editAria": "Rediger notat fra {name}",
+    "dayNotes": {
+      "sub": "Dagsnotater vises i kalenderne på veggen",
+      "nextDays": "De neste 7 dagene",
+      "addForDay": "Legg til et notat for denne dagen",
+      "addAnother": "Legg til et notat til",
+      "addAria": "Legg til et notat for {day}",
+      "editAria": "Endre notatet for {day}",
+      "sheetHint": "Vises på denne dagen i kalenderne på veggen.",
+      "placeholder": "Skolefoto, fri fra skolen…",
+      "put": "Legg det i kalenderen",
+      "remove": "Fjern",
+      "loadError": "Kunne ikke laste inn dagsnotatene. Sjekk at Home Screens er på, og prøv igjen.",
+      "saved": "Lagret for {day}. Det vises på veggen når den dagen er med i en kalender.",
+      "removed": "Notatet er fjernet",
+      "undo": "Angre",
+      "atLimit": "Lenger enn dette kan ikke et dagsnotat være."
+    },
+    "drawing": "Tegning",
+    "drawingHelp": "Tegnet på veggen. Du kan endre hvem den er fra, og hvor lenge den blir hengende."
+  },
+  "mealSheet": {
+    "ariaLabel": "{slot}, {date}",
+    "savesToMealie": "Lagres i Mealie",
+    "mainDish": "Hovedrett",
+    "change": "Bytt",
+    "changeAriaLabel": "Bytt {meal}",
+    "chooseMain": "Velg en hovedrett",
+    "withThisMeal": "Til dette måltidet",
+    "swapAriaLabel": "Bytt {meal} ({kind})",
+    "moveUp": "Flytt {meal} opp",
+    "moveDown": "Flytt {meal} ned",
+    "remove": "Fjern {meal}",
+    "add": {
+      "side": "Legg til tilbehør",
+      "dessert": "Legg til en dessert",
+      "drink": "Legg til en drikke",
+      "main": "Legg til en hovedrett til"
+    },
+    "servingTime": "Serveringstid",
+    "usualTime": "Vanligvis {time}",
+    "timeThisMeal": "Bare for dette måltidet",
+    "timePick": "Velg en tid for dette måltidet",
+    "timeKeptHere": "Home Screens tar vare på denne tiden. Mealie har ikke noe sted for den, så den vises ikke der.",
+    "clear": {
+      "breakfast": "Tøm denne frokosten",
+      "lunch": "Tøm denne lunsjen",
+      "snack": "Tøm dette mellommåltidet",
+      "dinner": "Tøm denne middagen"
+    },
+    "clearConfirm": {
+      "title": {
+        "breakfast": "Tømme frokosten på {day}?",
+        "lunch": "Tømme lunsjen på {day}?",
+        "snack": "Tømme mellommåltidet på {day}?",
+        "dinner": "Tømme middagen på {day}?"
+      },
+      "confirm": {
+        "breakfast": "Tøm frokosten",
+        "lunch": "Tøm lunsjen",
+        "snack": "Tøm mellommåltidet",
+        "dinner": "Tøm middagen"
+      },
+      "description": {
+        "one": "Dette tar {dish} av planen, sammen med retten som serveres til.",
+        "other": "Dette tar {dish} av planen, sammen med de {count} rettene som serveres til."
+      },
+      "descriptionMealie": {
+        "one": "Dette tar {dish} av planen, også i Mealie, sammen med retten som serveres til.",
+        "other": "Dette tar {dish} av planen, også i Mealie, sammen med de {count} rettene som serveres til."
+      }
+    },
+    "timeAndOrderKeptHere": "Home Screens tar vare på denne tiden og rekkefølgen på rettene. Mealie har ikke noe sted for noen av delene, så de vises ikke der.",
+    "shop": {
+      "add": "Legg ingrediensene på {list}",
+      "added": "Ingrediensene står på {list}.",
+      "onList": "Ingrediensene til måltidet står på {list}.",
+      "addAgain": "Legg til på nytt"
+    }
+  },
+  "mealPicker": {
+    "swap": {
+      "side": "Bytt tilbehøret",
+      "dessert": "Bytt desserten",
+      "drink": "Bytt drikken",
+      "main": "Bytt den andre hovedretten"
+    },
+    "savedAs": {
+      "side": "Tilbehør",
+      "dessert": "Desserter",
+      "drink": "Drikke",
+      "main": "Hovedretter"
+    },
+    "everythingElse": "Alt annet",
+    "typePlaceholder": {
+      "side": "Finn tilbehør, eller skriv det inn",
+      "dessert": "Finn en dessert, eller skriv inn en",
+      "drink": "Finn en drikke, eller skriv inn en",
+      "main": "Finn et måltid, eller skriv inn ett"
+    },
+    "typeInstead": "Skriv inn «{query}» i stedet",
+    "typeInsteadNote": "Kommer på planen slik det er skrevet, og lagres ikke i måltidene dine.",
+    "noneTitle": "Ingen måltider passer med «{query}»",
+    "noneDescription": "Sjekk stavemåten, eller skriv det inn nedenfor."
+  },
+  "mealie": {
+    "pill": {
+      "updated": "· Sist oppdatert {time}"
+    },
+    "notConnected": {
+      "description": "Måltidsplanen er satt til å komme fra Mealie, men adressen eller tokenet til Mealie er ikke lagret. Legg dem inn på datamaskinen under {place}, eller sett måltidsplanen tilbake til Home Screens i måltidsinnstillingene."
+    },
+    "tokenRefused": {
+      "description": "Mealie godtar ikke lenger tokenet som er lagret. Det kan være slettet i Mealie. Lag et nytt der, og lagre det på datamaskinen under {place}."
+    },
+    "setup": {
+      "description": "Sjekk adressen til Mealie på datamaskinen under {place}. Hvis den stemmer, kan det hende Mealie må oppdateres."
+    },
+    "connection": {
+      "description": "Sjekk at denne telefonen er koblet til, og prøv igjen."
+    },
+    "paused": {
+      "tokenDescription": "Lag et nytt token i Mealie, og lagre det på datamaskinen under {place}. Til da er planleggingen satt på pause.",
+      "tokenDescriptionWithTime": "Lag et nytt token i Mealie, og lagre det på datamaskinen under {place}. Til da er planleggingen satt på pause. Dette er planen fra {time}.",
+      "setupDescription": "Sjekk adressen til Mealie på datamaskinen under {place}. Hvis den stemmer, kan det hende Mealie må oppdateres. Til da er planleggingen satt på pause.",
+      "setupDescriptionWithTime": "Sjekk adressen til Mealie på datamaskinen under {place}. Hvis den stemmer, kan det hende Mealie må oppdateres. Til da er planleggingen satt på pause. Dette er planen fra {time}."
+    },
+    "saveFailed": {
+      "token": "Mealie slipper ikke Home Screens inn, så det ble ikke lagret.",
+      "setup": "Home Screens kan ikke bruke denne Mealie-installasjonen, så det ble ikke lagret.",
+      "notConnected": "Mealie er ikke koblet til, så det ble ikke lagret.",
+      "unreachable": "Mealie svarer ikke, så det ble ikke lagret. Prøv igjen om litt."
+    },
+    "search": {
+      "placeholderCount": {
+        "one": "Søk i 1 oppskrift i Mealie",
+        "other": "Søk i {count} oppskrifter i Mealie"
+      },
+      "ariaLabel": "Søk i oppskriftene i Mealie",
+      "clear": "Tøm søket",
+      "recipeCount": {
+        "one": "1 oppskrift",
+        "other": "{count} oppskrifter"
+      },
+      "favoritesCount": {
+        "one": "1 favoritt",
+        "other": "{count} favoritter, A til Å"
+      },
+      "recentHeading": "Sist laget først",
+      "noneTitle": "Ingen oppskrifter heter «{query}» i Mealie",
+      "noFavoritesTitle": "Ingen favoritter ennå",
+      "noFavoritesDescription": "Trykk på hjertet på en oppskrift i Mealie, så dukker den opp her.",
+      "noRecentTitle": "Ingenting laget ennå",
+      "noRecentDescription": "Oppskrifter du merker som laget i Mealie, dukker opp her, med de nyeste først.",
+      "errorDescription": "Mealie svarte ikke. Sjekk at Mealie kjører, og prøv igjen.",
+      "typeInstead": "Skriv inn «{query}» i stedet",
+      "noneInCategoryTitle": "Ingen oppskrifter i {category} ennå",
+      "noneInCategoryDescription": "Søk etter en oppskrift ved navn, eller velg Favoritter."
+    },
+    "library": {
+      "info": "Oppskriftene ligger i Mealie. Trykk på en for å åpne den der, eller på skjermknappen for å vise den på veggen.",
+      "placeholder": "Søk i oppskrifter…",
+      "placeholderCount": {
+        "one": "Søk i 1 oppskrift…",
+        "other": "Søk i {count} oppskrifter…"
+      },
+      "noneDescription": "Sjekk stavemåten, eller prøv et kortere ord.",
+      "moreFailed": "Kunne ikke hente flere oppskrifter.",
+      "emptyTitle": "Ingen oppskrifter i Mealie ennå",
+      "emptyDescription": "Oppskrifter du legger til i Mealie, dukker opp her.",
+      "openRecipeAriaLabel": "Åpne {meal} i Mealie",
+      "noFavoritesDescription": "Trykk på hjertet på en oppskrift, så dukker den opp her."
+    },
+    "grocery": {
+      "lists": "Handlelister",
+      "listLeft": {
+        "one": "{list}, 1 ting å kjøpe",
+        "other": "{list}, {count} ting å kjøpe"
+      },
+      "hint": "Mealie-listen din. Det du huker av her, blir huket av i Mealie også.",
+      "connectionDescription": "Sjekk at denne telefonen er koblet til, og prøv igjen."
+    },
+    "suggest": {
+      "failed": "Mealie kunne ikke foreslå måltider akkurat nå. Prøv igjen om litt.",
+      "confirmTitle": {
+        "one": "Fylle den tomme middagen?",
+        "other": "Fylle de tomme middagene?"
+      },
+      "confirmDescription": {
+        "one": "Home Screens velger en middag fra Mealie-oppskriftene dine til den tomme kvelden denne uken og lagrer den i Mealie. En kveld som har en regel for måltidsplanen i Mealie, følger regelen.",
+        "other": "Home Screens velger middager fra Mealie-oppskriftene dine til de {count} tomme kveldene denne uken og lagrer dem i Mealie. Kvelder som har en regel for måltidsplanen i Mealie, følger regelen."
+      },
+      "confirmDescriptionDates": {
+        "one": "Home Screens velger en middag fra Mealie-oppskriftene dine til den tomme kvelden i perioden {range} og lagrer den i Mealie. En kveld som har en regel for måltidsplanen i Mealie, følger regelen.",
+        "other": "Home Screens velger middager fra Mealie-oppskriftene dine til de {count} tomme kveldene i perioden {range} og lagrer dem i Mealie. Kvelder som har en regel for måltidsplanen i Mealie, følger regelen."
+      },
+      "confirmLabel": "Fyll middagene"
+    },
+    "weekShop": {
+      "rowTitle": "Ukens måltider",
+      "rowSome": {
+        "one": "1 planlagt oppskrift står ikke på denne listen ennå",
+        "other": "{count} planlagte oppskrifter står ikke på denne listen ennå"
+      },
+      "rowAll": "Alle planlagte oppskrifter står på denne listen",
+      "rowAdd": "Legg til det de trenger",
+      "rowLook": "Se en gang til",
+      "sheetTitle": "Legg til ukens måltider",
+      "intro": "Alt disse oppskriftene trenger, kommer på {list}. Mealie legger det til på en linje som står der fra før.",
+      "already": "Står allerede på {list}",
+      "nothingToAdd": "Ingenting å legge til",
+      "typed": {
+        "one": "{meals} ble bare skrevet inn, så Mealie har ingen oppskrift. Legg til det som trengs, i feltet på listen.",
+        "other": "{meals} ble bare skrevet inn, så Mealie har ingen oppskrifter. Legg til det som trengs, i feltet på listen."
+      },
+      "add": {
+        "one": "Legg 1 måltid på {list}",
+        "other": "Legg {count} måltider på {list}"
+      },
+      "addNone": "Huk av et måltid for å legge til",
+      "timesFor": "Hvor mange ganger {meal} skal lages",
+      "fewer": "Én mindre av {meal}",
+      "more": "Én til av {meal}"
+    }
+  },
+  "calendarTab": {
+    "title": "Kalender",
+    "sub": "Hva som skjer hver dag, og notater til veggen",
+    "addEvent": "Legg til hendelse",
+    "addNote": "Legg til notat",
+    "addEventAria": "Legg til en hendelse for {day}",
+    "allDay": "Hele dagen",
+    "repeats": "Gjentas",
+    "changeAria": "Endre {title}",
+    "peekAria": "Åpne {title}",
+    "hide": {
+      "button": "Skjul denne hendelsen",
+      "short": "Skjul",
+      "explain": "Den blir stående i kalenderen {calendar}. Home Screens slutter bare å vise den, både på veggen og her.",
+      "explainPlain": "Den blir stående i kalenderen sin. Home Screens slutter bare å vise den, både på veggen og her.",
+      "askTitle": "Skjule {title}?",
+      "askBody": "Denne hendelsen gjentas. Du kan hente den tilbake når som helst fra Skjulte hendelser.",
+      "done": "{title} er skjult.",
+      "row": {
+        "one": "1 hendelse er skjult.",
+        "other": "{count} hendelser er skjult."
+      },
+      "see": "Se dem"
+    },
+    "hidden": {
+      "title": "Skjulte hendelser",
+      "intro": "Hendelser familien har valgt å ikke vise. De står fortsatt i kalenderne sine.",
+      "oneDay": "Én dag",
+      "showAgain": "Vis igjen",
+      "showAgainAria": "Vis {title} igjen",
+      "shown": "{title} vises igjen.",
+      "passes": "En skjult dag forsvinner fra denne listen av seg selv noen uker etter at dagen er over."
+    },
+    "googleCalendar": "Google Calendar",
+    "appleCalendar": "Apple Kalender",
+    "unreachable": "Fikk ikke kontakt med Home Screens, så ingenting er endret ennå. Alt du skrev, er her fortsatt.",
+    "loadError": "Kunne ikke laste inn hendelsene, så noen dager kan se tomme ut. Prøv igjen om et minutt.",
+    "added": "Lagt til i {calendar}. Hendelsen vises på veggen om noen sekunder.",
+    "changed": "Endret. Veggen viser det om noen sekunder.",
+    "removed": "Fjernet fra {calendar}.",
+    "offTitle": "Muligheten til å legge til hendelser er slått av",
+    "offBody": "Det kan slås på under {place}. Dagsnotater virker som vanlig.",
+    "signInTitle": "Det mangler ett steg for å legge til hendelser",
+    "signInBody": "For å legge til hendelser må du logge inn hos Google én gang til. Det gjør du under {place}.",
+    "pickTitle": "Ingen kalender er valgt for nye hendelser",
+    "pickBody": "Velg hvilke kalendere nye hendelser kan legges i, under {place}. Dagsnotater virker som vanlig.",
+    "unreachableTitle": "Google Calendar svarer ikke",
+    "unreachableBody": "Du kan legge til hendelser igjen når den svarer. Dagsnotater virker som vanlig.",
+    "justThisDay": "Bare denne dagen",
+    "everyTime": "Alle gangene",
+    "keepIt": "Behold den",
+    "backToForm": "Tilbake til skjemaet",
+    "saveAsk": {
+      "title": "Endre {title}"
+    },
+    "removeAsk": {
+      "body": "Den fjernes fra kalenderen {calendar} for alle: her, på veggen og i {app}."
+    },
+    "form": {
+      "newTitle": "Ny hendelse",
+      "changeTitle": "Endre hendelse",
+      "what": "Hva er det?",
+      "whatPlaceholder": "Fotballtrening, tannlege…",
+      "day": "Dag",
+      "firstDay": "Første dag",
+      "lastDay": "Siste dag",
+      "allDay": "Hele dagen",
+      "allDayLocked": "Den går over flere dager, så den varer hele dagen.",
+      "starts": "Starter",
+      "ends": "Slutter",
+      "endsOn": "Slutter {day} kl. {time} · {length}",
+      "hours": {
+        "one": "{count} time",
+        "other": "{count} timer"
+      },
+      "minutes": "{count} min",
+      "hoursMinutes": "{hours} t {minutes} min",
+      "repeats": "Gjentas",
+      "stops": "Stopper",
+      "stopsNever": "Aldri",
+      "stopsOnDate": "På en dato",
+      "done": "Ferdig",
+      "calendar": "Kalender",
+      "staysOnGoogle": "En hendelse blir i kalenderen sin. Vil du flytte den, endrer du den i Google Calendar.",
+      "staysOnICloud": "En hendelse blir i kalenderen sin. Vil du flytte den, endrer du den i Apple Kalender.",
+      "place": "Sted",
+      "placeOptional": "(hvis du vil)",
+      "placePlaceholder": "Legg til et sted",
+      "add": "Legg til i kalenderen",
+      "remove": "Fjern",
+      "fromWall": "Startet på veggen {wall}, for {day}.",
+      "changedElsewhere": "Noen endret denne hendelsen for et øyeblikk siden, så dette er den nyeste versjonen. Gjør endringen din på nytt, og lagre.",
+      "repeatsNote": "{title} gjentas. Når du lagrer, velger du denne dagen eller alle gangene.",
+      "noCalendars": "Ingen kalender tar imot nye hendelser ennå. Velg noen under {place}."
+    },
+    "troubleSignInTitle": "Google Calendar trenger en ny innlogging",
+    "troubleSignInBody": "Hendelsene derfra oppdateres ikke lenger, verken her eller på veggen. Logg inn på nytt under {place} på en datamaskin. Dagsnotater virker som vanlig.",
+    "troubleOneTitle": "{name} oppdateres ikke",
+    "troubleSomeTitle": "Noen kalendere oppdateres ikke",
+    "troubleFailingBody": "Noen hendelser kan mangle her og på veggen. Home Screens fortsetter å prøve."
+  },
+  "wallWaiting": {
+    "title": {
+      "one": "En vegg venter på å bli sluppet inn.",
+      "other": "{count} vegger venter på å bli sluppet inn."
+    },
+    "openEditor": "Åpne editoren for å slippe dem inn"
+  },
+  "grownUpCode": {
+    "setTitle": "Lag en voksenkode",
+    "changeTitle": "Endre voksenkoden",
+    "explain": "Fire tall som veggen spør etter før billetter brukes, så et barn ikke kan bruke dem alene. Hva mer koden skal passe på, kan velges på en datamaskin.",
+    "codeLabel": "Fire tall",
+    "againLabel": "De samme en gang til",
+    "save": "Lagre koden",
+    "problem": {
+      "format": "Bruk fire tall.",
+      "mismatch": "Kodene er ikke like."
+    },
+    "saved": "Voksenkoden er lagret",
+    "nudge": "Barn kan bruke billetter på veggen uten å spørre. En voksenkode stopper det.",
+    "dismiss": "Ikke vis dette igjen"
+  },
+  "savedNotes": {
+    "scrapbook": {
+      "title": "Notatene våre",
+      "fileName": "Notatene våre",
+      "hint": "Åpne denne siden i en hvilken som helst nettleser. Bruk Skriv ut i nettleseren for å skrive den ut.",
+      "count": {
+        "one": "{count} notat",
+        "other": "{count} notater"
+      },
+      "missing": {
+        "one": "{count} tegning ble ikke funnet og er utelatt.",
+        "other": "{count} tegninger ble ikke funnet og er utelatt."
+      }
+    }
+  }
+}

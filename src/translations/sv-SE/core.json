@@ -1,0 +1,1074 @@
+{
+  "refusals": {
+    "hubUnreachable": "Det gick inte att nå Home Screens, så det sparades inte. Kontrollera anslutningen och försök igen.",
+    "saveFailed": "Det gick inte att spara. Försök igen.",
+    "failed": "Något gick fel. Försök igen.",
+    "host": {
+      "unavailable": "Den här kopian av Home Screens körs i Docker, så det görs i stället på datorn som kör Docker."
+    },
+    "lists": {
+      "nameRequired": "Ge listan ett namn.",
+      "nameTooLong": "Listans namn kan ha högst {max} tecken.",
+      "textRequired": "Skriv något först.",
+      "textTooLong": "En sak kan ha högst {max} tecken.",
+      "badDate": "Den dagen känner vi inte igen.",
+      "badColor": "Välj en färg i listan.",
+      "listGone": "Den listan finns inte längre.",
+      "itemGone": "Den saken finns inte längre.",
+      "tooManyLists": "Du kan ha högst {max} listor.",
+      "tooManyItems": "En lista rymmer högst {max} saker.",
+      "orderChanged": "Listan ändrades medan du flyttade saker. Försök igen.",
+      "wallAddOff": "Att lägga till från väggen är avstängt för den här listan.",
+      "badRequest": "Den ändringen gick inte att förstå. Ladda om sidan och försök igen."
+    },
+    "notes": {
+      "textRequired": "Skriv något först.",
+      "textTooLong": "En lapp kan ha högst {max} tecken.",
+      "badAuthor": "Den som skriver måste vara en familjemedlem.",
+      "badLife": "Välj hur länge lappen ska sitta kvar.",
+      "badRequest": "Den ändringen gick inte att förstå. Ladda om sidan och försök igen.",
+      "noteGone": "Den lappen finns inte kvar.",
+      "boardFull": "Tavlan är full: {max} lappar. Ta ner några först.",
+      "badDrawing": "Den teckningen gick inte att spara.",
+      "wallDrawOff": "Att rita på väggen är avstängt.",
+      "wallWriteOff": "Att skriva på väggen är avstängt."
+    },
+    "family": {
+      "revision": "Någon ändrade familjen medan du redigerade. Nu visas den senaste listan. Gör din ändring igen.",
+      "badRequest": "Den ändringen gick inte att förstå. Ladda om sidan och försök igen.",
+      "nameTooLong": "Namn kan ha högst {max} tecken.",
+      "tooManyMembers": "En familj kan ha högst {max} personer.",
+      "tooManyGroups": "Du kan ha högst {max} grupper.",
+      "groupNameTooLong": "Gruppnamn kan ha högst {max} tecken.",
+      "groupNameTaken": "Du har redan en grupp som heter {name}.",
+      "groupMemberRemoved": "En grupp innehåller någon som inte finns i familjelistan. Uppdatera och försök igen.",
+      "memberRemoved": "Någon i det här urvalet har tagits bort. Uppdatera och välj igen.",
+      "groupRemoved": "En grupp i det här urvalet har tagits bort. Uppdatera och välj igen.",
+      "dataInvalid": "Familjens uppgifter behöver ses över. Öppna Inställningar för att gå igenom dem eller återställa en säkerhetskopia.",
+      "dataWaiting": "Familjens uppgifter håller på att återställas. Försök igen om en minut.",
+      "restoreMissing": "Den säkerhetskopian nämner personer eller grupper som inte finns i dess familjelista, så den återställdes inte. Återställ en säkerhetskopia där de finns med."
+    },
+    "library": {
+      "badFolder": "Den mappen går inte att använda.",
+      "folderGone": "Den mappen finns inte längre.",
+      "badPath": "Den filen går inte att använda.",
+      "fileGone": "{name} finns inte längre.",
+      "fileExists": "{name} finns redan i den mappen.",
+      "nameClash": "Två av filerna heter {name}. Bara en av dem får plats där.",
+      "reservedName": "Namn som börjar med \"rotation-\" är reserverade för växlande bakgrunder i huvudmappen. Byt namn på {name} först.",
+      "badName": "Det mappnamnet går inte att använda. Prova ett med bokstäver och siffror.",
+      "tooDeep": "Mappar kan ligga högst {max} nivåer djupt.",
+      "folderExists": "Det finns redan en mapp som heter {name} här.",
+      "folderNotEmpty": "Det ligger fortfarande filer i den mappen. Flytta eller radera dem först.",
+      "badType": "{name} är inte en sorts bild eller video som Home Screens kan visa.",
+      "tooBig": "{name} är för stor. Bilder kan vara högst 10 MB och videor högst 200 MB.",
+      "tooBigAll": "Det är för mycket att ladda upp på en gång. Videor kan vara högst 200 MB.",
+      "svgNoSize": "{name} saknar uppgift om storlek. Lägg till en viewBox i SVG-filen och försök igen.",
+      "replaceKind": "Den nya filen måste sluta på {ext}, precis som den som ersätts."
+    },
+    "calendarWrite": {
+      "titleRequired": "Ge händelsen ett namn.",
+      "titleTooLong": "En händelses namn kan ha högst {max} tecken.",
+      "placeTooLong": "En plats kan ha högst {max} tecken.",
+      "badDate": "Den dagen ser inte rätt ut.",
+      "dayTooFar": "En händelse måste börja inom {years} år från i dag.",
+      "badTime": "Den tiden ser inte rätt ut.",
+      "endsWhenItStarts": "Den slutar när den börjar. Välj en senare sluttid.",
+      "lastDayBeforeFirst": "Sista dagen är före den första.",
+      "tooManyDays": "En heldagshändelse kan vara högst {max} dagar.",
+      "badRepeat": "Den upprepningen kan Home Screens inte ställa in.",
+      "weekdaysOnWeekend": "”Varje vardag” kräver en händelse som börjar på en vardag.",
+      "repeatEndsBeforeStart": "Den slutar innan den börjar.",
+      "repeatTooLong": "En upprepning kan pågå i högst {years} år.",
+      "repeatNeedsEveryTime": "Om du ändrar hur den upprepas ändras alla gånger.",
+      "notOffered": "Att lägga till händelser är inte påslaget just nu.",
+      "calendarNotTicked": "Det går inte att lägga händelser i den kalendern.",
+      "notEditable": "Den händelsen går inte att ändra här.",
+      "changedElsewhere": "Någon ändrade den här händelsen alldeles nyss.",
+      "gone": "Den händelsen var redan borttagen.",
+      "notAllowed": "Den här kalendern går inte att ändra från Home Screens.",
+      "signInNeeded": "Du behöver logga in i kalendern igen. Det gör du i Inställningar > Kalender.",
+      "unreachable": "Det gick inte att nå kalendern, så inget har ändrats än. Försök igen om en minut."
+    },
+    "unreachable": "Det gick inte att nå Home Screens. Kontrollera anslutningen och försök igen.",
+    "power": {
+      "notManaged": "Home Screens kan inte starta om sig självt på den här enheten. Stäng av och slå på alltihop i stället."
+    },
+    "network": {
+      "addressNeeded": "Skriv adressen för den här anslutningen.",
+      "badAddress": "Den adressen förstår Home Screens inte. Använd fyra tal med punkter emellan, som 192.168.1.50.",
+      "prefixNeeded": "Skriv prefixet, talet efter snedstrecket, som 24.",
+      "badPrefix": "Prefixet är ett tal från 1 till 32, som 24.",
+      "gatewayNeeded": "Skriv gatewayadressen. Det är oftast din router, som 192.168.1.1.",
+      "badGateway": "Den gatewayadressen förstår Home Screens inte. Använd fyra tal med punkter emellan, som 192.168.1.1.",
+      "badDns": "En av DNS-servrarna är inte en adress som Home Screens förstår. Använd fyra tal med punkter emellan, som 1.1.1.1.",
+      "changePending": "En annan nätverksändring väntar fortfarande på att bekräftas. Vänta tills den är klar eller gå tillbaka, och försök sedan igen.",
+      "badHostname": "Det namnet går inte att använda. Använd bokstäver, siffror och bindestreck, högst 63 tecken."
+    },
+    "wifi": {
+      "badName": "Det nätverksnamnet går inte att använda. Kontrollera det och försök igen.",
+      "badPassword": "Wi-Fi-lösenord har 8 till 63 tecken. Kontrollera det och försök igen.",
+      "passwordNeeded": "Det här nätverket kräver ett lösenord.",
+      "wrongPassword": "Wi-Fi-lösenordet godkändes inte. Kontrollera det och försök igen.",
+      "notFound": "Det nätverket gick inte att hitta. Kontrollera namnet och att nätverket är inom räckhåll.",
+      "timedOut": "Nätverket svarade inte i tid. Försök igen om en stund."
+    },
+    "allowlist": {
+      "badEntry": "”{entry}” är inte en nätverksadress. Prova en som 192.168.1.0/24."
+    },
+    "timezone": {
+      "unknown": "Den tidszonen känner Home Screens inte till. Välj en i listan."
+    },
+    "plugins": {
+      "needsNewerHost": "Den här versionen av tillägget kräver en nyare version av Home Screens. Uppdatera Home Screens först.",
+      "downloadFailed": "Det gick inte att ladda ned tillägget. Kontrollera internetanslutningen och försök igen.",
+      "badLink": "Den länken går inte att använda. Klistra in hela https-länken till tillägget.",
+      "blockedLink": "Den länken pekar in i ditt hemnätverk, så Home Screens laddar inte ned från den.",
+      "notHttps": "Den länken är inte en säker https-länk, så Home Screens laddar inte ned från den.",
+      "needsVersion": "Den länken behöver ett versionsnummer. Skriv vilken version som ska installeras.",
+      "notAPlugin": "Den länken går inte till ett tillägg för Home Screens. Kontrollera att den pekar på tilläggets .tar.gz-fil.",
+      "tooBig": "Den filen är för stor för att vara ett tillägg. Tillägg kan vara högst {max} MB.",
+      "alreadyInstalled": "Det tillägget är redan installerat från tilläggsbutiken. Uppdatera det på fliken Uppdateringar i stället.",
+      "notAPluginFile": "Den filen är inte ett tillägg för Home Screens. Välj tilläggets .tgz- eller .tar.gz-fil.",
+      "differentPlugin": "Den filen är ett annat tillägg: {found}. Använd Installera från fil på fliken Bläddra för att lägga till det.",
+      "fileChanged": "Den filen ändrades efter att den kontrollerats. Välj den igen."
+    },
+    "icloud": {
+      "signInRefused": "Det gick inte att logga in på iCloud. Dubbelkolla ditt Apple-ID och se till att lösenordet är ett appspecifikt lösenord som skapats på account.apple.com. Ditt vanliga Apple-lösenord fungerar inte här."
+    },
+    "secrets": {
+      "todoistRefused": "Todoist godkände inte din token. Kopiera den igen från Todoist och klistra in den här."
+    },
+    "pluginAuth": {
+      "credentialsNeeded": "Ange din e-postadress och ditt lösenord.",
+      "codeNeeded": "Ange koden du fick.",
+      "wrongCode": "Den koden fungerade inte. Kontrollera den och försök igen.",
+      "expired": "Tiden för den här inloggningen gick ut. Börja om.",
+      "notApproved": "Inloggningen godkändes inte. Börja om ifall du vill ansluta.",
+      "keysNeeded": "Fyll först i nycklarna under Anslutningsinställningar och klicka sedan på Anslut."
+    },
+    "backup": {
+      "notABackup": "Den filen är inte en säkerhetskopia från Home Screens.",
+      "noRoom": "Det finns inte tillräckligt med utrymme i Home Screens för den här säkerhetskopian.",
+      "noRoomForPictures": "Det finns inte tillräckligt med utrymme i Home Screens för bilderna i den här säkerhetskopian."
+    },
+    "storage": {
+      "cannotWrite": "Home Screens kan inte spara något just nu eftersom det inte får skriva i sin datamapp.",
+      "full": "Home Screens kan inte spara något just nu eftersom lagringen är full. Frigör lite utrymme så börjar det spara igen.",
+      "newerData": "De här inställningarna sparades av en nyare version av Home Screens, så den här versionen kan inte ändra dem."
+    },
+    "savedNotes": {
+      "full": "Sparade lappar är fullt. Ladda ned de äldre och rensa sedan bort dem för att få plats.",
+      "notFound": "Den sparade lappen finns inte kvar.",
+      "badRequest": "Det fungerade inte för sparade lappar. Ladda om sidan och försök igen."
+    },
+    "hiddenEvents": {
+      "tooMany": "Du har {max} dolda händelser. Visa några igen först."
+    }
+  },
+  "today": "I dag",
+  "tomorrow": "I morgon",
+  "yesterday": "I går",
+  "loading": "Läser in…",
+  "actions": {
+    "cancel": "Avbryt",
+    "delete": "Radera",
+    "remove": "Ta bort",
+    "add": "Lägg till",
+    "close": "Stäng",
+    "back": "Tillbaka",
+    "save": "Spara",
+    "done": "Klar",
+    "edit": "Redigera",
+    "clear": "Rensa",
+    "settings": "Inställningar",
+    "name": "Namn",
+    "color": "Färg",
+    "icon": "Ikon",
+    "label": "Etikett",
+    "ok": "OK"
+  },
+  "status": {
+    "saving": "Sparar…",
+    "copied": "Kopierat",
+    "uploadingCount": "Laddar upp {current} av {total}…"
+  },
+  "relativeTime": {
+    "justNow": "nyss",
+    "secondsAgo": "{n} s sedan",
+    "minutesAgo": "{n} min sedan",
+    "hoursAgo": "{n} tim sedan",
+    "daysAgo": "{n} d sedan",
+    "weeksAgo": "{n} v sedan"
+  },
+  "emptyDisplay": {
+    "eyebrow": "Home Screens",
+    "headline": "Inget på den här skärmen än",
+    "body": "På en mobil eller dator som är på ditt Wi-Fi hemma öppnar du",
+    "offNetworkHeadline": "Inte på ditt hemnätverk än",
+    "offNetworkBody": "Anslut en nätverkskabel, eller lägg en fil som heter wifi.txt med ditt Wi-Fi-namn och lösenord på minneskortet. Mer hjälp:",
+    "hideHint": "Vill du hellre ha en tom skärm? Stäng av startmeddelandet i {place}."
+  },
+  "openedScreen": {
+    "backTo": "Tillbaka till {name}",
+    "back": "Tillbaka"
+  },
+  "pagination": {
+    "paused": "Pausad",
+    "previousScreen": "Föregående skärm",
+    "nextScreen": "Nästa skärm",
+    "pause": "Stanna på den här skärmen (tryck två gånger)",
+    "resume": "Börja byta skärm igen",
+    "goTo": "Gå till skärm {number}",
+    "goToNamed": "Gå till skärm {number}: {name}",
+    "resumesIn": "Fortsätter om {time} · tryck för att fortsätta nu",
+    "tapToResume": "tryck för att fortsätta",
+    "minutes": "{count} min",
+    "seconds": "{count} sek",
+    "heldInPreview": "Skärmväxlingen står still i förhandsvisningen"
+  },
+  "displayNotFound": {
+    "notRegistered": "Displayen är inte tillagd än",
+    "adoptionLine1": "Den här displayen är ansluten till Home Screens men har inte lagts till än.",
+    "adoptionLine2": "Öppna redigeraren i Home Screens, gå till",
+    "andClick": "och klicka på",
+    "adoptLabel": "Lägg till",
+    "nextTo": "bredvid",
+    "waitingForAdoption": "Väntar på att läggas till…",
+    "recoveryNotice": "Den här displayen är inte inställd än, men det är dina andra displayer. Byter till huvuddisplayen om {seconds} sek.",
+    "goToDefault": "Gå till huvuddisplayen nu"
+  },
+  "wallGate": {
+    "title": "Den här väggen behöver släppas in",
+    "line": "Det kan en vuxen göra i redigeraren i Home Screens. Gå till {place} och klicka på Släpp in.",
+    "waiting": "Väntar på att släppas in…",
+    "signIn": "Vill du bara titta? Logga in",
+    "noCookieTitle": "Den här webbläsaren glömmer hela tiden att den är en vägg",
+    "noCookieLine": "Home Screens kommer ihåg en vägg med hjälp av en kaka, och den här webbläsaren sparade den inte. Tillåt kakor för den här adressen och ladda sedan om sidan.",
+    "keepLine": "Du är inloggad, så du tittar bara.",
+    "keepButton": "Behåll som vägg",
+    "keepClose": "Stäng",
+    "kept": "Den här webbläsaren är nu en vägg.",
+    "keepFailed": "Det gick inte. Försök igen."
+  },
+  "login": {
+    "checkingAuth": "Kontrollerar inloggningen…",
+    "title": "Logga in",
+    "ipBlocked": "Den här enheten får inte logga in",
+    "enterPasswordToContinue": "Ange ditt lösenord för att fortsätta",
+    "enterHubPassword": "Ange lösenordet till Home Screens för att fortsätta",
+    "onlyChores": "Behöver du bara sysslorna?",
+    "openChores": "Öppna Barnens sysslor",
+    "choresNoPassword": "Inget lösenord behövs.",
+    "accessRestricted": "Begränsad åtkomst",
+    "accessRestrictedDescription": "Home Screens tar bara emot anslutningar från vissa enheter, och den här finns inte med på listan. Det hjälper inte att logga in. Be den som installerade Home Screens att lägga till den här enheten, eller försök igen från en enhet som redan är tillåten.",
+    "passwordPlaceholder": "Lösenord",
+    "rememberMe": "Kom ihåg mig i 90 dagar",
+    "signingIn": "Loggar in…",
+    "unlock": "Lås upp",
+    "loading": "Läser in…",
+    "backToDisplay": "Tillbaka till väggen",
+    "loginFailed": "Det gick inte att logga in. Försök igen.",
+    "unreachable": "Det går inte att nå Home Screens",
+    "unreadable": {
+      "title": "Ingen kan logga in just nu",
+      "body": "Home Screens kan inte öppna filen där lösenordet sparas. Den som installerade Home Screens kan lösa det på datorn som Home Screens körs på (anslut ett tangentbord), eller från en annan dator med en terminal. Kör:",
+      "dockerBody": "Home Screens kan inte öppna filen där lösenordet sparas. Den som installerade Home Screens kan lösa det på datorn som kör Docker. Kör det här i mappen med din compose-fil:",
+      "after": "Då stängs lösenordet av och Home Screens kan öppna filen igen. Den här sidan fortsätter av sig själv så snart det går, och du kan välja ett nytt lösenord i {place}."
+    },
+    "errors": {
+      "wrongPassword": "Det lösenordet stämmer inte.",
+      "tooManyTries": {
+        "one": "För många försök. Vänta {count} minut och försök sedan igen.",
+        "other": "För många försök. Vänta {count} minuter och försök sedan igen."
+      }
+    },
+    "forgotPassword": {
+      "link": "Glömt lösenordet?",
+      "title": "Återställa lösenordet",
+      "body": "Den som installerade Home Screens kan ta bort lösenordet. Kör det här på datorn som Home Screens körs på (anslut ett tangentbord), eller från en annan dator med en terminal:",
+      "fallback": "Om det kommandot inte finns kan du radera filen {file} i Home Screens-mappen. Det gör samma sak.",
+      "after": "Sedan öppnas Home Screens utan lösenord, och du kan välja ett nytt i {place}.",
+      "dockerBody": "Den som installerade Home Screens kan ta bort lösenordet. Kör det här på datorn som kör Docker, i mappen med din compose-fil:"
+    }
+  },
+  "dockerUpdate": {
+    "line": "Den här kopian av Home Screens körs i Docker, så den uppdateras från datorn som kör Docker: hämta den nya avbilden och starta containern igen. Dina inställningar följer med.",
+    "switchTagLine": "Den här kopian av Home Screens körs i Docker, så den uppdateras från datorn som kör Docker. Avbildstaggen du använder nu ger dig inte den här versionen: ändra taggen till {tag} i din compose-fil, hämta sedan den nya avbilden och starta containern igen. Dina inställningar följer med."
+  },
+  "errors": {
+    "fetchFailed": "Det gick inte att ansluta för att läsa in de här uppgifterna",
+    "loadImagesFailed": "Det gick inte att läsa in bilderna. Försök igen.",
+    "uploadFailed": "Det gick inte att ladda upp. Försök igen.",
+    "uploadFailedFor": "{name} laddades inte upp. Försök igen.",
+    "createFolderFailed": "Det gick inte att skapa mappen. Försök igen.",
+    "deleteFolderFailed": "Det gick inte att radera mappen. Försök igen.",
+    "deleteImageFailed": "Det gick inte att radera fotot. Försök igen.",
+    "googleExpired": "Din anslutning till Google har gått ut. Logga in igen.",
+    "googleDisconnectFailed": "Det gick inte att koppla från Google. Kontrollera internetanslutningen och försök igen.",
+    "googleStatusFailed": "Det gick inte att kontrollera din anslutning till Google. Ladda om sidan och försök igen.",
+    "deviceFlowFailed": "Det gick inte att starta inloggningen. Försök igen.",
+    "codeExpired": "Den koden har gått ut. Starta inloggningen igen.",
+    "authorizationFailed": "Den inloggningen fungerade inte. Försök igen.",
+    "deleteImageInUse": "Det här fotot visas fortfarande på en skärm, så det går inte att radera.",
+    "deleteImageInUseOn": "Det här fotot används fortfarande på {where}, så det går inte att radera."
+  },
+  "days": {
+    "sunday": "söndag",
+    "monday": "måndag",
+    "tuesday": "tisdag",
+    "wednesday": "onsdag",
+    "thursday": "torsdag",
+    "friday": "fredag",
+    "saturday": "lördag"
+  },
+  "meal": {
+    "difficulty": {
+      "easy": "Lätt",
+      "medium": "Medel",
+      "hard": "Svårt"
+    },
+    "tags": {
+      "breakfast": "Frukost",
+      "lunch": "Lunch",
+      "dinner": "Middag",
+      "snack": "Mellanmål",
+      "quick": "Snabbt",
+      "healthy": "Nyttigt",
+      "vegetarian": "Vegetariskt",
+      "vegan": "Veganskt",
+      "comfort": "Mysmat",
+      "spicy": "Starkt",
+      "kid-friendly": "Barnvänligt",
+      "meal-prep": "Matlådor",
+      "gluten-free": "Glutenfritt",
+      "dairy-free": "Mjölkfritt",
+      "batch-cook": "Storkok"
+    },
+    "ingredientCategories": {
+      "produce": "Frukt och grönt",
+      "dairy": "Mejeri",
+      "meat": "Kött",
+      "seafood": "Fisk och skaldjur",
+      "bakery": "Bröd",
+      "pantry": "Skafferi",
+      "frozen": "Fryst",
+      "beverages": "Dryck",
+      "other": "Övrigt"
+    },
+    "grocery": {
+      "categoryLabels": {
+        "produce": "Frukt och grönt",
+        "dairy": "Mejeri och ägg",
+        "meat": "Kött, fisk och skaldjur",
+        "seafood": "Kött, fisk och skaldjur",
+        "bakery": "Bröd",
+        "pantry": "Skafferi",
+        "frozen": "Fryst",
+        "beverages": "Dryck",
+        "other": "Övrigt"
+      }
+    },
+    "kind": {
+      "main": "Huvudrätt",
+      "side": "Tillbehör",
+      "dessert": "Efterrätt",
+      "drink": "Dryck"
+    }
+  },
+  "timer": {
+    "stepCount": "Steg {current} av {total}",
+    "quickName": {
+      "one": "{minutes}-minutstimer",
+      "other": "{minutes}-minuterstimer"
+    },
+    "almostDone": "Nästan klart!",
+    "done": "Klart!",
+    "paused": "Pausad",
+    "allDone": "Allt klart!",
+    "timesUp": "Tiden är ute!",
+    "finished": "Klart: {name}",
+    "stepsDone": "steg klara",
+    "totalTime": "total tid",
+    "nextUp": "Härnäst:",
+    "minutesShort": "{minutes} min",
+    "moreSteps": "+{count} till",
+    "progressWords": "{done} klara · {left} kvar",
+    "quickNameSeconds": {
+      "one": "{seconds}-sekundstimer",
+      "other": "{seconds}-sekunderstimer"
+    },
+    "quickNameClock": "Timer på {time}",
+    "pause": "Pausa",
+    "resume": "Fortsätt",
+    "stop": "Stoppa",
+    "addMinute": "+1 min",
+    "secondsShort": "{seconds} sek",
+    "stopHoldHint": "Stoppa (håll in för att bekräfta)",
+    "keepHoldingToStop": "Fortsätt hålla in för att stoppa",
+    "tapToClose": "Tryck för att stänga",
+    "controls": "Timerknappar",
+    "replaceTitle": "Starta en ny timer?",
+    "replaceBody": "En timer är redan igång. Om du startar en ny stoppas den.",
+    "routinesLoadError": "Det gick inte att läsa in dina rutiner. Kontrollera att Home Screens är igång och försök igen.",
+    "routineMeta": {
+      "one": "{steps} steg · {minutes} min",
+      "other": "{steps} steg · {minutes} min"
+    },
+    "holdShort": "håll in",
+    "oneMinute": "1 min",
+    "holdToStop": "Håll in för att stoppa",
+    "subtractMinuteSpoken": "Dra av en minut",
+    "addMinuteSpoken": "Lägg till en minut",
+    "subtractMinute": "-1 min",
+    "soundOff": "Ljud av",
+    "soundOn": "Ljud på",
+    "stepDone": "Nästa steg"
+  },
+  "launcher": {
+    "heading": "Vart vill du gå?",
+    "remote": {
+      "title": "Familjens fjärrkontroll",
+      "body": "Sysslor, måltider, timrar och väggen"
+    },
+    "chores": {
+      "title": "Barnens sysslor",
+      "body": "Bocka av dagens sysslor"
+    },
+    "display": {
+      "title": "Väggen",
+      "body": "Se vad väggen visar"
+    },
+    "editor": {
+      "title": "Redigeraren",
+      "body": "Utforma dina skärmar. Fungerar bäst på en bärbar eller stationär dator."
+    },
+    "editorAddressHint": "Öppna den här adressen på en dator för att utforma dina skärmar:",
+    "editorAddressLabel": "Redigerarens adress",
+    "copy": "Kopiera",
+    "openEditor": "Öppna redigeraren"
+  },
+  "alerts": {
+    "dismiss": "Stäng",
+    "seen": {
+      "motion": "Rörelse",
+      "person": "Person",
+      "vehicle": "Fordon",
+      "animal": "Djur",
+      "package": "Paket",
+      "ring": "Dörrklocka"
+    }
+  },
+  "family": {
+    "title": "Familj",
+    "add": "Lägg till person",
+    "edit": "Redigera person",
+    "emoji": "Emoji (valfritt)",
+    "color": "Färg",
+    "emptyTitle": "Ingen här än",
+    "emptyDescription": "Lägg till personerna i ditt hushåll. De går sedan att välja i sysslor, belöningar, kalendrar och skolscheman.",
+    "loadFailed": "Det gick inte att läsa in din familj. Kontrollera att Home Screens är igång och försök igen.",
+    "retry": "Försök igen",
+    "saved": "Familjen är sparad.",
+    "removeTitle": "Ta bort {name}?",
+    "removeDescription": "Om du tar bort {name} försvinner personens sysslor, scheman, historik över klara sysslor, biljettsaldo, tillgång till belöningar och måltidsbetyg, och Home Screens glömmer vilka kalendrar som var personens. Sysslor som ingen längre har raderas. Det går inte att ångra.",
+    "remove": "Ta bort person",
+    "editName": "Redigera {name}",
+    "moveUp": "Flytta upp {name}",
+    "moveDown": "Flytta ned {name}",
+    "pagination": "Familjesidor",
+    "previous": "Föregående",
+    "next": "Nästa",
+    "page": "Sida {page} av {total}",
+    "limit": "Du kan lägga till högst {count} personer. Alla som redan finns här är kvar och går fortfarande att redigera eller ta bort.",
+    "choreCount": {
+      "one": "{count} syssla",
+      "other": "{count} sysslor"
+    },
+    "removeChoreCount": {
+      "one": "{name} har {count} syssla.",
+      "other": "{name} har {count} sysslor."
+    },
+    "hasTimetable": "Har ett skolschema",
+    "removeTimetable": "{name} har ett skolschema, och det tas också bort.",
+    "groups": {
+      "title": "Grupper",
+      "description": "Samla personer i en grupp så att en kalender kan visa ”Barnen” i stället för fem namn, och så att en syssla kan gå till alla på en gång. En person kan vara med i flera grupper.",
+      "add": "Lägg till grupp",
+      "edit": "Redigera grupp",
+      "name": "Gruppnamn",
+      "members": "Vilka som är med",
+      "noMembers": "Ingen än",
+      "editName": "Redigera {name}",
+      "remove": "Ta bort grupp",
+      "removeTitle": "Ta bort {name}?",
+      "removeDescription": "Skärmar som bara visar {name} går tillbaka till att visa alla. Ingen tas bort ur familjen.",
+      "removeChoreCount": {
+        "one": "{count} syssla går till {name}. Den finns kvar i din lista och väntar på att du väljer någon, om ingen annan har den.",
+        "other": "{count} sysslor går till {name}. De finns kvar i din lista, och de som ingen annan har väntar på att du väljer någon."
+      },
+      "saved": "Grupperna är sparade.",
+      "limit": "Du kan ha högst {count} grupper.",
+      "hint": "Grupper används i kalenderns färgförklaring och i filtret ”visa bara”. En syssla kan också gå till en grupp. Belöningar ges fortfarande till personer."
+    }
+  },
+  "customIcons": {
+    "yourIcons": "Dina ikoner",
+    "everydayEmoji": "Vardagsemojier",
+    "builtInIcons": "Inbyggda ikoner",
+    "add": "Lägg till egna",
+    "addPictures": "Lägg till bilder",
+    "emptyHint": "Lägg till en egen bild, till exempel ett foto av mormors lasagne.",
+    "manage": "Hantera",
+    "moving": "Rörlig bild",
+    "review": {
+      "title": "Lägg till en egen ikon",
+      "preview": "Så här kommer den att se ut på skärmen.",
+      "nameLabel": "Namn",
+      "use": "Använd den här ikonen",
+      "pickAnother": "Välj en annan bild",
+      "working": "Gör i ordning din bild…",
+      "existing": "Du har redan den här bilden: {name}.",
+      "wide": "Den här bilden är väldigt bred, så den kommer att se liten ut. En kvadratisk bild fungerar bäst.",
+      "tall": "Den här bilden är väldigt hög, så den kommer att se liten ut. En kvadratisk bild fungerar bäst.",
+      "tiny": "Den här bilden är väldigt liten och kan se suddig ut.",
+      "crop": "Beskär till en kvadrat"
+    },
+    "errors": {
+      "too-big": "Den bilden är för stor. Välj en som är mindre än 5 MB.",
+      "not-a-picture": "Bara bilder fungerar här (PNG, JPG, WebP eller GIF).",
+      "picture-too-large": "Den bilden är för stor för att använda. Välj en mindre.",
+      "animation-too-big": "Den rörliga bilden är för stor. Prova en kortare.",
+      "library-full": "Du har 300 ikoner, och fler än så går inte att ha. Ta bort en som du inte använder för att få plats.",
+      "budget-full": "Dina ikoner använder allt sitt utrymme. Ta bort en som du inte använder för att få plats.",
+      "bad-name": "Ge ikonen ett namn.",
+      "not-found": "Den ikonen finns inte längre.",
+      "failed": "Det fungerade inte. Försök igen.",
+      "svg-drawing": "Teckningar som sparats som SVG går inte att använda. Spara den som PNG först."
+    },
+    "formats": "PNG, JPG, WebP eller GIF, högst 5 MB.",
+    "page": {
+      "title": "Dina ikoner",
+      "count": {
+        "one": "{count} ikon",
+        "other": "{count} ikoner"
+      },
+      "used": "{used} av {max} används",
+      "inUseLegend": "Används någonstans",
+      "notUsed": "Används inte",
+      "usedIn": {
+        "one": "Används på {count} ställe",
+        "other": "Används på {count} ställen"
+      },
+      "dropHint": "Släpp bilder här",
+      "empty": "Inga ikoner än. Lägg till en bild för att använda den till måltider, sysslor och annat.",
+      "tapHint": "Tryck på en bild för att byta namn på den eller radera den.",
+      "usedByList": "Används av: {list}."
+    },
+    "detail": {
+      "added": "Tillagd {date} · {size}",
+      "usedBy": "Används av",
+      "save": "Spara",
+      "remove": "Radera ikon",
+      "rename": "Byt namn"
+    },
+    "kinds": {
+      "meal": "Måltid",
+      "chore": "Syssla",
+      "reward": "Belöning",
+      "person": "Person",
+      "routine": "Rutin",
+      "screen": "Skärm"
+    },
+    "remove": {
+      "inUse": {
+        "one": "Den används på {count} ställe, som byter till en standardikon.",
+        "other": "Den används på {count} ställen, som byter till en standardikon."
+      },
+      "notUsed": "Inget använder den.",
+      "keep": "Behåll den"
+    },
+    "settingsRow": {
+      "description": {
+        "zero": "Lägg till egna bilder",
+        "one": "{count} ikon som du har lagt till",
+        "other": "{count} ikoner som du har lagt till"
+      }
+    },
+    "backup": {
+      "include": "Ta med dina ikoner",
+      "includeWithSize": "Ta med dina ikoner ({size})",
+      "adds": "Gör filen {size} större",
+      "help": "Ikonerna du har lagt till för måltider, sysslor, belöningar, personer och rutiner. Låt det här vara av om du vill hålla filen liten.",
+      "missing": "Några måltider och sysslor använde dina egna ikoner, som inte fanns med i den här säkerhetskopian. De visar den vanliga bilden i stället.",
+      "leftOut": "Sparat, men dina ikoner gick inte att lägga till. Försök igen för att få med dem.",
+      "leftOutWhenOff": "Dina ikoner kommer inte med",
+      "restoreNoIcons": "Den här säkerhetskopian innehåller inte dina ikoner. Måltider och sysslor som använde dem visar en standardikon i stället."
+    },
+    "addShort": "Lägg till",
+    "addYourOwnLink": "Lägg till en egen bild",
+    "photosPrompt": "Vill du ha egna bilder till måltider och sysslor?",
+    "photosButton": "Lägg till dem här"
+  },
+  "pictureBackup": {
+    "heading": "Bilder",
+    "off": "Ta inte med dem",
+    "used": "Bara de som dina skärmar använder",
+    "all": "Allt i Bilder och videor",
+    "help": "Bakgrunder, bildspelsmappar och videor på dina skärmar. En säkerhetskopia med bilder sparas som en zip-fil.",
+    "files": {
+      "one": "{count} fil",
+      "other": "{count} filer"
+    },
+    "missingNow": {
+      "one": "{count} bild som dina skärmar använder saknas redan och går inte att spara.",
+      "other": "{count} bilder som dina skärmar använder saknas redan och går inte att spara."
+    },
+    "openLibrary": "Öppna Bilder och videor",
+    "leftOut": "Sparat, men dina bilder gick inte att lägga till. Försök igen för att få med dem.",
+    "restoreConfirm": {
+      "one": "Den här säkerhetskopian innehåller {count} bild ({size}). En bild med samma namn som redan finns i Home Screens ersätts. Inget tas bort.",
+      "other": "Den här säkerhetskopian innehåller {count} bilder och videor ({size}). En bild med samma namn som redan finns i Home Screens ersätts. Inget tas bort."
+    },
+    "restoreConfirmButton": "Återställ",
+    "restoreMissing": "Några skärmar använder bilder som inte fanns med i den här säkerhetskopian. Öppna Bilder och videor för att se vilka.",
+    "phoneRestoreMissing": "Några skärmar använder bilder som inte fanns med i den här säkerhetskopian. Se vilka på datorn i {place}.",
+    "phoneRow": "Bilder i säkerhetskopian",
+    "phoneUsed": "Bara de som visas på skärmarna",
+    "phoneAll": "Alla dina foton och videor",
+    "phoneOff": "Inte med"
+  },
+  "pluginBackup": {
+    "phoneRestoreAwaiting": {
+      "one": "{count} tillägg behöver installeras igen. Gör det på datorn: öppna redigeraren och sedan Tillägg.",
+      "other": "{count} tillägg behöver installeras igen. Gör det på datorn: öppna redigeraren och sedan Tillägg."
+    },
+    "leftOut": "Sparat, men de här tilläggen var för stora för att få plats: {names}. Efter en återställning behöver de installeras igen."
+  },
+  "noTimezone": {
+    "title": "Ingen tidszon än.",
+    "body": "Dina skärmar använder klockan i Home Screens ({zone}), så tiderna kan bli fel.",
+    "action": "Välj tidszon"
+  },
+  "routeError": {
+    "title": "Den här sidan kan inte läsas in just nu",
+    "body": "Home Screens har problem med att läsa sina sparade uppgifter. Det försöker igen av sig självt om en stund.",
+    "help": "Om det inte går över kan en vuxen öppna Home Screens på en dator och lägga tillbaka en säkerhetskopia i {place}.",
+    "retry": "Försök igen"
+  },
+  "mealTimeChip": {
+    "servingTimeAria": "Serveringstid {time}, klicka för att ändra",
+    "servingTimeTitle": "Serveringstid: {time}",
+    "setServingTime": "Ange serveringstid",
+    "setTime": "Ange tid",
+    "setMealTime": "Ange tid för måltiden",
+    "servingTime": "Serveringstid",
+    "clearTime": "Rensa tid"
+  },
+  "mealRatings": {
+    "average": "★ {average} / 5 · Familjens röster: {count}",
+    "forMeal": "Betygsätt {meal}",
+    "who": "Vem sätter betyg?",
+    "choose": "Tryck på ditt namn först",
+    "stars": "Välj 1 till 5 stjärnor",
+    "star": "{count} av 5 stjärnor",
+    "yourVote": "Ditt betyg: {rating} / 5",
+    "notRated": "Du har inte betygsatt det här receptet än.",
+    "clear": "Rensa mitt betyg",
+    "saveError": "Ditt betyg sparades inte. Kontrollera anslutningen och tryck på en stjärna för att försöka igen.",
+    "loadError": "Det gick inte att uppdatera betygen.",
+    "loading": "Läser in betyg…",
+    "noMembers": "Lägg till familjemedlemmar i {place} för att börja sätta betyg.",
+    "rate": "Betygsätt måltiden",
+    "dinner": "Betygsätt middagen",
+    "close": "Klar",
+    "hint": "Varje person har ett betyg per recept. Sätt betyg igen för att ändra din röst. Familjens snitt räknas på allas nuvarande röster.",
+    "noDinner": "Ingen middag är planerad den här dagen.",
+    "typed": {
+      "one": "Det finns inget recept att betygsätta för {dishes}, eftersom det bara skrevs in.",
+      "other": "Det finns inga recept att betygsätta för {dishes}, eftersom de bara skrevs in."
+    },
+    "unavailable": "Det sparade middagsreceptet är inte tillgängligt."
+  },
+  "chores": {
+    "changedElsewhere": "Någon annan ändrade sysslorna. Din senaste ändring sparades inte. Gör den en gång till.",
+    "coverage": "Täckning: {covered} av 7 dagar",
+    "holdToUncheck": "Håll in för att ta bort bocken",
+    "deleteBody": "Sysslan försvinner. Biljetter som barnen redan har tjänat på den finns kvar på deras kort."
+  },
+  "rewards": {
+    "redeem": {
+      "removed": "Den personen är inte med i familjen längre.",
+      "notOffered": "Den belöningen går inte att få längre."
+    }
+  },
+  "imports": {
+    "icloudTitle": "Lägg till från en iCloud-länk",
+    "alreadyHere": {
+      "one": "1 fanns redan här.",
+      "other": "{count} fanns redan här."
+    },
+    "nothingFound": "Det finns inget i det albumet att lägga till.",
+    "googleWaiting": "Väntar på dina val…"
+  },
+  "mealie": {
+    "grocery": {
+      "addButton": "Lägg till",
+      "undo": "Ångra",
+      "addPlaceholder": "Lägg till på {list}",
+      "added": "{item} står på {list}",
+      "addedUnder": "{item} står på {list}, under {label}",
+      "already": "{item} står redan på {list}",
+      "putBack": "{item} står på {list} igen",
+      "picked": "Nu ser alla {list}.",
+      "moved": "Visar {list}, som valdes på en annan enhet.",
+      "gone": "{from} finns inte längre i Mealie. Visar {list}.",
+      "forRecipes": "till {recipes}",
+      "noLabel": "Ingen etikett",
+      "toGet": {
+        "one": "1 sak att köpa",
+        "other": "{count} saker att köpa"
+      },
+      "allGot": "Allt är avbockat",
+      "openListAria": "Öppna {list} i Mealie (ny sida)",
+      "inCart": "Avbockat ({count})",
+      "staleUnreachable": "Mealie svarar inte. Det här är listan från {time}.",
+      "staleToken": "Mealie släpper inte in Home Screens. Det här är listan från {time}.",
+      "staleSetup": "Home Screens kan inte använda det här Mealie. Det här är listan från {time}.",
+      "staleNotConnected": "Mealie är inte anslutet. Det här är listan från {time}.",
+      "staleConnection": "Det går inte att nå Home Screens. Det här är listan från {time}.",
+      "loading": "Hämtar din lista från Mealie…",
+      "noListsTitle": "Mealie har inga inköpslistor än",
+      "noListsDescription": "Gör en inköpslista i Mealie så dyker den upp här.",
+      "emptyTitle": "Inget på {list} än",
+      "emptyDescription": "Lägg till något här ovanför, eller skicka hit ingredienserna till ett recept från Mealie.",
+      "unreachableDescription": "Din lista ligger tryggt i Mealie. Kontrollera att Mealie är igång och försök sedan igen.",
+      "notSaved": {
+        "one": "{items} sparades inte. Försök igen.",
+        "other": "{items} sparades inte. Försök igen."
+      },
+      "notSavedUnreachable": {
+        "one": "{items} sparades inte. Mealie svarar inte, så försök igen om en stund.",
+        "other": "{items} sparades inte. Mealie svarar inte, så försök igen om en stund."
+      },
+      "notSavedToken": {
+        "one": "{items} sparades inte. Mealie släpper inte in Home Screens.",
+        "other": "{items} sparades inte. Mealie släpper inte in Home Screens."
+      },
+      "notSavedSetup": {
+        "one": "{items} sparades inte. Home Screens kan inte använda det här Mealie.",
+        "other": "{items} sparades inte. Home Screens kan inte använda det här Mealie."
+      },
+      "notSavedNotConnected": {
+        "one": "{items} sparades inte. Mealie är inte anslutet.",
+        "other": "{items} sparades inte. Mealie är inte anslutet."
+      },
+      "notSavedConnection": {
+        "one": "{items} sparades inte. Det går inte att nå Home Screens, så kontrollera anslutningen och försök igen.",
+        "other": "{items} sparades inte. Det går inte att nå Home Screens, så kontrollera anslutningen och försök igen."
+      },
+      "moreItems": {
+        "one": "1 till",
+        "other": "{count} till"
+      },
+      "listGone": "Den listan finns inte längre i Mealie.",
+      "recipes": {
+        "one": "1 måltid står på {list}.",
+        "other": "{count} måltider står på {list}."
+      },
+      "recipesUndone": "Borttaget från {list} igen."
+    },
+    "suggest": {
+      "allPlanned": "Alla middagar den här veckan är redan planerade.",
+      "allPlannedDates": "Alla middagar för {range} är redan planerade.",
+      "noDinners": "Föreslå fyller tomma middagar, och middag är avstängt i måltidsinställningarna.",
+      "done": {
+        "one": "En middag är planerad för {days}.",
+        "other": "Middagar är planerade för {days}."
+      },
+      "doneEveryNight": "En middag är planerad för varje kväll den här veckan.",
+      "doneEveryNightDates": "En middag är planerad för varje kväll {range}.",
+      "nothingFits": "Mealie hade inga recept att föreslå för de måltiderna. Kontrollera reglerna för matsedeln i Mealie."
+    },
+    "search": {
+      "placeholder": "Sök recept i Mealie",
+      "favorites": "Favoriter",
+      "recent": "Nyligen lagat",
+      "looking": "Letar i Mealie…",
+      "typeInsteadNote": "Inget recept. Mealie sparar det som en anteckning.",
+      "noneDescription": "Kontrollera stavningen, eller skriv in det i stället. Då hamnar det på matsedeln som en anteckning, utan recept.",
+      "categoryCount": {
+        "one": "1 recept i {category}",
+        "other": "{count} recept i {category}"
+      }
+    },
+    "pill": {
+      "label": "Från Mealie"
+    },
+    "openMealie": "Öppna Mealie",
+    "pickDayHint": "Välj dag i Mealie.",
+    "unreachable": {
+      "title": "Det går inte att nå Mealie just nu",
+      "description": "Dina måltider finns i Mealie, och Home Screens kommer inte åt det. Kontrollera att Mealie är igång och försök sedan igen."
+    },
+    "notConnected": {
+      "title": "Mealie är inte anslutet"
+    },
+    "tokenRefused": {
+      "title": "Mealie släpper inte in Home Screens"
+    },
+    "setup": {
+      "title": "Home Screens kan inte använda det här Mealie"
+    },
+    "paused": {
+      "description": "Planeringen är pausad tills Mealie är tillbaka.",
+      "descriptionWithTime": "Planeringen är pausad tills Mealie är tillbaka. Det här är matsedeln från {time}."
+    },
+    "connection": {
+      "title": "Det går inte att nå Home Screens just nu"
+    }
+  },
+  "grownUp": {
+    "title": "Vuxenkod",
+    "ask": "Fråga en vuxen",
+    "why": {
+      "redeem": {
+        "one": "För att {member} ska kunna använda 1 biljett till {reward}",
+        "other": "För att {member} ska kunna använda {count} biljetter till {reward}"
+      },
+      "untick": "För att ta bort bocken på {chore} för {member}",
+      "todoistClose": "För att bocka av {task}",
+      "calendarRemove": "För att ta bort {title}",
+      "calendarHide": "För att dölja {title}",
+      "calendarChangeSeries": "För att ändra {title} alla gånger"
+    },
+    "wrong": "Det var inte rätt. Försök igen.",
+    "tooMany": {
+      "one": "För många försök. Försök igen om {count} sekund.",
+      "other": "För många försök. Försök igen om {count} sekunder."
+    },
+    "tooManyMinutes": {
+      "one": "För många försök. Försök igen om {count} minut.",
+      "other": "För många försök. Försök igen om {count} minuter."
+    },
+    "unlocked": {
+      "one": "Upplåst i 1 minut till",
+      "other": "Upplåst i {count} minuter till"
+    },
+    "lockNow": "Lås nu",
+    "lockedTitle": "För många felaktiga försök",
+    "letThemTry": "Låt dem försöka nu",
+    "clearFailed": "Det gick inte att avsluta väntan. Försök igen."
+  },
+  "calendarRepeat": {
+    "none": "Upprepas inte",
+    "daily": "Varje dag",
+    "weekdays": "Varje vardag",
+    "weekdaysHint": "Måndag till fredag",
+    "weekly": "Varje {weekday}",
+    "biweekly": "Varannan {weekday}",
+    "monthly": "Varje månad den {day}",
+    "yearly": "Varje år den {date}",
+    "until": "{rule}, till och med {date}",
+    "other": "Upprepas på ett sätt som ställts in någon annanstans",
+    "short": {
+      "daily": "Varje dag",
+      "weekdays": "Vardagar",
+      "weekly": "Varje vecka",
+      "biweekly": "Varannan vecka",
+      "monthly": "Varje månad",
+      "yearly": "Varje år"
+    }
+  },
+  "calendarChange": {
+    "longNote": "Den här händelsen varar ett dygn eller mer. Använd din kalenderapp för att ändra dag eller tider.",
+    "thisDayStays": "{day}. De andra dagarna är kvar som de är.",
+    "everyTimePastFuture": "Alla gånger, både tidigare och kommande",
+    "askBody": "Vill du ändra bara den här dagen, eller alla gånger?",
+    "everyTimeFromFirst": "Alla gånger, från och med den första",
+    "everyTimeMovesTo": "Alla gånger flyttas lika mycket, till {time}",
+    "nextDay": "nästa dag",
+    "onlySome": {
+      "links": "Bara vissa kalendrar kan ta emot nya händelser. Kalenderlänkar går bara att läsa.",
+      "readOnly": "Bara vissa kalendrar kan ta emot nya händelser. Några går bara att läsa.",
+      "both": "Bara vissa kalendrar kan ta emot nya händelser. Kalenderlänkar och några andra går bara att läsa."
+    }
+  },
+  "notice": {
+    "title": "Meddelande"
+  },
+  "settingsPages": {
+    "calendar": "Kalender",
+    "weather": "Väder",
+    "location": "Plats och språk",
+    "data": "Säkerhetskopior och data",
+    "integrations": "API-nycklar",
+    "media": "Bilder och videor",
+    "icons": "Dina ikoner",
+    "savedNotes": "Sparade lappar",
+    "meals": "Måltider",
+    "network": "Nätverk",
+    "security": "Säkerhet",
+    "remoteAccess": "Fjärråtkomst",
+    "stats": "Status",
+    "system": "System och uppdateringar",
+    "displays": "Displayer",
+    "screen": "Skärm",
+    "automation": "Automatisering",
+    "phone": "På mobilen",
+    "family": "Familj"
+  },
+  "confirm": {
+    "deleteTitle": "Radera ”{name}”?",
+    "removeTitle": "Ta bort ”{name}”?",
+    "clearTitle": "Rensa ”{name}”?",
+    "cantUndo": "Det går inte att ångra.",
+    "backupFirst": "Home Screens sparar en säkerhetskopia först. Om du ångrar dig kan du återställa den under {place} på en dator."
+  },
+  "library": {
+    "mainFolder": "Huvudmappen"
+  },
+  "lists": {
+    "removeDoneTitle": {
+      "one": "Ta bort 1 klar sak från ”{name}”?",
+      "other": "Ta bort {count} klara saker från ”{name}”?"
+    },
+    "removeDoneBody": "De försvinner från listan för gott.",
+    "alreadyOnList": "Redan på listan: {item}",
+    "putBack": "Tillbaka på listan: {item}",
+    "deleted": "Borttaget från listan: {item}",
+    "undo": "Ångra"
+  },
+  "wallNames": {
+    "hubScreen": "Webbläsaren på själva Home Screens",
+    "someBrowser": "En webbläsare",
+    "browserOn": "{browser} på {device}",
+    "justDevice": "En webbläsare på {device}",
+    "device": {
+      "iphone": "en iPhone",
+      "ipad": "en iPad",
+      "androidPhone": "en Android-mobil",
+      "androidTablet": "en Android-surfplatta",
+      "mac": "en Mac",
+      "windows": "en Windows-dator",
+      "chromebook": "en Chromebook",
+      "linux": "en Linux-dator"
+    }
+  },
+  "hubReach": {
+    "lostSince": "Har inte kunnat nå Home Screens sedan {time}"
+  },
+  "storageProblem": {
+    "dockerFix": "Se till att mapparna data och backgrounds tillhör användare 1000, eller ange user: i din compose-fil, och starta sedan containern igen.",
+    "deviceFix": "Starta om enheten. Om det fortsätter hända kan minneskortet vara på väg att bli utslitet.",
+    "fullFix": "Det snabbaste sättet att få plats är att ta bort bilder eller videor i {place}.",
+    "lowSpace": "Utrymmet i Home Screens är nästan slut. En uppdatering behöver {need} MB ledigt, och när utrymmet tar slut går inget att spara. Ta bort några bilder eller videor i {place}.",
+    "newerDataDockerFix": "Hämta den nyare avbilden (docker compose pull och sedan docker compose up -d), eller lägg tillbaka den tidigare kopian av din datamapp.",
+    "newerDataDeviceFix": "Uppdatera Home Screens från {place}.",
+    "notKept": "Inget du ställer in här sparas. Den här containern startades utan datamapp, så allt går förlorat när containern byts ut. Lägg till mapparna data och backgrounds från exempelfilen för compose.",
+    "passwordUnreadable": "Home Screens kan inte öppna filen där lösenordet sparas, så ingen kan logga in. Den som installerade Home Screens kan lösa det genom att köra {command} på datorn som Home Screens körs på. Då stängs lösenordet av, och du kan välja ett nytt i {place}.",
+    "passwordUnreadableDocker": "Home Screens kan inte öppna filen där lösenordet sparas, så ingen kan logga in. Den som installerade Home Screens kan lösa det genom att köra {command} i mappen med din compose-fil, på datorn som kör Docker. Då stängs lösenordet av, och du kan välja ett nytt i {place}."
+  },
+  "savedNotes": {
+    "title": "Sparat",
+    "count": "Sparat: {count}",
+    "picked": "Markerat: {count}",
+    "room": "plats för ungefär {count} till",
+    "used": "{used} av {max}",
+    "select": "Markera",
+    "selectHint": "Klicka på en lapp för att markera den. Håll ned Skift och klicka på en till för att markera alla däremellan.",
+    "more": "Mer",
+    "nearlyFull": "Sparat är nästan fullt. Ladda ned de äldre lapparna och rensa sedan bort dem.",
+    "full": "Sparat är fullt, så nya teckningar sparas inte. Rensa bland äldre lappar för att få plats.",
+    "keep": {
+      "label": "Spara alla teckningar",
+      "note": "Barn ritar gulliga saker. Alla teckningar som görs på väggen sparas här, även när de har försvunnit från väggen."
+    },
+    "empty": {
+      "title": "Inget sparat än",
+      "body": "Teckningar som görs på väggen dyker upp här, och du kan spara vilken lapp som helst från Tavlan."
+    },
+    "someone": "Någon",
+    "drawing": "Teckning",
+    "loadError": "Det gick inte att läsa in dina sparade lappar. Kontrollera att Home Screens är igång och försök igen.",
+    "deleted": {
+      "one": "1 sparad lapp raderad",
+      "other": "{count} sparade lappar raderade"
+    },
+    "downloadCount": "Ladda ned {count}",
+    "deleteCount": "Radera {count}",
+    "deleteConfirm": {
+      "question": {
+        "one": "Radera den här sparade lappen?",
+        "other": "Radera {count} sparade lappar?"
+      },
+      "consequence": {
+        "one": "Den försvinner för gott.",
+        "other": "De försvinner för gott."
+      }
+    },
+    "clear": {
+      "title": "Rensa bland äldre lappar",
+      "titleMore": "Rensa bland äldre lappar…",
+      "before": "Radera allt som sparades före",
+      "summary": {
+        "one": "Det här raderar 1 lapp, från {from} till {to}. Den försvinner för gott.",
+        "other": "Det här raderar {count} lappar, från {from} till {to}. De försvinner för gott."
+      },
+      "summaryOne": {
+        "one": "Det här raderar 1 lapp från {month}. Den försvinner för gott.",
+        "other": "Det här raderar {count} lappar från {month}. De försvinner för gott."
+      },
+      "nothingOlder": "Allt som är sparat är från samma månad, så det finns inget äldre att rensa bort. Använd Markera för att radera lappar en i taget.",
+      "downloadFirst": "Ladda ned dem först"
+    },
+    "download": {
+      "title": "Ladda ned sparade lappar",
+      "action": "Ladda ned",
+      "actionMore": "Ladda ned…",
+      "what": "Vad",
+      "everything": "Allt",
+      "look": "Utseende på teckningar",
+      "explain": "Du får en zip-fil med en bild av varje teckning och en sida med alla dina lappar som du kan öppna eller skriva ut.",
+      "size": {
+        "one": "1 lapp, ungefär {size}.",
+        "other": "{count} lappar, ungefär {size}."
+      },
+      "working": {
+        "one": "Gör i ordning 1 lapp…",
+        "other": "Gör i ordning {count} lappar…"
+      },
+      "workingPlain": "Gör i ordning dina lappar…",
+      "keepOpen": "Låt den här sidan vara öppen tills det är klart.",
+      "done": "Nedladdat",
+      "lookFor": "Leta efter {name} bland dina nedladdningar.",
+      "makeRoom": {
+        "one": "Gör plats: radera den här",
+        "other": "Gör plats: radera de här {count}"
+      },
+      "failed": "Nedladdningen blev inte klar. Försök igen.",
+      "unreachable": "Det gick inte att nå Home Screens, så inget laddades ned. Kontrollera anslutningen och försök igen."
+    },
+    "looks": {
+      "paper": "Papper",
+      "chalk": "Griffeltavla",
+      "marker": "Whiteboard",
+      "card": "Natt"
+    },
+    "viewer": {
+      "position": "{index} av {count}",
+      "downloadPicture": "Ladda ned bild",
+      "previous": "Föregående lapp",
+      "next": "Nästa lapp",
+      "holdHint": "Håll in bilden för att spara den bland dina foton."
+    },
+    "board": {
+      "keep": "Lägg i Sparat",
+      "inSaved": "I Sparat",
+      "saveAgain": "Spara igen",
+      "oldWords": "Kopian i Sparat har de gamla orden.",
+      "copyStays": "En kopia finns kvar i Sparat.",
+      "kept": "Ligger i Sparat"
+    }
+  }
+}

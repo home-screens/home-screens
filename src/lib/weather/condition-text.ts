@@ -36,11 +36,17 @@ export function worded(english: string | undefined, fallback = ''): { descriptio
   return english ? { description: english, conditionKey: conditionKey(english) } : { description: fallback };
 }
 
-/** The language code each source takes for the languages Home Screens ships. */
+/**
+ * The language code each source takes for the languages Home Screens ships.
+ * Norwegian is "no" at the two sources that have it, and WeatherAPI has none.
+ * A household set to plain "no" or to Nynorsk reads Bokmål on the wall, so it
+ * is asked for here the same way.
+ */
+const NORWEGIAN = { nb: 'no', no: 'no', nn: 'no' };
 const SOURCE_LANGUAGES: Partial<Record<WeatherProviderId, Record<string, string>>> = {
-  openweathermap: { da: 'da', de: 'de', es: 'es', fr: 'fr', nl: 'nl', pt: 'pt_br' },
-  weatherapi: { da: 'da', de: 'de', es: 'es', fr: 'fr', nl: 'nl', pt: 'pt' },
-  pirateweather: { da: 'da', de: 'de', es: 'es', fr: 'fr', nl: 'nl', pt: 'pt' },
+  openweathermap: { da: 'da', de: 'de', es: 'es', fr: 'fr', it: 'it', nl: 'nl', pl: 'pl', pt: 'pt_br', sv: 'sv', ...NORWEGIAN },
+  weatherapi: { da: 'da', de: 'de', es: 'es', fr: 'fr', it: 'it', nl: 'nl', pl: 'pl', pt: 'pt', sv: 'sv' },
+  pirateweather: { da: 'da', de: 'de', es: 'es', fr: 'fr', it: 'it', nl: 'nl', pl: 'pl', pt: 'pt', sv: 'sv', ...NORWEGIAN },
 };
 
 /**

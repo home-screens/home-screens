@@ -7,9 +7,9 @@ import {
 } from '@/i18n/manifest';
 
 describe('locale manifest', () => {
-  it('registers exactly the v1 set of locales', () => {
+  it('registers exactly the shipped set of locales', () => {
     expect(Object.keys(LOCALES).sort()).toEqual(
-      ['da-DK', 'de-DE', 'en-US', 'es-ES', 'fr-FR', 'nl-NL', 'pt-BR'].sort(),
+      ['da-DK', 'de-DE', 'en-US', 'es-ES', 'fr-FR', 'it-IT', 'nb-NO', 'nl-NL', 'pl-PL', 'pt-BR', 'sv-SE'].sort(),
     );
   });
 
@@ -28,6 +28,10 @@ describe('locale manifest', () => {
     expect(LOCALES['nl-NL'].nativeName).toBe('Nederlands');
     expect(LOCALES['pt-BR'].nativeName).toBe('Português');
     expect(LOCALES['da-DK'].nativeName).toBe('Dansk');
+    expect(LOCALES['it-IT'].nativeName).toBe('Italiano');
+    expect(LOCALES['sv-SE'].nativeName).toBe('Svenska');
+    expect(LOCALES['nb-NO'].nativeName).toBe('Norsk bokmål');
+    expect(LOCALES['pl-PL'].nativeName).toBe('Polski');
   });
 
   it('FALLBACK_LOCALE is en-US and is registered', () => {

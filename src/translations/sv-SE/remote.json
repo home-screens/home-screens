@@ -1,0 +1,1713 @@
+{
+  "loadFailed": {
+    "retry": "Försök igen"
+  },
+  "refusals": {
+    "dayNotes": {
+      "textRequired": "En daganteckning behöver några ord.",
+      "textTooLong": "Skriv högst {max} tecken.",
+      "badDate": "Det är inte en dag i kalendern.",
+      "dayOver": "Den dagen har redan varit. Välj i dag eller en senare dag.",
+      "dayTooFar": "Den dagen är för långt bort. Välj en dag inom ett år.",
+      "duplicate": "Den anteckningen finns redan.",
+      "dayFull": "En dag rymmer {max} anteckningar. Ändra eller ta bort en först.",
+      "tooMany": "Det finns för många daganteckningar. Ta bort några först.",
+      "noteGone": "Den anteckningen finns inte kvar."
+    },
+    "timers": {
+      "notRunning": "Ingen timer är igång.",
+      "routineGone": "Den rutinen finns inte kvar. Välj en annan.",
+      "badRequest": "Det fungerade inte. Ladda om sidan och försök igen.",
+      "invalid": "Rutinen går inte att spara som den är. Kontrollera namnet och stegen.",
+      "reload": "Ladda om sidan och försök igen.",
+      "revision": "Någon annan ändrade rutinerna. Din senaste ändring sparades inte. Gör den en gång till."
+    }
+  },
+  "tabs": {
+    "control": "Styrning",
+    "chores": "Sysslor",
+    "lists": "Listor",
+    "calendar": "Kalender",
+    "meals": "Måltider",
+    "photos": "Foton",
+    "timers": "Timrar",
+    "notes": "Lappar"
+  },
+  "statusBar": {
+    "title": "Fjärrkontroll",
+    "settingsAriaLabel": "Inställningar",
+    "hubConnected": "Ansluten till Home Screens",
+    "hubDisconnected": "Det går inte att nå Home Screens"
+  },
+  "connectionBanner": {
+    "unreachable": "Det går inte att nå Home Screens. Kontrollera att mobilen är på ditt Wi-Fi hemma och att Home Screens är påslaget.",
+    "restarting": "Home Screens startar om. Ansluter igen om ungefär 20 sekunder…",
+    "rebooting": "Home Screens startar om. Ansluter igen om ungefär en minut…"
+  },
+  "backupReminder": {
+    "daysAgoSingular": "Du har inte säkerhetskopierat på {n} dag.",
+    "daysAgoPlural": "Du har inte säkerhetskopierat på {n} dagar.",
+    "backupButton": "Säkerhetskopiera nu",
+    "dismissAriaLabel": "Stäng",
+    "autoFailed": "Den automatiska säkerhetskopieringen fungerade inte. Öppna Inställningar på en dator för att se varför.",
+    "autoNotSent": "Säkerhetskopian sparades men gick inte att skicka till din lagringsmapp. Öppna Inställningar på en dator för att se varför."
+  },
+  "updateAvailable": {
+    "message": "Det finns en uppdatering: v{version}",
+    "dismissAriaLabel": "Stäng",
+    "hint": "Installera den från redigeraren på en dator, under Underhåll > System och uppdateringar.",
+    "openEditor": "Öppna redigeraren"
+  },
+  "displayHero": {
+    "stateActive": "Aktiv",
+    "stateDimmed": "Dämpad",
+    "stateAsleep": "Sover",
+    "stateOffline": "Offline",
+    "updatedTimeAgo": "Uppdaterades {ago}",
+    "lastSeenTimeAgo": "Sågs senast {ago}",
+    "screenIndex": "Skärm {current} av {total}",
+    "noScreens": "Inga skärmar än",
+    "waiting": "Väntar på väggen…",
+    "unreachable": "Det går inte att nå väggen",
+    "notConnectedTitle": "Den här väggen har inte anslutit än",
+    "notConnectedHint": "Kontrollera att den är påslagen, eller öppna Home Screens på en dator för att göra klart inställningen.",
+    "theDisplay": "Väggen",
+    "allHeading": "Alla väggar",
+    "rowNotConnected": "Har inte anslutit än",
+    "pickOneHint": "Välj en vägg för att byta skärm eller profil på den.",
+    "controlsPaused": "Knapparna är pausade tills den ansluter igen."
+  },
+  "screenControls": {
+    "prevAriaLabel": "Föregående skärm",
+    "nextAriaLabel": "Nästa skärm"
+  },
+  "quickActions": {
+    "wakeDisplay": "Väck väggen",
+    "sleepDisplay": "Låt väggen sova",
+    "wakeAll": "Väck alla väggar",
+    "sleepAll": "Låt alla väggar sova",
+    "sendAlert": "Skicka notis",
+    "waitingFor": "Väntar på {name}…",
+    "waitingForAll": "Väntar på väggarna…",
+    "waitingForUnnamed": "Väntar på väggen…"
+  },
+  "brightnessCard": {
+    "label": "Ljusstyrka",
+    "valueAriaLabel": "Ljusstyrka {percent} %",
+    "unknownAriaLabel": "Ljusstyrka, inte rapporterad än"
+  },
+  "profileSwitcher": {
+    "heading": "Profiler",
+    "noProfile": "Alla skärmar",
+    "scheduledNote": "{profile} visas enligt schema just nu. Det du väljer här börjar gälla när schemat är slut."
+  },
+  "displayPicker": {
+    "targeting": "Skicka till",
+    "allLabel": "Alla väggar"
+  },
+  "mobileColorPicker": {
+    "colorLabel": "Färg",
+    "customColorTitle": "Egen färg"
+  },
+  "choresTab": {
+    "header": "Sysslor",
+    "headerFor": "Sysslor för {name}",
+    "switchHint": "Inte {name}? Tryck på ditt namn för att byta.",
+    "subNav": {
+      "today": "I dag",
+      "manage": "Hantera",
+      "rewards": "Belöningar"
+    },
+    "empty": {
+      "title": "Inga sysslor inlagda än",
+      "description": "Gå till Hantera för att lägga till familjemedlemmar och sysslor.",
+      "addChores": "Gå till Hantera för att lägga till sysslor.",
+      "kidTitle": "Inga sysslor än",
+      "kidDescription": "Be en vuxen lägga till sysslor från sin mobil.",
+      "setUpButton": "Lägg in sysslor"
+    },
+    "warningDismissAriaLabel": "Stäng varningen",
+    "overspentOne": "{name} har redan använt de biljetterna och har nu {balance} biljett. 1 biljett till måste tjänas in före nästa belöning.",
+    "overspentMany": "{name} har redan använt de biljetterna och har nu {balance} biljetter. {owed} biljetter till måste tjänas in före nästa belöning.",
+    "overspentSomeone": "Någon",
+    "memberAriaLabel": "{name}",
+    "memberAriaLabelAllDone": "{name} (allt klart)",
+    "history": {
+      "editingPrefix": "Du bockar av för ",
+      "editingNote": "Här visas dagens lista över sysslor, så sysslor som du har lagt till nyligen kan se missade ut.",
+      "lockedMessage": "Be en vuxen lägga till sysslor som du har missat.",
+      "editingSuffix": ". Biljetterna räknas ändå till i dag."
+    },
+    "progress": {
+      "completion": "{done} av {total} klara",
+      "allDone": "Allt klart!"
+    },
+    "noChoresToday": "Inga sysslor i dag!",
+    "ticketCountSingular": "{n} biljett",
+    "ticketCountPlural": "{n} biljetter",
+    "choreAriaLabelMarkComplete": "Bocka av: {chore}",
+    "choreAriaLabelCompleted": "Klart: {chore}",
+    "dayToggle": {
+      "ariaLabel": "Vilken dag som visas",
+      "yesterday": "I går",
+      "today": "I dag"
+    },
+    "notToday": {
+      "chip": "Inte i dag",
+      "ariaLabel": "{chore}, inte i dag"
+    },
+    "bonus": {
+      "sectionHint": "Extra biljetter. Ta en syssla så är den din, eller gör en som alla får göra.",
+      "grab": "Ta den",
+      "grabAriaLabel": "Ta {chore} för {tickets}",
+      "letGo": "Släpp den",
+      "onIt": "{name} har tagit den",
+      "didIt": "{name} gjorde den",
+      "youGrabbedIt": "Du tog den. Bocka av den när du är klar.",
+      "youGotIt": "Bra jobbat! +{n}",
+      "refused": {
+        "grabbed": "{name} har redan tagit den.",
+        "taken": "{name} har redan gjort den.",
+        "limit": "{name} behöver göra klart eller släppa sin andra bonussyssla först.",
+        "notYours": "Den bonussysslan är inte för {name}.",
+        "notToday": "Den bonussysslan är inte med i dag.",
+        "limitMany": "{name} behöver göra klart eller släppa en annan bonussyssla först."
+      },
+      "limitLine": "Gör klart den du har tagit först, eller bocka av den här om den är klar.",
+      "youDidItOn": "Du gjorde den i {day}s",
+      "youDidItOnDate": "Du gjorde den {day}",
+      "didItOn": "{name} gjorde den i {day}s",
+      "didItOnDate": "{name} gjorde den {day}",
+      "limitLineMany": "Gör klart en av dem du har tagit först, eller bocka av den här om den är klar.",
+      "yours": "Din",
+      "didItToday": "{name} gjorde den i dag",
+      "youDidItToday": "Du gjorde den i dag",
+      "youreOnIt": "Du har tagit den"
+    },
+    "dayMenu": {
+      "didIt": "{name} gjorde den",
+      "notDone": "{name} gjorde den ändå inte",
+      "notTodayFor": "Inte i dag för {name}",
+      "notTodayHint": "Inga biljetter, och det räknas inte som missat för {name}",
+      "notTodayEveryone": "Inte i dag för alla",
+      "notTodayEveryoneHint": "Alla som inte har gjort den än",
+      "undoNotToday": "Den är med i dag ändå för {name}",
+      "letGoOf": "Släpp den som {name} har tagit",
+      "putBack": "Lägg tillbaka den",
+      "putBackHint": "Då kan vem som helst ta den igen",
+      "open": "Mer för {chore}",
+      "onTodayEveryone": "Den är med i dag ändå för alla"
+    },
+    "putBackConfirm": {
+      "title": "Lägg tillbaka den?",
+      "description": "{chore} blir ledig igen. Biljetter som redan har tjänats på den finns kvar."
+    },
+    "loadError": "Det gick inte att läsa in dina sysslor. Kontrollera att Home Screens är igång och försök igen.",
+    "goalLine": {
+      "moreToGoSingular": "{n} biljett kvar",
+      "moreToGoPlural": "{n} biljetter kvar",
+      "ready": "Tillräckligt sparat!",
+      "ariaLabel": "Sparar till {name}. Öppna Belöningar",
+      "label": "Sparar till {name}"
+    },
+    "steps": {
+      "show": "Så gör du: {chore}",
+      "hide": "Dölj stegen för {chore}"
+    },
+    "dayComplete": {
+      "title": "Allt klart, {name}!",
+      "close": "Snyggt!",
+      "summaryChores": {
+        "one": "{done} av {count} syssla",
+        "other": "{done} av {count} sysslor"
+      },
+      "summaryTickets": {
+        "one": "tjänade 1 biljett i dag",
+        "other": "tjänade {count} biljetter i dag"
+      }
+    }
+  },
+  "choreHistoryNav": {
+    "jumpToTodayAriaLabel": "Gå till i dag",
+    "todayButton": "Tillbaka till i dag",
+    "tileAriaLabel": "Visa {date}, {earned} av {total} barn gjorde alla sina sysslor",
+    "tileAriaLabelEmpty": "Visa {date}, inga sysslor",
+    "earlierButton": "Tidigare",
+    "captionToday": "Hittills i dag: {earned} av {total} har gjort alla sina sysslor",
+    "captionPast": "{date}: {earned} av {total} gjorde alla sina sysslor",
+    "captionPastNone": "{date}: inget bockades av"
+  },
+  "choresManage": {
+    "tabs": {
+      "chores": "Sysslor",
+      "members": "Familj"
+    },
+    "chores": {
+      "editAriaLabel": "Redigera {name}",
+      "addButton": "Lägg till syssla"
+    },
+    "choreForm": {
+      "titleNew": "Ny syssla",
+      "titleEdit": "Redigera syssla",
+      "nameLabel": "Namn",
+      "namePlaceholder": "Sysslans namn…",
+      "iconLabel": "Ikon",
+      "ticketsLabel": "Biljetter",
+      "ticketsHint": "Hur många biljetter ett barn tjänar på att göra sysslan. Biljetter löser man in mot belöningar.",
+      "frequencyLabel": "Hur ofta",
+      "timeOfDayLabel": "Tid på dagen",
+      "dateLabel": "Datum",
+      "daysLabel": "Dagar",
+      "daysEveryDay": "Varje dag",
+      "assignToLabel": "Vem gör den",
+      "weeklyScheduleLabel": "Veckoschema",
+      "rotationLabel": "Turordning",
+      "addSubmit": "Lägg till syssla",
+      "deleteButton": "Radera syssla",
+      "grabRulesNote": "Hur många en person kan ta, och när en tagen syssla släpps, ställs in för hela hushållet under Bonus i Hantera."
+    },
+    "starter": {
+      "cardTitle": "Börja med färdiga sysslor",
+      "cardDescription": "{count} vardagssysslor, sorterade efter tid på dagen. Välj dem som passar hemma hos er och ändra vad du vill senare.",
+      "cardButton": "Välj från listan",
+      "cardNoMembers": "Lägg först till personerna som bor hos er, och välj sedan sysslor åt dem.",
+      "cardNoMembersButton": "Lägg till familjemedlemmar",
+      "writeYourOwn": "Skriv en egen",
+      "link": "Lägg till från förslagen på sysslor"
+    }
+  },
+  "mealsTab": {
+    "header": "Måltider",
+    "loading": "Läser in måltider…",
+    "settingsButtonAriaLabel": "Öppna måltidsinställningar",
+    "settingsButtonTitle": "Inställningar",
+    "weekLabel": {
+      "thisWeek": "Den här veckan"
+    },
+    "subNav": {
+      "week": "Vecka",
+      "plan": "Planera",
+      "library": "Bibliotek",
+      "grocery": "Inköp"
+    },
+    "weekNav": {
+      "prevAriaLabel": "Föregående vecka",
+      "nextAriaLabel": "Nästa vecka",
+      "todayButton": "I dag"
+    },
+    "confirm": {
+      "clearWeek": {
+        "title": "Rensa matsedeln?",
+        "description": "Alla planerade måltider den här veckan tas bort.",
+        "descriptionMealie": "Alla planerade måltider den här veckan tas bort, även i Mealie.",
+        "descriptionDates": "Alla planerade måltider för {range} tas bort.",
+        "descriptionMealieDates": "Alla planerade måltider för {range} tas bort, även i Mealie.",
+        "confirmLabel": "Rensa vecka"
+      },
+      "deleteMeal": {
+        "description": "Den tas också bort från alla dagar där den är planerad.",
+        "descriptionPlanned": "Den är planerad för {days}. Om du raderar den försvinner den från matsedeln också.",
+        "moreDays": {
+          "one": "{count} dag till",
+          "other": "{count} dagar till"
+        }
+      },
+      "suggestWeek": {
+        "title": "Ersätt veckans måltider?",
+        "description": "Föreslå väljer nya måltider för hela veckan. De måltider som redan är planerade den här veckan ersätts.",
+        "titleDates": "Ersätt måltiderna för {range}?",
+        "descriptionDates": "Föreslå väljer nya måltider för hela veckan. De måltider som redan är planerade för {range} ersätts.",
+        "confirmLabel": "Ersätt måltider"
+      },
+      "copyWeek": {
+        "title": "Ersätt den här veckan med förra veckans måltider?",
+        "description": "De måltider som redan är planerade den här veckan ersätts av förra veckans.",
+        "descriptionMealie": "De måltider som redan är planerade den här veckan ersätts av förra veckans, även i Mealie.",
+        "titleDates": "Ersätt {range} med måltiderna från {from}?",
+        "descriptionDates": "De måltider som redan är planerade för {range} ersätts av dem från {from}.",
+        "descriptionMealieDates": "De måltider som redan är planerade för {range} ersätts av dem från {from}, även i Mealie.",
+        "confirmLabel": "Ersätt måltider"
+      }
+    },
+    "weekMeals": {
+      "thisWeek": "Någon dag den här veckan",
+      "thatWeek": "Någon dag den veckan"
+    },
+    "weekView": {
+      "todayBadge": "I dag",
+      "notPlanned": "{slot}: inget planerat",
+      "activeNowSuffix": " • Nu",
+      "empty": {
+        "title": "Inga måltider planerade den här veckan",
+        "titleDates": "Inga måltider planerade för {range}",
+        "description": "Gå till Planera för att börja lägga till måltider.",
+        "planButton": "Planera måltider"
+      }
+    },
+    "library": {
+      "searchPlaceholder": "Sök måltider…",
+      "hint": "Tryck på en måltid för att ändra den, eller på skärmknappen för att visa den på väggen.",
+      "filterByAriaLabel": "Filtrera på {label}",
+      "empty": {
+        "titleNoMeals": "Inga måltider än",
+        "titleNoMatches": "Inga träffar",
+        "hintNoMeals": "Tryck på plusknappen för att lägga till din första måltid.",
+        "hintNoMatches": "Prova en annan sökning eller ett annat filter."
+      },
+      "favoriteAddAriaLabel": "Lägg till i favoriter",
+      "favoriteRemoveAriaLabel": "Ta bort från favoriter",
+      "fabAriaLabel": "Lägg till ny måltid",
+      "filters": {
+        "all": "Alla",
+        "favorites": "Favoriter",
+        "side": "Tillbehör",
+        "dessert": "Efterrätter",
+        "drink": "Drycker",
+        "quick": "Snabbt",
+        "healthy": "Nyttigt",
+        "comfort": "Mysmat",
+        "kid-friendly": "Barnvänligt"
+      }
+    },
+    "loadError": "Det gick inte att läsa in dina måltider. Kontrollera att Home Screens är igång och försök igen.",
+    "duration": {
+      "minutes": "{minutes} min",
+      "hours": "{hours} tim",
+      "hoursMinutes": "{hours} tim {minutes} min"
+    },
+    "notice": {
+      "copied": "Förra veckans måltider är kopierade.",
+      "cleared": "Veckans måltider är rensade.",
+      "removed": "Borttaget: {name}.",
+      "clearedDates": "Måltiderna för {range} är rensade.",
+      "copiedDates": "Måltiderna från {from} är kopierade.",
+      "suggested": "Måltider är föreslagna för den här veckan.",
+      "suggestedDates": "Måltider är föreslagna för {range}.",
+      "changed": "Ändrat till {name}.",
+      "clearedMeal": {
+        "one": "Borttaget: {name} och rätten som hörde till.",
+        "other": "Borttaget: {name} och de {count} rätterna som hörde till."
+      },
+      "deleted": "Raderat: {name}.",
+      "undo": "Ångra"
+    },
+    "showOnWall": {
+      "button": "Visa på väggen",
+      "ariaLabel": "Visa {meal} på väggen",
+      "sent": "Visar {meal} på {where}.",
+      "takeDown": "Ta ner det",
+      "takenDown": "{meal} visas inte längre på {where}.",
+      "pickTitle": "Vilken vägg?",
+      "pickHint": "Den här mobilen kommer ihåg ditt val för recept. Vill du skicka ett någon annanstans väljer du den väggen på fliken Styrning.",
+      "everyWall": "alla väggar",
+      "theWall": "väggen",
+      "failed": "Det gick inte att nå väggen. Försök igen.",
+      "mealieFailed": "Det gick inte att hämta receptet från Mealie. Försök igen.",
+      "gone": "Det receptet finns inte kvar här."
+    }
+  },
+  "mealForm": {
+    "titleNew": "Ny måltid",
+    "titleEdit": "Redigera måltid",
+    "addSubmit": "Lägg till måltid",
+    "deleteButton": "Radera måltid",
+    "nameLabel": "Måltidens namn",
+    "namePlaceholder": "t.ex. Kycklingwok",
+    "prepTimeLabel": "Förberedelsetid",
+    "cookTimeLabel": "Tillagningstid",
+    "minPlaceholder": "min",
+    "servingsLabel": "Portioner",
+    "servingsPlaceholder": "4",
+    "difficultyLabel": "Svårighetsgrad",
+    "kindLabel": "Typ av rätt",
+    "tagsLabel": "Taggar",
+    "ingredientsLabel": "Ingredienser",
+    "ingredientNamePlaceholder": "Namn",
+    "ingredientAmountPlaceholder": "Mängd",
+    "removeIngredientAriaLabel": "Ta bort ingrediens",
+    "addIngredientButton": "Lägg till ingrediens",
+    "recipeUrlLabel": "Receptlänk",
+    "recipeUrlPlaceholder": "https://...",
+    "notesLabel": "Anteckningar",
+    "notesPlaceholder": "Anteckningar om måltiden…",
+    "favoriteOn": "Favorit",
+    "favoriteOff": "Lägg till i favoriter"
+  },
+  "mealsPlan": {
+    "actions": {
+      "suggest": "Föreslå",
+      "suggestAriaLabel": "Föreslå slumpvis valda måltider",
+      "suggestMealieAriaLabel": "Fyll de tomma middagarna med recept från Mealie",
+      "copyLastWeek": "Kopiera förra veckan",
+      "copyLastWeekAriaLabel": "Kopiera förra veckans matsedel",
+      "clear": "Rensa",
+      "clearAriaLabel": "Rensa alla planerade måltider"
+    },
+    "empty": {
+      "title": "Inga måltider i ditt bibliotek",
+      "description": "Lägg först till måltider i biblioteket och planera sedan veckan.",
+      "addMealsButton": "Lägg till måltider"
+    },
+    "slot": {
+      "addMeal": "Lägg till måltid",
+      "planSlotAriaLabel": "Planera {slot} för {day}",
+      "mealFallback": "måltid",
+      "changeMealAriaLabel": "Ändra {meal} för {slot}",
+      "moreCoursesAriaLabel": {
+        "one": "och 1 rätt till",
+        "other": "och {count} rätter till"
+      }
+    },
+    "picker": {
+      "title": "Välj en måltid",
+      "emptyLibraryTitle": "Inga sparade måltider än",
+      "emptyLibrary": "Skriv in en här ovanför för i kväll, eller spara de måltider du lagar ofta.",
+      "typePlaceholder": "Sök en måltid eller skriv in en",
+      "searchLabel": "Sök bland dina måltider eller skriv in en",
+      "subtitle": "{slot} · {day}"
+    }
+  },
+  "mealsGrocery": {
+    "itemsCountSingular": "{checked} av {total} sak",
+    "itemsCountPlural": "{checked} av {total} saker",
+    "shareButton": "Dela",
+    "autoGeneratedHint": "Skapas automatiskt från veckans måltider",
+    "autoGeneratedHintDates": "Skapas automatiskt från måltiderna för {range}",
+    "shareHeading": "Inköpslista",
+    "shareCompleteMessage": "Inköpslistan är klar!",
+    "empty": {
+      "title": "Inget att köpa än",
+      "description": "Listan fylls på med det som dina planerade måltider behöver.",
+      "planThisWeek": "Planera den här veckan",
+      "planWeek": "Planera måltider"
+    },
+    "alsoOn": "Står också på {list}",
+    "openInLists": "Öppna i Listor",
+    "needs": {
+      "title": {
+        "one": "1 måltid lägger inget på listan än",
+        "other": "{count} måltider lägger inget på listan än"
+      },
+      "titleNothing": "Dina planerade måltider lägger inget på listan än",
+      "hint": "Tryck på en för att ange vad den behöver.",
+      "noIngredients": "Inga ingredienser än",
+      "typed": "Inskrivet för {day}, så inget är sparat för det",
+      "addIngredients": "Lägg till ingredienser",
+      "saveAsMeal": "Spara som måltid",
+      "showMore": {
+        "one": "Visa 1 till",
+        "other": "Visa {count} till"
+      },
+      "saveNote": "När du sparar läggs {meal} till i ditt bibliotek och står kvar på matsedeln."
+    },
+    "pickList": {
+      "body": "Mjölk, hushållspapper? Välj en lista för annat som ska köpas.",
+      "action": "Välj en lista"
+    }
+  },
+  "mealsSettings": {
+    "ariaLabel": "Måltidsinställningar",
+    "title": "Måltidsinställningar",
+    "slots": {
+      "heading": "Måltider på matsedeln",
+      "description": "Vilka måltider planerar ni? Det ändrar vad väggen och redigeraren visar.",
+      "toggleAriaLabelEnabled": "{label}, på",
+      "toggleAriaLabelDisabled": "{label}, av"
+    },
+    "weekStart": {
+      "heading": "Veckan börjar på",
+      "sunday": "söndag",
+      "monday": "måndag",
+      "hint": "Gäller bara matsedeln. Kalendrarna på väggen har en egen inställning för första dagen."
+    },
+    "timeFormat": {
+      "heading": "Tidsformat",
+      "description": "Används överallt där måltider visas.",
+      "twelveHourLabel": "12-timmars",
+      "twentyFourHourLabel": "24-timmars",
+      "followLabel": "Samma som klockan"
+    },
+    "defaultTimes": {
+      "heading": "Vanliga serveringstider",
+      "description": "Används när en planerad måltid inte har en egen tid. Lämna tomt för måltider där tiden varierar.",
+      "clear": "Rensa",
+      "clearAriaLabel": "Rensa den vanliga tiden för {name}",
+      "timeInputAriaLabel": "Vanlig tid för {name}"
+    },
+    "planSource": {
+      "heading": "Din matsedel finns i",
+      "homeScreens": "Home Screens",
+      "mealie": "Mealie",
+      "notConnectedNote": "Mealie är en separat receptapp som vissa familjer använder. Om ni gör det ansluter du den i Inställningar på datorn. Annars behöver du inte göra något här.",
+      "connectedNote": "Mealie är anslutet till hushållet {household}. Välj det för att planera med recepten och matsedeln som du har där.",
+      "connectedNoteNoName": "Mealie är anslutet. Välj det för att planera med recepten och matsedeln som du har där.",
+      "onNote": "Med Mealie kommer måltiderna från Mealie både här och på väggen, och det du planerar här sparas i Mealie. Din matsedel i Home Screens finns kvar och kommer tillbaka om du byter tillbaka.",
+      "switchingToMealieNote": "När du har sparat kommer måltiderna från Mealie både här och på väggen, och det du planerar här sparas i Mealie. Din matsedel i Home Screens finns kvar och kommer tillbaka om du byter tillbaka.",
+      "switchingToHomeNote": "När du har sparat går mobilen och väggen tillbaka till matsedeln som du hade i Home Screens förut. Inget ändras i Mealie."
+    },
+    "extras": {
+      "heading": "Annat att köpa",
+      "description": "Välj en av dina listor för sådant som ingen måltid behöver, som hushållspapper eller hundmat. Det som står kvar på den visas sist i inköpslistan, både här och på väggen.",
+      "none": "Ingen",
+      "left": {
+        "one": "1 att köpa",
+        "other": "{count} att köpa"
+      }
+    }
+  },
+  "rewardForm": {
+    "titleNew": "Ny belöning",
+    "titleEdit": "Redigera belöning",
+    "addSubmit": "Lägg till belöning",
+    "deleteButton": "Radera belöning",
+    "iconLabel": "Ikon",
+    "nameLabel": "Namn",
+    "namePlaceholder": "t.ex. Extra skärmtid",
+    "ticketCostLabel": "Pris i biljetter",
+    "ticketCostPlaceholder": "10",
+    "enabledLabel": "Aktiv",
+    "visible": "Synlig",
+    "hidden": "Dold",
+    "descriptionLabel": "Beskrivning (valfritt)",
+    "descriptionPlaceholder": "Kort beskrivning…",
+    "availableToLabel": "Vem kan få den",
+    "everyone": "Alla",
+    "deleteConfirm": {
+      "description": "Belöningar som redan har delats ut finns kvar i historiken.",
+      "goalClears": {
+        "one": "Det målet rensas.",
+        "other": "Deras mål rensas."
+      }
+    },
+    "saverOne": "{names} sparar till den här.",
+    "saverMany": "{names} sparar till den här.",
+    "hiddenWithSavers": {
+      "one": "{names} ser inte sitt mål så länge den här är dold.",
+      "other": "{names} ser inte sina mål så länge den här är dold."
+    },
+    "whyNoSave": "Ge belöningen ett namn för att kunna spara."
+  },
+  "alertSender": {
+    "title": "Skicka notis",
+    "closeAriaLabel": "Stäng Skicka notis",
+    "typeInfo": "Info",
+    "typeWarning": "Varning",
+    "typeUrgent": "Brådskande",
+    "titleLabel": "Rubrik",
+    "titlePlaceholder": "Valfritt",
+    "messageLabel": "Meddelande",
+    "messagePlaceholder": "Vad ska väggen visa?",
+    "durationLabel": "Visningstid",
+    "duration10s": "10 sek",
+    "duration30s": "30 sek",
+    "duration1Min": "1 min",
+    "duration5Min": "5 min",
+    "durationPersistent": "Tills den rensas",
+    "sendButton": "Skicka notis",
+    "sendingButton": "Skickar…",
+    "sentButton": "Skickat!",
+    "failedButton": "Skickades inte, försök igen",
+    "clearOnDisplay": "Rensa notiser på {name}",
+    "clearOnAll": "Rensa notiser på alla väggar",
+    "clearingButton": "Rensar…",
+    "showingNow": "({count} visas nu)",
+    "clearOnUnnamed": "Rensa notiser på väggen"
+  },
+  "rewardsView": {
+    "changedElsewhere": "Någon annan ändrade belöningarna. Din senaste ändring sparades inte. Gör den en gång till.",
+    "nav": {
+      "redeem": "Få en belöning",
+      "rewards": "Redigera lista",
+      "balances": "Saldon",
+      "history": "Historik"
+    },
+    "ticketCountSingular": "{n} biljett",
+    "ticketCountPlural": "{n} biljetter",
+    "redeem": {
+      "balanceLabel": "biljetter att använda",
+      "availableHeading": "Det här kan du få",
+      "empty": "Inga belöningar inlagda än",
+      "memberFallback": "den här personen",
+      "confirmTitle": "Lös in {name}?",
+      "confirmDescriptionSingular": "Det här använder {cost} biljett från saldot för {memberName}. Kvar: {remaining}",
+      "confirmDescriptionPlural": "Det här använder {cost} biljetter från saldot för {memberName}. Kvar: {remaining}",
+      "confirmLabelSingular": "Lös in för {cost} biljett",
+      "confirmLabelPlural": "Lös in för {cost} biljetter",
+      "emptyKid": "Inga belöningar än. En vuxen kan lägga till några från sin mobil.",
+      "balanceLabelNamed": {
+        "one": "biljett för {name}",
+        "other": "biljetter för {name}"
+      },
+      "switchHint": "Inte {name}? Välj ditt namn på fliken I dag.",
+      "refused": "Det gick inte igenom. Biljetterna räcker inte till det längre.",
+      "failed": "Det gick inte igenom. Försök igen.",
+      "goalClears": "Det här är det som {name} sparar till. Målet rensas när belöningen har lösts in.",
+      "goalFurther": "Efter det här är det {n} biljetter kvar till {goal}.",
+      "gotIt": "{name} fick {reward}.",
+      "gotItKid": "Du fick {reward}! Visa en vuxen.",
+      "noTicketsHint": "Gör dina sysslor på fliken I dag för att tjäna biljetter.",
+      "alreadyGot": "{name} fick redan {reward} alldeles nyss.",
+      "alreadyGotKid": "Du fick redan {reward} alldeles nyss!",
+      "changed": "Biljetterna för {name} ändrades just nu. Titta en gång till."
+    },
+    "manage": {
+      "heading": "Belöningar",
+      "countSingular": "{n} belöning",
+      "countPlural": "{n} belöningar",
+      "everyone": "Alla",
+      "disabled": "Avstängd",
+      "memberCountSingular": "{n} person",
+      "memberCountPlural": "{n} personer",
+      "addButton": "Lägg till belöning"
+    },
+    "balances": {
+      "heading": "Biljettsaldon",
+      "adjustDownAriaLabel": "Dra en biljett från {name}",
+      "adjustUpAriaLabel": "Ge en biljett till {name}"
+    },
+    "goal": {
+      "heading": "Sparar till",
+      "pick": "Välj något att spara till",
+      "progressSingular": "{have} av {cost} biljetter · {n} kvar",
+      "progressPlural": "{have} av {cost} biljetter · {n} kvar",
+      "reached": "Tillräckligt med biljetter! Tryck för att lösa in.",
+      "change": "Ändra",
+      "changeAriaLabel": "Sparar till {name}. Ändra vad du sparar till",
+      "savingChip": "Sparmål",
+      "sheetTitle": "Spara till…",
+      "sheetHint": "{name} sparar sina biljetter till det här. När {name} har fått det är det dags att välja något nytt.",
+      "sheetEmpty": "Inga belöningar att spara till än.",
+      "stop": "Sluta spara",
+      "headingFor": "{name} sparar till",
+      "pickFor": "Välj något som {name} kan spara till",
+      "sheetTitleFor": "Ett mål för {name}",
+      "stopFor": "Avsluta målet för {name}",
+      "redeemAriaLabel": "Tillräckligt sparat till {name}. Lös in",
+      "reachedFor": "{name} har tillräckligt. Tryck för att dela ut belöningen."
+    },
+    "adjust": {
+      "button": "Ge eller ta biljetter…",
+      "title": "Ge eller ta biljetter",
+      "hint": "Välj vem, hur många och berätta varför.",
+      "less": "En färre",
+      "more": "En till",
+      "ticketsLabel": {
+        "one": "biljett",
+        "other": "biljetter"
+      },
+      "eachLabel": {
+        "one": "biljett var",
+        "other": "biljetter var"
+      },
+      "reasonPlaceholder": "Varför? (valfritt)",
+      "reasonHint": "Syns i deras biljetthistorik.",
+      "pickSomeone": "Välj någon",
+      "chooseHowMany": "Välj hur många",
+      "manyPeople": "{count} personer",
+      "give": "Ge {amount} till {names}",
+      "take": "Ta {amount} från {names}",
+      "shortOne": "{name} har bara {n}, så mer än så dras inte.",
+      "shortMany": "{names} har inte så många, så de hamnar på 0.",
+      "nothingToTake": "{names} har inga biljetter att ta",
+      "reasonTrimmed": "Bara de första {max} tecknen får plats."
+    },
+    "tickets": {
+      "earned": "tjänade",
+      "spent": "använda",
+      "adjusted": "från vuxna",
+      "window": "Senaste 30 dagarna",
+      "empty": "Inget har hänt med biljetterna än.",
+      "failed": "Det gick inte att läsa in biljetthistoriken. Kontrollera att Home Screens är igång och försök igen.",
+      "removedChore": "En syssla som har tagits bort",
+      "tookOne": "En vuxen tog några",
+      "gaveSome": "En vuxen gav några",
+      "rewardLine": "Belöning",
+      "bonusLine": "Bonus",
+      "grownUpLine": "Vuxen",
+      "bucket": {
+        "today": "I dag",
+        "yesterday": "I går",
+        "thisWeek": "Den här veckan",
+        "earlier": "Tidigare"
+      },
+      "gaveAdmin": "Gavs av en vuxen",
+      "tookAdmin": "Togs av en vuxen"
+    }
+  },
+  "settingsSheet": {
+    "title": "Inställningar",
+    "closeAriaLabel": "Stäng inställningar",
+    "system": {
+      "heading": "System",
+      "errorFailedToLoad": "Det gick inte att läsa in det här. Kontrollera att Home Screens är igång och försök igen.",
+      "hostLabel": "Namn i nätverket",
+      "uptimeLabel": "Tid igång",
+      "memoryLabel": "Minne",
+      "diskLabel": "Lagring"
+    },
+    "theme": {
+      "heading": "Tema",
+      "light": "Ljust",
+      "dark": "Mörkt",
+      "system": "System"
+    },
+    "data": {
+      "heading": "Data",
+      "backup": {
+        "label": "Säkerhetskopiera allt",
+        "savedLabel": "Säkerhetskopian är sparad",
+        "busyLabel": "Laddar ned…",
+        "description": "Ladda ned familjens sysslor, måltider, belöningar och bilder"
+      },
+      "restore": {
+        "label": "Återställ en säkerhetskopia",
+        "busyLabel": "Återställer…",
+        "doneLabel": "Återställt",
+        "failedLabel": "Det gick inte att återställa säkerhetskopian. Försök igen.",
+        "idleDescription": "Ladda upp en säkerhetskopia från den här mobilen",
+        "confirmingDescription": "Allt som finns i Home Screens nu ersätts med det som finns i säkerhetskopian.",
+        "doneWithoutKeysLabel": "Återställt, utan nycklar",
+        "doneWithoutKeysDescription": "Dina nycklar och konton är kvar som de var. Lägg till dem igen i redigeraren.",
+        "confirmTitle": "Återställ den här säkerhetskopian?",
+        "confirmButton": "Återställ"
+      }
+    },
+    "power": {
+      "heading": "Omstart",
+      "restartService": {
+        "label": "Starta om Home Screens",
+        "description": "Löser de flesta småfel. Inget du har ställt in går förlorat.",
+        "confirmTitle": "Starta om Home Screens?",
+        "confirmBody": "Väggen blir tom en stund och den här fjärrkontrollen ansluter igen om ungefär 20 sekunder.",
+        "confirmButton": "Starta om",
+        "dockerDescription": "Tar några sekunder. Docker startar det igen."
+      },
+      "reboot": {
+        "label": "Starta om allt",
+        "description": "Stänger av och slår på alltihop. Tar ungefär en minut.",
+        "confirmTitle": "Starta om allt?",
+        "confirmBody": "Allt stannar medan det startar om. Den här fjärrkontrollen ansluter igen om ungefär en minut.",
+        "confirmButton": "Starta om allt"
+      },
+      "restartNeeded": {
+        "title": "Starta om för att slutföra uppdateringen",
+        "description": "En del av den senaste uppdateringen börjar fungera först när allt har startats om.",
+        "button": "Starta om nu"
+      }
+    },
+    "family": {
+      "description": "Hantera personerna i ditt hushåll."
+    },
+    "grownUpLock": {
+      "body": {
+        "one": "Väggarna och sysslosidan tar inte emot vuxenkoden på {count} minut till.",
+        "other": "Väggarna och sysslosidan tar inte emot vuxenkoden på {count} minuter till."
+      }
+    },
+    "grownUpCode": {
+      "on": "På. Väggen frågar efter den innan biljetter används.",
+      "off": "Av. Välj en kod så frågar väggen innan biljetter används."
+    },
+    "share": {
+      "rowLabel": "Lägg till en annan vuxens mobil",
+      "rowDescription": "Visa en kod som de kan skanna.",
+      "title": "Lägg till en mobil till",
+      "tabsLabel": "Vilken sida som ska delas",
+      "remoteLead": "För en vuxen: sysslor, måltider, listor, foton och väggen. Rikta deras kamera mot den här koden medan de är på ditt Wi-Fi hemma.",
+      "choresLead": "För barn, eller en barnvakt som bara behöver sysslorna: dagens sysslor och belöningar, och inget annat går att ändra.",
+      "copyLink": "Kopiera länk",
+      "copied": "Länken är kopierad",
+      "copyFailed": "Det gick inte att kopiera. Skriv in adressen i stället.",
+      "needsPassword": "De behöver lösenordet till Home Screens. Berätta det själv, det finns aldrig med i koden.",
+      "noPasswordSet": "Inget lösenord är valt, så sidan öppnas direkt.",
+      "choresNoPassword": "Inget lösenord behövs.",
+      "addressUnknown": "Den här sidan är öppen på datorn som Home Screens körs på, så det finns ingen adress som en mobil kan använda. Öppna Familjens fjärrkontroll på en mobil och dela den därifrån."
+    },
+    "thisPhone": {
+      "heading": "Den här mobilen",
+      "signOut": {
+        "label": "Logga ut från den här mobilen",
+        "description": "Andra mobiler förblir inloggade.",
+        "confirmTitle": "Logga ut från den här mobilen?",
+        "confirmBody": "Du behöver lösenordet till Home Screens för att komma in igen. Andra mobiler och väggen påverkas inte.",
+        "confirmButton": "Logga ut",
+        "failed": "Det gick inte att logga ut. Försök igen."
+      }
+    }
+  },
+  "photosTab": {
+    "header": "Foton",
+    "select": "Markera",
+    "selectedCount": {
+      "one": "Markerat: {count}",
+      "other": "Markerat: {count}"
+    },
+    "selectAll": "Markera alla",
+    "selectNone": "Avmarkera alla",
+    "foldersLabel": "Mappar",
+    "onWall": "På väggen",
+    "newFolder": "Ny mapp",
+    "showingOn": "Visas på {walls}",
+    "notOnWall": "Inte på väggen",
+    "notOnWallHint": "{contents}. Vill du visa dem väljer du den här mappen för ett bildspel från en dator.",
+    "notOnWallShort": "Inte på väggen · {contents}",
+    "unnamedWall": "Namnlös skärm",
+    "unnamedScreen": "namnlös",
+    "empty": "Tom",
+    "what": {
+      "photos": {
+        "one": "1 foto",
+        "other": "{count} foton"
+      },
+      "videos": {
+        "one": "1 video",
+        "other": "{count} videor"
+      },
+      "mixed": {
+        "one": "1 foto eller video",
+        "other": "{count} foton och videor"
+      }
+    },
+    "photosAndVideos": "{photos} och {videos}",
+    "photoLabel": "Foto {n}",
+    "videoLabel": "Video {n}",
+    "addButton": "Lägg till foton och videor",
+    "addFromGoogle": "Google Photos",
+    "addFromICloud": "iCloud-länk",
+    "space": "Foton och videor tar upp {size}. {free} ledigt i Home Screens.",
+    "spaceNoFree": "Foton och videor tar upp {size}.",
+    "spaceLow": "Nästan fullt: {free} kvar i Home Screens. Radera foton som du inte behöver för att få plats.",
+    "emptyTitle": "Inget i {folder} än",
+    "emptyHint": "Lägg till foton eller videor från den här mobilen.",
+    "loadFailed": "Det gick inte att läsa in dina foton. Kontrollera att Home Screens är igång och försök igen.",
+    "showsOn": {
+      "one": "Det kommer att visas på {walls}.",
+      "other": "De kommer att visas på {walls}."
+    },
+    "folderNotOnWall": "Den här mappen är inte på väggen än.",
+    "slideshowPhotosOnly": "Bildspelet för {folder} visar bara foton.",
+    "slideshowVideosOnly": "Bildspelet för {folder} spelar bara videor.",
+    "upload": {
+      "progress": "Lägger till {current} av {total}",
+      "left": "{size} kvar",
+      "shrinking": "Stora foton görs mindre först, så att de skickas snabbare.",
+      "added": {
+        "one": "1 har lagts till.",
+        "other": "{count} har lagts till."
+      },
+      "failedHeading": {
+        "one": "1 gick inte att lägga till",
+        "other": "{count} gick inte att lägga till"
+      },
+      "tooBig": "{name} är större än {size}.",
+      "notMedia": "{name} är inte ett foto eller en video som väggen kan visa.",
+      "wontPlay": "{name} är en sorts video som väggen inte kan spela upp. Om den kommer från en iPhone väljer du Mest kompatibelt i Inställningar > Kamera > Format.",
+      "failed": "{name} gick inte att skicka. Försök igen.",
+      "close": "Stäng",
+      "showNow": "Visa det på väggen nu"
+    },
+    "showOnWall": "Visa på väggen",
+    "show": {
+      "sent": "Visas på {where} i en minut.",
+      "everyWall": "alla väggar",
+      "theWall": "väggen",
+      "failed": "Det gick inte att nå väggen. Försök igen.",
+      "gonePhoto": "Det fotot finns inte kvar här.",
+      "goneVideo": "Den videon finns inte kvar här."
+    },
+    "viewer": {
+      "label": "Foto",
+      "count": "{n} av {total}",
+      "added": "Lades till {date}",
+      "videoDetails": "Video · {size}",
+      "alone": {
+        "screen": "Bakgrund på skärmen {screen}",
+        "dayRule": "Används av en dagsregel på skärmen {screen}",
+        "module": "Visas för sig på skärmen {screen}",
+        "other": "Används i inställningarna"
+      },
+      "aloneNote": {
+        "screen": "Det går inte att radera så länge det är en bakgrund. Byt bakgrund från en dator först.",
+        "dayRule": "Det går inte att radera så länge en dagsregel använder det. Ändra regeln från en dator först.",
+        "module": "Det går inte att radera så länge en skärm visar det. Ändra den skärmen från en dator först.",
+        "other": "Det går inte att radera så länge något använder det. Ändra det från en dator först."
+      },
+      "onlyPhoto": "Det här är det enda fotot i bildspelet på {walls}. Lägg till ett till innan du raderar eller flyttar det.",
+      "onlyVideo": "Det här är den enda videon i bildspelet på {walls}. Lägg till en till innan du raderar eller flyttar den.",
+      "onlyPhotoAnywhere": "Det här är det enda fotot som ett bildspel har kvar. Lägg till ett till innan du raderar eller flyttar det.",
+      "onlyVideoAnywhere": "Det här är den enda videon som ett bildspel har kvar. Lägg till en till innan du raderar eller flyttar den."
+    },
+    "move": "Flytta",
+    "moveSheet": {
+      "title": "Flytta {what} till",
+      "here": "Du är här",
+      "newFolder": "Ny mapp"
+    },
+    "movedTo": {
+      "one": "Flyttat till {folder}.",
+      "other": "{count} har flyttats till {folder}."
+    },
+    "moveFailed": "Det gick inte att flytta. Försök igen.",
+    "deletePhotoTitle": "Radera det här fotot?",
+    "deleteVideoTitle": "Radera den här videon?",
+    "deleteManyTitle": "Radera {what}?",
+    "deleteManyButton": "Radera {what}",
+    "deletePhotoOnWall": "Det försvinner från bildspelet på {walls} och ur fotobiblioteket för gott.",
+    "deleteVideoOnWall": "Den försvinner från bildspelet på {walls} och ur fotobiblioteket för gott.",
+    "deletePhotoOffWall": "Det försvinner ur fotobiblioteket för gott.",
+    "deleteVideoOffWall": "Den försvinner ur fotobiblioteket för gott.",
+    "deleteManyOnWall": "De försvinner från bildspelet på {walls} och ur fotobiblioteket för gott.",
+    "deleteManyOffWall": "De försvinner ur fotobiblioteket för gott.",
+    "photoDeleted": "Fotot är raderat",
+    "videoDeleted": "Videon är raderad",
+    "deleteFailed": "Det gick inte att radera. Försök igen.",
+    "deleteRefused": "Det behövs fortfarande på väggen, så det är kvar.",
+    "deleted": {
+      "one": "1 har raderats.",
+      "other": "{count} har raderats."
+    },
+    "keptLast": {
+      "one": "1 fick vara kvar så att bildspelet på {walls} inte blir tomt.",
+      "other": "{count} fick vara kvar så att inget bildspel blir tomt."
+    },
+    "keptLastAnywhere": {
+      "one": "1 fick vara kvar så att ett bildspel inte blir tomt.",
+      "other": "{count} fick vara kvar så att inget bildspel blir tomt."
+    },
+    "keptAlone": {
+      "one": "1 används på en skärm och fick vara kvar.",
+      "other": "{count} används på en skärm och fick vara kvar."
+    },
+    "staysLast": {
+      "one": "1 blir kvar så att bildspelet på {walls} inte blir tomt.",
+      "other": "{count} blir kvar så att inget bildspel blir tomt."
+    },
+    "staysLastAnywhere": {
+      "one": "1 blir kvar så att ett bildspel inte blir tomt.",
+      "other": "{count} blir kvar så att inget bildspel blir tomt."
+    },
+    "staysAlone": {
+      "one": "1 används på en skärm och blir kvar.",
+      "other": "{count} används på en skärm och blir kvar."
+    },
+    "deleteFailedCount": {
+      "one": "1 gick inte att radera. Försök igen.",
+      "other": "{count} gick inte att radera. Försök igen."
+    },
+    "folderMenu": {
+      "label": "Mappalternativ",
+      "rename": "Byt namn",
+      "newInside": "Ny mapp i {folder}",
+      "delete": "Radera mapp",
+      "hasFiles": "Flytta eller radera det som ligger i den först: {what}.",
+      "hasFolders": "Radera mapparna i den först.",
+      "onWall": "Den här mappen visas på {walls}. Välj en annan mapp där från en dator först."
+    },
+    "nameSheet": {
+      "newTitle": "Ny mapp",
+      "renameTitle": "Byt namn på {folder}",
+      "newName": "Nytt namn",
+      "create": "Skapa",
+      "startsOffWall": "Den visas inte på väggen förrän ett bildspel använder den.",
+      "wallFollows": "Den fortsätter att visas på {walls} under sitt nya namn."
+    },
+    "savedAsHint": "Sparas som {name}",
+    "folderCreated": "Mappen är skapad",
+    "failedCreateFolder": "Det gick inte att skapa mappen. Försök igen.",
+    "renamed": "Heter nu {name}",
+    "renameFailed": "Det gick inte att byta namn på mappen. Försök igen.",
+    "deleteFolderTitle": "Radera mappen {folder}?",
+    "deleteFolderBody": "Den är tom, så inget ändras på väggen.",
+    "deleteFolderButton": "Radera mapp",
+    "folderDeleted": "Mappen är raderad",
+    "deleteFolderFailed": "Det gick inte att radera mappen. Försök igen.",
+    "imports": {
+      "googleTitle": "Lägg till från Google Photos",
+      "googleIntro": "Välj foton i Google Photos och kom sedan tillbaka hit. De läggs till i {folder}.",
+      "googleOpen": "Öppna Google Photos",
+      "googlePreparing": "Gör i ordning Google Photos…",
+      "googleExpired": "Google Photos slutade vänta. Försök igen.",
+      "googleFailed": "Det gick inte att nå Google Photos. Försök igen.",
+      "icloudIntro": "Klistra in en länk till ett delat album, eller en länk från Kopiera iCloud-länk i appen Bilder. Allt som finns där läggs till i {folder}.",
+      "icloudPlaceholder": "Klistra in länken här",
+      "icloudAdd": "Lägg till",
+      "icloudErrors": {
+        "invalid": "Det där ser inte ut som en iCloud-länk till foton.",
+        "expired": "Den länken har gått ut. Skapa en ny i appen Bilder.",
+        "gone": "Det albumet delas inte längre. Dela det igen i appen Bilder och klistra in den nya länken.",
+        "busy": "Foton håller fortfarande på att läggas till. Försök igen om en minut.",
+        "tooMany": "Det är för många på en gång. Dela färre och försök igen.",
+        "lost": "Home Screens startade om mitt i. Försök igen.",
+        "unreachable": "Det gick inte att nå iCloud. Försök igen."
+      },
+      "progress": "Lägger till {done} av {total}",
+      "nothingPicked": "Inget valdes.",
+      "busy": "Foton håller fortfarande på att läggas till. Försök igen om en minut.",
+      "tooMany": "Det är för många på en gång. Välj färre och försök igen.",
+      "lost": "Home Screens startade om mitt i. Försök igen.",
+      "tryAgain": "Försök igen",
+      "couldNotAdd": {
+        "one": "1 gick inte att lägga till.",
+        "other": "{count} gick inte att lägga till."
+      }
+    },
+    "art": {
+      "onWall": "På väggen nu",
+      "onWallAt": "På väggen nu · {wall}",
+      "next": "Nästa målning",
+      "hide": "Visa inte igen",
+      "about": "Om den här målningen",
+      "nextSent": "En ny målning är på väg.",
+      "hidden": "Du kommer inte att se {title} igen.",
+      "undo": "Ångra",
+      "failed": "Det fungerade inte. Försök igen."
+    }
+  },
+  "slideshowControls": {
+    "title": "Bildspel",
+    "back": "Föregående foto",
+    "next": "Nästa foto",
+    "pause": "Pausa bildspelet",
+    "play": "Spela upp bildspelet"
+  },
+  "calendarControls": {
+    "title": "Kalender",
+    "earlier": "Tidigare",
+    "later": "Senare",
+    "today": "I dag"
+  },
+  "choresKidView": {
+    "notConfigured": "Inga sysslor än. Be en vuxen lägga till ett syssloschema på väggen.",
+    "cannotSave": "Inget kan sparas just nu, så bockarna stannar inte kvar. Be en vuxen titta på det."
+  },
+  "timers": {
+    "title": "Timrar",
+    "quickTimer": "Snabbtimer",
+    "quickName": {
+      "one": "{minutes}-minutstimer",
+      "other": "{minutes}-minuterstimer"
+    },
+    "start": "Starta",
+    "sound": "Ljud",
+    "routines": "Rutiner",
+    "newRoutine": "Ny rutin",
+    "editRoutine": "Redigera rutin",
+    "emptyTitle": "Inga rutiner än",
+    "emptyHint": "En rutin är en timer i flera steg, som en morgonrutin: klä på dig, borsta tänderna, bädda sängen. Gör en och starta den på väggen.",
+    "stepCount": "Steg {current} av {total}",
+    "pause": "Pausa",
+    "resume": "Fortsätt",
+    "skip": "Hoppa över",
+    "stop": "Stoppa",
+    "addMinute": "+1 min",
+    "done": "Klart!",
+    "deleteRoutine": "Radera",
+    "routineName": "Namn",
+    "routineNamePlaceholder": "Morgonrutin",
+    "routineIcon": "Ikon",
+    "viewLabel": "Timerns utseende",
+    "viewRing": "Glödande ring",
+    "viewFace": "Urtavla",
+    "viewCascade": "Färgfall",
+    "viewPath": "Stjärnstig",
+    "steps": "Steg",
+    "stepIcon": "Stegets ikon",
+    "stepNamePlaceholder": "Vad som ska göras",
+    "stepMinutes": "Minuter",
+    "waitForTap": "Vänta på ett tryck på Klart",
+    "moveUp": "Flytta upp",
+    "moveDown": "Flytta ned",
+    "removeStep": "Ta bort steg",
+    "addStep": "Lägg till steg",
+    "minutesShort": "{minutes} min",
+    "onAllDisplays": "På alla väggar",
+    "onDisplay": "På {name}",
+    "showOn": "Skicka till",
+    "allDisplays": "Alla väggar",
+    "showOnNext": "Nästa timer visas på",
+    "onDisplays": "På {count} väggar",
+    "minUnit": "min",
+    "secUnit": "sek",
+    "stepSeconds": "Sekunder",
+    "quickNameSeconds": {
+      "one": "{seconds}-sekundstimer",
+      "other": "{seconds}-sekunderstimer"
+    },
+    "quickNameClock": "Timer på {time}",
+    "secondsShort": "{seconds} sek",
+    "showingOn": "Visas på {names}",
+    "showingOnDisplay": "Visas på väggen",
+    "waitingForDisplay": "Väntar på att en vägg ska ta emot den…",
+    "notShowing": "Ingen vägg visar den här än. Kontrollera att väggen är på.",
+    "whyNoSave": {
+      "name": "Ge rutinen ett namn för att kunna spara.",
+      "stepName": "Ge varje steg ett namn för att kunna spara.",
+      "stepLength": "Varje steg behöver vara minst {seconds} sekunder långt."
+    },
+    "quickTooShort": "En timer behöver vara minst {seconds} sekunder lång.",
+    "stepLimit": "En rutin kan ha högst {count} steg.",
+    "deleteConfirm": {
+      "description": "Rutinen och dess steg försvinner för gott. Det går inte att ångra."
+    }
+  },
+  "lists": {
+    "title": "Listor",
+    "chipsLabel": "Dina listor",
+    "settingsButton": "Listinställningar",
+    "onWall": "På väggen",
+    "onlyOnPhones": "Bara på mobiler",
+    "summary": {
+      "progress": "{done} av {total} klara",
+      "empty": "Inget än"
+    },
+    "doneGroup": "Klara ({count})",
+    "due": {
+      "today": "I dag",
+      "tomorrow": "I morgon",
+      "overdue": "Försenad"
+    },
+    "item": {
+      "edit": "Redigera {text}",
+      "move": "Flytta {text}"
+    },
+    "addBar": {
+      "placeholder": "Lägg till på {list}",
+      "submit": "Lägg till"
+    },
+    "empty": {
+      "title": "Inget på den här listan än",
+      "body": "Skriv det första här nedanför. Allt du lägger till dyker upp på väggen några sekunder senare.",
+      "bodyNotOnWall": "Den här listan är inte på väggen än. Vill du visa den där väljer du den för ett att göra-kort från en dator."
+    },
+    "allDone": {
+      "title": "Allt klart",
+      "daily": "Börjar om varje dag",
+      "weekly": "Börjar om varje {day}"
+    },
+    "firstList": {
+      "title": "Gör din första lista",
+      "placeholder": "Ge din första lista ett namn",
+      "body": "Matvaror, en packlista, saker att göra före skolan. När listan finns öppnar du Home Screens på en dator för att välja den till att göra-listan på väggen."
+    },
+    "newList": {
+      "title": "Ny lista",
+      "placeholder": "Listans namn",
+      "submit": "Skapa lista"
+    },
+    "colourSwatch": "Färg {number}",
+    "itemSheet": {
+      "title": "Redigera sak",
+      "textLabel": "Sak",
+      "dueLabel": "Klar senast",
+      "dueNone": "Ingen dag",
+      "duePick": "Välj en dag",
+      "dayLabel": "Dag",
+      "whoLabel": "Vem",
+      "whoAdd": "Lägg till någon",
+      "save": "Spara",
+      "delete": "Radera sak"
+    },
+    "listSheet": {
+      "nameLabel": "Listans namn",
+      "colourLabel": "Färg",
+      "repeatLabel": "Börja om",
+      "repeatNever": "Aldrig",
+      "repeatDaily": "Varje dag",
+      "repeatWeekly": "Varje vecka",
+      "repeatDayLabel": "Vilken dag",
+      "repeatHelp": "Tar bort alla bockar enligt ett schema. Bra för en packlista eller en lista inför skolan. Låt det vara av för matvaror.",
+      "tidyLabel": "Städa upp",
+      "uncheckAll": "Ta bort alla bockar",
+      "removeDone": "Ta bort klara saker",
+      "save": "Spara",
+      "delete": "Radera lista",
+      "confirmDelete": {
+        "description": "Allt på listan försvinner med den. Det går inte att ångra."
+      }
+    },
+    "share": {
+      "button": "Dela",
+      "nothingOpen": "Allt klart!"
+    },
+    "loadError": "Det gick inte att läsa in dina listor. Kontrollera att Home Screens är igång och försök igen."
+  },
+  "formOverlay": {
+    "discard": {
+      "title": "Släng ändringarna?",
+      "description": "Dina ändringar har inte sparats.",
+      "confirmLabel": "Släng",
+      "keepEditing": "Fortsätt redigera"
+    }
+  },
+  "feedback": {
+    "alertSent": "Notisen skickades till {name}",
+    "alertSentAll": "Notisen skickades till alla väggar",
+    "alertsCleared": "Notiserna rensades på {name}",
+    "alertsClearedAll": "Notiserna rensades på alla väggar",
+    "noConfirm": "{name} svarade inte. Den kan vara avstängd eller offline.",
+    "profileSwitched": "{name} bytte till {profile}",
+    "profileCleared": "{name} visar alla skärmar",
+    "profileAfterSchedule": "{name} byter till {profile} när {scheduled} är slut",
+    "profileClearedAfterSchedule": "{name} visar alla skärmar när {scheduled} är slut",
+    "profileKeptAfterSchedule": "{name} fortsätter att visa {profile} när schemat är slut",
+    "profileFailed": "Det gick inte att byta profil på {name}",
+    "hubBack": "Home Screens är tillbaka",
+    "alertSentUnnamed": "Notisen skickades till väggen",
+    "alertsClearedUnnamed": "Notiserna rensades på väggen"
+  },
+  "tabNotSetUp": {
+    "chores": {
+      "title": "Inget syssloschema än",
+      "body": "Sysslorna dyker upp här när ett syssloschema finns på en av dina skärmar."
+    },
+    "meals": {
+      "title": "Ingen matsedel än",
+      "body": "Måltiderna dyker upp här när en matsedel finns på en av dina skärmar."
+    },
+    "photos": {
+      "title": "Inget bildspel än",
+      "body": "Foton dyker upp här när ett bildspel finns på en av dina skärmar."
+    },
+    "howTo": "Det gör du från en dator: öppna {url} och lägg till det på en skärm.",
+    "notes": {
+      "title": "Ingen anslagstavla än",
+      "body": "Lapparna dyker upp här när en anslagstavla finns på en av dina skärmar."
+    },
+    "dayNotes": {
+      "title": "Ingen kalender visar daganteckningar än",
+      "body": "Daganteckningar visas i en kalender. Lägg en kalender på en av dina skärmar, eller slå på Daganteckningar i kalenderns inställningar."
+    }
+  },
+  "choreSettings": {
+    "title": "Inställningar för sysslor",
+    "grabbingHeading": "Att ta bonussysslor",
+    "letGoHint": "En vuxen kan alltid släppa en syssla som någon har tagit: tryck på ••• bredvid sysslan på fliken I dag.",
+    "changeAriaLabel": "Ändra hur bonussysslor tas"
+  },
+  "atHome": {
+    "pill": "Hemma är det {day}, {time}"
+  },
+  "notes": {
+    "title": "Lappar",
+    "pages": {
+      "board": "Tavlan",
+      "calendar": "Kalender"
+    },
+    "boardToCalendar": "Något som gäller en viss dag? Lägg det i kalendern.",
+    "onWall": {
+      "zero": "Inget på väggen",
+      "one": "{count} på väggen",
+      "other": "{count} på väggen"
+    },
+    "writeNote": "Skriv en lapp",
+    "post": "Sätt upp på väggen",
+    "newNote": "Ny lapp",
+    "editNote": "Redigera lapp",
+    "noteLabel": "Lapp",
+    "counter": "{used} / {max}",
+    "fromLabel": "Från",
+    "someone": "Någon",
+    "lifeLabel": "Hur länge",
+    "life": {
+      "12h": "12 timmar",
+      "1d": "1 dag",
+      "3d": "3 dagar",
+      "7d": "1 vecka",
+      "keep": "Tills vidare"
+    },
+    "lifeHelp": "Räknas från när lappen sattes upp. Välj igen för att börja om från nu.",
+    "pin": "Fäst överst",
+    "pinned": "Fäst",
+    "important": "Viktigt",
+    "save": "Spara",
+    "takeDown": "Ta ner den nu",
+    "gone": "Borta ({count})",
+    "goneIn": "Borta om {time}",
+    "postAgain": "Sätt upp igen",
+    "delete": "Radera",
+    "deleteConfirm": "Radera den här lappen för gott?",
+    "keeps": "Sitter kvar",
+    "timeLeft": {
+      "minute": {
+        "one": "{count} min kvar",
+        "other": "{count} min kvar"
+      },
+      "hour": {
+        "one": "{count} tim kvar",
+        "other": "{count} tim kvar"
+      },
+      "day": {
+        "one": "{count} dag kvar",
+        "other": "{count} dagar kvar"
+      }
+    },
+    "justNow": "Nyss",
+    "empty": {
+      "title": "Inget på tavlan än",
+      "body": "Skriv en lapp här nedanför så dyker den upp på väggen några sekunder senare. Lappar tas ner av sig själva efter den tid du väljer."
+    },
+    "loadError": "Det gick inte att läsa in lapparna. Kontrollera att Home Screens är igång och försök igen.",
+    "editAria": "Redigera lapp från {name}",
+    "dayNotes": {
+      "sub": "Daganteckningar hamnar i kalendrarna på väggen",
+      "nextDays": "Kommande 7 dagar",
+      "addForDay": "Lägg till en anteckning för den här dagen",
+      "addAnother": "Lägg till en anteckning till",
+      "addAria": "Lägg till en anteckning för {day}",
+      "editAria": "Ändra anteckningen för {day}",
+      "sheetHint": "Hamnar på den här dagen i kalendrarna på väggen.",
+      "placeholder": "Skolfoto, lovdag…",
+      "put": "Lägg i kalendern",
+      "remove": "Ta bort",
+      "loadError": "Det gick inte att läsa in daganteckningarna. Kontrollera att Home Screens är igång och försök igen.",
+      "saved": "Sparat för {day}. Det visas på väggen när den dagen syns i en kalender.",
+      "removed": "Anteckningen är borttagen",
+      "undo": "Ångra",
+      "atLimit": "Längre än så kan en daganteckning inte vara."
+    },
+    "drawing": "Teckning",
+    "drawingHelp": "Ritad på väggen. Du kan ändra vem den är från och hur länge den sitter kvar."
+  },
+  "mealSheet": {
+    "ariaLabel": "{slot}, {date}",
+    "savesToMealie": "Sparas i Mealie",
+    "mainDish": "Huvudrätt",
+    "change": "Ändra",
+    "changeAriaLabel": "Ändra {meal}",
+    "chooseMain": "Välj en huvudrätt",
+    "withThisMeal": "Till den här måltiden",
+    "swapAriaLabel": "Ändra {meal} ({kind})",
+    "moveUp": "Flytta upp {meal}",
+    "moveDown": "Flytta ned {meal}",
+    "remove": "Ta bort {meal}",
+    "add": {
+      "side": "Lägg till ett tillbehör",
+      "dessert": "Lägg till en efterrätt",
+      "drink": "Lägg till en dryck",
+      "main": "Lägg till en huvudrätt till"
+    },
+    "servingTime": "Serveringstid",
+    "usualTime": "Vanligtvis {time}",
+    "timeThisMeal": "Bara för den här måltiden",
+    "timePick": "Välj en tid för den här måltiden",
+    "timeKeptHere": "Home Screens håller reda på den här tiden. Mealie har ingen sådan, så den visas inte där.",
+    "clear": {
+      "breakfast": "Rensa den här frukosten",
+      "lunch": "Rensa den här lunchen",
+      "snack": "Rensa det här mellanmålet",
+      "dinner": "Rensa den här middagen"
+    },
+    "clearConfirm": {
+      "title": {
+        "breakfast": "Rensa frukosten på {day}?",
+        "lunch": "Rensa lunchen på {day}?",
+        "snack": "Rensa mellanmålet på {day}?",
+        "dinner": "Rensa middagen på {day}?"
+      },
+      "confirm": {
+        "breakfast": "Rensa frukost",
+        "lunch": "Rensa lunch",
+        "snack": "Rensa mellanmål",
+        "dinner": "Rensa middag"
+      },
+      "description": {
+        "one": "Det här tar bort {dish} från matsedeln, tillsammans med rätten som serveras till.",
+        "other": "Det här tar bort {dish} från matsedeln, tillsammans med de {count} rätterna som serveras till."
+      },
+      "descriptionMealie": {
+        "one": "Det här tar bort {dish} från matsedeln, även i Mealie, tillsammans med rätten som serveras till.",
+        "other": "Det här tar bort {dish} från matsedeln, även i Mealie, tillsammans med de {count} rätterna som serveras till."
+      }
+    },
+    "timeAndOrderKeptHere": "Home Screens håller reda på den här tiden och rätternas ordning. Mealie har ingen plats för någondera, så de visas inte där.",
+    "shop": {
+      "add": "Lägg till ingredienserna på {list}",
+      "added": "Ingredienserna står nu på {list}.",
+      "onList": "Ingredienserna står på {list}.",
+      "addAgain": "Lägg till igen"
+    }
+  },
+  "mealPicker": {
+    "swap": {
+      "side": "Ändra tillbehöret",
+      "dessert": "Ändra efterrätten",
+      "drink": "Ändra drycken",
+      "main": "Ändra den andra huvudrätten"
+    },
+    "savedAs": {
+      "side": "Tillbehör",
+      "dessert": "Efterrätter",
+      "drink": "Drycker",
+      "main": "Huvudrätter"
+    },
+    "everythingElse": "Allt annat",
+    "typePlaceholder": {
+      "side": "Sök ett tillbehör eller skriv in ett",
+      "dessert": "Sök en efterrätt eller skriv in en",
+      "drink": "Sök en dryck eller skriv in en",
+      "main": "Sök en måltid eller skriv in en"
+    },
+    "typeInstead": "Skriv ”{query}” i stället",
+    "typeInsteadNote": "Hamnar på matsedeln som du skrev det, utan att sparas bland dina måltider.",
+    "noneTitle": "Inga måltider matchar ”{query}”",
+    "noneDescription": "Kontrollera stavningen, eller skriv in det här nedanför."
+  },
+  "mealie": {
+    "pill": {
+      "updated": "· Uppdaterades senast {time}"
+    },
+    "notConnected": {
+      "description": "Matsedeln är inställd på att komma från Mealie, men adressen eller token till Mealie är inte sparad. Lägg till dem på datorn i {place}, eller ställ tillbaka matsedeln till Home Screens i måltidsinställningarna."
+    },
+    "tokenRefused": {
+      "description": "Mealie godkänner inte längre den token som är sparad. Den kan ha raderats i Mealie. Skapa en ny där och spara den på datorn i {place}."
+    },
+    "setup": {
+      "description": "Kontrollera adressen till Mealie på datorn i {place}. Om den stämmer kan Mealie behöva uppdateras."
+    },
+    "connection": {
+      "description": "Kontrollera att mobilen är ansluten och försök sedan igen."
+    },
+    "paused": {
+      "tokenDescription": "Skapa en ny token i Mealie och spara den på datorn i {place}. Fram till dess är planeringen pausad.",
+      "tokenDescriptionWithTime": "Skapa en ny token i Mealie och spara den på datorn i {place}. Fram till dess är planeringen pausad. Det här är matsedeln från {time}.",
+      "setupDescription": "Kontrollera adressen till Mealie på datorn i {place}. Om den stämmer kan Mealie behöva uppdateras. Fram till dess är planeringen pausad.",
+      "setupDescriptionWithTime": "Kontrollera adressen till Mealie på datorn i {place}. Om den stämmer kan Mealie behöva uppdateras. Fram till dess är planeringen pausad. Det här är matsedeln från {time}."
+    },
+    "saveFailed": {
+      "token": "Mealie släpper inte in Home Screens, så det sparades inte.",
+      "setup": "Home Screens kan inte använda det här Mealie, så det sparades inte.",
+      "notConnected": "Mealie är inte anslutet, så det sparades inte.",
+      "unreachable": "Mealie svarar inte, så det sparades inte. Försök igen om en stund."
+    },
+    "search": {
+      "placeholderCount": {
+        "one": "Sök bland 1 recept i Mealie",
+        "other": "Sök bland {count} recept i Mealie"
+      },
+      "ariaLabel": "Sök bland recepten i Mealie",
+      "clear": "Rensa sökningen",
+      "recipeCount": {
+        "one": "1 recept",
+        "other": "{count} recept"
+      },
+      "favoritesCount": {
+        "one": "1 favorit",
+        "other": "{count} favoriter, A till Ö"
+      },
+      "recentHeading": "Senast lagat först",
+      "noneTitle": "Inga recept som heter ”{query}” i Mealie",
+      "noFavoritesTitle": "Inga favoriter än",
+      "noFavoritesDescription": "Tryck på hjärtat på ett recept i Mealie så dyker det upp här.",
+      "noRecentTitle": "Inget lagat än",
+      "noRecentDescription": "Recept som du markerar som lagade i Mealie dyker upp här, med det senaste först.",
+      "errorDescription": "Mealie svarade inte. Kontrollera att det är igång och försök sedan igen.",
+      "typeInstead": "Skriv ”{query}” i stället",
+      "noneInCategoryTitle": "Inga recept i {category} än",
+      "noneInCategoryDescription": "Sök efter ett recept på namn, eller välj Favoriter."
+    },
+    "library": {
+      "info": "Recepten finns i Mealie. Tryck på ett för att öppna det där, eller på skärmknappen för att visa det på väggen.",
+      "placeholder": "Sök recept…",
+      "placeholderCount": {
+        "one": "Sök bland 1 recept…",
+        "other": "Sök bland {count} recept…"
+      },
+      "noneDescription": "Kontrollera stavningen, eller prova ett kortare ord.",
+      "moreFailed": "Det gick inte att hämta fler recept.",
+      "emptyTitle": "Inga recept i Mealie än",
+      "emptyDescription": "Recept som du lägger till i Mealie dyker upp här.",
+      "openRecipeAriaLabel": "Öppna {meal} i Mealie",
+      "noFavoritesDescription": "Tryck på hjärtat på vilket recept som helst så dyker det upp här."
+    },
+    "grocery": {
+      "lists": "Inköpslistor",
+      "listLeft": {
+        "one": "{list}, 1 sak att köpa",
+        "other": "{list}, {count} saker att köpa"
+      },
+      "hint": "Din lista i Mealie. Det du bockar av här bockas av i Mealie också.",
+      "connectionDescription": "Kontrollera att mobilen är ansluten och försök sedan igen."
+    },
+    "suggest": {
+      "failed": "Mealie kunde inte föreslå måltider just nu. Försök igen om en stund.",
+      "confirmTitle": {
+        "one": "Fyll den tomma middagen?",
+        "other": "Fyll de tomma middagarna?"
+      },
+      "confirmDescription": {
+        "one": "Home Screens väljer en middag bland dina recept i Mealie till den tomma kvällen den här veckan och sparar den i Mealie. En kväll som har en regel för matsedeln i Mealie följer regeln.",
+        "other": "Home Screens väljer middagar bland dina recept i Mealie till de {count} tomma kvällarna den här veckan och sparar dem i Mealie. Kvällar som har en regel för matsedeln i Mealie följer regeln."
+      },
+      "confirmDescriptionDates": {
+        "one": "Home Screens väljer en middag bland dina recept i Mealie till den tomma kvällen {range} och sparar den i Mealie. En kväll som har en regel för matsedeln i Mealie följer regeln.",
+        "other": "Home Screens väljer middagar bland dina recept i Mealie till de {count} tomma kvällarna {range} och sparar dem i Mealie. Kvällar som har en regel för matsedeln i Mealie följer regeln."
+      },
+      "confirmLabel": "Fyll middagar"
+    },
+    "weekShop": {
+      "rowTitle": "Veckans måltider",
+      "rowSome": {
+        "one": "1 planerat recept står inte på den här listan än",
+        "other": "{count} planerade recept står inte på den här listan än"
+      },
+      "rowAll": "Alla planerade recept står på den här listan",
+      "rowAdd": "Lägg till det de behöver",
+      "rowLook": "Titta igen",
+      "sheetTitle": "Lägg till veckans måltider",
+      "intro": "Allt som de här recepten behöver hamnar på {list}. Finns en rad redan där fyller Mealie på den.",
+      "already": "Står redan på {list}",
+      "nothingToAdd": "Inget att lägga till",
+      "typed": {
+        "one": "{meals} skrevs in, så Mealie har inget recept för det. Lägg till det som behövs i rutan på listan.",
+        "other": "{meals} skrevs in, så Mealie har inga recept för dem. Lägg till det som behövs i rutan på listan."
+      },
+      "add": {
+        "one": "Lägg till 1 måltid på {list}",
+        "other": "Lägg till {count} måltider på {list}"
+      },
+      "addNone": "Bocka för en måltid att lägga till",
+      "timesFor": "Hur många gånger {meal} ska lagas",
+      "fewer": "En gång mindre: {meal}",
+      "more": "En gång till: {meal}"
+    }
+  },
+  "calendarTab": {
+    "title": "Kalender",
+    "sub": "Vad som händer varje dag, och anteckningar till väggen",
+    "addEvent": "Lägg till händelse",
+    "addNote": "Lägg till anteckning",
+    "addEventAria": "Lägg till en händelse {day}",
+    "allDay": "Heldag",
+    "repeats": "Upprepas",
+    "changeAria": "Ändra {title}",
+    "peekAria": "Öppna {title}",
+    "hide": {
+      "button": "Dölj den här händelsen",
+      "short": "Dölj",
+      "explain": "Den finns kvar i kalendern {calendar}. Home Screens slutar bara visa den, både på väggen och här.",
+      "explainPlain": "Den finns kvar i sin egen kalender. Home Screens slutar bara visa den, både på väggen och här.",
+      "askTitle": "Dölj {title}?",
+      "askBody": "Den här händelsen upprepas. Du kan ta fram den igen när du vill under Dolda händelser.",
+      "done": "{title} visas inte längre.",
+      "row": {
+        "one": "1 händelse är dold.",
+        "other": "{count} händelser är dolda."
+      },
+      "see": "Visa dem"
+    },
+    "hidden": {
+      "title": "Dolda händelser",
+      "intro": "Händelser som din familj har valt att inte visa. De finns kvar i sina egna kalendrar.",
+      "oneDay": "En dag",
+      "showAgain": "Visa igen",
+      "showAgainAria": "Visa {title} igen",
+      "shown": "{title} visas igen.",
+      "passes": "En dold dag försvinner från den här listan av sig själv några veckor efter att den har passerat."
+    },
+    "googleCalendar": "Google Calendar",
+    "appleCalendar": "Apple Kalender",
+    "unreachable": "Det gick inte att nå Home Screens, så inget har ändrats än. Allt du skrev finns kvar här.",
+    "loadError": "Det gick inte att läsa in händelserna, så vissa dagar kan se tomma ut. Försök igen om en minut.",
+    "added": "Tillagt i {calendar}. Det visas på väggen om några sekunder.",
+    "changed": "Ändrat. Väggen visar det om några sekunder.",
+    "removed": "Borttaget från {calendar}.",
+    "offTitle": "Att lägga till händelser är avstängt",
+    "offBody": "Det går att slå på i {place}. Daganteckningar fungerar som vanligt.",
+    "signInTitle": "Ett steg återstår för att lägga till händelser",
+    "signInBody": "För att lägga till händelser behövs en inloggning till hos Google. Den finns i {place}.",
+    "pickTitle": "Ingen kalender är vald för nya händelser",
+    "pickBody": "Välj i {place} vilka kalendrar nya händelser kan läggas i. Daganteckningar fungerar som vanligt.",
+    "unreachableTitle": "Google Calendar svarar inte",
+    "unreachableBody": "Det går att lägga till händelser igen när det svarar. Daganteckningar fungerar som vanligt.",
+    "justThisDay": "Bara den här dagen",
+    "everyTime": "Alla gånger",
+    "keepIt": "Behåll den",
+    "backToForm": "Tillbaka till formuläret",
+    "saveAsk": {
+      "title": "Ändra {title}"
+    },
+    "removeAsk": {
+      "body": "Den tas bort från kalendern {calendar} för alla: här, på väggen och i {app}."
+    },
+    "form": {
+      "newTitle": "Ny händelse",
+      "changeTitle": "Ändra händelse",
+      "what": "Vad är det?",
+      "whatPlaceholder": "Fotbollsträning, tandläkaren…",
+      "day": "Dag",
+      "firstDay": "Första dagen",
+      "lastDay": "Sista dagen",
+      "allDay": "Heldag",
+      "allDayLocked": "Den pågår i mer än en dag, så den förblir en heldagshändelse.",
+      "starts": "Börjar",
+      "ends": "Slutar",
+      "endsOn": "Slutar {day} {time} · {length}",
+      "hours": {
+        "one": "{count} timme",
+        "other": "{count} timmar"
+      },
+      "minutes": "{count} min",
+      "hoursMinutes": "{hours} tim {minutes} min",
+      "repeats": "Upprepas",
+      "stops": "Upphör",
+      "stopsNever": "Aldrig",
+      "stopsOnDate": "Ett visst datum",
+      "done": "Klar",
+      "calendar": "Kalender",
+      "staysOnGoogle": "En händelse stannar i sin kalender. Vill du flytta den ändrar du den i Google Calendar.",
+      "staysOnICloud": "En händelse stannar i sin kalender. Vill du flytta den ändrar du den i Apple Kalender.",
+      "place": "Plats",
+      "placeOptional": "(om du vill)",
+      "placePlaceholder": "Lägg till en plats",
+      "add": "Lägg till i kalendern",
+      "remove": "Ta bort",
+      "fromWall": "Påbörjad på väggen {wall} för {day}.",
+      "changedElsewhere": "Någon ändrade den här händelsen alldeles nyss, så det här är den senaste versionen. Gör din ändring igen och spara sedan.",
+      "repeatsNote": "{title} upprepas. När du sparar väljer du den här dagen eller alla gånger.",
+      "noCalendars": "Ingen kalender tar emot nya händelser än. Välj några i {place}."
+    },
+    "troubleSignInTitle": "Google Calendar behöver en ny inloggning",
+    "troubleSignInBody": "Händelserna därifrån har slutat uppdateras här och på väggen. Logga in igen i {place} på en dator. Daganteckningar fungerar som vanligt.",
+    "troubleOneTitle": "{name} uppdateras inte",
+    "troubleSomeTitle": "Vissa kalendrar uppdateras inte",
+    "troubleFailingBody": "Vissa händelser kan saknas här och på väggen. Home Screens fortsätter att försöka."
+  },
+  "wallWaiting": {
+    "title": {
+      "one": "En vägg väntar på att släppas in.",
+      "other": "{count} väggar väntar på att släppas in."
+    },
+    "openEditor": "Öppna redigeraren för att släppa in dem"
+  },
+  "grownUpCode": {
+    "setTitle": "Välj en vuxenkod",
+    "changeTitle": "Ändra vuxenkoden",
+    "explain": "Fyra siffror som väggen frågar efter innan biljetter används, så att ett barn inte kan använda dem på egen hand. Vad mer koden skyddar går att välja på en dator.",
+    "codeLabel": "Fyra siffror",
+    "againLabel": "Samma en gång till",
+    "save": "Spara kod",
+    "problem": {
+      "format": "Använd fyra siffror.",
+      "mismatch": "Koderna stämmer inte överens."
+    },
+    "saved": "Vuxenkoden är sparad",
+    "nudge": "Barn kan använda biljetter på väggen utan att fråga. En vuxenkod sätter stopp för det.",
+    "dismiss": "Visa inte det här igen"
+  },
+  "savedNotes": {
+    "scrapbook": {
+      "title": "Våra lappar",
+      "fileName": "Våra lappar",
+      "hint": "Öppna den här sidan i vilken webbläsare som helst. Vill du skriva ut den använder du Skriv ut i webbläsaren.",
+      "count": {
+        "one": "{count} lapp",
+        "other": "{count} lappar"
+      },
+      "missing": {
+        "one": "{count} teckning gick inte att hitta och kom inte med.",
+        "other": "{count} teckningar gick inte att hitta och kom inte med."
+      }
+    }
+  }
+}

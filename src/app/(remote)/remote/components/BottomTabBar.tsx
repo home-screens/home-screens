@@ -13,7 +13,7 @@ interface BottomTabBarProps {
 const TAB_ROOM_PX = 8;
 /**
  * The average letter of the tab type (Inter semibold, tight tracking) is this
- * wide, in ems: measured at 0.47 to 0.52 across the seven languages' words,
+ * wide, in ems: measured at 0.47 to 0.52 across the first seven languages' words,
  * and the widest is used so no language comes out too big to fit.
  */
 const LETTER_EM = 0.53;

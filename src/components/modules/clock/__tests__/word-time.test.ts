@@ -3,6 +3,7 @@ import { timeToWords, timeToFuzzy } from '../word-time';
 import type { Dictionary, TranslateFn } from '@/i18n/types';
 import enUSModules from '@/translations/en-US/modules.json';
 import deDEModules from '@/translations/de-DE/modules.json';
+import itITModules from '@/translations/it-IT/modules.json';
 import { lookupKey } from '@/i18n/fallback';
 
 // Build a real translator that walks the en-US `modules.json` dictionary:
@@ -246,5 +247,20 @@ describe('timeToWords (de-DE)', () => {
     // therefore reads "eins" here, NOT "ein". This is the convention
     // documented in word-time.ts.
     expect(timeToWords(tDe, 8, 1)).toBe('Es ist acht Uhr eins');
+  });
+});
+
+describe('timeToWords, Italian tens that lose a letter', () => {
+  const tIt: TranslateFn = (key, vars) => lookupKey(itITModules as unknown as Dictionary, key, vars, 'it-IT') ?? key;
+
+  it.each([
+    [21, 'ventuno'],
+    [28, 'ventotto'],
+    [38, 'trentotto'],
+    [51, 'cinquantuno'],
+    [23, 'ventitré'],
+    [45, 'quarantacinque'],
+  ])('writes minute %i as %s', (minute, word) => {
+    expect(timeToWords(tIt, 3, minute)).toContain(word);
   });
 });

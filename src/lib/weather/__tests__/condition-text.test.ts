@@ -50,6 +50,20 @@ describe('sourceLanguage', () => {
     expect(sourceLanguage('pirateweather', 'de-DE')).toBe('de');
   });
 
+  it.each([
+    ['it-IT', 'it', 'it', 'it'],
+    ['sv-SE', 'sv', 'sv', 'sv'],
+    ['pl-PL', 'pl', 'pl', 'pl'],
+    // Norwegian is "no" where a source has it, and WeatherAPI does not.
+    ['nb-NO', 'no', undefined, 'no'],
+    ['no', 'no', undefined, 'no'],
+    ['nn-NO', 'no', undefined, 'no'],
+  ])('asks for %s as each source spells it', (locale, openWeatherMap, weatherApi, pirateWeather) => {
+    expect(sourceLanguage('openweathermap', locale)).toBe(openWeatherMap);
+    expect(sourceLanguage('weatherapi', locale)).toBe(weatherApi);
+    expect(sourceLanguage('pirateweather', locale)).toBe(pirateWeather);
+  });
+
   it('leaves the request alone for English, an unknown language and a source that takes none', () => {
     expect(sourceLanguage('openweathermap', 'en-US')).toBeUndefined();
     expect(sourceLanguage('openweathermap', undefined)).toBeUndefined();

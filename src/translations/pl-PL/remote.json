@@ -1,0 +1,1823 @@
+{
+  "loadFailed": {
+    "retry": "Spróbuj ponownie"
+  },
+  "refusals": {
+    "dayNotes": {
+      "textRequired": "Wpisz kilka słów do notatki na dzień.",
+      "textTooLong": "Limit znaków: {max}.",
+      "badDate": "Takiego dnia nie ma w kalendarzu.",
+      "dayOver": "Ten dzień już minął. Wybierz dzisiejszy albo późniejszy.",
+      "dayTooFar": "Ten dzień jest za daleko. Wybierz dzień w ciągu roku.",
+      "duplicate": "Taka notatka już tam jest.",
+      "dayFull": "Maksymalna liczba notatek na jeden dzień: {max}. Najpierw zmień albo usuń jedną.",
+      "tooMany": "Jest za dużo notatek na dni. Najpierw usuń kilka.",
+      "noteGone": "Tej notatki już tam nie ma."
+    },
+    "timers": {
+      "notRunning": "Żaden minutnik nie działa.",
+      "routineGone": "Tej rutyny już nie ma. Wybierz inną.",
+      "badRequest": "To nie zadziałało. Odśwież stronę i spróbuj ponownie.",
+      "invalid": "Tej rutyny nie da się zapisać w tej postaci. Sprawdź jej nazwę i kroki.",
+      "reload": "Odśwież stronę i spróbuj ponownie.",
+      "revision": "Ktoś inny zmienił rutyny. Twoja ostatnia zmiana nie została zapisana. Spróbuj jeszcze raz."
+    }
+  },
+  "tabs": {
+    "control": "Sterowanie",
+    "chores": "Obowiązki",
+    "lists": "Listy",
+    "calendar": "Kalendarz",
+    "meals": "Posiłki",
+    "photos": "Zdjęcia",
+    "timers": "Minutniki",
+    "notes": "Notatki"
+  },
+  "statusBar": {
+    "title": "Pilot",
+    "settingsAriaLabel": "Ustawienia",
+    "hubConnected": "Połączono z Home Screens",
+    "hubDisconnected": "Brak połączenia z Home Screens"
+  },
+  "connectionBanner": {
+    "unreachable": "Brak połączenia z Home Screens. Sprawdź, czy ten telefon jest w domowej sieci Wi-Fi i czy Home Screens działa.",
+    "restarting": "Home Screens uruchamia się ponownie. Ponowne połączenie za około 20 sekund…",
+    "rebooting": "Home Screens uruchamia się ponownie. Ponowne połączenie za około minutę…"
+  },
+  "backupReminder": {
+    "daysAgoSingular": "Ostatnia kopia zapasowa jest sprzed {n} dnia.",
+    "daysAgoPlural": "Ostatnia kopia zapasowa jest sprzed {n} dni.",
+    "backupButton": "Utwórz kopię zapasową teraz",
+    "dismissAriaLabel": "Odrzuć",
+    "autoFailed": "Automatyczna kopia zapasowa się nie udała. Otwórz Ustawienia na komputerze, żeby sprawdzić dlaczego.",
+    "autoNotSent": "Kopia zapasowa została zapisana, ale nie udało się wysłać jej do twojego folderu na kopie zapasowe. Otwórz Ustawienia na komputerze, żeby sprawdzić dlaczego."
+  },
+  "updateAvailable": {
+    "message": "Dostępna aktualizacja: v{version}",
+    "dismissAriaLabel": "Odrzuć",
+    "hint": "Zainstaluj ją w edytorze na komputerze, w sekcji Konserwacja > System i aktualizacje.",
+    "openEditor": "Otwórz edytor"
+  },
+  "displayHero": {
+    "stateActive": "Działa",
+    "stateDimmed": "Przyciemnienie",
+    "stateAsleep": "Śpi",
+    "stateOffline": "Offline",
+    "updatedTimeAgo": "Zaktualizowano {ago}",
+    "lastSeenTimeAgo": "Ostatni kontakt {ago}",
+    "screenIndex": "Ekran {current} z {total}",
+    "noScreens": "Nie ma jeszcze ekranów",
+    "waiting": "Oczekiwanie na ścianę…",
+    "unreachable": "Brak połączenia ze ścianą",
+    "notConnectedTitle": "Ta ściana jeszcze się nie połączyła",
+    "notConnectedHint": "Sprawdź, czy jest włączona, albo otwórz Home Screens na komputerze, żeby dokończyć jej konfigurację.",
+    "theDisplay": "Ściana",
+    "allHeading": "Każda ściana",
+    "rowNotConnected": "Jeszcze się nie połączyła",
+    "pickOneHint": "Wybierz jedną ścianę, żeby zmienić jej ekran lub profil.",
+    "controlsPaused": "Sterowanie jest wstrzymane do ponownego połączenia."
+  },
+  "screenControls": {
+    "prevAriaLabel": "Poprzedni ekran",
+    "nextAriaLabel": "Następny ekran"
+  },
+  "quickActions": {
+    "wakeDisplay": "Obudź ścianę",
+    "sleepDisplay": "Uśpij ścianę",
+    "wakeAll": "Obudź każdą ścianę",
+    "sleepAll": "Uśpij każdą ścianę",
+    "sendAlert": "Wyślij alert",
+    "waitingFor": "Oczekiwanie na: {name}…",
+    "waitingForAll": "Oczekiwanie na ściany…",
+    "waitingForUnnamed": "Oczekiwanie na ścianę…"
+  },
+  "brightnessCard": {
+    "label": "Jasność",
+    "valueAriaLabel": "Jasność {percent}%",
+    "unknownAriaLabel": "Jasność, jeszcze nieznana"
+  },
+  "profileSwitcher": {
+    "heading": "Profile",
+    "noProfile": "Wszystkie ekrany",
+    "scheduledNote": "Profil {profile} działa teraz według harmonogramu. To, co tu wybierzesz, zacznie się, gdy on się skończy."
+  },
+  "displayPicker": {
+    "targeting": "Gdzie wysłać",
+    "allLabel": "Każda ściana"
+  },
+  "mobileColorPicker": {
+    "colorLabel": "Kolor",
+    "customColorTitle": "Własny kolor"
+  },
+  "choresTab": {
+    "header": "Obowiązki",
+    "headerFor": "Obowiązki: {name}",
+    "switchHint": "{name} to nie ty? Dotknij swojego imienia, żeby zmienić.",
+    "subNav": {
+      "today": "Dzisiaj",
+      "manage": "Zarządzaj",
+      "rewards": "Nagrody"
+    },
+    "empty": {
+      "title": "Nie ma jeszcze obowiązków",
+      "description": "Przejdź do karty Zarządzaj, żeby dodać osoby z rodziny i obowiązki.",
+      "addChores": "Przejdź do karty Zarządzaj, żeby dodać obowiązki.",
+      "kidTitle": "Nie ma jeszcze obowiązków",
+      "kidDescription": "Poproś dorosłego o dodanie obowiązków z jego telefonu.",
+      "setUpButton": "Ustaw obowiązki"
+    },
+    "warningDismissAriaLabel": "Odrzuć ostrzeżenie",
+    "overspentOne": "{name} nie ma już tych żetonów, bo zostały wydane. Stan konta: {balance}. Najpierw trzeba odrobić 1 brakujący żeton, dopiero potem będzie następna nagroda.",
+    "overspentMany": "{name} nie ma już tych żetonów, bo zostały wydane. Stan konta: {balance}. Najpierw trzeba odrobić brakujące żetony ({owed}), dopiero potem będzie następna nagroda.",
+    "overspentSomeone": "Ktoś",
+    "memberAriaLabel": "{name}",
+    "memberAriaLabelAllDone": "{name} (wszystko zrobione)",
+    "history": {
+      "editingPrefix": "Odhaczasz obowiązki za dzień: ",
+      "editingNote": "Widać tu dzisiejszą listę obowiązków, więc niedawno dodane obowiązki mogą wyglądać na niezrobione.",
+      "lockedMessage": "Poproś dorosłego o dodanie obowiązków, które ci umknęły.",
+      "editingSuffix": ". Żetony i tak liczą się na dzisiaj."
+    },
+    "progress": {
+      "completion": "Zrobione: {done} z {total}",
+      "allDone": "Wszystko zrobione!"
+    },
+    "noChoresToday": "Dzisiaj nie ma obowiązków!",
+    "ticketCountSingular": "{n} żeton",
+    "ticketCountPlural": "Żetony: {n}",
+    "choreAriaLabelMarkComplete": "Oznacz jako zrobione: {chore}",
+    "choreAriaLabelCompleted": "Zrobione: {chore}",
+    "dayToggle": {
+      "ariaLabel": "Który dzień pokazać",
+      "yesterday": "Wczoraj",
+      "today": "Dzisiaj"
+    },
+    "notToday": {
+      "chip": "Nie dzisiaj",
+      "ariaLabel": "{chore}, nie dzisiaj"
+    },
+    "bonus": {
+      "sectionHint": "Dodatkowe żetony. Weź obowiązek tylko dla siebie albo zrób taki, który może zrobić każdy.",
+      "grab": "Biorę!",
+      "grabAriaLabel": "Weź obowiązek „{chore}”. {tickets}",
+      "letGo": "Oddaj",
+      "onIt": "Robi to: {name}",
+      "didIt": "Zrobione: {name}",
+      "youGrabbedIt": "Ten obowiązek jest twój. Odhacz go po zrobieniu.",
+      "youGotIt": "Udało się! +{n}",
+      "refused": {
+        "grabbed": "{name} ma już ten obowiązek.",
+        "taken": "Ten obowiązek jest już zrobiony ({name}).",
+        "limit": "{name} musi najpierw skończyć albo oddać swój drugi obowiązek dodatkowy.",
+        "notYours": "{name} nie może wziąć tego obowiązku dodatkowego.",
+        "notToday": "Tego obowiązku dodatkowego dzisiaj nie ma.",
+        "limitMany": "{name} musi najpierw skończyć albo oddać inny obowiązek dodatkowy."
+      },
+      "limitLine": "Najpierw skończ obowiązek, który już masz, albo odhacz ten, jeśli jest zrobiony.",
+      "youDidItOn": "Zrobione przez ciebie ({day})",
+      "youDidItOnDate": "Zrobione przez ciebie {day}",
+      "didItOn": "{name}: zrobione ({day})",
+      "didItOnDate": "{name}: zrobione {day}",
+      "limitLineMany": "Najpierw skończ jeden z obowiązków, które już masz, albo odhacz ten, jeśli jest zrobiony.",
+      "yours": "Twój",
+      "didItToday": "{name}: zrobione dzisiaj",
+      "youDidItToday": "Zrobione przez ciebie dzisiaj",
+      "youreOnIt": "Ty to robisz"
+    },
+    "dayMenu": {
+      "didIt": "Zrobione: {name}",
+      "notDone": "Jednak niezrobione: {name}",
+      "notTodayFor": "Nie dzisiaj: {name}",
+      "notTodayHint": "Bez żetonów, ale {name} nic na tym nie traci",
+      "notTodayEveryone": "Nie dzisiaj: wszyscy",
+      "notTodayEveryoneHint": "Wszyscy, którzy jeszcze tego nie zrobili",
+      "undoNotToday": "Jednak dzisiaj: {name}",
+      "letGoOf": "Oddaj obowiązek, który ma {name}",
+      "putBack": "Odłóż z powrotem",
+      "putBackHint": "Znów będzie do wzięcia",
+      "open": "Więcej opcji: {chore}",
+      "onTodayEveryone": "Jednak dzisiaj: wszyscy"
+    },
+    "putBackConfirm": {
+      "title": "Odłożyć z powrotem?",
+      "description": "Obowiązek „{chore}” znów będzie do wzięcia. Zdobyte już za niego żetony zostają."
+    },
+    "loadError": "Nie udało się wczytać twoich obowiązków. Sprawdź, czy Home Screens działa, i spróbuj ponownie.",
+    "goalLine": {
+      "moreToGoSingular": "Brakuje {n} żetonu",
+      "moreToGoPlural": "Brakuje żetonów: {n}",
+      "ready": "Wystarczy żetonów!",
+      "ariaLabel": "Cel: {name}. Otwórz Nagrody",
+      "label": "Cel: {name}"
+    },
+    "steps": {
+      "show": "Jak to zrobić: {chore}",
+      "hide": "Ukryj kroki: {chore}"
+    },
+    "dayComplete": {
+      "title": "Wszystko zrobione, {name}!",
+      "close": "Super!",
+      "summaryChores": {
+        "one": "Obowiązki: {done} z {count}",
+        "few": "Obowiązki: {done} z {count}",
+        "many": "Obowiązki: {done} z {count}",
+        "other": "Obowiązki: {done} z {count}"
+      },
+      "summaryTickets": {
+        "one": "dzisiaj zdobyto 1 żeton",
+        "few": "dzisiaj zdobyto {count} żetony",
+        "many": "dzisiaj zdobyto {count} żetonów",
+        "other": "dzisiaj zdobyto {count} żetonu"
+      }
+    }
+  },
+  "choreHistoryNav": {
+    "jumpToTodayAriaLabel": "Przejdź do dzisiaj",
+    "todayButton": "Wróć do dzisiaj",
+    "tileAriaLabel": "Zobacz {date}: {earned} z {total} dzieci ma zrobione wszystkie obowiązki",
+    "tileAriaLabelEmpty": "Zobacz {date}: brak obowiązków",
+    "earlierButton": "Wcześniej",
+    "captionToday": "Dzisiaj do tej pory: {earned} z {total} ma zrobione wszystkie obowiązki",
+    "captionPast": "{date}: {earned} z {total} ma zrobione wszystkie obowiązki",
+    "captionPastNone": "{date}: nic nie odhaczono"
+  },
+  "choresManage": {
+    "tabs": {
+      "chores": "Obowiązki",
+      "members": "Rodzina"
+    },
+    "chores": {
+      "editAriaLabel": "Edytuj: {name}",
+      "addButton": "Dodaj obowiązek"
+    },
+    "choreForm": {
+      "titleNew": "Nowy obowiązek",
+      "titleEdit": "Edytuj obowiązek",
+      "nameLabel": "Nazwa",
+      "namePlaceholder": "Nazwa obowiązku…",
+      "iconLabel": "Ikona",
+      "ticketsLabel": "Żetony",
+      "ticketsHint": "Ile żetonów dostaje dziecko za zrobienie tego obowiązku. Za żetony kupuje się nagrody.",
+      "frequencyLabel": "Częstotliwość",
+      "timeOfDayLabel": "Pora dnia",
+      "dateLabel": "Data",
+      "daysLabel": "Dni",
+      "daysEveryDay": "Codziennie",
+      "assignToLabel": "Przypisz do",
+      "weeklyScheduleLabel": "Harmonogram tygodniowy",
+      "rotationLabel": "Na zmianę",
+      "addSubmit": "Dodaj obowiązek",
+      "deleteButton": "Skasuj obowiązek",
+      "grabRulesNote": "Ile obowiązków może wziąć jedna osoba i kiedy wzięty obowiązek wraca do puli, ustawia się dla całego domu w sekcji Bonus na karcie Zarządzaj."
+    },
+    "starter": {
+      "cardTitle": "Zacznij od gotowych obowiązków",
+      "cardDescription": "Codzienne obowiązki ({count}), ułożone według pory dnia. Wybierz te, które robi się u was w domu, a wszystko zmienisz później.",
+      "cardButton": "Wybierz z listy",
+      "cardNoMembers": "Najpierw dodaj osoby ze swojego domu, a potem wybierz dla nich obowiązki.",
+      "cardNoMembersButton": "Dodaj osoby z rodziny",
+      "writeYourOwn": "Wpisz własny",
+      "link": "Dodaj z listy gotowych"
+    }
+  },
+  "mealsTab": {
+    "header": "Posiłki",
+    "loading": "Wczytywanie posiłków…",
+    "settingsButtonAriaLabel": "Otwórz ustawienia posiłków",
+    "settingsButtonTitle": "Ustawienia",
+    "weekLabel": {
+      "thisWeek": "Ten tydzień"
+    },
+    "subNav": {
+      "week": "Tydzień",
+      "plan": "Plan",
+      "library": "Biblioteka",
+      "grocery": "Zakupy"
+    },
+    "weekNav": {
+      "prevAriaLabel": "Poprzedni tydzień",
+      "nextAriaLabel": "Następny tydzień",
+      "todayButton": "Dzisiaj"
+    },
+    "confirm": {
+      "clearWeek": {
+        "title": "Wyczyścić plan?",
+        "description": "Wszystkie posiłki zaplanowane na ten tydzień zostaną usunięte.",
+        "descriptionMealie": "Wszystkie posiłki zaplanowane na ten tydzień zostaną usunięte, także w Mealie.",
+        "descriptionDates": "Wszystkie zaplanowane posiłki ({range}) zostaną usunięte.",
+        "descriptionMealieDates": "Wszystkie zaplanowane posiłki ({range}) zostaną usunięte, także w Mealie.",
+        "confirmLabel": "Wyczyść tydzień"
+      },
+      "deleteMeal": {
+        "description": "Zniknie też ze wszystkich miejsc w planie.",
+        "descriptionPlanned": "Jest w planie na te dni: {days}. Skasowanie zdejmie go też z planu.",
+        "moreDays": {
+          "one": "jeszcze {count} dzień",
+          "few": "jeszcze {count} dni",
+          "many": "jeszcze {count} dni",
+          "other": "jeszcze {count} dnia"
+        }
+      },
+      "suggestWeek": {
+        "title": "Zastąpić posiłki z tego tygodnia?",
+        "description": "Opcja „Zaproponuj” wybiera nowe posiłki na cały tydzień. Posiłki już zaplanowane na ten tydzień zostaną zastąpione.",
+        "titleDates": "Zastąpić posiłki ({range})?",
+        "descriptionDates": "Opcja „Zaproponuj” wybiera nowe posiłki na cały tydzień. Posiłki już zaplanowane ({range}) zostaną zastąpione.",
+        "confirmLabel": "Zastąp posiłki"
+      },
+      "copyWeek": {
+        "title": "Zastąpić ten tydzień posiłkami z zeszłego?",
+        "description": "Posiłki już zaplanowane na ten tydzień zostaną zastąpione posiłkami z zeszłego tygodnia.",
+        "descriptionMealie": "Posiłki już zaplanowane na ten tydzień zostaną zastąpione posiłkami z zeszłego tygodnia, także w Mealie.",
+        "titleDates": "Zastąpić posiłki ({range}) posiłkami z wcześniejszego tygodnia ({from})?",
+        "descriptionDates": "Posiłki już zaplanowane ({range}) zostaną zastąpione posiłkami z wcześniejszego tygodnia ({from}).",
+        "descriptionMealieDates": "Posiłki już zaplanowane ({range}) zostaną zastąpione posiłkami z wcześniejszego tygodnia ({from}), także w Mealie.",
+        "confirmLabel": "Zastąp posiłki"
+      }
+    },
+    "weekMeals": {
+      "thisWeek": "Dowolny dzień w tym tygodniu",
+      "thatWeek": "Dowolny dzień w tamtym tygodniu"
+    },
+    "weekView": {
+      "todayBadge": "Dzisiaj",
+      "notPlanned": "{slot} - nie zaplanowano",
+      "activeNowSuffix": " • Teraz",
+      "empty": {
+        "title": "Na ten tydzień nie zaplanowano posiłków",
+        "titleDates": "Nie zaplanowano posiłków ({range})",
+        "description": "Przejdź do karty Plan, żeby zacząć dodawać posiłki.",
+        "planButton": "Zaplanuj posiłki"
+      }
+    },
+    "library": {
+      "searchPlaceholder": "Szukaj posiłków…",
+      "hint": "Dotknij posiłku, żeby go zmienić, albo przycisku z ekranem, żeby pokazać go na ścianie.",
+      "filterByAriaLabel": "Filtruj: {label}",
+      "empty": {
+        "titleNoMeals": "Nie ma jeszcze posiłków",
+        "titleNoMatches": "Brak wyników",
+        "hintNoMeals": "Dotknij przycisku +, żeby dodać pierwszy posiłek.",
+        "hintNoMatches": "Spróbuj innego wyszukiwania lub filtra."
+      },
+      "favoriteAddAriaLabel": "Dodaj do ulubionych",
+      "favoriteRemoveAriaLabel": "Usuń z ulubionych",
+      "fabAriaLabel": "Dodaj nowy posiłek",
+      "filters": {
+        "all": "Wszystkie",
+        "favorites": "Ulubione",
+        "side": "Dodatki",
+        "dessert": "Desery",
+        "drink": "Napoje",
+        "quick": "Szybkie",
+        "healthy": "Zdrowe",
+        "comfort": "Domowe",
+        "kid-friendly": "Dla dzieci"
+      }
+    },
+    "loadError": "Nie udało się wczytać twoich posiłków. Sprawdź, czy Home Screens działa, i spróbuj ponownie.",
+    "duration": {
+      "minutes": "{minutes} min",
+      "hours": "{hours} godz.",
+      "hoursMinutes": "{hours} godz. {minutes} min"
+    },
+    "notice": {
+      "copied": "Skopiowano posiłki z zeszłego tygodnia.",
+      "cleared": "Wyczyszczono posiłki z tego tygodnia.",
+      "removed": "Zdjęto z planu: {name}.",
+      "clearedDates": "Wyczyszczono posiłki ({range}).",
+      "copiedDates": "Skopiowano posiłki ({from}).",
+      "suggested": "Zaproponowano posiłki na ten tydzień.",
+      "suggestedDates": "Zaproponowano posiłki ({range}).",
+      "changed": "Zmieniono na: {name}.",
+      "clearedMeal": {
+        "one": "Zdjęto z planu: {name}, razem z daniem do tego posiłku.",
+        "few": "Zdjęto z planu: {name}, razem z {count} daniami do tego posiłku.",
+        "many": "Zdjęto z planu: {name}, razem z {count} daniami do tego posiłku.",
+        "other": "Zdjęto z planu: {name}, razem z {count} dania do tego posiłku."
+      },
+      "deleted": "Skasowano: {name}.",
+      "undo": "Cofnij"
+    },
+    "showOnWall": {
+      "button": "Pokaż na ścianie",
+      "ariaLabel": "Pokaż na ścianie: {meal}",
+      "sent": "{where} pokazuje teraz przepis „{meal}”.",
+      "takeDown": "Zdejmij ze ściany",
+      "takenDown": "{where} nie pokazuje już przepisu „{meal}”.",
+      "pickTitle": "Która ściana?",
+      "pickHint": "Ten telefon zapamięta twój wybór dla przepisów. Żeby wysłać przepis gdzie indziej, wybierz tamtą ścianę na karcie Sterowanie.",
+      "everyWall": "Każda ściana",
+      "theWall": "Ściana",
+      "failed": "Nie udało się połączyć ze ścianą. Spróbuj ponownie.",
+      "mealieFailed": "Nie udało się pobrać tego przepisu z Mealie. Spróbuj ponownie.",
+      "gone": "Tego przepisu już tu nie ma."
+    }
+  },
+  "mealForm": {
+    "titleNew": "Nowy posiłek",
+    "titleEdit": "Edytuj posiłek",
+    "addSubmit": "Dodaj posiłek",
+    "deleteButton": "Skasuj posiłek",
+    "nameLabel": "Nazwa posiłku",
+    "namePlaceholder": "np. Kurczak z warzywami z woka",
+    "prepTimeLabel": "Czas przygotowania",
+    "cookTimeLabel": "Czas gotowania",
+    "minPlaceholder": "min",
+    "servingsLabel": "Porcje",
+    "servingsPlaceholder": "4",
+    "difficultyLabel": "Poziom trudności",
+    "kindLabel": "Rodzaj dania",
+    "tagsLabel": "Tagi",
+    "ingredientsLabel": "Składniki",
+    "ingredientNamePlaceholder": "Nazwa",
+    "ingredientAmountPlaceholder": "Ilość",
+    "removeIngredientAriaLabel": "Usuń składnik",
+    "addIngredientButton": "Dodaj składnik",
+    "recipeUrlLabel": "Link do przepisu",
+    "recipeUrlPlaceholder": "https://...",
+    "notesLabel": "Notatki",
+    "notesPlaceholder": "Uwagi do tego posiłku…",
+    "favoriteOn": "W ulubionych",
+    "favoriteOff": "Dodaj do ulubionych"
+  },
+  "mealsPlan": {
+    "actions": {
+      "suggest": "Zaproponuj",
+      "suggestAriaLabel": "Zaproponuj losowe posiłki",
+      "suggestMealieAriaLabel": "Wypełnij puste kolacje przepisami z Mealie",
+      "copyLastWeek": "Kopiuj zeszły tydzień",
+      "copyLastWeekAriaLabel": "Skopiuj plan z zeszłego tygodnia",
+      "clear": "Wyczyść",
+      "clearAriaLabel": "Wyczyść wszystkie zaplanowane posiłki"
+    },
+    "empty": {
+      "title": "W twojej bibliotece nie ma posiłków",
+      "description": "Najpierw dodaj posiłki do biblioteki, a potem zaplanuj tydzień.",
+      "addMealsButton": "Dodaj posiłki"
+    },
+    "slot": {
+      "addMeal": "Dodaj posiłek",
+      "planSlotAriaLabel": "Zaplanuj: {slot}, {day}",
+      "mealFallback": "posiłek",
+      "changeMealAriaLabel": "Zmień: {meal} ({slot})",
+      "moreCoursesAriaLabel": {
+        "one": "i jeszcze 1 danie",
+        "few": "i jeszcze {count} dania",
+        "many": "i jeszcze {count} dań",
+        "other": "i jeszcze {count} dania"
+      }
+    },
+    "picker": {
+      "title": "Wybierz posiłek",
+      "emptyLibraryTitle": "Nie ma jeszcze zapisanych posiłków",
+      "emptyLibrary": "Wpisz powyżej coś na dziś albo zapisz posiłki, które często gotujesz.",
+      "typePlaceholder": "Znajdź posiłek albo wpisz własny",
+      "searchLabel": "Szukaj w swoich posiłkach albo wpisz własny",
+      "subtitle": "{slot} · {day}"
+    }
+  },
+  "mealsGrocery": {
+    "itemsCountSingular": "{checked} z {total} pozycji",
+    "itemsCountPlural": "{checked} z {total} pozycji",
+    "shareButton": "Udostępnij",
+    "autoGeneratedHint": "Utworzona automatycznie z posiłków na ten tydzień",
+    "autoGeneratedHintDates": "Utworzona automatycznie z zaplanowanych posiłków ({range})",
+    "shareHeading": "Lista zakupów",
+    "shareCompleteMessage": "Wszystko z listy zakupów jest już kupione!",
+    "empty": {
+      "title": "Na razie nie ma nic do kupienia",
+      "description": "Lista wypełnia się tym, czego potrzeba do zaplanowanych posiłków.",
+      "planThisWeek": "Zaplanuj ten tydzień",
+      "planWeek": "Zaplanuj posiłki"
+    },
+    "alsoOn": "Także na liście {list}",
+    "openInLists": "Otwórz w Listach",
+    "needs": {
+      "title": {
+        "one": "1 posiłek nic jeszcze nie dodaje do listy",
+        "few": "{count} posiłki nic jeszcze nie dodają do listy",
+        "many": "{count} posiłków nic jeszcze nie dodaje do listy",
+        "other": "{count} posiłku nic jeszcze nie dodaje do listy"
+      },
+      "titleNothing": "Zaplanowane posiłki nic jeszcze nie dodają",
+      "hint": "Dotknij posiłku, żeby podać, czego do niego potrzeba.",
+      "noIngredients": "Nie ma jeszcze składników",
+      "typed": "Wpisano ręcznie ({day}), więc nic nie jest do niego zapisane",
+      "addIngredients": "Dodaj składniki",
+      "saveAsMeal": "Zapisz jako posiłek",
+      "showMore": {
+        "one": "Pokaż jeszcze 1",
+        "few": "Pokaż jeszcze {count}",
+        "many": "Pokaż jeszcze {count}",
+        "other": "Pokaż jeszcze {count}"
+      },
+      "saveNote": "Po zapisaniu posiłek „{meal}” trafi do Biblioteki i zostanie w planie."
+    },
+    "pickList": {
+      "body": "Mleko, ręczniki papierowe? Wybierz listę na inne zakupy.",
+      "action": "Wybierz listę"
+    }
+  },
+  "mealsSettings": {
+    "ariaLabel": "Ustawienia posiłków",
+    "title": "Ustawienia posiłków",
+    "slots": {
+      "heading": "Posiłki w planie",
+      "description": "Które posiłki planujesz? To zmienia to, co pokazują ściana i edytor.",
+      "toggleAriaLabelEnabled": "{label}, włączone",
+      "toggleAriaLabelDisabled": "{label}, wyłączone"
+    },
+    "weekStart": {
+      "heading": "Początek tygodnia",
+      "sunday": "Niedziela",
+      "monday": "Poniedziałek",
+      "hint": "Tylko dla planu posiłków. Kalendarze na ścianie mają własne ustawienie pierwszego dnia."
+    },
+    "timeFormat": {
+      "heading": "Format godziny",
+      "description": "Używany wszędzie, gdzie widać posiłki.",
+      "twelveHourLabel": "12-godzinny",
+      "twentyFourHourLabel": "24-godzinny",
+      "followLabel": "Taki jak na zegarze"
+    },
+    "defaultTimes": {
+      "heading": "Domyślne pory podania",
+      "description": "Używane, gdy zaplanowany posiłek nie ma własnej godziny. Zostaw puste przy posiłkach o zmiennej porze.",
+      "clear": "Wyczyść",
+      "clearAriaLabel": "Wyczyść domyślną godzinę: {name}",
+      "timeInputAriaLabel": "Domyślna godzina: {name}"
+    },
+    "planSource": {
+      "heading": "Gdzie jest twój plan posiłków",
+      "homeScreens": "Home Screens",
+      "mealie": "Mealie",
+      "notConnectedNote": "Mealie to osobna aplikacja z przepisami, z której korzystają niektóre rodziny. Jeśli twoja też, połącz ją w Ustawieniach na komputerze. Jeśli nie, nic tu nie trzeba robić.",
+      "connectedNote": "Połączono z Mealie (gospodarstwo domowe: {household}). Wybierz Mealie, żeby planować z przepisami i planem, które tam masz.",
+      "connectedNoteNoName": "Połączono z Mealie. Wybierz Mealie, żeby planować z przepisami i planem, które tam masz.",
+      "onNote": "Przy tym wyborze posiłki tutaj i na ścianie pochodzą z Mealie, a to, co tu zaplanujesz, zapisuje się w Mealie. Twój plan z Home Screens jest zachowany i wróci, jeśli przełączysz z powrotem.",
+      "switchingToMealieNote": "Po zapisaniu posiłki tutaj i na ścianie będą pochodzić z Mealie, a to, co tu zaplanujesz, zapisze się w Mealie. Twój plan z Home Screens jest zachowany i wróci, jeśli przełączysz z powrotem.",
+      "switchingToHomeNote": "Po zapisaniu telefon i ściana wrócą do planu z Home Screens, który był tu wcześniej. W Mealie nic się nie zmieni."
+    },
+    "extras": {
+      "heading": "Inne zakupy",
+      "description": "Wybierz jedną ze swoich list na rzeczy, których nie potrzeba do żadnego posiłku, na przykład ręczniki papierowe albo karmę dla psa. To, co jeszcze na niej jest, pojawia się na końcu listy zakupów tutaj i na ścianie.",
+      "none": "Brak",
+      "left": {
+        "one": "1 do kupienia",
+        "few": "{count} do kupienia",
+        "many": "{count} do kupienia",
+        "other": "{count} do kupienia"
+      }
+    }
+  },
+  "rewardForm": {
+    "titleNew": "Nowa nagroda",
+    "titleEdit": "Edytuj nagrodę",
+    "addSubmit": "Dodaj nagrodę",
+    "deleteButton": "Skasuj nagrodę",
+    "iconLabel": "Ikona",
+    "nameLabel": "Nazwa",
+    "namePlaceholder": "np. Dodatkowy czas przed ekranem",
+    "ticketCostLabel": "Koszt w żetonach",
+    "ticketCostPlaceholder": "10",
+    "enabledLabel": "Włączona",
+    "visible": "Widoczna",
+    "hidden": "Ukryta",
+    "descriptionLabel": "Opis (opcjonalnie)",
+    "descriptionPlaceholder": "Krótki opis…",
+    "availableToLabel": "Dla kogo",
+    "everyone": "Wszyscy",
+    "deleteConfirm": {
+      "description": "Nagrody już przyznane zostają w historii.",
+      "goalClears": {
+        "one": "Ten cel zostanie wyczyszczony.",
+        "few": "Te cele zostaną wyczyszczone.",
+        "many": "Te cele zostaną wyczyszczone.",
+        "other": "Te cele zostaną wyczyszczone."
+      }
+    },
+    "saverOne": "Na tę nagrodę zbiera: {names}.",
+    "saverMany": "Na tę nagrodę zbierają: {names}.",
+    "hiddenWithSavers": {
+      "one": "{names} nie zobaczy swojego celu, dopóki ta nagroda jest ukryta.",
+      "few": "{names} nie zobaczą swoich celów, dopóki ta nagroda jest ukryta.",
+      "many": "{names} nie zobaczą swoich celów, dopóki ta nagroda jest ukryta.",
+      "other": "{names} nie zobaczą swoich celów, dopóki ta nagroda jest ukryta."
+    },
+    "whyNoSave": "Nadaj nagrodzie nazwę, żeby zapisać."
+  },
+  "alertSender": {
+    "title": "Wyślij alert",
+    "closeAriaLabel": "Zamknij wysyłanie alertu",
+    "typeInfo": "Informacja",
+    "typeWarning": "Ostrzeżenie",
+    "typeUrgent": "Pilne",
+    "titleLabel": "Tytuł",
+    "titlePlaceholder": "Opcjonalnie",
+    "messageLabel": "Wiadomość",
+    "messagePlaceholder": "Co ma pokazać ściana?",
+    "durationLabel": "Czas trwania",
+    "duration10s": "10 s",
+    "duration30s": "30 s",
+    "duration1Min": "1 min",
+    "duration5Min": "5 min",
+    "durationPersistent": "Do wyczyszczenia",
+    "sendButton": "Wyślij alert",
+    "sendingButton": "Wysyłanie…",
+    "sentButton": "Wysłano!",
+    "failedButton": "Nie wysłano, spróbuj ponownie",
+    "clearOnDisplay": "Wyczyść alerty na ścianie {name}",
+    "clearOnAll": "Wyczyść alerty na każdej ścianie",
+    "clearingButton": "Czyszczenie…",
+    "showingNow": "(teraz widać: {count})",
+    "clearOnUnnamed": "Wyczyść alerty na ścianie"
+  },
+  "rewardsView": {
+    "changedElsewhere": "Ktoś inny zmienił nagrody. Twoja ostatnia zmiana nie została zapisana. Spróbuj jeszcze raz.",
+    "nav": {
+      "redeem": "Odbierz nagrodę",
+      "rewards": "Edytuj listę",
+      "balances": "Salda",
+      "history": "Historia"
+    },
+    "ticketCountSingular": "{n} żeton",
+    "ticketCountPlural": "Żetony: {n}",
+    "redeem": {
+      "balanceLabel": "Żetony do wydania",
+      "availableHeading": "Co możesz dostać",
+      "empty": "Nie ma jeszcze nagród",
+      "memberFallback": "ta osoba",
+      "confirmTitle": "Wymienić żetony na nagrodę „{name}”?",
+      "confirmDescriptionSingular": "Na tę nagrodę {memberName} wyda {cost} żeton. {remaining}, tyle zostanie po wymianie.",
+      "confirmDescriptionPlural": "Na tę nagrodę {memberName} wyda tyle żetonów: {cost}. {remaining}, tyle zostanie po wymianie.",
+      "confirmLabelSingular": "Wymień za {cost} żeton",
+      "confirmLabelPlural": "Wymień (żetony: {cost})",
+      "emptyKid": "Nie ma jeszcze nagród. Ktoś dorosły może je dodać ze swojego telefonu.",
+      "balanceLabelNamed": {
+        "one": "żeton ({name})",
+        "few": "żetony ({name})",
+        "many": "żetonów ({name})",
+        "other": "żetonu ({name})"
+      },
+      "switchHint": "{name} to nie ty? Wybierz swoje imię na karcie Dzisiaj.",
+      "refused": "Nie udało się. Na tę nagrodę nie wystarcza już żetonów.",
+      "failed": "Nie udało się. Spróbuj ponownie.",
+      "goalClears": "Na tę nagrodę zbiera {name}. Po wymianie cel zostanie wyczyszczony.",
+      "goalFurther": "Potem do nagrody „{goal}” będzie brakować żetonów: {n}.",
+      "gotIt": "{name} dostaje nagrodę: {reward}.",
+      "gotItKid": "Masz nagrodę: {reward}! Pokaż to dorosłemu.",
+      "noTicketsHint": "Rób obowiązki na karcie Dzisiaj, żeby zdobywać żetony.",
+      "alreadyGot": "Nagroda „{reward}” została już przed chwilą odebrana ({name}).",
+      "alreadyGotKid": "Masz już nagrodę „{reward}”, odebraną przed chwilą!",
+      "changed": "Żetony osoby {name} właśnie się zmieniły. Zobacz jeszcze raz."
+    },
+    "manage": {
+      "heading": "Nagrody",
+      "countSingular": "{n} nagroda",
+      "countPlural": "Nagrody: {n}",
+      "everyone": "Wszyscy",
+      "disabled": "Wyłączona",
+      "memberCountSingular": "{n} osoba",
+      "memberCountPlural": "Osoby: {n}",
+      "addButton": "Dodaj nagrodę"
+    },
+    "balances": {
+      "heading": "Salda żetonów",
+      "adjustDownAriaLabel": "Odejmij żeton: {name}",
+      "adjustUpAriaLabel": "Dodaj żeton: {name}"
+    },
+    "goal": {
+      "heading": "Zbierasz na",
+      "pick": "Wybierz, na co chcesz zbierać",
+      "progressSingular": "Żetony: {have} z {cost} · brakuje {n}",
+      "progressPlural": "Żetony: {have} z {cost} · brakuje {n}",
+      "reached": "Wystarczy żetonów! Dotknij, żeby wymienić.",
+      "change": "Zmień",
+      "changeAriaLabel": "Cel: {name}. Zmień cel",
+      "savingChip": "Cel",
+      "sheetTitle": "Zbieraj na…",
+      "sheetHint": "Na ten cel zbiera żetony {name}. Gdy {name} dostanie nagrodę, wybierz coś nowego.",
+      "sheetEmpty": "Nie ma jeszcze nagród, na które można zbierać.",
+      "stop": "Przestań zbierać",
+      "headingFor": "{name} zbiera na",
+      "pickFor": "Wybierz, na co ma zbierać {name}",
+      "sheetTitleFor": "Cel, na który zbiera {name}",
+      "stopFor": "Zakończ cel, na który zbiera {name}",
+      "redeemAriaLabel": "Wystarczy żetonów na nagrodę „{name}”. Wymień",
+      "reachedFor": "{name} ma dość żetonów. Dotknij, żeby dać nagrodę."
+    },
+    "adjust": {
+      "button": "Daj lub zabierz żetony…",
+      "title": "Daj lub zabierz żetony",
+      "hint": "Wybierz komu, ile i napisz dlaczego.",
+      "less": "O jeden mniej",
+      "more": "O jeden więcej",
+      "ticketsLabel": {
+        "one": "żeton",
+        "few": "żetony",
+        "many": "żetonów",
+        "other": "żetonu"
+      },
+      "eachLabel": {
+        "one": "żeton dla każdego",
+        "few": "żetony dla każdego",
+        "many": "żetonów dla każdego",
+        "other": "żetonu dla każdego"
+      },
+      "reasonPlaceholder": "Dlaczego? (opcjonalnie)",
+      "reasonHint": "Pojawi się w historii żetonów.",
+      "pickSomeone": "Wybierz kogoś",
+      "chooseHowMany": "Wybierz ile",
+      "manyPeople": "{count} os.",
+      "give": "Daj · {names} · {amount}",
+      "take": "Zabierz · {names} · {amount}",
+      "shortOne": "{name} ma tylko {n}, więc tyle ubędzie.",
+      "shortMany": "Nie wszyscy mają tyle żetonów ({names}). U nich zostanie 0.",
+      "nothingToTake": "Nie ma żetonów do zabrania: {names}",
+      "reasonTrimmed": "Mieści się tylko tyle pierwszych znaków: {max}."
+    },
+    "tickets": {
+      "earned": "zdobyte",
+      "spent": "wydane",
+      "adjusted": "od dorosłych",
+      "window": "Ostatnie 30 dni",
+      "empty": "Żetony jeszcze się nie zmieniały.",
+      "failed": "Nie udało się wczytać historii żetonów. Sprawdź, czy Home Screens działa, i spróbuj ponownie.",
+      "removedChore": "Obowiązek, którego już nie ma",
+      "tookOne": "Ktoś dorosły zabrał kilka",
+      "gaveSome": "Ktoś dorosły dał kilka",
+      "rewardLine": "Nagroda",
+      "bonusLine": "Bonus",
+      "grownUpLine": "Dorosły",
+      "bucket": {
+        "today": "Dzisiaj",
+        "yesterday": "Wczoraj",
+        "thisWeek": "W tym tygodniu",
+        "earlier": "Wcześniej"
+      },
+      "gaveAdmin": "Przyznane przez dorosłego",
+      "tookAdmin": "Zabrane przez dorosłego"
+    }
+  },
+  "settingsSheet": {
+    "title": "Ustawienia",
+    "closeAriaLabel": "Zamknij ustawienia",
+    "system": {
+      "heading": "System",
+      "errorFailedToLoad": "Nie udało się tego wczytać. Sprawdź, czy Home Screens działa, i spróbuj ponownie.",
+      "hostLabel": "Nazwa w sieci",
+      "uptimeLabel": "Czas działania",
+      "memoryLabel": "Pamięć RAM",
+      "diskLabel": "Dysk"
+    },
+    "theme": {
+      "heading": "Motyw",
+      "light": "Jasny",
+      "dark": "Ciemny",
+      "system": "Systemowy"
+    },
+    "data": {
+      "heading": "Dane",
+      "backup": {
+        "label": "Utwórz kopię wszystkiego",
+        "savedLabel": "Zapisano kopię zapasową",
+        "busyLabel": "Pobieranie…",
+        "description": "Pobierz obowiązki, posiłki, nagrody i obrazy swojej rodziny"
+      },
+      "restore": {
+        "label": "Przywróć kopię zapasową",
+        "busyLabel": "Przywracanie…",
+        "doneLabel": "Przywrócono",
+        "failedLabel": "Nie udało się przywrócić tej kopii zapasowej. Spróbuj ponownie.",
+        "idleDescription": "Prześlij plik kopii zapasowej z tego telefonu",
+        "confirmingDescription": "Wszystko, co jest teraz w Home Screens, zostanie zastąpione zawartością kopii zapasowej.",
+        "doneWithoutKeysLabel": "Przywrócono, bez kluczy",
+        "doneWithoutKeysDescription": "Twoje klucze i konta zostały bez zmian. Dodaj je ponownie w edytorze.",
+        "confirmTitle": "Przywrócić tę kopię zapasową?",
+        "confirmButton": "Przywróć"
+      }
+    },
+    "power": {
+      "heading": "Zasilanie",
+      "restartService": {
+        "label": "Uruchom Home Screens ponownie",
+        "description": "Pomaga na większość usterek. Nic z twoich ustawień nie przepadnie.",
+        "confirmTitle": "Uruchomić Home Screens ponownie?",
+        "confirmBody": "Ściana na chwilę zgaśnie, a ten pilot połączy się ponownie za około 20 sekund.",
+        "confirmButton": "Uruchom ponownie",
+        "dockerDescription": "Trwa kilka sekund. Docker uruchomi Home Screens od nowa."
+      },
+      "reboot": {
+        "label": "Uruchom wszystko ponownie",
+        "description": "Wyłącza i włącza całość. Trwa około minuty.",
+        "confirmTitle": "Uruchomić wszystko ponownie?",
+        "confirmBody": "Na czas ponownego uruchamiania wszystko się zatrzyma. Ten pilot połączy się ponownie za około minutę.",
+        "confirmButton": "Uruchom wszystko ponownie"
+      },
+      "restartNeeded": {
+        "title": "Uruchom ponownie, żeby dokończyć aktualizację",
+        "description": "Część ostatniej aktualizacji zacznie działać dopiero po ponownym uruchomieniu wszystkiego.",
+        "button": "Uruchom ponownie teraz"
+      }
+    },
+    "family": {
+      "description": "Zarządzaj osobami w swoim domu."
+    },
+    "grownUpLock": {
+      "body": {
+        "one": "Ściany i strona obowiązków nie przyjmą kodu dorosłych jeszcze przez {count} minutę.",
+        "few": "Ściany i strona obowiązków nie przyjmą kodu dorosłych jeszcze przez {count} minuty.",
+        "many": "Ściany i strona obowiązków nie przyjmą kodu dorosłych jeszcze przez {count} minut.",
+        "other": "Ściany i strona obowiązków nie przyjmą kodu dorosłych jeszcze przez {count} minuty."
+      }
+    },
+    "grownUpCode": {
+      "on": "Włączony. Ściana pyta o niego przed wydaniem żetonów.",
+      "off": "Wyłączony. Ustaw kod, żeby ściana pytała przed wydaniem żetonów."
+    },
+    "share": {
+      "rowLabel": "Dodaj telefon innego dorosłego",
+      "rowDescription": "Pokaż kod do zeskanowania.",
+      "title": "Dodaj kolejny telefon",
+      "tabsLabel": "Którą stronę udostępnić",
+      "remoteLead": "Dla dorosłego: obowiązki, posiłki, listy, zdjęcia i ściana. Wystarczy skierować aparat jego telefonu na ten kod, gdy telefon jest w twojej domowej sieci Wi-Fi.",
+      "choresLead": "Dla dzieci albo opiekunki, której wystarczą obowiązki: dzisiejsze obowiązki i nagrody, a niczego innego nie da się zmienić.",
+      "copyLink": "Kopiuj link",
+      "copied": "Skopiowano link",
+      "copyFailed": "Nie udało się skopiować. Wpisz adres ręcznie.",
+      "needsPassword": "Potrzebne będzie hasło Home Screens. Podaj je osobiście, bo w kodzie nigdy go nie ma.",
+      "noPasswordSet": "Hasło nie jest ustawione, więc strona otworzy się od razu.",
+      "choresNoPassword": "Hasło nie jest potrzebne.",
+      "addressUnknown": "Ta strona jest otwarta na komputerze, na którym działa Home Screens, więc nie ma adresu, którego mógłby użyć telefon. Otwórz Rodzinny pilot na telefonie i udostępnij go stamtąd."
+    },
+    "thisPhone": {
+      "heading": "Ten telefon",
+      "signOut": {
+        "label": "Wyloguj się z tego telefonu",
+        "description": "Inne telefony zostają zalogowane.",
+        "confirmTitle": "Wylogować się z tego telefonu?",
+        "confirmBody": "Żeby wrócić, trzeba będzie podać hasło Home Screens. Inne telefony i ściana się nie zmienią.",
+        "confirmButton": "Wyloguj się",
+        "failed": "Nie udało się wylogować. Spróbuj ponownie."
+      }
+    }
+  },
+  "photosTab": {
+    "header": "Zdjęcia",
+    "select": "Wybierz",
+    "selectedCount": {
+      "one": "Wybrane: {count}",
+      "few": "Wybrane: {count}",
+      "many": "Wybrane: {count}",
+      "other": "Wybrane: {count}"
+    },
+    "selectAll": "Zaznacz wszystko",
+    "selectNone": "Odznacz wszystko",
+    "foldersLabel": "Foldery",
+    "onWall": "Na ścianie",
+    "newFolder": "Nowy folder",
+    "showingOn": "Pokazuje: {walls}",
+    "notOnWall": "Nie ma na ścianie",
+    "notOnWallHint": "{contents}. Żeby je pokazać, wybierz na komputerze ten folder dla pokazu slajdów.",
+    "notOnWallShort": "Nie ma na ścianie · {contents}",
+    "unnamedWall": "Ekran bez nazwy",
+    "unnamedScreen": "bez nazwy",
+    "empty": "Pusty",
+    "what": {
+      "photos": {
+        "one": "1 zdjęcie",
+        "few": "{count} zdjęcia",
+        "many": "{count} zdjęć",
+        "other": "{count} zdjęcia"
+      },
+      "videos": {
+        "one": "1 film",
+        "few": "{count} filmy",
+        "many": "{count} filmów",
+        "other": "{count} filmu"
+      },
+      "mixed": {
+        "one": "1 zdjęcie lub film",
+        "few": "{count} zdjęcia i filmy",
+        "many": "{count} zdjęć i filmów",
+        "other": "{count} zdjęcia i filmu"
+      }
+    },
+    "photosAndVideos": "{photos} i {videos}",
+    "photoLabel": "Zdjęcie {n}",
+    "videoLabel": "Film {n}",
+    "addButton": "Dodaj zdjęcia i filmy",
+    "addFromGoogle": "Google Photos",
+    "addFromICloud": "Link iCloud",
+    "space": "Zdjęcia i filmy zajmują {size}. Wolne miejsce w Home Screens: {free}.",
+    "spaceNoFree": "Zdjęcia i filmy zajmują {size}.",
+    "spaceLow": "Prawie pełno: w Home Screens zostało {free}. Skasuj niepotrzebne zdjęcia, żeby zrobić miejsce.",
+    "emptyTitle": "{folder}: nic tu jeszcze nie ma",
+    "emptyHint": "Dodaj zdjęcia lub filmy z tego telefonu.",
+    "loadFailed": "Nie udało się wczytać twoich zdjęć. Sprawdź, czy Home Screens działa, i spróbuj ponownie.",
+    "showsOn": {
+      "one": "Pojawi się tutaj: {walls}.",
+      "few": "Pojawią się tutaj: {walls}.",
+      "many": "Pojawią się tutaj: {walls}.",
+      "other": "Pojawią się tutaj: {walls}."
+    },
+    "folderNotOnWall": "Tego folderu nie ma jeszcze na ścianie.",
+    "slideshowPhotosOnly": "Pokaz slajdów z tego folderu ({folder}) pokazuje tylko zdjęcia.",
+    "slideshowVideosOnly": "Pokaz slajdów z tego folderu ({folder}) odtwarza tylko filmy.",
+    "upload": {
+      "progress": "Dodawanie {current} z {total}",
+      "left": "Zostało {size}",
+      "shrinking": "Duże zdjęcia są najpierw zmniejszane, żeby szybciej się wysyłały.",
+      "added": {
+        "one": "Dodano: 1.",
+        "few": "Dodano: {count}.",
+        "many": "Dodano: {count}.",
+        "other": "Dodano: {count}."
+      },
+      "failedHeading": {
+        "one": "Nie udało się dodać: 1",
+        "few": "Nie udało się dodać: {count}",
+        "many": "Nie udało się dodać: {count}",
+        "other": "Nie udało się dodać: {count}"
+      },
+      "tooBig": "Plik {name} jest większy niż {size}.",
+      "notMedia": "Plik {name} nie jest zdjęciem ani filmem, który ściana potrafi pokazać.",
+      "wontPlay": "Plik {name} to rodzaj filmu, którego ściana nie odtworzy. Jeśli pochodzi z iPhone’a, wybierz „Najbardziej zgodne” w sekcji Ustawienia > Aparat > Formaty.",
+      "failed": "Nie udało się wysłać pliku {name}. Spróbuj ponownie.",
+      "close": "Zamknij",
+      "showNow": "Pokaż teraz na ścianie"
+    },
+    "showOnWall": "Pokaż na ścianie",
+    "show": {
+      "sent": "{where} pokazuje to przez minutę.",
+      "everyWall": "Każda ściana",
+      "theWall": "Ściana",
+      "failed": "Nie udało się połączyć ze ścianą. Spróbuj ponownie.",
+      "gonePhoto": "Tego zdjęcia już tu nie ma.",
+      "goneVideo": "Tego filmu już tu nie ma."
+    },
+    "viewer": {
+      "label": "Zdjęcie",
+      "count": "{n} z {total}",
+      "added": "Dodano {date}",
+      "videoDetails": "Film · {size}",
+      "alone": {
+        "screen": "Tło ekranu „{screen}”",
+        "dayRule": "Używane przez regułę dnia na ekranie „{screen}”",
+        "module": "Pokazywane osobno na ekranie „{screen}”",
+        "other": "Używane w ustawieniach"
+      },
+      "aloneNote": {
+        "screen": "Nie da się tego skasować, dopóki jest tłem. Najpierw zmień tło na komputerze.",
+        "dayRule": "Nie da się tego skasować, dopóki używa tego reguła dnia. Najpierw zmień regułę na komputerze.",
+        "module": "Nie da się tego skasować, dopóki pokazuje to któryś ekran. Najpierw zmień ten ekran na komputerze.",
+        "other": "Nie da się tego skasować, dopóki coś tego używa. Najpierw zmień to na komputerze."
+      },
+      "onlyPhoto": "To jedyne zdjęcie w pokazie slajdów ({walls}). Dodaj kolejne, zanim je skasujesz lub przeniesiesz.",
+      "onlyVideo": "To jedyny film w pokazie slajdów ({walls}). Dodaj kolejny, zanim go skasujesz lub przeniesiesz.",
+      "onlyPhotoAnywhere": "To jedyne zdjęcie, jakie zostało w jednym z pokazów slajdów. Dodaj kolejne, zanim je skasujesz lub przeniesiesz.",
+      "onlyVideoAnywhere": "To jedyny film, jaki został w jednym z pokazów slajdów. Dodaj kolejny, zanim go skasujesz lub przeniesiesz."
+    },
+    "move": "Przenieś",
+    "moveSheet": {
+      "title": "Dokąd przenieść {what}?",
+      "here": "Tu jesteś",
+      "newFolder": "Nowy folder"
+    },
+    "movedTo": {
+      "one": "Przeniesiono. Nowe miejsce: {folder}.",
+      "few": "Przeniesiono: {count}. Nowe miejsce: {folder}.",
+      "many": "Przeniesiono: {count}. Nowe miejsce: {folder}.",
+      "other": "Przeniesiono: {count}. Nowe miejsce: {folder}."
+    },
+    "moveFailed": "Nie udało się przenieść. Spróbuj ponownie.",
+    "deletePhotoTitle": "Skasować to zdjęcie?",
+    "deleteVideoTitle": "Skasować ten film?",
+    "deleteManyTitle": "Skasować {what}?",
+    "deleteManyButton": "Skasuj {what}",
+    "deletePhotoOnWall": "Zniknie na dobre z pokazu slajdów ({walls}) i z biblioteki zdjęć.",
+    "deleteVideoOnWall": "Zniknie na dobre z pokazu slajdów ({walls}) i z biblioteki zdjęć.",
+    "deletePhotoOffWall": "Zniknie na dobre z biblioteki zdjęć.",
+    "deleteVideoOffWall": "Zniknie na dobre z biblioteki zdjęć.",
+    "deleteManyOnWall": "Znikną na dobre z pokazu slajdów ({walls}) i z biblioteki zdjęć.",
+    "deleteManyOffWall": "Znikną na dobre z biblioteki zdjęć.",
+    "photoDeleted": "Skasowano zdjęcie",
+    "videoDeleted": "Skasowano film",
+    "deleteFailed": "Nie udało się tego skasować. Spróbuj ponownie.",
+    "deleteRefused": "Ściana nadal tego potrzebuje, więc zostaje.",
+    "deleted": {
+      "one": "Skasowano: 1.",
+      "few": "Skasowano: {count}.",
+      "many": "Skasowano: {count}.",
+      "other": "Skasowano: {count}."
+    },
+    "keptLast": {
+      "one": "Zostało 1, żeby pokaz slajdów ({walls}) nie był pusty.",
+      "few": "Zostały {count}, żeby żaden pokaz slajdów nie był pusty.",
+      "many": "Zostało {count}, żeby żaden pokaz slajdów nie był pusty.",
+      "other": "Zostało {count}, żeby żaden pokaz slajdów nie był pusty."
+    },
+    "keptLastAnywhere": {
+      "one": "Zostało 1, żeby pokaz slajdów nie był pusty.",
+      "few": "Zostały {count}, żeby żaden pokaz slajdów nie był pusty.",
+      "many": "Zostało {count}, żeby żaden pokaz slajdów nie był pusty.",
+      "other": "Zostało {count}, żeby żaden pokaz slajdów nie był pusty."
+    },
+    "keptAlone": {
+      "one": "1 jest używane na ekranie i zostało.",
+      "few": "{count} są używane na ekranie i zostały.",
+      "many": "{count} jest używanych na ekranie i zostało.",
+      "other": "{count} jest używane na ekranie i zostało."
+    },
+    "staysLast": {
+      "one": "1 zostanie, żeby pokaz slajdów ({walls}) nie był pusty.",
+      "few": "{count} zostaną, żeby żaden pokaz slajdów nie był pusty.",
+      "many": "{count} zostanie, żeby żaden pokaz slajdów nie był pusty.",
+      "other": "{count} zostanie, żeby żaden pokaz slajdów nie był pusty."
+    },
+    "staysLastAnywhere": {
+      "one": "1 zostanie, żeby pokaz slajdów nie był pusty.",
+      "few": "{count} zostaną, żeby żaden pokaz slajdów nie był pusty.",
+      "many": "{count} zostanie, żeby żaden pokaz slajdów nie był pusty.",
+      "other": "{count} zostanie, żeby żaden pokaz slajdów nie był pusty."
+    },
+    "staysAlone": {
+      "one": "1 jest używane na ekranie i zostanie.",
+      "few": "{count} są używane na ekranie i zostaną.",
+      "many": "{count} jest używanych na ekranie i zostanie.",
+      "other": "{count} jest używane na ekranie i zostanie."
+    },
+    "deleteFailedCount": {
+      "one": "Nie udało się skasować: 1. Spróbuj ponownie.",
+      "few": "Nie udało się skasować: {count}. Spróbuj ponownie.",
+      "many": "Nie udało się skasować: {count}. Spróbuj ponownie.",
+      "other": "Nie udało się skasować: {count}. Spróbuj ponownie."
+    },
+    "folderMenu": {
+      "label": "Opcje folderu",
+      "rename": "Zmień nazwę",
+      "newInside": "Nowy folder w folderze {folder}",
+      "delete": "Skasuj folder",
+      "hasFiles": "Najpierw przenieś lub skasuj jego zawartość ({what}).",
+      "hasFolders": "Najpierw skasuj foldery, które są w środku.",
+      "onWall": "Ten folder widać tutaj: {walls}. Najpierw wybierz tam na komputerze inny folder."
+    },
+    "nameSheet": {
+      "newTitle": "Nowy folder",
+      "renameTitle": "Zmień nazwę: {folder}",
+      "newName": "Nowa nazwa",
+      "create": "Utwórz",
+      "startsOffWall": "Nie będzie go na ścianie, dopóki nie użyje go jakiś pokaz slajdów.",
+      "wallFollows": "Pod nową nazwą nadal będzie go widać tutaj: {walls}."
+    },
+    "savedAsHint": "Zapisano jako {name}",
+    "folderCreated": "Utworzono folder",
+    "failedCreateFolder": "Nie udało się utworzyć folderu. Spróbuj ponownie.",
+    "renamed": "Nowa nazwa: {name}",
+    "renameFailed": "Nie udało się zmienić nazwy folderu. Spróbuj ponownie.",
+    "deleteFolderTitle": "Skasować folder {folder}?",
+    "deleteFolderBody": "Jest pusty, więc na ścianie nic się nie zmieni.",
+    "deleteFolderButton": "Skasuj folder",
+    "folderDeleted": "Skasowano folder",
+    "deleteFolderFailed": "Nie udało się skasować folderu. Spróbuj ponownie.",
+    "imports": {
+      "googleTitle": "Dodaj z Google Photos",
+      "googleIntro": "Wybierz zdjęcia w Google Photos, a potem wróć tutaj. Zostaną dodane tutaj: {folder}.",
+      "googleOpen": "Otwórz Google Photos",
+      "googlePreparing": "Przygotowywanie Google Photos…",
+      "googleExpired": "Czas oczekiwania w Google Photos minął. Spróbuj ponownie.",
+      "googleFailed": "Nie udało się połączyć z Google Photos. Spróbuj ponownie.",
+      "icloudIntro": "Wklej link do albumu udostępnianego albo link z opcji „Kopiuj łącze iCloud” w aplikacji Zdjęcia. Cała jego zawartość zostanie dodana tutaj: {folder}.",
+      "icloudPlaceholder": "Wklej link tutaj",
+      "icloudAdd": "Dodaj",
+      "icloudErrors": {
+        "invalid": "To nie wygląda na link do zdjęć w iCloud.",
+        "expired": "Ten link wygasł. Utwórz nowy w aplikacji Zdjęcia.",
+        "gone": "Ten album nie jest już udostępniany. Udostępnij go ponownie w aplikacji Zdjęcia i wklej nowy link.",
+        "busy": "Zdjęcia nadal są dodawane. Spróbuj ponownie za minutę.",
+        "tooMany": "To za dużo naraz. Udostępnij mniej i spróbuj ponownie.",
+        "lost": "W trakcie dodawania nastąpiło ponowne uruchomienie Home Screens. Spróbuj ponownie.",
+        "unreachable": "Nie udało się połączyć z iCloud. Spróbuj ponownie."
+      },
+      "progress": "Dodawanie {done} z {total}",
+      "nothingPicked": "Nic nie wybrano.",
+      "busy": "Zdjęcia nadal są dodawane. Spróbuj ponownie za minutę.",
+      "tooMany": "To za dużo naraz. Wybierz mniej i spróbuj ponownie.",
+      "lost": "W trakcie dodawania nastąpiło ponowne uruchomienie Home Screens. Spróbuj ponownie.",
+      "tryAgain": "Spróbuj ponownie",
+      "couldNotAdd": {
+        "one": "Nie udało się dodać: 1.",
+        "few": "Nie udało się dodać: {count}.",
+        "many": "Nie udało się dodać: {count}.",
+        "other": "Nie udało się dodać: {count}."
+      }
+    },
+    "art": {
+      "onWall": "Teraz na ścianie",
+      "onWallAt": "Teraz na ścianie · {wall}",
+      "next": "Następny obraz",
+      "hide": "Nie pokazuj więcej",
+      "about": "O tym obrazie",
+      "nextSent": "Nowy obraz jest już w drodze.",
+      "hidden": "Obraz „{title}” już się nie pojawi.",
+      "undo": "Cofnij",
+      "failed": "To nie zadziałało. Spróbuj ponownie."
+    }
+  },
+  "slideshowControls": {
+    "title": "Pokaz slajdów",
+    "back": "Poprzednie zdjęcie",
+    "next": "Następne zdjęcie",
+    "pause": "Wstrzymaj pokaz slajdów",
+    "play": "Odtwarzaj pokaz slajdów"
+  },
+  "calendarControls": {
+    "title": "Kalendarz",
+    "earlier": "Wcześniej",
+    "later": "Później",
+    "today": "Dzisiaj"
+  },
+  "choresKidView": {
+    "notConfigured": "Nie ma jeszcze obowiązków. Poproś dorosłego o umieszczenie tablicy obowiązków na ścianie.",
+    "cannotSave": "Teraz nic nie da się zapisać, więc odhaczenia nie zostaną. Poproś dorosłego, żeby to sprawdził."
+  },
+  "timers": {
+    "title": "Minutniki",
+    "quickTimer": "Szybki minutnik",
+    "quickName": {
+      "one": "Minutnik na {minutes} minutę",
+      "few": "Minutnik na {minutes} minuty",
+      "many": "Minutnik na {minutes} minut",
+      "other": "Minutnik na {minutes} minuty"
+    },
+    "start": "Uruchom",
+    "sound": "Dźwięk",
+    "routines": "Rutyny",
+    "newRoutine": "Nowa rutyna",
+    "editRoutine": "Edytuj rutynę",
+    "emptyTitle": "Nie ma jeszcze rutyn",
+    "emptyHint": "Rutyna to minutnik krok po kroku, na przykład poranna rutyna: ubierz się, umyj zęby, pościel łóżko. Utwórz rutynę i uruchom ją na ścianie.",
+    "stepCount": "Krok {current} z {total}",
+    "pause": "Wstrzymaj",
+    "resume": "Wznów",
+    "skip": "Pomiń",
+    "stop": "Zatrzymaj",
+    "addMinute": "+1 min",
+    "done": "Gotowe!",
+    "deleteRoutine": "Skasuj",
+    "routineName": "Nazwa",
+    "routineNamePlaceholder": "Poranna rutyna",
+    "routineIcon": "Ikona",
+    "viewLabel": "Wygląd minutnika",
+    "viewRing": "Świecący pierścień",
+    "viewFace": "Tarcza minutnika",
+    "viewCascade": "Kaskada kolorów",
+    "viewPath": "Gwiezdna ścieżka",
+    "steps": "Kroki",
+    "stepIcon": "Ikona kroku",
+    "stepNamePlaceholder": "Co zrobić",
+    "stepMinutes": "Minuty",
+    "waitForTap": "Czekaj na dotknięcie „Gotowe”",
+    "moveUp": "Przenieś wyżej",
+    "moveDown": "Przenieś niżej",
+    "removeStep": "Usuń krok",
+    "addStep": "Dodaj krok",
+    "minutesShort": "{minutes} min",
+    "onAllDisplays": "Na każdej ścianie",
+    "onDisplay": "Ściana: {name}",
+    "showOn": "Gdzie wysłać",
+    "allDisplays": "Każda ściana",
+    "showOnNext": "Gdzie pokazać następny minutnik",
+    "onDisplays": "Ściany: {count}",
+    "minUnit": "min",
+    "secUnit": "s",
+    "stepSeconds": "Sekundy",
+    "quickNameSeconds": {
+      "one": "Minutnik na {seconds} sekundę",
+      "few": "Minutnik na {seconds} sekundy",
+      "many": "Minutnik na {seconds} sekund",
+      "other": "Minutnik na {seconds} sekundy"
+    },
+    "quickNameClock": "Minutnik {time}",
+    "secondsShort": "{seconds} s",
+    "showingOn": "Pokazuje: {names}",
+    "showingOnDisplay": "Widać na ścianie",
+    "waitingForDisplay": "Oczekiwanie, aż któraś ściana go pokaże…",
+    "notShowing": "Żadna ściana jeszcze tego nie pokazuje. Sprawdź, czy ściana jest włączona.",
+    "whyNoSave": {
+      "name": "Nadaj rutynie nazwę, żeby zapisać.",
+      "stepName": "Nadaj nazwę każdemu krokowi, żeby zapisać.",
+      "stepLength": "Każdy krok musi trwać co najmniej {seconds} s."
+    },
+    "quickTooShort": "Minutnik musi trwać co najmniej {seconds} s.",
+    "stepLimit": "Maksymalna liczba kroków w rutynie: {count}.",
+    "deleteConfirm": {
+      "description": "Rutyna i jej kroki znikną na dobre. Tego nie da się cofnąć."
+    }
+  },
+  "lists": {
+    "title": "Listy",
+    "chipsLabel": "Twoje listy",
+    "settingsButton": "Ustawienia listy",
+    "onWall": "Na ścianie",
+    "onlyOnPhones": "Tylko na telefonach",
+    "summary": {
+      "progress": "Zrobione: {done} z {total}",
+      "empty": "Na razie nic"
+    },
+    "doneGroup": "Zrobione ({count})",
+    "due": {
+      "today": "Dzisiaj",
+      "tomorrow": "Jutro",
+      "overdue": "Po terminie"
+    },
+    "item": {
+      "edit": "Edytuj: {text}",
+      "move": "Przenieś: {text}"
+    },
+    "addBar": {
+      "placeholder": "Dodaj do listy {list}",
+      "submit": "Dodaj"
+    },
+    "empty": {
+      "title": "Na tej liście nic jeszcze nie ma",
+      "body": "Wpisz pierwszą rzecz poniżej. Każda dodana pozycja pojawia się na ścianie po kilku sekundach.",
+      "bodyNotOnWall": "Tej listy nie ma jeszcze na ścianie. Żeby ją tam pokazać, wybierz ją na komputerze dla karty z listą zadań."
+    },
+    "allDone": {
+      "title": "Wszystko zrobione",
+      "daily": "Codziennie zaczyna się od nowa",
+      "weekly": "Co tydzień zaczyna się od nowa ({day})"
+    },
+    "firstList": {
+      "title": "Utwórz swoją pierwszą listę",
+      "placeholder": "Nazwij swoją pierwszą listę",
+      "body": "Zakupy, rzeczy do spakowania, sprawy do załatwienia przed szkołą. Gdy lista już będzie, otwórz Home Screens na komputerze i wybierz ją dla listy zadań na ścianie."
+    },
+    "newList": {
+      "title": "Nowa lista",
+      "placeholder": "Nazwa listy",
+      "submit": "Utwórz listę"
+    },
+    "colourSwatch": "Kolor {number}",
+    "itemSheet": {
+      "title": "Edytuj pozycję",
+      "textLabel": "Pozycja",
+      "dueLabel": "Termin",
+      "dueNone": "Brak",
+      "duePick": "Wybierz dzień",
+      "dayLabel": "Dzień",
+      "whoLabel": "Kto",
+      "whoAdd": "Dodaj kogoś",
+      "save": "Zapisz",
+      "delete": "Skasuj pozycję"
+    },
+    "listSheet": {
+      "nameLabel": "Nazwa listy",
+      "colourLabel": "Kolor",
+      "repeatLabel": "Zaczynaj od nowa",
+      "repeatNever": "Nigdy",
+      "repeatDaily": "Codziennie",
+      "repeatWeekly": "Co tydzień",
+      "repeatDayLabel": "Który dzień",
+      "repeatHelp": "Odznacza wszystko według harmonogramu. Przydaje się przy liście rzeczy do spakowania albo liście przed szkołą. Przy zakupach zostaw wyłączone.",
+      "tidyLabel": "Porządki",
+      "uncheckAll": "Odznacz wszystko",
+      "removeDone": "Usuń zrobione pozycje",
+      "save": "Zapisz",
+      "delete": "Skasuj listę",
+      "confirmDelete": {
+        "description": "Wszystko z tej listy zniknie razem z nią. Tego nie da się cofnąć."
+      }
+    },
+    "share": {
+      "button": "Udostępnij",
+      "nothingOpen": "Wszystko zrobione!"
+    },
+    "loadError": "Nie udało się wczytać twoich list. Sprawdź, czy Home Screens działa, i spróbuj ponownie."
+  },
+  "formOverlay": {
+    "discard": {
+      "title": "Odrzucić zmiany?",
+      "description": "Twoje zmiany nie zostały zapisane.",
+      "confirmLabel": "Odrzuć",
+      "keepEditing": "Edytuj dalej"
+    }
+  },
+  "feedback": {
+    "alertSent": "Wysłano alert na ścianę {name}",
+    "alertSentAll": "Wysłano alert na każdą ścianę",
+    "alertsCleared": "Wyczyszczono alerty na ścianie {name}",
+    "alertsClearedAll": "Wyczyszczono alerty na każdej ścianie",
+    "noConfirm": "Brak odpowiedzi: {name}. Ta ściana może być wyłączona albo offline.",
+    "profileSwitched": "{name}: włączono profil {profile}",
+    "profileCleared": "{name}: widać wszystkie ekrany",
+    "profileAfterSchedule": "{name}: profil {profile} włączy się, gdy skończy się profil {scheduled}",
+    "profileClearedAfterSchedule": "{name}: wszystkie ekrany wrócą, gdy skończy się profil {scheduled}",
+    "profileKeptAfterSchedule": "{name}: profil {profile} zostanie także po końcu swojego harmonogramu",
+    "profileFailed": "{name}: nie udało się przełączyć profilu",
+    "hubBack": "Home Screens znów działa",
+    "alertSentUnnamed": "Wysłano alert na ścianę",
+    "alertsClearedUnnamed": "Wyczyszczono alerty na ścianie"
+  },
+  "tabNotSetUp": {
+    "chores": {
+      "title": "Nie ma jeszcze tablicy obowiązków",
+      "body": "Obowiązki pojawią się tutaj, gdy na którymś z twoich ekranów będzie tablica obowiązków."
+    },
+    "meals": {
+      "title": "Nie ma jeszcze planera posiłków",
+      "body": "Plany posiłków pojawią się tutaj, gdy na którymś z twoich ekranów będzie planer posiłków."
+    },
+    "photos": {
+      "title": "Nie ma jeszcze pokazu slajdów",
+      "body": "Zdjęcia pojawią się tutaj, gdy na którymś z twoich ekranów będzie pokaz slajdów."
+    },
+    "howTo": "Dodaj na komputerze: otwórz {url} i umieść na ekranie.",
+    "notes": {
+      "title": "Nie ma jeszcze tablicy z notatkami",
+      "body": "Notatki pojawią się tutaj, gdy na którymś z twoich ekranów będzie tablica Notatki."
+    },
+    "dayNotes": {
+      "title": "Żaden kalendarz nie pokazuje jeszcze notatek na dni",
+      "body": "Notatki na dni pojawiają się w kalendarzu. Umieść kalendarz na którymś z ekranów albo włącz „Notatki na dni” w jego ustawieniach."
+    }
+  },
+  "choreSettings": {
+    "title": "Ustawienia obowiązków",
+    "grabbingHeading": "Branie obowiązków dodatkowych",
+    "letGoHint": "Ktoś dorosły zawsze może oddać czyjś wzięty obowiązek: dotknij ••• obok obowiązku na karcie Dzisiaj.",
+    "changeAriaLabel": "Zmień zasady brania obowiązków dodatkowych"
+  },
+  "atHome": {
+    "pill": "W domu jest teraz: {day}, {time}"
+  },
+  "notes": {
+    "title": "Notatki",
+    "pages": {
+      "board": "Tablica",
+      "calendar": "Kalendarz"
+    },
+    "boardToCalendar": "Coś na konkretny dzień? Wpisz to do kalendarza.",
+    "onWall": {
+      "zero": "Nic na ścianie",
+      "one": "{count} na ścianie",
+      "few": "{count} na ścianie",
+      "many": "{count} na ścianie",
+      "other": "{count} na ścianie"
+    },
+    "writeNote": "Napisz notatkę",
+    "post": "Powieś na ścianie",
+    "newNote": "Nowa notatka",
+    "editNote": "Edytuj notatkę",
+    "noteLabel": "Notatka",
+    "counter": "{used} / {max}",
+    "fromLabel": "Od",
+    "someone": "Ktoś",
+    "lifeLabel": "Pokazuj przez",
+    "life": {
+      "12h": "12 godzin",
+      "1d": "1 dzień",
+      "3d": "3 dni",
+      "7d": "1 tydzień",
+      "keep": "Bez końca"
+    },
+    "lifeHelp": "Czas liczy się od powieszenia notatki. Wybierz ponownie, żeby liczyć od teraz.",
+    "pin": "Przypnij na górze",
+    "pinned": "Przypięta",
+    "important": "Ważna",
+    "save": "Zapisz",
+    "takeDown": "Zdejmij teraz",
+    "gone": "Zdjęte ({count})",
+    "goneIn": "Zniknie za {time}",
+    "postAgain": "Powieś ponownie",
+    "delete": "Skasuj",
+    "deleteConfirm": "Skasować tę notatkę na dobre?",
+    "keeps": "Zostaje",
+    "timeLeft": {
+      "minute": {
+        "one": "jeszcze {count} min",
+        "few": "jeszcze {count} min",
+        "many": "jeszcze {count} min",
+        "other": "jeszcze {count} min"
+      },
+      "hour": {
+        "one": "jeszcze {count} godz.",
+        "few": "jeszcze {count} godz.",
+        "many": "jeszcze {count} godz.",
+        "other": "jeszcze {count} godz."
+      },
+      "day": {
+        "one": "jeszcze {count} dzień",
+        "few": "jeszcze {count} dni",
+        "many": "jeszcze {count} dni",
+        "other": "jeszcze {count} dnia"
+      }
+    },
+    "justNow": "Przed chwilą",
+    "empty": {
+      "title": "Na tablicy nic jeszcze nie ma",
+      "body": "Napisz notatkę poniżej, a po kilku sekundach pojawi się na ścianie. Notatki same znikają po czasie, który wybierzesz."
+    },
+    "loadError": "Nie udało się wczytać notatek. Sprawdź, czy Home Screens działa, i spróbuj ponownie.",
+    "editAria": "Edytuj notatkę, autor: {name}",
+    "dayNotes": {
+      "sub": "Notatki na dni trafiają do kalendarzy na ścianie",
+      "nextDays": "Następne 7 dni",
+      "addForDay": "Dodaj notatkę na ten dzień",
+      "addAnother": "Dodaj kolejną notatkę",
+      "addAria": "Dodaj notatkę na dzień: {day}",
+      "editAria": "Zmień notatkę na dzień: {day}",
+      "sheetHint": "Pojawi się przy tym dniu w kalendarzach na ścianie.",
+      "placeholder": "Zdjęcia klasowe, wolne od szkoły…",
+      "put": "Wpisz do kalendarza",
+      "remove": "Usuń",
+      "loadError": "Nie udało się wczytać notatek na dni. Sprawdź, czy Home Screens działa, i spróbuj ponownie.",
+      "saved": "Zapisano na dzień: {day}. Pojawi się na ścianie, gdy ten dzień będzie widać w kalendarzu.",
+      "removed": "Usunięto notatkę",
+      "undo": "Cofnij",
+      "atLimit": "Notatka na dzień nie może być dłuższa."
+    },
+    "drawing": "Rysunek",
+    "drawingHelp": "Narysowano na ścianie. Możesz zmienić, od kogo jest i jak długo zostanie."
+  },
+  "mealSheet": {
+    "ariaLabel": "{slot}, {date}",
+    "savesToMealie": "Zapisuje się w Mealie",
+    "mainDish": "Danie główne",
+    "change": "Zmień",
+    "changeAriaLabel": "Zmień: {meal}",
+    "chooseMain": "Wybierz danie główne",
+    "withThisMeal": "Do tego posiłku",
+    "swapAriaLabel": "Zmień: {meal} ({kind})",
+    "moveUp": "Przenieś wyżej: {meal}",
+    "moveDown": "Przenieś niżej: {meal}",
+    "remove": "Usuń: {meal}",
+    "add": {
+      "side": "Dodaj dodatek",
+      "dessert": "Dodaj deser",
+      "drink": "Dodaj napój",
+      "main": "Dodaj kolejne danie główne"
+    },
+    "servingTime": "Pora podania",
+    "usualTime": "Zwykle o {time}",
+    "timeThisMeal": "Tylko dla tego posiłku",
+    "timePick": "Wybierz godzinę dla tego posiłku",
+    "timeKeptHere": "Tę godzinę przechowuje Home Screens. W Mealie nie ma na nią miejsca, więc tam jej nie będzie.",
+    "clear": {
+      "breakfast": "Wyczyść to śniadanie",
+      "lunch": "Wyczyść ten obiad",
+      "snack": "Wyczyść tę przekąskę",
+      "dinner": "Wyczyść tę kolację"
+    },
+    "clearConfirm": {
+      "title": {
+        "breakfast": "Wyczyścić śniadanie ({day})?",
+        "lunch": "Wyczyścić obiad ({day})?",
+        "snack": "Wyczyścić przekąskę ({day})?",
+        "dinner": "Wyczyścić kolację ({day})?"
+      },
+      "confirm": {
+        "breakfast": "Wyczyść śniadanie",
+        "lunch": "Wyczyść obiad",
+        "snack": "Wyczyść przekąskę",
+        "dinner": "Wyczyść kolację"
+      },
+      "description": {
+        "one": "Z planu zniknie: {dish}, razem z daniem podawanym do tego posiłku.",
+        "few": "Z planu zniknie: {dish}, razem z {count} daniami podawanymi do tego posiłku.",
+        "many": "Z planu zniknie: {dish}, razem z {count} daniami podawanymi do tego posiłku.",
+        "other": "Z planu zniknie: {dish}, razem z {count} dania podawanego do tego posiłku."
+      },
+      "descriptionMealie": {
+        "one": "Z planu, także w Mealie, zniknie: {dish}, razem z daniem podawanym do tego posiłku.",
+        "few": "Z planu, także w Mealie, zniknie: {dish}, razem z {count} daniami podawanymi do tego posiłku.",
+        "many": "Z planu, także w Mealie, zniknie: {dish}, razem z {count} daniami podawanymi do tego posiłku.",
+        "other": "Z planu, także w Mealie, zniknie: {dish}, razem z {count} dania podawanego do tego posiłku."
+      }
+    },
+    "timeAndOrderKeptHere": "Tę godzinę i kolejność dań przechowuje Home Screens. W Mealie nie ma miejsca na żadną z nich, więc tam ich nie będzie.",
+    "shop": {
+      "add": "Dodaj składniki do listy {list}",
+      "added": "Składniki są na liście {list}.",
+      "onList": "Składniki tego posiłku są na liście {list}.",
+      "addAgain": "Dodaj ponownie"
+    }
+  },
+  "mealPicker": {
+    "swap": {
+      "side": "Zmień dodatek",
+      "dessert": "Zmień deser",
+      "drink": "Zmień napój",
+      "main": "Zmień drugie danie główne"
+    },
+    "savedAs": {
+      "side": "Dodatki",
+      "dessert": "Desery",
+      "drink": "Napoje",
+      "main": "Dania główne"
+    },
+    "everythingElse": "Wszystko inne",
+    "typePlaceholder": {
+      "side": "Znajdź dodatek albo wpisz własny",
+      "dessert": "Znajdź deser albo wpisz własny",
+      "drink": "Znajdź napój albo wpisz własny",
+      "main": "Znajdź posiłek albo wpisz własny"
+    },
+    "typeInstead": "Wpisz po prostu „{query}”",
+    "typeInsteadNote": "Trafi do planu tak, jak wpisano, bez zapisywania w twoich posiłkach.",
+    "noneTitle": "Żaden posiłek nie pasuje do „{query}”",
+    "noneDescription": "Sprawdź pisownię albo wpisz nazwę poniżej."
+  },
+  "mealie": {
+    "pill": {
+      "updated": "· Ostatnia aktualizacja: {time}"
+    },
+    "notConnected": {
+      "description": "Plan posiłków ma pochodzić z Mealie, ale adres albo token Mealie nie jest zapisany. Dodaj je na komputerze w sekcji {place} albo w ustawieniach posiłków przełącz plan z powrotem na Home Screens."
+    },
+    "tokenRefused": {
+      "description": "Mealie nie przyjmuje już zapisanego tokenu. Być może skasowano go w Mealie. Utwórz tam nowy i zapisz go na komputerze w sekcji {place}."
+    },
+    "setup": {
+      "description": "Sprawdź adres Mealie na komputerze w sekcji {place}. Jeśli jest poprawny, Mealie może wymagać aktualizacji."
+    },
+    "connection": {
+      "description": "Sprawdź, czy ten telefon ma połączenie, i spróbuj ponownie."
+    },
+    "paused": {
+      "tokenDescription": "Utwórz nowy token w Mealie i zapisz go na komputerze w sekcji {place}. Do tego czasu planowanie jest wstrzymane.",
+      "tokenDescriptionWithTime": "Utwórz nowy token w Mealie i zapisz go na komputerze w sekcji {place}. Do tego czasu planowanie jest wstrzymane. To plan z {time}.",
+      "setupDescription": "Sprawdź adres Mealie na komputerze w sekcji {place}. Jeśli jest poprawny, Mealie może wymagać aktualizacji. Do tego czasu planowanie jest wstrzymane.",
+      "setupDescriptionWithTime": "Sprawdź adres Mealie na komputerze w sekcji {place}. Jeśli jest poprawny, Mealie może wymagać aktualizacji. Do tego czasu planowanie jest wstrzymane. To plan z {time}."
+    },
+    "saveFailed": {
+      "token": "Mealie nie wpuszcza Home Screens, więc nie zapisano zmiany.",
+      "setup": "Home Screens nie może korzystać z tej instalacji Mealie, więc nie zapisano zmiany.",
+      "notConnected": "Nie połączono z Mealie, więc nie zapisano zmiany.",
+      "unreachable": "Mealie nie odpowiada, więc nie zapisano zmiany. Spróbuj ponownie za chwilę."
+    },
+    "search": {
+      "placeholderCount": {
+        "one": "Szukaj w Mealie (1 przepis)",
+        "few": "Szukaj wśród {count} przepisów w Mealie",
+        "many": "Szukaj wśród {count} przepisów w Mealie",
+        "other": "Szukaj wśród {count} przepisu w Mealie"
+      },
+      "ariaLabel": "Szukaj w przepisach z Mealie",
+      "clear": "Wyczyść wyszukiwanie",
+      "recipeCount": {
+        "one": "1 przepis",
+        "few": "{count} przepisy",
+        "many": "{count} przepisów",
+        "other": "{count} przepisu"
+      },
+      "favoritesCount": {
+        "one": "1 ulubiony",
+        "few": "{count} ulubione, od A do Z",
+        "many": "{count} ulubionych, od A do Z",
+        "other": "{count} ulubionego, od A do Z"
+      },
+      "recentHeading": "Najpierw ostatnio przygotowane",
+      "noneTitle": "W Mealie nie ma przepisów o nazwie „{query}”",
+      "noFavoritesTitle": "Nie ma jeszcze ulubionych",
+      "noFavoritesDescription": "Dotknij serca przy przepisie w Mealie, a pojawi się tutaj.",
+      "noRecentTitle": "Nic jeszcze nie przygotowano",
+      "noRecentDescription": "Przepisy oznaczone w Mealie jako przygotowane pojawiają się tutaj, od najnowszych.",
+      "errorDescription": "Mealie nie odpowiada. Sprawdź, czy Mealie działa, i spróbuj ponownie.",
+      "typeInstead": "Wpisz po prostu „{query}”",
+      "noneInCategoryTitle": "W kategorii {category} nie ma jeszcze przepisów",
+      "noneInCategoryDescription": "Wyszukaj przepis po nazwie albo wybierz Ulubione."
+    },
+    "library": {
+      "info": "Przepisy są w Mealie. Dotknij przepisu, żeby otworzyć go tam, albo przycisku z ekranem, żeby pokazać go na ścianie.",
+      "placeholder": "Szukaj przepisów…",
+      "placeholderCount": {
+        "one": "Szukaj (1 przepis)…",
+        "few": "Szukaj wśród {count} przepisów…",
+        "many": "Szukaj wśród {count} przepisów…",
+        "other": "Szukaj wśród {count} przepisu…"
+      },
+      "noneDescription": "Sprawdź pisownię albo spróbuj z krótszym słowem.",
+      "moreFailed": "Nie udało się pobrać kolejnych przepisów.",
+      "emptyTitle": "W Mealie nie ma jeszcze przepisów",
+      "emptyDescription": "Przepisy dodane w Mealie pojawiają się tutaj.",
+      "openRecipeAriaLabel": "Otwórz w Mealie: {meal}",
+      "noFavoritesDescription": "Dotknij serca przy dowolnym przepisie, a pojawi się tutaj."
+    },
+    "grocery": {
+      "lists": "Listy zakupów",
+      "listLeft": {
+        "one": "{list}, 1 rzecz do kupienia",
+        "few": "{list}, {count} rzeczy do kupienia",
+        "many": "{list}, {count} rzeczy do kupienia",
+        "other": "{list}, {count} rzeczy do kupienia"
+      },
+      "hint": "Twoja lista z Mealie. To, co odhaczysz tutaj, jest odhaczane także w Mealie.",
+      "connectionDescription": "Sprawdź, czy ten telefon ma połączenie, i spróbuj ponownie."
+    },
+    "suggest": {
+      "failed": "Mealie nie może teraz zaproponować posiłków. Spróbuj ponownie za chwilę.",
+      "confirmTitle": {
+        "one": "Wypełnić pustą kolację?",
+        "few": "Wypełnić puste kolacje?",
+        "many": "Wypełnić puste kolacje?",
+        "other": "Wypełnić puste kolacje?"
+      },
+      "confirmDescription": {
+        "one": "Home Screens wybierze z twoich przepisów w Mealie kolację na pusty wieczór w tym tygodniu i zapisze ją w Mealie. Wieczór, który ma w Mealie regułę planu posiłków, trzyma się tej reguły.",
+        "few": "Home Screens wybierze z twoich przepisów w Mealie kolacje na {count} puste wieczory w tym tygodniu i zapisze je w Mealie. Wieczory, które mają w Mealie regułę planu posiłków, trzymają się tej reguły.",
+        "many": "Home Screens wybierze z twoich przepisów w Mealie kolacje na {count} pustych wieczorów w tym tygodniu i zapisze je w Mealie. Wieczory, które mają w Mealie regułę planu posiłków, trzymają się tej reguły.",
+        "other": "Home Screens wybierze z twoich przepisów w Mealie kolacje na {count} pustego wieczoru w tym tygodniu i zapisze je w Mealie. Wieczory, które mają w Mealie regułę planu posiłków, trzymają się tej reguły."
+      },
+      "confirmDescriptionDates": {
+        "one": "Home Screens wybierze z twoich przepisów w Mealie kolację na pusty wieczór ({range}) i zapisze ją w Mealie. Wieczór, który ma w Mealie regułę planu posiłków, trzyma się tej reguły.",
+        "few": "Home Screens wybierze z twoich przepisów w Mealie kolacje na {count} puste wieczory ({range}) i zapisze je w Mealie. Wieczory, które mają w Mealie regułę planu posiłków, trzymają się tej reguły.",
+        "many": "Home Screens wybierze z twoich przepisów w Mealie kolacje na {count} pustych wieczorów ({range}) i zapisze je w Mealie. Wieczory, które mają w Mealie regułę planu posiłków, trzymają się tej reguły.",
+        "other": "Home Screens wybierze z twoich przepisów w Mealie kolacje na {count} pustego wieczoru ({range}) i zapisze je w Mealie. Wieczory, które mają w Mealie regułę planu posiłków, trzymają się tej reguły."
+      },
+      "confirmLabel": "Wypełnij kolacje"
+    },
+    "weekShop": {
+      "rowTitle": "Posiłki z tego tygodnia",
+      "rowSome": {
+        "one": "1 zaplanowanego przepisu nie ma jeszcze na tej liście",
+        "few": "{count} zaplanowanych przepisów nie ma jeszcze na tej liście",
+        "many": "{count} zaplanowanych przepisów nie ma jeszcze na tej liście",
+        "other": "{count} zaplanowanego przepisu nie ma jeszcze na tej liście"
+      },
+      "rowAll": "Każdy zaplanowany przepis jest na tej liście",
+      "rowAdd": "Dodaj to, czego potrzeba",
+      "rowLook": "Zobacz ponownie",
+      "sheetTitle": "Dodaj posiłki z tego tygodnia",
+      "intro": "Wszystko, czego potrzeba do tych przepisów, trafi na listę {list}. Jeśli coś już na niej jest, Mealie dopisze to do tej samej pozycji.",
+      "already": "Już na liście {list}",
+      "nothingToAdd": "Nie ma nic do dodania",
+      "typed": {
+        "one": "{meals}: wpisano tylko nazwę, więc w Mealie nie ma do tego przepisu. Dodaj potrzebne rzeczy w polu na liście.",
+        "few": "{meals}: wpisano tylko nazwy, więc w Mealie nie ma do nich przepisów. Dodaj potrzebne rzeczy w polu na liście.",
+        "many": "{meals}: wpisano tylko nazwy, więc w Mealie nie ma do nich przepisów. Dodaj potrzebne rzeczy w polu na liście.",
+        "other": "{meals}: wpisano tylko nazwy, więc w Mealie nie ma do nich przepisów. Dodaj potrzebne rzeczy w polu na liście."
+      },
+      "add": {
+        "one": "Dodaj 1 posiłek do listy {list}",
+        "few": "Dodaj {count} posiłki do listy {list}",
+        "many": "Dodaj {count} posiłków do listy {list}",
+        "other": "Dodaj {count} posiłku do listy {list}"
+      },
+      "addNone": "Zaznacz posiłek do dodania",
+      "timesFor": "Ile razy przygotować: {meal}",
+      "fewer": "O jeden raz mniej: {meal}",
+      "more": "O jeden raz więcej: {meal}"
+    }
+  },
+  "calendarTab": {
+    "title": "Kalendarz",
+    "sub": "Co jest każdego dnia i notatki na ścianę",
+    "addEvent": "Dodaj wydarzenie",
+    "addNote": "Dodaj notatkę",
+    "addEventAria": "Dodaj wydarzenie: {day}",
+    "allDay": "Cały dzień",
+    "repeats": "Powtarza się",
+    "changeAria": "Zmień: {title}",
+    "peekAria": "Otwórz: {title}",
+    "hide": {
+      "button": "Ukryj to wydarzenie",
+      "short": "Ukryj",
+      "explain": "Zostaje w kalendarzu {calendar}. Home Screens tylko przestaje je pokazywać, na ścianie i tutaj.",
+      "explainPlain": "Zostaje w swoim kalendarzu. Home Screens tylko przestaje je pokazywać, na ścianie i tutaj.",
+      "askTitle": "Ukryć „{title}”?",
+      "askBody": "To wydarzenie się powtarza. W każdej chwili możesz je przywrócić w Ukrytych wydarzeniach.",
+      "done": "Ukryto: {title}.",
+      "row": {
+        "one": "1 wydarzenie jest ukryte.",
+        "few": "{count} wydarzenia są ukryte.",
+        "many": "{count} wydarzeń jest ukrytych.",
+        "other": "{count} wydarzenia jest ukryte."
+      },
+      "see": "Zobacz je"
+    },
+    "hidden": {
+      "title": "Ukryte wydarzenia",
+      "intro": "Wydarzenia, których twoja rodzina nie chce pokazywać. Nadal są w swoich kalendarzach.",
+      "oneDay": "Jeden dzień",
+      "showAgain": "Pokaż ponownie",
+      "showAgainAria": "Pokaż ponownie: {title}",
+      "shown": "Znów widać: {title}.",
+      "passes": "Ukryty dzień sam znika z tej listy kilka tygodni po tym, jak minie."
+    },
+    "googleCalendar": "Google Calendar",
+    "appleCalendar": "Kalendarz Apple",
+    "unreachable": "Nie udało się połączyć z Home Screens, więc na razie nic się nie zmieniło. Wszystko, co tu wpisano, nadal tu jest.",
+    "loadError": "Nie udało się wczytać wydarzeń, więc niektóre dni mogą wyglądać na puste. Spróbuj ponownie za minutę.",
+    "added": "Dodano do kalendarza {calendar}. Za kilka sekund pojawi się na ścianie.",
+    "changed": "Zmieniono. Za kilka sekund będzie to widać na ścianie.",
+    "removed": "Usunięto z kalendarza {calendar}.",
+    "offTitle": "Dodawanie wydarzeń jest wyłączone",
+    "offBody": "Można je włączyć w sekcji {place}. Notatki na dni działają jak zawsze.",
+    "signInTitle": "Dodawanie wydarzeń wymaga jeszcze jednego kroku",
+    "signInBody": "Dodawanie wydarzeń wymaga jeszcze jednego logowania w Google. Znajdziesz je w sekcji {place}.",
+    "pickTitle": "Nie wybrano kalendarza dla nowych wydarzeń",
+    "pickBody": "Wybierz kalendarze, do których mogą trafiać nowe wydarzenia, w sekcji {place}. Notatki na dni działają jak zawsze.",
+    "unreachableTitle": "Google Calendar nie odpowiada",
+    "unreachableBody": "Dodawanie wydarzeń wróci, gdy tylko pojawi się odpowiedź. Notatki na dni działają jak zawsze.",
+    "justThisDay": "Tylko ten dzień",
+    "everyTime": "Wszystkie powtórzenia",
+    "keepIt": "Zostaw",
+    "backToForm": "Wróć do formularza",
+    "saveAsk": {
+      "title": "Zmień: {title}"
+    },
+    "removeAsk": {
+      "body": "Zniknie z kalendarza {calendar} u wszystkich: tutaj, na ścianie i w aplikacji {app}."
+    },
+    "form": {
+      "newTitle": "Nowe wydarzenie",
+      "changeTitle": "Zmień wydarzenie",
+      "what": "Co to za wydarzenie?",
+      "whatPlaceholder": "Trening piłki, dentysta…",
+      "day": "Dzień",
+      "firstDay": "Pierwszy dzień",
+      "lastDay": "Ostatni dzień",
+      "allDay": "Cały dzień",
+      "allDayLocked": "Trwa dłużej niż jeden dzień, więc zostaje całodniowe.",
+      "starts": "Początek",
+      "ends": "Koniec",
+      "endsOn": "Koniec: {day}, {time} · {length}",
+      "hours": {
+        "one": "{count} godzina",
+        "few": "{count} godziny",
+        "many": "{count} godzin",
+        "other": "{count} godziny"
+      },
+      "minutes": "{count} min",
+      "hoursMinutes": "{hours} godz. {minutes} min",
+      "repeats": "Powtarza się",
+      "stops": "Koniec powtarzania",
+      "stopsNever": "Nigdy",
+      "stopsOnDate": "W wybranym dniu",
+      "done": "Gotowe",
+      "calendar": "Kalendarz",
+      "staysOnGoogle": "Wydarzenie zostaje w swoim kalendarzu. Żeby je przenieść, zmień je w Google Calendar.",
+      "staysOnICloud": "Wydarzenie zostaje w swoim kalendarzu. Żeby je przenieść, zmień je w Kalendarzu Apple.",
+      "place": "Miejsce",
+      "placeOptional": "(jeśli chcesz)",
+      "placePlaceholder": "Dodaj miejsce",
+      "add": "Dodaj do kalendarza",
+      "remove": "Usuń",
+      "fromWall": "Zaczęto na ścianie {wall}. Dzień: {day}.",
+      "changedElsewhere": "Ktoś przed chwilą zmienił to wydarzenie, więc widzisz najnowszą wersję. Wprowadź swoją zmianę jeszcze raz i zapisz.",
+      "repeatsNote": "Wydarzenie „{title}” się powtarza. Przy zapisywaniu wybierzesz: tylko ten dzień albo wszystkie powtórzenia.",
+      "noCalendars": "Żaden kalendarz nie przyjmuje jeszcze nowych wydarzeń. Wybierz kalendarze w sekcji {place}."
+    },
+    "troubleSignInTitle": "Google Calendar wymaga ponownego logowania",
+    "troubleSignInBody": "Wydarzenia z Google Calendar przestały się aktualizować tutaj i na ścianie. Zaloguj się ponownie na komputerze w sekcji {place}. Notatki na dni działają jak zawsze.",
+    "troubleOneTitle": "Kalendarz {name} się nie aktualizuje",
+    "troubleSomeTitle": "Niektóre kalendarze się nie aktualizują",
+    "troubleFailingBody": "Tutaj i na ścianie może brakować niektórych wydarzeń. Home Screens próbuje dalej."
+  },
+  "wallWaiting": {
+    "title": {
+      "one": "Jedna ściana czeka na wpuszczenie.",
+      "few": "{count} ściany czekają na wpuszczenie.",
+      "many": "{count} ścian czeka na wpuszczenie.",
+      "other": "{count} ściany czeka na wpuszczenie."
+    },
+    "openEditor": "Otwórz edytor, żeby wpuścić"
+  },
+  "grownUpCode": {
+    "setTitle": "Ustaw kod dorosłych",
+    "changeTitle": "Zmień kod dorosłych",
+    "explain": "Cztery cyfry, o które ściana pyta przed wydaniem żetonów, żeby dziecko nie mogło wydać ich samo. Co jeszcze chroni ten kod, można wybrać na komputerze.",
+    "codeLabel": "Cztery cyfry",
+    "againLabel": "Jeszcze raz to samo",
+    "save": "Zapisz kod",
+    "problem": {
+      "format": "Użyj czterech cyfr.",
+      "mismatch": "Kody się różnią."
+    },
+    "saved": "Zapisano kod dorosłych",
+    "nudge": "Dzieci mogą wydawać żetony na ścianie bez pytania. Kod dorosłych temu zapobiega.",
+    "dismiss": "Nie pokazuj tego więcej"
+  },
+  "savedNotes": {
+    "scrapbook": {
+      "title": "Nasze notatki",
+      "fileName": "Nasze notatki",
+      "hint": "Otwórz tę stronę w dowolnej przeglądarce. Żeby ją wydrukować, użyj opcji Drukuj w przeglądarce.",
+      "count": {
+        "one": "{count} notatka",
+        "few": "{count} notatki",
+        "many": "{count} notatek",
+        "other": "{count} notatki"
+      },
+      "missing": {
+        "one": "Nie udało się znaleźć {count} rysunku, więc został pominięty.",
+        "few": "Nie udało się znaleźć {count} rysunków, więc zostały pominięte.",
+        "many": "Nie udało się znaleźć {count} rysunków, więc zostały pominięte.",
+        "other": "Nie udało się znaleźć {count} rysunku, więc został pominięty."
+      }
+    }
+  }
+}

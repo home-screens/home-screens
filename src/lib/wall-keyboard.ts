@@ -34,6 +34,8 @@ export interface WallKeyboardLayout {
 
 const QWERTY = ['qwertyuiop', 'asdfghjkl', 'zxcvbnm'] as const;
 
+const NORWEGIAN: WallKeyboardLayout = { rows: ['qwertyuiopå', 'asdfghjkløæ', 'zxcvbnm'], accents: 'éèêîóòôàü' };
+
 const LAYOUTS: Record<string, WallKeyboardLayout> = {
   en: { rows: QWERTY },
   // ê and î for the French words on a Dutch shopping list: crème fraîche, crêpes.
@@ -45,6 +47,17 @@ const LAYOUTS: Record<string, WallKeyboardLayout> = {
   pt: { rows: ['qwertyuiop', 'asdfghjklç', 'zxcvbnm'], accents: 'áâãàéêíóôõú' },
   // é for idé, allé, café and the stressed én.
   da: { rows: ['qwertyuiopå', 'asdfghjklæø', 'zxcvbnm'], accents: 'éèü' },
+  it: { rows: QWERTY, accents: 'àèéìòù' },
+  // é and è for idé, kafé and crème fraiche.
+  sv: { rows: ['qwertyuiopå', 'asdfghjklöä', 'zxcvbnm'], accents: 'éèêàü' },
+  // ø before æ, the reverse of the Danish row. é, ò and ô for kafé, òg and fôr,
+  // è and î for crème fraîche.
+  nb: NORWEGIAN,
+  nn: NORWEGIAN,
+  no: NORWEGIAN,
+  // Polish types on plain QWERTY and reaches its own nine letters by holding a
+  // key, which this keyboard does not have, so they sit in the row above.
+  pl: { rows: QWERTY, accents: 'ąćęłńóśźż' },
 };
 
 /**

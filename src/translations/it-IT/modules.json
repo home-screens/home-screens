@@ -1,0 +1,2206 @@
+{
+  "clock": {
+    "name": "Orologio",
+    "am": "AM",
+    "pm": "PM",
+    "weekShort": "Sett.",
+    "dayShort": "Giorno",
+    "binaryHoursLabel": "H",
+    "binaryMinutesLabel": "M",
+    "binarySecondsLabel": "S",
+    "barHoursLabel": "H",
+    "barMinutesLabel": "M",
+    "barSecondsLabel": "S",
+    "arc": {
+      "morningLabel": "6:00",
+      "eveningLabel": "18:00",
+      "beforeDawn": "prima dell'alba",
+      "afterDusk": "dopo il tramonto"
+    },
+    "elapsed": {
+      "setReferenceTime": "Scegli un'ora di inizio nell'editor e il contatore parte qui",
+      "since": "da {label}",
+      "until": "fino a {label}",
+      "notYet": "non ancora",
+      "elapsed": "trascorso"
+    },
+    "fuzzy": {
+      "oclock": "{hour} in punto",
+      "justPast": "{hour} e qualche minuto",
+      "tenPast": "{hour} e dieci",
+      "quarterPast": "{hour} e un quarto",
+      "twentyPast": "{hour} e venti",
+      "twentyFivePast": "{hour} e venticinque",
+      "halfPast": "{hour} e mezza",
+      "twentyFiveTo": "{next} meno venticinque",
+      "twentyTo": "{next} meno venti",
+      "quarterTo": "{next} meno un quarto",
+      "tenTo": "{next} meno dieci",
+      "almost": "{next} meno cinque"
+    },
+    "word": {
+      "oclock": "Ore {hour} in punto",
+      "atMinute": "Ore {hour} e {minute}",
+      "hours": {
+        "1": "una",
+        "2": "due",
+        "3": "tre",
+        "4": "quattro",
+        "5": "cinque",
+        "6": "sei",
+        "7": "sette",
+        "8": "otto",
+        "9": "nove",
+        "10": "dieci",
+        "11": "undici",
+        "12": "dodici"
+      },
+      "onesCompound": {
+        "1": "'uno",
+        "2": "due",
+        "3": "tré",
+        "4": "quattro",
+        "5": "cinque",
+        "6": "sei",
+        "7": "sette",
+        "8": "'otto",
+        "9": "nove"
+      },
+      "minuteOnes": {
+        "1": "uno",
+        "2": "due",
+        "3": "tré",
+        "4": "quattro",
+        "5": "cinque",
+        "6": "sei",
+        "7": "sette",
+        "8": "otto",
+        "9": "nove"
+      },
+      "minutes": {
+        "0": "zero",
+        "10": "dieci",
+        "11": "undici",
+        "12": "dodici",
+        "13": "tredici",
+        "14": "quattordici",
+        "15": "quindici",
+        "16": "sedici",
+        "17": "diciassette",
+        "18": "diciotto",
+        "19": "diciannove",
+        "20": "venti",
+        "30": "trenta",
+        "40": "quaranta",
+        "50": "cinquanta"
+      },
+      "minuteJoin": "{tens}{ones}"
+    }
+  },
+  "countdown": {
+    "name": "Conto alla rovescia",
+    "noEvents": "Aggiungi una data nell'editor e il conto alla rovescia parte qui",
+    "noUpcoming": "Nessun evento in arrivo",
+    "agoSuffix": "(fa)",
+    "todayBang": "Oggi!",
+    "moreCount": "+{count} in più",
+    "unitDays": "giorni",
+    "unitHours": "ore",
+    "unitMinutes": "min",
+    "unitSeconds": "s"
+  },
+  "date": {
+    "weekShort": "Sett.",
+    "dayShort": "Giorno",
+    "weekAbbrev": "SETT",
+    "dayAbbrev": "GIORNO"
+  },
+  "year-progress": {
+    "week": "Settimana"
+  },
+  "garbage-day": {
+    "header": "Calendario della raccolta",
+    "nextDay": "Prossimo ritiro: {day}",
+    "emptyState": "Imposta i giorni di raccolta nell'editor e i ritiri compaiono qui",
+    "labels": {
+      "trash": "Rifiuti",
+      "recycling": "Riciclo",
+      "yardWaste": "Rifiuti verdi"
+    },
+    "frequency": {
+      "weekly": "{day}",
+      "biweekly": "{day}, ogni due settimane"
+    }
+  },
+  "calendar": {
+    "allDay": "Tutto il giorno",
+    "noEvents": "Nessun evento",
+    "noUpcomingEvents": "Nessun evento in arrivo",
+    "weekShort": "Sett.",
+    "moreCount": "+{count} in più",
+    "fromTime": "Dalle ore {time}",
+    "untilTime": "Fino alle ore {time}",
+    "loadingEvents": "Caricamento degli eventi…",
+    "weekOf": "Settimana dal giorno {date}",
+    "legendLabel": "Fonti del calendario",
+    "publicHolidays": "Giorni festivi",
+    "sourceNotUpdating": "{name}, ultimo aggiornamento: {time}",
+    "sourceNotUpdatingNoTime": "{name}: nessun aggiornamento",
+    "sourcesNotUpdating": "Alcuni calendari non si aggiornano",
+    "notUpdatingSince": "Ultimo aggiornamento: {time}",
+    "signInAgain": "Il calendario chiede di accedere di nuovo",
+    "signInAgainHint": "Apri {place} su un computer e collega Google Calendar.",
+    "noSourcesYet": "Ancora nessun calendario scelto",
+    "noSourcesYetHint": "Scegli quali calendari mostrare in {place}",
+    "savedShort": "salvato",
+    "holiday": "Festività",
+    "birthday": "Compleanno",
+    "birthdayWithAge": "Compleanno · compie {age} anni",
+    "daySheet": {
+      "eventCount": {
+        "one": "{count} evento",
+        "other": "{count} eventi"
+      },
+      "toTime": "fine: {time}",
+      "openDay": "Vedi tutti gli eventi del giorno {date}",
+      "empty": "Ancora niente in questo giorno",
+      "addEvent": "Aggiungi evento"
+    },
+    "eventForm": {
+      "newKicker": "Nuovo evento · {weekday}",
+      "changeKicker": "Modifica evento · {weekday}",
+      "what": "Che cos'è?",
+      "namePlaceholder": "Scrivi un nome",
+      "typeOnPhone": "Scrivi dal telefono",
+      "handoffBody": "Inquadra qui con la fotocamera del telefono. Si apre il modulo per il nuovo evento: {day}.",
+      "backToKeyboard": "Torna alla tastiera della parete",
+      "repeats": "Si ripete",
+      "howOften": "Ogni quanto?",
+      "repeatNote": "Continua finché non viene cambiato o rimosso. Per farlo finire in una certa data, impostala dal telefono.",
+      "starts": "Inizio",
+      "ends": "Fine",
+      "howLong": "Durata",
+      "endsAt": "Fine: {time}",
+      "endsLength": "{time} · {length}",
+      "hours": {
+        "one": "{count} ora",
+        "other": "{count} ore"
+      },
+      "minutes": "{count} min",
+      "hoursMinutes": "{hours} h {minutes} min",
+      "length30": "30 min",
+      "length60": "1 ora",
+      "length90": "1 ora e mezza",
+      "length120": "2 ore",
+      "length180": "3 ore",
+      "lengthOther": "Altra",
+      "calendar": "Calendario",
+      "staysOn": "Resta nel suo calendario",
+      "add": "Aggiungi al calendario",
+      "save": "Salva",
+      "cancel": "Annulla",
+      "tryAgain": "Riprova",
+      "done": "Fatto",
+      "changedElsewhere": "Qualcuno ha modificato questo evento un momento fa. Questa è la versione più recente: rifai la tua modifica.",
+      "changeTitle": "Modifica {title}",
+      "backToForm": "Torna al modulo"
+    },
+    "viewLabels": {
+      "daily": "Giorni",
+      "agenda": "Agenda",
+      "week": "Settimana",
+      "multiWeek": "Settimane",
+      "rolling": "Da oggi",
+      "month": "Mese"
+    },
+    "wallSwitch": {
+      "viewsLabel": "Viste",
+      "sheetEyebrow": "Mostra una persona",
+      "sheetTitle": "Di chi vuoi vedere il calendario?",
+      "everyCalendar": "Tutti i calendari",
+      "peopleCount": {
+        "one": "{count} persona",
+        "other": "{count} persone"
+      },
+      "showEveryone": "Mostra tutti"
+    },
+    "calendarsSheet": {
+      "eyebrow": "Su questa parete",
+      "title": "Calendari",
+      "show": "Mostra",
+      "hidden": "Nascosto su questa parete",
+      "pickColor": "Scegli un colore",
+      "color": "Colore",
+      "allCalendars": "Tutti i calendari",
+      "colorOf": "Colore per {name}",
+      "showName": "Mostra {name}"
+    }
+  },
+  "fullscreen-calendar": {
+    "noEvents": "Nessun evento",
+    "noEventsThisMonth": "Nessun evento questo mese",
+    "noEventsThisWeek": "Nessun evento questa settimana",
+    "noEventsToday": "Nessun evento oggi",
+    "noUpcomingEvents": "Nessun evento in arrivo",
+    "moreCount": "+{count} in più",
+    "headerUpcoming": "In arrivo",
+    "viewLabels": {
+      "schedule": "Programma",
+      "weekList": "Settimana",
+      "monthGrid": "Mese",
+      "dayTimeline": "Giorno",
+      "agenda": "Agenda",
+      "familyGrid": "Famiglia",
+      "freeTime": "Tempo libero",
+      "rolling": "Da oggi",
+      "multiWeek": "Settimane"
+    },
+    "zones": {
+      "morning": "Mattina",
+      "afternoon": "Pomeriggio",
+      "evening": "Sera"
+    },
+    "ariaLabels": {
+      "currentTemperature": "Temperatura attuale: {temp} gradi",
+      "view": "Vista: {label}",
+      "dayTimeline": "Linea del tempo del giorno",
+      "scheduleTimeGrid": "Griglia oraria del programma",
+      "currentTime": "Ora attuale: {time}",
+      "eventAllDay": "{title}, tutto il giorno",
+      "eventTimed": "{title}, dalle ore {start} alle ore {end}",
+      "eventTimedAtLocation": "{title}, dalle ore {start} alle ore {end}, luogo: {location}",
+      "eventAtTime": "{title}, ore {time}",
+      "eventAtTimeAtLocation": "{title}, ore {time}, luogo: {location}",
+      "monthCell": "{date}, eventi: {count}",
+      "legend": "Fonti del calendario",
+      "familyGrid": "Griglia settimanale della famiglia"
+    },
+    "fromTime": "Dalle ore {time}",
+    "untilTime": "Fino alle ore {time}",
+    "weekOf": "Settimana dal giorno {date}",
+    "weekNumber": "Settimana {number}",
+    "holiday": "Festività",
+    "birthday": "Compleanno",
+    "birthdayWithAge": "Compleanno · compie {age} anni",
+    "birthdayShort": "Compleanno",
+    "birthdayAgeShort": "compie {age} anni",
+    "headerFreeTime": "Tempo libero",
+    "everyone": "Tutti",
+    "thisWeekCount": {
+      "one": "{count} questa settimana",
+      "other": "{count} questa settimana"
+    },
+    "upNext": {
+      "next": "A seguire",
+      "now": "Ora",
+      "laterToday": "Più tardi oggi",
+      "alsoOn": "Anche {day}",
+      "earlier": "Già passati oggi",
+      "tomorrow": "Domani, {day}",
+      "nothingElseToday": "Nient'altro per oggi",
+      "moreToday": {
+        "one": "{count} altro oggi",
+        "other": "altri {count} oggi"
+      },
+      "minutesLeft": {
+        "one": "ancora {count} min",
+        "other": "ancora {count} min"
+      },
+      "done": "Finito"
+    },
+    "freeTime": {
+      "today": "Oggi",
+      "household": "Tutta la famiglia",
+      "everyoneFree": "Tutti liberi",
+      "nobodyFree": "Nessun tempo libero in comune",
+      "rangeToday": "{range} oggi",
+      "noCommonTimeToday": "Oggi nessuno è libero nello stesso momento",
+      "alsoToday": "Anche {ranges}.",
+      "tomorrowFrom": "Domani: {range}.",
+      "tomorrowNone": "Domani: nessun tempo libero in comune.",
+      "tomorrow": "Domani, {day}",
+      "freeAfter": "Tempo libero dalle ore {time}",
+      "freeUntil": "Tempo libero fino alle ore {time}",
+      "busyAllDay": "Impegni tutto il giorno",
+      "minutes": {
+        "one": "{count} min",
+        "other": "{count} min"
+      },
+      "hours": "{hours} h",
+      "dayDone": "Per oggi è tutto",
+      "doneForToday": "Finito per oggi"
+    },
+    "rollingWindow": {
+      "showing": "Mostra {range}, segue l'orologio",
+      "earlierToday": {
+        "one": "{count} già passato oggi",
+        "other": "{count} già passati oggi"
+      }
+    },
+    "extras": {
+      "chores": "Faccende",
+      "choresDone": "Faccende fatte: {done} di {total}"
+    },
+    "peopleHint": "Aggiungi le persone in {place} per dare a ognuno la sua riga."
+  },
+  "weather": {
+    "tomorrowShort": "Domani",
+    "feelsLike": "Percepita {temp}",
+    "feelsShort": "Perc. {temp}",
+    "highLow": "Max:{high} Min:{low}",
+    "forecast": "Previsioni",
+    "weatherAlerts": "Allerte meteo",
+    "alertCount": "({count})",
+    "noActiveAlerts": "Nessuna allerta attiva",
+    "alertSeverityExpires": "{severity} · Scade: {expires}",
+    "noWeatherData": "Nessun dato meteo",
+    "noForecastData": "Nessuna previsione",
+    "next60Minutes": "Prossimi 60 minuti",
+    "noPrecipitationExpected": "Nessuna precipitazione prevista",
+    "stoppingInMin": "Smette tra {minutes} min",
+    "precipitationForNextHour": "Precipitazioni nella prossima ora",
+    "startingInMin": "Inizia tra {minutes} min",
+    "tableHeaders": {
+      "day": "Giorno",
+      "temp": "Temp.",
+      "rain": "Pioggia",
+      "humidity": "Umid.",
+      "wind": "Vento"
+    },
+    "timeline": {
+      "now": "Ora",
+      "minutes15": "15 min",
+      "minutes30": "30 min",
+      "minutes45": "45 min",
+      "minutes60": "60 min"
+    },
+    "severity": {
+      "Extreme": "Estrema",
+      "Severe": "Grave",
+      "Moderate": "Moderata",
+      "Minor": "Lieve",
+      "Unknown": "Sconosciuta"
+    },
+    "loading": "Recupero delle previsioni…",
+    "notAvailableForSource": "Non disponibile dalla tua fonte meteo",
+    "rightNow": "In questo momento",
+    "sunrise": "Alba"
+  },
+  "air-quality": {
+    "loading": "Caricamento della qualità dell'aria…",
+    "airQualityIndex": "Indice di qualità dell'aria",
+    "labels": {
+      "good": "Buona",
+      "fair": "Discreta",
+      "moderate": "Moderata",
+      "poor": "Scarsa",
+      "veryPoor": "Molto scarsa",
+      "unknown": "Sconosciuta"
+    },
+    "pollutants": {
+      "pm25": "PM2.5",
+      "pm10": "PM10",
+      "o3": "O₃"
+    }
+  },
+  "moon-phase": {
+    "phases": {
+      "newMoon": "Luna nuova",
+      "waxingCrescent": "Luna crescente",
+      "firstQuarter": "Primo quarto",
+      "waxingGibbous": "Gibbosa crescente",
+      "fullMoon": "Luna piena",
+      "waningGibbous": "Gibbosa calante",
+      "lastQuarter": "Ultimo quarto",
+      "waningCrescent": "Luna calante"
+    },
+    "illuminated": "{percent}% illuminata",
+    "rise": "Sorge",
+    "set": "Tramonta"
+  },
+  "sunrise-sunset": {
+    "sunrise": "Alba",
+    "sunset": "Tramonto",
+    "dayLength": "Durata del giorno: {length}",
+    "goldenHour": "Ora dorata: {time}",
+    "goldenHourLabel": "ora dorata",
+    "midnightSun": "Sole di mezzanotte",
+    "sunDoesNotSet": "Il sole non tramonta",
+    "polarNight": "Notte polare",
+    "sunDoesNotRise": "Il sole non sorge",
+    "noSunriseToday": "Oggi niente alba",
+    "noSunsetToday": "Oggi niente tramonto",
+    "noon": "mezzogiorno",
+    "midnight": "mezzanotte",
+    "darkBegins": "Inizio del buio",
+    "darkEnds": "Fine del buio",
+    "darkLength": "Durata del buio: {length}",
+    "arcDurations": "{day} · buio {dark}",
+    "circleDarkLength": "buio {length}",
+    "riseShort": "↑ sorge",
+    "setShort": "tramonta ↓"
+  },
+  "system-health": {
+    "loading": "Verifica di Home Screens…",
+    "homeScreens": "Home Screens",
+    "readings": {
+      "temperature": "Temperatura",
+      "busy": "Quanto lavora",
+      "memory": "Memoria",
+      "storage": "Spazio",
+      "power": "Alimentazione",
+      "uptime": "Tempo in funzione"
+    },
+    "temperature": {
+      "cool": "Fresco",
+      "normal": "Normale",
+      "warm": "Caldo",
+      "hot": "Troppo caldo"
+    },
+    "busy": {
+      "resting": "A riposo",
+      "working": "Al lavoro",
+      "veryBusy": "Tanto lavoro"
+    },
+    "memory": {
+      "plenty": "Tanta libera",
+      "gettingFull": "Si sta riempiendo",
+      "almostFull": "Quasi piena"
+    },
+    "storage": {
+      "plenty": "Tanto spazio",
+      "gettingFull": "Si sta riempiendo",
+      "almostFull": "Quasi pieno"
+    },
+    "free": "liberi",
+    "storageFree": "{size} liberi",
+    "usedOf": "Usati {used} di {total}",
+    "amountOf": "{used} di {total}",
+    "percentUsed": "% usato",
+    "power": {
+      "ok": "Alimentazione OK",
+      "okShort": "OK",
+      "weakShort": "Troppo debole",
+      "steady": "Stabile"
+    },
+    "onFor": {
+      "days": {
+        "one": "In funzione da {count} giorno",
+        "other": "In funzione da {count} giorni"
+      },
+      "hours": {
+        "one": "In funzione da {count} ora",
+        "other": "In funzione da {count} ore"
+      },
+      "minutes": {
+        "one": "In funzione da {count} minuto",
+        "other": "In funzione da {count} minuti"
+      }
+    },
+    "uptimeUnit": {
+      "days": {
+        "one": "giorno",
+        "other": "giorni"
+      },
+      "hours": {
+        "one": "ora",
+        "other": "ore"
+      },
+      "minutes": {
+        "one": "minuto",
+        "other": "minuti"
+      }
+    },
+    "since": "Dal giorno {date}",
+    "notices": {
+      "slowedForHeat": "Rallenta per raffreddarsi. Serve un po' d'aria, o una ventola.",
+      "hot": "Temperatura troppo alta. Serve un po' d'aria, o una ventola.",
+      "powerWeak": "Alimentatore troppo debole. Usa quello fatto per questo Pi.",
+      "storageAlmostFull": "Lo spazio è quasi finito.",
+      "storageGettingFull": "Lo spazio si sta riempiendo.",
+      "memoryAlmostFull": "La memoria è quasi finita.",
+      "memoryGettingFull": "La memoria si sta riempiendo."
+    },
+    "lastHeard": "Ultimo segnale: {ago}",
+    "noReadingsSelf": "Questa parete non può condividere i suoi dati, ma Home Screens sì. Scegli Home Screens nell'editor.",
+    "noReadingsSelfShort": "Scegli Home Screens nell'editor per vedere i dati",
+    "noReadingsTiny": "Nessun dato",
+    "noReadingsNamed": "{name} non condivide i suoi dati.",
+    "noTemperature": "Questo computer non misura la temperatura. Scegli un altro dato nell'editor.",
+    "noTemperatureView": "Questo computer non misura la temperatura. Scegli un'altra vista nell'editor.",
+    "trend": {
+      "hours": {
+        "one": "Ultima ora",
+        "other": "Ultime {count} ore"
+      },
+      "since": "Dalle ore {time}",
+      "range": "Da {low} a {high}",
+      "filling": "La cronologia si riempie nei prossimi minuti"
+    },
+    "chart": {
+      "high": "Max",
+      "low": "Min",
+      "at": "alle ore {time}",
+      "atYesterday": "ieri alle ore {time}",
+      "atDay": "{day} alle ore {time}",
+      "warmAbove": "Caldo sopra {temp}",
+      "hotAt": "Troppo caldo a {temp}",
+      "now": "Ora"
+    },
+    "displays": {
+      "title": "Ogni parete",
+      "allFine": {
+        "one": "Tutto bene",
+        "other": "Stanno bene tutte e {count}"
+      },
+      "noReadings": "Ancora nessun dato",
+      "oneNeedsLook": "Da controllare: {name}",
+      "nameConcern": "{name}: {concern}",
+      "needLook": {
+        "one": "{count} da controllare",
+        "other": "{count} da controllare"
+      },
+      "moreNeedLook": {
+        "one": "{count} altra da controllare",
+        "other": "altre {count} da controllare"
+      },
+      "othersFine": {
+        "one": "L'altra sta bene",
+        "other": "Le altre {count} stanno bene"
+      },
+      "fine": {
+        "one": "{count} sta bene",
+        "other": "{count} stanno bene"
+      },
+      "quiet": {
+        "one": "{count} non condivide i dati",
+        "other": "{count} non condividono i dati"
+      },
+      "doesntShare": "Non condivide i suoi dati",
+      "columns": {
+        "temperature": "Temperatura",
+        "busy": "Lavoro"
+      },
+      "more": {
+        "one": "e {count} altra",
+        "other": "e altre {count}"
+      }
+    },
+    "concerns": {
+      "notAnswering": "Non risponde",
+      "hot": "Troppo caldo",
+      "slowedForHeat": "Rallenta",
+      "powerWeak": "Alimentazione troppo debole",
+      "storageAlmostFull": "Spazio quasi finito",
+      "memoryAlmostFull": "Memoria quasi finita",
+      "storageGettingFull": "Poco spazio rimasto",
+      "memoryGettingFull": "Poca memoria rimasta",
+      "warm": "Un po' caldo",
+      "veryBusy": "Tanto lavoro"
+    },
+    "face": {
+      "says": {
+        "ok": "Tutto benissimo",
+        "cool": "Tutto benissimo",
+        "warm": "Un po' di caldo",
+        "hot": "Troppo caldo!",
+        "power": "Poca energia",
+        "full": "Lo spazio sta finendo",
+        "sleep": "Non risponde",
+        "quiet": "Nessun dato"
+      },
+      "subs": {
+        "ok": "Tutto a posto",
+        "cool": "Al fresco, in tranquillità",
+        "warm": "Va ancora bene",
+        "hot": "Rallenta per raffreddarsi",
+        "power": "L'alimentatore è troppo debole",
+        "fullStorage": "Restano {size} di spazio",
+        "fullMemory": "Memoria quasi finita",
+        "quiet": "Non può condividere i suoi dati"
+      }
+    },
+    "hours": {
+      "title": "Temperatura, ora per ora",
+      "allCool": "Fresco tutto il giorno",
+      "allNormal": "Normale tutto il giorno",
+      "warmFor": {
+        "one": "Caldo per {count} ora nell'ultimo giorno",
+        "other": "Caldo per {count} ore nell'ultimo giorno"
+      },
+      "hotFor": {
+        "one": "Troppo caldo per {count} ora nell'ultimo giorno",
+        "other": "Troppo caldo per {count} ore nell'ultimo giorno"
+      }
+    },
+    "thermometer": {
+      "warmFrom": "Caldo da {temp}",
+      "hotFrom": "Troppo caldo da {temp}",
+      "high": "Max di oggi: {temp}"
+    },
+    "hiddenWhileWell": "Nascosto sulla parete finché va tutto bene"
+  },
+  "rain-map": {
+    "loading": "Caricamento della mappa della pioggia…",
+    "noRadarData": "Nessun dato radar disponibile",
+    "now": "Ora"
+  },
+  "meal-planner": {
+    "recipeBook": {
+      "title": "Ricettario",
+      "count": {
+        "one": "1 ricetta",
+        "other": "{count} ricette"
+      },
+      "searchPlaceholder": "Cerca ricette",
+      "searchCount": {
+        "one": "Cerca in 1 ricetta",
+        "other": "Cerca tra {count} ricette"
+      },
+      "searchAria": "Cerca tra le ricette",
+      "clearSearch": "Cancella la ricerca",
+      "moreChips": {
+        "one": "+ {count} altro",
+        "other": "+ {count} altri"
+      },
+      "allChips": "Scegli cosa mostrare",
+      "shortcuts": {
+        "favorites": "Preferite",
+        "recent": "Cucinate di recente",
+        "all": "Tutte"
+      },
+      "filters": {
+        "all": "Tutte",
+        "favorites": "Preferite",
+        "side": "Contorni",
+        "dessert": "Dolci",
+        "drink": "Bevande",
+        "quick": "Veloci",
+        "healthy": "Salutari",
+        "comfort": "Comfort food",
+        "kid-friendly": "Per bambini"
+      },
+      "heading": {
+        "search": "Ricette con «{query}»",
+        "looking": "Ricerca di «{query}»…",
+        "widened": "Niente con il nome «{query}». Ecco le ricette con «{part}».",
+        "favorites": {
+          "one": "1 preferita",
+          "other": "{count} preferite, dalla A alla Z"
+        },
+        "recent": "Cucinate di recente",
+        "all": {
+          "one": "1 ricetta",
+          "other": "{count} ricette, dalla A alla Z"
+        },
+        "inGroup": {
+          "one": "{group} · 1 ricetta",
+          "other": "{group} · {count} ricette"
+        },
+        "bestFirst": "Prima le più pertinenti",
+        "newestFirst": "Prima le più recenti"
+      },
+      "tryAgain": "Riprova",
+      "loading": "Recupero delle ricette",
+      "loadingMore": "Recupero di altre ricette…",
+      "moreFailed": "Impossibile recuperare altre ricette",
+      "noneTitle": "Nessuna ricetta con il nome «{query}»",
+      "noneHint": "Controlla come è scritto, oppure prova una parola più corta.",
+      "noRecipeTitle": "«{name}» non ha ancora una ricetta",
+      "noRecipeHint": "Aggiungi ingredienti o note in Pasti sul telefono, e compare qui.",
+      "noFavoritesTitle": "Ancora nessuna preferita",
+      "noFavoritesHint": "Tocca il cuore su una ricetta in Mealie e compare qui.",
+      "noFavoritesHintTouch": "Tocca il cuore su una ricetta qualsiasi e compare qui.",
+      "noRecentTitle": "Ancora niente di cucinato",
+      "noRecentHint": "Le ricette che segni come cucinate in Mealie compaiono qui, prima le più recenti.",
+      "mealieEmptyTitle": "Ancora nessuna ricetta in Mealie",
+      "mealieEmptyHint": "Le ricette che aggiungi in Mealie compaiono qui.",
+      "noneInGroupTitle": "Ancora niente in «{group}»",
+      "noneInGroupHint": "Fai un'altra scelta, oppure cerca per nome.",
+      "emptyTitle": "Ancora nessuna ricetta",
+      "emptyHint": "I pasti salvati con ingredienti o note compaiono qui. Aggiungili in Pasti sul telefono.",
+      "problemHint": {
+        "mealieUnreachable": "Le ricette tornano da sole appena Mealie risponde.",
+        "mealieNotConnected": "Collega Mealie in Impostazioni sul computer per mostrare le sue ricette.",
+        "mealieTokenRefused": "Salva un nuovo token di Mealie in Impostazioni sul computer per mostrare le sue ricette.",
+        "mealieSetup": "Controlla Mealie in Impostazioni sul computer per mostrare le sue ricette."
+      },
+      "fewRecipesHint": "Qui compaiono i pasti con ingredienti o note. Aggiungili dal telefono.",
+      "countInBook": {
+        "one": "{count} nel ricettario",
+        "other": "{count} nel ricettario"
+      }
+    },
+    "loading": "Caricamento dei pasti…",
+    "noMealsPlannedYet": "Ancora nessun pasto pianificato",
+    "noMealsPlanned": "Nessun pasto pianificato",
+    "noMealPlanned": "Nessun pasto pianificato",
+    "nothingPlannedThisWeek": "Niente di pianificato questa settimana",
+    "nothingPlannedThatWeek": "Ancora niente di pianificato per quella settimana",
+    "anyDayThisWeek": "Un giorno qualsiasi di questa settimana",
+    "anyDayThatWeek": "Un giorno qualsiasi di quella settimana",
+    "todaysMeals": "I pasti di oggi",
+    "tomorrowsMeals": "I pasti di domani",
+    "now": "Ora",
+    "servingAt": "in tavola alle ore {time}",
+    "time": {
+      "minutes": "{minutes} min",
+      "hours": "{hours} h",
+      "hoursMinutes": "{hours} h {minutes} min",
+      "minutesShort": "{minutes} min",
+      "hoursShort": "{hours} h",
+      "hoursMinutesShort": "{hours} h {minutes}"
+    },
+    "slotShort": {
+      "breakfast": "Co",
+      "lunch": "Pr",
+      "dinner": "Ce",
+      "snack": "Sp"
+    },
+    "slots": {
+      "breakfast": "Colazione",
+      "lunch": "Pranzo",
+      "dinner": "Cena",
+      "snack": "Spuntino"
+    },
+    "nextMealLabels": {
+      "now": "Ora",
+      "comingUp": "In arrivo",
+      "tomorrow": "Domani",
+      "next": "A seguire"
+    },
+    "scanToOpenRecipe": "Inquadra per aprire la ricetta",
+    "tapToDismiss": "Tocca un punto qualsiasi per chiudere",
+    "openRecipeAria": "Apri la ricetta: {name}",
+    "showQrInstead": "Mostra il codice QR",
+    "closeRecipe": "Chiudi",
+    "favoriteAdd": "Aggiungi {meal} alle preferite",
+    "favoriteRemove": "Rimuovi {meal} dalle preferite",
+    "planFromPhoneHint": "Pianifica i pasti da un telefono: apri {url} e tocca Pasti",
+    "courses": {
+      "main": "Principale",
+      "side": "Contorno",
+      "dessert": "Dolce",
+      "drink": "Bevanda"
+    },
+    "withCourses": "con {dishes}",
+    "mealieUnreachableHint": "Il piano pasti torna a vedersi quando Mealie risponde.",
+    "mealieNotConnectedHint": "Collega Mealie in Impostazioni sul computer per mostrare il piano pasti.",
+    "mealieTokenRefusedHint": "Salva un nuovo token di Mealie in Impostazioni sul computer per mostrare il piano pasti.",
+    "mealieSetupHint": "Controlla Mealie in Impostazioni sul computer per mostrare il piano pasti.",
+    "recipe": {
+      "prep": "Preparazione",
+      "cook": "Cottura",
+      "serves": "Porzioni",
+      "batch": "Quantità",
+      "batchDouble": "Doppia",
+      "batchTriple": "Tripla",
+      "batchHalf": "Metà",
+      "batchTimes": "×{scale}",
+      "ingredients": "Ingredienti",
+      "ingredientsReady": "{done} di {total} pronti",
+      "steps": "Passaggi",
+      "notes": "Note",
+      "stepOf": "Passaggio {step} di {total}",
+      "stepsRange": "Da {from} a {to} di {total}",
+      "back": "Indietro",
+      "nextStep": "Passaggio successivo",
+      "loading": "Recupero della ricetta",
+      "failed": "Impossibile recuperare la ricetta in questo momento",
+      "gone": "Questa ricetta non è più in Mealie",
+      "stepAria": "Passaggio {step}",
+      "pageAria": "Pagina {page} di {pages}",
+      "openCourseAria": "Apri la ricetta: {name}",
+      "scanForPhone": "Inquadra per aprirla sul telefono",
+      "keepOpen": "Tocca un ingrediente o un passaggio per tenerla aperta mentre cucini. Si chiude dopo 10 minuti senza tocchi.",
+      "staysOpen": "Resta aperta mentre cucini. Si chiude dopo un'ora senza tocchi."
+    },
+    "grocery": {
+      "thisWeek": "La spesa di questa settimana",
+      "toGet": "Da prendere: {count}",
+      "got": "Già presi: {count}",
+      "page": "{page} di {pages}",
+      "tickAria": "Spunta {item}",
+      "noMealieList": "Ancora nessuna lista della spesa in Mealie",
+      "noMealieListHint": "Creane una in Mealie e compare qui.",
+      "mealieDone": "Lista {list}: tutto spuntato",
+      "mealieEmptyHint": "Aggiungi qualcosa dal telefono o in Mealie.",
+      "localDone": "Non resta niente da comprare",
+      "localDoneHint": "Tutto quello che c'è nella lista di questa settimana è spuntato.",
+      "localEmpty": "Ancora niente da comprare",
+      "localEmptyHint": "Pianifica pasti che hanno ingredienti: gli ingredienti compaiono qui.",
+      "problemHint": {
+        "mealieUnreachable": "La lista torna da sola appena Mealie risponde.",
+        "mealieNotConnected": "Collega Mealie in Impostazioni sul computer per mostrare la lista.",
+        "mealieTokenRefused": "Salva un nuovo token di Mealie in Impostazioni sul computer per mostrare la lista.",
+        "mealieSetup": "Controlla Mealie in Impostazioni sul computer per mostrare la lista."
+      },
+      "alsoOn": "Anche nella lista {list}"
+    },
+    "menu": {
+      "put": "Metti nel menu",
+      "change": "Cambia il menu",
+      "codeWhy": "Per cambiare il menu",
+      "whichMeal": "Quale pasto",
+      "thisWeek": "Questa settimana",
+      "nextWeek": "Settimana prossima",
+      "free": "Libero",
+      "undo": "Annulla",
+      "undone": "Tutto è tornato com'era.",
+      "hint": "Tocca un giorno. Se quel giorno ha già un pasto, prima di cambiare qualcosa ti viene chiesto cosa fare.",
+      "hintMine": "La spunta indica i giorni che hanno già {meal}. Tocca uno di quei giorni per togliere il pasto, oppure un altro giorno per metterlo anche lì.",
+      "when": {
+        "breakfast": "Colazione di {day}",
+        "lunch": "Pranzo di {day}",
+        "dinner": "Cena di {day}",
+        "snack": "Spuntino di {day}"
+      },
+      "did": {
+        "planned": "{when}: {meal}.",
+        "joined": "{when}: c'è anche {meal}.",
+        "swapped": "{when}: ora c'è {meal}.",
+        "both": "{when}: c'è anche {meal}.",
+        "off": "{when}: {meal} non c'è più."
+      },
+      "groceryThis": "I suoi ingredienti sono nella lista della spesa di questa settimana.",
+      "groceryNext": "I suoi ingredienti saranno nella lista della spesa della settimana prossima.",
+      "savedMealie": "Salvato nel piano in Mealie.",
+      "addIngredients": "Aggiungi gli ingredienti alla lista della spesa",
+      "listAdded": "Gli ingredienti sono nella lista {list}.",
+      "listAddedPlain": "Gli ingredienti sono nella lista della spesa.",
+      "ask": {
+        "title": "{when}: {dish}",
+        "body": "Che cosa vuoi fare?",
+        "swap": "Sostituisci",
+        "swapDetail": "{meal} al posto di {dish}",
+        "both": "Tutti e due",
+        "bothDetail": "{meal} insieme a {dish}",
+        "leave": "Lascia {day} com'è",
+        "offTitle": "{when}: {meal}",
+        "offBody": "Togliere questo pasto dal menu di quel giorno?",
+        "offYes": "Togli dal menu di {day}",
+        "offNo": "Non togliere"
+      },
+      "problem": {
+        "changed": "Qualcuno ha appena cambiato il menu di {day}.",
+        "changedDetail": "Questo è il menu adesso. Tocca un giorno per riprovare.",
+        "full": "Quel pasto ha già tutti i piatti che può contenere.",
+        "off": "La pianificazione dalla parete è appena stata disattivata.",
+        "undoLate": "Non è stato possibile tornare indietro. Il giorno è cambiato di nuovo.",
+        "undoFailed": "Non è stato possibile tornare indietro.",
+        "day": "Quel giorno non si può pianificare dalla parete.",
+        "failed": "Non è finito nel menu.",
+        "failedDetail": "Home Screens non risponde. Riprova tra un momento.",
+        "listFailed": "Gli ingredienti non sono finiti nella lista."
+      },
+      "pick": {
+        "hint": "Tocca una ricetta per metterla nel menu.",
+        "on": "Nel menu: {day}",
+        "plan": "Pianifica un pasto",
+        "planAria": "Pianifica: {when}",
+        "noneTitle": "Ancora nessuna ricetta da pianificare",
+        "noneHint": "Aggiungi dal telefono un pasto con ingredienti o note, e compare qui."
+      }
+    }
+  },
+  "wallScroll": {
+    "backToToday": "Torna a oggi",
+    "backToNow": "Torna ad adesso",
+    "backToTop": "Torna all'inizio"
+  },
+  "wallKeyboard": {
+    "spaceKey": "spazio",
+    "doneKey": "Fatto",
+    "deleteKey": "Cancella una lettera",
+    "shiftKey": "Maiuscola",
+    "numbersKey": "123",
+    "numbersAria": "Numeri e simboli",
+    "lettersKey": "abc",
+    "lettersAria": "Lettere",
+    "left": {
+      "one": "ancora {count}",
+      "other": "ancora {count}"
+    },
+    "close": "Chiudi"
+  },
+  "wallAdd": {
+    "rowLabel": "Aggiungi alla lista {list}",
+    "rowShort": "Aggiungi",
+    "kicker": "Aggiungi a",
+    "placeholder": "Scrivi qui",
+    "hint": "Scrivi una cosa, poi tocca Aggiungi. Aggiungine quante vuoi.",
+    "action": "Aggiungi",
+    "justAdded": "Aggiunte ora",
+    "already": "c'era già",
+    "putBack": "di nuovo in lista",
+    "merged": "unita a quella che c'era",
+    "undo": "Annulla",
+    "unreachable": "Aggiunta non riuscita. Home Screens non risponde, quindi tocca di nuovo Aggiungi tra un momento.",
+    "failed": "Aggiunta non riuscita. Riprova tra un momento.",
+    "undoFailed": "Impossibile annullare. Sistema la lista in Liste sul telefono.",
+    "emptyTitle": "Ancora niente nella lista {list}",
+    "emptyHint": "Tocca Aggiungi, oppure aggiungi qualcosa dal telefono.",
+    "mealieFailed": "Aggiunta non riuscita. Mealie non risponde, quindi riprova tra un momento."
+  },
+  "openButton": {
+    "open": "Apri {name}",
+    "unavailable": "In questo momento è nascosto sulla parete: quella schermata è fuori dai suoi orari o dalle sue condizioni."
+  },
+  "lookAhead": {
+    "thisWeek": "Questa settimana",
+    "nextWeek": "Settimana prossima",
+    "inWeeks": {
+      "one": "Tra {count} settimana",
+      "other": "Tra {count} settimane"
+    },
+    "lastWeek": "Settimana scorsa",
+    "weeksAgo": {
+      "one": "{count} settimana fa",
+      "other": "{count} settimane fa"
+    },
+    "today": "Oggi",
+    "tomorrow": "Domani",
+    "yesterday": "Ieri",
+    "inDays": {
+      "one": "Tra {count} giorno",
+      "other": "Tra {count} giorni"
+    },
+    "daysAgo": {
+      "one": "{count} giorno fa",
+      "other": "{count} giorni fa"
+    },
+    "thisMonth": "Questo mese",
+    "nextMonth": "Mese prossimo",
+    "lastMonth": "Mese scorso",
+    "inMonths": {
+      "one": "Tra {count} mese",
+      "other": "Tra {count} mesi"
+    },
+    "monthsAgo": {
+      "one": "{count} mese fa",
+      "other": "{count} mesi fa"
+    },
+    "homeWeek": "Torna a questa settimana",
+    "homeMonth": "Torna a questo mese",
+    "homeToday": "Torna a oggi",
+    "earlier": "Prima",
+    "later": "Dopo",
+    "limitAhead": {
+      "week": {
+        "one": "Fino a {count} settimana avanti",
+        "other": "Fino a {count} settimane avanti"
+      },
+      "month": {
+        "one": "Fino a {count} mese avanti",
+        "other": "Fino a {count} mesi avanti"
+      },
+      "day": {
+        "one": "Fino a {count} giorno avanti",
+        "other": "Fino a {count} giorni avanti"
+      }
+    },
+    "limitBack": {
+      "week": {
+        "one": "Fino a {count} settimana indietro",
+        "other": "Fino a {count} settimane indietro"
+      },
+      "month": {
+        "one": "Fino a {count} mese indietro",
+        "other": "Fino a {count} mesi indietro"
+      },
+      "day": {
+        "one": "Fino a {count} giorno indietro",
+        "other": "Fino a {count} giorni indietro"
+      }
+    }
+  },
+  "fullscreen-meal-planner": {
+    "thisWeeksMeals": "I pasti di questa settimana",
+    "todaysMeals": "I pasti di oggi",
+    "todaysMenu": "Il menu di oggi",
+    "alsoToday": "Anche oggi",
+    "tomorrowsMeals": "I pasti di domani",
+    "alsoTomorrow": "Anche domani",
+    "noMealPlanned": "Nessun pasto pianificato",
+    "notPlanned": "Non pianificato",
+    "noMealsPlannedToday": "Nessun pasto pianificato per oggi",
+    "noUpcomingMeals": "Nessun pasto pianificato in arrivo",
+    "mealsPlannedCount": "Pasti pianificati: {filled} di {total}",
+    "heroLabels": {
+      "now": "Ora"
+    },
+    "nextMealLabels": {
+      "now": "Ora",
+      "comingUp": "In arrivo",
+      "tomorrow": "Domani"
+    },
+    "noRecipeToday": "Nessuna ricetta per oggi",
+    "noRecipeTodayHint": "Nessuno dei pasti che restano oggi ha una ricetta. Quella di domani compare qui quando i pasti di oggi sono finiti.",
+    "noRecipeTomorrow": "Nessuna ricetta per domani",
+    "noRecipeTomorrowHint": "Nessun pasto pianificato per domani ha ancora una ricetta."
+  },
+  "chore-chart": {
+    "rewardHistory": "Cronologia dei premi",
+    "noRewardHistory": "Ancora nessun premio riscattato",
+    "familyChores": "Faccende di famiglia",
+    "familyProgress": "Progressi della famiglia",
+    "starChart": "Tabella delle stelle",
+    "chores": "Faccende",
+    "dayOff": "Giorno libero!",
+    "dayOffList": "Giorno libero: {names}",
+    "noChoresToday": "Oggi niente faccende",
+    "allDone": "Tutto fatto!",
+    "doneLabel": "Fatte:",
+    "progressLabel": "Progressi:",
+    "doneFraction": "{done}/{total} fatte",
+    "streakDays": {
+      "one": "{count} giorno",
+      "other": "{count} giorni"
+    },
+    "totalTickets": "Biglietti totali",
+    "bestStreak": "Più giorni di fila",
+    "bestStreakValue": {
+      "one": "{name} ({count} giorno)",
+      "other": "{name} ({count} giorni)"
+    },
+    "todaysCompletion": "Faccende fatte oggi",
+    "rewardBalances": "Saldi dei biglietti",
+    "overspent": {
+      "one": "{name} ha già speso quei biglietti e ora ne ha {balance}. Ancora 1 biglietto da guadagnare.",
+      "other": "{name} ha già speso quei biglietti e ora ne ha {balance}. Ancora {count} biglietti da guadagnare."
+    },
+    "overspentSomeone": "Qualcuno",
+    "ticketsCount": {
+      "one": "{count} biglietto",
+      "other": "{count} biglietti"
+    },
+    "timeOfDay": {
+      "morning": "Mattina",
+      "afternoon": "Pomeriggio",
+      "evening": "Sera",
+      "anytime": "Quando vuoi"
+    },
+    "iconPicker": {
+      "filter": "Filtra le icone…",
+      "noMatch": "Nessuna icona trovata",
+      "none": "Nessuna",
+      "clear": "Cancella"
+    },
+    "iconLabels": {
+      "user": "Persona",
+      "user-round": "Persona 2",
+      "baby": "Neonato",
+      "crown": "Corona",
+      "star": "Stella",
+      "heart": "Cuore",
+      "smile": "Sorriso",
+      "person-standing": "In piedi",
+      "circle-user": "Avatar",
+      "shield-user": "Custode",
+      "cat": "Gatto",
+      "dog": "Cane",
+      "sparkles": "Pulizie",
+      "brush-cleaning": "Strofinare",
+      "spray-can": "Spray",
+      "droplets": "Acqua",
+      "bath": "Bagno",
+      "shower-head": "Doccia",
+      "towel-rack": "Asciugamani",
+      "bed": "Letto",
+      "bed-double": "Letti",
+      "utensils": "Piatti",
+      "utensils-crossed": "Cucina",
+      "cooking-pot": "Cucinare",
+      "hand-platter": "Servire",
+      "glass-water": "Bere",
+      "shirt": "Bucato",
+      "washing-machine": "Lavatrice",
+      "trash": "Spazzatura",
+      "recycle": "Riciclo",
+      "bone": "Animale",
+      "flower": "Giardino",
+      "leaf": "Cortile",
+      "tree": "Albero",
+      "car": "Auto",
+      "mail": "Posta",
+      "mailbox": "Cassetta della posta",
+      "shopping-cart": "Spesa",
+      "shopping-bag": "Acquisti",
+      "book-open": "Leggere",
+      "notebook": "Compiti",
+      "music": "Musica",
+      "lamp": "Luci",
+      "wrench": "Aggiustare",
+      "scissors": "Tagliare",
+      "package": "Pacco",
+      "home": "Casa",
+      "key": "Chiave",
+      "lightbulb": "Luce",
+      "wifi": "Wi-Fi",
+      "toilet": "WC",
+      "soap": "Sapone",
+      "paw-print": "Cura degli animali",
+      "footprints": "Passeggiata",
+      "shovel": "Pala",
+      "paint-roller": "Pittura",
+      "hammer": "Riparare",
+      "fence": "Recinto",
+      "bike": "Bici",
+      "chef-hat": "Chef",
+      "microwave": "Microonde",
+      "refrigerator": "Frigo",
+      "apple": "Merenda",
+      "coffee": "Caffè",
+      "egg": "Colazione",
+      "pill": "Medicina",
+      "alarm-clock": "Sveglia",
+      "timer": "Timer",
+      "dumbbell": "Ginnastica",
+      "toy-brick": "Giocattoli",
+      "backpack": "Scuola",
+      "blinds": "Tapparelle",
+      "gift": "Regalo",
+      "tv": "TV",
+      "ice-cream-cone": "Gelato",
+      "clapperboard": "Film",
+      "pizza": "Pizza",
+      "banknote": "Soldi",
+      "circle-check-big": "Buono",
+      "party-popper": "Festa",
+      "rocket": "Razzo",
+      "gem": "Gemma",
+      "trophy": "Trofeo",
+      "gamepad-2": "Videogiochi",
+      "headphones": "Musica",
+      "candy": "Caramella",
+      "cookie": "Biscotto",
+      "cake": "Torta",
+      "palette": "Arte",
+      "ticket": "Biglietto",
+      "popcorn": "Popcorn",
+      "circle-dollar-sign": "Dollaro",
+      "wallet": "Portafoglio",
+      "badge-check": "Distintivo",
+      "plane": "Viaggio",
+      "tent": "Campeggio",
+      "fish": "Pesce",
+      "drama": "Teatro",
+      "puzzle": "Puzzle",
+      "sticker": "Adesivo",
+      "volleyball": "Sport"
+    },
+    "loading": "Caricamento delle faccende…",
+    "noMembersYet": "Ancora nessuno in famiglia",
+    "noChoresYet": "Ancora nessuna faccenda",
+    "setUpFromPhoneHint": "Aggiungi la tua famiglia e le faccende da un telefono: apri {url} e tocca Faccende",
+    "frequency": {
+      "daily": "Ogni giorno",
+      "weekly": "Ogni settimana",
+      "biweekly": "Ogni due settimane",
+      "once": "Una volta sola"
+    },
+    "rotation": {
+      "fixed": "Fissa (la fanno tutti)",
+      "rotateDaily": "A turno ogni giorno",
+      "rotateWeekly": "A turno ogni settimana",
+      "schedule": "Programma"
+    },
+    "choreSummary": {
+      "daily": "Ogni giorno",
+      "weekly": "Ogni settimana",
+      "biweekly": "Ogni due settimane",
+      "once": "Una volta sola · {date}",
+      "onceNoDate": "Una volta sola",
+      "ticketCountSingular": "{count} biglietto",
+      "ticketCountPlural": "{count} biglietti",
+      "rotationDaily": "a turno ogni giorno",
+      "rotationWeekly": "a turno ogni settimana",
+      "rotationSchedule": "programma",
+      "nobody": "Ancora nessuno",
+      "takingTurns": "(a turno)",
+      "arrow": "→"
+    },
+    "choreForm": {
+      "coverageUncovered": "Scoperti: {days}",
+      "groupsLabel": "Gruppi",
+      "peopleLabel": "Persone",
+      "groupsHint": "Tutti quelli di un gruppo ricevono la faccenda. Se più avanti aggiungi qualcuno al gruppo, la riceve anche quella persona.",
+      "groupMemberNote": "Nel gruppo {group}",
+      "emptyGroupNote": "Nel gruppo che hai scelto non c'è ancora nessuno, quindi nessuno riceve questa faccenda finché non aggiungi qualcuno.",
+      "removeFromSchedule": "Togli {name} dal programma",
+      "addToSchedule": "Aggiungi {name} al programma",
+      "validation": {
+        "enterName": "Scrivi il nome della faccenda",
+        "addPersonToSchedule": "Aggiungi almeno una persona al programma",
+        "addPersonOrGroupToSchedule": "Aggiungi almeno una persona o un gruppo al programma",
+        "selectAtLeastOnePerson": "Seleziona almeno una persona",
+        "selectAtLeastOnePersonOrGroup": "Seleziona almeno una persona o un gruppo",
+        "selectAtLeastOneDay": "Seleziona almeno un giorno",
+        "familyNotReady": "La tua famiglia è ancora in caricamento. Riprova tra un momento.",
+        "tooManySteps": "Al massimo 12 passaggi"
+      },
+      "kindLabel": "Tipo di faccenda",
+      "kindRegular": "Normale",
+      "kindBonus": "Bonus",
+      "bonusHint": "Le faccende bonus fanno solo guadagnare biglietti. Non contano mai a sfavore di nessuno.",
+      "comesBackLabel": "Quando torna",
+      "claimLabel": "Chi riceve i biglietti",
+      "claimFirstHint": "Una persona la prende e riceve i biglietti.",
+      "claimEachHint": "Ogni persona qui sotto può farla una volta ogni volta che torna.",
+      "whoCanLabel": "Chi può farla",
+      "comesBackHint": {
+        "daily": "Si riapre ogni giorno in cui compare, anche se qualcuno l'ha fatta il giorno prima.",
+        "weekly": "Quando qualcuno la fa, resta fatta fino al lunedì successivo.",
+        "manual": "Resta fatta finché un grande non tocca Rimettila in Faccende sul telefono."
+      },
+      "groupsHintBonus": "Tutti quelli di un gruppo possono farla. Se più avanti aggiungi qualcuno al gruppo, può farla anche quella persona.",
+      "comesBackHintEach": {
+        "daily": "Ogni persona può farla una volta in ogni giorno in cui compare.",
+        "weekly": "Ogni persona può farla una volta a settimana. Si riapre il lunedì.",
+        "manual": "Ogni persona può farla una volta, finché un grande non tocca Rimettila in Faccende sul telefono."
+      },
+      "onceBonusNote": "Le faccende bonus compaiono nei loro giorni, non in una data. Per un lavoro da fare una volta sola, con Quando la rimetto resta fatta dopo che qualcuno l'ha fatta.",
+      "stepsLabel": "Passaggi",
+      "stepsPlaceholder": "Un passaggio per riga",
+      "stepsHint": "Un passaggio per riga, fino a 12. I numeri vengono aggiunti automaticamente.",
+      "stepsCount": "{lines} di {maxLines} passaggi · {chars}/{maxChars}"
+    },
+    "unknownAssignee": "?",
+    "store": {
+      "canGetIt": {
+        "one": "{count} può averlo",
+        "other": "{count} possono averlo"
+      },
+      "nobodyYet": "ancora nessuno",
+      "whoFor": "Per chi è {reward}?",
+      "confirmTitle": "{reward} per {member}?",
+      "confirmBody": {
+        "one": "{count} biglietto. Biglietti che restano a {member}: {left}.",
+        "other": "{count} biglietti. Biglietti che restano a {member}: {left}."
+      },
+      "notNow": "Non ora",
+      "tapYourName": "Tocca il tuo nome"
+    },
+    "ariaLabels": {
+      "completeChore": "Segna come fatta: {chore}, per {member}",
+      "undoChore": "Togli la spunta: {chore}, per {member}"
+    },
+    "bonus": {
+      "heading": "Bonus",
+      "bandHint": "Biglietti extra. Prendine una ed è tua.",
+      "upForGrabs": "Da prendere",
+      "everyoneCan": "Per tutti",
+      "comesBack": {
+        "daily": "Ogni giorno",
+        "weekly": "Ogni settimana",
+        "manual": "Quando la rimetto"
+      },
+      "comesBackSummary": {
+        "daily": "nuova ogni giorno",
+        "weekly": "una volta a settimana",
+        "manual": "finché non viene rimessa"
+      },
+      "grab": "Prendila",
+      "onIt": "Ci pensa {name}",
+      "didIt": "Fatta da {name}",
+      "tapWhenDone": "Tocca quando hai finito",
+      "eachTickets": "{n} a testa",
+      "whoGrabbing": "Chi la prende?",
+      "letGo": "Lasciala",
+      "notToday": "Oggi no",
+      "cancel": "Annulla",
+      "more": "+{n} in più",
+      "moreTitle": "Altre faccende bonus",
+      "hasOneNamed": "Ha già: {chore}",
+      "refused": {
+        "grabbed": "Ci sta già pensando {name}",
+        "taken": "L'ha già fatta {name}",
+        "other": "Questa faccenda bonus non è disponibile in questo momento"
+      },
+      "didItOn": "Fatta da {name} {day}",
+      "didItOnDate": "Fatta da {name} il giorno {day}",
+      "bandHintEach": "Biglietti extra. Tutti possono farle una volta."
+    },
+    "settings": {
+      "grabLimitLabel": "Quante ne può prendere una persona alla volta?",
+      "grabLimit": {
+        "0": "Nessun limite",
+        "1": "Una alla volta",
+        "2": "Due alla volta",
+        "3": "Tre alla volta"
+      },
+      "grabLimitHint": {
+        "0": "Chiunque può prenderne quante ne vuole.",
+        "1": "Prima di prenderne un'altra bisogna finirla o lasciarla."
+      },
+      "grabHoldLabel": "Fino a quando una faccenda resta presa?",
+      "grabHold": {
+        "day": "Fino all'ora di andare a letto",
+        "until-back": "Finché la faccenda non torna"
+      },
+      "grabHoldHint": {
+        "day": "Se quel giorno non viene fatta, la prossima volta che compare chiunque può prenderla.",
+        "until-back": "Resta di chi l'ha presa finché non la finisce o la lascia, oppure finché la faccenda non torna, come succede il lunedì a quelle settimanali. Una faccenda che rimetti tu resta sua al massimo per una settimana. Va bene per i lavori grossi."
+      },
+      "summary": {
+        "limit": {
+          "0": "Nessun limite alle faccende prese",
+          "1": "Una faccenda presa alla volta",
+          "2": "Due faccende prese alla volta",
+          "3": "Tre faccende prese alla volta"
+        },
+        "hold": {
+          "day": "una faccenda resta presa fino all'ora di andare a letto",
+          "until-back": "una faccenda resta presa finché non torna"
+        }
+      },
+      "change": "Cambia",
+      "close": "Chiudi"
+    },
+    "starter": {
+      "title": "Faccende per iniziare",
+      "intro": "Spunta le faccende che si fanno a casa tua. Ognuna diventa una faccenda normale che puoi cambiare più avanti.",
+      "whoLabel": "Chi le fa",
+      "whoHint": "Ogni persona che spunti riceve tutte le faccende che scegli.",
+      "whoNobody": "Spunta almeno una persona o un gruppo.",
+      "sections": {
+        "morning": "Mattina",
+        "afternoon": "Dopo la scuola",
+        "evening": "Sera",
+        "weekly": "Una volta a settimana"
+      },
+      "selectAll": "Tutte",
+      "selectNone": "Nessuna",
+      "pickedCount": "{picked} di {total}",
+      "alreadyAdded": "Già aggiunta",
+      "addButton": {
+        "one": "Aggiungi {count} faccenda",
+        "other": "Aggiungi {count} faccende"
+      },
+      "addButtonNone": "Scegli qualche faccenda",
+      "weeklyDay": "In quale giorno"
+    },
+    "writeUnreachable": "Impossibile raggiungere Home Screens, quindi la modifica non è stata salvata. Chiedi a un grande."
+  },
+  "fullscreen-chore-chart": {
+    "rewardsButton": "Premi",
+    "complete": "Fatto",
+    "noChoresToday": "Oggi niente faccende",
+    "weeklyTicketsValue": {
+      "one": "{count} biglietto questa settimana",
+      "other": "{count} biglietti questa settimana"
+    },
+    "bestStreakLabel": "Più giorni di fila:",
+    "bestStreakValue": {
+      "one": "{name}, {count} giorno",
+      "other": "{name}, {count} giorni"
+    },
+    "bestStreakNone": "ancora nessuno",
+    "ticketCount": "{count} biglietto",
+    "ticketsCount": "{count} biglietti",
+    "toast": {
+      "did": "{member} ha fatto: {chore}!",
+      "got": "{member} ha ottenuto: {reward}"
+    },
+    "ariaLabels": {
+      "completeChore": "Segna come fatta: {chore}, per {member}",
+      "undoChore": "Togli la spunta: {chore}, per {member}",
+      "undoCompleting": "Annulla la spunta: {chore}",
+      "undoUncompleting": "Rimetti la spunta: {chore}",
+      "notToday": "{chore}: oggi no per {member}"
+    },
+    "timeOfDay": {
+      "morning": "Mattina",
+      "afternoon": "Pomeriggio",
+      "evening": "Sera",
+      "anytime": "Quando vuoi"
+    },
+    "rewardsStore": {
+      "title": "Premi",
+      "subtitle": "Scegli qualcosa di bello",
+      "backToChores": "Faccende",
+      "noneAvailable": "Ancora nessun premio",
+      "recentRedemptions": "Spesi di recente",
+      "redemptionCost": {
+        "one": "−{count} biglietto",
+        "other": "−{count} biglietti"
+      },
+      "memberTickets": "Biglietti di {member}",
+      "rewardCost": {
+        "one": "{count} biglietto",
+        "other": "{count} biglietti"
+      },
+      "redeem": "Prendilo",
+      "confirmTitle": "Spendere i tuoi biglietti?",
+      "confirmBody": {
+        "one": "{member} spenderà 1 biglietto per {reward}.",
+        "other": "{member} spenderà {count} biglietti per {reward}."
+      },
+      "confirmLeft": {
+        "one": "A {member} ne resterà {count}.",
+        "other": "A {member} ne resteranno {count}."
+      },
+      "confirmGoalClears": "{name} sta risparmiando proprio per questo premio. Una volta riscattato, l'obiettivo viene tolto.",
+      "confirmGoalFurther": {
+        "one": "Dopo, per {goal} mancherà {count} biglietto.",
+        "other": "Dopo, per {goal} mancheranno {count} biglietti."
+      },
+      "confirmCancel": "Annulla",
+      "confirmYes": "Sì!",
+      "errorOffline": "Impossibile spendere i biglietti. Home Screens non risponde, quindi tocca di nuovo Sì tra un momento.",
+      "addFromPhoneHint": "Aggiungi i premi da un telefono: apri {url} e tocca Faccende",
+      "moreTickets": {
+        "one": "Manca ancora 1 biglietto",
+        "other": "Mancano ancora {count} biglietti"
+      },
+      "enoughTickets": "Ne hai abbastanza!",
+      "moreRewards": {
+        "one": "+{count} altro premio",
+        "other": "+{count} altri premi"
+      },
+      "redeemedTitle": "È tuo!",
+      "redeemedBody": {
+        "one": "{member} ha speso 1 biglietto per {reward}",
+        "other": "{member} ha speso {count} biglietti per {reward}"
+      },
+      "history": "Cronologia",
+      "errorChanged": "I biglietti sono appena cambiati. Dai un'altra occhiata.",
+      "errorAlreadyGot": "Hai già ottenuto {reward} un momento fa!",
+      "errorNotEnough": "I biglietti non bastano più per questo premio."
+    },
+    "rewardHistory": {
+      "subtitle": "In cosa la famiglia ha speso i biglietti",
+      "lastDays": "Ultimi {count} giorni",
+      "ticketsUnit": {
+        "one": "biglietto",
+        "other": "biglietti"
+      },
+      "rewardsUnit": {
+        "one": "premio",
+        "other": "premi"
+      },
+      "spentByFamily": "totale speso dalla famiglia",
+      "redeemed": "totale riscattato",
+      "favorite": {
+        "one": "il preferito, scelto {count} volta",
+        "other": "il preferito, scelto {count} volte"
+      },
+      "latest": "Ultimo premio",
+      "latestLine": {
+        "one": "{member} ha speso {count} biglietto, {when}",
+        "other": "{member} ha speso {count} biglietti, {when}"
+      },
+      "beforeThat": "Prima ancora",
+      "latestList": "Ultimi",
+      "emptyHint": "I premi compaiono qui quando qualcuno spende i suoi biglietti",
+      "bucket": {
+        "today": "Oggi",
+        "yesterday": "Ieri",
+        "thisWeek": "Questa settimana",
+        "earlier": "Prima"
+      }
+    },
+    "goal": {
+      "toGo": {
+        "one": "Manca 1 biglietto",
+        "other": "Mancano {count} biglietti"
+      },
+      "ready": "Ce n'è abbastanza!",
+      "savingForThis": "Risparmia per questo",
+      "toGoShort": {
+        "one": "ne manca 1",
+        "other": "ne mancano {count}"
+      }
+    },
+    "celebration": {
+      "allDone": "Tutto fatto, {name}!",
+      "everyChore": "Tutte le faccende di {day} sono fatte",
+      "choresDone": "faccende fatte",
+      "ticketsToday": "biglietti oggi",
+      "dayStreak": "giorni di fila",
+      "summaryChores": {
+        "one": "{done} di {count} faccenda",
+        "other": "{done} di {count} faccende"
+      },
+      "summaryTickets": {
+        "one": "{count} biglietto oggi",
+        "other": "{count} biglietti oggi"
+      }
+    },
+    "undone": {
+      "notDone": "{chore}: spunta tolta per {member}",
+      "doneAgain": "{chore}: spunta rimessa per {member}"
+    }
+  },
+  "sports": {
+    "loading": "Caricamento dei risultati…",
+    "noGames": "Nessuna partita trovata",
+    "today": "Oggi",
+    "tomorrow": "Domani",
+    "pickTeam": "Scegli una squadra nell'editor e le sue partite compaiono qui",
+    "teamLeagueOff": "Attiva il campionato della tua squadra nell'editor e le sue partite compaiono qui",
+    "unavailable": "I risultati si prendono una pausa",
+    "last": "Ultima:",
+    "win": "V",
+    "loss": "P",
+    "tie": "N",
+    "vs": "vs",
+    "at": "@",
+    "final": "Finita",
+    "inProgress": "In corso"
+  },
+  "stock-ticker": {
+    "chartCaptions": {
+      "day": "1 giorno",
+      "week": "5 giorni"
+    },
+    "chartLabels": {
+      "day": "1G",
+      "week": "5G"
+    },
+    "loading": "Caricamento…",
+    "empty": "Nessun dato di borsa",
+    "headers": {
+      "symbol": "Simbolo",
+      "price": "Prezzo",
+      "change": "Variazione",
+      "percent": "Var. %"
+    }
+  },
+  "standings": {
+    "loading": "Caricamento della classifica…",
+    "noStandings": "Nessuna classifica disponibile",
+    "columns": {
+      "overtime": "OT",
+      "pct": "PCT",
+      "pointsFor": "PF",
+      "pointsAgainst": "PS",
+      "diff": "DIFF",
+      "streak": "SERIE",
+      "gamesPlayed": "PG",
+      "points": "PT",
+      "goalDiff": "DR",
+      "gamesBack": "GB",
+      "last10": "U10",
+      "draw": "N"
+    }
+  },
+  "todo": {
+    "name": "Lista di cose da fare",
+    "noTasksYet": "Aggiungi qualcosa dal telefono e compare qui",
+    "noListsYet": "Ancora nessuna lista. Creane una dal telefono.",
+    "pickAList": "Scegli una lista nell'editor e compare qui",
+    "tapHint": "Tocca una casella per spuntarla",
+    "allDone": "Tutto fatto",
+    "andMore": "+{n} in più",
+    "nLeft": "{n} da fare",
+    "of": "di",
+    "done": "fatte",
+    "startsFreshDaily": "Riparte da capo ogni giorno",
+    "startsFreshWeekly": "Riparte da capo ogni settimana",
+    "due": {
+      "today": "Oggi",
+      "tomorrow": "Domani",
+      "overdue": "In ritardo"
+    }
+  },
+  "traffic": {
+    "name": "Traffico / tragitto",
+    "sectionTitle": "Traffico",
+    "noRoutes": "Aggiungi un percorso nell'editor e i tempi di percorrenza compaiono qui",
+    "loading": "Caricamento del traffico…",
+    "unitMin": "min",
+    "mockNotice": "Numeri di esempio finché non viene aggiunta una chiave per il traffico",
+    "needsKey": "Per il traffico serve una chiave di Google Maps o TomTom",
+    "routeIncomplete": "In attesa di un indirizzo di partenza e uno di arrivo",
+    "routeNotFound": "Impossibile trovare questo percorso. Controlla gli indirizzi.",
+    "routeUnavailable": "Impossibile calcolare il tempo di percorrenza in questo momento"
+  },
+  "fullscreen-photo": {
+    "noPhotosYetFolderHint": "oppure scegli una cartella nell'editor",
+    "noPhotoSelectedHint": "Scegli una foto nell'editor e compare qui"
+  },
+  "dad-joke": {
+    "loading": "Caricamento della battuta…"
+  },
+  "quote": {
+    "loading": "Caricamento della citazione…"
+  },
+  "history": {
+    "loading": "Caricamento degli eventi storici…",
+    "header": "Accadde oggi",
+    "noEvents": "Nessun evento trovato",
+    "yearsAgo": {
+      "one": "{count} anno fa",
+      "other": "{count} anni fa"
+    }
+  },
+  "word-of-day": {
+    "pos": {
+      "adjective": "aggettivo",
+      "noun": "sostantivo",
+      "verb": "verbo",
+      "adverb": "avverbio"
+    }
+  },
+  "news": {
+    "name": "Titoli delle notizie",
+    "loading": "Caricamento delle notizie…",
+    "empty": "Nessun titolo",
+    "noFeeds": "Aggiungi una fonte di notizie nell'editor e i titoli compaiono qui",
+    "allUnavailable": "Le notizie non sono disponibili in questo momento",
+    "header": "Notizie",
+    "localNews": "Notizie locali",
+    "counter": "{current} di {total}",
+    "justIn": "Ultim'ora",
+    "newStory": "Nuova notizia",
+    "unavailable": "Nessuna notizia in questo momento da: {feeds}",
+    "scanToRead": "Inquadra per leggere sul telefono",
+    "noLink": "Questa notizia non ha un link",
+    "noDescription": "Nessun riassunto per questa notizia",
+    "tapToClose": "Tocca per chiudere",
+    "timeAgo": {
+      "justNow": "adesso",
+      "minutes": "{count} min fa",
+      "hours": "{count} h fa",
+      "days": "{count} g fa"
+    }
+  },
+  "fullscreen-news": {
+    "name": "Notizie a schermo intero"
+  },
+  "greeting": {
+    "morning": "Buongiorno",
+    "afternoon": "Buon pomeriggio",
+    "evening": "Buonasera",
+    "night": "Buonanotte",
+    "defaultName": "famiglia",
+    "weather": {
+      "rain": "Giornata di pioggia in arrivo",
+      "snow": "Oggi copriti bene",
+      "thunderstorm": "Temporali in arrivo",
+      "clear": "Bella giornata in arrivo"
+    },
+    "weatherEvening": {
+      "rain": "Serata di pioggia in arrivo",
+      "snow": "Stasera copriti bene",
+      "thunderstorm": "Temporali in arrivo stasera",
+      "clear": "Bella serata in arrivo"
+    },
+    "weatherNight": {
+      "rain": "Pioggia stanotte",
+      "snow": "Neve stanotte",
+      "thunderstorm": "Temporali stanotte",
+      "clear": "Cielo sereno stanotte"
+    }
+  },
+  "affirmations": {
+    "name": "Affermazioni",
+    "noEntries": "Scegli una categoria nell'editor e le affermazioni compaiono qui",
+    "categories": {
+      "affirmations": "Affermazione",
+      "compliments": "Complimento",
+      "motivational": "Motivazione",
+      "gratitude": "Gratitudine",
+      "mindfulness": "Consapevolezza"
+    }
+  },
+  "crypto": {
+    "loading": "Caricamento…",
+    "empty": "Nessun dato sulle criptovalute",
+    "headers": {
+      "coin": "Moneta",
+      "price": "Prezzo",
+      "percent": "% 24 h"
+    },
+    "chartLabels": {
+      "week": "7G"
+    }
+  },
+  "todoist": {
+    "loading": "Caricamento delle attività…",
+    "empty": "Nessuna attività da mostrare",
+    "taskCount": {
+      "one": "{count} attività",
+      "other": "{count} attività"
+    },
+    "recurringTooltip": "Ricorrente",
+    "completeAriaLabel": "Completa: {content}",
+    "priority": {
+      "urgent": "Urgente",
+      "high": "Alta",
+      "medium": "Media",
+      "normal": "Normale"
+    },
+    "groups": {
+      "overdue": "In ritardo",
+      "today": "Oggi",
+      "tomorrow": "Domani",
+      "upcoming": "Prossime",
+      "noDate": "Senza data",
+      "noLabel": "Senza etichetta"
+    },
+    "dueDate": {
+      "yesterday": "Ieri",
+      "today": "Oggi",
+      "todayAtTime": "Oggi {time}",
+      "tomorrow": "Domani",
+      "daysOverdue": {
+        "one": "{count} g di ritardo",
+        "other": "{count} g di ritardo"
+      }
+    },
+    "focus": {
+      "allClear": "Per oggi è tutto a posto!",
+      "allCaughtUp": "Non c'è altro da fare!",
+      "taskRemaining": {
+        "one": "attività rimasta",
+        "other": "attività rimaste"
+      }
+    },
+    "taskCountAtLeast": {
+      "one": "{count}+ attività",
+      "other": "{count}+ attività"
+    },
+    "moreGroups": {
+      "one": "e {count} altro gruppo",
+      "other": "e altri {count} gruppi"
+    }
+  },
+  "photo-slideshow": {
+    "loading": "Caricamento delle foto…",
+    "photoCredit": "{name} / {source}"
+  },
+  "video": {
+    "name": "Video",
+    "loading": "Caricamento del video…",
+    "empty": "Scegli un video nell'editor e viene riprodotto qui",
+    "unavailable": "Questo video non è più disponibile"
+  },
+  "icon": {
+    "name": "Icona",
+    "empty": "Scegli un'icona nell'editor e compare qui"
+  },
+  "sticky-note": {
+    "name": "Nota adesiva",
+    "empty": "Scrivi una nota nell'editor e compare qui"
+  },
+  "iframe": {
+    "name": "Pagina web incorporata",
+    "noUrl": "Aggiungi un indirizzo web nell'editor e la pagina compare qui",
+    "embeddedTitle": "Contenuto incorporato"
+  },
+  "image": {
+    "name": "Immagine",
+    "empty": "Scegli un'immagine nell'editor e compare qui",
+    "unavailable": "Questa immagine non è più disponibile"
+  },
+  "qr-code": {
+    "name": "Codice QR",
+    "empty": "Aggiungi un link o il tuo Wi-Fi nell'editor e il codice compare qui",
+    "scanToConnect": "Inquadra per collegarti",
+    "tooLong": "È troppo testo per un solo codice QR. Accorcialo nell'editor e il codice compare qui"
+  },
+  "display-control": {
+    "prev": "Precedente",
+    "next": "Successiva",
+    "sleep": "Sospensione",
+    "sleepHoldHint": "Sospensione (tieni premuto per confermare)",
+    "brightness": "Luminosità",
+    "closeBrightness": "Chiudi luminosità",
+    "ariaPrev": "Schermata precedente",
+    "ariaNext": "Schermata successiva",
+    "holdSub": "tieni premuto per 1 secondo",
+    "holdShort": "tieni premuto",
+    "keepHolding": "Continua a tenere premuto per sospendere",
+    "wake": "Riattiva",
+    "wakeSub": "riaccende lo schermo",
+    "controls": "Controlla",
+    "thisDisplay": "Questa parete",
+    "thisDisplayTag": "questa parete",
+    "allDisplays": "Ogni parete",
+    "brightnessValue": "Luminosità {percent}%",
+    "brightnessUnknown": "Luminosità, non ancora comunicata",
+    "dockEmpty": "Ancora nessuna schermata",
+    "unnamedScreen": "Schermata {number}",
+    "goTo": "Vai a {name}",
+    "timers": "Timer",
+    "timersEyebrow": "Parte su questa parete",
+    "routines": "Routine",
+    "quickTimer": "Timer rapido",
+    "noRoutines": "Crea le routine dal telefono, in Timer",
+    "start": "Avvia",
+    "timerStartFailed": "Il timer non è partito. Riprova.",
+    "timersPreview": "Questa è un'anteprima, quindi un tocco qui non avvia nessun timer."
+  },
+  "timetable": {
+    "name": "Orario scolastico",
+    "loading": "Caricamento degli orari…",
+    "today": "Oggi",
+    "free": "Ora libera",
+    "lunch": "Pranzo",
+    "noSchool": "Niente scuola",
+    "noLessonsYet": "Ancora nessuna lezione",
+    "lateStart": "non prima delle ore {time}",
+    "endsAt": "Finisce alle ore {time}",
+    "room": "Aula {room}",
+    "careUntil": "{name} fino alle ore {time}",
+    "careUntilShort": "fino alle ore {time}",
+    "timeRange": "{start} – {end}",
+    "weekLetter": "Settimana {letter}",
+    "period": "{number}ª ora",
+    "periodRange": "dalla {from}ª alla {to}ª ora",
+    "bring": "Da portare:",
+    "bringNothing": "niente di speciale",
+    "abLegend": "{day} {periods}: settimana A {subjectA}, settimana B {subjectB}",
+    "holidayLine": "{holiday}, si torna a scuola il giorno {date}",
+    "holidayBrief": "{holiday}, rientro: {date}",
+    "pickWho": "Scegli una persona nell'editor e la sua settimana compare qui",
+    "noTimetableYet": "Ancora nessun orario. Un grande può aggiungerlo nell'editor.",
+    "tomorrow": "Domani",
+    "startsWord": "inizio",
+    "endsWord": "Fine",
+    "usually": "di solito {time}",
+    "notToday": "oggi no",
+    "packToday": "Da portare oggi",
+    "packTonight": "Da preparare stasera",
+    "packFor": "Da preparare per {day}",
+    "packSub": "per il giorno {date}",
+    "weekNumber": "Settimana {number}",
+    "shortDay": "{label}: fine dopo la {period}",
+    "test": "Verifica",
+    "cancelled": "annullata",
+    "tomorrowNote": "Domani: {what}",
+    "periodOff": "{period} annullata",
+    "currentTime": "Ora attuale: {time}"
+  },
+  "common": {
+    "locationNotSet": "Posizione non impostata",
+    "pluginNeeded": "Questa scheda ha di nuovo bisogno del suo plugin. Chiedi a un grande di rimetterlo nell'editor.",
+    "pluginNeededNamed": "Questa scheda ha di nuovo bisogno del suo plugin: {name}. Chiedi a un grande di rimetterlo nell'editor.",
+    "pluginSwitchedOff": "Il plugin di questa scheda è disattivato. Chiedi a un grande di attivarlo nell'editor.",
+    "pluginNotWorking": "Il plugin di questa scheda non funziona. Chiedi a un grande di controllarlo nell'editor.",
+    "moduleFailed": "Impossibile mostrare questo elemento.",
+    "pluginFailed": "{name} non funziona in questo momento.",
+    "pluginFailedEditor": "{name} ha smesso di funzionare. Cerca un aggiornamento in Plugin, oppure rimuovi il plugin. Se continua a succedere, dillo a chi ha creato il plugin.",
+    "setLocationLink": "Imposta la tua posizione",
+    "setLocationInEditor": "Imposta la tua posizione nell'editor",
+    "notUpdating": "Nessun aggiornamento in questo momento",
+    "upNext": "A seguire",
+    "setup": {
+      "needsKey": "Ancora nessuna chiave per {service}",
+      "keyNotWorking": "La chiave per {service} non funziona",
+      "notConnected": "{service} non è ancora collegato",
+      "needsSetup": "Serve una piccola configurazione",
+      "finishInEditor": "Completa la configurazione nell'editor",
+      "openSettings": "Apri Chiavi API",
+      "openWeatherSettings": "Apri le impostazioni del meteo"
+    },
+    "moreBelow": {
+      "one": "Ancora {count} qui sotto",
+      "other": "Ancora {count} qui sotto"
+    },
+    "photoEmpty": {
+      "noPhotos": "Ancora nessuna foto",
+      "nonePicked": "Ancora nessuna immagine scelta",
+      "noPaintings": "Nessun dipinto trovato",
+      "noneFromNasa": "Nessuna immagine dalla NASA in questo momento",
+      "hint": {
+        "addPhotos": "Aggiungi le foto da un telefono: apri {url} e tocca Foto",
+        "pickPictures": "Scegli qualche immagine nell'editor e compaiono qui",
+        "checkFilters": "Controlla nell'editor l'album, la persona e la scelta dei preferiti di Immich",
+        "checkLink": "Controlla nell'editor il link dell'album e assicurati che il Sito web pubblico dell'album sia attivo",
+        "checkFolder": "Controlla la cartella di OneDrive nell'editor",
+        "checkSearch": "Prova altre parole di ricerca nell'editor",
+        "checkArt": "Prova ad allentare un filtro nell'editor",
+        "tryLater": "Tornano da sole"
+      }
+    },
+    "notUpdatingSince": "Ultimo aggiornamento: {time}"
+  },
+  "event-detail": {
+    "close": "Chiudi",
+    "happeningNow": "In corso adesso",
+    "holiday": "Festività",
+    "birthday": "Compleanno",
+    "birthdayWithAge": "Compleanno · compie {age} anni",
+    "repeats": "Si ripete",
+    "change": "Modifica",
+    "remove": "Rimuovi",
+    "keepIt": "Non rimuovere",
+    "removeTitle": "Rimuovere {title}?",
+    "removeBody": "Sparisce dal calendario {calendar} per tutti: sulla parete, sui telefoni e nell'app del calendario.",
+    "justThisDay": "Solo questo giorno",
+    "everyTime": "Tutte le volte",
+    "hide": "Nascondi",
+    "hideAsk": "Questo evento si ripete. Cosa vuoi nascondere?",
+    "hideEveryTimeDetail": "Tutti i suoi giorni",
+    "hidden": "Evento nascosto: {title}.",
+    "undo": "Annulla",
+    "cancel": "Annulla"
+  },
+  "fullscreen-weather": {
+    "loading": "Recupero delle previsioni…",
+    "today": "Oggi",
+    "feelsLike": "Percepita {temp}°",
+    "highOf": "Max {temp}°",
+    "lowOf": "Min {temp}°",
+    "sections": {
+      "outlook": "Previsioni a {days} giorni",
+      "nextHour": "Prossima ora",
+      "nextHours": "Prossime {hours} ore",
+      "chanceOfPrecip": "Probabilità di pioggia"
+    },
+    "nowcast": {
+      "dry": "Nessuna pioggia prevista in quest'ora",
+      "continues": "Continua per la prossima ora",
+      "stopsIn": "Si attenua tra circa {minutes} min",
+      "startsIn": "Inizia tra circa {minutes} min",
+      "now": "Ora",
+      "minutes": "{n} min"
+    },
+    "alerts": {
+      "severe": "Grave",
+      "advisory": "Avviso",
+      "more": "+{count} in più"
+    },
+    "compass": {
+      "n": "N",
+      "e": "E",
+      "s": "S",
+      "w": "O"
+    },
+    "stats": {
+      "wind": "Vento",
+      "humidity": "Umidità",
+      "uv": "Indice UV",
+      "pressure": "Pressione",
+      "sunset": "Tramonto"
+    },
+    "cards": {
+      "sun": "Sole",
+      "moon": "Luna",
+      "wind": "Vento",
+      "humidity": "Umidità",
+      "pressure": "Pressione",
+      "uv": "Indice UV",
+      "visibility": "Visibilità",
+      "next12": "Prossime 12 ore",
+      "daylight": "di luce oggi",
+      "dewPoint": "Punto di rugiada {temp}°",
+      "windNote": "Velocità attuale del vento",
+      "pressureFalling": "In calo, il tempo sta cambiando",
+      "pressureRising": "In aumento, il tempo si stabilizza",
+      "pressureSteady": "Stabile",
+      "hourly": "Previsioni ora per ora",
+      "days": "Previsioni a {days} giorni",
+      "map": "Mappa della pioggia",
+      "now": "Ora",
+      "gusts": "Raffiche: {speed} {unit} {dir}",
+      "windFrom": "Da {dir}",
+      "sunset": "Tramonto",
+      "sunrise": "Alba",
+      "sunriseAt": "Alba: {time}",
+      "sunsetAt": "Tramonto: {time}",
+      "moonrise": "Sorgere della luna: {time}",
+      "moonset": "Tramonto della luna: {time}",
+      "uvWord": {
+        "low": "Basso",
+        "moderate": "Moderato",
+        "high": "Alto",
+        "veryHigh": "Molto alto"
+      },
+      "uvRest": "{level} per il resto della giornata.",
+      "feelsLike": "Percepita",
+      "feelsSimilar": "Simile alla temperatura reale.",
+      "feelsWarmer": "Con l'umidità sembra più caldo.",
+      "feelsColder": "Con il vento sembra più freddo.",
+      "dewPointNow": "In questo momento il punto di rugiada è {temp}°.",
+      "humidityDry": "Aria secca.",
+      "humidityComfortable": "Aria gradevole.",
+      "humidityHumid": "Aria umida.",
+      "humidityVeryHumid": "Aria molto umida, afosa.",
+      "precipitation": "Pioggia caduta",
+      "today": "oggi",
+      "precipNext": "Prossima prevista: {amount}, {day}.",
+      "precipNone": "Nessuna prevista nei prossimi {days} giorni.",
+      "visibilityPerfect": "Vista perfettamente limpida.",
+      "visibilityClear": "Vista limpida.",
+      "visibilityReduced": "Un po' di foschia in lontananza.",
+      "visibilityPoor": "Si fatica a vedere lontano.",
+      "pressureLow": "Bassa",
+      "pressureHigh": "Alta",
+      "pressureTrend": {
+        "falling": "In calo",
+        "steady": "Stabile",
+        "rising": "In aumento"
+      },
+      "nowcast": "Pioggia nella prossima ora",
+      "airQuality": "Qualità dell'aria",
+      "aqSentence": {
+        "good": "Aria pulita. Una bella giornata per stare all'aperto.",
+        "fair": "Va bene per stare all'aperto.",
+        "moderate": "Chi è più sensibile farebbe meglio a non affaticarsi all'aperto.",
+        "poor": "Meglio limitare il tempo all'aperto.",
+        "veryPoor": "Resta in casa, se puoi."
+      },
+      "nothingToShow": "La tua fonte meteo non invia i dettagli che questa vista mostra."
+    },
+    "moon": {
+      "new": "Luna nuova",
+      "waxingCrescent": "Luna crescente",
+      "firstQuarter": "Primo quarto",
+      "waxingGibbous": "Gibbosa crescente",
+      "full": "Luna piena",
+      "waningGibbous": "Gibbosa calante",
+      "lastQuarter": "Ultimo quarto",
+      "waningCrescent": "Luna calante",
+      "illuminated": "{percent}% illuminata",
+      "fullMoonIn": {
+        "one": "Luna piena domani",
+        "other": "Luna piena tra {count} giorni"
+      }
+    },
+    "uv": {
+      "low": "Basso, non serve protezione",
+      "moderate": "Moderato, cappello e occhiali da sole",
+      "high": "Alto, crema solare",
+      "veryHigh": "Molto alto, copriti"
+    }
+  },
+  "notes": {
+    "name": "Note",
+    "defaultTitle": "Note",
+    "empty": "Niente in bacheca. Scrivi una nota dal telefono e compare qui.",
+    "emptyPinned": "Nessuna nota fissata in questo momento.",
+    "emptyImportant": "Nessuna nota importante in questo momento.",
+    "someone": "Qualcuno",
+    "andMore": "+{n} in più",
+    "tapToRead": "Tocca una nota per leggerla tutta",
+    "count": {
+      "one": "{count} nota",
+      "other": "{count} note"
+    },
+    "countLabel": {
+      "one": "nota in bacheca",
+      "other": "note in bacheca"
+    },
+    "important": "Importante",
+    "importantCount": {
+      "one": "{count} importante",
+      "other": "{count} importanti"
+    },
+    "pinned": "Fissate",
+    "new": "Nuova",
+    "nothingPinned": "Niente di fissato",
+    "noNotes": "Nessuna nota",
+    "latest": "Ultima nota",
+    "today": "Oggi",
+    "yesterday": "Ieri",
+    "of": "{index} di {total}",
+    "masthead": "La Gazzetta di famiglia",
+    "edition": "Edizione della sera",
+    "byline": "Di {name}",
+    "importantLead": "Importante:",
+    "receiptTotal": "Totale",
+    "receiptThanks": "Grazie per la lettura",
+    "receiptSummary": "Fissate {pinned} · Importanti {important}",
+    "pinnedOne": "Fissata",
+    "emptyDraw": "Niente in bacheca. Disegna una nota qui, oppure scrivine una dal telefono.",
+    "emptyWrite": "Niente in bacheca. Scrivi una nota qui o dal telefono.",
+    "emptyLeave": "Niente in bacheca. Disegna o scrivi una nota qui, oppure scrivine una dal telefono.",
+    "drawing": "Disegno",
+    "drawingFrom": "Disegno di {name}",
+    "noteFrom": "Nota di {name}",
+    "openDrawing": "Guarda in grande il disegno di {name}",
+    "draw": {
+      "row": "Disegna una nota",
+      "rowFinish": "Finisci il tuo disegno",
+      "title": "Disegna una nota",
+      "hint": "Disegna qui con il dito",
+      "full": "Questa pagina è piena",
+      "color": "Colore",
+      "pen": "Penna",
+      "inks": {
+        "ink": "Normale",
+        "red": "Rosso",
+        "orange": "Arancione",
+        "green": "Verde",
+        "blue": "Blu",
+        "purple": "Viola"
+      },
+      "thin": "Penna sottile",
+      "thick": "Penna spessa",
+      "undo": "Annulla",
+      "startOver": "Ricomincia",
+      "next": "Avanti",
+      "askTitle": "Buttare via questo disegno?",
+      "askKeep": "Continua a disegnare",
+      "askThrow": "Buttalo via",
+      "whoTitle": "Chi l'ha disegnato?",
+      "from": "Da parte di",
+      "staysFor": "Resta in bacheca per",
+      "lives": {
+        "12h": "12 ore",
+        "1d": "1 giorno",
+        "3d": "3 giorni",
+        "7d": "1 settimana"
+      },
+      "back": "Continua a disegnare",
+      "post": "Metti in bacheca",
+      "retry": "Riprova",
+      "failed": "Non è andato in bacheca. Il tuo disegno è ancora qui.",
+      "unreachable": "Non è andato in bacheca. Home Screens non risponde. Il tuo disegno è ancora qui.",
+      "off": "Il disegno sulla parete è appena stato disattivato. Il tuo disegno non può andare in bacheca.",
+      "pickAgain": "Questa persona non fa più parte della famiglia. Scegli chi l'ha disegnato.",
+      "posting": "Invio in bacheca…",
+      "madeRoom": "Il disegno più vecchio è stato tolto per fare spazio."
+    },
+    "write": {
+      "row": "Scrivi una nota",
+      "rowFinish": "Finisci la tua nota",
+      "title": "Scrivi una nota",
+      "placeholder": "Scrivi la tua nota",
+      "askTitle": "Buttare via questa nota?",
+      "askKeep": "Continua a scrivere",
+      "askThrow": "Buttala via",
+      "whoTitle": "Di chi è?",
+      "back": "Continua a scrivere",
+      "failed": "Non è andata in bacheca. La tua nota è ancora qui.",
+      "unreachable": "Non è andata in bacheca. Home Screens non risponde. La tua nota è ancora qui.",
+      "off": "La scrittura sulla parete è appena stata disattivata. La tua nota non può andare in bacheca.",
+      "pickAgain": "Questa persona non fa più parte della famiglia. Scegli di chi è la nota."
+    },
+    "leave": {
+      "row": "Lascia una nota",
+      "title": "Lascia una nota",
+      "draw": "Disegna",
+      "write": "Scrivi",
+      "pageWaits": "Il tuo disegno ti sta ancora aspettando.",
+      "wordsWait": "Quello che hai scritto ti sta ancora aspettando."
+    },
+    "wallPost": {
+      "posted": "La nota di {name} è in bacheca",
+      "postedNobody": "La tua nota è in bacheca",
+      "undoFailed": "Quella nota è ancora in bacheca. Toglila da un telefono.",
+      "undoing": "Rimozione…",
+      "undo": "Annulla"
+    }
+  },
+  "photoControls": {
+    "label": "Controlli delle foto",
+    "next": "Successiva",
+    "pause": "Pausa",
+    "play": "Riproduci",
+    "position": "{at} di {count}"
+  },
+  "quick-timer": {
+    "title": "Timer rapido",
+    "unit": "min",
+    "startAriaLabel": {
+      "one": "Avvia un timer da {minutes} minuto",
+      "other": "Avvia un timer da {minutes} minuti"
+    },
+    "busyElsewhere": "C'è un timer in corso su un'altra parete"
+  }
+}

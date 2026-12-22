@@ -25,6 +25,10 @@ import { ES_ES_AFFIRMATIONS } from './affirmations-content/es-ES';
 import { NL_NL_AFFIRMATIONS } from './affirmations-content/nl-NL';
 import { PT_BR_AFFIRMATIONS } from './affirmations-content/pt-BR';
 import { DA_DK_AFFIRMATIONS } from './affirmations-content/da-DK';
+import { IT_IT_AFFIRMATIONS } from './affirmations-content/it-IT';
+import { SV_SE_AFFIRMATIONS } from './affirmations-content/sv-SE';
+import { NB_NO_AFFIRMATIONS } from './affirmations-content/nb-NO';
+import { PL_PL_AFFIRMATIONS } from './affirmations-content/pl-PL';
 import type { AffirmationEntry } from './affirmations-content/types';
 
 export type { AffirmationEntry };
@@ -37,6 +41,10 @@ const AFFIRMATIONS_BY_LOCALE: Record<string, AffirmationEntry[]> = {
   'nl-NL': NL_NL_AFFIRMATIONS,
   'pt-BR': PT_BR_AFFIRMATIONS,
   'da-DK': DA_DK_AFFIRMATIONS,
+  'it-IT': IT_IT_AFFIRMATIONS,
+  'sv-SE': SV_SE_AFFIRMATIONS,
+  'nb-NO': NB_NO_AFFIRMATIONS,
+  'pl-PL': PL_PL_AFFIRMATIONS,
 };
 
 /**

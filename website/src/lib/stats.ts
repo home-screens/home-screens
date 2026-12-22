@@ -15,7 +15,7 @@ export const STANDINGS_LEAGUE_COUNT = 15;
 export const CLOCK_VIEW_COUNT = 18;
 export const WEATHER_VIEW_COUNT = 14;
 export const SHAPE_VIEW_COUNT = 15;
-export const LOCALE_COUNT = 7;
+export const LOCALE_COUNT = 11;
 
 // Native names in the order they ship; rendered as a single dotted string
 // on the marketing site so visitors recognize their own language at a glance.
@@ -27,6 +27,10 @@ export const LOCALE_NATIVE_NAMES = [
   'Nederlands',
   'Português',
   'Dansk',
+  'Italiano',
+  'Svenska',
+  'Norsk bokmål',
+  'Polski',
 ] as const;
 
 export const stats = {

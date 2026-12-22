@@ -19,9 +19,12 @@
  *
  * To support that without baking locale knowledge into this helper, the
  * dictionary exposes two parallel keysets:
- *   - `clock.word.hours.<n>`: used when the digit stands on its own
- *                                       (the bare hour, the bare minute 1–9
- *                                       when no tens are concatenated).
+ *   - `clock.word.hours.<n>`: the bare hour.
+ *   - `clock.word.minuteOnes.<n>`: the bare minute 1 to 9. A copy of the
+ *                                       hours in most languages; Italian
+ *                                       says "una" for the hour and "uno"
+ *                                       for the minute, and Polish hours
+ *                                       are ordinals while minutes are not.
  *   - `clock.word.onesCompound.<n>`: used as the `{ones}` slot of the
  *                                       `minuteJoin` template (21, 35, 47…).
  *
@@ -81,18 +84,25 @@ function compoundOnesWord(t: TranslateFn, n: number): string {
  *
  * The compound `{ones}` slot uses `compoundOnesWord` so locales that
  * inflect "1" differently in compounds (German "ein" vs "eins") render
- * correctly without locale awareness in this helper.
+ * correctly without locale awareness in this helper. A compound ones word
+ * may also start with an apostrophe to drop the tens word's last letter
+ * (Italian "ventuno", "trentotto").
  */
 function minuteWord(t: TranslateFn, n: number): string {
   if (n === 0) return t('clock.word.minutes.0');
-  if (n < 10) return hourWord(t, n);
+  if (n < 10) return t(`clock.word.minuteOnes.${n}`);
   if (n < 20) return t(`clock.word.minutes.${n}`);
   const tens = Math.floor(n / 10) * 10;
   const ones = n % 10;
   if (ones === 0) return t(`clock.word.minutes.${tens}`);
+  const tensWord = t(`clock.word.minutes.${tens}`);
+  const onesWord = compoundOnesWord(t, ones);
+  // A compound ones word written with a leading apostrophe swallows the last
+  // letter of the tens word: Italian "venti" and "'uno" make "ventuno".
+  const elides = onesWord.startsWith("'");
   return t('clock.word.minuteJoin', {
-    tens: t(`clock.word.minutes.${tens}`),
-    ones: compoundOnesWord(t, ones),
+    tens: elides ? tensWord.slice(0, -1) : tensWord,
+    ones: elides ? onesWord.slice(1) : onesWord,
   });
 }
 

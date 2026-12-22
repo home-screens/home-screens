@@ -8,7 +8,7 @@ import {
 } from '../news-presets';
 import { LOCALES } from '@/i18n/manifest';
 
-const SHIPPED_LOCALES = ['en-US', 'de-DE', 'fr-FR', 'es-ES', 'nl-NL', 'pt-BR', 'da-DK'];
+const SHIPPED_LOCALES = ['en-US', 'de-DE', 'fr-FR', 'es-ES', 'nl-NL', 'pt-BR', 'da-DK', 'it-IT', 'sv-SE', 'nb-NO', 'pl-PL'];
 
 describe('NEWS_PRESETS integrity', () => {
   it('has a unique id for every preset', () => {

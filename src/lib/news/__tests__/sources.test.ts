@@ -40,6 +40,12 @@ describe('googleNewsEdition', () => {
     ['nl-NL', { hl: 'nl', gl: 'NL', ceid: 'NL:nl' }],
     ['pt-BR', { hl: 'pt-BR', gl: 'BR', ceid: 'BR:pt-419' }],
     ['da-DK', { hl: 'da', gl: 'DK', ceid: 'DK:da' }],
+    ['it-IT', { hl: 'it', gl: 'IT', ceid: 'IT:it' }],
+    ['sv-SE', { hl: 'sv', gl: 'SE', ceid: 'SE:sv' }],
+    ['nb-NO', { hl: 'no', gl: 'NO', ceid: 'NO:no' }],
+    ['no', { hl: 'no', gl: 'NO', ceid: 'NO:no' }],
+    ['nn-NO', { hl: 'no', gl: 'NO', ceid: 'NO:no' }],
+    ['pl-PL', { hl: 'pl', gl: 'PL', ceid: 'PL:pl' }],
   ])('maps %s to its Google News edition', (locale, expected) => {
     expect(googleNewsEdition(locale)).toEqual(expected);
   });

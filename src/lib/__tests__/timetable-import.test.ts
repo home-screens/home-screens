@@ -618,6 +618,30 @@ describe('parseTimetableCsv, the shapes a sheet can take', () => {
     }
   });
 
+  it.each([
+    ['Italian', 'Ora,Orario,Lunedì,Martedì,Mercoledì,Giovedì,Venerdì'],
+    ['Italian, shortened', 'Ora,Orario,Lun,Mar,Mer,Gio,Ven'],
+    ['Swedish', 'Lektion,Tid,Måndag,Tisdag,Onsdag,Torsdag,Fredag'],
+    ['Swedish, shortened', 'Lektion,Tid,Mån,Tis,Ons,Tors,Fre'],
+    ['Norwegian', 'Time,Tid,Mandag,Tirsdag,Onsdag,Torsdag,Fredag'],
+    ['Norwegian, shortened', 'Time,Tid,Man,Tirs,Ons,Tors,Fre'],
+    ['Nynorsk', 'Time,Tid,Måndag,Tysdag,Onsdag,Torsdag,Fredag'],
+    ['Polish', 'Lekcja,Godzina,Poniedziałek,Wtorek,Środa,Czwartek,Piątek'],
+    ['Polish, shortened', 'Nr,Godz.,Pon.,Wt.,Śr.,Czw.,Pt.'],
+  ])('finds a %s header', (_language, header) => {
+    const result = readTimetableCsv(`${header}\n1,08:00,Ma,Deu,Eng,Sp,Bio\n`, DE_SUBJECTS);
+    expect(result.days).toEqual(['mon', 'tue', 'wed', 'thu', 'fri']);
+    // Each day kept its own column, not only its place in the count.
+    expect(periods(result.rows)[0].cells.tue?.code).toBe('Deu');
+    expect(periods(result.rows)[0].cells.thu?.code).toBe('Sp');
+  });
+
+  it('reads a French header as French now that Italian shares four of its short names', () => {
+    const result = readTimetableCsv('Heure,Horaire,Lun,Mar,Mer,Jeu,Ven\n1,08:00,Ma,Deu,Eng,Sp,Bio\n', DE_SUBJECTS);
+    expect(result.days).toEqual(['mon', 'tue', 'wed', 'thu', 'fri']);
+    expect(periods(result.rows)[0].cells.thu?.code).toBe('Sp');
+  });
+
   it('reads a Brazilian header written as ordinals', () => {
     const result = readTimetableCsv('Aula,Hora,2ª,3ª,4ª,5ª,6ª\n1,08:00,Ma,,,,\n', DE_SUBJECTS);
     expect(result.days).toEqual(['mon', 'tue', 'wed', 'thu', 'fri']);
@@ -962,5 +986,18 @@ describe('parseTimetableCsv, a break word in a teaching row', () => {
     ];
     const result = parseTimetableCsv(rows, subjects);
     expect(result.rows[0].kind).toBe('break');
+  });
+
+  it.each([
+    ['Intervallo', ['', 'Lun', 'Mar', 'Mer', 'Gio', 'Ven']],
+    ['Pausa pranzo', ['', 'Lun', 'Mar', 'Mer', 'Gio', 'Ven']],
+    ['Rast', ['', 'Mån', 'Tis', 'Ons', 'Tors', 'Fre']],
+    ['Friminutt', ['', 'Man', 'Tir', 'Ons', 'Tor', 'Fre']],
+    ['Lunsj', ['', 'Man', 'Tir', 'Ons', 'Tor', 'Fre']],
+    ['Przerwa', ['', 'Pon', 'Wt', 'Śr', 'Czw', 'Pt']],
+    ['Obiad', ['', 'Pon', 'Wt', 'Śr', 'Czw', 'Pt']],
+  ])('reads "%s" as a break', (name, header) => {
+    const rows = [header, [name, '', '', '', '', '']];
+    expect(parseTimetableCsv(rows, subjects).rows[0].kind).toBe('break');
   });
 });

@@ -42,7 +42,7 @@ An open-source smart display system built with Next.js. Runs on a Raspberry Pi i
 - **System management**: upgrade, rollback, backup/restore, power control, and network settings (Wi-Fi scan/connect, IP/hostname, diagnostics) from the UI
 - **Raspberry Pi kiosk**: one-command setup with boot splash, auto-login, display orientation, and optional burn-in protection that shifts the picture a few pixels each minute
 - **Password-protected editor**: optional authentication for the configuration interface
-- **Multi-language UI**: ships in 7 languages (English, German, French, Spanish, Dutch, Brazilian Portuguese, and Danish); how dates, times and numbers are written can follow a separate locale
+- **Multi-language UI**: ships in 11 languages (English, German, French, Spanish, Italian, Dutch, Brazilian Portuguese, Polish, Danish, Swedish, and Norwegian); how dates, times and numbers are written can follow a separate locale
 - **Updates your way**: stay on tested releases or opt into early access or beta builds, get a note in the editor and on the phone when one is out, or let it install itself at a set time each day
 - **No cloud required**: all data stored locally as JSON, no accounts or external services needed
 

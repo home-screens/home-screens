@@ -20,6 +20,10 @@ import { ES_ES_AFFIRMATIONS } from '../affirmations-content/es-ES';
 import { NL_NL_AFFIRMATIONS } from '../affirmations-content/nl-NL';
 import { PT_BR_AFFIRMATIONS } from '../affirmations-content/pt-BR';
 import { DA_DK_AFFIRMATIONS } from '../affirmations-content/da-DK';
+import { IT_IT_AFFIRMATIONS } from '../affirmations-content/it-IT';
+import { SV_SE_AFFIRMATIONS } from '../affirmations-content/sv-SE';
+import { NB_NO_AFFIRMATIONS } from '../affirmations-content/nb-NO';
+import { PL_PL_AFFIRMATIONS } from '../affirmations-content/pl-PL';
 
 const EXPECTED_COUNT = 198;
 
@@ -31,6 +35,10 @@ const LOCALE_LISTS = [
   { tag: 'nl-NL', entries: NL_NL_AFFIRMATIONS },
   { tag: 'pt-BR', entries: PT_BR_AFFIRMATIONS },
   { tag: 'da-DK', entries: DA_DK_AFFIRMATIONS },
+  { tag: 'it-IT', entries: IT_IT_AFFIRMATIONS },
+  { tag: 'sv-SE', entries: SV_SE_AFFIRMATIONS },
+  { tag: 'nb-NO', entries: NB_NO_AFFIRMATIONS },
+  { tag: 'pl-PL', entries: PL_PL_AFFIRMATIONS },
 ];
 
 describe('affirmations seed lists', () => {

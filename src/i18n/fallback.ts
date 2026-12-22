@@ -103,6 +103,14 @@ function languageSiblingDefault(language: string): string | undefined {
     case 'nl': return 'nl-NL';
     case 'pt': return 'pt-BR';
     case 'da': return 'da-DK';
+    case 'it': return 'it-IT';
+    case 'sv': return 'sv-SE';
+    // Bokmål is the Norwegian that ships: plain "no" means it, and a Nynorsk
+    // reader is closer to it than to English.
+    case 'nb':
+    case 'no':
+    case 'nn': return 'nb-NO';
+    case 'pl': return 'pl-PL';
     default: return undefined;
   }
 }

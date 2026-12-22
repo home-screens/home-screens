@@ -19,6 +19,10 @@ import { es } from 'date-fns/locale/es';
 import { nl } from 'date-fns/locale/nl';
 import { ptBR } from 'date-fns/locale/pt-BR';
 import { da } from 'date-fns/locale/da';
+import { it } from 'date-fns/locale/it';
+import { sv } from 'date-fns/locale/sv';
+import { nb } from 'date-fns/locale/nb';
+import { pl } from 'date-fns/locale/pl';
 
 interface DateFormatOpts {
   locale: string;
@@ -101,6 +105,12 @@ function dateFnsLocale(tag: string): DateFnsLocale {
     case 'nl': return nl;
     case 'pt': return ptBR;
     case 'da': return da;
+    case 'it': return it;
+    case 'sv': return sv;
+    case 'nb':
+    case 'no':
+    case 'nn': return nb;
+    case 'pl': return pl;
     default: return enUS;
   }
 }

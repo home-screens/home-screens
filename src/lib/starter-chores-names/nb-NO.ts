@@ -1,0 +1,32 @@
+import type { StarterChoreId } from '../starter-chores-catalog';
+
+/** Starter chore names, nb-NO. Short, spoken to the child, no trailing period. */
+export const NB_NO_STARTER_CHORE_NAMES: Record<StarterChoreId, string> = {
+  'make-bed': 'Re opp sengen din',
+  'brush-teeth': 'Puss tennene',
+  'get-dressed': 'Kle på deg',
+  'breakfast-plate': 'Spis frokost og rydd bort tallerkenen',
+  'pack-school-bag': 'Pakk skolesekken',
+  'feed-pets': 'Gi dyrene mat',
+  'homework': 'Gjør leksene',
+  'read-20-minutes': 'Les i 20 minutter',
+  'practice-instrument': 'Øv på instrumentet ditt',
+  'shoes-and-coat': 'Sett sko og jakke på plass',
+  'unpack-lunch-box': 'Tøm matboksen',
+  'set-table': 'Dekk bordet',
+  'clear-table': 'Rydd av bordet',
+  'load-dishwasher': 'Sett inn i oppvaskmaskinen',
+  'empty-dishwasher': 'Tøm oppvaskmaskinen',
+  'tidy-room': 'Rydd rommet ditt',
+  'clothes-in-hamper': 'Legg skitne klær i skittentøykurven',
+  'brush-teeth-bedtime': 'Puss tennene før du legger deg',
+  'screens-off': 'Slå av skjermen ved leggetid',
+  'take-out-trash': 'Gå ut med søppelet',
+  'vacuum-room': 'Støvsug rommet ditt',
+  'fold-laundry': 'Brett klærne dine og legg dem på plass',
+  'water-plants': 'Vann blomstene',
+  'walk-dog': 'Gå tur med hunden',
+  'clean-bathroom-sink': 'Vask vasken på badet',
+  'put-groceries-away': 'Hjelp til med å rydde inn matvarene',
+  'recycling-out': 'Gå ut med papir og plast',
+};

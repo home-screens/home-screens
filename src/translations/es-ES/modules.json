@@ -66,6 +66,17 @@
         "8": "ocho",
         "9": "nueve"
       },
+      "minuteOnes": {
+        "1": "una",
+        "2": "dos",
+        "3": "tres",
+        "4": "cuatro",
+        "5": "cinco",
+        "6": "seis",
+        "7": "siete",
+        "8": "ocho",
+        "9": "nueve"
+      },
       "minutes": {
         "0": "cero",
         "10": "diez",

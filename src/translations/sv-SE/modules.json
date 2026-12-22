@@ -1,0 +1,2206 @@
+{
+  "clock": {
+    "name": "Klocka",
+    "am": "fm",
+    "pm": "em",
+    "weekShort": "Vecka",
+    "dayShort": "Dag",
+    "binaryHoursLabel": "T",
+    "binaryMinutesLabel": "M",
+    "binarySecondsLabel": "S",
+    "barHoursLabel": "T",
+    "barMinutesLabel": "M",
+    "barSecondsLabel": "S",
+    "arc": {
+      "morningLabel": "kl. 6",
+      "eveningLabel": "kl. 18",
+      "beforeDawn": "före gryningen",
+      "afterDusk": "efter skymningen"
+    },
+    "elapsed": {
+      "setReferenceTime": "Välj en starttid i redigeraren så börjar räknaren här",
+      "since": "sedan {label}",
+      "until": "till {label}",
+      "notYet": "inte än",
+      "elapsed": "har passerat"
+    },
+    "fuzzy": {
+      "oclock": "klockan {hour}",
+      "justPast": "strax efter {hour}",
+      "tenPast": "tio över {hour}",
+      "quarterPast": "kvart över {hour}",
+      "twentyPast": "tjugo över {hour}",
+      "twentyFivePast": "fem i halv {next}",
+      "halfPast": "halv {next}",
+      "twentyFiveTo": "fem över halv {next}",
+      "twentyTo": "tjugo i {next}",
+      "quarterTo": "kvart i {next}",
+      "tenTo": "tio i {next}",
+      "almost": "nästan {next}"
+    },
+    "word": {
+      "oclock": "Klockan är {hour}",
+      "atMinute": "Klockan är {hour} och {minute}",
+      "hours": {
+        "1": "ett",
+        "2": "två",
+        "3": "tre",
+        "4": "fyra",
+        "5": "fem",
+        "6": "sex",
+        "7": "sju",
+        "8": "åtta",
+        "9": "nio",
+        "10": "tio",
+        "11": "elva",
+        "12": "tolv"
+      },
+      "onesCompound": {
+        "1": "ett",
+        "2": "två",
+        "3": "tre",
+        "4": "fyra",
+        "5": "fem",
+        "6": "sex",
+        "7": "sju",
+        "8": "åtta",
+        "9": "nio"
+      },
+      "minuteOnes": {
+        "1": "ett",
+        "2": "två",
+        "3": "tre",
+        "4": "fyra",
+        "5": "fem",
+        "6": "sex",
+        "7": "sju",
+        "8": "åtta",
+        "9": "nio"
+      },
+      "minutes": {
+        "0": "noll",
+        "10": "tio",
+        "11": "elva",
+        "12": "tolv",
+        "13": "tretton",
+        "14": "fjorton",
+        "15": "femton",
+        "16": "sexton",
+        "17": "sjutton",
+        "18": "arton",
+        "19": "nitton",
+        "20": "tjugo",
+        "30": "trettio",
+        "40": "fyrtio",
+        "50": "femtio"
+      },
+      "minuteJoin": "{tens}{ones}"
+    }
+  },
+  "countdown": {
+    "name": "Nedräkning",
+    "noEvents": "Lägg till ett datum i redigeraren så börjar nedräkningen här",
+    "noUpcoming": "Inga kommande händelser",
+    "agoSuffix": "(sedan)",
+    "todayBang": "I dag!",
+    "moreCount": "+{count} till",
+    "unitDays": "dagar",
+    "unitHours": "tim",
+    "unitMinutes": "min",
+    "unitSeconds": "sek"
+  },
+  "date": {
+    "weekShort": "Vecka",
+    "dayShort": "Dag",
+    "weekAbbrev": "V",
+    "dayAbbrev": "DAG"
+  },
+  "year-progress": {
+    "week": "Vecka"
+  },
+  "garbage-day": {
+    "header": "Hämtningsschema",
+    "nextDay": "Nästa {day}",
+    "emptyState": "Ställ in hämtningsdagar i redigeraren så visas de här",
+    "labels": {
+      "trash": "Sopor",
+      "recycling": "Återvinning",
+      "yardWaste": "Trädgårdsavfall"
+    },
+    "frequency": {
+      "weekly": "{day}",
+      "biweekly": "Varannan {day}"
+    }
+  },
+  "calendar": {
+    "allDay": "Heldag",
+    "noEvents": "Inga händelser",
+    "noUpcomingEvents": "Inga kommande händelser",
+    "weekShort": "v.",
+    "moreCount": "+{count} till",
+    "fromTime": "Från {time}",
+    "untilTime": "Till {time}",
+    "loadingEvents": "Läser in händelser…",
+    "weekOf": "Veckan från {date}",
+    "legendLabel": "Kalendrar",
+    "publicHolidays": "Helgdagar",
+    "sourceNotUpdating": "{name} har inte uppdaterats sedan {time}",
+    "sourceNotUpdatingNoTime": "{name} uppdateras inte",
+    "sourcesNotUpdating": "Vissa kalendrar uppdateras inte",
+    "notUpdatingSince": "Har inte uppdaterats sedan {time}",
+    "signInAgain": "Du behöver logga in i kalendern igen",
+    "signInAgainHint": "Öppna {place} på en dator och anslut Google Calendar.",
+    "noSourcesYet": "Inga kalendrar valda än",
+    "noSourcesYetHint": "Välj vilka kalendrar som ska visas i {place}",
+    "savedShort": "sparat",
+    "holiday": "Helgdag",
+    "birthday": "Födelsedag",
+    "birthdayWithAge": "Födelsedag · fyller {age}",
+    "daySheet": {
+      "eventCount": {
+        "one": "{count} händelse",
+        "other": "{count} händelser"
+      },
+      "toTime": "till {time}",
+      "openDay": "Visa hela dagen: {date}",
+      "empty": "Inget den här dagen än",
+      "addEvent": "Lägg till händelse"
+    },
+    "eventForm": {
+      "newKicker": "Ny händelse · {weekday}",
+      "changeKicker": "Ändra händelse · {weekday}",
+      "what": "Vad är det?",
+      "namePlaceholder": "Skriv ett namn",
+      "typeOnPhone": "Skriv på mobilen",
+      "handoffBody": "Rikta mobilens kamera hit. Formuläret för en ny händelse öppnas för {day}.",
+      "backToKeyboard": "Tillbaka till väggens tangentbord",
+      "repeats": "Upprepas",
+      "howOften": "Hur ofta?",
+      "repeatNote": "Den fortsätter tills den ändras eller tas bort. Om den ska sluta ett visst datum ställer du in det på mobilen.",
+      "starts": "Börjar",
+      "ends": "Slutar",
+      "howLong": "Hur länge",
+      "endsAt": "Slutar {time}",
+      "endsLength": "{time} · {length}",
+      "hours": {
+        "one": "{count} timme",
+        "other": "{count} timmar"
+      },
+      "minutes": "{count} min",
+      "hoursMinutes": "{hours} tim {minutes} min",
+      "length30": "30 min",
+      "length60": "1 timme",
+      "length90": "1½ timme",
+      "length120": "2 timmar",
+      "length180": "3 timmar",
+      "lengthOther": "Annat",
+      "calendar": "Kalender",
+      "staysOn": "Ligger kvar i sin kalender",
+      "add": "Lägg till i kalendern",
+      "save": "Spara",
+      "cancel": "Avbryt",
+      "tryAgain": "Försök igen",
+      "done": "Klar",
+      "changedElsewhere": "Någon ändrade den här händelsen alldeles nyss. Det här är den senaste versionen. Gör din ändring igen.",
+      "changeTitle": "Ändra {title}",
+      "backToForm": "Tillbaka till formuläret"
+    },
+    "viewLabels": {
+      "daily": "Dagar",
+      "agenda": "Agenda",
+      "week": "Vecka",
+      "multiWeek": "Veckor",
+      "rolling": "Rullande",
+      "month": "Månad"
+    },
+    "wallSwitch": {
+      "viewsLabel": "Vyer",
+      "sheetEyebrow": "Visa en person",
+      "sheetTitle": "Vems kalender?",
+      "everyCalendar": "Alla kalendrar",
+      "peopleCount": {
+        "one": "{count} person",
+        "other": "{count} personer"
+      },
+      "showEveryone": "Visa alla"
+    },
+    "calendarsSheet": {
+      "eyebrow": "På den här väggen",
+      "title": "Kalendrar",
+      "show": "Visa",
+      "hidden": "Dold på den här väggen",
+      "pickColor": "Välj en färg",
+      "color": "Färg",
+      "allCalendars": "Alla kalendrar",
+      "colorOf": "Färg för {name}",
+      "showName": "Visa {name}"
+    }
+  },
+  "fullscreen-calendar": {
+    "noEvents": "Inga händelser",
+    "noEventsThisMonth": "Inga händelser den här månaden",
+    "noEventsThisWeek": "Inga händelser den här veckan",
+    "noEventsToday": "Inga händelser i dag",
+    "noUpcomingEvents": "Inga kommande händelser",
+    "moreCount": "+{count} till",
+    "headerUpcoming": "Kommande",
+    "viewLabels": {
+      "schedule": "Schema",
+      "weekList": "Vecka",
+      "monthGrid": "Månad",
+      "dayTimeline": "Dag",
+      "agenda": "Agenda",
+      "familyGrid": "Familj",
+      "freeTime": "Ledig tid",
+      "rolling": "Rullande",
+      "multiWeek": "Veckor"
+    },
+    "zones": {
+      "morning": "Morgon",
+      "afternoon": "Eftermiddag",
+      "evening": "Kväll"
+    },
+    "ariaLabels": {
+      "currentTemperature": "Temperaturen just nu är {temp} grader",
+      "view": "Vy: {label}",
+      "dayTimeline": "Dagens tidslinje",
+      "scheduleTimeGrid": "Schemats tidsrutnät",
+      "currentTime": "Klockan är {time}",
+      "eventAllDay": "{title}, heldag",
+      "eventTimed": "{title}, {start} till {end}",
+      "eventTimedAtLocation": "{title}, {start} till {end}, plats: {location}",
+      "eventAtTime": "{title}, {time}",
+      "eventAtTimeAtLocation": "{title}, {time}, plats: {location}",
+      "monthCell": "{date}, händelser: {count}",
+      "legend": "Kalendrar",
+      "familyGrid": "Familjens vecka"
+    },
+    "fromTime": "Från {time}",
+    "untilTime": "Till {time}",
+    "weekOf": "Veckan från {date}",
+    "weekNumber": "Vecka {number}",
+    "holiday": "Helgdag",
+    "birthday": "Födelsedag",
+    "birthdayWithAge": "Födelsedag · fyller {age}",
+    "birthdayShort": "Födelsedag",
+    "birthdayAgeShort": "fyller {age}",
+    "headerFreeTime": "Ledig tid",
+    "everyone": "Alla",
+    "thisWeekCount": {
+      "one": "{count} den här veckan",
+      "other": "{count} den här veckan"
+    },
+    "upNext": {
+      "next": "Härnäst",
+      "now": "Nu",
+      "laterToday": "Senare i dag",
+      "alsoOn": "Även på {day}",
+      "earlier": "Tidigare i dag",
+      "tomorrow": "I morgon, {day}",
+      "nothingElseToday": "Inget mer i dag",
+      "moreToday": {
+        "one": "{count} till i dag",
+        "other": "{count} till i dag"
+      },
+      "minutesLeft": {
+        "one": "{count} min kvar",
+        "other": "{count} min kvar"
+      },
+      "done": "Avklarat"
+    },
+    "freeTime": {
+      "today": "I dag",
+      "household": "Hushållet",
+      "everyoneFree": "Alla är lediga",
+      "nobodyFree": "Ingen gemensam ledig tid",
+      "rangeToday": "{range} i dag",
+      "noCommonTimeToday": "Ingen är ledig samtidigt i dag",
+      "alsoToday": "Även {ranges}.",
+      "tomorrowFrom": "I morgon: {range}.",
+      "tomorrowNone": "I morgon: ingen gemensam ledig tid.",
+      "tomorrow": "I morgon, {day}",
+      "freeAfter": "Ledig efter {time}",
+      "freeUntil": "Ledig till {time}",
+      "busyAllDay": "Upptagen hela dagen",
+      "minutes": {
+        "one": "{count} min",
+        "other": "{count} min"
+      },
+      "hours": "{hours} tim",
+      "dayDone": "Det var allt för i dag",
+      "doneForToday": "Klart för i dag"
+    },
+    "rollingWindow": {
+      "showing": "Visar {range}, följer klockan",
+      "earlierToday": {
+        "one": "{count} tidigare i dag",
+        "other": "{count} tidigare i dag"
+      }
+    },
+    "extras": {
+      "chores": "Sysslor",
+      "choresDone": "{done} av {total} sysslor klara"
+    },
+    "peopleHint": "Lägg till personer i {place} så får alla en egen rad."
+  },
+  "weather": {
+    "tomorrowShort": "I morgon",
+    "feelsLike": "Känns som {temp}",
+    "feelsShort": "Känns som {temp}",
+    "highLow": "H:{high} L:{low}",
+    "forecast": "Prognos",
+    "weatherAlerts": "Vädervarningar",
+    "alertCount": "({count})",
+    "noActiveAlerts": "Inga aktuella varningar",
+    "alertSeverityExpires": "{severity} · Gäller till {expires}",
+    "noWeatherData": "Inga väderdata",
+    "noForecastData": "Ingen prognos",
+    "next60Minutes": "Kommande 60 minuter",
+    "noPrecipitationExpected": "Ingen nederbörd väntas",
+    "stoppingInMin": "Upphör om {minutes} min",
+    "precipitationForNextHour": "Nederbörd den kommande timmen",
+    "startingInMin": "Börjar om {minutes} min",
+    "tableHeaders": {
+      "day": "Dag",
+      "temp": "Temp",
+      "rain": "Regn",
+      "humidity": "Fukt",
+      "wind": "Vind"
+    },
+    "timeline": {
+      "now": "Nu",
+      "minutes15": "15 min",
+      "minutes30": "30 min",
+      "minutes45": "45 min",
+      "minutes60": "60 min"
+    },
+    "severity": {
+      "Extreme": "Extrem",
+      "Severe": "Allvarlig",
+      "Moderate": "Måttlig",
+      "Minor": "Lindrig",
+      "Unknown": "Okänd"
+    },
+    "loading": "Hämtar prognosen…",
+    "notAvailableForSource": "Finns inte hos din väderkälla",
+    "rightNow": "Just nu",
+    "sunrise": "Soluppgång"
+  },
+  "air-quality": {
+    "loading": "Läser in luftkvalitet…",
+    "airQualityIndex": "Luftkvalitetsindex",
+    "labels": {
+      "good": "Bra",
+      "fair": "Ganska bra",
+      "moderate": "Måttlig",
+      "poor": "Dålig",
+      "veryPoor": "Mycket dålig",
+      "unknown": "Okänd"
+    },
+    "pollutants": {
+      "pm25": "PM2.5",
+      "pm10": "PM10",
+      "o3": "O₃"
+    }
+  },
+  "moon-phase": {
+    "phases": {
+      "newMoon": "Nymåne",
+      "waxingCrescent": "Tilltagande skära",
+      "firstQuarter": "Första kvarteret",
+      "waxingGibbous": "Tilltagande måne",
+      "fullMoon": "Fullmåne",
+      "waningGibbous": "Avtagande måne",
+      "lastQuarter": "Sista kvarteret",
+      "waningCrescent": "Avtagande skära"
+    },
+    "illuminated": "{percent} % belyst",
+    "rise": "Uppgång",
+    "set": "Nedgång"
+  },
+  "sunrise-sunset": {
+    "sunrise": "Soluppgång",
+    "sunset": "Solnedgång",
+    "dayLength": "Dagens längd: {length}",
+    "goldenHour": "Gyllene timmen: {time}",
+    "goldenHourLabel": "gyllene timmen",
+    "midnightSun": "Midnattssol",
+    "sunDoesNotSet": "Solen går inte ned",
+    "polarNight": "Polarnatt",
+    "sunDoesNotRise": "Solen går inte upp",
+    "noSunriseToday": "Ingen soluppgång i dag",
+    "noSunsetToday": "Ingen solnedgång i dag",
+    "noon": "mitt på dagen",
+    "midnight": "midnatt",
+    "darkBegins": "Mörkt från",
+    "darkEnds": "Mörkt till",
+    "darkLength": "Mörkrets längd: {length}",
+    "arcDurations": "{day} · mörkt {dark}",
+    "circleDarkLength": "mörkt {length}",
+    "riseShort": "↑ upp",
+    "setShort": "ned ↓"
+  },
+  "system-health": {
+    "loading": "Kollar hur Home Screens mår…",
+    "homeScreens": "Home Screens",
+    "readings": {
+      "temperature": "Temperatur",
+      "busy": "Belastning",
+      "memory": "Minne",
+      "storage": "Lagring",
+      "power": "Ström",
+      "uptime": "Tid igång"
+    },
+    "temperature": {
+      "cool": "Svalt",
+      "normal": "Normalt",
+      "warm": "Varmt",
+      "hot": "För varmt"
+    },
+    "busy": {
+      "resting": "Vilar",
+      "working": "Arbetar",
+      "veryBusy": "Mycket att göra"
+    },
+    "memory": {
+      "plenty": "Gott om ledigt",
+      "gettingFull": "Börjar bli fullt",
+      "almostFull": "Nästan fullt"
+    },
+    "storage": {
+      "plenty": "Gott om plats",
+      "gettingFull": "Börjar bli fullt",
+      "almostFull": "Nästan fullt"
+    },
+    "free": "ledigt",
+    "storageFree": "{size} ledigt",
+    "usedOf": "{used} av {total} används",
+    "amountOf": "{used} av {total}",
+    "percentUsed": "% används",
+    "power": {
+      "ok": "Strömmen är OK",
+      "okShort": "OK",
+      "weakShort": "För svag",
+      "steady": "Stabil"
+    },
+    "onFor": {
+      "days": {
+        "one": "Igång i {count} dag",
+        "other": "Igång i {count} dagar"
+      },
+      "hours": {
+        "one": "Igång i {count} timme",
+        "other": "Igång i {count} timmar"
+      },
+      "minutes": {
+        "one": "Igång i {count} minut",
+        "other": "Igång i {count} minuter"
+      }
+    },
+    "uptimeUnit": {
+      "days": {
+        "one": "dag",
+        "other": "dagar"
+      },
+      "hours": {
+        "one": "timme",
+        "other": "timmar"
+      },
+      "minutes": {
+        "one": "minut",
+        "other": "minuter"
+      }
+    },
+    "since": "Sedan {date}",
+    "notices": {
+      "slowedForHeat": "Datorn går långsammare för att svalna. Ge den lite luft, eller en fläkt.",
+      "hot": "Datorn blir för varm. Ge den lite luft, eller en fläkt.",
+      "powerWeak": "Strömadaptern är för svag. Använd den som är gjord för din Pi.",
+      "storageAlmostFull": "Lagringsutrymmet är nästan slut.",
+      "storageGettingFull": "Lagringen börjar bli full.",
+      "memoryAlmostFull": "Minnet är nästan slut.",
+      "memoryGettingFull": "Minnet börjar bli fullt."
+    },
+    "lastHeard": "Svarade senast: {ago}",
+    "noReadingsSelf": "Den här väggen kan inte dela sina mätvärden, men det kan Home Screens. Välj Home Screens i redigeraren.",
+    "noReadingsSelfShort": "Välj Home Screens i redigeraren för att se mätvärden",
+    "noReadingsTiny": "Inga mätvärden",
+    "noReadingsNamed": "{name} delar inte sina mätvärden.",
+    "noTemperature": "Den här datorn har ingen temperaturmätning. Välj ett annat mätvärde i redigeraren.",
+    "noTemperatureView": "Den här datorn har ingen temperaturmätning. Välj en annan vy i redigeraren.",
+    "trend": {
+      "hours": {
+        "one": "Senaste timmen",
+        "other": "Senaste {count} timmarna"
+      },
+      "since": "Sedan {time}",
+      "range": "{low} till {high}",
+      "filling": "Historiken fylls på under de närmaste minuterna"
+    },
+    "chart": {
+      "high": "Högst",
+      "low": "Lägst",
+      "at": "kl. {time}",
+      "atYesterday": "i går kl. {time}",
+      "atDay": "{day} kl. {time}",
+      "warmAbove": "Varmt över {temp}",
+      "hotAt": "För varmt vid {temp}",
+      "now": "Nu"
+    },
+    "displays": {
+      "title": "Alla väggar",
+      "allFine": {
+        "one": "Allt är bra",
+        "other": "Alla {count} mår bra"
+      },
+      "noReadings": "Inga mätvärden än",
+      "oneNeedsLook": "{name} behöver ses över",
+      "nameConcern": "{name}: {concern}",
+      "needLook": {
+        "one": "{count} behöver ses över",
+        "other": "{count} behöver ses över"
+      },
+      "moreNeedLook": {
+        "one": "{count} till behöver ses över",
+        "other": "{count} till behöver ses över"
+      },
+      "othersFine": {
+        "one": "Den andra mår bra",
+        "other": "De andra {count} mår bra"
+      },
+      "fine": {
+        "one": "{count} mår bra",
+        "other": "{count} mår bra"
+      },
+      "quiet": {
+        "one": "{count} delar inte mätvärden",
+        "other": "{count} delar inte mätvärden"
+      },
+      "doesntShare": "Delar inte sina mätvärden",
+      "columns": {
+        "temperature": "Temperatur",
+        "busy": "Belastning"
+      },
+      "more": {
+        "one": "och {count} till",
+        "other": "och {count} till"
+      }
+    },
+    "concerns": {
+      "notAnswering": "Svarar inte",
+      "hot": "För varmt",
+      "slowedForHeat": "Går långsammare",
+      "powerWeak": "För svag ström",
+      "storageAlmostFull": "Lagringen nästan full",
+      "memoryAlmostFull": "Minnet nästan fullt",
+      "storageGettingFull": "Lagringen börjar bli full",
+      "memoryGettingFull": "Minnet börjar bli fullt",
+      "warm": "Lite varmt",
+      "veryBusy": "Mycket att göra"
+    },
+    "face": {
+      "says": {
+        "ok": "Mår toppen",
+        "cool": "Mår toppen",
+        "warm": "Lite varm",
+        "hot": "För varm!",
+        "power": "Känner mig svag",
+        "full": "Snart slut på plats",
+        "sleep": "Svarar inte",
+        "quiet": "Inga mätvärden"
+      },
+      "subs": {
+        "ok": "Allt är bra",
+        "cool": "Sval och lugn",
+        "warm": "Fortfarande okej",
+        "hot": "Går långsammare för att svalna",
+        "power": "Strömadaptern är för svag",
+        "fullStorage": "{size} lagring kvar",
+        "fullMemory": "Minnet är nästan slut",
+        "quiet": "Kan inte dela sina mätvärden"
+      }
+    },
+    "hours": {
+      "title": "Temperatur, timme för timme",
+      "allCool": "Svalt hela dagen",
+      "allNormal": "Normalt hela dagen",
+      "warmFor": {
+        "one": "Varmt i {count} timme det senaste dygnet",
+        "other": "Varmt i {count} timmar det senaste dygnet"
+      },
+      "hotFor": {
+        "one": "För varmt i {count} timme det senaste dygnet",
+        "other": "För varmt i {count} timmar det senaste dygnet"
+      }
+    },
+    "thermometer": {
+      "warmFrom": "Varmt från {temp}",
+      "hotFrom": "För varmt från {temp}",
+      "high": "Högst i dag {temp}"
+    },
+    "hiddenWhileWell": "Dold på väggen så länge allt är bra"
+  },
+  "rain-map": {
+    "loading": "Läser in regnkartan…",
+    "noRadarData": "Inga radardata tillgängliga",
+    "now": "Nu"
+  },
+  "meal-planner": {
+    "recipeBook": {
+      "title": "Receptbok",
+      "count": {
+        "one": "1 recept",
+        "other": "{count} recept"
+      },
+      "searchPlaceholder": "Sök recept",
+      "searchCount": {
+        "one": "Sök bland 1 recept",
+        "other": "Sök bland {count} recept"
+      },
+      "searchAria": "Sök bland recepten",
+      "clearSearch": "Rensa sökningen",
+      "moreChips": {
+        "one": "+ {count} till",
+        "other": "+ {count} till"
+      },
+      "allChips": "Välj vad som ska visas",
+      "shortcuts": {
+        "favorites": "Favoriter",
+        "recent": "Nyligen lagat",
+        "all": "Alla"
+      },
+      "filters": {
+        "all": "Alla",
+        "favorites": "Favoriter",
+        "side": "Tillbehör",
+        "dessert": "Efterrätter",
+        "drink": "Drycker",
+        "quick": "Snabbt",
+        "healthy": "Nyttigt",
+        "comfort": "Mysmat",
+        "kid-friendly": "Barnvänligt"
+      },
+      "heading": {
+        "search": "Recept med ”{query}”",
+        "looking": "Letar efter ”{query}”…",
+        "widened": "Inget heter ”{query}”. Här är recept med ”{part}”.",
+        "favorites": {
+          "one": "1 favorit",
+          "other": "{count} favoriter, A till Ö"
+        },
+        "recent": "Nyligen lagat",
+        "all": {
+          "one": "1 recept",
+          "other": "{count} recept, A till Ö"
+        },
+        "inGroup": {
+          "one": "{group} · 1 recept",
+          "other": "{group} · {count} recept"
+        },
+        "bestFirst": "Bästa träffarna först",
+        "newestFirst": "Nyaste först"
+      },
+      "tryAgain": "Försök igen",
+      "loading": "Hämtar recepten",
+      "loadingMore": "Hämtar fler recept…",
+      "moreFailed": "Det gick inte att hämta fler recept",
+      "noneTitle": "Inga recept heter ”{query}”",
+      "noneHint": "Kontrollera stavningen, eller prova ett kortare ord.",
+      "noRecipeTitle": "”{name}” har inget recept än",
+      "noRecipeHint": "Lägg till ingredienser eller anteckningar under Måltider på mobilen, så dyker receptet upp här.",
+      "noFavoritesTitle": "Inga favoriter än",
+      "noFavoritesHint": "Tryck på hjärtat på ett recept i Mealie så dyker det upp här.",
+      "noFavoritesHintTouch": "Tryck på hjärtat på vilket recept som helst så dyker det upp här.",
+      "noRecentTitle": "Inget lagat än",
+      "noRecentHint": "Recept som du markerar som lagade i Mealie dyker upp här, med det nyaste först.",
+      "mealieEmptyTitle": "Inga recept i Mealie än",
+      "mealieEmptyHint": "Recept som du lägger till i Mealie dyker upp här.",
+      "noneInGroupTitle": "Inget i ”{group}” än",
+      "noneInGroupHint": "Välj något annat, eller sök på namn.",
+      "emptyTitle": "Inga recept än",
+      "emptyHint": "Måltider som sparats med ingredienser eller anteckningar dyker upp här. Lägg till dem under Måltider på mobilen.",
+      "problemHint": {
+        "mealieUnreachable": "Recepten kommer tillbaka av sig själva så snart Mealie svarar.",
+        "mealieNotConnected": "Anslut Mealie i Inställningar på datorn för att visa recepten.",
+        "mealieTokenRefused": "Spara en ny Mealie-token i Inställningar på datorn för att visa recepten.",
+        "mealieSetup": "Kontrollera Mealie i Inställningar på datorn för att visa recepten."
+      },
+      "fewRecipesHint": "Måltider med ingredienser eller anteckningar visas här. Lägg till dem från mobilen.",
+      "countInBook": {
+        "one": "{count} i boken",
+        "other": "{count} i boken"
+      }
+    },
+    "loading": "Läser in måltider…",
+    "noMealsPlannedYet": "Inga måltider planerade än",
+    "noMealsPlanned": "Inga måltider planerade",
+    "noMealPlanned": "Ingen måltid planerad",
+    "nothingPlannedThisWeek": "Inget planerat den här veckan",
+    "nothingPlannedThatWeek": "Inget planerat för den veckan än",
+    "anyDayThisWeek": "Valfri dag den här veckan",
+    "anyDayThatWeek": "Valfri dag den veckan",
+    "todaysMeals": "Dagens måltider",
+    "tomorrowsMeals": "Morgondagens måltider",
+    "now": "Nu",
+    "servingAt": "serveras {time}",
+    "time": {
+      "minutes": "{minutes} min",
+      "hours": "{hours} tim",
+      "hoursMinutes": "{hours} tim {minutes} min",
+      "minutesShort": "{minutes} min",
+      "hoursShort": "{hours} tim",
+      "hoursMinutesShort": "{hours} tim {minutes} min"
+    },
+    "slotShort": {
+      "breakfast": "F",
+      "lunch": "L",
+      "dinner": "M",
+      "snack": "Mm"
+    },
+    "slots": {
+      "breakfast": "Frukost",
+      "lunch": "Lunch",
+      "dinner": "Middag",
+      "snack": "Mellanmål"
+    },
+    "nextMealLabels": {
+      "now": "Nu",
+      "comingUp": "Snart",
+      "tomorrow": "I morgon",
+      "next": "Härnäst"
+    },
+    "scanToOpenRecipe": "Skanna för att öppna receptet",
+    "tapToDismiss": "Tryck var som helst för att stänga",
+    "openRecipeAria": "Öppna receptet på {name}",
+    "showQrInstead": "Visa QR-kod",
+    "closeRecipe": "Stäng",
+    "favoriteAdd": "Lägg till {meal} bland favoriterna",
+    "favoriteRemove": "Ta bort {meal} från favoriterna",
+    "planFromPhoneHint": "Planera måltider från en mobil: öppna {url} och tryck på Måltider",
+    "courses": {
+      "main": "Huvudrätt",
+      "side": "Tillbehör",
+      "dessert": "Efterrätt",
+      "drink": "Dryck"
+    },
+    "withCourses": "med {dishes}",
+    "mealieUnreachableHint": "Matsedeln visas igen när Mealie svarar.",
+    "mealieNotConnectedHint": "Anslut Mealie i Inställningar på datorn för att visa matsedeln.",
+    "mealieTokenRefusedHint": "Spara en ny Mealie-token i Inställningar på datorn för att visa matsedeln.",
+    "mealieSetupHint": "Kontrollera Mealie i Inställningar på datorn för att visa matsedeln.",
+    "recipe": {
+      "prep": "Förberedelse",
+      "cook": "Tillagning",
+      "serves": "Portioner",
+      "batch": "Sats",
+      "batchDouble": "Dubbel",
+      "batchTriple": "Trippel",
+      "batchHalf": "Halv",
+      "batchTimes": "×{scale}",
+      "ingredients": "Ingredienser",
+      "ingredientsReady": "{done} av {total} framme",
+      "steps": "Gör så här",
+      "notes": "Anteckningar",
+      "stepOf": "Steg {step} av {total}",
+      "stepsRange": "{from} till {to} av {total}",
+      "back": "Tillbaka",
+      "nextStep": "Nästa steg",
+      "loading": "Hämtar receptet",
+      "failed": "Det går inte att hämta receptet just nu",
+      "gone": "Det här receptet finns inte längre i Mealie",
+      "stepAria": "Steg {step}",
+      "pageAria": "Sida {page} av {pages}",
+      "openCourseAria": "Öppna receptet på {name}",
+      "scanForPhone": "Skanna för att öppna det på mobilen",
+      "keepOpen": "Tryck på en ingrediens eller ett steg så hålls receptet öppet medan du lagar mat. Det stängs efter 10 minuter utan tryck.",
+      "staysOpen": "Hålls öppet medan du lagar mat. Stängs efter en timme utan tryck."
+    },
+    "grocery": {
+      "thisWeek": "Veckans inköp",
+      "toGet": "{count} att köpa",
+      "got": "Avbockat: {count}",
+      "page": "{page} av {pages}",
+      "tickAria": "Bocka av {item}",
+      "noMealieList": "Ingen inköpslista i Mealie än",
+      "noMealieListHint": "Gör en i Mealie så dyker den upp här.",
+      "mealieDone": "Allt på {list} är avbockat",
+      "mealieEmptyHint": "Lägg till saker på mobilen eller i Mealie.",
+      "localDone": "Inget kvar att köpa",
+      "localDoneHint": "Allt på veckans lista är avbockat.",
+      "localEmpty": "Inget att köpa än",
+      "localEmptyHint": "Planera måltider som har ingredienser så hamnar de här.",
+      "problemHint": {
+        "mealieUnreachable": "Listan kommer tillbaka av sig själv så snart Mealie svarar.",
+        "mealieNotConnected": "Anslut Mealie i Inställningar på datorn för att visa listan.",
+        "mealieTokenRefused": "Spara en ny Mealie-token i Inställningar på datorn för att visa listan.",
+        "mealieSetup": "Kontrollera Mealie i Inställningar på datorn för att visa listan."
+      },
+      "alsoOn": "Även på {list}"
+    },
+    "menu": {
+      "put": "Lägg till på matsedeln",
+      "change": "Ändra matsedeln",
+      "codeWhy": "För att ändra matsedeln",
+      "whichMeal": "Vilken måltid",
+      "thisWeek": "Den här veckan",
+      "nextWeek": "Nästa vecka",
+      "free": "Ledigt",
+      "undo": "Ångra",
+      "undone": "Tillbaka som det var.",
+      "hint": "Tryck på en dag. Om dagen redan har en måltid får du en fråga innan något ändras.",
+      "hintMine": "En bock visar de dagar som redan har {meal}. Tryck på en av dem för att ta bort rätten, eller på en annan dag för att äta den en gång till.",
+      "when": {
+        "breakfast": "frukost på {day}",
+        "lunch": "lunch på {day}",
+        "dinner": "middag på {day}",
+        "snack": "mellanmål på {day}"
+      },
+      "did": {
+        "planned": "Till {when} blir det {meal}.",
+        "joined": "Till {when} blir det också {meal}.",
+        "swapped": "Till {when} blir det nu {meal}.",
+        "both": "Till {when} blir det också {meal}.",
+        "off": "Borttaget från matsedeln: {meal}, {when}."
+      },
+      "groceryThis": "Ingredienserna står på veckans inköpslista.",
+      "groceryNext": "Ingredienserna kommer med på nästa veckas inköpslista.",
+      "savedMealie": "Sparat i matsedeln i Mealie.",
+      "addIngredients": "Lägg till ingredienserna på inköpslistan",
+      "listAdded": "Ingredienserna står på {list}.",
+      "listAddedPlain": "Ingredienserna står på inköpslistan.",
+      "ask": {
+        "title": "Till {when} blir det {dish}",
+        "body": "Vad vill du göra?",
+        "swap": "Byt ut",
+        "swapDetail": "{meal} i stället för {dish}",
+        "both": "Ha båda",
+        "bothDetail": "Både {meal} och {dish}",
+        "leave": "Låt {day} vara som den är",
+        "offTitle": "Till {when} blir det {meal}",
+        "offBody": "Ta bort rätten från matsedeln den dagen?",
+        "offYes": "Ta bort på {day}",
+        "offNo": "Behåll"
+      },
+      "problem": {
+        "changed": "Någon ändrade nyss {day}.",
+        "changedDetail": "Så här ser matsedeln ut nu. Tryck på en dag för att försöka igen.",
+        "full": "Den måltiden har redan så många rätter som får plats.",
+        "off": "Planering från väggen stängdes nyss av.",
+        "undoLate": "Det gick inte att ångra. Dagen har ändrats igen.",
+        "undoFailed": "Det gick inte att ångra.",
+        "day": "Den dagen går inte att planera från väggen.",
+        "failed": "Det kom inte med på matsedeln.",
+        "failedDetail": "Home Screens svarar inte. Försök igen om en stund.",
+        "listFailed": "Ingredienserna kom inte med på listan."
+      },
+      "pick": {
+        "hint": "Tryck på ett recept för att lägga till det på matsedeln.",
+        "on": "Planerat {day}",
+        "plan": "Planera en måltid",
+        "planAria": "Planera {when}",
+        "noneTitle": "Inga recept att planera än",
+        "noneHint": "Lägg till en måltid med ingredienser eller anteckningar på mobilen, så dyker den upp här."
+      }
+    }
+  },
+  "wallScroll": {
+    "backToToday": "Tillbaka till i dag",
+    "backToNow": "Tillbaka till nu",
+    "backToTop": "Tillbaka till toppen"
+  },
+  "wallKeyboard": {
+    "spaceKey": "mellanslag",
+    "doneKey": "Klar",
+    "deleteKey": "Radera en bokstav",
+    "shiftKey": "Stor bokstav",
+    "numbersKey": "123",
+    "numbersAria": "Siffror och tecken",
+    "lettersKey": "abc",
+    "lettersAria": "Bokstäver",
+    "left": {
+      "one": "{count} kvar",
+      "other": "{count} kvar"
+    },
+    "close": "Stäng"
+  },
+  "wallAdd": {
+    "rowLabel": "Lägg till på {list}",
+    "rowShort": "Lägg till",
+    "kicker": "Lägg till på",
+    "placeholder": "Skriv här",
+    "hint": "Skriv en sak och tryck sedan på Lägg till. Lägg till så många du vill.",
+    "action": "Lägg till",
+    "justAdded": "Nyss tillagt",
+    "already": "fanns redan där",
+    "putBack": "tillbaka på listan",
+    "merged": "slogs ihop med den som fanns där",
+    "undo": "Ångra",
+    "unreachable": "Det gick inte att lägga till. Home Screens svarar inte, så tryck på Lägg till igen om en stund.",
+    "failed": "Det gick inte att lägga till. Försök igen om en stund.",
+    "undoFailed": "Det gick inte att ångra. Rätta till det under Listor på mobilen.",
+    "emptyTitle": "Inget på {list} än",
+    "emptyHint": "Tryck på Lägg till, eller lägg till saker på mobilen.",
+    "mealieFailed": "Det gick inte att lägga till. Mealie svarar inte, så försök igen om en stund."
+  },
+  "openButton": {
+    "open": "Öppna {name}",
+    "unavailable": "Dold på väggen just nu: det är utanför skärmens tider, eller så är dess villkor inte uppfyllda."
+  },
+  "lookAhead": {
+    "thisWeek": "Den här veckan",
+    "nextWeek": "Nästa vecka",
+    "inWeeks": {
+      "one": "Om {count} vecka",
+      "other": "Om {count} veckor"
+    },
+    "lastWeek": "Förra veckan",
+    "weeksAgo": {
+      "one": "För {count} vecka sedan",
+      "other": "För {count} veckor sedan"
+    },
+    "today": "I dag",
+    "tomorrow": "I morgon",
+    "yesterday": "I går",
+    "inDays": {
+      "one": "Om {count} dag",
+      "other": "Om {count} dagar"
+    },
+    "daysAgo": {
+      "one": "För {count} dag sedan",
+      "other": "För {count} dagar sedan"
+    },
+    "thisMonth": "Den här månaden",
+    "nextMonth": "Nästa månad",
+    "lastMonth": "Förra månaden",
+    "inMonths": {
+      "one": "Om {count} månad",
+      "other": "Om {count} månader"
+    },
+    "monthsAgo": {
+      "one": "För {count} månad sedan",
+      "other": "För {count} månader sedan"
+    },
+    "homeWeek": "Tillbaka till den här veckan",
+    "homeMonth": "Tillbaka till den här månaden",
+    "homeToday": "Tillbaka till i dag",
+    "earlier": "Tidigare",
+    "later": "Senare",
+    "limitAhead": {
+      "week": {
+        "one": "Högst {count} vecka framåt",
+        "other": "Högst {count} veckor framåt"
+      },
+      "month": {
+        "one": "Högst {count} månad framåt",
+        "other": "Högst {count} månader framåt"
+      },
+      "day": {
+        "one": "Högst {count} dag framåt",
+        "other": "Högst {count} dagar framåt"
+      }
+    },
+    "limitBack": {
+      "week": {
+        "one": "Högst {count} vecka bakåt",
+        "other": "Högst {count} veckor bakåt"
+      },
+      "month": {
+        "one": "Högst {count} månad bakåt",
+        "other": "Högst {count} månader bakåt"
+      },
+      "day": {
+        "one": "Högst {count} dag bakåt",
+        "other": "Högst {count} dagar bakåt"
+      }
+    }
+  },
+  "fullscreen-meal-planner": {
+    "thisWeeksMeals": "Veckans måltider",
+    "todaysMeals": "Dagens måltider",
+    "todaysMenu": "Dagens matsedel",
+    "alsoToday": "Även i dag",
+    "tomorrowsMeals": "Morgondagens måltider",
+    "alsoTomorrow": "Även i morgon",
+    "noMealPlanned": "Ingen måltid planerad",
+    "notPlanned": "Inte planerat",
+    "noMealsPlannedToday": "Inga måltider planerade i dag",
+    "noUpcomingMeals": "Inga kommande måltider planerade",
+    "mealsPlannedCount": "{filled} av {total} måltider planerade",
+    "heroLabels": {
+      "now": "Nu"
+    },
+    "nextMealLabels": {
+      "now": "Nu",
+      "comingUp": "Snart",
+      "tomorrow": "I morgon"
+    },
+    "noRecipeToday": "Inget recept för i dag",
+    "noRecipeTodayHint": "Inget av det som är kvar i dag har något recept. Morgondagens visas här när dagens måltider är över.",
+    "noRecipeTomorrow": "Inget recept för i morgon",
+    "noRecipeTomorrowHint": "Inget av det som är planerat för i morgon har något recept än."
+  },
+  "chore-chart": {
+    "rewardHistory": "Belöningshistorik",
+    "noRewardHistory": "Inga belöningar inlösta än",
+    "familyChores": "Familjens sysslor",
+    "familyProgress": "Familjens framsteg",
+    "starChart": "Stjärntavla",
+    "chores": "Sysslor",
+    "dayOff": "Ledig dag!",
+    "dayOffList": "Ledig dag: {names}",
+    "noChoresToday": "Inga sysslor i dag",
+    "allDone": "Allt klart!",
+    "doneLabel": "Klart:",
+    "progressLabel": "Framsteg:",
+    "doneFraction": "{done}/{total} klara",
+    "streakDays": {
+      "one": "{count} dag",
+      "other": "{count} dagar"
+    },
+    "totalTickets": "Biljetter totalt",
+    "bestStreak": "Flest dagar i rad",
+    "bestStreakValue": {
+      "one": "{name} ({count} dag)",
+      "other": "{name} ({count} dagar)"
+    },
+    "todaysCompletion": "Klart i dag",
+    "rewardBalances": "Biljettsaldon",
+    "overspent": {
+      "one": "{name} har redan använt de biljetterna, och saldot är nu {balance}. 1 biljett kvar att tjäna in.",
+      "other": "{name} har redan använt de biljetterna, och saldot är nu {balance}. {count} biljetter kvar att tjäna in."
+    },
+    "overspentSomeone": "Någon",
+    "ticketsCount": {
+      "one": "{count} biljett",
+      "other": "{count} biljetter"
+    },
+    "timeOfDay": {
+      "morning": "Morgon",
+      "afternoon": "Eftermiddag",
+      "evening": "Kväll",
+      "anytime": "När som helst"
+    },
+    "iconPicker": {
+      "filter": "Filtrera ikoner…",
+      "noMatch": "Inga ikoner matchar",
+      "none": "Ingen",
+      "clear": "Rensa"
+    },
+    "iconLabels": {
+      "user": "Person",
+      "user-round": "Person 2",
+      "baby": "Bebis",
+      "crown": "Kunglig",
+      "star": "Stjärna",
+      "heart": "Hjärta",
+      "smile": "Leende",
+      "person-standing": "Stående",
+      "circle-user": "Avatar",
+      "shield-user": "Beskyddare",
+      "cat": "Katt",
+      "dog": "Hund",
+      "sparkles": "Städa",
+      "brush-cleaning": "Skura",
+      "spray-can": "Spreja",
+      "droplets": "Vatten",
+      "bath": "Bad",
+      "shower-head": "Dusch",
+      "towel-rack": "Handdukar",
+      "bed": "Säng",
+      "bed-double": "Sängar",
+      "utensils": "Disk",
+      "utensils-crossed": "Matlagning",
+      "cooking-pot": "Laga mat",
+      "hand-platter": "Servera",
+      "glass-water": "Dryck",
+      "shirt": "Tvätt",
+      "washing-machine": "Tvättmaskin",
+      "trash": "Sopor",
+      "recycle": "Återvinning",
+      "bone": "Husdjur",
+      "flower": "Trädgård",
+      "leaf": "Löv",
+      "tree": "Träd",
+      "car": "Bil",
+      "mail": "Post",
+      "mailbox": "Brevlåda",
+      "shopping-cart": "Matvaror",
+      "shopping-bag": "Shopping",
+      "book-open": "Läsa",
+      "notebook": "Läxa",
+      "music": "Musik",
+      "lamp": "Lampor",
+      "wrench": "Laga",
+      "scissors": "Klippa",
+      "package": "Paket",
+      "home": "Hem",
+      "key": "Nyckel",
+      "lightbulb": "Ljus",
+      "wifi": "Wi-Fi",
+      "toilet": "Toalett",
+      "soap": "Tvål",
+      "paw-print": "Djurskötsel",
+      "footprints": "Promenad",
+      "shovel": "Spade",
+      "paint-roller": "Måla",
+      "hammer": "Reparera",
+      "fence": "Staket",
+      "bike": "Cykel",
+      "chef-hat": "Kock",
+      "microwave": "Mikro",
+      "refrigerator": "Kylskåp",
+      "apple": "Mellanmål",
+      "coffee": "Kaffe",
+      "egg": "Frukost",
+      "pill": "Medicin",
+      "alarm-clock": "Vakna",
+      "timer": "Timer",
+      "dumbbell": "Träning",
+      "toy-brick": "Leksaker",
+      "backpack": "Skola",
+      "blinds": "Persienner",
+      "gift": "Present",
+      "tv": "Tv",
+      "ice-cream-cone": "Glass",
+      "clapperboard": "Film",
+      "pizza": "Pizza",
+      "banknote": "Pengar",
+      "circle-check-big": "Frikort",
+      "party-popper": "Fest",
+      "rocket": "Raket",
+      "gem": "Ädelsten",
+      "trophy": "Pokal",
+      "gamepad-2": "Spel",
+      "headphones": "Musik",
+      "candy": "Godis",
+      "cookie": "Kaka",
+      "cake": "Tårta",
+      "palette": "Konst",
+      "ticket": "Biljett",
+      "popcorn": "Popcorn",
+      "circle-dollar-sign": "Dollar",
+      "wallet": "Plånbok",
+      "badge-check": "Märke",
+      "plane": "Resa",
+      "tent": "Camping",
+      "fish": "Fisk",
+      "drama": "Teater",
+      "puzzle": "Pussel",
+      "sticker": "Klistermärke",
+      "volleyball": "Sport"
+    },
+    "loading": "Läser in sysslor…",
+    "noMembersYet": "Inga familjemedlemmar än",
+    "noChoresYet": "Inga sysslor än",
+    "setUpFromPhoneHint": "Lägg till din familj och sysslor från en mobil: öppna {url} och tryck på Sysslor",
+    "frequency": {
+      "daily": "Varje dag",
+      "weekly": "Varje vecka",
+      "biweekly": "Varannan vecka",
+      "once": "En gång"
+    },
+    "rotation": {
+      "fixed": "Fast (alla gör den)",
+      "rotateDaily": "Turas om varje dag",
+      "rotateWeekly": "Turas om varje vecka",
+      "schedule": "Schema"
+    },
+    "choreSummary": {
+      "daily": "Varje dag",
+      "weekly": "Varje vecka",
+      "biweekly": "Varannan vecka",
+      "once": "En gång · {date}",
+      "onceNoDate": "En gång",
+      "ticketCountSingular": "{count} biljett",
+      "ticketCountPlural": "{count} biljetter",
+      "rotationDaily": "turas om varje dag",
+      "rotationWeekly": "turas om varje vecka",
+      "rotationSchedule": "schema",
+      "nobody": "Ingen än",
+      "takingTurns": "(turas om)",
+      "arrow": "→"
+    },
+    "choreForm": {
+      "coverageUncovered": "{days} täcks inte",
+      "groupsLabel": "Grupper",
+      "peopleLabel": "Personer",
+      "groupsHint": "Alla i en grupp får sysslan. Om du lägger till någon i gruppen senare får den personen också sysslan.",
+      "groupMemberNote": "Med i {group}",
+      "emptyGroupNote": "Ingen är med i gruppen du valde än, så ingen får den här sysslan förrän du lägger till någon i gruppen.",
+      "removeFromSchedule": "Ta bort {name} från schemat",
+      "addToSchedule": "Lägg till {name} i schemat",
+      "validation": {
+        "enterName": "Ge sysslan ett namn",
+        "addPersonToSchedule": "Lägg till minst en person i schemat",
+        "addPersonOrGroupToSchedule": "Lägg till minst en person eller grupp i schemat",
+        "selectAtLeastOnePerson": "Välj minst en person",
+        "selectAtLeastOnePersonOrGroup": "Välj minst en person eller grupp",
+        "selectAtLeastOneDay": "Välj minst en dag",
+        "familyNotReady": "Din familj läses fortfarande in. Försök igen om en stund.",
+        "tooManySteps": "Håll dig till högst 12 steg"
+      },
+      "kindLabel": "Typ av syssla",
+      "kindRegular": "Vanlig",
+      "kindBonus": "Bonus",
+      "bonusHint": "Bonussysslor ger bara biljetter. De räknas aldrig som missade för någon.",
+      "comesBackLabel": "Kommer tillbaka",
+      "claimLabel": "Vem får biljetterna",
+      "claimFirstHint": "En person tar den och får biljetterna.",
+      "claimEachHint": "Alla här nedanför kan göra den en gång varje gång den kommer tillbaka.",
+      "whoCanLabel": "Vem kan göra den",
+      "comesBackHint": {
+        "daily": "Öppen igen varje dag den visas, även om någon gjorde den dagen innan.",
+        "weekly": "När någon har gjort den är den klar till nästa måndag.",
+        "manual": "Är klar tills en vuxen trycker på Lägg tillbaka under Sysslor på mobilen."
+      },
+      "groupsHintBonus": "Alla i en grupp kan göra den. Om du lägger till någon i gruppen senare kan den personen också göra den.",
+      "comesBackHintEach": {
+        "daily": "Varje person kan göra den en gång varje dag den visas.",
+        "weekly": "Varje person kan göra den en gång i veckan. Den öppnas igen på måndag.",
+        "manual": "Varje person kan göra den en gång, tills en vuxen trycker på Lägg tillbaka under Sysslor på mobilen."
+      },
+      "onceBonusNote": "Bonussysslor visas på sina veckodagar, inte på ett datum. För något som bara ska göras en gång väljer du ”När jag lägger tillbaka den”. Då förblir sysslan klar när någon har gjort den.",
+      "stepsLabel": "Steg",
+      "stepsPlaceholder": "Ett steg per rad",
+      "stepsHint": "Ett steg per rad, högst 12. Numren läggs till åt dig.",
+      "stepsCount": "{lines} av {maxLines} steg · {chars}/{maxChars}"
+    },
+    "unknownAssignee": "?",
+    "store": {
+      "canGetIt": {
+        "one": "{count} kan få den",
+        "other": "{count} kan få den"
+      },
+      "nobodyYet": "ingen än",
+      "whoFor": "Vem ska få {reward}?",
+      "confirmTitle": "{reward} till {member}?",
+      "confirmBody": {
+        "one": "{count} biljett. {member} har sedan {left} kvar.",
+        "other": "{count} biljetter. {member} har sedan {left} kvar."
+      },
+      "notNow": "Inte nu",
+      "tapYourName": "Tryck på ditt namn"
+    },
+    "ariaLabels": {
+      "completeChore": "Bocka av {chore} för {member}",
+      "undoChore": "Ta bort bocken på {chore} för {member}"
+    },
+    "bonus": {
+      "heading": "Bonus",
+      "bandHint": "Extra biljetter. Ta en så är den din.",
+      "upForGrabs": "Först till kvarn",
+      "everyoneCan": "Alla kan",
+      "comesBack": {
+        "daily": "Varje dag",
+        "weekly": "Varje vecka",
+        "manual": "När jag lägger tillbaka den"
+      },
+      "comesBackSummary": {
+        "daily": "ny varje dag",
+        "weekly": "en gång i veckan",
+        "manual": "tills den läggs tillbaka"
+      },
+      "grab": "Ta den",
+      "onIt": "{name} har tagit den",
+      "didIt": "{name} gjorde den",
+      "tapWhenDone": "Tryck när du är klar",
+      "eachTickets": "{n} var",
+      "whoGrabbing": "Vem tar den?",
+      "letGo": "Släpp den",
+      "notToday": "Inte i dag",
+      "cancel": "Avbryt",
+      "more": "+{n} till",
+      "moreTitle": "Fler bonussysslor",
+      "hasOneNamed": "Har {chore}",
+      "refused": {
+        "grabbed": "{name} har redan tagit den",
+        "taken": "{name} har redan gjort den",
+        "other": "Den bonussysslan är inte öppen just nu"
+      },
+      "didItOn": "{name} gjorde den i {day}s",
+      "didItOnDate": "{name} gjorde den {day}",
+      "bandHintEach": "Extra biljetter. Alla kan göra de här en gång."
+    },
+    "settings": {
+      "grabLimitLabel": "Hur många kan en person ta på en gång?",
+      "grabLimit": {
+        "0": "Ingen gräns",
+        "1": "En i taget",
+        "2": "Två i taget",
+        "3": "Tre i taget"
+      },
+      "grabLimitHint": {
+        "0": "Vem som helst kan ta hur många som helst.",
+        "1": "Gör klart eller släpp den innan du tar en till."
+      },
+      "grabHoldLabel": "Hur länge gäller en tagen syssla?",
+      "grabHold": {
+        "day": "Till läggdags",
+        "until-back": "Tills sysslan kommer tillbaka"
+      },
+      "grabHoldHint": {
+        "day": "Om den inte blir gjord den dagen kan vem som helst ta den nästa gång den dyker upp.",
+        "until-back": "Den är deras tills de gör klart den eller släpper den, eller tills sysslan kommer tillbaka, som en veckosyssla på måndagen. En syssla som du själv lägger tillbaka är deras i högst en vecka. Bra för stora jobb."
+      },
+      "summary": {
+        "limit": {
+          "0": "Ingen gräns för tagna sysslor",
+          "1": "En tagen syssla i taget",
+          "2": "Två tagna sysslor i taget",
+          "3": "Tre tagna sysslor i taget"
+        },
+        "hold": {
+          "day": "en tagen syssla släpps vid läggdags",
+          "until-back": "en tagen syssla gäller tills den kommer tillbaka"
+        }
+      },
+      "change": "Ändra",
+      "close": "Stäng"
+    },
+    "starter": {
+      "title": "Förslag på sysslor",
+      "intro": "Bocka för de sysslor som ni gör hemma hos er. Var och en blir en vanlig syssla som du kan ändra senare.",
+      "whoLabel": "Vem gör de här",
+      "whoHint": "Alla du bockar för får alla sysslor du väljer.",
+      "whoNobody": "Bocka för minst en person eller grupp.",
+      "sections": {
+        "morning": "Morgon",
+        "afternoon": "Efter skolan",
+        "evening": "Kväll",
+        "weekly": "En gång i veckan"
+      },
+      "selectAll": "Alla",
+      "selectNone": "Inga",
+      "pickedCount": "{picked} av {total}",
+      "alreadyAdded": "Redan tillagd",
+      "addButton": {
+        "one": "Lägg till {count} syssla",
+        "other": "Lägg till {count} sysslor"
+      },
+      "addButtonNone": "Välj några sysslor",
+      "weeklyDay": "Vilken dag"
+    },
+    "writeUnreachable": "Det gick inte att nå Home Screens, så det sparades inte. Fråga en vuxen."
+  },
+  "fullscreen-chore-chart": {
+    "rewardsButton": "Belöningar",
+    "complete": "Klar",
+    "noChoresToday": "Inga sysslor i dag",
+    "weeklyTicketsValue": {
+      "one": "{count} biljett den här veckan",
+      "other": "{count} biljetter den här veckan"
+    },
+    "bestStreakLabel": "Flest dagar i rad:",
+    "bestStreakValue": {
+      "one": "{name}, {count} dag",
+      "other": "{name}, {count} dagar"
+    },
+    "bestStreakNone": "ingen än",
+    "ticketCount": "{count} biljett",
+    "ticketsCount": "{count} biljetter",
+    "toast": {
+      "did": "{member} gjorde {chore}!",
+      "got": "{member} fick {reward}"
+    },
+    "ariaLabels": {
+      "completeChore": "Bocka av {chore} för {member}",
+      "undoChore": "Ta bort bocken på {chore} för {member}",
+      "undoCompleting": "Ångra att {chore} bockades av",
+      "undoUncompleting": "Ångra att bocken togs bort på {chore}",
+      "notToday": "{chore}: inte i dag för {member}"
+    },
+    "timeOfDay": {
+      "morning": "Morgon",
+      "afternoon": "Eftermiddag",
+      "evening": "Kväll",
+      "anytime": "När som helst"
+    },
+    "rewardsStore": {
+      "title": "Belöningar",
+      "subtitle": "Välj något riktigt bra",
+      "backToChores": "Sysslor",
+      "noneAvailable": "Inga belöningar än",
+      "recentRedemptions": "Nyligen inlöst",
+      "redemptionCost": {
+        "one": "−{count} biljett",
+        "other": "−{count} biljetter"
+      },
+      "memberTickets": "Biljetter för {member}",
+      "rewardCost": {
+        "one": "{count} biljett",
+        "other": "{count} biljetter"
+      },
+      "redeem": "Lös in",
+      "confirmTitle": "Använda dina biljetter?",
+      "confirmBody": {
+        "one": "{member} använder 1 biljett till {reward}.",
+        "other": "{member} använder {count} biljetter till {reward}."
+      },
+      "confirmLeft": {
+        "one": "{member} har sedan {count} kvar.",
+        "other": "{member} har sedan {count} kvar."
+      },
+      "confirmGoalClears": "Det här är vad {name} sparar till. Målet tas bort när belöningen är inlöst.",
+      "confirmGoalFurther": {
+        "one": "Efter det här är det {count} biljett kvar till {goal}.",
+        "other": "Efter det här är det {count} biljetter kvar till {goal}."
+      },
+      "confirmCancel": "Avbryt",
+      "confirmYes": "Ja!",
+      "errorOffline": "Det gick inte att använda biljetterna. Home Screens svarar inte, så tryck på Ja igen om en stund.",
+      "addFromPhoneHint": "Lägg till belöningar från en mobil: öppna {url} och tryck på Sysslor",
+      "moreTickets": {
+        "one": "1 biljett kvar",
+        "other": "{count} biljetter kvar"
+      },
+      "enoughTickets": "Du har så det räcker!",
+      "moreRewards": {
+        "one": "+{count} belöning till",
+        "other": "+{count} belöningar till"
+      },
+      "redeemedTitle": "Den är din!",
+      "redeemedBody": {
+        "one": "{member} använde 1 biljett till {reward}",
+        "other": "{member} använde {count} biljetter till {reward}"
+      },
+      "history": "Historik",
+      "errorChanged": "Biljetterna ändrades alldeles nyss. Titta en gång till.",
+      "errorAlreadyGot": "Du fick redan {reward} alldeles nyss!",
+      "errorNotEnough": "Biljetterna räcker inte till det längre."
+    },
+    "rewardHistory": {
+      "subtitle": "Vad familjen har använt biljetter till",
+      "lastDays": "Senaste {count} dagarna",
+      "ticketsUnit": {
+        "one": "biljett",
+        "other": "biljetter"
+      },
+      "rewardsUnit": {
+        "one": "belöning",
+        "other": "belöningar"
+      },
+      "spentByFamily": "har familjen använt",
+      "redeemed": "har lösts in",
+      "favorite": {
+        "one": "favoriten, vald {count} gång",
+        "other": "favoriten, vald {count} gånger"
+      },
+      "latest": "Senaste belöningen",
+      "latestLine": {
+        "one": "{member} använde {count} biljett, {when}",
+        "other": "{member} använde {count} biljetter, {when}"
+      },
+      "beforeThat": "Innan dess",
+      "latestList": "Senaste",
+      "emptyHint": "Belöningar visas här när någon har använt sina biljetter",
+      "bucket": {
+        "today": "I dag",
+        "yesterday": "I går",
+        "thisWeek": "Den här veckan",
+        "earlier": "Tidigare"
+      }
+    },
+    "goal": {
+      "toGo": {
+        "one": "1 biljett kvar",
+        "other": "{count} biljetter kvar"
+      },
+      "ready": "Tillräckligt sparat!",
+      "savingForThis": "Sparar till den här",
+      "toGoShort": {
+        "one": "1 till",
+        "other": "{count} till"
+      }
+    },
+    "celebration": {
+      "allDone": "Allt klart, {name}!",
+      "everyChore": "Alla sysslor för {day} är klara",
+      "choresDone": "sysslor klara",
+      "ticketsToday": "biljetter i dag",
+      "dayStreak": "dagar i rad",
+      "summaryChores": {
+        "one": "{done} av {count} syssla",
+        "other": "{done} av {count} sysslor"
+      },
+      "summaryTickets": {
+        "one": "{count} biljett i dag",
+        "other": "{count} biljetter i dag"
+      }
+    },
+    "undone": {
+      "notDone": "Bocken togs bort: {chore} för {member}",
+      "doneAgain": "Avbockat igen: {chore} för {member}"
+    }
+  },
+  "sports": {
+    "loading": "Läser in resultat…",
+    "noGames": "Inga matcher hittades",
+    "today": "I dag",
+    "tomorrow": "I morgon",
+    "pickTeam": "Välj ett lag i redigeraren så visas lagets matcher här",
+    "teamLeagueOff": "Slå på ditt lags liga i redigeraren så visas lagets matcher här",
+    "unavailable": "Resultaten tar en paus",
+    "last": "Senast:",
+    "win": "V",
+    "loss": "F",
+    "tie": "O",
+    "vs": "mot",
+    "at": "borta mot",
+    "final": "Slut",
+    "inProgress": "Pågår"
+  },
+  "stock-ticker": {
+    "chartCaptions": {
+      "day": "1 dag",
+      "week": "5 dagar"
+    },
+    "chartLabels": {
+      "day": "1D",
+      "week": "5D"
+    },
+    "loading": "Läser in…",
+    "empty": "Inga aktiedata",
+    "headers": {
+      "symbol": "Symbol",
+      "price": "Kurs",
+      "change": "Ändring",
+      "percent": "% ändr."
+    }
+  },
+  "standings": {
+    "loading": "Läser in tabellen…",
+    "noStandings": "Ingen tabell tillgänglig",
+    "columns": {
+      "overtime": "OT",
+      "pct": "PCT",
+      "pointsFor": "PF",
+      "pointsAgainst": "PA",
+      "diff": "DIFF",
+      "streak": "SVIT",
+      "gamesPlayed": "M",
+      "points": "P",
+      "goalDiff": "+/-",
+      "gamesBack": "GB",
+      "last10": "L10",
+      "draw": "O"
+    }
+  },
+  "todo": {
+    "name": "Att göra-lista",
+    "noTasksYet": "Lägg till saker på mobilen så dyker de upp här",
+    "noListsYet": "Inga listor än. Gör en på mobilen.",
+    "pickAList": "Välj en lista i redigeraren så visas den här",
+    "tapHint": "Tryck på en ruta för att bocka av",
+    "allDone": "Allt klart",
+    "andMore": "och {n} till",
+    "nLeft": "{n} kvar",
+    "of": "av",
+    "done": "klara",
+    "startsFreshDaily": "Börjar om varje dag",
+    "startsFreshWeekly": "Börjar om varje vecka",
+    "due": {
+      "today": "I dag",
+      "tomorrow": "I morgon",
+      "overdue": "Försenat"
+    }
+  },
+  "traffic": {
+    "name": "Trafik / pendling",
+    "sectionTitle": "Trafik",
+    "noRoutes": "Lägg till en rutt i redigeraren så visas restiderna här",
+    "loading": "Läser in trafik…",
+    "unitMin": "min",
+    "mockNotice": "Exempelsiffror tills en trafiknyckel har lagts till",
+    "needsKey": "Trafik behöver en nyckel från Google Maps eller TomTom",
+    "routeIncomplete": "Väntar på en startadress och en slutadress",
+    "routeNotFound": "Hittar inte den här rutten. Kontrollera adresserna.",
+    "routeUnavailable": "Det går inte att hämta restiden just nu"
+  },
+  "fullscreen-photo": {
+    "noPhotosYetFolderHint": "eller välj en mapp i redigeraren",
+    "noPhotoSelectedHint": "Välj ett foto i redigeraren så visas det här"
+  },
+  "dad-joke": {
+    "loading": "Läser in skämt…"
+  },
+  "quote": {
+    "loading": "Läser in citat…"
+  },
+  "history": {
+    "loading": "Läser in historia…",
+    "header": "Den här dagen",
+    "noEvents": "Inga händelser hittades",
+    "yearsAgo": {
+      "one": "För {count} år sedan",
+      "other": "För {count} år sedan"
+    }
+  },
+  "word-of-day": {
+    "pos": {
+      "adjective": "adjektiv",
+      "noun": "substantiv",
+      "verb": "verb",
+      "adverb": "adverb"
+    }
+  },
+  "news": {
+    "name": "Nyhetsrubriker",
+    "loading": "Läser in nyheter…",
+    "empty": "Inga rubriker",
+    "noFeeds": "Lägg till ett nyhetsflöde i redigeraren så visas rubrikerna här",
+    "allUnavailable": "Nyheterna är inte tillgängliga just nu",
+    "header": "Nyheter",
+    "localNews": "Lokala nyheter",
+    "counter": "{current} av {total}",
+    "justIn": "Senaste nytt",
+    "newStory": "Ny artikel",
+    "unavailable": "Inte tillgängligt just nu: {feeds}",
+    "scanToRead": "Skanna för att läsa på mobilen",
+    "noLink": "Den här nyheten har ingen länk",
+    "noDescription": "Ingen sammanfattning av den här nyheten",
+    "tapToClose": "Tryck för att stänga",
+    "timeAgo": {
+      "justNow": "nyss",
+      "minutes": "{count} min sedan",
+      "hours": "{count} tim sedan",
+      "days": "{count} d sedan"
+    }
+  },
+  "fullscreen-news": {
+    "name": "Nyheter i helskärm"
+  },
+  "greeting": {
+    "morning": "God morgon",
+    "afternoon": "God eftermiddag",
+    "evening": "God kväll",
+    "night": "God natt",
+    "defaultName": "vännen",
+    "weather": {
+      "rain": "Det blir en regnig dag",
+      "snow": "Klä dig varmt i dag",
+      "thunderstorm": "Åskväder väntas",
+      "clear": "Det blir en fin dag"
+    },
+    "weatherEvening": {
+      "rain": "Det blir en regnig kväll",
+      "snow": "Klä dig varmt i kväll",
+      "thunderstorm": "Åskväder väntas i kväll",
+      "clear": "Det blir en fin kväll"
+    },
+    "weatherNight": {
+      "rain": "Regn i natt",
+      "snow": "Snö i natt",
+      "thunderstorm": "Åska i natt",
+      "clear": "Klar himmel i natt"
+    }
+  },
+  "affirmations": {
+    "name": "Affirmationer",
+    "noEntries": "Välj en kategori i redigeraren så visas affirmationer här",
+    "categories": {
+      "affirmations": "Affirmation",
+      "compliments": "Komplimang",
+      "motivational": "Motivation",
+      "gratitude": "Tacksamhet",
+      "mindfulness": "Mindfulness"
+    }
+  },
+  "crypto": {
+    "loading": "Läser in…",
+    "empty": "Inga kryptodata",
+    "headers": {
+      "coin": "Valuta",
+      "price": "Kurs",
+      "percent": "24 tim %"
+    },
+    "chartLabels": {
+      "week": "7D"
+    }
+  },
+  "todoist": {
+    "loading": "Läser in uppgifter…",
+    "empty": "Inga uppgifter att visa",
+    "taskCount": {
+      "one": "{count} uppgift",
+      "other": "{count} uppgifter"
+    },
+    "recurringTooltip": "Återkommande",
+    "completeAriaLabel": "Bocka av: {content}",
+    "priority": {
+      "urgent": "Brådskande",
+      "high": "Hög",
+      "medium": "Medel",
+      "normal": "Normal"
+    },
+    "groups": {
+      "overdue": "Försenat",
+      "today": "I dag",
+      "tomorrow": "I morgon",
+      "upcoming": "Kommande",
+      "noDate": "Inget datum",
+      "noLabel": "Ingen etikett"
+    },
+    "dueDate": {
+      "yesterday": "I går",
+      "today": "I dag",
+      "todayAtTime": "I dag {time}",
+      "tomorrow": "I morgon",
+      "daysOverdue": {
+        "one": "{count} d försenat",
+        "other": "{count} d försenat"
+      }
+    },
+    "focus": {
+      "allClear": "Allt klart för i dag!",
+      "allCaughtUp": "Du är helt i fas!",
+      "taskRemaining": {
+        "one": "uppgift kvar",
+        "other": "uppgifter kvar"
+      }
+    },
+    "taskCountAtLeast": {
+      "one": "{count}+ uppgift",
+      "other": "{count}+ uppgifter"
+    },
+    "moreGroups": {
+      "one": "och {count} grupp till",
+      "other": "och {count} grupper till"
+    }
+  },
+  "photo-slideshow": {
+    "loading": "Läser in foton…",
+    "photoCredit": "{name} / {source}"
+  },
+  "video": {
+    "name": "Video",
+    "loading": "Läser in video…",
+    "empty": "Välj en video i redigeraren så spelas den här",
+    "unavailable": "Den här videon finns inte längre"
+  },
+  "icon": {
+    "name": "Ikon",
+    "empty": "Välj en ikon i redigeraren så visas den här"
+  },
+  "sticky-note": {
+    "name": "Klisterlapp",
+    "empty": "Skriv en lapp i redigeraren så visas den här"
+  },
+  "iframe": {
+    "name": "Inbäddad webbsida",
+    "noUrl": "Lägg till en webbadress i redigeraren så visas sidan här",
+    "embeddedTitle": "Inbäddat innehåll"
+  },
+  "image": {
+    "name": "Bild",
+    "empty": "Välj en bild i redigeraren så visas den här",
+    "unavailable": "Den här bilden finns inte längre"
+  },
+  "qr-code": {
+    "name": "QR-kod",
+    "empty": "Lägg till en länk eller ditt Wi-Fi i redigeraren så visas koden här",
+    "scanToConnect": "Skanna för att ansluta",
+    "tooLong": "Det är för mycket text för en QR-kod. Korta ned den i redigeraren så visas koden här"
+  },
+  "display-control": {
+    "prev": "Föregående",
+    "next": "Nästa",
+    "sleep": "Sov",
+    "sleepHoldHint": "Sov (håll in för att bekräfta)",
+    "brightness": "Ljusstyrka",
+    "closeBrightness": "Stäng ljusstyrka",
+    "ariaPrev": "Föregående skärm",
+    "ariaNext": "Nästa skärm",
+    "holdSub": "håll in i 1 sekund",
+    "holdShort": "håll in",
+    "keepHolding": "Fortsätt hålla in för att låta väggen sova",
+    "wake": "Väck",
+    "wakeSub": "väggen tänds igen",
+    "controls": "Styrning",
+    "thisDisplay": "Den här väggen",
+    "thisDisplayTag": "den här väggen",
+    "allDisplays": "Alla väggar",
+    "brightnessValue": "Ljusstyrka {percent} %",
+    "brightnessUnknown": "Ljusstyrka, inte rapporterad än",
+    "dockEmpty": "Inga skärmar än",
+    "unnamedScreen": "Skärm {number}",
+    "goTo": "Gå till {name}",
+    "timers": "Timrar",
+    "timersEyebrow": "Startar på den här väggen",
+    "routines": "Rutiner",
+    "quickTimer": "Snabbtimer",
+    "noRoutines": "Gör rutiner på mobilen, under Timrar",
+    "start": "Starta",
+    "timerStartFailed": "Timern startade inte. Försök igen.",
+    "timersPreview": "Det här är en förhandsvisning, så ett tryck här startar ingen timer."
+  },
+  "timetable": {
+    "name": "Skolschema",
+    "loading": "Läser in skolscheman…",
+    "today": "I dag",
+    "free": "Ledigt",
+    "lunch": "Lunch",
+    "noSchool": "Ingen skola",
+    "noLessonsYet": "Inga lektioner än",
+    "lateStart": "först {time}",
+    "endsAt": "Slutar {time}",
+    "room": "Sal {room}",
+    "careUntil": "{name} till {time}",
+    "careUntilShort": "till {time}",
+    "timeRange": "{start}–{end}",
+    "weekLetter": "Vecka {letter}",
+    "period": "lektion {number}",
+    "periodRange": "lektion {from}–{to}",
+    "bring": "Ta med:",
+    "bringNothing": "inget särskilt",
+    "abLegend": "{day} {periods}: vecka A {subjectA}, vecka B {subjectB}",
+    "holidayLine": "{holiday}, skolan börjar igen {date}",
+    "holidayBrief": "{holiday}, skola igen {date}",
+    "pickWho": "Välj en person i redigeraren så visas personens vecka här",
+    "noTimetableYet": "Inget skolschema än. En vuxen kan lägga till ett i redigeraren.",
+    "tomorrow": "I morgon",
+    "startsWord": "börjar",
+    "endsWord": "Slutar",
+    "usually": "vanligtvis {time}",
+    "notToday": "inte i dag",
+    "packToday": "Ta med i dag",
+    "packTonight": "Packa i kväll",
+    "packFor": "Packa till {day}",
+    "packSub": "till {date}",
+    "weekNumber": "Vecka {number}",
+    "shortDay": "{label}: slut efter {period}",
+    "test": "Prov",
+    "cancelled": "inställd",
+    "tomorrowNote": "I morgon: {what}",
+    "periodOff": "{period} inställd",
+    "currentTime": "Klockan är {time}"
+  },
+  "common": {
+    "locationNotSet": "Ingen plats vald",
+    "pluginNeeded": "Det här kortet behöver sitt tillägg igen. Be en vuxen lägga tillbaka det i redigeraren.",
+    "pluginNeededNamed": "Det här kortet behöver sitt tillägg igen: {name}. Be en vuxen lägga tillbaka det i redigeraren.",
+    "pluginSwitchedOff": "Tillägget för det här kortet är avstängt. Be en vuxen slå på det i redigeraren.",
+    "pluginNotWorking": "Tillägget för det här kortet fungerar inte. Be en vuxen kontrollera det i redigeraren.",
+    "moduleFailed": "Det här gick inte att visa.",
+    "pluginFailed": "{name} fungerar inte just nu.",
+    "pluginFailedEditor": "{name} slutade fungera. Leta efter en uppdatering under Tillägg, eller ta bort tillägget. Om det fortsätter hända kan du berätta det för den som har gjort tillägget.",
+    "setLocationLink": "Ange din plats",
+    "setLocationInEditor": "Ange din plats i redigeraren",
+    "notUpdating": "Uppdateras inte just nu",
+    "upNext": "Härnäst",
+    "setup": {
+      "needsKey": "Ingen nyckel för {service} än",
+      "keyNotWorking": "Nyckeln för {service} fungerar inte",
+      "notConnected": "{service} har inte anslutits än",
+      "needsSetup": "Behöver ställas in",
+      "finishInEditor": "Gör klart inställningen i redigeraren",
+      "openSettings": "Öppna API-nycklar",
+      "openWeatherSettings": "Öppna väderinställningarna"
+    },
+    "moreBelow": {
+      "one": "{count} till nedanför",
+      "other": "{count} till nedanför"
+    },
+    "photoEmpty": {
+      "noPhotos": "Inga foton än",
+      "nonePicked": "Inga bilder valda än",
+      "noPaintings": "Inga målningar hittades",
+      "noneFromNasa": "Inga bilder från NASA just nu",
+      "hint": {
+        "addPhotos": "Lägg till foton från en mobil: öppna {url} och tryck på Foton",
+        "pickPictures": "Välj några bilder i redigeraren så visas de här",
+        "checkFilters": "Kontrollera valet av album, person och favoriter för Immich i redigeraren",
+        "checkLink": "Kontrollera albumlänken i redigeraren och se till att Offentlig webbplats är påslaget för albumet",
+        "checkFolder": "Kontrollera OneDrive-mappen i redigeraren",
+        "checkSearch": "Prova andra sökord i redigeraren",
+        "checkArt": "Prova att lätta på ett filter i redigeraren",
+        "tryLater": "De kommer tillbaka av sig själva"
+      }
+    },
+    "notUpdatingSince": "Har inte uppdaterats sedan {time}"
+  },
+  "event-detail": {
+    "close": "Stäng",
+    "happeningNow": "Pågår nu",
+    "holiday": "Helgdag",
+    "birthday": "Födelsedag",
+    "birthdayWithAge": "Födelsedag · fyller {age}",
+    "repeats": "Upprepas",
+    "change": "Ändra",
+    "remove": "Ta bort",
+    "keepIt": "Behåll",
+    "removeTitle": "Ta bort {title}?",
+    "removeBody": "Den tas bort från kalendern {calendar} för alla: på väggen, på mobiler och i kalenderappen.",
+    "justThisDay": "Bara den här dagen",
+    "everyTime": "Alla gånger",
+    "hide": "Dölj",
+    "hideAsk": "Den här händelsen upprepas. Vad vill du dölja?",
+    "hideEveryTimeDetail": "Alla dagar den finns på",
+    "hidden": "{title} visas inte längre.",
+    "undo": "Ångra",
+    "cancel": "Avbryt"
+  },
+  "fullscreen-weather": {
+    "loading": "Hämtar prognosen…",
+    "today": "I dag",
+    "feelsLike": "Känns som {temp}°",
+    "highOf": "Högst {temp}°",
+    "lowOf": "Lägst {temp}°",
+    "sections": {
+      "outlook": "Utsikter för {days} dagar",
+      "nextHour": "Den kommande timmen",
+      "nextHours": "Kommande {hours} timmar",
+      "chanceOfPrecip": "Risk för regn"
+    },
+    "nowcast": {
+      "dry": "Inget regn väntas den här timmen",
+      "continues": "Fortsätter den kommande timmen",
+      "stopsIn": "Avtar om cirka {minutes} min",
+      "startsIn": "Börjar om cirka {minutes} min",
+      "now": "Nu",
+      "minutes": "{n} min"
+    },
+    "alerts": {
+      "severe": "Allvarlig",
+      "advisory": "Meddelande",
+      "more": "+{count} till"
+    },
+    "compass": {
+      "n": "N",
+      "e": "Ö",
+      "s": "S",
+      "w": "V"
+    },
+    "stats": {
+      "wind": "Vind",
+      "humidity": "Luftfuktighet",
+      "uv": "UV-index",
+      "pressure": "Lufttryck",
+      "sunset": "Solnedgång"
+    },
+    "cards": {
+      "sun": "Sol",
+      "moon": "Måne",
+      "wind": "Vind",
+      "humidity": "Luftfuktighet",
+      "pressure": "Lufttryck",
+      "uv": "UV-index",
+      "visibility": "Sikt",
+      "next12": "Kommande 12 timmar",
+      "daylight": "dagsljus i dag",
+      "dewPoint": "Daggpunkt {temp}°",
+      "windNote": "Aktuell vindhastighet",
+      "pressureFalling": "Faller, vädret slår om",
+      "pressureRising": "Stiger, vädret stabiliseras",
+      "pressureSteady": "Håller sig stabilt",
+      "hourly": "Timprognos",
+      "days": "{days}-dygnsprognos",
+      "map": "Regnkarta",
+      "now": "Nu",
+      "gusts": "Byar: {speed} {unit} {dir}",
+      "windFrom": "Från {dir}",
+      "sunset": "Solnedgång",
+      "sunrise": "Soluppgång",
+      "sunriseAt": "Soluppgång: {time}",
+      "sunsetAt": "Solnedgång: {time}",
+      "moonrise": "Månuppgång: {time}",
+      "moonset": "Månnedgång: {time}",
+      "uvWord": {
+        "low": "Lågt",
+        "moderate": "Måttligt",
+        "high": "Högt",
+        "veryHigh": "Mycket högt"
+      },
+      "uvRest": "{level} resten av dagen.",
+      "feelsLike": "Känns som",
+      "feelsSimilar": "Ungefär som den verkliga temperaturen.",
+      "feelsWarmer": "Luftfuktigheten gör att det känns varmare.",
+      "feelsColder": "Vinden gör att det känns kallare.",
+      "dewPointNow": "Daggpunkten är {temp}° just nu.",
+      "humidityDry": "Torr luft.",
+      "humidityComfortable": "Behagligt.",
+      "humidityHumid": "Fuktigt.",
+      "humidityVeryHumid": "Mycket fuktig och kvav luft.",
+      "precipitation": "Regnmängd",
+      "today": "i dag",
+      "precipNext": "Härnäst väntas {amount} på {day}.",
+      "precipNone": "Inget regn väntas de närmaste {days} dagarna.",
+      "visibilityPerfect": "Helt klar sikt.",
+      "visibilityClear": "Klar sikt.",
+      "visibilityReduced": "Lite dis i fjärran.",
+      "visibilityPoor": "Svårt att se långt.",
+      "pressureLow": "Lågt",
+      "pressureHigh": "Högt",
+      "pressureTrend": {
+        "falling": "Faller",
+        "steady": "Stabilt",
+        "rising": "Stiger"
+      },
+      "nowcast": "Regn den kommande timmen",
+      "airQuality": "Luftkvalitet",
+      "aqSentence": {
+        "good": "Ren luft. En bra dag att vara ute.",
+        "fair": "Det går bra att vara ute.",
+        "moderate": "Känsliga personer kan behöva ta det lugnt utomhus.",
+        "poor": "Bäst att begränsa tiden utomhus.",
+        "veryPoor": "Stanna inne om du kan."
+      },
+      "nothingToShow": "Din väderkälla skickar inte de uppgifter som den här vyn visar."
+    },
+    "moon": {
+      "new": "Nymåne",
+      "waxingCrescent": "Tilltagande skära",
+      "firstQuarter": "Första kvarteret",
+      "waxingGibbous": "Tilltagande måne",
+      "full": "Fullmåne",
+      "waningGibbous": "Avtagande måne",
+      "lastQuarter": "Sista kvarteret",
+      "waningCrescent": "Avtagande skära",
+      "illuminated": "{percent} % belyst",
+      "fullMoonIn": {
+        "one": "Fullmåne i morgon",
+        "other": "Fullmåne om {count} dagar"
+      }
+    },
+    "uv": {
+      "low": "Lågt, inget skydd behövs",
+      "moderate": "Måttligt, hatt och solglasögon",
+      "high": "Högt, solkräm",
+      "veryHigh": "Mycket högt, täck huden"
+    }
+  },
+  "notes": {
+    "name": "Anslagstavla",
+    "defaultTitle": "Lappar",
+    "empty": "Inget på tavlan. Skriv en lapp på mobilen så dyker den upp här.",
+    "emptyPinned": "Inga fästa lappar just nu.",
+    "emptyImportant": "Inga viktiga lappar just nu.",
+    "someone": "Någon",
+    "andMore": "och {n} till",
+    "tapToRead": "Tryck på en lapp för att läsa hela",
+    "count": {
+      "one": "{count} lapp",
+      "other": "{count} lappar"
+    },
+    "countLabel": {
+      "one": "lapp på tavlan",
+      "other": "lappar på tavlan"
+    },
+    "important": "Viktigt",
+    "importantCount": {
+      "one": "{count} viktig",
+      "other": "{count} viktiga"
+    },
+    "pinned": "Fästa",
+    "new": "Ny",
+    "nothingPinned": "Inget fäst",
+    "noNotes": "Inga lappar",
+    "latest": "Senaste lappen",
+    "today": "I dag",
+    "yesterday": "I går",
+    "of": "{index} av {total}",
+    "masthead": "Familjebladet",
+    "edition": "Kvällsupplaga",
+    "byline": "Av {name}",
+    "importantLead": "Viktigt:",
+    "receiptTotal": "Summa",
+    "receiptThanks": "Tack för att du läste",
+    "receiptSummary": "Fästa {pinned} · Viktiga {important}",
+    "pinnedOne": "Fäst",
+    "emptyDraw": "Inget på tavlan. Rita en lapp här, eller skriv en på mobilen.",
+    "emptyWrite": "Inget på tavlan. Skriv en lapp här eller på mobilen.",
+    "emptyLeave": "Inget på tavlan. Rita eller skriv en lapp här, eller skriv en på mobilen.",
+    "drawing": "Teckning",
+    "drawingFrom": "Teckning från {name}",
+    "noteFrom": "Lapp från {name}",
+    "openDrawing": "Visa teckningen från {name} i stort format",
+    "draw": {
+      "row": "Rita en lapp",
+      "rowFinish": "Rita klart din teckning",
+      "title": "Rita en lapp",
+      "hint": "Rita här med fingret",
+      "full": "Den här sidan är full",
+      "color": "Färg",
+      "pen": "Penna",
+      "inks": {
+        "ink": "Vanlig",
+        "red": "Röd",
+        "orange": "Orange",
+        "green": "Grön",
+        "blue": "Blå",
+        "purple": "Lila"
+      },
+      "thin": "Tunn penna",
+      "thick": "Tjock penna",
+      "undo": "Ångra",
+      "startOver": "Börja om",
+      "next": "Nästa",
+      "askTitle": "Slänga den här teckningen?",
+      "askKeep": "Fortsätt rita",
+      "askThrow": "Släng den",
+      "whoTitle": "Vem har ritat?",
+      "from": "Från",
+      "staysFor": "Sitter uppe i",
+      "lives": {
+        "12h": "12 timmar",
+        "1d": "1 dag",
+        "3d": "3 dagar",
+        "7d": "1 vecka"
+      },
+      "back": "Fortsätt rita",
+      "post": "Sätt upp på tavlan",
+      "retry": "Försök igen",
+      "failed": "Det gick inte att sätta upp den. Din teckning är kvar här.",
+      "unreachable": "Det gick inte att sätta upp den. Home Screens svarar inte. Din teckning är kvar här.",
+      "off": "Möjligheten att rita på väggen stängdes nyss av. Din teckning går inte att sätta upp.",
+      "pickAgain": "Den personen är inte med i familjen längre. Välj vem som har ritat.",
+      "posting": "Sätter upp…",
+      "madeRoom": "Den äldsta teckningen togs ner för att ge plats."
+    },
+    "write": {
+      "row": "Skriv en lapp",
+      "rowFinish": "Skriv klart din lapp",
+      "title": "Skriv en lapp",
+      "placeholder": "Skriv din lapp",
+      "askTitle": "Slänga den här lappen?",
+      "askKeep": "Fortsätt skriva",
+      "askThrow": "Släng den",
+      "whoTitle": "Vem är den från?",
+      "back": "Fortsätt skriva",
+      "failed": "Det gick inte att sätta upp den. Din lapp är kvar här.",
+      "unreachable": "Det gick inte att sätta upp den. Home Screens svarar inte. Din lapp är kvar här.",
+      "off": "Möjligheten att skriva på väggen stängdes nyss av. Din lapp går inte att sätta upp.",
+      "pickAgain": "Den personen är inte med i familjen längre. Välj vem den är från."
+    },
+    "leave": {
+      "row": "Lämna en lapp",
+      "title": "Lämna en lapp",
+      "draw": "Rita",
+      "write": "Skriv",
+      "pageWaits": "Din teckning väntar fortfarande på dig.",
+      "wordsWait": "Det du skrev väntar fortfarande på dig."
+    },
+    "wallPost": {
+      "posted": "Lappen från {name} sitter på tavlan",
+      "postedNobody": "Din lapp sitter på tavlan",
+      "undoFailed": "Den lappen sitter kvar på tavlan. Ta ner den på en mobil.",
+      "undoing": "Tar ner den…",
+      "undo": "Ångra"
+    }
+  },
+  "photoControls": {
+    "label": "Fotoknappar",
+    "next": "Nästa",
+    "pause": "Pausa",
+    "play": "Spela",
+    "position": "{at} av {count}"
+  },
+  "quick-timer": {
+    "title": "Snabbtimer",
+    "unit": "min",
+    "startAriaLabel": {
+      "one": "Starta en timer på {minutes} minut",
+      "other": "Starta en timer på {minutes} minuter"
+    },
+    "busyElsewhere": "En timer är igång på en annan vägg"
+  }
+}

@@ -489,6 +489,40 @@ const DAY_TOKENS: Record<string, Record<DayKey, readonly string[]>> = {
     thu: ['to', 'tor', 'torsdag'],
     fri: ['fr', 'fre', 'fredag'],
   },
+  it: {
+    mon: ['lu', 'lun', 'lunedi'],
+    tue: ['ma', 'mar', 'martedi'],
+    wed: ['me', 'mer', 'mercoledi'],
+    thu: ['gi', 'gio', 'giovedi'],
+    fri: ['ve', 'ven', 'venerdi'],
+  },
+  // Folding takes the ring off "måndag", so Monday is spelt as it is compared.
+  sv: {
+    mon: ['ma', 'man', 'mandag'],
+    tue: ['ti', 'tis', 'tisdag'],
+    wed: ['on', 'ons', 'onsdag'],
+    thu: ['to', 'tor', 'tors', 'torsdag'],
+    fri: ['fr', 'fre', 'fredag'],
+  },
+  // Bokmål writes its weekdays as Danish does. Nynorsk differs on Tuesday
+  // ("tysdag"), and a Nynorsk household reads the Bokmål that ships.
+  nb: {
+    mon: ['ma', 'man', 'mandag'],
+    tue: ['ti', 'tir', 'tirs', 'tirsdag', 'ty', 'tys', 'tysdag'],
+    wed: ['on', 'ons', 'onsdag'],
+    thu: ['to', 'tor', 'tors', 'torsdag'],
+    fri: ['fr', 'fre', 'fredag'],
+  },
+  // Folding takes the marks off "środa" and "piątek" but has no plain letter
+  // for "ł", which is then dropped with everything else that is not a to z:
+  // "poniedziałek" is compared as "poniedziaek".
+  pl: {
+    mon: ['pn', 'pon', 'poniedziaek'],
+    tue: ['wt', 'wto', 'wtorek'],
+    wed: ['sr', 'sro', 'sroda'],
+    thu: ['cz', 'czw', 'czwartek'],
+    fri: ['pt', 'pia', 'piatek'],
+  },
 };
 
 /** One lookup per language, built once, so scoring a row is a map hit per cell. */
@@ -516,6 +550,9 @@ const BREAK_WORDS = [
   'dejeuner',
   'middag', 'intervalo', 'almoco',
   'frokost', 'frikvarter',
+  'intervallo', 'ricreazione', 'pranzo', 'pausa',
+  'rast', 'friminutt', 'lunsj',
+  'przerwa', 'obiad',
 ];
 
 /** How far down the sheet to look for the weekday header before giving up. */

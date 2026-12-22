@@ -1,0 +1,32 @@
+import type { StarterChoreId } from '../starter-chores-catalog';
+
+/** Starter chore names, pl-PL. Short, spoken to the child, no trailing period. */
+export const PL_PL_STARTER_CHORE_NAMES: Record<StarterChoreId, string> = {
+  'make-bed': 'Pościel łóżko',
+  'brush-teeth': 'Umyj zęby',
+  'get-dressed': 'Ubierz się',
+  'breakfast-plate': 'Zjedz śniadanie i odnieś talerz',
+  'pack-school-bag': 'Spakuj plecak do szkoły',
+  'feed-pets': 'Nakarm zwierzaki',
+  'homework': 'Odrób lekcje',
+  'read-20-minutes': 'Poczytaj 20 minut',
+  'practice-instrument': 'Poćwicz na instrumencie',
+  'shoes-and-coat': 'Odstaw buty i powieś kurtkę',
+  'unpack-lunch-box': 'Wypakuj śniadaniówkę',
+  'set-table': 'Nakryj do stołu',
+  'clear-table': 'Sprzątnij ze stołu',
+  'load-dishwasher': 'Włóż naczynia do zmywarki',
+  'empty-dishwasher': 'Rozładuj zmywarkę',
+  'tidy-room': 'Posprzątaj swój pokój',
+  'clothes-in-hamper': 'Wrzuć brudne ubrania do kosza na pranie',
+  'brush-teeth-bedtime': 'Umyj zęby przed snem',
+  'screens-off': 'Wyłącz ekrany przed snem',
+  'take-out-trash': 'Wynieś śmieci',
+  'vacuum-room': 'Odkurz swój pokój',
+  'fold-laundry': 'Poskładaj i schowaj swoje ubrania',
+  'water-plants': 'Podlej kwiaty',
+  'walk-dog': 'Wyjdź z psem na spacer',
+  'clean-bathroom-sink': 'Umyj umywalkę w łazience',
+  'put-groceries-away': 'Pomóż rozpakować zakupy',
+  'recycling-out': 'Wynieś papier, plastik i szkło',
+};
