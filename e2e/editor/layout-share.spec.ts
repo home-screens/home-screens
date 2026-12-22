@@ -1,3 +1,4 @@
+import { openBackupRows } from '../helpers/editor';
 import { readFile } from 'node:fs/promises';
 import { test, expect } from '../fixtures';
 import { putConfig, getConfig } from '../helpers/api';
@@ -26,6 +27,7 @@ test('exporting a screen subset downloads only those screens and re-imports them
     ],
   }));
   await page.goto(DATA_PAGE);
+  await openBackupRows(page);
 
   // Open the export modal (primary "Export layout" button on the Share section).
   await page.getByRole('button', { name: 'Export layout' }).click();

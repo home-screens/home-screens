@@ -1,3 +1,4 @@
+import { STAND_IN_HUB_KEY, standInBackupService, type StandInBackupService } from '@/lib/__tests__/helpers/stand-in-backup-service';
 import http from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { randomBytes } from 'node:crypto';
@@ -58,6 +59,8 @@ export interface FakeRemoteService {
   loseNextSetUpAnswer: boolean;
   /** Every secret handed out, newest last. None may ever appear in a page or a route answer. */
   secrets: string[];
+  /** What the account keeps in backup storage, and the switches that make it full or lose a piece. */
+  backups: StandInBackupService;
   /** The address was closed from the website. */
   closeAddress(): void;
   /** The grown-up said yes on the website to the newest code. */
@@ -77,6 +80,14 @@ const CODE_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 function userCode(): string {
   const pick = () => Array.from(randomBytes(4), (b) => CODE_ALPHABET[b % CODE_ALPHABET.length]).join('');
   return `${pick()}-${pick()}`;
+}
+
+function readBytes(req: http.IncomingMessage): Promise<Buffer> {
+  return new Promise((resolve) => {
+    const chunks: Buffer[] = [];
+    req.on('data', (chunk: Buffer) => { chunks.push(chunk); });
+    req.on('end', () => resolve(Buffer.concat(chunks)));
+  });
 }
 
 function readBody(req: http.IncomingMessage): Promise<Record<string, unknown>> {
@@ -109,6 +120,7 @@ export async function startFakeRemoteService(): Promise<FakeRemoteService> {
     refuseSetUp: null,
     loseNextSetUpAnswer: false,
     secrets: [],
+    backups: standInBackupService(),
     closeAddress: () => { fake.setUp = false; },
     approve: () => { newest().state = 'approved'; },
     refuse: () => { newest().state = 'refused'; },
@@ -125,6 +137,7 @@ export async function startFakeRemoteService(): Promise<FakeRemoteService> {
       fake.refuseSetUp = null;
       fake.loseNextSetUpAnswer = false;
       fake.secrets.length = 0;
+      fake.backups = standInBackupService();
     },
     close: () => new Promise((resolve) => {
       server.closeAllConnections();
@@ -169,6 +182,25 @@ export async function startFakeRemoteService(): Promise<FakeRemoteService> {
       if (fake.down) {
         res.writeHead(502, { 'Content-Type': 'text/html' });
         res.end('<html>Bad gateway</html>');
+        return;
+      }
+      // Backup storage is the stand-in the unit tests hold the hub to, behind this service's own keys.
+      if (url.pathname.startsWith('/v1/hub/backups')) {
+        const key = /^Bearer (.+)$/.exec(req.headers.authorization ?? '')?.[1];
+        if (!key || !fake.hubKeys.has(key)) return refuse(401, 'hub.notRecognised');
+        fake.backups.subscribed = fake.standing.subscribed;
+        const sent = await readBytes(req);
+        const answer = await fake.backups.fetch(`${fake.url}${url.pathname}`, {
+          method: req.method ?? 'GET',
+          headers: {
+            Authorization: `Bearer ${STAND_IN_HUB_KEY}`,
+            ...(req.headers['content-length'] ? { 'Content-Length': req.headers['content-length'] } : {}),
+            ...(req.headers.range ? { Range: req.headers.range } : {}),
+          },
+          ...(req.method === 'PUT' ? { body: new Uint8Array(sent) } : req.method === 'POST' ? { body: sent.toString('utf8') } : {}),
+        });
+        res.writeHead(answer.status, Object.fromEntries(answer.headers));
+        res.end(Buffer.from(await answer.arrayBuffer()));
         return;
       }
       const body = req.method === 'POST' ? await readBody(req) : {};

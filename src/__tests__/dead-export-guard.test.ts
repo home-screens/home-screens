@@ -17,6 +17,14 @@ import { DEAD_EXPORT_BASELINE } from './dead-export-baseline';
 /** Exports kept for a reason that is not a caller. Each is `file#name`. */
 const ALLOWED: Array<{ reason: string; exports: string[] }> = [
   {
+    reason: 'backups kept away from home: the tests stand a made-up service behind the code a real hub runs, and pin the locked file\'s layout (how long its start is, how big a piece is) so a change to it cannot pass unnoticed',
+    exports: [
+      'src/lib/away-backup.ts#standInAwayService',
+      'src/lib/backup-seal.ts#DEFAULT_SEAL_PIECE_BYTES',
+      'src/lib/backup-seal.ts#sealedHeaderBytes',
+    ],
+  },
+  {
     reason: 'the pause on signing in from outside: its two rules are pure and tested by themselves, with the clock passed in, and the hub\'s one count is started again from none between tests',
     exports: [
       'src/lib/outside-sign-in.ts#afterWrongTry',

@@ -926,8 +926,8 @@
           "title": "Update rückgängig machen"
         },
         "layouts": {
-          "title": "Layouts und Vorlagen",
-          "description": "Teile das Aussehen deiner Bildschirme oder starte mit einer Vorlage. Die Daten deiner Familie sind dabei nie enthalten."
+          "title": "Layout teilen",
+          "description": "Das Aussehen deiner Bildschirme als Datei, ohne die Daten deiner Familie."
         }
       },
       "intervalOptions": {
@@ -952,11 +952,6 @@
         "description": "Exportiere dein Bildschirmlayout (Bildschirme, Module, visuelle Einstellungen) ohne persönliche Daten wie Standort, Kalender-IDs oder Geräteeinstellungen. Sicher zum Teilen mit anderen.",
         "exportButton": "Layout exportieren",
         "importButton": "Layout importieren"
-      },
-      "templates": {
-        "heading": "Vorlagen",
-        "description": "Beginne mit einer vorgefertigten Vorlage. Deine vorhandenen Einstellungen (Standort, Kalender usw.) bleiben erhalten.",
-        "browseButton": "Vorlagen durchsuchen"
       },
       "fullBackup": {
         "description": "Eine Datei mit allem: Bildschirme, Einstellungen, Aufgaben, der Verlauf der Familie und deine Plugins. Damit ziehst du auf ein neues Gerät um.",
@@ -1089,7 +1084,7 @@
           "other": "{count} Plugins müssen neu installiert werden. Öffne im Editor Plugins, um sie zurückzuholen."
         }
       },
-      "description": "Alles sichern, wiederherstellen oder mit einer Vorlage neu anfangen.",
+      "description": "Speichere eine Kopie von allem und hol sie bei Bedarf zurück.",
       "restoreConfirm": {
         "title": "Aus einer Datei wiederherstellen?",
         "message": "Das ersetzt alle deine Einstellungen, Bildschirme, Aufgaben und Essenspläne durch den Inhalt der Datei. Alles, was du seit dieser Datei geändert hast, ist weg. Das lässt sich nicht rückgängig machen, sichere also vorher ein Backup, falls du die heutige Einrichtung zurückhaben möchtest.",
@@ -1285,6 +1280,195 @@
             "title": "Dieses Backup löschen?",
             "message": "Gespeichert am {when}. Es wird von diesem Hub gelöscht. Kopien, die schon an einen anderen Ort geschickt wurden, bleiben dort."
           }
+        }
+      },
+      "overview": {
+        "good": "Alles ist gesichert",
+        "partial": {
+          "pictures": "Gesichert, ohne deine Bilder",
+          "keys": "Gesichert, ohne deine Schlüssel",
+          "plugins": "Gesichert, ohne einige Plugins"
+        },
+        "behind": {
+          "one": "Seit {count} Tag kein Backup",
+          "other": "Seit {count} Tagen kein Backup"
+        },
+        "behindMissed": "Dieser Hub war aus oder beschäftigt, als sie fällig waren.",
+        "waiting": "Das erste Backup ist unterwegs",
+        "waitingHelp": "Es wird gespeichert, sobald der Zeitplan das nächste Mal dran ist.",
+        "never": "Noch ist nichts gesichert",
+        "neverHelp": "Home Screens kann jede Nacht eine Kopie deiner Bildschirme, der Familie, der Aufgaben und der Bilder speichern und die neuesten behalten. Die Einzelheiten kannst du später ändern.",
+        "off": "Automatische Backups sind aus",
+        "offHelp": "Die Backups unten bleiben erhalten, neue werden nicht erstellt.",
+        "turnOn": "Jede Nacht sichern",
+        "saveOneFile": "Jetzt nur eine Datei speichern",
+        "days": {
+          "summary": "{good} der letzten {count} Tage",
+          "ok": "{day}: gesichert",
+          "failed": "{day}: ein Backup wurde versucht und hat nicht geklappt",
+          "missed": "{day}: kein Backup, dieser Hub war aus oder beschäftigt",
+          "none": "{day}: kein Backup fällig",
+          "oneWithout": {
+            "failed": "{day}: hat nicht geklappt",
+            "missed": "{day} ausgelassen: dieser Hub war aus oder beschäftigt"
+          },
+          "manyWithout": {
+            "one": "{count} Tag ohne Backup",
+            "other": "{count} Tage ohne Backup"
+          }
+        },
+        "places": {
+          "one": "An {count} Ort aufbewahrt",
+          "other": "An {count} Orten aufbewahrt"
+        },
+        "placesNone": "Noch nirgends aufbewahrt",
+        "hubName": "Auf diesem Hub",
+        "hubWhy": "Am schnellsten wieder da.",
+        "hubKept": {
+          "one": "{count} aufbewahrt · gespeichert {when}",
+          "other": "{count} aufbewahrt · neuestes {when}"
+        },
+        "hubNone": "Noch keine",
+        "seeThem": "Ansehen",
+        "folderWhy": "Sicher, falls dieser Hub kaputtgeht.",
+        "inside": {
+          "label": "In jedem Backup",
+          "screens": "Bildschirme & Einstellungen",
+          "family": "Familie & Aufgaben",
+          "lists": "Listen, Notizen & Mahlzeiten",
+          "pictures": {
+            "used": "Bilder, die du verwendest · {size}",
+            "all": "Alle deine Bilder · {size}"
+          },
+          "keys": "Schlüssel & Anmeldungen"
+        },
+        "restore": {
+          "title": "Etwas zurückholen",
+          "description": "Wähle ein Backup. Es ändert sich nichts, bevor du gesehen hast, was darin ist, und zugestimmt hast."
+        },
+        "markHub": "Auf diesem Hub",
+        "markFolder": "In deinem Netzwerkordner",
+        "rows": {
+          "scheduleOn": {
+            "one": "{every} um {time} · behält das letzte",
+            "other": "{every} um {time} · behält die letzten {count}"
+          },
+          "file": "Eine Datei zum Aufbewahren speichern",
+          "fileSummary": "Eine Datei mit allem, für die Schublade oder ein neues Gerät",
+          "earlierSummary": "Deine Bildschirme und Einstellungen, wie sie vor deinen Änderungen waren",
+          "updateSummary": {
+            "zero": "Noch nichts aufbewahrt",
+            "one": "{count} Schnappschuss von vor einem Update",
+            "other": "{count} Schnappschüsse von vor Updates"
+          },
+          "linkNone": "Nicht erstellt · damit kann ein anderer Computer das neueste Backup abholen"
+        }
+      },
+      "plus": {
+        "tile": {
+          "name": "Home Screens Plus",
+          "why": "Sicher, falls zu Hause etwas passiert.",
+          "notOn": "Nicht eingeschaltet",
+          "turnOn": "Einschalten",
+          "turnOff": "Ausschalten",
+          "sent": "Gesperrt · gesendet {when}",
+          "waiting": "Gesperrt · geht mit dem nächsten Backup raus",
+          "room": "{used} von {limit}",
+          "mark": "Liegt in Home Screens Plus",
+          "ended": {
+            "one": "Dein Abo ist abgelaufen. {count} Backup ist noch gespeichert.",
+            "other": "Dein Abo ist abgelaufen. {count} Backups sind noch gespeichert."
+          },
+          "unreachable": "Home Screens Plus war gerade nicht erreichbar.",
+          "errors": {
+            "unreachable": "Das letzte Backup konnte nicht gesendet werden. Home Screens Plus war nicht erreichbar. Es wird noch einmal versucht.",
+            "no-room": "Für ein neues Backup ist kein Platz mehr. Lösche einige auf der Website.",
+            "too-big": "Das letzte Backup ist zu groß für Home Screens Plus.",
+            "plus-needed": "Das letzte Backup wurde nicht gesendet. Dein Abo ist abgelaufen.",
+            "not-linked": "Das letzte Backup wurde nicht gesendet. Dieser Hub ist nicht mehr mit deinem Konto verknüpft.",
+            "busy": "Home Screens Plus war beschäftigt. Das Backup wird später noch einmal geschickt.",
+            "refused": "Home Screens Plus hat das letzte Backup nicht angenommen.",
+            "no-password": "Das letzte Backup wurde nicht gesendet. Wähle zuerst ein Backup-Passwort.",
+            "failed": "Das letzte Backup konnte nicht gesendet werden. Es wird noch einmal versucht."
+          }
+        },
+        "turnOn": {
+          "step": "Schritt {step} von 2",
+          "title": "Backups in Home Screens Plus aufbewahren",
+          "what": "Dieser Hub sperrt jedes neue Backup und schickt eine Kopie an Home Screens Plus.",
+          "locked": "Gesperrt heißt: Es wird mit deinem Backup-Passwort unlesbar gemacht, bevor es dein Zuhause verlässt. Niemand bei Home Screens hat dieses Passwort. Deshalb kann dort nie jemand sehen, was in deinen Backups steckt, und sie auch nicht für dich öffnen, wenn das Passwort verloren geht.",
+          "choosePassword": "Wähle ein Backup-Passwort. Jedes Backup wird damit unlesbar gemacht, bevor es dein Zuhause verlässt. Das bedeutet „gesperrt“. Niemand bei Home Screens hat dieses Passwort. Deshalb kann dort nie jemand sehen, was in deinen Backups steckt, und sie auch nicht für dich öffnen, wenn das Passwort verloren geht.",
+          "passwordHint": "Mindestens {count} Zeichen. Das ist dasselbe Backup-Passwort, das die Schlüssel in einem Backup sperrt.",
+          "follows": "Gesendet wird, was der Zeitplan sichert, mit Bildern, wenn der Zeitplan sie einschließt.",
+          "next": "Weiter",
+          "problems": {
+            "notLinked": "Dieser Hub ist nicht mehr mit deinem Konto verknüpft. Verknüpfe ihn zuerst wieder.",
+            "plusNeeded": "Dafür brauchst du ein Abo von Home Screens Plus.",
+            "unreachable": "Home Screens Plus war nicht erreichbar, es wurde also nichts eingeschaltet. Versuch es gleich noch einmal.",
+            "noEditorPassword": "Lege zuerst unter {place} ein Editor-Passwort fest.",
+            "noPassword": "Wähle zuerst ein Backup-Passwort.",
+            "failed": "Das hat nicht geklappt. Versuch es noch einmal."
+          }
+        },
+        "code": {
+          "title": "Bewahre deinen Wiederherstellungscode gut auf",
+          "why": "Wenn dieser Hub kaputtgeht und sich niemand an das Backup-Passwort erinnert, öffnet stattdessen dieser Code deine Backups.",
+          "print": "Drucken",
+          "copy": "Kopieren",
+          "copied": "Kopiert",
+          "saveFile": "Als Datei speichern",
+          "keep": "Bewahre ihn woanders auf als auf diesem Hub: in einer Schublade, in einem Passwortmanager oder in einer E-Mail an dich selbst.",
+          "warning": "Niemand bei Home Screens hat diesen Code. Ohne das Passwort oder den Code kann niemand ein Backup öffnen. Du kannst ihn später auf dieser Seite wieder ansehen, mit dem Passwort, mit dem du dich anmeldest.",
+          "tick": "Ich habe den Wiederherstellungscode sicher aufbewahrt",
+          "back": "Zurück"
+        },
+        "sheet": {
+          "title": "Wiederherstellungscode für Home Screens",
+          "intro": "Dieser Code öffnet die Backups dieser Familie in Home Screens Plus. Nutze ihn, wenn euer Home Screens kaputtgeht und sich niemand an das Backup-Passwort erinnert.",
+          "madeOn": "Erstellt am {date}",
+          "how": "So holt ihr auf einem neuen Home Screens alles zurück: richtet es ein, verknüpft es in den Einstellungen mit eurem Konto, öffnet dann „Backups & Daten“ und wählt „Backup aus Home Screens Plus holen“.",
+          "keepSafe": "Bewahrt dieses Blatt sicher auf. Wer diesen Code und euer Konto hat, kann eure Backups öffnen. Home Screens hat keine Kopie davon."
+        },
+        "turnOff": {
+          "title": "Keine Backups mehr schicken?",
+          "message": {
+            "one": "Dieser Hub schickt keine Backups mehr an Home Screens Plus. Das {count} bereits gespeicherte Backup bleibt, wo es ist. Du kannst es auf der Website herunterladen oder löschen, und dein Wiederherstellungscode öffnet es weiterhin.",
+            "other": "Dieser Hub schickt keine Backups mehr an Home Screens Plus. Die {count} bereits gespeicherten Backups bleiben, wo sie sind. Du kannst sie auf der Website herunterladen oder löschen, und dein Wiederherstellungscode öffnet sie weiterhin."
+          },
+          "confirm": "Ausschalten"
+        },
+        "get": {
+          "button": "Backup aus Home Screens Plus holen",
+          "title": "Deine Backups in Home Screens Plus",
+          "row": "{size} · von {hub}",
+          "rowPictures": "{size} · mit Bildern · von {hub}",
+          "empty": "In Home Screens Plus sind noch keine Backups gespeichert."
+        },
+        "locked": {
+          "title": "Dieses Backup ist gesperrt",
+          "passwordHelp": "Gib das Backup-Passwort ein, mit dem es gesperrt wurde.",
+          "passwordLabel": "Backup-Passwort",
+          "passwordWrong": "Dieses Passwort öffnet das Backup nicht. Vielleicht wurde es mit einem älteren Backup-Passwort gesperrt.",
+          "useCode": "Stattdessen den Wiederherstellungscode nutzen",
+          "codeHelp": "Gib den Wiederherstellungscode von deinem ausgedruckten Blatt ein. Groß- und Kleinbuchstaben gehen beide.",
+          "codeLabel": "Wiederherstellungscode",
+          "codeWrong": "Dieser Code öffnet das Backup nicht.",
+          "usePassword": "Stattdessen das Backup-Passwort nutzen",
+          "open": "Öffnen"
+        },
+        "fetching": {
+          "title": "Dein Backup wird geholt",
+          "working": "Wird geholt und entsperrt…",
+          "safe": "Auf diesem Hub ändert sich nichts, bis das ganze Backup angekommen und geprüft ist."
+        },
+        "seeCode": {
+          "button": "Wiederherstellungscode",
+          "title": "Dein Wiederherstellungscode",
+          "ask": "Gib das Passwort ein, mit dem du dich bei Home Screens anmeldest. So sieht den Code niemand, der einfach an diesen Bildschirm tritt.",
+          "passwordLabel": "Home-Screens-Passwort",
+          "show": "Code anzeigen",
+          "done": "Fertig",
+          "failed": "Der Code konnte nicht angezeigt werden. Versuch es noch einmal."
         }
       }
     },
@@ -2745,9 +2929,9 @@
       "forgotPasswordHintDocker": "Passwort vergessen? Führe auf dem Computer, auf dem Docker läuft, im Ordner mit deiner Compose-Datei diesen Befehl aus: {command}"
     },
     "remoteAccessPage": {
-      "description": "Öffne den Editor und die Familien-Fernbedienung, wenn du nicht zu Hause bist.",
+      "description": "Öffne Home Screens von überall, und bewahre eine gesperrte Kopie deiner Backups außer Haus auf.",
       "loadFailed": "Der Fernzugriff konnte nicht geprüft werden. Lade die Seite neu, um es noch einmal zu versuchen.",
-      "needsAttention": "Der Fernzugriff braucht Aufmerksamkeit",
+      "needsAttention": "Home Screens Plus braucht Aufmerksamkeit",
       "homeOnly": "Das Verknüpfen lässt sich nur zu Hause starten, im eigenen WLAN.",
       "actions": {
         "openSecurity": "Sicherheit öffnen",
@@ -2788,7 +2972,7 @@
         },
         "cannotRun": {
           "title": "Der Fernzugriff kann auf diesem Computer nicht laufen",
-          "body": "Den Fernzugriffshelfer gibt es nicht für den Computer, auf dem Home Screens läuft. Hier gibt es also nichts einzurichten."
+          "body": "Den Fernzugriffshelfer gibt es nicht für den Computer, auf dem Home Screens läuft. Der Backup-Speicher funktioniert hier trotzdem. Wer Home Screens eingerichtet hat, kann den Fernzugriff auch hier nutzbar machen: cloudflared installieren und Home Screens mit HS_REMOTE_HELPER_PATH starten, das auf dessen Speicherort zeigt."
         },
         "settingUp": {
           "title": "Fernzugriff wird eingerichtet…",
@@ -2923,11 +3107,10 @@
         }
       },
       "intro": {
-        "title": "Home Screens auch unterwegs nutzen",
-        "body": "Der Fernzugriff gibt eurer Familie eine eigene Webadresse, die den Editor und die Familien-Fernbedienung von überall öffnet. Home Screens bleibt zu Hause, und alles, was eure Familie darin aufbewahrt, ebenso.",
-        "get": "Fernzugriff holen",
+        "title": "Ein Abo, zwei Dinge, die Home Screens zu Hause nicht allein kann",
+        "get": "Home Screens Plus holen",
         "haveAccount": "Ich habe schon ein Konto",
-        "paidNote": "Der Fernzugriff ist ein kostenpflichtiges Extra. Dein Konto, den Preis und das Bezahlen findest du auf der Website von Home Screens, die sich in einem neuen Tab öffnet. Home Screens zu Hause bekommt deine Zahlungsdaten nie zu sehen.",
+        "paidNote": "Home Screens Plus ist ein kostenpflichtiges Extra. Dein Konto, den Preis und das Bezahlen findest du auf der Website von Home Screens, die sich in einem neuen Tab öffnet. Home Screens zu Hause bekommt deine Zahlungsdaten nie zu sehen, und zu Hause funktioniert alles auch ohne.",
         "worksHeading": "Funktioniert von außen",
         "works": {
           "editor": "Der Editor und die Einstellungen",
@@ -2946,7 +3129,13 @@
           "slowDetail": "Zum Beispiel ein großes Backup wiederherstellen"
         },
         "howLabel": "So funktioniert es.",
-        "howBody": "Home Screens hält eine einzige Leitung zum Fernzugriffsdienst offen, an deinem Router wird also nichts geöffnet. Was du von außen tust, läuft auf dem Weg zu dir nach Hause über Cloudflare, das Unternehmen, das die Daten überträgt."
+        "howBody": "Home Screens hält eine einzige Leitung zum Fernzugriffsdienst offen, an deinem Router wird also nichts geöffnet. Was du von außen tust, läuft auf dem Weg zu dir nach Hause über Cloudflare, das Unternehmen, das die Daten überträgt.",
+        "gives": {
+          "remoteTitle": "Fernzugriff",
+          "remoteBody": "Öffne den Editor und die Familien-Fernbedienung, wenn du nicht zu Hause bist.",
+          "backupsTitle": "Backup-Speicher",
+          "backupsBody": "Eine gesperrte Kopie jedes Backups, außer Haus aufbewahrt."
+        }
       },
       "code": {
         "title": "Dein Einmalcode",
@@ -2985,21 +3174,24 @@
       },
       "remove": {
         "title": "Beenden und entfernen",
-        "body": "Entfernt den Fernzugriff von diesem Home Screens.",
+        "body": "Entfernt Home Screens Plus von diesem Home Screens.",
         "button": "Beenden und entfernen…",
         "removing": "Wird entfernt…",
-        "confirmTitle": "Fernzugriff von diesem Home Screens entfernen?",
-        "confirmBody": "Zu Hause ändert sich nichts, und nichts, was eure Familie in Home Screens aufbewahrt, wird angefasst.",
+        "confirmTitle": "Home Screens Plus von diesem Home Screens entfernen?",
+        "confirmBody": "Zu Hause ändert sich nichts, und nichts, was deine Familie in Home Screens aufbewahrt, wird angefasst.",
         "does": {
           "fetched": "Dabei wird eure Adresse geschlossen, der Fernzugriffshelfer entfernt und dieses Home Screens von deinem Konto getrennt.",
-          "provided": "Dabei wird eure Adresse geschlossen, der Fernzugriffshelfer beendet und dieses Home Screens von deinem Konto getrennt."
+          "provided": "Dabei wird eure Adresse geschlossen, der Fernzugriffshelfer beendet und dieses Home Screens von deinem Konto getrennt.",
+          "none": "Dabei wird dieses Home Screens von deinem Konto getrennt."
         },
         "keeps": "Dein Konto, dein Abo und eure Adresse bleiben unberührt, du kannst also hier oder auf einem neuen Home Screens wieder verknüpfen.",
         "confirmDoes": {
           "fetched": "Eure Adresse wird sofort geschlossen, der Fernzugriffshelfer wird entfernt und dieses Home Screens von deinem Konto getrennt.",
-          "provided": "Eure Adresse wird sofort geschlossen, der Fernzugriffshelfer wird beendet und dieses Home Screens von deinem Konto getrennt."
+          "provided": "Eure Adresse wird sofort geschlossen, der Fernzugriffshelfer wird beendet und dieses Home Screens von deinem Konto getrennt.",
+          "none": "Dieses Home Screens wird von deinem Konto getrennt."
         },
-        "confirmSubscription": "Dein Abo wird nicht gekündigt. Um nicht mehr zu zahlen, geh auf der Website zu deinem Konto."
+        "confirmSubscription": "Dein Abo wird nicht gekündigt. Um nicht mehr zu zahlen, geh auf der Website zu deinem Konto.",
+        "backups": "Es werden keine Backups mehr außer Haus geschickt. Die bereits gespeicherten bleiben bei deinem Konto."
       },
       "steps": {
         "title": "Einrichtung",
@@ -3040,10 +3232,6 @@
         "connecting": "Verbindung wird aufgebaut…",
         "lastOpenedLabel": "Zuletzt von außen geöffnet",
         "notOpenedYet": "Noch nicht, seit Home Screens zuletzt gestartet wurde",
-        "subscriptionLabel": "Abo",
-        "subscriptionActive": "Aktiv",
-        "manage": "Auf der Website verwalten",
-        "subscriptionUnknown": "Lässt sich gerade nicht prüfen",
         "signInPaused": "Anmelden von außen pausiert bis {time}"
       },
       "away": {
@@ -3057,6 +3245,26 @@
         "on": "Schalte ihn aus, um eure Adresse eine Weile zu schließen, etwa wenn sie niemand braucht oder während du etwas nachprüfst. Eure Adresse bleibt erhalten, und zu Hause ändert sich nichts.",
         "off": "{address} öffnet sich ein paar Sekunden nach dem Einschalten wieder. Ein Handy, das die Adresse probiert hat, während sie geschlossen war, braucht vielleicht noch ein oder zwei Minuten länger. Das Ausschalten beendet dein Abo nicht.",
         "blocked": "Dieser Schalter funktioniert wieder, sobald das Problem oben behoben ist."
+      },
+      "plan": {
+        "active": "Dein Abo ist aktiv",
+        "manage": "Auf der Website verwalten"
+      },
+      "storage": {
+        "title": "Backup-Speicher",
+        "on": "An",
+        "off": "Aus",
+        "onBody": "Eine gesperrte Kopie jedes Backups, außer Haus aufbewahrt. Nur deine Familie kann sie öffnen.",
+        "offBody": "Eine gesperrte Kopie jedes Backups, außer Haus aufbewahrt, damit eine kaputte Speicherkarte oder ein verlorenes Home Screens dich nie deine Bildschirme, Aufgaben und Bilder kostet. Gehört zu deinem Abo.",
+        "lastSent": "Zuletzt gesendet",
+        "notYet": "Noch nicht. Es geht mit dem nächsten Backup raus.",
+        "space": "Platz",
+        "spaceValue": {
+          "one": "{used} von {limit} belegt · {count} Backup",
+          "other": "{used} von {limit} belegt · {count} Backups"
+        },
+        "open": "{place} öffnen",
+        "needsSchedule": "Der Backup-Speicher schickt deine automatischen Backups. Schalte sie zuerst unter {place} ein."
       }
     },
     "shared": {

@@ -926,8 +926,8 @@
           "title": "Annuler une mise à jour"
         },
         "layouts": {
-          "title": "Mises en page et modèles",
-          "description": "Partagez l'apparence de vos écrans ou partez d'un modèle. Les données de votre famille ne sont jamais incluses."
+          "title": "Partager la mise en page",
+          "description": "L'apparence de vos écrans dans un fichier, sans les données de votre famille."
         }
       },
       "intervalOptions": {
@@ -952,11 +952,6 @@
         "description": "Exporte la mise en page de vos écrans (écrans, modules, paramètres visuels) sans les données personnelles comme le lieu, les ID de calendrier ou les paramètres de l'appareil. Sûr à partager.",
         "exportButton": "Exporter la mise en page",
         "importButton": "Importer la mise en page"
-      },
-      "templates": {
-        "heading": "Modèles",
-        "description": "Démarrez depuis un modèle préconçu. Vos paramètres existants (lieu, calendriers, etc.) sont conservés.",
-        "browseButton": "Parcourir les modèles"
       },
       "fullBackup": {
         "description": "Un seul fichier avec tout : écrans, réglages, tâches, l'historique de la famille et vos plugins. Utilisez-le pour passer à un nouvel appareil.",
@@ -1089,7 +1084,7 @@
           "other": "{count} plugins doivent être réinstallés. Ouvrez Plugins dans l'éditeur pour les remettre."
         }
       },
-      "description": "Sauvegardez tout, restaurez une sauvegarde ou repartez d'un modèle.",
+      "description": "Enregistrez une copie de tout, et remettez-la en place.",
       "restoreConfirm": {
         "title": "Restaurer depuis un fichier ?",
         "message": "Cela remplace tous vos réglages, écrans, tâches et menus par ce que contient le fichier. Tout ce que vous avez modifié depuis la création de ce fichier sera perdu. L'opération est irréversible : enregistrez d'abord une sauvegarde si vous voulez pouvoir revenir à la configuration d'aujourd'hui.",
@@ -1285,6 +1280,195 @@
             "title": "Supprimer cette sauvegarde ?",
             "message": "Enregistrée le {when}. Elle sera effacée de ce hub. Les copies déjà envoyées ailleurs restent où elles sont."
           }
+        }
+      },
+      "overview": {
+        "good": "Tout est sauvegardé",
+        "partial": {
+          "pictures": "Sauvegardé, sans vos photos",
+          "keys": "Sauvegardé, sans vos clés",
+          "plugins": "Sauvegardé, sans certains plugins"
+        },
+        "behind": {
+          "one": "Aucune sauvegarde depuis {count} jour",
+          "other": "Aucune sauvegarde depuis {count} jours"
+        },
+        "behindMissed": "Ce hub était éteint ou occupé au moment prévu.",
+        "waiting": "La première sauvegarde arrive",
+        "waitingHelp": "Elle sera enregistrée à la prochaine heure prévue.",
+        "never": "Rien n’est encore sauvegardé",
+        "neverHelp": "Home Screens peut enregistrer chaque nuit une copie de vos écrans, de votre famille, de vos tâches et de vos photos, et garder les plus récentes. Vous pourrez modifier les détails plus tard.",
+        "off": "Les sauvegardes automatiques sont désactivées",
+        "offHelp": "Les sauvegardes ci-dessous sont conservées, et aucune nouvelle n’est créée.",
+        "turnOn": "Sauvegarder chaque nuit",
+        "saveOneFile": "Enregistrer seulement un fichier maintenant",
+        "days": {
+          "summary": "{good} des {count} derniers jours",
+          "ok": "{day} : sauvegardé",
+          "failed": "{day} : une sauvegarde a été tentée et n’a pas fonctionné",
+          "missed": "{day} : aucune sauvegarde, ce hub était éteint ou occupé",
+          "none": "{day} : aucune sauvegarde prévue",
+          "oneWithout": {
+            "failed": "{day} : n’a pas fonctionné",
+            "missed": "{day}, sauvegarde manquée : ce hub était éteint ou occupé"
+          },
+          "manyWithout": {
+            "one": "{count} jour sans sauvegarde",
+            "other": "{count} jours sans sauvegarde"
+          }
+        },
+        "places": {
+          "one": "Conservé à {count} endroit",
+          "other": "Conservé à {count} endroits"
+        },
+        "placesNone": "Conservé nulle part pour l’instant",
+        "hubName": "Sur ce hub",
+        "hubWhy": "Le plus rapide à récupérer.",
+        "hubKept": {
+          "one": "{count} conservée · enregistrée {when}",
+          "other": "{count} conservées · la plus récente {when}"
+        },
+        "hubNone": "Aucune pour l’instant",
+        "seeThem": "Les voir",
+        "folderWhy": "À l’abri si ce hub tombe en panne.",
+        "inside": {
+          "label": "Dans chaque sauvegarde",
+          "screens": "Écrans et réglages",
+          "family": "Famille et tâches",
+          "lists": "Listes, notes et repas",
+          "pictures": {
+            "used": "Photos que vous utilisez · {size}",
+            "all": "Toutes vos photos · {size}"
+          },
+          "keys": "Clés et comptes connectés"
+        },
+        "restore": {
+          "title": "Récupérer quelque chose",
+          "description": "Choisissez une sauvegarde. Rien ne change tant que vous n’avez pas vu ce qu’elle contient et dit oui."
+        },
+        "markHub": "Sur ce hub",
+        "markFolder": "Dans votre dossier de stockage",
+        "rows": {
+          "scheduleOn": {
+            "one": "{every} à {time} · garde la dernière",
+            "other": "{every} à {time} · garde les {count} dernières"
+          },
+          "file": "Enregistrer un fichier à garder",
+          "fileSummary": "Un seul fichier avec tout, à ranger dans un tiroir ou pour un nouvel appareil",
+          "earlierSummary": "Vos écrans et réglages tels qu’ils étaient avant vos modifications",
+          "updateSummary": {
+            "zero": "Rien de conservé pour l’instant",
+            "one": "{count} instantané d’avant une mise à jour",
+            "other": "{count} instantanés d’avant des mises à jour"
+          },
+          "linkNone": "Pas créé · permet à un autre ordinateur de récupérer la dernière sauvegarde"
+        }
+      },
+      "plus": {
+        "tile": {
+          "name": "Home Screens Plus",
+          "why": "À l'abri s'il arrive quelque chose à la maison.",
+          "notOn": "Pas activé",
+          "turnOn": "Activer",
+          "turnOff": "Désactiver",
+          "sent": "Verrouillée · envoyée {when}",
+          "waiting": "Verrouillée · part avec la prochaine sauvegarde",
+          "room": "{used} sur {limit}",
+          "mark": "Dans Home Screens Plus",
+          "ended": {
+            "one": "Votre abonnement est terminé. {count} sauvegarde est encore conservée.",
+            "other": "Votre abonnement est terminé. {count} sauvegardes sont encore conservées."
+          },
+          "unreachable": "Home Screens Plus est injoignable pour le moment.",
+          "errors": {
+            "unreachable": "La dernière sauvegarde n'a pas pu être envoyée. Home Screens Plus était injoignable. Un nouvel essai sera fait.",
+            "no-room": "Il n'y a plus de place pour une nouvelle sauvegarde. Supprimez-en quelques-unes sur le site web.",
+            "too-big": "La dernière sauvegarde est trop grosse pour Home Screens Plus.",
+            "plus-needed": "La dernière sauvegarde n'a pas été envoyée. Votre abonnement est terminé.",
+            "not-linked": "La dernière sauvegarde n'a pas été envoyée. Ce hub n'est plus relié à votre compte.",
+            "busy": "Home Screens Plus était occupé. Un nouvel essai sera fait pour cette sauvegarde.",
+            "refused": "Home Screens Plus n'a pas accepté la dernière sauvegarde.",
+            "no-password": "La dernière sauvegarde n'a pas été envoyée. Choisissez d'abord un mot de passe de sauvegarde.",
+            "failed": "La dernière sauvegarde n'a pas pu être envoyée. Un nouvel essai sera fait."
+          }
+        },
+        "turnOn": {
+          "step": "Étape {step} sur 2",
+          "title": "Conserver des sauvegardes dans Home Screens Plus",
+          "what": "Après chaque sauvegarde, ce hub la verrouille et en envoie une copie à Home Screens Plus.",
+          "locked": "« Verrouillée » veut dire rendue illisible avec votre mot de passe de sauvegarde avant de quitter votre maison. Personne chez Home Screens n'a ce mot de passe : personne là-bas ne pourra donc jamais voir ce que contiennent vos sauvegardes, ni les ouvrir pour vous si le mot de passe est perdu.",
+          "choosePassword": "Choisissez un mot de passe de sauvegarde. Chaque sauvegarde est rendue illisible avec ce mot de passe avant de quitter votre maison : c'est ce que veut dire « verrouillée ». Personne chez Home Screens n'a ce mot de passe : personne là-bas ne pourra donc jamais voir ce que contiennent vos sauvegardes, ni les ouvrir pour vous si le mot de passe est perdu.",
+          "passwordHint": "Au moins {count} caractères. C'est le même mot de passe qui verrouille les clés dans une sauvegarde.",
+          "follows": "Chaque envoi contient ce que la programmation sauvegarde, avec les photos quand elle les inclut.",
+          "next": "Suivant",
+          "problems": {
+            "notLinked": "Ce hub n'est plus relié à votre compte. Commencez par le relier de nouveau.",
+            "plusNeeded": "Il faut un abonnement Home Screens Plus.",
+            "unreachable": "Home Screens Plus est injoignable, donc rien n'a été activé. Réessayez dans un instant.",
+            "noEditorPassword": "Choisissez d'abord un mot de passe pour l'éditeur dans {place}.",
+            "noPassword": "Choisissez d'abord un mot de passe de sauvegarde.",
+            "failed": "Cela n'a pas fonctionné. Réessayez."
+          }
+        },
+        "code": {
+          "title": "Mettez votre code de récupération en lieu sûr",
+          "why": "Si ce hub tombe en panne et que personne ne se souvient du mot de passe de sauvegarde, ce code ouvre vos sauvegardes à la place.",
+          "print": "Imprimer",
+          "copy": "Copier",
+          "copied": "Copié",
+          "saveFile": "Enregistrer dans un fichier",
+          "keep": "Gardez-le ailleurs que sur ce hub : dans un tiroir, un gestionnaire de mots de passe ou un e-mail envoyé à vous-même.",
+          "warning": "Personne chez Home Screens n'a ce code. Sans le mot de passe ni le code, personne ne peut ouvrir une sauvegarde. Vous pourrez revoir le code plus tard sur cette page, avec le mot de passe qui vous sert à vous connecter.",
+          "tick": "J'ai mis le code de récupération en lieu sûr",
+          "back": "Retour"
+        },
+        "sheet": {
+          "title": "Code de récupération Home Screens",
+          "intro": "Ce code ouvre les sauvegardes de cette famille conservées dans Home Screens Plus. Utilisez-le si votre Home Screens tombe en panne et que personne ne se souvient du mot de passe de sauvegarde.",
+          "madeOn": "Créé le {date}",
+          "how": "Pour tout récupérer sur un nouveau Home Screens : installez-le, reliez-le à votre compte dans les Paramètres, puis ouvrez Sauvegardes et données et choisissez « Récupérer une sauvegarde depuis Home Screens Plus ».",
+          "keepSafe": "Gardez cette feuille en lieu sûr. Toute personne ayant ce code et votre compte peut ouvrir vos sauvegardes. Home Screens n'en a pas de copie."
+        },
+        "turnOff": {
+          "title": "Ne plus envoyer de sauvegardes ?",
+          "message": {
+            "one": "Ce hub n'enverra plus de sauvegardes à Home Screens Plus. {count} sauvegarde déjà conservée reste où elle est. Vous pouvez la télécharger ou la supprimer sur le site web, et votre code de récupération l'ouvre toujours.",
+            "other": "Ce hub n'enverra plus de sauvegardes à Home Screens Plus. Les {count} sauvegardes déjà conservées restent où elles sont. Vous pouvez les télécharger ou les supprimer sur le site web, et votre code de récupération les ouvre toujours."
+          },
+          "confirm": "Désactiver"
+        },
+        "get": {
+          "button": "Récupérer une sauvegarde depuis Home Screens Plus",
+          "title": "Sauvegardes dans Home Screens Plus",
+          "row": "{size} · depuis {hub}",
+          "rowPictures": "{size} · avec les photos · depuis {hub}",
+          "empty": "Aucune sauvegarde n'est encore conservée dans Home Screens Plus."
+        },
+        "locked": {
+          "title": "Cette sauvegarde est verrouillée",
+          "passwordHelp": "Saisissez le mot de passe de sauvegarde avec lequel elle a été verrouillée.",
+          "passwordLabel": "Mot de passe de sauvegarde",
+          "passwordWrong": "Ce mot de passe n'ouvre pas cette sauvegarde. Elle a peut-être été verrouillée avec un ancien mot de passe.",
+          "useCode": "Utiliser plutôt le code de récupération",
+          "codeHelp": "Saisissez le code de récupération de votre feuille imprimée. Majuscules ou minuscules, les deux fonctionnent.",
+          "codeLabel": "Code de récupération",
+          "codeWrong": "Ce code n'ouvre pas cette sauvegarde.",
+          "usePassword": "Utiliser plutôt le mot de passe de sauvegarde",
+          "open": "Ouvrir"
+        },
+        "fetching": {
+          "title": "Récupération de votre sauvegarde",
+          "working": "Récupération et déverrouillage…",
+          "safe": "Rien ne change sur ce hub tant que la sauvegarde entière n'est pas arrivée et vérifiée."
+        },
+        "seeCode": {
+          "button": "Code de récupération",
+          "title": "Votre code de récupération",
+          "ask": "Saisissez le mot de passe avec lequel vous vous connectez à Home Screens. Il protège le code de quiconque s'approche de cet écran.",
+          "passwordLabel": "Mot de passe Home Screens",
+          "show": "Afficher le code",
+          "done": "Terminé",
+          "failed": "Le code n'a pas pu être affiché. Réessayez."
         }
       }
     },
@@ -2745,9 +2929,9 @@
       "forgotPasswordHintDocker": "Mot de passe oublié ? Sur l'ordinateur qui fait tourner Docker, dans le dossier où se trouve votre fichier compose, lancez cette commande : {command}"
     },
     "remoteAccessPage": {
-      "description": "Ouvrez l’éditeur et la télécommande familiale quand vous n’êtes pas à la maison.",
+      "description": "Ouvrez Home Screens de n’importe où, et gardez une copie verrouillée de vos sauvegardes hors de la maison.",
       "loadFailed": "Impossible de vérifier l’accès à distance. Rechargez la page pour réessayer.",
-      "needsAttention": "L’accès à distance mérite un coup d’œil",
+      "needsAttention": "Home Screens Plus mérite un coup d’œil",
       "homeOnly": "La liaison ne peut être lancée qu’à la maison, sur votre propre Wi-Fi.",
       "actions": {
         "openSecurity": "Ouvrir Sécurité",
@@ -2788,7 +2972,7 @@
         },
         "cannotRun": {
           "title": "L’accès à distance ne peut pas fonctionner sur cet ordinateur",
-          "body": "L’assistant d’accès à distance n’existe pas pour l’ordinateur sur lequel Home Screens fonctionne. Il n’y a donc rien à mettre en place ici."
+          "body": "L’assistant d’accès à distance n’existe pas pour l’ordinateur sur lequel Home Screens fonctionne. Le stockage des sauvegardes fonctionne ici quand même. Pour utiliser aussi l’accès à distance ici, la personne qui a installé Home Screens peut installer cloudflared et démarrer Home Screens avec HS_REMOTE_HELPER_PATH indiquant son emplacement."
         },
         "settingUp": {
           "title": "Mise en place de l’accès à distance…",
@@ -2923,11 +3107,10 @@
         }
       },
       "intro": {
-        "title": "Utilisez Home Screens hors de la maison",
-        "body": "L’accès à distance donne à votre famille sa propre adresse web, qui ouvre l’éditeur et la télécommande familiale de n’importe où. Home Screens reste à la maison, tout comme ce que votre famille y garde.",
-        "get": "Obtenir l’accès à distance",
+        "title": "Un abonnement, deux choses que Home Screens ne peut pas faire seul à la maison",
+        "get": "Obtenir Home Screens Plus",
         "haveAccount": "J’ai déjà un compte",
-        "paidNote": "L’accès à distance est une option payante. Votre compte, le prix et le paiement se trouvent sur le site web de Home Screens, qui s’ouvre dans un nouvel onglet. Home Screens, à la maison, ne voit jamais de carte bancaire.",
+        "paidNote": "Home Screens Plus est une option payante. Votre compte, le prix et le paiement se trouvent sur le site web de Home Screens, qui s’ouvre dans un nouvel onglet. Le Home Screens de la maison ne voit jamais de carte bancaire, et tout fonctionne de la même façon à la maison sans cette option.",
         "worksHeading": "Fonctionne de l’extérieur",
         "works": {
           "editor": "L’éditeur et les Paramètres",
@@ -2946,7 +3129,13 @@
           "slowDetail": "Par exemple restaurer une grosse sauvegarde"
         },
         "howLabel": "Comment ça marche.",
-        "howBody": "Home Screens garde une seule ligne ouverte vers le service d’accès à distance, rien n’est donc ouvert sur votre box. Ce que vous faites de l’extérieur passe par Cloudflare, l’entreprise qui l’achemine, avant d’arriver chez vous."
+        "howBody": "Home Screens garde une seule ligne ouverte vers le service d’accès à distance, rien n’est donc ouvert sur votre box. Ce que vous faites de l’extérieur passe par Cloudflare, l’entreprise qui l’achemine, avant d’arriver chez vous.",
+        "gives": {
+          "remoteTitle": "Accès à distance",
+          "remoteBody": "Ouvrez l’éditeur et la télécommande familiale quand vous n’êtes pas à la maison.",
+          "backupsTitle": "Stockage des sauvegardes",
+          "backupsBody": "Une copie verrouillée de chaque sauvegarde, conservée hors de la maison."
+        }
       },
       "code": {
         "title": "Votre code à usage unique",
@@ -2985,21 +3174,24 @@
       },
       "remove": {
         "title": "Arrêter et retirer",
-        "body": "Retire l’accès à distance de ce Home Screens.",
+        "body": "Retire Home Screens Plus de ce Home Screens.",
         "button": "Arrêter et retirer…",
         "removing": "Retrait…",
-        "confirmTitle": "Retirer l’accès à distance de ce Home Screens ?",
+        "confirmTitle": "Retirer Home Screens Plus de ce Home Screens ?",
         "confirmBody": "Rien ne change à la maison, et rien de ce que votre famille garde dans Home Screens n’est touché.",
         "does": {
           "fetched": "Cela ferme votre adresse, retire l’assistant d’accès à distance et détache ce Home Screens de votre compte.",
-          "provided": "Cela ferme votre adresse, arrête l’assistant d’accès à distance et détache ce Home Screens de votre compte."
+          "provided": "Cela ferme votre adresse, arrête l’assistant d’accès à distance et détache ce Home Screens de votre compte.",
+          "none": "Cela détache ce Home Screens de votre compte."
         },
         "keeps": "Votre compte, votre abonnement et votre adresse ne sont pas touchés : vous pouvez donc refaire la liaison ici ou sur un nouveau Home Screens.",
         "confirmDoes": {
           "fetched": "Votre adresse se ferme tout de suite, l’assistant d’accès à distance est retiré et ce Home Screens est détaché de votre compte.",
-          "provided": "Votre adresse se ferme tout de suite, l’assistant d’accès à distance est arrêté et ce Home Screens est détaché de votre compte."
+          "provided": "Votre adresse se ferme tout de suite, l’assistant d’accès à distance est arrêté et ce Home Screens est détaché de votre compte.",
+          "none": "Ce Home Screens est détaché de votre compte."
         },
-        "confirmSubscription": "Votre abonnement n’est pas résilié. Pour arrêter de payer, allez dans votre compte sur le site web."
+        "confirmSubscription": "Votre abonnement n’est pas résilié. Pour arrêter de payer, allez dans votre compte sur le site web.",
+        "backups": "Les sauvegardes ne sont plus envoyées hors de la maison. Celles déjà conservées restent sur votre compte."
       },
       "steps": {
         "title": "Mise en place",
@@ -3040,10 +3232,6 @@
         "connecting": "Connexion en cours…",
         "lastOpenedLabel": "Dernière ouverture depuis l’extérieur",
         "notOpenedYet": "Aucune depuis le dernier démarrage de Home Screens",
-        "subscriptionLabel": "Abonnement",
-        "subscriptionActive": "Actif",
-        "manage": "Gérer sur le site web",
-        "subscriptionUnknown": "Vérification impossible pour le moment",
         "signInPaused": "Connexion depuis l’extérieur en pause jusqu’à {time}"
       },
       "away": {
@@ -3057,6 +3245,26 @@
         "on": "Désactivez-le pour fermer votre adresse un moment, quand personne n’en a besoin ou le temps de vérifier quelque chose. Votre adresse est conservée et rien ne change à la maison.",
         "off": "{address} s’ouvre de nouveau quelques secondes après l’activation. Un téléphone qui l’a essayée pendant qu’elle était fermée peut avoir besoin d’une minute ou deux de plus. Désactiver l’accès à distance n’arrête pas votre abonnement.",
         "blocked": "Ce réglage fonctionnera de nouveau une fois le problème ci-dessus réglé."
+      },
+      "plan": {
+        "active": "Votre abonnement est actif",
+        "manage": "Gérer sur le site web"
+      },
+      "storage": {
+        "title": "Stockage des sauvegardes",
+        "on": "Activé",
+        "off": "Désactivé",
+        "onBody": "Une copie verrouillée de chaque sauvegarde, conservée hors de la maison. Seule votre famille peut l’ouvrir.",
+        "offBody": "Une copie verrouillée de chaque sauvegarde, conservée hors de la maison, pour qu’une carte mémoire abîmée ou un Home Screens perdu ne vous coûte jamais vos écrans, vos tâches et vos photos. C’est inclus dans votre abonnement.",
+        "lastSent": "Dernier envoi",
+        "notYet": "Pas encore. Elle partira avec la prochaine sauvegarde.",
+        "space": "Espace",
+        "spaceValue": {
+          "one": "{used} sur {limit} utilisés · {count} sauvegarde",
+          "other": "{used} sur {limit} utilisés · {count} sauvegardes"
+        },
+        "open": "Ouvrir {place}",
+        "needsSchedule": "Le stockage des sauvegardes envoie vos sauvegardes automatiques. Activez-les d’abord dans {place}."
       }
     },
     "shared": {

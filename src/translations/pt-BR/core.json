@@ -150,7 +150,10 @@
     "backup": {
       "notABackup": "Esse arquivo não é um backup do Home Screens.",
       "noRoom": "Não há espaço suficiente no Home Screens para este backup.",
-      "noRoomForPictures": "Não há espaço suficiente no Home Screens para as fotos e os vídeos deste backup."
+      "noRoomForPictures": "Não há espaço suficiente no Home Screens para as fotos e os vídeos deste backup.",
+      "damaged": "Não foi possível abrir este backup. Parte do arquivo está danificada ou faltando. Nada foi alterado.",
+      "stagedGone": "Esse backup não está mais esperando. Escolha o arquivo de novo.",
+      "wrongSecret": "Essa senha ou esse código de recuperação não abre este backup."
     },
     "storage": {
       "cannotWrite": "O Home Screens não consegue salvar nada agora porque não pode gravar na pasta de dados dele.",
@@ -164,6 +167,11 @@
     },
     "hiddenEvents": {
       "tooMany": "Vocês têm {max} eventos ocultos. Mostrem alguns de novo primeiro."
+    },
+    "awayBackup": {
+      "notFound": "Esse backup não está mais guardado.",
+      "unreachable": "Não foi possível acessar o Home Screens Plus. Tente de novo em instantes.",
+      "notLinked": "O Home Screens não está vinculado à sua conta. Vincule de novo primeiro."
     }
   },
   "today": "Hoje",
@@ -911,7 +919,7 @@
     "meals": "Refeições",
     "network": "Rede",
     "security": "Segurança",
-    "remoteAccess": "Acesso remoto",
+    "remoteAccess": "Home Screens Plus",
     "stats": "Status",
     "system": "Sistema e atualizações",
     "displays": "Displays",

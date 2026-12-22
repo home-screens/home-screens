@@ -17,7 +17,7 @@
  */
 
 import { ZipArchive } from 'archiver';
-import { createWriteStream, promises as fs } from 'fs';
+import { createReadStream, createWriteStream, promises as fs } from 'fs';
 import { randomUUID } from 'crypto';
 import path from 'path';
 import { Readable, Transform } from 'stream';
@@ -26,6 +26,8 @@ import yauzl from 'yauzl';
 import { BUNDLE_ENTRY, PICTURES_PREFIX, pictureEntryPath } from './backup-pictures';
 import { safeLibraryPath } from './library-files';
 import { logger } from './logger';
+import { BadPassphraseError } from './backup-crypto';
+import { createOpenStream, isSealedBackup, type OpenSecret } from './backup-seal';
 import { isUuid } from './uuid';
 
 const log = logger('backup');
@@ -126,6 +128,15 @@ export async function keepStagedArchive(file: string): Promise<void> {
  */
 export async function stageRestoreArchive(body: ReadableStream<Uint8Array> | null, maxBytes: number): Promise<string> {
   if (!body) throw new Error('empty body');
+  return stageRestoreStream([Readable.fromWeb(body as import('stream/web').ReadableStream)], maxBytes);
+}
+
+/**
+ * The same for bytes that come from somewhere other than a request: `steps`
+ * is the source and whatever it passes through on the way (the unlocking of
+ * a locked backup). `maxBytes` caps what lands on disk.
+ */
+export async function stageRestoreStream(steps: [Readable, ...Transform[]], maxBytes: number): Promise<string> {
   await fs.mkdir(stagingRoot(), { recursive: true });
   const id = randomUUID();
   const final = stagedArchivePath(id)!;
@@ -139,7 +150,7 @@ export async function stageRestoreArchive(body: ReadableStream<Uint8Array> | nul
     },
   });
   try {
-    await pipeline(Readable.fromWeb(body as import('stream/web').ReadableStream), cap, createWriteStream(part, { mode: 0o600 }));
+    await pipeline([...steps, cap, createWriteStream(part, { mode: 0o600 })]);
     await fs.rename(part, final);
   } catch (err) {
     await fs.rm(part, { force: true }).catch(() => {});
@@ -147,6 +158,35 @@ export async function stageRestoreArchive(body: ReadableStream<Uint8Array> | nul
   }
   sweepWhenStale();
   return id;
+}
+
+/** Whether a staged file is a locked backup (`backup-seal.ts`), which has to be opened before it can be read. */
+export async function stagedArchiveIsLocked(file: string): Promise<boolean> {
+  const handle = await fs.open(file, 'r');
+  try {
+    const start = Buffer.alloc(16);
+    const { bytesRead } = await handle.read(start, 0, start.length, 0);
+    return isSealedBackup(start.subarray(0, bytesRead));
+  } finally {
+    await handle.close();
+  }
+}
+
+/**
+ * Open a staged locked backup with a password or a recovery code, into a
+ * new staged archive, and answer its id. The locked file goes once it has
+ * been opened; a wrong secret leaves it for another try and starts its
+ * quarter of an hour again.
+ */
+export async function openStagedLockedArchive(file: string, secret: OpenSecret, maxBytes: number): Promise<string> {
+  try {
+    const id = await stageRestoreStream([createReadStream(file), createOpenStream(secret)], maxBytes);
+    await fs.rm(file, { force: true }).catch(() => {});
+    return id;
+  } catch (err) {
+    if (err instanceof BadPassphraseError) await keepStagedArchive(file);
+    throw err;
+  }
 }
 
 export class ArchiveTooLargeError extends Error {

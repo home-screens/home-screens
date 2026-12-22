@@ -1,3 +1,4 @@
+import { openBackupRows } from '../helpers/editor';
 import { readFile } from 'node:fs/promises';
 import { test, expect } from '../fixtures';
 import { putConfig } from '../helpers/api';
@@ -41,6 +42,7 @@ test('the opt-in is disabled until an editor password is set', async ({ page, re
     screens: [makeScreen('s-alpha', 'Alpha', [textModule('ALPHA CONTENT')])],
   }));
   await page.goto(DATA_PAGE);
+  await openBackupRows(page);
 
   const checkbox = page.getByRole('checkbox', { name: /Include my keys and connected accounts/i });
   await expect(checkbox).toBeDisabled();
@@ -81,6 +83,8 @@ test.describe('with an editor password set', () => {
     expect(secret.ok()).toBeTruthy();
 
     await page.goto(DATA_PAGE);
+
+    await openBackupRows(page);
   });
 
   test('a plain backup carries no keys unless the box is ticked', async ({ page }) => {

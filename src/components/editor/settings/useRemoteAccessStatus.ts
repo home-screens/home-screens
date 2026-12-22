@@ -134,6 +134,13 @@ export function useRemoteAccessAttention(): boolean {
   return offered && status !== null && remoteAccessView(status).needsAttention;
 }
 
+/** Whether the sidebar's row carries the quiet green dot: linked, and the service says the subscription is running. */
+export function usePlusActive(): boolean {
+  const offered = useEditorStore((s) => s.remoteAccessOffered);
+  const linked = useRemoteAccessStore((s) => s.status?.linked ?? null);
+  return offered && linked !== null && linked.reachable && linked.step !== 'subscribe';
+}
+
 /** Reads the status again after something elsewhere in Settings may have changed it. */
 export function refreshRemoteAccessStatus(): void {
   if (useEditorStore.getState().remoteAccessOffered) void refresh();

@@ -4,6 +4,8 @@
  */
 import type { AutoBackupErrorCode, KeysLeftOutReason, OffsiteErrorCode } from './auto-backup-state';
 import type { DestinationSummary } from './storage-destination';
+import type { BackupDayMark } from './auto-backup-nights';
+import type { AwayErrorCode } from './remote-backup-upload';
 
 export type { AutoBackupErrorCode, KeysLeftOutReason, OffsiteErrorCode } from './auto-backup-state';
 export type { DestinationSummary } from './storage-destination';
@@ -17,6 +19,10 @@ export interface AutoBackupCopyInfo {
   withPictures: boolean;
   /** Saved just before a person, a group or a list was removed. */
   beforeRemoval: boolean;
+  /** This copy was sent to the storage folder and has not been removed there since. */
+  inFolder: boolean;
+  /** This copy is also kept away from home with Home Screens Plus. */
+  away: boolean;
 }
 
 export interface AutoBackupStatus {
@@ -33,6 +39,15 @@ export interface AutoBackupStatus {
     /** A copy is waiting to be sent again. */
     pending: boolean;
   };
+  /** Home Screens Plus: whether each backup is also kept away from home, and how the last send went. */
+  away: {
+    on: boolean;
+    lastAttemptAt: string | null;
+    lastOkAt: string | null;
+    lastError: AwayErrorCode | null;
+    /** A copy is waiting to be sent again. */
+    pending: boolean;
+  };
   lastPulledAt: string | null;
   /** When the next backup (or the next try after a failure) is, on the household's clock. Null when off or nothing is scheduled in this process. */
   nextRun: { date: string; time: string } | null;
@@ -46,6 +61,10 @@ export interface AutoBackupStatus {
   editorPasswordSet: boolean;
   /** A backup is being saved right now. */
   running: boolean;
+  /** The last fourteen days on the household's clock, oldest first, today last. */
+  days: BackupDayMark[];
+  /** Days in a row, up to today, with no backup saved. 0 when the newest day is fine. */
+  daysWithout: number;
 }
 
 /** What a copy holds, for the restore prompts. Same fields `POST /api/backup/upload` answers. */

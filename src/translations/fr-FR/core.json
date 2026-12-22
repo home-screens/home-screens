@@ -150,7 +150,10 @@
     "backup": {
       "notABackup": "Ce fichier n'est pas une sauvegarde Home Screens.",
       "noRoom": "Il n'y a pas assez de place sur Home Screens pour cette sauvegarde.",
-      "noRoomForPictures": "Il n'y a pas assez de place sur Home Screens pour les images de cette sauvegarde."
+      "noRoomForPictures": "Il n'y a pas assez de place sur Home Screens pour les images de cette sauvegarde.",
+      "damaged": "Cette sauvegarde n'a pas pu être ouverte. Une partie du fichier est abîmée ou manquante. Rien n'a été modifié.",
+      "stagedGone": "Cette sauvegarde n'est plus en attente. Choisissez de nouveau le fichier.",
+      "wrongSecret": "Ce mot de passe ou ce code de récupération n'ouvre pas cette sauvegarde."
     },
     "storage": {
       "cannotWrite": "Home Screens ne peut rien enregistrer pour l'instant, car il n'a pas le droit d'écrire dans son dossier de données.",
@@ -164,6 +167,11 @@
     },
     "hiddenEvents": {
       "tooMany": "Vous avez {max} événements masqués. Affichez-en d'abord quelques-uns à nouveau."
+    },
+    "awayBackup": {
+      "notFound": "Cette sauvegarde n'est plus conservée.",
+      "unreachable": "Home Screens Plus est injoignable. Réessayez dans un instant.",
+      "notLinked": "Home Screens n'est pas relié à votre compte. Commencez par le relier de nouveau."
     }
   },
   "today": "Aujourd'hui",
@@ -909,7 +917,7 @@
     "meals": "Repas",
     "network": "Réseau",
     "security": "Sécurité",
-    "remoteAccess": "Accès à distance",
+    "remoteAccess": "Home Screens Plus",
     "stats": "État",
     "system": "Système et mises à jour",
     "displays": "Affichages",

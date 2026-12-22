@@ -1,5 +1,4 @@
 import type { HTMLAttributes, ReactNode } from 'react';
-import StatusPill from '@/components/ui/StatusPill';
 
 /**
  * One part of a long settings page, drawn as its own panel: a title, a line
@@ -94,9 +93,4 @@ export function SettingsSubHeading({ children, className, ...rest }: HTMLAttribu
       {children}
     </h4>
   );
-}
-
-/** "On" or "Off" beside a panel title, for a part that can be switched off. */
-export function SettingsPanelState({ on, onLabel, offLabel }: { on: boolean; onLabel: string; offLabel: string }) {
-  return <StatusPill tone={on ? 'success' : 'neutral'}>{on ? onLabel : offLabel}</StatusPill>;
 }

@@ -33,6 +33,22 @@ export async function openCalendarFold(page: Page, name: string): Promise<void> 
   await page.locator('[data-calendar-fold]').getByRole('button', { name: new RegExp(`^${name}`, 'i') }).click();
 }
 
+/**
+ * Open every folded part at the bottom of Settings > Backups & data (Schedule,
+ * Save a file to keep, Earlier saves, Undo an update, Private download link,
+ * Share layout), so a test can reach the controls inside them.
+ */
+export async function openBackupRows(page: Page): Promise<void> {
+  const rows = page.locator('[data-testid^="backup-row-"]');
+  await rows.first().waitFor();
+  // The link's row appears once the hub has answered how the backups are doing.
+  await page.getByTestId('backup-row-link').waitFor();
+  for (const row of await rows.all()) {
+    const fold = row.getByRole('button').first();
+    if ((await fold.getAttribute('aria-expanded')) !== 'true') await fold.click();
+  }
+}
+
 /** Run `action`, then wait for the debounced autosave PUT (/api/config) to land. */
 export async function autosaved(page: Page, action: () => Promise<void>): Promise<void> {
   const saved = page.waitForResponse(

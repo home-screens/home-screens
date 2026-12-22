@@ -1,7 +1,8 @@
 /**
  * One automatic backup: build the bundle, write it to `data/auto-backups/`,
  * keep the newest `keep`, then send it to the storage folder (a WebDAV folder
- * or a network share) when one is set up. Called by the scheduler and by
+ * or a network share) when one is set up, and locked to Home Screens Plus
+ * when that is switched on. Called by the scheduler and by
  * "Back up now".
  *
  * A backup without the keys beats no backup, and so does one without the
@@ -38,6 +39,8 @@ import {
   resolveAutoBackupSettings,
 } from './auto-backup-policy';
 import { wallClockMinutes } from './timezone';
+import { wallDateKey } from './auto-update-policy';
+import { recordBackupDay } from './auto-backup-nights';
 import { SAVED_NOTES_INDEX_PATH } from './saved-notes-data';
 import {
   PARTIAL_SUFFIX,
@@ -48,6 +51,7 @@ import {
   removeAutoBackup,
 } from './auto-backup-files';
 import { removeFromDestination, sendToDestination } from './offsite-send';
+import { sendCopyAway } from './away-backup';
 
 const log = logger('auto-backup');
 
@@ -321,6 +325,7 @@ async function runLocked(reason: RunReason, now: Date): Promise<RunOutcome> {
       lastAttemptAt: at,
       lastError: { code, detail: errorDetail(err) },
       failedTries: countFailedTry(current.failedTries, wallClockMinutes(now, timezone)),
+      days: recordBackupDay(current.days, wallDateKey(wallClockMinutes(now, timezone)), { ok: false, error: code }),
     }));
     return { ran: true, ok: false, state };
   }
@@ -351,8 +356,13 @@ async function runLocked(reason: RunReason, now: Date): Promise<RunOutcome> {
     picturesLeftOut: written.picturesLeftOut,
     pluginsLeftOut: written.pluginsLeftOut.length > 0 ? written.pluginsLeftOut : null,
     offsite: offsite ? offsiteIfCurrent(current, offsite) : current.offsite,
+    days: recordBackupDay(current.days, wallDateKey(wallClockMinutes(now, timezone)), { ok: true }),
   }));
-  return { ran: true, ok: true, state };
+  if (!(await readAutoBackupSecrets()).sendAway) return { ran: true, ok: true, state };
+  // Last, and after the record is written: a backup with pictures can take
+  // a long while to leave, and the copy on the hub is already safe.
+  const away = await sendCopyAway(written.name, settings.keep, state.away, at);
+  return { ran: true, ok: true, state: await updateAutoBackupState((current) => ({ ...current, away })) };
 }
 
 /** What a removal that saves a copy first takes away; `notes` is saved notes cleared out. */
@@ -464,6 +474,34 @@ async function ensureCopyBeforeRemoval(what: RemovalKind, now: Date, waitMs: num
   }
 }
 
+const dueAgain = (lastAttemptAt: string | null, now: Date) =>
+  !lastAttemptAt || now.getTime() - Date.parse(lastAttemptAt) >= OFFSITE_RETRY_MINUTES * 60_000;
+
+async function retryOffsite(state: AutoBackupState, newest: string | undefined, keep: number, now: Date): Promise<void> {
+  const { pendingFile, lastAttemptAt } = state.offsite;
+  if (!pendingFile || !dueAgain(lastAttemptAt, now)) return;
+  const { destination } = await readAutoBackupSecrets();
+  if (!destination || !newest) {
+    await updateAutoBackupState((current) => ({
+      ...current,
+      offsite: offsiteIfCurrent(current, { ...state.offsite, pendingFile: null }),
+    }));
+    return;
+  }
+  const offsite = await sendOffsite(destination, newest, keep, state.offsite, now.toISOString());
+  await updateAutoBackupState((current) => ({ ...current, offsite: offsiteIfCurrent(current, offsite) }));
+}
+
+/** The same for Home Screens Plus. Switched off since, the copy still to send is forgotten. */
+async function retryAway(state: AutoBackupState, newest: string | undefined, keep: number, now: Date): Promise<void> {
+  const { pendingFile, lastAttemptAt } = state.away;
+  if (!pendingFile || !dueAgain(lastAttemptAt, now)) return;
+  const away = (await readAutoBackupSecrets()).sendAway && newest
+    ? await sendCopyAway(newest, keep, state.away, now.toISOString())
+    : { ...state.away, pendingFile: null };
+  await updateAutoBackupState((current) => ({ ...current, away }));
+}
+
 /** A failed upload waits this long before the scheduler sends it again. */
 const OFFSITE_RETRY_MINUTES = 60;
 
@@ -482,22 +520,11 @@ export async function retryPendingUpload(now: Date = new Date()): Promise<void> 
   lock.running = true;
   try {
     const state = await readAutoBackupState();
-    const { pendingFile, lastAttemptAt } = state.offsite;
-    if (!pendingFile) return;
-    if (lastAttemptAt && now.getTime() - Date.parse(lastAttemptAt) < OFFSITE_RETRY_MINUTES * 60_000) return;
-    const { destination } = await readAutoBackupSecrets();
+    if (!state.offsite.pendingFile && !state.away.pendingFile) return;
     const newest = (await listAutoBackups()).find((copy) => !copy.beforeRemoval);
-    if (!destination || !newest) {
-      await updateAutoBackupState((current) => ({
-        ...current,
-        offsite: offsiteIfCurrent(current, { ...state.offsite, pendingFile: null }),
-      }));
-      return;
-    }
-    const config = await readConfig();
-    const { keep } = resolveAutoBackupSettings(config.settings?.autoBackup);
-    const offsite = await sendOffsite(destination, newest.name, keep, state.offsite, now.toISOString());
-    await updateAutoBackupState((current) => ({ ...current, offsite: offsiteIfCurrent(current, offsite) }));
+    const settings = resolveAutoBackupSettings((await readConfig()).settings?.autoBackup);
+    await retryOffsite(state, newest?.name, settings.keep, now);
+    await retryAway(state, newest?.name, settings.keep, now);
   } finally {
     lock.running = false;
   }

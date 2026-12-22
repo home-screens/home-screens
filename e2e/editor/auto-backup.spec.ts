@@ -1,3 +1,4 @@
+import { openBackupRows } from '../helpers/editor';
 import http from 'node:http';
 import type { AddressInfo } from 'node:net';
 import type { APIRequestContext } from '@playwright/test';
@@ -65,9 +66,12 @@ test.describe('Defaults › Backups & data › Automatic backups', () => {
   test('switching it on shows the schedule, and the old snapshots heading is renamed', async ({ page, request }) => {
     await putConfig(request, configWith('Kitchen', { enabled: false }));
     await page.goto(DATA_PAGE);
-    const block = page.getByTestId('auto-backup');
+    await openBackupRows(page);
+    const block = page.getByTestId('backup-row-schedule');
+    await expect(page.getByTestId('backup-headline')).toContainText('Nothing is backed up yet');
     await expect(block.getByText('How often')).toHaveCount(0);
     await block.getByRole('switch', { name: 'Back up by itself' }).click();
+    await expect(page.getByTestId('backup-headline')).toHaveAttribute('data-kind', 'waiting');
     await expect(block.getByText('How often')).toBeVisible();
     await expect(block.getByText('Keep the last')).toBeVisible();
     await expect(page.getByRole('heading', { name: 'Undo an update' })).toBeVisible();
@@ -77,9 +81,26 @@ test.describe('Defaults › Backups & data › Automatic backups', () => {
     await expect.poll(async () => (await (await request.get('/api/config')).json()).settings.autoBackup?.every).toBe('week');
   });
 
+  test('the big button turns nightly backups on, and a search result opens the folded part its field is in', async ({ page, request }) => {
+    await putConfig(request, configWith('Kitchen', { enabled: false }));
+    await page.goto(DATA_PAGE);
+    await page.getByTestId('backup-turn-on').click();
+    await expect(page.getByTestId('backup-headline')).toHaveAttribute('data-kind', 'waiting');
+    await expect(page.getByTestId('backup-place-hub')).toContainText('None yet');
+    await expect.poll(async () => (await (await request.get('/api/config')).json()).settings.autoBackup?.enabled).toBe(true);
+
+    const fold = (row: string) => page.getByTestId(`backup-row-${row}`).getByRole('button').first();
+    await expect(fold('file')).toHaveAttribute('aria-expanded', 'false');
+    await page.goto(`${DATA_PAGE}&highlight=data.backupReminderEnabled`);
+    await expect(fold('file')).toHaveAttribute('aria-expanded', 'true');
+    await expect(fold('schedule')).toHaveAttribute('aria-expanded', 'false');
+    await expect(page.getByRole('switch', { name: /Remind me/ })).toBeVisible();
+  });
+
   test('back up now, then download, restore and remove the copy from the list', async ({ page, request }) => {
     await putConfig(request, configWith('Kitchen'));
     await page.goto(DATA_PAGE);
+    await openBackupRows(page);
     const block = page.getByTestId('auto-backup');
     await expect(block.getByText('No backups yet.')).toBeVisible();
 
@@ -87,6 +108,8 @@ test.describe('Defaults › Backups & data › Automatic backups', () => {
     const copy = block.getByTestId('auto-backup-copy');
     await expect(copy).toHaveCount(1);
     await expect(block.getByTestId('auto-backup-status')).toContainText('Last backup:');
+    await expect(page.getByTestId('backup-headline')).toHaveAttribute('data-kind', 'good');
+    await expect(block.getByTestId('backup-days').locator('li[data-state="ok"]')).toHaveCount(1);
     // Nothing has left the hub yet, so the block says so (and so would the reminder).
     await expect(block.getByText('These backups are only on this hub.', { exact: false })).toBeVisible();
 
@@ -116,6 +139,7 @@ test.describe('Defaults › Backups & data › Automatic backups', () => {
     try {
       await putConfig(request, configWith('Kitchen'));
       await page.goto(DATA_PAGE);
+      await openBackupRows(page);
       const folder = page.getByTestId('auto-backup-folder');
       await folder.getByRole('button', { name: 'Set up' }).click();
       await folder.getByRole('radio', { name: 'WebDAV' }).check();
@@ -155,6 +179,7 @@ test.describe('Defaults › Backups & data › Automatic backups', () => {
   test('a plain http address outside the home warns that the password could be read', async ({ page, request }) => {
     await putConfig(request, configWith('Kitchen'));
     await page.goto(DATA_PAGE);
+    await openBackupRows(page);
     const folder = page.getByTestId('auto-backup-folder');
     await folder.getByRole('button', { name: 'Set up' }).click();
     await folder.getByRole('radio', { name: 'WebDAV' }).check();
@@ -167,6 +192,7 @@ test.describe('Defaults › Backups & data › Automatic backups', () => {
   test('a new storage folder starts on Network share, and pasting an address picks its kind', async ({ page, request }) => {
     await putConfig(request, configWith('Kitchen'));
     await page.goto(DATA_PAGE);
+    await openBackupRows(page);
     const folder = page.getByTestId('auto-backup-folder');
     await expect(folder).toContainText('a shared folder on a NAS or a computer');
     await folder.getByRole('button', { name: 'Set up' }).click();
@@ -182,6 +208,7 @@ test.describe('Defaults › Backups & data › Automatic backups', () => {
   test('a share outside the home is warned about, and an address without a share is explained', async ({ page, request }) => {
     await putConfig(request, configWith('Kitchen'));
     await page.goto(DATA_PAGE);
+    await openBackupRows(page);
     const folder = page.getByTestId('auto-backup-folder');
     await folder.getByRole('button', { name: 'Set up' }).click();
     await folder.getByLabel('Share address').fill('\\\\files.example.com\\Backups');
@@ -197,6 +224,7 @@ test.describe('Defaults › Backups & data › Automatic backups', () => {
   test('checking a share nobody answers on says it cannot be reached', async ({ page, request }) => {
     await putConfig(request, configWith('Kitchen'));
     await page.goto(DATA_PAGE);
+    await openBackupRows(page);
     const folder = page.getByTestId('auto-backup-folder');
     await folder.getByRole('button', { name: 'Set up' }).click();
     await folder.getByLabel('Share address').fill('smb://127.0.0.1:1/Backups');
@@ -212,6 +240,7 @@ test.describe('Defaults › Backups & data › Automatic backups', () => {
   test('a saved share says where backups go, and moving it to another server asks for that password', async ({ page, request }) => {
     await putConfig(request, configWith('Kitchen'));
     await page.goto(DATA_PAGE);
+    await openBackupRows(page);
     const folder = page.getByTestId('auto-backup-folder');
     await folder.getByRole('button', { name: 'Set up' }).click();
     await folder.getByLabel('Share address').fill('smb://nas.local/Backups/home-screens');
@@ -236,6 +265,7 @@ test.describe('Defaults › Backups & data › Automatic backups', () => {
   test('an answer that arrives after the form changed is not shown, in the form or on the closed card', async ({ page, request }) => {
     await putConfig(request, configWith('Kitchen'));
     await page.goto(DATA_PAGE);
+    await openBackupRows(page);
     let release: () => void = () => {};
     const held = new Promise<void>((resolve) => { release = resolve; });
     await page.route('**/api/backup/auto/test', async (route) => {
@@ -274,6 +304,7 @@ test.describe('Defaults › Backups & data › Automatic backups', () => {
     await putConfig(request, configWith('Kitchen'));
     await request.post('/api/backup/auto');
     await page.goto(DATA_PAGE);
+    await openBackupRows(page);
     const card = page.getByTestId('auto-backup-link');
     await card.getByRole('button', { name: 'Make a link' }).click();
     await expect(card).toContainText('Not fetched yet');
@@ -290,6 +321,9 @@ test.describe('Defaults › Backups & data › Automatic backups', () => {
     expect((await outsider.get('/api/backup/latest?token=wrong')).status()).toBe(404);
 
     await page.reload();
+    // Folded, the row itself says when the link was last used.
+    await expect(page.getByTestId('backup-row-link')).toContainText('Last fetched today');
+    await openBackupRows(page);
     await expect(page.getByTestId('auto-backup-link')).toContainText('Last fetched today');
 
     await page.getByTestId('auto-backup-link').getByRole('button', { name: 'Show link' }).click();

@@ -150,7 +150,10 @@
     "backup": {
       "notABackup": "Ten plik nie jest kopią zapasową Home Screens.",
       "noRoom": "W Home Screens nie ma dość miejsca na tę kopię zapasową.",
-      "noRoomForPictures": "W Home Screens nie ma dość miejsca na obrazy z tej kopii zapasowej."
+      "noRoomForPictures": "W Home Screens nie ma dość miejsca na obrazy z tej kopii zapasowej.",
+      "damaged": "Nie udało się otworzyć tej kopii zapasowej. Część pliku jest uszkodzona lub jej brakuje. Nic się nie zmieniło.",
+      "stagedGone": "Ta kopia zapasowa już nie czeka. Wybierz plik jeszcze raz.",
+      "wrongSecret": "To hasło lub ten kod odzyskiwania nie otwiera tej kopii zapasowej."
     },
     "storage": {
       "cannotWrite": "Home Screens nie może teraz niczego zapisać, bo nie ma prawa zapisu w swoim folderze z danymi.",
@@ -164,6 +167,11 @@
     },
     "hiddenEvents": {
       "tooMany": "Liczba ukrytych wydarzeń osiągnęła limit: {max}. Najpierw pokaż część z nich ponownie."
+    },
+    "awayBackup": {
+      "notFound": "Tej kopii zapasowej już nie ma.",
+      "unreachable": "Nie udało się połączyć z Home Screens Plus. Spróbuj ponownie za chwilę.",
+      "notLinked": "Home Screens nie ma powiązania z twoim kontem. Najpierw powiąż ponownie."
     }
   },
   "today": "Dzisiaj",
@@ -973,7 +981,7 @@
     "meals": "Posiłki",
     "network": "Sieć",
     "security": "Zabezpieczenia",
-    "remoteAccess": "Dostęp zdalny",
+    "remoteAccess": "Home Screens Plus",
     "stats": "Stan",
     "system": "System i aktualizacje",
     "displays": "Wyświetlacze",

@@ -1,7 +1,7 @@
 import { test, expect } from '../fixtures';
 import { getConfig, putConfig } from '../helpers/api';
 import { baseConfig, makeScreen } from '../helpers/config-fixtures';
-import { autosaved } from '../helpers/editor';
+import { autosaved, openBackupRows } from '../helpers/editor';
 import { buildModuleInstance } from '../helpers/module-fixtures';
 
 /**
@@ -150,6 +150,7 @@ test('Defaults › Integrations renders without error', async ({ page, request }
 test('Defaults › Data: triggering a backup responds', async ({ page, request }) => {
   await putConfig(request, baseConfig());
   await page.goto('/editor/settings?section=defaults&page=data');
+  await openBackupRows(page);
 
   // handleBackupExport GETs /api/backup, builds a JSON blob, and triggers a
   // client-side download. Pressing it now also states what it produced, right
@@ -184,6 +185,7 @@ test('sidebar footer links to the documentation site', async ({ page, request })
   // docs entry point is now a footer icon in the sidebar on every settings page.
   await putConfig(request, baseConfig());
   await page.goto('/editor/settings?section=defaults&page=data');
+  await openBackupRows(page);
 
   await expect(page.locator('a[href="https://homescreens.dev/docs"]')).toBeVisible();
 });

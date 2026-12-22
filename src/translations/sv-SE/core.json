@@ -150,7 +150,10 @@
     "backup": {
       "notABackup": "Den filen är inte en säkerhetskopia från Home Screens.",
       "noRoom": "Det finns inte tillräckligt med utrymme i Home Screens för den här säkerhetskopian.",
-      "noRoomForPictures": "Det finns inte tillräckligt med utrymme i Home Screens för bilderna i den här säkerhetskopian."
+      "noRoomForPictures": "Det finns inte tillräckligt med utrymme i Home Screens för bilderna i den här säkerhetskopian.",
+      "damaged": "Det gick inte att öppna den här säkerhetskopian. En del av filen är skadad eller saknas. Inget har ändrats.",
+      "stagedGone": "Den säkerhetskopian väntar inte längre. Välj filen igen.",
+      "wrongSecret": "Det lösenordet eller den återställningskoden öppnar inte den här säkerhetskopian."
     },
     "storage": {
       "cannotWrite": "Home Screens kan inte spara något just nu eftersom det inte får skriva i sin datamapp.",
@@ -164,6 +167,11 @@
     },
     "hiddenEvents": {
       "tooMany": "Du har {max} dolda händelser. Visa några igen först."
+    },
+    "awayBackup": {
+      "notFound": "Den säkerhetskopian finns inte kvar.",
+      "unreachable": "Det gick inte att nå Home Screens Plus. Försök igen om en stund.",
+      "notLinked": "Home Screens är inte kopplat till ditt konto. Koppla det igen först."
     }
   },
   "today": "I dag",
@@ -909,7 +917,7 @@
     "meals": "Måltider",
     "network": "Nätverk",
     "security": "Säkerhet",
-    "remoteAccess": "Fjärråtkomst",
+    "remoteAccess": "Home Screens Plus",
     "stats": "Status",
     "system": "System och uppdateringar",
     "displays": "Displayer",

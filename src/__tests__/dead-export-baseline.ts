@@ -144,7 +144,6 @@ export const DEAD_EXPORT_BASELINE: readonly string[] = [
   'src/lib/auto-update-policy.ts#slotsAround',
   'src/lib/auto-update-scheduler.ts#autoUpdateTick',
   'src/lib/backup-credentials.ts#listPluginCredentialIds',
-  'src/lib/backup-crypto.ts#DEFAULT_SCRYPT_PARAMS',
   'src/lib/caldav-calendar.ts#normalizeAppleColor',
   'src/lib/caldav-calendar.ts#objectRepeats',
   'src/lib/caldav-calendar.ts#parseVCardBirthday',

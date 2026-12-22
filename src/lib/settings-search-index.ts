@@ -260,7 +260,6 @@ export const SETTINGS_FIELD_INDEX: SettingsFieldEntry[] = [
 
   { pageId: 'data', fieldId: 'data.shareLayoutExport', labelKey: 'settings.dataPage.shareLayout.exportButton' },
   { pageId: 'data', fieldId: 'data.shareLayoutImport', labelKey: 'settings.dataPage.shareLayout.importButton' },
-  { pageId: 'data', fieldId: 'data.templatesBrowse', labelKey: 'settings.dataPage.templates.browseButton' },
   { pageId: 'data', fieldId: 'data.fullBackupExport', labelKey: 'settings.dataPage.fullBackup.backupButton' },
   { pageId: 'data', fieldId: 'data.fullBackupIncludeIcons', labelKey: 'settings.dataPage.fullBackup.includeIconsLabel', keywordKeys: ['settings.iconsPage.searchWords'] },
   // The family asked for "custom emoji"; the page is called Your icons.
@@ -314,6 +313,6 @@ export const SETTINGS_FIELD_INDEX: SettingsFieldEntry[] = [
   { pageId: 'security', fieldId: 'security.displayTokenRegenerate', labelKey: 'settings.securityPage.displayToken.regenerateButton' },
   { pageId: 'security', fieldId: 'security.revokeSessions', labelKey: 'settings.securityPage.revokeSessions.button' },
   // The page's opening box is there in every state, so a hit always has somewhere to land.
-  { pageId: 'remoteAccess', fieldId: 'remoteAccess.status', labelKey: 'settings.remoteAccessPage.intro.title', visibleWhen: remoteAccessOffered, keywordKeys: ['settings.remoteAccessPage.description', 'settings.remoteAccessPage.intro.body'] },
+  { pageId: 'remoteAccess', fieldId: 'remoteAccess.status', labelKey: 'settings.remoteAccessPage.intro.gives.remoteTitle', visibleWhen: remoteAccessOffered, keywordKeys: ['settings.remoteAccessPage.description', 'settings.remoteAccessPage.intro.gives.remoteBody', 'settings.remoteAccessPage.intro.gives.backupsBody'] },
   { pageId: 'remoteAccess', fieldId: 'remoteAccess.switch', labelKey: 'settings.remoteAccessPage.switch.label', visibleWhen: remoteAccessOffered, keywordKeys: ['settings.remoteAccessPage.switch.on'] },
 ];

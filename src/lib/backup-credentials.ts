@@ -127,9 +127,14 @@ export async function collectCredentials(): Promise<CredentialPayload> {
     !!auth.passwordHash || !!auth.displayToken || (auth.ipAllowlist?.length ?? 0) > 0;
   if (authIsInteresting) payload.auth = auth;
 
-  const { backupPassword, destination } = await readAutoBackupSecrets();
-  if (backupPassword || destination) {
-    payload.autoBackup = { ...(backupPassword ? { backupPassword } : {}), ...(destination ? { destination } : {}) };
+  const { backupPassword, recoveryCode, sendAway, destination } = await readAutoBackupSecrets();
+  if (backupPassword || recoveryCode || destination) {
+    payload.autoBackup = {
+      ...(backupPassword ? { backupPassword } : {}),
+      ...(recoveryCode ? { recoveryCode } : {}),
+      ...(sendAway ? { sendAway } : {}),
+      ...(destination ? { destination } : {}),
+    };
   }
 
   return payload;
@@ -350,6 +355,10 @@ export async function planCredentialRestore(
     } catch { /* unreadable: nothing of this hub's to keep */ }
     await plan(AUTO_BACKUP_SECRETS_FILE, {
       ...(carried.backupPassword ? { backupPassword: carried.backupPassword } : {}),
+      // The code goes with the password it stands beside: a printed sheet
+      // from the old hub keeps opening what the restored one sends.
+      ...(carried.recoveryCode ? { recoveryCode: carried.recoveryCode } : {}),
+      ...(carried.sendAway ? { sendAway: true } : {}),
       ...(carried.destination ? { destination: carried.destination } : {}),
       ...(current.linkToken ? { linkToken: current.linkToken } : {}),
     });

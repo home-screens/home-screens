@@ -42,13 +42,15 @@ export interface CredentialPayload {
   /** data/auth.json: login password hash, cookie secret, IP rules. */
   auth?: AuthState;
   /**
-   * data/auto-backup-secrets.json: the backup password and the storage
-   * folder (a WebDAV folder or a network share), so a hub restored from a
-   * backup keeps sending without being set up again. The private download
+   * data/auto-backup-secrets.json: the backup password, the recovery code
+   * and the storage folder (a WebDAV folder or a network share), so a hub
+   * restored from a backup keeps sending without being set up again. The private download
    * link's token is never carried: a new hub gets a new link.
    */
   autoBackup?: {
     backupPassword?: string;
+    recoveryCode?: string;
+    sendAway?: boolean;
     destination?: StorageDestination;
   };
 }

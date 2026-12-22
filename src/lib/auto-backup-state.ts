@@ -6,6 +6,8 @@
  * bundle.
  */
 import { createJsonStore } from './json-store';
+import { normalizeBackupDays, type BackupDayRecord } from './auto-backup-nights';
+import type { AwayErrorCode } from './remote-backup-upload';
 
 /** Why a backup was not saved. Each maps to one sentence in Settings. */
 export type AutoBackupErrorCode = 'no-room' | 'failed';
@@ -41,6 +43,9 @@ export type OffsiteOutcome = { ok: true } | ({ ok: false } & RunError<OffsiteErr
 /** Why the keys were left out of the last backup. */
 export type KeysLeftOutReason = 'no-backup-password' | 'no-editor-password';
 
+/** More names than any keep-the-last allows; the list is trimmed to the copies still on the hub on every send. */
+const MAX_SENT_FILES = 100;
+
 export interface AutoBackupState {
   lastAttemptAt: string | null;
   lastOkAt: string | null;
@@ -71,10 +76,22 @@ export interface AutoBackupState {
      */
     revision: number;
   };
+  /** How sending to Home Screens Plus is going. */
+  away: {
+    lastAttemptAt: string | null;
+    lastOkAt: string | null;
+    lastError: RunError<AwayErrorCode> | null;
+    /** A copy still to send. The scheduler tries again every hour. */
+    pendingFile: string | null;
+    /** The copies on this hub that are also kept away, newest first, by file name. */
+    sentFiles: string[];
+  };
   /** The last time the private download link fetched a backup. */
   lastPulledAt: string | null;
   /** The schedule as last seen, and when it last changed (see `BackupTiming.changedAt`). */
   schedule: { signature: string; changedAt: string } | null;
+  /** How each recent day's backup went, oldest first (see `auto-backup-nights.ts`). */
+  days: BackupDayRecord[];
 }
 
 export const EMPTY_AUTO_BACKUP_STATE: AutoBackupState = {
@@ -87,8 +104,10 @@ export const EMPTY_AUTO_BACKUP_STATE: AutoBackupState = {
   picturesLeftOut: null,
   pluginsLeftOut: null,
   offsite: { lastAttemptAt: null, lastOkAt: null, lastError: null, pendingFile: null, remoteFiles: [], revision: 0 },
+  away: { lastAttemptAt: null, lastOkAt: null, lastError: null, pendingFile: null, sentFiles: [] },
   lastPulledAt: null,
   schedule: null,
+  days: [],
 };
 
 const store = createJsonStore<Partial<AutoBackupState> | null>({
@@ -101,9 +120,16 @@ const store = createJsonStore<Partial<AutoBackupState> | null>({
 function normalize(raw: Partial<AutoBackupState> | null): AutoBackupState {
   const value = raw && typeof raw === 'object' ? raw : {};
   const offsite: Partial<AutoBackupState['offsite']> = value.offsite && typeof value.offsite === 'object' ? value.offsite : {};
+  const away: Partial<AutoBackupState['away']> = value.away && typeof value.away === 'object' ? value.away : {};
   return {
     ...structuredClone(EMPTY_AUTO_BACKUP_STATE),
     ...value,
+    days: normalizeBackupDays(value.days),
+    away: {
+      ...structuredClone(EMPTY_AUTO_BACKUP_STATE.away),
+      ...away,
+      sentFiles: Array.isArray(away.sentFiles) ? away.sentFiles.filter((f: unknown): f is string => typeof f === 'string').slice(0, MAX_SENT_FILES) : [],
+    },
     offsite: {
       ...structuredClone(EMPTY_AUTO_BACKUP_STATE.offsite),
       ...offsite,

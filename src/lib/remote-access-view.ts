@@ -255,6 +255,21 @@ function viewOf(status: RemoteAccessStatus): RemoteAccessView {
     const notices: ViewNotice[] = [];
     // The website's part comes first: a subscription, then an address.
     const website = step === 'subscribe' || step === 'chooseAddress' || (step === null && access.state === 'off' && !access.everOn && access.stopped === null);
+    // A computer the helper cannot run on has no address to choose and no door a password guards:
+    // all that is left of the website's part is the subscription, which backup storage needs too.
+    if (status.helper === 'none' && step !== 'subscribe') {
+      if (!reachable) notices.push(unreachableNotice());
+      return {
+        body: 'cannotRun',
+        lead: lead('neutral', 'cannotRun.title', 'cannotRun.body'),
+        notices,
+        canStart: false,
+        canRemove: atHome,
+        canTurnOn: false,
+        canTurnOff: false,
+        needsAttention: false,
+      };
+    }
     if (website) {
       if (!reachable) notices.push(unreachableNotice());
       // A password taken off or "Only allow these networks" switched on after
@@ -374,11 +389,12 @@ function viewOf(status: RemoteAccessStatus): RemoteAccessView {
   }
   return {
     body: 'intro',
-    // No sending anybody off to pay for something this computer cannot run.
+    // A computer the helper cannot run on still links, for backup storage: the lead says which half works here.
     lead: status.helper === 'none' ? lead('neutral', 'cannotRun.title', 'cannotRun.body')
       : block ? lead('warning', 'blocked.title', `blocked.${block}`) : lead('neutral', 'off.title', 'off.body'),
     notices: status.helper === 'none' ? [] : notices,
-    canStart: !block && atHome && status.serviceConfigured && status.helper !== 'none',
+    // With no helper nothing can come in from outside, so the password and the network rule are in the way of nothing.
+    canStart: atHome && status.serviceConfigured && (status.helper === 'none' || !block),
     canRemove: false,
     canTurnOn: false,
     canTurnOff: false,

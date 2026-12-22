@@ -1,0 +1,142 @@
+import { describe, expect, it } from 'vitest';
+import crypto from 'node:crypto';
+import { Readable } from 'node:stream';
+import { pipeline } from 'node:stream/promises';
+import { Writable } from 'node:stream';
+import { createOpenStream, type OpenSecret } from '../backup-seal';
+import { generateRecoveryCode } from '../backup-recovery-code';
+import { createRemoteBackupService } from '../remote-backup-service';
+import {
+  awayBackupsPastKeep, awayBackupToMakeRoom, sendBackupAway, type AwaySource,
+} from '../remote-backup-upload';
+import { STAND_IN_HUB_KEY, STAND_IN_URL, standInBackupService } from './helpers/stand-in-backup-service';
+
+const MB = 1024 * 1024;
+const PASSWORD = 'correct horse battery staple';
+/** The real settings take a second a slot; these keep the suite quick and are still inside the allowed range. */
+const QUICK = { N: 1024, r: 8, p: 1, keylen: 32 as const };
+
+function sourceOf(bytes: Buffer, pictures = false): AwaySource {
+  return { bytes: bytes.length, pictures, madeAt: Date.parse('2026-12-21T09:00:00Z'), open: () => Readable.from([bytes]) };
+}
+
+async function opened(file: Uint8Array, secret: OpenSecret): Promise<Buffer> {
+  const chunks: Buffer[] = [];
+  await pipeline(Readable.from([Buffer.from(file)]), createOpenStream(secret), new Writable({
+    write(chunk: Buffer, _encoding, done) {
+      chunks.push(chunk);
+      done();
+    },
+  }));
+  return Buffer.concat(chunks);
+}
+
+function rig() {
+  const standIn = standInBackupService();
+  const service = createRemoteBackupService(STAND_IN_URL, standIn.fetch);
+  const waits: number[] = [];
+  const send = (source: AwaySource, recoveryCode?: string) => sendBackupAway({
+    service,
+    hubKey: STAND_IN_HUB_KEY,
+    source,
+    secrets: { password: PASSWORD, ...(recoveryCode ? { recoveryCode } : {}) },
+    hubVersion: '1.17.0',
+    wait: async (ms) => { waits.push(ms); },
+    seal: { params: QUICK },
+  });
+  return { standIn, service, send, waits };
+}
+
+describe('sending a backup away', () => {
+  it('sends a backup in the pieces the service asks for, and what arrives opens with the password or the code', async () => {
+    const { standIn, send } = rig();
+    const plain = crypto.randomBytes(2 * MB + 12_345);
+    const code = generateRecoveryCode();
+    const outcome = await send(sourceOf(plain, true), code);
+    expect(outcome.ok).toBe(true);
+
+    expect(standIn.calls.filter((call) => call.startsWith('PUT'))).toHaveLength(3);
+    const [kept] = standIn.kept();
+    expect(outcome).toMatchObject({ id: kept.id, size: kept.size });
+    // Nothing readable left the hub.
+    expect(Buffer.from(kept.file).includes(plain.subarray(0, 64))).toBe(false);
+    expect((await opened(kept.file, { password: PASSWORD })).equals(plain)).toBe(true);
+    expect((await opened(kept.file, { recoveryCode: code })).equals(plain)).toBe(true);
+    await expect(opened(kept.file, { password: 'not the password' })).rejects.toThrow();
+  });
+
+  it('sends a backup that is exactly a whole number of pieces, and one smaller than a piece', async () => {
+    const { standIn, send } = rig();
+    for (const bytes of [200, MB, 3 * MB]) {
+      const plain = crypto.randomBytes(bytes);
+      expect((await send(sourceOf(plain))).ok).toBe(true);
+      expect((await opened(standIn.kept().find((kept) => kept.size > bytes && kept.size < bytes + 4096)!.file, { password: PASSWORD })).equals(plain)).toBe(true);
+    }
+  });
+
+  it('sends a piece again after a dropped connection', async () => {
+    const { standIn, send, waits } = rig();
+    const plain = crypto.randomBytes(MB + 500);
+    standIn.dropPieces = 2;
+    expect((await send(sourceOf(plain))).ok).toBe(true);
+    expect(waits).toHaveLength(2);
+    expect((await opened(standIn.kept()[0].file, { password: PASSWORD })).equals(plain)).toBe(true);
+  });
+
+  it('gives up after every try, says the service could not be reached and keeps nothing half sent', async () => {
+    const { standIn, send } = rig();
+    // One piece is tried four times.
+    standIn.dropPieces = 4;
+    expect(await send(sourceOf(crypto.randomBytes(500)))).toMatchObject({ ok: false, code: 'unreachable' });
+    expect(standIn.kept()).toHaveLength(0);
+    expect(standIn.calls.at(-1)).toMatch(/^DELETE /);
+  });
+
+  it('names a full account, an ended subscription and a hub the service no longer knows', async () => {
+    const { standIn, service, send } = rig();
+    standIn.limit = 100;
+    expect(await send(sourceOf(crypto.randomBytes(500)))).toMatchObject({ ok: false, code: 'no-room' });
+    standIn.subscribed = false;
+    expect(await send(sourceOf(crypto.randomBytes(500)))).toMatchObject({ ok: false, code: 'plus-needed' });
+    const stranger = await sendBackupAway({
+      service, hubKey: `hsk_${'z'.repeat(32)}`, source: sourceOf(crypto.randomBytes(500)), secrets: { password: PASSWORD }, hubVersion: '', seal: { params: QUICK },
+    });
+    expect(stranger).toMatchObject({ ok: false, code: 'not-linked' });
+    expect(standIn.calls.filter((call) => call.startsWith('PUT'))).toHaveLength(0);
+  });
+
+  it('fails, and frees the room, when the backup turns out bigger than it was measured', async () => {
+    const { standIn, send } = rig();
+    const plain = crypto.randomBytes(MB + 10);
+    const outcome = await send({ ...sourceOf(plain), bytes: MB });
+    expect(outcome).toMatchObject({ ok: false, code: 'failed' });
+    expect(standIn.kept()).toHaveLength(0);
+  });
+
+  it('says so when the backup cannot be read', async () => {
+    const { send } = rig();
+    const broken: AwaySource = {
+      bytes: 500, pictures: false, madeAt: 1,
+      open: () => new Readable({ read() { this.destroy(new Error('disk went away')); } }),
+    };
+    expect(await send(broken)).toMatchObject({ ok: false, code: 'failed', detail: 'disk went away' });
+  });
+});
+
+describe('which backups a hub deletes', () => {
+  const list = [
+    { id: 'a', mine: true }, { id: 'x', mine: false }, { id: 'b', mine: true }, { id: 'c', mine: true }, { id: 'y', mine: false },
+  ];
+
+  it('keeps its newest and never names another hub\'s', () => {
+    expect(awayBackupsPastKeep(list, 2).map((b) => b.id)).toEqual(['c']);
+    expect(awayBackupsPastKeep(list, 7)).toEqual([]);
+    expect(awayBackupsPastKeep(list, 0).map((b) => b.id)).toEqual(['b', 'c']);
+  });
+
+  it('makes room with its oldest, and never with the last one it has', () => {
+    expect(awayBackupToMakeRoom(list)?.id).toBe('c');
+    expect(awayBackupToMakeRoom([{ id: 'a', mine: true }, { id: 'x', mine: false }])).toBeNull();
+    expect(awayBackupToMakeRoom([])).toBeNull();
+  });
+});

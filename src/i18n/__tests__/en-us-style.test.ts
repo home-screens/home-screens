@@ -41,7 +41,7 @@ const NAME_KEYS = [
 
 /** Capitalised wherever they appear. Matched before the words are split. */
 const PROPER_PHRASES = [
-  'Home Screens', 'Home Assistant', 'Google Calendar', 'Google Photos', 'Google Sheets', 'Google Sheet', 'Google Maps',
+  'Home Screens Plus', 'Home Screens', 'Home Assistant', 'Google Calendar', 'Google Photos', 'Google Sheets', 'Google Sheet', 'Google Maps',
   'Google Cloud Console', 'iCloud Calendar', 'Apple Calendar', 'Met Office', 'Environment Canada', 'Pirate Weather',
   'Visual Crossing', 'Dark Sky', 'Font Awesome', 'Ken Burns', 'Van Gogh', 'Dutch Golden Age', 'Picture of the Day',
   'Public Website', 'Most Compatible', 'Raspberry Pi', 'Open-Meteo', 'OpenWeatherMap',

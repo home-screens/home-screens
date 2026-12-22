@@ -9,11 +9,11 @@ import { test, expect } from '../fixtures';
  * The hub that offers it is in remote-access.spec.ts.
  */
 
-test('there is no Remote access row, and a link to the page lands where any unknown page does', async ({ page }) => {
+test('there is no Home Screens Plus row, and a link to the page lands where any unknown page does', async ({ page }) => {
   await page.goto('/editor/settings?section=defaults&page=security');
   const nav = page.locator('nav');
   await expect(nav.getByRole('button', { name: 'Security' })).toBeVisible();
-  await expect(nav.getByText('Remote access')).toHaveCount(0);
+  await expect(nav.getByText('Home Screens Plus')).toHaveCount(0);
 
   await page.goto('/editor/settings?section=defaults&page=remoteAccess');
   await expect(page).toHaveURL(/page=screen/);
@@ -28,13 +28,13 @@ test('the settings search knows nothing about it', async ({ page }) => {
   await page.goto('/editor/settings?section=defaults&page=screen');
   const search = page.getByPlaceholder('Search settings…');
   await search.fill('remote access');
-  await expect(page.locator('nav').getByText('Use Home Screens away from home')).toHaveCount(0);
+  await expect(page.locator('nav').getByText('Home Screens Plus')).toHaveCount(0);
   await search.fill('away from home');
-  await expect(page.locator('nav').getByText('Use Home Screens away from home')).toHaveCount(0);
+  await expect(page.locator('nav').getByText('Home Screens Plus')).toHaveCount(0);
   // Neither of its two entries, by any of the words either is found by on a hub that offers it.
-  for (const words of ['remote access', 'away from home', 'family its own web address', 'close your address', 'when nobody needs it']) {
+  for (const words of ['remote access', 'away from home', 'backup storage', 'close your address', 'when nobody needs it']) {
     await search.fill(words);
-    await expect(page.locator('nav').getByText('Use Home Screens away from home'), words).toHaveCount(0);
+    await expect(page.locator('nav').getByText('Home Screens Plus'), words).toHaveCount(0);
     await expect(page.locator('nav').getByText('Remote access', { exact: true }), words).toHaveCount(0);
   }
 });

@@ -934,8 +934,8 @@
           "title": "Cofnij aktualizację"
         },
         "layouts": {
-          "title": "Układy i szablony",
-          "description": "Udostępnij wygląd swoich ekranów albo zacznij od szablonu. Ani jedno, ani drugie nie zawiera danych twojej rodziny."
+          "title": "Udostępnij układ",
+          "description": "Wygląd twoich ekranów w pliku, bez danych twojej rodziny."
         }
       },
       "intervalOptions": {
@@ -960,11 +960,6 @@
         "description": "Wyeksportuj układ swoich ekranów (ekrany, moduły, ustawienia wyglądu) bez danych osobistych, takich jak lokalizacja, identyfikatory kalendarzy czy ustawienia urządzenia. Można go bezpiecznie udostępniać innym.",
         "exportButton": "Eksportuj układ",
         "importButton": "Importuj układ"
-      },
-      "templates": {
-        "heading": "Szablony",
-        "description": "Zacznij od gotowego szablonu. Twoje dotychczasowe ustawienia (lokalizacja, kalendarze itd.) zostają.",
-        "browseButton": "Przeglądaj szablony"
       },
       "fullBackup": {
         "description": "Jeden plik ze wszystkim: ekrany, ustawienia, obowiązki, historia rodziny i twoje wtyczki. Przyda się przy przenosinach na nowe urządzenie.",
@@ -1107,7 +1102,7 @@
           "other": "{count} wtyczki trzeba zainstalować ponownie. Otwórz Wtyczki w edytorze, żeby je przywrócić."
         }
       },
-      "description": "Zapisz kopię wszystkiego, przywróć ją albo zacznij od szablonu.",
+      "description": "Zapisz kopię wszystkiego i przywróć ją, gdy będzie potrzebna.",
       "restoreConfirm": {
         "title": "Przywrócić z pliku?",
         "message": "To zastąpi wszystkie twoje ustawienia, ekrany, obowiązki i plany posiłków tym, co jest w pliku. Wszystko, co zmieniło się od utworzenia tego pliku, przepadnie. Tego nie da się cofnąć, więc najpierw zapisz kopię zapasową, jeśli dzisiejszy stan może ci się jeszcze przydać.",
@@ -1309,6 +1304,211 @@
             "title": "Skasować tę kopię zapasową?",
             "message": "Zapisano: {when}. Zostanie skasowana z tego huba. Kopie wysłane już gdzie indziej zostają tam, gdzie są."
           }
+        }
+      },
+      "overview": {
+        "good": "Wszystko ma kopię zapasową",
+        "partial": {
+          "pictures": "Kopia zapasowa jest, ale bez twoich obrazów",
+          "keys": "Kopia zapasowa jest, ale bez twoich kluczy",
+          "plugins": "Kopia zapasowa jest, ale bez niektórych wtyczek"
+        },
+        "behind": {
+          "one": "Brak kopii zapasowej od {count} dnia",
+          "few": "Brak kopii zapasowej od {count} dni",
+          "many": "Brak kopii zapasowej od {count} dni",
+          "other": "Brak kopii zapasowej od {count} dnia"
+        },
+        "behindMissed": "Gdy przychodziła na nie pora, ten hub był wyłączony lub zajęty.",
+        "waiting": "Pierwsza kopia zapasowa wkrótce powstanie",
+        "waitingHelp": "Zapisze się, gdy przyjdzie na nią pora w harmonogramie.",
+        "never": "Nie ma jeszcze żadnej kopii zapasowej",
+        "neverHelp": "Home Screens może co noc zapisywać kopię twoich ekranów, rodziny, obowiązków i obrazów oraz trzymać najnowsze kopie. Szczegóły możesz zmienić później.",
+        "off": "Automatyczne kopie zapasowe są wyłączone",
+        "offHelp": "Kopie zapasowe poniżej zostają, ale nowe nie powstają.",
+        "turnOn": "Twórz kopię zapasową co noc",
+        "saveOneFile": "Zapisz teraz tylko jeden plik",
+        "days": {
+          "summary": "{good} z ostatnich {count} dni",
+          "ok": "{day}: zapisano kopię zapasową",
+          "failed": "{day}: próba utworzenia kopii zapasowej się nie udała",
+          "missed": "{day}: brak kopii zapasowej, ten hub był wyłączony lub zajęty",
+          "none": "{day}: nie planowano kopii zapasowej",
+          "oneWithout": {
+            "failed": "{day}: nie udało się",
+            "missed": "{day}: brak kopii, ten hub był wyłączony lub zajęty"
+          },
+          "manyWithout": {
+            "one": "{count} dzień bez kopii zapasowej",
+            "few": "{count} dni bez kopii zapasowej",
+            "many": "{count} dni bez kopii zapasowej",
+            "other": "{count} dnia bez kopii zapasowej"
+          }
+        },
+        "places": {
+          "one": "Kopie w {count} miejscu",
+          "few": "Kopie w {count} miejscach",
+          "many": "Kopie w {count} miejscach",
+          "other": "Kopie w {count} miejsca"
+        },
+        "placesNone": "Nigdzie nie ma jeszcze kopii",
+        "hubName": "Na tym hubie",
+        "hubWhy": "Stąd przywrócisz najszybciej.",
+        "hubKept": {
+          "one": "{count} kopia · zapisano {when}",
+          "few": "{count} kopie · najnowsza: {when}",
+          "many": "{count} kopii · najnowsza: {when}",
+          "other": "{count} kopii · najnowsza: {when}"
+        },
+        "hubNone": "Jeszcze żadnej",
+        "seeThem": "Pokaż",
+        "folderWhy": "Bezpieczne, nawet gdy ten hub się zepsuje.",
+        "inside": {
+          "label": "W każdej kopii zapasowej",
+          "screens": "Ekrany i ustawienia",
+          "family": "Rodzina i obowiązki",
+          "lists": "Listy, notatki i posiłki",
+          "pictures": {
+            "used": "Używane obrazy · {size}",
+            "all": "Wszystkie twoje obrazy · {size}"
+          },
+          "keys": "Klucze i logowania"
+        },
+        "restore": {
+          "title": "Odzyskaj coś z kopii",
+          "description": "Wybierz kopię zapasową. Nic się nie zmieni, dopóki nie zobaczysz, co w niej jest, i się nie zgodzisz."
+        },
+        "markHub": "Na tym hubie",
+        "markFolder": "W twoim folderze na dysku",
+        "rows": {
+          "scheduleOn": {
+            "one": "{every} o {time} · zostaje tylko ostatnia kopia",
+            "few": "{every} o {time} · zostają ostatnie {count} kopie",
+            "many": "{every} o {time} · zostaje ostatnich {count} kopii",
+            "other": "{every} o {time} · zostaje ostatnie {count} kopii"
+          },
+          "file": "Zapisz plik na przechowanie",
+          "fileSummary": "Jeden plik ze wszystkim, do szuflady albo na nowe urządzenie",
+          "earlierSummary": "Twoje ekrany i ustawienia sprzed wprowadzenia zmian",
+          "updateSummary": {
+            "zero": "Nic tu jeszcze nie ma",
+            "one": "{count} migawka sprzed aktualizacji",
+            "few": "{count} migawki sprzed aktualizacji",
+            "many": "{count} migawek sprzed aktualizacji",
+            "other": "{count} migawki sprzed aktualizacji"
+          },
+          "linkNone": "Nie utworzono · pozwala innemu komputerowi pobrać najnowszą kopię zapasową"
+        }
+      },
+      "plus": {
+        "tile": {
+          "name": "Home Screens Plus",
+          "why": "Bezpieczne, nawet gdy coś się stanie w domu.",
+          "notOn": "Nie włączono",
+          "turnOn": "Włącz",
+          "turnOff": "Wyłącz",
+          "sent": "Zabezpieczono hasłem · wysłano {when}",
+          "waiting": "Zabezpieczone hasłem · wysyłka przy następnej kopii",
+          "room": "{used} z {limit}",
+          "mark": "W Home Screens Plus",
+          "ended": {
+            "one": "Twoja subskrypcja się skończyła. Nadal jest tam {count} kopia zapasowa.",
+            "few": "Twoja subskrypcja się skończyła. Nadal są tam {count} kopie zapasowe.",
+            "many": "Twoja subskrypcja się skończyła. Nadal jest tam {count} kopii zapasowych.",
+            "other": "Twoja subskrypcja się skończyła. Nadal jest tam {count} kopii zapasowej."
+          },
+          "unreachable": "Przed chwilą nie udało się połączyć z Home Screens Plus.",
+          "errors": {
+            "unreachable": "Ostatniej kopii zapasowej nie udało się wysłać, bo nie było połączenia z Home Screens Plus. Hub spróbuje ponownie.",
+            "no-room": "Nie ma już miejsca na nową kopię zapasową. Skasuj kilka na stronie internetowej.",
+            "too-big": "Ostatnia kopia zapasowa jest za duża, żeby trzymać ją w Home Screens Plus.",
+            "plus-needed": "Ostatnia kopia zapasowa nie została wysłana. Twoja subskrypcja się skończyła.",
+            "not-linked": "Ostatnia kopia zapasowa nie została wysłana. Ten hub nie jest już powiązany z twoim kontem.",
+            "busy": "Usługa Home Screens Plus była zajęta. Hub spróbuje wysłać kopię zapasową ponownie.",
+            "refused": "Usługa Home Screens Plus nie przyjęła ostatniej kopii zapasowej.",
+            "no-password": "Ostatnia kopia zapasowa nie została wysłana. Najpierw wybierz hasło kopii zapasowych.",
+            "failed": "Ostatniej kopii zapasowej nie udało się wysłać. Hub spróbuje ponownie."
+          }
+        },
+        "turnOn": {
+          "step": "Krok {step} z 2",
+          "title": "Trzymaj kopie zapasowe w Home Screens Plus",
+          "what": "Po utworzeniu każdej kopii zapasowej ten hub zabezpiecza ją hasłem i wysyła jej kopię do Home Screens Plus.",
+          "locked": "Zabezpieczona znaczy, że zanim opuści twój dom, staje się nieczytelna bez twojego hasła kopii zapasowych. Nikt w firmie Home Screens nie ma tego hasła, więc nikt tam nigdy nie zobaczy, co jest w twoich kopiach, ani nie otworzy ich za ciebie, jeśli hasło zginie.",
+          "choosePassword": "Wybierz hasło kopii zapasowych. Każda kopia, zanim opuści twój dom, staje się bez niego nieczytelna. To właśnie znaczy zabezpieczona. Nikt w firmie Home Screens nie ma tego hasła, więc nikt tam nigdy nie zobaczy, co jest w twoich kopiach, ani nie otworzy ich za ciebie, jeśli hasło zginie.",
+          "passwordHint": "Minimalna liczba znaków: {count}. To samo hasło kopii zapasowych zabezpiecza klucze w kopii.",
+          "follows": "Wysyłane jest to, co obejmuje harmonogram kopii zapasowych, razem z obrazami, jeśli je uwzględnia.",
+          "next": "Dalej",
+          "problems": {
+            "notLinked": "Ten hub nie jest już powiązany z twoim kontem. Najpierw powiąż go ponownie.",
+            "plusNeeded": "Do tego potrzebna jest subskrypcja Home Screens Plus.",
+            "unreachable": "Nie udało się połączyć z Home Screens Plus, więc nic nie zostało włączone. Spróbuj ponownie za chwilę.",
+            "noEditorPassword": "Najpierw ustaw hasło edytora w sekcji {place}.",
+            "noPassword": "Najpierw wybierz hasło kopii zapasowych.",
+            "failed": "Nie udało się. Spróbuj ponownie."
+          }
+        },
+        "code": {
+          "title": "Zapisz swój kod odzyskiwania",
+          "why": "Jeśli ten hub się zepsuje i nikt nie będzie pamiętać hasła kopii zapasowych, twoje kopie otworzy ten kod.",
+          "print": "Drukuj",
+          "copy": "Kopiuj",
+          "copied": "Skopiowano",
+          "saveFile": "Zapisz jako plik",
+          "keep": "Trzymaj go gdzieś poza tym hubem: w szufladzie, w menedżerze haseł albo w e-mailu do siebie.",
+          "warning": "Nikt w firmie Home Screens nie ma tego kodu. Bez hasła albo kodu nikt nie otworzy kopii zapasowej. Możesz zobaczyć go ponownie później na tej stronie, po wpisaniu hasła, którym się logujesz.",
+          "tick": "Mam już zapisany kod odzyskiwania",
+          "back": "Wstecz"
+        },
+        "sheet": {
+          "title": "Kod odzyskiwania Home Screens",
+          "intro": "Ten kod otwiera kopie zapasowe tej rodziny przechowywane w Home Screens Plus. Użyj go, jeśli urządzenie z Home Screens się zepsuje i nikt nie będzie pamiętać hasła kopii zapasowych.",
+          "madeOn": "Data utworzenia: {date}",
+          "how": "Żeby odzyskać wszystko na nowym urządzeniu z Home Screens: skonfiguruj je, powiąż ze swoim kontem w Ustawieniach, a potem otwórz sekcję Kopie zapasowe i dane i wybierz „Pobierz kopię zapasową z Home Screens Plus”.",
+          "keepSafe": "Trzymaj tę kartkę w bezpiecznym miejscu. Każdy, kto ma ten kod i dostęp do twojego konta, może otworzyć twoje kopie zapasowe. Firma Home Screens nie ma tego kodu."
+        },
+        "turnOff": {
+          "title": "Przestać wysyłać kopie zapasowe?",
+          "message": {
+            "one": "Ten hub przestanie wysyłać kopie zapasowe do Home Screens Plus. {count} kopia, która już tam jest, zostaje na miejscu. Możesz ją pobrać lub skasować na stronie internetowej, a twój kod odzyskiwania nadal ją otwiera.",
+            "few": "Ten hub przestanie wysyłać kopie zapasowe do Home Screens Plus. {count} kopie, które już tam są, zostają na miejscu. Możesz je pobrać lub skasować na stronie internetowej, a twój kod odzyskiwania nadal je otwiera.",
+            "many": "Ten hub przestanie wysyłać kopie zapasowe do Home Screens Plus. {count} kopii, które już tam są, zostaje na miejscu. Możesz je pobrać lub skasować na stronie internetowej, a twój kod odzyskiwania nadal je otwiera.",
+            "other": "Ten hub przestanie wysyłać kopie zapasowe do Home Screens Plus. {count} kopii, która już tam jest, zostaje na miejscu. Możesz ją pobrać lub skasować na stronie internetowej, a twój kod odzyskiwania nadal ją otwiera."
+          },
+          "confirm": "Wyłącz"
+        },
+        "get": {
+          "button": "Pobierz kopię zapasową z Home Screens Plus",
+          "title": "Kopie zapasowe w Home Screens Plus",
+          "row": "{size} · hub: {hub}",
+          "rowPictures": "{size} · z obrazami · hub: {hub}",
+          "empty": "W Home Screens Plus nie ma jeszcze kopii zapasowych."
+        },
+        "locked": {
+          "title": "Ta kopia zapasowa jest zabezpieczona hasłem",
+          "passwordHelp": "Wpisz hasło kopii zapasowych, którym ją zabezpieczono.",
+          "passwordLabel": "Hasło kopii zapasowych",
+          "passwordWrong": "To hasło nie otwiera tej kopii zapasowej. Być może zabezpieczono ją starszym hasłem kopii zapasowych.",
+          "useCode": "Użyj kodu odzyskiwania",
+          "codeHelp": "Wpisz kod odzyskiwania z wydrukowanej kartki. Wielkość liter nie ma znaczenia.",
+          "codeLabel": "Kod odzyskiwania",
+          "codeWrong": "Ten kod nie otwiera tej kopii zapasowej.",
+          "usePassword": "Użyj hasła kopii zapasowych",
+          "open": "Otwórz"
+        },
+        "fetching": {
+          "title": "Pobieranie twojej kopii zapasowej",
+          "working": "Pobieranie i otwieranie…",
+          "safe": "Na tym hubie nic się nie zmieni, dopóki cała kopia zapasowa nie zostanie pobrana i sprawdzona."
+        },
+        "seeCode": {
+          "button": "Kod odzyskiwania",
+          "title": "Twój kod odzyskiwania",
+          "ask": "Wpisz hasło, którym logujesz się do Home Screens. Dzięki temu kodu nie zobaczy ktoś, kto tylko podejdzie do ekranu.",
+          "passwordLabel": "Hasło do Home Screens",
+          "show": "Pokaż kod",
+          "done": "Gotowe",
+          "failed": "Nie udało się pokazać kodu. Spróbuj ponownie."
         }
       }
     },
@@ -2801,9 +3001,9 @@
       "forgotPasswordHintDocker": "Nie pamiętasz hasła? Na komputerze, na którym działa Docker, w folderze z plikiem compose uruchom: {command}"
     },
     "remoteAccessPage": {
-      "description": "Otwieraj edytor i Rodzinnego pilota, gdy jesteś poza domem.",
+      "description": "Otwieraj Home Screens z dowolnego miejsca i trzymaj zabezpieczone hasłem kopie zapasowe poza domem.",
       "loadFailed": "Nie udało się sprawdzić dostępu zdalnego. Odśwież stronę, żeby spróbować ponownie.",
-      "needsAttention": "Dostęp zdalny wymaga uwagi",
+      "needsAttention": "Home Screens Plus wymaga uwagi",
       "homeOnly": "Powiązanie można rozpocząć tylko w domu, w swojej sieci Wi-Fi.",
       "actions": {
         "openSecurity": "Otwórz Zabezpieczenia",
@@ -2844,7 +3044,7 @@
         },
         "cannotRun": {
           "title": "Na tym komputerze dostęp zdalny nie może działać",
-          "body": "Pomocnik dostępu zdalnego nie ma wersji na komputer, na którym działa Home Screens, więc nie ma tu czego konfigurować."
+          "body": "Pomocnik dostępu zdalnego nie ma wersji na komputer, na którym działa Home Screens. Przechowywanie kopii zapasowych działa tu mimo to. Aby korzystać tu także z dostępu zdalnego, osoba, która instalowała Home Screens, może zainstalować cloudflared i uruchomić Home Screens ze zmienną HS_REMOTE_HELPER_PATH wskazującą miejsce, w którym jest cloudflared."
         },
         "settingUp": {
           "title": "Konfigurowanie dostępu zdalnego…",
@@ -2979,11 +3179,10 @@
         }
       },
       "intro": {
-        "title": "Korzystaj z Home Screens poza domem",
-        "body": "Dostęp zdalny daje twojej rodzinie własny adres internetowy, który otwiera edytor i Rodzinnego pilota z dowolnego miejsca. Home Screens zostaje w domu, tak samo jak wszystko, co twoja rodzina w nim trzyma.",
-        "get": "Uzyskaj dostęp zdalny",
+        "title": "Jedna subskrypcja, dwie rzeczy, których Home Screens w domu nie zrobi samodzielnie",
+        "get": "Przejdź na Home Screens Plus",
         "haveAccount": "Mam już konto",
-        "paidNote": "Dostęp zdalny to płatny dodatek. Konto, cena i płatność są na stronie internetowej Home Screens, która otwiera się w nowej karcie. Home Screens w domu nigdy nie widzi karty płatniczej.",
+        "paidNote": "Home Screens Plus to płatny dodatek. Konto, cena i płatność są na stronie internetowej Home Screens, która otwiera się w nowej karcie. Home Screens w domu nigdy nie widzi karty płatniczej, a w domu wszystko działa tak samo bez tego dodatku.",
         "worksHeading": "Działa z zewnątrz",
         "works": {
           "editor": "Edytor i Ustawienia",
@@ -3002,7 +3201,13 @@
           "slowDetail": "Na przykład przywracanie dużej kopii zapasowej"
         },
         "howLabel": "Jak to działa.",
-        "howBody": "Home Screens utrzymuje jedno otwarte połączenie z usługą dostępu zdalnego, więc na twoim routerze nic nie jest otwierane. To, co robisz z zewnątrz, w drodze do twojego domu przechodzi przez Cloudflare, czyli firmę, która przenosi ten ruch."
+        "howBody": "Home Screens utrzymuje jedno otwarte połączenie z usługą dostępu zdalnego, więc na twoim routerze nic nie jest otwierane. To, co robisz z zewnątrz, w drodze do twojego domu przechodzi przez Cloudflare, czyli firmę, która przenosi ten ruch.",
+        "gives": {
+          "remoteTitle": "Dostęp zdalny",
+          "remoteBody": "Otwieraj edytor i Rodzinny pilot, gdy jesteś poza domem.",
+          "backupsTitle": "Przechowywanie kopii zapasowych",
+          "backupsBody": "Każda kopia zapasowa także poza domem, zabezpieczona hasłem."
+        }
       },
       "code": {
         "title": "Twój kod jednorazowy",
@@ -3043,21 +3248,24 @@
       },
       "remove": {
         "title": "Zatrzymaj i usuń",
-        "body": "Usuwa dostęp zdalny z tej kopii Home Screens.",
+        "body": "Usuwa Home Screens Plus z tej kopii Home Screens.",
         "button": "Zatrzymaj i usuń…",
         "removing": "Usuwanie…",
-        "confirmTitle": "Usunąć dostęp zdalny z tej kopii Home Screens?",
+        "confirmTitle": "Usunąć Home Screens Plus z tej kopii Home Screens?",
         "confirmBody": "W domu nic się nie zmienia i nic, co twoja rodzina trzyma w Home Screens, nie zostaje naruszone.",
         "does": {
           "fetched": "Zamyka twój adres, usuwa pomocnika dostępu zdalnego i kończy powiązanie tej kopii Home Screens z twoim kontem.",
-          "provided": "Zamyka twój adres, zatrzymuje pomocnika dostępu zdalnego i kończy powiązanie tej kopii Home Screens z twoim kontem."
+          "provided": "Zamyka twój adres, zatrzymuje pomocnika dostępu zdalnego i kończy powiązanie tej kopii Home Screens z twoim kontem.",
+          "none": "Kończy powiązanie tej kopii Home Screens z twoim kontem."
         },
         "keeps": "Twoje konto, subskrypcja i adres zostają nietknięte, więc możesz powiązać je ponownie tutaj albo z nową kopią Home Screens.",
         "confirmDoes": {
           "fetched": "Twój adres zostanie od razu zamknięty, pomocnik dostępu zdalnego zostanie usunięty, a powiązanie tej kopii Home Screens z twoim kontem się skończy.",
-          "provided": "Twój adres zostanie od razu zamknięty, pomocnik dostępu zdalnego zostanie zatrzymany, a powiązanie tej kopii Home Screens z twoim kontem się skończy."
+          "provided": "Twój adres zostanie od razu zamknięty, pomocnik dostępu zdalnego zostanie zatrzymany, a powiązanie tej kopii Home Screens z twoim kontem się skończy.",
+          "none": "Powiązanie tej kopii Home Screens z twoim kontem zostaje zakończone."
         },
-        "confirmSubscription": "Twoja subskrypcja nie zostaje anulowana. Żeby przestać płacić, przejdź do swojego konta na stronie internetowej."
+        "confirmSubscription": "Twoja subskrypcja nie zostaje anulowana. Żeby przestać płacić, przejdź do swojego konta na stronie internetowej.",
+        "backups": "Kopie zapasowe przestaną być wysyłane poza dom. Te, które już tam są, zostają na twoim koncie."
       },
       "steps": {
         "title": "Konfigurowanie",
@@ -3098,10 +3306,6 @@
         "connecting": "Próba połączenia…",
         "lastOpenedLabel": "Ostatnie otwarcie z zewnątrz",
         "notOpenedYet": "Ani razu od ostatniego uruchomienia Home Screens",
-        "subscriptionLabel": "Subskrypcja",
-        "subscriptionActive": "Aktywna",
-        "manage": "Zarządzaj na stronie internetowej",
-        "subscriptionUnknown": "Teraz nie można sprawdzić",
         "signInPaused": "Logowanie z zewnątrz jest wstrzymane do {time}"
       },
       "away": {
@@ -3115,6 +3319,28 @@
         "on": "Wyłącz, żeby na jakiś czas zamknąć swój adres, gdy nikt go nie potrzebuje albo gdy chcesz coś sprawdzić. Twój adres zostaje zachowany i w domu nic się nie zmienia.",
         "off": "Adres {address} otworzy się znowu kilka sekund po włączeniu. Telefon, który próbował go otworzyć, gdy był zamknięty, może potrzebować jeszcze minuty lub dwóch. Wyłączenie nie zatrzymuje subskrypcji.",
         "blocked": "Ten przełącznik zadziała znowu, gdy sprawa opisana powyżej zostanie załatwiona."
+      },
+      "plan": {
+        "active": "Twoja subskrypcja jest aktywna",
+        "manage": "Zarządzaj na stronie internetowej"
+      },
+      "storage": {
+        "title": "Przechowywanie kopii zapasowych",
+        "on": "Wł.",
+        "off": "Wył.",
+        "onBody": "Każda kopia zapasowa także poza domem, zabezpieczona hasłem. Otworzyć ją może tylko twoja rodzina.",
+        "offBody": "Każda kopia zapasowa także poza domem, zabezpieczona hasłem. Dzięki temu zepsuta karta pamięci lub utrata urządzenia z Home Screens nie pozbawi cię ekranów, obowiązków i obrazów. To część twojej subskrypcji.",
+        "lastSent": "Ostatnio wysłano",
+        "notYet": "Jeszcze nie. Wyśle się z następną kopią zapasową.",
+        "space": "Miejsce",
+        "spaceValue": {
+          "one": "Zajęte {used} z {limit} · {count} kopia zapasowa",
+          "few": "Zajęte {used} z {limit} · {count} kopie zapasowe",
+          "many": "Zajęte {used} z {limit} · {count} kopii zapasowych",
+          "other": "Zajęte {used} z {limit} · {count} kopii zapasowej"
+        },
+        "open": "Otwórz sekcję {place}",
+        "needsSchedule": "Wysyłane są twoje automatyczne kopie zapasowe. Najpierw włącz je w sekcji {place}."
       }
     },
     "shared": {

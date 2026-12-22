@@ -1,3 +1,4 @@
+import { openBackupRows } from '../helpers/editor';
 import http from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { existsSync, readFileSync, rmSync } from 'node:fs';
@@ -69,6 +70,7 @@ async function restoreFile(page: Page, bundle: unknown) {
 /** Restore a backup whose plugin cannot come back, and read the notice that says so. */
 async function restoreWithPluginLeftWaiting(page: Page, bundle: unknown) {
   await page.goto(DATA_PAGE);
+  await openBackupRows(page);
   await restoreFile(page, bundle);
   const notice = page.getByRole('alertdialog').or(page.getByRole('dialog')).filter({ hasText: 'Restore finished' });
   await expect(notice).toContainText(`1 plugin needs installing again: ${MANIFEST.name}.`);
@@ -112,6 +114,7 @@ test('a backup carries the plugin, and a restore on a hub without it puts it bac
   seedFixturePlugin(sandboxDir);
   await putConfig(request, pluginScreenConfig());
   await page.goto(DATA_PAGE);
+  await openBackupRows(page);
 
   const downloadPromise = page.waitForEvent('download');
   await page.getByRole('button', { name: 'Save a backup' }).click();
@@ -132,6 +135,7 @@ test('a backup carries the plugin, and a restore on a hub without it puts it bac
   rmSync(pluginsDir(sandboxDir), { recursive: true, force: true });
   await putConfig(request, baseConfig({ screens: [makeScreen('s-other', 'Other', [textModule('OTHER')])] }));
   await page.goto(DATA_PAGE);
+  await openBackupRows(page);
 
   await restoreFile(page, raw);
   await expect(page.getByText('Restore finished. Everything from that backup is back.')).toBeVisible();

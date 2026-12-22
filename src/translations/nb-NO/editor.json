@@ -926,8 +926,8 @@
           "title": "Angre en oppdatering"
         },
         "layouts": {
-          "title": "Layouter og maler",
-          "description": "Del utseendet på skjermene dine, eller start med en mal. Ingen av delene tar med seg familiens data."
+          "title": "Del layout",
+          "description": "Utseendet på skjermene dine som en fil, uten familiens data."
         }
       },
       "intervalOptions": {
@@ -952,11 +952,6 @@
         "description": "Eksporter skjermlayouten din (skjermer, moduler, utseendeinnstillinger) uten personlige data som sted, kalender-ID-er eller enhetsinnstillinger. Trygt å dele med andre.",
         "exportButton": "Eksporter layout",
         "importButton": "Importer layout"
-      },
-      "templates": {
-        "heading": "Maler",
-        "description": "Start med en ferdig mal. Innstillingene du allerede har (sted, kalendere og så videre), blir beholdt.",
-        "browseButton": "Utforsk maler"
       },
       "fullBackup": {
         "description": "Én fil med alt: skjermer, innstillinger, plikter, familiens historikk og utvidelsene dine. Bruk den når du skal flytte til en ny enhet.",
@@ -1089,7 +1084,7 @@
           "other": "{count} utvidelser må installeres på nytt. Åpne Utvidelser i editoren for å legge dem tilbake."
         }
       },
-      "description": "Lagre en kopi av alt, legg den tilbake, eller start med en mal.",
+      "description": "Lagre en kopi av alt, og legg den tilbake.",
       "restoreConfirm": {
         "title": "Gjenopprette fra en fil?",
         "message": "Dette erstatter alle innstillingene, skjermene, pliktene og måltidsplanene dine med det som ligger i filen. Alt du har endret siden filen ble laget, blir borte. Dette kan ikke angres, så lagre en sikkerhetskopi først hvis du kanskje vil ha dagens oppsett tilbake.",
@@ -1285,6 +1280,195 @@
             "title": "Slette denne sikkerhetskopien?",
             "message": "Lagret {when}. Den slettes fra denne huben. Kopier som allerede er sendt et annet sted, blir liggende der de er."
           }
+        }
+      },
+      "overview": {
+        "good": "Alt er sikkerhetskopiert",
+        "partial": {
+          "pictures": "Sikkerhetskopiert, uten bildene dine",
+          "keys": "Sikkerhetskopiert, uten nøklene dine",
+          "plugins": "Sikkerhetskopiert, uten noen av utvidelsene"
+        },
+        "behind": {
+          "one": "Ingen sikkerhetskopi på {count} dag",
+          "other": "Ingen sikkerhetskopi på {count} dager"
+        },
+        "behindMissed": "Denne huben var slått av eller opptatt da sikkerhetskopiene skulle lages.",
+        "waiting": "Den første sikkerhetskopien er på vei",
+        "waitingHelp": "Den lagres neste gang det er tid for det i tidsplanen.",
+        "never": "Ingenting er sikkerhetskopiert ennå",
+        "neverHelp": "Home Screens kan lagre en kopi av skjermene, familien, pliktene og bildene dine hver natt og beholde de nyeste. Du kan endre detaljene senere.",
+        "off": "Automatiske sikkerhetskopier er av",
+        "offHelp": "Sikkerhetskopiene nedenfor blir tatt vare på, men det lages ingen nye.",
+        "turnOn": "Sikkerhetskopier hver natt",
+        "saveOneFile": "Bare lagre én fil nå",
+        "days": {
+          "summary": "{good} av de siste {count} dagene",
+          "ok": "{day}: sikkerhetskopiert",
+          "failed": "{day}: prøvde å lage en sikkerhetskopi, men det gikk ikke",
+          "missed": "{day}: ingen sikkerhetskopi, denne huben var slått av eller opptatt",
+          "none": "{day}: ingen sikkerhetskopi var planlagt",
+          "oneWithout": {
+            "failed": "{day}: gikk ikke",
+            "missed": "{day} ble hoppet over: denne huben var slått av eller opptatt"
+          },
+          "manyWithout": {
+            "one": "{count} dag uten sikkerhetskopi",
+            "other": "{count} dager uten sikkerhetskopi"
+          }
+        },
+        "places": {
+          "one": "Lagret på {count} sted",
+          "other": "Lagret på {count} steder"
+        },
+        "placesNone": "Ikke lagret noe sted ennå",
+        "hubName": "På denne huben",
+        "hubWhy": "Raskest å få tilbake.",
+        "hubKept": {
+          "one": "{count} kopi · lagret {when}",
+          "other": "{count} kopier · sist lagret {when}"
+        },
+        "hubNone": "Ingen ennå",
+        "seeThem": "Se dem",
+        "folderWhy": "Trygt hvis denne huben går i stykker.",
+        "inside": {
+          "label": "I hver sikkerhetskopi",
+          "screens": "Skjermer og innstillinger",
+          "family": "Familie og plikter",
+          "lists": "Lister, notater og måltider",
+          "pictures": {
+            "used": "Bilder du bruker · {size}",
+            "all": "Alle bildene dine · {size}"
+          },
+          "keys": "Nøkler og innlogginger"
+        },
+        "restore": {
+          "title": "Få noe tilbake",
+          "description": "Velg en sikkerhetskopi. Ingenting endres før du har sett hva den inneholder, og sagt ja."
+        },
+        "markHub": "På denne huben",
+        "markFolder": "I lagringsmappen din",
+        "rows": {
+          "scheduleOn": {
+            "one": "{every} kl. {time} · beholder den siste",
+            "other": "{every} kl. {time} · beholder de siste {count}"
+          },
+          "file": "Lagre en fil du kan ta vare på",
+          "fileSummary": "Én fil med alt, til å ha i en skuff eller bruke på en ny enhet",
+          "earlierSummary": "Skjermene og innstillingene dine slik de var før du endret dem",
+          "updateSummary": {
+            "zero": "Ingenting lagret ennå",
+            "one": "{count} øyeblikksbilde fra før en oppdatering",
+            "other": "{count} øyeblikksbilder fra før oppdateringer"
+          },
+          "linkNone": "Ikke laget · lar en annen datamaskin hente den nyeste sikkerhetskopien"
+        }
+      },
+      "plus": {
+        "tile": {
+          "name": "Home Screens Plus",
+          "why": "Trygt hvis noe skjer hjemme.",
+          "notOn": "Ikke slått på",
+          "turnOn": "Slå på",
+          "turnOff": "Slå av",
+          "sent": "Låst · sendt {when}",
+          "waiting": "Låst · sendes med neste sikkerhetskopi",
+          "room": "{used} av {limit}",
+          "mark": "I Home Screens Plus",
+          "ended": {
+            "one": "Abonnementet ditt er avsluttet. {count} sikkerhetskopi er fortsatt lagret.",
+            "other": "Abonnementet ditt er avsluttet. {count} sikkerhetskopier er fortsatt lagret."
+          },
+          "unreachable": "Fikk ikke kontakt med Home Screens Plus akkurat nå.",
+          "errors": {
+            "unreachable": "Den siste sikkerhetskopien kunne ikke sendes. Fikk ikke kontakt med Home Screens Plus. Home Screens prøver igjen.",
+            "no-room": "Det er ikke plass til en ny sikkerhetskopi. Slett noen på nettstedet.",
+            "too-big": "Den siste sikkerhetskopien er for stor til å lagres i Home Screens Plus.",
+            "plus-needed": "Den siste sikkerhetskopien ble ikke sendt. Abonnementet ditt er avsluttet.",
+            "not-linked": "Den siste sikkerhetskopien ble ikke sendt. Denne huben er ikke lenger knyttet til kontoen din.",
+            "busy": "Home Screens Plus var opptatt. Home Screens prøver å sende sikkerhetskopien igjen.",
+            "refused": "Home Screens Plus tok ikke imot den siste sikkerhetskopien.",
+            "no-password": "Den siste sikkerhetskopien ble ikke sendt. Velg et passord for sikkerhetskopier først.",
+            "failed": "Den siste sikkerhetskopien kunne ikke sendes. Home Screens prøver igjen."
+          }
+        },
+        "turnOn": {
+          "step": "Trinn {step} av 2",
+          "title": "Ta vare på sikkerhetskopier i Home Screens Plus",
+          "what": "Hver gang en sikkerhetskopi er laget, låser denne huben den og sender en kopi til Home Screens Plus.",
+          "locked": "Låst betyr at den gjøres uleselig med passordet ditt for sikkerhetskopier før den forlater hjemmet ditt. Ingen hos Home Screens har det passordet, så ingen der kan noen gang se hva som er i sikkerhetskopiene dine, eller åpne dem for deg hvis passordet blir borte.",
+          "choosePassword": "Velg et passord for sikkerhetskopier. Hver sikkerhetskopi gjøres uleselig med det før den forlater hjemmet ditt. Det er det låst betyr. Ingen hos Home Screens har det passordet, så ingen der kan noen gang se hva som er i sikkerhetskopiene dine, eller åpne dem for deg hvis passordet blir borte.",
+          "passwordHint": "Minst {count} tegn. Dette er det samme passordet som låser nøklene i en sikkerhetskopi.",
+          "follows": "Det som sendes, er det tidsplanen sikkerhetskopierer, med bilder når tidsplanen tar dem med.",
+          "next": "Neste",
+          "problems": {
+            "notLinked": "Denne huben er ikke knyttet til kontoen din lenger. Knytt den til kontoen igjen først.",
+            "plusNeeded": "Dette krever et abonnement på Home Screens Plus.",
+            "unreachable": "Fikk ikke kontakt med Home Screens Plus, så ingenting ble slått på. Prøv igjen om litt.",
+            "noEditorPassword": "Velg et editorpassord først, under {place}.",
+            "noPassword": "Velg et passord for sikkerhetskopier først.",
+            "failed": "Det gikk ikke. Prøv igjen."
+          }
+        },
+        "code": {
+          "title": "Ta vare på gjenopprettingskoden din",
+          "why": "Hvis denne huben går i stykker og ingen husker passordet for sikkerhetskopier, åpner denne koden sikkerhetskopiene dine i stedet.",
+          "print": "Skriv ut",
+          "copy": "Kopier",
+          "copied": "Kopiert",
+          "saveFile": "Lagre som fil",
+          "keep": "Oppbevar den et annet sted enn på denne huben: i en skuff, i en passordbehandler eller i en e-post til deg selv.",
+          "warning": "Ingen hos Home Screens har denne koden. Uten passordet eller koden kan ingen åpne en sikkerhetskopi. Du kan se den igjen senere på denne siden, med passordet du logger inn med.",
+          "tick": "Jeg har tatt vare på gjenopprettingskoden",
+          "back": "Tilbake"
+        },
+        "sheet": {
+          "title": "Gjenopprettingskode for Home Screens",
+          "intro": "Denne koden åpner sikkerhetskopiene familien har i Home Screens Plus. Bruk den hvis Home Screens går i stykker og ingen husker passordet for sikkerhetskopier.",
+          "madeOn": "Laget {date}",
+          "how": "Slik får du alt tilbake i en ny installasjon av Home Screens: Sett den opp, knytt den til kontoen din under Innstillinger, åpne Sikkerhetskopier og data, og velg «Hent en sikkerhetskopi fra Home Screens Plus».",
+          "keepSafe": "Oppbevar dette arket et trygt sted. Alle som har denne koden og tilgang til kontoen din, kan åpne sikkerhetskopiene dine. Home Screens har ingen kopi av koden."
+        },
+        "turnOff": {
+          "title": "Slutte å sende sikkerhetskopier?",
+          "message": {
+            "one": "Denne huben slutter å sende sikkerhetskopier til Home Screens Plus. {count} sikkerhetskopi er allerede lagret der og blir liggende. Du kan laste den ned eller slette den på nettstedet, og gjenopprettingskoden din åpner den fortsatt.",
+            "other": "Denne huben slutter å sende sikkerhetskopier til Home Screens Plus. {count} sikkerhetskopier er allerede lagret der og blir liggende. Du kan laste dem ned eller slette dem på nettstedet, og gjenopprettingskoden din åpner dem fortsatt."
+          },
+          "confirm": "Slå av"
+        },
+        "get": {
+          "button": "Hent en sikkerhetskopi fra Home Screens Plus",
+          "title": "Sikkerhetskopier i Home Screens Plus",
+          "row": "{size} · fra {hub}",
+          "rowPictures": "{size} · med bilder · fra {hub}",
+          "empty": "Ingen sikkerhetskopier i Home Screens Plus ennå."
+        },
+        "locked": {
+          "title": "Denne sikkerhetskopien er låst",
+          "passwordHelp": "Skriv inn passordet for sikkerhetskopier som den ble låst med.",
+          "passwordLabel": "Passord for sikkerhetskopier",
+          "passwordWrong": "Det passordet åpner ikke denne sikkerhetskopien. Den kan være låst med et eldre passord for sikkerhetskopier.",
+          "useCode": "Bruk gjenopprettingskoden i stedet",
+          "codeHelp": "Skriv inn gjenopprettingskoden fra arket du skrev ut. Du kan bruke både store og små bokstaver.",
+          "codeLabel": "Gjenopprettingskode",
+          "codeWrong": "Den koden åpner ikke denne sikkerhetskopien.",
+          "usePassword": "Bruk passordet for sikkerhetskopier i stedet",
+          "open": "Åpne"
+        },
+        "fetching": {
+          "title": "Henter sikkerhetskopien din",
+          "working": "Henter den og låser den opp…",
+          "safe": "Ingenting på denne huben endres før hele sikkerhetskopien er hentet og sjekket."
+        },
+        "seeCode": {
+          "button": "Gjenopprettingskode",
+          "title": "Gjenopprettingskoden din",
+          "ask": "Skriv passordet du logger inn på Home Screens med. Det holder koden unna alle som bare går bort til skjermen.",
+          "passwordLabel": "Passord til Home Screens",
+          "show": "Vis koden",
+          "done": "Ferdig",
+          "failed": "Koden kunne ikke vises. Prøv igjen."
         }
       }
     },
@@ -2745,9 +2929,9 @@
       "forgotPasswordHintDocker": "Glemt passordet? På datamaskinen som kjører Docker, i mappen med compose-filen din, kjører du: {command}"
     },
     "remoteAccessPage": {
-      "description": "Åpne editoren og familiefjernkontrollen når du ikke er hjemme.",
+      "description": "Åpne Home Screens hvor som helst, og ha en låst kopi av sikkerhetskopiene dine utenfor hjemmet.",
       "loadFailed": "Kunne ikke sjekke fjerntilgangen. Last inn siden på nytt for å prøve igjen.",
-      "needsAttention": "Fjerntilgangen må sees på",
+      "needsAttention": "Home Screens Plus må sees på",
       "homeOnly": "Tilknytningen kan bare startes hjemme, på ditt eget Wi-Fi.",
       "actions": {
         "openSecurity": "Åpne Sikkerhet",
@@ -2788,7 +2972,7 @@
         },
         "cannotRun": {
           "title": "Fjerntilgang kan ikke kjøre på denne datamaskinen",
-          "body": "Fjerntilgangshjelperen finnes ikke i en versjon for datamaskinen Home Screens kjører på, så det er ingenting å sette opp her."
+          "body": "Fjerntilgangshjelperen finnes ikke i en versjon for datamaskinen Home Screens kjører på. Lagring av sikkerhetskopier virker her likevel. Vil du bruke fjerntilgang her også, kan den som satte opp Home Screens, installere cloudflared og starte Home Screens med HS_REMOTE_HELPER_PATH satt til stedet der det ligger."
         },
         "settingUp": {
           "title": "Setter opp fjerntilgang…",
@@ -2923,11 +3107,10 @@
         }
       },
       "intro": {
-        "title": "Bruk Home Screens når du ikke er hjemme",
-        "body": "Fjerntilgang gir familien sin egen nettadresse, som åpner editoren og familiefjernkontrollen hvor som helst. Home Screens blir hjemme, og det gjør også alt familien har lagret i den.",
-        "get": "Skaff fjerntilgang",
+        "title": "Ett abonnement, to ting Home Screens hjemme ikke klarer alene",
+        "get": "Skaff deg Home Screens Plus",
         "haveAccount": "Jeg har allerede en konto",
-        "paidNote": "Fjerntilgang er et betalt tillegg. Kontoen din, prisen og betalingen ligger på nettstedet til Home Screens, som åpnes i en ny fane. Home Screens hjemme ser aldri noe betalingskort.",
+        "paidNote": "Home Screens Plus er et betalt tillegg. Kontoen din, prisen og betalingen ligger på nettstedet til Home Screens, som åpnes i en ny fane. Home Screens hjemme ser aldri noe betalingskort, og alt hjemme virker like godt uten.",
         "worksHeading": "Virker utenfra",
         "works": {
           "editor": "Editoren og Innstillinger",
@@ -2946,7 +3129,13 @@
           "slowDetail": "For eksempel å gjenopprette en stor sikkerhetskopi"
         },
         "howLabel": "Slik virker det.",
-        "howBody": "Home Screens holder én linje åpen til fjerntilgangstjenesten, så ingenting åpnes på ruteren din. Det du gjør utenfra, går gjennom Cloudflare, selskapet som frakter det, på vei hjem til deg."
+        "howBody": "Home Screens holder én linje åpen til fjerntilgangstjenesten, så ingenting åpnes på ruteren din. Det du gjør utenfra, går gjennom Cloudflare, selskapet som frakter det, på vei hjem til deg.",
+        "gives": {
+          "remoteTitle": "Fjerntilgang",
+          "remoteBody": "Åpne editoren og familiefjernkontrollen når du ikke er hjemme.",
+          "backupsTitle": "Lagring av sikkerhetskopier",
+          "backupsBody": "En låst kopi av hver sikkerhetskopi, lagret utenfor hjemmet."
+        }
       },
       "code": {
         "title": "Engangskoden din",
@@ -2985,21 +3174,24 @@
       },
       "remove": {
         "title": "Stopp og fjern",
-        "body": "Tar bort fjerntilgang fra Home Screens.",
+        "body": "Tar bort Home Screens Plus fra Home Screens hjemme.",
         "button": "Stopp og fjern…",
         "removing": "Fjerner…",
-        "confirmTitle": "Fjerne fjerntilgang fra Home Screens?",
+        "confirmTitle": "Fjerne Home Screens Plus fra Home Screens hjemme?",
         "confirmBody": "Ingenting hjemme endres, og ingenting av det familien har lagret i Home Screens, blir rørt.",
         "does": {
           "fetched": "Det stenger adressen din, fjerner fjerntilgangshjelperen og kobler Home Screens fra kontoen din.",
-          "provided": "Det stenger adressen din, stopper fjerntilgangshjelperen og kobler Home Screens fra kontoen din."
+          "provided": "Det stenger adressen din, stopper fjerntilgangshjelperen og kobler Home Screens fra kontoen din.",
+          "none": "Det kobler denne Home Screens fra kontoen din."
         },
         "keeps": "Kontoen din, abonnementet og adressen din blir ikke rørt, så du kan knytte Home Screens til kontoen igjen, her eller i en ny installasjon.",
         "confirmDoes": {
           "fetched": "Adressen din stenges med en gang, fjerntilgangshjelperen fjernes, og Home Screens kobles fra kontoen din.",
-          "provided": "Adressen din stenges med en gang, fjerntilgangshjelperen stoppes, og Home Screens kobles fra kontoen din."
+          "provided": "Adressen din stenges med en gang, fjerntilgangshjelperen stoppes, og Home Screens kobles fra kontoen din.",
+          "none": "Denne Home Screens kobles fra kontoen din."
         },
-        "confirmSubscription": "Abonnementet ditt sies ikke opp. Vil du slutte å betale, går du til kontoen din på nettstedet."
+        "confirmSubscription": "Abonnementet ditt sies ikke opp. Vil du slutte å betale, går du til kontoen din på nettstedet.",
+        "backups": "Sikkerhetskopier sendes ikke lenger ut av hjemmet. De som allerede er lagret, blir liggende på kontoen din."
       },
       "steps": {
         "title": "Setter opp",
@@ -3040,10 +3232,6 @@
         "connecting": "Prøver å koble til…",
         "lastOpenedLabel": "Sist åpnet utenfra",
         "notOpenedYet": "Ikke siden Home Screens sist startet",
-        "subscriptionLabel": "Abonnement",
-        "subscriptionActive": "Aktivt",
-        "manage": "Administrer på nettstedet",
-        "subscriptionUnknown": "Kan ikke sjekkes akkurat nå",
         "signInPaused": "Innlogging utenfra er satt på pause til {time}"
       },
       "away": {
@@ -3057,6 +3245,26 @@
         "on": "Slå den av for å stenge adressen din en stund, når ingen trenger den eller mens du undersøker noe. Adressen din blir tatt vare på, og ingenting hjemme endres.",
         "off": "{address} åpnes igjen noen sekunder etter at du slår på bryteren. En telefon som prøvde adressen mens den var stengt, kan trenge et minutt eller to ekstra. Abonnementet stopper ikke selv om du slår den av.",
         "blocked": "Denne bryteren virker igjen når det ovenfor er ordnet."
+      },
+      "plan": {
+        "active": "Abonnementet ditt er aktivt",
+        "manage": "Administrer på nettstedet"
+      },
+      "storage": {
+        "title": "Lagring av sikkerhetskopier",
+        "on": "På",
+        "off": "Av",
+        "onBody": "En låst kopi av hver sikkerhetskopi, lagret utenfor hjemmet. Bare familien din kan åpne den.",
+        "offBody": "En låst kopi av hver sikkerhetskopi, lagret utenfor hjemmet, så du aldri mister skjermene, pliktene og bildene dine om et minnekort ryker eller Home Screens blir borte. Det følger med abonnementet.",
+        "lastSent": "Sist sendt",
+        "notYet": "Ikke ennå. Den sendes med neste sikkerhetskopi.",
+        "space": "Plass",
+        "spaceValue": {
+          "one": "{used} av {limit} brukt · {count} sikkerhetskopi",
+          "other": "{used} av {limit} brukt · {count} sikkerhetskopier"
+        },
+        "open": "Åpne {place}",
+        "needsSchedule": "Lagring av sikkerhetskopier sender de automatiske sikkerhetskopiene dine. Slå dem på først, under {place}."
       }
     },
     "shared": {

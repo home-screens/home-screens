@@ -96,6 +96,9 @@ const UNINDEXED_SETTINGS_ANCHORS: Record<string, string> = {
   'data.autoBackupFolder': 'a part of the Automatic backups card, anchored for the saved flash',
   'data.autoBackupLink': 'a part of the Automatic backups card, anchored for the saved flash',
   'data.autoBackupCopies': 'a part of the Automatic backups card, anchored for the saved flash',
+  'remoteAccess.backupStorage': 'only drawn for a linked home with a subscription; anchored for the way back from Backups & data',
+  'data.plusBackups': 'only drawn for a home with Home Screens Plus; a search result must not show the name to a home without it',
+  'data.plusBackupsGet': 'only drawn for a home with Home Screens Plus; found through data.fullBackupRestore beside it',
   'system.autoUpdateTime': 'only drawn once automatic updates are on; found through system.autoUpdate',
   'security.advancedNetwork': 'a fold around the address list, only drawn with a password set; its switches are indexed themselves',
 };

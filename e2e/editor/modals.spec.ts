@@ -3,7 +3,7 @@ import { test, expect } from '../fixtures';
 import { getConfig, putConfig, seedChores, seedFamily, seedHouseholdChores, seedMeals } from '../helpers/api';
 import { baseConfig, makeScreen, textModule, choreChartModule } from '../helpers/config-fixtures';
 import { buildModuleInstance } from '../helpers/module-fixtures';
-import { autosaved, selectModule, moduleConfig } from '../helpers/editor';
+import { autosaved, selectModule, moduleConfig, openBackupRows, openEditor } from '../helpers/editor';
 import { stubModuleData } from '../helpers/stubs';
 
 /**
@@ -24,6 +24,7 @@ test.describe('layout export / import / templates (Data settings page)', () => {
   test('exporting the layout triggers a JSON download', async ({ page, request }) => {
     await putConfig(request, baseConfig());
     await page.goto(DATA_PAGE);
+    await openBackupRows(page);
 
     // Page button opens LayoutExportModal; the modal's "Export" fires the download.
     await page.getByRole('button', { name: 'Export layout' }).click();
@@ -39,6 +40,7 @@ test.describe('layout export / import / templates (Data settings page)', () => {
       screens: [makeScreen('screen-1', 'Screen 1', [textModule('BASE')])],
     }));
     await page.goto(DATA_PAGE);
+    await openBackupRows(page);
 
     // Two hidden `.json` file inputs exist (layout import + full restore); the
     // layout one is rendered first. Setting files fires its onChange directly,
@@ -59,9 +61,10 @@ test.describe('layout export / import / templates (Data settings page)', () => {
     await putConfig(request, baseConfig({
       screens: [makeScreen('screen-1', 'Screen 1', [textModule('BASE')])],
     }));
-    await page.goto(DATA_PAGE);
+    await openEditor(page);
 
-    await page.getByRole('button', { name: 'Browse templates' }).click();
+    await page.getByRole('button', { name: 'Add screen' }).click();
+    await page.getByRole('button', { name: /From template/ }).click();
     // Template cards are buttons whose accessible name includes the template
     // name, category, and description: match on the name substring.
     await page.getByRole('button', { name: /Family Dashboard/ }).click();

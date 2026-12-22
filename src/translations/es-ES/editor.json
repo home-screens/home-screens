@@ -938,8 +938,8 @@
           "title": "Deshacer una actualización"
         },
         "layouts": {
-          "title": "Diseños y plantillas",
-          "description": "Comparte el aspecto de tus pantallas o empieza desde una plantilla. Los datos de tu familia nunca van incluidos."
+          "title": "Compartir diseño",
+          "description": "El aspecto de tus pantallas en un archivo, sin los datos de tu familia."
         }
       },
       "intervalOptions": {
@@ -964,11 +964,6 @@
         "description": "Exporta el diseño de tu pantalla (pantallas, módulos, ajustes visuales) sin datos personales como ubicación, IDs de calendario o ajustes del dispositivo. Se puede compartir con seguridad.",
         "exportButton": "Exportar diseño",
         "importButton": "Importar diseño"
-      },
-      "templates": {
-        "heading": "Plantillas",
-        "description": "Empieza desde una plantilla preconstruida. Tus ajustes existentes (ubicación, calendarios, etc.) se conservan.",
-        "browseButton": "Explorar plantillas"
       },
       "fullBackup": {
         "description": "Un archivo con todo: pantallas, ajustes, tareas, el historial de la familia y tus plugins. Úsalo para pasar a un dispositivo nuevo.",
@@ -1101,7 +1096,7 @@
           "other": "Hay que volver a instalar {count} plugins. Abre Plugins en el editor para recuperarlos."
         }
       },
-      "description": "Guarda una copia de todo, restáurala o empieza desde una plantilla.",
+      "description": "Guarda una copia de todo y recupérala.",
       "restoreConfirm": {
         "title": "¿Restaurar desde un archivo?",
         "message": "Esto sustituye todos tus ajustes, pantallas, tareas y menús por lo que haya en el archivo. Todo lo que hayas cambiado desde que se creó ese archivo se perderá. Esto no se puede deshacer, así que guarda antes una copia de seguridad si quieres poder recuperar la configuración de hoy.",
@@ -1297,6 +1292,195 @@
             "title": "¿Eliminar esta copia?",
             "message": "Guardada el {when}. Se eliminará de este hub. Las copias que ya se enviaron a otro sitio se quedan donde están."
           }
+        }
+      },
+      "overview": {
+        "good": "Hay copia de seguridad de todo",
+        "partial": {
+          "pictures": "Hay copia, pero sin tus imágenes",
+          "keys": "Hay copia, pero sin tus claves",
+          "plugins": "Hay copia, pero sin algunos plugins"
+        },
+        "behind": {
+          "one": "Sin copia de seguridad desde hace {count} día",
+          "other": "Sin copia de seguridad desde hace {count} días"
+        },
+        "behindMissed": "Este hub estaba apagado u ocupado cuando tocaban.",
+        "waiting": "La primera copia de seguridad está en camino",
+        "waitingHelp": "Se guarda la próxima vez que toque según el horario.",
+        "never": "Todavía no hay ninguna copia de seguridad",
+        "neverHelp": "Home Screens puede guardar cada noche una copia de tus pantallas, la familia, las tareas y las imágenes, y conservar las más recientes. Puedes cambiar los detalles más tarde.",
+        "off": "Las copias automáticas están desactivadas",
+        "offHelp": "Las copias de abajo se conservan, pero no se hacen nuevas.",
+        "turnOn": "Hacer una copia cada noche",
+        "saveOneFile": "Solo guardar un archivo ahora",
+        "days": {
+          "summary": "{good} de los últimos {count} días",
+          "ok": "{day}: con copia",
+          "failed": "{day}: se intentó una copia y no funcionó",
+          "missed": "{day}: sin copia, este hub estaba apagado u ocupado",
+          "none": "{day}: no tocaba copia",
+          "oneWithout": {
+            "failed": "{day}: no funcionó",
+            "missed": "{day} sin copia: este hub estaba apagado u ocupado"
+          },
+          "manyWithout": {
+            "one": "{count} día sin copia de seguridad",
+            "other": "{count} días sin copia de seguridad"
+          }
+        },
+        "places": {
+          "one": "Guardado en {count} sitio",
+          "other": "Guardado en {count} sitios"
+        },
+        "placesNone": "Todavía no está guardado en ningún sitio",
+        "hubName": "En este hub",
+        "hubWhy": "Lo más rápido de recuperar.",
+        "hubKept": {
+          "one": "{count} conservada · guardada {when}",
+          "other": "{count} conservadas · la más reciente: {when}"
+        },
+        "hubNone": "Ninguna todavía",
+        "seeThem": "Verlas",
+        "folderWhy": "A salvo si este hub se estropea.",
+        "inside": {
+          "label": "En cada copia",
+          "screens": "Pantallas y ajustes",
+          "family": "Familia y tareas",
+          "lists": "Listas, notas y comidas",
+          "pictures": {
+            "used": "Imágenes que usas · {size}",
+            "all": "Todas tus imágenes · {size}"
+          },
+          "keys": "Claves y cuentas"
+        },
+        "restore": {
+          "title": "Recuperar algo",
+          "description": "Elige una copia. No cambia nada hasta que hayas visto lo que contiene y hayas dicho que sí."
+        },
+        "markHub": "En este hub",
+        "markFolder": "En tu carpeta en red",
+        "rows": {
+          "scheduleOn": {
+            "one": "{every} a las {time} · conserva la última",
+            "other": "{every} a las {time} · conserva las últimas {count}"
+          },
+          "file": "Guardar un archivo para conservarlo",
+          "fileSummary": "Un archivo con todo, para un cajón o un dispositivo nuevo",
+          "earlierSummary": "Tus pantallas y ajustes tal como estaban antes de cambiarlos",
+          "updateSummary": {
+            "zero": "Nada guardado todavía",
+            "one": "{count} instantánea de antes de una actualización",
+            "other": "{count} instantáneas de antes de las actualizaciones"
+          },
+          "linkNone": "Sin crear · permite que otro ordenador descargue la copia más reciente"
+        }
+      },
+      "plus": {
+        "tile": {
+          "name": "Home Screens Plus",
+          "why": "A salvo si pasa algo en casa.",
+          "notOn": "Sin activar",
+          "turnOn": "Activar",
+          "turnOff": "Desactivar",
+          "sent": "Bloqueada · enviada {when}",
+          "waiting": "Bloqueada · sale con la próxima copia",
+          "room": "{used} de {limit}",
+          "mark": "En Home Screens Plus",
+          "ended": {
+            "one": "Tu suscripción ha terminado. Aún se guarda {count} copia.",
+            "other": "Tu suscripción ha terminado. Aún se guardan {count} copias."
+          },
+          "unreachable": "Ahora mismo no se puede conectar con Home Screens Plus.",
+          "errors": {
+            "unreachable": "No se pudo enviar la última copia. No se pudo conectar con Home Screens Plus. Se volverá a intentar.",
+            "no-room": "No queda sitio para una copia nueva. Elimina algunas en el sitio web.",
+            "too-big": "La última copia es demasiado grande para Home Screens Plus.",
+            "plus-needed": "La última copia no se envió. Tu suscripción ha terminado.",
+            "not-linked": "La última copia no se envió. Este hub ya no está vinculado a tu cuenta.",
+            "busy": "Home Screens Plus estaba ocupado. Se volverá a intentar la copia.",
+            "refused": "Home Screens Plus no aceptó la última copia.",
+            "no-password": "La última copia no se envió. Elige primero una contraseña de las copias.",
+            "failed": "No se pudo enviar la última copia. Se volverá a intentar."
+          }
+        },
+        "turnOn": {
+          "step": "Paso {step} de 2",
+          "title": "Guardar copias en Home Screens Plus",
+          "what": "Cada vez que se hace una copia, este hub la bloquea y la envía también a Home Screens Plus.",
+          "locked": "Bloqueada quiere decir que se vuelve ilegible con tu contraseña de las copias antes de salir de casa. Nadie en Home Screens tiene esa contraseña, así que allí nadie podrá ver nunca lo que hay en tus copias, ni abrirlas por ti si pierdes la contraseña.",
+          "choosePassword": "Elige una contraseña de las copias. Cada copia se vuelve ilegible con ella antes de salir de casa: eso es lo que quiere decir bloqueada. Nadie en Home Screens tiene esa contraseña, así que allí nadie podrá ver nunca lo que hay en tus copias, ni abrirlas por ti si pierdes la contraseña.",
+          "passwordHint": "Al menos {count} caracteres. Es la misma contraseña de las copias que bloquea las claves dentro de una copia.",
+          "follows": "Se envía lo que se copia según el horario, con las imágenes cuando el horario las incluye.",
+          "next": "Siguiente",
+          "problems": {
+            "notLinked": "Este hub ya no está vinculado a tu cuenta. Vuelve a vincularlo primero.",
+            "plusNeeded": "Esto necesita una suscripción a Home Screens Plus.",
+            "unreachable": "No se pudo conectar con Home Screens Plus, así que no se ha activado nada. Inténtalo de nuevo en un momento.",
+            "noEditorPassword": "Pon primero una contraseña del editor en {place}.",
+            "noPassword": "Elige primero una contraseña de las copias.",
+            "failed": "No ha funcionado. Inténtalo de nuevo."
+          }
+        },
+        "code": {
+          "title": "Guarda tu código de recuperación",
+          "why": "Si este hub se estropea y nadie recuerda la contraseña de las copias, este código abre tus copias en su lugar.",
+          "print": "Imprimir",
+          "copy": "Copiar",
+          "copied": "Copiado",
+          "saveFile": "Guardar como archivo",
+          "keep": "Guárdalo en un sitio que no sea este hub: un cajón, un gestor de contraseñas o un correo para ti.",
+          "warning": "Nadie en Home Screens tiene este código. Sin la contraseña ni el código, nadie puede abrir una copia. Puedes volver a verlo más adelante en esta página, con la contraseña con la que entras.",
+          "tick": "He guardado el código de recuperación",
+          "back": "Atrás"
+        },
+        "sheet": {
+          "title": "Código de recuperación de Home Screens",
+          "intro": "Este código abre las copias de esta familia guardadas en Home Screens Plus. Úsalo si tu Home Screens se estropea y nadie recuerda la contraseña de las copias.",
+          "madeOn": "Creado el {date}",
+          "how": "Para recuperarlo todo en un Home Screens nuevo: configúralo, vincúlalo a tu cuenta en Ajustes, abre Copias y datos y elige «Traer una copia de Home Screens Plus».",
+          "keepSafe": "Guarda esta hoja en un lugar seguro. Cualquiera con este código y tu cuenta puede abrir tus copias. Home Screens no guarda ninguna copia de este código."
+        },
+        "turnOff": {
+          "title": "¿Dejar de enviar copias?",
+          "message": {
+            "one": "Este hub dejará de enviar copias a Home Screens Plus. La {count} copia ya guardada se queda donde está. Puedes descargarla o eliminarla en el sitio web, y tu código de recuperación la sigue abriendo.",
+            "other": "Este hub dejará de enviar copias a Home Screens Plus. Las {count} copias ya guardadas se quedan donde están. Puedes descargarlas o eliminarlas en el sitio web, y tu código de recuperación las sigue abriendo."
+          },
+          "confirm": "Desactivar"
+        },
+        "get": {
+          "button": "Traer una copia de Home Screens Plus",
+          "title": "Copias en Home Screens Plus",
+          "row": "{size} · de {hub}",
+          "rowPictures": "{size} · con imágenes · de {hub}",
+          "empty": "Todavía no hay copias guardadas en Home Screens Plus."
+        },
+        "locked": {
+          "title": "Esta copia está bloqueada",
+          "passwordHelp": "Escribe la contraseña de las copias con la que se bloqueó.",
+          "passwordLabel": "Contraseña de las copias",
+          "passwordWrong": "Esa contraseña no abre esta copia. Puede que se bloqueara con una contraseña anterior.",
+          "useCode": "Usar el código de recuperación",
+          "codeHelp": "Escribe el código de recuperación de tu hoja impresa. Valen mayúsculas y minúsculas.",
+          "codeLabel": "Código de recuperación",
+          "codeWrong": "Ese código no abre esta copia.",
+          "usePassword": "Usar la contraseña de las copias",
+          "open": "Abrir"
+        },
+        "fetching": {
+          "title": "Trayendo tu copia",
+          "working": "Trayéndola y desbloqueándola…",
+          "safe": "Nada cambia en este hub hasta que la copia entera haya llegado y se haya comprobado."
+        },
+        "seeCode": {
+          "button": "Código de recuperación",
+          "title": "Tu código de recuperación",
+          "ask": "Escribe la contraseña con la que entras en Home Screens. Así no ve el código cualquiera que se acerque a esta pantalla.",
+          "passwordLabel": "Contraseña de Home Screens",
+          "show": "Mostrar el código",
+          "done": "Listo",
+          "failed": "No se pudo mostrar el código. Inténtalo de nuevo."
         }
       }
     },
@@ -2757,9 +2941,9 @@
       "forgotPasswordHintDocker": "¿Has olvidado la contraseña? En el ordenador donde funciona Docker, desde la carpeta donde está tu archivo compose, ejecuta este comando: {command}"
     },
     "remoteAccessPage": {
-      "description": "Abre el editor y el mando familiar cuando estés fuera de casa.",
+      "description": "Abre Home Screens desde cualquier sitio y guarda una copia bloqueada de tus copias de seguridad fuera de casa.",
       "loadFailed": "No se pudo comprobar el acceso remoto. Recarga la página para volver a intentarlo.",
-      "needsAttention": "Hay que revisar el acceso remoto",
+      "needsAttention": "Hay que revisar Home Screens Plus",
       "homeOnly": "La vinculación solo se puede empezar en casa, con tu propia Wi-Fi.",
       "actions": {
         "openSecurity": "Abrir Seguridad",
@@ -2800,7 +2984,7 @@
         },
         "cannotRun": {
           "title": "El acceso remoto no puede funcionar en este ordenador",
-          "body": "No hay ayudante de acceso remoto para el ordenador en el que funciona Home Screens, así que aquí no hay nada que configurar."
+          "body": "No hay ayudante de acceso remoto para el ordenador en el que funciona Home Screens. El almacenamiento de copias funciona aquí igualmente. Para usar también aquí el acceso remoto, quien instaló Home Screens puede instalar cloudflared e iniciar Home Screens con HS_REMOTE_HELPER_PATH apuntando a donde está."
         },
         "settingUp": {
           "title": "Configurando el acceso remoto…",
@@ -2935,11 +3119,10 @@
         }
       },
       "intro": {
-        "title": "Usa Home Screens fuera de casa",
-        "body": "El acceso remoto da a tu familia su propia dirección web, que abre el editor y el mando familiar desde cualquier lugar. Home Screens se queda en casa, igual que todo lo que tu familia guarda en él.",
-        "get": "Conseguir acceso remoto",
+        "title": "Una suscripción, dos cosas que el Home Screens de casa no puede hacer solo",
+        "get": "Conseguir Home Screens Plus",
         "haveAccount": "Ya tengo una cuenta",
-        "paidNote": "El acceso remoto es un extra de pago. Tu cuenta, el precio y el pago están en el sitio web de Home Screens, que se abre en una pestaña nueva. El Home Screens de casa nunca ve tu tarjeta.",
+        "paidNote": "Home Screens Plus es un extra de pago. Tu cuenta, el precio y el pago están en el sitio web de Home Screens, que se abre en una pestaña nueva. El Home Screens de casa nunca ve tu tarjeta, y en casa todo funciona igual sin él.",
         "worksHeading": "Funciona desde fuera",
         "works": {
           "editor": "El editor y los Ajustes",
@@ -2958,7 +3141,13 @@
           "slowDetail": "Por ejemplo, restaurar una copia de seguridad grande"
         },
         "howLabel": "Cómo funciona.",
-        "howBody": "Home Screens mantiene una sola línea abierta con el servicio de acceso remoto, así que no se abre nada en tu router. Lo que haces desde fuera pasa por Cloudflare, la empresa que lo transporta, de camino a tu casa."
+        "howBody": "Home Screens mantiene una sola línea abierta con el servicio de acceso remoto, así que no se abre nada en tu router. Lo que haces desde fuera pasa por Cloudflare, la empresa que lo transporta, de camino a tu casa.",
+        "gives": {
+          "remoteTitle": "Acceso remoto",
+          "remoteBody": "Abre el editor y el mando familiar cuando estés fuera de casa.",
+          "backupsTitle": "Almacenamiento de copias",
+          "backupsBody": "Una copia bloqueada de cada copia de seguridad, guardada fuera de casa."
+        }
       },
       "code": {
         "title": "Tu código de un solo uso",
@@ -2997,21 +3186,24 @@
       },
       "remove": {
         "title": "Detener y quitar",
-        "body": "Quita el acceso remoto de este Home Screens.",
+        "body": "Quita Home Screens Plus de este Home Screens.",
         "button": "Detener y quitar…",
         "removing": "Quitando…",
-        "confirmTitle": "¿Quitar el acceso remoto de este Home Screens?",
+        "confirmTitle": "¿Quitar Home Screens Plus de este Home Screens?",
         "confirmBody": "En casa no cambia nada, y nada de lo que tu familia guarda en Home Screens se toca.",
         "does": {
           "fetched": "Cierra tu dirección, quita el ayudante de acceso remoto y desvincula este Home Screens de tu cuenta.",
-          "provided": "Cierra tu dirección, detiene el ayudante de acceso remoto y desvincula este Home Screens de tu cuenta."
+          "provided": "Cierra tu dirección, detiene el ayudante de acceso remoto y desvincula este Home Screens de tu cuenta.",
+          "none": "Desvincula este Home Screens de tu cuenta."
         },
         "keeps": "Tu cuenta, tu suscripción y tu dirección no se tocan, así que puedes volver a vincular aquí o en un Home Screens nuevo.",
         "confirmDoes": {
           "fetched": "Tu dirección se cierra enseguida, el ayudante de acceso remoto se quita y este Home Screens se desvincula de tu cuenta.",
-          "provided": "Tu dirección se cierra enseguida, el ayudante de acceso remoto se detiene y este Home Screens se desvincula de tu cuenta."
+          "provided": "Tu dirección se cierra enseguida, el ayudante de acceso remoto se detiene y este Home Screens se desvincula de tu cuenta.",
+          "none": "Este Home Screens se desvincula de tu cuenta."
         },
-        "confirmSubscription": "Tu suscripción no se cancela. Para dejar de pagar, ve a tu cuenta en el sitio web."
+        "confirmSubscription": "Tu suscripción no se cancela. Para dejar de pagar, ve a tu cuenta en el sitio web.",
+        "backups": "Dejan de enviarse copias fuera de casa. Las que ya están guardadas siguen en tu cuenta."
       },
       "steps": {
         "title": "Configuración",
@@ -3052,10 +3244,6 @@
         "connecting": "Intentando conectar…",
         "lastOpenedLabel": "Última vez que se abrió desde fuera",
         "notOpenedYet": "Ninguna desde que Home Screens arrancó por última vez",
-        "subscriptionLabel": "Suscripción",
-        "subscriptionActive": "Activa",
-        "manage": "Gestionar en el sitio web",
-        "subscriptionUnknown": "Ahora no se puede comprobar",
         "signInPaused": "Iniciar sesión desde fuera está en pausa hasta las {time}"
       },
       "away": {
@@ -3069,6 +3257,26 @@
         "on": "Desactívalo para cerrar tu dirección un tiempo, cuando nadie la necesite o mientras revisas algo. Tu dirección se conserva y en casa no cambia nada.",
         "off": "{address} vuelve a abrirse unos segundos después de activarlo. Un móvil que la probó mientras estaba cerrada puede necesitar un minuto o dos más. Desactivarlo no detiene tu suscripción.",
         "blocked": "Este interruptor volverá a funcionar cuando se resuelva lo de arriba."
+      },
+      "plan": {
+        "active": "Tu suscripción está activa",
+        "manage": "Gestionar en el sitio web"
+      },
+      "storage": {
+        "title": "Almacenamiento de copias",
+        "on": "Activado",
+        "off": "Desactivado",
+        "onBody": "Una copia bloqueada de cada copia de seguridad, guardada fuera de casa. Solo tu familia puede abrirla.",
+        "offBody": "Una copia bloqueada de cada copia de seguridad, guardada fuera de casa, para que una tarjeta de memoria rota o un Home Screens perdido nunca te hagan perder tus pantallas, tareas e imágenes. Viene con tu suscripción.",
+        "lastSent": "Último envío",
+        "notYet": "Todavía no. Sale con la próxima copia.",
+        "space": "Espacio",
+        "spaceValue": {
+          "one": "{used} de {limit} en uso · {count} copia",
+          "other": "{used} de {limit} en uso · {count} copias"
+        },
+        "open": "Abrir {place}",
+        "needsSchedule": "El almacenamiento de copias envía tus copias automáticas. Actívalas primero en {place}."
       }
     },
     "shared": {

@@ -49,6 +49,11 @@ export interface ResolvedAutoBackup {
   includeKeys: boolean;
 }
 
+/** Days between scheduled backups, or null while the schedule is off. */
+export function scheduledEveryDays(settings: ResolvedAutoBackup): number | null {
+  return settings.enabled ? INTERVAL_DAYS[settings.every] : null;
+}
+
 /** The setting with every default filled in. The only place defaults are decided. */
 export function resolveAutoBackupSettings(settings: AutoBackupSettings | undefined | null): ResolvedAutoBackup {
   const stored = typeof settings?.time === 'string' ? parseTimeToMinutes(settings.time) : null;

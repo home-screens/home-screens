@@ -55,7 +55,7 @@ export class MalformedEnvelopeError extends Error {
   }
 }
 
-function deriveKey(passphrase: string, salt: Buffer, params: ScryptParams): Promise<Buffer> {
+export function deriveKey(passphrase: string, salt: Buffer, params: ScryptParams): Promise<Buffer> {
   return new Promise((resolve, reject) => {
     crypto.scrypt(
       passphrase.normalize('NFKC'),
@@ -118,7 +118,7 @@ export async function encryptCredentials(
  * untrusted input, and N is a memory multiplier. 2**20 with r=8 would ask for
  * a gigabyte.
  */
-function validateParams(params: ScryptParams): void {
+export function validateParams(params: ScryptParams): void {
   const okPowerOfTwo = Number.isInteger(params.N) && params.N > 1 && (params.N & (params.N - 1)) === 0;
   if (!okPowerOfTwo || params.N > 1 << 20) throw new MalformedEnvelopeError();
   if (!Number.isInteger(params.r) || params.r < 1 || params.r > 32) throw new MalformedEnvelopeError();

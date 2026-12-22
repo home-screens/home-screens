@@ -926,8 +926,8 @@
           "title": "Undo an update"
         },
         "layouts": {
-          "title": "Layouts and templates",
-          "description": "Share your screens' look, or start from a template. Neither carries your family's data."
+          "title": "Share layout",
+          "description": "Your screens' look as a file, without your family's data."
         }
       },
       "intervalOptions": {
@@ -952,11 +952,6 @@
         "description": "Export your screen layout (screens, modules, visual settings) without personal data like location, calendar IDs, or device settings. Safe to share with others.",
         "exportButton": "Export layout",
         "importButton": "Import layout"
-      },
-      "templates": {
-        "heading": "Templates",
-        "description": "Start from a pre-built template. Your existing settings (location, calendars, etc.) are preserved.",
-        "browseButton": "Browse templates"
       },
       "fullBackup": {
         "description": "One file with everything: screens, settings, chores, the family's history and your plugins. Use it to move to a new device.",
@@ -1089,7 +1084,7 @@
           "other": "{count} plugins need installing again. Open Plugins in the editor to put them back."
         }
       },
-      "description": "Save a copy of everything, put it back, or start from a template.",
+      "description": "Save a copy of everything, and put it back.",
       "restoreConfirm": {
         "title": "Restore from a file?",
         "message": "This replaces all of your settings, screens, chores and meal plans with what is in the file. Anything you have changed since that file was made is gone. This cannot be undone, so save a backup first if you might want today's setup back.",
@@ -1285,6 +1280,195 @@
             "title": "Delete this backup?",
             "message": "Saved {when}. It is deleted from this hub. Copies already sent somewhere else stay where they are."
           }
+        }
+      },
+      "overview": {
+        "good": "Everything is backed up",
+        "partial": {
+          "pictures": "Backed up, without your pictures",
+          "keys": "Backed up, without your keys",
+          "plugins": "Backed up, without some plugins"
+        },
+        "behind": {
+          "one": "No backup for {count} day",
+          "other": "No backup for {count} days"
+        },
+        "behindMissed": "This hub was off or busy when they were due.",
+        "waiting": "The first backup is on its way",
+        "waitingHelp": "It is saved the next time the schedule comes round.",
+        "never": "Nothing is backed up yet",
+        "neverHelp": "Home Screens can save a copy of your screens, family, chores and pictures every night, and keep the newest ones. You can change the details later.",
+        "off": "Automatic backups are off",
+        "offHelp": "The backups below are kept, and no new ones are being made.",
+        "turnOn": "Back up every night",
+        "saveOneFile": "Just save one file now",
+        "days": {
+          "summary": "{good} of the last {count} days",
+          "ok": "{day}: backed up",
+          "failed": "{day}: a backup was tried and did not work",
+          "missed": "{day}: no backup, this hub was off or busy",
+          "none": "{day}: no backup was due",
+          "oneWithout": {
+            "failed": "{day}: did not work",
+            "missed": "{day} missed: this hub was off or busy"
+          },
+          "manyWithout": {
+            "one": "{count} day without a backup",
+            "other": "{count} days without a backup"
+          }
+        },
+        "places": {
+          "one": "Kept in {count} place",
+          "other": "Kept in {count} places"
+        },
+        "placesNone": "Not kept anywhere yet",
+        "hubName": "On this hub",
+        "hubWhy": "The quickest to get back.",
+        "hubKept": {
+          "one": "{count} kept · saved {when}",
+          "other": "{count} kept · newest {when}"
+        },
+        "hubNone": "None yet",
+        "seeThem": "See them",
+        "folderWhy": "Safe if this hub breaks.",
+        "inside": {
+          "label": "In every backup",
+          "screens": "Screens & settings",
+          "family": "Family & chores",
+          "lists": "Lists, notes & meals",
+          "pictures": {
+            "used": "Pictures you use · {size}",
+            "all": "All your pictures · {size}"
+          },
+          "keys": "Keys & sign-ins"
+        },
+        "restore": {
+          "title": "Get something back",
+          "description": "Pick a backup. Nothing changes until you have seen what is in it and said yes."
+        },
+        "markHub": "On this hub",
+        "markFolder": "In your storage folder",
+        "rows": {
+          "scheduleOn": {
+            "one": "{every} at {time} · keeps the last one",
+            "other": "{every} at {time} · keeps the last {count}"
+          },
+          "file": "Save a file to keep",
+          "fileSummary": "One file with everything, for a drawer or a new device",
+          "earlierSummary": "Your screens and settings as they were before you changed them",
+          "updateSummary": {
+            "zero": "Nothing kept yet",
+            "one": "{count} snapshot from before an update",
+            "other": "{count} snapshots from before updates"
+          },
+          "linkNone": "Not made · lets another computer fetch the newest backup"
+        }
+      },
+      "plus": {
+        "tile": {
+          "name": "Home Screens Plus",
+          "why": "Safe if something happens at home.",
+          "notOn": "Not turned on",
+          "turnOn": "Turn on",
+          "turnOff": "Turn off",
+          "sent": "Locked · sent {when}",
+          "waiting": "Locked · goes with the next backup",
+          "room": "{used} of {limit}",
+          "mark": "In Home Screens Plus",
+          "ended": {
+            "one": "Your subscription has ended. {count} backup is still kept.",
+            "other": "Your subscription has ended. {count} backups are still kept."
+          },
+          "unreachable": "Home Screens Plus could not be reached just now.",
+          "errors": {
+            "unreachable": "The last backup could not be sent. Home Screens Plus could not be reached. It will be tried again.",
+            "no-room": "There is no room left for a new backup. Delete some on the website.",
+            "too-big": "The last backup is too big to keep in Home Screens Plus.",
+            "plus-needed": "The last backup was not sent. Your subscription has ended.",
+            "not-linked": "The last backup was not sent. This hub is no longer linked to your account.",
+            "busy": "Home Screens Plus was busy. The backup will be tried again.",
+            "refused": "Home Screens Plus did not take the last backup.",
+            "no-password": "The last backup was not sent. Choose a backup password first.",
+            "failed": "The last backup could not be sent. It will be tried again."
+          }
+        },
+        "turnOn": {
+          "step": "Step {step} of 2",
+          "title": "Keep backups in Home Screens Plus",
+          "what": "After each backup is made, this hub locks it and sends a copy to Home Screens Plus.",
+          "locked": "Locked means scrambled with your backup password before it leaves your home. Nobody at Home Screens has that password, so nobody there can ever see what is in your backups, or open them for you if the password is lost.",
+          "choosePassword": "Choose a backup password. Each backup is scrambled with it before it leaves your home, which is what locked means. Nobody at Home Screens has that password, so nobody there can ever see what is in your backups, or open them for you if the password is lost.",
+          "passwordHint": "At least {count} characters. This is the same backup password that locks the keys in a backup.",
+          "follows": "It sends what the schedule backs up, with pictures when the schedule includes them.",
+          "next": "Next",
+          "problems": {
+            "notLinked": "This hub is not linked to your account any more. Link it again first.",
+            "plusNeeded": "This needs a Home Screens Plus subscription.",
+            "unreachable": "Home Screens Plus could not be reached, so nothing was turned on. Try again in a moment.",
+            "noEditorPassword": "Set an editor password first, in {place}.",
+            "noPassword": "Choose a backup password first.",
+            "failed": "That did not work. Try again."
+          }
+        },
+        "code": {
+          "title": "Save your recovery code",
+          "why": "If this hub breaks and nobody remembers the backup password, this code opens your backups instead.",
+          "print": "Print",
+          "copy": "Copy",
+          "copied": "Copied",
+          "saveFile": "Save as a file",
+          "keep": "Keep it somewhere that is not this hub: a drawer, a password manager, an email to yourself.",
+          "warning": "Nobody at Home Screens has this code. Without the password or the code, nobody can open a backup. You can see it again later on this page, with the password you sign in with.",
+          "tick": "I have saved the recovery code",
+          "back": "Back"
+        },
+        "sheet": {
+          "title": "Home Screens recovery code",
+          "intro": "This code opens the backups kept in Home Screens Plus for this family. Use it if your Home Screens breaks and nobody remembers the backup password.",
+          "madeOn": "Made on {date}",
+          "how": "To get everything back on a new Home Screens: set it up, link it to your account in Settings, then open Backups & data and choose \"Get a backup from Home Screens Plus\".",
+          "keepSafe": "Keep this sheet somewhere safe. Anyone with this code and your account can open your backups. Home Screens does not have a copy of it."
+        },
+        "turnOff": {
+          "title": "Stop sending backups?",
+          "message": {
+            "one": "This hub will stop sending backups to Home Screens Plus. The {count} backup already kept stays where it is. You can download or delete it on the website, and your recovery code still opens it.",
+            "other": "This hub will stop sending backups to Home Screens Plus. The {count} backups already kept stay where they are. You can download or delete them on the website, and your recovery code still opens them."
+          },
+          "confirm": "Turn off"
+        },
+        "get": {
+          "button": "Get a backup from Home Screens Plus",
+          "title": "Backups in Home Screens Plus",
+          "row": "{size} · from {hub}",
+          "rowPictures": "{size} · with pictures · from {hub}",
+          "empty": "No backups are kept in Home Screens Plus yet."
+        },
+        "locked": {
+          "title": "This backup is locked",
+          "passwordHelp": "Type the backup password it was locked with.",
+          "passwordLabel": "Backup password",
+          "passwordWrong": "That password does not open this backup. It may have been locked with an older backup password.",
+          "useCode": "Use the recovery code instead",
+          "codeHelp": "Type the recovery code from your printed sheet. Capital or small letters both work.",
+          "codeLabel": "Recovery code",
+          "codeWrong": "That code does not open this backup.",
+          "usePassword": "Use the backup password instead",
+          "open": "Open"
+        },
+        "fetching": {
+          "title": "Getting your backup",
+          "working": "Fetching and unlocking it…",
+          "safe": "Nothing on this hub changes until the whole backup has arrived and been checked."
+        },
+        "seeCode": {
+          "button": "Recovery code",
+          "title": "Your recovery code",
+          "ask": "Type the password you sign in to Home Screens with. It keeps the code from anyone who walks up to this screen.",
+          "passwordLabel": "Home Screens password",
+          "show": "Show the code",
+          "done": "Done",
+          "failed": "The code could not be shown. Try again."
         }
       }
     },
@@ -2745,9 +2929,9 @@
       "forgotPasswordHintDocker": "Forgot the password? On the computer running Docker, in the folder with your compose file, run: {command}"
     },
     "remoteAccessPage": {
-      "description": "Open the editor and the family remote when you are away from home.",
+      "description": "Open Home Screens from anywhere, and keep a locked copy of your backups away from home.",
       "loadFailed": "Couldn't check remote access. Reload the page to try again.",
-      "needsAttention": "Remote access needs a look",
+      "needsAttention": "Home Screens Plus needs a look",
       "homeOnly": "Linking can only be started at home, on your own Wi-Fi.",
       "actions": {
         "openSecurity": "Open Security",
@@ -2788,7 +2972,7 @@
         },
         "cannotRun": {
           "title": "Remote access can't run on this computer",
-          "body": "The remote access helper has no version for the computer Home Screens is running on, so there is nothing to set up here."
+          "body": "The remote access helper has no version for the computer Home Screens is running on. Backup storage works here all the same. To use remote access here too, whoever set up Home Screens can install cloudflared and start Home Screens with HS_REMOTE_HELPER_PATH set to where it is."
         },
         "settingUp": {
           "title": "Setting up remote access…",
@@ -2923,11 +3107,10 @@
         }
       },
       "intro": {
-        "title": "Use Home Screens away from home",
-        "body": "Remote access gives your family its own web address that opens the editor and the family remote from anywhere. Home Screens stays at home, and so does everything your family keeps in it.",
-        "get": "Get remote access",
+        "title": "One subscription, two things Home Screens at home cannot do by itself",
+        "get": "Get Home Screens Plus",
         "haveAccount": "I already have an account",
-        "paidNote": "Remote access is a paid extra. Your account, the price and paying are all on the Home Screens website, which opens in a new tab. Home Screens at home never sees a card.",
+        "paidNote": "Home Screens Plus is a paid extra. Your account, the price and paying are all on the Home Screens website, which opens in a new tab. Home Screens at home never sees a card, and everything at home works the same without it.",
         "worksHeading": "Works from outside",
         "works": {
           "editor": "The editor and Settings",
@@ -2946,7 +3129,13 @@
           "slowDetail": "Such as restoring a big backup"
         },
         "howLabel": "How it works.",
-        "howBody": "Home Screens keeps one line open to the remote access service, so nothing is opened on your router. What you do from outside passes through Cloudflare, the company that carries it, on its way to your home."
+        "howBody": "Home Screens keeps one line open to the remote access service, so nothing is opened on your router. What you do from outside passes through Cloudflare, the company that carries it, on its way to your home.",
+        "gives": {
+          "remoteTitle": "Remote access",
+          "remoteBody": "Open the editor and the family remote when you are away from home.",
+          "backupsTitle": "Backup storage",
+          "backupsBody": "A locked copy of each backup, kept away from home."
+        }
       },
       "code": {
         "title": "Your one-time code",
@@ -2985,21 +3174,24 @@
       },
       "remove": {
         "title": "Stop and remove",
-        "body": "Takes remote access off this Home Screens.",
+        "body": "Takes Home Screens Plus off this Home Screens.",
         "button": "Stop and remove…",
         "removing": "Removing…",
-        "confirmTitle": "Remove remote access from this Home Screens?",
+        "confirmTitle": "Remove Home Screens Plus from this Home Screens?",
         "confirmBody": "Nothing at home changes, and nothing your family keeps in Home Screens is touched.",
         "does": {
           "fetched": "It closes your address, removes the remote access helper and unlinks this Home Screens from your account.",
-          "provided": "It closes your address, stops the remote access helper and unlinks this Home Screens from your account."
+          "provided": "It closes your address, stops the remote access helper and unlinks this Home Screens from your account.",
+          "none": "It unlinks this Home Screens from your account."
         },
         "keeps": "Your account, your subscription and your address are not touched, so you can link again here or on a new Home Screens.",
         "confirmDoes": {
           "fetched": "Your address closes straight away, the remote access helper is removed and this Home Screens is unlinked from your account.",
-          "provided": "Your address closes straight away, the remote access helper is stopped and this Home Screens is unlinked from your account."
+          "provided": "Your address closes straight away, the remote access helper is stopped and this Home Screens is unlinked from your account.",
+          "none": "This Home Screens is unlinked from your account."
         },
-        "confirmSubscription": "Your subscription is not cancelled. To stop paying, go to your account on the website."
+        "confirmSubscription": "Your subscription is not cancelled. To stop paying, go to your account on the website.",
+        "backups": "Backups stop being sent away from home. The ones already kept stay with your account."
       },
       "steps": {
         "title": "Setting up",
@@ -3040,10 +3232,6 @@
         "connecting": "Trying to connect…",
         "lastOpenedLabel": "Last opened from outside",
         "notOpenedYet": "Not since Home Screens last started",
-        "subscriptionLabel": "Subscription",
-        "subscriptionActive": "Active",
-        "manage": "Manage on the website",
-        "subscriptionUnknown": "Can't check right now",
         "signInPaused": "Signing in from outside is paused until {time}"
       },
       "away": {
@@ -3057,6 +3245,26 @@
         "on": "Turn it off to close your address for a while, when nobody needs it or while you look into something. Your address is kept and nothing at home changes.",
         "off": "{address} opens again a few seconds after you turn this on. A phone that tried it while it was closed may need a minute or two more. Turning it off does not stop your subscription.",
         "blocked": "This switch works again once the thing above is sorted out."
+      },
+      "plan": {
+        "active": "Your subscription is active",
+        "manage": "Manage on the website"
+      },
+      "storage": {
+        "title": "Backup storage",
+        "on": "On",
+        "off": "Off",
+        "onBody": "A locked copy of each backup, kept away from home. Only your family can open it.",
+        "offBody": "A locked copy of each backup, kept away from home, so a broken memory card or a lost Home Screens never costs you your screens, chores and pictures. It comes with your subscription.",
+        "lastSent": "Last sent",
+        "notYet": "Not yet. It goes with the next backup.",
+        "space": "Space",
+        "spaceValue": {
+          "one": "{used} of {limit} used · {count} backup",
+          "other": "{used} of {limit} used · {count} backups"
+        },
+        "open": "Open {place}",
+        "needsSchedule": "Backup storage sends your automatic backups. Turn those on first, on {place}."
       }
     },
     "shared": {

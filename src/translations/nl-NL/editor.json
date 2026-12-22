@@ -926,8 +926,8 @@
           "title": "Update ongedaan maken"
         },
         "layouts": {
-          "title": "Lay-outs en sjablonen",
-          "description": "Deel hoe je schermen eruitzien, of begin met een sjabloon. Geen van beide bevat de gegevens van je gezin."
+          "title": "Lay-out delen",
+          "description": "Het uiterlijk van je schermen als bestand, zonder de gegevens van je gezin."
         }
       },
       "intervalOptions": {
@@ -952,11 +952,6 @@
         "description": "Exporteer je schermlay-out (schermen, modules, visuele instellingen) zonder persoonlijke gegevens zoals locatie, agenda-ID's of apparaatinstellingen. Veilig om met anderen te delen.",
         "exportButton": "Lay-out exporteren",
         "importButton": "Lay-out importeren"
-      },
-      "templates": {
-        "heading": "Sjablonen",
-        "description": "Begin met een kant-en-klare sjabloon. Je bestaande instellingen (locatie, agenda's, enz.) blijven behouden.",
-        "browseButton": "Sjablonen bekijken"
       },
       "fullBackup": {
         "description": "Eén bestand met alles: schermen, instellingen, klusjes, de geschiedenis van het gezin en je plugins. Handig om over te stappen op een nieuw apparaat.",
@@ -1089,7 +1084,7 @@
           "other": "{count} plugins moeten opnieuw worden geïnstalleerd. Open Plugins in de editor om ze terug te zetten."
         }
       },
-      "description": "Bewaar een kopie van alles, zet die terug of begin met een sjabloon.",
+      "description": "Sla een kopie van alles op en zet die terug.",
       "restoreConfirm": {
         "title": "Terugzetten uit een bestand?",
         "message": "Dit vervangt al je instellingen, schermen, klusjes en maaltijdplannen door wat er in het bestand staat. Alles wat je sinds dat bestand hebt gewijzigd, is weg. Dit kan niet ongedaan worden gemaakt, dus maak eerst een back-up als je de opzet van vandaag misschien terug wilt.",
@@ -1285,6 +1280,195 @@
             "title": "Deze back-up verwijderen?",
             "message": "Opgeslagen op {when}. De back-up wordt van deze hub verwijderd. Kopieën die al ergens anders heen zijn gestuurd, blijven waar ze zijn."
           }
+        }
+      },
+      "overview": {
+        "good": "Alles is geback-upt",
+        "partial": {
+          "pictures": "Geback-upt, zonder je afbeeldingen",
+          "keys": "Geback-upt, zonder je sleutels",
+          "plugins": "Geback-upt, zonder enkele plug-ins"
+        },
+        "behind": {
+          "one": "Al {count} dag geen back-up",
+          "other": "Al {count} dagen geen back-up"
+        },
+        "behindMissed": "Deze hub stond uit of was bezig toen ze gemaakt moesten worden.",
+        "waiting": "De eerste back-up komt eraan",
+        "waitingHelp": "Die wordt opgeslagen op het eerstvolgende geplande moment.",
+        "never": "Er is nog niets geback-upt",
+        "neverHelp": "Home Screens kan elke nacht een kopie van je schermen, het gezin, de klusjes en de afbeeldingen opslaan en de nieuwste bewaren. De details kun je later aanpassen.",
+        "off": "Automatische back-ups staan uit",
+        "offHelp": "De back-ups hieronder blijven bewaard en er worden geen nieuwe gemaakt.",
+        "turnOn": "Elke nacht een back-up maken",
+        "saveOneFile": "Nu alleen één bestand opslaan",
+        "days": {
+          "summary": "{good} van de laatste {count} dagen",
+          "ok": "{day}: geback-upt",
+          "failed": "{day}: er is een back-up geprobeerd en die is niet gelukt",
+          "missed": "{day}: geen back-up, deze hub stond uit of was bezig",
+          "none": "{day}: er stond geen back-up gepland",
+          "oneWithout": {
+            "failed": "{day}: niet gelukt",
+            "missed": "{day} overgeslagen: deze hub stond uit of was bezig"
+          },
+          "manyWithout": {
+            "one": "{count} dag zonder back-up",
+            "other": "{count} dagen zonder back-up"
+          }
+        },
+        "places": {
+          "one": "Bewaard op {count} plek",
+          "other": "Bewaard op {count} plekken"
+        },
+        "placesNone": "Nog nergens bewaard",
+        "hubName": "Op deze hub",
+        "hubWhy": "Het snelst terug te halen.",
+        "hubKept": {
+          "one": "{count} bewaard · opgeslagen {when}",
+          "other": "{count} bewaard · nieuwste {when}"
+        },
+        "hubNone": "Nog geen",
+        "seeThem": "Bekijken",
+        "folderWhy": "Veilig als deze hub stukgaat.",
+        "inside": {
+          "label": "In elke back-up",
+          "screens": "Schermen en instellingen",
+          "family": "Gezin en klusjes",
+          "lists": "Lijsten, notities en maaltijden",
+          "pictures": {
+            "used": "Afbeeldingen die je gebruikt · {size}",
+            "all": "Al je afbeeldingen · {size}"
+          },
+          "keys": "Sleutels en aanmeldingen"
+        },
+        "restore": {
+          "title": "Iets terughalen",
+          "description": "Kies een back-up. Er verandert niets voordat je hebt gezien wat erin zit en ja hebt gezegd."
+        },
+        "markHub": "Op deze hub",
+        "markFolder": "In je opslagmap",
+        "rows": {
+          "scheduleOn": {
+            "one": "{every} om {time} · bewaart de laatste",
+            "other": "{every} om {time} · bewaart de laatste {count}"
+          },
+          "file": "Een bestand opslaan om te bewaren",
+          "fileSummary": "Eén bestand met alles, voor in een la of voor een nieuw apparaat",
+          "earlierSummary": "Je schermen en instellingen zoals ze waren voordat je ze aanpaste",
+          "updateSummary": {
+            "zero": "Nog niets bewaard",
+            "one": "{count} momentopname van vóór een update",
+            "other": "{count} momentopnamen van vóór updates"
+          },
+          "linkNone": "Niet gemaakt · laat een andere computer de nieuwste back-up ophalen"
+        }
+      },
+      "plus": {
+        "tile": {
+          "name": "Home Screens Plus",
+          "why": "Veilig als er thuis iets gebeurt.",
+          "notOn": "Niet aangezet",
+          "turnOn": "Aanzetten",
+          "turnOff": "Uitzetten",
+          "sent": "Vergrendeld · verstuurd {when}",
+          "waiting": "Vergrendeld · gaat mee met de volgende back-up",
+          "room": "{used} van {limit}",
+          "mark": "Staat in Home Screens Plus",
+          "ended": {
+            "one": "Je abonnement is afgelopen. Er wordt nog {count} back-up bewaard.",
+            "other": "Je abonnement is afgelopen. Er worden nog {count} back-ups bewaard."
+          },
+          "unreachable": "Home Screens Plus is nu even niet bereikbaar.",
+          "errors": {
+            "unreachable": "De laatste back-up kon niet worden verstuurd. Home Screens Plus was niet bereikbaar. Het wordt opnieuw geprobeerd.",
+            "no-room": "Er is geen ruimte meer voor een nieuwe back-up. Verwijder er een paar op de website.",
+            "too-big": "De laatste back-up is te groot voor Home Screens Plus.",
+            "plus-needed": "De laatste back-up is niet verstuurd. Je abonnement is afgelopen.",
+            "not-linked": "De laatste back-up is niet verstuurd. Deze hub is niet meer aan je account gekoppeld.",
+            "busy": "Home Screens Plus had het te druk. De back-up wordt opnieuw geprobeerd.",
+            "refused": "Home Screens Plus heeft de laatste back-up niet aangenomen.",
+            "no-password": "De laatste back-up is niet verstuurd. Kies eerst een back-upwachtwoord.",
+            "failed": "De laatste back-up kon niet worden verstuurd. Het wordt opnieuw geprobeerd."
+          }
+        },
+        "turnOn": {
+          "step": "Stap {step} van 2",
+          "title": "Back-ups bewaren in Home Screens Plus",
+          "what": "Na elke back-up vergrendelt deze hub hem en stuurt een kopie naar Home Screens Plus.",
+          "locked": "Vergrendeld betekent dat de back-up met je back-upwachtwoord onleesbaar wordt gemaakt voordat hij je huis verlaat. Niemand bij Home Screens heeft dat wachtwoord. Niemand daar kan dus ooit zien wat er in je back-ups zit, of ze voor je openen als het wachtwoord kwijt is.",
+          "choosePassword": "Kies een back-upwachtwoord. Elke back-up wordt daarmee onleesbaar gemaakt voordat hij je huis verlaat. Dat is wat vergrendeld betekent. Niemand bij Home Screens heeft dat wachtwoord. Niemand daar kan dus ooit zien wat er in je back-ups zit, of ze voor je openen als het wachtwoord kwijt is.",
+          "passwordHint": "Minstens {count} tekens. Dit is hetzelfde back-upwachtwoord dat de sleutels in een back-up vergrendelt.",
+          "follows": "De hub verstuurt dezelfde back-ups als het schema maakt, met afbeeldingen als het schema die meeneemt.",
+          "next": "Volgende",
+          "problems": {
+            "notLinked": "Deze hub is niet meer aan je account gekoppeld. Koppel hem eerst opnieuw.",
+            "plusNeeded": "Hiervoor is een abonnement op Home Screens Plus nodig.",
+            "unreachable": "Home Screens Plus is niet bereikbaar, dus er is niets aangezet. Probeer het zo nog eens.",
+            "noEditorPassword": "Stel eerst een editorwachtwoord in bij {place}.",
+            "noPassword": "Kies eerst een back-upwachtwoord.",
+            "failed": "Dat is niet gelukt. Probeer het opnieuw."
+          }
+        },
+        "code": {
+          "title": "Bewaar je herstelcode",
+          "why": "Als deze hub stukgaat en niemand het back-upwachtwoord nog weet, opent deze code je back-ups.",
+          "print": "Afdrukken",
+          "copy": "Kopiëren",
+          "copied": "Gekopieerd",
+          "saveFile": "Opslaan als bestand",
+          "keep": "Bewaar hem ergens anders dan op deze hub: in een la, in een wachtwoordmanager of in een e-mail aan jezelf.",
+          "warning": "Niemand bij Home Screens heeft deze code. Zonder het wachtwoord of de code kan niemand een back-up openen. Je kunt hem later op deze pagina opnieuw bekijken, met het wachtwoord waarmee je je aanmeldt.",
+          "tick": "Ik heb de herstelcode bewaard",
+          "back": "Terug"
+        },
+        "sheet": {
+          "title": "Herstelcode voor Home Screens",
+          "intro": "Deze code opent de back-ups van dit gezin in Home Screens Plus. Gebruik hem als jullie Home Screens stukgaat en niemand het back-upwachtwoord nog weet.",
+          "madeOn": "Gemaakt op {date}",
+          "how": "Zo haal je alles terug op een nieuwe Home Screens: stel hem in, koppel hem bij Instellingen aan jullie account, open dan Back-ups & gegevens en kies \"Een back-up ophalen uit Home Screens Plus\".",
+          "keepSafe": "Bewaar dit blad op een veilige plek. Iedereen met deze code en jullie account kan jullie back-ups openen. Home Screens heeft er geen kopie van."
+        },
+        "turnOff": {
+          "title": "Stoppen met back-ups versturen?",
+          "message": {
+            "one": "Deze hub stuurt geen back-ups meer naar Home Screens Plus. De {count} back-up die al is bewaard, blijft staan. Je kunt hem op de website downloaden of verwijderen, en je herstelcode opent hem nog steeds.",
+            "other": "Deze hub stuurt geen back-ups meer naar Home Screens Plus. De {count} back-ups die al zijn bewaard, blijven staan. Je kunt ze op de website downloaden of verwijderen, en je herstelcode opent ze nog steeds."
+          },
+          "confirm": "Uitzetten"
+        },
+        "get": {
+          "button": "Een back-up ophalen uit Home Screens Plus",
+          "title": "Back-ups in Home Screens Plus",
+          "row": "{size} · van {hub}",
+          "rowPictures": "{size} · met afbeeldingen · van {hub}",
+          "empty": "Er worden nog geen back-ups bewaard in Home Screens Plus."
+        },
+        "locked": {
+          "title": "Deze back-up is vergrendeld",
+          "passwordHelp": "Typ het back-upwachtwoord waarmee hij is vergrendeld.",
+          "passwordLabel": "Back-upwachtwoord",
+          "passwordWrong": "Dat wachtwoord opent deze back-up niet. Misschien is hij met een ouder back-upwachtwoord vergrendeld.",
+          "useCode": "Gebruik in plaats daarvan de herstelcode",
+          "codeHelp": "Typ de herstelcode van je afgedrukte blad. Hoofdletters en kleine letters werken allebei.",
+          "codeLabel": "Herstelcode",
+          "codeWrong": "Die code opent deze back-up niet.",
+          "usePassword": "Gebruik in plaats daarvan het back-upwachtwoord",
+          "open": "Openen"
+        },
+        "fetching": {
+          "title": "Je back-up wordt opgehaald",
+          "working": "Ophalen en ontgrendelen…",
+          "safe": "Er verandert niets op deze hub tot de hele back-up is aangekomen en gecontroleerd."
+        },
+        "seeCode": {
+          "button": "Herstelcode",
+          "title": "Je herstelcode",
+          "ask": "Typ het wachtwoord waarmee je je bij Home Screens aanmeldt. Zo ziet niet iedereen die naar dit scherm loopt de code.",
+          "passwordLabel": "Wachtwoord van Home Screens",
+          "show": "Code tonen",
+          "done": "Klaar",
+          "failed": "De code kon niet worden getoond. Probeer het opnieuw."
         }
       }
     },
@@ -2745,9 +2929,9 @@
       "forgotPasswordHintDocker": "Wachtwoord vergeten? Ga op de computer waarop Docker draait naar de map met je compose-bestand en voer daar deze opdracht uit: {command}"
     },
     "remoteAccessPage": {
-      "description": "Open de editor en de gezinsafstandsbediening als je niet thuis bent.",
+      "description": "Open Home Screens overal vandaan, en bewaar een vergrendelde kopie van je back-ups buiten de deur.",
       "loadFailed": "Toegang op afstand kon niet worden gecontroleerd. Laad de pagina opnieuw om het nog eens te proberen.",
-      "needsAttention": "Toegang op afstand vraagt even aandacht",
+      "needsAttention": "Home Screens Plus vraagt even aandacht",
       "homeOnly": "Koppelen kan alleen thuis worden gestart, op je eigen wifi.",
       "actions": {
         "openSecurity": "Beveiliging openen",
@@ -2788,7 +2972,7 @@
         },
         "cannotRun": {
           "title": "Toegang op afstand kan op deze computer niet draaien",
-          "body": "Het hulpprogramma voor toegang op afstand bestaat niet voor de computer waarop Home Screens draait, dus hier valt niets in te stellen."
+          "body": "Het hulpprogramma voor toegang op afstand bestaat niet voor de computer waarop Home Screens draait. Back-upopslag werkt hier wel gewoon. Wil je hier ook toegang op afstand gebruiken, dan kan degene die Home Screens heeft ingesteld cloudflared installeren en Home Screens starten met HS_REMOTE_HELPER_PATH ingesteld op de plek waar het staat."
         },
         "settingUp": {
           "title": "Toegang op afstand wordt ingesteld…",
@@ -2923,11 +3107,10 @@
         }
       },
       "intro": {
-        "title": "Gebruik Home Screens als je niet thuis bent",
-        "body": "Toegang op afstand geeft je gezin een eigen webadres dat de editor en de gezinsafstandsbediening overal vandaan opent. Home Screens blijft thuis, net als alles wat je gezin erin bewaart.",
-        "get": "Toegang op afstand nemen",
+        "title": "Eén abonnement, twee dingen die Home Screens thuis niet zelf kan",
+        "get": "Home Screens Plus nemen",
         "haveAccount": "Ik heb al een account",
-        "paidNote": "Toegang op afstand is een betaalde extra. Je account, de prijs en het betalen staan allemaal op de website van Home Screens, die in een nieuw tabblad opengaat. Home Screens thuis krijgt nooit een betaalkaart te zien.",
+        "paidNote": "Home Screens Plus is een betaalde extra. Je account, de prijs en het betalen staan allemaal op de website van Home Screens, die in een nieuw tabblad opengaat. Home Screens thuis krijgt nooit een betaalkaart te zien, en thuis werkt alles hetzelfde zonder.",
         "worksHeading": "Werkt van buitenaf",
         "works": {
           "editor": "De editor en Instellingen",
@@ -2946,7 +3129,13 @@
           "slowDetail": "Zoals een grote back-up terugzetten"
         },
         "howLabel": "Zo werkt het.",
-        "howBody": "Home Screens houdt één lijn open naar de dienst voor toegang op afstand, dus er wordt niets opengezet op je router. Wat je van buitenaf doet, gaat op weg naar je huis via Cloudflare, het bedrijf dat het doorgeeft."
+        "howBody": "Home Screens houdt één lijn open naar de dienst voor toegang op afstand, dus er wordt niets opengezet op je router. Wat je van buitenaf doet, gaat op weg naar je huis via Cloudflare, het bedrijf dat het doorgeeft.",
+        "gives": {
+          "remoteTitle": "Toegang op afstand",
+          "remoteBody": "Open de editor en de gezinsafstandsbediening als je niet thuis bent.",
+          "backupsTitle": "Back-upopslag",
+          "backupsBody": "Een vergrendelde kopie van elke back-up, buiten de deur bewaard."
+        }
       },
       "code": {
         "title": "Je eenmalige code",
@@ -2985,21 +3174,24 @@
       },
       "remove": {
         "title": "Stoppen en verwijderen",
-        "body": "Haalt toegang op afstand van deze Home Screens af.",
+        "body": "Haalt Home Screens Plus van deze Home Screens af.",
         "button": "Stoppen en verwijderen…",
         "removing": "Verwijderen…",
-        "confirmTitle": "Toegang op afstand van deze Home Screens verwijderen?",
+        "confirmTitle": "Home Screens Plus van deze Home Screens verwijderen?",
         "confirmBody": "Thuis verandert er niets, en niets van wat je gezin in Home Screens bewaart wordt aangeraakt.",
         "does": {
           "fetched": "Dit sluit je adres, verwijdert het hulpprogramma voor toegang op afstand en maakt deze Home Screens los van je account.",
-          "provided": "Dit sluit je adres, stopt het hulpprogramma voor toegang op afstand en maakt deze Home Screens los van je account."
+          "provided": "Dit sluit je adres, stopt het hulpprogramma voor toegang op afstand en maakt deze Home Screens los van je account.",
+          "none": "Dit maakt deze Home Screens los van je account."
         },
         "keeps": "Je account, je abonnement en je adres blijven onaangeroerd, dus je kunt hier of op een nieuwe Home Screens opnieuw koppelen.",
         "confirmDoes": {
           "fetched": "Je adres gaat meteen dicht, het hulpprogramma voor toegang op afstand wordt verwijderd en deze Home Screens wordt losgemaakt van je account.",
-          "provided": "Je adres gaat meteen dicht, het hulpprogramma voor toegang op afstand wordt gestopt en deze Home Screens wordt losgemaakt van je account."
+          "provided": "Je adres gaat meteen dicht, het hulpprogramma voor toegang op afstand wordt gestopt en deze Home Screens wordt losgemaakt van je account.",
+          "none": "Deze Home Screens wordt losgemaakt van je account."
         },
-        "confirmSubscription": "Je abonnement wordt niet opgezegd. Ga naar je account op de website om te stoppen met betalen."
+        "confirmSubscription": "Je abonnement wordt niet opgezegd. Ga naar je account op de website om te stoppen met betalen.",
+        "backups": "Er worden geen back-ups meer naar buiten gestuurd. De back-ups die al zijn bewaard, blijven bij je account."
       },
       "steps": {
         "title": "Instellen",
@@ -3040,10 +3232,6 @@
         "connecting": "Bezig met verbinden…",
         "lastOpenedLabel": "Laatst van buitenaf geopend",
         "notOpenedYet": "Niet sinds Home Screens voor het laatst is gestart",
-        "subscriptionLabel": "Abonnement",
-        "subscriptionActive": "Actief",
-        "manage": "Beheren op de website",
-        "subscriptionUnknown": "Kan nu niet worden nagekeken",
         "signInPaused": "Aanmelden van buitenaf is gepauzeerd tot {time}"
       },
       "away": {
@@ -3057,6 +3245,26 @@
         "on": "Zet dit uit om je adres een tijdje te sluiten, als niemand het nodig heeft of terwijl je iets uitzoekt. Je adres blijft bewaard en thuis verandert er niets.",
         "off": "{address} gaat een paar seconden nadat je dit aanzet weer open. Een telefoon die het adres probeerde terwijl het gesloten was, heeft misschien een minuut of twee langer nodig. Uitzetten stopt je abonnement niet.",
         "blocked": "Deze schakelaar werkt weer zodra het probleem hierboven is opgelost."
+      },
+      "plan": {
+        "active": "Je abonnement is actief",
+        "manage": "Beheren op de website"
+      },
+      "storage": {
+        "title": "Back-upopslag",
+        "on": "Aan",
+        "off": "Uit",
+        "onBody": "Een vergrendelde kopie van elke back-up, buiten de deur bewaard. Alleen jouw gezin kan hem openen.",
+        "offBody": "Een vergrendelde kopie van elke back-up, buiten de deur bewaard, zodat een kapotte geheugenkaart of een kwijtgeraakte Home Screens je nooit je schermen, klusjes en afbeeldingen kost. Het hoort bij je abonnement.",
+        "lastSent": "Laatst verstuurd",
+        "notYet": "Nog niet. Hij gaat mee met de volgende back-up.",
+        "space": "Ruimte",
+        "spaceValue": {
+          "one": "{used} van {limit} gebruikt · {count} back-up",
+          "other": "{used} van {limit} gebruikt · {count} back-ups"
+        },
+        "open": "{place} openen",
+        "needsSchedule": "Back-upopslag verstuurt je automatische back-ups. Zet die eerst aan bij {place}."
       }
     },
     "shared": {

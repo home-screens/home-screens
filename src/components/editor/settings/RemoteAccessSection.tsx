@@ -1,8 +1,8 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { AlertTriangle, Check, ExternalLink, Info, Minus, type LucideIcon } from 'lucide-react';
+import { AlertTriangle, Check, CloudUpload, ExternalLink, Globe, Info, Minus, type LucideIcon } from 'lucide-react';
 import Button from '@/components/ui/Button';
 import FieldHint from '@/components/ui/FieldHint';
 import Notice from '@/components/ui/Notice';
@@ -27,6 +27,9 @@ import { DeviceCodeButton } from '../DeviceCodeParts';
 import { SettingsPanel, SettingsPanelPart, SettingsSectionHeading } from './shared/SettingsPanel';
 import StatusLead from './shared/StatusLead';
 import { AddressPanel, TurnOnStepsPanel } from './RemoteAccessOnParts';
+import { BackupStoragePanel, PlanStrip, PlusMark } from './PlusPageParts';
+import { plusTileShown } from './PlusBackupTile';
+import { useAwayBackups } from './useAwayBackups';
 import { useRemoteAccessStatus } from './useRemoteAccessStatus';
 
 const PAGE = 'settings.remoteAccessPage';
@@ -92,6 +95,11 @@ export default function RemoteAccessSection() {
   const router = useRouter();
   const confirm = useConfirmStore((s) => s.confirm);
   const { status, loadFailed, actions } = useRemoteAccessStatus();
+  const away = useAwayBackups();
+  // What the account keeps is asked again whenever the page moves on: a renewal brings backup storage back by itself.
+  const body = status ? remoteAccessView(status).body : null;
+  const refreshAway = away.refresh;
+  useEffect(() => { void refreshAway(); }, [body, refreshAway]);
   const locale = useFormattingLocale();
   const timezone = useEditorHouseholdTimezone();
   const timeFormat = useHouseholdTimeFormat(useEditorStore((s) => s.config?.settings?.timeFormat));
@@ -122,7 +130,7 @@ export default function RemoteAccessSection() {
   };
 
   // A helper that came with the install is stopped, never removed.
-  const helperWords = status.helper === 'provided' ? 'provided' : 'fetched';
+  const helperWords = status.helper;
 
   function failureWords(error: unknown): string {
     if (error instanceof HubUnreachableError) return tCore('refusals.hubUnreachable');
@@ -163,7 +171,7 @@ export default function RemoteAccessSection() {
     const sure = await confirm(buildDeleteConfirm({
       verb: 'remove',
       question: t(`${PAGE}.remove.confirmTitle`),
-      consequence: `${t(`${PAGE}.remove.confirmDoes.${helperWords}`)} ${t(`${PAGE}.remove.confirmBody`)} ${t(`${PAGE}.remove.confirmSubscription`)}`,
+      consequence: `${t(`${PAGE}.remove.confirmDoes.${helperWords}`)} ${t(`${PAGE}.remove.backups`)} ${t(`${PAGE}.remove.confirmBody`)} ${t(`${PAGE}.remove.confirmSubscription`)}`,
     }, tCore));
     if (sure) await run('remove', actions.remove);
   }
@@ -224,7 +232,7 @@ export default function RemoteAccessSection() {
   }
 
   const removePanel = (
-    <SettingsPanel title={t(`${PAGE}.remove.title`)} description={`${t(`${PAGE}.remove.body`)} ${t(`${PAGE}.remove.does.${helperWords}`)} ${t(`${PAGE}.remove.keeps`)}`}>
+    <SettingsPanel title={t(`${PAGE}.remove.title`)} description={`${t(`${PAGE}.remove.body`)} ${t(`${PAGE}.remove.does.${helperWords}`)} ${t(`${PAGE}.remove.backups`)} ${t(`${PAGE}.remove.keeps`)}`}>
       <SettingsPanelPart>
         <Button size="sm" disabled={!view.canRemove || busy !== null} onClick={() => void remove()} data-testid="remote-access-remove">
           {busy === 'remove' ? t(`${PAGE}.remove.removing`) : t(`${PAGE}.remove.button`)}
@@ -236,6 +244,9 @@ export default function RemoteAccessSection() {
 
   return (
     <section className="space-y-3" data-testid="remote-access-page" data-state={view.body}>
+      {/* Whether it is still running is the service's to say, and it has to be reached to say it. */}
+      {status.linked?.reachable && view.body !== 'ended' && view.body !== 'waiting' && <PlanStrip website={status.linked.website} />}
+
       <StatusLead tone={view.lead.tone} title={t(view.lead.titleKey, words)} data-field-id="remoteAccess.status" data-testid="remote-access-lead">
         {t(view.lead.bodyKey, words)}
       </StatusLead>
@@ -256,10 +267,22 @@ export default function RemoteAccessSection() {
       {failure && failure.during === view.body && <Notice tone="danger" role="alert" testId="remote-access-failure">{failure.words}</Notice>}
 
       {view.body === 'intro' && (
-        <SettingsPanel title={t(`${PAGE}.intro.title`)}>
+        <SettingsPanel title={<span className="flex items-center gap-2"><PlusMark />{t(`${PAGE}.intro.title`)}</span>}>
           <SettingsPanelPart>
-            <p className="text-[13px] leading-relaxed text-hs-text-body">{t(`${PAGE}.intro.body`)}</p>
-            <div className="mt-3 flex flex-wrap items-center gap-2">
+            <ul className="space-y-2.5">
+              {([['remote', Globe], ['backups', CloudUpload]] as const).map(([key, Icon]) => (
+                <li key={key} className="flex items-start gap-3">
+                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-hs-border bg-hs-card text-hs-text-secondary">
+                    <Icon className="h-4 w-4" aria-hidden />
+                  </span>
+                  <span className="min-w-0">
+                    <span className="block text-[13px] font-medium text-hs-text-primary">{t(`${PAGE}.intro.gives.${key}Title`)}</span>
+                    <span className="block text-xs text-hs-text-muted">{t(`${PAGE}.intro.gives.${key}Body`)}</span>
+                  </span>
+                </li>
+              ))}
+            </ul>
+            <div className="mt-4 flex flex-wrap items-center gap-2">
               <Button
                 variant="primary"
                 disabled={!view.canStart || busy !== null}
@@ -278,6 +301,8 @@ export default function RemoteAccessSection() {
             <FieldHint className="mt-2.5">{t(`${PAGE}.intro.paidNote`)}</FieldHint>
             {status.fromOutside && <FieldHint className="mt-1.5">{t(`${PAGE}.homeOnly`)}</FieldHint>}
           </SettingsPanelPart>
+          {/* What works from outside is about remote access, which a computer with no helper never has. */}
+          {status.helper !== 'none' && (<>
           <SettingsPanelPart className="grid gap-5 sm:grid-cols-2">
             <OutsideList
               heading={t(`${PAGE}.intro.worksHeading`)}
@@ -307,6 +332,7 @@ export default function RemoteAccessSection() {
               <b className="font-semibold text-hs-text-muted">{t(`${PAGE}.intro.howLabel`)}</b> {t(`${PAGE}.intro.howBody`)}
             </FieldHint>
           </SettingsPanelPart>
+          </>)}
         </SettingsPanel>
       )}
 
@@ -400,6 +426,8 @@ export default function RemoteAccessSection() {
           </SettingsPanelPart>
         </SettingsPanel>
       )}
+
+      {status.linked && plusTileShown(away) && <BackupStoragePanel away={away} />}
 
       {status.linked && removePanel}
     </section>

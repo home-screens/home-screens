@@ -1,7 +1,8 @@
 'use client';
 
 import { useState, useRef, useCallback, useEffect, useMemo } from 'react';
-import { Check } from 'lucide-react';
+import { ArrowUpFromLine, CalendarClock, Check, FileDown, History, LayoutGrid, Link2 } from 'lucide-react';
+import { useSearchParams } from 'next/navigation';
 import { useEditorStore } from '@/stores/editor-store';
 import { useEditorHouseholdTimezone } from '@/components/editor/useEditorHouseholdClock';
 import { useConfirmStore } from '@/stores/confirm-store';
@@ -14,12 +15,20 @@ import Toggle from '@/components/ui/Toggle';
 import LayoutExportModal from '@/components/editor/LayoutExportModal';
 import { useLayoutFileImport } from '@/hooks/useLayoutFileImport';
 import LayoutImportModal from '@/components/editor/LayoutImportModal';
-import TemplateFlow from '@/components/editor/TemplateFlow';
 import BackupPasswordModal from '@/components/editor/settings/BackupPasswordModal';
 import { useBackupRestore } from '@/components/editor/settings/useBackupRestore';
-import AutoBackupSection from '@/components/editor/settings/AutoBackupSection';
+import {
+  AutoBackupSchedule, LinkCard, RestorePoints, useAutoBackupSettings, useWhen,
+} from '@/components/editor/settings/AutoBackupSection';
+import { useAutoBackup } from '@/components/editor/settings/useAutoBackup';
+import BackupsOverview from '@/components/editor/settings/BackupsOverview';
+import { plusTileShown } from '@/components/editor/settings/PlusBackupTile';
+import { FetchingBackupWindow, LockedBackupWindow, PlusBackupsWindow } from '@/components/editor/settings/PlusRestoreWindows';
+import { useAwayBackups } from '@/components/editor/settings/useAwayBackups';
+import { QuietRow, QuietRows } from '@/components/editor/settings/shared/QuietRows';
+import { backupRowForField, type BackupRowId } from '@/lib/backup-page-rows';
 import EarlierSavesSection from '@/components/editor/settings/EarlierSavesSection';
-import { SettingsPanel, SettingsPanelPart } from '@/components/editor/settings/shared/SettingsPanel';
+import { SettingsSectionHeading } from '@/components/editor/settings/shared/SettingsPanel';
 import { useFormattingLocale, useTranslate } from '@/i18n';
 import { BACKUP_REMINDER_DEFAULTS, resolveBackupReminder } from '@/lib/backup-reminder';
 import { attachCustomIcons, fetchCustomIconBackupSummary, getIncludeCustomIcons, setIncludeCustomIcons } from '@/lib/custom-icon-backup';
@@ -62,7 +71,7 @@ interface RestoreStatus {
 export default function DataSection({ onSettingsImported }: DataSectionProps) {
   const t = useTranslate('editor');
   const tCore = useTranslate('core');
-  const { config, updateSettings, saveConfig, selectedScreenId } = useEditorStore();
+  const { config, updateSettings, saveConfig } = useEditorStore();
   // The household's zone and date style, so the file name and the "Last
   // backup" date read the way the wall would say them.
   const timezone = useEditorHouseholdTimezone();
@@ -100,12 +109,44 @@ export default function DataSection({ onSettingsImported }: DataSectionProps) {
     [t],
   );
 
+  // The automatic backups' status and settings, read once for the whole page:
+  // the answer at the top, the list to restore from and the schedule row all
+  // draw from the same read.
+  const backup = useAutoBackup();
+  const auto = useAutoBackupSettings(backup);
+  const when = useWhen(backup.status?.today);
+
+  // The folded parts at the bottom. A search result or a link naming a field
+  // inside one opens it, so the field is there to scroll to.
+  const [openRows, setOpenRows] = useState<ReadonlySet<BackupRowId>>(new Set());
+  const toggleRow = useCallback((row: BackupRowId) => {
+    setOpenRows((current) => {
+      const next = new Set(current);
+      if (next.has(row)) next.delete(row);
+      else next.add(row);
+      return next;
+    });
+  }, []);
+  const openRow = useCallback((row: BackupRowId) => {
+    setOpenRows((current) => (current.has(row) ? current : new Set(current).add(row)));
+  }, []);
+  const highlight = useSearchParams()?.get('highlight') ?? null;
+  useEffect(() => {
+    const row = highlight ? backupRowForField(highlight) : null;
+    if (row) openRow(row);
+  }, [highlight, openRow]);
+  const rowRefs = useRef<Partial<Record<BackupRowId, HTMLElement | null>>>({});
+  const showRow = useCallback((row: BackupRowId) => {
+    openRow(row);
+    requestAnimationFrame(() => rowRefs.current[row]?.scrollIntoView({ behavior: 'smooth', block: 'start' }));
+  }, [openRow]);
+  const restorePanelRef = useRef<HTMLElement>(null);
+
   const backupInputRef = useRef<HTMLInputElement>(null);
   const [showExportModal, setShowExportModal] = useState(false);
   const [importLayout, setImportLayout] = useState<LayoutExport | null>(null);
   const { inputRef: layoutInputRef, openFilePicker, handleFileChange } =
     useLayoutFileImport(setImportLayout);
-  const [showTemplatePicker, setShowTemplatePicker] = useState(false);
   const [backupBusy, setBackupBusy] = useState(false);
   /** Filename of the backup that just downloaded, for the confirmation line. */
   const [backupSaved, setBackupSaved] = useState<string | null>(null);
@@ -147,6 +188,12 @@ export default function DataSection({ onSettingsImported }: DataSectionProps) {
 
   // The restore conversation: its questions, its password window and its
   // post, for a file from the computer and a copy kept on the hub alike.
+  const away = useAwayBackups();
+  // A backup that has just gone out, or failed to, changes how much room the account has left.
+  const lastSend = `${backup.status?.away.lastOkAt ?? ''} ${backup.status?.away.lastError ?? ''}`;
+  const refreshAway = away.refresh;
+  useEffect(() => { void refreshAway(); }, [lastSend, refreshAway]);
+  const [pickingAway, setPickingAway] = useState(false);
   const restore = useBackupRestore({
     onRestored: useCallback(() => {
       onSettingsImported();
@@ -345,12 +392,102 @@ export default function DataSection({ onSettingsImported }: DataSectionProps) {
     await runBackupExport();
   }, [includeCredentials, protectCredentials, runBackupExport, t]);
 
+  const { status } = backup;
+  const O = 'settings.dataPage.overview';
+  const K = 'settings.dataPage.autoBackup';
+  const scheduleSummary = auto.settings.enabled
+    ? t(`${O}.rows.scheduleOn`, {
+        every: t(`${K}.every.${auto.settings.every}`),
+        time: formatTimeInTZ(new Date(Date.UTC(2000, 0, 1, 0, auto.settings.minutes)), { timezone: 'UTC', locale: formattingLocale, hour12 }),
+        count: auto.settings.keep,
+      })
+    : t(`${K}.stateOff`);
+  const linkSummary = !status?.hasLink
+    ? t(`${O}.rows.linkNone`)
+    : status.lastPulledAt
+      ? t(`${K}.link.lastFetched`, { when: when.past(status.lastPulledAt) })
+      : t(`${K}.link.notFetched`);
+  const rowProps = (row: BackupRowId) => ({
+    open: openRows.has(row),
+    onToggle: () => toggleRow(row),
+    ref: (el: HTMLElement | null) => { rowRefs.current[row] = el; },
+    'data-testid': `backup-row-${row}`,
+  });
+
   return (
     <>
-      <div className="space-y-4">
-        {/* Save or restore a file: the backup made by hand, and the reminder to make one */}
-        <SettingsPanel title={t('settings.dataPage.groups.file.title')} description={t('settings.dataPage.fullBackup.description')}>
-          <SettingsPanelPart>
+      <div className="space-y-5">
+        <div className="space-y-5" data-testid="auto-backup">
+          <BackupsOverview
+            backup={backup}
+            auto={auto}
+            when={when}
+            pictureSummary={pictureSummary}
+            restoreBusy={busy}
+            away={away}
+            onSeeCopies={() => restorePanelRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })}
+            onSaveOneFile={() => showRow('file')}
+          />
+
+          {/* Get something back: every backup kept on this hub, and a file from anywhere else */}
+          <section
+            ref={restorePanelRef}
+            className="scroll-mt-4 rounded-xl border border-hs-border bg-hs-panel px-5 pb-3 pt-4"
+            data-testid="backup-restore-panel"
+          >
+            <div className="mb-3.5 flex flex-wrap items-start gap-3">
+              <div className="min-w-[12rem] flex-1">
+                <h2 className="text-[15px] font-semibold text-hs-text-primary">{t(`${O}.restore.title`)}</h2>
+                <p className="mt-0.5 text-xs text-hs-text-muted">{t(`${O}.restore.description`)}</p>
+              </div>
+              <div className="flex flex-wrap gap-2">
+                {plusTileShown(away) && (
+                  <Button variant="secondary" size="sm" onClick={() => setPickingAway(true)} disabled={busy} data-field-id="data.plusBackupsGet">
+                    {t('settings.dataPage.plus.get.button')}
+                  </Button>
+                )}
+                <Button
+                  variant="secondary"
+                  size="sm"
+                  onClick={handleRestoreClick}
+                  disabled={busy}
+                  data-field-id="data.fullBackupRestore"
+                >
+                  {t('settings.dataPage.fullBackup.restoreButton')}
+                </Button>
+              </div>
+            </div>
+            <div>
+              {/* A hub with automatic backups off still holds the copies saved before a person, group or list was removed. */}
+              {status && (auto.settings.enabled || status.copies.length > 0) && (
+                <RestorePoints
+                  status={status}
+                  when={when}
+                  restoreBusy={busy || backup.running}
+                  onRestore={restore.restoreAutoCopy}
+                  backup={backup}
+                />
+              )}
+            {restore.finished && (
+              <p className="mt-3 flex items-center gap-1.5 text-xs text-hs-success" aria-live="polite" data-testid="restore-finished">
+                <Check className="h-3.5 w-3.5 shrink-0" aria-hidden />
+                {restore.awaiting > 0
+                  ? t('settings.dataPage.restore.finishedPluginsAwaiting', { count: restore.awaiting })
+                  : t('settings.dataPage.restore.finished')}
+              </p>
+            )}
+            </div>
+          </section>
+        </div>
+
+        <QuietRows>
+          <QuietRow icon={CalendarClock} title={t(`${K}.scheduleHeading`)} summary={scheduleSummary} {...rowProps('schedule')}>
+            <AutoBackupSchedule backup={backup} auto={auto} pictureSummary={pictureSummary} />
+          </QuietRow>
+
+          {/* Save a file to keep: the backup made by hand, and the reminder to make one */}
+          <QuietRow icon={FileDown} title={t(`${O}.rows.file`)} summary={t(`${O}.rows.fileSummary`)} {...rowProps('file')}>
+            <FieldHint className="mb-3">{t('settings.dataPage.fullBackup.description')}</FieldHint>
             <div className="space-y-2 mb-3">
               {iconSummary && iconSummary.count > 0 && (
                 <label className="flex items-start gap-2.5 cursor-pointer" data-field-id="data.fullBackupIncludeIcons">
@@ -467,7 +604,6 @@ export default function DataSection({ onSettingsImported }: DataSectionProps) {
             <FieldHint className="mb-3">
               {t('settings.dataPage.fullBackup.notIncluded')}
             </FieldHint>
-
             <div className="flex items-center gap-3">
               <Button
                 variant="primary"
@@ -477,14 +613,6 @@ export default function DataSection({ onSettingsImported }: DataSectionProps) {
               >
                 {busy ? t('settings.dataPage.fullBackup.working') : t('settings.dataPage.fullBackup.backupButton')}
               </Button>
-              <Button
-                variant="secondary"
-                onClick={handleRestoreClick}
-                disabled={busy}
-                data-field-id="data.fullBackupRestore"
-              >
-                {t('settings.dataPage.fullBackup.restoreButton')}
-              </Button>
             </div>
 
             {backupSaved && (
@@ -492,17 +620,9 @@ export default function DataSection({ onSettingsImported }: DataSectionProps) {
                 {t('settings.dataPage.fullBackup.savedTo', { filename: backupSaved })}
               </p>
             )}
-            {restore.finished && (
-              <p className="mt-2 flex items-center gap-1.5 text-xs text-hs-success" aria-live="polite" data-testid="restore-finished">
-                <Check className="h-3.5 w-3.5 shrink-0" aria-hidden />
-                {restore.awaiting > 0
-                  ? t('settings.dataPage.restore.finishedPluginsAwaiting', { count: restore.awaiting })
-                  : t('settings.dataPage.restore.finished')}
-              </p>
-            )}
-          </SettingsPanelPart>
 
-          <SettingsPanelPart heading={t('settings.dataPage.backupReminder.heading')}>
+            <div className="mt-5 border-t border-hs-border-subtle pt-4">
+              <SettingsSectionHeading>{t('settings.dataPage.backupReminder.heading')}</SettingsSectionHeading>
             <FieldHint className="mb-3">
               {t('settings.dataPage.backupReminder.description')}
             </FieldHint>
@@ -534,23 +654,22 @@ export default function DataSection({ onSettingsImported }: DataSectionProps) {
                   : t('settings.dataPage.backupReminder.noBackups')}
               </FieldHint>
             </div>
-          </SettingsPanelPart>
-        </SettingsPanel>
+            </div>
+          </QuietRow>
 
-        <AutoBackupSection
-          pictureSummary={pictureSummary}
-          restoreBusy={busy}
-          onRestoreCopy={restore.restoreAutoCopy}
-        />
+          <QuietRow icon={History} title={t('settings.dataPage.earlierSaves.title')} summary={t(`${O}.rows.earlierSummary`)} {...rowProps('earlier')}>
+            <EarlierSavesSection />
+          </QuietRow>
 
-        <EarlierSavesSection />
-
-        {/* Undo an update: the snapshots the upgrade pipeline takes before each update */}
-        <SettingsPanel
-          title={t('settings.dataPage.groups.update.title')}
-          description={t('settings.dataPage.configBackups.description')}
-          data-field-id="data.configBackups"
-        >
+          {/* Undo an update: the snapshots the upgrade pipeline takes before each update */}
+          <QuietRow
+            icon={ArrowUpFromLine}
+            title={t('settings.dataPage.groups.update.title')}
+            summary={t(`${O}.rows.updateSummary`, { count: configBackups.length })}
+            data-field-id="data.configBackups"
+            {...rowProps('update')}
+          >
+            <FieldHint className="mb-3">{t('settings.dataPage.configBackups.description')}</FieldHint>
           <div>
             {configBackups.length === 0 ? (
               <FieldHint>
@@ -621,11 +740,21 @@ export default function DataSection({ onSettingsImported }: DataSectionProps) {
               </p>
             )}
           </div>
-        </SettingsPanel>
+          </QuietRow>
 
-        {/* Layouts and templates: the screens' look, without the family's data */}
-        <SettingsPanel title={t('settings.dataPage.groups.layouts.title')} description={t('settings.dataPage.groups.layouts.description')}>
-          <SettingsPanelPart heading={t('settings.dataPage.shareLayout.heading')}>
+          {status && (
+            <QuietRow icon={Link2} title={t(`${K}.link.name`)} summary={linkSummary} {...rowProps('link')}>
+              <LinkCard status={status} backup={backup} when={when} />
+            </QuietRow>
+          )}
+
+          {/* Share layout: the screens' look, without the family's data */}
+          <QuietRow
+            icon={LayoutGrid}
+            title={t('settings.dataPage.groups.layouts.title')}
+            summary={t('settings.dataPage.groups.layouts.description')}
+            {...rowProps('layouts')}
+          >
             <FieldHint className="mb-3">
               {t('settings.dataPage.shareLayout.description')}
             </FieldHint>
@@ -645,21 +774,8 @@ export default function DataSection({ onSettingsImported }: DataSectionProps) {
                 {t('settings.dataPage.shareLayout.importButton')}
               </Button>
             </div>
-          </SettingsPanelPart>
-
-          <SettingsPanelPart heading={t('settings.dataPage.templates.heading')}>
-            <FieldHint className="mb-3">
-              {t('settings.dataPage.templates.description')}
-            </FieldHint>
-            <Button
-              variant="secondary"
-              onClick={() => setShowTemplatePicker(true)}
-              data-field-id="data.templatesBrowse"
-            >
-              {t('settings.dataPage.templates.browseButton')}
-            </Button>
-          </SettingsPanelPart>
-        </SettingsPanel>
+          </QuietRow>
+        </QuietRows>
       </div>
 
       {/* Hidden file inputs: separate for layout import and full restore */}
@@ -673,7 +789,7 @@ export default function DataSection({ onSettingsImported }: DataSectionProps) {
       <input
         ref={backupInputRef}
         type="file"
-        accept=".json,.zip,application/zip"
+        accept=".json,.zip,.hsbackup,application/zip"
         data-testid="backup-restore-input"
         className="hidden"
         onChange={handleBackupRestore}
@@ -689,11 +805,6 @@ export default function DataSection({ onSettingsImported }: DataSectionProps) {
           onClose={() => setImportLayout(null)}
         />
       )}
-      <TemplateFlow
-        open={showTemplatePicker}
-        onClose={() => setShowTemplatePicker(false)}
-        replaceEmptyScreenId={selectedScreenId ?? undefined}
-      />
       {showExportPasswordModal && (
         <BackupPasswordModal
           mode="set"
@@ -703,6 +814,26 @@ export default function DataSection({ onSettingsImported }: DataSectionProps) {
             await runBackupExport(password);
           }}
           onClose={() => setShowExportPasswordModal(false)}
+        />
+      )}
+      {pickingAway && (
+        <PlusBackupsWindow
+          backups={away.overview?.kept?.backups ?? []}
+          when={when}
+          onPick={(id) => {
+            setPickingAway(false);
+            void restore.restoreAway(id);
+          }}
+          onClose={() => setPickingAway(false)}
+        />
+      )}
+      {restore.fetching && !restore.lockedPrompt && <FetchingBackupWindow />}
+      {restore.lockedPrompt && (
+        <LockedBackupWindow
+          wrong={restore.lockedPrompt.wrong}
+          busy={busy}
+          onSubmit={(secret) => void restore.submitLocked(secret)}
+          onClose={restore.closeLockedPrompt}
         />
       )}
       {restore.passwordPrompt && (

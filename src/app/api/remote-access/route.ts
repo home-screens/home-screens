@@ -1,3 +1,4 @@
+import { turnOffAwayBackups } from '@/lib/away-backup';
 import { NextResponse } from 'next/server';
 import { audit } from '@/lib/audit';
 import { remoteAccess } from '@/lib/remote-access-runtime';
@@ -26,6 +27,8 @@ export const GET = remoteAccessRoute(async (request) => {
  */
 export const DELETE = remoteAccessRoute(async (request) => {
   refuseUnlessDone(await remoteAccess().remove());
+  // An unlinked hub has no account to send to: a backup that tried would only say so every night.
+  await turnOffAwayBackups();
   audit({ action: 'remote_access_removed' }, request);
   return NextResponse.json(await readRemoteAccessStatus(request), NO_STORE);
 }, 'Failed to remove remote access', { homeOnly: true });

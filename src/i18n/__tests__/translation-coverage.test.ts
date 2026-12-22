@@ -30,6 +30,9 @@ import { getAllModuleDefinitions } from '@/lib/module-registry';
 
 /** Correctly identical in every locale: brand names, tokens, units, pure interpolation. */
 const SHARED_UNTRANSLATABLE: ReadonlySet<string> = new Set([
+  // The subscription's name.
+  'core|settingsPages.remoteAccess',
+  'editor|settings.dataPage.plus.tile.name',
   // "note" and "notes" are the French and Danish words too.
   'remote|savedNotes.scrapbook.count',
   // Docker is a product name.
@@ -1200,6 +1203,8 @@ const LOCALE_UNTRANSLATABLE: Readonly<Record<string, ReadonlySet<string>>> = {
     'editor|configSections.text.effectOptions.fade-in',
   ]),
   'it-IT': new Set([
+    // "In Home Screens Plus" reads the same in Italian.
+    'editor|settings.dataPage.plus.tile.mark',
     // Each of these was checked by a reader of the language: the same word in Italian
     // ("Bonus", "Video", "Album"), a brand, a unit or an abbreviation it uses unchanged.
     'core|login.passwordPlaceholder',

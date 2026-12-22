@@ -2,7 +2,7 @@ import { test, expect } from '../fixtures';
 import { clearSecrets, getConfig, putConfig } from '../helpers/api';
 import { baseConfig, makeScreen, textModule } from '../helpers/config-fixtures';
 import { buildModuleInstance } from '../helpers/module-fixtures';
-import { autosaved, selectModule } from '../helpers/editor';
+import { autosaved, selectModule, openEditor } from '../helpers/editor';
 import type { ScreenConfiguration } from '@/types/config';
 
 /**
@@ -489,17 +489,19 @@ test.describe('a display with no screens', () => {
 test.describe('dialogs close the way dialogs close', () => {
   test('Escape and the backdrop both dismiss the template picker', async ({ page, request }) => {
     await putConfig(request, baseConfig());
-    await page.goto('/editor/settings?section=defaults&page=data');
-
-    // The Data page has its own "Templates" section heading, so scope to the dialog.
+    await openEditor(page);
     const dialog = page.getByRole('dialog', { name: 'Templates' });
+    const browse = async () => {
+      await page.getByRole('button', { name: 'Add screen' }).click();
+      await page.getByRole('button', { name: /From template/ }).click();
+    };
 
-    await page.getByRole('button', { name: 'Browse templates' }).click();
+    await browse();
     await expect(dialog).toBeVisible();
     await page.keyboard.press('Escape');
     await expect(dialog).toHaveCount(0);
 
-    await page.getByRole('button', { name: 'Browse templates' }).click();
+    await browse();
     await expect(dialog).toBeVisible();
     await page.getByTestId('modal-backdrop').click({ position: { x: 5, y: 5 } });
     await expect(dialog).toHaveCount(0);

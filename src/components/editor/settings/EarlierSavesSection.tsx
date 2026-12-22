@@ -15,7 +15,6 @@ import Button from '@/components/ui/Button';
 import FieldHint from '@/components/ui/FieldHint';
 import StatusPill from '@/components/ui/StatusPill';
 import Toast from '@/components/ui/Toast';
-import { SettingsPanel } from '@/components/editor/settings/shared/SettingsPanel';
 import { useFormattingLocale, useTranslate } from '@/i18n';
 
 const K = 'settings.dataPage.earlierSaves';
@@ -145,11 +144,10 @@ export default function EarlierSavesSection() {
   const current = listing?.current;
 
   return (
-    <SettingsPanel
-      title={t(`${K}.title`)}
-      description={t(`${K}.description`, { count: EARLIER_SAVES_KEPT, minutes: EARLIER_SAVES_STRETCH_GAP_MS / 60_000 })}
-      data-field-id="data.earlierSaves"
-    >
+    <div data-field-id="data.earlierSaves">
+      <FieldHint className="mb-3">
+        {t(`${K}.description`, { count: EARLIER_SAVES_KEPT, minutes: EARLIER_SAVES_STRETCH_GAP_MS / 60_000 })}
+      </FieldHint>
       <div>
         {failed && <FieldHint>{t(`${K}.loadFailed`)}</FieldHint>}
         {listing && saves.length === 0 && <FieldHint>{t(`${K}.empty`)}</FieldHint>}
@@ -204,6 +202,6 @@ export default function EarlierSavesSection() {
           dismissLabel={tCore('actions.close')}
         />
       )}
-    </SettingsPanel>
+    </div>
   );
 }

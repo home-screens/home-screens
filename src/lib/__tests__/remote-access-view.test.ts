@@ -200,7 +200,6 @@ describe('what the Remote access page shows', () => {
       ...STOPS.map((stopped) => linked({ reachable: false, step: null }, { stopped })),
     ];
     expect(words['settings.remoteAccessPage.steps.retrying']).toEqual(expect.any(String));
-    expect(words['settings.remoteAccessPage.rows.subscriptionUnknown']).toEqual(expect.any(String));
     // Every state a step can be listed in has its words too.
     for (const step of ['setUp', 'fetch', 'check', 'start', 'try']) {
       for (const form of ['name', 'done']) expect(words[`settings.remoteAccessPage.steps.${step}.${form}`], `${step}.${form}`).toEqual(expect.any(String));
@@ -222,11 +221,17 @@ describe('what the page shows once the hub is linked and the website is done', (
     const view = remoteAccessView({ ...linked(), helper: 'none' });
     expect(view).toMatchObject({ body: 'cannotRun', canTurnOn: false, canTurnOff: false, canRemove: true, needsAttention: false });
     expect(view.lead.titleKey).toBe('settings.remoteAccessPage.lead.cannotRun.title');
+    // No address to choose and no password to mend there, only a subscription that ran out.
+    const noAddress = remoteAccessView({ ...linked({ step: 'chooseAddress' }), helper: 'none', password: 'short' });
+    expect(noAddress).toMatchObject({ body: 'cannotRun', notices: [], needsAttention: false });
+    expect(remoteAccessView({ ...linked({ step: 'subscribe' }), helper: 'none' }).body).toBe('ended');
   });
 
-  it('a computer with no helper, not linked: nobody is sent off to pay for it', () => {
+  it('a computer with no helper, not linked: it can still link, for backup storage, whatever the password is', () => {
     const view = remoteAccessView({ ...OFF, helper: 'none' });
-    expect(view).toMatchObject({ body: 'intro', canStart: false, notices: [] });
+    expect(view).toMatchObject({ body: 'intro', canStart: true, notices: [] });
+    expect(remoteAccessView({ ...OFF, helper: 'none', password: 'unknown' }).canStart).toBe(true);
+    expect(remoteAccessView({ ...OFF, helper: 'none', fromOutside: true }).canStart).toBe(false);
     expect(view.lead.titleKey).toBe('settings.remoteAccessPage.lead.cannotRun.title');
   });
 

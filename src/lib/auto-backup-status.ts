@@ -13,6 +13,8 @@ import { destinationSummary } from './storage-destination';
 import { listAutoBackups } from './auto-backup-files';
 import { isAutoBackupRunning } from './auto-backup-run';
 import { isAutoBackupSchedulerRunning, nextRunWall } from './auto-backup-scheduler';
+import { backupDayMarks, daysWithoutBackup } from './auto-backup-nights';
+import { isoDateInTZ } from './timezone';
 import type { AutoBackupStatus } from './auto-backup-types';
 
 export async function readAutoBackupStatus(now: Date = new Date()): Promise<AutoBackupStatus> {
@@ -29,6 +31,16 @@ export async function readAutoBackupStatus(now: Date = new Date()): Promise<Auto
   // No promise of a next backup from a process that will not make one (a
   // development server, an E2E run).
   const next = isAutoBackupSchedulerRunning() ? nextRunWall(settings, state, timezone, now) : null;
+  const today = wallDateKey(wallNow);
+  const sent = new Set(state.offsite.remoteFiles);
+  const away = new Set(state.away.sentFiles);
+  const days = backupDayMarks({
+    records: state.days,
+    copyDays: copies.map((copy) => isoDateInTZ(new Date(copy.savedAt), timezone)),
+    today,
+    daily: settings.enabled && settings.every === 'day',
+    scheduleSince: state.schedule ? isoDateInTZ(new Date(state.schedule.changedAt), timezone) : null,
+  });
   return {
     lastAttemptAt: state.lastAttemptAt,
     lastOkAt: state.lastOkAt,
@@ -42,14 +54,23 @@ export async function readAutoBackupStatus(now: Date = new Date()): Promise<Auto
       lastError: state.offsite.lastError?.code ?? null,
       pending: !!state.offsite.pendingFile,
     },
+    away: {
+      on: secrets.sendAway === true,
+      lastAttemptAt: state.away.lastAttemptAt,
+      lastOkAt: state.away.lastOkAt,
+      lastError: state.away.lastError?.code ?? null,
+      pending: !!state.away.pendingFile,
+    },
     lastPulledAt: state.lastPulledAt,
     nextRun: next === null ? null : wallMoment(Math.max(next, wallNow)),
-    today: wallDateKey(wallNow),
-    copies,
+    today,
+    copies: copies.map((copy) => ({ ...copy, inFolder: sent.has(copy.name), away: away.has(copy.name) })),
     hasBackupPassword: !!secrets.backupPassword,
     destination: secrets.destination ? destinationSummary(secrets.destination) : null,
     hasLink: !!secrets.linkToken,
     editorPasswordSet,
     running: isAutoBackupRunning(),
+    days,
+    daysWithout: daysWithoutBackup(days),
   };
 }

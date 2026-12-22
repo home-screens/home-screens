@@ -43,7 +43,7 @@ test.use({ isolateFamily: false });
 test.describe.configure({ mode: 'serial', timeout: 120_000 });
 
 const SWITCH_PART = '[data-field-id="remoteAccess.switch"]';
-const NEEDS_A_LOOK = 'nav [title="Remote access needs a look"]';
+const NEEDS_A_LOOK = 'nav [title="Home Screens Plus needs a look"]';
 
 const pageState = (page: import('@playwright/test').Page) => page.getByTestId('remote-access-page');
 const setUps = (service: FakeRemoteService) => service.calls.filter((call) => call.includes('/v1/hub/set-up')).length;
@@ -78,10 +78,15 @@ test('turning on walks the real steps and ends at "on", with the address, and no
   await expect(page.getByTestId('remote-access-right-now')).toHaveAttribute('data-link', 'connected', { timeout: 15_000 });
   await expect(page.getByTestId('remote-access-right-now')).toContainText('Connected since today');
   await expect(page.getByTestId('remote-access-last-opened')).toContainText('Not since Home Screens last started');
-  await expect(page.getByTestId('remote-access-manage')).toContainText('Manage on the website');
   await expect(page.getByRole('switch', { name: 'Remote access' })).toBeChecked();
   await expect(page.locator(SWITCH_PART).getByRole('switch')).toBeVisible();
-  await expect(page.getByTestId('remote-access-subscription')).toHaveText('Active');
+
+  // The subscription is said once at the top, and backup storage has its own panel, off until it is turned on.
+  await expect(page.getByTestId('plus-plan')).toContainText('Your subscription is active');
+  await expect(page.getByTestId('remote-access-manage')).toContainText('Manage on the website');
+  const storage = page.getByTestId('plus-storage');
+  await expect(storage).toContainText('Backup storage');
+  await expect(storage).toContainText('Off');
 
   // The service was asked to set up once, and the door is open.
   expect(setUps(service)).toBe(1);
@@ -474,7 +479,8 @@ test('an address closed on the website, and a subscription that ends, each stop 
   // Renewed: the address opens again by itself, with nothing pressed here.
   service.standing = { subscribed: true, address: hub.door, next: 'setUp' };
   await expect(pageState(page)).toHaveAttribute('data-state', 'on', { timeout: 40_000 });
-  await expect(page.getByTestId('remote-access-subscription')).toHaveText('Active');
+  await expect(page.getByTestId('plus-plan')).toContainText('Your subscription is active');
+  await expect(page.getByTestId('plus-storage')).toBeVisible();
   await expect.poll(() => helpersRunning(hub).length).toBe(1);
   expect(await doorIsOpen(hub)).toBe(true);
 });

@@ -76,12 +76,12 @@ function watchForSecrets(page: Page): () => void {
 
 test('the sidebar has the row straight under Security, and with no password the page says to set one', async ({ page, service, offeringServer }) => {
   await page.goto('/editor/settings?section=defaults&page=security');
-  const rows = page.locator('nav').getByRole('button').filter({ hasText: /^(Security|Remote access|Network)$/ });
-  await expect(rows).toHaveText(['Security', 'Remote access', 'Network']);
+  const rows = page.locator('nav').getByRole('button').filter({ hasText: /^(Security|Home Screens Plus|Network)$/ });
+  await expect(rows).toHaveText(['Security', 'Home Screens Plus', 'Network']);
 
-  await page.locator('nav').getByRole('button', { name: 'Remote access' }).click();
+  await page.locator('nav').getByRole('button', { name: 'Home Screens Plus' }).click();
   await expect(page).toHaveURL(/page=remoteAccess/);
-  await expect(page.getByRole('heading', { name: 'Remote access', level: 1 })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Home Screens Plus', level: 1 })).toBeVisible();
 
   const lead = page.getByTestId('remote-access-lead');
   await expect(lead).toContainText("Remote access can't be set up yet");
@@ -126,7 +126,7 @@ test('the settings search finds the page', async ({ page }) => {
   await signIn(page);
   await page.goto('/editor/settings?section=defaults&page=screen');
   await page.getByPlaceholder('Search settings…').fill('away from home');
-  await expect(page.locator('nav').getByText('Use Home Screens away from home')).toBeVisible();
+  await expect(page.locator('nav').getByText('Remote access', { exact: true })).toBeVisible();
 });
 
 test('linking: the code shows, the website says yes, and the page moves on by itself', async ({ page, service, offeringServer }) => {
@@ -201,7 +201,7 @@ test('a service that cannot be reached is said plainly, and the link is kept', a
   await expect(page.getByTestId('remote-access-notice-serviceUnreachable')).toContainText("Can't reach the remote access service", { timeout: 40_000 });
   await expect(page.getByTestId('remote-access-lead')).toContainText('Home Screens is trying again by itself.');
   // The sidebar row says it needs a look.
-  await expect(page.locator('nav').getByTitle('Remote access needs a look')).toBeVisible();
+  await expect(page.locator('nav').getByTitle('Home Screens Plus needs a look')).toBeVisible();
   expect(readFileSync(linkFile(offeringServer), 'utf8')).toContain('hsk_');
   service.down = false;
 });
@@ -215,7 +215,7 @@ test('stop and remove asks first, then unlinks at the service and forgets the ke
   // Saying no changes nothing.
   await page.getByTestId('remote-access-remove').click();
   const dialog = page.getByRole('dialog');
-  await expect(dialog).toContainText('Remove remote access from this Home Screens?');
+  await expect(dialog).toContainText('Remove Home Screens Plus from this Home Screens?');
   await dialog.getByRole('button', { name: 'Cancel' }).click();
   expect(service.hubKeys.size).toBe(1);
 
@@ -228,7 +228,7 @@ test('stop and remove asks first, then unlinks at the service and forgets the ke
   expect(readFileSync(linkFile(offeringServer), 'utf8')).not.toContain('hsk_');
 });
 
-test('"Get remote access" asks for a code and opens the website with it', async ({ page, service, offeringServer }) => {
+test('"Get Home Screens Plus" asks for a code and opens the website with it', async ({ page, service, offeringServer }) => {
   await openFresh(page, offeringServer, service);
   const [website] = await Promise.all([
     page.waitForEvent('popup'),

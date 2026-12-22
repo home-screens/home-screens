@@ -1,3 +1,4 @@
+import { openBackupRows } from '../helpers/editor';
 import { test, expect } from '../fixtures';
 import type { APIRequestContext } from '@playwright/test';
 import { promises as fs } from 'fs';
@@ -64,6 +65,7 @@ test.describe('Defaults › Backups & data › Pictures', () => {
       // The labels come from the summary route.
       const summary = page.waitForResponse((r) => r.url().includes('/api/backup/pictures?summary=1') && r.ok());
       await page.goto('/editor/settings?section=defaults&page=data');
+      await openBackupRows(page);
       expect((await (await summary).json()).used.count).toBeGreaterThanOrEqual(3);
 
       const group = page.locator('[data-field-id="data.fullBackupPictures"]');
@@ -116,6 +118,7 @@ test.describe('Defaults › Backups & data › Pictures', () => {
       await seedImage(request, folder, 'keep-me.png');
       await putConfig(request, configUsing(folder, 'bg.png'));
       await page.goto('/editor/settings?section=defaults&page=data');
+      await openBackupRows(page);
       await page.locator('[data-field-id="data.fullBackupPictures"]').getByRole('radio', { name: /Only the ones your screens use/ }).check();
       const download = page.waitForEvent('download');
       await page.getByRole('button', { name: 'Save a backup' }).click();
@@ -160,6 +163,7 @@ test.describe('Defaults › Backups & data › Pictures', () => {
   test('a file that is not a backup is refused before anything changes', async ({ page, request }) => {
     await putConfig(request, baseConfig());
     await page.goto('/editor/settings?section=defaults&page=data');
+    await openBackupRows(page);
     await page.getByRole('button', { name: 'Restore from a file' }).click();
     await page.getByRole('button', { name: 'Choose a file…' }).click();
     await page.getByTestId('backup-restore-input').setInputFiles({ name: 'photos.zip', mimeType: 'application/zip', buffer: Buffer.from('not a zip at all') });

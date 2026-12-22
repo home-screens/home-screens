@@ -1,0 +1,189 @@
+/**
+ * Sending one backup away from home: lock it, tell the service how big the
+ * locked file is, send it in the pieces the service asked for, and have them
+ * joined.
+ *
+ * The backup is locked as it streams (`backup-seal.ts`), so nothing readable
+ * ever leaves the hub and the whole file never sits in memory: one piece is
+ * held at a time, which is also what lets a piece be sent again after a
+ * dropped connection. The size is known before the first byte is read,
+ * because locking adds an exact number of bytes.
+ *
+ * Nothing here touches the disk or the clock: the source, the service and
+ * the wait between tries are handed in.
+ */
+import type { Readable } from 'stream';
+import { createSealStream, sealedSize, type SealOptions, type SealSecrets } from './backup-seal';
+import type { BackupServiceFailure, RemoteBackupService } from './remote-backup-service';
+
+/** A backup as it stands on the hub, before locking. */
+export interface AwaySource {
+  /** How many bytes `open` will give. */
+  bytes: number;
+  pictures: boolean;
+  /** When the backup was made, in milliseconds. */
+  madeAt: number;
+  open(): Readable;
+}
+
+export type AwayErrorCode =
+  /** The service could not be reached, or a piece would not go after every try. */
+  | 'unreachable'
+  /** The account's room is full. */
+  | 'no-room'
+  /** Bigger than an account may ever keep. */
+  | 'too-big'
+  /** The subscription has ended. */
+  | 'plus-needed'
+  /** The service no longer knows this hub. */
+  | 'not-linked'
+  /** Asked too often; the next run tries again. */
+  | 'busy'
+  /** The service said no for a reason this hub has no words for. */
+  | 'refused'
+  /** No backup password is saved on the hub, so there is nothing to lock a backup with. */
+  | 'no-password'
+  /** The backup changed or could not be read while it was being sent. */
+  | 'failed';
+
+export type SendAwayOutcome =
+  | { ok: true; id: string; size: number }
+  | { ok: false; code: AwayErrorCode; detail?: string };
+
+/** The hub's word for a service refusal. */
+export function awayErrorFor(failure: BackupServiceFailure): { code: AwayErrorCode; detail?: string } {
+  if (failure.reason === 'unreachable') return { code: 'unreachable' };
+  switch (failure.code) {
+    case 'backup.noRoom': return { code: 'no-room' };
+    case 'backup.tooBig': return { code: 'too-big' };
+    case 'backup.plusNeeded': return { code: 'plus-needed' };
+    case 'hub.notRecognised': return { code: 'not-linked' };
+    case 'request.tooMany': return { code: 'busy' };
+    // What was sent is not what was measured: the backup changed under the send.
+    case 'backup.wrongPiece':
+    case 'backup.unfinished': return { code: 'failed', detail: failure.code };
+    default: return { code: 'refused', detail: failure.code };
+  }
+}
+
+/** How many times one piece, or the joining, is tried before the run gives up. */
+const AWAY_TRIES = 4;
+/** The wait before each further try, in milliseconds. */
+const AWAY_RETRY_WAITS_MS = [2_000, 15_000, 60_000];
+
+export interface SendAwayOptions {
+  service: RemoteBackupService;
+  hubKey: string;
+  source: AwaySource;
+  secrets: SealSecrets;
+  hubVersion: string;
+  /** Days between scheduled backups, null when there is no schedule. */
+  everyDays?: number | null;
+  /** Waits between tries; tests hand in one that does not wait. */
+  wait?: (ms: number) => Promise<void>;
+  seal?: SealOptions;
+}
+
+const realWait = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
+
+/** Ask until the service answers, yes or no. Only "could not be reached" is worth asking again. */
+async function withTries<T extends { ok: true }>(
+  ask: () => Promise<T | BackupServiceFailure>,
+  wait: (ms: number) => Promise<void>,
+): Promise<T | BackupServiceFailure> {
+  let answer = await ask();
+  for (let again = 1; again < AWAY_TRIES && !answer.ok && answer.reason === 'unreachable'; again++) {
+    await wait(AWAY_RETRY_WAITS_MS[Math.min(again - 1, AWAY_RETRY_WAITS_MS.length - 1)]);
+    answer = await ask();
+  }
+  return answer;
+}
+
+/** Lock `source` and send it. Never throws: every way it can go wrong is an outcome. */
+export async function sendBackupAway({ service, hubKey, source, secrets, hubVersion, everyDays, wait = realWait, seal }: SendAwayOptions): Promise<SendAwayOutcome> {
+  if (source.bytes <= 0) return { ok: false, code: 'failed', detail: 'empty backup' };
+  const size = sealedSize(source.bytes, { slots: secrets.recoveryCode ? 2 : 1, ...(seal?.pieceBytes ? { pieceBytes: seal.pieceBytes } : {}) });
+  const started = await service.start(hubKey, { size, pictures: source.pictures, hubVersion, madeAt: source.madeAt, everyDays });
+  if (!started.ok) return { ok: false, ...awayErrorFor(started) };
+  const { id, partBytes, parts } = started;
+
+  // A backup that did not arrive whole frees its room straight away. Best effort: starting the next one gives it up too.
+  const giveUp = async (outcome: SendAwayOutcome & { ok: false }): Promise<SendAwayOutcome> => {
+    await service.remove(hubKey, id).catch(() => {});
+    return outcome;
+  };
+
+  let plain: Readable | null = null;
+  try {
+    const sealer = await createSealStream(secrets, seal);
+    plain = source.open();
+    plain.on('error', (err) => sealer.destroy(err));
+    plain.pipe(sealer);
+
+    const piece = Buffer.allocUnsafe(Math.min(partBytes, size));
+    let filled = 0;
+    let sent = 0;
+    let total = 0;
+    const sendPiece = async (): Promise<(SendAwayOutcome & { ok: false }) | null> => {
+      sent += 1;
+      if (sent > parts) return { ok: false, code: 'failed', detail: 'more to send than was said' };
+      const bytes = piece.subarray(0, filled);
+      const answer = await withTries(() => service.putPart(hubKey, id, sent, bytes), wait);
+      filled = 0;
+      return answer.ok ? null : { ok: false, ...awayErrorFor(answer) };
+    };
+
+    for await (const chunk of sealer as AsyncIterable<Buffer>) {
+      let at = 0;
+      total += chunk.length;
+      while (at < chunk.length) {
+        const take = Math.min(piece.length - filled, chunk.length - at);
+        chunk.copy(piece, filled, at, at + take);
+        filled += take;
+        at += take;
+        if (filled === piece.length) {
+          const problem = await sendPiece();
+          if (problem) return await giveUp(problem);
+        }
+      }
+    }
+    if (filled > 0) {
+      const problem = await sendPiece();
+      if (problem) return await giveUp(problem);
+    }
+    // The file on the hub is not what was measured: the service would refuse the joined file anyway.
+    if (total !== size || sent !== parts) return await giveUp({ ok: false, code: 'failed', detail: 'the backup changed while it was being sent' });
+  } catch (err) {
+    return await giveUp({ ok: false, code: 'failed', detail: err instanceof Error ? err.message : String(err) });
+  } finally {
+    plain?.destroy();
+  }
+
+  const joined = await withTries(() => service.complete(hubKey, id), wait);
+  if (!joined.ok) {
+    const outcome = { ok: false as const, ...awayErrorFor(joined) };
+    // An answer that never came may still be a yes: the pieces are left for the service to join or sweep.
+    return joined.reason === 'unreachable' ? outcome : giveUp(outcome);
+  }
+  return { ok: true, id, size };
+}
+
+/**
+ * Which of this hub's own backups to delete so only the newest `keep` stay.
+ * `backups` is the account's list, newest first; only this hub's are ever
+ * named, since the service lets a hub delete nothing else.
+ */
+export function awayBackupsPastKeep<T extends { id: string; mine: boolean }>(backups: readonly T[], keep: number): T[] {
+  return backups.filter((backup) => backup.mine).slice(Math.max(1, keep));
+}
+
+/**
+ * The next of this hub's own backups to delete when the account has no room
+ * for a new one: the oldest, and never the last one left. With one left, a
+ * family with no room keeps the backup it has rather than trading it for one
+ * that has not arrived yet.
+ */
+export function awayBackupToMakeRoom<T extends { id: string; mine: boolean }>(backups: readonly T[]): T | null {
+  const mine = backups.filter((backup) => backup.mine);
+  return mine.length > 1 ? mine[mine.length - 1] : null;
+}

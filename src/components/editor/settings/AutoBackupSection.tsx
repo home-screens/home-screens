@@ -7,7 +7,7 @@ import Button from '@/components/ui/Button';
 import Toggle from '@/components/ui/Toggle';
 import HomeTimeHint from '@/components/editor/HomeTimeHint';
 import BackupPasswordModal from '@/components/editor/settings/BackupPasswordModal';
-import { SettingsPanel, SettingsPanelPart, SettingsPanelState } from '@/components/editor/settings/shared/SettingsPanel';
+import { CloudUpload, HardDrive, Home, type LucideIcon } from 'lucide-react';
 import { useEditorStore } from '@/stores/editor-store';
 import { useConfirmStore } from '@/stores/confirm-store';
 import { useEditorHouseholdTimezone } from '@/components/editor/useEditorHouseholdClock';
@@ -25,16 +25,17 @@ import { draftServer } from '@/lib/auto-backup-destination';
 import type { AutoBackupSettings } from '@/types/config';
 import type { AutoBackupCopyInfo, AutoBackupStatus, BackupContentsSummary } from '@/lib/auto-backup-types';
 import type { PictureBackupSummary } from '@/lib/picture-backup';
-import { useAutoBackup, type FolderCheck, type FolderDraft } from './useAutoBackup';
+import type { useAutoBackup, FolderCheck, FolderDraft } from './useAutoBackup';
 import { CHECKBOX_CLASS, SETTINGS_INPUT_SM_CLASS } from '@/components/ui/input-classes';
 import FieldHint from '@/components/ui/FieldHint';
 import Notice from '@/components/ui/Notice';
 import StatusDot from '@/components/ui/StatusDot';
 import { buildDeleteConfirm } from '@/lib/delete-confirmations';
+import { folderIsBehind } from '@/lib/backup-overview';
 
 const TIME_RE = /^\d{2}:\d{2}$/;
 /** Copies shown before "Show all". */
-const COPIES_SHOWN = 5;
+const COPIES_SHOWN = 3;
 const K = 'settings.dataPage.autoBackup';
 
 export interface AutoCopyRestore {
@@ -43,20 +44,8 @@ export interface AutoCopyRestore {
   hasSavedPassword: boolean;
 }
 
-interface Props {
-  /** Counts and sizes for the Pictures choice; shared with Save a backup. */
-  pictureSummary: PictureBackupSummary | null;
-  /** A restore is running anywhere on the page. */
-  restoreBusy: boolean;
-  /**
-   * Restore a kept copy once it is confirmed here. The page's restore flow
-   * owns the password prompt, the icon warning and the reload.
-   */
-  onRestoreCopy: (restore: AutoCopyRestore) => Promise<void>;
-}
-
 /** Day words for past and coming moments on the household's clock. */
-function useWhen(today: string | undefined) {
+export function useWhen(today: string | undefined) {
   const t = useTranslate('editor');
   const locale = useFormattingLocale();
   const timezone = useEditorHouseholdTimezone();
@@ -104,45 +93,54 @@ function useWhen(today: string | undefined) {
   }, [t, locale, timezone, timeFormat, today]);
 }
 
+export type Backup = ReturnType<typeof useAutoBackup>;
+export type When = ReturnType<typeof useWhen>;
+
 /**
- * Settings > Backups & data: save backups by themselves, keep the newest on
- * the hub, and send each one somewhere else. The schedule saves with the
- * config like any setting; passwords, the storage folder and the link go
- * straight to the hub and never enter the editor's undo history.
+ * The automatic backup settings as saved, and the one way to change them.
+ * The schedule saves with the config like any setting; passwords, the
+ * storage folder and the link go straight to the hub and never enter the
+ * editor's undo history.
  */
-export default function AutoBackupSection({ pictureSummary, restoreBusy, onRestoreCopy }: Props) {
-  const t = useTranslate('editor');
-  const tCore = useTranslate('core');
-  const locale = useFormattingLocale();
+export function useAutoBackupSettings(backup: Backup) {
   const { updateSettings, saveConfig } = useEditorStore();
   const saved = useEditorStore((s) => s.config?.settings?.autoBackup);
   const settings = resolveAutoBackupSettings(saved);
-  const backup = useAutoBackup();
-  const { status } = backup;
-  const when = useWhen(status?.today);
-  const timeInputId = useId();
   const [saveError, setSaveError] = useState(false);
-  const [runMessage, setRunMessage] = useState<string | null>(null);
-  const [choosingPassword, setChoosingPassword] = useState(false);
-  const [passwordError, setPasswordError] = useState<string | null>(null);
-
+  const { refresh } = backup;
   const save = useCallback(async (next: Partial<AutoBackupSettings>) => {
     const current = useEditorStore.getState().config?.settings?.autoBackup;
     updateSettings({ autoBackup: { enabled: current?.enabled ?? false, ...current, ...next } });
     setSaveError(false);
     try {
       await saveConfig();
-      await backup.refresh();
+      await refresh();
     } catch {
       setSaveError(true);
     }
-  }, [updateSettings, saveConfig, backup]);
+  }, [updateSettings, saveConfig, refresh]);
+  return { settings, save, saveError };
+}
 
-  const backUpNow = async () => {
-    setRunMessage(null);
-    const refused = await backup.backUpNow();
-    if (refused) setRunMessage(t(`${K}.runRefused.${refused}`));
-  };
+export type AutoBackupSettingsHandle = ReturnType<typeof useAutoBackupSettings>;
+
+interface ScheduleProps {
+  backup: Backup;
+  auto: AutoBackupSettingsHandle;
+  /** Counts and sizes for the Pictures choice; shared with Save a backup. */
+  pictureSummary: PictureBackupSummary | null;
+}
+
+/** Settings > Backups & data > Schedule: whether backups run by themselves, when, how many are kept and what goes in. */
+export function AutoBackupSchedule({ backup, auto, pictureSummary }: ScheduleProps) {
+  const t = useTranslate('editor');
+  const tCore = useTranslate('core');
+  const locale = useFormattingLocale();
+  const { settings, save, saveError } = auto;
+  const { status } = backup;
+  const timeInputId = useId();
+  const [choosingPassword, setChoosingPassword] = useState(false);
+  const [passwordError, setPasswordError] = useState<string | null>(null);
 
   const savePassword = async (password: string) => {
     setPasswordError(null);
@@ -155,18 +153,10 @@ export default function AutoBackupSection({ pictureSummary, restoreBusy, onResto
   };
 
   return (
-    <SettingsPanel
-      title={t(`${K}.heading`)}
-      badge={<SettingsPanelState on={settings.enabled} onLabel={t(`${K}.stateOn`)} offLabel={t(`${K}.stateOff`)} />}
-      description={t(`${K}.description`)}
-      data-field-id="data.autoBackup"
-      data-testid="auto-backup"
-    >
-      <SettingsPanelPart heading={settings.enabled ? t(`${K}.scheduleHeading`) : undefined}>
+    <div data-field-id="data.autoBackup">
         <div data-field-id="data.autoBackupEnabled">
           <Toggle label={t(`${K}.toggleLabel`)} checked={settings.enabled} onChange={(enabled) => void save({ enabled })} />
         </div>
-
         {settings.enabled && (
           <div className="mt-3 space-y-3">
             <label className="flex items-center justify-between gap-3" data-field-id="data.autoBackupEvery">
@@ -258,14 +248,6 @@ export default function AutoBackupSection({ pictureSummary, restoreBusy, onResto
               onChoosePassword={() => { setPasswordError(null); setChoosingPassword(true); }}
             />
 
-            {status && <RunLines status={status} when={when} />}
-
-            <div className="flex items-center gap-3">
-              <Button variant="secondary" onClick={backUpNow} disabled={backup.running || restoreBusy} data-field-id="data.autoBackupNow">
-                {backup.running ? t(`${K}.backingUp`) : t(`${K}.backUpNow`)}
-              </Button>
-              {runMessage && <p className="text-xs text-hs-warning-ink" role="alert">{runMessage}</p>}
-            </div>
           </div>
         )}
 
@@ -284,21 +266,7 @@ export default function AutoBackupSection({ pictureSummary, restoreBusy, onResto
             onClose={() => setChoosingPassword(false)}
           />
         )}
-      </SettingsPanelPart>
-
-      {settings.enabled && status && <Offsite status={status} backup={backup} when={when} />}
-
-      {/* A hub with automatic backups off still holds the copies saved before a person, group or list was removed. */}
-      {status && (settings.enabled || status.copies.length > 0) && (
-        <CopiesList
-          status={status}
-          when={when}
-          restoreBusy={restoreBusy || backup.running}
-          onRestore={onRestoreCopy}
-          backup={backup}
-        />
-      )}
-    </SettingsPanel>
+    </div>
   );
 }
 
@@ -353,84 +321,19 @@ function KeysChoice({ includeKeys, status, onToggle, onChoosePassword }: {
   );
 }
 
-type When = ReturnType<typeof useWhen>;
-
-/** "Last backup", "Last good backup" and "Next backup" (or "Next try"). */
-function RunLines({ status, when }: { status: AutoBackupStatus; when: When }) {
-  const t = useTranslate('editor');
-  const locale = useFormattingLocale();
-  const failed = !!status.lastError && !!status.lastAttemptAt;
-  const offsiteSetUp = !!status.destination || status.hasLink;
-  let last: { text: string; warning: boolean } | null = null;
-  if (failed) {
-    last = {
-      text: t(`${K}.last.failed`, { when: when.past(status.lastAttemptAt!), reason: t(`${K}.errors.${status.lastError}`) }),
-      warning: true,
-    };
-  } else if (status.lastOkAt) {
-    const at = when.past(status.lastOkAt);
-    if (status.picturesLeftOut) {
-      last = {
-        text: t(`${K}.last.noPictures`, {
-          when: at,
-          needed: formatIconBytes(status.picturesLeftOut.neededBytes, locale),
-          free: formatIconBytes(status.picturesLeftOut.freeBytes, locale),
-        }),
-        warning: true,
-      };
-    } else if (status.keysLeftOut) {
-      last = { text: t(`${K}.last.noKeys`, { when: at }), warning: true };
-    } else if (status.pluginsLeftOut?.length) {
-      last = { text: t(`${K}.last.noPlugins`, { when: at, names: status.pluginsLeftOut.join(', ') }), warning: true };
-    } else if (status.offsite.lastOkAt && status.offsite.lastOkAt >= status.lastOkAt) {
-      last = { text: t(`${K}.last.sent`, { when: at }), warning: false };
-    } else {
-      last = { text: at, warning: false };
-    }
-  }
-  return (
-    <div className="space-y-0.5 text-xs" data-testid="auto-backup-status">
-      {last && (
-        <p>
-          <span className="text-hs-text-faint">{t(`${K}.lastLabel`)}</span>{' '}
-          <span className={last.warning ? 'text-hs-warning-ink' : 'text-hs-text-secondary'}>{last.text}</span>
-        </p>
-      )}
-      {failed && status.lastOkAt && (
-        <p>
-          <span className="text-hs-text-faint">{t(`${K}.lastGoodLabel`)}</span>{' '}
-          <span className="text-hs-text-secondary">{when.past(status.lastOkAt)}</span>
-        </p>
-      )}
-      {status.nextRun && (
-        <p>
-          <span className="text-hs-text-faint">{failed ? t(`${K}.nextTryLabel`) : t(`${K}.nextLabel`)}</span>{' '}
-          <span className="text-hs-text-secondary">{when.next(status.nextRun)}</span>
-        </p>
-      )}
-      {!offsiteSetUp && status.lastOkAt && (
-        <p className="pt-1.5 text-hs-warning-ink">{t(`${K}.onlyHere`)}</p>
-      )}
-    </div>
-  );
-}
-
-type Backup = ReturnType<typeof useAutoBackup>;
-
-function Offsite({ status, backup, when }: { status: AutoBackupStatus; backup: Backup; when: When }) {
-  const t = useTranslate('editor');
-  return (
-    <SettingsPanelPart heading={t(`${K}.offsite.heading`)}>
-      <div className="space-y-2.5">
-        <FieldHint>{t(`${K}.offsite.description`)}</FieldHint>
-        <FolderCard status={status} backup={backup} when={when} />
-        <LinkCard status={status} backup={backup} when={when} />
-      </div>
-    </SettingsPanelPart>
-  );
-}
-
 const cardClass = 'rounded-lg bg-hs-card border border-hs-border px-3.5 py-3';
+const O = 'settings.dataPage.overview';
+
+/** One place backups are kept, drawn as a tile: its icon, its name, what it keeps the family safe from, and how it is doing. */
+export const TILE_CLASS = 'rounded-xl border border-hs-border bg-hs-panel p-3.5';
+
+export function TileIcon({ icon: Icon }: { icon: LucideIcon }) {
+  return (
+    <span className="flex h-[34px] w-[34px] shrink-0 items-center justify-center rounded-[9px] border border-hs-border-strong bg-hs-card text-hs-text-body">
+      <Icon className="h-[18px] w-[18px]" aria-hidden />
+    </span>
+  );
+}
 const linkButton = 'text-xs text-hs-text-muted hover:text-hs-accent-hover transition-colors disabled:opacity-50';
 
 function Dot({ tone }: { tone: 'good' | 'bad' | 'idle' }) {
@@ -497,7 +400,7 @@ function KindChoice({ kind, onChange }: { kind: StorageKind; onChange: (kind: St
   );
 }
 
-function FolderCard({ status, backup, when }: { status: AutoBackupStatus; backup: Backup; when: When }) {
+export function FolderTile({ status, backup, when }: { status: AutoBackupStatus; backup: Backup; when: When }) {
   const t = useTranslate('editor');
   const tCore = useTranslate('core');
   const dest = status.destination;
@@ -627,7 +530,13 @@ function FolderCard({ status, backup, when }: { status: AutoBackupStatus; backup
   if (editing) {
     const isShare = draft.kind === 'smb';
     return (
-      <div className={cardClass} data-field-id="data.autoBackupFolder" data-testid="auto-backup-folder">
+      <>
+      <div className={TILE_CLASS}>
+        <TileIcon icon={HardDrive} />
+        <p className="mt-3 text-sm font-semibold text-hs-text-primary">{t(`${K}.folder.name`)}</p>
+        <FieldHint className="mt-0.5">{t(`${O}.folderWhy`)}</FieldHint>
+      </div>
+      <div className={`${cardClass} order-last col-span-full`} data-field-id="data.autoBackupFolder" data-testid="auto-backup-folder">
         <p className="text-sm text-hs-text-primary">{t(`${K}.folder.name`)}</p>
         <div className="mt-3 border-t border-hs-border pt-3 space-y-2.5">
           <KindChoice kind={draft.kind} onChange={(kind) => edit({ kind })} />
@@ -687,59 +596,69 @@ function FolderCard({ status, backup, when }: { status: AutoBackupStatus; backup
           {resultLine}
         </div>
       </div>
+      </>
     );
   }
 
   if (!dest) {
     return (
-      <div className={`${cardClass} flex items-start gap-3`} data-field-id="data.autoBackupFolder" data-testid="auto-backup-folder">
-        <div className="min-w-0 flex-1">
-          <p className="text-sm text-hs-text-primary">{t(`${K}.folder.name`)}</p>
-          <FieldHint className="mt-0.5">{t(`${K}.folder.description`)}</FieldHint>
+      <div className={TILE_CLASS} data-field-id="data.autoBackupFolder" data-testid="auto-backup-folder">
+        <div className="flex items-start justify-between gap-2">
+          <TileIcon icon={HardDrive} />
+          <Button variant="secondary" size="sm" onClick={open}>{t(`${K}.folder.setUp`)}</Button>
         </div>
-        <Button variant="secondary" onClick={open}>{t(`${K}.folder.setUp`)}</Button>
+        <p className="mt-3 text-sm font-semibold text-hs-text-primary">{t(`${K}.folder.name`)}</p>
+        <FieldHint className="mt-0.5">{t(`${K}.folder.description`)}</FieldHint>
       </div>
     );
   }
 
-  const failing = !!status.offsite.lastError && status.offsite.pending;
+  const failing = folderIsBehind(status);
   return (
-    <div className={cardClass} data-field-id="data.autoBackupFolder" data-testid="auto-backup-folder">
-      <div className="flex items-start gap-3">
-        <div className="min-w-0 flex-1">
-          <p className="text-sm text-hs-text-primary">{t(`${K}.folder.name`)}</p>
-          {failing ? (
-            <div className="mt-0.5 text-xs">
-              <p className="flex gap-1.5 text-hs-warning-ink">
-                <Dot tone="bad" />
-                <span>{t(`${K}.folder.failing`)} {t(`${K}.offsiteErrors.${status.offsite.lastError}`, words)}</span>
-              </p>
-              <p className="text-hs-text-muted mt-0.5">
-                {status.offsite.lastOkAt
-                  ? t(`${K}.folder.lastSentRetry`, { when: when.past(status.offsite.lastOkAt) })
-                  : t(`${K}.folder.retry`)}
-              </p>
-            </div>
-          ) : (
-            <p className="mt-0.5 flex gap-1.5 text-xs text-hs-text-muted">
-              <Dot tone={status.offsite.lastOkAt ? 'good' : 'idle'} />
-              <span className="min-w-0 break-words">
-                {dest.kind === 'smb'
-                  ? t(`${K}.folder.sendingToShare`, words)
-                  : t(`${K}.folder.sendingTo`, words)}
-                {' · '}
-                {status.offsite.lastOkAt ? t(`${K}.folder.lastSent`, { when: when.past(status.offsite.lastOkAt) }) : t(`${K}.folder.notSentYet`)}
-              </span>
-            </p>
-          )}
-        </div>
-        <div className="flex items-center gap-3.5 shrink-0">
+    <div
+      className={`${TILE_CLASS}${failing ? ' !border-hs-warning/40' : ''}`}
+      data-field-id="data.autoBackupFolder"
+      data-testid="auto-backup-folder"
+    >
+      <div className="flex items-start justify-between gap-2">
+        <TileIcon icon={HardDrive} />
+        <div className="flex flex-wrap items-center justify-end gap-x-3.5 gap-y-1">
           <button onClick={() => void check(false)} disabled={checking} className={linkButton}>
             {checking ? t(`${K}.folder.checking`) : t(`${K}.folder.check`)}
           </button>
           <button onClick={open} className={linkButton}>{t(`${K}.folder.change`)}</button>
         </div>
       </div>
+      <p className="mt-3 text-sm font-semibold text-hs-text-primary">{t(`${K}.folder.name`)}</p>
+      {failing ? (
+        <div className="mt-0.5 text-xs">
+          <p className="text-hs-warning-ink">
+            {t(`${K}.folder.failing`)} {t(`${K}.offsiteErrors.${status.offsite.lastError}`, words)}
+          </p>
+          <p className="mt-2 flex gap-1.5 text-hs-text-secondary">
+            <Dot tone="bad" />
+            <span>
+              {status.offsite.lastOkAt
+                ? t(`${K}.folder.lastSentRetry`, { when: when.past(status.offsite.lastOkAt) })
+                : t(`${K}.folder.retry`)}
+            </span>
+          </p>
+        </div>
+      ) : (
+        <>
+          <FieldHint className="mt-0.5">{t(`${O}.folderWhy`)}</FieldHint>
+          <p className="mt-2.5 flex gap-1.5 text-xs text-hs-text-secondary">
+            <Dot tone={status.offsite.lastOkAt ? 'good' : 'idle'} />
+            <span className="min-w-0 break-words">
+              {dest.kind === 'smb'
+                ? t(`${K}.folder.sendingToShare`, words)
+                : t(`${K}.folder.sendingTo`, words)}
+              {' · '}
+              {status.offsite.lastOkAt ? t(`${K}.folder.lastSent`, { when: when.past(status.offsite.lastOkAt) }) : t(`${K}.folder.notSentYet`)}
+            </span>
+          </p>
+        </>
+      )}
       {result && <div className="mt-2">{resultLine}</div>}
     </div>
   );
@@ -751,7 +670,7 @@ const KNOWN_FORM_CODES = new Set([
   'kind_invalid', 'username_required', 'password_required', 'password_too_long', 'not_set_up',
 ]);
 
-function LinkCard({ status, backup, when }: { status: AutoBackupStatus; backup: Backup; when: When }) {
+export function LinkCard({ status, backup, when }: { status: AutoBackupStatus; backup: Backup; when: When }) {
   const t = useTranslate('editor');
   const tCore = useTranslate('core');
   const [token, setToken] = useState<string | null>(null);
@@ -844,7 +763,11 @@ function LinkCard({ status, backup, when }: { status: AutoBackupStatus; backup: 
   );
 }
 
-function CopiesList({ status, when, restoreBusy, onRestore, backup }: {
+/**
+ * Settings > Backups & data > Get something back: the backups kept on this
+ * hub, newest first, each with where its copies are and a way to restore it.
+ */
+export function RestorePoints({ status, when, restoreBusy, onRestore, backup }: {
   status: AutoBackupStatus;
   when: When;
   restoreBusy: boolean;
@@ -906,16 +829,29 @@ function CopiesList({ status, when, restoreBusy, onRestore, backup }: {
   };
 
   return (
-    <SettingsPanelPart heading={t(`${K}.copies.heading`)} data-field-id="data.autoBackupCopies">
-      <div className="space-y-2">
-        {status.copies.length === 0 ? (
-          <p className="rounded-lg bg-hs-card border border-hs-border px-3.5 py-3 text-xs text-hs-text-faint">
-            {status.nextRun ? t(`${K}.copies.emptyNext`, { when: when.next(status.nextRun) }) : t(`${K}.copies.empty`)}
-          </p>
-        ) : (
-          <>
-            {copies.map((copy) => (
-              <div key={copy.name} data-testid="auto-backup-copy" className="flex items-center gap-3 rounded-lg px-3.5 py-2.5 bg-hs-card border border-hs-border">
+    <div className="relative" data-field-id="data.autoBackupCopies">
+      {status.copies.length === 0 ? (
+        <p className="rounded-lg bg-hs-card border border-hs-border px-3.5 py-3 text-xs text-hs-text-faint">
+          {status.nextRun ? t(`${K}.copies.emptyNext`, { when: when.next(status.nextRun) }) : t(`${K}.copies.empty`)}
+        </p>
+      ) : (
+        <>
+          {/* The line the dots sit on, from the first row's dot to the last one's. */}
+          {copies.length > 1 && <span className="absolute bottom-8 left-[5px] top-6 w-px bg-hs-border-strong" aria-hidden />}
+          <ul>
+            {copies.map((copy, index) => (
+              <li
+                key={copy.name}
+                data-testid="auto-backup-copy"
+                title={copy.name}
+                className="relative flex items-center gap-3.5 border-t border-hs-border-subtle py-2.5"
+              >
+                <span
+                  className={`relative z-[1] h-[11px] w-[11px] shrink-0 rounded-full border-2 ${
+                    index === 0 ? 'border-hs-success bg-hs-success' : 'border-hs-border-strong bg-hs-panel'
+                  }`}
+                  aria-hidden
+                />
                 <div className="min-w-0 flex-1">
                   <p className="text-sm text-hs-text-primary">
                     {when.title(copy.savedAt, needsSeconds(copy))}
@@ -923,31 +859,41 @@ function CopiesList({ status, when, restoreBusy, onRestore, backup }: {
                     {copy.withPictures && <Badge>{t(`${K}.copies.pictures`)}</Badge>}
                     {copy.beforeRemoval && <Badge>{t(`${K}.copies.beforeRemoval`)}</Badge>}
                   </p>
-                  <p className="text-xs text-hs-text-muted">{formatIconBytes(copy.bytes, locale)}</p>
-                  <p className="text-[11px] text-hs-text-faint font-mono truncate mt-0.5" title={copy.name}>{copy.name}</p>
+                  <p className="text-xs text-hs-text-faint">{formatIconBytes(copy.bytes, locale)}</p>
                 </div>
-                <div className="flex items-center gap-3.5 shrink-0">
+                <span className="flex shrink-0 items-center gap-1.5 text-hs-text-muted">
+                  <span title={t(`${O}.markHub`)}><Home className="h-3.5 w-3.5" aria-label={t(`${O}.markHub`)} /></span>
+                  {copy.inFolder && (
+                    <span title={t(`${O}.markFolder`)}><HardDrive className="h-3.5 w-3.5" aria-label={t(`${O}.markFolder`)} /></span>
+                  )}
+                  {copy.away && (
+                    <span title={t('settings.dataPage.plus.tile.mark')}><CloudUpload className="h-3.5 w-3.5" aria-label={t('settings.dataPage.plus.tile.mark')} /></span>
+                  )}
+                </span>
+                <div className="flex shrink-0 items-center gap-3">
                   <a href={`/api/backup/auto/files/${encodeURIComponent(copy.name)}`} download={copy.name} className={linkButton}>
                     {t(`${K}.copies.download`)}
                   </a>
-                  <button onClick={() => void restore(copy)} disabled={restoreBusy || working !== null} className={linkButton}>
-                    {t(`${K}.copies.restore`)}
-                  </button>
                   <button onClick={() => void remove(copy)} disabled={restoreBusy || working !== null} className={linkButton}>
                     {t(`${K}.copies.remove`)}
                   </button>
+                  <Button variant="secondary" size="sm" onClick={() => void restore(copy)} disabled={restoreBusy || working !== null}>
+                    {t(`${K}.copies.restore`)}
+                  </Button>
                 </div>
-              </div>
+              </li>
             ))}
-            {status.copies.length > COPIES_SHOWN && (
+          </ul>
+          {status.copies.length > COPIES_SHOWN && (
+            <div className="border-t border-hs-border-subtle pt-2.5">
               <button onClick={() => setShowAll(!showAll)} className={linkButton}>
                 {showAll ? t(`${K}.copies.showFewer`) : t(`${K}.copies.showAll`, { count: status.copies.length })}
               </button>
-            )}
-          </>
-        )}
-      </div>
-    </SettingsPanelPart>
+            </div>
+          )}
+        </>
+      )}
+    </div>
   );
 }
 

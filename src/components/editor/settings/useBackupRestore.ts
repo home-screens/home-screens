@@ -10,7 +10,8 @@ import { useFormattingLocale, useTranslate } from '@/i18n';
 import { summarizeBundle } from '@/lib/backup-summary';
 import type { BackupContentsSummary } from '@/lib/auto-backup-types';
 import { formatIconBytes } from '@/lib/custom-icons';
-import { isZipBackup, stageZipBackup } from '@/lib/picture-backup';
+import { isZipBackup, stageZipBackup, type StagedBackup } from '@/lib/picture-backup';
+import { refusalFromBody } from '@/lib/refusal';
 import { settingsPlaceText } from '@/lib/settings-route';
 import { refreshCustomIcons } from '@/hooks/useCustomIcons';
 import { HubUnreachableError, refusalSentence } from '@/lib/hub-request';
@@ -28,6 +29,19 @@ import {
   type RestoreSource,
 } from '@/lib/backup-restore-flow';
 import type { AutoCopyRestore } from '@/components/editor/settings/AutoBackupSection';
+import type { LockedSecret } from '@/components/editor/settings/PlusRestoreWindows';
+
+/** A locked backup waiting to be opened: a file already put on the hub, or one kept with Home Screens Plus. */
+type LockedSource = { kind: 'staged'; id: string } | { kind: 'away'; id: string };
+
+/** A locked backup file starts with these letters, whatever it is called. */
+async function isLockedBackup(file: File): Promise<boolean> {
+  try {
+    return new TextDecoder().decode(await file.slice(0, 8).arrayBuffer()) === 'HSBKSEAL';
+  } catch {
+    return false;
+  }
+}
 
 /**
  * The hub refused a restore. `sentence` is a coded refusal said in the
@@ -70,6 +84,14 @@ export interface BackupRestore {
   /** An automatic backup kept on the hub, already confirmed where it was picked. */
   restoreAutoCopy: (restore: AutoCopyRestore) => Promise<void>;
   submitPassword: (password: string | { saved: true }) => Promise<void>;
+  /** The question for a locked backup, while it is open. */
+  lockedPrompt: { wrong: boolean } | null;
+  /** A backup is coming from Home Screens Plus. */
+  fetching: boolean;
+  /** A backup kept with Home Screens Plus, by its id. */
+  restoreAway: (id: string) => Promise<void>;
+  submitLocked: (secret: LockedSecret) => Promise<void>;
+  closeLockedPrompt: () => void;
   /** Drop the saved keys and restore everything else. */
   restoreWithoutKeys: () => Promise<void>;
   closePasswordPrompt: () => void;
@@ -96,6 +118,8 @@ export function useBackupRestore({ onRestored }: Options): BackupRestore {
   // successful unlock.
   const [pending, setPending] = useState<RestoreSource | null>(null);
   const [passwordError, setPasswordError] = useState<string | null>(null);
+  const [locked, setLocked] = useState<{ source: LockedSource; wrong: boolean } | null>(null);
+  const [fetching, setFetching] = useState(false);
 
   const noticeText = useCallback((notice: RestoreNotice): string => {
     switch (notice.kind) {
@@ -274,33 +298,88 @@ export function useBackupRestore({ onRestored }: Options): BackupRestore {
   // a zip is put on the hub first (`POST /api/backup/upload`) and the hub
   // says what is inside, so the pictures travel once and the restore itself
   // posts only the archive's id.
-  const restoreFile = useCallback(async (file: File) => {
-    if (isZipBackup(file)) {
-      let source: RestoreSource;
-      let summary: BackupContentsSummary;
-      let prompts: RestorePrompt[];
-      setBusy(true);
-      try {
-        const staged = await stageZipBackup(file, editorFetch);
-        source = { kind: 'archive', id: staged.id };
-        summary = staged;
-        prompts = restorePrompts(staged, 'archive');
-        // Asked while the buttons still say the hub is working on the file.
-        if (prompts[0] === 'pictures') {
-          if (!(await ask('pictures', staged))) return;
-          prompts = prompts.slice(1);
-        }
-      } catch (err) {
-        if (isSessionExpired(err)) return;
-        // The hub's coded answer (not a backup, no room), a hub out of reach, or the usual words.
-        useConfirmStore.getState().alert(err instanceof HubUnreachableError
-          ? tCore('refusals.unreachable')
-          : refusalSentence(err, tCore) ?? t('settings.dataPage.alerts.restoreBackupFailed'));
-        return;
-      } finally {
-        setBusy(false);
+  /** A backup the hub holds ready: ask about its pictures while the buttons still say the hub is working, then the rest. */
+  const startStaged = useCallback(async (stage: () => Promise<StagedBackup | null>, askFirst = false) => {
+    let staged: StagedBackup | null;
+    let prompts: RestorePrompt[];
+    setBusy(true);
+    try {
+      staged = await stage();
+      if (!staged) return;
+      prompts = restorePrompts(staged, 'archive');
+      // A backup picked from a list is asked about like one kept on the hub: what it replaces, and its pictures in the same question.
+      if (askFirst) {
+        // The fetch is over: its window gives way to the question.
+        setFetching(false);
+        const K = 'settings.dataPage.autoBackup.copies.restoreConfirm';
+        const lines = [t(`${K}.message`)];
+        if (staged.pictures.count > 0) lines.push(t(`${K}.pictures`, { count: staged.pictures.count, size: formatIconBytes(staged.pictures.bytes, formattingLocale) }));
+        const ok = await useConfirmStore.getState().confirm({ title: t(`${K}.title`), message: lines.join('\n\n'), confirmLabel: t(`${K}.confirm`), variant: 'danger' });
+        if (!ok) return;
+        prompts = prompts.filter((prompt) => prompt !== 'pictures');
+      } else if (prompts[0] === 'pictures') {
+        if (!(await ask('pictures', staged))) return;
+        prompts = prompts.slice(1);
       }
-      await start(source, summary, prompts);
+    } catch (err) {
+      setLocked(null);
+      if (isSessionExpired(err)) return;
+      // The hub's coded answer (not a backup, no room), a hub out of reach, or the usual words.
+      useConfirmStore.getState().alert(err instanceof HubUnreachableError
+        ? tCore('refusals.unreachable')
+        : refusalSentence(err, tCore) ?? t('settings.dataPage.alerts.restoreBackupFailed'));
+      return;
+    } finally {
+      setBusy(false);
+      setFetching(false);
+    }
+    await start({ kind: 'archive', id: staged.id }, staged, prompts);
+  }, [ask, formattingLocale, start, t, tCore]);
+
+  /**
+   * Open a locked backup on the hub with `secret`. A wrong one leaves the
+   * question open with a line saying so; with `{ useSaved: true }`, tried
+   * first without asking, it opens the question instead.
+   */
+  const openLocked = useCallback((source: LockedSource, secret: LockedSecret | { useSaved: true }) => startStaged(async () => {
+    if (source.kind === 'away') setFetching(true);
+    const res = await editorFetch(`/api/remote-access/backups/${source.kind === 'away' ? 'fetch' : 'open'}`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ id: source.id, ...secret }),
+      // A backup with pictures takes minutes to come back and unlock.
+      timeoutMs: null,
+    });
+    const data = await res.json().catch(() => ({}));
+    if (res.ok) {
+      setLocked(null);
+      return data as StagedBackup;
+    }
+    if (data?.code === 'backup.wrongSecret') {
+      setLocked({ source, wrong: !('useSaved' in secret) });
+      return null;
+    }
+    throw refusalFromBody(data, res.status, `HTTP ${res.status}`) ?? new Error(`HTTP ${res.status}`);
+  }, source.kind === 'away'), [startStaged]);
+
+  const restoreAway = useCallback((id: string) => openLocked({ kind: 'away', id }, { useSaved: true }), [openLocked]);
+  const submitLocked = useCallback(async (secret: LockedSecret) => {
+    if (locked) await openLocked(locked.source, secret);
+  }, [locked, openLocked]);
+  const closeLockedPrompt = useCallback(() => setLocked(null), []);
+
+  const restoreFile = useCallback(async (file: File) => {
+    if (await isLockedBackup(file)) {
+      let id: string | null = null;
+      await startStaged(async () => {
+        id = (await stageZipBackup(file, editorFetch)).id;
+        return null;
+      });
+      if (id) await openLocked({ kind: 'staged', id }, { useSaved: true });
+      return;
+    }
+    if (isZipBackup(file)) {
+      await startStaged(() => stageZipBackup(file, editorFetch));
       return;
     }
 
@@ -317,7 +396,7 @@ export function useBackupRestore({ onRestored }: Options): BackupRestore {
     }
     const summary = summarizeBundle(bundle, null);
     await start({ kind: 'json', bundle }, summary, restorePrompts(summary, 'json'));
-  }, [ask, start, t, tCore]);
+  }, [openLocked, start, startStaged, tCore]);
 
   const restoreAutoCopy = useCallback(async ({ copy, summary, hasSavedPassword }: AutoCopyRestore) => {
     await start({ kind: 'auto', name: copy.name, hasSavedPassword }, summary, restorePrompts(summary, 'auto'));
@@ -356,6 +435,11 @@ export function useBackupRestore({ onRestored }: Options): BackupRestore {
     passwordPrompt: pending
       ? { error: passwordError, canUseSaved: pending.kind === 'auto' && pending.hasSavedPassword }
       : null,
+    lockedPrompt: locked ? { wrong: locked.wrong } : null,
+    fetching,
+    restoreAway,
+    submitLocked,
+    closeLockedPrompt,
     restoreFile,
     restoreAutoCopy,
     submitPassword,

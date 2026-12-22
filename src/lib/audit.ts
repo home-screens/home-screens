@@ -70,6 +70,12 @@ type AuditEvent =
   | { action: 'credential_backup_restore'; sections: number; skipped: string[] }
   | { action: 'auto_backup'; result: 'ok' | 'failed'; reason: 'schedule' | 'manual' | 'before-removal'; file?: string; keys?: boolean; pictures?: number; code?: string }
   | { action: 'auto_backup_offsite'; result: 'ok' | 'failed'; code?: string }
+  | { action: 'auto_backup_away'; result: 'ok' | 'failed'; code?: string }
+  | { action: 'auto_backup_away_fetched' }
+  | { action: 'auto_backup_away_removed' }
+  | { action: 'auto_backup_away_switch'; change: 'on' | 'off' }
+  | { action: 'auto_backup_recovery_code_read' }
+  | { action: 'auto_backup_recovery_code'; change: 'made' }
   | { action: 'auto_backup_pulled'; ip: string; file: string }
   | { action: 'auto_backup_pull_denied'; ip: string }
   | { action: 'auto_backup_link'; change: 'created' | 'removed' }

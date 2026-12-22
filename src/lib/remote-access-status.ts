@@ -27,10 +27,11 @@ export async function readRemoteAccessStatus(request: Asker): Promise<RemoteAcce
   };
 }
 
-/** Refuses to start linking while the password or the network rule is in the way. */
+/** Refuses to start linking while the password or the network rule is in the way of remote access. */
 export async function refuseWhileBlocked(): Promise<void> {
   const block = remoteAccessBlock(await standing());
-  if (block) {
+  // A computer the helper cannot run on links for backup storage alone, and nothing comes in from outside.
+  if (block && (await remoteAccess().facts()).helper !== 'none') {
     throw new RefusalError(409, 'remoteAccess.blocked', `Remote access cannot be set up yet (${block}).`);
   }
 }

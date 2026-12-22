@@ -150,7 +150,10 @@
     "backup": {
       "notABackup": "Dat bestand is geen back-up van Home Screens.",
       "noRoom": "Er is niet genoeg ruimte op Home Screens voor deze back-up.",
-      "noRoomForPictures": "Er is niet genoeg ruimte op Home Screens voor de afbeeldingen in deze back-up."
+      "noRoomForPictures": "Er is niet genoeg ruimte op Home Screens voor de afbeeldingen in deze back-up.",
+      "damaged": "Deze back-up kon niet worden geopend. Een deel van het bestand is beschadigd of ontbreekt. Er is niets veranderd.",
+      "stagedGone": "Die back-up staat niet meer klaar. Kies het bestand opnieuw.",
+      "wrongSecret": "Dat wachtwoord of die herstelcode opent deze back-up niet."
     },
     "storage": {
       "cannotWrite": "Home Screens kan nu niets opslaan, omdat het niet in zijn gegevensmap mag schrijven.",
@@ -164,6 +167,11 @@
     },
     "hiddenEvents": {
       "tooMany": "Jullie hebben {max} verborgen afspraken. Laat er eerst een paar weer zien."
+    },
+    "awayBackup": {
+      "notFound": "Die back-up wordt niet meer bewaard.",
+      "unreachable": "Home Screens Plus is niet bereikbaar. Probeer het zo nog eens.",
+      "notLinked": "Home Screens is niet aan je account gekoppeld. Koppel hem eerst opnieuw."
     }
   },
   "today": "Vandaag",
@@ -909,7 +917,7 @@
     "meals": "Maaltijden",
     "network": "Netwerk",
     "security": "Beveiliging",
-    "remoteAccess": "Toegang op afstand",
+    "remoteAccess": "Home Screens Plus",
     "stats": "Status",
     "system": "Systeem & updates",
     "displays": "Displays",

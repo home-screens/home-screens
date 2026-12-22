@@ -178,19 +178,6 @@ export function AddressPanel({ linked, view, t, tCore, busy, homeOnlyHint, pause
               </dd>
             </>
           )}
-          <dt className="text-hs-text-muted">{t(`${PAGE}.rows.subscriptionLabel`)}</dt>
-          <dd className="text-hs-text-body">
-            {/* Whether it is still running is the service's to say, and it has to be reached to say it. */}
-            <span data-testid="remote-access-subscription">{t(`${PAGE}.rows.${linked.reachable ? 'subscriptionActive' : 'subscriptionUnknown'}`)}</span>
-            {linked.website && (
-              <>
-                {' · '}
-                <a href={linked.website} target="_blank" rel="noopener noreferrer" className="text-hs-accent-hover underline-offset-2 hover:underline" data-testid="remote-access-manage">
-                  {t(`${PAGE}.rows.manage`)}
-                </a>
-              </>
-            )}
-          </dd>
         </dl>
       </SettingsPanelPart>
       <SettingsPanelPart data-field-id="remoteAccess.switch">

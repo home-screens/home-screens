@@ -1,3 +1,4 @@
+import { openBackupRows } from '../helpers/editor';
 import { test, expect } from '../fixtures';
 import type { Page, Route } from '@playwright/test';
 import { getConfig, putConfig } from '../helpers/api';
@@ -699,6 +700,8 @@ test.describe('Defaults › System', () => {
 
     await page.goto('/editor/settings?section=defaults&page=data');
 
+    await openBackupRows(page);
+
     await expect(page.getByRole('heading', { name: 'Undo an update' })).toBeVisible();
     // Each row leads with what the snapshot is and when it was taken at home;
     // the UTC-stamped file name only rides along underneath.
@@ -1018,6 +1021,7 @@ test.describe('Defaults › System', () => {
 
     // Config backup restore lives on the Backups & data page post-reorg.
     await page.goto('/editor/settings?section=defaults&page=data');
+    await openBackupRows(page);
 
     // The row's own button: a kept automatic backup on the page has a
     // Restore button too, and so does the Full Backup section.

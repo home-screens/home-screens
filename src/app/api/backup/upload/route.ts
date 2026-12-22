@@ -1,19 +1,16 @@
 import { NextResponse } from 'next/server';
 import type { NextRequest } from 'next/server';
-import { promises as fs } from 'fs';
 import { withAuth } from '@/lib/api-utils';
 import { volumeSpace } from '@/lib/library-files';
 import {
   ArchiveTooLargeError,
-  inspectRestoreArchive,
   stageRestoreArchive,
+  stagedArchiveIsLocked,
   stagedArchivePath,
   sweepStagedArchives,
 } from '@/lib/backup-archive';
-import { MAX_RESTORE_BYTES } from '@/lib/backup-limits';
 import { RESTORE_FREE_SPACE_MARGIN } from '@/lib/backup-pictures';
-import { summarizeBundle } from '@/lib/backup-summary';
-import { RefusalError, refusalBody } from '@/lib/refusal';
+import { answerStagedArchive, noRoomOnHub } from '@/lib/backup-staged-answer';
 
 export const dynamic = 'force-dynamic';
 
@@ -24,6 +21,11 @@ export const dynamic = 'force-dynamic';
  * backup (the password, the missing icons, the plaintext keys) without
  * downloading the bundle, and then post a tiny `{ _archive: id }` body. A
  * wrong password costs a re-post, never a re-upload.
+ *
+ * A locked backup (one downloaded from Home Screens Plus) is staged the
+ * same way and answered as `{ id, locked: true }`: nothing in it can be read
+ * until `POST /api/remote-access/backups/open` opens it with the backup password or
+ * the recovery code.
  */
 export const POST = withAuth(async (request: NextRequest) => {
   await sweepStagedArchives();
@@ -32,33 +34,15 @@ export const POST = withAuth(async (request: NextRequest) => {
   const { freeBytes } = await volumeSpace();
   const cap = freeBytes === undefined ? Number.MAX_SAFE_INTEGER : Math.max(0, freeBytes - RESTORE_FREE_SPACE_MARGIN);
   const declared = Number(request.headers.get('content-length'));
-  if (Number.isFinite(declared) && declared > cap) return tooLarge();
+  if (Number.isFinite(declared) && declared > cap) return noRoomOnHub();
 
   let id: string;
   try {
     id = await stageRestoreArchive(request.body, cap);
   } catch (err) {
-    if (err instanceof ArchiveTooLargeError) return tooLarge();
+    if (err instanceof ArchiveTooLargeError) return noRoomOnHub();
     throw err;
   }
-  const file = stagedArchivePath(id)!;
-  const inspected = await inspectRestoreArchive(file, MAX_RESTORE_BYTES);
-  let bundle: Record<string, unknown> | null = null;
-  if (inspected) {
-    try {
-      const parsed: unknown = JSON.parse(inspected.bundleText);
-      if (parsed && typeof parsed === 'object' && (parsed as { _type?: unknown })._type === 'home-screens-backup') {
-        bundle = parsed as Record<string, unknown>;
-      }
-    } catch { /* answered below */ }
-  }
-  if (!inspected || !bundle) {
-    await fs.rm(file, { force: true }).catch(() => {});
-    return NextResponse.json(refusalBody(new RefusalError(400, 'backup.notABackup', 'That file is not a Home Screens backup.')), { status: 400 });
-  }
-  return NextResponse.json({ id, ...summarizeBundle(bundle, inspected) });
+  if (await stagedArchiveIsLocked(stagedArchivePath(id)!)) return NextResponse.json({ id, locked: true });
+  return answerStagedArchive(id);
 }, 'Failed to read the backup');
-
-function tooLarge(): NextResponse {
-  return NextResponse.json(refusalBody(new RefusalError(413, 'backup.noRoom', 'Not enough space on the hub for this backup.')), { status: 413 });
-}

@@ -72,7 +72,7 @@ import {
   type SettingsRoute,
 } from '@/lib/settings-route';
 import { useSettingsPageOffers } from './useSettingsPageOffers';
-import { useRemoteAccessAttention } from './useRemoteAccessStatus';
+import { useRemoteAccessAttention, usePlusActive } from './useRemoteAccessStatus';
 import { FORM_DEFAULTS } from '@/lib/settings-form';
 import { paginationDotDefaultsInUse } from '@/lib/pagination-dots';
 import { getDisplayProfiles } from '@/lib/display-filter';
@@ -564,6 +564,8 @@ function GroupedPageList({
   const updateNotice = hubUpdateVersion ? t('updateAvailable.message', { version: hubUpdateVersion }) : undefined;
   // Remote access that is linked and wants looking at carries a count too.
   const remoteAccessNotice = useRemoteAccessAttention() ? t('settings.remoteAccessPage.needsAttention') : undefined;
+  // All well with a running subscription: a quiet dot, which the count replaces when something wants doing.
+  const plusActive = usePlusActive() && !remoteAccessNotice ? t('settings.remoteAccessPage.plan.active') : undefined;
   const noticeFor = (id: DefaultPageId) => (id === 'system' ? updateNotice : id === 'remoteAccess' ? remoteAccessNotice : undefined);
   const renderItems = (items: ReturnType<typeof buildDefaultPages>) =>
     items.map((p) => (
@@ -572,6 +574,7 @@ function GroupedPageList({
         icon={p.icon}
         label={p.label}
         notice={noticeFor(p.id)}
+        good={p.id === 'remoteAccess' ? plusActive : undefined}
         // The `parseSettingsRoute` fallback is `{ kind: 'defaults',
         // page: 'screen' }` for any URL that doesn't match another
         // shape, so no params at all naturally highlights `screen`
@@ -734,6 +737,7 @@ function SidebarItem({
   onClick,
   badge,
   notice,
+  good,
 }: {
   icon: LucideIcon;
   label: string;
@@ -742,12 +746,14 @@ function SidebarItem({
   badge?: string;
   /** Something on this page wants doing: shown as an amber count, with these words on hover. */
   notice?: string;
+  /** All is well here and worth a glance: shown as a small green dot, with these words on hover. */
+  good?: string;
 }) {
   return (
     <button
       type="button"
       onClick={onClick}
-      title={notice}
+      title={notice ?? good}
       className={`w-full flex items-start gap-2.5 px-3.5 py-1.5 text-[13px] transition-colors border-l-2 ${
         active
           ? 'text-hs-text-primary bg-hs-card border-hs-accent'
@@ -760,6 +766,7 @@ function SidebarItem({
       <span className="flex-1 min-w-0 break-words text-left leading-snug">{label}</span>
       {badge && <span className="mt-0.5 text-[10px] text-hs-text-faint tabular-nums">{badge}</span>}
       {notice && <CountBadge count={1} tone="warning" className="mt-0.5" />}
+      {!notice && good && <StatusDot tone="success" size="sm" className="mt-[7px]" />}
     </button>
   );
 }
