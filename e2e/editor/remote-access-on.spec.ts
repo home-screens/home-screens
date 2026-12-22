@@ -128,7 +128,7 @@ test('turning on walks the real steps and ends at "on", with the address, and no
   noSecrets();
 });
 
-test('the switch closes the address and opens it again, keeping the link and asking the service nothing', async ({ page, service, hub }) => {
+test('the switch closes the address and tells the service, and opens it again on a line made afresh', async ({ page, service, hub }) => {
   await linkedAndOn(page.request, hub, service);
   await page.goto(PAGE_URL);
   await expect(pageState(page)).toHaveAttribute('data-state', 'on');
@@ -143,10 +143,11 @@ test('the switch closes the address and opens it again, keeping the link and ask
   expect(await doorIsOpen(hub)).toBe(false);
   expect(helpersRunning(hub)).toEqual([]);
   expect(helperNotes(hub).at(-1)).toMatchObject({ event: 'stopped', signal: 'SIGTERM' });
-  // The link, the secret and the address are all kept.
-  expect(existsSync(path.join(helperDir(hub), 'secret'))).toBe(true);
+  // The link and the address are kept. The service is told, takes its line down, and the secret for it goes.
+  await expect.poll(() => service.calls.filter((call) => call.includes('/v1/hub/cut-off')).length).toBe(1);
+  await expect.poll(() => existsSync(path.join(helperDir(hub), 'secret'))).toBe(false);
   expect(service.hubKeys.size).toBe(1);
-  expect(service.setUp).toBe(true);
+  expect(service.setUp).toBe(false);
 
   // From the press on, the helper is on its way: the page never calls that a problem.
   const warned: string[] = [];
@@ -165,9 +166,10 @@ test('the switch closes the address and opens it again, keeping the link and ask
   expect(await doorIsOpen(hub)).toBe(true);
   expect(helpersRunning(hub)).toHaveLength(1);
   expect(helperNotes(hub).length).toBe(before + 2);
-  // The same secret, and no second set-up.
-  expect(setUps(service)).toBe(1);
-  expect(service.secrets).toHaveLength(1);
+  // A second set-up, and the secret that came with it.
+  expect(setUps(service)).toBe(2);
+  expect(service.secrets).toHaveLength(2);
+  expect(existsSync(path.join(helperDir(hub), 'secret'))).toBe(true);
 });
 
 test('a hub restarted while on stops its helper on the way down and comes back on by itself', async ({ page, service, hub }) => {
@@ -446,20 +448,12 @@ test('an address closed on the website, and a subscription that ends, each stop 
   await expect(pageState(page)).toHaveAttribute('data-state', 'ended', { timeout: 40_000 });
   expect(helpersRunning(hub)).toEqual([]);
   expect(await doorIsOpen(hub)).toBe(false);
-  // Renewed: it says so, and waits to be turned on.
+  // Renewed: the address opens again by itself, with nothing pressed here.
   service.standing = { subscribed: true, address: hub.door, next: 'setUp' };
-  const stopped = page.getByTestId('remote-access-notice-stopped-subscription');
-  await expect(stopped).toContainText('Remote access stopped with your subscription', { timeout: 40_000 });
-  await expect(stopped).toContainText('Now that you have renewed');
+  await expect(pageState(page)).toHaveAttribute('data-state', 'on', { timeout: 40_000 });
   await expect(page.getByTestId('remote-access-subscription')).toHaveText('Active');
-  expect(helpersRunning(hub)).toEqual([]);
-
-  // With the service out of reach the hub does not know either of those, and says neither.
-  service.down = true;
-  await expect(stopped).toContainText('doesn\'t know whether your subscription is running again', { timeout: 40_000 });
-  await expect(stopped).not.toContainText('Now that you have renewed');
-  await expect(page.getByTestId('remote-access-subscription')).toHaveText('Can\'t check right now');
-  await expect(page.getByRole('switch', { name: 'Remote access' })).toBeDisabled();
+  await expect.poll(() => helpersRunning(hub).length).toBe(1);
+  expect(await doorIsOpen(hub)).toBe(true);
 });
 
 test('a service that cannot be asked stops at the first step, and "Try again" carries on', async ({ page, service, hub }) => {

@@ -2904,7 +2904,7 @@
         },
         "stopped-subscription": {
           "title": "Der Fernzugriff hat mit deinem Abo aufgehört",
-          "body": "Jetzt, wo du verlängert hast, kannst du den Fernzugriff unten wieder einschalten. Eure Adresse ist dieselbe wie vorher.",
+          "body": "Du hast verlängert, also öffnet Home Screens eure Adresse von selbst wieder. Das dauert etwa eine Minute, und eure Adresse ist dieselbe wie vorher. Ist sie danach immer noch geschlossen, schalte den Fernzugriff unten wieder ein.",
           "unknown": "Home Screens erreicht den Fernzugriffsdienst gerade nicht und weiß deshalb nicht, ob dein Abo wieder läuft. Es fragt von selbst noch einmal nach."
         },
         "stopped-closedByService": {

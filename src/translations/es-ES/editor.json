@@ -2916,7 +2916,7 @@
         },
         "stopped-subscription": {
           "title": "El acceso remoto se paró con tu suscripción",
-          "body": "Ahora que has renovado, vuelve a activar el acceso remoto aquí abajo. Tu dirección es la misma de antes.",
+          "body": "Has renovado, así que Home Screens vuelve a abrir tu dirección solo. Tarda más o menos un minuto, y tu dirección es la misma de antes. Si después sigue cerrada, vuelve a activar el acceso remoto aquí abajo.",
           "unknown": "Home Screens no puede contactar ahora con el servicio de acceso remoto, así que no sabe si tu suscripción vuelve a estar en marcha. Lo comprueba otra vez solo."
         },
         "stopped-closedByService": {

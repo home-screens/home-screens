@@ -2904,7 +2904,7 @@
         },
         "stopped-subscription": {
           "title": "L’accès à distance s’est arrêté avec votre abonnement",
-          "body": "Maintenant que vous avez renouvelé, réactivez l’accès à distance ci-dessous. Votre adresse est la même qu’avant.",
+          "body": "Vous avez renouvelé, alors Home Screens rouvre votre adresse tout seul. Cela prend environ une minute, et votre adresse est la même qu’avant. Si elle est toujours fermée après cela, réactivez l’accès à distance ci-dessous.",
           "unknown": "Home Screens n’arrive pas à joindre le service d’accès à distance pour le moment et ne sait donc pas si votre abonnement a repris. Il revérifie tout seul."
         },
         "stopped-closedByService": {

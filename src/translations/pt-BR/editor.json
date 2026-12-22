@@ -2904,7 +2904,7 @@
         },
         "stopped-subscription": {
           "title": "O acesso remoto parou junto com sua assinatura",
-          "body": "Agora que você renovou, ligue o acesso remoto de novo aqui embaixo. Seu endereço é o mesmo de antes.",
+          "body": "Você renovou, então o Home Screens abre seu endereço de novo sozinho. Leva mais ou menos um minuto, e seu endereço é o mesmo de antes. Se depois disso ele continuar fechado, ligue o acesso remoto de novo aqui embaixo.",
           "unknown": "O Home Screens não está conseguindo falar com o serviço de acesso remoto agora, então não sabe se sua assinatura voltou a valer. Ele confere de novo sozinho."
         },
         "stopped-closedByService": {

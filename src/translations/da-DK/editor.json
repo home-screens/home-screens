@@ -2904,7 +2904,7 @@
         },
         "stopped-subscription": {
           "title": "Fjernadgang stoppede sammen med abonnementet",
-          "body": "Nu hvor I har fornyet, kan I slå fjernadgang til igen herunder. Jeres adresse er den samme som før.",
+          "body": "I har fornyet, så Home Screens åbner selv jeres adresse igen. Det tager cirka et minut, og jeres adresse er den samme som før. Hvis den stadig er lukket bagefter, kan I slå fjernadgang til igen herunder.",
           "unknown": "Home Screens kan ikke nå fjernadgangstjenesten lige nu og ved derfor ikke, om jeres abonnement kører igen. Den tjekker selv igen."
         },
         "stopped-closedByService": {

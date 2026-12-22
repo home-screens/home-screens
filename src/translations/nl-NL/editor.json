@@ -2904,7 +2904,7 @@
         },
         "stopped-subscription": {
           "title": "Toegang op afstand stopte met je abonnement",
-          "body": "Nu je hebt verlengd, kun je toegang op afstand hieronder weer aanzetten. Je adres is hetzelfde als eerst.",
+          "body": "Je hebt verlengd, dus Home Screens opent je adres vanzelf weer. Dat duurt ongeveer een minuut, en je adres is hetzelfde als eerst. Is het daarna nog steeds dicht, zet toegang op afstand dan hieronder weer aan.",
           "unknown": "Home Screens kan de dienst voor toegang op afstand nu niet bereiken en weet dus niet of je abonnement weer loopt. Het kijkt vanzelf opnieuw."
         },
         "stopped-closedByService": {

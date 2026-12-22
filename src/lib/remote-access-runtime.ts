@@ -12,6 +12,7 @@ import { logger } from './logger';
 import { createRemoteAccessController, type RemoteAccessController } from './remote-access-controller';
 import { mayTryFamilyAddress, remoteServiceUrl, remoteSiteFallback } from './remote-access-offer';
 import { hubLabel, remoteAccessBlock, type RemoteAccessStatus } from './remote-access-view';
+import { tryFamilyAddress } from './remote-address-try';
 import {
   closeRemoteDoorForAccess, expectReachCheck, openRemoteDoorForAccess, reachCheckArrived, remoteDoorFacts, REACH_CHECK_HEADER,
 } from './remote-door';
@@ -240,16 +241,9 @@ export function remoteAccess(): RemoteAccessController {
       },
       async knock(address, nonce) {
         if (!mayTryFamilyAddress(address, serviceUrl)) return;
-        try {
-          // The sign-in page's own question, which the door lets anyone ask. The answer is not read:
-          // what counts is the number arriving at this hub's door.
-          const res = await fetch(`${new URL(address).origin}/api/auth/status`, {
-            headers: { [REACH_CHECK_HEADER]: nonce }, redirect: 'manual', cache: 'no-store', signal: AbortSignal.timeout(KNOCK_TIMEOUT_MS),
-          });
-          await res.body?.cancel().catch(() => {});
-        } catch {
-          // Not answering yet.
-        }
+        // The sign-in page's own question, which the door lets anyone ask. The answer is not read:
+        // what counts is the number arriving at this hub's door.
+        await tryFamilyAddress(new URL(address).origin, '/api/auth/status', { [REACH_CHECK_HEADER]: nonce }, KNOCK_TIMEOUT_MS);
       },
       nonce: () => randomBytes(24).toString('hex'),
       block: async () => remoteAccessBlock(await outsideStanding()),

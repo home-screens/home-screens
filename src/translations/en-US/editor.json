@@ -2904,7 +2904,7 @@
         },
         "stopped-subscription": {
           "title": "Remote access stopped with your subscription",
-          "body": "Now that you have renewed, turn remote access back on below. Your address is the same as before.",
+          "body": "You have renewed, so Home Screens is opening your address again by itself. It takes about a minute, and your address is the same as before. If it is still closed after that, turn remote access back on below.",
           "unknown": "Home Screens can't reach the remote access service right now, so it doesn't know whether your subscription is running again. It checks again by itself."
         },
         "stopped-closedByService": {
