@@ -35,6 +35,7 @@
   },
   "statusBar": {
     "title": "Telecomando",
+    "switch": "{name}. Passa a un altro Home Screens",
     "settingsAriaLabel": "Impostazioni",
     "hubConnected": "Collegamento con Home Screens attivo",
     "hubDisconnected": "Impossibile raggiungere Home Screens"
@@ -834,7 +835,7 @@
         "failed": "Uscita non riuscita. Riprova."
       },
       "app": {
-        "description": "Notifiche, quale Home Screens e uscita."
+        "description": "Cambia o aggiungi un Home Screens, notifiche e uscita."
       },
       "kidViewOn": {
         "label": "Dai questo telefono a un bambino",

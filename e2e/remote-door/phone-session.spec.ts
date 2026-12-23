@@ -71,8 +71,8 @@ const sessionOf = async (key: string) => cookieFrom((await outside.post('/api/ph
 const setView = (key: string, view: unknown, password?: string) => outside.put('/api/phone/view', { headers: withKey(key), data: { view, ...(password ? { password } : {}) } });
 
 /** The app's web view: its user agent and the phone's sign-in, noting every request the hub refuses and every script error. */
-async function webView(browser: Browser, cookie: string): Promise<{ page: Page; refused: string[]; asked: Set<string> }> {
-  const context = await browser.newContext({ viewport: PHONE, userAgent: APP });
+async function webView(browser: Browser, cookie: string, userAgent = APP): Promise<{ page: Page; refused: string[]; asked: Set<string> }> {
+  const context = await browser.newContext({ viewport: PHONE, userAgent });
   await context.addCookies([{ name: 'hs-session', value: cookie.slice('hs-session='.length), url: door }]);
   const page = await context.newPage();
   const refused: string[] = [];
@@ -171,6 +171,25 @@ test('what outlasts a lost phone is refused, at the door and at home', async () 
     const editor = await outside.get(`${base}/editor?section=plugins`, { headers: { cookie, accept: 'text/html' }, maxRedirects: 0 });
     expect([editor.status(), editor.headers().location.replace(base, '')]).toEqual([307, '/login?from=%2Feditor%3Fsection%3Dplugins&needs=password']);
   }
+});
+
+test('a phone with several Home Screens sees which one this is, and the way to the others', async ({ browser }) => {
+  const { key } = await signPhoneIn('Phone with two');
+  const session = await sessionOf(key);
+  const { page: one } = await webView(browser, session);
+  await one.goto(`${door}/remote`);
+  await expect(one.getByRole('heading', { name: 'Remote' })).toBeVisible();
+  await expect(one.getByTestId('phone-app-switch')).toHaveCount(0);
+  await one.context().close();
+
+  const { page } = await webView(browser, session, `${APP} HomeScreensSeveral/1`);
+  await page.goto(`${door}/remote`);
+  const others = page.getByTestId('phone-app-switch');
+  await expect(others).toHaveAttribute('href', 'homescreens://settings');
+  await expect(others).toHaveAccessibleName(/\. Switch to another Home Screens$/);
+  await expect(page.getByRole('heading', { name: 'Remote' })).toHaveCount(0);
+  await shot(page, 'one-of-several');
+  await page.context().close();
 });
 
 test('the password typed on the phone\'s pages opens the rest for an hour, and ends with the switch to kid view', async ({ browser }) => {

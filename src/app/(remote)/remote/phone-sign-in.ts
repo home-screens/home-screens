@@ -11,10 +11,13 @@ import { createContext, useContext } from 'react';
  *   refuses such a sign-in on what outlasts a lost phone
  *   (`phone-session-policy.ts`), so those parts are left out of the page and
  *   one row leads to the password.
+ * - `oneOfSeveral`: this Home Screens' name, when the app has others too. The
+ *   heading then says which one this is, and leads to the rest.
  */
 export interface PhoneSignIn {
   inApp: boolean;
   byKey: boolean;
+  oneOfSeveral?: string;
 }
 
 export const PhoneSignInContext = createContext<PhoneSignIn>({ inApp: false, byKey: false });

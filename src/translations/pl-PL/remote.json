@@ -35,6 +35,7 @@
   },
   "statusBar": {
     "title": "Pilot",
+    "switch": "{name}. Przełącz na inny Home Screens",
     "settingsAriaLabel": "Ustawienia",
     "hubConnected": "Połączono z Home Screens",
     "hubDisconnected": "Brak połączenia z Home Screens"
@@ -862,7 +863,7 @@
         "failed": "Nie udało się wylogować. Spróbuj ponownie."
       },
       "app": {
-        "description": "Powiadomienia, który Home Screens i wylogowanie."
+        "description": "Zmień lub dodaj Home Screens, powiadomienia i wylogowanie."
       },
       "kidViewOn": {
         "label": "Daj ten telefon dziecku",

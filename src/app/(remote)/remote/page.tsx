@@ -1,6 +1,7 @@
 import { headers } from 'next/headers';
 import { sessionIn } from '@/lib/auth';
-import { isPhoneApp } from '@/lib/phone-app';
+import { hubName } from '@/lib/hub-name';
+import { isPhoneApp, phoneAppHasSeveral } from '@/lib/phone-app';
 import { screenHasSteppedCalendar } from '@/lib/look-ahead';
 import { readConfig } from '@/lib/config';
 import { readChoreSnapshot } from '@/lib/chore-data';
@@ -23,7 +24,12 @@ export default async function RemotePage() {
   const config = await readConfig();
   const asked = await headers();
   const session = await sessionIn(asked.get('cookie') ?? '').catch(() => null);
-  const signIn = { inApp: isPhoneApp(asked.get('user-agent')), byKey: session?.kind === 'phone' };
+  const agent = asked.get('user-agent');
+  const signIn = {
+    inApp: isPhoneApp(agent),
+    byKey: session?.kind === 'phone',
+    ...(phoneAppHasSeveral(agent) ? { oneOfSeveral: hubName(config) } : {}),
+  };
 
   // Fallback flat list, used only in single-display mode. In
   // multi-display mode `displayScreens` below is authoritative, because the

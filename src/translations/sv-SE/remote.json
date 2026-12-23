@@ -35,6 +35,7 @@
   },
   "statusBar": {
     "title": "Fjärrkontroll",
+    "switch": "{name}. Byt till en annan Home Screens",
     "settingsAriaLabel": "Inställningar",
     "hubConnected": "Ansluten till Home Screens",
     "hubDisconnected": "Det går inte att nå Home Screens"
@@ -834,7 +835,7 @@
         "failed": "Det gick inte att logga ut. Försök igen."
       },
       "app": {
-        "description": "Aviseringar, vilken Home Screens och att logga ut."
+        "description": "Byt eller lägg till en Home Screens, aviseringar och att logga ut."
       },
       "kidViewOn": {
         "label": "Lämna mobilen till ett barn",
