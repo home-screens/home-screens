@@ -333,6 +333,10 @@ async function setupSystemStubs(page: Page, overrides: Overrides = {}): Promise<
   await page.route('**/api/system/version**', (route) =>
     route.fulfill({ json: overrides.version ?? VERSION_UP_TO_DATE }),
   );
+  // Asked on every editor load, beside the version.
+  await page.route('**/api/system/update-notification', (route) =>
+    route.fulfill({ json: { lastDismissedVersion: null } }),
+  );
   await page.route('**/api/system/backups', (route) => {
     record(route);
     if (route.request().method() === 'POST') return route.fulfill({ json: { ok: true } });

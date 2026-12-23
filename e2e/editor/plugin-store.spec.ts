@@ -11,6 +11,7 @@ import { putConfig, getConfig } from '../helpers/api';
 import { baseConfig, makeScreen } from '../helpers/config-fixtures';
 import { autosaved } from '../helpers/editor';
 import { writeSandboxFile } from '../helpers/sandbox';
+import { NO_UPDATE } from '../helpers/update-checks';
 import {
   MANIFEST,
   BUNDLE,
@@ -489,6 +490,24 @@ test('the updates tab flags an installed plugin when the registry advertises a n
   // Update detection: the installed v1 is flagged against the registry's v2.
   await expect(dialog.getByText('v1.0.0 → v2.0.0')).toBeVisible();
   await expect(dialog.getByText('Big update')).toBeVisible();
+});
+
+test('the toolbar shows both update counts while update notices are off', async ({ page, request, sandboxDir }) => {
+  seedFixturePlugin(sandboxDir); // installed at v1.0.0
+  await putConfig(request, baseConfig()); // notices are off until someone turns them on
+  await stubRegistry(page, [
+    registryEntry({ id: FIXTURE_PLUGIN_ID, name: 'E2E Fixture Plugin', description: 'newer available', author: 'e2e', version: '2.0.0' }),
+  ]);
+  await page.route('**/api/system/version**', (route) =>
+    route.fulfill({ json: { ...NO_UPDATE, latest: '1.3.0', updateAvailable: true } }),
+  );
+  await page.goto('/editor');
+
+  for (const name of ['Plugins', 'Settings']) {
+    await expect(page.getByRole('button', { name, exact: true }).getByTestId('count-badge')).toHaveText('1');
+  }
+  // The pop-up is what the switch is for, so it stays away.
+  await expect(page.getByText('Update now')).toHaveCount(0);
 });
 
 test('update detection ignores registry array order and app-incompatible versions', async ({ page, request, sandboxDir }) => {

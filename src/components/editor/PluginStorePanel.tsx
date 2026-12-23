@@ -229,11 +229,10 @@ export default function PluginStorePanel({ onClose }: PluginStorePanelProps) {
   // updated here leaves the button at once and not at the next hourly check.
   // Only from a list that was read: a failed load knows nothing.
   const updatableCount = updatable.length;
-  const badgesOn = useEditorStore((s) => s.config?.settings?.updateNotification?.enabled ?? false);
   useEffect(() => {
-    if (loading || registryUnreachable || !badgesOn) return;
+    if (loading || registryUnreachable) return;
     useUpdateBadgesStore.getState().setPluginUpdates(updatableCount);
-  }, [loading, registryUnreachable, badgesOn, updatableCount]);
+  }, [loading, registryUnreachable, updatableCount]);
 
   // Gated by the global toggle only for STABLE installs deciding whether to
   // surface a beta offer at all. A plugin already opted into its own beta

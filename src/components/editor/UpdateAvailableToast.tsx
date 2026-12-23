@@ -16,12 +16,16 @@ export default function UpdateAvailableToast() {
   const t = useTranslate('editor');
   const router = useRouter();
 
-  const enabled = useEditorStore((s) => s.config?.settings?.updateNotification?.enabled ?? false);
+  // The switch is for this pop-up only. The check itself always runs, because
+  // the badges on Settings show whether or not anyone asked for the pop-up.
+  const popupOn = useEditorStore((s) => s.config?.settings?.updateNotification?.enabled ?? false);
+  // Before the config is read the channel is unknown, so there is nothing to ask.
+  const configLoaded = useEditorStore((s) => s.config != null);
   const channel = useEditorStore((s) => parseUpdateChannel(s.config?.settings?.updateChannel));
   const canSelfUpdate = useEditorStore((s) => s.hostCapabilities.selfUpdate);
 
   const { shouldShow, updateWaiting, latestVersion, handleDismiss } = useUpdateNotification({
-    enabled,
+    enabled: configLoaded,
     fetchFn: editorFetch,
     pollIntervalMs: 3_600_000,
     channel,
@@ -34,7 +38,7 @@ export default function UpdateAvailableToast() {
     setHubUpdateVersion(updateWaiting ? latestVersion : null);
   }, [setHubUpdateVersion, updateWaiting, latestVersion]);
 
-  if (!shouldShow || !latestVersion) return null;
+  if (!popupOn || !shouldShow || !latestVersion) return null;
 
   return (
     <Toast

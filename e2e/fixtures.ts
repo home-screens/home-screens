@@ -1,6 +1,7 @@
 import { test as base, expect } from '@playwright/test';
 import { launchServer, type HsServer } from './helpers/server';
 import { baseConfig } from './helpers/config-fixtures';
+import { stubUpdateChecks } from './helpers/update-checks';
 
 type WorkerFixtures = { server: HsServer };
 
@@ -52,7 +53,11 @@ export const test = base.extend<{ baseURL: string; sandboxDir: string; resetFami
   // of every render: the style matrix would compare screenshots against a
   // fading overlay and gallery captures would bake it in. Specs that want
   // the hint remove the flag themselves.
-  page: async ({ page }, use) => {
+  page: async ({ page }, use, testInfo) => {
+    // The editor looks for plugin and Home Screens updates on every load. Both
+    // checks go out to GitHub from the server, so they are answered here with
+    // "nothing new"; a spec about updates registers its own route over these.
+    if (testInfo.project.name === 'editor') await stubUpdateChecks(page);
     await page.addInitScript(() => {
       try { window.localStorage.setItem('hs:todo-tap-hint-seen', '1'); } catch { /* storage blocked */ }
     });

@@ -54,6 +54,7 @@ vi.mock('@/lib/editor-fetch', () => ({
 }));
 
 import UpdateAvailableToast from '../UpdateAvailableToast';
+import { useUpdateNotification } from '@/hooks/useUpdateNotification';
 import { useUpdateBadgesStore } from '@/stores/update-badges-store';
 import { I18nProvider } from '@/i18n/provider';
 import enUSEditor from '@/translations/en-US/editor.json';
@@ -98,6 +99,21 @@ describe('UpdateAvailableToast', () => {
     renderToast();
     expect(screen.queryByText('Update now')).toBeNull();
     expect(useUpdateBadgesStore.getState().hubUpdateVersion).toBe('1.6.0');
+  });
+
+  it('shows the Settings badge and no toast when notices are off', () => {
+    mocks.shouldShow = true;
+    mocks.updateWaiting = true;
+    mocks.latestVersion = '1.6.0';
+    storeState.config.settings.updateNotification = { enabled: false };
+    try {
+      renderToast();
+      expect(vi.mocked(useUpdateNotification).mock.lastCall?.[0].enabled).toBe(true);
+      expect(screen.queryByText('Update now')).toBeNull();
+      expect(useUpdateBadgesStore.getState().hubUpdateVersion).toBe('1.6.0');
+    } finally {
+      storeState.config.settings.updateNotification = { enabled: true };
+    }
   });
 
   it('clears the Settings badge when nothing is waiting', () => {

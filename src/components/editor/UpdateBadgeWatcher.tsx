@@ -1,6 +1,5 @@
 'use client';
 
-import { useEditorStore } from '@/stores/editor-store';
 import { useUpdateBadgesStore } from '@/stores/update-badges-store';
 import { usePolledFetch } from '@/hooks/usePolledFetch';
 import { editorFetch } from '@/lib/editor-fetch';
@@ -11,13 +10,11 @@ const APP_VERSION = process.env.NEXT_PUBLIC_APP_VERSION;
 
 /**
  * Counts the installed plugins that have a newer version, when the editor
- * opens and once an hour after, for the badge on the Plugins button. Follows
- * the same "Notify me when an update is available" switch as the Home Screens
- * badge: off means no badges, and the plugin window's Updates tab still lists
- * what is new. Renders nothing.
+ * opens and once an hour after, for the badge on the Plugins button. The badge
+ * always shows: "Notify me when an update is available" is only for the
+ * pop-up notice. Renders nothing.
  */
 export default function UpdateBadgeWatcher() {
-  const enabled = useEditorStore((s) => s.config?.settings?.updateNotification?.enabled ?? false);
   const setPluginUpdates = useUpdateBadgesStore((s) => s.setPluginUpdates);
 
   usePolledFetch(
@@ -38,7 +35,7 @@ export default function UpdateBadgeWatcher() {
       }
     },
     [setPluginUpdates],
-    { enabled, intervalMs: 3_600_000, pauseWhenHidden: true, onSkip: () => setPluginUpdates(0) },
+    { intervalMs: 3_600_000, pauseWhenHidden: true },
   );
 
   return null;
