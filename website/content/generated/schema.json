@@ -12953,6 +12953,15 @@
       ]
     },
     {
+      "path": "/api/phone/sign-in",
+      "methods": [
+        {
+          "method": "POST",
+          "access": "open"
+        }
+      ]
+    },
+    {
       "path": "/api/phone/timer",
       "methods": [
         {

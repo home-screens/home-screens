@@ -2779,7 +2779,7 @@
         "heading": "Téléphones",
         "hint": "Téléphones connectés avec l'application Home Screens. Retirez ceux que vous n'utilisez plus ou que vous ne reconnaissez pas.",
         "lastUsed": "dernière utilisation {time}",
-        "removeConsequence": "Ce téléphone est déconnecté tout de suite. Pour l'utiliser à nouveau, connectez-vous avec le mot de passe.",
+        "removeConsequence": "Ce téléphone est déconnecté tout de suite. Pour l'utiliser à nouveau, il faudra se reconnecter.",
         "removeFailed": "Impossible de déconnecter ce téléphone. Réessayez.",
         "view": {
           "label": "À quoi sert {name}",

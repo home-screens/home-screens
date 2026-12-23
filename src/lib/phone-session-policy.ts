@@ -230,11 +230,15 @@ export function kidKeyMay(method: string, pathname: string): boolean {
 
 /**
  * Routes the phone's key is the proof for, whatever cookie comes along
- * (`withPhoneAuth`). Making a key is not one: that takes the password.
+ * (`withPhoneAuth`), or the account's pass on `/api/phone/sign-in`. Making a
+ * key with the password is not one.
  */
 export function provenByKey(pathname: string): boolean {
   return pathname.startsWith('/api/phone/') && pathname !== '/api/phone/keys';
 }
+
+/** What a key that is not good any more is told, by the hub and by its remote door. True for a phone that came in with the password and through the account. */
+export const PHONE_UNKNOWN = { error: 'This phone is not signed in any more. Sign in again in the Home Screens app.', code: 'phone.unknown' } as const;
 
 /** What a sign-in is told about something it is not for. */
 export function limitedAnswer(kind: SessionKind): { error: string; code: string } {

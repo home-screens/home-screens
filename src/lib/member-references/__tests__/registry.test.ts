@@ -154,10 +154,10 @@ const CASES: Record<string, { doc: Doc; afterRemoval: Doc; restore: { missing: n
     restore: { missing: 0, doc: { plugins: { garmin: { kept: { access_token: 'k' } } } } },
   },
   'data/phone-keys.json': {
-    doc: { signedInWith: 'mark', phones: [{ id: 'a', memberId: 'gone' }, { id: 'b', memberId: 'kept' }, { id: 'c', memberId: null }] },
+    doc: { signedInWith: 'mark', phones: [{ id: 'a', signIn: 's1', memberId: 'gone' }, { id: 'b', memberId: 'kept' }, { id: 'c', memberId: null }], turnedAway: ['s2'] },
     // The phone stays signed in and only stops saying whose it is.
-    afterRemoval: { signedInWith: 'mark', phones: [{ id: 'a', memberId: null }, { id: 'b', memberId: 'kept' }, { id: 'c', memberId: null }] },
-    restore: { missing: 0, doc: { signedInWith: 'mark', phones: [{ id: 'a', memberId: null }, { id: 'b', memberId: 'kept' }, { id: 'c', memberId: null }] } },
+    afterRemoval: { signedInWith: 'mark', phones: [{ id: 'a', signIn: 's1', memberId: null }, { id: 'b', memberId: 'kept' }, { id: 'c', memberId: null }], turnedAway: ['s2'] },
+    restore: { missing: 0, doc: { signedInWith: 'mark', phones: [{ id: 'a', signIn: 's1', memberId: null }, { id: 'b', memberId: 'kept' }, { id: 'c', memberId: null }], turnedAway: ['s2'] } },
   },
 };
 

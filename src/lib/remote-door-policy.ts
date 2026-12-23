@@ -45,6 +45,7 @@ export const REMOTE_OPEN_ROUTES: readonly OpenRoute[] = [
   { methods: READ, path: '/api/i18n/', reason: 'the words on the sign-in page, the same for every household.' },
   { methods: READ, path: '/api/plugins/auth/callback', reason: 'where a plugin\'s account sign-in returns to; its signed state is the proof.' },
   { methods: READ, path: '/api/phone/hello', reason: 'tells the phone app that this is a Home Screens new enough for it, in one number, before anybody signs in.' },
+  { methods: ['POST'], path: '/api/phone/sign-in', reason: 'how a phone signed in to the account gets its key: the pass it carries is the proof, and the account\'s service is asked about it.' },
 ];
 
 /**
@@ -89,8 +90,9 @@ export const PHONE_PHOTO_BODY_BYTES = 11 * 1024 * 1024;
  * be worth more than what the app does with it. The app's `docs/CONTRACT.md`
  * describes them. Pinned in `remote-door-policy.test.ts` like the list above.
  *
- * Making a key (`POST /api/phone/keys`) is not here: that takes a sign-in
- * with the password.
+ * Making a key is not here: that takes a sign-in with the password
+ * (`POST /api/phone/keys`) or the account's pass (`/api/phone/sign-in`, on the
+ * list above).
  */
 export const REMOTE_PHONE_ROUTES: readonly PhoneRoute[] = [
   { method: 'POST', path: '/api/phone/session', maxBodyBytes: PHONE_BODY_BYTES },

@@ -38,6 +38,7 @@ describe('what the remote door leaves open', () => {
       'GET|HEAD /api/i18n/',
       'GET|HEAD /api/plugins/auth/callback',
       'GET|HEAD /api/phone/hello',
+      'POST /api/phone/sign-in',
     ]);
     for (const route of REMOTE_OPEN_ROUTES) expect(route.reason.length).toBeGreaterThan(10);
   });

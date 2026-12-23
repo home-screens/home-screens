@@ -131,6 +131,7 @@ const ALLOWED: Array<{ reason: string; exports: string[] }> = [
       'src/lib/notes-made-room.ts#resetMadeRoom',
       'src/lib/pinned-fetch.ts#__closePinnedFetchForTests',
       'src/lib/phone-keys-file.ts#__resetPhoneKeysForTests',
+      'src/lib/pass-tries.ts#__resetPassTriesForTests',
       'src/lib/place-timezone.ts#__resetPlaceTimezonesForTests',
       'src/lib/timer-end-watch.ts#__stopTimerEndWatchForTests',
       'src/lib/plugin-loader.ts#__resetPluginLoaderActiveLocaleCacheForTests',

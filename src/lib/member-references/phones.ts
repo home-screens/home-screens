@@ -3,8 +3,8 @@ import { PHONE_KEYS_PATH } from '../phone-keys-file';
 
 /**
  * Whose phone each signed-in phone is. The phone stays signed in when its
- * person leaves, or is missing from a restored family: it is signed in with
- * the household's password, and only stops saying whose it is. A phone in kid
+ * person leaves, or is missing from a restored family: it is the household
+ * that let it in, and it only stops saying whose it is. A phone in kid
  * view for that person stays in kid view and is for nobody from then on: never
  * for all the children, and never a grown-up's again without the password.
  */

@@ -70,6 +70,7 @@ function rig(over: { helper?: RemoteHelper | null; world?: World } = {}) {
       async setUp() { service.asked.push('setUp'); return next(service.setUp); },
       async rotate() { service.asked.push('rotate'); return next(service.rotate); },
       async cutOff() { service.asked.push('cutOff'); return service.cutOff; },
+      checkPass: async () => UNREACHABLE,
     },
   }, lineHooks);
   const access = async () => (await readRemoteAccess()).access;

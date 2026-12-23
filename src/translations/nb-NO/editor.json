@@ -2779,7 +2779,7 @@
         "heading": "Telefoner",
         "hint": "Telefoner som er logget inn med Home Screens-appen. Fjern dem du ikke bruker lenger eller ikke kjenner igjen.",
         "lastUsed": "sist brukt {time}",
-        "removeConsequence": "Telefonen blir logget ut med en gang. Logg inn med passordet for å bruke den igjen.",
+        "removeConsequence": "Telefonen blir logget ut med en gang. Logg inn på den på nytt for å bruke den igjen.",
         "removeFailed": "Kunne ikke logge ut telefonen. Prøv igjen.",
         "view": {
           "label": "Hva {name} brukes til",

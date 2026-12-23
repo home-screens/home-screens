@@ -70,6 +70,12 @@ export interface PhoneEntry {
   view: PhoneView;
   /** Counts every change of `view`. A sign-in made before the last one is over (`session-cookie.ts`). */
   viewChanges: number;
+  /**
+   * The account sign-in this phone came with (`phone-account.ts`), or null for
+   * one signed in with the password. One of them is one phone. Never answered
+   * by a route and never logged.
+   */
+  signIn: string | null;
 }
 
 export interface PhoneKeysFile {
@@ -82,6 +88,8 @@ export interface PhoneKeysFile {
    */
   signedInWith: string | null;
   phones: PhoneEntry[];
+  /** Account sign-ins that may never bring a phone in here again (`phone-keys.ts` says why none is ever dropped). */
+  turnedAway: string[];
 }
 
 interface PhoneKeysState {
@@ -136,16 +144,21 @@ function cleanPhone(value: unknown): PhoneEntry | null {
       : null,
     view: cleanPhoneView(phone.view),
     viewChanges: Number.isSafeInteger(phone.viewChanges) ? phone.viewChanges! : 0,
+    signIn: isText(phone.signIn) ? phone.signIn : null,
   };
 }
 
 function parse(text: string): PhoneKeysFile {
   const raw = JSON.parse(text) as Partial<PhoneKeysFile> | null;
   if (!raw || typeof raw !== 'object' || !Array.isArray(raw.phones)) throw new Error('not a list of phones');
+  const turnedAway: unknown = raw.turnedAway ?? [];
+  // Read as empty, a damaged list would let a removed phone back in.
+  if (!Array.isArray(turnedAway) || !turnedAway.every(isText)) throw new Error('not a list of sign-ins');
   return {
     version: 1,
     signedInWith: typeof raw.signedInWith === 'string' ? raw.signedInWith : null,
     phones: raw.phones.map(cleanPhone).filter((phone) => phone !== null),
+    turnedAway,
   };
 }
 
@@ -163,7 +176,7 @@ export function phoneKeysFile(): PhoneKeysFile {
   if (state.file && hasUnsavedPhones()) return state.file;
   const signature = fileSignature();
   if (state.file && signature === state.signature) return state.file;
-  let file: PhoneKeysFile = { version: 1, signedInWith: null, phones: [] };
+  let file: PhoneKeysFile = { version: 1, signedInWith: null, phones: [], turnedAway: [] };
   state.unreadable = false;
   if (signature !== 'missing') {
     try {

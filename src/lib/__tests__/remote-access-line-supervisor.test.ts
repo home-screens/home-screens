@@ -85,6 +85,7 @@ function rig() {
     async setUp() { asked.push('setUp'); return { ok: true, address: ADDRESS, secret: `eyJ${'s'.repeat(60)}` }; },
     async rotate() { asked.push('rotate'); return { ok: true, secret: `eyJ${'r'.repeat(60)}` }; },
     async cutOff() { asked.push('cutOff'); return { ok: true }; },
+    checkPass: async () => UNREACHABLE,
   };
   const hooks = { asks: 0, unlinked: 0 };
   const line = createRemoteLine({

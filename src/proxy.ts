@@ -110,6 +110,9 @@ const PUBLIC_AUTH_ROUTES = [
   // user's browser here with no session cookie; the route only acts on a
   // validly HMAC-signed `state` (see the route file for the full rationale).
   '/api/plugins/auth/callback',
+  // A phone signed in to the account asking for its key. It has nothing yet
+  // but the pass in its body, which the route has the service check.
+  '/api/phone/sign-in',
 ];
 
 /**

@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { phoneSessionCookie } from '@/lib/auth';
+import { phoneFromKey, phoneSessionCookie, phoneUnknown } from '@/lib/auth';
 import { withPhoneAuth } from '@/lib/phone-auth';
 
 export const dynamic = 'force-dynamic';
@@ -9,6 +9,9 @@ export const dynamic = 'force-dynamic';
  * session cookie. The only route that turns a key into one. It is good for a
  * day, and stops the moment the phone is removed.
  */
-export const POST = withPhoneAuth(async (request, phone) => NextResponse.json({ ok: true }, {
-  headers: { 'Cache-Control': 'no-store', 'Set-Cookie': await phoneSessionCookie(phone, request) },
-}), 'Failed to open the family pages');
+export const POST = withPhoneAuth(async (request, phone) => {
+  const cookie = await phoneSessionCookie(phone, request);
+  // The phone may have been given a new key since this one was checked, and what the old one opened ends with it.
+  if (!(await phoneFromKey(request.headers.get('authorization')))) throw phoneUnknown();
+  return NextResponse.json({ ok: true }, { headers: { 'Cache-Control': 'no-store', 'Set-Cookie': cookie } });
+}, 'Failed to open the family pages');

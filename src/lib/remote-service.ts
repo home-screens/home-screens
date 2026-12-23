@@ -99,12 +99,20 @@ export interface RemoteService {
   rotate(hubKey: string): Promise<LineRotated | ServiceFailure>;
   /** Tells the service this hub closed its address itself, so the line is taken down. The hub stays linked. Safe to repeat. */
   cutOff(hubKey: string): Promise<{ ok: true } | ServiceFailure>;
+  /**
+   * Whether the account vouches for this pass on this hub, which uses it up.
+   * Answers the id of the account sign-in it was made with. Refused with
+   * `pass.notGood` when it does not.
+   */
+  checkPass(hubKey: string, pass: string): Promise<{ ok: true; signIn: string } | ServiceFailure>;
 }
 
 const UNREACHABLE: ServiceUnreachable = { ok: false, reason: 'unreachable' };
 
 const DEVICE_CODE = /^hsd_[A-Za-z0-9_-]{20,200}$/;
 const HUB_KEY = /^hsk_[A-Za-z0-9_-]{20,200}$/;
+/** An id and nothing more. Which letters the service makes it from is its own business. */
+const SIGN_IN_ID = /^[\w.:-]{8,200}$/;
 /** Two groups of four from the service's alphabet, as it is shown. */
 const USER_CODE = /^[A-Z2-9]{4}-[A-Z2-9]{4}$/;
 /** What the helper signs in with: one run of base64, with nothing that could be read as anything else. */
@@ -277,6 +285,13 @@ export function createRemoteService(baseUrl: string, fetchImpl: ServiceFetch): R
     async cutOff(hubKey) {
       const answer = await ask('POST', '/v1/hub/cut-off', { hubKey });
       return answer.ok ? { ok: true } : answer;
+    },
+
+    async checkPass(hubKey, pass) {
+      const answer = await ask('POST', '/v1/hub/pass', { hubKey, body: { pass } });
+      if (!answer.ok) return answer;
+      const { signIn } = answer.json;
+      return typeof signIn === 'string' && SIGN_IN_ID.test(signIn) ? { ok: true, signIn } : UNREACHABLE;
     },
   };
 }

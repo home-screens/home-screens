@@ -541,6 +541,11 @@ export function createRateLimiter(maxAttempts: number, windowMs: number) {
     clear(ip: string): void {
       attempts.delete(ip);
     },
+    /** Failures counted against `ip` in the window that is running. */
+    count(ip: string): number {
+      const entry = attempts.get(ip);
+      return entry && Date.now() <= entry.resetAt ? entry.count : 0;
+    },
     /** @internal How many addresses are being tracked, for tests. */
     size(): number {
       return attempts.size;

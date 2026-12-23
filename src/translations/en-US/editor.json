@@ -2779,7 +2779,7 @@
         "heading": "Phones",
         "hint": "Phones signed in with the Home Screens app. Remove any you no longer use or don't recognize.",
         "lastUsed": "last used {time}",
-        "removeConsequence": "This phone is signed out right away. To use it again, sign in with the password.",
+        "removeConsequence": "This phone is signed out right away. To use it again, sign in on it again.",
         "removeFailed": "Couldn't sign that phone out. Try again.",
         "view": {
           "label": "What {name} is for",

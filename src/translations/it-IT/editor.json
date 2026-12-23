@@ -2779,7 +2779,7 @@
         "heading": "Telefoni",
         "hint": "Telefoni che hanno fatto l'accesso con l'app Home Screens. Rimuovi quelli che non usi più o che non riconosci.",
         "lastUsed": "ultimo uso {time}",
-        "removeConsequence": "Questo telefono viene fatto uscire subito. Per usarlo di nuovo, accedi con la password.",
+        "removeConsequence": "Questo telefono viene fatto uscire subito. Per usarlo di nuovo, accedi di nuovo dal telefono.",
         "removeFailed": "Impossibile far uscire quel telefono. Riprova.",
         "view": {
           "label": "A cosa serve {name}",

@@ -22,7 +22,7 @@ import { pipeline } from 'node:stream';
 import net, { type Socket } from 'node:net';
 import { promises as dns } from 'node:dns';
 import { decideAtDoor, headersForHub, headersForVisitor, parseTarget, phoneRouteFor, type DoorDecision, type PhoneKeyFound } from './remote-door-policy';
-import type { SessionKind } from './phone-session-policy';
+import { PHONE_UNKNOWN, type SessionKind } from './phone-session-policy';
 import { setDoorSecret } from './remote-request';
 import { normalizeIp } from './ip-allowlist';
 import { remoteVisitorIp } from './client-ip';
@@ -130,7 +130,7 @@ function answerAtDoor(res: http.ServerResponse, decision: Exclude<DoorDecision, 
   }
   if (decision.action === 'phone-unknown') {
     res.writeHead(401, { ...common, 'content-type': 'application/json' });
-    res.end(JSON.stringify({ error: 'This phone is not signed in any more. Sign in again with the password.', code: 'phone.unknown' }));
+    res.end(JSON.stringify(PHONE_UNKNOWN));
     return;
   }
   if (decision.action === 'limited') {

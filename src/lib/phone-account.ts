@@ -1,0 +1,93 @@
+/**
+ * Signing a phone in with a pass from the family's account, with no password
+ * typed. The app gets the pass from the account's service, and this hub asks
+ * the same service, with its own hub key, whether the pass is meant for it.
+ *
+ * Asking uses the pass up, so everything the hub can refuse by itself is
+ * refused first. Nothing here logs the pass, the keys or the id of the account
+ * sign-in, and none of them is part of a refusal.
+ */
+import type { NextRequest } from 'next/server';
+import { fetchWithTimeout } from './api-utils';
+import { currentSignInMark, noPhonePassword } from './auth';
+import { countPassTry, passWaitMs } from './pass-tries';
+import { waitAnswer } from './phone-auth';
+import { createPhone, phoneWithKey, refuseBeforeAsking, removePhone, signInTurnedAway, turnAway, type NewPhone } from './phone-keys';
+import { phonesUnder, phonesUnreadable, type PhonePlatform } from './phone-keys-file';
+import { RefusalError } from './refusal';
+import { linkedService } from './remote-access-link';
+import { createRemoteService, type ServiceFailure, type ServiceFetch } from './remote-service';
+
+const PASS = /^hst_[A-Za-z0-9_-]{16,200}$/;
+const ASK_TIMEOUT_MS = 8_000;
+
+/** One try: a pass works once, so asking again about one whose answer got lost could only be told no. */
+const realFetch: ServiceFetch = (url, init) => fetchWithTimeout(url, { ...init, timeout: ASK_TIMEOUT_MS, retries: 0, cache: 'no-store', redirect: 'error' });
+
+const passRefused = () => new RefusalError(403, 'phone.passRefused', 'This sign-in is not good any more. Try again.');
+const accountUnreachable = () => new RefusalError(503, 'phone.accountUnreachable', 'Home Screens cannot check your account right now. Try again in a few minutes.');
+
+/** The hub's own link, or a refusal. One that cannot be read is not linked, and why is not said: a parse error quotes the file, hub key and all. */
+async function hubLink(): Promise<{ serviceUrl: string; hubKey: string }> {
+  const hub = await linkedService().catch(() => null);
+  if (!hub) throw accountUnreachable();
+  return hub;
+}
+
+/** The account sign-in the service vouches for. Wrong passes are counted. */
+async function signInOf(request: NextRequest, pass: string): Promise<string> {
+  const { serviceUrl, hubKey } = await hubLink();
+  const waitMs = passWaitMs(request);
+  if (waitMs > 0) throw waitAnswer(waitMs);
+  let answer: { ok: true; signIn: string } | ServiceFailure | undefined;
+  await countPassTry(request, async () => {
+    answer = PASS.test(pass)
+      ? await createRemoteService(serviceUrl, realFetch).checkPass(hubKey, pass)
+      : { ok: false, reason: 'refused', status: 404, code: 'pass.notGood' };
+    return { wrong: !answer.ok && answer.reason === 'refused' && answer.code === 'pass.notGood' };
+  });
+  if (answer?.ok) return answer.signIn;
+  // Any other no (this hub is not known, asked too often, a service without this route) says nothing about the pass.
+  if (answer?.reason === 'refused' && answer.code === 'pass.notGood') throw passRefused();
+  throw accountUnreachable();
+}
+
+/**
+ * Give the phone behind a pass its key. `name` is null when it sent none. The
+ * key it has here already may come along, which says which phone it is after
+ * it signed in to the account again. One that is not good is ignored: the pass
+ * is the proof, so it is neither counted nor refused.
+ *
+ * The service takes a while to answer, and everything may change meanwhile. A
+ * phone removed by then is on the list `createPhone` asks. A sign-in in force
+ * that is no longer the one from before means everybody was signed out while
+ * this phone was on its way in: it is turned away like the ones already in.
+ */
+export async function issuePhoneKeyForPass(request: NextRequest, pass: string, name: string | null, platform: PhonePlatform): Promise<NewPhone> {
+  const mark = await currentSignInMark();
+  if (mark === null) throw noPhonePassword();
+  const known = phoneWithKey(request.headers.get('authorization'), mark)?.id ?? null;
+  refuseBeforeAsking(mark, known !== null);
+  const signIn = await signInOf(request, pass);
+  await refuseWhenChanged(mark, signIn);
+  // The phone was removed meanwhile, under a sign-in the hub knew it by. This one is the same phone's.
+  if (known !== null && !phonesUnder(mark).some((phone) => phone.id === known) && !phonesUnreadable()) {
+    await turnAway(signIn);
+    throw signInTurnedAway();
+  }
+
+  const made = await createPhone({ name, platform, mark, signIn, known });
+  await refuseWhenChanged(mark, signIn, made.phone.id);
+  // Removed while the key was being saved.
+  if (!phonesUnder(mark).some((phone) => phone.id === made.phone.id)) throw signInTurnedAway();
+  return made;
+}
+
+/** Refuses once the sign-in in force is another one than `mark`, and leaves nothing behind that could be used later. */
+async function refuseWhenChanged(mark: string, signIn: string, id?: string): Promise<void> {
+  const now = await currentSignInMark();
+  if (now === mark) return;
+  if (id) await removePhone(id, { forGood: true });
+  await turnAway(signIn);
+  throw now === null ? noPhonePassword() : signInTurnedAway();
+}

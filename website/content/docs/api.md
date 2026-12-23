@@ -1489,7 +1489,7 @@ The services that are set up but not working right now, which **Settings > API k
 
 ## Phone app
 
-The Home Screens app signs in once with the password and then holds a key of its own, sent as `Authorization: Bearer hsp_<id>_<secret>`. The key works in that header only, never in the address, and only on the `/api/phone` routes below. Changing the password, turning it off, **Sign everyone out** and removing the phone under **Settings > Security** all end it at once. A key that is not good any more gets `401` with `"code": "phone.unknown"`. After 10 wrong keys in 15 minutes from one address, more wrong ones get `429` with a `Retry-After` header.
+The Home Screens app signs in once, with the password or through the family's account, and then holds a key of its own, sent as `Authorization: Bearer hsp_<id>_<secret>`. The key works in that header only, never in the address, and only on the `/api/phone` routes below. Changing the password, turning it off, **Sign everyone out** and removing the phone under **Settings > Security** all end it at once. A key that is not good any more gets `401` with `"code": "phone.unknown"`. After 10 wrong keys in 15 minutes from one address, more wrong ones get `429` with a `Retry-After` header.
 
 ### GET /api/phone/hello
 
@@ -1498,6 +1498,12 @@ Whether this hub knows the app: `{ "app": 1 }`. Open, and the same for every hou
 ### POST /api/phone/keys
 
 Signs a phone in. Needs the `hs-session` cookie from `POST /api/auth/login`; a sign-in that came from a phone key is refused with `403`. **Body:** `{ "name": "Kitchen iPhone", "platform": "ios" }`. **Response:** `{ "id", "key", "sealKey", "hubName" }`. The key is shown once, and the hub keeps only its hash. The answer clears that cookie. A password sent by the app itself makes a sign-in that is good for this route only, for 10 minutes. `409` with `phone.noPassword` when the hub has no password, or `phone.tooMany` at 50 phones.
+
+### POST /api/phone/sign-in
+
+Signs a phone in through the family's account, with no password. The app gets a pass for this hub from the account's service, and the hub asks that service whether it is good, so it works only on a hub that is linked for remote access and has a password. **Body:** `{ "pass", "name": "Kitchen iPhone", "platform": "ios" }`. **Response:** `{ "id", "key", "sealKey", "hubName", "view" }`. A pass works once.
+
+A phone that is already on the list, because it came with the same account sign-in or sent the key it has here in the `Authorization` header, gets a new key and keeps its place: its person, its choices and its view stay, and its old key stops. `403` with `phone.passRefused` when the pass is not good, or `phone.signInAgain` when a grown-up removed this phone, signed everyone out or changed the password since; the phone then has to sign in to the account again. `409` with `phone.noPassword` or `phone.tooMany`, and `503` with `phone.accountUnreachable` when the hub is not linked or cannot reach the service. Wrong passes are limited like wrong passwords, and counted apart from them: `429` with a `Retry-After` header.
 
 ### POST /api/phone/session
 
@@ -1561,7 +1567,7 @@ Changes what a phone is for. Needs a sign-in made with the password. **Body:** `
 
 ### DELETE /api/phones/[id]
 
-Signs one phone out. Needs a sign-in made with the password. `404` when it is not signed in any more.
+Signs one phone out. One that came through the account has to sign in to the account again before it can come back. Needs a sign-in made with the password. `404` when it is not signed in any more.
 
 ---
 

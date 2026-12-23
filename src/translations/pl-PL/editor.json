@@ -2845,7 +2845,7 @@
         "heading": "Telefony",
         "hint": "Telefony zalogowane w aplikacji Home Screens. Usuń te, których już nie używasz albo nie rozpoznajesz.",
         "lastUsed": "ostatnio używany {time}",
-        "removeConsequence": "Ten telefon zostanie od razu wylogowany. Aby znów go używać, zaloguj się hasłem.",
+        "removeConsequence": "Ten telefon zostanie od razu wylogowany. Aby znów go używać, zaloguj się na nim ponownie.",
         "removeFailed": "Nie udało się wylogować tego telefonu. Spróbuj ponownie.",
         "view": {
           "label": "Do czego służy {name}",

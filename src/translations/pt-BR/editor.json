@@ -2779,7 +2779,7 @@
         "heading": "Celulares",
         "hint": "Celulares conectados com o app Home Screens. Remova os que você não usa mais ou não reconhece.",
         "lastUsed": "último uso {time}",
-        "removeConsequence": "Este celular é desconectado na hora. Para usá-lo de novo, entre com a senha.",
+        "removeConsequence": "Este celular é desconectado na hora. Para usá-lo de novo, entre outra vez no celular.",
         "removeFailed": "Não foi possível desconectar esse celular. Tente de novo.",
         "view": {
           "label": "Para que serve {name}",

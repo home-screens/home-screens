@@ -85,6 +85,7 @@ function rig(over: Partial<RemoteAccessDeps> = {}) {
       if (state.standing.ok) state.standing = { ...state.standing, setUp: false };
       return state.cutOff;
     },
+    checkPass: async () => ({ ok: false, reason: 'unreachable' }),
   };
   const made = madeUpLine();
   const deps: RemoteAccessDeps = {

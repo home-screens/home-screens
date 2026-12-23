@@ -2779,7 +2779,7 @@
         "heading": "Handys",
         "hint": "Handys, die mit der Home Screens-App angemeldet sind. Entferne die, die du nicht mehr nutzt oder nicht kennst.",
         "lastUsed": "zuletzt benutzt {time}",
-        "removeConsequence": "Dieses Handy wird sofort abgemeldet. Um es wieder zu benutzen, melde dich mit dem Passwort an.",
+        "removeConsequence": "Dieses Handy wird sofort abgemeldet. Um es wieder zu benutzen, melde dich dort neu an.",
         "removeFailed": "Das Handy konnte nicht abgemeldet werden. Versuch es noch einmal.",
         "view": {
           "label": "Wofür {name} da ist",

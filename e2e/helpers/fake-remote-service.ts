@@ -65,6 +65,10 @@ export interface FakeRemoteService {
   pushes: { token: string; environment: string; sealed: string; collapseId?: string; urgent?: boolean }[];
   /** The app is gone from the phones with these addresses. */
   goneTokens: Set<string>;
+  /** Passes the account has given out for this hub, each with the id of the account sign-in it was made with. One that is used is gone. */
+  passes: Map<string, string>;
+  /** Makes a pass for that account sign-in. */
+  givePass(signIn: string): string;
   /** The address was closed from the website. */
   closeAddress(): void;
   /** The grown-up said yes on the website to the newest code. */
@@ -127,6 +131,12 @@ export async function startFakeRemoteService(): Promise<FakeRemoteService> {
     backups: standInBackupService(),
     pushes: [],
     goneTokens: new Set(),
+    passes: new Map(),
+    givePass: (signIn) => {
+      const pass = `hst_${randomBytes(32).toString('base64url')}`;
+      fake.passes.set(pass, signIn);
+      return pass;
+    },
     closeAddress: () => { fake.setUp = false; },
     approve: () => { newest().state = 'approved'; },
     refuse: () => { newest().state = 'refused'; },
@@ -146,6 +156,7 @@ export async function startFakeRemoteService(): Promise<FakeRemoteService> {
       fake.backups = standInBackupService();
       fake.pushes.length = 0;
       fake.goneTokens.clear();
+      fake.passes.clear();
     },
     close: () => new Promise((resolve) => {
       server.closeAllConnections();
@@ -303,6 +314,13 @@ export async function startFakeRemoteService(): Promise<FakeRemoteService> {
           const messages = body.messages as FakeRemoteService['pushes'];
           fake.pushes.push(...messages);
           return send(200, { results: messages.map(({ token }) => ({ status: fake.goneTokens.has(token) ? 'gone' : 'sent' })) });
+        }
+        if (req.method === 'POST' && url.pathname === '/v1/hub/pass') {
+          const pass = String(body.pass);
+          const signIn = fake.passes.get(pass);
+          if (!signIn) return refuse(404, 'pass.notGood');
+          fake.passes.delete(pass);
+          return send(200, { signIn });
         }
         if (req.method === 'POST' && url.pathname === '/v1/hub/cut-off') {
           fake.setUp = false;

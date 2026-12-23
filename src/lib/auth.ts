@@ -11,7 +11,7 @@ import { findWall, touchWall, type WallEntry } from './display-walls';
 import { createPhone, phoneWithKey, removeAllPhones, removePhone, type NewPhone } from './phone-keys';
 import { signInMark, type PhoneEntry, type PhonePlatform } from './phone-keys-file';
 import { isPhoneApp } from './phone-app';
-import { kidMayActFor, limitedAnswer, sessionMay, type SessionKind } from './phone-session-policy';
+import { kidMayActFor, limitedAnswer, PHONE_UNKNOWN, sessionMay, type SessionKind } from './phone-session-policy';
 import { noteRefusedKey } from './display-key-refusals';
 import { RefusalError } from './refusal';
 import { isRemoteRequest } from './remote-request';
@@ -355,16 +355,23 @@ export async function regenerateDisplayToken(): Promise<string> {
  */
 export async function revokeAllSessions(): Promise<void> {
   const state = await readAuthState();
-  const epoch = Math.floor(Date.now() / 1000);
+  // Always a later one than before, or signing everyone out twice in the same
+  // second would leave what was signed in between the two.
+  const epoch = Math.max(Math.floor(Date.now() / 1000), (state.sessionEpoch ?? 0) + 1);
   await writeAuthState({ ...state, sessionEpoch: epoch });
   await removeAllPhones();
 }
 
 /* ─── Phones ───────────────────────────────── */
 
-/** What every request with a key that is no longer good is told, so the app forgets the key and asks for the password. */
+/** What every request with a key that is no longer good is told, so the app forgets the key and signs in again. */
 export function phoneUnknown(): RefusalError {
-  return new RefusalError(401, 'phone.unknown', 'This phone is not signed in any more. Sign in again with the password.');
+  return new RefusalError(401, PHONE_UNKNOWN.code, PHONE_UNKNOWN.error);
+}
+
+/** No phone can sign in to a hub that has no password, whichever way it comes. */
+export function noPhonePassword(): RefusalError {
+  return new RefusalError(409, 'phone.noPassword', 'Home Screens needs a password before a phone can sign in. Set one in Settings > Security.');
 }
 
 /** The sign-in in force now, as phones are tied to it. Null when no phone can be signed in. */
@@ -395,14 +402,14 @@ export async function phoneFromKey(authorization: string | null | undefined): Pr
 export async function issuePhoneKey(request: Request, name: string, platform: PhonePlatform): Promise<NewPhone> {
   const mark = await currentSignInMark();
   if (mark === null) {
-    throw new RefusalError(409, 'phone.noPassword', 'Home Screens needs a password before a phone can sign in. Set one in Settings > Security.');
+    throw noPhonePassword();
   }
   await requirePasswordSession(request);
   const made = await createPhone({ name, platform, mark });
   // Everyone was signed out while the key was being saved: it was good for a
   // sign-in that is over, so it is not handed out.
   if (await currentSignInMark() !== mark) {
-    await removePhone(made.phone.id);
+    await removePhone(made.phone.id, { forGood: false });
     throw phoneUnknown();
   }
   return made;

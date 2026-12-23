@@ -47,9 +47,9 @@ export const PUT = withPhoneAuth(async (request, phone) => {
   return NextResponse.json(describe(changed, members));
 }, 'Failed to save this phone');
 
-/** DELETE: the phone signs itself out. */
+/** DELETE: the phone signs itself out. It may come back through the account. */
 export const DELETE = withPhoneAuth(async (request, phone) => {
-  await removePhone(phone.id);
+  await removePhone(phone.id, { forGood: false });
   audit({ action: 'phone_signed_out', phone: phone.id }, request);
   return NextResponse.json({ ok: true });
 }, 'Failed to sign this phone out');

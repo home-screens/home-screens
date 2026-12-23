@@ -24,10 +24,10 @@ export const PUT = withPasswordAuth<{ params: Promise<{ id: string }> }>(async (
   return NextResponse.json({ view: changed.view });
 }, 'Failed to change the phone');
 
-/** DELETE: a grown-up signs one phone out. Its key and its sign-in on the family's pages stop at once. */
+/** DELETE: a grown-up signs one phone out. Its key and its sign-in on the family's pages stop at once, and so does the account sign-in it came with. */
 export const DELETE = withPasswordAuth<{ params: Promise<{ id: string }> }>(async (request, { params }) => {
   const { id } = await params;
-  if (!(await removePhone(id))) throw notFound();
+  if (!(await removePhone(id, { forGood: true }))) throw notFound();
   audit({ action: 'phone_removed', phone: id }, request);
   return NextResponse.json({ ok: true });
 }, 'Failed to remove the phone');

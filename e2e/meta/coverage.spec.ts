@@ -1228,6 +1228,7 @@ const PUBLIC_ROUTES: Record<string, string> = {
   '/api/health': 'the liveness probe: the upgrade pipeline and the display-only launcher ask it whether the hub booted, and a support thread asks for it first. Version, build, schema and uptime only, nothing about the household.',
   '/api/i18n/[locale]': 'ships the UI dictionaries. Every surface needs them before login, and they are the same strings for every household.',
   '/api/phone/hello': 'the first thing the phone app asks, before anybody has signed in: whether this hub knows the app. One version number, the same for every household.',
+  '/api/phone/sign-in': 'how a phone signed in to the family\'s account gets its key, before it has anything to sign in with. The one-time pass in its body is the proof, which the account\'s service checks for this hub, and wrong ones are limited per address and for everybody together.',
   '/api/plugins/auth/callback': 'the OAuth redirect target. The provider sends the browser here with no session; the HMAC-signed state is what proves the exchange is ours.',
   '/api/plugins/registry': 'a read-only index of publicly available plugins, identical for every household.',
   '/api/rewards': 'the /chores kid view and the wall read balances and redeem with no session; KID_VIEW_POST_ROUTES in src/proxy.ts is what lets the redeem through, and the handler checks the member, the reward and the balance itself. Editing rewards and adjusting balances live at /api/rewards/data behind withAuth.',

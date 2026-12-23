@@ -2791,7 +2791,7 @@
         "heading": "Teléfonos",
         "hint": "Teléfonos con la sesión iniciada en la app Home Screens. Quita los que ya no uses o no reconozcas.",
         "lastUsed": "último uso {time}",
-        "removeConsequence": "La sesión de este teléfono se cierra al momento. Para volver a usarlo, inicia sesión con la contraseña.",
+        "removeConsequence": "La sesión de este teléfono se cierra al momento. Para volver a usarlo, inicia sesión de nuevo en él.",
         "removeFailed": "No se ha podido cerrar la sesión de ese teléfono. Inténtalo de nuevo.",
         "view": {
           "label": "Para qué es {name}",

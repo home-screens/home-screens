@@ -37,7 +37,7 @@ export async function checkPhoneKey(authorization: string | null | undefined, gu
   return { ok: false, waitMs };
 }
 
-function waitAnswer(waitMs: number): NextResponse {
+export function waitAnswer(waitMs: number): NextResponse {
   const retryAfterSeconds = Math.max(1, Math.ceil(waitMs / 1000));
   return NextResponse.json(
     { error: 'Too many tries. Try again later.', code: 'rate_limited', retryAfterSeconds },
@@ -47,7 +47,7 @@ function waitAnswer(waitMs: number): NextResponse {
 
 /**
  * The guard: the phone asking, or a thrown refusal. `401 phone.unknown` is
- * what makes the app forget its key and ask for the password again.
+ * what makes the app forget its key and sign in again.
  */
 async function requirePhone(request: NextRequest): Promise<PhoneEntry> {
   const answer = await checkPhoneKey(request.headers.get('authorization'), guessKey(request));

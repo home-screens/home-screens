@@ -2779,7 +2779,7 @@
         "heading": "Telefoons",
         "hint": "Telefoons die zijn aangemeld met de Home Screens-app. Haal de telefoons weg die je niet meer gebruikt of niet herkent.",
         "lastUsed": "laatst gebruikt {time}",
-        "removeConsequence": "Deze telefoon wordt meteen afgemeld. Meld je aan met het wachtwoord om hem weer te gebruiken.",
+        "removeConsequence": "Deze telefoon wordt meteen afgemeld. Meld je er opnieuw op aan om hem weer te gebruiken.",
         "removeFailed": "Die telefoon afmelden is niet gelukt. Probeer het opnieuw.",
         "view": {
           "label": "Waarvoor {name} is",
