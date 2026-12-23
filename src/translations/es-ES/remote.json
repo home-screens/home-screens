@@ -834,8 +834,11 @@
         "failed": "No se pudo cerrar la sesión. Inténtalo de nuevo."
       },
       "app": {
-        "label": "Vista infantil y este móvil",
-        "description": "Dale el móvil a un niño, mira qué Home Screens usa o cierra sesión."
+        "description": "Notificaciones, qué Home Screens y cerrar sesión."
+      },
+      "kidViewOn": {
+        "label": "Dejar este móvil a un niño",
+        "description": "La vista infantil solo muestra tareas y recompensas hasta que escribas la contraseña."
       },
       "kidViewOff": {
         "label": "Desactivar la vista infantil",
@@ -844,7 +847,7 @@
     },
     "withPassword": {
       "label": "Más ajustes",
-      "description": "Las copias, el reinicio y el código de los mayores necesitan la contraseña."
+      "description": "Copias de seguridad, reinicio y el código de mayores. Vuelve a pedir la contraseña para que un móvil perdido no pueda abrirlos."
     }
   },
   "photosTab": {

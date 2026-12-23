@@ -834,8 +834,11 @@
         "failed": "Du ble ikke logget ut. Prøv igjen."
       },
       "app": {
-        "label": "Barnevisning og denne telefonen",
-        "description": "Gi telefonen til et barn, se hvilken Home Screens den bruker, eller logg ut."
+        "description": "Varsler, hvilken Home Screens og utlogging."
+      },
+      "kidViewOn": {
+        "label": "Gi telefonen til et barn",
+        "description": "Barnevisning viser bare plikter og belønninger til du skriver passordet."
       },
       "kidViewOff": {
         "label": "Slå av barnevisning",
@@ -844,7 +847,7 @@
     },
     "withPassword": {
       "label": "Flere innstillinger",
-      "description": "Sikkerhetskopier, omstart og voksenkoden krever passordet."
+      "description": "Sikkerhetskopier, omstart og voksenkoden. Spør om passordet igjen, så en mistet telefon ikke kan åpne dem."
     }
   },
   "photosTab": {

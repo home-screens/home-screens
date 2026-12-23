@@ -41,6 +41,7 @@ import SideTabBar from './components/SideTabBar';
 import { SIDE_TABS_WIDTH } from './components/remote-tab-layout';
 import RemoteToast from './components/RemoteToast';
 import ChoresTab from './components/ChoresTab';
+import KidViewRow from './components/KidViewRow';
 import type { PhoneChoreConfig } from '@/lib/chore-module-config';
 import TimersTab from './components/TimersTab';
 import ListsTab from './components/ListsTab';
@@ -198,6 +199,17 @@ export default function RemoteClient({ initialData }: { initialData: RemoteIniti
     setSettingsOpen(false);
     setAlertOpen(false);
   }, [activeTab]);
+  // `?settings=1`: back from typing the password for "More settings", which
+  // would look like nothing had happened with the sheet closed. Below the
+  // effect that closes it.
+  useEffect(() => {
+    const url = new URL(window.location.href);
+    if (!url.searchParams.has('settings')) return;
+    // Used once: a reload does not open it again.
+    url.searchParams.delete('settings');
+    window.history.replaceState(window.history.state, '', url);
+    setSettingsOpen(true);
+  }, []);
 
   // One live entry per display the remote knows about (see DisplayLiveEntry).
   // The targeted display's entry comes from the faster per-display poll so a
@@ -530,6 +542,7 @@ export default function RemoteClient({ initialData }: { initialData: RemoteIniti
                 {hasChores
                   ? <ChoresTab config={initialData.choreConfig!} choreData={initialData.choreData} isAdmin />
                   : <TabNotSetUp kind="chores" />}
+                {initialData.signIn.inApp && <div className="mt-8 border-t border-hs-border pt-2"><KidViewRow /></div>}
               </div>
               <div className="h-20" />
             </>

@@ -834,8 +834,11 @@
         "failed": "Det gick inte att logga ut. Försök igen."
       },
       "app": {
-        "label": "Barnvy och den här mobilen",
-        "description": "Lämna mobilen till ett barn, se vilken Home Screens den använder eller logga ut."
+        "description": "Aviseringar, vilken Home Screens och att logga ut."
+      },
+      "kidViewOn": {
+        "label": "Lämna mobilen till ett barn",
+        "description": "Barnvyn visar bara sysslor och belöningar tills du skriver lösenordet."
       },
       "kidViewOff": {
         "label": "Stäng av barnvyn",
@@ -844,7 +847,7 @@
     },
     "withPassword": {
       "label": "Fler inställningar",
-      "description": "Säkerhetskopior, omstart och vuxenkoden kräver lösenordet."
+      "description": "Säkerhetskopior, omstart och vuxenkoden. Frågar efter lösenordet igen, så att en borttappad mobil inte kan öppna dem."
     }
   },
   "photosTab": {

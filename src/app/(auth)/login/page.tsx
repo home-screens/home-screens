@@ -259,6 +259,7 @@ function LoginForm() {
 
         {!ipRestricted && !authUnreadable && <form onSubmit={handleSubmit} className="space-y-4">
           <div>
+            {/* 16px letters: below that iPhones zoom in on the box, and the page runs off the side. */}
             <input
               ref={inputRef}
               type="password"
@@ -266,7 +267,7 @@ function LoginForm() {
               onChange={(e) => { setPassword(e.target.value); setError(null); }}
               placeholder={t('login.passwordPlaceholder')}
               autoComplete="current-password"
-              className="w-full rounded-lg bg-hs-input border border-hs-border-strong text-hs-text-body px-4 py-3 text-sm focus:outline-none focus:border-hs-accent placeholder:text-hs-text-faint"
+              className="w-full rounded-lg bg-hs-input border border-hs-border-strong text-hs-text-body px-4 py-3 text-base focus:outline-none focus:border-hs-accent placeholder:text-hs-text-faint"
             />
           </div>
 
@@ -343,6 +344,14 @@ function LoginForm() {
               {t('login.openChores')}
             </a>
             <p className="text-xs text-hs-text-faint mt-2">{t('login.choresNoPassword')}</p>
+          </div>
+        )}
+
+        {needsPassword && (
+          <div className="text-center mt-6">
+            <a href="/remote" className="inline-flex items-center min-h-11 px-4 text-sm text-hs-text-secondary hover:text-hs-text-muted transition-colors">
+              {t('actions.back')}
+            </a>
           </div>
         )}
 

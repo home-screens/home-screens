@@ -834,8 +834,11 @@
         "failed": "Não foi possível sair. Tente de novo."
       },
       "app": {
-        "label": "Modo criança e este celular",
-        "description": "Entregue o celular a uma criança, veja qual Home Screens ele usa ou saia."
+        "description": "Notificações, qual Home Screens e como sair."
+      },
+      "kidViewOn": {
+        "label": "Entregar este celular a uma criança",
+        "description": "O modo criança mostra só tarefas e recompensas até você digitar a senha."
       },
       "kidViewOff": {
         "label": "Desativar o modo criança",
@@ -844,7 +847,7 @@
     },
     "withPassword": {
       "label": "Mais ajustes",
-      "description": "Backups, reinício e o código dos adultos precisam da senha."
+      "description": "Backups, reinício e o código dos adultos. Pede a senha de novo, para que um celular perdido não consiga abrir."
     }
   },
   "photosTab": {

@@ -862,8 +862,11 @@
         "failed": "Nie udało się wylogować. Spróbuj ponownie."
       },
       "app": {
-        "label": "Widok dla dzieci i ten telefon",
-        "description": "Daj telefon dziecku, sprawdź, którego Home Screens używa, albo się wyloguj."
+        "description": "Powiadomienia, który Home Screens i wylogowanie."
+      },
+      "kidViewOn": {
+        "label": "Daj ten telefon dziecku",
+        "description": "Widok dla dzieci pokazuje tylko obowiązki i nagrody, dopóki nie wpiszesz hasła."
       },
       "kidViewOff": {
         "label": "Wyłącz widok dla dzieci",
@@ -872,7 +875,7 @@
     },
     "withPassword": {
       "label": "Więcej ustawień",
-      "description": "Kopie zapasowe, ponowne uruchamianie i kod dorosłych wymagają hasła."
+      "description": "Kopie zapasowe, ponowne uruchamianie i kod dla dorosłych. Pyta ponownie o hasło, żeby nie dało się ich otworzyć na zgubionym telefonie."
     }
   },
   "photosTab": {

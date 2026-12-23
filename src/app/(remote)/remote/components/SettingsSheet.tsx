@@ -15,6 +15,7 @@ import { ChevronRight, ImagePlus, KeyRound, Lock, LogOut, QrCode, Users } from '
 import CustomIconsOverlay from './CustomIconsOverlay';
 import SlideUpSheet from './SlideUpSheet';
 import AppSettingsRow from './AppSettingsRow';
+import KidViewRow from './KidViewRow';
 import SheetRow from './SheetRow';
 import PhoneSwitch from './PhoneSwitch';
 import PrimaryButton from './PrimaryButton';
@@ -363,9 +364,8 @@ export default function SettingsSheet({ open, onClose, onBackup, backupBusy, bac
         maxHeight="70dvh"
         covered={familyOpen || iconsOpen || shareOpen}
       >
-        {/* First, because handing the phone to a child is done in a hurry.
-            Signing out and which Home Screens this is are in there too. */}
-        {inApp && <div className="px-5 pb-3"><AppSettingsRow /></div>}
+        {/* First, because handing the phone to a child is done in a hurry. */}
+        {inApp && <div className="px-5 pb-3"><KidViewRow /><AppSettingsRow /></div>}
         <div className="px-5 pb-5">
           {lockedMinutes > 0 && (
             <div
@@ -606,7 +606,7 @@ export default function SettingsSheet({ open, onClose, onBackup, backupBusy, bac
             <SheetRow
               label={t('settingsSheet.withPassword.label')}
               description={t('settingsSheet.withPassword.description')}
-              href="/login?from=%2Fremote&needs=password"
+              href="/login?from=%2Fremote%3Fsettings%3D1&needs=password"
               iconBg="bg-hs-warning/[0.12]"
               iconColor="text-hs-warning-ink"
               icon={<KeyRound size={18} />}
@@ -668,7 +668,7 @@ export default function SettingsSheet({ open, onClose, onBackup, backupBusy, bac
         )}
 
         {/* Below Power, so it is never beside a restart. With no password
-            there is no sign-in to end. In the app the row at the top has it. */}
+            there is no sign-in to end. In the app its own settings have it. */}
         {!inApp && passwordSet && (
           <div className="px-5 pb-6">
             <h3 className="text-xs font-semibold text-hs-text-faint uppercase tracking-wider mb-1">{t('settingsSheet.thisPhone.heading')}</h3>

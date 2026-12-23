@@ -834,8 +834,11 @@
         "failed": "Uscita non riuscita. Riprova."
       },
       "app": {
-        "label": "Vista bambini e questo telefono",
-        "description": "Dai il telefono a un bambino, vedi quale Home Screens usa o esci."
+        "description": "Notifiche, quale Home Screens e uscita."
+      },
+      "kidViewOn": {
+        "label": "Dai questo telefono a un bambino",
+        "description": "La vista bambini mostra solo faccende e premi finché non scrivi la password."
       },
       "kidViewOff": {
         "label": "Disattiva la vista bambini",
@@ -844,7 +847,7 @@
     },
     "withPassword": {
       "label": "Altre impostazioni",
-      "description": "Per i backup, il riavvio e il codice dei grandi serve la password."
+      "description": "Backup, riavvio e il codice dei grandi. Chiede di nuovo la password, così un telefono perso non può aprirli."
     }
   },
   "photosTab": {

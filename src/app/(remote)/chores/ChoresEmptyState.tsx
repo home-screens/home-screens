@@ -2,7 +2,7 @@
 
 import { ListChecks } from 'lucide-react';
 import { useTranslate } from '@/i18n';
-import AppSettingsRow from '../remote/components/AppSettingsRow';
+import KidViewRow from '../remote/components/KidViewRow';
 
 /**
  * What /chores shows when no display has a chore chart yet. A kid opens this
@@ -19,7 +19,7 @@ export default function ChoresEmptyState({ inApp, inKidView }: { inApp: boolean;
     >
       <ListChecks size={44} className="mb-4 text-hs-border-strong" aria-hidden="true" />
       <p className="max-w-xs text-base text-hs-text-body">{t('choresKidView.notConfigured')}</p>
-      {inApp && <div className="mt-8 w-full max-w-xs"><AppSettingsRow inKidView={inKidView} /></div>}
+      {inApp && <div className="mt-8 w-full max-w-xs"><KidViewRow inKidView={inKidView} /></div>}
     </div>
   );
 }

@@ -123,9 +123,11 @@ test('every tab works from outside with the phone\'s own sign-in, and nothing be
     if (tab === 'control') {
       await press('Settings');
       await expect(page.getByTestId('phone-app-settings')).toHaveAttribute('href', 'homescreens://settings');
-      await expect(page.getByTestId('phone-app-settings')).toBeInViewport();
+      await expect(page.getByTestId('phone-kid-view')).toHaveAttribute('href', 'homescreens://kid-view');
+      await expect(page.getByTestId('phone-kid-view')).toContainText('Hand this phone to a child');
+      await expect(page.getByTestId('phone-kid-view')).toBeInViewport();
       await expect(page.getByTestId('remote-sign-out')).toHaveCount(0);
-      await expect(page.getByTestId('remote-with-password')).toHaveAttribute('href', '/login?from=%2Fremote&needs=password');
+      await expect(page.getByTestId('remote-with-password')).toHaveAttribute('href', '/login?from=%2Fremote%3Fsettings%3D1&needs=password');
       // Nothing is offered that the hub would refuse.
       await expect(page.getByRole('dialog').getByRole('button', { name: /^(Restart|Reboot|Back ?up|Restore|Grown-up code)/ })).toHaveCount(0);
       await shot(page, 'settings-top');
@@ -133,6 +135,7 @@ test('every tab works from outside with the phone\'s own sign-in, and nothing be
       await expect.poll(() => [...asked]).toContain('GET /api/family');
     }
     if (tab === 'chores') {
+      await expect(page.getByTestId('phone-kid-view')).toBeVisible();
       await press('Manage');
       await press('Rewards');
       await expect(page.getByTestId('ask-first-switch').or(page.getByText('Ice cream trip')).first()).toBeVisible();
@@ -173,8 +176,13 @@ test('what outlasts a lost phone is refused, at the door and at home', async () 
 test('the password typed on the phone\'s pages opens the rest for an hour, and ends with the switch to kid view', async ({ browser }) => {
   const { key } = await signPhoneIn('Grown-up iPhone');
   const { page } = await webView(browser, await sessionOf(key));
-  await page.goto(`${door}/login?from=%2Fremote&needs=password`);
+  await page.goto(`${door}/remote`);
+  await page.getByRole('button', { name: 'Settings', exact: true }).click();
+  await page.getByTestId('remote-with-password').click();
   await expect(page.getByText('This part needs the Home Screens password')).toBeVisible();
+  // Smaller letters and an iPhone zooms in on the box, with the page off its side.
+  expect(await page.locator('input[type="password"]').evaluate((box) => parseFloat(getComputedStyle(box).fontSize))).toBeGreaterThanOrEqual(16);
+  await expect(page.getByRole('link', { name: 'Back' })).toHaveAttribute('href', '/remote');
   await shot(page, 'login-needs-password');
   // The hub marks the cookie Secure and this door speaks http, so it is carried over by hand.
   const answer = page.waitForResponse('**/api/auth/login');
@@ -185,8 +193,10 @@ test('the password typed on the phone\'s pages opens the rest for an hour, and e
   const cookie = cookieFrom(setCookie);
   expect((await outside.get('/api/config', { headers: { cookie } })).status()).toBe(200);
   await page.context().addCookies([{ name: 'hs-session', value: cookie.slice('hs-session='.length), url: door }]);
-  await page.goto(`${door}/remote`);
-  await page.getByRole('button', { name: 'Settings', exact: true }).click();
+  // Where the sign-in page goes next: the settings are open again, with the rest in them.
+  await page.goto(`${door}/remote?settings=1`);
+  await expect(page.getByRole('dialog', { name: 'Settings' })).toBeVisible();
+  expect(new URL(page.url()).search).toBe('');
   await expect(page.getByTestId('remote-with-password')).toHaveCount(0);
   await expect(page.getByRole('dialog').getByRole('button', { name: /^(Restart|Reboot|Back ?up|Restore|Grown-up code)/ })).toHaveCount(5);
 
@@ -216,8 +226,8 @@ test('a child\'s phone gets the kids\' page for that child, and nothing else', a
   await expect(page.getByText('Take out the bins')).toHaveCount(0);
   await expect(page.getByText('Noah')).toHaveCount(0);
   // Straight to the password. The app has no signing out in kid view, so nothing here promises it.
-  await expect(page.getByTestId('phone-app-settings')).toHaveAttribute('href', 'homescreens://kid-view');
-  await expect(page.getByTestId('phone-app-settings')).toContainText('Turn off kid view');
+  await expect(page.getByTestId('phone-kid-view')).toHaveAttribute('href', 'homescreens://kid-view');
+  await expect(page.getByTestId('phone-kid-view')).toContainText('Turn off kid view');
   await shot(page, 'kid-one-child');
   const ticked = page.waitForResponse((res) => res.request().method() === 'POST' && res.url().endsWith('/api/chores'));
   await page.getByRole('button', { name: /Dishes/ }).first().click();
@@ -284,7 +294,7 @@ test('a grown-up hands a phone over in Settings, and its child leaving the famil
     if (new URL(kids.url()).pathname === '/chores') {
       await expect(kids.getByTestId('chores-for-nobody')).toBeVisible();
       await expect(kids.getByText('Dishes')).toHaveCount(0);
-      await expect(kids.getByTestId('phone-app-settings')).toBeVisible();
+      await expect(kids.getByTestId('phone-kid-view')).toBeVisible();
       await shot(kids, 'kid-nobody');
     }
     const res = await outside.post('/api/chores', { headers: { cookie: held }, data: { choreId: 'dishes', memberId: 'mia', date: '2026-01-01' } });

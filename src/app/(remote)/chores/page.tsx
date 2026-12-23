@@ -6,7 +6,7 @@ import { readChoreSnapshot } from '@/lib/chore-data';
 import { familyResponse, readFamilyData } from '@/lib/family-data';
 import { resolveChoreModuleConfig } from '@/lib/chore-module-config';
 import ChoresTab from '../remote/components/ChoresTab';
-import AppSettingsRow from '../remote/components/AppSettingsRow';
+import KidViewRow from '../remote/components/KidViewRow';
 import ChoresEmptyState from './ChoresEmptyState';
 import CustomIconSeed from '@/components/custom-icons/CustomIconSeed';
 import RemoteToast from '../remote/components/RemoteToast';
@@ -64,7 +64,7 @@ export default async function ChoresPage() {
         <CustomIconSeed icons={customIcons} />
         <StorageProblemBanner forKids />
         <ChoresTab config={choreConfig} choreData={choreData} family={family} onlyMemberId={onlyMemberId} />
-        {inApp && <div className="mt-8 border-t border-hs-border pt-2"><AppSettingsRow inKidView={inKidView} /></div>}
+        {inApp && <div className="mt-8 border-t border-hs-border pt-2"><KidViewRow inKidView={inKidView} /></div>}
         <RemoteToast />
       </div>
     </div>

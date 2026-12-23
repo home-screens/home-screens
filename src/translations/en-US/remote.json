@@ -834,8 +834,11 @@
         "failed": "That didn't sign you out. Try again."
       },
       "app": {
-        "label": "Kid view and this phone",
-        "description": "Hand this phone to a child, see which Home Screens it uses, or sign out."
+        "description": "Notifications, which Home Screens, and signing out."
+      },
+      "kidViewOn": {
+        "label": "Hand this phone to a child",
+        "description": "Kid view shows only chores and rewards until you type the password."
       },
       "kidViewOff": {
         "label": "Turn off kid view",
@@ -844,7 +847,7 @@
     },
     "withPassword": {
       "label": "More settings",
-      "description": "Backups, restarting and the grown-up code need the password."
+      "description": "Backups, restarting and the grown-up code. Asks for the password again, so a lost phone can't open them."
     }
   },
   "photosTab": {

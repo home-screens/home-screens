@@ -834,8 +834,11 @@
         "failed": "La déconnexion n'a pas fonctionné. Réessaie."
       },
       "app": {
-        "label": "Vue enfant et ce téléphone",
-        "description": "Confier ce téléphone à un enfant, voir quel Home Screens il utilise ou se déconnecter."
+        "description": "Notifications, quel Home Screens et déconnexion."
+      },
+      "kidViewOn": {
+        "label": "Confier ce téléphone à un enfant",
+        "description": "La vue enfant ne montre que les tâches et les récompenses jusqu'à ce que tu tapes le mot de passe."
       },
       "kidViewOff": {
         "label": "Désactiver la vue enfant",
@@ -844,7 +847,7 @@
     },
     "withPassword": {
       "label": "Plus de réglages",
-      "description": "Les sauvegardes, le redémarrage et le code parental demandent le mot de passe."
+      "description": "Sauvegardes, redémarrage et code des grands. Le mot de passe est redemandé, pour qu'un téléphone perdu ne puisse pas les ouvrir."
     }
   },
   "photosTab": {

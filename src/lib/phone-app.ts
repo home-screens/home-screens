@@ -7,8 +7,8 @@ export function isPhoneApp(userAgent: string | null | undefined): boolean {
   return /(?:^|\s)HomeScreensApp\//.test(userAgent ?? '');
 }
 
-/** Opens the app's own settings: which Home Screens, kid view, signing this phone out. */
+/** Opens the app's own settings: notifications, which Home Screens, signing this phone out. */
 export const PHONE_APP_SETTINGS_URL = 'homescreens://settings';
 
-/** Opens the app where a grown-up types the password to end kid view. */
+/** Opens the app where kid view is turned on, or where a grown-up types the password to end it. */
 export const PHONE_APP_KID_VIEW_URL = 'homescreens://kid-view';

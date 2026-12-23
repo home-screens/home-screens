@@ -834,8 +834,11 @@
         "failed": "Das Abmelden hat nicht geklappt. Versuch es noch einmal."
       },
       "app": {
-        "label": "Kinderansicht und dieses Handy",
-        "description": "Das Handy einem Kind geben, sehen, welches Home Screens es nutzt, oder abmelden."
+        "description": "Mitteilungen, welches Home Screens und Abmelden."
+      },
+      "kidViewOn": {
+        "label": "Dieses Handy einem Kind geben",
+        "description": "Die Kinderansicht zeigt nur Aufgaben und Belohnungen, bis du das Passwort eingibst."
       },
       "kidViewOff": {
         "label": "Kinderansicht ausschalten",
@@ -844,7 +847,7 @@
     },
     "withPassword": {
       "label": "Weitere Einstellungen",
-      "description": "Backups, Neustarten und der Erwachsenen-Code brauchen das Passwort."
+      "description": "Backups, Neustart und der Erwachsenen-Code. Fragt noch einmal nach dem Passwort, damit ein verlorenes Handy sie nicht öffnen kann."
     }
   },
   "photosTab": {
