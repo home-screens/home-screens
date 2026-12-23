@@ -151,16 +151,9 @@ export const GET = withMediaTokenAuth(async (request: NextRequest) => {
   try {
     const buffer = await fs.readFile(filePath);
     const contentType = IMAGE_MIME_BY_EXT[ext] || 'application/octet-stream';
-    const headers: Record<string, string> = {
-      'Content-Type': contentType,
-      ...cacheHeaders,
-    };
-    if (contentType === 'image/svg+xml') {
-      // SVG can carry script; serve it so scripts can never run even when
-      // opened directly (CSS backgrounds never execute them regardless).
-      headers['Content-Security-Policy'] = "default-src 'none'; style-src 'unsafe-inline'";
-    }
-    return new NextResponse(buffer, { headers });
+    // An SVG can carry a script. `next.config.mjs` sends this address with a
+    // policy that never lets one run; set here, it would be overwritten.
+    return new NextResponse(buffer, { headers: { 'Content-Type': contentType, ...cacheHeaders } });
   } catch {
     return NextResponse.json({ error: 'Not found' }, { status: 404 });
   }
