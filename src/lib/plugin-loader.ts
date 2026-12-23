@@ -320,13 +320,13 @@ export type PluginSurface = 'editor' | 'preview' | 'display';
  * the caller treats that as "reload is a no-op" and leaves the current
  * plugin set untouched.
  */
-async function fetchEnabledPlugins(): Promise<InstalledPlugin[] | null> {
+async function fetchEnabledPlugins(): Promise<{ plugins: InstalledPlugin[]; hash: string } | null> {
   try {
     const res = await displayFetch('/api/plugins/installed');
     if (!res.ok) return null;
     const data = await res.json();
     usePluginStore.getState().setUnloadedPlugins(data);
-    return (data.plugins ?? []).filter((p: InstalledPlugin) => p.enabled);
+    return { plugins: (data.plugins ?? []).filter((p: InstalledPlugin) => p.enabled), hash: data.pluginHash ?? '' };
   } catch {
     return null;
   }
@@ -429,8 +429,9 @@ export async function loadAllPlugins({ surface }: { surface: PluginSurface }): P
   // registrations stay mounted, their producers keep publishing, and dev
   // polling stays armed: the next reload trigger retries. Clearing first
   // used to leave the tab with zero plugins and nothing to recover it.
-  const plugins = await fetchEnabledPlugins();
-  if (!plugins) return false;
+  const installed = await fetchEnabledPlugins();
+  if (!installed) return false;
+  const { plugins } = installed;
 
   // Reload is a swap, not a purge-then-load: registrations are rebuilt from
   // scratch, but published shared-state keys survive so modules conditioned
@@ -450,6 +451,7 @@ export async function loadAllPlugins({ surface }: { surface: PluginSurface }): P
   usePluginStore.getState().setPluginSettingsMap(
     new Map(plugins.map((p) => [p.id.toLowerCase(), p.settings ?? {}])),
   );
+  usePluginStore.setState({ loadedPluginHash: installed.hash });
 
   // Dev overrides live in localStorage, which is shared across every tab of
   // the origin, including unauthenticated display tabs. Only the editor

@@ -61,6 +61,12 @@ interface PluginState {
    * failed) so hash-driven callers keep their old hash and retry.
    */
   loadPlugins: (surface: PluginSurface) => Promise<boolean>;
+  /**
+   * The `pluginHash` of the installed list these plugins were loaded from, or
+   * null before the first load that got one. What a wall compares the hub's
+   * list with, so a change made while it was still loading is not missed.
+   */
+  loadedPluginHash: string | null;
   /** Register a single loaded plugin into reactive state */
   registerPlugin: (
     moduleType: string,
@@ -101,6 +107,7 @@ export const usePluginStore = create<PluginState>((set, get) => ({
   plugins: new Map(),
   errors: new Map(),
   pluginSettings: new Map(),
+  loadedPluginHash: null,
   awaitingPlugins: new Map(),
   switchedOffPlugins: new Set(),
 

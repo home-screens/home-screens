@@ -359,8 +359,8 @@ test.describe('useLiveConfig reload paths', () => {
     await expect(page.getByText('PLUGIN BUNDLE V1')).toBeVisible();
 
     // hits >= 2 => the rotator's own loadPlugins AND the first beat's list
-    // fetch were answered, so useLiveConfig's pluginHashRef holds the v1.0.0
-    // hash. Bumping now is a real change.
+    // fetch were answered, so the plugin store's loadedPluginHash is the v1.0.0
+    // one. Bumping now is a real change.
     await expect.poll(() => installedHits, { timeout: 12000 }).toBeGreaterThanOrEqual(2);
 
     // Write the new bundle first (so it's on disk when the reload fetches it),

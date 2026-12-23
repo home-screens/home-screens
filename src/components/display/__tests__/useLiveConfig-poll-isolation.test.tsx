@@ -28,8 +28,14 @@ let configEtag = '"c1"';
 let pluginHash = 'hash-1';
 const fetched: string[] = [];
 
-const loadPlugins = vi.fn().mockResolvedValue(true);
-const setPluginSettingsMap = vi.fn();
+// The plugin store: what the page has loaded so far.
+let loading = false;
+let loadedPluginHash: string | null = 'hash-1';
+let pluginSettings = new Map<string, Record<string, unknown>>();
+let plugins: Array<{ id: string; enabled: boolean; settings?: Record<string, unknown> }> = [];
+const load = async () => { loadedPluginHash = pluginHash; return true; };
+const loadPlugins = vi.fn(load);
+const setPluginSettingsMap = vi.fn((next: typeof pluginSettings) => { pluginSettings = next; });
 
 vi.mock('@/stores/plugin-store', () => ({
   usePluginStore: {
@@ -37,7 +43,9 @@ vi.mock('@/stores/plugin-store', () => ({
       loadPlugins,
       setPluginSettingsMap,
       setUnloadedPlugins: vi.fn(),
-      pluginSettings: new Map(),
+      pluginSettings,
+      loading,
+      loadedPluginHash,
     }),
   },
 }));
@@ -53,7 +61,7 @@ vi.mock('@/lib/display-fetch', () => ({
       if (pluginsThrow) throw new Error('plugins down');
       return {
         ok: pluginsOk,
-        json: async () => ({ pluginHash, plugins: [] }),
+        json: async () => ({ pluginHash, plugins }),
       };
     }
     throw new Error(`unexpected fetch: ${url}`);
@@ -94,7 +102,11 @@ beforeEach(() => {
   configEtag = '"c1"';
   pluginHash = 'hash-1';
   fetched.length = 0;
-  loadPlugins.mockReset().mockResolvedValue(true);
+  loading = false;
+  loadedPluginHash = 'hash-1';
+  pluginSettings = new Map();
+  plugins = [];
+  loadPlugins.mockReset().mockImplementation(load);
   setPluginSettingsMap.mockClear();
 });
 
@@ -146,6 +158,49 @@ describe('useLiveConfig follows the heartbeat', () => {
 
     await beat({ config: '"c1"', plugins: 'p2' });
     expect(loadPlugins).toHaveBeenCalledTimes(2);
+  });
+});
+
+describe('a plugin change made while the page was still loading', () => {
+  const mount = () => renderHook(() => useLiveConfig({ initialScreens: initial.screens, initialSettings: initial.settings, hubTimezone: 'UTC' }));
+
+  it('is seen on the first beat, against what the page really loaded', async () => {
+    mount();
+    pluginHash = 'hash-2';
+    await beat({ config: '"c1"', plugins: 'p2' });
+    expect(loadPlugins).toHaveBeenCalledTimes(1);
+  });
+
+  it('waits for the first load to finish instead of loading twice', async () => {
+    loading = true;
+    loadedPluginHash = null;
+    mount();
+    await beat({ config: '"c1"', plugins: 'p1' });
+    expect(loadPlugins).not.toHaveBeenCalled();
+
+    loading = false;
+    loadedPluginHash = 'hash-1';
+    pluginHash = 'hash-2';
+    await beat({ config: '"c1"', plugins: 'p2' });
+    expect(loadPlugins).toHaveBeenCalledTimes(1);
+  });
+
+  it('loads the plugins when the first load never got the list', async () => {
+    loadedPluginHash = null;
+    mount();
+    await beat({ config: '"c1"', plugins: 'p1' });
+    expect(loadPlugins).toHaveBeenCalledTimes(1);
+  });
+
+  it('takes in a setting saved meanwhile, and leaves the other plugins alone', async () => {
+    const kept = { city: 'Oslo' };
+    pluginSettings = new Map<string, Record<string, unknown>>([['a', { on: false }], ['b', kept]]);
+    plugins = [{ id: 'a', enabled: true, settings: { on: true } }, { id: 'b', enabled: true, settings: { city: 'Oslo' } }];
+    mount();
+    await beat({ config: '"c1"', plugins: 'p2' });
+    expect(pluginSettings.get('a')).toEqual({ on: true });
+    expect(pluginSettings.get('b')).toBe(kept);
+    expect(loadPlugins).not.toHaveBeenCalled();
   });
 });
 

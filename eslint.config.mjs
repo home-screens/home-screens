@@ -19,6 +19,7 @@ const eslintConfig = defineConfig([
     // of the repo, which the e2e override below does not reach), plans,
     // mockups and test rigs
     ".claude/**",
+    ".worktrees/**",
     // Installed plugin build artifacts (minified bundles, not source)
     "data/plugins/**",
     // Test coverage reports

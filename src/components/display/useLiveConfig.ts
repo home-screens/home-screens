@@ -24,17 +24,6 @@ const log = logger('display');
  */
 export type DisplaySettings = GlobalSettings & { timezone: string };
 
-/** Per-plugin settings fingerprints (lowercased id → stable-stringified settings). */
-type SettingsFingerprints = Map<string, string>;
-
-function fingerprintsEqual(a: SettingsFingerprints, b: SettingsFingerprints): boolean {
-  if (a.size !== b.size) return false;
-  for (const [id, fp] of a) {
-    if (b.get(id) !== fp) return false;
-  }
-  return true;
-}
-
 /**
  * Follow the heartbeat (`display-heartbeat`) and return live screens +
  * settings + profiles, falling back to the server-rendered props until the
@@ -104,8 +93,6 @@ export function useLiveConfig({
     );
   }
   const buildIdRef = useRef<string>('');
-  const pluginHashRef = useRef<string>('');
-  const settingsFpsRef = useRef<SettingsFingerprints | null>(null);
   // Re-entrancy guard: a plugin reload can outlast a beat on a slow Pi.
   // Without this, the next beat would start a second reload while the first
   // is still swapping registrations.
@@ -258,6 +245,9 @@ export function useLiveConfig({
      * Returns true once the fetched list is live.
      */
     async function syncPlugins(): Promise<boolean> {
+      // The page's own first load is still running: ask again on the next beat,
+      // when what it loaded is known.
+      if (usePluginStore.getState().loading) return false;
       try {
         const pluginRes = await displayFetch('/api/plugins/installed');
         if (pluginRes.ok && mounted) {
@@ -269,49 +259,30 @@ export function useLiveConfig({
           usePluginStore.getState().setUnloadedPlugins(pluginData);
           const enabled: InstalledPlugin[] =
             (pluginData.plugins ?? []).filter((p: InstalledPlugin) => p.enabled);
-          const newFps: SettingsFingerprints = new Map(
-            enabled.map((p) => [p.id.toLowerCase(), stableStringify(p.settings ?? {})]),
-          );
-          if (pluginHashRef.current && newHash !== pluginHashRef.current) {
-            // Plugin set changed: reload plugins, only commit hash on
-            // success. loadPlugins resolves false (rather than rejecting)
-            // when the reload was a no-op because its installed-list fetch
-            // failed; keeping the old hash makes the next beat retry the
-            // reload instead of believing the new set is already live.
-            try {
-              const ok = await usePluginStore.getState().loadPlugins(pluginSurface);
-              if (ok) {
-                pluginHashRef.current = newHash;
-                // loadAllPlugins refreshed the settings map wholesale
-                settingsFpsRef.current = newFps;
-              }
-              return ok;
-            } catch {
-              // Don't advance hash: retry on next beat
-              return false;
-            }
-          } else {
-            // The hash deliberately excludes settings (a settings save must
-            // not remount every plugin): diff them here and push into the
-            // store instead. Entries whose settings didn't change keep
-            // their object identity so their ProviderMount props stay
-            // stable and provider effects don't re-fire.
-            const prevFps = settingsFpsRef.current;
-            if (prevFps && !fingerprintsEqual(prevFps, newFps)) {
-              const store = usePluginStore.getState();
-              const next = new Map<string, Record<string, unknown>>();
-              for (const p of enabled) {
-                const id = p.id.toLowerCase();
-                const existing = store.pluginSettings.get(id);
-                const unchanged = existing && prevFps.get(id) === newFps.get(id);
-                next.set(id, unchanged ? existing : (p.settings ?? {}));
-              }
-              store.setPluginSettingsMap(next);
-            }
-            pluginHashRef.current = newHash;
-            settingsFpsRef.current = newFps;
-            return true;
+          const store = usePluginStore.getState();
+          if (newHash !== store.loadedPluginHash) {
+            // Plugin set changed, or never loaded. loadPlugins resolves false
+            // when its own fetch of the list failed and nothing was swapped;
+            // the next beat then tries again.
+            return await store.loadPlugins(pluginSurface);
           }
+          // The hash deliberately excludes settings (a settings save must
+          // not remount every plugin): compare them with what is running and
+          // push into the store instead. Entries whose settings didn't change
+          // keep their object identity so their ProviderMount props stay
+          // stable and provider effects don't re-fire.
+          let changed = store.pluginSettings.size !== enabled.length;
+          const next = new Map<string, Record<string, unknown>>();
+          for (const plugin of enabled) {
+            const id = plugin.id.toLowerCase();
+            const running = store.pluginSettings.get(id);
+            const saved = plugin.settings ?? {};
+            const unchanged = running && stableStringify(running) === stableStringify(saved);
+            if (!unchanged) changed = true;
+            next.set(id, unchanged ? running : saved);
+          }
+          if (changed) store.setPluginSettingsMap(next);
+          return true;
         }
       } catch {
         // ignore plugin check failures
