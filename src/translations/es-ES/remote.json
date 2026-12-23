@@ -756,7 +756,7 @@
       "heading": "Datos",
       "backup": {
         "label": "Hacer copia de todo",
-        "savedLabel": "Copia guardada",
+        "savedLabel": "Copia lista",
         "busyLabel": "Descargando…",
         "description": "Descargar las tareas, comidas, premios e imágenes de tu familia"
       },
@@ -835,8 +835,9 @@
         "failed": "No se pudo cerrar la sesión. Inténtalo de nuevo."
       },
       "app": {
-        "description": "Cambiar o añadir un Home Screens, notificaciones y cerrar sesión."
+        "description": "Cambiar de Home Screens, cerrar sesión y lo que es solo de este móvil."
       },
+      "grownUps": "Para mayores",
       "kidViewOn": {
         "label": "Dejar este móvil a un niño",
         "description": "La vista infantil solo muestra tareas y recompensas hasta que escribas la contraseña."

@@ -25,6 +25,9 @@ import EmptyState from './EmptyState';
 import PrimaryButton from './PrimaryButton';
 import { withAlpha } from '@/lib/hex-color';
 
+/** The tab bar covers this much of the bottom of the screen. */
+const TABS_PX = 64;
+
 interface MealsWeekViewProps extends MealsViewProps {
   /** Household GlobalSettings.timeFormat: resolves the effective format when
    *  the shared meal settings carry no explicit override */
@@ -76,13 +79,15 @@ export default function MealsWeekView({
     [weekDates, todayISO, formattingLocale],
   );
 
-  // Open on today, not at the top of the week: by Friday evening tonight's
-  // dinner was four finished days down the page.
+  // Open on today when the finished days above it push it off the screen: by
+  // Friday evening tonight's dinner was four days down the page. Otherwise at
+  // the top, where the title and the ways to the rest of Meals are.
   const todayRef = useRef<HTMLDivElement>(null);
   const showsToday = weekDates.some(({ date }) => date === todayISO);
   const opensOnToday = showsToday && weekDates[0]?.date !== todayISO;
   useEffect(() => {
-    if (opensOnToday) todayRef.current?.scrollIntoView({ block: 'start' });
+    const today = todayRef.current;
+    if (opensOnToday && today && today.getBoundingClientRect().bottom > window.innerHeight - TABS_PX) today.scrollIntoView({ block: 'start' });
     // Once per week shown: a later poll must not pull the page back.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [showsToday, weekDates[0]?.date]);

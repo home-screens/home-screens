@@ -756,7 +756,7 @@
       "heading": "Data",
       "backup": {
         "label": "Sikkerhedskopiér alt",
-        "savedLabel": "Sikkerhedskopi gemt",
+        "savedLabel": "Sikkerhedskopien er klar",
         "busyLabel": "Henter…",
         "description": "Hent familiens pligter, måltider, belønninger og billeder"
       },
@@ -835,8 +835,9 @@
         "failed": "Du blev ikke logget ud. Prøv igen."
       },
       "app": {
-        "description": "Skift eller tilføj en Home Screens, notifikationer og log ud."
+        "description": "Skift Home Screens, log ud, og det, der kun gælder denne telefon."
       },
+      "grownUps": "For voksne",
       "kidViewOn": {
         "label": "Giv telefonen til et barn",
         "description": "Børnevisning viser kun pligter og belønninger, indtil du skriver adgangskoden."

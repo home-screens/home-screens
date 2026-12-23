@@ -756,7 +756,7 @@
       "heading": "Data",
       "backup": {
         "label": "Säkerhetskopiera allt",
-        "savedLabel": "Säkerhetskopian är sparad",
+        "savedLabel": "Säkerhetskopian är klar",
         "busyLabel": "Laddar ned…",
         "description": "Ladda ned familjens sysslor, måltider, belöningar och bilder"
       },
@@ -835,8 +835,9 @@
         "failed": "Det gick inte att logga ut. Försök igen."
       },
       "app": {
-        "description": "Byt eller lägg till en Home Screens, aviseringar och att logga ut."
+        "description": "Byt Home Screens, logga ut och det som bara gäller den här mobilen."
       },
+      "grownUps": "För vuxna",
       "kidViewOn": {
         "label": "Lämna mobilen till ett barn",
         "description": "Barnvyn visar bara sysslor och belöningar tills du skriver lösenordet."

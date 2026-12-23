@@ -229,7 +229,7 @@ export type PrimaryButtonState = 'ready' | 'disabled' | 'busy';
  */
 export function primaryButtonStyle(state: PrimaryButtonState = 'ready'): React.CSSProperties {
   if (state === 'disabled') {
-    return { ...BUTTON_BASE, background: 'var(--hs-text-faint)', color: 'var(--hs-text-muted)', opacity: 0.5, cursor: 'default' };
+    return { ...BUTTON_BASE, background: withAlpha(REMOTE_ACCENT, 0.22), color: 'var(--hs-text-muted)', cursor: 'default' };
   }
   return {
     ...BUTTON_BASE,

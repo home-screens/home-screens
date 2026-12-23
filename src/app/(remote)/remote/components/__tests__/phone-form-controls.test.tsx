@@ -30,12 +30,15 @@ describe('PrimaryButton', () => {
     expect(button.getAttribute('aria-busy')).toBeNull();
   });
 
-  it('greys out when it cannot be pressed yet, without a caller picking an opacity', () => {
+  it('looks dimmed when it cannot be pressed yet, without a caller picking an opacity', () => {
     const onClick = vi.fn();
     render(<PrimaryButton disabled onClick={onClick}>Save</PrimaryButton>);
     const button = screen.getByRole('button', { name: 'Save' }) as HTMLButtonElement;
     expect(button.disabled).toBe(true);
-    expect(button.style.opacity).toBe(String(primaryButtonStyle('disabled').opacity));
+    // Its own wash of the button's colour, not the ready look see-through.
+    expect(button.style.background).not.toBe('');
+    expect(button.style.background).not.toBe(primaryButtonStyle('ready').background);
+    expect(button.style.opacity).toBe('');
     fireEvent.click(button);
     expect(onClick).not.toHaveBeenCalled();
   });

@@ -782,7 +782,7 @@
       "heading": "Dane",
       "backup": {
         "label": "Utwórz kopię wszystkiego",
-        "savedLabel": "Zapisano kopię zapasową",
+        "savedLabel": "Kopia zapasowa gotowa",
         "busyLabel": "Pobieranie…",
         "description": "Pobierz obowiązki, posiłki, nagrody i obrazy swojej rodziny"
       },
@@ -863,8 +863,9 @@
         "failed": "Nie udało się wylogować. Spróbuj ponownie."
       },
       "app": {
-        "description": "Zmień lub dodaj Home Screens, powiadomienia i wylogowanie."
+        "description": "Zmiana Home Screens, wylogowanie i to, co dotyczy tylko tego telefonu."
       },
+      "grownUps": "Dla dorosłych",
       "kidViewOn": {
         "label": "Daj ten telefon dziecku",
         "description": "Widok dla dzieci pokazuje tylko obowiązki i nagrody, dopóki nie wpiszesz hasła."

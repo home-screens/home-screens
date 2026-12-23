@@ -133,7 +133,7 @@ test('backup downloads a bundle file with sane name and content', async ({ page 
   expect(bundle.config).toBeTruthy();
 
   // The button flips to the success state after a successful download.
-  await expect(page.getByText('Backup saved')).toBeVisible();
+  await expect(page.getByText('Backup ready')).toBeVisible();
 });
 
 test('the Pictures row cycles the remembered choice and shows its size', async ({ page, request }) => {

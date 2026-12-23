@@ -1,5 +1,6 @@
 'use client';
 
+import { useEffect, useRef, useState } from 'react';
 import { useTranslate } from '@/i18n';
 import { REMOTE_LAYERS } from './remote-layers';
 import { REMOTE_TABS } from './remote-tabs';
@@ -32,12 +33,38 @@ export default function BottomTabBar({ activeTab, onChange }: BottomTabBarProps)
   const letters = Math.max(labels.join('').length, 1);
   const fontSize = `clamp(9px, min(3.2vw, (100vw - ${tabs.length * TAB_ROOM_PX}px) / ${(letters * LETTER_EM).toFixed(2)}), 12px)`;
 
+  // A phone set to large text draws the words larger than asked, and the last
+  // tabs would be off the screen with nothing to say so. Then only the open
+  // tab keeps its word; the others keep their picture, and their name for a
+  // screen reader. Looked at again, with every word in, when the bar gets
+  // another width, or another height: the text size can change while it is open.
+  const row = useRef<HTMLDivElement>(null);
+  const [tight, setTight] = useState(false);
+  useEffect(() => {
+    const box = row.current;
+    if (!box || typeof ResizeObserver === 'undefined') return;
+    let measured = '';
+    const look = () => {
+      const size = `${box.clientWidth} ${box.clientHeight}`;
+      if (size === measured) return;
+      measured = size;
+      box.dataset.measuring = '';
+      setTight(box.scrollWidth > box.clientWidth + 1);
+      delete box.dataset.measuring;
+    };
+    const observer = new ResizeObserver(look);
+    observer.observe(box);
+    // The words are wider or narrower once the page's own letters are in.
+    void document.fonts?.ready.then(() => { measured = ''; look(); });
+    return () => observer.disconnect();
+  }, [letters]);
+
   return (
     <nav style={{ zIndex: REMOTE_LAYERS.pageChrome }} className="fixed bottom-0 left-0 right-0 bg-hs-body/85 backdrop-blur-xl border-t border-hs-border-subtle pb-[env(safe-area-inset-bottom)] lg:hidden">
       {/* Should the words still not fit (a very narrow phone, a long
           language), the row scrolls sideways rather than cutting off the
           tabs at either end. */}
-      <div className="overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+      <div ref={row} data-tight={tight || undefined} className="group overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
         <div className="flex w-max min-w-full justify-center">
           {tabs.map((tab, i) => {
             const label = labels[i];
@@ -60,7 +87,7 @@ export default function BottomTabBar({ activeTab, onChange }: BottomTabBarProps)
                     so a tap anywhere on the bar lands on one: no width floor,
                     which would push a long language's row past a 320px
                     phone (eight tabs of 44px need 352px). */}
-                <span className="whitespace-nowrap font-semibold tracking-tight" style={{ fontSize }}>{label}</span>
+                <span className={`whitespace-nowrap font-semibold tracking-tight ${tight && activeTab !== tab.id ? 'hidden group-data-measuring:inline' : ''}`} style={{ fontSize }}>{label}</span>
               </button>
             );
           })}

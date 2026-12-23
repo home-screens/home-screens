@@ -230,7 +230,8 @@ export default function ChoreFormOverlay({
             onChange={(e) => setName(e.target.value)}
             onKeyDown={(e) => e.key === 'Enter' && handleSubmit()}
             style={FIELD}
-            autoFocus
+            // Not over a chore that is there: most come to change something else.
+            autoFocus={!initial}
           />
         </div>
 

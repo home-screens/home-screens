@@ -6,10 +6,15 @@ const STORAGE_KEY: Record<ThemeScope, string> = {
   remote: 'hs-theme-remote',
 };
 
-/** Detect scope from the current URL path. */
+/**
+ * Detect scope from the current address. The password page on the way to the
+ * remote looks like the remote. The script in `app/layout.tsx` that sets the
+ * theme before the first paint decides the same way.
+ */
 export function detectScope(): ThemeScope {
   if (typeof window === 'undefined') return 'editor';
   const p = window.location.pathname;
+  if (p === '/login') return new URLSearchParams(window.location.search).get('from')?.startsWith('/remote') ? 'remote' : 'editor';
   return p.startsWith('/remote') || p.startsWith('/chores') ? 'remote' : 'editor';
 }
 

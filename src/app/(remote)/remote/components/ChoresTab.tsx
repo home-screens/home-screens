@@ -1,7 +1,7 @@
 'use client';
 
 import { localDateFromIso } from '@/lib/iso-date';
-import { useState, useEffect, useCallback, useMemo, useRef } from 'react';
+import { useState, useEffect, useCallback, useMemo, useRef, type ReactNode } from 'react';
 import type { FamilyGroup, FamilyMember } from '@/types/family';
 import { isFamilySnapshot, useFamilyData, type FamilySnapshot } from '@/hooks/useFamilyData';
 import { Check, Hand, ListChecks, Minus, RotateCcw, X } from 'lucide-react';
@@ -91,9 +91,11 @@ interface ChoresTabProps {
    * family), which shows no chores at all. Left out everywhere else.
    */
   onlyMemberId?: string;
+  /** What stands at the right of the heading: the way out of kid view, on a phone in it. */
+  headerAction?: ReactNode;
 }
 
-export default function ChoresTab({ config, choreData, isAdmin = false, family, onlyMemberId }: ChoresTabProps) {
+export default function ChoresTab({ config, choreData, isAdmin = false, family, onlyMemberId, headerAction }: ChoresTabProps) {
   const locale = useFormattingLocale();
   const t = useTranslate('remote');
   const tCore = useTranslate('core');
@@ -502,6 +504,7 @@ export default function ChoresTab({ config, choreData, isAdmin = false, family, 
         title={subView === 'today' && selectedMember
           ? t('choresTab.headerFor', { name: selectedMember.name })
           : t('choresTab.header')}
+        actions={headerAction}
         style={showSwitchHint ? { paddingBottom: 0 } : undefined}
       />
       {showSwitchHint && (

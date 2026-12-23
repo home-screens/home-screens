@@ -17,6 +17,7 @@ export default function StatusBar({ isConnected, onSettingsOpen }: HeaderProps) 
   return (
     <header className="px-5 pt-2">
       <TabHeader
+        namesHome
         title={oneOfSeveral ? (
           // The app's settings start with the list of them.
           <a

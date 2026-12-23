@@ -756,7 +756,7 @@
       "heading": "Daten",
       "backup": {
         "label": "Alles sichern",
-        "savedLabel": "Backup gespeichert",
+        "savedLabel": "Backup fertig",
         "busyLabel": "Lädt herunter…",
         "description": "Lade Aufgaben, Mahlzeiten, Belohnungen und Bilder deiner Familie herunter"
       },
@@ -835,8 +835,9 @@
         "failed": "Das Abmelden hat nicht geklappt. Versuch es noch einmal."
       },
       "app": {
-        "description": "Home Screens wechseln oder hinzufügen, Mitteilungen und Abmelden."
+        "description": "Home Screens wechseln, abmelden und alles, was nur dieses Handy betrifft."
       },
+      "grownUps": "Für Erwachsene",
       "kidViewOn": {
         "label": "Dieses Handy einem Kind geben",
         "description": "Die Kinderansicht zeigt nur Aufgaben und Belohnungen, bis du das Passwort eingibst."

@@ -16,9 +16,9 @@ function makeLocalStorage() {
 
 let dataTheme: string | null = null;
 
-function stubWindow(pathname = '/editor') {
+function stubWindow(pathname = '/editor', search = '') {
   const mm = vi.fn().mockReturnValue({ matches: false });
-  vi.stubGlobal('window', { matchMedia: mm, location: { pathname } });
+  vi.stubGlobal('window', { matchMedia: mm, location: { pathname, search } });
   vi.stubGlobal('matchMedia', mm);
   return mm;
 }
@@ -43,6 +43,15 @@ afterEach(() => {
 /* -------------------------------------------------------------------------- */
 
 describe('detectScope', () => {
+  it('takes the password page for the remote only on the way there', () => {
+    stubWindow('/login', '?from=%2Fremote%3Fsettings%3D1&needs=password');
+    expect(detectScope()).toBe('remote');
+    stubWindow('/login', '?from=%2Feditor');
+    expect(detectScope()).toBe('editor');
+    stubWindow('/login');
+    expect(detectScope()).toBe('editor');
+  });
+
   it('returns "editor" for /editor paths', () => {
     stubWindow('/editor/settings');
     expect(detectScope()).toBe('editor');

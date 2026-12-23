@@ -756,7 +756,7 @@
       "heading": "Data",
       "backup": {
         "label": "Back up everything",
-        "savedLabel": "Backup saved",
+        "savedLabel": "Backup ready",
         "busyLabel": "Downloading…",
         "description": "Download your family's chores, meals, rewards and pictures"
       },
@@ -835,8 +835,9 @@
         "failed": "That didn't sign you out. Try again."
       },
       "app": {
-        "description": "Switch or add a Home Screens, notifications, and signing out."
+        "description": "Switch Home Screens, sign out, and what is just for this phone."
       },
+      "grownUps": "Grown-ups",
       "kidViewOn": {
         "label": "Hand this phone to a child",
         "description": "Kid view shows only chores and rewards until you type the password."

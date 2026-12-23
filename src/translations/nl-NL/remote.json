@@ -756,7 +756,7 @@
       "heading": "Gegevens",
       "backup": {
         "label": "Alles back-uppen",
-        "savedLabel": "Back-up opgeslagen",
+        "savedLabel": "Back-up klaar",
         "busyLabel": "Downloaden…",
         "description": "Download de klusjes, maaltijden, beloningen en foto's van je gezin"
       },
@@ -835,8 +835,9 @@
         "failed": "Afmelden is niet gelukt. Probeer het opnieuw."
       },
       "app": {
-        "description": "Wissel van Home Screens of voeg er een toe, meldingen en afmelden."
+        "description": "Wissel van Home Screens, meld je af en wat alleen voor deze telefoon geldt."
       },
+      "grownUps": "Voor volwassenen",
       "kidViewOn": {
         "label": "Deze telefoon aan een kind geven",
         "description": "De kinderweergave laat alleen klusjes en beloningen zien tot je het wachtwoord typt."

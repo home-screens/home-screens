@@ -165,6 +165,20 @@ test('a new list is made from the chips row and becomes the selected one', async
   await expect.poll(async () => (await getLists(request)).map((l) => l.name)).toContain('Cabin trip');
 });
 
+test('a new item on a long list is scrolled into sight, and the next tab opens at its top', async ({ page }) => {
+  await openLists(page);
+  const input = page.getByTestId('todo-add-input');
+  for (let n = 1; n <= 14; n += 1) {
+    await input.fill(`Thing ${n}`);
+    await input.press('Enter');
+    await expect(item(page, `Thing ${n}`).first()).toBeInViewport();
+  }
+  expect(await page.evaluate(() => window.scrollY)).toBeGreaterThan(0);
+  await page.getByRole('button', { name: 'Timers', exact: true }).click();
+  await expect(page.getByRole('heading', { name: 'Timers', exact: true })).toBeInViewport();
+  expect(await page.evaluate(() => window.scrollY)).toBe(0);
+});
+
 test('the list sheet renames, sets a daily repeat, tidies up, and deletes', async ({ page, request }) => {
   await openLists(page);
   await page.getByRole('button', { name: 'List settings' }).click();

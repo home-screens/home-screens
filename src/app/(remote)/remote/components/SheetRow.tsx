@@ -3,7 +3,7 @@
 import type { ReactNode } from 'react';
 import { ChevronRight } from 'lucide-react';
 
-/** One row of the settings sheet: an icon, what it is and what it does. A button, or a link when it leads somewhere (`href`). */
+/** One row of the settings sheet: an icon, what it is and what it does. A button, or a link when it leads somewhere (`href`); `onClick` then runs as well. */
 export default function SheetRow({ label, description, onClick, href, iconBg, iconColor, icon, testId }: {
   label: string;
   description: string;
@@ -28,6 +28,6 @@ export default function SheetRow({ label, description, onClick, href, iconBg, ic
     </>
   );
   return href
-    ? <a href={href} data-testid={testId} className={`${className} no-underline`}>{content}</a>
+    ? <a href={href} onClick={onClick} data-testid={testId} className={`${className} no-underline`}>{content}</a>
     : <button onClick={onClick} data-testid={testId} className={className}>{content}</button>;
 }

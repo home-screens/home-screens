@@ -6,6 +6,7 @@ import { readChoreSnapshot } from '@/lib/chore-data';
 import { familyResponse, readFamilyData } from '@/lib/family-data';
 import { resolveChoreModuleConfig } from '@/lib/chore-module-config';
 import ChoresTab from '../remote/components/ChoresTab';
+import GrownUpsButton from '../remote/components/GrownUpsButton';
 import KidViewRow from '../remote/components/KidViewRow';
 import ChoresEmptyState from './ChoresEmptyState';
 import CustomIconSeed from '@/components/custom-icons/CustomIconSeed';
@@ -52,7 +53,7 @@ export default async function ChoresPage() {
   // nothing sits under a rounded corner or the home indicator.
   return (
     <div
-      className="min-h-screen bg-hs-body"
+      className="box-border min-h-dvh bg-hs-body"
       style={{
         paddingLeft: 'max(16px, env(safe-area-inset-left))',
         paddingRight: 'max(16px, env(safe-area-inset-right))',
@@ -63,7 +64,7 @@ export default async function ChoresPage() {
       <div className="mx-auto max-w-3xl">
         <CustomIconSeed icons={customIcons} />
         <StorageProblemBanner forKids />
-        <ChoresTab config={choreConfig} choreData={choreData} family={family} onlyMemberId={onlyMemberId} />
+        <ChoresTab config={choreConfig} choreData={choreData} family={family} onlyMemberId={onlyMemberId} headerAction={inApp && inKidView ? <GrownUpsButton /> : undefined} />
         {inApp && <div className="mt-8 border-t border-hs-border pt-2"><KidViewRow inKidView={inKidView} /></div>}
         <RemoteToast />
       </div>

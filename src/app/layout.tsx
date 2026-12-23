@@ -175,7 +175,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
             __html: `(function(){
       try {
         var p = location.pathname;
-        var key = (p.indexOf('/remote') === 0 || p.indexOf('/chores') === 0) ? 'hs-theme-remote' : 'hs-theme';
+        var key = (p.indexOf('/remote') === 0 || p.indexOf('/chores') === 0 || (p === '/login' && /[?&]from=(%2F|\\/)remote/i.test(location.search))) ? 'hs-theme-remote' : 'hs-theme';
         var stored = localStorage.getItem(key);
         var resolved;
         if (stored === 'light' || stored === 'dark') {

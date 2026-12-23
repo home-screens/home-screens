@@ -93,6 +93,20 @@ test('family tabs stay on the bar without their modules and explain the gap', as
   await expect(page.getByText('No photo slideshow yet')).toBeVisible();
 });
 
+test('with letters too large for the bar only the open tab keeps its word, and every tab stays in reach', async ({ page }) => {
+  await page.goto('/remote');
+  const tab = (name: string) => page.getByRole('navigation').getByRole('button', { name, exact: true });
+  await page.setViewportSize({ width: 360, height: 640 });
+  await expect(tab('Photos').getByText('Photos')).toBeVisible();
+  // As an Android phone does, also while the page is open: larger than the page asked for.
+  await page.addStyleTag({ content: 'nav button span { font-size: 24px !important; }' });
+  await expect(tab('Photos').getByText('Photos')).toBeHidden();
+  await expect(tab('Photos')).toBeInViewport({ ratio: 1 });
+  await tab('Photos').click();
+  await expect(tab('Photos').getByText('Photos')).toBeVisible();
+  await expect(tab('Control').getByText('Control')).toBeHidden();
+});
+
 test('chores tab shows the real chart once a chore-chart module exists', async ({ page, request }) => {
   await putConfig(request, baseConfig({
     screens: [makeScreen('s1', 'S1', [choreChartModule()])],

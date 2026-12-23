@@ -189,6 +189,10 @@ test('a phone with several Home Screens sees which one this is, and the way to t
   await expect(others).toHaveAccessibleName(/\. Switch to another Home Screens$/);
   await expect(page.getByRole('heading', { name: 'Remote' })).toHaveCount(0);
   await shot(page, 'one-of-several');
+  // The other tabs say it over their own title, so the milk goes on the right list.
+  const name = await others.innerText();
+  await page.getByRole('button', { name: 'Lists', exact: true }).click();
+  await expect(page.getByRole('heading', { name: 'Lists', exact: true }).locator('..')).toContainText(name);
   await page.context().close();
 });
 
@@ -217,6 +221,9 @@ test('the password typed on the phone\'s pages opens the rest for an hour, and e
   await expect(page.getByRole('dialog', { name: 'Settings' })).toBeVisible();
   expect(new URL(page.url()).search).toBe('');
   await expect(page.getByTestId('remote-with-password')).toHaveCount(0);
+  // On what the password opened, with the title and the way out still there.
+  await expect(page.getByRole('button', { name: /^Back up everything/ })).toBeInViewport();
+  await expect(page.getByRole('button', { name: 'Close settings' })).toBeInViewport();
   await expect(page.getByRole('dialog').getByRole('button', { name: /^(Restart|Reboot|Back ?up|Restore|Grown-up code)/ })).toHaveCount(5);
 
   expect((await setView(key, { kind: 'kid', everybody: true })).status()).toBe(200);
@@ -247,6 +254,9 @@ test('a child\'s phone gets the kids\' page for that child, and nothing else', a
   // Straight to the password. The app has no signing out in kid view, so nothing here promises it.
   await expect(page.getByTestId('phone-kid-view')).toHaveAttribute('href', 'homescreens://kid-view');
   await expect(page.getByTestId('phone-kid-view')).toContainText('Turn off kid view');
+  // And at the top, where a grown-up looks first.
+  await expect(page.getByTestId('phone-grown-ups')).toHaveAttribute('href', 'homescreens://kid-view');
+  await expect(page.getByTestId('phone-grown-ups')).toBeInViewport();
   await shot(page, 'kid-one-child');
   const ticked = page.waitForResponse((res) => res.request().method() === 'POST' && res.url().endsWith('/api/chores'));
   await page.getByRole('button', { name: /Dishes/ }).first().click();

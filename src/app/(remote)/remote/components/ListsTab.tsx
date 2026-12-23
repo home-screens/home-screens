@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   DndContext,
   KeyboardSensor,
@@ -29,6 +29,7 @@ import ListsNewListSheet from './ListsNewListSheet';
 import AddBar, { ADD_BAR_HEIGHT } from './AddBar';
 import { HIT_TARGET, SHEET_FIELD, chipCountStyle, selectedPillStyle } from './remote-styles';
 import PrimaryButton from './PrimaryButton';
+import { aboveTabBar } from './remote-tab-layout';
 import { showToast } from '../remote-toast';
 import { useHouseholdToday } from '../household-clock';
 import AtHomePill from './AtHomePill';
@@ -129,6 +130,16 @@ export default function ListsTab({ selectedListId, onSelectList, listsOnWall }: 
     },
     [api, selectedList, openItems],
   );
+
+  // What was just typed goes to the end of the list, which is out of sight on
+  // a long one: show it arriving.
+  const endOfOpen = useRef<HTMLDivElement>(null);
+  const justAdded = useRef<string | null>(null);
+  useEffect(() => {
+    if (justAdded.current === null || openItems[openItems.length - 1]?.text !== justAdded.current) return;
+    justAdded.current = null;
+    endOfOpen.current?.scrollIntoView({ block: 'nearest' });
+  }, [openItems]);
 
   const editingItem = editingItemId ? selectedList?.items.find((it) => it.id === editingItemId) ?? null : null;
 
@@ -300,6 +311,7 @@ export default function ListsTab({ selectedListId, onSelectList, listsOnWall }: 
                     />
                   ))}
                 </SortableContext>
+                <div ref={endOfOpen} style={{ scrollMarginBottom: aboveTabBar(ADD_BAR_HEIGHT + 8) }} />
 
                 {doneItems.length > 0 && (
                   <>
@@ -355,7 +367,10 @@ export default function ListsTab({ selectedListId, onSelectList, listsOnWall }: 
                 placeholder={t('lists.addBar.placeholder', { list: selectedList.name })}
                 buttonLabel={t('lists.addBar.submit')}
                 maxLength={TODO_LIMITS.maxItemTextLength}
-                onAdd={(text) => api.addItem(selectedList.id, text)}
+                onAdd={(text) => {
+                  justAdded.current = text;
+                  return api.addItem(selectedList.id, text);
+                }}
                 inputTestId="todo-add-input"
               />
             </>

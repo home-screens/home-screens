@@ -17,7 +17,7 @@ The words every dictionary uses for the same thing, for anyone writing English k
 - **Remove**: taken off something, and the thing itself still exists (a person taken off a chore, an event taken off a calendar, "Remove done items" from a list).
 - **Clear**: empty a slot, the slot stays ("Clear week", "Clear alerts").
 - **Save**: keep changes to something that exists. A form that makes something new says what it makes ("Add chore", "Add meal", "Add reward", "Add to calendar"); its title says "New x", and editing says "Edit x" with a plain "Save".
-- **Back up** (verb) and **backup** (noun): "Back up now", "Back up everything", but "Backup saved", "Restore a backup".
+- **Back up** (verb) and **backup** (noun): "Back up now", "Back up everything", but "Backup ready" (a phone may still ask where to put it), "Restore a backup".
 - **Copied**: the one word after something is copied.
 - **Sentence case**: only the first word and names take a capital ("Show week numbers", "Accent color"). Names keep theirs: module type names, template names, products (Google Calendar, iCloud, Mealie, Todoist, Home Assistant, OneDrive, Immich, Unsplash), days, months, and a Settings page named in a sentence ("Open Family", "from Settings").
 - **…**: one ellipsis character for something still happening ("Saving…") or a choice that opens more ("Custom…"), never three dots. A button that is busy says what it is doing ("Saving…"), never a bare "…".

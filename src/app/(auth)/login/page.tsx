@@ -3,6 +3,7 @@
 import { Suspense, useState, useEffect, useRef } from 'react';
 import { useSearchParams } from 'next/navigation';
 import Link from 'next/link';
+import { ChevronRight } from 'lucide-react';
 import { useTranslate } from '@/i18n';
 import HomeScreensLogo from '@/components/brand/HomeScreensLogo';
 import {
@@ -289,7 +290,10 @@ function LoginForm() {
           <button
             type="submit"
             disabled={!password.trim() || loading}
-            className="w-full rounded-lg bg-hs-accent hover:bg-hs-accent-hover text-white font-medium py-3 text-sm transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+            // Amber on the way to the remote, whose buttons all are.
+            className={`w-full rounded-lg font-medium py-3 text-sm transition-colors disabled:opacity-50 disabled:cursor-not-allowed ${
+              fromRemote ? 'bg-[#f59e0b] hover:bg-amber-400 text-hs-on-warning' : 'bg-hs-accent hover:bg-hs-accent-hover text-white'
+            }`}
           >
             {loading ? t('login.signingIn') : t('login.unlock')}
           </button>
@@ -298,8 +302,10 @@ function LoginForm() {
         {/* Recovery lives here rather than only on the Security page, which is
             behind the very password this explains how to clear. */}
         {!ipRestricted && !authUnreadable && (
-          <details className="mt-6">
-            <summary className="text-xs text-hs-text-secondary hover:text-hs-text-muted transition-colors cursor-pointer text-center">
+          <details className="group mt-4">
+            <summary className="flex min-h-11 items-center justify-center gap-1 list-none [&::-webkit-details-marker]:hidden text-sm text-hs-text-secondary hover:text-hs-text-muted transition-colors cursor-pointer">
+              {/* Drawn here: an iPhone shows the browser's own mark as an emoji. */}
+              <ChevronRight size={16} aria-hidden="true" className="shrink-0 transition-transform group-open:rotate-90" />
               {t('login.forgotPassword.link')}
             </summary>
             <div className="mt-3 rounded-lg bg-hs-card border border-hs-border-strong px-4 py-3 space-y-2">

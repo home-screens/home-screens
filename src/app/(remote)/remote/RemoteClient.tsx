@@ -1,7 +1,7 @@
 'use client';
 
 import type { ListsOnTheWall } from '@/lib/todo-wall';
-import { useState, useEffect, useCallback, useMemo, useRef } from 'react';
+import { useState, useEffect, useLayoutEffect, useCallback, useMemo, useRef } from 'react';
 import { editorFetch } from '@/lib/editor-fetch';
 import type { DisplayStatus } from '@/lib/display-commands';
 import type { ChoreSnapshot } from '@/lib/chore-client';
@@ -184,6 +184,8 @@ export default function RemoteClient({ initialData }: { initialData: RemoteIniti
   }, []);
   useTabInAddress(activeTab);
   const [settingsOpen, setSettingsOpen] = useState(false);
+  /** Settings was opened by typing the password for the rest of it. */
+  const [passwordTyped, setPasswordTyped] = useState(false);
   const [alertOpen, setAlertOpen] = useState(false);
   const hasChores = initialData.choreConfig !== null;
   const hasNotes = initialData.hasNotes;
@@ -193,6 +195,12 @@ export default function RemoteClient({ initialData }: { initialData: RemoteIniti
   const [notesPage, setNotesPage] = useState<NotesPage>(hasNotes || !hasDayNoteCalendar ? 'board' : 'calendar');
   const hasMeals = initialData.hasMeals;
   const hasPhotos = initialData.hasPhotos;
+
+  // A tab opens at its top, not as far down as the last one was read. Before
+  // the tab's own effects, so one that opens further down (Meals, on today) still does.
+  useLayoutEffect(() => {
+    window.scrollTo(0, 0);
+  }, [activeTab]);
 
   // Close sheets when switching tabs
   useEffect(() => {
@@ -209,6 +217,7 @@ export default function RemoteClient({ initialData }: { initialData: RemoteIniti
     url.searchParams.delete('settings');
     window.history.replaceState(window.history.state, '', url);
     setSettingsOpen(true);
+    setPasswordTyped(true);
   }, []);
 
   // One live entry per display the remote knows about (see DisplayLiveEntry).
@@ -520,7 +529,8 @@ export default function RemoteClient({ initialData }: { initialData: RemoteIniti
               />
               <SettingsSheet
                 open={settingsOpen}
-                onClose={() => setSettingsOpen(false)}
+                startAtUnlocked={passwordTyped}
+                onClose={() => { setSettingsOpen(false); setPasswordTyped(false); }}
                 onBackup={backup.handleBackup}
                 backupBusy={backup.busy}
                 backupIconsLeftOut={backup.iconsLeftOut}

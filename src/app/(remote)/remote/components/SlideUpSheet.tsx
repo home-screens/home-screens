@@ -45,14 +45,29 @@ export default function SlideUpSheet({
       titleRowStyle={{ padding: '6px 20px 12px', marginBottom: 0 }}
       panelStyle={{
         maxHeight,
-        overflowY: 'auto',
+        display: 'flex',
+        flexDirection: 'column',
         background: 'var(--hs-bg-panel)',
         borderRadius: '20px 20px 0 0',
         // Slid off the bottom while closed, where a shadow would still show.
         boxShadow: 'none',
       }}
     >
-      {children}
+      {/* Only this part scrolls, so the title and the way out stay put. */}
+      <div
+        data-testid="sheet-body"
+        style={{
+          flex: '0 1 auto',
+          minHeight: 0,
+          overflowY: 'auto',
+          overscrollBehavior: 'contain',
+          // Rows run to the very edge while they scroll; the last one stops above the home bar.
+          marginBottom: 'calc(-1 * env(safe-area-inset-bottom, 0px))',
+          paddingBottom: 'env(safe-area-inset-bottom, 0px)',
+        }}
+      >
+        {children}
+      </div>
     </SheetFrame>
   );
 }

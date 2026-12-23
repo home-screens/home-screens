@@ -291,9 +291,10 @@ export default function TimersTab() {
             min={0}
             max={240}
             value={customMinutes}
+            placeholder="0"
             onChange={(e) => setCustomMinutes(e.target.value)}
             aria-label={t('timers.stepMinutes')}
-            className="w-20 min-h-[44px] px-2 text-center rounded-xl bg-hs-hover text-hs-text-primary text-[14px] outline-none focus:ring-2 focus:ring-hs-accent"
+            className="w-20 min-h-[44px] px-2 text-center rounded-xl bg-hs-hover text-hs-text-primary placeholder:text-hs-text-faint text-[14px] outline-none focus:ring-2 focus:ring-hs-accent"
           />
           <span className="text-[12px] font-semibold text-hs-text-faint">{t('timers.minUnit')}</span>
           <input
@@ -302,9 +303,10 @@ export default function TimersTab() {
             min={0}
             max={59}
             value={customSeconds}
+            placeholder="0"
             onChange={(e) => setCustomSeconds(e.target.value)}
             aria-label={t('timers.stepSeconds')}
-            className="w-20 min-h-[44px] px-2 text-center rounded-xl bg-hs-hover text-hs-text-primary text-[14px] outline-none focus:ring-2 focus:ring-hs-accent"
+            className="w-20 min-h-[44px] px-2 text-center rounded-xl bg-hs-hover text-hs-text-primary placeholder:text-hs-text-faint text-[14px] outline-none focus:ring-2 focus:ring-hs-accent"
           />
           <span className="text-[12px] font-semibold text-hs-text-faint">{t('timers.secUnit')}</span>
           <PrimaryButton
@@ -322,7 +324,7 @@ export default function TimersTab() {
             {t('timers.quickTooShort', { seconds: 5 })}
           </p>
         )}
-        <div className="mt-3 flex items-center justify-between gap-2">
+        <div className="mt-3 flex items-end justify-between gap-2">
           <div className="flex gap-1.5 flex-wrap">
             {(Object.keys(TIMER_VIEW_LABEL_KEYS) as TimerView[]).map((view) => (
               <button

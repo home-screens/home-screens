@@ -756,7 +756,7 @@
       "heading": "Dati",
       "backup": {
         "label": "Esegui il backup di tutto",
-        "savedLabel": "Backup salvato",
+        "savedLabel": "Backup pronto",
         "busyLabel": "Download…",
         "description": "Scarica faccende, pasti, premi e immagini della tua famiglia"
       },
@@ -835,8 +835,9 @@
         "failed": "Uscita non riuscita. Riprova."
       },
       "app": {
-        "description": "Cambia o aggiungi un Home Screens, notifiche e uscita."
+        "description": "Cambia Home Screens, esci e ciò che riguarda solo questo telefono."
       },
+      "grownUps": "Per i grandi",
       "kidViewOn": {
         "label": "Dai questo telefono a un bambino",
         "description": "La vista bambini mostra solo faccende e premi finché non scrivi la password."

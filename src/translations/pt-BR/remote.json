@@ -756,7 +756,7 @@
       "heading": "Dados",
       "backup": {
         "label": "Fazer backup de tudo",
-        "savedLabel": "Backup salvo",
+        "savedLabel": "Backup pronto",
         "busyLabel": "Baixando…",
         "description": "Baixar as tarefas, refeições, recompensas e fotos da família"
       },
@@ -835,8 +835,9 @@
         "failed": "Não foi possível sair. Tente de novo."
       },
       "app": {
-        "description": "Trocar ou adicionar um Home Screens, notificações e como sair."
+        "description": "Trocar de Home Screens, sair e o que é só deste celular."
       },
+      "grownUps": "Para adultos",
       "kidViewOn": {
         "label": "Entregar este celular a uma criança",
         "description": "O modo criança mostra só tarefas e recompensas até você digitar a senha."

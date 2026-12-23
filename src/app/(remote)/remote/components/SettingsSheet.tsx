@@ -58,6 +58,11 @@ interface SettingsSheetProps {
    * that follows is expected, not a lost connection.
    */
   onPowerAction: (action: PowerAction) => void;
+  /**
+   * Opened by typing the password for "More settings": it opens on the rows
+   * that unlocked, which are otherwise below the fold.
+   */
+  startAtUnlocked?: boolean;
 }
 
 /**
@@ -91,7 +96,7 @@ function UsageBar({ used, total, label, color }: { used: number; total: number; 
   );
 }
 
-export default function SettingsSheet({ open, onClose, onBackup, backupBusy, backupIconsLeftOut = false, backupPicturesLeftOut = false, backupPluginsLeftOut = [], onPowerAction }: SettingsSheetProps) {
+export default function SettingsSheet({ open, onClose, onBackup, backupBusy, backupIconsLeftOut = false, backupPicturesLeftOut = false, backupPluginsLeftOut = [], onPowerAction, startAtUnlocked = false }: SettingsSheetProps) {
   const t = useTranslate('remote');
   const tCore = useTranslate('core');
   const locale = useFormattingLocale();
@@ -354,6 +359,12 @@ export default function SettingsSheet({ open, onClose, onBackup, backupBusy, bac
     onPowerAction(action);
   };
 
+  // Again once the grown-up code's row is in above, which pushes the rest down.
+  const unlockedRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (open && startAtUnlocked && !byKey) unlockedRef.current?.scrollIntoView({ block: 'start' });
+  }, [open, startAtUnlocked, byKey, codeSet]);
+
   return (
     <>
       <SlideUpSheet
@@ -365,9 +376,9 @@ export default function SettingsSheet({ open, onClose, onBackup, backupBusy, bac
         covered={familyOpen || iconsOpen || shareOpen}
       >
         {/* First, because handing the phone to a child is done in a hurry. */}
-        {inApp && <div className="px-5 pb-3"><KidViewRow /><AppSettingsRow /></div>}
-        <div className="px-5 pb-5">
-          {lockedMinutes > 0 && (
+        {inApp && <div className="px-5 pb-3"><KidViewRow onOpen={onClose} /><AppSettingsRow onOpen={onClose} /></div>}
+        {lockedMinutes > 0 && (
+          <div className="px-5">
             <div
               data-testid="grown-up-lock-card"
               style={{
@@ -387,33 +398,8 @@ export default function SettingsSheet({ open, onClose, onBackup, backupBusy, bac
                 {tCore('grownUp.letThemTry')}
               </PrimaryButton>
             </div>
-          )}
-          <h3 className="text-xs font-semibold text-hs-text-faint uppercase tracking-wider mb-2">{t('settingsSheet.system.heading')}</h3>
-
-          {loading ? (
-            <p className="text-sm text-hs-text-faint text-center py-4">{tCore('loading')}</p>
-          ) : error ? (
-            <p className="text-sm text-hs-danger text-center py-4">{error}</p>
-          ) : stats ? (
-            <div className="space-y-0">
-              {/* An install that does not own its computer's name (a container)
-                  sees only a name of its own, like a random container id,
-                  which is not what the home network calls the computer. */}
-              {stats.capabilities?.systemSettings !== false && (
-                <div className="flex justify-between text-[13px] py-1.5">
-                  <span className="text-hs-text-muted">{t('settingsSheet.system.hostLabel')}</span>
-                  <span className="text-hs-text-primary font-medium">{stats.os.hostname}</span>
-                </div>
-              )}
-              <div className="flex justify-between text-[13px] py-1.5 mb-2">
-                <span className="text-hs-text-muted">{t('settingsSheet.system.uptimeLabel')}</span>
-                <span className="text-hs-text-primary font-medium">{formatUptime(stats.os.uptime)}</span>
-              </div>
-              <UsageBar used={stats.memory.used} total={stats.memory.total} label={t('settingsSheet.system.memoryLabel')} color="var(--hs-accent)" />
-              <UsageBar used={stats.disk.used} total={stats.disk.total} label={t('settingsSheet.system.diskLabel')} color="var(--hs-success)" />
-            </div>
-          ) : null}
-        </div>
+          </div>
+        )}
 
         <div className="px-5 pb-5">
           <h3 className="text-xs font-semibold text-hs-text-faint uppercase tracking-wider mb-2">{t('settingsSheet.theme.heading')}</h3>
@@ -470,6 +456,7 @@ export default function SettingsSheet({ open, onClose, onBackup, backupBusy, bac
             icon={<ImagePlus size={18} />}
           />
           {!byKey && <>
+          <div ref={unlockedRef} />
           {/* Above the Backup row it changes: read top to bottom, the row
               downloaded before anyone reached a switch placed under it. The
               whole row toggles, not just the knob. */}
@@ -683,6 +670,35 @@ export default function SettingsSheet({ open, onClose, onBackup, backupBusy, bac
             />
           </div>
         )}
+
+        {/* Last: about the computer, which few come here for. */}
+        <div className="px-5 pb-6">
+          <h3 className="text-xs font-semibold text-hs-text-faint uppercase tracking-wider mb-2">{t('settingsSheet.system.heading')}</h3>
+
+          {loading ? (
+            <p className="text-sm text-hs-text-faint text-center py-4">{tCore('loading')}</p>
+          ) : error ? (
+            <p className="text-sm text-hs-danger text-center py-4">{error}</p>
+          ) : stats ? (
+            <div className="space-y-0">
+              {/* An install that does not own its computer's name (a container)
+                  sees only a name of its own, like a random container id,
+                  which is not what the home network calls the computer. */}
+              {stats.capabilities?.systemSettings !== false && (
+                <div className="flex justify-between text-[13px] py-1.5">
+                  <span className="text-hs-text-muted">{t('settingsSheet.system.hostLabel')}</span>
+                  <span className="text-hs-text-primary font-medium">{stats.os.hostname}</span>
+                </div>
+              )}
+              <div className="flex justify-between text-[13px] py-1.5 mb-2">
+                <span className="text-hs-text-muted">{t('settingsSheet.system.uptimeLabel')}</span>
+                <span className="text-hs-text-primary font-medium">{formatUptime(stats.os.uptime)}</span>
+              </div>
+              <UsageBar used={stats.memory.used} total={stats.memory.total} label={t('settingsSheet.system.memoryLabel')} color="var(--hs-accent)" />
+              <UsageBar used={stats.disk.used} total={stats.disk.total} label={t('settingsSheet.system.diskLabel')} color="var(--hs-success)" />
+            </div>
+          ) : null}
+        </div>
       </SlideUpSheet>
 
       {open && familyOpen && <FamilySettingsView onBack={() => setFamilyOpen(false)} />}

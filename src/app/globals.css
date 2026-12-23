@@ -26,7 +26,7 @@
   --hs-text-body:      #e5e5e5;
   --hs-text-secondary: #d4d4d4;
   --hs-text-muted:     #a3a3a3;
-  --hs-text-faint:     #737373;
+  --hs-text-faint:     #8f8f8f;
 
   --hs-accent:         #3b82f6;
   --hs-accent-hover:   #60a5fa;
@@ -112,8 +112,8 @@
   --hs-text-primary:   #0f172a;
   --hs-text-body:      #1f2937;
   --hs-text-secondary: #475569;
-  --hs-text-muted:     #64748b;
-  --hs-text-faint:     #94a3b8;
+  --hs-text-muted:     #56657a;
+  --hs-text-faint:     #64748b;
 
   --hs-accent:         #2563eb;
   --hs-accent-hover:   #1d4ed8;
@@ -411,10 +411,14 @@ body {
    ============================================================================ */
 
 @layer base {
-  @supports (scrollbar-color: auto) {
-    * {
-      scrollbar-width: thin;
-      scrollbar-color: var(--hs-border-strong) transparent;
+  /* With a mouse only: a phone draws its own over the page while a finger
+     scrolls, and a styled one would stand there always and take up room. */
+  @media (hover: hover) and (pointer: fine) {
+    @supports (scrollbar-color: auto) {
+      * {
+        scrollbar-width: thin;
+        scrollbar-color: var(--hs-border-strong) transparent;
+      }
     }
   }
 
