@@ -834,8 +834,12 @@
         "failed": "Afmelden is niet gelukt. Probeer het opnieuw."
       },
       "app": {
-        "label": "Instellingen van deze telefoon",
-        "description": "Welke Home Screens, kinderweergave en afmelden."
+        "label": "Kinderweergave en deze telefoon",
+        "description": "Geef de telefoon aan een kind, zie welke Home Screens hij gebruikt of meld je af."
+      },
+      "kidViewOff": {
+        "label": "Kinderweergave uitzetten",
+        "description": "Voor volwassenen. Het wachtwoord is nodig."
       }
     },
     "withPassword": {

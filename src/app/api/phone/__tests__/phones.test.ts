@@ -150,6 +150,13 @@ describe('signing a phone in', () => {
     await isRefused(await keys.POST(ask('/api/phone/keys', { method: 'POST', body: { name: 'Phone', platform: 'ios' } })), 'phone.noPassword', 409);
   });
 
+  it('takes an Android phone too, and still knows it as one after a restart', async () => {
+    const res = await keys.POST(ask('/api/phone/keys', { method: 'POST', cookie: await signIn(), body: { name: 'Dana\'s phone', platform: 'android' } }));
+    expect(res.status).toBe(200);
+    expect((await getMe((await res.json() as Made).key)).status).toBe(200);
+    expect((await saved()).phones).toMatchObject([{ name: 'Dana\'s phone', platform: 'android' }]);
+  });
+
   it('refuses a phone with no name, a long one, or of another kind', async () => {
     const cookie = await signIn();
     const add = (body: unknown) => keys.POST(ask('/api/phone/keys', { method: 'POST', cookie, body }));

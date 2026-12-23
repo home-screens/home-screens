@@ -9,7 +9,7 @@ import { readSession, sessionCookieIn, type Session, type SessionPayload } from 
 import { safeEqual, signPayload } from './signed-payload';
 import { findWall, touchWall, type WallEntry } from './display-walls';
 import { createPhone, phoneWithKey, removeAllPhones, removePhone, type NewPhone } from './phone-keys';
-import { signInMark, type PhoneEntry } from './phone-keys-file';
+import { signInMark, type PhoneEntry, type PhonePlatform } from './phone-keys-file';
 import { isPhoneApp } from './phone-app';
 import { kidMayActFor, limitedAnswer, sessionMay, type SessionKind } from './phone-session-policy';
 import { noteRefusedKey } from './display-key-refusals';
@@ -392,7 +392,7 @@ export async function phoneFromKey(authorization: string | null | undefined): Pr
  * get a key that is good for the new one, so it is asked again here, between
  * two looks at which sign-in is in force.
  */
-export async function issuePhoneKey(request: Request, name: string, platform: 'ios'): Promise<NewPhone> {
+export async function issuePhoneKey(request: Request, name: string, platform: PhonePlatform): Promise<NewPhone> {
   const mark = await currentSignInMark();
   if (mark === null) {
     throw new RefusalError(409, 'phone.noPassword', 'Home Screens needs a password before a phone can sign in. Set one in Settings > Security.');

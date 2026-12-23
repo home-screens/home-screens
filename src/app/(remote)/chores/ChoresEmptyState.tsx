@@ -10,7 +10,7 @@ import AppSettingsRow from '../remote/components/AppSettingsRow';
  * and offers no way into the grown-ups' pages. Inside the app it leads to the
  * app's own settings, or a phone in kid view could not be switched back.
  */
-export default function ChoresEmptyState({ inApp }: { inApp: boolean }) {
+export default function ChoresEmptyState({ inApp, inKidView }: { inApp: boolean; inKidView: boolean }) {
   const t = useTranslate('remote');
   return (
     <div
@@ -19,7 +19,7 @@ export default function ChoresEmptyState({ inApp }: { inApp: boolean }) {
     >
       <ListChecks size={44} className="mb-4 text-hs-border-strong" aria-hidden="true" />
       <p className="max-w-xs text-base text-hs-text-body">{t('choresKidView.notConfigured')}</p>
-      {inApp && <div className="mt-8 w-full max-w-xs"><AppSettingsRow forKids /></div>}
+      {inApp && <div className="mt-8 w-full max-w-xs"><AppSettingsRow inKidView={inKidView} /></div>}
     </div>
   );
 }

@@ -834,8 +834,12 @@
         "failed": "Det gick inte att logga ut. Försök igen."
       },
       "app": {
-        "label": "Inställningar för den här mobilen",
-        "description": "Vilken Home Screens, barnvy och att logga ut."
+        "label": "Barnvy och den här mobilen",
+        "description": "Lämna mobilen till ett barn, se vilken Home Screens den använder eller logga ut."
+      },
+      "kidViewOff": {
+        "label": "Stäng av barnvyn",
+        "description": "För vuxna. Det krävs lösenord."
       }
     },
     "withPassword": {

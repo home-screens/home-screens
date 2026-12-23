@@ -28,6 +28,7 @@ import {
   phonesUnreadable,
   type PhoneEntry,
   type PhoneKeysFile,
+  type PhonePlatform,
 } from './phone-keys-file';
 import { limitedAnswer, sameView, type PhoneView } from './phone-session-policy';
 import { RefusalError } from './refusal';
@@ -85,7 +86,7 @@ export interface NewPhone {
 }
 
 /** Sign a phone in under `mark`. Phones left from any other sign-in are dropped on the way. */
-export async function createPhone(input: { name: string; platform: 'ios'; mark: string }): Promise<NewPhone> {
+export async function createPhone(input: { name: string; platform: PhonePlatform; mark: string }): Promise<NewPhone> {
   const file = phoneKeysFile();
   // Nothing is written over a file that is there and cannot be read.
   if (phonesUnreadable()) {

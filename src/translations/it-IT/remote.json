@@ -834,8 +834,12 @@
         "failed": "Uscita non riuscita. Riprova."
       },
       "app": {
-        "label": "Impostazioni di questo telefono",
-        "description": "Quale Home Screens, la vista bambini e l'uscita."
+        "label": "Vista bambini e questo telefono",
+        "description": "Dai il telefono a un bambino, vedi quale Home Screens usa o esci."
+      },
+      "kidViewOff": {
+        "label": "Disattiva la vista bambini",
+        "description": "Per i grandi. Serve la password."
       }
     },
     "withPassword": {

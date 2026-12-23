@@ -834,8 +834,12 @@
         "failed": "That didn't sign you out. Try again."
       },
       "app": {
-        "label": "This phone's settings",
-        "description": "Which Home Screens, kid view, and signing out."
+        "label": "Kid view and this phone",
+        "description": "Hand this phone to a child, see which Home Screens it uses, or sign out."
+      },
+      "kidViewOff": {
+        "label": "Turn off kid view",
+        "description": "For grown-ups. It takes the password."
       }
     },
     "withPassword": {

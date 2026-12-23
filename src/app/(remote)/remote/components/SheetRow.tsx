@@ -6,7 +6,7 @@ import { ChevronRight } from 'lucide-react';
 /** One row of the settings sheet: an icon, what it is and what it does. A button, or a link when it leads somewhere (`href`). */
 export default function SheetRow({ label, description, onClick, href, iconBg, iconColor, icon, testId }: {
   label: string;
-  description?: string;
+  description: string;
   onClick?: () => void;
   href?: string;
   iconBg: string;
@@ -22,7 +22,7 @@ export default function SheetRow({ label, description, onClick, href, iconBg, ic
       </div>
       <div className="flex-1 min-w-0">
         <div className="text-[15px] font-medium text-hs-text-primary">{label}</div>
-        {description && <div className="text-xs text-hs-text-faint mt-0.5">{description}</div>}
+        <div className="text-xs text-hs-text-faint mt-0.5">{description}</div>
       </div>
       <ChevronRight className="w-4 h-4 text-hs-text-faint shrink-0" strokeWidth={2} aria-hidden="true" />
     </>

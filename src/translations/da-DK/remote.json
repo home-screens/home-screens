@@ -834,8 +834,12 @@
         "failed": "Du blev ikke logget ud. Prøv igen."
       },
       "app": {
-        "label": "Indstillinger for denne telefon",
-        "description": "Hvilken Home Screens, børnevisning og log ud."
+        "label": "Børnevisning og denne telefon",
+        "description": "Giv telefonen til et barn, se hvilken Home Screens den bruger, eller log ud."
+      },
+      "kidViewOff": {
+        "label": "Slå børnevisning fra",
+        "description": "For voksne. Det kræver adgangskoden."
       }
     },
     "withPassword": {

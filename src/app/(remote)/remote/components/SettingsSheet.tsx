@@ -363,6 +363,9 @@ export default function SettingsSheet({ open, onClose, onBackup, backupBusy, bac
         maxHeight="70dvh"
         covered={familyOpen || iconsOpen || shareOpen}
       >
+        {/* First, because handing the phone to a child is done in a hurry.
+            Signing out and which Home Screens this is are in there too. */}
+        {inApp && <div className="px-5 pb-3"><AppSettingsRow /></div>}
         <div className="px-5 pb-5">
           {lockedMinutes > 0 && (
             <div
@@ -665,12 +668,11 @@ export default function SettingsSheet({ open, onClose, onBackup, backupBusy, bac
         )}
 
         {/* Below Power, so it is never beside a restart. With no password
-            there is no sign-in to end. In the app, signing out and which Home
-            Screens this is are the app's own settings. */}
-        {(inApp || passwordSet) && (
+            there is no sign-in to end. In the app the row at the top has it. */}
+        {!inApp && passwordSet && (
           <div className="px-5 pb-6">
             <h3 className="text-xs font-semibold text-hs-text-faint uppercase tracking-wider mb-1">{t('settingsSheet.thisPhone.heading')}</h3>
-            {inApp ? <AppSettingsRow /> : <SheetRow
+            <SheetRow
               label={t('settingsSheet.thisPhone.signOut.label')}
               description={t('settingsSheet.thisPhone.signOut.description')}
               onClick={() => setSignOutState('asking')}
@@ -678,7 +680,7 @@ export default function SettingsSheet({ open, onClose, onBackup, backupBusy, bac
               iconColor="text-hs-text-muted"
               icon={<LogOut size={18} />}
               testId="remote-sign-out"
-            />}
+            />
           </div>
         )}
       </SlideUpSheet>

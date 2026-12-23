@@ -834,8 +834,12 @@
         "failed": "No se pudo cerrar la sesión. Inténtalo de nuevo."
       },
       "app": {
-        "label": "Ajustes de este móvil",
-        "description": "Qué Home Screens, la vista infantil y cerrar sesión."
+        "label": "Vista infantil y este móvil",
+        "description": "Dale el móvil a un niño, mira qué Home Screens usa o cierra sesión."
+      },
+      "kidViewOff": {
+        "label": "Desactivar la vista infantil",
+        "description": "Para mayores. Hace falta la contraseña."
       }
     },
     "withPassword": {

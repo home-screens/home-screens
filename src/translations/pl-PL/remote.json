@@ -862,8 +862,12 @@
         "failed": "Nie udało się wylogować. Spróbuj ponownie."
       },
       "app": {
-        "label": "Ustawienia tego telefonu",
-        "description": "Który Home Screens, widok dla dzieci i wylogowanie."
+        "label": "Widok dla dzieci i ten telefon",
+        "description": "Daj telefon dziecku, sprawdź, którego Home Screens używa, albo się wyloguj."
+      },
+      "kidViewOff": {
+        "label": "Wyłącz widok dla dzieci",
+        "description": "Dla dorosłych. Wymaga hasła."
       }
     },
     "withPassword": {

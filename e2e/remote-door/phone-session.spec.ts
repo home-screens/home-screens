@@ -123,13 +123,12 @@ test('every tab works from outside with the phone\'s own sign-in, and nothing be
     if (tab === 'control') {
       await press('Settings');
       await expect(page.getByTestId('phone-app-settings')).toHaveAttribute('href', 'homescreens://settings');
+      await expect(page.getByTestId('phone-app-settings')).toBeInViewport();
       await expect(page.getByTestId('remote-sign-out')).toHaveCount(0);
       await expect(page.getByTestId('remote-with-password')).toHaveAttribute('href', '/login?from=%2Fremote&needs=password');
       // Nothing is offered that the hub would refuse.
       await expect(page.getByRole('dialog').getByRole('button', { name: /^(Restart|Reboot|Back ?up|Restore|Grown-up code)/ })).toHaveCount(0);
       await shot(page, 'settings-top');
-      await page.getByTestId('phone-app-settings').scrollIntoViewIfNeeded();
-      await shot(page, 'settings-bottom');
       await press(/^Family/);
       await expect.poll(() => [...asked]).toContain('GET /api/family');
     }
@@ -216,9 +215,9 @@ test('a child\'s phone gets the kids\' page for that child, and nothing else', a
   await expect(page.getByRole('button', { name: /Dishes/ }).first()).toBeVisible();
   await expect(page.getByText('Take out the bins')).toHaveCount(0);
   await expect(page.getByText('Noah')).toHaveCount(0);
-  await expect(page.getByTestId('phone-app-settings')).toHaveAttribute('href', 'homescreens://settings');
-  // The app has no signing out in kid view, so nothing here promises it.
-  await expect(page.getByTestId('phone-app-settings')).toHaveText("This phone's settings");
+  // Straight to the password. The app has no signing out in kid view, so nothing here promises it.
+  await expect(page.getByTestId('phone-app-settings')).toHaveAttribute('href', 'homescreens://kid-view');
+  await expect(page.getByTestId('phone-app-settings')).toContainText('Turn off kid view');
   await shot(page, 'kid-one-child');
   const ticked = page.waitForResponse((res) => res.request().method() === 'POST' && res.url().endsWith('/api/chores'));
   await page.getByRole('button', { name: /Dishes/ }).first().click();

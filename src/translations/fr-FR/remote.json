@@ -834,8 +834,12 @@
         "failed": "La déconnexion n'a pas fonctionné. Réessaie."
       },
       "app": {
-        "label": "Réglages de ce téléphone",
-        "description": "Quel Home Screens, la vue enfant et la déconnexion."
+        "label": "Vue enfant et ce téléphone",
+        "description": "Confier ce téléphone à un enfant, voir quel Home Screens il utilise ou se déconnecter."
+      },
+      "kidViewOff": {
+        "label": "Désactiver la vue enfant",
+        "description": "Pour les grands. Il faut le mot de passe."
       }
     },
     "withPassword": {

@@ -49,6 +49,8 @@ export interface PushAddress {
   environment: 'sandbox' | 'production';
 }
 
+export type PhonePlatform = 'ios' | 'android';
+
 export interface PhoneEntry {
   id: string;
   /** SHA-256 of the key's secret, hex. The key itself is never kept. */
@@ -56,7 +58,7 @@ export interface PhoneEntry {
   /** Locks this phone's notifications. Kept readable because the hub needs it, and never answered again. */
   sealKey: string;
   name: string;
-  platform: 'ios';
+  platform: PhonePlatform;
   /** Whose phone it is, or null when nobody has said. */
   memberId: string | null;
   createdAt: number;
@@ -118,7 +120,7 @@ function cleanPhone(value: unknown): PhoneEntry | null {
     secretHash: phone.secretHash,
     sealKey: phone.sealKey,
     name: isText(phone.name) ? phone.name : 'iPhone',
-    platform: 'ios',
+    platform: phone.platform === 'android' ? 'android' : 'ios',
     memberId: isText(phone.memberId) ? phone.memberId : null,
     createdAt: Number(phone.createdAt) || 0,
     lastSeenAt: Number(phone.lastSeenAt) || 0,

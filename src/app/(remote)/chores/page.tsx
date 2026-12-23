@@ -40,11 +40,12 @@ export default async function ChoresPage() {
   // A phone in kid view shows the child it is for, and nobody else to pick.
   const view = (await sessionIn(asked.get('cookie') ?? '').catch(() => null))?.phone?.view;
   const onlyMemberId = view?.kind === 'kid' && !view.everybody ? view.memberId ?? '' : undefined;
+  const inKidView = view?.kind === 'kid';
   // A grown-up gets a handed-over phone back in the app's own settings.
   const inApp = isPhoneApp(asked.get('user-agent'));
 
   if (!choreConfig) {
-    return <ChoresEmptyState inApp={inApp} />;
+    return <ChoresEmptyState inApp={inApp} inKidView={inKidView} />;
   }
 
   // Same 16px gutter /remote gives the tab, plus the phone's own safe areas so
@@ -63,7 +64,7 @@ export default async function ChoresPage() {
         <CustomIconSeed icons={customIcons} />
         <StorageProblemBanner forKids />
         <ChoresTab config={choreConfig} choreData={choreData} family={family} onlyMemberId={onlyMemberId} />
-        {inApp && <div className="mt-8 border-t border-hs-border pt-2"><AppSettingsRow forKids /></div>}
+        {inApp && <div className="mt-8 border-t border-hs-border pt-2"><AppSettingsRow inKidView={inKidView} /></div>}
         <RemoteToast />
       </div>
     </div>

@@ -23,7 +23,7 @@ export const dynamic = 'force-dynamic';
 const makeKey = withPasswordAuth(async (request) => {
   const body = await parseJsonBody<{ name?: unknown; platform?: unknown }>(request);
   if (body instanceof NextResponse) return body;
-  if (body?.platform !== 'ios') throw new RefusalError(400, 'phone.badRequest', 'That kind of phone is not known here.');
+  if (body?.platform !== 'ios' && body?.platform !== 'android') throw new RefusalError(400, 'phone.badRequest', 'That kind of phone is not known here.');
   const name = cleanPhoneName(body.name);
 
   // Read before the key is made: a config that cannot be read must not leave
