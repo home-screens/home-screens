@@ -11,6 +11,7 @@ import {
   VIDEO_FILE_RE,
   VIDEO_MIME_TYPES,
 } from '@/lib/media-formats';
+import { phoneBehind } from '@/lib/auth';
 import { addToLibrary, refuseFile } from '@/lib/library-uploads';
 import { mintMediaToken } from '@/lib/media-token';
 import { updateConfigAtomic } from '@/lib/config';
@@ -142,6 +143,13 @@ export const POST = withAuth(async (request: NextRequest) => {
 
   if (files.length === 0 || !files[0]?.name) {
     return NextResponse.json({ error: 'No file provided' }, { status: 400 });
+  }
+
+  // An SVG can hold a script. A phone's own picker leaves them out, so one
+  // that comes with a phone's sign-in was not picked by anybody in the family.
+  const drawing = files.find((file) => /\.svg$/i.test(file.name) || file.type === 'image/svg+xml');
+  if (drawing && await phoneBehind(request)) {
+    return NextResponse.json({ error: `Invalid file type: ${drawing.name}`, code: 'library.badType', params: { name: drawing.name } }, { status: 400 });
   }
 
   // `replace=<library path>` swaps one existing file in place, keeping its

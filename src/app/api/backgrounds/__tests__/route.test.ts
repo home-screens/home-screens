@@ -6,13 +6,14 @@ import os from 'os';
 
 // Mock auth to be a no-op for all tests. `mediaSecret` lets media-list tests
 // flip token minting on (auth enabled) without real auth state.
-const authState = vi.hoisted(() => ({ mediaSecret: null as string | null }));
+const authState = vi.hoisted(() => ({ mediaSecret: null as string | null, phone: null as string | null }));
 
 vi.mock('@/lib/auth', () => ({
   requireSession: vi.fn(),
   requireDisplayAuth: vi.fn(),
   isAuthEnabled: vi.fn().mockResolvedValue(false),
   getMediaTokenSecret: vi.fn(async () => authState.mediaSecret),
+  phoneBehind: async () => authState.phone,
 }));
 
 // Hoisted config holder (the inventory-route.test.ts convention): each test
@@ -34,6 +35,7 @@ let bgsDir: string;
 
 beforeEach(async () => {
   authState.mediaSecret = null;
+  authState.phone = null;
   configState.config = {};
   tmpDir = await fs.mkdtemp(path.join(os.tmpdir(), 'bg-route-test-'));
   origCwd = process.cwd;
@@ -1345,6 +1347,17 @@ describe('svg day art', () => {
     await expect(
       fs.readFile(path.join(bgsDir, 'calendar-art', 'art.svg'), 'utf8'),
     ).resolves.toBeTruthy();
+  });
+
+  it('takes no svg from a phone, by its name or by its type, and keeps nothing of what came with it', async () => {
+    authState.phone = 'phone-1';
+    const { POST } = await getHandlers();
+    const svg = Buffer.from('<svg viewBox="0 0 120 80"/>');
+    for (const [name, type] of [['art.svg', 'image/svg+xml'], ['art.SVG', 'image/png'], ['art.png', 'image/svg+xml']]) {
+      const res = await POST(makePostRequest([{ name, type, content: svg }], 'calendar-art'));
+      expect([res.status, (await res.json()).code], name).toEqual([400, 'library.badType']);
+    }
+    await expect(fs.access(path.join(bgsDir, 'calendar-art'))).rejects.toThrow();
   });
 
   it('refuses an svg that declares no size, so it cannot stretch on the wall', async () => {

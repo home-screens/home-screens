@@ -27,3 +27,16 @@ describe('CSP allows remote media', () => {
     }
   });
 });
+
+/** An SVG opened by itself is a page of its own, and could run a script as whoever is signed in. */
+describe('CSP of a picture opened by itself', () => {
+  it.each(['/api/backgrounds/serve', '/backgrounds/:path*'])('lets nothing run at %s, and comes after the rule for every page', async (source) => {
+    const groups = await nextConfig.headers!();
+    const at = groups.findIndex((g: { source: string }) => g.source === source);
+    const csp = groups[at]?.headers.find((h: { key: string }) => h.key === 'Content-Security-Policy')?.value;
+    expect(csp).toMatch(/^default-src 'none';/);
+    expect(csp).toMatch(/; sandbox$/);
+    // The last rule that matches is the one that is sent.
+    expect(at).toBeGreaterThan(groups.findIndex((g: { source: string }) => g.source === '/(.*)'));
+  });
+});

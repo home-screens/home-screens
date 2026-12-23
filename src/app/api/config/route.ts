@@ -5,6 +5,7 @@ import { readConfigCached } from '@/lib/config-cache';
 import { CONFIG_REVISION_HEADER, wallCopyRevision } from '@/lib/config-revision';
 import { HUB_TIMEZONE_HEADER } from '@/lib/timezone';
 import { HOST_CAPABILITIES_HEADER, getHostCapabilities } from '@/lib/host-capabilities';
+import { isPhoneApp } from '@/lib/phone-app';
 import { REMOTE_ACCESS_HEADER, remoteAccessOffered } from '@/lib/remote-access-offer';
 import { hubTimezone } from '@/lib/household-day';
 import { settleTodoMigration } from '@/lib/todo-data';
@@ -79,13 +80,14 @@ export const GET = withDisplayAuth(async (request: NextRequest) => {
   // The editor also learns what this install can do to its own computer, so
   // every Settings page can leave out what would only be refused.
   // And whether remote access is offered here, which adds its Settings
-  // page; a hub that does not offer it sends nothing about it.
+  // page; a hub that does not offer it sends nothing about it. Nor inside
+  // the phone app, which may not lead to anything that is paid for elsewhere.
   if (!displayId) {
     return NextResponse.json(config, {
       headers: {
         ...withRevision(config),
         [HOST_CAPABILITIES_HEADER]: JSON.stringify(getHostCapabilities()),
-        ...(remoteAccessOffered() ? { [REMOTE_ACCESS_HEADER]: '1' } : {}),
+        ...(remoteAccessOffered() && !isPhoneApp(request.headers.get('user-agent')) ? { [REMOTE_ACCESS_HEADER]: '1' } : {}),
       },
     });
   }

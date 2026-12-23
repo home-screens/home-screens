@@ -37,7 +37,7 @@ test.beforeAll(async ({ playwright }) => {
       { id: 'bins', name: 'Take out the bins', emoji: '', points: 2, frequency: 'daily', daysOfWeek: [0, 1, 2, 3, 4, 5, 6], timeOfDay: 'anytime', assigneeIds: ['noah'], rotation: 'fixed', createdAt: '2026-01-01T00:00:00.000Z' },
     ] },
     'rewards.json': { rewards: [{ id: 'trip', name: 'Ice cream trip', emoji: '', cost: 5, description: '', memberIds: [], enabled: true }], balances: { mia: 20, noah: 20 }, redemptions: [] },
-  }, { HS_REMOTE_DOOR: '1', HS_REMOTE_PORT: String(doorPort) });
+  }, { HS_REMOTE_DOOR: '1', HS_REMOTE_PORT: String(doorPort), HS_REMOTE_ACCESS: '1' });
   seedFamily(server.sandboxDir, [{ id: 'noah', name: 'Noah', color: '#22c55e' }, { id: 'mia', name: 'Mia', color: '#f59e0b' }]);
   door = `http://127.0.0.1:${doorPort}`;
   const atHome = await playwright.request.newContext({ baseURL: server.baseURL, extraHTTPHeaders: { origin: server.baseURL } });
@@ -91,13 +91,25 @@ test('a drawing somebody uploaded runs no script when it is opened by itself', a
   const { key } = await signPhoneIn('Drawing');
   const cookie = await sessionOf(key);
   const svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10"><rect width="10" height="10"/><script>document.documentElement.setAttribute("data-ran", "yes")</script></svg>';
-  const sent = await outside.post('/api/backgrounds', { headers: { cookie }, multipart: { file: { name: 'drawing.svg', mimeType: 'image/svg+xml', buffer: Buffer.from(svg) } } });
-  expect(sent.status()).toBe(201);
+  const send = (name: string, mimeType: string, headers: Record<string, string>) => outside.post('/api/backgrounds', { headers, multipart: { file: { name, mimeType, buffer: Buffer.from(svg) } } });
+  // Not from a phone, whatever it is said to be.
+  for (const type of ['image/svg+xml', 'image/png']) {
+    const refused = await send('drawing.svg', type, { cookie });
+    expect([refused.status(), await code(refused)], type).toEqual([400, 'library.badType']);
+  }
+  const login = await outside.post('/api/auth/login', { data: { password: PASSWORD, rememberMe: false } });
+  const password = cookieFrom(login.headers()['set-cookie']);
+  expect((await send('drawing.svg', 'image/svg+xml', { cookie: password })).status()).toBe(201);
   const { page } = await webView(browser, cookie);
   const opened = await page.goto(`${door}/api/backgrounds/serve?file=drawing.svg`);
   expect([opened?.status(), opened?.headers()['content-type']]).toEqual([200, 'image/svg+xml']);
   await expect(page.locator('rect')).toHaveCount(1);
   expect(await page.locator('svg').getAttribute('data-ran')).toBeNull();
+  // The library is handed out at a second address too, for what is there when the hub starts.
+  for (const url of [`${door}/backgrounds/default.svg`, `${server.baseURL}/backgrounds/default.svg`]) {
+    const plain = await outside.get(url, { headers: { cookie: password } });
+    expect([plain.status(), plain.headers()['content-security-policy']], url).toEqual([200, expect.stringMatching(/^default-src 'none';.*sandbox$/)]);
+  }
   await page.context().close();
 });
 
@@ -225,6 +237,14 @@ test('the password typed on the phone\'s pages opens the rest for an hour, and e
   await expect(page.getByRole('button', { name: /^Back up everything/ })).toBeInViewport();
   await expect(page.getByRole('button', { name: 'Close settings' })).toBeInViewport();
   await expect(page.getByRole('dialog').getByRole('button', { name: /^(Restart|Reboot|Back ?up|Restore|Grown-up code)/ })).toHaveCount(5);
+  // The whole of Settings opens now too. In the app it says nothing of what is paid for elsewhere; in a browser it does.
+  const offers = async (userAgent?: string) => (await outside.get('/api/config', { headers: { cookie, ...(userAgent ? { 'user-agent': userAgent } : {}) } })).headers()['x-hub-remote-access'];
+  expect([await offers(APP), await offers()]).toEqual([undefined, '1']);
+  for (const url of ['/editor/settings', '/editor/settings?page=data', '/editor/settings?page=remoteAccess']) {
+    await page.goto(`${door}${url}`);
+    await expect(page.getByRole('navigation').first(), url).toBeVisible();
+    await expect(page.getByText('Home Screens Plus'), url).toHaveCount(0);
+  }
 
   expect((await setView(key, { kind: 'kid', everybody: true })).status()).toBe(200);
   for (const base of [door, server.baseURL]) expect((await outside.get(`${base}/api/config`, { headers: { cookie } })).status(), base).toBe(401);
