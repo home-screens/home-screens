@@ -6,7 +6,7 @@ import { randomUUID } from 'node:crypto';
 import { DEFAULT_LOCALE } from '@/i18n/manifest';
 import { serverTranslate } from '@/i18n/server-translate';
 import { currentSignInMark, phoneBehind } from './auth';
-import { claimAllDone, everybodyDone } from './chores-all-done';
+import { claimAllDone, everybodyDone, giveBackAllDone } from './chores-all-done';
 import { readConfigCached } from './config-cache';
 import { readFamilyData } from './family-data';
 import { householdTimezone } from './household-day';
@@ -52,7 +52,7 @@ async function wordsFor(news: PhoneNews) {
     }
     case 'allDone': {
       const names = await everybodyDone(news.date);
-      return names && await claimAllDone(news.date) ? allDoneWords(t, locale, names) : null;
+      return names && allDoneWords(t, locale, names);
     }
   }
 }
@@ -73,7 +73,9 @@ function sealed(phone: PhoneEntry, text: string, rest: Pick<PushMessage, 'collap
   }
 }
 
-async function send(messages: readonly PushMessage[], { serviceUrl, hubKey }: { serviceUrl: string; hubKey: string }): Promise<void> {
+/** Answers whether any phone was sent its message. */
+async function send(messages: readonly PushMessage[], { serviceUrl, hubKey }: { serviceUrl: string; hubKey: string }): Promise<boolean> {
+  let reached = false;
   for (let at = 0; at < messages.length; at += PUSH_BATCH) {
     const batch = messages.slice(at, at + PUSH_BATCH);
     const answer = await pushToPhones(serviceUrl, hubKey, batch, realFetch);
@@ -84,14 +86,16 @@ async function send(messages: readonly PushMessage[], { serviceUrl, hubKey }: { 
       } else {
         log.warn('A notification could not be handed over: the service did not answer.');
       }
-      return;
+      return reached;
     }
     globals[pauseKey] = null;
+    reached ||= answer.statuses.includes('sent');
     const gone = batch.filter((_, i) => answer.statuses[i] === 'gone').map(({ token }) => token);
     if (gone.length > 0) await forgetPushToken(gone);
     const missed = answer.statuses.filter((status) => status === 'failed' || status === 'tooMany').length;
     if (missed > 0) log.warn(`${missed} of ${batch.length} notifications were not sent on.`);
   }
+  return reached;
 }
 
 /** Tell every phone that should hear it. `request` is what caused it, so the phone behind it is left out. */
@@ -106,6 +110,9 @@ export async function deliverNews(news: PhoneNews, request?: Request, now = new 
   const [words, timezone, causedBy] = await Promise.all([wordsFor(news), householdTimezone(), request ? phoneBehind(request) : null]);
   if (!words) return;
   const phones = phonesToTell(listening, news.kind, causedBy, wallClockParts(now, timezone).minuteOfDay);
+  if (phones.length === 0) return;
+  // Said once a day, so only now that somebody is there to hear it.
+  if (news.kind === 'allDone' && !(await claimAllDone(news.date))) return;
 
   const id = randomUUID();
   const message: PhoneMessage = { v: 1, id, kind: news.kind, ...words, sentAt: now.getTime() };
@@ -115,5 +122,10 @@ export async function deliverNews(news: PhoneNews, request?: Request, now = new 
     ...(news.kind === 'reward' || news.kind === 'timer' ? { urgent: true as const } : {}),
   };
   const text = messageText(message);
-  await send(phones.flatMap((phone) => sealed(phone, text, rest)), hub);
+  let reached = false;
+  try {
+    reached = await send(phones.flatMap((phone) => sealed(phone, text, rest)), hub);
+  } finally {
+    if (news.kind === 'allDone' && !reached) await giveBackAllDone(news.date);
+  }
 }

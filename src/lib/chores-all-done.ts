@@ -26,3 +26,8 @@ export async function claimAllDone(date: string): Promise<boolean> {
   });
   return first;
 }
+
+/** Nobody heard it after all, so it may be said again on `date`. */
+export async function giveBackAllDone(date: string): Promise<void> {
+  await store.updateAtomic((said) => (said.allDoneOn === date ? { allDoneOn: null } : said));
+}

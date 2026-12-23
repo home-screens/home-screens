@@ -300,7 +300,12 @@ describe('the same account sign-in', () => {
     expect(await sessionIn(cookie)).toBeNull();
     expect(await (await getMe(again.key)).json()).toMatchObject({ name: 'Dana iPhone', memberId: 'm1', choices: { notes: true }, quiet: { from: '21:00' } });
     expect((await saved()).phones).toMatchObject([{ id: first.id, push: { token: 'ab'.repeat(32) }, sealKey: again.sealKey }]);
-    await comeIn(DANA, { name: 'New name' });
+    // Renamed here since. The app sends the name from its last sign-in every time.
+    await me.PUT(ask('/api/phone/me', { method: 'PUT', key: again.key, body: { name: 'Hall phone' } }));
+    const third = await comeIn(DANA);
+    expect((await saved()).phones).toMatchObject([{ id: first.id, name: 'Hall phone' }]);
+    // Somebody signed in to the account again and typed a name.
+    await comeIn(DANA_AGAIN, { name: 'New name', key: third.key });
     expect((await saved()).phones).toMatchObject([{ id: first.id, name: 'New name' }]);
   });
 

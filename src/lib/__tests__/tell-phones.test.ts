@@ -180,6 +180,26 @@ describe('everybody done', () => {
     await vi.waitFor(() => expect(whoHeard()).toEqual(['Sam']));
   });
 
+  it('is not used up while nobody is there to hear it', async () => {
+    const dana = await addPhone('Dana');
+    await tick('dishes', 'noah');
+    await tick('bins', 'noah');
+    // Dana's own tap, by mistake, and taken back.
+    await tick('dishes', 'mia', 'complete', dana);
+    await tick('dishes', 'mia', 'uncomplete', dana);
+    expect(calls).toEqual([]);
+    // Then the service has no answer.
+    answers = ['drop', 'drop'];
+    await tick('dishes', 'mia');
+    await vi.waitFor(() => expect(calls).toHaveLength(2), { timeout: 5000 });
+    await vi.waitFor(async () => expect(JSON.parse(await fs.readFile('data/phone-news.json', 'utf8'))).toEqual({ allDoneOn: null }));
+    await tick('dishes', 'mia', 'uncomplete');
+    await tick('dishes', 'mia');
+    await vi.waitFor(() => expect(calls).toHaveLength(3));
+    expect(whoHeard().at(-1)).toBe('Dana');
+    await vi.waitFor(async () => expect(JSON.parse(await fs.readFile('data/phone-news.json', 'utf8'))).toEqual({ allDoneOn: today() }));
+  });
+
   it('comes when what was left is let off for today', async () => {
     const dana = await addPhone('Dana');
     await addPhone('Sam');

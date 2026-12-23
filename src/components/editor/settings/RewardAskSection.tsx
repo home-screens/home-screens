@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import ChoreIcon from '@/components/modules/chore-chart/ChoreIcon';
 import Button from '@/components/ui/Button';
 import Toggle from '@/components/ui/Toggle';
@@ -24,21 +24,28 @@ export default function RewardAskSection() {
   const t = useTranslate('editor');
   const tCore = useTranslate('core');
   const [data, setData] = useState<RewardData | null>(null);
+  const [unread, setUnread] = useState(false);
   const [failed, setFailed] = useState(false);
   const [saving, setSaving] = useState(false);
   const [said, setSaid] = useState<string | null>(null);
 
+  /** Goes up as a write begins and as it ends. A read that was under way at either may answer from before it. */
+  const writes = useRef(0);
+
   useEffect(() => {
     let live = true;
     const read = async (first: boolean) => {
+      const seen = writes.current;
       try {
         const res = await editorFetch('/api/rewards');
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const next = await res.json() as RewardData;
-        if (live) setData(next);
+        if (!live) return;
+        setUnread(false);
+        if (seen === writes.current) setData(next);
       } catch {
         // A later read that fails leaves the list as it was.
-        if (live && first) setFailed(true);
+        if (live && first) setUnread(true);
       }
     };
     void read(true);
@@ -52,18 +59,22 @@ export default function RewardAskSection() {
   const { busyId, problem, send } = useRewardAnswer(takeNumbers);
   const answer = async (request: RewardRequest, word: 'yes' | 'notYet') => {
     setSaid(null);
+    writes.current += 1;
     setSaid(await send(request, word));
+    writes.current += 1;
   };
 
   const switchAskFirst = async (on: boolean) => {
     setFailed(false);
     setSaving(true);
+    writes.current += 1;
     try {
       const askFirst = await saveAskFirst(editorFetch, on, '');
       setData((prev) => (prev ? { ...prev, askFirst } : prev));
     } catch (error) {
       if (!isSessionExpired(error)) setFailed(true);
     } finally {
+      writes.current += 1;
       setSaving(false);
     }
   };
@@ -72,7 +83,9 @@ export default function RewardAskSection() {
   return (
     <div className="mt-8 space-y-4" data-testid="reward-ask-section">
       <h3 className="text-sm font-semibold text-hs-text-body">{t('settings.familyPage.askFirst.heading')}</h3>
-      {(failed || problem) && <p role="alert" className="text-xs text-hs-danger">{problem ?? tCore('refusals.saveFailed')}</p>}
+      {(unread || failed || problem) && (
+        <p role="alert" className="text-xs text-hs-danger">{problem ?? tCore(failed ? 'refusals.saveFailed' : 'errors.fetchFailed')}</p>
+      )}
       {data && (
         <>
           <section data-field-id="family.askFirst" className="rounded-lg border border-hs-border-strong bg-hs-card px-4 py-3">

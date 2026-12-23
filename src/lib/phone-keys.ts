@@ -230,7 +230,8 @@ export async function createPhone({ name, platform, mark, signIn = null, known =
  * A new key for a phone on the list, which comes with `signIn` from now on.
  * Its old key and every sign-in made with that stop, and so does the account
  * sign-in it had before: removing the phone would otherwise turn away one it
- * no longer uses, or leave the older one good. The rest of it stays.
+ * no longer uses, or leave the older one good. The rest of it stays, and so
+ * does its name unless somebody has just signed in and typed one.
  */
 async function giveNewKey(phone: PhoneEntry, { name, platform, signIn }: { name: string | null; platform: PhonePlatform; signIn: string }): Promise<NewPhone> {
   const { secret, ...secrets } = newSecrets();
@@ -244,7 +245,7 @@ async function giveNewKey(phone: PhoneEntry, { name, platform, signIn }: { name:
   if (phone.signIn !== signIn) turnAwayThoseOf([phone]);
 
   const before = { secretHash: phone.secretHash, sealKey: phone.sealKey, name: phone.name, platform: phone.platform };
-  Object.assign(phone, secrets, { name: name ?? phone.name, platform, signIn, view: (kid ?? phone).view, viewChanges: phone.viewChanges + 1, lastSeenAt: Date.now() });
+  Object.assign(phone, secrets, { name: phone.signIn === signIn ? phone.name : name ?? phone.name, platform, signIn, view: (kid ?? phone).view, viewChanges: phone.viewChanges + 1, lastSeenAt: Date.now() });
   notePhonesChanged();
   try {
     await save();
