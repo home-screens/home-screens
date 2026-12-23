@@ -1512,6 +1512,10 @@ The Home Screens app signs in once, with the password or through the family's ac
 
 Whether this hub knows the app: `{ "app": 1 }`. Open, and the same for every household. An older hub has no such route.
 
+### POST /api/phone/hello
+
+Shows a phone that is signed in that this is still its own hub, before it sends its key. Open, and answered only at the hub's address on the internet; at home it is `403` with `phone.onlyFromOutside`. **Body:** `{ "phone": "<id>", "nonce": "<32 random bytes, base64>" }`. **Response:** `{ "app": 1, "proof": "<base64>" }`, an HMAC-SHA256 only that phone can check, over the nonce, the phone's id and the address asked. `401` with `phone.unknown` for a phone that is not signed in.
+
 ### POST /api/phone/keys
 
 Signs a phone in. Needs the `hs-session` cookie from `POST /api/auth/login`; a sign-in that came from a phone key is refused with `403`. **Body:** `{ "name": "Kitchen iPhone", "platform": "ios" }`. **Response:** `{ "id", "key", "sealKey", "hubName" }`. The key is shown once, and the hub keeps only its hash. The answer clears that cookie. A password sent by the app itself makes a sign-in that is good for this route only, for 10 minutes. `409` with `phone.noPassword` when the hub has no password, or `phone.tooMany` at 50 phones.

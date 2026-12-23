@@ -12869,6 +12869,10 @@
         {
           "method": "GET",
           "access": "open"
+        },
+        {
+          "method": "POST",
+          "access": "open"
         }
       ]
     },

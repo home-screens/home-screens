@@ -113,6 +113,9 @@ const PUBLIC_AUTH_ROUTES = [
   // A phone signed in to the account asking for its key. It has nothing yet
   // but the pass in its body, which the route has the service check.
   '/api/phone/sign-in',
+  // A phone asking the hub to show who it is before it sends its key. It holds
+  // the key back until then, so there is nothing for this gate to check.
+  '/api/phone/hello',
 ];
 
 /**

@@ -1,4 +1,6 @@
+import { randomBytes } from 'crypto';
 import { test, expect, type APIRequestContext } from '@playwright/test';
+import { proofForPhone } from '@/lib/phone-proof';
 import { getFreePort, launchServer, type HsServer } from '../helpers/server';
 import { baseConfig } from '../helpers/config-fixtures';
 
@@ -37,17 +39,23 @@ test.afterAll(async () => {
 const cookieFrom = (header: string | undefined) => (header ?? '').split(';')[0];
 const withKey = (key: string) => ({ authorization: `Bearer ${key}` });
 
-async function signPhoneIn(name: string): Promise<{ id: string; key: string }> {
+async function signPhoneIn(name: string): Promise<{ id: string; key: string; sealKey: string }> {
   const login = await outside.post('/api/auth/login', { data: { password: PASSWORD } });
   expect(login.status()).toBe(200);
   const made = await outside.post('/api/phone/keys', { headers: { cookie: cookieFrom(login.headers()['set-cookie']) }, data: { name, platform: 'ios' } });
   expect(made.status()).toBe(200);
-  return await made.json() as { id: string; key: string };
+  return await made.json() as { id: string; key: string; sealKey: string };
 }
 
 test('a phone signs in from outside, and its key opens its own routes only', async () => {
   expect(await (await outside.get('/api/phone/hello')).json()).toEqual({ app: 1 });
-  const { id, key } = await signPhoneIn('Outside iPhone');
+  const { id, key, sealKey } = await signPhoneIn('Outside iPhone');
+  // Before it sends the key, the phone has the hub show who it is. The proof names the door's address, and at home there is none.
+  const nonce = randomBytes(32).toString('base64');
+  const hello = await outside.post('/api/phone/hello', { data: { phone: id, nonce } });
+  expect(await hello.json()).toEqual({ app: 1, proof: proofForPhone({ id, sealKey }, nonce, new URL(door).host) });
+  const spoofed = await fetch(`${server.baseURL}/api/phone/hello`, { method: 'POST', headers: { 'content-type': 'application/json', 'x-hs-remote': '1' }, body: JSON.stringify({ phone: id, nonce }) });
+  expect(spoofed.status).toBe(403);
   expect(await (await outside.get('/api/phone/me', { headers: withKey(key) })).json()).toMatchObject({ id, name: 'Outside iPhone' });
   expect((await outside.put('/api/phone/me', { headers: withKey(key), data: { quiet: { from: '21:00', to: '07:00' } } })).status()).toBe(200);
   expect((await outside.put('/api/phone/push', { headers: withKey(key), data: { token: 'ab'.repeat(32), environment: 'sandbox' } })).status()).toBe(200);
