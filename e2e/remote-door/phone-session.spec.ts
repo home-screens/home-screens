@@ -228,6 +228,8 @@ test('the password typed on the phone\'s pages opens the rest for an hour, and e
   const cookie = cookieFrom(setCookie);
   expect((await outside.get('/api/config', { headers: { cookie } })).status()).toBe(200);
   await page.context().addCookies([{ name: 'hs-session', value: cookie.slice('hs-session='.length), url: door }]);
+  // The sign-in page goes on by itself. Opening the same address while it does would cut one of the two off.
+  await page.waitForURL((url) => url.pathname === '/remote');
   // Where the sign-in page goes next: the settings are open again, with the rest in them.
   await page.goto(`${door}/remote?settings=1`);
   await expect(page.getByRole('dialog', { name: 'Settings' })).toBeVisible();
