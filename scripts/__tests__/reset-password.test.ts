@@ -85,12 +85,20 @@ describe('reset-password.sh', () => {
       ipAllowlist: ['192.168.1.0/24'],
       ipBypassAuth: true,
       ipRestrictAccess: false,
+      // Phones have to sign in to the account again from here on.
+      phonesSignedOutAt: expect.closeTo(Date.now(), -5),
     });
     const written = statSync(path.join(data, 'auth.json'));
     expect(written.mode & 0o777).toBe(0o600);
     const folder = statSync(data);
     expect([written.uid, written.gid]).toEqual([folder.uid, folder.gid]);
     expect(readdirSync(data)).toEqual(['auth.json']);
+  });
+
+  it('signs no phone out when there was no password', () => {
+    writeFileSync(path.join(data, 'auth.json'), JSON.stringify({ passwordHash: null, salt: null, cookieSecret: null, phonesSignedOutAt: 7 }));
+    expect(runScript().status).toBe(0);
+    expect(savedAuth().phonesSignedOutAt).toBe(7);
   });
 
   it('hands the new file to the account that owns the data folder', () => {

@@ -35,6 +35,8 @@ export async function register(): Promise<void> {
     if (remoteAccessOffered()) {
       const { remoteAccess } = await import('./lib/remote-access-runtime');
       await remoteAccess().resume().catch(() => {});
+      const { startPhoneSignInCheck } = await import('./lib/phone-sign-in-check');
+      startPhoneSignInCheck();
     }
     // Clear temp files from a write that died mid-flight (a full card, a
     // power cut). Nothing else ever removes them.

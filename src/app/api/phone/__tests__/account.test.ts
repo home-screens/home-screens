@@ -23,10 +23,11 @@ import * as view from '../view/route';
 import * as phones from '../../phones/route';
 import * as onePhone from '../../phones/[id]/route';
 import * as auditLog from '@/lib/audit';
-import { clearAuthCache, passwordForOutside, readAuthState, sessionIn, setPassword } from '@/lib/auth';
+import { clearAuthCache, clearPassword, passwordForOutside, readAuthState, sessionIn, setPassword } from '@/lib/auth';
 import { CLIENT_IP_HEADER } from '@/lib/client-ip';
 import { __resetPassTriesForTests } from '@/lib/pass-tries';
 import { checkPhoneKey } from '@/lib/phone-auth';
+import { checkPhoneSignIns } from '@/lib/phone-sign-in-check';
 import { __resetPhoneKeysForTests } from '@/lib/phone-keys-file';
 import { createRemoteDoor } from '@/lib/remote-door';
 import { DOOR_SECRET_HEADER } from '@/lib/remote-request';
@@ -49,6 +50,10 @@ let asked: { url: string; authorization: string | null; body: unknown }[];
 let insteadOf: (() => Response | Promise<Response>) | null;
 /** Runs while a pass is being checked: after the service has said yes, before the hub hears it. */
 let meanwhile: (() => Promise<unknown>) | null;
+/** How long ago each phone signed in to the account; just now when it is not here. */
+let ages: Map<string, number>;
+/** Account sign-ins that were ended on the website. */
+let ended: Set<string>;
 let made = 0;
 
 function passFor(signIn: string): string {
@@ -60,15 +65,16 @@ function passFor(signIn: string): string {
 const json = (status: number, body: unknown) => new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json' } });
 
 async function service(input: string | URL | Request, init?: RequestInit): Promise<Response> {
-  const body = JSON.parse(String(init?.body)) as { pass: string };
+  const body = JSON.parse(String(init?.body)) as { pass: string; signIns?: string[] };
   asked.push({ url: String(input), authorization: new Headers(init?.headers).get('authorization'), body });
   if (insteadOf) return insteadOf();
+  if (body.signIns) return json(200, { ended: body.signIns.filter((signIn) => ended.has(signIn)) });
   const signIn = passes.get(body.pass);
   passes.delete(body.pass);
   const during = meanwhile;
   meanwhile = null;
   await during?.();
-  return signIn ? json(200, { signIn }) : json(404, { error: { code: 'pass.notGood', message: 'no' } });
+  return signIn ? json(200, { signIn, ageMs: ages.get(signIn) ?? 0 }) : json(404, { error: { code: 'pass.notGood', message: 'no' } });
 }
 
 /* ─── The app and the grown-up ────────────────── */
@@ -112,6 +118,8 @@ const link = () => seedDataFile('data/remote-access.json', { linking: null, link
 beforeEach(async () => {
   visitor += 1;
   passes = new Map();
+  ages = new Map();
+  ended = new Set();
   asked = [];
   insteadOf = null;
   meanwhile = null;
@@ -226,7 +234,7 @@ describe('what the service answers', () => {
       () => json(401, { error: { code: 'hub.notRecognised' } }),
       () => json(402, { error: { code: 'subscription.needed' } }),
       () => json(429, { error: { code: 'request.tooMany' } }),
-      ...[{}, { signIn: 7 }, { signIn: '' }, { signIn: 'short' }, { signIn: 'a b c d e f g h' }, { signIn: 'x'.repeat(201) }, []].map((body) => () => json(200, body)),
+      ...[{}, { signIn: 7, ageMs: 0 }, { signIn: '', ageMs: 0 }, { signIn: 'short', ageMs: 0 }, { signIn: 'a b c d e f g h', ageMs: 0 }, { signIn: 'x'.repeat(201), ageMs: 0 }, { signIn: DANA }, { signIn: DANA, ageMs: '0' }, { signIn: DANA, ageMs: -1 }, []].map((body) => () => json(200, body)),
     ];
     for (const answer of answers) {
       insteadOf = answer;
@@ -518,6 +526,121 @@ describe('what turns an account sign-in away', () => {
     // Still added, and with no phone from the account left the service is not even asked.
     expect((await saved()).turnedAway).toEqual([...full, DANA]);
     await isRefused(await sendPass(passFor(DANA)), 'phone.tooMany', 409);
+  });
+});
+
+describe('an account sign-in from before everybody was signed out', () => {
+  const HOUR = 3_600_000;
+  let clock: number;
+  beforeEach(() => {
+    clock = Date.now();
+    vi.useFakeTimers({ toFake: ['Date'], now: clock });
+  });
+  const later = (ms: number) => vi.setSystemTime(clock += ms);
+  const signOut: Record<string, () => Promise<unknown>> = {
+    'a new password': () => setPassword('another-long-password'),
+    'sign everyone out': signOutEverywhere,
+    'no password, and then one again': async () => { await clearPassword(); await setPassword(PASSWORD); },
+  };
+
+  for (const [what, doIt] of Object.entries(signOut)) {
+    it(`brings no phone in after ${what}, though it was not on the list by then`, async () => {
+      // In once, a look around, and off the list again by itself.
+      const { key } = await comeIn(DANA);
+      expect((await me.DELETE(ask('/api/phone/me', { method: 'DELETE', key }))).status).toBe(200);
+      await doIt();
+      later(HOUR);
+      ages.set(DANA, HOUR + 1);
+      // Nor one this hub has never seen.
+      ages.set(SAM, 300 * HOUR);
+      for (const signIn of [DANA, SAM]) await isTurnedAway(signIn);
+      expect((await saved()).phones).toEqual([]);
+      // Signed in to the account since then: welcome.
+      ages.set(DANA_AGAIN, HOUR - 1);
+      await comeIn(DANA_AGAIN);
+    });
+  }
+
+  it('still renews a phone that came in with the password since', async () => {
+    await setPassword(PASSWORD);
+    later(HOUR);
+    ages.set(DANA, 2 * HOUR);
+    const phone = await byPassword();
+    expect((await comeIn(DANA, { key: phone.key })).id).toBe(phone.id);
+  });
+
+  it('is fine when the hub got its first password after it', async () => {
+    await fs.rm(data('auth.json'));
+    clearAuthCache();
+    ages.set(DANA, HOUR);
+    await setPassword(PASSWORD);
+    later(1);
+    await comeIn(DANA);
+  });
+
+  it('does not keep everybody out when the clock was wrong at the time', async () => {
+    vi.setSystemTime(clock + 9000 * HOUR);
+    await setPassword('another-long-password');
+    vi.setSystemTime(clock);
+    ages.set(DANA, 1000);
+    await comeIn(DANA);
+  });
+});
+
+describe('asking the account which phones are still signed in', () => {
+  it('signs out the ones that were ended there, and only those', async () => {
+    const dana = await comeIn(DANA);
+    const sam = await comeIn(SAM);
+    const typed = await byPassword();
+    ended.add(DANA);
+    asked = [];
+    await checkPhoneSignIns();
+    expect(asked).toEqual([{ url: 'https://service.example/v1/hub/sign-ins', authorization: `Bearer ${HUB_KEY}`, body: { signIns: [DANA, SAM] } }]);
+    expect(await Promise.all([dana, sam, typed].map(async ({ key }) => (await getMe(key)).status))).toEqual([401, 200, 200]);
+    await isTurnedAway(DANA);
+    await auditLog.writeQueue;
+    expect(await fs.readFile(data('audit.log'), 'utf8')).toContain(`{"action":"phone_signed_out","phone":"${dana.id}","through":"account"`);
+  });
+
+  it('signs nobody out on anything but a clear answer', async () => {
+    const { key } = await comeIn(DANA);
+    ended.add(DANA);
+    vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const answers: (() => Response)[] = [
+      () => { throw new TypeError('no line'); },
+      () => new Response('<html>', { status: 200 }),
+      () => json(401, { error: { code: 'hub.notRecognised' }, ended: [DANA] }),
+      () => json(404, { error: { code: 'request.notFound' } }),
+      ...[{}, { ended: DANA }, { ended: [7, DANA] }, { ended: ['somebody-elses'] }].map((body) => () => json(200, body)),
+    ];
+    for (const answer of answers) {
+      insteadOf = answer;
+      await checkPhoneSignIns();
+      expect((await getMe(key)).status).toBe(200);
+    }
+  });
+
+  it('leaves a phone alone that signed in to the account again meanwhile', async () => {
+    const first = await comeIn(DANA);
+    ended.add(DANA);
+    let again: Made | null = null;
+    insteadOf = async () => {
+      insteadOf = null;
+      again = await comeIn(DANA_AGAIN, { key: first.key });
+      return json(200, { ended: [DANA] });
+    };
+    await checkPhoneSignIns();
+    expect((await getMe(again!.key)).status).toBe(200);
+  });
+
+  it('asks nothing when no phone came through the account, or the hub is not linked', async () => {
+    await byPassword();
+    await checkPhoneSignIns();
+    await comeIn(DANA);
+    asked = [];
+    await seedDataFile('data/remote-access.json', { linking: null, linked: null, ended: null, access: null });
+    await checkPhoneSignIns();
+    expect(asked).toEqual([]);
   });
 });
 

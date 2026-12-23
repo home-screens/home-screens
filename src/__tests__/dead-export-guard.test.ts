@@ -17,6 +17,10 @@ import { DEAD_EXPORT_BASELINE } from './dead-export-baseline';
 /** Exports kept for a reason that is not a caller. Each is `file#name`. */
 const ALLOWED: Array<{ reason: string; exports: string[] }> = [
   {
+    reason: 'asking the account which phones are still signed in: a hub does it by the clock, the tests one ask at a time',
+    exports: ['src/lib/phone-sign-in-check.ts#checkPhoneSignIns'],
+  },
+  {
     reason: 'what a phone\'s own sign-in may ask for: the tests hold the lists against every route there is, and make sign-ins of their own to try them with',
     exports: [
       'src/lib/auth.ts#createSessionCookie',

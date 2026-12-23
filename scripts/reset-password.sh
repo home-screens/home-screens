@@ -101,9 +101,11 @@ const next = {
   cookieSecret: null,
   displayToken: null,
 };
-for (const key of ['displayToken', 'ipAllowlist', 'ipBypassAuth', 'ipRestrictAccess']) {
+for (const key of ['displayToken', 'ipAllowlist', 'ipBypassAuth', 'ipRestrictAccess', 'phonesSignedOutAt']) {
   if (state[key] !== undefined) next[key] = state[key];
 }
+// Phones that signed in to the account before this have to do so again.
+if (state.passwordHash) next.phonesSignedOutAt = Date.now();
 
 fs.writeFileSync(tmp, JSON.stringify(next, null, 2) + '\n', { mode: 0o600 });
 NODE

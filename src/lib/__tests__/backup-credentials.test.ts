@@ -10,7 +10,7 @@ import {
 import { commitDataTransaction, withDataTransaction } from '@/lib/data-transaction';
 import { readSecrets, writeSecrets } from '@/lib/secrets';
 import { googleCalendarTokenStore, googlePickerTokenStore } from '@/lib/google-token-stores';
-import { readAuthState } from '@/lib/auth';
+import { clearAuthCache, readAuthState } from '@/lib/auth';
 import { seedDataFile } from '@/test-utils';
 import type { CredentialApplyResult, CredentialPayload } from '@/lib/backup-credentials-types';
 
@@ -338,6 +338,30 @@ describe('planCredentialRestore', () => {
       expect((await plan({ auth: { passwordHash: null, salt: null, cookieSecret: null, ipAllowlist: ['10.0.0.0/24'] } })).bringsFirstPassword).toBe(false);
       expect((await plan({ auth: { passwordHash: 'orphan', salt: null, cookieSecret: 'c' } })).bringsFirstPassword).toBe(false);
       expect((await plan({ secrets: {} })).bringsFirstPassword).toBe(false);
+    });
+  });
+
+  describe('when phones were last signed out', () => {
+    const PASSWORD = { passwordHash: 'h', salt: 's', cookieSecret: 'c' };
+    const restored = async (here: object, brought: object) => {
+      await seedDataFile('data/auth.json', here);
+      clearAuthCache();
+      await restore({ auth: { ...PASSWORD, ...brought } });
+      return (await readAuthState()).phonesSignedOutAt;
+    };
+
+    it('is now when the restore signs everybody out', async () => {
+      const before = Date.now();
+      expect(await restored({ ...PASSWORD, cookieSecret: 'other', phonesSignedOutAt: 5 }, { phonesSignedOutAt: 9 })).toBeGreaterThanOrEqual(before);
+    });
+
+    it('is otherwise the later of the two, leaving out one that is no moment or still to come', async () => {
+      const none = { passwordHash: null, salt: null, cookieSecret: null };
+      expect(await restored(none, { phonesSignedOutAt: 9 })).toBe(9);
+      expect(await restored({ ...none, phonesSignedOutAt: 12 }, { phonesSignedOutAt: 9 })).toBe(12);
+      expect(await restored({ ...PASSWORD, phonesSignedOutAt: 12 }, {})).toBe(12);
+      for (const phonesSignedOutAt of ['9', null, Date.now() + 9e9]) expect(await restored({ ...none, phonesSignedOutAt: 12 }, { phonesSignedOutAt })).toBe(12);
+      expect(await restored(none, {})).toBeUndefined();
     });
   });
 

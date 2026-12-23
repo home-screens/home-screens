@@ -101,10 +101,13 @@ export interface RemoteService {
   cutOff(hubKey: string): Promise<{ ok: true } | ServiceFailure>;
   /**
    * Whether the account vouches for this pass on this hub, which uses it up.
-   * Answers the id of the account sign-in it was made with. Refused with
+   * Answers the id of the account sign-in it was made with, and how long ago
+   * that was: an age, since the hub's clock may be another. Refused with
    * `pass.notGood` when it does not.
    */
-  checkPass(hubKey: string, pass: string): Promise<{ ok: true; signIn: string } | ServiceFailure>;
+  checkPass(hubKey: string, pass: string): Promise<{ ok: true; signIn: string; ageMs: number } | ServiceFailure>;
+  /** Which of these account sign-ins are over. */
+  endedSignIns(hubKey: string, signIns: string[]): Promise<{ ok: true; ended: string[] } | ServiceFailure>;
 }
 
 const UNREACHABLE: ServiceUnreachable = { ok: false, reason: 'unreachable' };
@@ -290,8 +293,15 @@ export function createRemoteService(baseUrl: string, fetchImpl: ServiceFetch): R
     async checkPass(hubKey, pass) {
       const answer = await ask('POST', '/v1/hub/pass', { hubKey, body: { pass } });
       if (!answer.ok) return answer;
-      const { signIn } = answer.json;
-      return typeof signIn === 'string' && SIGN_IN_ID.test(signIn) ? { ok: true, signIn } : UNREACHABLE;
+      const { signIn, ageMs } = answer.json;
+      return typeof signIn === 'string' && SIGN_IN_ID.test(signIn) && typeof ageMs === 'number' && ageMs >= 0 ? { ok: true, signIn, ageMs } : UNREACHABLE;
+    },
+
+    async endedSignIns(hubKey, signIns) {
+      const answer = await ask('POST', '/v1/hub/sign-ins', { hubKey, body: { signIns } });
+      if (!answer.ok) return answer;
+      const { ended } = answer.json;
+      return Array.isArray(ended) && ended.every((signIn) => typeof signIn === 'string') ? { ok: true, ended } : UNREACHABLE;
     },
   };
 }

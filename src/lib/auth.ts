@@ -32,6 +32,13 @@ export interface AuthState {
   displayToken?: string | null;
   /** Epoch timestamp (seconds). Sessions issued before this are rejected. */
   sessionEpoch?: number;
+  /**
+   * When all phones were last signed out (ms): the password changed or was
+   * turned off, or everyone was signed out. An account sign-in from before
+   * then brings no phone in (`phonesSignedOutSince`). Kept while there is no
+   * password, and a first password leaves it alone: nobody is signed out by it.
+   */
+  phonesSignedOutAt?: number;
   /** CIDR entries for the IP allowlist. Empty array = feature inactive. */
   ipAllowlist?: string[];
   /** When true, requests from allowlisted IPs skip display auth. */
@@ -301,6 +308,7 @@ export async function setPassword(newPassword: string): Promise<string> {
     salt,
     cookieSecret,
     displayToken,
+    ...(hasPassword(existing) ? { phonesSignedOutAt: Date.now() } : {}),
     ...standingNotes(salt, remotePasswordProblem(newPassword)),
   });
   await removeAllPhones();
@@ -318,6 +326,7 @@ export async function clearPassword(): Promise<void> {
     ipAllowlist: existing.ipAllowlist,
     ipBypassAuth: existing.ipBypassAuth,
     ipRestrictAccess: existing.ipRestrictAccess,
+    phonesSignedOutAt: hasPassword(existing) ? Date.now() : existing.phonesSignedOutAt,
   });
   await removeAllPhones();
 }
@@ -358,7 +367,7 @@ export async function revokeAllSessions(): Promise<void> {
   // Always a later one than before, or signing everyone out twice in the same
   // second would leave what was signed in between the two.
   const epoch = Math.max(Math.floor(Date.now() / 1000), (state.sessionEpoch ?? 0) + 1);
-  await writeAuthState({ ...state, sessionEpoch: epoch });
+  await writeAuthState({ ...state, sessionEpoch: epoch, phonesSignedOutAt: Date.now() });
   await removeAllPhones();
 }
 
@@ -372,6 +381,17 @@ export function phoneUnknown(): RefusalError {
 /** No phone can sign in to a hub that has no password, whichever way it comes. */
 export function noPhonePassword(): RefusalError {
   return new RefusalError(409, 'phone.noPassword', 'Home Screens needs a password before a phone can sign in. Set one in Settings > Security.');
+}
+
+/**
+ * Whether all phones were signed out in the last `ms`. A moment that is still
+ * to come was noted while this computer's clock was wrong (a Pi has none of
+ * its own), and would keep every phone out until then, so it does not count.
+ */
+export async function phonesSignedOutSince(ms: number): Promise<boolean> {
+  const { phonesSignedOutAt } = await readAuthState();
+  const now = Date.now();
+  return phonesSignedOutAt !== undefined && phonesSignedOutAt <= now && now - phonesSignedOutAt < ms;
 }
 
 /** The sign-in in force now, as phones are tied to it. Null when no phone can be signed in. */

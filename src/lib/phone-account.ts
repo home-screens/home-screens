@@ -9,7 +9,7 @@
  */
 import type { NextRequest } from 'next/server';
 import { fetchWithTimeout } from './api-utils';
-import { currentSignInMark, noPhonePassword } from './auth';
+import { currentSignInMark, noPhonePassword, phonesSignedOutSince } from './auth';
 import { countPassTry, passWaitMs } from './pass-tries';
 import { waitAnswer } from './phone-auth';
 import { createPhone, phoneWithKey, refuseBeforeAsking, removePhone, signInTurnedAway, turnAway, type NewPhone } from './phone-keys';
@@ -34,19 +34,19 @@ async function hubLink(): Promise<{ serviceUrl: string; hubKey: string }> {
   return hub;
 }
 
-/** The account sign-in the service vouches for. Wrong passes are counted. */
-async function signInOf(request: NextRequest, pass: string): Promise<string> {
+/** The account sign-in the service vouches for, and how old it is. Wrong passes are counted. */
+async function signInOf(request: NextRequest, pass: string): Promise<{ signIn: string; ageMs: number }> {
   const { serviceUrl, hubKey } = await hubLink();
   const waitMs = passWaitMs(request);
   if (waitMs > 0) throw waitAnswer(waitMs);
-  let answer: { ok: true; signIn: string } | ServiceFailure | undefined;
+  let answer: { ok: true; signIn: string; ageMs: number } | ServiceFailure | undefined;
   await countPassTry(request, async () => {
     answer = PASS.test(pass)
       ? await createRemoteService(serviceUrl, realFetch).checkPass(hubKey, pass)
       : { ok: false, reason: 'refused', status: 404, code: 'pass.notGood' };
     return { wrong: !answer.ok && answer.reason === 'refused' && answer.code === 'pass.notGood' };
   });
-  if (answer?.ok) return answer.signIn;
+  if (answer?.ok) return answer;
   // Any other no (this hub is not known, asked too often, a service without this route) says nothing about the pass.
   if (answer?.reason === 'refused' && answer.code === 'pass.notGood') throw passRefused();
   throw accountUnreachable();
@@ -68,8 +68,11 @@ export async function issuePhoneKeyForPass(request: NextRequest, pass: string, n
   if (mark === null) throw noPhonePassword();
   const known = phoneWithKey(request.headers.get('authorization'), mark)?.id ?? null;
   refuseBeforeAsking(mark, known !== null);
-  const signIn = await signInOf(request, pass);
+  const { signIn, ageMs } = await signInOf(request, pass);
   await refuseWhenChanged(mark, signIn);
+  // From before everybody was signed out here, by a phone this hub may never have seen or that had signed itself
+  // out by then. One with a good key here came in after that, or its key would be over.
+  if (known === null && await phonesSignedOutSince(ageMs)) throw signInTurnedAway();
   // The phone was removed meanwhile, under a sign-in the hub knew it by. This one is the same phone's.
   if (known !== null && !phonesUnder(mark).some((phone) => phone.id === known) && !phonesUnreadable()) {
     await turnAway(signIn);

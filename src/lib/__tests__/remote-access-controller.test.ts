@@ -86,6 +86,7 @@ function rig(over: Partial<RemoteAccessDeps> = {}) {
       return state.cutOff;
     },
     checkPass: async () => ({ ok: false, reason: 'unreachable' }),
+    endedSignIns: async () => ({ ok: false, reason: 'unreachable' }),
   };
   const made = madeUpLine();
   const deps: RemoteAccessDeps = {

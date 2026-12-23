@@ -219,6 +219,7 @@ const AUTH_STATE_KEYS: readonly (keyof AuthState)[] = [
   'cookieSecret',
   'displayToken',
   'sessionEpoch',
+  'phonesSignedOutAt',
   'ipAllowlist',
   'ipBypassAuth',
   'ipRestrictAccess',
@@ -368,6 +369,11 @@ export async function planCredentialRestore(
       }
       bringsFirstPassword = hasPassword(next) && !hasPassword(await readAuthState());
       endsSignIns = (hasPassword(next) ? signInMark(next) : null) !== await currentSignInMark();
+      // An older backup does not bring back the account sign-ins that were turned away since it was made.
+      const now = await readAuthState();
+      const moments = [next.phonesSignedOutAt, now.phonesSignedOutAt, endsSignIns && hasPassword(now) ? Date.now() : undefined]
+        .filter((at): at is number => typeof at === 'number' && at <= Date.now());
+      next = { ...next, phonesSignedOutAt: moments.length > 0 ? Math.max(...moments) : undefined };
       await plan('data/auth.json', next);
       applied.push('auth');
     }

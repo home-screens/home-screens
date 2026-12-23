@@ -89,7 +89,8 @@ type AuditEvent =
   | { action: 'wall_let_in' | 'wall_let_in_by_window' | 'wall_removed' | 'wall_kept'; ip: string }
   /** `phone` is the id on Settings > Security, never anything of its key. */
   | { action: 'phone_signed_in'; phone: string; through?: 'account' }
-  | { action: 'phone_signed_out' | 'phone_removed' | 'phone_kid_view_on' | 'phone_kid_view_off'; phone: string }
+  | { action: 'phone_signed_out'; phone: string; through?: 'account' }
+  | { action: 'phone_removed' | 'phone_kid_view_on' | 'phone_kid_view_off'; phone: string }
   | { action: 'remote_door_opened'; port: number }
   /** Too many wrong passwords from outside the home; signing in at home goes on. */
   | { action: 'remote_sign_in_paused'; minutes: number }

@@ -67,6 +67,8 @@ export interface FakeRemoteService {
   goneTokens: Set<string>;
   /** Passes the account has given out for this hub, each with the id of the account sign-in it was made with. One that is used is gone. */
   passes: Map<string, string>;
+  /** Account sign-ins that were ended on the website. */
+  endedSignIns: Set<string>;
   /** Makes a pass for that account sign-in. */
   givePass(signIn: string): string;
   /** The address was closed from the website. */
@@ -132,6 +134,7 @@ export async function startFakeRemoteService(): Promise<FakeRemoteService> {
     pushes: [],
     goneTokens: new Set(),
     passes: new Map(),
+    endedSignIns: new Set(),
     givePass: (signIn) => {
       const pass = `hst_${randomBytes(32).toString('base64url')}`;
       fake.passes.set(pass, signIn);
@@ -320,7 +323,10 @@ export async function startFakeRemoteService(): Promise<FakeRemoteService> {
           const signIn = fake.passes.get(pass);
           if (!signIn) return refuse(404, 'pass.notGood');
           fake.passes.delete(pass);
-          return send(200, { signIn });
+          return send(200, { signIn, ageMs: 0 });
+        }
+        if (req.method === 'POST' && url.pathname === '/v1/hub/sign-ins') {
+          return send(200, { ended: (body.signIns as string[]).filter((signIn) => fake.endedSignIns.has(signIn)) });
         }
         if (req.method === 'POST' && url.pathname === '/v1/hub/cut-off') {
           fake.setUp = false;

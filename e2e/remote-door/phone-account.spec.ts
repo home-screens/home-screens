@@ -125,6 +125,20 @@ test('signing everyone out and a password file changed behind the hub both turn 
   expect(await answer(await signIn('sign-in-file'))).toEqual([403, 'phone.signInAgain']);
 });
 
+test('a phone removed on the account is signed out here too, and one that is still good is not', async () => {
+  const [removed, kept] = [await comeIn('sign-in-removed'), await comeIn('sign-in-kept')];
+  service.endedSignIns.add('sign-in-removed');
+  service.down = true;
+  await server.restart();
+  expect([await meStatus(removed.key), await meStatus(kept.key)]).toEqual([200, 200]);
+  service.down = false;
+  // The hub asks when it starts, and then every so often.
+  await server.restart();
+  await expect.poll(() => meStatus(removed.key)).toBe(401);
+  expect(await meStatus(kept.key)).toBe(200);
+  expect(await answer(await signIn('sign-in-removed'))).toEqual([403, 'phone.signInAgain']);
+});
+
 test('nothing of the pass, the hub key or the account sign-in is in the audit log', () => {
   const log = readFileSync(dataFile('audit.log'), 'utf8');
   expect(log).toContain('"through":"account"');
