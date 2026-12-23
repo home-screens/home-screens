@@ -1,7 +1,11 @@
 import { NextResponse } from 'next/server';
 import type { NextRequest } from 'next/server';
 import { publicErrorResponse, SMALL_BODY_BYTES } from '@/lib/api-utils';
-import { readRewardData, redeemReward } from '@/lib/reward-data';
+import { readRewardData, redeemReward, requestReward, type RewardData } from '@/lib/reward-data';
+import { ticketsWithHeld, waitingRequestFor, type RewardRequest } from '@/lib/reward-requests';
+import type { PhoneNews } from '@/lib/phone-news';
+import { tellPhones } from '@/lib/tell-phones';
+import { hasSignedInSession } from '@/lib/auth';
 import { contentRevision } from '@/lib/content-revision';
 import { readFamilyData } from '@/lib/family-data';
 import { withFamilyWrite } from '@/lib/family-api';
@@ -38,10 +42,28 @@ export const GET = async (request: NextRequest) => {
   }
 };
 
-/** POST: redeem a reward for a member. */
+/** What every yes and every "the tickets moved" carries: the numbers a screen adopts at once. */
+const numbersOf = (data: RewardData) => ({
+  balances: data.balances,
+  redemptions: data.redemptions,
+  // Goals too: redeeming the reward someone was saving for clears their goal.
+  goals: data.goals ?? {},
+  requests: data.requests ?? [],
+});
+
+const askedAnswer = (data: RewardData, request: RewardRequest) => NextResponse.json({ asked: { id: request.id }, ...numbersOf(data) });
+
+/**
+ * POST: redeem a reward for a member.
+ *
+ * With "Ask a grown-up first" on, somebody who is not signed in asks for it
+ * instead: the answer carries `asked`, the tickets are held and nothing is
+ * redeemed until a grown-up says yes (`/api/rewards/requests/[id]`).
+ */
 export const POST = async (request: NextRequest) => {
   try {
-    return await withFamilyWrite<{ rewardId?: string; memberId?: string; expectedBalance?: unknown }, Response>(request, { maxBytes: SMALL_BODY_BYTES }, async (body) => {
+    let news: PhoneNews | null = null;
+    const response = await withFamilyWrite<{ rewardId?: string; memberId?: string; expectedBalance?: unknown }, Response>(request, { maxBytes: SMALL_BODY_BYTES }, async (body) => {
     const { rewardId, memberId, expectedBalance } = body;
 
     if (!rewardId || !memberId) {
@@ -70,6 +92,12 @@ export const POST = async (request: NextRequest) => {
       );
     }
 
+    const asksFirst = rewardData.askFirst === true && !(await hasSignedInSession(request));
+    // Already asked for: the same answer again, before the balance is looked
+    // at. Its tickets are held, so a double tap would read as "not enough".
+    const waiting = asksFirst ? waitingRequestFor(rewardData.requests, memberId, rewardId) : undefined;
+    if (waiting) return askedAnswer(rewardData, waiting);
+
     // Check balance
     const balance = rewardData.balances[memberId] ?? 0;
     // The balance the sheet was built from. When it has moved since (the kid
@@ -81,9 +109,7 @@ export const POST = async (request: NextRequest) => {
       return NextResponse.json({
         error: 'The tickets changed since this was opened. Have another look.',
         reason: 'balance',
-        balances: rewardData.balances,
-        redemptions: rewardData.redemptions,
-        goals: rewardData.goals ?? {},
+        ...numbersOf(rewardData),
       }, { status: 409 });
     }
     if (!canAffordReward(balance, reward)) {
@@ -95,7 +121,8 @@ export const POST = async (request: NextRequest) => {
 
     // Spending tickets may need the grown-up code: asked last, so a redeem
     // that would fail anyway says why instead of asking for the code first.
-    const grownUp = await requireGrownUp(request, 'redeem');
+    // Asking spends nothing, and the grown-up is the answer itself.
+    const grownUp = asksFirst ? null : await requireGrownUp(request, 'redeem');
     if (grownUp) return grownUp;
 
     // Look up member name for denormalized snapshot
@@ -103,6 +130,12 @@ export const POST = async (request: NextRequest) => {
     const member = family.members.find((m) => m.id === memberId);
     if (!member) return NextResponse.json({ error: 'This person was removed. Refresh and choose again.' }, { status: 409 });
     const memberName = member.name;
+
+    if (asksFirst) {
+      const { data, request: asked, isNew } = await requestReward(reward, memberId, memberName);
+      if (isNew) news = { kind: 'reward', request: asked, balance: ticketsWithHeld(data, memberId) };
+      return askedAnswer(data, asked);
+    }
 
     let result;
     try {
@@ -113,9 +146,10 @@ export const POST = async (request: NextRequest) => {
       }
       throw err;
     }
-    // Goals too: redeeming the reward someone was saving for clears their goal.
-    return NextResponse.json({ balances: result.balances, redemptions: result.redemptions, goals: result.goals ?? {} });
+    return NextResponse.json(numbersOf(result));
     });
+    if (news) tellPhones(news, request);
+    return response;
   } catch (error) {
     return publicErrorResponse(error, 'Failed to redeem reward');
   }

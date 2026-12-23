@@ -1,4 +1,5 @@
 import { isWallCopy } from './config-revision';
+import { limitedPage } from './phone-session-policy';
 import { publicFetch, type PublicFetchInit } from './hub-request';
 
 const SESSION_EXPIRED_MESSAGE = 'Session expired';
@@ -29,7 +30,18 @@ export async function editorFetch(url: string, options?: EditorFetchInit): Promi
   // hub answered with a wall's copy. Working on it would lose the calendar
   // addresses that copy leaves out.
   if (isWallCopy(res)) throw sessionExpired();
+  if (res.status === 403 && options?.method && options.method !== 'GET' && await needsPassword(res)) {
+    // Somebody asked for this. A poll that is refused stays quiet instead.
+    window.location.href = limitedPage('phone', window.location.pathname + window.location.search);
+    throw new Error(SESSION_EXPIRED_MESSAGE);
+  }
   return res;
+}
+
+/** The phone's own sign-in was used for something that takes the password: a page opened with the password, whose hour is over. */
+async function needsPassword(res: Response): Promise<boolean> {
+  const body: unknown = await res.clone().json().catch(() => null);
+  return (body as { code?: unknown } | null)?.code === 'auth.passwordSignInNeeded';
 }
 
 /**

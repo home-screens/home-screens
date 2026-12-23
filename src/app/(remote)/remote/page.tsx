@@ -1,3 +1,6 @@
+import { headers } from 'next/headers';
+import { sessionIn } from '@/lib/auth';
+import { isPhoneApp } from '@/lib/phone-app';
 import { screenHasSteppedCalendar } from '@/lib/look-ahead';
 import { readConfig } from '@/lib/config';
 import { readChoreSnapshot } from '@/lib/chore-data';
@@ -18,6 +21,9 @@ export const dynamic = 'force-dynamic';
 
 export default async function RemotePage() {
   const config = await readConfig();
+  const asked = await headers();
+  const session = await sessionIn(asked.get('cookie') ?? '').catch(() => null);
+  const signIn = { inApp: isPhoneApp(asked.get('user-agent')), byKey: session?.kind === 'phone' };
 
   // Fallback flat list, used only in single-display mode. In
   // multi-display mode `displayScreens` below is authoritative, because the
@@ -107,20 +113,24 @@ export default async function RemotePage() {
     ))),
   };
 
+  // Making a backup and updating take the password, so a phone signed in with
+  // its own key is not reminded of what it cannot do.
+  const reminder = resolveBackupReminder(config.settings.backupReminder);
   const backupReminder = {
-    ...resolveBackupReminder(config.settings.backupReminder),
+    ...reminder,
+    enabled: reminder.enabled && !signIn.byKey,
     // Automatic backups tell the phone when they stop working, whether or
     // not the reminder itself is on.
-    autoBackup: config.settings.autoBackup?.enabled === true,
+    autoBackup: config.settings.autoBackup?.enabled === true && !signIn.byKey,
   };
   const updateNotification = {
-    enabled: config.settings.updateNotification?.enabled ?? false,
+    enabled: (config.settings.updateNotification?.enabled ?? false) && !signIn.byKey,
   };
   const updateChannel = parseUpdateChannel(config.settings.updateChannel);
 
   return (
     <RemoteClient
-      initialData={{ screens, displayScreens, profiles, activeProfile, choreConfig, choreData, listsOnWall, hasNotes, hasDayNoteCalendar, hasMeals, hasPhotos, photoDirectory, slideshowScreens, calendarScreens, backupReminder, alertDefaultMs, displays, displayProfiles, updateNotification, updateChannel }}
+      initialData={{ signIn, screens, displayScreens, profiles, activeProfile, choreConfig, choreData, listsOnWall, hasNotes, hasDayNoteCalendar, hasMeals, hasPhotos, photoDirectory, slideshowScreens, calendarScreens, backupReminder, alertDefaultMs, displays, displayProfiles, updateNotification, updateChannel }}
     />
   );
 }

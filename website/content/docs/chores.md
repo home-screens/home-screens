@@ -87,6 +87,8 @@ Under **Chores > Rewards** on the family remote:
 - **Balances** shows everyone's tickets and lets a grown-up adjust them by hand. **Give or take tickets…** does it for several people at once and has room for a reason.
 - **History** lists every ticket earned, spent, and given or taken by a grown-up, day by day, with totals for the last 30 days. A reason typed with an adjustment shows here, which answers "why do I only have 12 tickets?". Grown-ups pick whose history to read; kids see their own.
 
+**Ask a grown-up first**, under **Edit list** on the family remote and on **Settings > Family** in the editor, makes every reward a question. It is off until you turn it on. A kid picks a reward on the wall or the kids' page, the tickets are set aside, and it says a grown-up has been asked. You see who is asking at the top of **Chores > Rewards** on the family remote, and on **Settings > Family**. Tap **Say yes** and the reward is theirs, or **Not yet** and the tickets go straight back. If two grown-ups answer, the first answer counts. After a week with no answer the tickets go back by themselves. A grown-up who is signed in gets a reward at once, as before. With no password set nobody counts as signed in, so everyone asks, and anyone who opens the family remote can answer.
+
 On the wall, both rewards stores open on **Tap your name**, so nobody spends someone else's tickets by mistake. The names list the people with chores this week first, then anyone else who has tickets, and leave off anyone with nothing to spend. The store forgets the name a minute after the last touch, or as soon as a reward is redeemed.
 
 Tickets are earned automatically as chores are checked off, using each chore's ticket value. Bonus chores pay the same way.

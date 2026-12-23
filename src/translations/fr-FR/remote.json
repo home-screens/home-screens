@@ -832,7 +832,15 @@
         "confirmBody": "Il te faudra le mot de passe de Home Screens pour revenir. Les autres téléphones et le mur ne changent pas.",
         "confirmButton": "Se déconnecter",
         "failed": "La déconnexion n'a pas fonctionné. Réessaie."
+      },
+      "app": {
+        "label": "Réglages de ce téléphone",
+        "description": "Quel Home Screens, la vue enfant et la déconnexion."
       }
+    },
+    "withPassword": {
+      "label": "Plus de réglages",
+      "description": "Les sauvegardes, le redémarrage et le code parental demandent le mot de passe."
     }
   },
   "photosTab": {
@@ -1078,7 +1086,11 @@
   },
   "choresKidView": {
     "notConfigured": "Aucune tâche pour l'instant. Demande à un grand d'ajouter un tableau de tâches au mur.",
-    "cannotSave": "Rien ne peut être enregistré pour l'instant, donc les coches ne restent pas. Demande à un grand de regarder."
+    "cannotSave": "Rien ne peut être enregistré pour l'instant, donc les coches ne restent pas. Demande à un grand de regarder.",
+    "nobody": {
+      "title": "Ce téléphone n'est encore réglé pour personne",
+      "body": "Demande à un grand de choisir de qui il montre les tâches."
+    }
   },
   "timers": {
     "title": "Minuteurs",

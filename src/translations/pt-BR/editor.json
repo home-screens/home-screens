@@ -2775,6 +2775,22 @@
         "disableAuth": "Desativar a senha",
         "logOut": "Sair"
       },
+      "phones": {
+        "heading": "Celulares",
+        "hint": "Celulares conectados com o app Home Screens. Remova os que você não usa mais ou não reconhece.",
+        "lastUsed": "último uso {time}",
+        "removeConsequence": "Este celular é desconectado na hora. Para usá-lo de novo, entre com a senha.",
+        "removeFailed": "Não foi possível desconectar esse celular. Tente de novo.",
+        "view": {
+          "label": "Para que serve {name}",
+          "grownUp": "Para adultos",
+          "everybody": "Modo criança: tarefas de todos",
+          "one": "Modo criança: {name}",
+          "nobody": "Modo criança: ninguém ainda",
+          "hint": "O modo criança mostra só tarefas e recompensas. Para voltar atrás no celular, é preciso a senha.",
+          "failed": "Não foi possível mudar esse celular. Tente de novo."
+        }
+      },
       "revokeSessions": {
         "button": "Desconectar todo mundo",
         "warning": "Todo mundo é desconectado, incluindo você neste aparelho.",
@@ -3788,6 +3804,10 @@
           "one": "Os painéis, a página de tarefas e os celulares sem login não vão aceitar o código dos adultos por mais {count} minuto.",
           "other": "Os painéis, a página de tarefas e os celulares sem login não vão aceitar o código dos adultos por mais {count} minutos."
         }
+      },
+      "askFirst": {
+        "heading": "Recompensas",
+        "label": "Perguntar a um adulto primeiro"
       }
     },
     "touchAlignment": {

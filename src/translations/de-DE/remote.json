@@ -832,7 +832,15 @@
         "confirmBody": "Du brauchst das Home-Screens-Passwort, um wieder hineinzukommen. Andere Handys und das Display ändern sich nicht.",
         "confirmButton": "Abmelden",
         "failed": "Das Abmelden hat nicht geklappt. Versuch es noch einmal."
+      },
+      "app": {
+        "label": "Einstellungen für dieses Handy",
+        "description": "Welches Home Screens, Kinderansicht und Abmelden."
       }
+    },
+    "withPassword": {
+      "label": "Weitere Einstellungen",
+      "description": "Backups, Neustarten und der Erwachsenen-Code brauchen das Passwort."
     }
   },
   "photosTab": {
@@ -1078,7 +1086,11 @@
   },
   "choresKidView": {
     "notConfigured": "Noch keine Aufgaben. Bitte einen Erwachsenen, eine Aufgabentafel an der Wand einzurichten.",
-    "cannotSave": "Gerade kann nichts gespeichert werden, deine Häkchen bleiben also nicht. Bitte einen Erwachsenen, nachzusehen."
+    "cannotSave": "Gerade kann nichts gespeichert werden, deine Häkchen bleiben also nicht. Bitte einen Erwachsenen, nachzusehen.",
+    "nobody": {
+      "title": "Dieses Handy ist noch für niemanden eingerichtet",
+      "body": "Bitte einen Erwachsenen auszuwählen, wessen Aufgaben es zeigt."
+    }
   },
   "timers": {
     "title": "Timer",

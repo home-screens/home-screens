@@ -11,7 +11,9 @@
  * next route someone adds; listing what is open cannot.
  */
 import type { IncomingHttpHeaders, OutgoingHttpHeaders } from 'node:http';
+import { limitedAnswer, limitedPage, sessionMay, type SessionKind } from './phone-session-policy';
 import { DOOR_SECRET_HEADER } from './remote-request';
+import { DEVIOUS_PATH, matchesRoute } from './route-patterns';
 
 /* ─── What passes with no sign-in ─────────────── */
 
@@ -42,14 +44,8 @@ export const REMOTE_OPEN_ROUTES: readonly OpenRoute[] = [
   { methods: READ, path: '/api/auth/status', reason: 'answers only whether a password is set, whether this browser is signed in and whether its address is turned away, which the sign-in page asks first.' },
   { methods: READ, path: '/api/i18n/', reason: 'the words on the sign-in page, the same for every household.' },
   { methods: READ, path: '/api/plugins/auth/callback', reason: 'where a plugin\'s account sign-in returns to; its signed state is the proof.' },
+  { methods: READ, path: '/api/phone/hello', reason: 'tells the phone app that this is a Home Screens new enough for it, in one number, before anybody signs in.' },
 ];
-
-/**
- * A path that tries to mean something other than what it says: an encoded
- * slash, backslash or dot, a dot segment, a doubled slash. Nothing carrying
- * one is let through as open.
- */
-const DEVIOUS_PATH = /%2f|%5c|%2e|\\|\/\/|\/\.\.?(?:\/|$)/i;
 
 /**
  * Whether a stranger may have this. Judged on the path exactly as it was
@@ -60,12 +56,7 @@ const DEVIOUS_PATH = /%2f|%5c|%2e|\\|\/\/|\/\.\.?(?:\/|$)/i;
  */
 function isOpen(method: string, target: { pathname: string; rawPath: string }): boolean {
   if (target.rawPath !== target.pathname || DEVIOUS_PATH.test(target.rawPath)) return false;
-  return REMOTE_OPEN_ROUTES.some((route) => {
-    if (!route.methods.includes(method)) return false;
-    return route.path.endsWith('/')
-      ? target.pathname.startsWith(route.path) && target.pathname.length > route.path.length
-      : target.pathname === route.path;
-  });
+  return REMOTE_OPEN_ROUTES.some((route) => route.methods.includes(method) && matchesRoute(route.path, target.pathname));
 }
 
 /**
@@ -77,12 +68,60 @@ function isOpen(method: string, target: { pathname: string; rawPath: string }): 
  */
 const OPEN_BODY_BYTES = 8 * 1024;
 
+/* ─── What a phone's key opens ────────────────── */
+
+interface PhoneRoute {
+  method: string;
+  /** The exact path. A `:name` stands for one piece of it, never for a slash. */
+  path: string;
+  /** The most the request may send. */
+  maxBodyBytes: number;
+}
+
+/** A few short fields fit many times over. */
+const PHONE_BODY_BYTES = 8 * 1024;
+/** A picture of at most 10 MB, and room for the form around it. */
+export const PHONE_PHOTO_BODY_BYTES = 11 * 1024 * 1024;
+
+/**
+ * Everything the key of a phone that is signed in may ask for from outside,
+ * each by its exact method and path, and nothing else: a stolen key must not
+ * be worth more than what the app does with it. The app's `docs/CONTRACT.md`
+ * describes them. Pinned in `remote-door-policy.test.ts` like the list above.
+ *
+ * Making a key (`POST /api/phone/keys`) is not here: that takes a sign-in
+ * with the password.
+ */
+export const REMOTE_PHONE_ROUTES: readonly PhoneRoute[] = [
+  { method: 'POST', path: '/api/phone/session', maxBodyBytes: PHONE_BODY_BYTES },
+  { method: 'GET', path: '/api/phone/today', maxBodyBytes: PHONE_BODY_BYTES },
+  { method: 'POST', path: '/api/phone/requests/:id', maxBodyBytes: PHONE_BODY_BYTES },
+  { method: 'POST', path: '/api/phone/shopping', maxBodyBytes: PHONE_BODY_BYTES },
+  { method: 'POST', path: '/api/phone/shopping/:itemId', maxBodyBytes: PHONE_BODY_BYTES },
+  { method: 'POST', path: '/api/phone/timer', maxBodyBytes: PHONE_BODY_BYTES },
+  { method: 'GET', path: '/api/phone/walls', maxBodyBytes: PHONE_BODY_BYTES },
+  { method: 'POST', path: '/api/phone/photos', maxBodyBytes: PHONE_PHOTO_BODY_BYTES },
+  { method: 'GET', path: '/api/phone/me', maxBodyBytes: PHONE_BODY_BYTES },
+  { method: 'PUT', path: '/api/phone/me', maxBodyBytes: PHONE_BODY_BYTES },
+  { method: 'DELETE', path: '/api/phone/me', maxBodyBytes: PHONE_BODY_BYTES },
+  { method: 'PUT', path: '/api/phone/push', maxBodyBytes: PHONE_BODY_BYTES },
+  { method: 'PUT', path: '/api/phone/view', maxBodyBytes: PHONE_BODY_BYTES },
+];
+
+/** The phone route a request names, or null. The door looks at a key only when there is one. */
+export function phoneRouteFor(method: string, rawUrl: string | undefined): PhoneRoute | null {
+  const target = parseTarget(rawUrl);
+  // The same care as for an open path: one that could be read two ways is neither.
+  if (!target || target.rawPath !== target.pathname || DEVIOUS_PATH.test(target.rawPath)) return null;
+  return REMOTE_PHONE_ROUTES.find((route) => route.method === method.toUpperCase() && matchesRoute(route.path, target.pathname)) ?? null;
+}
+
 /* ─── The decision ────────────────────────────── */
 
 export type DoorDecision =
   /**
    * Hand the request to the hub. `maxBodyBytes` is set for a request let
-   * through with no sign-in: the most it may send.
+   * through with no sign-in or on a phone's key: the most it may send.
    */
   | { action: 'pass'; maxBodyBytes?: number }
   /** The hub has no password, so nothing may come in from outside. */
@@ -90,6 +129,13 @@ export type DoorDecision =
   | { action: 'weak-password' }
   /** A page asked for with no sign-in: send the browser to the sign-in page. */
   | { action: 'sign-in'; location: string }
+  /** A phone's key that is not good any more, on a route of its own: the app is told to forget it. */
+  | { action: 'phone-unknown' }
+  /** Too many of those from one visitor. */
+  | { action: 'phone-wait'; waitMs: number }
+  /** A phone's own sign-in, on something it is not for: the page to go to instead, or the refusal. */
+  | { action: 'limited-page'; location: string }
+  | { action: 'limited'; body: ReturnType<typeof limitedAnswer> }
   /** Anything else asked for with no sign-in. */
   | { action: 'refuse'; status: 400 | 401 };
 
@@ -120,17 +166,25 @@ export interface DoorRequest {
    * long enough (`remote-password.ts`), or one that is.
    */
   password: 'none' | 'weak' | 'ok';
-  /** The request carries a grown-up's sign-in that checks out. */
-  signedIn: boolean;
+  /** The sign-in the request carries, once it checks out, or null for none. */
+  signedIn: SessionKind | null;
+  /** What the `Authorization` header holds, as the hub sees it: a phone's key that checks out, one that does not, or nothing. */
+  phoneKey: PhoneKeyFound;
 }
+
+export type PhoneKeyFound = 'none' | 'good' | { waitMs: number };
 
 /**
  * What the door does with one request. Order matters: no password, or one
- * too short for the outside, closes everything, a sign-in lets anything through, and with no sign-in only the
- * open list passes, with a small limit on what it may send.
+ * too short for the outside, closes everything, a sign-in made with the
+ * password lets anything through, a phone's own sign-in lets through what
+ * `phone-session-policy.ts` lists for it, and with neither only the open list
+ * passes, with a small limit on what it may send. A phone's key opens the
+ * phone's own routes and is worth nothing anywhere else.
  *
  * A wall's cookie, the display key and a media token are not asked about on
- * purpose. Outside the home only a grown-up's sign-in counts.
+ * purpose. Outside the home only a grown-up's sign-in counts, or a phone one
+ * of them signed in.
  */
 export function decideAtDoor(request: DoorRequest): DoorDecision {
   const target = parseTarget(request.rawUrl);
@@ -138,12 +192,27 @@ export function decideAtDoor(request: DoorRequest): DoorDecision {
   if (request.password === 'none') return { action: 'no-password' };
   if (request.password === 'weak') return { action: 'weak-password' };
   const method = request.method.toUpperCase();
-  if (request.signedIn) return { action: 'pass' };
+  if (request.signedIn === 'password') return { action: 'pass' };
+  if (request.signedIn && target.rawPath === target.pathname && sessionMay(request.signedIn, method, target.pathname)) {
+    // Only a grown-up's pages send pictures; the others have a few words to say.
+    return request.signedIn === 'phone' ? { action: 'pass' } : { action: 'pass', maxBodyBytes: OPEN_BODY_BYTES };
+  }
   if (isOpen(method, target)) return { action: 'pass', maxBodyBytes: OPEN_BODY_BYTES };
+  const phoneRoute = phoneRouteFor(method, request.rawUrl);
+  if (phoneRoute && request.phoneKey !== 'none') {
+    if (request.phoneKey === 'good') return { action: 'pass', maxBodyBytes: phoneRoute.maxBodyBytes };
+    const { waitMs } = request.phoneKey;
+    return waitMs > 0 ? { action: 'phone-wait', waitMs } : { action: 'phone-unknown' };
+  }
   const wantsPage =
     (method === 'GET' || method === 'HEAD')
     && !target.pathname.startsWith('/api/')
     && (request.accept ?? '').includes('text/html');
+  if (request.signedIn) {
+    return wantsPage
+      ? { action: 'limited-page', location: limitedPage(request.signedIn, target.pathname + target.search) }
+      : { action: 'limited', body: limitedAnswer(request.signedIn) };
+  }
   if (!wantsPage) return { action: 'refuse', status: 401 };
   return { action: 'sign-in', location: `/login?from=${encodeURIComponent(target.pathname + target.search)}` };
 }

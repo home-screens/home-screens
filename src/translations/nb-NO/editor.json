@@ -2775,6 +2775,22 @@
         "disableAuth": "Slå av passordet",
         "logOut": "Logg ut"
       },
+      "phones": {
+        "heading": "Telefoner",
+        "hint": "Telefoner som er logget inn med Home Screens-appen. Fjern dem du ikke bruker lenger eller ikke kjenner igjen.",
+        "lastUsed": "sist brukt {time}",
+        "removeConsequence": "Telefonen blir logget ut med en gang. Logg inn med passordet for å bruke den igjen.",
+        "removeFailed": "Kunne ikke logge ut telefonen. Prøv igjen.",
+        "view": {
+          "label": "Hva {name} brukes til",
+          "grownUp": "For voksne",
+          "everybody": "Barnevisning: alles plikter",
+          "one": "Barnevisning: {name}",
+          "nobody": "Barnevisning: ingen ennå",
+          "hint": "Barnevisning viser bare plikter og belønninger. Det kreves passord for å bytte tilbake på telefonen.",
+          "failed": "Kunne ikke endre telefonen. Prøv igjen."
+        }
+      },
       "revokeSessions": {
         "button": "Logg ut alle",
         "warning": "Alle som er logget inn, blir logget ut, også du på denne enheten.",
@@ -3788,6 +3804,10 @@
           "one": "Veggene, pliktsiden og telefoner som ikke er logget inn, tar ikke imot voksenkoden på {count} minutt til.",
           "other": "Veggene, pliktsiden og telefoner som ikke er logget inn, tar ikke imot voksenkoden på {count} minutter til."
         }
+      },
+      "askFirst": {
+        "heading": "Belønninger",
+        "label": "Spør en voksen først"
       }
     },
     "touchAlignment": {

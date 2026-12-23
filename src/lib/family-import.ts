@@ -69,7 +69,9 @@ export async function planFamilyRestore(body: BackupContent, extraFiles?: Readon
   for (const [path, value] of files) {
     const before = await readTransactionFile(path);
     const after = json(value);
-    if (before !== after) changes.push({ path, before, after });
+    // A file that holds secrets stays private when a repair rewrites it.
+    const mode = MEMBER_REFERENCE_DOMAINS.find((domain) => domain.path === path)?.mode;
+    if (before !== after) changes.push({ path, before, after, ...(mode === undefined ? {} : { mode }) });
   }
   const moved = !!(chores.members?.length || config.settings.calendar?.people?.length);
   const evidence = moved || Object.keys(referenceEvidence).length > 0 || replacedConfigWarning ? {

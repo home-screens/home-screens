@@ -11,6 +11,9 @@ vi.mock('@/lib/family-data', () => ({
   readFamilyData: vi.fn(async () => ({ members: [], groups: [] })),
 }));
 
+const requireKidMayActFor = vi.fn(async (..._asked: unknown[]) => {});
+vi.mock('@/lib/auth', () => ({ requireKidMayActFor: (...asked: unknown[]) => requireKidMayActFor(...asked) }));
+
 import { withFamilyWrite } from '@/lib/family-api';
 
 const CAP = 1024;
@@ -30,6 +33,15 @@ describe('withFamilyWrite', () => {
     expect(await res.json()).toEqual({ got: 'car' });
     expect(operation).toHaveBeenCalledWith({ choreId: 'car' });
     expect(withDataTransaction).toHaveBeenCalledTimes(1);
+  });
+
+  it('asks whether a child\'s phone may act for the person named, before taking the lock', async () => {
+    requireKidMayActFor.mockRejectedValueOnce(new Error('not this child'));
+    const operation = vi.fn();
+    await expect(withFamilyWrite(post(JSON.stringify({ memberId: 'm2' })), { maxBytes: CAP }, operation)).rejects.toThrow('not this child');
+    expect(requireKidMayActFor).toHaveBeenCalledWith(expect.anything(), 'm2');
+    expect(operation).not.toHaveBeenCalled();
+    expect(withDataTransaction).not.toHaveBeenCalled();
   });
 
   it('answers 413 to an honest oversized Content-Length without reading the body or taking the lock', async () => {

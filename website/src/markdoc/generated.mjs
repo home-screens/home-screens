@@ -35,6 +35,7 @@ const ACCESS_LABELS = {
   display: 'Display',
   media: 'Media',
   adopted: 'Adopted display',
+  phone: 'Phone',
 }
 
 const schemaCache = new Map()

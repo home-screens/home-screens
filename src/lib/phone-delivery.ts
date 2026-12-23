@@ -1,0 +1,119 @@
+/**
+ * Getting one piece of news to the phones that should hear it: the words, the
+ * lock, the service. `tell-phones.ts` is what the rest of the hub calls.
+ */
+import { randomUUID } from 'node:crypto';
+import { DEFAULT_LOCALE } from '@/i18n/manifest';
+import { serverTranslate } from '@/i18n/server-translate';
+import { currentSignInMark, phoneBehind } from './auth';
+import { claimAllDone, everybodyDone } from './chores-all-done';
+import { readConfigCached } from './config-cache';
+import { readFamilyData } from './family-data';
+import { householdTimezone } from './household-day';
+import { logger } from './logger';
+import { forgetPushToken } from './phone-keys';
+import { phonesUnder, type PhoneEntry } from './phone-keys-file';
+import { allDoneWords, noteWords, phonesListening, phonesToTell, rewardWords, timerWords, type PhoneNews } from './phone-news';
+import { PUSH_BATCH, pushToPhones, type PushFetch, type PushMessage } from './phone-push-service';
+import { messageText, sealForPhone, type PhoneMessage } from './phone-seal';
+import { linkedService } from './remote-access-link';
+import { wallClockParts } from './timezone';
+
+const log = logger('phone-news');
+
+/** The service may take 20 seconds when Apple is slow. */
+const SEND_TIMEOUT_MS = 35_000;
+/** How long to stay quiet after "not now". Short enough that notifications work soon after somebody subscribes. */
+const NOT_NOW_MS = 15 * 60_000;
+
+/** On `globalThis`, because every route is bundled apart and they share one service. */
+interface PauseState { hubKey: string; until: number; code: string }
+const pauseKey = Symbol.for('home-screens.phone-news.pause.v1');
+const globals = globalThis as typeof globalThis & { [pauseKey]?: PauseState | null };
+
+const realFetch: PushFetch = (url, init) => fetch(url, {
+  ...init,
+  cache: 'no-store',
+  // The service answers where it is asked; anything else is not the service.
+  redirect: 'error',
+  signal: AbortSignal.timeout(SEND_TIMEOUT_MS),
+});
+
+/** The words for this news in the household's language, or null when there is nothing to say after all. */
+async function wordsFor(news: PhoneNews) {
+  const locale = (await readConfigCached()).settings.locale ?? DEFAULT_LOCALE;
+  const t = await serverTranslate(locale, 'core');
+  switch (news.kind) {
+    case 'reward': return rewardWords(t, news);
+    case 'timer': return timerWords(t, news);
+    case 'note': {
+      const { members } = await readFamilyData();
+      return noteWords(t, news.note, members.find((member) => member.id === news.note.authorId)?.name);
+    }
+    case 'allDone': {
+      const names = await everybodyDone(news.date);
+      return names && await claimAllDone(news.date) ? allDoneWords(t, locale, names) : null;
+    }
+  }
+}
+
+/** What a later message about the same thing replaces. An id and nothing more: the service and Apple can read this one. */
+function collapseId(news: PhoneNews, id: string): string {
+  const about = news.kind === 'reward' ? news.request.id : news.kind === 'timer' ? news.session.id : id;
+  return /^[\w-]{1,64}$/.test(about) ? about : id;
+}
+
+function sealed(phone: PhoneEntry, text: string, rest: Pick<PushMessage, 'collapseId' | 'urgent'>): PushMessage[] {
+  try {
+    return phone.push ? [{ ...phone.push, sealed: sealForPhone(phone, text), ...rest }] : [];
+  } catch (error) {
+    // One phone with a damaged key does not keep the others from hearing.
+    log.error(`could not lock a notification for the phone ${phone.id}`, error);
+    return [];
+  }
+}
+
+async function send(messages: readonly PushMessage[], { serviceUrl, hubKey }: { serviceUrl: string; hubKey: string }): Promise<void> {
+  for (let at = 0; at < messages.length; at += PUSH_BATCH) {
+    const batch = messages.slice(at, at + PUSH_BATCH);
+    const answer = await pushToPhones(serviceUrl, hubKey, batch, realFetch);
+    if (!answer.ok) {
+      if (answer.reason === 'notNow') {
+        if (globals[pauseKey]?.code !== answer.code) log.info(`Phones are not sent notifications for now: ${answer.code}`);
+        globals[pauseKey] = { hubKey, until: Date.now() + NOT_NOW_MS, code: answer.code };
+      } else {
+        log.warn('A notification could not be handed over: the service did not answer.');
+      }
+      return;
+    }
+    globals[pauseKey] = null;
+    const gone = batch.filter((_, i) => answer.statuses[i] === 'gone').map(({ token }) => token);
+    if (gone.length > 0) await forgetPushToken(gone);
+    const missed = answer.statuses.filter((status) => status === 'failed' || status === 'tooMany').length;
+    if (missed > 0) log.warn(`${missed} of ${batch.length} notifications were not sent on.`);
+  }
+}
+
+/** Tell every phone that should hear it. `request` is what caused it, so the phone behind it is left out. */
+export async function deliverNews(news: PhoneNews, request?: Request, now = new Date()): Promise<void> {
+  const hub = await linkedService();
+  if (!hub) return;
+  const pause = globals[pauseKey];
+  if (pause?.hubKey === hub.hubKey && Date.now() < pause.until) return;
+
+  const listening = phonesListening(phonesUnder(await currentSignInMark()), news.kind);
+  if (listening.length === 0) return;
+  const [words, timezone, causedBy] = await Promise.all([wordsFor(news), householdTimezone(), request ? phoneBehind(request) : null]);
+  if (!words) return;
+  const phones = phonesToTell(listening, news.kind, causedBy, wallClockParts(now, timezone).minuteOfDay);
+
+  const id = randomUUID();
+  const message: PhoneMessage = { v: 1, id, kind: news.kind, ...words, sentAt: now.getTime() };
+  const rest = {
+    collapseId: collapseId(news, id),
+    // Somebody is waiting for these two. The others may wait until the phone is awake.
+    ...(news.kind === 'reward' || news.kind === 'timer' ? { urgent: true as const } : {}),
+  };
+  const text = messageText(message);
+  await send(phones.flatMap((phone) => sealed(phone, text, rest)), hub);
+}

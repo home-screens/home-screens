@@ -2787,6 +2787,22 @@
         "disableAuth": "Desactivar la contraseña",
         "logOut": "Cerrar sesión"
       },
+      "phones": {
+        "heading": "Teléfonos",
+        "hint": "Teléfonos con la sesión iniciada en la app Home Screens. Quita los que ya no uses o no reconozcas.",
+        "lastUsed": "último uso {time}",
+        "removeConsequence": "La sesión de este teléfono se cierra al momento. Para volver a usarlo, inicia sesión con la contraseña.",
+        "removeFailed": "No se ha podido cerrar la sesión de ese teléfono. Inténtalo de nuevo.",
+        "view": {
+          "label": "Para qué es {name}",
+          "grownUp": "Para mayores",
+          "everybody": "Vista infantil: las tareas de todos",
+          "one": "Vista infantil: {name}",
+          "nobody": "Vista infantil: nadie todavía",
+          "hint": "La vista infantil solo muestra tareas y recompensas. Para volver atrás en el teléfono hace falta la contraseña.",
+          "failed": "No se ha podido cambiar ese teléfono. Inténtalo de nuevo."
+        }
+      },
       "revokeSessions": {
         "button": "Cerrar sesión a todos",
         "warning": "Se cierra la sesión de todos, incluida la tuya en este dispositivo.",
@@ -3800,6 +3816,10 @@
           "one": "Los monitores, la página de tareas y los móviles sin sesión no aceptarán el código de los mayores durante {count} minuto más.",
           "other": "Los monitores, la página de tareas y los móviles sin sesión no aceptarán el código de los mayores durante {count} minutos más."
         }
+      },
+      "askFirst": {
+        "heading": "Premios",
+        "label": "Preguntar antes a una persona mayor"
       }
     },
     "touchAlignment": {

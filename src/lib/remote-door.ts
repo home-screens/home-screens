@@ -3,11 +3,12 @@
  * outside the home come in through. A tunnel is pointed at it and never at
  * the hub's own port.
  *
- * It decides with `remote-door-policy.ts` (refuse unless signed in, bar what
- * the sign-in page needs), then passes what it lets through to the hub's own
- * port over loopback, marked with a secret that `server-ip-patch.ts` turns
- * into the `x-hs-remote` stamp. Nothing behind the hub's own port changes
- * for anyone at home.
+ * It decides with `remote-door-policy.ts` (refuse unless signed in with the
+ * password, bar what the sign-in page needs, the phone app's own routes for a
+ * phone's key, and the pages a phone's own sign-in is for),
+ * then passes what it lets through to the hub's own port over loopback,
+ * marked with a secret that `server-ip-patch.ts` turns into the `x-hs-remote`
+ * stamp. Nothing behind the hub's own port changes for anyone at home.
  *
  * Not a custom Next server: the standalone build cannot use one. Not a rule
  * in `src/proxy.ts` either: that file is skipped for some paths, sees only
@@ -20,9 +21,12 @@ import crypto from 'node:crypto';
 import { pipeline } from 'node:stream';
 import net, { type Socket } from 'node:net';
 import { promises as dns } from 'node:dns';
-import { decideAtDoor, headersForHub, headersForVisitor, parseTarget, type DoorDecision } from './remote-door-policy';
+import { decideAtDoor, headersForHub, headersForVisitor, parseTarget, phoneRouteFor, type DoorDecision, type PhoneKeyFound } from './remote-door-policy';
+import type { SessionKind } from './phone-session-policy';
 import { setDoorSecret } from './remote-request';
 import { normalizeIp } from './ip-allowlist';
+import { remoteVisitorIp } from './client-ip';
+import { outsideGuessKey } from './guess-key';
 import { logger } from './logger';
 import { audit } from './audit';
 import { REMOTE_MIN_PASSWORD_LENGTH } from './remote-password';
@@ -47,8 +51,14 @@ export interface RemoteDoorOptions {
   secret: string;
   /** The hub's password as the outside sees it. */
   password: () => Promise<'none' | 'weak' | 'ok'>;
-  /** Whether a `Cookie` header holds a grown-up's sign-in that checks out. */
-  signedIn: (cookieHeader: string) => Promise<boolean>;
+  /** The sign-in a `Cookie` header holds, once it checks out: what it is worth differs by kind. */
+  signedIn: (cookieHeader: string) => Promise<SessionKind | null>;
+  /**
+   * Whether an `Authorization` header holds the key of a phone that is signed
+   * in, with wrong ones counted against `guesser` and `waitMs` set once there
+   * were too many. Asked only on a phone's own routes. Left out, no key is good.
+   */
+  phoneKey?: (authorization: string, guesser: string) => Promise<{ ok: true } | { ok: false; waitMs: number }>;
   /**
    * Whether an address that connected to the door is the tunnel. Asked only
    * about addresses that are not the hub's own, which always is. Left out,
@@ -102,7 +112,7 @@ const WEAK_PASSWORD_PAGE = NO_PASSWORD_PAGE.replace(
 /** Answers that never reach the hub. Each forbids any copy being kept. */
 function answerAtDoor(res: http.ServerResponse, decision: Exclude<DoorDecision, { action: 'pass' }>): void {
   const common = { 'cache-control': 'private, no-store', connection: 'close' };
-  if (decision.action === 'sign-in') {
+  if (decision.action === 'sign-in' || decision.action === 'limited-page') {
     res.writeHead(307, { ...common, location: decision.location });
     res.end();
     return;
@@ -112,6 +122,22 @@ function answerAtDoor(res: http.ServerResponse, decision: Exclude<DoorDecision, 
     res.end(decision.action === 'no-password' ? NO_PASSWORD_PAGE : WEAK_PASSWORD_PAGE);
     return;
   }
+  if (decision.action === 'phone-wait') {
+    const retryAfterSeconds = Math.max(1, Math.ceil(decision.waitMs / 1000));
+    res.writeHead(429, { ...common, 'content-type': 'application/json', 'retry-after': String(retryAfterSeconds) });
+    res.end(JSON.stringify({ error: 'Too many tries. Try again later.', code: 'rate_limited', retryAfterSeconds }));
+    return;
+  }
+  if (decision.action === 'phone-unknown') {
+    res.writeHead(401, { ...common, 'content-type': 'application/json' });
+    res.end(JSON.stringify({ error: 'This phone is not signed in any more. Sign in again with the password.', code: 'phone.unknown' }));
+    return;
+  }
+  if (decision.action === 'limited') {
+    res.writeHead(403, { ...common, 'content-type': 'application/json' });
+    res.end(JSON.stringify(decision.body));
+    return;
+  }
   const body = decision.status === 401 ? { error: 'Authentication required' } : { error: 'Bad request' };
   res.writeHead(decision.status, { ...common, 'content-type': 'application/json' });
   res.end(JSON.stringify(body));
@@ -119,13 +145,13 @@ function answerAtDoor(res: http.ServerResponse, decision: Exclude<DoorDecision, 
 
 function tooMuch(res: http.ServerResponse): void {
   res.writeHead(413, { 'cache-control': 'private, no-store', 'content-type': 'application/json', connection: 'close' });
-  res.end(JSON.stringify({ error: 'That is too much to send before signing in.' }));
+  res.end(JSON.stringify({ error: 'That is too much to send.' }));
 }
 
 interface Passing {
   pathname: string;
   fromTunnel: boolean;
-  /** The most the request may send, for one let through with no sign-in. */
+  /** The most the request may send, for one let through with no sign-in or on a phone's key. */
   maxBodyBytes: number | undefined;
 }
 
@@ -188,6 +214,16 @@ function passToHub(req: http.IncomingMessage, res: http.ServerResponse, options:
   });
 }
 
+/** What the request's `Authorization` header is worth on the route it asks for. */
+async function phoneKeyOf(req: http.IncomingMessage, options: RemoteDoorOptions): Promise<PhoneKeyFound> {
+  const { authorization } = req.headers;
+  if (!authorization || !phoneRouteFor(req.method ?? 'GET', req.url)) return 'none';
+  const forwarded = req.headers['x-forwarded-for'];
+  const visitor = await cameFromTunnel(req, options) ? remoteVisitorIp(Array.isArray(forwarded) ? forwarded.join(',') : forwarded) : 'unknown';
+  const answer = await options.phoneKey?.(authorization, outsideGuessKey(visitor)) ?? { ok: false, waitMs: 0 };
+  return answer.ok ? 'good' : { waitMs: answer.waitMs };
+}
+
 /**
  * The door as a server, not yet listening. Taking its facts as functions
  * lets a test stand a made-up hub behind it.
@@ -199,13 +235,15 @@ export function createRemoteDoor(options: RemoteDoorOptions): http.Server {
       options.arrived?.(typeof reachCheck === 'string' ? reachCheck : undefined);
       const cookie = req.headers.cookie ?? '';
       const password = await options.password();
-      const signedIn = password === 'ok' && cookie.includes('hs-session=') ? await options.signedIn(cookie) : false;
+      const signedIn = password === 'ok' && cookie.includes('hs-session=') ? await options.signedIn(cookie) : null;
+      const phoneKey = password === 'ok' && signedIn !== 'password' ? await phoneKeyOf(req, options) : 'none';
       const decision = decideAtDoor({
         method: req.method ?? 'GET',
         rawUrl: req.url,
         accept: req.headers.accept,
         password,
         signedIn,
+        phoneKey,
       });
       if (decision.action !== 'pass') {
         answerAtDoor(res, decision);
@@ -329,8 +367,9 @@ function openDoor(env: Record<string, string | undefined>, opener: DoorOpener): 
 }
 
 async function listen(env: Record<string, string | undefined>, opener: DoorOpener): Promise<DoorOpening> {
-  const [{ cookiesHoldSignIn, passwordForOutside }, { getInstallType }] = await Promise.all([
+  const [{ sessionIn, passwordForOutside }, { checkPhoneKey }, { getInstallType }] = await Promise.all([
     import('./auth'),
+    import('./phone-auth'),
     import('./host-capabilities'),
   ]);
   const port = portFrom(env.HS_REMOTE_PORT, DEFAULT_REMOTE_PORT);
@@ -341,7 +380,8 @@ async function listen(env: Record<string, string | undefined>, opener: DoorOpene
     appPort,
     secret,
     password: passwordForOutside,
-    signedIn: cookiesHoldSignIn,
+    signedIn: async (cookieHeader) => (await sessionIn(cookieHeader))?.kind ?? null,
+    phoneKey: checkPhoneKey,
     isTunnel: tunnelCheckFrom(env.HS_REMOTE_TUNNEL),
     arrived: (reachCheck) => {
       if (reachCheck && state.expecting && sameText(reachCheck, state.expecting)) state.reached = state.expecting;

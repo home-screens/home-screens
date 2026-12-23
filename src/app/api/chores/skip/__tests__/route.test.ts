@@ -7,6 +7,7 @@ import { NextRequest } from 'next/server';
 vi.mock('@/lib/auth', () => ({
   requireSession: vi.fn(async () => {}),
   requireDisplayAuth: vi.fn(async () => {}),
+  requireKidMayActFor: vi.fn(async () => {}),
 }));
 
 import { POST as skip } from '../route';

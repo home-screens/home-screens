@@ -1,0 +1,220 @@
+/**
+ * The phones signed in to this hub, as read from `data/phone-keys.json`.
+ *
+ * Reading is synchronous and kept in this small file by itself, because it is
+ * asked on every check of a sign-in: a phone's own sign-in on the family's
+ * pages is good only while that phone is on this list (`session-cookie.ts`),
+ * and the page gate in `src/proxy.ts` cannot wait for a promise or carry the
+ * data transaction behind it. Everything that changes the list is in
+ * `phone-keys.ts`.
+ *
+ * Memory is the working copy. The file is read again only when something else
+ * replaced it, never while memory holds a change the file does not have yet:
+ * a phone removed a moment ago must not come back from an older file. The
+ * working copy lives on `globalThis` because the routes, the page gate and the
+ * remote door are built apart, and a removal in one of them has to be true in
+ * all of them at once.
+ *
+ * A file that is there but cannot be read fails closed: no phone is known.
+ */
+import crypto from 'node:crypto';
+import { readFileSync, statSync } from 'node:fs';
+import path from 'node:path';
+import { getDataRoot } from './data-root';
+import { logger } from './logger';
+import { cleanPhoneView, type PhoneView } from './phone-session-policy';
+import { statSignature } from './stat-signature';
+
+const log = logger('phone-keys');
+
+export const PHONE_KEYS_PATH = 'data/phone-keys.json' as const;
+
+/** What one phone wants to be told about. Everything is off until the person says otherwise. */
+export interface PhoneChoices {
+  rewards: boolean;
+  allDone: boolean;
+  notes: boolean;
+  timers: boolean;
+}
+
+/** Hours nothing but a timer may be sent in, as `HH:MM` in the household's time. */
+export interface QuietTime {
+  from: string;
+  to: string;
+}
+
+/** Where Apple takes notifications for this phone. */
+export interface PushAddress {
+  token: string;
+  environment: 'sandbox' | 'production';
+}
+
+export interface PhoneEntry {
+  id: string;
+  /** SHA-256 of the key's secret, hex. The key itself is never kept. */
+  secretHash: string;
+  /** Locks this phone's notifications. Kept readable because the hub needs it, and never answered again. */
+  sealKey: string;
+  name: string;
+  platform: 'ios';
+  /** Whose phone it is, or null when nobody has said. */
+  memberId: string | null;
+  createdAt: number;
+  lastSeenAt: number;
+  choices: PhoneChoices;
+  quiet: QuietTime | null;
+  push: PushAddress | null;
+  /** A grown-up's phone, or one in kid view and for whom. */
+  view: PhoneView;
+  /** Counts every change of `view`. A sign-in made before the last one is over (`session-cookie.ts`). */
+  viewChanges: number;
+}
+
+export interface PhoneKeysFile {
+  version: 1;
+  /**
+   * Which sign-in these phones belong to (`signInMark`). A new password, no
+   * password and "sign everyone out" each change it, whoever does it (the
+   * reset script changes the password file by itself), and phones under any
+   * other mark are nobody.
+   */
+  signedInWith: string | null;
+  phones: PhoneEntry[];
+}
+
+interface PhoneKeysState {
+  file: PhoneKeysFile | null;
+  signature: string;
+  /** Changes made in memory, and how many of them have reached the file. */
+  changes: number;
+  saved: number;
+  /** The file is there and could not be read. Nothing is written until it changes. */
+  unreadable: boolean;
+}
+
+const key = Symbol.for('home-screens.phone-keys.v1');
+const globals = globalThis as typeof globalThis & { [key]?: PhoneKeysState };
+const state: PhoneKeysState = globals[key] ??= { file: null, signature: '', changes: 0, saved: 0, unreadable: false };
+
+let unreadableStats = 0;
+
+function fileSignature(): string {
+  try {
+    return statSignature(statSync(path.join(getDataRoot(), PHONE_KEYS_PATH), { throwIfNoEntry: false }));
+  } catch {
+    return `unreadable:${++unreadableStats}`;
+  }
+}
+
+const isText = (value: unknown): value is string => typeof value === 'string' && value !== '';
+
+/** One saved phone, with anything missing filled in the quiet way, or null when it could not prove anybody. */
+function cleanPhone(value: unknown): PhoneEntry | null {
+  if (!value || typeof value !== 'object') return null;
+  const phone = value as Partial<PhoneEntry>;
+  if (!isText(phone.id) || !isText(phone.secretHash) || !isText(phone.sealKey)) return null;
+  return {
+    id: phone.id,
+    secretHash: phone.secretHash,
+    sealKey: phone.sealKey,
+    name: isText(phone.name) ? phone.name : 'iPhone',
+    platform: 'ios',
+    memberId: isText(phone.memberId) ? phone.memberId : null,
+    createdAt: Number(phone.createdAt) || 0,
+    lastSeenAt: Number(phone.lastSeenAt) || 0,
+    choices: {
+      rewards: phone.choices?.rewards === true,
+      allDone: phone.choices?.allDone === true,
+      notes: phone.choices?.notes === true,
+      timers: phone.choices?.timers === true,
+    },
+    quiet: phone.quiet && isText(phone.quiet.from) && isText(phone.quiet.to) ? { from: phone.quiet.from, to: phone.quiet.to } : null,
+    push: phone.push && isText(phone.push.token)
+      ? { token: phone.push.token, environment: phone.push.environment === 'sandbox' ? 'sandbox' : 'production' }
+      : null,
+    view: cleanPhoneView(phone.view),
+    viewChanges: Number.isSafeInteger(phone.viewChanges) ? phone.viewChanges! : 0,
+  };
+}
+
+function parse(text: string): PhoneKeysFile {
+  const raw = JSON.parse(text) as Partial<PhoneKeysFile> | null;
+  if (!raw || typeof raw !== 'object' || !Array.isArray(raw.phones)) throw new Error('not a list of phones');
+  return {
+    version: 1,
+    signedInWith: typeof raw.signedInWith === 'string' ? raw.signedInWith : null,
+    phones: raw.phones.map(cleanPhone).filter((phone) => phone !== null),
+  };
+}
+
+/** Memory holds something the file does not. */
+export function hasUnsavedPhones(): boolean {
+  return state.changes > state.saved;
+}
+
+export function phonesUnreadable(): boolean {
+  return state.unreadable;
+}
+
+/** The working copy, read from the file when something else changed it. */
+export function phoneKeysFile(): PhoneKeysFile {
+  if (state.file && hasUnsavedPhones()) return state.file;
+  const signature = fileSignature();
+  if (state.file && signature === state.signature) return state.file;
+  let file: PhoneKeysFile = { version: 1, signedInWith: null, phones: [] };
+  state.unreadable = false;
+  if (signature !== 'missing') {
+    try {
+      file = parse(readFileSync(path.join(getDataRoot(), PHONE_KEYS_PATH), 'utf8'));
+    } catch (error) {
+      // Gone between the two looks is the same as never there.
+      if ((error as NodeJS.ErrnoException).code !== 'ENOENT') {
+        state.unreadable = true;
+        // Without the error's own words: a parse error quotes what is in the file.
+        const code = (error as NodeJS.ErrnoException).code;
+        log.error(`the list of signed-in phones could not be read (${typeof code === 'string' ? code : 'damaged'}); no phone is known until it can`);
+      }
+    }
+  }
+  state.file = file;
+  state.signature = signature;
+  return file;
+}
+
+/** Say that the working copy was just changed. The answer is what `notePhonesSaved` is told once it is in the file. */
+export function notePhonesChanged(): number {
+  return ++state.changes;
+}
+
+/** How many changes the working copy holds right now. */
+export function phoneChanges(): number {
+  return state.changes;
+}
+
+/** Everything up to `change` is in the file. */
+export function notePhonesSaved(change: number): void {
+  state.saved = Math.max(state.saved, change);
+  if (!hasUnsavedPhones()) state.signature = fileSignature();
+}
+
+/**
+ * Names the sign-in in force: the secret a new password makes, and the moment
+ * everyone was last signed out. One way, so the phones file gives neither
+ * away. Null with no password, when no phone can be signed in.
+ */
+export function signInMark(auth: { cookieSecret?: string | null; sessionEpoch?: number }): string | null {
+  if (!auth.cookieSecret) return null;
+  return crypto.createHash('sha256').update(`${auth.cookieSecret}:${auth.sessionEpoch ?? ''}`).digest('hex');
+}
+
+/** The phones signed in under this mark: none when it is not the one they signed in with. */
+export function phonesUnder(mark: string | null): PhoneEntry[] {
+  if (mark === null) return [];
+  const file = phoneKeysFile();
+  return file.signedInWith === mark ? file.phones : [];
+}
+
+/** @internal Forget the working copy so the next read comes from the file. */
+export function __resetPhoneKeysForTests(): void {
+  Object.assign(state, { file: null, signature: '', changes: 0, saved: 0, unreadable: false });
+}

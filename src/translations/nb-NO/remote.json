@@ -832,7 +832,15 @@
         "confirmBody": "Du trenger Home Screens-passordet for å komme inn igjen. Andre telefoner og veggen blir ikke endret.",
         "confirmButton": "Logg ut",
         "failed": "Du ble ikke logget ut. Prøv igjen."
+      },
+      "app": {
+        "label": "Innstillinger for denne telefonen",
+        "description": "Hvilken Home Screens, barnevisning og utlogging."
       }
+    },
+    "withPassword": {
+      "label": "Flere innstillinger",
+      "description": "Sikkerhetskopier, omstart og voksenkoden krever passordet."
     }
   },
   "photosTab": {
@@ -1078,7 +1086,11 @@
   },
   "choresKidView": {
     "notConfigured": "Ingen plikter ennå. Be en voksen legge en pliktliste på veggen.",
-    "cannotSave": "Ingenting kan lagres akkurat nå, så hakene blir ikke stående. Be en voksen ta en titt."
+    "cannotSave": "Ingenting kan lagres akkurat nå, så hakene blir ikke stående. Be en voksen ta en titt.",
+    "nobody": {
+      "title": "Denne telefonen er ikke satt opp for noen ennå",
+      "body": "Be en voksen velge hvem sine plikter den viser."
+    }
   },
   "timers": {
     "title": "Timere",

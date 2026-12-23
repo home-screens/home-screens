@@ -12,6 +12,7 @@ import { displayFetch } from '@/lib/display-fetch';
 import { displayCache } from '@/lib/display-cache';
 import { choresUrl, choresDataUrl, rewardsUrl, FETCH_KEY_REGISTRY } from '@/lib/fetch-keys';
 import type { RewardRedemption, RewardDefinition } from '@/lib/reward-data';
+import type { RewardRequest } from '@/lib/reward-requests';
 import {
   type ResolvedAssignment,
   type MemberStats,
@@ -34,6 +35,7 @@ import { localDateFromIso } from '@/lib/iso-date';
 
 const EMPTY_REDEMPTIONS: RewardRedemption[] = [];
 const EMPTY_GOALS: Record<string, string> = {};
+const NO_REQUESTS: RewardRequest[] = [];
 
 /** How long the overspent message stays on the wall before it clears itself. */
 const OVERSPENT_NOTICE_MS = 12_000;
@@ -67,6 +69,10 @@ interface RewardsResponse {
   redemptions?: RewardRedemption[];
   /** Each person's reward to save toward, by member id; absent until someone picks one. */
   goals?: Record<string, string>;
+  /** The household asks a grown-up before a reward is taken. */
+  askFirst?: boolean;
+  /** What has been asked for; the tickets of a waiting one are off the balance already. */
+  requests?: RewardRequest[];
 }
 
 interface ChoreDataState {
@@ -77,6 +83,9 @@ interface ChoreDataState {
   rewards: RewardDefinition[];
   /** Each person's reward to save toward, by member id (`{}` when nobody is saving). */
   goals: Record<string, string>;
+  askFirst: boolean;
+  /** Rewards asked for (`waitingRequestFor` finds one person's). */
+  rewardRequests: RewardRequest[];
   todayAssignments: ResolvedAssignment[];
   completionSet: Set<string>;
   memberStats: Map<string, MemberStats>;
@@ -122,6 +131,7 @@ export interface RedemptionResult {
   redemptions?: RewardRedemption[];
   /** Every goal after the redeem: the one for this reward is gone. */
   goals?: Record<string, string>;
+  requests?: RewardRequest[];
 }
 
 /** `timezone` is the display's household zone; it only covers the first paint (see `today`). */
@@ -285,6 +295,8 @@ export function useChoreData(config: ChoreDataConfig, timezone: string | undefin
       balances: result.balances ?? current?.balances ?? {},
       redemptions: result.redemptions ?? current?.redemptions,
       goals: result.goals ?? current?.goals,
+      askFirst: current?.askFirst,
+      requests: result.requests ?? current?.requests,
     });
   }, [publishRewards]);
 
@@ -371,6 +383,8 @@ export function useChoreData(config: ChoreDataConfig, timezone: string | undefin
     chores,
     rewards: rewards?.rewards ?? [],
     goals: rewards?.goals ?? EMPTY_GOALS,
+    askFirst: rewards?.askFirst === true,
+    rewardRequests: rewards?.requests ?? NO_REQUESTS,
     todayAssignments,
     completionSet,
     memberStats,

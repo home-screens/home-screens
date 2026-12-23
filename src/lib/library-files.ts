@@ -218,6 +218,28 @@ async function cachedImageDimensions(
   return dims;
 }
 
+/** The deepest a folder may sit: one inside another, no further. */
+export const MAX_FOLDER_DEPTH = 2;
+
+/** Every folder in the library, empty ones included, by path from the top. The top itself is not in it. */
+export async function listLibraryFolders(): Promise<{ name: string; path: string }[]> {
+  const found: { name: string; path: string }[] = [];
+  async function scan(dir: string, rel: string, depth: number): Promise<void> {
+    const names: string[] = await fs.readdir(dir).catch(() => []);
+    for (const name of names) {
+      const full = path.join(dir, name);
+      // `stat` rather than the listing's own word for it, so a folder that is
+      // a link to a disk full of pictures counts as the folder it is.
+      if (!(await fs.stat(full).then((stat) => stat.isDirectory(), () => false))) continue;
+      const relPath = rel ? `${rel}/${name}` : name;
+      found.push({ name, path: relPath });
+      if (depth < MAX_FOLDER_DEPTH) await scan(full, relPath, depth + 1);
+    }
+  }
+  await scan(libraryRoot(), '', 1);
+  return found;
+}
+
 export interface LibraryWalk {
   items: MediaInventoryItem[];
   directories: MediaInventoryDirectory[];

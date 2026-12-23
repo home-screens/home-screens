@@ -230,6 +230,7 @@ export const SETTINGS_FIELD_INDEX: SettingsFieldEntry[] = [
 
   { pageId: 'family', fieldId: 'family.grabLimit', labelKey: 'settings.familyPage.chores.grabLimitLabel', keywordKeys: ['settings.familyPage.chores.heading', 'settings.familyPage.chores.description'], keywords: ['bonus', 'grab', 'grab limit', 'up for grabs', 'chores', 'chore settings', 'extra tickets', 'at once'] },
   { pageId: 'family', fieldId: 'family.grabHold', labelKey: 'settings.familyPage.chores.grabHoldLabel', keywordKeys: ['settings.familyPage.chores.heading', 'settings.familyPage.chores.description'], keywords: ['bonus', 'grab', 'up for grabs', 'chores', 'chore settings', 'bedtime', 'extra tickets', 'comes back'] },
+  { pageId: 'family', fieldId: 'family.askFirst', labelKey: 'settings.familyPage.askFirst.label', keywordKeys: ['settings.familyPage.askFirst.heading'], keywords: ['reward', 'redeem', 'tickets', 'approve', 'approval', 'permission', 'kids', 'parental'] },
   { pageId: 'family', fieldId: 'family.grownUpCode', labelKey: 'settings.familyPage.grownUp.heading', keywordKeys: ['settings.familyPage.grownUp.description'], keywords: ['pin', 'code', 'parent', 'lock', 'kids', 'child lock', 'parental'] },
   { pageId: 'family', fieldId: 'family.grownUpJobs', labelKey: 'settings.familyPage.grownUp.jobsLabel', keywordKeys: ['settings.familyPage.grownUp.heading'], keywords: ['pin', 'redeem', 'rewards', 'untick', 'todoist', 'lock'] },
   { pageId: 'family', fieldId: 'family.grownUpUnlock', labelKey: 'settings.familyPage.grownUp.unlockLabel', keywordKeys: ['settings.familyPage.grownUp.heading'], keywords: ['pin', 'unlocked', 'minutes'] },
@@ -312,6 +313,7 @@ export const SETTINGS_FIELD_INDEX: SettingsFieldEntry[] = [
   { pageId: 'security', fieldId: 'security.displayTokenReveal', labelKey: 'settings.securityPage.displayToken.reveal' },
   { pageId: 'security', fieldId: 'security.displayTokenRegenerate', labelKey: 'settings.securityPage.displayToken.regenerateButton' },
   { pageId: 'security', fieldId: 'security.revokeSessions', labelKey: 'settings.securityPage.revokeSessions.button' },
+  { pageId: 'security', fieldId: 'security.phones', labelKey: 'settings.securityPage.phones.heading', keywordKeys: ['settings.securityPage.phones.hint'] },
   // The page's opening box is there in every state, so a hit always has somewhere to land.
   { pageId: 'remoteAccess', fieldId: 'remoteAccess.status', labelKey: 'settings.remoteAccessPage.intro.gives.remoteTitle', visibleWhen: remoteAccessOffered, keywordKeys: ['settings.remoteAccessPage.description', 'settings.remoteAccessPage.intro.gives.remoteBody', 'settings.remoteAccessPage.intro.gives.backupsBody'] },
   { pageId: 'remoteAccess', fieldId: 'remoteAccess.switch', labelKey: 'settings.remoteAccessPage.switch.label', visibleWhen: remoteAccessOffered, keywordKeys: ['settings.remoteAccessPage.switch.on'] },

@@ -172,6 +172,12 @@
       "notFound": "Quel backup non è più conservato.",
       "unreachable": "Impossibile raggiungere Home Screens Plus. Riprova tra un momento.",
       "notLinked": "Questa installazione di Home Screens non è collegata al tuo account. Prima rifai il collegamento."
+    },
+    "phone": {
+      "kidView": "Questo telefono è nella vista bambini. Un grande può farlo tornare come prima con la password."
+    },
+    "auth": {
+      "passwordSignInNeeded": "Per farlo, accedi con la password."
     }
   },
   "today": "Oggi",
@@ -298,7 +304,8 @@
       "fallback": "Se questo comando non c'è, eliminare il file {file} nella cartella di Home Screens ottiene lo stesso risultato.",
       "after": "A quel punto Home Screens si apre senza password, e puoi impostarne una nuova in {place}.",
       "dockerBody": "Chi ha configurato Home Screens può cancellare la password. Sul computer che esegue Docker, nella cartella con il tuo file compose, esegui:"
-    }
+    },
+    "needsPassword": "Per questa parte serve la password di Home Screens"
   },
   "dockerUpdate": {
     "line": "Questa installazione di Home Screens gira in Docker, quindi si aggiorna dal computer che esegue Docker: scarica la nuova immagine e riavvia il container. Le tue impostazioni restano.",
@@ -708,6 +715,36 @@
     "redeem": {
       "removed": "Questa persona non fa più parte della famiglia.",
       "notOffered": "Questo premio non è più disponibile."
+    },
+    "ask": {
+      "confirmTitle": "Chiedere {reward}?",
+      "confirmBody": {
+        "zero": "Risponderà un grande.",
+        "one": "1 biglietto di {member} resta da parte finché un grande non risponde.",
+        "other": "{count} biglietti di {member} restano da parte finché un grande non risponde."
+      },
+      "confirmYes": "Chiedi",
+      "askedTitle": "Richiesta inviata!",
+      "askedBody": "{member} ha chiesto {reward}. Risponderà un grande.",
+      "tag": "Richiesto",
+      "waitingLine": "Hai chiesto questo premio. Risponderà un grande.",
+      "notYetLine": "Un grande ha detto non ancora. I tuoi biglietti sono tornati.",
+      "heading": "Richiesta di un premio",
+      "wants": "{member} chiede {reward}",
+      "cost": {
+        "one": "1 biglietto. {member} ne ha {balance}.",
+        "other": "{count} biglietti. {member} ne ha {balance}."
+      },
+      "yes": "Di' di sì",
+      "notYet": "Non ancora",
+      "saidYes": "{member} può avere {reward}.",
+      "saidNotYet": "{member} ha di nuovo i biglietti.",
+      "already": "Qualcuno ha già risposto.",
+      "gone": "Nessuno lo chiede più.",
+      "none": "Nessuno chiede niente al momento.",
+      "waitingShort": "In attesa di un grande",
+      "settingLabel": "Prima chiedi a un grande",
+      "settingHint": "Un premio aspetta che un grande dica di sì e intanto i suoi biglietti restano da parte. I grandi che hanno fatto l'accesso non devono chiedere."
     }
   },
   "imports": {
@@ -1078,5 +1115,19 @@
       "copyStays": "Una copia resta in Salvate.",
       "kept": "Conservata in Salvate"
     }
+  },
+  "phoneNews": {
+    "rewardTitle": "{member} chiede un premio",
+    "rewardBody": {
+      "zero": "{reward}. Biglietti di {member}: {balance}.",
+      "one": "{reward}, 1 biglietto. {member} ne ha {balance}.",
+      "other": "{reward}, {count} biglietti. {member} ne ha {balance}."
+    },
+    "allDoneTitle": "Tutte le faccende sono fatte",
+    "allDoneBody": "Hanno finito oggi: {names}.",
+    "note": "Nuova nota",
+    "noteFrom": "Nuova nota di {name}",
+    "drawing": "Un disegno",
+    "timerWaiting": "In attesa di un tocco"
   }
 }

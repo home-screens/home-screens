@@ -832,7 +832,15 @@
         "confirmBody": "Per rientrare ti servirà la password di Home Screens. Gli altri telefoni e la parete non cambiano.",
         "confirmButton": "Esci",
         "failed": "Uscita non riuscita. Riprova."
+      },
+      "app": {
+        "label": "Impostazioni di questo telefono",
+        "description": "Quale Home Screens, la vista bambini e l'uscita."
       }
+    },
+    "withPassword": {
+      "label": "Altre impostazioni",
+      "description": "Per i backup, il riavvio e il codice dei grandi serve la password."
     }
   },
   "photosTab": {
@@ -1078,7 +1086,11 @@
   },
   "choresKidView": {
     "notConfigured": "Ancora nessuna faccenda. Chiedi a un grande di aggiungere una tabella delle faccende alla parete.",
-    "cannotSave": "In questo momento non si può salvare niente, quindi le spunte non restano. Chiedi a un grande di dare un'occhiata."
+    "cannotSave": "In questo momento non si può salvare niente, quindi le spunte non restano. Chiedi a un grande di dare un'occhiata.",
+    "nobody": {
+      "title": "Questo telefono non è ancora impostato per nessuno",
+      "body": "Chiedi a un grande di scegliere di chi mostrare le faccende."
+    }
   },
   "timers": {
     "title": "Timer",

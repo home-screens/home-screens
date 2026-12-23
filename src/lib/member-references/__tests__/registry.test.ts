@@ -49,6 +49,10 @@ const CASES: Record<string, { doc: Doc; afterRemoval: Doc; restore: { missing: n
       goals: { gone: 'o', kept: 'r' },
       redemptions: [{ memberId: 'gone' }],
       adjustments: [{ id: 'a1', memberId: 'gone', delta: 2, at: now }],
+      requests: [
+        { id: 'q1', rewardId: 'r', rewardName: 'R', emoji: '', cost: 2, memberId: 'gone', memberName: 'Gone', askedAt: now, status: 'waiting' },
+        { id: 'q2', rewardId: 'r', rewardName: 'R', emoji: '', cost: 1, memberId: 'kept', memberName: 'Kept', askedAt: now, status: 'waiting' },
+      ],
     },
     afterRemoval: {
       // The reward that was only theirs is switched off, not opened to everyone.
@@ -57,23 +61,29 @@ const CASES: Record<string, { doc: Doc; afterRemoval: Doc; restore: { missing: n
       goals: { kept: 'r' },
       redemptions: [{ memberId: 'gone' }],
       adjustments: [{ id: 'a1', memberId: 'gone', delta: 2, at: now }],
+      requests: [{ id: 'q2', rewardId: 'r', rewardName: 'R', emoji: '', cost: 1, memberId: 'kept', memberName: 'Kept', askedAt: now, status: 'waiting' }],
     },
     restore: {
       missing: 0,
       doc: {
         rewards: [{ id: 'r', memberIds: ['kept'], enabled: true }, { id: 'o', memberIds: [], enabled: false }],
-        balances: { gone: 3, kept: 4 },
+        // The two tickets the missing person's request held are theirs again.
+        balances: { gone: 5, kept: 4 },
         goals: { kept: 'r' },
         redemptions: [{ memberId: 'gone' }],
         adjustments: [{ id: 'a1', memberId: 'gone', delta: 2, at: now }],
+        requests: [{ id: 'q2', rewardId: 'r', rewardName: 'R', emoji: '', cost: 1, memberId: 'kept', memberName: 'Kept', askedAt: now, status: 'waiting' }],
       },
       evidence: {
-        historicalOrphans: { policy: 'preserve-ledger-entries-without-creating-members', balances: { gone: 3 } },
+        historicalOrphans: { policy: 'preserve-ledger-entries-without-creating-members', balances: { gone: 5 } },
         rewardAssignmentRepairs: { policy: 'remove-missing-members-disable-if-none-remain', records: [
           { before: { id: 'r', memberIds: ['gone', 'kept'], enabled: true }, removedMemberIds: ['gone'], disabled: false },
           { before: { id: 'o', memberIds: ['gone'], enabled: true }, removedMemberIds: ['gone'], disabled: true },
         ] },
         savingsGoalRepairs: { policy: 'drop-goal-without-member-or-reward', records: [{ memberId: 'gone', rewardId: 'o', missing: 'member' }] },
+        rewardRequestRepairs: { policy: 'drop-request-without-member-and-return-its-tickets', records: [
+          { id: 'q1', rewardId: 'r', rewardName: 'R', emoji: '', cost: 2, memberId: 'gone', memberName: 'Gone', askedAt: now, status: 'waiting' },
+        ] },
       },
     },
   },
@@ -142,6 +152,12 @@ const CASES: Record<string, { doc: Doc; afterRemoval: Doc; restore: { missing: n
     afterRemoval: { plugins: { garmin: { kept: { access_token: 'k' } } } },
     // Dropped without evidence: the evidence file is no place for a sign-in.
     restore: { missing: 0, doc: { plugins: { garmin: { kept: { access_token: 'k' } } } } },
+  },
+  'data/phone-keys.json': {
+    doc: { signedInWith: 'mark', phones: [{ id: 'a', memberId: 'gone' }, { id: 'b', memberId: 'kept' }, { id: 'c', memberId: null }] },
+    // The phone stays signed in and only stops saying whose it is.
+    afterRemoval: { signedInWith: 'mark', phones: [{ id: 'a', memberId: null }, { id: 'b', memberId: 'kept' }, { id: 'c', memberId: null }] },
+    restore: { missing: 0, doc: { signedInWith: 'mark', phones: [{ id: 'a', memberId: null }, { id: 'b', memberId: 'kept' }, { id: 'c', memberId: null }] } },
   },
 };
 

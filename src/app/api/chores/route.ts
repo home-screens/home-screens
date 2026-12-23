@@ -18,6 +18,8 @@ import { CHORE_HISTORY_DAYS } from '@/components/modules/chore-chart/types';
 import { householdToday } from '@/lib/household-day';
 import { contentRevision } from '@/lib/content-revision';
 import { addIsoDays } from '@/lib/iso-date';
+import type { PhoneNews } from '@/lib/phone-news';
+import { tellPhones } from '@/lib/tell-phones';
 
 /** Chore ids are short generated strings; this is far above any real one. */
 const MAX_CHORE_ID_LENGTH = 128;
@@ -130,7 +132,8 @@ async function planChoreToggleUpdate(
 
 export const POST = async (request: NextRequest) => {
   try {
-  return await withFamilyWrite<ChoreToggleRequest, Response>(request, { maxBytes: SMALL_BODY_BYTES }, async (body) => {
+  let news: PhoneNews | null = null;
+  const response = await withFamilyWrite<ChoreToggleRequest, Response>(request, { maxBytes: SMALL_BODY_BYTES }, async (body) => {
   const { choreId, memberId, date, direction } = body;
 
   if (!choreId || !memberId || !date) {
@@ -232,6 +235,7 @@ export const POST = async (request: NextRequest) => {
   // One journal commit: the completion and the points it moved both land, or
   // neither does. Recovery replays it at the start of the next transaction.
   if (changes.length) await commitDataTransaction({ kind: 'chore-toggle', changes });
+  if (toggle.outcome === 'changed' && toggle.direction === 'complete' && date === today) news = { kind: 'allDone', date };
 
   // When no credit/debit happened (0-point chore or chore-not-found) we omit
   // `rewards`: balances did not change, so the client has no reason to refresh
@@ -245,6 +249,8 @@ export const POST = async (request: NextRequest) => {
     ...(overspent ? { overspent } : {}),
   });
   });
+  if (news) tellPhones(news, request);
+  return response;
   } catch (error) {
     return publicErrorResponse(error, 'Failed to update chore completions');
   }

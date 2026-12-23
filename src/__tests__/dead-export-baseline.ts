@@ -189,7 +189,6 @@ export const DEAD_EXPORT_BASELINE: readonly string[] = [
   'src/lib/display-filter.ts#validateTextLooks',
   'src/lib/display-liveness.ts#IDLE_WITHIN_MS',
   'src/lib/display-liveness.ts#ONLINE_WITHIN_MS',
-  'src/lib/display-liveness.ts#REMOTE_OFFLINE_AFTER_MS',
   'src/lib/display-rules.ts#MIN_WHILE_HOLD_MS',
   'src/lib/display-rules.ts#computeArmed',
   'src/lib/display-rules.ts#evaluateRuleCondition',

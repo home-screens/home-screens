@@ -13,6 +13,8 @@ const NOT_IN_A_BACKUP: Record<string, string> = {
   'data/secrets.json': 'the credentials section, exported and encrypted on its own',
   'data/auth.json': 'the credentials section',
   'data/display-walls.json': 'which browsers this hub has let in as walls. It belongs to this hub and those browsers: on the same hub a restore leaves it alone, and on a rebuilt hub the restore that brings back the password starts the changeover window, so the same walls are let back in with no click',
+  'data/phone-keys.json': "the phones signed in to this hub, with a hash of each one's key. A restore never brings one back, and one that changes the password signs them all out",
+  'data/phone-news.json': 'the last day the signed-in phones were told that all chores are done, bookkeeping of the hub that told them',
   'data/remote-access.json': "this hub's link to the remote access service. The key in it names this one hub, so a restored or rebuilt hub links again and a backup never carries a key somebody else could use",
   'data/grown-up-code.json': 'the grown-up code, kept with this hub like the password, so a restore keeps the code the household set here',
   'data/icloud-accounts.json': 'the credentials section',
@@ -79,8 +81,9 @@ describe('backup sections', () => {
 
   it('restores every file that names a family member', () => {
     // Saved notes come back through their own section, merged by the restore,
-    // and each person's plugin sign-ins with the other saved keys.
-    const restored = new Set<string>([...BACKUP_SECTIONS.map((section) => section.path), 'data/saved-notes/index.json', 'data/plugin-member-tokens.json']);
+    // and each person's plugin sign-ins with the other saved keys. Phones are
+    // never restored: the plan clears whose each one is in the file here.
+    const restored = new Set<string>([...BACKUP_SECTIONS.map((section) => section.path), 'data/saved-notes/index.json', 'data/plugin-member-tokens.json', 'data/phone-keys.json']);
     for (const domain of MEMBER_REFERENCE_DOMAINS) expect(restored, domain.path).toContain(domain.path);
   });
 

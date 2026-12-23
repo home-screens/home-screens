@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { jsonRequest } from '@/test-utils';
 
-vi.mock('@/lib/auth', () => ({ requireSession: vi.fn(), requireDisplayAuth: vi.fn(), isAuthEnabled: vi.fn().mockResolvedValue(false) }));
+vi.mock('@/lib/auth', () => ({ requireSession: vi.fn(), requireDisplayAuth: vi.fn(), requireKidMayActFor: vi.fn(), isAuthEnabled: vi.fn().mockResolvedValue(false) }));
 vi.mock('@/lib/family-data', () => ({ readFamilyData: vi.fn(), settleFamilyMigration: vi.fn().mockResolvedValue(undefined) }));
 vi.mock('@/lib/data-transaction', () => ({
   durableRemove: async (file: string) => {

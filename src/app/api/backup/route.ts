@@ -4,10 +4,12 @@ import { promises as fs } from 'fs';
 import { readConfig } from '@/lib/config';
 import { writeBackupState } from '@/lib/backup-state';
 import { withAuth, parseJsonBody, getClientIP } from '@/lib/api-utils';
+import { requirePasswordSession } from '@/lib/auth';
 import { RefusalError, refusalBody } from '@/lib/refusal';
 import { newerSchemaProblem, validateConfigForWrite } from '@/lib/config-validation';
 import { planCredentialRestore } from '@/lib/backup-credentials';
 import { startWindowAfterRestoredPassword } from '@/lib/display-walls';
+import { removeAllPhones } from '@/lib/phone-keys';
 import { planFamilyRestore } from '@/lib/family-import';
 import { BACKUP_SECTIONS, type BackupContent } from '@/lib/backup-sections';
 import { commitDataTransaction, withDataTransaction } from '@/lib/data-transaction';
@@ -470,6 +472,8 @@ async function stageRestore(source: RestoreSource): Promise<StagedRestore | Next
 interface CommittedRestore {
   credentials: CredentialApplyResult | null;
   bringsFirstPassword: boolean;
+  /** The restore brought another password file, so everybody signed in so far is out. */
+  endsSignIns: boolean;
   /** The backup carried the family's own icons and they were restored. */
   withIcons: boolean;
   /** The backup carried saved notes and they were added to the hub's. */
@@ -512,6 +516,7 @@ async function settleRestore(body: RestoreBundle, staged: StagedRestore, committ
   if (committed.bringsFirstPassword) {
     await attempt('wallsWindow', undefined, async () => { await startWindowAfterRestoredPassword(); });
   }
+  if (committed.endsSignIns) await attempt('phones', undefined, () => removeAllPhones());
   if (committed.withIcons) await sweepCustomIconFiles().catch(() => {});
   if (committed.withSavedNotes) await sweepSavedNoteFiles().catch(() => {});
   // Restored meals, chores and screens that point at icons this device does
@@ -578,6 +583,9 @@ async function restore(request: NextRequest, source: RestoreSource): Promise<Nex
       const resolved = await resolveCredentials(body.credentials, passphrase);
       if (resolved instanceof NextResponse) return resolved;
       credentialPayload = resolved;
+      // Saved keys can bring a whole password file, which a phone's own
+      // sign-in may not put in place of the household's.
+      await requirePasswordSession(request);
     }
 
     // A bundle without the section leaves the library alone: a small backup
@@ -604,18 +612,20 @@ async function restore(request: NextRequest, source: RestoreSource): Promise<Nex
         const planned = await planFamilyRestore(body, extraFiles);
         let result: CredentialApplyResult | null = null;
         let bringsFirstPassword = false;
+        let endsSignIns = false;
         if (credentialPayload) {
           const credentials = await planCredentialRestore(credentialPayload, clientIp, planned.memberIds);
           planned.changes.push(...credentials.changes);
           result = credentials.result;
           bringsFirstPassword = credentials.bringsFirstPassword;
+          endsSignIns = credentials.endsSignIns;
         }
         if (icons) {
           const change = await planCustomIconRestore(icons);
           if (change) planned.changes.push(change);
         }
         await commitDataTransaction({ kind: 'backup-restore', changes: planned.changes, evidence: planned.evidence, rollbackOnError: true });
-        return { credentials: result, bringsFirstPassword, withIcons: !!icons, withSavedNotes: !!savedNotes };
+        return { credentials: result, bringsFirstPassword, endsSignIns, withIcons: !!icons, withSavedNotes: !!savedNotes };
       });
     } catch (err) {
       await staged.discard();

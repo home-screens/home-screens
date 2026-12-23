@@ -832,7 +832,15 @@
         "confirmBody": "Você vai precisar da senha do Home Screens para entrar de novo. Os outros celulares e o painel não mudam.",
         "confirmButton": "Sair",
         "failed": "Não foi possível sair. Tente de novo."
+      },
+      "app": {
+        "label": "Ajustes deste celular",
+        "description": "Qual Home Screens, o modo criança e como sair."
       }
+    },
+    "withPassword": {
+      "label": "Mais ajustes",
+      "description": "Backups, reinício e o código dos adultos precisam da senha."
     }
   },
   "photosTab": {
@@ -1079,7 +1087,11 @@
   },
   "choresKidView": {
     "notConfigured": "Nenhuma tarefa ainda. Peça a um adulto para colocar um quadro de tarefas no painel.",
-    "cannotSave": "Nada pode ser salvo agora, então as marcações não ficam. Peça a um adulto para dar uma olhada."
+    "cannotSave": "Nada pode ser salvo agora, então as marcações não ficam. Peça a um adulto para dar uma olhada.",
+    "nobody": {
+      "title": "Este celular ainda não está configurado para ninguém",
+      "body": "Peça a um adulto para escolher de quem são as tarefas que ele mostra."
+    }
   },
   "timers": {
     "title": "Timers",

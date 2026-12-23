@@ -9,6 +9,8 @@ import { isAssignedOn } from '@/lib/chore-assignments';
 import { CHORE_HISTORY_DAYS } from '@/components/modules/chore-chart/types';
 import { householdToday } from '@/lib/household-day';
 import { addIsoDays } from '@/lib/iso-date';
+import type { PhoneNews } from '@/lib/phone-news';
+import { tellPhones } from '@/lib/tell-phones';
 
 export const dynamic = 'force-dynamic';
 
@@ -28,7 +30,9 @@ interface SkipRequest {
  * breaks over a chore that could not be done. Someone who already did the
  * chore that day keeps it done; marking "everyone" passes over them.
  */
-export const POST = withAuth(async (request: NextRequest) => withFamilyWrite<SkipRequest, Response>(request, { maxBytes: SMALL_BODY_BYTES }, async (body) => {
+export const POST = withAuth(async (request: NextRequest) => {
+  let news: PhoneNews | null = null;
+  const response = await withFamilyWrite<SkipRequest, Response>(request, { maxBytes: SMALL_BODY_BYTES }, async (body) => {
   const { choreId, memberIds, date, skipped } = body;
   if (typeof choreId !== 'string' || !choreId || typeof date !== 'string' || typeof skipped !== 'boolean'
     || !Array.isArray(memberIds) || memberIds.length === 0 || !memberIds.every((id) => typeof id === 'string')) {
@@ -64,5 +68,10 @@ export const POST = withAuth(async (request: NextRequest) => withFamilyWrite<Ski
       completions: [...data.completions, ...add.map((memberId) => ({ choreId, memberId, date, status: 'skipped' as const, at }))],
     };
   });
+  // The chore let off may have been the last one anybody had left.
+  if (skipped && date === today) news = { kind: 'allDone', date };
   return NextResponse.json(choreMarks(result));
-}), 'Failed to mark the chore');
+  });
+  if (news) tellPhones(news, request);
+  return response;
+}, 'Failed to mark the chore');

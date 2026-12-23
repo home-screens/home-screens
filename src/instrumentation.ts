@@ -55,6 +55,11 @@ export async function register(): Promise<void> {
     // with walls is when the 30 days for existing walls to move over begin.
     const [{ isAuthEnabled }, { initWalls }] = await Promise.all([import('./lib/auth'), import('./lib/display-walls')]);
     await isAuthEnabled().then(initWalls).catch(() => {});
+    // Notice when a timer runs out, for the phones that want to know. Reading
+    // the saved one through its own store is what sets the watch.
+    const [{ startTimerEndWatch }, { updateSessionAtomic }] = await Promise.all([import('./lib/timer-end-watch'), import('./lib/timer-data')]);
+    startTimerEndWatch();
+    await updateSessionAtomic((saved) => saved).catch(() => {});
     // Installs updates at the owner's chosen time when that is switched on.
     // Does nothing outside a production server or with HS_DISABLE_AUTO_UPDATE=1.
     const { startAutoUpdateScheduler } = await import('./lib/auto-update-scheduler');

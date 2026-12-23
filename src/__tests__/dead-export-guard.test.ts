@@ -17,6 +17,14 @@ import { DEAD_EXPORT_BASELINE } from './dead-export-baseline';
 /** Exports kept for a reason that is not a caller. Each is `file#name`. */
 const ALLOWED: Array<{ reason: string; exports: string[] }> = [
   {
+    reason: 'what a phone\'s own sign-in may ask for: the tests hold the lists against every route there is, and make sign-ins of their own to try them with',
+    exports: [
+      'src/lib/auth.ts#createSessionCookie',
+      'src/lib/phone-session-policy.ts#KID_SESSION_ROUTES',
+      'src/lib/phone-session-policy.ts#PHONE_SESSION_ROUTES',
+    ],
+  },
+  {
     reason: 'backups kept away from home: the tests stand a made-up service behind the code a real hub runs, and pin the locked file\'s layout (how long its start is, how big a piece is) so a change to it cannot pass unnoticed',
     exports: [
       'src/lib/away-backup.ts#standInAwayService',
@@ -48,6 +56,10 @@ const ALLOWED: Array<{ reason: string; exports: string[] }> = [
       'src/lib/remote-helper-release.ts#REMOTE_HELPER_VERSION',
       'src/lib/remote-helper-release.ts#pinnedHelpers',
     ],
+  },
+  {
+    reason: 'what a phone\'s key opens from outside: the whole list is pinned by a test, so adding to it is a decision somebody makes and not a slip',
+    exports: ['src/lib/remote-door-policy.ts#REMOTE_PHONE_ROUTES'],
   },
   {
     reason: 'the remote door: the server is built apart from its start-up so a test can stand a made-up hub behind it, the stamp that marks a request as remote is tested without patching the real server, and the rule for who counts as the tunnel is tested without a second computer to connect from',
@@ -118,7 +130,9 @@ const ALLOWED: Array<{ reason: string; exports: string[] }> = [
       'src/lib/network-commands.ts#__resetForTests',
       'src/lib/notes-made-room.ts#resetMadeRoom',
       'src/lib/pinned-fetch.ts#__closePinnedFetchForTests',
+      'src/lib/phone-keys-file.ts#__resetPhoneKeysForTests',
       'src/lib/place-timezone.ts#__resetPlaceTimezonesForTests',
+      'src/lib/timer-end-watch.ts#__stopTimerEndWatchForTests',
       'src/lib/plugin-loader.ts#__resetPluginLoaderActiveLocaleCacheForTests',
       'src/lib/plugin-proxy.ts#_resetRefreshCooldowns',
       'src/lib/plugins.ts#__resetRegistryCacheForTests',

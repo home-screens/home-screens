@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import type { NextRequest } from 'next/server';
 import { getIpAllowlistConfig, isAuthEnabled } from '@/lib/auth';
-import { parseJsonBody, withAuth } from '@/lib/api-utils';
+import { parseJsonBody, withAuth, withPasswordAuth } from '@/lib/api-utils';
 import { audit } from '@/lib/audit';
 import { getClientIP } from '@/lib/api-utils';
 import { CHANGEOVER_WINDOW_MS, isWindowOpen } from '@/lib/display-admission';
@@ -71,8 +71,8 @@ export const GET = withAuth(async () => {
   });
 }, 'Failed to read the walls');
 
-/** Let a waiting wall in: `{ action: 'let-in', id }`. */
-export const POST = withAuth(async (request: NextRequest) => {
+/** Let a waiting wall in: `{ action: 'let-in', id }`. It keeps its place, so a phone's own sign-in will not do. */
+export const POST = withPasswordAuth(async (request: NextRequest) => {
   const body = await parseJsonBody<{ action?: unknown; id?: unknown }>(request);
   if (body instanceof NextResponse) return body;
   if (body.action !== 'let-in' || typeof body.id !== 'string') {
@@ -86,7 +86,7 @@ export const POST = withAuth(async (request: NextRequest) => {
 }, 'Failed to let the wall in');
 
 /** Remove a wall: `?id=`. Its cookie stops working on its next request. */
-export const DELETE = withAuth(async (request: NextRequest) => {
+export const DELETE = withPasswordAuth(async (request: NextRequest) => {
   const id = request.nextUrl.searchParams.get('id');
   if (!id) return NextResponse.json({ error: 'Missing id' }, { status: 400 });
   try {

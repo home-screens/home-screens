@@ -832,7 +832,15 @@
         "confirmBody": "Je hebt het wachtwoord van Home Screens nodig om weer binnen te komen. Andere telefoons en de muur veranderen niet.",
         "confirmButton": "Afmelden",
         "failed": "Afmelden is niet gelukt. Probeer het opnieuw."
+      },
+      "app": {
+        "label": "Instellingen van deze telefoon",
+        "description": "Welke Home Screens, kinderweergave en afmelden."
       }
+    },
+    "withPassword": {
+      "label": "Meer instellingen",
+      "description": "Voor back-ups, opnieuw starten en de volwassenencode is het wachtwoord nodig."
     }
   },
   "photosTab": {
@@ -1078,7 +1086,11 @@
   },
   "choresKidView": {
     "notConfigured": "Nog geen klusjes. Vraag een volwassene om een klusjeskaart op de muur te zetten.",
-    "cannotSave": "Er kan nu niets worden bewaard, dus vinkjes blijven niet staan. Vraag een volwassene om even te kijken."
+    "cannotSave": "Er kan nu niets worden bewaard, dus vinkjes blijven niet staan. Vraag een volwassene om even te kijken.",
+    "nobody": {
+      "title": "Deze telefoon is nog voor niemand ingesteld",
+      "body": "Vraag een volwassene om te kiezen van wie de klusjes te zien zijn."
+    }
   },
   "timers": {
     "title": "Timers",

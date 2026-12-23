@@ -832,7 +832,15 @@
         "confirmBody": "You'll need the Home Screens password to get back in. Other phones and the wall are not changed.",
         "confirmButton": "Sign out",
         "failed": "That didn't sign you out. Try again."
+      },
+      "app": {
+        "label": "This phone's settings",
+        "description": "Which Home Screens, kid view, and signing out."
       }
+    },
+    "withPassword": {
+      "label": "More settings",
+      "description": "Backups, restarting and the grown-up code need the password."
     }
   },
   "photosTab": {
@@ -1078,7 +1086,11 @@
   },
   "choresKidView": {
     "notConfigured": "No chores yet. Ask a grown-up to add a chore chart to the wall.",
-    "cannotSave": "Nothing can be saved right now, so ticks won't stay. Ask a grown-up to take a look."
+    "cannotSave": "Nothing can be saved right now, so ticks won't stay. Ask a grown-up to take a look.",
+    "nobody": {
+      "title": "This phone isn't set up for anyone yet",
+      "body": "Ask a grown-up to choose whose chores it shows."
+    }
   },
   "timers": {
     "title": "Timers",

@@ -17,6 +17,7 @@ import { notesEtag } from '@/lib/notes-revision';
 import { holdsEtag, revalidatedHeaders } from '@/lib/file-etag';
 import { isLive } from '@/lib/notes-rules';
 import { keepPostedDrawing } from '@/lib/saved-notes-data';
+import { tellPhones } from '@/lib/tell-phones';
 import type { Note } from '@/types/notes';
 
 export const dynamic = 'force-dynamic';
@@ -120,6 +121,7 @@ export const POST = withDisplayAuth(async (request: NextRequest) => {
   if (response.ok && created) {
     if (fromWall) noteWallAdded(created.id);
     rememberMadeRoom(created.id, taken);
+    tellPhones({ kind: 'note', note: created }, request);
   }
   return response;
 }, 'Failed to post the note');

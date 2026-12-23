@@ -60,7 +60,7 @@ beforeAll(async () => {
     appPort: hubPort,
     secret: SECRET,
     password: async () => password,
-    signedIn: async (cookie) => /(?:^|;\s*)hs-session=good(?:;|$)/.test(cookie),
+    signedIn: async (cookie) => /(?:^|;\s*)hs-session=good(?:;|$)/.test(cookie) ? 'password' : null,
   });
   doorPort = await listen(door);
 });
@@ -183,7 +183,7 @@ describe('the remote door', () => {
   });
 
   it('answers 502 when the hub is not there', async () => {
-    const lonely = createRemoteDoor({ appPort: 1, secret: SECRET, password: async () => 'ok' as const, signedIn: async () => true });
+    const lonely = createRemoteDoor({ appPort: 1, secret: SECRET, password: async () => 'ok' as const, signedIn: async () => 'password' });
     const port = await listen(lonely);
     const answer = await new Promise<number>((resolve, reject) => {
       http.get({ host: '127.0.0.1', port, path: '/api/config', agent: false, headers: { cookie: 'hs-session=good' } }, (res) => { res.resume(); resolve(res.statusCode ?? 0); }).on('error', reject);
@@ -274,7 +274,7 @@ describe('who connected to the door', () => {
     appPort: 0,
     secret: SECRET,
     password: async () => 'ok' as const,
-    signedIn: async () => false,
+    signedIn: async () => null,
     isTunnel,
   });
 
@@ -350,7 +350,7 @@ describe('what the door tells the hub about who came through', () => {
       appPort: (hub.address() as AddressInfo).port,
       secret: SECRET,
       password: async () => password,
-      signedIn: async (cookie) => cookie.includes('hs-session=good'),
+      signedIn: async (cookie) => cookie.includes('hs-session=good') ? 'password' : null,
       arrived: (reachCheck) => { told.arrived.push(reachCheck); },
       passedSignedIn: () => { told.signedIn += 1; },
     });

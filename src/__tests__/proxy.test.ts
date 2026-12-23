@@ -486,6 +486,10 @@ describe('proxy: auth enabled: protected GET routes require authentication', () 
     '/api/auth/google',
     '/api/auth/google/device',
     '/api/auth/google/status',
+    '/api/phones',
+    '/api/phone/me',
+    '/api/phone/today',
+    '/api/phone/walls',
   ];
 
   for (const route of protectedGetRoutes) {
@@ -567,6 +571,8 @@ describe('proxy: auth enabled: cookie presence check', () => {
     ['made up', 'hs-session=garbage.not.a.real.token'],
     ['signed with another secret', signedIn({}, 'someone-else')],
     ['out of date', signedIn({ exp: 1 })],
+    // The whole life of such a cookie is walked in src/app/api/phone/__tests__.
+    ['from a phone nobody knows', signedIn({ phone: 'a'.repeat(24) })],
   ])('sends a page to sign-in when its cookie is %s', (_what, cookie) => {
     for (const page of ['/editor', '/remote']) {
       expect(isRedirect(proxy(makeRequest(page, { cookie })))).toMatchObject({ pathname: '/login', from: page });

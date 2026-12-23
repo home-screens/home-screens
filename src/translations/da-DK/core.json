@@ -172,6 +172,12 @@
       "notFound": "Den sikkerhedskopi er ikke længere gemt.",
       "unreachable": "Home Screens Plus kunne ikke nås. Prøv igen om lidt.",
       "notLinked": "Home Screens er ikke knyttet til din konto. Knyt den til kontoen igen først."
+    },
+    "phone": {
+      "kidView": "Denne telefon er i børnevisning. En voksen kan skifte tilbage med adgangskoden."
+    },
+    "auth": {
+      "passwordSignInNeeded": "Log ind med adgangskoden for at gøre det."
     }
   },
   "today": "I dag",
@@ -298,7 +304,8 @@
       "fallback": "Findes den kommando ikke, gør det det samme at slette filen {file} i Home Screens-mappen.",
       "after": "Derefter åbner Home Screens uden adgangskode, og du kan vælge en ny under {place}.",
       "dockerBody": "Den, der satte Home Screens op, kan fjerne adgangskoden. Kør denne kommando i mappen med din compose-fil på den computer, der kører Docker:"
-    }
+    },
+    "needsPassword": "Denne del kræver adgangskoden til Home Screens"
   },
   "dockerUpdate": {
     "line": "Denne kopi af Home Screens kører i Docker, så den opdateres fra den computer, der kører Docker: hent det nye image, og start containeren igen. Dine indstillinger følger med.",
@@ -708,6 +715,36 @@
     "redeem": {
       "removed": "Den person er ikke længere med i familien.",
       "notOffered": "Den belønning findes ikke længere."
+    },
+    "ask": {
+      "confirmTitle": "Spørg om {reward}?",
+      "confirmBody": {
+        "zero": "En voksen svarer.",
+        "one": "1 af {member}s billetter lægges til side, til en voksen svarer.",
+        "other": "{count} af {member}s billetter lægges til side, til en voksen svarer."
+      },
+      "confirmYes": "Spørg",
+      "askedTitle": "Der er spurgt!",
+      "askedBody": "{member} har spurgt om {reward}. En voksen svarer.",
+      "tag": "Spurgt",
+      "waitingLine": "Du har spurgt om den her. En voksen svarer.",
+      "notYetLine": "En voksen sagde ikke endnu. Du har fået dine billetter igen.",
+      "heading": "Spørger om en belønning",
+      "wants": "{member} spørger om {reward}",
+      "cost": {
+        "one": "1 billet. {member} har {balance}.",
+        "other": "{count} billetter. {member} har {balance}."
+      },
+      "yes": "Sig ja",
+      "notYet": "Ikke endnu",
+      "saidYes": "{member} må få {reward}.",
+      "saidNotYet": "{member} har fået billetterne igen.",
+      "already": "Der er allerede svaret på det her.",
+      "gone": "Der er ikke længere nogen, der spørger om det.",
+      "none": "Ingen spørger om noget lige nu.",
+      "waitingShort": "Venter på en voksen",
+      "settingLabel": "Spørg en voksen først",
+      "settingHint": "En belønning venter, til en voksen siger ja, og billetterne lægges til side imens. Voksne, der er logget ind, skal ikke spørge."
     }
   },
   "imports": {
@@ -1078,5 +1115,19 @@
       "copyStays": "En kopi bliver i Gemt.",
       "kept": "Lagt i Gemt"
     }
+  },
+  "phoneNews": {
+    "rewardTitle": "{member} spørger om en belønning",
+    "rewardBody": {
+      "zero": "{reward}. {member} har {balance} billetter.",
+      "one": "{reward}, 1 billet. {member} har {balance}.",
+      "other": "{reward}, {count} billetter. {member} har {balance}."
+    },
+    "allDoneTitle": "Alle pligter er klaret",
+    "allDoneBody": "Færdige i dag: {names}.",
+    "note": "Ny note",
+    "noteFrom": "Ny note fra {name}",
+    "drawing": "En tegning",
+    "timerWaiting": "Venter på et tryk"
   }
 }

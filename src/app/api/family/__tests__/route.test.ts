@@ -8,6 +8,7 @@ import { NextRequest } from 'next/server';
 vi.mock('@/lib/auth', () => ({
   requireSession: vi.fn(async () => {}),
   requireDisplayAuth: vi.fn(async () => {}),
+  hasEditorSession: vi.fn(async () => true),
 }));
 
 import { GET, PUT } from '../route';

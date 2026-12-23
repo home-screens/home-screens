@@ -11,6 +11,7 @@ import PasswordModal from './PasswordModal';
 import SessionRevocation from './SessionRevocation';
 import DisplayTokenPanel from './DisplayTokenPanel';
 import IpAllowlistPanel from './IpAllowlistPanel';
+import PhonesPanel from './PhonesPanel';
 import { logger } from '@/lib/logger';
 import { RESET_COMMAND, AUTH_FILE, DOCKER_RESET_COMMAND } from '@/lib/password-reset';
 import { useEditorStore } from '@/stores/editor-store';
@@ -23,7 +24,7 @@ const log = logger('security');
 
 /**
  * Security settings page, one subcomponent per feature: password auth
- * (PasswordModal), display token (DisplayTokenPanel), session revocation
+ * (PasswordModal), the signed-in phones (PhonesPanel), display token (DisplayTokenPanel), session revocation
  * (SessionRevocation), and the IP allowlist (IpAllowlistPanel). This parent
  * owns the auth status + display token because password set/disable mutates
  * both; the modal open-state lives here so the overlay renders outside the
@@ -146,6 +147,8 @@ export default function SecuritySection() {
 
           </div>
         )}
+
+        {status?.authEnabled && status.authenticated && <PhonesPanel />}
 
         {/* The display token, the signed-in devices and the IP allowlist are
             one subject: which machines get in without typing the password.

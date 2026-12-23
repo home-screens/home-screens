@@ -832,7 +832,15 @@
         "confirmBody": "Du behöver lösenordet till Home Screens för att komma in igen. Andra mobiler och väggen påverkas inte.",
         "confirmButton": "Logga ut",
         "failed": "Det gick inte att logga ut. Försök igen."
+      },
+      "app": {
+        "label": "Inställningar för den här mobilen",
+        "description": "Vilken Home Screens, barnvy och att logga ut."
       }
+    },
+    "withPassword": {
+      "label": "Fler inställningar",
+      "description": "Säkerhetskopior, omstart och vuxenkoden kräver lösenordet."
     }
   },
   "photosTab": {
@@ -1078,7 +1086,11 @@
   },
   "choresKidView": {
     "notConfigured": "Inga sysslor än. Be en vuxen lägga till ett syssloschema på väggen.",
-    "cannotSave": "Inget kan sparas just nu, så bockarna stannar inte kvar. Be en vuxen titta på det."
+    "cannotSave": "Inget kan sparas just nu, så bockarna stannar inte kvar. Be en vuxen titta på det.",
+    "nobody": {
+      "title": "Den här mobilen är inte inställd för någon än",
+      "body": "Be en vuxen välja vems sysslor den visar."
+    }
   },
   "timers": {
     "title": "Timrar",

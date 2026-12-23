@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import type { NextRequest } from 'next/server';
-import { isAuthEnabled, readAuthState, verifySession, getDisplayToken, getIpAllowlistConfig } from '@/lib/auth';
+import { isAuthEnabled, sessionIn, getDisplayToken, getIpAllowlistConfig } from '@/lib/auth';
 import { publicErrorResponse, getClientIP } from '@/lib/api-utils';
 import { isIpAllowed } from '@/lib/ip-allowlist';
 import { isRemoteRequest } from '@/lib/remote-request';
@@ -11,18 +11,11 @@ export async function GET(request: NextRequest) {
   try {
     const authEnabled = await isAuthEnabled();
 
-    let authenticated = false;
-    if (authEnabled) {
-      const cookieHeader = request.headers.get('cookie') ?? '';
-      const match = cookieHeader.match(/(?:^|;\s*)hs-session=([^;]+)/);
-      const token = match?.[1];
-      if (token) {
-        const state = await readAuthState();
-        if (state.cookieSecret) {
-          authenticated = verifySession(token, state.cookieSecret, state.sessionEpoch) !== null;
-        }
-      }
-    }
+    const kind = authEnabled ? (await sessionIn(request.headers.get('cookie') ?? ''))?.kind : undefined;
+    const authenticated = kind === 'password' || kind === 'phone';
+    // Signed in with a phone's key: good for its own pages, and the sign-in
+    // page asks for the password for the rest (`needs=password`).
+    const byPhoneKey = kind === 'phone';
 
     // Only the Security page reads this, so someone outside the home who
     // has not signed in is not told.
@@ -37,7 +30,7 @@ export async function GET(request: NextRequest) {
       ipRestricted = !isIpAllowed(callerIp, ipConfig.allowlist);
     }
 
-    return NextResponse.json({ authEnabled, authenticated, hasDisplayToken, ipRestricted });
+    return NextResponse.json({ authEnabled, authenticated, byPhoneKey, hasDisplayToken, ipRestricted });
   } catch (error) {
     return publicErrorResponse(error, 'Failed to check auth status');
   }

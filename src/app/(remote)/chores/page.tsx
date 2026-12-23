@@ -1,8 +1,12 @@
+import { headers } from 'next/headers';
+import { sessionIn } from '@/lib/auth';
+import { isPhoneApp } from '@/lib/phone-app';
 import { readConfig } from '@/lib/config';
 import { readChoreSnapshot } from '@/lib/chore-data';
 import { familyResponse, readFamilyData } from '@/lib/family-data';
 import { resolveChoreModuleConfig } from '@/lib/chore-module-config';
 import ChoresTab from '../remote/components/ChoresTab';
+import AppSettingsRow from '../remote/components/AppSettingsRow';
 import ChoresEmptyState from './ChoresEmptyState';
 import CustomIconSeed from '@/components/custom-icons/CustomIconSeed';
 import RemoteToast from '../remote/components/RemoteToast';
@@ -32,8 +36,15 @@ export default async function ChoresPage() {
   // the icon library itself; its pictures come with the page, like the chores.
   const customIcons = await withUrls(await readCustomIcons());
 
+  const asked = await headers();
+  // A phone in kid view shows the child it is for, and nobody else to pick.
+  const view = (await sessionIn(asked.get('cookie') ?? '').catch(() => null))?.phone?.view;
+  const onlyMemberId = view?.kind === 'kid' && !view.everybody ? view.memberId ?? '' : undefined;
+  // A grown-up gets a handed-over phone back in the app's own settings.
+  const inApp = isPhoneApp(asked.get('user-agent'));
+
   if (!choreConfig) {
-    return <ChoresEmptyState />;
+    return <ChoresEmptyState inApp={inApp} />;
   }
 
   // Same 16px gutter /remote gives the tab, plus the phone's own safe areas so
@@ -51,7 +62,8 @@ export default async function ChoresPage() {
       <div className="mx-auto max-w-3xl">
         <CustomIconSeed icons={customIcons} />
         <StorageProblemBanner forKids />
-        <ChoresTab config={choreConfig} choreData={choreData} family={family} />
+        <ChoresTab config={choreConfig} choreData={choreData} family={family} onlyMemberId={onlyMemberId} />
+        {inApp && <div className="mt-8 border-t border-hs-border pt-2"><AppSettingsRow forKids /></div>}
         <RemoteToast />
       </div>
     </div>

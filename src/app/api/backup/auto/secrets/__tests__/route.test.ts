@@ -3,12 +3,12 @@ import { NextRequest } from 'next/server';
 
 vi.mock('@/lib/auth', async (importActual) => ({
   ...(await importActual<typeof import('@/lib/auth')>()),
-  requireSession: vi.fn(),
+  requirePasswordSession: vi.fn(),
   isAuthEnabled: vi.fn(),
 }));
 
 import { PUT } from '@/app/api/backup/auto/secrets/route';
-import { isAuthEnabled, requireSession } from '@/lib/auth';
+import { isAuthEnabled, requirePasswordSession } from '@/lib/auth';
 import { autoBackupSecretsStore, readAutoBackupSecrets } from '@/lib/auto-backup-secrets';
 import { readAutoBackupState, updateAutoBackupState, EMPTY_AUTO_BACKUP_STATE } from '@/lib/auto-backup-state';
 
@@ -24,7 +24,7 @@ const FOLDER = { kind: 'webdav', url: 'https://nas.example/dav/Backups', usernam
 const SHARE = { kind: 'smb', address: '\\\\nas.local\\Backups\\home-screens', username: 'taylor', password: 'nas-pass' };
 
 beforeEach(async () => {
-  vi.mocked(requireSession).mockReset();
+  vi.mocked(requirePasswordSession).mockReset();
   vi.mocked(isAuthEnabled).mockResolvedValue(true);
   await autoBackupSecretsStore.write({});
   await updateAutoBackupState(() => structuredClone(EMPTY_AUTO_BACKUP_STATE));
@@ -32,7 +32,7 @@ beforeEach(async () => {
 
 describe('PUT /api/backup/auto/secrets', () => {
   it('needs a signed-in session', async () => {
-    vi.mocked(requireSession).mockRejectedValue(new Response(null, { status: 401 }));
+    vi.mocked(requirePasswordSession).mockRejectedValue(new Response(null, { status: 401 }));
     expect((await PUT(put({ backupPassword: 'correct horse' }))).status).toBe(401);
     expect(await readAutoBackupSecrets()).toEqual({});
   });

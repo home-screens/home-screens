@@ -6,7 +6,7 @@ import { NextRequest } from 'next/server';
 // path through the same json-store writes production uses.
 vi.mock('@/lib/auth', async (importActual) => ({
   ...(await importActual<typeof import('@/lib/auth')>()),
-  requireSession: vi.fn(),
+  requirePasswordSession: vi.fn(),
   requireDisplayAuth: vi.fn(),
   // Driven per test: the route's first gate reads this, and the 5s auth-state
   // cache in lib/auth makes the real reader too coarse to flip mid-suite.
@@ -14,7 +14,7 @@ vi.mock('@/lib/auth', async (importActual) => ({
 }));
 
 import { POST } from '@/app/api/backup/credentials/route';
-import { requireSession } from '@/lib/auth';
+import { requirePasswordSession } from '@/lib/auth';
 import { writeSecrets } from '@/lib/secrets';
 import { isAuthEnabled } from '@/lib/auth';
 import { seedDataFile } from '@/test-utils';
@@ -43,7 +43,7 @@ beforeEach(async () => {
 });
 
 describe('POST /api/backup/credentials', () => {
-  // `withAuth` alone is not a gate here: requireSession is a no-op when no
+  // `withPasswordAuth` alone is not a gate here: requirePasswordSession is a no-op when no
   // editor password is set, which is the default. Without this check the route
   // hands every key, refresh token and data/auth.json to any LAN client.
   it('refuses to run at all when no editor password is set', async () => {
@@ -68,7 +68,7 @@ describe('POST /api/backup/credentials', () => {
   });
 
   it('requires a session', async () => {
-    vi.mocked(requireSession).mockRejectedValueOnce(
+    vi.mocked(requirePasswordSession).mockRejectedValueOnce(
       new Response('Unauthorized', { status: 401 }),
     );
     const res = await POST(postReq({}));

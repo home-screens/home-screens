@@ -21,6 +21,8 @@ interface RedeemConfirmProps {
   busy?: boolean;
   /** Spending needs the grown-up code: the yes says so, with a lock, before it is pressed. */
   asksGrownUp?: boolean;
+  /** This household asks a grown-up first, so the sheet asks rather than spends. */
+  asks?: boolean;
   onConfirm: () => void;
   /** Closing it (Cancel, a scrim tap, nobody touching it), from `useRedeemReward`. */
   sheet: WallSheetOptions;
@@ -37,7 +39,7 @@ interface RedeemConfirmProps {
  * away by itself with nobody touching it, and a scrim tap within a double tap
  * of opening is the tap that opened it.
  */
-export default function RedeemConfirm({ reward, memberName, balance, goal = null, error, busy, asksGrownUp = false, onConfirm, sheet, k, t, d, onAccent }: RedeemConfirmProps) {
+export default function RedeemConfirm({ reward, memberName, balance, goal = null, error, busy, asksGrownUp = false, asks = false, onConfirm, sheet, k, t, d, onAccent }: RedeemConfirmProps) {
   const { touched, settled, sheetRef } = useWallSheet(sheet);
   const tr = useTranslate('modules');
   const trCore = useTranslate('core');
@@ -101,17 +103,17 @@ export default function RedeemConfirm({ reward, memberName, balance, goal = null
         </div>
 
         <div style={{ fontSize: 36 * t, fontWeight: 800, lineHeight: 1.15 }}>
-          {tr('fullscreen-chore-chart.rewardsStore.confirmTitle')}
+          {asks ? trCore('rewards.ask.confirmTitle', { reward: reward.name }) : tr('fullscreen-chore-chart.rewardsStore.confirmTitle')}
         </div>
 
         <div style={{ fontSize: 26 * t, fontWeight: 500, color: 'var(--fcc-text-2)', lineHeight: 1.35 }}>
-          {tr('fullscreen-chore-chart.rewardsStore.confirmBody', { member: memberName, reward: reward.name, count: reward.cost })}
+          {asks ? trCore('rewards.ask.confirmBody', { member: memberName, count: reward.cost }) : tr('fullscreen-chore-chart.rewardsStore.confirmBody', { member: memberName, reward: reward.name, count: reward.cost })}
           {' '}
           <span data-testid="fcc-redeem-left">{tr('fullscreen-chore-chart.rewardsStore.confirmLeft', { member: memberName, count: left })}</span>
         </div>
 
         {/* What the spend does to the thing they are saving for; nothing when the goal stays in reach. */}
-        {goalEffect && goal && (
+        {!asks && goalEffect && goal && (
           <div data-testid="fcc-redeem-goal" style={{ fontSize: 22 * t, fontWeight: 600, color: 'var(--fcc-accent)', lineHeight: 1.35 }}>
             {goalEffect.kind === 'clears'
               ? tr('fullscreen-chore-chart.rewardsStore.confirmGoalClears', { name: memberName })
@@ -152,7 +154,7 @@ export default function RedeemConfirm({ reward, memberName, balance, goal = null
           >
             {asksGrownUp
               ? <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.4em' }}><Lock size="1em" strokeWidth={2.6} aria-hidden="true" />{trCore('grownUp.ask')}</span>
-              : tr('fullscreen-chore-chart.rewardsStore.confirmYes')}
+              : asks ? trCore('rewards.ask.confirmYes') : tr('fullscreen-chore-chart.rewardsStore.confirmYes')}
           </WallButton>
         </div>
       </div>

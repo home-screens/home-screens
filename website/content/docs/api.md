@@ -158,11 +158,11 @@ The displays that have been let in and the ones waiting, for the editor. Require
 
 ### POST /api/display/walls
 
-Lets a waiting display in. Requires a valid session. **Body:** `{ "action": "let-in", "id": "<wall id>" }`. **Response:** `{ "ok": true }`, `400` for any other `action`, or `404` "That wall is no longer waiting" when no browser has that id (a waiting browser is forgotten 10 minutes after it stops asking).
+Lets a waiting display in. Requires a sign-in made with the password. **Body:** `{ "action": "let-in", "id": "<wall id>" }`. **Response:** `{ "ok": true }`, `400` for any other `action`, or `404` "That wall is no longer waiting" when no browser has that id (a waiting browser is forgotten 10 minutes after it stops asking).
 
 ### DELETE /api/display/walls
 
-Removes a display's browser: `?id=<wall id>`. Requires a valid session. Its cookie is refused on its next request, and its next ask goes through [`POST /api/display/claim`](#post-api-display-claim) like any other browser's: the hub's own screen, and a display on an allowed network with **Let displays on these networks in without asking** on, are let straight back in; anything else waits for **Let in**, since the 30 days after the update never take a removed browser back. `404` for an unknown id; `500` with `code: "not_saved"` when the removal could not be written to disk (it holds until the hub restarts).
+Removes a display's browser: `?id=<wall id>`. Requires a sign-in made with the password. Its cookie is refused on its next request, and its next ask goes through [`POST /api/display/claim`](#post-api-display-claim) like any other browser's: the hub's own screen, and a display on an allowed network with **Let displays on these networks in without asking** on, are let straight back in; anything else waits for **Let in**, since the 30 days after the update never take a removed browser back. `404` for an unknown id; `500` with `code: "not_saved"` when the removal could not be written to disk (it holds until the hub restarts).
 
 ### POST /api/display/walls/keep
 
@@ -663,6 +663,20 @@ Returns `{ "chores": [...], "settings": {...}, "revision": "..." }` from `data/c
 Replaces the chore definitions. Requires a valid session. Send `{ "chores": [...], "revision": "..." }` with the revision the edit started from; a save without one is answered with `400`. An empty replacement of non-empty chore data requires `force: true`. Payloads containing the former `members` field are rejected with a refresh-required error; use `/api/family` for family edits. Assignments must refer to current family members and groups; one that does not is answered with `409`. A list built from an older copy is also answered with `409`, with `reason: "revision"` and the current list, so reload and apply the change again.
 
 **Response:** The saved `{ "chores": [...], "revision": "..." }`, where `revision` is the one to quote on the next save.
+
+---
+
+## Asking a grown-up first
+
+With **Ask a grown-up first** on, `POST /api/rewards` from anyone who is not signed in asks for the reward instead of taking it. The answer then has `asked: { "id" }` next to the numbers. The tickets are set aside at once, so `balances` has what can still be spent. `GET /api/rewards` has `askFirst` and `requests`, each with `id`, `rewardName`, `emoji`, `cost`, `memberId`, `memberName`, `askedAt` and `status` (`waiting`, `yes` or `notYet`). A request nobody answers for seven days ends, and its tickets go back.
+
+### PUT /api/rewards/ask-first
+
+Turns it on or off. Session required. **Body:** `{ "on": true }`. **Response:** `{ "askFirst": true }`. Requests that are waiting can still be answered after it is turned off.
+
+### POST /api/rewards/requests/[id]
+
+A grown-up's answer. Session required. **Body:** `{ "answer": "yes" }` or `"notYet"`. **Response:** the `request` and the numbers after it. Of two different answers the first one counts: the other gets `409` with `rewards.alreadyAnswered`, and a request that has ended gets `404` with `rewards.requestGone`. Both carry the current numbers.
 
 ---
 
@@ -1473,6 +1487,84 @@ The services that are set up but not working right now, which **Settings > API k
 
 ---
 
+## Phone app
+
+The Home Screens app signs in once with the password and then holds a key of its own, sent as `Authorization: Bearer hsp_<id>_<secret>`. The key works in that header only, never in the address, and only on the `/api/phone` routes below. Changing the password, turning it off, **Sign everyone out** and removing the phone under **Settings > Security** all end it at once. A key that is not good any more gets `401` with `"code": "phone.unknown"`. After 10 wrong keys in 15 minutes from one address, more wrong ones get `429` with a `Retry-After` header.
+
+### GET /api/phone/hello
+
+Whether this hub knows the app: `{ "app": 1 }`. Open, and the same for every household. An older hub has no such route.
+
+### POST /api/phone/keys
+
+Signs a phone in. Needs the `hs-session` cookie from `POST /api/auth/login`; a sign-in that came from a phone key is refused with `403`. **Body:** `{ "name": "Kitchen iPhone", "platform": "ios" }`. **Response:** `{ "id", "key", "sealKey", "hubName" }`. The key is shown once, and the hub keeps only its hash. The answer clears that cookie. A password sent by the app itself makes a sign-in that is good for this route only, for 10 minutes. `409` with `phone.noPassword` when the hub has no password, or `phone.tooMany` at 50 phones.
+
+### POST /api/phone/session
+
+Trades the key for an `hs-session` cookie that lasts a day, for the family pages. It stops working the moment the phone is removed or its view changes.
+
+The cookie opens `/remote`, `/chores` and exactly what those pages ask for. Anything else, at home and from outside, gets `403` with `auth.passwordSignInNeeded`: the config, plugins, keys, backups, updates, the network, restarting, letting displays in, the grown-up code and the list of phones among them. A page goes to `/login?needs=password` instead; the password typed there opens everything for an hour. For a phone in kid view the cookie opens only `/chores` and what it asks for, for the children the phone is for, and the rest gets `403` with `phone.kidView`.
+
+### GET, PUT, DELETE /api/phone/me
+
+What the phone says about itself: `{ "id", "name", "memberId", "people": [{ "id", "name", "emoji" }], "choices": { "rewards", "allDone", "notes", "timers" }, "quiet": { "from": "21:00", "to": "07:00" }, "view": { "kind": "grownUp" } }`. `quiet` is `null` when it is off. In kid view `people` holds only whom the phone is for, and `PUT` takes only `quiet` and the `allDone` and `timers` choices. `PUT` takes any of `name`, `memberId`, `choices` and `quiet`, and leaves out what you leave out. `DELETE` signs the phone out.
+
+### PUT /api/phone/view
+
+Switches the phone to kid view, or back. **Body:** `{ "view": { "kind": "kid", "memberId": "<id>" } }`, `{ "view": { "kind": "kid", "everybody": true } }` or `{ "view": { "kind": "grownUp" } }`, with `"password"` for any change away from a kid view. **Response:** `{ "view": { "kind", "memberId", "everybody" } }`. Every sign-in the phone had on the family pages ends, and none is made. `403` with `phone.kidView` when the password is missing, `401` with `invalid_password` when it is wrong, and `429` after too many wrong ones, counted together with the sign-in page's.
+
+In kid view the key works only here and on `me`, `push`, `today` and `session`. When its person leaves the family, the phone stays in kid view for nobody until a grown-up changes it.
+
+### PUT /api/phone/push
+
+Where Apple takes notifications for this phone. **Body:** `{ "token": "<hex>", "environment": "sandbox" | "production" }`. The token is stored and never answered.
+
+With an address stored and a choice switched on, the hub tells the phone when somebody asks for a reward (`rewards`), when the last chore of the day is done (`allDone`, once a day), when there is a new note (`notes`), and when a timer is over or a step waits for a tap (`timers`). It never tells the phone that made the change, and in the `quiet` hours, which are in the household's time, only timers come through. Each message is locked on the hub for that one phone.
+
+### GET /api/phone/today
+
+Everything the app's first page and its widgets show, in one answer that is never more than 32 KB: `at`, `date`, `timeZone`, `hubName`, `language`, `people` (with `choresDone` and `choresOwed`), `events` (what is left of today), `dinner`, `shopping`, `requests` (rewards waiting for a grown-up) and `timer`. In kid view only `people` is filled in, with whom the phone is for. Times are milliseconds since 1970. A part that could not be read is `null` or an empty list, and its name is in `missing`. A calendar that takes longer than three seconds counts as one that could not be read, unless an earlier answer from it is still at hand.
+
+### POST /api/phone/requests/[id]
+
+A grown-up's answer to a reward somebody asked for. **Body:** `{ "answer": "yes" }` or `"notYet"`. **Response:** `{ "request": { "id", "status" } }`. The same answer twice is fine. `409` with `phone.alreadyAnswered` when another grown-up said something else first, with the `request` as it stands, and `404` with `phone.requestGone` when it ran out.
+
+### POST /api/phone/shopping
+
+Adds a thing to the family's list. **Body:** `{ "listId", "text", "clientId" }`. `listId` can be left out. **Response:** `{ "item": { "id", "text" } }`. Something already on the list is not added again.
+
+### POST /api/phone/shopping/[itemId]
+
+Ticks a thing, or puts it back. **Body:** `{ "listId", "done": true }`, with the ids that `GET /api/phone/today` gave. **Response:** `{ "item": { "id", "done" } }`.
+
+### POST /api/phone/timer
+
+**Body:** `{ "id", "action", "clientId" }`, where `action` is `pause`, `resume`, `addMinute` or `stop`. **Response:** `{ "timer": {...} }` as in `GET /api/phone/today`, or `{ "timer": null }` when none is running. `409` with `phone.timerChanged` when another timer has started since.
+
+### GET /api/phone/walls
+
+Where a picture can go: `{ "walls": [{ "id", "name" }], "albums": [{ "path", "name" }] }`. The first album is the library itself, with an empty `path`.
+
+### POST /api/phone/photos
+
+Saves one JPEG of up to 10 MB in the photo library, sent as a form with `file`, `album`, `wallId`, `showNow` (`1`) and `clientId`. With `showNow` the picture also shows on that wall for a minute. **Response:** `{ "path", "shown" }`. `shown` is `false` when the wall is off; the picture is saved all the same.
+
+A `clientId` (1 to 64 letters, digits, `-` or `_`) makes a repeat safe: the same one within an hour gets the first answer again and nothing is done twice.
+
+### GET /api/phones
+
+The signed-in phones, for **Settings > Security**. Needs a sign-in made with the password. **Response:** `{ "phones": [{ "id", "name", "memberId", "createdAt", "lastSeenAt", "notifications", "view" }] }`. `lastSeenAt` is kept to within about 10 minutes across a restart.
+
+### PUT /api/phones/[id]
+
+Changes what a phone is for. Needs a sign-in made with the password. **Body:** `{ "view": ... }` as in [PUT /api/phone/view](#put-api-phone-view). **Response:** `{ "view": ... }`. `404` with `phone.notFound` when it is not signed in any more.
+
+### DELETE /api/phones/[id]
+
+Signs one phone out. Needs a sign-in made with the password. `404` when it is not signed in any more.
+
+---
+
 ## All endpoints
 
 Every route the hub serves, generated from the route files, with the access each method needs:
@@ -1481,8 +1573,9 @@ Every route the hub serves, generated from the route files, with the access each
 - **Session**: a signed-in browser (the `hs-session` cookie).
 - **Display**: display access: a session, a display that has been let in, or the display key (see [Access](#access)).
 - **Media**: display access, or a signed link to one photo or video.
+- **Phone**: the key of a phone signed in with the Home Screens app (see [Phone app](#phone-app)).
 - **Adopted display**: no token, but the `display` ID has to be one the hub has adopted (see [Display-only Pis](/docs/raspberry-pi#display-only-pis)).
 
-With no password set, only the adopted-display check applies.
+With no password set, only the adopted-display and phone checks apply.
 
 {% endpoint-list /%}

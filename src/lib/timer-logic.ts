@@ -180,6 +180,33 @@ export function materializeSession(
   return { ...session, stepIndex, stepStartedAt, status, completedAt, awaitingTap };
 }
 
+/** A time at which a running timer has something to say by itself. */
+export interface TimerMoment {
+  at: number;
+  stepIndex: number;
+  /** The step is over and waits for its "Done!" tap. False when the timer is over. */
+  waiting: boolean;
+}
+
+/**
+ * The first such time after `since`, or null for a timer that is paused, over
+ * or has said all it will. One step running into the next is not one: the
+ * walls show it and nobody has to do anything. Neither is the end of a last
+ * step nobody tapped, since that was already said when the waiting began.
+ */
+export function nextTimerMoment(session: TimerSession, since: number): TimerMoment | null {
+  if (session.status !== 'running' || session.pausedAt !== undefined) return null;
+  let at = session.stepStartedAt;
+  for (let stepIndex = session.stepIndex; stepIndex < session.steps.length; stepIndex++) {
+    const step = session.steps[stepIndex];
+    const waiting = step.waitForTap === true;
+    at += step.durationSec * 1000;
+    if ((waiting || stepIndex === session.steps.length - 1) && at > since) return { at, stepIndex, waiting };
+    if (waiting) at += HOLD_AUTO_ADVANCE_MS;
+  }
+  return null;
+}
+
 export interface StartSessionInput {
   kind: 'routine' | 'quick';
   routine?: Routine;

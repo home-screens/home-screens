@@ -2,7 +2,6 @@ import { NextResponse } from 'next/server';
 import type { NextRequest } from 'next/server';
 import { promises as fs } from 'fs';
 import {
-  enqueueCommand,
   drainCommands,
   reserveDisplayPlaces,
   getDisplayStatus,
@@ -14,10 +13,11 @@ import {
   getProviderHealthReport,
   markSharedStateInterest,
   hasSharedStateInterest,
-  type DisplayCommandPayloadArgs,
   type DisplayCommandType,
   type DisplayStatus,
 } from '@/lib/display-commands';
+import { enqueueForTarget, resolveTarget } from '@/lib/display-target';
+import { DEFAULT_SHOW_PHOTO_SECONDS, showLibraryPhoto } from '@/lib/show-photo';
 import { getAdoptedDisplayIds } from '@/lib/adopted-display-cache';
 import { updateConfigAtomic } from '@/lib/config';
 import { readConfigCached } from '@/lib/config-cache';
@@ -33,9 +33,7 @@ import { validateBrowserStats } from '@/lib/hardware-stats';
 import { safeLibraryPath } from '@/lib/library-files';
 import { cleanLibraryPath } from '@/lib/library-moves';
 import { mediaKindOf } from '@/lib/media-formats';
-import { mintMediaToken } from '@/lib/media-token';
 import { wallCookieForHeartbeat } from '@/lib/wall-heartbeat';
-import { readImageDimensions } from '@/lib/image-dimensions';
 import { readMealData } from '@/lib/meal-data';
 import { mealHasRecipe } from '@/lib/meal-recipe';
 import { getMealieContext, getMealieRecipe, MealieError } from '@/lib/mealie';
@@ -98,35 +96,6 @@ function validateDisplayTarget(
     );
   }
   return value;
-}
-
-/**
- * The display a call aimed AT a display means when it names none: a bookmark,
- * an automation, a script reading the status.
- *
- * A single-display install keeps the default slot its one wall uses. Once the
- * hub has a display registry every wall, `/display` included, drains its
- * commands and reports its status under its own id, so the default slot stays
- * empty: a command left there answered ok and reached no wall, and a status
- * read answered null while the wall was running. With a registry the call
- * means the main display.
- *
- * Never for a wall's own command drain or heartbeat, which name the wall they
- * come from: resolving those would let a stray tab with no id drain the main
- * display's commands or overwrite its status.
- */
-async function resolveTarget(displayId: string | undefined): Promise<string | undefined> {
-  if (displayId !== undefined) return displayId;
-  return findMainDisplay((await readConfigCached()).displays)?.id;
-}
-
-/** Queue a command for the display it names, every display (`all`), or `resolveTarget`'s pick. */
-async function enqueueForTarget<T extends DisplayCommandType>(
-  displayId: string | undefined,
-  type: T,
-  ...payload: DisplayCommandPayloadArgs<T>
-): Promise<void> {
-  enqueueCommand(await resolveTarget(displayId), type, ...payload);
 }
 
 /** Pull the optional `?display=<id>` query parameter (or `?display=all` for broadcast). */
@@ -396,8 +365,6 @@ async function handleModuleCommand(
   return NextResponse.json({ ok: true, command: 'module-command', module: moduleType, action });
 }
 
-/** How long a photo stays up when the request does not say. */
-const DEFAULT_SHOW_PHOTO_SECONDS = 60;
 /** The longest a photo may stay up; a tap on the wall takes it down anyway. */
 const MAX_SHOW_PHOTO_SECONDS = 10 * 60;
 const MIN_SHOW_PHOTO_SECONDS = 5;
@@ -435,17 +402,8 @@ async function handleShowPhoto(
     : DEFAULT_SHOW_PHOTO_SECONDS;
   const displayId = pickDisplayId(body, queryDisplayId, { allowBroadcast: true });
   if (displayId instanceof NextResponse) return displayId;
-  let url = `/api/backgrounds/serve?file=${encodeURIComponent(file)}`;
-  // The picture's size as people see it, so the wall asks for a copy that fits
-  // it whole rather than one that covers the screen.
-  const size = kind === 'image' ? await readImageDimensions(absolute, (await fs.stat(absolute)).size) : undefined;
-  if (kind === 'video') {
-    // Bound to the same `file` value the serve route reads back.
-    const token = await mintMediaToken(file);
-    if (token) url += `&mt=${encodeURIComponent(token)}`;
-  }
   const durationMs = seconds * 1000;
-  await enqueueForTarget(displayId, 'show-photo', { url, kind, durationMs, expiresAt: Date.now() + durationMs, ...(size ?? {}) });
+  await showLibraryPhoto(displayId, { file, absolute, kind }, durationMs);
   return NextResponse.json({ ok: true, command: 'show-photo', durationMs });
 }
 

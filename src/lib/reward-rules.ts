@@ -1,4 +1,5 @@
 import type { RewardDefinition, RewardRedemption } from './reward-data';
+import type { RewardRequest } from './reward-requests';
 
 /**
  * Who may redeem what, and for how much.
@@ -112,6 +113,13 @@ export function goalsWithout(
   return kept.length === Object.keys(goals).length ? goals : Object.fromEntries(kept);
 }
 
+/** `data` with these goals, and without the key at all when there are none left. */
+export function withGoals<T extends { goals?: SavingsGoals }>(data: T, goals: SavingsGoals | undefined): T {
+  if (goals === data.goals) return data;
+  const { goals: _dropped, ...rest } = data;
+  return (goals && Object.keys(goals).length > 0 ? { ...rest, goals } : rest) as T;
+}
+
 /**
  * Redemptions newest first, for every feed that lists them. Returns a copy.
  * A row whose timestamp cannot be read sorts last rather than poisoning the
@@ -135,6 +143,8 @@ export function sortRedemptionsNewestFirst(redemptions: readonly RewardRedemptio
  * What a redeem answer from the hub means to the person who tapped.
  *
  * - `redeemed`: they got it.
+ * - `asked`: this household asks a grown-up first, and now one has been asked;
+ *   the tickets are set aside until the answer.
  * - `alreadyGot`: the hub said no, but this very reward was redeemed for this
  *   person a moment ago from another screen, so they already have it and
  *   "not enough tickets" would send them asking for it again.
@@ -145,14 +155,19 @@ export function sortRedemptionsNewestFirst(redemptions: readonly RewardRedemptio
  * - `removed`: this person is no longer in the family.
  * - `failed`: anything else; the hub's words are never shown.
  */
-export type RedeemOutcome = 'redeemed' | 'alreadyGot' | 'moved' | 'notEnough' | 'notOffered' | 'removed' | 'failed';
+export type RedeemOutcome = 'redeemed' | 'asked' | 'alreadyGot' | 'moved' | 'notEnough' | 'notOffered' | 'removed' | 'failed';
 
 /** The hub's whole word on tickets after a redeem, sent with a yes and with a "moved" refusal. */
 export interface RedeemNumbers {
   balances?: Record<string, number>;
   redemptions?: RewardRedemption[];
   goals?: SavingsGoals;
+  /** What is waiting for a grown-up, in a household that asks one first. */
+  requests?: RewardRequest[];
 }
+
+/** A redeem answer's body. `asked` is there when the tap became a request. */
+type RedeemBody = RedeemNumbers & { reason?: string; asked?: unknown };
 
 /** A redemption this recent counts as "you already got it" rather than "not enough tickets". */
 export const ALREADY_GOT_WINDOW_MS = 10 * 60_000;
@@ -172,13 +187,13 @@ const MOVED_REASON = 'balance';
  */
 export function classifyRedeemAnswer({ status, body, recentRedemptions, rewardId, memberId, now }: {
   status: number;
-  body: (RedeemNumbers & { reason?: string }) | null;
+  body: RedeemBody | null;
   recentRedemptions?: readonly RewardRedemption[];
   rewardId: string;
   memberId: string;
   now: number;
 }): RedeemOutcome {
-  if (status >= 200 && status < 300) return 'redeemed';
+  if (status >= 200 && status < 300) return body?.asked ? 'asked' : 'redeemed';
   const moved = status === 409 && body?.reason === MOVED_REASON;
   if (moved || status === 400) {
     const justGot = (recentRedemptions ?? body?.redemptions ?? []).some((r) => r.memberId === memberId && r.rewardId === rewardId && now - new Date(r.redeemedAt).getTime() < ALREADY_GOT_WINDOW_MS);
@@ -215,15 +230,15 @@ export async function requestRedemption(
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ rewardId, memberId, ...(expectedBalance !== undefined ? { expectedBalance } : {}) }),
   });
-  const body = await res.json().catch(() => null) as (RedeemNumbers & { reason?: string }) | null;
+  const body = await res.json().catch(() => null) as RedeemBody | null;
   let recentRedemptions: RewardRedemption[] | undefined;
   if (res.status === 400) {
     const fresh = await fetchFn('/api/rewards').then((r) => (r.ok ? r.json() : null)).catch(() => null) as { redemptions?: RewardRedemption[] } | null;
     recentRedemptions = fresh?.redemptions;
   }
   const outcome = classifyRedeemAnswer({ status: res.status, body, recentRedemptions, rewardId, memberId, now });
-  const carriesNumbers = outcome === 'redeemed' || (res.status === 409 && body?.reason === MOVED_REASON);
-  return { outcome, numbers: carriesNumbers && body ? { balances: body.balances, redemptions: body.redemptions, goals: body.goals } : null };
+  const carriesNumbers = outcome === 'redeemed' || outcome === 'asked' || (res.status === 409 && body?.reason === MOVED_REASON);
+  return { outcome, numbers: carriesNumbers && body ? { balances: body.balances, redemptions: body.redemptions, goals: body.goals, requests: body.requests } : null };
 }
 
 /** What a rewards store needs to know about a person to decide whether to list them. */

@@ -1,11 +1,12 @@
 'use client';
 
 import { useMemo, useState, type CSSProperties, type ReactNode } from 'react';
-import { ChevronRight, History, Lock, Ticket } from 'lucide-react';
+import { ChevronRight, History, Hourglass, Lock, Ticket } from 'lucide-react';
 import type { FamilyMember } from '@/types/family';
 import type { ChoreChartConfig } from '@/types/config';
 import type { RewardDefinition, RewardRedemption } from '@/lib/reward-data';
 import { canAffordReward, isRewardOfferedTo, resolveSavingsGoal, storeMembers, ticketsAfterRedeeming, ticketsStillNeeded } from '@/lib/reward-rules';
+import { waitingRequestFor, type RewardRequest } from '@/lib/reward-requests';
 import { onAccentFor } from '@/lib/fullscreen-themes';
 import { TEXT_OPACITY, ink } from '@/lib/constants';
 import { useTranslate } from '@/i18n';
@@ -43,6 +44,9 @@ interface StoreViewProps {
     rewards: RewardDefinition[];
     /** Each person's savings goal, by member id. */
     goals?: Record<string, string>;
+    /** The household's "Ask a grown-up first", and what is waiting for an answer. */
+    askFirst?: boolean;
+    rewardRequests?: readonly RewardRequest[];
     memberStats: Map<string, MemberStats>;
     allRedemptions: RewardRedemption[];
     applyRedemption: (result: { balances?: Record<string, number>; redemptions?: RewardRedemption[] }) => void;
@@ -99,6 +103,7 @@ export function StoreView({ config, data, width, height, fontSize }: StoreViewPr
 
   const redeem = useRedeemReward({
     enabled: allowTouch,
+    askFirst: data.askFirst === true,
     // "You got it!" names who it was for, so the pick can go at once.
     onRedeemed: (result) => {
       data.applyRedemption(result);
@@ -238,7 +243,15 @@ export function StoreView({ config, data, width, height, fontSize }: StoreViewPr
   // In the rail the number leads, so it loses the strip's top margin.
   const railBalanceLine = balanceLine && <div style={{ marginTop: '-0.55em' }}>{balanceLine}</div>;
 
-  const pill = (reward: RewardDefinition, minHeight: number) => (
+  const isWaiting = (memberId: string, reward: RewardDefinition) => waitingRequestFor(data.rewardRequests, memberId, reward.id) !== undefined;
+  /** Asked for already, waiting for a grown-up: said where the button was. */
+  const waitingTag = (minHeight: number) => (
+    <span data-testid="store-waiting" className="inline-flex shrink-0 items-center whitespace-nowrap" style={{ minHeight, gap: '0.35em', fontSize: '0.72em', fontWeight: 800, color: accent }}>
+      <Hourglass size="1em" strokeWidth={2.4} aria-hidden="true" />
+      {tCore('rewards.ask.tag')}
+    </span>
+  );
+  const pill = (reward: RewardDefinition, minHeight: number) => (selected && isWaiting(selected.id, reward) ? waitingTag(minHeight) : (
     <WallButton
       data-testid="store-redeem"
       onClick={() => selected && redeem.ask(reward, selected, balances[selected.id] ?? 0)}
@@ -247,7 +260,9 @@ export function StoreView({ config, data, width, height, fontSize }: StoreViewPr
     >
       {t('fullscreen-chore-chart.rewardsStore.redeem')}
     </WallButton>
-  );
+  ));
+  /** Theirs to get, or already on its way: either way the row is lit and says something at its end. */
+  const canGet = (reward: RewardDefinition) => canAffordReward(selectedBalance, reward) || (!!selected && isWaiting(selected.id, reward));
   const stillNeeded = (reward: RewardDefinition, style?: CSSProperties) => (
     <span className="shrink-0 whitespace-nowrap" style={{ fontSize: '0.66em', fontWeight: 600, opacity: 0.55, ...style }}>
       {t('fullscreen-chore-chart.rewardsStore.moreTickets', { count: ticketsStillNeeded(selectedBalance, reward) })}
@@ -286,7 +301,7 @@ export function StoreView({ config, data, width, height, fontSize }: StoreViewPr
         style={{ ['--store-cols' as string]: storeTileColumns(listWidth, fontSize) }}
       >
         {rewards.map((reward) => {
-          const ok = canAffordReward(selectedBalance, reward);
+          const ok = canGet(reward);
           return (
             <div
               key={reward.id}
@@ -315,7 +330,7 @@ export function StoreView({ config, data, width, height, fontSize }: StoreViewPr
       <FitRows>
         <div style={{ borderRadius: '0.5em', background: ink(0.04), overflow: 'hidden' }}>
           {rewards.map((reward, i) => {
-            const can = members.filter((m) => isRewardOfferedTo(reward, m.id) && canAffordReward(balances[m.id] ?? 0, reward));
+            const can = members.filter((m) => isRewardOfferedTo(reward, m.id) && canAffordReward(balances[m.id] ?? 0, reward) && !isWaiting(m.id, reward));
             const tappable = allowTouch && can.length > 0;
             return (
               <WallButton
@@ -359,7 +374,7 @@ export function StoreView({ config, data, width, height, fontSize }: StoreViewPr
       <FitRows>
         <div style={{ borderRadius: '0.5em', background: ink(0.04), overflow: 'hidden' }}>
           {rewards.map((reward, i) => {
-            const ok = canAffordReward(selectedBalance, reward);
+            const ok = canGet(reward);
             return (
               <div key={reward.id} {...{ [CHORE_ROW_ATTR]: '' }} data-testid="store-reward" className="flex items-center" style={rowStyle(i)}>
                 <span className="flex min-w-0 flex-1 items-center" style={{ gap: '0.55em', opacity: ok || picking || !allowTouch ? 1 : 0.5 }}>
@@ -455,7 +470,7 @@ export function StoreView({ config, data, width, height, fontSize }: StoreViewPr
           {/* As many across as fit, so a wide card does not stack seven people three deep. */}
           <div className="grid" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(4.2em, 1fr))', gap: '0.4em' }}>
             {members.filter((m) => isRewardOfferedTo(choosingFor, m.id)).map((m) => {
-              const ok = canAffordReward(balances[m.id] ?? 0, choosingFor);
+              const ok = canAffordReward(balances[m.id] ?? 0, choosingFor) && !isWaiting(m.id, choosingFor);
               return chip(m, { dim: !ok, withBalance: true, outlined: true, onPick: ok ? () => redeem.ask(choosingFor, m, balances[m.id] ?? 0) : undefined, testId: 'store-who' });
             })}
           </div>
@@ -473,7 +488,7 @@ export function StoreView({ config, data, width, height, fontSize }: StoreViewPr
               {sheetButton(
                 redeem.asksGrownUp
                   ? <span className="inline-flex items-center" style={{ gap: '0.4em' }}><Lock size="1em" strokeWidth={2.8} aria-hidden="true" />{tCore('grownUp.ask')}</span>
-                  : t('fullscreen-chore-chart.rewardsStore.confirmYes'),
+                  : redeem.asks ? tCore('rewards.ask.confirmYes') : t('fullscreen-chore-chart.rewardsStore.confirmYes'),
                 () => { void redeem.confirm().then(() => setChoosingFor(null)); },
                 true,
                 'store-confirm',
@@ -483,9 +498,9 @@ export function StoreView({ config, data, width, height, fontSize }: StoreViewPr
           )}
         >
           {sheetIcon(pending.reward)}
-          <div style={{ fontSize: '0.95em', fontWeight: 700, lineHeight: 1.2, margin: '0.2em 0 0.15em' }}>{t('chore-chart.store.confirmTitle', { reward: pending.reward.name, member: pending.member.name })}</div>
+          <div style={{ fontSize: '0.95em', fontWeight: 700, lineHeight: 1.2, margin: '0.2em 0 0.15em' }}>{redeem.asks ? tCore('rewards.ask.confirmTitle', { reward: pending.reward.name }) : t('chore-chart.store.confirmTitle', { reward: pending.reward.name, member: pending.member.name })}</div>
           <div style={{ fontSize: '0.68em', opacity: 0.7 }}>
-            {t('chore-chart.store.confirmBody', { count: pending.reward.cost, member: pending.member.name, left: ticketsAfterRedeeming(balances[pending.member.id] ?? 0, pending.reward) })}
+            {redeem.asks ? tCore('rewards.ask.confirmBody', { member: pending.member.name, count: pending.reward.cost }) : t('chore-chart.store.confirmBody', { count: pending.reward.cost, member: pending.member.name, left: ticketsAfterRedeeming(balances[pending.member.id] ?? 0, pending.reward) })}
           </div>
           {redeem.error && (
             <div style={{ marginTop: '0.5em' }}>
@@ -502,9 +517,9 @@ export function StoreView({ config, data, width, height, fontSize }: StoreViewPr
           className="absolute text-center"
           style={{ left: '0.6em', right: '0.6em', bottom: '0.6em', background: accent, color: onAccent, borderRadius: '0.8em', padding: '0.55em 0.8em', fontSize: '0.8em', fontWeight: 800, lineHeight: 1.25, border: 'none', fontFamily: 'inherit', cursor: 'pointer' }}
         >
-          {t('fullscreen-chore-chart.rewardsStore.redeemedTitle')}
+          {redeem.redeemed.asked ? tCore('rewards.ask.askedTitle') : t('fullscreen-chore-chart.rewardsStore.redeemedTitle')}
           <span className="block" style={{ fontWeight: 600, fontSize: '0.82em' }}>
-            {t('fullscreen-chore-chart.rewardsStore.redeemedBody', { member: redeem.redeemed.memberName, reward: redeem.redeemed.rewardName, count: redeem.redeemed.cost })}
+            {redeem.redeemed.asked ? tCore('rewards.ask.askedBody', { member: redeem.redeemed.memberName, reward: redeem.redeemed.rewardName }) : t('fullscreen-chore-chart.rewardsStore.redeemedBody', { member: redeem.redeemed.memberName, reward: redeem.redeemed.rewardName, count: redeem.redeemed.cost })}
           </span>
         </WallButton>
       )}

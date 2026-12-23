@@ -8,6 +8,7 @@ import { savedNotesReferences } from './saved-notes';
 import { mealRatingReferences } from './meal-ratings';
 import { timetableReferences } from './timetables';
 import { pluginAccountReferences } from './plugin-accounts';
+import { phoneReferences } from './phones';
 import type { MemberReferenceDomain } from './contract';
 
 export type { Doc, MemberReferenceDomain, RestorePlan } from './contract';
@@ -32,4 +33,5 @@ export const MEMBER_REFERENCE_DOMAINS: readonly MemberReferenceDomain[] = [
   // Include meal votes in member deletion and backup reference checks.
   mealRatingReferences,
   pluginAccountReferences,
+  phoneReferences,
 ];

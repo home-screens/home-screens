@@ -2841,6 +2841,22 @@
         "disableAuth": "Wyłącz hasło",
         "logOut": "Wyloguj się"
       },
+      "phones": {
+        "heading": "Telefony",
+        "hint": "Telefony zalogowane w aplikacji Home Screens. Usuń te, których już nie używasz albo nie rozpoznajesz.",
+        "lastUsed": "ostatnio używany {time}",
+        "removeConsequence": "Ten telefon zostanie od razu wylogowany. Aby znów go używać, zaloguj się hasłem.",
+        "removeFailed": "Nie udało się wylogować tego telefonu. Spróbuj ponownie.",
+        "view": {
+          "label": "Do czego służy {name}",
+          "grownUp": "Dla dorosłych",
+          "everybody": "Widok dla dzieci: obowiązki wszystkich",
+          "one": "Widok dla dzieci: {name}",
+          "nobody": "Widok dla dzieci: jeszcze nikt",
+          "hint": "Widok dla dzieci pokazuje tylko obowiązki i nagrody. Powrót na telefonie wymaga hasła.",
+          "failed": "Nie udało się zmienić tego telefonu. Spróbuj ponownie."
+        }
+      },
       "revokeSessions": {
         "button": "Wyloguj wszystkich",
         "warning": "Wszyscy zalogowani zostaną wylogowani, razem z tobą na tym urządzeniu.",
@@ -3878,6 +3894,10 @@
           "many": "Ściany, strona obowiązków i niezalogowane telefony nie przyjmą kodu dorosłych jeszcze przez {count} minut.",
           "other": "Ściany, strona obowiązków i niezalogowane telefony nie przyjmą kodu dorosłych jeszcze przez {count} minuty."
         }
+      },
+      "askFirst": {
+        "heading": "Nagrody",
+        "label": "Najpierw zapytaj kogoś dorosłego"
       }
     },
     "touchAlignment": {

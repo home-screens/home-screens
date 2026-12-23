@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import type { NextRequest } from 'next/server';
-import { withAuth, parseJsonBody, getClientIP, SMALL_BODY_BYTES } from '@/lib/api-utils';
+import { withPasswordAuth, parseJsonBody, getClientIP, SMALL_BODY_BYTES } from '@/lib/api-utils';
 import { isAuthEnabled } from '@/lib/auth';
 import { audit } from '@/lib/audit';
 import { MIN_PASSPHRASE_LENGTH } from '@/lib/backup-credentials-types';
@@ -21,9 +21,11 @@ interface SecretsBody {
 /**
  * Set or clear what automatic backups keep secret: the backup password and
  * the storage folder. Saved the moment the button is pressed, never through
- * the editor's config or its undo history, and never sent back.
+ * the editor's config or its undo history, and never sent back. Not for a
+ * phone's own sign-in: whoever picks this password can open the keys in the
+ * next backup.
  */
-export const PUT = withAuth(async (request: NextRequest) => {
+export const PUT = withPasswordAuth(async (request: NextRequest) => {
   const body = await parseJsonBody<SecretsBody>(request, { maxBytes: SMALL_BODY_BYTES });
   if (body instanceof NextResponse) return body;
 

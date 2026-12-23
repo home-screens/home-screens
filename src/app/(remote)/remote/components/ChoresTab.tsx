@@ -28,6 +28,7 @@ import ConfirmSheet from './ConfirmSheet';
 import ChoresManageView from './ChoresManageView';
 import RewardsView from './RewardsView';
 import ChoresTodayView, { type DayCelebration, type TodayAssignment, type WeekLine } from './ChoresTodayView';
+import { waitingRequests } from '@/lib/reward-requests';
 import { goalProgress, resolveSavingsGoal } from '@/lib/reward-rules';
 import { choreStepLines } from '@/components/modules/chore-chart/chore-form-presentation';
 import { forgetCelebrated, rememberCelebrated, wasCelebratedToday } from '@/lib/celebrated-today';
@@ -84,9 +85,15 @@ interface ChoresTabProps {
    * read. The phone leaves this out and reads the family as usual.
    */
   family?: FamilySnapshot;
+  /**
+   * The one child a phone in kid view is for: the page is theirs, with nobody
+   * else to pick. Empty for a phone that is for nobody (its child left the
+   * family), which shows no chores at all. Left out everywhere else.
+   */
+  onlyMemberId?: string;
 }
 
-export default function ChoresTab({ config, choreData, isAdmin = false, family }: ChoresTabProps) {
+export default function ChoresTab({ config, choreData, isAdmin = false, family, onlyMemberId }: ChoresTabProps) {
   const locale = useFormattingLocale();
   const t = useTranslate('remote');
   const tCore = useTranslate('core');
@@ -145,9 +152,10 @@ export default function ChoresTab({ config, choreData, isAdmin = false, family }
   // ── Today view state ──
   // Shared with the Rewards view: the kid who checked off their chores is the
   // kid whose tickets Rewards shows, without picking themselves twice.
-  const [selectedMemberId, setSelectedMemberId] = useState(
+  const [pickedMemberId, setSelectedMemberId] = useState(
     () => defaultMemberFor(members, groups, chores, initialDate),
   );
+  const selectedMemberId = onlyMemberId ?? pickedMemberId;
   // The grown-up's menu for one chore, opened by holding it; and the settings sheet.
   const [menuChoreId, setMenuChoreId] = useState<string | null>(null);
   // A put-back waiting for the grown-up to confirm it.
@@ -180,11 +188,11 @@ export default function ChoresTab({ config, choreData, isAdmin = false, family }
 
   // Keep selectedMemberId valid when members change
   useEffect(() => {
-    if (members.length > 0 && !members.find((m) => m.id === selectedMemberId)) {
+    if (members.length > 0 && !members.find((m) => m.id === pickedMemberId)) {
       const remembered = readRememberedMember();
       setSelectedMemberId(remembered && members.some((m) => m.id === remembered) ? remembered : defaultMemberFor(members, groups, chores, initialDate));
     }
-  }, [members, groups, selectedMemberId, chores, initialDate]);
+  }, [members, groups, pickedMemberId, chores, initialDate]);
 
   const nameOf = (id: string | undefined) => members.find((m) => m.id === id)?.name ?? t('choresTab.overspentSomeone');
   const limitWords = (name: string) => t(choreSettings.grabLimit > 1 ? 'choresTab.bonus.refused.limitMany' : 'choresTab.bonus.refused.limit', { name });
@@ -256,6 +264,8 @@ export default function ChoresTab({ config, choreData, isAdmin = false, family }
     view: subView,
   });
   const balances = rewardsData?.balances ?? null;
+  /** People waiting for a grown-up's answer, said on the tab that holds them. */
+  const askingCount = waitingRequests(rewardsData?.requests).length;
 
   // Completion lookup
   const completionSet = useMemo(() => buildCompletionSet(completions), [completions]);
@@ -410,7 +420,10 @@ export default function ChoresTab({ config, choreData, isAdmin = false, family }
   const memberIds = useMemo(() => members.map((m) => m.id), [members]);
   // The kids' page lists the people with chores first, so a child finds their
   // name before the grown-ups'. The phone keeps the family's own order.
-  const pickOrder = useMemo(() => (isAdmin ? members : choreDoersFirst(members, chores, groups)), [isAdmin, members, chores, groups]);
+  const pickOrder = useMemo(() => {
+    if (onlyMemberId !== undefined) return members.filter((m) => m.id === onlyMemberId);
+    return isAdmin ? members : choreDoersFirst(members, chores, groups);
+  }, [isAdmin, onlyMemberId, members, chores, groups]);
   const menuFor = (choreId: string): ChoreDayMenuAction[] | null => {
     const chore = chores.find((c) => c.id === choreId);
     if (!chore || !selectedMember) return null;
@@ -471,7 +484,11 @@ export default function ChoresTab({ config, choreData, isAdmin = false, family }
   const familyFailed = !familyLoaded && !!familyError;
   const todayHasNames = !familyFailed && members.length > 0 && chores.length > 0;
   // For the kids' page only: a grown-up's phone is not handed to the next child.
-  const showSwitchHint = !isAdmin && subView === 'today' && !!selectedMember && members.length > 1 && todayHasNames;
+  const showSwitchHint = !isAdmin && subView === 'today' && !!selectedMember && pickOrder.length > 1 && todayHasNames;
+  // Until a grown-up says in the app whose phone this is now.
+  if (onlyMemberId !== undefined && !selectedMember) {
+    return <EmptyState icon={ListChecks} title={t('choresKidView.nobody.title')} body={t('choresKidView.nobody.body')} testId="chores-for-nobody" />;
+  }
 
   return (
     <div>
@@ -504,7 +521,7 @@ export default function ChoresTab({ config, choreData, isAdmin = false, family }
         style={{ marginTop: 12, marginBottom: 16 }}
         tabs={(isAdmin ? ['today', 'manage', 'rewards'] as const : ['today', 'rewards'] as const).map((v) => ({
           id: v,
-          label: t(`choresTab.subNav.${v}`),
+          label: v === 'rewards' && isAdmin && askingCount > 0 ? `${t('choresTab.subNav.rewards')} (${askingCount})` : t(`choresTab.subNav.${v}`),
         }))}
       />
 

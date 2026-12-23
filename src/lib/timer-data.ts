@@ -1,5 +1,6 @@
 import { contentRevision } from './content-revision';
 import { createJsonStore } from './json-store';
+import { watchTimerSession } from './timer-end-watch';
 import type { Routine, TimerSession } from '@/types/timers';
 
 /**
@@ -81,12 +82,13 @@ export async function readSessionRevision(): Promise<string> {
   return revision;
 }
 
-/** Atomic session mutation; invalidates the read cache so controls surface immediately. */
+/** Atomic session mutation; invalidates the read cache so controls surface immediately, and moves the watch on the timer's end. */
 export async function updateSessionAtomic(
   mutator: (current: SessionFile) => SessionFile | Promise<SessionFile>,
 ): Promise<SessionFile> {
   const result = await sessionStore.updateAtomic(mutator);
   sessionCache = null;
+  watchTimerSession(result.session);
   return result;
 }
 

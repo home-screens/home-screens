@@ -2775,6 +2775,22 @@
         "disableAuth": "Turn the password off",
         "logOut": "Sign out"
       },
+      "phones": {
+        "heading": "Phones",
+        "hint": "Phones signed in with the Home Screens app. Remove any you no longer use or don't recognize.",
+        "lastUsed": "last used {time}",
+        "removeConsequence": "This phone is signed out right away. To use it again, sign in with the password.",
+        "removeFailed": "Couldn't sign that phone out. Try again.",
+        "view": {
+          "label": "What {name} is for",
+          "grownUp": "Grown-up",
+          "everybody": "Kid view: everyone's chores",
+          "one": "Kid view: {name}",
+          "nobody": "Kid view: nobody yet",
+          "hint": "Kid view shows only chores and rewards. Switching back on the phone takes the password.",
+          "failed": "Couldn't change that phone. Try again."
+        }
+      },
       "revokeSessions": {
         "button": "Sign everyone out",
         "warning": "Everyone signed in gets signed out, including you on this device.",
@@ -3788,6 +3804,10 @@
           "one": "The walls, the chores page and signed-out phones won't take the grown-up code for {count} more minute.",
           "other": "The walls, the chores page and signed-out phones won't take the grown-up code for {count} more minutes."
         }
+      },
+      "askFirst": {
+        "heading": "Rewards",
+        "label": "Ask a grown-up first"
       }
     },
     "touchAlignment": {

@@ -2775,6 +2775,22 @@
         "disableAuth": "Disattiva la password",
         "logOut": "Esci"
       },
+      "phones": {
+        "heading": "Telefoni",
+        "hint": "Telefoni che hanno fatto l'accesso con l'app Home Screens. Rimuovi quelli che non usi più o che non riconosci.",
+        "lastUsed": "ultimo uso {time}",
+        "removeConsequence": "Questo telefono viene fatto uscire subito. Per usarlo di nuovo, accedi con la password.",
+        "removeFailed": "Impossibile far uscire quel telefono. Riprova.",
+        "view": {
+          "label": "A cosa serve {name}",
+          "grownUp": "Per i grandi",
+          "everybody": "Vista bambini: le faccende di tutti",
+          "one": "Vista bambini: {name}",
+          "nobody": "Vista bambini: ancora nessuno",
+          "hint": "La vista bambini mostra solo faccende e premi. Per tornare indietro sul telefono serve la password.",
+          "failed": "Impossibile modificare quel telefono. Riprova."
+        }
+      },
       "revokeSessions": {
         "button": "Fai uscire tutti",
         "warning": "Chiunque abbia fatto l'accesso viene fatto uscire, anche tu su questo dispositivo.",
@@ -3788,6 +3804,10 @@
           "one": "Le pareti, la pagina delle faccende e i telefoni senza accesso non accetteranno il codice dei grandi ancora per {count} minuto.",
           "other": "Le pareti, la pagina delle faccende e i telefoni senza accesso non accetteranno il codice dei grandi ancora per {count} minuti."
         }
+      },
+      "askFirst": {
+        "heading": "Premi",
+        "label": "Prima chiedi a un grande"
       }
     },
     "touchAlignment": {

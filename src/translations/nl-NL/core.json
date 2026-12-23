@@ -172,6 +172,12 @@
       "notFound": "Die back-up wordt niet meer bewaard.",
       "unreachable": "Home Screens Plus is niet bereikbaar. Probeer het zo nog eens.",
       "notLinked": "Home Screens is niet aan je account gekoppeld. Koppel hem eerst opnieuw."
+    },
+    "phone": {
+      "kidView": "Deze telefoon staat in de kinderweergave. Een volwassene kan hem terugzetten met het wachtwoord."
+    },
+    "auth": {
+      "passwordSignInNeeded": "Meld je aan met het wachtwoord om dit te doen."
     }
   },
   "today": "Vandaag",
@@ -298,7 +304,8 @@
       "fallback": "Bestaat die opdracht niet, dan doet het verwijderen van het bestand {file} in de Home Screens-map hetzelfde.",
       "after": "Home Screens opent daarna zonder wachtwoord en je kunt een nieuw wachtwoord kiezen bij {place}.",
       "dockerBody": "Wie Home Screens heeft ingesteld, kan het wachtwoord wissen. Voer dit uit op de computer waarop Docker draait, in de map met je compose-bestand:"
-    }
+    },
+    "needsPassword": "Voor dit deel is het wachtwoord van Home Screens nodig"
   },
   "dockerUpdate": {
     "line": "Deze kopie van Home Screens draait in Docker en wordt daarom bijgewerkt op de computer waarop Docker draait: haal de nieuwe image op en start de container weer. Je instellingen blijven bewaard.",
@@ -708,6 +715,36 @@
     "redeem": {
       "removed": "Die persoon zit niet meer in het gezin.",
       "notOffered": "Die beloning is er niet meer."
+    },
+    "ask": {
+      "confirmTitle": "{reward} vragen?",
+      "confirmBody": {
+        "zero": "Een volwassene geeft antwoord.",
+        "one": "1 ticket van {member} wordt apart gehouden tot een volwassene antwoordt.",
+        "other": "{count} tickets van {member} worden apart gehouden tot een volwassene antwoordt."
+      },
+      "confirmYes": "Vragen",
+      "askedTitle": "Gevraagd!",
+      "askedBody": "{member} heeft {reward} gevraagd. Een volwassene geeft antwoord.",
+      "tag": "Gevraagd",
+      "waitingLine": "Je hebt dit gevraagd. Een volwassene geeft antwoord.",
+      "notYetLine": "Een volwassene zei nog niet. Je tickets zijn weer terug.",
+      "heading": "Vraagt om een beloning",
+      "wants": "{member} vraagt om {reward}",
+      "cost": {
+        "one": "1 ticket. {member} heeft er {balance}.",
+        "other": "{count} tickets. {member} heeft er {balance}."
+      },
+      "yes": "Ja zeggen",
+      "notYet": "Nog niet",
+      "saidYes": "{member} mag {reward} hebben.",
+      "saidNotYet": "{member} heeft de tickets terug.",
+      "already": "Iemand heeft hier al op geantwoord.",
+      "gone": "Niemand vraagt daar nog om.",
+      "none": "Niemand vraagt nu om iets.",
+      "waitingShort": "Wacht op een volwassene",
+      "settingLabel": "Eerst een volwassene vragen",
+      "settingHint": "Een beloning wacht tot een volwassene ja zegt. De tickets worden zolang apart gehouden. Volwassenen die zijn ingelogd hoeven niets te vragen."
     }
   },
   "imports": {
@@ -1078,5 +1115,19 @@
       "copyStays": "Er blijft een kopie in Bewaard.",
       "kept": "In Bewaard gezet"
     }
+  },
+  "phoneNews": {
+    "rewardTitle": "{member} vraagt om een beloning",
+    "rewardBody": {
+      "zero": "{reward}. Tickets van {member}: {balance}.",
+      "one": "{reward}, 1 ticket. {member} heeft er {balance}.",
+      "other": "{reward}, {count} tickets. {member} heeft er {balance}."
+    },
+    "allDoneTitle": "Alle klusjes zijn klaar",
+    "allDoneBody": "Vandaag klaar: {names}.",
+    "note": "Nieuwe notitie",
+    "noteFrom": "Nieuwe notitie van {name}",
+    "drawing": "Een tekening",
+    "timerWaiting": "Wacht op een tik"
   }
 }

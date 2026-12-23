@@ -7,6 +7,7 @@ import path from 'node:path';
 vi.mock('@/lib/auth', () => ({
   requireSession: vi.fn(async () => {}),
   requireDisplayAuth: vi.fn(async () => {}),
+  requireKidMayActFor: vi.fn(async () => {}),
 }));
 
 import { POST as putBack } from '../route';

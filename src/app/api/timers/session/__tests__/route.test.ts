@@ -7,6 +7,7 @@ import os from 'os';
 vi.mock('@/lib/auth', () => ({
   requireDisplayAuth: vi.fn(),
   requireSession: vi.fn(),
+  hasEditorSession: vi.fn().mockResolvedValue(true),
   isAuthEnabled: vi.fn().mockResolvedValue(false),
 }));
 

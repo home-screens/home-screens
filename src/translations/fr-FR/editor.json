@@ -2775,6 +2775,22 @@
         "disableAuth": "Désactiver le mot de passe",
         "logOut": "Se déconnecter"
       },
+      "phones": {
+        "heading": "Téléphones",
+        "hint": "Téléphones connectés avec l'application Home Screens. Retirez ceux que vous n'utilisez plus ou que vous ne reconnaissez pas.",
+        "lastUsed": "dernière utilisation {time}",
+        "removeConsequence": "Ce téléphone est déconnecté tout de suite. Pour l'utiliser à nouveau, connectez-vous avec le mot de passe.",
+        "removeFailed": "Impossible de déconnecter ce téléphone. Réessayez.",
+        "view": {
+          "label": "À quoi sert {name}",
+          "grownUp": "Pour les grands",
+          "everybody": "Vue enfant : les tâches de tout le monde",
+          "one": "Vue enfant : {name}",
+          "nobody": "Vue enfant : personne pour l'instant",
+          "hint": "La vue enfant ne montre que les tâches et les récompenses. Pour revenir en arrière sur le téléphone, il faut le mot de passe.",
+          "failed": "Impossible de modifier ce téléphone. Réessayez."
+        }
+      },
       "revokeSessions": {
         "button": "Déconnecter tout le monde",
         "warning": "Tout le monde est déconnecté, vous compris sur cet appareil.",
@@ -3788,6 +3804,10 @@
           "one": "Les murs, la page des tâches et les téléphones non connectés n’accepteront pas le code parental pendant encore {count} minute.",
           "other": "Les murs, la page des tâches et les téléphones non connectés n’accepteront pas le code parental pendant encore {count} minutes."
         }
+      },
+      "askFirst": {
+        "heading": "Récompenses",
+        "label": "Demander d'abord à un adulte"
       }
     },
     "touchAlignment": {

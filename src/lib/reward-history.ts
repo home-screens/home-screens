@@ -1,6 +1,7 @@
 import type { RewardAdjustment, RewardRedemption } from './reward-data';
 import type { ChoreCompletion, ChoreDefinition } from '@/types/config';
 import { sortRedemptionsNewestFirst } from './reward-rules';
+import { waitingRequests, type RewardRequest } from './reward-requests';
 import { isoDateInTZ } from './timezone';
 import { isoDaysBetween } from './iso-date';
 
@@ -95,13 +96,15 @@ export function summarizeRedemptions(
 
 /**
  * One move of tickets for one person, as the phone's Tickets feed lists it.
- * Earned rows come from the completions, spent rows from the redemptions and
- * adjusted rows from the hand adjustments, so the feed adds up to the balance
- * without a second copy of any of them.
+ * Earned rows come from the completions, spent rows from the redemptions,
+ * adjusted rows from the hand adjustments and asked rows from the tickets a
+ * request is holding, so the feed adds up to the balance without a second
+ * copy of any of them. An asked row turns into a spent one, or goes, with the
+ * grown-up's answer.
  */
 export interface TicketLedgerRow {
   id: string;
-  kind: 'earned' | 'spent' | 'adjusted';
+  kind: 'earned' | 'spent' | 'adjusted' | 'asked';
   /**
    * The change. Null on a chore that has since been removed: the completion
    * says it was done, and nothing says what it paid.
@@ -127,6 +130,7 @@ export interface TicketLedgerSources {
   chores: readonly ChoreDefinition[];
   redemptions: readonly RewardRedemption[];
   adjustments: readonly RewardAdjustment[];
+  requests?: readonly RewardRequest[];
   timeZone?: string;
 }
 
@@ -194,6 +198,18 @@ export function buildTicketLedger(sources: TicketLedgerSources): TicketLedgerRow
     });
   }
 
+  for (const request of waitingRequests(sources.requests)) {
+    if (request.memberId !== memberId) continue;
+    rows.push({
+      id: `asked:${request.id}`,
+      kind: 'asked',
+      delta: -request.cost,
+      title: request.rewardName,
+      date: dayOf(request.askedAt, timeZone) ?? '',
+      at: request.askedAt,
+    });
+  }
+
   return rows.sort((a, b) => {
     const am = sortKey(a);
     const bm = sortKey(b);
@@ -223,7 +239,8 @@ export function summarizeTicketLedger(
     if (ago === null || ago < 0 || ago >= days) continue;
     if (row.kind === 'earned') summary.earned += row.delta;
     else if (row.kind === 'spent') summary.spent += -row.delta;
-    else summary.adjusted += row.delta;
+    // Held tickets are not spent yet, and may come back.
+    else if (row.kind === 'adjusted') summary.adjusted += row.delta;
   }
   return summary;
 }

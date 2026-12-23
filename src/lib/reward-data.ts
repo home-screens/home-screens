@@ -1,7 +1,8 @@
 import { createJsonStore } from './json-store';
 import type { TransactionChange } from './data-transaction';
 import { isRecord } from './member-references/contract';
-import { canAffordReward, goalsWithout, type SavingsGoals } from '@/lib/reward-rules';
+import { canAffordReward, goalsWithout, withGoals, type SavingsGoals } from '@/lib/reward-rules';
+import { answerRequest, askForReward, settleRequests, validateRequests, withoutGoal, type AnswerOutcome, type RewardAnswer, type RewardRequest } from '@/lib/reward-requests';
 
 // ── Types ────────────────────────────────────────────────────────────
 
@@ -49,6 +50,10 @@ export interface RewardData {
   goals?: SavingsGoals;
   /** Hand adjustments, kept 90 days like redemptions. Absent until the first one. */
   adjustments?: RewardAdjustment[];
+  /** "Ask a grown-up first". Absent is off: a reward is taken at once. */
+  askFirst?: boolean;
+  /** Rewards asked for while it is on. The tickets of a waiting one are already off the balance. */
+  requests?: RewardRequest[];
 }
 
 // ── Store ────────────────────────────────────────────────────────────
@@ -68,6 +73,11 @@ const store = createJsonStore<RewardData>({
 // ── Purge ────────────────────────────────────────────────────────────
 
 const PURGE_DAYS = 90;
+
+/** The file as it counts right now: requests that ran out give their tickets back, and old history goes. */
+function current(data: RewardData): RewardData {
+  return purgeOldRedemptions(settleRequests(data, Date.now()));
+}
 
 /** Redemptions and adjustments older than the window are dropped; the rest of the file is untouched. */
 function purgeOldRedemptions(data: RewardData): RewardData {
@@ -89,13 +99,13 @@ function purgeOldRedemptions(data: RewardData): RewardData {
 }
 
 /**
- * Every mutation goes through here so the purge above is actually persisted.
- * `readRewardData` only purges the copy it hands back; a mutator that spread
- * the raw `current` wrote the expired rows straight back to disk, so the
+ * Every mutation goes through here so the clean-up above is actually persisted.
+ * `readRewardData` only cleans the copy it hands back; a mutator that spread
+ * the raw file wrote the expired rows straight back to disk, so the
  * 90-day window only ever held for `updateRewardDefinitions`.
  */
-function updateRewards(mutator: (current: RewardData) => RewardData): Promise<RewardData> {
-  return store.updateAtomic((data) => mutator(purgeOldRedemptions(data)));
+function updateRewards(mutator: (data: RewardData) => RewardData): Promise<RewardData> {
+  return store.updateAtomic((data) => mutator(current(data)));
 }
 
 // ── Validation ───────────────────────────────────────────────────────
@@ -133,14 +143,14 @@ export function validateRewardData(raw: unknown): string | null {
     || typeof adjustment.memberId !== 'string' || typeof adjustment.delta !== 'number' || !Number.isFinite(adjustment.delta) || typeof adjustment.at !== 'string'))) {
     return 'Each hand-given ticket change needs the person, the amount and the time.';
   }
-  return null;
+  if (raw.askFirst !== undefined && typeof raw.askFirst !== 'boolean') return 'Asking a grown-up first must be on or off.';
+  return validateRequests(raw.requests);
 }
 
 // ── Public API ───────────────────────────────────────────────────────
 
 export async function readRewardData(): Promise<RewardData> {
-  const data = await store.read();
-  return purgeOldRedemptions(data);
+  return current(await store.read());
 }
 
 /**
@@ -152,13 +162,6 @@ export function updateRewardDefinitions(rewards: RewardDefinition[]): Promise<Re
     const ids = new Set(rewards.map((r) => r.id));
     return withGoals({ ...data, rewards }, goalsWithout(data.goals, (_member, rewardId) => !ids.has(rewardId)));
   });
-}
-
-/** `data` with these goals, and without the key at all when there are none left. */
-function withGoals(data: RewardData, goals: SavingsGoals | undefined): RewardData {
-  if (goals === data.goals) return data;
-  const { goals: _dropped, ...rest } = data;
-  return goals && Object.keys(goals).length > 0 ? { ...rest, goals } : rest;
 }
 
 /** Pick, or with `null` clear, the reward this person is saving toward. */
@@ -217,16 +220,55 @@ export function redeemReward(
     };
 
     // The reward they were saving for is theirs now; the bar starts over.
-    const goals = goalsWithout(data.goals, (member, rewardId) => member === memberId && rewardId === reward.id);
-    return withGoals({
+    return withoutGoal({
       ...data,
       balances: {
         ...data.balances,
         [memberId]: balance - reward.cost,
       },
       redemptions: [...data.redemptions, redemption],
-    }, goals);
+    }, memberId, reward.id);
   });
+}
+
+/** Switch "Ask a grown-up first" on or off. Requests already waiting still wait for their answer. */
+export function setAskFirst(on: boolean): Promise<RewardData> {
+  return updateRewards((data) => {
+    if ((data.askFirst ?? false) === on) return data;
+    const { askFirst: _was, ...rest } = data;
+    return on ? { ...rest, askFirst: true } : rest;
+  });
+}
+
+/** Ask for a reward and hold its tickets (`askForReward`). `isNew` is false when it was already asked for. */
+export async function requestReward(
+  reward: RewardDefinition,
+  memberId: string,
+  memberName: string,
+): Promise<{ data: RewardData; request: RewardRequest; isNew: boolean }> {
+  let asked: ReturnType<typeof askForReward> | undefined;
+  const data = await updateRewards((before) => {
+    asked = askForReward(before, { id: crypto.randomUUID(), reward, memberId, memberName, now: Date.now() });
+    return asked.data;
+  });
+  return { ...asked!, data };
+}
+
+/**
+ * Give a request its answer (`answerRequest`). The store runs one change at a
+ * time, so of two grown-ups answering at once the first is the answer and the
+ * second is told what it was.
+ */
+export async function answerRewardRequest(
+  id: string,
+  answer: RewardAnswer,
+): Promise<{ data: RewardData; outcome: AnswerOutcome; request: RewardRequest | null }> {
+  let answered: ReturnType<typeof answerRequest> | undefined;
+  const data = await updateRewards((before) => {
+    answered = answerRequest(before, id, answer, { now: Date.now(), redemptionId: crypto.randomUUID() });
+    return answered.data;
+  });
+  return { ...answered!, data };
 }
 
 export interface PlannedPointsMove {
@@ -252,8 +294,8 @@ export interface PlannedPointsMove {
 export function planPointsMove(memberId: string, delta: number): Promise<PlannedPointsMove> {
   let balance = 0;
   return store
-    .planUpdate((current) => {
-      const data = purgeOldRedemptions(current);
+    .planUpdate((stored) => {
+      const data = current(stored);
       balance = (data.balances[memberId] ?? 0) + delta;
       return { ...data, balances: { ...data.balances, [memberId]: balance } };
     })

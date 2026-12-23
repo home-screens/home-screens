@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import type { SetupNeed, SetupErrorBody, SetupPage } from '@/lib/fetch-error';
 import { readConfig } from '@/lib/config';
 import { getLocation } from '@/lib/location';
-import { requireSession, requireDisplayAuth, getMediaTokenSecret, hasEditorSession } from '@/lib/auth';
+import { requireSession, requirePasswordSession, requireDisplayAuth, getMediaTokenSecret, hasEditorSession } from '@/lib/auth';
 import { verifyMediaToken } from '@/lib/media-token';
 import { getSecret, type SecretKey } from '@/lib/secrets';
 import { CLIENT_IP_HEADER, LOCAL_IP_HEADER } from '@/lib/client-ip';
@@ -620,14 +620,39 @@ export function withAuth<C = unknown>(
 }
 
 /**
+ * Like `withAuth`, but a phone's own sign-in is refused: for routes that hand
+ * out something that would go on working after the phone was removed (see
+ * `requirePasswordSession`).
+ */
+export function withPasswordAuth<C = unknown>(
+  handler: (request: NextRequest, context: C) => Promise<Response>,
+  errorMsg: string,
+) {
+  return async (request: NextRequest, context?: C): Promise<Response> => {
+    try {
+      await requirePasswordSession(request);
+      return await handler(request, context as C);
+    } catch (error) {
+      if (error instanceof Response) return error;
+      return errorResponse(error, errorMsg);
+    }
+  };
+}
+
+/**
  * A failed read or write as the wall tier may see it. Someone signed in gets
  * `errorResponse` whole; a wall, the display key or an allowed network gets
  * the same answer without `detail`, which can name files on the hub. The
  * log has it either way.
  */
-async function displayErrorResponse(request: Request, error: unknown, errorMsg: string): Promise<NextResponse> {
+async function displayErrorResponse(request: Request, error: unknown, errorMsg: string): Promise<Response> {
   const answer = errorResponse(error, errorMsg);
-  if (answer.status !== 500 || (await hasEditorSession(request))) return answer;
+  return (await hasEditorSession(request)) ? answer : withoutDetail(answer);
+}
+
+/** `errorResponse` for somebody who must not read what went wrong inside: the same answer less `detail`, which can name files on the hub. The log has it. */
+export async function withoutDetail(answer: Response): Promise<Response> {
+  if (answer.status !== 500) return answer;
   const { detail: _dropped, ...body } = (await answer.json()) as Record<string, unknown>;
   return NextResponse.json(body, { status: answer.status });
 }
@@ -685,6 +710,47 @@ export function withMediaTokenAuth<C = unknown>(
   };
 }
 
+/**
+ * The cache and single flight behind `cachedProxyRoute`, on their own for an
+ * answer something else on the hub also reads (`shared` on the route's
+ * config): the phone app's `today` takes the walls' calendar answer from here
+ * instead of fetching the calendars again.
+ */
+export function createSharedRead<T>(ttlMs: number, staleWhileRefreshMs?: number) {
+  const cache = createTTLCache<T>(ttlMs, staleWhileRefreshMs);
+
+  // Single-flight: when the TTL lapses, every display polling the endpoint
+  // misses at once: coalesce concurrent misses on one key into a single
+  // upstream call instead of firing one per caller. A NextResponse outcome
+  // (error paths) goes to the initiating request as-is; joiners get clones of
+  // a never-consumed copy, since a Response body can only be read once.
+  const inflight = new Map<string, Promise<{ data: T } | { response: NextResponse; copy: Response }>>();
+
+  return {
+    cache,
+    /** A fresh answer, or the previous one while a refresh of it is running. */
+    held(key: string): T | null {
+      return cache.get(key) ?? (inflight.has(key) ? cache.getStale(key) : null);
+    },
+    /** Ask upstream, or join whoever is already asking. A refusal comes back as its response. */
+    async load(key: string, execute: () => Promise<T | NextResponse>): Promise<{ data: T } | { response: NextResponse }> {
+      const existing = inflight.get(key);
+      if (existing) {
+        const settled = await existing;
+        return 'data' in settled ? settled : { response: settled.copy.clone() as NextResponse };
+      }
+      const run = (async () => {
+        const result = await execute();
+        if (result instanceof NextResponse) return { response: result, copy: result.clone() };
+        cache.set(key, result);
+        return { data: result };
+      })().finally(() => inflight.delete(key));
+      inflight.set(key, run);
+      return run;
+    },
+  };
+}
+
 interface CachedProxyRouteBase {
   ttlMs: number;
   /**
@@ -720,6 +786,8 @@ interface CachedProxyRoutePreparedOptions<T, P> extends CachedProxyRouteBase {
   prepare: (request: NextRequest) => Promise<P>;
   cacheKey: (prepared: P) => string;
   execute: (prepared: P, request: NextRequest) => Promise<T | NextResponse>;
+  /** A read made with `createSharedRead`, when more than this route uses the answer. It brings its own times. */
+  shared?: ReturnType<typeof createSharedRead<T>>;
 }
 
 type CachedProxyRouteConfig<T, P = never> =
@@ -749,36 +817,16 @@ export function cachedProxyRoute<T>(config: CachedProxyRouteOptions<T>): { GET: 
 export function cachedProxyRoute<T>(config: CachedProxyRouteCustomOptions<T>): { GET: (request: NextRequest) => Promise<NextResponse>; cache: ReturnType<typeof createTTLCache<T>> };
 export function cachedProxyRoute<T, P>(config: CachedProxyRoutePreparedOptions<T, P>): { GET: (request: NextRequest) => Promise<NextResponse>; cache: ReturnType<typeof createTTLCache<T>> };
 export function cachedProxyRoute<T, P = never>(config: CachedProxyRouteConfig<T, P>) {
-  const cache = createTTLCache<T>(config.ttlMs, config.staleWhileRefreshMs);
-
-  // Single-flight: when the TTL lapses, every display polling the endpoint
-  // misses at once: coalesce concurrent misses on one key into a single
-  // upstream call instead of firing one per caller. A NextResponse outcome
-  // (error paths) goes to the initiating request as-is; joiners get clones of
-  // a never-consumed copy, since a Response body can only be read once.
-  const inflight = new Map<string, Promise<{ data: T } | { response: NextResponse; copy: Response }>>();
-
-  const runShared = async (key: string, execute: () => Promise<T | NextResponse>): Promise<NextResponse> => {
-    const existing = inflight.get(key);
-    if (existing) {
-      const settled = await existing;
-      return 'data' in settled ? NextResponse.json(settled.data) : (settled.copy.clone() as NextResponse);
-    }
-    const run = (async () => {
-      const result = await execute();
-      if (result instanceof NextResponse) return { response: result, copy: result.clone() };
-      cache.set(key, result);
-      return { data: result };
-    })().finally(() => inflight.delete(key));
-    inflight.set(key, run);
-    const settled = await run;
-    return 'data' in settled ? NextResponse.json(settled.data) : settled.response;
-  };
+  const { cache, held, load } = ('shared' in config ? config.shared : undefined) ?? createSharedRead<T>(config.ttlMs, config.staleWhileRefreshMs);
 
   // A fresh answer, or the previous one while a refresh of it is running.
   const cachedResponse = (key: string): NextResponse | null => {
-    const data = cache.get(key) ?? (inflight.has(key) ? cache.getStale(key) : null);
+    const data = held(key);
     return data ? NextResponse.json(data) : null;
+  };
+  const runShared = async (key: string, execute: () => Promise<T | NextResponse>): Promise<NextResponse> => {
+    const settled = await load(key, execute);
+    return 'data' in settled ? NextResponse.json(settled.data) : settled.response;
   };
 
   const GET = async (request: NextRequest) => {
@@ -939,6 +987,23 @@ export async function parseJsonBody<T>(
     return JSON.parse(text) as T;
   } catch {
     return NextResponse.json({ error: 'Invalid JSON body' }, { status: 400 });
+  }
+}
+
+/**
+ * Read a form with files in it, up to `maxBytes`: the same two checks as
+ * `parseJsonBody`, since `request.formData()` alone holds whatever is sent.
+ */
+export async function parseFormBody(request: NextRequest, maxBytes: number): Promise<FormData | NextResponse> {
+  const declared = Number(request.headers.get('content-length'));
+  if (Number.isFinite(declared) && declared > maxBytes) return bodyTooLarge();
+  const reader = request.body?.getReader();
+  const bytes = reader ? await readCapped(reader, maxBytes) : new Uint8Array();
+  if (!bytes) return bodyTooLarge();
+  try {
+    return await new Response(new Uint8Array(bytes), { headers: { 'Content-Type': request.headers.get('content-type') ?? '' } }).formData();
+  } catch {
+    return NextResponse.json({ error: 'Invalid form body' }, { status: 400 });
   }
 }
 

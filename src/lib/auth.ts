@@ -5,9 +5,13 @@ import { createJsonStore } from './json-store';
 import { getDataRoot } from './data-root';
 import { authPosture, hasPassword } from './auth-posture';
 import { statSignature } from './stat-signature';
-import { verifySession, type SessionPayload } from './session-cookie';
+import { readSession, sessionCookieIn, type Session, type SessionPayload } from './session-cookie';
 import { safeEqual, signPayload } from './signed-payload';
 import { findWall, touchWall, type WallEntry } from './display-walls';
+import { createPhone, phoneWithKey, removeAllPhones, removePhone, type NewPhone } from './phone-keys';
+import { signInMark, type PhoneEntry } from './phone-keys-file';
+import { isPhoneApp } from './phone-app';
+import { kidMayActFor, limitedAnswer, sessionMay, type SessionKind } from './phone-session-policy';
 import { noteRefusedKey } from './display-key-refusals';
 import { RefusalError } from './refusal';
 import { isRemoteRequest } from './remote-request';
@@ -57,6 +61,12 @@ export interface AuthState {
 
 const SESSION_MAX_AGE = 30 * 24 * 60 * 60; // 30 days in seconds
 const SESSION_REMEMBER_ME_AGE = 90 * 24 * 60 * 60; // 90 days in seconds
+/** A phone's own sign-in on the family's pages. Short, because the app can always ask for another. */
+const PHONE_SESSION_AGE = 24 * 60 * 60;
+/** The password typed on a phone's pages: long enough for what somebody opened it for. */
+const PHONE_PASSWORD_SESSION_AGE = 60 * 60;
+/** The password typed into the app itself, which trades it for a key at once. */
+const SETUP_SESSION_AGE = 10 * 60;
 const SCRYPT_KEYLEN = 64;
 
 /* ─── Auth State (fail-closed reads) ─────────── */
@@ -204,8 +214,6 @@ export function signSession(payload: SessionPayload, cookieSecret: string): stri
   return signPayload(payload, cookieSecret);
 }
 
-export { verifySession };
-
 /* ─── High-level helpers ─────────────────────── */
 
 export async function isAuthEnabled(): Promise<boolean> {
@@ -249,9 +257,32 @@ export function createSessionCookie(cookieSecret: string, rememberMe = false, se
   return signSession(payload, cookieSecret);
 }
 
-/** Returns the appropriate cookie Max-Age for the given rememberMe flag. */
-export function getSessionMaxAge(rememberMe = false): number {
-  return rememberMe ? SESSION_REMEMBER_ME_AGE : SESSION_MAX_AGE;
+/** The `Set-Cookie` for a payload good for `maxAge` seconds from now under the sign-in in force. */
+function signedCookie(state: AuthState & { cookieSecret: string }, request: Request, maxAge: number, extra: Partial<SessionPayload>): string {
+  const now = Math.floor(Date.now() / 1000);
+  const payload: SessionPayload = { iat: now, exp: now + maxAge, ...extra };
+  if (state.sessionEpoch != null) payload.epoch = state.sessionEpoch;
+  return buildSessionCookie(signSession(payload, state.cookieSecret), request, maxAge);
+}
+
+/**
+ * The `Set-Cookie` for somebody who has just typed the right password.
+ *
+ * In a browser it lasts for weeks. In the phone app it must not: the phone may
+ * be handed to a child, or lost, and what a password opened there would go on
+ * opening. So on a phone's own pages it is tied to that phone and its view and
+ * is over in an hour, and typed into the app itself it is only good for making
+ * the phone's key.
+ */
+export async function passwordSignInCookie(request: Request, rememberMe: boolean): Promise<string> {
+  const state = await readAuthState();
+  const { cookieSecret } = state;
+  if (!cookieSecret) throw new RefusalError(500, 'auth_state_invalid', 'Auth state invalid');
+  const signed = { ...state, cookieSecret };
+  const phone = (await sessionFrom(request))?.phone;
+  if (phone) return signedCookie(signed, request, PHONE_PASSWORD_SESSION_AGE, { phone: phone.id, view: phone.viewChanges, password: true });
+  if (isPhoneApp(request.headers.get('user-agent'))) return signedCookie(signed, request, SETUP_SESSION_AGE, { setup: true });
+  return signedCookie(signed, request, rememberMe ? SESSION_REMEMBER_ME_AGE : SESSION_MAX_AGE, {});
 }
 
 export async function setPassword(newPassword: string): Promise<string> {
@@ -272,6 +303,7 @@ export async function setPassword(newPassword: string): Promise<string> {
     displayToken,
     ...standingNotes(salt, remotePasswordProblem(newPassword)),
   });
+  await removeAllPhones();
   return createSessionCookie(cookieSecret, false, existing.sessionEpoch);
 }
 
@@ -287,6 +319,7 @@ export async function clearPassword(): Promise<void> {
     ipBypassAuth: existing.ipBypassAuth,
     ipRestrictAccess: existing.ipRestrictAccess,
   });
+  await removeAllPhones();
 }
 
 /* ─── Display Token ─────────────────────────── */
@@ -317,12 +350,143 @@ export async function regenerateDisplayToken(): Promise<string> {
 
 /**
  * Revoke all active sessions by bumping the session epoch.
- * Any session issued before the new epoch will be rejected.
+ * Any session issued before the new epoch will be rejected, and every phone
+ * is signed out with them.
  */
 export async function revokeAllSessions(): Promise<void> {
   const state = await readAuthState();
   const epoch = Math.floor(Date.now() / 1000);
   await writeAuthState({ ...state, sessionEpoch: epoch });
+  await removeAllPhones();
+}
+
+/* ─── Phones ───────────────────────────────── */
+
+/** What every request with a key that is no longer good is told, so the app forgets the key and asks for the password. */
+export function phoneUnknown(): RefusalError {
+  return new RefusalError(401, 'phone.unknown', 'This phone is not signed in any more. Sign in again with the password.');
+}
+
+/** The sign-in in force now, as phones are tied to it. Null when no phone can be signed in. */
+export async function currentSignInMark(): Promise<string | null> {
+  const state = await getCachedAuthState();
+  return hasPassword(state) ? signInMark(state) : null;
+}
+
+/**
+ * The phone whose key this request carries, in the `Authorization` header and
+ * nowhere else: not a query string, which ends up in logs, and never a cookie,
+ * so neither a wall nor a browser that is signed in can pass for a phone.
+ * Null for a key that is wrong, was removed or ended with a password change,
+ * and on a hub with no password, where no phone can be signed in.
+ */
+export async function phoneFromKey(authorization: string | null | undefined): Promise<PhoneEntry | null> {
+  if (!authorization) return null;
+  return phoneWithKey(authorization, await currentSignInMark());
+}
+
+/**
+ * Give a phone its key, for a sign-in made with the password. The route has
+ * asked for one already, but that was before the request's body arrived. A
+ * stolen sign-in could hold the body back until the password was changed and
+ * get a key that is good for the new one, so it is asked again here, between
+ * two looks at which sign-in is in force.
+ */
+export async function issuePhoneKey(request: Request, name: string, platform: 'ios'): Promise<NewPhone> {
+  const mark = await currentSignInMark();
+  if (mark === null) {
+    throw new RefusalError(409, 'phone.noPassword', 'Home Screens needs a password before a phone can sign in. Set one in Settings > Security.');
+  }
+  await requirePasswordSession(request);
+  const made = await createPhone({ name, platform, mark });
+  // Everyone was signed out while the key was being saved: it was good for a
+  // sign-in that is over, so it is not handed out.
+  if (await currentSignInMark() !== mark) {
+    await removePhone(made.phone.id);
+    throw phoneUnknown();
+  }
+  return made;
+}
+
+/** The `Set-Cookie` that signs a phone in to the family's pages for a day, or until the phone is removed. */
+export async function phoneSessionCookie(phone: PhoneEntry, request: Request): Promise<string> {
+  const state = await getCachedAuthState();
+  if (!state.cookieSecret) throw phoneUnknown();
+  return signedCookie({ ...state, cookieSecret: state.cookieSecret }, request, PHONE_SESSION_AGE, { phone: phone.id, view: phone.viewChanges });
+}
+
+/** The sign-in a `Cookie` header holds, or null for none, a bad one, or a hub with no password. */
+export async function sessionIn(cookieHeader: string): Promise<Session | null> {
+  const state = await getCachedAuthState();
+  if (!hasPassword(state) || !state.cookieSecret) return null;
+  const token = sessionCookieIn(cookieHeader);
+  return token ? readSession(token, state.cookieSecret, state.sessionEpoch) : null;
+}
+
+/** The sign-in a request carries. It may still be one that is not for this request (`isFor`). */
+function sessionFrom(request: Request): Promise<Session | null> {
+  return sessionIn(request.headers.get('cookie') ?? '');
+}
+
+/** Whether a sign-in is good for what this request asks for. A phone's own is good for its pages and nothing else. */
+function isFor(session: Session, request: Request): boolean {
+  return sessionMay(session.kind, request.method, new URL(request.url).pathname);
+}
+
+function limitedRefusal(kind: SessionKind): RefusalError {
+  const { code, error } = limitedAnswer(kind);
+  return new RefusalError(403, code, error);
+}
+
+/**
+ * Refuses a phone's own sign-in on anything it is not for. Every guard asks
+ * this first, so that nothing else a request carries (a wall's cookie, a media
+ * token, an allowed address) makes up for it, and a route with no guard gets
+ * the same from `src/proxy.ts`. Nothing to say about a request with no
+ * sign-in: whoever calls this decides about those.
+ */
+export async function refuseLimitedSession(request: Request): Promise<Session | null> {
+  const session = await sessionFrom(request);
+  if (session && !isFor(session, request)) throw limitedRefusal(session.kind);
+  return session;
+}
+
+/** A grown-up: the password, or a grown-up's phone on its own pages. A phone in kid view never is. */
+function isGrownUp(session: Session | null, request: Request): boolean {
+  return session !== null && (session.kind === 'password' || session.kind === 'phone') && isFor(session, request);
+}
+
+/** The phone whose sign-in on the family's pages this request carries, or null for anybody else. */
+export async function phoneBehind(request: Request): Promise<string | null> {
+  return (await sessionFrom(request))?.phone?.id ?? null;
+}
+
+/**
+ * Holds a phone in kid view to the children it is for, on the writes the kids'
+ * page makes. Asked once the body is in, so a body held back cannot outlast a
+ * switch of view: from outside the home the remote door let the request in on
+ * a sign-in, and one that has ended by now is refused. At home those writes
+ * need no sign-in, and nothing changes for them.
+ */
+export async function requireKidMayActFor(request: Request, memberId: unknown): Promise<void> {
+  const session = await sessionFrom(request);
+  if (!session) {
+    if (isRemoteRequest(request)) throw new RefusalError(401, 'auth.signInNeeded', 'Authentication required');
+    return;
+  }
+  if (session.kind === 'kid' && !kidMayActFor(session.phone!.view, memberId)) throw limitedRefusal('kid');
+}
+
+/**
+ * `requireSession`, for the routes that hand out something which goes on
+ * working by itself: a phone's key, the display key, a wall's place, the
+ * secrets in a backup, or a whole new password file. Only the password typed
+ * by somebody will do there, whatever `phone-session-policy.ts` lists.
+ */
+export async function requirePasswordSession(request: Request): Promise<void> {
+  await requireSession(request);
+  const session = await sessionFrom(request);
+  if (session && session.kind !== 'password' && session.kind !== 'setup') throw limitedRefusal(session.kind);
 }
 
 /**
@@ -334,10 +498,7 @@ export async function revokeAllSessions(): Promise<void> {
 export async function hasEditorSession(request: Request): Promise<boolean> {
   const state = await getCachedAuthState();
   if (!hasPassword(state)) return true; // auth disabled: nothing to escalate
-  if (!state.cookieSecret) return false;
-  const cookieHeader = request.headers.get('cookie') ?? '';
-  const token = cookieHeader.match(/(?:^|;\s*)hs-session=([^;]+)/)?.[1];
-  return Boolean(token && verifySession(token, state.cookieSecret, state.sessionEpoch));
+  return isGrownUp(await sessionFrom(request), request);
 }
 
 /**
@@ -347,15 +508,12 @@ export async function hasEditorSession(request: Request): Promise<boolean> {
  * has to ask everyone.
  */
 export async function hasSignedInSession(request: Request): Promise<boolean> {
-  return cookiesHoldSignIn(request.headers.get('cookie') ?? '');
+  return isGrownUp(await sessionFrom(request), request);
 }
 
-/** `hasSignedInSession` for a caller that has the `Cookie` header but no request, such as a page. */
+/** Whether a `Cookie` header holds a sign-in made with the password, for a page outside the ones a phone's own sign-in is for. */
 export async function cookiesHoldSignIn(cookieHeader: string): Promise<boolean> {
-  const state = await getCachedAuthState();
-  if (!hasPassword(state) || !state.cookieSecret) return false;
-  const token = cookieHeader.match(/(?:^|;\s*)hs-session=([^;]+)/)?.[1];
-  return Boolean(token && verifySession(token, state.cookieSecret, state.sessionEpoch));
+  return (await sessionIn(cookieHeader))?.kind === 'password';
 }
 
 /**
@@ -387,7 +545,8 @@ export async function carriesDisplayKey(request: Request): Promise<boolean> {
 /**
  * Validates the session cookie from a request.
  * No-op when auth is disabled. Throws a 401 Response when auth is enabled
- * and the session is invalid or missing.
+ * and the session is invalid or missing, and a 403 refusal for a phone's own
+ * sign-in on a route its pages do not use.
  */
 export async function requireSession(request: Request): Promise<void> {
   const state = await getCachedAuthState();
@@ -401,16 +560,15 @@ export async function requireSession(request: Request): Promise<void> {
     });
   }
 
-  const cookieHeader = request.headers.get('cookie') ?? '';
-  const match = cookieHeader.match(/(?:^|;\s*)hs-session=([^;]+)/);
-  const token = match?.[1];
-
-  if (!token || !verifySession(token, state.cookieSecret, state.sessionEpoch)) {
+  const session = await refuseLimitedSession(request);
+  if (!session) {
     throw new Response(JSON.stringify({ error: 'Authentication required' }), {
       status: 401,
       headers: { 'Content-Type': 'application/json' },
     });
   }
+  // The kids' page writes only where nobody has to be signed in.
+  if (session.kind === 'kid') throw limitedRefusal('kid');
 }
 
 /**
@@ -423,6 +581,7 @@ export async function requireDisplayAuth(request: Request, clientIp?: string): P
   let state = await getCachedAuthState();
   const posture = authPosture(state);
   if (!posture.enabled) return; // auth disabled
+  const session = await refuseLimitedSession(request);
 
   // IP bypass: trusted IPs skip display auth entirely. Never for a request
   // from outside the home: an office address a family put on the list is a
@@ -480,12 +639,7 @@ export async function requireDisplayAuth(request: Request, clientIp?: string): P
     });
   }
 
-  const cookieMatch = cookieHeader.match(/(?:^|;\s*)hs-session=([^;]+)/);
-  const sessionToken = cookieMatch?.[1];
-
-  if (sessionToken && verifySession(sessionToken, state.cookieSecret, state.sessionEpoch)) {
-    return; // valid session
-  }
+  if (session) return;
 
   // An old key in Home Assistant or a bookmark fails with nothing on screen;
   // Settings > Security says where it came from.

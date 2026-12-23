@@ -2775,6 +2775,22 @@
         "disableAuth": "Stäng av lösenordet",
         "logOut": "Logga ut"
       },
+      "phones": {
+        "heading": "Telefoner",
+        "hint": "Telefoner som är inloggade med Home Screens-appen. Ta bort dem du inte längre använder eller inte känner igen.",
+        "lastUsed": "användes senast {time}",
+        "removeConsequence": "Telefonen loggas ut direkt. Logga in med lösenordet för att använda den igen.",
+        "removeFailed": "Det gick inte att logga ut telefonen. Försök igen.",
+        "view": {
+          "label": "Vad {name} är till för",
+          "grownUp": "För vuxna",
+          "everybody": "Barnvy: allas sysslor",
+          "one": "Barnvy: {name}",
+          "nobody": "Barnvy: ingen än",
+          "hint": "Barnvyn visar bara sysslor och belöningar. Det krävs lösenord för att byta tillbaka på telefonen.",
+          "failed": "Det gick inte att ändra telefonen. Försök igen."
+        }
+      },
       "revokeSessions": {
         "button": "Logga ut alla",
         "warning": "Alla som är inloggade loggas ut, även du på den här enheten.",
@@ -3788,6 +3804,10 @@
           "one": "Väggarna, sidan med sysslor och utloggade mobiler tar inte emot vuxenkoden på {count} minut till.",
           "other": "Väggarna, sidan med sysslor och utloggade mobiler tar inte emot vuxenkoden på {count} minuter till."
         }
+      },
+      "askFirst": {
+        "heading": "Belöningar",
+        "label": "Fråga en vuxen först"
       }
     },
     "touchAlignment": {

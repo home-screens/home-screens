@@ -7,7 +7,6 @@ import {
   isAuthEnabled,
   verifyPassword,
   signSession,
-  verifySession,
   setPassword,
   clearPassword,
   requireSession,
@@ -18,7 +17,6 @@ import {
   buildSessionCookie,
   buildClearCookie,
   clearAuthCache,
-  getSessionMaxAge,
   revokeAllSessions,
   getIpAllowlistConfig,
   setIpAllowlistConfig,
@@ -28,12 +26,15 @@ import {
   passwordForOutside,
   passwordStandingForOutside,
 } from '../auth';
+import { readSession, sessionCookieIn } from '../session-cookie';
 import { __resetWallsForTests, createWall, letWallIn, removeWall } from '../display-walls';
 import { __resetRefusedKeyForTests, lastRefusedKey } from '../display-key-refusals';
 
 // Per-test filesystem isolation: each test gets its own tmp cwd so writes to
 // data/auth.json never touch the real project directory. This is safe under
 // parallel test runs and survives test failures without leaving corrupt state.
+const sessionPayload = (...args: Parameters<typeof readSession>) => readSession(...args)?.payload ?? null;
+
 const origCwd = process.cwd();
 let tmpCwd: string;
 
@@ -148,7 +149,7 @@ describe('session signing', () => {
     const cookie = signSession(payload, secret);
     expect(cookie).toContain('.');
 
-    const result = verifySession(cookie, secret);
+    const result = sessionPayload(cookie, secret);
     expect(result).not.toBeNull();
     expect(result!.iat).toBe(now);
     expect(result!.exp).toBe(now + 3600);
@@ -158,7 +159,7 @@ describe('session signing', () => {
     const past = Math.floor(Date.now() / 1000) - 3600;
     const payload = { iat: past - 3600, exp: past };
     const cookie = signSession(payload, secret);
-    expect(verifySession(cookie, secret)).toBeNull();
+    expect(sessionPayload(cookie, secret)).toBeNull();
   });
 
   it('rejects tampered cookies', () => {
@@ -171,20 +172,28 @@ describe('session signing', () => {
     const midSig = dotIdx + Math.floor((cookie.length - dotIdx) / 2);
     const flipped = cookie[midSig] === 'A' ? 'B' : 'A';
     const tampered = cookie.slice(0, midSig) + flipped + cookie.slice(midSig + 1);
-    expect(verifySession(tampered, secret)).toBeNull();
+    expect(sessionPayload(tampered, secret)).toBeNull();
   });
 
   it('rejects cookies signed with a different secret', () => {
     const now = Math.floor(Date.now() / 1000);
     const payload = { iat: now, exp: now + 3600 };
     const cookie = signSession(payload, secret);
-    expect(verifySession(cookie, 'b'.repeat(64))).toBeNull();
+    expect(sessionPayload(cookie, 'b'.repeat(64))).toBeNull();
   });
 
   it('rejects malformed cookies', () => {
-    expect(verifySession('notacookie', secret)).toBeNull();
-    expect(verifySession('', secret)).toBeNull();
-    expect(verifySession('a.b.c', secret)).toBeNull();
+    expect(sessionPayload('notacookie', secret)).toBeNull();
+    expect(sessionPayload('', secret)).toBeNull();
+    expect(sessionPayload('a.b.c', secret)).toBeNull();
+  });
+});
+
+describe('sessionCookieIn', () => {
+  it('finds the sign-in among other cookies, and only by its whole name', () => {
+    expect(sessionCookieIn('other=xyz; hs-session=good.token; another=123')).toBe('good.token');
+    expect(sessionCookieIn('hs-session=good.token')).toBe('good.token');
+    for (const header of ['', 'other-cookie=abc; foo=bar', 'my-hs-session=x', 'hs-session=']) expect(sessionCookieIn(header), header).toBeNull();
   });
 });
 
@@ -198,7 +207,7 @@ describe('setPassword / clearPassword', () => {
     expect(state.salt).toBeTruthy();
     expect(state.cookieSecret).toBeTruthy();
 
-    const result = verifySession(token, state.cookieSecret!);
+    const result = sessionPayload(token, state.cookieSecret!);
     expect(result).not.toBeNull();
   });
 
@@ -236,9 +245,9 @@ describe('setPassword / clearPassword', () => {
     expect(oldState.cookieSecret).not.toBe(newState.cookieSecret);
 
     // Old token is invalid with new secret
-    expect(verifySession(oldToken, newState.cookieSecret!)).toBeNull();
+    expect(sessionPayload(oldToken, newState.cookieSecret!)).toBeNull();
     // New token is valid
-    expect(verifySession(newToken, newState.cookieSecret!)).not.toBeNull();
+    expect(sessionPayload(newToken, newState.cookieSecret!)).not.toBeNull();
   });
 });
 
@@ -412,7 +421,7 @@ describe('cookie helpers', () => {
   it('createSessionCookie creates a valid token', async () => {
     const secret = 'a'.repeat(64);
     const token = createSessionCookie(secret);
-    const result = verifySession(token, secret);
+    const result = sessionPayload(token, secret);
     expect(result).not.toBeNull();
     expect(result!.exp - result!.iat).toBe(30 * 24 * 60 * 60);
   });
@@ -726,19 +735,12 @@ describe('carriesDisplayKey', () => {
 });
 
 describe('remember me sessions', () => {
-  it('getSessionMaxAge returns 30 days by default', () => {
-    expect(getSessionMaxAge()).toBe(30 * 24 * 60 * 60);
-    expect(getSessionMaxAge(false)).toBe(30 * 24 * 60 * 60);
-  });
 
-  it('getSessionMaxAge returns 90 days for rememberMe', () => {
-    expect(getSessionMaxAge(true)).toBe(90 * 24 * 60 * 60);
-  });
 
   it('createSessionCookie creates a 30-day session by default', () => {
     const secret = 'a'.repeat(64);
     const token = createSessionCookie(secret);
-    const result = verifySession(token, secret);
+    const result = sessionPayload(token, secret);
     expect(result).not.toBeNull();
     expect(result!.exp - result!.iat).toBe(30 * 24 * 60 * 60);
   });
@@ -746,14 +748,14 @@ describe('remember me sessions', () => {
   it('createSessionCookie creates a 90-day session with rememberMe', () => {
     const secret = 'a'.repeat(64);
     const token = createSessionCookie(secret, true);
-    const result = verifySession(token, secret);
+    const result = sessionPayload(token, secret);
     expect(result).not.toBeNull();
     expect(result!.exp - result!.iat).toBe(90 * 24 * 60 * 60);
   });
 
   it('buildSessionCookie uses correct Max-Age for rememberMe', () => {
     const request = new Request('http://localhost/api/test');
-    const cookie = buildSessionCookie('token', request, getSessionMaxAge(true));
+    const cookie = buildSessionCookie('token', request, 90 * 24 * 60 * 60);
     expect(cookie).toContain(`Max-Age=${90 * 24 * 60 * 60}`);
   });
 });
@@ -762,7 +764,7 @@ describe('session epoch revocation', () => {
   it('sessions without epoch pass when no epoch is set', async () => {
     const secret = 'a'.repeat(64);
     const token = createSessionCookie(secret);
-    const result = verifySession(token, secret);
+    const result = sessionPayload(token, secret);
     expect(result).not.toBeNull();
   });
 
@@ -770,7 +772,7 @@ describe('session epoch revocation', () => {
     const secret = 'a'.repeat(64);
     const epoch = Math.floor(Date.now() / 1000);
     const token = createSessionCookie(secret, false, epoch);
-    const result = verifySession(token, secret, epoch);
+    const result = sessionPayload(token, secret, epoch);
     expect(result).not.toBeNull();
   });
 
@@ -779,7 +781,7 @@ describe('session epoch revocation', () => {
     const oldEpoch = Math.floor(Date.now() / 1000) - 1000;
     const newEpoch = Math.floor(Date.now() / 1000);
     const token = createSessionCookie(secret, false, newEpoch);
-    const result = verifySession(token, secret, oldEpoch);
+    const result = sessionPayload(token, secret, oldEpoch);
     expect(result).not.toBeNull();
   });
 
@@ -788,7 +790,7 @@ describe('session epoch revocation', () => {
     const oldEpoch = Math.floor(Date.now() / 1000) - 1000;
     const newEpoch = Math.floor(Date.now() / 1000);
     const token = createSessionCookie(secret, false, oldEpoch);
-    const result = verifySession(token, secret, newEpoch);
+    const result = sessionPayload(token, secret, newEpoch);
     expect(result).toBeNull();
   });
 
@@ -796,7 +798,7 @@ describe('session epoch revocation', () => {
     const secret = 'a'.repeat(64);
     const epoch = Math.floor(Date.now() / 1000);
     const token = createSessionCookie(secret); // no epoch
-    const result = verifySession(token, secret, epoch);
+    const result = sessionPayload(token, secret, epoch);
     expect(result).toBeNull();
   });
 

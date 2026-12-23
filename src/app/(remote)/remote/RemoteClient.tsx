@@ -7,6 +7,7 @@ import type { DisplayStatus } from '@/lib/display-commands';
 import type { ChoreSnapshot } from '@/lib/chore-client';
 import { useTranslate } from '@/i18n';
 import { useRemoteStatus, useAllDisplayStatuses, usePendingCommand } from './hooks';
+import { PhoneSignInContext, type PhoneSignIn } from './phone-sign-in';
 import { useTabInAddress } from './hooks/useTabInAddress';
 import {
   DisplayTargetContext,
@@ -54,6 +55,7 @@ import TabNotSetUp from './components/TabNotSetUp';
 import type { UpdateChannel } from '@/lib/semver';
 
 interface RemoteInitialData {
+  signIn: PhoneSignIn;
   screens: Array<{ id: string; name: string }>;
   /** Per-display screen lists, keyed by display id. Authoritative in multi-display mode. */
   displayScreens: Record<string, Array<{ id: string; name: string }>>;
@@ -407,6 +409,7 @@ export default function RemoteClient({ initialData }: { initialData: RemoteIniti
     targetProfileData?.activeProfile ?? initialData.activeProfile ?? null;
 
   return (
+    <PhoneSignInContext.Provider value={initialData.signIn}>
     <DisplayTargetContext.Provider value={targetCtx}>
       <div className="remote-shell min-h-dvh bg-hs-body text-hs-text-body">
         {/* Phone-first layout, but the remote is opened on tablets and laptops
@@ -441,7 +444,7 @@ export default function RemoteClient({ initialData }: { initialData: RemoteIniti
                 onBackup={backup.handleBackup}
                 onDismiss={backup.handleDismiss}
               />
-              <WallWaitingBanner />
+              {!initialData.signIn.byKey && <WallWaitingBanner />}
               <DisplayPicker />
               <DisplayHero
                 status={effectiveStatus}
@@ -583,5 +586,6 @@ export default function RemoteClient({ initialData }: { initialData: RemoteIniti
         <SideTabBar activeTab={activeTab} onChange={setActiveTab} />
       </div>
     </DisplayTargetContext.Provider>
+    </PhoneSignInContext.Provider>
   );
 }

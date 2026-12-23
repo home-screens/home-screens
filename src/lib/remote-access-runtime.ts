@@ -2,7 +2,6 @@ import { execFile, spawn } from 'node:child_process';
 import { randomBytes } from 'node:crypto';
 import { promises as fs, readFileSync } from 'node:fs';
 import net from 'node:net';
-import os from 'node:os';
 import path from 'node:path';
 import { fetchWithTimeout } from './api-utils';
 import { audit } from './audit';
@@ -11,7 +10,8 @@ import { readConfig } from './config';
 import { logger } from './logger';
 import { createRemoteAccessController, type RemoteAccessController } from './remote-access-controller';
 import { mayTryFamilyAddress, remoteServiceUrl, remoteSiteFallback } from './remote-access-offer';
-import { hubLabel, remoteAccessBlock, type RemoteAccessStatus } from './remote-access-view';
+import { hubName } from './hub-name';
+import { remoteAccessBlock, type RemoteAccessStatus } from './remote-access-view';
 import { tryFamilyAddress } from './remote-address-try';
 import {
   closeRemoteDoorForAccess, expectReachCheck, openRemoteDoorForAccess, reachCheckArrived, remoteDoorFacts, REACH_CHECK_HEADER,
@@ -209,7 +209,7 @@ export function remoteAccess(): RemoteAccessController {
     siteFallback: remoteSiteFallback(),
     now: () => Date.now(),
     later,
-    label: async () => hubLabel((await readConfig()).displays, os.hostname()),
+    label: async () => hubName(await readConfig()),
     note: (event) => audit({ action: event === 'linked' ? 'remote_access_linked' : 'remote_access_unlinked_elsewhere' }),
     line: {
       helper,

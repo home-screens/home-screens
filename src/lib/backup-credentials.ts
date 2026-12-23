@@ -20,10 +20,11 @@ import { readAllPluginSecrets, SECRETS_DIR } from './plugin-secrets';
 import { readPluginTokensRaw, TOKENS_DIR } from './plugin-auth';
 import { readAllMemberTokens, type MemberTokensByPlugin } from './plugin-member-tokens';
 import { PLUGIN_MEMBER_TOKENS_PATH, pluginAccountReferences } from './member-references/plugin-accounts';
-import { readAuthState, type AuthState } from './auth';
+import { currentSignInMark, readAuthState, type AuthState } from './auth';
 import { hasPassword } from './auth-posture';
 import { isIpAllowed } from './ip-allowlist';
 import { cidrFault } from './cidr';
+import { signInMark } from './phone-keys-file';
 import { sanitizePluginId } from './plugin-utils';
 import { AUTO_BACKUP_SECRETS_FILE, readAutoBackupSecrets, sanitizeAutoBackupSecrets } from './auto-backup-secrets';
 import { logger } from './logger';
@@ -268,14 +269,19 @@ function authStateIsCoherent(auth: AuthState): boolean {
  * `bringsFirstPassword` is true when the restore gives a hub with no password
  * one: the backup route then starts the walls changeover window once the
  * restore has landed.
+ *
+ * `endsSignIns` is true when the password file it brings is not the one in
+ * force: everybody signed in so far is signed out, and the route then clears
+ * the phones too, so none of them comes back to life with an older password.
  */
 export async function planCredentialRestore(
   payload: CredentialPayload,
   clientIp: string,
   memberIds: ReadonlySet<string>,
-): Promise<{ changes: TransactionChange[]; result: CredentialApplyResult; bringsFirstPassword: boolean }> {
+): Promise<{ changes: TransactionChange[]; result: CredentialApplyResult; bringsFirstPassword: boolean; endsSignIns: boolean }> {
   const changes: TransactionChange[] = [];
   let bringsFirstPassword = false;
+  let endsSignIns = false;
   const applied: CredentialSection[] = [];
   const skipped: string[] = [];
   const plan = async (file: string, value: unknown, dirMode?: number) => {
@@ -361,6 +367,7 @@ export async function planCredentialRestore(
         skipped.push('auth.ipRestrictAccess');
       }
       bringsFirstPassword = hasPassword(next) && !hasPassword(await readAuthState());
+      endsSignIns = (hasPassword(next) ? signInMark(next) : null) !== await currentSignInMark();
       await plan('data/auth.json', next);
       applied.push('auth');
     }
@@ -386,5 +393,5 @@ export async function planCredentialRestore(
     applied.push('autoBackup');
   }
 
-  return { changes, result: { applied, skipped }, bringsFirstPassword };
+  return { changes, result: { applied, skipped }, bringsFirstPassword, endsSignIns };
 }

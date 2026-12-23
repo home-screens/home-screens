@@ -3,7 +3,7 @@
 import React from 'react';
 import { clampLines } from '@/components/modules/shared/clampLines';
 import { wallPressProps } from '@/components/modules/shared/wallPress';
-import { Ticket } from 'lucide-react';
+import { Hourglass, Ticket } from 'lucide-react';
 import type { RewardDefinition } from '@/lib/reward-data';
 import ChoreIcon from '@/components/modules/chore-chart/ChoreIcon';
 import { useTranslate } from '@/i18n';
@@ -22,6 +22,8 @@ interface RewardCardProps {
   onAccent: string;
   /** Nobody has tapped their name yet: no pill and no "more to go", only the price. */
   undecided?: boolean;
+  /** Asked for already, waiting for a grown-up: nothing to tap until there is an answer. */
+  waiting?: boolean;
 }
 
 /** A reward's name can be one long word with no place to break. */
@@ -36,10 +38,11 @@ const clampDesc = clampAnywhere(DESC_MAX_LINES);
  * more tickets it takes, in the same slot the pill would fill, so nothing
  * reflows when they switch members.
  */
-export default function RewardCard({ reward, balance, isGoal = false, allowTouch, onRedeem, metrics: m, onAccent, undecided = false }: RewardCardProps) {
+export default function RewardCard({ reward, balance, isGoal = false, allowTouch, onRedeem, metrics: m, onAccent, undecided = false, waiting = false }: RewardCardProps) {
   const tr = useTranslate('modules');
+  const trCore = useTranslate('core');
   const canAfford = canAffordReward(balance, reward);
-  const tappable = allowTouch && canAfford && !undecided;
+  const tappable = allowTouch && canAfford && !undecided && !waiting;
   const Tag: 'button' | 'div' = tappable ? 'button' : 'div';
   // The pill's own height plus a little air, so the glyph under it never touches it.
   const tagHeight = m.pillText * 0.62 * 1.2 + m.pillText * 0.44 + m.pillText * 0.3;
@@ -47,6 +50,13 @@ export default function RewardCard({ reward, balance, isGoal = false, allowTouch
   let slot: React.ReactNode;
   if (undecided) {
     slot = null;
+  } else if (waiting) {
+    slot = (
+      <span data-testid="fcc-reward-waiting" style={{ display: 'inline-flex', alignItems: 'center', gap: '0.4em', fontSize: m.cost * 0.92, fontWeight: 700, color: 'var(--fcc-accent)', lineHeight: 1.2 }}>
+        <Hourglass size="1em" strokeWidth={2.4} aria-hidden="true" />
+        {trCore('rewards.ask.tag')}
+      </span>
+    );
   } else if (!canAfford) {
     slot = (
       <span style={{ fontSize: m.cost * 0.92, fontWeight: 600, color: 'var(--fcc-text-3)', lineHeight: 1.2 }}>

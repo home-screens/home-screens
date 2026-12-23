@@ -27,7 +27,11 @@ function ipv6Network(address: string): string | null {
 
 export function guessKey(request: { headers: { get(name: string): string | null } }): string {
   const address = request.headers.get(CLIENT_IP_HEADER) || 'unknown';
-  if (!isRemoteRequest(request)) return address;
+  return isRemoteRequest(request) ? outsideGuessKey(address) : address;
+}
+
+/** `guessKey` for a visitor from outside the home whose address is already known, such as at the remote door. */
+export function outsideGuessKey(address: string): string {
   const network = ipv6Network(address);
   return `remote:${network ? `${network}::/64` : address}`;
 }

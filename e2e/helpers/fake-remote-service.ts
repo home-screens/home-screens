@@ -61,6 +61,10 @@ export interface FakeRemoteService {
   secrets: string[];
   /** What the account keeps in backup storage, and the switches that make it full or lose a piece. */
   backups: StandInBackupService;
+  /** Every notification the hub handed over, still locked. */
+  pushes: { token: string; environment: string; sealed: string; collapseId?: string; urgent?: boolean }[];
+  /** The app is gone from the phones with these addresses. */
+  goneTokens: Set<string>;
   /** The address was closed from the website. */
   closeAddress(): void;
   /** The grown-up said yes on the website to the newest code. */
@@ -121,6 +125,8 @@ export async function startFakeRemoteService(): Promise<FakeRemoteService> {
     loseNextSetUpAnswer: false,
     secrets: [],
     backups: standInBackupService(),
+    pushes: [],
+    goneTokens: new Set(),
     closeAddress: () => { fake.setUp = false; },
     approve: () => { newest().state = 'approved'; },
     refuse: () => { newest().state = 'refused'; },
@@ -138,6 +144,8 @@ export async function startFakeRemoteService(): Promise<FakeRemoteService> {
       fake.loseNextSetUpAnswer = false;
       fake.secrets.length = 0;
       fake.backups = standInBackupService();
+      fake.pushes.length = 0;
+      fake.goneTokens.clear();
     },
     close: () => new Promise((resolve) => {
       server.closeAllConnections();
@@ -289,6 +297,12 @@ export async function startFakeRemoteService(): Promise<FakeRemoteService> {
           if (!fake.standing.subscribed) return refuse(402, 'subscription.needed');
           if (!fake.setUp) return refuse(409, 'hub.notSetUp');
           return send(200, { connector: { kind: 'cloudflared', token: newSecret() } });
+        }
+        if (req.method === 'POST' && url.pathname === '/v1/hub/push') {
+          if (!fake.standing.subscribed) return refuse(402, 'subscription.needed');
+          const messages = body.messages as FakeRemoteService['pushes'];
+          fake.pushes.push(...messages);
+          return send(200, { results: messages.map(({ token }) => ({ status: fake.goneTokens.has(token) ? 'gone' : 'sent' })) });
         }
         if (req.method === 'POST' && url.pathname === '/v1/hub/cut-off') {
           fake.setUp = false;

@@ -2,14 +2,14 @@
 
 import type { FamilyMember } from '@/types/family';
 
-import { useState, useMemo, useRef, type Dispatch, type SetStateAction } from 'react';
+import { useCallback, useState, useMemo, useRef, type Dispatch, type SetStateAction } from 'react';
 import { ChevronRight, Lock, Plus, Minus } from 'lucide-react';
 
 import type { RewardDefinition, RewardRedemption } from '@/lib/reward-data';
 import ChoreIcon from '@/components/modules/chore-chart/ChoreIcon';
 import { editorFetch, isSessionExpired } from '@/lib/editor-fetch';
 import { HubUnreachableError } from '@/lib/hub-request';
-import { RewardSession, adjustTickets, setSavingsGoal, type TicketAdjustment } from '@/lib/reward-client';
+import { RewardSession, adjustTickets, saveAskFirst, setSavingsGoal, type TicketAdjustment } from '@/lib/reward-client';
 import { useTranslate } from '@/i18n';
 import { ticketWords } from './ticket-words';
 import MemberPills from './MemberPills';
@@ -20,7 +20,8 @@ import AdjustTicketsSheet from './AdjustTicketsSheet';
 import TicketsFeed from './TicketsFeed';
 import { useHouseholdTimezone } from '../household-clock';
 import { showToast } from '../remote-toast';
-import { isRewardOfferedTo, canAffordReward, ticketsAfterRedeeming, redeemGoalEffect, resolveSavingsGoal, requestRedemption, type RedeemOutcome, type SavingsGoals } from '@/lib/reward-rules';
+import { isRewardOfferedTo, canAffordReward, ticketsAfterRedeeming, redeemGoalEffect, resolveSavingsGoal, requestRedemption, type RedeemNumbers, type RedeemOutcome, type SavingsGoals } from '@/lib/reward-rules';
+import { requestNewsFor, waitingRequestFor, waitingRequests, type RewardRequest } from '@/lib/reward-requests';
 import { memberInitials, memberInk } from '@/lib/family-avatar';
 import { GROUP_HEADING } from './remote-styles';
 import SegmentedTabs from './SegmentedTabs';
@@ -29,6 +30,9 @@ import { asksForCode } from '@/lib/grown-up-code';
 import { grownUpFetch, isGrownUpCancelled } from '@/lib/grown-up-client';
 import { useGrownUpStatus, useGrownUpUnlock } from '@/hooks/useGrownUp';
 import GrownUpCodeNudge from './GrownUpCodeNudge';
+import PhoneSwitch from './PhoneSwitch';
+import { usePhoneSignIn } from '../phone-sign-in';
+import { RewardNews, RewardRequests } from './RewardRequests';
 
 // ── Types ────────────────────────────────────────────────────────────
 
@@ -38,6 +42,10 @@ export interface RewardsData {
   redemptions: RewardRedemption[];
   /** Each person's reward to save toward. Absent until someone picks one. */
   goals?: SavingsGoals;
+  /** "Ask a grown-up first". */
+  askFirst?: boolean;
+  /** Rewards asked for: waiting ones, and answered ones for a while after. */
+  requests?: RewardRequest[];
   /** Quoted on every save of the reward list; see `contentRevision`. */
   revision: string;
 }
@@ -63,6 +71,8 @@ interface RewardsViewProps {
   setData: Dispatch<SetStateAction<RewardsData | null>>;
   refreshData: () => Promise<void>;
 }
+
+const NO_TICKETS: Record<string, number> = {};
 
 type InnerView = 'redeem' | 'rewards' | 'balances' | 'history';
 
@@ -111,9 +121,23 @@ export default function RewardsView({
   // it is pressed. A signed-in grown-up (or a phone already unlocked) is not asked.
   const grownUpStatus = useGrownUpStatus();
   const unlocked = useGrownUpUnlock() !== null;
-  const asksGrownUp = asksForCode(grownUpStatus, 'redeem') && !unlocked;
+  // Where a grown-up is asked first, this page asks instead of spending, and
+  // needs no code for it: the answer is the grown-up.
+  const asksFirst = data?.askFirst === true && !grownUpStatus.signedIn;
+  const asksGrownUp = !asksFirst && asksForCode(grownUpStatus, 'redeem') && !unlocked;
 
   // ── Handlers ──
+  /** The hub's numbers after anything that moved tickets. */
+  const takeNumbers = useCallback((numbers: RedeemNumbers) => {
+    setData((prev) => (prev ? {
+      ...prev,
+      balances: numbers.balances ?? prev.balances,
+      redemptions: numbers.redemptions ?? prev.redemptions,
+      goals: numbers.goals ?? {},
+      requests: numbers.requests ?? prev.requests,
+    } : prev));
+  }, [setData]);
+
   const handleRedeem = async () => {
     if (!redeemTarget) return;
     const who = members.find((m) => m.id === redeemTarget.memberId)?.name ?? '';
@@ -126,11 +150,14 @@ export default function RewardsView({
       // The hub's numbers, with a yes or with "the tickets moved": goals too,
       // since the one for this reward is gone and the card must say so now,
       // not at the next poll, or a kid is told to spend again.
-      if (numbers) setData((prev) => (prev ? { ...prev, balances: numbers.balances ?? prev.balances, redemptions: numbers.redemptions ?? prev.redemptions, goals: numbers.goals ?? {} } : prev));
+      if (numbers) takeNumbers(numbers);
       // Said out loud either way: a sheet that just closes reads as "you got it".
       if (outcome === 'redeemed') {
         setSaveError(null);
         showToast(t(isAdmin ? 'rewardsView.redeem.gotIt' : 'rewardsView.redeem.gotItKid', said));
+      } else if (outcome === 'asked') {
+        setSaveError(null);
+        showToast(tCore('rewards.ask.askedBody', { member: said.name, reward: said.reward }));
       } else {
         if (outcome === 'alreadyGot') {
           setSaveError(null);
@@ -306,6 +333,20 @@ export default function RewardsView({
     }
   };
 
+  const handleAskFirst = async (on: boolean) => {
+    const before = data?.askFirst;
+    setData((prev) => (prev ? { ...prev, askFirst: on } : prev));
+    try {
+      const askFirst = await saveAskFirst(editorFetch, on, '');
+      setSaveError(null);
+      setData((prev) => (prev ? { ...prev, askFirst } : prev));
+    } catch (err) {
+      if (isSessionExpired(err)) return;
+      setData((prev) => (prev ? { ...prev, askFirst: before } : prev));
+      setSaveError(failureKey(err, 'failed'));
+    }
+  };
+
   /** Several people, the same amount each, with a reason. Nothing optimistic: the sheet waits for the hub. */
   const handleAdjustMany = async (memberIds: string[], amount: number, reason: string) => {
     await sendAdjustment({ memberIds, amount, reason });
@@ -331,6 +372,9 @@ export default function RewardsView({
         </div>
       )}
 
+      {/* Somebody is waiting for an answer, so it is above every inner page. */}
+      {isAdmin && <RewardRequests requests={waitingRequests(data?.requests)} members={members} balances={data?.balances ?? NO_TICKETS} onNumbers={takeNumbers} />}
+
       {/* Inner pages: Redeem, Rewards, Balances, History */}
       <SegmentedTabs
         ariaLabel={t('choresTab.subNav.rewards')}
@@ -353,6 +397,7 @@ export default function RewardsView({
           balance={balance}
           selectedColor={selectedColor}
           rewards={availableRewards}
+          requests={data?.requests}
           onRedeem={(reward) => setRedeemTarget({ reward, memberId: selectedMemberId })}
           goal={goal}
           onOpenGoal={() => setGoalSheetOpen(true)}
@@ -365,6 +410,7 @@ export default function RewardsView({
           t={t}
           data={data}
           onEditReward={setEditingReward}
+          onAskFirst={handleAskFirst}
         />
       )}
 
@@ -429,7 +475,9 @@ export default function RewardsView({
           : t('rewardsView.redeem.confirmDescriptionPlural', { cost, memberName, remaining: remainingTickets });
         // Two sentences: the base line ends without a full stop in some locales.
         const description = goalLine ? `${base.replace(/[.。]$/, '')}. ${goalLine}` : base;
-        const confirmLabel = asksGrownUp
+        const confirmLabel = asksFirst
+          ? tCore('rewards.ask.confirmYes')
+          : asksGrownUp
           ? <span style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}><Lock size={18} strokeWidth={2.6} aria-hidden="true" />{tCore('grownUp.ask')}</span>
           : cost === 1
             ? t('rewardsView.redeem.confirmLabelSingular', { cost })
@@ -441,8 +489,8 @@ export default function RewardsView({
                 <ChoreIcon value={redeemTarget.reward.emoji} size={28} color={selectedColor} />
               </div>
             }
-            title={t('rewardsView.redeem.confirmTitle', { name: redeemTarget.reward.name })}
-            description={description}
+            title={asksFirst ? tCore('rewards.ask.confirmTitle', { reward: redeemTarget.reward.name }) : t('rewardsView.redeem.confirmTitle', { name: redeemTarget.reward.name })}
+            description={asksFirst ? tCore('rewards.ask.confirmBody', { member: memberName, count: cost }) : description}
             confirmLabel={confirmLabel}
             memberColor={selectedMember?.color}
             tone="primary"
@@ -485,7 +533,7 @@ const REWARD_ERROR_KEYS = {
 } as const;
 
 /** The phone's line for each refusal the shared rule can name; the hub's own words are never shown. */
-const REDEEM_REFUSALS: Record<Exclude<RedeemOutcome, 'redeemed' | 'alreadyGot' | 'moved'>, keyof typeof REWARD_ERROR_KEYS> = {
+const REDEEM_REFUSALS: Record<Exclude<RedeemOutcome, 'redeemed' | 'asked' | 'alreadyGot' | 'moved'>, keyof typeof REWARD_ERROR_KEYS> = {
   notEnough: 'redeemRefused',
   notOffered: 'redeemNotOffered',
   removed: 'redeemRemoved',
@@ -503,6 +551,7 @@ function RedeemSection({
   balance,
   selectedColor,
   rewards,
+  requests,
   onRedeem,
   goal,
   onOpenGoal,
@@ -517,6 +566,7 @@ function RedeemSection({
   balance: number;
   selectedColor: string;
   rewards: RewardDefinition[];
+  requests: RewardRequest[] | undefined;
   onRedeem: (reward: RewardDefinition) => void;
   /** What this person is saving for, if anything; the card under the balance. */
   goal: RewardDefinition | null;
@@ -524,6 +574,7 @@ function RedeemSection({
   /** A grown-up looking at a kid's goal: the card names the kid rather than saying "you". */
   forOther: boolean;
 }) {
+  const tCore = useTranslate('core');
   const selectedMember = members.find((m) => m.id === selectedMemberId);
   return (
     <>
@@ -569,7 +620,7 @@ function RedeemSection({
         </div>
       </div>
 
-      {!showMemberPicker && selectedMember && (
+      {!showMemberPicker && selectedMember && members.length > 1 && (
         <p style={{ fontSize: 12, color: 'var(--hs-text-faint)', margin: '-6px 2px 14px', lineHeight: 1.4 }}>
           {t('rewardsView.redeem.switchHint', { name: selectedMember.name })}
         </p>
@@ -581,6 +632,8 @@ function RedeemSection({
           {t('rewardsView.redeem.noTicketsHint')}
         </p>
       )}
+
+      {!showMemberPicker && <RewardNews requests={requestNewsFor(requests, selectedMemberId, Date.now())} />}
 
       <SavingsGoalCard goal={goal} balance={balance} color={selectedColor} onOpen={onOpenGoal} onRedeem={goal && canAffordReward(balance, goal) ? () => onRedeem(goal) : undefined} memberName={selectedMember?.name ?? ''} forOther={forOther} />
 
@@ -596,7 +649,8 @@ function RedeemSection({
       )}
 
       {rewards.map((reward) => {
-        const canAfford = canAffordReward(balance, reward);
+        const waiting = waitingRequestFor(requests, selectedMemberId, reward.id) !== undefined;
+        const canAfford = canAffordReward(balance, reward) && !waiting;
         return (
           <button
             key={reward.id}
@@ -615,7 +669,7 @@ function RedeemSection({
               width: '100%',
               textAlign: 'left' as const,
               cursor: canAfford ? 'pointer' : 'not-allowed',
-              opacity: canAfford ? 1 : 0.7,
+              opacity: canAfford || waiting ? 1 : 0.7,
               transition: 'all 0.15s',
               color: 'inherit',
             }}
@@ -655,11 +709,11 @@ function RedeemSection({
                 borderRadius: 999,
                 flexShrink: 0,
                 whiteSpace: 'nowrap' as const,
-                background: canAfford ? `color-mix(in srgb, ${selectedColor} 15%, transparent)` : 'var(--hs-bg-hover)',
-                color: canAfford ? selectedColor : 'var(--hs-text-muted)',
+                background: canAfford || waiting ? `color-mix(in srgb, ${selectedColor} 15%, transparent)` : 'var(--hs-bg-hover)',
+                color: canAfford || waiting ? selectedColor : 'var(--hs-text-muted)',
               }}
             >
-              {ticketWords(t, reward.cost, 'rewardsView')}
+              {waiting ? tCore('rewards.ask.tag') : ticketWords(t, reward.cost, 'rewardsView')}
             </div>
           </button>
         );
@@ -674,16 +728,32 @@ function RewardsManageSection({
   t,
   data,
   onEditReward,
+  onAskFirst,
 }: {
   t: ReturnType<typeof useTranslate>;
   data: RewardsData | null;
   onEditReward: (reward: RewardDefinition | 'new') => void;
+  onAskFirst: (on: boolean) => void;
 }) {
+  const tCore = useTranslate('core');
   const rewards = data?.rewards ?? [];
 
+  const { byKey } = usePhoneSignIn();
   return (
     <>
-      <GrownUpCodeNudge rewardCount={rewards.length} />
+      {/* A grown-up answers every spend here already, so the code is not
+          missed. Setting one takes the password, not a phone's own sign-in. */}
+      {!byKey && !data?.askFirst && <GrownUpCodeNudge rewardCount={rewards.length} />}
+      {data && (
+        <PhoneSwitch
+          checked={data.askFirst === true}
+          onChange={onAskFirst}
+          label={tCore('rewards.ask.settingLabel')}
+          description={tCore('rewards.ask.settingHint')}
+          testId="ask-first-switch"
+          style={{ padding: '12px 16px', marginBottom: 14, background: 'var(--hs-bg-card)', borderRadius: 12 }}
+        />
+      )}
       <div style={{ ...GROUP_HEADING, padding: '8px 0', display: 'flex', alignItems: 'center', gap: 6, marginBottom: 4 }}>
         <ChoreIcon value="lucide:gem" bare size={14} color="currentColor" />
         {t('rewardsView.manage.heading')}

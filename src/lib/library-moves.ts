@@ -2,7 +2,7 @@ import { promises as fs } from 'fs';
 import path from 'path';
 import { configRevision, readConfig, updateConfigAtomic } from '@/lib/config';
 import { blockedRemovals, rewriteMediaRefs, scanMediaUsage, slideshowFolders, type MediaUse } from '@/lib/media-usage';
-import { libraryRoot, listLibraryFolder, safeLibraryPath } from '@/lib/library-files';
+import { MAX_FOLDER_DEPTH, libraryRoot, listLibraryFolder, safeLibraryPath } from '@/lib/library-files';
 import { bumpLibraryRevision } from '@/lib/library-revision';
 import { sanitizeFolderName } from '@/lib/library-folder-name';
 import { removeThumbnails } from '@/lib/thumbnails';
@@ -24,8 +24,6 @@ import { movedFilesMap, renamedFolderMap } from '@/lib/library-outcomes';
  * config write fails after the moves, they are put back too. No path can
  * end with files in one place and references pointing at another.
  */
-
-export const MAX_FOLDER_DEPTH = 2;
 
 /**
  * Why a move, rename or folder change was turned down. Each one has a

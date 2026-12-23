@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { jsonRequest } from '@/test-utils';
 
+vi.mock('@/lib/auth', () => ({ requireKidMayActFor: vi.fn() }));
 vi.mock('@/lib/family-data', () => ({ readFamilyData: vi.fn(), settleFamilyMigration: vi.fn().mockResolvedValue(undefined) }));
 vi.mock('@/lib/data-transaction', () => ({
   withDataTransaction: (operation: () => Promise<unknown>) => operation(),

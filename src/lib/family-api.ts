@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import type { NextRequest } from 'next/server';
 import { parseJsonBody } from './api-utils';
+import { requireKidMayActFor } from './auth';
 import { withDataTransaction } from './data-transaction';
 import { readFamilyData, settleFamilyMigration } from './family-data';
 import { FamilyError } from './family-errors';
@@ -20,6 +21,11 @@ export function withFamilyData<T>(operation: () => Promise<T>): Promise<T> {
  * not persisted state, so it is parsed before the hub-wide lock is taken:
  * every wall poll, editor save and phone write queues behind that lock, and
  * the kid-view routes take bodies from anyone on the LAN with no sign-in.
+ *
+ * The kids' writes name their person in `memberId`, and one from a phone in
+ * kid view may only name a child that phone is for. A write that names nobody
+ * there is a grown-up's, and refused from such a phone.
+ *
  * `maxBytes` answers 413 to an oversized body (by Content-Length before any
  * read, by a streaming cap otherwise) and malformed JSON is a 400, both
  * without entering the transaction.
@@ -31,6 +37,7 @@ export async function withFamilyWrite<B, T>(
 ): Promise<T | NextResponse> {
   const body = await parseJsonBody<B>(request, options);
   if (body instanceof NextResponse) return body;
+  await requireKidMayActFor(request, (body as { memberId?: unknown } | null)?.memberId);
   return withFamilyData(() => operation(body));
 }
 

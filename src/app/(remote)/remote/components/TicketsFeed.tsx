@@ -19,7 +19,8 @@ interface LedgerAnswer {
 /**
  * One person's ticket history: the thirty-day totals, then every move
  * newest first in the day groups the wall uses. Earned in green, spent in
- * grey, a grown-up's adjustment in amber with the reason under it.
+ * grey, tickets kept aside for a request in grey too with that said, and a
+ * grown-up's adjustment in amber with the reason under it.
  *
  * Read from the hub whenever the person or the balances change (`version`),
  * so a tick on the Today tab shows up here without a reload.
@@ -76,7 +77,7 @@ export default function TicketsFeed({
     // A real minus sign, as on the tiles above, not a hyphen; a free reward is a plain 0.
     const text = row.delta > 0 ? `+${row.delta}` : row.delta < 0 ? `\u2212${-row.delta}` : '0';
     if (row.kind === 'earned') return { color: 'var(--hs-success)', text };
-    if (row.kind === 'spent') return { color: 'var(--hs-text-faint)', text };
+    if (row.kind === 'spent' || row.kind === 'asked') return { color: 'var(--hs-text-faint)', text };
     return { color: 'var(--hs-warning-ink)', text };
   };
   const titleOf = (row: TicketLedgerRow): string => {
@@ -88,6 +89,7 @@ export default function TicketsFeed({
   };
   const subtitleOf = (row: TicketLedgerRow): string | null => {
     if (row.kind === 'spent') return t('rewardsView.tickets.rewardLine');
+    if (row.kind === 'asked') return tCore('rewards.ask.waitingShort');
     if (row.kind === 'earned') return row.bonus ? t('rewardsView.tickets.bonusLine') : null;
     return row.title ? t('rewardsView.tickets.grownUpLine') : null;
   };

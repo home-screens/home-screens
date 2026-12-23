@@ -107,7 +107,7 @@ export type DocsType =
       variants: Array<{ value: string; description: string; fields: DocsField[] }>;
     };
 
-export type DocsAccess = 'open' | 'session' | 'display' | 'media' | 'adopted';
+export type DocsAccess = 'open' | 'session' | 'display' | 'media' | 'adopted' | 'phone';
 
 export interface DocsRoute {
   path: string;
@@ -382,8 +382,11 @@ const METHODS = ['GET', 'POST', 'PUT', 'PATCH', 'DELETE'];
  */
 const WRAPPER_ACCESS: Record<string, DocsAccess> = {
   withAuth: 'session',
+  withPasswordAuth: 'session',
   withDisplayAuth: 'display',
   withMediaTokenAuth: 'media',
+  // src/lib/phone-auth.ts
+  withPhoneAuth: 'phone',
   // src/lib/route-factories.ts: wraps its handler in withAuth.
   createTagActionRoute: 'session',
 };

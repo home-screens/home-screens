@@ -1227,6 +1227,7 @@ const PUBLIC_ROUTES: Record<string, string> = {
   '/api/grown-up-code/unlock': 'checks the grown-up code from the wall, the kids\' chores page or an unsigned phone, none of which has a session; KID_VIEW_POST_ROUTES in src/proxy.ts lets it through. The code is the proof, and wrong tries are limited per address and for the whole hub.',
   '/api/health': 'the liveness probe: the upgrade pipeline and the display-only launcher ask it whether the hub booted, and a support thread asks for it first. Version, build, schema and uptime only, nothing about the household.',
   '/api/i18n/[locale]': 'ships the UI dictionaries. Every surface needs them before login, and they are the same strings for every household.',
+  '/api/phone/hello': 'the first thing the phone app asks, before anybody has signed in: whether this hub knows the app. One version number, the same for every household.',
   '/api/plugins/auth/callback': 'the OAuth redirect target. The provider sends the browser here with no session; the HMAC-signed state is what proves the exchange is ours.',
   '/api/plugins/registry': 'a read-only index of publicly available plugins, identical for every household.',
   '/api/rewards': 'the /chores kid view and the wall read balances and redeem with no session; KID_VIEW_POST_ROUTES in src/proxy.ts is what lets the redeem through, and the handler checks the member, the reward and the balance itself. Editing rewards and adjusting balances live at /api/rewards/data behind withAuth.',
@@ -1237,7 +1238,7 @@ const PUBLIC_ROUTES: Record<string, string> = {
 };
 
 /** Wrapper and guard identifiers that authenticate a handler. */
-const AUTH_GUARDS = ['withAuth', 'withDisplayAuth', 'withMediaTokenAuth', 'requireAdoptedDisplay', 'adoptedDisplayFromQuery', 'requireSession', 'requireDisplayAuth'];
+const AUTH_GUARDS = ['withAuth', 'withPasswordAuth', 'requirePasswordSession', 'withPhoneAuth', 'withDisplayAuth', 'withMediaTokenAuth', 'requireAdoptedDisplay', 'adoptedDisplayFromQuery', 'requireSession', 'requireDisplayAuth'];
 
 const HTTP_METHODS = ['GET', 'HEAD', 'POST', 'PUT', 'PATCH', 'DELETE'] as const;
 

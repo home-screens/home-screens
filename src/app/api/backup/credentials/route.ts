@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import type { NextRequest } from 'next/server';
-import { withAuth, parseJsonBody, getClientIP, SMALL_BODY_BYTES } from '@/lib/api-utils';
+import { withPasswordAuth, parseJsonBody, getClientIP, SMALL_BODY_BYTES } from '@/lib/api-utils';
 import { isAuthEnabled } from '@/lib/auth';
 import { collectCredentials } from '@/lib/backup-credentials';
 import { encryptCredentials } from '@/lib/backup-crypto';
@@ -22,11 +22,14 @@ export const dynamic = 'force-dynamic';
  *  - and `GET /api/backup` stays credential-free, so nothing that already
  *    polls it silently starts emitting secrets.
  *
+ * A phone's own sign-in is refused (`withPasswordAuth`): what sessions are
+ * signed with is in here, so a removed phone could make its own from then on.
+ *
  * With no passphrase the envelope is plaintext: a deliberate, warned-about
  * choice in the UI, not an accident.
  */
-export const POST = withAuth(async (request: NextRequest) => {
-  // `withAuth` is not enough here. `requireSession` returns early when no
+export const POST = withPasswordAuth(async (request: NextRequest) => {
+  // `withPasswordAuth` is not enough here. `requireSession` returns early when no
   // editor password is set (lib/auth.ts, `// auth disabled`), which is the
   // default, so on a stock install this route would hand every API key,
   // iCloud app password, OAuth refresh token and data/auth.json to any client

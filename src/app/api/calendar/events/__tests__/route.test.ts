@@ -1,7 +1,7 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { NextRequest } from 'next/server';
 
-vi.mock('@/lib/auth', () => ({ requireDisplayAuth: vi.fn(), requireSession: vi.fn() }));
+vi.mock('@/lib/auth', () => ({ requireDisplayAuth: vi.fn(), requireSession: vi.fn(), hasEditorSession: vi.fn() }));
 const addEvent = vi.fn();
 vi.mock('@/lib/calendar-event-writes', () => ({ addEvent: (...a: unknown[]) => addEvent(...a) }));
 

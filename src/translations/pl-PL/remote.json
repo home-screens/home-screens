@@ -860,7 +860,15 @@
         "confirmBody": "Żeby wrócić, trzeba będzie podać hasło Home Screens. Inne telefony i ściana się nie zmienią.",
         "confirmButton": "Wyloguj się",
         "failed": "Nie udało się wylogować. Spróbuj ponownie."
+      },
+      "app": {
+        "label": "Ustawienia tego telefonu",
+        "description": "Który Home Screens, widok dla dzieci i wylogowanie."
       }
+    },
+    "withPassword": {
+      "label": "Więcej ustawień",
+      "description": "Kopie zapasowe, ponowne uruchamianie i kod dorosłych wymagają hasła."
     }
   },
   "photosTab": {
@@ -1140,7 +1148,11 @@
   },
   "choresKidView": {
     "notConfigured": "Nie ma jeszcze obowiązków. Poproś dorosłego o umieszczenie tablicy obowiązków na ścianie.",
-    "cannotSave": "Teraz nic nie da się zapisać, więc odhaczenia nie zostaną. Poproś dorosłego, żeby to sprawdził."
+    "cannotSave": "Teraz nic nie da się zapisać, więc odhaczenia nie zostaną. Poproś dorosłego, żeby to sprawdził.",
+    "nobody": {
+      "title": "Ten telefon nie jest jeszcze dla nikogo ustawiony",
+      "body": "Poproś dorosłego o wybranie, czyje obowiązki ma pokazywać."
+    }
   },
   "timers": {
     "title": "Minutniki",

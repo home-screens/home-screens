@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import type { NextRequest } from 'next/server';
 import { publicErrorResponse } from '@/lib/api-utils';
+import { requireKidMayActFor } from '@/lib/auth';
 import { readRewardData } from '@/lib/reward-data';
 import { readChoreData } from '@/lib/chore-data';
 import { choreMarks, readCompletions } from '@/lib/chore-completion-data';
@@ -26,6 +27,7 @@ export const GET = async (request: NextRequest) => {
     return await withFamilyData(async () => {
       const memberId = request.nextUrl.searchParams.get('member');
       if (!memberId) return NextResponse.json({ error: 'Missing member' }, { status: 400 });
+      await requireKidMayActFor(request, memberId);
 
       const family = await readFamilyData();
       if (!family.members.some((m) => m.id === memberId)) {
@@ -45,6 +47,7 @@ export const GET = async (request: NextRequest) => {
         chores,
         redemptions: rewards.redemptions,
         adjustments: rewards.adjustments ?? [],
+        requests: rewards.requests,
         timeZone,
       });
       const summary = summarizeTicketLedger(rows, new Date(), undefined, timeZone);

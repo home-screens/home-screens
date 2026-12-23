@@ -130,6 +130,15 @@ const nextConfig = {
           { key: 'X-DNS-Prefetch-Control', value: 'off' },
         ],
       },
+      {
+        // Pictures from the library, on their own in a tab. An SVG can hold a
+        // script, and from this address it would run as whoever is signed in.
+        // Said here because these headers win over the ones a route sets.
+        source: '/api/backgrounds/serve',
+        headers: [
+          { key: 'Content-Security-Policy', value: "default-src 'none'; style-src 'unsafe-inline'; img-src 'self' data:; media-src 'self'; sandbox" },
+        ],
+      },
     ];
   },
 };

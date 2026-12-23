@@ -13,7 +13,7 @@ const ROTATE_URL = /\/api\/backgrounds\/rotate\b/g;
 /** `timeoutMs` set to a named long constant: `DISPLAY_FETCH_LONG_TIMEOUT_MS` or another `*_LONG_TIMEOUT_MS`. */
 const NAMED_LONG_BUDGET = /\btimeoutMs:\s*[A-Z][A-Z0-9_]*LONG_TIMEOUT_MS\b/;
 /** The route itself and the lists that only name the path fetch nothing. */
-const NOT_A_CALLER = [/^src\/app\/api\//, /^src\/proxy\.ts$/];
+const NOT_A_CALLER = [/^src\/app\/api\//, /^src\/proxy\.ts$/, /^src\/lib\/phone-session-policy\.ts$/];
 
 /** The text of the call a match sits in: from the match to the paren that closes the call around it. */
 function callAround(source: string, index: number): string {

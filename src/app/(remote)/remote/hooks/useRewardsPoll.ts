@@ -49,14 +49,15 @@ export function useRewardsPoll({ enabled, view }: UseRewardsPollOptions) {
   usePolledFetch(() => { void refresh(); }, [refresh, view], { intervalMs: REWARDS_POLL_MS, enabled, pauseWhenHidden: true });
 
   /**
-   * What a tick moved: balances and the redemption history. The answer also
-   * carries the reward list, but this phone's copy of the list is the one its
-   * revision belongs to. Taking the list without its revision would show
+   * What a tick moved: balances and the redemption history, and any request
+   * that ran out meanwhile, whose tickets are in those balances again. The
+   * answer also carries the reward list, but this phone's copy of the list is
+   * the one its revision belongs to. Taking the list without its revision would show
    * another phone's new reward and then have the next reward save here
    * refused as stale.
    */
   const applyMoved = useCallback((moved: RewardData) => {
-    setData((prev) => (prev ? { ...prev, balances: moved.balances, redemptions: moved.redemptions } : prev));
+    setData((prev) => (prev ? { ...prev, balances: moved.balances, redemptions: moved.redemptions, goals: moved.goals, requests: moved.requests } : prev));
   }, []);
 
   return { data, setData, refresh, applyMoved };

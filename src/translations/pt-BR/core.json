@@ -172,6 +172,12 @@
       "notFound": "Esse backup não está mais guardado.",
       "unreachable": "Não foi possível acessar o Home Screens Plus. Tente de novo em instantes.",
       "notLinked": "O Home Screens não está vinculado à sua conta. Vincule de novo primeiro."
+    },
+    "phone": {
+      "kidView": "Este celular está no modo criança. Um adulto pode voltar ao normal com a senha."
+    },
+    "auth": {
+      "passwordSignInNeeded": "Entre com a senha para fazer isso."
     }
   },
   "today": "Hoje",
@@ -298,7 +304,8 @@
       "fallback": "Se esse comando não existir, apagar o arquivo {file} na pasta do Home Screens faz a mesma coisa.",
       "after": "Depois o Home Screens abre sem senha, e você pode definir uma nova em {place}.",
       "dockerBody": "Quem configurou o Home Screens pode apagar a senha. No computador que roda o Docker, na pasta do seu arquivo compose, rode:"
-    }
+    },
+    "needsPassword": "Esta parte precisa da senha do Home Screens"
   },
   "dockerUpdate": {
     "line": "Esta instalação do Home Screens roda no Docker, então é atualizada pelo computador que roda o Docker: baixe a imagem nova e inicie o contêiner de novo. Suas configurações são mantidas.",
@@ -710,6 +717,36 @@
     "redeem": {
       "removed": "Essa pessoa não está mais na família.",
       "notOffered": "Essa recompensa não está mais disponível."
+    },
+    "ask": {
+      "confirmTitle": "Pedir {reward}?",
+      "confirmBody": {
+        "zero": "Um adulto vai responder.",
+        "one": "{count} ticket de {member} fica guardado até um adulto responder.",
+        "other": "{count} tickets de {member} ficam guardados até um adulto responder."
+      },
+      "confirmYes": "Pedir",
+      "askedTitle": "Pedido feito!",
+      "askedBody": "{member} pediu {reward}. Um adulto vai responder.",
+      "tag": "Pedido",
+      "waitingLine": "Você pediu isto. Um adulto vai responder.",
+      "notYetLine": "Um adulto disse ainda não. Seus tickets voltaram.",
+      "heading": "Pedido de recompensa",
+      "wants": "{member} está pedindo {reward}",
+      "cost": {
+        "one": "{count} ticket. {member} tem {balance}.",
+        "other": "{count} tickets. {member} tem {balance}."
+      },
+      "yes": "Dizer sim",
+      "notYet": "Ainda não",
+      "saidYes": "{member} pode ter {reward}.",
+      "saidNotYet": "{member} recebeu os tickets de volta.",
+      "already": "Alguém já respondeu a isto.",
+      "gone": "Ninguém está mais pedindo isso.",
+      "none": "Ninguém está pedindo nada agora.",
+      "waitingShort": "Esperando um adulto",
+      "settingLabel": "Perguntar a um adulto primeiro",
+      "settingHint": "Uma recompensa espera até um adulto dizer sim, e os tickets ficam guardados enquanto isso. Adultos que entraram na conta não precisam pedir."
     }
   },
   "imports": {
@@ -1080,5 +1117,19 @@
       "copyStays": "Uma cópia fica em Guardados.",
       "kept": "Posto em Guardados"
     }
+  },
+  "phoneNews": {
+    "rewardTitle": "{member} está pedindo uma recompensa",
+    "rewardBody": {
+      "zero": "{reward}. Tickets de {member}: {balance}.",
+      "one": "{reward}, {count} ticket. {member} tem {balance}.",
+      "other": "{reward}, {count} tickets. {member} tem {balance}."
+    },
+    "allDoneTitle": "Todas as tarefas estão feitas",
+    "allDoneBody": "Terminaram hoje: {names}.",
+    "note": "Novo recado",
+    "noteFrom": "Novo recado de {name}",
+    "drawing": "Um desenho",
+    "timerWaiting": "Esperando um toque"
   }
 }

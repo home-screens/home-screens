@@ -4,8 +4,8 @@ import { promises as fs } from 'fs';
 import path from 'path';
 import { withAuth, parseJsonBody } from '@/lib/api-utils';
 import { sanitizeFolderName } from '@/lib/library-folder-name';
-import { libraryMediaKind, libraryRoot, safeLibraryPath } from '@/lib/library-files';
-import { LibraryMoveError, MAX_FOLDER_DEPTH, renameLibraryFolder } from '@/lib/library-moves';
+import { MAX_FOLDER_DEPTH, libraryMediaKind, libraryRoot, listLibraryFolders, safeLibraryPath } from '@/lib/library-files';
+import { LibraryMoveError, renameLibraryFolder } from '@/lib/library-moves';
 
 export const dynamic = 'force-dynamic';
 
@@ -23,53 +23,6 @@ async function countImages(dirPath: string, folder: string): Promise<number> {
   }
 }
 
-/** Recursively scan for directories up to maxDepth */
-async function scanDirectories(
-  basePath: string,
-  relativeTo: string,
-  depth: number,
-  maxDepth: number,
-): Promise<{ name: string; path: string; imageCount: number }[]> {
-  const results: { name: string; path: string; imageCount: number }[] = [];
-
-  if (depth > maxDepth) return results;
-
-  let entries: string[];
-  try {
-    entries = await fs.readdir(basePath);
-  } catch {
-    return results;
-  }
-
-  for (const entry of entries) {
-    const fullPath = path.join(basePath, entry);
-    let stat;
-    try {
-      stat = await fs.stat(fullPath);
-    } catch {
-      continue;
-    }
-
-    if (!stat.isDirectory()) continue;
-
-    const relPath = path.relative(relativeTo, fullPath);
-    const imageCount = await countImages(fullPath, relPath);
-
-    results.push({
-      name: entry,
-      path: relPath,
-      imageCount,
-    });
-
-    if (depth < maxDepth) {
-      const subDirs = await scanDirectories(fullPath, relativeTo, depth + 1, maxDepth);
-      results.push(...subDirs);
-    }
-  }
-
-  return results;
-}
-
 export const GET = withAuth(async () => {
   const root = libraryRoot();
   await fs.mkdir(root, { recursive: true });
@@ -77,8 +30,9 @@ export const GET = withAuth(async () => {
   // Count images in root
   const rootImageCount = await countImages(root, '');
 
-  // Scan subdirectories (max depth 2)
-  const subdirs = await scanDirectories(root, root, 1, 2);
+  const subdirs = await Promise.all((await listLibraryFolders()).map(async (folder) => (
+    { ...folder, imageCount: await countImages(path.join(root, folder.path), folder.path) }
+  )));
 
   const directories = [
     { name: 'All Photos', path: '', imageCount: rootImageCount },

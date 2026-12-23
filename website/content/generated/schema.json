@@ -12864,6 +12864,153 @@
       ]
     },
     {
+      "path": "/api/phone/hello",
+      "methods": [
+        {
+          "method": "GET",
+          "access": "open"
+        }
+      ]
+    },
+    {
+      "path": "/api/phone/keys",
+      "methods": [
+        {
+          "method": "POST",
+          "access": "session"
+        }
+      ]
+    },
+    {
+      "path": "/api/phone/me",
+      "methods": [
+        {
+          "method": "GET",
+          "access": "phone"
+        },
+        {
+          "method": "PUT",
+          "access": "phone"
+        },
+        {
+          "method": "DELETE",
+          "access": "phone"
+        }
+      ]
+    },
+    {
+      "path": "/api/phone/photos",
+      "methods": [
+        {
+          "method": "POST",
+          "access": "phone"
+        }
+      ]
+    },
+    {
+      "path": "/api/phone/push",
+      "methods": [
+        {
+          "method": "PUT",
+          "access": "phone"
+        }
+      ]
+    },
+    {
+      "path": "/api/phone/requests/{id}",
+      "methods": [
+        {
+          "method": "POST",
+          "access": "phone"
+        }
+      ]
+    },
+    {
+      "path": "/api/phone/session",
+      "methods": [
+        {
+          "method": "POST",
+          "access": "phone"
+        }
+      ]
+    },
+    {
+      "path": "/api/phone/shopping",
+      "methods": [
+        {
+          "method": "POST",
+          "access": "phone"
+        }
+      ]
+    },
+    {
+      "path": "/api/phone/shopping/{itemId}",
+      "methods": [
+        {
+          "method": "POST",
+          "access": "phone"
+        }
+      ]
+    },
+    {
+      "path": "/api/phone/timer",
+      "methods": [
+        {
+          "method": "POST",
+          "access": "phone"
+        }
+      ]
+    },
+    {
+      "path": "/api/phone/today",
+      "methods": [
+        {
+          "method": "GET",
+          "access": "phone"
+        }
+      ]
+    },
+    {
+      "path": "/api/phone/view",
+      "methods": [
+        {
+          "method": "PUT",
+          "access": "phone"
+        }
+      ]
+    },
+    {
+      "path": "/api/phone/walls",
+      "methods": [
+        {
+          "method": "GET",
+          "access": "phone"
+        }
+      ]
+    },
+    {
+      "path": "/api/phones",
+      "methods": [
+        {
+          "method": "GET",
+          "access": "session"
+        }
+      ]
+    },
+    {
+      "path": "/api/phones/{id}",
+      "methods": [
+        {
+          "method": "PUT",
+          "access": "session"
+        },
+        {
+          "method": "DELETE",
+          "access": "session"
+        }
+      ]
+    },
+    {
       "path": "/api/photo-source/browse",
       "methods": [
         {
@@ -13104,6 +13251,15 @@
       ]
     },
     {
+      "path": "/api/rewards/ask-first",
+      "methods": [
+        {
+          "method": "PUT",
+          "access": "session"
+        }
+      ]
+    },
+    {
       "path": "/api/rewards/data",
       "methods": [
         {
@@ -13131,6 +13287,15 @@
         {
           "method": "GET",
           "access": "open"
+        }
+      ]
+    },
+    {
+      "path": "/api/rewards/requests/{id}",
+      "methods": [
+        {
+          "method": "POST",
+          "access": "session"
         }
       ]
     },

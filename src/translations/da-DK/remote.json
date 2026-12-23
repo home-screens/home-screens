@@ -832,7 +832,15 @@
         "confirmBody": "Du skal bruge adgangskoden til Home Screens for at komme ind igen. Andre telefoner og væggen ændres ikke.",
         "confirmButton": "Log ud",
         "failed": "Du blev ikke logget ud. Prøv igen."
+      },
+      "app": {
+        "label": "Indstillinger for denne telefon",
+        "description": "Hvilken Home Screens, børnevisning og log ud."
       }
+    },
+    "withPassword": {
+      "label": "Flere indstillinger",
+      "description": "Sikkerhedskopier, genstart og voksenkoden kræver adgangskoden."
     }
   },
   "photosTab": {
@@ -1078,7 +1086,11 @@
   },
   "choresKidView": {
     "notConfigured": "Ingen pligter endnu. Bed en voksen om at sætte et pligtskema op på væggen.",
-    "cannotSave": "Lige nu kan intet gemmes, så flueben bliver ikke stående. Bed en voksen om at kigge på det."
+    "cannotSave": "Lige nu kan intet gemmes, så flueben bliver ikke stående. Bed en voksen om at kigge på det.",
+    "nobody": {
+      "title": "Denne telefon er ikke sat op til nogen endnu",
+      "body": "Bed en voksen om at vælge, hvis pligter den viser."
+    }
   },
   "timers": {
     "title": "Timere",

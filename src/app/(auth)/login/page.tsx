@@ -73,6 +73,9 @@ function LoginForm() {
   const t = useTranslate('core');
   const searchParams = useSearchParams();
   const from = safeReturnPath(searchParams.get('from'));
+  // A phone signed in with its own key asked for something that takes the
+  // password, so being signed in already is no reason to go straight back.
+  const needsPassword = searchParams.get('needs') === 'password';
   // Only a wall sent here goes back to the wall. Offered to a phone that came
   // to sign in for /remote, the link turned that phone into a wall waiting
   // to be let in.
@@ -123,7 +126,7 @@ function LoginForm() {
           const data = await res.json();
           if (data.ipRestricted) {
             setIpRestricted(true);
-          } else if (!data.authEnabled || data.authenticated) {
+          } else if (!data.authEnabled || (data.authenticated && !(needsPassword && data.byPhoneKey))) {
             window.location.href = from;
             return;
           }
@@ -135,7 +138,7 @@ function LoginForm() {
       setTimeout(() => inputRef.current?.focus(), 50);
     }
     checkStatus();
-  }, [from]);
+  }, [from, needsPassword]);
 
   // While this address is turned away, keep asking: once a grown-up adds it
   // (the screen plugged into the hub, after "Add it and save"), go back to
@@ -221,7 +224,7 @@ function LoginForm() {
             <p className="text-sm text-hs-text-faint text-center">
               {ipRestricted
                 ? t('login.ipBlocked')
-                : t(fromRemote ? 'login.enterHubPassword' : 'login.enterPasswordToContinue')}
+                : t(needsPassword ? 'login.needsPassword' : fromRemote ? 'login.enterHubPassword' : 'login.enterPasswordToContinue')}
             </p>
           )}
         </div>
@@ -267,7 +270,8 @@ function LoginForm() {
             />
           </div>
 
-          <label className="flex items-center gap-2 cursor-pointer select-none">
+          {/* On a phone's own pages the password lasts an hour, whatever is ticked. */}
+          {!needsPassword && <label className="flex items-center gap-2 cursor-pointer select-none">
             <input
               type="checkbox"
               checked={rememberMe}
@@ -275,7 +279,7 @@ function LoginForm() {
               className="accent-hs-accent rounded"
             />
             <span className="text-sm text-hs-text-muted">{t('login.rememberMe')}</span>
-          </label>
+          </label>}
 
           {error && (
             <p className="text-sm text-hs-danger text-center">{error}</p>
@@ -328,7 +332,7 @@ function LoginForm() {
           </details>
         )}
 
-        {fromRemote && !ipRestricted && !authUnreadable && (
+        {fromRemote && !needsPassword && !ipRestricted && !authUnreadable && (
           <div className="mt-6 pt-5 border-t border-hs-border text-center" data-testid="login-only-chores">
             <p className="text-sm text-hs-text-muted">{t('login.onlyChores')}</p>
             {/* A plain link: Kids' chores is another page, loaded fresh. */}

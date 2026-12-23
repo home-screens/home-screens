@@ -172,6 +172,12 @@
       "notFound": "That backup is no longer kept.",
       "unreachable": "Home Screens Plus could not be reached. Try again in a moment.",
       "notLinked": "Home Screens is not linked to your account. Link it again first."
+    },
+    "phone": {
+      "kidView": "This phone is in kid view. A grown-up can switch it back with the password."
+    },
+    "auth": {
+      "passwordSignInNeeded": "Sign in with the password to do this."
     }
   },
   "today": "Today",
@@ -298,7 +304,8 @@
       "fallback": "If that command isn't there, deleting the file {file} in the Home Screens folder does the same thing.",
       "after": "Home Screens then opens without a password, and you can set a new one in {place}.",
       "dockerBody": "Whoever set up Home Screens can clear the password. On the computer running Docker, in the folder with your compose file, run:"
-    }
+    },
+    "needsPassword": "This part needs the Home Screens password"
   },
   "dockerUpdate": {
     "line": "This copy of Home Screens runs in Docker, so it is updated from the computer running Docker: get the new image and start the container again. Your settings come along.",
@@ -708,6 +715,36 @@
     "redeem": {
       "removed": "That person isn't in the family any more.",
       "notOffered": "That reward isn't on offer any more."
+    },
+    "ask": {
+      "confirmTitle": "Ask for {reward}?",
+      "confirmBody": {
+        "zero": "A grown-up will answer.",
+        "one": "1 of {member}'s tickets is kept aside until a grown-up answers.",
+        "other": "{count} of {member}'s tickets are kept aside until a grown-up answers."
+      },
+      "confirmYes": "Ask",
+      "askedTitle": "Asked!",
+      "askedBody": "{member} asked for {reward}. A grown-up will answer.",
+      "tag": "Asked",
+      "waitingLine": "You asked for this. A grown-up will answer.",
+      "notYetLine": "A grown-up said not yet. Your tickets are back.",
+      "heading": "Asking for a reward",
+      "wants": "{member} is asking for {reward}",
+      "cost": {
+        "one": "1 ticket. {member} has {balance}.",
+        "other": "{count} tickets. {member} has {balance}."
+      },
+      "yes": "Say yes",
+      "notYet": "Not yet",
+      "saidYes": "{member} can have {reward}.",
+      "saidNotYet": "{member} has the tickets back.",
+      "already": "Somebody already answered this.",
+      "gone": "Nobody is asking for that any more.",
+      "none": "Nobody is asking for anything right now.",
+      "waitingShort": "Waiting for a grown-up",
+      "settingLabel": "Ask a grown-up first",
+      "settingHint": "A reward waits until a grown-up says yes, and its tickets are kept aside meanwhile. Grown-ups who are signed in don't have to ask."
     }
   },
   "imports": {
@@ -1078,5 +1115,19 @@
       "copyStays": "A copy stays in Saved.",
       "kept": "Kept in Saved"
     }
+  },
+  "phoneNews": {
+    "rewardTitle": "{member} is asking for a reward",
+    "rewardBody": {
+      "zero": "{reward}. {member} has {balance} tickets.",
+      "one": "{reward}, 1 ticket. {member} has {balance}.",
+      "other": "{reward}, {count} tickets. {member} has {balance}."
+    },
+    "allDoneTitle": "All chores are done",
+    "allDoneBody": "Finished today: {names}.",
+    "note": "New note",
+    "noteFrom": "New note from {name}",
+    "drawing": "A drawing",
+    "timerWaiting": "Waiting for a tap"
   }
 }

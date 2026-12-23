@@ -11,15 +11,18 @@ import type { SystemStats } from '@/lib/system-stats-types';
 import ConfirmSheet from './ConfirmSheet';
 import FormOverlay from './FormOverlay';
 import PhoneFamilyManager from '@/components/family/PhoneFamilyManager';
-import { ChevronRight, ImagePlus, Lock, LogOut, QrCode, Users } from 'lucide-react';
+import { ChevronRight, ImagePlus, KeyRound, Lock, LogOut, QrCode, Users } from 'lucide-react';
 import CustomIconsOverlay from './CustomIconsOverlay';
 import SlideUpSheet from './SlideUpSheet';
+import AppSettingsRow from './AppSettingsRow';
+import SheetRow from './SheetRow';
 import PhoneSwitch from './PhoneSwitch';
 import PrimaryButton from './PrimaryButton';
 import GrownUpCodeSetSheet from './GrownUpCodeSetSheet';
 import SharePhoneSheet from './SharePhoneSheet';
 import { segmentStyle } from './remote-styles';
 import { showToast } from '../remote-toast';
+import { usePhoneSignIn } from '../phone-sign-in';
 import { fetchCustomIconBackupSummary, getIncludeCustomIcons, setIncludeCustomIcons } from '@/lib/custom-icon-backup';
 import { formatIconBytes } from '@/lib/custom-icons';
 import { lacksCustomIcons, summarizeBundle } from '@/lib/backup-summary';
@@ -87,45 +90,13 @@ function UsageBar({ used, total, label, color }: { used: number; total: number; 
   );
 }
 
-function PowerRow({
-  label,
-  description,
-  onClick,
-  iconBg,
-  iconColor,
-  icon,
-  testId,
-}: {
-  label: string;
-  description: string;
-  onClick: () => void;
-  iconBg: string;
-  iconColor: string;
-  icon: React.ReactNode;
-  testId?: string;
-}) {
-  return (
-    <button
-      onClick={onClick}
-      data-testid={testId}
-      className="flex items-center gap-3.5 py-3.5 w-full text-left transition-opacity active:opacity-70"
-    >
-      <div className={`w-9 h-9 rounded-[10px] flex items-center justify-center shrink-0 ${iconBg} ${iconColor}`}>
-        {icon}
-      </div>
-      <div className="flex-1 min-w-0">
-        <div className="text-[15px] font-medium text-hs-text-primary">{label}</div>
-        <div className="text-xs text-hs-text-faint mt-0.5">{description}</div>
-      </div>
-      <ChevronRight className="w-4 h-4 text-hs-text-faint shrink-0" strokeWidth={2} aria-hidden="true" />
-    </button>
-  );
-}
-
 export default function SettingsSheet({ open, onClose, onBackup, backupBusy, backupIconsLeftOut = false, backupPicturesLeftOut = false, backupPluginsLeftOut = [], onPowerAction }: SettingsSheetProps) {
   const t = useTranslate('remote');
   const tCore = useTranslate('core');
   const locale = useFormattingLocale();
+  // Signed in with the phone's own key, the hub refuses backups, the grown-up
+  // code and restarting, so a row to the password stands in for them.
+  const { inApp, byKey } = usePhoneSignIn();
   const [familyOpen, setFamilyOpen] = useState(false);
   const [iconsOpen, setIconsOpen] = useState(false);
   const { icons } = useCustomIcons();
@@ -230,7 +201,7 @@ export default function SettingsSheet({ open, onClose, onBackup, backupBusy, bac
   useEffect(() => {
     if (open && !loading) fetchStats();
     if (open) {
-      readCodeLock();
+      if (!byKey) readCodeLock();
       readPasswordSet();
       setLockState('idle');
       setShareOpen(false);
@@ -241,9 +212,11 @@ export default function SettingsSheet({ open, onClose, onBackup, backupBusy, bac
       setMissingIcons(0);
       setMissingPictures(0);
       setIncludeIcons(getIncludeCustomIcons());
-      void fetchCustomIconBackupSummary(editorFetch).then(setIconSummary);
       setPictureChoiceState(getPictureBackupChoice());
-      void fetchPictureBackupSummary(editorFetch).then(setPictureSummary);
+      if (!byKey) {
+        void fetchCustomIconBackupSummary(editorFetch).then(setIconSummary);
+        void fetchPictureBackupSummary(editorFetch).then(setPictureSummary);
+      }
       void refreshCustomIcons();
       setConfirmPower(null);
       setRestoreState('idle');
@@ -458,7 +431,7 @@ export default function SettingsSheet({ open, onClose, onBackup, backupBusy, bac
 
         <div className="px-5 pb-5">
           <h3 className="text-xs font-semibold text-hs-text-faint uppercase tracking-wider mb-2">{t('settingsSheet.data.heading')}</h3>
-          <PowerRow
+          <SheetRow
             label={tCore('family.title')}
             description={t('settingsSheet.family.description')}
             onClick={() => setFamilyOpen(true)}
@@ -466,7 +439,7 @@ export default function SettingsSheet({ open, onClose, onBackup, backupBusy, bac
             iconColor="text-hs-accent"
             icon={<Users size={18} />}
           />
-          <PowerRow
+          <SheetRow
             label={t('settingsSheet.share.rowLabel')}
             description={t('settingsSheet.share.rowDescription')}
             onClick={() => setShareOpen(true)}
@@ -476,7 +449,7 @@ export default function SettingsSheet({ open, onClose, onBackup, backupBusy, bac
             testId="remote-share-phone"
           />
           {codeSet !== null && (
-            <PowerRow
+            <SheetRow
               label={tCore('grownUp.title')}
               description={t(codeSet ? 'settingsSheet.grownUpCode.on' : 'settingsSheet.grownUpCode.off')}
               onClick={() => setCodeSheetOpen(true)}
@@ -485,7 +458,7 @@ export default function SettingsSheet({ open, onClose, onBackup, backupBusy, bac
               icon={<Lock size={18} />}
             />
           )}
-          <PowerRow
+          <SheetRow
             label={tCore('customIcons.yourIcons')}
             description={tCore('customIcons.settingsRow.description', { count: icons.length })}
             onClick={() => setIconsOpen(true)}
@@ -493,6 +466,7 @@ export default function SettingsSheet({ open, onClose, onBackup, backupBusy, bac
             iconColor="text-hs-warning-ink"
             icon={<ImagePlus size={18} />}
           />
+          {!byKey && <>
           {/* Above the Backup row it changes: read top to bottom, the row
               downloaded before anyone reached a switch placed under it. The
               whole row toggles, not just the knob. */}
@@ -621,8 +595,22 @@ export default function SettingsSheet({ open, onClose, onBackup, backupBusy, bac
               {tCore('pluginBackup.phoneRestoreAwaiting', { count: awaitingPlugins })}
             </p>
           )}
+          </>}
         </div>
 
+        {byKey ? (
+          <div className="px-5 pb-6">
+            <SheetRow
+              label={t('settingsSheet.withPassword.label')}
+              description={t('settingsSheet.withPassword.description')}
+              href="/login?from=%2Fremote&needs=password"
+              iconBg="bg-hs-warning/[0.12]"
+              iconColor="text-hs-warning-ink"
+              icon={<KeyRound size={18} />}
+              testId="remote-with-password"
+            />
+          </div>
+        ) : (
         <div className="px-5 pb-6">
           <h3 className="text-xs font-semibold text-hs-text-faint uppercase tracking-wider mb-1">{t('settingsSheet.power.heading')}</h3>
 
@@ -643,7 +631,7 @@ export default function SettingsSheet({ open, onClose, onBackup, backupBusy, bac
           )}
 
           <div className="divide-y divide-hs-border">
-            <PowerRow
+            <SheetRow
               label={t('settingsSheet.power.restartService.label')}
               description={stats?.capabilities?.install === 'docker'
                 ? t('settingsSheet.power.restartService.dockerDescription')
@@ -659,7 +647,7 @@ export default function SettingsSheet({ open, onClose, onBackup, backupBusy, bac
             />
 
             {(stats?.capabilities?.restartDevice ?? true) && (
-            <PowerRow
+            <SheetRow
               label={t('settingsSheet.power.reboot.label')}
               description={t('settingsSheet.power.reboot.description')}
               onClick={() => setConfirmPower('reboot')}
@@ -674,13 +662,15 @@ export default function SettingsSheet({ open, onClose, onBackup, backupBusy, bac
             )}
           </div>
         </div>
+        )}
 
         {/* Below Power, so it is never beside a restart. With no password
-            there is no sign-in to end. */}
-        {passwordSet && (
+            there is no sign-in to end. In the app, signing out and which Home
+            Screens this is are the app's own settings. */}
+        {(inApp || passwordSet) && (
           <div className="px-5 pb-6">
             <h3 className="text-xs font-semibold text-hs-text-faint uppercase tracking-wider mb-1">{t('settingsSheet.thisPhone.heading')}</h3>
-            <PowerRow
+            {inApp ? <AppSettingsRow /> : <SheetRow
               label={t('settingsSheet.thisPhone.signOut.label')}
               description={t('settingsSheet.thisPhone.signOut.description')}
               onClick={() => setSignOutState('asking')}
@@ -688,7 +678,7 @@ export default function SettingsSheet({ open, onClose, onBackup, backupBusy, bac
               iconColor="text-hs-text-muted"
               icon={<LogOut size={18} />}
               testId="remote-sign-out"
-            />
+            />}
           </div>
         )}
       </SlideUpSheet>

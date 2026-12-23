@@ -832,7 +832,15 @@
         "confirmBody": "Necesitarás la contraseña de Home Screens para volver a entrar. Los demás móviles y el monitor no cambian.",
         "confirmButton": "Cerrar sesión",
         "failed": "No se pudo cerrar la sesión. Inténtalo de nuevo."
+      },
+      "app": {
+        "label": "Ajustes de este móvil",
+        "description": "Qué Home Screens, la vista infantil y cerrar sesión."
       }
+    },
+    "withPassword": {
+      "label": "Más ajustes",
+      "description": "Las copias, el reinicio y el código de los mayores necesitan la contraseña."
     }
   },
   "photosTab": {
@@ -1078,7 +1086,11 @@
   },
   "choresKidView": {
     "notConfigured": "Aún no hay tareas. Pídele a una persona mayor que añada una tabla de tareas al monitor.",
-    "cannotSave": "Ahora mismo no se puede guardar nada, así que las marcas no se quedan. Pídele a una persona mayor que lo mire."
+    "cannotSave": "Ahora mismo no se puede guardar nada, así que las marcas no se quedan. Pídele a una persona mayor que lo mire.",
+    "nobody": {
+      "title": "Este móvil aún no está preparado para nadie",
+      "body": "Pídele a una persona mayor que elija de quién son las tareas que muestra."
+    }
   },
   "timers": {
     "title": "Temporizadores",

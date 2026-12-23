@@ -172,6 +172,12 @@
       "notFound": "Tej kopii zapasowej już nie ma.",
       "unreachable": "Nie udało się połączyć z Home Screens Plus. Spróbuj ponownie za chwilę.",
       "notLinked": "Home Screens nie ma powiązania z twoim kontem. Najpierw powiąż ponownie."
+    },
+    "phone": {
+      "kidView": "Ten telefon jest w widoku dla dzieci. Dorosły może to zmienić hasłem."
+    },
+    "auth": {
+      "passwordSignInNeeded": "Aby to zrobić, zaloguj się hasłem."
     }
   },
   "today": "Dzisiaj",
@@ -300,7 +306,8 @@
       "fallback": "Jeśli tego polecenia nie ma, to samo da skasowanie pliku {file} w folderze Home Screens.",
       "after": "Home Screens otworzy się wtedy bez hasła, a nowe ustawisz w sekcji {place}.",
       "dockerBody": "Osoba, która konfigurowała Home Screens, może wyczyścić hasło. Na komputerze, na którym działa Docker, w folderze z plikiem compose trzeba uruchomić:"
-    }
+    },
+    "needsPassword": "Ta część wymaga hasła Home Screens"
   },
   "dockerUpdate": {
     "line": "Ta kopia Home Screens działa w Dockerze, więc aktualizuje się ją na komputerze, na którym działa Docker: pobierz nowy obraz i uruchom kontener ponownie. Twoje ustawienia zostają.",
@@ -740,6 +747,40 @@
     "redeem": {
       "removed": "Tej osoby nie ma już w rodzinie.",
       "notOffered": "Tej nagrody nie ma już w ofercie."
+    },
+    "ask": {
+      "confirmTitle": "Poprosić o: {reward}?",
+      "confirmBody": {
+        "zero": "Odpowie ktoś dorosły.",
+        "one": "1 żeton ({member}) czeka na boku, aż odpowie ktoś dorosły.",
+        "few": "Żetony ({member}): {count}. Czekają na boku, aż odpowie ktoś dorosły.",
+        "many": "Żetony ({member}): {count}. Czekają na boku, aż odpowie ktoś dorosły.",
+        "other": "Żetony ({member}): {count}. Czekają na boku, aż odpowie ktoś dorosły."
+      },
+      "confirmYes": "Poproś",
+      "askedTitle": "Prośba wysłana!",
+      "askedBody": "{member} prosi o: {reward}. Odpowie ktoś dorosły.",
+      "tag": "Czeka",
+      "waitingLine": "To Twoja prośba. Odpowie ktoś dorosły.",
+      "notYetLine": "Ktoś dorosły mówi: jeszcze nie. Żetony wróciły do Ciebie.",
+      "heading": "Prośba o nagrodę",
+      "wants": "{member} prosi o: {reward}",
+      "cost": {
+        "one": "1 żeton. {member} ma {balance}.",
+        "few": "Żetony: {count}. {member} ma {balance}.",
+        "many": "Żetony: {count}. {member} ma {balance}.",
+        "other": "Żetony: {count}. {member} ma {balance}."
+      },
+      "yes": "Zgoda",
+      "notYet": "Jeszcze nie",
+      "saidYes": "{member} dostaje: {reward}.",
+      "saidNotYet": "{member} ma żetony z powrotem.",
+      "already": "Ktoś już na to odpowiedział.",
+      "gone": "Nikt już o to nie prosi.",
+      "none": "Teraz nikt o nic nie prosi.",
+      "waitingShort": "Czeka na kogoś dorosłego",
+      "settingLabel": "Najpierw zapytaj kogoś dorosłego",
+      "settingHint": "Nagroda czeka, aż ktoś dorosły się zgodzi, a żetony leżą wtedy na boku. Zalogowani dorośli nie muszą pytać."
     }
   },
   "imports": {
@@ -1160,5 +1201,21 @@
       "copyStays": "Kopia zostaje w Zapisanych.",
       "kept": "Zachowano w Zapisanych"
     }
+  },
+  "phoneNews": {
+    "rewardTitle": "{member} prosi o nagrodę",
+    "rewardBody": {
+      "zero": "{reward}. Żetony ({member}): {balance}.",
+      "one": "{reward}. Koszt: 1 żeton. {member} ma {balance}.",
+      "few": "{reward}. Koszt w żetonach: {count}. {member} ma {balance}.",
+      "many": "{reward}. Koszt w żetonach: {count}. {member} ma {balance}.",
+      "other": "{reward}. Koszt w żetonach: {count}. {member} ma {balance}."
+    },
+    "allDoneTitle": "Wszystkie obowiązki zrobione",
+    "allDoneBody": "Gotowe na dziś: {names}.",
+    "note": "Nowa notatka",
+    "noteFrom": "Nowa notatka od: {name}",
+    "drawing": "Rysunek",
+    "timerWaiting": "Czeka na dotknięcie"
   }
 }

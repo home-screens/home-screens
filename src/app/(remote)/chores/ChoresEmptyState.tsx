@@ -2,13 +2,15 @@
 
 import { ListChecks } from 'lucide-react';
 import { useTranslate } from '@/i18n';
+import AppSettingsRow from '../remote/components/AppSettingsRow';
 
 /**
  * What /chores shows when no display has a chore chart yet. A kid opens this
  * page from a fridge QR code or a home-screen icon, so it speaks to the kid
- * and offers no way into the grown-ups' pages.
+ * and offers no way into the grown-ups' pages. Inside the app it leads to the
+ * app's own settings, or a phone in kid view could not be switched back.
  */
-export default function ChoresEmptyState() {
+export default function ChoresEmptyState({ inApp }: { inApp: boolean }) {
   const t = useTranslate('remote');
   return (
     <div
@@ -17,6 +19,7 @@ export default function ChoresEmptyState() {
     >
       <ListChecks size={44} className="mb-4 text-hs-border-strong" aria-hidden="true" />
       <p className="max-w-xs text-base text-hs-text-body">{t('choresKidView.notConfigured')}</p>
+      {inApp && <div className="mt-8 w-full max-w-xs"><AppSettingsRow forKids /></div>}
     </div>
   );
 }

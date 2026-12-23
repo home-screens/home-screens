@@ -6,21 +6,22 @@ import { NextRequest } from 'next/server';
 vi.mock('@/lib/auth', () => ({
   hasEditorSession: vi.fn().mockResolvedValue(true),
   verifyPassword: vi.fn(),
-  readAuthState: vi.fn(),
-  createSessionCookie: vi.fn(),
+  passwordSignInCookie: vi.fn(),
+  refuseLimitedSession: vi.fn(),
+  sessionIn: vi.fn(),
+  phoneBehind: vi.fn().mockResolvedValue(null),
   buildSessionCookie: vi.fn(),
   buildClearCookie: vi.fn(),
   isAuthEnabled: vi.fn(),
   requireSession: vi.fn(),
+  requirePasswordSession: vi.fn(),
   requireDisplayAuth: vi.fn(),
   setPassword: vi.fn(),
   clearPassword: vi.fn(),
-  verifySession: vi.fn(),
   clearAuthCache: vi.fn(),
   getDisplayToken: vi.fn().mockResolvedValue(null),
   regenerateDisplayToken: vi.fn(),
   revokeAllSessions: vi.fn(),
-  getSessionMaxAge: vi.fn().mockReturnValue(30 * 24 * 60 * 60),
   getIpAllowlistConfig: vi.fn().mockResolvedValue({ allowlist: [], bypassAuth: false, restrictAccess: false }),
   setIpAllowlistConfig: vi.fn(),
 }));
@@ -41,15 +42,14 @@ vi.mock('@/lib/api-utils', async (importOriginal) => {
 
 import {
   verifyPassword,
-  readAuthState,
-  createSessionCookie,
+  passwordSignInCookie,
+  sessionIn,
   buildSessionCookie,
   buildClearCookie,
   isAuthEnabled,
   requireSession,
   setPassword,
   clearPassword,
-  verifySession,
   clearAuthCache,
   getDisplayToken,
   regenerateDisplayToken,
@@ -118,13 +118,7 @@ afterAll(() => {
 describe('POST /api/auth/login', () => {
   it('returns session cookie on valid password', async () => {
     vi.mocked(verifyPassword).mockResolvedValue(true);
-    vi.mocked(readAuthState).mockResolvedValue({
-      passwordHash: 'hash',
-      salt: 'salt',
-      cookieSecret: 'secret123',
-    });
-    vi.mocked(createSessionCookie).mockReturnValue('signed.token');
-    vi.mocked(buildSessionCookie).mockReturnValue(
+    vi.mocked(passwordSignInCookie).mockResolvedValue(
       'hs-session=signed.token; HttpOnly; SameSite=Lax; Path=/; Max-Age=2592000',
     );
 
@@ -137,7 +131,7 @@ describe('POST /api/auth/login', () => {
     expect(json.ok).toBe(true);
     expect(res.headers.get('Set-Cookie')).toContain('hs-session=signed.token');
     expect(verifyPassword).toHaveBeenCalledWith('correctpassword');
-    expect(createSessionCookie).toHaveBeenCalledWith('secret123', false, undefined);
+    expect(passwordSignInCookie).toHaveBeenCalledWith(expect.anything(), false);
   });
 
   it('returns 401 for invalid password', async () => {
@@ -181,23 +175,6 @@ describe('POST /api/auth/login', () => {
 
     expect(res.status).toBe(400);
     expect(json.error).toBe('Password is required');
-  });
-
-  it('returns 500 when auth state has no cookie secret', async () => {
-    vi.mocked(verifyPassword).mockResolvedValue(true);
-    vi.mocked(readAuthState).mockResolvedValue({
-      passwordHash: 'hash',
-      salt: 'salt',
-      cookieSecret: null,
-    });
-
-    const res = await loginRoute.POST(
-      makePostRequest('/api/auth/login', { password: 'correctpassword' }),
-    );
-    const json = await res.json();
-
-    expect(res.status).toBe(500);
-    expect(json.error).toBe('Auth state invalid');
   });
 
   it('rate-limits after the allowed number of failed attempts from one IP', async () => {
@@ -269,13 +246,7 @@ describe('POST /api/auth/login', () => {
 
     // Different IP should still be allowed
     vi.mocked(verifyPassword).mockResolvedValue(true);
-    vi.mocked(readAuthState).mockResolvedValue({
-      passwordHash: 'hash',
-      salt: 'salt',
-      cookieSecret: 'secret',
-    });
-    vi.mocked(createSessionCookie).mockReturnValue('token');
-    vi.mocked(buildSessionCookie).mockReturnValue('hs-session=token');
+    vi.mocked(passwordSignInCookie).mockResolvedValue('hs-session=token');
 
     const res = await loginRoute.POST(
       makePostRequest('/api/auth/login', { password: 'correct' }, {
@@ -320,13 +291,7 @@ describe('POST /api/auth/login', () => {
 
     // Successful login
     vi.mocked(verifyPassword).mockResolvedValue(true);
-    vi.mocked(readAuthState).mockResolvedValue({
-      passwordHash: 'hash',
-      salt: 'salt',
-      cookieSecret: 'secret',
-    });
-    vi.mocked(createSessionCookie).mockReturnValue('token');
-    vi.mocked(buildSessionCookie).mockReturnValue('hs-session=token');
+    vi.mocked(passwordSignInCookie).mockResolvedValue('hs-session=token');
 
     const successRes = await loginRoute.POST(
       makePostRequest('/api/auth/login', { password: 'correct' }, {
@@ -720,149 +685,21 @@ describe('GET /api/auth/status', () => {
     expect(json.authenticated).toBe(false);
   });
 
-  it('returns authenticated: true with valid session cookie', async () => {
+  it.each([
+    ['password', true, false],
+    // Good for its own pages, so the sign-in page has to be told which it is.
+    ['phone', true, true],
+    ['kid', false, false],
+    ['setup', false, false],
+    [null, false, false],
+  ] as const)('answers for a sign-in of the kind %s', async (kind, authenticated, byPhoneKey) => {
     vi.mocked(isAuthEnabled).mockResolvedValue(true);
-    vi.mocked(readAuthState).mockResolvedValue({
-      passwordHash: 'hash',
-      salt: 'salt',
-      cookieSecret: 'secret',
-    });
-    vi.mocked(verifySession).mockReturnValue({
-      iat: Math.floor(Date.now() / 1000),
-      exp: Math.floor(Date.now() / 1000) + 3600,
-    });
+    vi.mocked(sessionIn).mockResolvedValue(kind && ({ kind } as never));
 
-    const res = await statusRoute.GET(
-      makeGetRequest('/api/auth/status', {
-        cookie: 'hs-session=valid.token',
-      }),
-    );
-    const json = await res.json();
+    const res = await statusRoute.GET(makeGetRequest('/api/auth/status', { cookie: 'hs-session=some.token' }));
 
-    expect(res.status).toBe(200);
-    expect(json.authEnabled).toBe(true);
-    expect(json.authenticated).toBe(true);
-    expect(verifySession).toHaveBeenCalledWith('valid.token', 'secret', undefined);
-  });
-
-  it('returns authenticated: false with invalid session cookie', async () => {
-    vi.mocked(isAuthEnabled).mockResolvedValue(true);
-    vi.mocked(readAuthState).mockResolvedValue({
-      passwordHash: 'hash',
-      salt: 'salt',
-      cookieSecret: 'secret',
-    });
-    vi.mocked(verifySession).mockReturnValue(null);
-
-    const res = await statusRoute.GET(
-      makeGetRequest('/api/auth/status', {
-        cookie: 'hs-session=invalid.token',
-      }),
-    );
-    const json = await res.json();
-
-    expect(res.status).toBe(200);
-    expect(json.authEnabled).toBe(true);
-    expect(json.authenticated).toBe(false);
-  });
-
-  it('returns authenticated: false when no cookie is present', async () => {
-    vi.mocked(isAuthEnabled).mockResolvedValue(true);
-    vi.mocked(readAuthState).mockResolvedValue({
-      passwordHash: 'hash',
-      salt: 'salt',
-      cookieSecret: 'secret',
-    });
-
-    const res = await statusRoute.GET(makeGetRequest('/api/auth/status'));
-    const json = await res.json();
-
-    expect(res.status).toBe(200);
-    expect(json.authEnabled).toBe(true);
-    expect(json.authenticated).toBe(false);
-    // verifySession should not be called when there is no token
-    expect(verifySession).not.toHaveBeenCalled();
-  });
-
-  it('returns authenticated: false when cookie secret is missing', async () => {
-    vi.mocked(isAuthEnabled).mockResolvedValue(true);
-    vi.mocked(readAuthState).mockResolvedValue({
-      passwordHash: 'hash',
-      salt: 'salt',
-      cookieSecret: null,
-    });
-
-    const res = await statusRoute.GET(
-      makeGetRequest('/api/auth/status', {
-        cookie: 'hs-session=some.token',
-      }),
-    );
-    const json = await res.json();
-
-    expect(res.status).toBe(200);
-    expect(json.authEnabled).toBe(true);
-    expect(json.authenticated).toBe(false);
-    expect(verifySession).not.toHaveBeenCalled();
-  });
-
-  it('handles malformed cookie header (no hs-session)', async () => {
-    vi.mocked(isAuthEnabled).mockResolvedValue(true);
-    vi.mocked(readAuthState).mockResolvedValue({
-      passwordHash: 'hash',
-      salt: 'salt',
-      cookieSecret: 'secret',
-    });
-
-    const res = await statusRoute.GET(
-      makeGetRequest('/api/auth/status', {
-        cookie: 'other-cookie=abc; foo=bar',
-      }),
-    );
-    const json = await res.json();
-
-    expect(res.status).toBe(200);
-    expect(json.authenticated).toBe(false);
-    expect(verifySession).not.toHaveBeenCalled();
-  });
-
-  it('handles empty cookie header', async () => {
-    vi.mocked(isAuthEnabled).mockResolvedValue(true);
-    vi.mocked(readAuthState).mockResolvedValue({
-      passwordHash: 'hash',
-      salt: 'salt',
-      cookieSecret: 'secret',
-    });
-
-    const res = await statusRoute.GET(
-      makeGetRequest('/api/auth/status', { cookie: '' }),
-    );
-    const json = await res.json();
-
-    expect(res.status).toBe(200);
-    expect(json.authenticated).toBe(false);
-  });
-
-  it('extracts hs-session from multi-cookie header', async () => {
-    vi.mocked(isAuthEnabled).mockResolvedValue(true);
-    vi.mocked(readAuthState).mockResolvedValue({
-      passwordHash: 'hash',
-      salt: 'salt',
-      cookieSecret: 'secret',
-    });
-    vi.mocked(verifySession).mockReturnValue({
-      iat: Math.floor(Date.now() / 1000),
-      exp: Math.floor(Date.now() / 1000) + 3600,
-    });
-
-    const res = await statusRoute.GET(
-      makeGetRequest('/api/auth/status', {
-        cookie: 'other=xyz; hs-session=good.token; another=123',
-      }),
-    );
-    const json = await res.json();
-
-    expect(json.authenticated).toBe(true);
-    expect(verifySession).toHaveBeenCalledWith('good.token', 'secret', undefined);
+    expect(sessionIn).toHaveBeenCalledWith('hs-session=some.token');
+    expect(await res.json()).toMatchObject({ authEnabled: true, authenticated, byPhoneKey });
   });
 });
 

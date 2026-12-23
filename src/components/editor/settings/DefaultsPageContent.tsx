@@ -16,6 +16,7 @@ import CalendarSection from '@/components/editor/settings/CalendarSection';
 import FamilyManager from '@/components/family/FamilyManager';
 import ChoreSettingsSection from './ChoreSettingsSection';
 import GrownUpCodeSection from './GrownUpCodeSection';
+import RewardAskSection from './RewardAskSection';
 import MealsSection from '@/components/editor/settings/MealsSection';
 import PhoneSection from '@/components/editor/settings/PhoneSection';
 import AutomationSection from '@/components/editor/settings/AutomationSection';
@@ -187,6 +188,7 @@ export default function DefaultsPageContent({
       <>
         <FamilyManager />
         <ChoreSettingsSection />
+        <RewardAskSection />
         <GrownUpCodeSection />
       </>
     ),

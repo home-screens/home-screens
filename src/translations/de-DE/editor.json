@@ -2775,6 +2775,22 @@
         "disableAuth": "Passwort ausschalten",
         "logOut": "Abmelden"
       },
+      "phones": {
+        "heading": "Handys",
+        "hint": "Handys, die mit der Home Screens-App angemeldet sind. Entferne die, die du nicht mehr nutzt oder nicht kennst.",
+        "lastUsed": "zuletzt benutzt {time}",
+        "removeConsequence": "Dieses Handy wird sofort abgemeldet. Um es wieder zu benutzen, melde dich mit dem Passwort an.",
+        "removeFailed": "Das Handy konnte nicht abgemeldet werden. Versuch es noch einmal.",
+        "view": {
+          "label": "Wofür {name} da ist",
+          "grownUp": "Für Erwachsene",
+          "everybody": "Kinderansicht: Aufgaben von allen",
+          "one": "Kinderansicht: {name}",
+          "nobody": "Kinderansicht: noch niemand",
+          "hint": "Die Kinderansicht zeigt nur Aufgaben und Belohnungen. Zum Zurückstellen am Handy ist das Passwort nötig.",
+          "failed": "Das Handy konnte nicht geändert werden. Versuch es noch einmal."
+        }
+      },
       "revokeSessions": {
         "button": "Alle abmelden",
         "warning": "Alle Angemeldeten werden abgemeldet, auch du auf diesem Gerät.",
@@ -3788,6 +3804,10 @@
           "one": "Die Displays, die Aufgabenseite und nicht angemeldete Handys nehmen den Erwachsenen-Code noch {count} Minute lang nicht an.",
           "other": "Die Displays, die Aufgabenseite und nicht angemeldete Handys nehmen den Erwachsenen-Code noch {count} Minuten lang nicht an."
         }
+      },
+      "askFirst": {
+        "heading": "Belohnungen",
+        "label": "Erst einen Erwachsenen fragen"
       }
     },
     "touchAlignment": {

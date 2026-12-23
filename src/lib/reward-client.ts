@@ -1,7 +1,8 @@
 import { sendJsonWrite, type HubFetch } from './hub-request';
 import { RevisionSession } from './revision-session';
 import type { RewardDefinition } from './reward-data';
-import type { SavingsGoals } from './reward-rules';
+import type { RedeemNumbers, SavingsGoals } from './reward-rules';
+import type { RewardAnswer } from './reward-requests';
 
 /**
  * The phone's writes to the rewards: the list a grown-up edits, tickets given
@@ -62,4 +63,32 @@ export async function setSavingsGoal(fetcher: HubFetch, memberId: string, reward
   const json = await sendJsonWrite(fetcher, { url: '/api/rewards/goal', method: 'POST', body: { memberId, rewardId } }, fallback);
   const goals = (json as { goals?: unknown } | null)?.goals;
   return goals && typeof goals === 'object' ? goals as SavingsGoals : {};
+}
+
+/**
+ * Answer somebody who asked for a reward. Being second is not a failure: when
+ * another grown-up said the other thing first (`already`), or the request is
+ * over (`gone`), the hub's numbers come back all the same. Rejects when the
+ * hub refuses or cannot be reached.
+ */
+export async function answerRewardRequest(
+  fetcher: HubFetch,
+  id: string,
+  answer: RewardAnswer,
+): Promise<{ outcome: 'answered' | 'already' | 'gone'; numbers: RedeemNumbers }> {
+  const res = await fetcher(`/api/rewards/requests/${encodeURIComponent(id)}`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ answer }),
+  });
+  const body = await res.json().catch(() => null) as (RedeemNumbers & { code?: unknown }) | null;
+  const outcome = res.ok ? 'answered' : body?.code === 'rewards.alreadyAnswered' ? 'already' : body?.code === 'rewards.requestGone' ? 'gone' : null;
+  if (!outcome || !body?.balances) throw new Error(`Could not answer (HTTP ${res.status})`);
+  return { outcome, numbers: { balances: body.balances, redemptions: body.redemptions, goals: body.goals, requests: body.requests } };
+}
+
+/** Switch "Ask a grown-up first" on or off. Resolves with how it stands. */
+export async function saveAskFirst(fetcher: HubFetch, on: boolean, fallback: string): Promise<boolean> {
+  const json = await sendJsonWrite(fetcher, { url: '/api/rewards/ask-first', method: 'PUT', body: { on } }, fallback);
+  return (json as { askFirst?: unknown } | null)?.askFirst === true;
 }

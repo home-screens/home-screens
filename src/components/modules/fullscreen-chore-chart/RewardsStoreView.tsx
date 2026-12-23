@@ -22,6 +22,7 @@ import { useAutoClose } from '../shared/useAutoClose';
 import { WallButton } from '../shared/WallButton';
 import { BROWSE_HOLD_ATTR } from '@/components/display/useTapRotationHold';
 import { fitStore, feedMetrics, hiddenBelow } from './rewards/storeLayout';
+import { waitingRequestFor, type RewardRequest } from '@/lib/reward-requests';
 import { isRewardOfferedTo, resolveSavingsGoal, sortRedemptionsNewestFirst } from '@/lib/reward-rules';
 
 const NO_BACK = () => {};
@@ -32,6 +33,9 @@ interface RewardsStoreViewProps {
   balances: Record<string, number>;
   /** Each person's reward to save toward, by member id. */
   goals?: Record<string, string>;
+  /** The household's "Ask a grown-up first", and what is waiting for an answer. */
+  askFirst?: boolean;
+  requests?: readonly RewardRequest[];
   /** Every redemption the hub still holds; the feed sorts and trims it. */
   redemptions: RewardRedemption[];
   /** min(w, h) / 1080: chrome and tap targets scale with this alone. */
@@ -58,6 +62,8 @@ export function RewardsStoreView({
   rewards,
   balances,
   goals,
+  askFirst = false,
+  requests,
   redemptions,
   k,
   typoMul,
@@ -110,6 +116,7 @@ export function RewardsStoreView({
 
   const redeem = useRedeemReward({
     enabled: allowTouch,
+    askFirst,
     // "You got it!" names who it was for, so the pick can go at once.
     onRedeemed: (result) => {
       onRedeemed(result);
@@ -271,6 +278,7 @@ export function RewardsStoreView({
               metrics={fit.metrics}
               onAccent={onAccent}
               undecided={!selectedMember}
+              waiting={selectedMemberId !== null && waitingRequestFor(requests, selectedMemberId, reward.id) !== undefined}
             />
           ))}
         </div>
@@ -427,6 +435,7 @@ export function RewardsStoreView({
           error={redeem.error}
           busy={redeem.busy}
           asksGrownUp={redeem.asksGrownUp}
+          asks={redeem.asks}
           onConfirm={redeem.confirm}
           sheet={redeem.sheet}
           k={k}
@@ -438,8 +447,11 @@ export function RewardsStoreView({
 
       {redeemed && (
         <RedeemedBanner
-          title={t('fullscreen-chore-chart.rewardsStore.redeemedTitle')}
-          body={t('fullscreen-chore-chart.rewardsStore.redeemedBody', { member: redeemed.memberName, reward: redeemed.rewardName, count: redeemed.cost })}
+          asked={redeemed.asked}
+          title={redeemed.asked ? tCore('rewards.ask.askedTitle') : t('fullscreen-chore-chart.rewardsStore.redeemedTitle')}
+          body={redeemed.asked
+            ? tCore('rewards.ask.askedBody', { member: redeemed.memberName, reward: redeemed.rewardName })
+            : t('fullscreen-chore-chart.rewardsStore.redeemedBody', { member: redeemed.memberName, reward: redeemed.rewardName, count: redeemed.cost })}
           k={k}
           t={tt}
           d={d}

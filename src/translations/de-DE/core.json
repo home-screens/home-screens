@@ -172,6 +172,12 @@
       "notFound": "Dieses Backup ist nicht mehr gespeichert.",
       "unreachable": "Home Screens Plus war nicht erreichbar. Versuch es gleich noch einmal.",
       "notLinked": "Home Screens ist nicht mit deinem Konto verknüpft. Verknüpfe es zuerst wieder."
+    },
+    "phone": {
+      "kidView": "Dieses Handy ist in der Kinderansicht. Ein Erwachsener kann es mit dem Passwort zurückstellen."
+    },
+    "auth": {
+      "passwordSignInNeeded": "Melde dich dafür mit dem Passwort an."
     }
   },
   "today": "Heute",
@@ -298,7 +304,8 @@
       "fallback": "Falls es diesen Befehl nicht gibt: Die Datei {file} im Home-Screens-Ordner zu löschen bewirkt dasselbe.",
       "after": "Home Screens öffnet sich danach ohne Passwort, und du kannst unter {place} ein neues festlegen.",
       "dockerBody": "Wer Home Screens eingerichtet hat, kann das Passwort löschen. Führe das auf dem Computer, auf dem Docker läuft, im Ordner mit deiner Compose-Datei aus:"
-    }
+    },
+    "needsPassword": "Dafür brauchst du das Home-Screens-Passwort"
   },
   "dockerUpdate": {
     "line": "Home Screens läuft hier in Docker und wird deshalb auf dem Computer aktualisiert, auf dem Docker läuft: Hole das neue Image und starte den Container wieder. Deine Einstellungen bleiben erhalten.",
@@ -708,6 +715,36 @@
     "redeem": {
       "removed": "Diese Person ist nicht mehr in der Familie.",
       "notOffered": "Diese Belohnung gibt es nicht mehr."
+    },
+    "ask": {
+      "confirmTitle": "Nach {reward} fragen?",
+      "confirmBody": {
+        "zero": "Ein Erwachsener antwortet.",
+        "one": "1 Ticket von {member} wird zurückgelegt, bis ein Erwachsener antwortet.",
+        "other": "{count} Tickets von {member} werden zurückgelegt, bis ein Erwachsener antwortet."
+      },
+      "confirmYes": "Fragen",
+      "askedTitle": "Gefragt!",
+      "askedBody": "{member} hat nach {reward} gefragt. Ein Erwachsener antwortet.",
+      "tag": "Gefragt",
+      "waitingLine": "Du hast danach gefragt. Ein Erwachsener antwortet.",
+      "notYetLine": "Ein Erwachsener sagt: noch nicht. Deine Tickets sind wieder da.",
+      "heading": "Fragt nach einer Belohnung",
+      "wants": "{member} fragt nach {reward}",
+      "cost": {
+        "one": "1 Ticket. {member} hat {balance}.",
+        "other": "{count} Tickets. {member} hat {balance}."
+      },
+      "yes": "Ja sagen",
+      "notYet": "Noch nicht",
+      "saidYes": "{member} darf {reward} haben.",
+      "saidNotYet": "{member} hat die Tickets zurück.",
+      "already": "Darauf hat schon jemand geantwortet.",
+      "gone": "Danach fragt niemand mehr.",
+      "none": "Gerade fragt niemand nach etwas.",
+      "waitingShort": "Wartet auf einen Erwachsenen",
+      "settingLabel": "Erst einen Erwachsenen fragen",
+      "settingHint": "Eine Belohnung wartet, bis ein Erwachsener Ja sagt. Die Tickets werden so lange zurückgelegt. Angemeldete Erwachsene müssen nicht fragen."
     }
   },
   "imports": {
@@ -1078,5 +1115,19 @@
       "copyStays": "Eine Kopie bleibt in Aufbewahrt.",
       "kept": "In Aufbewahrt gelegt"
     }
+  },
+  "phoneNews": {
+    "rewardTitle": "{member} fragt nach einer Belohnung",
+    "rewardBody": {
+      "zero": "{reward}. Tickets von {member}: {balance}.",
+      "one": "{reward}, 1 Ticket. {member} hat {balance}.",
+      "other": "{reward}, {count} Tickets. {member} hat {balance}."
+    },
+    "allDoneTitle": "Alle Aufgaben sind geschafft",
+    "allDoneBody": "Heute fertig: {names}.",
+    "note": "Neue Notiz",
+    "noteFrom": "Neue Notiz von {name}",
+    "drawing": "Eine Zeichnung",
+    "timerWaiting": "Wartet auf einen Tipp"
   }
 }

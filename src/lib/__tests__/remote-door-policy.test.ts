@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import {
   REMOTE_OPEN_ROUTES,
+  REMOTE_PHONE_ROUTES,
   decideAtDoor,
   headersForHub,
   headersForVisitor,
@@ -14,7 +15,8 @@ const stranger = (over: Partial<DoorRequest>): DoorRequest => ({
   rawUrl: '/',
   accept: 'text/html',
   password: 'ok',
-  signedIn: false,
+  signedIn: null,
+  phoneKey: 'none',
   ...over,
 });
 
@@ -35,8 +37,69 @@ describe('what the remote door leaves open', () => {
       'GET|HEAD /api/auth/status',
       'GET|HEAD /api/i18n/',
       'GET|HEAD /api/plugins/auth/callback',
+      'GET|HEAD /api/phone/hello',
     ]);
     for (const route of REMOTE_OPEN_ROUTES) expect(route.reason.length).toBeGreaterThan(10);
+  });
+});
+
+describe('what a phone\'s key opens from outside', () => {
+  const phone = (method: string, rawUrl: string, phoneKey: DoorRequest['phoneKey'] = 'good') => decideAtDoor(stranger({ method, rawUrl, phoneKey, accept: '*/*' }));
+  const small = { action: 'pass', maxBodyBytes: 8 * 1024 };
+
+  it('is exactly the phone app\'s own routes, each with a limit on what it may send', () => {
+    // Adding a line here is a decision about what a stolen phone key is worth.
+    expect(REMOTE_PHONE_ROUTES.map((route) => `${route.method} ${route.path} ${route.maxBodyBytes}`)).toEqual([
+      'POST /api/phone/session 8192',
+      'GET /api/phone/today 8192',
+      'POST /api/phone/requests/:id 8192',
+      'POST /api/phone/shopping 8192',
+      'POST /api/phone/shopping/:itemId 8192',
+      'POST /api/phone/timer 8192',
+      'GET /api/phone/walls 8192',
+      'POST /api/phone/photos 11534336',
+      'GET /api/phone/me 8192',
+      'PUT /api/phone/me 8192',
+      'DELETE /api/phone/me 8192',
+      'PUT /api/phone/push 8192',
+      'PUT /api/phone/view 8192',
+    ]);
+  });
+
+  it('lets a good key through to them, by their exact path and method', () => {
+    for (const route of REMOTE_PHONE_ROUTES) {
+      expect(phone(route.method, route.path.replace(/:\w+/, 'abc-123')), route.path).toEqual({ action: 'pass', maxBodyBytes: route.maxBodyBytes });
+    }
+    expect(phone('GET', '/api/phone/today?day=2026-07-01')).toEqual(small);
+  });
+
+  it('is worth nothing anywhere else', () => {
+    for (const [method, url] of [
+      ['GET', '/api/config'], ['PUT', '/api/config'], ['GET', '/api/phones'], ['DELETE', '/api/phones/abc'], ['POST', '/api/phone/keys'], ['POST', '/api/backgrounds'],
+      ['HEAD', '/api/phone/me'], ['PATCH', '/api/phone/me'], ['GET', '/api/phone/session'], ['GET', '/api/phone/photos'], ['GET', '/api/phone/push'],
+      ['GET', '/api/phone/me/'], ['GET', '/api/phone/me/x'], ['GET', '/api/phone/meals'], ['POST', '/api/phone/shopping/'], ['POST', '/api/phone/shopping/a/b'], ['POST', '/api/phone/requests'],
+      ['GET', '/API/phone/me'], ['GET', '/x/api/phone/me'],
+    ]) expect(phone(method, url), `${method} ${url}`).toEqual({ action: 'refuse', status: 401 });
+    expect(decideAtDoor(stranger({ rawUrl: '/remote', phoneKey: 'good' }))).toEqual({ action: 'sign-in', location: '/login?from=%2Fremote' });
+  });
+
+  it('is worth nothing on a path that could be read two ways', () => {
+    for (const url of ['/api/phone/shopping/..%2f..%2fconfig', '/api/phone/shopping/%2e%2e', '/api/phone/shopping/../../config', '/api/phone//me', '/api/phone/./me', '/api/phone\\me', '/api/phone/shopping/a%5cb']) {
+      expect(phone('POST', url).action, url).toBe('refuse');
+      expect(phone('GET', url).action, url).toBe('refuse');
+    }
+  });
+
+  it('turns a bad key away in words of its own, there and nowhere else', () => {
+    expect(phone('GET', '/api/phone/me', { waitMs: 0 })).toEqual({ action: 'phone-unknown' });
+    expect(phone('GET', '/api/phone/me', { waitMs: 5000 })).toEqual({ action: 'phone-wait', waitMs: 5000 });
+    expect(phone('GET', '/api/config', { waitMs: 0 })).toEqual({ action: 'refuse', status: 401 });
+    expect(phone('GET', '/api/phone/me', 'none')).toEqual({ action: 'refuse', status: 401 });
+  });
+
+  it('opens nothing on a hub with no password or one too short', () => {
+    expect(decideAtDoor(stranger({ rawUrl: '/api/phone/me', password: 'none', phoneKey: 'good' }))).toEqual({ action: 'no-password' });
+    expect(decideAtDoor(stranger({ rawUrl: '/api/phone/me', password: 'weak', phoneKey: 'good' }))).toEqual({ action: 'weak-password' });
   });
 });
 
@@ -113,23 +176,60 @@ describe('decideAtDoor', () => {
 
   it('lets a signed-in grown-up through to everything', () => {
     for (const rawUrl of ['/editor', '/remote', '/chores', '/display', '/api/config', '/api/chores', '/backgrounds/holiday.jpg']) {
-      expect(decideAtDoor(stranger({ rawUrl, signedIn: true })), rawUrl).toEqual({ action: 'pass' });
+      expect(decideAtDoor(stranger({ rawUrl, signedIn: 'password' })), rawUrl).toEqual({ action: 'pass' });
     }
-    expect(decideAtDoor(stranger({ method: 'PUT', rawUrl: '/api/config', signedIn: true }))).toEqual({ action: 'pass' });
+    expect(decideAtDoor(stranger({ method: 'PUT', rawUrl: '/api/config', signedIn: 'password' }))).toEqual({ action: 'pass' });
   });
 
   it('closes everything on a hub with no password, the sign-in page and a signed-in cookie included', () => {
     for (const rawUrl of ['/login', '/_next/static/chunks/app.js', '/api/auth/status', '/editor', '/api/chores']) {
-      expect(decideAtDoor(stranger({ rawUrl, password: 'none', signedIn: true })), rawUrl).toEqual({ action: 'no-password' });
+      expect(decideAtDoor(stranger({ rawUrl, password: 'none', signedIn: 'password' })), rawUrl).toEqual({ action: 'no-password' });
     }
   });
 
   it('closes everything the same way while the password is too easy for the outside', () => {
     for (const rawUrl of ['/login', '/_next/static/chunks/app.js', '/api/auth/status', '/editor', '/api/chores']) {
       for (const method of ['GET', 'POST']) {
-        expect(decideAtDoor(stranger({ method, rawUrl, password: 'weak', signedIn: true })), rawUrl).toEqual({ action: 'weak-password' });
+        expect(decideAtDoor(stranger({ method, rawUrl, password: 'weak', signedIn: 'password' })), rawUrl).toEqual({ action: 'weak-password' });
       }
     }
+  });
+});
+
+describe('a phone\'s own sign-in at the door', () => {
+  const at = (signedIn: DoorRequest['signedIn'], method: string, rawUrl: string, over: Partial<DoorRequest> = {}) =>
+    decideAtDoor(stranger({ signedIn, method, rawUrl, accept: rawUrl.startsWith('/api/') ? '*/*' : 'text/html', ...over }));
+
+  it('opens the family\'s pages and what they ask for, and says what the rest takes', () => {
+    expect(at('phone', 'GET', '/remote')).toEqual({ action: 'pass' });
+    expect(at('phone', 'PUT', '/api/family')).toEqual({ action: 'pass' });
+    for (const [method, url] of [['GET', '/api/secrets'], ['PUT', '/api/config'], ['POST', '/api/plugins/install'], ['PUT', '/api/system/network'], ['GET', '/backgrounds/holiday.jpg'], ['GET', '/_next/image?url=%2Fbackgrounds%2Fholiday.jpg&w=640&q=75']]) {
+      expect(at('phone', method, url, { accept: '*/*' }), url).toMatchObject({ action: 'limited', body: { code: 'auth.passwordSignInNeeded' } });
+    }
+    expect(at('phone', 'GET', '/editor?section=plugins')).toEqual({ action: 'limited-page', location: '/login?from=%2Feditor%3Fsection%3Dplugins&needs=password' });
+  });
+
+  it('opens the kids\' page alone in kid view', () => {
+    expect(at('kid', 'GET', '/chores').action).toBe('pass');
+    expect(at('kid', 'POST', '/api/chores').action).toBe('pass');
+    // The sign-in page is open to anybody here, and the page gate behind the door sends a child's phone on.
+    // Signing in is open here in the same way, and the route refuses it.
+    for (const url of ['/remote', '/editor']) expect(at('kid', 'GET', url), url).toEqual({ action: 'limited-page', location: '/chores' });
+    for (const [method, url] of [['PUT', '/api/family'], ['POST', '/api/rewards/requests/x'], ['POST', '/api/phone/keys']]) {
+      expect(at('kid', method, url), url).toMatchObject({ action: 'limited', body: { code: 'phone.kidView' } });
+    }
+  });
+
+  it('is never fooled by a path that could be read two ways', () => {
+    for (const kind of ['phone', 'kid', 'setup'] as const) {
+      for (const url of ['/api/chores/../secrets', '/api/chores/%2e%2e/secrets', '/api//chores', '/api/notes/..%2f..%2fsecrets/x', '/chores/..%5ceditor', '/_next/static/..%2f..%2fapi/secrets']) {
+        expect(at(kind, 'GET', url, { accept: '*/*' }).action, `${kind} ${url}`).not.toBe('pass');
+      }
+    }
+  });
+
+  it('leaves the app\'s key to speak for itself on its own routes', () => {
+    for (const kind of ['phone', 'kid'] as const) expect(at(kind, 'GET', '/api/phone/me', { phoneKey: 'good' }), kind).toEqual({ action: 'pass', maxBodyBytes: 8192 });
   });
 });
 

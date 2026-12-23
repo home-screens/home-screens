@@ -94,6 +94,34 @@ test.describe('chore-chart rewards store', () => {
     await expect(mod.getByTestId('store-redeem')).toHaveCount(0);
   });
 
+  for (const type of ['chore-chart', 'fullscreen-chore-chart'] as const) {
+    test(`${type}: with a grown-up asked first, a reward is asked for and marked`, async ({ page, request, sandboxDir }) => {
+      await setUp(request, sandboxDir, { storeLayout: 'list' }, { type });
+      const before = await balanceOf(request, SOL);
+      expect((await request.put('/api/rewards/ask-first', { data: { on: true } })).ok()).toBe(true);
+      try {
+        await page.goto('/display');
+        const mod = page.locator('[data-module-id="store"]');
+        if (type === 'chore-chart') {
+          await pick(mod, 'Sol');
+          await mod.getByTestId('store-redeem').click();
+        } else {
+          await mod.getByTestId('fcc-store-chip').filter({ hasText: 'Sol' }).click();
+          await mod.getByTestId('fcc-reward-card').filter({ hasText: 'Candy' }).getByTestId('fcc-redeem-pill').click();
+        }
+        await expect(page.getByText('Ask for Candy?')).toBeVisible();
+        await page.getByRole('button', { name: 'Ask', exact: true }).click();
+        await expect(page.getByText('Sol asked for Candy. A grown-up will answer.')).toBeVisible();
+        expect(await balanceOf(request, SOL)).toBe(before - 2);
+        const { redemptions, requests } = await (await request.get('/api/rewards')).json();
+        expect(redemptions).toEqual([]);
+        expect(requests).toMatchObject([{ memberId: SOL, rewardName: 'Candy', status: 'waiting' }]);
+      } finally {
+        await request.put('/api/rewards/ask-first', { data: { on: false } });
+      }
+    });
+  }
+
   test('list: Not now spends nothing', async ({ page, request, sandboxDir }) => {
     await setUp(request, sandboxDir, { storeLayout: 'list' });
     const before = await balanceOf(request, SOL);

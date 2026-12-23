@@ -36,9 +36,10 @@ The Full-Screen Calendar's family grid and free time views show people who have 
 
 ## Also on this page
 
-**Settings > Family** in the editor holds two more things under the family list:
+**Settings > Family** in the editor holds three more things under the family list:
 
 - **Bonus chores**: how many bonus chores one person can grab at once, and when a grab ends. See [Bonus chores](/docs/chores#5-bonus-chores-and-up-for-grabs).
+- **Ask a grown-up first**: a kid's reward waits until a grown-up says yes. See [Rewards and tickets](/docs/chores#7-rewards-and-tickets).
 - **Grown-up code for the wall**: four numbers the wall and the kids' page ask for before the jobs you tick, such as spending tickets. See [What kids can and cannot do](/docs/chores#what-kids-can-and-cannot-do).
 
 ## Remove someone

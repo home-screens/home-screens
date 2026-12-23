@@ -235,6 +235,21 @@ export function choresOwedBy(
     .filter((c) => !isChoreSkipped(completionSet, c.id, memberId, date));
 }
 
+/** Everybody who owes a chore on `date`, in the order given, with how many they owe and how many of those are done. */
+export function tallyChores<M extends { id: string }>(
+  members: readonly M[],
+  chores: ChoreDefinition[],
+  date: string,
+  completionSet: Set<string>,
+  groups: readonly ChoreGroup[],
+): { member: M; done: number; owed: number }[] {
+  return members.flatMap((member) => {
+    const owed = choresOwedBy(chores, member.id, date, completionSet, groups);
+    if (owed.length === 0) return [];
+    return [{ member, done: owed.filter((chore) => isChoreComplete(completionSet, chore.id, member.id, date)).length, owed: owed.length }];
+  });
+}
+
 /** Resolve everyone assigned a chore on `date` into flat completion rows.
  *  Unlike the per-member helpers, this fans out over each chore's assignees
  *  and skips ids that aren't real members (stale rotation entries). */

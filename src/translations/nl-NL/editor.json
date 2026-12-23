@@ -2775,6 +2775,22 @@
         "disableAuth": "Wachtwoord uitzetten",
         "logOut": "Afmelden"
       },
+      "phones": {
+        "heading": "Telefoons",
+        "hint": "Telefoons die zijn aangemeld met de Home Screens-app. Haal de telefoons weg die je niet meer gebruikt of niet herkent.",
+        "lastUsed": "laatst gebruikt {time}",
+        "removeConsequence": "Deze telefoon wordt meteen afgemeld. Meld je aan met het wachtwoord om hem weer te gebruiken.",
+        "removeFailed": "Die telefoon afmelden is niet gelukt. Probeer het opnieuw.",
+        "view": {
+          "label": "Waarvoor {name} is",
+          "grownUp": "Voor volwassenen",
+          "everybody": "Kinderweergave: klusjes van iedereen",
+          "one": "Kinderweergave: {name}",
+          "nobody": "Kinderweergave: nog niemand",
+          "hint": "De kinderweergave laat alleen klusjes en beloningen zien. Terugzetten op de telefoon kan alleen met het wachtwoord.",
+          "failed": "Die telefoon wijzigen is niet gelukt. Probeer het opnieuw."
+        }
+      },
       "revokeSessions": {
         "button": "Iedereen afmelden",
         "warning": "Iedereen die is aangemeld, wordt afgemeld, ook jij op dit apparaat.",
@@ -3788,6 +3804,10 @@
           "one": "De volwassenencode werkt nog {count} minuut niet op de muren, de klusjespagina en telefoons die niet zijn aangemeld.",
           "other": "De volwassenencode werkt nog {count} minuten niet op de muren, de klusjespagina en telefoons die niet zijn aangemeld."
         }
+      },
+      "askFirst": {
+        "heading": "Beloningen",
+        "label": "Eerst een volwassene vragen"
       }
     },
     "touchAlignment": {

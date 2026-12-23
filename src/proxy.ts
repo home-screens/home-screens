@@ -6,7 +6,8 @@ import { authPosture } from '@/lib/auth-posture';
 import { CLIENT_IP_HEADER } from '@/lib/client-ip';
 import { getDataRoot } from '@/lib/data-root';
 import { isIpAllowed } from '@/lib/ip-allowlist';
-import { verifySession } from '@/lib/session-cookie';
+import { limitedAnswer, limitedPage, provenByKey, sessionMay } from '@/lib/phone-session-policy';
+import { readSession } from '@/lib/session-cookie';
 import { statSignature } from '@/lib/stat-signature';
 import { isDisallowedCrossOriginWrite, MUTATING_METHODS, parseAllowedOrigins } from '@/lib/same-origin';
 
@@ -191,6 +192,13 @@ const PROTECTED_GET_ROUTES = [
   '/api/auth/google',
   '/api/auth/google/device',
   '/api/auth/google/status',
+  // The phones signed in to this hub, for the editor's list.
+  '/api/phones',
+  // What the phone app reads, each by name: only /api/phone/hello, the one
+  // question it asks before anybody has signed in, stays out of this list.
+  '/api/phone/today',
+  '/api/phone/walls',
+  '/api/phone/me',
 ];
 
 function isProtectedRoute(pathname: string, method: string): boolean {
@@ -233,9 +241,11 @@ const allowedOrigins = parseAllowedOrigins(process.env.HS_ALLOWED_ORIGINS);
  * 2. Cross-origin write rejection on /api/*: the one gate that runs even
  *    with auth disabled, because it defends against attackers who are not on
  *    the LAN at all and so are not covered by the trusted-network assumption.
- * 3. Sign-in gate (only when auth is enabled): a page needs a valid session
- *    cookie; an API route needs some credential to be there, and the guard
- *    inside its handler decides whether it is good.
+ * 3. Sign-in gate (only when auth is enabled): a phone's own sign-in is good
+ *    for the pages and routes `phone-session-policy.ts` lists and refused
+ *    everywhere else, the routes open to anybody at home included; a page
+ *    needs a valid session cookie; an API route needs some credential to be
+ *    there, and the guard inside its handler decides whether it is good.
  */
 export function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
@@ -299,14 +309,25 @@ export function proxy(request: NextRequest) {
   // If auth is not enabled, let everything through
   if (!config.enabled) return NextResponse.next();
 
+  const sessionCookie = request.cookies.get('hs-session')?.value;
+  const session = sessionCookie && config.cookieSecret ? readSession(sessionCookie, config.cookieSecret, config.sessionEpoch) : null;
+
+  // Before asking whether the route is protected at all. What a phone may do
+  // is a list, so a route that is open at home, or one added tomorrow with no
+  // guard, is not on it until somebody puts it there.
+  if (session && !provenByKey(pathname) && !sessionMay(session.kind, method, pathname)) {
+    return pathname.startsWith('/api/')
+      ? Response.json(limitedAnswer(session.kind), { status: 403 })
+      : NextResponse.redirect(new URL(limitedPage(session.kind, pathname + request.nextUrl.search), request.url));
+  }
+
   if (!isProtectedRoute(pathname, method)) return NextResponse.next();
 
-  const session = request.cookies.get('hs-session')?.value;
   if (pathname.startsWith('/api/')) {
     // Only that some credential is there: the route's own guard
     // (requireSession, requireDisplayAuth) checks whether it is good.
     const bearer = (request.headers.get('authorization') ?? '').startsWith('Bearer ');
-    if (session || bearer || request.cookies.get('hs-display')?.value || request.nextUrl.searchParams.has('token')) {
+    if (sessionCookie || bearer || request.cookies.get('hs-display')?.value || request.nextUrl.searchParams.has('token')) {
       return NextResponse.next();
     }
     return Response.json({ error: 'Authentication required' }, { status: 401 });
@@ -316,9 +337,7 @@ export function proxy(request: NextRequest) {
   // screens and chores in its HTML, so here the sign-in itself is checked. A
   // display key or a wall's own cookie is not a sign-in: neither the editor
   // nor the phone page works with one.
-  if (session && config.cookieSecret && verifySession(session, config.cookieSecret, config.sessionEpoch)) {
-    return NextResponse.next();
-  }
+  if (session) return NextResponse.next();
 
   // Page route: redirect to login (preserve query string so settings
   // params like ?section= / ?page= survive)

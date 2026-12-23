@@ -48,7 +48,7 @@ function wrapper(locale: 'en-US' | 'de-DE') {
 
 function setup(locale: 'en-US' | 'de-DE' = 'en-US') {
   const onRedeemed = vi.fn();
-  const hook = renderHook(() => useRedeemReward({ enabled: true, onRedeemed }), { wrapper: wrapper(locale) });
+  const hook = renderHook(() => useRedeemReward({ enabled: true, askFirst: false, onRedeemed }), { wrapper: wrapper(locale) });
   return { ...hook, onRedeemed };
 }
 
@@ -106,7 +106,7 @@ describe('useRedeemReward refusals', () => {
     await act(async () => { await hook.result.current.confirm(); });
     const secondBody = JSON.parse(redeemCalls()[1][1].body as string);
     expect(secondBody.expectedBalance).toBe(4);
-    expect(hook.result.current.redeemed).toEqual({ memberName: 'Ada', rewardName: 'Movie night', cost: 10 });
+    expect(hook.result.current.redeemed).toEqual({ asked: false, memberName: 'Ada', rewardName: 'Movie night', cost: 10 });
     expect(hook.result.current.pending).toBeNull();
   });
 

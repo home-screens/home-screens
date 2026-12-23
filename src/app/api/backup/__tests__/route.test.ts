@@ -11,6 +11,7 @@ import { NextRequest } from 'next/server';
 vi.mock('@/lib/auth', async (importActual) => ({
   ...(await importActual<typeof import('@/lib/auth')>()),
   requireSession: vi.fn(),
+  requirePasswordSession: vi.fn(),
   requireDisplayAuth: vi.fn(),
   isAuthEnabled: vi.fn().mockResolvedValue(false),
 }));

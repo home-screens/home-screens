@@ -1,10 +1,12 @@
 'use client';
 
-import { PartyPopper } from 'lucide-react';
+import { Hourglass, PartyPopper } from 'lucide-react';
 
 interface RedeemedBannerProps {
   title: string;
   body: string;
+  /** Asked for, not got yet: no party. */
+  asked?: boolean;
   k: number;
   t: number;
   d: number;
@@ -17,7 +19,8 @@ interface RedeemedBannerProps {
  * store for a few seconds, tap to dismiss early. Sized from t so it reads
  * from across the kitchen like everything else on the wall.
  */
-export default function RedeemedBanner({ title, body, k, t, d, onAccent, onDismiss }: RedeemedBannerProps) {
+export default function RedeemedBanner({ title, body, asked = false, k, t, d, onAccent, onDismiss }: RedeemedBannerProps) {
+  const Icon = asked ? Hourglass : PartyPopper;
   return (
     <div
       data-testid="fcc-redeemed"
@@ -41,7 +44,7 @@ export default function RedeemedBanner({ title, body, k, t, d, onAccent, onDismi
         zIndex: 90,
       }}
     >
-      <PartyPopper size={56 * t} strokeWidth={2} aria-hidden="true" style={{ flexShrink: 0 }} />
+      <Icon size={56 * t} strokeWidth={2} aria-hidden="true" style={{ flexShrink: 0 }} />
       <div style={{ display: 'flex', flexDirection: 'column', gap: 6 * k * d, minWidth: 0 }}>
         <div style={{ fontSize: 34 * t, fontWeight: 800, lineHeight: 1.1 }}>{title}</div>
         <div style={{ fontSize: 24 * t, fontWeight: 600, lineHeight: 1.25, opacity: 0.9 }}>{body}</div>

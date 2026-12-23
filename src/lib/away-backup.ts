@@ -26,7 +26,7 @@ import { volumeSpace } from './library-files';
 import { logger } from './logger';
 import { audit } from './audit';
 import { readConfig } from './config';
-import { readRemoteAccess } from './remote-access-data';
+import { linkedService } from './remote-access-link';
 import { remoteAccessOffered, remoteServiceUrl } from './remote-access-offer';
 import {
   createRemoteBackupService, type AwayBackup, type BackupFetch, type RemoteBackupService,
@@ -79,12 +79,9 @@ export function standInAwayService(overrides?: AwayOverrides): void {
 
 /** The service and this hub's key, or null on a hub that is not linked or does not offer remote access. */
 async function awayAccess(): Promise<AwayAccess | null> {
-  if (!remoteAccessOffered()) return null;
-  const serviceUrl = remoteServiceUrl();
-  if (!serviceUrl) return null;
-  const { linked } = await readRemoteAccess();
+  const linked = await linkedService();
   if (!linked) return null;
-  return { service: createRemoteBackupService(serviceUrl, globals[overridesKey]?.fetch ?? realFetch), hubKey: linked.hubKey, serviceUrl };
+  return { ...linked, service: createRemoteBackupService(linked.serviceUrl, globals[overridesKey]?.fetch ?? realFetch) };
 }
 
 async function collect(stream: Readable): Promise<Buffer> {

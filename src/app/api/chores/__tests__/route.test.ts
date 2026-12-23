@@ -42,6 +42,7 @@ vi.mock('fs', () => {
 // --- auth mock: pass-through (matches reference test pattern) ---------------
 vi.mock('@/lib/auth', () => ({
   hasEditorSession: vi.fn().mockResolvedValue(true),
+  requireKidMayActFor: vi.fn(),
   requireSession: vi.fn(),
   requireDisplayAuth: vi.fn(),
   isAuthEnabled: vi.fn().mockResolvedValue(false),

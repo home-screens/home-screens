@@ -165,7 +165,7 @@ export default function FullscreenChoreChartModule({
   const pad = 40 * k * d;
   const weekProgress = config.weekProgress ?? 'chips';
 
-  const { todayAssignments, memberStats, weekData, members, groups, chores, rewards, goals, recentRedemptions, allRedemptions, toggleComplete, applyRedemption, overspentNotice, isLoading, error, rewardsLoading, rewardsError, todayBonus, bonusMarks, choreSettings, grabChore, today, todayKnown } = useChoreData(config, timezone);
+  const { todayAssignments, memberStats, weekData, members, groups, chores, rewards, goals, askFirst, rewardRequests, recentRedemptions, allRedemptions, toggleComplete, applyRedemption, overspentNotice, isLoading, error, rewardsLoading, rewardsError, todayBonus, bonusMarks, choreSettings, grabChore, today, todayKnown } = useChoreData(config, timezone);
   // Which bonus tile has a sheet open: the grab picker, or the grabbed tile's
   // "did it / let it go". Held by chore id so the sheet reads the latest poll.
   const [bonusSheet, setBonusSheet] = useState<{ kind: 'pick' | 'grabbed'; choreId: string } | { kind: 'more'; choreIds: string[] } | null>(null);
@@ -909,6 +909,8 @@ export default function FullscreenChoreChartModule({
           // switch. A wall set to the store has no such switch on screen, so
           // its goal mark always shows, as it does on the card store.
           goals={!showRewardsOverride || config.showPoints ? goals : EMPTY_GOALS}
+          askFirst={askFirst}
+          requests={rewardRequests}
           redemptions={allRedemptions}
           k={k}
           typoMul={typoMul}

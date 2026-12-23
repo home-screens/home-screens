@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import type { NextRequest } from 'next/server';
 import { hasSignedInSession, wallFromCookies } from '@/lib/auth';
-import { getClientIP, parseJsonBody, withAuth } from '@/lib/api-utils';
+import { getClientIP, parseJsonBody, withPasswordAuth } from '@/lib/api-utils';
 import { audit } from '@/lib/audit';
 import { isValidDisplayId } from '@/lib/display-filter';
 import { buildWallCookie, createWall, letWallIn } from '@/lib/display-walls';
@@ -18,9 +18,9 @@ export const dynamic = 'force-dynamic';
  * Needs a real sign-in, so it answers 401 on a hub with no password, where
  * there is nothing to keep: every browser is already let in.
  */
-export const POST = withAuth(async (request: NextRequest) => {
+export const POST = withPasswordAuth(async (request: NextRequest) => {
   {
-    // `withAuth` passes everyone on a hub with no password; this needs a real sign-in.
+    // `withPasswordAuth` passes everyone on a hub with no password; this needs a real sign-in.
     if (!(await hasSignedInSession(request))) {
       return NextResponse.json({ error: 'Authentication required' }, { status: 401 });
     }

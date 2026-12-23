@@ -6,6 +6,7 @@ import {
   setPassword,
   clearPassword,
   requireSession,
+  phoneBehind,
   buildSessionCookie,
   buildClearCookie,
   clearAuthCache,
@@ -129,12 +130,15 @@ export async function POST(request: NextRequest) {
     // password lands so no wall is ever refused in between.
     if (!authEnabled) await keepShowingWallsOnFirstPassword();
 
+    const onPhone = await phoneBehind(request) !== null;
     const token = await setPassword(newPassword);
     clearAuthCache();
     // A new password that is not fit for outside closes the family's address.
     recheckRemoteAccessOnceAnswered();
     audit({ action: 'password_change', ip }, request);
-    const cookie = buildSessionCookie(token, request);
+    // A phone's pages keep nothing: the new password ended the phone's key,
+    // and a sign-in that belongs to no phone would outlast a switch to kid view.
+    const cookie = onPhone ? buildClearCookie(request) : buildSessionCookie(token, request);
 
     return NextResponse.json({ ok: true, authEnabled: true }, {
       headers: { 'Set-Cookie': cookie },

@@ -28,11 +28,15 @@ export interface RedeemedInfo {
   memberName: string;
   rewardName: string;
   cost: number;
+  /** Asked for, not got: a grown-up answers first. */
+  asked: boolean;
 }
 
 interface UseRedeemRewardOptions {
   /** False makes every call a no-op: a wall that is not meant to be touched. */
   enabled: boolean;
+  /** The household's "Ask a grown-up first". */
+  askFirst: boolean;
   /**
    * The server said yes, and this is its word on everyone's tickets and the
    * whole redemption list. It goes to `useChoreData().applyRedemption`: a store
@@ -45,7 +49,7 @@ interface UseRedeemRewardOptions {
  * The wall's words for each refusal. The hub's own sentence is never shown:
  * it is English on a wall set to any language, and written for developers.
  */
-const REFUSAL_KEYS: Record<Exclude<RedeemOutcome, 'redeemed'>, readonly ['core' | 'modules', string]> = {
+const REFUSAL_KEYS: Record<Exclude<RedeemOutcome, 'redeemed' | 'asked'>, readonly ['core' | 'modules', string]> = {
   alreadyGot: ['modules', 'fullscreen-chore-chart.rewardsStore.errorAlreadyGot'],
   moved: ['modules', 'fullscreen-chore-chart.rewardsStore.errorChanged'],
   notEnough: ['modules', 'fullscreen-chore-chart.rewardsStore.errorNotEnough'],
@@ -59,9 +63,10 @@ const REFUSAL_KEYS: Record<Exclude<RedeemOutcome, 'redeemed'>, readonly ['core' 
  * Spending tickets on a wall: ask, confirm, tell the server, celebrate. The
  * full-screen store and the card's store draw this differently, but a kid
  * tapping either one has to get the same "are you sure", the same errors and
- * the same five seconds of "You got it!".
+ * the same five seconds of "You got it!". In a household that asks a grown-up
+ * first (`asks`) the same tap asks, and the banner says that instead.
  */
-export function useRedeemReward({ enabled, onRedeemed }: UseRedeemRewardOptions) {
+export function useRedeemReward({ enabled, askFirst, onRedeemed }: UseRedeemRewardOptions) {
   const t = useTranslate('modules');
   const tCore = useTranslate('core');
   const [pending, setPending] = useState<RedeemPending | null>(null);
@@ -73,7 +78,10 @@ export function useRedeemReward({ enabled, onRedeemed }: UseRedeemRewardOptions)
   // before it is pressed, unless this wall is already unlocked.
   const grownUpStatus = useGrownUpStatus(displayFetch, enabled);
   const unlocked = useGrownUpUnlock() !== null;
-  const asksGrownUp = asksForCode(grownUpStatus, 'redeem') && !unlocked;
+  // Asking costs nothing yet, so it needs no code: the answer is the grown-up.
+  // Somebody signed in is the grown-up.
+  const asks = askFirst && !grownUpStatus.signedIn;
+  const asksGrownUp = !asks && asksForCode(grownUpStatus, 'redeem') && !unlocked;
 
   useEffect(() => () => {
     if (redeemedTimerRef.current !== null) clearTimeout(redeemedTimerRef.current);
@@ -108,9 +116,9 @@ export function useRedeemReward({ enabled, onRedeemed }: UseRedeemRewardOptions)
       // sheet (another screen spent them): take them now rather than charge
       // a second time or wait for the next poll.
       if (numbers) onRedeemed(numbers);
-      if (outcome === 'redeemed') {
+      if (outcome === 'redeemed' || outcome === 'asked') {
         setPending(null);
-        setRedeemed({ memberName: member.name, rewardName: reward.name, cost: reward.cost });
+        setRedeemed({ memberName: member.name, rewardName: reward.name, cost: reward.cost, asked: outcome === 'asked' });
         if (redeemedTimerRef.current !== null) clearTimeout(redeemedTimerRef.current);
         redeemedTimerRef.current = setTimeout(() => {
           redeemedTimerRef.current = null;
@@ -139,5 +147,5 @@ export function useRedeemReward({ enabled, onRedeemed }: UseRedeemRewardOptions)
   // its way or the grown-up pad is up over it.
   const sheet = useMemo<WallSheetOptions>(() => ({ onClose: cancel, autoCloseMs: REDEEM_IDLE_MS, paused: busy }), [cancel, busy]);
 
-  return { pending, busy, error, redeemed, asksGrownUp, ask, cancel, confirm, dismissRedeemed, sheet };
+  return { pending, busy, error, redeemed, asks, asksGrownUp, ask, cancel, confirm, dismissRedeemed, sheet };
 }
