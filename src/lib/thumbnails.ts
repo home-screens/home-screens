@@ -99,6 +99,14 @@ function loadSharp(): Promise<SharpModule> {
   return sharpLoad;
 }
 
+/**
+ * Work on a picture that is not a cached copy (one a plugin saves), in the
+ * same queue and behind the wall's own copies.
+ */
+export function resizeInTurn<T>(run: (sharp: SharpModule) => Promise<T>): Promise<T> {
+  return withResizeSlot('grid', async () => run(await loadSharp()));
+}
+
 /** Generation in flight per cache file, so two requests for the same copy
  *  at once share one resize instead of racing over the file. */
 const inFlight = new Map<string, Promise<string | null>>();

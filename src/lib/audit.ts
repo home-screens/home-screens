@@ -55,6 +55,7 @@ type AuditEvent =
   | { action: 'plugin_install_file'; pluginId: string; version: string; sha256: string }
   | { action: 'plugin_backup_restore'; plugins: number }
   | { action: 'plugin_uninstall'; pluginId: string }
+  | { action: 'plugin_storage_clear'; pluginId: string }
   | { action: 'plugin_proxy_denied'; pluginId: string; domain: string; reason: ProxyDenialReason }
   | { action: 'plugin_auth_start'; pluginId: string; flow: string }
   | { action: 'plugin_auth_complete'; pluginId: string }

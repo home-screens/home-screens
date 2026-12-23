@@ -3415,6 +3415,25 @@
           "title": "{name} deinstallieren?",
           "message": "Es verschwindet von jedem Bildschirm, der es zeigt. Auch die gespeicherten Einstellungen und die Anmeldung werden gelöscht.",
           "confirmLabel": "Deinstallieren"
+        },
+        "savedData": {
+          "amount": {
+            "one": "{count} Bild, insgesamt {size}",
+            "other": "{count} Bilder, insgesamt {size}"
+          },
+          "line": "Gespeichert: {amount}",
+          "clear": "Gespeicherte Daten löschen",
+          "clearAriaLabel": "Gespeicherte Daten löschen: {name}",
+          "clearConfirm": {
+            "title": "Löschen, was {name} gespeichert hat?",
+            "message": "Gespeichert: {amount}. Das Plugin selbst bleibt, mit seinen Einstellungen und der Anmeldung.",
+            "confirmLabel": "Löschen"
+          },
+          "uninstallMessage": "Auch alles, was es gespeichert hat, wird gelöscht: {amount}.",
+          "picturesGone": {
+            "one": "Das Bild lässt sich nicht zurückholen.",
+            "other": "Die Bilder lassen sich nicht zurückholen."
+          }
         }
       },
       "listUnreachable": {

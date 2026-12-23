@@ -13,6 +13,7 @@
  */
 export const PARTS = {
   'phone app': { isOut: false, routes: /^\/api\/phones?(\/|$)/ },
+  'plugin storage': { isOut: false, routes: /^\/api\/plugins\/(data|images|storage)(\/|$)/ },
   'ask a grown-up first': { isOut: false, routes: /^\/api\/rewards\/(ask-first|requests)(\/|$)/ },
 }
 

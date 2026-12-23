@@ -3415,6 +3415,25 @@
           "title": "Desinstalar {name}?",
           "message": "Ele sai de todas as telas em que aparece. As configurações salvas e o login também são apagados.",
           "confirmLabel": "Desinstalar"
+        },
+        "savedData": {
+          "amount": {
+            "one": "{count} foto, {size} no total",
+            "other": "{count} fotos, {size} no total"
+          },
+          "line": "Salvo: {amount}",
+          "clear": "Limpar dados salvos",
+          "clearAriaLabel": "Limpar dados salvos: {name}",
+          "clearConfirm": {
+            "title": "Limpar o que {name} salvou?",
+            "message": "Ele salvou {amount}. O plugin continua, com as configurações e o login.",
+            "confirmLabel": "Limpar"
+          },
+          "uninstallMessage": "Tudo o que ele salvou também é apagado: {amount}.",
+          "picturesGone": {
+            "one": "Não dá para recuperar a foto.",
+            "other": "Não dá para recuperar as fotos."
+          }
         }
       },
       "listUnreachable": {

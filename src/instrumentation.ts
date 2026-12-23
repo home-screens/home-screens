@@ -47,6 +47,8 @@ export async function register(): Promise<void> {
     // effort, and never in the way of the boot.
     const { backfillSavedDrawings, sweepSavedNoteFiles } = await import('./lib/saved-notes-data');
     await sweepSavedNoteFiles().catch(() => {});
+    const { sweepAllPluginImages } = await import('./lib/plugin-storage');
+    await sweepAllPluginImages().catch(() => {});
     await backfillSavedDrawings().catch(() => {});
     // Find out now whether anything can be saved, so the editor and phone
     // can say so before the first save fails.

@@ -1,6 +1,8 @@
 import { NextResponse } from 'next/server';
 import type { NextRequest } from 'next/server';
-import { installPlugin, uninstallPlugin, setPluginEnabled, clearPreviousVersion, fetchRegistry, forgetAwaitingPlugin, MAX_PLUGIN_TARBALL_BYTES } from '@/lib/plugins';
+import { installPlugin, uninstallPlugin, setPluginEnabled, clearPreviousVersion, fetchRegistry, forgetAwaitingPlugin, getInstalledPlugins, MAX_PLUGIN_TARBALL_BYTES, type UninstallResult } from '@/lib/plugins';
+import { clearPluginStorage, hasPluginStorage } from '@/lib/plugin-storage';
+import { saveCopyBeforeRemoval } from '@/lib/auto-backup-run';
 import { withAuth, parseJsonBody } from '@/lib/api-utils';
 import { isVersionCompatible } from '@/lib/plugin-versions';
 import { getPackageVersion } from '@/lib/version';
@@ -75,6 +77,20 @@ export const POST = withAuth(async (request: NextRequest) => {
   return NextResponse.json({ ok: true });
 }, 'Failed to install plugin');
 
+/**
+ * Uninstall, and let go of what the plugin saved on the hub. When it saved
+ * something, a backup is made first, as for any other removal of the
+ * household's data; it does not hold the plugin's pictures.
+ */
+async function uninstallWithStorage(pluginId: string): Promise<UninstallResult> {
+  const run = async () => {
+    const result = await uninstallPlugin(pluginId);
+    await clearPluginStorage(pluginId);
+    return result;
+  };
+  return (await hasPluginStorage(pluginId)) ? saveCopyBeforeRemoval('plugin data', run) : run();
+}
+
 /** Uninstall a plugin */
 export const DELETE = withAuth(async (request: NextRequest) => {
   const body = await parseJsonBody<{ pluginId?: string }>(request);
@@ -87,7 +103,7 @@ export const DELETE = withAuth(async (request: NextRequest) => {
   // The editor brings its copy of the screens along with the modules that
   // came off them (see removePluginModules and adoptHubRewrite), or its next
   // save would be refused as a conflict and "Keep mine" would put them back.
-  const { moduleType, configRevision, previousConfigRevision } = await uninstallPlugin(pluginId);
+  const { moduleType, configRevision, previousConfigRevision } = await uninstallWithStorage(pluginId);
   audit({ action: 'plugin_uninstall', pluginId }, request);
   return NextResponse.json({
     ok: true,
@@ -111,7 +127,11 @@ export const PATCH = withAuth(async (request: NextRequest) => {
   if (body instanceof NextResponse) return body;
   const { pluginId, enabled, clearPrevVersion, forgetAwaiting } = body;
   if (typeof forgetAwaiting === 'string' && forgetAwaiting) {
+    // What the backup held for it goes too: nothing is left that could use it.
+    const file = await getInstalledPlugins();
+    const unwanted = file.awaiting?.find((row) => row.moduleType === forgetAwaiting)?.id;
     await forgetAwaitingPlugin(forgetAwaiting);
+    if (unwanted && !file.plugins.some((plugin) => plugin.id === unwanted)) await clearPluginStorage(unwanted);
     return NextResponse.json({ ok: true });
   }
   if (!pluginId) {

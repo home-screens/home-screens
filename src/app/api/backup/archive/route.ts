@@ -6,6 +6,7 @@ import { readConfig } from '@/lib/config';
 import { walkLibrary } from '@/lib/library-files';
 import { composeBackupArchive } from '@/lib/backup-archive';
 import { MAX_RESTORE_BYTES } from '@/lib/backup-limits';
+import { pluginImagesInBundle } from '@/lib/backup-plugin-images';
 import { parsePictureBackupChoice, pictureBackupSet } from '@/lib/backup-pictures';
 
 export const dynamic = 'force-dynamic';
@@ -23,7 +24,7 @@ interface ArchiveRequest {
  * `backup.json` and then every chosen library file straight from disk, so
  * a gigabyte library never sits in memory. The pictures are chosen against
  * the bundle's own config, so they match the screens being saved rather than
- * one edited a second later.
+ * one edited a second later. Pictures plugins saved go in with either choice.
  */
 export const POST = withAuth(async (request: NextRequest) => {
   const body = await parseJsonBody<ArchiveRequest>(request, { maxBytes: MAX_RESTORE_BYTES });
@@ -41,8 +42,9 @@ export const POST = withAuth(async (request: NextRequest) => {
   const pictures = pictureBackupSet(choice, config, items);
   // Nothing to add (an empty library, or screens that use none of it): the
   // plain JSON file is the better backup, and the client saves that instead.
-  if (pictures.length === 0) return new NextResponse(null, { status: 204 });
-  const stream = composeBackupArchive(bundle, pictures);
+  const pluginImages = pluginImagesInBundle(bundle);
+  if (pictures.length + pluginImages.length === 0) return new NextResponse(null, { status: 204 });
+  const stream = composeBackupArchive(bundle, pictures, pluginImages);
   return new NextResponse(Readable.toWeb(stream) as ReadableStream, {
     headers: {
       'Content-Type': 'application/zip',

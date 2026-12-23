@@ -3415,6 +3415,25 @@
           "title": "Disinstallare {name}?",
           "message": "Sparisce da tutte le schermate che lo mostrano. Vengono eliminati anche le sue impostazioni salvate e il suo accesso.",
           "confirmLabel": "Disinstalla"
+        },
+        "savedData": {
+          "amount": {
+            "one": "{count} immagine, {size} in tutto",
+            "other": "{count} immagini, {size} in tutto"
+          },
+          "line": "Salvati: {amount}",
+          "clear": "Cancella i dati salvati",
+          "clearAriaLabel": "Cancella i dati salvati: {name}",
+          "clearConfirm": {
+            "title": "Cancellare ciò che {name} ha salvato?",
+            "message": "Ha salvato {amount}. Il plugin resta, con le sue impostazioni e il suo accesso.",
+            "confirmLabel": "Cancella"
+          },
+          "uninstallMessage": "Viene eliminato anche tutto ciò che ha salvato: {amount}.",
+          "picturesGone": {
+            "one": "L'immagine non si può recuperare.",
+            "other": "Le immagini non si possono recuperare."
+          }
         }
       },
       "listUnreachable": {

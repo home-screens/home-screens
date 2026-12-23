@@ -24,7 +24,9 @@ import { Readable, Transform } from 'stream';
 import { pipeline } from 'stream/promises';
 import yauzl from 'yauzl';
 import { BUNDLE_ENTRY, PICTURES_PREFIX, pictureEntryPath } from './backup-pictures';
+import { PLUGIN_IMAGES_PREFIX, pluginImageEntry, type PluginImageRef } from './backup-plugin-images';
 import { safeLibraryPath } from './library-files';
+import { pluginImageFile } from './plugin-storage';
 import { logger } from './logger';
 import { BadPassphraseError } from './backup-crypto';
 import { createOpenStream, isSealedBackup, type OpenSecret } from './backup-seal';
@@ -55,11 +57,12 @@ export interface ArchivePicture {
 }
 
 /**
- * A zip of the bundle and the pictures, as a stream. `bundle` is the exact
+ * A zip of the bundle, the library's pictures and the ones plugins saved, as
+ * a stream. `bundle` is the exact
  * JSON a plain backup would write, placed first. A file that vanished
  * between the listing and the read is left out, not a failed backup.
  */
-export function composeBackupArchive(bundle: unknown, pictures: readonly ArchivePicture[]): Readable {
+export function composeBackupArchive(bundle: unknown, pictures: readonly ArchivePicture[], pluginImages: readonly PluginImageRef[] = []): Readable {
   // Stored, not deflated: pictures and videos do not shrink, and deflate
   // costs a Pi real time on a 100 MB library. One stat at a time: archiver
   // queues a file when its lstat returns, so concurrent stats would write
@@ -72,6 +75,10 @@ export function composeBackupArchive(bundle: unknown, pictures: readonly Archive
     const abs = safeLibraryPath(picture.path);
     if (!abs) continue;
     archive.file(abs, { name: PICTURES_PREFIX + picture.path });
+  }
+  for (const { pluginId, hash } of pluginImages) {
+    const abs = pluginImageFile(pluginId, hash);
+    if (abs) archive.file(abs, { name: `${PLUGIN_IMAGES_PREFIX}${pluginId}/${hash}.webp` });
   }
   archive.finalize();
   return archive;
@@ -202,10 +209,17 @@ export interface ArchivePictureEntry {
   bytes: number;
 }
 
+export interface ArchivePluginImageEntry extends PluginImageRef {
+  entryName: string;
+  bytes: number;
+}
+
 export interface InspectedArchive {
   /** The bundle's raw JSON text, parsed by the restore with its own cap. */
   bundleText: string;
   pictures: ArchivePictureEntry[];
+  /** Pictures plugins saved. */
+  pluginImages: ArchivePluginImageEntry[];
   /** Entries that are not pictures of ours (see `pictureEntryPath`). */
   skipped: number;
 }
@@ -248,6 +262,7 @@ export async function inspectRestoreArchive(file: string, maxBundleBytes: number
   }
   let bundleText: string | null = null;
   const pictures: ArchivePictureEntry[] = [];
+  const pluginImages: ArchivePluginImageEntry[] = [];
   let skipped = 0;
   try {
     await forEachEntry(zipfile, async (entry) => {
@@ -256,6 +271,11 @@ export async function inspectRestoreArchive(file: string, maxBundleBytes: number
         return;
       }
       if (entry.fileName.endsWith('/')) return;
+      const pluginImage = pluginImageEntry(entry.fileName);
+      if (pluginImage) {
+        pluginImages.push({ ...pluginImage, entryName: entry.fileName, bytes: entry.uncompressedSize });
+        return;
+      }
       const libraryPath = pictureEntryPath(entry.fileName);
       if (!libraryPath) { skipped += 1; return; }
       pictures.push({ entryName: entry.fileName, libraryPath, bytes: entry.uncompressedSize });
@@ -266,7 +286,7 @@ export async function inspectRestoreArchive(file: string, maxBundleBytes: number
     zipfile.close();
   }
   if (bundleText === null) return null;
-  return { bundleText, pictures, skipped };
+  return { bundleText, pictures, pluginImages, skipped };
 }
 
 /**

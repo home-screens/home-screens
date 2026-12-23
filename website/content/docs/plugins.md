@@ -65,7 +65,7 @@ Strava only lets subscribers create the developer app the plugin connects throug
 
 ## Updates and removal
 
-The **Updates** tab of the Plugins panel lists plugins with a newer version and updates them in place; your settings and sign-ins stay. To remove a plugin, open the **Installed** tab and click **Uninstall** on its row. Its modules come off every screen on every display, and its saved settings and sign-ins are deleted.
+The **Updates** tab of the Plugins panel lists plugins with a newer version and updates them in place; your settings and sign-ins stay. To remove a plugin, open the **Installed** tab and click **Uninstall** on its row. Its modules come off every screen on every display, and its saved settings and sign-ins are deleted.<!-- unreleased: plugin storage --> Some plugins save things on the hub, such as messages or pictures. The **Installed** tab shows how much, and **Clear saved data** empties it while the plugin stays. Uninstalling deletes it too. Either way a backup is made first, but it does not hold the plugin's pictures.<!-- /unreleased -->
 
 ## Plugins in a backup
 

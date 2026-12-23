@@ -1479,6 +1479,20 @@ Restores a configuration backup. Requires a valid session.
 
 ---
 
+<!-- unreleased: plugin storage -->
+## Plugin storage
+
+What a plugin saved on the hub. Plugins use the [SDK calls](/docs/plugin-development#saving-data-and-pictures), which also explain the limits and the `code` values. The plugin must be installed, switched on and declare the `storage` permission, or the answer is `404 not-installed` or `403 no-permission`. The first three need display access, the last a sign-in.
+
+| Endpoint | Method | Description |
+|---|---|---|
+| `/api/plugins/data/:pluginId` | GET | `?key=` answers `{ "entry": { "value", "revision" } }`, with `null` when nothing is saved. Without it, `{ "entries": [...] }`, narrowed by `?prefix=` |
+| `/api/plugins/data/:pluginId` | PUT, DELETE | Save `{ "key", "value", "ifRevision"? }`, or remove `?key=` |
+| `/api/plugins/images/:pluginId` | GET, POST, DELETE | List the pictures, download one from `{ "key", "url", "replace"? }`, or remove `?key=` |
+| `/api/plugins/images/:pluginId/serve` | GET | The picture itself, at the `url` the list gives |
+| `/api/plugins/storage` | GET, DELETE | How much each plugin has saved, or clear one plugin's data and pictures with `{ "pluginId" }` |
+
+<!-- /unreleased -->
 ## Service health
 
 ### GET /api/secrets/attention

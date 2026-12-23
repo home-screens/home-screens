@@ -22,6 +22,7 @@ import { getHostSettings } from '@/lib/plugin-host-settings';
 import { toTZWallTime, wallClockParts, type WallClock } from '@/lib/timezone';
 import { pluginEventBus } from '@/lib/plugin-events';
 import { displayFetch, DISPLAY_FETCH_LONG_TIMEOUT_MS } from '@/lib/display-fetch';
+import { pluginStorageClient } from '@/lib/plugin-storage-client';
 import { eventBus } from '@/lib/event-bus';
 import type { EventMap } from '@/lib/event-bus';
 import { sharedStateStore } from '@/lib/shared-state-store';
@@ -249,6 +250,9 @@ export default function PluginGlobals() {
           timeoutMs: DISPLAY_FETCH_LONG_TIMEOUT_MS,
         });
       },
+
+      // Data and pictures the plugin keeps on the hub, for every display.
+      ...pluginStorageClient,
 
       // Auth adapter status: lets a plugin component show connection-dependent
       // UI (e.g. "Connect your account to see playback"). Read-only; the connect

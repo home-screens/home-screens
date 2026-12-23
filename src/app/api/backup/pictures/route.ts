@@ -3,7 +3,8 @@ import type { NextRequest } from 'next/server';
 import { withAuth } from '@/lib/api-utils';
 import { readConfig } from '@/lib/config';
 import { walkLibrary } from '@/lib/library-files';
-import { pictureBackupSummary } from '@/lib/backup-pictures';
+import { pictureBackupSummary, type PictureBackupCount } from '@/lib/backup-pictures';
+import { pluginStorageUsage } from '@/lib/plugin-storage';
 
 export const dynamic = 'force-dynamic';
 
@@ -19,5 +20,12 @@ export const GET = withAuth(async (request: NextRequest) => {
     return NextResponse.json({ error: 'Ask for ?summary=1' }, { status: 400 });
   }
   const [config, library] = await Promise.all([readConfig(), walkLibrary()]);
-  return NextResponse.json(pictureBackupSummary(config, library));
+  const { used, all, missing } = pictureBackupSummary(config, library);
+  // Pictures plugins saved travel with either choice.
+  const plugins = Object.values(await pluginStorageUsage());
+  const withPlugins = (count: PictureBackupCount): PictureBackupCount => ({
+    count: count.count + plugins.reduce((sum, plugin) => sum + plugin.images, 0),
+    bytes: count.bytes + plugins.reduce((sum, plugin) => sum + plugin.imageBytes, 0),
+  });
+  return NextResponse.json({ used: withPlugins(used), all: withPlugins(all), missing });
 }, 'Failed to count pictures');

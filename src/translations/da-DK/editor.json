@@ -3415,6 +3415,25 @@
           "title": "Afinstallér {name}?",
           "message": "Den forsvinder fra alle skærme, der viser den. Dens gemte indstillinger og login slettes også.",
           "confirmLabel": "Afinstallér"
+        },
+        "savedData": {
+          "amount": {
+            "one": "{count} billede, {size} i alt",
+            "other": "{count} billeder, {size} i alt"
+          },
+          "line": "Gemt: {amount}",
+          "clear": "Ryd gemte data",
+          "clearAriaLabel": "Ryd gemte data: {name}",
+          "clearConfirm": {
+            "title": "Vil du rydde det, {name} har gemt?",
+            "message": "Gemt: {amount}. Selve pluginet bliver med sine indstillinger og sit login.",
+            "confirmLabel": "Ryd"
+          },
+          "uninstallMessage": "Alt, hvad det har gemt, slettes også: {amount}.",
+          "picturesGone": {
+            "one": "Billedet kan ikke hentes tilbage.",
+            "other": "Billederne kan ikke hentes tilbage."
+          }
         }
       },
       "listUnreachable": {

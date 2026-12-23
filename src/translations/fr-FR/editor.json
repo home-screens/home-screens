@@ -3415,6 +3415,25 @@
           "title": "Désinstaller {name} ?",
           "message": "Il disparaît de tous les écrans qui l'affichent. Ses réglages enregistrés et sa connexion sont supprimés aussi.",
           "confirmLabel": "Désinstaller"
+        },
+        "savedData": {
+          "amount": {
+            "one": "{count} image, {size} en tout",
+            "other": "{count} images, {size} en tout"
+          },
+          "line": "Enregistré : {amount}",
+          "clear": "Effacer les données enregistrées",
+          "clearAriaLabel": "Effacer les données enregistrées: {name}",
+          "clearConfirm": {
+            "title": "Effacer ce que {name} a enregistré ?",
+            "message": "Enregistré : {amount}. Le plugin reste, avec ses réglages et sa connexion.",
+            "confirmLabel": "Effacer"
+          },
+          "uninstallMessage": "Tout ce qu'il a enregistré est supprimé aussi : {amount}.",
+          "picturesGone": {
+            "one": "L'image ne pourra pas être récupérée.",
+            "other": "Les images ne pourront pas être récupérées."
+          }
         }
       },
       "listUnreachable": {

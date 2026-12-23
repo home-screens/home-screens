@@ -28,8 +28,10 @@ import {
 import { audit } from '@/lib/audit';
 import { planCustomIconRestore, readCustomIcons, sweepCustomIconFiles, verifyCustomIconBackup } from '@/lib/custom-icon-data';
 import { missingCustomIconIds } from '@/lib/custom-icon-usage';
+import { planPluginStorageRestore, sweepPluginImages, validatePluginStorageSection, type PluginStorageBackup } from '@/lib/plugin-storage';
+import { stagePluginImages } from '@/lib/plugin-image-restore';
 import { SAVED_NOTES_INDEX_PATH, planSavedNotesRestore, sweepSavedNoteFiles, validateSavedNotesSection } from '@/lib/saved-notes-data';
-import { inspectRestoreArchive, keepStagedArchive, openArchiveEntry, readArchiveEntryText, stagedArchivePath, type ArchivePictureEntry } from '@/lib/backup-archive';
+import { inspectRestoreArchive, keepStagedArchive, openArchiveEntry, readArchiveEntryText, stagedArchivePath, type ArchivePictureEntry, type ArchivePluginImageEntry } from '@/lib/backup-archive';
 import { autoBackupPath } from '@/lib/auto-backup-files';
 import { readAutoBackupSecrets } from '@/lib/auto-backup-secrets';
 import { buildBackupBundle } from '@/lib/backup-compose';
@@ -110,6 +112,11 @@ interface RestoreBundle extends BackupContent {
    * restore adds them to what the hub already has and never takes one away.
    */
   savedNotes?: unknown;
+  /**
+   * Optional: what plugins saved on the hub. Not a content section: each
+   * plugin has its own files, and a restore only touches the plugins it names.
+   */
+  pluginStorage?: unknown;
   /**
    * Optional: the installed plugins and their files. Not a content section:
    * the files are checked the way an install checks them and placed after
@@ -198,6 +205,10 @@ interface StagedPictures {
   report: PictureRestoreReport;
 }
 
+function noRoomForPictures(): NextResponse {
+  return NextResponse.json(refusalBody(new RefusalError(400, 'backup.noRoomForPictures', 'Not enough space on the hub for the pictures in this backup.')), { status: 400 });
+}
+
 /**
  * Write every added or replaced picture to a temporary name beside its
  * target, so the commit can rename them into place and a failed restore
@@ -214,7 +225,7 @@ async function stagePictures(archive: string, entries: ArchivePictureEntry[], sk
   const plan = planPictureWrites(entries, existing);
   const { freeBytes } = await volumeSpace();
   if (freeBytes !== undefined && plan.bytesNeeded > freeBytes - RESTORE_FREE_SPACE_MARGIN) {
-    return NextResponse.json(refusalBody(new RefusalError(400, 'backup.noRoomForPictures', 'Not enough space on the hub for the pictures in this backup.')), { status: 400 });
+    return noRoomForPictures();
   }
   const byPath = new Map(entries.map((entry) => [entry.libraryPath, entry]));
   for (const write of plan.writes) {
@@ -377,7 +388,7 @@ export const POST = withAuth(async (request: NextRequest) => {
  */
 interface RestoreSource {
   bundle: RestoreBundle;
-  archive: { file: string; pictures: ArchivePictureEntry[]; skipped: number } | null;
+  archive: { file: string; pictures: ArchivePictureEntry[]; pluginImages: ArchivePluginImageEntry[]; skipped: number } | null;
 }
 
 /**
@@ -393,7 +404,7 @@ async function readRestoreSource(file: string, goneMessage: string): Promise<Res
     const inspected = await inspectRestoreArchive(file, MAX_RESTORE_BYTES);
     if (!inspected) return gone();
     text = inspected.bundleText;
-    archive = { file, pictures: inspected.pictures, skipped: inspected.skipped };
+    archive = { file, pictures: inspected.pictures, pluginImages: inspected.pluginImages, skipped: inspected.skipped };
   } else {
     try {
       if ((await fs.stat(file)).size > MAX_RESTORE_BYTES) return unrecognized();
@@ -419,6 +430,8 @@ async function readRestoreSource(file: string, goneMessage: string): Promise<Res
  */
 interface StagedRestore {
   pictures: StagedPictures | null;
+  /** Plugins whose saved pictures were written ahead of the lists that name them. */
+  pluginImages: string[];
   plugins: StagedPluginRestore[];
   /** Every plugin the backup listed, placed or not: what the restored screens may still need. */
   pluginEntries: PluginRestoreEntry[];
@@ -429,13 +442,15 @@ interface StagedRestore {
  * Stage the source's pictures and plugins. Answers a 400 when the backup
  * cannot be used; on that and on any throw, nothing staged is left behind.
  */
-async function stageRestore(source: RestoreSource): Promise<StagedRestore | NextResponse> {
+async function stageRestore(source: RestoreSource, pluginStorage: PluginStorageBackup | null): Promise<StagedRestore | NextResponse> {
   const staged: StagedRestore = {
     pictures: null,
+    pluginImages: [],
     plugins: [],
     pluginEntries: [],
     async discard() {
       if (this.pictures) await discardPictures(this.pictures.temps);
+      for (const id of this.pluginImages) await sweepPluginImages(id).catch(() => {});
       await discardStagedPlugins(this.plugins);
     },
   };
@@ -447,6 +462,11 @@ async function stageRestore(source: RestoreSource): Promise<StagedRestore | Next
       const result = await stagePictures(source.archive.file, source.archive.pictures, source.archive.skipped);
       if (result instanceof NextResponse) return result;
       staged.pictures = result;
+    }
+    if (source.archive && pluginStorage) {
+      const { file, pluginImages } = source.archive;
+      staged.pluginImages = Object.keys(pluginStorage.plugins);
+      if (!(await stagePluginImages(file, pluginImages, pluginStorage))) return noRoomForPictures();
     }
 
     // The plugins' files are extracted and checked before anything is
@@ -478,6 +498,8 @@ interface CommittedRestore {
   withIcons: boolean;
   /** The backup carried saved notes and they were added to the hub's. */
   withSavedNotes: boolean;
+  /** The backup carried what plugins saved and it was put back. */
+  withPluginStorage: boolean;
 }
 
 /**
@@ -519,6 +541,7 @@ async function settleRestore(body: RestoreBundle, staged: StagedRestore, committ
   if (committed.endsSignIns) await attempt('phones', undefined, () => removeAllPhones());
   if (committed.withIcons) await sweepCustomIconFiles().catch(() => {});
   if (committed.withSavedNotes) await sweepSavedNoteFiles().catch(() => {});
+  for (const id of staged.pluginImages) await sweepPluginImages(id).catch(() => {});
   // Restored meals, chores and screens that point at icons this device does
   // not have show a standard picture; the family is told why. Only a backup
   // made without its icons is to blame: one that carried them restores the
@@ -534,6 +557,7 @@ async function settleRestore(body: RestoreBundle, staged: StagedRestore, committ
       ...Object.fromEntries(BACKUP_SECTIONS.map((section) => [section.key, body[section.key] !== undefined])),
       customIcons: committed.withIcons,
       savedNotes: committed.withSavedNotes,
+      pluginStorage: committed.withPluginStorage,
     },
     missingIcons,
     // Screens, day rules and slideshows that point at library files this
@@ -598,7 +622,11 @@ async function restore(request: NextRequest, source: RestoreSource): Promise<Nex
     const savedNotes = body.savedNotes === undefined ? null : validateSavedNotesSection(body.savedNotes);
     if (typeof savedNotes === 'string') return NextResponse.json({ error: savedNotes }, { status: 400 });
 
-    const staged = await stageRestore(source);
+    // A bundle without the section leaves what plugins saved exactly as it is.
+    const pluginStorage = body.pluginStorage === undefined ? null : validatePluginStorageSection(body.pluginStorage);
+    if (typeof pluginStorage === 'string') return NextResponse.json({ error: pluginStorage }, { status: 400 });
+
+    const staged = await stageRestore(source, pluginStorage);
     if (staged instanceof NextResponse) return staged;
 
     const clientIp = getClientIP(request);
@@ -624,8 +652,9 @@ async function restore(request: NextRequest, source: RestoreSource): Promise<Nex
           const change = await planCustomIconRestore(icons);
           if (change) planned.changes.push(change);
         }
+        if (pluginStorage) planned.changes.push(...await planPluginStorageRestore(pluginStorage));
         await commitDataTransaction({ kind: 'backup-restore', changes: planned.changes, evidence: planned.evidence, rollbackOnError: true });
-        return { credentials: result, bringsFirstPassword, endsSignIns, withIcons: !!icons, withSavedNotes: !!savedNotes };
+        return { credentials: result, bringsFirstPassword, endsSignIns, withIcons: !!icons, withSavedNotes: !!savedNotes, withPluginStorage: !!pluginStorage };
       });
     } catch (err) {
       await staged.discard();

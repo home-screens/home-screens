@@ -14,6 +14,7 @@ import { PLUGIN_BACKUP_MARGIN_BYTES, archiveTextBytes, collectPluginBackup } fro
 import { MAX_RESTORE_BYTES } from './backup-limits';
 import { collectCredentials } from './backup-credentials';
 import { readSavedNotesBackup } from './saved-notes-data';
+import { readPluginStorageBackup } from './plugin-storage';
 import { encryptCredentials } from './backup-crypto';
 import type { EncryptedCredentialEnvelope } from './backup-credentials-types';
 
@@ -25,6 +26,8 @@ export interface BackupBundle {
   customIcons?: unknown;
   /** The saved notes and each drawing's lines (`saved-notes-data.ts`). In every bundle, with no switch. */
   savedNotes?: unknown;
+  /** What plugins saved on the hub (`plugin-storage.ts`). In every bundle, with no switch. */
+  pluginStorage?: unknown;
   /** The installed plugins and their files (`backup-plugins.ts`). */
   plugins?: unknown;
   credentials?: EncryptedCredentialEnvelope;
@@ -66,6 +69,8 @@ export async function buildBackupBundle(options: BuildBundleOptions = {}): Promi
   // anyone meant to make. Before the plugins, so they get the room it leaves.
   const savedNotes = await readSavedNotesBackup();
   if (savedNotes) bundle.savedNotes = savedNotes;
+  const pluginStorage = await readPluginStorageBackup();
+  if (pluginStorage) bundle.pluginStorage = pluginStorage;
   if (options.customIcons) {
     const icons = await readCustomIconBackup();
     if (icons.icons.length > 0) bundle.customIcons = icons;

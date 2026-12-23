@@ -3415,6 +3415,25 @@
           "title": "Uninstall {name}?",
           "message": "It comes off every screen that shows it. Its saved settings and sign-in are deleted too.",
           "confirmLabel": "Uninstall"
+        },
+        "savedData": {
+          "amount": {
+            "one": "{count} picture, {size} in all",
+            "other": "{count} pictures, {size} in all"
+          },
+          "line": "Saved: {amount}",
+          "clear": "Clear saved data",
+          "clearAriaLabel": "Clear saved data: {name}",
+          "clearConfirm": {
+            "title": "Clear what {name} saved?",
+            "message": "It has saved {amount}. The plugin stays, with its settings and sign-in.",
+            "confirmLabel": "Clear"
+          },
+          "uninstallMessage": "Everything it saved is deleted as well: {amount}.",
+          "picturesGone": {
+            "one": "The picture can't be brought back.",
+            "other": "The pictures can't be brought back."
+          }
         }
       },
       "listUnreachable": {

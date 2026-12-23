@@ -25,11 +25,13 @@ import { removePluginModules } from '@/lib/plugin-modules';
 import Button from '@/components/ui/Button';
 import type { AwaitingPlugin, RegistryPlugin, RegistryPluginVersion, InstalledPlugin, InstalledPluginListing, PluginError, PluginRegistry, PluginPermission, PluginSecretDeclaration } from '@/types/plugins';
 import type { DevPlugin } from '@/lib/plugin-loader';
-import { useTranslate, type TranslateFn } from '@/i18n';
+import { useFormattingLocale, useTranslate, type TranslateFn } from '@/i18n';
 import { logger } from '@/lib/logger';
 import { CHECKBOX_CLASS, MODAL_INPUT_CLASS } from '@/components/ui/input-classes';
 import FieldHint from '@/components/ui/FieldHint';
 import { refusalSentence } from '@/lib/hub-request';
+import { formatBytes } from '@/lib/format-bytes';
+import type { PluginStorageUsage } from '@/lib/plugin-storage';
 
 const log = logger('plugin-store');
 
@@ -45,6 +47,12 @@ type Tab = 'browse' | 'installed' | 'updates' | 'developer';
 
 const SHOW_BETA_KEY = 'hs-plugin-show-beta';
 
+/** What a plugin has saved on the hub, in words: "42 pictures, 18 MB in all", or only the size when none of it is pictures. */
+function savedAmount(usage: PluginStorageUsage, t: TranslateFn, locale: string): string {
+  const size = formatBytes(usage.bytes, locale);
+  return usage.images > 0 ? t('settings.pluginStorePanel.installed.savedData.amount', { count: usage.images, size }) : size;
+}
+
 function tabLabel(tab: Tab, t: TranslateFn): string {
   switch (tab) {
     case 'browse': return t('settings.pluginStorePanel.tabs.browse');
@@ -57,6 +65,7 @@ function tabLabel(tab: Tab, t: TranslateFn): string {
 export default function PluginStorePanel({ onClose }: PluginStorePanelProps) {
   const t = useTranslate('editor');
   const tCore = useTranslate('core');
+  const locale = useFormattingLocale();
   const [tab, setTab] = useState<Tab>('browse');
   const [registry, setRegistry] = useState<RegistryPlugin[]>([]);
   /** The marketplace list could not be fetched on the last try. */
@@ -64,6 +73,8 @@ export default function PluginStorePanel({ onClose }: PluginStorePanelProps) {
   const [installed, setInstalled] = useState<InstalledPluginListing[]>([]);
   /** Plugins a restored backup expected that are not on this hub yet. */
   const [awaiting, setAwaiting] = useState<AwaitingPlugin[]>([]);
+  /** What each plugin has saved on the hub, for those that saved anything. */
+  const [storage, setStorage] = useState<Record<string, PluginStorageUsage>>({});
   const openedOnAwaiting = useRef(false);
   const [loading, setLoading] = useState(true);
   const [actionInProgress, setActionInProgress] = useState<string | null>(null);
@@ -91,10 +102,13 @@ export default function PluginStorePanel({ onClose }: PluginStorePanelProps) {
   const fetchData = useCallback(async () => {
     setLoading(true);
     try {
-      const [regRes, instRes] = await Promise.all([
+      const [regRes, instRes, storageRes] = await Promise.all([
         editorFetch('/api/plugins/registry').catch(() => null),
         editorFetch('/api/plugins/installed').catch(() => null),
+        editorFetch('/api/plugins/storage').catch(() => null),
       ]);
+      const saved = storageRes?.ok ? await storageRes.json().catch(() => null) : null;
+      setStorage(saved?.plugins ?? {});
       const data: PluginRegistry | null = regRes?.ok ? await regRes.json().catch(() => null) : null;
       if (data) setRegistry(data.plugins ?? []);
       setRegistryUnreachable(!data);
@@ -161,14 +175,36 @@ export default function PluginStorePanel({ onClose }: PluginStorePanelProps) {
     setConfirmPlugin(null);
   };
 
+  const SAVED = 'settings.pluginStorePanel.installed.savedData';
+  // The backup made before a removal never holds pictures.
+  const picturesGone = (usage: PluginStorageUsage, before: string) =>
+    usage.images > 0 ? before + t(`${SAVED}.picturesGone`, { count: usage.images }) : '';
+
+  const handleClearSaved = async (pluginId: string) => {
+    const usage = storage[pluginId];
+    const listed = installed.find((p) => p.id === pluginId);
+    if (!usage || !listed) return;
+    const confirmed = await useConfirmStore.getState().confirm({
+      title: t(`${SAVED}.clearConfirm.title`, { name: pluginName(listed, registry) }),
+      message: t(`${SAVED}.clearConfirm.message`, { amount: savedAmount(usage, t, locale) }) + picturesGone(usage, '\n\n'),
+      confirmLabel: t(`${SAVED}.clearConfirm.confirmLabel`),
+      variant: 'danger',
+    });
+    if (confirmed) await runAction(pluginId, 'DELETE', { pluginId }, undefined, '/api/plugins/storage');
+  };
+
   // Asked first, like deleting a module or a screen: uninstalling takes the
-  // plugin off every screen and deletes its saved settings and sign-in.
+  // plugin off every screen and deletes its saved settings and sign-in, and
+  // whatever it saved on the hub.
   const handleUninstall = async (pluginId: string) => {
     const listed = installed.find((p) => p.id === pluginId);
     const name = listed ? pluginName(listed, registry) : pluginId;
     const confirmed = await useConfirmStore.getState().confirm({
       title: t('settings.pluginStorePanel.installed.uninstallConfirm.title', { name }),
-      message: t('settings.pluginStorePanel.installed.uninstallConfirm.message'),
+      message: [
+        t('settings.pluginStorePanel.installed.uninstallConfirm.message'),
+        ...(storage[pluginId] ? [`${t(`${SAVED}.uninstallMessage`, { amount: savedAmount(storage[pluginId], t, locale) })}${picturesGone(storage[pluginId], ' ')}`] : []),
+      ].join('\n\n'),
       confirmLabel: t('settings.pluginStorePanel.installed.uninstallConfirm.confirmLabel'),
       variant: 'danger',
     });
@@ -355,6 +391,8 @@ export default function PluginStorePanel({ onClose }: PluginStorePanelProps) {
               onForgetAwaiting={handleForgetAwaiting}
               registry={registry}
               errors={pluginErrors}
+              storage={storage}
+              onClearSaved={handleClearSaved}
               onUninstall={handleUninstall}
               onToggle={handleToggle}
               actionInProgress={actionInProgress}
@@ -724,6 +762,8 @@ function InstalledTab({
   onForgetAwaiting,
   registry,
   errors,
+  storage,
+  onClearSaved,
   onUninstall,
   onToggle,
   actionInProgress,
@@ -736,6 +776,8 @@ function InstalledTab({
   onForgetAwaiting: (row: AwaitingPlugin) => void;
   registry: RegistryPlugin[];
   errors: Map<string, PluginError>;
+  storage: Record<string, PluginStorageUsage>;
+  onClearSaved: (id: string) => void;
   onUninstall: (id: string) => void;
   onToggle: (id: string, enabled: boolean) => void;
   actionInProgress: string | null;
@@ -744,6 +786,7 @@ function InstalledTab({
 }) {
   const t = useTranslate('editor');
   const loadedPlugins = usePluginStore((s) => s.plugins);
+  const locale = useFormattingLocale();
   const [settingsOpenFor, setSettingsOpenFor] = useState<string | null>(null);
   if (installed.length === 0 && awaiting.length === 0) {
     return <p className="text-sm text-hs-text-faint text-center py-8">{t('settings.pluginStorePanel.installed.empty')}</p>;
@@ -811,6 +854,20 @@ function InstalledTab({
                         ? t('settings.pluginStorePanel.installed.wontStartExternal')
                         : t('settings.pluginStorePanel.installed.wontStartMarketplace')}
                   </span>
+                </div>
+              )}
+              {storage[plugin.id] && (
+                <div className="flex flex-wrap items-center gap-x-2.5 mt-0.5 text-xs text-hs-text-muted">
+                  <span>{t('settings.pluginStorePanel.installed.savedData.line', { amount: savedAmount(storage[plugin.id], t, locale) })}</span>
+                  <button
+                    type="button"
+                    onClick={() => onClearSaved(plugin.id)}
+                    disabled={actionInProgress === plugin.id}
+                    aria-label={t('settings.pluginStorePanel.installed.savedData.clearAriaLabel', { name })}
+                    className="text-hs-accent-hover hover:underline disabled:opacity-50"
+                  >
+                    {t('settings.pluginStorePanel.installed.savedData.clear')}
+                  </button>
                 </div>
               )}
             </div>

@@ -13110,11 +13110,54 @@
       ]
     },
     {
+      "path": "/api/plugins/data/{pluginId}",
+      "methods": [
+        {
+          "method": "GET",
+          "access": "display"
+        },
+        {
+          "method": "PUT",
+          "access": "display"
+        },
+        {
+          "method": "DELETE",
+          "access": "display"
+        }
+      ]
+    },
+    {
       "path": "/api/plugins/dev",
       "methods": [
         {
           "method": "POST",
           "access": "session"
+        }
+      ]
+    },
+    {
+      "path": "/api/plugins/images/{pluginId}",
+      "methods": [
+        {
+          "method": "GET",
+          "access": "display"
+        },
+        {
+          "method": "POST",
+          "access": "display"
+        },
+        {
+          "method": "DELETE",
+          "access": "display"
+        }
+      ]
+    },
+    {
+      "path": "/api/plugins/images/{pluginId}/serve",
+      "methods": [
+        {
+          "method": "GET",
+          "access": "media"
         }
       ]
     },
@@ -13224,6 +13267,19 @@
         },
         {
           "method": "PUT",
+          "access": "session"
+        }
+      ]
+    },
+    {
+      "path": "/api/plugins/storage",
+      "methods": [
+        {
+          "method": "GET",
+          "access": "session"
+        },
+        {
+          "method": "DELETE",
           "access": "session"
         }
       ]

@@ -3415,6 +3415,25 @@
           "title": "{name} verwijderen?",
           "message": "Het verdwijnt van elk scherm waarop het staat. De opgeslagen instellingen en de aanmelding worden ook verwijderd.",
           "confirmLabel": "Verwijderen"
+        },
+        "savedData": {
+          "amount": {
+            "one": "{count} afbeelding, {size} in totaal",
+            "other": "{count} afbeeldingen, {size} in totaal"
+          },
+          "line": "Bewaard: {amount}",
+          "clear": "Bewaarde gegevens wissen",
+          "clearAriaLabel": "Bewaarde gegevens wissen: {name}",
+          "clearConfirm": {
+            "title": "Wissen wat {name} heeft bewaard?",
+            "message": "Bewaard: {amount}. De plugin zelf blijft, met de instellingen en de aanmelding.",
+            "confirmLabel": "Wissen"
+          },
+          "uninstallMessage": "Alles wat het heeft bewaard, wordt ook verwijderd: {amount}.",
+          "picturesGone": {
+            "one": "De afbeelding is niet terug te halen.",
+            "other": "De afbeeldingen zijn niet terug te halen."
+          }
         }
       },
       "listUnreachable": {

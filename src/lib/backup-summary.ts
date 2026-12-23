@@ -10,7 +10,8 @@ import { collectCustomIconIds } from './custom-icons';
 import type { InspectedArchive } from './backup-archive';
 import type { BackupContentsSummary } from './auto-backup-types';
 
-export function summarizeBundle(bundle: Record<string, unknown>, inspected: Pick<InspectedArchive, 'pictures' | 'skipped'> | null): BackupContentsSummary {
+export function summarizeBundle(bundle: Record<string, unknown>, inspected: Pick<InspectedArchive, 'pictures' | 'pluginImages' | 'skipped'> | null): BackupContentsSummary {
+  const pictures = [...(inspected?.pictures ?? []), ...(inspected?.pluginImages ?? [])];
   const saved = (bundle.savedNotes as { index?: { notes?: unknown } } | undefined)?.index?.notes;
   return {
     ...(Array.isArray(saved) && saved.length > 0 ? { savedNotes: saved.length } : {}),
@@ -19,8 +20,8 @@ export function summarizeBundle(bundle: Record<string, unknown>, inspected: Pick
     hasCustomIcons: bundle.customIcons !== undefined,
     usesCustomIcons: collectCustomIconIds(bundle).size > 0,
     pictures: {
-      count: inspected?.pictures.length ?? 0,
-      bytes: inspected?.pictures.reduce((sum, picture) => sum + picture.bytes, 0) ?? 0,
+      count: pictures.length,
+      bytes: pictures.reduce((sum, picture) => sum + picture.bytes, 0),
       skipped: inspected?.skipped ?? 0,
     },
   };

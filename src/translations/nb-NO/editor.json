@@ -3415,6 +3415,25 @@
           "title": "Avinstallere {name}?",
           "message": "Utvidelsen forsvinner fra alle skjermer som viser den. De lagrede innstillingene og innloggingen blir også slettet.",
           "confirmLabel": "Avinstaller"
+        },
+        "savedData": {
+          "amount": {
+            "one": "{count} bilde, {size} til sammen",
+            "other": "{count} bilder, {size} til sammen"
+          },
+          "line": "Lagret: {amount}",
+          "clear": "Tøm lagrede data",
+          "clearAriaLabel": "Tøm lagrede data: {name}",
+          "clearConfirm": {
+            "title": "Tømme det {name} har lagret?",
+            "message": "Lagret: {amount}. Selve utvidelsen blir værende, med innstillingene og innloggingen.",
+            "confirmLabel": "Tøm"
+          },
+          "uninstallMessage": "Alt den har lagret, blir også slettet: {amount}.",
+          "picturesGone": {
+            "one": "Bildet kan ikke hentes tilbake.",
+            "other": "Bildene kan ikke hentes tilbake."
+          }
         }
       },
       "listUnreachable": {

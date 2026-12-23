@@ -257,6 +257,7 @@ describe('POST /api/backup: restore', () => {
       hiddenEvents: true,
       customIcons: false,
       savedNotes: false,
+      pluginStorage: false,
     });
     expect(json.missingIcons).toBe(0);
 

@@ -99,7 +99,7 @@ The host only *rejects* a manifest missing `id`, `name`, `version`, `moduleType`
 | `secrets` | array | API keys and credentials the plugin requires (see [Plugin Secrets](#plugin-secrets)). |
 | `auth` | object | Server-side auth adapter for APIs that need more than a static key: a declarative OAuth2 flow or the named Garmin Connect adapter. The host runs the entire sign-in flow and injects the resulting token into proxy requests (see [Server-Side Auth](#server-side-auth)). |
 | `allowedDomains` | array | Domains the plugin proxy can reach (e.g., `["api.example.com", "*.openweathermap.org"]`). Required for `pluginFetch` to work. |
-| `permissions` | array | Declared capabilities: `"network"`, `"secrets"`, `"events"`, `"storage"`, `"oauth"`, `"localNetwork"`. All except `"localNetwork"` are informational (transparency only); `"localNetwork"` is **runtime-enforced**: without it the proxy rejects URLs that resolve to RFC1918 / mDNS / link-local / loopback addresses. With it, those become reachable and only cloud-metadata and unspecified addresses stay blocked (see [LAN access](#lan-access)). Required for any plugin whose `allowedDomains` uses the `*` wildcard. |
+| `permissions` | array | Declared capabilities: `"network"`, `"secrets"`, `"events"`, `"storage"`, `"oauth"`, `"localNetwork"`. <!-- unreleased: plugin storage -->`"storage"` is needed to [save data and pictures](#saving-data-and-pictures). <!-- /unreleased -->All except `"localNetwork"` are informational (transparency only); `"localNetwork"` is **runtime-enforced**: without it the proxy rejects URLs that resolve to RFC1918 / mDNS / link-local / loopback addresses. With it, those become reachable and only cloud-metadata and unspecified addresses stay blocked (see [LAN access](#lan-access)). Required for any plugin whose `allowedDomains` uses the `*` wildcard. |
 | `configMigrations` | object | Version-keyed migration rules for renaming or adding config fields on update. |
 | `translations` | object | BCP-47 tag → path to a dictionary JSON file inside the plugin (e.g. `{ "de-DE": "translations/de-DE.json" }`). Looked up under the namespace `plugin:<pluginId>` via `__HS_SDK__.translate`. See [Translations](#translations) below. |
 | `providesState` | array | Shared-state keys the plugin publishes via `__HS_SDK__.publishState`, so the editor's visibility-condition picker can offer them. Each entry is `{ "key": "...", "label": "...", "sampleValues": ["..."] }` (sampleValues optional). Keys are declared un-prefixed, use only `a-z 0-9 _ : . -`, and the host prefixes them with `plugin:<id>:` (id lowercased). See [Shared State and Visibility Conditions](#shared-state-and-visibility-conditions). |
@@ -365,6 +365,10 @@ The host exposes a shared SDK on `window.__HS_SDK__` that plugins should use ins
 | `publishState` | function | `publishState(pluginId, key, value)`: publish a named string value other modules can condition their visibility on (see [Shared State and Visibility Conditions](#shared-state-and-visibility-conditions)) |
 | `clearState` | function | `clearState(pluginId, key)`: remove a published value so conditions on it evaluate as unknown again |
 | `reportProviderHealth` | function | `reportProviderHealth(pluginId, status)`: tell the host your upstream service is down or recovered (see [Reporting Service Outages](#reporting-service-outages)) |
+<!-- unreleased: plugin storage -->
+| `getData`, `listData`, `setData`, `removeData` | functions | Keep JSON on the hub for every display (see [Saving Data and Pictures](#saving-data-and-pictures)) |
+| `saveImage`, `listImages`, `removeImage` | functions | Keep pictures on the hub (see [Saving Pictures](#saving-pictures)) |
+<!-- /unreleased -->
 | `getAuthStatus` | function | `getAuthStatus(pluginId, memberId?)`: returns a **Promise** of `{ connected, expiresAt?, members? }` for a plugin with an [auth adapter](#server-side-auth). `memberId` and `members` are for plugins with [a sign-in for each person](#a-sign-in-for-each-person). Resolves to `{ connected: false }` on any error, so it never rejects. Read-only; connecting happens in the editor. |
 | `startAuth` | function | `startAuth(pluginId)`: opens the Connection panel's sign-in flow, so a custom config section can embed its own "Connect" button (see [Server-Side Auth](#server-side-auth)). Real behavior in the editor only. |
 | `locale` | string | The active BCP-47 locale tag, kept up to date as the user changes it |
@@ -697,6 +701,75 @@ Show this as "add the key in the editor" rather than as a connection error; aski
 
 ---
 
+<!-- unreleased: plugin storage -->
+## Saving Data and Pictures
+
+A plugin can keep JSON and pictures on the hub. Every display and the editor see the same copy, and it survives a restart, a plugin update and a cleared browser. Add `"storage"` to the manifest's `permissions`; without it every call is refused with `no-permission`.
+
+```tsx
+const { getData, setData, saveImage, listImages } = window.__HS_SDK__;
+
+const saved = await getData('my-plugin', 'last-seen');   // { value, revision } or null
+const result = await setData('my-plugin', 'last-seen', { id: 42 });
+if (!result.ok) console.warn(result.code, result.message);
+```
+
+| Call | Answers |
+|---|---|
+| `getData(pluginId, key)` | `{ value, revision }`, or `null` when nothing is saved under the key |
+| `listData(pluginId, prefix?)` | An array of `{ key, value, revision }` |
+| `setData(pluginId, key, value, { ifRevision? })` | `{ ok: true, revision }` or `{ ok: false, code, message, current? }` |
+| `removeData(pluginId, key)` | `{ ok: true }` or `{ ok: false, code, message }` |
+| `saveImage(pluginId, key, { url, headers?, secretInjections?, skipAuth?, memberId?, replace? })` | `{ ok: true, image }` or `{ ok: false, code, message }` |
+| `listImages(pluginId)` | An array of `{ key, url, width, height, bytes, savedAt }`, the shape of `image` above |
+| `removeImage(pluginId, key)` | `{ ok: true }` or `{ ok: false, code, message }` |
+
+- **Reads reject, saves do not.** A read that could not reach the hub rejects, so you never mistake a lost connection for "nothing saved" and write an empty list over a full one. A save or a removal always resolves, with `ok: false` when it did not happen.
+- **Keys** are 1 to 128 letters, digits, dots, colons, dashes or underscores. Give each thing its own key (`msg:123`) instead of one growing list, and find them with a prefix: `listData('my-plugin', 'msg:')`.
+- **Several displays run your plugin at once.** The last save wins unless you pass `ifRevision` with the `revision` you read. If somebody else saved in between, you get `conflict` with what is there now in `current`. `ifRevision: null` means "only if nothing is saved yet".
+- **Save when something changes, not on a timer.** Each change is a write to the SD card. Saving a value that is already there writes nothing.
+- **Do not keep passwords or keys here.** Any display can read this data, and it is in every backup. Use [Plugin Secrets](#plugin-secrets).
+- **People can leave.** If you save something under a family member's id, handle a person who no longer exists: removing somebody does not remove what your plugin saved about them.
+
+### Saving Pictures
+
+Give the hub an address and it downloads the picture for you, under the same rules as `pluginFetch`: `allowedDomains`, secrets and sign-ins all apply. Show it with the `url` you get back:
+
+```tsx
+const result = await saveImage('my-plugin', `photo:${message.id}`, { url: message.mediaUrl });
+if (result.ok) setPicture(result.image.url);
+```
+
+- PNG, JPEG, WebP and GIF are accepted. HEIC, the format an iPhone keeps its photos in, is not.
+- The hub stores its own WebP copy: turned the right way up, at most 2160 pixels on the longest side, the first frame of an animation, and without the photo's details such as where it was taken.
+- A key that already has a picture answers that picture and downloads nothing, even for a different address, so every display can ask for the same one. Pass `replace: true` to download again.
+- Do not save the `url`. It can change; ask `listImages` for the current one.
+
+### Storage Limits
+
+| What | Limit per plugin |
+|---|---|
+| Data | 1 MB and 1,000 keys |
+| Data saves and removals | 30 a minute |
+| Pictures | 200 MB and 500 pictures. All plugins together share 1 GB |
+| Pictures downloaded | 20 a minute |
+| One picture | 15 MB and 50 megapixels before it is made smaller |
+
+Nothing is deleted to make room. When a save is refused as `full`, remove what you no longer need.
+
+| `code` | Meaning |
+|---|---|
+| `offline`, `failed` | The hub could not be reached, or it failed without a reason |
+| `not-installed`, `no-permission` | The plugin is missing or switched off, or its manifest does not declare `"storage"` |
+| `bad-key`, `bad-value` | The key or the value cannot be saved |
+| `full`, `rate-limited`, `low-space` | Over a limit above, or the hub's card is nearly full |
+| `conflict` | Another display saved first (`ifRevision` only) |
+| `not-a-picture`, `too-big` | Not one of the accepted formats, damaged, or too large |
+| `fetch-failed`, `secret-missing`, `auth-expired` | The picture could not be downloaded, a key is not filled in, or the sign-in has run out |
+
+---
+
+<!-- /unreleased -->
 ## Plugin Secrets
 
 Plugins that need API keys or credentials declare them in the manifest's `secrets` array. Users configure the actual values through the editor UI. Secrets are stored on disk at `data/plugin-secrets/<pluginId>.json` (file mode `0600`, directory mode `0700`), outside the plugin's installation directory so plugin upgrades don't wipe them.
@@ -1046,11 +1119,18 @@ PATCH /api/plugins/install
 3. Stored auth tokens at `data/plugin-tokens/<pluginId>.json` and each person's in `data/plugin-member-tokens.json` are deleted, along with any half-finished sign-in flow
 4. The plugin directory `data/plugins/<pluginId>/` is removed
 5. The entry is removed from `data/plugins/installed.json`
+<!-- unreleased: plugin storage -->
+   Everything the plugin saved in `data/plugin-data/<pluginId>/` is deleted next. If there was anything, a backup is made first. It holds the data and not the pictures
+<!-- /unreleased -->
 6. The module is unregistered from the module registry and Zustand store, and the plugin's shared-state keys are cleared
 
 ### Restore
 
 A backup carries each plugin's folder (packed as an install takes it, up to 50 MB, smallest first while the whole backup stays under the 100 MB a restore accepts), its record and its plugin-level settings; secrets and tokens travel only in the credentials section. On restore each folder runs the install checks, `minAppVersion` included. One that passes replaces the installed copy at the backup's version, with no `previousVersion`. One that fails, or one the backup lists without its folder, keeps the hub's copy if there is one, with the backup's settings and on/off state; `previousVersion` is set to the backup's version when the hub's copy is newer, so migrations run. Otherwise it goes on `awaiting`, as does the module type of any plugin card on the restored screens with no plugin behind it. A restore never uninstalls anything.
+<!-- unreleased: plugin storage -->
+
+What a plugin saved with `setData` is in every backup, and a restore puts it back as it was. Its pictures are only in a backup made with pictures. A restore adds the pictures it holds and never takes away one the hub already has.
+<!-- /unreleased -->
 
 ---
 
@@ -1124,7 +1204,7 @@ Secret values are never sent to the client. The proxy resolves `{{placeholder}}`
 
 Plugin bundles execute in the browser's main thread via inline `<script>` injection. They share the same JavaScript context as the host application. The host reads the plugin's exports from `window.__HS_PLUGIN__` immediately after execution and then cleans up the global.
 
-Plugins have access to the full browser environment but should only interact with the host through the documented SDK (`window.__HS_SDK__`). The `permissions` field in the manifest is mostly informational, `"network"`, `"secrets"`, `"events"`, and `"storage"` exist for transparency so users see at a glance what a plugin does. The exception is `"localNetwork"`, which **is runtime-enforced**: without it, the proxy rejects URLs that resolve to RFC1918, mDNS, link-local, or loopback addresses. See [LAN access (`localNetwork`)](#lan-access) below.
+Plugins have access to the full browser environment but should only interact with the host through the documented SDK (`window.__HS_SDK__`). The `permissions` field in the manifest is mostly informational, `"network"`, `"secrets"`, `"events"`, and `"storage"` exist for transparency so users see at a glance what a plugin does. The exception is `"localNetwork"`, which **is runtime-enforced**: without it, the proxy rejects URLs that resolve to RFC1918, mDNS, link-local, or loopback addresses. See [LAN access (`localNetwork`)](#lan-access) below.<!-- unreleased: plugin storage --> `"storage"` is enforced too: the hub keeps data and pictures only for a plugin that declares it.<!-- /unreleased -->
 
 ### Rate Limiting
 

@@ -3491,6 +3491,27 @@
           "title": "Odinstalować wtyczkę {name}?",
           "message": "Zniknie z każdego ekranu, który ją pokazuje. Jej zapisane ustawienia i logowanie też zostaną skasowane.",
           "confirmLabel": "Odinstaluj"
+        },
+        "savedData": {
+          "amount": {
+            "one": "{count} obraz, łącznie {size}",
+            "few": "{count} obrazy, łącznie {size}",
+            "many": "{count} obrazów, łącznie {size}",
+            "other": "{count} obrazu, łącznie {size}"
+          },
+          "line": "Zapisane: {amount}",
+          "clear": "Wyczyść zapisane dane",
+          "clearAriaLabel": "Wyczyść zapisane dane: {name}",
+          "clearConfirm": {
+            "title": "Wyczyścić to, co zapisała wtyczka {name}?",
+            "message": "Zapisane: {amount}. Sama wtyczka zostaje, razem z ustawieniami i logowaniem.",
+            "confirmLabel": "Wyczyść"
+          },
+          "uninstallMessage": "Wszystko, co zapisała, też zostanie skasowane: {amount}.",
+          "picturesGone": {
+            "one": "Tego obrazu nie da się odzyskać.",
+            "other": "Tych obrazów nie da się odzyskać."
+          }
         }
       },
       "listUnreachable": {

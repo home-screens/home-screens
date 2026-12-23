@@ -3427,6 +3427,25 @@
           "title": "¿Desinstalar {name}?",
           "message": "Se quita de todas las pantallas que lo muestran. También se borran sus ajustes guardados y su inicio de sesión.",
           "confirmLabel": "Desinstalar"
+        },
+        "savedData": {
+          "amount": {
+            "one": "{count} imagen, {size} en total",
+            "other": "{count} imágenes, {size} en total"
+          },
+          "line": "Guardado: {amount}",
+          "clear": "Borrar datos guardados",
+          "clearAriaLabel": "Borrar datos guardados: {name}",
+          "clearConfirm": {
+            "title": "¿Borrar lo que ha guardado {name}?",
+            "message": "Ha guardado {amount}. El plugin se queda, con sus ajustes y su inicio de sesión.",
+            "confirmLabel": "Borrar"
+          },
+          "uninstallMessage": "También se borra todo lo que ha guardado: {amount}.",
+          "picturesGone": {
+            "one": "La imagen no se puede recuperar.",
+            "other": "Las imágenes no se pueden recuperar."
+          }
         }
       },
       "listUnreachable": {

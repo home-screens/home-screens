@@ -1,6 +1,10 @@
 import type { ComponentType, ReactNode } from 'react';
 import type { ModuleStyle } from '@/types/config';
 import type { ProvidedStateKey } from '@/lib/shared-state-types';
+import type { pluginStorageClient } from '@/lib/plugin-storage-client';
+
+/** Data and pictures a plugin keeps on the hub: `getData` to `removeImage`. */
+type PluginStorageClient = typeof pluginStorageClient;
 
 /** Declaration for a secret a plugin requires (e.g. an API key) */
 export interface PluginSecretDeclaration {
@@ -134,10 +138,13 @@ export interface PluginManifest {
 export type PluginDataRequirement = 'location' | 'weather' | 'calendar';
 
 /** Declared plugin capabilities.
- *  Most are transparency-only ('network', 'secrets', 'events', 'storage', 'oauth').
+ *  Most are transparency-only ('network', 'secrets', 'events', 'oauth').
+ *  'storage' is RUNTIME-ENFORCED: the hub keeps data and pictures only for a
+ *  plugin that declares it.
  *  'localNetwork' is RUNTIME-ENFORCED: without it, the proxy rejects URLs
  *  that resolve to RFC1918 / mDNS / link-local addresses. With it, the
- *  relaxed check is applied; still blocks loopback and cloud-metadata IPs. */
+ *  relaxed check is applied: loopback is reachable too (a service on the hub
+ *  itself), and only cloud-metadata and unspecified addresses stay blocked. */
 export type PluginPermission = 'network' | 'secrets' | 'events' | 'storage' | 'localNetwork' | 'oauth';
 
 /**
@@ -441,7 +448,7 @@ export interface PluginError {
  * differs. A plugin calling them on a kiosk gets a resolved rejection, not a
  * TypeError that would take the whole display tree down.
  */
-export interface HsSdk {
+export interface HsSdk extends PluginStorageClient {
   // ── CSS class strings for consistent editor form styling ──────────
   INPUT_CLASS: string;
   NESTED_INPUT_CLASS: string;

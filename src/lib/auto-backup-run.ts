@@ -21,6 +21,8 @@ import { walkLibrary } from './library-files';
 import { composeBackupArchive } from './backup-archive';
 import { pictureBackupSet, RESTORE_FREE_SPACE_MARGIN } from './backup-pictures';
 import { buildBackupBundle } from './backup-compose';
+import { pluginImagesInBundle, type PluginImageRef } from './backup-plugin-images';
+import { pluginStorageSignature } from './plugin-storage';
 import { BACKUP_SECTIONS } from './backup-sections';
 import { getDataRoot, withDataTransaction } from './data-transaction';
 import { pluginsLeftOut } from './plugin-backup';
@@ -100,7 +102,8 @@ async function householdFingerprint(): Promise<string> {
       return '-';
     }
   }));
-  return parts.join('|');
+  // What plugins keep rides in every bundle too.
+  return [...parts, await pluginStorageSignature()].join('|');
 }
 
 export function isAutoBackupRunning(): boolean {
@@ -131,14 +134,14 @@ function errorDetail(err: unknown): string {
 }
 
 /** Write a copy under its `.partial` name, flush it, then give it its name. */
-async function writeCopy(name: string, json: string, bundle: unknown, pictures: readonly { path: string }[]): Promise<void> {
+async function writeCopy(name: string, json: string, bundle: unknown, pictures: readonly { path: string }[], pluginImages: readonly PluginImageRef[]): Promise<void> {
   const root = autoBackupRoot();
   await fs.mkdir(root, { recursive: true });
   const final = path.join(root, name);
   const partial = final + PARTIAL_SUFFIX;
   try {
-    if (pictures.length > 0) {
-      await pipeline(composeBackupArchive(bundle, pictures), createWriteStream(partial, { mode: 0o600 }));
+    if (pictures.length + pluginImages.length > 0) {
+      await pipeline(composeBackupArchive(bundle, pictures, pluginImages), createWriteStream(partial, { mode: 0o600 }));
     } else {
       await fs.writeFile(partial, json, { mode: 0o600 });
     }
@@ -202,7 +205,8 @@ async function saveCopy({ now, includeKeys, pictureChoice, keep, timezone, befor
     const { items } = await walkLibrary();
     pictures = pictureBackupSet(pictureChoice, bundle.config, items);
   }
-  const pictureBytes = pictures.reduce((sum, picture) => sum + picture.bytes, 0);
+  let pluginImages = pictureChoice === 'off' ? [] : pluginImagesInBundle(bundle);
+  const pictureBytes = [...pictures, ...pluginImages].reduce((sum, picture) => sum + picture.bytes, 0);
 
   const copies = await listAutoBackups();
   // The copies the new one will push out, which count as room it can use.
@@ -218,14 +222,15 @@ async function saveCopy({ now, includeKeys, pictureChoice, keep, timezone, befor
   const free = await autoBackupFreeBytes();
   let picturesLeftOut: AutoBackupState['picturesLeftOut'] = null;
   if (free !== undefined) {
-    if (pictures.length > 0) {
+    if (pictures.length + pluginImages.length > 0) {
       const needed = jsonBytes + pictureBytes + RESTORE_FREE_SPACE_MARGIN - freedBytes;
       if (needed > free) {
         picturesLeftOut = { neededBytes: needed, freeBytes: free };
         pictures = [];
+        pluginImages = [];
       }
     }
-    const needed = jsonBytes + (pictures.length > 0 ? pictureBytes + RESTORE_FREE_SPACE_MARGIN : JSON_FREE_SPACE_MARGIN);
+    const needed = jsonBytes + (pictures.length + pluginImages.length > 0 ? pictureBytes + RESTORE_FREE_SPACE_MARGIN : JSON_FREE_SPACE_MARGIN);
     if (needed - freedBytes > free) throw new NoRoomError();
     // Only when the room is needed do the old copies go first; otherwise
     // they stay until the new one is safely in place.
@@ -234,19 +239,20 @@ async function saveCopy({ now, includeKeys, pictureChoice, keep, timezone, befor
     }
   }
 
-  const withPictures = pictures.length > 0;
+  const pictureCount = pictures.length + pluginImages.length;
+  const withPictures = pictureCount > 0;
   const name = autoBackupFileName(
     wallClockMinutes(now, timezone),
     { withKeys: !!passphrase, extension: withPictures ? 'zip' : 'json', beforeRemoval },
     new Set(copies.map((copy) => copy.name)),
   );
-  await writeCopy(name, json, bundle, pictures);
+  await writeCopy(name, json, bundle, pictures, pluginImages);
   lock.cover = { name, fingerprint };
 
   for (const copy of copiesToRemove(await listAutoBackups(), keep, now)) {
     if (copy.name !== name) await removeAutoBackup(copy.name);
   }
-  return { name, keysLeftOut, picturesLeftOut, pictureCount: pictures.length, pluginsLeftOut: pluginsLeftOut(bundle) };
+  return { name, keysLeftOut, picturesLeftOut, pictureCount, pluginsLeftOut: pluginsLeftOut(bundle) };
 }
 
 /**
@@ -366,7 +372,7 @@ async function runLocked(reason: RunReason, now: Date): Promise<RunOutcome> {
 }
 
 /** What a removal that saves a copy first takes away; `notes` is saved notes cleared out. */
-export type RemovalKind = 'person' | 'group' | 'list' | 'notes';
+export type RemovalKind = 'person' | 'group' | 'list' | 'notes' | 'plugin data';
 
 /**
  * A copy this recent, with nothing but removals saved since it was made,
@@ -400,7 +406,7 @@ async function newestCopyStandsForNow(now: Date): Promise<boolean> {
 
 /**
  * Save one copy on the hub before a person, a group or a list is removed
- * or several saved notes are cleared out,
+ * or several saved notes or what a plugin saved are cleared out,
  * whether or not automatic backups are switched on, so "Removed the wrong
  * one" has a way back, then run `remove`. Settings and family data only: no
  * pictures, and nothing is sent to the storage folder, so the removal does

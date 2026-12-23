@@ -54,6 +54,9 @@ Home Screens stores all configuration as JSON files on disk. The main config fil
 | `data/plugin-tokens/` | Per-plugin account tokens from server-side auth adapters | `/api/plugins/auth/*` |
 | `data/plugin-member-tokens.json` | Each family member's own plugin sign-ins, for plugins that keep one per person. Mode 600 | `/api/plugins/auth/*` |
 | `data/plugin-secrets/` | Per-plugin secrets you enter yourself, kept outside `data/plugins/` because a plugin upgrade replaces that folder wholesale | `/api/plugins/secrets` |
+<!-- unreleased: plugin storage -->
+| `data/plugin-data/` | What plugins saved on the hub, a folder each: `data.json`, `images.json` and the pictures in `images/`. Deleted when the plugin is uninstalled | `/api/plugins/data`, `/api/plugins/images` |
+<!-- /unreleased -->
 | `data/custom-icons/` | The family's own icons: `index.json` lists them, and each picture sits beside it as a `.webp` named by its content | `/api/custom-icons` |
 
 Chore definitions and chore completions are **two separate files**. Copying only `data/chores.json` leaves every completion (and therefore every ticket earned) behind.
@@ -545,7 +548,7 @@ The remote control's Settings sheet has no password prompt. Restoring a key-carr
 
 ### Plugins in a backup
 
-Every backup carries your installed plugins: the exact version of each one, where it came from, whether it is switched on, and its settings. That includes plugins you installed from a link or a file, so a dead download link does not cost you the plugin. Restoring onto a new Pi puts them back, and their saved logins come back too when the backup includes your keys. There is no switch for this and no size limit of its own: when your plugins are large, the backup page says how much they add. A plugin is left out only if it would make the file too big to restore (100 MB), and the backup tells you which one when it is saved. A restore never uninstalls a plugin that is already on the hub.
+Every backup carries your installed plugins: the exact version of each one, where it came from, whether it is switched on, and its settings. That includes plugins you installed from a link or a file, so a dead download link does not cost you the plugin. Restoring onto a new Pi puts them back, and their saved logins come back too when the backup includes your keys. There is no switch for this and no size limit of its own: when your plugins are large, the backup page says how much they add. A plugin is left out only if it would make the file too big to restore (100 MB), and the backup tells you which one when it is saved. A restore never uninstalls a plugin that is already on the hub.<!-- unreleased: plugin storage --> What your plugins saved comes along too. Pictures they saved are only in a backup made with pictures.<!-- /unreleased -->
 
 If a plugin could not be put back (a backup made before plugins were included, a plugin that was too big to fit in the backup, or one that needs a newer Home Screens than the one you restored onto), the restore tells you which, its cards say they need their plugin again, and **Plugins** in the editor lists it under **Plugins to install again**. The button next to it is **Install** for a plugin from the plugin list, **Install from its link** for one installed from a link, and **Install from file…** otherwise. Its settings from the backup come back with it. **Not needed** takes it off the list.
 

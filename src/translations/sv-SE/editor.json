@@ -3415,6 +3415,25 @@
           "title": "Avinstallera {name}?",
           "message": "Det försvinner från alla skärmar som visar det. Dess sparade inställningar och inloggning raderas också.",
           "confirmLabel": "Avinstallera"
+        },
+        "savedData": {
+          "amount": {
+            "one": "{count} bild, {size} totalt",
+            "other": "{count} bilder, {size} totalt"
+          },
+          "line": "Sparat: {amount}",
+          "clear": "Rensa sparade data",
+          "clearAriaLabel": "Rensa sparade data: {name}",
+          "clearConfirm": {
+            "title": "Rensa det som {name} har sparat?",
+            "message": "Sparat: {amount}. Själva tillägget blir kvar, med sina inställningar och sin inloggning.",
+            "confirmLabel": "Rensa"
+          },
+          "uninstallMessage": "Allt det har sparat raderas också: {amount}.",
+          "picturesGone": {
+            "one": "Bilden går inte att få tillbaka.",
+            "other": "Bilderna går inte att få tillbaka."
+          }
         }
       },
       "listUnreachable": {
