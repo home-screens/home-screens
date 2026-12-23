@@ -1,6 +1,7 @@
 import Markdoc from '@markdoc/markdoc'
 import * as fs from 'fs'
 import * as path from 'path'
+import { isReleasedRoute } from './unreleased.mjs'
 
 /**
  * The Reference pages' generated parts. `content/generated/schema.json` is
@@ -244,8 +245,13 @@ function expandTypeReference(node, schema) {
   return parse(fieldsTable(type.fields, options))
 }
 
+/** The routes the site may show. */
+export function releasedRoutes(schema) {
+  return schema.routes.filter((route) => isReleasedRoute(route.path))
+}
+
 function expandEndpointList(schema) {
-  const rows = schema.routes.map((route) => {
+  const rows = releasedRoutes(schema).map((route) => {
     const levels = new Set(route.methods.map((m) => m.access))
     const access = levels.size === 1
       ? ACCESS_LABELS[route.methods[0].access]

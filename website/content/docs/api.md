@@ -666,6 +666,7 @@ Replaces the chore definitions. Requires a valid session. Send `{ "chores": [...
 
 ---
 
+<!-- unreleased: ask a grown-up first -->
 ## Asking a grown-up first
 
 With **Ask a grown-up first** on, `POST /api/rewards` from anyone who is not signed in asks for the reward instead of taking it. The answer then has `asked: { "id" }` next to the numbers. The tickets are set aside at once, so `balances` has what can still be spent. `GET /api/rewards` has `askFirst` and `requests`, each with `id`, `rewardName`, `emoji`, `cost`, `memberId`, `memberName`, `askedAt` and `status` (`waiting`, `yes` or `notYet`). A request nobody answers for seven days ends, and its tickets go back.
@@ -680,6 +681,7 @@ A grown-up's answer. Session required. **Body:** `{ "answer": "yes" }` or `"notY
 
 ---
 
+<!-- /unreleased -->
 ## Grown-up code
 
 An optional four-number code that keeps little hands off the bigger jobs. The wall, the kids' `/chores` page and a phone that is not signed in ask for it before any job the household ticked under **Settings > Family**; a signed-in session is never asked. It is a speed bump, not a lock: the password is the lock. The code is kept hashed in `data/grown-up-code.json` and is never sent anywhere.
@@ -1487,6 +1489,7 @@ The services that are set up but not working right now, which **Settings > API k
 
 ---
 
+<!-- unreleased: phone app -->
 ## Phone app
 
 The Home Screens app signs in once, with the password or through the family's account, and then holds a key of its own, sent as `Authorization: Bearer hsp_<id>_<secret>`. The key works in that header only, never in the address, and only on the `/api/phone` routes below. Changing the password, turning it off, **Sign everyone out** and removing the phone under **Settings > Security** all end it at once. A key that is not good any more gets `401` with `"code": "phone.unknown"`. After 10 wrong keys in 15 minutes from one address, more wrong ones get `429` with a `Retry-After` header.
@@ -1571,6 +1574,7 @@ Signs one phone out. One that came through the account has to sign in to the acc
 
 ---
 
+<!-- /unreleased -->
 ## All endpoints
 
 Every route the hub serves, generated from the route files, with the access each method needs:
@@ -1579,9 +1583,11 @@ Every route the hub serves, generated from the route files, with the access each
 - **Session**: a signed-in browser (the `hs-session` cookie).
 - **Display**: display access: a session, a display that has been let in, or the display key (see [Access](#access)).
 - **Media**: display access, or a signed link to one photo or video.
+<!-- unreleased: phone app -->
 - **Phone**: the key of a phone signed in with the Home Screens app (see [Phone app](#phone-app)).
+<!-- /unreleased -->
 - **Adopted display**: no token, but the `display` ID has to be one the hub has adopted (see [Display-only Pis](/docs/raspberry-pi#display-only-pis)).
 
-With no password set, only the adopted-display and phone checks apply.
+With no password set, only the adopted-display check applies<!-- unreleased: phone app -->, and a phone still needs its key<!-- /unreleased -->.
 
 {% endpoint-list /%}

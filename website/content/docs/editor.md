@@ -359,8 +359,10 @@ The notes and drawings your family keeps, by month: the same ones the phone's Sa
 
 The editor has no password until you set one. Once set, it covers the editor and the family remote; each display is remembered once it has been [let in](/docs/networking#which-displays-are-let-in), and the kids' chores page deliberately stays open.
 
-- **No password yet** and a **Set a password** button is the starting state. With a password on, the page offers **Change password**, **Turn the password off**, **Sign out**, and **Sign everyone out**, which ends every session on every device, phones with the Home Screens app included.
+- **No password yet** and a **Set a password** button is the starting state. With a password on, the page offers **Change password**, **Turn the password off**, **Sign out**, and **Sign everyone out**, which ends every session on every device<!-- unreleased: phone app -->, phones with the Home Screens app included<!-- /unreleased -->.
+<!-- unreleased: phone app -->
 - **Phones** lists the phones signed in with the Home Screens app: the name, whose it is, and when it was last used. The list beside each says what the phone is for: **Grown-up**, or **Kid view** for one child or for everyone's chores, which shows only chores and rewards. Switching back on the phone itself takes the password. **Remove** signs that one phone out right away. The list shows once there is a phone on it.
+<!-- /unreleased -->
 - Ticking **Remember me for 90 days** on the login page keeps you signed in for 90 days instead of 30.
 - **Display key** is the long string Home Assistant, shortcuts and bookmarked commands use instead of the password. **Reveal**, **Copy**, or **Make a new key**; anything using the old key stops until you give it the new one. Your displays do not use it and keep working.
 - **Forgot the password?** Run `home-screens-reset-password` on the Pi that runs Home Screens (not a display-only Pi) and set a new one. The login page says the same, and says what to do instead when Home Screens runs in [Docker](/docs/docker#what-is-different-from-a-raspberry-pi).

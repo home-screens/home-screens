@@ -24,14 +24,16 @@ Home Screens stores all configuration as JSON files on disk. The main config fil
 | `data/secrets.json` | API keys for external integrations (weather, calendar, photos, etc.) | `/api/secrets` |
 | `data/auth.json` | Password hash and session secret for editor authentication | (internal) |
 | `data/display-walls.json` | The wall browsers this hub has let in (a SHA-256 of each one's `hs-display` cookie secret, the display it last showed and how it was let in), the ids of removed walls, when the changeover window began and how many walls it has let in per display. Mode 600. A file that is there but cannot be read fails closed: no wall is known and no window is open. In no backup, and a restore leaves it alone | `/api/display/walls` |
+<!-- unreleased: phone app -->
 | `data/phone-keys.json` | The phones signed in with the Home Screens app: a SHA-256 of each one's key, its name, whose it is, whether it is in kid view, what it wants to be told, where Apple finds it, and the id of the account sign-in it came with. Also the ids of account sign-ins that may not come back, because a grown-up removed the phone or signed everyone out. Mode 600. A file that is there but cannot be read fails closed: no phone is known. In no backup, and a restore never brings a phone back | `/api/phones` |
 | `data/phone-news.json` | The last day the signed-in phones were told that all chores are done, so they hear it once a day. In no backup | (internal) |
+<!-- /unreleased -->
 | `data/grown-up-code.json` | The grown-up code's hash and salt, the secret its unlocks are signed with, the jobs it guards and how long an unlock lasts. Mode 600, never sent to a browser, in no backup | `/api/grown-up-code` |
 | `data/meals.json` | Meal library, weekly plan, checked-off grocery items, the family's meal ratings, household meal settings | `/api/meals/data` |
 | `data/family.json` | Shared family members, family groups, and legacy identity aliases | `/api/family` |
 | `data/chores.json` | Chore definitions | `/api/chores/data` |
 | `data/chore-completions.json` | Chore completion history (last 90 days) | `/api/chores` |
-| `data/rewards.json` | Reward definitions, ticket balances, redemption history, whether a grown-up is asked first and who is waiting for an answer | `/api/rewards/data` |
+| `data/rewards.json` | Reward definitions, ticket balances, redemption history<!-- unreleased: ask a grown-up first -->, whether a grown-up is asked first and who is waiting for an answer<!-- /unreleased --> | `/api/rewards/data` |
 | `data/google-tokens.json` | Google Calendar OAuth tokens | (internal) |
 | `data/icloud-accounts.json` | iCloud account credentials (app-specific passwords) for calendar sync | `/api/icloud/accounts` |
 | `data/todos.json` | Shared to-do lists (items, due days, people, repeats) | `/api/todo/lists` |

@@ -7,6 +7,7 @@ import { createLoader } from 'simple-functional-loader'
 import * as url from 'url'
 
 import { expandGeneratedTags, schemaPath } from './generated.mjs'
+import { releasedMarkdown } from './unreleased.mjs'
 
 const __filename = url.fileURLToPath(import.meta.url)
 const slugify = slugifyWithCounter()
@@ -143,7 +144,7 @@ export function buildSearchData(contentDir, cache = new Map()) {
   return files.map((file) => {
     // content/docs/index.md -> /docs, content/docs/api.md -> /docs/api
     let url = `/${file.replace(/\.md$/, '').replace(/\/index$/, '')}`
-    let md = fs.readFileSync(path.join(contentDir, file), 'utf8')
+    let md = releasedMarkdown(fs.readFileSync(path.join(contentDir, file), 'utf8'))
 
     let sections
 
