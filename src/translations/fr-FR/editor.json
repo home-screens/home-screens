@@ -387,7 +387,9 @@
       "fromOnly": "à partir de {start}",
       "untilOnly": "jusqu’à {end}",
       "window": "de {start} à {end}",
-      "windowSpanned": "{start} jusqu’à {end} {span}"
+      "windowSpanned": "{start} jusqu’à {end} {span}",
+      "windowToNextDayEnd": "{start} jusqu’à la fin du lendemain",
+      "windowToDayEnd": "{start} jusqu’à la fin de la journée {count} jours plus tard"
     },
     "sun": {
       "kindLabel": "{end} : type d’heure",
@@ -412,7 +414,9 @@
           "sunStart": "du {start} à {end} {span}",
           "sunEnd": "de {start} au {end} {span}",
           "sunBoth": "du {start} au {end} {span}"
-        }
+        },
+        "windowToNextDayEnd": "du {start} jusqu’à la fin du lendemain",
+        "windowToDayEnd": "du {start} jusqu’à la fin de la journée {count} jours plus tard"
       },
       "today": "Aujourd’hui, le soleil se lève à {sunrise} et se couche à {sunset}. Le mur le suit chaque jour.",
       "noneToday": "Aujourd’hui, le soleil ne se lève pas ou ne se couche pas à la maison : une heure du soleil compte comme vide.",

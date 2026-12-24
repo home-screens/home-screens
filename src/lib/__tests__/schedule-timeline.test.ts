@@ -278,7 +278,7 @@ describe('dragScheduleEdge', () => {
       expect(lit(after, SAT)).toEqual([[0, MINUTES_PER_DAY]]);
       // The grip on Saturday's end still knows which window it closes.
       expect(computeWeekSegments(after).find((s) => s.day === SAT)?.closingAnchorDay).toBe(SUN);
-      expect(describeSchedule(after, t, 'en-US', '12h').short).toBe('Sun, 8:00 AM until 12:00 AM 7 days later');
+      expect(describeSchedule(after, t, 'en-US', '12h').short).toBe('Sun, 8:00 AM until the end of the day 6 days later');
     });
 
     it('takes a span from that midnight back to a set time', () => {

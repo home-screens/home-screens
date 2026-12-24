@@ -387,7 +387,9 @@
       "fromOnly": "vanaf {start}",
       "untilOnly": "tot {end}",
       "window": "{start} tot {end}",
-      "windowSpanned": "{start} tot {end} {span}"
+      "windowSpanned": "{start} tot {end} {span}",
+      "windowToNextDayEnd": "{start} tot het einde van de volgende dag",
+      "windowToDayEnd": "{start} tot het einde van de dag {count} dagen later"
     },
     "sun": {
       "kindLabel": "{end}: soort tijd",
@@ -412,7 +414,9 @@
           "sunStart": "van {start} tot {end} {span}",
           "sunEnd": "van {start} tot {end} {span}",
           "sunBoth": "van {start} tot {end} {span}"
-        }
+        },
+        "windowToNextDayEnd": "van {start} tot het einde van de volgende dag",
+        "windowToDayEnd": "van {start} tot het einde van de dag {count} dagen later"
       },
       "today": "Vandaag komt de zon op om {sunrise} en gaat ze onder om {sunset}. De muur volgt dat elke dag.",
       "noneToday": "De zon komt thuis vandaag niet op of gaat niet onder, dus een zonnetijd telt als leeg.",

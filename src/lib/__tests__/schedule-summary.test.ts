@@ -57,10 +57,13 @@ describe('formatScheduleTime', () => {
   });
 
   it('fills the open end the way the display does when the window also spans days', () => {
-    // No end means "to the end of the day", so a span of 1 closes at the
-    // midnight two days on.
+    // No end means "to the end of the day", and is said that way.
     expect(formatScheduleTime({ startTime: '18:00', endDayOffset: 1 }, t, 'en-US', '24h'))
-      .toBe('18:00 until 00:00 2 days later');
+      .toBe('18:00 until the end of the next day');
+    expect(formatScheduleTime({ startTime: '08:00', endDayOffset: 6 }, t, 'en-US', '12h'))
+      .toBe('8:00 AM until the end of the day 6 days later');
+    expect(formatScheduleTime({ startTime: 'sunset', endDayOffset: 2 }, t, 'en-US', '12h'))
+      .toBe('from sunset until the end of the day 2 days later');
     // No start means "from midnight".
     expect(formatScheduleTime({ endTime: '09:00', endDayOffset: 2 }, t, 'en-US', '24h'))
       .toBe('00:00 until 09:00 2 days later');

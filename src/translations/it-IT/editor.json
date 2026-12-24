@@ -387,7 +387,9 @@
       "fromOnly": "dalle ore {start}",
       "untilOnly": "fino alle ore {end}",
       "window": "dalle ore {start} alle ore {end}",
-      "windowSpanned": "dalle ore {start} fino alle ore {end} {span}"
+      "windowSpanned": "dalle ore {start} fino alle ore {end} {span}",
+      "windowToNextDayEnd": "dalle ore {start} fino alla fine del giorno dopo",
+      "windowToDayEnd": "dalle ore {start} fino alla fine della giornata di {count} giorni dopo"
     },
     "sun": {
       "kindLabel": "{end}: tipo di orario",
@@ -412,7 +414,9 @@
           "sunStart": "dal {start} fino alle ore {end} {span}",
           "sunEnd": "dalle ore {start} fino al {end} {span}",
           "sunBoth": "dal {start} fino al {end} {span}"
-        }
+        },
+        "windowToNextDayEnd": "dal {start} fino alla fine del giorno dopo",
+        "windowToDayEnd": "dal {start} fino alla fine della giornata di {count} giorni dopo"
       },
       "today": "Oggi il sole sorge alle ore {sunrise} e tramonta alle ore {sunset}. La parete lo segue ogni giorno.",
       "noneToday": "Oggi a casa il sole non sorge o non tramonta, quindi un orario legato al sole conta come lasciato vuoto.",

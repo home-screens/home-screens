@@ -639,7 +639,8 @@ function hiddenCopy(em: number, capped: boolean): React.CSSProperties {
  * A plain centred message inside a card: no readings, or no reading of the
  * chosen kind. On a card too short for the whole message (a Compact chip),
  * `short` takes its place, at the largest of a few sizes it fits whole; on
- * one too small even for that, `tiny` (two words) beside an icon, on one line.
+ * one too small even for that, `tiny` (two words) beside an icon, on one line,
+ * and on one narrower than its longest word, the icon alone.
  * A sentence is never cut. Every form is measured out of sight at the box's
  * width, so the choice never changes what is measured. `bleedPx` is how far,
  * top and bottom together, a message that fills the whole card may reach into
@@ -658,6 +659,7 @@ export function HealthMessage({ children, short, tiny, bleedPx = 0, testId = 'sy
   const [short1Ref, short1] = useElementBox<HTMLParagraphElement>('border');
   const [short2Ref, short2] = useElementBox<HTMLParagraphElement>('border');
   const [tinyRef, tinyBox] = useElementBox('border');
+  const [wordRef, word] = useElementBox('border');
   const roomPx = box.height + bleedPx;
   const useShort = short != null && box.height > 0 && whole.height > roomPx;
   const shortAt = useShort ? [short0, short1, short2].findIndex((copy) => copy.height <= roomPx) : -1;
@@ -667,6 +669,8 @@ export function HealthMessage({ children, short, tiny, bleedPx = 0, testId = 'sy
   const tinyScale = tinyBox.width > box.width && box.width > 0 ? Math.max(TINY_LEAST_SCALE, (box.width - 1) / tinyBox.width) : 1;
   // Narrower even than that: the two words take a line each rather than being cut.
   const tinyWraps = box.width > 0 && tinyBox.width * TINY_LEAST_SCALE > box.width;
+  // Narrower than the longest of the few words at their least size: the icon alone, which says the words to a screen reader.
+  const iconOnly = word.width > 0 && word.width > box.width;
   const shortRefs = [short0Ref, short1Ref, short2Ref];
   const tinyRow = (style: React.CSSProperties) => (
     <span className="inline-flex items-center" style={{ gap: '0.5em', ...style }}>
@@ -684,7 +688,17 @@ export function HealthMessage({ children, short, tiny, bleedPx = 0, testId = 'sy
           {tinyRow({})}
         </div>
       )}
-      {useTiny ? (
+      {/* As wide as the longest of the few words at their least size. */}
+      {useShort && tiny != null && (
+        <div ref={wordRef} aria-hidden="true" className="absolute" style={{ left: 0, top: 0, visibility: 'hidden', width: 'min-content', fontSize: `${MESSAGE_EM * TINY_LEAST_SCALE}em` }}>
+          {tiny}
+        </div>
+      )}
+      {useTiny && iconOnly ? (
+        <p data-testid="system-health-message-icon" role="img" aria-label={tiny} style={{ ...MESSAGE_STYLE, maxWidth: 'none' }}>
+          <Cpu size="1.6em" aria-hidden="true" style={{ color: TONE_COLOR.quiet }} />
+        </p>
+      ) : useTiny ? (
         <p data-testid="system-health-message-tiny" className={tinyWraps ? undefined : 'whitespace-nowrap'} style={{ ...MESSAGE_STYLE, fontSize: `${MESSAGE_EM * tinyScale}em`, maxWidth: 'none' }}>
           {tinyRow({})}
         </p>

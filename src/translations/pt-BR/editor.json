@@ -387,7 +387,9 @@
       "fromOnly": "a partir das {start}",
       "untilOnly": "até {end}",
       "window": "das {start} às {end}",
-      "windowSpanned": "{start} até {end} {span}"
+      "windowSpanned": "{start} até {end} {span}",
+      "windowToNextDayEnd": "{start} até o fim do dia seguinte",
+      "windowToDayEnd": "{start} até o fim do dia {count} dias depois"
     },
     "sun": {
       "kindLabel": "{end}: tipo de horário",
@@ -412,7 +414,9 @@
           "sunStart": "do {start} às {end} {span}",
           "sunEnd": "das {start} ao {end} {span}",
           "sunBoth": "do {start} ao {end} {span}"
-        }
+        },
+        "windowToNextDayEnd": "do {start} até o fim do dia seguinte",
+        "windowToDayEnd": "do {start} até o fim do dia {count} dias depois"
       },
       "today": "Hoje o sol nasce às {sunrise} e se põe às {sunset}. O painel acompanha isso todos os dias.",
       "noneToday": "Hoje o sol não nasce ou não se põe em casa, então um horário do sol conta como vazio.",

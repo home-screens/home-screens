@@ -299,6 +299,51 @@ describe('a card too small for everything', () => {
     show({ view: 'tiles' }, { computer: computer('playroom', { freshness: 'none', reportedAt: null, readings: null }) });
     expect(screen.getByTestId('system-health-no-readings').textContent).toBe("This wall can't share its readings, but Home Screens can. Choose it in the editor.");
   });
+
+  it('a card narrower than the longest of the few words shows the icon alone, and still says the words', () => {
+    layOut((el) => {
+      if (el.dataset.testid === 'system-health-no-readings') return { w: 20, h: 6 };
+      if (el.style.width === 'min-content') return { w: 34, h: 10 };
+      if (el.tagName === 'P') return { w: 20, h: 90 };
+      return { w: 60, h: 12 };
+    });
+    show({ view: 'compact' }, { computer: computer('playroom', { freshness: 'none', reportedAt: null, readings: null }) });
+    const icon = screen.getByTestId('system-health-message-icon');
+    expect(icon.getAttribute('aria-label')).toBe('No readings');
+    expect(icon.textContent).toBe('');
+    expect(screen.queryByTestId('system-health-message-tiny')).toBeNull();
+  });
+
+  /** A gauge with no readings whose ring area is `side` square and whose sentence is `wordsH` high inside it. */
+  function emptyGauge(side: number, wordsH: number) {
+    layOut((el) => {
+      if (el.style.marginTop === '0.3em') return { w: side, h: side };
+      if (el.dataset.testid === 'system-health-message' && el.tagName === 'DIV') return { w: side, h: side };
+      if (el.tagName === 'P') return { w: side, h: wordsH };
+      return undefined;
+    });
+    show({ view: 'gauge' }, { computer: computer('playroom', { freshness: 'none', reportedAt: null, readings: null }) });
+    return screen.getByTestId('system-health-gauge');
+  }
+
+  it('a gauge with room says why it is empty inside its ring', () => {
+    const gauge = emptyGauge(240, 57);
+    expect(gauge.getAttribute('aria-hidden')).toBeNull();
+    expect(screen.getByTestId('system-health-message').textContent).toBe("This wall can't share its readings, but Home Screens can. Choose it in the editor.");
+  });
+
+  it('a gauge too small for the sentence gives the whole card to it, never a cut ring', () => {
+    for (const [side, wordsH] of [[30, 57], [90, 80]]) {
+      const gauge = emptyGauge(side, wordsH);
+      expect(gauge.getAttribute('aria-hidden')).toBe('true');
+      expect(gauge.style.visibility).toBe('hidden');
+      // The plain message, with its own shorter forms, is what is shown.
+      const shown = screen.getByTestId('system-health-message');
+      expect(shown.tagName).toBe('DIV');
+      expect(gauge.contains(shown)).toBe(false);
+      cleanup();
+    }
+  });
 });
 
 describe('every view on a card too small for its notice', () => {

@@ -80,9 +80,16 @@ export function formatScheduleTime(
   }
 
   // Once days are involved the open end has to be named, or the reader cannot
-  // tell which midnight it closes on. A missing end is the end of its day,
-  // which is the next day's midnight, so it counts one more day than the
-  // stored span.
+  // tell which midnight it closes on.
+  // An end left open on a later day is said as the end of that day: "12:00 AM
+  // 7 days later" for a span that closes on Saturday night made a reader count
+  // one day too many.
+  if (start && !end) {
+    const group = isSunTime(start) ? 'scheduleEditor.sun.summary' : 'scheduleEditor.summary';
+    const said = { start: formatClock(start, t, formattingLocale, timeFormat) };
+    return span === 1 ? t(`${group}.windowToNextDayEnd`, said) : t(`${group}.windowToDayEnd`, { ...said, count: span });
+  }
+
   const parts: Record<string, string | number> = {
     start: formatClock(start ?? '00:00', t, formattingLocale, timeFormat),
     end: formatClock(end ?? '00:00', t, formattingLocale, timeFormat),
@@ -96,7 +103,7 @@ export function formatScheduleTime(
   const clockEnd = sun === 'sunStart' ? end ?? '00:00' : sun === 'sunEnd' ? start ?? '00:00' : null;
   const hour = clockEnd === null ? null : spokenHour(clockEnd, formattingLocale, timeFormat);
   if (hour !== null) parts.count = hour;
-  const spanDays = end ? span : span + 1;
+  const spanDays = span;
   if (spanDays === 0) {
     return t(sun ? `scheduleEditor.sun.summary.window.${sun}` : 'scheduleEditor.summary.window', parts);
   }

@@ -114,7 +114,7 @@ export default function SystemHealthModule({ config, style, units, ownDisplayId,
     // a smaller chip still, two words.
     const short = computer === 'self' ? t('system-health.noReadingsSelfShort') : message;
     body = settings.view === 'gauge'
-      ? <GaugeMessage reading={settings.reading} aside={model.nameOf(data.computer)} message={message} model={model} />
+      ? <GaugeMessage reading={settings.reading} aside={model.nameOf(data.computer)} message={message} short={short} tiny={t('system-health.noReadingsTiny')} bleedPx={style.padding} model={model} />
       // It fills the card, so it may use half the card's padding above and below.
       : <HealthMessage testId="system-health-no-readings" short={short} tiny={t('system-health.noReadingsTiny')} bleedPx={style.padding}>{message}</HealthMessage>;
   } else {

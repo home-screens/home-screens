@@ -387,7 +387,9 @@
       "fromOnly": "from {start}",
       "untilOnly": "until {end}",
       "window": "{start} to {end}",
-      "windowSpanned": "{start} until {end} {span}"
+      "windowSpanned": "{start} until {end} {span}",
+      "windowToNextDayEnd": "{start} until the end of the next day",
+      "windowToDayEnd": "{start} until the end of the day {count} days later"
     },
     "sun": {
       "kindLabel": "{end}: kind of time",
@@ -412,7 +414,9 @@
           "sunStart": "{start} until {end} {span}",
           "sunEnd": "{start} until {end} {span}",
           "sunBoth": "{start} until {end} {span}"
-        }
+        },
+        "windowToNextDayEnd": "from {start} until the end of the next day",
+        "windowToDayEnd": "from {start} until the end of the day {count} days later"
       },
       "today": "Today the sun rises at {sunrise} and sets at {sunset}. The wall follows it each day.",
       "noneToday": "The sun does not rise or set at home today, so a sun time counts as left empty.",

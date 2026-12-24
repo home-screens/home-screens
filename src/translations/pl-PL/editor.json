@@ -395,7 +395,9 @@
       "fromOnly": "od {start}",
       "untilOnly": "do {end}",
       "window": "od {start} do {end}",
-      "windowSpanned": "od {start} do {end} {span}"
+      "windowSpanned": "od {start} do {end} {span}",
+      "windowToNextDayEnd": "od {start} do końca następnego dnia",
+      "windowToDayEnd": "od {start} do końca dnia {count} dni później"
     },
     "sun": {
       "kindLabel": "{end}: rodzaj godziny",
@@ -420,7 +422,9 @@
           "sunStart": "od {start} do {end} {span}",
           "sunEnd": "od {start} do {end} {span}",
           "sunBoth": "od {start} do {end} {span}"
-        }
+        },
+        "windowToNextDayEnd": "od {start} do końca następnego dnia",
+        "windowToDayEnd": "od {start} do końca dnia {count} dni później"
       },
       "today": "Dzisiaj słońce wschodzi o {sunrise}, a zachodzi o {sunset}. Ściana dostosowuje się do tego każdego dnia.",
       "noneToday": "Dzisiaj w domu słońce nie wschodzi albo nie zachodzi, więc pora według słońca liczy się jak puste pole.",

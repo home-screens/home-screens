@@ -387,7 +387,9 @@
       "fromOnly": "ab {start}",
       "untilOnly": "bis {end}",
       "window": "{start} bis {end}",
-      "windowSpanned": "{start} bis {end} {span}"
+      "windowSpanned": "{start} bis {end} {span}",
+      "windowToNextDayEnd": "{start} bis zum Ende des nächsten Tages",
+      "windowToDayEnd": "{start} bis zum Ende des Tages {count} Tage später"
     },
     "sun": {
       "kindLabel": "{end}: Art der Uhrzeit",
@@ -412,7 +414,9 @@
           "sunStart": "von {start} bis {end} {span}",
           "sunEnd": "von {start} bis {end} {span}",
           "sunBoth": "von {start} bis {end} {span}"
-        }
+        },
+        "windowToNextDayEnd": "von {start} bis zum Ende des nächsten Tages",
+        "windowToDayEnd": "von {start} bis zum Ende des Tages {count} Tage später"
       },
       "today": "Heute geht die Sonne um {sunrise} auf und um {sunset} unter. Die Wand richtet sich jeden Tag danach.",
       "noneToday": "Zu Hause geht die Sonne heute nicht auf oder nicht unter, deshalb zählt eine Sonnenzeit als leer.",

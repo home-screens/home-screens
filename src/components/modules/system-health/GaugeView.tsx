@@ -4,7 +4,7 @@ import { useLayoutEffect, useState } from 'react';
 import { TEXT_OPACITY } from '@/lib/constants';
 import { useElementBox } from '@/hooks/useElementBox';
 import { ArcGauge, TEMP_STOPS } from './health-draw';
-import { HealthHeader, READING_ICON, TrendLine, ViewParts, seriesOf, toneColor, useCardFit, useTypeWidth, windowLabel, wordsBesideNotice } from './parts';
+import { HealthHeader, HealthMessage, READING_ICON, TrendLine, ViewParts, seriesOf, toneColor, useCardFit, useTypeWidth, windowLabel, wordsBesideNotice } from './parts';
 import { SILENT_FADE, noticeFor, silenceOf, trendable, type HealthViewProps } from './view-support';
 import { GAUGE_HEADER_EM, GAUGE_VALUE, gaugeLeastRing, gaugeRingFits, linesFitRing, type RingLine } from './fit';
 import type { HealthModel } from './health-model';
@@ -13,23 +13,44 @@ import type { SystemHealthReading } from '@/types/config';
 /**
  * A gauge with nothing to show: the empty arc, faded, and a sentence inside
  * it saying why. For a computer that cannot share readings, or has no sensor
- * for the reading the card shows.
+ * for the reading the card shows. On a card whose ring cannot hold the
+ * sentence, the sentence takes the whole card, as on every other view, with
+ * its own shorter forms. The ring stays laid out, out of sight, so what is
+ * measured never changes with what is shown.
  */
-export function GaugeMessage({ reading, aside, message, model }: { reading: SystemHealthReading; aside: string; message: string; model: HealthModel }) {
+/** The least ring a sentence is drawn inside, in pixels, and the share of the ring's height the sentence may take. */
+const MESSAGE_RING = { leastPx: 60, share: 0.6 };
+
+export function GaugeMessage({ reading, aside, message, short = message, tiny, bleedPx, model }: { reading: SystemHealthReading; aside: string; message: string; short?: string; tiny?: string; bleedPx?: number; model: HealthModel }) {
   const [areaRef, area] = useElementBox();
-  const size = Math.max(60, Math.min(area.width, area.height));
+  const [wordsRef, words] = useElementBox<HTMLParagraphElement>('border');
+  const room = Math.min(area.width, area.height);
+  const size = Math.max(MESSAGE_RING.leastPx, room);
+  const plain = area.width > 0 && (room < MESSAGE_RING.leastPx || words.height > size * MESSAGE_RING.share);
   return (
-    <div className="flex flex-col h-full w-full" data-testid="system-health-gauge">
-      <HealthHeader icon={READING_ICON[reading]} title={model.t(`system-health.readings.${reading}`)} aside={aside} />
-      <div ref={areaRef} className="flex-1 min-h-0 flex items-start justify-center" style={{ marginTop: '0.3em' }}>
-        {area.width > 0 && (
-          <div className="relative" style={{ width: size, height: size }}>
-            <ArcGauge size={size} fraction={0} stops={TEMP_STOPS} faded />
-            <div className="absolute flex items-center justify-center text-center" style={{ top: 0, left: 0, right: 0, bottom: 0, padding: `0 ${Math.round(size * 0.2)}px` }}>
-              <p data-testid="system-health-message" style={{ fontSize: '0.85em', lineHeight: 1.4, opacity: TEXT_OPACITY.secondary }}>{message}</p>
+    <div className="relative h-full w-full">
+      {plain && (
+        <div className="flex flex-col h-full w-full">
+          <HealthMessage short={short} tiny={tiny} bleedPx={bleedPx}>{message}</HealthMessage>
+        </div>
+      )}
+      <div
+        className="flex flex-col h-full w-full"
+        data-testid="system-health-gauge"
+        aria-hidden={plain || undefined}
+        style={plain ? { position: 'absolute', top: 0, left: 0, visibility: 'hidden' } : undefined}
+      >
+        <HealthHeader icon={READING_ICON[reading]} title={model.t(`system-health.readings.${reading}`)} aside={aside} />
+        <div ref={areaRef} className="flex-1 min-h-0 flex items-start justify-center" style={{ marginTop: '0.3em' }}>
+          {area.width > 0 && (
+            <div className="relative" style={{ width: size, height: size }}>
+              <ArcGauge size={size} fraction={0} stops={TEMP_STOPS} faded />
+              <div className="absolute flex items-center justify-center text-center" style={{ top: 0, left: 0, right: 0, bottom: 0, padding: `0 ${Math.round(size * 0.2)}px` }}>
+                <p ref={wordsRef} data-testid={plain ? undefined : 'system-health-message'} style={{ fontSize: '0.85em', lineHeight: 1.4, opacity: TEXT_OPACITY.secondary }}>{message}</p>
+              </div>
             </div>
-          </div>
-        )}
+          )}
+        </div>
       </div>
     </div>
   );
@@ -115,7 +136,7 @@ export function GaugeView({ computer, readings, history, settings, model, clock,
   }, [noticeText, trendWanted, trendDropped, plan.body, area.width, area.height, fitKey, leastRing]);
 
   if (!face) {
-    return <GaugeMessage reading={settings.reading} aside={model.nameOf(computer)} message={model.t('system-health.noTemperature')} model={model} />;
+    return <GaugeMessage reading={settings.reading} aside={model.nameOf(computer)} message={model.t('system-health.noTemperature')} tiny={model.t('system-health.noReadingsTiny')} model={model} />;
   }
 
   const color = toneColor(face.tone);

@@ -387,7 +387,9 @@
       "fromOnly": "från {start}",
       "untilOnly": "till {end}",
       "window": "{start} till {end}",
-      "windowSpanned": "{start} till {end} {span}"
+      "windowSpanned": "{start} till {end} {span}",
+      "windowToNextDayEnd": "{start} till slutet av nästa dag",
+      "windowToDayEnd": "{start} till slutet av dagen {count} dagar senare"
     },
     "sun": {
       "kindLabel": "{end}: typ av tid",
@@ -412,7 +414,9 @@
           "sunStart": "{start} till {end} {span}",
           "sunEnd": "{start} till {end} {span}",
           "sunBoth": "{start} till {end} {span}"
-        }
+        },
+        "windowToNextDayEnd": "{start} till slutet av nästa dag",
+        "windowToDayEnd": "{start} till slutet av dagen {count} dagar senare"
       },
       "today": "I dag går solen upp {sunrise} och ned {sunset}. Väggen följer solen varje dag.",
       "noneToday": "Solen går varken upp eller ned hemma i dag, så en soltid räknas som tom.",

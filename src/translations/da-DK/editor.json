@@ -387,7 +387,9 @@
       "fromOnly": "fra {start}",
       "untilOnly": "til {end}",
       "window": "{start} til {end}",
-      "windowSpanned": "{start} til {end} {span}"
+      "windowSpanned": "{start} til {end} {span}",
+      "windowToNextDayEnd": "{start} til slutningen af næste dag",
+      "windowToDayEnd": "{start} til slutningen af dagen {count} dage senere"
     },
     "sun": {
       "kindLabel": "{end}: slags tidspunkt",
@@ -412,7 +414,9 @@
           "sunStart": "fra {start} til {end} {span}",
           "sunEnd": "fra {start} til {end} {span}",
           "sunBoth": "fra {start} til {end} {span}"
-        }
+        },
+        "windowToNextDayEnd": "fra {start} til slutningen af næste dag",
+        "windowToDayEnd": "fra {start} til slutningen af dagen {count} dage senere"
       },
       "today": "I dag står solen op kl. {sunrise} og går ned kl. {sunset}. Væggen følger den hver dag.",
       "noneToday": "Solen står ikke op eller går ikke ned derhjemme i dag, så et soltidspunkt tæller som tomt.",

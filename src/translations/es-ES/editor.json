@@ -387,7 +387,9 @@
       "fromOnly": "a partir de {start}",
       "untilOnly": "hasta {end}",
       "window": "de {start} a {end}",
-      "windowSpanned": "{start} hasta {end} {span}"
+      "windowSpanned": "{start} hasta {end} {span}",
+      "windowToNextDayEnd": "{start} hasta el final del día siguiente",
+      "windowToDayEnd": "{start} hasta el final del día {count} días después"
     },
     "sun": {
       "kindLabel": "{end}: tipo de hora",
@@ -424,7 +426,9 @@
             "other": "desde las {start} hasta el {end} {span}"
           },
           "sunBoth": "desde el {start} hasta el {end} {span}"
-        }
+        },
+        "windowToNextDayEnd": "desde el {start} hasta el final del día siguiente",
+        "windowToDayEnd": "desde el {start} hasta el final del día {count} días después"
       },
       "today": "Hoy el sol sale a las {sunrise} y se pone a las {sunset}. El monitor lo sigue cada día.",
       "noneToday": "Hoy el sol no sale o no se pone en casa, así que una hora del sol cuenta como vacía.",
