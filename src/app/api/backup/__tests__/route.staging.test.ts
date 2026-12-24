@@ -4,7 +4,7 @@ import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { NextRequest } from 'next/server';
 
-// Auth is stubbed, and three calls are wrapped so one test can make each
+// Auth is stubbed, and four calls are wrapped so one test can make each
 // fail once. Everything else, the stores, the zip, the plugin checks and the
 // commit, runs for real against the sandbox data/.
 vi.mock('@/lib/auth', async (importActual) => ({
@@ -26,13 +26,18 @@ vi.mock('@/lib/plugins', async (importActual) => {
   return { ...actual, stagePluginRestore: vi.fn(actual.stagePluginRestore) };
 });
 
+vi.mock('@/lib/auto-backup-run', async (importActual) => {
+  const actual = await importActual<typeof import('@/lib/auto-backup-run')>();
+  return { ...actual, saveCopyBeforeRestore: vi.fn(actual.saveCopyBeforeRestore) };
+});
+
 import { GET, POST } from '@/app/api/backup/route';
 import { readConfig, writeConfig } from '@/lib/config';
 import { getLatestSchemaVersion } from '@/lib/migrations';
 import { readCustomIcons } from '@/lib/custom-icon-data';
 import { parsePluginBackup } from '@/lib/backup-plugins';
 import { installPluginFromFile, stagePluginRestore } from '@/lib/plugins';
-import { runAutoBackup } from '@/lib/auto-backup-run';
+import { runAutoBackup, saveCopyBeforeRestore } from '@/lib/auto-backup-run';
 import { autoBackupRoot, listAutoBackups } from '@/lib/auto-backup-files';
 import { updateAutoBackupState, EMPTY_AUTO_BACKUP_STATE } from '@/lib/auto-backup-state';
 import { composeBackupArchive, stageRestoreArchive, stagedArchivePath } from '@/lib/backup-archive';
@@ -103,6 +108,7 @@ beforeEach(async () => {
   vi.mocked(readCustomIcons).mockReset();
   vi.mocked(parsePluginBackup).mockReset();
   vi.mocked(stagePluginRestore).mockReset();
+  vi.mocked(saveCopyBeforeRestore).mockReset();
   await fs.rm(autoBackupRoot(), { recursive: true, force: true });
   await fs.rm(BACKGROUNDS, { recursive: true, force: true });
   await fs.mkdir(BACKGROUNDS, { recursive: true });
@@ -297,6 +303,37 @@ describe('a restore with pictures, onto a hub that has newer ones', () => {
       'a.jpg': 'old a', 'a.live.mov': 'old clip', 'a-2.jpg': 'a newer a', 'a-2.live.mov': 'a newer clip',
       'film.mp4': 'old film', 'film-2.mp4': 'a newer film',
     });
+  });
+
+  it('only says to try again when another backup was still being written', async () => {
+    const source = await backUp('staged');
+    await fill(NEW);
+    vi.mocked(saveCopyBeforeRestore).mockResolvedValueOnce('busy');
+
+    const res = await POST(post(source));
+
+    expect(res.status).toBe(409);
+    expect((await res.json()).code).toBe('backup.stillSaving');
+    expect(await read()).toEqual({ 'beach.jpg': 'a newer beach', 'same.jpg': 'the same', 'size.jpg': 'two' });
+  });
+
+  it.each([['no-room', true], ['failed', false]] as const)('names a lack of room only when that was the reason (%s)', async (outcome, noRoom) => {
+    const source = await backUp('kept');
+    vi.mocked(saveCopyBeforeRestore).mockResolvedValueOnce(outcome);
+    expect(await (await POST(post(source))).json()).toMatchObject({ code: 'backup.noCopyBefore', noRoom });
+  });
+
+  it('says that the copy from before a restore brought no pictures, while the screens show some', async () => {
+    const source = await backUp('kept');
+    await fill(NEW);
+    expect(await (await POST(post(source))).json()).not.toHaveProperty('picturesNotInBackup');
+
+    const copy = (await listAutoBackups()).find((c) => c.beforeRestore)!;
+    expect(await (await POST(post({ _auto: copy.name }))).json()).toMatchObject({ picturesNotInBackup: true });
+
+    // Screens with no picture from the library: nothing to explain.
+    const plain = { _type: 'home-screens-backup', _version: 2, config: { ...config('Plain'), screens: [{ id: 's1', name: 'Plain', modules: [] }] } };
+    expect(await (await POST(post(plain))).json()).not.toHaveProperty('picturesNotInBackup');
   });
 
   it('keeps the zip and drops the staged pictures when no copy could be saved, then goes on when told to', async () => {

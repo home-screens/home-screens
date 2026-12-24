@@ -151,6 +151,7 @@
       "notABackup": "Dat bestand is geen back-up van Home Screens.",
       "noRoom": "Er is niet genoeg ruimte op Home Screens voor deze back-up.",
       "noRoomForPictures": "Er is niet genoeg ruimte op Home Screens voor de afbeeldingen in deze back-up.",
+      "stillSaving": "Er wordt nu al een back-up gemaakt. Probeer het zo opnieuw.",
       "damaged": "Deze back-up kon niet worden geopend. Een deel van het bestand is beschadigd of ontbreekt. Er is niets veranderd.",
       "stagedGone": "Die back-up staat niet meer klaar. Kies het bestand opnieuw.",
       "wrongSecret": "Dat wachtwoord of die herstelcode opent deze back-up niet."
@@ -684,6 +685,7 @@
       "one": "{count} afbeelding die hier dezelfde naam had, is ook bewaard, met een nummer achter de naam.",
       "other": "{count} afbeeldingen en video's die hier dezelfde namen hadden, zijn ook bewaard, met een nummer achter de naam."
     },
+    "restoreNoPictures": "In deze back-up zitten geen afbeeldingen, dus je schermen tonen de afbeeldingen die er nu zijn. Heeft het terugzetten er een vervangen, dan staat de vorige nog in Afbeeldingen & video's, met een nummer achter de naam.",
     "restoreMissing": "Sommige schermen gebruiken afbeeldingen die niet in deze back-up zaten. Open Afbeeldingen & video's om te zien welke.",
     "phoneRestoreMissing": "Sommige schermen gebruiken afbeeldingen die niet in deze back-up zaten. Welke dat zijn, zie je op de computer bij {place}.",
     "phoneRow": "Afbeeldingen in de back-up",
@@ -1009,7 +1011,8 @@
     "cantUndo": "Dit kan niet ongedaan worden gemaakt.",
     "backupFirst": "Home Screens bewaart eerst een back-up. Bedenk je je, dan kun je die op een computer terugzetten via {place}.",
     "noCopyTitle": "Terugzetten zonder weg terug?",
-    "noCopyBody": "Er kon geen back-up worden opgeslagen van hoe alles nu is. Misschien is er op Home Screens geen ruimte meer. Als je doorgaat, kun je het terugzetten niet ongedaan maken. Er is nog niets veranderd.",
+    "noCopyBody": "Er kon geen back-up worden opgeslagen van hoe alles nu is. Als je doorgaat, kun je het terugzetten niet ongedaan maken. Er is nog niets veranderd.",
+    "noCopyNoRoom": "Misschien is er op Home Screens geen ruimte meer.",
     "noCopyButton": "Toch terugzetten"
   },
   "library": {

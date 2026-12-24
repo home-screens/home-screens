@@ -462,7 +462,7 @@ Home Screens also saves one backup, without pictures, just before you remove a p
 
 A restore asks first: it shows when the backup was made and what is in it, and nothing changes until you say yes. Home Screens then saves a backup of how things are at that moment, without pictures, marked **Before a restore** in the same list and kept the same way. Your keys are in it only when **Include my keys and connected accounts** is on. If it cannot be saved, for example because the hub is out of room, nothing is changed and Home Screens asks whether to restore anyway, with no way back.
 
-A restore never deletes a picture. If the hub has a different picture with the same name as one in the backup, yours stays in **Pictures & videos** with a number added to its name (`beach.jpg` becomes `beach-2.jpg`), and the page says how many were kept that way.
+A restore never deletes a picture. If the hub has a different picture with the same name as one in the backup, yours stays in **Pictures & videos** with a number added to its name (`beach.jpg` becomes `beach-2.jpg`), and the page says how many were kept that way. A backup without pictures, **Before a restore** included, brings your screens back with the pictures the hub has now.
 
 When the pictures on your screens are not in your automatic backups, the page says so, with an **Include my pictures** button.
 

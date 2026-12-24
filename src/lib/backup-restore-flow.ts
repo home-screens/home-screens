@@ -168,6 +168,8 @@ export interface RestoreResponse {
   missingIcons?: number;
   /** Screens, day rules and slideshows pointing at library files this hub does not hold. */
   missingPictures?: number;
+  /** The backup held no pictures, and the restored screens show some of the hub's own. */
+  picturesNotInBackup?: boolean;
   /** Plugins the backup put back, and the ones the restored screens still need. */
   plugins?: { restored?: number; awaiting?: { moduleType: string; name?: string }[] };
   /** What became of the pictures of a backup that holds some. `keptBeside`: ones of the hub's own, now under another name. */

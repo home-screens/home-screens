@@ -145,6 +145,8 @@ export default function SettingsSheet({ open, onClose, onBackup, backupBusy, bac
   const restoreSavedAtRef = useRef<string | null>(null);
   /** The hub could not keep a copy of how things were before the restore. */
   const [picturesKept, setPicturesKept] = useState(0);
+  const [picturesNotInBackup, setPicturesNotInBackup] = useState(false);
+  const [noRoomForCopy, setNoRoomForCopy] = useState(false);
   const restoreInputRef = useRef<HTMLInputElement>(null);
 
   const fetchStats = useCallback(async () => {
@@ -227,6 +229,7 @@ export default function SettingsSheet({ open, onClose, onBackup, backupBusy, bac
       setMissingIcons(0);
       setMissingPictures(0);
       setPicturesKept(0);
+      setPicturesNotInBackup(false);
       setIncludeIcons(getIncludeCustomIcons());
       setPictureChoiceState(getPictureBackupChoice());
       if (!byKey) {
@@ -340,17 +343,22 @@ export default function SettingsSheet({ open, onClose, onBackup, backupBusy, bac
         timeoutMs: null,
       });
       if (!res.ok) {
+        const refused = await res.json().catch(() => ({}));
         // Nothing has been replaced yet: go on without a copy to go back to?
-        if ((await res.json().catch(() => ({})))?.code === NO_COPY_CODE) {
+        if (refused?.code === NO_COPY_CODE) {
+          setNoRoomForCopy(refused.noRoom === true);
           setRestoreState('confirming-without-copy');
           return;
         }
-        throw new Error(`HTTP ${res.status}`);
+        setRestoreProblem(refusalSentence(refused, tCore));
+        setRestoreState('restore-failed');
+        return;
       }
-      const result = (await res.json().catch(() => ({}))) as { missingIcons?: number; missingPictures?: number; pictures?: { keptBeside?: number }; plugins?: { awaiting?: unknown[] } };
+      const result = (await res.json().catch(() => ({}))) as { missingIcons?: number; missingPictures?: number; pictures?: { keptBeside?: number }; picturesNotInBackup?: boolean; plugins?: { awaiting?: unknown[] } };
       setMissingIcons(result.missingIcons ?? 0);
       setMissingPictures(result.missingPictures ?? 0);
       setPicturesKept(result.pictures?.keptBeside ?? 0);
+      setPicturesNotInBackup(result.picturesNotInBackup === true);
       setAwaitingPlugins(result.plugins?.awaiting?.length ?? 0);
       void refreshCustomIcons();
       setRestoreState(credentialsSkippedRef.current ? 'done-without-keys' : 'done');
@@ -611,6 +619,11 @@ export default function SettingsSheet({ open, onClose, onBackup, backupBusy, bac
               {tCore('pictureBackup.restoreKept', { count: picturesKept })}
             </p>
           )}
+          {picturesNotInBackup && (restoreState === 'done' || restoreState === 'done-without-keys') && (
+            <p role="status" className="text-xs text-hs-text-secondary pl-[50px] pb-3">
+              {tCore('pictureBackup.restoreNoPictures')}
+            </p>
+          )}
           {missingPictures > 0 && (restoreState === 'done' || restoreState === 'done-without-keys') && (
             <p role="status" className="text-sm text-hs-warning-ink border border-hs-warning/40 bg-hs-warning/10 rounded-xl px-3.5 py-3 mt-1">
               {tCore('pictureBackup.phoneRestoreMissing', { place: settingsPlaceText(tCore, 'media') })}
@@ -778,7 +791,7 @@ export default function SettingsSheet({ open, onClose, onBackup, backupBusy, bac
       {restoreState === 'confirming-without-copy' && (
         <ConfirmSheet
           title={tCore('confirm.noCopyTitle')}
-          description={tCore('confirm.noCopyBody')}
+          description={[tCore('confirm.noCopyBody'), noRoomForCopy && tCore('confirm.noCopyNoRoom')].filter(Boolean).join(' ')}
           confirmLabel={tCore('confirm.noCopyButton')}
           onConfirm={() => void handleRestoreConfirm({ withoutCopy: true })}
           onCancel={cancelRestore}

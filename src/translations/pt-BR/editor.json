@@ -1152,7 +1152,6 @@
         "backUpNow": "Fazer backup agora",
         "backingUp": "Fazendo backup…",
         "runRefused": {
-          "busy": "Um backup está sendo salvo agora. Tente de novo daqui a pouco.",
           "updating": "Uma atualização está sendo instalada. Tente de novo quando ela terminar.",
           "failed": "Não foi possível conectar ao Home Screens para começar o backup. Verifique a conexão e tente de novo."
         },

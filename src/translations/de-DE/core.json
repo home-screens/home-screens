@@ -151,6 +151,7 @@
       "notABackup": "Diese Datei ist kein Home-Screens-Backup.",
       "noRoom": "Auf Home Screens ist nicht genug Platz für dieses Backup.",
       "noRoomForPictures": "Auf Home Screens ist nicht genug Platz für die Bilder in diesem Backup.",
+      "stillSaving": "Gerade wird schon ein Backup gespeichert. Versuch es gleich noch einmal.",
       "damaged": "Dieses Backup ließ sich nicht öffnen. Ein Teil der Datei ist beschädigt oder fehlt. Es wurde nichts geändert.",
       "stagedGone": "Dieses Backup liegt nicht mehr bereit. Wähle die Datei noch einmal aus.",
       "wrongSecret": "Dieses Passwort oder dieser Wiederherstellungscode öffnet das Backup nicht."
@@ -684,6 +685,7 @@
       "one": "{count} Bild, das hier denselben Namen hatte, ist auch noch da, mit einer Nummer am Namen.",
       "other": "{count} Bilder und Videos, die hier dieselben Namen hatten, sind auch noch da, mit einer Nummer am Namen."
     },
+    "restoreNoPictures": "In diesem Backup sind keine Bilder, deine Bildschirme zeigen also die, die jetzt hier sind. Hat eine Wiederherstellung eines davon ersetzt, ist das vorherige noch unter „Bilder & Videos“, mit einer Nummer am Namen.",
     "restoreMissing": "Einige Bildschirme zeigen Bilder, die in dieser Sicherung nicht dabei waren. Unter „Bilder & Videos“ siehst du, welche.",
     "phoneRestoreMissing": "Einige Bildschirme zeigen Bilder, die in dieser Sicherung nicht dabei waren. Welche das sind, siehst du am Computer unter {place}.",
     "phoneRow": "Bilder in der Sicherung",
@@ -1009,7 +1011,8 @@
     "cantUndo": "Das lässt sich nicht rückgängig machen.",
     "backupFirst": "Vorher speichert Home Screens ein Backup. Wenn du es dir anders überlegst, stelle es am Computer unter {place} wieder her.",
     "noCopyTitle": "Wiederherstellen ohne Weg zurück?",
-    "noCopyBody": "Ein Backup vom jetzigen Stand konnte nicht gespeichert werden. Vielleicht ist auf Home Screens kein Platz mehr. Wenn du weitermachst, lässt sich diese Wiederherstellung nicht rückgängig machen. Bis jetzt wurde nichts geändert.",
+    "noCopyBody": "Ein Backup vom jetzigen Stand konnte nicht gespeichert werden. Wenn du weitermachst, lässt sich diese Wiederherstellung nicht rückgängig machen. Bis jetzt wurde nichts geändert.",
+    "noCopyNoRoom": "Vielleicht ist auf Home Screens kein Platz mehr.",
     "noCopyButton": "Trotzdem wiederherstellen"
   },
   "library": {

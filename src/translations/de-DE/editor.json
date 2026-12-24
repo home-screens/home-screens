@@ -1152,7 +1152,6 @@
         "backUpNow": "Jetzt sichern",
         "backingUp": "Wird gesichert…",
         "runRefused": {
-          "busy": "Gerade wird schon ein Backup gespeichert. Versuch es gleich noch einmal.",
           "updating": "Gerade wird ein Update installiert. Versuch es noch einmal, wenn es fertig ist.",
           "failed": "Home Screens war nicht erreichbar, deshalb konnte das Backup nicht starten. Prüf die Verbindung und versuch es noch einmal."
         },

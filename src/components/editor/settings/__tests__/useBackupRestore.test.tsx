@@ -249,6 +249,29 @@ describe('a JSON file', () => {
     expect(result.current).toMatchObject({ finished: false, busy: false });
   });
 
+  it('gives a lack of room as the reason only when the hub does', async () => {
+    hub(json({ error: 'no copy', code: 'backup.noCopyBefore', noRoom: true }, 409), json({ restored: { config: true } }));
+    const { result } = mount();
+    await act(async () => { await result.current.restoreFile(jsonFile(PLAIN)); });
+    expect(mocks.confirm).toHaveBeenLastCalledWith(expect.objectContaining({ message: `${enUSCore.confirm.noCopyBody} ${enUSCore.confirm.noCopyNoRoom}` }));
+  });
+
+  it('says to try again, and offers nothing else, when another backup was still being saved', async () => {
+    const posted = hub(json({ error: 'busy', code: 'backup.stillSaving' }, 409));
+    const { result } = mount();
+    await act(async () => { await result.current.restoreFile(jsonFile(PLAIN)); });
+    expect(mocks.alert).toHaveBeenCalledWith(enUSCore.refusals.backup.stillSaving);
+    expect(mocks.confirm).toHaveBeenCalledTimes(1);
+    expect(posted).toEqual([PLAIN]);
+  });
+
+  it('knows when the backup held no pictures', async () => {
+    hub(json({ restored: { config: true }, picturesNotInBackup: true }));
+    const { result } = mount();
+    await act(async () => { await result.current.restoreFile(jsonFile(PLAIN)); });
+    expect(result.current.picturesNotInBackup).toBe(true);
+  });
+
   it('counts the pictures kept beside restored ones', async () => {
     hub(json({ restored: { config: true }, pictures: { keptBeside: 2 } }));
     const { result } = mount();

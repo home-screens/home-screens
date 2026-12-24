@@ -399,7 +399,7 @@ describe('sending a copy to the storage folder', () => {
     await vi.waitFor(() => expect(mocks.uploadFile).toHaveBeenCalledTimes(2));
     await updateTodoData((data) => createList(data, { name: 'Late list' }).data);
     await saveCopyBeforeRemoval('person', removeNothing, { waitMs: 0 });
-    expect(await saveCopyBeforeRestore({ waitMs: 0 })).toBe(true);
+    expect(await saveCopyBeforeRestore({ waitMs: 0 })).toBe('saved');
     expect((await listAutoBackups()).map((copy) => [copy.beforeRemoval, !!copy.beforeRestore]).sort()).toEqual([[false, false], [true, false], [true, true]]);
     // Still sending, so nothing else may start sending.
     expect(await runAutoBackup({ reason: 'manual' })).toEqual({ ran: false, reason: 'busy' });
@@ -433,7 +433,7 @@ describe('saveCopyBeforeRestore', () => {
 
   it('saves its own copy even right after another one of the same setup', async () => {
     await runAutoBackup({ reason: 'manual' });
-    expect(await saveCopyBeforeRestore()).toBe(true);
+    expect(await saveCopyBeforeRestore()).toBe('saved');
     expect(await folderNames()).toHaveLength(2);
     expect(await beforeRestore()).toBe(1);
   });
@@ -451,7 +451,7 @@ describe('saveCopyBeforeRestore', () => {
     const { run, finish } = await sendingBackup();
     await updateTodoData((data) => createList(data, { name: 'Late list' }).data);
 
-    expect(await saveCopyBeforeRestore({ waitMs: 0 })).toBe(true);
+    expect(await saveCopyBeforeRestore({ waitMs: 0 })).toBe('saved');
     const [copy] = (await listAutoBackups()).filter((c) => c.beforeRestore);
     expect(JSON.stringify(await readCopy(copy.name))).toContain('Late list');
 
@@ -473,7 +473,7 @@ describe('saveCopyBeforeRestore', () => {
     const newer = path.join(autoBackupRoot(), 'home-screens-auto-backup-2099-01-01-0300.json');
     await fs.writeFile(newer, '{}');
     await fs.utimes(newer, new Date(Date.now() + 60_000), new Date(Date.now() + 60_000));
-    expect(await saveCopyBeforeRestore()).toBe(true);
+    expect(await saveCopyBeforeRestore()).toBe('saved');
     expect(await folderNames()).toContain(sending);
     finish({ ok: true });
     await run;
@@ -485,10 +485,10 @@ describe('saveCopyBeforeRestore', () => {
     const release = holdNextArchive();
     const run = runAutoBackup({ reason: 'manual' });
     await vi.waitFor(() => expect(mocks.heldArchive.value).toBeNull());
-    expect(await saveCopyBeforeRestore({ waitMs: 0 })).toBe(false);
+    expect(await saveCopyBeforeRestore({ waitMs: 0 })).toBe('busy');
     const saving = saveCopyBeforeRestore();
     release();
-    expect(await saving).toBe(true);
+    expect(await saving).toBe('saved');
     await run;
     expect(await folderNames()).toHaveLength(2);
     expect(await beforeRestore()).toBe(1);

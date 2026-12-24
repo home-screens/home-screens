@@ -41,7 +41,7 @@ import { NO_COPY_CODE } from '@/lib/backup-restore-flow';
 import { MAX_RESTORE_BYTES } from '@/lib/backup-limits';
 import {
   RESTORE_FREE_SPACE_MARGIN,
-  missingPictureCount,
+  pictureBackupSummary,
   pictureEntryProblem,
   planPictureWrites,
   type PictureWrite,
@@ -315,13 +315,19 @@ async function placePictures(staged: StagedPictures): Promise<void> {
   if (replaced > 0) enqueueCommand('all', 'reload');
 }
 
-/** Config references to pictures the library does not hold, once the restore has settled. */
-async function countMissingPictures(): Promise<number> {
+/**
+ * How the restored screens and the library stand to each other: references to
+ * pictures the library does not hold, and, for a backup that brought no
+ * pictures, whether the screens show any. Those are the hub's own of today,
+ * which is not what "everything is back" sounds like.
+ */
+async function pictureOutcome(broughtPictures: boolean): Promise<{ missingPictures: number; picturesNotInBackup?: true }> {
   try {
     const [config, library] = await Promise.all([readConfig(), walkLibrary()]);
-    return missingPictureCount(config, library);
+    const { missing, used } = pictureBackupSummary(config, library);
+    return { missingPictures: missing, ...(!broughtPictures && used.count > 0 ? { picturesNotInBackup: true as const } : {}) };
   } catch {
-    return 0;
+    return { missingPictures: 0 };
   }
 }
 
@@ -605,7 +611,8 @@ async function settleRestore(body: RestoreBundle, staged: StagedRestore, committ
     // hub does not hold, whether the backup was a JSON file (which never
     // carries pictures) or a zip that left some out. The Media library
     // page lists them.
-    missingPictures: await countMissingPictures(),
+    // `picturesNotInBackup` only when the backup replaced the screens.
+    ...await pictureOutcome(!!pictures || body.config === undefined),
     ...(pictures ? { pictures: pictures.report } : {}),
     plugins: pluginReportBody(pluginReport),
     // Present only when the bundle carried credentials. The editor needs
@@ -619,17 +626,20 @@ async function settleRestore(body: RestoreBundle, staged: StagedRestore, committ
 }
 
 /**
- * Whether a copy of how things are now was saved, or null when it could not
- * be and the family has not yet said to go on without one.
+ * Whether a copy of how things are now was saved, or the refusal when it was
+ * not and the family has not yet said to go on without one. Nothing has been
+ * replaced yet. Another backup still being written is over by itself in a
+ * while, so that one only says to try again; for the rest the same backup
+ * posted again with `_withoutCopy` goes ahead.
  */
-async function copyOfNow({ keptName, withoutCopy }: RestoreSource): Promise<boolean | null> {
+async function copyOfNow({ keptName, withoutCopy }: RestoreSource): Promise<boolean | NextResponse> {
   if (withoutCopy) return false;
-  return await saveCopyBeforeRestore({ restoring: keptName }) || null;
-}
-
-/** Nothing has been replaced yet. The same backup posted again with `_withoutCopy` goes ahead. */
-function noCopyToGoBackTo(): NextResponse {
-  const response = NextResponse.json(refusalBody(new RefusalError(409, NO_COPY_CODE, 'The backup of how things are now could not be saved, so there would be no way back from this restore. Nothing has been changed.')), { status: 409 });
+  const outcome = await saveCopyBeforeRestore({ restoring: keptName });
+  if (outcome === 'saved') return true;
+  if (outcome === 'busy') {
+    return NextResponse.json(refusalBody(new RefusalError(409, 'backup.stillSaving', 'A backup is being saved right now. Nothing has been changed. Try again in a moment.')), { status: 409 });
+  }
+  const response = NextResponse.json(refusalBody(new RefusalError(409, NO_COPY_CODE, 'The backup of how things are now could not be saved, so there would be no way back from this restore. Nothing has been changed.', { extra: { noRoom: outcome === 'no-room' } })), { status: 409 });
   askAgainRefusals.add(response);
   return response;
 }
@@ -689,9 +699,9 @@ async function restore(request: NextRequest, source: RestoreSource): Promise<Nex
     // Everything that can refuse this backup has had its say, and its
     // pictures are already on disk: from here on the hub's own data goes.
     const copySaved = await copyOfNow(source);
-    if (copySaved === null) {
+    if (copySaved instanceof NextResponse) {
       await staged.discard();
-      return noCopyToGoBackTo();
+      return copySaved;
     }
 
     const clientIp = getClientIP(request);
@@ -735,13 +745,13 @@ async function restore(request: NextRequest, source: RestoreSource): Promise<Nex
     const err = validateConfigForWrite(body) ?? newerSchemaProblem(body);
     if (err) return NextResponse.json({ error: err }, { status: 400 });
     const copySaved = await copyOfNow(source);
-    if (copySaved === null) return noCopyToGoBackTo();
+    if (copySaved instanceof NextResponse) return copySaved;
     await withDataTransaction(async () => {
       const planned = await planFamilyRestore({ config: body as unknown as ScreenConfiguration });
       await commitDataTransaction({ kind: 'backup-restore', changes: planned.changes, evidence: planned.evidence, rollbackOnError: true });
     });
     const pluginReport = await settlePlugins([], []);
-    return NextResponse.json({ restored: { config: true }, missingPictures: await countMissingPictures(), plugins: pluginReportBody(pluginReport), copySaved });
+    return NextResponse.json({ restored: { config: true }, ...await pictureOutcome(false), plugins: pluginReportBody(pluginReport), copySaved });
   }
 
   return notABackup();

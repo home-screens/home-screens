@@ -74,6 +74,8 @@ export interface BackupRestore {
   awaiting: number;
   /** How many pictures the last restore kept beside a restored one of the same name. */
   picturesKept: number;
+  /** The last backup restored held no pictures, and the screens show some. */
+  picturesNotInBackup: boolean;
   /** The last restore was asked to leave the backup's saved keys out. */
   keysLeftOut: boolean;
   /**
@@ -118,6 +120,7 @@ export function useBackupRestore({ onRestored, when }: Options): BackupRestore {
   const [finished, setFinished] = useState(false);
   const [awaiting, setAwaiting] = useState(0);
   const [picturesKept, setPicturesKept] = useState(0);
+  const [picturesNotInBackup, setPicturesNotInBackup] = useState(false);
   const [keysLeftOut, setKeysLeftOut] = useState(false);
   // The backup waiting on its password, between the questions and a
   // successful unlock.
@@ -147,6 +150,8 @@ export function useBackupRestore({ onRestored, when }: Options): BackupRestore {
     setAwaiting(told.awaiting);
     const kept = result.pictures?.keptBeside ?? 0;
     setPicturesKept(kept);
+    const noPictures = result.picturesNotInBackup === true;
+    setPicturesNotInBackup(noPictures);
     // The plugins that did come back are on the hub now; the editor loads them.
     void usePluginStore.getState().loadPlugins('editor');
 
@@ -156,7 +161,7 @@ export function useBackupRestore({ onRestored, when }: Options): BackupRestore {
     // of reloading the config.
     if (told.signInAgain) {
       await useConfirmStore.getState().alert(
-        [t('settings.dataPage.restore.signInAgain'), kept > 0 && tCore('pictureBackup.restoreKept', { count: kept }), ...notices].filter(Boolean).join('\n\n'),
+        [t('settings.dataPage.restore.signInAgain'), kept > 0 && tCore('pictureBackup.restoreKept', { count: kept }), noPictures && tCore('pictureBackup.restoreNoPictures'), ...notices].filter(Boolean).join('\n\n'),
         t('settings.dataPage.restore.completeTitle'),
       );
       window.location.assign('/login');
@@ -213,7 +218,7 @@ export function useBackupRestore({ onRestored, when }: Options): BackupRestore {
         setPending(null);
         const goOn = await useConfirmStore.getState().confirm({
           title: tCore('confirm.noCopyTitle'),
-          message: tCore('confirm.noCopyBody'),
+          message: [tCore('confirm.noCopyBody'), data.noRoom === true && tCore('confirm.noCopyNoRoom')].filter(Boolean).join(' '),
           confirmLabel: tCore('confirm.noCopyButton'),
           variant: 'danger',
         });
@@ -439,6 +444,7 @@ export function useBackupRestore({ onRestored, when }: Options): BackupRestore {
     finished,
     awaiting,
     picturesKept,
+    picturesNotInBackup,
     keysLeftOut,
     passwordPrompt: pending
       ? {

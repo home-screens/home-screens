@@ -97,6 +97,21 @@ test.describe('Defaults › Backups & data › Automatic backups', () => {
     await expect(page.getByRole('switch', { name: /Remind me/ })).toBeVisible();
   });
 
+  test('nothing can be restored while a backup is being saved', async ({ page, request }) => {
+    await putConfig(request, configWith('Kitchen'));
+    let running = true;
+    await page.route('**/api/backup/auto', async (route) => {
+      const response = await route.fetch();
+      await route.fulfill({ response, json: { ...await response.json(), running } });
+    });
+    await page.goto(DATA_PAGE);
+    const pick = page.getByRole('button', { name: 'Restore from a file' });
+    await expect(page.getByRole('button', { name: 'Backing up' })).toBeDisabled();
+    await expect(pick).toBeDisabled();
+    running = false;
+    await expect(pick).toBeEnabled({ timeout: 15_000 });
+  });
+
   test('back up now, then download, restore and remove the copy from the list', async ({ page, request }) => {
     await putConfig(request, configWith('Kitchen'));
     await page.goto(DATA_PAGE);

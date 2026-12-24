@@ -83,11 +83,6 @@ export function pictureBackupSummary(config: unknown, library: LibraryListing): 
   };
 }
 
-/** Config references to pictures the library does not hold, after a restore. */
-export function missingPictureCount(config: unknown, library: LibraryListing): number {
-  return pictureBackupSummary(config, library).missing;
-}
-
 // ── Restore ──────────────────────────────────────────────────────────
 
 const LIBRARY_PATH_RE = /^[^/]+(\/[^/]+)*$/;

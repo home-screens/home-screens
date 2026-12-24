@@ -59,6 +59,7 @@ interface Props {
  */
 export default function BackupsOverview({ backup, auto, when, pictureSummary, restoreBusy, away, onSeeCopies, onSaveOneFile }: Props) {
   const t = useTranslate('editor');
+  const tCore = useTranslate('core');
   const locale = useFormattingLocale();
   const { status } = backup;
   const { settings, save } = auto;
@@ -77,7 +78,7 @@ export default function BackupsOverview({ backup, auto, when, pictureSummary, re
   const backUpNow = async () => {
     setRunMessage(null);
     const refused = await backup.backUpNow();
-    if (refused) setRunMessage(t(`${K}.runRefused.${refused}`));
+    if (refused) setRunMessage(refused === 'busy' ? tCore('refusals.backup.stillSaving') : t(`${K}.runRefused.${refused}`));
   };
 
   const title = (() => {

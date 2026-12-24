@@ -151,6 +151,7 @@
       "notABackup": "Ese archivo no es una copia de seguridad de Home Screens.",
       "noRoom": "No hay espacio suficiente en Home Screens para esta copia de seguridad.",
       "noRoomForPictures": "No hay espacio suficiente en Home Screens para las imágenes de esta copia de seguridad.",
+      "stillSaving": "Ahora mismo se está guardando una copia. Vuelve a intentarlo en un momento.",
       "damaged": "No se pudo abrir esta copia. Parte del archivo está dañada o falta. No se cambió nada.",
       "stagedGone": "Esa copia ya no está esperando. Elige el archivo otra vez.",
       "wrongSecret": "Esa contraseña o ese código de recuperación no abre esta copia."
@@ -684,6 +685,7 @@
       "one": "También se ha conservado {count} imagen que ya estaba aquí con el mismo nombre, con un número añadido al nombre.",
       "other": "También se han conservado {count} imágenes y vídeos que ya estaban aquí con los mismos nombres, con un número añadido al nombre."
     },
+    "restoreNoPictures": "Esta copia no contiene imágenes, así que tus pantallas muestran las que hay aquí ahora. Si una restauración reemplazó alguna, la anterior sigue en Imágenes y vídeos, con un número añadido al nombre.",
     "restoreMissing": "Algunas pantallas usan imágenes que no estaban en esta copia. Abre Imágenes y vídeos para ver cuáles.",
     "phoneRestoreMissing": "Algunas pantallas usan imágenes que no estaban en esta copia. Puedes ver cuáles en el ordenador en {place}.",
     "phoneRow": "Imágenes en la copia",
@@ -1009,7 +1011,8 @@
     "cantUndo": "No se puede deshacer.",
     "backupFirst": "Antes se guarda una copia de seguridad en Home Screens. Si cambias de idea, restáurala en {place} desde un ordenador.",
     "noCopyTitle": "¿Restaurar sin vuelta atrás?",
-    "noCopyBody": "No se ha podido guardar una copia de cómo está todo ahora. Puede que no quede espacio en Home Screens. Si sigues, esta restauración no se podrá deshacer. Todavía no se ha cambiado nada.",
+    "noCopyBody": "No se ha podido guardar una copia de cómo está todo ahora. Si sigues, esta restauración no se podrá deshacer. Todavía no se ha cambiado nada.",
+    "noCopyNoRoom": "Puede que no quede espacio en Home Screens.",
     "noCopyButton": "Restaurar de todos modos"
   },
   "library": {

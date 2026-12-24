@@ -1152,7 +1152,6 @@
         "backUpNow": "Back up now",
         "backingUp": "Backing up…",
         "runRefused": {
-          "busy": "A backup is being saved right now. Try again in a moment.",
           "updating": "An update is being installed. Try again when it has finished.",
           "failed": "Couldn't reach Home Screens to start a backup. Check the connection and try again."
         },

@@ -151,6 +151,7 @@
       "notABackup": "Den filen är inte en säkerhetskopia från Home Screens.",
       "noRoom": "Det finns inte tillräckligt med utrymme i Home Screens för den här säkerhetskopian.",
       "noRoomForPictures": "Det finns inte tillräckligt med utrymme i Home Screens för bilderna i den här säkerhetskopian.",
+      "stillSaving": "En säkerhetskopia sparas just nu. Försök igen om en stund.",
       "damaged": "Det gick inte att öppna den här säkerhetskopian. En del av filen är skadad eller saknas. Inget har ändrats.",
       "stagedGone": "Den säkerhetskopian väntar inte längre. Välj filen igen.",
       "wrongSecret": "Det lösenordet eller den återställningskoden öppnar inte den här säkerhetskopian."
@@ -684,6 +685,7 @@
       "one": "{count} bild som fanns här med samma namn är också kvar, med en siffra tillagd i namnet.",
       "other": "{count} bilder och videor som fanns här med samma namn är också kvar, med en siffra tillagd i namnet."
     },
+    "restoreNoPictures": "Det finns inga bilder i den här säkerhetskopian, så dina skärmar visar dem som finns här nu. Om en återställning har ersatt någon av dem finns den tidigare bilden kvar i Bilder och videor, med en siffra tillagd i namnet.",
     "restoreMissing": "Några skärmar använder bilder som inte fanns med i den här säkerhetskopian. Öppna Bilder och videor för att se vilka.",
     "phoneRestoreMissing": "Några skärmar använder bilder som inte fanns med i den här säkerhetskopian. Se vilka på datorn i {place}.",
     "phoneRow": "Bilder i säkerhetskopian",
@@ -1009,7 +1011,8 @@
     "cantUndo": "Det går inte att ångra.",
     "backupFirst": "Home Screens sparar en säkerhetskopia först. Om du ångrar dig kan du återställa den under {place} på en dator.",
     "noCopyTitle": "Återställ utan någon väg tillbaka?",
-    "noCopyBody": "Det gick inte att spara en säkerhetskopia av hur allt är nu. Kanske är det slut på utrymme i Home Screens. Om du fortsätter går återställningen inte att ångra. Inget har ändrats än.",
+    "noCopyBody": "Det gick inte att spara en säkerhetskopia av hur allt är nu. Om du fortsätter går återställningen inte att ångra. Inget har ändrats än.",
+    "noCopyNoRoom": "Kanske är det slut på utrymme i Home Screens.",
     "noCopyButton": "Återställ ändå"
   },
   "library": {

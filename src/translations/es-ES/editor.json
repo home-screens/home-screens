@@ -1164,7 +1164,6 @@
         "backUpNow": "Hacer copia ahora",
         "backingUp": "Haciendo copia…",
         "runRefused": {
-          "busy": "Ahora mismo se está guardando una copia. Vuelve a intentarlo en un momento.",
           "updating": "Se está instalando una actualización. Vuelve a intentarlo cuando termine.",
           "failed": "No se pudo conectar con Home Screens para empezar la copia. Comprueba la conexión e inténtalo de nuevo."
         },

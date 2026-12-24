@@ -151,6 +151,7 @@
       "notABackup": "Ten plik nie jest kopią zapasową Home Screens.",
       "noRoom": "W Home Screens nie ma dość miejsca na tę kopię zapasową.",
       "noRoomForPictures": "W Home Screens nie ma dość miejsca na obrazy z tej kopii zapasowej.",
+      "stillSaving": "Kopia zapasowa właśnie się zapisuje. Spróbuj ponownie za chwilę.",
       "damaged": "Nie udało się otworzyć tej kopii zapasowej. Część pliku jest uszkodzona lub jej brakuje. Nic się nie zmieniło.",
       "stagedGone": "Ta kopia zapasowa już nie czeka. Wybierz plik jeszcze raz.",
       "wrongSecret": "To hasło lub ten kod odzyskiwania nie otwiera tej kopii zapasowej."
@@ -714,6 +715,7 @@
       "many": "Zachowano też {count} obrazów i filmów, które miały tu te same nazwy. Do nazw dodano numer.",
       "other": "Zachowano też {count} obrazu lub filmu o tych samych nazwach. Do nazw dodano numer."
     },
+    "restoreNoPictures": "W tej kopii zapasowej nie ma obrazów, więc ekrany pokazują te, które są tutaj teraz. Jeśli przywracanie zastąpiło któryś z nich, poprzedni nadal jest w sekcji Obrazy i filmy, z numerem dodanym do nazwy.",
     "restoreMissing": "Niektóre ekrany używają obrazów, których nie było w tej kopii zapasowej. Otwórz Obrazy i filmy, żeby sprawdzić, których.",
     "phoneRestoreMissing": "Niektóre ekrany używają obrazów, których nie było w tej kopii zapasowej. Które to obrazy, sprawdzisz na komputerze w sekcji {place}.",
     "phoneRow": "Obrazy w kopii zapasowej",
@@ -1079,7 +1081,8 @@
     "cantUndo": "Tego nie da się cofnąć.",
     "backupFirst": "Home Screens najpierw zapisuje kopię zapasową. Jeśli zmienisz zdanie, przywróć ją na komputerze w sekcji {place}.",
     "noCopyTitle": "Przywrócić bez możliwości powrotu?",
-    "noCopyBody": "Nie udało się zapisać kopii tego, jak jest teraz. Być może w Home Screens brakuje miejsca. Jeśli przejdziesz dalej, tego przywrócenia nie da się cofnąć. Na razie nic się nie zmieniło.",
+    "noCopyBody": "Nie udało się zapisać kopii tego, jak jest teraz. Jeśli przejdziesz dalej, tego przywrócenia nie da się cofnąć. Na razie nic się nie zmieniło.",
+    "noCopyNoRoom": "Być może w Home Screens brakuje miejsca.",
     "noCopyButton": "Przywróć mimo to"
   },
   "library": {

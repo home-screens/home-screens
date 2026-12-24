@@ -151,6 +151,7 @@
       "notABackup": "Esse arquivo não é um backup do Home Screens.",
       "noRoom": "Não há espaço suficiente no Home Screens para este backup.",
       "noRoomForPictures": "Não há espaço suficiente no Home Screens para as fotos e os vídeos deste backup.",
+      "stillSaving": "Um backup está sendo salvo agora. Tente de novo daqui a pouco.",
       "damaged": "Não foi possível abrir este backup. Parte do arquivo está danificada ou faltando. Nada foi alterado.",
       "stagedGone": "Esse backup não está mais esperando. Escolha o arquivo de novo.",
       "wrongSecret": "Essa senha ou esse código de recuperação não abre este backup."
@@ -686,6 +687,7 @@
       "one": "{count} foto ou vídeo que estava aqui com o mesmo nome também foi mantido, com um número no fim do nome.",
       "other": "{count} fotos e vídeos que estavam aqui com os mesmos nomes também foram mantidos, com um número no fim do nome."
     },
+    "restoreNoPictures": "Este backup não tem fotos, então suas telas mostram as que estão aqui agora. Se uma restauração substituiu alguma delas, a anterior ainda está em Fotos e vídeos, com um número no fim do nome.",
     "restoreMissing": "Algumas telas usam fotos que não estavam neste backup. Abra Fotos e vídeos para ver quais.",
     "phoneRestoreMissing": "Algumas telas usam fotos que não estavam neste backup. Veja quais no computador em {place}.",
     "phoneRow": "Fotos no backup",
@@ -1011,7 +1013,8 @@
     "cantUndo": "Não dá para desfazer.",
     "backupFirst": "Antes, o Home Screens salva um backup. Se mudar de ideia, restaure-o num computador, em {place}.",
     "noCopyTitle": "Restaurar sem poder voltar atrás?",
-    "noCopyBody": "Não foi possível salvar um backup de como tudo está agora. Talvez não haja mais espaço no Home Screens. Se você continuar, esta restauração não poderá ser desfeita. Nada foi alterado ainda.",
+    "noCopyBody": "Não foi possível salvar um backup de como tudo está agora. Se você continuar, esta restauração não poderá ser desfeita. Nada foi alterado ainda.",
+    "noCopyNoRoom": "Talvez não haja mais espaço no Home Screens.",
     "noCopyButton": "Restaurar mesmo assim"
   },
   "library": {

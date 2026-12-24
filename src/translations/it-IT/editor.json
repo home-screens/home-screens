@@ -1152,7 +1152,6 @@
         "backUpNow": "Esegui il backup ora",
         "backingUp": "Backup in corso…",
         "runRefused": {
-          "busy": "In questo momento è in corso il salvataggio di un backup. Riprova tra un momento.",
           "updating": "È in corso l'installazione di un aggiornamento. Riprova quando è finita.",
           "failed": "Impossibile raggiungere Home Screens per avviare un backup. Controlla la connessione e riprova."
         },

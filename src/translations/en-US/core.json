@@ -151,6 +151,7 @@
       "notABackup": "That file isn't a Home Screens backup.",
       "noRoom": "There isn't enough room on Home Screens for this backup.",
       "noRoomForPictures": "There isn't enough room on Home Screens for the pictures in this backup.",
+      "stillSaving": "A backup is being saved right now. Try again in a moment.",
       "damaged": "This backup could not be opened. Part of the file is damaged or missing. Nothing was changed.",
       "stagedGone": "That backup is no longer waiting. Choose the file again.",
       "wrongSecret": "That password or recovery code does not open this backup."
@@ -684,6 +685,7 @@
       "one": "{count} picture that was here with the same name was kept too, with a number added to its name.",
       "other": "{count} pictures and videos that were here with the same names were kept too, with a number added to their names."
     },
+    "restoreNoPictures": "This backup has no pictures in it, so your screens show the ones that are here now. If a restore replaced one of them, the picture from before is still in Pictures & videos, with a number added to its name.",
     "restoreMissing": "Some screens use pictures that were not in this backup. Open Pictures & videos to see which.",
     "phoneRestoreMissing": "Some screens use pictures that were not in this backup. See which ones on the computer in {place}.",
     "phoneRow": "Pictures in the backup",
@@ -1009,7 +1011,8 @@
     "cantUndo": "This can't be undone.",
     "backupFirst": "Home Screens saves a backup first. If you change your mind, restore it under {place} on a computer.",
     "noCopyTitle": "Restore with no way back?",
-    "noCopyBody": "A backup of how things are now could not be saved. Home Screens may be out of room. If you go on, you cannot undo this restore. Nothing has been changed yet.",
+    "noCopyBody": "A backup of how things are now could not be saved. If you go on, you cannot undo this restore. Nothing has been changed yet.",
+    "noCopyNoRoom": "Home Screens may be out of room.",
     "noCopyButton": "Restore anyway"
   },
   "library": {

@@ -491,17 +491,20 @@ export async function saveCopyBeforeRemoval<T>(
  * Always a fresh copy: a restore can replace things the shared-copy check
  * does not watch, such as the family's own icons.
  *
- * Never stops the restore. A family with a full or failing card, or with
- * settings too damaged to copy, needs its backup back more than anyone.
- * A copy still being written is waited for; one being sent is not.
- * Answers whether there is a copy, so the family can be told when there is
- * not.
+ * Never throws: a family with a full or failing card, or with settings too
+ * damaged to copy, needs its backup back more than anyone, and is asked
+ * whether to go on without one. A copy still being written is waited for;
+ * one being sent is not. Answers what became of the copy, because `busy`
+ * passes by itself and the rest does not.
  */
 export async function saveCopyBeforeRestore(
   { restoring, now = new Date(), waitMs = REMOVAL_COPY_WAIT_MS }: { restoring?: string; now?: Date; waitMs?: number } = {},
-): Promise<boolean> {
+): Promise<CopyOutcome> {
   return ensureCopyBefore({ reason: 'before-restore', words: 'a restore', shareRecent: false, spare: restoring }, now, waitMs);
 }
+
+/** `busy`: another backup was still being written when the wait ran out. */
+export type CopyOutcome = 'saved' | 'busy' | AutoBackupErrorCode;
 
 interface CopyBefore {
   reason: 'before-removal' | 'before-restore';
@@ -512,21 +515,21 @@ interface CopyBefore {
   spare?: string;
 }
 
-/** Whether there is a copy of how things are now. Never throws. */
-async function ensureCopyBefore({ reason, words, shareRecent, spare }: CopyBefore, now: Date, waitMs: number): Promise<boolean> {
+/** Whether there is a copy of how things are now, or why not. Never throws. */
+async function ensureCopyBefore({ reason, words, shareRecent, spare }: CopyBefore, now: Date, waitMs: number): Promise<CopyOutcome> {
   const giveUpAt = Date.now() + waitMs;
   while (lock.writing) {
-    if (shareRecent && await newestCopyStandsForNow(now)) return true;
+    if (shareRecent && await newestCopyStandsForNow(now)) return 'saved';
     if (Date.now() >= giveUpAt) {
       log.warn(`Could not save a copy before ${words}: another backup was still being written`);
       audit({ action: 'auto_backup', result: 'failed', reason, code: 'busy' });
-      return false;
+      return 'busy';
     }
     await new Promise((resolve) => setTimeout(resolve, REMOVAL_COPY_POLL_MS));
   }
   return whileWriting(async () => {
     try {
-      if (shareRecent && await newestCopyStandsForNow(now)) return true;
+      if (shareRecent && await newestCopyStandsForNow(now)) return 'saved';
       const config = await readConfig();
       const settings = resolveAutoBackupSettings(config.settings?.autoBackup);
       const written = await saveCopy({
@@ -541,12 +544,12 @@ async function ensureCopyBefore({ reason, words, shareRecent, spare }: CopyBefor
       });
       audit({ action: 'auto_backup', result: 'ok', reason, file: written.name });
       log.info(`Saved ${written.name} before ${words}`);
-      return true;
+      return 'saved';
     } catch (err) {
       const code = errorCode(err);
       log.warn(`Could not save a copy before ${words} (${code}):`, errorDetail(err));
       audit({ action: 'auto_backup', result: 'failed', reason, code });
-      return false;
+      return code;
     }
   });
 }

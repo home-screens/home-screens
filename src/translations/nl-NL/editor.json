@@ -1152,7 +1152,6 @@
         "backUpNow": "Nu back-uppen",
         "backingUp": "Back-uppen…",
         "runRefused": {
-          "busy": "Er wordt nu al een back-up gemaakt. Probeer het zo opnieuw.",
           "updating": "Er wordt een update geïnstalleerd. Probeer het opnieuw als die klaar is.",
           "failed": "Kon Home Screens niet bereiken om een back-up te starten. Controleer de verbinding en probeer het opnieuw."
         },

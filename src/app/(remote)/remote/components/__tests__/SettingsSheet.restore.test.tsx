@@ -110,6 +110,25 @@ describe('Restore from the phone', () => {
     expect(posted).toEqual([BACKUP, { ...BACKUP, _withoutCopy: true }]);
   });
 
+  it('gives a lack of room as the reason only when the hub does', async () => {
+    await pick(BACKUP, json({ error: 'no copy', code: 'backup.noCopyBefore', noRoom: true }, 409));
+    fireEvent.click(screen.getByRole('button', { name: words.confirmButton }));
+    expect(await screen.findByText(`${enUSCore.confirm.noCopyBody} ${enUSCore.confirm.noCopyNoRoom}`)).toBeTruthy();
+  });
+
+  it('says to try again when another backup was still being saved', async () => {
+    await pick(BACKUP, json({ error: 'busy', code: 'backup.stillSaving' }, 409));
+    fireEvent.click(screen.getByRole('button', { name: words.confirmButton }));
+    expect(await screen.findByText(enUSCore.refusals.backup.stillSaving)).toBeTruthy();
+    expect(screen.queryByText(enUSCore.confirm.noCopyTitle)).toBeNull();
+  });
+
+  it('says so when the backup held no pictures', async () => {
+    await pick(BACKUP, json({ copySaved: true, picturesNotInBackup: true }));
+    fireEvent.click(screen.getByRole('button', { name: words.confirmButton }));
+    expect(await screen.findByText(enUSCore.pictureBackup.restoreNoPictures)).toBeTruthy();
+  });
+
   it('says how many pictures were kept beside restored ones', async () => {
     await pick(BACKUP, json({ copySaved: true, pictures: { keptBeside: 3 } }));
     fireEvent.click(screen.getByRole('button', { name: words.confirmButton }));

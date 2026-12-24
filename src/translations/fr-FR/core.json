@@ -151,6 +151,7 @@
       "notABackup": "Ce fichier n'est pas une sauvegarde Home Screens.",
       "noRoom": "Il n'y a pas assez de place sur Home Screens pour cette sauvegarde.",
       "noRoomForPictures": "Il n'y a pas assez de place sur Home Screens pour les images de cette sauvegarde.",
+      "stillSaving": "Une sauvegarde est déjà en cours. Merci de réessayer dans un instant.",
       "damaged": "Cette sauvegarde n'a pas pu être ouverte. Une partie du fichier est abîmée ou manquante. Rien n'a été modifié.",
       "stagedGone": "Cette sauvegarde n'est plus en attente. Choisissez de nouveau le fichier.",
       "wrongSecret": "Ce mot de passe ou ce code de récupération n'ouvre pas cette sauvegarde."
@@ -684,6 +685,7 @@
       "one": "{count} image d'ici qui portait le même nom a aussi été gardée, avec un numéro ajouté à son nom.",
       "other": "{count} images et vidéos d'ici qui portaient les mêmes noms ont aussi été gardées, avec un numéro ajouté à leur nom."
     },
+    "restoreNoPictures": "Cette sauvegarde ne contient pas d'images : les écrans montrent donc celles qui sont ici maintenant. Si une restauration a remplacé l'une d'elles, l'image d'avant est toujours dans Photos et vidéos, avec un numéro ajouté à son nom.",
     "restoreMissing": "Certains écrans utilisent des images qui n'étaient pas dans cette sauvegarde. Ouvrez Photos et vidéos pour voir lesquelles.",
     "phoneRestoreMissing": "Certains écrans utilisent des images qui n'étaient pas dans cette sauvegarde. Tu peux voir lesquelles sur l'ordinateur dans {place}.",
     "phoneRow": "Photos et vidéos dans la sauvegarde",
@@ -1009,7 +1011,8 @@
     "cantUndo": "Impossible de revenir en arrière.",
     "backupFirst": "Home Screens enregistre d'abord une sauvegarde. En cas de changement d'avis, il suffit de la restaurer dans {place} sur un ordinateur.",
     "noCopyTitle": "Restaurer sans retour possible ?",
-    "noCopyBody": "Impossible d'enregistrer une sauvegarde de l'état actuel. Home Screens manque peut-être de place. Sans cette sauvegarde, la restauration ne pourra pas être annulée. Pour l'instant, rien n'a été modifié.",
+    "noCopyBody": "Impossible d'enregistrer une sauvegarde de l'état actuel. Sans cette sauvegarde, la restauration ne pourra pas être annulée. Pour l'instant, rien n'a été modifié.",
+    "noCopyNoRoom": "Home Screens manque peut-être de place.",
     "noCopyButton": "Restaurer quand même"
   },
   "library": {

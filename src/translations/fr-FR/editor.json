@@ -1152,7 +1152,6 @@
         "backUpNow": "Sauvegarder maintenant",
         "backingUp": "Sauvegarde en cours…",
         "runRefused": {
-          "busy": "Une sauvegarde est déjà en cours. Réessayez dans un instant.",
           "updating": "Une mise à jour est en cours d'installation. Réessayez quand elle sera terminée.",
           "failed": "Impossible de joindre Home Screens pour lancer une sauvegarde. Vérifiez la connexion et réessayez."
         },

@@ -1152,7 +1152,6 @@
         "backUpNow": "Säkerhetskopiera nu",
         "backingUp": "Säkerhetskopierar…",
         "runRefused": {
-          "busy": "En säkerhetskopia sparas just nu. Försök igen om en stund.",
           "updating": "En uppdatering installeras. Försök igen när den är klar.",
           "failed": "Det gick inte att nå Home Screens för att starta en säkerhetskopiering. Kontrollera anslutningen och försök igen."
         },

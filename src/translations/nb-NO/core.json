@@ -151,6 +151,7 @@
       "notABackup": "Den filen er ikke en sikkerhetskopi fra Home Screens.",
       "noRoom": "Det er ikke nok plass på Home Screens til denne sikkerhetskopien.",
       "noRoomForPictures": "Det er ikke nok plass på Home Screens til bildene i denne sikkerhetskopien.",
+      "stillSaving": "En sikkerhetskopi blir lagret akkurat nå. Prøv igjen om litt.",
       "damaged": "Denne sikkerhetskopien kunne ikke åpnes. En del av filen er skadet eller mangler. Ingenting ble endret.",
       "stagedGone": "Den sikkerhetskopien venter ikke lenger. Velg filen på nytt.",
       "wrongSecret": "Det passordet eller den gjenopprettingskoden åpner ikke denne sikkerhetskopien."
@@ -684,6 +685,7 @@
       "one": "{count} bilde som lå her med samme navn, er også beholdt, med et tall lagt til i navnet.",
       "other": "{count} bilder og videoer som lå her med samme navn, er også beholdt, med et tall lagt til i navnet."
     },
+    "restoreNoPictures": "Det er ingen bilder i denne sikkerhetskopien, så skjermene dine viser dem som er her nå. Hvis en gjenoppretting har erstattet et av dem, ligger det tidligere bildet fortsatt i Bilder og videoer, med et tall lagt til i navnet.",
     "restoreMissing": "Noen skjermer bruker bilder som ikke var med i denne sikkerhetskopien. Åpne Bilder og videoer for å se hvilke.",
     "phoneRestoreMissing": "Noen skjermer bruker bilder som ikke var med i denne sikkerhetskopien. Se hvilke på datamaskinen under {place}.",
     "phoneRow": "Bilder i sikkerhetskopien",
@@ -1009,7 +1011,8 @@
     "cantUndo": "Dette kan ikke angres.",
     "backupFirst": "Home Screens lagrer en sikkerhetskopi først. Hvis du ombestemmer deg, kan du gjenopprette den under {place} på en datamaskin.",
     "noCopyTitle": "Gjenopprette uten vei tilbake?",
-    "noCopyBody": "En sikkerhetskopi av slik alt er nå, kunne ikke lagres. Kanskje er det ikke mer plass på Home Screens. Hvis du fortsetter, kan ikke gjenopprettingen angres. Ingenting er endret ennå.",
+    "noCopyBody": "En sikkerhetskopi av slik alt er nå, kunne ikke lagres. Hvis du fortsetter, kan ikke gjenopprettingen angres. Ingenting er endret ennå.",
+    "noCopyNoRoom": "Kanskje er det ikke mer plass på Home Screens.",
     "noCopyButton": "Gjenopprett likevel"
   },
   "library": {

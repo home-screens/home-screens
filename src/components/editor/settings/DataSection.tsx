@@ -433,7 +433,7 @@ export default function DataSection({ onSettingsImported }: DataSectionProps) {
               </div>
               <div className="flex flex-wrap gap-2">
                 {plusTileShown(away) && (
-                  <Button variant="secondary" size="sm" onClick={() => setPickingAway(true)} disabled={busy} data-field-id="data.plusBackupsGet">
+                  <Button variant="secondary" size="sm" onClick={() => setPickingAway(true)} disabled={busy || backup.running} data-field-id="data.plusBackupsGet">
                     {t('settings.dataPage.plus.get.button')}
                   </Button>
                 )}
@@ -441,7 +441,7 @@ export default function DataSection({ onSettingsImported }: DataSectionProps) {
                   variant="secondary"
                   size="sm"
                   onClick={() => backupInputRef.current?.click()}
-                  disabled={busy}
+                  disabled={busy || backup.running}
                   data-field-id="data.fullBackupRestore"
                 >
                   {t('settings.dataPage.fullBackup.restoreButton')}
@@ -467,6 +467,7 @@ export default function DataSection({ onSettingsImported }: DataSectionProps) {
                     ? t('settings.dataPage.restore.finishedPluginsAwaiting', { count: restore.awaiting })
                     : t(`settings.dataPage.restore.${restore.keysLeftOut ? 'finishedShort' : 'finished'}`)}
                   {restore.picturesKept > 0 && ` ${tCore('pictureBackup.restoreKept', { count: restore.picturesKept })}`}
+                  {restore.picturesNotInBackup && ` ${tCore('pictureBackup.restoreNoPictures')}`}
                   {restore.keysLeftOut && ` ${t('settings.dataPage.restore.keysLeftOut')}`}
                 </span>
               </p>

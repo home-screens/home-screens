@@ -1172,7 +1172,6 @@
         "backUpNow": "Utwórz kopię zapasową teraz",
         "backingUp": "Tworzenie kopii zapasowej…",
         "runRefused": {
-          "busy": "Kopia zapasowa właśnie się zapisuje. Spróbuj ponownie za chwilę.",
           "updating": "Trwa instalowanie aktualizacji. Spróbuj ponownie, gdy się zakończy.",
           "failed": "Nie udało się połączyć z Home Screens, żeby rozpocząć tworzenie kopii zapasowej. Sprawdź połączenie i spróbuj ponownie."
         },
