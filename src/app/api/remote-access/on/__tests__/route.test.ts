@@ -129,6 +129,10 @@ beforeEach(async () => {
 
 afterEach(async () => {
   // Whatever a case left running is stopped before the next.
+  // The service is told afterwards, in turn: answered here, and waited for by
+  // the second turn-off, or a slow computer sends that request in the next case.
+  answers['/v1/hub/cut-off'] = () => json({ linked: true });
+  await remoteAccess().turnOff().catch(() => {});
   await remoteAccess().turnOff().catch(() => {});
   await closeRemoteDoorForAccess();
   freshRuntime();

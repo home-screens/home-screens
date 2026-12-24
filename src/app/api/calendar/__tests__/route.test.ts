@@ -1,4 +1,4 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { describe, it, expect, vi, beforeEach, onTestFinished } from 'vitest';
 import { NextRequest } from 'next/server';
 import type { CalendarEvent, ScreenConfiguration } from '@/types/config';
 import { silenceConsole } from '@/test-utils';
@@ -332,6 +332,11 @@ describe('ICS + Google Calendar merging', () => {
     // of past days a grid draws, which hold a reserved share of the budget so
     // a dense feed can't blank every past cell.
     mockReadConfig.mockResolvedValue(makeConfig({ googleCalendarIds: ['primary'], daysAhead: 7 }));
+    // At noon, whatever the time is now: right after midnight nothing has ended today yet.
+    const noon = new Date(); noon.setHours(12, 0, 0, 0);
+    vi.useFakeTimers({ toFake: ['Date'], now: noon });
+    onTestFinished(() => { vi.useRealTimers(); });
+    const at = (h: number) => new Date(noon.getTime() + h * 3600000).toISOString();
     const todayStart = new Date(); todayStart.setHours(0, 0, 0, 0);
     const endedToday = new Date(todayStart.getTime() + 60_000).toISOString();
 
