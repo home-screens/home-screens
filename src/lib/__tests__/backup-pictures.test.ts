@@ -95,11 +95,10 @@ describe('pictureEntryPath', () => {
 
 describe('pictureEntryProblem', () => {
   const never = () => Promise.reject(new Error('not asked'));
-  it('holds pictures and videos to the import caps', async () => {
+  it('holds pictures to the import cap, and lets a film of any length back in', async () => {
     expect(await pictureEntryProblem('a.jpg', MAX_IMPORT_IMAGE_BYTES, never)).toBeNull();
     expect(await pictureEntryProblem('a.jpg', MAX_IMPORT_IMAGE_BYTES + 1, never)).toMatch(/bigger than a picture/);
-    expect(await pictureEntryProblem('a.mp4', MAX_VIDEO_BYTES, never)).toBeNull();
-    expect(await pictureEntryProblem('a.mp4', MAX_VIDEO_BYTES + 1, never)).toMatch(/bigger than a video/);
+    expect(await pictureEntryProblem('a.mp4', MAX_VIDEO_BYTES + 1, never)).toBeNull();
   });
   it('asks an SVG for its size', async () => {
     expect(await pictureEntryProblem('a.svg', 10, async () => '<svg viewBox="0 0 10 10"/>')).toBeNull();

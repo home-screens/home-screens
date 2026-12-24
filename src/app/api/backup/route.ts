@@ -48,7 +48,7 @@ import {
 } from '@/lib/backup-pictures';
 import { safeLibraryPath, volumeSpace, walkLibrary, writeLibraryFileTemp } from '@/lib/library-files';
 import { isSameAsZipped, keepBeside } from '@/lib/library-keep-beside';
-import { LIVE_COMPANION_RE, MAX_IMPORT_IMAGE_BYTES, MAX_VIDEO_BYTES, mediaKindOf } from '@/lib/media-formats';
+import { LIVE_COMPANION_RE } from '@/lib/media-formats';
 import { removeThumbnails } from '@/lib/thumbnails';
 import { bumpLibraryRevision } from '@/lib/library-revision';
 import { enqueueCommand } from '@/lib/display-commands';
@@ -250,8 +250,8 @@ async function stagePictures(archive: string, entries: ArchivePictureEntry[], sk
       const entry = byPath.get(write.libraryPath)!;
       const target = safeLibraryPath(write.libraryPath)!;
       await fs.mkdir(target.slice(0, target.lastIndexOf('/')), { recursive: true });
-      const cap = mediaKindOf(write.libraryPath) === 'video' ? MAX_VIDEO_BYTES : MAX_IMPORT_IMAGE_BYTES;
-      temps.set(write.libraryPath, await writeLibraryFileTemp(target, await openArchiveEntry(archive, entry.entryName), cap));
+      // No more than the backup says the file is, which is what the room was checked for.
+      temps.set(write.libraryPath, await writeLibraryFileTemp(target, await openArchiveEntry(archive, entry.entryName), write.bytes));
     }
   } catch (err) {
     await discardPictures(temps);

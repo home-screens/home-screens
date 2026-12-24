@@ -13,7 +13,7 @@
 
 import { scanMediaUsage, scanMissingMedia } from './media-usage';
 import { libraryMediaKind } from './library-files';
-import { MAX_IMPORT_IMAGE_BYTES, MAX_VIDEO_BYTES } from './media-formats';
+import { MAX_IMPORT_IMAGE_BYTES } from './media-formats';
 import { extensionOf } from './media-paths';
 import { svgDeclaresSize } from './svg-intrinsic-size';
 import type { MediaInventoryDirectory, MediaInventoryItem } from './media-inventory';
@@ -112,18 +112,21 @@ export function pictureEntryPath(entryName: string): string | null {
 
 /**
  * Why a picture of `bytes` bytes at `libraryPath` cannot be restored, or
- * null. The caps are the ones imports are held to, so a 48 MP iCloud original
- * that was imported restores. `source` is the file's text, asked for only
- * when the rule needs it (an SVG without a size would draw wrong everywhere).
+ * null. A picture is held to the cap imports have, so a 48 MP iCloud original
+ * that was imported restores. A film has none: one longer than an upload may
+ * be was copied into the library by hand, and refusing it here would refuse
+ * the family's whole backup with it. Room is checked for all of them together
+ * (`bytesNeeded`). `source` is the file's text, asked for only when the rule
+ * needs it (an SVG without a size would draw wrong everywhere).
  */
 export async function pictureEntryProblem(
   libraryPath: string,
   bytes: number,
   source: () => Promise<string>,
 ): Promise<string | null> {
-  const kind = libraryMediaKind(libraryPath);
-  const cap = kind === 'video' ? MAX_VIDEO_BYTES : MAX_IMPORT_IMAGE_BYTES;
-  if (bytes > cap) return `${libraryPath} is bigger than a ${kind === 'video' ? 'video' : 'picture'} can be.`;
+  if (libraryMediaKind(libraryPath) !== 'video' && bytes > MAX_IMPORT_IMAGE_BYTES) {
+    return `${libraryPath} is bigger than a picture can be.`;
+  }
   if (extensionOf(libraryPath) === '.svg' && !svgDeclaresSize(await source())) {
     return `${libraryPath} has no size information.`;
   }
