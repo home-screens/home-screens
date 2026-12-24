@@ -35,6 +35,18 @@ export function plusTileShown(away: AwayBackups): boolean {
   return o.subscribed === true || o.on || (o.kept?.backups.length ?? 0) > 0;
 }
 
+/**
+ * Why the last backup was not sent, as far as that is still so. One that failed
+ * because the subscription had ended says nothing about today once the account
+ * has one again: the hub sends that backup again by itself, or, with none
+ * waiting, the next one goes.
+ */
+export function awaySendError(o: NonNullable<AwayBackups['overview']>, { lastError, pending }: AutoBackupStatus['away']) {
+  if (!o.on) return null;
+  if (lastError === 'plus-needed' && o.subscribed === true) return pending ? 'failed' : null;
+  return lastError;
+}
+
 /** The third place a backup is kept: Home Screens Plus, away from home. */
 export default function PlusBackupTile({ away, status, backup, when }: { away: AwayBackups; status: AutoBackupStatus; backup: Backup; when: When }) {
   const t = useTranslate('editor');
@@ -46,7 +58,7 @@ export default function PlusBackupTile({ away, status, backup, when }: { away: A
   const kept = o.kept;
   const stored = kept?.backups.length ?? 0;
   const ended = o.subscribed === false;
-  const sendError = o.on ? status.away.lastError : null;
+  const sendError = awaySendError(o, status.away);
 
   const turnOff = async () => {
     const ok = await useConfirmStore.getState().confirm({

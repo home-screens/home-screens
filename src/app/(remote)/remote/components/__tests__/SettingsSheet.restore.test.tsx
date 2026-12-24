@@ -137,11 +137,17 @@ describe('Restore from the phone', () => {
 
   it('says what a locked backup is and where to open it', async () => {
     mocks.editorFetch.mockImplementation(async (url: string) => json(url === '/api/system/stats' ? STATS : { ok: true }));
+    // What was on the row each time it was brought into view.
+    const broughtIntoView: string[] = [];
+    Element.prototype.scrollIntoView = function (this: Element) { broughtIntoView.push(this.textContent ?? ''); };
     await renderSheet();
     const input = document.querySelector<HTMLInputElement>('input[type="file"][accept*=".json"]')!;
     fireEvent.change(input, { target: { files: [new File(['HSBKSEAL and then some'], 'home.hsbackup')] } });
     expect(await screen.findByText(words.lockedLabel)).toBeTruthy();
     expect(screen.getByText(/in the editor on a computer, under Settings > Backups & data/)).toBeTruthy();
     expect(screen.queryByText(enUSCore.refusals.backup.notABackup)).toBeNull();
+    // The row can sit at the bottom edge of the sheet, with where to go below it.
+    expect(broughtIntoView).toHaveLength(1);
+    expect(broughtIntoView[0]).toMatch(/in the editor on a computer, under Settings > Backups & data/);
   });
 });

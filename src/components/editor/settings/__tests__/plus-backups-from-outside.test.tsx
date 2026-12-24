@@ -41,10 +41,13 @@ const awayWith = (overview: Partial<NonNullable<AwayBackups['overview']>>) => ({
 }) as unknown as AwayBackups;
 
 const show = (node: React.ReactNode) => render(<I18nProvider locale="en-US" blob={{ editor: enUSEditor, core: enUSCore }}>{node}</I18nProvider>);
-const tile = (away: AwayBackups) => <PlusBackupTile away={away} status={status} backup={{ saveSecrets: vi.fn() } as never} when={{ past: () => 'today' } as never} />;
+const tile = (away: AwayBackups, now = status) => <PlusBackupTile away={away} status={now} backup={{ saveSecrets: vi.fn() } as never} when={{ past: () => 'today' } as never} />;
 const disabled = (id: string) => (screen.getByTestId(id) as HTMLButtonElement).disabled;
 
-afterEach(cleanup);
+afterEach(() => {
+  cleanup();
+  mocks.status = status;
+});
 
 describe('from outside the home', () => {
   it('locks turning on, on both pages, and says where it is done', () => {
@@ -98,5 +101,39 @@ describe('once the subscription has ended', () => {
     show(<BackupStoragePanel away={awayWith({ on: false, subscribed: false })} />);
     expect(screen.queryByTestId('plus-storage-turn-on')).toBeNull();
     expect(screen.getByTestId('plus-storage-open')).toBeTruthy();
+  });
+});
+
+describe('a backup that was not sent because the subscription had ended', () => {
+  const errors = plus.tile.errors;
+  const notSent = (pending: boolean) => ({ ...status, away: { on: true, lastOkAt: null, lastAttemptAt: '2026-01-09T08:00:00Z', lastError: 'plus-needed', pending } }) as unknown as AutoBackupStatus;
+  /** What the Plus page and the Backups page say about it. */
+  const said = (overview: Parameters<typeof awayWith>[0], pending = true) => {
+    mocks.status = notSent(pending);
+    show(<BackupStoragePanel away={awayWith({ on: true, ...overview })} />);
+    const page = screen.getByTestId('plus-storage').textContent ?? '';
+    cleanup();
+    show(tile(awayWith({ on: true, ...overview }), notSent(pending)));
+    return [page, screen.getByTestId('backup-place-plus').textContent ?? ''];
+  };
+
+  it('is one that will be tried again once the subscription is back, not one that has ended', () => {
+    for (const text of said({ subscribed: true })) {
+      expect(text).not.toContain(errors['plus-needed']);
+      expect(text).toContain(errors.failed);
+    }
+  });
+
+  it('goes with the next backup where nothing is waiting to be tried again', () => {
+    const [page, place] = said({ subscribed: true }, false);
+    expect(page).toContain(storage.notYet);
+    expect(place).toContain(plus.tile.waiting);
+    expect(page + place).not.toContain(errors['plus-needed']);
+  });
+
+  it('keeps its reason while the subscription is over, or while nobody can say', () => {
+    expect(said({ subscribed: false })[0]).toContain(errors['plus-needed']);
+    cleanup();
+    for (const text of said({ subscribed: null })) expect(text).toContain(errors['plus-needed']);
   });
 });

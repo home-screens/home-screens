@@ -11,7 +11,7 @@ import { formatBytes } from '@/lib/format-bytes';
 import { settingsHref } from '@/lib/settings-route';
 import { useEditorStore } from '@/stores/editor-store';
 import { useWhen } from './AutoBackupSection';
-import { HomeOnlyHint, SeeCodeButton, TurnOnWindow } from './PlusBackupTile';
+import { awaySendError, HomeOnlyHint, SeeCodeButton, TurnOnWindow } from './PlusBackupTile';
 import { SettingsPanel, SettingsPanelPart } from './shared/SettingsPanel';
 import { useAutoBackup } from './useAutoBackup';
 import type { AwayBackups } from './useAwayBackups';
@@ -65,7 +65,7 @@ export function BackupStoragePanel({ away }: { away: AwayBackups }) {
 
   // With no schedule there is no tile to point at yet: the switch that makes one is where to look.
   const openData = () => router.push(settingsHref({ kind: 'defaults', page: 'data' }, { highlight: scheduleOn ? 'data.plusBackups' : 'data.autoBackupEnabled' }));
-  const sendError = o.on ? status.away.lastError : null;
+  const sendError = awaySendError(o, status.away);
   // Switched on and still not sending: the subscription ended, and "On" would
   // leave a family thinking they are covered. Switched off it is simply off:
   // renewing sends nothing until somebody turns it on.

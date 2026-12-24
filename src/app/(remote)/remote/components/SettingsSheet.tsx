@@ -400,6 +400,13 @@ export default function SettingsSheet({ open, onClose, onBackup, backupBusy, bac
     if (open && startAtUnlocked && !byKey) unlockedRef.current?.scrollIntoView({ block: 'start' });
   }, [open, startAtUnlocked, byKey, codeSet]);
 
+  // What to do with a locked backup is said below the row that was tapped,
+  // which may be the last one showing in the sheet.
+  const restoreRowRef = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    if (restoreState === 'locked-file') restoreRowRef.current?.scrollIntoView({ block: 'center' });
+  }, [restoreState]);
+
   return (
     <>
       <SlideUpSheet
@@ -563,6 +570,7 @@ export default function SettingsSheet({ open, onClose, onBackup, backupBusy, bac
           </button>
 
           <button
+            ref={restoreRowRef}
             onClick={() => restoreInputRef.current?.click()}
             disabled={restoreState === 'busy' || restoreState === 'done' || restoreState === 'done-without-keys'}
             className="flex items-center gap-3.5 py-3.5 w-full text-left transition-opacity active:opacity-70 disabled:opacity-40"
