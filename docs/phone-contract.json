@@ -8,7 +8,11 @@
       "several": "HomeScreensSeveral/1"
     }
   },
-  "sessionCookie": "hs-session",
+  "sessionCookie": {
+    "home": "hs-session",
+    "remote": "__Host-hs-session",
+    "how": "The hub picks the name by the way a request came in: remote for anything through the remote door (the address the home has on the internet, always https), home for anything else. Take whichever of the two an answer sets, and keep it under that name for that address; the remote one is only kept by a browser with Secure, Path=/ and no Domain, as the hub sends it. A hub ignores the other name at each door."
+  },
   "shapes": {
     "authorization": "/^Bearer hsp_([0-9a-f]{24})_([0-9a-f]{64})$/",
     "pass": "/^hst_[A-Za-z0-9_-]{16,200}$/",

@@ -69,9 +69,12 @@ export function helperNotes(hub: OnHub): HelperNote[] {
   return readFileSync(file, 'utf8').split('\n').filter(Boolean).map((line) => JSON.parse(line) as HelperNote);
 }
 
-/** The stand-in helpers this hub started that are still running, by what `ps` shows of them. */
+/**
+ * The stand-in helpers this hub started that are still running, by what `ps` shows of them.
+ * The whole list is read, and on a busy computer it is longer than Node's default megabyte.
+ */
 export function helpersRunning(hub: OnHub): string[] {
-  const all = execFileSync('ps', ['-axww', '-o', 'pid=,command='], { encoding: 'utf8' });
+  const all = execFileSync('ps', ['-axww', '-o', 'pid=,command='], { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
   return all.split('\n').filter((line) => line.includes(STAND_IN) && line.includes(helperDir(hub)));
 }
 

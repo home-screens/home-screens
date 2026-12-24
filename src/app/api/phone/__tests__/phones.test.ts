@@ -11,6 +11,7 @@ import { NextRequest } from 'next/server';
 import { proxy } from '@/proxy';
 import * as password from '@/app/api/auth/password/route';
 import * as login from '@/app/api/auth/login/route';
+import * as logout from '@/app/api/auth/logout/route';
 import * as revoke from '@/app/api/auth/revoke-sessions/route';
 import * as status from '@/app/api/auth/status/route';
 import * as displayToken from '@/app/api/auth/display-token/route';
@@ -209,8 +210,9 @@ describe('signing a phone in', () => {
 
   it('is never kept as a wall from outside the home', async () => {
     const cookie = await signIn();
-    const keep = (headers: Record<string, string>) => keepWall.POST(ask('/api/display/walls/keep', { method: 'POST', cookie, body: {}, headers }));
-    const outside = await keep({ 'x-hs-remote': '1' });
+    const keep = (headers: Record<string, string>, sent = cookie) => keepWall.POST(ask('/api/display/walls/keep', { method: 'POST', cookie: sent, body: {}, headers }));
+    // Signed in from outside, where the cookie has its other name.
+    const outside = await keep({ 'x-hs-remote': '1' }, `__Host-${cookie}`);
     expect(outside.status).toBe(403);
     expect(outside.headers.get('set-cookie')).toBeNull();
     expect((await keep({})).status).toBe(200);
@@ -387,6 +389,48 @@ describe('a phone\'s sign-in on the family pages', () => {
     expect((await saved()).phones).toHaveLength(1);
     // The password's own sign-in still may.
     expect((await displayToken.GET(ask('/api/auth/display-token', { cookie: await signIn() }))).status).toBe(200);
+  });
+});
+
+describe('the sign-in cookie from outside the home', () => {
+  // As the hub's own port sees a request the remote door let through.
+  const OUTSIDE = { 'x-hs-remote': '1', host: 'smith.homescreens.link' };
+  const REMOTE_COOKIE = (maxAge: number) => new RegExp(`^__Host-hs-session=[^;]+; HttpOnly; SameSite=Lax; Path=/; Max-Age=${maxAge}; Secure$`);
+
+  it('is set under the name no other address can set, by the password and by a phone\'s key', async () => {
+    const typed = await login.POST(ask('/api/auth/login', { method: 'POST', headers: OUTSIDE, body: { password: PASSWORD, rememberMe: false } }));
+    expect(typed.headers.get('set-cookie')).toMatch(REMOTE_COOKIE(2592000));
+    expect(typed.headers.get('set-cookie')).not.toMatch(/domain/i);
+
+    const { key } = await addPhone();
+    const traded = await session.POST(ask('/api/phone/session', { method: 'POST', key, headers: OUTSIDE }));
+    expect(traded.headers.get('set-cookie')).toMatch(REMOTE_COOKIE(86400));
+
+    for (const cookie of [cookieOf(typed), cookieOf(traded)]) {
+      expect((proxy(ask('/remote', { cookie, headers: OUTSIDE })) as Response).headers.get('location')).toBeNull();
+      expect((await status.GET(ask('/api/auth/status', { cookie, headers: OUTSIDE }))).status).toBe(200);
+      expect(await (await status.GET(ask('/api/auth/status', { cookie, headers: OUTSIDE }))).json()).toMatchObject({ authenticated: true });
+    }
+  });
+
+  it('is nobody under the plain name, which another address under the same parent could have set', async () => {
+    const good = cookieOf(await login.POST(ask('/api/auth/login', { method: 'POST', headers: OUTSIDE, body: { password: PASSWORD, rememberMe: false } })));
+    const plain = good.replace('__Host-', '');
+    expect(plain).toMatch(/^hs-session=/);
+    expect((proxy(ask('/remote', { cookie: plain, headers: OUTSIDE })) as Response).headers.get('location')).toContain('/login');
+    expect(await (await status.GET(ask('/api/auth/status', { cookie: plain, headers: OUTSIDE }))).json()).toMatchObject({ authenticated: false });
+    expect((await phones.GET(ask('/api/phones', { cookie: plain, headers: OUTSIDE }))).status).toBe(401);
+    // A planted one beside the real one changes nothing.
+    expect((await phones.GET(ask('/api/phones', { cookie: `hs-session=planted; ${good}`, headers: OUTSIDE }))).status).toBe(200);
+    // And the outside name is nobody at home.
+    expect((await phones.GET(ask('/api/phones', { cookie: good }))).status).toBe(401);
+  });
+
+  it('is taken away under the same name at sign-out, and the home one is as it was', async () => {
+    expect((await logout.POST(ask('/api/auth/logout', { method: 'POST', headers: OUTSIDE }))).headers.get('set-cookie')).toBe('__Host-hs-session=; HttpOnly; SameSite=Lax; Path=/; Max-Age=0; Secure');
+    expect((await logout.POST(ask('/api/auth/logout', { method: 'POST' }))).headers.get('set-cookie')).toBe('hs-session=; HttpOnly; SameSite=Lax; Path=/; Max-Age=0');
+    const atHome = await login.POST(ask('/api/auth/login', { method: 'POST', body: { password: PASSWORD, rememberMe: false } }));
+    expect(atHome.headers.get('set-cookie')).toMatch(/^hs-session=[^;]+; HttpOnly; SameSite=Lax; Path=\/; Max-Age=2592000$/);
   });
 });
 
@@ -657,7 +701,7 @@ describe('through the remote door', () => {
       });
     });
     // What a running hub gives its door, over the real files.
-    door = createRemoteDoor({ appPort: await listen(hub), secret: 's', password: passwordForOutside, signedIn: async (headers) => (await sessionIn(headers))?.kind ?? null, phoneKey: checkPhoneKey });
+    door = createRemoteDoor({ appPort: await listen(hub), secret: 's', password: passwordForOutside, signedIn: async (headers) => (await sessionIn(headers, 'remote'))?.kind ?? null, phoneKey: checkPhoneKey });
     port = await listen(door);
   });
   afterAll(async () => {
@@ -693,8 +737,12 @@ describe('through the remote door', () => {
 
   it('turns a removed phone away at once, its key and its sign-in, and says so in words the app knows', async () => {
     const { key, id } = await addPhone();
-    const cookie = cookieOf(await session.POST(ask('/api/phone/session', { method: 'POST', key, headers: { host: `127.0.0.1:${port}` } })));
+    // Asked for through the door, as the app does from outside, so it carries the door's own name.
+    const cookie = cookieOf(await session.POST(ask('/api/phone/session', { method: 'POST', key, headers: { host: `127.0.0.1:${port}`, 'x-hs-remote': '1' } })));
+    expect(cookie).toMatch(/^__Host-hs-session=/);
     expect((await knock('GET', '/remote', { cookie })).status).toBe(200);
+    // The same sign-in under the plain name is nobody at the door.
+    expect((await knock('GET', '/remote', { cookie: cookie.replace('__Host-', '') })).status).toBe(401);
     await removeOne(id, await signIn());
     reached.length = 0;
     const answer = await knock('GET', '/api/phone/me', { key, cookie });

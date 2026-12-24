@@ -589,3 +589,17 @@ export async function startQuickTimer(
   });
   expect(res.ok()).toBe(true);
 }
+
+/**
+ * The remote door's sign-in cookie (`name=value`, as the hub set it) for a
+ * browser's cookie jar. Its name starts `__Host-`, which a browser keeps
+ * only with Secure, Path=/ and no Domain, so it is put in that way, for the
+ * door's address alone. (A test's door speaks http on this computer, which a
+ * browser counts as safe enough to send it back.)
+ */
+export function doorCookieForBrowser(cookie: string, door: string): { name: string; value: string; domain: string; path: string; secure: boolean; httpOnly: boolean; sameSite: 'Lax' } {
+  const at = cookie.indexOf('=');
+  const name = cookie.slice(0, at);
+  if (name !== '__Host-hs-session') throw new Error(`The door set "${name}" and not its own sign-in cookie.`);
+  return { name, value: cookie.slice(at + 1), domain: new URL(door).hostname, path: '/', secure: true, httpOnly: true, sameSite: 'Lax' };
+}

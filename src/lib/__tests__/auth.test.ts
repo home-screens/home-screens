@@ -25,6 +25,7 @@ import {
   wallFromCookies,
   passwordForOutside,
   passwordStandingForOutside,
+  sessionIn,
 } from '../auth';
 import { readSession, sessionCookieIn } from '../session-cookie';
 import { __resetWallsForTests, createWall, letWallIn, removeWall } from '../display-walls';
@@ -191,9 +192,9 @@ describe('session signing', () => {
 
 describe('sessionCookieIn', () => {
   it('finds the sign-in among other cookies, and only by its whole name', () => {
-    expect(sessionCookieIn('other=xyz; hs-session=good.token; another=123')).toBe('good.token');
-    expect(sessionCookieIn('hs-session=good.token')).toBe('good.token');
-    for (const header of ['', 'other-cookie=abc; foo=bar', 'my-hs-session=x', 'hs-session=']) expect(sessionCookieIn(header), header).toBeNull();
+    expect(sessionCookieIn('other=xyz; hs-session=good.token; another=123', 'home')).toBe('good.token');
+    expect(sessionCookieIn('hs-session=good.token', 'home')).toBe('good.token');
+    for (const header of ['', 'other-cookie=abc; foo=bar', 'my-hs-session=x', 'hs-session=']) expect(sessionCookieIn(header, 'home'), header).toBeNull();
   });
 });
 
@@ -374,6 +375,19 @@ describe('requireSession', () => {
     await expect(requireSession(request)).resolves.toBeUndefined();
   });
 
+  it('takes the cookie only under the name it has at the door the request came through', async () => {
+    const token = await setPassword('testpassword123');
+    clearAuthCache();
+    const ask = (cookie: string, remote: boolean) => new Request('http://localhost/api/test', { headers: { cookie, 'x-hs-remote': remote ? '1' : '0' } });
+    // From outside, a plain `hs-session` may have been set from another address under the same parent.
+    await expect(requireSession(ask(`hs-session=${token}`, true))).rejects.toMatchObject({ status: 401 });
+    await expect(requireSession(ask(`__Host-hs-session=${token}`, true))).resolves.toBeUndefined();
+    await expect(requireSession(ask(`hs-session=planted; __Host-hs-session=${token}`, true))).resolves.toBeUndefined();
+    await expect(requireSession(ask(`__Host-hs-session=${token}`, false))).rejects.toMatchObject({ status: 401 });
+    expect(await sessionIn(new Headers({ cookie: `hs-session=${token}` }), 'remote')).toBeNull();
+    expect((await sessionIn(new Headers({ cookie: `__Host-hs-session=${token}` }), 'remote'))?.kind).toBe('password');
+  });
+
   it('throws 401 when cookie is invalid', async () => {
     await setPassword('testpassword123');
     clearAuthCache();
@@ -407,9 +421,15 @@ describe('cookie helpers', () => {
     expect(cookie).toContain('Secure');
   });
 
-  it('buildSessionCookie includes Secure for a request from outside the home', () => {
+  it('buildSessionCookie gives a request from outside the home the name no other address can set', () => {
     const request = new Request('http://localhost/api/test', { headers: { 'x-hs-remote': '1' } });
-    expect(buildSessionCookie('token123', request)).toContain('Secure');
+    expect(buildSessionCookie('token123', request)).toBe('__Host-hs-session=token123; HttpOnly; SameSite=Lax; Path=/; Max-Age=2592000; Secure');
+    expect(buildSessionCookie('token123', request)).not.toMatch(/domain/i);
+  });
+
+  it('buildClearCookie takes away the cookie of the door the request came through', () => {
+    expect(buildClearCookie(new Request('http://localhost/api/test'))).toBe('hs-session=; HttpOnly; SameSite=Lax; Path=/; Max-Age=0');
+    expect(buildClearCookie(new Request('http://localhost/api/test', { headers: { 'x-hs-remote': '1' } }))).toBe('__Host-hs-session=; HttpOnly; SameSite=Lax; Path=/; Max-Age=0; Secure');
   });
 
   it('buildClearCookie sets Max-Age=0', () => {

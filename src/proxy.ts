@@ -9,7 +9,7 @@ import { getDataRoot } from '@/lib/data-root';
 import { isIpAllowed } from '@/lib/ip-allowlist';
 import { APP_TOO_OLD_STATUS, appTooOldBody, tooOldForPhoneRoutes } from '@/lib/phone-app';
 import { limitedAnswer, limitedPage, provenByKey, sessionMay } from '@/lib/phone-session-policy';
-import { addressAsked, readSession } from '@/lib/session-cookie';
+import { addressAsked, doorOf, readSession, sessionCookieName } from '@/lib/session-cookie';
 import { statSignature } from '@/lib/stat-signature';
 import { isDisallowedCrossOriginWrite, MUTATING_METHODS, parseAllowedOrigins } from '@/lib/same-origin';
 
@@ -319,7 +319,7 @@ export function proxy(request: NextRequest) {
   // If auth is not enabled, let everything through
   if (!config.enabled) return NextResponse.next();
 
-  const sessionCookie = request.cookies.get('hs-session')?.value;
+  const sessionCookie = request.cookies.get(sessionCookieName(doorOf(request)))?.value;
   const session = sessionCookie && config.cookieSecret ? readSession(sessionCookie, addressAsked(request.headers), config.cookieSecret, config.sessionEpoch) : null;
 
   // Before asking whether the route is protected at all. What a phone may do

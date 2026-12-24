@@ -4,6 +4,7 @@ import net, { type AddressInfo } from 'net';
 import path from 'path';
 import { NextRequest } from 'next/server';
 import { clearAuthCache, createSessionCookie, getIpAllowlistConfig, readAuthState, setPassword, verifyPassword } from '@/lib/auth';
+import { sessionCookieName } from '@/lib/session-cookie';
 import { saveHubLink } from '@/lib/remote-access-data';
 import { remoteAccess } from '@/lib/remote-access-runtime';
 import { closeRemoteDoorForAccess, remoteDoorFacts } from '@/lib/remote-door';
@@ -50,7 +51,7 @@ async function request(method: string, url: string, opts: { remote?: boolean; si
   if (opts.body !== undefined) headers.set('content-type', 'application/json');
   if (opts.signedIn !== false) {
     const state = await readAuthState();
-    if (state.cookieSecret) headers.set('cookie', `hs-session=${createSessionCookie(state.cookieSecret, false, state.sessionEpoch)}`);
+    if (state.cookieSecret) headers.set('cookie', `${sessionCookieName(opts.remote ? 'remote' : 'home')}=${createSessionCookie(state.cookieSecret, false, state.sessionEpoch)}`);
   }
   return new NextRequest(`http://localhost${url}`, { method, headers, body: opts.body === undefined ? undefined : JSON.stringify(opts.body) });
 }

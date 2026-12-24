@@ -3,6 +3,7 @@ import { promises as fs } from 'fs';
 import path from 'path';
 import { NextRequest } from 'next/server';
 import { clearAuthCache, createSessionCookie, readAuthState, setIpAllowlistConfig, setPassword } from '@/lib/auth';
+import { sessionCookieName } from '@/lib/session-cookie';
 import { readRemoteAccess, saveHubLink } from '@/lib/remote-access-data';
 import { silenceConsole } from '@/test-utils';
 import { POST, DELETE } from '../route';
@@ -34,7 +35,7 @@ async function request(method: string, opts: { remote?: boolean; signedIn?: bool
   if (opts.remote) headers.set('x-hs-remote', '1');
   if (opts.signedIn !== false) {
     const state = await readAuthState();
-    if (state.cookieSecret) headers.set('cookie', `hs-session=${createSessionCookie(state.cookieSecret, false, state.sessionEpoch)}`);
+    if (state.cookieSecret) headers.set('cookie', `${sessionCookieName(opts.remote ? 'remote' : 'home')}=${createSessionCookie(state.cookieSecret, false, state.sessionEpoch)}`);
   }
   return new NextRequest('http://localhost/api/remote-access/link', { method, headers });
 }

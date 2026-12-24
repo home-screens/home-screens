@@ -14,6 +14,7 @@ import { NEWS_TAB, NEWS_TABS } from '../phone-news';
 import { PHONE_REFUSALS } from '../phone-refusals';
 import { sealForPhone } from '../phone-seal';
 import { REMOTE_PHONE_ROUTES } from '../remote-door-policy';
+import { sessionCookieName } from '../session-cookie';
 import sealVectors from './fixtures/seal-vectors.json';
 
 const FILE = path.join(__dirname, '..', '..', '..', 'docs', 'phone-contract.json');
@@ -38,6 +39,13 @@ describe('docs/phone-contract.json', () => {
       { method: 'POST', path: '/api/phone/hello' },
       { method: 'POST', path: '/api/phone/sign-in' },
     ]);
+  });
+
+  it('names the sign-in cookie for each door', () => {
+    const { sessionCookie } = phoneContract(sealVectors);
+    expect([sessionCookie.home, sessionCookie.remote]).toEqual([sessionCookieName('home'), sessionCookieName('remote')]);
+    expect(sessionCookie.remote).toMatch(/^__Host-/);
+    expect(sessionCookie.home).not.toMatch(/^__/);
   });
 
   it('carries the proof examples the apps are held to', () => {

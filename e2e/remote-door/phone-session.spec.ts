@@ -3,7 +3,7 @@ import path from 'path';
 import { test, expect, type APIRequestContext, type Browser, type Page } from '@playwright/test';
 import { baseConfig, choreChartModule, makeScreen } from '../helpers/config-fixtures';
 import { buildModuleInstance } from '../helpers/module-fixtures';
-import { seedFamily } from '../helpers/api';
+import { doorCookieForBrowser, seedFamily } from '../helpers/api';
 import { getFreePort, launchServer, type HsServer } from '../helpers/server';
 
 // What a phone signed in with its own key can do on the family's pages, on a
@@ -74,7 +74,7 @@ const setView = (key: string, view: unknown, password?: string) => outside.put('
 /** The app's web view: its user agent and the phone's sign-in, noting every request the hub refuses and every script error. */
 async function webView(browser: Browser, cookie: string, userAgent = APP): Promise<{ page: Page; refused: string[]; asked: Set<string> }> {
   const context = await browser.newContext({ viewport: PHONE, userAgent });
-  await context.addCookies([{ name: 'hs-session', value: cookie.slice('hs-session='.length), url: door }]);
+  await context.addCookies([doorCookieForBrowser(cookie, door)]);
   const page = await context.newPage();
   const refused: string[] = [];
   const asked = new Set<string>();
@@ -241,7 +241,7 @@ test('the password typed on the phone\'s pages opens the rest for an hour, and e
   expect(setCookie).toContain('Max-Age=3600');
   const cookie = cookieFrom(setCookie);
   expect((await outside.get('/api/config', { headers: { cookie } })).status()).toBe(200);
-  await page.context().addCookies([{ name: 'hs-session', value: cookie.slice('hs-session='.length), url: door }]);
+  await page.context().addCookies([doorCookieForBrowser(cookie, door)]);
   // The sign-in page goes on by itself. Opening the same address while it does would cut one of the two off.
   await page.waitForURL((url) => url.pathname === '/remote');
   // Where the sign-in page goes next: the settings are open again, with the rest in them.

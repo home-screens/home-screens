@@ -2,6 +2,7 @@ import { existsSync, readFileSync, statSync, writeFileSync } from 'fs';
 import { createServer, type Server } from 'net';
 import path from 'path';
 import { test as base, expect } from '../fixtures';
+import { doorCookieForBrowser } from '../helpers/api';
 import { startFakeRemoteService, type FakeRemoteService } from '../helpers/fake-remote-service';
 import {
   REMOTE_ACCESS_PAGE as PAGE_URL, REMOTE_ACCESS_PASSWORD as PASSWORD,
@@ -331,7 +332,7 @@ test('a save made from outside that closes the address still gets its answer', a
 
   // Read from outside, the page shows the switch and says why it cannot be pressed.
   const away = await browser.newContext({ baseURL: hub.door });
-  await away.addCookies([{ name: cookie.split('=')[0], value: cookie.slice(cookie.indexOf('=') + 1), url: hub.door }]);
+  await away.addCookies([doorCookieForBrowser(cookie, hub.door)]);
   const awayPage = await away.newPage();
   await awayPage.goto(PAGE_URL);
   await expect(awayPage.getByTestId('remote-access-page')).toHaveAttribute('data-state', 'on');
@@ -620,7 +621,7 @@ test('ten wrong passwords from outside pause signing in from there, and the page
 
     // Read from outside by that person, the page says the same.
     const awayBrowser = await browser.newContext({ baseURL: hub.door });
-    await awayBrowser.addCookies([{ name: cookie.split('=')[0], value: cookie.slice(cookie.indexOf('=') + 1), url: hub.door }]);
+    await awayBrowser.addCookies([doorCookieForBrowser(cookie, hub.door)]);
     const awayPage = await awayBrowser.newPage();
     await awayPage.goto(PAGE_URL);
     await expect(awayPage.getByTestId('remote-access-notice-signInPaused')).toContainText('Too many wrong passwords from outside');

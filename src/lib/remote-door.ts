@@ -26,6 +26,7 @@ import { APP_TOO_OLD_STATUS, appTooOldBody } from './phone-app';
 import { codeForBareAnswer } from './phone-refusals';
 import { PHONE_UNKNOWN, type SessionKind } from './phone-session-policy';
 import { setDoorSecret } from './remote-request';
+import { sessionCookieIn } from './session-cookie';
 import { normalizeIp } from './ip-allowlist';
 import { remoteVisitorIp } from './client-ip';
 import { outsideGuessKey } from './guess-key';
@@ -294,8 +295,10 @@ export function createRemoteDoor(options: RemoteDoorOptions): http.Server {
       const reachCheck = req.headers[REACH_CHECK_HEADER];
       options.arrived?.(typeof reachCheck === 'string' ? reachCheck : undefined);
       const cookie = req.headers.cookie ?? '';
+      // Only the door's own cookie is asked about. A plain `hs-session` here
+      // may have been set from another address, and is nobody.
       const password = await options.password();
-      const signedIn = password === 'ok' && cookie.includes('hs-session=') ? await options.signedIn(new Headers({ cookie, host: req.headers.host ?? '' })) : null;
+      const signedIn = password === 'ok' && sessionCookieIn(cookie, 'remote') !== null ? await options.signedIn(new Headers({ cookie, host: req.headers.host ?? '' })) : null;
       const phoneKey = password === 'ok' && signedIn !== 'password' ? await phoneKeyOf(req, options) : 'none';
       const decision = decideAtDoor({
         method: req.method ?? 'GET',
@@ -471,7 +474,7 @@ async function listen(env: Record<string, string | undefined>, opener: DoorOpene
     appPort,
     secret,
     password: passwordForOutside,
-    signedIn: async (headers) => (await sessionIn(headers))?.kind ?? null,
+    signedIn: async (headers) => (await sessionIn(headers, 'remote'))?.kind ?? null,
     phoneKey: checkPhoneKey,
     phoneWords: bodyInHouseholdWords,
     isTunnel: tunnelCheckFrom(env.HS_REMOTE_TUNNEL),

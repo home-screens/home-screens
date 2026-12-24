@@ -1,3 +1,4 @@
+import { isRemoteRequest } from './remote-request';
 import { phonesUnder, signInMark, type PhoneEntry } from './phone-keys-file';
 import type { SessionKind } from './phone-session-policy';
 import { verifySignedPayload } from './signed-payload';
@@ -76,12 +77,57 @@ export function readSession(cookie: string, host: string, cookieSecret: string, 
   return { kind: payload.password ? 'password' : 'phone', payload, phone };
 }
 
-/** The name of the cookie a sign-in is kept in. The phone app looks for it by this name. */
-export const SESSION_COOKIE = 'hs-session';
+/**
+ * Which way a request came in: at home, on the hub's own port, or from
+ * outside through the remote door (`remote-door.ts`).
+ */
+export type Door = 'home' | 'remote';
 
-const SESSION_COOKIE_VALUE = new RegExp(`(?:^|;\\s*)${SESSION_COOKIE}=([^;]+)`);
+/** The door a request came through, by the stamp the hub itself puts on it. */
+export function doorOf(request: { headers: { get(name: string): string | null } }): Door {
+  return isRemoteRequest(request) ? 'remote' : 'home';
+}
 
-/** The `hs-session` value in a `Cookie` header. */
-export function sessionCookieIn(cookieHeader: string): string | null {
-  return cookieHeader.match(SESSION_COOKIE_VALUE)?.[1] ?? null;
+/**
+ * The name of the cookie a sign-in is kept in, by door. The phone app looks
+ * for it by these names (`phone-contract.ts`).
+ *
+ * Addresses from outside are all under one parent address, and anything at
+ * one of them can set a cookie for all of them. A browser takes a name that
+ * starts `__Host-` only from the exact address it is for (with `Secure`,
+ * `Path=/` and no `Domain`), so nobody else's address can put one there. The
+ * home network is plain http, where browsers refuse that prefix, so the home
+ * door keeps the plain name.
+ */
+export const SESSION_COOKIES: Readonly<Record<Door, string>> = { home: 'hs-session', remote: '__Host-hs-session' };
+
+/** The name of the sign-in cookie at a door. Every reader and writer asks here. */
+export function sessionCookieName(door: Door): string {
+  return SESSION_COOKIES[door];
+}
+
+const SESSION_COOKIE_VALUE: Readonly<Record<Door, RegExp>> = {
+  home: new RegExp(`(?:^|;\\s*)${SESSION_COOKIES.home}=([^;]+)`),
+  remote: new RegExp(`(?:^|;\\s*)${SESSION_COOKIES.remote}=([^;]+)`),
+};
+
+/**
+ * The sign-in cookie's value in a `Cookie` header, for the door the request
+ * came through. The other door's cookie is not looked at: from outside, a
+ * plain `hs-session` may have been put there by another address.
+ */
+export function sessionCookieIn(cookieHeader: string, door: Door): string | null {
+  return cookieHeader.match(SESSION_COOKIE_VALUE[door])?.[1] ?? null;
+}
+
+/**
+ * The `Set-Cookie` value for a sign-in at a door: an empty `token` with a
+ * `maxAge` of 0 takes it away again. From outside it is always `Secure`,
+ * which the name needs: a request from outside always came over a tunnel's
+ * https, whether or not the tunnel said so in a header.
+ */
+export function sessionSetCookie(door: Door, token: string, maxAge: number, https: boolean): string {
+  const parts = [`${sessionCookieName(door)}=${token}`, 'HttpOnly', 'SameSite=Lax', 'Path=/', `Max-Age=${maxAge}`];
+  if (https || door === 'remote') parts.push('Secure');
+  return parts.join('; ');
 }

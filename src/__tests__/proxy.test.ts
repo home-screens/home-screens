@@ -58,6 +58,8 @@ function makeRequest(
     /** What a browser says of the page that made the request. */
     origin?: string;
     userAgent?: string;
+    /** Server-stamped x-hs-remote: the request came through the remote door. */
+    remote?: boolean;
   },
 ) {
   const method = opts?.method ?? 'GET';
@@ -92,6 +94,7 @@ function makeRequest(
         if (lower === 'x-real-ip') return xRealIp;
         if (lower === 'origin') return opts?.origin ?? null;
         if (lower === 'user-agent') return opts?.userAgent ?? null;
+        if (lower === 'x-hs-remote') return opts?.remote ? '1' : '0';
         if (lower === 'host') return 'localhost:3000';
         return null;
       },
@@ -629,6 +632,19 @@ describe('proxy: auth enabled: cookie presence check', () => {
     for (const page of ['/editor', '/remote']) {
       expect(isRedirect(proxy(makeRequest(page, { cookie })))).toMatchObject({ pathname: '/login', from: page });
     }
+  });
+
+  it('reads the sign-in under the name it has at the door the request came through', () => {
+    const outside = signedIn().replace('hs-session=', '__Host-hs-session=');
+    // From outside, a plain `hs-session` may have been set from another address.
+    expect(isRedirect(proxy(makeRequest('/remote', { cookie: signedIn(), remote: true })))).toMatchObject({ pathname: '/login' });
+    expect(isPassThrough(proxy(makeRequest('/remote', { cookie: outside, remote: true })))).toBe(true);
+    expect(isPassThrough(proxy(makeRequest('/remote', { cookie: `hs-session=planted; ${outside}`, remote: true })))).toBe(true);
+    expect((proxy(makeRequest('/api/config', { method: 'PUT', cookie: signedIn(), remote: true })) as Response).status).toBe(401);
+    expect(isPassThrough(proxy(makeRequest('/api/config', { method: 'PUT', cookie: outside, remote: true })))).toBe(true);
+    // And at home the outside name is nobody's.
+    expect(isRedirect(proxy(makeRequest('/remote', { cookie: outside })))).toMatchObject({ pathname: '/login' });
+    expect(isPassThrough(proxy(makeRequest('/remote', { cookie: signedIn() })))).toBe(true);
   });
 
   it('leaves judging the cookie of an API call to its route', () => {

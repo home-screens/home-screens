@@ -62,7 +62,8 @@ beforeAll(async () => {
     appPort: hubPort,
     secret: SECRET,
     password: async () => password,
-    signedIn: async (headers) => /(?:^|;\s*)hs-session=good(?:;|$)/.test(headers.get('cookie') ?? '') ? 'password' : null,
+    // Takes the cookie under either name, so that it is the door itself that is seen to ask about one only.
+    signedIn: async (headers) => /hs-session=good(?:;|$)/.test(headers.get('cookie') ?? '') ? 'password' : null,
   });
   doorPort = await listen(door);
 });
@@ -228,8 +229,17 @@ describe('the remote door', () => {
     expect(seen).toEqual([]);
   });
 
+  it('takes the sign-in cookie only under the name no other address can set', async () => {
+    // A plain `hs-session` can be set for every address under the same parent, so here it is nobody's.
+    expect((await ask('/api/config', { headers: { cookie: 'hs-session=good' } })).status).toBe(401);
+    expect((await ask('/remote', { headers: { accept: 'text/html', cookie: 'other=1; hs-session=good' } })).status).toBe(307);
+    expect(seen).toEqual([]);
+    expect((await ask('/api/config', { headers: { cookie: 'hs-session=planted; __Host-hs-session=good' } })).status).toBe(200);
+    expect(seen).toHaveLength(1);
+  });
+
   it('refuses a made-up sign-in, a wall cookie and the display key', async () => {
-    expect((await ask('/api/chores', { headers: { cookie: 'hs-session=made-up' } })).status).toBe(401);
+    expect((await ask('/api/chores', { headers: { cookie: '__Host-hs-session=made-up' } })).status).toBe(401);
     expect((await ask('/api/config', { headers: { cookie: 'hs-display=some-wall.secret' } })).status).toBe(401);
     expect((await ask('/api/config', { headers: { authorization: 'Bearer the-display-key' } })).status).toBe(401);
     expect((await ask('/api/display/commands?display=main&token=the-display-key')).status).toBe(401);
@@ -251,7 +261,7 @@ describe('the remote door', () => {
   it('passes a signed-in request on unchanged, marked with the secret and nothing the visitor forged', async () => {
     const answer = await ask('/api/config?display=main', {
       headers: {
-        cookie: 'hs-session=good',
+        cookie: '__Host-hs-session=good',
         host: 'home.example',
         'x-forwarded-for': '198.51.100.7, 203.0.113.9',
         'x-forwarded-proto': 'https',
@@ -276,13 +286,13 @@ describe('the remote door', () => {
 
   it('streams a large upload through', async () => {
     const body = Buffer.alloc(3 * 1024 * 1024, 7);
-    const answer = await ask('/api/backgrounds', { method: 'POST', headers: { cookie: 'hs-session=good', 'content-length': String(body.length) }, body });
+    const answer = await ask('/api/backgrounds', { method: 'POST', headers: { cookie: '__Host-hs-session=good', 'content-length': String(body.length) }, body });
     expect(answer.status).toBe(200);
     expect(JSON.parse(answer.body)).toEqual({ bodyBytes: body.length });
   });
 
   it('forbids a shared copy of a family picture', async () => {
-    const answer = await ask('/backgrounds/holiday.jpg', { headers: { cookie: 'hs-session=good' } });
+    const answer = await ask('/backgrounds/holiday.jpg', { headers: { cookie: '__Host-hs-session=good' } });
     expect(answer.status).toBe(200);
     expect(answer.headers['cache-control']).toBe('private, max-age=0');
   });
@@ -297,7 +307,7 @@ describe('the remote door', () => {
     const page = await ask('/login', { headers: { accept: 'text/html' } });
     expect(page.status).toBe(403);
     expect(page.body).toContain('needs a password first');
-    expect((await ask('/api/config', { headers: { cookie: 'hs-session=good' } })).status).toBe(403);
+    expect((await ask('/api/config', { headers: { cookie: '__Host-hs-session=good' } })).status).toBe(403);
     expect(seen).toEqual([]);
   });
 
@@ -308,7 +318,7 @@ describe('the remote door', () => {
     expect(page.body).toContain('12 or more characters');
     expect(page.body).not.toContain('needs a password first');
     expect((await ask('/api/auth/login', { method: 'POST', body: Buffer.from('{"password":"guess"}') })).status).toBe(403);
-    expect((await ask('/api/config', { headers: { cookie: 'hs-session=good' } })).status).toBe(403);
+    expect((await ask('/api/config', { headers: { cookie: '__Host-hs-session=good' } })).status).toBe(403);
     expect(seen).toEqual([]);
   });
 
@@ -330,7 +340,7 @@ describe('the remote door', () => {
     const lonely = createRemoteDoor({ appPort: 1, secret: SECRET, password: async () => 'ok' as const, signedIn: async () => 'password' });
     const port = await listen(lonely);
     const answer = await new Promise<number>((resolve, reject) => {
-      http.get({ host: '127.0.0.1', port, path: '/api/config', agent: false, headers: { cookie: 'hs-session=good' } }, (res) => { res.resume(); resolve(res.statusCode ?? 0); }).on('error', reject);
+      http.get({ host: '127.0.0.1', port, path: '/api/config', agent: false, headers: { cookie: '__Host-hs-session=good' } }, (res) => { res.resume(); resolve(res.statusCode ?? 0); }).on('error', reject);
     });
     lonely.closeAllConnections();
     await new Promise((r) => lonely.close(r));
@@ -341,7 +351,7 @@ describe('the remote door', () => {
     const lonely = createRemoteDoor({ appPort: 1, secret: SECRET, password: async () => 'ok' as const, signedIn: async () => 'password' });
     const port = await listen(lonely);
     const body = await new Promise<string>((resolve, reject) => {
-      http.get({ host: '127.0.0.1', port, path: '/api/config', agent: false, headers: { cookie: 'hs-session=good' } }, (res) => {
+      http.get({ host: '127.0.0.1', port, path: '/api/config', agent: false, headers: { cookie: '__Host-hs-session=good' } }, (res) => {
         const chunks: Buffer[] = [];
         res.on('data', (chunk: Buffer) => chunks.push(chunk));
         res.on('end', () => resolve(Buffer.concat(chunks).toString('utf8')));
@@ -483,7 +493,7 @@ describe('what a stranger may send', () => {
   });
 
   it('does not limit someone who has signed in', async () => {
-    const answer = await ask('/api/auth/login', { method: 'POST', headers: { cookie: 'hs-session=good' }, body: Buffer.alloc(64 * 1024, 'a') });
+    const answer = await ask('/api/auth/login', { method: 'POST', headers: { cookie: '__Host-hs-session=good' }, body: Buffer.alloc(64 * 1024, 'a') });
     expect(answer.status).toBe(200);
     expect(seen[0].bodyBytes).toBe(64 * 1024);
   });
@@ -530,15 +540,15 @@ describe('what the door tells the hub about who came through', () => {
     await askWatched('/login', { accept: 'text/html' });
     await askWatched('/api/auth/status');
     await askWatched('/api/config');
-    await askWatched('/api/config', { cookie: 'hs-session=bad' });
+    await askWatched('/api/config', { cookie: '__Host-hs-session=bad' });
     expect(told.signedIn).toBe(0);
-    await askWatched('/api/config', { cookie: 'hs-session=good' });
+    await askWatched('/api/config', { cookie: '__Host-hs-session=good' });
     expect(told.signedIn).toBe(1);
   });
 
   it('counts nobody while the password is not fit for outside', async () => {
     password = 'weak';
-    expect((await askWatched('/api/config', { cookie: 'hs-session=good' })).status).toBe(403);
+    expect((await askWatched('/api/config', { cookie: '__Host-hs-session=good' })).status).toBe(403);
     expect(told.signedIn).toBe(0);
   });
 
@@ -723,7 +733,7 @@ describe('the hub being told to stop', () => {
     closeWhenHubStops(ours, signals);
 
     const visitorCutOff = new Promise<void>((resolve, reject) => {
-      const req = http.request({ host: '127.0.0.1', port, path: '/api/system/status', headers: { cookie: 'hs-session=x' }, agent: false }, (res) => {
+      const req = http.request({ host: '127.0.0.1', port, path: '/api/system/status', headers: { cookie: '__Host-hs-session=x' }, agent: false }, (res) => {
         res.once('data', () => {
           vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
           signals.emit('SIGTERM');

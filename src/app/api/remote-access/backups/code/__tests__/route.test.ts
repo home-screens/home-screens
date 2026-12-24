@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { NextRequest } from 'next/server';
 import { clearAuthCache, clearPassword, createSessionCookie, readAuthState, setPassword } from '@/lib/auth';
+import { sessionCookieName } from '@/lib/session-cookie';
 import { autoBackupSecretsStore } from '@/lib/auto-backup-secrets';
 import { CLIENT_IP_HEADER } from '@/lib/client-ip';
 import { silenceConsole } from '@/test-utils';
@@ -18,7 +19,7 @@ async function ask(password: unknown, opts: { signedIn?: boolean; remote?: boole
   if (opts.remote) headers.set('x-hs-remote', '1');
   if (opts.signedIn !== false) {
     const state = await readAuthState();
-    if (state.cookieSecret) headers.set('cookie', `hs-session=${createSessionCookie(state.cookieSecret, false, state.sessionEpoch)}`);
+    if (state.cookieSecret) headers.set('cookie', `${sessionCookieName(opts.remote ? 'remote' : 'home')}=${createSessionCookie(state.cookieSecret, false, state.sessionEpoch)}`);
   }
   return POST(new NextRequest(`${BASE}/code`, { method: 'POST', headers, body: JSON.stringify({ password }) }));
 }

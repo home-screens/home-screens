@@ -23,7 +23,7 @@ import { ANDROID_PUSH_TOKEN, MAX_PHONE_NAME, PUSH_TOKEN } from './phone-settings
 import { PUSH_BATCH } from './phone-push-service';
 import { REMOTE_OPEN_ROUTES, REMOTE_PHONE_ROUTES } from './remote-door-policy';
 import { SIGN_INS_PER_ASK } from './phone-sign-in-check';
-import { SESSION_COOKIE } from './session-cookie';
+import { SESSION_COOKIES } from './session-cookie';
 
 /** The two examples of the proof the apps' own tests work out as well. */
 const PROOF_EXAMPLES = [
@@ -42,7 +42,14 @@ export function phoneContract(sealVectors: unknown) {
       minApp: MIN_APP,
       userAgent: { app: 'HomeScreensApp/<number>', several: 'HomeScreensSeveral/1' },
     },
-    sessionCookie: SESSION_COOKIE,
+    /** The sign-in cookie has a name for each way in to the hub (`session-cookie.ts`). */
+    sessionCookie: {
+      /** At the hub's address on the home network (plain http). */
+      home: SESSION_COOKIES.home,
+      /** At the address the home has on the internet (https, through the remote door). Set with Secure, Path=/ and no Domain, which the name needs. */
+      remote: SESSION_COOKIES.remote,
+      how: 'The hub picks the name by the way a request came in: remote for anything through the remote door (the address the home has on the internet, always https), home for anything else. Take whichever of the two an answer sets, and keep it under that name for that address; the remote one is only kept by a browser with Secure, Path=/ and no Domain, as the hub sends it. A hub ignores the other name at each door.',
+    },
     /** Each as JavaScript writes a pattern: `/pattern/flags`. */
     shapes: {
       authorization: String(PHONE_BEARER),

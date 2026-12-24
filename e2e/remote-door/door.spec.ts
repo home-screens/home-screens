@@ -80,6 +80,7 @@ function isOpen(method: string, pathname: string): boolean {
 const NOT_A_SIGN_IN: Array<Record<string, string>> = [
   {},
   { cookie: 'hs-session=made-up.token' },
+  { cookie: '__Host-hs-session=made-up.token' },
   { cookie: 'hs-display=some-wall.secret', authorization: 'Bearer some-display-key' },
 ];
 
@@ -155,9 +156,22 @@ test('a grown-up signs in through the door, reads and saves', async ({ playwrigh
   // http, where a cookie jar will not send such a cookie back, so the
   // signed-in requests below carry it by hand as a browser on https would.
   const setCookie = login.headers()['set-cookie'] ?? '';
-  expect(setCookie).toMatch(/^hs-session=[^;]+;/);
-  expect(setCookie).toContain('Secure');
-  expect(setCookie).toContain('HttpOnly');
+  // And it has the name a browser takes from the exact address only, so no
+  // other address under the same parent can set one over it.
+  expect(setCookie).toMatch(/^__Host-hs-session=[^;]+; HttpOnly; SameSite=Lax; Path=\/; Max-Age=\d+; Secure$/);
+  expect(setCookie).not.toMatch(/domain/i);
+  // The same sign-in under the plain name, which such an address could set, is nobody here.
+  const plain = setCookie.split(';')[0].replace('__Host-', '');
+  expect((await outside.get('/api/config', { headers: { cookie: plain } })).status()).toBe(401);
+  // At home the name is the plain one, as it always was.
+  const atHome = await playwright.request.newContext({ baseURL: home, extraHTTPHeaders: { origin: home } });
+  // Asked before this context holds a sign-in of its own.
+  expect((await atHome.put('/api/config', { headers: { cookie: setCookie.split(';')[0] }, data: {} })).status()).toBe(401);
+  const homeCookie = (await atHome.post('/api/auth/login', { data: { password: PASSWORD } })).headers()['set-cookie'] ?? '';
+  expect(homeCookie).toMatch(/^hs-session=[^;]+; HttpOnly; SameSite=Lax; Path=\/; Max-Age=\d+$/);
+  await atHome.dispose();
+  // Signing out through the door takes away the door's cookie, by its own name.
+  expect((await outside.post('/api/auth/logout')).headers()['set-cookie']).toBe('__Host-hs-session=; HttpOnly; SameSite=Lax; Path=/; Max-Age=0; Secure');
   await signedIn.dispose();
   signedIn = await playwright.request.newContext({
     baseURL: door,

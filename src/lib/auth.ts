@@ -5,7 +5,7 @@ import { createJsonStore } from './json-store';
 import { getDataRoot } from './data-root';
 import { authPosture, hasPassword } from './auth-posture';
 import { statSignature } from './stat-signature';
-import { addressAsked, readSession, SESSION_COOKIE, sessionCookieIn, type Session, type SessionPayload } from './session-cookie';
+import { addressAsked, doorOf, readSession, sessionCookieIn, sessionSetCookie, type Door, type Session, type SessionPayload } from './session-cookie';
 import { safeEqual, signPayload } from './signed-payload';
 import { findWall, touchWall, type WallEntry } from './display-walls';
 import { createPhone, phoneUsingKey, removeAllPhones, removePhone, type NewPhone } from './phone-keys';
@@ -442,11 +442,16 @@ export async function phoneSessionCookie(phone: PhoneEntry, request: Request): P
   return signedCookie({ ...state, cookieSecret: state.cookieSecret }, request, PHONE_SESSION_AGE, { phone: phone.id, host: addressAsked(request.headers), view: phone.viewChanges });
 }
 
-/** The sign-in a request's headers hold, or null for none, a bad one, or a hub with no password. Takes `Cookie` and `Host`. */
-export async function sessionIn(headers: Pick<Headers, 'get'>): Promise<Session | null> {
+/**
+ * The sign-in a request's headers hold, or null for none, a bad one, or a hub
+ * with no password. Takes `Cookie` and `Host`, and reads the cookie under the
+ * name it has at the door the request came through: the hub's own stamp says
+ * which, and the remote door, which asks before any stamp is on, says so itself.
+ */
+export async function sessionIn(headers: Pick<Headers, 'get'>, door: Door = doorOf({ headers })): Promise<Session | null> {
   const state = await getCachedAuthState();
   if (!hasPassword(state) || !state.cookieSecret) return null;
-  const token = sessionCookieIn(headers.get('cookie') ?? '');
+  const token = sessionCookieIn(headers.get('cookie') ?? '', door);
   return token ? readSession(token, addressAsked(headers), state.cookieSecret, state.sessionEpoch) : null;
 }
 
@@ -691,25 +696,15 @@ export async function getMediaTokenSecret(): Promise<string | null> {
 }
 
 /**
- * Build Set-Cookie header value for the session cookie.
+ * Build Set-Cookie header value for the session cookie, under the name it
+ * has at the door the request came through.
  */
 export function buildSessionCookie(
   token: string,
   request: Request,
   maxAge = SESSION_MAX_AGE,
 ): string {
-  // A request from outside the home always came over a tunnel's https,
-  // whether or not the tunnel said so in a header.
-  const secure = request.url.startsWith('https://') || isRemoteRequest(request);
-  const parts = [
-    `${SESSION_COOKIE}=${token}`,
-    'HttpOnly',
-    'SameSite=Lax',
-    'Path=/',
-    `Max-Age=${maxAge}`,
-  ];
-  if (secure) parts.push('Secure');
-  return parts.join('; ');
+  return sessionSetCookie(doorOf(request), token, maxAge, request.url.startsWith('https://'));
 }
 
 /**

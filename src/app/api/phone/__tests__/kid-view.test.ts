@@ -119,7 +119,7 @@ describe('switching to kid view', () => {
       expect((await config.GET(ask('/api/config', { cookie }))).status).toBe(401);
       expect((proxy(ask('/remote', { cookie })) as Response).headers.get('location')).toContain('/login');
       // And neither is worth more than no sign-in for a child's own writes from outside.
-      expect((await chores.POST(ask('/api/chores', { cookie, headers: { 'x-hs-remote': '1' }, body: { choreId: 'dishes', memberId: 'noah', date: day(), direction: 'complete' } }))).status).toBe(401);
+      expect((await chores.POST(ask('/api/chores', { cookie: `__Host-${cookie}`, headers: { 'x-hs-remote': '1' }, body: { choreId: 'dishes', memberId: 'noah', date: day(), direction: 'complete' } }))).status).toBe(401);
     }
     const now = await pages(key);
     expect(await kindOf(now)).toBe('kid');
