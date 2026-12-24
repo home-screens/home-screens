@@ -4001,7 +4001,6 @@
       "pattern": "Motivi"
     },
     "includeInRotation": "Includi {name} nella rotazione",
-    "inUse": "in uso",
     "starters": {
       "midnight": "Mezzanotte",
       "dusk": "Crepuscolo",
@@ -4065,7 +4064,49 @@
     "eveningFromSunset": "Tramonto",
     "eveningFromTime": "Un orario fisso",
     "eveningUntil": "Fino alle",
-    "eveningSunsetHint": "Per il tramonto serve la tua città in {place}. Senza, la sera inizia alle 20:00."
+    "eveningSunsetHint": "Per il tramonto serve la tua città in {place}. Senza, la sera inizia alle 20:00.",
+    "everyScreen": {
+      "group": "Altre schermate",
+      "button": "Usa questo sfondo in tutte le schermate",
+      "hintNamed": "Dà a {names} questa immagine, le sue fonti e i suoi effetti.",
+      "hintMany": "Dà a tutte le altre schermate questa immagine, le sue fonti e i suoi effetti.",
+      "allMatch": "Tutte le schermate hanno già questo sfondo.",
+      "confirmTitle": "Usare questo sfondo in tutte le schermate?",
+      "confirmNamed": "Questo dà a {names} la stessa immagine di {name}, con le stesse fonti, la stessa ombreggiatura e gli stessi effetti. Gli sfondi che ci sono ora vengono sostituiti.",
+      "confirmMany": "Questo dà a tutte le altre schermate la stessa immagine di {name}, con le stesse fonti, la stessa ombreggiatura e gli stessi effetti. Gli sfondi che ci sono ora vengono sostituiti.",
+      "confirmRotating": "Ogni schermata sceglie la propria immagine da quelle fonti, quindi le schermate possono mostrare immagini diverse nello stesso momento.",
+      "confirmLabel": "Usa in tutte",
+      "done": "Tutte le schermate hanno ora questo sfondo."
+    },
+    "matchesFullscreen": "Si abbina alle tue viste a schermo intero",
+    "readable": {
+      "pickerDark": "I moduli di questa schermata hanno il testo bianco, che si legge male su uno sfondo chiaro. Potrai passarli al testo scuro dopo averlo scelto.",
+      "pickerWhite": "I moduli di questa schermata hanno il testo scuro, che si legge male su uno sfondo scuro. Potrai passarli al testo bianco dopo averlo scelto.",
+      "darkTitle": "Il testo bianco si legge male su questo sfondo chiaro.",
+      "whiteTitle": "Il testo scuro si legge male su questo sfondo scuro.",
+      "darkBody": {
+        "one": "{count} modulo di questa schermata si legge male. Passarlo al testo scuro su una scheda chiara?",
+        "many": "{count} moduli di questa schermata si leggono male. Passarli al testo scuro su una scheda chiara?",
+        "other": "{count} moduli di questa schermata si leggono male. Passarli al testo scuro su una scheda chiara?"
+      },
+      "whiteBody": {
+        "one": "{count} modulo di questa schermata si legge male. Passarlo al testo bianco su una scheda scura?",
+        "many": "{count} moduli di questa schermata si leggono male. Passarli al testo bianco su una scheda scura?",
+        "other": "{count} moduli di questa schermata si leggono male. Passarli al testo bianco su una scheda scura?"
+      },
+      "darkButton": "Passa al testo scuro",
+      "whiteButton": "Passa al testo bianco",
+      "darkDone": {
+        "one": "{count} modulo ha ora il testo scuro.",
+        "many": "{count} moduli hanno ora il testo scuro.",
+        "other": "{count} moduli hanno ora il testo scuro."
+      },
+      "whiteDone": {
+        "one": "{count} modulo ha ora il testo bianco.",
+        "many": "{count} moduli hanno ora il testo bianco.",
+        "other": "{count} moduli hanno ora il testo bianco."
+      }
+    }
   },
   "imageBrowserModal": {
     "newFolderPlaceholder": "Nome della cartella",
@@ -4882,6 +4923,30 @@
       "openWithCard": "Un tocco sulla scheda",
       "openWithCardHelp": "Un tocco in un punto qualsiasi della scheda apre la schermata {name}. Una piccola freccia nell'angolo indica che la scheda si può toccare.",
       "openWithTakesTaps": "Questa scheda usa già i tocchi per le sue funzioni, quindi si apre con il pulsante."
+    },
+    "useLook": {
+      "title": "Usa questo aspetto per",
+      "thisScreen": "Tutti i moduli di questa schermata",
+      "everyScreen": "Tutti i moduli di tutte le schermate",
+      "hint": "Copia il carattere, i colori, il bordo, gli angoli e gli effetti. Ogni modulo mantiene il suo posto, la sua dimensione e la dimensione del testo.",
+      "confirmTitle": "Usare questo aspetto in tutte le schermate?",
+      "confirmBody": {
+        "one": "Questo cambia {count} modulo. Prende il carattere, i colori, il bordo, gli angoli e gli effetti del modulo selezionato e mantiene il suo posto, la sua dimensione e la dimensione del testo.",
+        "many": "Questo cambia {count} moduli in tutte le tue schermate. Prendono il carattere, i colori, il bordo, gli angoli e gli effetti del modulo selezionato e mantengono il loro posto, la loro dimensione e la dimensione del testo.",
+        "other": "Questo cambia {count} moduli in tutte le tue schermate. Prendono il carattere, i colori, il bordo, gli angoli e gli effetti del modulo selezionato e mantengono il loro posto, la loro dimensione e la dimensione del testo."
+      },
+      "confirmDisplay": "Cambiano solo le schermate di {name}.",
+      "confirmLabel": "Usa questo aspetto",
+      "done": {
+        "one": "{count} modulo ora ha l'aspetto di {module}.",
+        "many": "{count} moduli ora hanno l'aspetto di {module}.",
+        "other": "{count} moduli ora hanno l'aspetto di {module}."
+      },
+      "skipped": {
+        "one": "{count} è rimasto com'è.",
+        "many": "{count} sono rimasti come sono.",
+        "other": "{count} sono rimasti come sono."
+      }
     }
   },
   "sudoPrompt": {
@@ -7547,7 +7612,8 @@
       "patterns": "Motivi",
       "dayPictures": "Immagini per i giorni",
       "sidebarNote": "Sono incluse in Home Screens.",
-      "copyHint": "È inclusa in Home Screens, quindi c'è sempre."
+      "copyHint": "È inclusa in Home Screens, quindi c'è sempre.",
+      "themeWallsNote": "Pensati per stare dietro alle viste a schermo intero. Su quelli chiari, il testo bianco dei moduli si legge male."
     },
     "background": {
       "pictureGroup": "Immagine",
@@ -7616,5 +7682,10 @@
       "add": "Aggiungi {name}",
       "takeOut": "Togli {name}"
     }
+  },
+  "editUndo": {
+    "undo": "Annulla",
+    "dismiss": "Ignora",
+    "canUndo": "Puoi annullare tutto in un solo passaggio."
   }
 }

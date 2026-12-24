@@ -12,6 +12,7 @@ import {
 import { scaleModulesToFit, reorderModuleZ, appendOnTop, stackOrder, modulesOverlap, clampToCanvas } from '@/lib/module-utils';
 import { newCardsStartTouchOff, withTouchOff } from '@/lib/touch-all';
 import { findFreePosition } from '@/lib/free-position';
+import { copyLook } from '@/lib/module-style-copy';
 import { COALESCE_KEYS } from '@/stores/editor-save';
 import { layoutLockOf } from '@/lib/layout-lock';
 import { useLayoutLockNoticeStore } from '@/stores/layout-lock-notice-store';
@@ -167,6 +168,22 @@ export function createModuleSlice(
           style: { ...m.style, ...style },
         })),
       }), { coalesce: COALESCE_KEYS.moduleStyle(moduleId) });
+    },
+
+    copyModuleLook: (screenId, moduleId, scope) => {
+      const { config, selectedDisplayId } = get();
+      if (!config) return { changed: 0, skipped: 0 };
+      const { changed, skipped } = copyLook(getActiveScreens(config, selectedDisplayId), screenId, moduleId, scope);
+      if (changed > 0) {
+        mutateConfig((current) => ({
+          config: withActiveScreens(
+            current,
+            selectedDisplayId,
+            copyLook(getActiveScreens(current, selectedDisplayId), screenId, moduleId, scope).screens,
+          ),
+        }));
+      }
+      return { changed, skipped };
     },
 
     // Both geometry actions keep the module inside the canvas. They are the

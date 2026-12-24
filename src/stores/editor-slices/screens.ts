@@ -5,8 +5,9 @@ import { buildDefaultModule, getModuleDefinition } from '@/lib/module-registry';
 import { pruneDanglingScreenRefs, screensWithOpenButtonsMoved } from '@/lib/display-filter';
 import { getActiveDimensions, getActiveScreens, updateScreenInConfig, withActiveScreens } from '@/lib/editor-multi-display';
 import { fitModuleToDisplay } from '@/lib/module-utils';
-import { DEFAULT_ROTATION_INTERVAL_MINUTES, pickedBackground, withRotationUpdate } from '@/lib/screen-background';
+import { DEFAULT_ROTATION_INTERVAL_MINUTES, backgroundOnEveryScreen, pickedBackground, withRotationUpdate } from '@/lib/screen-background';
 import { withBackgroundEffects } from '@/lib/background-effects';
+import { withReadableText } from '@/lib/screen-contrast';
 import { COALESCE_KEYS } from '@/stores/editor-save';
 import { syncEditorUrl } from '@/stores/editor-url';
 import type { EditorGet, MutateConfig, ScreenActions } from './types';
@@ -212,6 +213,20 @@ export function createScreenSlice(
       mutateConfig((config) => ({
         config: updateScreenInConfig(config, selectedDisplayId, id, (s) => ({ ...s, ...pickedBackground(s, backgroundImage) })),
       }), { coalesce: COALESCE_KEYS.updateScreen(id) });
+    },
+
+    makeScreenReadable: (id) => {
+      const { selectedDisplayId } = get();
+      mutateConfig((config) => ({
+        config: updateScreenInConfig(config, selectedDisplayId, id, withReadableText),
+      }));
+    },
+
+    spreadScreenBackground: (id) => {
+      const { selectedDisplayId } = get();
+      mutateConfig((config) => ({
+        config: withActiveScreens(config, selectedDisplayId, backgroundOnEveryScreen(getActiveScreens(config, selectedDisplayId), id).screens),
+      }));
     },
 
     updateScreenRotation: (id, update) => {

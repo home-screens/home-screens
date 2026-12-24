@@ -4001,7 +4001,6 @@
       "pattern": "Mønstre"
     },
     "includeInRotation": "Ta med {name} i vekslingen",
-    "inUse": "i bruk",
     "starters": {
       "midnight": "Midnatt",
       "dusk": "Skumring",
@@ -4065,7 +4064,45 @@
     "eveningFromSunset": "Solnedgang",
     "eveningFromTime": "Et fast klokkeslett",
     "eveningUntil": "Til",
-    "eveningSunsetHint": "Solnedgang krever stedet ditt under {place}. Uten det starter kvelden kl. 20."
+    "eveningSunsetHint": "Solnedgang krever stedet ditt under {place}. Uten det starter kvelden kl. 20.",
+    "everyScreen": {
+      "group": "Andre skjermer",
+      "button": "Bruk denne bakgrunnen på alle skjermer",
+      "hintNamed": "Gir {names} dette bildet, kildene og effektene.",
+      "hintMany": "Gir alle andre skjermer dette bildet, kildene og effektene.",
+      "allMatch": "Alle skjermer har allerede denne bakgrunnen.",
+      "confirmTitle": "Bruke denne bakgrunnen på alle skjermer?",
+      "confirmNamed": "Dette gir {names} det samme bildet som {name}, med de samme kildene, den samme dempingen og de samme effektene. Bakgrunnene som er der nå, blir erstattet.",
+      "confirmMany": "Dette gir alle andre skjermer det samme bildet som {name}, med de samme kildene, den samme dempingen og de samme effektene. Bakgrunnene som er der nå, blir erstattet.",
+      "confirmRotating": "Hver skjerm velger sitt eget bilde fra kildene, så skjermene kan vise forskjellige bilder samtidig.",
+      "confirmLabel": "Bruk på alle",
+      "done": "Alle skjermer har nå denne bakgrunnen."
+    },
+    "matchesFullscreen": "Passer til fullskjermvisningene dine",
+    "readable": {
+      "pickerDark": "Modulene på denne skjermen har hvit tekst, som er vanskelig å lese på en lys bakgrunn. Du kan bytte dem til mørk tekst etter at du har valgt den.",
+      "pickerWhite": "Modulene på denne skjermen har mørk tekst, som er vanskelig å lese på en mørk bakgrunn. Du kan bytte dem til hvit tekst etter at du har valgt den.",
+      "darkTitle": "Hvit tekst er vanskelig å lese på denne lyse bakgrunnen.",
+      "whiteTitle": "Mørk tekst er vanskelig å lese på denne mørke bakgrunnen.",
+      "darkBody": {
+        "one": "{count} modul på denne skjermen er vanskelig å lese. Bytte den til mørk tekst på et lyst kort?",
+        "other": "{count} moduler på denne skjermen er vanskelige å lese. Bytte dem til mørk tekst på et lyst kort?"
+      },
+      "whiteBody": {
+        "one": "{count} modul på denne skjermen er vanskelig å lese. Bytte den til hvit tekst på et mørkt kort?",
+        "other": "{count} moduler på denne skjermen er vanskelige å lese. Bytte dem til hvit tekst på et mørkt kort?"
+      },
+      "darkButton": "Bytt til mørk tekst",
+      "whiteButton": "Bytt til hvit tekst",
+      "darkDone": {
+        "one": "{count} modul har nå mørk tekst.",
+        "other": "{count} moduler har nå mørk tekst."
+      },
+      "whiteDone": {
+        "one": "{count} modul har nå hvit tekst.",
+        "other": "{count} moduler har nå hvit tekst."
+      }
+    }
   },
   "imageBrowserModal": {
     "newFolderPlaceholder": "Mappenavn",
@@ -4882,6 +4919,27 @@
       "openWithCard": "Et trykk på kortet",
       "openWithCardHelp": "Et trykk hvor som helst på kortet åpner {name}. En liten pil i hjørnet viser at kortet kan trykkes på.",
       "openWithTakesTaps": "Dette kortet bruker allerede trykk til sine egne ting, så skjermen åpnes med knappen."
+    },
+    "useLook": {
+      "title": "Bruk dette utseendet på",
+      "thisScreen": "Alle moduler på denne skjermen",
+      "everyScreen": "Alle moduler på alle skjermer",
+      "hint": "Kopierer skrift, farger, kant, hjørner og effekter. Hver modul beholder sin egen plass, størrelse og tekststørrelse.",
+      "confirmTitle": "Bruke dette utseendet på alle skjermer?",
+      "confirmBody": {
+        "one": "Dette endrer {count} modul. Den får skrift, farger, kant, hjørner og effekter fra den valgte modulen og beholder sin egen plass, størrelse og tekststørrelse.",
+        "other": "Dette endrer {count} moduler på alle skjermene dine. De får skrift, farger, kant, hjørner og effekter fra den valgte modulen og beholder sin egen plass, størrelse og tekststørrelse."
+      },
+      "confirmDisplay": "Bare skjermene til {name} endres.",
+      "confirmLabel": "Bruk dette utseendet",
+      "done": {
+        "one": "{count} modul ser nå ut som {module}.",
+        "other": "{count} moduler ser nå ut som {module}."
+      },
+      "skipped": {
+        "one": "{count} ble stående som den er.",
+        "other": "{count} ble stående som de er."
+      }
     }
   },
   "sudoPrompt": {
@@ -7547,7 +7605,8 @@
       "patterns": "Mønstre",
       "dayPictures": "Dagsbilder",
       "sidebarNote": "Disse følger med Home Screens.",
-      "copyHint": "Følger med Home Screens, så det er alltid der."
+      "copyHint": "Følger med Home Screens, så det er alltid der.",
+      "themeWallsNote": "Laget for å ligge bak fullskjermvisninger. På de lyse er hvit tekst på moduler vanskelig å lese."
     },
     "background": {
       "pictureGroup": "Bilde",
@@ -7616,5 +7675,10 @@
       "add": "Legg til {name}",
       "takeOut": "Ta ut {name}"
     }
+  },
+  "editUndo": {
+    "undo": "Angre",
+    "dismiss": "Lukk",
+    "canUndo": "Du kan angre dette i ett trinn."
   }
 }

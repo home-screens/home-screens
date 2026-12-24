@@ -7,19 +7,25 @@ import { editorFetch } from '@/lib/editor-fetch';
 import { eventBus } from '@/lib/event-bus';
 import { useEditorStore } from '@/stores/editor-store';
 import { getActiveScreens, getActiveDimensions } from '@/lib/editor-multi-display';
-import type { PhotoSource } from '@/types/config';
+import type { PhotoSource, Screen } from '@/types/config';
 import Button from '@/components/ui/Button';
 import AccordionSection from './AccordionSection';
 import PropertyGroup from './PropertyGroup';
 import { useSecretStatus } from '@/hooks/useSecretStatus';
-import { useTranslate } from '@/i18n';
+import { useFormattingLocale, useTranslate } from '@/i18n';
 import { libraryFileFromServeUrl } from '@/lib/library-client';
 import { isRotationFile, pictureDisplayName, tileThumbnailUrl } from '@/lib/media-paths';
 import {
   clampPhotoCount, defaultPhotoSource, hasContent, isReady, isRotationActive, offeredFor,
   rotationBreadth, rotationCacheKey, rotationSources, type PhotoSourceKind,
 } from '@/lib/photo-source';
-import { DEFAULT_ROTATION_INTERVAL_MINUTES } from '@/lib/screen-background';
+import { DEFAULT_ROTATION_INTERVAL_MINUTES, backgroundOnEveryScreen } from '@/lib/screen-background';
+import { hasNothingOfItsOwn } from '@/lib/rotating-screens';
+import { formatList } from '@/i18n/formatters';
+import { hardToReadOn } from '@/lib/screen-contrast';
+import { useConfirmStore } from '@/stores/confirm-store';
+import { useEditUndoToastStore } from '@/stores/edit-undo-toast-store';
+import FieldHint from '@/components/ui/FieldHint';
 import { FULLSCREEN_THEMES } from '@/lib/fullscreen-themes';
 import { STARTER_BACKGROUNDS } from '@/lib/starter-backgrounds';
 import PicturePicker from './picture-picker/PicturePicker';
@@ -264,6 +270,8 @@ export default function BackgroundPicker() {
         />
       </PropertyGroup>
 
+      <HardToReadNotice screen={currentScreen} />
+
       {missingPath && (
         <Notice
           tone="danger"
@@ -384,7 +392,94 @@ export default function BackgroundPicker() {
       <BackgroundEffectsFields screenId={screenId} effects={currentScreen.effects} />
       <EveningLightFields screenId={screenId} eveningLight={currentScreen.eveningLight} />
     </AccordionSection>
+
+    {activeScreens.some((s) => s.id !== currentScreen.id && !hasNothingOfItsOwn(s)) && <EveryScreenGroup screens={activeScreens} screen={currentScreen} />}
     </>
+  );
+}
+
+/**
+ * Said under Picture while the screen's modules are hard to read on a wall
+ * that comes with Home Screens (white text on a light one, or dark text on a
+ * dark one), with the one press that switches them. Gone once they read.
+ */
+function HardToReadNotice({ screen }: { screen: Screen }) {
+  const t = useTranslate('editor');
+  const found = hardToReadOn(screen);
+  if (!found) return null;
+  const words = found.switchTo === 'dark-text' ? 'dark' : 'white';
+  const count = found.modules.length;
+  return (
+    <Notice
+      tone="warning"
+      size="sm"
+      icon={AlertTriangle}
+      testId="background-hard-to-read"
+      title={t(`backgroundPicker.readable.${words}Title`)}
+      action={
+        <Button
+          size="sm"
+          variant="warning"
+          data-testid="background-make-readable"
+          onClick={() => {
+            useEditorStore.getState().makeScreenReadable(screen.id);
+            useEditUndoToastStore.getState().show(t(`backgroundPicker.readable.${words}Done`, { count }), 'background-readable-toast');
+          }}
+        >
+          {t(`backgroundPicker.readable.${words}Button`)}
+        </Button>
+      }
+    >
+      {t(`backgroundPicker.readable.${words}Body`, { count })}
+    </Notice>
+  );
+}
+
+/**
+ * "Use this background on every screen": the picture, its sources and the
+ * effects, so it sits after both sections. It changes screens nobody is
+ * looking at, so it asks first, and the answer comes with Undo.
+ */
+function EveryScreenGroup({ screens, screen }: { screens: Screen[]; screen: Screen }) {
+  const t = useTranslate('editor');
+  const locale = useFormattingLocale();
+  const others = backgroundOnEveryScreen(screens, screen.id).changed;
+  // Up to three screens are named; past that the sentence says "every other screen".
+  const names = others.length <= 3 ? formatList(others.map((s) => s.name), locale) : null;
+  const press = async () => {
+    const yes = await useConfirmStore.getState().confirm({
+      title: t('backgroundPicker.everyScreen.confirmTitle'),
+      message: [
+        names
+          ? t('backgroundPicker.everyScreen.confirmNamed', { names, name: screen.name })
+          : t('backgroundPicker.everyScreen.confirmMany', { name: screen.name }),
+        // Each screen picks for itself, so "the same picture" would not be true.
+        ...(isRotationActive(screen.backgroundRotation) ? [t('backgroundPicker.everyScreen.confirmRotating')] : []),
+        t('editUndo.canUndo'),
+      ].join('\n\n'),
+      confirmLabel: t('backgroundPicker.everyScreen.confirmLabel'),
+      variant: 'primary',
+    });
+    if (!yes) return;
+    useEditorStore.getState().spreadScreenBackground(screen.id);
+    useEditUndoToastStore.getState().show(t('backgroundPicker.everyScreen.done'), 'background-every-screen-toast');
+  };
+  return (
+    <PropertyGroup title={t('backgroundPicker.everyScreen.group')} accent={3}>
+      {/* Wider than the panel in most languages, so it wraps. */}
+      <div className="[&>button]:whitespace-normal">
+        <Button size="sm" className="w-full" disabled={others.length === 0} onClick={() => void press()} data-testid="background-every-screen">
+          {t('backgroundPicker.everyScreen.button')}
+        </Button>
+      </div>
+      <FieldHint>
+        {others.length === 0
+          ? t('backgroundPicker.everyScreen.allMatch')
+          : names
+            ? t('backgroundPicker.everyScreen.hintNamed', { names })
+            : t('backgroundPicker.everyScreen.hintMany')}
+      </FieldHint>
+    </PropertyGroup>
   );
 }
 

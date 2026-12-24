@@ -4,6 +4,8 @@ export interface PickerSelection {
   key: string;
   /** A footer line while it is chosen (the photographer's credit, say). */
   hint?: string;
+  /** `warning` when the line is something to think about before choosing (a wall the screen's modules are hard to read on). */
+  hintTone?: 'warning';
   /** The URL to store: at once for a library or built-in picture, after a copy for any other source. */
   resolve: () => Promise<string>;
 }

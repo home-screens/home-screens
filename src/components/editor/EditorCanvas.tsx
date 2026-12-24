@@ -20,6 +20,7 @@ import {
 import { resolveDragPosition, type AlignmentGuide } from '@/lib/alignment-guides';
 import { layoutLockOf } from '@/lib/layout-lock';
 import LayoutLockedToast from './LayoutLockedToast';
+import EditUndoToast from './EditUndoToast';
 import { getLocation } from '@/lib/location';
 import { useEditorSharedState } from '@/hooks/useEditorSharedState';
 import { screenReadsLiveValues } from '@/lib/module-status';
@@ -734,6 +735,7 @@ export default function EditorCanvas({ onScaleChange, canvasRef }: { onScaleChan
         />
       )}
       <LayoutLockedToast />
+      <EditUndoToast />
 
       <CanvasToolbar
         t={t}

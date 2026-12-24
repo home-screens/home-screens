@@ -4002,7 +4002,6 @@
       "pattern": "Patrones"
     },
     "includeInRotation": "Incluir {name} en la rotación",
-    "inUse": "en uso",
     "starters": {
       "midnight": "Medianoche",
       "dusk": "Anochecer",
@@ -4077,7 +4076,49 @@
     "eveningFromSunset": "Puesta de sol",
     "eveningFromTime": "Una hora fija",
     "eveningUntil": "Hasta",
-    "eveningSunsetHint": "La puesta de sol necesita tu localidad en {place}. Sin ella, la tarde empieza a las 20:00."
+    "eveningSunsetHint": "La puesta de sol necesita tu localidad en {place}. Sin ella, la tarde empieza a las 20:00.",
+    "everyScreen": {
+      "group": "Otras pantallas",
+      "button": "Usar este fondo en todas las pantallas",
+      "hintNamed": "Da a {names} esta imagen, sus fuentes y sus efectos.",
+      "hintMany": "Da a todas las demás pantallas esta imagen, sus fuentes y sus efectos.",
+      "allMatch": "Todas las pantallas ya tienen este fondo.",
+      "confirmTitle": "¿Usar este fondo en todas las pantallas?",
+      "confirmNamed": "Esto da a {names} la misma imagen que {name}, con las mismas fuentes, el mismo oscurecido y los mismos efectos. Los fondos que hay ahora se sustituyen.",
+      "confirmMany": "Esto da a todas las demás pantallas la misma imagen que {name}, con las mismas fuentes, el mismo oscurecido y los mismos efectos. Los fondos que hay ahora se sustituyen.",
+      "confirmRotating": "Cada pantalla elige su propia imagen de esas fuentes, así que las pantallas pueden mostrar imágenes distintas al mismo tiempo.",
+      "confirmLabel": "Usar en todas",
+      "done": "Todas las pantallas tienen ahora este fondo."
+    },
+    "matchesFullscreen": "A juego con tus vistas a pantalla completa",
+    "readable": {
+      "pickerDark": "Los módulos de esta pantalla tienen texto blanco, que cuesta leer sobre un fondo claro. Podrás cambiarlos a texto oscuro después de elegirlo.",
+      "pickerWhite": "Los módulos de esta pantalla tienen texto oscuro, que cuesta leer sobre un fondo oscuro. Podrás cambiarlos a texto blanco después de elegirlo.",
+      "darkTitle": "El texto blanco cuesta leerlo sobre este fondo claro.",
+      "whiteTitle": "El texto oscuro cuesta leerlo sobre este fondo oscuro.",
+      "darkBody": {
+        "one": "{count} módulo de esta pantalla cuesta leerlo. ¿Cambiarlo a texto oscuro sobre una tarjeta clara?",
+        "many": "{count} módulos de esta pantalla cuesta leerlos. ¿Cambiarlos a texto oscuro sobre una tarjeta clara?",
+        "other": "{count} módulos de esta pantalla cuesta leerlos. ¿Cambiarlos a texto oscuro sobre una tarjeta clara?"
+      },
+      "whiteBody": {
+        "one": "{count} módulo de esta pantalla cuesta leerlo. ¿Cambiarlo a texto blanco sobre una tarjeta oscura?",
+        "many": "{count} módulos de esta pantalla cuesta leerlos. ¿Cambiarlos a texto blanco sobre una tarjeta oscura?",
+        "other": "{count} módulos de esta pantalla cuesta leerlos. ¿Cambiarlos a texto blanco sobre una tarjeta oscura?"
+      },
+      "darkButton": "Cambiar a texto oscuro",
+      "whiteButton": "Cambiar a texto blanco",
+      "darkDone": {
+        "one": "{count} módulo tiene ahora texto oscuro.",
+        "many": "{count} módulos tienen ahora texto oscuro.",
+        "other": "{count} módulos tienen ahora texto oscuro."
+      },
+      "whiteDone": {
+        "one": "{count} módulo tiene ahora texto blanco.",
+        "many": "{count} módulos tienen ahora texto blanco.",
+        "other": "{count} módulos tienen ahora texto blanco."
+      }
+    }
   },
   "imageBrowserModal": {
     "newFolderPlaceholder": "Nombre de carpeta",
@@ -4894,6 +4935,30 @@
       "openWithCard": "Un toque en la tarjeta",
       "openWithCardHelp": "Un toque en cualquier parte de la tarjeta abre {name}. Una flechita en su esquina indica que la tarjeta se puede tocar.",
       "openWithTakesTaps": "Esta tarjeta ya usa los toques para sus propias cosas, así que se abre con el botón."
+    },
+    "useLook": {
+      "title": "Usar este aspecto en",
+      "thisScreen": "Todos los módulos de esta pantalla",
+      "everyScreen": "Todos los módulos de todas las pantallas",
+      "hint": "Copia la fuente, los colores, el borde, las esquinas y los efectos. Cada módulo conserva su sitio, su tamaño y su tamaño de texto.",
+      "confirmTitle": "¿Usar este aspecto en todas las pantallas?",
+      "confirmBody": {
+        "one": "Esto cambia {count} módulo. Toma la fuente, los colores, el borde, las esquinas y los efectos del módulo seleccionado, y conserva su sitio, su tamaño y su tamaño de texto.",
+        "many": "Esto cambia {count} módulos en todas tus pantallas. Toman la fuente, los colores, el borde, las esquinas y los efectos del módulo seleccionado, y conservan su sitio, su tamaño y su tamaño de texto.",
+        "other": "Esto cambia {count} módulos en todas tus pantallas. Toman la fuente, los colores, el borde, las esquinas y los efectos del módulo seleccionado, y conservan su sitio, su tamaño y su tamaño de texto."
+      },
+      "confirmDisplay": "Solo cambian las pantallas de {name}.",
+      "confirmLabel": "Usar este aspecto",
+      "done": {
+        "one": "{count} módulo ahora se ve como {module}.",
+        "many": "{count} módulos ahora se ven como {module}.",
+        "other": "{count} módulos ahora se ven como {module}."
+      },
+      "skipped": {
+        "one": "{count} se dejó como está.",
+        "many": "{count} se dejaron como están.",
+        "other": "{count} se dejaron como están."
+      }
     }
   },
   "sudoPrompt": {
@@ -7559,7 +7624,8 @@
       "patterns": "Patrones",
       "dayPictures": "Imágenes de días",
       "sidebarNote": "Vienen con Home Screens.",
-      "copyHint": "Viene con Home Screens, así que siempre está disponible."
+      "copyHint": "Viene con Home Screens, así que siempre está disponible.",
+      "themeWallsNote": "Pensados para ir detrás de las vistas a pantalla completa. En los claros, el texto blanco de los módulos cuesta leerlo."
     },
     "background": {
       "pictureGroup": "Imagen",
@@ -7628,5 +7694,10 @@
       "add": "Añadir {name}",
       "takeOut": "Quitar {name}"
     }
+  },
+  "editUndo": {
+    "undo": "Deshacer",
+    "dismiss": "Cerrar",
+    "canUndo": "Puedes deshacerlo en un solo paso."
   }
 }

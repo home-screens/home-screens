@@ -4001,7 +4001,6 @@
       "pattern": "Patronen"
     },
     "includeInRotation": "{name} opnemen in de rotatie",
-    "inUse": "in gebruik",
     "starters": {
       "midnight": "Middernacht",
       "dusk": "Schemering",
@@ -4065,7 +4064,45 @@
     "eveningFromSunset": "Zonsondergang",
     "eveningFromTime": "Een vaste tijd",
     "eveningUntil": "Tot",
-    "eveningSunsetHint": "Voor zonsondergang moet je woonplaats bij {place} staan. Zonder begint de avond om 20.00 uur."
+    "eveningSunsetHint": "Voor zonsondergang moet je woonplaats bij {place} staan. Zonder begint de avond om 20.00 uur.",
+    "everyScreen": {
+      "group": "Andere schermen",
+      "button": "Deze achtergrond op alle schermen gebruiken",
+      "hintNamed": "Geeft {names} deze afbeelding, de bronnen en de effecten.",
+      "hintMany": "Geeft elk ander scherm deze afbeelding, de bronnen en de effecten.",
+      "allMatch": "Alle schermen hebben deze achtergrond al.",
+      "confirmTitle": "Deze achtergrond op alle schermen gebruiken?",
+      "confirmNamed": "Dit geeft {names} dezelfde afbeelding als {name}, met dezelfde bronnen, verduistering en effecten. De achtergronden die er nu zijn, worden vervangen.",
+      "confirmMany": "Dit geeft elk ander scherm dezelfde afbeelding als {name}, met dezelfde bronnen, verduistering en effecten. De achtergronden die er nu zijn, worden vervangen.",
+      "confirmRotating": "Elk scherm kiest zelf een afbeelding uit die bronnen, dus de schermen kunnen tegelijk verschillende afbeeldingen tonen.",
+      "confirmLabel": "Op alle gebruiken",
+      "done": "Alle schermen hebben nu deze achtergrond."
+    },
+    "matchesFullscreen": "Past bij je schermvullende weergaven",
+    "readable": {
+      "pickerDark": "De modules op dit scherm hebben witte tekst, en die is moeilijk te lezen op een lichte achtergrond. Na het kiezen kun je ze op donkere tekst zetten.",
+      "pickerWhite": "De modules op dit scherm hebben donkere tekst, en die is moeilijk te lezen op een donkere achtergrond. Na het kiezen kun je ze op witte tekst zetten.",
+      "darkTitle": "Witte tekst is moeilijk te lezen op deze lichte achtergrond.",
+      "whiteTitle": "Donkere tekst is moeilijk te lezen op deze donkere achtergrond.",
+      "darkBody": {
+        "one": "{count} module op dit scherm is moeilijk te lezen. Op donkere tekst op een lichte kaart zetten?",
+        "other": "{count} modules op dit scherm zijn moeilijk te lezen. Op donkere tekst op een lichte kaart zetten?"
+      },
+      "whiteBody": {
+        "one": "{count} module op dit scherm is moeilijk te lezen. Op witte tekst op een donkere kaart zetten?",
+        "other": "{count} modules op dit scherm zijn moeilijk te lezen. Op witte tekst op een donkere kaart zetten?"
+      },
+      "darkButton": "Op donkere tekst zetten",
+      "whiteButton": "Op witte tekst zetten",
+      "darkDone": {
+        "one": "{count} module heeft nu donkere tekst.",
+        "other": "{count} modules hebben nu donkere tekst."
+      },
+      "whiteDone": {
+        "one": "{count} module heeft nu witte tekst.",
+        "other": "{count} modules hebben nu witte tekst."
+      }
+    }
   },
   "imageBrowserModal": {
     "newFolderPlaceholder": "Mapnaam",
@@ -4882,6 +4919,27 @@
       "openWithCard": "Een tik op de module",
       "openWithCardHelp": "Een tik ergens op de module opent {name}. Een pijltje in de hoek laat zien dat je op de module kunt tikken.",
       "openWithTakesTaps": "Deze module doet zelf al iets bij een tik, dus het scherm opent met de knop."
+    },
+    "useLook": {
+      "title": "Deze stijl gebruiken voor",
+      "thisScreen": "Alle modules op dit scherm",
+      "everyScreen": "Alle modules op alle schermen",
+      "hint": "Neemt het lettertype, de kleuren, de rand, de hoeken en de effecten over. Elke module houdt zijn eigen plek, grootte en tekstgrootte.",
+      "confirmTitle": "Deze stijl op alle schermen gebruiken?",
+      "confirmBody": {
+        "one": "Dit verandert {count} module. Die neemt het lettertype, de kleuren, de rand, de hoeken en de effecten van de geselecteerde module over en houdt zijn eigen plek, grootte en tekstgrootte.",
+        "other": "Dit verandert {count} modules op al je schermen. Ze nemen het lettertype, de kleuren, de rand, de hoeken en de effecten van de geselecteerde module over en houden hun eigen plek, grootte en tekstgrootte."
+      },
+      "confirmDisplay": "Alleen de schermen van {name} veranderen.",
+      "confirmLabel": "Deze stijl gebruiken",
+      "done": {
+        "one": "{count} module ziet er nu uit als {module}.",
+        "other": "{count} modules zien er nu uit als {module}."
+      },
+      "skipped": {
+        "one": "{count} is gelaten zoals die is.",
+        "other": "{count} zijn gelaten zoals ze zijn."
+      }
     }
   },
   "sudoPrompt": {
@@ -7547,7 +7605,8 @@
       "patterns": "Patronen",
       "dayPictures": "Dagplaatjes",
       "sidebarNote": "Deze zitten standaard in Home Screens.",
-      "copyHint": "Zit standaard in Home Screens, dus is altijd beschikbaar."
+      "copyHint": "Zit standaard in Home Screens, dus is altijd beschikbaar.",
+      "themeWallsNote": "Gemaakt om achter schermvullende weergaven te staan. Op de lichte is witte tekst op modules moeilijk te lezen."
     },
     "background": {
       "pictureGroup": "Afbeelding",
@@ -7617,5 +7676,10 @@
       "takeOut": "{name} weghalen"
     }
   },
-  "modal": {}
+  "modal": {},
+  "editUndo": {
+    "undo": "Ongedaan maken",
+    "dismiss": "Sluiten",
+    "canUndo": "Je kunt dit in één stap ongedaan maken."
+  }
 }

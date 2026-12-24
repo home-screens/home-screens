@@ -4001,7 +4001,6 @@
       "pattern": "Patterns"
     },
     "includeInRotation": "Include {name} in rotation",
-    "inUse": "in use",
     "starters": {
       "midnight": "Midnight",
       "dusk": "Dusk",
@@ -4065,7 +4064,45 @@
     "eveningFromSunset": "Sunset",
     "eveningFromTime": "A set time",
     "eveningUntil": "Until",
-    "eveningSunsetHint": "Sunset needs your town in {place}. Without it, evening starts at 8 PM."
+    "eveningSunsetHint": "Sunset needs your town in {place}. Without it, evening starts at 8 PM.",
+    "everyScreen": {
+      "group": "Other screens",
+      "button": "Use this background on every screen",
+      "hintNamed": "Gives {names} this picture, its sources and its effects.",
+      "hintMany": "Gives every other screen this picture, its sources and its effects.",
+      "allMatch": "Every screen already has this background.",
+      "confirmTitle": "Use this background on every screen?",
+      "confirmNamed": "This gives {names} the same picture as {name}, with the same sources, shade and effects. The backgrounds there now are replaced.",
+      "confirmMany": "This gives every other screen the same picture as {name}, with the same sources, shade and effects. The backgrounds there now are replaced.",
+      "confirmRotating": "Each screen picks its own picture from those sources, so the screens can show different pictures at the same time.",
+      "confirmLabel": "Use on every screen",
+      "done": "Every screen now has this background."
+    },
+    "matchesFullscreen": "Matches your full-screen views",
+    "readable": {
+      "pickerDark": "This screen's modules have white text, which is hard to read on a light wall. You can switch them to dark text after choosing it.",
+      "pickerWhite": "This screen's modules have dark text, which is hard to read on a dark wall. You can switch them to white text after choosing it.",
+      "darkTitle": "White text is hard to read on this light wall.",
+      "whiteTitle": "Dark text is hard to read on this dark wall.",
+      "darkBody": {
+        "one": "{count} module on this screen is hard to read. Switch it to dark text on a light card?",
+        "other": "{count} modules on this screen are hard to read. Switch them to dark text on a light card?"
+      },
+      "whiteBody": {
+        "one": "{count} module on this screen is hard to read. Switch it to white text on a dark card?",
+        "other": "{count} modules on this screen are hard to read. Switch them to white text on a dark card?"
+      },
+      "darkButton": "Switch to dark text",
+      "whiteButton": "Switch to white text",
+      "darkDone": {
+        "one": "{count} module now has dark text.",
+        "other": "{count} modules now have dark text."
+      },
+      "whiteDone": {
+        "one": "{count} module now has white text.",
+        "other": "{count} modules now have white text."
+      }
+    }
   },
   "imageBrowserModal": {
     "newFolderPlaceholder": "Folder name",
@@ -4882,6 +4919,27 @@
       "openWithCard": "A tap on the card",
       "openWithCardHelp": "A tap anywhere on the card opens {name}. A small arrow in its corner shows the card can be tapped.",
       "openWithTakesTaps": "This card already uses taps for its own things, so it opens with the button."
+    },
+    "useLook": {
+      "title": "Use this look on",
+      "thisScreen": "Every module on this screen",
+      "everyScreen": "Every module on every screen",
+      "hint": "Copies the font, colors, border, corners and effects. Each module keeps its own place, size and text size.",
+      "confirmTitle": "Use this look on every screen?",
+      "confirmBody": {
+        "one": "This changes {count} module. It takes the font, colors, border, corners and effects of the module you selected, and keeps its own place, size and text size.",
+        "other": "This changes {count} modules across all your screens. They take the font, colors, border, corners and effects of the module you selected, and keep their own place, size and text size."
+      },
+      "confirmDisplay": "Only the screens of {name} change.",
+      "confirmLabel": "Use this look",
+      "done": {
+        "one": "{count} module now looks like {module}.",
+        "other": "{count} modules now look like {module}."
+      },
+      "skipped": {
+        "one": "{count} was left as it is.",
+        "other": "{count} were left as they are."
+      }
     }
   },
   "sudoPrompt": {
@@ -7547,7 +7605,8 @@
       "patterns": "Patterns",
       "dayPictures": "Day pictures",
       "sidebarNote": "These come with Home Screens.",
-      "copyHint": "Comes with Home Screens, so it is always there."
+      "copyHint": "Comes with Home Screens, so it is always there.",
+      "themeWallsNote": "Made to sit behind full-screen views. On the light ones, white text on modules is hard to read."
     },
     "background": {
       "pictureGroup": "Picture",
@@ -7616,5 +7675,10 @@
       "add": "Add {name}",
       "takeOut": "Take out {name}"
     }
+  },
+  "editUndo": {
+    "undo": "Undo",
+    "dismiss": "Dismiss",
+    "canUndo": "You can undo this in one step."
   }
 }

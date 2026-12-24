@@ -3,7 +3,9 @@
 import { useState } from 'react';
 import { useTranslate } from '@/i18n';
 import { useEditorStore } from '@/stores/editor-store';
-import { getActiveFullscreenTheme } from '@/lib/editor-multi-display';
+import { getActiveFullscreenTheme, getActiveScreens } from '@/lib/editor-multi-display';
+import { getModuleDefinition } from '@/lib/module-registry';
+import { hardToReadOn } from '@/lib/screen-contrast';
 import { FULLSCREEN_THEMES } from '@/lib/fullscreen-themes';
 import { STARTER_BACKGROUNDS_URL, starterBackgroundsIn, type StarterBackgroundGroup } from '@/lib/starter-backgrounds';
 import { STARTER_DAY_ART, STARTER_DAY_ART_URL } from '@/lib/starter-day-art';
@@ -21,6 +23,9 @@ export function isBuiltInPicture(set: BuiltInSet, value: string | undefined): bo
 
 interface Tile { id: string; path: string; name: string; note?: string }
 
+const hasFullscreenView = (screen: { modules: { type: import('@/types/config').ModuleType }[] } | undefined) =>
+  !!screen?.modules.some((mod) => getModuleDefinition(mod.type)?.fillsCanvas);
+
 /**
  * The pictures that ship with Home Screens, first in the picker where a spot
  * has them: a screen's backgrounds (theme walls, colors, patterns) or a day
@@ -32,8 +37,11 @@ export default function BuiltInTab({ set, currentValue, orientation, selection, 
   orientation?: 'portrait' | 'landscape';
 }) {
   const t = useTranslate('editor');
-  const { config, selectedDisplayId } = useEditorStore();
-  const groups: { id: string; title: string; tiles: Tile[] }[] = [];
+  const { config, selectedDisplayId, selectedScreenId } = useEditorStore();
+  const groups: { id: string; title: string; note?: string; tiles: Tile[] }[] = [];
+  // A screen's background: the screen it is for, and whether the theme walls have a full-screen view to sit behind.
+  const screens = config && set === 'backgrounds' ? getActiveScreens(config, selectedDisplayId) : [];
+  const screen = screens.find((s) => s.id === selectedScreenId);
 
   if (set === 'backgrounds') {
     // The theme the selected display paints its full-screen modules with comes first.
@@ -41,19 +49,24 @@ export default function BuiltInTab({ set, currentValue, orientation, selection, 
     const themeWalls = starterBackgroundsIn('theme');
     const ordered = [...themeWalls.filter((bg) => bg.themeId === themeInUse), ...themeWalls.filter((bg) => bg.themeId !== themeInUse)];
     const named = (group: StarterBackgroundGroup) => starterBackgroundsIn(group).map((bg) => ({ id: bg.id, path: bg.path, name: t(`backgroundPicker.starters.${bg.id}`) }));
+    // Theme walls are made for full-screen views, and half of them are light,
+    // where a new module's white text is hard to read: they come last, and
+    // only a home with a full-screen view is told which one matches it.
+    const matches = screens.some(hasFullscreenView);
     groups.push(
+      { id: 'color', title: t('photoSources.builtIn.colors'), tiles: named('color') },
+      { id: 'pattern', title: t('photoSources.builtIn.patterns'), tiles: named('pattern') },
       {
         id: 'theme',
         title: t('photoSources.builtIn.themeWalls'),
+        note: t('photoSources.builtIn.themeWallsNote'),
         tiles: ordered.map((bg) => ({
           id: bg.id,
           path: bg.path,
           name: FULLSCREEN_THEMES.find((th) => th.id === bg.themeId)?.name ?? bg.id,
-          note: bg.themeId === themeInUse ? t('backgroundPicker.inUse') : undefined,
+          note: matches && bg.themeId === themeInUse ? t('backgroundPicker.matchesFullscreen') : undefined,
         })),
       },
-      { id: 'color', title: t('photoSources.builtIn.colors'), tiles: named('color') },
-      { id: 'pattern', title: t('photoSources.builtIn.patterns'), tiles: named('pattern') },
     );
   } else {
     groups.push({
@@ -63,8 +76,17 @@ export default function BuiltInTab({ set, currentValue, orientation, selection, 
     });
   }
 
-  // Open on the group holding the current picture.
-  const [groupId, setGroupId] = useState(() => groups.find((g) => g.tiles.some((tile) => tile.path === currentValue))?.id ?? groups[0].id);
+  // Open on the group holding the current picture; with none, on the theme
+  // walls only for a screen that has a full-screen view to put them behind.
+  const [groupId, setGroupId] = useState(() => groups.find((g) => g.tiles.some((tile) => tile.path === currentValue))?.id
+    ?? (hasFullscreenView(screen) ? groups.find((g) => g.id === 'theme')?.id : undefined)
+    ?? groups[0].id);
+  // Said in the picker's foot while a wall is chosen that this screen's modules would be hard to read on.
+  const warningFor = (path: string) => {
+    const found = screen ? hardToReadOn(screen, path) : null;
+    if (!found) return {};
+    return { hint: t(found.switchTo === 'dark-text' ? 'backgroundPicker.readable.pickerDark' : 'backgroundPicker.readable.pickerWhite'), hintTone: 'warning' as const };
+  };
   const group = groups.find((g) => g.id === groupId) ?? groups[0];
   const wide = set === 'backgrounds' && orientation === 'landscape';
   const tileShape = set === 'day-art' ? 'aspect-square' : wide ? 'aspect-video' : 'aspect-[9/16]';
@@ -87,7 +109,10 @@ export default function BuiltInTab({ set, currentValue, orientation, selection, 
       </PickerSidebar>
       <div className="flex flex-1 flex-col min-w-0">
         <PickerBar>
-          <span className="flex-1 truncate text-xs text-hs-text-muted">{group.title}</span>
+          <span className="min-w-0 flex-1">
+            <span className="block truncate text-xs text-hs-text-muted">{group.title}</span>
+            {group.note && <span className="mt-0.5 block text-[11px] leading-snug text-hs-text-faint" data-testid="builtin-group-note">{group.note}</span>}
+          </span>
         </PickerBar>
         <div className="flex-1 overflow-y-auto p-3">
           <div className={`grid gap-2 ${columns}`} data-testid="picker-grid">
@@ -97,7 +122,7 @@ export default function BuiltInTab({ set, currentValue, orientation, selection, 
                 <div key={tile.id}>
                   <button
                     type="button"
-                    onClick={() => onSelect(selection?.key === tile.path ? null : { key: tile.path, resolve: async () => tile.path })}
+                    onClick={() => onSelect(selection?.key === tile.path ? null : { key: tile.path, resolve: async () => tile.path, ...warningFor(tile.path) })}
                     aria-pressed={on}
                     title={tile.name}
                     data-testid={`starter-picture-${tile.id}`}
@@ -107,8 +132,9 @@ export default function BuiltInTab({ set, currentValue, orientation, selection, 
                     <img src={tile.path} alt="" className="h-full w-full object-cover" />
                   </button>
                   <div className={`mt-0.5 truncate text-center text-[10px] leading-tight ${on ? 'text-hs-accent-hover' : 'text-hs-text-muted'}`}>
-                    {tile.name}{tile.note ? ` · ${tile.note}` : ''}
+                    {tile.name}
                   </div>
+                  {tile.note && <div className="text-center text-[10px] leading-tight text-hs-text-faint" data-testid="starter-picture-note">{tile.note}</div>}
                 </div>
               );
             })}

@@ -34,7 +34,8 @@ export function selectRotatingScreens(screens: Screen[]): Screen[] {
   return withContent.length > 0 ? withContent : screens;
 }
 
-function hasNothingOfItsOwn(screen: Screen): boolean {
+/** A screen the wall skips: empty, or holding only modules that are drawn elsewhere, and with no background. */
+export function hasNothingOfItsOwn(screen: Screen): boolean {
   if (isScreenEmpty(screen)) return true;
   return !screen.backgroundImage
     && !isRotationActive(screen.backgroundRotation)

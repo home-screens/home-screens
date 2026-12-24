@@ -4001,7 +4001,6 @@
       "pattern": "Padrões"
     },
     "includeInRotation": "Incluir {name} na rotação",
-    "inUse": "em uso",
     "starters": {
       "midnight": "Meia-noite",
       "dusk": "Anoitecer",
@@ -4065,7 +4064,49 @@
     "eveningFromSunset": "Pôr do sol",
     "eveningFromTime": "Um horário fixo",
     "eveningUntil": "Até",
-    "eveningSunsetHint": "O pôr do sol precisa da sua cidade em {place}. Sem ela, a noite começa às 20h."
+    "eveningSunsetHint": "O pôr do sol precisa da sua cidade em {place}. Sem ela, a noite começa às 20h.",
+    "everyScreen": {
+      "group": "Outras telas",
+      "button": "Usar este plano de fundo em todas as telas",
+      "hintNamed": "Dá a {names} esta imagem, suas fontes e seus efeitos.",
+      "hintMany": "Dá a todas as outras telas esta imagem, suas fontes e seus efeitos.",
+      "allMatch": "Todas as telas já têm este plano de fundo.",
+      "confirmTitle": "Usar este plano de fundo em todas as telas?",
+      "confirmNamed": "Isso dá a {names} a mesma imagem de {name}, com as mesmas fontes, o mesmo escurecimento e os mesmos efeitos. Os planos de fundo que estão lá agora são substituídos.",
+      "confirmMany": "Isso dá a todas as outras telas a mesma imagem de {name}, com as mesmas fontes, o mesmo escurecimento e os mesmos efeitos. Os planos de fundo que estão lá agora são substituídos.",
+      "confirmRotating": "Cada tela escolhe a própria imagem dessas fontes, então as telas podem mostrar imagens diferentes ao mesmo tempo.",
+      "confirmLabel": "Usar em todas",
+      "done": "Todas as telas agora têm este plano de fundo."
+    },
+    "matchesFullscreen": "Combina com suas visualizações em tela cheia",
+    "readable": {
+      "pickerDark": "Os módulos desta tela têm texto branco, que é difícil de ler em um fundo claro. Você pode mudá-los para texto escuro depois de escolher.",
+      "pickerWhite": "Os módulos desta tela têm texto escuro, que é difícil de ler em um fundo escuro. Você pode mudá-los para texto branco depois de escolher.",
+      "darkTitle": "Texto branco é difícil de ler neste fundo claro.",
+      "whiteTitle": "Texto escuro é difícil de ler neste fundo escuro.",
+      "darkBody": {
+        "one": "{count} módulo desta tela está difícil de ler. Mudar para texto escuro em um cartão claro?",
+        "many": "{count} módulos desta tela estão difíceis de ler. Mudar para texto escuro em um cartão claro?",
+        "other": "{count} módulos desta tela estão difíceis de ler. Mudar para texto escuro em um cartão claro?"
+      },
+      "whiteBody": {
+        "one": "{count} módulo desta tela está difícil de ler. Mudar para texto branco em um cartão escuro?",
+        "many": "{count} módulos desta tela estão difíceis de ler. Mudar para texto branco em um cartão escuro?",
+        "other": "{count} módulos desta tela estão difíceis de ler. Mudar para texto branco em um cartão escuro?"
+      },
+      "darkButton": "Mudar para texto escuro",
+      "whiteButton": "Mudar para texto branco",
+      "darkDone": {
+        "one": "{count} módulo agora tem texto escuro.",
+        "many": "{count} módulos agora têm texto escuro.",
+        "other": "{count} módulos agora têm texto escuro."
+      },
+      "whiteDone": {
+        "one": "{count} módulo agora tem texto branco.",
+        "many": "{count} módulos agora têm texto branco.",
+        "other": "{count} módulos agora têm texto branco."
+      }
+    }
   },
   "imageBrowserModal": {
     "newFolderPlaceholder": "Nome da pasta",
@@ -4882,6 +4923,30 @@
       "openWithCard": "Um toque no módulo",
       "openWithCardHelp": "Um toque em qualquer lugar do módulo abre {name}. Uma setinha no canto mostra que dá para tocar nele.",
       "openWithTakesTaps": "Este módulo já usa os toques para as coisas dele, então abre com o botão."
+    },
+    "useLook": {
+      "title": "Usar este visual em",
+      "thisScreen": "Todos os módulos desta tela",
+      "everyScreen": "Todos os módulos de todas as telas",
+      "hint": "Copia a fonte, as cores, a borda, os cantos e os efeitos. Cada módulo mantém seu lugar, seu tamanho e o tamanho do texto.",
+      "confirmTitle": "Usar este visual em todas as telas?",
+      "confirmBody": {
+        "one": "Isso muda {count} módulo. Ele recebe a fonte, as cores, a borda, os cantos e os efeitos do módulo selecionado e mantém seu lugar, seu tamanho e o tamanho do texto.",
+        "many": "Isso muda {count} módulos em todas as suas telas. Eles recebem a fonte, as cores, a borda, os cantos e os efeitos do módulo selecionado e mantêm seu lugar, seu tamanho e o tamanho do texto.",
+        "other": "Isso muda {count} módulos em todas as suas telas. Eles recebem a fonte, as cores, a borda, os cantos e os efeitos do módulo selecionado e mantêm seu lugar, seu tamanho e o tamanho do texto."
+      },
+      "confirmDisplay": "Só as telas de {name} mudam.",
+      "confirmLabel": "Usar este visual",
+      "done": {
+        "one": "{count} módulo agora está com o visual de {module}.",
+        "many": "{count} módulos agora estão com o visual de {module}.",
+        "other": "{count} módulos agora estão com o visual de {module}."
+      },
+      "skipped": {
+        "one": "{count} ficou como está.",
+        "many": "{count} ficaram como estão.",
+        "other": "{count} ficaram como estão."
+      }
     }
   },
   "sudoPrompt": {
@@ -7547,7 +7612,8 @@
       "patterns": "Estampas",
       "dayPictures": "Datas especiais",
       "sidebarNote": "Estas já vêm com o Home Screens.",
-      "copyHint": "Já vem com o Home Screens, então está sempre disponível."
+      "copyHint": "Já vem com o Home Screens, então está sempre disponível.",
+      "themeWallsNote": "Feitos para ficar atrás das visualizações em tela cheia. Nos claros, o texto branco dos módulos é difícil de ler."
     },
     "background": {
       "pictureGroup": "Imagem",
@@ -7617,5 +7683,10 @@
       "takeOut": "Tirar {name}"
     }
   },
-  "modal": {}
+  "modal": {},
+  "editUndo": {
+    "undo": "Desfazer",
+    "dismiss": "Fechar",
+    "canUndo": "Você pode desfazer isso em um só passo."
+  }
 }

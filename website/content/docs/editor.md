@@ -109,7 +109,7 @@ Select a module to open its settings in the **Property Panel** on the right. Rel
 The panel has two operating states:
 
 - **Module selected**: collapsible sections in this order: **Position & size**, **Style**, **Module settings** (the module's own options), then for plugins **Connection** and **Secrets**, then **Open a screen**, and finally **Visibility**, **Schedule**, and **Conditions**. A **Delete module** button sits at the bottom. The Background picker is hidden while a module is selected, so the panel stays focused on the module's own fields.
-- **No module selected**: the panel shows **Screen settings** (the screen's name and module count, then **In the wall's rotation now** or why it isn't on the wall right now, such as its schedule or the profile that is showing, then **Rotation** with a rotation-duration override, **Art mode**, and a schedule and conditions for the screen itself), followed by the Background picker for the current screen and **Background effects** (the shade and the picture adjustments, see the [Backgrounds guide](/docs/backgrounds#shading-a-background)). You can set rotation, screen schedules and conditions, and backgrounds without first dropping a module on the canvas.
+- **No module selected**: the panel shows the Background picker for the current screen and **Background effects** (the shade and the picture adjustments, see the [Backgrounds guide](/docs/backgrounds#shading-a-background)), followed by **Screen settings** (the screen's name and module count, then **In the wall's rotation now** or why it isn't on the wall right now, such as its schedule or the profile that is showing, then **Rotation** with a rotation-duration override, **Art mode**, and a schedule and conditions for the screen itself). You can set rotation, screen schedules and conditions, and backgrounds without first dropping a module on the canvas.
 
 The six full-screen modules (full-screen calendar, weather, news, chore chart, meal planner, and photo) always fill the whole screen, so they have no Position & size or Style sections at all. They sit in their own palette group, **Full-screen views**, and are framed on the canvas with a tinted border and their name.
 
@@ -158,6 +158,10 @@ The Notes module's eight material views (Chalkboard, Letterboard, Whiteboard, Fr
 - **Text size**: a percent of the size the module shows on its own, from 10% to 450%. The clock, date, countdown, greeting, weather, news, quote, dad joke, word of the day, this day in history, affirmations, sticky note, to-do list, notes board, school timetable and multi-month calendar fit their text to their box, so 100% is that fitted size and the slider makes it smaller or larger from there. Every other module's 100% is its base size. A module that was given a pixel size in an older version shows that size as a percent of what it shows on its own, so nothing changes until you move the slider
 - **Text thickness**: make all of the module's text lighter or bolder (100–900). Leave it on Default to keep the module's built-in look, and use Reset to default to go back. The title always stays at its normal weight
 - **Font family**: choose from available fonts
+
+**Use this look on**
+
+At the foot of Style, two buttons give the module you are looking at to the others in one go: **Every module on this screen** and **Every module on every screen**. Each says how many modules it would change. They copy the font, text thickness, colours, border, corners, frosted glass, shadow and opacity. Each module keeps its own place, size, text size, space inside and title, since those fit what that module shows. Full-screen views, sticky notes, the Notes module's material views and Display Control paint themselves, so they are left as they are. The first button just does it; the second asks first, because it changes screens you are not looking at. Either way one **Undo** takes it all back. With more than one display, "every screen" means the screens of the display you are editing.
 
 A module's title is set under **Module settings > Title**, not here: **The module's own title** (for modules that have one), **My own words**, or **No title**. With **My own words** you type the **Title words** and can set a **Title size** (8–72); the title is centered on the module card above its content and cut off with an ellipsis when it is too long to fit.
 
@@ -243,6 +247,12 @@ Click an empty area of the canvas to deselect any module; the **Background** sec
 3. Click a picture, then **Use this picture**. **None** removes the background
 
 A picture from Immich, Unsplash, NASA or the Art tab is copied into your library first, so the wall doesn't need that service to show it. Backgrounds are still images only; videos live in the same library but are used by the Video module and slideshows. The **Pictures & videos** tab can also add everything from an iCloud link or pick photos from Google Photos, into the folder you have selected. See [Choosing a picture](/docs/backgrounds#choosing-a-picture) for every tab.
+
+The **Built-in** tab lists **Colors**, **Patterns** and **Theme walls**. Theme walls are made to sit behind full-screen views, and half of them are light. A new module has white text on dark glass, which is hard to read on a light wall, so the window says so before you choose one. Afterwards a note under **Picture** offers **Switch to dark text**: one press gives every hard-to-read module on that screen dark text on a light card, and one **Undo** takes it back. Only the walls that come with Home Screens are checked, never your own photos.
+
+### The same background on every screen
+
+Under **Background effects**, **Use this background on every screen** gives every other screen this one's picture, the sources it rotates through, its shade, its picture adjustments and evening light. It asks first and can be undone in one step. A screen with nothing on it is left as it is. When the background rotates, each screen picks its own picture from the same sources, so two screens can show different pictures at the same time.
 
 ### Rotating backgrounds
 

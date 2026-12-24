@@ -222,7 +222,6 @@ export const DEAD_EXPORT_BASELINE: readonly string[] = [
   'src/lib/grocery-utils.ts#generateGroceryList',
   'src/lib/grocery-utils.ts#plannedMealsWithoutIngredients',
   'src/lib/held-pulse.ts#easeInOut',
-  'src/lib/hex-color.ts#parseCssColorAlpha',
   'src/lib/holiday-duplicates.ts#holidayNameKey',
   'src/lib/hub-request.ts#HUB_REQUEST_TIMEOUT_MS',
   'src/lib/icloud-album.ts#getICloudBaseUrl',

@@ -4001,7 +4001,6 @@
       "pattern": "Motifs"
     },
     "includeInRotation": "Inclure {name} dans la rotation",
-    "inUse": "utilisé",
     "starters": {
       "midnight": "Minuit",
       "dusk": "Crépuscule",
@@ -4065,7 +4064,49 @@
     "eveningFromSunset": "Coucher du soleil",
     "eveningFromTime": "Une heure fixe",
     "eveningUntil": "Jusqu’à",
-    "eveningSunsetHint": "Le coucher du soleil a besoin de votre ville dans {place}. Sans elle, le soir commence à 20 h."
+    "eveningSunsetHint": "Le coucher du soleil a besoin de votre ville dans {place}. Sans elle, le soir commence à 20 h.",
+    "everyScreen": {
+      "group": "Autres écrans",
+      "button": "Utiliser cet arrière-plan sur tous les écrans",
+      "hintNamed": "Donne à {names} cette image, ses sources et ses effets.",
+      "hintMany": "Donne à tous les autres écrans cette image, ses sources et ses effets.",
+      "allMatch": "Tous les écrans ont déjà cet arrière-plan.",
+      "confirmTitle": "Utiliser cet arrière-plan sur tous les écrans ?",
+      "confirmNamed": "Cela donne à {names} la même image que {name}, avec les mêmes sources, le même assombrissement et les mêmes effets. Les arrière-plans actuels sont remplacés.",
+      "confirmMany": "Cela donne à tous les autres écrans la même image que {name}, avec les mêmes sources, le même assombrissement et les mêmes effets. Les arrière-plans actuels sont remplacés.",
+      "confirmRotating": "Chaque écran choisit sa propre image parmi ces sources, les écrans peuvent donc afficher des images différentes au même moment.",
+      "confirmLabel": "Utiliser partout",
+      "done": "Tous les écrans ont maintenant cet arrière-plan."
+    },
+    "matchesFullscreen": "Assorti à vos vues plein écran",
+    "readable": {
+      "pickerDark": "Les modules de cet écran ont un texte blanc, difficile à lire sur un fond clair. Vous pourrez les passer en texte foncé après l'avoir choisi.",
+      "pickerWhite": "Les modules de cet écran ont un texte foncé, difficile à lire sur un fond sombre. Vous pourrez les passer en texte blanc après l'avoir choisi.",
+      "darkTitle": "Le texte blanc est difficile à lire sur ce fond clair.",
+      "whiteTitle": "Le texte foncé est difficile à lire sur ce fond sombre.",
+      "darkBody": {
+        "one": "{count} module de cet écran est difficile à lire. Le passer en texte foncé sur une carte claire ?",
+        "many": "{count} modules de cet écran sont difficiles à lire. Les passer en texte foncé sur une carte claire ?",
+        "other": "{count} modules de cet écran sont difficiles à lire. Les passer en texte foncé sur une carte claire ?"
+      },
+      "whiteBody": {
+        "one": "{count} module de cet écran est difficile à lire. Le passer en texte blanc sur une carte sombre ?",
+        "many": "{count} modules de cet écran sont difficiles à lire. Les passer en texte blanc sur une carte sombre ?",
+        "other": "{count} modules de cet écran sont difficiles à lire. Les passer en texte blanc sur une carte sombre ?"
+      },
+      "darkButton": "Passer en texte foncé",
+      "whiteButton": "Passer en texte blanc",
+      "darkDone": {
+        "one": "{count} module a maintenant un texte foncé.",
+        "many": "{count} modules ont maintenant un texte foncé.",
+        "other": "{count} modules ont maintenant un texte foncé."
+      },
+      "whiteDone": {
+        "one": "{count} module a maintenant un texte blanc.",
+        "many": "{count} modules ont maintenant un texte blanc.",
+        "other": "{count} modules ont maintenant un texte blanc."
+      }
+    }
   },
   "imageBrowserModal": {
     "newFolderPlaceholder": "Nom du dossier",
@@ -4882,6 +4923,30 @@
       "openWithCard": "Un toucher sur le module",
       "openWithCardHelp": "Un toucher n’importe où sur le module ouvre {name}. Une petite flèche dans son coin montre qu’on peut le toucher.",
       "openWithTakesTaps": "Ce module utilise déjà le toucher pour ses propres actions, l’écran s’ouvre donc avec le bouton."
+    },
+    "useLook": {
+      "title": "Utiliser ce style pour",
+      "thisScreen": "Tous les modules de cet écran",
+      "everyScreen": "Tous les modules de tous les écrans",
+      "hint": "Copie la police, les couleurs, la bordure, les coins et les effets. Chaque module garde sa place, sa taille et sa taille de texte.",
+      "confirmTitle": "Utiliser ce style sur tous les écrans ?",
+      "confirmBody": {
+        "one": "Cela modifie {count} module. Il prend la police, les couleurs, la bordure, les coins et les effets du module sélectionné, et garde sa place, sa taille et sa taille de texte.",
+        "many": "Cela modifie {count} modules sur tous vos écrans. Ils prennent la police, les couleurs, la bordure, les coins et les effets du module sélectionné, et gardent leur place, leur taille et leur taille de texte.",
+        "other": "Cela modifie {count} modules sur tous vos écrans. Ils prennent la police, les couleurs, la bordure, les coins et les effets du module sélectionné, et gardent leur place, leur taille et leur taille de texte."
+      },
+      "confirmDisplay": "Seuls les écrans de {name} changent.",
+      "confirmLabel": "Utiliser ce style",
+      "done": {
+        "one": "{count} module ressemble maintenant à {module}.",
+        "many": "{count} modules ressemblent maintenant à {module}.",
+        "other": "{count} modules ressemblent maintenant à {module}."
+      },
+      "skipped": {
+        "one": "{count} est resté tel quel.",
+        "many": "{count} sont restés tels quels.",
+        "other": "{count} sont restés tels quels."
+      }
     }
   },
   "sudoPrompt": {
@@ -7547,7 +7612,8 @@
       "patterns": "Motifs",
       "dayPictures": "Images pour les jours",
       "sidebarNote": "Elles sont fournies avec Home Screens.",
-      "copyHint": "Fournie avec Home Screens, elle est donc toujours là."
+      "copyHint": "Fournie avec Home Screens, elle est donc toujours là.",
+      "themeWallsNote": "Conçus pour aller derrière les vues plein écran. Sur les clairs, le texte blanc des modules est difficile à lire."
     },
     "background": {
       "pictureGroup": "Image",
@@ -7616,5 +7682,10 @@
       "add": "Ajouter {name}",
       "takeOut": "Retirer {name}"
     }
+  },
+  "editUndo": {
+    "undo": "Annuler",
+    "dismiss": "Fermer",
+    "canUndo": "Vous pouvez annuler cela en une seule étape."
   }
 }

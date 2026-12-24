@@ -22,6 +22,7 @@ import SectionDivider from './SectionDivider';
 import FirstRunChecklist from './FirstRunChecklist';
 import { LocationStatusRow } from './config-sections/LocationStatusRow';
 import PropertyGroup from './PropertyGroup';
+import UseLookGroup from './UseLookGroup';
 import { ScheduleSection } from '@/components/editor/ScheduleSection';
 import VisibilityConditionsSection from '@/components/editor/VisibilityConditionsSection';
 import { isStateProducerType } from '@/lib/provided-state-keys';
@@ -685,9 +686,9 @@ export default function PropertyPanel({
         )}
         {hasScreen && (
           <div>
-            <ScreenSettingsSection />
-            <SectionDivider />
             <BackgroundPicker />
+            <SectionDivider />
+            <ScreenSettingsSection />
           </div>
         )}
       </div>
@@ -795,6 +796,7 @@ export default function PropertyPanel({
         {showStyleControls && (
           <AccordionSection title={t('propertyPanel.sections.style')} defaultOpen={false}>
             <StyleSection mod={selectedModule} screenId={selectedScreenId} t={t} />
+            <UseLookGroup mod={selectedModule} screenId={selectedScreenId} />
           </AccordionSection>
         )}
 

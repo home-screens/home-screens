@@ -17,6 +17,7 @@ import type {
   DisplayNodeSettings,
   DisplayRule,
 } from '@/types/config';
+import type { LookScope } from '@/lib/module-style-copy';
 import type { LayoutExport } from '@/types/layout-export';
 import type { TouchChange } from '@/lib/touch-all';
 import type { TranslateFn } from '@/i18n/types';
@@ -175,6 +176,12 @@ export interface ModuleActions {
   duplicateModule: (screenId: string, moduleId: string) => void;
   updateModule: (screenId: string, moduleId: string, updates: Partial<ModuleInstance>) => void;
   updateModuleStyle: (screenId: string, moduleId: string, style: Partial<ModuleStyle>) => void;
+  /**
+   * Give one module's look (`src/lib/module-style-copy.ts`) to the others on
+   * its screen, or on every screen of the display being edited. One undo
+   * step. Answers how many modules changed and how many cannot take a look.
+   */
+  copyModuleLook: (screenId: string, moduleId: string, scope: LookScope) => { changed: number; skipped: number };
   moveModule: (
     screenId: string,
     moduleId: string,
@@ -227,6 +234,10 @@ export interface ScreenActions {
   updateScreen: (id: string, updates: Partial<Screen>) => void;
   /** Set a picture picked by hand as the screen's background, turning its rotation off (`pickedBackground`). */
   pickScreenBackground: (id: string, backgroundImage: string) => void;
+  /** Switch a screen's hard-to-read modules to text that reads on its wall (`withReadableText`). One undo step. */
+  makeScreenReadable: (id: string) => void;
+  /** Give every other screen of the display being edited this screen's background (`backgroundOnEveryScreen`). One undo step. */
+  spreadScreenBackground: (id: string) => void;
   /** One edit to the screen's live rotation (`withRotationUpdate`): the interval, the whole list, one source added or replaced, or one taken out. */
   updateScreenRotation: (id: string, update: RotationUpdate) => void;
   /** Merge onto the screen's live `shade`, so two quick edits (a slider drag and a color pick) never clobber each other. */

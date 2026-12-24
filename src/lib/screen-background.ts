@@ -1,6 +1,7 @@
 import type { BackgroundRotation, PhotoSource, Screen } from '@/types/config';
 import { displaySizedUrl, type PictureBox } from '@/lib/media-paths';
 import { isRotationActive, normalizePhotoSource } from '@/lib/photo-source';
+import { hasNothingOfItsOwn } from '@/lib/rotating-screens';
 
 export { isRotationActive };
 
@@ -96,4 +97,51 @@ export function pickedBackground(
 ): Pick<Screen, 'backgroundImage' | 'backgroundRotation'> {
   if (!isRotationActive(screen?.backgroundRotation)) return { backgroundImage };
   return { backgroundImage, backgroundRotation: stopBackgroundRotation(screen?.backgroundRotation) };
+}
+
+/** Everything the editor's Background and Background effects sections set on a screen. */
+const BACKGROUND_FIELDS = ['backgroundImage', 'backgroundRotation', 'shade', 'effects', 'eveningLight'] as const satisfies ReadonlyArray<keyof Screen>;
+
+type ScreenBackground = Pick<Screen, (typeof BACKGROUND_FIELDS)[number]>;
+
+/** Whether two screens have the same background, in every part "Use this background on every screen" carries. */
+function sameBackground(a: ScreenBackground, b: ScreenBackground): boolean {
+  return BACKGROUND_FIELDS.every((field) => sameValue(a[field], b[field]));
+}
+
+function sameValue(a: unknown, b: unknown): boolean {
+  if (a === b) return true;
+  if (typeof a !== 'object' || typeof b !== 'object' || a === null || b === null) return false;
+  if (Array.isArray(a) !== Array.isArray(b)) return false;
+  const keysA = Object.keys(a).filter((key) => (a as Record<string, unknown>)[key] !== undefined);
+  const keysB = Object.keys(b).filter((key) => (b as Record<string, unknown>)[key] !== undefined);
+  return keysA.length === keysB.length
+    && keysA.every((key) => sameValue((a as Record<string, unknown>)[key], (b as Record<string, unknown>)[key]));
+}
+
+/**
+ * One screen's background on every other screen in `screens`: the picture,
+ * the sources it rotates through and how often, the shade, the picture
+ * adjustments and evening light. The screens point at the same picture;
+ * nothing is copied. Returns the same array when every screen already matches.
+ *
+ * A screen the wall skips because it has nothing of its own (an empty one, or
+ * one holding only a dock shown on every screen) is left alone: a background
+ * is exactly what would give it a turn on the wall.
+ */
+export function backgroundOnEveryScreen(screens: Screen[], screenId: string): { screens: Screen[]; changed: Screen[] } {
+  const source = screens.find((s) => s.id === screenId);
+  if (!source) return { screens, changed: [] };
+  const changed: Screen[] = [];
+  const next = screens.map((screen) => {
+    if (screen.id === screenId || hasNothingOfItsOwn(screen) || sameBackground(screen, source)) return screen;
+    changed.push(screen);
+    const copy: Screen = { ...screen };
+    for (const field of BACKGROUND_FIELDS) {
+      if (source[field] === undefined) delete copy[field];
+      else (copy as unknown as Record<string, unknown>)[field] = structuredClone(source[field]);
+    }
+    return copy;
+  });
+  return changed.length === 0 ? { screens, changed } : { screens: next, changed };
 }

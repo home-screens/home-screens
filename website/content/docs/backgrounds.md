@@ -39,9 +39,9 @@ A picture from Immich, Unsplash, NASA or the Art tab is copied into your library
 
 The **Built-in** tab, when you choose a screen's background, holds a set of walls that need no key and no upload. They are tiny drawings rather than photos, so they look sharp on any display, portrait or landscape. They come in three groups down the side:
 
-- **Theme walls**: one wall for each of the twelve full-screen themes, painted from the same colors the theme uses. Give a regular screen this wall and it sits next to a full-screen calendar or weather screen without a visible change of color. The theme your display uses (from **Settings > Screen**, or the display's own override) is listed first and marked "in use".
 - **Colors**: eighteen gradients, from deep and moody (Midnight, Ember, Ink) to soft and light (Cloud, Sand, Sage, Blush).
 - **Patterns**: four quiet textures (Dots, Grid, Diagonal, and a light Paper) for a wall with a little texture behind your modules.
+- **Theme walls**: one wall for each of the twelve full-screen themes, painted from the same colors the theme uses. Give a regular screen this wall and it sits next to a full-screen calendar or weather screen without a visible change of color. In a home that has a full-screen view, the theme your display uses (from **Settings > Screen**, or the display's own override) is listed first and marked "Matches your full-screen views". Half of these walls are light, where a new module's white text is hard to read: the window says so when you pick one, and the Background section then offers **Switch to dark text**.
 
 Pick one and click **Use this picture** to use it. If auto-rotation was on for the screen, it is switched off so your choice stays.
 

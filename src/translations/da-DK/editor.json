@@ -3990,7 +3990,6 @@
       "pattern": "Mønstre"
     },
     "includeInRotation": "Medtag {name} i rotation",
-    "inUse": "i brug",
     "starters": {
       "midnight": "Midnat",
       "dusk": "Skumring",
@@ -4065,7 +4064,45 @@
     "eveningFromSunset": "Solnedgang",
     "eveningFromTime": "Et fast tidspunkt",
     "eveningUntil": "Indtil",
-    "eveningSunsetHint": "Solnedgang kræver din by under {place}. Uden den begynder aftenen kl. 20."
+    "eveningSunsetHint": "Solnedgang kræver din by under {place}. Uden den begynder aftenen kl. 20.",
+    "everyScreen": {
+      "group": "Andre skærme",
+      "button": "Brug denne baggrund på alle skærme",
+      "hintNamed": "Giver {names} dette billede, dets kilder og dets effekter.",
+      "hintMany": "Giver alle andre skærme dette billede, dets kilder og dets effekter.",
+      "allMatch": "Alle skærme har allerede denne baggrund.",
+      "confirmTitle": "Brug denne baggrund på alle skærme?",
+      "confirmNamed": "Det giver {names} det samme billede som {name}, med de samme kilder, den samme dæmpning og de samme effekter. De baggrunde, der er der nu, bliver erstattet.",
+      "confirmMany": "Det giver alle andre skærme det samme billede som {name}, med de samme kilder, den samme dæmpning og de samme effekter. De baggrunde, der er der nu, bliver erstattet.",
+      "confirmRotating": "Hver skærm vælger selv sit billede fra kilderne, så skærmene kan vise forskellige billeder på samme tid.",
+      "confirmLabel": "Brug på alle",
+      "done": "Alle skærme har nu denne baggrund."
+    },
+    "matchesFullscreen": "Passer til dine fuldskærmsvisninger",
+    "readable": {
+      "pickerDark": "Modulerne på denne skærm har hvid tekst, som er svær at læse på en lys baggrund. Du kan skifte dem til mørk tekst, når du har valgt den.",
+      "pickerWhite": "Modulerne på denne skærm har mørk tekst, som er svær at læse på en mørk baggrund. Du kan skifte dem til hvid tekst, når du har valgt den.",
+      "darkTitle": "Hvid tekst er svær at læse på denne lyse baggrund.",
+      "whiteTitle": "Mørk tekst er svær at læse på denne mørke baggrund.",
+      "darkBody": {
+        "one": "{count} modul på denne skærm er svært at læse. Skift det til mørk tekst på et lyst kort?",
+        "other": "{count} moduler på denne skærm er svære at læse. Skift dem til mørk tekst på et lyst kort?"
+      },
+      "whiteBody": {
+        "one": "{count} modul på denne skærm er svært at læse. Skift det til hvid tekst på et mørkt kort?",
+        "other": "{count} moduler på denne skærm er svære at læse. Skift dem til hvid tekst på et mørkt kort?"
+      },
+      "darkButton": "Skift til mørk tekst",
+      "whiteButton": "Skift til hvid tekst",
+      "darkDone": {
+        "one": "{count} modul har nu mørk tekst.",
+        "other": "{count} moduler har nu mørk tekst."
+      },
+      "whiteDone": {
+        "one": "{count} modul har nu hvid tekst.",
+        "other": "{count} moduler har nu hvid tekst."
+      }
+    }
   },
   "imageBrowserModal": {
     "newFolderPlaceholder": "Mappenavn",
@@ -4882,6 +4919,27 @@
       "openWithCard": "Et tryk på modulet",
       "openWithCardHelp": "Et tryk hvor som helst på modulet åbner {name}. En lille pil i hjørnet viser, at man kan trykke på det.",
       "openWithTakesTaps": "Dette modul bruger allerede tryk til sine egne ting, så skærmen åbnes med knappen."
+    },
+    "useLook": {
+      "title": "Brug dette udseende på",
+      "thisScreen": "Alle moduler på denne skærm",
+      "everyScreen": "Alle moduler på alle skærme",
+      "hint": "Kopierer skrifttype, farver, kant, hjørner og effekter. Hvert modul beholder sin egen plads, størrelse og tekststørrelse.",
+      "confirmTitle": "Brug dette udseende på alle skærme?",
+      "confirmBody": {
+        "one": "Det ændrer {count} modul. Det får skrifttype, farver, kant, hjørner og effekter fra det valgte modul og beholder sin egen plads, størrelse og tekststørrelse.",
+        "other": "Det ændrer {count} moduler på alle dine skærme. De får skrifttype, farver, kant, hjørner og effekter fra det valgte modul og beholder deres egen plads, størrelse og tekststørrelse."
+      },
+      "confirmDisplay": "Kun skærmene på {name} ændres.",
+      "confirmLabel": "Brug dette udseende",
+      "done": {
+        "one": "{count} modul ligner nu {module}.",
+        "other": "{count} moduler ligner nu {module}."
+      },
+      "skipped": {
+        "one": "{count} blev ladt, som det er.",
+        "other": "{count} blev ladt, som de er."
+      }
     }
   },
   "sudoPrompt": {
@@ -7547,7 +7605,8 @@
       "patterns": "Mønstre",
       "dayPictures": "Dagsbilleder",
       "sidebarNote": "Disse følger med Home Screens.",
-      "copyHint": "Følger med Home Screens, så det er der altid."
+      "copyHint": "Følger med Home Screens, så det er der altid.",
+      "themeWallsNote": "Lavet til at ligge bag fuldskærmsvisninger. På de lyse er hvid tekst på moduler svær at læse."
     },
     "background": {
       "pictureGroup": "Billede",
@@ -7617,5 +7676,10 @@
       "takeOut": "Fjern {name}"
     }
   },
-  "modal": {}
+  "modal": {},
+  "editUndo": {
+    "undo": "Fortryd",
+    "dismiss": "Luk",
+    "canUndo": "Du kan fortryde det i ét trin."
+  }
 }

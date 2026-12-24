@@ -216,7 +216,7 @@ export default function PicturePicker({
 
         <ModalFooter
           start={
-            <span className={`flex-1 line-clamp-2 text-[11px] leading-snug ${copyError ? 'text-hs-danger' : 'text-hs-text-faint'}`} data-testid="picker-hint" title={hint}>
+            <span className={`flex-1 line-clamp-2 text-[11px] leading-snug ${copyError ? 'text-hs-danger' : selection?.hintTone === 'warning' ? 'text-hs-warning-ink' : 'text-hs-text-faint'}`} data-testid="picker-hint" data-tone={!copyError && selection?.hintTone ? selection.hintTone : undefined} title={hint}>
               {hint}
             </span>
           }

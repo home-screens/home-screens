@@ -4111,7 +4111,6 @@
       "pattern": "Wzory"
     },
     "includeInRotation": "Dołącz do rotacji: {name}",
-    "inUse": "w użyciu",
     "starters": {
       "midnight": "Północ",
       "dusk": "Zmierzch",
@@ -4175,7 +4174,53 @@
     "eveningFromSunset": "Zachód słońca",
     "eveningFromTime": "Ustalona godzina",
     "eveningUntil": "Do",
-    "eveningSunsetHint": "Zachód słońca wymaga podania miejscowości w sekcji {place}. Bez niej wieczór zaczyna się o 20:00."
+    "eveningSunsetHint": "Zachód słońca wymaga podania miejscowości w sekcji {place}. Bez niej wieczór zaczyna się o 20:00.",
+    "everyScreen": {
+      "group": "Inne ekrany",
+      "button": "Użyj tego tła na wszystkich ekranach",
+      "hintNamed": "Ustawia ten obraz, jego źródła i efekty także tutaj: {names}.",
+      "hintMany": "Ustawia ten obraz, jego źródła i efekty na każdym innym ekranie.",
+      "allMatch": "Każdy ekran ma już to tło.",
+      "confirmTitle": "Użyć tego tła na wszystkich ekranach?",
+      "confirmNamed": "Ten sam obraz co na ekranie {name}, z tymi samymi źródłami, przyciemnieniem i efektami, pojawi się także tutaj: {names}. Obecne tła zostaną zastąpione.",
+      "confirmMany": "Ten sam obraz co na ekranie {name}, z tymi samymi źródłami, przyciemnieniem i efektami, pojawi się na każdym innym ekranie. Obecne tła zostaną zastąpione.",
+      "confirmRotating": "Każdy ekran sam wybiera obraz z tych źródeł, więc ekrany mogą w tym samym czasie pokazywać różne obrazy.",
+      "confirmLabel": "Użyj na wszystkich",
+      "done": "Każdy ekran ma teraz to tło."
+    },
+    "matchesFullscreen": "Pasuje do Twoich widoków pełnoekranowych",
+    "readable": {
+      "pickerDark": "Moduły na tym ekranie mają biały tekst, który trudno przeczytać na jasnym tle. Po wybraniu możesz przełączyć je na ciemny tekst.",
+      "pickerWhite": "Moduły na tym ekranie mają ciemny tekst, który trudno przeczytać na ciemnym tle. Po wybraniu możesz przełączyć je na biały tekst.",
+      "darkTitle": "Biały tekst trudno przeczytać na tym jasnym tle.",
+      "whiteTitle": "Ciemny tekst trudno przeczytać na tym ciemnym tle.",
+      "darkBody": {
+        "one": "{count} moduł na tym ekranie trudno przeczytać. Przełączyć go na ciemny tekst na jasnej karcie?",
+        "few": "{count} moduły na tym ekranie trudno przeczytać. Przełączyć je na ciemny tekst na jasnej karcie?",
+        "many": "{count} modułów na tym ekranie trudno przeczytać. Przełączyć je na ciemny tekst na jasnej karcie?",
+        "other": "{count} modułu na tym ekranie trudno przeczytać. Przełączyć je na ciemny tekst na jasnej karcie?"
+      },
+      "whiteBody": {
+        "one": "{count} moduł na tym ekranie trudno przeczytać. Przełączyć go na biały tekst na ciemnej karcie?",
+        "few": "{count} moduły na tym ekranie trudno przeczytać. Przełączyć je na biały tekst na ciemnej karcie?",
+        "many": "{count} modułów na tym ekranie trudno przeczytać. Przełączyć je na biały tekst na ciemnej karcie?",
+        "other": "{count} modułu na tym ekranie trudno przeczytać. Przełączyć je na biały tekst na ciemnej karcie?"
+      },
+      "darkButton": "Przełącz na ciemny tekst",
+      "whiteButton": "Przełącz na biały tekst",
+      "darkDone": {
+        "one": "{count} moduł ma teraz ciemny tekst.",
+        "few": "{count} moduły mają teraz ciemny tekst.",
+        "many": "{count} modułów ma teraz ciemny tekst.",
+        "other": "{count} modułu ma teraz ciemny tekst."
+      },
+      "whiteDone": {
+        "one": "{count} moduł ma teraz biały tekst.",
+        "few": "{count} moduły mają teraz biały tekst.",
+        "many": "{count} modułów ma teraz biały tekst.",
+        "other": "{count} modułu ma teraz biały tekst."
+      }
+    }
   },
   "imageBrowserModal": {
     "newFolderPlaceholder": "Nazwa folderu",
@@ -5044,6 +5089,33 @@
       "openWithCard": "Dotknięcie karty",
       "openWithCardHelp": "Dotknięcie karty w dowolnym miejscu otwiera ekran {name}. Mała strzałka w rogu pokazuje, że kartę można dotknąć.",
       "openWithTakesTaps": "Ta karta używa już dotknięć do własnych rzeczy, więc otwiera się przyciskiem."
+    },
+    "useLook": {
+      "title": "Użyj tego wyglądu dla",
+      "thisScreen": "Wszystkie moduły na tym ekranie",
+      "everyScreen": "Wszystkie moduły na wszystkich ekranach",
+      "hint": "Kopiuje czcionkę, kolory, obramowanie, rogi i efekty. Każdy moduł zachowuje swoje miejsce, rozmiar i rozmiar tekstu.",
+      "confirmTitle": "Użyć tego wyglądu na wszystkich ekranach?",
+      "confirmBody": {
+        "one": "To zmieni {count} moduł. Przejmie czcionkę, kolory, obramowanie, rogi i efekty wybranego modułu, a zachowa swoje miejsce, rozmiar i rozmiar tekstu.",
+        "few": "To zmieni {count} moduły na wszystkich ekranach. Przejmą czcionkę, kolory, obramowanie, rogi i efekty wybranego modułu, a zachowają swoje miejsce, rozmiar i rozmiar tekstu.",
+        "many": "To zmieni {count} modułów na wszystkich ekranach. Przejmą czcionkę, kolory, obramowanie, rogi i efekty wybranego modułu, a zachowają swoje miejsce, rozmiar i rozmiar tekstu.",
+        "other": "To zmieni {count} modułu na wszystkich ekranach. Przejmą czcionkę, kolory, obramowanie, rogi i efekty wybranego modułu, a zachowają swoje miejsce, rozmiar i rozmiar tekstu."
+      },
+      "confirmDisplay": "Zmienią się tylko ekrany wyświetlacza {name}.",
+      "confirmLabel": "Użyj tego wyglądu",
+      "done": {
+        "one": "{count} moduł wygląda teraz jak {module}.",
+        "few": "{count} moduły wyglądają teraz jak {module}.",
+        "many": "{count} modułów wygląda teraz jak {module}.",
+        "other": "{count} modułu wygląda teraz jak {module}."
+      },
+      "skipped": {
+        "one": "{count} został bez zmian.",
+        "few": "{count} zostały bez zmian.",
+        "many": "{count} zostało bez zmian.",
+        "other": "{count} zostało bez zmian."
+      }
     }
   },
   "sudoPrompt": {
@@ -7749,7 +7821,8 @@
       "patterns": "Wzory",
       "dayPictures": "Obrazy na dni",
       "sidebarNote": "Te obrazy są częścią Home Screens.",
-      "copyHint": "To część Home Screens, więc jest zawsze pod ręką."
+      "copyHint": "To część Home Screens, więc jest zawsze pod ręką.",
+      "themeWallsNote": "Zrobione jako tło dla widoków pełnoekranowych. Na jasnych biały tekst modułów trudno przeczytać."
     },
     "background": {
       "pictureGroup": "Obraz",
@@ -7828,5 +7901,10 @@
       "add": "Dodaj: {name}",
       "takeOut": "Wyjmij: {name}"
     }
+  },
+  "editUndo": {
+    "undo": "Cofnij",
+    "dismiss": "Odrzuć",
+    "canUndo": "Możesz to cofnąć jednym krokiem."
   }
 }

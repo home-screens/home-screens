@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
-import type { BackgroundRotation, PhotoSource } from '@/types/config';
-import { pickedBackground, resolveScreenBackground, stopBackgroundRotation, withRotationUpdate } from '@/lib/screen-background';
+import type { BackgroundRotation, PhotoSource, Screen } from '@/types/config';
+import { backgroundOnEveryScreen, pickedBackground, resolveScreenBackground, stopBackgroundRotation, withRotationUpdate } from '@/lib/screen-background';
 
 const OWN = '/starter-backgrounds/ocean.svg';
 const PHOTO = '/api/backgrounds/serve?file=rotation-unsplash-a.jpg';
@@ -100,5 +100,33 @@ describe('pickedBackground', () => {
     expect(pickedBackground({ backgroundRotation: OFF }, PHOTO)).toEqual({ backgroundImage: PHOTO });
     expect(pickedBackground({}, PHOTO)).toEqual({ backgroundImage: PHOTO });
     expect(pickedBackground(undefined, PHOTO)).toEqual({ backgroundImage: PHOTO });
+  });
+});
+
+describe('backgroundOnEveryScreen', () => {
+  const SHADE: Screen['shade'] = { enabled: true, style: 'even', strength: 0.3, color: '#000000' };
+  const screen = (id: string, rest: Partial<Screen> = {}): Screen => ({ id, name: id, backgroundImage: '', modules: [], ...rest });
+  const home = screen('home', { backgroundImage: OWN, backgroundRotation: ROTATION, shade: SHADE });
+
+  it('gives every other screen the picture, sources and effects, and nothing else', () => {
+    const family = screen('family', { backgroundImage: PHOTO, eveningLight: { from: '19:00', until: '07:00' }, rotationDurationMs: 5000 });
+    const result = backgroundOnEveryScreen([home, family], 'home');
+    expect(result.changed).toEqual([family]);
+    expect(result.screens[0]).toBe(home);
+    expect(result.screens[1]).toEqual({ id: 'family', name: 'family', modules: [], rotationDurationMs: 5000, backgroundImage: OWN, backgroundRotation: ROTATION, shade: SHADE });
+    expect(result.screens[1].backgroundRotation).not.toBe(home.backgroundRotation);
+  });
+
+  it('leaves a screen that already matches, however its keys are ordered', () => {
+    const twin = screen('twin', { shade: SHADE, backgroundRotation: { sources: [UNSPLASH], intervalMinutes: 60 }, backgroundImage: OWN, effects: undefined });
+    const screens = [home, twin];
+    expect(backgroundOnEveryScreen(screens, 'home')).toEqual({ screens, changed: [] });
+  });
+
+  it('leaves a screen the wall skips: an empty one, or one holding only a module shown on every screen', () => {
+    const spare = screen('spare');
+    const dock = screen('dock', { modules: [{ id: 'd', type: 'display-control', showOnEveryScreen: true } as unknown as Screen['modules'][number]] });
+    const screens = [home, spare, dock];
+    expect(backgroundOnEveryScreen(screens, 'home')).toEqual({ screens, changed: [] });
   });
 });
