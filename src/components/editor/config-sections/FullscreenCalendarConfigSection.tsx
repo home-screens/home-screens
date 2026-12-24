@@ -132,7 +132,8 @@ export function FullscreenCalendarConfigSection({ mod, screenId }: { mod: Module
 
   // Up next always fades its Earlier rows, Free time draws no past events and
   // Rolling weeks starts on today, so the fade switch does nothing in any of them.
-  const dimsPastIn = (v: FullscreenCalendarView) => v !== 'up-next' && v !== 'free-time' && v !== 'rolling';
+  // Agenda has past events to fade only while it keeps today's finished ones.
+  const dimsPastIn = (v: FullscreenCalendarView) => (v === 'agenda' ? c.agendaShowFinishedToday === true : v !== 'up-next' && v !== 'free-time' && v !== 'rolling');
   const dimsPast = any(dimsPastIn);
   // The views with room for where an event is.
   const showsLocation = any((v) => v === 'day-timeline' || v === 'week-list' || v === 'agenda' || v === 'up-next');

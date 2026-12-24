@@ -75,6 +75,34 @@ function boardFits(tracks: boolean, notes: boolean): BoardFit[] {
   ];
 }
 
+/** How much of a first name has to stay in one piece. A longer one cut after this many letters is still read. */
+const FIRST_NAME_LETTERS = 5;
+
+/**
+ * What the names are given when the column cuts one of them shorter than that,
+ * tried in order: the pictures beside them give way, then the names are set a
+ * little smaller.
+ */
+const NAME_ROOM = [
+  { avatar: Infinity, name: 1.2 },
+  { avatar: 1.7, name: 1.2 },
+  { avatar: 1.7, name: 1.05 },
+  { avatar: 1.1, name: 1.05 },
+  { avatar: 1.1, name: 0.9 },
+];
+
+/** Whether the start of a first name on the board runs onto a second line, which is often hidden. */
+function cutsFirstName(board: HTMLElement): boolean {
+  return Array.from(board.querySelectorAll('[data-person-name]')).some(({ firstChild }) => {
+    const word = firstChild?.textContent?.search(/[\s-]|$/) ?? 0;
+    if (!firstChild || word === 0) return false;
+    const range = document.createRange();
+    range.setStart(firstChild, 0);
+    range.setEnd(firstChild, Math.min(word, FIRST_NAME_LETTERS));
+    return new Set(Array.from(range.getClientRects(), (line) => Math.round(line.top))).size > 1;
+  });
+}
+
 interface PersonDay {
   row: PersonRow;
   blocks: BusyBlock[];
@@ -167,19 +195,22 @@ export function FreeTimeView({ events, timezone, config, scale, today, now, time
     scale.width, scale.height, fontSize, scale.orientation, timeFormat, locale, today.getTime(), everyoneTomorrow.length,
     ...todayRows.map(({ row }) => row.name), tomorrowRows.length, ...tomorrowNotes,
   ].join('|');
-  const [attempt, setAttempt] = useState({ key: layoutKey, step: 0, height: 0 });
+  const [attempt, setAttempt] = useState({ key: layoutKey, step: 0, height: 0, room: 0 });
   const fits = boardFits(tomorrowRows.length > 0, tomorrowNotes.length > 0);
   const lastStep = fits.length - 1;
-  const { step, height: fittedTo } = attempt.key === layoutKey ? attempt : { step: 0, height: 0 };
+  const { step, height: fittedTo, room } = attempt.key === layoutKey ? attempt : { step: 0, height: 0, room: 0 };
   useLayoutEffect(() => {
     const el = rootRef.current;
     if (!el) return;
     const height = el.clientHeight;
-    if (step > 0 && height > fittedTo) setAttempt({ key: layoutKey, step: 0, height });
-    else if (step < lastStep && el.scrollHeight > height + 1) setAttempt({ key: layoutKey, step: step + 1, height });
-  }, [step, lastStep, fittedTo, layoutKey, model, box.height]);
+    if (step > 0 && height > fittedTo) setAttempt({ key: layoutKey, step: 0, height, room: 0 });
+    else if (step < lastStep && el.scrollHeight > height + 1) setAttempt({ key: layoutKey, step: step + 1, height, room: 0 });
+    // Only once the height is settled. What a name is given never makes a row taller.
+    else if (room < NAME_ROOM.length - 1 && cutsFirstName(el)) setAttempt({ key: layoutKey, step, height, room: room + 1 });
+  }, [step, lastStep, fittedTo, room, layoutKey, model, box.height]);
   const fit = fits[Math.min(step, lastStep)];
   const squeezed = fit.row === 0;
+  const nameRoom = NAME_ROOM[room];
   const tomorrowTracks = fit.tomorrow === 'tracks' ? tomorrowRows : [];
   const showsTomorrow = showTomorrow && fit.tomorrow !== 'none' && (tomorrowTracks.length > 0 || tomorrowNotes.length > 0);
   const fmtHour = (h: number) => formatHourAt(today, h, timeFormat, locale);
@@ -210,7 +241,7 @@ export function FreeTimeView({ events, timezone, config, scale, today, now, time
             display: 'grid', gridTemplateColumns: `${nameColW}px 1fr`, gridTemplateRows: squeezed ? 'minmax(0, 1fr)' : undefined, alignItems: 'center',
             padding: `0 ${sidePad}px`, borderTop: '1px solid var(--cal-border-subtle)',
           }}>
-            <PersonLabel row={row} gaps={gaps} freeNow={nowInRange && gaps[0] != null && gaps[0].start <= fromHour + 1 / 60} dayOver={dayOver} fontSize={fontSize} minHeight={fontSize * fit.row} avatarSize={fontSize * fit.avatar} lines={fit.row >= 4 ? 2 : 1} showStatus={!squeezed} scale={scale} fmtHour={fmtHour} t={t} />
+            <PersonLabel row={row} gaps={gaps} freeNow={nowInRange && gaps[0] != null && gaps[0].start <= fromHour + 1 / 60} dayOver={dayOver} fontSize={fontSize} minHeight={fontSize * fit.row} avatarSize={fontSize * Math.min(fit.avatar, nameRoom.avatar)} nameSize={fontSize * nameRoom.name} lines={fit.row >= 4 ? 2 : 1} showStatus={!squeezed} scale={scale} fmtHour={fmtHour} t={t} />
             <Track blocks={blocks} gaps={dayGaps} fromHour={isToday ? fromHour : hourStart} nowX={nowInRange ? x(nowHour) : null} x={x} fontSize={fontSize} scale={scale} height={fontSize * fit.track} maxHeight={squeezed ? '86%' : undefined} fmtLen={fmtLen} t={t} />
           </div>
         ))}
@@ -297,8 +328,8 @@ function HourAxis({ hourStart, hourEnd, nameColW, sidePad, fontSize, locale, tim
   );
 }
 
-function PersonLabel({ row, gaps, freeNow, dayOver, fontSize, minHeight, avatarSize, lines, showStatus, scale, fmtHour, t }: {
-  row: PersonRow; gaps: FreeGap[]; freeNow: boolean; dayOver: boolean; fontSize: number; avatarSize: number;
+function PersonLabel({ row, gaps, freeNow, dayOver, fontSize, minHeight, avatarSize, nameSize, lines, showStatus, scale, fmtHour, t }: {
+  row: PersonRow; gaps: FreeGap[]; freeNow: boolean; dayOver: boolean; fontSize: number; avatarSize: number; nameSize: number;
   /** The least height of the person's row: a status that wraps to more lines makes it taller. */
   minHeight: number;
   /** The most lines the name takes. */
@@ -318,7 +349,7 @@ function PersonLabel({ row, gaps, freeNow, dayOver, fontSize, minHeight, avatarS
     <div style={{ display: 'flex', alignItems: 'center', gap: scale.bu * 0.8, minWidth: 0, minHeight, paddingRight: scale.bu * 0.8 }}>
       <PersonAvatar row={row} size={avatarSize} fontSize={Math.min(fontSize * 0.9, avatarSize * 0.45)} />
       <div style={{ minWidth: 0 }}>
-        <div style={{ fontSize: fontSize * 1.2, fontWeight: 650, color: 'var(--cal-text-primary)', lineHeight: 1.1, display: '-webkit-box', WebkitLineClamp: lines, WebkitBoxOrient: 'vertical', overflow: 'hidden', wordBreak: 'break-word' }}>{row.name}</div>
+        <div data-person-name="" style={{ fontSize: nameSize, fontWeight: 650, color: 'var(--cal-text-primary)', lineHeight: 1.1, display: '-webkit-box', WebkitLineClamp: lines, WebkitBoxOrient: 'vertical', overflow: 'hidden', wordBreak: 'break-word' }}>{row.name}</div>
         {showStatus && <div style={{ fontSize: fontSize * 0.78, color: 'var(--cal-text-tertiary)', marginTop: 2, lineHeight: 1.2 }}>{status}</div>}
       </div>
     </div>

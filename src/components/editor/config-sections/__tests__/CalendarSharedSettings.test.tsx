@@ -62,4 +62,18 @@ describe('switches that would do nothing', () => {
     expect(settings('fullscreen-calendar', config)).toContain('Dim past eventsUsed by Week list and Month grid.');
     expect(settings('fullscreen-calendar', { ...config, view: 'schedule', wallViews: ['rolling'] })).not.toContain('Dim past eventsUsed by');
   });
+
+  it('counts Agenda for the fade only while it keeps the finished events of today', () => {
+    const rolling = { view: 'rolling', eventTapDetails: true };
+    const keeps = { agendaShowFinishedToday: true };
+    const both = { ...rolling, wallViews: ['day-timeline', 'agenda'] };
+    expect(settings('fullscreen-calendar', both)).toContain('Dim past eventsUsed by Day timeline.');
+    expect(settings('fullscreen-calendar', { ...both, ...keeps })).toContain('Dim past eventsUsed by Day timeline and Agenda.');
+    // Nothing left to fade in any view on offer: no switch.
+    expect(settings('fullscreen-calendar', { ...rolling, wallViews: ['agenda'] })).not.toContain('Dim past events');
+    expect(settings('fullscreen-calendar', { view: 'agenda' })).not.toContain('Dim past events');
+    const agenda = settings('fullscreen-calendar', { view: 'agenda', ...keeps });
+    expect(agenda).toContain('Dim past events');
+    expect(agenda).not.toContain('Dim past eventsUsed by');
+  });
 });

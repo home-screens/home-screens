@@ -194,6 +194,57 @@ describe('FreeTimeView', () => {
     expect(container.textContent).toContain('Person 5');
   });
 
+  describe('a first name too wide for its column', () => {
+    /** A column with room for a picture and a first name of so many pixels: past it, the word breaks. */
+    const column = (px: number) => {
+      const firstWords: string[] = [];
+      vi.spyOn(Range.prototype, 'getClientRects').mockImplementation(function (this: Range) {
+        firstWords.push(this.toString());
+        const name = this.startContainer.parentElement!;
+        const picture = name.parentElement!.previousElementSibling as HTMLElement;
+        const width = parseFloat(picture.style.width) + parseFloat(name.style.fontSize) * 2.2;
+        return (width > px ? [{ top: 10 }, { top: 30 }] : [{ top: 10 }]) as unknown as DOMRectList;
+      });
+      return firstWords;
+    };
+    const label = (container: HTMLElement) => {
+      const name = container.querySelector<HTMLElement>('[data-person-name]')!;
+      return { name: parseFloat(name.style.fontSize), picture: parseFloat((name.parentElement!.previousElementSibling as HTMLElement).style.width) };
+    };
+    const drawn = (px: number) => {
+      const firstWords = column(px);
+      const { container } = render(board(people), { wrapper: Wrapper });
+      const result = { ...label(container), step: step(container), status: container.textContent!.includes('Free until'), firstWords };
+      cleanup();
+      vi.restoreAllMocks();
+      return result;
+    };
+
+    it('takes the room from the picture first, then sets the name a little smaller', () => {
+      const wide = drawn(10_000);
+      const narrower = drawn(wide.picture + wide.name * 2.2 - 1);
+      expect(narrower.picture).toBeLessThan(wide.picture);
+      expect(narrower.name).toBe(wide.name);
+      const narrowest = drawn(narrower.picture + narrower.name * 2.2 - 1);
+      expect(narrowest.picture).toBe(narrower.picture);
+      expect(narrowest.name).toBeLessThan(narrower.name);
+      // Nothing else on the board gives way for it.
+      expect(narrowest).toMatchObject({ step: 0, status: true });
+    });
+
+    it('stops at a name that is still easy to read, however long it is', () => {
+      const wide = drawn(10_000);
+      expect(drawn(1).name / wide.name).toBeCloseTo(0.75);
+    });
+
+    it('asks about the start of the first name only, whatever follows it', () => {
+      const firstWords = column(10_000);
+      render(board([{ ...people[0], name: 'Grandma Rosemary' }, { ...people[0], id: 'p-2', name: 'Ann-Sophie' }]), { wrapper: Wrapper });
+      expect(new Set(firstWords)).toEqual(new Set(['Grand', 'Ann']));
+      vi.restoreAllMocks();
+    });
+  });
+
   it('opens up again when the board gets its height back, and stops at the tightest setting', () => {
     let height = 720;
     const resized = new Set<() => void>();

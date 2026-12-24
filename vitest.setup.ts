@@ -93,6 +93,11 @@ vi.mock('@/lib/pinned-fetch', () => ({
   __closePinnedFetchForTests: async () => {},
 }));
 
+// jsdom lays nothing out and leaves this one out altogether, where an element
+// answers "no boxes". Text gets the same answer, so a component that measures
+// its own words can be rendered in any test.
+if (typeof Range !== 'undefined') Range.prototype.getClientRects ??= () => [] as unknown as DOMRectList;
+
 /**
  * No test leaves a React tree mounted, or React work queued, behind it.
  *

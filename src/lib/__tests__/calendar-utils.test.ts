@@ -37,6 +37,7 @@ import {
   eventEndLabel,
   eventRowTimeLabel,
   gridPillTimeLabel,
+  isPastInAgendaGroup,
 } from '@/lib/calendar-utils';
 import { legendSources, eventsInWindow } from '@/lib/calendar-legend';
 import { sanitizeEventDescription } from '@/lib/event-description';
@@ -1238,5 +1239,21 @@ describe('gridCellRows', () => {
 
   it('draws every note until the cell is measured', () => {
     expect(day(2, 3, 0).notes).toBe(3);
+  });
+});
+
+describe('isPastInAgendaGroup', () => {
+  const today = new Date(2026, 7, 20);
+  const at = (day: number, hour: number) => new Date(2026, 7, day, hour);
+  const isPast = (end: Date, now: Date) => isPastInAgendaGroup(end, today, now, true, false);
+
+  it('fades what ended earlier today and nothing that is still coming', () => {
+    expect(isPast(at(20, 9), at(20, 12))).toBe(true);
+    expect(isPast(at(20, 15), at(20, 12))).toBe(false);
+  });
+
+  it('does not fade an evening that ends at midnight or later before it is over', () => {
+    expect(isPast(at(21, 0), at(20, 12))).toBe(false);
+    expect(isPast(at(21, 1), at(20, 12))).toBe(false);
   });
 });

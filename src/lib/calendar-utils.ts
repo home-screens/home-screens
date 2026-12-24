@@ -615,9 +615,10 @@ export function isPastInDailyColumn(
  * compare: `end` is a display-wall time and `now` ticks on the same wall
  * clock, so on today's group both share a calendar day and clock hours
  * compare directly; the end-of-day bound then keeps a midnight-crossing
- * row (segment 'first', rendered under today) from dimming before it
- * actually ends. Rows on future day groups are never past; all-day and
- * middle-segment rows carry no past meaning. The compact counterpart is
+ * row (segment 'first', rendered under today), or one that ends on the
+ * stroke of midnight, from dimming before it actually ends. Rows on future
+ * day groups are never past; all-day and middle-segment rows carry no past
+ * meaning. The compact counterpart is
  * `isPastInDailyColumn`, which can use a plain instant compare because its
  * today column always shares `now`'s day.
  */
@@ -630,7 +631,7 @@ export function isPastInAgendaGroup(
 ): boolean {
   if (!isGroupToday || isAllDayRow) return false;
   const nowHour = now.getHours() + now.getMinutes() / 60;
-  return end.getHours() + end.getMinutes() / 60 <= nowHour && end <= addDays(groupDate, 1);
+  return end.getHours() + end.getMinutes() / 60 <= nowHour && end < addDays(groupDate, 1);
 }
 
 /** UI glyph for a kind-aware row/cell; null for a plain event (no chrome change). */
