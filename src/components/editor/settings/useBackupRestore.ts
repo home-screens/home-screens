@@ -7,41 +7,34 @@ import { usePluginStore } from '@/stores/plugin-store';
 import { CONFIG_REVISION_HEADER } from '@/lib/config-revision';
 import { editorFetch, isSessionExpired } from '@/lib/editor-fetch';
 import { useFormattingLocale, useTranslate } from '@/i18n';
-import { summarizeBundle } from '@/lib/backup-summary';
+import { looksLikeBackup, summarizeBundle } from '@/lib/backup-summary';
 import type { BackupContentsSummary } from '@/lib/auto-backup-types';
 import { formatIconBytes } from '@/lib/custom-icons';
-import { isZipBackup, stageZipBackup, type StagedBackup } from '@/lib/picture-backup';
+import { isLockedBackup, isZipBackup, stageZipBackup, type StagedBackup } from '@/lib/picture-backup';
 import { refusalFromBody } from '@/lib/refusal';
 import { settingsPlaceText } from '@/lib/settings-route';
 import { refreshCustomIcons } from '@/hooks/useCustomIcons';
 import { HubUnreachableError, refusalSentence } from '@/lib/hub-request';
 import {
+  NO_COPY_CODE,
   afterCredentialCode,
   isCredentialErrorCode,
+  needsKeysPassword,
   restoreNotices,
-  restorePrompts,
+  restoreQuestion,
   restoreRequestBody,
   type CredentialErrorCode,
   type RestoreNotice,
   type RestorePostOptions,
-  type RestorePrompt,
+  type RestoreQuestionLine,
   type RestoreResponse,
   type RestoreSource,
 } from '@/lib/backup-restore-flow';
-import type { AutoCopyRestore } from '@/components/editor/settings/AutoBackupSection';
+import type { AutoCopyRestore, When } from '@/components/editor/settings/AutoBackupSection';
 import type { LockedSecret } from '@/components/editor/settings/PlusRestoreWindows';
 
 /** A locked backup waiting to be opened: a file already put on the hub, or one kept with Home Screens Plus. */
 type LockedSource = { kind: 'staged'; id: string } | { kind: 'away'; id: string };
-
-/** A locked backup file starts with these letters, whatever it is called. */
-async function isLockedBackup(file: File): Promise<boolean> {
-  try {
-    return new TextDecoder().decode(await file.slice(0, 8).arrayBuffer()) === 'HSBKSEAL';
-  } catch {
-    return false;
-  }
-}
 
 /**
  * The hub refused a restore. `sentence` is a coded refusal said in the
@@ -68,6 +61,8 @@ function restoreFailureText(err: unknown, summary: string, unreachable: string):
 interface Options {
   /** The restored setup is loaded in the editor: refresh whatever else showed the old one. */
   onRestored: () => void;
+  /** Day words on the household's clock, for the date in the question. */
+  when: Pick<When, 'full'>;
 }
 
 export interface BackupRestore {
@@ -77,11 +72,19 @@ export interface BackupRestore {
   finished: boolean;
   /** How many plugins the last restore could not put back. */
   awaiting: number;
-  /** The password window for a backup with locked keys, while it is open. */
-  passwordPrompt: { error: string | null; canUseSaved: boolean } | null;
+  /** How many pictures the last restore kept beside a restored one of the same name. */
+  picturesKept: number;
+  /** The last restore was asked to leave the backup's saved keys out. */
+  keysLeftOut: boolean;
+  /**
+   * The password window for a backup with locked keys, while it is open.
+   * `backupOpened`: the lock around the whole backup is already open, and
+   * this is the one the keys have of their own.
+   */
+  passwordPrompt: { error: string | null; canUseSaved: boolean; backupOpened: boolean } | null;
   /** A file picked from the computer: a JSON backup or a zip. */
   restoreFile: (file: File) => Promise<void>;
-  /** An automatic backup kept on the hub, already confirmed where it was picked. */
+  /** An automatic backup kept on the hub. */
   restoreAutoCopy: (restore: AutoCopyRestore) => Promise<void>;
   submitPassword: (password: string | { saved: true }) => Promise<void>;
   /** The question for a locked backup, while it is open. */
@@ -103,7 +106,7 @@ export interface BackupRestore {
  * and reloaded afterwards. The rules are in `backup-restore-flow.ts`; this
  * holds the state and does the asking.
  */
-export function useBackupRestore({ onRestored }: Options): BackupRestore {
+export function useBackupRestore({ onRestored, when }: Options): BackupRestore {
   const t = useTranslate('editor');
   const tCore = useTranslate('core');
   const formattingLocale = useFormattingLocale();
@@ -114,6 +117,8 @@ export function useBackupRestore({ onRestored }: Options): BackupRestore {
   // anything happened.
   const [finished, setFinished] = useState(false);
   const [awaiting, setAwaiting] = useState(0);
+  const [picturesKept, setPicturesKept] = useState(0);
+  const [keysLeftOut, setKeysLeftOut] = useState(false);
   // The backup waiting on its password, between the questions and a
   // successful unlock.
   const [pending, setPending] = useState<RestoreSource | null>(null);
@@ -140,6 +145,8 @@ export function useBackupRestore({ onRestored }: Options): BackupRestore {
     const told = restoreNotices(result);
     const notices = told.notices.map(noticeText);
     setAwaiting(told.awaiting);
+    const kept = result.pictures?.keptBeside ?? 0;
+    setPicturesKept(kept);
     // The plugins that did come back are on the hub now; the editor loads them.
     void usePluginStore.getState().loadPlugins('editor');
 
@@ -149,7 +156,7 @@ export function useBackupRestore({ onRestored }: Options): BackupRestore {
     // of reloading the config.
     if (told.signInAgain) {
       await useConfirmStore.getState().alert(
-        [t('settings.dataPage.restore.signInAgain'), ...notices].join('\n\n'),
+        [t('settings.dataPage.restore.signInAgain'), kept > 0 && tCore('pictureBackup.restoreKept', { count: kept }), ...notices].filter(Boolean).join('\n\n'),
         t('settings.dataPage.restore.completeTitle'),
       );
       window.location.assign('/login');
@@ -174,7 +181,7 @@ export function useBackupRestore({ onRestored }: Options): BackupRestore {
     importConfig(JSON.stringify(await configRes.json()), configRes.headers.get(CONFIG_REVISION_HEADER));
     onRestored();
     setFinished(true);
-  }, [importConfig, noticeText, onRestored, t]);
+  }, [importConfig, noticeText, onRestored, t, tCore]);
 
   /**
    * Post the backup and, once the hub has it, reload. Resolves to a
@@ -189,23 +196,39 @@ export function useBackupRestore({ onRestored }: Options): BackupRestore {
     let result: RestoreResponse;
     setFinished(false);
     setBusy(true);
+    const send = (sent?: RestorePostOptions) => editorFetch('/api/backup', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(restoreRequestBody(source, sent)),
+      // A backup with icons is large, and a restore cut off after the hub
+      // had committed it would say it failed.
+      timeoutMs: null,
+    });
     try {
-      const res = await editorFetch('/api/backup', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(restoreRequestBody(source, options)),
-        // A backup with icons is large, and a restore cut off after the hub
-        // had committed it would say it failed.
-        timeoutMs: null,
-      });
+      let res = await send(options);
+      let data = res.ok ? null : await res.json().catch(() => ({}));
+      if (data?.code === NO_COPY_CODE) {
+        // Nothing has been replaced yet. A home whose card is full needs its
+        // backup back more than anyone, so this is a question and not an end.
+        setPending(null);
+        const goOn = await useConfirmStore.getState().confirm({
+          title: tCore('confirm.noCopyTitle'),
+          message: tCore('confirm.noCopyBody'),
+          confirmLabel: tCore('confirm.noCopyButton'),
+          variant: 'danger',
+        });
+        if (!goOn) return null;
+        res = await send({ ...options, withoutCopy: true });
+        data = res.ok ? null : await res.json().catch(() => ({}));
+      }
       if (!res.ok) {
-        const data = await res.json().catch(() => ({}));
         if (res.status === 400 && isCredentialErrorCode(data?.code)) return data.code;
         // The hub says which file and which entry it could not accept, and
         // what to do about it: that goes to the person, not just "failed".
         throw new RestoreRefused(`HTTP ${res.status}`, typeof data?.error === 'string' ? data.error : null, refusalSentence(data, tCore));
       }
       result = await res.json();
+      setKeysLeftOut(options?.withoutKeys === true);
       void refreshCustomIcons();
     } finally {
       setBusy(false);
@@ -247,42 +270,41 @@ export function useBackupRestore({ onRestored }: Options): BackupRestore {
     setPending(source);
   }, []);
 
-  /** Ask one question. True to go on. */
-  const ask = useCallback((prompt: Exclude<RestorePrompt, 'needsPassword'>, summary: BackupContentsSummary): Promise<boolean> => {
-    const { confirm } = useConfirmStore.getState();
-    switch (prompt) {
-      case 'pictures':
-        return confirm({
-          message: tCore('pictureBackup.restoreConfirm', { count: summary.pictures.count, size: formatIconBytes(summary.pictures.bytes, formattingLocale) }),
-          confirmLabel: tCore('pictureBackup.restoreConfirmButton'),
-          variant: 'danger',
-        });
-      // A backup made with its pictures left out, from a household that used
-      // some: say so before it replaces anything, not after.
-      case 'noIcons':
-        return confirm({
-          message: tCore('customIcons.backup.restoreNoIcons'),
-          confirmLabel: t('settings.dataPage.restore.restoreAnyway'),
-          variant: 'danger',
-        });
-      case 'plainKeys':
-        return confirm({
-          title: t('settings.dataPage.restore.plaintextTitle'),
-          message: t('settings.dataPage.restore.plaintextMessage'),
-          confirmLabel: t('settings.dataPage.restore.plaintextConfirm'),
-          variant: 'danger',
-        });
+  const questionLine = useCallback((line: RestoreQuestionLine, savedWords?: string): string => {
+    const Q = 'settings.dataPage.autoBackup.copies.restoreConfirm';
+    switch (line.kind) {
+      case 'saved': return t(`${Q}.saved`, { when: savedWords ?? when.full(line.at) });
+      case 'holds': return t(`${Q}.holds`, { contents: line.contents.map((part) => t(`settings.dataPage.overview.inside.${part}`)).join(' \u00b7 ') });
+      case 'replaces': return t(`${Q}.message`);
+      case 'pictures': return [t(`${Q}.pictures`, { count: line.count, size: formatIconBytes(line.bytes, formattingLocale) }), tCore('pictureBackup.restoreSameName')].join(' ');
+      case 'savedNotes': return t(`${Q}.savedNotes`, { count: line.count });
+      case 'noIcons': return tCore('customIcons.backup.restoreNoIcons');
+      case 'keys': return t('settings.dataPage.restore.plaintextMessage');
+      case 'copyFirst': return [t(`${Q}.copyFirst`), line.keysAtStake && t(`${Q}.copyFirstKeys`)].filter(Boolean).join(' ');
     }
-  }, [formattingLocale, t, tCore]);
+  }, [formattingLocale, t, tCore, when]);
 
-  /** Ask what is left to ask, then post. Every source ends up here. */
-  const start = useCallback(async (source: RestoreSource, summary: BackupContentsSummary, prompts: RestorePrompt[]) => {
-    for (const prompt of prompts) {
-      if (prompt === 'needsPassword') {
-        openPasswordPrompt(source);
-        return;
-      }
-      if (!(await ask(prompt, summary))) return;
+  /**
+   * Ask, then post. Every source ends up here, so nothing is restored
+   * without the question and nothing is asked twice. `saved` is a kept
+   * copy's own date, and how its row in the list says it.
+   */
+  const start = useCallback(async (
+    source: RestoreSource,
+    summary: BackupContentsSummary & { keysUnlocked?: boolean },
+    saved?: { at: string; words: string },
+  ) => {
+    const Q = 'settings.dataPage.autoBackup.copies.restoreConfirm';
+    const ok = await useConfirmStore.getState().confirm({
+      title: t(`${Q}.title`),
+      message: restoreQuestion(summary, saved?.at).map((line) => questionLine(line, saved?.words)).join('\n\n'),
+      confirmLabel: t(`${Q}.confirm`),
+      variant: 'danger',
+    });
+    if (!ok) return;
+    if (needsKeysPassword(summary)) {
+      openPasswordPrompt(source);
+      return;
     }
     await reportingFailure(async () => {
       // The server rejects a credential section the client's cheaper check
@@ -292,35 +314,19 @@ export function useBackupRestore({ onRestored }: Options): BackupRestore {
       if (outcome.kind === 'askPassword') openPasswordPrompt(source);
       else if (outcome.kind === 'alert') useConfirmStore.getState().alert(t(`settings.dataPage.restore.${outcome.message}`));
     });
-  }, [ask, openPasswordPrompt, post, reportingFailure, t]);
+  }, [openPasswordPrompt, post, questionLine, reportingFailure, t]);
 
-  // What the file holds decides the questions: a JSON backup is read here,
-  // a zip is put on the hub first (`POST /api/backup/upload`) and the hub
-  // says what is inside, so the pictures travel once and the restore itself
-  // posts only the archive's id.
-  /** A backup the hub holds ready: ask about its pictures while the buttons still say the hub is working, then the rest. */
-  const startStaged = useCallback(async (stage: () => Promise<StagedBackup | null>, askFirst = false) => {
+  /**
+   * A zip is put on the hub first (`POST /api/backup/upload`) and the hub
+   * says what is inside, so the pictures travel once and the restore itself
+   * posts only the archive's id. `stage` answers null when there is nothing
+   * to restore yet: the backup is still locked.
+   */
+  const startStaged = useCallback(async (stage: () => Promise<StagedBackup | null>) => {
     let staged: StagedBackup | null;
-    let prompts: RestorePrompt[];
     setBusy(true);
     try {
       staged = await stage();
-      if (!staged) return;
-      prompts = restorePrompts(staged, 'archive');
-      // A backup picked from a list is asked about like one kept on the hub: what it replaces, and its pictures in the same question.
-      if (askFirst) {
-        // The fetch is over: its window gives way to the question.
-        setFetching(false);
-        const K = 'settings.dataPage.autoBackup.copies.restoreConfirm';
-        const lines = [t(`${K}.message`)];
-        if (staged.pictures.count > 0) lines.push(t(`${K}.pictures`, { count: staged.pictures.count, size: formatIconBytes(staged.pictures.bytes, formattingLocale) }));
-        const ok = await useConfirmStore.getState().confirm({ title: t(`${K}.title`), message: lines.join('\n\n'), confirmLabel: t(`${K}.confirm`), variant: 'danger' });
-        if (!ok) return;
-        prompts = prompts.filter((prompt) => prompt !== 'pictures');
-      } else if (prompts[0] === 'pictures') {
-        if (!(await ask('pictures', staged))) return;
-        prompts = prompts.slice(1);
-      }
     } catch (err) {
       setLocked(null);
       if (isSessionExpired(err)) return;
@@ -330,11 +336,13 @@ export function useBackupRestore({ onRestored }: Options): BackupRestore {
         : refusalSentence(err, tCore) ?? t('settings.dataPage.alerts.restoreBackupFailed'));
       return;
     } finally {
+      // The fetch is over: its window gives way to the question.
       setBusy(false);
       setFetching(false);
     }
-    await start({ kind: 'archive', id: staged.id }, staged, prompts);
-  }, [ask, formattingLocale, start, t, tCore]);
+    if (!staged) return;
+    await start({ kind: 'archive', id: staged.id, ...(staged.keysUnlocked === false ? { keysStillLocked: true } : {}) }, staged);
+  }, [start, t, tCore]);
 
   /**
    * Open a locked backup on the hub with `secret`. A wrong one leaves the
@@ -360,7 +368,7 @@ export function useBackupRestore({ onRestored }: Options): BackupRestore {
       return null;
     }
     throw refusalFromBody(data, res.status, `HTTP ${res.status}`) ?? new Error(`HTTP ${res.status}`);
-  }, source.kind === 'away'), [startStaged]);
+  }), [startStaged]);
 
   const restoreAway = useCallback((id: string) => openLocked({ kind: 'away', id }, { useSaved: true }), [openLocked]);
   const submitLocked = useCallback(async (secret: LockedSecret) => {
@@ -385,21 +393,19 @@ export function useBackupRestore({ onRestored }: Options): BackupRestore {
 
     let bundle: Record<string, unknown>;
     try {
-      // Only that the JSON parses (the API enforces shape): all that is
-      // needed here is whether this bundle carries saved keys, and whether
-      // they are locked, before deciding what to ask.
+      // Only that it is one of ours (the API enforces the rest): a file that
+      // is not must be said so before anyone is asked to restore it.
       bundle = JSON.parse(await file.text());
-      if (!bundle || typeof bundle !== 'object') throw new Error('not an object');
+      if (!bundle || typeof bundle !== 'object' || !looksLikeBackup(bundle)) throw new Error('not a backup');
     } catch {
       useConfirmStore.getState().alert(tCore('refusals.backup.notABackup'));
       return;
     }
-    const summary = summarizeBundle(bundle, null);
-    await start({ kind: 'json', bundle }, summary, restorePrompts(summary, 'json'));
+    await start({ kind: 'json', bundle }, summarizeBundle(bundle, null));
   }, [openLocked, start, startStaged, tCore]);
 
-  const restoreAutoCopy = useCallback(async ({ copy, summary, hasSavedPassword }: AutoCopyRestore) => {
-    await start({ kind: 'auto', name: copy.name, hasSavedPassword }, summary, restorePrompts(summary, 'auto'));
+  const restoreAutoCopy = useCallback(async ({ copy, summary, hasSavedPassword, savedWords }: AutoCopyRestore) => {
+    await start({ kind: 'auto', name: copy.name, hasSavedPassword }, summary, { at: copy.savedAt, words: savedWords });
   }, [start]);
 
   const submitPassword = useCallback(async (password: string | { saved: true }) => {
@@ -432,8 +438,14 @@ export function useBackupRestore({ onRestored }: Options): BackupRestore {
     busy,
     finished,
     awaiting,
+    picturesKept,
+    keysLeftOut,
     passwordPrompt: pending
-      ? { error: passwordError, canUseSaved: pending.kind === 'auto' && pending.hasSavedPassword }
+      ? {
+          error: passwordError,
+          canUseSaved: pending.kind === 'auto' && pending.hasSavedPassword,
+          backupOpened: pending.kind === 'archive' && pending.keysStillLocked === true,
+        }
       : null,
     lockedPrompt: locked ? { wrong: locked.wrong } : null,
     fetching,

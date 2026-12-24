@@ -676,10 +676,14 @@
     "openLibrary": "Ouvrir Photos et vidéos",
     "leftOut": "Sauvegarde faite, mais vos images n'ont pas pu être ajoutées. Réessayez pour les inclure.",
     "restoreConfirm": {
-      "one": "Cette sauvegarde contient {count} image ({size}). Une image du même nom déjà sur Home Screens est remplacée ; rien n'est supprimé.",
-      "other": "Cette sauvegarde contient {count} images et vidéos ({size}). Une image du même nom déjà sur Home Screens est remplacée ; rien n'est supprimé."
+      "one": "Cette sauvegarde contient {count} image ({size}).",
+      "other": "Cette sauvegarde contient {count} images et vidéos ({size})."
     },
-    "restoreConfirmButton": "Restaurer",
+    "restoreSameName": "Si une autre image d'ici porte le même nom, elle est gardée aussi, avec un numéro ajouté à son nom.",
+    "restoreKept": {
+      "one": "{count} image d'ici qui portait le même nom a aussi été gardée, avec un numéro ajouté à son nom.",
+      "other": "{count} images et vidéos d'ici qui portaient les mêmes noms ont aussi été gardées, avec un numéro ajouté à leur nom."
+    },
     "restoreMissing": "Certains écrans utilisent des images qui n'étaient pas dans cette sauvegarde. Ouvrez Photos et vidéos pour voir lesquelles.",
     "phoneRestoreMissing": "Certains écrans utilisent des images qui n'étaient pas dans cette sauvegarde. Tu peux voir lesquelles sur l'ordinateur dans {place}.",
     "phoneRow": "Photos et vidéos dans la sauvegarde",
@@ -1002,7 +1006,10 @@
     "removeTitle": "Retirer « {name} » ?",
     "clearTitle": "Vider « {name} » ?",
     "cantUndo": "Impossible de revenir en arrière.",
-    "backupFirst": "Home Screens enregistre d'abord une sauvegarde. En cas de changement d'avis, il suffit de la restaurer dans {place} sur un ordinateur."
+    "backupFirst": "Home Screens enregistre d'abord une sauvegarde. En cas de changement d'avis, il suffit de la restaurer dans {place} sur un ordinateur.",
+    "noCopyTitle": "Restaurer sans retour possible ?",
+    "noCopyBody": "Impossible d'enregistrer une sauvegarde de l'état actuel. Home Screens manque peut-être de place. Sans cette sauvegarde, la restauration ne pourra pas être annulée. Pour l'instant, rien n'a été modifié.",
+    "noCopyButton": "Restaurer quand même"
   },
   "library": {
     "mainFolder": "Dossier principal"

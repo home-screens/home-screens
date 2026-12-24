@@ -110,7 +110,7 @@ test.describe('Defaults › Backups & data › Pictures', () => {
     }
   });
 
-  test('restoring a zip puts the pictures back, replacing a changed file and keeping the rest', async ({ page, request }) => {
+  test('restoring a zip puts the pictures back, keeping a changed one beside it and leaving the rest', async ({ page, request }) => {
     const folder = uniqueFolder();
     try {
       await seedImage(request, folder, 'bg.png');
@@ -126,7 +126,7 @@ test.describe('Defaults › Backups & data › Pictures', () => {
       const zip = await fs.readFile(zipPath);
 
       // The hub loses the slideshow picture, and the background is replaced
-      // by a different-sized file under the same name. `keep-me.png` is not
+      // by another file under the same name. `keep-me.png` is not
       // in the backup and must survive the restore.
       await putConfig(request, baseConfig());
       await request.delete('/api/backgrounds', { data: { file: 'one.png', directory: `${folder}/slides` } });
@@ -137,13 +137,11 @@ test.describe('Defaults › Backups & data › Pictures', () => {
       expect(await libraryHas(request, `${folder}/slides/one.png`)).toBe(false);
 
       await page.reload();
-      await page.getByRole('button', { name: 'Restore from a file' }).click();
-      await page.getByRole('button', { name: 'Choose a file…' }).click();
       const staged = page.waitForResponse((r) => r.url().endsWith('/api/backup/upload'));
       await page.getByTestId('backup-restore-input').setInputFiles({ name: 'home-screens-backup.zip', mimeType: 'application/zip', buffer: zip });
       expect((await (await staged).json()).pictures.count).toBe(2);
       // The hub says what the zip holds before anything is replaced.
-      await expect(page.getByText(/This backup holds \d+ pictures and videos/)).toBeVisible();
+      await expect(page.getByText(/Puts back 2 pictures and videos/)).toBeVisible();
       await page.getByRole('dialog').getByRole('button', { name: 'Restore', exact: true }).click();
       await expect(page.getByTestId('restore-finished')).toBeVisible();
 
@@ -151,6 +149,9 @@ test.describe('Defaults › Backups & data › Pictures', () => {
       expect(await libraryHas(request, `${folder}/keep-me.png`)).toBe(true);
       const bg = await request.get(`/api/backgrounds/serve?file=${encodeURIComponent(`${folder}/bg.png`)}`);
       expect((await bg.body()).length).toBe(PNG.length);
+      // The newer one is still there, and the page says so.
+      expect(await libraryHas(request, `${folder}/bg-2.png`)).toBe(true);
+      await expect(page.getByTestId('restore-finished')).toContainText('1 picture that was here with the same name was kept too');
       // The config came back with the screen that uses them.
       const inventory = await (await request.get('/api/backgrounds/inventory')).json();
       expect(Object.keys(inventory.usage)).toEqual(expect.arrayContaining([`${folder}/bg.png`, `${folder}/slides/one.png`]));
@@ -164,8 +165,6 @@ test.describe('Defaults › Backups & data › Pictures', () => {
     await putConfig(request, baseConfig());
     await page.goto('/editor/settings?section=defaults&page=data');
     await openBackupRows(page);
-    await page.getByRole('button', { name: 'Restore from a file' }).click();
-    await page.getByRole('button', { name: 'Choose a file…' }).click();
     await page.getByTestId('backup-restore-input').setInputFiles({ name: 'photos.zip', mimeType: 'application/zip', buffer: Buffer.from('not a zip at all') });
     await expect(page.getByText("That file isn't a Home Screens backup.")).toBeVisible();
   });

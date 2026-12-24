@@ -676,10 +676,14 @@
     "openLibrary": "Bilder & Videos öffnen",
     "leftOut": "Gesichert, aber deine Bilder konnten nicht mitgesichert werden. Versuch es noch einmal, damit sie dabei sind.",
     "restoreConfirm": {
-      "one": "Diese Sicherung enthält {count} Bild ({size}). Ein Bild mit demselben Namen, das schon auf Home Screens ist, wird ersetzt. Entfernt wird nichts.",
-      "other": "Diese Sicherung enthält {count} Bilder und Videos ({size}). Ein Bild mit demselben Namen, das schon auf Home Screens ist, wird ersetzt. Entfernt wird nichts."
+      "one": "Dieses Backup enthält {count} Bild ({size}).",
+      "other": "Dieses Backup enthält {count} Bilder und Videos ({size})."
     },
-    "restoreConfirmButton": "Wiederherstellen",
+    "restoreSameName": "Hat hier ein anderes Bild denselben Namen, bleibt es auch erhalten. An seinen Namen wird eine Nummer angehängt.",
+    "restoreKept": {
+      "one": "{count} Bild, das hier denselben Namen hatte, ist auch noch da, mit einer Nummer am Namen.",
+      "other": "{count} Bilder und Videos, die hier dieselben Namen hatten, sind auch noch da, mit einer Nummer am Namen."
+    },
     "restoreMissing": "Einige Bildschirme zeigen Bilder, die in dieser Sicherung nicht dabei waren. Unter „Bilder & Videos“ siehst du, welche.",
     "phoneRestoreMissing": "Einige Bildschirme zeigen Bilder, die in dieser Sicherung nicht dabei waren. Welche das sind, siehst du am Computer unter {place}.",
     "phoneRow": "Bilder in der Sicherung",
@@ -1002,7 +1006,10 @@
     "removeTitle": "„{name}“ entfernen?",
     "clearTitle": "„{name}“ leeren?",
     "cantUndo": "Das lässt sich nicht rückgängig machen.",
-    "backupFirst": "Vorher speichert Home Screens ein Backup. Wenn du es dir anders überlegst, stelle es am Computer unter {place} wieder her."
+    "backupFirst": "Vorher speichert Home Screens ein Backup. Wenn du es dir anders überlegst, stelle es am Computer unter {place} wieder her.",
+    "noCopyTitle": "Wiederherstellen ohne Weg zurück?",
+    "noCopyBody": "Ein Backup vom jetzigen Stand konnte nicht gespeichert werden. Vielleicht ist auf Home Screens kein Platz mehr. Wenn du weitermachst, lässt sich diese Wiederherstellung nicht rückgängig machen. Bis jetzt wurde nichts geändert.",
+    "noCopyButton": "Trotzdem wiederherstellen"
   },
   "library": {
     "mainFolder": "Hauptordner"

@@ -186,6 +186,7 @@ export function isoToWall(iso: string | null | undefined, timezone: string | und
 
 const NAME_PREFIX = 'home-screens-auto-backup-';
 const REMOVAL_MARK = 'before-removal-';
+const RESTORE_MARK = 'before-restore-';
 const KEYS_MARK = 'with-keys-';
 
 /**
@@ -193,7 +194,7 @@ const KEYS_MARK = 'with-keys-';
  * a request checks it here before it touches the folder, so nothing outside
  * `data/auto-backups/` can be named.
  */
-export const AUTO_BACKUP_NAME_RE = /^home-screens-auto-backup-(before-removal-)?(with-keys-)?(\d{4}-\d{2}-\d{2})-(\d{4})(?:-(\d{1,2}))?\.(json|zip)$/;
+export const AUTO_BACKUP_NAME_RE = /^home-screens-auto-backup-(before-removal-|before-restore-)?(with-keys-)?(\d{4}-\d{2}-\d{2})-(\d{4})(?:-(\d{1,2}))?\.(json|zip)$/;
 
 export function isAutoBackupName(name: unknown): name is string {
   return typeof name === 'string' && name.length <= 80 && AUTO_BACKUP_NAME_RE.test(name);
@@ -204,15 +205,15 @@ export function isAutoBackupName(name: unknown): name is string {
  * household's clock. Two runs in one minute (Back up now, twice) get `-2`,
  * `-3` from `taken`. A backup holding keys says so in its name, so it stands
  * out in a storage folder the way a downloaded one does, and so does one
- * saved just before a removal, which retention counts on its own.
+ * saved just before a removal or a restore, which retention counts on its own.
  */
 export function autoBackupFileName(
   wallNow: number,
-  { withKeys, extension, beforeRemoval = false }: { withKeys: boolean; extension: 'json' | 'zip'; beforeRemoval?: boolean },
+  { withKeys, extension, beforeRemoval = false, beforeRestore = false }: { withKeys: boolean; extension: 'json' | 'zip'; beforeRemoval?: boolean; beforeRestore?: boolean },
   taken: ReadonlySet<string> = new Set(),
 ): string {
   const { date, time } = wallMoment(wallNow);
-  const stem = `${NAME_PREFIX}${beforeRemoval ? REMOVAL_MARK : ''}${withKeys ? KEYS_MARK : ''}${date}-${time.replace(':', '')}`;
+  const stem = `${NAME_PREFIX}${beforeRestore ? RESTORE_MARK : beforeRemoval ? REMOVAL_MARK : ''}${withKeys ? KEYS_MARK : ''}${date}-${time.replace(':', '')}`;
   let name = `${stem}.${extension}`;
   for (let n = 2; taken.has(name) && n < 100; n++) name = `${stem}-${n}.${extension}`;
   return name;
@@ -221,18 +222,20 @@ export function autoBackupFileName(
 export interface AutoBackupNameInfo {
   withKeys: boolean;
   withPictures: boolean;
-  /** Saved just before a person, a group or a list was removed. */
+  /** Saved just before a person, a group or a list was removed, or before a restore: never part of the schedule. */
   beforeRemoval: boolean;
+  /** Which of the two it was, set only for a restore. */
+  beforeRestore?: true;
 }
 
 export function describeAutoBackupName(name: string): AutoBackupNameInfo | null {
   const m = AUTO_BACKUP_NAME_RE.exec(name);
   if (!m) return null;
-  return { withKeys: !!m[2], withPictures: m[6] === 'zip', beforeRemoval: !!m[1] };
+  return { withKeys: !!m[2], withPictures: m[6] === 'zip', beforeRemoval: !!m[1], ...(m[1] === RESTORE_MARK ? { beforeRestore: true as const } : {}) };
 }
 
 /**
- * Copies saved just before a removal are counted apart from the schedule's
+ * Copies saved just before a removal or a restore are counted apart from the schedule's
  * and Back up now's, so an evening of tidying never pushes the daily ones out
  * of "Keep the last". Each one is the only copy of what was removed right
  * after it, so none goes for this long, however many there are...

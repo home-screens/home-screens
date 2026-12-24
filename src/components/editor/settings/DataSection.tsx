@@ -194,12 +194,16 @@ export default function DataSection({ onSettingsImported }: DataSectionProps) {
   const refreshAway = away.refresh;
   useEffect(() => { void refreshAway(); }, [lastSend, refreshAway]);
   const [pickingAway, setPickingAway] = useState(false);
+  const refreshBackups = backup.refresh;
   const restore = useBackupRestore({
+    when,
     onRestored: useCallback(() => {
       onSettingsImported();
+      // The schedule came with the backup, and the copy saved before it is in the list now.
+      void refreshBackups();
       // The restored screens use other pictures than the ones the labels counted.
       void fetchPictureBackupSummary(editorFetch).then(setPictureSummary);
-    }, [onSettingsImported]),
+    }, [onSettingsImported, refreshBackups]),
   });
   const busy = backupBusy || restore.busy;
   const { restoreFile } = restore;
@@ -361,19 +365,6 @@ export default function DataSection({ onSettingsImported }: DataSectionProps) {
     }
   }, [includeCredentials, pictureChoice, timezone, t, tCore]);
 
-  // Say what a restore replaces before the OS file picker takes over the
-  // screen. Opening the picker first put the destructive explanation after
-  // the point of no return.
-  const handleRestoreClick = useCallback(async () => {
-    const ok = await useConfirmStore.getState().confirm({
-      title: t('settings.dataPage.restoreConfirm.title'),
-      message: t('settings.dataPage.restoreConfirm.message'),
-      confirmLabel: t('settings.dataPage.restoreConfirm.confirm'),
-      variant: 'danger',
-    });
-    if (ok) backupInputRef.current?.click();
-  }, [t]);
-
   const handleBackupExport = useCallback(async () => {
     setBackupSaved(null);
     if (includeCredentials && protectCredentials) {
@@ -449,7 +440,7 @@ export default function DataSection({ onSettingsImported }: DataSectionProps) {
                 <Button
                   variant="secondary"
                   size="sm"
-                  onClick={handleRestoreClick}
+                  onClick={() => backupInputRef.current?.click()}
                   disabled={busy}
                   data-field-id="data.fullBackupRestore"
                 >
@@ -469,11 +460,15 @@ export default function DataSection({ onSettingsImported }: DataSectionProps) {
                 />
               )}
             {restore.finished && (
-              <p className="mt-3 flex items-center gap-1.5 text-xs text-hs-success" aria-live="polite" data-testid="restore-finished">
-                <Check className="h-3.5 w-3.5 shrink-0" aria-hidden />
-                {restore.awaiting > 0
-                  ? t('settings.dataPage.restore.finishedPluginsAwaiting', { count: restore.awaiting })
-                  : t('settings.dataPage.restore.finished')}
+              <p className="mt-3 flex items-start gap-1.5 text-xs text-hs-success" aria-live="polite" data-testid="restore-finished">
+                <Check className="mt-px h-3.5 w-3.5 shrink-0" aria-hidden />
+                <span>
+                  {restore.awaiting > 0
+                    ? t('settings.dataPage.restore.finishedPluginsAwaiting', { count: restore.awaiting })
+                    : t(`settings.dataPage.restore.${restore.keysLeftOut ? 'finishedShort' : 'finished'}`)}
+                  {restore.picturesKept > 0 && ` ${tCore('pictureBackup.restoreKept', { count: restore.picturesKept })}`}
+                  {restore.keysLeftOut && ` ${t('settings.dataPage.restore.keysLeftOut')}`}
+                </span>
               </p>
             )}
             </div>
@@ -843,6 +838,7 @@ export default function DataSection({ onSettingsImported }: DataSectionProps) {
           mode="enter"
           busy={busy}
           error={restore.passwordPrompt.error}
+          backupOpened={restore.passwordPrompt.backupOpened}
           onUseSaved={restore.passwordPrompt.canUseSaved ? () => void restore.submitPassword({ saved: true }) : undefined}
           onSubmit={restore.submitPassword}
           onSkip={restore.restoreWithoutKeys}

@@ -676,10 +676,14 @@
     "openLibrary": "Open Pictures & videos",
     "leftOut": "Saved, but your pictures could not be added. Try again to include them.",
     "restoreConfirm": {
-      "one": "This backup holds {count} picture ({size}). A picture already on Home Screens with the same name is replaced; nothing is removed.",
-      "other": "This backup holds {count} pictures and videos ({size}). A picture already on Home Screens with the same name is replaced; nothing is removed."
+      "one": "This backup holds {count} picture ({size}).",
+      "other": "This backup holds {count} pictures and videos ({size})."
     },
-    "restoreConfirmButton": "Restore",
+    "restoreSameName": "If a different picture here has the same name, it stays too, with a number added to its name.",
+    "restoreKept": {
+      "one": "{count} picture that was here with the same name was kept too, with a number added to its name.",
+      "other": "{count} pictures and videos that were here with the same names were kept too, with a number added to their names."
+    },
     "restoreMissing": "Some screens use pictures that were not in this backup. Open Pictures & videos to see which.",
     "phoneRestoreMissing": "Some screens use pictures that were not in this backup. See which ones on the computer in {place}.",
     "phoneRow": "Pictures in the backup",
@@ -1002,7 +1006,10 @@
     "removeTitle": "Remove “{name}”?",
     "clearTitle": "Clear “{name}”?",
     "cantUndo": "This can't be undone.",
-    "backupFirst": "Home Screens saves a backup first. If you change your mind, restore it under {place} on a computer."
+    "backupFirst": "Home Screens saves a backup first. If you change your mind, restore it under {place} on a computer.",
+    "noCopyTitle": "Restore with no way back?",
+    "noCopyBody": "A backup of how things are now could not be saved. Home Screens may be out of room. If you go on, you cannot undo this restore. Nothing has been changed yet.",
+    "noCopyButton": "Restore anyway"
   },
   "library": {
     "mainFolder": "Main folder"

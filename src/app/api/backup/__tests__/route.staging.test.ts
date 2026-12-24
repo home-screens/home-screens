@@ -248,3 +248,67 @@ describe('a zip with locked keys, staged from a computer', () => {
     expect(await staged(id)).toBe(false);
   });
 });
+
+describe('a restore with pictures, onto a hub that has newer ones', () => {
+  const read = async (folder = '') => {
+    const dir = path.join(BACKGROUNDS, folder);
+    const files = (await fs.readdir(dir, { withFileTypes: true })).filter((entry) => entry.isFile()).map((entry) => entry.name).sort();
+    return Object.fromEntries(await Promise.all(files.map(async (name) => [name, await fs.readFile(path.join(dir, name), 'utf8')])));
+  };
+  const fill = async (files: Record<string, string>) => {
+    for (const [file, contents] of Object.entries(files)) {
+      await fs.mkdir(path.dirname(path.join(BACKGROUNDS, file)), { recursive: true });
+      await fs.writeFile(path.join(BACKGROUNDS, file), contents);
+    }
+  };
+
+  /** Both ways a zip restore starts: a copy the hub kept, and one staged from elsewhere. */
+  async function backUp(how: 'kept' | 'staged'): Promise<Record<string, string>> {
+    if (how === 'kept') {
+      await runAutoBackup({ reason: 'manual' });
+      return { _auto: (await listAutoBackups())[0].name };
+    }
+    const bundle = await (await GET(new NextRequest('http://localhost/api/backup'))).json();
+    const pictures = ['beach.jpg', 'same.jpg', 'size.jpg', 'trip/a.jpg', 'trip/a.live.mov', 'trip/film.mp4'].map((file) => ({ path: file }));
+    const zip = composeBackupArchive(bundle, pictures as Parameters<typeof composeBackupArchive>[1]);
+    return { _archive: await stageRestoreArchive(Readable.toWeb(zip) as ReadableStream<Uint8Array>, 64 * 1024 * 1024) };
+  }
+
+  const OLD = { 'beach.jpg': 'old beach', 'same.jpg': 'the same', 'size.jpg': 'one', 'trip/a.jpg': 'old a', 'trip/a.live.mov': 'old clip', 'trip/film.mp4': 'old film' };
+  const NEW = { 'beach.jpg': 'a newer beach', 'size.jpg': 'two', 'trip/a.jpg': 'a newer a', 'trip/a.live.mov': 'a newer clip', 'trip/film.mp4': 'a newer film' };
+
+  beforeEach(async () => {
+    await writeConfig(config('Kitchen', { autoBackup: { enabled: true, pictures: 'all' } }));
+    await fill(OLD);
+  });
+
+  it.each(['kept', 'staged'] as const)('keeps every one of them beside the restored one (%s)', async (how) => {
+    const source = await backUp(how);
+    await fill(NEW);
+
+    const res = await POST(post(source));
+
+    expect(res.status).toBe(200);
+    expect((await res.json()).pictures).toEqual({ added: 0, replaced: 5, kept: 1, keptBeside: 4, skipped: 0, failed: 0 });
+    expect(await read()).toEqual({
+      'beach.jpg': 'old beach', 'beach-2.jpg': 'a newer beach', 'same.jpg': 'the same', 'size.jpg': 'one', 'size-2.jpg': 'two',
+    });
+    expect(await read('trip')).toEqual({
+      'a.jpg': 'old a', 'a.live.mov': 'old clip', 'a-2.jpg': 'a newer a', 'a-2.live.mov': 'a newer clip',
+      'film.mp4': 'old film', 'film-2.mp4': 'a newer film',
+    });
+  });
+
+  it('keeps the zip and drops the staged pictures when no copy could be saved, then goes on when told to', async () => {
+    const source = await backUp('staged');
+    await fill(NEW);
+    await fs.rm(autoBackupRoot(), { recursive: true, force: true });
+    await fs.writeFile(autoBackupRoot(), 'in the way');
+
+    expect((await POST(post(source))).status).toBe(409);
+    expect(await read()).toEqual({ 'beach.jpg': 'a newer beach', 'same.jpg': 'the same', 'size.jpg': 'two' });
+
+    expect((await POST(post({ ...source, _withoutCopy: true }))).status).toBe(200);
+    expect(await read()).toMatchObject({ 'beach.jpg': 'old beach', 'beach-2.jpg': 'a newer beach' });
+  });
+});

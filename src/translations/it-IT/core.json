@@ -676,10 +676,14 @@
     "openLibrary": "Apri Immagini e video",
     "leftOut": "Salvato, ma non è stato possibile aggiungere le tue immagini. Riprova per includerle.",
     "restoreConfirm": {
-      "one": "Questo backup contiene {count} immagine ({size}). Un'immagine già presente su Home Screens con lo stesso nome viene sostituita; non viene rimosso nulla.",
-      "other": "Questo backup contiene {count} immagini e video ({size}). Un'immagine già presente su Home Screens con lo stesso nome viene sostituita; non viene rimosso nulla."
+      "one": "Questo backup contiene {count} immagine ({size}).",
+      "other": "Questo backup contiene {count} immagini e video ({size})."
     },
-    "restoreConfirmButton": "Ripristina",
+    "restoreSameName": "Se qui c'è un'immagine diversa con lo stesso nome, resta anche quella, con un numero aggiunto al nome.",
+    "restoreKept": {
+      "one": "È stata conservata anche {count} immagine che era qui con lo stesso nome, con un numero aggiunto al nome.",
+      "other": "Sono stati conservati anche {count} immagini e video che erano qui con gli stessi nomi, con un numero aggiunto al nome."
+    },
     "restoreMissing": "Alcune schermate usano immagini che non erano in questo backup. Apri Immagini e video per vedere quali.",
     "phoneRestoreMissing": "Alcune schermate usano immagini che non erano in questo backup. Guarda quali dal computer, in {place}.",
     "phoneRow": "Immagini nel backup",
@@ -1002,7 +1006,10 @@
     "removeTitle": "Rimuovere «{name}»?",
     "clearTitle": "Svuotare «{name}»?",
     "cantUndo": "Non si può annullare.",
-    "backupFirst": "Prima Home Screens salva un backup. Se cambi idea, ripristinalo da un computer in {place}."
+    "backupFirst": "Prima Home Screens salva un backup. Se cambi idea, ripristinalo da un computer in {place}.",
+    "noCopyTitle": "Ripristinare senza poter tornare indietro?",
+    "noCopyBody": "Non è stato possibile salvare un backup di com'è tutto adesso. Forse su Home Screens non c'è più spazio. Se continui, questo ripristino non si potrà annullare. Per ora non è cambiato nulla.",
+    "noCopyButton": "Ripristina comunque"
   },
   "library": {
     "mainFolder": "Cartella principale"

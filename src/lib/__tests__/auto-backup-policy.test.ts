@@ -214,6 +214,12 @@ describe('file names', () => {
     expect(describeAutoBackupName('home-screens-backup-2026-11-16.json')).toBeNull();
   });
 
+  it('names a copy saved before a restore as one, and counts it with those saved before a removal', () => {
+    const name = autoBackupFileName(wall('2026-11-16 14:31'), { withKeys: true, extension: 'json', beforeRemoval: true, beforeRestore: true });
+    expect(name).toBe('home-screens-auto-backup-before-restore-with-keys-2026-11-16-1431.json');
+    expect(describeAutoBackupName(name)).toEqual({ withKeys: true, withPictures: false, beforeRemoval: true, beforeRestore: true });
+  });
+
   it('marks a copy saved before a removal in its name, apart from the others in the same minute', () => {
     const scheduled = autoBackupFileName(wall('2026-11-16 14:31'), { withKeys: false, extension: 'json' });
     const removal = autoBackupFileName(wall('2026-11-16 14:31'), { withKeys: true, extension: 'json', beforeRemoval: true }, new Set([scheduled]));

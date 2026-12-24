@@ -10,10 +10,23 @@ import { collectCustomIconIds } from './custom-icons';
 import type { InspectedArchive } from './backup-archive';
 import type { BackupContentsSummary } from './auto-backup-types';
 
+const SCREEN_SECTIONS = ['config', 'screens'];
+const FAMILY_SECTIONS = ['family', 'chores', 'choreCompletions', 'rewards', 'routines', 'timetables'];
+const LIST_SECTIONS = ['todos', 'notes', 'savedNotes', 'dayNotes', 'meals'];
+
+/** Whether parsed JSON is a backup of ours: the bundle, or the settings-only file of early versions. */
+export function looksLikeBackup(bundle: Record<string, unknown>): boolean {
+  return bundle._type === 'home-screens-backup' || (Array.isArray(bundle.screens) && !!bundle.settings);
+}
+
 export function summarizeBundle(bundle: Record<string, unknown>, inspected: Pick<InspectedArchive, 'pictures' | 'pluginImages' | 'skipped'> | null): BackupContentsSummary {
   const pictures = [...(inspected?.pictures ?? []), ...(inspected?.pluginImages ?? [])];
   const saved = (bundle.savedNotes as { index?: { notes?: unknown } } | undefined)?.index?.notes;
+  const has = (sections: string[]) => sections.some((key) => bundle[key] !== undefined);
+  const madeAt = typeof bundle._createdAt === 'string' ? new Date(bundle._createdAt) : null;
   return {
+    ...(madeAt && !Number.isNaN(madeAt.getTime()) ? { savedAt: madeAt.toISOString() } : {}),
+    holds: { screens: has(SCREEN_SECTIONS), family: has(FAMILY_SECTIONS), lists: has(LIST_SECTIONS) },
     ...(Array.isArray(saved) && saved.length > 0 ? { savedNotes: saved.length } : {}),
     hasCredentials: bundle.credentials !== undefined,
     credentialsEncrypted: bundle.credentials !== undefined && isEncryptedEnvelope(bundle.credentials),

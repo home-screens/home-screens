@@ -3,6 +3,7 @@
 import { useState, useCallback, useEffect, useRef } from 'react';
 import { getThemeChoice, setThemeChoice, type ThemeChoice } from '@/lib/theme';
 import { formatUptime } from '@/lib/time-format';
+import { formatDateInTZ } from '@/lib/timezone';
 import { editorFetch } from '@/lib/editor-fetch';
 import { HubUnreachableError, publicFetch, refusalSentence } from '@/lib/hub-request';
 import { settingsPlaceText } from '@/lib/settings-route';
@@ -23,13 +24,16 @@ import GrownUpCodeSetSheet from './GrownUpCodeSetSheet';
 import SharePhoneSheet from './SharePhoneSheet';
 import { segmentStyle } from './remote-styles';
 import { showToast } from '../remote-toast';
+import { useHouseholdTimezone } from '../household-clock';
 import { usePhoneSignIn } from '../phone-sign-in';
 import { fetchCustomIconBackupSummary, getIncludeCustomIcons, setIncludeCustomIcons } from '@/lib/custom-icon-backup';
 import { formatIconBytes } from '@/lib/custom-icons';
-import { lacksCustomIcons, summarizeBundle } from '@/lib/backup-summary';
+import { NO_COPY_CODE } from '@/lib/backup-restore-flow';
+import { lacksCustomIcons, looksLikeBackup, summarizeBundle } from '@/lib/backup-summary';
 import {
   fetchPictureBackupSummary,
   getPictureBackupChoice,
+  isLockedBackup,
   isZipBackup,
   nextPictureBackupChoice,
   setPictureBackupChoice,
@@ -100,6 +104,7 @@ export default function SettingsSheet({ open, onClose, onBackup, backupBusy, bac
   const t = useTranslate('remote');
   const tCore = useTranslate('core');
   const locale = useFormattingLocale();
+  const timezone = useHouseholdTimezone();
   // Signed in with the phone's own key, the hub refuses backups, the grown-up
   // code and restarting, so a row to the password stands in for them.
   const { inApp, byKey } = usePhoneSignIn();
@@ -128,7 +133,7 @@ export default function SettingsSheet({ open, onClose, onBackup, backupBusy, bac
   // Restore state machine: idle → confirming (the question is open) → busy → done/invalid-file/restore-failed
   /** Why staging a zip failed, in the family's words, when it was not simply a bad file. */
   const [restoreProblem, setRestoreProblem] = useState<string | null>(null);
-  const [restoreState, setRestoreState] = useState<'idle' | 'confirming' | 'busy' | 'done' | 'done-without-keys' | 'invalid-file' | 'restore-failed'>('idle');
+  const [restoreState, setRestoreState] = useState<'idle' | 'confirming' | 'confirming-without-copy' | 'busy' | 'done' | 'done-without-keys' | 'invalid-file' | 'locked-file' | 'restore-failed'>('idle');
   const restoreDataRef = useRef<string | null>(null);
   /** True when the selected bundle carried keys this sheet chose not to apply. */
   const credentialsSkippedRef = useRef(false);
@@ -136,6 +141,10 @@ export default function SettingsSheet({ open, onClose, onBackup, backupBusy, bac
   const restoreLacksIconsRef = useRef(false);
   /** Pictures and their size in the chosen zip, for the confirming line. */
   const restorePicturesRef = useRef<{ count: number; bytes: number } | null>(null);
+  /** When the chosen backup was made, for the question. */
+  const restoreSavedAtRef = useRef<string | null>(null);
+  /** The hub could not keep a copy of how things were before the restore. */
+  const [picturesKept, setPicturesKept] = useState(0);
   const restoreInputRef = useRef<HTMLInputElement>(null);
 
   const fetchStats = useCallback(async () => {
@@ -217,6 +226,7 @@ export default function SettingsSheet({ open, onClose, onBackup, backupBusy, bac
       setBackupDone(false);
       setMissingIcons(0);
       setMissingPictures(0);
+      setPicturesKept(0);
       setIncludeIcons(getIncludeCustomIcons());
       setPictureChoiceState(getPictureBackupChoice());
       if (!byKey) {
@@ -253,20 +263,28 @@ export default function SettingsSheet({ open, onClose, onBackup, backupBusy, bac
     restoreDataRef.current = null;
   };
 
-  const handleRestoreFile = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
+  const handleRestoreFile = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const input = e.target;
+    const file = input.files?.[0];
     if (!file) return;
     restorePicturesRef.current = null;
     setRestoreProblem(null);
+    if (await isLockedBackup(file)) {
+      // One of ours, but opening it takes a password question this sheet does not have.
+      input.value = '';
+      setRestoreState('locked-file');
+      return;
+    }
     if (isZipBackup(file)) {
       // The zip goes to the hub once; the hub says what is inside, and the
       // restore then posts only its id. Keys are dropped the way they are
       // for a JSON backup, by the hub this time.
-      e.target.value = '';
+      input.value = '';
       setRestoreState('busy');
       stageZipBackup(file, editorFetch).then((staged) => {
         credentialsSkippedRef.current = staged.hasCredentials;
         restoreLacksIconsRef.current = lacksCustomIcons(staged);
+        restoreSavedAtRef.current = staged.savedAt ?? null;
         restorePicturesRef.current = staged.pictures.count > 0 ? staged.pictures : null;
         armRestore({ _archive: staged.id, ...(staged.hasCredentials ? { _withoutKeys: true } : {}) });
       }).catch((err: unknown) => {
@@ -283,7 +301,7 @@ export default function SettingsSheet({ open, onClose, onBackup, backupBusy, bac
       try {
         const data = JSON.parse(reader.result as string);
         // Validate: must be a bundle or a legacy config
-        if (data._type !== 'home-screens-backup' && !(data.screens && data.settings)) {
+        if (!looksLikeBackup(data)) {
           setRestoreState('invalid-file');
           return;
         }
@@ -297,6 +315,7 @@ export default function SettingsSheet({ open, onClose, onBackup, backupBusy, bac
         // A backup made with its icons left out, from a household that
         // used some: say so before it replaces anything.
         restoreLacksIconsRef.current = lacksCustomIcons(summary);
+        restoreSavedAtRef.current = summary.savedAt ?? null;
         if (credentialsSkippedRef.current) delete data.credentials;
 
         armRestore(data);
@@ -305,25 +324,33 @@ export default function SettingsSheet({ open, onClose, onBackup, backupBusy, bac
       }
     };
     reader.readAsText(file);
-    e.target.value = '';
+    input.value = '';
   };
 
-  const handleRestoreConfirm = async () => {
+  const handleRestoreConfirm = async ({ withoutCopy = false } = {}) => {
     if (!restoreDataRef.current) return;
     setRestoreState('busy');
     try {
       const res = await editorFetch('/api/backup', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: restoreDataRef.current,
+        body: withoutCopy ? JSON.stringify({ ...JSON.parse(restoreDataRef.current), _withoutCopy: true }) : restoreDataRef.current,
         // A backup with icons is large, and a restore cut off after the hub
         // had committed it would say it failed.
         timeoutMs: null,
       });
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      const result = (await res.json().catch(() => ({}))) as { missingIcons?: number; missingPictures?: number; plugins?: { awaiting?: unknown[] } };
+      if (!res.ok) {
+        // Nothing has been replaced yet: go on without a copy to go back to?
+        if ((await res.json().catch(() => ({})))?.code === NO_COPY_CODE) {
+          setRestoreState('confirming-without-copy');
+          return;
+        }
+        throw new Error(`HTTP ${res.status}`);
+      }
+      const result = (await res.json().catch(() => ({}))) as { missingIcons?: number; missingPictures?: number; pictures?: { keptBeside?: number }; plugins?: { awaiting?: unknown[] } };
       setMissingIcons(result.missingIcons ?? 0);
       setMissingPictures(result.missingPictures ?? 0);
+      setPicturesKept(result.pictures?.keptBeside ?? 0);
       setAwaitingPlugins(result.plugins?.awaiting?.length ?? 0);
       void refreshCustomIcons();
       setRestoreState(credentialsSkippedRef.current ? 'done-without-keys' : 'done');
@@ -533,7 +560,7 @@ export default function SettingsSheet({ open, onClose, onBackup, backupBusy, bac
             className="flex items-center gap-3.5 py-3.5 w-full text-left transition-opacity active:opacity-70 disabled:opacity-40"
           >
             <div className={`w-9 h-9 rounded-[10px] flex items-center justify-center shrink-0 ${
-              restoreState === 'invalid-file' || restoreState === 'restore-failed' ? 'bg-hs-danger/[0.12] text-hs-danger' : 'bg-hs-accent-soft text-hs-accent-hover'
+              restoreState === 'invalid-file' || restoreState === 'locked-file' || restoreState === 'restore-failed' ? 'bg-hs-danger/[0.12] text-hs-danger' : 'bg-hs-accent-soft text-hs-accent-hover'
             }`}>
               <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.8} stroke="currentColor" className="w-[18px] h-[18px]">
                 <path strokeLinecap="round" strokeLinejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5m-13.5-9L12 3m0 0l4.5 4.5M12 3v13.5" />
@@ -542,18 +569,22 @@ export default function SettingsSheet({ open, onClose, onBackup, backupBusy, bac
             <div className="flex-1 min-w-0">
               <div className={`text-[15px] font-medium ${
                 restoreState === 'done' || restoreState === 'done-without-keys' ? 'text-hs-success'
-                : restoreState === 'invalid-file' || restoreState === 'restore-failed' ? 'text-hs-danger'
+                : restoreState === 'invalid-file' || restoreState === 'locked-file' || restoreState === 'restore-failed' ? 'text-hs-danger'
                 : 'text-hs-text-primary'
               }`}>
                 {restoreState === 'busy' ? t('settingsSheet.data.restore.busyLabel')
                 : restoreState === 'done' ? t('settingsSheet.data.restore.doneLabel')
                 : restoreState === 'done-without-keys' ? t('settingsSheet.data.restore.doneWithoutKeysLabel')
+                : restoreState === 'locked-file' ? t('settingsSheet.data.restore.lockedLabel')
                 : restoreState === 'invalid-file' ? tCore('refusals.backup.notABackup')
                 : restoreState === 'restore-failed' ? restoreProblem ?? t('settingsSheet.data.restore.failedLabel')
                 : t('settingsSheet.data.restore.label')}
               </div>
               {(restoreState === 'idle' || restoreState === 'confirming') && (
                 <div className="text-xs text-hs-text-faint mt-0.5">{t('settingsSheet.data.restore.idleDescription')}</div>
+              )}
+              {restoreState === 'locked-file' && (
+                <div className="text-xs text-hs-text-faint mt-0.5">{t('settingsSheet.data.restore.lockedDescription', { place: settingsPlaceText(tCore, 'data') })}</div>
               )}
               {restoreState === 'done-without-keys' && (
                 <div className="text-xs text-hs-text-faint mt-0.5">{t('settingsSheet.data.restore.doneWithoutKeysDescription')}</div>
@@ -573,6 +604,11 @@ export default function SettingsSheet({ open, onClose, onBackup, backupBusy, bac
           {missingIcons > 0 && (restoreState === 'done' || restoreState === 'done-without-keys') && (
             <p role="status" className="text-sm text-hs-warning-ink border border-hs-warning/40 bg-hs-warning/10 rounded-xl px-3.5 py-3 mt-1">
               {tCore('customIcons.backup.missing')}
+            </p>
+          )}
+          {picturesKept > 0 && (restoreState === 'done' || restoreState === 'done-without-keys') && (
+            <p role="status" className="text-xs text-hs-text-secondary pl-[50px] pb-3">
+              {tCore('pictureBackup.restoreKept', { count: picturesKept })}
             </p>
           )}
           {missingPictures > 0 && (restoreState === 'done' || restoreState === 'done-without-keys') && (
@@ -724,12 +760,27 @@ export default function SettingsSheet({ open, onClose, onBackup, backupBusy, bac
         <ConfirmSheet
           title={t('settingsSheet.data.restore.confirmTitle')}
           description={[
+            restoreSavedAtRef.current && t('settingsSheet.data.restore.saved', {
+              date: formatDateInTZ(new Date(restoreSavedAtRef.current), timezone, { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' }, locale),
+            }),
             t('settingsSheet.data.restore.confirmingDescription'),
             restoreLacksIconsRef.current && tCore('customIcons.backup.restoreNoIcons'),
             restorePicturesRef.current && tCore('pictureBackup.restoreConfirm', { count: restorePicturesRef.current.count, size: formatIconBytes(restorePicturesRef.current.bytes, locale) }),
+            restorePicturesRef.current && tCore('pictureBackup.restoreSameName'),
+            tCore('confirm.backupFirst', { place: settingsPlaceText(tCore, 'data') }),
           ].filter(Boolean).join(' ')}
           confirmLabel={t('settingsSheet.data.restore.confirmButton')}
           onConfirm={() => void handleRestoreConfirm()}
+          onCancel={cancelRestore}
+        />
+      )}
+
+      {restoreState === 'confirming-without-copy' && (
+        <ConfirmSheet
+          title={tCore('confirm.noCopyTitle')}
+          description={tCore('confirm.noCopyBody')}
+          confirmLabel={tCore('confirm.noCopyButton')}
+          onConfirm={() => void handleRestoreConfirm({ withoutCopy: true })}
           onCancel={cancelRestore}
         />
       )}

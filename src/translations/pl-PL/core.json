@@ -702,12 +702,18 @@
     "openLibrary": "Otwórz Obrazy i filmy",
     "leftOut": "Zapisano, ale nie udało się dodać twoich obrazów. Spróbuj ponownie, żeby je dołączyć.",
     "restoreConfirm": {
-      "one": "Ta kopia zapasowa zawiera {count} obraz ({size}). Obraz o tej samej nazwie, który już jest w Home Screens, zostanie zastąpiony. Nic nie zostanie usunięte.",
-      "few": "Ta kopia zapasowa zawiera {count} obrazy i filmy ({size}). Obraz o tej samej nazwie, który już jest w Home Screens, zostanie zastąpiony. Nic nie zostanie usunięte.",
-      "many": "Ta kopia zapasowa zawiera {count} obrazów i filmów ({size}). Obraz o tej samej nazwie, który już jest w Home Screens, zostanie zastąpiony. Nic nie zostanie usunięte.",
-      "other": "Ta kopia zapasowa zawiera {count} obrazu i filmu ({size}). Obraz o tej samej nazwie, który już jest w Home Screens, zostanie zastąpiony. Nic nie zostanie usunięte."
+      "one": "Ta kopia zapasowa zawiera {count} obraz ({size}).",
+      "few": "Ta kopia zapasowa zawiera {count} obrazy i filmy ({size}).",
+      "many": "Ta kopia zapasowa zawiera {count} obrazów i filmów ({size}).",
+      "other": "Ta kopia zapasowa zawiera {count} obrazu i filmu ({size})."
     },
-    "restoreConfirmButton": "Przywróć",
+    "restoreSameName": "Jeśli inny obraz tutaj ma tę samą nazwę, też zostanie, z numerem dodanym do nazwy.",
+    "restoreKept": {
+      "one": "Zachowano też {count} obraz, który miał tu tę samą nazwę. Do nazwy dodano numer.",
+      "few": "Zachowano też {count} obrazy i filmy, które miały tu te same nazwy. Do nazw dodano numer.",
+      "many": "Zachowano też {count} obrazów i filmów, które miały tu te same nazwy. Do nazw dodano numer.",
+      "other": "Zachowano też {count} obrazu lub filmu o tych samych nazwach. Do nazw dodano numer."
+    },
     "restoreMissing": "Niektóre ekrany używają obrazów, których nie było w tej kopii zapasowej. Otwórz Obrazy i filmy, żeby sprawdzić, których.",
     "phoneRestoreMissing": "Niektóre ekrany używają obrazów, których nie było w tej kopii zapasowej. Które to obrazy, sprawdzisz na komputerze w sekcji {place}.",
     "phoneRow": "Obrazy w kopii zapasowej",
@@ -1070,7 +1076,10 @@
     "removeTitle": "Usunąć „{name}”?",
     "clearTitle": "Wyczyścić „{name}”?",
     "cantUndo": "Tego nie da się cofnąć.",
-    "backupFirst": "Home Screens najpierw zapisuje kopię zapasową. Jeśli zmienisz zdanie, przywróć ją na komputerze w sekcji {place}."
+    "backupFirst": "Home Screens najpierw zapisuje kopię zapasową. Jeśli zmienisz zdanie, przywróć ją na komputerze w sekcji {place}.",
+    "noCopyTitle": "Przywrócić bez możliwości powrotu?",
+    "noCopyBody": "Nie udało się zapisać kopii tego, jak jest teraz. Być może w Home Screens brakuje miejsca. Jeśli przejdziesz dalej, tego przywrócenia nie da się cofnąć. Na razie nic się nie zmieniło.",
+    "noCopyButton": "Przywróć mimo to"
   },
   "library": {
     "mainFolder": "Folder główny"

@@ -108,10 +108,10 @@ describe('pictureEntryProblem', () => {
 });
 
 describe('planPictureWrites', () => {
-  it('adds, keeps a same-size file, replaces a different one, and needs only the bytes it writes', () => {
+  it('adds, leaves the same file alone, makes way for a different one, and needs only the bytes it writes', () => {
     const plan = planPictureWrites(
       [{ libraryPath: 'new.jpg', bytes: 10 }, { libraryPath: 'same.jpg', bytes: 20 }, { libraryPath: 'changed.jpg', bytes: 30 }],
-      new Map([['same.jpg', 20], ['changed.jpg', 31]]),
+      new Map([['same.jpg', 'same'], ['changed.jpg', 'different']]),
     );
     expect(plan.writes.map((w) => w.action)).toEqual(['add', 'keep', 'replace']);
     expect(plan.bytesNeeded).toBe(40);

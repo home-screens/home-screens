@@ -144,6 +144,7 @@ test.describe('with an editor password set', () => {
       mimeType: 'application/json',
       buffer: Buffer.from(raw),
     });
+    await page.getByRole('dialog', { name: 'Restore this backup?' }).getByRole('button', { name: 'Restore', exact: true }).click();
     await expect(page.getByRole('heading', { name: 'This backup is locked' })).toBeVisible();
 
     // A wrong password is rejected in place, leaving the prompt open.
@@ -173,14 +174,38 @@ test.describe('with an editor password set', () => {
       mimeType: 'application/json',
       buffer: Buffer.from(raw),
     });
+    await page.getByRole('dialog', { name: 'Restore this backup?' }).getByRole('button', { name: 'Restore', exact: true }).click();
     await expect(page.getByRole('heading', { name: 'This backup is locked' })).toBeVisible();
     await page.getByRole('button', { name: 'Restore without my keys' }).click();
 
     // Losing the password costs the keys, not the config.
+    await expect(page.getByTestId('restore-finished')).toContainText('Your keys and accounts were left out');
     await expect(page.getByRole('heading', { name: 'This backup is locked' })).toBeHidden();
     await expect
       .poll(async () => (await (await page.request.get('/api/config')).json()).screens[0].id)
       .toBe('s-alpha');
+  });
+
+  test('a chosen file is asked about first, and Cancel changes nothing', async ({ page }) => {
+    const before = await (await page.request.get('/api/config')).json();
+    const chooser = page.waitForEvent('filechooser');
+    await page.getByRole('button', { name: 'Restore from a file' }).click();
+    await (await chooser).setFiles({
+      name: 'old.json',
+      mimeType: 'application/json',
+      buffer: Buffer.from(JSON.stringify({
+        _type: 'home-screens-backup',
+        _createdAt: '2024-03-01T18:00:00.000Z',
+        config: baseConfig({ screens: [makeScreen('s-old', 'Old', [textModule('OLD')])] }),
+      })),
+    });
+    const question = page.getByRole('dialog', { name: 'Restore this backup?' });
+    await expect(question).toContainText('Mar 1, 2024');
+    await expect(question).toContainText('In it: Screens & settings');
+    await expect(question).toContainText('A copy of how things are now is saved first.');
+    await question.getByRole('button', { name: 'Cancel' }).click();
+    await expect(question).toBeHidden();
+    expect((await (await page.request.get('/api/config')).json()).screens).toEqual(before.screens);
   });
 
   /**
@@ -237,6 +262,7 @@ test.describe('with an editor password set', () => {
       mimeType: 'application/json',
       buffer: Buffer.from(JSON.stringify(bundle)),
     });
+    await page.getByRole('dialog', { name: 'Restore this backup?' }).getByRole('button', { name: 'Restore', exact: true }).click();
 
     await expect(page.getByText(/could not reload/i)).toBeVisible();
     await expect(page.getByText(/Could not restore that backup/i)).toHaveCount(0);

@@ -44,6 +44,8 @@ export interface AutoCopyRestore {
   copy: AutoBackupCopyInfo;
   summary: BackupContentsSummary;
   hasSavedPassword: boolean;
+  /** When it was saved, as its row says it. */
+  savedWords: string;
 }
 
 /** Day words for past and coming moments on the household's clock. */
@@ -82,7 +84,8 @@ export function useWhen(today: string | undefined) {
       full(iso: string, seconds = false): string {
         const at = new Date(iso);
         return t(`${K}.when.day`, {
-          day: formatDateInTZ(at, timezone, { weekday: 'long', month: 'short', day: 'numeric' }, locale),
+          // A file out of a drawer can be from another year, and has to say so.
+          day: formatDateInTZ(at, timezone, { weekday: 'long', month: 'short', day: 'numeric', ...(today && isoDateInTZ(at, timezone).slice(0, 4) !== today.slice(0, 4) ? { year: 'numeric' as const } : {}) }, locale),
           time: formatTimeOfDay(at, { timeFormat, locale, timezone, seconds }),
         });
       },
@@ -121,7 +124,9 @@ export function useAutoBackupSettings(backup: Backup) {
       setSaveError(true);
     }
   }, [updateSettings, saveConfig, refresh]);
-  return { settings, save, saveError };
+  /** Somebody picked what happens to pictures; otherwise `settings.pictures` is only the default. */
+  const picturesChosen = saved?.pictures !== undefined;
+  return { settings, picturesChosen, save, saveError };
 }
 
 export type AutoBackupSettingsHandle = ReturnType<typeof useAutoBackupSettings>;
@@ -701,9 +706,7 @@ function LinkAddress({ token }: { token: string }) {
 
 export function LinkCard({ status, backup, when }: { status: AutoBackupStatus; backup: Backup; when: When }) {
   const t = useTranslate('editor');
-  const tCore = useTranslate('core');
   const [token, setToken] = useState<string | null>(null);
-  const [copied, setCopied] = useState(false);
   const [working, setWorking] = useState(false);
 
   const make = async (replace: boolean) => {
@@ -808,23 +811,7 @@ export function RestorePoints({ status, when, restoreBusy, onRestore, backup }: 
         await backup.refresh();
         return;
       }
-      const lines = [
-        t(`${K}.copies.restoreConfirm.saved`, { when: when.full(copy.savedAt, needsSeconds(copy)) }),
-        t(`${K}.copies.restoreConfirm.message`),
-      ];
-      if (summary.pictures.count > 0) {
-        lines.push(t(`${K}.copies.restoreConfirm.pictures`, { count: summary.pictures.count, size: formatIconBytes(summary.pictures.bytes, locale) }));
-      }
-      if (summary.savedNotes) lines.push(t(`${K}.copies.restoreConfirm.savedNotes`, { count: summary.savedNotes }));
-      const ok = await useConfirmStore.getState().confirm({
-        title: t(`${K}.copies.restoreConfirm.title`),
-        message: lines.join('\n\n'),
-        confirmLabel: t(`${K}.copies.restoreConfirm.confirm`),
-        // Like every restore: what is there now is replaced for good.
-        variant: 'danger',
-      });
-      if (!ok) return;
-      await onRestore({ copy, summary, hasSavedPassword: status.hasBackupPassword });
+      await onRestore({ copy, summary, hasSavedPassword: status.hasBackupPassword, savedWords: when.full(copy.savedAt, needsSeconds(copy)) });
     } finally {
       setWorking(null);
     }
@@ -871,7 +858,7 @@ export function RestorePoints({ status, when, restoreBusy, onRestore, backup }: 
                     {when.title(copy.savedAt, needsSeconds(copy))}
                     {copy.withKeys && <Badge>{t(`${K}.copies.keys`)}</Badge>}
                     {copy.withPictures && <Badge>{t(`${K}.copies.pictures`)}</Badge>}
-                    {copy.beforeRemoval && <Badge>{t(`${K}.copies.beforeRemoval`)}</Badge>}
+                    {copy.beforeRemoval && <Badge>{t(`${K}.copies.${copy.beforeRestore ? 'beforeRestore' : 'beforeRemoval'}`)}</Badge>}
                   </p>
                   <p className="text-xs text-hs-text-faint">{formatIconBytes(copy.bytes, locale)}</p>
                 </div>

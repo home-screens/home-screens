@@ -41,10 +41,18 @@ describe('summarizeBundle', () => {
   it('reads a plain JSON backup the way both restore buttons need', () => {
     const summary = summarizeBundle({ _type: 'home-screens-backup', config: {} }, null);
     expect(summary).toEqual({
+      holds: { screens: true, family: false, lists: false },
       hasCredentials: false, credentialsEncrypted: false, hasCustomIcons: false, usesCustomIcons: false,
       pictures: { count: 0, bytes: 0, skipped: 0 },
     });
     expect(lacksCustomIcons(summary)).toBe(false);
+  });
+
+  it('says when it was made and which groups it holds', () => {
+    expect(summarizeBundle({ _createdAt: '2025-03-01T10:00:00.000Z', chores: {}, todos: {} }, null)).toMatchObject({
+      savedAt: '2025-03-01T10:00:00.000Z', holds: { screens: false, family: true, lists: true },
+    });
+    expect(summarizeBundle({ _createdAt: 'long ago' }, null)).not.toHaveProperty('savedAt');
   });
 
   it('notices keys, and whether they are locked', () => {

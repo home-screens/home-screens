@@ -33,8 +33,11 @@ import { stagePluginImages } from '@/lib/plugin-image-restore';
 import { SAVED_NOTES_INDEX_PATH, planSavedNotesRestore, sweepSavedNoteFiles, validateSavedNotesSection } from '@/lib/saved-notes-data';
 import { inspectRestoreArchive, keepStagedArchive, openArchiveEntry, readArchiveEntryText, stagedArchivePath, type ArchivePictureEntry, type ArchivePluginImageEntry } from '@/lib/backup-archive';
 import { autoBackupPath } from '@/lib/auto-backup-files';
+import { saveCopyBeforeRestore } from '@/lib/auto-backup-run';
 import { readAutoBackupSecrets } from '@/lib/auto-backup-secrets';
+import { forgetKeysPassword, rememberedKeysPassword } from '@/lib/backup-key-note';
 import { buildBackupBundle } from '@/lib/backup-compose';
+import { NO_COPY_CODE } from '@/lib/backup-restore-flow';
 import { MAX_RESTORE_BYTES } from '@/lib/backup-limits';
 import {
   RESTORE_FREE_SPACE_MARGIN,
@@ -44,7 +47,8 @@ import {
   type PictureWrite,
 } from '@/lib/backup-pictures';
 import { safeLibraryPath, volumeSpace, walkLibrary, writeLibraryFileTemp } from '@/lib/library-files';
-import { MAX_IMPORT_IMAGE_BYTES, MAX_VIDEO_BYTES, mediaKindOf } from '@/lib/media-formats';
+import { isSameAsZipped, keepBeside } from '@/lib/library-keep-beside';
+import { LIVE_COMPANION_RE, MAX_IMPORT_IMAGE_BYTES, MAX_VIDEO_BYTES, mediaKindOf } from '@/lib/media-formats';
 import { removeThumbnails } from '@/lib/thumbnails';
 import { bumpLibraryRevision } from '@/lib/library-revision';
 import { enqueueCommand } from '@/lib/display-commands';
@@ -92,6 +96,8 @@ interface RestoreBundle extends BackupContent {
   _archive?: unknown;
   /** Transient: drop the archive's `credentials` section (the client cannot strip it itself). */
   _withoutKeys?: unknown;
+  /** Transient: go on although no copy of how things are now could be saved. */
+  _withoutCopy?: unknown;
   /**
    * Transient: the name of an automatic backup kept on the hub, restored the
    * way a staged archive is but never removed afterwards.
@@ -143,15 +149,15 @@ const CREDENTIAL_ERRORS = {
 } as const;
 
 /**
- * The refusals about the backup's saved keys. The editor answers each by
- * posting the same backup again, with a password or without the keys, so a
- * staged zip has to outlive them.
+ * The refusals that are questions: about the backup's saved keys, or about
+ * going on with no copy to go back to. Each is answered by posting the same
+ * backup again, so a staged zip has to outlive them.
  */
-const credentialRefusals = new WeakSet<NextResponse>();
+const askAgainRefusals = new WeakSet<NextResponse>();
 
 function credentialError(code: keyof typeof CREDENTIAL_ERRORS): NextResponse {
   const response = NextResponse.json({ error: CREDENTIAL_ERRORS[code], code }, { status: 400 });
-  credentialRefusals.add(response);
+  askAgainRefusals.add(response);
   return response;
 }
 
@@ -191,7 +197,10 @@ async function resolveCredentials(
 interface PictureRestoreReport {
   added: number;
   replaced: number;
+  /** Already there, the same file. */
   kept: number;
+  /** Pictures of the hub's own whose name a restored one took, kept beside it under a new name. */
+  keptBeside: number;
   /** Zip entries that were not pictures of ours. */
   skipped: number;
   /** Written but not renamed into place; listed under Missing on the Media library page. */
@@ -216,11 +225,11 @@ function noRoomForPictures(): NextResponse {
  * breaks a rule or the volume lacks the room.
  */
 async function stagePictures(archive: string, entries: ArchivePictureEntry[], skipped: number): Promise<StagedPictures | NextResponse> {
-  const existing = new Map<string, number>();
+  const existing = new Map<string, 'same' | 'different'>();
   for (const entry of entries) {
     const abs = safeLibraryPath(entry.libraryPath);
-    if (!abs) continue;
-    try { existing.set(entry.libraryPath, (await fs.stat(abs)).size); } catch { /* not there: an add */ }
+    if (!abs || !(await fs.stat(abs).catch(() => null))) continue;
+    existing.set(entry.libraryPath, await isSameAsZipped(abs, entry) ? 'same' : 'different');
   }
   const plan = planPictureWrites(entries, existing);
   const { freeBytes } = await volumeSpace();
@@ -252,6 +261,7 @@ async function stagePictures(archive: string, entries: ArchivePictureEntry[], sk
     added: plan.writes.filter((w) => w.action === 'add').length,
     replaced: plan.writes.filter((w) => w.action === 'replace').length,
     kept: plan.writes.filter((w) => w.action === 'keep').length,
+    keptBeside: 0,
     skipped,
     failed: 0,
   };
@@ -262,15 +272,34 @@ async function discardPictures(temps: Map<string, string>): Promise<void> {
   await Promise.all([...temps.values()].map((tmp) => fs.rm(tmp, { force: true }).catch(() => {})));
 }
 
-/** After the commit: the temporary files take their names, and the walls hear about it. */
+/**
+ * After the commit: the temporary files take their names, and the walls hear
+ * about it. Whatever holds a name by now, one uploaded a moment ago included,
+ * is kept beside the restored file first. Pictures go before Live Photo clips,
+ * so a clip is numbered with the picture it moves.
+ */
 async function placePictures(staged: StagedPictures): Promise<void> {
   let replaced = 0;
-  for (const write of staged.writes) {
+  const inBackup = new Set(staged.writes.map((write) => write.libraryPath));
+  const keptClips = new Set<string>();
+  const isClip = (write: PictureWrite) => LIVE_COMPANION_RE.test(write.libraryPath);
+  for (const write of [...staged.writes.filter((w) => !isClip(w)), ...staged.writes.filter(isClip)]) {
     const tmp = staged.temps.get(write.libraryPath);
     if (!tmp) continue;
     try {
-      await fs.rename(tmp, safeLibraryPath(write.libraryPath)!);
-      if (write.action === 'replace') {
+      const beside = keptClips.has(write.libraryPath) ? null : await keepBeside(write.libraryPath, inBackup);
+      try {
+        await fs.rename(tmp, safeLibraryPath(write.libraryPath)!);
+      } catch (err) {
+        await beside?.undo();
+        throw err;
+      }
+      if (beside) {
+        staged.report.keptBeside += 1;
+        if (beside.clip) keptClips.add(beside.clip);
+        await beside.settle();
+      }
+      if (beside || write.action === 'replace') {
         replaced += 1;
         await removeThumbnails(write.libraryPath);
       }
@@ -335,13 +364,16 @@ export const POST = withAuth(async (request: NextRequest) => {
     maxBytes: MAX_RESTORE_BYTES,
   });
   if (posted instanceof NextResponse) return posted;
+  const withoutCopy = posted._withoutCopy === true;
+  delete posted._withoutCopy;
 
   // A zip, staged from a computer or kept on the hub: the bundle comes out of
   // the archive, the pictures with it. A staged zip is removed once the
-  // restore is over, whatever the outcome, except a refusal about its saved
-  // keys: the editor then posts it again, with a password or without the
-  // keys, and the sweep takes it if nobody does. A kept copy is never removed.
-  let hubFile: { file: string; removeAfter: boolean } | null = null;
+  // restore is over, whatever the outcome, except a refusal that is really a
+  // question (its saved keys, or no copy to go back to): it is then posted
+  // again with the answer, and the sweep takes it if nobody does. A kept copy
+  // is never removed.
+  let hubFile: { file: string; removeAfter: boolean; keptName?: string } | null = null;
   if (posted._archive !== undefined) {
     const staged = stagedArchivePath(posted._archive);
     if (!staged) return NextResponse.json({ error: 'That backup is no longer on the hub. Pick the file again.' }, { status: 400 });
@@ -349,20 +381,22 @@ export const POST = withAuth(async (request: NextRequest) => {
   } else if (posted._auto !== undefined) {
     const kept = autoBackupPath(posted._auto);
     if (!kept) return NextResponse.json({ error: 'That backup is no longer on the hub.' }, { status: 400 });
-    hubFile = { file: kept, removeAfter: false };
+    hubFile = { file: kept, removeAfter: false, keptName: posted._auto as string };
   }
 
   let answer: NextResponse | undefined;
   try {
-    let source: RestoreSource = { bundle: posted, archive: null };
+    let source: RestoreSource = { bundle: posted, archive: null, withoutCopy };
     if (hubFile) {
       const read = await readRestoreSource(hubFile.file, hubFile.removeAfter
         ? 'That backup is no longer on the hub. Pick the file again.'
         : 'That backup is no longer on the hub.');
       if (read instanceof NextResponse) return read;
-      source = read;
+      source = { ...read, keptName: hubFile.keptName, withoutCopy };
       const body = source.bundle;
       if (posted._passphrase !== undefined) body._passphrase = posted._passphrase;
+      // Opened moments ago with what opens its keys as well: not asked again.
+      else if (posted._archive !== undefined) body._passphrase = rememberedKeysPassword(posted._archive);
       // The password saved for automatic backups unlocks their keys without
       // ever leaving the hub.
       if (posted._auto !== undefined && posted._useSavedPassword === true) {
@@ -375,8 +409,11 @@ export const POST = withAuth(async (request: NextRequest) => {
     return answer;
   } finally {
     if (hubFile?.removeAfter) {
-      if (answer && credentialRefusals.has(answer)) await keepStagedArchive(hubFile.file);
-      else await fs.rm(hubFile.file, { force: true }).catch(() => {});
+      if (answer && askAgainRefusals.has(answer)) await keepStagedArchive(hubFile.file);
+      else {
+        forgetKeysPassword(posted._archive);
+        await fs.rm(hubFile.file, { force: true }).catch(() => {});
+      }
     }
   }
 }, 'Failed to restore backup');
@@ -389,6 +426,10 @@ export const POST = withAuth(async (request: NextRequest) => {
 interface RestoreSource {
   bundle: RestoreBundle;
   archive: { file: string; pictures: ArchivePictureEntry[]; pluginImages: ArchivePluginImageEntry[]; skipped: number } | null;
+  /** The name of the kept copy being restored, when it is one. */
+  keptName?: string;
+  /** The family was told that no copy of how things are could be saved, and said to go on. */
+  withoutCopy?: boolean;
 }
 
 /**
@@ -577,6 +618,22 @@ async function settleRestore(body: RestoreBundle, staged: StagedRestore, committ
   };
 }
 
+/**
+ * Whether a copy of how things are now was saved, or null when it could not
+ * be and the family has not yet said to go on without one.
+ */
+async function copyOfNow({ keptName, withoutCopy }: RestoreSource): Promise<boolean | null> {
+  if (withoutCopy) return false;
+  return await saveCopyBeforeRestore({ restoring: keptName }) || null;
+}
+
+/** Nothing has been replaced yet. The same backup posted again with `_withoutCopy` goes ahead. */
+function noCopyToGoBackTo(): NextResponse {
+  const response = NextResponse.json(refusalBody(new RefusalError(409, NO_COPY_CODE, 'The backup of how things are now could not be saved, so there would be no way back from this restore. Nothing has been changed.')), { status: 409 });
+  askAgainRefusals.add(response);
+  return response;
+}
+
 async function restore(request: NextRequest, source: RestoreSource): Promise<NextResponse> {
   const body = source.bundle;
   // New bundle format
@@ -629,6 +686,14 @@ async function restore(request: NextRequest, source: RestoreSource): Promise<Nex
     const staged = await stageRestore(source, pluginStorage);
     if (staged instanceof NextResponse) return staged;
 
+    // Everything that can refuse this backup has had its say, and its
+    // pictures are already on disk: from here on the hub's own data goes.
+    const copySaved = await copyOfNow(source);
+    if (copySaved === null) {
+      await staged.discard();
+      return noCopyToGoBackTo();
+    }
+
     const clientIp = getClientIP(request);
     let committed: CommittedRestore;
     try {
@@ -662,19 +727,21 @@ async function restore(request: NextRequest, source: RestoreSource): Promise<Nex
       if (savedNotes) await sweepSavedNoteFiles().catch(() => {});
       throw err;
     }
-    return NextResponse.json(await settleRestore(body, staged, committed));
+    return NextResponse.json({ ...await settleRestore(body, staged, committed), copySaved });
   }
 
   // Legacy format: raw ScreenConfiguration object
   if (body.screens && Array.isArray(body.screens) && body.settings) {
     const err = validateConfigForWrite(body) ?? newerSchemaProblem(body);
     if (err) return NextResponse.json({ error: err }, { status: 400 });
+    const copySaved = await copyOfNow(source);
+    if (copySaved === null) return noCopyToGoBackTo();
     await withDataTransaction(async () => {
       const planned = await planFamilyRestore({ config: body as unknown as ScreenConfiguration });
       await commitDataTransaction({ kind: 'backup-restore', changes: planned.changes, evidence: planned.evidence, rollbackOnError: true });
     });
     const pluginReport = await settlePlugins([], []);
-    return NextResponse.json({ restored: { config: true }, missingPictures: await countMissingPictures(), plugins: pluginReportBody(pluginReport) });
+    return NextResponse.json({ restored: { config: true }, missingPictures: await countMissingPictures(), plugins: pluginReportBody(pluginReport), copySaved });
   }
 
   return notABackup();

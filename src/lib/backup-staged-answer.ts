@@ -13,6 +13,7 @@ import { summarizeBundle } from './backup-summary';
 import { RefusalError, refusalBody } from './refusal';
 import { readAutoBackupSecrets } from './auto-backup-secrets';
 import type { OpenSecret } from './backup-seal';
+import { keysPasswordFor, rememberKeysPassword } from './backup-key-note';
 
 export function refusal(status: number, code: string, message: string): NextResponse {
   return NextResponse.json(refusalBody(new RefusalError(status, code, message)), { status });
@@ -22,8 +23,13 @@ export const notABackup = () => refusal(400, 'backup.notABackup', 'That file is 
 export const noRoomOnHub = () => refusal(413, 'backup.noRoom', 'Not enough space on the hub for this backup.');
 export const wrongBackupSecret = () => refusal(400, 'backup.wrongSecret', 'That password or recovery code does not open this backup.');
 
-/** `{ id, ...what it holds }` for a staged zip, or the refusal for a file that is not a backup (which is removed). */
-export async function answerStagedArchive(id: string): Promise<NextResponse> {
+/**
+ * `{ id, ...what it holds }` for a staged zip, or the refusal for a file that
+ * is not a backup (which is removed). `openedWith` is what just opened a
+ * locked one: when it opens the keys inside too, the hub remembers that for
+ * the restore and answers `keysUnlocked`, so nobody is asked a second time.
+ */
+export async function answerStagedArchive(id: string, openedWith?: OpenSecret): Promise<NextResponse> {
   const file = stagedArchivePath(id)!;
   const inspected = await inspectRestoreArchive(file, MAX_RESTORE_BYTES);
   let bundle: Record<string, unknown> | null = null;
@@ -39,7 +45,11 @@ export async function answerStagedArchive(id: string): Promise<NextResponse> {
     await fs.rm(file, { force: true }).catch(() => {});
     return notABackup();
   }
-  return NextResponse.json({ id, ...summarizeBundle(bundle, inspected) });
+  const summary = summarizeBundle(bundle, inspected);
+  if (!openedWith || !summary.credentialsEncrypted) return NextResponse.json({ id, ...summary });
+  const password = await keysPasswordFor(bundle.credentials, inspected.comment, openedWith);
+  if (password) rememberKeysPassword(id, password);
+  return NextResponse.json({ id, ...summary, keysUnlocked: password !== null });
 }
 
 /** How a request says what to open a locked backup with. */

@@ -1050,6 +1050,8 @@
         "setDescription": "Dieses Passwort sperrt die Schlüssel und Konten in deiner Backup-Datei. Du brauchst es, um sie wieder einzuspielen.",
         "enterTitle": "Dieses Backup ist gesperrt",
         "enterDescription": "Gib das Passwort ein, das du beim Erstellen dieses Backups gewählt hast.",
+        "keysTitle": "Die Schlüssel sind extra gesperrt",
+        "keysDescription": "Das Backup ist offen. Die Schlüssel und Konten darin sind extra gesperrt, mit dem Backup-Passwort, das galt, als es gemacht wurde. Der Wiederherstellungscode öffnet sie nicht.",
         "passwordLabel": "Passwort",
         "confirmLabel": "Passwort bestätigen",
         "tooShort": "Verwende mindestens {count} Zeichen.",
@@ -1069,19 +1071,18 @@
         "signInAgain": "Dieses Backup enthielt dein Editor-Passwort. Melde dich erneut mit dem Passwort aus diesem Backup an.",
         "ipRulesNotRestored": "Deine Netzwerkadress-Regeln bleiben ausgeschaltet, weil dieses Gerät nicht auf der wiederhergestellten Liste steht. Du kannst sie unter {place} wieder einschalten.",
         "loginNotRestored": "Das Editor-Passwort aus diesem Backup war nicht verwendbar, das Passwort auf diesem Gerät bleibt unverändert.",
-        "plaintextTitle": "Dieses Backup enthält deine Schlüssel",
         "plaintextMessage": "Es enthält deine API-Schlüssel, verbundenen Konten und dein Editor-Passwort. Beim Wiederherstellen werden die auf diesem Gerät ersetzt.",
-        "plaintextConfirm": "Wiederherstellen",
         "wrongPassword": "Dieses Passwort hat nicht funktioniert. Versuch es erneut oder stelle ohne deine Schlüssel wieder her.",
         "damagedKeys": "Die Schlüssel in dieser Datei sind beschädigt und nicht lesbar. Alles andere kannst du trotzdem wiederherstellen.",
         "reloadFailed": "Dein Backup wurde wiederhergestellt, aber der Editor konnte nicht neu laden. Lade die Seite neu, um es zu sehen.",
         "finished": "Wiederherstellung abgeschlossen. Alles aus dieser Sicherung ist wieder da.",
+        "finishedShort": "Wiederherstellung abgeschlossen.",
+        "keysLeftOut": "Deine Schlüssel und Konten wurden weggelassen, die hier sind also unverändert. Trag fehlende in den Einstellungen wieder ein.",
         "finishedPluginsAwaiting": {
           "one": "Wiederherstellung abgeschlossen. {count} Plugin muss noch neu installiert werden.",
           "other": "Wiederherstellung abgeschlossen. {count} Plugins müssen noch neu installiert werden."
         },
         "savedPasswordWrong": "Das gespeicherte Backup-Passwort öffnet dieses Backup nicht. Gib das Passwort ein, mit dem es erstellt wurde.",
-        "restoreAnyway": "Trotzdem wiederherstellen",
         "pluginsAwaiting": {
           "one": "{count} Plugin muss neu installiert werden: {names}. Öffne im Editor Plugins, um es zurückzuholen.",
           "other": "{count} Plugins müssen neu installiert werden: {names}. Öffne im Editor Plugins, um sie zurückzuholen."
@@ -1092,11 +1093,6 @@
         }
       },
       "description": "Speichere eine Kopie von allem und hol sie bei Bedarf zurück.",
-      "restoreConfirm": {
-        "title": "Aus einer Datei wiederherstellen?",
-        "message": "Das ersetzt alle deine Einstellungen, Bildschirme, Aufgaben und Essenspläne durch den Inhalt der Datei. Alles, was du seit dieser Datei geändert hast, ist weg. Das lässt sich nicht rückgängig machen, sichere also vorher ein Backup, falls du die heutige Einrichtung zurückhaben möchtest.",
-        "confirm": "Datei auswählen…"
-      },
       "autoBackup": {
         "heading": "Automatische Backups",
         "stateOn": "An",
@@ -1117,7 +1113,7 @@
           "one": "Backup",
           "other": "Backups"
         },
-        "keepHelp": "Ältere Backups werden gelöscht, um Platz zu schaffen. Backups, die direkt vor dem Entfernen von etwas gespeichert werden, zählen extra und bleiben mindestens eine Woche erhalten, höchstens 30 davon.",
+        "keepHelp": "Ältere Backups werden gelöscht, um Platz zu schaffen. Backups, die direkt vor dem Entfernen von etwas oder vor einer Wiederherstellung gespeichert werden, zählen extra und bleiben mindestens eine Woche erhalten, höchstens 30 davon.",
         "picturesHelp": "Bilder machen jedes Backup viel größer. Für die meisten Haushalte reicht einmal pro Woche völlig.",
         "keys": {
           "label": "Meine Schlüssel und verbundenen Konten mitsichern",
@@ -1263,6 +1259,7 @@
           "keys": "Schlüssel",
           "pictures": "Bilder",
           "beforeRemoval": "Vor dem Entfernen",
+          "beforeRestore": "Vor einer Wiederherstellung",
           "download": "Herunterladen",
           "restore": "Wiederherstellen",
           "remove": "Löschen",
@@ -1272,7 +1269,10 @@
           "restoreConfirm": {
             "title": "Dieses Backup wiederherstellen?",
             "saved": "Gespeichert am {when}.",
+            "holds": "Darin: {contents}",
             "message": "Das ersetzt alle deine Einstellungen, Bildschirme, Aufgaben und Essenspläne durch den Inhalt des Backups. Alles, was du seitdem geändert hast, ist weg.",
+            "copyFirst": "Vorher wird eine Kopie vom jetzigen Stand gespeichert. Sie ist in der Liste mit „Vor einer Wiederherstellung“ markiert, damit du dorthin zurückkannst.",
+            "copyFirstKeys": "Deine Schlüssel und Konten sind in dieser Kopie nur dabei, wenn deine automatischen Backups sie enthalten.",
             "pictures": {
               "one": "Außerdem kommt {count} Bild zurück ({size}).",
               "other": "Außerdem kommen {count} Bilder und Videos zurück ({size})."
@@ -1296,12 +1296,16 @@
           "keys": "Gesichert, ohne deine Schlüssel",
           "plugins": "Gesichert, ohne einige Plugins"
         },
+        "picturesLeftOut": "Die Bilder auf deinen Bildschirmen ({size}) sind in diesen Backups nicht dabei.",
+        "picturesComing": "Deine Bilder sind ab dem nächsten Backup dabei.",
+        "includePictures": "Meine Bilder mitsichern",
         "behind": {
           "one": "Seit {count} Tag kein Backup",
           "other": "Seit {count} Tagen kein Backup"
         },
         "behindMissed": "Dieser Hub war aus oder beschäftigt, als sie fällig waren.",
         "waiting": "Das erste Backup ist unterwegs",
+        "waitingNext": "Das nächste Backup ist unterwegs",
         "waitingHelp": "Es wird gespeichert, sobald der Zeitplan das nächste Mal dran ist.",
         "never": "Noch ist nichts gesichert",
         "neverHelp": "Home Screens kann jede Nacht eine Kopie deiner Bildschirme, der Familie, der Aufgaben und der Bilder speichern und die neuesten behalten. Die Einzelheiten kannst du später ändern.",
@@ -1315,6 +1319,7 @@
           "failed": "{day}: ein Backup wurde versucht und hat nicht geklappt",
           "missed": "{day}: kein Backup, dieser Hub war aus oder beschäftigt",
           "none": "{day}: kein Backup fällig",
+          "unknown": "{day}: über diesen Tag ist nichts bekannt",
           "oneWithout": {
             "failed": "{day}: hat nicht geklappt",
             "missed": "{day} ausgelassen: dieser Hub war aus oder beschäftigt"

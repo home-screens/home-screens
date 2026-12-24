@@ -1050,6 +1050,8 @@
         "setDescription": "Questa password protegge le chiavi e gli account dentro il tuo file di backup. Ti servirà per ripristinarli.",
         "enterTitle": "Questo backup è protetto",
         "enterDescription": "Inserisci la password che hai scelto quando hai creato questo backup.",
+        "keysTitle": "Le chiavi hanno un blocco a parte",
+        "keysDescription": "Il backup è aperto. Le chiavi e gli account al suo interno sono protetti a parte, con la password del backup in uso quando è stato fatto. Il codice di recupero non li apre.",
         "passwordLabel": "Password",
         "confirmLabel": "Conferma la password",
         "tooShort": "Usa almeno {count} caratteri.",
@@ -1069,19 +1071,18 @@
         "signInAgain": "Questo backup includeva la password dell'editor. Accedi di nuovo usando la password di quel backup.",
         "ipRulesNotRestored": "Le tue regole sugli indirizzi di rete sono rimaste disattivate, perché questo dispositivo non è nell'elenco ripristinato. Puoi riattivarle in {place}.",
         "loginNotRestored": "Non è stato possibile usare la password dell'editor di questo backup, quindi la password su questo dispositivo non è cambiata.",
-        "plaintextTitle": "Questo backup contiene le tue chiavi",
         "plaintextMessage": "Contiene le tue chiavi API, gli account collegati e la password dell'editor. Il ripristino sostituirà quelli presenti su questo dispositivo.",
-        "plaintextConfirm": "Ripristina",
         "wrongPassword": "Questa password non ha funzionato. Riprova, oppure ripristina senza le tue chiavi.",
         "damagedKeys": "Le chiavi in questo file sono danneggiate e non si possono leggere. Puoi comunque ripristinare tutto il resto.",
         "reloadFailed": "Il backup è stato ripristinato, ma l'editor non è riuscito a ricaricarsi. Aggiorna la pagina per vederlo.",
         "finished": "Ripristino completato. Tutto quello che c'era in quel backup è tornato.",
+        "finishedShort": "Ripristino completato.",
+        "keysLeftOut": "Le tue chiavi e i tuoi account sono stati lasciati fuori, quindi quelli presenti qui sono rimasti come erano. Aggiungi di nuovo nelle Impostazioni quelli che mancano.",
         "finishedPluginsAwaiting": {
           "one": "Ripristino completato. {count} plugin va ancora installato di nuovo.",
           "other": "Ripristino completato. {count} plugin vanno ancora installati di nuovo."
         },
         "savedPasswordWrong": "La password del backup salvata non apre questo backup. Scrivi la password con cui è stato creato.",
-        "restoreAnyway": "Ripristina comunque",
         "pluginsAwaiting": {
           "one": "{count} plugin va installato di nuovo: {names}. Apri Plugin nell'editor per rimetterlo.",
           "other": "{count} plugin vanno installati di nuovo: {names}. Apri Plugin nell'editor per rimetterli."
@@ -1092,11 +1093,6 @@
         }
       },
       "description": "Salva una copia di tutto e ripristinala quando serve.",
-      "restoreConfirm": {
-        "title": "Ripristinare da un file?",
-        "message": "Tutte le tue impostazioni, schermate, faccende e piani pasti vengono sostituiti con il contenuto del file. Tutto quello che hai cambiato da quando è stato creato quel file va perso. Non si può annullare, quindi prima salva un backup se un giorno potresti voler riavere la configurazione di oggi.",
-        "confirm": "Scegli un file…"
-      },
       "autoBackup": {
         "heading": "Backup automatici",
         "stateOn": "Attivi",
@@ -1117,7 +1113,7 @@
           "one": "backup",
           "other": "backup"
         },
-        "keepHelp": "I backup più vecchi vengono rimossi per fare spazio. I backup salvati subito prima di una rimozione si contano a parte e vengono conservati per almeno una settimana, fino a un massimo di 30.",
+        "keepHelp": "I backup più vecchi vengono rimossi per fare spazio. I backup salvati subito prima di una rimozione o di un ripristino si contano a parte e vengono conservati per almeno una settimana, fino a un massimo di 30.",
         "picturesHelp": "Le immagini rendono ogni backup molto più grande. Per la maggior parte delle case una volta alla settimana basta e avanza.",
         "keys": {
           "label": "Includi le mie chiavi e gli account collegati",
@@ -1263,6 +1259,7 @@
           "keys": "Chiavi",
           "pictures": "Immagini",
           "beforeRemoval": "Prima di una rimozione",
+          "beforeRestore": "Prima di un ripristino",
           "download": "Scarica",
           "restore": "Ripristina",
           "remove": "Elimina",
@@ -1272,7 +1269,10 @@
           "restoreConfirm": {
             "title": "Ripristinare questo backup?",
             "saved": "Salvato {when}.",
+            "holds": "Contiene: {contents}",
             "message": "Tutte le tue impostazioni, schermate, faccende e piani pasti vengono sostituiti con il contenuto del backup. Tutto quello che hai cambiato da allora va perso.",
+            "copyFirst": "Prima viene salvata una copia di com'è tutto adesso. Nell'elenco è segnata come «Prima di un ripristino», così puoi tornare indietro.",
+            "copyFirstKeys": "Le tue chiavi e i tuoi account sono in quella copia solo se i tuoi backup automatici li includono.",
             "pictures": {
               "one": "Ripristina {count} immagine ({size}).",
               "other": "Ripristina {count} immagini e video ({size})."
@@ -1296,12 +1296,16 @@
           "keys": "Hai un backup, ma senza le tue chiavi",
           "plugins": "Hai un backup, ma senza alcuni plugin"
         },
+        "picturesLeftOut": "Le immagini usate dalle tue schermate ({size}) non sono in questi backup.",
+        "picturesComing": "Le tue immagini saranno nel prossimo backup.",
+        "includePictures": "Includi le mie immagini",
         "behind": {
           "one": "Nessun backup da {count} giorno",
           "other": "Nessun backup da {count} giorni"
         },
         "behindMissed": "Quando era il momento di farli, questo hub era spento o occupato.",
         "waiting": "Il primo backup sta per arrivare",
+        "waitingNext": "Il prossimo backup sta per arrivare",
         "waitingHelp": "Viene salvato al prossimo orario in programma.",
         "never": "Non c'è ancora nessun backup",
         "neverHelp": "Home Screens può salvare ogni notte una copia di schermate, famiglia, faccende e immagini, e conservare le più recenti. Puoi cambiare i dettagli più avanti.",
@@ -1315,6 +1319,7 @@
           "failed": "{day}: backup tentato ma non riuscito",
           "missed": "{day}: nessun backup, questo hub era spento o occupato",
           "none": "{day}: nessun backup previsto",
+          "unknown": "{day}: di questo giorno non si sa nulla",
           "oneWithout": {
             "failed": "{day}: backup non riuscito",
             "missed": "{day}: backup saltato, questo hub era spento o occupato"

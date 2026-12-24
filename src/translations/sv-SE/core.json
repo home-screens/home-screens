@@ -676,10 +676,14 @@
     "openLibrary": "Öppna Bilder och videor",
     "leftOut": "Sparat, men dina bilder gick inte att lägga till. Försök igen för att få med dem.",
     "restoreConfirm": {
-      "one": "Den här säkerhetskopian innehåller {count} bild ({size}). En bild med samma namn som redan finns i Home Screens ersätts. Inget tas bort.",
-      "other": "Den här säkerhetskopian innehåller {count} bilder och videor ({size}). En bild med samma namn som redan finns i Home Screens ersätts. Inget tas bort."
+      "one": "Den här säkerhetskopian innehåller {count} bild ({size}).",
+      "other": "Den här säkerhetskopian innehåller {count} bilder och videor ({size})."
     },
-    "restoreConfirmButton": "Återställ",
+    "restoreSameName": "Om en annan bild här har samma namn får den också vara kvar, med en siffra tillagd i namnet.",
+    "restoreKept": {
+      "one": "{count} bild som fanns här med samma namn är också kvar, med en siffra tillagd i namnet.",
+      "other": "{count} bilder och videor som fanns här med samma namn är också kvar, med en siffra tillagd i namnet."
+    },
     "restoreMissing": "Några skärmar använder bilder som inte fanns med i den här säkerhetskopian. Öppna Bilder och videor för att se vilka.",
     "phoneRestoreMissing": "Några skärmar använder bilder som inte fanns med i den här säkerhetskopian. Se vilka på datorn i {place}.",
     "phoneRow": "Bilder i säkerhetskopian",
@@ -1002,7 +1006,10 @@
     "removeTitle": "Ta bort ”{name}”?",
     "clearTitle": "Rensa ”{name}”?",
     "cantUndo": "Det går inte att ångra.",
-    "backupFirst": "Home Screens sparar en säkerhetskopia först. Om du ångrar dig kan du återställa den under {place} på en dator."
+    "backupFirst": "Home Screens sparar en säkerhetskopia först. Om du ångrar dig kan du återställa den under {place} på en dator.",
+    "noCopyTitle": "Återställ utan någon väg tillbaka?",
+    "noCopyBody": "Det gick inte att spara en säkerhetskopia av hur allt är nu. Kanske är det slut på utrymme i Home Screens. Om du fortsätter går återställningen inte att ångra. Inget har ändrats än.",
+    "noCopyButton": "Återställ ändå"
   },
   "library": {
     "mainFolder": "Huvudmappen"

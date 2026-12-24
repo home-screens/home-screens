@@ -24,6 +24,8 @@ export interface AwaySource {
   /** When the backup was made, in milliseconds. */
   madeAt: number;
   open(): Readable;
+  /** The file on the hub it is read from, when it is one. */
+  file?: string;
 }
 
 export type AwayErrorCode =

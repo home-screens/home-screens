@@ -1,10 +1,10 @@
 /**
  * The rules of the editor's restore conversation, with no React in them:
- * which questions a backup needs before it is posted, what the post carries,
+ * what is asked about a backup before it is posted, what the post carries,
  * what a credential refusal means at each step, and what the family is told
  * once the hub has answered. A backup can come from three places (a JSON file
  * read in the browser, a zip staged on the hub, a copy the hub kept), and all
- * three ask these same functions, so a question added for one cannot miss
+ * three ask these same functions, so a line added for one cannot miss
  * another.
  */
 import { lacksCustomIcons } from './backup-summary';
@@ -16,34 +16,66 @@ export type RestoreSource =
   /** A JSON file, read in the browser and posted whole. */
   | { kind: 'json'; bundle: Record<string, unknown> }
   /** A zip put on the hub by `POST /api/backup/upload`; the post carries only its id. */
-  | { kind: 'archive'; id: string }
+  | {
+      kind: 'archive';
+      id: string;
+      /** It had a lock around the whole file, open now, and the keys inside are still locked: a password question has to say why it comes. */
+      keysStillLocked?: boolean;
+    }
   /** An automatic backup kept on the hub, named by its file. */
   | { kind: 'auto'; name: string; hasSavedPassword: boolean };
 
-/**
- * A question asked before a restore is posted.
- * - `pictures`: the zip holds pictures that will be put back.
- * - `noIcons`: the backup was made without the family's own icons but uses some.
- * - `plainKeys`: the backup holds saved keys anyone could read.
- * - `needsPassword`: the saved keys are locked; the password window opens.
- */
-export type RestorePrompt = 'pictures' | 'noIcons' | 'plainKeys' | 'needsPassword';
+/** A kind of thing a backup holds, as the question lists it. */
+export type RestoreContent = 'screens' | 'family' | 'lists' | 'keys';
+
+/** One line of the question a restore asks, before its words are looked up. */
+export type RestoreQuestionLine =
+  /** When the backup was made. */
+  | { kind: 'saved'; at: string }
+  | { kind: 'holds'; contents: RestoreContent[] }
+  /** What is there now goes. */
+  | { kind: 'replaces' }
+  /** Pictures that will be put back. */
+  | { kind: 'pictures'; count: number; bytes: number }
+  | { kind: 'savedNotes'; count: number }
+  /** The backup was made without the family's own icons but uses some. */
+  | { kind: 'noIcons' }
+  /** Its saved keys go in with no further question, over the ones there now. */
+  | { kind: 'keys' }
+  /** A copy of how things are now is saved first. `keysAtStake`: this restore can replace the keys, which that copy may not hold. */
+  | { kind: 'copyFirst'; keysAtStake: boolean };
+
+/** The saved keys have to be unlocked with a password before the restore. */
+export function needsKeysPassword(summary: BackupContentsSummary & { keysUnlocked?: boolean }): boolean {
+  return summary.hasCredentials && summary.credentialsEncrypted && !summary.keysUnlocked;
+}
 
 /**
- * The questions a backup needs, in the order they are asked. A kept copy was
- * already confirmed where it was picked, with its date and its pictures, so
- * it is asked neither about pictures nor about keys it can read; it still
- * needs the icons question and the password.
+ * The one question every restore asks, wherever the backup came from: when it
+ * was made, what is in it and what it replaces. Everything there is to say
+ * goes in it, so a backup is never asked about twice and never restored
+ * unasked. `savedAt` is the hub's own date for a copy it kept.
  */
-export function restorePrompts(summary: BackupContentsSummary, kind: RestoreSource['kind']): RestorePrompt[] {
-  const prompts: RestorePrompt[] = [];
-  if (kind !== 'auto' && summary.pictures.count > 0) prompts.push('pictures');
-  if (lacksCustomIcons(summary)) prompts.push('noIcons');
-  if (summary.hasCredentials) {
-    if (summary.credentialsEncrypted) prompts.push('needsPassword');
-    else if (kind !== 'auto') prompts.push('plainKeys');
-  }
-  return prompts;
+export function restoreQuestion(
+  summary: BackupContentsSummary & { keysUnlocked?: boolean },
+  savedAt: string | undefined = summary.savedAt,
+): RestoreQuestionLine[] {
+  const { holds, pictures } = summary;
+  const contents: RestoreContent[] = [];
+  if (holds.screens) contents.push('screens');
+  if (holds.family) contents.push('family');
+  if (holds.lists) contents.push('lists');
+  if (summary.hasCredentials) contents.push('keys');
+  const lines: RestoreQuestionLine[] = [];
+  if (savedAt) lines.push({ kind: 'saved', at: savedAt });
+  if (contents.length > 0) lines.push({ kind: 'holds', contents });
+  lines.push({ kind: 'replaces' });
+  if (pictures.count > 0) lines.push({ kind: 'pictures', count: pictures.count, bytes: pictures.bytes });
+  if (summary.savedNotes) lines.push({ kind: 'savedNotes', count: summary.savedNotes });
+  if (lacksCustomIcons(summary)) lines.push({ kind: 'noIcons' });
+  if (summary.hasCredentials && !needsKeysPassword(summary)) lines.push({ kind: 'keys' });
+  lines.push({ kind: 'copyFirst', keysAtStake: summary.hasCredentials });
+  return lines;
 }
 
 export interface RestorePostOptions {
@@ -53,6 +85,8 @@ export interface RestorePostOptions {
   useSavedPassword?: boolean;
   /** Restore everything but the saved keys: the way on when the password is forgotten. */
   withoutKeys?: boolean;
+  /** Go on although no copy of how things are now could be saved. */
+  withoutCopy?: boolean;
 }
 
 /**
@@ -69,6 +103,7 @@ export function restoreRequestBody(source: RestoreSource, options: RestorePostOp
     body = source.kind === 'archive' ? { _archive: source.id } : { _auto: source.name };
     if (options.withoutKeys) body._withoutKeys = true;
   }
+  if (options.withoutCopy) body._withoutCopy = true;
   if (options.useSavedPassword) body._useSavedPassword = true;
   if (options.password) body._passphrase = options.password;
   return body;
@@ -118,6 +153,13 @@ export function afterCredentialCode(code: CredentialErrorCode | null, attempt: C
   return { kind: 'passwordError', message: attempt === 'saved' ? 'savedPasswordWrong' : 'wrongPassword' };
 }
 
+/**
+ * The `code` of the refusal that is a question: no copy of how things are now
+ * could be saved, nothing has been replaced yet, and the same backup posted
+ * again with `withoutCopy` goes ahead.
+ */
+export const NO_COPY_CODE = 'backup.noCopyBefore';
+
 /** What `POST /api/backup` answers once a restore is committed. */
 export interface RestoreResponse {
   restored?: Record<string, boolean>;
@@ -128,6 +170,8 @@ export interface RestoreResponse {
   missingPictures?: number;
   /** Plugins the backup put back, and the ones the restored screens still need. */
   plugins?: { restored?: number; awaiting?: { moduleType: string; name?: string }[] };
+  /** What became of the pictures of a backup that holds some. `keptBeside`: ones of the hub's own, now under another name. */
+  pictures?: { keptBeside?: number };
   /** Steps after the commit that failed on the hub. Logged there; never shown. */
   warnings?: string[];
 }

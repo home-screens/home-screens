@@ -1,5 +1,6 @@
-import { writeFileSync } from 'fs';
+import { readFileSync, writeFileSync } from 'fs';
 import path from 'path';
+import type { Page } from '@playwright/test';
 import { test as base, expect } from '../fixtures';
 import { baseConfig, makeScreen, textModule } from '../helpers/config-fixtures';
 import { startFakeRemoteService, type FakeRemoteService } from '../helpers/fake-remote-service';
@@ -37,10 +38,22 @@ test.describe.configure({ mode: 'serial' });
 
 const configNamed = (name: string) => baseConfig({
   screens: [makeScreen('s1', name, [textModule('hello')])],
-  settings: { autoBackup: { enabled: true, includeKeys: false }, backupReminder: { enabled: false, intervalDays: 7 } },
+  settings: { autoBackup: { enabled: true, includeKeys: true }, backupReminder: { enabled: false, intervalDays: 7 } },
 });
 
 let recoveryCode = '';
+
+/**
+ * The restore ran without asking for another password, and the keys came
+ * with it: the sign-in password is one of them, so it ends at signing in.
+ */
+async function keysCameBack(page: Page) {
+  const done = page.getByRole('dialog').or(page.getByRole('alertdialog')).filter({ hasText: 'This backup included your editor password' });
+  await expect(done).toBeVisible({ timeout: 30_000 });
+  await expect(page.getByRole('button', { name: 'Restore without my keys' })).toHaveCount(0);
+  await done.getByRole('button').last().click();
+  await expect(page).toHaveURL(/\/login/);
+}
 
 test('turning it on asks for a backup password, shows the code, and the next backup goes out locked', async ({ page, hub, service }) => {
   const request = page.request;
@@ -118,8 +131,8 @@ test('a backup comes back from Plus and is restored, with no question on the hub
   expect((await (await request.get('/api/config')).json()).screens[0].name).toBe('Changed since');
   await sure.getByRole('button', { name: 'Restore' }).click();
 
-  await expect(page.getByTestId('restore-finished')).toBeVisible({ timeout: 30_000 });
-  await expect(page.getByRole('dialog', { name: 'This backup is locked' })).toHaveCount(0);
+  await keysCameBack(page);
+  await signIn(request);
   const config = await (await request.get('/api/config')).json();
   expect(config.screens[0].name).toBe('Kitchen wall');
 });
@@ -147,9 +160,13 @@ test('a locked file on a hub that has forgotten everything opens with the recove
   await locked.getByRole('button', { name: 'Use the recovery code instead' }).click();
   await locked.getByLabel('Recovery code').fill(recoveryCode.toLowerCase().replace(/-/g, ' '));
   await locked.getByRole('button', { name: 'Open', exact: true }).click();
+  await page.getByRole('dialog', { name: 'Restore this backup?' }).getByRole('button', { name: 'Restore', exact: true }).click();
 
-  await expect(page.getByTestId('restore-finished')).toBeVisible({ timeout: 30_000 });
+  await keysCameBack(page);
+  await signIn(request);
   expect((await (await request.get('/api/config')).json()).screens[0].name).toBe('Kitchen wall');
+  const secrets = JSON.parse(readFileSync(path.join(hub.server.sandboxDir, 'data', 'auto-backup-secrets.json'), 'utf8'));
+  expect(secrets.backupPassword).toBe(BACKUP_PASSWORD);
 });
 
 test('a full account says so on the tile, and turning off stops the sending', async ({ page, hub, service }) => {

@@ -10,6 +10,7 @@ const mocks = vi.hoisted(() => ({
   uploadFile: vi.fn(),
   deleteFile: vi.fn(),
   breakArchive: { value: false },
+  heldArchive: { value: null as Readable | null },
 }));
 
 vi.mock('@/lib/auth', async (importActual) => ({
@@ -35,6 +36,9 @@ vi.mock('@/lib/backup-archive', async (importActual) => {
   return {
     ...actual,
     composeBackupArchive: (bundle: unknown, pictures: readonly { path: string }[]) => {
+      const held = mocks.heldArchive.value;
+      mocks.heldArchive.value = null;
+      if (held) return held;
       if (!mocks.breakArchive.value) return actual.composeBackupArchive(bundle, pictures);
       return new Readable({
         read() {
@@ -46,7 +50,7 @@ vi.mock('@/lib/backup-archive', async (importActual) => {
   };
 });
 
-import { JSON_FREE_SPACE_MARGIN, REMOVAL_COPY_WINDOW_MS, isAutoBackupRunning, retryPendingUpload, runAutoBackup, saveCopyBeforeRemoval } from '../auto-backup-run';
+import { JSON_FREE_SPACE_MARGIN, REMOVAL_COPY_WINDOW_MS, isAutoBackupRunning, retryPendingUpload, runAutoBackup, saveCopyBeforeRemoval, saveCopyBeforeRestore } from '../auto-backup-run';
 import { RESTORE_FREE_SPACE_MARGIN } from '../backup-pictures';
 import { readAutoBackupState, startOffsiteRecord, updateAutoBackupState, EMPTY_AUTO_BACKUP_STATE } from '../auto-backup-state';
 import { autoBackupSecretsStore, updateAutoBackupSecrets } from '../auto-backup-secrets';
@@ -259,6 +263,20 @@ describe('runAutoBackup', () => {
   });
 });
 
+/** The next send stays under way until the answer it returns is called. */
+function holdNextSend(): (outcome: unknown) => void {
+  let finish: (outcome: unknown) => void = () => {};
+  mocks.uploadFile.mockImplementationOnce(() => new Promise((resolve) => { finish = resolve; }));
+  return (outcome) => finish(outcome);
+}
+
+/** The next copy with pictures stays half written until the answer it returns is called. */
+function holdNextArchive(): () => void {
+  const hold = new Readable({ read() {} });
+  mocks.heldArchive.value = hold;
+  return () => { hold.push(Buffer.from('PK')); hold.push(null); };
+}
+
 describe('sending a copy to the storage folder', () => {
   const folder = { kind: 'smb' as const, host: 'nas.local', share: 'Backups', folder: 'home-screens', username: 'taylor', password: 'nas-pass' };
 
@@ -373,17 +391,21 @@ describe('sending a copy to the storage folder', () => {
     expect(isAutoBackupRunning()).toBe(false);
   });
 
-  it('lets a removal go ahead without a copy when an upload holds the lock past the wait', async () => {
+  it('saves a copy for a removal and a restore while a failed send is tried again', async () => {
     mocks.uploadFile.mockResolvedValueOnce({ ok: false, code: 'unreachable', detail: 'ECONNREFUSED' });
     await runAutoBackup({ reason: 'schedule', now: new Date('2026-11-16T09:00:00Z') });
-    let finish: (outcome: unknown) => void = () => {};
-    mocks.uploadFile.mockImplementationOnce(() => new Promise((resolve) => { finish = resolve; }));
+    const finish = holdNextSend();
     const retry = retryPendingUpload(new Date('2026-11-16T10:00:00Z'));
     await vi.waitFor(() => expect(mocks.uploadFile).toHaveBeenCalledTimes(2));
-    await expect(saveCopyBeforeRemoval('person', removeNothing, { waitMs: 300 })).resolves.toBeUndefined();
-    expect(await folderNames()).toHaveLength(1);
+    await updateTodoData((data) => createList(data, { name: 'Late list' }).data);
+    await saveCopyBeforeRemoval('person', removeNothing, { waitMs: 0 });
+    expect(await saveCopyBeforeRestore({ waitMs: 0 })).toBe(true);
+    expect((await listAutoBackups()).map((copy) => [copy.beforeRemoval, !!copy.beforeRestore]).sort()).toEqual([[false, false], [true, false], [true, true]]);
+    // Still sending, so nothing else may start sending.
+    expect(await runAutoBackup({ reason: 'manual' })).toEqual({ ran: false, reason: 'busy' });
     finish({ ok: true });
     await retry;
+    expect((await readAutoBackupState()).offsite).toMatchObject({ pendingFile: null, lastError: null });
     expect(isAutoBackupRunning()).toBe(false);
   });
 
@@ -405,6 +427,73 @@ describe('sending a copy to the storage folder', () => {
 
 /** A removal that finds nothing to remove. */
 async function removeNothing(): Promise<void> {}
+
+describe('saveCopyBeforeRestore', () => {
+  const beforeRestore = async () => (await listAutoBackups()).filter((copy) => copy.beforeRestore).length;
+
+  it('saves its own copy even right after another one of the same setup', async () => {
+    await runAutoBackup({ reason: 'manual' });
+    expect(await saveCopyBeforeRestore()).toBe(true);
+    expect(await folderNames()).toHaveLength(2);
+    expect(await beforeRestore()).toBe(1);
+  });
+
+  /** A backup with its copy written and the send of it under way. */
+  async function sendingBackup() {
+    await updateAutoBackupSecrets(() => ({ destination: { kind: 'webdav', url: 'https://nas.example/dav/', username: 'taylor', password: 'nas-pass' } }));
+    const finish = holdNextSend();
+    const run = runAutoBackup({ reason: 'manual' });
+    await vi.waitFor(() => expect(mocks.uploadFile).toHaveBeenCalled());
+    return { run, finish };
+  }
+
+  it('does not wait for a backup that is being sent, and holds what changed since that one was written', async () => {
+    const { run, finish } = await sendingBackup();
+    await updateTodoData((data) => createList(data, { name: 'Late list' }).data);
+
+    expect(await saveCopyBeforeRestore({ waitMs: 0 })).toBe(true);
+    const [copy] = (await listAutoBackups()).filter((c) => c.beforeRestore);
+    expect(JSON.stringify(await readCopy(copy.name))).toContain('Late list');
+
+    // The send is not over: a second one may not start, by hand or as a retry.
+    expect(isAutoBackupRunning()).toBe(true);
+    expect(await runAutoBackup({ reason: 'manual' })).toEqual({ ran: false, reason: 'busy' });
+    await retryPendingUpload();
+    expect(mocks.uploadFile).toHaveBeenCalledTimes(1);
+    finish({ ok: true });
+    expect(await run).toMatchObject({ ran: true, ok: true });
+    expect(isAutoBackupRunning()).toBe(false);
+  });
+
+  it('never deletes the copy being sent to make room for its own', async () => {
+    await configure({ keep: 1 });
+    const { run, finish } = await sendingBackup();
+    const [sending] = await folderNames();
+    // A newer scheduled copy, as after the clock was put right, makes the one being sent the surplus.
+    const newer = path.join(autoBackupRoot(), 'home-screens-auto-backup-2099-01-01-0300.json');
+    await fs.writeFile(newer, '{}');
+    await fs.utimes(newer, new Date(Date.now() + 60_000), new Date(Date.now() + 60_000));
+    expect(await saveCopyBeforeRestore()).toBe(true);
+    expect(await folderNames()).toContain(sending);
+    finish({ ok: true });
+    await run;
+  });
+
+  it('waits for a copy still being written, then still saves its own', async () => {
+    await fs.writeFile(path.join(process.cwd(), 'public', 'backgrounds', 'beach.jpg'), Buffer.alloc(2048, 7));
+    await configure({ pictures: 'used' });
+    const release = holdNextArchive();
+    const run = runAutoBackup({ reason: 'manual' });
+    await vi.waitFor(() => expect(mocks.heldArchive.value).toBeNull());
+    expect(await saveCopyBeforeRestore({ waitMs: 0 })).toBe(false);
+    const saving = saveCopyBeforeRestore();
+    release();
+    expect(await saving).toBe(true);
+    await run;
+    expect(await folderNames()).toHaveLength(2);
+    expect(await beforeRestore()).toBe(1);
+  });
+});
 
 describe('saveCopyBeforeRemoval', () => {
   /** Make every copy on the hub look `ms` old. */

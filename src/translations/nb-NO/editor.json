@@ -1050,6 +1050,8 @@
         "setDescription": "Dette passordet låser nøklene og kontoene i sikkerhetskopifilen din. Du trenger det for å legge dem tilbake.",
         "enterTitle": "Denne sikkerhetskopien er låst",
         "enterDescription": "Skriv inn passordet du valgte da du laget denne sikkerhetskopien.",
+        "keysTitle": "Nøklene har sin egen lås",
+        "keysDescription": "Sikkerhetskopien er åpen. Nøklene og kontoene i den er låst for seg, med passordet for sikkerhetskopier som gjaldt da den ble laget. Gjenopprettingskoden åpner dem ikke.",
         "passwordLabel": "Passord",
         "confirmLabel": "Bekreft passordet",
         "tooShort": "Bruk minst {count} tegn.",
@@ -1069,19 +1071,18 @@
         "signInAgain": "Denne sikkerhetskopien hadde med editorpassordet ditt. Logg inn på nytt med passordet fra den sikkerhetskopien.",
         "ipRulesNotRestored": "Reglene dine for nettverksadresser er fortsatt slått av, fordi denne enheten ikke står på den gjenopprettede listen. Du kan slå dem på igjen under {place}.",
         "loginNotRestored": "Editorpassordet i denne sikkerhetskopien kunne ikke brukes, så passordet på denne enheten er uendret.",
-        "plaintextTitle": "Denne sikkerhetskopien inneholder nøklene dine",
         "plaintextMessage": "Den har med API-nøklene dine, de tilkoblede kontoene og editorpassordet. En gjenoppretting erstatter dem som ligger på denne enheten.",
-        "plaintextConfirm": "Gjenopprett",
         "wrongPassword": "Det passordet virket ikke. Prøv igjen, eller gjenopprett uten nøklene dine.",
         "damagedKeys": "Nøklene i denne filen er skadet og kan ikke leses. Du kan fortsatt gjenopprette alt annet.",
         "reloadFailed": "Sikkerhetskopien din ble gjenopprettet, men editoren klarte ikke å laste inn på nytt. Oppdater siden for å se den.",
         "finished": "Gjenopprettingen er ferdig. Alt fra den sikkerhetskopien er tilbake.",
+        "finishedShort": "Gjenopprettingen er ferdig.",
+        "keysLeftOut": "Nøklene og kontoene dine ble utelatt, så de som er her, er som før. Legg inn igjen dem som mangler, i Innstillinger.",
         "finishedPluginsAwaiting": {
           "one": "Gjenopprettingen er ferdig. {count} utvidelse må fortsatt installeres på nytt.",
           "other": "Gjenopprettingen er ferdig. {count} utvidelser må fortsatt installeres på nytt."
         },
         "savedPasswordWrong": "Det lagrede passordet for sikkerhetskopier åpner ikke denne sikkerhetskopien. Skriv inn passordet den ble laget med.",
-        "restoreAnyway": "Gjenopprett likevel",
         "pluginsAwaiting": {
           "one": "{count} utvidelse må installeres på nytt: {names}. Åpne Utvidelser i editoren for å legge den tilbake.",
           "other": "{count} utvidelser må installeres på nytt: {names}. Åpne Utvidelser i editoren for å legge dem tilbake."
@@ -1092,11 +1093,6 @@
         }
       },
       "description": "Lagre en kopi av alt, og legg den tilbake.",
-      "restoreConfirm": {
-        "title": "Gjenopprette fra en fil?",
-        "message": "Dette erstatter alle innstillingene, skjermene, pliktene og måltidsplanene dine med det som ligger i filen. Alt du har endret siden filen ble laget, blir borte. Dette kan ikke angres, så lagre en sikkerhetskopi først hvis du kanskje vil ha dagens oppsett tilbake.",
-        "confirm": "Velg en fil…"
-      },
       "autoBackup": {
         "heading": "Automatiske sikkerhetskopier",
         "stateOn": "På",
@@ -1117,7 +1113,7 @@
           "one": "sikkerhetskopi",
           "other": "sikkerhetskopier"
         },
-        "keepHelp": "Eldre sikkerhetskopier blir slettet for å gi plass. Sikkerhetskopier som lagres rett før noe blir fjernet, telles for seg og beholdes i minst en uke, opptil 30 av dem.",
+        "keepHelp": "Eldre sikkerhetskopier blir slettet for å gi plass. Sikkerhetskopier som lagres rett før noe blir fjernet eller en sikkerhetskopi gjenopprettes, telles for seg og beholdes i minst en uke, opptil 30 av dem.",
         "picturesHelp": "Bilder gjør hver sikkerhetskopi mye større. Én gang i uken er mer enn nok for de fleste hjem.",
         "keys": {
           "label": "Ta med nøklene og de tilkoblede kontoene mine",
@@ -1263,6 +1259,7 @@
           "keys": "Nøkler",
           "pictures": "Bilder",
           "beforeRemoval": "Før noe ble fjernet",
+          "beforeRestore": "Før en gjenoppretting",
           "download": "Last ned",
           "restore": "Gjenopprett",
           "remove": "Slett",
@@ -1272,7 +1269,10 @@
           "restoreConfirm": {
             "title": "Gjenopprette denne sikkerhetskopien?",
             "saved": "Lagret {when}.",
+            "holds": "Den inneholder: {contents}",
             "message": "Dette erstatter alle innstillingene, skjermene, pliktene og måltidsplanene dine med det som ligger i sikkerhetskopien. Alt du har endret siden da, blir borte.",
+            "copyFirst": "Først lagres en kopi av slik alt er nå. Den er merket «Før en gjenoppretting» i listen, så du kan gå tilbake til den.",
+            "copyFirstKeys": "Nøklene og kontoene dine er bare med i den kopien hvis de automatiske sikkerhetskopiene dine tar dem med.",
             "pictures": {
               "one": "Legger tilbake {count} bilde ({size}).",
               "other": "Legger tilbake {count} bilder og videoer ({size})."
@@ -1296,12 +1296,16 @@
           "keys": "Sikkerhetskopiert, uten nøklene dine",
           "plugins": "Sikkerhetskopiert, uten noen av utvidelsene"
         },
+        "picturesLeftOut": "Bildene på skjermene dine ({size}) er ikke med i disse sikkerhetskopiene.",
+        "picturesComing": "Bildene dine blir med i neste sikkerhetskopi.",
+        "includePictures": "Ta med bildene mine",
         "behind": {
           "one": "Ingen sikkerhetskopi på {count} dag",
           "other": "Ingen sikkerhetskopi på {count} dager"
         },
         "behindMissed": "Denne huben var slått av eller opptatt da sikkerhetskopiene skulle lages.",
         "waiting": "Den første sikkerhetskopien er på vei",
+        "waitingNext": "Den neste sikkerhetskopien er på vei",
         "waitingHelp": "Den lagres neste gang det er tid for det i tidsplanen.",
         "never": "Ingenting er sikkerhetskopiert ennå",
         "neverHelp": "Home Screens kan lagre en kopi av skjermene, familien, pliktene og bildene dine hver natt og beholde de nyeste. Du kan endre detaljene senere.",
@@ -1315,6 +1319,7 @@
           "failed": "{day}: prøvde å lage en sikkerhetskopi, men det gikk ikke",
           "missed": "{day}: ingen sikkerhetskopi, denne huben var slått av eller opptatt",
           "none": "{day}: ingen sikkerhetskopi var planlagt",
+          "unknown": "{day}: ingen opplysninger om denne dagen",
           "oneWithout": {
             "failed": "{day}: gikk ikke",
             "missed": "{day} ble hoppet over: denne huben var slått av eller opptatt"

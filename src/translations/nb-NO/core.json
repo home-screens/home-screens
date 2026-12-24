@@ -676,10 +676,14 @@
     "openLibrary": "Åpne Bilder og videoer",
     "leftOut": "Lagret, men bildene dine kunne ikke legges til. Prøv igjen for å få dem med.",
     "restoreConfirm": {
-      "one": "Denne sikkerhetskopien inneholder {count} bilde ({size}). Et bilde med samme navn som allerede ligger på Home Screens, blir erstattet. Ingenting blir fjernet.",
-      "other": "Denne sikkerhetskopien inneholder {count} bilder og videoer ({size}). Et bilde med samme navn som allerede ligger på Home Screens, blir erstattet. Ingenting blir fjernet."
+      "one": "Denne sikkerhetskopien inneholder {count} bilde ({size}).",
+      "other": "Denne sikkerhetskopien inneholder {count} bilder og videoer ({size})."
     },
-    "restoreConfirmButton": "Gjenopprett",
+    "restoreSameName": "Hvis et annet bilde her har samme navn, blir det også værende, med et tall lagt til i navnet.",
+    "restoreKept": {
+      "one": "{count} bilde som lå her med samme navn, er også beholdt, med et tall lagt til i navnet.",
+      "other": "{count} bilder og videoer som lå her med samme navn, er også beholdt, med et tall lagt til i navnet."
+    },
     "restoreMissing": "Noen skjermer bruker bilder som ikke var med i denne sikkerhetskopien. Åpne Bilder og videoer for å se hvilke.",
     "phoneRestoreMissing": "Noen skjermer bruker bilder som ikke var med i denne sikkerhetskopien. Se hvilke på datamaskinen under {place}.",
     "phoneRow": "Bilder i sikkerhetskopien",
@@ -1002,7 +1006,10 @@
     "removeTitle": "Fjerne «{name}»?",
     "clearTitle": "Tømme «{name}»?",
     "cantUndo": "Dette kan ikke angres.",
-    "backupFirst": "Home Screens lagrer en sikkerhetskopi først. Hvis du ombestemmer deg, kan du gjenopprette den under {place} på en datamaskin."
+    "backupFirst": "Home Screens lagrer en sikkerhetskopi først. Hvis du ombestemmer deg, kan du gjenopprette den under {place} på en datamaskin.",
+    "noCopyTitle": "Gjenopprette uten vei tilbake?",
+    "noCopyBody": "En sikkerhetskopi av slik alt er nå, kunne ikke lagres. Kanskje er det ikke mer plass på Home Screens. Hvis du fortsetter, kan ikke gjenopprettingen angres. Ingenting er endret ennå.",
+    "noCopyButton": "Gjenopprett likevel"
   },
   "library": {
     "mainFolder": "Hovedmappe"

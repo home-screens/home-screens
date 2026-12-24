@@ -676,10 +676,14 @@
     "openLibrary": "Abrir Imágenes y vídeos",
     "leftOut": "Copia guardada, pero no se pudieron añadir tus imágenes. Vuelve a intentarlo para incluirlas.",
     "restoreConfirm": {
-      "one": "Esta copia contiene {count} imagen ({size}). Si ya hay en Home Screens una imagen con el mismo nombre, se reemplaza; no se borra nada.",
-      "other": "Esta copia contiene {count} imágenes y vídeos ({size}). Si ya hay en Home Screens una imagen con el mismo nombre, se reemplaza; no se borra nada."
+      "one": "Esta copia contiene {count} imagen ({size}).",
+      "other": "Esta copia contiene {count} imágenes y vídeos ({size})."
     },
-    "restoreConfirmButton": "Restaurar",
+    "restoreSameName": "Si aquí hay otra imagen distinta con el mismo nombre, también se conserva, con un número añadido al nombre.",
+    "restoreKept": {
+      "one": "También se ha conservado {count} imagen que ya estaba aquí con el mismo nombre, con un número añadido al nombre.",
+      "other": "También se han conservado {count} imágenes y vídeos que ya estaban aquí con los mismos nombres, con un número añadido al nombre."
+    },
     "restoreMissing": "Algunas pantallas usan imágenes que no estaban en esta copia. Abre Imágenes y vídeos para ver cuáles.",
     "phoneRestoreMissing": "Algunas pantallas usan imágenes que no estaban en esta copia. Puedes ver cuáles en el ordenador en {place}.",
     "phoneRow": "Imágenes en la copia",
@@ -1002,7 +1006,10 @@
     "removeTitle": "¿Quitar «{name}»?",
     "clearTitle": "¿Vaciar «{name}»?",
     "cantUndo": "No se puede deshacer.",
-    "backupFirst": "Antes se guarda una copia de seguridad en Home Screens. Si cambias de idea, restáurala en {place} desde un ordenador."
+    "backupFirst": "Antes se guarda una copia de seguridad en Home Screens. Si cambias de idea, restáurala en {place} desde un ordenador.",
+    "noCopyTitle": "¿Restaurar sin vuelta atrás?",
+    "noCopyBody": "No se ha podido guardar una copia de cómo está todo ahora. Puede que no quede espacio en Home Screens. Si sigues, esta restauración no se podrá deshacer. Todavía no se ha cambiado nada.",
+    "noCopyButton": "Restaurar de todos modos"
   },
   "library": {
     "mainFolder": "Carpeta principal"

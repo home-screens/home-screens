@@ -1050,6 +1050,8 @@
         "setDescription": "Esta senha tranca as chaves e contas dentro do arquivo de backup. Você vai precisar dela para colocá-las de volta.",
         "enterTitle": "Este backup está trancado",
         "enterDescription": "Digite a senha que você escolheu ao criar este backup.",
+        "keysTitle": "As chaves têm uma tranca própria",
+        "keysDescription": "O backup está aberto. As chaves e contas dentro dele estão trancadas à parte, com a senha de backup que valia quando ele foi feito. O código de recuperação não as abre.",
         "passwordLabel": "Senha",
         "confirmLabel": "Confirmar senha",
         "tooShort": "Use pelo menos {count} caracteres.",
@@ -1069,19 +1071,18 @@
         "signInAgain": "Este backup incluía a senha do seu editor. Entre novamente com a senha desse backup.",
         "ipRulesNotRestored": "Suas regras de endereço de rede ficaram desligadas, porque este aparelho não está na lista restaurada. Você pode ligá-las de novo em {place}.",
         "loginNotRestored": "A senha do editor deste backup não pôde ser usada, então a senha deste aparelho continua a mesma.",
-        "plaintextTitle": "Este backup contém suas chaves",
         "plaintextMessage": "Ele guarda suas chaves de API, contas conectadas e a senha do editor. Restaurar vai substituir as deste aparelho.",
-        "plaintextConfirm": "Restaurar",
         "wrongPassword": "Essa senha não funcionou. Tente de novo ou restaure sem suas chaves.",
         "damagedKeys": "As chaves deste arquivo estão danificadas e não podem ser lidas. Você ainda pode restaurar todo o resto.",
         "reloadFailed": "Seu backup foi restaurado, mas o editor não conseguiu recarregar. Atualize a página para ver.",
         "finished": "Restauração concluída. Tudo o que estava nesse backup está de volta.",
+        "finishedShort": "Restauração concluída.",
+        "keysLeftOut": "Suas chaves e contas ficaram de fora, então as que estão aqui continuam como estavam. Adicione de novo em Configurações as que faltarem.",
         "finishedPluginsAwaiting": {
           "one": "Restauração concluída. {count} plugin ainda precisa ser instalado de novo.",
           "other": "Restauração concluída. {count} plugins ainda precisam ser instalados de novo."
         },
         "savedPasswordWrong": "A senha de backup salva não abre este backup. Digite a senha usada para criá-lo.",
-        "restoreAnyway": "Restaurar mesmo assim",
         "pluginsAwaiting": {
           "one": "{count} plugin precisa ser instalado de novo: {names}. Abra Plugins no editor para trazê-lo de volta.",
           "other": "{count} plugins precisam ser instalados de novo: {names}. Abra Plugins no editor para trazê-los de volta."
@@ -1092,11 +1093,6 @@
         }
       },
       "description": "Salve uma cópia de tudo e coloque de volta.",
-      "restoreConfirm": {
-        "title": "Restaurar de um arquivo?",
-        "message": "Isto substitui todos os seus ajustes, telas, tarefas e cardápios pelo que está no arquivo. Tudo que você mudou desde que esse arquivo foi criado será perdido. Não dá para desfazer, então salve um backup antes se quiser a configuração de hoje de volta.",
-        "confirm": "Escolher um arquivo…"
-      },
       "autoBackup": {
         "heading": "Backups automáticos",
         "stateOn": "Ativados",
@@ -1117,7 +1113,7 @@
           "one": "backup",
           "other": "backups"
         },
-        "keepHelp": "Os backups mais antigos são apagados para abrir espaço. Os salvos logo antes de remover algo contam à parte e ficam guardados por pelo menos uma semana, até 30.",
+        "keepHelp": "Os backups mais antigos são apagados para abrir espaço. Os salvos logo antes de remover algo ou de restaurar um backup contam à parte e ficam guardados por pelo menos uma semana, até 30.",
         "picturesHelp": "As fotos deixam cada backup bem maior. Uma vez por semana basta para a maioria das casas.",
         "keys": {
           "label": "Incluir minhas chaves e contas conectadas",
@@ -1263,6 +1259,7 @@
           "keys": "Chaves",
           "pictures": "Fotos",
           "beforeRemoval": "Antes de remover",
+          "beforeRestore": "Antes de restaurar",
           "download": "Baixar",
           "restore": "Restaurar",
           "remove": "Excluir",
@@ -1272,7 +1269,10 @@
           "restoreConfirm": {
             "title": "Restaurar este backup?",
             "saved": "Salvo {when}.",
+            "holds": "Contém: {contents}",
             "message": "Isto substitui todos os seus ajustes, telas, tarefas e cardápios pelo que está no backup. Tudo que você mudou desde então será perdido.",
+            "copyFirst": "Antes, é salva uma cópia de como tudo está agora. Na lista ela aparece como \"Antes de restaurar\", para você poder voltar a ela.",
+            "copyFirstKeys": "Suas chaves e contas só estarão nessa cópia se os seus backups automáticos as incluírem.",
             "pictures": {
               "one": "Traz de volta {count} foto ou vídeo ({size}).",
               "other": "Traz de volta {count} fotos e vídeos ({size})."
@@ -1296,12 +1296,16 @@
           "keys": "Backup feito, sem suas chaves",
           "plugins": "Backup feito, sem alguns plugins"
         },
+        "picturesLeftOut": "As fotos que suas telas usam ({size}) não estão nestes backups.",
+        "picturesComing": "Suas fotos entram no próximo backup.",
+        "includePictures": "Incluir minhas fotos",
         "behind": {
           "one": "Sem backup há {count} dia",
           "other": "Sem backup há {count} dias"
         },
         "behindMissed": "Este hub estava desligado ou ocupado na hora marcada.",
         "waiting": "O primeiro backup está a caminho",
+        "waitingNext": "O próximo backup está a caminho",
         "waitingHelp": "Ele será salvo no próximo horário agendado.",
         "never": "Ainda não há nenhum backup",
         "neverHelp": "O Home Screens pode salvar toda noite uma cópia das suas telas, da família, das tarefas e das fotos, e guardar as mais recentes. Você pode mudar os detalhes depois.",
@@ -1315,6 +1319,7 @@
           "failed": "{day}: a tentativa de backup não deu certo",
           "missed": "{day}: sem backup, este hub estava desligado ou ocupado",
           "none": "{day}: nenhum backup previsto",
+          "unknown": "{day}: não se sabe nada sobre este dia",
           "oneWithout": {
             "failed": "{day}: não deu certo",
             "missed": "{day} sem backup: este hub estava desligado ou ocupado"

@@ -17,8 +17,10 @@ export interface AutoBackupCopyInfo {
   savedAt: string;
   withKeys: boolean;
   withPictures: boolean;
-  /** Saved just before a person, a group or a list was removed. */
+  /** Saved just before a person, a group or a list was removed, or before a restore. */
   beforeRemoval: boolean;
+  /** It was a restore, not a removal. */
+  beforeRestore?: true;
   /** This copy was sent to the storage folder and has not been removed there since. */
   inFolder: boolean;
   /** This copy is also kept away from home with Home Screens Plus. */
@@ -69,6 +71,10 @@ export interface AutoBackupStatus {
 
 /** What a copy holds, for the restore prompts. Same fields `POST /api/backup/upload` answers. */
 export interface BackupContentsSummary {
+  /** When the backup was made, ISO, when it says so. */
+  savedAt?: string;
+  /** Which kinds of thing are in it. What a backup does not hold stays as it is. */
+  holds: { screens: boolean; family: boolean; lists: boolean };
   hasCredentials: boolean;
   credentialsEncrypted: boolean;
   hasCustomIcons: boolean;

@@ -1050,6 +1050,8 @@
         "setDescription": "This password locks the keys and accounts inside your backup file. You will need it to put them back.",
         "enterTitle": "This backup is locked",
         "enterDescription": "Enter the password you chose when you made this backup.",
+        "keysTitle": "The keys have their own lock",
+        "keysDescription": "The backup is open. The keys and accounts inside it are locked separately, with the backup password that was set when it was made. The recovery code does not open them.",
         "passwordLabel": "Password",
         "confirmLabel": "Confirm password",
         "tooShort": "Use at least {count} characters.",
@@ -1069,19 +1071,18 @@
         "signInAgain": "This backup included your editor password. Sign in again using the password from that backup.",
         "ipRulesNotRestored": "Your network address rules were left switched off, because this device is not on the restored list. You can turn them back on in {place}.",
         "loginNotRestored": "The editor password in this backup could not be used, so the password on this device is unchanged.",
-        "plaintextTitle": "This backup contains your keys",
         "plaintextMessage": "It holds your API keys, connected accounts, and editor password. Restoring will replace the ones on this device.",
-        "plaintextConfirm": "Restore",
         "wrongPassword": "That password did not work. Try again, or restore without your keys.",
         "damagedKeys": "The keys in this file are damaged and cannot be read. You can still restore everything else.",
         "reloadFailed": "Your backup was restored, but the editor could not reload. Refresh the page to see it.",
         "finished": "Restore finished. Everything from that backup is back.",
+        "finishedShort": "Restore finished.",
+        "keysLeftOut": "Your keys and accounts were left out, so the ones here stayed as they are. Add any that are missing again in Settings.",
         "finishedPluginsAwaiting": {
           "one": "Restore finished. {count} plugin still needs installing again.",
           "other": "Restore finished. {count} plugins still need installing again."
         },
         "savedPasswordWrong": "The saved backup password does not open this backup. Type the password it was made with.",
-        "restoreAnyway": "Restore anyway",
         "pluginsAwaiting": {
           "one": "{count} plugin needs installing again: {names}. Open Plugins in the editor to put it back.",
           "other": "{count} plugins need installing again: {names}. Open Plugins in the editor to put them back."
@@ -1092,11 +1093,6 @@
         }
       },
       "description": "Save a copy of everything, and put it back.",
-      "restoreConfirm": {
-        "title": "Restore from a file?",
-        "message": "This replaces all of your settings, screens, chores and meal plans with what is in the file. Anything you have changed since that file was made is gone. This cannot be undone, so save a backup first if you might want today's setup back.",
-        "confirm": "Choose a file…"
-      },
       "autoBackup": {
         "heading": "Automatic backups",
         "stateOn": "On",
@@ -1117,7 +1113,7 @@
           "one": "backup",
           "other": "backups"
         },
-        "keepHelp": "Older backups are removed to make room. Backups saved just before something is removed are counted separately and kept for at least a week, up to 30 of them.",
+        "keepHelp": "Older backups are removed to make room. Backups saved just before something is removed or a backup is restored are counted separately and kept for at least a week, up to 30 of them.",
         "picturesHelp": "Pictures make every backup much bigger. Once a week is plenty for most homes.",
         "keys": {
           "label": "Include my keys and connected accounts",
@@ -1263,6 +1259,7 @@
           "keys": "Keys",
           "pictures": "Pictures",
           "beforeRemoval": "Before a removal",
+          "beforeRestore": "Before a restore",
           "download": "Download",
           "restore": "Restore",
           "remove": "Delete",
@@ -1272,7 +1269,10 @@
           "restoreConfirm": {
             "title": "Restore this backup?",
             "saved": "Saved {when}.",
+            "holds": "In it: {contents}",
             "message": "This replaces all of your settings, screens, chores and meal plans with what is in the backup. Anything you have changed since then is gone.",
+            "copyFirst": "A copy of how things are now is saved first. It is marked \"Before a restore\" in the list, so you can come back to it.",
+            "copyFirstKeys": "Your keys and accounts are in that copy only if your automatic backups include them.",
             "pictures": {
               "one": "Puts back {count} picture ({size}).",
               "other": "Puts back {count} pictures and videos ({size})."
@@ -1296,12 +1296,16 @@
           "keys": "Backed up, without your keys",
           "plugins": "Backed up, without some plugins"
         },
+        "picturesLeftOut": "The pictures your screens use ({size}) are not in these backups.",
+        "picturesComing": "Your pictures go in with the next backup.",
+        "includePictures": "Include my pictures",
         "behind": {
           "one": "No backup for {count} day",
           "other": "No backup for {count} days"
         },
         "behindMissed": "This hub was off or busy when they were due.",
         "waiting": "The first backup is on its way",
+        "waitingNext": "The next backup is on its way",
         "waitingHelp": "It is saved the next time the schedule comes round.",
         "never": "Nothing is backed up yet",
         "neverHelp": "Home Screens can save a copy of your screens, family, chores and pictures every night, and keep the newest ones. You can change the details later.",
@@ -1315,6 +1319,7 @@
           "failed": "{day}: a backup was tried and did not work",
           "missed": "{day}: no backup, this hub was off or busy",
           "none": "{day}: no backup was due",
+          "unknown": "{day}: nothing is known about this day",
           "oneWithout": {
             "failed": "{day}: did not work",
             "missed": "{day} missed: this hub was off or busy"

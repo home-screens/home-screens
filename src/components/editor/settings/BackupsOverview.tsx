@@ -9,7 +9,7 @@ import { useFormattingLocale, useTranslate } from '@/i18n';
 import { formatDateInTZ } from '@/lib/timezone';
 import { formatIconBytes } from '@/lib/custom-icons';
 import { backupHeadline, backupPlaceCount, type BackupHeadline } from '@/lib/backup-overview';
-import type { BackupDayMark } from '@/lib/auto-backup-nights';
+import { backupDaysSummary, type BackupDayMark } from '@/lib/auto-backup-nights';
 import type { AutoBackupStatus } from '@/lib/auto-backup-types';
 import type { PictureBackupSummary } from '@/lib/picture-backup';
 import {
@@ -31,7 +31,7 @@ const TONE: Record<Tone, { border: string; wash: string; ring: string; ink: stri
 };
 
 function toneOf(headline: BackupHeadline): Tone {
-  if (headline.kind === 'good') return 'good';
+  if (headline.kind === 'good' || headline.kind === 'noPictures') return 'good';
   if (headline.kind === 'off' || headline.kind === 'waiting') return 'quiet';
   return 'warn';
 }
@@ -70,9 +70,9 @@ export default function BackupsOverview({ backup, auto, when, pictureSummary, re
       : null;
   }
 
-  const headline = backupHeadline(settings.enabled, status);
+  const headline = backupHeadline(settings.enabled, status, { choice: settings.pictures, used: pictureSummary?.used.count ?? 0 });
   const tone = TONE[toneOf(headline)];
-  const Icon = headline.kind === 'good' ? ShieldCheck : headline.kind === 'off' || headline.kind === 'waiting' ? Shield : ShieldAlert;
+  const Icon = toneOf(headline) === 'good' ? ShieldCheck : headline.kind === 'off' || headline.kind === 'waiting' ? Shield : ShieldAlert;
 
   const backUpNow = async () => {
     setRunMessage(null);
@@ -83,12 +83,18 @@ export default function BackupsOverview({ backup, auto, when, pictureSummary, re
   const title = (() => {
     switch (headline.kind) {
       case 'good': return t(`${O}.good`);
+      case 'noPictures': return t(`${O}.partial.pictures`);
       case 'partial': return t(`${O}.partial.${headline.leftOut}`);
       case 'behind': return t(`${O}.behind`, { count: headline.days });
-      case 'waiting': return t(`${O}.waiting`);
+      case 'waiting': return headline.hasCopies ? t(`${O}.waitingNext`) : t(`${O}.waiting`);
       case 'off': return headline.hasCopies ? t(`${O}.off`) : t(`${O}.never`);
     }
   })();
+
+  // The card says the pictures are saved too, so the button has to mean it. Only a
+  // home that chose to leave them out, and is not being promised them here, keeps that.
+  const promisesPictures = headline.kind === 'off' && !headline.hasCopies;
+  const keepsPicturesOut = !promisesPictures && auto.picturesChosen;
 
   const plus = plusTileShown(away);
   const plusOn = plus && away.overview?.on === true;
@@ -111,7 +117,7 @@ export default function BackupsOverview({ backup, auto, when, pictureSummary, re
                 : <p className="mt-1 text-[13px] leading-relaxed text-hs-text-secondary">{headline.kind === 'off' && headline.hasCopies ? t(`${O}.offHelp`) : t(`${O}.neverHelp`)}</p>}
               {!settings.enabled && (
                 <div className="mt-3.5 flex flex-wrap items-center gap-x-4 gap-y-2">
-                  <Button variant="primary" onClick={() => void save({ enabled: true })} data-testid="backup-turn-on">
+                  <Button variant="primary" onClick={() => void save({ enabled: true, ...(settings.pictures === 'off' && !keepsPicturesOut ? { pictures: 'used' as const } : {}) })} data-testid="backup-turn-on">
                     {t(`${O}.turnOn`)}
                   </Button>
                   <button type="button" onClick={onSaveOneFile} className="text-xs text-hs-text-muted transition-colors hover:text-hs-accent-hover">
@@ -126,6 +132,18 @@ export default function BackupsOverview({ backup, auto, when, pictureSummary, re
               </Button>
             )}
           </div>
+          {headline.kind === 'noPictures' && (
+            <div className="mt-2.5 flex flex-wrap items-center gap-x-4 gap-y-2 text-[13px] text-hs-text-secondary sm:pl-[58px]" data-testid="backup-no-pictures">
+              <p>
+                {headline.coming
+                  ? t(`${O}.picturesComing`)
+                  : t(`${O}.picturesLeftOut`, { size: formatIconBytes(pictureSummary?.used.bytes ?? 0, locale) })}
+              </p>
+              {!headline.coming && (
+                <Button variant="secondary" size="sm" onClick={() => void save({ pictures: 'used' })}>{t(`${O}.includePictures`)}</Button>
+              )}
+            </div>
+          )}
           {runMessage && <p className="mt-2 text-xs text-hs-warning-ink sm:pl-[58px]" role="alert">{runMessage}</p>}
           {settings.enabled && <DayStrip days={status.days} />}
         </div>
@@ -237,6 +255,7 @@ const DAY_FILL: Record<BackupDayMark['state'], string> = {
   failed: 'border border-dashed border-hs-warning/80',
   missed: 'border border-dashed border-hs-warning/80',
   none: 'bg-hs-border-subtle',
+  unknown: 'bg-hs-border-subtle',
 };
 
 /** One block a day for the last two weeks, today on the right. Hidden until there is a day to show. */
@@ -249,8 +268,8 @@ function DayStrip({ days }: { days: BackupDayMark[] }) {
     short: (day: string) => formatDateInTZ(new Date(`${day}T12:00:00Z`), 'UTC', { month: 'short', day: 'numeric' }, locale),
   }), [locale]);
 
-  if (days.every((d) => d.state === 'none')) return null;
-  const good = days.filter((d) => d.state === 'ok').length;
+  if (days.every((d) => d.state === 'none' || d.state === 'unknown')) return null;
+  const summary = backupDaysSummary(days);
   const without = days.filter((d) => d.state === 'failed' || d.state === 'missed');
   const note = without.length === 0
     ? null
@@ -280,7 +299,7 @@ function DayStrip({ days }: { days: BackupDayMark[] }) {
         })}
       </ol>
       <div className="mt-1.5 flex flex-wrap justify-between gap-x-4 text-[11.5px] text-hs-text-muted">
-        <span>{t(`${O}.days.summary`, { good, count: days.length })}</span>
+        {summary && <span>{t(`${O}.days.summary`, summary)}</span>}
         {note && <span>{note}</span>}
       </div>
     </div>

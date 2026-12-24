@@ -1050,6 +1050,8 @@
         "setDescription": "Dit wachtwoord vergrendelt de sleutels en accounts in je back-upbestand. Je hebt het nodig om ze terug te zetten.",
         "enterTitle": "Deze back-up is vergrendeld",
         "enterDescription": "Voer het wachtwoord in dat je koos toen je deze back-up maakte.",
+        "keysTitle": "De sleutels hebben hun eigen slot",
+        "keysDescription": "De back-up is open. De sleutels en accounts erin zijn apart vergrendeld, met het back-upwachtwoord dat gold toen hij werd gemaakt. De herstelcode opent ze niet.",
         "passwordLabel": "Wachtwoord",
         "confirmLabel": "Wachtwoord bevestigen",
         "tooShort": "Gebruik minstens {count} tekens.",
@@ -1069,19 +1071,18 @@
         "signInAgain": "Deze back-up bevatte je editorwachtwoord. Meld je opnieuw aan met het wachtwoord uit die back-up.",
         "ipRulesNotRestored": "Je netwerkadresregels staan nog uit, omdat dit apparaat niet op de teruggezette lijst staat. Je kunt ze weer aanzetten bij {place}.",
         "loginNotRestored": "Het editorwachtwoord in deze back-up was niet bruikbaar, dus het wachtwoord op dit apparaat blijft hetzelfde.",
-        "plaintextTitle": "Deze back-up bevat je sleutels",
         "plaintextMessage": "Er staan je API-sleutels, gekoppelde accounts en je editorwachtwoord in. Bij terugzetten vervangen ze die op dit apparaat.",
-        "plaintextConfirm": "Terugzetten",
         "wrongPassword": "Dat wachtwoord werkte niet. Probeer het opnieuw of zet terug zonder je sleutels.",
         "damagedKeys": "De sleutels in dit bestand zijn beschadigd en onleesbaar. Al het andere kun je nog wel terugzetten.",
         "reloadFailed": "Je back-up is teruggezet, maar de editor kon niet herladen. Ververs de pagina om het te zien.",
         "finished": "Terugzetten voltooid. Alles uit die back-up is weer terug.",
+        "finishedShort": "Terugzetten voltooid.",
+        "keysLeftOut": "Je sleutels en accounts zijn weggelaten, dus wat hier al stond, is niet veranderd. Voeg wat ontbreekt weer toe bij Instellingen.",
         "finishedPluginsAwaiting": {
           "one": "Terugzetten voltooid. {count} plugin moet nog opnieuw worden geïnstalleerd.",
           "other": "Terugzetten voltooid. {count} plugins moeten nog opnieuw worden geïnstalleerd."
         },
         "savedPasswordWrong": "Het opgeslagen back-upwachtwoord opent deze back-up niet. Typ het wachtwoord waarmee deze back-up is gemaakt.",
-        "restoreAnyway": "Toch terugzetten",
         "pluginsAwaiting": {
           "one": "{count} plugin moet opnieuw worden geïnstalleerd: {names}. Open Plugins in de editor om die terug te zetten.",
           "other": "{count} plugins moeten opnieuw worden geïnstalleerd: {names}. Open Plugins in de editor om ze terug te zetten."
@@ -1092,11 +1093,6 @@
         }
       },
       "description": "Sla een kopie van alles op en zet die terug.",
-      "restoreConfirm": {
-        "title": "Terugzetten uit een bestand?",
-        "message": "Dit vervangt al je instellingen, schermen, klusjes en maaltijdplannen door wat er in het bestand staat. Alles wat je sinds dat bestand hebt gewijzigd, is weg. Dit kan niet ongedaan worden gemaakt, dus maak eerst een back-up als je de opzet van vandaag misschien terug wilt.",
-        "confirm": "Bestand kiezen…"
-      },
       "autoBackup": {
         "heading": "Automatische back-ups",
         "stateOn": "Aan",
@@ -1117,7 +1113,7 @@
           "one": "back-up",
           "other": "back-ups"
         },
-        "keepHelp": "Oudere back-ups worden verwijderd om ruimte te maken. Back-ups die vlak voor het verwijderen van iets worden bewaard, tellen apart en blijven minstens een week staan, maximaal 30.",
+        "keepHelp": "Oudere back-ups worden verwijderd om ruimte te maken. Back-ups die vlak voor het verwijderen van iets of het terugzetten van een back-up worden bewaard, tellen apart en blijven minstens een week staan, maximaal 30.",
         "picturesHelp": "Afbeeldingen maken elke back-up veel groter. Voor de meeste gezinnen is één keer per week ruim genoeg.",
         "keys": {
           "label": "Mijn sleutels en gekoppelde accounts meenemen",
@@ -1263,6 +1259,7 @@
           "keys": "Sleutels",
           "pictures": "Afbeeldingen",
           "beforeRemoval": "Vóór het verwijderen",
+          "beforeRestore": "Vóór het terugzetten",
           "download": "Downloaden",
           "restore": "Terugzetten",
           "remove": "Verwijderen",
@@ -1272,7 +1269,10 @@
           "restoreConfirm": {
             "title": "Deze back-up terugzetten?",
             "saved": "Opgeslagen op {when}.",
+            "holds": "Hierin: {contents}",
             "message": "Dit vervangt al je instellingen, schermen, klusjes en maaltijdplannen door wat er in de back-up staat. Alles wat je sindsdien hebt gewijzigd, is weg.",
+            "copyFirst": "Eerst wordt een kopie bewaard van hoe alles nu is. In de lijst staat er 'Vóór het terugzetten' bij, zodat je ernaar terug kunt.",
+            "copyFirstKeys": "Je sleutels en accounts zitten alleen in die kopie als je automatische back-ups ze meenemen.",
             "pictures": {
               "one": "Zet {count} afbeelding terug ({size}).",
               "other": "Zet {count} afbeeldingen en video's terug ({size})."
@@ -1296,12 +1296,16 @@
           "keys": "Geback-upt, zonder je sleutels",
           "plugins": "Geback-upt, zonder enkele plug-ins"
         },
+        "picturesLeftOut": "De afbeeldingen op je schermen ({size}) zitten niet in deze back-ups.",
+        "picturesComing": "Je afbeeldingen gaan mee met de volgende back-up.",
+        "includePictures": "Mijn afbeeldingen meenemen",
         "behind": {
           "one": "Al {count} dag geen back-up",
           "other": "Al {count} dagen geen back-up"
         },
         "behindMissed": "Deze hub stond uit of was bezig toen ze gemaakt moesten worden.",
         "waiting": "De eerste back-up komt eraan",
+        "waitingNext": "De volgende back-up komt eraan",
         "waitingHelp": "Die wordt opgeslagen op het eerstvolgende geplande moment.",
         "never": "Er is nog niets geback-upt",
         "neverHelp": "Home Screens kan elke nacht een kopie van je schermen, het gezin, de klusjes en de afbeeldingen opslaan en de nieuwste bewaren. De details kun je later aanpassen.",
@@ -1315,6 +1319,7 @@
           "failed": "{day}: er is een back-up geprobeerd en die is niet gelukt",
           "missed": "{day}: geen back-up, deze hub stond uit of was bezig",
           "none": "{day}: er stond geen back-up gepland",
+          "unknown": "{day}: over deze dag is niets bekend",
           "oneWithout": {
             "failed": "{day}: niet gelukt",
             "missed": "{day} overgeslagen: deze hub stond uit of was bezig"

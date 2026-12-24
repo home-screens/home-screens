@@ -1062,6 +1062,8 @@
         "setDescription": "To hasło zabezpiecza klucze i konta w pliku kopii zapasowej. Będzie potrzebne, żeby je przywrócić.",
         "enterTitle": "Ta kopia zapasowa jest zabezpieczona hasłem",
         "enterDescription": "Wpisz hasło wybrane przy tworzeniu tej kopii zapasowej.",
+        "keysTitle": "Klucze mają osobną blokadę",
+        "keysDescription": "Kopia zapasowa jest otwarta. Klucze i konta w niej są zabezpieczone osobno, hasłem kopii zapasowych, które obowiązywało, gdy powstała. Kod odzyskiwania ich nie otwiera.",
         "passwordLabel": "Hasło",
         "confirmLabel": "Potwierdź hasło",
         "tooShort": "Minimalna liczba znaków: {count}.",
@@ -1081,13 +1083,13 @@
         "signInAgain": "Ta kopia zapasowa zawierała twoje hasło edytora. Zaloguj się ponownie hasłem z tej kopii.",
         "ipRulesNotRestored": "Twoje reguły adresów sieciowych zostały wyłączone, bo tego urządzenia nie ma na przywróconej liście. Możesz je włączyć z powrotem w sekcji {place}.",
         "loginNotRestored": "Hasła edytora z tej kopii zapasowej nie udało się użyć, więc hasło na tym urządzeniu się nie zmieniło.",
-        "plaintextTitle": "Ta kopia zapasowa zawiera twoje klucze",
         "plaintextMessage": "Są w niej twoje klucze API, połączone konta i hasło edytora. Przywrócenie zastąpi te, które są na tym urządzeniu.",
-        "plaintextConfirm": "Przywróć",
         "wrongPassword": "To hasło nie zadziałało. Spróbuj ponownie albo przywróć bez swoich kluczy.",
         "damagedKeys": "Klucze w tym pliku są uszkodzone i nie da się ich odczytać. Całą resztę nadal możesz przywrócić.",
         "reloadFailed": "Kopia zapasowa została przywrócona, ale edytor nie mógł się odświeżyć. Odśwież stronę, żeby ją zobaczyć.",
         "finished": "Przywracanie zakończone. Wszystko z tej kopii zapasowej jest z powrotem.",
+        "finishedShort": "Przywracanie zakończone.",
+        "keysLeftOut": "Twoje klucze i konta zostały pominięte, więc te, które są tutaj, się nie zmieniły. Brakujące dodaj ponownie w Ustawieniach.",
         "finishedPluginsAwaiting": {
           "one": "Przywracanie zakończone. {count} wtyczkę trzeba jeszcze zainstalować ponownie.",
           "few": "Przywracanie zakończone. {count} wtyczki trzeba jeszcze zainstalować ponownie.",
@@ -1095,7 +1097,6 @@
           "other": "Przywracanie zakończone. {count} wtyczki trzeba jeszcze zainstalować ponownie."
         },
         "savedPasswordWrong": "Zapisane hasło kopii zapasowych nie otwiera tej kopii. Wpisz hasło, z którym ją utworzono.",
-        "restoreAnyway": "Przywróć mimo to",
         "pluginsAwaiting": {
           "one": "{count} wtyczkę trzeba zainstalować ponownie: {names}. Otwórz Wtyczki w edytorze, żeby ją przywrócić.",
           "few": "{count} wtyczki trzeba zainstalować ponownie: {names}. Otwórz Wtyczki w edytorze, żeby je przywrócić.",
@@ -1110,11 +1111,6 @@
         }
       },
       "description": "Zapisz kopię wszystkiego i przywróć ją, gdy będzie potrzebna.",
-      "restoreConfirm": {
-        "title": "Przywrócić z pliku?",
-        "message": "To zastąpi wszystkie twoje ustawienia, ekrany, obowiązki i plany posiłków tym, co jest w pliku. Wszystko, co zmieniło się od utworzenia tego pliku, przepadnie. Tego nie da się cofnąć, więc najpierw zapisz kopię zapasową, jeśli dzisiejszy stan może ci się jeszcze przydać.",
-        "confirm": "Wybierz plik…"
-      },
       "autoBackup": {
         "heading": "Automatyczne kopie zapasowe",
         "stateOn": "Wł.",
@@ -1137,7 +1133,7 @@
           "many": "ostatnich kopii",
           "other": "ostatniej kopii"
         },
-        "keepHelp": "Starsze kopie zapasowe są usuwane, żeby zrobić miejsce. Kopie zapisane tuż przed usunięciem czegoś liczą się osobno i są trzymane co najmniej tydzień, najwyżej 30 naraz.",
+        "keepHelp": "Starsze kopie zapasowe są usuwane, żeby zrobić miejsce. Kopie zapisane tuż przed usunięciem czegoś lub przywróceniem kopii liczą się osobno i są trzymane co najmniej tydzień, najwyżej 30 naraz.",
         "picturesHelp": "Obrazy bardzo powiększają każdą kopię zapasową. W większości domów w zupełności wystarczy raz w tygodniu.",
         "keys": {
           "label": "Dołącz moje klucze i połączone konta",
@@ -1283,6 +1279,7 @@
           "keys": "Klucze",
           "pictures": "Obrazy",
           "beforeRemoval": "Przed usunięciem",
+          "beforeRestore": "Przed przywróceniem",
           "download": "Pobierz",
           "restore": "Przywróć",
           "remove": "Skasuj",
@@ -1292,7 +1289,10 @@
           "restoreConfirm": {
             "title": "Przywrócić tę kopię zapasową?",
             "saved": "Zapisano: {when}.",
+            "holds": "Zawiera: {contents}",
             "message": "To zastąpi wszystkie twoje ustawienia, ekrany, obowiązki i plany posiłków tym, co jest w kopii zapasowej. Wszystko, co zmieniło się od tamtej pory, przepadnie.",
+            "copyFirst": "Najpierw zapisuje się kopia tego, jak jest teraz. Na liście ma oznaczenie „Przed przywróceniem”, więc możesz do niej wrócić.",
+            "copyFirstKeys": "Twoje klucze i konta są w tej kopii tylko wtedy, gdy obejmują je twoje automatyczne kopie zapasowe.",
             "pictures": {
               "one": "Przywraca {count} obraz ({size}).",
               "few": "Przywraca {count} obrazy i filmy ({size}).",
@@ -1320,6 +1320,9 @@
           "keys": "Kopia zapasowa jest, ale bez twoich kluczy",
           "plugins": "Kopia zapasowa jest, ale bez niektórych wtyczek"
         },
+        "picturesLeftOut": "Obrazów z twoich ekranów ({size}) nie ma w tych kopiach zapasowych.",
+        "picturesComing": "Twoje obrazy znajdą się w następnej kopii zapasowej.",
+        "includePictures": "Dołącz moje obrazy",
         "behind": {
           "one": "Brak kopii zapasowej od {count} dnia",
           "few": "Brak kopii zapasowej od {count} dni",
@@ -1328,6 +1331,7 @@
         },
         "behindMissed": "Gdy przychodziła na nie pora, ten hub był wyłączony lub zajęty.",
         "waiting": "Pierwsza kopia zapasowa wkrótce powstanie",
+        "waitingNext": "Następna kopia zapasowa wkrótce powstanie",
         "waitingHelp": "Zapisze się, gdy przyjdzie na nią pora w harmonogramie.",
         "never": "Nie ma jeszcze żadnej kopii zapasowej",
         "neverHelp": "Home Screens może co noc zapisywać kopię twoich ekranów, rodziny, obowiązków i obrazów oraz trzymać najnowsze kopie. Szczegóły możesz zmienić później.",
@@ -1341,6 +1345,7 @@
           "failed": "{day}: próba utworzenia kopii zapasowej się nie udała",
           "missed": "{day}: brak kopii zapasowej, ten hub był wyłączony lub zajęty",
           "none": "{day}: nie planowano kopii zapasowej",
+          "unknown": "{day}: nic nie wiadomo o tym dniu",
           "oneWithout": {
             "failed": "{day}: nie udało się",
             "missed": "{day}: brak kopii, ten hub był wyłączony lub zajęty"

@@ -26,7 +26,7 @@ export const POST = remoteAccessRoute(async (request) => {
 
   await sweepStagedArchives();
   const fetched = await fetchAwayBackup(body.id, secrets);
-  if (fetched.ok) return answerStagedArchive(fetched.id);
+  if (fetched.ok) return answerStagedArchive(fetched.id, fetched.openedWith);
   switch (fetched.problem) {
     case 'wrong-secret': return wrongBackupSecret();
     case 'damaged': return refusal(400, 'backup.damaged', 'This backup is damaged and cannot be opened.');

@@ -33,8 +33,10 @@ export interface AutoBackupCopy {
   savedAt: string;
   withKeys: boolean;
   withPictures: boolean;
-  /** Saved just before a removal; retention counts these on their own. */
+  /** Saved just before a removal or a restore; retention counts these on their own. */
   beforeRemoval: boolean;
+  /** It was a restore, not a removal. */
+  beforeRestore?: true;
 }
 
 /**

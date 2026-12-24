@@ -28,6 +28,7 @@ vi.mock('@/hooks/useCustomIcons', () => ({
 
 import SettingsSheet from '../SettingsSheet';
 import { I18nProvider } from '@/i18n/provider';
+import { HouseholdClockProvider } from '../../household-clock';
 import enUSRemote from '@/translations/en-US/remote.json';
 import enUSCore from '@/translations/en-US/core.json';
 
@@ -51,7 +52,9 @@ function statsPayload(restartNeeded: unknown) {
 async function renderSheet(onPowerAction = vi.fn()) {
   render(
     <I18nProvider locale="en-US" blob={{ remote: enUSRemote, core: enUSCore }}>
-      <SettingsSheet open onClose={vi.fn()} onBackup={vi.fn(async () => true)} backupBusy={false} onPowerAction={onPowerAction} />
+      <HouseholdClockProvider timezone="America/Chicago" today="2026-11-16" timeFormat="12h">
+        <SettingsSheet open onClose={vi.fn()} onBackup={vi.fn(async () => true)} backupBusy={false} onPowerAction={onPowerAction} />
+      </HouseholdClockProvider>
     </I18nProvider>,
   );
   await act(async () => { await Promise.resolve(); });

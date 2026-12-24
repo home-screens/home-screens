@@ -16,6 +16,7 @@ import { BadPassphraseError, MalformedEnvelopeError } from './backup-crypto';
 import { composeBackupArchive, stageRestoreStream, ArchiveTooLargeError } from './backup-archive';
 import { RESTORE_FREE_SPACE_MARGIN } from './backup-pictures';
 import { generateRecoveryCode } from './backup-recovery-code';
+import { noteForRecoveryCode, zipWithNote } from './backup-key-note';
 import { checkSealedSecret, createOpenStream, SEALED_START_MAX_BYTES, type OpenSecret } from './backup-seal';
 import { autoBackupPath, listAutoBackups } from './auto-backup-files';
 import { describeAutoBackupName, resolveAutoBackupSettings, scheduledEveryDays } from './auto-backup-policy';
@@ -105,7 +106,7 @@ async function awaySourceForCopy(name: string): Promise<AwaySource | null> {
   }
   const madeAt = Math.round(stat.mtimeMs);
   if (info.withPictures) {
-    return { bytes: stat.size, pictures: true, madeAt, open: () => createReadStream(file) };
+    return { bytes: stat.size, pictures: true, madeAt, file, open: () => createReadStream(file) };
   }
   const zip = await collect(composeBackupArchive(JSON.parse(await fs.readFile(file, 'utf8')), []));
   return { bytes: zip.length, pictures: false, madeAt, open: () => Readable.from([zip]) };
@@ -161,10 +162,11 @@ export async function sendCopyAway(name: string, keep: number, previous: AwayRec
     const everyDays = await readConfig()
       .then((config) => scheduledEveryDays(resolveAutoBackupSettings(config.settings?.autoBackup)))
       .catch(() => undefined);
+    const noted = recoveryCode ? await zipWithNote(source, await noteForRecoveryCode(backupPassword, recoveryCode)) : source;
     const outcome = await sendWithRoom(access, () => sendBackupAway({
       service: access.service,
       hubKey: access.hubKey,
-      source,
+      source: noted,
       secrets: { password: backupPassword, ...(recoveryCode ? { recoveryCode } : {}) },
       hubVersion,
       everyDays,
@@ -291,8 +293,8 @@ export async function removeAwayBackup(id: string): Promise<{ ok: true } | { ok:
 }
 
 export type AwayFetchOutcome =
-  /** The backup is unlocked and staged for `POST /api/backup` as `{ _archive: id }`. */
-  | { ok: true; id: string }
+  /** The backup is unlocked and staged for `POST /api/backup` as `{ _archive: id }`. `openedWith` stays on the hub. */
+  | { ok: true; id: string; openedWith: OpenSecret }
   | { ok: false; problem: AwayProblem | 'wrong-secret' | 'damaged' | 'no-room-here' | 'not-found' };
 
 /**
@@ -337,7 +339,7 @@ export async function fetchAwayBackup(id: string, openWith: readonly OpenSecret[
       cap,
     );
     audit({ action: 'auto_backup_away_fetched' });
-    return { ok: true, id: staged };
+    return { ok: true, id: staged, openedWith: secret };
   } catch (err) {
     if (err instanceof ArchiveTooLargeError) return { ok: false, problem: 'no-room-here' };
     if (err instanceof MalformedEnvelopeError || err instanceof BadPassphraseError) return { ok: false, problem: 'damaged' };

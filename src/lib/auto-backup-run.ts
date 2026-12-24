@@ -75,7 +75,19 @@ interface CopyCover {
 }
 
 interface RunLock {
+  /**
+   * A backup, or the retry of a send, from start to finish. One at a time,
+   * so no two sends ever run together.
+   */
   running: boolean;
+  /**
+   * A copy is being written, by a backup or for a removal or a restore.
+   * Apart from `running`, because a backup spends most of its time sending
+   * and a restore must be able to save its own copy meanwhile.
+   */
+  writing: boolean;
+  /** The copy being sent, which making room must not delete. */
+  sending: string | null;
   cover?: CopyCover | null;
 }
 
@@ -83,7 +95,7 @@ interface RunLock {
 // the route that runs "Back up now" can hold separate copies of this module.
 const lockKey = Symbol.for('home-screens.auto-backup-run.v1');
 const globals = globalThis as typeof globalThis & { [lockKey]?: RunLock };
-const lock: RunLock = globals[lockKey] ??= { running: false, cover: null };
+const lock: RunLock = globals[lockKey] ??= { running: false, writing: false, sending: null, cover: null };
 
 /**
  * Where every file a backup's sections are read from stands on disk: which
@@ -107,7 +119,17 @@ async function householdFingerprint(): Promise<string> {
 }
 
 export function isAutoBackupRunning(): boolean {
-  return lock.running;
+  return lock.running || lock.writing;
+}
+
+/** Hold `lock.writing` for `work`, from before its first await. Only for a caller that has just seen it free. */
+async function whileWriting<T>(work: () => Promise<T>): Promise<T> {
+  lock.writing = true;
+  try {
+    return await work();
+  } finally {
+    lock.writing = false;
+  }
 }
 
 export type RunReason = 'schedule' | 'manual';
@@ -172,12 +194,15 @@ interface CopyRequest {
   pictureChoice: 'off' | 'used' | 'all';
   keep: number;
   timezone: string | undefined;
-  /** Saved just before a removal: named so, and kept by its own count. */
+  /** Saved just before a removal or a restore: named so, and kept by its own count. */
   beforeRemoval: boolean;
+  beforeRestore?: boolean;
+  /** A copy retention must leave alone this time: the one being restored. */
+  spare?: string;
 }
 
 /** Everything up to the copy being in place and the old ones removed. Throws on a failed run. */
-async function saveCopy({ now, includeKeys, pictureChoice, keep, timezone, beforeRemoval }: CopyRequest): Promise<WrittenCopy> {
+async function saveCopy({ now, includeKeys, pictureChoice, keep, timezone, beforeRemoval, beforeRestore, spare }: CopyRequest): Promise<WrittenCopy> {
   let passphrase: string | undefined;
   let keysLeftOut: KeysLeftOutReason | null = null;
   if (includeKeys) {
@@ -208,6 +233,9 @@ async function saveCopy({ now, includeKeys, pictureChoice, keep, timezone, befor
   let pluginImages = pictureChoice === 'off' ? [] : pluginImagesInBundle(bundle);
   const pictureBytes = [...pictures, ...pluginImages].reduce((sum, picture) => sum + picture.bytes, 0);
 
+  // Never deleted here: the copy being restored, and one on its way out of the house.
+  const inUse = (name: string) => name === spare || name === lock.sending;
+
   const copies = await listAutoBackups();
   // The copies the new one will push out, which count as room it can use.
   // Never the newest of its kind: until the new copy is safely written it is
@@ -217,7 +245,7 @@ async function saveCopy({ now, includeKeys, pictureChoice, keep, timezone, befor
   const incoming = { name: '', bytes: 0, savedAt: now.toISOString(), withKeys: false, withPictures: false, beforeRemoval };
   const newestOfKind = copies.find((copy) => copy.beforeRemoval === beforeRemoval);
   const surplus = copiesToRemove([incoming, ...copies], keep, now)
-    .filter((copy) => copy !== incoming && copy !== newestOfKind);
+    .filter((copy) => copy !== incoming && copy !== newestOfKind && !inUse(copy.name));
   const freedBytes = surplus.reduce((sum, copy) => sum + copy.bytes, 0);
   const free = await autoBackupFreeBytes();
   let picturesLeftOut: AutoBackupState['picturesLeftOut'] = null;
@@ -243,14 +271,14 @@ async function saveCopy({ now, includeKeys, pictureChoice, keep, timezone, befor
   const withPictures = pictureCount > 0;
   const name = autoBackupFileName(
     wallClockMinutes(now, timezone),
-    { withKeys: !!passphrase, extension: withPictures ? 'zip' : 'json', beforeRemoval },
+    { withKeys: !!passphrase, extension: withPictures ? 'zip' : 'json', beforeRemoval, beforeRestore },
     new Set(copies.map((copy) => copy.name)),
   );
   await writeCopy(name, json, bundle, pictures, pluginImages);
   lock.cover = { name, fingerprint };
 
   for (const copy of copiesToRemove(await listAutoBackups(), keep, now)) {
-    if (copy.name !== name) await removeAutoBackup(copy.name);
+    if (copy.name !== name && !inUse(copy.name)) await removeAutoBackup(copy.name);
   }
   return { name, keysLeftOut, picturesLeftOut, pictureCount, pluginsLeftOut: pluginsLeftOut(bundle) };
 }
@@ -296,25 +324,24 @@ function offsiteIfCurrent(current: AutoBackupState, offsite: AutoBackupState['of
 
 /** Run one backup now. Never throws: a failure is recorded and answered as `ok: false`. */
 export async function runAutoBackup({ reason, now = new Date() }: { reason: RunReason; now?: Date }): Promise<RunOutcome> {
-  if (lock.running) return { ran: false, reason: 'busy' };
+  if (isAutoBackupRunning()) return { ran: false, reason: 'busy' };
   if (isUpgradeRunning()) return { ran: false, reason: 'updating' };
   lock.running = true;
   try {
     return await runLocked(reason, now);
   } finally {
+    lock.sending = null;
     lock.running = false;
   }
 }
 
-async function runLocked(reason: RunReason, now: Date): Promise<RunOutcome> {
-  const at = now.toISOString();
+/** The writing half of a run: the settings it went by, and the copy or why there is none. */
+async function writeScheduledCopy(now: Date) {
   const config = await readConfig();
   const timezone = config.settings?.timezone;
   const settings = resolveAutoBackupSettings(config.settings?.autoBackup);
-
-  let written: WrittenCopy;
   try {
-    written = await saveCopy({
+    const written = await saveCopy({
       now,
       includeKeys: settings.includeKeys,
       pictureChoice: settings.pictures,
@@ -322,7 +349,18 @@ async function runLocked(reason: RunReason, now: Date): Promise<RunOutcome> {
       timezone,
       beforeRemoval: false,
     });
+    // Before the writing lock goes: whoever writes next must already see it.
+    lock.sending = written.name;
+    return { settings, timezone, written };
   } catch (err) {
+    return { settings, timezone, written: null, err };
+  }
+}
+
+async function runLocked(reason: RunReason, now: Date): Promise<RunOutcome> {
+  const at = now.toISOString();
+  const { settings, timezone, written, err } = await whileWriting(() => writeScheduledCopy(now));
+  if (!written) {
     const code = errorCode(err);
     log.warn(`Automatic backup failed (${code}):`, errorDetail(err));
     audit({ action: 'auto_backup', result: 'failed', reason, code });
@@ -382,10 +420,8 @@ export type RemovalKind = 'person' | 'group' | 'list' | 'notes' | 'plugin data';
 export const REMOVAL_COPY_WINDOW_MS = 10 * 60_000;
 
 /**
- * How long a removal waits for a backup that is already running. Its copy is
- * written within seconds, or a minute or so with pictures; what can hold the
- * lock longer is an upload to the storage folder, and the removal does not
- * wait minutes on that.
+ * How long a removal or a restore waits for a copy that is being written:
+ * seconds, or a minute or so with pictures. Sending it is not waited for.
  */
 const REMOVAL_COPY_WAIT_MS = 60_000;
 const REMOVAL_COPY_POLL_MS = 250;
@@ -410,7 +446,7 @@ async function newestCopyStandsForNow(now: Date): Promise<boolean> {
  * whether or not automatic backups are switched on, so "Removed the wrong
  * one" has a way back, then run `remove`. Settings and family data only: no
  * pictures, and nothing is sent to the storage folder, so the removal does
- * not wait on a slow upload. The schedule's own record is left alone. The
+ * not wait on a slow upload, its own or a running backup's. The schedule's own record is left alone. The
  * copy is named as one saved before a removal and kept by its own count
  * (`copiesToRemove`), so it never pushes a scheduled backup out, and later
  * removals do not push it out for a week.
@@ -421,7 +457,7 @@ async function newestCopyStandsForNow(now: Date): Promise<boolean> {
  * transaction, so no other save lands beside it, and what it wrote is then
  * counted as covered: it only took things away from what the copy holds.
  *
- * A backup already running is waited for, not skipped: the removal waits
+ * A copy already being written is waited for, not skipped: the removal waits
  * here, so the copy that backup writes holds what is about to go and stands
  * for this one. An update in progress does not stop it either. The copy is
  * written whole or not at all, and the update's own snapshot holds only the
@@ -435,7 +471,7 @@ export async function saveCopyBeforeRemoval<T>(
   remove: () => Promise<T>,
   { now = new Date(), waitMs = REMOVAL_COPY_WAIT_MS }: { now?: Date; waitMs?: number } = {},
 ): Promise<T> {
-  await ensureCopyBeforeRemoval(what, now, waitMs);
+  await ensureCopyBefore({ reason: 'before-removal', words: `a ${what} was removed`, shareRecent: true }, now, waitMs);
   return withDataTransaction(async () => {
     const cover = lock.cover;
     const covered = !!cover && cover.fingerprint === await householdFingerprint();
@@ -445,39 +481,74 @@ export async function saveCopyBeforeRemoval<T>(
   });
 }
 
-async function ensureCopyBeforeRemoval(what: RemovalKind, now: Date, waitMs: number): Promise<void> {
+/**
+ * Save one copy on the hub before a restore replaces what is there, so a
+ * family that restored the wrong backup can come back. Like the copy before
+ * a removal it holds settings and family data, goes nowhere else, and is
+ * kept by its own count. `restoring` is the kept copy about to be restored,
+ * which making room must not delete.
+ *
+ * Always a fresh copy: a restore can replace things the shared-copy check
+ * does not watch, such as the family's own icons.
+ *
+ * Never stops the restore. A family with a full or failing card, or with
+ * settings too damaged to copy, needs its backup back more than anyone.
+ * A copy still being written is waited for; one being sent is not.
+ * Answers whether there is a copy, so the family can be told when there is
+ * not.
+ */
+export async function saveCopyBeforeRestore(
+  { restoring, now = new Date(), waitMs = REMOVAL_COPY_WAIT_MS }: { restoring?: string; now?: Date; waitMs?: number } = {},
+): Promise<boolean> {
+  return ensureCopyBefore({ reason: 'before-restore', words: 'a restore', shareRecent: false, spare: restoring }, now, waitMs);
+}
+
+interface CopyBefore {
+  reason: 'before-removal' | 'before-restore';
+  /** For the log: "before …". */
+  words: string;
+  /** A copy made moments ago that still holds everything will do. */
+  shareRecent: boolean;
+  spare?: string;
+}
+
+/** Whether there is a copy of how things are now. Never throws. */
+async function ensureCopyBefore({ reason, words, shareRecent, spare }: CopyBefore, now: Date, waitMs: number): Promise<boolean> {
   const giveUpAt = Date.now() + waitMs;
-  while (lock.running) {
-    if (await newestCopyStandsForNow(now)) return;
+  while (lock.writing) {
+    if (shareRecent && await newestCopyStandsForNow(now)) return true;
     if (Date.now() >= giveUpAt) {
-      log.warn(`Could not save a copy before a ${what} was removed: another backup was still running`);
-      audit({ action: 'auto_backup', result: 'failed', reason: 'before-removal', code: 'busy' });
-      return;
+      log.warn(`Could not save a copy before ${words}: another backup was still being written`);
+      audit({ action: 'auto_backup', result: 'failed', reason, code: 'busy' });
+      return false;
     }
     await new Promise((resolve) => setTimeout(resolve, REMOVAL_COPY_POLL_MS));
   }
-  lock.running = true;
-  try {
-    if (await newestCopyStandsForNow(now)) return;
-    const config = await readConfig();
-    const settings = resolveAutoBackupSettings(config.settings?.autoBackup);
-    const written = await saveCopy({
-      now,
-      includeKeys: settings.includeKeys,
-      pictureChoice: 'off',
-      keep: settings.keep,
-      timezone: config.settings?.timezone,
-      beforeRemoval: true,
-    });
-    audit({ action: 'auto_backup', result: 'ok', reason: 'before-removal', file: written.name });
-    log.info(`Saved ${written.name} before a ${what} was removed`);
-  } catch (err) {
-    const code = errorCode(err);
-    log.warn(`Could not save a copy before a ${what} was removed (${code}):`, errorDetail(err));
-    audit({ action: 'auto_backup', result: 'failed', reason: 'before-removal', code });
-  } finally {
-    lock.running = false;
-  }
+  return whileWriting(async () => {
+    try {
+      if (shareRecent && await newestCopyStandsForNow(now)) return true;
+      const config = await readConfig();
+      const settings = resolveAutoBackupSettings(config.settings?.autoBackup);
+      const written = await saveCopy({
+        now,
+        includeKeys: settings.includeKeys,
+        pictureChoice: 'off',
+        keep: settings.keep,
+        timezone: config.settings?.timezone,
+        beforeRemoval: true,
+        beforeRestore: reason === 'before-restore',
+        spare,
+      });
+      audit({ action: 'auto_backup', result: 'ok', reason, file: written.name });
+      log.info(`Saved ${written.name} before ${words}`);
+      return true;
+    } catch (err) {
+      const code = errorCode(err);
+      log.warn(`Could not save a copy before ${words} (${code}):`, errorDetail(err));
+      audit({ action: 'auto_backup', result: 'failed', reason, code });
+      return false;
+    }
+  });
 }
 
 const dueAgain = (lastAttemptAt: string | null, now: Date) =>
@@ -519,7 +590,7 @@ const OFFSITE_RETRY_MINUTES = 60;
  * leaves for the storage folder, even when it is the newest.
  */
 export async function retryPendingUpload(now: Date = new Date()): Promise<void> {
-  if (lock.running || isUpgradeRunning()) return;
+  if (isAutoBackupRunning() || isUpgradeRunning()) return;
   // Taken before the first await: a "Back up now" pressed while the state
   // is being read must find the lock held, or both would send at once and
   // each write its own idea of the offsite record.
@@ -528,10 +599,12 @@ export async function retryPendingUpload(now: Date = new Date()): Promise<void> 
     const state = await readAutoBackupState();
     if (!state.offsite.pendingFile && !state.away.pendingFile) return;
     const newest = (await listAutoBackups()).find((copy) => !copy.beforeRemoval);
+    lock.sending = newest?.name ?? null;
     const settings = resolveAutoBackupSettings((await readConfig()).settings?.autoBackup);
     await retryOffsite(state, newest?.name, settings.keep, now);
     await retryAway(state, newest?.name, settings.keep, now);
   } finally {
+    lock.sending = null;
     lock.running = false;
   }
 }

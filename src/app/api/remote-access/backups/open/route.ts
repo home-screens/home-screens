@@ -39,7 +39,7 @@ export const POST = remoteAccessRoute(async (request) => {
   const cap = freeBytes === undefined ? Number.MAX_SAFE_INTEGER : Math.max(0, freeBytes - RESTORE_FREE_SPACE_MARGIN);
   for (const secret of secrets) {
     try {
-      return await answerStagedArchive(await openStagedLockedArchive(file, secret, cap));
+      return await answerStagedArchive(await openStagedLockedArchive(file, secret, cap), secret);
     } catch (err) {
       if (err instanceof BadPassphraseError) continue;
       if (err instanceof ArchiveTooLargeError) return noRoomOnHub();

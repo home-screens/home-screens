@@ -53,9 +53,12 @@ export function recordBackupDay(
  * - `ok`: a backup was saved.
  * - `failed`: one was tried and none was saved.
  * - `missed`: one was due and none was tried (the hub was off or busy).
- * - `none`: nothing was due, or nothing is known about the day.
+ * - `none`: nothing was due.
+ * - `unknown`: from before the record began, with no copy left to prove it. A
+ *   hub updated from a version that kept no record has weeks of these, and
+ *   its older copies are only gone because newer ones took their place.
  */
-export type BackupDayState = 'ok' | 'failed' | 'missed' | 'none';
+export type BackupDayState = 'ok' | 'failed' | 'missed' | 'none' | 'unknown';
 
 export interface BackupDayMark {
   day: string;
@@ -86,7 +89,7 @@ export interface BackupDayMarksInput {
  * A day with no try is `missed` only when the page can be sure one was due:
  * backups are daily, the day is over, the record already existed (there is
  * an older entry), and the schedule has not changed since. Anything less
- * certain is `none`, because telling a family a backup was missed when none
+ * certain is `none` or `unknown`, because telling a family a backup was missed when none
  * was due is worse than a blank.
  */
 export function backupDayMarks({ records, copyDays, today, daily, scheduleSince, count = BACKUP_DAYS_SHOWN }: BackupDayMarksInput): BackupDayMark[] {
@@ -106,11 +109,23 @@ export function backupDayMarks({ records, copyDays, today, daily, scheduleSince,
       (scheduleSince === null || day > scheduleSince)
     ) {
       marks.push({ day, state: 'missed' });
+    } else if (day < today && (firstRecorded === null || day < firstRecorded)) {
+      marks.push({ day, state: 'unknown' });
     } else {
       marks.push({ day, state: 'none' });
     }
   }
   return marks;
+}
+
+/**
+ * "13 of the last 14 days", counted only as far back as every day is known,
+ * or null while that is less than two days. A day nobody can say anything
+ * about must not read as one without a backup.
+ */
+export function backupDaysSummary(marks: readonly BackupDayMark[]): { good: number; count: number } | null {
+  const known = marks.slice(marks.findLastIndex((mark) => mark.state === 'unknown') + 1);
+  return known.length < 2 ? null : { good: known.filter((mark) => mark.state === 'ok').length, count: known.length };
 }
 
 /** How many of the trailing days, today included, have no backup: 0 when the newest day is fine. */
@@ -121,7 +136,7 @@ export function daysWithoutBackup(marks: readonly BackupDayMark[]): number {
     if (state === 'ok') break;
     // Today with nothing tried yet is not a day without a backup; it has not had its turn.
     if (state === 'none' && i === marks.length - 1) continue;
-    if (state === 'none') break;
+    if (state === 'none' || state === 'unknown') break;
     count++;
   }
   return count;

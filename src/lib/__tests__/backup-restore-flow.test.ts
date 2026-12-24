@@ -3,13 +3,15 @@ import {
   afterCredentialCode,
   isCredentialErrorCode,
   restoreNotices,
-  restorePrompts,
+  needsKeysPassword,
+  restoreQuestion,
   restoreRequestBody,
 } from '@/lib/backup-restore-flow';
 import type { BackupContentsSummary } from '@/lib/auto-backup-types';
 
 function summary(over: Partial<BackupContentsSummary> = {}): BackupContentsSummary {
   return {
+    holds: { screens: true, family: false, lists: false },
     hasCredentials: false,
     credentialsEncrypted: false,
     hasCustomIcons: false,
@@ -25,32 +27,35 @@ const everything = summary({
   pictures: { count: 3, bytes: 900, skipped: 0 },
 });
 
-describe('restorePrompts', () => {
-  it('asks nothing of a plain backup', () => {
-    for (const kind of ['json', 'archive', 'auto'] as const) expect(restorePrompts(summary(), kind)).toEqual([]);
+describe('restoreQuestion', () => {
+  const kinds = (over: Partial<BackupContentsSummary> & { keysUnlocked?: boolean } = {}) => restoreQuestion(summary(over)).map((line) => line.kind);
+
+  it('asks even about the plainest backup, and always says a copy is saved first', () => {
+    expect(kinds()).toEqual(['holds', 'replaces', 'copyFirst']);
   });
 
-  it('asks about pictures first, then icons, then keys', () => {
-    expect(restorePrompts(everything, 'archive')).toEqual(['pictures', 'noIcons', 'plainKeys']);
+  it('says when it was made and what is in it', () => {
+    const lines = restoreQuestion({ ...everything, savedAt: '2026-11-16T09:00:00.000Z', holds: { screens: true, family: true, lists: false } });
+    expect(lines[0]).toEqual({ kind: 'saved', at: '2026-11-16T09:00:00.000Z' });
+    expect(lines[1]).toEqual({ kind: 'holds', contents: ['screens', 'family', 'keys'] });
   });
 
-  it('ends at the password when the keys are locked, and never asks about plain keys then', () => {
-    expect(restorePrompts({ ...everything, credentialsEncrypted: true }, 'archive')).toEqual(['pictures', 'noIcons', 'needsPassword']);
-    expect(restorePrompts(summary({ hasCredentials: true, credentialsEncrypted: true }), 'json')).toEqual(['needsPassword']);
+  it('puts everything there is to say in the one question', () => {
+    expect(kinds({ ...everything, savedNotes: 2 })).toEqual(['holds', 'replaces', 'pictures', 'savedNotes', 'noIcons', 'keys', 'copyFirst']);
   });
 
-  it('asks the icons question only when the backup uses icons it does not carry', () => {
-    expect(restorePrompts(summary({ usesCustomIcons: true, hasCustomIcons: true }), 'json')).toEqual([]);
-    expect(restorePrompts(summary({ usesCustomIcons: true }), 'json')).toEqual(['noIcons']);
-    expect(restorePrompts(summary({ hasCustomIcons: true }), 'json')).toEqual([]);
+  it('leaves locked keys to the password window, unless they are open already', () => {
+    const locked = { hasCredentials: true, credentialsEncrypted: true };
+    expect(kinds(locked)).toEqual(['holds', 'replaces', 'copyFirst']);
+    expect(needsKeysPassword(summary(locked))).toBe(true);
+    expect(kinds({ ...locked, keysUnlocked: true })).toContain('keys');
+    expect(needsKeysPassword({ ...summary(locked), keysUnlocked: true })).toBe(false);
   });
 
-  it('does not ask a kept copy about its pictures or its plain keys: it was confirmed where it was picked', () => {
-    expect(restorePrompts(everything, 'auto')).toEqual(['noIcons']);
-  });
-
-  it('still asks a kept copy for its password', () => {
-    expect(restorePrompts({ ...everything, credentialsEncrypted: true }, 'auto')).toEqual(['noIcons', 'needsPassword']);
+  it('mentions icons only when the backup uses some it does not carry', () => {
+    expect(kinds({ usesCustomIcons: true })).toContain('noIcons');
+    expect(kinds({ usesCustomIcons: true, hasCustomIcons: true })).not.toContain('noIcons');
+    expect(kinds({ hasCustomIcons: true })).not.toContain('noIcons');
   });
 });
 

@@ -49,6 +49,7 @@ describe('/api/backup/auto/files/[name]', () => {
   it('says what a copy holds for the restore prompts', async () => {
     const res = await GET(...req(NAME, { query: '?summary=1' }));
     expect(await res.json()).toEqual({
+      holds: { screens: false, family: false, lists: false },
       hasCredentials: true,
       credentialsEncrypted: true,
       hasCustomIcons: false,

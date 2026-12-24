@@ -676,10 +676,14 @@
     "openLibrary": "Afbeeldingen & video's openen",
     "leftOut": "Opgeslagen, maar je afbeeldingen konden niet mee. Probeer het nog eens om ze mee te nemen.",
     "restoreConfirm": {
-      "one": "Deze back-up bevat {count} afbeelding ({size}). Een afbeelding met dezelfde naam die al op Home Screens staat, wordt vervangen; er wordt niets verwijderd.",
-      "other": "Deze back-up bevat {count} afbeeldingen en video's ({size}). Een afbeelding met dezelfde naam die al op Home Screens staat, wordt vervangen; er wordt niets verwijderd."
+      "one": "Deze back-up bevat {count} afbeelding ({size}).",
+      "other": "Deze back-up bevat {count} afbeeldingen en video's ({size})."
     },
-    "restoreConfirmButton": "Terugzetten",
+    "restoreSameName": "Heeft een andere afbeelding hier dezelfde naam, dan blijft die ook staan, met een nummer achter de naam.",
+    "restoreKept": {
+      "one": "{count} afbeelding die hier dezelfde naam had, is ook bewaard, met een nummer achter de naam.",
+      "other": "{count} afbeeldingen en video's die hier dezelfde namen hadden, zijn ook bewaard, met een nummer achter de naam."
+    },
     "restoreMissing": "Sommige schermen gebruiken afbeeldingen die niet in deze back-up zaten. Open Afbeeldingen & video's om te zien welke.",
     "phoneRestoreMissing": "Sommige schermen gebruiken afbeeldingen die niet in deze back-up zaten. Welke dat zijn, zie je op de computer bij {place}.",
     "phoneRow": "Afbeeldingen in de back-up",
@@ -1002,7 +1006,10 @@
     "removeTitle": "“{name}” weghalen?",
     "clearTitle": "“{name}” leegmaken?",
     "cantUndo": "Dit kan niet ongedaan worden gemaakt.",
-    "backupFirst": "Home Screens bewaart eerst een back-up. Bedenk je je, dan kun je die op een computer terugzetten via {place}."
+    "backupFirst": "Home Screens bewaart eerst een back-up. Bedenk je je, dan kun je die op een computer terugzetten via {place}.",
+    "noCopyTitle": "Terugzetten zonder weg terug?",
+    "noCopyBody": "Er kon geen back-up worden opgeslagen van hoe alles nu is. Misschien is er op Home Screens geen ruimte meer. Als je doorgaat, kun je het terugzetten niet ongedaan maken. Er is nog niets veranderd.",
+    "noCopyButton": "Toch terugzetten"
   },
   "library": {
     "mainFolder": "Hoofdmap"

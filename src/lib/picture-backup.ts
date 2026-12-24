@@ -12,6 +12,7 @@
  * without them it is the JSON file it always was.
  */
 
+import type { BackupContentsSummary } from './auto-backup-types';
 import { downloadBlob } from './download';
 import { backupFileName } from './backup-file-name';
 import type { EditorFetchInit } from './editor-fetch';
@@ -122,13 +123,22 @@ function saveJson(bundle: object, options: { timezone?: string; withKeys?: boole
 }
 
 /** What a staged zip holds, as `POST /api/backup/upload` answers it. */
-export interface StagedBackup {
+export interface StagedBackup extends BackupContentsSummary {
   id: string;
-  hasCredentials: boolean;
-  credentialsEncrypted: boolean;
-  hasCustomIcons: boolean;
-  usesCustomIcons: boolean;
-  pictures: { count: number; bytes: number; skipped: number };
+  /**
+   * For a locked backup that was just opened, when its keys have a lock of
+   * their own: whether what opened the backup opens them as well.
+   */
+  keysUnlocked?: boolean;
+}
+
+/** A locked backup file starts with these letters, whatever it is called. */
+export async function isLockedBackup(file: File): Promise<boolean> {
+  try {
+    return new TextDecoder().decode(await file.slice(0, 8).arrayBuffer()) === 'HSBKSEAL';
+  } catch {
+    return false;
+  }
 }
 
 export function isZipBackup(file: File): boolean {

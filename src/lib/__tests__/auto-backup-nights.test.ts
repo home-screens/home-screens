@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   backupDayMarks,
+  backupDaysSummary,
   daysWithoutBackup,
   normalizeBackupDays,
   recordBackupDay,
@@ -58,14 +59,15 @@ describe('backupDayMarks', () => {
     expect(marks).toHaveLength(14);
     expect(marks[0].day).toBe('2026-12-08');
     expect(marks[13].day).toBe('2026-12-21');
-    expect(marks.every((m) => m.state === 'none')).toBe(true);
+    expect(marks.slice(0, 13).every((m) => m.state === 'unknown')).toBe(true);
+    expect(marks[13].state).toBe('none');
   });
 
   it('marks a missed day only between known days of a daily schedule', () => {
     const records = [ok('2026-12-10'), ok('2026-12-11'), ok('2026-12-13'), ok('2026-12-21')];
     const marks = backupDayMarks({ ...base, records });
     const state = (day: string) => marks.find((m) => m.day === day)?.state;
-    expect(state('2026-12-09')).toBe('none');
+    expect(state('2026-12-09')).toBe('unknown');
     expect(state('2026-12-10')).toBe('ok');
     expect(state('2026-12-12')).toBe('missed');
     expect(state('2026-12-14')).toBe('missed');
@@ -94,6 +96,26 @@ describe('backupDayMarks', () => {
     expect(marks.find((m) => m.day === '2026-12-20')?.state).toBe('ok');
     const failed = backupDayMarks({ ...base, records: [{ day: '2026-12-20', ok: false, error: 'no-room' }] });
     expect(failed.find((m) => m.day === '2026-12-20')).toEqual({ day: '2026-12-20', state: 'failed', error: 'no-room' });
+  });
+});
+
+describe('backupDaysSummary', () => {
+  const base = { today: '2026-12-21', daily: true, scheduleSince: null };
+
+  it('counts only from the first day anything is known about, as on a hub just updated', () => {
+    const copyDays = ['2026-12-15', '2026-12-16', '2026-12-17', '2026-12-18', '2026-12-19', '2026-12-20', '2026-12-21'];
+    const marks = backupDayMarks({ ...base, copyDays, records: [ok('2026-12-21')] });
+    expect(marks[0].state).toBe('unknown');
+    expect(backupDaysSummary(marks)).toEqual({ good: 7, count: 7 });
+  });
+
+  it('counts a missed day once the record covers it', () => {
+    const marks = backupDayMarks({ ...base, copyDays: [], records: [ok('2026-12-18'), ok('2026-12-20'), ok('2026-12-21')] });
+    expect(backupDaysSummary(marks)).toEqual({ good: 3, count: 4 });
+  });
+
+  it('says nothing from one day', () => {
+    expect(backupDaysSummary(backupDayMarks({ ...base, copyDays: [], records: [ok('2026-12-21')] }))).toBeNull();
   });
 });
 

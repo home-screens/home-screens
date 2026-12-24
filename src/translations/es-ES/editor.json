@@ -1062,6 +1062,8 @@
         "setDescription": "Esta contraseña bloquea las claves y las cuentas dentro del archivo de copia. La necesitarás para volver a ponerlas.",
         "enterTitle": "Esta copia está bloqueada",
         "enterDescription": "Escribe la contraseña que elegiste al crear esta copia.",
+        "keysTitle": "Las claves tienen su propio bloqueo",
+        "keysDescription": "La copia está abierta. Las claves y cuentas que contiene están bloqueadas aparte, con la contraseña de las copias que había cuando se hizo. El código de recuperación no las abre.",
         "passwordLabel": "Contraseña",
         "confirmLabel": "Confirmar contraseña",
         "tooShort": "Usa al menos {count} caracteres.",
@@ -1081,19 +1083,18 @@
         "signInAgain": "Esta copia incluía la contraseña de tu editor. Vuelve a iniciar sesión con la contraseña de esa copia.",
         "ipRulesNotRestored": "Las reglas de direcciones de red se han dejado desactivadas, porque este dispositivo no está en la lista restaurada. Puedes volver a activarlas en {place}.",
         "loginNotRestored": "La contraseña del editor de esta copia no se pudo usar, así que la de este dispositivo no ha cambiado.",
-        "plaintextTitle": "Esta copia contiene tus claves",
         "plaintextMessage": "Contiene tus claves de API, tus cuentas conectadas y la contraseña del editor. Al restaurar se sustituirán las de este dispositivo.",
-        "plaintextConfirm": "Restaurar",
         "wrongPassword": "Esa contraseña no ha funcionado. Inténtalo de nuevo o restaura sin tus claves.",
         "damagedKeys": "Las claves de este archivo están dañadas y no se pueden leer. Aun así puedes restaurar todo lo demás.",
         "reloadFailed": "Tu copia se restauró, pero el editor no pudo recargarse. Actualiza la página para verlo.",
         "finished": "Restauración terminada. Todo lo que había en esa copia está de vuelta.",
+        "finishedShort": "Restauración terminada.",
+        "keysLeftOut": "Tus claves y cuentas se han dejado fuera, así que las de aquí siguen igual. Vuelve a añadir en Ajustes las que falten.",
         "finishedPluginsAwaiting": {
           "one": "Restauración terminada. Todavía hay que volver a instalar {count} plugin.",
           "other": "Restauración terminada. Todavía hay que volver a instalar {count} plugins."
         },
         "savedPasswordWrong": "La contraseña guardada no abre esta copia. Escribe la contraseña con la que se hizo.",
-        "restoreAnyway": "Restaurar de todos modos",
         "pluginsAwaiting": {
           "one": "Hay que volver a instalar {count} plugin: {names}. Abre Plugins en el editor para recuperarlo.",
           "other": "Hay que volver a instalar {count} plugins: {names}. Abre Plugins en el editor para recuperarlos."
@@ -1104,11 +1105,6 @@
         }
       },
       "description": "Guarda una copia de todo y recupérala.",
-      "restoreConfirm": {
-        "title": "¿Restaurar desde un archivo?",
-        "message": "Esto sustituye todos tus ajustes, pantallas, tareas y menús por lo que haya en el archivo. Todo lo que hayas cambiado desde que se creó ese archivo se perderá. Esto no se puede deshacer, así que guarda antes una copia de seguridad si quieres poder recuperar la configuración de hoy.",
-        "confirm": "Elegir un archivo…"
-      },
       "autoBackup": {
         "heading": "Copias automáticas",
         "stateOn": "Activadas",
@@ -1129,7 +1125,7 @@
           "one": "copia",
           "other": "copias"
         },
-        "keepHelp": "Las copias más antiguas se borran para hacer sitio. Las que se guardan justo antes de quitar algo se cuentan aparte y se conservan al menos una semana, hasta 30.",
+        "keepHelp": "Las copias más antiguas se borran para hacer sitio. Las que se guardan justo antes de quitar algo o de restaurar una copia se cuentan aparte y se conservan al menos una semana, hasta 30.",
         "picturesHelp": "Las imágenes hacen que cada copia ocupe mucho más. En la mayoría de las casas basta con una vez a la semana.",
         "keys": {
           "label": "Incluir mis claves y cuentas conectadas",
@@ -1275,6 +1271,7 @@
           "keys": "Claves",
           "pictures": "Imágenes",
           "beforeRemoval": "Antes de quitar algo",
+          "beforeRestore": "Antes de restaurar",
           "download": "Descargar",
           "restore": "Restaurar",
           "remove": "Eliminar",
@@ -1284,7 +1281,10 @@
           "restoreConfirm": {
             "title": "¿Restaurar esta copia?",
             "saved": "Guardada el {when}.",
+            "holds": "Contiene: {contents}",
             "message": "Esto sustituye todos tus ajustes, pantallas, tareas y menús por lo que haya en la copia. Todo lo que hayas cambiado desde entonces se perderá.",
+            "copyFirst": "Antes se guarda una copia de cómo está todo ahora. En la lista aparece como «Antes de restaurar», para que puedas volver a ella.",
+            "copyFirstKeys": "Tus claves y cuentas solo estarán en esa copia si tus copias automáticas las incluyen.",
             "pictures": {
               "one": "Recupera {count} imagen ({size}).",
               "other": "Recupera {count} imágenes y vídeos ({size})."
@@ -1308,12 +1308,16 @@
           "keys": "Hay copia, pero sin tus claves",
           "plugins": "Hay copia, pero sin algunos plugins"
         },
+        "picturesLeftOut": "Las imágenes que usan tus pantallas ({size}) no están en estas copias.",
+        "picturesComing": "Tus imágenes se incluirán en la próxima copia.",
+        "includePictures": "Incluir mis imágenes",
         "behind": {
           "one": "Sin copia de seguridad desde hace {count} día",
           "other": "Sin copia de seguridad desde hace {count} días"
         },
         "behindMissed": "Este hub estaba apagado u ocupado cuando tocaban.",
         "waiting": "La primera copia de seguridad está en camino",
+        "waitingNext": "La próxima copia de seguridad está en camino",
         "waitingHelp": "Se guarda la próxima vez que toque según el horario.",
         "never": "Todavía no hay ninguna copia de seguridad",
         "neverHelp": "Home Screens puede guardar cada noche una copia de tus pantallas, la familia, las tareas y las imágenes, y conservar las más recientes. Puedes cambiar los detalles más tarde.",
@@ -1327,6 +1331,7 @@
           "failed": "{day}: se intentó una copia y no funcionó",
           "missed": "{day}: sin copia, este hub estaba apagado u ocupado",
           "none": "{day}: no tocaba copia",
+          "unknown": "{day}: no se sabe nada de este día",
           "oneWithout": {
             "failed": "{day}: no funcionó",
             "missed": "{day} sin copia: este hub estaba apagado u ocupado"

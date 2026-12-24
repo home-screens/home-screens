@@ -60,16 +60,21 @@ export async function refuseFile(file: File): Promise<NextResponse | null> {
 }
 
 /**
- * `name`, or `name-2`, `name-3`... before the extension, whichever is not
- * taken in `dir`. A Live Photo clip counts `.live.mov` as its extension, so
- * it becomes `IMG_1234-2.live.mov` and still pairs with `IMG_1234-2.jpg`;
- * `IMG_1234.live-2.mov` would pair with nothing.
+ * How the library names the `n`th file that wants to be called `name`:
+ * `name-2`, `name-3`... before the extension. A Live Photo clip counts
+ * `.live.mov` as its extension, so it becomes `IMG_1234-2.live.mov` and still
+ * pairs with `IMG_1234-2.jpg`; `IMG_1234.live-2.mov` would pair with nothing.
  */
-async function freeName(dir: string, name: string): Promise<string> {
+export function numberedName(name: string, n: number): string {
+  if (n === 1) return name;
   const ext = LIVE_COMPANION_RE.exec(name)?.[0] ?? path.extname(name);
-  const stem = name.slice(0, name.length - ext.length);
+  return `${name.slice(0, name.length - ext.length)}-${n}${ext}`;
+}
+
+/** `name`, or the first numbered one that is not taken in `dir`. */
+async function freeName(dir: string, name: string): Promise<string> {
   for (let n = 1; ; n++) {
-    const candidate = n === 1 ? name : `${stem}-${n}${ext}`;
+    const candidate = numberedName(name, n);
     try {
       await fs.access(path.join(dir, candidate));
     } catch {

@@ -53,6 +53,36 @@ describe('a locked backup chosen under Restore from a file', () => {
     expect((await readConfig()).screens[0].name).toBe('Kitchen');
   });
 
+  /** A backup with its keys, taken to a new hub and opened there with `secret`. */
+  async function openedOnANewHub(secret: (recoveryCode: string) => Record<string, string>) {
+    await configure('Kitchen', { includeKeys: true });
+    const { recoveryCode } = await (await PUT(send(BASE, 'PUT', { on: true }))).json();
+    await runAutoBackup({ reason: 'schedule', now: new Date('2026-11-14T09:00:00Z') });
+    const locked = hub().kept()[0].file;
+    await autoBackupSecretsStore.write({});
+    await configure('Brand new');
+    const staged = await (await UPLOAD(upload(locked))).json();
+    const answer = await open({ id: staged.id, ...secret(recoveryCode) });
+    return { recoveryCode, answer, text: await answer.text() };
+  }
+
+  it.each([
+    ['recovery code', (recoveryCode: string) => ({ recoveryCode })],
+    ['backup password', () => ({ password: PASSWORD })],
+  ] as const)('gives the keys back with the %s alone, asking for nothing more', async (_name, secret) => {
+    const { answer, text } = await openedOnANewHub(secret);
+    expect(answer.status).toBe(200);
+    const ready = JSON.parse(text);
+    expect(ready).toMatchObject({ hasCredentials: true, credentialsEncrypted: true, keysUnlocked: true });
+    // The hub remembers what opens the keys; the browser is never told.
+    expect(text).not.toContain(PASSWORD);
+
+    const restored = await RESTORE(send('http://localhost/api/backup', 'POST', { _archive: ready.id }));
+    expect(restored.status).toBe(200);
+    expect((await restored.json()).credentials.applied).toContain('autoBackup');
+    expect((await autoBackupSecretsStore.read()).backupPassword).toBe(PASSWORD);
+  });
+
   it('says a locked file cut short is damaged, and a plain zip is not a locked backup', async () => {
     await PUT(send(BASE, 'PUT', { on: true }));
     await runAutoBackup({ reason: 'schedule', now: new Date('2026-11-14T09:00:00Z') });

@@ -19,11 +19,11 @@ import { STAND_IN_HUB_KEY, STAND_IN_URL, standInBackupService, type StandInBacku
 export const PASSWORD = 'correct horse battery staple';
 export const BASE = 'http://localhost/api/remote-access/backups';
 
-export async function configure(name: string): Promise<void> {
+export async function configure(name: string, autoBackup: Record<string, unknown> = {}): Promise<void> {
   await writeConfig({
     version: getLatestSchemaVersion(),
     screens: [{ id: 's1', name, modules: [], backgroundImage: '' }],
-    settings: { rotationIntervalMs: 30000, displayWidth: 1080, displayHeight: 1920, timezone: 'America/Chicago', autoBackup: { enabled: true, keep: 3 } },
+    settings: { rotationIntervalMs: 30000, displayWidth: 1080, displayHeight: 1920, timezone: 'America/Chicago', autoBackup: { enabled: true, keep: 3, ...autoBackup } },
   } as unknown as ScreenConfiguration);
 }
 

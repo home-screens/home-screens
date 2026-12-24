@@ -26,6 +26,11 @@ export interface BackupPasswordModalProps {
    * the hub, which never comes to the browser. Offered first.
    */
   onUseSaved?: () => void;
+  /**
+   * For `enter`: the backup itself was locked too and has just been opened.
+   * Without a word about it this window reads as the same question again.
+   */
+  backupOpened?: boolean;
   /** Shown above the fields after a failed attempt. */
   error?: string | null;
   busy?: boolean;
@@ -38,6 +43,7 @@ export default function BackupPasswordModal({
   mode,
   purpose = 'export',
   onUseSaved,
+  backupOpened = false,
   error,
   busy = false,
   onSubmit,
@@ -77,7 +83,9 @@ export default function BackupPasswordModal({
           titleId="backup-password-title"
           title={mode === 'set'
             ? t('settings.dataPage.backupPassword.setTitle')
-            : t('settings.dataPage.backupPassword.enterTitle')}
+            : backupOpened
+              ? t('settings.dataPage.backupPassword.keysTitle')
+              : t('settings.dataPage.backupPassword.enterTitle')}
           onClose={onClose}
           closable={!busy}
         />
@@ -89,7 +97,9 @@ export default function BackupPasswordModal({
                 : t('settings.dataPage.backupPassword.setDescription')
               : onUseSaved
                 ? t('settings.dataPage.backupPassword.enterSavedDescription')
-                : t('settings.dataPage.backupPassword.enterDescription')}
+                : backupOpened
+                  ? t('settings.dataPage.backupPassword.keysDescription')
+                  : t('settings.dataPage.backupPassword.enterDescription')}
           </FieldHint>
 
           {mode === 'enter' && onUseSaved && (

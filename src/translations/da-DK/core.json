@@ -676,10 +676,14 @@
     "openLibrary": "Åbn Billeder & videoer",
     "leftOut": "Gemt, men dine billeder kunne ikke komme med. Prøv igen for at tage dem med.",
     "restoreConfirm": {
-      "one": "Denne sikkerhedskopi har {count} billede ({size}). Et billede med samme navn, der allerede er på Home Screens, bliver erstattet; intet bliver fjernet.",
-      "other": "Denne sikkerhedskopi har {count} billeder og videoer ({size}). Et billede med samme navn, der allerede er på Home Screens, bliver erstattet; intet bliver fjernet."
+      "one": "Denne sikkerhedskopi har {count} billede ({size}).",
+      "other": "Denne sikkerhedskopi har {count} billeder og videoer ({size})."
     },
-    "restoreConfirmButton": "Gendan",
+    "restoreSameName": "Hvis et andet billede her har samme navn, bliver det også liggende, med et tal føjet til navnet.",
+    "restoreKept": {
+      "one": "{count} billede, der var her med samme navn, er også beholdt, med et tal føjet til navnet.",
+      "other": "{count} billeder og videoer, der var her med samme navne, er også beholdt, med et tal føjet til navnet."
+    },
     "restoreMissing": "Nogle skærme bruger billeder, der ikke var med i denne sikkerhedskopi. Åbn Billeder & videoer for at se hvilke.",
     "phoneRestoreMissing": "Nogle skærme bruger billeder, der ikke var med i denne sikkerhedskopi. Du kan se hvilke på computeren under {place}.",
     "phoneRow": "Billeder i sikkerhedskopien",
@@ -1002,7 +1006,10 @@
     "removeTitle": "Fjern “{name}”?",
     "clearTitle": "Ryd “{name}”?",
     "cantUndo": "Det kan ikke fortrydes.",
-    "backupFirst": "Home Screens gemmer først en sikkerhedskopi. Fortryder du, kan du gendanne den under {place} på en computer."
+    "backupFirst": "Home Screens gemmer først en sikkerhedskopi. Fortryder du, kan du gendanne den under {place} på en computer.",
+    "noCopyTitle": "Gendan uden vej tilbage?",
+    "noCopyBody": "En sikkerhedskopi af, hvordan alt er nu, kunne ikke gemmes. Måske er der ikke mere plads på Home Screens. Hvis du fortsætter, kan gendannelsen ikke fortrydes. Intet er ændret endnu.",
+    "noCopyButton": "Gendan alligevel"
   },
   "library": {
     "mainFolder": "Hovedmappe"

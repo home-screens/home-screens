@@ -77,7 +77,7 @@ describe('POST /api/backup with a copy kept on the hub', () => {
     const res = await POST(post({ _auto: copy.name }));
     expect(res.status).toBe(200);
     expect((await readConfig()).screens[0].name).toBe('Kitchen');
-    expect((await listAutoBackups()).map((c) => c.name)).toEqual([copy.name]);
+    expect((await listAutoBackups()).filter((c) => !c.beforeRestore).map((c) => c.name)).toEqual([copy.name]);
   });
 
   it('restores a zip copy, pictures and all, and leaves the copy where it was', async () => {
@@ -106,7 +106,7 @@ describe('POST /api/backup with a copy kept on the hub', () => {
     const res = await POST(post({ _auto: copy.name, _passphrase: 'wrong password' }));
     expect(res.status).toBe(400);
     expect(await res.json()).toMatchObject({ code: 'bad_passphrase' });
-    expect((await listAutoBackups()).map((c) => c.name)).toEqual([copy.name]);
+    expect((await listAutoBackups()).filter((c) => !c.beforeRestore).map((c) => c.name)).toEqual([copy.name]);
   });
 
   it('asks for the password, and unlocks with the saved one without it ever leaving the hub', async () => {

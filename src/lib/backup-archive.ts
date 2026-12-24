@@ -9,8 +9,9 @@
  * request, streamed to disk), its central directory is read once to pull out
  * the bundle and list the picture entries, and the restore then streams each
  * picture out of it. The staged file is removed when the restore finishes,
- * whatever the outcome, except a refusal about its saved keys, which the
- * editor answers by posting it again (`keepStagedArchive`). Anything older
+ * whatever the outcome, except a refusal that is a question (its saved keys,
+ * or no copy to go back to), answered by posting it again
+ * (`keepStagedArchive`). Anything older
  * than a quarter of an hour is swept on the next upload, or once it has gone
  * stale if no upload comes (a phone that lost Wi-Fi between the two calls, a
  * password window closed and walked away from).
@@ -207,6 +208,8 @@ export interface ArchivePictureEntry {
   entryName: string;
   libraryPath: string;
   bytes: number;
+  /** The checksum the zip keeps of the file's contents. */
+  crc32: number;
 }
 
 export interface ArchivePluginImageEntry extends PluginImageRef {
@@ -220,6 +223,8 @@ export interface InspectedArchive {
   pictures: ArchivePictureEntry[];
   /** Pictures plugins saved. */
   pluginImages: ArchivePluginImageEntry[];
+  /** The zip's own comment: where a backup kept away from home carries its key note (`backup-key-note.ts`). */
+  comment: string;
   /** Entries that are not pictures of ours (see `pictureEntryPath`). */
   skipped: number;
 }
@@ -278,7 +283,7 @@ export async function inspectRestoreArchive(file: string, maxBundleBytes: number
       }
       const libraryPath = pictureEntryPath(entry.fileName);
       if (!libraryPath) { skipped += 1; return; }
-      pictures.push({ entryName: entry.fileName, libraryPath, bytes: entry.uncompressedSize });
+      pictures.push({ entryName: entry.fileName, libraryPath, bytes: entry.uncompressedSize, crc32: entry.crc32 });
     });
   } catch {
     return null;
@@ -286,7 +291,7 @@ export async function inspectRestoreArchive(file: string, maxBundleBytes: number
     zipfile.close();
   }
   if (bundleText === null) return null;
-  return { bundleText, pictures, pluginImages, skipped };
+  return { bundleText, comment: String(zipfile.comment ?? ''), pictures, pluginImages, skipped };
 }
 
 /**

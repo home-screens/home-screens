@@ -38,7 +38,12 @@ describe('backupHeadline', () => {
   });
 
   it('waits for the first backup', () => {
-    expect(backupHeadline(true, status({ lastOkAt: null, lastAttemptAt: null, copies: [] }))).toEqual({ kind: 'waiting' });
+    expect(backupHeadline(true, status({ lastOkAt: null, lastAttemptAt: null, copies: [] }))).toEqual({ kind: 'waiting', hasCopies: false });
+  });
+
+  it('does not call the next backup the first one when some are kept already', () => {
+    const copies = [{ name: 'home-screens-auto-backup-before-restore-2026-11-16-0900.json', beforeRemoval: true, beforeRestore: true }] as unknown as AutoBackupStatus['copies'];
+    expect(backupHeadline(true, status({ lastOkAt: null, lastAttemptAt: null, copies }))).toEqual({ kind: 'waiting', hasCopies: true });
   });
 
   it('is behind with the reason when the last try failed, at least one day', () => {
@@ -56,6 +61,24 @@ describe('backupHeadline', () => {
     expect(backupHeadline(true, status({ picturesLeftOut, keysLeftOut: 'no-backup-password' }))).toEqual({ kind: 'partial', leftOut: 'pictures' });
     expect(backupHeadline(true, status({ keysLeftOut: 'no-backup-password' }))).toEqual({ kind: 'partial', leftOut: 'keys' });
     expect(backupHeadline(true, status({ pluginsLeftOut: ['Big one'] }))).toEqual({ kind: 'partial', leftOut: 'plugins' });
+  });
+});
+
+describe('pictures left out by the schedule', () => {
+  const withPictures = (value: boolean) => status({ copies: [{ ...status().copies[0], withPictures: value }] });
+
+  it('is said while screens use pictures the backups do not hold', () => {
+    expect(backupHeadline(true, status(), { choice: 'off', used: 3 })).toEqual({ kind: 'noPictures', coming: false });
+    expect(backupHeadline(true, status(), { choice: 'off', used: 0 })).toEqual({ kind: 'good' });
+  });
+
+  it('says they are coming until a backup has them', () => {
+    expect(backupHeadline(true, withPictures(false), { choice: 'used', used: 3 })).toEqual({ kind: 'noPictures', coming: true });
+    expect(backupHeadline(true, withPictures(true), { choice: 'used', used: 3 })).toEqual({ kind: 'good' });
+  });
+
+  it('never hides a real problem', () => {
+    expect(backupHeadline(true, status({ daysWithout: 3 }), { choice: 'off', used: 3 })).toMatchObject({ kind: 'behind' });
   });
 });
 

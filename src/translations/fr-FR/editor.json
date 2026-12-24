@@ -1050,6 +1050,8 @@
         "setDescription": "Ce mot de passe verrouille les clés et les comptes dans votre fichier de sauvegarde. Il vous faudra le saisir pour les remettre en place.",
         "enterTitle": "Cette sauvegarde est verrouillée",
         "enterDescription": "Saisissez le mot de passe choisi lors de la création de cette sauvegarde.",
+        "keysTitle": "Les clés ont leur propre verrou",
+        "keysDescription": "La sauvegarde est ouverte. Les clés et les comptes qu'elle contient sont verrouillés à part, avec le mot de passe de sauvegarde en place quand elle a été faite. Le code de récupération ne les ouvre pas.",
         "passwordLabel": "Mot de passe",
         "confirmLabel": "Confirmer le mot de passe",
         "tooShort": "Utilisez au moins {count} caractères.",
@@ -1069,19 +1071,18 @@
         "signInAgain": "Cette sauvegarde contenait le mot de passe de votre éditeur. Reconnectez-vous avec le mot de passe de cette sauvegarde.",
         "ipRulesNotRestored": "Vos règles d'adresses réseau sont restées désactivées, car cet appareil ne figure pas sur la liste restaurée. Vous pouvez les réactiver dans {place}.",
         "loginNotRestored": "Le mot de passe de l'éditeur contenu dans cette sauvegarde était inutilisable ; celui de cet appareil reste inchangé.",
-        "plaintextTitle": "Cette sauvegarde contient vos clés",
         "plaintextMessage": "Elle contient vos clés API, vos comptes connectés et le mot de passe de votre éditeur. La restauration remplacera ceux de cet appareil.",
-        "plaintextConfirm": "Restaurer",
         "wrongPassword": "Ce mot de passe n'a pas fonctionné. Réessayez, ou restaurez sans vos clés.",
         "damagedKeys": "Les clés de ce fichier sont endommagées et illisibles. Vous pouvez tout de même restaurer le reste.",
         "reloadFailed": "Votre sauvegarde a été restaurée, mais l'éditeur n'a pas pu se recharger. Actualisez la page pour la voir.",
         "finished": "Restauration terminée. Tout ce que contenait cette sauvegarde est de retour.",
+        "finishedShort": "Restauration terminée.",
+        "keysLeftOut": "Vos clés et vos comptes ont été laissés de côté : ceux d'ici n'ont pas changé. Ajoutez à nouveau dans les Paramètres ceux qui manquent.",
         "finishedPluginsAwaiting": {
           "one": "Restauration terminée. {count} plugin doit encore être réinstallé.",
           "other": "Restauration terminée. {count} plugins doivent encore être réinstallés."
         },
         "savedPasswordWrong": "Le mot de passe de sauvegarde enregistré n'ouvre pas cette sauvegarde. Saisissez celui avec lequel elle a été créée.",
-        "restoreAnyway": "Restaurer quand même",
         "pluginsAwaiting": {
           "one": "{count} plugin doit être réinstallé : {names}. Ouvrez Plugins dans l'éditeur pour le remettre.",
           "other": "{count} plugins doivent être réinstallés : {names}. Ouvrez Plugins dans l'éditeur pour les remettre."
@@ -1092,11 +1093,6 @@
         }
       },
       "description": "Enregistrez une copie de tout, et remettez-la en place.",
-      "restoreConfirm": {
-        "title": "Restaurer depuis un fichier ?",
-        "message": "Cela remplace tous vos réglages, écrans, tâches et menus par ce que contient le fichier. Tout ce que vous avez modifié depuis la création de ce fichier sera perdu. L'opération est irréversible : enregistrez d'abord une sauvegarde si vous voulez pouvoir revenir à la configuration d'aujourd'hui.",
-        "confirm": "Choisir un fichier…"
-      },
       "autoBackup": {
         "heading": "Sauvegardes automatiques",
         "stateOn": "Activées",
@@ -1117,7 +1113,7 @@
           "one": "sauvegarde",
           "other": "sauvegardes"
         },
-        "keepHelp": "Les plus anciennes sont supprimées pour faire de la place. Celles enregistrées juste avant une suppression sont comptées à part et gardées au moins une semaine, jusqu'à 30.",
+        "keepHelp": "Les plus anciennes sont supprimées pour faire de la place. Celles enregistrées juste avant une suppression ou une restauration sont comptées à part et gardées au moins une semaine, jusqu'à 30.",
         "picturesHelp": "Les photos alourdissent beaucoup chaque sauvegarde. Une fois par semaine suffit pour la plupart des foyers.",
         "keys": {
           "label": "Inclure mes clés et mes comptes connectés",
@@ -1263,6 +1259,7 @@
           "keys": "Clés",
           "pictures": "Photos",
           "beforeRemoval": "Avant une suppression",
+          "beforeRestore": "Avant une restauration",
           "download": "Télécharger",
           "restore": "Restaurer",
           "remove": "Supprimer",
@@ -1272,7 +1269,10 @@
           "restoreConfirm": {
             "title": "Restaurer cette sauvegarde ?",
             "saved": "Enregistrée le {when}.",
+            "holds": "Elle contient : {contents}",
             "message": "Cela remplace tous vos réglages, écrans, tâches et menus par ce que contient la sauvegarde. Tout ce que vous avez modifié depuis sera perdu.",
+            "copyFirst": "Une copie de l'état actuel est d'abord enregistrée. Elle porte la mention « Avant une restauration » dans la liste, pour que vous puissiez y revenir.",
+            "copyFirstKeys": "Vos clés et vos comptes ne sont dans cette copie que si vos sauvegardes automatiques les contiennent.",
             "pictures": {
               "one": "Remet en place {count} photo ({size}).",
               "other": "Remet en place {count} photos et vidéos ({size})."
@@ -1296,12 +1296,16 @@
           "keys": "Sauvegardé, sans vos clés",
           "plugins": "Sauvegardé, sans certains plugins"
         },
+        "picturesLeftOut": "Les photos utilisées par vos écrans ({size}) ne sont pas dans ces sauvegardes.",
+        "picturesComing": "Vos photos seront dans la prochaine sauvegarde.",
+        "includePictures": "Inclure mes photos",
         "behind": {
           "one": "Aucune sauvegarde depuis {count} jour",
           "other": "Aucune sauvegarde depuis {count} jours"
         },
         "behindMissed": "Ce hub était éteint ou occupé au moment prévu.",
         "waiting": "La première sauvegarde arrive",
+        "waitingNext": "La prochaine sauvegarde arrive",
         "waitingHelp": "Elle sera enregistrée à la prochaine heure prévue.",
         "never": "Rien n’est encore sauvegardé",
         "neverHelp": "Home Screens peut enregistrer chaque nuit une copie de vos écrans, de votre famille, de vos tâches et de vos photos, et garder les plus récentes. Vous pourrez modifier les détails plus tard.",
@@ -1315,6 +1319,7 @@
           "failed": "{day} : une sauvegarde a été tentée et n’a pas fonctionné",
           "missed": "{day} : aucune sauvegarde, ce hub était éteint ou occupé",
           "none": "{day} : aucune sauvegarde prévue",
+          "unknown": "{day} : on ne sait rien de ce jour",
           "oneWithout": {
             "failed": "{day} : n’a pas fonctionné",
             "missed": "{day}, sauvegarde manquée : ce hub était éteint ou occupé"

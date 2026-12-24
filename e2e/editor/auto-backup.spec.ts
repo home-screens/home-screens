@@ -124,7 +124,11 @@ test.describe('Defaults › Backups & data › Automatic backups', () => {
     await page.getByRole('button', { name: 'Restore', exact: true }).last().click();
     await expect(page.getByTestId('restore-finished')).toBeVisible();
     expect((await (await request.get('/api/config')).json()).screens[0].name).toBe('Kitchen');
-    // The copy is still there after the restore.
+    // The copy is still there after the restore, under the one saved just before it.
+    await expect(copy).toHaveCount(2);
+    await expect(copy.first()).toContainText('Before a restore');
+    await copy.first().getByRole('button', { name: 'Delete' }).click();
+    await page.getByRole('button', { name: 'Delete', exact: true }).last().click();
     await expect(copy).toHaveCount(1);
 
     await copy.getByRole('button', { name: 'Delete' }).click();

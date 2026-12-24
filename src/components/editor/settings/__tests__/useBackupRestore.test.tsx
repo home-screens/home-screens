@@ -82,9 +82,14 @@ function hub(...restoreAnswers: (Response | Error)[]) {
   return posted;
 }
 
+const when = { full: (iso: string) => `at ${iso}` };
+const question = enUSEditor.settings.dataPage.autoBackup.copies.restoreConfirm;
+/** What the one question said. */
+const asked = () => mocks.confirm.mock.calls[0][0];
+
 function mount() {
   const onRestored = vi.fn();
-  const { result } = renderHook(() => useBackupRestore({ onRestored }), { wrapper });
+  const { result } = renderHook(() => useBackupRestore({ onRestored, when }), { wrapper });
   return { result, onRestored };
 }
 
@@ -112,6 +117,7 @@ const OPEN_KEYS = { ...PLAIN, credentials: { v: 1, encrypted: false, data: {} } 
 function staged(over: Record<string, unknown> = {}) {
   return {
     id: 'staged-1',
+    holds: { screens: true, family: false, lists: false },
     hasCredentials: false,
     credentialsEncrypted: false,
     hasCustomIcons: false,
@@ -123,9 +129,10 @@ function staged(over: Record<string, unknown> = {}) {
 
 function autoCopy(over: Partial<AutoCopyRestore['summary']> = {}, hasSavedPassword = false): AutoCopyRestore {
   return {
-    copy: { name: 'home-screens-auto.json' } as AutoCopyRestore['copy'],
+    copy: { name: 'home-screens-auto.json', savedAt: '2026-11-16T09:00:00.000Z' } as AutoCopyRestore['copy'],
     summary: staged(over) as unknown as AutoCopyRestore['summary'],
     hasSavedPassword,
+    savedWords: 'Monday at 3:00 AM',
   };
 }
 
@@ -161,7 +168,7 @@ describe('a JSON file', () => {
 
     await act(async () => { await result.current.restoreFile(jsonFile(PLAIN)); });
 
-    expect(mocks.confirm).not.toHaveBeenCalled();
+    expect(mocks.confirm).toHaveBeenCalledTimes(1);
     expect(posted).toEqual([PLAIN]);
     expect(mocks.importConfig).toHaveBeenCalledTimes(1);
     expect(onRestored).toHaveBeenCalledTimes(1);
@@ -181,22 +188,72 @@ describe('a JSON file', () => {
     expect(posted).toEqual([]);
   });
 
-  it('asks before restoring keys anyone could read, and stops on No', async () => {
+  it('asks once, with the date and what is in it, and Cancel posts nothing', async () => {
     const posted = hub();
     mocks.confirm.mockResolvedValue(false);
     const { result } = mount();
 
-    await act(async () => { await result.current.restoreFile(jsonFile(OPEN_KEYS)); });
+    await act(async () => {
+      await result.current.restoreFile(jsonFile({ ...OPEN_KEYS, _createdAt: '2025-03-01T10:00:00.000Z', chores: { chores: [] }, todos: { lists: [] } }));
+    });
 
     expect(mocks.confirm).toHaveBeenCalledTimes(1);
-    expect(mocks.confirm.mock.calls[0][0]).toMatchObject({
-      title: restoreWords.plaintextTitle,
-      message: restoreWords.plaintextMessage,
-      confirmLabel: restoreWords.plaintextConfirm,
-      variant: 'danger',
-    });
+    expect(asked()).toMatchObject({ title: question.title, confirmLabel: question.confirm, variant: 'danger' });
+    expect(asked().message.split('\n\n')).toEqual([
+      'Saved at 2025-03-01T10:00:00.000Z.',
+      'In it: Screens & settings \u00b7 Family & chores \u00b7 Lists, notes & meals \u00b7 Keys & sign-ins',
+      question.message,
+      restoreWords.plaintextMessage,
+      `${question.copyFirst} ${question.copyFirstKeys}`,
+    ]);
     expect(posted).toEqual([]);
     expect(result.current.finished).toBe(false);
+  });
+
+  it('says a JSON file that is not one of ours is not a backup, without asking about it', async () => {
+    const posted = hub();
+    const { result } = mount();
+
+    await act(async () => { await result.current.restoreFile(jsonFile({ name: 'package' })); });
+
+    expect(mocks.alert).toHaveBeenCalledWith(enUSCore.refusals.backup.notABackup);
+    expect(mocks.confirm).not.toHaveBeenCalled();
+    expect(posted).toEqual([]);
+  });
+
+  const noCopy = () => json({ error: 'no copy', code: 'backup.noCopyBefore' }, 409);
+
+  it('asks again before anything is replaced when no copy could be saved, and a yes goes on without one', async () => {
+    const posted = hub(noCopy(), json({ restored: { config: true }, copySaved: false }));
+    const { result } = mount();
+
+    await act(async () => { await result.current.restoreFile(jsonFile(PLAIN)); });
+
+    expect(mocks.confirm).toHaveBeenLastCalledWith(expect.objectContaining({
+      title: enUSCore.confirm.noCopyTitle, message: enUSCore.confirm.noCopyBody, confirmLabel: enUSCore.confirm.noCopyButton,
+    }));
+    expect(posted).toEqual([PLAIN, { ...PLAIN, _withoutCopy: true }]);
+    expect(mocks.alert).not.toHaveBeenCalled();
+    expect(result.current.finished).toBe(true);
+  });
+
+  it('posts nothing more when the answer to that is no', async () => {
+    const posted = hub(noCopy());
+    mocks.confirm.mockResolvedValueOnce(true).mockResolvedValueOnce(false);
+    const { result } = mount();
+
+    await act(async () => { await result.current.restoreFile(jsonFile(PLAIN)); });
+
+    expect(posted).toEqual([PLAIN]);
+    expect(mocks.alert).not.toHaveBeenCalled();
+    expect(result.current).toMatchObject({ finished: false, busy: false });
+  });
+
+  it('counts the pictures kept beside restored ones', async () => {
+    hub(json({ restored: { config: true }, pictures: { keptBeside: 2 } }));
+    const { result } = mount();
+    await act(async () => { await result.current.restoreFile(jsonFile(PLAIN)); });
+    expect(result.current.picturesKept).toBe(2);
   });
 
   it('opens the password window for locked keys without posting, then posts the typed password', async () => {
@@ -208,11 +265,11 @@ describe('a JSON file', () => {
 
     await act(async () => { await result.current.restoreFile(jsonFile(LOCKED)); });
     expect(posted).toEqual([]);
-    expect(result.current.passwordPrompt).toEqual({ error: null, canUseSaved: false });
+    expect(result.current.passwordPrompt).toEqual({ error: null, canUseSaved: false, backupOpened: false });
 
     await act(async () => { await result.current.submitPassword('guess'); });
     expect(posted[0]).toEqual({ ...LOCKED, _passphrase: 'guess' });
-    expect(result.current.passwordPrompt).toEqual({ error: restoreWords.wrongPassword, canUseSaved: false });
+    expect(result.current.passwordPrompt).toEqual({ error: restoreWords.wrongPassword, canUseSaved: false, backupOpened: false });
     expect(result.current.finished).toBe(false);
 
     await act(async () => { await result.current.submitPassword('right'); });
@@ -249,7 +306,7 @@ describe('a JSON file', () => {
 
     await act(async () => { await result.current.restoreFile(jsonFile(PLAIN)); });
 
-    expect(result.current.passwordPrompt).toEqual({ error: null, canUseSaved: false });
+    expect(result.current.passwordPrompt).toEqual({ error: null, canUseSaved: false, backupOpened: false });
     expect(mocks.alert).not.toHaveBeenCalled();
   });
 
@@ -271,6 +328,7 @@ describe('a JSON file', () => {
     await act(async () => { await result.current.restoreWithoutKeys(); });
 
     expect(posted).toEqual([PLAIN]);
+    expect(result.current.keysLeftOut).toBe(true);
     expect(result.current.passwordPrompt).toBeNull();
     expect(result.current.finished).toBe(true);
   });
@@ -367,21 +425,27 @@ describe('a JSON file', () => {
 });
 
 describe('a zip staged on the hub', () => {
-  it('asks about its pictures, then posts only the id the hub gave it', async () => {
-    mocks.stageZipBackup.mockResolvedValue(staged({ pictures: { count: 3, bytes: 2048, skipped: 0 } }));
+  it('asks once about everything in it, then posts only the id the hub gave it', async () => {
+    mocks.stageZipBackup.mockResolvedValue(staged({
+      savedAt: '2025-03-01T10:00:00.000Z', pictures: { count: 3, bytes: 2048, skipped: 0 }, usesCustomIcons: true, hasCredentials: true,
+    }));
     const posted = hub(json({ restored: { config: true } }));
     const { result } = mount();
 
     await act(async () => { await result.current.restoreFile(zipFile()); });
 
     expect(mocks.confirm).toHaveBeenCalledTimes(1);
-    expect(mocks.confirm.mock.calls[0][0]).toMatchObject({ confirmLabel: enUSCore.pictureBackup.restoreConfirmButton, variant: 'danger' });
-    expect(mocks.confirm.mock.calls[0][0].message).toContain('3');
+    const { message } = asked();
+    expect(message).toContain('Saved at 2025-03-01T10:00:00.000Z.');
+    expect(message).toContain('Puts back 3 pictures');
+    expect(message).toContain(enUSCore.customIcons.backup.restoreNoIcons);
+    expect(message).toContain(restoreWords.plaintextMessage);
     expect(posted).toEqual([{ _archive: 'staged-1' }]);
     expect(result.current.finished).toBe(true);
+    expect(result.current.keysLeftOut).toBe(false);
   });
 
-  it('stops when the pictures question is answered No', async () => {
+  it('changes nothing on Cancel', async () => {
     mocks.stageZipBackup.mockResolvedValue(staged({ pictures: { count: 3, bytes: 2048, skipped: 0 } }));
     mocks.confirm.mockResolvedValue(false);
     const posted = hub();
@@ -393,21 +457,25 @@ describe('a zip staged on the hub', () => {
     expect(result.current.busy).toBe(false);
   });
 
-  it('asks pictures, icons and plain keys in that order', async () => {
-    mocks.stageZipBackup.mockResolvedValue(staged({
-      pictures: { count: 1, bytes: 10, skipped: 0 }, usesCustomIcons: true, hasCredentials: true,
-    }));
-    hub(json({ restored: { config: true } }));
+  it('asks for no second password when what opened the backup opens its keys too', async () => {
+    mocks.stageZipBackup.mockResolvedValue(staged({ hasCredentials: true, credentialsEncrypted: true, keysUnlocked: true }));
+    const posted = hub(json({ restored: { config: true } }));
     const { result } = mount();
 
     await act(async () => { await result.current.restoreFile(zipFile()); });
 
-    expect(mocks.confirm.mock.calls.map(([options]) => options.confirmLabel)).toEqual([
-      enUSCore.pictureBackup.restoreConfirmButton,
-      restoreWords.restoreAnyway,
-      restoreWords.plaintextConfirm,
-    ]);
-    expect(mocks.confirm.mock.calls[1][0].message).toBe(enUSCore.customIcons.backup.restoreNoIcons);
+    expect(result.current.passwordPrompt).toBeNull();
+    expect(posted).toEqual([{ _archive: 'staged-1' }]);
+  });
+
+  it('says the keys have a lock of their own when the backup was opened and they were not', async () => {
+    mocks.stageZipBackup.mockResolvedValue(staged({ hasCredentials: true, credentialsEncrypted: true, keysUnlocked: false }));
+    hub();
+    const { result } = mount();
+
+    await act(async () => { await result.current.restoreFile(zipFile()); });
+
+    expect(result.current.passwordPrompt).toEqual({ error: null, canUseSaved: false, backupOpened: true });
   });
 
   it('asks the hub to leave the keys out when the password is skipped', async () => {
@@ -415,7 +483,7 @@ describe('a zip staged on the hub', () => {
     const posted = hub(json({ restored: { config: true } }));
     const { result } = mount();
     await act(async () => { await result.current.restoreFile(zipFile()); });
-    expect(result.current.passwordPrompt).toEqual({ error: null, canUseSaved: false });
+    expect(result.current.passwordPrompt).toEqual({ error: null, canUseSaved: false, backupOpened: false });
 
     await act(async () => { await result.current.restoreWithoutKeys(); });
 
@@ -428,7 +496,7 @@ describe('a zip staged on the hub', () => {
     hub(json({ restored: { config: true }, missingPictures: 2 }));
     const { result } = mount();
     await act(async () => { await result.current.restoreFile(zipFile()); });
-    expect(result.current.passwordPrompt).toEqual({ error: null, canUseSaved: false });
+    expect(result.current.passwordPrompt).toEqual({ error: null, canUseSaved: false, backupOpened: false });
 
     const { running } = await whileAlertOpen(() => result.current.submitPassword('right'));
     expect(mocks.alert).toHaveBeenCalledWith(enUSCore.pictureBackup.restoreMissing, restoreWords.completeTitle);
@@ -462,7 +530,7 @@ describe('a zip staged on the hub', () => {
 });
 
 describe('a copy kept on the hub', () => {
-  it('posts the copy by name with no further questions, even with pictures and plain keys', async () => {
+  it('asks the same one question, dated the way its row is, then posts the copy by name', async () => {
     const posted = hub(json({ restored: { config: true } }));
     const { result } = mount();
 
@@ -470,22 +538,19 @@ describe('a copy kept on the hub', () => {
       await result.current.restoreAutoCopy(autoCopy({ hasCredentials: true, pictures: { count: 4, bytes: 99, skipped: 0 } }));
     });
 
-    expect(mocks.confirm).not.toHaveBeenCalled();
+    expect(mocks.confirm).toHaveBeenCalledTimes(1);
+    expect(asked().message).toContain('Saved Monday at 3:00 AM.');
     expect(posted).toEqual([{ _auto: 'home-screens-auto.json' }]);
     expect(result.current.finished).toBe(true);
   });
 
-  it('still asks about icons the copy does not carry', async () => {
+  it('changes nothing on Cancel', async () => {
     mocks.confirm.mockResolvedValue(false);
     const posted = hub();
     const { result } = mount();
 
-    await act(async () => { await result.current.restoreAutoCopy(autoCopy({ usesCustomIcons: true })); });
+    await act(async () => { await result.current.restoreAutoCopy(autoCopy()); });
 
-    expect(mocks.confirm.mock.calls[0][0]).toMatchObject({
-      message: enUSCore.customIcons.backup.restoreNoIcons,
-      confirmLabel: restoreWords.restoreAnyway,
-    });
     expect(posted).toEqual([]);
   });
 
@@ -494,11 +559,11 @@ describe('a copy kept on the hub', () => {
     const { result } = mount();
 
     await act(async () => { await result.current.restoreAutoCopy(autoCopy({ hasCredentials: true, credentialsEncrypted: true }, true)); });
-    expect(result.current.passwordPrompt).toEqual({ error: null, canUseSaved: true });
+    expect(result.current.passwordPrompt).toEqual({ error: null, canUseSaved: true, backupOpened: false });
 
     await act(async () => { await result.current.submitPassword({ saved: true }); });
     expect(posted).toEqual([{ _auto: 'home-screens-auto.json', _useSavedPassword: true }]);
-    expect(result.current.passwordPrompt).toEqual({ error: restoreWords.savedPasswordWrong, canUseSaved: true });
+    expect(result.current.passwordPrompt).toEqual({ error: restoreWords.savedPasswordWrong, canUseSaved: true, backupOpened: false });
   });
 
   it('does not offer a saved password the hub does not hold', async () => {
@@ -507,7 +572,7 @@ describe('a copy kept on the hub', () => {
 
     await act(async () => { await result.current.restoreAutoCopy(autoCopy({ hasCredentials: true, credentialsEncrypted: true }, false)); });
 
-    expect(result.current.passwordPrompt).toEqual({ error: null, canUseSaved: false });
+    expect(result.current.passwordPrompt).toEqual({ error: null, canUseSaved: false, backupOpened: false });
   });
 
   it('closes the password window when asked to', async () => {

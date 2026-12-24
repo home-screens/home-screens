@@ -1050,6 +1050,8 @@
         "setDescription": "Det här lösenordet låser nycklarna och kontona i din säkerhetskopia. Du behöver det för att lägga tillbaka dem.",
         "enterTitle": "Den här säkerhetskopian är låst",
         "enterDescription": "Ange lösenordet du valde när du gjorde säkerhetskopian.",
+        "keysTitle": "Nycklarna har ett eget lås",
+        "keysDescription": "Säkerhetskopian är öppen. Nycklarna och kontona i den är låsta för sig, med det lösenord för säkerhetskopior som gällde när den gjordes. Återställningskoden öppnar dem inte.",
         "passwordLabel": "Lösenord",
         "confirmLabel": "Bekräfta lösenordet",
         "tooShort": "Använd minst {count} tecken.",
@@ -1069,19 +1071,18 @@
         "signInAgain": "Den här säkerhetskopian innehöll ditt lösenord till redigeraren. Logga in igen med lösenordet från säkerhetskopian.",
         "ipRulesNotRestored": "Dina regler för nätverksadresser lämnades avstängda, eftersom den här enheten inte finns med på den återställda listan. Du kan slå på dem igen i {place}.",
         "loginNotRestored": "Lösenordet till redigeraren i den här säkerhetskopian gick inte att använda, så lösenordet på den här enheten är oförändrat.",
-        "plaintextTitle": "Den här säkerhetskopian innehåller dina nycklar",
         "plaintextMessage": "Den innehåller dina API-nycklar, anslutna konton och lösenordet till redigeraren. En återställning ersätter dem som finns på den här enheten.",
-        "plaintextConfirm": "Återställ",
         "wrongPassword": "Det lösenordet fungerade inte. Försök igen, eller återställ utan dina nycklar.",
         "damagedKeys": "Nycklarna i den här filen är skadade och går inte att läsa. Du kan fortfarande återställa allt annat.",
         "reloadFailed": "Säkerhetskopian är återställd, men redigeraren kunde inte laddas om. Ladda om sidan för att se den.",
         "finished": "Återställningen är klar. Allt från säkerhetskopian är tillbaka.",
+        "finishedShort": "Återställningen är klar.",
+        "keysLeftOut": "Dina nycklar och konton togs inte med, så de som finns här är kvar som de var. Saknas något lägger du till det igen i Inställningar.",
         "finishedPluginsAwaiting": {
           "one": "Återställningen är klar. {count} tillägg behöver fortfarande installeras igen.",
           "other": "Återställningen är klar. {count} tillägg behöver fortfarande installeras igen."
         },
         "savedPasswordWrong": "Det sparade lösenordet för säkerhetskopior öppnar inte den här säkerhetskopian. Skriv lösenordet som den gjordes med.",
-        "restoreAnyway": "Återställ ändå",
         "pluginsAwaiting": {
           "one": "{count} tillägg behöver installeras igen: {names}. Öppna Tillägg i redigeraren för att lägga tillbaka det.",
           "other": "{count} tillägg behöver installeras igen: {names}. Öppna Tillägg i redigeraren för att lägga tillbaka dem."
@@ -1092,11 +1093,6 @@
         }
       },
       "description": "Spara en kopia av allt, och lägg tillbaka den.",
-      "restoreConfirm": {
-        "title": "Återställ från en fil?",
-        "message": "Det här ersätter alla dina inställningar, skärmar, sysslor och matsedlar med det som finns i filen. Allt du har ändrat sedan filen gjordes försvinner. Det går inte att ångra, så spara en säkerhetskopia först om du kanske vill ha tillbaka det du har i dag.",
-        "confirm": "Välj en fil…"
-      },
       "autoBackup": {
         "heading": "Automatiska säkerhetskopior",
         "stateOn": "På",
@@ -1117,7 +1113,7 @@
           "one": "säkerhetskopia",
           "other": "säkerhetskopior"
         },
-        "keepHelp": "Äldre säkerhetskopior tas bort för att ge plats. Säkerhetskopior som sparas precis innan något tas bort räknas för sig och behålls i minst en vecka, högst 30 stycken.",
+        "keepHelp": "Äldre säkerhetskopior tas bort för att ge plats. Säkerhetskopior som sparas precis innan något tas bort eller en säkerhetskopia återställs räknas för sig och behålls i minst en vecka, högst 30 stycken.",
         "picturesHelp": "Bilder gör varje säkerhetskopia mycket större. En gång i veckan räcker gott för de flesta hem.",
         "keys": {
           "label": "Ta med mina nycklar och anslutna konton",
@@ -1263,6 +1259,7 @@
           "keys": "Nycklar",
           "pictures": "Bilder",
           "beforeRemoval": "Före en borttagning",
+          "beforeRestore": "Före en återställning",
           "download": "Ladda ned",
           "restore": "Återställ",
           "remove": "Radera",
@@ -1272,7 +1269,10 @@
           "restoreConfirm": {
             "title": "Återställ den här säkerhetskopian?",
             "saved": "Sparad {when}.",
+            "holds": "Den innehåller: {contents}",
             "message": "Det här ersätter alla dina inställningar, skärmar, sysslor och matsedlar med det som finns i säkerhetskopian. Allt du har ändrat sedan dess försvinner.",
+            "copyFirst": "Först sparas en kopia av hur allt är nu. Den är märkt ”Före en återställning” i listan, så att du kan gå tillbaka till den.",
+            "copyFirstKeys": "Dina nycklar och konton finns bara med i den kopian om dina automatiska säkerhetskopior tar med dem.",
             "pictures": {
               "one": "Lägger tillbaka {count} bild ({size}).",
               "other": "Lägger tillbaka {count} bilder och videor ({size})."
@@ -1296,12 +1296,16 @@
           "keys": "Säkerhetskopierat, utan dina nycklar",
           "plugins": "Säkerhetskopierat, utan några av tilläggen"
         },
+        "picturesLeftOut": "Bilderna på dina skärmar ({size}) finns inte med i de här säkerhetskopiorna.",
+        "picturesComing": "Dina bilder kommer med i nästa säkerhetskopia.",
+        "includePictures": "Ta med mina bilder",
         "behind": {
           "one": "Ingen säkerhetskopia på {count} dag",
           "other": "Ingen säkerhetskopia på {count} dagar"
         },
         "behindMissed": "Den här hubben var avstängd eller upptagen när de skulle göras.",
         "waiting": "Den första säkerhetskopian är på väg",
+        "waitingNext": "Nästa säkerhetskopia är på väg",
         "waitingHelp": "Den sparas nästa gång det är dags enligt schemat.",
         "never": "Inget är säkerhetskopierat än",
         "neverHelp": "Home Screens kan spara en kopia av dina skärmar, familjen, sysslorna och bilderna varje natt och behålla de nyaste. Du kan ändra detaljerna senare.",
@@ -1315,6 +1319,7 @@
           "failed": "{day}: ett försök att säkerhetskopiera misslyckades",
           "missed": "{day}: ingen säkerhetskopia, den här hubben var avstängd eller upptagen",
           "none": "{day}: ingen säkerhetskopia var planerad",
+          "unknown": "{day}: inga uppgifter om den här dagen",
           "oneWithout": {
             "failed": "{day}: misslyckades",
             "missed": "{day} hoppades över: den här hubben var avstängd eller upptagen"

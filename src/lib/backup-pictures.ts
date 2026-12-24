@@ -145,27 +145,28 @@ export interface PictureWrite {
 
 export interface PictureWritePlan {
   writes: PictureWrite[];
-  /** Bytes the adds and replaces will put on disk. */
+  /** Bytes the adds and replaces will put on disk. A replaced file stays under another name, so its own bytes are never counted as given back. */
   bytesNeeded: number;
 }
 
 /**
- * What each picture in a backup does to the library. A file already there
- * with the same byte size is kept (no rewrite, no thumbnail churn); a
- * different size is replaced, because a restore means the backup's
- * contents; anything else is added. Nothing is ever deleted: a backup of
- * only the pictures the screens use, restored onto a hub with a full
- * library, must not cost it the rest.
+ * What each picture in a backup does to the library. A file that is already
+ * there, byte for byte (`same`), is left alone (no rewrite, no thumbnail
+ * churn); a `different` one of that name makes way, because a restore means
+ * the backup's contents, and is kept beside it (`library-keep-beside.ts`);
+ * anything else is added. Nothing is ever deleted: a backup of only the
+ * pictures the screens use, restored onto a hub with a full library, must
+ * not cost it the rest.
  */
 export function planPictureWrites(
   entries: readonly { libraryPath: string; bytes: number }[],
-  existingSizes: ReadonlyMap<string, number>,
+  existing: ReadonlyMap<string, 'same' | 'different'>,
 ): PictureWritePlan {
   const writes: PictureWrite[] = [];
   let bytesNeeded = 0;
   for (const entry of entries) {
-    const existing = existingSizes.get(entry.libraryPath);
-    const action: PictureWriteAction = existing === undefined ? 'add' : existing === entry.bytes ? 'keep' : 'replace';
+    const there = existing.get(entry.libraryPath);
+    const action: PictureWriteAction = there === undefined ? 'add' : there === 'same' ? 'keep' : 'replace';
     if (action !== 'keep') bytesNeeded += entry.bytes;
     writes.push({ libraryPath: entry.libraryPath, bytes: entry.bytes, action });
   }

@@ -38,7 +38,7 @@ beforeEach(async () => {
   await write('chores.json', { chores: [] });
   await write('chore-completions.json', { completions: [] });
   await write('rewards.json', { rewards: [], balances: { alex: 5 }, redemptions: [] });
-  await write('meals.json', { savedMeals: [], plan: [], groceryChecked: [], settings: {} });
+  await write('meals.json', { savedMeals: [], plan: [], groceryChecked: {}, settings: { enabledSlots: ['breakfast', 'lunch', 'dinner'], weekStartDay: 'sunday', defaultSlotTimes: {} }, timeFormatLegacyStripped: true });
   await write('todos.json', { lists: [], migratedFromConfig: true });
   await write('secrets.json', { openweathermap_key: 'old-key' });
   await write('google-tokens.json', { access_token: 'old-token' });

@@ -65,6 +65,7 @@ async function restoreFile(page: Page, bundle: unknown) {
     mimeType: 'application/json',
     buffer: Buffer.from(typeof bundle === 'string' ? bundle : JSON.stringify(bundle)),
   });
+  await page.getByRole('dialog', { name: 'Restore this backup?' }).getByRole('button', { name: 'Restore', exact: true }).click();
 }
 
 /** Restore a backup whose plugin cannot come back, and read the notice that says so. */
