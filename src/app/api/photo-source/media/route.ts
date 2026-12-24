@@ -6,6 +6,7 @@ import { listPhotoSource, photoSourceErrorResponse } from '@/lib/photo-sources';
 import { artCount } from '@/lib/photo-sources/art';
 import { icloudOldLinkLastAdded } from '@/lib/icloud-media';
 import { oneDriveFoldersFor } from '@/lib/onedrive-wall';
+import { mayListImmichSource } from '@/lib/immich-wall';
 import { LIBRARY_REVISION_HEADER, libraryRevision } from '@/lib/library-revision';
 
 export const dynamic = 'force-dynamic';
@@ -36,6 +37,9 @@ export const GET = withDisplayAuth(async (request: NextRequest) => {
     if (folders && !folders.has(source.folderId)) {
       return NextResponse.json({ error: 'That folder is not on any screen' }, { status: 403 });
     }
+  }
+  if (source.kind === 'immich' && !(await mayListImmichSource(request, source))) {
+    return NextResponse.json({ error: 'That Immich source is not on any screen' }, { status: 403 });
   }
   const info = params.get('info');
   if (info) {

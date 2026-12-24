@@ -5,6 +5,7 @@ import { missingPermissionBody, type ImmichPermission } from '@/lib/immich-permi
 import { importPictureToLibrary } from '@/lib/library-import';
 import { mintMediaToken } from '@/lib/media-token';
 import { shuffleArray } from '@/lib/shuffle';
+import { rememberImmichPictures } from '@/lib/immich-wall';
 import type { PhotoSource, MediaListItem } from '@/types/config';
 import { PhotoSourceError, isShowingNow, type BrowsePage, type PhotoSourceAdapter, type PickableSource } from './types';
 
@@ -125,6 +126,8 @@ export const immichPhotoSource: PhotoSourceAdapter<'immich'> & PickableSource = 
       assets = shuffleArray([...images, ...videos]).slice(0, count);
     }
     if (!source.assetIds) assets = await withoutExcluded(assets, source);
+    // A wall is served the pictures a list named without a second question to Immich.
+    rememberImmichPictures(assets.map((asset) => asset.id));
     const items = await Promise.all(assets.map(toItem));
     listCache.set(cacheKey, items);
     return items;

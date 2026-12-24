@@ -63,6 +63,16 @@ describe('a OneDrive folder asked for by a wall', () => {
     vi.mocked(hasEditorSession).mockResolvedValue(true);
     expect((await GET(req('kind=onedrive&folderId=documents'))).status).toBe(200);
   });
+
+  it('lets a wall list an Immich source that is on a screen and refuses any other', async () => {
+    vi.mocked(readConfigCached).mockResolvedValue({ screens: [{ modules: [{ config: { photoSource: { kind: 'immich', albumIds: ['aaaa-1111'] } } }] }] } as never);
+    vi.mocked(hasEditorSession).mockResolvedValue(false);
+    expect((await GET(req('kind=immich&albums=aaaa-1111&count=5'))).status).toBe(200);
+    expect((await GET(req('kind=immich&albums=bbbb-2222'))).status).toBe(403);
+    expect((await GET(req('kind=immich'))).status).toBe(403);
+    vi.mocked(hasEditorSession).mockResolvedValue(true);
+    expect((await GET(req('kind=immich'))).status).toBe(200);
+  });
 });
 
 describe('GET /api/photo-source/media', () => {

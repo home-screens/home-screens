@@ -3,6 +3,7 @@ import type { NextRequest } from 'next/server';
 import { withMediaTokenAuth } from '@/lib/api-utils';
 import { immichFetch, isImmichAssetId } from '@/lib/immich';
 import { isPlayableUpstream, PLAYBACK_TIMEOUT_MS, videoPassthrough } from '@/lib/video-proxy';
+import { mayServeImmichPicture } from '@/lib/immich-wall';
 
 export const dynamic = 'force-dynamic';
 
@@ -14,12 +15,14 @@ export const dynamic = 'force-dynamic';
  * buffered, and never entering the 24h ArrayBuffer cache the thumbnail route
  * uses (a whole video in that cache would OOM the hub). Auth accepts the
  * usual display credentials or an `mt` media token bound to this assetId,
- * because a bare <video src> cannot send a Bearer header.
+ * because a bare <video src> cannot send a Bearer header. A wall is served
+ * only videos a list handed out or that belong to a source on a screen.
  */
 export const GET = withMediaTokenAuth(async (request: NextRequest) => {
   const assetId = request.nextUrl.searchParams.get('assetId');
   if (!assetId) return NextResponse.json({ error: 'assetId required' }, { status: 400 });
   if (!isImmichAssetId(assetId)) return NextResponse.json({ error: 'Invalid assetId' }, { status: 400 });
+  if (!(await mayServeImmichPicture(request, assetId))) return NextResponse.json({ error: 'Not a video on this display' }, { status: 404 });
 
   const range = request.headers.get('range');
   const res = await immichFetch(`/api/assets/${assetId}/video/playback`, {

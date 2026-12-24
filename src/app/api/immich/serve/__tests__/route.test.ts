@@ -2,6 +2,7 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { NextRequest } from 'next/server';
 
 vi.mock('@/lib/auth', () => ({
+  hasEditorSession: vi.fn().mockResolvedValue(true),
   requireSession: vi.fn(),
   requireDisplayAuth: vi.fn(),
   isAuthEnabled: vi.fn().mockResolvedValue(false),
@@ -20,7 +21,11 @@ vi.mock('@/lib/api-utils', async (importOriginal) => {
   };
 });
 
+vi.mock('@/lib/config-cache', () => ({ readConfigCached: vi.fn() }));
+
 import { immichFetch } from '@/lib/immich';
+import { hasEditorSession } from '@/lib/auth';
+import { readConfigCached } from '@/lib/config-cache';
 import { GET } from '@/app/api/immich/serve/route';
 
 const mockImmichFetch = vi.mocked(immichFetch);
@@ -38,6 +43,31 @@ function upstreamImage(bytes: number[], contentType: string) {
 
 beforeEach(() => {
   vi.clearAllMocks();
+  vi.mocked(hasEditorSession).mockResolvedValue(true);
+});
+
+describe('GET /api/immich/serve from a wall', () => {
+  beforeEach(() => {
+    vi.mocked(hasEditorSession).mockResolvedValue(false);
+    vi.mocked(readConfigCached).mockResolvedValue({
+      screens: [{ modules: [{ config: { photoSource: { kind: 'immich', assetIds: ['aaaa-1111'] } } }] }],
+    } as never);
+    mockImmichFetch.mockResolvedValue(upstreamImage([0xff, 0xd8, 0xff], 'image/jpeg'));
+  });
+
+  it('serves a picture that is on a screen', async () => {
+    expect((await GET(serveReq('?assetId=aaaa-1111'))).status).toBe(200);
+  });
+
+  it('refuses any other picture, without fetching it', async () => {
+    expect((await GET(serveReq('?assetId=bbbb-2222'))).status).toBe(404);
+    expect(mockImmichFetch).not.toHaveBeenCalled();
+  });
+
+  it('refuses a face, which only the editor shows', async () => {
+    expect((await GET(serveReq('?assetId=aaaa-1111&type=person'))).status).toBe(404);
+    expect(mockImmichFetch).not.toHaveBeenCalled();
+  });
 });
 
 describe('GET /api/immich/serve: validation', () => {

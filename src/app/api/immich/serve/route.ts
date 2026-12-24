@@ -3,6 +3,8 @@ import type { NextRequest } from 'next/server';
 import { withDisplayAuth } from '@/lib/api-utils';
 import { clearedWithImmich, immichFetch, isImmichAssetId } from '@/lib/immich';
 import { createPictureBytesCache, servePicture } from '@/lib/picture-proxy';
+import { hasEditorSession } from '@/lib/auth';
+import { mayServeImmichPicture } from '@/lib/immich-wall';
 
 export const dynamic = 'force-dynamic';
 
@@ -19,6 +21,9 @@ export const GET = withDisplayAuth(async (request: NextRequest) => {
 
   const size = VALID_SIZES.has(params.get('size') || '') ? params.get('size')! : 'preview';
   const type = VALID_TYPES.has(params.get('type') || '') ? params.get('type')! : 'asset';
+  // A face is only ever shown in the editor's people list; a wall gets the pictures of its own sources.
+  const allowed = type === 'person' ? await hasEditorSession(request) : await mayServeImmichPicture(request, assetId);
+  if (!allowed) return NextResponse.json({ error: 'Not a picture on this display' }, { status: 404 });
 
   return servePicture(cache, `${type}-${assetId}-${size}`, 'image/jpeg', async () => {
     const immichPath = type === 'person' ? `/api/people/${assetId}/thumbnail` : `/api/assets/${assetId}/thumbnail?size=${size}`;

@@ -5,6 +5,7 @@ import { signMediaToken } from '@/lib/media-token';
 const authState = vi.hoisted(() => ({ authRejects: false, secret: null as string | null }));
 
 vi.mock('@/lib/auth', () => ({
+  hasEditorSession: vi.fn(async () => true),
   requireSession: vi.fn(async () => {
     if (authState.authRejects) throw new Response('{"error":"Authentication required"}', { status: 401 });
   }),
