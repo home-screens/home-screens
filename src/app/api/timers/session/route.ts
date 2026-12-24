@@ -24,16 +24,21 @@ import { TIMER_VIEWS, type TimerSession, type TimerView } from '@/types/timers';
 
 export const dynamic = 'force-dynamic';
 
+/** `now` is the hub's clock, which the times in the session are read against: a phone's own may be off. */
+function answer(session: TimerSession | null, now: number): NextResponse {
+  return NextResponse.json({ session: materializeSession(session, now), now });
+}
+
 /**
  * GET /api/timers/session: the active session, lazily materialized (elapsed
  * auto-steps advanced, waitForTap holds surfaced, expiry applied). Displays
  * poll this every few seconds and derive the live countdown locally from the
  * returned timestamps, so poll latency only affects start latency, never
- * countdown accuracy. Returns `{ session: null }` when nothing is running.
+ * countdown accuracy. `session` is null when nothing is running.
  */
 export const GET = withDisplayAuth(async () => {
   const { session } = await readSessionCached();
-  return NextResponse.json({ session: materializeSession(session, Date.now()) });
+  return answer(session, Date.now());
 }, 'Failed to read timer session');
 
 interface SessionActionBody {
@@ -81,7 +86,7 @@ export const POST = withDisplayAuth(async (request: NextRequest) => {
 
   if (body.action === 'start') {
     const started = await handleStart(body, now);
-    return NextResponse.json({ session: materializeSession(started, now) });
+    return answer(started, now);
   }
 
   const CONTROL_ACTIONS: Record<string, (s: TimerSession, now: number) => TimerSession> = {
@@ -113,7 +118,7 @@ export const POST = withDisplayAuth(async (request: NextRequest) => {
     return { session: op(session, now) };
   });
 
-  return NextResponse.json({ session: materializeSession(updated.session, now) });
+  return answer(updated.session, now);
 }, 'Failed to update timer session');
 
 async function handleStart(

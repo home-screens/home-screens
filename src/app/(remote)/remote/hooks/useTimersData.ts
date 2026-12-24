@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslate } from '@/i18n';
 import { editorFetch, isSessionExpired } from '@/lib/editor-fetch';
+import { HubClock } from '@/lib/hub-clock';
 import { HubUnreachableError, readJson, refusalSentence } from '@/lib/hub-request';
 import { isRefusalBody } from '@/lib/refusal';
 import { usePolledFetch } from '@/hooks/usePolledFetch';
@@ -35,7 +36,8 @@ export function useTimersData() {
   const [routines, setRoutines] = useState<Routine[]>([]);
   const [routinesLoaded, setRoutinesLoaded] = useState(false);
   const [serverSession, setServerSession] = useState<TimerSession | null>(null);
-  const [now, setNow] = useState(() => Date.now());
+  const [clock] = useState(() => new HubClock());
+  const [now, setNow] = useState(() => clock.now());
   const [error, setError] = useState<string | null>(null);
   // Suppress polls briefly after a control post so a read that raced the
   // atomic write can't flash stale state back (same guard as useMealsData).
@@ -46,27 +48,29 @@ export function useTimersData() {
     try {
       const res = await editorFetch('/api/timers/session');
       if (!res.ok) return undefined;
-      return ((await res.json()) as { session: TimerSession | null }).session;
+      const answer = (await res.json()) as { session: TimerSession | null; now: number };
+      clock.hear(answer.now);
+      return answer.session;
     } catch {
       // A sign-in that ran out is already on its way to the login page, and a
       // poll that failed keeps what is on screen.
       return undefined;
     }
-  }, []);
+  }, [clock]);
 
   /** Show `session`, and keep the polls off it for a moment (see `holdUntilRef`). */
   const showSession = useCallback((session: TimerSession | null) => {
     holdUntilRef.current = Date.now() + SESSION_POLL_MS;
     setServerSession(session);
-    setNow(Date.now());
-  }, []);
+    setNow(clock.now());
+  }, [clock]);
 
   const refreshSession = useCallback(async () => {
     const session = await readSession();
     if (session === undefined || Date.now() < holdUntilRef.current) return;
     setServerSession(session);
-    setNow(Date.now());
-  }, [readSession]);
+    setNow(clock.now());
+  }, [clock, readSession]);
 
   usePolledFetch(() => { void refreshSession(); }, [refreshSession], { intervalMs: SESSION_POLL_MS, pauseWhenHidden: true });
 
@@ -120,9 +124,9 @@ export function useTimersData() {
 
   useEffect(() => {
     if (!live) return;
-    const id = setInterval(() => setNow(Date.now()), 1_000);
+    const id = setInterval(() => setNow(clock.now()), 1_000);
     return () => clearInterval(id);
-  }, [live]);
+  }, [clock, live]);
 
   // Timer targets are chosen explicitly in the tab (empty selection = all
   // displays, the default), deliberately independent of the global display
@@ -147,7 +151,7 @@ export function useTimersData() {
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(body),
         });
-        const json = (await readJson(res)) as { session?: TimerSession | null } | null;
+        const json = (await readJson(res)) as { session?: TimerSession | null; now?: number } | null;
         if (!res.ok) {
           if (quiet && isRefusalBody(json) && json.code === quiet) {
             const session = await readSession();
@@ -157,12 +161,13 @@ export function useTimersData() {
           setError(failureText(json));
           return;
         }
+        clock.hear(json?.now);
         showSession(json?.session ?? null);
       } catch (e) {
         if (!isSessionExpired(e)) setError(failureText(e));
       }
     },
-    [failureText, readSession, showSession],
+    [clock, failureText, readSession, showSession],
   );
 
   const startRoutine = useCallback(

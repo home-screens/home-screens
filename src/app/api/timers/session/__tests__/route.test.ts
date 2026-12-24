@@ -61,7 +61,7 @@ async function saveRoutines(routines: Routine[]) {
 describe('/api/timers/session', () => {
   it('GET returns null when nothing is running', async () => {
     const res = await getSession(req());
-    expect(await res.json()).toEqual({ session: null });
+    expect(await res.json()).toEqual({ session: null, now: expect.any(Number) });
   });
 
   it('start routine → 404 for unknown routine', async () => {
@@ -186,7 +186,7 @@ describe('/api/timers/session', () => {
     expect(session.status).toBe('cancelled');
 
     nowSpy.mockReturnValue(T0 + 60_000);
-    expect(await (await getSession(req())).json()).toEqual({ session: null });
+    expect(await (await getSession(req())).json()).toEqual({ session: null, now: expect.any(Number) });
   });
 
   it('Stop ends a finished timer\'s "Time\'s up!" everywhere, but nothing else acts on it', async () => {
@@ -198,7 +198,7 @@ describe('/api/timers/session', () => {
     const { session } = await (await postSession(req({ action: 'cancel' }))).json();
     expect(session.status).toBe('cancelled');
     nowSpy.mockReturnValue(T0 + 6 * 60_000);
-    expect(await (await getSession(req())).json()).toEqual({ session: null });
+    expect(await (await getSession(req())).json()).toEqual({ session: null, now: expect.any(Number) });
   });
 
   it('refuses a press made looking at a timer that has since been replaced, and leaves the new one alone', async () => {

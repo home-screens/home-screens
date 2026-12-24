@@ -7,7 +7,7 @@ import { formatQuickName, formatRemaining } from '@/components/display/timer-vie
 import type { Routine, TimerView } from '@/types/timers';
 import { useDisplayTarget } from '../display-target';
 import { useTimersData } from '../hooks/useTimersData';
-import { DEFAULT_TIMER_SOUND, MIN_STEP_SEC, QUICK_TIMER_PRESETS_SEC, quickTimerLengthSec, routineTotalSec, secondsFromFields } from '@/lib/timer-logic';
+import { DEFAULT_TIMER_SOUND, MIN_STEP_SEC, QUICK_TIMER_PRESETS_SEC, quickTimerLengthSec, routineTotalSec, secondsFromFields, sessionProgress } from '@/lib/timer-logic';
 import ConfirmSheet from './ConfirmSheet';
 import PrimaryButton from './PrimaryButton';
 import { ACCENT_SOFT_BUTTON, toggleChipStyle } from './remote-styles';
@@ -34,7 +34,7 @@ export default function TimersTab() {
   const t = useTranslate('remote');
   const tc = useTranslate('core');
   const {
-    routines, routinesLoaded, routinesError, retryRoutines, live, error, setError,
+    routines, routinesLoaded, routinesError, retryRoutines, live, now, error, setError,
     startRoutine, startQuick, control, saveRoutines, targetIds, setTargetIds,
   } = useTimersData();
   const { displays, live: liveDisplays } = useDisplayTarget();
@@ -94,16 +94,12 @@ export default function TimersTab() {
     }
     // Displays poll every few seconds and heartbeat on pickup; give them a
     // moment before calling it out.
-    if (Date.now() - running.startedAt < TIMER_ACK_GRACE_MS) {
+    if (now - running.startedAt < TIMER_ACK_GRACE_MS) {
       return { tone: 'waiting' as const, text: t('timers.waitingForDisplay') };
     }
     return { tone: 'missing' as const, text: t('timers.notShowing') };
   })();
-  const step = running ? running.steps[running.stepIndex] : null;
-  const effectiveNow = running?.pausedAt ?? Date.now();
-  const remainingMs = running && step && !running.awaitingTap
-    ? Math.max(0, step.durationSec * 1000 - (effectiveNow - running.stepStartedAt))
-    : 0;
+  const { step, remainingMs } = sessionProgress(running, now);
   const runningTitle = running
     ? running.name ?? formatQuickName(quickTimerLengthSec(running), t, 'timers')
     : '';

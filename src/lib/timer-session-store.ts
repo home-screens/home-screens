@@ -1,5 +1,6 @@
 import { displayFetch } from './display-fetch';
 import { subscribeRevisions } from './display-heartbeat';
+import { HubClock } from './hub-clock';
 import { subscribeTimerRefresh } from './timer-presence';
 import type { TimerSession } from '@/types/timers';
 
@@ -20,11 +21,14 @@ import type { TimerSession } from '@/types/timers';
 export interface TimerSessionSnapshot {
   /** The session exactly as the hub stored it. */
   session: TimerSession | null;
-  /** This display's clock when that answer was applied. */
+  /** The hub's clock when that answer was applied. */
   at: number;
 }
 
 const EMPTY: TimerSessionSnapshot = { session: null, at: 0 };
+
+/** What the session's times are read against. */
+export const timerClock = new HubClock();
 
 let snapshot: TimerSessionSnapshot = EMPTY;
 const listeners = new Set<() => void>();
@@ -52,9 +56,10 @@ export async function refreshTimerSession(): Promise<boolean> {
   try {
     const res = await displayFetch('/api/timers/session');
     if (!res.ok) return false;
-    const json = (await res.json()) as { session: TimerSession | null };
+    const json = (await res.json()) as { session: TimerSession | null; now: number };
     if (asked !== readsAsked) return false;
-    snapshot = { session: json.session, at: Date.now() };
+    timerClock.hear(json.now);
+    snapshot = { session: json.session, at: timerClock.now() };
     for (const fn of listeners) fn();
     return true;
   } catch {

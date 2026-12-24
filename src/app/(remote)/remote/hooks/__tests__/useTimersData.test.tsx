@@ -39,6 +39,8 @@ const ROUTINE: Routine = {
 
 /** What the hub holds. */
 let held: TimerSession | null = null;
+/** How far the hub's clock is ahead of the phone's. */
+let ahead = 0;
 /** Every control press as posted. */
 let presses: Array<Record<string, unknown>> = [];
 
@@ -47,7 +49,7 @@ const json = (status: number, body: unknown) => new Response(JSON.stringify(body
 function fakeHub(url: string, init?: RequestInit): Promise<Response> {
   if (url === '/api/timers/routines') return Promise.resolve(json(200, { routines: [ROUTINE], revision: 'r1' }));
   if (url !== '/api/timers/session') return Promise.resolve(json(404, {}));
-  if (init?.method !== 'POST') return Promise.resolve(json(200, { session: held }));
+  if (init?.method !== 'POST') return Promise.resolve(json(200, { session: held, now: Date.now() + ahead }));
   const body = JSON.parse(String(init.body)) as Record<string, unknown> & { action: string };
   presses.push(body);
   // The route's rule: a press for another timer or another step changes nothing.
@@ -56,7 +58,7 @@ function fakeHub(url: string, init?: RequestInit): Promise<Response> {
   }
   if (body.action === 'pause') held = pauseSession(held, Date.now());
   if (body.action === 'skip') held = { ...held, stepIndex: held.stepIndex + 1, stepStartedAt: Date.now() };
-  return Promise.resolve(json(200, { session: held }));
+  return Promise.resolve(json(200, { session: held, now: Date.now() + ahead }));
 }
 
 const quick = (durationSec: number) =>
@@ -78,12 +80,24 @@ async function mounted() {
 
 beforeEach(() => {
   held = null;
+  ahead = 0;
   presses = [];
   mocks.editorFetch.mockReset().mockImplementation(fakeHub);
 });
 
 afterEach(() => {
   cleanup();
+});
+
+describe('useTimersData clock', () => {
+  it('reads the timer against the clock of the hub, not of the phone', async () => {
+    ahead = 60_000;
+    const startedAt = Date.now() + ahead;
+    held = startSession({ kind: 'quick', durationSec: 30, targets: 'all', view: 'ring' }, startedAt);
+    const { result } = await mounted();
+    expect(result.current.now).toBeGreaterThanOrEqual(startedAt);
+    expect(result.current.now - startedAt).toBeLessThan(5_000);
+  });
 });
 
 describe('useTimersData timer buttons', () => {

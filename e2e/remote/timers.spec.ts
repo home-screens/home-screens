@@ -341,3 +341,24 @@ test('stop ends the session and removes the control card', async ({ page, reques
     .poll(async () => (await getSession(request))?.status ?? 'cleared')
     .not.toBe('running');
 });
+
+test('a 30 second timer begins at 0:30 on a phone whose clock is behind', async ({ page, request }) => {
+  await page.addInitScript(() => {
+    const real = Date.now.bind(Date);
+    Date.now = () => real() - 5_000;
+    const seen = new Set<string>();
+    (window as unknown as { seen: Set<string> }).seen = seen;
+    new MutationObserver(() => {
+      for (const one of document.querySelectorAll('.tabular-nums')) {
+        if (/^\d+:\d\d$/.test(one.textContent ?? '')) seen.add(one.textContent!);
+      }
+    }).observe(document, { subtree: true, childList: true, characterData: true });
+  });
+  await openTimers(page);
+  await page.getByRole('button', { name: '30 sec', exact: true }).click();
+  await expect.poll(async () => (await getSession(request))?.status).toBe('running');
+  const seen = () => page.evaluate(() => [...(window as unknown as { seen: Set<string> }).seen]);
+  // Long enough for the session to be read again, which must not move the count.
+  await expect.poll(async () => (await seen()).length, { timeout: 10_000 }).toBeGreaterThanOrEqual(5);
+  expect((await seen()).slice(0, 5)).toEqual(['0:30', '0:29', '0:28', '0:27', '0:26']);
+});

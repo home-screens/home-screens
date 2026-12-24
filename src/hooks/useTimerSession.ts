@@ -7,6 +7,7 @@ import {
   getTimerSessionSnapshot,
   refreshTimerSession,
   subscribeTimerSession,
+  timerClock,
 } from '@/lib/timer-session-store';
 import type { MaterializedTimerSession, TimerSession } from '@/types/timers';
 
@@ -18,6 +19,7 @@ export interface TimerSessionState {
   session: TimerSession | null;
   /** Elapsed steps advanced, holds surfaced, expiry applied. Ticks locally. */
   live: MaterializedTimerSession | null;
+  /** By the hub's clock. */
   now: number;
   /** The hub has answered at least once, so "no session" means there is none. */
   loaded: boolean;
@@ -53,7 +55,7 @@ export function useTimerSession(
     enabled ? getTimerSessionSnapshot : getEmptyTimerSessionSnapshot,
     getEmptyTimerSessionSnapshot,
   );
-  const [ticked, setTicked] = useState(() => Date.now());
+  const [ticked, setTicked] = useState(() => timerClock.now());
   // A session that arrives while nothing was ticking is read against the
   // moment it arrived, not against a clock last moved when the page loaded.
   const now = Math.max(ticked, snapshot.at);
@@ -73,7 +75,7 @@ export function useTimerSession(
   const tickingSessionId = live && interval !== null ? live.id : null;
   useEffect(() => {
     if (!tickingSessionId || interval === null) return;
-    const id = setInterval(() => setTicked(Date.now()), interval);
+    const id = setInterval(() => setTicked(timerClock.now()), interval);
     return () => clearInterval(id);
   }, [tickingSessionId, interval]);
 
