@@ -100,8 +100,9 @@ export function phoneChangeFrom(body: unknown, before: PhoneEntry, members: Read
 export function pushAddressFrom(body: unknown): PushAddress {
   if (isRecord(body) && typeof body.token === 'string') {
     const { token, environment } = body;
+    if (body.widgets !== undefined && typeof body.widgets !== 'boolean') throw bad('That is not an address for notifications.');
     // Capitals mean something in Google's, so it is kept as it came.
-    if (environment === 'android' && ANDROID_PUSH_TOKEN.test(token)) return { token, environment };
+    if (environment === 'android' && ANDROID_PUSH_TOKEN.test(token)) return { token, environment, ...(body.widgets ? { widgets: true } : {}) };
     if ((environment === 'sandbox' || environment === 'production') && PUSH_TOKEN.test(token)) return { token: token.toLowerCase(), environment };
   }
   throw bad('That is not an address for notifications.');

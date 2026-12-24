@@ -58,14 +58,15 @@ function collapseId(news: PhoneNews, id: string): string {
   return /^[\w-]{1,64}$/.test(about) ? about : id;
 }
 
-function sealed(phone: PhoneEntry, text: string, kind: PhoneNews['kind'], id: string): PushMessage[] {
+function sealed(phone: PhoneEntry, text: string, kind: PhoneMessage['kind'], id: string): PushMessage[] {
   if (!phone.push) return [];
   // Somebody is waiting for these two, and a later one can take an earlier one's place. The others may wait until the phone is awake.
   const ttlSeconds = newsTtlSeconds(kind);
   const isPressing = kind === 'reward' || kind === 'timer';
   try {
     return [{
-      ...phone.push,
+      token: phone.push.token,
+      environment: phone.push.environment,
       sealed: sealForPhone({ id: phone.id, sealKey: sealKeyInUse(phone) }, text),
       // Google keeps only four messages with different ones for a phone that is off, so nothing gets one there that replaces nothing.
       ...(isPressing || phone.push.environment !== 'android' ? { collapseId: id } : {}),
@@ -107,12 +108,26 @@ async function send(messages: readonly PushMessage[], { serviceUrl, hubKey }: { 
   return reached;
 }
 
+/** The service, unless there is none or it said "not now" a moment ago. */
+async function openService() {
+  const hub = await linkedService();
+  const pause = globals[pauseKey];
+  return hub && !(pause?.hubKey === hub.hubKey && Date.now() < pause.until) ? hub : null;
+}
+
+/** Tells phones that what their widgets show is no longer right. Says nothing about what changed: the phone asks. */
+export async function deliverToday(phones: readonly PhoneEntry[], now = new Date()): Promise<void> {
+  const hub = await openService();
+  if (!hub) return;
+  const id = randomUUID();
+  const text = messageText({ v: 1, id, kind: 'today', title: '', body: '', tab: '', sentAt: now.getTime() });
+  await send(phones.flatMap((phone) => sealed(phone, text, 'today', id)), hub);
+}
+
 /** Tell every phone that should hear it. `request` is what caused it, so the phone behind it is left out. */
 export async function deliverNews(news: PhoneNews, request?: Request, now = new Date()): Promise<void> {
-  const hub = await linkedService();
+  const hub = await openService();
   if (!hub) return;
-  const pause = globals[pauseKey];
-  if (pause?.hubKey === hub.hubKey && Date.now() < pause.until) return;
 
   const listening = phonesListening(phonesUnder(await currentSignInMark()), news.kind);
   if (listening.length === 0) return;

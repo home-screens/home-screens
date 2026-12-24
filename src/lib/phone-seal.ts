@@ -10,7 +10,8 @@ import crypto from 'node:crypto';
 export interface PhoneMessage {
   v: 1;
   id: string;
-  kind: 'reward' | 'allDone' | 'note' | 'timer';
+  /** `today` has no words and is never shown: the phone's widgets ask again when it comes. */
+  kind: 'reward' | 'allDone' | 'note' | 'timer' | 'today';
   title: string;
   body: string;
   /** The tab of `/remote` a tap opens. */

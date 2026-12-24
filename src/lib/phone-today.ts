@@ -54,7 +54,7 @@ const tooSlow = (): never => { throw new Error('It took too long to answer.'); }
 // ── Events ──
 
 /** The events not over yet on the day `now` falls on: all-day ones first, then by start. */
-function eventsLeftToday(events: readonly CalendarEvent[], now: Date, timezone: string) {
+export function eventsLeftToday(events: readonly CalendarEvent[], now: Date, timezone: string) {
   const at = now.getTime();
   const tomorrow = householdDayStart(now, 1, timezone).getTime();
   return events
@@ -166,6 +166,16 @@ const answerBase = (now: Date, date: string, timeZone: string, config: Awaited<R
 });
 
 export async function phoneToday(now = new Date()) {
+  return wholeDay(now, readEvents);
+}
+
+/** All of today but the calendars, which would have to be asked again, and the timer. */
+export async function dayWithoutEvents(now: Date) {
+  const { people, dinner, shopping, date, timeZone, missing = [] } = await wholeDay(now, async () => []);
+  return { people, dinner, shopping, date, timeZone, missing };
+}
+
+async function wholeDay(now: Date, eventsOf: typeof readEvents) {
   const [config, timezone] = await Promise.all([readConfigCached(), householdTimezone()]);
   const date = isoDateInTZ(now, timezone);
   const missing: string[] = [];
@@ -180,7 +190,7 @@ export async function phoneToday(now = new Date()) {
   };
   const [{ people, requests }, events, dinner, shopping, timer] = await Promise.all([
     part(['people', 'requests'], readFamilyPart(date), { people: [], requests: [] }),
-    part(['events'], readEvents(now, timezone), []),
+    part(['events'], eventsOf(now, timezone), []),
     part(['dinner'], readDinner(date, timezone), null),
     part(['shopping'], inTime<PhoneShopping | null>(readPhoneShopping(), tooSlow), null),
     part(['timer'], readPhoneTimer(now.getTime()), null),

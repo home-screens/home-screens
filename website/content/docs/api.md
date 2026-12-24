@@ -1544,9 +1544,11 @@ In kid view the key works only here and on `me`, `push`, `today` and `session`. 
 
 ### PUT /api/phone/push
 
-Where notifications for this phone go. **Body:** `{ "token": "<text>", "environment": "sandbox" | "production" | "android" }`. For an iPhone, `environment` is which of Apple's two services the token belongs to, and the token is hex. For an Android phone it is `android`, and the token is the one Firebase Cloud Messaging gives the app: 20 to 4,096 letters, digits, `_`, `-` and `:`, kept exactly as it came. The token is stored and never answered.
+Where notifications for this phone go. **Body:** `{ "token": "<text>", "environment": "sandbox" | "production" | "android", "widgets": true }`. `widgets` can be left out. For an iPhone, `environment` is which of Apple's two services the token belongs to, and the token is hex. For an Android phone it is `android`, and the token is the one Firebase Cloud Messaging gives the app: 20 to 4,096 letters, digits, `_`, `-` and `:`, kept exactly as it came. The token is stored and never answered.
 
 With an address stored and a choice switched on, the hub tells the phone when somebody asks for a reward (`rewards`), when the last chore of the day is done (`allDone`, once a day), when there is a new note (`notes`), and when a timer is over or a step waits for a tap (`timers`). It never tells the phone that made the change, and in the `quiet` hours, which are in the household's time, only timers come through. Each message is locked on the hub for that one phone.
+
+An Android phone sends `"widgets": true` when its widgets show this home. Once it has, the hub sends it a locked message of the kind `today`, with no words in it, a few seconds after something on them changes: chores, events, dinner or shopping. The app shows nothing and asks for `GET /api/phone/today` again. These go out at most once a minute, and after 20 in a day at most every 20 minutes. A change made in the calendar itself is noticed when a wall next reads the calendars.
 
 ### GET /api/phone/today
 

@@ -140,6 +140,8 @@ const ALLOWED: Array<{ reason: string; exports: string[] }> = [
       'src/lib/phone-keys-file.ts#__resetPhoneKeysForTests',
       'src/lib/pass-tries.ts#__resetPassTriesForTests',
       'src/lib/place-timezone.ts#__resetPlaceTimezonesForTests',
+      'src/lib/phone-widgets.ts#__lookedForTests',
+      'src/lib/phone-widgets.ts#__stopPhoneWidgetsForTests',
       'src/lib/timer-end-watch.ts#__stopTimerEndWatchForTests',
       'src/lib/plugin-loader.ts#__resetPluginLoaderActiveLocaleCacheForTests',
       'src/lib/plugin-proxy.ts#_resetRefreshCooldowns',

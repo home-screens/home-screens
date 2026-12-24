@@ -19,6 +19,7 @@ import { logger } from '@/lib/logger';
 import { googleCalendarTokenStore } from '@/lib/google-token-stores';
 import { calendarRevision } from '@/lib/calendar-revision';
 import { googleAccountName, googleCalendarIdList } from '@/lib/calendar-sources';
+import { todayMayHaveChanged } from '@/lib/today-changes';
 
 const log = logger('calendar');
 
@@ -146,7 +147,18 @@ export const calendarCacheKey = ({ calendarIds, icalKey, icloudKey, holidayCount
   `g:${[...calendarIds].sort().join(',')};i:${icalKey};ic:${icloudKey};h:${holidayCountry ?? ''};hd:${hideDeclined};${timeMin}:${timeMax};tz:${timezone ?? ''};r:${revision}`;
 
 /** Asks every source at once. A refusal, never an empty calendar, when none of them answered. */
-export async function fetchCalendars({ calendarIds, icalSources, icloudSources, holidayCountry, hideDeclined, timeMin, timeMax, timezone, eventEntry, calendarOverrides }: CalendarParams): Promise<CalendarPayload | NextResponse> {
+export async function fetchCalendars(asked: CalendarParams): Promise<CalendarPayload | NextResponse> {
+  const answer = await fetchSources(asked);
+  if (!(answer instanceof NextResponse)) {
+    todayMayHaveChanged({
+      calendarIds: asked.calendarIds, timeMin: asked.timeMin, timeMax: asked.timeMax, key: calendarCacheKey(asked),
+      events: answer.events, sourcesAnswered: answer.sourceStatus.every((source) => source.ok),
+    });
+  }
+  return answer;
+}
+
+async function fetchSources({ calendarIds, icalSources, icloudSources, holidayCountry, hideDeclined, timeMin, timeMax, timezone, eventEntry, calendarOverrides }: CalendarParams): Promise<CalendarPayload | NextResponse> {
   if (calendarIds.length === 0 && icalSources.length === 0 && icloudSources.length === 0 && !holidayCountry) {
     return NextResponse.json(
       { error: 'No calendars configured. Add a Google account, iCloud account, or ICS feed in editor settings.' },

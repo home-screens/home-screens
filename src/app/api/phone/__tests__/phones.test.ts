@@ -532,6 +532,12 @@ describe('what a phone says about itself', () => {
     expect((await where({ token, environment: 'android' })).status).toBe(200);
     __resetPhoneKeysForTests();
     expect(phoneKeysFile().phones[0].push).toEqual({ token, environment: 'android' });
+    // Whether its widgets show this home comes with it, and goes when it is left out.
+    await where({ token, environment: 'android', widgets: true });
+    expect(phoneKeysFile().phones[0].push).toEqual({ token, environment: 'android', widgets: true });
+    expect((await where({ token, environment: 'android', widgets: 'yes' })).status).toBe(400);
+    await where({ token, environment: 'android', widgets: false });
+    expect(phoneKeysFile().phones[0].push).toEqual({ token, environment: 'android' });
     // Neither company's token goes with the other's name, and nothing that could be part of an address elsewhere.
     for (const body of [
       { token, environment: 'production' }, { token: 'x'.repeat(19), environment: 'android' }, { token: 'x'.repeat(4097), environment: 'android' },

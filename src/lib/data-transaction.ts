@@ -4,6 +4,7 @@ import { promises as fs } from 'node:fs';
 import path from 'node:path';
 import { DataTransactionError } from './family-errors';
 import { getDataRoot as pinnedDataRoot } from './data-root';
+import { dataFileWritten } from './today-changes';
 export { DataTransactionError } from './family-errors';
 export { pinDataRoot } from './data-root';
 
@@ -101,6 +102,7 @@ export async function durableWriteFile(filePath: string, contents: string, mode?
     await handle.close(); handle = undefined;
     await fs.rename(tmp, filePath);
     await syncDirectory(directory);
+    if (directory === path.join(getDataRoot(), 'data')) dataFileWritten(path.basename(filePath));
   } catch (error) {
     await handle?.close().catch(() => {});
     await fs.unlink(tmp).catch(() => {});

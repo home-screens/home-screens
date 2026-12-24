@@ -47,6 +47,8 @@ export interface QuietTime {
 export interface PushAddress {
   token: string;
   environment: 'sandbox' | 'production' | 'android';
+  /** Its widgets show this home, so it is told when something on them changes (`phone-widgets.ts`). */
+  widgets?: true;
 }
 
 export type PhonePlatform = 'ios' | 'android';
@@ -187,7 +189,7 @@ function cleanPhone(value: unknown): PhoneEntry | null {
     },
     quiet: phone.quiet && isText(phone.quiet.from) && isText(phone.quiet.to) ? { from: phone.quiet.from, to: phone.quiet.to } : null,
     push: phone.push && isText(phone.push.token)
-      ? { token: phone.push.token, environment: phone.push.environment === 'sandbox' || phone.push.environment === 'android' ? phone.push.environment : 'production' }
+      ? { token: phone.push.token, environment: phone.push.environment === 'sandbox' || phone.push.environment === 'android' ? phone.push.environment : 'production', ...(phone.push.widgets === true ? { widgets: true as const } : {}) }
       : null,
     view: cleanPhoneView(phone.view),
     viewChanges: Number.isSafeInteger(phone.viewChanges) ? phone.viewChanges! : 0,

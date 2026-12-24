@@ -64,6 +64,9 @@ export async function register(): Promise<void> {
     const [{ startTimerEndWatch }, { updateSessionAtomic }] = await Promise.all([import('./lib/timer-end-watch'), import('./lib/timer-data')]);
     startTimerEndWatch();
     await updateSessionAtomic((saved) => saved).catch(() => {});
+    // And when something on the phones' widgets changes.
+    const { startPhoneWidgets } = await import('./lib/phone-widgets');
+    startPhoneWidgets();
     // Installs updates at the owner's chosen time when that is switched on.
     // Does nothing outside a production server or with HS_DISABLE_AUTO_UPDATE=1.
     const { startAutoUpdateScheduler } = await import('./lib/auto-update-scheduler');

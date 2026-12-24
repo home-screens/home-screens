@@ -18,6 +18,7 @@ import {
   type MealieShoppingListRaw,
 } from './mealie-shopping-map';
 import { shoppingAddPlan, type ShoppingList, type ShoppingListSummary } from './shopping-list';
+import { todayMayHaveChanged } from './today-changes';
 
 /**
  * The household's Mealie shopping lists, read and ticked by the hub for the
@@ -106,7 +107,10 @@ async function loadShopping(cfg: MealieConfig): Promise<ShoppingRead> {
     .slice(0, MAX_LISTS)
     .map((l) => l.id);
   const lists = (await Promise.all(ids.map((id) => readList(cfg, id)))).filter((l): l is MealieShoppingListRaw => l !== null);
-  return { lists, recipeNames: await nameRecipes(cfg, lists), fetchedAt: Date.now(), baseUrl: cfg.url };
+  const recipeNames = await nameRecipes(cfg, lists);
+  // Somebody may have changed it in Mealie itself.
+  todayMayHaveChanged();
+  return { lists, recipeNames, fetchedAt: Date.now(), baseUrl: cfg.url };
 }
 
 function readShopping(cfg: MealieConfig, fresh: boolean): Promise<ShoppingRead> {
@@ -116,6 +120,7 @@ function readShopping(cfg: MealieConfig, fresh: boolean): Promise<ShoppingRead> 
 /** Forget every cached read, after a write changed Mealie. */
 export function clearMealieShoppingCache(): void {
   shoppingCache.clear();
+  todayMayHaveChanged();
 }
 
 export interface MealieShoppingAnswer {

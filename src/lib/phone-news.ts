@@ -51,7 +51,7 @@ export const TIMER_NEWS_TTL_SECONDS = 5 * 60;
  * takes. A phone that was off hears "Time's up!" hours late otherwise, long
  * after anybody could do something about it. The rest is still true tomorrow.
  */
-export function newsTtlSeconds(kind: PhoneNews['kind']): number | null {
+export function newsTtlSeconds(kind: PhoneNews['kind'] | 'today'): number | null {
   return kind === 'timer' ? TIMER_NEWS_TTL_SECONDS : null;
 }
 

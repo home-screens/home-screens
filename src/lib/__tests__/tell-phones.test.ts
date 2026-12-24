@@ -17,7 +17,7 @@ import { seedDataFile, silenceConsole } from '@/test-utils';
 import { clearAuthCache, currentSignInMark, phoneSessionCookie, setPassword } from '../auth';
 import { CLIENT_IP_HEADER } from '../client-ip';
 import { __resetConfigReadCacheForTests } from '../config-cache';
-import { deliverNews } from '../phone-delivery';
+import { deliverNews, deliverToday } from '../phone-delivery';
 import { changePhone, createPhone, phoneUsingKey } from '../phone-keys';
 import { __resetPhoneKeysForTests, phoneKeysFile, type PhoneEntry } from '../phone-keys-file';
 import type { PhoneNews } from '../phone-news';
@@ -404,5 +404,17 @@ describe('the service', () => {
     await fs.writeFile('data/remote-access.json', 'not json');
     expect((await notes.POST(await ask('/api/notes', { text: 'Hi again' }, phones.values().next().value))).status).toBe(200);
     await settle();
+  });
+});
+
+describe('a change on a phone\'s widgets', () => {
+  it('goes locked and without words, in no hurry, and replaces nothing', async () => {
+    const token = 'Google_token:'.padEnd(40, 'x');
+    const phone = await addPhone('Dana', { push: { token, environment: 'android', widgets: true } });
+    phones.set(token, phone);
+    await deliverToday([phone]);
+    // Exactly this: whether there are widgets is nobody else's business.
+    expect(calls[0].messages).toEqual([{ token, environment: 'android', sealed: expect.any(String) }]);
+    expect(heard()).toEqual([{ phone: 'Dana', v: 1, id: expect.any(String), kind: 'today', title: '', body: '', tab: '', sentAt: expect.any(Number) }]);
   });
 });
