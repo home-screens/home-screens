@@ -37,7 +37,7 @@ describe('planShowScreen', () => {
     screens: [a, b],
     openableScreens: [a, b, evening, book, game],
     openedScreenId: null as string | null,
-    renderedScreenId: 'a' as string | null,
+    leftScreenId: 'a' as string | null,
   };
 
   it('jumps to a screen in the rotation', () => {
@@ -45,7 +45,7 @@ describe('planShowScreen', () => {
   });
 
   it('jumps to a rotating screen even while another screen is open', () => {
-    expect(planShowScreen({ ...facts, openedScreenId: 'book', renderedScreenId: 'book' }, 'a')).toEqual({ kind: 'goto', index: 0 });
+    expect(planShowScreen({ ...facts, openedScreenId: 'book', leftScreenId: 'book' }, 'a')).toEqual({ kind: 'goto', index: 0 });
   });
 
   it('opens a screen that shows only when opened, remembering where the display was', () => {
@@ -57,18 +57,18 @@ describe('planShowScreen', () => {
   });
 
   it('has nowhere to go back to when the opened screen was already in front, or nothing was', () => {
-    expect(planShowScreen({ ...facts, renderedScreenId: 'book' }, 'book')).toMatchObject({ kind: 'open', returnTo: null });
-    expect(planShowScreen({ ...facts, renderedScreenId: null }, 'book')).toMatchObject({ kind: 'open', returnTo: null });
+    expect(planShowScreen({ ...facts, leftScreenId: 'book' }, 'book')).toMatchObject({ kind: 'open', returnTo: null });
+    expect(planShowScreen({ ...facts, leftScreenId: null }, 'book')).toMatchObject({ kind: 'open', returnTo: null });
   });
 
   it('goes back to another opened screen when one opens over it', () => {
-    expect(planShowScreen({ ...facts, openedScreenId: 'book', renderedScreenId: 'book' }, 'game')).toMatchObject({ kind: 'open', screenId: 'game', returnTo: 'book' });
+    expect(planShowScreen({ ...facts, openedScreenId: 'book', leftScreenId: 'book' }, 'game')).toMatchObject({ kind: 'open', screenId: 'game', returnTo: 'book' });
   });
 
   it('restarts the quiet time of the opened screen when it is asked for again', () => {
-    expect(planShowScreen({ ...facts, openedScreenId: 'book', renderedScreenId: 'book' }, 'book')).toEqual({ kind: 'restart-opened' });
+    expect(planShowScreen({ ...facts, openedScreenId: 'book', leftScreenId: 'book' }, 'book')).toEqual({ kind: 'restart-opened' });
     // Still a restart while a rule takeover sits over it.
-    expect(planShowScreen({ ...facts, openedScreenId: 'book', renderedScreenId: 'a' }, 'book')).toEqual({ kind: 'restart-opened' });
+    expect(planShowScreen({ ...facts, openedScreenId: 'book', leftScreenId: 'a' }, 'book')).toEqual({ kind: 'restart-opened' });
   });
 
   it('pins a switched-on screen that is not rotating right now', () => {

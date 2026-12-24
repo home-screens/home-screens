@@ -12,6 +12,7 @@ import { parseTimeToMinutes } from './clock-time';
 import { isSunTime } from './sun-clock';
 import type {
   DisplayRule,
+  DockButton,
   GlobalSettings,
   ModuleInstance,
   ModuleSchedule,
@@ -493,19 +494,33 @@ export function screensWithoutMissingOpenButtons(screens: Screen[]): Screen[] {
 }
 
 /**
- * `screens` with every open button whose target is a key of `idMap` pointed at
- * the new id. Screens copied under fresh ids (an imported layout, screens
- * copied from another display) pass the old-to-new map so a button keeps
- * opening the copy of its screen instead of an id this display does not have.
+ * `screens` with everything on a module that names a screen (its open button,
+ * the chosen buttons of a Display Control dock) pointed at the new id when the
+ * old one is a key of `idMap`. Screens copied under fresh ids (an imported
+ * layout, screens copied from another display) pass the old-to-new map so a
+ * button keeps opening the copy of its screen instead of an id this display
+ * does not have.
  */
-export function screensWithOpenButtonsMoved(screens: Screen[], idMap: ReadonlyMap<string, string>): Screen[] {
+export function screensWithScreenLinksMoved(screens: Screen[], idMap: ReadonlyMap<string, string>): Screen[] {
   return screens.map((screen) => ({
     ...screen,
-    modules: screen.modules.map((m) => {
-      const to = typeof m.openButtonScreen === 'string' ? idMap.get(m.openButtonScreen) : undefined;
-      return to ? { ...m, openButtonScreen: to } : m;
-    }),
+    modules: screen.modules.map((m) => withDockButtonsMoved(withOpenButtonMoved(m, idMap), idMap)),
   }));
+}
+
+function withOpenButtonMoved(mod: ModuleInstance, idMap: ReadonlyMap<string, string>): ModuleInstance {
+  const to = typeof mod.openButtonScreen === 'string' ? idMap.get(mod.openButtonScreen) : undefined;
+  return to ? { ...mod, openButtonScreen: to } : mod;
+}
+
+/** A button whose screen did not come along keeps its id, which the dock leaves out while there is no such screen. */
+function withDockButtonsMoved(mod: ModuleInstance, idMap: ReadonlyMap<string, string>): ModuleInstance {
+  const buttons = mod.type === 'display-control' ? (mod.config?.dockButtons as DockButton[] | undefined) : undefined;
+  if (!Array.isArray(buttons)) return mod;
+  return {
+    ...mod,
+    config: { ...mod.config, dockButtons: buttons.map((b) => ({ ...b, screenId: idMap.get(b?.screenId) ?? b?.screenId })) },
+  };
 }
 
 /** `profiles` with every screen that is not in `screens` dropped; the same array when none is missing. */

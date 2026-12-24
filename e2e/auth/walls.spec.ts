@@ -69,6 +69,32 @@ test('a visitor gets neither the display key nor the layout from the wall page',
   await context.close();
 });
 
+test('a home\'s only wall is asked the same at /display/main, and nothing else is a wall there', async ({ browser, playwright, baseURL }) => {
+  const admin = await signedIn(playwright, baseURL);
+  const config = await (await admin.get('/api/config')).json();
+  expect(config.displays ?? []).toEqual([]);
+
+  const context = await browser.newContext({ baseURL, extraHTTPHeaders: { 'x-forwarded-for': '203.0.113.20' } });
+  const page = await context.newPage();
+  const html = await (await page.goto('/display/main'))!.text();
+  expect(html).not.toMatch(/"modules":/);
+  await expect(page.getByRole('heading', { name: 'This wall needs to be let in' })).toBeVisible();
+  expect((await page.request.get('/api/config')).status()).toBe(401);
+
+  // Let in, it shows the screens where it is.
+  const { walls } = await (await admin.get('/api/display/walls')).json();
+  const row = walls.find((w: { status: string; address?: string }) => w.status === 'waiting' && JSON.stringify(w).includes('203.0.113.20'));
+  expect(row).toBeTruthy();
+  expect((await admin.post('/api/display/walls', { data: { action: 'let-in', id: row.id } })).ok()).toBe(true);
+  await expect(page.getByTestId('display-root')).toBeVisible({ timeout: 20_000 });
+  expect(page.url()).toMatch(/\/display\/main$/);
+
+  // Another name is still a display the hub does not have.
+  await page.goto('/display/porch');
+  await expect(page.getByText('Display not added yet')).toBeVisible();
+  await Promise.all([context.close(), admin.dispose()]);
+});
+
 test('a waiting wall is let in by a grown-up, and only that one', async ({ playwright, baseURL }) => {
   const kitchen = await playwright.request.newContext({ baseURL, extraHTTPHeaders: { ...VISITOR, ...WALL_PAGE } });
   const other = await playwright.request.newContext({ baseURL, extraHTTPHeaders: { 'x-forwarded-for': '203.0.113.10', ...WALL_PAGE } });

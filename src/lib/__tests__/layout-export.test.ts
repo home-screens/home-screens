@@ -415,6 +415,18 @@ describe('importLayout', () => {
       }
     });
 
+    it('so do the chosen buttons of a Display Control dock', () => {
+      const kitchen = makeScreen('kitchen', 'Kitchen');
+      kitchen.modules = [{ ...kitchen.modules[0], type: 'display-control', config: { layout: 'dock', dockButtons: [{ screenId: 'recipes', label: 'Cook' }, { screenId: 'left-behind' }] } }];
+      const layout = makeLayout([kitchen, makeScreen('recipes', 'Recipe Book')]);
+      for (const mode of ['add', 'replace'] as const) {
+        const result = importLayout(layout, makeConfig([]), { mode });
+        const book = result.screens.find((s) => s.name === 'Recipe Book')!;
+        expect(result.screens.find((s) => s.name === 'Kitchen')!.modules[0].config.dockButtons)
+          .toEqual([{ screenId: book.id, label: 'Cook' }, { screenId: 'left-behind' }]);
+      }
+    });
+
     it('keep a screen left behind only when this display already has it', () => {
       const layout = makeLayout([withButton(makeScreen('kitchen', 'Kitchen'), 'recipes')]);
 

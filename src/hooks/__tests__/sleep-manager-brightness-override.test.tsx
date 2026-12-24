@@ -112,6 +112,68 @@ describe('useSleepManager brightness override', () => {
     expect(result.current.brightness).toBe(10);
   });
 
+  /* A screen of pictures as the screensaver, at full brightness, and somebody
+     turned the wall down to 60 on the phone: the pictures never came. */
+  describe('with one of its own screens as the screensaver', () => {
+    const PICTURES: SleepSettings = { ...IDLE_DIM, dimBrightness: 100 };
+
+    it('rests at its quiet time, no brighter than the chosen level, and a touch brings that level back', async () => {
+      const { result } = renderHook(() => useSleepManager(PICTURES, undefined, true));
+      act(() => { result.current.setRemoteBrightness(60); });
+      await act(async () => { await vi.advanceTimersByTimeAsync(70_000); });
+      // A dim with no override is what the wall rests on.
+      expect(result.current.displayState).toBe('dimmed');
+      expect(result.current.brightnessOverride).toBeNull();
+      expect(result.current.brightness).toBe(60);
+
+      act(() => { window.dispatchEvent(new Event('touchstart')); });
+      expect(result.current.brightnessOverride).toBe(60);
+      expect(result.current.brightness).toBe(60);
+    });
+
+    it('still dims below a brighter chosen level', async () => {
+      const { result } = renderHook(() => useSleepManager({ ...PICTURES, dimBrightness: 50 }, undefined, true));
+      act(() => { result.current.setRemoteBrightness(80); });
+      await act(async () => { await vi.advanceTimersByTimeAsync(70_000); });
+      expect(result.current.brightness).toBe(50);
+    });
+
+    it('a level chosen while it rests is shown, then rested at', async () => {
+      const { result } = renderHook(() => useSleepManager(PICTURES, undefined, true));
+      await act(async () => { await vi.advanceTimersByTimeAsync(70_000); });
+      expect(result.current.brightness).toBe(100);
+      act(() => { result.current.setRemoteBrightness(30); });
+      expect(result.current.brightnessOverride).toBe(30);
+      await act(async () => { await vi.advanceTimersByTimeAsync(70_000); });
+      expect(result.current.brightnessOverride).toBeNull();
+      expect(result.current.brightness).toBe(30);
+    });
+
+    it('goes on to turn off, and wakes to the chosen level', async () => {
+      const { result } = renderHook(() => useSleepManager({ ...PICTURES, sleepAfterMinutes: 1 }, undefined, true));
+      act(() => { result.current.setRemoteBrightness(40); });
+      await act(async () => { await vi.advanceTimersByTimeAsync(70_000); });
+      expect(result.current.displayState).toBe('dimmed');
+      await act(async () => { await vi.advanceTimersByTimeAsync(60_000); });
+      expect(result.current.displayState).toBe('asleep');
+      expect(result.current.brightness).toBe(0);
+      act(() => { result.current.wake(); });
+      expect(result.current.brightness).toBe(40);
+    });
+
+    it('rests through the evening dim too, and the chosen level is back when it ends', async () => {
+      vi.setSystemTime(new Date(2025, 0, 15, 11, 59, 0));
+      const evening: SleepSettings = { ...PICTURES, idleDimEnabled: false, wakeHoldMinutes: 0, dimSchedule: { startTime: '12:00', endTime: '12:05' } };
+      const { result } = renderHook(() => useSleepManager(evening, undefined, true));
+      act(() => { result.current.setRemoteBrightness(40); });
+      await act(async () => { await vi.advanceTimersByTimeAsync(2 * 60_000); });
+      expect(result.current.brightnessOverride).toBeNull();
+      expect(result.current.brightness).toBe(40);
+      await act(async () => { await vi.advanceTimersByTimeAsync(5 * 60_000); });
+      expect(result.current.brightnessOverride).toBe(40);
+    });
+  });
+
   it('comes back to the chosen level when a dim window ends', async () => {
     vi.setSystemTime(new Date(2025, 0, 15, 11, 59, 0));
     const dimAtNoon: SleepSettings = {

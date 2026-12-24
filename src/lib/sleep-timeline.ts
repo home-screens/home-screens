@@ -170,6 +170,12 @@ export interface SleepTickInputs {
   idleMs: number;
   /** Something open (a recipe) asks the screen to stay awake. */
   stayAwake: boolean;
+  /**
+   * One of the display's own screens is its screensaver. Resting on it is
+   * worth a dim whatever brightness somebody chose: the wall then shows
+   * something else, at no more than the chosen level.
+   */
+  restsOnScreen: boolean;
   /** The display is fully asleep right now. */
   asleep: boolean;
 }
@@ -285,8 +291,11 @@ export function advanceSleepState(
   if (inSleepWindow) return decide('sleep-window', 'asleep:schedule');
 
   // A dim only ever darkens: a chosen brightness already below the dim
-  // level stays on screen through an idle or scheduled dim.
-  const chosenIsDarker = inputs.chosenLevel !== null
+  // level stays on screen through an idle or scheduled dim, unless the dim
+  // also brings up a screen of its own. That dim runs, and the display draws
+  // it no brighter than the chosen level.
+  const chosenIsDarker = !inputs.restsOnScreen
+    && inputs.chosenLevel !== null
     && inputs.chosenLevel < (sleep.dimBrightness ?? DEFAULT_DIM_BRIGHTNESS);
 
   // Fixed dim schedule: force dimmed during window.

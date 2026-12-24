@@ -2,12 +2,13 @@ import { readConfig } from '@/lib/config';
 import { wallPageAccess } from '@/lib/wall-page-access';
 import WallGate from '@/components/display/WallGate';
 import KeepAsWallLine from '@/components/display/KeepAsWallLine';
-import { displayDescriptors, filterConfigForDisplay } from '@/lib/display-filter';
+import { displayDescriptors, filterConfigForDisplay, findMainDisplay, isMainDisplay } from '@/lib/display-filter';
 import ScreenRotator from '@/components/display/ScreenRotator';
 import { hubTimezone } from '@/lib/household-day';
 import { settingsForWall, wallConfigEtag } from '@/lib/wall-config';
 import DisplayNotFound from '@/components/display/DisplayNotFound';
 import { parseDisplaySearchParams, type DisplaySearchParams } from '@/lib/display-search-params';
+import OnlyWallPage from '../page';
 
 export const dynamic = 'force-dynamic';
 
@@ -26,6 +27,12 @@ export const dynamic = 'force-dynamic';
  * in `knownDisplays` via the command poll, so it shows up in the editor's
  * "Unadopted Displays" section automatically.
  *
+ * A home with one display keeps no list of them, and `main` is then the name
+ * of its only wall: a wall set up at `/display/main` keeps working after the
+ * home goes back to one display. It gets the very page `/display` gives, sign
+ * in and all, and not a redirect, which opens a second window in Chromium's
+ * `--app` mode (see that page).
+ *
  * On a hub with a password, a browser that has not been let in sees neither:
  * it gets `WallGate` (see `wall-page-access.ts`).
  */
@@ -38,6 +45,8 @@ export default async function DisplayPage({
 }) {
   const { displayId } = await params;
   const [config, access, preview] = await Promise.all([readConfig(), wallPageAccess(), searchParams.then(parseDisplaySearchParams)]);
+
+  if (isMainDisplay(displayId) && !findMainDisplay(config.displays)) return OnlyWallPage({ searchParams });
 
   const filtered = filterConfigForDisplay(config, displayId);
   // Before anything about the layout is rendered: a browser that has not

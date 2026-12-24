@@ -1872,6 +1872,7 @@
       "screensaverPictureScreenName": "Kunst",
       "screensaverScreenAdded": "Bildschirm „{name}“ mit Gemälden hinzugefügt. Er ist ausgeschaltet und erscheint deshalb nur als Bildschirmschoner. Öffne ihn im Editor, um andere Bilder zu wählen.",
       "screensaverScreenGone": "Der gewählte Bildschirm wurde gelöscht, deshalb erscheint stattdessen die treibende Uhr.",
+      "screensaverScreenElsewhere": "Der gewählte Bildschirm gehört zum Display „{display}“, deshalb erscheint hier die treibende Uhr. Wähle stattdessen einen eigenen Bildschirm dieses Displays.",
       "screensaverScreenPerDisplay": "Soll ein Display einen seiner eigenen Bildschirme als Bildschirmschoner zeigen, wähle ihn auf der Seite dieses Displays: {names}.",
       "dimmedSectionHelp": "Der Bildschirmschoner erscheint nur, wenn sich das Display von selbst dimmt, nach ein paar Minuten Ruhe oder zur eingestellten Zeit. Drehst du die Helligkeit über die Fernbedienung herunter, wird das Display nur dunkler.",
       "nothingDimsNote": "Dieses Display dimmt sich im Moment nicht von selbst, deshalb erscheint der Bildschirmschoner erst, wenn du oben das Dimmen einschaltest.",
@@ -4002,6 +4003,7 @@
       },
       "showingHint": "Jeder Browser, der dieses Display zeigt. Entferne die, die du nicht mehr nutzt oder nicht kennst.",
       "seen": "gesehen {time}",
+      "firstOpened": "zum ersten Mal geöffnet {time}",
       "removeConsequence": "Dieser Browser zeigt das Display nicht mehr an und muss wieder hereingelassen werden.",
       "removeComesBack": "Dieser Browser ist von selbst wieder da, wenn er das Display das nächste Mal öffnet.",
       "removeFailed": "Das Entfernen hat nicht geklappt. Versuch es noch einmal."

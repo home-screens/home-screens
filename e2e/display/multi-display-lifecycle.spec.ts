@@ -2,7 +2,8 @@ import { test, expect } from '../fixtures';
 import type { APIRequestContext, Page } from '@playwright/test';
 import { putConfig } from '../helpers/api';
 import { baseConfig, makeScreen, textModule } from '../helpers/config-fixtures';
-import { postDisplayStatus } from '../helpers/display';
+import { postDisplayStatus, waitForWallListening } from '../helpers/display';
+import { buildModuleInstance } from '../helpers/module-fixtures';
 
 /**
  * These specs drive the multi-display registry through its running route
@@ -315,6 +316,45 @@ test.describe('DisplayNotFound and self-heal (page-driven)', () => {
     // waits indefinitely for adoption instead.
     await expect(page.getByRole('button', { name: 'Go to the main display now' })).toHaveCount(0);
     await expect(page.getByText('Waiting to be added')).toBeVisible();
+  });
+
+  test('after going back to one wall, /display/main is that wall and takes commands', async ({ page, request }) => {
+    const bar = {
+      ...buildModuleInstance('display-control', { layout: 'bar', defaultTarget: 'self' }),
+      position: { x: 60, y: 1500 },
+      size: { w: 960, h: 160 },
+      showOnEveryScreen: true,
+    };
+    const screens = [
+      makeScreen('one-a', 'A', [textModule('FIRST PAGE', { position: { x: 100, y: 100 } }), bar]),
+      makeScreen('one-b', 'B', [textModule('SECOND PAGE', { position: { x: 100, y: 100 } })]),
+    ];
+    // No list of displays: what "Go back to one wall" saves.
+    await putConfig(request, baseConfig({ screens, settings: { rotationIntervalMs: 600_000 } }));
+
+    const response = await page.goto('/display/main');
+    // The page itself, not a redirect: that opens a second window on a kiosk.
+    expect(response!.request().redirectedFrom()).toBeNull();
+    expect(page.url()).toMatch(/\/display\/main$/);
+    await expect(page.getByText('FIRST PAGE', { exact: true })).toBeVisible();
+    await waitForWallListening(page);
+
+    // From a phone or a script, and from the wall's own button.
+    expect((await request.post('/api/display/next-screen')).ok()).toBe(true);
+    await expect(page.getByText('SECOND PAGE', { exact: true })).toBeVisible({ timeout: 15_000 });
+    await expect
+      .poll(async () => (await (await request.get('/api/display/status')).json())?.currentScreen?.name, { timeout: 15_000 })
+      .toBe('B');
+    await page.getByRole('button', { name: /Previous/ }).click();
+    await expect(page.getByText('FIRST PAGE', { exact: true })).toBeVisible({ timeout: 15_000 });
+
+    // A display added later makes this wall the main display, where it is.
+    await putConfig(request, baseConfig({ displays: [{ id: 'main', name: 'Main', screens: [makeScreen('two-a', 'M', [textModule('MAIN OF TWO')])] }, { id: 'den', name: 'Den', screens: [makeScreen('den-a', 'D', [textModule('DEN')])] }] }));
+    await expect(page.getByText('MAIN OF TWO', { exact: true })).toBeVisible({ timeout: 20_000 });
+    expect(page.url()).toMatch(/\/display\/main$/);
+    await expect
+      .poll(async () => (await readRegistry(request)).displays.find((d) => d.id === 'main')?.status?.displayState, { timeout: 15_000 })
+      .toBe('active');
   });
 
   test('adopting a stranded id mid-poll navigates the tab onto the live display', async ({ page, request }) => {

@@ -1,5 +1,6 @@
 'use client';
 
+import { useRouter } from 'next/navigation';
 import { AlertCircle, Check, RefreshCw } from 'lucide-react';
 import { useEditorStore } from '@/stores/editor-store';
 import { useTranslate } from '@/i18n';
@@ -48,6 +49,14 @@ export default function SaveStatus() {
   const saveConfig = useEditorStore((s) => s.saveConfig);
   const loadConfig = useEditorStore((s) => s.loadConfig);
   const remoteChanged = useRemoteConfigWatch();
+  const router = useRouter();
+  // The change may be the household's language, which this page was rendered
+  // in: reading the config again would leave the old words up. Nothing typed
+  // is lost, since this is only offered while there is nothing unsaved.
+  const reload = async () => {
+    await loadConfig();
+    router.refresh();
+  };
   // A home with displays of its own names the one the edit landed on:
   // "Saved" alone never said which, and two displays' screens are both
   // called "Screen 1". Settings speaks the same way (`isOneWallHome`), so
@@ -90,7 +99,7 @@ export default function SaveStatus() {
       <span className="flex items-center gap-1.5" data-testid="save-remote-changed" title={t('page.toolbar.changedElsewhereHint')}>
         <RefreshCw className="w-3.5 h-3.5 text-hs-warning-ink shrink-0" />
         <span className="text-xs text-hs-warning-ink">{t('page.toolbar.changedElsewhere')}</span>
-        <Button variant="secondary" size="sm" onClick={() => { void loadConfig(); }}>
+        <Button variant="secondary" size="sm" onClick={() => { void reload(); }}>
           {t('page.toolbar.reloadButton')}
         </Button>
       </span>

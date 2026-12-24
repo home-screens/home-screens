@@ -3,7 +3,7 @@ import {
   loadPluginTranslations,
   __resetPluginLoaderActiveLocaleCacheForTests,
 } from '@/lib/plugin-loader';
-import { __resetLoaderForTests, getCachedNamespace } from '@/i18n/loader';
+import { __resetLoaderForTests, getCachedNamespace, registerPluginNamespace } from '@/i18n/loader';
 import type { PluginManifest } from '@/types/plugins';
 
 /**
@@ -124,7 +124,7 @@ describe('loadPluginTranslations', () => {
 
     const manifest = stubManifest();
 
-    await expect(loadPluginTranslations(manifest)).resolves.toBeUndefined();
+    await expect(loadPluginTranslations(manifest)).resolves.toBe(true);
 
     expect(fetchSpy).not.toHaveBeenCalled();
     expect(getCachedNamespace('en-US', 'plugin:my-plugin')).toBeUndefined();
@@ -155,7 +155,7 @@ describe('loadPluginTranslations', () => {
       translations: { 'en-US': 'translations/en-US.json' },
     });
 
-    await expect(loadPluginTranslations(manifest)).resolves.toBeUndefined();
+    await expect(loadPluginTranslations(manifest)).resolves.toBe(true);
 
     expect(warnSpy).toHaveBeenCalled();
     expect(getCachedNamespace('en-US', 'plugin:my-plugin')).toBeUndefined();
@@ -173,7 +173,7 @@ describe('loadPluginTranslations', () => {
       translations: { 'en-US': 'translations/en-US.json' },
     });
 
-    await expect(loadPluginTranslations(manifest)).resolves.toBeUndefined();
+    await expect(loadPluginTranslations(manifest)).resolves.toBe(true);
 
     expect(warnSpy).toHaveBeenCalled();
     expect(getCachedNamespace('en-US', 'plugin:my-plugin')).toBeUndefined();
@@ -190,7 +190,7 @@ describe('loadPluginTranslations', () => {
       translations: { 'en-US': 'translations/en-US.json' },
     });
 
-    await expect(loadPluginTranslations(manifest)).resolves.toBeUndefined();
+    await expect(loadPluginTranslations(manifest)).resolves.toBe(true);
 
     expect(warnSpy).toHaveBeenCalled();
     expect(getCachedNamespace('en-US', 'plugin:my-plugin')).toBeUndefined();
@@ -498,5 +498,67 @@ describe('clearActiveLocaleCache', () => {
     clearActiveLocaleCache();
     expect(await getActiveLocale()).toBe('de-DE');
     expect(callCount).toBe(2);
+  });
+});
+
+describe('words that did not arrive', () => {
+  const both = { 'en-US': 'i18n/en-US.json', 'fr-FR': 'i18n/fr-FR.json' };
+  const json = (body: unknown) => () => new Response(JSON.stringify(body), { status: 200 });
+
+  beforeEach(() => {
+    __resetLoaderForTests();
+    __resetPluginLoaderActiveLocaleCacheForTests();
+    vi.spyOn(console, 'warn').mockImplementation(() => {});
+  });
+  afterEach(() => { vi.restoreAllMocks(); });
+
+  it('takes the language it is given, with no look at the saved settings', async () => {
+    const asked = mockFetchRoutes({ 'fr-FR.json': json({ greeting: 'Bonjour' }) });
+    await expect(loadPluginTranslations(stubManifest({ translations: both }), undefined, 'fr-FR')).resolves.toBe(true);
+    expect(getCachedNamespace('fr-FR', 'plugin:my-plugin')).toEqual({ greeting: 'Bonjour' });
+    expect(asked.mock.calls.map(([url]) => String(url)).filter((url) => url.includes('/api/config'))).toEqual([]);
+  });
+
+  it.each([
+    { why: 'an error answer', french: () => new Response('Bad Gateway', { status: 502 }) },
+    { why: 'no connection', french: () => { throw new TypeError('Failed to fetch'); } },
+  ])('are worth another try after $why, with English until then', async ({ french }) => {
+    mockFetchRoutes({ 'fr-FR.json': french, 'en-US.json': json({ greeting: 'Hello' }) });
+    await expect(loadPluginTranslations(stubManifest({ translations: both }), undefined, 'fr-FR')).resolves.toBe(false);
+    expect(getCachedNamespace('fr-FR', 'plugin:my-plugin')).toEqual({ greeting: 'Hello' });
+  });
+
+  it.each([
+    { why: 'does not list the language', translations: { 'en-US': 'i18n/en-US.json' }, french: json({}) },
+    { why: 'lists a file it does not have', translations: both, french: () => new Response('Not Found', { status: 404 }) },
+    { why: 'ships a broken file', translations: both, french: () => new Response('{', { status: 200 }) },
+  ])('are not asked for again when the plugin $why', async ({ translations, french }) => {
+    mockFetchRoutes({ 'fr-FR.json': french, 'en-US.json': json({ greeting: 'Hello' }) });
+    await expect(loadPluginTranslations(stubManifest({ translations }), undefined, 'fr-FR')).resolves.toBe(true);
+  });
+
+  it('are named by a reload, which can then ask for those alone', async () => {
+    const { reloadPluginTranslations } = await import('@/lib/plugin-loader');
+    const { usePluginStore } = await import('@/stores/plugin-store');
+    const plugin = (id: string) => [id, { manifest: stubManifest({ id, translations: { 'fr-FR': 'fr-FR.json' } }) }] as const;
+    usePluginStore.setState({ plugins: new Map([plugin('good'), plugin('late')]) as never });
+    registerPluginNamespace('late', 'de-DE', { greeting: 'Hallo' });
+    let down = true;
+    const asked = mockFetchRoutes({
+      'good/fr-FR.json': json({ greeting: 'Bonjour' }),
+      'late/fr-FR.json': () => (down ? new Response('', { status: 502 }) : json({ greeting: 'Salut' })()),
+    });
+
+    await expect(reloadPluginTranslations('fr-FR', { inPlaceOf: 'de-DE' })).resolves.toEqual(['late']);
+    expect(getCachedNamespace('fr-FR', 'plugin:good')).toEqual({ greeting: 'Bonjour' });
+    // The words it had, not its raw keys.
+    expect(getCachedNamespace('fr-FR', 'plugin:late')).toEqual({ greeting: 'Hallo' });
+
+    down = false;
+    asked.mockClear();
+    await expect(reloadPluginTranslations('fr-FR', { only: ['late'] })).resolves.toEqual([]);
+    expect(asked).toHaveBeenCalledTimes(1);
+    expect(getCachedNamespace('fr-FR', 'plugin:late')).toEqual({ greeting: 'Salut' });
+    usePluginStore.setState({ plugins: new Map() });
   });
 });

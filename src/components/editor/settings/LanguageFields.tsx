@@ -74,18 +74,15 @@ export default function LanguageFields() {
     // that ships a new locale file mid-session won't see the strings
     // until a hard reload. Cheap to do unconditionally on locale change.
     revalidateLoaderCache(next);
-    // Drop the plugin-loader's 5-second active-locale memo so the very
-    // next `reloadPluginTranslations()` re-reads `/api/config` and sees
-    // the locale we just saved. Without this, switching locale within
-    // the TTL window re-fetches plugin dictionaries against the
-    // *previous* locale (the cached value), leaving plugin strings
-    // stale for up to 5 seconds.
+    // Drop the plugin-loader's 5-second active-locale memo, so a plugin
+    // that loads in the next moments reads the locale we just saved and
+    // not the previous one.
     clearActiveLocaleCache();
     // Plugin translations are namespace-cached per locale. Refill the
     // cache against the new tag so plugin modules re-render with the
     // right strings; without this, plugin namespaces would stay frozen
     // at the previous locale until a hard reload.
-    void reloadPluginTranslations();
+    void reloadPluginTranslations(next);
     // The editor layout reads `settings.locale` server-side and
     // wires it into `<I18nProvider>`. After the save lands, `router.refresh()`
     // re-runs that server function with the freshly-saved value so the

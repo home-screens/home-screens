@@ -1872,6 +1872,7 @@
       "screensaverPictureScreenName": "Kunst",
       "screensaverScreenAdded": "Skjermen {name} er lagt til og viser malerier. Skjermen er slått av, så den vises bare som skjermsparer. Åpne den i editoren for å velge andre bilder.",
       "screensaverScreenGone": "Skjermen som var valgt, er slettet, så den svevende klokken vises i stedet.",
+      "screensaverScreenElsewhere": "Skjermen som er valgt, hører til {display}, så her vises den svevende klokken. Velg heller en av skjermene til dette displayet.",
       "screensaverScreenPerDisplay": "Vil du at et display skal hvile på en av sine egne skjermer, velger du den på siden til det displayet: {names}.",
       "dimmedSectionHelp": "Skjermspareren vises bare når displayet dimmes av seg selv, etter noen minutter uten aktivitet eller på dimmetidspunktet du har valgt. Å skru ned lysstyrken fra fjernkontrollen gjør bare displayet mørkere.",
       "nothingDimsNote": "Ingenting dimmer dette displayet av seg selv akkurat nå, så skjermspareren vises ikke før du slår på dimming ovenfor.",
@@ -4002,6 +4003,7 @@
       },
       "showingHint": "Hver nettleser som viser dette displayet. Fjern dem du ikke bruker lenger eller ikke kjenner igjen.",
       "seen": "sett {time}",
+      "firstOpened": "åpnet første gang {time}",
       "removeConsequence": "Denne nettleseren slutter å vise veggen og må slippes inn på nytt.",
       "removeComesBack": "Denne nettleseren kommer tilbake av seg selv neste gang den åpner veggen.",
       "removeFailed": "Kunne ikke fjerne den. Prøv igjen."

@@ -354,6 +354,36 @@ describe('getUnadoptedDisplays', () => {
     expect(getUnadoptedDisplays([])).toEqual(['kitchen']);
   });
 
+  describe('a display that just left the config', () => {
+    const at = (ms: number, run: () => void) => {
+      const spy = vi.spyOn(Date, 'now').mockReturnValue(ms);
+      try { run(); } finally { spy.mockRestore(); }
+    };
+    const start = 1_800_000_000_000;
+
+    it('is not offered as a new one while its wall is still moving on', () => {
+      at(start, () => { reserveDisplayPlaces(['main', 'kitchen']); drainCommands('main'); drainCommands('kitchen'); });
+      at(start + 1_000, () => { reserveDisplayPlaces([]); expect(getUnadoptedDisplays([])).toEqual([]); });
+      // The beat that tells the wall of the change is itself under the old name.
+      at(start + 3_000, () => { drainCommands('main'); });
+      at(start + 60_000, () => { expect(getUnadoptedDisplays([])).toEqual([]); });
+    });
+
+    it('is offered once somebody goes on opening it under its old name', () => {
+      at(start, () => { reserveDisplayPlaces(['main', 'kitchen']); drainCommands('kitchen'); });
+      at(start + 1_000, () => { reserveDisplayPlaces(['main']); });
+      at(start + 30_000, () => { drainCommands('kitchen'); expect(getUnadoptedDisplays(['main'])).toEqual(['kitchen']); });
+    });
+
+    it('starts clean when it is added and leaves again', () => {
+      at(start, () => { reserveDisplayPlaces(['kitchen']); drainCommands('kitchen'); });
+      at(start + 1_000, () => { reserveDisplayPlaces([]); });
+      at(start + 2_000, () => { reserveDisplayPlaces(['kitchen']); });
+      at(start + 40_000, () => { drainCommands('kitchen'); });
+      at(start + 41_000, () => { reserveDisplayPlaces([]); expect(getUnadoptedDisplays([])).toEqual([]); });
+    });
+  });
+
   it('never prunes adopted displays even when stale', () => {
     const realNow = Date.now;
     const longAgo = realNow() - 10 * 60 * 1000;

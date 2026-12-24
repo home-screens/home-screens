@@ -2,7 +2,7 @@ import { uuid } from '@/lib/uuid';
 import { arrayMove } from '@dnd-kit/sortable';
 import type { ModuleInstance, Screen } from '@/types/config';
 import { buildDefaultModule, getModuleDefinition } from '@/lib/module-registry';
-import { pruneDanglingScreenRefs, screensWithOpenButtonsMoved } from '@/lib/display-filter';
+import { pruneDanglingScreenRefs, screensWithScreenLinksMoved } from '@/lib/display-filter';
 import { getActiveDimensions, getActiveScreens, updateScreenInConfig, withActiveScreens } from '@/lib/editor-multi-display';
 import { fitModuleToDisplay } from '@/lib/module-utils';
 import { DEFAULT_ROTATION_INTERVAL_MINUTES, backgroundOnEveryScreen, pickedBackground, withRotationUpdate } from '@/lib/screen-background';
@@ -160,10 +160,10 @@ export function createScreenSlice(
       // this display's shape, as an imported layout's are.
       const from = getActiveDimensions(config, sourceDisplayId);
       const to = getActiveDimensions(config, selectedDisplayId);
-      // Open buttons move to the copies of their screens: every screen they
+      // Open and dock buttons move to the copies of their screens: every screen they
       // can open comes along, and the source display's ids are not here.
       const idMap = new Map<string, string>();
-      const copies: Screen[] = screensWithOpenButtonsMoved(
+      const copies: Screen[] = screensWithScreenLinksMoved(
         structuredClone(source.screens).map((screen) => {
           const id = uuid();
           idMap.set(screen.id, id);

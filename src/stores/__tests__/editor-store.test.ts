@@ -544,6 +544,25 @@ describe('editor store', () => {
       expect(store.getState().config!.displays![0].screens[0].modules[0].openButtonScreen).toBe('k-2');
     });
 
+    it('points the chosen buttons of a Display Control dock at the copies of their screens', () => {
+      const store = useEditorStore;
+      const config = twoDisplays();
+      const dock = config.displays![0].screens[0].modules[0];
+      dock.type = 'display-control';
+      dock.config = { layout: 'dock', dockButtons: [{ screenId: 'k-2', label: 'Pictures' }, { screenId: 'k-1' }] };
+      store.setState({ config, selectedDisplayId: 'playroom', selectedScreenId: null });
+
+      store.getState().copyScreensFromDisplay('kitchen');
+
+      const [kitchen, playroom] = store.getState().config!.displays!;
+      const [morning, photos] = playroom.screens;
+      expect(morning.modules[0].config).toEqual({
+        layout: 'dock',
+        dockButtons: [{ screenId: photos.id, label: 'Pictures' }, { screenId: morning.id }],
+      });
+      expect(kitchen.screens[0].modules[0].config.dockButtons).toEqual([{ screenId: 'k-2', label: 'Pictures' }, { screenId: 'k-1' }]);
+    });
+
     it('does nothing when the source is the active display, is unknown, or has no screens', () => {
       const store = useEditorStore;
       for (const source of ['playroom', 'nope', 'empty']) {

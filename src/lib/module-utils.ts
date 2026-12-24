@@ -1,5 +1,5 @@
 import type { ModuleInstance, Screen } from '@/types/config';
-import { GRID_SIZE, snapToGrid } from '@/lib/constants';
+import { GRID_SIZE, PAGINATION_BOTTOM_PX, PAGINATION_HIT_PX, PAGINATION_PROGRESS_W_PX, snapToGrid } from '@/lib/constants';
 
 const MIN_SIZE = 60;
 
@@ -163,7 +163,25 @@ export function fitModuleToDisplay(
   w = Math.min(w, to.width);
   h = Math.min(h, to.height);
   // The module stays fully on-canvas.
-  return { ...m, position: clampToCanvas({ x, y }, { w, h }, to), size: { w, h } };
+  const fitted = { ...m, position: clampToCanvas({ x, y }, { w, h }, to), size: { w, h } };
+  // The screen dots are drawn over everything and are the same size on every
+  // display, so a dock that stood above them on a tall one can shrink to right
+  // under them on a wide one, where they take the taps meant for its buttons.
+  if (m.type === 'display-control' && !underScreenDots(m, from) && underScreenDots(fitted, to)) {
+    fitted.position.y = Math.max(0, to.height - SCREEN_DOTS_STRIP_PX - h);
+  }
+  return fitted;
+}
+
+/** How far up from the bottom edge the screen dots reach. */
+const SCREEN_DOTS_STRIP_PX = PAGINATION_BOTTOM_PX + PAGINATION_HIT_PX;
+
+/** Whether the screen dots, in the middle of the bottom edge, lie over the middle of a module's height. */
+function underScreenDots(m: ModuleInstance, display: { width: number; height: number }): boolean {
+  const reach = PAGINATION_PROGRESS_W_PX / 2;
+  return m.position.y + m.size.h / 2 > display.height - SCREEN_DOTS_STRIP_PX
+    && m.position.x < display.width / 2 + reach
+    && m.position.x + m.size.w > display.width / 2 - reach;
 }
 
 /**

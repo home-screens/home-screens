@@ -35,6 +35,7 @@ interface Row {
   idleMin?: number;
   stayAwake?: boolean;
   asleep?: boolean;
+  restsOnScreen?: boolean;
   chosenLevel?: number | null;
   idleDimEnabled?: boolean;
   sleep?: Partial<SleepTickInputs['sleep']>;
@@ -65,6 +66,7 @@ function run(row: Scene) {
     idleMs: (row.idleMin ?? 0) * MIN,
     stayAwake: row.stayAwake ?? false,
     asleep: row.asleep ?? false,
+    restsOnScreen: row.restsOnScreen ?? false,
   };
   return advanceSleepState(row.prev ?? WINDOWS_AT[row.clock], inputs, now);
 }
@@ -96,6 +98,9 @@ describe('advanceSleepState: each rung on its own', () => {
     { name: 'idle past dim plus sleep: asleep', clock: NEITHER, idleMin: 15, rung: 'idle-sleep', action: 'asleep:idle' },
     { name: 'idle past dim: dimmed', clock: NEITHER, idleMin: 5, rung: 'idle-dim', action: 'dimmed:idle' },
     { name: 'idle past dim with a chosen brightness below the dim level: left alone', clock: NEITHER, idleMin: 5, chosenLevel: 10, rung: 'idle-dim', action: 'none' },
+    { name: 'idle past dim with a darker chosen brightness and a screen to rest on: dimmed', clock: NEITHER, idleMin: 5, chosenLevel: 10, restsOnScreen: true, rung: 'idle-dim', action: 'dimmed:idle' },
+    { name: 'in the dim window with a darker chosen brightness and a screen to rest on: dimmed', clock: DIM_ONLY, chosenLevel: 10, restsOnScreen: true, rung: 'dim-window', action: 'dimmed:schedule' },
+    { name: 'a screen to rest on never lifts a sleeping display', clock: NEITHER, idleMin: 5, asleep: true, restsOnScreen: true, rung: 'nothing', action: 'none' },
     { name: 'idle past dim while asleep: never lifted back to dimmed', clock: NEITHER, idleMin: 5, asleep: true, rung: 'nothing', action: 'none' },
     { name: 'not idle long enough: nothing', clock: NEITHER, idleMin: 4, rung: 'nothing', action: 'none' },
     { name: 'idle dimming off: nothing, however long idle', clock: NEITHER, idleMin: 600, idleDimEnabled: false, rung: 'nothing', action: 'none' },
@@ -210,6 +215,7 @@ describe('advanceSleepState: what a tick remembers', () => {
       idleMs: 0,
       stayAwake: false,
       asleep: false,
+      restsOnScreen: false,
     });
     expect(advanceSleepState(prev, inputs, now)).toEqual(advanceSleepState(prev, inputs, now));
   });

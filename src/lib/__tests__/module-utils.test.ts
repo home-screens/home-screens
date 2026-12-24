@@ -4,6 +4,7 @@ import {
   modulesCutOffByResize,
   totalModuleCount,
   scaleModulesToFit,
+  fitModuleToDisplay,
   reorderModuleZ,
   stackExtremes,
   appendOnTop,
@@ -124,6 +125,34 @@ describe('totalModuleCount', () => {
 
   it('returns 0 for empty screens array', () => {
     expect(totalModuleCount([])).toBe(0);
+  });
+});
+
+// ── fitModuleToDisplay ───────────────────────────────────────────────
+
+describe('fitModuleToDisplay: a dock and the screen dots', () => {
+  const TALL = { width: 1080, height: 1920 };
+  const WIDE = { width: 1920, height: 1080 };
+  const box = (type: ModuleInstance['type'], x: number, y: number, w: number, h: number): ModuleInstance => ({
+    ...makeScreen([{ x, y, w, h }]).modules[0], type,
+  });
+
+  it('keeps a dock that stood above the dots above them on a wide display', () => {
+    const dock = fitModuleToDisplay(box('display-control', 60, 1770, 960, 110), TALL, WIDE);
+    expect(dock.size.h).toBe(62);
+    // The dots take the 60 px at the foot of the wall.
+    expect(dock.position.y + dock.size.h).toBe(1020);
+  });
+
+  it('leaves alone a dock already under the dots, one beside them, and one clear of them', () => {
+    expect(fitModuleToDisplay(box('display-control', 60, 1830, 960, 90), TALL, WIDE).position.y).toBe(1020);
+    expect(fitModuleToDisplay(box('display-control', 20, 1770, 300, 110), TALL, WIDE).position.y).toBe(996);
+    expect(fitModuleToDisplay(box('display-control', 60, 1500, 960, 110), TALL, WIDE).position.y).toBe(844);
+  });
+
+  it('leaves alone a dock on a display of the same shape, and other modules', () => {
+    expect(fitModuleToDisplay(box('display-control', 60, 1770, 960, 110), TALL, TALL).position.y).toBe(1770);
+    expect(fitModuleToDisplay(box('text', 60, 1770, 960, 110), TALL, WIDE).position.y).toBe(996);
   });
 });
 

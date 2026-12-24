@@ -63,6 +63,19 @@ describe('loadNamespace', () => {
     expect(fetchSpy).toHaveBeenCalledTimes(2);
   });
 
+  it.each([500, 502])('gives English for now after a %i, and the next load asks again', async (status) => {
+    let down = true;
+    vi.spyOn(global, 'fetch').mockImplementation(async (input) => {
+      if (String(input).includes('en-US')) return new Response(JSON.stringify({ core: { today: 'Today' } }), { status: 200 });
+      if (down) return new Response('trouble', { status });
+      return new Response(JSON.stringify({ core: { today: "Aujourd'hui" } }), { status: 200 });
+    });
+    expect(await loadNamespace('fr-FR', 'core')).toEqual({ today: 'Today' });
+    expect(getCachedNamespace('fr-FR', 'core')).toBeUndefined();
+    down = false;
+    expect(await loadNamespace('fr-FR', 'core')).toEqual({ today: "Aujourd'hui" });
+  });
+
   it('returns an empty dictionary on 404 for the fallback locale itself', async () => {
     vi.spyOn(global, 'fetch').mockResolvedValue(
       new Response('Not Found', { status: 404 }),

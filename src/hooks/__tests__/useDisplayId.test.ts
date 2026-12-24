@@ -1,8 +1,9 @@
 // @vitest-environment jsdom
 
 import { describe, it, expect, beforeEach, vi } from 'vitest';
+import { createElement, type ReactNode } from 'react';
 import { renderHook } from '@testing-library/react';
-import { useDisplayId } from '@/hooks/useDisplayId';
+import { useDisplayId, WallDisplayIdProvider } from '@/hooks/useDisplayId';
 
 vi.mock('next/navigation', () => ({
   usePathname: vi.fn(),
@@ -41,6 +42,18 @@ describe('useDisplayId', () => {
     mockPath(null);
     const { result } = renderHook(() => useDisplayId());
     expect(result.current).toBeUndefined();
+  });
+
+  it('goes by the wall around it before the address', () => {
+    const on = (value: string | undefined) => function Wall({ children }: { children: ReactNode }) {
+      return createElement(WallDisplayIdProvider, { value }, children);
+    };
+    // The only wall of a home, open at the address it had among several.
+    mockPath('/display/main');
+    expect(renderHook(() => useDisplayId(), { wrapper: on(undefined) }).result.current).toBeUndefined();
+    // The main display, drawn at the bare address.
+    mockPath('/display');
+    expect(renderHook(() => useDisplayId(), { wrapper: on('main') }).result.current).toBe('main');
   });
 
   it('strips trailing slash', () => {

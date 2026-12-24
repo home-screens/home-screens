@@ -57,6 +57,22 @@ describe('I18nProvider', () => {
     expect(fetchSpy).not.toHaveBeenCalled();
   });
 
+  it('draws a page rendered again in another locale from its new blob, with no raw key in between', () => {
+    vi.spyOn(global, 'fetch').mockImplementation(() => new Promise(() => {}));
+    const drawn: string[] = [];
+    function Sample() {
+      const t = useTranslate('core');
+      drawn.push(t('hello'));
+      return null;
+    }
+    const page = (locale: string, hello: string) => (
+      <I18nProvider locale={locale} blob={{ core: { hello } }}><Sample /></I18nProvider>
+    );
+    const { rerender } = render(page('en-US', 'Hello'));
+    rerender(page('de-DE', 'Hallo'));
+    expect(new Set(drawn)).toEqual(new Set(['Hello', 'Hallo']));
+  });
+
   it('refetches the namespace when the locale prop changes at runtime', async () => {
     // The route returns `{ <ns>: <dict> }`. We branch on the URL to feed
     // each locale a distinct dictionary so we can prove which one wins.

@@ -1872,6 +1872,7 @@
       "screensaverPictureScreenName": "Tableaux",
       "screensaverScreenAdded": "Écran {name} ajouté, avec des tableaux. Il est éteint, il n’apparaît donc que comme économiseur d’écran. Ouvrez-le dans l’éditeur pour choisir d’autres images.",
       "screensaverScreenGone": "L’écran choisi a été supprimé, l’horloge flottante s’affiche donc à la place.",
+      "screensaverScreenElsewhere": "L’écran choisi appartient à {display}, l’horloge flottante s’affiche donc ici. Choisissez plutôt l’un des écrans de cet affichage.",
       "screensaverScreenPerDisplay": "Pour utiliser l’un des écrans propres à un affichage, choisissez-le sur la page de cet affichage : {names}.",
       "dimmedSectionHelp": "L'économiseur d'écran n'apparaît que lorsque l'affichage s'atténue tout seul, après quelques minutes de calme ou à l'heure d'atténuation que vous avez choisie. Baisser la luminosité depuis la télécommande ne fait qu'assombrir l'affichage.",
       "nothingDimsNote": "Cet affichage ne s'atténue pas tout seul pour le moment, donc l'économiseur d'écran n'apparaîtra pas tant que vous n'aurez pas activé l'atténuation ci-dessus.",
@@ -4002,6 +4003,7 @@
       },
       "showingHint": "Chaque navigateur qui montre cet affichage. Retirez ceux que vous n'utilisez plus ou que vous ne reconnaissez pas.",
       "seen": "vu {time}",
+      "firstOpened": "ouvert pour la première fois {time}",
       "removeConsequence": "Ce navigateur ne montre plus le mur et devra être autorisé à entrer à nouveau.",
       "removeComesBack": "Ce navigateur revient tout seul la prochaine fois qu'il ouvre le mur.",
       "removeFailed": "Impossible de le retirer. Réessayez."

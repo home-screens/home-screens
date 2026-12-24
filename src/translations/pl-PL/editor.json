@@ -1914,6 +1914,7 @@
       "screensaverPictureScreenName": "Sztuka",
       "screensaverScreenAdded": "Dodano ekran {name}, który pokazuje dzieła malarstwa. Jest wyłączony, więc pokazuje się tylko jako wygaszacz ekranu. Otwórz go w edytorze, żeby wybrać inne obrazy.",
       "screensaverScreenGone": "Wybrany ekran został skasowany, więc zamiast niego pokazuje się wędrujący zegar.",
+      "screensaverScreenElsewhere": "Wybrany ekran należy do wyświetlacza „{display}”, więc tutaj pokazuje się wędrujący zegar. Wybierz zamiast niego jeden z ekranów tego wyświetlacza.",
       "screensaverScreenPerDisplay": "Żeby wyświetlacz odpoczywał na jednym z własnych ekranów, wybierz go na stronie tego wyświetlacza: {names}.",
       "dimmedSectionHelp": "Wygaszacz ekranu pokazuje się tylko wtedy, gdy wyświetlacz przyciemni się sam: po kilku minutach bezczynności albo o ustawionej godzinie przyciemnienia. Zmniejszenie jasności z pilota tylko przyciemnia wyświetlacz.",
       "nothingDimsNote": "Teraz nic nie przyciemnia tego wyświetlacza samoczynnie, więc wygaszacz ekranu nie pokaże się, dopóki nie włączysz przyciemniania powyżej.",
@@ -4112,6 +4113,7 @@
       },
       "showingHint": "Każda przeglądarka, która pokazuje ten wyświetlacz. Usuń te, których już nie używasz albo nie rozpoznajesz.",
       "seen": "widziana {time}",
+      "firstOpened": "pierwszy raz otwarta {time}",
       "removeConsequence": "Ta przeglądarka przestanie pokazywać ścianę i trzeba będzie wpuścić ją ponownie.",
       "removeComesBack": "Ta przeglądarka wróci sama, gdy następnym razem otworzy ścianę.",
       "removeFailed": "Nie udało się jej usunąć. Spróbuj ponownie."

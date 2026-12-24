@@ -4,7 +4,8 @@ import AspectRatioFallback from '@/components/display/AspectRatioFallback';
 import ColorMixFallback from '@/components/display/ColorMixFallback';
 import PluginGlobals from '@/components/PluginGlobals';
 import { readConfig } from '@/lib/config';
-import { I18nProvider, resolveShippedLocale } from '@/i18n';
+import { resolveShippedLocale } from '@/i18n';
+import { LiveI18nProvider } from '@/i18n/live-provider';
 import { DEFAULT_LOCALE } from '@/i18n/manifest';
 import { buildLocaleBlob } from '@/i18n/server-blob';
 import { PRODUCT_NAME } from '@/lib/page-title';
@@ -36,8 +37,10 @@ export const dynamic = 'force-dynamic';
  *   - The display is run on a Pi behind a single hub; fetching the same
  *     locale dictionary once per page load on cold cache is wasted I/O.
  *
- * The blob is handed to `<I18nProvider blob={...}>` so the loader cache
- * is hydrated before first render.
+ * The blob is handed to `<LiveI18nProvider blob={...}>` so the loader
+ * cache is hydrated before first render. It is the wall's own provider: a
+ * language picked later reaches a wall that is already open
+ * (`useFollowLanguage`).
  */
 export default async function DisplayLayout({ children }: { children: React.ReactNode }) {
   const config = await readConfig().catch(() => null);
@@ -48,7 +51,7 @@ export default async function DisplayLayout({ children }: { children: React.Reac
   const blob = await buildLocaleBlob(locale, ['core', 'modules', 'weather']);
 
   return (
-    <I18nProvider locale={locale} formattingLocale={formattingLocale} blob={blob}>
+    <LiveI18nProvider locale={locale} formattingLocale={formattingLocale} blob={blob}>
       {/* Inside the provider so `useLocale()` (captured by SDK.translate)
           sees the active locale, not the default, and before {children}
           so its layout effect installs the SDK before plugins load. */}
@@ -56,6 +59,6 @@ export default async function DisplayLayout({ children }: { children: React.Reac
       <ColorMixFallback />
       <AspectRatioFallback />
       {children}
-    </I18nProvider>
+    </LiveI18nProvider>
   );
 }

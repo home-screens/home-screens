@@ -14,6 +14,8 @@ import { useRotation } from '../rotation-context';
  * switched-on screen, the way the dock and an open button do.
  */
 
+const commands = vi.hoisted(() => ({ current: null as { gotoScreen: (target: string) => void } | null }));
+
 vi.mock('../ScreenRenderer', () => {
   // The chip is drawn inside the frame by the real renderer; the probe draws
   // it the same way from the same prop.
@@ -57,7 +59,7 @@ vi.mock('../useWarmScreenCode', () => ({ useWarmScreenCode: () => {} }));
 vi.mock('@/i18n', () => ({ useTranslate: () => (key: string, vars?: Record<string, unknown>) => (vars?.name ? `${key}:${vars.name}` : key) }));
 vi.mock('../useBackgroundRotation', () => ({ useBackgroundRotation: () => ({}) }));
 vi.mock('@/hooks/useDisplayCommands', () => ({
-  useDisplayCommands: () => {},
+  useDisplayCommands: (handlers: { gotoScreen: (target: string) => void }) => { commands.current = handlers; },
   useStatusReporter: () => {},
 }));
 vi.mock('@/stores/plugin-store', () => ({
@@ -145,6 +147,28 @@ describe('ScreenRotator: a screen that shows only when opened', () => {
     tick(900);
     expect(shown()).toBe('home');
     tick(200);
+    expect(shown()).toBe('weather');
+  });
+
+  it('opened while the wall rests on its screensaver screen, it goes back to the screen from before the rest', () => {
+    renderRotator(makeSettings({
+      rotationIntervalMs: 0,
+      screensaver: { mode: 'screen', screenId: 'off' },
+      sleep: { enabled: true, dimAfterMinutes: 1, sleepAfterMinutes: 0, dimBrightness: 100 },
+    }));
+    tick(0);
+    show('weather');
+    settle();
+    tick(70_000);
+    expect(shown()).toBe('off');
+    // A phone or a voice command, which wakes the wall as it asks: a tap on
+    // the resting wall would only have woken it.
+    act(() => { commands.current!.gotoScreen('recipes'); });
+    expect(shown()).toBe('recipes');
+    expect(dom.getByRole('button', { name: 'openedScreen.backTo:weather name' })).toBeTruthy();
+    // Past the guard that swallows a tap right after a wake.
+    tick(1_000);
+    act(() => { fireEvent.click(dom.getByTestId('opened-screen-back')); });
     expect(shown()).toBe('weather');
   });
 

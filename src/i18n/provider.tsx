@@ -96,6 +96,23 @@ function buildInitialMap(
   return map;
 }
 
+/** `maps` with every dictionary the loader holds for `locale`'s fallback chain added to the namespaces it lists. */
+function withCachedDictionaries(
+  maps: Map<string, Map<string, Dictionary>>,
+  locale: string,
+): Map<string, Map<string, Dictionary>> {
+  const next = new Map(maps);
+  for (const [namespace, inner] of maps) {
+    const filled = new Map(inner);
+    for (const tag of resolveLocaleChain(locale, FALLBACK_LOCALE)) {
+      const cached = getCachedNamespace(tag, namespace);
+      if (cached) filled.set(tag, cached);
+    }
+    next.set(namespace, filled);
+  }
+  return next;
+}
+
 export function I18nProvider({
   locale = DEFAULT_LOCALE,
   formattingLocale,
@@ -115,6 +132,19 @@ export function I18nProvider({
   const [namespaceMaps, setNamespaceMaps] = useState<Map<string, Map<string, Dictionary>>>(() =>
     buildInitialMap(blob, locale),
   );
+
+  // A new locale prop reads whatever the loader already holds for it before
+  // anything is drawn. A page that fetched the words first (the wall, see
+  // `useFollowLanguage`) then goes from one language to the other in one
+  // step, where waiting for the effect below would draw the raw keys once.
+  // A page the server rendered again in the new locale (`router.refresh()`)
+  // brings that locale's words as a new blob, which is read the same way.
+  const [mapped, setMapped] = useState({ locale, blob });
+  if (mapped.locale !== locale) {
+    if (blob && blob !== mapped.blob) hydrateFromBlob(locale, blob);
+    setMapped({ locale, blob });
+    setNamespaceMaps((prev) => withCachedDictionaries(prev, locale));
+  }
 
   // Tracks `(locale, namespace)` pairs that already have an in-flight or
   // settled load. Keying on the locale-qualified string is essential: when

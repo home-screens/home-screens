@@ -1,6 +1,6 @@
 'use client';
 
-import { Suspense, useCallback, useEffect, useRef } from 'react';
+import { Suspense, useCallback, useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useTranslate } from '@/i18n';
 import { useEditorStore } from '@/stores/editor-store';
@@ -132,12 +132,15 @@ function SettingsPageContent() {
   const orientation = useOrientationGuard({ displayValues: state.display, updateGroup });
 
   // Entry-point used by the sidebar's "+" Add display button. Routes the
-  // user to the displays index page where the existing DisplaysSection's
-  // add form is the canonical add flow. Uses
+  // user to the displays index page and asks it to open its add form, which
+  // is the one add flow; the page clears the ask once the form is up. Uses
   // `router.push` so `useSearchParams` re-renders the page with the
   // new route and the back button returns the user to the previous
   // section.
+  const [addDisplayAsked, setAddDisplayAsked] = useState(false);
+  const handleAddDisplayOpened = useCallback(() => setAddDisplayAsked(false), []);
   const handleAddDisplayFromSidebar = useCallback(() => {
+    setAddDisplayAsked(true);
     router.push(settingsHref({ kind: 'displays' }));
   }, [router]);
 
@@ -211,7 +214,7 @@ function SettingsPageContent() {
             </div>
           ) : route.kind === 'displays' ? (
             <div className="mx-auto px-6 py-6 max-w-4xl">
-              <DisplaysIndexPage />
+              <DisplaysIndexPage addAsked={addDisplayAsked} onAddOpened={handleAddDisplayOpened} />
             </div>
           ) : (
             <DefaultsPageContent

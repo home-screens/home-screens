@@ -31,6 +31,11 @@ const cacheKey = (locale: string, namespace: string): CacheKey => `${locale}:${n
  * Every read has a deadline, so one the hub never answers ends and leaves
  * the in-flight map instead of every later load joining it.
  *
+ * An error answer (the hub in trouble, or a proxy in front of it) is not
+ * stored either. The caller gets the en-US words for now, and the next load
+ * asks again: a wall that is changing language would otherwise keep English
+ * under the new language's name until somebody reloaded it.
+ *
  * **Fallback caching is intentional.** When a non-fallback locale 404s,
  * we cache the en-US fallback dictionary under the *original* `(locale,
  * namespace)` key. Subsequent calls for the same pair short-circuit with
@@ -56,14 +61,12 @@ export async function loadNamespace(locale: string, namespace: string): Promise<
         // Fall back to en-US if a non-fallback locale 404'd. The server
         // already does its own fallback, so this is mostly a safety net for
         // when the user's locale resolves to a tag the server doesn't know.
-        if (locale !== FALLBACK_LOCALE) {
-          const fallback = await loadNamespace(FALLBACK_LOCALE, namespace);
-          CACHE.set(key, fallback);
-          return fallback;
-        }
-        const empty: Dictionary = {};
-        CACHE.set(key, empty);
-        return empty;
+        const standIn: Dictionary = locale !== FALLBACK_LOCALE
+          ? await loadNamespace(FALLBACK_LOCALE, namespace)
+          : {};
+        // Only "there is no such dictionary" is an answer worth keeping.
+        if (res.status === 404) CACHE.set(key, standIn);
+        return standIn;
       }
       const json = await res.json();
       // Defensive guard before the cast: a malformed response (string,

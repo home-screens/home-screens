@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { useRouter } from 'next/navigation';
 import { Monitor, Plus, RefreshCw, X } from 'lucide-react';
 import { useLocale, useTranslate } from '@/i18n';
@@ -19,7 +19,7 @@ import {
 import { formatLastSeen } from '@/lib/time-format';
 import { heartbeatPill, type HeartbeatState } from '@/lib/display-liveness';
 import { settingsHref } from '@/lib/settings-route';
-import { DEFAULT_DISPLAY_WIDTH, DEFAULT_DISPLAY_HEIGHT, NO_VALUE } from '@/lib/constants';
+import { DEFAULT_DISPLAY_WIDTH, DEFAULT_DISPLAY_HEIGHT, deriveDisplayTransform, NO_VALUE } from '@/lib/constants';
 import type { DisplayNode } from '@/types/config';
 import type {
   DisplayApiEntry,
@@ -198,12 +198,16 @@ function DisplayForm({ initial, prefilledId, prefilledViewport, onCancel, onSubm
   // during initial layout or in a zero-sized popup, so we treat any
   // non-positive viewport value as "missing" rather than letting `??` lock
   // the form at width 0 and rejecting the user on submit.
-  const initialTransform: 'normal' | '90' | '180' | '270' =
-    initial?.displayTransform ?? 'normal';
   const viewportW =
     prefilledViewport?.width && prefilledViewport.width > 0 ? prefilledViewport.width : undefined;
   const viewportH =
     prefilledViewport?.height && prefilledViewport.height > 0 ? prefilledViewport.height : undefined;
+  // A display that reported itself standing up starts standing up: the
+  // rotation decides which side is the long one, so starting it lying down
+  // would swap the size it just reported.
+  const reportedUpright = viewportW !== undefined && viewportH !== undefined && viewportH > viewportW;
+  const initialTransform: 'normal' | '90' | '180' | '270' =
+    initial?.displayTransform ?? deriveDisplayTransform(reportedUpright ? 'portrait' : 'landscape', false);
   const initialRawW =
     initial?.displayWidth
     ?? viewportW
@@ -290,6 +294,9 @@ function DisplayForm({ initial, prefilledId, prefilledViewport, onCancel, onSubm
         <input
           type="text"
           value={name}
+          // The form opens below the cards, often under the fold: starting in
+          // its first box brings it into view.
+          autoFocus={!initial}
           onChange={(e) => setName(e.target.value)}
           placeholder={t('settings.displaysIndex.formNamePlaceholder')}
           // The field the message is about gets the danger border, so a
@@ -418,7 +425,12 @@ function DisplayForm({ initial, prefilledId, prefilledViewport, onCancel, onSubm
  * multi-reporter warning are also preserved since they're the primary
  * reason this page still has any mutating affordances at all.
  */
-export default function DisplaysIndexPage() {
+export default function DisplaysIndexPage({ addAsked = false, onAddOpened }: {
+  /** The sidebar's "+" was pressed: open the add form. */
+  addAsked?: boolean;
+  /** The form is open, so coming back to this page later does not open it again. */
+  onAddOpened?: () => void;
+} = {}) {
   const t = useTranslate('editor');
   // The other Pi has to reach this hub at an address that works from the
   // network, with the port it is really on: the one the editor was opened at,
@@ -450,6 +462,15 @@ export default function DisplaysIndexPage() {
   const [saving, setSaving] = useState(false);
   const [saveMessage, setSaveMessage] = useState<'saved' | 'failed' | 'oneWall' | null>(null);
   const failedText = useSettingsSaveFailedText();
+  const addFormRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!addAsked) return;
+    setAdoptingId(null);
+    setAdding(true);
+    // Pressed again with the form already open: point at it.
+    addFormRef.current?.querySelector('input')?.focus();
+    onAddOpened?.();
+  }, [addAsked, onAddOpened]);
 
   if (!config) return null;
 
@@ -710,7 +731,7 @@ export default function DisplaysIndexPage() {
 
       {/* Add form */}
       {adding && !adoptingId && (
-        <div className="mb-5">
+        <div className="mb-5" ref={addFormRef}>
           <DisplayForm
             takenIds={takenIds}
             onCancel={() => setAdding(false)}

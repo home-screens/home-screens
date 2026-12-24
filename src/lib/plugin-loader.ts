@@ -14,6 +14,7 @@ import { pluginStatePrefix } from '@/lib/plugin-state-keys';
 import {
   DEFAULT_LOCALE,
   FALLBACK_LOCALE,
+  getCachedNamespace,
   registerPluginNamespace,
   resolveLocaleChain,
 } from '@/i18n';
@@ -906,22 +907,25 @@ async function readBoundedJson(res: Response, pluginId: string, tag: string): Pr
  * runtime, the plugin's translations stay pinned to whatever was loaded.
  * Call {@link reloadPluginTranslations} from the locale-change save flow
  * to re-fetch dictionaries for every loaded plugin under the new locale.
+ *
+ * Pass `locale` when the caller knows it; without one it is read from the
+ * saved settings. Answers whether asking again could bring better words:
+ * `false` when a file the plugin does list did not arrive (no connection, an
+ * error answer), `true` when the words are in or there are none to have, so
+ * a plugin that does not speak the language is never asked for twice.
  */
 export async function loadPluginTranslations(
   manifest: PluginManifest,
   baseUrl?: string,
-): Promise<void> {
+  locale?: string,
+): Promise<boolean> {
   const translations = manifest.translations;
-  if (!translations || typeof translations !== 'object') return;
+  if (!translations || typeof translations !== 'object') return true;
   const tags = Object.keys(translations);
-  if (tags.length === 0) return;
+  if (tags.length === 0) return true;
 
-  let activeLocale: string;
-  try {
-    activeLocale = await getActiveLocale();
-  } catch {
-    activeLocale = DEFAULT_LOCALE;
-  }
+  const activeLocale = locale ?? await getActiveLocale();
+  let settled = true;
   const chain = resolveLocaleChain(activeLocale, FALLBACK_LOCALE);
 
   for (const tag of chain) {
@@ -942,6 +946,7 @@ export async function loadPluginTranslations(
         log.warn(
           `translations fetch failed for ${manifest.id} (${tag}): ${res.status}`,
         );
+        if (isTransientStatus(res.status)) settled = false;
         continue;
       }
       const json = await readBoundedJson(res, manifest.id, tag);
@@ -961,6 +966,7 @@ export async function loadPluginTranslations(
       log.warn(
         `translations fetch threw for ${manifest.id} (${tag}): ${message}`,
       );
+      settled = false;
       continue;
     }
 
@@ -976,13 +982,20 @@ export async function loadPluginTranslations(
         `translations register failed for ${manifest.id}: ${message}`,
       );
     }
-    return;
+    break;
   }
+  return settled;
+}
+
+/** An answer that says "not now" rather than "no". */
+function isTransientStatus(status: number): boolean {
+  return status === 408 || status === 429 || status >= 500;
 }
 
 /**
  * Re-fetch and re-register translation dictionaries for every plugin the
- * Zustand store currently knows about, under the *current* active locale.
+ * Zustand store currently knows about, under `locale`, or the saved active
+ * locale when none is given.
  *
  * Called by the editor's locale-change save flow after persisting the new
  * locale to `settings.locale`. Sequence:
@@ -996,9 +1009,16 @@ export async function loadPluginTranslations(
  *
  * Failures inside individual plugin reloads are swallowed (and warned by
  * `loadPluginTranslations`) so a single broken plugin can't block the
- * reload of the rest.
+ * reload of the rest. The answer names the plugins whose words did not
+ * arrive, for a caller that stays open and can ask again (`useFollowLanguage`).
+ *
+ * `only` narrows it to those plugins. `inPlaceOf` is the language on the page
+ * now: until a plugin's new words are in, it goes on with the ones it has.
  */
-export async function reloadPluginTranslations(): Promise<void> {
+export async function reloadPluginTranslations(
+  locale?: string,
+  { only, inPlaceOf }: { only?: readonly string[]; inPlaceOf?: string } = {},
+): Promise<string[]> {
   // Lazy-import the store so this function stays callable from contexts
   // (server modules, tests) that haven't pulled the editor bundle in.
   const { usePluginStore } = await import('@/stores/plugin-store');
@@ -1010,14 +1030,20 @@ export async function reloadPluginTranslations(): Promise<void> {
   // localStorage map populated by `loadDevPlugin`.
   const devUrls = getDevPlugins();
 
-  await Promise.allSettled(
-    Array.from(plugins.values()).map(async ({ manifest }) => {
-      const dev = devUrls.get(manifest.id);
-      if (dev) {
-        await loadPluginTranslations(manifest, dev.url);
-      } else {
-        await loadPluginTranslations(manifest);
-      }
-    }),
-  );
+  const wanted = Array.from(plugins.values(), ({ manifest }) => manifest)
+    .filter((manifest) => !only || only.includes(manifest.id));
+
+  if (locale && inPlaceOf) {
+    for (const { id } of wanted) {
+      const namespace = `plugin:${id}`;
+      const current = getCachedNamespace(inPlaceOf, namespace);
+      if (current && !getCachedNamespace(locale, namespace)) registerPluginNamespace(id, locale, current);
+    }
+  }
+
+  const missed: string[] = [];
+  await Promise.allSettled(wanted.map(async (manifest) => {
+    if (!await loadPluginTranslations(manifest, devUrls.get(manifest.id)?.url, locale)) missed.push(manifest.id);
+  }));
+  return missed;
 }

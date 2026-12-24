@@ -6,7 +6,7 @@ import { Info, Monitor } from 'lucide-react';
 import Button from '@/components/ui/Button';
 import Notice from '@/components/ui/Notice';
 import FieldHint from '@/components/ui/FieldHint';
-import { useLocale, useTranslate } from '@/i18n';
+import { useLocale, useTranslate, type TranslateFn } from '@/i18n';
 import { useConfirmStore } from '@/stores/confirm-store';
 import { buildDeleteConfirm } from '@/lib/delete-confirmations';
 import { isMainDisplay } from '@/lib/display-filter';
@@ -17,26 +17,42 @@ import { formatClientAddress } from '@/lib/client-address';
 
 /**
  * The walls of one display. A wall that names no display is the main one's:
- * that is what `/display` shows.
+ * that is what `/display` shows. In the order they were let in: every wall is
+ * heard from every few seconds, so an order by that would move the rows about
+ * under the hand choosing one to remove.
  */
 export function wallsShowing(walls: readonly WallApiEntry[], displayId: string | null): WallApiEntry[] {
   return walls
     .filter((w) => w.status === 'in')
     .filter((w) => displayId === null || w.displayId === displayId || (w.displayId === null && isMainDisplay(displayId)))
-    .sort((a, b) => b.lastSeenAt - a.lastSeenAt);
+    .sort((a, b) => a.createdAt - b.createdAt || a.id.localeCompare(b.id));
 }
 
-function WallFacts({ wall, time }: { wall: WallApiEntry; time: string }) {
-  const address = wall.hubScreen ? null : formatClientAddress(wall.address);
+/**
+ * What each row calls its wall. Two of the same browser on the same kind of
+ * computer are numbered, so the row and the question before Remove name one.
+ */
+function wallRowNames(walls: readonly WallApiEntry[], tCore: TranslateFn): { name: string; hasTwin: boolean }[] {
+  const names = walls.map((wall) => wallBrowserName(tCore, wall));
+  return names.map((name, i) => {
+    const hasTwin = names.filter((other) => other === name).length > 1;
+    const number = names.slice(0, i + 1).filter((other) => other === name).length;
+    return { name: hasTwin ? `${name} (${number})` : name, hasTwin };
+  });
+}
+
+const wallSize = (wall: WallApiEntry) => (wall.viewport ? `${wall.viewport.width}×${wall.viewport.height}` : null);
+const wallAddress = (wall: WallApiEntry) => (wall.hubScreen ? null : formatClientAddress(wall.address));
+
+function WallFacts({ wall, time, since }: { wall: WallApiEntry; time: string; since?: string }) {
+  const size = wallSize(wall);
+  const address = wallAddress(wall);
   return (
     <div className="flex items-center gap-3 text-[11px] text-hs-text-faint mt-0.5 flex-wrap">
-      {wall.viewport && (
-        <span className="tabular-nums">
-          {wall.viewport.width}×{wall.viewport.height}
-        </span>
-      )}
+      {size && <span className="tabular-nums">{size}</span>}
       {address && <span className="font-mono">{address}</span>}
       <span>{time}</span>
+      {since && <span>{since}</span>}
     </div>
   );
 }
@@ -169,12 +185,17 @@ export function WallsBlock({
   const showing = wallsShowing(walls, displayId);
   if (showing.length === 0) return null;
 
-  const remove = async (wall: WallApiEntry) => {
+  const rowNames = wallRowNames(showing, tCore);
+  const seen = (wall: WallApiEntry) => t('settings.walls.seen', { time: formatLastSeen(wall.lastSeenAt, locale) });
+  const firstOpened = (wall: WallApiEntry) => t('settings.walls.firstOpened', { time: formatLastSeen(wall.createdAt, locale) });
+
+  const remove = async (wall: WallApiEntry, { name, hasTwin }: { name: string; hasTwin: boolean }) => {
     // The hub's own screen and an allowed network's walls are let straight
     // back in, so for them Remove only clears the entry.
     const consequence = t(wall.comesBack ? 'settings.walls.removeComesBack' : 'settings.walls.removeConsequence');
+    const facts = [wallSize(wall), wallAddress(wall), seen(wall), hasTwin ? firstOpened(wall) : null].filter(Boolean).join(', ');
     const ok = await useConfirmStore.getState().confirm(
-      buildDeleteConfirm({ verb: 'remove', name: wallBrowserName(tCore, wall), consequence }, tCore),
+      buildDeleteConfirm({ verb: 'remove', name, consequence: `${facts}\n\n${consequence}` }, tCore),
     );
     if (!ok) return;
     setFailed(!(await onRemove(wall.id)));
@@ -185,16 +206,16 @@ export function WallsBlock({
       <div className="text-[13px] font-semibold text-hs-text-primary">{t('settings.walls.showingIn', { count: showing.length })}</div>
       <FieldHint className="mb-3">{t('settings.walls.showingHint')}</FieldHint>
       <div className="space-y-2">
-        {showing.map((wall) => (
+        {showing.map((wall, i) => (
           <div key={wall.id} className={ROW_CLASS} data-testid={`wall-${wall.id}`}>
             <div className="flex-1 min-w-0">
               <div className="text-[13px] font-medium text-hs-text-primary">
-                {wallBrowserName(tCore, wall)}
+                {rowNames[i].name}
                 {wall.letInByItself && <LetInByItselfTag />}
               </div>
-              <WallFacts wall={wall} time={t('settings.walls.seen', { time: formatLastSeen(wall.lastSeenAt, locale) })} />
+              <WallFacts wall={wall} time={seen(wall)} since={rowNames[i].hasTwin ? firstOpened(wall) : undefined} />
             </div>
-            <Button variant="ghost" size="sm" className="!text-hs-danger" onClick={() => remove(wall)}>
+            <Button variant="ghost" size="sm" className="!text-hs-danger" onClick={() => remove(wall, rowNames[i])}>
               {tCore('actions.remove')}
             </Button>
           </div>

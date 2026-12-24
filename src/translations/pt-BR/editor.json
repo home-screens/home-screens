@@ -1872,6 +1872,7 @@
       "screensaverPictureScreenName": "Arte",
       "screensaverScreenAdded": "Tela {name} adicionada, com pinturas. Ela está desligada, então aparece só como protetor de tela. Abra-a no editor para escolher outras imagens.",
       "screensaverScreenGone": "A tela escolhida foi excluída, então o relógio flutuante aparece no lugar.",
+      "screensaverScreenElsewhere": "A tela escolhida é de {display}, então aqui aparece o relógio flutuante. Escolha uma das telas deste display.",
       "screensaverScreenPerDisplay": "Para descansar em uma das telas de um display, escolha-a na página desse display: {names}.",
       "dimmedSectionHelp": "O protetor de tela só aparece quando o display escurece sozinho, depois de alguns minutos sem uso ou no horário que você definiu. Baixar o brilho pelo controle remoto só deixa o display mais escuro.",
       "nothingDimsNote": "Este display não escurece sozinho no momento, então o protetor de tela só vai aparecer quando você ligar o escurecimento acima.",
@@ -4002,6 +4003,7 @@
       },
       "showingHint": "Cada navegador que mostra este display. Remova os que você não usa mais ou não reconhece.",
       "seen": "visto {time}",
+      "firstOpened": "aberto pela primeira vez {time}",
       "removeConsequence": "Este navegador para de mostrar o painel e precisará de permissão para entrar de novo.",
       "removeComesBack": "Este navegador volta sozinho na próxima vez que abrir o painel.",
       "removeFailed": "Não foi possível remover. Tente de novo."

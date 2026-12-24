@@ -1872,6 +1872,7 @@
       "screensaverPictureScreenName": "Art",
       "screensaverScreenAdded": "Added the screen {name}, showing paintings. It is switched off, so it shows only as the screensaver. Open it in the editor to choose other pictures.",
       "screensaverScreenGone": "The screen that was picked has been deleted, so the drifting clock shows instead.",
+      "screensaverScreenElsewhere": "The screen that was picked is on {display}, so the drifting clock shows here. Pick one of this display's own screens instead.",
       "screensaverScreenPerDisplay": "To rest on one of a display's own screens, pick it on that display's page: {names}.",
       "dimmedSectionHelp": "The screensaver shows only when the display dims by itself, after a few quiet minutes or at the dim time you set. Turning the brightness down from the remote just darkens the display.",
       "nothingDimsNote": "Nothing dims this display by itself right now, so the screensaver won't show until you turn on dimming above.",
@@ -4002,6 +4003,7 @@
       },
       "showingHint": "Each browser that shows this display. Remove any you no longer use or don't recognize.",
       "seen": "seen {time}",
+      "firstOpened": "first opened {time}",
       "removeConsequence": "This browser stops showing the wall and has to be let in again.",
       "removeComesBack": "This browser comes back by itself the next time it opens the wall.",
       "removeFailed": "Couldn't remove it. Try again."

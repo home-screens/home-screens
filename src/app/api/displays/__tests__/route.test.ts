@@ -10,6 +10,7 @@ vi.mock('@/lib/display-commands', () => ({
   getAllDisplayStatuses: vi.fn(() => new Map()),
   getUnadoptedDisplays: vi.fn(() => []),
   getViewportReports: vi.fn(() => []),
+  reserveDisplayPlaces: vi.fn(),
 }));
 
 vi.mock('@/lib/auth', () => ({
@@ -70,6 +71,16 @@ describe('GET /api/displays?id=<id>', () => {
     const res = await GET(makeRequest('?id=kitchen'));
     const json = await res.json();
     expect(json.adopted).toBe(false);
+  });
+
+  it('knows main as the only wall of a home with no displays, and as a display like any other once there are some', async () => {
+    const config = { version: 3, screens: [], settings: {} as never };
+    vi.mocked(readConfig).mockResolvedValue(config);
+    expect((await (await GET(makeRequest('?id=main'))).json()).adopted).toBe(true);
+
+    __resetConfigReadCacheForTests();
+    vi.mocked(readConfig).mockResolvedValue({ ...config, displays: [{ id: 'kitchen', name: 'Kitchen', screens: [] }] });
+    expect((await (await GET(makeRequest('?id=main'))).json()).adopted).toBe(false);
   });
 
   it('does not invoke the heartbeat helpers in the ?id shortcut', async () => {

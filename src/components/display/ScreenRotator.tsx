@@ -58,10 +58,12 @@ import { useSharedStateKeys } from '@/hooks/useSharedStateKeys';
 import { DEFAULT_DISPLAY_WIDTH, DEFAULT_DISPLAY_HEIGHT } from '@/lib/constants';
 import { getLocation } from '@/lib/location';
 import { useIdleCursor } from '@/hooks/useIdleCursor';
+import { useFollowLanguage } from '@/components/display/useFollowLanguage';
 import { RULE_WAKE_HOLD_MS } from '@/hooks/useSleepManager';
 import { usePluginStore } from '@/stores/plugin-store';
 import { pluginEventBus } from '@/lib/plugin-events';
 import { setHostSettings } from '@/lib/plugin-host-settings';
+import { WallDisplayIdProvider } from '@/hooks/useDisplayId';
 import { ModuleSurfaceProvider } from '@/components/modules/module-surface';
 import { RotationProvider, type RotationState } from '@/components/display/rotation-context';
 import { BurnInProtectionProvider } from '@/components/display/burn-in-context';
@@ -135,6 +137,7 @@ export default function ScreenRotator({ screens: initialScreens, settings: initi
     initialConfigEtag: configEtag,
     pluginSurface: preview ? 'preview' : 'display',
   });
+  useFollowLanguage(settings);
   const loadPlugins = usePluginStore((s) => s.loadPlugins);
   // Subscribe to plugin count to trigger re-render when plugins finish loading
   usePluginStore((s) => s.plugins.size);
@@ -280,6 +283,9 @@ export default function ScreenRotator({ screens: initialScreens, settings: initi
   const [resting, setResting] = useState(false);
   const restingScreen = resting ? screensaverTarget : null;
   const renderedScreen = takeoverScreen ?? restingScreen ?? pinnedScreen ?? currentScreen;
+  // The screen to come back to: the one in front, or under a rest the one the
+  // display left to rest. Nobody chose to be on the screensaver's screen.
+  const leftScreenId = (takeoverScreen ?? pinnedScreen ?? currentScreen)?.id ?? null;
 
   // renderedScreen is where the wall is headed; shownScreen is what it draws,
   // which stays on the screen being left while a move waits for the new
@@ -419,8 +425,8 @@ export default function ScreenRotator({ screens: initialScreens, settings: initi
   );
   const dockAllScreens = useMemo(() => openableScreens.map(toDockScreen), [openableScreens]);
   const renderedScreenId = renderedScreen?.id ?? null;
-  const renderedScreenIdRef = useRef(renderedScreenId);
-  useEffect(() => { renderedScreenIdRef.current = renderedScreenId; }, [renderedScreenId]);
+  const leftScreenIdRef = useRef(leftScreenId);
+  useEffect(() => { leftScreenIdRef.current = leftScreenId; }, [leftScreenId]);
   // A tap that changes the screen must not land again on the screen it
   // brought up: a quick double tap on an open button would otherwise open
   // whatever recipe now sits under the finger. Stamped here, read by the
@@ -437,7 +443,7 @@ export default function ScreenRotator({ screens: initialScreens, settings: initi
       screens,
       openableScreens,
       openedScreenId: openedRef.current?.screenId ?? null,
-      renderedScreenId: renderedScreenIdRef.current,
+      leftScreenId: leftScreenIdRef.current,
     }, screenId);
     switch (plan.kind) {
       case 'ignore':
@@ -570,6 +576,7 @@ export default function ScreenRotator({ screens: initialScreens, settings: initi
     // screen, and a black rectangle at 10 PM reads as "it's broken".
     sleep: preview ? undefined : settings.sleep,
     timezone: settings.timezone,
+    restsOnScreen: screensaverTarget !== null,
     // -1 while the screen in front has no place in the rotation (a rule
     // takeover or a screen that shows only when opened).
     screenIndex: renderedScreen && screens[safeIndex]?.id === renderedScreen.id ? safeIndex : -1,
@@ -991,6 +998,7 @@ export default function ScreenRotator({ screens: initialScreens, settings: initi
       {/* The preview surface keeps tappable modules (display-control)
           from commanding the real kiosk this window is standing in for. */}
       <ModuleSurfaceProvider value={preview ? 'preview' : 'display'}>
+        <WallDisplayIdProvider value={displayId}>
         <BurnInProtectionProvider value={burnInProtection}>
         <WallCalendarEntryProvider value={wallCalendarEntry}>
         <WallHideEventsProvider value={!preview}>
@@ -1048,6 +1056,7 @@ export default function ScreenRotator({ screens: initialScreens, settings: initi
         </WallHideEventsProvider>
         </WallCalendarEntryProvider>
         </BurnInProtectionProvider>
+        </WallDisplayIdProvider>
       </ModuleSurfaceProvider>
 
       {/* Sibling of ScreenRenderer inside the stable outer div, so state

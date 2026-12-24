@@ -1872,6 +1872,7 @@
       "screensaverPictureScreenName": "Konst",
       "screensaverScreenAdded": "Skärmen {name} har lagts till och visar målningar. Den är avstängd, så den visas bara som skärmsläckare. Öppna den i redigeraren för att välja andra bilder.",
       "screensaverScreenGone": "Skärmen som var vald har raderats, så den svävande klockan visas i stället.",
+      "screensaverScreenElsewhere": "Skärmen som är vald hör till {display}, så här visas den svävande klockan. Välj en av den här displayens egna skärmar i stället.",
       "screensaverScreenPerDisplay": "Om en display ska vila på en av sina egna skärmar väljer du den på den displayens sida: {names}.",
       "dimmedSectionHelp": "Skärmsläckaren visas bara när displayen dämpas av sig själv, efter några stilla minuter eller vid den dämpningstid du har ställt in. Om du sänker ljusstyrkan från fjärrkontrollen blir displayen bara mörkare.",
       "nothingDimsNote": "Just nu dämpas den här displayen aldrig av sig själv, så skärmsläckaren visas inte förrän du slår på dämpning här ovanför.",
@@ -4002,6 +4003,7 @@
       },
       "showingHint": "Alla webbläsare som visar den här displayen. Ta bort dem du inte längre använder eller inte känner igen.",
       "seen": "sågs {time}",
+      "firstOpened": "öppnades första gången {time}",
       "removeConsequence": "Den här webbläsaren slutar visa väggen och måste släppas in igen.",
       "removeComesBack": "Den här webbläsaren kommer tillbaka av sig själv nästa gång den öppnar väggen.",
       "removeFailed": "Det gick inte att ta bort den. Försök igen."

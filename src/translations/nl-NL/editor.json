@@ -1872,6 +1872,7 @@
       "screensaverPictureScreenName": "Kunst",
       "screensaverScreenAdded": "Scherm {name} toegevoegd, met schilderijen. Het staat uit, dus het verschijnt alleen als screensaver. Open het in de editor om andere afbeeldingen te kiezen.",
       "screensaverScreenGone": "Het gekozen scherm is verwijderd, dus in plaats daarvan verschijnt de bewegende klok.",
+      "screensaverScreenElsewhere": "Het gekozen scherm hoort bij {display}, dus hier verschijnt de bewegende klok. Kies in plaats daarvan een van de eigen schermen van dit display.",
       "screensaverScreenPerDisplay": "Wil je een display op een van zijn eigen schermen laten rusten, kies dat scherm dan op de pagina van dat display: {names}.",
       "dimmedSectionHelp": "De screensaver verschijnt alleen als het display vanzelf dimt, na een paar rustige minuten of op de tijd die je voor het dimmen hebt ingesteld. Zet je de helderheid lager via de afstandsbediening, dan wordt het beeld alleen donkerder.",
       "nothingDimsNote": "Dit display dimt op dit moment niet vanzelf, dus de screensaver verschijnt pas als je hierboven dimmen aanzet.",
@@ -4002,6 +4003,7 @@
       },
       "showingHint": "Elke browser die dit display toont. Haal de browsers weg die je niet meer gebruikt of niet herkent.",
       "seen": "gezien {time}",
+      "firstOpened": "voor het eerst geopend {time}",
       "removeConsequence": "Deze browser toont de muur niet meer en moet opnieuw worden binnengelaten.",
       "removeComesBack": "Deze browser komt vanzelf terug zodra hij de muur weer opent.",
       "removeFailed": "Weghalen is niet gelukt. Probeer het opnieuw."

@@ -1,6 +1,7 @@
 import { test, expect } from '../fixtures';
 import { putConfig } from '../helpers/api';
 import { baseConfig, makeScreen, textModule } from '../helpers/config-fixtures';
+import { buildModuleInstance } from '../helpers/module-fixtures';
 import { writeSandboxFile } from '../helpers/sandbox';
 import { DEFAULT_MODULE_STYLE } from '@/types/config';
 import type { ModuleInstance } from '@/types/config';
@@ -318,6 +319,68 @@ test('plugin translations render the active non-English locale on the display', 
   const en = page.locator('[data-module-id="en-mod"]');
   await expect(en.locator('[data-plugin-marker="e2e-i18n"]')).toBeVisible();
   await expect(en.locator('[data-i18n="greeting"]')).toHaveText('HELLO FROM PLUGIN');
+});
+
+/**
+ * A wall is never reloaded by hand, so a hub (or a proxy in front of it) that
+ * answers with an error while the language changes must not leave part of the
+ * wall in the old words, or in English, for good.
+ */
+test('an open wall and its plugins end up in the new language after the hub answered 502 for a moment', async ({ page, request, sandboxDir }) => {
+  // Two real waits of ten seconds, one for the wall and one for the plugin.
+  test.setTimeout(60_000);
+  const TWO = 'e2e-i18n-two';
+  seedPluginFiles(sandboxDir, {
+    id: TWO,
+    manifest: baseManifest(TWO, { translations: { 'en-US': 'i18n/en-US.json', 'fr-FR': 'i18n/fr-FR.json', 'de-DE': 'i18n/de-DE.json' } }),
+    bundle: I18N_BUNDLE,
+    files: {
+      'i18n/en-US.json': { greeting: 'HELLO FROM PLUGIN' },
+      'i18n/de-DE.json': { greeting: 'HALLO AUS PLUGIN' },
+      'i18n/fr-FR.json': { greeting: 'BONJOUR DU PLUGIN' },
+    },
+  });
+  writeInstalledSet(sandboxDir, [{ id: TWO }]);
+  const config = (locale: string) => baseConfig({
+    screens: [makeScreen('s1', 'S1', [
+      customModule('two', `plugin:${TWO}`, { label: TWO, pluginId: TWO }),
+      { ...buildModuleInstance('chore-chart'), position: { x: 0, y: 400 }, size: { w: 900, h: 700 } },
+    ])],
+    settings: { locale },
+  });
+  await putConfig(request, config('de-DE'));
+  await page.goto('/display');
+  const greeting = page.locator('[data-module-id="two"] [data-i18n="greeting"]');
+  await expect(greeting).toHaveText('HALLO AUS PLUGIN');
+  const chores = page.locator('[data-module-type="chore-chart"]');
+  await expect(chores).toContainText('Noch keine Familienmitglieder');
+  await page.evaluate(() => { (window as unknown as { sameLoad: boolean }).sameLoad = true; });
+
+  // One of the wall's dictionaries first, and the plugin's French the first
+  // time it is asked for.
+  let hubDown = true;
+  let refusedPlugin = 0;
+  await page.route('**/api/i18n/fr-FR?ns=modules*', (route) => (hubDown ? route.fulfill({ status: 502, body: 'Bad Gateway' }) : route.continue()));
+  await page.route(`**/api/plugins/asset/${TWO}/i18n/fr-FR.json`, (route) => {
+    if (refusedPlugin > 0) return route.continue();
+    refusedPlugin += 1;
+    return route.fulfill({ status: 502, body: 'Bad Gateway' });
+  });
+  const refused = page.waitForResponse((res) => res.url().includes('/api/i18n/fr-FR') && res.status() === 502);
+  await putConfig(request, config('fr-FR'));
+  await refused;
+  // Long enough for a wall that took English for French to have switched.
+  await page.waitForTimeout(3_000);
+  await expect(page.locator('html')).toHaveAttribute('lang', 'de-DE');
+  await expect(greeting).toHaveText('HALLO AUS PLUGIN');
+
+  hubDown = false;
+  // The wall asks again after ten seconds, then the plugin's words after ten more.
+  await expect(page.locator('html')).toHaveAttribute('lang', 'fr-FR', { timeout: 15_000 });
+  await expect(chores).toContainText("Aucun membre de la famille pour l'instant");
+  await expect(greeting).toHaveText('BONJOUR DU PLUGIN', { timeout: 15_000 });
+  expect(refusedPlugin).toBe(1);
+  expect(await page.evaluate(() => (window as unknown as { sameLoad?: boolean }).sameLoad)).toBe(true);
 });
 
 /**

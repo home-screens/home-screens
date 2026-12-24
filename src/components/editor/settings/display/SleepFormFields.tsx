@@ -54,6 +54,12 @@ interface SleepFormFieldsProps {
    * display's page, named in `displayNames`.
    */
   screensaverScreens?: readonly Screen[];
+  /**
+   * The display that has the picked screen, when that is not this one: the
+   * shared choice names a screen of one display, and every other display
+   * reads the same choice.
+   */
+  screensaverScreenDisplay?: string;
   /** The displays to send the reader to when `screensaverScreens` is left out. */
   displayNames?: readonly string[];
   /**
@@ -79,7 +85,7 @@ const TIME_INPUT_CLASS =
  * why they live in their own section instead of under the idle toggle; when
  * neither is on the brightness slider gives way to an explanatory note.
  */
-export default function SleepFormFields({ values, onChange, disabled = false, screensaverScreens, displayNames, onAddPictureScreen }: SleepFormFieldsProps) {
+export default function SleepFormFields({ values, onChange, disabled = false, screensaverScreens, screensaverScreenDisplay, displayNames, onAddPictureScreen }: SleepFormFieldsProps) {
   const t = useTranslate('editor');
   // The picture screen just added here, for the line that says where it went.
   const [addedScreenName, setAddedScreenName] = useState<string | null>(null);
@@ -105,8 +111,8 @@ export default function SleepFormFields({ values, onChange, disabled = false, sc
   const screenIsScreensaver = screensaverMode === 'screen';
   const maxDimBrightness = dimBrightnessMax(screensaverMode);
   const pickedScreen = screensaverScreens?.find((s) => s.id === screensaverScreenId);
-  // Picked once, on a screen this display no longer has.
-  const pickedScreenGone = screenIsScreensaver && !!screensaverScreens && !!screensaverScreenId && !pickedScreen;
+  // Picked, but not a screen of this display: another display's, or deleted.
+  const pickedScreenMissing = screenIsScreensaver && !!screensaverScreens && !!screensaverScreenId && !pickedScreen;
   const on = (screensaverScreens ?? []).filter((s) => s.enabled !== false);
 
   return (
@@ -368,12 +374,14 @@ export default function SleepFormFields({ values, onChange, disabled = false, sc
                     />
                   </select>
                 </label>
-                {pickedScreenGone && (
+                {pickedScreenMissing && (
                   <Notice tone="warning" testId="screensaver-screen-gone">
-                    {t('settings.sleepFormFields.screensaverScreenGone')}
+                    {screensaverScreenDisplay
+                      ? t('settings.sleepFormFields.screensaverScreenElsewhere', { display: screensaverScreenDisplay })
+                      : t('settings.sleepFormFields.screensaverScreenGone')}
                   </Notice>
                 )}
-                {!pickedScreen && !pickedScreenGone && (
+                {!pickedScreen && !pickedScreenMissing && (
                   <Notice
                     tone="info"
                     testId="screensaver-screen-none"

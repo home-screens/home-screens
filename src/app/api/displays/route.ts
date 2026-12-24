@@ -1,9 +1,11 @@
 import { NextResponse } from 'next/server';
 import { readConfigCached } from '@/lib/config-cache';
+import { findMainDisplay, isMainDisplay } from '@/lib/display-filter';
 import {
   getAllDisplayStatuses,
   getUnadoptedDisplays,
   getViewportReports,
+  reserveDisplayPlaces,
 } from '@/lib/display-commands';
 import { withDisplayAuth } from '@/lib/api-utils';
 import { getPackageVersion } from '@/lib/version';
@@ -40,14 +42,21 @@ export const GET = withDisplayAuth(async (request) => {
   // (`config-cache.ts`) parses the file once per change, not once per poll.
   if (id) {
     const config = await readConfigCached();
-    const adopted = (config.displays ?? []).some((d) => d.id === id);
+    // With no list of displays, `main` is the home's only wall and its page
+    // shows the screens, so a wall still waiting there has to load again.
+    const adopted = findMainDisplay(config.displays)
+      ? config.displays!.some((d) => d.id === id)
+      : isMainDisplay(id);
     return NextResponse.json({ adopted, displayId: id });
   }
 
   const config = await readConfigCached();
   const registered = config.displays ?? [];
   const statuses = getAllDisplayStatuses();
-  const unadopted = getUnadoptedDisplays(registered.map((d) => d.id));
+  const registeredIds = registered.map((d) => d.id);
+  // First, so a display that just left the config is known to have left it.
+  reserveDisplayPlaces(registeredIds);
+  const unadopted = getUnadoptedDisplays(registeredIds);
 
   // Typed against the shared wire contract so the payload the clients
   // declare (displays-api-types.ts) can't drift from what this route emits.

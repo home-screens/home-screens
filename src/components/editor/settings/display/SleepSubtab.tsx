@@ -48,6 +48,12 @@ export default function SleepSubtab({ config, display }: SleepSubtabProps) {
   const effectiveScreensaver = display.settings?.screensaver ?? config.settings.screensaver;
   const values: SleepFormValues = sleepConfigToForm(effectiveSleep, effectiveScreensaver);
 
+  // Another display's screen: the shared choice, or a copy of it made here
+  // before one of this display's own screens is picked.
+  const screenOwner = config.displays?.find(
+    (d) => d.id !== display.id && getDisplayScreens(d).some((s) => s.id === values.screensaverScreenId),
+  );
+
   const handleChange = async (updates: Partial<SleepFormValues>) => {
     if (!isForked) return; // Can't edit while inheriting: the form is dimmed
     const merged = { ...values, ...updates };
@@ -99,6 +105,7 @@ export default function SleepSubtab({ config, display }: SleepSubtabProps) {
         onChange={handleChange}
         disabled={!isForked}
         screensaverScreens={getDisplayScreens(display)}
+        screensaverScreenDisplay={screenOwner?.name}
         onAddPictureScreen={() => {
           const name = t('settings.sleepFormFields.screensaverPictureScreenName');
           const id = addPictureScreen(display.id, name);

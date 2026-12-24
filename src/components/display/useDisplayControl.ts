@@ -13,6 +13,8 @@ interface UseDisplayControlParams {
   sleep: SleepSettings | undefined;
   /** Display timezone for evaluating sleep/dim schedule windows. */
   timezone: string | undefined;
+  /** One of the display's own screens is its screensaver (`screensaverScreen`). */
+  restsOnScreen?: boolean;
   screenIndex: number;
   screenId: string;
   screenName: string;
@@ -40,6 +42,7 @@ interface UseDisplayControlParams {
 export function useDisplayControl({
   sleep,
   timezone,
+  restsOnScreen,
   screenIndex,
   screenId,
   screenName,
@@ -56,7 +59,7 @@ export function useDisplayControl({
   const {
     displayState, dimOpacity, wake, wakeIfHidden, forceSleep, setRemoteBrightness,
     wakeForAlert, releaseAlertWake, getDisplayState, brightness, brightnessOverride,
-  } = useSleepManager(sleep, timezone);
+  } = useSleepManager(sleep, timezone, restsOnScreen);
 
   // Remote navigation implies wake when the content is hidden:
   // changing screens on a sleeping display otherwise "works" invisibly under

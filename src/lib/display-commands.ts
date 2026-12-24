@@ -214,11 +214,37 @@ const knownDisplays = new Set<string>();
 let adoptedDisplays: ReadonlySet<string> = new Set();
 
 /**
+ * When a display the hub had heard from left the config: deleted, or folded
+ * back into a home with one wall.
+ */
+const leftConfigAt = new Map<string, number>();
+
+/**
+ * How long the wall of a display that just left the config may go on asking
+ * under its old name: it learns of the change on its next beat (3 s), reads
+ * the config, then moves on. Heard from after that, somebody still opens the
+ * old name, and it is a display waiting to be added like any other.
+ */
+const LEAVING_MS = 15_000;
+
+/**
  * Say which displays the config holds. The route layer calls this before a
- * poll or a heartbeat is recorded: this file never reads the config itself.
+ * poll or a heartbeat is recorded, and before it lists the displays waiting
+ * to be added: this file never reads the config itself.
  */
 export function reserveDisplayPlaces(ids: readonly string[]): void {
-  adoptedDisplays = new Set(ids);
+  const next = new Set(ids);
+  for (const id of adoptedDisplays) {
+    if (!next.has(id) && knownDisplays.has(id)) leftConfigAt.set(id, Date.now());
+  }
+  for (const id of next) leftConfigAt.delete(id);
+  adoptedDisplays = next;
+}
+
+/** Whether all the hub has heard from `id` is its own wall on the way out of the config. */
+function isOnlyLeaving(id: string, lastSeen: number): boolean {
+  const left = leftConfigAt.get(id);
+  return left !== undefined && lastSeen <= left + LEAVING_MS;
 }
 
 /**
@@ -251,6 +277,7 @@ function forgetDisplay(id: string): void {
   statusMap.delete(id);
   viewportReports.delete(id);
   commandQueues.delete(id);
+  leftConfigAt.delete(id);
   sharedStateReports.delete(id);
   providerHealthReports.delete(id);
   sharedStateInterest.delete(id);
@@ -848,7 +875,7 @@ export function getUnadoptedDisplays(configDisplayIds: string[]): string[] {
     if (configured.has(id)) continue; // adopted: not an unadopted concern
     const lastSeen = statusMap.get(id)?.lastSeen ?? 0;
     if (lastSeen && now - lastSeen <= UNADOPTED_STALENESS_MS) {
-      stillFresh.push(id);
+      if (!isOnlyLeaving(id, lastSeen)) stillFresh.push(id);
     } else {
       stale.push(id);
     }
@@ -880,6 +907,7 @@ export function getUnadoptedDisplays(configDisplayIds: string[]): string[] {
  */
 export function __resetForTests(): void {
   adoptedDisplays = new Set();
+  leftConfigAt.clear();
   commandQueues.clear();
   statusMap.clear();
   knownDisplays.clear();

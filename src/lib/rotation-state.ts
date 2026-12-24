@@ -38,8 +38,12 @@ export interface ShowScreenFacts {
   openableScreens: readonly Screen[];
   /** The screen that shows only when opened and is up now, if any. */
   openedScreenId: string | null;
-  /** The screen in front of the family right now (a takeover or a pin counts). */
-  renderedScreenId: string | null;
+  /**
+   * The screen the display would be leaving: the one in front of the family
+   * (a takeover or a pin counts), or while it rests on its screensaver's
+   * screen the one it was on before.
+   */
+  leftScreenId: string | null;
 }
 
 export type ShowScreenPlan =
@@ -66,7 +70,7 @@ export function planShowScreen(facts: ShowScreenFacts, screenId: string): ShowSc
   if (!target) return { kind: 'ignore' };
   if (!showsOnlyWhenOpened(target)) return { kind: 'pin', screenId };
   if (facts.openedScreenId === screenId) return { kind: 'restart-opened' };
-  const from = facts.renderedScreenId;
+  const from = facts.leftScreenId;
   return {
     kind: 'open',
     screenId,

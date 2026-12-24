@@ -148,6 +148,8 @@ export function useSleepManager(
    * Pi's OS timezone, which can differ.
    */
   timezone?: string,
+  /** One of the display's own screens is its screensaver, so a dim brings it up. */
+  restsOnScreen = false,
 ): UseSleepManagerResult {
   const [displayState, setDisplayState] = useState<DisplayState>('active');
   const [brightnessOverride, setBrightnessOverride] = useState<number | null>(null);
@@ -175,11 +177,18 @@ export function useSleepManager(
    * someone chooses again, and choosing 100 clears it. Idle and scheduled
    * dims, sleep and urgent alerts take over while they last; whatever ends
    * them comes back to this level (`applyAwake`), not to full. A touch used
-   * to throw it away, and the phone's slider followed the wall to 100. A ref
-   * only: the reported brightness is what is on screen, which
-   * `brightnessOverride` carries whenever this level is showing.
+   * to throw it away, and the phone's slider followed the wall to 100. The
+   * reported brightness is what is on screen, which `brightnessOverride`
+   * carries whenever this level is showing. The ref is for the callbacks and
+   * the timer; the state is for drawing, since a dim is never brighter than
+   * this level.
    */
   const awakeLevelRef = useRef<number | null>(null);
+  const [awakeLevel, setAwakeLevel] = useState<number | null>(null);
+  const chooseAwakeLevel = useCallback((next: number | null) => {
+    awakeLevelRef.current = next;
+    setAwakeLevel(next);
+  }, []);
   // What `wakeForAlert` found, so `releaseAlertWake` can put it back. Null
   // while no alert wake is standing; a second urgent alert during one keeps
   // the first snapshot (the display was already awake for the first).
@@ -218,8 +227,8 @@ export function useSleepManager(
   // listener are bound once (or handed to consumers that key effects on their
   // identity), so they read the current schedule through a ref instead of
   // re-creating on every settings push.
-  const scheduleRef = useRef({ sleep, timezone });
-  scheduleRef.current = { sleep, timezone };
+  const scheduleRef = useRef({ sleep, timezone, restsOnScreen });
+  scheduleRef.current = { sleep, timezone, restsOnScreen };
 
   /**
    * Raise the hold deadline, never lower it. The ref is one slot shared by
@@ -354,7 +363,7 @@ export function useSleepManager(
       applyDisplayState('asleep');
     } else if (clamped >= 100) {
       // Full is a choice too: it clears the awake level.
-      awakeLevelRef.current = null;
+      chooseAwakeLevel(null);
       lastActivityRef.current = Date.now();
       // Same explicit-wake hold as `wake()`: "brightness 100" from the
       // remote during a schedule window means "I want it bright now", not
@@ -370,11 +379,11 @@ export function useSleepManager(
       // within 10s (the window's asleep branch clears the override): an
       // explicit remote choice deserves the same hold as a wake.
       armScheduleWakeHold();
-      awakeLevelRef.current = clamped;
+      chooseAwakeLevel(clamped);
       applyBrightnessOverride(clamped);
       applyDisplayState('dimmed', 'brightness');
     }
-  }, [armScheduleWakeHold, applyBrightnessOverride, applyDisplayState]);
+  }, [armScheduleWakeHold, applyBrightnessOverride, applyDisplayState, chooseAwakeLevel]);
 
   // Track user activity (mouse, touch, keyboard) for idle detection.
   //
@@ -462,7 +471,7 @@ export function useSleepManager(
     if (!enabled) return;
 
     const check = () => {
-      const { sleep, timezone } = scheduleRef.current;
+      const { sleep, timezone, restsOnScreen } = scheduleRef.current;
       if (!sleep) return;
       const now = Date.now();
       // The rungs and why each sits where it does are in `advanceSleepState`.
@@ -479,6 +488,7 @@ export function useSleepManager(
           chosenLevel: awakeLevelRef.current,
           idleMs: now - lastActivityRef.current,
           stayAwake: stayAwakeIsHeld(),
+          restsOnScreen,
           asleep: displayStateRef.current === 'asleep',
         },
         now,
@@ -544,8 +554,10 @@ export function useSleepManager(
         return 0;
       case 'dimmed':
         // dimBrightness is 0-100 (percentage of brightness to keep)
-        // So overlay opacity = 1 - brightness/100
-        return 1 - (sleep?.dimBrightness ?? DEFAULT_DIM_BRIGHTNESS) / 100;
+        // So overlay opacity = 1 - brightness/100. Never brighter than the
+        // level somebody chose: a dim that brings up a screensaver screen
+        // runs under a darker choice too.
+        return 1 - Math.min(sleep?.dimBrightness ?? DEFAULT_DIM_BRIGHTNESS, awakeLevel ?? 100) / 100;
       case 'asleep':
         return 1;
     }

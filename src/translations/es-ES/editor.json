@@ -1884,6 +1884,7 @@
       "screensaverPictureScreenName": "Arte",
       "screensaverScreenAdded": "Se ha añadido la pantalla {name}, con pinturas. Está apagada, así que solo aparece como salvapantallas. Ábrela en el editor para elegir otras imágenes.",
       "screensaverScreenGone": "La pantalla elegida se ha eliminado, así que aparece el reloj a la deriva en su lugar.",
+      "screensaverScreenElsewhere": "La pantalla elegida es de {display}, así que aquí aparece el reloj a la deriva. Elige mejor una de las pantallas de este display.",
       "screensaverScreenPerDisplay": "Para descansar en una de las pantallas de un display, elígela en la página de ese display: {names}.",
       "dimmedSectionHelp": "El salvapantallas aparece únicamente cuando el display se atenúa solo, tras unos minutos sin uso o a la hora que hayas fijado. Si bajas el brillo desde el mando, se oscurece sin salvapantallas.",
       "nothingDimsNote": "Ahora mismo este display no se atenúa solo, así que el salvapantallas no aparecerá hasta que actives la atenuación arriba.",
@@ -4014,6 +4015,7 @@
       },
       "showingHint": "Cada navegador que muestra este display. Quita los que ya no uses o no reconozcas.",
       "seen": "visto {time}",
+      "firstOpened": "abierto por primera vez {time}",
       "removeConsequence": "Este navegador deja de mostrar el monitor y habrá que dejarlo entrar otra vez.",
       "removeComesBack": "Este navegador vuelve solo la próxima vez que abra el monitor.",
       "removeFailed": "No se ha podido quitar. Inténtalo de nuevo."

@@ -72,6 +72,20 @@ async function openDisplay(
   else await expect(first).toBeVisible();
 }
 
+/**
+ * 31 s of the wall's clock, enough for its schedule check, then a beat the hub
+ * has answered. The jump runs in a few real milliseconds and takes the 15 s
+ * deadline of a beat still on its way with it. The page gives that beat up,
+ * but a hub that has only just started still answers it, and would hand it
+ * the next command queued: gone from the queue, and read by nobody.
+ */
+async function runPastScheduleCheck(page: Page): Promise<void> {
+  await page.clock.runFor(31_000);
+  const answered = page.waitForResponse((res) => res.url().includes('/api/display/commands') && res.ok());
+  await page.clock.runFor(3_000);
+  await answered;
+}
+
 test('next-screen and prev-screen navigate the visible screen', async ({ page, request }) => {
   const id = 'cmd-nav';
   await openDisplay(
@@ -250,14 +264,14 @@ test('sleep-override holds the display awake against an active sleep schedule; a
   );
 
   // The schedule blacks the display out within the first tick.
-  await page.clock.runFor(31_000);
+  await runPastScheduleCheck(page);
   await expect(page.locator(OVERLAY)).toBeVisible();
 
   // A plain wake is re-slept by the next 10s tick (the control case).
   await sendCommand(request, id, 'wake');
   await page.clock.runFor(3_000);
   await expect(page.locator(OVERLAY)).toHaveCount(0);
-  await page.clock.runFor(31_000);
+  await runPastScheduleCheck(page);
   await expect(page.locator(OVERLAY)).toBeVisible();
 
   // sleep-override: wake + hold. The schedule demonstrably tries and fails to
@@ -265,7 +279,7 @@ test('sleep-override holds the display awake against an active sleep schedule; a
   await sendCommand(request, id, 'sleep-override', { minutes: 5 });
   await page.clock.runFor(3_000);
   await expect(page.locator(OVERLAY)).toHaveCount(0);
-  await page.clock.runFor(31_000);
+  await runPastScheduleCheck(page);
   await expect(page.locator(OVERLAY)).toHaveCount(0);
 
   // An explicit sleep cancels the hold and sticks (forceSleep clears it).
@@ -304,7 +318,7 @@ test('the default wake hold keeps a plain wake alive through the sleep window, a
   );
 
   // The schedule blacks the display out within the first tick.
-  await page.clock.runFor(31_000);
+  await runPastScheduleCheck(page);
   await expect(page.locator(OVERLAY)).toBeVisible();
 
   // A plain wake now holds: the schedule demonstrably tries and fails to
@@ -313,7 +327,7 @@ test('the default wake hold keeps a plain wake alive through the sleep window, a
   await sendCommand(request, id, 'wake');
   await page.clock.runFor(3_000);
   await expect(page.locator(OVERLAY)).toHaveCount(0);
-  await page.clock.runFor(31_000);
+  await runPastScheduleCheck(page);
   await expect(page.locator(OVERLAY)).toHaveCount(0);
 
   // An explicit sleep cancels the hold and sticks.

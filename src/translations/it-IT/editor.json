@@ -1872,6 +1872,7 @@
       "screensaverPictureScreenName": "Arte",
       "screensaverScreenAdded": "Aggiunta la schermata {name}, che mostra dei dipinti. È disattivata, quindi compare solo come salvaschermo. Aprila nell'editor per scegliere altre immagini.",
       "screensaverScreenGone": "La schermata scelta è stata eliminata, quindi al suo posto si vede l'orologio fluttuante.",
+      "screensaverScreenElsewhere": "La schermata scelta è di {display}, quindi qui si vede l'orologio fluttuante. Scegli invece una delle schermate di questo display.",
       "screensaverScreenPerDisplay": "Per usare come salvaschermo una delle schermate di un display, sceglila nella pagina di quel display: {names}.",
       "dimmedSectionHelp": "Il salvaschermo compare solo quando il display si attenua da sé, dopo qualche minuto di inattività o all'ora di attenuazione che hai impostato. Abbassare la luminosità dal telecomando scurisce soltanto il display.",
       "nothingDimsNote": "Al momento niente attenua questo display automaticamente, quindi il salvaschermo non comparirà finché non attivi l'attenuazione qui sopra.",
@@ -4002,6 +4003,7 @@
       },
       "showingHint": "Tutti i browser che mostrano questo display. Rimuovi quelli che non usi più o che non riconosci.",
       "seen": "visto {time}",
+      "firstOpened": "aperto per la prima volta {time}",
       "removeConsequence": "Questo browser smette di mostrare la parete e bisogna farlo entrare di nuovo.",
       "removeComesBack": "Questo browser torna da solo la prossima volta che apre la parete.",
       "removeFailed": "Impossibile rimuoverlo. Riprova."
