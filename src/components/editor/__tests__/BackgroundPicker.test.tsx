@@ -23,6 +23,7 @@ vi.mock('@/stores/editor-store', () => ({
   ),
 }));
 
+import { useConfirmStore } from '@/stores/confirm-store';
 import BackgroundPicker from '../BackgroundPicker';
 
 const updateScreenRotation = vi.fn();
@@ -53,6 +54,34 @@ afterEach(cleanup);
 const wrap = (ui: React.ReactElement) => <I18nProvider locale="en-US" blob={{ editor: enUSEditor }}>{ui}</I18nProvider>;
 const settle = () => act(async () => { await new Promise((r) => setTimeout(r, 0)); });
 const rowCheckbox = (id: string) => screen.getByTestId(`source-row-${id}`).querySelector('input[type=checkbox]') as HTMLInputElement;
+
+describe('Use this background on every screen', () => {
+  const two = (): Screen[] => [
+    { id: 's1', name: 'Hall', backgroundImage: '/starter-backgrounds/ocean.svg', modules: [] },
+    { id: 's2', name: 'Kitchen', backgroundImage: '/starter-backgrounds/ember.svg', modules: [] },
+  ];
+  async function ask(): Promise<string> {
+    render(wrap(<BackgroundPicker />));
+    await settle();
+    fireEvent.click(screen.getByTestId('background-every-screen'));
+    const message = useConfirmStore.getState().options!.message;
+    await act(async () => { useConfirmStore.getState().respond(false); });
+    return message;
+  }
+
+  it('says whose screens change when the home has two displays', async () => {
+    seed();
+    const displays = [{ id: 'main', name: 'Living room', screens: two() }, { id: 'hall', name: 'Hallway', screens: two() }];
+    store.state = { ...store.state, config: { version: 18, screens: [], settings: {}, displays }, selectedDisplayId: 'main' };
+    expect(await ask()).toContain('Only the screens of Living room change.');
+  });
+
+  it('does not mention displays in a home with one', async () => {
+    seed();
+    store.state = { ...store.state, config: { version: 18, screens: two(), settings: {} } };
+    expect(await ask()).not.toContain('Only the screens of');
+  });
+});
 
 describe('BackgroundPicker', () => {
   it('lists the two wall groups and one row per kind a background can draw from', async () => {

@@ -250,3 +250,17 @@ describe('EditorCanvas resize selection', () => {
     expect(useEditorStore.getState().selectedModuleId).toBeNull();
   });
 });
+
+describe('the background on the canvas', () => {
+  // The built-in patterns tile in fixed pixels, so the layer is laid out at
+  // the wall's size and shrunk as a whole.
+  it('is laid out at the size of the wall and scaled like the modules on it', () => {
+    const screen = renderWithSelection();
+    const scale = parseFloat((screen.container.querySelector('[data-module-id]') as HTMLElement).style.width) / 400;
+    const box = screen.getByTestId('background-media-layer').parentElement!;
+    const canvas = screen.getByTestId('editor-canvas');
+    expect(parseFloat(canvas.style.width)).toBeCloseTo(parseFloat(box.style.width) * scale);
+    expect([box.style.width, box.style.height].sort()).toEqual(['1080px', '1920px']);
+    expect(box.style.transform).toBe(`scale(${scale})`);
+  });
+});

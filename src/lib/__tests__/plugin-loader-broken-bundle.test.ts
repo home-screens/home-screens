@@ -33,7 +33,7 @@ function mockFetch(bundle: string) {
   return vi.spyOn(global, 'fetch').mockImplementation(async (input) => {
     const url = typeof input === 'string' ? input : (input as Request).url;
     if (url.includes('/api/plugins/installed')) {
-      return new Response(JSON.stringify({ plugins: [{ id: 'tp-lan', moduleType: 'tp-lan', version: '1.0.2', enabled: true }] }), { status: 200 });
+      return new Response(JSON.stringify({ plugins: [{ id: 'tp-lan', moduleType: 'tp-lan', version: '1.0.2', enabled: true, installedAt: '2026-03-01T10:00:00.000Z' }] }), { status: 200 });
     }
     if (url.includes('/api/plugins/manifest/tp-lan')) return new Response(JSON.stringify(manifest), { status: 200 });
     if (url.includes('/api/plugins/bundle/tp-lan')) return new Response(bundle, { status: 200 });
@@ -75,6 +75,13 @@ describe('a plugin whose bundle will not start', () => {
       phase: 'load',
       moduleType: 'plugin:tp-lan',
     });
+  });
+
+  it('asks for the bundle of this install, so a cache cannot answer with an older build of the same version', async () => {
+    const fetched = mockFetch('');
+    await loadAllPlugins({ surface: 'display' });
+    const asked = fetched.mock.calls.map(([input]) => String(input)).find((url) => url.includes('/api/plugins/bundle/'));
+    expect(asked).toContain('v=1.0.2&at=2026-03-01T10%3A00%3A00.000Z');
   });
 
   it('still says what is missing when the bundle runs but sets nothing', async () => {

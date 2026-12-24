@@ -876,6 +876,10 @@ export async function registerDevPlugin(manifest: PluginManifest): Promise<void>
       if (plugins[existing].settings) {
         entry.settings = plugins[existing].settings;
       }
+      // Nothing a wall runs was replaced (its bundle stays on the dev server),
+      // and a new time would make every wall reload its plugins each time the
+      // developer opens the editor.
+      entry.installedAt = plugins[existing].installedAt;
       plugins[existing] = entry;
     } else {
       plugins.push(entry);
@@ -893,8 +897,11 @@ export async function getPluginHash(): Promise<string> {
   // cold-starts every provider's fetch loop). Settings ride the same
   // /api/plugins/installed payload and are diffed separately by useLiveConfig,
   // which pushes them into the plugin store without a reload.
+  // The install time stands for the files: every install and restore writes a
+  // new one, so a rebuilt bundle under the same version number still counts as
+  // a change, without reading any bundle on a path every wall polls.
   const content = installed.plugins
-    .map((p) => `${p.id}:${p.version}:${p.enabled}`)
+    .map((p) => `${p.id}:${p.version}:${p.enabled}:${p.installedAt}`)
     .sort()
     .join('|');
   return crypto.createHash('sha256').update(content).digest('hex').slice(0, 16);

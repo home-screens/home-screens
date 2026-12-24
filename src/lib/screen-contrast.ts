@@ -4,6 +4,7 @@ import { takesLook } from '@/lib/module-style-copy';
 import { parseCssColorAlpha, parseCssColorToRgb } from '@/lib/hex-color';
 import { isRotationActive } from '@/lib/screen-background';
 import { withBackgroundEffects } from '@/lib/background-effects';
+import { hasAccentColor } from '@/lib/constants';
 import { STARTER_BACKGROUNDS } from '@/lib/starter-backgrounds';
 
 /**
@@ -95,6 +96,16 @@ function judged(mod: ModuleInstance): boolean {
   return takesLook(mod) && !ownedStyleFields(getModuleDefinition(mod.type), mod.config).has('textColor');
 }
 
+/**
+ * The colour a module's words are in once its text is `textColor`. A greeting
+ * keeps an accent colour somebody chose; the ones it picks by the time of day
+ * follow the text (`greetingInk`).
+ */
+function wordsColor(mod: ModuleInstance, textColor: string): string {
+  const accent = mod.type === 'greeting' ? (mod.config as { accentColor?: string }).accentColor : undefined;
+  return hasAccentColor(accent) ? accent : textColor;
+}
+
 function sameColor(a: string, b: string): boolean {
   const [rgbA, rgbB] = [parseCssColorToRgb(a), parseCssColorToRgb(b)];
   return rgbA !== null && rgbB !== null && rgbA.every((v, i) => v === rgbB[i]) && parseCssColorAlpha(a) === parseCssColorAlpha(b);
@@ -163,7 +174,8 @@ export function hardToReadOn(screen: JudgedScreen, backgroundImage = screen.back
     const now = textContrast(mod.style, wall);
     if (now === null || now >= READABLE_CONTRAST) return false;
     // Never offer a switch that would not help: the notice could not be cleared.
-    const after = textContrast(switched(mod, switchTo, wall).style, wall);
+    const { style } = switched(mod, switchTo, wall);
+    const after = textContrast({ ...style, textColor: wordsColor(mod, style.textColor) }, wall);
     return after !== null && after >= READABLE_CONTRAST;
   });
   return modules.length > 0 ? { switchTo, modules } : null;

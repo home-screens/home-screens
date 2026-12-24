@@ -1120,7 +1120,7 @@ function UpdateRow({
     <div className="flex items-center gap-3 p-3 rounded-lg border border-hs-border-strong bg-hs-hover">
       <div className="flex-1 min-w-0">
         <div className="flex items-center gap-2">
-          <span className="text-sm font-medium text-hs-text-primary">{plugin.id}</span>
+          <span className="text-sm font-medium text-hs-text-primary">{pluginName(plugin, reg ? [reg] : [])}</span>
           {showBetaBadge && <StatusPill tone="info" size="sm">{t('settings.pluginStorePanel.beta.badge')}</StatusPill>}
           <span className="text-xs text-hs-text-faint">
             v{plugin.version} → v{target?.version}

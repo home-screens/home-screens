@@ -145,3 +145,36 @@ test('the canvas draws no dots guide when the display has its screen dots off', 
   await expect(page.getByText('A', { exact: true }).first()).toBeVisible();
   await expect(page.getByTestId('dots-guide')).toHaveCount(0);
 });
+
+test('a dragged module becomes the selected one, for the arrow keys too, and undo takes the drag back', async ({ page, request }) => {
+  await putConfig(request, baseConfig({ screens: [makeScreen('s', 'S', [
+    textModule('TOP', { id: 'top', position: { x: 100, y: 100 }, size: { w: 800, h: 200 } }),
+    textModule('LOW', { id: 'low', position: { x: 100, y: 900 }, size: { w: 800, h: 300 } }),
+  ])] }));
+  await openEditor(page);
+  const position = async (id: string) => (await getConfig(request)).screens[0].modules.find((m) => m.id === id)!.position;
+
+  await page.locator('[data-module-id="top"]').click();
+  expect(await selectedHeight(page)).toBe(200);
+
+  const low = (await page.locator('[data-module-id="low"]').boundingBox())!;
+  const from = { x: low.x + low.width / 2, y: low.y + low.height / 2 };
+  await page.mouse.move(from.x, from.y);
+  await page.mouse.down();
+  await page.mouse.move(from.x + 5, from.y + 30, { steps: 4 });
+  await page.mouse.move(from.x, from.y + 100, { steps: 6 });
+  await page.mouse.up();
+  await expect.poll(() => selectedHeight(page)).toBe(300);
+  await expect.poll(async () => (await position('low')).y).toBeGreaterThan(900);
+
+  const dropped = await position('low');
+  await page.keyboard.press('ArrowRight');
+  await expect.poll(async () => (await position('low')).x).toBeGreaterThan(dropped.x);
+  expect(await position('top')).toEqual({ x: 100, y: 100 });
+
+  await page.keyboard.press('ControlOrMeta+z');
+  await page.keyboard.press('ControlOrMeta+z');
+  await expect.poll(() => position('low')).toEqual({ x: 100, y: 900 });
+  // Undo also brings back what was picked before the drag.
+  expect(await selectedHeight(page)).toBe(200);
+});

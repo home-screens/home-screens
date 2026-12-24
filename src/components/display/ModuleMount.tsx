@@ -4,10 +4,10 @@ import type { CSSProperties, ReactNode } from 'react';
 import type { ModuleInstance } from '@/types/config';
 import { getModuleComponent } from '@/lib/module-components';
 import { getModuleDefinition, moduleFailedText } from '@/lib/module-registry';
-import type { ModuleType } from '@/types/config';
 import { resolveModuleStyle } from '@/lib/module-style';
 import { buildModuleProps, type ModuleDataSource } from '@/lib/module-props';
 import ModuleErrorBoundary from '@/components/ModuleErrorBoundary';
+import { usePluginSettingsFor } from '@/stores/plugin-store';
 import { OpenButtonSlot } from '@/components/modules/shared/OpenScreenButton';
 import PluginPlaceholder from '@/components/modules/PluginPlaceholder';
 import { useTranslate } from '@/i18n';
@@ -61,18 +61,23 @@ export default function ModuleMount({ mod, source, box, pinned, unseen }: Module
   return (
     <div data-module-id={mod.id} data-module-type={mod.type} data-pinned={pinned ? 'true' : undefined} style={box}>
       <OpenButtonSlot mod={mod} style={style}>
-        <DrawnModuleBoundary moduleType={mod.type}>{drawn}</DrawnModuleBoundary>
+        <DrawnModuleBoundary mod={mod}>{drawn}</DrawnModuleBoundary>
       </OpenButtonSlot>
     </div>
   );
 }
 
-/** The boundary of a module people see: a failure says so in the module's own box. */
-function DrawnModuleBoundary({ moduleType, children }: { moduleType: string; children: ReactNode }) {
+/** The boundary of a module people see: a failure says so in the module's own box, until its settings change. */
+function DrawnModuleBoundary({ mod, children }: { mod: ModuleInstance; children: ReactNode }) {
   // The `modules` namespace is preloaded by the display layout's I18nProvider.
   const tModules = useTranslate('modules');
+  const pluginSettings = usePluginSettingsFor(mod.type);
   return (
-    <ModuleErrorBoundary moduleType={moduleType} fallbackText={moduleFailedText(moduleType as ModuleType, tModules, 'wall')}>
+    <ModuleErrorBoundary
+      moduleType={mod.type}
+      fallbackText={moduleFailedText(mod.type, tModules, 'wall')}
+      retryOn={[mod.config, mod.style, pluginSettings]}
+    >
       {children}
     </ModuleErrorBoundary>
   );

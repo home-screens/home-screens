@@ -411,7 +411,7 @@ async function runPendingMigrations(pendingMigrations: PendingMigration[]): Prom
  *
  * Loading sequence per plugin:
  * 1. GET /api/plugins/manifest/<id> → manifest
- * 2. GET /api/plugins/bundle/<id>?v=<version> → IIFE bundle text
+ * 2. GET /api/plugins/bundle/<id>?v=<version>&at=<install time> → IIFE bundle text
  * 3. Execute bundle via script injection → read window.__HS_PLUGIN__
  * 4. Register into Zustand store + module registry
  * 5. After all plugins loaded, run pending config migrations sequentially
@@ -523,8 +523,9 @@ async function loadSinglePlugin(
       throw new Error('Invalid manifest: missing category');
     }
 
-    // 3. Fetch bundle (version-stamped URL for cache busting)
-    const bundleRes = await displayFetch(`/api/plugins/bundle/${plugin.id}?v=${plugin.version}`, { timeoutMs: DISPLAY_FETCH_LONG_TIMEOUT_MS });
+    // 3. Fetch bundle. The address names this install, not only the version,
+    // so no cache can answer with the build it replaced.
+    const bundleRes = await displayFetch(`/api/plugins/bundle/${plugin.id}?v=${plugin.version}&at=${encodeURIComponent(plugin.installedAt ?? '')}`, { timeoutMs: DISPLAY_FETCH_LONG_TIMEOUT_MS });
     if (!bundleRes.ok) {
       throw new Error(`Bundle fetch failed: ${bundleRes.status}`);
     }

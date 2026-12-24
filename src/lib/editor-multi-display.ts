@@ -32,6 +32,18 @@ export function getActiveScreens(
 }
 
 /**
+ * The name of the display being edited, when the home has others: a change to
+ * "every screen" says whose screens it means. Undefined with a single display.
+ */
+export function editedDisplayName(
+  config: ScreenConfiguration | null,
+  selectedDisplayId: string | null,
+): string | undefined {
+  const displays = config?.displays ?? [];
+  return displays.length > 1 ? displays.find((d) => d.id === selectedDisplayId)?.name : undefined;
+}
+
+/**
  * Returns a new `ScreenConfiguration` with the active screens replaced.
  * Sibling displays and the single-display pool are untouched.
  */

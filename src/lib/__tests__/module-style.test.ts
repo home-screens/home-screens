@@ -162,6 +162,14 @@ describe('cardIsDark', () => {
   });
 });
 
+describe('a stock or crypto card saved with a pixel size', () => {
+  it('reads that size on the Text size slider, since its cards only shrink when they do not fit', () => {
+    for (const type of ['stock-ticker', 'crypto'] as const) {
+      expect(displayTextPercent({ ...DEFAULT_MODULE_STYLE, fontSize: 34 }, getModuleDefinition(type)), type).toBe(213);
+    }
+  });
+});
+
 describe('a picture card as it is first added', () => {
   it('has no frosted blur and square corners, which a moving picture pays for on every frame', () => {
     for (const type of ['image', 'video', 'photo-slideshow', 'iframe', 'rain-map'] as const) {

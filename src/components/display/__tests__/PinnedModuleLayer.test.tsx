@@ -157,7 +157,7 @@ describe('PinnedModuleLayer', () => {
     lateLoaded = true;
     // Registration is what the layer must wake on, nothing else re-renders it.
     act(() => {
-      usePluginStore.setState({ plugins: new Map([['plugin:late', {} as never]]) });
+      usePluginStore.setState({ plugins: new Map([['plugin:late', { manifest: { id: 'late' } } as never]]) });
     });
     expect(queryAllByTestId('probe')).toHaveLength(1);
   });

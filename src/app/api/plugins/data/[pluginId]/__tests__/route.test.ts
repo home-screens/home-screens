@@ -73,6 +73,20 @@ describe('plugin data', () => {
     expect((await put('n', 'last')).body.code).toBe('rate-limited');
   });
 
+  // Every display runs the same card and saves the same things when it opens.
+  it('does not count a save or a removal that changes nothing', async () => {
+    const save = async () => Promise.all(Array.from({ length: 12 }, (_, i) => put(`msg:${i}`, `Message ${i}`)));
+    for (let display = 0; display < 5; display++) {
+      expect((await save()).map((r) => r.status)).toEqual(Array(12).fill(200));
+    }
+    for (let i = 0; i < 40; i++) expect((await call('data', 'DELETE', { query: '?key=nothing' })).status).toBe(200);
+    // 12 real saves so far, so 18 are left in this minute.
+    for (let i = 0; i < 18; i++) expect((await put('n', i)).status).toBe(200);
+    expect((await put('n', 'last')).body.code).toBe('rate-limited');
+    expect((await call('data', 'DELETE', { query: '?key=n' })).body.code).toBe('rate-limited');
+    expect((await put('n', 17)).status).toBe(200);
+  });
+
   it('is only for an installed, switched on plugin that asks for it', async () => {
     await install('plain', { permissions: [] });
     await install('off', { enabled: false });

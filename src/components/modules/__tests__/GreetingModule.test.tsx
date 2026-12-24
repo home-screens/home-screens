@@ -78,3 +78,40 @@ describe('greeting name', () => {
     expect(lineWith({ name: ' Taylor ' })).toBe('Good afternoon, Taylor');
   });
 });
+
+describe('greeting colour', () => {
+  /** The greeting line's own colour at `instant` in Chicago. */
+  function colorAt(instant: string, textColor: string, accentColor?: string): string {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(new Date(instant));
+    const { container } = render(
+      <I18nProvider locale="en-US" blob={{ modules: enUSModules }}>
+        <GreetingModule config={{ name: 'Taylor', weatherAware: false, accentColor } as GreetingConfig} style={{ ...DEFAULT_MODULE_STYLE, textColor }} timezone="America/Chicago" />
+      </I18nProvider>,
+    );
+    const color = container.querySelector('p')!.style.color;
+    cleanup();
+    return color;
+  }
+  const MORNING = '2026-09-24T14:00:00Z';
+  const EVENING = '2026-09-24T23:30:00Z';
+  const NIGHT = '2026-09-25T08:00:00Z';
+
+  it('keeps its amber, orange and blue on the text a new module starts with, and on grey', () => {
+    for (const text of [DEFAULT_MODULE_STYLE.textColor, '#9ca3af']) {
+      expect(colorAt(MORNING, text)).toBe('rgb(251, 191, 36)');
+      expect(colorAt(EVENING, text)).toBe('rgb(249, 115, 22)');
+      expect(colorAt(NIGHT, text)).toBe('rgb(147, 197, 253)');
+    }
+  });
+
+  it('turns to deep shades of them with dark text', () => {
+    expect(colorAt(MORNING, '#1f2937')).toBe('rgb(120, 53, 15)');
+    expect(colorAt(EVENING, '#1f2937')).toBe('rgb(124, 45, 18)');
+    expect(colorAt(NIGHT, '#1f2937')).toBe('rgb(30, 58, 138)');
+  });
+
+  it('keeps an accent colour somebody chose', () => {
+    expect(colorAt(MORNING, '#1f2937', '#ff0000')).toBe('rgb(255, 0, 0)');
+  });
+});

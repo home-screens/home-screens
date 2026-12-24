@@ -5,7 +5,8 @@ import { seedHouseholdChores, seedMeals, seedNotes, seedTimetables, seedTodos } 
 import { renderOnDisplay } from '../helpers/display';
 import { stubModuleData } from '../helpers/stubs';
 import { buildModuleInstance, matrixSettings, MODULE_FIXTURES } from '../helpers/module-fixtures';
-import { AUTOSIZED_MODULES, AUTOSIZE_EXEMPTIONS } from '../helpers/autosized-modules';
+import { AUTOSIZED_MODULES, AUTOSIZE_EXEMPTIONS, SHRINK_ONLY_MODULES } from '../helpers/autosized-modules';
+import { VIEW_MATRIX } from '../helpers/view-matrix';
 import type { ModuleType } from '@/types/config';
 
 /**
@@ -160,4 +161,35 @@ for (const type of AUTOSIZED_MODULES) {
       `${type} renders ${large.max.toFixed(1)}px in a ${LARGE.h}px box and ${small.max.toFixed(1)}px in a ${SMALL.h}px one: its type is not following its box`,
     ).toBeGreaterThanOrEqual(MIN_GROWTH);
   });
+}
+
+/** A box the cards cannot fit in at the default text size. */
+const CRAMPED = { w: 200, h: 100 };
+
+for (const row of VIEW_MATRIX.filter((r) => SHRINK_ONLY_MODULES[r.type])) {
+  const { type, key, views } = row;
+  for (const view of views) {
+    test(`${type} ${view} view follows Text size, not its box`, async ({ page, request }) => {
+      const typeAt = async (size: { w: number; h: number }, fontSize: number) => {
+        await stubModuleData(page);
+        const mod = buildModuleInstance(type, { [key]: view });
+        mod.size = size;
+        mod.style = { ...mod.style, fontSize };
+        const display = await renderOnDisplay(page, request, baseConfig({
+          screens: [makeScreen('s1', 'S1', [mod])],
+          settings: matrixSettings(),
+        }));
+        // A price is on every view, and on none of the loading states.
+        await expect(display.module(type).getByText(/\$[\d,]+/).first()).toBeAttached();
+        return (await settledType(page, type)).max;
+      };
+
+      const roomy = await typeAt(LARGE, 16);
+      expect((await typeAt(LARGE, 24)) / roomy, 'half as much text size again is half as much type again').toBeCloseTo(1.5, 1);
+      expect(await typeAt({ w: 600, h: 600 }, 16), 'a smaller box with room to spare changes nothing').toBeCloseTo(roomy, 1);
+      if (SHRINK_ONLY_MODULES[type]!.shrinks.includes(view)) {
+        expect(await typeAt(CRAMPED, 16), 'a box too small for it makes it smaller').toBeLessThan(roomy * 0.9);
+      }
+    });
+  }
 }

@@ -97,6 +97,17 @@ interface PluginState {
   setError: (pluginId: string, error: PluginError) => void;
 }
 
+/**
+ * The plugin-level settings behind a module type, or undefined for a built-in
+ * module or a plugin that has not loaded. The same object until they change.
+ */
+export function usePluginSettingsFor(moduleType: string): Record<string, unknown> | undefined {
+  return usePluginStore((s) => {
+    const id = s.plugins.get(moduleType)?.manifest.id;
+    return id === undefined ? undefined : s.pluginSettings.get(id.toLowerCase());
+  });
+}
+
 /** Re-entrancy guard: deduplicate concurrent loadPlugins calls */
 let loadPromise: Promise<boolean> | null = null;
 let reloadPending = false;

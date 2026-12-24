@@ -3,7 +3,7 @@
 import { memo, useMemo, useRef } from 'react';
 import { Lock } from 'lucide-react';
 import { useDraggable } from '@dnd-kit/core';
-import { usePluginStore } from '@/stores/plugin-store';
+import { usePluginSettingsFor, usePluginStore } from '@/stores/plugin-store';
 import { getModuleDefinition, moduleFailedText, resolveModuleLabel } from '@/lib/module-registry';
 import { getModuleComponent } from '@/lib/module-components';
 import ModuleErrorBoundary from '@/components/ModuleErrorBoundary';
@@ -34,6 +34,7 @@ export const ModulePreview = memo(function ModulePreview({ mod, source }: { mod:
   // getModuleComponent lookup: the memo pins this render, so a plugin reload
   // swapping the registration under the same type must trigger it directly.
   const plugins = usePluginStore((s) => s.plugins);
+  const pluginSettings = usePluginSettingsFor(mod.type);
   const Component = mod.type.startsWith('plugin:')
     ? plugins.get(mod.type)?.component
     : getModuleComponent(mod.type);
@@ -55,7 +56,11 @@ export const ModulePreview = memo(function ModulePreview({ mod, source }: { mod:
   return (
     <ModuleSurfaceProvider value="editor">
       <OpenButtonSlot mod={mod} style={style}>
-        <ModuleErrorBoundary moduleType={mod.type} fallbackText={moduleFailedText(mod.type, tModules, 'editor')}>
+        <ModuleErrorBoundary
+          moduleType={mod.type}
+          fallbackText={moduleFailedText(mod.type, tModules, 'editor')}
+          retryOn={[mod.config, mod.style, pluginSettings]}
+        >
           <Component config={mod.config} style={style} {...extraProps} />
         </ModuleErrorBoundary>
       </OpenButtonSlot>

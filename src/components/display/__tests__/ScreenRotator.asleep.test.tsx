@@ -58,6 +58,7 @@ vi.mock('@/hooks/useDisplayCommands', () => ({
 vi.mock('@/stores/plugin-store', () => ({
   usePluginStore: (sel: (s: { loadPlugins: () => void; plugins: Map<string, unknown> }) => unknown) =>
     sel({ loadPlugins: () => {}, plugins: new Map() }),
+  usePluginSettingsFor: () => undefined,
 }));
 
 import ScreenRotator from '../ScreenRotator';

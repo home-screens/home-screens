@@ -619,6 +619,7 @@ export default function EditorCanvas({ onScaleChange, canvasRef }: { onScaleChan
               <CanvasBackground
                 screenBackground={resolveScreenBackground(currentScreen, rotatingBackground)}
                 canvas={{ w: displayWidth, h: displayHeight }}
+                scale={effectiveScale}
                 shade={currentScreen.shade}
                 effects={currentScreen.effects}
               />
@@ -759,10 +760,17 @@ export default function EditorCanvas({ onScaleChange, canvasRef }: { onScaleChan
   );
 }
 
-/** Reads the PageBackgroundContext override and renders the same background layer the wall paints: picture, effects and shade. */
-function CanvasBackground({ screenBackground, canvas, shade, effects }: {
+/**
+ * Reads the PageBackgroundContext override and renders the same background
+ * layer the wall paints: picture, effects and shade. Laid out at the wall's
+ * size and scaled down as a whole, because the patterns draw their tiles in
+ * fixed pixels: in a box of the canvas's own size a tile would stay as large
+ * as it is on the wall.
+ */
+function CanvasBackground({ screenBackground, canvas, scale, shade, effects }: {
   screenBackground: string | undefined;
   canvas: PictureBox;
+  scale: number;
   shade: BackgroundShade | undefined;
   effects: BackgroundEffects | undefined;
 }) {
@@ -771,5 +779,12 @@ function CanvasBackground({ screenBackground, canvas, shade, effects }: {
   // the hub makes it once for both. A missing file falls back to the solid
   // color, the same as on the wall; the screen settings panel reports it.
   const bg = displaySizedUrl(overrideBackground || screenBackground, canvas);
-  return <BackgroundMediaLayer src={bg} shade={shade} effects={effects} />;
+  return (
+    <div
+      className="absolute left-0 top-0 pointer-events-none"
+      style={{ width: canvas.w, height: canvas.h, transform: `scale(${scale})`, transformOrigin: '0 0', zIndex: -1 }}
+    >
+      <BackgroundMediaLayer src={bg} shade={shade} effects={effects} />
+    </div>
+  );
 }

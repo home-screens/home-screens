@@ -122,6 +122,9 @@ export interface ModuleDefinition {
    * The editor reads this to say which of the two the slider is doing. A
    * `meta` ratchet derives the true set from the import graph and fails when
    * this flag and the code disagree in either direction, so it cannot drift.
+   *
+   * Not for a module that follows the slider and only shrinks what does not
+   * fit: those are listed in SHRINK_ONLY_MODULES (e2e/helpers/autosized-modules.ts).
    */
   autoSizesText?: boolean;
   /**

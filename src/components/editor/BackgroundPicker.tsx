@@ -6,7 +6,7 @@ import { DISPLAY_FETCH_LONG_TIMEOUT_MS } from '@/lib/display-fetch';
 import { editorFetch } from '@/lib/editor-fetch';
 import { eventBus } from '@/lib/event-bus';
 import { useEditorStore } from '@/stores/editor-store';
-import { getActiveScreens, getActiveDimensions } from '@/lib/editor-multi-display';
+import { editedDisplayName, getActiveScreens, getActiveDimensions } from '@/lib/editor-multi-display';
 import type { PhotoSource, Screen } from '@/types/config';
 import Button from '@/components/ui/Button';
 import AccordionSection from './AccordionSection';
@@ -443,6 +443,7 @@ function HardToReadNotice({ screen }: { screen: Screen }) {
 function EveryScreenGroup({ screens, screen }: { screens: Screen[]; screen: Screen }) {
   const t = useTranslate('editor');
   const locale = useFormattingLocale();
+  const displayName = useEditorStore((s) => editedDisplayName(s.config, s.selectedDisplayId));
   const others = backgroundOnEveryScreen(screens, screen.id).changed;
   // Up to three screens are named; past that the sentence says "every other screen".
   const names = others.length <= 3 ? formatList(others.map((s) => s.name), locale) : null;
@@ -455,6 +456,7 @@ function EveryScreenGroup({ screens, screen }: { screens: Screen[]; screen: Scre
           : t('backgroundPicker.everyScreen.confirmMany', { name: screen.name }),
         // Each screen picks for itself, so "the same picture" would not be true.
         ...(isRotationActive(screen.backgroundRotation) ? [t('backgroundPicker.everyScreen.confirmRotating')] : []),
+        ...(displayName ? [t('propertyPanel.useLook.confirmDisplay', { name: displayName })] : []),
         t('editUndo.canUndo'),
       ].join('\n\n'),
       confirmLabel: t('backgroundPicker.everyScreen.confirmLabel'),

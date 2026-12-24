@@ -1,4 +1,4 @@
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, vi } from 'vitest';
 import { promises as fs } from 'fs';
 import path from 'path';
 import os from 'os';
@@ -725,6 +725,29 @@ describe('plugin settings persistence', () => {
     expect(record.settings).toEqual({ apiKey: 'secret' });
     expect(record.version).toBe('2.0.0');
     expect(record.previousVersion).toBeUndefined();
+  });
+
+  it('a rebuilt bundle under the same version number changes the plugin hash', async () => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    try {
+      vi.setSystemTime(new Date('2026-03-01T10:00:00Z'));
+      const buf = await makePluginTarball(settingsBaseManifest);
+      await installExternalPlugin('https://example.com/p.tar.gz', buf);
+      const first = await getPluginHash();
+      vi.setSystemTime(new Date('2026-03-01T10:05:00Z'));
+      expect(await getPluginHash()).toBe(first);
+      await installExternalPlugin('https://example.com/p.tar.gz', buf);
+      expect(await getPluginHash()).not.toBe(first);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('registering a dev plugin again leaves the plugin hash alone', async () => {
+    await seedInstalledFile(tmpCwd, [{ id: 'foo', version: '1.0.0', installedAt: '2026-01-01', enabled: true, moduleType: 'foo' }]);
+    const before = await getPluginHash();
+    await registerDevPlugin(settingsBaseManifest as unknown as PluginManifest);
+    expect(await getPluginHash()).toBe(before);
   });
 
   it('fresh install has no settings', async () => {

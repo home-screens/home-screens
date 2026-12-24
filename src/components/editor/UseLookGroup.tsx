@@ -7,7 +7,7 @@ import PropertyGroup from './PropertyGroup';
 import { useEditorStore } from '@/stores/editor-store';
 import { useConfirmStore } from '@/stores/confirm-store';
 import { useEditUndoToastStore } from '@/stores/edit-undo-toast-store';
-import { getActiveScreens } from '@/lib/editor-multi-display';
+import { editedDisplayName, getActiveScreens } from '@/lib/editor-multi-display';
 import { copyLook, takesLook, type LookScope } from '@/lib/module-style-copy';
 import { resolveModuleLabel } from '@/lib/module-registry';
 import { useTranslate } from '@/i18n';
@@ -37,8 +37,7 @@ export default function UseLookGroup({ mod, screenId }: { mod: ModuleInstance; s
 
   const use = async (scope: LookScope) => {
     if (scope === 'every-screen') {
-      const displays = config?.displays ?? [];
-      const displayName = displays.length > 1 ? displays.find((d) => d.id === selectedDisplayId)?.name : undefined;
+      const displayName = editedDisplayName(config, selectedDisplayId);
       const message = [
         t('propertyPanel.useLook.confirmBody', { count: counts.everyScreen }),
         ...(displayName ? [t('propertyPanel.useLook.confirmDisplay', { name: displayName })] : []),

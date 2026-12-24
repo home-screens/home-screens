@@ -14,6 +14,11 @@ type RouteContext = { params: Promise<{ pluginId: string }> };
 
 const writes = createPluginRateLimit();
 
+/**
+ * Count one change to the file. Every display runs the same plugin and saves
+ * the same things, so a save that finds its value already there is not
+ * counted: the limit is there for the SD card, and that save never reaches it.
+ */
 function countWrite(pluginId: string): void {
   if (!writes.take(pluginId, PLUGIN_STORAGE_LIMITS.dataWritesPerMinute)) {
     throw pluginStorageError('rate-limited', `A plugin can save ${PLUGIN_STORAGE_LIMITS.dataWritesPerMinute} times a minute`);
@@ -36,7 +41,6 @@ export const GET = withDisplayAuth<RouteContext>(async (request, ctx) => {
 export const PUT = withDisplayAuth<RouteContext>(async (request, ctx) => {
   const { pluginId } = await ctx.params;
   await requireStoragePlugin(pluginId);
-  countWrite(pluginId);
   const body = await parseJsonBody<{ key?: unknown; value?: unknown; ifRevision?: unknown }>(request, { maxBytes: DATA_BODY_BYTES });
   if (body instanceof NextResponse) return body;
   const key = requireStorageKey(body?.key);
@@ -45,14 +49,13 @@ export const PUT = withDisplayAuth<RouteContext>(async (request, ctx) => {
   if (ifRevision !== undefined && ifRevision !== null && typeof ifRevision !== 'string') {
     throw pluginStorageError('bad-value', 'ifRevision is a revision that was read, or null');
   }
-  const { revision } = await writePluginData(pluginId, key, body.value, ifRevision);
+  const { revision } = await writePluginData(pluginId, key, body.value, ifRevision, () => countWrite(pluginId));
   return NextResponse.json({ revision });
 }, 'Failed to save plugin data');
 
 export const DELETE = withDisplayAuth<RouteContext>(async (request, ctx) => {
   const { pluginId } = await ctx.params;
   await requireStoragePlugin(pluginId);
-  countWrite(pluginId);
-  await removePluginData(pluginId, requireStorageKey(request.nextUrl.searchParams.get('key')));
+  await removePluginData(pluginId, requireStorageKey(request.nextUrl.searchParams.get('key')), () => countWrite(pluginId));
   return NextResponse.json({ ok: true });
 }, 'Failed to remove plugin data');

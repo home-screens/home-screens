@@ -18,10 +18,12 @@ import type { InstalledPluginListing } from '@/types/plugins';
 const NAME = 'E2E Fixture Plugin';
 
 const installed: { plugins: InstalledPluginListing[] } = { plugins: [] };
+const marketplace: { plugins: unknown[] | null } = { plugins: null };
 
 vi.mock('@/lib/editor-fetch', () => ({
   editorFetch: vi.fn(async (url: string) => {
     if (url === '/api/plugins/installed') return new Response(JSON.stringify({ ...installed, awaiting: [] }), { status: 200 });
+    if (marketplace.plugins && url === '/api/plugins/registry') return new Response(JSON.stringify({ plugins: marketplace.plugins }), { status: 200 });
     // The marketplace list cannot be reached, so the name comes from the plugin's own manifest.
     return new Response('{}', { status: 502 });
   }),
@@ -60,6 +62,7 @@ beforeEach(() => {
 
 afterEach(() => {
   cleanup();
+  marketplace.plugins = null;
   vi.unstubAllGlobals();
 });
 
@@ -89,5 +92,19 @@ describe('an installed plugin whose name is not its id', () => {
   it('says Enable with its name once switched off', async () => {
     await openInstalled(external({ enabled: false }));
     expect(screen.getByRole('button', { name: `Enable ${NAME}` })).toBeTruthy();
+  });
+
+  it('is called by its name on the Updates tab', async () => {
+    installed.plugins = [external({ source: undefined })];
+    marketplace.plugins = [{
+      id: 'e2e-fixture', name: NAME, description: '', author: 'Tester', license: 'MIT', repository: '', category: 'Personal',
+      icon: 'star', minAppVersion: '1.0.0', moduleType: 'e2e-fixture', tags: [],
+      versions: [{ version: '1.1.0', minAppVersion: '1.0.0', releaseDate: '2026-02-01', tarball: '', sha256: '' }],
+    }];
+    render(<PluginStorePanel onClose={() => {}} />, { wrapper: Wrapper });
+    fireEvent.click(await screen.findByRole('button', { name: /^Updates/ }));
+    expect(await screen.findByText('v1.0.0 → v1.1.0')).toBeTruthy();
+    expect(screen.getByText(NAME)).toBeTruthy();
+    expect(screen.queryByText('e2e-fixture')).toBeNull();
   });
 });

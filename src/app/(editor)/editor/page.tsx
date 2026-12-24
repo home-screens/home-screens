@@ -50,6 +50,7 @@ export default function EditorPage() {
     loadConfig,
     moveModule,
     addModule,
+    selectModule,
   } = useEditorStore();
   const loadError = useEditorStore((state) => state.loadError);
 
@@ -198,9 +199,13 @@ export default function EditorPage() {
           snap,
         );
         moveModule(selectedScreenId, moduleId, { x, y }, { raiseOnOverlap: true });
+        // The drag swallows its trailing click, so nothing else would select
+        // the module: the panel, the arrow keys and Delete would stay with the
+        // one picked before it.
+        selectModule(moduleId);
       }
     },
-    [selectedScreenId, selectedDisplayId, config, addModule, moveModule, t],
+    [selectedScreenId, selectedDisplayId, config, addModule, moveModule, selectModule, t],
   );
 
   // Side panels are 512px of a 1280px window; on a small laptop that is most

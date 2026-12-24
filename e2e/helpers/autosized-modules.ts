@@ -10,10 +10,33 @@ import type { ModuleType } from '@/types/config';
  * is enforced, not maintained by hand: a `meta` ratchet walks the import graph
  * of every entry in `module-components.ts` and fails if a module reaching
  * either hook is not flagged, or if a flagged module no longer reaches one.
+ * The one other answer is SHRINK_ONLY_MODULES below.
  */
 export const AUTOSIZED_MODULES: ModuleType[] = getAllModuleDefinitions()
   .filter((def) => def.autoSizesText)
   .map((def) => def.type);
+
+/**
+ * Modules that follow Text size like any other and only shrink, through
+ * `useFitFontSize`, when what they show does not fit. They must not carry
+ * `autoSizesText`: the editor would then read an older module's saved pixel
+ * size as a percent of a fitted size the module never reports, show 100% for
+ * it, and resize it on the next move of the slider.
+ *
+ * `shrinks` names the views that do it. The auto-size matrix holds every view
+ * to following Text size and not the box, and these to shrinking as well. The
+ * ratchet refuses an entry for a module that reaches `useScaledFontSize`.
+ */
+export const SHRINK_ONLY_MODULES: Partial<Record<ModuleType, { shrinks: string[]; reason: string }>> = {
+  'stock-ticker': {
+    shrinks: ['cards'],
+    reason: 'a grid of cards at the module text size, made smaller only when the grid is taller or wider than its box',
+  },
+  crypto: {
+    shrinks: ['cards'],
+    reason: 'the same card grid as stock-ticker (FinancialCardsView)',
+  },
+};
 
 /**
  * A reasoned exemption from one of the two properties the auto-size matrix

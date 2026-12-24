@@ -9,7 +9,7 @@ import { MODULE_FIXTURES } from '../helpers/module-fixtures';
 import { VIEW_MATRIX } from '../helpers/view-matrix';
 import { CONFIG_VARIANTS } from '../helpers/config-variants';
 import { EMPTY_STATE_FIXTURES } from '../helpers/empty-state-fixtures';
-import { AUTOSIZED_MODULES, AUTOSIZE_EXEMPTIONS } from '../helpers/autosized-modules';
+import { AUTOSIZED_MODULES, AUTOSIZE_EXEMPTIONS, SHRINK_ONLY_MODULES } from '../helpers/autosized-modules';
 import { STYLE_EXEMPTIONS, STYLE_PROBES, styleMatrixTypes } from '../helpers/style-matrix';
 import { FIXTURE_PLUGIN_TYPE } from '../helpers/fixture-plugin';
 
@@ -987,8 +987,8 @@ function resolveImport(spec: string, fromFile: string): string | null {
   return null;
 }
 
-/** The first file reachable from `entry` that imports a sizing hook, if any. */
-function reachesSizingHook(entry: string): string | null {
+/** The first file reachable from `entry` that imports one of `hooks`, if any. */
+function reachesSizingHook(entry: string, hooks = SIZING_HOOKS): string | null {
   const seen = new Set<string>();
   const queue = [entry];
   while (queue.length) {
@@ -999,7 +999,7 @@ function reachesSizingHook(entry: string): string | null {
     try { source = readFileSync(file, 'utf8'); } catch { continue; }
     for (const m of source.matchAll(/(?:from|import)\s*\(?\s*['"]([^'"]+)['"]/g)) {
       const spec = m[1];
-      if (SIZING_HOOKS.includes(spec)) return file;
+      if (hooks.includes(spec)) return file;
       const resolved = resolveImport(spec, file);
       if (resolved && resolved.startsWith(SRC_DIR) && !seen.has(resolved)) queue.push(resolved);
     }
@@ -1013,26 +1013,35 @@ test('every module that sizes type off its box is in the auto-size matrix', () =
   expect(entries.length, 'parsed no module components; the registry file shape changed').toBeGreaterThan(30);
 
   const autoSizing = new Map<string, string>();
+  const boxSized = new Set<string>();
   for (const [, type, spec] of entries) {
     const file = resolveImport(spec, path.resolve(SRC_DIR, 'lib/module-components.ts'));
     expect(file, `could not resolve the component for "${type}" (${spec})`).toBeTruthy();
     const via = reachesSizingHook(file!);
     if (via) autoSizing.set(type, path.relative(SRC_DIR, via));
+    if (reachesSizingHook(file!, ['@/hooks/useScaledFontSize'])) boxSized.add(type);
   }
 
   const listed = new Set<string>(AUTOSIZED_MODULES);
   const missing = [...autoSizing.entries()]
-    .filter(([type]) => !listed.has(type))
+    .filter(([type]) => !listed.has(type) && !(type in SHRINK_ONLY_MODULES))
     .map(([type, via]) => `${type} (reaches a sizing hook via ${via})`);
   expect(
     missing,
-    `Modules sizing type off their box but not flagged \`autoSizesText\` in src/lib/module-registry.ts:\n${missing.map((m) => `  ${m}`).join('\n')}`,
+    `Modules sizing type off their box but neither flagged \`autoSizesText\` in src/lib/module-registry.ts nor, if they only ever shrink, in SHRINK_ONLY_MODULES:\n${missing.map((m) => `  ${m}`).join('\n')}`,
   ).toEqual([]);
 
   const stale = [...listed].filter((type) => !autoSizing.has(type));
   expect(
     stale,
     `Modules flagged \`autoSizesText\` that no longer reach a sizing hook. Drop the flag: ${stale.join(', ')}`,
+  ).toEqual([]);
+
+  const wrongShrinkOnly = Object.keys(SHRINK_ONLY_MODULES)
+    .filter((type) => !autoSizing.has(type) || boxSized.has(type) || listed.has(type));
+  expect(
+    wrongShrinkOnly,
+    `SHRINK_ONLY_MODULES entries that no longer reach useFitFontSize, that size off their box with useScaledFontSize, or that are flagged \`autoSizesText\` as well: ${wrongShrinkOnly.join(', ')}`,
   ).toEqual([]);
 
   const staleExemptions = Object.keys(AUTOSIZE_EXEMPTIONS).filter((type) => !listed.has(type));

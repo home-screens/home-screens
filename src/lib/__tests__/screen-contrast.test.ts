@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { DEFAULT_MODULE_STYLE, type ModuleInstance, type ModuleStyle, type ModuleType } from '@/types/config';
 import { STARTER_BACKGROUNDS } from '@/lib/starter-backgrounds';
+import { greetingInk } from '@/lib/greeting-ink';
 import { hardToReadOn, withReadableText } from '@/lib/screen-contrast';
 
 const DARK_TEXT_LOOK = { textColor: '#1f2937', backgroundColor: 'rgba(255, 255, 255, 0.62)', borderColor: 'rgba(15, 23, 42, 0.12)' };
@@ -96,6 +97,28 @@ describe('withReadableText', () => {
     // The module underneath does not count once it is switched off, or when it is the one on top.
     expect(hardToReadOn(screen(wall('theme-mist'), [{ ...photos, enabled: false }, over]))?.modules).toEqual([over]);
     expect(hardToReadOn(screen(wall('theme-mist'), [{ ...photos, zIndex: 5 }, over]))?.modules).toHaveLength(2);
+  });
+
+  it('makes a greeting readable at every time of day, on every light wall', () => {
+    for (const bg of STARTER_BACKGROUNDS) {
+      const hello = mod('hello', 'greeting');
+      const before = screen(bg.path, [hello]);
+      const fixed = withReadableText(before).modules[0];
+      if (fixed === hello) continue;
+      for (const part of ['morning', 'evening', 'night'] as const) {
+        const textColor = greetingInk(part, undefined, fixed.style.textColor);
+        const painted = { ...fixed, type: 'clock' as const, style: { ...fixed.style, textColor } };
+        expect(hardToReadOn(screen(bg.path, [painted])), `${bg.id} ${part}`).toBeNull();
+      }
+    }
+  });
+
+  it('does not count a greeting whose own accent colour the switch cannot help', () => {
+    const accent = (accentColor: string) => ({ ...mod('hello', 'greeting'), config: { accentColor } });
+    expect(hardToReadOn(screen(wall('theme-mist'), [accent('#fde68a')]))).toBeNull();
+    expect(hardToReadOn(screen(wall('theme-mist'), [accent('#7c2d12')]))?.modules).toHaveLength(1);
+    // The picker's "none".
+    expect(hardToReadOn(screen(wall('theme-mist'), [accent('#000000')]))?.modules).toHaveLength(1);
   });
 
   it('hands back the same screen when nothing is hard to read', () => {

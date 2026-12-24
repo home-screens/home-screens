@@ -2,6 +2,7 @@
 
 import { Component, type ErrorInfo, type ReactNode } from 'react';
 import { logger } from '@/lib/logger';
+import { stableStringify } from '@/lib/stable-stringify';
 
 const log = logger('module');
 
@@ -10,6 +11,8 @@ interface Props {
   moduleType: string;
   /** Overrides the default message. Keep it plain: this can appear on a wall display. */
   fallbackText?: string;
+  /** The module's settings. A failed module is drawn once more when what they say changes. */
+  retryOn?: unknown;
   children: ReactNode;
 }
 
@@ -46,6 +49,16 @@ export default class ModuleErrorBoundary extends Component<Props, State> {
       error,
       info.componentStack,
     );
+  }
+
+  componentDidUpdate(prevProps: Props, prevState: State) {
+    // Only settings that changed while the failure was already showing earn a
+    // new try. The change that brought the failure on does not, and neither
+    // does a config read again with the same content, so a module that keeps
+    // crashing is never tried in a loop.
+    if (!prevState.failed || !this.state.failed || prevProps.retryOn === this.props.retryOn) return;
+    if (stableStringify(prevProps.retryOn) === stableStringify(this.props.retryOn)) return;
+    this.setState({ failed: false });
   }
 
   render() {

@@ -113,8 +113,10 @@ export async function listPluginData(pluginId: string, prefix: string): Promise<
  * Save one value. `ifRevision` names the value the caller read (null for
  * "there was none"); when another display has saved a different one since,
  * nothing is written and the refusal carries the value that is there now.
+ * `beforeChange` runs only when the value is a different one, and stops the
+ * save by throwing.
  */
-export function writePluginData(pluginId: string, key: string, value: unknown, ifRevision?: string | null): Promise<PluginDataEntry> {
+export function writePluginData(pluginId: string, key: string, value: unknown, ifRevision?: string | null, beforeChange?: () => void): Promise<PluginDataEntry> {
   return withDataTransaction(async () => {
     // Again under the lock: an uninstall may have finished while this waited.
     await requireStoragePlugin(pluginId);
@@ -127,6 +129,7 @@ export function writePluginData(pluginId: string, key: string, value: unknown, i
       }
       // The same value again costs the SD card nothing.
       if (current?.revision === next.revision) return file;
+      beforeChange?.();
       const changed = { ...entries, [key]: value };
       const problem = dataEntriesProblem(changed);
       if (problem) throw pluginStorageError('full', problem);
@@ -136,12 +139,14 @@ export function writePluginData(pluginId: string, key: string, value: unknown, i
   });
 }
 
-export function removePluginData(pluginId: string, key: string): Promise<void> {
+/** Remove one value. `beforeChange` runs only when there is one, and stops the removal by throwing. */
+export function removePluginData(pluginId: string, key: string, beforeChange?: () => void): Promise<void> {
   return withDataTransaction(async () => {
     await requireStoragePlugin(pluginId);
     await storesFor(pluginId).data.updateAtomic((file) => {
       const entries = entriesOf(file);
       if (!Object.hasOwn(entries, key)) return file;
+      beforeChange?.();
       const { [key]: _removed, ...rest } = entries;
       return { version: 1, entries: rest };
     });
