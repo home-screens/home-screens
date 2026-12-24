@@ -14,7 +14,9 @@
       "alreadyLinked": "Home Screens er allerede knyttet til en konto.",
       "notLinked": "Home Screens er ikke knyttet til en konto ennå.",
       "notReady": "Det er fortsatt noe du må gjøre ferdig på nettstedet først.",
-      "cannotRun": "Fjerntilgang kan ikke kjøre på denne datamaskinen."
+      "cannotRun": "Fjerntilgang kan ikke kjøre på denne datamaskinen.",
+      "updateNeeded": "Fjerntilgang krever en nyere versjon av Home Screens enn denne. Oppdater den først.",
+      "doorMoved": "Fjerntilgang virker bare når Home Screens venter på besøkende på port 3001, og denne er satt til å bruke en annen. Fjern innstillingen HS_REMOTE_PORT der Home Screens blir startet, start den på nytt, og prøv igjen."
     }
   },
   "languageAndRegion": {
@@ -3016,6 +3018,10 @@
           "closedByService": "Adressen din ble stengt fra kontoen din på nettstedet.",
           "badRouting": "Home Screens stengte adressen din for å holde hjemmet ditt trygt.",
           "sorted": "Home Screens stengte adressen din for en stund siden. Det som sto i veien, er ordnet."
+        },
+        "keyRefused": {
+          "title": "Fjerntilgangstjenesten kjenner ikke igjen denne Home Screens akkurat nå",
+          "body": "Adressen din er stengt inntil videre, og Home Screens fortsetter å spørre av seg selv. Hvis tjenesten bare mistet oversikten et øyeblikk, kommer alt tilbake uten at du trenger å gjøre noe. Hvis den fortsatt ikke kjenner igjen denne Home Screens etter et døgn, blir tilknytningen fjernet her, og du kan knytte den til på nytt."
         }
       },
       "notices": {
@@ -3124,6 +3130,19 @@
         "stopped-badRouting": {
           "title": "Fjerntilgangen ble stengt for å holde hjemmet ditt trygt",
           "body": "Fjerntilgangstjenesten prøvde å sende besøkende et annet sted enn til døren Home Screens har for dem som kommer utenfra, så Home Screens stengte adressen din med en gang. Ingenting hjemme er endret. Gi oss beskjed før du slår på fjerntilgang igjen."
+        },
+        "failed-busy": {
+          "title": "Adressen din gjøres fortsatt klar",
+          "body": "Fjerntilgangstjenesten holder fortsatt på med det som ble startet for litt siden. Vent et minutt, og prøv igjen."
+        },
+        "failed-doorMoved": {
+          "title": "Home Screens venter på besøkende på feil sted",
+          "body": "Fjerntilgang sender besøkende til port 3001 på denne datamaskinen, og denne Home Screens er satt til å vente på dem et annet sted. Fjern innstillingen HS_REMOTE_PORT der Home Screens blir startet, start den på nytt, og prøv igjen."
+        },
+        "updateNeeded": {
+          "title": "Oppdater Home Screens for å bruke fjerntilgang",
+          "body": "Fjerntilgang krever en nyere versjon av Home Screens enn denne. Oppdateringen tar noen minutter.",
+          "bodyElsewhere": "Fjerntilgang krever en nyere versjon av Home Screens enn denne. Hent den nyeste versjonen av Home Screens på datamaskinen som kjører den, på samme måte som den ble installert."
         }
       },
       "intro": {

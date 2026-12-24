@@ -1,0 +1,68 @@
+/**
+ * What every route of the phone app (`/api/phone/*`) does to its answer on
+ * the way out, whoever is asking:
+ *
+ * - An app too old to work with this hub is told so before anything else
+ *   (`426 app.tooOld`), instead of failing in some way nobody can explain.
+ * - A refusal's `error` sentence is said in the household's language. The
+ *   app shows that sentence as it arrives, and a German family read English
+ *   off it. `code`, `params` and everything else stay as they are.
+ */
+import { NextResponse } from 'next/server';
+import { DEFAULT_LOCALE } from '@/i18n/manifest';
+import { serverTranslate } from '@/i18n/server-translate';
+import { readConfigCached } from './config-cache';
+import { appTooOld, MIN_APP } from './phone-app';
+import { phoneRefusalWords } from './phone-refusals';
+
+/** The refusal for an app too old for this hub, or null for one that is not, and for anything that is not the app. */
+function tooOldAnswer(request: Request): Response | null {
+  if (!appTooOld(request.headers.get('user-agent'))) return null;
+  return NextResponse.json(
+    { error: 'This version of the Home Screens app is too old for this Home Screens. Update the app.', code: 'app.tooOld', params: { min: MIN_APP } },
+    { status: 426, headers: { 'Cache-Control': 'no-store' } },
+  );
+}
+
+type Params = Record<string, string | number>;
+
+/**
+ * A refusal's body with its sentence in the household's language. The body
+ * comes back as it was when it has no code, when the code has no sentence, or
+ * when the language cannot be read: English is better than no answer.
+ */
+export async function bodyInHouseholdWords<T extends Record<string, unknown>>(body: T): Promise<T> {
+  if (typeof body.code !== 'string') return body;
+  try {
+    const locale = (await readConfigCached()).settings.locale ?? DEFAULT_LOCALE;
+    const t = await serverTranslate(locale, 'core');
+    const key = phoneRefusalWords(body.code);
+    const params = body.params && typeof body.params === 'object' ? body.params as Params : undefined;
+    const said = t(key, params);
+    return said === key ? body : { ...body, error: said };
+  } catch {
+    return body;
+  }
+}
+
+/** A refusal with its `error` in the household's language. Anything else is passed on untouched. */
+async function inHouseholdWords(answer: Response): Promise<Response> {
+  if (answer.ok || !(answer.headers.get('content-type') ?? '').includes('application/json')) return answer;
+  const body = await answer.clone().json().catch(() => null) as Record<string, unknown> | null;
+  if (!body || typeof body !== 'object') return answer;
+  const said = await bodyInHouseholdWords(body);
+  if (said === body) return answer;
+  const headers = new Headers(answer.headers);
+  headers.delete('content-length');
+  return new NextResponse(JSON.stringify(said), { status: answer.status, headers });
+}
+
+/**
+ * The answer of a route under `/api/phone/`: `answer` is the route itself,
+ * and is not run for an app too old to be answered. `withPhoneAuth` calls
+ * this for the routes a phone uses with its key; the few that are open before
+ * that (hello, the two sign-ins) call it themselves.
+ */
+export async function answerPhoneApp(request: Request, answer: () => Promise<Response>): Promise<Response> {
+  return inHouseholdWords(tooOldAnswer(request) ?? await answer());
+}

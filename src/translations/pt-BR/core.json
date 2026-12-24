@@ -174,10 +174,42 @@
       "notLinked": "O Home Screens não está vinculado à sua conta. Vincule de novo primeiro."
     },
     "phone": {
-      "kidView": "Este celular está no modo criança. Um adulto pode voltar ao normal com a senha."
+      "kidView": "Este celular está no modo criança. Um adulto pode voltar ao normal com a senha.",
+      "unknown": "Este celular não está mais conectado. Entre de novo no app Home Screens.",
+      "badRequest": "O Home Screens não entendeu isso. Tente de novo e, se continuar acontecendo, atualize o app.",
+      "nameMissing": "Dê um nome a este celular.",
+      "nameTooLong": "O nome de um celular pode ter no máximo {max} caracteres.",
+      "textMissing": "Escreva alguma coisa primeiro.",
+      "textTooLong": "Isso pode ter no máximo {max} caracteres.",
+      "personUnknown": "Essa pessoa não faz mais parte da família.",
+      "photoKind": "Não deu para usar essa foto. Tente outra.",
+      "onlyFromOutside": "Isso só funciona no endereço que a sua casa tem na internet.",
+      "passRefused": "Essa entrada demorou demais ou já foi usada. Tente de novo.",
+      "signInAgain": "Este celular foi desconectado deste Home Screens. Entre na sua conta de novo.",
+      "albumGone": "Esse álbum não está mais aqui. Escolha outro.",
+      "itemGone": "Isso não está mais na lista de compras.",
+      "listGone": "Essa lista de compras não está mais aqui.",
+      "hubNotLinked": "Este Home Screens não está mais vinculado à sua conta. Um adulto pode vincular de novo em casa, nos ajustes do Home Screens.",
+      "noPassword": "O Home Screens precisa de uma senha antes que um celular possa entrar. Um adulto pode criar uma nos ajustes do Home Screens.",
+      "noShoppingList": "Ainda não há uma lista de compras para receber itens. Escolha uma nos ajustes de refeições do seu Home Screens e tente de novo.",
+      "timerChanged": "Outro timer está rodando agora.",
+      "tooMany": "Já há {max} celulares conectados, e não cabem mais. Um adulto pode remover um nos ajustes do Home Screens.",
+      "usePassword": "Este celular não pode mais entrar aqui pela conta. Entre com a senha do Home Screens.",
+      "accountUnreachable": "O Home Screens não consegue conferir sua conta agora. Tente de novo em alguns minutos.",
+      "shoppingUnreachable": "Não deu para acessar a lista de compras agora. Tente de novo daqui a pouco.",
+      "unreadable": "O Home Screens não consegue ler agora a lista de celulares conectados. Peça para um adulto olhar o Home Screens em casa.",
+      "tooManyTries": "Tentativas demais. Tente de novo mais tarde."
     },
     "auth": {
-      "passwordSignInNeeded": "Entre com a senha para fazer isso."
+      "passwordSignInNeeded": "Entre com a senha para fazer isso.",
+      "signInNeeded": "Entre primeiro."
+    },
+    "app": {
+      "tooOld": "Esta versão do app Home Screens é antiga demais. Atualize o app e tente de novo."
+    },
+    "access": {
+      "addressNotAllowed": "O Home Screens só deixa entrar algumas redes, e a sua não está na lista.",
+      "crossOrigin": "Isso veio de outro site, então o Home Screens não fez."
     }
   },
   "today": "Hoje",

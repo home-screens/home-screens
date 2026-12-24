@@ -10,7 +10,7 @@ import { RefusalError } from './refusal';
 
 const KEEP_MS = 60 * 60 * 1000;
 const MAX_KEPT = 200;
-const CLIENT_ID = /^[\w-]{1,64}$/;
+export const CLIENT_ID = /^[\w-]{1,64}$/;
 
 const done = new Map<string, { at: number; answer: Promise<unknown> }>();
 

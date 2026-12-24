@@ -14,7 +14,9 @@
       "alreadyLinked": "Deze Home Screens is al gekoppeld.",
       "notLinked": "Deze Home Screens is nog niet aan een account gekoppeld.",
       "notReady": "Er moet eerst nog iets worden afgemaakt op de website.",
-      "cannotRun": "Toegang op afstand kan op deze computer niet draaien."
+      "cannotRun": "Toegang op afstand kan op deze computer niet draaien.",
+      "updateNeeded": "Toegang op afstand heeft een nieuwere Home Screens nodig dan deze. Werk hem eerst bij.",
+      "doorMoved": "Toegang op afstand werkt alleen als Home Screens op poort 3001 op bezoekers wacht, en deze is op een andere ingesteld. Haal de instelling HS_REMOTE_PORT weg op de plek waar Home Screens wordt gestart, start hem opnieuw en probeer het dan opnieuw."
     }
   },
   "languageAndRegion": {
@@ -3016,6 +3018,10 @@
           "closedByService": "Je adres is gesloten vanuit je account op de website.",
           "badRouting": "Home Screens heeft je adres gesloten om je huis veilig te houden.",
           "sorted": "Home Screens heeft je adres een tijdje geleden gesloten. Wat in de weg zat, is inmiddels in orde gemaakt."
+        },
+        "keyRefused": {
+          "title": "De dienst voor toegang op afstand kent deze Home Screens nu niet",
+          "body": "Je adres is voorlopig dicht, en Home Screens blijft het vanzelf vragen. Als de dienst alleen even de draad kwijt was, komt alles terug zonder dat je iets hoeft te doen. Als hij deze Home Screens na een dag nog steeds niet kent, wordt de koppeling hier weggehaald en kun je opnieuw koppelen."
         }
       },
       "notices": {
@@ -3124,6 +3130,19 @@
         "stopped-badRouting": {
           "title": "Toegang op afstand is gesloten om je huis veilig te houden",
           "body": "De dienst voor toegang op afstand probeerde bezoekers ergens anders heen te sturen dan naar de deur van deze Home Screens voor bezoekers van buitenaf. Daarom heeft Home Screens je adres meteen gesloten. Thuis is er niets veranderd. Laat het ons weten voordat je toegang op afstand weer aanzet."
+        },
+        "failed-busy": {
+          "title": "Je adres wordt nog klaargemaakt",
+          "body": "De dienst voor toegang op afstand is nog bezig met wat net is gestart. Wacht een minuut en probeer het dan opnieuw."
+        },
+        "failed-doorMoved": {
+          "title": "Home Screens wacht op de verkeerde plek op bezoekers",
+          "body": "Toegang op afstand stuurt bezoekers naar poort 3001 op deze computer, en deze Home Screens is ingesteld om ergens anders op ze te wachten. Haal de instelling HS_REMOTE_PORT weg op de plek waar Home Screens wordt gestart, start hem opnieuw en probeer het dan opnieuw."
+        },
+        "updateNeeded": {
+          "title": "Werk Home Screens bij om toegang op afstand te gebruiken",
+          "body": "Toegang op afstand heeft een nieuwere Home Screens nodig dan deze. Bijwerken duurt een paar minuten.",
+          "bodyElsewhere": "Toegang op afstand heeft een nieuwere Home Screens nodig dan deze. Haal de nieuwste Home Screens op de computer waarop het draait, op dezelfde manier als het is geïnstalleerd."
         }
       },
       "intro": {

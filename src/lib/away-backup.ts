@@ -32,6 +32,7 @@ import {
   createRemoteBackupService, type AwayBackup, type BackupFetch, type RemoteBackupService,
 } from './remote-backup-service';
 import { createRemoteService } from './remote-service';
+import { askService } from './remote-service-fetch';
 import {
   awayBackupsPastKeep, awayBackupToMakeRoom, awayErrorFor, sendBackupAway,
   type AwayErrorCode, type AwaySource, type SendAwayOutcome,
@@ -47,14 +48,11 @@ const PIECE_TIMEOUT_MS = 20 * 60_000;
 /** A whole backup coming back, pictures and all. */
 const DOWNLOAD_TIMEOUT_MS = 6 * 60 * 60_000;
 
-const realFetch: BackupFetch = (url, init) => fetch(url, {
-  method: init.method,
-  headers: init.headers,
-  body: init.body as BodyInit | undefined,
-  // The service answers where it is asked; anything else is not the service.
-  redirect: 'error',
-  signal: AbortSignal.timeout(!init.slow ? QUESTION_TIMEOUT_MS : init.method === 'GET' ? DOWNLOAD_TIMEOUT_MS : PIECE_TIMEOUT_MS),
-});
+const realFetch: BackupFetch = (url, init) => askService(
+  url,
+  { method: init.method, headers: init.headers, body: init.body },
+  !init.slow ? QUESTION_TIMEOUT_MS : init.method === 'GET' ? DOWNLOAD_TIMEOUT_MS : PIECE_TIMEOUT_MS,
+);
 
 interface AwayAccess {
   service: RemoteBackupService;

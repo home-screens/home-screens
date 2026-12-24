@@ -5,10 +5,10 @@ import { createJsonStore } from './json-store';
 import { getDataRoot } from './data-root';
 import { authPosture, hasPassword } from './auth-posture';
 import { statSignature } from './stat-signature';
-import { addressAsked, readSession, sessionCookieIn, type Session, type SessionPayload } from './session-cookie';
+import { addressAsked, readSession, SESSION_COOKIE, sessionCookieIn, type Session, type SessionPayload } from './session-cookie';
 import { safeEqual, signPayload } from './signed-payload';
 import { findWall, touchWall, type WallEntry } from './display-walls';
-import { createPhone, phoneWithKey, removeAllPhones, removePhone, type NewPhone } from './phone-keys';
+import { createPhone, phoneWithKey, removeAllPhones, removePhone, saveKeysThatArrived, type NewPhone } from './phone-keys';
 import { signInMark, type PhoneEntry, type PhonePlatform } from './phone-keys-file';
 import { isPhoneApp } from './phone-app';
 import { kidMayActFor, limitedAnswer, PHONE_UNKNOWN, sessionMay, type SessionKind } from './phone-session-policy';
@@ -409,7 +409,9 @@ export async function currentSignInMark(): Promise<string | null> {
  */
 export async function phoneFromKey(authorization: string | null | undefined): Promise<PhoneEntry | null> {
   if (!authorization) return null;
-  return phoneWithKey(authorization, await currentSignInMark());
+  const phone = phoneWithKey(authorization, await currentSignInMark());
+  if (phone) await saveKeysThatArrived();
+  return phone;
 }
 
 /**
@@ -419,13 +421,13 @@ export async function phoneFromKey(authorization: string | null | undefined): Pr
  * get a key that is good for the new one, so it is asked again here, between
  * two looks at which sign-in is in force.
  */
-export async function issuePhoneKey(request: Request, name: string, platform: PhonePlatform): Promise<NewPhone> {
+export async function issuePhoneKey(request: Request, name: string, platform: PhonePlatform, installId: string | null = null): Promise<NewPhone> {
   const mark = await currentSignInMark();
   if (mark === null) {
     throw noPhonePassword();
   }
   await requirePasswordSession(request);
-  const made = await createPhone({ name, platform, mark });
+  const made = await createPhone({ name, platform, mark, installId });
   // Everyone was signed out while the key was being saved: it was good for a
   // sign-in that is over, so it is not handed out.
   if (await currentSignInMark() !== mark) {
@@ -702,7 +704,7 @@ export function buildSessionCookie(
   // whether or not the tunnel said so in a header.
   const secure = request.url.startsWith('https://') || isRemoteRequest(request);
   const parts = [
-    `hs-session=${token}`,
+    `${SESSION_COOKIE}=${token}`,
     'HttpOnly',
     'SameSite=Lax',
     'Path=/',

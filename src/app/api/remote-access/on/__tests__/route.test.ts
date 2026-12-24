@@ -112,6 +112,8 @@ beforeEach(async () => {
   vi.stubEnv('HS_REMOTE_SERVICE_URL', SERVICE);
   vi.stubEnv('HS_REMOTE_HELPER_PATH', STAND_IN);
   vi.stubEnv('HS_REMOTE_PORT', String(doorPort));
+  // The made-up service sends visitors to this hub's door, wherever the test put it.
+  vi.stubEnv('HS_REMOTE_SERVICE_PORT', String(doorPort));
   vi.stubEnv('PORT', '3000');
   vi.stubGlobal('fetch', vi.fn(async (input: string | URL | Request, init?: RequestInit) => {
     const url = new URL(typeof input === 'string' || input instanceof URL ? input : input.url);
@@ -221,6 +223,18 @@ describe('POST /api/remote-access/on', () => {
     const unlinked = await TURN_ON(await request('POST', '/api/remote-access/on'));
     expect([unlinked.status, (await unlinked.json()).code]).toEqual([409, 'remoteAccess.notLinked']);
     expect(asked).not.toContain('/v1/hub/set-up');
+  });
+
+  it('is refused, in so many words and before the service is asked for anything, when the door is not where the service sends visitors', async () => {
+    // A real install: the service always sends visitors to port 3001, and this hub's door was moved.
+    vi.stubEnv('HS_REMOTE_SERVICE_PORT', '');
+    const res = await TURN_ON(await request('POST', '/api/remote-access/on'));
+    expect(res.status).toBe(409);
+    expect(await res.json()).toMatchObject({ code: 'remoteAccess.doorMoved', error: expect.stringContaining('3001') });
+    expect(asked).not.toContain('/v1/hub/set-up');
+    expect(await helperNotes()).toEqual([]);
+    expect(remoteDoorFacts().open).toBe(false);
+    expect((await status()).linked?.access.state).toBe('off');
   });
 
   it('says the door could not open when its port is taken, and never starts the helper', async () => {

@@ -12,11 +12,12 @@ import { readFamilyData } from './family-data';
 import { householdTimezone } from './household-day';
 import { logger } from './logger';
 import { forgetPushToken } from './phone-keys';
-import { phonesUnder, type PhoneEntry } from './phone-keys-file';
-import { allDoneWords, noteWords, phonesListening, phonesToTell, rewardWords, timerWords, type PhoneNews } from './phone-news';
+import { phonesUnder, sealKeyInUse, type PhoneEntry } from './phone-keys-file';
+import { allDoneWords, newsTtlSeconds, noteWords, phonesListening, phonesToTell, rewardWords, timerWords, type PhoneNews } from './phone-news';
 import { PUSH_BATCH, pushToPhones, type PushFetch, type PushMessage } from './phone-push-service';
 import { messageText, sealForPhone, type PhoneMessage } from './phone-seal';
 import { linkedService } from './remote-access-link';
+import { askService } from './remote-service-fetch';
 import { wallClockParts } from './timezone';
 
 const log = logger('phone-news');
@@ -31,13 +32,7 @@ interface PauseState { hubKey: string; until: number; code: string }
 const pauseKey = Symbol.for('home-screens.phone-news.pause.v1');
 const globals = globalThis as typeof globalThis & { [pauseKey]?: PauseState | null };
 
-const realFetch: PushFetch = (url, init) => fetch(url, {
-  ...init,
-  cache: 'no-store',
-  // The service answers where it is asked; anything else is not the service.
-  redirect: 'error',
-  signal: AbortSignal.timeout(SEND_TIMEOUT_MS),
-});
+const realFetch: PushFetch = (url, init) => askService(url, init, SEND_TIMEOUT_MS);
 
 /** The words for this news in the household's language, or null when there is nothing to say after all. */
 async function wordsFor(news: PhoneNews) {
@@ -63,9 +58,9 @@ function collapseId(news: PhoneNews, id: string): string {
   return /^[\w-]{1,64}$/.test(about) ? about : id;
 }
 
-function sealed(phone: PhoneEntry, text: string, rest: Pick<PushMessage, 'collapseId' | 'urgent'>): PushMessage[] {
+function sealed(phone: PhoneEntry, text: string, rest: Pick<PushMessage, 'collapseId' | 'urgent' | 'ttlSeconds'>): PushMessage[] {
   try {
-    return phone.push ? [{ ...phone.push, sealed: sealForPhone(phone, text), ...rest }] : [];
+    return phone.push ? [{ ...phone.push, sealed: sealForPhone({ id: phone.id, sealKey: sealKeyInUse(phone) }, text), ...rest }] : [];
   } catch (error) {
     // One phone with a damaged key does not keep the others from hearing.
     log.error(`could not lock a notification for the phone ${phone.id}`, error);
@@ -116,10 +111,12 @@ export async function deliverNews(news: PhoneNews, request?: Request, now = new 
 
   const id = randomUUID();
   const message: PhoneMessage = { v: 1, id, kind: news.kind, ...words, sentAt: now.getTime() };
+  const ttlSeconds = newsTtlSeconds(news.kind);
   const rest = {
     collapseId: collapseId(news, id),
     // Somebody is waiting for these two. The others may wait until the phone is awake.
     ...(news.kind === 'reward' || news.kind === 'timer' ? { urgent: true as const } : {}),
+    ...(ttlSeconds === null ? {} : { ttlSeconds }),
   };
   const text = messageText(message);
   let reached = false;

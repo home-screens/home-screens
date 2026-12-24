@@ -174,10 +174,42 @@
       "notLinked": "Home Screens er ikke knyttet til kontoen din. Knytt den til kontoen igjen først."
     },
     "phone": {
-      "kidView": "Denne telefonen er i barnevisning. En voksen kan bytte tilbake med passordet."
+      "kidView": "Denne telefonen er i barnevisning. En voksen kan bytte tilbake med passordet.",
+      "unknown": "Denne telefonen er ikke logget inn lenger. Logg inn igjen i Home Screens-appen.",
+      "badRequest": "Home Screens forsto ikke det. Prøv igjen, og oppdater appen hvis det fortsetter.",
+      "nameMissing": "Gi denne telefonen et navn.",
+      "nameTooLong": "Navnet på en telefon kan ha maks {max} tegn.",
+      "textMissing": "Skriv noe først.",
+      "textTooLong": "Det kan ha maks {max} tegn.",
+      "personUnknown": "Den personen er ikke med i familien lenger.",
+      "photoKind": "Det bildet kunne ikke brukes. Prøv et annet.",
+      "onlyFromOutside": "Dette virker bare på adressen hjemmet ditt har på internett.",
+      "passRefused": "Den innloggingen tok for lang tid eller er allerede brukt. Prøv igjen.",
+      "signInAgain": "Denne telefonen ble logget ut av denne Home Screens. Logg inn på kontoen din igjen.",
+      "albumGone": "Det albumet finnes ikke lenger. Velg et annet.",
+      "itemGone": "Det står ikke på handlelisten lenger.",
+      "listGone": "Den handlelisten finnes ikke lenger.",
+      "hubNotLinked": "Denne Home Screens er ikke knyttet til kontoen din lenger. En voksen kan knytte den til igjen hjemme, i innstillingene til Home Screens.",
+      "noPassword": "Home Screens må ha et passord før en telefon kan logge inn. En voksen kan lage et i innstillingene til Home Screens.",
+      "noShoppingList": "Det finnes ingen handleliste å legge til i ennå. Velg en i måltidsinnstillingene i Home Screens, og prøv igjen.",
+      "timerChanged": "En annen timer går nå.",
+      "tooMany": "{max} telefoner er allerede logget inn, og det er ikke plass til flere. En voksen kan fjerne en i innstillingene til Home Screens.",
+      "usePassword": "Denne telefonen kan ikke logge inn her med kontoen lenger. Logg inn med passordet til Home Screens i stedet.",
+      "accountUnreachable": "Home Screens kan ikke sjekke kontoen din akkurat nå. Prøv igjen om noen minutter.",
+      "shoppingUnreachable": "Får ikke kontakt med handlelisten akkurat nå. Prøv igjen om litt.",
+      "unreadable": "Home Screens kan ikke lese listen over innloggede telefoner akkurat nå. Be en voksen se på Home Screens hjemme.",
+      "tooManyTries": "For mange forsøk. Prøv igjen senere."
     },
     "auth": {
-      "passwordSignInNeeded": "Logg inn med passordet for å gjøre dette."
+      "passwordSignInNeeded": "Logg inn med passordet for å gjøre dette.",
+      "signInNeeded": "Logg inn først."
+    },
+    "app": {
+      "tooOld": "Denne versjonen av Home Screens-appen er for gammel. Oppdater appen, og prøv igjen."
+    },
+    "access": {
+      "addressNotAllowed": "Home Screens slipper bare inn bestemte nettverk, og det du er på, står ikke på listen.",
+      "crossOrigin": "Det kom fra et annet nettsted, så Home Screens gjorde det ikke."
     }
   },
   "today": "I dag",

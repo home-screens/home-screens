@@ -6,8 +6,9 @@ import { readConfig } from '@/lib/config';
 import { hubName } from '@/lib/hub-name';
 import { passWaitMs } from '@/lib/pass-tries';
 import { issuePhoneKeyForPass } from '@/lib/phone-account';
+import { answerPhoneApp } from '@/lib/phone-answer';
 import { waitAnswer } from '@/lib/phone-auth';
-import { cleanPhoneName } from '@/lib/phone-settings';
+import { cutPhoneName } from '@/lib/phone-settings';
 import { RefusalError } from '@/lib/refusal';
 
 export const dynamic = 'force-dynamic';
@@ -20,6 +21,10 @@ export const dynamic = 'force-dynamic';
  * only says which phone it is.
  */
 export async function POST(request: NextRequest): Promise<Response> {
+  return answerPhoneApp(request, () => signIn(request));
+}
+
+async function signIn(request: NextRequest): Promise<Response> {
   try {
     const waitMs = passWaitMs(request);
     if (waitMs > 0) return waitAnswer(waitMs);
@@ -27,8 +32,8 @@ export async function POST(request: NextRequest): Promise<Response> {
     if (body instanceof NextResponse) return body;
     if (typeof body?.pass !== 'string') throw new RefusalError(400, 'phone.badRequest', 'There is no pass here to sign in with.');
     if (body.platform !== 'ios' && body.platform !== 'android') throw new RefusalError(400, 'phone.badRequest', 'That kind of phone is not known here.');
-    // A phone that is on the list already may leave its name out and keep the one it has.
-    const name = body.name === undefined || body.name === null ? null : cleanPhoneName(body.name);
+    // A phone that is on the list already may leave its name out and keep the one it has. A long one is cut, as the account cuts it.
+    const name = body.name === undefined || body.name === null ? null : cutPhoneName(body.name);
 
     // Read first: a config that cannot be read must not use the pass up.
     const calledHere = hubName(await readConfig());

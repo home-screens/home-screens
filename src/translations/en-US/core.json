@@ -174,10 +174,42 @@
       "notLinked": "Home Screens is not linked to your account. Link it again first."
     },
     "phone": {
-      "kidView": "This phone is in kid view. A grown-up can switch it back with the password."
+      "kidView": "This phone is in kid view. A grown-up can switch it back with the password.",
+      "unknown": "This phone is not signed in any more. Sign in again in the Home Screens app.",
+      "badRequest": "Home Screens couldn't make sense of that. Try again, and update the app if it keeps happening.",
+      "nameMissing": "Give this phone a name.",
+      "nameTooLong": "A phone's name can be at most {max} characters.",
+      "textMissing": "Type something first.",
+      "textTooLong": "That can be at most {max} characters.",
+      "personUnknown": "That person is not in the family any more.",
+      "photoKind": "That picture couldn't be used. Try another one.",
+      "onlyFromOutside": "This only works at the address your home has on the internet.",
+      "passRefused": "That sign-in took too long or was already used. Try again.",
+      "signInAgain": "This phone was signed out of this Home Screens. Sign in to your account again.",
+      "albumGone": "That album is not here any more. Choose another one.",
+      "itemGone": "That is not on the shopping list any more.",
+      "listGone": "That shopping list is not here any more.",
+      "hubNotLinked": "This Home Screens is not linked to your account any more. A grown-up can link it again at home, in the Home Screens settings.",
+      "noPassword": "Home Screens needs a password before a phone can sign in. A grown-up can set one in the Home Screens settings.",
+      "noShoppingList": "There is no shopping list to add to yet. Pick one in the meal settings of your Home Screens, then try again.",
+      "timerChanged": "Another timer is running now.",
+      "tooMany": "{max} phones are signed in already, and that is as many as fit. A grown-up can remove one in the Home Screens settings.",
+      "usePassword": "This phone can't sign in through the account here any more. Sign in with the Home Screens password instead.",
+      "accountUnreachable": "Home Screens can't check your account right now. Try again in a few minutes.",
+      "shoppingUnreachable": "The shopping list can't be reached right now. Try again in a moment.",
+      "unreadable": "Home Screens can't read its list of signed-in phones right now. Ask a grown-up to look at Home Screens at home.",
+      "tooManyTries": "Too many tries. Try again later."
     },
     "auth": {
-      "passwordSignInNeeded": "Sign in with the password to do this."
+      "passwordSignInNeeded": "Sign in with the password to do this.",
+      "signInNeeded": "Sign in first."
+    },
+    "app": {
+      "tooOld": "This version of the Home Screens app is too old. Update the app, then try again."
+    },
+    "access": {
+      "addressNotAllowed": "Home Screens only lets certain networks in, and the one you are on is not on its list.",
+      "crossOrigin": "That came from another website, so Home Screens did not do it."
     }
   },
   "today": "Today",

@@ -14,7 +14,9 @@
       "alreadyLinked": "Dieses Home Screens ist bereits mit einem Konto verknüpft.",
       "notLinked": "Dieses Home Screens ist noch mit keinem Konto verknüpft.",
       "notReady": "Auf der Website ist zuerst noch etwas zu erledigen.",
-      "cannotRun": "Der Fernzugriff kann auf diesem Computer nicht laufen."
+      "cannotRun": "Der Fernzugriff kann auf diesem Computer nicht laufen.",
+      "updateNeeded": "Der Fernzugriff braucht ein neueres Home Screens als dieses. Aktualisiere es zuerst.",
+      "doorMoved": "Der Fernzugriff funktioniert nur, wenn Home Screens auf Port 3001 auf Besucher wartet, und dieses wurde auf einen anderen eingestellt. Entferne die Einstellung HS_REMOTE_PORT dort, wo Home Screens gestartet wird, starte es neu und versuch es dann noch einmal."
     }
   },
   "languageAndRegion": {
@@ -3016,6 +3018,10 @@
           "closedByService": "Eure Adresse wurde über dein Konto auf der Website geschlossen.",
           "badRouting": "Home Screens hat eure Adresse geschlossen, um euer Zuhause zu schützen.",
           "sorted": "Home Screens hat eure Adresse vor einer Weile geschlossen. Was im Weg war, ist inzwischen in Ordnung gebracht."
+        },
+        "keyRefused": {
+          "title": "Der Fernzugriffsdienst kennt dieses Home Screens gerade nicht",
+          "body": "Eure Adresse ist vorerst geschlossen, und Home Screens fragt von selbst weiter nach. Wenn der Dienst nur kurz den Überblick verloren hat, kommt alles zurück, ohne dass du etwas tun musst. Wenn er dieses Home Screens nach einem Tag immer noch nicht kennt, wird die Verknüpfung hier entfernt, und du kannst es neu verknüpfen."
         }
       },
       "notices": {
@@ -3124,6 +3130,19 @@
         "stopped-badRouting": {
           "title": "Der Fernzugriff wurde geschlossen, um euer Zuhause zu schützen",
           "body": "Der Fernzugriffsdienst wollte Besucher woandershin schicken als zu der Tür, die dieses Home Screens für Besucher von außen hat. Deshalb hat Home Screens eure Adresse sofort geschlossen. Zu Hause hat sich nichts geändert. Sag uns bitte Bescheid, bevor du den Fernzugriff wieder einschaltest."
+        },
+        "failed-busy": {
+          "title": "Eure Adresse wird noch vorbereitet",
+          "body": "Der Fernzugriffsdienst ist noch mit dem beschäftigt, was eben gestartet wurde. Warte eine Minute und versuch es dann noch einmal."
+        },
+        "failed-doorMoved": {
+          "title": "Home Screens wartet an der falschen Stelle auf Besucher",
+          "body": "Der Fernzugriff schickt Besucher zu Port 3001 auf diesem Computer, und dieses Home Screens wurde so eingestellt, dass es woanders auf sie wartet. Entferne die Einstellung HS_REMOTE_PORT dort, wo Home Screens gestartet wird, starte es neu und versuch es dann noch einmal."
+        },
+        "updateNeeded": {
+          "title": "Aktualisiere Home Screens, um den Fernzugriff zu nutzen",
+          "body": "Der Fernzugriff braucht ein neueres Home Screens als dieses. Das Aktualisieren dauert ein paar Minuten.",
+          "bodyElsewhere": "Der Fernzugriff braucht ein neueres Home Screens als dieses. Hol dir das neueste Home Screens auf dem Computer, auf dem es läuft, so wie es installiert wurde."
         }
       },
       "intro": {

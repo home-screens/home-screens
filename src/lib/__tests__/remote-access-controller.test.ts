@@ -178,14 +178,14 @@ describe('linking a hub', () => {
     state.polls = [{ ok: true, status: 'pending', interval: 5 }, { ok: true, status: 'linked', hubKey: HUB_KEY }];
     await controller.startLinking();
     await pass(10);
-    expect(await readRemoteAccess()).toEqual({ linking: null, linked: { hubKey: HUB_KEY, label: 'Kitchen', linkedAt: 10_000 }, ended: null, access: null });
+    expect(await readRemoteAccess()).toEqual({ linking: null, linked: { hubKey: HUB_KEY, label: 'Kitchen', linkedAt: 10_000, refusedSince: null }, ended: null, access: null });
     expect(state.notes).toEqual(['linked']);
     expect(waiting()).toBe(0);
     await pass(60);
     expect(state.asked).toEqual([5, 10]);
 
     const facts = await controller.facts();
-    expect(facts.linked).toEqual({ label: 'Kitchen', reachable: true, step: 'ready', address: 'https://smith.example', website: 'https://account.example', nextUrl: null, helperStopsOn: null, access: NEVER_ON });
+    expect(facts.linked).toEqual({ label: 'Kitchen', reachable: true, keyRefused: false, step: 'ready', address: 'https://smith.example', website: 'https://account.example', nextUrl: null, helperStopsOn: null, access: NEVER_ON });
     expect(JSON.stringify(facts)).not.toContain(HUB_KEY);
   });
 
@@ -349,7 +349,7 @@ describe('a linked hub', () => {
     for (const [next, step] of steps) {
       state.standing = { ok: true, subscribed: next !== 'subscribe', address: null, next, setUp: false, website: null, nextUrl: null, helper: null };
       await pass(11);
-      expect((await controller.facts()).linked).toEqual({ label: 'Kitchen', reachable: true, step, address: null, website: 'https://fallback.example', nextUrl: null, helperStopsOn: null, access: NEVER_ON });
+      expect((await controller.facts()).linked).toEqual({ label: 'Kitchen', reachable: true, keyRefused: false, step, address: null, website: 'https://fallback.example', nextUrl: null, helperStopsOn: null, access: NEVER_ON });
     }
   });
 
@@ -390,12 +390,76 @@ describe('a linked hub', () => {
     expect((await readRemoteAccess()).linked?.hubKey).toBe(HUB_KEY);
   });
 
-  it('forgets a key the service no longer knows, and says why', async () => {
+  it('reads a step it has never heard of as needing an update, and will not turn on for it', async () => {
     const { controller, state } = await linkedRig();
+    state.standing = { ok: true, subscribed: true, address: 'https://smith.example', next: 'other', setUp: false, website: null, nextUrl: null, helper: null };
+    expect((await controller.facts()).linked).toMatchObject({ reachable: true, step: 'updateNeeded' });
+    expect(await controller.turnOn()).toEqual({ ok: false, refusal: 'updateNeeded' });
+  });
+
+  it('keeps a key the service says it does not know for a day, saying so, and asks again by itself', async () => {
+    const { controller, state, pass } = await linkedRig();
     state.standing = NOT_KNOWN;
+    expect((await controller.facts()).linked).toMatchObject({ label: 'Kitchen', keyRefused: true });
+    expect((await readRemoteAccess()).linked).toMatchObject({ hubKey: HUB_KEY, refusedSince: 5000 });
+    expect(state.notes).toEqual(['linked']);
+    expect(await controller.turnOn()).toEqual({ ok: false, refusal: 'notLinked' });
+    // With no page open, about every quarter of an hour.
+    const before = state.standingAsks;
+    await pass(60 * 60);
+    expect(state.standingAsks - before).toBe(4);
+    expect((await readRemoteAccess()).linked?.hubKey).toBe(HUB_KEY);
+  });
+
+  it('forgets that key once the service has not known it for a day, and says why', async () => {
+    const { controller, state, pass } = await linkedRig();
+    state.standing = NOT_KNOWN;
+    await controller.facts();
+    await pass(23 * 60 * 60);
+    expect((await readRemoteAccess()).linked?.hubKey).toBe(HUB_KEY);
+    await pass(60 * 60 + 60);
     expect(await controller.facts()).toEqual({ serviceConfigured: true, helper: 'fetched', ended: 'unlinkedElsewhere', linking: null, linked: null });
     expect(state.notes).toEqual(['linked', 'unlinkedElsewhere']);
     expect(await fs.readFile(FILE(), 'utf8')).not.toContain(HUB_KEY);
+    // Nothing goes on asking about a link that is gone.
+    const asks = state.standingAsks;
+    await pass(60 * 60);
+    expect(state.standingAsks).toBe(asks);
+  });
+
+  it('keeps the link when the service knows the key again within the day', async () => {
+    const { controller, state, pass } = await linkedRig();
+    const known = state.standing;
+    state.standing = NOT_KNOWN;
+    await controller.facts();
+    await pass(2 * 60 * 60);
+    state.standing = known;
+    await pass(16 * 60);
+    expect((await readRemoteAccess()).linked).toMatchObject({ hubKey: HUB_KEY, refusedSince: null });
+    expect((await controller.facts()).linked).toMatchObject({ keyRefused: false, step: 'ready' });
+    // And a later refusal counts its day from then, not from the first time.
+    state.standing = NOT_KNOWN;
+    await pass(23 * 60 * 60);
+    expect((await readRemoteAccess()).linked?.hubKey).toBe(HUB_KEY);
+  });
+
+  it('goes on counting the day after a restart, and starts nothing meanwhile', async () => {
+    const first = await linkedRig();
+    first.state.standing = NOT_KNOWN;
+    await first.controller.facts();
+    const second = rig({ now: () => 5000 + 25 * 60 * 60_000 });
+    second.state.standing = NOT_KNOWN;
+    await second.controller.resume();
+    expect(second.state.standingAsks).toBe(0);
+    expect((await second.controller.facts()).linked).toBeNull();
+    expect((await readRemoteAccess()).ended).toBe('unlinkedElsewhere');
+  });
+
+  it('does not take a refusal that is not about the key for the service not knowing it', async () => {
+    const { controller, state } = await linkedRig();
+    state.standing = { ok: false, reason: 'refused', status: 401, code: 'request.unauthorised' };
+    expect((await controller.facts()).linked).toMatchObject({ reachable: false, keyRefused: false });
+    expect((await readRemoteAccess()).linked).toMatchObject({ hubKey: HUB_KEY, refusedSince: null });
   });
 
   it('stop and remove unlinks at the service, then forgets the key', async () => {
@@ -622,8 +686,35 @@ describe('opening a linked hub\'s address', () => {
     const { controller, state, world, pass } = await linkedRig();
     await controller.turnOn();
     await until(async () => await stateOf(controller) === 'on');
+    const known = state.standing;
     state.standing = NOT_KNOWN;
     await pass(11);
+    // The address closes at once. The link is kept for a day, in case the service only lost track of this hub.
+    expect((await controller.facts()).linked).toMatchObject({ keyRefused: true });
+    expect(world.process.running).toBe(false);
+    expect(world.doorOpen).toBe(false);
+    expect(world.disk.secret).toBeNull();
+    // Reading the page again and again starts nothing while the key is refused.
+    world.did.length = 0;
+    await controller.facts();
+    await controller.resume();
+    expect(world.did).not.toContain('helper.start');
+    // The service knows the hub again: the address that was open opens again by itself.
+    state.standing = known;
+    await pass(16 * 60);
+    await until(async () => await stateOf(controller) === 'on' && world.process.running);
+    expect((await controller.facts()).linked).toMatchObject({ keyRefused: false });
+  });
+
+  it('forgets the link, with everything stopped, once the service has not known the hub for a day', async () => {
+    const { controller, state, world, pass } = await linkedRig();
+    await controller.turnOn();
+    await until(async () => await stateOf(controller) === 'on');
+    state.standing = NOT_KNOWN;
+    await pass(11);
+    await until(async () => (await controller.facts()).linked?.keyRefused === true);
+    await pass(25 * 60 * 60);
+    await until(async () => (await controller.facts()).linked === null);
     expect(await controller.facts()).toMatchObject({ ended: 'unlinkedElsewhere', linked: null });
     expect(world.process.running).toBe(false);
     expect(world.doorOpen).toBe(false);

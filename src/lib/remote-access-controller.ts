@@ -14,7 +14,7 @@
  */
 
 import {
-  cancelPendingLink, endPendingLink, forgetHubLink, readRemoteAccess, saveHubLink, savePendingLink,
+  cancelPendingLink, endPendingLink, forgetHubLink, keyRefusalNow, noteKeyStanding, readRemoteAccess, saveHubLink, savePendingLink,
 } from './remote-access-data';
 import { createRemoteLine, type RemoteLineDeps } from './remote-access-line';
 import { linkedStepFrom, type LinkedStep, type RemoteAccessStatus } from './remote-access-view';
@@ -51,6 +51,10 @@ export type RemoteAccessRefusal =
   | 'notLinked'
   /** Turning on was asked for before the website's part is done: no subscription, or no address chosen. */
   | 'notReady'
+  /** The service is ahead of this release: this Home Screens needs an update first. */
+  | 'updateNeeded'
+  /** The door for outside was moved off the port the service sends visitors to. */
+  | 'doorMoved'
   /** This computer has no remote access helper. */
   | 'cannotRun'
   /** The password or "Only allow these networks" is in the way. */
@@ -85,11 +89,15 @@ const SLOWEST_POLL_SECONDS = 60;
 const COLLECT_GRACE_MS = 10 * 60_000;
 /** How long an answer about where a linked hub stands is good for. */
 const STANDING_FRESH_MS = 10_000;
+/** How often a hub whose key the service did not know asks again, until the service knows it or a day is up. */
+const KEY_REFUSED_ASK_MS = 15 * 60_000;
 
 interface Standing {
   hubKey: string;
   at: number;
   reachable: boolean;
+  /** The service says it does not know this hub's key, and the hub is still keeping it. */
+  keyRefused: boolean;
   step: LinkedStep | null;
   address: string | null;
   website: string | null;
@@ -105,6 +113,8 @@ export function createRemoteAccessController(deps: RemoteAccessDeps): RemoteAcce
   let watching: { deviceCode: string; stop: () => void } | null = null;
   let standing: Standing | null = null;
   let standingAsk: Promise<Standing | null> | null = null;
+  /** The key the service last said it does not know, and the wait until it is asked again. */
+  let refused: { hubKey: string; stop: () => void } | null = null;
   /** One change at a time: two presses of a button must not ask for two codes. */
   let turn: Promise<unknown> = Promise.resolve();
 
@@ -114,11 +124,55 @@ export function createRemoteAccessController(deps: RemoteAccessDeps): RemoteAcce
     return next;
   }
 
-  const line = createRemoteLine({ ...deps.line, service: deps.service, now: deps.now, later: deps.later }, {
-    async unlinkedElsewhere(hubKey) {
-      await line.shutDown();
+  function askAgainLater(hubKey: string): void {
+    refused?.stop();
+    const mine = {
+      hubKey,
+      stop: deps.later(KEY_REFUSED_ASK_MS, async () => {
+        if (refused !== mine) return;
+        if (standing?.hubKey === hubKey) standing = { ...standing, at: 0 };
+        await standingFor(hubKey).catch(() => {});
+      }),
+    };
+    refused = mine;
+  }
+
+  function stopAskingAgain(): void {
+    refused?.stop();
+    refused = null;
+  }
+
+  /**
+   * The service says it does not know this hub's key. The address closes at
+   * once. The key is kept, and asked about again, for a day: a service that
+   * lost track of this hub for a while (its records put back from an older
+   * copy) knows it again afterwards, and a key thrown away could only be
+   * replaced by linking anew. A hub that really was unlinked on the website,
+   * or replaced by another Home Screens, is forgotten once the day is up.
+   */
+  async function keyRefused(hubKey: string): Promise<'kept' | 'forgotten'> {
+    await line.shutDown();
+    const now = deps.now();
+    let since: number | null;
+    try {
+      since = await noteKeyStanding(hubKey, now);
+    } catch {
+      // The file could not be written this once. Kept, and asked again.
+      since = now;
+    }
+    if (keyRefusalNow(since, now) === 'forget') {
+      stopAskingAgain();
       if (await forgetHubLink(hubKey, 'unlinkedElsewhere')) deps.note?.('unlinkedElsewhere');
       standing = null;
+      return 'forgotten';
+    }
+    askAgainLater(hubKey);
+    return 'kept';
+  }
+
+  const line = createRemoteLine({ ...deps.line, service: deps.service, now: deps.now, later: deps.later }, {
+    async keyRefused(hubKey) {
+      if (await keyRefused(hubKey) === 'kept' && standing?.hubKey === hubKey) standing = { ...standing, keyRefused: true };
     },
     askService(hubKey) {
       if (standing?.hubKey === hubKey) standing = { ...standing, at: 0 };
@@ -192,7 +246,13 @@ export function createRemoteAccessController(deps: RemoteAccessDeps): RemoteAcce
     if (deps.service && file.linking && !file.linked && watching?.deviceCode !== file.linking.deviceCode) {
       watch(file.linking.deviceCode, DEFAULT_POLL_SECONDS);
     }
-    if (file.linked) await line.resume(file.linked.hubKey, file.access);
+    if (!file.linked) return;
+    if (file.linked.refusedSince !== null) {
+      // Nothing is started for a key the service did not know. It is asked about again by the clock, after a restart too.
+      if (refused?.hubKey !== file.linked.hubKey) askAgainLater(file.linked.hubKey);
+      return;
+    }
+    await line.resume(file.linked.hubKey, file.access);
   }
 
   /** Where the service says this linked hub stands, asked at most once every few seconds. */
@@ -202,26 +262,36 @@ export function createRemoteAccessController(deps: RemoteAccessDeps): RemoteAcce
       const last = standing?.hubKey === hubKey ? standing : null;
       const answer = deps.service ? await deps.service.hubStanding(hubKey) : null;
       if (answer?.ok) {
+        const knownAgain = refused?.hubKey === hubKey || last?.keyRefused === true;
+        if (knownAgain) {
+          stopAskingAgain();
+          await noteKeyStanding(hubKey, null);
+        }
         standing = {
-          hubKey, at: deps.now(), reachable: true,
+          hubKey, at: deps.now(), reachable: true, keyRefused: false,
           step: linkedStepFrom(answer.next), address: answer.address, website: answer.website, nextUrl: answer.nextUrl,
           // A helper that came with the install is the one this release pins: the image is built from the same table.
           helperStopsOn: answer.helper && helperIsOlderThan(answer.helper.oldest) ? answer.helper.until : null,
         };
         const step = linkedStepFrom(answer.next);
         await line.heard(hubKey, { subscribed: answer.subscribed, setUp: answer.setUp, ready: step === 'ready', address: answer.address });
-      } else if (answer && answer.reason === 'refused' && answer.status === 401) {
-        // The service no longer knows this key: the hub was unlinked on the
-        // website, or another Home Screens took its place. The key is dead,
-        // and so is the line it opened.
-        await line.shutDown();
-        if (await forgetHubLink(hubKey, 'unlinkedElsewhere')) deps.note?.('unlinkedElsewhere');
-        standing = null;
-        return null;
+        // An address that was open when the service lost track of this hub opens again by itself.
+        if (knownAgain) await line.resume(hubKey, (await readRemoteAccess()).access);
+      } else if (answer && answer.reason === 'refused' && answer.code === 'hub.notRecognised') {
+        // The service does not know this key: the hub was unlinked on the
+        // website, another Home Screens took its place, or the service has
+        // lost track of it for now. The line it opened closes either way.
+        if (await keyRefused(hubKey) === 'forgotten') return null;
+        standing = {
+          hubKey, at: deps.now(), reachable: true, keyRefused: true,
+          step: last?.step ?? null, address: last?.address ?? null, website: last?.website ?? null, nextUrl: last?.nextUrl ?? null,
+          helperStopsOn: last?.helperStopsOn ?? null,
+        };
       } else {
         // Not reached. What it said last still shows, marked as not fresh.
+        if (refused?.hubKey === hubKey) askAgainLater(hubKey);
         standing = {
-          hubKey, at: deps.now(), reachable: false,
+          hubKey, at: deps.now(), reachable: false, keyRefused: last?.keyRefused ?? refused?.hubKey === hubKey,
           step: last?.step ?? null, address: last?.address ?? null, website: last?.website ?? null, nextUrl: last?.nextUrl ?? null,
           helperStopsOn: last?.helperStopsOn ?? null,
         };
@@ -249,6 +319,7 @@ export function createRemoteAccessController(deps: RemoteAccessDeps): RemoteAcce
         linked: {
           label: file.linked.label,
           reachable: now.reachable,
+          keyRefused: now.keyRefused,
           step: now.step,
           address: now.address ?? access?.address ?? null,
           website: now.website ?? deps.siteFallback,
@@ -331,6 +402,7 @@ export function createRemoteAccessController(deps: RemoteAccessDeps): RemoteAcce
       const gone = answer.ok || (answer.reason === 'refused' && answer.status === 401);
       if (!gone) return { ok: false, refusal: 'serviceUnreachable' };
       await forgetHubLink(file.linked.hubKey, null);
+      stopAskingAgain();
       standing = null;
       return { ok: true };
     });
@@ -341,7 +413,9 @@ export function createRemoteAccessController(deps: RemoteAccessDeps): RemoteAcce
       const file = await readRemoteAccess();
       if (!file.linked) return { ok: false, refusal: 'notLinked' };
       const now = await standingFor(file.linked.hubKey);
-      if (!now) return { ok: false, refusal: 'notLinked' };
+      if (!now || now.keyRefused) return { ok: false, refusal: 'notLinked' };
+      // A service that names a step this release has never heard of is ahead of it.
+      if (now.step === 'updateNeeded' && !file.access?.proved) return { ok: false, refusal: 'updateNeeded' };
       // A hub whose address has worked before needs nothing from the website
       // to open it again, so the service being out of reach does not stop it.
       if (!file.access?.proved) {

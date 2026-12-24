@@ -92,6 +92,19 @@ describe('what a phone\'s key opens from outside', () => {
     }
   });
 
+  // The app sends no key to a hub that has not proved itself first, and it asks before anybody is signed in
+  // to the hub's pages. A release whose door does not let that question through is one no phone can use from
+  // outside, and nothing else would notice: the route's own tests call the route, not the door.
+  it('lets the phone app ask a hub to prove itself, with no sign-in and a small body, and nothing else on that path', () => {
+    expect(REMOTE_OPEN_ROUTES.filter((route) => route.path === '/api/phone/hello').flatMap((route) => route.methods).sort()).toEqual(['GET', 'HEAD', 'POST']);
+    expect(decideAtDoor(stranger({ method: 'POST', rawUrl: '/api/phone/hello', accept: '*/*' }))).toEqual({ action: 'pass', maxBodyBytes: 8 * 1024 });
+    expect(decideAtDoor(stranger({ method: 'GET', rawUrl: '/api/phone/hello', accept: '*/*' }))).toEqual({ action: 'pass', maxBodyBytes: 8 * 1024 });
+    for (const method of ['PUT', 'DELETE', 'PATCH']) {
+      expect(decideAtDoor(stranger({ method, rawUrl: '/api/phone/hello', accept: '*/*' })), method).toEqual({ action: 'refuse', status: 401 });
+    }
+    expect(decideAtDoor(stranger({ method: 'POST', rawUrl: '/api/phone/hello/more', accept: '*/*' }))).toEqual({ action: 'refuse', status: 401 });
+  });
+
   it('turns a bad key away in words of its own, there and nowhere else', () => {
     expect(phone('GET', '/api/phone/me', { waitMs: 0 })).toEqual({ action: 'phone-unknown' });
     expect(phone('GET', '/api/phone/me', { waitMs: 5000 })).toEqual({ action: 'phone-wait', waitMs: 5000 });

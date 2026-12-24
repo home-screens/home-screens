@@ -14,7 +14,9 @@
       "alreadyLinked": "This Home Screens is already linked.",
       "notLinked": "This Home Screens isn't linked to an account yet.",
       "notReady": "There is still something to finish on the website first.",
-      "cannotRun": "Remote access can't run on this computer."
+      "cannotRun": "Remote access can't run on this computer.",
+      "updateNeeded": "Remote access needs a newer Home Screens than this one. Update it first.",
+      "doorMoved": "Remote access only works when Home Screens waits for visitors on port 3001, and this one was told to use another. Take the HS_REMOTE_PORT setting away where Home Screens is started, restart it, then try again."
     }
   },
   "languageAndRegion": {
@@ -3016,6 +3018,10 @@
           "closedByService": "Your address was closed from your account on the website.",
           "badRouting": "Home Screens closed your address to keep your home safe.",
           "sorted": "Home Screens closed your address a while ago. What was in the way has been put right."
+        },
+        "keyRefused": {
+          "title": "The remote access service doesn't know this Home Screens right now",
+          "body": "Your address is closed for now, and Home Screens keeps asking by itself. If the service only lost track for a moment, everything comes back without you doing anything. If it still doesn't know this Home Screens after a day, the link is taken off here and you can link again."
         }
       },
       "notices": {
@@ -3124,6 +3130,19 @@
         "stopped-badRouting": {
           "title": "Remote access was closed to keep your home safe",
           "body": "The remote access service tried to send visitors somewhere other than this Home Screens' front door for outside, so Home Screens closed your address straight away. Nothing at home has changed. Please let us know before you turn remote access back on."
+        },
+        "failed-busy": {
+          "title": "Your address is still being made ready",
+          "body": "The remote access service is still finishing what was started a moment ago. Wait a minute, then try again."
+        },
+        "failed-doorMoved": {
+          "title": "Home Screens is waiting for visitors in the wrong place",
+          "body": "Remote access sends visitors to port 3001 on this computer, and this Home Screens was told to wait for them somewhere else. Take the HS_REMOTE_PORT setting away where Home Screens is started, restart it, then try again."
+        },
+        "updateNeeded": {
+          "title": "Update Home Screens to use remote access",
+          "body": "Remote access needs a newer Home Screens than this one. Updating takes a few minutes.",
+          "bodyElsewhere": "Remote access needs a newer Home Screens than this one. Get the newest Home Screens on the computer that runs it, the same way it was installed."
         }
       },
       "intro": {

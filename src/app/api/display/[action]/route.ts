@@ -16,6 +16,7 @@ import {
   type DisplayCommandType,
   type DisplayStatus,
 } from '@/lib/display-commands';
+import { CROSS_ORIGIN } from '@/lib/access-refusals';
 import { enqueueForTarget, resolveTarget } from '@/lib/display-target';
 import { DEFAULT_SHOW_PHOTO_SECONDS, showLibraryPhoto } from '@/lib/show-photo';
 import { getAdoptedDisplayIds } from '@/lib/adopted-display-cache';
@@ -735,7 +736,7 @@ async function handleAlert(
     // says when another site's page made the request (an image tag is
     // enough to make one); a camera, a script or a bookmark never says so.
     if (request.headers.get('sec-fetch-site') === 'cross-site') {
-      return NextResponse.json({ error: 'Access denied', reason: 'cross_origin' }, { status: 403 });
+      return NextResponse.json(CROSS_ORIGIN, { status: 403 });
     }
   } else {
     const read = await readBody(request, ALERT_BODY_BYTES);

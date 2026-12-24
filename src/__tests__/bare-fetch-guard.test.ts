@@ -49,6 +49,7 @@ export function bareFetchHits(file: string, source: string): GuardHit[] {
 
 const ALLOWED: GuardAllowance[] = [
   { file: 'src/lib/display-fetch.ts', reason: 'displayFetch itself: the one place the wall calls fetch, with its deadline' },
+  { file: 'src/lib/remote-service-fetch.ts', reason: 'askService itself, which only the hub\'s own server code calls: the one place a request to the remote access service is made, with the deadline each caller gives it' },
   { file: 'src/lib/hub-request.ts', reason: 'publicFetch itself, which editorFetch is built on: the one place the editor and phone call fetch, with its deadline' },
   { file: 'src/components/modules/rain-map-preload.ts', match: 'fetchImpl =', reason: 'the stand-in a test replaces; every caller passes its own signal and the store aborts a tile it no longer wants' },
   { file: 'src/lib/plugin-loader.ts', match: '${base}/', reason: 'a plugin author loading from their own dev server, not the hub; a failure is shown to them at once' },

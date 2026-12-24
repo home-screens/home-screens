@@ -8,6 +8,8 @@ import * as login from '@/app/api/auth/login/route';
 import * as hello from '../hello/route';
 import * as keys from '../keys/route';
 import { clearAuthCache, clearPassword, setPassword } from '@/lib/auth';
+import { currentSignInMark } from '@/lib/auth';
+import { createPhone, phoneWithKey } from '@/lib/phone-keys';
 import { __resetPhoneKeysForTests } from '@/lib/phone-keys-file';
 import { proofForPhone } from '@/lib/phone-proof';
 import { REMOTE_HEADER } from '@/lib/remote-request';
@@ -49,6 +51,23 @@ describe('POST /api/phone/hello', () => {
     // Passed on from somebody else's address, the answer is another one.
     const { proof } = await (await askAt('other.homescreens.link', { phone: phone.id, nonce: NONCE })).json() as { proof: string };
     expect(proof).not.toBe(proofForPhone(phone, NONCE, HOST));
+  });
+
+  it('also proves itself with the keys the phone had before, while the phone may not have got its new ones', async () => {
+    const mark = (await currentSignInMark())!;
+    const first = await createPhone({ name: 'iPhone', platform: 'ios', mark, signIn: 'account-sign-in-0001' });
+    const again = await createPhone({ name: 'iPhone', platform: 'ios', mark, signIn: 'account-sign-in-0001' });
+    const id = first.phone.id;
+    expect(await (await askAt(HOST, { phone: id, nonce: NONCE })).json()).toEqual({
+      app: 1,
+      proof: proofForPhone({ id, sealKey: again.sealKey }, NONCE, HOST),
+      previousProof: proofForPhone({ id, sealKey: first.sealKey }, NONCE, HOST),
+    });
+    // Asking proves nothing and uses nothing up: the old keys are still good afterwards.
+    expect(phoneWithKey(`Bearer ${first.key}`, mark)).not.toBeNull();
+    // Once the new key has been used there is one proof again.
+    expect(phoneWithKey(`Bearer ${again.key}`, mark)).not.toBeNull();
+    expect(await (await askAt(HOST, { phone: id, nonce: NONCE })).json()).toEqual({ app: 1, proof: proofForPhone({ id, sealKey: again.sealKey }, NONCE, HOST) });
   });
 
   it('names the address the request came to, not one it carries along', async () => {

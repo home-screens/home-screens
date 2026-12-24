@@ -18,7 +18,7 @@ import { clearAuthCache, currentSignInMark, phoneSessionCookie, setPassword } fr
 import { CLIENT_IP_HEADER } from '../client-ip';
 import { __resetConfigReadCacheForTests } from '../config-cache';
 import { deliverNews } from '../phone-delivery';
-import { changePhone, createPhone } from '../phone-keys';
+import { changePhone, createPhone, phoneWithKey } from '../phone-keys';
 import { __resetPhoneKeysForTests, phoneKeysFile, type PhoneEntry } from '../phone-keys-file';
 import type { PhoneNews } from '../phone-news';
 import { saveHubLink } from '../remote-access-data';
@@ -32,16 +32,16 @@ const ZONE = 'America/Chicago';
 const at = '2026-01-01T00:00:00.000Z';
 const today = () => isoDateInTZ(new Date(), ZONE);
 
-interface Sent { token: string; environment: string; sealed: string; collapseId: string; urgent?: boolean }
+interface Sent { token: string; environment: string; sealed: string; collapseId: string; urgent?: boolean; ttlSeconds?: number }
 /** Every call the service got, and how it answers the next ones: a status and body, or "drop" the connection. */
-const calls: { path: string; key: string | undefined; messages: Sent[] }[] = [];
+const calls: { path: string; key: string | undefined; agent: string | undefined; messages: Sent[] }[] = [];
 let answers: ('drop' | { status: number; body: unknown })[] = [];
 const server = http.createServer((req, res) => {
   let raw = '';
   req.on('data', (chunk) => { raw += chunk; });
   req.on('end', () => {
     const { messages } = JSON.parse(raw) as { messages: Sent[] };
-    calls.push({ path: `${req.method} ${req.url}`, key: req.headers.authorization, messages });
+    calls.push({ path: `${req.method} ${req.url}`, key: req.headers.authorization, agent: req.headers['user-agent'], messages });
     const answer = answers.shift() ?? { status: 200, body: { results: messages.map(() => ({ status: 'sent' })) } };
     if (answer === 'drop') { req.socket.destroy(); return; }
     res.writeHead(answer.status, { 'Content-Type': 'application/json' });
@@ -160,6 +160,7 @@ describe('everybody done', () => {
     await vi.waitFor(() => expect(calls).toHaveLength(1));
     expect(heard()).toEqual([expect.objectContaining({ kind: 'allDone', title: 'All chores are done', body: 'Finished today: Noah and Mia.', tab: 'chores' })]);
     expect(calls[0].messages[0]).not.toHaveProperty('urgent');
+    expect(calls[0].messages[0]).not.toHaveProperty('ttlSeconds');
     await tick('dishes', 'mia', 'uncomplete');
     await tick('dishes', 'mia');
     expect(calls).toHaveLength(1);
@@ -253,6 +254,38 @@ describe('quiet time', () => {
 });
 
 describe('the service', () => {
+  it('is told which Home Screens and which helper is asking, on every call', async () => {
+    await addPhone('Dana');
+    await deliverNews(timerNews());
+    expect(calls[0].agent).toMatch(/^HomeScreensHub\/\d+\.\d+\.\d+\S*(?: cloudflared\/\d{4}\.\d+\.\d+)?$/);
+  });
+
+  it('is told a timer running out is worth five minutes of trying, and nothing of the kind for the rest', async () => {
+    await addPhone('Dana');
+    await deliverNews(timerNews());
+    expect(calls[0].messages[0]).toMatchObject({ urgent: true, ttlSeconds: 300 });
+    await deliverNews({ kind: 'note', note: { id: 'n', text: 'Hi', pinned: false, important: false, life: '1d', createdAt: at, updatedAt: at, expiresAt: null } });
+    expect(calls).toHaveLength(2);
+    expect(calls[1].messages[0]).not.toHaveProperty('ttlSeconds');
+  });
+
+  it('locks a message with the keys the phone had before, until the phone has used its new ones', async () => {
+    const mark = (await currentSignInMark())!;
+    const signIn = 'account-sign-in-0001';
+    const first = await createPhone({ name: 'Dana', platform: 'ios', mark, signIn });
+    await changePhone(first.phone.id, mark, { choices: { rewards: true, allDone: true, notes: true, timers: true }, push: { token: 'ab'.repeat(32), environment: 'production' } });
+    const firstSealKey = first.sealKey;
+    const again = await createPhone({ name: 'Dana', platform: 'ios', mark, signIn });
+    expect(again.sealKey).not.toBe(firstSealKey);
+    // The answer with the new keys may never have arrived, and the old key still works: so do its notifications.
+    await deliverNews(timerNews());
+    expect(JSON.parse(openSealed(firstSealKey, first.phone.id, calls[0].messages[0].sealed))).toMatchObject({ kind: 'timer' });
+    // It uses the new key, so it has it.
+    expect(phoneWithKey(`Bearer ${again.key}`, mark)).not.toBeNull();
+    await deliverNews(timerNews());
+    expect(JSON.parse(openSealed(again.sealKey, first.phone.id, calls[1].messages[0].sealed))).toMatchObject({ kind: 'timer' });
+    expect(() => openSealed(firstSealKey, first.phone.id, calls[1].messages[0].sealed)).toThrow();
+  });
   it('gets at most twenty at a time', async () => {
     for (let i = 0; i < 23; i++) await addPhone(`Phone ${i}`);
     await deliverNews(timerNews());

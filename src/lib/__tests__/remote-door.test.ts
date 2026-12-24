@@ -4,7 +4,7 @@ import net from 'node:net';
 import type { AddressInfo } from 'node:net';
 import {
   createRemoteDoor, cameFromTunnel, tunnelCheckFrom, RemoteDoorPortClash, startRemoteDoor, type RemoteDoorOptions,
-  closeRemoteDoorForAccess, expectReachCheck, openRemoteDoorForAccess, reachCheckArrived, remoteDoorFacts, REACH_CHECK_HEADER,
+  closeRemoteDoorForAccess, doorIsWhereServiceSends, expectReachCheck, openRemoteDoorForAccess, reachCheckArrived, remoteDoorFacts, REACH_CHECK_HEADER,
 } from '../remote-door';
 import { DOOR_SECRET_HEADER, REMOTE_HEADER, getDoorSecret, isRemoteRequest, setDoorSecret } from '../remote-request';
 import { CLIENT_IP_HEADER, FORWARDED_HEADER, VIA_TRUSTED_PROXY_HEADER, remoteVisitorIp } from '../client-ip';
@@ -74,6 +74,63 @@ afterAll(async () => {
 afterEach(() => {
   seen.length = 0;
   password = 'ok';
+});
+
+describe('where the door is', () => {
+  it('is port 3001 unless it was moved, which is where the remote access service sends every visitor', () => {
+    expect(doorIsWhereServiceSends({})).toBe(true);
+    expect(doorIsWhereServiceSends({ HS_REMOTE_PORT: '3001' })).toBe(true);
+    expect(doorIsWhereServiceSends({ HS_REMOTE_PORT: '3002' })).toBe(false);
+  });
+
+  it('is not where the service sends visitors once it is moved', () => {
+    expect(doorIsWhereServiceSends({ HS_REMOTE_PORT: '4100' })).toBe(false);
+    // A port that is no port is not a move.
+    expect(doorIsWhereServiceSends({ HS_REMOTE_PORT: 'kitchen' })).toBe(true);
+  });
+});
+
+describe('what the door says itself to the phone app', () => {
+  let german: http.Server;
+  let port = 0;
+  let wait = 0;
+  const askGerman = (path: string) => new Promise<Answer>((resolve, reject) => {
+    const req = http.request({ host: '127.0.0.1', port, path, headers: { authorization: 'Bearer not-a-good-key' }, agent: false }, (res) => {
+      const chunks: Buffer[] = [];
+      res.on('data', (chunk: Buffer) => chunks.push(chunk));
+      res.on('end', () => resolve({ status: res.statusCode ?? 0, headers: res.headers, body: Buffer.concat(chunks).toString('utf8') }));
+    });
+    req.on('error', reject);
+    req.end();
+  });
+  beforeAll(async () => {
+    german = createRemoteDoor({
+      appPort: 1,
+      secret: SECRET,
+      password: async () => 'ok',
+      signedIn: async () => null,
+      phoneKey: async () => ({ ok: false, waitMs: wait }),
+      phoneWords: async (body) => (body.code === 'broken' ? Promise.reject(new Error('no words')) : { ...body, error: `auf Deutsch: ${String(body.code)}` }),
+    });
+    port = await listen(german);
+  });
+  afterAll(async () => {
+    german.closeAllConnections();
+    await new Promise((r) => german.close(r));
+  });
+  afterEach(() => { wait = 0; });
+
+  it('is in the household\'s language on the app\'s own routes, with the code and the rest unchanged', async () => {
+    const unknown = await askGerman('/api/phone/me');
+    expect([unknown.status, JSON.parse(unknown.body)]).toEqual([401, { error: 'auf Deutsch: phone.unknown', code: 'phone.unknown' }]);
+    wait = 90_000;
+    const later = await askGerman('/api/phone/me');
+    expect([later.status, later.headers['retry-after'], JSON.parse(later.body)]).toEqual([429, '90', { error: 'auf Deutsch: rate_limited', code: 'rate_limited', retryAfterSeconds: 90 }]);
+  });
+
+  it('stays as it was anywhere else', async () => {
+    expect(JSON.parse((await askGerman('/api/config')).body)).toEqual({ error: 'Authentication required' });
+  });
 });
 
 describe('the remote door', () => {

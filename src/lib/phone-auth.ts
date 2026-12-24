@@ -8,6 +8,7 @@ import { NextResponse } from 'next/server';
 import { createRateLimiter, errorResponse, withoutDetail } from './api-utils';
 import { phoneFromKey, phoneUnknown } from './auth';
 import { guessKey } from './guess-key';
+import { answerPhoneApp } from './phone-answer';
 import { looksLikePhoneKey, touchPhone } from './phone-keys';
 import type { PhoneEntry } from './phone-keys-file';
 import { kidKeyMay, limitedAnswer } from './phone-session-policy';
@@ -68,13 +69,15 @@ function refuseKidKey(phone: PhoneEntry, request: NextRequest): void {
  * Wraps a route the phone app calls with its key, and hands the handler the
  * phone. Nothing else opens these: not a session, a wall's cookie, the
  * display key, an allowed network, or a hub with no password. A phone in kid
- * view gets only what `KID_KEY_ROUTES` lists.
+ * view gets only what `KID_KEY_ROUTES` lists. An app too old for this hub is
+ * told so first, and a refusal is said in the household's language
+ * (`phone-answer.ts`).
  */
 export function withPhoneAuth<C = unknown>(
   handler: (request: NextRequest, phone: PhoneEntry, context: C) => Promise<Response>,
   errorMsg: string,
 ) {
-  return async (request: NextRequest, context?: C): Promise<Response> => {
+  return (request: NextRequest, context?: C): Promise<Response> => answerPhoneApp(request, async () => {
     try {
       const phone = await requirePhone(request);
       return await handler(request, phone, context as C);
@@ -82,5 +85,5 @@ export function withPhoneAuth<C = unknown>(
       if (error instanceof Response) return error;
       return withoutDetail(errorResponse(error, errorMsg));
     }
-  };
+  });
 }

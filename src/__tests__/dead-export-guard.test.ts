@@ -57,13 +57,12 @@ const ALLOWED: Array<{ reason: string; exports: string[] }> = [
       'src/lib/remote-helper-process.ts#helperArguments',
       'src/lib/remote-helper-process.ts#helperEnvironment',
       'src/lib/remote-helper-process.ts#scrubHelperLine',
-      'src/lib/remote-helper-release.ts#REMOTE_HELPER_VERSION',
       'src/lib/remote-helper-release.ts#pinnedHelpers',
     ],
   },
   {
-    reason: 'what a phone\'s key opens from outside: the whole list is pinned by a test, so adding to it is a decision somebody makes and not a slip',
-    exports: ['src/lib/remote-door-policy.ts#REMOTE_PHONE_ROUTES'],
+    reason: 'what the phone app and the hub agree on, written out as docs/phone-contract.json for the app and the service to copy: a test writes the file from this and fails when the file is stale, and nothing at run time needs it',
+    exports: ['src/lib/phone-contract.ts'],
   },
   {
     reason: 'the remote door: the server is built apart from its start-up so a test can stand a made-up hub behind it, the stamp that marks a request as remote is tested without patching the real server, and the rule for who counts as the tunnel is tested without a second computer to connect from',

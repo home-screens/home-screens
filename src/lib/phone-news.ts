@@ -43,6 +43,18 @@ export function phonesToTell(listening: readonly PhoneEntry[], kind: PhoneNews['
   return listening.filter((phone) => phone.id !== causedBy && (kind === 'timer' || !isQuiet(phone.quiet, minuteOfDay)));
 }
 
+/** A timer that ran out five minutes ago is no news any more. */
+export const TIMER_NEWS_TTL_SECONDS = 5 * 60;
+
+/**
+ * How long a piece of news is worth sending for, or null for as long as it
+ * takes. A phone that was off hears "Time's up!" hours late otherwise, long
+ * after anybody could do something about it. The rest is still true tomorrow.
+ */
+export function newsTtlSeconds(kind: PhoneNews['kind']): number | null {
+  return kind === 'timer' ? TIMER_NEWS_TTL_SECONDS : null;
+}
+
 /** What a timer is called: its routine, or how long it was set for. */
 export function timerName(session: Pick<TimerSession, 'name' | 'quickSec' | 'steps'>, t: TranslateFn): string {
   return session.name ?? formatQuickName(quickTimerLengthSec(session), t, 'timer');
@@ -50,25 +62,33 @@ export function timerName(session: Pick<TimerSession, 'name' | 'quickSec' | 'ste
 
 type Words = Pick<PhoneMessage, 'title' | 'body' | 'tab' | 'requestId'>;
 
+/**
+ * The tab of the family's pages a tap on each kind of news opens. Both apps
+ * drop a tab that is not a short lower-case word (`NEWS_TAB`), and the tap
+ * then opens nothing in particular, so a new name is held to that by a test.
+ */
+export const NEWS_TABS = { reward: 'chores', allDone: 'chores', note: 'notes', timer: 'timers' } as const satisfies Record<PhoneNews['kind'], string>;
+export const NEWS_TAB = /^[a-z]{1,20}$/;
+
 export function rewardWords(t: TranslateFn, { request, balance }: { request: RewardRequest; balance: number }): Words {
   const wanted = t('phoneNews.rewardBody', { count: request.cost, reward: request.rewardName, member: request.memberName, balance });
   return {
     title: t('phoneNews.rewardTitle', { member: request.memberName }),
     body: [plainEmoji(request.emoji), wanted].filter(Boolean).join(' '),
-    tab: 'chores',
+    tab: NEWS_TABS.reward,
     requestId: request.id,
   };
 }
 
 export function allDoneWords(t: TranslateFn, locale: string, names: readonly string[]): Words {
-  return { title: t('phoneNews.allDoneTitle'), body: t('phoneNews.allDoneBody', { names: formatList(names, locale) }), tab: 'chores' };
+  return { title: t('phoneNews.allDoneTitle'), body: t('phoneNews.allDoneBody', { names: formatList(names, locale) }), tab: NEWS_TABS.allDone };
 }
 
 export function noteWords(t: TranslateFn, note: Note, author: string | undefined): Words {
   return {
     title: author ? t('phoneNews.noteFrom', { name: author }) : t('phoneNews.note'),
     body: note.drawing ? t('phoneNews.drawing') : note.text,
-    tab: 'notes',
+    tab: NEWS_TABS.note,
   };
 }
 
@@ -77,6 +97,6 @@ export function timerWords(t: TranslateFn, { session, stepIndex, waiting }: { se
   return {
     title: waiting ? t('phoneNews.timerWaiting') : t('timer.timesUp'),
     body: [timerName(session, t), step].filter(Boolean).join(' · '),
-    tab: 'timers',
+    tab: NEWS_TABS.timer,
   };
 }

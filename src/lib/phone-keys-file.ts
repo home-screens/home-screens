@@ -76,6 +76,28 @@ export interface PhoneEntry {
    * by a route and never logged.
    */
   signIn: string | null;
+  /**
+   * The key this phone held before the account gave it a new one, good until
+   * the new one is first used. The answer that carried the new key may never
+   * have arrived, and the phone then still holds this one. Never answered.
+   */
+  previous: { secretHash: string; sealKey: string } | null;
+  /**
+   * What the app calls this copy of itself, when it said so while signing in
+   * with the password. Asking again from the same copy takes the earlier
+   * entry's place. Never answered by a route and never logged.
+   */
+  installId: string | null;
+}
+
+/**
+ * The key this phone's notifications are locked with. While the phone may
+ * still be holding its earlier keys, that is the earlier one: a phone that got
+ * the new ones uses them within moments, and one that never got them would
+ * otherwise be sent what it cannot open for as long as the old key lasts.
+ */
+export function sealKeyInUse(phone: Pick<PhoneEntry, 'sealKey' | 'previous'>): string {
+  return phone.previous?.sealKey ?? phone.sealKey;
 }
 
 export interface PhoneKeysFile {
@@ -145,6 +167,10 @@ function cleanPhone(value: unknown): PhoneEntry | null {
     view: cleanPhoneView(phone.view),
     viewChanges: Number.isSafeInteger(phone.viewChanges) ? phone.viewChanges! : 0,
     signIn: isText(phone.signIn) ? phone.signIn : null,
+    previous: phone.previous && isText(phone.previous.secretHash) && isText(phone.previous.sealKey)
+      ? { secretHash: phone.previous.secretHash, sealKey: phone.previous.sealKey }
+      : null,
+    installId: isText(phone.installId) ? phone.installId : null,
   };
 }
 

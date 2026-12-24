@@ -3,7 +3,6 @@ import { randomBytes } from 'node:crypto';
 import { promises as fs, readFileSync } from 'node:fs';
 import net from 'node:net';
 import path from 'node:path';
-import { fetchWithTimeout } from './api-utils';
 import { audit } from './audit';
 import { getIpAllowlistConfig, passwordStandingForOutside } from './auth';
 import { readConfig } from './config';
@@ -14,7 +13,7 @@ import { hubName } from './hub-name';
 import { remoteAccessBlock, type RemoteAccessStatus } from './remote-access-view';
 import { tryFamilyAddress } from './remote-address-try';
 import {
-  closeRemoteDoorForAccess, expectReachCheck, openRemoteDoorForAccess, reachCheckArrived, remoteDoorFacts, REACH_CHECK_HEADER,
+  closeRemoteDoorForAccess, expectReachCheck, openRemoteDoorForAccess, doorIsWhereServiceSends, reachCheckArrived, remoteDoorFacts, REACH_CHECK_HEADER,
 } from './remote-door';
 import {
   checkPinnedHelper, ensureRemoteHelperDir, fetchPinnedHelper, hasHelperSecret, helperSecretPath, pinnedHelperPath,
@@ -23,6 +22,7 @@ import {
 import { createHelperSupervisor, HELPER_STOP_MS, type HelperRun, type HelperSupervisor } from './remote-helper-process';
 import { remoteHelperFor } from './remote-helper-release';
 import { createRemoteService } from './remote-service';
+import { askService } from './remote-service-fetch';
 
 /**
  * The one remote access controller of a running hub, with the real service,
@@ -34,7 +34,7 @@ import { createRemoteService } from './remote-service';
 
 const log = logger('remote-access');
 
-/** How long the hub waits on the service before calling it out of reach. */
+/** How long the hub waits on the service before calling it out of reach. Making and closing a line name a longer wait of their own. */
 const SERVICE_TIMEOUT_MS = 8_000;
 /** How long the helper's download may take: it is tens of megabytes, sometimes over slow home internet. */
 const DOWNLOAD_TIMEOUT_MS = 10 * 60_000;
@@ -204,7 +204,7 @@ export function remoteAccess(): RemoteAccessController {
       // service set, and a retry in between would break that pace. The
       // service never sends the hub elsewhere, so being sent elsewhere is
       // not an answer.
-      ? createRemoteService(serviceUrl, (url, init) => fetchWithTimeout(url, { ...init, timeout: SERVICE_TIMEOUT_MS, retries: 0, cache: 'no-store', redirect: 'error' }))
+      ? createRemoteService(serviceUrl, (url, { timeoutMs, ...init }) => askService(url, init, timeoutMs ?? SERVICE_TIMEOUT_MS))
       : null,
     siteFallback: remoteSiteFallback(),
     now: () => Date.now(),
@@ -229,6 +229,7 @@ export function remoteAccess(): RemoteAccessController {
         expect: expectReachCheck,
         arrived: reachCheckArrived,
         lastOpenedAt: () => remoteDoorFacts().lastSignedInAt,
+        whereServiceSends: () => doorIsWhereServiceSends(),
       },
       process: {
         start: () => supervisor.start(),

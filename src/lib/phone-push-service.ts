@@ -14,6 +14,8 @@ export interface PushMessage {
   /** A later message with the same one takes the earlier one's place on the phone. */
   collapseId: string;
   urgent?: true;
+  /** How long the message is worth sending for. Left out, Apple keeps trying for as long as it likes. */
+  ttlSeconds?: number;
 }
 
 const STATUSES = ['sent', 'gone', 'failed', 'tooMany'] as const;

@@ -76,7 +76,12 @@ export function readSession(cookie: string, host: string, cookieSecret: string, 
   return { kind: payload.password ? 'password' : 'phone', payload, phone };
 }
 
+/** The name of the cookie a sign-in is kept in. The phone app looks for it by this name. */
+export const SESSION_COOKIE = 'hs-session';
+
+const SESSION_COOKIE_VALUE = new RegExp(`(?:^|;\\s*)${SESSION_COOKIE}=([^;]+)`);
+
 /** The `hs-session` value in a `Cookie` header. */
 export function sessionCookieIn(cookieHeader: string): string | null {
-  return cookieHeader.match(/(?:^|;\s*)hs-session=([^;]+)/)?.[1] ?? null;
+  return cookieHeader.match(SESSION_COOKIE_VALUE)?.[1] ?? null;
 }

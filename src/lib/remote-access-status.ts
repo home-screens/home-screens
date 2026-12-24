@@ -5,6 +5,7 @@ import { isRemoteRequest } from './remote-request';
 import { remoteAccessBlock, type RemoteAccessStatus } from './remote-access-view';
 import type { RemoteAccessOutcome } from './remote-access-controller';
 import { getHostCapabilities } from './host-capabilities';
+import { SERVICE_DOOR_PORT } from './remote-helper-routing';
 
 /**
  * What the routes under `/api/remote-access` answer and refuse with: the
@@ -42,6 +43,8 @@ const REFUSALS: Record<Exclude<RemoteAccessOutcome, { ok: true }>['refusal'], { 
   alreadyLinked: { status: 409, message: 'This Home Screens is already linked.' },
   notLinked: { status: 409, message: 'This Home Screens is not linked to an account.' },
   notReady: { status: 409, message: 'Remote access needs a subscription and an address chosen on the website first.' },
+  updateNeeded: { status: 409, message: 'This Home Screens needs an update before remote access can be turned on.' },
+  doorMoved: { status: 409, message: `Remote access only works with the door for outside on port ${SERVICE_DOOR_PORT}. Take HS_REMOTE_PORT out of this Home Screens' settings file and restart it.` },
   cannotRun: { status: 409, message: 'The remote access helper has no version for this computer.' },
   blocked: { status: 409, message: 'Remote access cannot be turned on yet: the password or "Only allow these networks" is in the way.' },
 };

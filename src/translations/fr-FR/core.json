@@ -174,10 +174,42 @@
       "notLinked": "Home Screens n'est pas relié à votre compte. Commencez par le relier de nouveau."
     },
     "phone": {
-      "kidView": "Ce téléphone est en vue enfant. Un grand peut le remettre comme avant avec le mot de passe."
+      "kidView": "Ce téléphone est en vue enfant. Un grand peut le remettre comme avant avec le mot de passe.",
+      "unknown": "Ce téléphone n'est plus connecté. Reconnecte-toi dans l'appli Home Screens.",
+      "badRequest": "Home Screens n'a pas compris. Réessaie, et mets l'appli à jour si ça recommence.",
+      "nameMissing": "Donne un nom à ce téléphone.",
+      "nameTooLong": "Le nom d'un téléphone peut faire {max} caractères au maximum.",
+      "textMissing": "Écris d'abord quelque chose.",
+      "textTooLong": "Ça peut faire {max} caractères au maximum.",
+      "personUnknown": "Cette personne ne fait plus partie de la famille.",
+      "photoKind": "Cette image n'a pas pu être utilisée. Essaies-en une autre.",
+      "onlyFromOutside": "Ça ne marche qu'à l'adresse de ta maison sur Internet.",
+      "passRefused": "Cette connexion a pris trop de temps ou a déjà servi. Réessaie.",
+      "signInAgain": "Ce téléphone a été déconnecté de ce Home Screens. Reconnecte-toi à ton compte.",
+      "albumGone": "Cet album n'est plus là. Choisis-en un autre.",
+      "itemGone": "Ce n'est plus sur la liste de courses.",
+      "listGone": "Cette liste de courses n'est plus là.",
+      "hubNotLinked": "Ce Home Screens n'est plus relié à ton compte. Un grand peut le relier de nouveau à la maison, dans les réglages de Home Screens.",
+      "noPassword": "Home Screens a besoin d'un mot de passe avant qu'un téléphone puisse se connecter. Un grand peut en choisir un dans les réglages de Home Screens.",
+      "noShoppingList": "Il n'y a pas encore de liste de courses à compléter. Choisis-en une dans les réglages des repas de ton Home Screens, puis réessaie.",
+      "timerChanged": "Un autre minuteur est en cours maintenant.",
+      "tooMany": "{max} téléphones sont déjà connectés, et il n'y a pas de place pour plus. Un grand peut en retirer un dans les réglages de Home Screens.",
+      "usePassword": "Ce téléphone ne peut plus se connecter ici avec le compte. Connecte-toi plutôt avec le mot de passe de Home Screens.",
+      "accountUnreachable": "Home Screens ne peut pas vérifier ton compte pour le moment. Réessaie dans quelques minutes.",
+      "shoppingUnreachable": "La liste de courses est injoignable pour le moment. Réessaie dans un instant.",
+      "unreadable": "Home Screens n'arrive pas à lire sa liste des téléphones connectés pour le moment. Demande à un grand de regarder Home Screens à la maison.",
+      "tooManyTries": "Trop d'essais. Réessaie plus tard."
     },
     "auth": {
-      "passwordSignInNeeded": "Connecte-toi avec le mot de passe pour faire ça."
+      "passwordSignInNeeded": "Connecte-toi avec le mot de passe pour faire ça.",
+      "signInNeeded": "Connecte-toi d'abord."
+    },
+    "app": {
+      "tooOld": "Cette version de l'appli Home Screens est trop ancienne. Mets l'appli à jour, puis réessaie."
+    },
+    "access": {
+      "addressNotAllowed": "Home Screens ne laisse entrer que certains réseaux, et le tien n'est pas sur sa liste.",
+      "crossOrigin": "Ça venait d'un autre site web, alors Home Screens ne l'a pas fait."
     }
   },
   "today": "Aujourd'hui",

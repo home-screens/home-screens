@@ -8,7 +8,6 @@
  * sign-in, and none of them is part of a refusal.
  */
 import type { NextRequest } from 'next/server';
-import { fetchWithTimeout } from './api-utils';
 import { currentSignInMark, noPhonePassword, phonesSignedOutSince } from './auth';
 import { countPassTry, passWaitMs } from './pass-tries';
 import { waitAnswer } from './phone-auth';
@@ -17,20 +16,29 @@ import { phonesUnder, phonesUnreadable, type PhonePlatform } from './phone-keys-
 import { RefusalError } from './refusal';
 import { linkedService } from './remote-access-link';
 import { createRemoteService, type ServiceFailure, type ServiceFetch } from './remote-service';
+import { askService } from './remote-service-fetch';
 
-const PASS = /^hst_[A-Za-z0-9_-]{16,200}$/;
+export const PASS = /^hst_[A-Za-z0-9_-]{16,200}$/;
 const ASK_TIMEOUT_MS = 8_000;
 
 /** One try: a pass works once, so asking again about one whose answer got lost could only be told no. */
-const realFetch: ServiceFetch = (url, init) => fetchWithTimeout(url, { ...init, timeout: ASK_TIMEOUT_MS, retries: 0, cache: 'no-store', redirect: 'error' });
+const realFetch: ServiceFetch = (url, init) => askService(url, init, ASK_TIMEOUT_MS);
 
 const passRefused = () => new RefusalError(403, 'phone.passRefused', 'This sign-in is not good any more. Try again.');
 const accountUnreachable = () => new RefusalError(503, 'phone.accountUnreachable', 'Home Screens cannot check your account right now. Try again in a few minutes.');
 
-/** The hub's own link, or a refusal. One that cannot be read is not linked, and why is not said: a parse error quotes the file, hub key and all. */
+/** Trying again will not help: the family has to link this Home Screens to the account again. */
+const hubNotLinked = () => new RefusalError(409, 'phone.hubNotLinked', 'This Home Screens is not linked to your account any more. Link it again in Settings > Remote access.');
+
+/**
+ * The hub's own link, or a refusal. No link is said as what it is, since no
+ * amount of trying again brings one back. A link that cannot be read is "try
+ * again", and why is not said: a parse error quotes the file, hub key and all.
+ */
 async function hubLink(): Promise<{ serviceUrl: string; hubKey: string }> {
-  const hub = await linkedService().catch(() => null);
-  if (!hub) throw accountUnreachable();
+  const hub = await linkedService().catch(() => 'unreadable' as const);
+  if (hub === 'unreadable') throw accountUnreachable();
+  if (!hub) throw hubNotLinked();
   return hub;
 }
 
@@ -49,6 +57,8 @@ async function signInOf(request: NextRequest, pass: string): Promise<{ signIn: s
   if (answer?.ok) return answer;
   // Any other no (this hub is not known, asked too often, a service without this route) says nothing about the pass.
   if (answer?.reason === 'refused' && answer.code === 'pass.notGood') throw passRefused();
+  // The service does not know this hub: it was unlinked on the website.
+  if (answer?.reason === 'refused' && answer.code === 'hub.notRecognised') throw hubNotLinked();
   throw accountUnreachable();
 }
 

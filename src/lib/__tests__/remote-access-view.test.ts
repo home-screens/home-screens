@@ -36,7 +36,7 @@ function linked(over: Partial<Linked> = {}, access: Partial<Access> = {}): Remot
   return {
     ...OFF,
     linked: {
-      label: 'Kitchen', reachable: true, step: 'ready', address: 'https://smith.example', website: 'https://account.example', nextUrl: null, helperStopsOn: null,
+      label: 'Kitchen', reachable: true, keyRefused: false, step: 'ready', address: 'https://smith.example', website: 'https://account.example', nextUrl: null, helperStopsOn: null,
       access: { ...NEVER_ON, ...access }, ...over,
     },
   };
@@ -191,6 +191,11 @@ describe('what the Remote access page shows', () => {
       { ...OFF, helper: 'none' }, { ...linked(), helper: 'none' },
       linked({}, { state: 'settingUp', step: 'fetch' }),
       ...PROBLEMS.map((problem) => linked({}, { state: 'failed', step: 'start', problem })),
+      ...[true, false].flatMap((canUpdateItself) => [
+        { ...linked({}, { state: 'failed', step: 'setUp', problem: 'updateNeeded' }), canUpdateItself },
+        { ...linked({ step: 'updateNeeded' }), canUpdateItself },
+      ]),
+      linked({ keyRefused: true }),
       linked({}, ON), linked({}, { ...ON, link: 'reconnecting' }),
       linked({}, { everOn: true }),
       ...STOPS.map((stopped) => linked({}, { everOn: true, stopped })),
@@ -213,7 +218,7 @@ describe('what the Remote access page shows', () => {
   });
 });
 
-const PROBLEMS = ['unreachable', 'tooMany', 'noAddress', 'download', 'notReal', 'storage', 'doorTaken', 'wontRun', 'notConnected', 'notAnswering'] as const;
+const PROBLEMS = ['unreachable', 'tooMany', 'busy', 'doorMoved', 'noAddress', 'download', 'notReal', 'storage', 'doorTaken', 'wontRun', 'notConnected', 'notAnswering'] as const;
 const STOPS = ['password', 'networks', 'subscription', 'closedByService', 'badRouting'] as const;
 
 describe('what the page shows once the hub is linked and the website is done', () => {
@@ -247,6 +252,37 @@ describe('what the page shows once the hub is linked and the website is done', (
     expect(view.lead.tone).toBe('warning');
     const said = problem === 'noAddress' ? 'unreachable' : problem;
     expect(view.notices).toMatchObject([{ id: `failed-${said}`, action: 'tryAgain', tone: problem === 'notReal' ? 'danger' : 'warning' }]);
+  });
+
+  it('a step failed because this Home Screens needs an update: the update is the button, not "Try again"', () => {
+    const status = linked({}, { state: 'failed', step: 'setUp', problem: 'updateNeeded' });
+    expect(remoteAccessView(status).notices).toMatchObject([{
+      id: 'failed-updateNeeded', action: 'openUpdates',
+      titleKey: 'settings.remoteAccessPage.notices.updateNeeded.title', bodyKey: 'settings.remoteAccessPage.notices.updateNeeded.body',
+    }]);
+    // Where the newer copy is fetched outside the app there is no button, and the words say how.
+    expect(remoteAccessView({ ...status, canUpdateItself: false }).notices).toMatchObject([{
+      id: 'failed-updateNeeded', action: null, bodyKey: 'settings.remoteAccessPage.notices.updateNeeded.bodyElsewhere',
+    }]);
+  });
+
+  it('a step the service names that this release has never heard of: says to update, and offers no turning on for an address never yet open', () => {
+    const never = remoteAccessView(linked({ step: 'updateNeeded' }));
+    expect(never).toMatchObject({ canTurnOn: false, needsAttention: true });
+    expect(never.notices).toMatchObject([{ id: 'updateNeeded', action: 'openUpdates' }]);
+    // An address that is open stays open, and says the same.
+    const on = remoteAccessView(linked({ step: 'updateNeeded' }, ON));
+    expect(on).toMatchObject({ body: 'on', canTurnOff: true, needsAttention: true });
+    expect(on.notices).toMatchObject([{ id: 'updateNeeded' }]);
+  });
+
+  it('a key the service says it does not know: says so in place of everything else, with only the way out', () => {
+    for (const access of [ON, NEVER_ON, { ...NEVER_ON, state: 'failed' as const, step: 'setUp' as const, problem: 'unreachable' as const }]) {
+      const view = remoteAccessView(linked({ keyRefused: true, helperStopsOn: '2027-02-02' }, access));
+      expect(view).toMatchObject({ body: 'waiting', notices: [], canTurnOn: false, canTurnOff: false, canRemove: true, needsAttention: true });
+      expect(view.lead).toEqual({ tone: 'warning', titleKey: 'settings.remoteAccessPage.lead.keyRefused.title', bodyKey: 'settings.remoteAccessPage.lead.keyRefused.body' });
+    }
+    expect(remoteAccessView({ ...linked({ keyRefused: true }), fromOutside: true }).canRemove).toBe(false);
   });
 
   it('a step failed, read from outside: no "Try again"', () => {

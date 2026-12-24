@@ -18,7 +18,9 @@ export type LinkedStep =
   /** The family has not chosen its address on the website yet. */
   | 'chooseAddress'
   /** Nothing is left to do on the website. */
-  | 'ready';
+  | 'ready'
+  /** The service names a step this release has never heard of: this Home Screens needs an update. */
+  | 'updateNeeded';
 
 export interface RemoteAccessStatus {
   password: OutsidePasswordStanding;
@@ -57,6 +59,12 @@ export interface RemoteAccessStatus {
     label: string;
     /** False when the service could not be asked just now. */
     reachable: boolean;
+    /**
+     * The service says it does not know this Home Screens. The address is
+     * closed and the link is kept for a day, in case the service only lost
+     * track of it for a while.
+     */
+    keyRefused: boolean;
     /** The last the service said, or null when it has not answered since the hub started. */
     step: LinkedStep | null;
     address: string | null;
@@ -87,12 +95,21 @@ export type ViewTone = 'neutral' | 'info' | 'warning' | 'danger' | 'success';
 /** The page's opening box never shouts: something broken is said in a notice under it. */
 type LeadTone = Exclude<ViewTone, 'danger'>;
 
+/** The update a notice asks for is one press away on an install that updates itself, and said in words elsewhere. */
+function updateNotice(id: ViewNotice['id'], words: 'helperTooOld' | 'updateNeeded', canUpdateItself: boolean): ViewNotice {
+  return {
+    id, tone: 'warning', actionStrong: true, action: canUpdateItself ? 'openUpdates' : null,
+    titleKey: `${NOTICES}.${words}.title`,
+    bodyKey: `${NOTICES}.${words}.${canUpdateItself ? 'body' : 'bodyElsewhere'}`,
+  };
+}
+
 /** What a notice's one button does. */
 export type NoticeAction = 'setPassword' | 'changePassword' | 'signOut' | 'openSecurity' | 'openUpdates' | 'newCode' | 'tryAgain';
 
 export interface ViewNotice {
   /** Names the notice for tests and for the page's `data-testid`. */
-  id: RemoteAccessBlock | LinkEnding | 'serviceUnreachable' | 'notConnected' | 'signInPaused' | 'helperTooOld' | `failed-${ViewProblem}` | `stopped-${AccessStop}`;
+  id: RemoteAccessBlock | LinkEnding | 'serviceUnreachable' | 'notConnected' | 'signInPaused' | 'helperTooOld' | 'updateNeeded' | `failed-${ViewProblem}` | `stopped-${AccessStop}`;
   tone: Exclude<ViewTone, 'neutral' | 'success'>;
   /** Keys under `settings.remoteAccessPage.notices.<id>`. */
   titleKey: string;
@@ -220,12 +237,21 @@ function unreachableNotice(): ViewNotice {
  * keeps working until the day named and updating is the one thing to do.
  */
 export function remoteAccessView(status: RemoteAccessStatus): RemoteAccessView {
-  const view = viewOf(status);
-  if (!status.linked?.helperStopsOn) return view;
-  const said = notice('helperTooOld', 'warning', status.canUpdateItself ? 'openUpdates' : null);
+  let view = viewOf(status);
+  if (!status.linked || status.linked.keyRefused) return view;
+  // A step this release has never heard of. An address that has worked before stays as it is; one that has not cannot be turned on from here.
+  if (status.linked.step === 'updateNeeded' && view.body !== 'failed') {
+    view = {
+      ...view,
+      notices: [updateNotice('updateNeeded', 'updateNeeded', status.canUpdateItself), ...view.notices],
+      canTurnOn: view.canTurnOn && status.linked.access.everOn,
+      needsAttention: true,
+    };
+  }
+  if (!status.linked.helperStopsOn) return view;
   return {
     ...view,
-    notices: [status.canUpdateItself ? said : { ...said, bodyKey: `${NOTICES}.helperTooOld.bodyElsewhere` }, ...view.notices],
+    notices: [updateNotice('helperTooOld', 'helperTooOld', status.canUpdateItself), ...view.notices],
     needsAttention: true,
   };
 }
@@ -253,6 +279,19 @@ function viewOf(status: RemoteAccessStatus): RemoteAccessView {
   if (status.linked) {
     const { reachable, step, access } = status.linked;
     const notices: ViewNotice[] = [];
+    if (status.linked.keyRefused) {
+      // Nothing here can be turned on or tried again until the service knows this hub, or the link is removed.
+      return {
+        body: 'waiting',
+        lead: lead('warning', 'keyRefused.title', 'keyRefused.body'),
+        notices,
+        canStart: false,
+        canRemove: atHome,
+        canTurnOn: false,
+        canTurnOff: false,
+        needsAttention: true,
+      };
+    }
     // The website's part comes first: a subscription, then an address.
     const website = step === 'subscribe' || step === 'chooseAddress' || (step === null && access.state === 'off' && !access.everOn && access.stopped === null);
     // A computer the helper cannot run on has no address to choose and no door a password guards:
@@ -316,7 +355,10 @@ function viewOf(status: RemoteAccessStatus): RemoteAccessView {
         };
       case 'failed': {
         const problem = viewProblem(access.problem);
-        notices.push(notice(`failed-${problem}`, problem === 'notReal' ? 'danger' : 'warning', canTurnOn ? 'tryAgain' : null));
+        // Trying again gets the same answer until this Home Screens is updated, so the update is the button.
+        notices.push(problem === 'updateNeeded'
+          ? updateNotice('failed-updateNeeded', 'updateNeeded', status.canUpdateItself)
+          : notice(`failed-${problem}`, problem === 'notReal' ? 'danger' : 'warning', canTurnOn ? 'tryAgain' : null));
         if (block) notices.push(BLOCK_NOTICES[block]);
         return {
           body: 'failed',
@@ -436,6 +478,7 @@ export function hubLabel(displays: ReadonlyArray<{ id: string; name?: string }> 
 }
 
 /** The service's word for what is next, as the page's three steps. Set-up is this hub's own job, so nothing is left on the website. */
-export function linkedStepFrom(next: 'subscribe' | 'chooseAddress' | 'setUp' | null): LinkedStep {
+export function linkedStepFrom(next: 'subscribe' | 'chooseAddress' | 'setUp' | 'other' | null): LinkedStep {
+  if (next === 'other') return 'updateNeeded';
   return next === 'subscribe' || next === 'chooseAddress' ? next : 'ready';
 }

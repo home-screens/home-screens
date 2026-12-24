@@ -46,7 +46,7 @@ import { safeEqual } from './signed-payload';
 const log = logger('phone-keys');
 
 /** Far more than a family has, and few enough that a run of made-up phones cannot fill the card. */
-const MAX_PHONES = 50;
+export const MAX_PHONES = 50;
 /** Decades of signing a big family out every month, and still a small file. */
 const MAX_TURNED_AWAY = 5000;
 /** "Last used" reaches the file at most this often. */
@@ -74,7 +74,7 @@ function hashSecret(secret: string): string {
   return crypto.createHash('sha256').update(secret).digest('hex');
 }
 
-const PHONE_BEARER = /^Bearer hsp_([0-9a-f]{24})_([0-9a-f]{64})$/;
+export const PHONE_BEARER = /^Bearer hsp_([0-9a-f]{24})_([0-9a-f]{64})$/;
 
 /** Whether an `Authorization` header holds something shaped like a phone's key, good or not. */
 export function looksLikePhoneKey(authorization: string | null | undefined): boolean {
@@ -86,7 +86,31 @@ export function phoneWithKey(authorization: string | null | undefined, mark: str
   const match = PHONE_BEARER.exec(authorization ?? '');
   if (!match) return null;
   const phone = phonesUnder(mark).find((entry) => entry.id === match[1]);
-  return phone && safeEqual(hashSecret(match[2]), phone.secretHash) ? phone : null;
+  if (!phone) return null;
+  const hash = hashSecret(match[2]);
+  if (safeEqual(hash, phone.secretHash)) {
+    if (phone.previous) {
+      // The phone has used its new key, so it got it. The one before is over at once, and so is every sign-in
+      // made with it meanwhile: counting a change of view ends those (`session-cookie.ts`).
+      phone.previous = null;
+      phone.viewChanges += 1;
+      notePhonesChanged();
+    }
+    return phone;
+  }
+  // The key from before the account gave it a new one, while nobody has used the new one.
+  return phone.previous && safeEqual(hash, phone.previous.secretHash) ? phone : null;
+}
+
+/**
+ * Puts in the file that a phone has used its new key (`phoneWithKey` notes it
+ * in memory, where it is true at once). Never throws: if this fails the worst
+ * is that the old key is good again after a restart, until the new one is
+ * used once more.
+ */
+export async function saveKeysThatArrived(): Promise<void> {
+  if (!hasUnsavedPhones()) return;
+  await save().catch((error) => log.error('could not save that a phone has its new key; carrying on from memory', error));
 }
 
 export interface NewPhone {
@@ -117,7 +141,7 @@ function refuseWhenFull(mark: string): void {
 
 function refuseWhenListIsFull(): void {
   if (phoneKeysFile().turnedAway.length >= MAX_TURNED_AWAY) {
-    throw new RefusalError(409, 'phone.tooMany', 'Too many phones have been signed out of this Home Screens. Sign in with its password instead.');
+    throw new RefusalError(409, 'phone.usePassword', 'Too many phones have been signed out of this Home Screens. Sign in with its password instead.');
   }
 }
 
@@ -170,14 +194,31 @@ export interface PhoneSigningIn {
   signIn?: string | null;
   /** The phone on the list whose key came along, by its id. */
   known?: string | null;
+  /** What the app calls this copy of itself, for a sign-in with the password. */
+  installId?: string | null;
+}
+
+export const INSTALL_ID = /^[\w-]{8,64}$/;
+
+/** What the app calls this copy of itself, or null when it sent nothing. Anything else is refused. */
+export function installIdFrom(raw: unknown): string | null {
+  if (raw === undefined || raw === null) return null;
+  if (typeof raw !== 'string' || !INSTALL_ID.test(raw)) throw new RefusalError(400, 'phone.badRequest', 'That is not a name for this copy of the app.');
+  return raw;
 }
 
 /**
  * Sign a phone in under `mark`. Phones left from any other sign-in are dropped
  * on the way. A phone that is on the list already, by the account sign-in it
  * comes with or by its key, is not listed twice (`giveNewKey`).
+ *
+ * A sign-in with the password that says which copy of the app it is
+ * (`installId`) takes the place of the entry that copy made before. The answer
+ * to the first ask may never have arrived, and that entry would be one nobody
+ * holds the key for. Its key was never handed over or is being thrown away by
+ * the phone asking, so it stops at once.
  */
-export async function createPhone({ name, platform, mark, signIn = null, known = null }: PhoneSigningIn): Promise<NewPhone> {
+export async function createPhone({ name, platform, mark, signIn = null, known = null, installId = null }: PhoneSigningIn): Promise<NewPhone> {
   refuseUnreadable();
   if (signIn !== null) {
     if (isTurnedAway(signIn, mark)) throw signInTurnedAway();
@@ -188,7 +229,9 @@ export async function createPhone({ name, platform, mark, signIn = null, known =
   }
 
   if (name === null) throw new RefusalError(400, 'phone.nameMissing', 'Give this phone a name.');
-  refuseWhenFull(mark);
+  const sameInstall = (entry: PhoneEntry) => signIn === null && installId !== null && entry.signIn === null && entry.installId === installId;
+  // The entries this one replaces make room for it.
+  if (!phonesUnder(mark).some(sameInstall)) refuseWhenFull(mark);
   if (signIn !== null) refuseWhenListIsFull();
   const { secret, ...secrets } = newSecrets();
   const now = Date.now();
@@ -212,15 +255,22 @@ export async function createPhone({ name, platform, mark, signIn = null, known =
     view: { kind: 'grownUp' },
     viewChanges: 0,
     signIn,
+    previous: null,
+    installId: signIn === null ? installId : null,
   };
-  file.phones.push(phone);
+  const replaced = file.phones.filter(sameInstall);
+  file.phones = [...file.phones.filter((entry) => !sameInstall(entry)), phone];
   notePhonesChanged();
   try {
     await save();
   } catch (error) {
     // Its key is never handed over, so the entry would only be clutter, unless
-    // the same phone asked again meanwhile and holds a newer key.
-    if (phone.secretHash === secrets.secretHash) takeOut(phone.id);
+    // the same phone asked again meanwhile and holds a newer key. What it
+    // replaced comes back: the phone was told this did not happen.
+    if (phone.secretHash === secrets.secretHash && takeOut(phone.id)) {
+      const now = phoneKeysFile();
+      if (now.signedInWith === mark) now.phones.push(...replaced.filter((entry) => !now.phones.some(({ id }) => id === entry.id)));
+    }
     throw error;
   }
   return { phone, key: `hsp_${phone.id}_${secret}`, sealKey: secrets.sealKey };
@@ -228,10 +278,16 @@ export async function createPhone({ name, platform, mark, signIn = null, known =
 
 /**
  * A new key for a phone on the list, which comes with `signIn` from now on.
- * Its old key and every sign-in made with that stop, and so does the account
- * sign-in it had before: removing the phone would otherwise turn away one it
- * no longer uses, or leave the older one good. The rest of it stays, and so
- * does its name unless somebody has just signed in and typed one.
+ * Every sign-in made with its old key stops, and so does the account sign-in
+ * it had before: removing the phone would otherwise turn away one it no
+ * longer uses, or leave the older one good. The rest of it stays, and so does
+ * its name unless somebody has just signed in and typed one.
+ *
+ * The old key itself stays good until the new one is first used (`previous`).
+ * The answer carrying the new key can get lost on the way, and the phone would
+ * be left holding a dead key and a hub it can no longer prove, with widgets
+ * and notifications dead until somebody opens the app. Asked twice with
+ * neither answer arriving, the oldest of them is the one the phone holds.
  */
 async function giveNewKey(phone: PhoneEntry, { name, platform, signIn }: { name: string | null; platform: PhonePlatform; signIn: string }): Promise<NewPhone> {
   const { secret, ...secrets } = newSecrets();
@@ -244,8 +300,9 @@ async function giveNewKey(phone: PhoneEntry, { name, platform, signIn }: { name:
   file.phones = file.phones.filter((entry) => entry === phone || !isSame(entry));
   if (phone.signIn !== signIn) turnAwayThoseOf([phone]);
 
-  const before = { secretHash: phone.secretHash, sealKey: phone.sealKey, name: phone.name, platform: phone.platform };
-  Object.assign(phone, secrets, { name: phone.signIn === signIn ? phone.name : name ?? phone.name, platform, signIn, view: (kid ?? phone).view, viewChanges: phone.viewChanges + 1, lastSeenAt: Date.now() });
+  const before = { secretHash: phone.secretHash, sealKey: phone.sealKey, name: phone.name, platform: phone.platform, previous: phone.previous };
+  Object.assign(phone, secrets, {
+    previous: phone.previous ?? { secretHash: phone.secretHash, sealKey: phone.sealKey }, name: phone.signIn === signIn ? phone.name : name ?? phone.name, platform, signIn, view: (kid ?? phone).view, viewChanges: phone.viewChanges + 1, lastSeenAt: Date.now() });
   notePhonesChanged();
   try {
     await save();

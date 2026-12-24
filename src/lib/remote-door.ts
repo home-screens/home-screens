@@ -30,11 +30,12 @@ import { outsideGuessKey } from './guess-key';
 import { logger } from './logger';
 import { audit } from './audit';
 import { REMOTE_MIN_PASSWORD_LENGTH } from './remote-password';
+import { doorIsWhereServiceSends as portsMatch, SERVICE_DOOR_PORT } from './remote-helper-routing';
 
 const log = logger('remote-door');
 
-/** The port the door listens on unless `HS_REMOTE_PORT` names another. */
-const DEFAULT_REMOTE_PORT = 3001;
+/** The port the door listens on unless `HS_REMOTE_PORT` names another: the one the remote access service sends visitors to. */
+const DEFAULT_REMOTE_PORT = SERVICE_DOOR_PORT;
 
 /**
  * How long a visitor has to send a whole request. Node's own limit is five
@@ -73,6 +74,12 @@ export interface RemoteDoorOptions {
   arrived?: (reachCheck: string | undefined) => void;
   /** Told each time a request with a sign-in that checks out is let through. */
   passedSignedIn?: () => void;
+  /**
+   * A refusal the door gives the phone app itself, with its sentence in the
+   * household's language, as the app's routes answer theirs
+   * (`phone-answer.ts`). Left out, the door speaks English.
+   */
+  phoneWords?: <T extends Record<string, unknown>>(body: T) => Promise<T>;
 }
 
 /**
@@ -109,9 +116,35 @@ const WEAK_PASSWORD_PAGE = NO_PASSWORD_PAGE.replace(
   + '<p>If yours already is, sign out and sign in again at home once.</p>',
 );
 
-/** Answers that never reach the hub. Each forbids any copy being kept. */
-function answerAtDoor(res: http.ServerResponse, decision: Exclude<DoorDecision, { action: 'pass' }>): void {
+type Refused = Exclude<DoorDecision, { action: 'pass' }>;
+
+/** The refusals the door words itself that carry a code: status, body, and the one extra header. */
+function codedRefusal(decision: Refused): { status: number; body: Record<string, unknown>; headers?: Record<string, string> } | null {
+  if (decision.action === 'phone-wait') {
+    const retryAfterSeconds = Math.max(1, Math.ceil(decision.waitMs / 1000));
+    return { status: 429, body: { error: 'Too many tries. Try again later.', code: 'rate_limited', retryAfterSeconds }, headers: { 'retry-after': String(retryAfterSeconds) } };
+  }
+  if (decision.action === 'phone-unknown') return { status: 401, body: { ...PHONE_UNKNOWN } };
+  if (decision.action === 'limited') return { status: 403, body: { ...decision.body } };
+  return null;
+}
+
+/**
+ * Answers that never reach the hub. Each forbids any copy being kept. `say`
+ * puts a coded refusal's sentence into the household's language, for the
+ * phone app's own routes.
+ */
+async function answerAtDoor(res: http.ServerResponse, decision: Refused, say?: RemoteDoorOptions['phoneWords']): Promise<void> {
   const common = { 'cache-control': 'private, no-store', connection: 'close' };
+  const coded = codedRefusal(decision);
+  if (coded) {
+    // Words that could not be found are no reason to give no answer.
+    const body = say ? await say(coded.body).catch(() => coded.body) : coded.body;
+    if (res.headersSent) return;
+    res.writeHead(coded.status, { ...common, 'content-type': 'application/json', ...coded.headers });
+    res.end(JSON.stringify(body));
+    return;
+  }
   if (decision.action === 'sign-in' || decision.action === 'limited-page') {
     res.writeHead(307, { ...common, location: decision.location });
     res.end();
@@ -122,22 +155,7 @@ function answerAtDoor(res: http.ServerResponse, decision: Exclude<DoorDecision, 
     res.end(decision.action === 'no-password' ? NO_PASSWORD_PAGE : WEAK_PASSWORD_PAGE);
     return;
   }
-  if (decision.action === 'phone-wait') {
-    const retryAfterSeconds = Math.max(1, Math.ceil(decision.waitMs / 1000));
-    res.writeHead(429, { ...common, 'content-type': 'application/json', 'retry-after': String(retryAfterSeconds) });
-    res.end(JSON.stringify({ error: 'Too many tries. Try again later.', code: 'rate_limited', retryAfterSeconds }));
-    return;
-  }
-  if (decision.action === 'phone-unknown') {
-    res.writeHead(401, { ...common, 'content-type': 'application/json' });
-    res.end(JSON.stringify(PHONE_UNKNOWN));
-    return;
-  }
-  if (decision.action === 'limited') {
-    res.writeHead(403, { ...common, 'content-type': 'application/json' });
-    res.end(JSON.stringify(decision.body));
-    return;
-  }
+  if (decision.action !== 'refuse') return;
   const body = decision.status === 401 ? { error: 'Authentication required' } : { error: 'Bad request' };
   res.writeHead(decision.status, { ...common, 'content-type': 'application/json' });
   res.end(JSON.stringify(body));
@@ -246,9 +264,10 @@ export function createRemoteDoor(options: RemoteDoorOptions): http.Server {
         phoneKey,
       });
       if (decision.action !== 'pass') {
-        answerAtDoor(res, decision);
         // Whatever body came with a refused request is not read.
         req.resume();
+        const forApp = (parseTarget(req.url)?.pathname ?? '').startsWith('/api/phone/');
+        await answerAtDoor(res, decision, forApp ? options.phoneWords : undefined);
         return;
       }
       if (signedIn) options.passedSignedIn?.();
@@ -259,7 +278,7 @@ export function createRemoteDoor(options: RemoteDoorOptions): http.Server {
       });
     })().catch(() => {
       // A check that could not be made (the password file unreadable) is a no.
-      if (!res.headersSent) answerAtDoor(res, { action: 'refuse', status: 401 });
+      if (!res.headersSent) void answerAtDoor(res, { action: 'refuse', status: 401 });
       else res.destroy();
     });
   });
@@ -367,12 +386,13 @@ function openDoor(env: Record<string, string | undefined>, opener: DoorOpener): 
 }
 
 async function listen(env: Record<string, string | undefined>, opener: DoorOpener): Promise<DoorOpening> {
-  const [{ sessionIn, passwordForOutside }, { checkPhoneKey }, { getInstallType }] = await Promise.all([
+  const [{ sessionIn, passwordForOutside }, { checkPhoneKey }, { getInstallType }, { bodyInHouseholdWords }] = await Promise.all([
     import('./auth'),
     import('./phone-auth'),
     import('./host-capabilities'),
+    import('./phone-answer'),
   ]);
-  const port = portFrom(env.HS_REMOTE_PORT, DEFAULT_REMOTE_PORT);
+  const port = remoteDoorPort(env);
   const appPort = portFrom(env.PORT, 3000);
   if (port === appPort) throw new RemoteDoorPortClash(port);
   const secret = crypto.randomBytes(32).toString('hex');
@@ -382,6 +402,7 @@ async function listen(env: Record<string, string | undefined>, opener: DoorOpene
     password: passwordForOutside,
     signedIn: async (headers) => (await sessionIn(headers))?.kind ?? null,
     phoneKey: checkPhoneKey,
+    phoneWords: bodyInHouseholdWords,
     isTunnel: tunnelCheckFrom(env.HS_REMOTE_TUNNEL),
     arrived: (reachCheck) => {
       if (reachCheck && state.expecting && sameText(reachCheck, state.expecting)) state.reached = state.expecting;
@@ -451,6 +472,22 @@ export async function closeRemoteDoorForAccess(): Promise<void> {
     server.closeAllConnections();
   });
   log.info('The remote door is closed.');
+}
+
+/** The port the door is, or would be, on. */
+function remoteDoorPort(env: Record<string, string | undefined> = process.env): number {
+  return portFrom(env.HS_REMOTE_PORT, DEFAULT_REMOTE_PORT);
+}
+
+/**
+ * Whether the door is on the port the service sends visitors to, which is
+ * what turning remote access on asks first. `HS_REMOTE_SERVICE_PORT` is for
+ * a test rig that stands a made-up service in front of a hub whose door has
+ * to be elsewhere (several hubs on one computer). Never set on a real
+ * install: the real service knows one port.
+ */
+export function doorIsWhereServiceSends(env: Record<string, string | undefined> = process.env): boolean {
+  return portsMatch(remoteDoorPort(env), portFrom(env.HS_REMOTE_SERVICE_PORT, SERVICE_DOOR_PORT));
 }
 
 /** Whether the door is open and on which port, and when a signed-in request last came through it since the hub started. */

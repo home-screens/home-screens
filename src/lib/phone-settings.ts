@@ -5,10 +5,10 @@ import { isRecord } from './member-references/contract';
 import { limitedAnswer, type PhoneView } from './phone-session-policy';
 import { RefusalError, requiredText } from './refusal';
 
-const MAX_PHONE_NAME = 60;
+export const MAX_PHONE_NAME = 60;
 const CLOCK_TIME = /^(?:[01]\d|2[0-3]):[0-5]\d$/;
 /** Apple says a token's length may change, so only that it is hex and not absurd is asked. */
-const PUSH_TOKEN = /^(?:[0-9a-f]{2}){16,128}$/i;
+export const PUSH_TOKEN = /^(?:[0-9a-f]{2}){16,128}$/i;
 
 const bad = (message: string) => new RefusalError(400, 'phone.badRequest', message);
 
@@ -20,6 +20,26 @@ export function cleanPhoneName(raw: unknown): string {
     () => new RefusalError(400, 'phone.nameMissing', 'Give this phone a name.'),
     () => new RefusalError(400, 'phone.nameTooLong', `A phone's name can be at most ${MAX_PHONE_NAME} characters.`, { params: { max: MAX_PHONE_NAME } }),
   );
+}
+
+/**
+ * A phone's name as the phone itself sends it when it signs in through the
+ * account: the same one plain line, and a longer one is cut where the account
+ * cuts it. Nobody typed this name into a box that could say "too long"; it is
+ * what the phone calls itself, and refusing it would refuse the sign-in.
+ */
+export function cutPhoneName(raw: unknown): string {
+  const missing = () => new RefusalError(400, 'phone.nameMissing', 'Give this phone a name.');
+  if (typeof raw !== 'string') throw missing();
+  let name = raw.replaceAll(/[\p{Cc}\p{Cf}]/gu, ' ').replaceAll(/\s+/g, ' ').trim();
+  if (name.length > MAX_PHONE_NAME) {
+    name = name.slice(0, MAX_PHONE_NAME);
+    // Half of a character that takes two places is no character.
+    if (/[\uD800-\uDBFF]$/.test(name)) name = name.slice(0, -1);
+    name = name.trim();
+  }
+  if (!name) throw missing();
+  return name;
 }
 
 function choicesFrom(raw: unknown, before: PhoneChoices): PhoneChoices {

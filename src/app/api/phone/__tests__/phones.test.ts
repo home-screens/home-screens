@@ -97,7 +97,7 @@ afterEach(() => { vi.restoreAllMocks(); });
 
 describe('signing a phone in', () => {
   it('says only that this hub knows the app, to anybody', async () => {
-    expect(await (await hello.GET()).json()).toEqual({ app: 1 });
+    expect(await (await hello.GET(ask('/api/phone/hello'))).json()).toEqual({ app: 1 });
   });
 
   it('gives a key once, keeps only its hash, and ends the password sign-in', async () => {
@@ -113,6 +113,48 @@ describe('signing a phone in', () => {
     expect(file).not.toContain(made.key.split('_')[2]);
     expect((await saved()).phones).toMatchObject([{ name: 'Dana iPhone', sealKey: made.sealKey }]);
     expect((await fs.stat(FILE())).mode & 0o777).toBe(0o600);
+  });
+
+  it('takes the place of the entry the same copy of the app made before, whose answer may never have arrived', async () => {
+    const again = (installId: unknown, name = 'Dana iPhone') => async () => keys.POST(ask('/api/phone/keys', { method: 'POST', cookie: await signIn(), body: { name, platform: 'ios', installId } }));
+    const lost = await (await again('install-0001')()).json() as Made;
+    await addPhone('Another phone');
+    const other = await (await again('install-0002', 'Sam iPhone')()).json() as Made;
+    const kept = await (await again('install-0001', 'Dana again')()).json() as Made;
+    expect(kept.id).not.toBe(lost.id);
+    expect((await saved()).phones.map(({ name }) => name)).toEqual(['Another phone', 'Sam iPhone', 'Dana again']);
+    // The entry nobody held is gone, key and all. The others are as they were.
+    await isRefused(await getMe(lost.key));
+    for (const { key } of [other, kept]) expect((await getMe(key)).status).toBe(200);
+    // What the app calls itself is kept, and never answered.
+    expect((await saved()).phones.map(({ installId }) => installId)).toEqual([null, 'install-0002', 'install-0001']);
+    expect(JSON.stringify([kept, await (await getMe(kept.key)).json(), await (await phones.GET(ask('/api/phones', { cookie: await signIn() }))).json()])).not.toContain('install-');
+  });
+
+  it('makes room on a full list for the entry it replaces, and refuses a name for the app that is not one', async () => {
+    const cookie = await signIn();
+    const body = (installId: unknown) => ({ name: 'Dana iPhone', platform: 'ios', installId });
+    const first = await (await keys.POST(ask('/api/phone/keys', { method: 'POST', cookie, body: body('install-0001') }))).json() as Made;
+    for (let i = 0; i < 49; i += 1) await addPhone(`P${i}`, cookie);
+    await isRefused(await keys.POST(ask('/api/phone/keys', { method: 'POST', cookie, body: body('install-0002') })), 'phone.tooMany', 409);
+    const res = await keys.POST(ask('/api/phone/keys', { method: 'POST', cookie: await signIn(), body: body('install-0001') }));
+    expect(res.status).toBe(200);
+    expect((await saved()).phones).toHaveLength(50);
+    await isRefused(await getMe(first.key));
+    for (const installId of ['short', 'x'.repeat(65), 'has space in it', 7, {}, '']) {
+      await isRefused(await keys.POST(ask('/api/phone/keys', { method: 'POST', cookie: await signIn(), body: body(installId) })), 'phone.badRequest', 400);
+    }
+  });
+
+  it('brings the replaced entry back when the new one could not be saved', async () => {
+    const body = { name: 'Dana iPhone', platform: 'ios', installId: 'install-0001' };
+    const first = await (await keys.POST(ask('/api/phone/keys', { method: 'POST', cookie: await signIn(), body }))).json() as Made;
+    const cookie = await signIn();
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    const open = vi.spyOn(fs, 'open').mockRejectedValue(Object.assign(new Error('full'), { code: 'ENOSPC' }));
+    expect((await keys.POST(ask('/api/phone/keys', { method: 'POST', cookie, body }))).status).toBeGreaterThanOrEqual(500);
+    open.mockRestore();
+    expect((await getMe(first.key)).status).toBe(200);
   });
 
   it('needs the password sign-in: not a key, a wall, the display key, or nothing', async () => {
@@ -190,6 +232,7 @@ describe('what a key opens', () => {
       id, name: 'Test iPhone', memberId: null, quiet: null, view: { kind: 'grownUp' },
       people: [{ id: 'm1', name: 'Dana', emoji: '⚽' }, { id: 'm2', name: 'Noah', emoji: null }],
       choices: { rewards: false, allDone: false, notes: false, timers: false },
+      push: { on: false },
     });
     await isRefused(await me.GET(ask(`/api/phone/me?token=${key}&key=${key}&authorization=Bearer%20${key}`)));
     await isRefused(await me.GET(ask('/api/phone/me', { cookie: `hs-session=${key}; hs-display=${key}` })));

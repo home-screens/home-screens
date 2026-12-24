@@ -55,6 +55,8 @@ function makeRequest(
     /** Client-supplied spoof headers: extractIp must ignore both. */
     xForwardedFor?: string;
     xRealIp?: string;
+    /** What a browser says of the page that made the request. */
+    origin?: string;
   },
 ) {
   const method = opts?.method ?? 'GET';
@@ -87,6 +89,8 @@ function makeRequest(
         if (lower === 'x-hs-client-ip') return clientIp;
         if (lower === 'x-forwarded-for') return xForwardedFor;
         if (lower === 'x-real-ip') return xRealIp;
+        if (lower === 'origin') return opts?.origin ?? null;
+        if (lower === 'host') return 'localhost:3000';
         return null;
       },
     },
@@ -395,6 +399,18 @@ describe('proxy: auth enabled: API write operations require authentication', () 
       });
     }
   }
+});
+
+describe('proxy: a write from another website\'s page', () => {
+  it('is refused with a code an app can read, whether or not there is a password', async () => {
+    for (const mode of ['enabled', 'disabled'] as const) {
+      const proxy = await loadProxyWithAuth(mode);
+      const result = proxy(makeRequest('/api/config', { method: 'PUT', origin: 'https://elsewhere.example', cookie: 'hs-session=token' }));
+      expect(result).toBeInstanceOf(Response);
+      expect((result as Response).status).toBe(403);
+      expect(await (result as Response).json()).toEqual({ error: 'Access denied', reason: 'cross_origin', code: 'access.crossOrigin' });
+    }
+  });
 });
 
 describe('proxy: auth enabled: /chores kid view POSTs are LAN-public', () => {
@@ -916,7 +932,7 @@ async function is403IpRestricted(result: unknown): Promise<boolean> {
   if (!(result instanceof Response)) return false;
   if (result.status !== 403) return false;
   const body = await result.json();
-  return body.error === 'Access denied' && body.reason === 'ip_restricted';
+  return body.error === 'Access denied' && body.reason === 'ip_restricted' && body.code === 'access.addressNotAllowed';
 }
 
 describe('proxy: IP access restriction (feature inactive)', () => {

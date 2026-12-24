@@ -80,6 +80,8 @@ export function madeUpLine(over: { helper?: RemoteHelper | null } = {}) {
     /** Stopping the helper goes wrong. */
     stopThrows: false,
     lastOpenedAt: null as number | null,
+    /** The door is on the port the service sends visitors to. */
+    doorWhereServiceSends: true,
     notes: [] as string[],
   };
   let nonces = 0;
@@ -131,6 +133,7 @@ export function madeUpLine(over: { helper?: RemoteHelper | null } = {}) {
       expect() {},
       arrived: (nonce) => world.arrived.has(nonce),
       lastOpenedAt: () => world.lastOpenedAt,
+      whereServiceSends: () => world.doorWhereServiceSends,
     },
     process: {
       start() {

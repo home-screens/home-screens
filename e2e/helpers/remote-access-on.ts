@@ -51,7 +51,7 @@ export async function launchOnHub(service: FakeRemoteService, nth = 0): Promise<
   const doorPort = await doorPortFor(nth);
   const server = await launchServer(
     { 'config.json': baseConfig() },
-    { HS_REMOTE_ACCESS: '1', HS_REMOTE_SERVICE_URL: service.url, HS_REMOTE_HELPER_PATH: STAND_IN, HS_REMOTE_PORT: String(doorPort) },
+    { HS_REMOTE_ACCESS: '1', HS_REMOTE_SERVICE_URL: service.url, HS_REMOTE_HELPER_PATH: STAND_IN, HS_REMOTE_PORT: String(doorPort), HS_REMOTE_SERVICE_PORT: String(doorPort) },
   );
   return { server, door: `http://127.0.0.1:${doorPort}`, doorPort };
 }

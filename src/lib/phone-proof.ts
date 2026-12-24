@@ -7,11 +7,11 @@
  */
 import crypto from 'node:crypto';
 
-const USE = 'home-screens/hello/1';
+export const PROOF_USE = 'home-screens/hello/1';
 /** 32 bytes in base64, written the one way they can be. */
-const NONCE = /^[A-Za-z0-9+/]{42}[AEIMQUYcgkosw048]=$/;
+export const PROOF_NONCE = /^[A-Za-z0-9+/]{42}[AEIMQUYcgkosw048]=$/;
 
-export const isProofNonce = (value: unknown): value is string => typeof value === 'string' && NONCE.test(value);
+export const isProofNonce = (value: unknown): value is string => typeof value === 'string' && PROOF_NONCE.test(value);
 
 /**
  * `host` is where the phone's question arrived. Whoever took over an old
@@ -20,6 +20,6 @@ export const isProofNonce = (value: unknown): value is string => typeof value ==
  */
 export function proofForPhone(phone: { id: string; sealKey: string }, nonce: string, host: string): string {
   // The key that locks notifications is not used for a second thing: this makes another from it.
-  const key = crypto.createHmac('sha256', Buffer.from(phone.sealKey, 'base64')).update(USE).digest();
+  const key = crypto.createHmac('sha256', Buffer.from(phone.sealKey, 'base64')).update(PROOF_USE).digest();
   return crypto.createHmac('sha256', key).update(`${nonce}\n${phone.id}\n${host.toLowerCase()}`).digest('base64');
 }

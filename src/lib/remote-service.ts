@@ -13,7 +13,18 @@
  * behind it and the real one adds its own deadline.
  */
 
-export type ServiceFetch = (url: string, init: { method: string; headers: Record<string, string>; body?: string }) => Promise<Response>;
+/**
+ * `timeoutMs` is how long this one ask may take when it is not the usual
+ * few seconds: making or closing a line is several steps on the service's
+ * side. Whoever hands the fetch in keeps to it.
+ */
+export type ServiceFetch = (url: string, init: { method: string; headers: Record<string, string>; body?: string; timeoutMs?: number }) => Promise<Response>;
+
+/** How long the hub waits for the service to make a line, hand over a new secret for it, or close it. */
+const LINE_CALL_TIMEOUT_MS = 30_000;
+
+/** The helpers this release can run, as the service is told when it is asked to make a line. */
+const CONNECTORS = ['cloudflared'] as const;
 
 /** The service could not be asked, or answered something that is not an answer. */
 export interface ServiceUnreachable {
@@ -30,6 +41,16 @@ export interface ServiceRefused {
 }
 
 export type ServiceFailure = ServiceUnreachable | ServiceRefused;
+
+/**
+ * The service answered with something this release does not know how to use
+ * (a helper of another kind). Asking again would get the same answer, so
+ * nothing is tried again: this Home Screens needs an update.
+ */
+export interface ServiceNeedsNewerHub {
+  ok: false;
+  reason: 'updateNeeded';
+}
 
 export interface LinkStarted {
   ok: true;
@@ -54,12 +75,15 @@ export type LinkPoll =
 /** The one thing between a linked hub and working, as the service names it. */
 export type ServiceNextStep = 'subscribe' | 'chooseAddress' | 'setUp' | null;
 
+/** `other` is a step this release has no name for: the service is ahead of it, and this Home Screens needs an update. */
+export type HeardNextStep = ServiceNextStep | 'other';
+
 export interface HubStanding {
   ok: true;
   subscribed: boolean;
   /** The family's address, `https://smith.example`, once they have chosen one. */
   address: string | null;
-  next: ServiceNextStep;
+  next: HeardNextStep;
   /** The service holds a line for this hub. False once it has closed the address. */
   setUp: boolean;
   /** The website's own origin. */
@@ -95,8 +119,8 @@ export interface RemoteService {
   hubStanding(hubKey: string): Promise<HubStanding | ServiceFailure>;
   unlink(hubKey: string): Promise<{ ok: true } | ServiceFailure>;
   /** Asks the service to make this hub's line. Refused with `hub.alreadySetUp` when it holds one: ask `rotate`. */
-  setUp(hubKey: string): Promise<LineSetUp | ServiceFailure>;
-  rotate(hubKey: string): Promise<LineRotated | ServiceFailure>;
+  setUp(hubKey: string): Promise<LineSetUp | ServiceFailure | ServiceNeedsNewerHub>;
+  rotate(hubKey: string): Promise<LineRotated | ServiceFailure | ServiceNeedsNewerHub>;
   /** Tells the service this hub closed its address itself, so the line is taken down. The hub stays linked. Safe to repeat. */
   cutOff(hubKey: string): Promise<{ ok: true } | ServiceFailure>;
   /**
@@ -111,6 +135,7 @@ export interface RemoteService {
 }
 
 const UNREACHABLE: ServiceUnreachable = { ok: false, reason: 'unreachable' };
+const UPDATE_NEEDED: ServiceNeedsNewerHub = { ok: false, reason: 'updateNeeded' };
 
 const DEVICE_CODE = /^hsd_[A-Za-z0-9_-]{20,200}$/;
 const HUB_KEY = /^hsk_[A-Za-z0-9_-]{20,200}$/;
@@ -121,11 +146,16 @@ const USER_CODE = /^[A-Z2-9]{4}-[A-Z2-9]{4}$/;
 /** What the helper signs in with: one run of base64, with nothing that could be read as anything else. */
 const HELPER_SECRET = /^[A-Za-z0-9+/_=-]{16,4096}$/;
 
-/** The secret out of `{ connector: { kind: 'cloudflared', token } }`, or null for any other shape. */
-function helperSecret(connector: unknown): string | null {
-  if (!connector || typeof connector !== 'object') return null;
+/**
+ * The secret out of `{ connector: { kind: 'cloudflared', token } }`. A
+ * connector of a kind this release cannot run is a service that is ahead of
+ * it; any other shape is no answer at all.
+ */
+function helperSecret(connector: unknown): string | ServiceNeedsNewerHub | ServiceUnreachable {
+  if (!connector || typeof connector !== 'object') return UNREACHABLE;
   const { kind, token } = connector as Json;
-  return kind === 'cloudflared' && typeof token === 'string' && HELPER_SECRET.test(token) ? token : null;
+  if (typeof kind === 'string' && !(CONNECTORS as readonly string[]).includes(kind)) return UPDATE_NEEDED;
+  return kind === 'cloudflared' && typeof token === 'string' && HELPER_SECRET.test(token) ? token : UNREACHABLE;
 }
 
 /** The shortest and longest wait between asks the hub will take from the service, in seconds. */
@@ -186,7 +216,7 @@ async function readObject(res: Response): Promise<Json | null> {
 }
 
 export function createRemoteService(baseUrl: string, fetchImpl: ServiceFetch): RemoteService {
-  async function ask(method: 'GET' | 'POST', path: string, options: { body?: Json; hubKey?: string } = {}): Promise<{ ok: true; json: Json } | ServiceFailure> {
+  async function ask(method: 'GET' | 'POST', path: string, options: { body?: Json; hubKey?: string; timeoutMs?: number } = {}): Promise<{ ok: true; json: Json } | ServiceFailure> {
     let res: Response;
     try {
       res = await fetchImpl(`${baseUrl}${path}`, {
@@ -197,6 +227,7 @@ export function createRemoteService(baseUrl: string, fetchImpl: ServiceFetch): R
           ...(options.hubKey ? { Authorization: `Bearer ${options.hubKey}` } : {}),
         },
         ...(options.body ? { body: JSON.stringify(options.body) } : {}),
+        ...(options.timeoutMs ? { timeoutMs: options.timeoutMs } : {}),
       });
     } catch {
       return UNREACHABLE;
@@ -250,13 +281,14 @@ export function createRemoteService(baseUrl: string, fetchImpl: ServiceFetch): R
       if (!answer.ok) return answer;
       const { subscribed, address, next, website } = answer.json;
       if (typeof subscribed !== 'boolean') return UNREACHABLE;
-      if (next !== null && next !== 'subscribe' && next !== 'chooseAddress' && next !== 'setUp') return UNREACHABLE;
+      // Absent is no answer. A word this release does not know is an answer, from a service that is ahead of it.
+      if (next !== null && typeof next !== 'string') return UNREACHABLE;
       return {
         ok: true,
         subscribed,
         // Only where it is, never a path or a question after it: the hub shows it and later asks for it.
         address: webOrigin(address),
-        next,
+        next: next === null || next === 'subscribe' || next === 'chooseAddress' || next === 'setUp' ? next : 'other',
         // Older answers did not say; a hub that is on finds out from its helper instead.
         setUp: answer.json.setUp !== false,
         website: webOrigin(website),
@@ -271,22 +303,23 @@ export function createRemoteService(baseUrl: string, fetchImpl: ServiceFetch): R
     },
 
     async setUp(hubKey) {
-      const answer = await ask('POST', '/v1/hub/set-up', { hubKey });
+      // Says which helpers this release can run, so a service with none of them to offer can say so.
+      const answer = await ask('POST', '/v1/hub/set-up', { hubKey, body: { connectors: [...CONNECTORS] }, timeoutMs: LINE_CALL_TIMEOUT_MS });
       if (!answer.ok) return answer;
       const secret = helperSecret(answer.json.connector);
-      if (!secret) return UNREACHABLE;
+      if (typeof secret !== 'string') return secret;
       return { ok: true, address: webOrigin(answer.json.address), secret };
     },
 
     async rotate(hubKey) {
-      const answer = await ask('POST', '/v1/hub/rotate', { hubKey });
+      const answer = await ask('POST', '/v1/hub/rotate', { hubKey, timeoutMs: LINE_CALL_TIMEOUT_MS });
       if (!answer.ok) return answer;
       const secret = helperSecret(answer.json.connector);
-      return secret ? { ok: true, secret } : UNREACHABLE;
+      return typeof secret === 'string' ? { ok: true, secret } : secret;
     },
 
     async cutOff(hubKey) {
-      const answer = await ask('POST', '/v1/hub/cut-off', { hubKey });
+      const answer = await ask('POST', '/v1/hub/cut-off', { hubKey, timeoutMs: LINE_CALL_TIMEOUT_MS });
       return answer.ok ? { ok: true } : answer;
     },
 

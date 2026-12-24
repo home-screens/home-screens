@@ -14,7 +14,9 @@
       "alreadyLinked": "Det här Home Screens är redan kopplat till ett konto.",
       "notLinked": "Det här Home Screens är inte kopplat till något konto än.",
       "notReady": "Det finns fortfarande något att göra klart på webbplatsen först.",
-      "cannotRun": "Fjärråtkomst kan inte köras på den här datorn."
+      "cannotRun": "Fjärråtkomst kan inte köras på den här datorn.",
+      "updateNeeded": "Fjärråtkomsten kräver en nyare version av Home Screens än den här. Uppdatera den först.",
+      "doorMoved": "Fjärråtkomsten fungerar bara när Home Screens väntar på besökare på port 3001, och den här är inställd på en annan. Ta bort inställningen HS_REMOTE_PORT där Home Screens startas, starta om det och försök sedan igen."
     }
   },
   "languageAndRegion": {
@@ -3016,6 +3018,10 @@
           "closedByService": "Din adress stängdes från ditt konto på webbplatsen.",
           "badRouting": "Home Screens stängde din adress för att skydda ditt hem.",
           "sorted": "Home Screens stängde din adress för ett tag sedan. Det som var i vägen är åtgärdat."
+        },
+        "keyRefused": {
+          "title": "Fjärråtkomsttjänsten känner inte igen den här Home Screens just nu",
+          "body": "Din adress är stängd tills vidare, och Home Screens fortsätter att fråga av sig självt. Om tjänsten bara tappade bort sig en stund kommer allt tillbaka utan att du behöver göra något. Om den fortfarande inte känner igen den här Home Screens efter ett dygn tas kopplingen bort här, och du kan koppla den igen."
         }
       },
       "notices": {
@@ -3124,6 +3130,19 @@
         "stopped-badRouting": {
           "title": "Fjärråtkomsten stängdes för att skydda ditt hem",
           "body": "Fjärråtkomsttjänsten försökte skicka besökare någon annanstans än till dörren som det här Home Screens har för besök utifrån, så Home Screens stängde din adress direkt. Inget hemma har ändrats. Hör av dig till oss innan du slår på fjärråtkomsten igen."
+        },
+        "failed-busy": {
+          "title": "Din adress håller fortfarande på att göras i ordning",
+          "body": "Fjärråtkomsttjänsten håller fortfarande på med det som startades nyss. Vänta en minut och försök sedan igen."
+        },
+        "failed-doorMoved": {
+          "title": "Home Screens väntar på besökare på fel ställe",
+          "body": "Fjärråtkomsten skickar besökare till port 3001 på den här datorn, och den här Home Screens är inställd på att vänta på dem någon annanstans. Ta bort inställningen HS_REMOTE_PORT där Home Screens startas, starta om det och försök sedan igen."
+        },
+        "updateNeeded": {
+          "title": "Uppdatera Home Screens för att använda fjärråtkomst",
+          "body": "Fjärråtkomsten kräver en nyare version av Home Screens än den här. Uppdateringen tar några minuter.",
+          "bodyElsewhere": "Fjärråtkomsten kräver en nyare version av Home Screens än den här. Hämta den senaste versionen av Home Screens på datorn som kör det, på samma sätt som det installerades."
         }
       },
       "intro": {

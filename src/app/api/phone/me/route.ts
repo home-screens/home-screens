@@ -25,6 +25,8 @@ function describe(phone: PhoneEntry, members: readonly FamilyMember[]) {
     choices: phone.choices,
     quiet: phone.quiet,
     view: phone.view,
+    // Whether the hub has somewhere to send this phone's notifications. The address itself is never answered.
+    push: { on: phone.push !== null },
   };
 }
 

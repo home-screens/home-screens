@@ -97,13 +97,13 @@ function rig() {
       if (made.world.doorOpen && supervisor.state().link === 'connected') made.world.arrived.add(nonce);
     },
     now: clock.now, later: clock.later, service,
-  }, { async unlinkedElsewhere() { hooks.unlinked += 1; }, askService() { hooks.asks += 1; } });
+  }, { async keyRefused() { hooks.unlinked += 1; }, askService() { hooks.asks += 1; } });
   const facts = async () => line.facts((await readRemoteAccess()).access);
   return { line, world: made.world, helper, supervisor, clock, facts, asked, hooks, last: () => helper.children[helper.children.length - 1] };
 }
 
 beforeEach(() => {
-  kept.file = { linking: null, linked: { hubKey: HUB_KEY, label: 'Kitchen', linkedAt: 1 }, ended: null, access: null } satisfies RemoteAccessFile;
+  kept.file = { linking: null, linked: { hubKey: HUB_KEY, label: 'Kitchen', linkedAt: 1, refusedSince: null }, ended: null, access: null } satisfies RemoteAccessFile;
 });
 
 describe('turning on with the real keeper of the helper', () => {

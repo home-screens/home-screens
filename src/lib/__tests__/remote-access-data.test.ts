@@ -2,7 +2,8 @@ import { describe, it, expect, beforeEach } from 'vitest';
 import { promises as fs } from 'fs';
 import path from 'path';
 import {
-  cancelPendingLink, endPendingLink, forgetHubLink, readRemoteAccess, saveHubLink, savePendingLink, updateAccess,
+  cancelPendingLink, endPendingLink, forgetHubLink, keyRefusalNow, noteKeyStanding, readRemoteAccess, saveHubLink, savePendingLink,
+  updateAccess,
   type PendingLink,
 } from '../remote-access-data';
 
@@ -21,6 +22,33 @@ const PENDING: PendingLink = {
 
 beforeEach(async () => {
   await fs.rm(FILE(), { force: true });
+});
+
+describe('a key the service says it does not know', () => {
+  const DAY = 24 * 60 * 60_000;
+
+  it('is kept for a day from the first refusal, and given up after it', () => {
+    expect(keyRefusalNow(null, 1000)).toBe('keep');
+    expect(keyRefusalNow(1000, 1000)).toBe('keep');
+    expect(keyRefusalNow(1000, 1000 + DAY - 1)).toBe('keep');
+    expect(keyRefusalNow(1000, 1000 + DAY)).toBe('forget');
+  });
+
+  it('is not given up on the word of a clock that was wrong: a refusal noted in the future counts from now', () => {
+    expect(keyRefusalNow(10 * DAY, 1000)).toBe('keep');
+  });
+
+  it('remembers the first refusal until the service knows the key again, for that key only', async () => {
+    await saveHubLink({ hubKey: HUB_KEY, label: 'Kitchen', linkedAt: 5 });
+    expect(await noteKeyStanding(HUB_KEY, 100)).toBe(100);
+    expect(await noteKeyStanding(HUB_KEY, 900)).toBe(100);
+    expect((await readRemoteAccess()).linked?.refusedSince).toBe(100);
+    expect(await noteKeyStanding(`hsk_${'x'.repeat(40)}`, null)).toBeNull();
+    expect((await readRemoteAccess()).linked?.refusedSince).toBe(100);
+    expect(await noteKeyStanding(HUB_KEY, null)).toBeNull();
+    expect((await readRemoteAccess()).linked?.refusedSince).toBeNull();
+    expect(await noteKeyStanding(HUB_KEY, 2000)).toBe(2000);
+  });
 });
 
 describe('data/remote-access.json', () => {
@@ -65,7 +93,7 @@ describe('data/remote-access.json', () => {
   it('a key always wins: it replaces a code, and an ending', async () => {
     await savePendingLink(PENDING);
     await saveHubLink({ hubKey: HUB_KEY, label: 'Kitchen', linkedAt: 5 });
-    expect(await readRemoteAccess()).toEqual({ linking: null, linked: { hubKey: HUB_KEY, label: 'Kitchen', linkedAt: 5 }, ended: null, access: null });
+    expect(await readRemoteAccess()).toEqual({ linking: null, linked: { hubKey: HUB_KEY, label: 'Kitchen', linkedAt: 5, refusedSince: null }, ended: null, access: null });
     // The long code is gone from the file once it has done its job.
     expect(await fs.readFile(FILE(), 'utf8')).not.toContain(PENDING.deviceCode);
   });
@@ -92,12 +120,12 @@ describe('data/remote-access.json', () => {
   });
 
   describe('whether the address is meant to be open', () => {
-    const ON = { wanted: true, stopped: null, failed: null, proved: true, address: 'https://smith.example' } as const;
+    const ON = { wanted: true, stopped: null, failed: null, proved: true, address: 'https://smith.example', cutOffOwed: false } as const;
 
     it('is kept for the hub linked with that key, and for no other', async () => {
       await saveHubLink({ hubKey: HUB_KEY, label: 'Kitchen', linkedAt: 5 });
       expect(await updateAccess(HUB_KEY, (before) => {
-        expect(before).toEqual({ wanted: false, stopped: null, failed: null, proved: false, address: null });
+        expect(before).toEqual({ wanted: false, stopped: null, failed: null, proved: false, address: null, cutOffOwed: false });
         return { ...ON };
       })).toEqual(ON);
       expect((await readRemoteAccess()).access).toEqual(ON);
@@ -118,7 +146,7 @@ describe('data/remote-access.json', () => {
       await saveHubLink({ hubKey: HUB_KEY, label: 'Kitchen', linkedAt: 5 });
       await updateAccess(HUB_KEY, () => ({ ...ON, wanted: false, stopped: 'networks', failed: { step: 'fetch', problem: 'download' } }));
       const raw = JSON.parse(await fs.readFile(FILE(), 'utf8'));
-      expect(Object.keys(raw.access).sort()).toEqual(['address', 'failed', 'proved', 'stopped', 'wanted']);
+      expect(Object.keys(raw.access).sort()).toEqual(['address', 'cutOffOwed', 'failed', 'proved', 'stopped', 'wanted']);
       expect((await fs.stat(FILE())).mode & 0o777).toBe(0o600);
     });
 
@@ -128,7 +156,7 @@ describe('data/remote-access.json', () => {
         linked: { hubKey: HUB_KEY, label: 'Kitchen', linkedAt: 5 },
         access: { wanted: 'yes', stopped: 'boredom', failed: { step: 'fly', problem: 'download' }, proved: 1, address: 7 },
       }));
-      expect((await readRemoteAccess()).access).toEqual({ wanted: false, stopped: null, failed: null, proved: false, address: null });
+      expect((await readRemoteAccess()).access).toEqual({ wanted: false, stopped: null, failed: null, proved: false, address: null, cutOffOwed: false });
       await fs.writeFile(FILE(), JSON.stringify({ linked: null, access: { ...ON } }));
       expect((await readRemoteAccess()).access).toBeNull();
     });

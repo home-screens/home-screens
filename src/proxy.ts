@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import type { NextRequest } from 'next/server';
 import { readFileSync, statSync } from 'fs';
 import path from 'path';
+import { ADDRESS_NOT_ALLOWED, CROSS_ORIGIN } from '@/lib/access-refusals';
 import { authPosture } from '@/lib/auth-posture';
 import { CLIENT_IP_HEADER } from '@/lib/client-ip';
 import { getDataRoot } from '@/lib/data-root';
@@ -273,10 +274,7 @@ export function proxy(request: NextRequest) {
       const clientIp = extractIp(request);
       if (!isIpAllowed(clientIp, config.ipAllowlist)) {
         if (pathname.startsWith('/api/')) {
-          return Response.json(
-            { error: 'Access denied', reason: 'ip_restricted' },
-            { status: 403 },
-          );
+          return Response.json(ADDRESS_NOT_ALLOWED, { status: 403 });
         }
         // Page routes → redirect to /login (where the note explains the
         // situation), remembering the page so it can go back by itself once
@@ -305,10 +303,7 @@ export function proxy(request: NextRequest) {
       allowedOrigins,
     })
   ) {
-    return Response.json(
-      { error: 'Access denied', reason: 'cross_origin' },
-      { status: 403 },
-    );
+    return Response.json(CROSS_ORIGIN, { status: 403 });
   }
 
   // ─── Auth cookie gate ───────────────────────

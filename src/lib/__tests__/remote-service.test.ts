@@ -194,9 +194,16 @@ describe('a linked hub', () => {
     expect(await service.hubStanding(HUB_KEY)).toMatchObject({ address: null, website: null, next: 'chooseAddress' });
   });
 
-  it('treats a next step it has never heard of as no answer', async () => {
+  it('reads a next step it has never heard of as one for a newer Home Screens, and the rest of the answer with it', async () => {
     const { service } = serviceAnswering(() => json({ ...STANDING, next: 'dance' }));
-    expect(await service.hubStanding(HUB_KEY)).toEqual({ ok: false, reason: 'unreachable' });
+    expect(await service.hubStanding(HUB_KEY)).toMatchObject({ ok: true, subscribed: true, next: 'other', address: 'https://smith.example' });
+  });
+
+  it('treats a next step that is not a word, or is missing, as no answer', async () => {
+    for (const next of [7, undefined, { step: 'setUp' }]) {
+      const { service } = serviceAnswering(() => json({ ...STANDING, next }));
+      expect(await service.hubStanding(HUB_KEY)).toEqual({ ok: false, reason: 'unreachable' });
+    }
   });
 
   it('hears that the service no longer knows its key', async () => {
@@ -217,9 +224,11 @@ describe('a linked hub', () => {
   it('tells the service the address was closed from here, with its key', async () => {
     const { service, fetchImpl } = serviceAnswering(() => json({ setUp: false, link: 'none' }));
     expect(await service.cutOff(HUB_KEY)).toEqual({ ok: true });
+    // Closing a line is several steps on the service's side, so it is given longer than a question.
     expect(fetchImpl).toHaveBeenCalledWith('https://api.example/v1/hub/cut-off', {
       method: 'POST',
       headers: { Accept: 'application/json', Authorization: `Bearer ${HUB_KEY}` },
+      timeoutMs: 30_000,
     });
     const { service: busy } = serviceAnswering(() => json({ error: { code: 'request.tooMany', message: 'Slow down.' } }, 429));
     expect(await busy.cutOff(HUB_KEY)).toEqual({ ok: false, reason: 'refused', status: 429, code: 'request.tooMany' });
@@ -240,16 +249,37 @@ describe('asking the service to open the address', () => {
   it('asks with its key and reads the address and the secret', async () => {
     const { service, fetchImpl } = serviceAnswering(() => json(SET_UP));
     expect(await service.setUp(HUB_KEY)).toEqual({ ok: true, address: 'https://smith.example', secret: SECRET });
+    // It says which helpers it can run, and waits half a minute: making a line is several steps.
     expect(fetchImpl).toHaveBeenCalledWith('https://api.example/v1/hub/set-up', {
       method: 'POST',
-      headers: { Accept: 'application/json', Authorization: `Bearer ${HUB_KEY}` },
+      headers: { Accept: 'application/json', 'Content-Type': 'application/json', Authorization: `Bearer ${HUB_KEY}` },
+      body: JSON.stringify({ connectors: ['cloudflared'] }),
+      timeoutMs: 30_000,
     });
+  });
+
+  it('gives an ordinary question no longer wait of its own', async () => {
+    const { service, fetchImpl } = serviceAnswering(() => json({ linked: false }));
+    await service.unlink(HUB_KEY);
+    expect(fetchImpl.mock.calls[0][1]).not.toHaveProperty('timeoutMs');
+  });
+
+  it('says this Home Screens needs an update when the helper handed over is of a kind it does not run', async () => {
+    const body = { ...SET_UP, connector: { kind: 'other', token: SECRET } };
+    expect(await serviceAnswering(() => json(body)).service.setUp(HUB_KEY)).toEqual({ ok: false, reason: 'updateNeeded' });
+    expect(await serviceAnswering(() => json(body)).service.rotate(HUB_KEY)).toEqual({ ok: false, reason: 'updateNeeded' });
+  });
+
+  it('hears the service say it has nothing this release can run', async () => {
+    const { service } = serviceAnswering(() => json({ error: { code: 'hub.updateNeeded', message: 'Update first.' } }, 409));
+    expect(await service.setUp(HUB_KEY)).toEqual({ ok: false, reason: 'refused', status: 409, code: 'hub.updateNeeded' });
   });
 
   it('asks for a new secret the same way', async () => {
     const { service, fetchImpl } = serviceAnswering(() => json({ connector: { kind: 'cloudflared', token: SECRET } }));
     expect(await service.rotate(HUB_KEY)).toEqual({ ok: true, secret: SECRET });
     expect(fetchImpl.mock.calls[0][0]).toBe('https://api.example/v1/hub/rotate');
+    expect(fetchImpl.mock.calls[0][1]).toMatchObject({ timeoutMs: 30_000 });
   });
 
   it.each([
@@ -257,7 +287,6 @@ describe('asking the service to open the address', () => {
     ['a secret with a space in it, which could be read as two things', { ...SET_UP, connector: { kind: 'cloudflared', token: `${SECRET} --url http://x` } }],
     ['a secret that starts like an option', { ...SET_UP, connector: { kind: 'cloudflared', token: ' --hello-world' } }],
     ['a secret with a line break', { ...SET_UP, connector: { kind: 'cloudflared', token: `${SECRET}\nmore` } }],
-    ['a helper it does not run', { ...SET_UP, connector: { kind: 'other', token: SECRET } }],
     ['no helper named', { name: 'smith', address: 'https://smith.example' }],
   ])('takes %s for no answer', async (_name, body) => {
     expect(await serviceAnswering(() => json(body)).service.setUp(HUB_KEY)).toEqual({ ok: false, reason: 'unreachable' });

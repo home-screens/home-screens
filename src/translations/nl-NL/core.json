@@ -174,10 +174,42 @@
       "notLinked": "Home Screens is niet aan je account gekoppeld. Koppel hem eerst opnieuw."
     },
     "phone": {
-      "kidView": "Deze telefoon staat in de kinderweergave. Een volwassene kan hem terugzetten met het wachtwoord."
+      "kidView": "Deze telefoon staat in de kinderweergave. Een volwassene kan hem terugzetten met het wachtwoord.",
+      "unknown": "Deze telefoon is niet meer ingelogd. Log opnieuw in in de Home Screens-app.",
+      "badRequest": "Home Screens begreep dat niet. Probeer het opnieuw, en werk de app bij als het blijft gebeuren.",
+      "nameMissing": "Geef deze telefoon een naam.",
+      "nameTooLong": "De naam van een telefoon mag hooguit {max} tekens lang zijn.",
+      "textMissing": "Typ eerst iets.",
+      "textTooLong": "Dat mag hooguit {max} tekens lang zijn.",
+      "personUnknown": "Die persoon hoort niet meer bij het gezin.",
+      "photoKind": "Die foto kon niet worden gebruikt. Probeer een andere.",
+      "onlyFromOutside": "Dit werkt alleen op het adres dat jullie huis op internet heeft.",
+      "passRefused": "Dat inloggen duurde te lang of is al gebruikt. Probeer het opnieuw.",
+      "signInAgain": "Deze telefoon is uitgelogd bij deze Home Screens. Log opnieuw in bij je account.",
+      "albumGone": "Dat album is er niet meer. Kies een ander.",
+      "itemGone": "Dat staat niet meer op de boodschappenlijst.",
+      "listGone": "Die boodschappenlijst is er niet meer.",
+      "hubNotLinked": "Deze Home Screens is niet meer gekoppeld aan je account. Een volwassene kan hem thuis opnieuw koppelen, in de instellingen van Home Screens.",
+      "noPassword": "Home Screens heeft een wachtwoord nodig voordat een telefoon kan inloggen. Een volwassene kan er een instellen in de instellingen van Home Screens.",
+      "noShoppingList": "Er is nog geen boodschappenlijst om iets op te zetten. Kies er een in de maaltijdinstellingen van je Home Screens en probeer het dan opnieuw.",
+      "timerChanged": "Er loopt nu een andere timer.",
+      "tooMany": "Er zijn al {max} telefoons ingelogd, en meer passen er niet bij. Een volwassene kan er een verwijderen in de instellingen van Home Screens.",
+      "usePassword": "Deze telefoon kan hier niet meer inloggen via het account. Log in met het wachtwoord van Home Screens.",
+      "accountUnreachable": "Home Screens kan je account nu niet controleren. Probeer het over een paar minuten opnieuw.",
+      "shoppingUnreachable": "De boodschappenlijst is nu niet bereikbaar. Probeer het zo opnieuw.",
+      "unreadable": "Home Screens kan zijn lijst met ingelogde telefoons nu niet lezen. Vraag een volwassene om thuis naar Home Screens te kijken.",
+      "tooManyTries": "Te veel pogingen. Probeer het later opnieuw."
     },
     "auth": {
-      "passwordSignInNeeded": "Meld je aan met het wachtwoord om dit te doen."
+      "passwordSignInNeeded": "Meld je aan met het wachtwoord om dit te doen.",
+      "signInNeeded": "Log eerst in."
+    },
+    "app": {
+      "tooOld": "Deze versie van de Home Screens-app is te oud. Werk de app bij en probeer het dan opnieuw."
+    },
+    "access": {
+      "addressNotAllowed": "Home Screens laat alleen bepaalde netwerken binnen, en dat van jou staat niet op de lijst.",
+      "crossOrigin": "Dat kwam van een andere website, dus Home Screens heeft het niet gedaan."
     }
   },
   "today": "Vandaag",

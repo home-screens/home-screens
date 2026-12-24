@@ -14,7 +14,9 @@
       "alreadyLinked": "Ce Home Screens est déjà relié à un compte.",
       "notLinked": "Ce Home Screens n’est encore relié à aucun compte.",
       "notReady": "Il reste d’abord quelque chose à terminer sur le site web.",
-      "cannotRun": "L’accès à distance ne peut pas fonctionner sur cet ordinateur."
+      "cannotRun": "L’accès à distance ne peut pas fonctionner sur cet ordinateur.",
+      "updateNeeded": "L’accès à distance a besoin d’un Home Screens plus récent que celui-ci. Mettez-le d’abord à jour.",
+      "doorMoved": "L’accès à distance ne fonctionne que si Home Screens attend les visiteurs sur le port 3001, et celui-ci a été réglé sur un autre. Retirez le réglage HS_REMOTE_PORT là où Home Screens est démarré, redémarrez-le, puis réessayez."
     }
   },
   "languageAndRegion": {
@@ -3016,6 +3018,10 @@
           "closedByService": "Votre adresse a été fermée depuis votre compte sur le site web.",
           "badRouting": "Home Screens a fermé votre adresse pour protéger votre maison.",
           "sorted": "Home Screens a fermé votre adresse il y a quelque temps. Ce qui gênait est maintenant réglé."
+        },
+        "keyRefused": {
+          "title": "Le service d’accès à distance ne reconnaît pas ce Home Screens pour le moment",
+          "body": "Votre adresse est fermée pour l’instant, et Home Screens continue de demander tout seul. Si le service s’est seulement emmêlé un moment, tout revient sans que vous ayez rien à faire. S’il ne reconnaît toujours pas ce Home Screens au bout d’une journée, le lien est retiré ici et vous pourrez le relier de nouveau."
         }
       },
       "notices": {
@@ -3124,6 +3130,19 @@
         "stopped-badRouting": {
           "title": "L’accès à distance a été fermé pour protéger votre maison",
           "body": "Le service d’accès à distance a voulu envoyer les visiteurs ailleurs que vers la porte que ce Home Screens réserve à l’extérieur. Home Screens a donc fermé votre adresse aussitôt. Rien n’a changé à la maison. Prévenez-nous avant de réactiver l’accès à distance."
+        },
+        "failed-busy": {
+          "title": "Votre adresse est encore en préparation",
+          "body": "Le service d’accès à distance termine encore ce qui a été lancé il y a un instant. Attendez une minute, puis réessayez."
+        },
+        "failed-doorMoved": {
+          "title": "Home Screens attend les visiteurs au mauvais endroit",
+          "body": "L’accès à distance envoie les visiteurs vers le port 3001 de cet ordinateur, et ce Home Screens a été réglé pour les attendre ailleurs. Retirez le réglage HS_REMOTE_PORT là où Home Screens est démarré, redémarrez-le, puis réessayez."
+        },
+        "updateNeeded": {
+          "title": "Mettez à jour Home Screens pour utiliser l’accès à distance",
+          "body": "L’accès à distance a besoin d’un Home Screens plus récent que celui-ci. La mise à jour prend quelques minutes.",
+          "bodyElsewhere": "L’accès à distance a besoin d’un Home Screens plus récent que celui-ci. Récupérez le Home Screens le plus récent sur l’ordinateur où il tourne, de la même façon qu’il a été installé."
         }
       },
       "intro": {

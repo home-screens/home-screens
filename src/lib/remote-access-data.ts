@@ -35,6 +35,25 @@ export interface HubLink {
   hubKey: string;
   label: string;
   linkedAt: number;
+  /**
+   * When the service first said it does not know this key, or null while it
+   * knows it. The key is kept for a day from then (`keyRefusalNow`), in case
+   * the service only lost track of this hub for a while.
+   */
+  refusedSince: number | null;
+}
+
+/** How long a key the service says it does not know is kept, and asked about again, before the hub gives the link up. */
+const KEY_REFUSED_FORGET_MS = 24 * 60 * 60_000;
+
+/**
+ * What to do with a key the service has just refused again: go on keeping
+ * it, or give the link up. A first refusal noted in the future was noted
+ * while this computer's clock was wrong (a Pi has none of its own), and
+ * counts from now.
+ */
+export function keyRefusalNow(refusedSince: number | null, now: number): 'keep' | 'forget' {
+  return refusedSince !== null && refusedSince <= now && now - refusedSince >= KEY_REFUSED_FORGET_MS ? 'forget' : 'keep';
 }
 
 /**
@@ -66,6 +85,12 @@ export type TurnOnProblem =
   | 'unreachable'
   /** The service is turning this hub away for asking too often. */
   | 'tooMany'
+  /** The service is still making this hub's line from an earlier ask. It passes in a few minutes. */
+  | 'busy'
+  /** The service has nothing this release can use: this Home Screens needs an update. */
+  | 'updateNeeded'
+  /** The door for outside is not on the port the service sends visitors to. */
+  | 'doorMoved'
   /** The family has no address yet. */
   | 'noAddress'
   /** The helper's download stopped part way. */
@@ -95,9 +120,15 @@ export interface AccessState {
   proved: boolean;
   /** The family's address as the service last gave it. */
   address: string | null;
+  /**
+   * The hub closed the address and the service has not heard: it still holds
+   * the line, and would call this Home Screens offline. Asked again until it
+   * answers.
+   */
+  cutOffOwed: boolean;
 }
 
-export const ACCESS_OFF: AccessState = { wanted: false, stopped: null, failed: null, proved: false, address: null };
+export const ACCESS_OFF: AccessState = { wanted: false, stopped: null, failed: null, proved: false, address: null, cutOffOwed: false };
 
 export interface RemoteAccessFile {
   linking: PendingLink | null;
@@ -111,11 +142,11 @@ const EMPTY: RemoteAccessFile = { linking: null, linked: null, ended: null, acce
 
 const STOPS: readonly AccessStop[] = ['password', 'networks', 'subscription', 'closedByService', 'badRouting'];
 const STEPS: readonly TurnOnStep[] = ['setUp', 'fetch', 'check', 'start', 'try'];
-const PROBLEMS: readonly TurnOnProblem[] = ['unreachable', 'tooMany', 'noAddress', 'download', 'notReal', 'storage', 'doorTaken', 'wontRun', 'notConnected', 'notAnswering'];
+const PROBLEMS: readonly TurnOnProblem[] = ['unreachable', 'tooMany', 'busy', 'updateNeeded', 'doorMoved', 'noAddress', 'download', 'notReal', 'storage', 'doorTaken', 'wontRun', 'notConnected', 'notAnswering'];
 
 function cleanAccess(raw: unknown): AccessState | null {
   if (!raw || typeof raw !== 'object') return null;
-  const access = raw as { wanted?: unknown; stopped?: unknown; failed?: { step?: unknown; problem?: unknown } | null; proved?: unknown; address?: unknown };
+  const access = raw as { wanted?: unknown; stopped?: unknown; failed?: { step?: unknown; problem?: unknown } | null; proved?: unknown; address?: unknown; cutOffOwed?: unknown };
   const failed = access.failed && STEPS.includes(access.failed.step as TurnOnStep) && PROBLEMS.includes(access.failed.problem as TurnOnProblem)
     ? { step: access.failed.step as TurnOnStep, problem: access.failed.problem as TurnOnProblem }
     : null;
@@ -125,6 +156,7 @@ function cleanAccess(raw: unknown): AccessState | null {
     failed,
     proved: access.proved === true,
     address: isText(access.address) ? access.address : null,
+    cutOffOwed: access.cutOffOwed === true,
   };
 }
 
@@ -165,6 +197,7 @@ function clean(raw: unknown): RemoteAccessFile {
         hubKey: file.linked.hubKey,
         label: isText(file.linked.label) ? file.linked.label : '',
         linkedAt: isTime(file.linked.linkedAt) ? file.linked.linkedAt : 0,
+        refusedSince: isTime(file.linked.refusedSince) ? file.linked.refusedSince : null,
       }
     : null;
   const ended = file.ended === 'expired' || file.ended === 'refused' || file.ended === 'unlinkedElsewhere' ? file.ended : null;
@@ -185,8 +218,8 @@ export async function savePendingLink(linking: PendingLink): Promise<void> {
  * The website said yes: keep the key. A key always wins, whatever else the
  * file held, since the service hands it over once and never again.
  */
-export async function saveHubLink(linked: HubLink): Promise<void> {
-  await store.updateAtomic(() => ({ linking: null, linked, ended: null, access: null }));
+export async function saveHubLink(linked: Omit<HubLink, 'refusedSince'>): Promise<void> {
+  await store.updateAtomic(() => ({ linking: null, linked: { ...linked, refusedSince: null }, ended: null, access: null }));
 }
 
 /**
@@ -227,6 +260,24 @@ export async function forgetHubLink(hubKey: string, ended: LinkEnding | null): P
     return { ...file, linked: null, ended, access: null };
   });
   return was;
+}
+
+/**
+ * Notes what the service just said about this key: `refusedAt` when it did
+ * not know it, null when it did. Answers when it was first refused (null
+ * once it is known again, or when that key is no longer the hub's). The
+ * first refusal stands until the service knows the key again.
+ */
+export async function noteKeyStanding(hubKey: string, refusedAt: number | null): Promise<number | null> {
+  let since: number | null = null;
+  await store.updateAtomic((before) => {
+    const file = clean(before);
+    if (file.linked?.hubKey !== hubKey) return before;
+    since = refusedAt === null ? null : file.linked.refusedSince ?? refusedAt;
+    if (since === file.linked.refusedSince) return before;
+    return { ...file, linked: { ...file.linked, refusedSince: since } };
+  });
+  return since;
 }
 
 /**

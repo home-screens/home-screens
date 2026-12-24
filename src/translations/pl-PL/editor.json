@@ -14,7 +14,9 @@
       "alreadyLinked": "Ta kopia Home Screens jest już powiązana z kontem.",
       "notLinked": "Ta kopia Home Screens nie jest jeszcze powiązana z kontem.",
       "notReady": "Najpierw trzeba jeszcze coś dokończyć na stronie internetowej.",
-      "cannotRun": "Na tym komputerze dostęp zdalny nie może działać."
+      "cannotRun": "Na tym komputerze dostęp zdalny nie może działać.",
+      "updateNeeded": "Dostęp zdalny wymaga nowszej wersji Home Screens. Najpierw ją zaktualizuj.",
+      "doorMoved": "Dostęp zdalny działa tylko wtedy, gdy Home Screens czeka na odwiedzających na porcie 3001, a ten ustawiono na inny. Usuń ustawienie HS_REMOTE_PORT w miejscu, w którym uruchamiany jest Home Screens, uruchom go ponownie, a potem spróbuj jeszcze raz."
     }
   },
   "languageAndRegion": {
@@ -3088,6 +3090,10 @@
           "closedByService": "Twój adres zamknięto z twojego konta na stronie internetowej.",
           "badRouting": "Twój adres został zamknięty przez Home Screens, żeby chronić twój dom.",
           "sorted": "Jakiś czas temu twój adres został zamknięty przez Home Screens. Przeszkoda została już usunięta."
+        },
+        "keyRefused": {
+          "title": "Usługa dostępu zdalnego nie rozpoznaje teraz tego Home Screens",
+          "body": "Twój adres jest na razie zamknięty, a Home Screens sam pyta dalej. Jeśli usługa tylko na chwilę się pogubiła, wszystko wróci bez twojej pomocy. Jeśli po dobie nadal nie będzie rozpoznawać tego Home Screens, powiązanie zostanie tu usunięte i będzie można powiązać go od nowa."
         }
       },
       "notices": {
@@ -3196,6 +3202,19 @@
         "stopped-badRouting": {
           "title": "Dostęp zdalny zamknięto, żeby chronić twój dom",
           "body": "Usługa dostępu zdalnego próbowała skierować odwiedzających gdzie indziej niż do wejścia, które ta kopia Home Screens ma dla połączeń z zewnątrz, więc twój adres został od razu zamknięty. W domu nic się nie zmieniło. Daj nam znać, zanim włączysz dostęp zdalny ponownie."
+        },
+        "failed-busy": {
+          "title": "Twój adres jest jeszcze przygotowywany",
+          "body": "Usługa dostępu zdalnego wciąż kończy to, co zaczęło się przed chwilą. Odczekaj minutę, a potem spróbuj ponownie."
+        },
+        "failed-doorMoved": {
+          "title": "Home Screens czeka na odwiedzających w złym miejscu",
+          "body": "Dostęp zdalny kieruje odwiedzających na port 3001 tego komputera, a ten Home Screens ustawiono tak, żeby czekał na nich gdzie indziej. Usuń ustawienie HS_REMOTE_PORT w miejscu, w którym uruchamiany jest Home Screens, uruchom go ponownie, a potem spróbuj jeszcze raz."
+        },
+        "updateNeeded": {
+          "title": "Zaktualizuj Home Screens, żeby korzystać z dostępu zdalnego",
+          "body": "Dostęp zdalny wymaga nowszej wersji Home Screens. Aktualizacja zajmuje kilka minut.",
+          "bodyElsewhere": "Dostęp zdalny wymaga nowszej wersji Home Screens. Pobierz najnowszą wersję Home Screens na komputerze, na którym działa, tak samo jak przy instalacji."
         }
       },
       "intro": {

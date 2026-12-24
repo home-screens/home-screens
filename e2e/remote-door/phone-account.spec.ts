@@ -81,7 +81,8 @@ test('a phone that signed in to the account again is the same phone, and once re
   const first = await comeIn('sign-in-dana-1');
   const again = await comeIn('sign-in-dana-2', { key: first.key });
   expect(again.id).toBe(first.id);
-  expect([await meStatus(first.key), await meStatus(again.key)]).toEqual([401, 200]);
+  // The answer with the new key may never have arrived, so the old key is good until the new one is used. Then it is over.
+  expect([await meStatus(first.key), await meStatus(again.key), await meStatus(first.key)]).toEqual([200, 200, 401]);
   const removed = await outside.delete(`/api/phones/${first.id}`, { headers: await grownUp() });
   expect(removed.status()).toBe(200);
   expect(await meStatus(again.key)).toBe(401);

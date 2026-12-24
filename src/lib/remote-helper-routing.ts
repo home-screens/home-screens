@@ -12,6 +12,18 @@
  * Pure, so every shape has a test.
  */
 
+/**
+ * The one port the service sends visitors to, on the hub itself. The service
+ * does not ask where a hub's door is, so a door moved elsewhere
+ * (`HS_REMOTE_PORT`) can never be reached through it: the hub refuses to
+ * turn remote access on, in place of making a line it would have to stop.
+ */
+export const SERVICE_DOOR_PORT = 3001;
+
+export function doorIsWhereServiceSends(doorPort: number, servicePort: number = SERVICE_DOOR_PORT): boolean {
+  return doorPort === servicePort;
+}
+
 /** A rule that answers with a status and sends the visitor nowhere. */
 const STATUS_ONLY = /^http_status:\d{3}$/;
 

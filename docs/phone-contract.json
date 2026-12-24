@@ -1,0 +1,251 @@
+{
+  "about": "What the Home Screens phone app and a hub agree on. Written by the hub (src/lib/phone-contract.ts); never edit it by hand. Run `UPDATE_PHONE_CONTRACT=1 npx vitest run src/lib/__tests__/phone-contract.test.ts` in home-screens after a change, then copy the file to the app and the service.",
+  "app": {
+    "version": 1,
+    "minApp": 1,
+    "userAgent": {
+      "app": "HomeScreensApp/<number>",
+      "several": "HomeScreensSeveral/1"
+    }
+  },
+  "sessionCookie": "hs-session",
+  "shapes": {
+    "authorization": "/^Bearer hsp_([0-9a-f]{24})_([0-9a-f]{64})$/",
+    "pass": "/^hst_[A-Za-z0-9_-]{16,200}$/",
+    "proofNonce": "/^[A-Za-z0-9+/]{42}[AEIMQUYcgkosw048]=$/",
+    "installId": "/^[\\w-]{8,64}$/",
+    "pushToken": "/^(?:[0-9a-f]{2}){16,128}$/i",
+    "clientId": "/^[\\w-]{1,64}$/"
+  },
+  "limits": {
+    "phoneNameCharacters": 60,
+    "phonesSignedIn": 50
+  },
+  "routes": {
+    "open": [
+      {
+        "method": "GET",
+        "path": "/api/phone/hello"
+      },
+      {
+        "method": "POST",
+        "path": "/api/phone/hello"
+      },
+      {
+        "method": "POST",
+        "path": "/api/phone/sign-in"
+      }
+    ],
+    "withKey": [
+      {
+        "method": "POST",
+        "path": "/api/phone/session",
+        "maxBodyBytes": 8192
+      },
+      {
+        "method": "GET",
+        "path": "/api/phone/today",
+        "maxBodyBytes": 8192
+      },
+      {
+        "method": "POST",
+        "path": "/api/phone/requests/:id",
+        "maxBodyBytes": 8192
+      },
+      {
+        "method": "POST",
+        "path": "/api/phone/shopping",
+        "maxBodyBytes": 8192
+      },
+      {
+        "method": "POST",
+        "path": "/api/phone/shopping/:itemId",
+        "maxBodyBytes": 8192
+      },
+      {
+        "method": "POST",
+        "path": "/api/phone/timer",
+        "maxBodyBytes": 8192
+      },
+      {
+        "method": "GET",
+        "path": "/api/phone/walls",
+        "maxBodyBytes": 8192
+      },
+      {
+        "method": "POST",
+        "path": "/api/phone/photos",
+        "maxBodyBytes": 11534336
+      },
+      {
+        "method": "GET",
+        "path": "/api/phone/me",
+        "maxBodyBytes": 8192
+      },
+      {
+        "method": "PUT",
+        "path": "/api/phone/me",
+        "maxBodyBytes": 8192
+      },
+      {
+        "method": "DELETE",
+        "path": "/api/phone/me",
+        "maxBodyBytes": 8192
+      },
+      {
+        "method": "PUT",
+        "path": "/api/phone/push",
+        "maxBodyBytes": 8192
+      },
+      {
+        "method": "PUT",
+        "path": "/api/phone/view",
+        "maxBodyBytes": 8192
+      }
+    ]
+  },
+  "refusals": {
+    "app.tooOld": 426,
+    "auth.passwordSignInNeeded": 403,
+    "auth.signInNeeded": 401,
+    "phone.accountUnreachable": 503,
+    "phone.albumGone": 404,
+    "phone.alreadyAnswered": 409,
+    "phone.badRequest": 400,
+    "phone.hubNotLinked": 409,
+    "phone.itemGone": 404,
+    "phone.kidView": 403,
+    "phone.listGone": 404,
+    "phone.nameMissing": 400,
+    "phone.nameTooLong": 400,
+    "phone.noPassword": 409,
+    "phone.noShoppingList": 409,
+    "phone.onlyFromOutside": 403,
+    "phone.passRefused": 403,
+    "phone.personUnknown": 400,
+    "phone.photoKind": 400,
+    "phone.requestGone": 404,
+    "phone.shoppingUnreachable": 503,
+    "phone.signInAgain": 403,
+    "phone.textMissing": 400,
+    "phone.textTooLong": 400,
+    "phone.timerChanged": 409,
+    "phone.tooMany": 409,
+    "phone.unknown": 401,
+    "phone.unreadable": 503,
+    "phone.usePassword": 409,
+    "rate_limited": 429
+  },
+  "notifications": {
+    "tabs": {
+      "reward": "chores",
+      "allDone": "chores",
+      "note": "notes",
+      "timer": "timers"
+    },
+    "tabPattern": "^[a-z]{1,20}$",
+    "timerTtlSeconds": 300
+  },
+  "service": {
+    "pushMessagesPerCall": 20,
+    "signInsPerAsk": 50
+  },
+  "proof": {
+    "use": "home-screens/hello/1",
+    "how": "key = HMAC-SHA256(sealKey bytes, use); proof = base64(HMAC-SHA256(key, nonce + \"\\n\" + phoneId + \"\\n\" + lower-case host)). The answer may carry previousProof, made the same way with the seal key the phone had before its last sign-in through the account: a phone takes whichever matches the key it holds.",
+    "examples": [
+      {
+        "phoneId": "0123456789abcdef01234567",
+        "sealKey": "BwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwc=",
+        "nonce": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8=",
+        "host": "smith.homescreens.link",
+        "proof": "w8hgA3iLrllgjhUfXpMn/6Il5DzL8jPlJj+pupXgMpg="
+      },
+      {
+        "phoneId": "0123456789abcdef01234567",
+        "sealKey": "BwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwc=",
+        "nonce": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8=",
+        "host": "Localhost:4803",
+        "proof": "1u/382qUU5QUZHomypIhUlc0weDY1leFCpy6Qza2gAM="
+      }
+    ]
+  },
+  "seal": {
+    "about": "AES-256-GCM. sealed = base64(nonce || ciphertext || 16-byte tag), with phoneId in UTF-8 as additional data. Made by tools/make-seal-vectors.mjs in home-screens-app.",
+    "vectors": [
+      {
+        "name": "a reward",
+        "phoneId": "p1",
+        "sealKey": "WSXocU2EJ784iVfP0V1LQdstzQvUQclkh26dV0KJCaI=",
+        "nonce": "T8cPkKA55h+blpOP",
+        "plain": "{\"v\":1,\"id\":\"n1\",\"kind\":\"reward\",\"title\":\"Mia is asking for a reward\",\"body\":\"🍦 Ice cream trip, 25 tickets. Mia has 31.\",\"tab\":\"chores\",\"requestId\":\"r1\",\"sentAt\":1800000000000}",
+        "sealed": "T8cPkKA55h+blpOPitnViL0rVW9H4W83lJ4L0lw1drxbyc/yo0+Inyj6fnyxQNExuwBxT0XkAxqekIJWAPrl1rHDujg4e41IbgzDk1/r2AHDM9M8E7YSYO2mDUxIX0EmJr9n7WvDILZGdd5Foo/GBW8hr+NY2eM9bxwucY9lmbhhfbOnb5RgJIaVhJWRqQBtV4Ks2zNBHS6c9wRHvqBqRlHPXGnsi4fZXeQ/pTBak06808Vr5KPsYBY3U+WQq8hhM6kDX5lqp3J4Uf9UFiQI",
+        "opens": true
+      },
+      {
+        "name": "everybody is done",
+        "phoneId": "p1",
+        "sealKey": "WSXocU2EJ784iVfP0V1LQdstzQvUQclkh26dV0KJCaI=",
+        "nonce": "+rcnpVw68Ev8CaxH",
+        "plain": "{\"v\":1,\"id\":\"n2\",\"kind\":\"allDone\",\"title\":\"Everybody is done\",\"body\":\"All five finished their chores today.\",\"tab\":\"chores\",\"sentAt\":1800000000000}",
+        "sealed": "+rcnpVw68Ev8CaxHGEaPNa6z30A7inIHhP8j9D4Ed/brCq79bBMAHLkCLomPTWOqMMQb98dgmW43woOAChV+aLVD45LU9bwbG79anlwPvD6PIgpFIVCG3n7L3rjOPPjpxa0DMOsp0oUw4VaQQrvz4+wE4c+LYGtYyTLih17nA6GxyeSIYUkZPsu0w+2jtfx7iB4itWdFreaiT2l+Aoe5uCIT00L/JdHSi5BlXYsHiA==",
+        "opens": true
+      },
+      {
+        "name": "a note, in Polish, with quotes and a line break",
+        "phoneId": "phone-Zażółć",
+        "sealKey": "7YT8MecQblU+6ug5PvPuvYDFFPSbkKvsYg50hH7p7Aw=",
+        "nonce": "SB9yAMflWlHMlN+V",
+        "plain": "{\"v\":1,\"id\":\"n3\",\"kind\":\"note\",\"title\":\"Nowa notatka\",\"body\":\"„Trening o 18:30”\\nZażółć gęślą jaźń 👨‍👩‍👧‍👦\",\"tab\":\"notes\",\"sentAt\":1800000000000}",
+        "sealed": "SB9yAMflWlHMlN+VCjSCBKhvNjgJE7FsL8v+HIcGb4Xxo9Iq+i3902xNyKT7ByFkY29jGnQMncutaORpJQ4BgbFcZcCFp2pxB3qwhV79PF0OXq95mnlXZSuKlNddwXLa2xnHJs60jG/ahmls/Ej7FBp+UGVKfr++qU48M32ZX/3aAi3mHc0i79we50MRmtZCBa6g/MoiOsF0G3Tr0jl1uu0bV/54fdgk+mEsnwKbqqvqxyQBdeBPaRhKp4bEgp5UfemIww4aJ3XsGoBU",
+        "opens": true
+      },
+      {
+        "name": "a timer, for another phone",
+        "phoneId": "p2",
+        "sealKey": "q1/xgr2hjSd2/T3tibGDD6KQR7/0D+qIeBtGShaP3yg=",
+        "nonce": "Nc354Vm1u6eOWT+r",
+        "plain": "{\"v\":1,\"id\":\"n4\",\"kind\":\"timer\",\"title\":\"Pasta is ready\",\"body\":\"The timer has ended.\",\"tab\":\"timers\",\"sentAt\":1800000000000}",
+        "sealed": "Nc354Vm1u6eOWT+rnU8c2njRFl0awXgzyYVKIysRzOGkjRKE6fwiilHpa6/HWFBh79QRpA2UikAtkA1k6vuwSqXrFjhlMiXBqimniZkoNu5+bSQmdgWjWc0HhtfPvym35Im8dtWqoW3trA4vE4HA6P64CCUEw73Pu/LZoNa3z7n6O+5K/s+yOiLWGdghdO24bOt7e/BibsYz",
+        "opens": true
+      },
+      {
+        "name": "words as long as they may be",
+        "phoneId": "p1",
+        "sealKey": "WSXocU2EJ784iVfP0V1LQdstzQvUQclkh26dV0KJCaI=",
+        "nonce": "2tV/RJw/MqQ+Rq2z",
+        "plain": "{\"v\":1,\"id\":\"n5\",\"kind\":\"note\",\"title\":\"New note\",\"body\":\"ąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąą\",\"tab\":\"notes\",\"sentAt\":1800000000000}",
+        "sealed": "2tV/RJw/MqQ+Rq2zuVP0+RYeEbN0TrvY2QmNbPcXKq48pz310E633tsRoIWkGw7Pk0Ew3BCqgUqHWGjWhHdbGwb5Tz+3m5yMvhn7DkwBav0VzHISiOsLWNpJVY2nELv5kadFteBtvBi+nmK7hzli2Vcm+Hf4eKTQyzZ+3K9n1l3zIShnP/5YiDeolixtirJY9Rd6XspZpDZlPX0BD4ZqjOEMut6Ts1RJZAQ7kx//S0Eh540BdKyNK0GgxZMs0jMhHkdFReohXKsookctdGxdUAbfpNtHRHIM3gmox/dtmWk0pIXMCzd09M5dFpq16Oa7gFapAamJoU33sB2l61lkmR8oeaGxZmAB5yTTerE5gTIuWzopJIbVkUPKeieBU/cktFIu4E7LZ/VRLjqoFWWiBuMm3j9ssrC9vTmPA65iCYAump+/Kt1Pj80LGp7L2fCCygXEmn+cbRmvY6WEchQuQrUi726Ud5Ye2LuYM6y0WpJqK/OqpgBvR3dgeiZOBK0/5C4IdTRWX4E50VRgfySm+hS8nsPDDp0DV4iCkSzXcQsTxLN8TBkAHV8QY2Q9GuXO/9G9AKsjV+72ITZaCzkIfj1irZT7XyJzkm9pQX3l3UHna6rcZImAYrbsirV8SbUD8DEZx41dl4jcknZnviKlnyPqOdYHbDQKOt01eIZAfp4cYBefSQjBumKLmZgkUToNdBP7mZUa4x12LyxiLY4OIeWfAOULKf2jUZ2IbxrXMcoHdJW9R4QWbWJ+MpsnnIU/UPND7z69z6QV+Fr32JiLCpX2C83o/eEcf0U9vmZJeQRbcSTTG0YyGA+6RppAoHhe31LZxJ/lnM/x723fbV5+p4RBH5VfnobxrLmJR5SsKc3fs8uV7twHqm5JD2UML4QlmYTqWJSmFt7lS1JAPdVDt7B03qj8WJmo6Y/NMgHM08hHSHkuWQUFfAf1fH8aCHjU8Li14FoYiXwIXNwE+oXLVNawQ2cDJhisWwremQrR3zDLkFhvvpm0Y1/53SxJH/azQFYMhoBeI+gLHZoxqrTAo+SFUiC3pgVBm0l6S4uyUtjA3DhL3LVv+VoSsjLC490AU8sHarOXmuentmRcbS0p7GfB9J0yN3ipM6y+/ttifLKbGpYvqh/bla1tWHO2Nm4hh8NVGf9b/PIJkIZQGfCQNM8pLfTNE3d1w3vZoxfhaRc7EjtBKu4GFRwcSvs/MkxzxDS9tNMkBvq5b8/TfJAs5dR8YszCG4jjrM17/CYjyOxjVzUnTZHEfm+wc82v5iNiMSGTSLnNLDmGeSerqDjizx3yEKb4vsURvzGmoAhFDyGacypqJ0Owwvl/uCy4XUMIqahCeGC82whqRz1kLUosRimf1CQc4qjiMYNi4mgM74uVkJO1LoQiCcEWwSJ9EutQmQibkV6q9BndebvenHA118PQJp/qTczSSuvC8Yc9FERduJG/9P/uwc0HO6uaboNpH+x/7DNxPmA5J8ZQSpMRkx4Ge6z6dVZCid98MYAHrIg6rh8rUfNmiY6C5VIYMRxdreCXle2caxB6SgCFl2hrwWKMqDEO8jPJDtuyc0oXcfqdoRYjilTcCdCslC2HFJ9LgR9g52DpMS5D+EohT2pZzBI2qStnAf086fvOA42IDZFLUd/MjKXrvSBw1E74/NpPvzAGf2+bNEPD8MXWyu4TnAjLsVksrKmC5lReoijKAlMF0r/cN1DAL1uti4eZRymRDz1JMjXY2FZAJhA+czdPv+fr5kUp2G5gRDkL6OlS7fnoBcUqZ7uqcekc8188aldCAdTqYK3Ywo3GXoCYWWsg1VnvxkZGytTkuM2v4Bvq/qrdePolsKAKQ3aq3NdyJ9hUupKQVOPWxp933uFg1Scteuf++rp22AemTYal708wk1C8zCwC9bJPJa1PlsovesFZrGCcWuk=",
+        "opens": true
+      },
+      {
+        "name": "the right key, another phone's id",
+        "phoneId": "p2",
+        "sealKey": "WSXocU2EJ784iVfP0V1LQdstzQvUQclkh26dV0KJCaI=",
+        "sealed": "T8cPkKA55h+blpOPitnViL0rVW9H4W83lJ4L0lw1drxbyc/yo0+Inyj6fnyxQNExuwBxT0XkAxqekIJWAPrl1rHDujg4e41IbgzDk1/r2AHDM9M8E7YSYO2mDUxIX0EmJr9n7WvDILZGdd5Foo/GBW8hr+NY2eM9bxwucY9lmbhhfbOnb5RgJIaVhJWRqQBtV4Ks2zNBHS6c9wRHvqBqRlHPXGnsi4fZXeQ/pTBak06808Vr5KPsYBY3U+WQq8hhM6kDX5lqp3J4Uf9UFiQI",
+        "opens": false
+      },
+      {
+        "name": "another phone's key",
+        "phoneId": "p1",
+        "sealKey": "q1/xgr2hjSd2/T3tibGDD6KQR7/0D+qIeBtGShaP3yg=",
+        "sealed": "T8cPkKA55h+blpOPitnViL0rVW9H4W83lJ4L0lw1drxbyc/yo0+Inyj6fnyxQNExuwBxT0XkAxqekIJWAPrl1rHDujg4e41IbgzDk1/r2AHDM9M8E7YSYO2mDUxIX0EmJr9n7WvDILZGdd5Foo/GBW8hr+NY2eM9bxwucY9lmbhhfbOnb5RgJIaVhJWRqQBtV4Ks2zNBHS6c9wRHvqBqRlHPXGnsi4fZXeQ/pTBak06808Vr5KPsYBY3U+WQq8hhM6kDX5lqp3J4Uf9UFiQI",
+        "opens": false
+      },
+      {
+        "name": "one bit changed on the way",
+        "phoneId": "p1",
+        "sealKey": "WSXocU2EJ784iVfP0V1LQdstzQvUQclkh26dV0KJCaI=",
+        "sealed": "T8cPkKA55h+blpOPitnViL0rVW9G4W83lJ4L0lw1drxbyc/yo0+Inyj6fnyxQNExuwBxT0XkAxqekIJWAPrl1rHDujg4e41IbgzDk1/r2AHDM9M8E7YSYO2mDUxIX0EmJr9n7WvDILZGdd5Foo/GBW8hr+NY2eM9bxwucY9lmbhhfbOnb5RgJIaVhJWRqQBtV4Ks2zNBHS6c9wRHvqBqRlHPXGnsi4fZXeQ/pTBak06808Vr5KPsYBY3U+WQq8hhM6kDX5lqp3J4Uf9UFiQI",
+        "opens": false
+      },
+      {
+        "name": "cut short",
+        "phoneId": "p1",
+        "sealKey": "WSXocU2EJ784iVfP0V1LQdstzQvUQclkh26dV0KJCaI=",
+        "sealed": "T8cPkKA55h+blpOPitnViL0rVW8=",
+        "opens": false
+      }
+    ]
+  }
+}

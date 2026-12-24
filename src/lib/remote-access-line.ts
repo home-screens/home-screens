@@ -25,7 +25,10 @@
  * themselves with nobody at home: a subscription that is renewed opens the
  * address again, and an address the family changed on the website is set
  * up again under its new name. Whenever the hub closes the address itself
- * it tells the service, which takes the line down.
+ * it tells the service, which takes the line down. A service that could not
+ * be told then is told later: the hub notes that it still owes the word
+ * (`cutOffOwed`) and goes on trying, after a restart too, or the service
+ * would keep the line and call this Home Screens offline.
  *
  * Everything outside is handed in (`RemoteLineDeps`), so the tests run the
  * whole thing against made-up parts and a clock they turn by hand.
@@ -39,7 +42,7 @@ import type { RemoteAccessBlock } from './remote-access-view';
 import type { HelperFileResult } from './remote-helper-file';
 import type { HelperLink, HelperSupervisor } from './remote-helper-process';
 import type { RemoteHelper } from './remote-helper-release';
-import type { RemoteService, ServiceFailure } from './remote-service';
+import type { RemoteService, ServiceFailure, ServiceNeedsNewerHub } from './remote-service';
 
 export interface RemoteLineDeps {
   service: RemoteService | null;
@@ -67,6 +70,8 @@ export interface RemoteLineDeps {
     /** Whether a request carrying it has arrived at the door. */
     arrived(nonce: string): boolean;
     lastOpenedAt(): number | null;
+    /** Whether the door is on the port the service sends visitors to (`remote-helper-routing.ts`). */
+    whereServiceSends(): boolean;
   };
   process: Pick<HelperSupervisor, 'start' | 'stop' | 'state' | 'whenUnsafe'>;
   /** Asks for the address from outside, carrying the number. Never rejects; the answer is not read. */
@@ -79,8 +84,8 @@ export interface RemoteLineDeps {
 }
 
 export interface RemoteLineHooks {
-  /** The service no longer knows this hub's key. */
-  unlinkedElsewhere(hubKey: string): Promise<void>;
+  /** The service says it does not know this hub's key. */
+  keyRefused(hubKey: string): Promise<void>;
   /** Time to ask the service where this hub stands; the answer comes back through `heard`. */
   askService(hubKey: string): void;
 }
@@ -106,7 +111,7 @@ export interface AccessFacts {
   lastOpenedAt: number | null;
 }
 
-export type TurnOnRefusal = 'cannotRun' | 'blocked';
+export type TurnOnRefusal = 'cannotRun' | 'blocked' | 'doorMoved';
 
 export interface RemoteLine {
   facts(access: AccessState | null): AccessFacts;
@@ -140,6 +145,10 @@ const ASK_SERVICE_EVERY = 4;
 const RENEWAL_ASK_MS = 60_000;
 const RENEWAL_ASKS_SOON = 60;
 const RENEWAL_ASK_LATER_MS = 15 * 60_000;
+/** How often a hub that closed its address goes on telling a service that has not heard: every minute for the first hour, then four times an hour. */
+const CUT_OFF_RETRY_MS = 60_000;
+const CUT_OFF_TRIES_SOON = 60;
+const CUT_OFF_RETRY_LATER_MS = 15 * 60_000;
 const LOOK_MS = 500;
 /** A helper that has stopped this many times in a row without connecting will not run here. */
 const STARTS_BEFORE_GIVING_UP = 3;
@@ -148,8 +157,8 @@ const STARTING_GRACE_MS = 30_000;
 /** The waits, in seconds, between one try and the next when a hub that has been open before keeps trying by itself. */
 const RETRY_SECONDS = [5, 15, 30, 60, 120, 300];
 
-/** A problem that passes by itself: the service or the internet not answering just now. */
-const passes = (problem: TurnOnProblem) => problem === 'unreachable' || problem === 'tooMany';
+/** A problem that passes by itself: the service or the internet not answering just now, or the service still busy with an earlier ask. */
+const passes = (problem: TurnOnProblem) => problem === 'unreachable' || problem === 'tooMany' || problem === 'busy';
 const retryWait = (tries: number) => RETRY_SECONDS[Math.min(tries, RETRY_SECONDS.length - 1)] * 1000;
 
 const STOP_FOR_BLOCK: Record<RemoteAccessBlock, AccessStop> = {
@@ -174,6 +183,8 @@ export function createRemoteLine(deps: RemoteLineDeps, hooks: RemoteLineHooks): 
   let looks = 0;
   /** Off because the subscription ended: the wait between one ask of the service and the next. */
   let renewal: { hubKey: string; stop: () => void } | null = null;
+  /** The service is being told the address was closed, or the wait until it is told again. */
+  let owed: { hubKey: string; stop: () => void } | null = null;
   /** Ends the download of the turn-on under way. */
   let download: AbortController | null = null;
   /** The helper is being fetched, or a step is waiting to be tried again. */
@@ -213,6 +224,11 @@ export function createRemoteLine(deps: RemoteLineDeps, hooks: RemoteLineHooks): 
   function stopAwaitingRenewal(): void {
     renewal?.stop();
     renewal = null;
+  }
+
+  function stopOwing(): void {
+    owed?.stop();
+    owed = null;
   }
 
   function tearDown(): Promise<void> {
@@ -274,17 +290,54 @@ export function createRemoteLine(deps: RemoteLineDeps, hooks: RemoteLineHooks): 
     }
   }
 
-  function letGo(hubKey: string): void {
-    void inTurn(async () => {
-      const service = deps.service;
-      if (!service || !(await deps.files.hasSecret())) return;
-      const file = await readRemoteAccess();
-      // Turned on again, or no longer linked, before this got its turn.
-      if (file.linked?.hubKey !== hubKey || step !== null || up) return;
-      const answer = await service.cutOff(hubKey);
-      // The line is gone, and its secret is no use any more. A service that could not be told keeps the line, and the secret still opens it.
+  /** One try at telling the service. `done` covers there being nothing to tell any more. */
+  async function tellClosed(hubKey: string): Promise<'done' | 'notHeard' | 'refused'> {
+    const service = deps.service;
+    if (!service) return 'done';
+    const file = await readRemoteAccess();
+    // Turned on again, or no longer linked, before this got its turn.
+    if (file.linked?.hubKey !== hubKey || step !== null || up) return 'done';
+    const noteOwed = async (cutOffOwed: boolean) => {
+      if ((file.access?.cutOffOwed ?? false) !== cutOffOwed) await updateAccess(hubKey, (access) => ({ ...access, cutOffOwed }));
+    };
+    // No secret is no line: the service never made one, or has been told already.
+    if (!(await deps.files.hasSecret())) {
+      await noteOwed(false);
+      return 'done';
+    }
+    const answer = await service.cutOff(hubKey);
+    // A service that does not know this hub holds no line for it either.
+    if (answer.ok || (answer.reason === 'refused' && answer.code === 'hub.notRecognised')) {
+      // The line is gone, and its secret is no use any more.
       if (answer.ok) await deps.files.removeSecret();
-    }).catch(() => {});
+      await noteOwed(false);
+      return 'done';
+    }
+    // A service that could not be told keeps the line, and the secret still opens it. Kept in the file, so a restart goes on trying.
+    await noteOwed(true).catch(() => {});
+    return answer.reason === 'refused' ? 'refused' : 'notHeard';
+  }
+
+  function letGo(hubKey: string, tries = 0): void {
+    stopOwing();
+    const mine = { hubKey, stop: () => {} };
+    owed = mine;
+    void inTurn(async () => {
+      if (owed !== mine) return;
+      const told = await tellClosed(hubKey).catch(() => 'notHeard' as const);
+      if (owed !== mine) return;
+      if (told === 'done') {
+        owed = null;
+        return;
+      }
+      // A service that answers no is not asked every minute: it counts these asks.
+      const soon = told === 'notHeard' && tries < CUT_OFF_TRIES_SOON;
+      mine.stop = deps.later(soon ? CUT_OFF_RETRY_MS : CUT_OFF_RETRY_LATER_MS, async () => {
+        if (owed === mine) letGo(hubKey, tries + 1);
+      });
+    }).catch(() => {
+      if (owed === mine) owed = null;
+    });
   }
 
   /** A step of run `mine` failed. Nothing happens if that run has been overtaken since. */
@@ -309,12 +362,16 @@ export function createRemoteLine(deps: RemoteLineDeps, hooks: RemoteLineHooks): 
     });
   }
 
-  function refusal(failure: ServiceFailure): Exclude<Secret, { ok: true }> {
+  function refusal(failure: ServiceFailure | ServiceNeedsNewerHub): Exclude<Secret, { ok: true }> {
     if (failure.reason === 'unreachable') return { ok: false, problem: 'unreachable' };
-    if (failure.status === 401) return { ok: false, unlinked: true };
+    // The service handed over, or asks for, something this release cannot use. Asking again changes nothing.
+    if (failure.reason === 'updateNeeded' || failure.code === 'hub.updateNeeded') return { ok: false, problem: 'updateNeeded' };
+    if (failure.code === 'hub.notRecognised') return { ok: false, unlinked: true };
     if (failure.status === 429) return { ok: false, problem: 'tooMany' };
     if (failure.code === 'subscription.needed') return { ok: false, stop: 'subscription' };
     if (failure.code === 'address.needed') return { ok: false, problem: 'noAddress' };
+    // Still making the line from an earlier ask whose answer never arrived.
+    if (failure.code === 'hub.busy') return { ok: false, problem: 'busy' };
     return { ok: false, problem: 'unreachable' };
   }
 
@@ -350,7 +407,7 @@ export function createRemoteLine(deps: RemoteLineDeps, hooks: RemoteLineHooks): 
     const answer = deps.service ? await deps.service.hubStanding(hubKey) : null;
     if (!answer) return 'unknown';
     if (answer.ok) return answer.setUp ? 'there' : 'gone';
-    return answer.reason === 'refused' && answer.status === 401 ? 'unlinked' : 'unknown';
+    return answer.reason === 'refused' && answer.code === 'hub.notRecognised' ? 'unlinked' : 'unknown';
   }
 
   async function advance(hubKey: string, mine: number, stop: AbortSignal, keepTrying: boolean): Promise<void> {
@@ -360,6 +417,8 @@ export function createRemoteLine(deps: RemoteLineDeps, hooks: RemoteLineHooks): 
     try {
       const before = (await readRemoteAccess()).access ?? ACCESS_OFF;
       if (!live()) return;
+      // Before anything is asked of the service: it sends visitors to one port, and a line to a door elsewhere would only be stopped again.
+      if (!deps.door.whereServiceSends()) return await fail(hubKey, mine, 'setUp', 'doorMoved');
       // A hub whose address has worked before keeps trying by itself: nobody may be home to press "Try again".
       const patient = before.proved || keepTrying;
       for (let attempt = 0; ; attempt++) {
@@ -381,7 +440,7 @@ export function createRemoteLine(deps: RemoteLineDeps, hooks: RemoteLineHooks): 
           retrying = false;
           if (!got.ok) {
             if ('unlinked' in got) {
-              await hooks.unlinkedElsewhere(hubKey);
+              await hooks.keyRefused(hubKey);
             } else if ('stop' in got) {
               await stopBecause(hubKey, mine, got.stop);
             } else {
@@ -462,7 +521,7 @@ export function createRemoteLine(deps: RemoteLineDeps, hooks: RemoteLineHooks): 
         if (helperNow.link === 'connected') break;
         if (helperNow.problem === 'badRouting') return await stopBecause(hubKey, mine, 'badRouting');
         if (helperNow.problem === 'notReal') return await fail(hubKey, mine, 'check', 'notReal');
-        if (line === 'unlinked') return await hooks.unlinkedElsewhere(hubKey);
+        if (line === 'unlinked') return await hooks.keyRefused(hubKey);
         // The service made this line a moment ago, or made it again already, and says it is gone.
         if (line === 'gone' && (freshSecret || attempt > 0)) return await stopBecause(hubKey, mine, 'closedByService');
         if (line === 'gone' || line === 'there') {
@@ -538,6 +597,8 @@ export function createRemoteLine(deps: RemoteLineDeps, hooks: RemoteLineHooks): 
     run += 1;
     const mine = run;
     stopAwaitingRenewal();
+    // The line is wanted again, so there is nothing left to tell the service about closing it.
+    stopOwing();
     step = 'setUp';
     // From here the helper is on its way, so the page does not call it a problem while the steps before it run.
     startedAt = deps.now();
@@ -584,11 +645,12 @@ export function createRemoteLine(deps: RemoteLineDeps, hooks: RemoteLineHooks): 
     turnOn(hubKey, address) {
       return inTurn<{ ok: true } | { ok: false; refusal: TurnOnRefusal }>(async () => {
         if (!deps.helper) return { ok: false, refusal: 'cannotRun' };
+        if (!deps.door.whereServiceSends()) return { ok: false, refusal: 'doorMoved' };
         if (await deps.block()) return { ok: false, refusal: 'blocked' };
         const before = (await readRemoteAccess()).access;
         // A second press while it is already turning on, or on.
         if (!unsaved && before?.wanted && !before.failed && (step !== null || up)) return { ok: true };
-        await updateAccess(hubKey, (access) => ({ ...access, wanted: true, stopped: null, failed: null, address: address ?? access.address }));
+        await updateAccess(hubKey, (access) => ({ ...access, wanted: true, stopped: null, failed: null, address: address ?? access.address, cutOffOwed: false }));
         unsaved = null;
         begin(hubKey);
         return { ok: true };
@@ -608,6 +670,7 @@ export function createRemoteLine(deps: RemoteLineDeps, hooks: RemoteLineHooks): 
     remove() {
       return inTurn(async () => {
         await tearDown();
+        stopOwing();
         unsaved = null;
         await deps.files.removeAll();
       });
@@ -616,6 +679,7 @@ export function createRemoteLine(deps: RemoteLineDeps, hooks: RemoteLineHooks): 
     shutDown() {
       return inTurn(async () => {
         await tearDown();
+        stopOwing();
         unsaved = null;
         await deps.files.removeSecret().catch(() => {});
       });
@@ -624,6 +688,8 @@ export function createRemoteLine(deps: RemoteLineDeps, hooks: RemoteLineHooks): 
     resume(hubKey, access) {
       // After a restart, a hub that was closed when its subscription ended goes on asking whether it is back.
       if (!unsaved && deps.helper && access && !access.wanted && access.stopped === 'subscription' && renewal?.hubKey !== hubKey) awaitRenewal(hubKey);
+      // A service that was never told the address closed is told now, and then at its own pace.
+      if (!unsaved && access?.cutOffOwed && !access.wanted && step === null && !up && owed === null) letGo(hubKey);
       // Asked on every read of the page: nothing to wait for when there is nothing to pick up.
       if (unsaved || !deps.helper || !access?.wanted || access.failed || step !== null || up) return Promise.resolve();
       return inTurn(async () => {
@@ -664,7 +730,7 @@ export function createRemoteLine(deps: RemoteLineDeps, hooks: RemoteLineHooks): 
             // An address the family changed meanwhile has to be seen leading here before it counts as open.
             const moved = standing.address !== null && standing.address !== access.address;
             await updateAccess(hubKey, (now) => ({
-              ...now, wanted: true, stopped: null, failed: null, address: standing.address ?? now.address, proved: now.proved && !moved,
+              ...now, wanted: true, stopped: null, failed: null, address: standing.address ?? now.address, proved: now.proved && !moved, cutOffOwed: false,
             }));
           } catch {
             // The file could not be written this once. The next ask tries again.
@@ -692,6 +758,6 @@ export function createRemoteLine(deps: RemoteLineDeps, hooks: RemoteLineHooks): 
       });
     },
 
-    letGo,
+    letGo: (hubKey) => letGo(hubKey),
   };
 }

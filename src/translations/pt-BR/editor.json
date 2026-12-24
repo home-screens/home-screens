@@ -14,7 +14,9 @@
       "alreadyLinked": "Este Home Screens já está vinculado.",
       "notLinked": "Este Home Screens ainda não está vinculado a nenhuma conta.",
       "notReady": "Ainda falta terminar uma coisa no site antes.",
-      "cannotRun": "O acesso remoto não consegue funcionar neste computador."
+      "cannotRun": "O acesso remoto não consegue funcionar neste computador.",
+      "updateNeeded": "O acesso remoto precisa de um Home Screens mais novo que este. Atualize primeiro.",
+      "doorMoved": "O acesso remoto só funciona quando o Home Screens espera os visitantes na porta 3001, e este foi configurado para usar outra. Tire o ajuste HS_REMOTE_PORT de onde o Home Screens é iniciado, reinicie e tente de novo."
     }
   },
   "languageAndRegion": {
@@ -3016,6 +3018,10 @@
           "closedByService": "Seu endereço foi fechado pela sua conta no site.",
           "badRouting": "O Home Screens fechou seu endereço para proteger sua casa.",
           "sorted": "O Home Screens fechou seu endereço há algum tempo. O que estava atrapalhando já foi resolvido."
+        },
+        "keyRefused": {
+          "title": "O serviço de acesso remoto não está reconhecendo este Home Screens agora",
+          "body": "Seu endereço está fechado por enquanto, e o Home Screens continua perguntando sozinho. Se o serviço só se perdeu por um momento, tudo volta sem você precisar fazer nada. Se depois de um dia ele ainda não reconhecer este Home Screens, o vínculo é removido daqui e você pode vincular de novo."
         }
       },
       "notices": {
@@ -3124,6 +3130,19 @@
         "stopped-badRouting": {
           "title": "O acesso remoto foi fechado para proteger sua casa",
           "body": "O serviço de acesso remoto tentou mandar os visitantes para um lugar diferente da porta que este Home Screens tem para quem vem de fora, então o Home Screens fechou seu endereço na hora. Nada mudou em casa. Avise a gente antes de ligar o acesso remoto de novo."
+        },
+        "failed-busy": {
+          "title": "Seu endereço ainda está sendo preparado",
+          "body": "O serviço de acesso remoto ainda está terminando o que começou agora há pouco. Espere um minuto e tente de novo."
+        },
+        "failed-doorMoved": {
+          "title": "O Home Screens está esperando os visitantes no lugar errado",
+          "body": "O acesso remoto manda os visitantes para a porta 3001 deste computador, e este Home Screens foi configurado para esperar por eles em outro lugar. Tire o ajuste HS_REMOTE_PORT de onde o Home Screens é iniciado, reinicie e tente de novo."
+        },
+        "updateNeeded": {
+          "title": "Atualize o Home Screens para usar o acesso remoto",
+          "body": "O acesso remoto precisa de um Home Screens mais novo que este. Atualizar leva alguns minutos.",
+          "bodyElsewhere": "O acesso remoto precisa de um Home Screens mais novo que este. Baixe o Home Screens mais novo no computador em que ele roda, do mesmo jeito que foi instalado."
         }
       },
       "intro": {
